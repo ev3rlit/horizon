@@ -1,9 +1,8 @@
 import { PNG } from 'pngjs'
 import assert from 'node:assert/strict'
 
-// Acceptance for repeat renders on a fixed API, device and color pipeline.
-// Ignore alpha when measuring error, but require opaque, nonblank frames.
-export function compare(a, b, meanLimit = 0.5, p99Limit = 3) {
+// Measure opaque PNGs without assuming identical projection or sampling.
+export function measureRGB(a, b) {
   const src = PNG.sync.read(a),
     dest = PNG.sync.read(b)
   const { width, height } = src
@@ -28,7 +27,6 @@ export function compare(a, b, meanLimit = 0.5, p99Limit = 3) {
   }
   const n = width * height
   const sigma = Math.sqrt(square / n - (luma / n) ** 2)
-  assert.ok(sigma > 12, 'Blank image or insufficient tonal range: ' + sigma)
   const mean = sum / (n * 3)
   let count = 0,
     p99 = 0
@@ -36,7 +34,14 @@ export function compare(a, b, meanLimit = 0.5, p99Limit = 3) {
     count += bins[p99]
     if (count >= 0.99 * n * 3) break
   }
-  const stats = { width, height, mean, p99, max, sigma }
+  return { width, height, mean, p99, max, sigma }
+}
+
+// Acceptance for repeat renders on a fixed API, device and color pipeline.
+export function compare(a, b, meanLimit = 0.5, p99Limit = 3) {
+  const stats = measureRGB(a, b)
+  const { mean, p99, sigma } = stats
+  assert.ok(sigma > 12, 'Blank image or insufficient tonal range: ' + sigma)
   assert.ok(mean <= meanLimit && p99 <= p99Limit, JSON.stringify(stats))
   return stats
 }

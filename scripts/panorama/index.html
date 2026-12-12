@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 지형 파노라마</title>
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand row">
+          <svg width="27" height="27" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+            <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--accent)" />
+          </svg>
+          <strong>ASTRA <span>ENGINE</span></strong>
+        </div>
+        <span class="section">지형 파노라마</span>
+        <div class="tools row">
+          <button id="guide">조작과 출처</button>
+          <button id="jpeg" title="구면 파노라마 JPEG 내려받기">
+            <svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4M3 13v4h14v-4" /></svg>
+            360° JPG
+          </button>
+          <button class="primary" id="save" title="현재 시점을 북마크에 추가한 새 월드 JSON 저장 (S)">
+            <svg viewBox="0 0 20 20"><path d="M5 3h10v14l-5-3-5 3ZM8 8h4M10 6v4" /></svg>
+            시점 저장
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="top">
+        <div class="where">
+          <small id="place"></small>
+          <h1 id="name" aria-live="polite"></h1>
+        </div>
+        <div class="dial"><canvas id="compass" width="680" height="86" aria-hidden="true"></canvas></div>
+        <div class="tools row">
+          <button id="compare" title="참고 사진과 현재 구도 비교 (C)">
+            <svg viewBox="0 0 20 20">
+              <rect x="2" y="3" width="16" height="14" rx="1.5" />
+              <path d="m3 14 4-4 3 3 3-4 4 5" />
+              <circle cx="7" cy="7" r="1" />
+            </svg>
+            사진 비교
+          </button>
+          <button id="reset" aria-label="처음 방향" title="처음 방향과 화각 (R)">
+            <svg viewBox="0 0 20 20"><path d="M3 3v5h5M3.5 7a7 7 0 1 1 .2 6" /></svg>
+          </button>
+          <button id="expand" aria-label="화면만 보기" title="화면만 보기 (F)">
+            <svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="surface" aria-label="파노라마">
+        <canvas
+          id="view"
+          tabindex="0"
+          aria-label="360도 풍경. 드래그나 방향키로 둘러보고 휠로 화각을 조절하세요."
+        ></canvas>
+        <span id="loading" role="status">파노라마를 준비하고 있습니다</span>
+        <button id="leave" title="원래 화면으로 (Esc)">돌아가기 <kbd>Esc</kbd></button>
+      </section>
+      <section class="telemetry row">
+        <div class="readout row">
+          <span>방위 <samp id="heading"></samp></span><span>고각 <samp id="pitch"></samp></span
+          ><span>프레임 <samp id="time"></samp></span>
+        </div>
+        <p class="tip">드래그로 회전 · 휠로 확대 · <kbd>F</kbd> 화면만 보기</p>
+        <div class="lens row">
+          <span>세로 화각</span><button id="out" title="축소 (−)" aria-label="축소">−</button
+          ><samp id="fov"></samp><button id="in" title="확대 (+)" aria-label="확대">+</button>
+        </div>
+      </section>
+      <nav id="strip" aria-label="촬영 지점"></nav>
+      <footer class="row"><span id="position"></span><span id="version"></span></footer>
+    </main>
+    <dialog id="info">
+      <div class="row">
+        <h2>촬영 위치에서 둘러보기</h2>
+        <button data-close>닫기</button>
+      </div>
+      <p>
+        각 지점은 한 프레임에서 카메라 중심을 고정하고 여섯 방향으로 촬영했습니다. 마우스로 화면을 끌어
+        사방을 봅니다. 휠로 화각을 바꾸고 더블 클릭하면 화면만 표시됩니다.
+      </p>
+      <dl>
+        <dt>방향키 · 휠 / ＋ / −</dt>
+        <dd>시선과 세로 화각 조절</dd>
+        <dt>1~9 · PageUp / Down</dt>
+        <dd>다른 촬영 위치로 이동</dd>
+        <dt>R · F · Esc</dt>
+        <dd>시선 초기화 · 화면만 보기 · 돌아가기</dd>
+        <dt>C · S</dt>
+        <dd>연결된 참고 사진과 비교 · 새 월드 파일 저장</dd>
+      </dl>
+      <p>
+        시점 저장은 원본 북마크를 모두 유지하고 현재 방향·화각을 한 곳 더 기록합니다. 장소마다 별도
+        파일로 내려받습니다. 위치를 옮기거나 시간을 바꾸려면 그 파일을 Studio에서 여세요.
+      </p>
+      <p>
+        화면비는 2.40∶1입니다. 이 파일의 미리보기에는 구면 투영, 보간과 JPEG 압축이 적용됩니다. 구름,
+        눈부심과 가는 잎은 같은 장소에서 다시 렌더링할 때 조금씩 달라집니다. 360° JPG에는 구면 뷰어용
+        GPano 정보가 포함됩니다.
+      </p>
+      <details>
+        <summary>표고와 표면 자료 출처</summary>
+        <pre id="notices"></pre>
+      </details>
+    </dialog>
+    <dialog id="reference">
+      <div class="row">
+        <h2 id="subject"></h2>
+        <button data-close>닫기</button>
+      </div>
+      <div class="pair">
+        <figure>
+          <img id="photo" alt="연결된 참고 사진" />
+          <figcaption>
+            <a id="source" target="_blank" rel="noopener noreferrer"></a><span id="by"></span
+            ><a id="license" target="_blank" rel="noopener noreferrer"></a>
+          </figcaption>
+        </figure>
+        <figure>
+          <img id="frame" alt="파노라마에서 고른 현재 구도" />
+          <figcaption id="shot"></figcaption>
+        </figure>
+      </div>
+      <p id="note"></p>
+    </dialog>
+    <dialog id="saved">
+      <div class="row">
+        <h2>시점과 월드 파일</h2>
+        <button data-close>닫기</button>
+      </div>
+      <p id="result"></p>
+      <pre id="command"></pre>
+    </dialog>
+    <script type="application/json" id="assets">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

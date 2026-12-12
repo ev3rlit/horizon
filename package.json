@@ -71,7 +71,11 @@
     "locations": "npm run build:core && node scripts/locations.mjs",
     "test:locations": "node tests/locations-page.mjs",
     "test:visits": "node tests/locations-player.mjs",
-    "bench:sites": "npm run build:core && node tests/sites.mjs"
+    "bench:sites": "npm run build:core && node tests/sites.mjs",
+    "panorama": "npm run build:core && node scripts/panorama.mjs",
+    "test:panorama": "node tests/panorama-page.mjs",
+    "test:panorama:desktop": "node tests/panorama-desktop.mjs",
+    "bench:panorama": "node tests/panorama-filter.mjs"
   },
   "repository": {
     "type": "git",

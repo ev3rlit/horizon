@@ -1,0 +1,94 @@
+{
+  "size": 1024,
+  "lens": 96,
+  "width": 4096,
+  "height": 2048,
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "results": [
+    {
+      "number": "01",
+      "world": "Krossá Highlands",
+      "id": "moss",
+      "frame": 0,
+      "seconds": 0,
+      "eye": [
+        -52,
+        5.85,
+        62
+      ],
+      "yaw": 1.1226313515191075,
+      "pitch": 0.05426938688031251,
+      "fov": 48,
+      "faces": [
+        "d140b17c633d03588031327bb697c809841827627e62df9fec509e9c6a5548ba",
+        "7d7b3d5e02252a1746ee1731adbda0a8ee2dba212c2ef3e4f0e9a4b4d2461efb",
+        "8e48474ac90562fe6785bd5240fe9ab07b5d4707664a9c4320b04a68c92df7f0",
+        "91ded4008f685e220884c59ca6d50131bfdd6946cc40fb8d68b7b8ca77ac2d20",
+        "f2c989813db10d31a7460911f401711e142d93b37e1904700c18b22da1d3b2c4",
+        "d771ebd503a6f2ebb3047b2dc3198ab66a173fd9357af3d2682dd35b0af208ec"
+      ],
+      "direct": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+      "panorama": "4073618d0a07b5f399ce0e495ce7e47edcae38d54cca2aa3d0ba312dc3004784",
+      "thumbnail": "93b88d7c08778d755df3981bac58cd8e241dab180ca1ebc18a0a4d8a732e9d6f",
+      "reprojection": "7f4a127fde59eed902eca67304663610de2350cdc98e69f05a4ca05ba3bfb9c1",
+      "overlap": {
+        "pairs": 756928,
+        "mae": 2.7739640392200093,
+        "p95": 7
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 7.0238757716049385,
+        "p99": 37,
+        "max": 165,
+        "sigma": 61.951644520730824
+      }
+    }
+  ]
+}
