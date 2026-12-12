@@ -1,0 +1,51 @@
+[
+  {
+    "event": "blur",
+    "field": null,
+    "inert": false,
+    "value": "224",
+    "seed": "1071"
+  },
+  {
+    "event": "focus",
+    "field": "시드",
+    "inert": false,
+    "value": "224",
+    "seed": "1071"
+  },
+  {
+    "event": "blur",
+    "field": null,
+    "inert": false,
+    "value": "224",
+    "seed": "1087"
+  },
+  {
+    "event": "focus",
+    "field": "지형 분할",
+    "inert": false,
+    "value": "224",
+    "seed": "1087"
+  },
+  {
+    "event": "loading",
+    "field": "지형 분할",
+    "inert": true,
+    "value": "192",
+    "seed": "1071"
+  },
+  {
+    "event": "blur",
+    "field": null,
+    "inert": true,
+    "value": "224",
+    "seed": "1071"
+  },
+  {
+    "event": "ready",
+    "field": null,
+    "inert": false,
+    "value": "224",
+    "seed": "1087"
+  }
+]

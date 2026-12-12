@@ -34,6 +34,7 @@
     "bench:generation": "node tests/generation.mjs",
     "test:capture": "node tests/capture.mjs",
     "test:roundtrip": "node tests/roundtrip.mjs",
+    "test:generation-edits": "node tests/generation-edits.mjs",
     "package:desktop": "npm run package && node scripts/standalone.mjs",
     "test:desktop": "node tests/standalone.mjs",
     "profile": "node tests/profile.mjs && node scripts/profile-summary.mjs",

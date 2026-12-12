@@ -67,6 +67,7 @@ for (const step of [
   await run(step)
 const { binary } = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
 await run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
+await run('test:generation-edits', { ASTRA_EXECUTABLE: binary })
 await run('test:field', { ASTRA_EXECUTABLE: binary })
 await run('test:swatch', { ASTRA_EXECUTABLE: binary })
 await run('test:map', { ASTRA_EXECUTABLE: binary })

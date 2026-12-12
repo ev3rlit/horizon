@@ -228,8 +228,14 @@ export class Studio extends Viewport {
   private draftEdit?: { document: World; group: string }
   private delay?: number
   private applying?: Promise<boolean>
+  private staging?: World
+  // Keep the numeric controls alive across same-document generation.
+  // A world switch, history traversal or new shader still locks the form.
+  get acceptsEdits() {
+    return !this.loading || (this.staging !== undefined && this.panel === 'generation')
+  }
   get document() {
-    return this.draftEdit?.document ?? this.engine.world
+    return this.draftEdit?.document ?? this.staging ?? this.engine.world
   }
   get objects() {
     const w = this.document
@@ -246,7 +252,7 @@ export class Studio extends Viewport {
     this.refresh()
   }
   change(mutate: (draft: World) => void, group = '', deferred = false) {
-    if (this.loading || !this.document || this.renderer.lost.aborted) return
+    if (!this.acceptsEdits || !this.document || this.renderer.lost.aborted) return
     try {
       const doc = structuredClone(this.document)
       mutate(doc)
@@ -263,17 +269,29 @@ export class Studio extends Viewport {
       this.refresh()
     }
   }
-  private flush(): Promise<boolean> {
+  private async flush(): Promise<boolean> {
     clearTimeout(this.delay)
-    const draft = this.draftEdit
-    if (!draft) return this.applying ?? Promise.resolve(!this.loading)
-    this.draftEdit = undefined
-    const task = this.install(JSON.stringify(draft.document), draft.group)
-    this.applying = task
-    void task.finally(() => {
-      if (task === this.applying) this.applying = undefined
-    })
-    return task
+    let ok = !this.loading
+    // Only one install may own the renderer at a time. An intervening
+    // edit starts from the staging document, and becomes the next draft.
+    // Save, capture and history wait for the entire chain.
+    while (this.applying || this.draftEdit) {
+      if (!this.applying) {
+        clearTimeout(this.delay)
+        const draft = this.draftEdit!
+        this.draftEdit = undefined
+        this.staging = draft.document
+        this.applying = this.install(JSON.stringify(draft.document), draft.group).finally(() => {
+          this.staging = undefined
+          this.applying = undefined
+          // install already refreshes a successful edit. Restore committed
+          // fields on failure after the rejected staging document is gone.
+          if (this.error) this.refresh()
+        })
+      }
+      ok = await this.applying
+    }
+    return ok && !this.loading
   }
   private async install(source: string, group: string, direction?: Direction) {
     const before = this.engine.world
@@ -368,7 +386,7 @@ export class Studio extends Viewport {
   }
   async load(id: string, options: LoadOptions = {}): Promise<boolean> {
     if (this.renderer.lost.aborted) return false
-    if (!options.override && this.draftEdit && !(await this.flush())) return false
+    if (!options.override && (this.draftEdit || this.applying) && !(await this.flush())) return false
     if (this.abort.signal.aborted) return false
     const { preserve = false, override, imported, message } = options
     const file = imported ?? this.files[id] ?? sources[id]

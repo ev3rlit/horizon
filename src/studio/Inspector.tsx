@@ -723,7 +723,7 @@ function CameraPanel({ s }: { s: Studio }) {
 }
 export function Inspector({ s }: { s: Studio }) {
   return (
-    <aside inert={s.loading}>
+    <aside inert={!s.acceptsEdits}>
       <div className="sticky">
         <div className="heading">
           속성
@@ -742,6 +742,7 @@ export function Inspector({ s }: { s: Studio }) {
           {(['environment', 'generation', 'camera'] as const).map((id, i) => (
             <button
               aria-pressed={s.panel === id}
+              disabled={s.loading}
               key={id}
               onClick={(e) => {
                 s.panel = id
@@ -765,7 +766,7 @@ export function Inspector({ s }: { s: Studio }) {
         <button className="line" onClick={() => void s.saveAs()}>
           <Save /> 월드 저장 <kbd>{shortcut}S</kbd>
         </button>
-        <button className="line" onClick={() => void s.load(s.active)}>
+        <button className="line" disabled={s.loading} onClick={() => void s.load(s.active)}>
           <RotateCcw /> 원본 다시 읽기
         </button>
       </section>

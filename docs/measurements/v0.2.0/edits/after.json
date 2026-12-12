@@ -1,0 +1,139 @@
+{
+  "seed": 1099,
+  "cells": 256,
+  "events": [
+    {
+      "event": "blur",
+      "field": null,
+      "inert": false,
+      "value": "224",
+      "seed": "1071"
+    },
+    {
+      "event": "focus",
+      "field": "시드",
+      "inert": false,
+      "value": "224",
+      "seed": "1071"
+    },
+    {
+      "event": "blur",
+      "field": null,
+      "inert": false,
+      "value": "224",
+      "seed": "1087"
+    },
+    {
+      "event": "focus",
+      "field": "지형 분할",
+      "inert": false,
+      "value": "224",
+      "seed": "1087"
+    },
+    {
+      "event": "loading",
+      "field": "지형 분할",
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "ready",
+      "field": "지형 분할",
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "blur",
+      "field": null,
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "loading",
+      "field": null,
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "ready",
+      "field": null,
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "focus",
+      "field": "시드",
+      "inert": false,
+      "value": "192",
+      "seed": "1087"
+    },
+    {
+      "event": "blur",
+      "field": null,
+      "inert": false,
+      "value": "192",
+      "seed": "1099"
+    },
+    {
+      "event": "focus",
+      "field": "지형 분할",
+      "inert": false,
+      "value": "192",
+      "seed": "1099"
+    },
+    {
+      "event": "loading",
+      "field": "지형 분할",
+      "inert": false,
+      "value": "256",
+      "seed": "1099"
+    },
+    {
+      "event": "blur",
+      "field": null,
+      "inert": false,
+      "value": "256",
+      "seed": "1099"
+    },
+    {
+      "event": "ready",
+      "field": null,
+      "inert": false,
+      "value": "256",
+      "seed": "1099"
+    },
+    {
+      "event": "loading",
+      "field": null,
+      "inert": true,
+      "value": "256",
+      "seed": "1099"
+    },
+    {
+      "event": "ready",
+      "field": null,
+      "inert": false,
+      "value": "192",
+      "seed": "1099"
+    },
+    {
+      "event": "loading",
+      "field": null,
+      "inert": true,
+      "value": "192",
+      "seed": "1099"
+    },
+    {
+      "event": "ready",
+      "field": null,
+      "inert": false,
+      "value": "256",
+      "seed": "1099"
+    }
+  ]
+}
