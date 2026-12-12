@@ -184,7 +184,7 @@ function refresh() {
   error.textContent = p.error
 }
 try {
-  const renderer = await ThreeRenderer.create(canvas, launch.has('gl'))
+  const renderer = await ThreeRenderer.create(canvas, launch.has('gl'), !launch.has('standardDepth'))
   player = new Player(canvas, renderer, refresh)
   await player.start()
 } catch (e) {

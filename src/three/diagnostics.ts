@@ -42,6 +42,7 @@ export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
   const software = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(name)
   return {
     api,
+    reversedDepth: gpu.reversedDepthBuffer,
     name: name || '기기 이름 비공개',
     software,
     fallback,

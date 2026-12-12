@@ -21,7 +21,7 @@ function refresh() {
 }
 refresh()
 try {
-  const renderer = await ThreeRenderer.create(surface, launch.has('gl'))
+  const renderer = await ThreeRenderer.create(surface, launch.has('gl'), !launch.has('standardDepth'))
   studio = new Studio(surface, renderer, refresh)
 } catch (e) {
   failure =

@@ -16,6 +16,7 @@ export function metrics(s: Viewport) {
     s.stats.calls + ' draws · ' + s.stats.triangles.toLocaleString() + ' tris',
     s.stats.textures + ' textures · ' + s.stats.geometries + ' geometries',
     'WebGPU ' + d.webgpu + ' · 컴퓨트 ' + (d.compute ? '지원' : '미지원'),
+    '깊이 ' + (d.reversedDepth ? 'Reversed Z' : '표준 Z'),
     '최대 텍스처 ' + d.maxTexture + ' · 색상 타깃 ' + d.maxAttachments,
     d.name,
   ]

@@ -6,6 +6,7 @@ import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
+import { reversedWaterProjection } from './oblique'
 import { contactMap } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
@@ -41,8 +42,8 @@ export class ThreeRenderer implements Renderer {
     this.timer = new GpuTimer(gpu, this.device.timestamp)
     console.info('Astra GPU', this.device)
   }
-  static async create(canvas: HTMLCanvasElement, forceWebGL = false) {
-    const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true })
+  static async create(canvas: HTMLCanvasElement, forceWebGL = false, reversedDepthBuffer = true) {
+    const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true, reversedDepthBuffer })
     try {
       await gpu.init()
     } catch (cause) {
@@ -171,7 +172,16 @@ export class ThreeRenderer implements Renderer {
       water.position.y = world.water.level
       water.rotation.x = -Math.PI / 2
       scene.add(water)
-      if (materials.mirror) water.add(materials.mirror.target)
+      if (materials.mirror) {
+        water.add(materials.mirror.target)
+        if (this.gpu.reversedDepthBuffer) {
+          const reflector = materials.mirror.reflector
+          const project = reversedWaterProjection(camera, world.water.level)
+          scene.onBeforeRender = (_renderer, _scene, view) => {
+            if (view === reflector.getVirtualCamera(camera)) project(view)
+          }
+        }
+      }
     }
     // Render the scene once per submission. Both bloom and the final composite
     // must sample the same image even when several draws share one RAF.

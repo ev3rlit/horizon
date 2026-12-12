@@ -18,6 +18,7 @@ for (const name of ['world', 'frame', 'bookmark'])
 if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')
+if (args.includes('--standard-depth')) location.searchParams.set('standardDepth', '1')
 const filters = [{ name: 'Astra 월드', extensions: ['json'] }]
 const limit = 1024 * 1024
 async function readWorld(file) {
