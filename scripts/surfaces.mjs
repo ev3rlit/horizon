@@ -1,0 +1,81 @@
+// Offline authoring. The runtime never opens source URLs or decodes source channels.
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFile, writeFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+const root = 'assets/tundra/'
+const manifest = JSON.parse(await readFile(root + 'sources.json', 'utf8'))
+const cache = process.env.SURFACE_CACHE
+const userAgent = 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)'
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const convert = (input, args) => execFileSync('magick', args, { input, maxBuffer: 12 * 1024 * 1024 })
+async function source({ id, side, files }, channel) {
+  const { url, sha256 } = files[channel]
+  let bytes
+  if (cache)
+    bytes = await readFile(cache + '/' + id + (channel === 'Diffuse' ? '' : '-' + channel) + '.jpg')
+  else {
+    const response = await fetch(url, { headers: { 'User-Agent': userAgent } })
+    if (!response.ok) throw Error(url + ' HTTP ' + response.status)
+    bytes = Buffer.from(await response.arrayBuffer())
+  }
+  assert.equal(hash(bytes), sha256, url)
+  return convert(bytes, ['jpg:-', '-strip', '-resize', side + 'x' + side, '-depth', '8', 'RGB:-'])
+}
+const credits = [
+  'Astra Engine · 툰드라 표면 자료',
+  'Poly Haven · CC0 1.0 · https://polyhaven.com/license',
+  'https://creativecommons.org/publicdomain/zero/1.0/',
+  'Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.',
+  '앱에는 기울기와 명암을 한 장으로 묶은 결과가 포함됩니다. 원본의 SHA-256은 assets/tundra/sources.json에 기록했습니다.',
+]
+for (const [name, entry] of Object.entries(manifest)) {
+  const { id, author, metres, side } = entry
+  const diffuse = await source(entry, 'Diffuse')
+  const normal = await source(entry, 'nor_gl')
+  const arm = await source(entry, 'arm')
+  const count = side * side
+  const packed = Buffer.alloc(count * 3)
+  const tone = new Float32Array(count)
+  let x = 0,
+    y = 0,
+    mean = 0
+  for (let i = 0; i < count; i++) {
+    const k = i * 3
+    x += normal[k]
+    y += normal[k + 1]
+    // Encode a *relative* value in the blue channel, in square-root space.
+    // Local occlusion is folded into albedo to avoid a separate sampler.
+    const luma = 0.21 * diffuse[k] + 0.72 * diffuse[k + 1] + 0.07 * diffuse[k + 2]
+    tone[i] = luma ** 0.86 * Math.sqrt(arm[k] / 255)
+    mean += tone[i]
+  }
+  const byte = (v) => Math.min(255, Math.max(0, Math.round(v)))
+  for (let i = 0; i < count; i++) {
+    const k = i * 3
+    packed[k] = byte(127.5 + normal[k] - x / count)
+    packed[k + 1] = byte(127.5 + normal[k + 1] - y / count)
+    packed[k + 2] = byte((119 * tone[i]) / (mean / count))
+  }
+  const jpg = convert(packed, [
+    '-size',
+    side + 'x' + side,
+    '-depth',
+    '8',
+    'RGB:-',
+    '-sampling-factor',
+    '4:4:4',
+    '-quality',
+    '94',
+    'jpg:-',
+  ])
+  await writeFile(root + name + '.jpg', jpg)
+  console.log({ name, bytes: jpg.byteLength, sha256: hash(jpg) })
+  credits.push(
+    '',
+    name + '.jpg · ' + id + ' · ' + author + ' · 원본 폭 ' + metres + ' m',
+    'https://polyhaven.com/a/' + id,
+  )
+}
+await writeFile(root + 'NOTICE.txt', credits.join('\n') + '\n')

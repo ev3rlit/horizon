@@ -3,10 +3,11 @@ import type { World } from '../engine/world'
 // A parsed World uses the schema's stable key order. Omit only settings read
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
-  const { name, camera, bookmarks, environment, render, ...staticWorld } = world
+  const { name, camera, bookmarks, environment, render, terrain, ...staticWorld } = world
+  const { cover, wetness, ...land } = terrain
   const { azimuth, elevation, wind, haze, clouds, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
-  return JSON.stringify([staticWorld, lighting, policy])
+  return JSON.stringify([staticWorld, land, lighting, policy])
 }
 
 // These are the inputs captured by the TSL factory and static objects.

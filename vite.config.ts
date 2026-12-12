@@ -2,6 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: './',
+  resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
+  worker: { format: 'es' },
+  assetsInclude: ['**/*.r16.gz'],
   plugins: [
     react(),
     {

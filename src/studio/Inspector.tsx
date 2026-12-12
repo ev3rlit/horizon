@@ -146,6 +146,10 @@ function Environment({ s }: { s: Studio }) {
     s.change((w) => {
       w.environment[key] = value
     }, 'environment.' + key)
+  const surface = (key: 'cover' | 'wetness') => (value: number) =>
+    s.change((w) => {
+      w.terrain[key] = value
+    }, 'terrain.' + key)
   const render = (key: 'bloom' | 'exposure' | 'resolution') => (value: number) =>
     s.change((w) => {
       w.render[key] = value
@@ -175,6 +179,25 @@ function Environment({ s }: { s: Studio }) {
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
       </section>
+      {w.terrain.profile === 'tundra' && (
+        <section>
+          <h3>
+            <Mountain /> 지표면
+          </h3>
+          <Slider
+            name="이끼 피복"
+            value={w.terrain.cover ?? 0.7}
+            range={limits.cover}
+            set={surface('cover')}
+          />
+          <Slider
+            name="젖음"
+            value={w.terrain.wetness ?? 0.5}
+            range={limits.wetness}
+            set={surface('wetness')}
+          />
+        </section>
+      )}
       <section>
         <h3>
           <Aperture /> 미리보기

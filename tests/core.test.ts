@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { parseWorld, worldSchema } from '../src/engine/world'
 import { evaluate, Transport, FlyCamera, cameraAt } from '../src/engine/time'
 import { generate } from '../src/engine/architecture'
+import { decodeElevation } from '../src/engine/elevation'
 import { heightAt, noise, terrainMesh } from '../src/engine/terrain'
 import { setKey, timecode } from '../src/engine/shot'
 
@@ -52,7 +53,11 @@ test('Terrain is reproducible, indexed and wound upwards', () => {
   }
 })
 for (const w of worlds) {
-  test(w.name + ' evaluates independently of playback history', () => {
+  test(w.name + ' evaluates independently of playback history', async () => {
+    const id = w.terrain.elevation?.id
+    const grid = id
+      ? await decodeElevation(id, readFileSync('worlds/relief/' + id + '.r16.gz'))
+      : undefined
     for (const { eye, target, at, fov } of w.camera) {
       assert.deepEqual(cameraAt(w.camera, at), { eye, target, fov })
     }
@@ -67,7 +72,7 @@ for (const w of worlds) {
         eye: [x, y, z],
       } = cameraAt(w.camera, t)
       assert.ok(
-        y > Math.max(heightAt(w, x, z), w.water?.level ?? -Infinity) + 3,
+        y > Math.max(heightAt(w, x, z, 1, grid), w.water?.level ?? -Infinity) + 3,
         'camera intersects ground at ' + t,
       )
     }

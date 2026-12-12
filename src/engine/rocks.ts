@@ -1,5 +1,5 @@
 import type { World, Vec3 } from './world.js'
-import { hash, type terrainMesh } from './terrain.js'
+import { hash, noise, type terrainMesh } from './terrain.js'
 import { mix } from './time.js'
 
 type Terrain = Pick<ReturnType<typeof terrainMesh>, 'positions'>
@@ -33,6 +33,7 @@ export function surfaceAt(mesh: Terrain, x: number, z: number) {
 }
 export function scatter(world: World, terrain: Terrain) {
   const stones: Boulder[] = []
+  const tundra = world.terrain.profile === 'tundra'
   for (const field of world.rocks ?? []) {
     let salt = world.seed
     for (const c of field.id) salt = Math.imul(salt ^ c.charCodeAt(0), 16777619)
@@ -45,10 +46,17 @@ export function scatter(world: World, terrain: Terrain) {
       if (Math.max(Math.abs(x), Math.abs(z)) > 16000) continue
       const y = surfaceAt(terrain, x, z)
       const width = mix(field.size[0], field.size[1], r(2) ** 3.7)
-      const height = width * (0.35 + 0.63 * r(3))
+      if (tundra) {
+        const scale = 5 * field.size[1]
+        const grouping =
+          noise(x / scale, z / scale, salt + 8) * 0.64 +
+          noise((3 * x) / scale, (3 * z) / scale, salt + 9) * 0.36
+        if (grouping < 0.2 + 0.39 * r(7)) continue
+      }
+      const height = width * (tundra ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
       stones.push({
         id: field.id + '/' + i,
-        center: [x, y + height * 0.08, z],
+        center: [x, y + height * (tundra ? 0.2 * r(8) - 0.17 : 0.08), z],
         scale: [width, height, width * (0.5 + 0.55 * r(4))],
         yaw: r(5) * 2 * Math.PI,
         tilt: r(6) * 0.81 - 0.405,

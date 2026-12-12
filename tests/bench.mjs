@@ -22,14 +22,14 @@ await browserTest(async (browser, url) => {
     async ({ width, height, gl, cells, scale, dry, bloom }) => {
       const { ThreeRenderer } = await import('/src/three/renderer.ts')
       const { Runtime } = await import('/src/engine/runtime.ts')
-      const { compile } = await import('/src/engine/compile.ts')
+      const { generate } = await import('/src/host/worker.ts')
       const { catalog } = await import('/src/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       const renderer = await ThreeRenderer.create(canvas, gl)
       renderer.resize(width, height)
-      const runtime = new Runtime(renderer, async (w) => {
+      const runtime = new Runtime(renderer, async (w, signal) => {
         const t = performance.now(),
-          output = compile(w)
+          output = await generate(w, signal)
         window.compileMs = performance.now() - t
         // One terrain and one box per section per view. Allow the sky dome and
         // the fullscreen passes, but reject re-rendering geometry for bloom.
@@ -37,7 +37,12 @@ await browserTest(async (browser, url) => {
           (w.water ? 2 : 1) *
             (output.terrain.indices.length / 3 +
               output.sections.length * 12 +
-              output.rocks.length * 80 +
+              output.rocks.reduce(
+                (total, { scale: [width] }) =>
+                  total +
+                  (w.terrain.profile !== 'tundra' || width < 0.76 ? 80 : width < 2.4 ? 180 : 500),
+                0,
+              ) +
               3200) +
           100
         return output

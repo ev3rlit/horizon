@@ -203,8 +203,10 @@ export class ThreeRenderer implements Renderer {
     glow.updateBeforeType = 'render'
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
     const direction = new T.Vector3()
-    const ready =
-      import.meta.hot && this.lastGood !== factory ? checkPrograms(this.gpu, scene, camera) : undefined
+    let ready = materials.ready
+    if (import.meta.hot && this.lastGood !== factory) {
+      ready = Promise.resolve(ready).then(() => checkPrograms(this.gpu, scene, camera))
+    }
     return {
       ready,
       // A shader HMR replaces the factory, even for an identical world.

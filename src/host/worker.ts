@@ -34,7 +34,8 @@ export const generate: Compiler = async (world, signal, previous) => {
     signal.addEventListener('abort', abort)
     worker.onmessage = (e) => {
       stop()
-      resolve(e.data)
+      if (typeof e.data?.error === 'string') reject(new Error(e.data.error))
+      else resolve(e.data)
     }
     worker.onerror = (e) => {
       e.preventDefault()

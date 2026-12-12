@@ -43,6 +43,8 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     pose: manual ?? cameraAt(world.camera, t),
     sun,
     drift: t * e.wind,
+    cover: world.terrain.cover ?? 0.7,
+    wetness: world.terrain.wetness ?? 0.5,
     environment: e,
     render: world.render,
   }

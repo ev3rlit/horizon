@@ -23,8 +23,69 @@
           "type": "string",
           "enum": [
             "alpine",
-            "mesa"
+            "mesa",
+            "tundra"
           ]
+        },
+        "elevation": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+            },
+            "datum": {
+              "type": "number",
+              "minimum": -1024,
+              "maximum": 7168
+            },
+            "grade": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "channelOffset": {
+              "type": "number",
+              "minimum": -16000,
+              "maximum": 16000
+            },
+            "channelDepth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40
+            }
+          },
+          "required": [
+            "id",
+            "datum",
+            "grade",
+            "channelOffset",
+            "channelDepth"
+          ],
+          "additionalProperties": false
+        },
+        "cover": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "wetness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "relief": {
           "type": "number",

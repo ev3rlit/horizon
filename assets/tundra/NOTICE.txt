@@ -1,0 +1,17 @@
+Astra Engine · 툰드라 표면 자료
+Poly Haven · CC0 1.0 · https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.
+앱에는 기울기와 명암을 한 장으로 묶은 결과가 포함됩니다. 원본의 SHA-256은 assets/tundra/sources.json에 기록했습니다.
+
+lava.jpg · aerial_rocks_04 · Rob Tuytel · 원본 폭 80 m
+https://polyhaven.com/a/aerial_rocks_04
+
+stone.jpg · rock_face_04 · Dimitrios Savva · 원본 폭 2 m
+https://polyhaven.com/a/rock_face_04
+
+lichen.jpg · mossy_rock · Rob Tuytel · 원본 폭 3 m
+https://polyhaven.com/a/mossy_rock
+
+shingle.jpg · gravel_stones · Amal Kumar · 원본 폭 2 m
+https://polyhaven.com/a/gravel_stones

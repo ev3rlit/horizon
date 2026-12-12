@@ -1,3 +1,4 @@
+import type { ElevationGrid } from './elevation.js'
 import { scatter } from './rocks.js'
 import type { World } from './world.js'
 import { generate } from './architecture.js'
@@ -15,11 +16,11 @@ export interface Geometry {
 export function geometryKeys(world: World, cells = world.render.terrainCells) {
   const {
     seed,
-    terrain: { relief, profile, frequency, valley },
+    terrain: { relief, profile, frequency, valley, elevation },
     architecture: { features },
     rocks,
   } = world
-  const terrain = JSON.stringify([seed, profile, relief, frequency, valley, cells])
+  const terrain = JSON.stringify([seed, profile, relief, frequency, valley, cells, elevation])
   return {
     terrain,
     sections: features.length ? JSON.stringify([seed, features]) : '',
@@ -47,9 +48,10 @@ export type GenerationJob = {
 export function generateParts(
   { world, changes, positions }: GenerationJob,
   cells = world.render.terrainCells,
+  elevation?: ElevationGrid,
 ) {
   const output: Partial<Geometry> = {}
-  if (changes.terrain) output.terrain = terrainMesh(world, cells)
+  if (changes.terrain) output.terrain = terrainMesh(world, cells, elevation)
   if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
   if (changes.noise) output.noise = noiseTile(world.seed)
   if (changes.rocks) {
@@ -60,6 +62,14 @@ export function generateParts(
   return output
 }
 
-export function compile(world: World, cells = world.render.terrainCells): Geometry {
-  return generateParts({ world, changes: changedParts(geometryKeys(world, cells)) }, cells) as Geometry
+export function compile(
+  world: World,
+  cells = world.render.terrainCells,
+  elevation?: ElevationGrid,
+): Geometry {
+  return generateParts(
+    { world, changes: changedParts(geometryKeys(world, cells)) },
+    cells,
+    elevation,
+  ) as Geometry
 }

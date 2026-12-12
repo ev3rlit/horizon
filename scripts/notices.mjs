@@ -2,7 +2,10 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export async function writeNotices(root, dependencies) {
-  const notices = []
+  const notices = [
+    await readFile('worlds/relief/NOTICE.txt', 'utf8'),
+    await readFile('assets/tundra/NOTICE.txt', 'utf8'),
+  ]
   for (const name of dependencies) {
     const path = join('node_modules', name)
     const meta = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'))

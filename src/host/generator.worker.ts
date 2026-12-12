@@ -1,12 +1,35 @@
 import { generateParts, type GenerationJob } from '../engine/compile'
-self.onmessage = ({ data }: MessageEvent<GenerationJob>) => {
-  const output = generateParts(data)
-  const transfer: Transferable[] = []
-  if (output.noise) transfer.push(output.noise.buffer as ArrayBuffer)
-  if (output.terrain)
-    transfer.push(
-      output.terrain.positions.buffer as ArrayBuffer,
-      output.terrain.indices.buffer as ArrayBuffer,
-    )
-  self.postMessage(output, { transfer })
+import { decodeElevation } from '../engine/elevation'
+
+// Only accept resources from the build graph. A project cannot cause a file
+// path or network URL to be opened. Plain procedural worlds load no map.
+const maps = import.meta.glob<string>('../../worlds/relief/*.r16.gz', {
+  query: '?url&inline',
+  import: 'default',
+})
+async function elevation(id: string) {
+  const load = maps['../../worlds/relief/' + id + '.r16.gz']
+  if (!load) throw new Error('설치되지 않은 표고 자료 · ' + id)
+  const url = await load()
+  const start = url.indexOf(';base64,')
+  if (start < 0) throw new Error('표고 자료 인코딩을 확인하세요.')
+  const bytes = Uint8Array.from(atob(url.slice(start + 8)), (c) => c.charCodeAt(0))
+  return decodeElevation(id, bytes)
+}
+self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
+  try {
+    const request = data.world.terrain.elevation
+    const grid = request && data.changes.terrain ? await elevation(request.id) : undefined
+    const output = generateParts(data, data.world.render.terrainCells, grid)
+    const transfer: Transferable[] = []
+    if (output.noise) transfer.push(output.noise.buffer as ArrayBuffer)
+    if (output.terrain)
+      transfer.push(
+        output.terrain.positions.buffer as ArrayBuffer,
+        output.terrain.indices.buffer as ArrayBuffer,
+      )
+    self.postMessage(output, { transfer })
+  } catch (error) {
+    self.postMessage({ error: error instanceof Error ? error.message : String(error) })
+  }
 }

@@ -1,3 +1,4 @@
+import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
 import type { World } from './world.js'
 
@@ -20,7 +21,12 @@ export function noise(x: number, z: number, seed: number, mask = -1) {
   return mix(mix(a, b, u), mix(c, d, u), v)
 }
 
-export function heightAt(world: World, x: number, z: number, spacing = 1) {
+export function heightAt(world: World, x: number, z: number, spacing = 1, elevation?: ElevationGrid) {
+  if (world.terrain.elevation) {
+    if (!elevation || elevation.id !== world.terrain.elevation.id)
+      throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
+    return highland(world, x, z, spacing, elevation)
+  }
   const {
     seed,
     terrain: { profile, frequency, relief, valley },
@@ -57,12 +63,13 @@ export function heightAt(world: World, x: number, z: number, spacing = 1) {
 }
 
 // Continuous change in cell size concentrates vertices around the survey area.
-export function terrainMesh(world: World, cells = 384) {
+export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid) {
   const row = cells + 1,
     positions = new Float32Array(row * row * 3),
     indices = new Uint32Array(cells * cells * 6)
   const axis = (i: number) => {
     const a = (i * 2) / cells - 1
+    if (world.terrain.elevation) return 168 * a + 15832 * a * Math.abs(a) ** 3
     return 3200 * a + 12800 * a ** 5
   }
   let p = 0,
@@ -73,7 +80,7 @@ export function terrainMesh(world: World, cells = 384) {
       const x = axis(ix)
       const spacing = Math.max(axis(ix + 0.5) - axis(ix - 0.5), axis(iz + 0.5) - axis(iz - 0.5))
       positions[p++] = x
-      positions[p++] = heightAt(world, x, z, spacing)
+      positions[p++] = heightAt(world, x, z, spacing, elevation)
       positions[p++] = z
       if (ix < cells && iz < cells) {
         const a = iz * row + ix
@@ -108,4 +115,63 @@ export function noiseTile(seed: number, size = 512) {
       texels[i + 3] = 255
     }
   return texels
+}
+
+// Combine a surveyed valley with shorter wavelengths and a shallow braid
+// of channels. The grade in metres/km removes the mean fall of the bed
+// for a horizontal water plane. This is a landform model, not a flow solver.
+function highland(world: World, x: number, z: number, spacing: number, grid: ElevationGrid) {
+  const { terrain, seed } = world
+  const { datum, grade, channelDepth, channelOffset } = terrain.elevation!
+  const scale = terrain.relief / 1600
+  const wavelength = Math.max(10, terrain.frequency)
+  const u = x / wavelength,
+    v = z / wavelength
+  const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
+  const w = f(u * 0.92, v * 0.92, 3)
+  const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
+  const y = (readElevation(grid, x, z) - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
+  const upland = smooth(4, 76, y)
+  const bank = terrain.valley
+  // Orient the channels along the long axis of the drainage basin.
+  const across = (z - channelOffset) / bank
+  const axis = across + w * 0.41 + f(u * 0.42, across * 0.95, 106) * 0.38
+  const tributary = (dx: number, k: number) => {
+    const t = u * 1.24 + dx
+    return Math.abs(
+      axis +
+        dx * 0.33 +
+        f(t, across * 1.27, k) * 0.58 +
+        broad * 0.125 +
+        f(t * 4, across * 6, k + 1) * 0.061,
+    )
+  }
+  const streams = Math.min(
+    tributary(0, 120) * 0.74,
+    tributary(1, 130) * 1.45,
+    tributary(-0.83, 140) * 1.8,
+    tributary(0.36, 150) * 1.55,
+  )
+  const groove = 1 - smooth(0.018, 0.135, streams)
+  const floodplain = (1 - smooth(0.32, 0.89, Math.abs(across))) * (1 - smooth(4, 18, y))
+  const uplift = channelDepth * (0.16 + f(u * 3, v * 4, 172) * 0.14 - groove * 0.48)
+  const floor = mix(y, 0.17 * Math.max(-6, y) + uplift, floodplain * smooth(0, 1.5, channelDepth))
+  let ridge = 0,
+    amp = 1
+  let a = u * 1.65 + w * 0.82,
+    b = v * 1.65 - broad * 0.67
+  for (let j = 0; j < 8; j++) {
+    const gain = 1 - smooth(0.28, 1.25, (spacing * 1.65 * 2.05 ** j) / wavelength)
+    if (gain === 0) break
+    const r = 1 - 2 * Math.abs(f(a, b, 200 + j * 41))
+    ridge += (r * r - 0.48) * amp * gain
+    amp *= 0.5
+    const next = a * 1.59 + b * 1.29
+    b = b * 1.59 - a * 1.29
+    a = next
+  }
+  const detail = 1 - floodplain * 0.91
+  const rough = f(x * 0.044 + w * 0.2, z * 0.044 + broad * 0.2, 16) * 1.55 * (1 - smooth(4, 22, spacing))
+  const grains = f(x * 0.39, z * 0.39, 38) * 0.31 * (1 - smooth(0.6, 3, spacing))
+  return floor + (ridge * (4.3 + upland * 48) * scale + rough + grains) * detail
 }

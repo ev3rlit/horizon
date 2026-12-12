@@ -77,7 +77,18 @@ export const worldSchema = z
     name: z.string().trim().min(1).max(60),
     seed: bounded(limits.seed),
     terrain: z.strictObject({
-      profile: z.enum(['alpine', 'mesa']),
+      profile: z.enum(['alpine', 'mesa', 'tundra']),
+      elevation: z
+        .strictObject({
+          id,
+          datum: n.min(-1024).max(7168),
+          grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
+          channelOffset: n.min(-16000).max(16000),
+          channelDepth: n.min(0).max(40),
+        })
+        .optional(),
+      cover: bounded(limits.cover).optional(),
+      wetness: bounded(limits.wetness).optional(),
       relief: positive,
       frequency: positive,
       valley: positive,
@@ -144,6 +155,21 @@ export const worldSchema = z
     }),
   })
   .superRefine((w, ctx) => {
+    if (w.terrain.profile === 'tundra' && !w.terrain.elevation)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation'],
+        message: '툰드라 지형에는 표고 자료가 필요합니다.',
+      })
+    if (
+      w.terrain.profile !== 'tundra' &&
+      (w.terrain.elevation || w.terrain.cover != null || w.terrain.wetness != null)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'profile'],
+        message: '표고 자료, 이끼와 젖음 설정은 툰드라 지형에만 적용할 수 있습니다.',
+      })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {
       if (ids.has(value)) ctx.addIssue({ code: 'custom', path, message: '중복된 객체 ID ' + value })

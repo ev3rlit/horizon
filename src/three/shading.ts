@@ -1,3 +1,4 @@
+import { tundra } from './tundra'
 import * as T from 'three/webgpu'
 import {
   cameraPosition,
@@ -62,6 +63,10 @@ export function shading(
     ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
     : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
+  const tundraLayer =
+    world.terrain.profile === 'tundra'
+      ? tundra(world, noise, p, ray, sun, visibility, wind, clouds)
+      : undefined
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
     const low = exp(max(p.y, 0).mul(-0.0037))
@@ -129,6 +134,7 @@ export function shading(
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
   function land() {
+    if (tundraLayer) return material(atmospheric(tundraLayer.ground(false)))
     const t = world.terrain
     const altitude = p.y.add(breakup.sub(0.46).mul(970)).sub(t.snowLine)
     const snow = smoothstep(0.58, 0.82, n.y.add(altitude.mul(0.00055)).add(grain.g.sub(0.5).mul(0.23)))
@@ -150,6 +156,7 @@ export function shading(
     return material(lighting(albedo, n, 0.042))
   }
   function stone() {
+    if (tundraLayer) return material(atmospheric(tundraLayer.ground(true)))
     const grit = field(projected.mul(0.46))
     const chips = field(projected.mul(0.17)).r
     const patina = field(projected.mul(0.022)).r
@@ -204,7 +211,9 @@ export function shading(
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
+    ready: tundraLayer?.ready,
     update(frame: Frame, offset: T.Vector3) {
+      tundraLayer?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
       drift.value = frame.drift
@@ -212,6 +221,7 @@ export function shading(
       clouds.value = frame.environment.clouds
     },
     dispose() {
+      tundraLayer?.dispose()
       mirror?.dispose()
       shade?.dispose()
       fine?.dispose()

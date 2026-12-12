@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { Runtime, compile } from 'astra-engine/core'
+import { compileExample } from './compile.mjs'
+import { Runtime } from 'astra-engine/core'
 
 // A renderer can consume world data without a GPU, DOM or Electron.
 const recorder = {
@@ -23,8 +24,8 @@ const recorder = {
   resize() {},
   dispose() {},
 }
-const runtime = new Runtime(recorder, async (world) => compile(world))
-for (const file of ['00-rime', '01-boreal', '02-solace']) {
+const runtime = new Runtime(recorder, compileExample)
+for (const file of ['00-rime', '01-boreal', '02-solace', '03-krossa']) {
   await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)
   runtime.draw()

@@ -1,14 +1,7 @@
+import { compileExample } from './compile.mjs'
 import { parseArgs } from 'node:util'
 import { readWorld } from '../desktop/files.cjs'
-import {
-  parseWorld,
-  compile,
-  evaluate,
-  frameIndex,
-  frameTime,
-  surveyCamera,
-  fps,
-} from 'astra-engine/core'
+import { parseWorld, evaluate, frameIndex, frameTime, surveyCamera, fps } from 'astra-engine/core'
 
 const usage = '사용법  node examples/check-world.mjs <월드.json> [--frame=240] [--json]'
 async function inspect() {
@@ -23,7 +16,7 @@ async function inspect() {
   const last = frameIndex(world.camera.at(-1).at)
   if (!/^\d+$/.test(values.frame) || !Number.isSafeInteger(index) || index > last)
     throw new Error('프레임 번호는 0~' + last + ' 사이의 정수여야 합니다.')
-  const { terrain, sections, rocks } = compile(world)
+  const { terrain, sections, rocks } = await compileExample(world)
   const { t, pose, sun } = evaluate(world, frameTime(index))
   const path = surveyCamera(world, terrain)
   const report = {

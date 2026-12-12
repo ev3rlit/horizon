@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import type { shading } from './shading'
-import { rockBatch, rockGeometry } from './rocks'
+import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 
 type Surfaces = ReturnType<typeof shading>
 type Parts = { land: T.Mesh; rocks: T.InstancedMesh[]; structures: T.InstancedMesh[] }
@@ -37,13 +37,17 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     for (const mesh of [...parts.rocks, ...parts.structures]) locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
-  const rock = world.rocks?.length ? rockGeometry() : undefined
+  const rocks = !world.rocks?.length
+    ? []
+    : world.terrain.profile === 'tundra'
+      ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
+      : [rockGeometry()]
   const finishes = {
     land: materials.land(),
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
     signal: materials.signal(),
-    stone: rock ? materials.stone() : undefined,
+    stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
   function ground({ positions, indices }: Geometry['terrain']) {
@@ -74,9 +78,21 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     return batches
   }
   function stones(data: Geometry['rocks']) {
-    return data.length && rock && finishes.stone
-      ? [batch(rockBatch(data, finishes.stone, rock), data)]
-      : []
+    if (!finishes.stone) return []
+    const groups = rocks.map((): Geometry['rocks'] => [])
+    for (const stone of data) {
+      const width = stone.scale[0]
+      const variant =
+        rocks.length === 1 || width < 0.76
+          ? 0
+          : width < 2.4
+            ? 1 + Math.floor(stone.yaw / Math.PI)
+            : 3 + Math.floor(stone.yaw * (1.5 / Math.PI))
+      groups[variant].push(stone)
+    }
+    return groups.flatMap((rows, i) =>
+      rows.length ? [batch(rockBatch(rows, finishes.stone!, rocks[i]), rows)] : [],
+    )
   }
   function meshes(parts: Parts) {
     return [parts.land, ...parts.rocks, ...parts.structures]
@@ -134,7 +150,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
       }
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()
-      rock?.dispose()
+      rocks.forEach((g) => g.dispose())
       current = undefined
       data = undefined
     },
