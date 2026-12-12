@@ -1,49 +1,219 @@
 import { browserTest } from './browser.mjs'
 import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+const output = process.env.OUT ?? 'artifacts/lifetime'
+const cycles = Number(process.env.CYCLES ?? 4)
+assert.ok(Number.isInteger(cycles) && cycles >= 3 && cycles <= 100)
+await mkdir(output, { recursive: true })
 await browserTest(async (browser, url) => {
-  const page = await browser.newPage({ viewport: { width: 480, height: 240 } })
+  const page = await browser.newPage({ viewport: { width: 720, height: 300 } })
   const errors = []
+  const liveWorkers = new Set()
+  page.on('worker', (worker) => {
+    liveWorkers.add(worker)
+    worker.on('close', () => liveWorkers.delete(worker))
+  })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text())
+    if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
+      errors.push(m.text().slice(0, 300))
   })
-  await page.goto(url + '/tests/bench.html')
-  const report = await page.evaluate(async (gl) => {
-    const { ThreeRenderer } = await import('/src/three/renderer.ts')
-    const { Runtime, compile } = await import('/src/engine/index.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
-    const canvas = document.querySelector('canvas')
-    const renderer = await ThreeRenderer.create(canvas, gl)
-    renderer.resize(innerWidth, innerHeight)
-    const runtime = new Runtime(renderer, async (world) => compile(world))
-    const snapshots = []
-    // Hash the actual output at a fixed playhead position on one machine.
-    async function render(time) {
-      runtime.clock.seek(time)
-      runtime.draw()
-      const b = await new Promise((resolve) => canvas.toBlob(resolve))
-      const hash = await crypto.subtle.digest('SHA-256', await b.arrayBuffer())
-      return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('')
-    }
-    for (let i = 0; i < 4; i++)
-      for (const name of ['01-boreal.json', '02-solace.json']) {
-        const world = JSON.parse(catalog[name])
-        world.render.terrainCells = 128
-        await runtime.load(JSON.stringify(world))
-        const a = await render(3)
-        const b = await render(8)
-        const c = await render(3)
-        const { textures, geometries } = renderer.stats
-        snapshots.push({ name, textures, geometries, hash: a, changed: a !== b, repeat: a === c })
+  // No default load. The initial Studio load below uses the reduced test raster.
+  await page.goto(url + '/tests/bench.html?world=empty')
+  const report = await page.evaluate(
+    async ({ gl, cycles }) => {
+      const { ThreeRenderer } = await import('/src/three/renderer.ts')
+      const { Studio } = await import('/src/studio/controller.ts')
+      const { catalog } = await import('/src/host/catalog.ts')
+      const canvas = document.querySelector('canvas')
+      canvas.style.cssText = 'width:100vw;height:100vh'
+      // Track outstanding callbacks, not the cumulative number of RAF calls.
+      const raf = new Map(),
+        workers = new Set(),
+        observers = new Set(),
+        listeners = new Set()
+      let launched = 0,
+        peak = 0
+      const request = window.requestAnimationFrame.bind(window)
+      const cancel = window.cancelAnimationFrame.bind(window)
+      window.requestAnimationFrame = (callback) => {
+        const id = request((t) => {
+          raf.delete(id)
+          callback(t)
+        })
+        raf.set(id, callback)
+        return id
       }
-    runtime.dispose()
-    return snapshots
-  }, process.env.GL === '1')
-  console.table(report.map(({ hash, ...r }) => ({ ...r, hash: hash.slice(0, 12) })))
+      window.cancelAnimationFrame = (id) => {
+        raf.delete(id)
+        cancel(id)
+      }
+      window.Worker = class extends Worker {
+        constructor(...args) {
+          super(...args)
+          workers.add(this)
+          launched++
+          peak = Math.max(peak, workers.size)
+        }
+        terminate() {
+          workers.delete(this)
+          super.terminate()
+        }
+      }
+      window.ResizeObserver = class extends ResizeObserver {
+        observe(...args) {
+          observers.add(this)
+          return super.observe(...args)
+        }
+        disconnect() {
+          observers.delete(this)
+          super.disconnect()
+        }
+      }
+      const renderer = await ThreeRenderer.create(canvas, gl)
+      const add = EventTarget.prototype.addEventListener
+      const remove = EventTarget.prototype.removeEventListener
+      // Account for listeners installed by the Studio and shared viewport,
+      // including the private HMR event targets using the same abort signal.
+      EventTarget.prototype.addEventListener = function (type, fn, options) {
+        if (
+          this === window ||
+          this === document ||
+          this === canvas ||
+          (options?.signal && this instanceof EventTarget)
+        ) {
+          const row = { target: this, type, fn }
+          listeners.add(row)
+          if (options?.signal)
+            add.call(options.signal, 'abort', () => listeners.delete(row), { once: true })
+        }
+        return add.call(this, type, fn, options)
+      }
+      EventTarget.prototype.removeEventListener = function (type, fn, options) {
+        for (const row of listeners)
+          if (row.target === this && row.type === type && row.fn === fn) listeners.delete(row)
+        return remove.call(this, type, fn, options)
+      }
+      const studio = new Studio(canvas, renderer, () => {})
+      await Promise.resolve()
+      const runtime = studio.engine
+      const snapshots = []
+      const counts = () => ({
+        callbacks: raf.size,
+        hostCallbacks: [...raf.values()].filter((callback) => callback === studio.tick).length,
+        observers: observers.size,
+        workers: workers.size,
+        listeners: [...listeners].map((r) => r.type).sort(),
+      })
+      async function render(index) {
+        runtime.seekFrame(index)
+        runtime.draw()
+        const b = await new Promise((resolve) => canvas.toBlob(resolve))
+        const hash = await crypto.subtle.digest('SHA-256', await b.arrayBuffer())
+        return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('')
+      }
+      const ids = ['00-rime.json', '01-boreal.json', '02-solace.json']
+      const source = (id) => {
+        const w = JSON.parse(catalog[id])
+        Object.assign(w.render, { terrainCells: 128, resolution: 0.5 })
+        return JSON.stringify(w)
+      }
+      const load = (id) => studio.load(id, { override: source(id) })
+      // Rapid switches must synchronously abort the superseded worker.
+      const superseded = await Promise.all(ids.map(load))
+      // Three r187 starts its internal frame clock on first render.
+      // Count it separately from the one callback that drives the host.
+      await new Promise(request)
+      const baseline = raf.size
+      for (let i = 0; i < cycles; i++)
+        for (const name of ids) {
+          if (!(await load(name))) throw Error(studio.error || 'load')
+          await new Promise(request)
+          const a = await render(72)
+          const b = await render(192)
+          const c = await render(72)
+          await renderer.submitted()
+          snapshots.push({
+            name,
+            ...counts(),
+            memory: renderer.memory,
+            hash: a,
+            changed: a !== b,
+            repeat: a === c,
+          })
+        }
+      const final = load(ids[0])
+      const closing = studio.dispose()
+      const interrupted = await final
+      await closing
+      await new Promise(request)
+      return {
+        device: renderer.device,
+        cycles,
+        baseline,
+        superseded,
+        interrupted,
+        launched,
+        peak,
+        snapshots,
+        after: counts(),
+      }
+    },
+    { gl: process.env.GL === '1', cycles },
+  )
+  await writeFile(
+    output + '/results.json',
+    JSON.stringify({ ...report, browser: browser.version() }, null, 2) + '\n',
+  )
+  console.table(
+    report.snapshots.map(({ name, memory, callbacks, listeners, workers, hash }) => ({
+      name,
+      geometries: memory.geometries,
+      textures: memory.textures,
+      attributes: memory.attributes,
+      uniforms: memory.uniformBuffers,
+      total: memory.total,
+      callbacks,
+      listeners: listeners.length,
+      workers,
+      hash: hash.slice(0, 10),
+    })),
+  )
+  console.log(
+    report.device.api,
+    report.device.name,
+    'workers',
+    report.launched,
+    'peak',
+    report.peak,
+    'after dispose',
+    report.after,
+  )
   assert.deepEqual(errors, [])
-  for (const [i, row] of report.entries()) {
+  assert.deepEqual(report.superseded, [false, false, true])
+  assert.equal(report.interrupted, false)
+  assert.equal(report.peak, 1)
+  assert.equal(report.launched, cycles * 3 + 4)
+  assert.equal(liveWorkers.size, 0)
+  assert.deepEqual(report.after, {
+    hostCallbacks: 0,
+    callbacks: 0,
+    observers: 0,
+    workers: 0,
+    listeners: [],
+  })
+  for (const [i, row] of report.snapshots.entries()) {
     assert.ok(row.changed && row.repeat, 'Time evaluation changed a previously rendered frame')
-    if (i >= 2)
-      assert.deepEqual(row, report[i % 2], 'Resource count or pixel hash drifted after a world swap')
+    assert.equal(row.observers, 1)
+    assert.equal(row.callbacks, report.baseline)
+    assert.equal(row.hostCallbacks, 1)
+    assert.equal(row.workers, 0)
+    assert.ok(row.listeners.length > 8)
+    if (i >= 6)
+      assert.deepEqual(
+        row,
+        report.snapshots[3 + (i % 3)],
+        'Resource count or pixel hash drifted after warmup',
+      )
   }
 })

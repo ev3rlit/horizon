@@ -14,6 +14,11 @@ try {
   await writeFile(join(root, 'package.json'), JSON.stringify({ name, version, main, private: true }))
   for (const file of [main, 'desktop/preload.cjs', 'dist/index.html', 'dist/player.html', 'dist/assets'])
     await cp(file, join(root, file), { recursive: true })
+  for (const entry of ['index.html', 'player.html']) {
+    const page = await readFile(join(root, 'dist', entry), 'utf8')
+    assert.ok(page.includes("script-src 'self';") && page.includes("connect-src 'self';"))
+    assert.doesNotMatch(page, /ws:\/\/|@vite\/client/)
+  }
   await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler'])
   await createPackage(root, out)
   assert.ok(listPackage(out).some((file) => file.endsWith('index.html')))

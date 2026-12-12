@@ -7,6 +7,8 @@ import assert from 'node:assert/strict'
 // an explicit executable for both ASAR and standalone and opt into sandboxing.
 export async function launch(args, binary) {
   const software = process.env.SOFTWARE_GPU === '1'
+  if (software && process.env.NATIVE_GPU === '1')
+    throw new Error('실기 검사에 소프트웨어 모드를 사용할 수 없습니다.')
   const app = await _electron.launch({
     chromiumSandbox: true,
     executablePath: binary ? resolve(binary) : electron,

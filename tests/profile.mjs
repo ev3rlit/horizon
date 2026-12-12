@@ -61,6 +61,7 @@ const options = {
   first,
   stride,
   gl: env.GL === '1',
+  reversed: env.STANDARD_DEPTH !== '1',
   variants,
   ids,
 }
@@ -75,14 +76,14 @@ await browserTest(async (browser, url) => {
   })
   system.browser = browser.version()
   await page.goto(url + '/tests/bench.html')
-  const { device, initMs } = await page.evaluate(async ({ width, height, gl }) => {
+  const { device, initMs } = await page.evaluate(async ({ width, height, gl, reversed }) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/runtime.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/src/host/catalog.ts')
     const canvas = document.querySelector('canvas')
     const start = performance.now()
-    const renderer = await ThreeRenderer.create(canvas, gl)
+    const renderer = await ThreeRenderer.create(canvas, gl, reversed)
     renderer.resize(width, height)
     const runtime = new Runtime(renderer, async (w, signal) => {
       const t = performance.now()
@@ -102,7 +103,7 @@ await browserTest(async (browser, url) => {
   }, options)
   if (env.NATIVE_GPU === '1') {
     assert.ok(
-      !device.software && !device.fallback && !system.emulated,
+      !device.software && !device.fallback && !system.emulated && device.name !== '기기 이름 비공개',
       'Hardware profile requires an actual adapter.',
     )
     if (!options.gl) assert.equal(device.api, 'WebGPU')
@@ -113,7 +114,11 @@ await browserTest(async (browser, url) => {
   console.log(system, device.api, device.name, 'timer', device.timestamp)
   for (const id of ids)
     for (const variant of variants) {
-      if (variant === 'contact-off' && id !== '00-rime') continue
+      if (
+        variant === 'contact-off' &&
+        !(await page.evaluate((id) => !!JSON.parse(catalog[id + '.json']).rocks?.length, id))
+      )
+        continue
       assert.ok(
         [
           'base',

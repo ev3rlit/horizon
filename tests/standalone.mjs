@@ -34,60 +34,90 @@ const report = {
   hostRAM: os.totalmem(),
   results: [],
 }
-for (const mode of ['player', 'studio']) {
-  const player = mode === 'player'
-  const sample = await desktop(
-    [...(player ? ['--player'] : []), '--world=01-boreal.json', '--frame=240', '--gate'],
-    async ({ start, app, page, capture, size }) => {
-      const identity = await app.evaluate(({ app }) => ({
-        packaged: app.isPackaged,
-        path: app.getAppPath(),
-        versions: process.versions.chrome,
-        executable: process.execPath,
-      }))
-      assert.ok(identity.packaged)
-      assert.equal(resolve(identity.path), resolve(info.archive))
-      assert.equal(resolve(identity.executable), resolve(info.binary))
-      await size(1200, 740)
-      await page.waitForFunction(() => document.title.endsWith('Boreal Reach'))
-      if (!player) await page.keyboard.press('h')
-      await page.waitForFunction(
-        () =>
-          document.querySelector('canvas').width === 1200 &&
-          document.querySelector('canvas').height === 500,
-      )
-      const png = await capture(output + '/' + mode + '.png')
-      const readbackMs = performance.now() - start
-      const workingSet = await memory(app)
-      if (player) await page.keyboard.press('i')
-      else {
-        await page.keyboard.press('Escape')
-        await page.keyboard.press('Backquote')
-      }
-      const metrics = page.locator(player ? '#hud' : '.metrics')
-      await metrics.filter({ hasText: 'CPU' }).waitFor()
-      const summary = (await metrics.innerText()).split('\n')
-      console.log(
-        mode,
-        'startup to PNG',
-        Math.round(readbackMs),
-        'ms',
-        workingSet.sumKiB,
-        'KiB',
-        summary[+player],
-      )
-      return {
-        mode,
-        readbackMs,
-        workingSet,
-        chrome: identity.versions,
-        summary,
-        hash: createHash('sha256').update(png).digest('hex'),
-      }
-    },
-  )
-  report.results.push(sample)
-}
+const runs = Number(process.env.BOOTS ?? 3)
+assert.ok(Number.isInteger(runs) && runs >= 1 && runs <= 20)
+for (let attempt = 1; attempt <= runs; attempt++)
+  for (const mode of ['player', 'studio']) {
+    const player = mode === 'player'
+    const sample = await desktop(
+      [...(player ? ['--player'] : []), '--world=01-boreal.json', '--frame=240', '--gate'],
+      async ({ start, app, page, capture, size }) => {
+        const identity = await app.evaluate(({ app }) => ({
+          packaged: app.isPackaged,
+          path: app.getAppPath(),
+          versions: process.versions.chrome,
+          executable: process.execPath,
+        }))
+        assert.ok(identity.packaged)
+        assert.equal(resolve(identity.path), resolve(info.archive))
+        assert.equal(resolve(identity.executable), resolve(info.binary))
+        await size(1200, 740)
+        await page.waitForFunction(() => document.title.endsWith('Boreal Reach'))
+        if (!player) await page.keyboard.press('h')
+        await page.waitForFunction(
+          () =>
+            document.querySelector('canvas').width === 1200 &&
+            document.querySelector('canvas').height === 500,
+        )
+        await page.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        )
+        const shot = await page.screenshot({
+          clip: { x: 240, y: 240, width: 720, height: 250 },
+          scale: 'css',
+        })
+        const compositorMs = performance.now() - start
+        const png = await capture(output + '/' + mode + '.png')
+        const readbackMs = performance.now() - start
+        const workingSet = await memory(app)
+        const firstVisible = compare(shot, shot)
+        if (player) await page.keyboard.press('i')
+        else {
+          await page.keyboard.press('Escape')
+          await page.keyboard.press('Backquote')
+        }
+        const metrics = page.locator(player ? '#hud' : '.metrics')
+        await metrics.filter({ hasText: 'CPU' }).waitFor()
+        const summary = (await metrics.innerText()).split('\n')
+        if (process.env.NATIVE_GPU === '1') {
+          assert.match(summary[+player], /^WebGPU/)
+          assert.doesNotMatch(
+            summary.join(' '),
+            /소프트웨어|대체 장치|swiftshader|llvmpipe|기기 이름 비공개/i,
+          )
+        }
+        console.log(
+          mode,
+          attempt,
+          'first screenshot',
+          Math.round(compositorMs),
+          'ms',
+          'startup to PNG',
+          Math.round(readbackMs),
+          'ms',
+          workingSet.sumKiB,
+          'KiB',
+          summary[+player],
+        )
+        return {
+          mode,
+          attempt,
+          compositorMs,
+          readbackMs,
+          firstVisible,
+          workingSet,
+          chrome: identity.versions,
+          summary,
+          hash: createHash('sha256').update(png).digest('hex'),
+        }
+      },
+    )
+    if (!player) compare(await readFile(output + '/player.png'), await readFile(output + '/studio.png'))
+    report.results.push(sample)
+  }
 report.pixels = compare(await readFile(output + '/player.png'), await readFile(output + '/studio.png'))
 console.log('runtime bytes', report.bytes, 'archive bytes', report.archiveBytes, report.pixels)
 await writeFile(join(output, 'results.json'), JSON.stringify(report, null, 2) + '\n')

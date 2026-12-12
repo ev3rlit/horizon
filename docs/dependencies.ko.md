@@ -1,0 +1,150 @@
+# 외부 에셋과 의존성 · v0.1.1
+
+모든 지형과 인공 구조물, 구름·암석 무늬, 예제 월드의 배치는 엔진과 JSON에서 생성합니다. 기존 영화의 코드, 모델, 음원과 렌더 결과를 배포물에 넣지 않습니다. Studio에 포함된 글꼴은 Inter Variable과 IBM Plex Mono입니다. 한글은 운영체제의 글꼴을 사용합니다. 아이콘은 Lucide React의 배포본이며 일부는 Feather에서 왔습니다.
+
+- [잠금 파일](../package-lock.json)에 npm 아카이브 주소, 무결성 해시와 플랫폼별 선택 패키지가 있습니다. 아래는 설치 대상의 합집합입니다. 같은 이름과 버전은 한 줄로 합칩니다.
+- [Electron 45.7.0](https://github.com/electron/electron/releases/tag/v45.7.0)의 공식 호스트용 바이너리, MIT 고지와 Chromium의 개별 라이선스 문서를 유지합니다. 독립 실행 폴더와 ASAR에는 [번들에 들어가는 패키지의 원문 고지](../scripts/notices.mjs)가 들어갑니다. 코어 tarball에는 Zod와 jsonc-parser의 고지를 넣습니다.
+- 외부 Chromium 또는 Playwright 브라우저는 테스트용입니다. 선택적인 개발용 FFmpeg 명령은 별도 시스템 설치를 사용합니다. 두 도구의 바이너리를 엔진에 넣지 않습니다.
+- 이 문서는 `npm run dependencies`로 다시 만듭니다. 엔진 자체는 사설 프로젝트이며 공개 배포 라이선스를 부여하지 않았습니다.
+
+| 패키지와 출처 | 고정 버전 | 용도 | 라이선스 |
+|---|---|---|---|
+| [@dimforge/rapier3d-compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.12.0) | 0.12.0 | 간접 개발 | Apache-2.0 |
+| [@electron-internal/extract-zip](https://www.npmjs.com/package/@electron-internal/extract-zip/v/1.0.11) | 1.0.11 | 간접 개발 | MIT |
+| [@electron/asar](https://www.npmjs.com/package/@electron/asar/v/4.3.4) | 4.3.4 | 개발·빌드 | MIT |
+| [@electron/get](https://www.npmjs.com/package/@electron/get/v/5.1.0) | 5.1.0 | 간접 개발 | MIT |
+| [@esbuild/aix-ppc64](https://www.npmjs.com/package/@esbuild/aix-ppc64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/android-arm64](https://www.npmjs.com/package/@esbuild/android-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/android-arm](https://www.npmjs.com/package/@esbuild/android-arm/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/android-x64](https://www.npmjs.com/package/@esbuild/android-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/darwin-arm64](https://www.npmjs.com/package/@esbuild/darwin-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/darwin-x64](https://www.npmjs.com/package/@esbuild/darwin-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/freebsd-arm64](https://www.npmjs.com/package/@esbuild/freebsd-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/freebsd-x64](https://www.npmjs.com/package/@esbuild/freebsd-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-arm64](https://www.npmjs.com/package/@esbuild/linux-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-arm](https://www.npmjs.com/package/@esbuild/linux-arm/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-ia32](https://www.npmjs.com/package/@esbuild/linux-ia32/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-loong64](https://www.npmjs.com/package/@esbuild/linux-loong64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-mips64el](https://www.npmjs.com/package/@esbuild/linux-mips64el/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-ppc64](https://www.npmjs.com/package/@esbuild/linux-ppc64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-riscv64](https://www.npmjs.com/package/@esbuild/linux-riscv64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-s390x](https://www.npmjs.com/package/@esbuild/linux-s390x/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/linux-x64](https://www.npmjs.com/package/@esbuild/linux-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/netbsd-arm64](https://www.npmjs.com/package/@esbuild/netbsd-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/netbsd-x64](https://www.npmjs.com/package/@esbuild/netbsd-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/openbsd-arm64](https://www.npmjs.com/package/@esbuild/openbsd-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/openbsd-x64](https://www.npmjs.com/package/@esbuild/openbsd-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/openharmony-arm64](https://www.npmjs.com/package/@esbuild/openharmony-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/sunos-x64](https://www.npmjs.com/package/@esbuild/sunos-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/win32-arm64](https://www.npmjs.com/package/@esbuild/win32-arm64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/win32-ia32](https://www.npmjs.com/package/@esbuild/win32-ia32/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@esbuild/win32-x64](https://www.npmjs.com/package/@esbuild/win32-x64/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [@fontsource-variable/inter](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.3.1) | 5.3.1 | 런타임 | OFL-1.1 |
+| [@fontsource/ibm-plex-mono](https://www.npmjs.com/package/@fontsource/ibm-plex-mono/v/5.3.2) | 5.3.2 | 런타임 | OFL-1.1 |
+| [@isaacs/nonrecursive-glob-match](https://www.npmjs.com/package/@isaacs/nonrecursive-glob-match/v/1.1.0) | 1.1.0 | 간접 개발 | BlueOak-1.0.0 |
+| [@oxc-project/types](https://www.npmjs.com/package/@oxc-project/types/v/0.161.0) | 0.161.0 | 간접 개발 | MIT |
+| [@rolldown/binding-android-arm-eabi](https://www.npmjs.com/package/@rolldown/binding-android-arm-eabi/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-android-arm64](https://www.npmjs.com/package/@rolldown/binding-android-arm64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-darwin-arm64](https://www.npmjs.com/package/@rolldown/binding-darwin-arm64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-darwin-x64](https://www.npmjs.com/package/@rolldown/binding-darwin-x64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-freebsd-x64](https://www.npmjs.com/package/@rolldown/binding-freebsd-x64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-arm-gnueabihf](https://www.npmjs.com/package/@rolldown/binding-linux-arm-gnueabihf/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-arm64-gnu](https://www.npmjs.com/package/@rolldown/binding-linux-arm64-gnu/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-arm64-musl](https://www.npmjs.com/package/@rolldown/binding-linux-arm64-musl/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-ppc64-gnu](https://www.npmjs.com/package/@rolldown/binding-linux-ppc64-gnu/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-s390x-gnu](https://www.npmjs.com/package/@rolldown/binding-linux-s390x-gnu/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-x64-gnu](https://www.npmjs.com/package/@rolldown/binding-linux-x64-gnu/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-linux-x64-musl](https://www.npmjs.com/package/@rolldown/binding-linux-x64-musl/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-openharmony-arm64](https://www.npmjs.com/package/@rolldown/binding-openharmony-arm64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-wasm32-wasi](https://www.npmjs.com/package/@rolldown/binding-wasm32-wasi/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-win32-arm64-msvc](https://www.npmjs.com/package/@rolldown/binding-win32-arm64-msvc/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/binding-win32-x64-msvc](https://www.npmjs.com/package/@rolldown/binding-win32-x64-msvc/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [@rolldown/pluginutils](https://www.npmjs.com/package/@rolldown/pluginutils/v/1.1.2) | 1.1.2 | 간접 개발 | MIT |
+| [@tweenjs/tween.js](https://www.npmjs.com/package/@tweenjs/tween.js/v/23.1.3) | 23.1.3 | 간접 개발 | MIT |
+| [@types/node](https://www.npmjs.com/package/@types/node/v/24.19.5) | 24.19.5 | 개발·빌드 | MIT |
+| [@types/node](https://www.npmjs.com/package/@types/node/v/26.6.12) | 26.6.12 | 개발·빌드 | MIT |
+| [@types/react-dom](https://www.npmjs.com/package/@types/react-dom/v/19.3.0) | 19.3.0 | 개발·빌드 | MIT |
+| [@types/react](https://www.npmjs.com/package/@types/react/v/19.3.3) | 19.3.3 | 개발·빌드 | MIT |
+| [@types/stats.js](https://www.npmjs.com/package/@types/stats.js/v/0.17.4) | 0.17.4 | 간접 개발 | MIT |
+| [@types/three](https://www.npmjs.com/package/@types/three/v/0.187.0) | 0.187.0 | 개발·빌드 | MIT |
+| [@types/webxr](https://www.npmjs.com/package/@types/webxr/v/0.5.24) | 0.5.24 | 간접 개발 | MIT |
+| [@typescript/typescript-aix-ppc64](https://www.npmjs.com/package/@typescript/typescript-aix-ppc64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-darwin-arm64](https://www.npmjs.com/package/@typescript/typescript-darwin-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-darwin-x64](https://www.npmjs.com/package/@typescript/typescript-darwin-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-freebsd-arm64](https://www.npmjs.com/package/@typescript/typescript-freebsd-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-freebsd-x64](https://www.npmjs.com/package/@typescript/typescript-freebsd-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-arm64](https://www.npmjs.com/package/@typescript/typescript-linux-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-arm](https://www.npmjs.com/package/@typescript/typescript-linux-arm/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-loong64](https://www.npmjs.com/package/@typescript/typescript-linux-loong64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-mips64el](https://www.npmjs.com/package/@typescript/typescript-linux-mips64el/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-ppc64](https://www.npmjs.com/package/@typescript/typescript-linux-ppc64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-riscv64](https://www.npmjs.com/package/@typescript/typescript-linux-riscv64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-s390x](https://www.npmjs.com/package/@typescript/typescript-linux-s390x/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-linux-x64](https://www.npmjs.com/package/@typescript/typescript-linux-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-netbsd-arm64](https://www.npmjs.com/package/@typescript/typescript-netbsd-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-netbsd-x64](https://www.npmjs.com/package/@typescript/typescript-netbsd-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-openbsd-arm64](https://www.npmjs.com/package/@typescript/typescript-openbsd-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-openbsd-x64](https://www.npmjs.com/package/@typescript/typescript-openbsd-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-sunos-x64](https://www.npmjs.com/package/@typescript/typescript-sunos-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-win32-arm64](https://www.npmjs.com/package/@typescript/typescript-win32-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@typescript/typescript-win32-x64](https://www.npmjs.com/package/@typescript/typescript-win32-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
+| [@vitejs/plugin-react](https://www.npmjs.com/package/@vitejs/plugin-react/v/6.3.1) | 6.3.1 | 개발·빌드 | MIT |
+| [balanced-match](https://www.npmjs.com/package/balanced-match/v/4.0.4) | 4.0.4 | 간접 개발 | MIT |
+| [brace-expansion](https://www.npmjs.com/package/brace-expansion/v/5.1.4) | 5.1.4 | 간접 개발 | MIT |
+| [csstype](https://www.npmjs.com/package/csstype/v/3.2.4) | 3.2.4 | 간접 | MIT |
+| [debug](https://www.npmjs.com/package/debug/v/4.4.3) | 4.4.3 | 간접 개발 | MIT |
+| [detect-libc](https://www.npmjs.com/package/detect-libc/v/2.1.2) | 2.1.2 | 간접 개발 | Apache-2.0 |
+| [electron](https://www.npmjs.com/package/electron/v/45.7.0) | 45.7.0 | 개발·빌드 | MIT |
+| [env-paths](https://www.npmjs.com/package/env-paths/v/3.0.0) | 3.0.0 | 간접 개발 | MIT |
+| [esbuild](https://www.npmjs.com/package/esbuild/v/0.28.2) | 0.28.2 | 간접 개발 | MIT |
+| [fdir](https://www.npmjs.com/package/fdir/v/6.5.0) | 6.5.0 | 간접 개발 | MIT |
+| [fflate](https://www.npmjs.com/package/fflate/v/0.8.4) | 0.8.4 | 간접 개발 | MIT |
+| [fsevents](https://www.npmjs.com/package/fsevents/v/2.3.3) | 2.3.3 | 간접 개발 | MIT |
+| [glob](https://www.npmjs.com/package/glob/v/14.0.9) | 14.0.9 | 간접 개발 | BlueOak-1.0.0 |
+| [graceful-fs](https://www.npmjs.com/package/graceful-fs/v/4.2.12) | 4.2.12 | 간접 개발 | BlueOak-1.0.0 |
+| [jsonc-parser](https://www.npmjs.com/package/jsonc-parser/v/3.3.1) | 3.3.1 | 런타임 | MIT |
+| [lightningcss-android-arm64](https://www.npmjs.com/package/lightningcss-android-arm64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-darwin-arm64](https://www.npmjs.com/package/lightningcss-darwin-arm64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-darwin-x64](https://www.npmjs.com/package/lightningcss-darwin-x64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-freebsd-x64](https://www.npmjs.com/package/lightningcss-freebsd-x64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-linux-arm-gnueabihf](https://www.npmjs.com/package/lightningcss-linux-arm-gnueabihf/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-linux-arm64-gnu](https://www.npmjs.com/package/lightningcss-linux-arm64-gnu/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-linux-arm64-musl](https://www.npmjs.com/package/lightningcss-linux-arm64-musl/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-linux-x64-gnu](https://www.npmjs.com/package/lightningcss-linux-x64-gnu/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-linux-x64-musl](https://www.npmjs.com/package/lightningcss-linux-x64-musl/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-win32-arm64-msvc](https://www.npmjs.com/package/lightningcss-win32-arm64-msvc/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss-win32-x64-msvc](https://www.npmjs.com/package/lightningcss-win32-x64-msvc/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lightningcss](https://www.npmjs.com/package/lightningcss/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
+| [lru-cache](https://www.npmjs.com/package/lru-cache/v/11.6.0) | 11.6.0 | 간접 개발 | BlueOak-1.0.0 |
+| [lucide-react](https://www.npmjs.com/package/lucide-react/v/1.91.0) | 1.91.0 | 런타임 | ISC, 일부 Feather 아이콘 MIT |
+| [meshoptimizer](https://www.npmjs.com/package/meshoptimizer/v/1.1.1) | 1.1.1 | 간접 개발 | MIT |
+| [minimatch](https://www.npmjs.com/package/minimatch/v/11.0.12) | 11.0.12 | 간접 개발 | BlueOak-1.0.0 |
+| [minipass](https://www.npmjs.com/package/minipass/v/7.1.3) | 7.1.3 | 간접 개발 | BlueOak-1.0.0 |
+| [ms](https://www.npmjs.com/package/ms/v/2.1.3) | 2.1.3 | 간접 개발 | MIT |
+| [nanoid](https://www.npmjs.com/package/nanoid/v/3.3.20) | 3.3.20 | 간접 개발 | MIT |
+| [napi-windows-process-start-time](https://www.npmjs.com/package/napi-windows-process-start-time/v/0.1.0) | 0.1.0 | 간접 개발 | MIT |
+| [path-scurry](https://www.npmjs.com/package/path-scurry/v/3.0.3) | 3.0.3 | 간접 개발 | BlueOak-1.0.0 |
+| [picocolors](https://www.npmjs.com/package/picocolors/v/1.1.1) | 1.1.1 | 간접 개발 | ISC |
+| [picomatch](https://www.npmjs.com/package/picomatch/v/4.0.7) | 4.0.7 | 간접 개발 | MIT |
+| [playwright-core](https://www.npmjs.com/package/playwright-core/v/1.66.0) | 1.66.0 | 간접 개발 | Apache-2.0 |
+| [playwright](https://www.npmjs.com/package/playwright/v/1.66.0) | 1.66.0 | 개발·빌드 | Apache-2.0 |
+| [pngjs](https://www.npmjs.com/package/pngjs/v/7.0.0) | 7.0.0 | 개발·빌드 | MIT |
+| [postcss](https://www.npmjs.com/package/postcss/v/8.5.35) | 8.5.35 | 간접 개발 | MIT |
+| [prettier](https://www.npmjs.com/package/prettier/v/3.10.2) | 3.10.2 | 개발·빌드 | MIT |
+| [progress](https://www.npmjs.com/package/progress/v/2.0.3) | 2.0.3 | 간접 개발 | MIT |
+| [react-dom](https://www.npmjs.com/package/react-dom/v/19.3.1) | 19.3.1 | 런타임 | MIT |
+| [react](https://www.npmjs.com/package/react/v/19.3.1) | 19.3.1 | 런타임 | MIT |
+| [rolldown](https://www.npmjs.com/package/rolldown/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
+| [scheduler](https://www.npmjs.com/package/scheduler/v/0.28.0) | 0.28.0 | 간접 | MIT |
+| [semver](https://www.npmjs.com/package/semver/v/7.8.6) | 7.8.6 | 간접 개발 | ISC |
+| [source-map-js](https://www.npmjs.com/package/source-map-js/v/1.3.0) | 1.3.0 | 간접 개발 | BSD-3-Clause |
+| [sumchecker](https://www.npmjs.com/package/sumchecker/v/3.0.1) | 3.0.1 | 간접 개발 | Apache-2.0 |
+| [three](https://www.npmjs.com/package/three/v/0.187.0) | 0.187.0 | 런타임 | MIT |
+| [tinyglobby](https://www.npmjs.com/package/tinyglobby/v/0.2.17) | 0.2.17 | 간접 개발 | MIT |
+| [tsx](https://www.npmjs.com/package/tsx/v/4.23.15) | 4.23.15 | 개발·빌드 | MIT |
+| [typescript](https://www.npmjs.com/package/typescript/v/7.0.2) | 7.0.2 | 개발·빌드 | Apache-2.0 |
+| [undici-types](https://www.npmjs.com/package/undici-types/v/7.24.6) | 7.24.6 | 간접 개발 | MIT |
+| [undici-types](https://www.npmjs.com/package/undici-types/v/8.9.0) | 8.9.0 | 간접 개발 | MIT |
+| [undici](https://www.npmjs.com/package/undici/v/7.30.5) | 7.30.5 | 간접 개발 | MIT |
+| [vite](https://www.npmjs.com/package/vite/v/8.4.2) | 8.4.2 | 개발·빌드 | MIT |
+| [zod](https://www.npmjs.com/package/zod/v/4.6.7) | 4.6.7 | 런타임 | MIT |

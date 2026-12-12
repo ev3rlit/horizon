@@ -1,7 +1,8 @@
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-export async function browserTest(callback, plugins = []) {
+export async function browserTest(callback, plugins = [], root = process.cwd()) {
   const server = await createServer({
+    root,
     plugins,
     cacheDir: 'node_modules/.vite-tests',
     server: { port: 5199, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },
@@ -21,6 +22,7 @@ export async function browserTest(callback, plugins = []) {
     }
     browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH,
+      headless: process.env.NATIVE_GPU !== '1',
       chromiumSandbox: true,
       ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
       args,

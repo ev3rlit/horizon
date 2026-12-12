@@ -160,6 +160,10 @@ const player = await desktop(
 )
 const stats = {
   hash: initial,
+  worldHash: hash(await readFile(saved)),
+  studioHash: hash(studio.reference),
+  playerHash: hash(player.reference),
+  rehearsal: JSON.parse(await readFile(saved, 'utf8')).bookmarks[0],
   reference: compare(studio.reference, player.reference),
   preview: compare(studio.preview, player.preview),
   bookmark: compare(player.preview, player.bookmark),
