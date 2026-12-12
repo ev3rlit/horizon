@@ -11,6 +11,8 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
   const base = parseWorld(source)
   const next = parseWorld(incoming)
   const conflicts: string[] = []
+  const record = (value: unknown): value is Record<string, unknown> =>
+    !!value && typeof value === 'object' && !Array.isArray(value)
   function mergeValue<T>(key: string, before: T, local: T, file: T) {
     if (equal(local, before)) return file
     if (!equal(file, before) && !equal(file, local)) conflicts.push(key)
@@ -18,8 +20,16 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
   }
   function merge<T extends object>(group: string, before: T, local: T, file: T) {
     const keys = new Set([...Object.keys(before), ...Object.keys(local)]) as Set<keyof T>
-    for (const key of keys)
-      file[key] = mergeValue(group + '.' + String(key), before[key], local[key], file[key])
+    for (const key of keys) {
+      const path = group + '.' + String(key)
+      const a = before[key],
+        b = local[key],
+        c = file[key]
+      // A focus move and an on-disk drainage edit can both survive an HMR
+      // update. Tuples, lists and inserted or removed records stay atomic.
+      if (record(a) && record(b) && record(c)) merge(path, a, b, c)
+      else file[key] = mergeValue(path, a, b, c)
+    }
   }
   // Match procedural objects by stable ID so moving or inserting generators
   // on disk cannot move a local height override to an unrelated tower.

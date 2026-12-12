@@ -5,6 +5,36 @@ import { parseWorld } from '../src/engine/world'
 import { rebaseDraft } from '../src/studio/drafts'
 
 const source = readFileSync('worlds/01-boreal.json', 'utf8')
+test('Live outcrop, survey and dune edits merge independently down to individual fields', () => {
+  const source = readFileSync('worlds/05-landmannalaugar.json', 'utf8')
+  const document = parseWorld(source)
+  const disk = parseWorld(source)
+  document.terrain.strata!.dip = -4
+  document.terrain.elevation!.focus = [-33, 75]
+  disk.terrain.strata!.period = 90
+  disk.terrain.elevation!.incision = 23
+  const saved = rebaseDraft({ source, document }, JSON.stringify(disk))
+  assert.deepEqual(saved.conflicts, [])
+  assert.equal(saved.world.terrain.strata!.dip, -4)
+  assert.equal(saved.world.terrain.strata!.period, 90)
+  assert.equal(saved.world.terrain.elevation!.incision, 23)
+  assert.deepEqual(saved.world.terrain.elevation!.focus, [-33, 75])
+  disk.terrain.elevation!.focus = [11, 75]
+  disk.terrain.strata!.dip = 17
+  const clash = rebaseDraft({ source, document }, JSON.stringify(disk))
+  assert.deepEqual(clash.conflicts, ['terrain.elevation.focus', 'terrain.strata.dip'])
+  assert.deepEqual(clash.world.terrain.elevation!.focus, [-33, 75])
+  assert.equal(clash.world.terrain.strata!.dip, -4)
+  const coast = readFileSync('worlds/04-stokksnes.json', 'utf8')
+  const local = parseWorld(coast),
+    update = parseWorld(coast)
+  local.terrain.elevation!.dunes!.height = 0.27
+  update.terrain.elevation!.dunes!.heading = 31
+  const dunes = rebaseDraft({ source: coast, document: local }, JSON.stringify(update))
+  assert.deepEqual(dunes.conflicts, [])
+  assert.equal(dunes.world.terrain.elevation!.dunes!.heading, 31)
+  assert.equal(dunes.world.terrain.elevation!.dunes!.height, 0.27)
+})
 test('File changes and inspector edits are combined without mutating the draft', () => {
   const document = parseWorld(source)
   document.environment.elevation = 23
