@@ -65,7 +65,9 @@
     "bench:horizon": "node tests/horizon.mjs",
     "study": "node tests/study.mjs && node scripts/study.mjs",
     "test:study": "npm run build:core && node tests/study-page.mjs",
-    "bench:sky": "node tests/sky.mjs"
+    "bench:sky": "node tests/sky.mjs",
+    "scout": "npm run build:core && node scripts/scout.mjs",
+    "bench:sites": "npm run build:core && node tests/sites.mjs"
   },
   "repository": {
     "type": "git",
