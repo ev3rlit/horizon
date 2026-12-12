@@ -1,3 +1,4 @@
+import { partition } from './partition'
 import { stems, leafBatch } from './foliage'
 import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
@@ -44,6 +45,8 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
       locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
+  const stoneLimit = world.terrain.profile === 'tundra' ? 384 : 32000
+  const grassLimit = 1536
   const rocks = !world.rocks?.length
     ? []
     : world.terrain.profile === 'tundra'
@@ -100,7 +103,9 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
       groups[variant].push(stone)
     }
     return groups.flatMap((rows, i) =>
-      rows.length ? [batch(rockBatch(rows, finishes.stone!, rocks[i]), rows)] : [],
+      partition(rows, stoneLimit).map((group) =>
+        batch(rockBatch(group, finishes.stone!, rocks[i]), group),
+      ),
     )
   }
   function plantGroups(data: Geometry['plants']) {
@@ -108,7 +113,8 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     const batches: T.InstancedMesh[] = []
     for (const family of ['sedge', 'cotton'] as const) {
       const values = data.filter((t) => t.family === family)
-      if (values.length) batches.push(batch(leafBatch(values, finishes.leaves, flora[family]), values))
+      for (const group of partition(values, grassLimit))
+        batches.push(batch(leafBatch(group, finishes.leaves, flora[family]), group))
     }
     return batches
   }

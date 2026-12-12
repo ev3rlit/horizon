@@ -1,3 +1,4 @@
+import { partition } from '../src/three/partition'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -75,4 +76,24 @@ test('Blade and cotton meshes have valid indices and actual geometry at their to
     assert.ok(g.boundingSphere!.radius > 0)
     g.dispose()
   }
+})
+
+test('Spatial batching preserves each stable ID and never mutates the original ordering', () => {
+  const rows = plant(fixture(), flat)
+  const ids = rows.map((row) => row.id)
+  const groups = partition(rows, 7)
+  assert.ok(groups.length > 1 && groups.every((group) => group.length > 0 && group.length <= 7))
+  assert.deepEqual(
+    groups
+      .flat()
+      .map((row) => row.id)
+      .sort(),
+    ids.toSorted(),
+  )
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ids,
+  )
+  assert.deepEqual(partition(rows, 7), groups)
+  assert.throws(() => partition(rows, 0), RangeError)
 })
