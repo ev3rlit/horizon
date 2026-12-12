@@ -14,6 +14,7 @@ import {
   Wind,
   X,
 } from 'lucide-react'
+import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { timecode, fps } from '../engine/shot'
 import type { Studio } from './controller'
@@ -101,9 +102,51 @@ export function Numeric({
   )
 }
 
+function Passes({ s }: { s: Studio }) {
+  const w = s.document!
+  const passes = w.render.passes
+  type Pass = keyof NonNullable<World['render']['passes']>
+  const row = (key: Pass, name: string, disabled = false) => (
+    <label className="pass">
+      {name}
+      <input
+        type="checkbox"
+        aria-label={name}
+        checked={!disabled && passes?.[key] !== false}
+        disabled={disabled}
+        onChange={(event) => {
+          const enabled = event.currentTarget.checked
+          s.change((world) => {
+            world.render.passes = { ...world.render.passes, [key]: enabled }
+          })
+        }}
+      />
+    </label>
+  )
+  return (
+    <section>
+      <details className="passes">
+        <summary>렌더 패스</summary>
+        {row('atmosphere', '고도와 거리 안개')}
+        {row('shadows', '태양 그림자')}
+        {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
+        {w.water && row('reflections', '수면 반사')}
+        <p>선택은 월드에 저장됩니다. 같은 프레임에서 켜고 끄며 비용과 화면을 비교하세요.</p>
+      </details>
+    </section>
+  )
+}
+
 function Environment({ s }: { s: Studio }) {
   const w = s.document!,
     e = w.environment
+  const { terrainCells, resolution, bloom } = w.render
+  const preset =
+    terrainCells === 192 && resolution === 0.5 && bloom === 0
+      ? '192'
+      : terrainCells === 384 && resolution === 1 && bloom === 0.18
+        ? '384'
+        : 'custom'
   const env = (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'wind') => (value: number) =>
     s.change((w) => {
       w.environment[key] = value
@@ -145,13 +188,15 @@ function Environment({ s }: { s: Studio }) {
           품질 설정
           <select
             aria-label="품질 설정"
-            value={w.render.terrainCells}
+            value={preset}
             onChange={(ev) => s.setQuality(Number(ev.target.value) === 192 ? 'draft' : 'full')}
           >
             <option value="192">초안 · 192</option>
             <option value="384">표준 · 384</option>
-            {![192, 384].includes(w.render.terrainCells) && (
-              <option value={w.render.terrainCells}>{w.render.terrainCells}</option>
+            {preset === 'custom' && (
+              <option value="custom" disabled>
+                사용자 설정 · {terrainCells}
+              </option>
             )}
           </select>
         </label>
@@ -163,6 +208,7 @@ function Environment({ s }: { s: Studio }) {
           set={render('resolution')}
         />
       </section>
+      <Passes s={s} />
     </>
   )
 }

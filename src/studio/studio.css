@@ -807,3 +807,31 @@ section .line {
     line-height: 1.54;
   }
 }
+
+.passes summary {
+  color: #c6cbd3;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+}
+.passes summary::marker {
+  color: var(--accent);
+}
+.pass {
+  margin: 13px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 13px;
+}
+.pass input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.pass:has(input:disabled) {
+  color: #858b95;
+  cursor: default;
+}

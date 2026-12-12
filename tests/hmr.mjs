@@ -119,6 +119,24 @@ await browserTest(
       return readFile(await (await pending).path())
     }
     const kept = await getPixels()
+    await button('환경').click()
+    assert.equal(await page.getByLabel('품질 설정').inputValue(), 'custom')
+    await page.getByText('렌더 패스', { exact: true }).click()
+    const reflection = page.getByRole('checkbox', { name: '수면 반사' })
+    await reflection.click()
+    await page.waitForFunction(
+      () => document.querySelector('[aria-label="수면 반사"]')?.checked === false,
+    )
+    await ready('HMR test')
+    assert.ok(!(await reflection.isChecked()))
+    await page.locator('canvas').focus()
+    assert.ok(!kept.equals(await getPixels()), 'Disabling reflections did not change the lake')
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z')
+    await page.waitForFunction(() => document.querySelector('[aria-label="수면 반사"]')?.checked)
+    await ready('HMR test')
+    assert.equal(workers, 1, 'A pass toggle must not regenerate geometry')
+    assert.ok(kept.equals(await getPixels()), 'Undo did not restore the reflected image')
+    await button('생성').click()
     editUi = true
     server.watcher.emit('change', ui)
     await page.getByText('ITERATION', { exact: true }).waitFor()
@@ -187,7 +205,7 @@ await browserTest(
     assert.ok(await page.evaluate(() => window.keptCanvas === document.querySelector('canvas')))
     assert.deepEqual(errors, [])
     console.log(
-      'PASS startup recovery, live edits, conflicts, export, inactive drafts, explicit reset, UI refresh, shader failure/recovery, selection, camera, time and canvas',
+      'PASS startup recovery, live edits, pass toggles and undo, conflicts, export, inactive drafts, explicit reset, UI refresh, shader failure/recovery, selection, camera, time and canvas',
     )
   },
   [plugin],

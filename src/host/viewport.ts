@@ -142,11 +142,13 @@ export class Viewport {
       if (!e.repeat && this.onKey(e)) e.preventDefault()
       return
     }
-    if (
-      e.target instanceof HTMLInputElement &&
-      (e.target.type !== 'range' || e.code.startsWith('Arrow'))
-    )
-      return
+    if (e.target instanceof HTMLInputElement) {
+      // Keep native keyboard semantics while allowing viewport shortcuts
+      // after changing a slider or toggling an Inspector render pass.
+      if (e.target.type === 'checkbox') {
+        if (e.code === 'Space') return
+      } else if (e.target.type !== 'range' || e.code.startsWith('Arrow')) return
+    }
     if (e.target instanceof HTMLSelectElement && e.code !== 'Escape') return
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code))
       this.keys.add(e.code)

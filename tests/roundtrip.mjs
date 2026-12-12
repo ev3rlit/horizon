@@ -83,6 +83,17 @@ const studio = await desktop(
     await page.keyboard.press(shortcut + 'Shift+z')
     await page.waitForFunction(() => document.querySelector('[aria-label="태양 고도"]').value === '18')
     await slider('방위각').fill('27')
+    await page.getByText('렌더 패스', { exact: true }).click()
+    const air = page.getByRole('checkbox', { name: '고도와 거리 안개' })
+    assert.equal(await page.getByRole('checkbox', { name: '수면 반사' }).count(), 0)
+    for (const enabled of [false, true]) {
+      await air.click()
+      await page.waitForFunction(
+        (on) => document.querySelector('[aria-label="고도와 거리 안개"]')?.checked === on,
+        enabled,
+      )
+      await wait(w.name)
+    }
     await frame(240)
     await button('카메라').click()
     await slider('수직 화각').fill('61')
@@ -116,6 +127,7 @@ const studio = await desktop(
       [1087, 1170, 960, 5],
     )
     assert.deepEqual([edited.environment.azimuth, edited.environment.elevation], [27, 18])
+    assert.equal(edited.render.passes.atmosphere, true)
     const key = edited.camera.find((k) => k.at === 10)
     assert.equal(key.fov, 63)
     assert.deepEqual(key.eye, edited.bookmarks[0].eye)

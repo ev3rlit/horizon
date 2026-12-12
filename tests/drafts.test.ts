@@ -117,3 +117,19 @@ test('Seed, bookmarks and procedural changes rebase by stable ID with conflict r
   assert.equal(world.architecture.features.find((f) => f.id === 'east-guard')?.width, 120)
   assert.deepEqual(parseWorld(JSON.stringify(world)), world)
 })
+
+test('Pass overrides merge independently and report the exact field on collision', () => {
+  const local = parseWorld(source),
+    disk = parseWorld(source)
+  local.render.passes = { reflections: false }
+  disk.render.passes = { shadows: false }
+  const a = rebaseDraft({ source, document: local }, JSON.stringify(disk))
+  assert.deepEqual(a.conflicts, [])
+  assert.deepEqual(a.world.render.passes, { shadows: false, reflections: false })
+  disk.render.passes.reflections = true
+  const b = rebaseDraft({ source, document: local }, JSON.stringify(disk))
+  assert.deepEqual(b.conflicts, ['render.passes.reflections'])
+  assert.deepEqual(b.world.render.passes, { shadows: false, reflections: false })
+  const c = rebaseDraft({ source: JSON.stringify(disk), document: disk }, source)
+  assert.deepEqual(c.world, parseWorld(source))
+})

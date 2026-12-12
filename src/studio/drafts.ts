@@ -45,7 +45,16 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
     }
   }
   merge('environment', base.environment, document.environment, next.environment)
-  merge('render', base.render, document.render, next.render)
+  const { passes: basePasses, ...baseRender } = base.render
+  const { passes: localPasses, ...localRender } = document.render
+  merge('render', baseRender, localRender, next.render)
+  if (basePasses || localPasses) {
+    const updated = next.render.passes ?? {}
+    merge('render.passes', basePasses ?? {}, localPasses ?? {}, updated)
+    const entries = Object.entries(updated).filter(([, value]) => value !== undefined)
+    if (entries.length) next.render.passes = Object.fromEntries(entries)
+    else delete next.render.passes
+  }
   merge('terrain', base.terrain, document.terrain, next.terrain)
   next.seed = mergeValue('seed', base.seed, document.seed, next.seed)
   generators(
