@@ -1,0 +1,150 @@
+{
+  "version": "0.1.1",
+  "encoding": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "width": 1920,
+  "height": 800,
+  "fps": 24,
+  "count": 288,
+  "shots": [
+    {
+      "id": "00-rime",
+      "first": 0,
+      "last": 95,
+      "start": [
+        -180,
+        19,
+        1460
+      ],
+      "end": [
+        -111.41769864431625,
+        26.394765375082386,
+        1376.3774702284072
+      ],
+      "seed": 5637,
+      "control": {
+        "frame": 0,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.97684222540223
+      },
+      "minSigma": 56.76380984431838,
+      "maxMeanStep": 0.4330773166670099,
+      "sequenceHash": "bcdfbc72e2b4824f8c400b669bb53f29f4829c3b6184c4bfef8a3f5dfdf078c6"
+    },
+    {
+      "id": "01-boreal",
+      "first": 192,
+      "last": 287,
+      "start": [
+        -342.14684860298894,
+        278.3214208360408,
+        1292.3124684138331
+      ],
+      "end": [
+        -416.14280521398985,
+        219.06938374618548,
+        758.7236715051517
+      ],
+      "seed": 741,
+      "control": {
+        "frame": 240,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.834532028827965
+      },
+      "minSigma": 50.73758516370724,
+      "maxMeanStep": 0.20546121666465922,
+      "sequenceHash": "b3d3c70a61dbccf698866890e6883628c7a87a4a3d385a422add1dd229e0905d"
+    },
+    {
+      "id": "02-solace",
+      "first": 144,
+      "last": 239,
+      "start": [
+        -3.828125000000001,
+        108.515625,
+        1081.25
+      ],
+      "end": [
+        -51.937995072980975,
+        112.21580655221194,
+        579.3854918177726
+      ],
+      "seed": 1059,
+      "control": {
+        "frame": 192,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 53.975419427973954
+      },
+      "minSigma": 49.7411930606916,
+      "maxMeanStep": 0.5218638749988997,
+      "sequenceHash": "1e4afdde211a937bf1af409258d9ea93678ed78c5e7599ebd5625f13d0e65476"
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "stream": {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 800,
+    "avg_frame_rate": "24/1",
+    "duration": "12.000000",
+    "nb_read_frames": "288"
+  },
+  "sha256": "adc9c99faf83f494029da95bf8a646da2a2772ea53bebb7f985fae80545594ff"
+}

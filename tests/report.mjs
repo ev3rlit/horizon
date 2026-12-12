@@ -39,7 +39,7 @@ try {
     await page
       .locator('.reveal img')
       .evaluateAll((imgs) => imgs.filter((img) => img.naturalWidth > 0).length),
-    2,
+    4,
   )
   await page.selectOption('#variant', 'half')
   assert.match(await content('variant-info'), /960 × 400/)
@@ -61,9 +61,22 @@ try {
   assert.equal(await content('abs-count'), '25 / 25 위치')
   await page.fill('#split', '65')
   assert.equal(
-    await page.locator('.reveal').evaluate((el) => el.style.getPropertyValue('--seam')),
+    await page.locator('#water .reveal').evaluate((el) => el.style.getPropertyValue('--seam')),
     '65%',
   )
+  assert.match(await content('jump'), /22\.26px/)
+  assert.match(await content('contact-value'), /286개/)
+  await page.fill('#ground-split', '16')
+  assert.equal(
+    await page.locator('#terrain .reveal').evaluate((el) => el.style.getPropertyValue('--seam')),
+    '16%',
+  )
+  assert.equal(await page.inputValue('#split'), '65')
+  for (const key of ['lt150', 'lt500', 'gte500', 'all']) {
+    await page.selectOption('#band', key)
+    assert.match(await content('jump-detail'), /p95 [0-9.]+px/)
+  }
+  assert.match(await content('jump'), /1\.36px/)
   for (const width of [1280, 1024, 810, 720, 420, 375, 320]) {
     await page.setViewportSize({ width, height: 824 })
     assert.equal(
@@ -91,7 +104,7 @@ try {
   assert.deepEqual(errors, [])
   assert.deepEqual(outbound, [])
   console.log(
-    'PASS offline report · 19 profiles · depth, origin and mirror comparisons · no external requests',
+    'PASS offline report · 19 profiles · depth, origin, mirror and terrain comparisons · no external requests',
   )
 } finally {
   await browser.close()

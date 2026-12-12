@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
-// Bundle only the recorded measurements and the two small comparison images.
+// Bundle only the recorded measurements and the two image pairs.
 // No network requests, local paths, external scripts or chart dependencies.
 const load = (path) => readFile(path, 'utf8')
 const { version } = JSON.parse(await load('package.json'))
@@ -57,7 +57,10 @@ for (const api of ['webgl2', 'webgpu']) {
     control: shots.find((s) => s.mode === 'unadjusted').diff.mean,
   }
 }
-const payload = JSON.stringify({ version, profiles, precision }).replaceAll('<', '\\u003c')
+const terrain = await records('terrain')
+assert.equal(terrain.comparisons[0].worst.frame, 3)
+assert.deepEqual(terrain.comparisons[0].cells, [192, 384])
+const payload = JSON.stringify({ version, profiles, precision, terrain }).replaceAll('<', '\\u003c')
 const loadCSS = await load('scripts/report/client.css')
 const client = await load('scripts/report/client.js')
 const hash = createHash('sha256').update(client).digest('base64')
@@ -70,6 +73,8 @@ const html = (await load('scripts/report/index.html'))
   .replace('SCRIPT_HASH', () => hash)
   .replace('BEFORE_IMG', await image('depth-unadjusted'))
   .replace('AFTER_IMG', await image('depth-reversed'))
+  .replace('COARSE_IMG', await image('terrain-192'))
+  .replace('FINE_IMG', await image('terrain-384'))
 await mkdir('artifacts', { recursive: true })
 const file = 'artifacts/astra-engine-' + version + '-lab.ko.html'
 await writeFile(file, html)

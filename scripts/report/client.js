@@ -3,7 +3,7 @@ const find = (id) => document.getElementById(id)
 const set = (id, value) => {
   find(id).textContent = value
 }
-const { version, profiles, precision } = JSON.parse(find('records').textContent)
+const { version, profiles, precision, terrain } = JSON.parse(find('records').textContent)
 const profile = () => profiles[find('api').value]
 const probes = () => precision[find('api').value]
 const number = (value, digits = 1) =>
@@ -210,8 +210,20 @@ find('variant').onchange = frame
 find('sample').oninput = frame
 find('offset').onchange = motion
 find('movement').oninput = motion
-find('split').oninput = (e) =>
-  e.currentTarget.parentElement.style.setProperty('--seam', e.currentTarget.value + '%')
+for (const input of document.querySelectorAll('.reveal input'))
+  input.oninput = (e) =>
+    e.currentTarget.parentElement.style.setProperty('--seam', e.currentTarget.value + '%')
+function contact() {
+  const row = terrain.comparisons[0]
+  const sample = find('band').value
+  const data = sample === 'all' ? row.bothPx : row.distancePx[sample]
+  const pct = (100 * data.over5) / data.n
+  set('contact-value', '거리별 투영 표본 ' + number(data.n, 0) + '개 · 5px 초과 ' + number(pct) + '%')
+  set('jump', '중앙값 ' + number(data.p50, 2) + 'px')
+  set('jump-detail', 'p95 ' + number(data.p95, 2) + 'px · 최대 ' + number(data.max, 2) + 'px')
+}
+find('band').onchange = contact
+contact()
 update()
 
 let chartWidth = find('times').clientWidth
