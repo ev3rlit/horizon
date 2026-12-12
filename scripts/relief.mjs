@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 
 const root = 'artifacts/relief'
-// Single tiles or a mosaic of adjacent squares in the same latitude row.
+// Single tiles or a mosaic of adjacent squares with the same sampling.
 const tiles = {
   krossa: {
     latitude: 63.68,
@@ -19,6 +19,16 @@ const tiles = {
     files: [
       ['N64_00_W016_00', '3058ba1a545440af7373aa235c71710d9d489609996ce8a932f79031a995536d'],
       ['N64_00_W015_00', 'bd3f5ee4158d8d36e007e7b7c3fdb9c12bea56c3486670f4cee6f144aeb86610'],
+    ],
+  },
+  landmannalaugar: {
+    latitude: 63.977,
+    longitude: -19.088,
+    files: [
+      ['N63_00_W020_00', '04131072a02a9806be663ee307f7eabccac5682799f0879d58647e7f07d6027a'],
+      ['N63_00_W019_00', '06ff8a518fff7a8eacd521371d02c18ffe5f0a378db6e0009d7db6d0cb2e0a5a'],
+      ['N64_00_W020_00', '6e9405872f84e2e2babda31cefb3d43720069e3697a2f64744fcb4c6ab686c74'],
+      ['N64_00_W019_00', '6adb743f3ea8442c0f8be48c635e498f15f5da286891dc8d54951111d6c6ee8c'],
     ],
   },
 }
