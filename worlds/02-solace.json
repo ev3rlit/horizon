@@ -1,0 +1,23 @@
+{
+ "version":1,"name":"Solace Basin","seed":1059,
+ "terrain":{"profile":"mesa","relief":1290,"frequency":2080,"valley":1050,"rock":"#b7603b","high":"#ffca80","snowLine":380},
+ "water":null,
+ "environment":{"zenith":"#635379","horizon":"#f49f67","sun":"#ffcc75","azimuth":21,"elevation":9,"haze":1.27,"clouds":0.31,"wind":-25},
+ "architecture":{"alloy":"#30232b","trim":"#73514c","signal":"#ffcd6e","features":[
+  {"kind":"spire","base":[-470,-50,0],"height":1150,"width":285,"yaw":-33},
+  {"kind":"spire","base":[-830,-50,-220],"height":820,"width":102,"yaw":-33},
+  {"kind":"spire","base":[-270,-50,-1240],"height":980,"width":220,"yaw":-33},
+  {"kind":"spire","base":[-65,-50,-2380],"height":870,"width":174,"yaw":-33},
+  {"kind":"spire","base":[105,-50,-3360],"height":790,"width":146,"yaw":-33},
+  {"kind":"spire","base":[272,-50,-4300],"height":710,"width":119,"yaw":-33},
+  {"kind":"spire","base":[385,-50,-5120],"height":680,"width":105,"yaw":-33},
+  {"kind":"viaduct","path":[[2100,248,1600],[832,174,690],[190,142,-110],[30,176,-1340],[470,182,-3030],[1710,241,-4790]],"width":48,"spans":55,"pylon":68}
+ ]},
+ "camera":[
+  {"at":0,"eye":[0,212,1790],"target":[-115,330,-1200],"fov":52},
+  {"at":8,"eye":[-25,95,810],"target":[-140,210,-540],"fov":57},
+  {"at":18,"eye":[-130,338,-340],"target":[-223,360,-1510],"fov":56},
+  {"at":26,"eye":[154,821,-1930],"target":[-87,385,-3080],"fov":50}
+ ],
+ "render":{"exposure":1.14,"resolution":1}
+}

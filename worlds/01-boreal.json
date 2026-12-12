@@ -1,0 +1,19 @@
+{
+ "version":1,"name":"Boreal Reach","seed":741,
+ "terrain":{"profile":"alpine","relief":2450,"frequency":2650,"valley":1380,"rock":"#48545a","high":"#e1f3ff","snowLine":690},
+ "water":{"level":0,"color":"#164555"},
+ "environment":{"zenith":"#28516d","horizon":"#a6c0c8","sun":"#ffdfa6","azimuth":-14,"elevation":12,"haze":0.88,"clouds":0.59,"wind":17},
+ "architecture":{"alloy":"#25313d","trim":"#52616b","signal":"#ffab53","features":[
+  {"kind":"viaduct","path":[[-115,168,3100],[-610,188,1390],[-760,218,-320],[50,265,-2450],[210,374,-4950],[-2100,600,-8000]],"width":107,"spans":42,"pylon":154},
+  {"kind":"halo","center":[1280,378,-1840],"radius":1240,"yaw":-38,"tilt":-14,"width":142,"segments":132},
+  {"kind":"spire","base":[130,0,-2130],"height":470,"width":85,"yaw":25},
+  {"kind":"spire","base":[-95,0,-2170],"height":470,"width":85,"yaw":25}
+ ]},
+ "camera":[
+  {"at":0,"eye":[0,346,2340],"target":[0,271,-1300],"fov":49},
+  {"at":9,"eye":[-361,265,1160],"target":[440,360,-1750],"fov":50},
+  {"at":19,"eye":[-407,146,-180],"target":[1050,518,-1920],"fov":58},
+  {"at":30,"eye":[380,323,-1420],"target":[1240,830,-2340],"fov":64}
+ ],
+ "render":{"exposure":1,"resolution":1}
+}
