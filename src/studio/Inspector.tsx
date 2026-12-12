@@ -12,13 +12,14 @@ import {
   Sun,
   Trash2,
   Wind,
+  Waves,
   X,
 } from 'lucide-react'
 import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
-import { defaultMist } from '../engine/time'
+import { defaultMist, defaultCurrent } from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 
@@ -145,6 +146,11 @@ function Environment({ s }: { s: Studio }) {
     e = w.environment
   const preset = qualityMode(w.render)
   const bank = e.mist ?? defaultMist
+  const current = w.water?.current ?? defaultCurrent
+  const flow = (key: keyof typeof current) => (value: number) =>
+    s.change((w) => {
+      if (w.water) w.water.current = { ...(w.water.current ?? defaultCurrent), [key]: value }
+    }, 'water.current.' + key)
   const mist = (key: keyof typeof bank) => (value: number) =>
     s.change((w) => {
       w.environment.mist = { ...(w.environment.mist ?? defaultMist), [key]: value }
@@ -217,6 +223,50 @@ function Environment({ s }: { s: Studio }) {
             </>
           )}
       </section>
+      {w.terrain.profile === 'tundra' && w.water && (
+        <section>
+          <h3>
+            <Waves /> 수면
+          </h3>
+          <Slider
+            name="물결 세기"
+            value={w.water.ripples ?? 1}
+            range={limits.ripples}
+            set={(v) =>
+              s.change((w) => {
+                w.water!.ripples = v
+              }, 'water.ripples')
+            }
+          />
+          <Slider
+            name="흐름 방위각"
+            unit="°"
+            value={current.heading}
+            range={limits.azimuth}
+            set={flow('heading')}
+          />
+          <Slider
+            name="흐름 속도"
+            unit=" m/s"
+            value={current.speed}
+            range={limits.currentSpeed}
+            set={flow('speed')}
+          />
+          {w.water.sediment && (
+            <Slider
+              name="부유물 소멸 계수"
+              unit=" m⁻¹"
+              value={w.water.sediment.density}
+              range={limits.sediment}
+              set={(v) =>
+                s.change((w) => {
+                  w.water!.sediment!.density = v
+                }, 'water.sediment.density')
+              }
+            />
+          )}
+        </section>
+      )}
       {w.terrain.profile === 'tundra' && (
         <section>
           <h3>

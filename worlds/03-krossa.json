@@ -25,7 +25,10 @@
   },
   "water": {
     "level": 0,
-    "color": "#22414a"
+    "color": "#22414a",
+    "current": { "heading": 270, "speed": 1.24 },
+    "ripples": 1,
+    "sediment": { "color": "#669395", "density": 0.35 }
   },
   "environment": {
     "zenith": "#43586c",

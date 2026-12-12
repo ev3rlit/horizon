@@ -66,6 +66,8 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
     else delete next.render.passes
   }
   merge('terrain', base.terrain, document.terrain, next.terrain)
+  if (base.water && document.water && next.water) merge('water', base.water, document.water, next.water)
+  else next.water = mergeValue('water', base.water, document.water, next.water)
   next.seed = mergeValue('seed', base.seed, document.seed, next.seed)
   generators(
     'architecture.features',

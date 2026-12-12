@@ -179,7 +179,7 @@ test('A stitched coast resolves bundled views and photos, with distinct material
   assert.notEqual(materialKey(edited), materialKey(w))
   edited.terrain.elevation!.dunes!.heading -= 1
   edited.water!.ripples = 0
-  assert.notEqual(materialKey(edited), materialKey(w))
+  assert.equal(materialKey(edited), materialKey(w))
   assert.deepEqual(geometryKeys(edited), base)
   for (const ref of ['../../other', 'https://site.test/a.jpg', 'file:abc', 'not a serial']) {
     edited.bookmarks![0].reference = ref

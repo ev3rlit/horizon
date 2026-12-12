@@ -137,6 +137,10 @@ await browserTest(async (browser, url) => {
     high.terrain.cover = 0.4
     high.terrain.wetness = 0.9
     await trial(high, '')
+    high.water.sediment.density = 1.23
+    high.water.current = { heading: 140, speed: 3.2 }
+    high.water.ripples = 0.05
+    await trial(high, '')
     high.meadows[0].height += 0.1
     await trial(high, 'plants')
     high.rocks[1].count *= 2

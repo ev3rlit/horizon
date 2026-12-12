@@ -38,6 +38,8 @@ export function shading(
   light: T.DirectionalLight,
   near?: T.DirectionalLight,
 ) {
+  const flowSetting = uniform(new T.Vector4()),
+    turbidity = uniform(0)
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
     time = uniform(0),
@@ -242,40 +244,62 @@ export function shading(
       const bed = attribute('bedHeight', 'float')
       const depth = float(world.water.level).sub(bed).max(0)
       const shallow = smoothstep(0.02, 1.8, depth).oneMinus()
-      const current = vec2(time.mul(1.24), time.mul(-0.042))
+      // Heading is the direction of travel clockwise from north. Evaluate
+      // noise upstream of each point, in a basis aligned with the current.
+      const along = flowSetting.xy
+      const across = vec2(along.y.negate(), along.x)
+      const stream = vec2(dot(p.xz, along), dot(p.xz, across))
+      const current = vec2(time.mul(flowSetting.z), 0)
       const drift = field(p.xz.mul(0.00064)).rg.sub(0.5)
-      const swirl = field(p.xz.add(current).mul(vec2(0.004, 0.0022)).add(drift.mul(0.011)))
+      const swirl = field(stream.add(current).mul(vec2(0.004, 0.0022)).add(drift.mul(0.011)))
       const rapids = field(
-        p.xz.add(current.mul(0.81)).mul(vec2(0.017, 0.0071)).add(swirl.rg.mul(0.0036)),
+        stream.add(current.mul(0.81)).mul(vec2(0.017, 0.0071)).add(swirl.rg.mul(0.0036)),
       )
-      const small = field(p.xz.add(current.mul(1.14)).mul(vec2(0.064, 0.025)).add(rapids.rr.mul(0.004)))
-      const chop = world.water.ripples ?? 1
+      const small = field(
+        stream.add(current.mul(1.14)).mul(vec2(0.064, 0.025)).add(rapids.rr.mul(0.004)),
+      )
+      const chop = flowSetting.w
       const wave = swirl.gb
         .sub(0.5)
         .mul(0.69)
         .add(rapids.gb.sub(0.5))
         .add(small.gb.sub(0.5).mul(0.47))
         .mul(chop)
-      const normal = normalize(vec3(wave.x.mul(0.153), 1, wave.y.mul(0.096)))
+      const ripple = along.mul(wave.x.mul(0.153)).add(across.mul(wave.y.mul(0.096)))
+      const normal = normalize(vec3(ripple.x, 1, ripple.y))
       const facing = dot(normal, ray.negate()).saturate()
       const nlight = dot(normal, normalize(sun.sub(ray))).saturate()
       const sparkle = pow(nlight, 310).mul(3.75).add(pow(nlight, 31).mul(0.34))
       const tint = color(world.water.color)
       const bright = tint.mul(1.26).add(horizon.mul(0.124))
       const dark = tint.mul(0.39)
-      const wet = mix(bright, dark, shallow).mul(swirl.r.mul(0.63).add(0.68))
+      let wet = mix(bright, dark, shallow).mul(swirl.r.mul(0.63).add(0.68))
+      if (world.water.sediment) {
+        // An advected extinction field approximates mineral suspension.
+        // Limit the oblique path to avoid infinite attenuation at grazing angles.
+        const flow = stream.add(current.mul(0.77))
+        const heave = field(flow.mul(vec2(0.00049, 0.00071)))
+        const carries = field(flow.mul(vec2(0.00043, 0.0024)).add(heave.rr.sub(0.5).mul(0.26)))
+        const streak = field(
+          flow.mul(vec2(0.00127, 0.0089)).add(carries.rr.sub(0.5).mul(0.34)).add(swirl.rr.mul(0.031)),
+        )
+        const fraction = smoothstep(0.382, 0.673, carries.r.mul(0.6).add(streak.r.mul(0.4)))
+        const optical = depth.div(facing.max(0.24)).mul(fraction.mul(0.95).add(0.05)).mul(turbidity)
+        const silt = color(world.water.sediment.color).mul(streak.r.mul(0.75).add(0.49))
+        wet = mix(wet, silt, exp(optical.negate()).oneMinus())
+      }
       const foam = smoothstep(0.53, 0.74, rapids.r.mul(0.6).add(small.r.mul(0.4))).mul(
         smoothstep(0.03, 0.68, depth).oneMinus(),
       )
       const bedColor = mix(wet, horizon.mul(0.79), foam).mul(illumination.mul(0.88).add(0.54))
-      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(0.017 * chop))
+      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(chop.mul(0.017)))
       if (mirror) mirror.uvNode = screenUV.flipX().add(distortion.mul(smoothstep(0, 0.31, depth)))
       const reflected = mirror ? mirror.rgb : horizon
       const reflection = mix(reflected, horizon.mul(0.79), float(0.29).add(swirl.r.mul(0.11)).mul(chop))
       const fresnel = pow(facing.oneMinus(), 3)
-        .mul(0.88 - 0.34 * chop)
+        .mul(chop.mul(-0.34).add(0.88))
         .add(0.105)
-        .mul(shallow.mul(-0.4 * Math.min(1, chop)).add(1))
+        .mul(shallow.mul(chop.min(1).mul(-0.4)).add(1))
       const surface = mix(bedColor, reflection, fresnel)
       const light = solar.mul(illumination).mul(sparkle)
       return material(atmospheric(surface.add(light)))
@@ -318,6 +342,9 @@ export function shading(
       haze.value = frame.environment.haze
       clouds.value = frame.environment.clouds
       weather?.update(frame.mist)
+      const heading = (frame.current.heading * Math.PI) / 180
+      flowSetting.value.set(-Math.sin(heading), Math.cos(heading), frame.current.speed, frame.ripples)
+      turbidity.value = frame.sediment
     },
     dispose() {
       weather?.dispose()

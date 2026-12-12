@@ -1,14 +1,20 @@
 import type { World } from '../engine/world'
+function waterKey(water: World['water']) {
+  if (!water) return null
+  const { current, ripples, sediment, ...rest } = water
+  return [rest, sediment?.color]
+}
 
 // A parsed World uses the schema's stable key order. Omit only settings read
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
-  const { name, camera, bookmarks, environment, render, terrain, ...staticWorld } = world
+  const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
   const { cover, wetness, snowLine, snowDrift, strata, ...land } = terrain
   const { azimuth, elevation, wind, haze, mist, clouds, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
     staticWorld,
+    waterKey(water),
     land,
     lighting,
     policy,
@@ -44,7 +50,7 @@ export function materialKey(world: World) {
     sun,
     zenith,
     horizon,
-    water,
+    waterKey(water),
     !!world.rocks?.length,
     !!world.meadows?.length,
     world.render.passes,

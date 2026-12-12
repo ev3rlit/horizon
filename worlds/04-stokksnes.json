@@ -32,7 +32,8 @@
   "water": {
     "level": 0,
     "color": "#25313a",
-    "ripples": 0.265
+    "ripples": 0.265,
+    "current": { "heading": 304, "speed": 0.17 }
   },
   "environment": {
     "zenith": "#29415a",

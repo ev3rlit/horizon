@@ -94,6 +94,8 @@ const studio = await desktop(
     await slider('안개층 고도').fill('182')
     await slider('안개층 반폭').fill('114')
     await slider('안개 소멸 계수').fill('1.75')
+    await slider('흐름 속도').fill('0.92')
+    await slider('부유물 소멸 계수').fill('0.19')
     await page.getByLabel('사진 주제').selectOption('6')
     await loaded('mist-01')
     await button('지표 추적').click()
@@ -131,6 +133,8 @@ const studio = await desktop(
     )
     assert.deepEqual(doc.terrain.elevation, original.terrain.elevation)
     assert.deepEqual(doc.environment.mist, { height: 182, radius: 114, density: 1.75 })
+    assert.equal(doc.water.current.speed, 0.92)
+    assert.equal(doc.water.sediment.density, 0.19)
     const { eye, target, fov } = doc.bookmarks.at(-1)
     const startPose = original.camera[0]
     assert.equal(eye[0], startPose.eye[0])

@@ -258,6 +258,45 @@
               "type": "number",
               "minimum": 0,
               "maximum": 2
+            },
+            "current": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "speed": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 15
+                }
+              },
+              "required": [
+                "heading",
+                "speed"
+              ],
+              "additionalProperties": false
+            },
+            "sediment": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$"
+                },
+                "density": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "color",
+                "density"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [

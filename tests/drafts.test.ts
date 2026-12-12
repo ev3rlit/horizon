@@ -5,6 +5,20 @@ import { parseWorld } from '../src/engine/world'
 import { rebaseDraft } from '../src/studio/drafts'
 
 const source = readFileSync('worlds/01-boreal.json', 'utf8')
+test('Changing a file while adjusting the current preserves both edits, and deletion reports a conflict', () => {
+  const source = readFileSync('worlds/03-krossa.json', 'utf8')
+  const document = parseWorld(source),
+    file = parseWorld(source)
+  document.water!.current!.heading = 58
+  file.water!.current!.speed = 2.35
+  const result = rebaseDraft({ source, document }, JSON.stringify(file))
+  assert.deepEqual(result.conflicts, [])
+  assert.deepEqual(result.world.water!.current, { heading: 58, speed: 2.35 })
+  file.water = null
+  const missing = rebaseDraft({ source, document }, JSON.stringify(file))
+  assert.deepEqual(missing.conflicts, ['water'])
+  assert.deepEqual(missing.world.water, document.water)
+})
 test('Live outcrop, survey and dune edits merge independently down to individual fields', () => {
   const source = readFileSync('worlds/05-landmannalaugar.json', 'utf8')
   const document = parseWorld(source)

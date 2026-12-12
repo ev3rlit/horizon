@@ -36,6 +36,31 @@ test('Scene changes that require new buffers, textures or materials invalidate t
 import { materialKey } from '../src/three/scene-key'
 import { geometryKeys } from '../src/engine/compile'
 import { evaluate, defaultMist } from '../src/engine/time'
+test('Current, ripples and silt are live, the water plane and pigments are structural', () => {
+  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  const edited = structuredClone(world)
+  edited.water!.current = { heading: 54, speed: 6 }
+  edited.water!.sediment!.density = 1.8
+  edited.water!.ripples = 0
+  const frame = evaluate(parseWorld(JSON.stringify(edited)), 7)
+  assert.deepEqual(frame.current, edited.water!.current)
+  assert.equal(frame.ripples, 0)
+  assert.equal(frame.sediment, 1.8)
+  assert.deepEqual(geometryKeys(world), geometryKeys(edited))
+  assert.equal(sceneKey(world), sceneKey(edited))
+  assert.equal(materialKey(world), materialKey(edited))
+  edited.water!.sediment!.color = '#483637'
+  assert.notEqual(sceneKey(world), sceneKey(edited))
+  assert.notEqual(materialKey(world), materialKey(edited))
+  assert.deepEqual(geometryKeys(world), geometryKeys(edited))
+  for (const invalid of [
+    { speed: -1, heading: 0 },
+    { speed: 1, heading: 720 },
+  ]) {
+    edited.water!.current = invalid
+    assert.throws(() => parseWorld(JSON.stringify(edited)), /current/)
+  }
+})
 test('Low fog is a live tundra uniform with explicit metric ranges and neutral zero density', () => {
   const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
   delete world.environment.mist

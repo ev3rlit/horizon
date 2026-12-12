@@ -120,7 +120,13 @@ export const worldSchema = z
         .optional(),
     }),
     water: z
-      .strictObject({ level: meters, color: color, ripples: n.min(0).max(2).optional() })
+      .strictObject({
+        level: meters,
+        color: color,
+        ripples: bounded(limits.ripples).optional(),
+        current: z.strictObject({ heading: angle, speed: bounded(limits.currentSpeed) }).optional(),
+        sediment: z.strictObject({ color, density: bounded(limits.sediment) }).optional(),
+      })
       .nullable(),
     environment: z.strictObject({
       zenith: color,
@@ -221,13 +227,15 @@ export const worldSchema = z
         w.terrain.strata ||
         w.terrain.snowDrift != null ||
         w.terrain.wetness != null ||
-        w.water?.ripples != null)
+        w.water?.ripples != null ||
+        w.water?.current ||
+        w.water?.sediment)
     )
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'profile'],
         message:
-          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 잔물결 설정은 툰드라 지형에만 적용할 수 있습니다.',
+          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 수면 세부 설정은 툰드라 지형에만 적용할 수 있습니다.',
       })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {
