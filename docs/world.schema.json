@@ -629,6 +629,24 @@
     "render": {
       "type": "object",
       "properties": {
+        "passes": {
+          "type": "object",
+          "properties": {
+            "atmosphere": {
+              "type": "boolean"
+            },
+            "shadows": {
+              "type": "boolean"
+            },
+            "contactShadows": {
+              "type": "boolean"
+            },
+            "reflections": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "bloom": {
           "default": 0,
           "type": "number",

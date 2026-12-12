@@ -129,6 +129,14 @@ export const worldSchema = z
       .max(64)
       .optional(),
     render: z.strictObject({
+      passes: z
+        .strictObject({
+          atmosphere: z.boolean().optional(),
+          shadows: z.boolean().optional(),
+          contactShadows: z.boolean().optional(),
+          reflections: z.boolean().optional(),
+        })
+        .optional(),
       bloom: bounded(limits.bloom).default(0),
       terrainCells: bounded(limits.terrainCells).default(384),
       exposure: bounded(limits.exposure),

@@ -9,7 +9,7 @@ import type { Geometry } from '../engine/compile'
 import { contactMap } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
-import { diagnostics, GpuTimer } from './diagnostics'
+import { diagnostics, GpuTimer, submissionDone } from './diagnostics'
 import { sceneKey, materialKey } from './scene-key'
 
 let makeMaterials = shading
@@ -51,6 +51,9 @@ export class ThreeRenderer implements Renderer {
         { cause },
       )
     }
+    // A frame may be submitted more than once per RAF (seek, readback,
+    // first draw). Count one complete submission including all subpasses.
+    gpu.info.autoReset = false
     gpu.toneMapping = T.ACESFilmicToneMapping
     gpu.shadowMap.enabled = true
     gpu.shadowMap.type = T.PCFShadowMap
@@ -58,6 +61,9 @@ export class ThreeRenderer implements Renderer {
   }
   get backend() {
     return this.gpu.coordinateSystem === T.WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'
+  }
+  submitted() {
+    return submissionDone(this.gpu)
   }
   get stats() {
     const { render, memory } = this.gpu.info
@@ -114,7 +120,7 @@ export class ThreeRenderer implements Renderer {
       camera = new T.PerspectiveCamera(50, 1, 0.8, 60000)
     const light = new T.DirectionalLight()
     scene.add(light, light.target)
-    light.castShadow = true
+    light.castShadow = world.render.passes?.shadows !== false
     light.shadow.mapSize.set(2048, 2048)
     Object.assign(light.shadow.camera, {
       left: -4200,
@@ -137,7 +143,10 @@ export class ThreeRenderer implements Renderer {
     let identity = sceneKey(world)
     const materialIdentity = materialKey(world)
     const factory = makeMaterials
-    const contact = world.rocks?.length ? contactMap() : undefined
+    const contact =
+      world.rocks?.length && light.castShadow && world.render.passes?.contactShadows !== false
+        ? contactMap()
+        : undefined
     if (contact) scene.add(contact.light, contact.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
@@ -154,12 +163,12 @@ export class ThreeRenderer implements Renderer {
     const dome = new T.Mesh(new T.SphereGeometry(43000, 48, 32), materials.dome())
     dome.renderOrder = 10
     scene.add(dome)
-    if (world.water && materials.mirror) {
+    if (world.water) {
       const water = new T.Mesh(new T.PlaneGeometry(32000, 32000), materials.water())
       water.position.y = world.water.level
       water.rotation.x = -Math.PI / 2
       scene.add(water)
-      water.add(materials.mirror.target)
+      if (materials.mirror) water.add(materials.mirror.target)
     }
     // Render the scene once per submission. Both bloom and the final composite
     // must sample the same image even when several draws share one RAF.
@@ -201,6 +210,7 @@ export class ThreeRenderer implements Renderer {
         }
       },
       draw: (frame) => {
+        this.gpu.info.reset()
         const start = performance.now()
         const { pose, render } = frame
         if (render.resolution !== this.scale) {

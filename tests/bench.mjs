@@ -7,7 +7,7 @@ const dry = process.env.DRY === '1'
 const scale = Number(process.env.SCALE ?? 1)
 const count = Number(process.env.FRAMES ?? 24)
 const width = Number(process.env.WIDTH ?? 960)
-const height = Math.round(width / 2)
+const height = Number(process.env.HEIGHT ?? Math.round(width / 2.4))
 const output = process.env.OUT ?? 'artifacts/bench'
 await mkdir(output, { recursive: true })
 await browserTest(async (browser, url) => {
@@ -48,7 +48,7 @@ await browserTest(async (browser, url) => {
         Object.assign(world.render, { resolution: scale, terrainCells: cells, bloom })
         catalog[name] = JSON.stringify(world)
       }
-      const adapter = gl ? null : (await navigator.gpu?.requestAdapter())?.info
+      const device = renderer.device
       Object.assign(window, { renderer, runtime, catalog, canvas })
       return {
         width,
@@ -58,7 +58,8 @@ await browserTest(async (browser, url) => {
         scale,
         bloom,
         backend: renderer.backend,
-        adapter: adapter?.architecture,
+        adapter: device.name,
+        device,
         worlds: Object.keys(catalog),
       }
     },
@@ -86,16 +87,18 @@ await browserTest(async (browser, url) => {
         }
         const intervals = [],
           submit = []
-        let prev = await next()
+        await next()
+        let prev = performance.now()
         for (let i = 0; i < count; i++) {
           const t = performance.now()
           draw()
           submit.push(performance.now() - t)
-          const now = await next()
+          await Promise.all([renderer.submitted(), next()])
+          const now = performance.now()
           intervals.push(now - prev)
           prev = now
         }
-        draw()
+        runtime.draw()
         const stats = renderer.stats
         const summary = (a) => {
           const sorted = [...a].sort((x, y) => x - y)

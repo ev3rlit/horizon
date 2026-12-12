@@ -93,3 +93,24 @@ export class GpuTimer {
     }
   }
 }
+
+// A benchmark can bound the number of frames in flight. Never wait in the
+// interactive loop. This is a completion fence, not a presentation timestamp.
+export async function submissionDone(gpu: WebGPURenderer) {
+  const device = details(gpu).device
+  if (device) return device.queue.onSubmittedWorkDone()
+  const gl = gpu.getContext() as WebGL2RenderingContext
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  if (!fence) throw new Error('WebGL 펜스를 생성할 수 없습니다.')
+  try {
+    gl.flush()
+    for (;;) {
+      const status = gl.clientWaitSync(fence, 0, 0)
+      if (status === gl.WAIT_FAILED) throw new Error('WebGL 펜스 대기에 실패했습니다.')
+      if (status !== gl.TIMEOUT_EXPIRED) return
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+  } finally {
+    gl.deleteSync(fence)
+  }
+}

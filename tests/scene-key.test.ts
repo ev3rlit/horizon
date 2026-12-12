@@ -33,3 +33,17 @@ test('Scene changes that require new buffers, textures or materials invalidate t
     assert.notEqual(sceneKey(changed), sceneKey(source), edit.toString())
   }
 })
+import { materialKey } from '../src/three/scene-key'
+test('Only graph configuration and material constants require a new shader stage', () => {
+  const edited = structuredClone(source)
+  edited.seed++
+  edited.architecture.features.pop()
+  edited.render.terrainCells = 192
+  edited.terrain.frequency++
+  assert.equal(materialKey(edited), materialKey(source))
+  for (const key of ['shadows', 'contactShadows', 'atmosphere', 'reflections']) {
+    edited.render.passes = { [key]: false }
+    assert.notEqual(materialKey(edited), materialKey(source))
+    assert.notEqual(sceneKey(edited), sceneKey(source))
+  }
+})

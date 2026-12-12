@@ -48,15 +48,17 @@ export function shading(
   const glow = solar.mul(pow(mu, 9).mul(0.35).add(pow(mu, 70).mul(0.95)))
   const scatter = horizon.mul(0.76).add(glow.mul(0.9))
   const wind = vec2(drift, drift.mul(0.3))
-  const shade = shadow(light)
+  const passes = world.render.passes
+  const shade = passes?.shadows === false ? undefined : shadow(light)
   // The shadow output is scalar for opaque casters (Three r187).
   const fine = near ? shadow(near) : undefined
-  const coarse = shade as unknown as Scalar
+  const coarse = shade ? (shade as unknown as Scalar) : float(1)
   const visibility = fine
     ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
     : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   function atmospheric(base: RGB) {
+    if (passes?.atmosphere === false) return base
     const low = exp(max(p.y, 0).mul(-0.0037))
     const mist = field(p.xz.add(wind).mul(0.00019)).r
     const optical = distance.mul(haze).mul(float(0.000061).add(low.mul(mist).mul(0.00031)))
@@ -165,15 +167,18 @@ export function shading(
     const base = color(hex).mul(panel).mul(1.6)
     return material(lighting(base, normalWorld, 0.36))
   }
-  const mirror = world.water ? reflector({ resolutionScale: 0.5, bounces: false }) : undefined
+  const mirror =
+    world.water && passes?.reflections !== false
+      ? reflector({ resolutionScale: 0.5, bounces: false })
+      : undefined
   function water() {
-    if (!mirror || !world.water) return
-    mirror.reflector.updateBeforeType = 'render'
+    if (!world.water) return
+    if (mirror) mirror.reflector.updateBeforeType = 'render'
     const chop = field(p.xz.add(wind.mul(0.16)).mul(vec2(0.00079, 0.0037))).gb.sub(0.5)
     const wave = field(p.xz.sub(wind.mul(0.06)).mul(vec2(0.003, 0.009)))
       .rg.sub(0.5)
       .add(chop)
-    mirror.uvNode = screenUV.flipX().add(wave.mul(vec2(0.009, 0.036)))
+    if (mirror) mirror.uvNode = screenUV.flipX().add(wave.mul(vec2(0.009, 0.036)))
     const fresnel = pow(ray.y.negate().saturate().oneMinus(), 4).mul(0.55).add(0.09)
     const glint = pow(
       dot(normalize(vec3(wave.x.mul(0.17), 1, wave.y.mul(0.24))), normalize(sun.sub(ray))).saturate(),
@@ -181,7 +186,9 @@ export function shading(
     )
     const base = color(world.water.color).mul(visibility.mul(0.65).add(0.44))
     return material(
-      mix(atmospheric(base), mirror.rgb, fresnel).add(solar.mul(glint).mul(visibility).mul(3)),
+      mix(atmospheric(base), mirror ? mirror.rgb : horizon, fresnel).add(
+        solar.mul(glint).mul(visibility).mul(3),
+      ),
     )
   }
   return {
@@ -200,7 +207,7 @@ export function shading(
     },
     dispose() {
       mirror?.dispose()
-      shade.dispose()
+      shade?.dispose()
       fine?.dispose()
     },
   }

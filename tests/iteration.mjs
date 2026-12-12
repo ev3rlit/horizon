@@ -75,7 +75,7 @@ await browserTest(
             .map((n) => n.toString(16).padStart(2, '0'))
             .join('')
         }
-        const adapter = gl ? undefined : (await navigator.gpu?.requestAdapter())?.info.architecture
+        const adapter = renderer.device.name
         return { backend: renderer.backend, adapter, rebuild }
       },
       { gl, rebuild },

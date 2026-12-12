@@ -31,5 +31,6 @@ export function materialKey(world: World) {
     horizon,
     water,
     !!world.rocks?.length,
+    world.render.passes,
   ])
 }

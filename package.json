@@ -35,7 +35,8 @@
     "test:capture": "node tests/capture.mjs",
     "test:roundtrip": "node tests/roundtrip.mjs",
     "package:desktop": "npm run package && node scripts/standalone.mjs",
-    "test:desktop": "node tests/standalone.mjs"
+    "test:desktop": "node tests/standalone.mjs",
+    "profile": "node tests/profile.mjs"
   },
   "repository": {
     "type": "git",
