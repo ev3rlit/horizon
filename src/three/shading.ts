@@ -26,12 +26,26 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
   const low=exp(max(p.y,0).mul(-.0037))
   const mist=field(p.xz.add(wind).mul(.00019)).r
   const optical=distance.mul(haze).mul(float(.000061).add(low.mul(mist).mul(.00031)))
-  const transmittance=exp(optical.negate())
+  // Three midpoint samples approximate the density integral along a finite view ray.
+  let bank:Scalar=float(0)
+  for(const t of [1/6, .5, 5/6]){
+   const q=mix(cameraPosition,p,t)
+   const uv=q.xz.add(wind).mul(.00023)
+   const f=field(uv).r.mul(.74).add(field(uv.mul(3.7)).r.mul(.26))
+   const layer=exp(q.y.sub(140).add(f.sub(.5).mul(120)).abs().mul(-.011))
+   bank=bank.add(layer.mul(smoothstep(.38,.73,f)))
+  }
+  const opticalBank=bank.mul(.27).mul(haze).mul(smoothstep(0,3200,distance))
+  const transmittance=exp(optical.add(opticalBank).negate())
   return mix(scatter,base,transmittance)
  }
  function material(node:RGB){
   const mat=new T.MeshBasicNodeMaterial()
-  mat.fragmentNode=vec4(node,1)
+  // Shadow casters are opaque. Keeping this graph out of colorNode prevents
+  // the depth-only pass from sampling its own depth texture for alpha.
+  const edge=screenUV.sub(.5).length()
+  const falloff=float(1).sub(smoothstep(.26,.82,edge).mul(.31))
+  mat.fragmentNode=vec4(node.mul(falloff),1)
   return mat
  }
  function dome(){
@@ -54,11 +68,11 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
  const detail=field(projected.mul(.0043))
  const grain=field(projected.mul(.031))
  const breakup=macro.mul(.6).add(detail.r.mul(.27)).add(grain.r.mul(.13))
- const n=normalize(normalWorld.add(vec3(detail.g.sub(.5),grain.r.sub(.5),detail.b.sub(.5)).mul(.38)))
+ const n=normalize(normalWorld.add(vec3(detail.g.sub(.5),grain.r.sub(.5),detail.b.sub(.5)).mul(.47)))
  function lighting(albedo:RGB,normal:RGB,shine:number){
   const diffuse=dot(normal,sun).saturate()
   const spec=pow(dot(normal,normalize(sun.sub(ray))).saturate(),32).mul(shine)
-  const ambient=horizon.mul(normal.y.mul(.19).add(.235)).add(sky.mul(.24))
+  const ambient=horizon.mul(normal.y.mul(.245).add(.25)).add(sky.mul(.35))
   const direct=solar.mul(visibility).mul(3.15)
   return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
  }
@@ -69,14 +83,17 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
   const strata=p.y.mul(.095).add(macro.mul(13)).sin().mul(.076).add(1)
   const factor=t.profile==='alpine'?snow:smoothstep(-200,850,altitude).mul(.56)
   const base=mix(color(t.rock),color(t.high),factor)
-  const albedo=base.mul(strata).mul(breakup.mul(1.78).add(.07))
+  const slope=smoothstep(.1,.85,normalWorld.y)
+  const crevices=smoothstep(.19,.6,detail.r.add(grain.g.sub(.5).mul(.34)))
+  const tint=crevices.mul(.57).add(.6).mul(slope.mul(.45).add(.65))
+  const albedo=base.mul(strata).mul(breakup.mul(1.78).add(.07)).mul(tint)
   return material(lighting(albedo,n,.042))
  }
  function metal(hex:string){
   const plate=projected.mul(vec2(.12,.035)).fract()
   const seam=plate.x.min(plate.y).smoothstep(0,.065)
   const panel=detail.g.mul(.2).add(breakup).add(.25).mul(seam.mul(.38).add(.62))
-  const base=color(hex).mul(panel)
+  const base=color(hex).mul(panel).mul(1.6)
   return material(lighting(base,normalWorld,.36))
  }
  const mirror=world.water?reflector({resolutionScale:.5,bounces:false}):undefined
@@ -91,7 +108,7 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
   return material(mix(atmospheric(base),mirror.rgb,fresnel).add(solar.mul(glint).mul(visibility).mul(3)))
  }
  return {dome,land,metal,water,mirror,
-  signal:()=>material(atmospheric(color(world.architecture.signal).mul(5))),
+  signal:()=>material(atmospheric(color(world.architecture.signal).mul(3.2))),
   update(frame:Frame){
    sun.value.set(...frame.sun);drift.value=frame.drift;haze.value=frame.environment.haze;clouds.value=frame.environment.clouds
   },

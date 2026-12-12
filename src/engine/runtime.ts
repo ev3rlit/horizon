@@ -1,6 +1,6 @@
-import {parseWorld,type World} from './world'
-import {Transport,FlyCamera,evaluate,type Frame} from './time'
-import type {Geometry} from './compile'
+import {parseWorld,type World} from './world.js'
+import {Transport,FlyCamera,evaluate,type Frame} from './time.js'
+import type {Geometry} from './compile.js'
 
 export interface Stage {
  draw(frame:Frame):void

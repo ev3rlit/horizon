@@ -9,10 +9,17 @@
     "start": "electron .",
     "studio": "vite --host 127.0.0.1",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build",
+    "build": "npm run check && vite build && npm run build:core",
     "smoke": "node tests/smoke.mjs",
     "format": "prettier --write src tests desktop worlds",
-    "bench": "node tests/bench.mjs"
+    "bench": "node tests/bench.mjs",
+    "build:core": "tsc -p tsconfig.core.json",
+    "sample": "npm run build:core && node examples/headless.mjs",
+    "smoke:gpu": "node tests/smoke.mjs --browser",
+    "schema": "npm run build:core && node scripts/schema.mjs",
+    "test:hmr": "node tests/hmr.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "smoke:asar": "node tests/smoke.mjs --asar"
   },
   "repository": {
     "type": "git",
@@ -36,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electron/asar": "^4.3.4",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -49,5 +57,11 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
-  "private": true
+  "private": true,
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    }
+  }
 }

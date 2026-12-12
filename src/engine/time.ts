@@ -1,4 +1,4 @@
-import type {World,Vec3,Pose} from './world'
+import type {World,Vec3,Pose} from './world.js'
 export const clamp=(x:number,min=0,max=1)=>Math.min(max,Math.max(min,x))
 export const rad=(x:number)=>x*Math.PI/180
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t

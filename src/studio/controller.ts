@@ -1,8 +1,9 @@
+import {quality} from '../engine/policy'
 import {Runtime} from '../engine/runtime'
 import {clamp,evaluate} from '../engine/time'
 import {parseWorld} from '../engine/world'
 import {fps,setKey} from '../engine/shot'
-import {ThreeRenderer} from '../three/renderer'
+import {ThreeRenderer,shaderUpdates} from '../three/renderer'
 import {generate} from './worker'
 import {download} from './download'
 import {catalog} from './catalog'
@@ -52,8 +53,11 @@ export class Studio{
   observer.observe(canvas)
   options.signal.addEventListener('abort',()=>observer.disconnect())
   resize()
+  shaderUpdates.addEventListener('update',()=>{
+    if(this.engine.world && !this.loading)void this.load(this.active,true,JSON.stringify(this.engine.world),'Materials reloaded')
+  },options)
   reload.addEventListener('update',()=>{
-   if(this.active in sources && sources[this.active]!==this.original)void this.load(this.active,true)
+   if(this.active in sources && (sources[this.active]!==this.original||this.error))void this.load(this.active,true)
    else this.refresh()
   },options)
   window.addEventListener('keydown',this.keydown,options)
@@ -150,17 +154,20 @@ export class Studio{
   this.stats=this.renderer.stats
  }
  invalidate=()=>{this.dirty=true;this.refresh()}
- async load(id:string,preserve=false){
-  const source=this.files[id]??sources[id]
+ setQuality(mode:'draft'|'full'){
+  if(this.engine.world)void this.load(this.active,true,JSON.stringify(quality(this.engine.world,mode)))
+ }
+ async load(id:string,preserve=false,override?:string,message='Quality changed'){
+  const source=override??this.files[id]??sources[id]
   const version=++this.pending
   this.loading=true;this.error='';this.refresh()
   const start=performance.now()
   try{
    if(await this.engine.load(source,preserve)){
-    this.active=id;this.original=source
+    this.active=id;if(!override)this.original=source
     this.generation=performance.now()-start
     this.last=performance.now()
-    if(preserve)this.toast('World reloaded')
+    if(preserve)this.toast(override?message:'World reloaded')
    }
   }catch(e){this.error=(e as Error).message}
   finally{if(version===this.pending){this.loading=false;this.invalidate()}}

@@ -1,5 +1,5 @@
-import type {World,Pose} from './world'
-import {clamp} from './time'
+import type {World,Pose} from './world.js'
+import {clamp} from './time.js'
 
 export const fps=24
 export function timecode(time:number){

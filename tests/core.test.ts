@@ -89,3 +89,7 @@ test('Free camera preserves focus, normalizes movement and writes subsecond keys
  assert.equal(track.length,world.camera.length+1)
  assert.deepEqual(cameraAt(track,at),fly.pose())
 })
+test('Editor schema follows the world input contract',()=>{
+ const schema=JSON.parse(readFileSync('docs/world.schema.json','utf8'))
+ assert.deepEqual(schema,worldSchema.toJSONSchema({io:'input'}))
+})

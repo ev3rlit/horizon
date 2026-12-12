@@ -32,6 +32,7 @@ function Inspector({s}:{s:Studio}){
   <Slider name="Sun elevation" value={e.elevation} min={1} max={80} step={1} unit="°" set={v=>{e.elevation=v;s.invalidate()}}/>
   <Slider name="Azimuth" value={e.azimuth} min={-360} max={360} step={1} unit="°" set={v=>{e.azimuth=v;s.invalidate()}}/>
   <Slider name="Exposure" value={w.render.exposure} min={.1} max={4} step={.01} set={v=>{w.render.exposure=v;s.invalidate()}}/>
+  <Slider name="Bloom" value={w.render.bloom} min={0} max={1} step={.01} set={v=>{w.render.bloom=v;s.invalidate()}}/>
   </section>
   <section><h3><Wind/>Atmosphere</h3>
   <Slider name="Haze" value={e.haze} min={0} max={3} step={.01} set={v=>{e.haze=v;s.invalidate()}}/>
@@ -39,6 +40,7 @@ function Inspector({s}:{s:Studio}){
   <Slider name="Wind" value={e.wind} min={-100} max={100} step={1} unit=" m/s" set={v=>{e.wind=v;s.invalidate()}}/>
   </section>
   <section><h3><Aperture/>Camera & output</h3>
+  <label className="slider">Quality preset<select aria-label="Quality preset" disabled={s.loading} value={w.render.terrainCells} onChange={ev=>s.setQuality(Number(ev.target.value)===192?"draft":"full")}><option value="192">Draft · 192</option><option value="384">Full · 384</option>{![192,384].includes(w.render.terrainCells)&&<option value={w.render.terrainCells}>{w.render.terrainCells}</option>}</select></label>
   <Slider name="Render scale" value={w.render.resolution} min={.4} max={2} step={.05} unit="×" set={v=>{w.render.resolution=v;s.invalidate()}}/>
   <Slider name="Fly speed" value={s.speed} min={5} max={1000} step={5} unit=" m/s" set={v=>{s.speed=v;s.refresh()}}/>
   {fly&&<Slider name="Field of view" value={fly.fov} min={10} max={110} step={1} unit="°" set={v=>{fly.fov=v;s.invalidate()}}/>}

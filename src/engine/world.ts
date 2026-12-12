@@ -27,7 +27,7 @@ export const worldSchema=z.strictObject({
   environment:z.strictObject({zenith:color,horizon:color,sun:color,azimuth:angle,elevation:n.min(1).max(80),haze:n.min(0).max(3),clouds:n.min(0).max(1),wind:n.min(-100).max(100)}),
   architecture:z.strictObject({alloy:color,trim:color,signal:color,features:z.array(feature).max(32)}),
   camera,
-  render:z.strictObject({exposure:n.min(.1).max(4),resolution:n.min(.4).max(2)})
+  render:z.strictObject({bloom:n.min(0).max(1).default(0),terrainCells:z.int().min(64).max(640).default(384),exposure:n.min(.1).max(4),resolution:n.min(.4).max(2)})
 })
 export type World = z.infer<typeof worldSchema>
 export type Vec3 = z.infer<typeof vector>

@@ -9,7 +9,7 @@
     "valley": 1850,
     "rock": "#26333c",
     "high": "#b7d2de",
-    "snowLine": 1090
+    "snowLine": 825
   },
   "water": {
     "level": 38,
@@ -22,7 +22,7 @@
     "azimuth": -20,
     "elevation": 10,
     "haze": 1,
-    "clouds": 0.54,
+    "clouds": 0.47,
     "wind": 17
   },
   "architecture": {
@@ -164,6 +164,8 @@
     }
   ],
   "render": {
+    "terrainCells": 384,
+    "bloom": 0.18,
     "exposure": 0.91,
     "resolution": 1
   }

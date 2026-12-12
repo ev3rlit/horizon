@@ -203,6 +203,8 @@
     }
   ],
   "render": {
+    "terrainCells": 384,
+    "bloom": 0.18,
     "exposure": 1,
     "resolution": 1
   }

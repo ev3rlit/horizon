@@ -1,6 +1,7 @@
 import {browserTest} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+const bloom=Number(process.env.BLOOM??.18)
 const cells=Number(process.env.CELLS??384)
 const dry=process.env.DRY==='1'
 const scale=Number(process.env.SCALE??1)
@@ -15,7 +16,7 @@ await browserTest(async(browser,url)=>{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.goto(url+'/tests/bench.html')
- const meta=await page.evaluate(async({width,height,gl,cells,scale,dry})=>{
+ const meta=await page.evaluate(async({width,height,gl,cells,scale,dry,bloom})=>{
   const {ThreeRenderer}=await import('/src/three/renderer.ts')
   const {Runtime}=await import('/src/engine/runtime.ts')
   const {compile}=await import('/src/engine/compile.ts')
@@ -24,20 +25,20 @@ await browserTest(async(browser,url)=>{
   const renderer=await ThreeRenderer.create(canvas,gl)
   renderer.resize(width,height)
   const runtime=new Runtime(renderer,async w=>{
-   const t=performance.now(),output=compile(w,cells)
+   const t=performance.now(),output=compile(w)
    window.compileMs=performance.now()-t
    return output
   })
   for(const name in catalog){
    const world=JSON.parse(catalog[name])
    if(dry)world.water=null
-   world.render.resolution=scale
+   Object.assign(world.render,{resolution:scale,terrainCells:cells,bloom})
    catalog[name]=JSON.stringify(world)
   }
   const adapter=gl?null:(await navigator.gpu?.requestAdapter())?.info
   Object.assign(window,{renderer,runtime,catalog,canvas})
-  return {width,height,cells,dry,scale,backend:renderer.backend,adapter:adapter?.architecture,worlds:Object.keys(catalog)}
- },{width,height,cells,dry,scale,gl:!!process.env.GL})
+  return {width,height,cells,dry,scale,bloom,backend:renderer.backend,adapter:adapter?.architecture,worlds:Object.keys(catalog)}
+ },{width,height,cells,dry,scale,bloom,gl:process.env.GL==='1'})
  console.log(meta)
  const results=[]
  for(const id of meta.worlds){
@@ -67,7 +68,7 @@ await browserTest(async(browser,url)=>{
    const summary=a=>{
     const sorted=[...a].sort((x,y)=>x-y)
     const p=q=>Number(sorted[Math.ceil(q*sorted.length)-1].toFixed(2))
-    return {p50:p(.5),p95:p(.95)}
+    return {mean:Number((a.reduce((x,y)=>x+y,0)/a.length).toFixed(2)),p50:p(.5),p95:p(.95)}
    }
    return {id,load,compileMs,stats,frameMs:summary(intervals),cpuSubmitMs:summary(submit),intervals,submit}
   },{id,count})

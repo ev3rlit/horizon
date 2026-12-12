@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "terrain": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "enum": [
+            "alpine",
+            "mesa"
+          ]
+        },
+        "relief": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50000
+        },
+        "frequency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50000
+        },
+        "valley": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50000
+        },
+        "rock": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "high": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "snowLine": {
+          "type": "number",
+          "minimum": -50000,
+          "maximum": 50000
+        }
+      },
+      "required": [
+        "profile",
+        "relief",
+        "frequency",
+        "valley",
+        "rock",
+        "high",
+        "snowLine"
+      ],
+      "additionalProperties": false
+    },
+    "water": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "number",
+              "minimum": -50000,
+              "maximum": 50000
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          },
+          "required": [
+            "level",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "zenith": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "horizon": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "sun": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "azimuth": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "haze": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "clouds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "wind": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "zenith",
+        "horizon",
+        "sun",
+        "azimuth",
+        "elevation",
+        "haze",
+        "clouds",
+        "wind"
+      ],
+      "additionalProperties": false
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "alloy": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "trim": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "signal": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "features": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "viaduct"
+                  },
+                  "path": {
+                    "minItems": 2,
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "spans": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 160
+                  },
+                  "pylon": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "path",
+                  "width",
+                  "spans",
+                  "pylon"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "halo"
+                  },
+                  "center": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "yaw": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "tilt": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "segments": {
+                    "type": "integer",
+                    "minimum": 12,
+                    "maximum": 320
+                  }
+                },
+                "required": [
+                  "kind",
+                  "center",
+                  "radius",
+                  "yaw",
+                  "tilt",
+                  "width",
+                  "segments"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "spire"
+                  },
+                  "base": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "yaw": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  }
+                },
+                "required": [
+                  "kind",
+                  "base",
+                  "height",
+                  "width",
+                  "yaw"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "alloy",
+        "trim",
+        "signal",
+        "features"
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "minItems": 2,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "eye": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              },
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              },
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "target": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              },
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              },
+              {
+                "type": "number",
+                "minimum": -50000,
+                "maximum": 50000
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "fov": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 110
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "eye",
+          "target",
+          "fov",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "render": {
+      "type": "object",
+      "properties": {
+        "bloom": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "terrainCells": {
+          "default": 384,
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 640
+        },
+        "exposure": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "resolution": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "exposure",
+        "resolution"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "seed",
+    "terrain",
+    "water",
+    "environment",
+    "architecture",
+    "camera",
+    "render"
+  ],
+  "additionalProperties": false
+}

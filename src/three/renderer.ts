@@ -1,8 +1,20 @@
+import {bloom} from 'three/addons/tsl/display/BloomNode.js'
+import {pass} from 'three/tsl'
+import {rasterSize} from '../engine/policy'
 import * as T from 'three/webgpu'
 import type {Renderer,Stage} from '../engine/runtime'
 import type {World} from '../engine/world'
 import type {Geometry} from '../engine/compile'
 import {shading} from './shading'
+
+let makeMaterials=shading
+export const shaderUpdates=new EventTarget()
+if(import.meta.hot)import.meta.hot.accept('./shading',next=>{
+ if(next){
+  makeMaterials=next.shading
+  shaderUpdates.dispatchEvent(new Event('update'))
+ }
+})
 
 export class ThreeRenderer implements Renderer{
  private width=1
@@ -24,7 +36,8 @@ export class ThreeRenderer implements Renderer{
  }
  resize(w:number,h:number){
   this.width=Math.max(1,w);this.height=Math.max(1,h)
-  this.gpu.setSize(Math.round(this.width*this.scale),Math.round(this.height*this.scale),false)
+  const [x,y]=rasterSize(this.width,this.height,this.scale,8192)
+  this.gpu.setSize(x,y,false)
  }
  prepare(world:World,data:Geometry):Stage{
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.8,60000)
@@ -41,7 +54,7 @@ export class ThreeRenderer implements Renderer{
   noise.wrapS=noise.wrapT=T.RepeatWrapping
   noise.magFilter=T.LinearFilter;noise.minFilter=T.LinearMipmapLinearFilter
   noise.generateMipmaps=true;noise.needsUpdate=true
-  const materials=shading(world,noise,light)
+  const materials=makeMaterials(world,noise,light)
   const terrain=new T.BufferGeometry()
   terrain.setAttribute('position',new T.BufferAttribute(data.terrain.positions,3))
   terrain.setIndex(new T.BufferAttribute(data.terrain.indices,1))
@@ -72,6 +85,10 @@ export class ThreeRenderer implements Renderer{
    })
    scene.add(mesh)
   }
+  const scenePass=pass(scene,camera)
+  const hdr=scenePass.getTextureNode('output')
+  const glow=bloom(hdr,.2,.5,.96)
+  const pipeline=new T.RenderPipeline(this.gpu,hdr.add(glow))
   const direction=new T.Vector3()
   return {
    draw:(frame)=>{
@@ -88,9 +105,13 @@ export class ThreeRenderer implements Renderer{
     }
     materials.update(frame)
     this.gpu.toneMappingExposure=render.exposure
-    this.gpu.render(scene,camera)
+    if(render.bloom>0){
+     glow.strength.value=render.bloom
+     pipeline.render()
+    }else this.gpu.render(scene,camera)
    },
    dispose(){
+    pipeline.dispose();glow.dispose();scenePass.dispose()
     const geometries=new Set<T.BufferGeometry>([cube])
     scene.traverse(obj=>{
      if(obj instanceof T.Mesh){

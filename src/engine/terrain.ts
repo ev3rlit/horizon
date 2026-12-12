@@ -1,5 +1,5 @@
-import {mix, smooth} from './time'
-import type {World} from './world'
+import {mix, smooth} from './time.js'
+import type {World} from './world.js'
 
 export function hash(x:number,z:number,seed:number){
   let v=Math.imul(x,0x1f1f1f1f)^Math.imul(z,0x6c8e9cf5)^seed
