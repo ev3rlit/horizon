@@ -1,6 +1,6 @@
 {
   "name": "astra-engine",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Data-driven cinematic desktop engine",
   "main": "desktop/main.cjs",
   "scripts": {
@@ -53,7 +53,11 @@
     "verify:software": "node scripts/verify.mjs --software",
     "bench:terrain": "npm run build:core && node tests/terrain.mjs",
     "atlas": "node scripts/atlas.mjs",
-    "test:atlas": "node tests/atlas.mjs"
+    "test:atlas": "node tests/atlas.mjs",
+    "test:field": "node tests/field.mjs",
+    "assets:relief": "node scripts/relief.mjs",
+    "assets:surfaces": "node scripts/surfaces.mjs",
+    "bench:partition": "node tests/partition.mjs"
   },
   "repository": {
     "type": "git",

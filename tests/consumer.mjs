@@ -25,6 +25,7 @@ try {
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
+  assert.match(both, /Krossá Highlands/)
   const check = (...args) =>
     spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
       cwd: root,
@@ -41,6 +42,10 @@ try {
   assert.equal(survey.path.submerged, null)
   assert.equal(survey.path.noDirection, null)
   assert.equal(survey.path.outside, null)
+  const terrainOnly = check('node_modules/astra-engine/worlds/03-krossa.json', '--frame=192', '--json')
+  assert.equal(terrainOnly.status, 0, terrainOnly.stderr)
+  const scenery = JSON.parse(terrainOnly.stdout)
+  assert.ok(scenery.plants > 0 && scenery.rocks > 0 && scenery.path.minimum.meters > 0)
   const range = check(boreal, '--frame=900000')
   assert.equal(range.status, 1)
   assert.match(range.stderr, /프레임 번호/)

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
-const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const version = '0.1.1'
 const html = await readFile('artifacts/astra-engine-' + version + '-lab.ko.html', 'utf8')
 const browser = await chromium.launch({
   chromiumSandbox: true,

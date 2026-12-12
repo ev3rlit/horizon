@@ -6,16 +6,16 @@
 
 ## 자료집 만들기
 
-데스크톱 엔진은 사진이나 원격 서비스 연결 없이 실행됩니다. 참고용 사진은 도구가 요청한 경우에만 내려받습니다.
+Studio 뷰포트의 **참고 사진**에서 13개 주제와 각 12장을 살펴보세요. 위치 교환과 확대를 지원하며 ⓘ 버튼에 관찰 지침과 사진별 출처가 있습니다. 닫으려면 Esc를 누릅니다. 사진은 [Studio의 오프라인 자료](../../assets/references)로 보관합니다. Player와 렌더러에서는 사진을 읽지 않습니다. 자료집을 따로 보려면 아래 명령을 사용하세요.
 
 ~~~sh
-npm run atlas -- --fetch
+npm run atlas
 npx playwright install chromium
 npm run test:atlas
 ~~~
 
 - `artifacts/astra-terrain-atlas.ko.html`은 사진이 내장된 단일 HTML입니다. 다운로드한 뒤 브라우저에서 열면 인터넷 연결 없이 검색, 사진 확대, 두 장 비교와 개별 JPEG 저장을 할 수 있습니다.
-- `artifacts/terrain-atlas/index.html`은 같은 폴더의 `photos/`를 씁니다. `CREDITS.txt`가 출처 목록입니다. 이미 내려받은 사진을 재사용하려면 `npm run atlas`를 실행합니다.
+- `artifacts/terrain-atlas/index.html`은 같은 폴더의 `photos/`를 씁니다. `CREDITS.txt`가 출처 목록입니다. 원격 복구가 필요할 때만 `npm run atlas -- --fetch`를 실행합니다. 파일을 다시 받아도 원본 폴더의 자료를 바꾸지 않습니다.
 - Wikimedia Commons에서 받은 폭 960px JPEG 파일을 수정하지 않고 담았습니다. 그리드에서 화면에 맞춰 보이는 사진은 클릭해서 전체 구도를 봅니다. 파일명과 저자, 요청된 출처 표기, 라이선스 이름과 링크, 원본 페이지와 섬네일 주소, SHA-256을 보관합니다. 사진을 다른 곳에 넣을 때에는 개별 저자와 라이선스, 출처를 유지하고 변경 여부를 표시하세요. BY-SA 사진을 각색하면 해당 동일조건변경허락 조항도 확인하세요.
 - 파일 해시가 바뀌면 내려받기를 중단합니다. 같은 URL에서 다른 파일을 받는 경우의 출처와 사용 권한을 자동으로 가정하지 않습니다. [오프라인 테스트](../../tests/atlas.mjs)는 156장 디코딩과 네트워크 요청 부재, 주제 이동·검색·비교 및 출처 링크를 검사합니다.
 

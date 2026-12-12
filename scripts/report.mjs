@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 // Bundle only the recorded measurements and the two image pairs.
 // No network requests, local paths, external scripts or chart dependencies.
 const load = (path) => readFile(path, 'utf8')
-const { version } = JSON.parse(await load('package.json'))
+const version = '0.1.1' // Historical camera and terrain precision baseline.
 const root = 'docs/measurements/v' + version
 const records = async (name) => JSON.parse(await load(join(root, name + '.json')))
 const profiles = {}

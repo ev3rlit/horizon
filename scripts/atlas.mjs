@@ -8,6 +8,7 @@ const output = 'artifacts/terrain-atlas'
 const dir = join(output, 'photos')
 const flags = new Set(process.argv.slice(2))
 const cache = process.env.COMMONS_CACHE
+const library = flags.has('--fetch') ? dir : 'assets/references'
 const hash = (bytes, format = 'hex') => createHash('sha256').update(bytes).digest(format)
 const records = new Set()
 const credits = [
@@ -28,7 +29,7 @@ for (const photo of data.photos) {
   const name = serial + '.jpg'
   let bytes
   try {
-    bytes = await readFile(cache ? join(cache, id + '.jpg') : join(dir, name))
+    bytes = await readFile(cache ? join(cache, id + '.jpg') : join(library, name))
   } catch (error) {
     if (error.code !== 'ENOENT' || !flags.has('--fetch'))
       throw new Error(name + ' 없음 · 사진을 내려받으려면 npm run atlas -- --fetch 를 실행하세요.', {
@@ -49,7 +50,7 @@ for (const photo of data.photos) {
     '원본이나 섬네일이 바뀌었습니다. 저작자와 라이선스를 확인하세요. ' + file,
   )
   assert.equal(bytes.length, photo.bytes)
-  if (cache || flags.has('--fetch')) await writeFile(join(dir, name), bytes)
+  await writeFile(join(dir, name), bytes)
   credits.push('photos/' + name, title, '저자 · ' + author)
   if (attribution) credits.push(attribution)
   credits.push(file, license + ' · ' + licenseURL, '수록본 · ' + thumb, 'SHA-256 · ' + sha256, '')

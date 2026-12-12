@@ -26,7 +26,7 @@ try {
     assert.ok(page.includes("script-src 'self';") && page.includes("connect-src 'self';"))
     assert.doesNotMatch(page, /ws:\/\/|@vite\/client/)
   }
-  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler'])
+  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler'], true)
   await createPackage(root, out)
   assert.ok(listPackage(out).some((file) => file.endsWith('index.html')))
   console.log(out)

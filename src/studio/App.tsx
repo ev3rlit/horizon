@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity,
+  Images,
   Undo2,
   Redo2,
   FolderOpen,
@@ -32,6 +33,8 @@ import { desktop, shortcut } from '../host/platform'
 import { metrics } from '../host/metrics'
 import type { Studio } from './controller'
 import { timecode } from '../engine/shot'
+
+const FieldGuide = lazy(() => import('./FieldGuide'))
 
 function IconButton({
   label,
@@ -197,6 +200,7 @@ function Help({ close }: { close: () => void }) {
 }
 
 function Workspace({ s }: { s: Studio }) {
+  const [guide, showGuide] = useState(false)
   const [menu, showMenu] = useState(false),
     [help, showHelp] = useState(false)
   const file = useRef<HTMLInputElement>(null)
@@ -206,6 +210,7 @@ function Workspace({ s }: { s: Studio }) {
       if (e.key === 'Escape') {
         showMenu(false)
         showHelp(false)
+        showGuide(false)
       }
     }
     window.addEventListener('keydown', dismiss)
@@ -378,6 +383,16 @@ function Workspace({ s }: { s: Studio }) {
           )}
           <div className="spacer" />
           <button
+            className="glass guide-toggle"
+            title="지형 참고 사진"
+            aria-label="지형 참고 사진"
+            aria-pressed={guide}
+            onClick={() => showGuide(!guide)}
+          >
+            <Images />
+            <strong>참고 사진</strong>
+          </button>
+          <button
             className={'glass gate-toggle ' + (s.gate ? 'on' : '')}
             aria-label="2.40:1 구도"
             aria-pressed={s.gate}
@@ -398,6 +413,11 @@ function Workspace({ s }: { s: Studio }) {
             <Maximize />
           </button>
         </div>
+        {guide && (
+          <Suspense fallback={null}>
+            <FieldGuide close={() => showGuide(false)} />
+          </Suspense>
+        )}
         {s.perf && (
           <div className="metrics">
             {metrics(s).map((line, i) => (i === 0 ? <b key={i}>{line}</b> : <div key={i}>{line}</div>))}
