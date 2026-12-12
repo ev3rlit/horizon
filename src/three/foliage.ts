@@ -60,14 +60,40 @@ export function stems(family: Tuft['family']) {
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
-  geometry.boundingSphere!.radius += 0.38
   return geometry
 }
 
+// The position shader bends a vertex *after* the instance transform. Its
+// displacement is bounded in metres, even for a tiny plant. Inflate each
+// recomputed batch sphere once, including after a change of local origin.
+// 0.24 * (0.5 * 0.9 + 0.16 + 0.25) * length([1, 0, 0.36]) < 0.22.
+const sway = 0.22
+export class LeafBatch extends T.InstancedMesh {
+  maxTuftRadius = 0
+
+  override computeBoundingSphere() {
+    super.computeBoundingSphere()
+    this.boundingSphere!.radius += sway
+  }
+
+  updateVisibility(eye: T.Vector3, scale: number) {
+    if (!this.boundingSphere) this.computeBoundingSphere()
+    const { center, radius } = this.boundingSphere!
+    const x = center.x - eye.x,
+      z = center.z - eye.z
+    // Horizontal separation bounds the distance from below even for a
+    // planar reflection. Keep the entire group if one tuft may span 1 px.
+    const limit = radius + 2 * this.maxTuftRadius * scale
+    this.visible = x * x + z * z <= limit * limit
+  }
+}
+
 export function leafBatch(rows: Tuft[], material: T.Material, shape: T.BufferGeometry) {
-  const mesh = new T.InstancedMesh(shape, material, rows.length)
+  const mesh = new LeafBatch(shape, material, rows.length)
   const transform = new T.Object3D()
+  const radius = shape.boundingSphere!.radius
   rows.forEach(({ center, height, width, yaw }, i) => {
+    mesh.maxTuftRadius = Math.max(mesh.maxTuftRadius, radius * Math.max(width, height) + sway)
     transform.position.set(...center)
     transform.scale.set(width, height, width)
     transform.rotation.set(0, yaw, 0)

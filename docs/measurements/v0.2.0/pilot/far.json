@@ -1,0 +1,152 @@
+[
+  {
+    "key": "01-08",
+    "variant": "warm",
+    "calls": 124,
+    "triangles": 7333328,
+    "ms": 11812,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-08",
+    "variant": "bare",
+    "calls": 66,
+    "triangles": 3518324,
+    "ms": 9775,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-08",
+    "variant": "base",
+    "calls": 100,
+    "triangles": 5596100,
+    "ms": 12020,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-09",
+    "variant": "warm",
+    "calls": 124,
+    "triangles": 7333328,
+    "ms": 9914,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-09",
+    "variant": "bare",
+    "calls": 66,
+    "triangles": 3518324,
+    "ms": 8399,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-09",
+    "variant": "base",
+    "calls": 100,
+    "triangles": 5596100,
+    "ms": 9407,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-07",
+    "variant": "warm",
+    "calls": 80,
+    "triangles": 4988373,
+    "ms": 9803,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-07",
+    "variant": "bare",
+    "calls": 38,
+    "triangles": 1913321,
+    "ms": 7806,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-07",
+    "variant": "base",
+    "calls": 70,
+    "triangles": 4190933,
+    "ms": 9539,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-08",
+    "variant": "warm",
+    "calls": 80,
+    "triangles": 4988373,
+    "ms": 8604,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-08",
+    "variant": "bare",
+    "calls": 38,
+    "triangles": 1913321,
+    "ms": 6903,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-08",
+    "variant": "base",
+    "calls": 70,
+    "triangles": 4190933,
+    "ms": 8432,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-06",
+    "variant": "warm",
+    "calls": 70,
+    "triangles": 4190933,
+    "ms": 8904,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-06",
+    "variant": "bare",
+    "calls": 38,
+    "triangles": 1913321,
+    "ms": 6838,
+    "mean": 0.00022415123456790122,
+    "p99": 0,
+    "max": 76
+  },
+  {
+    "key": "02-06",
+    "variant": "base",
+    "calls": 70,
+    "triangles": 4190933,
+    "ms": 8900,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  }
+]

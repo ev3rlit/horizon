@@ -30,6 +30,16 @@ export function qualityMode({ resolution, bloom }: World['render']) {
 // regenerates the world. MSAA, lighting, grading and lens remain untouched.
 export const reference = { width: 2592, height: 1080 } as const
 
+// Upper bound for perspective magnification inside the image gate.
+// Multiply by a world-space diameter and divide by a lower bound on the
+// camera distance to obtain a conservative span in pixels. A draft keeps
+// the reference height, so changing preview scale cannot thin the meadow.
+export function projectionScale(fov: number, aspect: number, rasterHeight: number) {
+  const t = Math.tan((fov * Math.PI) / 360)
+  const focal = Math.max(reference.height, rasterHeight) / (2 * t)
+  return focal * (1 + (1 + aspect * aspect) * t * t)
+}
+
 // Keep the precision probe and both desktop hosts on the same frustum.
 export const clipping = { near: 0.8, far: 60000 } as const
 

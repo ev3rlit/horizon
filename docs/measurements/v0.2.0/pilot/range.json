@@ -1,0 +1,52 @@
+[
+  {
+    "key": "01-08",
+    "variant": "bounded",
+    "calls": 90,
+    "triangles": 5255552,
+    "ms": 10337,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "01-09",
+    "variant": "bounded",
+    "calls": 90,
+    "triangles": 5255552,
+    "ms": 9164,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-07",
+    "variant": "bounded",
+    "calls": 48,
+    "triangles": 2710761,
+    "ms": 7934,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-08",
+    "variant": "bounded",
+    "calls": 52,
+    "triangles": 2995449,
+    "ms": 7325,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  },
+  {
+    "key": "02-06",
+    "variant": "bounded",
+    "calls": 70,
+    "triangles": 4190933,
+    "ms": 9164,
+    "mean": 0,
+    "p99": 0,
+    "max": 0
+  }
+]

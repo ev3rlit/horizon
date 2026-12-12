@@ -315,6 +315,7 @@ export class ThreeRenderer implements Renderer {
             water.position.set(-origin.x, world.water.level - origin.y, -origin.z)
         }
         camera.position.copy(eye).sub(origin)
+        parts.vegetation(camera, this.gpu.domElement.height)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
         dome.position.copy(camera.position)
         const changed =

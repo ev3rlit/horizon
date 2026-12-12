@@ -1,5 +1,6 @@
 import { partition } from './partition'
-import { stems, leafBatch } from './foliage'
+import { stems, leafBatch, type LeafBatch } from './foliage'
+import { projectionScale } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
@@ -9,7 +10,7 @@ import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
-  plants: T.InstancedMesh[]
+  plants: LeafBatch[]
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
 }
@@ -34,7 +35,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     mesh.boundingBox = null
     mesh.boundingSphere = null
   }
-  function batch(mesh: T.InstancedMesh, source: Centers) {
+  function batch<M extends T.InstancedMesh>(mesh: M, source: Centers) {
     centers.set(mesh, source)
     if (origin.lengthSq()) locate(mesh, source)
     return mesh
@@ -111,7 +112,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
   }
   function plantGroups(data: Geometry['plants']) {
     if (!flora || !finishes.leaves) return []
-    const batches: T.InstancedMesh[] = []
+    const batches: LeafBatch[] = []
     for (const family of ['sedge', 'cotton'] as const) {
       const values = data.filter((t) => t.family === family)
       for (const group of partition(values, grassLimit))
@@ -163,10 +164,15 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     rebase() {
       if (current) position(current)
     },
+    vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
+      if (!current?.plants.length) return
+      const scale = projectionScale(camera.fov, camera.aspect, rasterHeight)
+      for (const mesh of current.plants) mesh.updateVisibility(camera.position, scale)
+    },
     pick(camera: T.Camera, x: number, y: number) {
       const ray = new T.Raycaster()
       ray.setFromCamera(new T.Vector2(x, y), camera)
-      const hit = ray.intersectObjects(scene.children, false)[0]
+      const hit = ray.intersectObjects(scene.children, false).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)
         return hit.object.userData.generators?.[hit.instanceId] as string | undefined
     },
