@@ -16,7 +16,7 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
  const delta=p.sub(cameraPosition),distance=delta.length(),ray=normalize(delta)
  const mu=dot(ray,sun).saturate()
  const glow=solar.mul(pow(mu,9).mul(.35).add(pow(mu,70).mul(.95)))
- const scatter=horizon.mul(1).add(glow)
+ const scatter=horizon.mul(.76).add(glow.mul(.9))
  const wind=vec2(drift,drift.mul(.3))
  const shade=shadow(light)
  // The shadow output is scalar for opaque casters (Three r187).
@@ -24,8 +24,8 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
  const field=(uv:T.Node<'vec2'>)=>texture(noise,uv)
  function atmospheric(base:RGB){
   const low=exp(max(p.y,0).mul(-.0037))
-  const mist=field(p.xz.add(wind).mul(.00014)).r
-  const optical=distance.mul(haze).mul(float(.000125).add(low.mul(mist).mul(.00064)))
+  const mist=field(p.xz.add(wind).mul(.00019)).r
+  const optical=distance.mul(haze).mul(float(.000061).add(low.mul(mist).mul(.00031)))
   const transmittance=exp(optical.negate())
   return mix(scatter,base,transmittance)
  }
@@ -37,12 +37,13 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
  function dome(){
   const elevation=ray.y.max(.005)
   const gradient=mix(horizon,sky,float(1).sub(exp(elevation.mul(-4))))
-  const uv=ray.xz.div(elevation.add(.075)).mul(.083).add(wind.mul(.000035))
-  const density=field(uv).r.mul(.72).add(field(uv.mul(2.7)).r.mul(.28))
-  const edge=float(.73).sub(clouds.mul(.49))
-  const cover=smoothstep(edge,edge.add(.21),density).mul(smoothstep(.005,.13,elevation))
-  const silver=float(1).sub(smoothstep(edge.add(.09),edge.add(.29),density))
-  const cloudLight=mix(sky.mul(.8),horizon.mul(1.55),silver).add(glow.mul(1.54))
+  const uv=ray.xz.div(elevation.add(.041)).mul(.105).add(wind.mul(.000035))
+  const curl=field(uv.mul(.56)).rg.mul(.027)
+  const density=field(uv.add(curl)).r.mul(.68).add(field(uv.mul(3.7)).r.mul(.22)).add(field(uv.mul(12)).r.mul(.1))
+  const edge=float(.696).sub(clouds.mul(.49))
+  const cover=smoothstep(edge,edge.add(.13),density).mul(smoothstep(.005,.13,elevation))
+  const silver=float(1).sub(smoothstep(edge.add(.05),edge.add(.24),density))
+  const cloudLight=mix(sky.mul(.8),horizon.mul(1.25),silver).add(glow.mul(1.54))
   const disc=solar.mul(smoothstep(.99991,.99996,mu).mul(17).add(pow(mu,700).mul(2.45)))
   const m=material(mix(gradient.add(glow).add(disc),cloudLight,cover))
   m.side=T.BackSide;m.depthWrite=false
@@ -57,14 +58,14 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
  function lighting(albedo:RGB,normal:RGB,shine:number){
   const diffuse=dot(normal,sun).saturate()
   const spec=pow(dot(normal,normalize(sun.sub(ray))).saturate(),32).mul(shine)
-  const ambient=horizon.mul(normal.y.mul(.23).add(.38)).add(sky.mul(.24))
-  const direct=solar.mul(visibility).mul(2.25)
+  const ambient=horizon.mul(normal.y.mul(.19).add(.235)).add(sky.mul(.24))
+  const direct=solar.mul(visibility).mul(3.15)
   return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
  }
  function land(){
   const t=world.terrain
   const altitude=p.y.add(breakup.sub(.46).mul(970)).sub(t.snowLine)
-  const snow=smoothstep(.38,.78,n.y.add(altitude.mul(.00047)).add(grain.g.sub(.5).mul(.16)))
+  const snow=smoothstep(.58,.82,n.y.add(altitude.mul(.00055)).add(grain.g.sub(.5).mul(.23)))
   const strata=p.y.mul(.095).add(macro.mul(13)).sin().mul(.076).add(1)
   const factor=t.profile==='alpine'?snow:smoothstep(-200,850,altitude).mul(.56)
   const base=mix(color(t.rock),color(t.high),factor)
@@ -72,7 +73,9 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
   return material(lighting(albedo,n,.042))
  }
  function metal(hex:string){
-  const panel=detail.g.mul(.16).add(breakup).add(.34)
+  const plate=projected.mul(vec2(.12,.035)).fract()
+  const seam=plate.x.min(plate.y).smoothstep(0,.065)
+  const panel=detail.g.mul(.2).add(breakup).add(.25).mul(seam.mul(.38).add(.62))
   const base=color(hex).mul(panel)
   return material(lighting(base,normalWorld,.36))
  }
@@ -82,7 +85,7 @@ export function shading(world:World,noise:T.Texture,light:T.DirectionalLight){
   const chop=field(p.xz.add(wind.mul(.16)).mul(vec2(.00079,.0037))).gb.sub(.5)
   const wave=field(p.xz.sub(wind.mul(.06)).mul(vec2(.003,.009))).rg.sub(.5).add(chop)
   mirror.uvNode=screenUV.flipX().add(wave.mul(vec2(.009,.036)))
-  const fresnel=pow(ray.y.negate().saturate().oneMinus(),4).mul(.67).add(.16)
+  const fresnel=pow(ray.y.negate().saturate().oneMinus(),4).mul(.55).add(.09)
   const glint=pow(dot(normalize(vec3(wave.x.mul(.17),1,wave.y.mul(.24))),normalize(sun.sub(ray))).saturate(),460)
   const base=color(world.water.color).mul(visibility.mul(.65).add(.44))
   return material(mix(atmospheric(base),mirror.rgb,fresnel).add(solar.mul(glint).mul(visibility).mul(3)))

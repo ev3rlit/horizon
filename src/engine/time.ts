@@ -44,6 +44,7 @@ export class Transport {
  }
 }
 export class FlyCamera {
+ private focus:number
  yaw:number
  pitch:number
  eye:Vec3
@@ -51,6 +52,7 @@ export class FlyCamera {
  constructor(pose:Pose){
    this.eye=[...pose.eye];this.fov=pose.fov
    const [x,y,z]=pose.target.map((a,i)=>a-this.eye[i])
+   this.focus=Math.hypot(x,y,z)
    this.yaw=Math.atan2(x,-z);this.pitch=Math.atan2(y,Math.hypot(x,z))
  }
  look(x:number,y:number){this.yaw+=x*.003;this.pitch=clamp(this.pitch-y*.003,-1.56,1.56)}
@@ -62,7 +64,7 @@ export class FlyCamera {
   this.eye[2]+=d*(-c*h*forward+s*right)
  }
  pose():Pose{
-  const [x,y,z]=this.eye,h=Math.cos(this.pitch)
-  return {eye:[x,y,z],target:[x+Math.sin(this.yaw)*h,y+Math.sin(this.pitch),z-Math.cos(this.yaw)*h],fov:this.fov}
+  const [x,y,z]=this.eye,h=Math.cos(this.pitch)*this.focus
+  return {eye:[x,y,z],target:[x+Math.sin(this.yaw)*h,y+Math.sin(this.pitch)*this.focus,z-Math.cos(this.yaw)*h],fov:this.fov}
  }
 }
