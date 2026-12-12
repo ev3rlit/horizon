@@ -148,6 +148,11 @@ await browserTest(async (browser, url) => {
         !(await page.evaluate((id) => !!JSON.parse(catalog[id + '.json']).rocks?.length, id))
       )
         continue
+      if (
+        variant === 'shore-off' &&
+        !(await page.evaluate((id) => JSON.parse(catalog[id + '.json']).water?.shoreDepth != null, id))
+      )
+        continue
       assert.ok(
         [
           'base',
@@ -157,6 +162,7 @@ await browserTest(async (browser, url) => {
           'shadows-off',
           'instances-half',
           'contact-off',
+          'shore-off',
           'reflection-off',
           'bloom-off',
           'cells-192',
@@ -178,6 +184,9 @@ await browserTest(async (browser, url) => {
           if (variant === 'half') w.render.resolution *= 0.5
           if (variant === 'bloom-off') w.render.bloom = 0
           if (variant === 'cells-192') w.render.terrainCells = 192
+          // Removing the field bypasses blending and both texture lookups.
+          // Setting the live uniform to 0 would keep the transparent material.
+          if (variant === 'shore-off') delete w.water.shoreDepth
           window.reduceInstances = variant === 'instances-half'
           const start = performance.now()
           await runtime.load(JSON.stringify(w))
@@ -238,6 +247,7 @@ await browserTest(async (browser, url) => {
             id,
             variant,
             seed: w.seed,
+            shoreDepth: w.water?.shoreDepth ?? null,
             render: w.render,
             width: canvas.width,
             height: canvas.height,

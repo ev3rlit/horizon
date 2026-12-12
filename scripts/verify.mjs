@@ -95,7 +95,7 @@ if (native) {
     WORLDS: process.env.WORLDS ?? '00-rime,01-boreal,03-krossa,04-stokksnes,05-landmannalaugar',
     CASES:
       process.env.CASES ??
-      'base,half,volume-off,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192',
+      'base,half,volume-off,air-off,shadows-off,instances-half,contact-off,reflection-off,shore-off,bloom-off,cells-192',
   })
   const profile = JSON.parse(await readFile('artifacts/profile/results.json', 'utf8'))
   assert.equal(profile.device.api, 'WebGPU')

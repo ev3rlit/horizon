@@ -14,6 +14,7 @@ const summaries = {
   'shadows-off': '그림자 끔',
   'instances-half': '인스턴스 ½',
   'contact-off': '근접 그림자 끔',
+  'shore-off': '물가 전이 생략',
   'reflection-off': '수면 반사 끔',
   'bloom-off': '블룸 끔',
   'cells-192': '지형 192칸',
