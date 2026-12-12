@@ -1,0 +1,110 @@
+[
+  {
+    "id": "00-rime",
+    "frame": 0,
+    "width": 2592,
+    "height": 1080,
+    "mean": 0.1309265927450084,
+    "p99": 2,
+    "max": 99,
+    "webgl2": "2a411969c8109f48bc533e044a2a3bd18f21bed6c585e676fdd9b7f5b4342821",
+    "webgpu": "de47315886f4ec284ffd267ec114707a81911fa876a1e2d0c49cae84cd7e1c86",
+    "patch": {
+      "left": 864,
+      "top": 648,
+      "tile": 216,
+      "mean": 0.3863883173296754,
+      "gain": 4
+    }
+  },
+  {
+    "id": "01-boreal",
+    "frame": 240,
+    "width": 2592,
+    "height": 1080,
+    "mean": 0.1507756534827008,
+    "p99": 2,
+    "max": 182,
+    "webgl2": "3f0895a30b17b74b2174947845b747d751b3163d76b326b2bc1bad282176d9a9",
+    "webgpu": "3c8ef64ab4c5c100edacc55889898bda34284b284f005161d4d319e7b154adb9",
+    "patch": {
+      "left": 1944,
+      "top": 216,
+      "tile": 216,
+      "mean": 0.537901520347508,
+      "gain": 4
+    }
+  },
+  {
+    "id": "02-solace",
+    "frame": 192,
+    "width": 2592,
+    "height": 1080,
+    "mean": 0.0715675487730529,
+    "p99": 1,
+    "max": 168,
+    "webgl2": "a5182e126e48406cbf3f01f5f69cf722f3e48763a97e2e8f94d351d5915cd9f1",
+    "webgpu": "64095bdd6d45fd87daa07b185dabd1ba55dd48e8e8169e1ccdf919187bd6709f",
+    "patch": {
+      "left": 864,
+      "top": 216,
+      "tile": 216,
+      "mean": 0.17771919295839048,
+      "gain": 4
+    }
+  },
+  {
+    "id": "03-krossa",
+    "frame": 0,
+    "width": 2592,
+    "height": 1080,
+    "mean": 1.098859977518671,
+    "p99": 22,
+    "max": 162,
+    "webgl2": "ea775da9196f16a0d039533315b0a370003a3adaf36e89fc03dec74e264ec2dc",
+    "webgpu": "3328f9b803e25e0de8fd87053ee7395c75956277263f6994089847c6d61085cf",
+    "patch": {
+      "left": 1296,
+      "top": 648,
+      "tile": 216,
+      "mean": 4.577639174668495,
+      "gain": 4
+    }
+  },
+  {
+    "id": "04-stokksnes",
+    "frame": 0,
+    "width": 2592,
+    "height": 1080,
+    "mean": 12.581872166018899,
+    "p99": 98,
+    "max": 134,
+    "webgl2": "0fb34d081197321ac5d31e9e15160fcd8a73c6aa9ddac0eee75882de919ca970",
+    "webgpu": "5a5d0b363c78e00432fc61dc488e0048e9836d2ddd491281416555adbcca15e3",
+    "patch": {
+      "left": 864,
+      "top": 0,
+      "tile": 216,
+      "mean": 47.79447445130315,
+      "gain": 4
+    }
+  },
+  {
+    "id": "05-landmannalaugar",
+    "frame": 156,
+    "width": 2592,
+    "height": 1080,
+    "mean": 0.5275341506630087,
+    "p99": 5,
+    "max": 127,
+    "webgl2": "48211693b2a667f94349c1cf96aa9798766402681a44b759f12985f6beb7b0b9",
+    "webgpu": "41ae515367ad97aabc408a9c95e6e1980c8aeec4eba39c4688feb3f61813193a",
+    "patch": {
+      "left": 1080,
+      "top": 648,
+      "tile": 216,
+      "mean": 1.1037665752171926,
+      "gain": 4
+    }
+  }
+]

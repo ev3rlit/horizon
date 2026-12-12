@@ -1,0 +1,199 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "width": 960,
+  "height": 400,
+  "entries": [
+    {
+      "id": "shore",
+      "frame": 0,
+      "world": "bab9ca37974b82207a71bd172778aa9e5138837bd5270c4f12898f9e50047e8c",
+      "sha256": "68dbe15d6276037e9da8c8cfbf1a0c0ee36873086e7eb2d45868c65467206b3f",
+      "targets": 5,
+      "textures": 16,
+      "calls": 58
+    },
+    {
+      "id": "shore",
+      "frame": 300,
+      "world": "bab9ca37974b82207a71bd172778aa9e5138837bd5270c4f12898f9e50047e8c",
+      "sha256": "9ffd38b9a8075e52117354978ce02ba9123f02a124cbec5e9d07d43e326b1bd2",
+      "targets": 5,
+      "textures": 16,
+      "calls": 46
+    },
+    {
+      "id": "opaque",
+      "frame": 0,
+      "world": "6226ceace6787871a8118aec65dd4369e9d323facee6ed6f569c901c566bbf2d",
+      "sha256": "715e677ac6d5b6f516c89ea7a9931e1ea97427d45f737cf47744d9310691cb1e",
+      "targets": 5,
+      "textures": 16,
+      "calls": 58
+    },
+    {
+      "id": "opaque",
+      "frame": 300,
+      "world": "6226ceace6787871a8118aec65dd4369e9d323facee6ed6f569c901c566bbf2d",
+      "sha256": "33fdccec6e6577d32022ac82fe18b6be7dcfbedd45eda12bb8bf6dc565048e8c",
+      "targets": 5,
+      "textures": 16,
+      "calls": 46
+    },
+    {
+      "id": "no-mirror",
+      "frame": 0,
+      "world": "b3f5869355abd2362b30ede44acf8fb4917f240ced4550d01c33ee1baed88fe4",
+      "sha256": "cfab7afc077805a20918054ac54a01c9967a6ae6fe65b4e2facf8f97b3c75251",
+      "targets": 4,
+      "textures": 14,
+      "calls": 30
+    },
+    {
+      "id": "no-mirror",
+      "frame": 300,
+      "world": "b3f5869355abd2362b30ede44acf8fb4917f240ced4550d01c33ee1baed88fe4",
+      "sha256": "3d61ad76d15797f400a538a1b6609b5919e3e2fe777c86d83d57bf128f2c2ca9",
+      "targets": 4,
+      "textures": 14,
+      "calls": 28
+    },
+    {
+      "id": "clear",
+      "frame": 0,
+      "world": "0b3e678930a68289f32e45823c23026ca7c61605dec7a6b7dcee651b60d62139",
+      "sha256": "b4efb6b7564db8cce6eab2b9bbd8676b5e7dbea683ecb88bdc26e75f2cff1a0b",
+      "targets": 5,
+      "textures": 16,
+      "calls": 58
+    },
+    {
+      "id": "clear",
+      "frame": 300,
+      "world": "0b3e678930a68289f32e45823c23026ca7c61605dec7a6b7dcee651b60d62139",
+      "sha256": "f6ae85caad62031afbdd84f5b5700961657ff6265a6e7e51a80fe1b1ea8e23f7",
+      "targets": 5,
+      "textures": 16,
+      "calls": 46
+    }
+  ],
+  "checks": [
+    {
+      "frame": 0,
+      "reflection": {
+        "width": 960,
+        "height": 64,
+        "mean": 30.5974609375,
+        "p99": 121,
+        "max": 133,
+        "sigma": 5.606953537101726
+      },
+      "order": {
+        "width": 960,
+        "height": 64,
+        "mean": 30.5974609375,
+        "p99": 121,
+        "max": 133,
+        "sigma": 5.606953537101726
+      },
+      "control": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.414317018256234
+      },
+      "clouds": {
+        "width": 960,
+        "height": 64,
+        "mean": 30.59699978298611,
+        "p99": 121,
+        "max": 133,
+        "sigma": 28.414317018256234
+      },
+      "surface": {
+        "width": 960,
+        "height": 200,
+        "mean": 6.846409722222222,
+        "p99": 113,
+        "max": 138,
+        "sigma": 44.33403197237875
+      }
+    },
+    {
+      "frame": 300,
+      "reflection": {
+        "width": 960,
+        "height": 64,
+        "mean": 31.7328125,
+        "p99": 123,
+        "max": 141,
+        "sigma": 7.035719220526929
+      },
+      "order": {
+        "width": 960,
+        "height": 64,
+        "mean": 31.7328125,
+        "p99": 123,
+        "max": 141,
+        "sigma": 7.035719220526929
+      },
+      "control": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.837957145657768
+      },
+      "clouds": {
+        "width": 960,
+        "height": 64,
+        "mean": 31.731532118055554,
+        "p99": 123,
+        "max": 141,
+        "sigma": 28.837957145657768
+      },
+      "surface": {
+        "width": 960,
+        "height": 200,
+        "mean": 36.231875,
+        "p99": 114,
+        "max": 132,
+        "sigma": 43.71198895498261
+      }
+    }
+  ]
+}

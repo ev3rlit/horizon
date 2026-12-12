@@ -1,0 +1,213 @@
+{
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "width": 960,
+  "height": 400,
+  "entries": [
+    {
+      "id": "shore",
+      "frame": 0,
+      "world": "bab9ca37974b82207a71bd172778aa9e5138837bd5270c4f12898f9e50047e8c",
+      "sha256": "5ee106ac4478bcd02bf515d2f9136547e81ad63ee9bfbc25570da12db7092018",
+      "targets": 6,
+      "textures": 17,
+      "calls": 58
+    },
+    {
+      "id": "shore",
+      "frame": 300,
+      "world": "bab9ca37974b82207a71bd172778aa9e5138837bd5270c4f12898f9e50047e8c",
+      "sha256": "a0652e513d4ed3c5ff0bb5ac7e6b87ab585c346d951fb88afb775acd31a6b95d",
+      "targets": 6,
+      "textures": 17,
+      "calls": 46
+    },
+    {
+      "id": "opaque",
+      "frame": 0,
+      "world": "6226ceace6787871a8118aec65dd4369e9d323facee6ed6f569c901c566bbf2d",
+      "sha256": "26904fe4bb017ceb678bd5b4f60f7458b19d32215b9c36381e6a63e82b9a80af",
+      "targets": 6,
+      "textures": 17,
+      "calls": 58
+    },
+    {
+      "id": "opaque",
+      "frame": 300,
+      "world": "6226ceace6787871a8118aec65dd4369e9d323facee6ed6f569c901c566bbf2d",
+      "sha256": "4e7502f7cd315968709d2d7b7daf3f425afd980795c4b090c3d9f743392e07e0",
+      "targets": 6,
+      "textures": 17,
+      "calls": 46
+    },
+    {
+      "id": "no-mirror",
+      "frame": 0,
+      "world": "b3f5869355abd2362b30ede44acf8fb4917f240ced4550d01c33ee1baed88fe4",
+      "sha256": "32c3d7bd2cdf79fcbe652b341f949cad5f86ba4257f7f18a071144745325efde",
+      "targets": 4,
+      "textures": 14,
+      "calls": 30
+    },
+    {
+      "id": "no-mirror",
+      "frame": 300,
+      "world": "b3f5869355abd2362b30ede44acf8fb4917f240ced4550d01c33ee1baed88fe4",
+      "sha256": "37868b33ee93a49c651d1816dbad909bca65a0652e82bea558ce91a5afd5a78e",
+      "targets": 4,
+      "textures": 14,
+      "calls": 28
+    },
+    {
+      "id": "clear",
+      "frame": 0,
+      "world": "0b3e678930a68289f32e45823c23026ca7c61605dec7a6b7dcee651b60d62139",
+      "sha256": "5f5f5e9fe72acbe603335d6fbb396f7433c23e639d1dc46534a72303941d96f4",
+      "targets": 6,
+      "textures": 17,
+      "calls": 58
+    },
+    {
+      "id": "clear",
+      "frame": 300,
+      "world": "0b3e678930a68289f32e45823c23026ca7c61605dec7a6b7dcee651b60d62139",
+      "sha256": "50fd52de5f7abec49904c74d061ba9418aef901ce439e650fa6cd59815afeaec",
+      "targets": 6,
+      "textures": 17,
+      "calls": 46
+    }
+  ],
+  "checks": [
+    {
+      "frame": 0,
+      "reflection": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.414067745157748
+      },
+      "order": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.414067745157748
+      },
+      "control": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.414067745157748
+      },
+      "clouds": {
+        "width": 960,
+        "height": 64,
+        "mean": 30.583512369791666,
+        "p99": 121,
+        "max": 133,
+        "sigma": 28.414067745157748
+      },
+      "surface": {
+        "width": 960,
+        "height": 200,
+        "mean": 6.698163194444445,
+        "p99": 113,
+        "max": 138,
+        "sigma": 44.24427104905524
+      }
+    },
+    {
+      "frame": 300,
+      "reflection": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.83853580376797
+      },
+      "order": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.83853580376797
+      },
+      "control": {
+        "width": 960,
+        "height": 64,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 28.83853580376797
+      },
+      "clouds": {
+        "width": 960,
+        "height": 64,
+        "mean": 31.718896484375,
+        "p99": 123,
+        "max": 141,
+        "sigma": 28.83853580376797
+      },
+      "surface": {
+        "width": 960,
+        "height": 200,
+        "mean": 36.01386284722222,
+        "p99": 114,
+        "max": 132,
+        "sigma": 43.59971575464314
+      }
+    }
+  ]
+}

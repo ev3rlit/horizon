@@ -258,8 +258,20 @@ export function highlandWeather(
   const volumePass = integrate(focus.add(origin), beam, float(24000), true)
   class SkyBuffer extends T.RTTNode {
     private raster = new T.Vector2()
+    // A transparent shore requests the mirror after the main sky draw has
+    // been encoded. On WebGPU the nested mirror pass can finish before the
+    // main pass is submitted. Keep their HDR results in distinct textures.
+    // Each stage owns one camera and at most one persistent mirror camera.
+    private readonly targets = new Map<T.Camera, T.RenderTarget>()
+
     override updateBefore(frame: T.NodeFrame) {
       const view = frame.camera!
+      let target = this.targets.get(view)
+      if (!target) {
+        target = this.targets.size ? this.renderTarget!.clone() : this.renderTarget!
+        this.targets.set(view, target)
+      }
+      this.renderTarget = target
       const projection = view.projectionMatrix.elements
       focus.value.setFromMatrixPosition(view.matrixWorld)
       u.value.setFromMatrixColumn(view.matrixWorld, 0).multiplyScalar(1 / projection[0])
@@ -272,10 +284,16 @@ export function highlandWeather(
       const full = frame.renderer!.getDrawingBufferSize(this.raster)
       const width = Math.max(1, Math.ceil(full.x * 0.34))
       const height = Math.max(1, Math.ceil(full.y * 0.34))
-      if (width !== this.renderTarget!.width || height !== this.renderTarget!.height)
-        this.setSize(width, height)
+      if (width !== target.width || height !== target.height) this.setSize(width, height)
       texel.value.set(1 / width, 1 / height)
       return super.updateBefore(frame)
+    }
+
+    override dispose() {
+      // RTTNode owns the currently selected target and its quad material.
+      for (const target of this.targets.values()) if (target !== this.renderTarget) target.dispose()
+      this.targets.clear()
+      super.dispose()
     }
   }
   const buffer = new SkyBuffer(volumePass, 1, 1, { depthBuffer: false })

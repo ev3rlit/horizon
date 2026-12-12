@@ -83,6 +83,7 @@ if (native || software) {
     'test:lifetime',
     'test:incremental',
     'test:pigments',
+    'test:sky-views',
     'test:mist',
     'test:precision',
     'test:depth',
