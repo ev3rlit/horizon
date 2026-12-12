@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import type { World } from '../engine/world'
+import type { Vec3, World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import type { shading } from './shading'
 import { rockBatch, rockGeometry } from './rocks'
@@ -9,7 +9,33 @@ type Parts = { land: T.Mesh; rocks: T.InstancedMesh[]; structures: T.InstancedMe
 
 // One shared cube and one eroded stone. Replacing instance buffers must
 // not dispose these base meshes, their material graphs or the other batches.
-export function geometry(scene: T.Scene, world: World, materials: Surfaces) {
+export function geometry(scene: T.Scene, world: World, materials: Surfaces, origin: T.Vector3) {
+  // Preserve double-precision centers separately from the float32 instance
+  // buffers. Repeated shifts must always start from the original numbers.
+  type Centers = readonly { center: Vec3 }[]
+  const centers = new WeakMap<T.InstancedMesh, Centers>()
+  function locate(mesh: T.InstancedMesh, source: Centers) {
+    const a = mesh.instanceMatrix.array
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i].center,
+        j = i * 16 + 12
+      a[j] = c[0] - origin.x
+      a[j + 1] = c[1] - origin.y
+      a[j + 2] = c[2] - origin.z
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.boundingBox = null
+    mesh.boundingSphere = null
+  }
+  function batch(mesh: T.InstancedMesh, source: Centers) {
+    centers.set(mesh, source)
+    if (origin.lengthSq()) locate(mesh, source)
+    return mesh
+  }
+  function position(parts: Parts) {
+    parts.land.position.copy(origin).negate()
+    for (const mesh of [...parts.rocks, ...parts.structures]) locate(mesh, centers.get(mesh)!)
+  }
   const cube = new T.BoxGeometry()
   const rock = world.rocks?.length ? rockGeometry() : undefined
   const finishes = {
@@ -26,6 +52,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces) {
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const land = new T.Mesh(g, finishes.land)
+    land.position.copy(origin).negate()
     land.castShadow = land.receiveShadow = true
     return land
   }
@@ -42,12 +69,14 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces) {
         matrix.set(x[0], y[0], z[0], c[0], x[1], y[1], z[1], c[1], x[2], y[2], z[2], c[2], 0, 0, 0, 1)
         mesh.setMatrixAt(i, matrix)
       })
-      batches.push(mesh)
+      batches.push(batch(mesh, sections))
     }
     return batches
   }
   function stones(data: Geometry['rocks']) {
-    return data.length && rock && finishes.stone ? [rockBatch(data, finishes.stone, rock)] : []
+    return data.length && rock && finishes.stone
+      ? [batch(rockBatch(data, finishes.stone, rock), data)]
+      : []
   }
   function meshes(parts: Parts) {
     return [parts.land, ...parts.rocks, ...parts.structures]
@@ -69,21 +98,28 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces) {
     }
     if (before) scene.remove(...meshes(before))
     scene.add(...meshes(candidate))
+    current = candidate
     return {
       commit() {
         if (before) release(before, candidate)
-        current = candidate
         data = next
       },
       rollback() {
         scene.remove(...meshes(candidate))
-        if (before) scene.add(...meshes(before))
+        current = before
+        if (before) {
+          position(before)
+          scene.add(...meshes(before))
+        }
         release(candidate, before)
       },
     }
   }
   return {
     install,
+    rebase() {
+      if (current) position(current)
+    },
     pick(camera: T.Camera, x: number, y: number) {
       const ray = new T.Raycaster()
       ray.setFromCamera(new T.Vector2(x, y), camera)

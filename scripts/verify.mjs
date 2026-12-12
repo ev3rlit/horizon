@@ -44,6 +44,8 @@ if (native) {
     'test:lifetime',
     'test:incremental',
     'test:precision',
+    'test:depth',
+    'test:origin',
     'test:capture',
     'profile',
   ])

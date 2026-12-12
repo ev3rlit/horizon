@@ -25,8 +25,18 @@ const variants = (
   'base,half,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192'
 ).split(',')
 const ids = (env.WORLDS ?? '00-rime,01-boreal').split(',')
+let revision = env.ASTRA_REVISION
+if (!revision) {
+  try {
+    revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {}
+}
 const system = {
   version,
+  revision,
   os: os.type() + ' ' + os.release() + ' ' + os.arch(),
   cpu: os.cpus()[0]?.model,
   cores: os.availableParallelism(),

@@ -25,14 +25,14 @@ export function contactMap() {
   const snap = (value: number) => Math.round(value / 48) * 48
   return {
     light,
-    align(eye: T.Vector3, direction: T.Vector3, changed: boolean) {
+    align(eye: T.Vector3, direction: T.Vector3, changed: boolean, origin: T.Vector3) {
       right.crossVectors(y, direction).normalize()
       up.crossVectors(direction, right)
       center
         .copy(right)
         .multiplyScalar(snap(eye.dot(right)))
         .addScaledVector(up, snap(eye.dot(up)))
-      center.addScaledVector(direction, snap(eye.dot(direction)))
+      center.addScaledVector(direction, snap(eye.dot(direction))).sub(origin)
       if (!changed && center.equals(light.target.position)) return
       light.target.position.copy(center)
       light.position.copy(center).addScaledVector(direction, 6000)

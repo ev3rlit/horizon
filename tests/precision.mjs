@@ -25,7 +25,7 @@ await browserTest(async (browser, url) => {
       async ({ gl, reverse, width, height }) => {
         // Native ESM evaluated from Playwright needs Vite to resolve bare specifiers.
         const api = await import('/tests/precision-scene.js')
-        const { clipping } = await import('/src/engine/policy.ts')
+        const { clipping, originAxis } = await import('/src/engine/policy.ts')
         const { diagnostics } = await import('/src/three/diagnostics.ts')
         const canvas = document.querySelector('canvas')
         const gpu = new api.WebGPURenderer({
@@ -103,13 +103,18 @@ await browserTest(async (browser, url) => {
           const pxPerMetre = height / (2 * Math.tan((Math.PI * camera.fov) / 360) * distance)
           const marker = new api.InstancedMesh(plane, green, 1)
           scene.add(marker)
-          for (const mode of ['world', 'parent', 'relative'])
+          for (const mode of ['world', 'parent', 'relative', 'engine'])
             for (const offset of [0, 16000, 50000]) {
               const matrix = new api.Matrix4().makeScale(0.038, 0.05, 1)
               // Relative mode subtracts a 256 m cell origin in float64 before
               // uploading either the view or the instance transform.
               const anchor = mode === 'parent'
-              const origin = mode === 'relative' ? Math.round(offset / 256) * 256 : 0
+              const origin =
+                mode === 'engine'
+                  ? originAxis(offset)
+                  : mode === 'relative'
+                    ? Math.round(offset / 256) * 256
+                    : 0
               marker.position.x = anchor ? offset : 0
               matrix.setPosition(anchor ? 0 : offset - origin, 0, -distance)
               marker.setMatrixAt(0, matrix)

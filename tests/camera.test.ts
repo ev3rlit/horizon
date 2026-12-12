@@ -54,3 +54,18 @@ test('24 fps fixed steps reach the exact loop or stop boundary even at one hour'
   clock.advance(1 / 48)
   assert.equal(clock.time, 1 / 48)
 })
+
+test('Eight-kilometer render cells bound eye magnitude without accumulating drift', async () => {
+  const { originAxis, originCell } = await import('../src/engine/policy')
+  const span = originCell / 2
+  assert.equal(originAxis(0), 0)
+  assert.equal(originAxis(-0.01), 0)
+  assert.equal(originAxis(span - 0.001), 0)
+  assert.equal(originAxis(span + 0.001), originCell)
+  assert.equal(originAxis(-span - 0.001), -originCell)
+  for (let x = -50000; x <= 50000; x += 13.771) {
+    const origin = originAxis(x)
+    assert.ok(Math.abs(x - origin) <= span)
+    assert.ok(Math.abs(Math.fround(x - origin) + origin - x) <= 0.00013)
+  }
+})

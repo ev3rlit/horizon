@@ -9,7 +9,7 @@ import {
   mix,
   normalWorld,
   normalize,
-  positionWorld as p,
+  positionWorld,
   pow,
   reflector,
   screenUV,
@@ -41,7 +41,12 @@ export function shading(
   const sky = color(env.zenith),
     horizon = color(env.horizon),
     solar = color(env.sun)
-  const delta = p.sub(cameraPosition),
+  // Only the procedural fields need absolute coordinates. View vectors
+  // and distances use the same local origin as the projection.
+  const origin = uniform(new T.Vector3())
+  const p = positionWorld.add(origin)
+  const absoluteEye = cameraPosition.add(origin)
+  const delta = positionWorld.sub(cameraPosition),
     distance = delta.length(),
     ray = normalize(delta)
   const mu = dot(ray, sun).saturate()
@@ -65,7 +70,7 @@ export function shading(
     // Three midpoint samples approximate the density integral along a finite view ray.
     let bank: Scalar = float(0)
     for (const t of [1 / 6, 0.5, 5 / 6]) {
-      const q = mix(cameraPosition, p, t)
+      const q = mix(absoluteEye, p, t)
       const uv = q.xz.add(wind).mul(0.00023)
       const f = field(uv)
         .r.mul(0.74)
@@ -199,7 +204,8 @@ export function shading(
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
-    update(frame: Frame) {
+    update(frame: Frame, offset: T.Vector3) {
+      origin.value.copy(offset)
       sun.value.set(...frame.sun)
       drift.value = frame.drift
       haze.value = frame.environment.haze

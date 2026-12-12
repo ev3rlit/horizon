@@ -20,7 +20,8 @@ const summaries = {
 const rows = [
   '# Astra Engine ' + system.version + ' · ' + device.api + ' 프로파일',
   '',
-  system.os +
+  (system.revision ? system.revision + ' · ' : '') +
+    system.os +
     ' · ' +
     system.cpu +
     ' · ' +
@@ -30,7 +31,13 @@ const rows = [
     ' · ' +
     system.power,
   '',
-  device.name + ' · MSAA ' + (device.samples || 1) + '× · 기기 초기화 ' + ms(initMs) + 'ms',
+  device.name +
+    (device.reversedDepth ? ' · Reversed Z' : ' · 표준 Z') +
+    ' · MSAA ' +
+    (device.samples || 1) +
+    '× · 기기 초기화 ' +
+    ms(initMs) +
+    'ms',
   '',
   device.software || device.fallback
     ? '**소프트웨어 또는 대체 어댑터의 실행 결과입니다. 실기 프레임 예산 판정에서 제외합니다.**'

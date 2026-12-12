@@ -1,6 +1,6 @@
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { texture } from 'three/tsl'
-import { clipping, rasterSize } from '../engine/policy'
+import { clipping, originAxis, rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
@@ -122,6 +122,10 @@ export class ThreeRenderer implements Renderer {
   prepare(world: World, data: Geometry): Stage {
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
+    const origin = new T.Vector3(),
+      eye = new T.Vector3(),
+      targetPoint = new T.Vector3(),
+      cell = new T.Vector3()
     const light = new T.DirectionalLight()
     scene.add(light, light.target)
     light.castShadow = world.render.passes?.shadows !== false
@@ -156,7 +160,7 @@ export class ThreeRenderer implements Renderer {
     let parts: ReturnType<typeof geometry>
     try {
       materials = factory(world, noise, light, contact?.light)
-      parts = geometry(scene, world, materials)
+      parts = geometry(scene, world, materials, origin)
       parts.install(data).commit()
     } catch (e) {
       light.dispose()
@@ -167,8 +171,9 @@ export class ThreeRenderer implements Renderer {
     const dome = new T.Mesh(new T.SphereGeometry(43000, 48, 32), materials.dome())
     dome.renderOrder = 10
     scene.add(dome)
+    let water: T.Mesh | undefined
     if (world.water) {
-      const water = new T.Mesh(new T.PlaneGeometry(32000, 32000), materials.water())
+      water = new T.Mesh(new T.PlaneGeometry(32000, 32000), materials.water())
       water.position.y = world.water.level
       water.rotation.x = -Math.PI / 2
       scene.add(water)
@@ -178,7 +183,7 @@ export class ThreeRenderer implements Renderer {
           const reflector = materials.mirror.reflector
           const project = reversedWaterProjection(camera, world.water.level)
           scene.onBeforeRender = (_renderer, _scene, view) => {
-            if (view === reflector.getVirtualCamera(camera)) project(view)
+            if (view === reflector.getVirtualCamera(camera)) project(view, origin.y)
           }
         }
       }
@@ -233,18 +238,28 @@ export class ThreeRenderer implements Renderer {
         camera.aspect = this.width / this.height
         camera.fov = pose.fov
         camera.updateProjectionMatrix()
-        camera.position.set(...pose.eye)
-        camera.lookAt(...pose.target)
+        eye.set(...pose.eye)
+        cell.set(originAxis(eye.x), originAxis(eye.y), originAxis(eye.z))
+        const moved = !cell.equals(origin)
+        if (moved) {
+          origin.copy(cell)
+          parts.rebase()
+          if (water && world.water)
+            water.position.set(-origin.x, world.water.level - origin.y, -origin.z)
+        }
+        camera.position.copy(eye).sub(origin)
+        camera.lookAt(targetPoint.set(...pose.target).sub(origin))
         dome.position.copy(camera.position)
         const changed =
           direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]
-        if (changed) {
+        if (changed || moved) {
           direction.set(...frame.sun)
-          light.position.copy(direction).multiplyScalar(15000)
+          light.target.position.copy(origin).negate()
+          light.position.copy(direction).multiplyScalar(15000).sub(origin)
           light.shadow.needsUpdate = true
         }
-        contact?.align(camera.position, direction, changed)
-        materials.update(frame)
+        contact?.align(eye, direction, changed || moved, origin)
+        materials.update(frame, origin)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
           this.gpu.getDrawingBufferSize(size)

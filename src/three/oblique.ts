@@ -7,7 +7,7 @@ export function reversedWaterProjection(camera: Camera, level: number) {
   const plane = new Plane()
   const clip = new Vector4()
   const corner = new Vector4()
-  return (reflected: Camera) => {
+  return (reflected: Camera, originY = 0) => {
     const projection = reflected.projectionMatrix.copy(camera.projectionMatrix)
     const e = projection.elements
     // Match ReflectorNode's horizontal flip for off-axis projections.
@@ -15,7 +15,7 @@ export function reversedWaterProjection(camera: Camera, level: number) {
     e[12] *= -1
     const inverse = reflected.projectionMatrixInverse.copy(projection).invert()
     plane.normal.set(0, 1, 0)
-    plane.constant = -level
+    plane.constant = originY - level
     plane.applyMatrix4(reflected.matrixWorldInverse)
     const { x, y, z } = plane.normal
     clip.set(x, y, z, plane.constant)

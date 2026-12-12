@@ -45,7 +45,8 @@
     "verify:mac": "node scripts/verify.mjs --native --mac",
     "profile:summary": "node scripts/profile-summary.mjs",
     "bench:order": "node tests/order.mjs",
-    "test:depth": "node tests/depth.mjs"
+    "test:depth": "node tests/depth.mjs",
+    "test:origin": "node tests/origin.mjs"
   },
   "repository": {
     "type": "git",
