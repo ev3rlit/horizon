@@ -1,5 +1,5 @@
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { pass } from 'three/tsl'
+import { texture } from 'three/tsl'
 import { rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
@@ -106,11 +106,11 @@ export class ThreeRenderer implements Renderer {
       })
       scene.add(mesh)
     }
-    const scenePass = pass(scene, camera)
-    // Several offline samples or a capture can share one animation frame.
-    // Evaluate scene and post processing once per submission in that case.
-    scenePass.updateBeforeType = 'render'
-    const hdr = scenePass.getTextureNode('output')
+    // Render the scene once per submission. Both bloom and the final composite
+    // must sample the same image even when several draws share one RAF.
+    const target = new T.RenderTarget(1, 1, { type: T.HalfFloatType, samples: this.gpu.samples })
+    const size = new T.Vector2()
+    const hdr = texture(target.texture)
     const glow = bloom(hdr, 0.2, 0.5, 0.96)
     glow.updateBeforeType = 'render'
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
@@ -136,6 +136,15 @@ export class ThreeRenderer implements Renderer {
         materials.update(frame)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
+          this.gpu.getDrawingBufferSize(size)
+          target.setSize(size.x, size.y)
+          const previous = this.gpu.getRenderTarget()
+          this.gpu.setRenderTarget(target)
+          try {
+            this.gpu.render(scene, camera)
+          } finally {
+            this.gpu.setRenderTarget(previous)
+          }
           glow.strength.value = render.bloom
           pipeline.render()
         } else this.gpu.render(scene, camera)
@@ -143,7 +152,7 @@ export class ThreeRenderer implements Renderer {
       dispose() {
         pipeline.dispose()
         glow.dispose()
-        scenePass.dispose()
+        target.dispose()
         const geometries = new Set<T.BufferGeometry>([cube])
         scene.traverse((obj) => {
           if (obj instanceof T.Mesh) {

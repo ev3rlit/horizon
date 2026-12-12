@@ -31,6 +31,11 @@ await browserTest(async (browser, url) => {
         const t = performance.now(),
           output = compile(w)
         window.compileMs = performance.now() - t
+        // One terrain and one box per section per view. Allow the sky dome and
+        // the fullscreen passes, but reject re-rendering geometry for bloom.
+        window.triangleLimit =
+          (w.water ? 2 : 1) * (output.terrain.indices.length / 3 + output.sections.length * 12 + 3200) +
+          100
         return output
       })
       for (const name in catalog) {
@@ -99,6 +104,7 @@ await browserTest(async (browser, url) => {
           id,
           load,
           compileMs,
+          triangleLimit,
           stats,
           frameMs: summary(intervals),
           cpuSubmitMs: summary(submit),
@@ -111,6 +117,10 @@ await browserTest(async (browser, url) => {
     results.push(data)
     const { intervals, submit, ...summary } = data
     console.log(summary)
+    assert.ok(
+      data.stats.triangles > 0 && data.stats.triangles <= data.triangleLimit,
+      'Unexpected number of geometry submissions',
+    )
     for (const t of (process.env.STILLS ?? '0').split(',').map(Number)) {
       const base64 = await page.evaluate((t) => {
         runtime.clock.seek(t)
