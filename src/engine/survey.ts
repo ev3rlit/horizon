@@ -1,7 +1,7 @@
 import { surfaceAt } from './rocks.js'
 import { cameraAt } from './time.js'
 import { fps, frameIndex } from './shot.js'
-import type { Geometry } from './compile.js'
+import type { Ground } from './adaptive.js'
 import type { World } from './world.js'
 
 type Issue = { firstFrame: number; count: number }
@@ -9,7 +9,7 @@ type LowPoint = { frame: number; meters: number; surface: 'terrain' | 'water' }
 
 // An authoring check for exactly the positions visited by the 24 Hz path.
 // This deliberately doesn't attempt continuous sweeps or model collisions.
-export function surveyCamera(world: World, terrain: Pick<Geometry['terrain'], 'positions'>) {
+export function surveyCamera(world: World, terrain: Ground) {
   const { positions } = terrain
   const end = world.camera.at(-1)!.at
   const frames = frameIndex(end) + 1
@@ -30,10 +30,12 @@ export function surveyCamera(world: World, terrain: Pick<Geometry['terrain'], 'p
     if (Math.hypot(x - target[0], y - target[1], z - target[2]) < 0.01)
       noDirection = record(noDirection, i)
     if (
-      x < positions[0] ||
-      x > positions[positions.length - 3] ||
-      z < positions[2] ||
-      z > positions[positions.length - 1]
+      terrain.branches
+        ? Math.max(Math.abs(x), Math.abs(z)) > 16000
+        : x < positions[0] ||
+          x > positions[positions.length - 3] ||
+          z < positions[2] ||
+          z > positions[positions.length - 1]
     ) {
       outside = record(outside, i)
       continue

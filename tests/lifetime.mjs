@@ -112,7 +112,7 @@ await browserTest(async (browser, url) => {
         const hash = await crypto.subtle.digest('SHA-256', await b.arrayBuffer())
         return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('')
       }
-      const ids = ['00-rime.json', '01-boreal.json', '02-solace.json', '03-krossa.json']
+      const ids = Object.keys(catalog).sort()
       const source = (id) => {
         const w = JSON.parse(catalog[id])
         Object.assign(w.render, { terrainCells: 128, resolution: 0.5 })
@@ -191,7 +191,10 @@ await browserTest(async (browser, url) => {
     report.after,
   )
   assert.deepEqual(errors, [])
-  assert.deepEqual(report.superseded, [false, false, false, true])
+  assert.deepEqual(
+    report.superseded,
+    Array.from({ length: report.worlds }, (_, i) => i === report.worlds - 1),
+  )
   assert.equal(report.interrupted, false)
   assert.equal(report.peak, 1)
   assert.equal(report.launched, (cycles + 1) * report.worlds + 1)

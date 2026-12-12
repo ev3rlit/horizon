@@ -189,16 +189,24 @@ export function shading(
     const top = blade.y
     const pale = smoothstep(1.2, 1.6, blade.x)
     const patch = field(p.xz.mul(0.022))
+    const coastal = world.terrain.elevation?.dunes
     const green = mix(
-      color('#38491a'),
-      color('#97823f'),
+      color(coastal ? '#514d3b' : '#38491a'),
+      color(coastal ? '#afa178' : '#97823f'),
       smoothstep(0.18, 0.77, blade.x.mul(0.42).add(patch.r.mul(0.58))),
     )
     const albedo = mix(green.mul(top.mul(0.82).add(0.06)), color('#bcbca0'), pale)
     const backlight = pow(mu, 6).mul(0.35)
     const transmission = normalWorld.dot(sun).abs().mul(0.39).add(0.43).add(backlight)
     const ambient = horizon.mul(0.56).add(sky.mul(0.57))
-    const lit = albedo.mul(ambient.add(solar.mul(illumination).mul(transmission).mul(2.4)))
+    const lit = albedo.mul(
+      ambient.add(
+        solar
+          .mul(illumination)
+          .mul(transmission)
+          .mul(coastal ? 1.65 : 2.18),
+      ),
+    )
     const tint =
       passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
     const m = material(tint)
@@ -241,7 +249,13 @@ export function shading(
         p.xz.add(current.mul(0.81)).mul(vec2(0.017, 0.0071)).add(swirl.rg.mul(0.0036)),
       )
       const small = field(p.xz.add(current.mul(1.14)).mul(vec2(0.064, 0.025)).add(rapids.rr.mul(0.004)))
-      const wave = swirl.gb.sub(0.5).mul(0.69).add(rapids.gb.sub(0.5)).add(small.gb.sub(0.5).mul(0.47))
+      const chop = world.water.ripples ?? 1
+      const wave = swirl.gb
+        .sub(0.5)
+        .mul(0.69)
+        .add(rapids.gb.sub(0.5))
+        .add(small.gb.sub(0.5).mul(0.47))
+        .mul(chop)
       const normal = normalize(vec3(wave.x.mul(0.153), 1, wave.y.mul(0.096)))
       const facing = dot(normal, ray.negate()).saturate()
       const nlight = dot(normal, normalize(sun.sub(ray))).saturate()
@@ -254,11 +268,14 @@ export function shading(
         smoothstep(0.03, 0.68, depth).oneMinus(),
       )
       const bedColor = mix(wet, horizon.mul(0.79), foam).mul(illumination.mul(0.88).add(0.54))
-      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(0.017))
+      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(0.017 * chop))
       if (mirror) mirror.uvNode = screenUV.flipX().add(distortion.mul(smoothstep(0, 0.31, depth)))
       const reflected = mirror ? mirror.rgb : horizon
-      const reflection = mix(reflected, horizon.mul(0.79), float(0.29).add(swirl.r.mul(0.11)))
-      const fresnel = pow(facing.oneMinus(), 3).mul(0.54).add(0.105).mul(shallow.mul(-0.4).add(1))
+      const reflection = mix(reflected, horizon.mul(0.79), float(0.29).add(swirl.r.mul(0.11)).mul(chop))
+      const fresnel = pow(facing.oneMinus(), 3)
+        .mul(0.88 - 0.34 * chop)
+        .add(0.105)
+        .mul(shallow.mul(-0.4 * Math.min(1, chop)).add(1))
       const surface = mix(bedColor, reflection, fresnel)
       const light = solar.mul(illumination).mul(sparkle)
       return material(atmospheric(surface.add(light)))

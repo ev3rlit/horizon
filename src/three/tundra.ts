@@ -4,6 +4,7 @@ import {
   color,
   dot,
   float,
+  fwidth,
   mix,
   normalWorld,
   normalize,
@@ -20,12 +21,13 @@ import type { World } from '../engine/world'
 import lava from '../../assets/tundra/lava.jpg?url'
 import stone from '../../assets/tundra/stone.jpg?url'
 import lichen from '../../assets/tundra/lichen.jpg?url'
+import sandMap from '../../assets/tundra/sand.jpg?url'
 import shingle from '../../assets/tundra/shingle.jpg?url'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
 
-function surfaces() {
+function surfaces(coastal: boolean) {
   const loader = new T.TextureLoader()
   const loads: Promise<void>[] = []
   function load(url: string) {
@@ -45,7 +47,12 @@ function surfaces() {
     )
     return map
   }
-  const tiles = { stone: load(stone), lichen: load(lichen), lava: load(lava), shingle: load(shingle) }
+  const tiles = {
+    stone: load(stone),
+    lichen: load(lichen),
+    lava: load(lava),
+    sediment: load(coastal ? sandMap : shingle),
+  }
   return {
     ...tiles,
     ready: Promise.all(loads).then(() => {}),
@@ -73,7 +80,7 @@ function plane(map: T.Texture, p: V3) {
 
 export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, irradiance: Scalar) {
   const t = world.terrain
-  const maps = surfaces()
+  const maps = surfaces(!!t.elevation?.dunes)
   const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
   const cover = uniform(0.7),
     wetness = uniform(0.5)
@@ -95,7 +102,7 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
     const mid = strata(maps.stone, p.mul(vec3(0.024, 0.043, 0.024)).add(warp.mul(0.026)), weights)
     const cracks = strata(maps.stone, p.mul(0.32), weights)
     const lichen = boulder ? strata(maps.lichen, p.mul(0.42), weights) : plane(maps.lichen, p.mul(0.42))
-    const gravel = plane(maps.shingle, p.mul(0.47))
+    const gravel = plane(maps.sediment, p.mul(t.elevation?.dunes ? 0.535 : 0.47))
     const bank = height.add(fleck.r.sub(0.5).mul(0.57)).add(patch.r.sub(0.5).mul(1.72))
     const stoneZone = boulder ? float(1) : smoothstep(0.62, 2, bank)
     const variation = macro.r
@@ -144,16 +151,58 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
     const contact = boulder
       ? smoothstep(0.03, 0.38, positionGeometry.y).mul(0.68).add(0.32)
       : contacts.ao.mul(-0.79).add(1)
-    const tint = base.mul(tone.mul(tone)).mul(contact)
+    let tint = base.mul(tone.mul(tone)).mul(contact)
     const local = mix(mix(gravel.gradient, cracks.gradient, stoneZone), lichen.gradient, moss)
-    const grad = sheets.gradient.mul(0.63).add(mid.gradient.mul(1.38)).add(local.mul(1.98))
+    let grad = sheets.gradient.mul(0.63).add(mid.gradient.mul(1.38)).add(local.mul(1.98))
+    let porous: Scalar = float(0)
+    const dunes = t.elevation?.dunes
+    if (!boulder && dunes) {
+      // Ripple crests are perpendicular to the prevailing wind. Fade the
+      // periodic part as soon as its footprint approaches a single cycle.
+      const h = (dunes.heading * Math.PI) / 180
+      const dir = vec2(Math.sin(h), -Math.cos(h))
+      const grain = field(p.xz.mul(0.237).add(fleck.rg.mul(0.034)))
+      const shoal = plane(maps.sediment, p.mul(0.083).add(warp.mul(0.15)))
+      const line = dot(p.xz, dir)
+        .mul(55)
+        .add(fleck.r.mul(27))
+        .add(grain.r.mul(14))
+        .add(shoal.value.mul(20))
+      const ripple = line
+        .sin()
+        .mul(smoothstep(0.45, 2.7, fwidth(line)).oneMinus())
+        .mul(smoothstep(0.32, 0.75, fleck.r))
+      const dry = smoothstep(0.04, 1.2, bank.add(shoal.value.sub(0.46).mul(1.4)))
+      const powder = dry
+        .mul(0.47)
+        .add(0.53)
+        .mul(grain.g.sub(0.5).mul(0.53).add(grain.b.sub(0.5).mul(0.35)).add(1))
+        .mul(patch.r.mul(0.71).add(fleck.r.mul(0.62)).add(0.32))
+        .mul(ripple.mul(0.059).add(1))
+        .mul(gravel.value.sub(0.46).mul(1.78).add(shoal.value.sub(0.46).mul(1.42)).add(1).max(0.2))
+        .mul(wet.mul(-0.3).add(1))
+      const slope = grain.gb
+        .sub(0.5)
+        .mul(0.145)
+        .add(dir.mul(ripple.mul(0.058)))
+      const sand = smoothstep(3, 26, bank.add(macro.r.mul(4)))
+        .oneMinus()
+        .mul(smoothstep(0.47, 0.78, n.y))
+      grad = mix(
+        grad,
+        vec3(slope.x, 0, slope.y).add(gravel.gradient.mul(1.23)).add(shoal.gradient.mul(0.86)),
+        sand,
+      )
+      porous = sand.mul(dry)
+      tint = mix(tint, color(dunes.sand).mul(powder).mul(contact), sand)
+    }
     const normal = normalize(n.add(grad.sub(n.mul(dot(grad, n)))))
     const bounce = sky.mul(0.45).add(panorama.mul(n.y.mul(0.34).add(0.5)))
     const sunlit = solar.mul(irradiance).mul(3.5)
     const diffuse = dot(normal, sun).saturate()
     const facing = dot(normal, ray.negate()).saturate()
     const fresnel = pow(facing.oneMinus(), 4).mul(0.16).add(0.027)
-    const sheen = wet.mul(moss.mul(0.68).oneMinus()).mul(snow.oneMinus())
+    const sheen = wet.mul(porous.mul(-0.91).add(1)).mul(moss.mul(0.68).oneMinus()).mul(snow.oneMinus())
     const highlight = pow(dot(normal, normalize(sun.sub(ray))).saturate(), 42)
     const glossy = sunlit.mul(highlight.mul(2.7)).add(panorama.mul(0.32))
     return tint.mul(bounce.add(sunlit.mul(diffuse))).add(glossy.mul(sheen.mul(fresnel)))

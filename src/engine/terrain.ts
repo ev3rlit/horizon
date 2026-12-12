@@ -1,3 +1,4 @@
+import { adaptive, type TerrainMesh } from './adaptive.js'
 import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
 import type { World } from './world.js'
@@ -63,7 +64,12 @@ export function heightAt(world: World, x: number, z: number, spacing = 1, elevat
 }
 
 // Continuous change in cell size concentrates vertices around the survey area.
-export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid) {
+export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid): TerrainMesh {
+  if (world.terrain.elevation?.sampling === 'adaptive') {
+    if (!elevation || elevation.id !== world.terrain.elevation.id)
+      throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
+    return adaptive(world, cells, elevation, (x, z, d) => highland(world, x, z, d, elevation))
+  }
   const row = cells + 1,
     positions = new Float32Array(row * row * 3),
     indices = new Uint32Array(cells * cells * 6)
@@ -129,7 +135,7 @@ export function noiseTile(seed: number, size = 512) {
 // for a horizontal water plane. This is a landform model, not a flow solver.
 function highland(world: World, x: number, z: number, spacing: number, grid: ElevationGrid) {
   const { terrain, seed } = world
-  const { datum, grade, channelDepth, channelOffset } = terrain.elevation!
+  const { datum, grade, channelDepth, channelOffset, incision = 0, dunes } = terrain.elevation!
   const scale = terrain.relief / 1600
   const wavelength = Math.max(10, terrain.frequency)
   const u = x / wavelength,
@@ -139,6 +145,30 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
   const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
   const y = (readElevation(grid, x, z) - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
   const upland = smooth(4, 76, y)
+  // Geometric cuts are bounded in metres, band limited and taper to zero
+  // before reaching flat shorelines or distant, under-resolved triangles.
+  let cut = 0
+  if (incision && upland && spacing < 100) {
+    if (!grid.channels) throw new Error('절개에 필요한 배수망 자료가 없습니다.')
+    cut = readElevation(grid, x, z, grid.channels) * incision * upland * (1 - smooth(36, 100, spacing))
+  }
+  let beach = 0
+  if (dunes && y < 48) {
+    const h = (dunes.heading * Math.PI) / 180
+    const u = (Math.sin(h) * x - Math.cos(h) * z) / dunes.wavelength
+    const v = (Math.cos(h) * x + Math.sin(h) * z) / dunes.wavelength
+    const warp = f(u * 1.25, v * 1.4, 273) * 0.42
+    const crest = noise(u * 0.77 + warp, v * 1.62 + warp, seed + 274)
+    const cross = noise(u * 1.81, v * 3.94 + warp, seed + 275)
+    const field = noise(u * 0.34 + warp * 0.2, v * 0.55, seed + 276)
+    const mound = smooth(0.33, 0.76, crest * 0.54 + cross * 0.18 + field * 0.28)
+    const dry = smooth(-1.23, 0.84, y)
+    const sand = f(u * 4.1, v * 8.74, 277) * 0.225 * (1 - smooth(0.3, 1.25, spacing))
+    const frequency = 1 - smooth(0.12, 0.78, spacing / dunes.wavelength)
+    beach =
+      y * 0.72 + dry * dunes.height * ((mound * mound * 0.88 + field * 0.45 - 0.32) * frequency + sand)
+    if (y <= 3.5) return beach
+  }
   const bank = terrain.valley
   // Orient the channels along the long axis of the drainage basin.
   const across = (z - channelOffset) / bank
@@ -178,7 +208,7 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     b = b * 1.59 - a * 1.29
     a = next
   }
-  const detail = 1 - floodplain * 0.87
+  const detail = 1 - floodplain * 0.87 * smooth(0, 1.5, channelDepth)
   const dry = smooth(0.49, 1.73, floor)
   const tufts = f(x * 0.28 + w, z * 0.25, 511)
   const hollows = f(x * 0.074 + tufts * 0.12, z * 0.11 + tufts * 0.09, 512)
@@ -189,5 +219,7 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     f(x * 0.016 + v * 0.7, z * 0.052, 135) * 0.52 * (1 - smooth(6, 30, spacing))
   const rough = f(x * 0.044 + w * 0.2, z * 0.044 + broad * 0.2, 16) * 1.55 * (1 - smooth(4, 22, spacing))
   const grains = f(x * 0.39, z * 0.39, 38) * 0.31 * (1 - smooth(0.6, 3, spacing))
-  return floor + undulations + (ridge * (4.3 + upland * 61) * scale + rough + grains) * detail
+  const land =
+    floor + undulations + (ridge * (4.3 + upland * 61) * scale + rough + grains) * detail - cut
+  return dunes && y < 48 ? mix(beach, land, smooth(3.5, 48, y)) : land
 }

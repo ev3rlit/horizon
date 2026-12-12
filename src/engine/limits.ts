@@ -12,6 +12,8 @@ export const limits = {
   elevation: range(1, 80),
   haze: range(0, 3, 0.01),
   clouds: range(0, 1, 0.01),
+  incision: range(0, 60, 0.5),
+  duneHeight: range(0, 5, 0.05),
   cover: range(0, 1, 0.01),
   wetness: range(0, 1, 0.01),
   wind: range(-100, 100),

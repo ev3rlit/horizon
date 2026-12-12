@@ -1,13 +1,14 @@
+import { adaptiveHeight, type Ground } from './adaptive.js'
 import type { World, Vec3 } from './world.js'
-import { hash, noise, type terrainMesh } from './terrain.js'
+import { hash, noise } from './terrain.js'
 import { mix } from './time.js'
 
-type Terrain = Pick<ReturnType<typeof terrainMesh>, 'positions'>
 export type Boulder = { id: string; center: Vec3; scale: Vec3; yaw: number; tilt: number }
 
 // Find a triangle on the non-uniform height grid. Use the exact same diagonal
 // as terrainMesh, including in coarse regions, instead of bilinear filtering.
-export function surfaceAt(mesh: Terrain, x: number, z: number) {
+export function surfaceAt(mesh: Ground, x: number, z: number) {
+  if (mesh.branches) return adaptiveHeight(mesh, x, z)
   const p = mesh.positions
   const row = Math.sqrt(p.length / 3)
   function locate(coordinate: number, stride: number, axis: number) {
@@ -31,7 +32,7 @@ export function surfaceAt(mesh: Terrain, x: number, z: number) {
     br = p[a + row * 3 + 3]
   return u + v <= 1 ? tl + (tr - tl) * u + (bl - tl) * v : br + (bl - br) * (1 - u) + (tr - br) * (1 - v)
 }
-export function scatter(world: World, terrain: Terrain) {
+export function scatter(world: World, terrain: Ground) {
   const stones: Boulder[] = []
   const tundra = world.terrain.profile === 'tundra'
   for (const field of world.rocks ?? []) {

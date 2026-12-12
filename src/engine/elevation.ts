@@ -1,9 +1,11 @@
+import { channels } from './drainage.js'
 import { clamp } from './time.js'
 
 export interface ElevationGrid {
   id: string
   side: number
   heights: Float32Array
+  readonly channels?: Float32Array
 }
 
 // Gzipped square grid of little-endian uint16, 1/8 m, offset −1024 m.
@@ -35,7 +37,15 @@ export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>
   const view = new DataView(packed.buffer)
   const heights = new Float32Array(side * side)
   for (let i = 0; i < heights.length; i++) heights[i] = view.getUint16(i * 2, true) / 8 - 1024
-  return { id, side, heights }
+  let field: Float32Array | undefined
+  return {
+    id,
+    side,
+    heights,
+    get channels() {
+      return (field ??= channels(side, heights))
+    },
+  }
 }
 
 // Monotone on each segment, even at cliffs with a flat top. The harmonic
@@ -48,8 +58,8 @@ function cubic(p: number, q: number, r: number, s: number, u: number) {
     b = slope(r - q, s - r)
   return q + (r - q) * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * a - u * b)
 }
-export function readElevation(grid: ElevationGrid, x: number, z: number) {
-  const { heights: h, side: n } = grid
+export function readElevation(grid: ElevationGrid, x: number, z: number, h = grid.heights) {
+  const n = grid.side
   const scale = (n - 1) / 32000
   const ix = clamp((x + 16000) * scale, 0, n - 1),
     iz = clamp((z + 16000) * scale, 0, n - 1)

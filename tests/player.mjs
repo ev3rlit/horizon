@@ -80,6 +80,19 @@ try {
   await page.locator('form input').fill('168')
   await page.keyboard.press('Enter')
   await hud.filter({ hasText: '#168' }).waitFor()
+  await page.keyboard.press('n')
+  await ready('Stokksnes')
+  await page.screenshot({ path: output + '/shore.png' })
+  assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
+  assert.equal(
+    await page.evaluate(
+      () =>
+        performance
+          .getEntriesByType('resource')
+          .filter(({ name }) => /FieldGuide|\/(?:lava|shore|river)-\d\d/i.test(name)).length,
+    ),
+    0,
+  )
   await app.evaluate(({ dialog }, file) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] })
   }, path)

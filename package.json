@@ -57,7 +57,8 @@
     "test:field": "node tests/field.mjs",
     "assets:relief": "node scripts/relief.mjs",
     "assets:surfaces": "node scripts/surfaces.mjs",
-    "bench:partition": "node tests/partition.mjs"
+    "bench:partition": "node tests/partition.mjs",
+    "bench:sampling": "npm run build:core && node tests/sampling.mjs"
   },
   "repository": {
     "type": "git",

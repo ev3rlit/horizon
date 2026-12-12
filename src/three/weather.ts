@@ -120,12 +120,15 @@ export function highlandWeather(
   function densityAt(q: V3, step: Scalar) {
     const uv = q.add(drift).mul(vec3(0.00034, 0.00051, 0.00034))
     const h = q.y.sub(bandBase).div(bandTop - bandBase)
-    const puff = shape(uv).sub(0.5)
+    const small = shape(uv.zxy.mul(3.82).add(vec3(0.73, 0.09, 0.71))).sub(0.5)
+    const puff = shape(uv.add(small.mul(0.077)))
+      .sub(0.5)
+      .add(small.mul(0.52))
     // The world-space distance between taps sets the detail we can resolve.
     const lod = step.mul(0.027).max(1).log2()
-    const d = weather(q.xz, lod).add(puff.mul(0.62))
+    const d = weather(q.xz, lod).add(puff.mul(0.82))
     const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.47, 1, h).oneMinus())
-    return smoothstep(threshold.sub(0.095), threshold.add(0.112), d.sub(profile.oneMinus().mul(0.21)))
+    return smoothstep(threshold.sub(0.063), threshold.add(0.092), d.sub(profile.oneMinus().mul(0.27)))
       .mul(profile)
       .mul(populated)
   }
@@ -169,8 +172,10 @@ export function highlandWeather(
           const rho = densityAt(q, ds).toVar()
           If(rho.greaterThan(0.002), () => {
             const height = q.y.sub(bandBase).div(bandTop - bandBase)
-            const block = densityAt(q.add(sun.mul(235)), ds)
-            const lit = exp(block.mul(-4.3).sub(rho.mul(0.8)))
+            const block = densityAt(q.add(sun.mul(165)), ds)
+              .mul(0.57)
+              .add(densityAt(q.add(sun.mul(465)), ds).mul(0.43))
+            const lit = exp(block.mul(-5.7).sub(rho.mul(0.67)))
             const ambient = sky
               .mul(height.mul(0.57).add(0.18))
               .add(horizon.mul(height.mul(0.137).add(0.019)))
@@ -196,7 +201,7 @@ export function highlandWeather(
     v = uniform(new T.Vector3())
   const texel = uniform(new T.Vector2())
   const beam = normalize(axis.add(u.mul(screenUV.x.mul(2).sub(1))).add(v.mul(screenUV.y.mul(-2).add(1))))
-  const volumePass = integrate(focus.add(origin), beam, float(24000), 32)
+  const volumePass = integrate(focus.add(origin), beam, float(24000), 40)
   class SkyBuffer extends T.RTTNode {
     private raster = new T.Vector2()
     override updateBefore(frame: T.NodeFrame) {
@@ -224,7 +229,11 @@ export function highlandWeather(
   buffer.uvNode = screenUV
   function dome() {
     const elevation = ray.y.max(0)
-    const gradient = mix(horizon.mul(0.74), sky, exp(elevation.mul(-3.8)).oneMinus())
+    const amber = solar
+      .mul(0.37)
+      .mul(exp(elevation.mul(-12)))
+      .mul(smoothstep(0.09, 0.34, sun.y).oneMinus())
+    const gradient = mix(horizon.mul(0.68), sky, exp(elevation.mul(-5.9)).oneMinus()).add(amber)
     const disk = pow(mu, 720)
       .mul(4)
       .add(smoothstep(0.99994, 0.99997, mu).mul(18))
@@ -242,8 +251,8 @@ export function highlandWeather(
       .sub(eye.y)
       .max(50)
     const q = eye.xz.add(ray.xz.mul(altitude.div(elevation.add(0.016)))).add(wind)
-    const uv = q.mul(0.00022)
-    const warp = texture(noise, uv.mul(0.5)).rr.sub(0.5).mul(0.048)
+    const uv = q.mul(0.00036)
+    const warp = texture(noise, uv.mul(0.5)).rr.sub(0.5).mul(0.063)
     const curl = texture(noise, uv.add(warp))
       .r.mul(0.49)
       .add(texture(noise, uv.mul(3.47).add(warp)).r.mul(0.32))
@@ -266,7 +275,10 @@ export function highlandWeather(
       )
       .add(exp(p.y.max(0).mul(k)))
       .div(6)
-    const optical = distance.mul(haze).mul(low.mul(0.000122).add(0.000061))
+    const wetAir = exp(p.y.max(0).mul(-0.018))
+      .mul(smoothstep(2700, 14500, distance))
+      .mul(0.00037)
+    const optical = distance.mul(haze).mul(low.mul(0.000122).add(0.000061).add(wetAir))
     let fog: Scalar = float(0)
     for (const t of [0.125, 0.375, 0.625, 0.875]) {
       const q = mix(eye, p, t)

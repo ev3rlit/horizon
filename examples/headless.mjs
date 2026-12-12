@@ -26,7 +26,7 @@ const recorder = {
   dispose() {},
 }
 const runtime = new Runtime(recorder, compileExample)
-for (const file of ['00-rime', '01-boreal', '02-solace', '03-krossa']) {
+for (const file of ['00-rime', '01-boreal', '02-solace', '03-krossa', '04-stokksnes']) {
   await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)
   runtime.draw()

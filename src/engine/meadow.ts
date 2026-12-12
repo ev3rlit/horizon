@@ -1,5 +1,6 @@
+import type { Ground } from './adaptive.js'
 import type { World, Vec3 } from './world.js'
-import { hash, noise, type terrainMesh } from './terrain.js'
+import { hash, noise } from './terrain.js'
 import { surfaceAt } from './rocks.js'
 import { smooth } from './time.js'
 
@@ -15,7 +16,7 @@ export type Tuft = {
 
 // Candidates retain their IDs even when the shore or slope excludes a plant.
 // A meadow is a finite authoring region, independent of the current camera.
-export function plant(world: World, terrain: Pick<ReturnType<typeof terrainMesh>, 'positions'>) {
+export function plant(world: World, terrain: Ground) {
   const tufts: Tuft[] = []
   const level = world.water?.level ?? -Infinity
   for (const patch of world.meadows ?? []) {

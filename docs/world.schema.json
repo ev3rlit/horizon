@@ -52,6 +52,13 @@
               "minItems": 2,
               "maxItems": 2
             },
+            "sampling": {
+              "type": "string",
+              "enum": [
+                "adaptive",
+                "grid"
+              ]
+            },
             "datum": {
               "type": "number",
               "minimum": -1024,
@@ -84,6 +91,42 @@
               "type": "number",
               "minimum": 0,
               "maximum": 40
+            },
+            "incision": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "dunes": {
+              "type": "object",
+              "properties": {
+                "height": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "heading": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "wavelength": {
+                  "type": "number",
+                  "minimum": 2,
+                  "maximum": 120
+                },
+                "sand": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$"
+                }
+              },
+              "required": [
+                "height",
+                "heading",
+                "wavelength",
+                "sand"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -158,6 +201,11 @@
             "color": {
               "type": "string",
               "pattern": "^#[0-9a-f]{6}$"
+            },
+            "ripples": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           },
           "required": [

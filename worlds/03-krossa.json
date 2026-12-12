@@ -6,6 +6,8 @@
     "profile": "tundra",
     "elevation": {
       "id": "krossa",
+      "sampling": "adaptive",
+      "incision": 27,
       "datum": 226,
       "grade": [12, 0],
       "channelOffset": -205,

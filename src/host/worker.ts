@@ -23,8 +23,14 @@ export const generate: Compiler = async (world, signal, previous) => {
   if (
     !changes.terrain &&
     ((changes.rocks && world.rocks?.length) || (changes.plants && world.meadows?.length))
-  )
-    job.positions = previous?.data.terrain.positions
+  ) {
+    const ground = previous?.data.terrain
+    job.positions = ground?.positions
+    if (ground?.branches) {
+      job.branches = ground.branches
+      job.indices = ground.indices
+    }
+  }
   const parts = await new Promise<Partial<Geometry>>((resolve, reject) => {
     const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })
     function stop() {

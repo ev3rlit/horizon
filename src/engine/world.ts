@@ -82,10 +82,20 @@ export const worldSchema = z
         .strictObject({
           id,
           focus: z.tuple([n.min(-14500).max(14500), n.min(-14500).max(14500)]).optional(),
+          sampling: z.enum(['adaptive', 'grid']).optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
           channelDepth: n.min(0).max(40),
+          incision: bounded(limits.incision).optional(),
+          dunes: z
+            .strictObject({
+              height: bounded(limits.duneHeight),
+              heading: angle,
+              wavelength: n.min(2).max(120),
+              sand: color,
+            })
+            .optional(),
         })
         .optional(),
       cover: bounded(limits.cover).optional(),
@@ -97,7 +107,9 @@ export const worldSchema = z
       high: color,
       snowLine: meters,
     }),
-    water: z.strictObject({ level: meters, color: color }).nullable(),
+    water: z
+      .strictObject({ level: meters, color: color, ripples: n.min(0).max(2).optional() })
+      .nullable(),
     environment: z.strictObject({
       zenith: color,
       horizon: color,
@@ -178,12 +190,15 @@ export const worldSchema = z
       })
     if (
       w.terrain.profile !== 'tundra' &&
-      (w.terrain.elevation || w.terrain.cover != null || w.terrain.wetness != null)
+      (w.terrain.elevation ||
+        w.terrain.cover != null ||
+        w.terrain.wetness != null ||
+        w.water?.ripples != null)
     )
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'profile'],
-        message: '표고 자료, 이끼와 젖음 설정은 툰드라 지형에만 적용할 수 있습니다.',
+        message: '표고 자료, 이끼, 젖음과 잔물결 설정은 툰드라 지형에만 적용할 수 있습니다.',
       })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {

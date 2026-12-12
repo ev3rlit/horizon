@@ -26,6 +26,7 @@ try {
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
   assert.match(both, /Krossá Highlands/)
+  assert.match(both, /Stokksnes/)
   const check = (...args) =>
     spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
       cwd: root,

@@ -2,7 +2,7 @@
 
 산악의 큰 윤곽은 [Copernicus WorldDEM-30](../worlds/relief/NOTICE.txt)의 일부를 32km 격자로 재투영해 사용합니다. 지형의 작은 굴곡과 물길, 바위 형상과 배치, 식생, 구름과 인공 구조물은 엔진과 월드 문서에서 생성합니다. 기존 영화의 코드, 모델, 음원과 렌더 결과를 배포물에 넣지 않습니다. Studio에 포함된 글꼴은 Inter Variable과 IBM Plex Mono입니다. 한글은 운영체제의 글꼴을 사용합니다. 아이콘은 Lucide React의 배포본이며 일부는 Feather에서 왔습니다.
 
-- [툰드라 재질](../assets/tundra/NOTICE.txt)은 Poly Haven의 CC0 1.0 자료 4종을 가공했습니다. [원본 목록](../assets/tundra/sources.json)에 1k JPEG 12장의 출처와 SHA-256을 기록합니다. 변환 도구는 ImageMagick 7.1.1-43과 GDAL 3.10.3입니다. 실행 파일에는 변환 도구가 들어가지 않습니다.
+- [툰드라 재질](../assets/tundra/NOTICE.txt)은 Poly Haven의 CC0 1.0 자료 5종을 가공했습니다. [원본 목록](../assets/tundra/sources.json)에 1k JPEG 15장의 출처와 SHA-256을 기록합니다. 변환 도구는 ImageMagick 7.1.1-43과 GDAL 3.10.3입니다. 실행 파일에는 변환 도구가 들어가지 않습니다.
 - [Studio 사진 156장](references/README.md)은 주제별로 분류한 참고용 자료입니다. Wikimedia Commons에서 받은 960px JPEG를 그대로 보존하며 [사진별 이용 조건](references/terrain.json)을 따릅니다. CC BY와 CC BY-SA는 해당 사진에 적용됩니다. 원본과 가공 표고 자료의 출처, 면책과 재전달 의무는 [자료 고지](../worlds/relief/NOTICE.txt)에 있습니다.
 - [잠금 파일](../package-lock.json)에 npm 아카이브 주소, 무결성 해시와 플랫폼별 선택 패키지가 있습니다. 아래는 설치 대상의 합집합입니다. 같은 이름과 버전은 한 줄로 합칩니다.
 - [Electron 45.7.0](https://github.com/electron/electron/releases/tag/v45.7.0)의 공식 호스트용 바이너리, MIT 고지와 Chromium의 개별 라이선스 문서를 유지합니다. 독립 실행 폴더와 ASAR에는 [번들에 들어가는 패키지의 원문 고지](../scripts/notices.mjs)가 들어갑니다. 코어 tarball에는 표고 자료와 Zod, jsonc-parser의 고지를 넣습니다.

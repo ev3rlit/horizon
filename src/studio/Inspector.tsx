@@ -427,6 +427,40 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
+        {w.terrain.elevation && (
+          <Numeric
+            name="물길 절개"
+            value={w.terrain.elevation.incision ?? 0}
+            range={limits.incision}
+            unit="m"
+            set={(v) =>
+              s.change(
+                (w) => {
+                  w.terrain.elevation!.incision = v
+                },
+                'terrain.elevation.incision',
+                true,
+              )
+            }
+          />
+        )}
+        {w.terrain.elevation?.dunes && (
+          <Numeric
+            name="사구 높이"
+            value={w.terrain.elevation.dunes.height}
+            range={limits.duneHeight}
+            unit="m"
+            set={(v) =>
+              s.change(
+                (w) => {
+                  w.terrain.elevation!.dunes!.height = v
+                },
+                'terrain.elevation.dunes.height',
+                true,
+              )
+            }
+          />
+        )}
         {!!w.rocks?.length && <p>분할 수를 변경하면 바위가 닿는 지형의 높이도 바뀝니다.</p>}
         <p>Enter 또는 포커스 이동으로 적용합니다. Esc로 입력을 취소합니다.</p>
       </section>

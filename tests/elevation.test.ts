@@ -107,7 +107,8 @@ test('The packaged survey is intact and the camera clears water, topography and 
     'f0d64e2d856977909e487534a9596d2fcee64a984664d714de6d5fe55d744d78',
   )
   const { terrain, rocks } = compile(world, world.render.terrainCells, grid)
-  assert.equal(terrain.indices.length, 6 * world.render.terrainCells ** 2)
+  assert.ok(terrain.branches)
+  assert.ok(Math.abs(terrain.indices.length / (6 * world.render.terrainCells ** 2) - 1) < 0.05)
   assert.ok(terrain.positions.every(Number.isFinite))
   assert.ok(rocks.length > 100)
   assert.deepEqual(rocks, scatter(world, terrain))
