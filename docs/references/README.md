@@ -57,3 +57,21 @@ npm run test:study
 | 7 | 지형에 따른 잔설 | FOLD-11 | Landmannalaugar `shelter` #181 |
 
 엔진 화면은 1,440×600 PNG 두 장입니다. 각 장의 **월드** 버튼으로 내려받은 JSON을 빌드한 프로젝트에 두고 표시된 Player 명령으로 열어 보세요. 빌드가 끝난 독립 앱에서는 같은 실행 인자를 사용할 수 있습니다. 일곱 쌍의 월드와 PNG, 사진을 묶을 때 SHA-256을 확인합니다. [오프라인 검사](../../tests/study-page.mjs)는 네트워크를 차단하고 14개 문서를 다운로드해 원본과 대조한 뒤 스키마로 검증합니다. [지형 실습](../terrain.ko.md)에서 각 효과의 구현과 한계를 살펴볼 수 있습니다.
+
+### 촬영 지점에 사진 연결하기
+
+[로케이션 북](../scouting.ko.md#사진과-촬영-지점을-묶기)에는 지도와 렌더를 나란히 놓고 156장 중 한 장을 골라 해당 구도에 연결하는 기능이 있습니다. 예를 들어 Krossá의 `vista-1`을 선택하고 안개 사진 MIST-01을 연결해 월드 JSON을 저장해 보세요. Studio에서 그 북마크를 열면 지정한 사진으로 돌아갑니다. 원본 사진이나 저작자 정보는 변경하지 않습니다.
+
+![로케이션 북에서 실사 사진과 실제 지형 렌더를 대조하는 화면](../stills/location-pair.jpg)
+
+### 문서에 보이는 사진
+
+위 비교 화면과 [Studio 화면](../../README.md#첫-촬영)에 보이는 사진은 Wikimedia Commons에서 가져왔습니다. 두 화면에서 크게 보이는 사진은 LAVA-01입니다. 아래는 Studio의 작은 미리보기를 왼쪽부터 나열한 목록입니다. 화면 크기에 맞게 축소하고 일부 미리보기는 가장자리를 잘라 표시했습니다. [사진 파일](../../assets/references)은 내려받은 960px JPEG를 그대로 유지했습니다.
+
+| ID | 저자 | 원본 페이지 | 라이선스 |
+|---|---|---|---|
+| LAVA-11 | Luís Ascenso | [Moss](https://commons.wikimedia.org/wiki/File:Moss_%28181725007%29.jpeg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| LAVA-12 | LBM1948 | [Islandia 1981, panorámica 08](https://commons.wikimedia.org/wiki/File:Islandia_1981,_panor%C3%A1mica_08.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| LAVA-01 | Gretar Skulason | [Moss And Lava](https://commons.wikimedia.org/wiki/File:Moss_And_Lava_%2865167665%29.jpeg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| LAVA-02 | Onioram | [Eldhraun 2](https://commons.wikimedia.org/wiki/File:Eldhraun_2.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| LAVA-03 | Olga Ernst | [Moss covered lava field Svínahraun](https://commons.wikimedia.org/wiki/File:Moss_covered_lava_field_Sv%C3%ADnahraun_%28Iceland%29.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
