@@ -27,10 +27,8 @@ dD/dd = fn/((f−n)d²)
 | 1km | 3cm | 1cm | 1mm | 1mm |
 | 5km | 1m | 10cm | 1mm | 1mm |
 | 10km | 10m | 10m | 1mm | 1mm |
-| 30km | 3m | 10m | 1mm | 1mm | 1mm | 1mm |
-| 100m | 1mm | 1mm |
-| 50km | 3m | 10m | 1mm | 1mm | 1mm | 1mm |
-| 100m | 3mm | 3mm |
+| 30km | 3m | 100m | 1mm | 1mm |
+| 50km | 3m | 100m | 3mm | 3mm |
 
 [WebGL 2 원시 표본](measurements/v0.1.1/precision-gl.json) · [WebGPU 원시 표본](measurements/v0.1.1/precision-webgpu.json)
 
