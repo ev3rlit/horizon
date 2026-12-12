@@ -37,7 +37,13 @@ const fixture = {
         `: window.sampling==='old'?interleavedGradientNoise(screenCoordinate.xy).sub(.5).mul(.23).add(.5):float(.5)`,
       )
     assert.ok(march.includes('mul(.23)') && march.includes("window.sampling==='dense' ?"))
-    return source.slice(0, i) + march + source.slice(j)
+    return (
+      source
+        .slice(0, i)
+        .replace('  screenCoordinate,', '  interleavedGradientNoise, screenCoordinate,') +
+      march +
+      source.slice(j)
+    )
   },
 }
 const distribution = (image, reference, { left, top, w, h }) => {

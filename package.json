@@ -64,7 +64,8 @@
     "test:mist": "node tests/mist.mjs",
     "bench:horizon": "node tests/horizon.mjs",
     "study": "node tests/study.mjs && node scripts/study.mjs",
-    "test:study": "npm run build:core && node tests/study-page.mjs"
+    "test:study": "npm run build:core && node tests/study-page.mjs",
+    "bench:sky": "node tests/sky.mjs"
   },
   "repository": {
     "type": "git",

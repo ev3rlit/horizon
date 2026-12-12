@@ -7,7 +7,6 @@ import {
   color,
   exp,
   float,
-  interleavedGradientNoise,
   mix,
   pow,
   screenCoordinate,
@@ -30,6 +29,16 @@ import type { World } from '../engine/world'
 type V3 = T.Node<'vec3'>
 type V2 = T.Node<'vec2'>
 type Scalar = T.Node<'float'>
+
+// Interleave four stratified depths over a 2x2 block of the sky target.
+// The higher-frequency term varies in both axes, the other in screen Y.
+// Together with the half-texel reconstruction below this cancels the
+// repeating depth pattern in locally smooth regions, without frame history.
+function skyOffset() {
+  const pixel = screenCoordinate.xy.floor()
+  const parity = pixel.x.add(pixel.y).mod(2)
+  return parity.mul(0.5).add(pixel.y.mod(2).mul(0.25)).add(0.125)
+}
 
 // One immutable 256 KiB CPU lookup. The world seed, coverage and wind arrive
 // separately, so changing any of them never regenerates the 3D microstructure.
@@ -203,9 +212,7 @@ export function highlandWeather(
       // interval shrinks as the terminating surface moves.
       const maxSteps = skyPass ? 40 : 32
       const ds = skyPass ? segment.div(maxSteps) : segment.div(10).min(108).max(segment.div(maxSteps))
-      const shift = skyPass
-        ? interleavedGradientNoise(screenCoordinate.xy).sub(0.5).mul(0.92).add(0.5)
-        : float(0.5)
+      const shift = skyPass ? skyOffset() : float(0.5)
       If(end.greaterThan(start), () => {
         Loop(maxSteps, ({ i }) => {
           const begin = start.add(ds.mul(float(i)))
@@ -284,14 +291,16 @@ export function highlandWeather(
     const disk = pow(mu, 720)
       .mul(4)
       .add(smoothstep(0.99994, 0.99997, mu).mul(18))
-    const du = texel.mul(vec2(0.66, 0.29)),
-      dv = texel.mul(vec2(-0.29, 0.66))
+    // A separable [1 2 1]/4 filter from four bilinear samples. The sky
+    // does not contain geometry. Keep the sun and terrain at full resolution.
+    const du = texel.mul(vec2(0.5, 0.5)),
+      dv = texel.mul(vec2(-0.5, 0.5))
     const blurred = buffer
-      .mul(0.36)
-      .add(buffer.sample(screenUV.add(du)).mul(0.16))
-      .add(buffer.sample(screenUV.sub(du)).mul(0.16))
-      .add(buffer.sample(screenUV.add(dv)).mul(0.16))
-      .add(buffer.sample(screenUV.sub(dv)).mul(0.16))
+      .sample(screenUV.add(du))
+      .add(buffer.sample(screenUV.sub(du)))
+      .add(buffer.sample(screenUV.add(dv)))
+      .add(buffer.sample(screenUV.sub(dv)))
+      .mul(0.25)
     const clear = gradient.add(solar.mul(forward.add(disk)))
     const cumulus = blurred.rgb.add(clear.mul(blurred.a))
     const altitude = float(bandBase + 128)
