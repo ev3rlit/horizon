@@ -72,6 +72,7 @@ const studio = await desktop(
     await button('이전 사진').click()
     await loaded('lava-01')
     await button('반대편에 놓기').click()
+    await page.locator('.notice').waitFor({ state: 'hidden' })
     await page.screenshot({ path: out + '/guide.png' })
     await button('관찰 메모와 출처').click()
     const details = await page.locator('.guide-details').innerText()
