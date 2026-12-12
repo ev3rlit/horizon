@@ -110,12 +110,54 @@ await browserTest(async (browser, url) => {
   )
   const playback = compare(direct, played)
   console.log('live vs frame 240', playback)
+  // Isolate the terrain grid with a fixed gate, bloom and lens. The near
+  // contact at frame 3 is where the CPU projection test found its largest jump.
+  const contact = await page.evaluate(async () => {
+    const { quality } = await import('/src/engine/index.ts')
+    const w = JSON.parse(catalog['00-rime.json'])
+    renderer.resize(1920, 800)
+    await runtime.load(JSON.stringify(w))
+    runtime.seekFrame(3)
+    const read = () => canvas.toDataURL('image/png').split(',')[1]
+    runtime.draw()
+    const before = read()
+    const sizes = []
+    for (const mode of ['draft', 'full']) {
+      const next = quality(runtime.world, mode)
+      if (next.render.terrainCells !== 384 || !runtime.update(JSON.stringify(next)))
+        throw new Error('미리보기 설정이 형상을 변경했습니다.')
+      runtime.draw()
+      sizes.push([canvas.width, canvas.height])
+    }
+    if (!runtime.update(JSON.stringify(w))) throw new Error('렌더 설정 복구 실패')
+    runtime.draw()
+    const after = read()
+    w.render.terrainCells = 192
+    await runtime.load(JSON.stringify(w), true)
+    return { before, after, coarse: read(), sizes, frame: 3 }
+  })
+  const fine = Buffer.from(contact.before, 'base64')
+  const coarse = Buffer.from(contact.coarse, 'base64')
+  const terrain = {
+    frame: contact.frame,
+    sizes: contact.sizes,
+    restore: compare(fine, Buffer.from(contact.after, 'base64')),
+    differentGrid: compare(fine, coarse, 255, 255),
+  }
+  assert.deepEqual(contact.sizes, [
+    [960, 400],
+    [1920, 800],
+  ])
+  assert.ok(terrain.differentGrid.mean > 0.5)
+  await writeFile(output + '/terrain-192.png', coarse)
+  await writeFile(output + '/terrain-384.png', fine)
+  console.log('terrain grid and quality restore', terrain)
   await page.evaluate(() => runtime.dispose())
   assert.deepEqual(errors, [])
   await writeFile(
     output + '/results.json',
     JSON.stringify(
-      { device, shots, playback, state: JSON.parse(state), running: JSON.parse(running) },
+      { device, shots, playback, terrain, state: JSON.parse(state), running: JSON.parse(running) },
       null,
       2,
     ) + '\n',

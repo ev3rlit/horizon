@@ -72,7 +72,7 @@ async function run(page, base, electron) {
   await button('키 저장').click()
   await page.getByText('경로 카메라').waitFor()
   await button('속성 (I)').click()
-  await page.getByLabel('품질 설정').selectOption('192')
+  await page.getByLabel('품질 설정').selectOption('draft')
   await ready()
   await page.waitForFunction(
     () => document.querySelector('input[aria-label="렌더 배율"]')?.value === '0.5',
@@ -116,7 +116,9 @@ async function run(page, base, electron) {
     const exported = await download(() => button('JSON 내보내기').click())
     const data = JSON.parse(exported)
     assert.equal(data.environment.elevation, 22)
-    assert.equal(data.render.terrainCells, 192)
+    assert.equal(data.render.terrainCells, 384, 'Preview quality must preserve the terrain')
+    assert.equal(data.render.resolution, 0.5)
+    assert.equal(data.render.bloom, 0)
     assert.equal(data.camera.length, 4)
     assert.equal(data.camera[1].fov, 52, 'Edited free camera FOV is serialized in the selected key')
     await page

@@ -48,6 +48,19 @@ test('Rock scatter keeps stable placement identities, independent of source orde
   }
   assert.notDeepEqual(stones, scatter({ ...nature, seed: nature.seed + 1 }, mesh).sort(byId))
 })
+test('Quality switches keep rock contacts and all generation inputs unchanged on custom grids', () => {
+  const w = structuredClone(nature)
+  w.render.terrainCells = 257
+  const keys = geometryKeys(w)
+  const original = scatter(w, terrainMesh(w, w.render.terrainCells))
+  for (const mode of ['draft', 'full'] as const) {
+    const next = quality(w, mode)
+    assert.equal(next.render.terrainCells, w.render.terrainCells)
+    assert.deepEqual(geometryKeys(next), keys)
+    assert.deepEqual(scatter(next, terrainMesh(next, next.render.terrainCells)), original)
+  }
+})
+
 test('Generator IDs survive v1 migration, serialization, row transforms and reordering', () => {
   const legacy = structuredClone(city)
   for (const feature of legacy.architecture.features) delete feature.id

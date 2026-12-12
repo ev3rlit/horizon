@@ -17,7 +17,7 @@ w.name = '해무 분지'
 w.seed = 1071
 w.terrain.relief = 1320
 w.architecture.features.find((f) => f.id === 'row').repeat.count = 5
-w.render.terrainCells = 192
+w.render.terrainCells = 224
 w.render.resolution = 0.75
 await writeFile(file, JSON.stringify(w, null, 2) + '\n')
 
@@ -72,6 +72,7 @@ const studio = await desktop(
     await enter('높이', 1170)
     await enter('간격', 960)
     await enter('시드', 1087)
+    await enter('지형 분할', 192)
     await page.getByText('월드 변경 적용', { exact: true }).waitFor()
     await wait(w.name)
     assert.equal(await num('간격').inputValue(), '960')
@@ -103,9 +104,29 @@ const studio = await desktop(
     assert.equal(await num('이동 속도').inputValue(), '2000')
     await button('비행').click()
     await canvas.dispatchEvent('wheel', { deltaY: 100 })
+    await page.getByText('자유 카메라').first().waitFor()
+    const coordinates = page.locator('.xyz')
+    const start = await coordinates.innerText()
     await page.keyboard.down('w')
-    await page.waitForTimeout(350)
-    await page.keyboard.up('w')
+    try {
+      await page.waitForFunction((p) => document.querySelector('.xyz').innerText !== p, start)
+    } finally {
+      await page.keyboard.up('w')
+    }
+    // Live translation depends on display cadence. Return to the authored
+    // key and apply a fixed mouse drag so repeated saves are comparable.
+    await frame(239)
+    await frame(240)
+    await page.getByText('경로 카메라').first().waitFor()
+    const view = await canvas.boundingBox()
+    const center = [Math.round(view.x + 0.5 * view.width), Math.round(view.y + 0.5 * view.height)]
+    await page.mouse.move(...center)
+    await page.mouse.down()
+    await page.mouse.move(center[0] - 18, center[1] + 6)
+    await page.mouse.up()
+    await page.getByText('자유 카메라').first().waitFor()
+    await canvas.dispatchEvent('wheel', { deltaY: 100 })
+    await page.waitForFunction(() => document.querySelector('[aria-label="수직 화각"]')?.value === '63')
     await button('키 저장').click()
     await page.keyboard.press('b')
     await page.locator('.mark').waitFor()
@@ -128,6 +149,7 @@ const studio = await desktop(
     )
     assert.deepEqual([edited.environment.azimuth, edited.environment.elevation], [27, 18])
     assert.equal(edited.render.passes.atmosphere, true)
+    assert.equal(edited.render.terrainCells, 192)
     const key = edited.camera.find((k) => k.at === 10)
     assert.equal(key.fov, 63)
     assert.deepEqual(key.eye, edited.bookmarks[0].eye)

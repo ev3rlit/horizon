@@ -9,16 +9,21 @@ export function rasterSize(width: number, height: number, scale: number, maximum
   ] as const
 }
 
-export function quality(world: World, mode: 'draft' | 'full') {
-  return {
-    ...world,
-    render: {
-      ...world.render,
-      ...(mode === 'draft'
-        ? { bloom: 0, terrainCells: 192, resolution: 0.5 }
-        : { bloom: 0.18, terrainCells: 384, resolution: 1 }),
-    },
+// Terrain tessellation also changes the actual contact surface of the rocks.
+// Keep it in the generation controls. Preview changes must retain every pose.
+const presets = {
+  draft: { bloom: 0, resolution: 0.5 },
+  full: { bloom: 0.18, resolution: 1 },
+} as const
+
+export function quality(world: World, mode: keyof typeof presets) {
+  return { ...world, render: { ...world.render, ...presets[mode] } }
+}
+export function qualityMode({ resolution, bloom }: World['render']) {
+  for (const mode of ['draft', 'full'] as const) {
+    if (resolution === presets[mode].resolution && bloom === presets[mode].bloom) return mode
   }
+  return 'custom'
 }
 
 // Reference output fixes the frame gate and pixel count, never re-seeds or

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
+import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
@@ -140,13 +141,7 @@ function Passes({ s }: { s: Studio }) {
 function Environment({ s }: { s: Studio }) {
   const w = s.document!,
     e = w.environment
-  const { terrainCells, resolution, bloom } = w.render
-  const preset =
-    terrainCells === 192 && resolution === 0.5 && bloom === 0
-      ? '192'
-      : terrainCells === 384 && resolution === 1 && bloom === 0.18
-        ? '384'
-        : 'custom'
+  const preset = qualityMode(w.render)
   const env = (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'wind') => (value: number) =>
     s.change((w) => {
       w.environment[key] = value
@@ -189,13 +184,13 @@ function Environment({ s }: { s: Studio }) {
           <select
             aria-label="품질 설정"
             value={preset}
-            onChange={(ev) => s.setQuality(Number(ev.target.value) === 192 ? 'draft' : 'full')}
+            onChange={(ev) => s.setQuality(ev.target.value === 'draft' ? 'draft' : 'full')}
           >
-            <option value="192">초안 · 192</option>
-            <option value="384">표준 · 384</option>
+            <option value="draft">초안 · 0.5×</option>
+            <option value="full">표준 · 1×</option>
             {preset === 'custom' && (
               <option value="custom" disabled>
-                사용자 설정 · {terrainCells}
+                사용자 설정
               </option>
             )}
           </select>
@@ -375,6 +370,22 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
+        <Numeric
+          name="지형 분할"
+          value={w.render.terrainCells}
+          range={limits.terrainCells}
+          unit="칸"
+          set={(v) =>
+            s.change(
+              (next) => {
+                next.render.terrainCells = v
+              },
+              'render.terrainCells',
+              true,
+            )
+          }
+        />
+        {!!w.rocks?.length && <p>분할 수를 변경하면 바위가 닿는 지형의 높이도 바뀝니다.</p>}
         <p>Enter 또는 포커스 이동으로 적용합니다. Esc로 입력을 취소합니다.</p>
       </section>
     </>

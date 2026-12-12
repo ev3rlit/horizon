@@ -131,16 +131,19 @@ test('Rejected camera keys never corrupt the current timeline', () => {
   assert.deepEqual(track, world.camera)
 })
 
-import { quality, rasterSize } from '../src/engine/policy'
+import { quality, qualityMode, rasterSize } from '../src/engine/policy'
 test('Quality presets leave source unchanged and respect raster limits', () => {
   const draft = quality(world, 'draft')
   assert.deepEqual(draft.render, {
     exposure: world.render.exposure,
     resolution: 0.5,
-    terrainCells: 192,
+    terrainCells: 384,
     bloom: 0,
   })
   assert.equal(world.render.terrainCells, 384)
+  assert.equal(qualityMode(draft.render), 'draft')
+  assert.equal(qualityMode(quality(draft, 'full').render), 'full')
+  assert.equal(qualityMode({ ...draft.render, resolution: 0.55 }), 'custom')
   assert.deepEqual(rasterSize(8000, 4000, 2, 8192), [8192, 4096])
   assert.deepEqual(rasterSize(1, 1, 0.4, 8192), [1, 1])
 })

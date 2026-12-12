@@ -163,9 +163,22 @@ try {
             if (elapsed > 18000)
               assert.fail(name + ' did not change the visible pixels: ' + JSON.stringify(await state()))
           } while (diff < (name === 'ui' ? 32 : 400))
-          edits.push({ ms: Math.round(elapsed * 10) / 10, pixels: diff, tries })
+          const resources = await page.evaluate(() => {
+            const { textures, geometries, renderTargets, uniformBuffers } = studio.renderer.memory
+            return { textures, geometries, renderTargets, uniformBuffers }
+          })
+          edits.push({ ms: Math.round(elapsed * 10) / 10, pixels: diff, tries, resources })
           previous = current
           assert.deepEqual(await state(), before)
+        }
+        if (name === 'shader') {
+          const stable = edits.slice(result.warmup)
+          for (const { resources } of stable)
+            assert.deepEqual(
+              resources,
+              stable[0].resources,
+              'Shader hot reload increased live resource counts after warmup',
+            )
         }
         const t = edits
           .slice(result.warmup)
