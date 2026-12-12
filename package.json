@@ -47,7 +47,10 @@
     "bench:order": "node tests/order.mjs",
     "test:depth": "node tests/depth.mjs",
     "test:origin": "node tests/origin.mjs",
-    "world:check": "npm run build:core && node examples/check-world.mjs"
+    "report": "node scripts/report.mjs",
+    "world:check": "npm run build:core && node examples/check-world.mjs",
+    "test:report": "npm run report && node tests/report.mjs",
+    "verify:software": "node scripts/verify.mjs --software"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 렌더링 실험실</title>
+    <style>
+      <!-- STYLE -->
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="31" height="31" fill="currentColor" aria-hidden="true">
+            <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1L35 32Z" />
+            <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--gold)" />
+          </svg>
+          ASTRA <span>ENGINE</span> <small id="version"></small>
+        </div>
+        <nav>
+          <a href="#frame">프레임</a><a href="#jitter">좌표</a><a href="#depth">깊이</a
+          ><a href="#water">반사</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1>렌더링 실험실</h1>
+        <p>
+          엔진에서 기록한 표본을 비교합니다. 모든 시간은 Linux의 소프트웨어 GPU인 SwiftShader에서
+          측정했습니다. Apple Silicon의 실기 성능은 별도 검증이 필요합니다.
+        </p>
+      </div>
+      <div class="toolbar">
+        <label
+          >백엔드
+          <select id="api">
+            <option value="webgl2">WebGL 2</option>
+            <option value="webgpu">WebGPU</option>
+          </select></label
+        >
+        <span class="badge">소프트웨어 GPU</span><span class="tech" id="source"></span>
+      </div>
+
+      <section id="frame">
+        <div class="title">
+          <h2><span>01</span> 한 프레임에 드는 시간</h2>
+          <div class="bar">
+            <label
+              >월드
+              <select id="world">
+                <option value="00-rime">Rime Valley</option>
+                <option value="01-boreal">Boreal Reach</option>
+              </select></label
+            >
+            <label
+              >조건
+              <select id="variant"></select
+            ></label>
+          </div>
+        </div>
+        <p id="variant-info"></p>
+        <div class="numbers">
+          <div>중앙값 <b id="p50"></b></div>
+          <div>p95 <b id="p95"></b></div>
+          <div>평균 FPS <b id="fps"></b></div>
+          <div>CPU 제출 중앙값 <b id="cpu"></b></div>
+          <div>GPU 타이머 중앙값 <b id="gpu"></b></div>
+        </div>
+        <div class="plot">
+          <div class="legend">
+            <span class="a">선택한 조건</span><span class="b">기준 월드</span
+            ><span class="c">목표 33.3ms</span>
+          </div>
+          <svg
+            id="times"
+            viewBox="0 0 960 245"
+            role="img"
+            aria-label="시각별 프레임 시간. 가로축은 초, 세로축은 밀리초"
+          ></svg>
+          <label class="seek"
+            ><span>표본 시각</span><input id="sample" type="range" min="0" max="23" value="10" /><output
+              id="position"
+              for="sample"
+            ></output
+          ></label>
+          <div class="readout" id="frame-value"></div>
+        </div>
+        <p class="small">
+          워밍업 6프레임 뒤 경로를 1초 간격으로 표본화했습니다. 한 프레임을 제출하고 다음 애니메이션
+          콜백과 GPU 완료를 모두 기다립니다. CPU 제출 시간은 경과 시간에 포함됩니다. GPU 쿼리는 따로
+          측정하므로 세 값을 더하지 마세요. 평균 FPS는 1,000을 평균 프레임 시간으로 나눈 값입니다.
+        </p>
+      </section>
+
+      <section id="jitter">
+        <div class="title">
+          <h2><span>02</span> 1mm씩 움직이는 카메라</h2>
+          <label
+            >원점에서의 거리
+            <select id="offset">
+              <option value="0">0km</option>
+              <option value="16000">16km</option>
+              <option value="50000" selected>50km</option>
+            </select></label
+          >
+        </div>
+        <p>
+          1.5m 앞의 작은 표식을 수직 화각 10°로 봅니다. 카메라가 오른쪽으로 1mm 움직이면 표식은 왼쪽으로
+          약 0.61픽셀 이동해야 합니다. 50km에서 절대 좌표를 단정밀도로 바꾸면 여러 입력이 같은 숫자로
+          반올림됩니다.
+        </p>
+        <div class="plot">
+          <div class="legend">
+            <span class="a">8,192m 간격 상대 좌표</span><span class="d">절대 좌표</span
+            ><span class="b">수학적 예측</span>
+          </div>
+          <svg
+            id="motion"
+            viewBox="0 0 960 245"
+            role="img"
+            aria-label="카메라 이동량에 따른 투영 위치. 가로축은 밀리미터, 세로축은 픽셀"
+          ></svg>
+          <label class="seek"
+            ><span>수평 이동</span
+            ><input id="movement" type="range" min="-12" max="12" value="4" /><output
+              id="distance"
+              for="movement"
+            ></output
+          ></label>
+          <div class="readout" id="motion-value"></div>
+        </div>
+        <div class="pair">
+          <div>
+            <h3>절대 좌표</h3>
+            <strong id="abs-count"></strong>
+            <p id="abs-error"></p>
+          </div>
+          <div>
+            <h3>상대 좌표</h3>
+            <strong id="rel-count"></strong>
+            <p id="rel-error"></p>
+          </div>
+        </div>
+        <p class="small">
+          RMS는 예상 위치와 측정 위치의 차이를 제곱해 평균한 뒤 제곱근을 취한 값입니다. 원점에서도 표식의
+          픽셀 커버리지에 따른 오차가 있습니다. 상대 좌표는 64비트 수에서 카메라와 인스턴스에 공통 원점을
+          빼고 GPU 버퍼에 기록합니다.
+        </p>
+      </section>
+
+      <section id="depth">
+        <h2><span>03</span> 먼 두 평면이 구별되는 간격</h2>
+        <p>
+          앞면과 뒷면의 틈을 넓히면서 같은 픽셀에서 어느 면이 이기는지 확인했습니다. 표는 해당 간격부터
+          더 큰 시험 간격까지 앞면이 계속 보인 첫 표본입니다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>시선 거리</th>
+              <th>표준 깊이</th>
+              <th>반전 깊이</th>
+            </tr>
+          </thead>
+          <tbody id="gaps"></tbody>
+        </table>
+        <p class="small">
+          근평면 0.8m, 원평면 60km입니다. 간격은 1mm~1,000m 사이의 13개 양수와 동일 깊이 하나를
+          검사했습니다. 첫 표본보다 더 작은 틈은 검사하지 않았습니다. 결과에는 투영과 양자화에 따른
+          반올림이 포함됩니다.
+        </p>
+      </section>
+
+      <section id="water">
+        <h2><span>04</span> 반사 카메라의 절단면</h2>
+        <p>
+          반전 깊이에서는 물 표면이 새 근평면인 <code>z = w</code>에 오도록 투영행렬을 바꿉니다. 경계선을
+          움직여 보정 효과를 확인하세요. 아래 이미지는 WebGL 2에서 촬영한 Boreal Reach 240프레임입니다.
+        </p>
+        <div class="reveal">
+          <img alt="수면 보정 후 고리와 산이 비치는 화면" src="AFTER_IMG" />
+          <div class="before"><img alt="수면 보정 전 어두운 호수" src="BEFORE_IMG" /></div>
+          <i></i><b>보정 전</b><b>보정 후</b>
+          <input type="range" id="split" min="0" max="100" value="45" aria-label="보정 전 이미지 비율" />
+        </div>
+        <div class="readout" id="mirror-value"></div>
+        <p class="small">
+          두 시안 모두 반전 깊이를 사용했습니다. 오차는 각 백엔드의 표준 깊이로 그린 960×400 원본과
+          비교한 RGB 채널별 평균 절대 차이입니다. 이 문서의 이미지는 읽기 편하게 축소했습니다.
+        </p>
+      </section>
+      <footer id="machine"></footer>
+    </main>
+    <script type="application/json" id="records">
+      <!-- DATA -->
+    </script>
+    <script>
+      <!-- SCRIPT -->
+    </script>
+  </body>
+</html>

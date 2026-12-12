@@ -1,28 +1,59 @@
 import { execFileSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 // These commands run on the user's own machine. Do not silently change the
 // GPU/security policy or install a browser on the user's behalf.
 const native = process.argv.includes('--native')
+const software = process.argv.includes('--software')
 const mac = process.argv.includes('--mac')
 if (mac)
   assert.ok(
     process.platform === 'darwin' && process.arch === 'arm64',
     'Apple Silicon의 네이티브 arm64 Node.js에서 실행하세요.',
   )
+if (software) {
+  assert.ok(
+    !native && process.env.NATIVE_GPU !== '1' && process.env.TEST_SWIFTSHADER_WEBGPU !== '1',
+    '소프트웨어 검사는 독립된 WebGL 2 환경에서 실행하세요.',
+  )
+  process.env.SOFTWARE_GPU = '1'
+  process.env.GL = '1'
+}
 if (native) {
   for (const key of ['GL', 'SOFTWARE_GPU', 'TEST_SWIFTSHADER_WEBGPU'])
     assert.notEqual(process.env[key], '1', key + ' 설정을 해제하고 실제 GPU를 사용하세요.')
   process.env.NATIVE_GPU = '1'
 }
-const run = (script, env = {}) => {
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const record = {
+  version,
+  platform: process.platform,
+  arch: process.arch,
+  node: process.version,
+  suite: mac ? 'mac' : native ? 'native' : software ? 'software' : 'desktop',
+  softwareRequested: process.env.SOFTWARE_GPU === '1',
+  steps: [],
+  passed: false,
+}
+await mkdir('artifacts', { recursive: true })
+const save = () => writeFile('artifacts/verification.json', JSON.stringify(record, null, 2) + '\n')
+const run = async (script, env = {}) => {
   console.log('\n▶', script)
   const args = script === 'test' ? ['test'] : ['run', script]
-  execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
-    stdio: 'inherit',
-    env: { ...process.env, ...env },
-  })
+  const step = { script, passed: false }
+  record.steps.push(step)
+  const start = performance.now()
+  try {
+    execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+      stdio: 'inherit',
+      env: { ...process.env, ...env },
+    })
+    step.passed = true
+  } finally {
+    step.elapsedMs = Math.round(performance.now() - start)
+    await save()
+  }
 }
 for (const key of ['ASTRA_EXECUTABLE', 'OUT']) delete process.env[key]
 for (const step of [
@@ -33,12 +64,13 @@ for (const step of [
   'test:player',
   'test:desktop',
 ])
-  run(step)
+  await run(step)
 const { binary } = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
-run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
-if (native) {
+await run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
+if (native || software) {
+  if (native) await run('smoke:gpu')
   for (const step of [
-    'smoke:gpu',
+    'test:report',
     'test:hmr',
     'test:latency',
     'test:lifetime',
@@ -47,9 +79,11 @@ if (native) {
     'test:depth',
     'test:origin',
     'test:capture',
-    'profile',
   ])
-    run(step)
+    await run(step)
+}
+if (native) {
+  await run('profile')
   const profile = JSON.parse(await readFile('artifacts/profile/results.json', 'utf8'))
   assert.equal(profile.device.api, 'WebGPU')
   if (mac) assert.match(profile.device.name, /apple/i, 'Apple GPU 여부를 진단값에서 확인할 수 없습니다.')
@@ -68,4 +102,6 @@ if (native) {
     )
   }
 }
+record.passed = true
+await save()
 console.log('검사 완료 · artifacts 폴더의 JSON과 PNG를 검토하세요.')
