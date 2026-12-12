@@ -107,7 +107,7 @@ export function highlandWeather(
     horizon = color(world.environment.horizon)
   const bandBase = 880,
     bandTop = 1720
-  const extinction = 0.0055
+  const extinction = 0.0063
   const shape = (uv: V3) => texture3D(volume, uv).level(float(0)).r
   const drift = vec3(wind.x, 0, wind.y)
   const weather = (xz: V2, lod: Scalar = float(0)) => {
@@ -120,23 +120,31 @@ export function highlandWeather(
   const populated = smoothstep(0, 0.12, clouds)
   const threshold = float(0.92).sub(clouds.mul(0.51))
   function densityAt(q: V3, step: Scalar) {
-    const uv = q.add(drift).mul(vec3(0.00034, 0.00051, 0.00034))
+    const advected = q.add(drift)
+    const uv = vec3(advected.x.add(q.y.mul(0.59)), q.y, advected.z.sub(advected.x.mul(0.33))).mul(
+      vec3(0.000247, 0.000398, 0.000308),
+    )
     const h = q.y.sub(bandBase).div(bandTop - bandBase)
-    const small = shape(uv.zxy.mul(3.82).add(vec3(0.73, 0.09, 0.71))).sub(0.5)
-    const puff = shape(uv.add(small.mul(0.077)))
+    const small = shape(uv.zxy.mul(3.82).add(vec3(0.73, 0.09, 0.71)))
       .sub(0.5)
-      .add(small.mul(0.52))
+      .mul(smoothstep(62, 269, step).oneMinus())
+    const puff = shape(uv.add(small.mul(0.094)))
+      .sub(0.5)
+      .add(small.mul(0.63))
     // The world-space distance between taps sets the detail we can resolve.
     const lod = step.mul(0.027).max(1).log2()
-    const d = weather(q.xz, lod).add(puff.mul(0.82))
-    const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.47, 1, h).oneMinus())
-    return smoothstep(threshold.sub(0.063), threshold.add(0.092), d.sub(profile.oneMinus().mul(0.27)))
+    const d = weather(q.xz, lod).sub(0.49).mul(1.39).add(0.49).add(puff.mul(0.67))
+    const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.41, 1, h).oneMinus())
+    return smoothstep(threshold.sub(0.097), threshold.add(0.123), d.sub(profile.oneMinus().mul(0.27)))
       .mul(profile)
       .mul(populated)
   }
   function sunlight(q: V3) {
     const t = float(1350).sub(q.y).div(sun.y.max(0.12))
     const d = weather(q.xz.add(sun.xz.mul(t)))
+      .sub(0.49)
+      .mul(1.39)
+      .add(0.49)
     const coverage = smoothstep(threshold.sub(0.07), threshold.add(0.105), d)
     return float(1).sub(
       coverage
@@ -177,7 +185,7 @@ export function highlandWeather(
   }
   // Restrict front-to-back integration to the segment actually traversed by
   // this ray, even for the mirrored camera and views from above the clouds.
-  const integrate = (eye: V3, ray: V3, limit: Scalar, steps: number) =>
+  const integrate = (eye: V3, ray: V3, limit: Scalar, skyPass: boolean) =>
     Fn(() => {
       const forward = phase(dot(ray, sun).saturate())
       const horizonLight = twilight(forward)
@@ -188,14 +196,25 @@ export function highlandWeather(
       const end = bottom.max(top).min(limit).min(24000)
       const radiance = vec3(0).toVar(),
         through = float(1).toVar()
-      const ds = end.sub(start).div(steps)
-      const shift = interleavedGradientNoise(screenCoordinate.xy)
-        .sub(0.5)
-        .mul(steps > 12 ? 0.92 : 0.23)
-        .add(0.5)
+      const segment = end.sub(start)
+      // Sky rays can dither across a filtered HDR target. Foreground rays
+      // terminate on a hard silhouette; use deterministic midpoints and
+      // cap the physical step on long oblique crossings. Only the last
+      // interval shrinks as the terminating surface moves.
+      const maxSteps = skyPass ? 40 : 32
+      const ds = skyPass ? segment.div(maxSteps) : segment.div(10).min(108).max(segment.div(maxSteps))
+      const shift = skyPass
+        ? interleavedGradientNoise(screenCoordinate.xy).sub(0.5).mul(0.92).add(0.5)
+        : float(0.5)
       If(end.greaterThan(start), () => {
-        Loop(steps, ({ i }) => {
-          const d = start.add(ds.mul(float(i).add(shift)))
+        Loop(maxSteps, ({ i }) => {
+          const begin = start.add(ds.mul(float(i)))
+          if (!skyPass)
+            If(begin.greaterThanEqual(end), () => {
+              Break()
+            })
+          const step = skyPass ? ds : end.sub(begin).min(ds).max(0)
+          const d = begin.add(step.mul(shift))
           const q = eye.add(ray.mul(d))
           const rho = densityAt(q, ds).toVar()
           If(rho.greaterThan(0.002), () => {
@@ -203,13 +222,13 @@ export function highlandWeather(
             const block = densityAt(q.add(sun.mul(165)), ds)
               .mul(0.57)
               .add(densityAt(q.add(sun.mul(465)), ds).mul(0.43))
-            const lit = exp(block.mul(-5.7).sub(rho.mul(0.67)))
+            const lit = exp(block.mul(-5.1).sub(rho.mul(0.61)))
             const ambient = sky
-              .mul(height.mul(0.57).add(0.18))
+              .mul(height.mul(0.65).add(0.18))
               .add(horizon.mul(height.mul(0.137).add(0.019)))
-            const direct = solar.mul(lit).mul(forward.mul(1.32).add(0.81))
-            const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000047)))
-            const tr = exp(rho.mul(ds).mul(-extinction)).toVar()
+            const direct = solar.mul(lit).mul(forward.mul(1.6).add(0.93))
+            const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000042)))
+            const tr = exp(rho.mul(step).mul(-extinction)).toVar()
             radiance.addAssign(through.mul(tr.oneMinus()).mul(light))
             through.mulAssign(tr)
           })
@@ -229,7 +248,7 @@ export function highlandWeather(
     v = uniform(new T.Vector3())
   const texel = uniform(new T.Vector2())
   const beam = normalize(axis.add(u.mul(screenUV.x.mul(2).sub(1))).add(v.mul(screenUV.y.mul(-2).add(1))))
-  const volumePass = integrate(focus.add(origin), beam, float(24000), 40)
+  const volumePass = integrate(focus.add(origin), beam, float(24000), true)
   class SkyBuffer extends T.RTTNode {
     private raster = new T.Vector2()
     override updateBefore(frame: T.NodeFrame) {
@@ -265,14 +284,14 @@ export function highlandWeather(
     const disk = pow(mu, 720)
       .mul(4)
       .add(smoothstep(0.99994, 0.99997, mu).mul(18))
-    const du = texel.mul(vec2(0.86, 0.38)),
-      dv = texel.mul(vec2(-0.38, 0.86))
+    const du = texel.mul(vec2(0.66, 0.29)),
+      dv = texel.mul(vec2(-0.29, 0.66))
     const blurred = buffer
-      .mul(0.24)
-      .add(buffer.sample(screenUV.add(du)).mul(0.19))
-      .add(buffer.sample(screenUV.sub(du)).mul(0.19))
-      .add(buffer.sample(screenUV.add(dv)).mul(0.19))
-      .add(buffer.sample(screenUV.sub(dv)).mul(0.19))
+      .mul(0.36)
+      .add(buffer.sample(screenUV.add(du)).mul(0.16))
+      .add(buffer.sample(screenUV.sub(du)).mul(0.16))
+      .add(buffer.sample(screenUV.add(dv)).mul(0.16))
+      .add(buffer.sample(screenUV.sub(dv)).mul(0.16))
     const clear = gradient.add(solar.mul(forward.add(disk)))
     const cumulus = blurred.rgb.add(clear.mul(blurred.a))
     const altitude = float(bandBase + 128)
@@ -288,7 +307,9 @@ export function highlandWeather(
     const broken = clouds
       .mul(smoothstep(0.07, 0.32, elevation))
       .mul(smoothstep(450, 900, eye.y).oneMinus())
-    const skyColor = cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.61)))
+    const skyColor = cumulus.mul(
+      float(1).add(curl.sub(0.5).mul(broken).mul(blurred.a.oneMinus()).mul(1.23)),
+    )
     return world.render.passes?.atmosphere === false
       ? skyColor
       : lowMist(skyColor, float(24000), eye.add(ray.mul(24000)))
@@ -315,7 +336,7 @@ export function highlandWeather(
       .add(horizon.mul(0.26))
       .add(solar.mul(forward.mul(0.4)))
     const far = mix(air, base, exp(optical.negate()))
-    const layer = integrate(eye, ray, distance, 10)
+    const layer = integrate(eye, ray, distance, false)
     return lowMist(layer.rgb.add(far.mul(layer.a)), distance, p)
   }
   return {
