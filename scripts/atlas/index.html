@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 지형 관찰 노트</title>
+    <style>
+      <!-- CSS -->
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="29" height="29" fill="currentColor" aria-hidden="true">
+          <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1L35 32Z" />
+          <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--gold)" />
+        </svg>
+        <span>ASTRA <b>ENGINE</b></span>
+        <span class="sectionTitle">지형 관찰 노트</span>
+      </div>
+      <div class="actions">
+        <input
+          type="search"
+          id="search"
+          aria-label="사진 검색"
+          placeholder="주제, 파일명, 작가 검색"
+          autocomplete="off"
+        />
+        <button id="compare" disabled>비교 <span id="n">0</span> / 2</button>
+        <button id="clear" title="비교 선택 지우기" aria-label="비교 선택 지우기" hidden>×</button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div class="label" id="total"></div>
+        <nav id="groups" aria-label="지형 주제"></nav>
+      </aside>
+      <article>
+        <div id="topic" aria-live="polite">
+          <div class="heading">
+            <h1></h1>
+            <span id="counter"></span>
+          </div>
+          <p id="observation"></p>
+          <p id="method"></p>
+        </div>
+        <div id="grid"></div>
+        <footer>
+          Wikimedia Commons에서 제공한 960px 미리보기입니다. 사진은 받은 그대로 수록했으며 각 파일의 이용
+          조건과 출처를 개별 표시합니다. 아이슬란드와 페로 제도를 중심으로, 하천과 이끼의 형태를 비교할
+          수 있는 다른 지역의 사진도 포함합니다. 실제 촬영 정보는 사진을 열고 원본 페이지에서 확인하세요.
+        </footer>
+      </article>
+    </main>
+    <dialog id="lightbox" aria-labelledby="caption">
+      <div class="top">
+        <h2 id="caption"></h2>
+        <div class="tools">
+          <button id="prev" title="이전 사진" aria-label="이전 사진">←</button>
+          <button id="next" title="다음 사진" aria-label="다음 사진">→</button>
+          <button id="close" aria-label="닫기">닫기</button>
+        </div>
+      </div>
+      <div id="view"></div>
+    </dialog>
+    <script type="application/json" id="records">
+      <!-- RECORDS -->
+    </script>
+    <script>
+      <!-- SCRIPT -->
+    </script>
+  </body>
+</html>

@@ -51,7 +51,9 @@
     "world:check": "npm run build:core && node examples/check-world.mjs",
     "test:report": "npm run report && node tests/report.mjs",
     "verify:software": "node scripts/verify.mjs --software",
-    "bench:terrain": "npm run build:core && node tests/terrain.mjs"
+    "bench:terrain": "npm run build:core && node tests/terrain.mjs",
+    "atlas": "node scripts/atlas.mjs",
+    "test:atlas": "node tests/atlas.mjs"
   },
   "repository": {
     "type": "git",
