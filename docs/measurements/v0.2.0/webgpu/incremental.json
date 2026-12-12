@@ -1,0 +1,720 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "samples": [
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 16.700000002980232,
+        "image": "eb0c8548830a7950507dd3538d4db5ac6ddd9fab7e3b8330e3ca3c9314b2637d",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "changed": [
+          "sections"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 397.70000000298023,
+        "image": "eb0c8548830a7950507dd3538d4db5ac6ddd9fab7e3b8330e3ca3c9314b2637d",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 11,
+        "image": "14ec93ae560426ba49d6dc52ad273b1eadba1dd0a6cfb7b5f81f5f99ee054737",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "changed": [
+          "sections"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 400.79999999701977,
+        "image": "14ec93ae560426ba49d6dc52ad273b1eadba1dd0a6cfb7b5f81f5f99ee054737",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 13.600000001490116,
+        "image": "de6afc583c9c6864a66947a580ee9fd628b16e2f468c8ae52f005750c7adeb14",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "changed": [
+          "sections"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 439.1000000014901,
+        "image": "de6afc583c9c6864a66947a580ee9fd628b16e2f468c8ae52f005750c7adeb14",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 10.299999997019768,
+        "image": "02c2d8a0a73ee1b290cd73b759be50f5d59591f067c51d2456b29960d356029e",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "changed": [
+          "sections"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 365.80000000447035,
+        "image": "02c2d8a0a73ee1b290cd73b759be50f5d59591f067c51d2456b29960d356029e",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "terrain",
+      "partial": {
+        "ms": 223.20000000298023,
+        "image": "9803bbabc2aaae7f01bcbe62ec5bd1bf835a6b8d2a6dc228a08a6b39e57067e1",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 378.8999999985099,
+        "image": "9803bbabc2aaae7f01bcbe62ec5bd1bf835a6b8d2a6dc228a08a6b39e57067e1",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "noise,sections,terrain",
+      "partial": {
+        "ms": 305.1000000014901,
+        "image": "42c9c153bf882933250597bfa81c8125761ee2689621cfb5794a61086b67028f",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "sections",
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 346.69999999552965,
+        "image": "42c9c153bf882933250597bfa81c8125761ee2689621cfb5794a61086b67028f",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "",
+      "partial": {
+        "ms": 2.7999999970197678,
+        "image": "48e77b31b8be400194934c93499e738b180fa140b8d0dee35027b21c8c9fce1b",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "changed": [],
+        "stages": 0
+      },
+      "full": {
+        "ms": 363.30000000447035,
+        "image": "48e77b31b8be400194934c93499e738b180fa140b8d0dee35027b21c8c9fce1b",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks",
+      "partial": {
+        "ms": 98.39999999850988,
+        "image": "a73a69afdf27296ad8e45676d76a3a6a1893df5985c8e0d74ea3723d09ad8b04",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "rocks"
+          ]
+        ],
+        "changed": [
+          "rocks"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 374.70000000298023,
+        "image": "a73a69afdf27296ad8e45676d76a3a6a1893df5985c8e0d74ea3723d09ad8b04",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks,terrain",
+      "partial": {
+        "ms": 141.70000000298023,
+        "image": "95c8b9b5f5c18e9dbeacaeb4a8a44f95ecee474f15ce5081b6e700fa2a9ee47a",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "rocks",
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 242.89999999850988,
+        "image": "95c8b9b5f5c18e9dbeacaeb4a8a44f95ecee474f15ce5081b6e700fa2a9ee47a",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "noise,rocks,terrain",
+      "partial": {
+        "ms": 218.29999999701977,
+        "image": "66b4bfdaea23c05f3200b7fed4b0f8a87a243b01497fe15eed85fa2faaef9b77",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "rocks",
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 266.70000000298023,
+        "image": "66b4bfdaea23c05f3200b7fed4b0f8a87a243b01497fe15eed85fa2faaef9b77",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "",
+      "partial": {
+        "ms": 4,
+        "image": "1d05640537d6e6e8f9b39c2d12048dea4825b09b808373679a9f7f60f7e15635",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [],
+        "changed": [],
+        "stages": 0
+      },
+      "full": {
+        "ms": 1061.3999999985099,
+        "image": "1d05640537d6e6e8f9b39c2d12048dea4825b09b808373679a9f7f60f7e15635",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "",
+      "partial": {
+        "ms": 6.799999997019768,
+        "image": "46a24696b73aa8117624064c42318e784d3a0bcdca7d95b0af0442a5169a7bca",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [],
+        "changed": [],
+        "stages": 0
+      },
+      "full": {
+        "ms": 1106.8000000044703,
+        "image": "46a24696b73aa8117624064c42318e784d3a0bcdca7d95b0af0442a5169a7bca",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "plants",
+      "partial": {
+        "ms": 117.20000000298023,
+        "image": "a21ec42877896d1fc3e4aae02f8dbfb922df089bdd1572fef60973d43797ba07",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "plants"
+          ]
+        ],
+        "changed": [
+          "plants"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 1098.8999999985099,
+        "image": "a21ec42877896d1fc3e4aae02f8dbfb922df089bdd1572fef60973d43797ba07",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks",
+      "partial": {
+        "ms": 124.80000000447035,
+        "image": "fc36625fec8d96f6133d4fe677edc6ce774c4576689df488765ad50b69c3c36d",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "rocks"
+          ]
+        ],
+        "changed": [
+          "rocks"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 949.1000000014901,
+        "image": "fc36625fec8d96f6133d4fe677edc6ce774c4576689df488765ad50b69c3c36d",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "plants,rocks,terrain",
+      "partial": {
+        "ms": 650,
+        "image": "3aec23c10381da82f23cd59199bb2f1379f5162910ebf7218c378eeca668c31c",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "plants",
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "plants",
+          "rocks",
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 988.6000000014901,
+        "image": "3aec23c10381da82f23cd59199bb2f1379f5162910ebf7218c378eeca668c31c",
+        "textures": 28,
+        "geometries": 12,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "",
+      "partial": {
+        "ms": 2.7000000029802322,
+        "image": "4d783a48b8d0b6775b1b3dc715980fad94f3a9e060cd1f455391fab6beed04dc",
+        "textures": 25,
+        "geometries": 9,
+        "jobs": [],
+        "changed": [],
+        "stages": 0
+      },
+      "full": {
+        "ms": 772.1000000014901,
+        "image": "4d783a48b8d0b6775b1b3dc715980fad94f3a9e060cd1f455391fab6beed04dc",
+        "textures": 25,
+        "geometries": 9,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks,terrain",
+      "partial": {
+        "ms": 609.2000000029802,
+        "image": "206ae9f7f268b947b351f2948a601f3a258bcf588a692d1bb43f7088d245c90a",
+        "textures": 25,
+        "geometries": 9,
+        "jobs": [
+          [
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "rocks",
+          "terrain"
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 799.6999999955297,
+        "image": "206ae9f7f268b947b351f2948a601f3a258bcf588a692d1bb43f7088d245c90a",
+        "textures": 25,
+        "geometries": 9,
+        "jobs": [
+          [
+            "noise",
+            "plants",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "changed": [
+          "noise",
+          "plants",
+          "rocks",
+          "sections",
+          "terrain"
+        ],
+        "stages": 1
+      }
+    }
+  ],
+  "picks": [
+    "causeway",
+    "causeway",
+    "causeway"
+  ],
+  "failure": "architecture.features.causeway.path · 고가교 구간 0의 길이가 1cm 미만입니다.",
+  "kept": true,
+  "terrainKept": true,
+  "cancelled": false,
+  "loaded": true,
+  "name": "latest"
+}

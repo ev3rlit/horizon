@@ -1,0 +1,236 @@
+{
+  "before": "d26e96db3aaa",
+  "after": "8c60aa5081c8",
+  "width": 123,
+  "height": 52,
+  "type": "RGBA16F",
+  "bytes": 51168,
+  "runs": [
+    {
+      "path": "lifetime",
+      "rows": [
+        {
+          "name": "00-rime.json",
+          "delta": 0,
+          "before": {
+            "textures": 20,
+            "texturesSize": 69710728,
+            "renderTargets": 15,
+            "total": 70793244
+          },
+          "after": {
+            "textures": 20,
+            "texturesSize": 69710728,
+            "renderTargets": 15,
+            "total": 70793244
+          },
+          "hashBefore": "1d34bbe57e2bf2675a6465f5c978a2d3ad1599e0067c98ebe85ea093323ae28b",
+          "hashAfter": "1d34bbe57e2bf2675a6465f5c978a2d3ad1599e0067c98ebe85ea093323ae28b"
+        },
+        {
+          "name": "01-boreal.json",
+          "delta": 0,
+          "before": {
+            "textures": 18,
+            "texturesSize": 36156296,
+            "renderTargets": 14,
+            "total": 37321866
+          },
+          "after": {
+            "textures": 18,
+            "texturesSize": 36156296,
+            "renderTargets": 14,
+            "total": 37321866
+          },
+          "hashBefore": "5a42d220d2a6699781412c63c67d9f10e00e5111ff1a6c02546d66a58dd94aa7",
+          "hashAfter": "5a42d220d2a6699781412c63c67d9f10e00e5111ff1a6c02546d66a58dd94aa7"
+        },
+        {
+          "name": "02-solace.json",
+          "delta": 0,
+          "before": {
+            "textures": 16,
+            "texturesSize": 35994296,
+            "renderTargets": 13,
+            "total": 37097192
+          },
+          "after": {
+            "textures": 16,
+            "texturesSize": 35994296,
+            "renderTargets": 13,
+            "total": 37097192
+          },
+          "hashBefore": "5125a714e65d68182239d769a807ab7ea9f29c89c6e07600c5dbeaee84d9eca3",
+          "hashAfter": "5125a714e65d68182239d769a807ab7ea9f29c89c6e07600c5dbeaee84d9eca3"
+        },
+        {
+          "name": "03-krossa.json",
+          "delta": 51168,
+          "before": {
+            "textures": 27,
+            "texturesSize": 86447625,
+            "renderTargets": 16,
+            "total": 89252604
+          },
+          "after": {
+            "textures": 28,
+            "texturesSize": 86498793,
+            "renderTargets": 17,
+            "total": 89303772
+          },
+          "hashBefore": "4900cdb75501056fd5972704c497ee8fbec012abe6e6152cb91d3e2e31c65580",
+          "hashAfter": "4900cdb75501056fd5972704c497ee8fbec012abe6e6152cb91d3e2e31c65580"
+        },
+        {
+          "name": "04-stokksnes.json",
+          "delta": 51168,
+          "before": {
+            "textures": 27,
+            "texturesSize": 88893690,
+            "renderTargets": 16,
+            "total": 91799435
+          },
+          "after": {
+            "textures": 28,
+            "texturesSize": 88944858,
+            "renderTargets": 17,
+            "total": 91850603
+          },
+          "hashBefore": "21144ec6a7745b8bd7ca7776e443716416ca1b0a6bdbd0d80a57e304c1af33e1",
+          "hashAfter": "21144ec6a7745b8bd7ca7776e443716416ca1b0a6bdbd0d80a57e304c1af33e1"
+        },
+        {
+          "name": "05-landmannalaugar.json",
+          "delta": 0,
+          "before": {
+            "textures": 25,
+            "texturesSize": 86285625,
+            "renderTargets": 15,
+            "total": 87615815
+          },
+          "after": {
+            "textures": 25,
+            "texturesSize": 86285625,
+            "renderTargets": 15,
+            "total": 87615815
+          },
+          "hashBefore": "22b538c59de60038bdb6399516ac5c88aee726946222178a27670e13fbfae724",
+          "hashAfter": "22b538c59de60038bdb6399516ac5c88aee726946222178a27670e13fbfae724"
+        }
+      ]
+    },
+    {
+      "path": "qa-lifetime-webgpu",
+      "rows": [
+        {
+          "name": "00-rime.json",
+          "delta": 0,
+          "before": {
+            "textures": 20,
+            "texturesSize": 69710728,
+            "renderTargets": 15,
+            "total": 70770578
+          },
+          "after": {
+            "textures": 20,
+            "texturesSize": 69710728,
+            "renderTargets": 15,
+            "total": 70770578
+          },
+          "hashBefore": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337",
+          "hashAfter": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337"
+        },
+        {
+          "name": "01-boreal.json",
+          "delta": 0,
+          "before": {
+            "textures": 18,
+            "texturesSize": 36156296,
+            "renderTargets": 14,
+            "total": 37295811
+          },
+          "after": {
+            "textures": 18,
+            "texturesSize": 36156296,
+            "renderTargets": 14,
+            "total": 37295811
+          },
+          "hashBefore": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361",
+          "hashAfter": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361"
+        },
+        {
+          "name": "02-solace.json",
+          "delta": 0,
+          "before": {
+            "textures": 16,
+            "texturesSize": 35994296,
+            "renderTargets": 13,
+            "total": 37078855
+          },
+          "after": {
+            "textures": 16,
+            "texturesSize": 35994296,
+            "renderTargets": 13,
+            "total": 37078855
+          },
+          "hashBefore": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80",
+          "hashAfter": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80"
+        },
+        {
+          "name": "03-krossa.json",
+          "delta": 51168,
+          "before": {
+            "textures": 27,
+            "texturesSize": 86447625,
+            "renderTargets": 16,
+            "total": 89173977
+          },
+          "after": {
+            "textures": 28,
+            "texturesSize": 86498793,
+            "renderTargets": 17,
+            "total": 89225145
+          },
+          "hashBefore": "1adec71869877a1f48ceeaf381a1cbfb98e2904bc5d41fd48aaf3b978bdf240e",
+          "hashAfter": "1adec71869877a1f48ceeaf381a1cbfb98e2904bc5d41fd48aaf3b978bdf240e"
+        },
+        {
+          "name": "04-stokksnes.json",
+          "delta": 51168,
+          "before": {
+            "textures": 27,
+            "texturesSize": 88893690,
+            "renderTargets": 16,
+            "total": 91710108
+          },
+          "after": {
+            "textures": 28,
+            "texturesSize": 88944858,
+            "renderTargets": 17,
+            "total": 91761276
+          },
+          "hashBefore": "46c7aa3b3de0bc22fc828a5f5fa0428722a4562277d864ac0022892640c6d356",
+          "hashAfter": "d20e5400cdc21cf72e0492ecb748a45522b6c17cba62441f945d9c3a43a801b5"
+        },
+        {
+          "name": "05-landmannalaugar.json",
+          "delta": 0,
+          "before": {
+            "textures": 25,
+            "texturesSize": 86285625,
+            "renderTargets": 15,
+            "total": 87560181
+          },
+          "after": {
+            "textures": 25,
+            "texturesSize": 86285625,
+            "renderTargets": 15,
+            "total": 87560181
+          },
+          "hashBefore": "54e17c4a772b41862d3ba379393d5acc0da1cbada32af2e66e1c90be3778c207",
+          "hashAfter": "54e17c4a772b41862d3ba379393d5acc0da1cbada32af2e66e1c90be3778c207"
+        }
+      ]
+    }
+  ]
+}

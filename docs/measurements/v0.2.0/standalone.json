@@ -1,0 +1,332 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "version": "0.2.0",
+  "electronVersion": "45.7.0",
+  "binary": "artifacts/astra-engine-0.2.0-linux-x64/astra-engine",
+  "archive": "artifacts/astra-engine-0.2.0-linux-x64/resources/app.asar",
+  "os": "Linux 6.18.64",
+  "bytes": 327727400,
+  "archiveBytes": 40307256,
+  "hostCPU": "AMD EPYC 7763 64-Core Processor",
+  "hostRAM": 18882637824,
+  "results": [
+    {
+      "mode": "player",
+      "attempt": 1,
+      "compositorMs": 4573.568628999999,
+      "readbackMs": 5809.948553,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 162184
+          },
+          {
+            "type": "GPU",
+            "kib": 262988
+          },
+          {
+            "type": "Utility",
+            "kib": 77908
+          },
+          {
+            "type": "Tab",
+            "kib": 177336
+          }
+        ],
+        "sumKiB": 680416
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "Boreal Reach   00:10:00   #240",
+        "WebGL 2 · 소프트웨어   정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 3.80 ms",
+        "GPU 패스 미측정",
+        "월드 로드 603.7 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    },
+    {
+      "mode": "studio",
+      "attempt": 1,
+      "compositorMs": 5320.614975,
+      "readbackMs": 6584.378954,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 160216
+          },
+          {
+            "type": "GPU",
+            "kib": 286436
+          },
+          {
+            "type": "Utility",
+            "kib": 77232
+          },
+          {
+            "type": "Tab",
+            "kib": 187164
+          }
+        ],
+        "sumKiB": 711048
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "WebGL 2 · 소프트웨어 정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 6.80 ms",
+        "GPU 패스 미측정",
+        "월드 로드 1463.2 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    },
+    {
+      "mode": "player",
+      "attempt": 2,
+      "compositorMs": 4518.312960000001,
+      "readbackMs": 5780.168576000002,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 161740
+          },
+          {
+            "type": "GPU",
+            "kib": 262976
+          },
+          {
+            "type": "Utility",
+            "kib": 77428
+          },
+          {
+            "type": "Tab",
+            "kib": 173752
+          }
+        ],
+        "sumKiB": 675896
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "Boreal Reach   00:10:00   #240",
+        "WebGL 2 · 소프트웨어   정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 4.50 ms",
+        "GPU 패스 미측정",
+        "월드 로드 665.2 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    },
+    {
+      "mode": "studio",
+      "attempt": 2,
+      "compositorMs": 5415.970786999998,
+      "readbackMs": 6640.706231,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 162540
+          },
+          {
+            "type": "GPU",
+            "kib": 290452
+          },
+          {
+            "type": "Utility",
+            "kib": 77788
+          },
+          {
+            "type": "Tab",
+            "kib": 187212
+          }
+        ],
+        "sumKiB": 717992
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "WebGL 2 · 소프트웨어 정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 7.10 ms",
+        "GPU 패스 미측정",
+        "월드 로드 1334.5 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    },
+    {
+      "mode": "player",
+      "attempt": 3,
+      "compositorMs": 4423.739160000001,
+      "readbackMs": 5708.642351999999,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 162468
+          },
+          {
+            "type": "GPU",
+            "kib": 262616
+          },
+          {
+            "type": "Utility",
+            "kib": 70772
+          },
+          {
+            "type": "Tab",
+            "kib": 176740
+          }
+        ],
+        "sumKiB": 672596
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "Boreal Reach   00:10:00   #240",
+        "WebGL 2 · 소프트웨어   정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 10.10 ms",
+        "GPU 패스 미측정",
+        "월드 로드 634.5 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    },
+    {
+      "mode": "studio",
+      "attempt": 3,
+      "compositorMs": 5408.000427999999,
+      "readbackMs": 6599.709685000002,
+      "firstVisible": {
+        "width": 720,
+        "height": 250,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.13593869674265
+      },
+      "workingSet": {
+        "processes": [
+          {
+            "type": "Browser",
+            "kib": 162760
+          },
+          {
+            "type": "GPU",
+            "kib": 290648
+          },
+          {
+            "type": "Utility",
+            "kib": 78268
+          },
+          {
+            "type": "Tab",
+            "kib": 187084
+          }
+        ],
+        "sumKiB": 718760
+      },
+      "chrome": "156.0.8078.129",
+      "summary": [
+        "WebGL 2 · 소프트웨어 정지",
+        "내부 1200 × 500 · MSAA 4×",
+        "창 1200 × 500 · DPR 1.00",
+        "CPU 제출 5.10 ms",
+        "GPU 패스 미측정",
+        "월드 로드 1270.8 ms",
+        "24 draws · 676,215 tris",
+        "18 textures · 5 geometries",
+        "WebGPU 초기화 실패 · 컴퓨트 미지원",
+        "깊이 Reversed Z",
+        "최대 텍스처 8192 · 색상 타깃 8",
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      ],
+      "hash": "3e13ed885537cc6bee7f1acac5914344306f255f2798666d91e31e7f7507752d"
+    }
+  ],
+  "pixels": {
+    "width": 1200,
+    "height": 500,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 50.74418286757405
+  }
+}

@@ -12,7 +12,7 @@
       "triangles": 663552,
       "vertices": 332929,
       "bytes": 11957772,
-      "buildMs": 583.1819750000001,
+      "buildMs": 557.3764369999999,
       "survey": {
         "frames": 721,
         "minimum": {
@@ -173,7 +173,7 @@
       "triangles": 663200,
       "vertices": 331830,
       "bytes": 17245956,
-      "buildMs": 925.75277,
+      "buildMs": 1102.494975,
       "survey": {
         "frames": 721,
         "minimum": {
@@ -334,7 +334,7 @@
       "triangles": 663552,
       "vertices": 332929,
       "bytes": 11957772,
-      "buildMs": 296.9990240000002,
+      "buildMs": 294.8519349999997,
       "survey": {
         "frames": 721,
         "minimum": {
@@ -485,7 +485,7 @@
       "triangles": 663542,
       "vertices": 332009,
       "bytes": 17254944,
-      "buildMs": 726.493629,
+      "buildMs": 849.5905899999998,
       "survey": {
         "frames": 721,
         "minimum": {
@@ -636,7 +636,7 @@
       "triangles": 663552,
       "vertices": 332929,
       "bytes": 13289488,
-      "buildMs": 635.4993019999993,
+      "buildMs": 570.2964349999993,
       "survey": {
         "frames": 721,
         "minimum": {
@@ -802,7 +802,7 @@
       "triangles": 663999,
       "vertices": 332246,
       "bytes": 18595912,
-      "buildMs": 1043.8704420000004,
+      "buildMs": 1209.0106179999993,
       "survey": {
         "frames": 721,
         "minimum": {

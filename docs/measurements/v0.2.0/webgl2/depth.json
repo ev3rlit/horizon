@@ -1,0 +1,472 @@
+{
+  "browser": "156.0.8078.79",
+  "options": {
+    "width": 960,
+    "height": 400,
+    "gl": true
+  },
+  "worlds": [
+    "00-rime",
+    "01-boreal",
+    "02-solace"
+  ],
+  "indices": [
+    0,
+    240,
+    480
+  ],
+  "devices": {
+    "standard": {
+      "api": "WebGL 2",
+      "reversedDepth": false,
+      "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "fallback": false,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_conservative_depth",
+        "EXT_depth_clamp",
+        "EXT_disjoint_timer_query_webgl2",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_compression_bptc",
+        "EXT_texture_compression_rgtc",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_mirror_clamp_to_edge",
+        "NV_shader_noperspective_interpolation",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "OVR_multiview2",
+        "WEBGL_clip_cull_distance",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_compressed_texture_s3tc",
+        "WEBGL_compressed_texture_s3tc_srgb",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_polygon_mode",
+        "WEBGL_stencil_texturing"
+      ],
+      "samples": 4,
+      "webgpu": "명시적 WebGL 선택",
+      "compute": false,
+      "dpr": 1
+    },
+    "reversed": {
+      "api": "WebGL 2",
+      "reversedDepth": true,
+      "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "fallback": false,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_conservative_depth",
+        "EXT_depth_clamp",
+        "EXT_disjoint_timer_query_webgl2",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_compression_bptc",
+        "EXT_texture_compression_rgtc",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_mirror_clamp_to_edge",
+        "NV_shader_noperspective_interpolation",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "OVR_multiview2",
+        "WEBGL_clip_cull_distance",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_compressed_texture_s3tc",
+        "WEBGL_compressed_texture_s3tc_srgb",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_polygon_mode",
+        "WEBGL_stencil_texturing"
+      ],
+      "samples": 4,
+      "webgpu": "명시적 WebGL 선택",
+      "compute": false,
+      "dpr": 1
+    },
+    "unadjusted": {
+      "api": "WebGL 2",
+      "reversedDepth": true,
+      "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "software": true,
+      "fallback": false,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_conservative_depth",
+        "EXT_depth_clamp",
+        "EXT_disjoint_timer_query_webgl2",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_compression_bptc",
+        "EXT_texture_compression_rgtc",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_mirror_clamp_to_edge",
+        "NV_shader_noperspective_interpolation",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "OVR_multiview2",
+        "WEBGL_clip_cull_distance",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_compressed_texture_s3tc",
+        "WEBGL_compressed_texture_s3tc_srgb",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_polygon_mode",
+        "WEBGL_stencil_texturing"
+      ],
+      "samples": 4,
+      "webgpu": "명시적 WebGL 선택",
+      "compute": false,
+      "dpr": 1
+    }
+  },
+  "frames": [
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.569064745692074
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 55.208209166332075
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.519060434886285
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.3490632274348
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.67296114068226
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.8371251251811
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.9915757711568
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.42750723279309
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 47.96983539336946
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0015972222222222223,
+        "p99": 0,
+        "max": 57,
+        "sigma": 57.569064745692074
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.00023958333333333332,
+        "p99": 0,
+        "max": 11,
+        "sigma": 55.208209166332075
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0006979166666666667,
+        "p99": 0,
+        "max": 19,
+        "sigma": 48.519060434886285
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.013449652777777777,
+        "p99": 0,
+        "max": 154,
+        "sigma": 49.3490632274348
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.005834201388888889,
+        "p99": 0,
+        "max": 172,
+        "sigma": 50.67296114068226
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.005144097222222223,
+        "p99": 0,
+        "max": 156,
+        "sigma": 46.8371251251811
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0041041666666666666,
+        "p99": 0,
+        "max": 137,
+        "sigma": 42.9915757711568
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0064670138888888885,
+        "p99": 0,
+        "max": 148,
+        "sigma": 51.42750723279309
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0022647569444444442,
+        "p99": 0,
+        "max": 51,
+        "sigma": 47.96983539336946
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 7.143447048611111,
+        "p99": 90,
+        "max": 175,
+        "sigma": 57.569064745692074
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 16.615288194444446,
+        "p99": 100,
+        "max": 160,
+        "sigma": 55.208209166332075
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 11.186889756944444,
+        "p99": 81,
+        "max": 116,
+        "sigma": 48.519060434886285
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 9.201338541666667,
+        "p99": 83,
+        "max": 157,
+        "sigma": 49.3490632274348
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 10.005150173611112,
+        "p99": 74,
+        "max": 183,
+        "sigma": 50.67296114068226
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 7.756098958333333,
+        "p99": 67,
+        "max": 193,
+        "sigma": 46.8371251251811
+      }
+    }
+  ]
+}

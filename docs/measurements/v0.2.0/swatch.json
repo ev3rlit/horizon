@@ -1,0 +1,54 @@
+{
+  "reference": "lava-01",
+  "mark": {
+    "x": 594,
+    "y": 415
+  },
+  "sample": "#543624",
+  "original": "#8a884a",
+  "pigment": "#aa7c51",
+  "amount": 75,
+  "preserve": true,
+  "preview": {
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 61.951644520730824
+  },
+  "delta": {
+    "width": 1440,
+    "height": 600,
+    "mean": 1.939885802469136,
+    "p99": 25,
+    "max": 33,
+    "sigma": 61.951644520730824
+  },
+  "undo": {
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 61.951644520730824
+  },
+  "redo": {
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 61.98238108025533
+  },
+  "studio": "1d7656371ca100ca40b3fc2a97dad88c6a39904a8d8da797d05bcad73667f220",
+  "player": "1d7656371ca100ca40b3fc2a97dad88c6a39904a8d8da797d05bcad73667f220",
+  "reopen": {
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 61.98238108025533
+  }
+}

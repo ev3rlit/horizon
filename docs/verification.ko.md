@@ -1,5 +1,7 @@
 # 검증 기록 · Astra Engine v0.1.1
 
+이 문서는 초기 월드와 v0.1.1 측정의 재현 기록입니다. 지형 세 곳이 추가된 현재 버전은 [v0.2.0 검증과 성능](terrain-verification.ko.md)에 정리했습니다.
+
 ## 무엇을 확인했나
 
 하나의 Player에서 **Rime Valley → Boreal Reach → Solace Basin**을 교체했습니다. 같은 실행 파일을 그대로 두고 외부 JSON을 추가한 뒤 Studio에서 탐색, 조명·생성기 편집, 저장, 다시 열기, Player 캡처까지 확인했습니다. [최초 명세](../Astra-Engine-Kickoff.ko.md)의 A~D에 대응하는 재현 절차와 관측값을 기록합니다.
