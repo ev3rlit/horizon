@@ -1,6 +1,6 @@
-# Astra Engine Core · v0.1
+# Astra Engine Core · v0.1.1
 
-데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 패키지의 런타임 의존성은 Zod입니다.
+데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 런타임 의존성은 데이터 검증용 Zod와 오류 위치를 찾기 위한 jsonc-parser입니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
 
 ```sh
 npm install ./astra-engine-0.1.1.tgz
@@ -23,7 +23,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, async world => compile(world))`를 생성합니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `runtime.dispose()`로 정리합니다. 번들에 포함된 `examples/headless.mjs`에서 단일 렌더러에 두 월드를 교체하는 코드를 확인할 수 있습니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, async world => compile(world))`를 생성합니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. 번들에 포함된 `examples/headless.mjs`에서 단일 렌더러에 세 월드를 교체하는 코드를 확인할 수 있습니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
@@ -32,3 +32,43 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 `runtime.load(jsonText, true)`는 재생 위치와 자유 카메라를 유지합니다. `Stage`의 선택적 콜백 `canReuse(next: World): boolean`이 참을 반환하면 기존 스테이지의 `draw(frame)`을 호출하고 컴파일과 prepare를 건너뜁니다. 컴파일러 출력과 백엔드 자원이 모두 유효할 때만 참을 반환하세요. 예를 들어 사용자 컴파일러가 카메라 위치로 지형을 생성한다면 카메라 변경도 재생성 조건입니다.
 
 콜백을 생략하면 재로드마다 전체 경로를 실행합니다. `runtime.load(jsonText)`는 항상 전체 생성과 첫 프레임 검증을 수행합니다. 처음 준비한 자료를 캡처하는 백엔드에서는 매 프레임 바뀌는 값을 `Frame`에서 읽어야 합니다.
+
+## 기존 호스트에 연결하기
+
+`Renderer` 구현에는 장면을 만드는 `prepare`, 크기를 결정하는 `resize`, 장치를 정리하는 `dispose`가 필요합니다. 장면은 `Stage.draw`와 `Stage.dispose`를 제공합니다. PNG가 필요할 때만 `Renderer.capture`를 구현합니다. TypeScript 선언도 tarball에 들어갑니다.
+
+```ts
+import { Runtime, compile, type Renderer } from 'astra-engine/core'
+
+async function still(renderer: Renderer, source: string) {
+  const runtime = new Runtime(renderer, async world => compile(world))
+  try {
+    renderer.resize(1920, 800)
+    await runtime.load(source)
+    runtime.seekFrame(240)
+    runtime.draw()
+    return await runtime.capture({ frame: 240, quality: 'reference' })
+  } finally {
+    await runtime.dispose()
+  }
+}
+```
+
+`seekFrame(240)`은 경로 카메라를 10초에 정지시킵니다. `frameAt(240)`은 현재 시점에 영향을 주지 않는 평가입니다. `capture`의 기본 자세는 경로의 해당 프레임이고 `manual: true`를 주면 현재 자유 시점을 사용할 수 있습니다. 반환값은 PNG 바이트입니다. 미리보기 크기를 쓸 때는 `quality: 'preview'`를 사용합니다.
+
+`runtime.update(source)`는 자원 교체가 필요 없을 때 즉시 문서를 교체하고 true를 반환합니다. 다음 프레임 제출은 호스트가 담당합니다. false면 `await runtime.load(source, true)`를 사용합니다. 실시간 호스트에서 무거운 작업을 분리하려면 생성 함수에 전달되는 `AbortSignal`을 따르세요. 새 요청이 앞선 요청을 밀어낸 경우 `load`의 결과는 false입니다. 검증 오류와 생성 실패는 예외로 전달됩니다.
+
+`Stage.edit`을 구현한 경우 세 번째 생성 인자로 마지막 확정 자료와 키가 전달됩니다. `changedParts`와 `generateParts`로 필요한 결과만 교체합니다. 첫 제출까지 이전 자료를 보존하고 제출 결과에 따라 `commit` 또는 `rollback`합니다. 코어는 특정 GPU 자원의 수명이나 복사 비용을 추측하지 않습니다.
+
+## 좌표와 시간
+
+오른손 좌표계, +Y 위, −Z 정면, 미터와 초를 씁니다. 카메라는 위치와 월드 공간 주시점 및 수직 화각(도)을 받습니다. 수평 화각 자료를 옮길 때는 `verticalFov(horizontal, width / height)`를 사용합니다. 표준 시간 격자는 초당 24프레임이고 필요하면 `frameAt(index, rate)`로 다른 비율을 명시합니다.
+
+
+## GPU 없이 경로 검사하기
+
+```sh
+node node_modules/astra-engine/examples/check-world.mjs ./edited.json --frame=240 --json
+```
+
+이 예제는 파일과 지정 프레임을 검증하고, `surveyCamera(world, geometry.terrain)`로 편집기에서 선택 가능한 프레임을 순회합니다. 반환값의 `minimum`은 최소 수직 간격과 프레임 번호, 표면 종류입니다. 지형 밖에만 머문 경로에서는 null입니다. `outside`, `submerged`, `noDirection`에는 각각 지형 범위 밖, 지형 또는 수면과 접촉하거나 그 아래에 있는 시점, 1cm 미만의 시선 길이를 관측한 첫 프레임과 횟수를 기록합니다. 해당 표본이 없으면 null입니다. 건물이나 바위와의 충돌 및 프레임 사이의 경로는 검사 대상에 포함하지 않습니다.

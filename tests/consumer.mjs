@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -25,6 +25,29 @@ try {
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
+  const check = (...args) =>
+    spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+  const boreal = 'node_modules/astra-engine/worlds/01-boreal.json'
+  const good = check(boreal, '--frame=216', '--json')
+  assert.equal(good.status, 0, good.stderr)
+  const survey = JSON.parse(good.stdout)
+  assert.equal(survey.seconds, 9)
+  assert.deepEqual(survey.pose.eye, [-361, 265, 1160])
+  assert.equal(survey.sections, 3351)
+  assert.equal(survey.triangles, 294912)
+  assert.equal(survey.path.submerged, null)
+  assert.equal(survey.path.noDirection, null)
+  assert.equal(survey.path.outside, null)
+  const range = check(boreal, '--frame=900000')
+  assert.equal(range.status, 1)
+  assert.match(range.stderr, /프레임 번호/)
+  await writeFile(join(root, '잘못된 월드.json'), '{\n  "version": 2\n}')
+  const bad = check('잘못된 월드.json')
+  assert.equal(bad.status, 1)
+  assert.match(bad.stderr, /2행 .*열 · version/)
   console.log(
     'PASS isolated ESM consumer and headless runtime with only schema and JSON diagnostics dependencies',
   )

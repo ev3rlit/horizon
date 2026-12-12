@@ -4,7 +4,7 @@
   "description": "Data-driven cinematic desktop engine",
   "main": "desktop/main.cjs",
   "scripts": {
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
     "dev": "node desktop/dev.mjs",
     "start": "electron .",
     "studio": "vite --host 127.0.0.1",
@@ -46,7 +46,8 @@
     "profile:summary": "node scripts/profile-summary.mjs",
     "bench:order": "node tests/order.mjs",
     "test:depth": "node tests/depth.mjs",
-    "test:origin": "node tests/origin.mjs"
+    "test:origin": "node tests/origin.mjs",
+    "world:check": "npm run build:core && node examples/check-world.mjs"
   },
   "repository": {
     "type": "git",

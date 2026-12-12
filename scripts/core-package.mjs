@@ -26,6 +26,7 @@ try {
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   for (const dir of ['dist/core', 'src/engine', 'worlds', 'examples'])
     await cp(dir, join(root, dir), { recursive: true })
+  await cp('desktop/files.cjs', join(root, 'desktop/files.cjs'))
   await writeNotices(root, Object.keys(pkg.dependencies))
   await cp('docs/core.ko.md', join(root, 'README.md'))
   execFileSync(

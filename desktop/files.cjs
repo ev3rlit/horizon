@@ -1,0 +1,69 @@
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const { randomUUID } = require('node:crypto')
+const { constants } = require('node:fs')
+
+const limit = 1024 * 1024
+async function readWorld(file) {
+  if (!file || path.extname(file).toLowerCase() !== '.json') throw new Error('JSON 파일을 선택하세요.')
+  const stat = await fs.stat(file)
+  if (!stat.isFile() || stat.size > limit) throw new Error('1 MiB 이하의 일반 JSON 파일이 필요합니다.')
+  const handle = await fs.open(file, 'r')
+  try {
+    const buffer = Buffer.alloc(limit + 1)
+    let bytesRead = 0
+    while (bytesRead <= limit) {
+      const part = await handle.read(buffer, bytesRead, buffer.length - bytesRead)
+      if (!part.bytesRead) break
+      bytesRead += part.bytesRead
+    }
+    if (bytesRead > limit) throw new Error('월드 문서는 1 MiB 이하여야 합니다.')
+    try {
+      return {
+        name: path.basename(file),
+        text: new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)),
+      }
+    } catch (cause) {
+      throw new Error('월드 문서를 UTF-8로 저장하세요.', { cause })
+    }
+  } finally {
+    await handle.close()
+  }
+}
+// The renderer performs schema validation. The main process independently
+// checks the dialog payload and accepts no paths from the renderer.
+function checkExport(source) {
+  if (typeof source !== 'string' || Buffer.byteLength(source) > limit)
+    throw new Error('월드 문서는 1 MiB 이하여야 합니다.')
+  const data = JSON.parse(source)
+  if (!data || data.version !== 1 || typeof data.name !== 'string') throw new Error('월드 형식 오류')
+}
+async function saveWorld(file, source) {
+  if (path.extname(file).toLowerCase() !== '.json') throw new Error('확장자는 .json이어야 합니다.')
+  checkExport(source)
+  const existing = await fs.lstat(file).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (existing) {
+    if (!existing.isFile()) throw new Error('일반 파일에만 저장할 수 있습니다.')
+    await fs.access(file, constants.W_OK)
+  }
+  // A sibling temporary file keeps rename on the target volume. Only
+  // publish a complete, flushed document. Keep the old copy on failure.
+  const temp = path.join(path.dirname(file), '.astra-' + randomUUID() + '.tmp')
+  const handle = await fs.open(temp, 'wx', 0o600)
+  try {
+    try {
+      await handle.writeFile(source, 'utf8')
+      if (existing && process.platform !== 'win32') await handle.chmod(existing.mode & 0o777)
+      await handle.sync()
+    } finally {
+      await handle.close()
+    }
+    await fs.rename(temp, file)
+  } catch (error) {
+    await fs.rm(temp, { force: true }).catch(() => {})
+    throw error
+  }
+}
+module.exports = { readWorld, checkExport, saveWorld }
