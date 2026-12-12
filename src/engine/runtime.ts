@@ -9,6 +9,9 @@ export interface StageEdit {
   rollback(): void
 }
 export interface Stage {
+  // An optional backend check of a *new*, uncommitted stage. The current
+  // stage stays drawable while shader compilation is in flight.
+  ready?: Promise<void>
   // Opt in only when both compiled geometry and stage resources stay valid.
   // A successful reload supplies all changing values through the next Frame.
   canReuse?(world: World): boolean
@@ -36,6 +39,7 @@ export class Runtime {
   private pending?: AbortController
   private stage?: Stage
   private committed?: CompiledWorld
+  private checking = new Set<Promise<void>>()
   private closed = false
   private closing?: Promise<void>
   world?: World
@@ -63,7 +67,22 @@ export class Runtime {
         if (pending.signal.aborted) return false
         compiled = { data, keys: geometryKeys(next) }
         if (preserve) edit = stage?.edit?.(next, data)
-        if (!edit || !stage) stage = this.renderer.prepare(next, data)
+        if (!edit || !stage) {
+          stage = this.renderer.prepare(next, data)
+          const ready = stage.ready
+          if (ready) {
+            this.checking.add(ready)
+            try {
+              await ready
+              pending.signal.throwIfAborted()
+            } catch (error) {
+              stage.dispose()
+              throw error
+            } finally {
+              this.checking.delete(ready)
+            }
+          }
+        }
       }
       const clock = new Transport(next.camera.at(-1)!.at)
       clock.loop = this.clock.loop
@@ -164,7 +183,10 @@ export class Runtime {
     this.manual = undefined
     this.world = undefined
     this.clock.playing = false
-    this.closing = Promise.resolve(this.renderer.dispose())
+    const release = () => this.renderer.dispose()
+    this.closing = this.checking.size
+      ? Promise.allSettled(this.checking).then(release)
+      : Promise.resolve(release())
     return this.closing
   }
 }

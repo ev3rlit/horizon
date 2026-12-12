@@ -10,23 +10,28 @@ import { reversedWaterProjection } from './oblique'
 import { contactMap } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
+import { checkPrograms } from './validation'
 import { diagnostics, GpuTimer, submissionDone } from './diagnostics'
 import { sceneKey, materialKey } from './scene-key'
 
-let makeMaterials = shading
+let latest = shading
 export const shaderUpdates = new EventTarget()
 if (import.meta.hot)
   import.meta.hot.accept('./shading', (next) => {
     if (next) {
-      makeMaterials = next.shading
+      latest = next.shading
       shaderUpdates.dispatchEvent(new Event('update'))
     }
   })
 
 export class ThreeRenderer implements Renderer {
   private lastGood = shading
-  restoreShaders() {
-    makeMaterials = this.lastGood
+  private candidate?: typeof shading
+  stageShaders() {
+    this.candidate = latest
+  }
+  cancelShaders() {
+    this.candidate = undefined
   }
   private width = 1
   private height = 1
@@ -150,7 +155,8 @@ export class ThreeRenderer implements Renderer {
     noise.needsUpdate = true
     let identity = sceneKey(world)
     const materialIdentity = materialKey(world)
-    const factory = makeMaterials
+    const factory = this.candidate ?? this.lastGood
+    this.candidate = undefined
     const contact =
       world.rocks?.length && light.castShadow && world.render.passes?.contactShadows !== false
         ? contactMap()
@@ -197,12 +203,15 @@ export class ThreeRenderer implements Renderer {
     glow.updateBeforeType = 'render'
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
     const direction = new T.Vector3()
+    const ready =
+      import.meta.hot && this.lastGood !== factory ? checkPrograms(this.gpu, scene, camera) : undefined
     return {
+      ready,
       // A shader HMR replaces the factory, even for an identical world.
-      canReuse: (next) => factory === makeMaterials && identity === sceneKey(next),
+      canReuse: (next) => !this.candidate && identity === sceneKey(next),
       pick: (x, y) => parts.pick(camera, x, y),
       edit: (next, updated) => {
-        if (factory !== makeMaterials || materialIdentity !== materialKey(next)) return
+        if (this.candidate || materialIdentity !== materialKey(next)) return
         const edit = parts.install(updated)
         function replaceNoise(value: Geometry) {
           noise.image.data = value.noise

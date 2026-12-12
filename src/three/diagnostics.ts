@@ -1,13 +1,49 @@
-import { WebGPUCoordinateSystem, type WebGPURenderer } from 'three/webgpu'
+import {
+  WebGPUCoordinateSystem,
+  type WebGPURenderer,
+  type Material,
+  type Mesh,
+  type Camera,
+  type Scene,
+} from 'three/webgpu'
 
 // This is the only place that accesses Three r187's private backend fields.
 // Inspect the actual device. A second requestAdapter() could select another GPU.
 interface BackendDetails {
   device?: GPUDevice
+  createNodeBuilder(
+    object: Mesh,
+    renderer: WebGPURenderer,
+  ): {
+    scene: Scene
+    camera: Camera
+    context: { material: Material }
+    vertexShader: string
+    fragmentShader: string
+    build(): void
+  }
   trackTimestamp: boolean
   readonly hasTimestamp: boolean
 }
 const details = (gpu: WebGPURenderer) => gpu.backend as unknown as BackendDetails
+
+// WebGPU adapter objects stay at the backend boundary. Error scopes are used
+// only for Studio shader changes in the development host.
+export function shaderDevice(gpu: WebGPURenderer) {
+  return details(gpu).device
+}
+// These opaque NodeMaterials carry their own TSL lights, fog and shadow
+// graph. Build their two source strings without installing a render object
+// or letting Three silently substitute the default material after an error.
+export function programSources(gpu: WebGPURenderer, scene: Scene, camera: Camera, object: Mesh) {
+  if (Array.isArray(object.material)) throw new Error('한 메시에는 단일 재질이 필요합니다.')
+  const builder = details(gpu).createNodeBuilder(object, gpu)
+  builder.scene = scene
+  builder.camera = camera
+  builder.context.material = object.material
+  builder.build()
+  return { vertex: builder.vertexShader, fragment: builder.fragmentShader }
+}
 
 export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
   const api = gpu.coordinateSystem === WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'

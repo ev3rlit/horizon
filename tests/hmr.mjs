@@ -11,6 +11,7 @@ const other = normalizePath(resolve('worlds/02-solace.json'))
 const ui = normalizePath(resolve('src/studio/App.tsx'))
 let editUi = false
 let failShader = false
+let badSource = false
 const shader = normalizePath(resolve('src/three/shading.ts'))
 async function draft(path) {
   const w = JSON.parse(await readFile(path, 'utf8'))
@@ -34,6 +35,13 @@ const plugin = {
       return (await readFile(ui, 'utf8')).replace('ASTRA <b>ENGINE', 'ASTRA <b>ITERATION')
     if (path === shader) {
       const code = await readFile(shader, 'utf8')
+      if (badSource)
+        return code
+          .replace('  cameraPosition,', '  expression, cameraPosition,')
+          .replace(
+            'mat.fragmentNode = vec4(node.mul(falloff), 1)',
+            "mat.fragmentNode = expression('astraShaderError','vec4')",
+          )
       if (failShader)
         return code.replace(
           'const sun = uniform(',
@@ -51,7 +59,10 @@ await browserTest(
     page.on('worker', () => workers++)
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
-      if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
+      if (
+        m.type() === 'error' ||
+        /GPUValidationError|GL_INVALID|INVALID_OPERATION|shader error/i.test(m.text())
+      )
         errors.push(m.text().slice(0, 300))
     })
     const button = (name) => page.getByRole('button', { name, exact: true })
@@ -149,6 +160,15 @@ await browserTest(
     assert.equal(await selected.inputValue(), 'corona')
     assert.ok(kept.equals(await getPixels()), 'Failed shader replaced the visible image')
     failShader = false
+    badSource = true
+    server.watcher.emit('change', shader)
+    await error.filter({ hasText: 'astraShaderError' }).waitFor()
+    await page.locator('.loading').waitFor({ state: 'hidden' })
+    assert.match(await error.innerText(), /셰이더 컴파일 오류/)
+    console.log((await error.innerText()).split('\n')[0])
+    assert.equal(await selected.inputValue(), 'corona')
+    assert.ok(kept.equals(await getPixels()), 'Driver compilation error changed the rendered frame')
+    badSource = false
     revision++
     server.watcher.emit('change', shader)
     await page.getByText('셰이더 반영 완료').waitFor()

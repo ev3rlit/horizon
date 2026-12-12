@@ -370,3 +370,104 @@ test('Dispose invalidates the runtime immediately and joins the same asynchronou
   assert.ok(settled)
   assert.equal(calls, 1)
 })
+
+function reviewFixture() {
+  const events: string[] = []
+  let accept!: () => void
+  let reject!: (reason: Error) => void
+  let started!: () => void
+  const entered = new Promise<void>((resolve) => (started = resolve))
+  const ready = new Promise<void>((resolve, fail) => {
+    accept = resolve
+    reject = fail
+  })
+  const engine = new Runtime(
+    {
+      resize() {},
+      dispose() {
+        events.push('release renderer')
+      },
+      prepare(world) {
+        const name = world.name
+        const review = name === 'Solace Basin'
+        if (review) started()
+        return {
+          ready: review ? ready : undefined,
+          draw() {
+            events.push('draw ' + name)
+          },
+          dispose() {
+            events.push('release ' + name)
+          },
+        }
+      },
+    },
+    async () => empty,
+  )
+  return { engine, accept, reject, entered, events }
+}
+
+test('The active world stays drawable during a failed candidate check', async () => {
+  const { engine, reject, entered, events } = reviewFixture()
+  await engine.load(a)
+  engine.seekFrame(216)
+  engine.setFly(true)
+  const pose = engine.manual
+  const load = engine.load(b, true)
+  await entered
+  engine.draw()
+  reject(new Error('rejected shader'))
+  await assert.rejects(load, /rejected shader/)
+  assert.equal(engine.world?.name, 'Boreal Reach')
+  assert.equal(engine.manual, pose)
+  assert.equal(engine.clock.time, 9)
+  engine.draw()
+  assert.deepEqual(events, [
+    'draw Boreal Reach',
+    'draw Boreal Reach',
+    'release Solace Basin',
+    'draw Boreal Reach',
+  ])
+  await engine.dispose()
+})
+test('A validated stage commits with the latest preserved clock and replaces the old stage once', async () => {
+  const { engine, accept, entered, events } = reviewFixture()
+  await engine.load(a)
+  const load = engine.load(b, true)
+  await entered
+  engine.seekFrame(240)
+  accept()
+  assert.equal(await load, true)
+  assert.equal(engine.clock.time, 10)
+  assert.deepEqual(events, ['draw Boreal Reach', 'draw Solace Basin', 'release Boreal Reach'])
+  await engine.dispose()
+})
+test('Superseding a stage during validation never publishes its results', async () => {
+  const { engine, accept, entered, events } = reviewFixture()
+  await engine.load(a)
+  const load = engine.load(b, true)
+  await entered
+  await engine.load(a)
+  accept()
+  assert.equal(await load, false)
+  assert.equal(engine.world?.name, 'Boreal Reach')
+  assert.deepEqual(events, [
+    'draw Boreal Reach',
+    'draw Boreal Reach',
+    'release Boreal Reach',
+    'release Solace Basin',
+  ])
+  await engine.dispose()
+})
+test('Disposal joins asynchronous checks before releasing the renderer', async () => {
+  const { engine, reject, entered, events } = reviewFixture()
+  const load = engine.load(b)
+  await entered
+  const closing = engine.dispose()
+  assert.deepEqual(events, [])
+  assert.equal(engine.dispose(), closing)
+  reject(new Error('disposed during check'))
+  await closing
+  assert.equal(await load, false)
+  assert.deepEqual(events, ['release Solace Basin', 'release renderer'])
+})

@@ -81,17 +81,8 @@ export class Studio extends Viewport {
     shaderUpdates.addEventListener(
       'update',
       () => {
-        if (this.engine.world)
-          void this.flush().then(async (ok) => {
-            const world = this.engine.world
-            if (!ok || !world || this.abort.signal.aborted) return
-            const loaded = await this.load(this.active, {
-              preserve: true,
-              override: JSON.stringify(world),
-              message: '셰이더 반영 완료',
-            })
-            if (!loaded) this.renderer.restoreShaders()
-          })
+        this.shadersChanged = true
+        void this.applyShaders()
       },
       options,
     )
@@ -108,6 +99,37 @@ export class Studio extends Viewport {
       options,
     )
     void this.start()
+  }
+  private shadersChanged = false
+  private checkingShaders = false
+  // A second save while generating a world or compiling a candidate should
+  // apply the latest module once the current operation has settled.
+  private async applyShaders() {
+    if (
+      !this.shadersChanged ||
+      this.checkingShaders ||
+      this.loading ||
+      !this.engine.world ||
+      this.abort.signal.aborted
+    )
+      return
+    this.checkingShaders = true
+    try {
+      await this.flush()
+      const world = this.engine.world
+      if (!world || this.loading || this.abort.signal.aborted) return
+      this.shadersChanged = false
+      this.renderer.stageShaders()
+      await this.load(this.active, {
+        preserve: true,
+        override: JSON.stringify(world),
+        message: '셰이더 반영 완료',
+      })
+    } finally {
+      this.renderer.cancelShaders()
+      this.checkingShaders = false
+      if (this.shadersChanged) void this.applyShaders()
+    }
   }
   private async start() {
     try {
@@ -411,6 +433,7 @@ export class Studio extends Viewport {
       if (version === this.pending) {
         this.loading = false
         this.refresh()
+        if (this.shadersChanged) void this.applyShaders()
       }
     }
     return false

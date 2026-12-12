@@ -60,6 +60,8 @@ async function still(renderer: Renderer, source: string) {
 
 `Stage.edit`을 구현한 경우 세 번째 생성 인자로 마지막 확정 자료와 키가 전달됩니다. `changedParts`와 `generateParts`로 필요한 결과만 교체합니다. 첫 제출까지 이전 자료를 보존하고 제출 결과에 따라 `commit` 또는 `rollback`합니다. 코어는 특정 GPU 자원의 수명이나 복사 비용을 추측하지 않습니다.
 
+새 `Stage`를 게시하기 전에 비동기 검사가 필요하면 `ready?: Promise<void>`를 제공합니다. 코어는 검사를 기다리는 동안 이전 장면을 그릴 수 있습니다. 검사가 거부되거나 더 최근의 요청이 들어오면 새 장면을 폐기합니다. 종료 시 대기 중인 검사를 정리한 뒤 렌더러를 닫습니다. 기존 장면을 직접 수정하는 `Stage.edit`는 동기 작업입니다.
+
 ## 좌표와 시간
 
 오른손 좌표계, +Y 위, −Z 정면, 미터와 초를 씁니다. 카메라는 위치와 월드 공간 주시점 및 수직 화각(도)을 받습니다. 수평 화각 자료를 옮길 때는 `verticalFov(horizontal, width / height)`를 사용합니다. 표준 시간 격자는 초당 24프레임이고 필요하면 `frameAt(index, rate)`로 다른 비율을 명시합니다.
