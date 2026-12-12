@@ -1,120 +1,155 @@
-import {_electron} from 'playwright'
-import {browserTest} from './browser.mjs'
-import {readFile,mkdir,writeFile} from 'node:fs/promises'
-import {PNG} from 'pngjs'
+import { _electron } from 'playwright'
+import { browserTest } from './browser.mjs'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { PNG } from 'pngjs'
 import assert from 'node:assert/strict'
-const dir='artifacts/smoke'
-await mkdir(dir,{recursive:true})
-const browser=process.argv.includes('--browser')
-const mode=browser?'browser':'electron'
-const errors=[]
-function inspect(data){
- const {width,height,data:d}=PNG.sync.read(data)
- let sum=0,squares=0,n=0,r=0,b=0
- for(let y=Math.floor(height*.15);y<height*.8;y+=3)
- for(let x=0;x<width;x+=3){
-  const k=(y*width+x)*4,brightness=d[k]+d[k+1]+d[k+2]
-  sum+=brightness;squares+=brightness*brightness;n++;r+=d[k];b+=d[k+2]
- }
- const sigma=Math.sqrt(squares/n-(sum/n)**2)
- assert.ok(sigma>55,'Viewport is blank or low contrast, sigma '+sigma)
- return {width,height,tint:Math.round((r-b)/n),sigma:Math.round(sigma)}
+const dir = 'artifacts/smoke'
+await mkdir(dir, { recursive: true })
+const browser = process.argv.includes('--browser')
+const mode = browser ? 'browser' : 'electron'
+const errors = []
+function inspect(data) {
+  const { width, height, data: d } = PNG.sync.read(data)
+  let sum = 0,
+    squares = 0,
+    n = 0,
+    r = 0,
+    b = 0
+  for (let y = Math.floor(height * 0.15); y < height * 0.8; y += 3)
+    for (let x = 0; x < width; x += 3) {
+      const k = (y * width + x) * 4,
+        brightness = d[k] + d[k + 1] + d[k + 2]
+      sum += brightness
+      squares += brightness * brightness
+      n++
+      r += d[k]
+      b += d[k + 2]
+    }
+  const sigma = Math.sqrt(squares / n - (sum / n) ** 2)
+  assert.ok(sigma > 55, 'Viewport is blank or low contrast, sigma ' + sigma)
+  return { width, height, tint: Math.round((r - b) / n), sigma: Math.round(sigma) }
 }
-async function run(page,base){
- page.setDefaultTimeout(30000)
- page.on('console',m=>{
-  if(m.type()==='error'||/GPUValidationError|GL_INVALID|shader error/i.test(m.text()))errors.push(m.text().slice(0,300))
- })
- page.on('pageerror',e=>errors.push(e.message))
- if(base)await page.goto(base)
- const button=name=>page.getByRole('button',{name,exact:true})
- const ready=()=>page.locator('.loading').waitFor({state:'hidden'})
- const selector=button('Select world')
- const name=async text=>{await selector.filter({hasText:text}).waitFor();await ready()}
- async function snap(label){
-  const file=dir+'/'+mode+'-'+label+'.png'
-  const pixels=await page.screenshot({path:file})
-  const stats=inspect(pixels)
-  console.log(label,stats)
-  return stats
- }
- await name('Boreal Reach')
- const backend=await page.locator('.backend').innerText()
- console.log(mode,backend)
- if(browser)assert.equal(backend,'WebGPU')
- // Verify that the same live canvas survives each data swap.
- await page.evaluate(()=>{window.firstCanvas=document.querySelector('canvas')})
- const cool=await snap('boreal')
- await button('Next key').click()
- await page.locator('.time').filter({hasText:'00:09:00'}).waitFor()
- await page.keyboard.press('f')
- await page.getByText('Free camera').waitFor()
- await page.keyboard.down('w')
- await page.waitForTimeout(300)
- await page.keyboard.up('w')
- await button('Set key').click()
- await page.getByText('Camera key saved').waitFor()
- await button('Inspector (I)').click()
- await page.getByLabel('Quality preset').selectOption('192')
- await ready()
- await page.waitForFunction(()=>document.querySelector('input[aria-label="Render scale"]')?.value==='0.5')
- await page.getByRole('slider',{name:'Sun elevation'}).fill('22')
- await snap('inspector')
- await button('Close inspector').click()
- await button('Play').click()
- await page.waitForFunction(()=>!document.querySelector('.time').textContent.startsWith('00:09:00'))
- await button('Pause').click()
- await page.keyboard.press('r')
- await page.locator('.time').filter({hasText:'00:00:00'}).waitFor()
- if(browser){
-  const download=async act=>{
-   const pending=page.waitForEvent('download')
-   await act()
-   return readFile(await (await pending).path())
+async function run(page, base) {
+  page.setDefaultTimeout(30000)
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
+      errors.push(m.text().slice(0, 300))
+  })
+  page.on('pageerror', (e) => errors.push(e.message))
+  if (base) await page.goto(base)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const ready = () => page.locator('.loading').waitFor({ state: 'hidden' })
+  const selector = button('Select world')
+  const name = async (text) => {
+    await selector.filter({ hasText: text }).waitFor()
+    await ready()
   }
-  const png=await download(()=>button('Capture').click())
-  const stats=inspect(png)
-  assert.equal(stats.width,Math.round(cool.width/2))
-  await writeFile(dir+'/frame.png',png)
-  await selector.click()
-  const exported=await download(()=>button('Export world').click())
-  const data=JSON.parse(exported)
-  assert.equal(data.environment.elevation,22)
-  assert.equal(data.render.terrainCells,192)
-  assert.equal(data.camera.length,4)
-  await page.locator('input[type=file]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')})
-  await page.getByRole('alert').waitFor()
+  async function snap(label) {
+    const file = dir + '/' + mode + '-' + label + '.png'
+    const pixels = await page.screenshot({ path: file })
+    const stats = inspect(pixels)
+    console.log(label, stats)
+    return stats
+  }
   await name('Boreal Reach')
-  await button('Dismiss error').click()
-  data.name='Round trip'
-  await page.locator('input[type=file]').setInputFiles({name:'edited.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
-  await name(data.name)
- }
- await selector.click()
- await button('Solace Basin').click()
- await name('Solace Basin')
- const warm=await snap('solace')
- assert.ok(warm.tint-cool.tint>55)
- await page.keyboard.press('h')
- await page.locator('header').waitFor({state:'hidden'})
- await page.keyboard.press('Escape')
- await selector.click()
- await button('Boreal Reach').click()
- await name('Boreal Reach')
- assert.ok(await page.evaluate(()=>window.firstCanvas===document.querySelector('canvas')))
- await snap('return')
- assert.deepEqual(errors,[])
+  const backend = await page.locator('.backend').innerText()
+  console.log(mode, backend)
+  if (browser) assert.equal(backend, 'WebGPU')
+  // Verify that the same live canvas survives each data swap.
+  await page.evaluate(() => {
+    window.firstCanvas = document.querySelector('canvas')
+  })
+  const cool = await snap('boreal')
+  await button('Next key').click()
+  await page.locator('.time').filter({ hasText: '00:09:00' }).waitFor()
+  await page.keyboard.press('f')
+  await page.getByText('Free camera').waitFor()
+  await page.keyboard.down('w')
+  await page.waitForTimeout(300)
+  await page.keyboard.up('w')
+  await button('Set key').click()
+  await page.getByText('Camera key saved').waitFor()
+  await button('Inspector (I)').click()
+  await page.getByLabel('Quality preset').selectOption('192')
+  await ready()
+  await page.waitForFunction(
+    () => document.querySelector('input[aria-label="Render scale"]')?.value === '0.5',
+  )
+  await page.getByRole('slider', { name: 'Sun elevation' }).fill('22')
+  await snap('inspector')
+  await button('Close inspector').click()
+  await button('Play').click()
+  await page.waitForFunction(() => !document.querySelector('.time').textContent.startsWith('00:09:00'))
+  await button('Pause').click()
+  await page.keyboard.press('r')
+  await page.locator('.time').filter({ hasText: '00:00:00' }).waitFor()
+  if (browser) {
+    const download = async (act) => {
+      const pending = page.waitForEvent('download')
+      await act()
+      return readFile(await (await pending).path())
+    }
+    const png = await download(() => button('Capture').click())
+    const stats = inspect(png)
+    assert.equal(stats.width, Math.round(cool.width / 2))
+    await writeFile(dir + '/frame.png', png)
+    await selector.click()
+    const exported = await download(() => button('Export world').click())
+    const data = JSON.parse(exported)
+    assert.equal(data.environment.elevation, 22)
+    assert.equal(data.render.terrainCells, 192)
+    assert.equal(data.camera.length, 4)
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+    await page.getByRole('alert').waitFor()
+    await name('Boreal Reach')
+    await button('Dismiss error').click()
+    data.name = 'Round trip'
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'edited.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(data)),
+      })
+    await name(data.name)
+  }
+  await selector.click()
+  await button('Solace Basin').click()
+  await name('Solace Basin')
+  const warm = await snap('solace')
+  assert.ok(warm.tint - cool.tint > 55)
+  await page.keyboard.press('h')
+  await page.locator('header').waitFor({ state: 'hidden' })
+  await page.keyboard.press('Escape')
+  await selector.click()
+  await button('Boreal Reach').click()
+  await name('Boreal Reach')
+  assert.ok(await page.evaluate(() => window.firstCanvas === document.querySelector('canvas')))
+  await snap('return')
+  assert.equal(
+    await page.locator('canvas').evaluate((c) => c.width),
+    Math.round(cool.width / 2),
+    'Session edits survive world switches',
+  )
+  assert.deepEqual(errors, [])
 }
-if(browser)await browserTest(async(b,url)=>{
- const page=await b.newPage({viewport:{width:1100,height:720}})
- await run(page,url)
-})
-else{
- const app=await _electron.launch({args:[process.argv.includes('--asar')?'artifacts/astra-engine-0.1.0.asar':'.']})
- try{
-  const page=await app.firstWindow()
-  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1220,790))
-  await run(page)
- }finally{await app.close()}
+if (browser)
+  await browserTest(async (b, url) => {
+    const page = await b.newPage({ viewport: { width: 1100, height: 720 } })
+    await run(page, url)
+  })
+else {
+  const app = await _electron.launch({
+    args: [process.argv.includes('--asar') ? 'artifacts/astra-engine-0.1.0.asar' : '.'],
+  })
+  try {
+    const page = await app.firstWindow()
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1220, 790))
+    await run(page)
+  } finally {
+    await app.close()
+  }
 }
-console.log('PASS',mode)
+console.log('PASS', mode)

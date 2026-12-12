@@ -1,10 +1,16 @@
 {
- "extends":"./tsconfig.json",
- "compilerOptions":{
-  "noEmit":false,"declaration":true,"declarationMap":true,
-  "outDir":"dist/core","rootDir":"src/engine",
-  "module":"NodeNext","moduleResolution":"NodeNext","types":[],"lib":["ES2023","DOM"],
-  "allowImportingTsExtensions":false
- },
- "include":["src/engine/**/*.ts"]
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "dist/core",
+    "rootDir": "src/engine",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [],
+    "lib": ["ES2023", "DOM"],
+    "allowImportingTsExtensions": false
+  },
+  "include": ["src/engine/**/*.ts"]
 }

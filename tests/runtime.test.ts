@@ -1,79 +1,114 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {readFileSync} from 'node:fs'
-import {Runtime,type Renderer,type Compiler} from '../src/engine/runtime'
-import type {Frame} from '../src/engine/time'
-import type {Geometry} from '../src/engine/compile'
-const a=readFileSync('worlds/01-boreal.json','utf8')
-const b=readFileSync('worlds/02-solace.json','utf8')
-const empty:Geometry={terrain:{positions:new Float32Array(),indices:new Uint32Array()},noise:new Uint8Array(),sections:[]}
-function setup(compile:Compiler=async()=>empty){
- const events:string[]=[]
- const frames:Frame[]=[]
- const renderer:Renderer={
-  resize(){},
-  dispose(){events.push('closed')},
-  prepare(world){
-   events.push('prepare '+world.name)
-   return {
-    draw(f){
-     if(world.name==='Fail')throw new Error('draw error')
-     frames.push(f);events.push('draw '+world.name)
-    },
-    dispose(){events.push('free '+world.name)}
-   }
-  }
- }
- return {engine:new Runtime(renderer,compile),events,frames}
+import { readFileSync } from 'node:fs'
+import { Runtime, type Renderer, type Compiler } from '../src/engine/runtime'
+import type { Frame } from '../src/engine/time'
+import type { Geometry } from '../src/engine/compile'
+const a = readFileSync('worlds/01-boreal.json', 'utf8')
+const b = readFileSync('worlds/02-solace.json', 'utf8')
+const empty: Geometry = {
+  terrain: { positions: new Float32Array(), indices: new Uint32Array() },
+  noise: new Uint8Array(),
+  sections: [],
 }
-test('Two JSON documents use one renderer. New first frame precedes old resource disposal.',async()=>{
- const {engine,events}=setup()
- await engine.load(a)
- engine.clock.play()
- engine.clock.advance(19)
- engine.setFly(true)
- await engine.load(b)
- assert.equal(engine.manual,undefined)
- assert.equal(engine.clock.time,0)
- assert.equal(engine.clock.playing,true)
- assert.equal(engine.clock.duration,26)
- engine.dispose();engine.dispose()
- assert.deepEqual(events,['prepare Boreal Reach','draw Boreal Reach','prepare Solace Basin','draw Solace Basin','free Boreal Reach','free Solace Basin','closed'])
- await assert.rejects(engine.load(a),/closed/)
+function setup(compile: Compiler = async () => empty) {
+  const events: string[] = []
+  const frames: Frame[] = []
+  const renderer: Renderer = {
+    resize() {},
+    dispose() {
+      events.push('closed')
+    },
+    prepare(world) {
+      events.push('prepare ' + world.name)
+      return {
+        draw(f) {
+          if (world.name === 'Fail') throw new Error('draw error')
+          frames.push(f)
+          events.push('draw ' + world.name)
+        },
+        dispose() {
+          events.push('free ' + world.name)
+        },
+      }
+    },
+  }
+  return { engine: new Runtime(renderer, compile), events, frames }
+}
+test('Two JSON documents use one renderer. New first frame precedes old resource disposal.', async () => {
+  const { engine, events } = setup()
+  await engine.load(a)
+  engine.clock.play()
+  engine.clock.advance(19)
+  engine.setFly(true)
+  await engine.load(b)
+  assert.equal(engine.manual, undefined)
+  assert.equal(engine.clock.time, 0)
+  assert.equal(engine.clock.playing, true)
+  assert.equal(engine.clock.duration, 26)
+  engine.dispose()
+  engine.dispose()
+  assert.deepEqual(events, [
+    'prepare Boreal Reach',
+    'draw Boreal Reach',
+    'prepare Solace Basin',
+    'draw Solace Basin',
+    'free Boreal Reach',
+    'free Solace Basin',
+    'closed',
+  ])
+  await assert.rejects(engine.load(a), /closed/)
 })
-test('Invalid JSON and draw failure keep the previous world and free the candidate',async()=>{
- const {engine,events}=setup()
- await engine.load(a)
- const first=engine.world
- await assert.rejects(engine.load('{'))
- await assert.rejects(engine.load(a.replace('Boreal Reach','Fail')),/draw error/)
- assert.equal(engine.world,first)
- assert.deepEqual(events.slice(-3),['prepare Fail','free Fail','draw Boreal Reach'])
+test('Invalid JSON and draw failure keep the previous world and free the candidate', async () => {
+  const { engine, events } = setup()
+  await engine.load(a)
+  const first = engine.world
+  await assert.rejects(engine.load('{'))
+  await assert.rejects(engine.load(a.replace('Boreal Reach', 'Fail')), /draw error/)
+  assert.equal(engine.world, first)
+  assert.deepEqual(events.slice(-3), ['prepare Fail', 'free Fail', 'draw Boreal Reach'])
 })
-test('Late compiler resolution cannot resurrect an outdated or disposed world',async()=>{
- let finish!:(g:Geometry)=>void
- const {engine,events}=setup(async world=>world.water?new Promise(resolve=>{finish=resolve}):empty)
- const pending=engine.load(a)
- assert.equal(await engine.load(b),true)
- finish(empty)
- assert.equal(await pending,false)
- assert.equal(engine.world?.name,'Solace Basin')
- const last=engine.load(a)
- engine.dispose();finish(empty)
- assert.equal(await last,false)
- assert.ok(!events.includes('prepare Boreal Reach'))
+test('Late compiler resolution cannot resurrect an outdated or disposed world', async () => {
+  let finish!: (g: Geometry) => void
+  const { engine, events } = setup(async (world) =>
+    world.water
+      ? new Promise((resolve) => {
+          finish = resolve
+        })
+      : empty,
+  )
+  const pending = engine.load(a)
+  assert.equal(await engine.load(b), true)
+  finish(empty)
+  assert.equal(await pending, false)
+  assert.equal(engine.world?.name, 'Solace Basin')
+  const last = engine.load(a)
+  engine.dispose()
+  finish(empty)
+  assert.equal(await last, false)
+  assert.ok(!events.includes('prepare Boreal Reach'))
 })
-test('Hot reload preserves the free camera, rate and absolute time',async()=>{
- const {engine,frames}=setup()
- await engine.load(a)
- engine.clock.seek(13.5)
- engine.clock.rate=2
- engine.setFly(true)
- engine.manual!.look(44,11)
- const pose=engine.manual!.pose()
- await engine.load(a.replace('Boreal Reach','Iteration'),true)
- assert.deepEqual(frames.at(-1)?.pose,pose)
- assert.equal(frames.at(-1)?.t,13.5)
- assert.equal(engine.clock.rate,2)
- assert.equal(engine.world?.name,'Iteration')
+test('Hot reload preserves the free camera, rate and absolute time', async () => {
+  const { engine, frames } = setup()
+  await engine.load(a)
+  engine.clock.seek(13.5)
+  engine.clock.rate = 2
+  engine.setFly(true)
+  engine.manual!.look(44, 11)
+  const pose = engine.manual!.pose()
+  await engine.load(a.replace('Boreal Reach', 'Iteration'), true)
+  assert.deepEqual(frames.at(-1)?.pose, pose)
+  assert.equal(frames.at(-1)?.t, 13.5)
+  assert.equal(engine.clock.rate, 2)
+  assert.equal(engine.world?.name, 'Iteration')
+})
+test('Compiler failure does not dispose the active stage', async () => {
+  const { engine, events } = setup(async (w) => {
+    if (!w.water) throw new Error('generator failed')
+    return empty
+  })
+  await engine.load(a)
+  await assert.rejects(engine.load(b), /generator failed/)
+  engine.draw()
+  assert.deepEqual(events, ['prepare Boreal Reach', 'draw Boreal Reach', 'draw Boreal Reach'])
 })

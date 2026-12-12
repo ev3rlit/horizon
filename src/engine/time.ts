@@ -1,72 +1,112 @@
-import type {World,Vec3,Pose} from './world.js'
-export const clamp=(x:number,min=0,max=1)=>Math.min(max,Math.max(min,x))
-export const rad=(x:number)=>x*Math.PI/180
-export const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-export const smooth=(a:number,b:number,t:number)=>{
- const x=clamp((t-a)/(b-a))
- return x*x*(3-2*x)
+import type { World, Vec3, Pose } from './world.js'
+export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x))
+export const rad = (x: number) => (x * Math.PI) / 180
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t
+export const smooth = (a: number, b: number, t: number) => {
+  const x = clamp((t - a) / (b - a))
+  return x * x * (3 - 2 * x)
 }
 
 // Cubic Hermite with tangents in units per second, including unequal key spacing.
-export function cameraAt(keys:World['camera'],seconds:number):Pose{
-  let i=0
-  while(i+2<keys.length && keys[i+1].at<seconds)i++
-  const a=keys[Math.max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[Math.min(keys.length-1,i+2)]
-  const dt=c.at-b.at,u=clamp((seconds-b.at)/dt)
-  function sample(p:number,q:number,r:number,s:number){
-    if(u===0)return q
-    if(u===1)return r
-    const m=(r-p)*dt/(c.at-a.at),n=(s-q)*dt/(d.at-b.at)
-    return mix(q,r,u*u*(3-2*u))+u*(1-u)*((1-u)*m-u*n)
+export function cameraAt(keys: World['camera'], seconds: number): Pose {
+  let i = 0
+  while (i + 2 < keys.length && keys[i + 1].at < seconds) i++
+  const a = keys[Math.max(0, i - 1)],
+    b = keys[i],
+    c = keys[i + 1],
+    d = keys[Math.min(keys.length - 1, i + 2)]
+  const dt = c.at - b.at,
+    u = clamp((seconds - b.at) / dt)
+  function sample(p: number, q: number, r: number, s: number) {
+    if (u === 0) return q
+    if (u === 1) return r
+    const m = ((r - p) * dt) / (c.at - a.at),
+      n = ((s - q) * dt) / (d.at - b.at)
+    return mix(q, r, u * u * (3 - 2 * u)) + u * (1 - u) * ((1 - u) * m - u * n)
   }
-  const vector=(k:'eye'|'target')=>b[k].map((v,j)=>sample(a[k][j],v,c[k][j],d[k][j])) as Vec3
-  return {eye:vector('eye'),target:vector('target'),fov:clamp(sample(a.fov,b.fov,c.fov,d.fov),10,110)}
+  const vector = (k: 'eye' | 'target') =>
+    b[k].map((v, j) => sample(a[k][j], v, c[k][j], d[k][j])) as Vec3
+  return {
+    eye: vector('eye'),
+    target: vector('target'),
+    fov: clamp(sample(a.fov, b.fov, c.fov, d.fov), 10, 110),
+  }
 }
-export function evaluate(world:World,seconds:number,manual?:Pose){
- const t=clamp(seconds,0,world.camera.at(-1)!.at)
- const e=world.environment,az=rad(e.azimuth),el=rad(e.elevation)
- const sun:Vec3=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]
- return {t,pose:manual??cameraAt(world.camera,t),sun,drift:t*e.wind,environment:e,render:world.render}
+export function evaluate(world: World, seconds: number, manual?: Pose) {
+  const t = clamp(seconds, 0, world.camera.at(-1)!.at)
+  const e = world.environment,
+    az = rad(e.azimuth),
+    el = rad(e.elevation)
+  const sun: Vec3 = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)]
+  return {
+    t,
+    pose: manual ?? cameraAt(world.camera, t),
+    sun,
+    drift: t * e.wind,
+    environment: e,
+    render: world.render,
+  }
 }
-export type Frame=ReturnType<typeof evaluate>
+export type Frame = ReturnType<typeof evaluate>
 
 export class Transport {
- time=0
- playing=false
- rate=1
- loop=true
- constructor(public duration:number){}
- seek(t:number){this.time=clamp(t,0,this.duration)}
- play(){if(this.time>=this.duration)this.time=0; this.playing=true}
- advance(delta:number){
-  if(!this.playing)return
-  const t=this.time+Math.max(0,delta)*this.rate
-  if(t>=this.duration && !this.loop)this.playing=false
-  this.seek(this.loop?t%this.duration:t)
- }
+  time = 0
+  playing = false
+  rate = 1
+  loop = true
+  constructor(public duration: number) {}
+  seek(t: number) {
+    this.time = clamp(t, 0, this.duration)
+  }
+  play() {
+    if (this.time >= this.duration) this.time = 0
+    this.playing = true
+  }
+  advance(delta: number) {
+    if (!this.playing) return
+    const t = this.time + Math.max(0, delta) * this.rate
+    if (t >= this.duration && !this.loop) this.playing = false
+    this.seek(this.loop ? t % this.duration : t)
+  }
 }
 export class FlyCamera {
- private focus:number
- yaw:number
- pitch:number
- eye:Vec3
- fov:number
- constructor(pose:Pose){
-   this.eye=[...pose.eye];this.fov=pose.fov
-   const [x,y,z]=pose.target.map((a,i)=>a-this.eye[i])
-   this.focus=Math.hypot(x,y,z)
-   this.yaw=Math.atan2(x,-z);this.pitch=Math.atan2(y,Math.hypot(x,z))
- }
- look(x:number,y:number){this.yaw+=x*.003;this.pitch=clamp(this.pitch-y*.003,-1.56,1.56)}
- move(forward:number,right:number,up:number,distance:number){
-  const d=distance/Math.max(1,Math.hypot(forward,right,up))
-  const s=Math.sin(this.yaw),c=Math.cos(this.yaw),h=Math.cos(this.pitch)
-  this.eye[0]+=d*(s*h*forward+c*right)
-  this.eye[1]+=d*(Math.sin(this.pitch)*forward+up)
-  this.eye[2]+=d*(-c*h*forward+s*right)
- }
- pose():Pose{
-  const [x,y,z]=this.eye,h=Math.cos(this.pitch)*this.focus
-  return {eye:[x,y,z],target:[x+Math.sin(this.yaw)*h,y+Math.sin(this.pitch)*this.focus,z-Math.cos(this.yaw)*h],fov:this.fov}
- }
+  private focus: number
+  yaw: number
+  pitch: number
+  eye: Vec3
+  fov: number
+  constructor(pose: Pose) {
+    this.eye = [...pose.eye]
+    this.fov = pose.fov
+    const [x, y, z] = pose.target.map((a, i) => a - this.eye[i])
+    this.focus = Math.hypot(x, y, z)
+    this.yaw = Math.atan2(x, -z)
+    this.pitch = Math.atan2(y, Math.hypot(x, z))
+  }
+  look(x: number, y: number) {
+    this.yaw += x * 0.003
+    this.pitch = clamp(this.pitch - y * 0.003, -1.56, 1.56)
+  }
+  move(forward: number, right: number, up: number, distance: number) {
+    const d = distance / Math.max(1, Math.hypot(forward, right, up))
+    const s = Math.sin(this.yaw),
+      c = Math.cos(this.yaw),
+      h = Math.cos(this.pitch)
+    this.eye[0] += d * (s * h * forward + c * right)
+    this.eye[1] += d * (Math.sin(this.pitch) * forward + up)
+    this.eye[2] += d * (-c * h * forward + s * right)
+  }
+  pose(): Pose {
+    const [x, y, z] = this.eye,
+      h = Math.cos(this.pitch) * this.focus
+    return {
+      eye: [x, y, z],
+      target: [
+        x + Math.sin(this.yaw) * h,
+        y + Math.sin(this.pitch) * this.focus,
+        z - Math.cos(this.yaw) * h,
+      ],
+      fov: this.fov,
+    }
+  }
 }

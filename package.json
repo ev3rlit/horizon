@@ -11,7 +11,7 @@
     "check": "tsc --noEmit",
     "build": "npm run check && vite build && npm run build:core",
     "smoke": "node tests/smoke.mjs",
-    "format": "prettier --write src tests desktop worlds",
+    "format": "prettier --write src tests desktop worlds scripts examples vite.config.ts tsconfig*.json",
     "bench": "node tests/bench.mjs",
     "build:core": "tsc -p tsconfig.core.json",
     "sample": "npm run build:core && node examples/headless.mjs",
@@ -19,7 +19,8 @@
     "schema": "npm run build:core && node scripts/schema.mjs",
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",
-    "smoke:asar": "node tests/smoke.mjs --asar"
+    "smoke:asar": "node tests/smoke.mjs --asar",
+    "reel": "node tests/reel.mjs && ffmpeg -loglevel error -y -framerate 24 -i artifacts/reel/%04d.jpg -frames:v 288 -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -movflags +faststart artifacts/astra-v0.1.mp4"
   },
   "repository": {
     "type": "git",

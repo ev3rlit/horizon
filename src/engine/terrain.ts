@@ -1,89 +1,111 @@
-import {mix, smooth} from './time.js'
-import type {World} from './world.js'
+import { mix, smooth } from './time.js'
+import type { World } from './world.js'
 
-export function hash(x:number,z:number,seed:number){
-  let v=Math.imul(x,0x1f1f1f1f)^Math.imul(z,0x6c8e9cf5)^seed
-  v=Math.imul(v^(v>>>16),0x7feb352d)
-  v=Math.imul(v^(v>>>15),0x846ca68b)
-  return ((v^(v>>>16))>>>0)/4294967296
+export function hash(x: number, z: number, seed: number) {
+  let v = Math.imul(x, 0x1f1f1f1f) ^ Math.imul(z, 0x6c8e9cf5) ^ seed
+  v = Math.imul(v ^ (v >>> 16), 0x7feb352d)
+  v = Math.imul(v ^ (v >>> 15), 0x846ca68b)
+  return ((v ^ (v >>> 16)) >>> 0) / 4294967296
 }
 
-export function noise(x:number,z:number,seed:number,mask=-1){
-  const i=Math.floor(x),j=Math.floor(z)
-  const u=smooth(0,1,x-i),v=smooth(0,1,z-j)
-  const a=hash(i&mask,j&mask,seed),b=hash((i+1)&mask,j&mask,seed)
-  const c=hash(i&mask,(j+1)&mask,seed),d=hash((i+1)&mask,(j+1)&mask,seed)
-  return mix(mix(a,b,u),mix(c,d,u),v)
+export function noise(x: number, z: number, seed: number, mask = -1) {
+  const i = Math.floor(x),
+    j = Math.floor(z)
+  const u = smooth(0, 1, x - i),
+    v = smooth(0, 1, z - j)
+  const a = hash(i & mask, j & mask, seed),
+    b = hash((i + 1) & mask, j & mask, seed)
+  const c = hash(i & mask, (j + 1) & mask, seed),
+    d = hash((i + 1) & mask, (j + 1) & mask, seed)
+  return mix(mix(a, b, u), mix(c, d, u), v)
 }
 
-export function heightAt(world:World,x:number,z:number,spacing=1){
- const {seed,terrain:{profile,frequency,relief,valley}}=world
- const u=x/frequency,v=z/frequency
- const warp=noise(u*.86+11,v*.86,seed)-.5
- const width=Math.abs(x+valley*warp*.72)
- const side=smooth(.58,2.1,width/valley)
- const end=smooth(4600,9500,-z)
- const mountain=Math.max(side,end)
- let r=u+.39*warp,s=v+.37*noise(u,v,seed+3)
- let sum=0,weight=1,amplitude=.54
- for(let k=0;k<10 && frequency/(2**k)>spacing*.75;k++){
-  const ridge=1-Math.abs(2*noise(r,s,seed+101*k)-1)
-  sum+=amplitude*ridge*ridge*weight
-  weight=.42+.58*ridge
-  amplitude*=.51
-  const next=1.64*r+1.27*s
-  s=1.64*s-1.27*r
-  r=next
- }
- if(profile==='alpine'){
-  return relief*(mountain*(.16+sum*1.2)+.081*sum-.043)
- }
- const plateau=noise(u*1.31+warp*.45,v*1.31,seed+57)+sum*.17
- const cliff=smooth(.50,.59,plateau)*.41+smooth(.64,.7,plateau)*.28
- return relief*(mountain*(.12+cliff+sum*.36)+.074*sum+.019*Math.sin(v*5+warp*4))
+export function heightAt(world: World, x: number, z: number, spacing = 1) {
+  const {
+    seed,
+    terrain: { profile, frequency, relief, valley },
+  } = world
+  const u = x / frequency,
+    v = z / frequency
+  const warp = noise(u * 0.86 + 11, v * 0.86, seed) - 0.5
+  const width = Math.abs(x + valley * warp * 0.72)
+  const side = smooth(0.58, 2.1, width / valley)
+  const end = smooth(4600, 9500, -z)
+  const mountain = Math.max(side, end)
+  let r = u + 0.39 * warp,
+    s = v + 0.37 * noise(u, v, seed + 3)
+  let sum = 0,
+    weight = 1,
+    amplitude = 0.54
+  for (let k = 0; k < 10 && frequency / 2 ** k > spacing * 0.75; k++) {
+    const ridge = 1 - Math.abs(2 * noise(r, s, seed + 101 * k) - 1)
+    sum += amplitude * ridge * ridge * weight
+    weight = 0.42 + 0.58 * ridge
+    amplitude *= 0.51
+    const next = 1.64 * r + 1.27 * s
+    s = 1.64 * s - 1.27 * r
+    r = next
+  }
+  if (profile === 'alpine') {
+    return relief * (mountain * (0.16 + sum * 1.2) + 0.081 * sum - 0.043)
+  }
+  const plateau = noise(u * 1.31 + warp * 0.45, v * 1.31, seed + 57) + sum * 0.17
+  const cliff = smooth(0.5, 0.59, plateau) * 0.41 + smooth(0.64, 0.7, plateau) * 0.28
+  return (
+    relief * (mountain * (0.12 + cliff + sum * 0.36) + 0.074 * sum + 0.019 * Math.sin(v * 5 + warp * 4))
+  )
 }
 
 // Continuous change in cell size concentrates vertices around the survey area.
-export function terrainMesh(world:World,cells=384){
- const row=cells+1,positions=new Float32Array(row*row*3),indices=new Uint32Array(cells*cells*6)
- const axis=(i:number)=>{
-  const a=i*2/cells-1
-  return 3200*a+12800*a**5
- }
- let p=0,j=0
- for(let iz=0;iz<=cells;iz++){
-  const z=axis(iz)
-  for(let ix=0;ix<=cells;ix++){
-   const x=axis(ix)
-   const spacing=Math.max(axis(ix+.5)-axis(ix-.5),axis(iz+.5)-axis(iz-.5))
-   positions[p++]=x
-   positions[p++]=heightAt(world,x,z,spacing)
-   positions[p++]=z
-   if(ix<cells && iz<cells){
-    const a=iz*row+ix
-    indices[j++]=a;indices[j++]=a+row;indices[j++]=a+1
-    indices[j++]=a+1;indices[j++]=a+row;indices[j++]=a+row+1
-   }
+export function terrainMesh(world: World, cells = 384) {
+  const row = cells + 1,
+    positions = new Float32Array(row * row * 3),
+    indices = new Uint32Array(cells * cells * 6)
+  const axis = (i: number) => {
+    const a = (i * 2) / cells - 1
+    return 3200 * a + 12800 * a ** 5
   }
- }
- return {positions,indices}
+  let p = 0,
+    j = 0
+  for (let iz = 0; iz <= cells; iz++) {
+    const z = axis(iz)
+    for (let ix = 0; ix <= cells; ix++) {
+      const x = axis(ix)
+      const spacing = Math.max(axis(ix + 0.5) - axis(ix - 0.5), axis(iz + 0.5) - axis(iz - 0.5))
+      positions[p++] = x
+      positions[p++] = heightAt(world, x, z, spacing)
+      positions[p++] = z
+      if (ix < cells && iz < cells) {
+        const a = iz * row + ix
+        indices[j++] = a
+        indices[j++] = a + row
+        indices[j++] = a + 1
+        indices[j++] = a + 1
+        indices[j++] = a + row
+        indices[j++] = a + row + 1
+      }
+    }
+  }
+  return { positions, indices }
 }
 
 // Periodic, linear data. R stores a fractal field, GB two independent noise bands.
-export function noiseTile(seed:number,size=512){
- const texels=new Uint8Array(size*size*4)
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const i=(x+y*size)*4
-  let sum=0,w=.46
-  for(let j=0;j<6;j++){
-   const n=8<<j
-   sum+=w*noise(x*n/size,y*n/size,seed+j,n-1)
-   w*=.55
-  }
-  texels[i]=Math.round(255*sum)
-  texels[i+1]=255*noise(x*128/size,y*128/size,seed+8,127)
-  texels[i+2]=255*noise(x*128/size,y*128/size,seed+9,127)
-  texels[i+3]=255
- }
- return texels
+export function noiseTile(seed: number, size = 512) {
+  const texels = new Uint8Array(size * size * 4)
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const i = (x + y * size) * 4
+      let sum = 0,
+        w = 0.46
+      for (let j = 0; j < 6; j++) {
+        const n = 8 << j
+        sum += w * noise((x * n) / size, (y * n) / size, seed + j, n - 1)
+        w *= 0.55
+      }
+      texels[i] = Math.round(255 * sum)
+      texels[i + 1] = 255 * noise((x * 128) / size, (y * 128) / size, seed + 8, 127)
+      texels[i + 2] = 255 * noise((x * 128) / size, (y * 128) / size, seed + 9, 127)
+      texels[i + 3] = 255
+    }
+  return texels
 }

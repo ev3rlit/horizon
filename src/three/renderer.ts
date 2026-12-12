@@ -1,130 +1,162 @@
-import {bloom} from 'three/addons/tsl/display/BloomNode.js'
-import {pass} from 'three/tsl'
-import {rasterSize} from '../engine/policy'
+import { bloom } from 'three/addons/tsl/display/BloomNode.js'
+import { pass } from 'three/tsl'
+import { rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
-import type {Renderer,Stage} from '../engine/runtime'
-import type {World} from '../engine/world'
-import type {Geometry} from '../engine/compile'
-import {shading} from './shading'
+import type { Renderer, Stage } from '../engine/runtime'
+import type { World } from '../engine/world'
+import type { Geometry } from '../engine/compile'
+import { shading } from './shading'
 
-let makeMaterials=shading
-export const shaderUpdates=new EventTarget()
-if(import.meta.hot)import.meta.hot.accept('./shading',next=>{
- if(next){
-  makeMaterials=next.shading
-  shaderUpdates.dispatchEvent(new Event('update'))
- }
-})
-
-export class ThreeRenderer implements Renderer{
- private width=1
- private height=1
- private scale=1
- private constructor(private gpu:T.WebGPURenderer){}
- static async create(canvas:HTMLCanvasElement,forceWebGL=false){
-  const gpu=new T.WebGPURenderer({canvas,forceWebGL,antialias:true})
-  await gpu.init()
-  gpu.toneMapping=T.ACESFilmicToneMapping
-  gpu.shadowMap.enabled=true
-  gpu.shadowMap.type=T.PCFShadowMap
-  return new ThreeRenderer(gpu)
- }
- get backend(){return this.gpu.coordinateSystem===T.WebGPUCoordinateSystem?'WebGPU':'WebGL 2'}
- get stats(){
-  const {render,memory}=this.gpu.info
-  return {calls:render.drawCalls,triangles:render.triangles,textures:memory.textures,geometries:memory.geometries}
- }
- resize(w:number,h:number){
-  this.width=Math.max(1,w);this.height=Math.max(1,h)
-  const [x,y]=rasterSize(this.width,this.height,this.scale,8192)
-  this.gpu.setSize(x,y,false)
- }
- prepare(world:World,data:Geometry):Stage{
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.8,60000)
-  const light=new T.DirectionalLight()
-  scene.add(light,light.target)
-  light.castShadow=true
-  light.shadow.mapSize.set(2048,2048)
-  Object.assign(light.shadow.camera,{left:-4200,right:4200,top:4200,bottom:-4200,near:10,far:32000})
-  light.shadow.camera.updateProjectionMatrix()
-  light.shadow.bias=-.00015
-  light.shadow.normalBias=3
-  light.shadow.autoUpdate=false
-  const noise=new T.DataTexture(data.noise,512,512)
-  noise.wrapS=noise.wrapT=T.RepeatWrapping
-  noise.magFilter=T.LinearFilter;noise.minFilter=T.LinearMipmapLinearFilter
-  noise.generateMipmaps=true;noise.needsUpdate=true
-  const materials=makeMaterials(world,noise,light)
-  const terrain=new T.BufferGeometry()
-  terrain.setAttribute('position',new T.BufferAttribute(data.terrain.positions,3))
-  terrain.setIndex(new T.BufferAttribute(data.terrain.indices,1))
-  terrain.computeVertexNormals()
-  const land=new T.Mesh(terrain,materials.land())
-  land.material.shadowSide=T.DoubleSide;land.castShadow=land.receiveShadow=true
-  scene.add(land)
-  const dome=new T.Mesh(new T.SphereGeometry(43000,48,32),materials.dome())
-  dome.renderOrder=10
-  scene.add(dome)
-  if(world.water && materials.mirror){
-   const water=new T.Mesh(new T.PlaneGeometry(32000,32000),materials.water())
-   water.position.y=world.water.level;water.rotation.x=-Math.PI/2
-   scene.add(water)
-   water.add(materials.mirror.target)
-  }
-  const cube=new T.BoxGeometry()
-  const matrix=new T.Matrix4()
-  for(const finish of ['alloy','trim','signal'] as const){
-   const sections=data.sections.filter(s=>s.finish===finish)
-   if(!sections.length)continue
-   const mat=finish==='signal'?materials.signal():materials.metal(world.architecture[finish])
-   const mesh=new T.InstancedMesh(cube,mat,sections.length)
-   mesh.castShadow=mesh.receiveShadow=finish!=='signal'
-   sections.forEach(({x,y,z,center:c},i)=>{
-    matrix.set(x[0],y[0],z[0],c[0],x[1],y[1],z[1],c[1],x[2],y[2],z[2],c[2],0,0,0,1)
-    mesh.setMatrixAt(i,matrix)
-   })
-   scene.add(mesh)
-  }
-  const scenePass=pass(scene,camera)
-  const hdr=scenePass.getTextureNode('output')
-  const glow=bloom(hdr,.2,.5,.96)
-  const pipeline=new T.RenderPipeline(this.gpu,hdr.add(glow))
-  const direction=new T.Vector3()
-  return {
-   draw:(frame)=>{
-    const {pose,render}=frame
-    if(render.resolution!==this.scale){this.scale=render.resolution;this.resize(this.width,this.height)}
-    camera.aspect=this.width/this.height;camera.fov=pose.fov
-    camera.updateProjectionMatrix()
-    camera.position.set(...pose.eye);camera.lookAt(...pose.target)
-    dome.position.copy(camera.position)
-    if(!direction.equals(new T.Vector3(...frame.sun))){
-     direction.set(...frame.sun)
-     light.position.copy(direction).multiplyScalar(15000)
-     light.shadow.needsUpdate=true
+let makeMaterials = shading
+export const shaderUpdates = new EventTarget()
+if (import.meta.hot)
+  import.meta.hot.accept('./shading', (next) => {
+    if (next) {
+      makeMaterials = next.shading
+      shaderUpdates.dispatchEvent(new Event('update'))
     }
-    materials.update(frame)
-    this.gpu.toneMappingExposure=render.exposure
-    if(render.bloom>0){
-     glow.strength.value=render.bloom
-     pipeline.render()
-    }else this.gpu.render(scene,camera)
-   },
-   dispose(){
-    pipeline.dispose();glow.dispose();scenePass.dispose()
-    const geometries=new Set<T.BufferGeometry>([cube])
-    scene.traverse(obj=>{
-     if(obj instanceof T.Mesh){
-      geometries.add(obj.geometry)
-      obj.material.dispose()
-      if(obj instanceof T.InstancedMesh)obj.dispose()
-     }
-    })
-    geometries.forEach(g=>g.dispose())
-    materials.dispose();light.dispose();noise.dispose()
-    scene.clear()
-   }
+  })
+
+export class ThreeRenderer implements Renderer {
+  private width = 1
+  private height = 1
+  private scale = 1
+  private constructor(private gpu: T.WebGPURenderer) {}
+  static async create(canvas: HTMLCanvasElement, forceWebGL = false) {
+    const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true })
+    await gpu.init()
+    gpu.toneMapping = T.ACESFilmicToneMapping
+    gpu.shadowMap.enabled = true
+    gpu.shadowMap.type = T.PCFShadowMap
+    return new ThreeRenderer(gpu)
   }
- }
- dispose(){this.gpu.dispose()}
+  get backend() {
+    return this.gpu.coordinateSystem === T.WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'
+  }
+  get stats() {
+    const { render, memory } = this.gpu.info
+    return {
+      calls: render.drawCalls,
+      triangles: render.triangles,
+      textures: memory.textures,
+      geometries: memory.geometries,
+    }
+  }
+  resize(w: number, h: number) {
+    this.width = Math.max(1, w)
+    this.height = Math.max(1, h)
+    const [x, y] = rasterSize(this.width, this.height, this.scale, 8192)
+    this.gpu.setSize(x, y, false)
+  }
+  prepare(world: World, data: Geometry): Stage {
+    const scene = new T.Scene(),
+      camera = new T.PerspectiveCamera(50, 1, 0.8, 60000)
+    const light = new T.DirectionalLight()
+    scene.add(light, light.target)
+    light.castShadow = true
+    light.shadow.mapSize.set(2048, 2048)
+    Object.assign(light.shadow.camera, {
+      left: -4200,
+      right: 4200,
+      top: 4200,
+      bottom: -4200,
+      near: 10,
+      far: 32000,
+    })
+    light.shadow.camera.updateProjectionMatrix()
+    light.shadow.bias = -0.00015
+    light.shadow.normalBias = 3
+    light.shadow.autoUpdate = false
+    const noise = new T.DataTexture(data.noise, 512, 512)
+    noise.wrapS = noise.wrapT = T.RepeatWrapping
+    noise.magFilter = T.LinearFilter
+    noise.minFilter = T.LinearMipmapLinearFilter
+    noise.generateMipmaps = true
+    noise.needsUpdate = true
+    const materials = makeMaterials(world, noise, light)
+    const terrain = new T.BufferGeometry()
+    terrain.setAttribute('position', new T.BufferAttribute(data.terrain.positions, 3))
+    terrain.setIndex(new T.BufferAttribute(data.terrain.indices, 1))
+    terrain.computeVertexNormals()
+    const land = new T.Mesh(terrain, materials.land())
+    land.material.shadowSide = T.DoubleSide
+    land.castShadow = land.receiveShadow = true
+    scene.add(land)
+    const dome = new T.Mesh(new T.SphereGeometry(43000, 48, 32), materials.dome())
+    dome.renderOrder = 10
+    scene.add(dome)
+    if (world.water && materials.mirror) {
+      const water = new T.Mesh(new T.PlaneGeometry(32000, 32000), materials.water())
+      water.position.y = world.water.level
+      water.rotation.x = -Math.PI / 2
+      scene.add(water)
+      water.add(materials.mirror.target)
+    }
+    const cube = new T.BoxGeometry()
+    const matrix = new T.Matrix4()
+    for (const finish of ['alloy', 'trim', 'signal'] as const) {
+      const sections = data.sections.filter((s) => s.finish === finish)
+      if (!sections.length) continue
+      const mat = finish === 'signal' ? materials.signal() : materials.metal(world.architecture[finish])
+      const mesh = new T.InstancedMesh(cube, mat, sections.length)
+      mesh.castShadow = mesh.receiveShadow = finish !== 'signal'
+      sections.forEach(({ x, y, z, center: c }, i) => {
+        matrix.set(x[0], y[0], z[0], c[0], x[1], y[1], z[1], c[1], x[2], y[2], z[2], c[2], 0, 0, 0, 1)
+        mesh.setMatrixAt(i, matrix)
+      })
+      scene.add(mesh)
+    }
+    const scenePass = pass(scene, camera)
+    const hdr = scenePass.getTextureNode('output')
+    const glow = bloom(hdr, 0.2, 0.5, 0.96)
+    const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
+    const direction = new T.Vector3()
+    return {
+      draw: (frame) => {
+        const { pose, render } = frame
+        if (render.resolution !== this.scale) {
+          this.scale = render.resolution
+          this.resize(this.width, this.height)
+        }
+        camera.aspect = this.width / this.height
+        camera.fov = pose.fov
+        camera.updateProjectionMatrix()
+        camera.position.set(...pose.eye)
+        camera.lookAt(...pose.target)
+        dome.position.copy(camera.position)
+        if (!direction.equals(new T.Vector3(...frame.sun))) {
+          direction.set(...frame.sun)
+          light.position.copy(direction).multiplyScalar(15000)
+          light.shadow.needsUpdate = true
+        }
+        materials.update(frame)
+        this.gpu.toneMappingExposure = render.exposure
+        if (render.bloom > 0) {
+          glow.strength.value = render.bloom
+          pipeline.render()
+        } else this.gpu.render(scene, camera)
+      },
+      dispose() {
+        pipeline.dispose()
+        glow.dispose()
+        scenePass.dispose()
+        const geometries = new Set<T.BufferGeometry>([cube])
+        scene.traverse((obj) => {
+          if (obj instanceof T.Mesh) {
+            geometries.add(obj.geometry)
+            obj.material.dispose()
+            if (obj instanceof T.InstancedMesh) obj.dispose()
+          }
+        })
+        geometries.forEach((g) => g.dispose())
+        materials.dispose()
+        light.dispose()
+        noise.dispose()
+        scene.clear()
+      },
+    }
+  }
+  dispose() {
+    this.gpu.dispose()
+  }
 }
