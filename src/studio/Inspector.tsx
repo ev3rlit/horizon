@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
-import { timecode, fps } from '../engine/shot'
+import { timecode } from '../engine/shot'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 
@@ -529,7 +529,7 @@ export function FrameInput({ s }: { s: Studio }) {
       name="프레임"
       id="frame-number"
       value={s.frameNumber}
-      range={{ min: 0, max: Math.round(s.engine.clock.duration * fps), step: 1, whole: true }}
+      range={{ min: 0, max: s.lastFrame, step: 1, whole: true }}
       set={(v) => s.seekFrame(v)}
     />
   )

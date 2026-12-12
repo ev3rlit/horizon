@@ -89,6 +89,7 @@ await browserTest(async (browser, url) => {
   const { device, initMs } = await page.evaluate(async ({ width, height, gl, reversed }) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/runtime.ts')
+    const { frameIndex } = await import('/src/engine/shot.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/src/host/catalog.ts')
     const canvas = document.querySelector('canvas')
@@ -108,7 +109,7 @@ await browserTest(async (browser, url) => {
       window.density = { rocks: data.rocks.length, sections: data.sections.length }
       return data
     })
-    Object.assign(window, { canvas, renderer, runtime, catalog })
+    Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex })
     return { device: renderer.device, initMs: performance.now() - start }
   }, options)
   if (env.NATIVE_GPU === '1') {
@@ -145,7 +146,7 @@ await browserTest(async (browser, url) => {
       const result = await page.evaluate(
         async ({ id, variant, frames, warmup, queryCount, first, stride }) => {
           const w = JSON.parse(catalog[id + '.json'])
-          if (first + (frames - 1) * stride > Math.round(w.camera.at(-1).at * 24))
+          if (first + (frames - 1) * stride > frameIndex(w.camera.at(-1).at))
             throw Error('카메라 경로보다 긴 프로파일입니다.')
           const pass = {
             'air-off': 'atmosphere',

@@ -1,5 +1,5 @@
 import { limits, type Range } from './limits.js'
-import { fps } from './shot.js'
+import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
 
@@ -163,7 +163,7 @@ export const worldSchema = z
     })
     w.bookmarks?.forEach((mark, i) => {
       check(mark.id, ['bookmarks', i, 'id'])
-      if (mark.frame > Math.round((w.camera.at(-1)?.at ?? 0) * fps))
+      if (mark.frame > frameIndex(w.camera.at(-1)?.at ?? 0))
         ctx.addIssue({
           code: 'custom',
           path: ['bookmarks', i, 'frame'],

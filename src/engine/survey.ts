@@ -1,5 +1,6 @@
 import { surfaceAt } from './rocks.js'
-import { fps, cameraAt } from './time.js'
+import { cameraAt } from './time.js'
+import { fps, frameIndex } from './shot.js'
 import type { Geometry } from './compile.js'
 import type { World } from './world.js'
 
@@ -11,7 +12,7 @@ type LowPoint = { frame: number; meters: number; surface: 'terrain' | 'water' }
 export function surveyCamera(world: World, terrain: Pick<Geometry['terrain'], 'positions'>) {
   const { positions } = terrain
   const end = world.camera.at(-1)!.at
-  const frames = Math.round(end * fps) + 1
+  const frames = frameIndex(end) + 1
   let minimum: LowPoint | null = null
   let outside: Issue | null = null
   let submerged: Issue | null = null

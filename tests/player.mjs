@@ -8,6 +8,9 @@ await mkdir(output, { recursive: true })
 const doc = JSON.parse(await readFile('worlds/01-boreal.json', 'utf8'))
 doc.name = '외부 테스트'
 doc.seed++
+// End at 720.72 ticks. The final timecode, Studio and Player should all
+// admit frame 721, clamped to the final fractional key.
+doc.camera.at(-1).at = 30.03
 Object.assign(doc.render, { terrainCells: 128, resolution: 0.5, bloom: 0 })
 const path = resolve(output, '추가 월드.json')
 await writeFile(path, JSON.stringify(doc))
@@ -68,6 +71,12 @@ try {
   }, path)
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+o' : 'Control+o')
   await ready(doc.name)
+  await page.keyboard.press('j')
+  const last = page.locator('form input')
+  assert.equal(await last.getAttribute('max'), '721', 'Player and Studio disagree on the final frame')
+  await last.fill('721')
+  await page.keyboard.press('Enter')
+  await hud.filter({ hasText: '#721' }).waitFor()
   await page
     .locator('#open')
     .setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{}') })

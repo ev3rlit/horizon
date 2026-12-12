@@ -141,7 +141,7 @@ class Player extends Viewport {
       case 'KeyJ':
         this.engine.clock.playing = false
         frame.value = String(this.frameNumber)
-        frame.max = String(Math.floor(24 * this.engine.clock.duration))
+        frame.max = String(this.lastFrame)
         form.hidden = false
         frame.select()
         break

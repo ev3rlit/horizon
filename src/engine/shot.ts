@@ -2,8 +2,13 @@ import type { World, Pose } from './world.js'
 import { clamp, fps } from './time.js'
 
 export { fps }
+// Authoring tools use the nearest 24 Hz sample, including fractional
+// endpoints. Evaluation clamps a final rounded-up sample to the last key.
+export function frameIndex(seconds: number) {
+  return Math.round(seconds * fps)
+}
 export function timecode(time: number) {
-  const frames = Math.round(time * fps)
+  const frames = frameIndex(time)
   return [Math.floor(frames / (60 * fps)), Math.floor(frames / fps) % 60, frames % fps]
     .map((n) => String(n).padStart(2, '0'))
     .join(':')
@@ -22,7 +27,7 @@ export function setKey(track: World['camera'], seconds: number, pose: Pose) {
   )
     throw new Error('렌즈 또는 초점 위치를 확인하세요.')
   const end = track.at(-1)!.at
-  const at = clamp(Math.round(seconds * fps) / fps, 0, end)
+  const at = clamp(frameIndex(seconds) / fps, 0, end)
   const nearest = track.findIndex((k) => Math.abs(k.at - at) < 0.5 / fps)
   const key = { ...structuredClone(pose), at: nearest < 0 ? at : track[nearest].at }
   if (nearest >= 0) track[nearest] = key

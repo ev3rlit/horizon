@@ -6,6 +6,8 @@ import {
   horizontalFov,
   verticalFov,
   frameTime,
+  frameIndex,
+  timecode,
   parseWorld,
   Transport,
 } from '../src/engine/index'
@@ -68,4 +70,23 @@ test('Eight-kilometer render cells bound eye magnitude without accumulating drif
     assert.ok(Math.abs(x - origin) <= span)
     assert.ok(Math.abs(Math.fround(x - origin) + origin - x) <= 0.00013)
   }
+})
+
+test('A fractional endpoint uses the same final frame for timecode, bookmarks and evaluation', () => {
+  const doc = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const last = doc.camera.at(-1)
+  last.at = 30.03
+  const index = frameIndex(last.at)
+  assert.equal(index, 721)
+  assert.equal(timecode(last.at), '00:30:01')
+  doc.bookmarks = [
+    { id: 'end', label: '마지막', eye: last.eye, target: last.target, fov: last.fov, frame: index },
+  ]
+  const world = parseWorld(JSON.stringify(doc))
+  const frame = evaluate(world, frameTime(index))
+  assert.equal(frame.t, 30.03)
+  assert.deepEqual(frame.pose.eye, last.eye)
+  doc.bookmarks[0].frame++
+  assert.throws(() => parseWorld(JSON.stringify(doc)), /bookmarks.0.frame/)
+  assert.equal(frameIndex(30.01), 720)
 })

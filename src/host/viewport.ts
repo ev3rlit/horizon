@@ -2,7 +2,7 @@ import './viewport.css'
 import { launch } from './platform'
 import { Runtime } from '../engine/runtime'
 import { clamp, evaluate } from '../engine/time'
-import { fps, frameTime } from '../engine/shot'
+import { frameIndex, frameTime } from '../engine/shot'
 import type { ThreeRenderer } from '../three/renderer'
 import { generate } from './worker'
 import { download } from './download'
@@ -128,7 +128,10 @@ export class Viewport {
     }
   }
   get frameNumber() {
-    return Math.round(this.engine.clock.time * fps)
+    return frameIndex(this.engine.clock.time)
+  }
+  get lastFrame() {
+    return frameIndex(this.engine.clock.duration)
   }
   seekFrame(index: number) {
     this.seek(frameTime(index))
