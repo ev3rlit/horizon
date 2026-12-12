@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="546" viewBox="0 0 960 546" role="img" aria-labelledby="title desc">
+<title id="title">4× MSAA | 풀잎의 가장자리</title>
+<desc id="desc">SwiftShader 표본 위치를 화면 왼쪽 위가 원점인 좌표계에서 비교한다. 같은 띠가 WebGL 2의 표본 0개와 WebGPU의 표본 2개를 덮는다.</desc>
+<style>
+text { font-family: 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif; fill:#e7edea }
+.mark { font: 600 15px 'DejaVu Sans Mono', monospace; fill:#b4c2cd; letter-spacing:1px }
+.number { font: 600 19px 'DejaVu Sans Mono', monospace; fill: #fab86a }
+</style>
+<rect width="960" height="546" fill="#12171c"/>
+<text x="42" y="44" font-size="23" font-weight="700">4× MSAA　한 픽셀에 걸친 풀잎</text>
+<text x="915" y="43" text-anchor="end" class="mark">ASTRA　/　SWIFTSHADER</text>
+<path d="M42 67H918" stroke="#38454d"/>
+<g transform="translate(82,134)">
+<text x="0" y="-23" font-size="20" font-weight="600">WebGL 2</text>
+<text x="336" y="-23" class="number" text-anchor="end">0 / 4　0%</text>
+<rect width="336" height="336" fill="#1c262f" stroke="#73838e"/>
+<path d="M0 0 L84 0 L336 126 L336 168 Z" fill="#c49957" opacity=".74"/>
+<path d="M0 0 L336 168 M84 0 L336 126" stroke="#fec375" stroke-width="1.5"/>
+<path d="M42 0v336M0 42h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M84 0v336M0 84h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M126 0v336M0 126h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M168 0v336M0 168h336" stroke="#8a9498" stroke-opacity=".53" />
+<path d="M210 0v336M0 210h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M252 0v336M0 252h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M294 0v336M0 294h336" stroke="#5a6770" stroke-opacity=".53" />
+<circle cx="210" cy="42" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<circle cx="42" cy="126" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<circle cx="294" cy="210" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<circle cx="126" cy="294" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<text class="mark" x="-15" y="-4" text-anchor="end">0</text>
+<text class="mark" x="-15" y="339" text-anchor="end">1</text>
+<text class="mark" x="348" y="-4">1</text>
+</g>
+<g transform="translate(542,134)">
+<text x="0" y="-23" font-size="20" font-weight="600">WebGPU</text>
+<text x="336" y="-23" class="number" text-anchor="end">2 / 4　50%</text>
+<rect width="336" height="336" fill="#1c262f" stroke="#73838e"/>
+<path d="M0 0 L84 0 L336 126 L336 168 Z" fill="#c49957" opacity=".74"/>
+<path d="M0 0 L336 168 M84 0 L336 126" stroke="#fec375" stroke-width="1.5"/>
+<path d="M42 0v336M0 42h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M84 0v336M0 84h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M126 0v336M0 126h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M168 0v336M0 168h336" stroke="#8a9498" stroke-opacity=".53" />
+<path d="M210 0v336M0 210h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M252 0v336M0 252h336" stroke="#5a6770" stroke-opacity=".53" />
+<path d="M294 0v336M0 294h336" stroke="#5a6770" stroke-opacity=".53" />
+<circle cx="126" cy="42" r="8" stroke="#0e1419" stroke-width="3" fill="#fff6cf"/>
+<circle cx="294" cy="126" r="8" stroke="#0e1419" stroke-width="3" fill="#fff6cf"/>
+<circle cx="42" cy="210" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<circle cx="210" cy="294" r="8" stroke="#0e1419" stroke-width="3" fill="#93d3ed"/>
+<text class="mark" x="-15" y="-4" text-anchor="end">0</text>
+<text class="mark" x="-15" y="339" text-anchor="end">1</text>
+<text class="mark" x="348" y="-4">1</text>
+</g>
+<text x="480" y="516" text-anchor="middle" font-size="16">측정한 표본 위치 위에 같은 폭과 기울기의 띠를 놓은 예시입니다.　좌표는 왼쪽 위에서 시작합니다.</text>
+</svg>

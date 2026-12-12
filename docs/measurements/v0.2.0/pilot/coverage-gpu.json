@@ -1,0 +1,100 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "n": 64,
+  "rows": [
+    {
+      "samples": 0,
+      "total": 1,
+      "hits": [
+        {
+          "x": 0.53125,
+          "y": 0.53125,
+          "k": 1
+        }
+      ],
+      "type": "Uint16Array",
+      "length": 16384
+    },
+    {
+      "samples": 4,
+      "total": 4,
+      "hits": [
+        {
+          "x": 0.40625,
+          "y": 0.15625,
+          "k": 1
+        },
+        {
+          "x": 0.90625,
+          "y": 0.40625,
+          "k": 1
+        },
+        {
+          "x": 0.15625,
+          "y": 0.65625,
+          "k": 1
+        },
+        {
+          "x": 0.65625,
+          "y": 0.90625,
+          "k": 1
+        }
+      ],
+      "type": "Uint16Array",
+      "length": 16384
+    }
+  ],
+  "calibrated": [
+    {
+      "x": 0.375,
+      "y": 0.125,
+      "k": 1
+    },
+    {
+      "x": 0.875,
+      "y": 0.375,
+      "k": 1
+    },
+    {
+      "x": 0.125,
+      "y": 0.625,
+      "k": 1
+    },
+    {
+      "x": 0.625,
+      "y": 0.875,
+      "k": 1
+    }
+  ]
+}

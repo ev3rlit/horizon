@@ -66,6 +66,7 @@
     "study": "node tests/study.mjs && node scripts/study.mjs",
     "test:study": "npm run build:core && node tests/study-page.mjs",
     "bench:sky": "node tests/sky.mjs",
+    "bench:msaa": "node tests/coverage.mjs",
     "scout": "npm run build:core && node scripts/scout.mjs",
     "locations": "npm run build:core && node scripts/locations.mjs",
     "test:locations": "node tests/locations-page.mjs",
