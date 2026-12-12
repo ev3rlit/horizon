@@ -1,3 +1,4 @@
+import { surfaceAt } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { reference } from './policy.js'
@@ -35,10 +36,27 @@ export interface Renderer {
 }
 export type Compiler = (world: World, signal: AbortSignal, previous?: CompiledWorld) => Promise<Geometry>
 
+// A read-only query over the committed CPU triangles. Never recalculate
+// procedural heights from the current (possibly uncommitted) world draft.
+function inspect(terrain: Geometry['terrain'], level?: number) {
+  const bed = (x: number, z: number) => surfaceAt(terrain, x, z)
+  return Object.freeze({
+    bed,
+    level,
+    triangles: terrain.indices.length / 3,
+    floor: (x: number, z: number) => Math.max(bed(x, z), level ?? -Infinity),
+  })
+}
+export type TerrainView = ReturnType<typeof inspect>
+
 export class Runtime {
   private pending?: AbortController
   private stage?: Stage
   private committed?: CompiledWorld
+  private currentSurface?: TerrainView
+  get terrain() {
+    return this.currentSurface
+  }
   private checking = new Set<Promise<void>>()
   private closed = false
   private closing?: Promise<void>
@@ -89,7 +107,19 @@ export class Runtime {
       clock.rate = this.clock.rate
       if (preserve) clock.seek(this.clock.time)
       clock.playing = this.clock.playing
-      const manual = preserve ? this.manual : undefined
+      let manual = preserve ? this.manual : undefined
+      // A failed trial must leave both the old pose and height query alive.
+      const surface =
+        compiled &&
+        (compiled.data.terrain !== this.committed?.data.terrain ||
+          next.water?.level !== this.world?.water?.level)
+          ? inspect(compiled.data.terrain, next.water?.level)
+          : this.currentSurface
+      if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {
+        const aligned = new FlyCamera(manual.pose())
+        aligned.follow(surface.floor, manual.clearance)
+        manual = aligned
+      }
       try {
         stage.draw(evaluate(next, clock.time, manual?.pose()))
       } catch (error) {
@@ -100,6 +130,7 @@ export class Runtime {
       }
       edit?.commit()
       this.committed = compiled
+      this.currentSurface = surface
       const previous = this.stage
       this.stage = stage
       this.world = next
@@ -168,6 +199,27 @@ export class Runtime {
   draw(frame?: Frame) {
     if (this.world) this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose()))
   }
+  setTerrainFollow(active: boolean, clearance = 1.7) {
+    if (!this.currentSurface || !this.world || this.closed) return false
+    if (active) {
+      if (!Number.isFinite(clearance)) throw new RangeError('지표 위 높이를 확인하세요.')
+      this.setFly(true)
+      this.manual!.follow(this.currentSurface.floor, clearance)
+    } else this.manual?.follow()
+    return true
+  }
+  placeCamera(x: number, z: number, clearance = 1.7) {
+    if (!Number.isFinite(x) || !Number.isFinite(z) || Math.max(Math.abs(x), Math.abs(z)) > 16000)
+      throw new RangeError('지형 범위를 벗어났습니다.')
+    if (!this.currentSurface || !this.world || this.closed) return false
+    if (!Number.isFinite(clearance)) throw new RangeError('지표 위 높이를 확인하세요.')
+    this.setFly(true)
+    this.clock.playing = false
+    this.manual!.eye[0] = x
+    this.manual!.eye[2] = z
+    this.manual!.follow(this.currentSurface.floor, clearance)
+    return true
+  }
   setFly(active: boolean) {
     if (!active) this.manual = undefined
     else if (this.world && !this.manual)
@@ -180,6 +232,7 @@ export class Runtime {
     this.stage?.dispose()
     this.stage = undefined
     this.committed = undefined
+    this.currentSurface = undefined
     this.manual = undefined
     this.world = undefined
     this.clock.playing = false

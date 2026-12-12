@@ -68,10 +68,13 @@ for (const step of [
 const { binary } = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
 await run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
 await run('test:field', { ASTRA_EXECUTABLE: binary })
+await run('test:map', { ASTRA_EXECUTABLE: binary })
 if (native || software) {
   if (native) await run('smoke:gpu')
   for (const step of [
     'test:report',
+    'atlas',
+    'test:atlas',
     'test:hmr',
     'test:latency',
     'test:lifetime',
@@ -84,7 +87,12 @@ if (native || software) {
     await run(step)
 }
 if (native) {
-  await run('profile')
+  await run('profile', {
+    WORLDS: process.env.WORLDS ?? '00-rime,01-boreal,03-krossa,04-stokksnes',
+    CASES:
+      process.env.CASES ??
+      'base,half,volume-off,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192',
+  })
   const profile = JSON.parse(await readFile('artifacts/profile/results.json', 'utf8'))
   assert.equal(profile.device.api, 'WebGPU')
   if (mac) assert.match(profile.device.name, /apple/i, 'Apple GPU 여부를 진단값에서 확인할 수 없습니다.')

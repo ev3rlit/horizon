@@ -34,7 +34,7 @@ const studio = await desktop(
     const button = (name) => page.getByRole('button', { name, exact: true })
     const slider = (name) => page.getByRole('slider', { name, exact: true })
     page.setDefaultTimeout(90000)
-    await size(1392, 840)
+    await size(1152, 750)
     await page.waitForFunction(
       () => document.title.endsWith('Krossá Highlands') || !!document.querySelector('[role=alert]'),
     )
@@ -87,10 +87,13 @@ const studio = await desktop(
     await slider('방위각').fill('62')
     await page.getByLabel('사진 주제').selectOption('6')
     await loaded('mist-01')
+    await button('지표 추적').click()
+    assert.equal(await button('지표 추적').getAttribute('aria-pressed'), 'true')
     await button('사진과 시점 저장').click()
     await page.getByRole('option', { name: /MIST-01/ }).waitFor({ state: 'attached' })
     await page.getByLabel('사진과 연결한 시점').selectOption('braids')
     await loaded('river-01')
+    assert.equal(await button('지표 추적').getAttribute('aria-pressed'), 'false')
     await page.waitForFunction(() => document.querySelector('#frame-number').value === '480')
     await page.getByLabel('사진과 연결한 시점').selectOption('view-1')
     await loaded('mist-01')
@@ -98,6 +101,9 @@ const studio = await desktop(
     await page.screenshot({ path: out + '/compare.png' })
     await page.keyboard.press('Escape')
     await page.locator('.guide').waitFor({ state: 'detached' })
+    await button('속성 닫기').click()
+    await page.waitForFunction(() => document.querySelector('canvas').width === 1152)
+    const ground = await capture(out + '/ground-studio.png')
     await page.locator('canvas').focus()
     await page.keyboard.press('j')
     await page.waitForFunction(() => document.activeElement?.id === 'frame-number')
@@ -115,7 +121,14 @@ const studio = await desktop(
       [0.48, 0.91, 13, 62],
     )
     assert.deepEqual(doc.terrain.elevation, original.terrain.elevation)
-    const { eye, target, fov } = original.camera[0]
+    const { eye, target, fov } = doc.bookmarks.at(-1)
+    const startPose = original.camera[0]
+    assert.equal(eye[0], startPose.eye[0])
+    assert.equal(eye[2], startPose.eye[2])
+    assert.ok(eye[1] < startPose.eye[1] - 1)
+    assert.equal(fov, startPose.fov)
+    for (let k = 0; k < 3; k++)
+      assert.ok(Math.abs(target[k] - eye[k] - startPose.target[k] + startPose.eye[k]) < 1e-6)
     assert.deepEqual(doc.bookmarks.at(-1), {
       eye,
       target,
@@ -133,22 +146,31 @@ const studio = await desktop(
       same: document.querySelector('canvas')?.isConnected,
     }))
     assert.deepEqual(state, { urls: [], same: true })
-    await button('속성 닫기').click()
     const reference = await capture(out + '/studio.png', true)
-    return { reference, overlay, firstCount }
+    return { reference, overlay, firstCount, ground }
   },
 )
 const player = await desktop(
-  ['--player', '--open=' + saved, '--frame=192'],
+  ['--player', '--open=' + saved, '--bookmark=view-1', '--gate'],
   async ({ page, capture, size }) => {
-    await size(1060, 630)
+    page.setDefaultTimeout(90000)
+    await size(1152, 750)
     await page.waitForFunction(
       () => document.title.endsWith('Krossá Highlands') || !document.querySelector('#error')?.hidden,
     )
     assert.equal(await page.locator('#error').innerText(), '')
     const urls = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name))
     assert.ok(!urls.some((url) => /FieldGuide|\/[a-z]+-\d\d-.*\.jpg$/.test(url)))
-    return capture(out + '/player.png', true)
+    await page.waitForFunction(() => document.querySelector('canvas').width === 1152)
+    const ground = await capture(out + '/ground-player.png')
+    await page.keyboard.press('i')
+    await page.locator('#hud').filter({ hasText: '#0' }).waitFor()
+    await page.keyboard.press('j')
+    await page.locator('form input').fill('192')
+    await page.keyboard.press('Enter')
+    await page.locator('#hud').filter({ hasText: '#192' }).waitFor()
+    const reference = await capture(out + '/player.png', true)
+    return { ground, reference }
   },
 )
 assert.equal(archive, digest(await readFile(asar)))
@@ -159,8 +181,9 @@ const result = {
   overlay: studio.overlay,
   frame: 192,
   studio: digest(studio.reference),
-  player: digest(player),
-  difference: compare(studio.reference, player),
+  player: digest(player.reference),
+  bookmark: compare(studio.ground, player.ground),
+  difference: compare(studio.reference, player.reference),
 }
 await writeFile(out + '/results.json', JSON.stringify(result, null, 2) + '\n')
 console.log(result)

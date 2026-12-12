@@ -34,7 +34,7 @@ export async function desktop(args, run) {
           setTimeout(() => resolve('timeout'), 60000).unref()
         })
       }, resolve(file))
-      await page.locator('canvas').focus()
+      await page.locator('canvas').first().focus()
       await page.keyboard.press(reference ? 'Shift+p' : 'p')
       assert.equal(await app.evaluate(() => globalThis.download), 'completed')
       return readFile(file)

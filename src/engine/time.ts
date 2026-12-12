@@ -82,6 +82,22 @@ export class Transport {
   }
 }
 export class FlyCamera {
+  private floor?: (x: number, z: number) => number
+  private offset = 1.7
+  get clearance() {
+    return this.floor ? this.offset : undefined
+  }
+  follow(floor?: (x: number, z: number) => number, clearance = 1.7) {
+    if (!Number.isFinite(clearance)) throw new RangeError('지표 위 높이를 확인하세요.')
+    this.floor = floor
+    if (floor) this.align(clearance)
+  }
+  private align(clearance: number) {
+    this.offset = clamp(clearance, 1, 4000)
+    this.eye[0] = clamp(this.eye[0], -16000, 16000)
+    this.eye[2] = clamp(this.eye[2], -16000, 16000)
+    this.eye[1] = this.floor!(this.eye[0], this.eye[2]) + this.offset
+  }
   private focus: number
   yaw: number
   pitch: number
@@ -103,10 +119,11 @@ export class FlyCamera {
     const d = distance / Math.max(1, Math.hypot(forward, right, up))
     const s = Math.sin(this.yaw),
       c = Math.cos(this.yaw),
-      h = Math.cos(this.pitch)
+      h = this.floor ? 1 : Math.cos(this.pitch)
     this.eye[0] += d * (s * h * forward + c * right)
-    this.eye[1] += d * (Math.sin(this.pitch) * forward + up)
     this.eye[2] += d * (-c * h * forward + s * right)
+    if (this.floor) this.align(this.offset + d * up)
+    else this.eye[1] += d * (Math.sin(this.pitch) * forward + up)
   }
   pose(): Pose {
     const [x, y, z] = this.eye,

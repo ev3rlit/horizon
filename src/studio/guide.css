@@ -150,24 +150,11 @@
   color: #b6c0c8;
   font-size: 11px;
 }
-.viewtools .guide-toggle[aria-pressed='true'] {
-  color: var(--accent);
-  background: #171a1ef2;
-}
 @media (max-height: 730px) {
   .guide:not(.wide) .guide-strip {
     display: none;
   }
 }
-@media (max-width: 880px) {
-  .guide-toggle strong {
-    display: none;
-  }
-}
-.guide-toggle strong {
-  font: inherit;
-}
-
 .guide-links {
   border-top: 1px solid var(--line);
   display: flex;

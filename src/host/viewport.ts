@@ -23,7 +23,18 @@ export class Viewport {
   private lastDraw = 0
   private drawn = false
   capturing = false
-  speed = 180
+  private flySpeed = 180
+  private terrainSpeed = 3
+  get following() {
+    return this.engine.manual?.clearance !== undefined
+  }
+  get speed() {
+    return this.following ? this.terrainSpeed : this.flySpeed
+  }
+  set speed(value: number) {
+    if (this.following) this.terrainSpeed = value
+    else this.flySpeed = value
+  }
   active = ''
   loading = true
   error = ''
@@ -161,6 +172,9 @@ export class Viewport {
         e.preventDefault()
         this.togglePlayback()
         break
+      case 'KeyT':
+        this.toggleTerrain()
+        break
       case 'KeyF':
         this.toggleFly()
         break
@@ -290,6 +304,11 @@ export class Viewport {
       this.capturing = false
       this.refresh()
     }
+  }
+  toggleTerrain() {
+    if (this.loading || !this.engine.setTerrainFollow(!this.following)) return
+    this.invalidate()
+    this.toast(this.following ? '지표 추적 · 1.70 m · Q/E 높이' : '자유 카메라')
   }
   toggleFly() {
     this.engine.setFly(!this.engine.manual)

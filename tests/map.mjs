@@ -1,0 +1,108 @@
+import { mkdir, readFile, writeFile, rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import assert from 'node:assert/strict'
+import { desktop, shortcut } from './desktop.mjs'
+import { compare } from './pixels.mjs'
+
+const out = process.env.OUT ?? 'artifacts/map-test'
+await mkdir(out, { recursive: true })
+const original = JSON.parse(await readFile('worlds/04-stokksnes.json', 'utf8'))
+const saved = resolve(out, '검은 모래.json')
+await rm(saved, { force: true })
+const result = await desktop(
+  ['--world=04-stokksnes.json', '--frame=0', '--gate'],
+  async ({ app, page, size, capture }) => {
+    page.setDefaultTimeout(90000)
+    await size(1392, 890)
+    await page.waitForFunction(
+      () => document.title.endsWith('Stokksnes') || !!document.querySelector('[role=alert]'),
+    )
+    assert.equal(await page.getByRole('alert').count(), 0)
+    await page.locator('.loading').waitFor({ state: 'hidden' })
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    const active = async (name) => assert.equal(await button(name).getAttribute('aria-pressed'), 'true')
+    const map = page.locator('.terrain-map')
+    const square = button('지도에서 카메라 이동')
+    const ready = async () => {
+      await square.waitFor()
+      await page.waitForFunction(() => document.querySelector('.map-square')?.disabled === false)
+    }
+    const start = await capture(out + '/initial.png')
+    await page.keyboard.press('m')
+    await ready()
+    await active('지형 지도')
+    await active('32 km')
+    const pixels = await map.locator('canvas').evaluate((canvas) => {
+      const { width, height } = canvas
+      const rgba = canvas.getContext('2d').getImageData(0, 0, width, height).data
+      const colors = new Set()
+      let water = 0,
+        land = 0
+      for (let i = 0; i < rgba.length; i += 4) {
+        const [r, g, b, a] = rgba.subarray(i, i + 4)
+        if (a !== 255) throw Error('미완성 지도')
+        colors.add((r << 16) | (g << 8) | b)
+        if (r < 30 && b > 50) water++
+        else land++
+      }
+      return { width, height, colors: colors.size, water, land }
+    })
+    assert.ok(pixels.colors > 500 && pixels.water > 1000 && pixels.land > 1000)
+    assert.equal(await map.locator('polyline').count(), 2)
+    assert.equal(
+      await map.locator('svg[viewBox="0 0 384 384"] > circle').count(),
+      original.bookmarks.length,
+    )
+    await page.screenshot({ path: out + '/map.png' })
+    const pinned = await capture(out + '/pinned.png')
+    const overlay = compare(start, pinned)
+    await button('2 km').click()
+    await button('500 m').click()
+    await button('125 m').click()
+    await ready()
+    await active('125 m')
+    await page.getByLabel('이동 높이').selectOption('12')
+    const rect = await square.boundingBox()
+    await square.click({ position: { x: rect.width * 0.38, y: rect.height * 0.4 } })
+    await active('지표 추적')
+    assert.match(await button('지표 추적').innerText(), /12\.00 m/)
+    await page.mouse.move(10, 10)
+    await button('카메라 중심으로').click()
+    await ready()
+    const pos = await map.locator('output').innerText()
+    const [, x, z, kind, h] = pos.match(/X (-?\d+) · Z (-?\d+) · (수심|지면) (-?[0-9.]+) m/)
+    const eye = original.camera[0].eye
+    assert.ok(Math.abs(+x - eye[0] + 15) < 1 && Math.abs(+z - eye[2] + 12.5) < 1)
+    await page.screenshot({ path: out + '/close.png' })
+    await button('지형 참고 사진').click()
+    await map.waitFor({ state: 'detached' })
+    await page.locator('.guide-image img[data-serial="shore-02"]').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.guide').waitFor({ state: 'detached' })
+    await page.keyboard.press('b')
+    await button('시점 1 삭제').waitFor({ state: 'attached' })
+    await app.evaluate(({ dialog }, file) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath: file })
+    }, saved)
+    await page.keyboard.press(shortcut + 's')
+    await page.getByText('월드 저장 완료').waitFor()
+    const doc = JSON.parse(await readFile(saved, 'utf8'))
+    const bookmark = doc.bookmarks.at(-1)
+    assert.equal(bookmark.id, 'view-1')
+    assert.equal(bookmark.frame, 0)
+    const y = kind === '수심' ? original.water.level : +h
+    assert.ok(Math.abs(bookmark.eye[1] - y - 12) < 0.051)
+    assert.equal(Math.round(bookmark.eye[0]), +x)
+    assert.equal(Math.round(bookmark.eye[2]), +z)
+    for (let k = 0; k < 3; k++)
+      assert.ok(
+        Math.abs(bookmark.target[k] - bookmark.eye[k] - original.camera[0].target[k] + eye[k]) < 1e-6,
+      )
+    assert.deepEqual(doc.camera, original.camera)
+    await page.keyboard.press('r')
+    assert.equal(await button('지표 추적').getAttribute('aria-pressed'), 'false')
+    return { pixels, overlay, pos, bookmark }
+  },
+)
+await writeFile(out + '/results.json', JSON.stringify(result, null, 2) + '\n')
+console.log(result)

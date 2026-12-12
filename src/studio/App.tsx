@@ -18,6 +18,8 @@ import {
   Maximize,
   Minimize,
   Move3D,
+  Mountain,
+  Map as MapIcon,
   Pause,
   Play,
   Repeat2,
@@ -34,6 +36,7 @@ import { metrics } from '../host/metrics'
 import type { Studio } from './controller'
 import { timecode } from '../engine/shot'
 
+const ReliefMap = lazy(() => import('./ReliefMap'))
 const FieldGuide = lazy(() => import('./FieldGuide'))
 
 function IconButton({
@@ -164,6 +167,8 @@ function Timeline({ s }: { s: Studio }) {
 const shortcuts = [
   ['Space', '재생 / 일시 정지'],
   ['← → / J', '한 프레임씩 이동 / 번호로 이동'],
+  ['M', '지형 지도에서 카메라 위치 지정'],
+  ['T', '지표 추적 · Q/E로 지표·수면 위 높이 조절'],
   ['F / R', '자유 카메라 전환 / 시작점 복귀'],
   ['드래그 / 휠', '시선 회전 / 화각 조절'],
   ['W A S D / Q E', '전후좌우 / 하강과 상승'],
@@ -200,7 +205,7 @@ function Help({ close }: { close: () => void }) {
 }
 
 function Workspace({ s }: { s: Studio }) {
-  const [guide, showGuide] = useState(false)
+  const guide = s.tool === 'guide'
   const [menu, showMenu] = useState(false),
     [help, showHelp] = useState(false)
   const file = useRef<HTMLInputElement>(null)
@@ -210,7 +215,6 @@ function Workspace({ s }: { s: Studio }) {
       if (e.key === 'Escape') {
         showMenu(false)
         showHelp(false)
-        showGuide(false)
       }
     }
     window.addEventListener('keydown', dismiss)
@@ -373,8 +377,19 @@ function Workspace({ s }: { s: Studio }) {
         <div className="viewtools">
           <button className="glass" title="카메라 전환 (F)" onClick={() => s.toggleFly()}>
             {manual ? <Move3D /> : <Video />}
-            {manual ? '자유 카메라' : '경로 카메라'}
+            {s.following ? '지표 추적' : manual ? '자유 카메라' : '경로 카메라'}
             <span>{s.pose?.fov.toFixed(0)}°</span>
+          </button>
+          <button
+            className="glass"
+            title="지표 추적 (T)"
+            aria-label="지표 추적"
+            disabled={s.loading}
+            aria-pressed={s.following}
+            onClick={() => s.toggleTerrain()}
+          >
+            <Mountain />
+            {s.following && <span>{manual!.clearance!.toFixed(2)} m</span>}
           </button>
           {manual && (
             <button className="glass" disabled={s.loading} onClick={() => s.setKey()}>
@@ -384,10 +399,20 @@ function Workspace({ s }: { s: Studio }) {
           <div className="spacer" />
           <button
             className="glass guide-toggle"
+            title="지형 지도 (M)"
+            aria-label="지형 지도"
+            disabled={!s.engine.terrain}
+            aria-pressed={s.tool === 'map'}
+            onClick={() => s.toggleTool('map')}
+          >
+            <MapIcon />
+          </button>
+          <button
+            className="glass guide-toggle"
             title="지형 참고 사진"
             aria-label="지형 참고 사진"
             aria-pressed={guide}
-            onClick={() => showGuide(!guide)}
+            onClick={() => s.toggleTool('guide')}
           >
             <Images />
             <strong>참고 사진</strong>
@@ -413,9 +438,14 @@ function Workspace({ s }: { s: Studio }) {
             <Maximize />
           </button>
         </div>
+        {s.tool === 'map' && s.engine.terrain && (
+          <Suspense fallback={null}>
+            <ReliefMap key={s.active} s={s} terrain={s.engine.terrain} />
+          </Suspense>
+        )}
         {guide && (
           <Suspense fallback={null}>
-            <FieldGuide key={s.active} s={s} close={() => showGuide(false)} />
+            <FieldGuide key={s.active} s={s} close={() => s.toggleTool()} />
           </Suspense>
         )}
         {s.perf && (
@@ -425,7 +455,7 @@ function Workspace({ s }: { s: Studio }) {
         )}
         {manual && (
           <div className="hint">
-            WASD 이동 · QE 높이 · Shift 가속 · {Number(s.speed.toFixed(2))} m/s · F 복귀
+            WASD 이동 · QE 높이 · T 지표 추적 · Shift 가속 · {Number(s.speed.toFixed(2))} m/s · F 복귀
           </div>
         )}
       </div>

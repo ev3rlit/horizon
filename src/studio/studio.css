@@ -27,7 +27,7 @@ main {
 main.focus {
   grid-template-rows: 0 1fr 0;
 }
-canvas,
+#surface > canvas,
 .overlay {
   grid-column: 1;
   grid-row: 2;
@@ -36,12 +36,12 @@ canvas,
   min-height: 0;
   min-width: 0;
 }
-canvas {
+#surface > canvas {
   outline: none;
   cursor: grab;
   touch-action: none;
 }
-canvas:active {
+#surface > canvas:active {
   cursor: grabbing;
 }
 header,
@@ -834,4 +834,16 @@ section .line {
 .pass:has(input:disabled) {
   color: #858b95;
   cursor: default;
+}
+.viewtools button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #171a1ef2;
+}
+@media (max-width: 880px) {
+  .guide-toggle strong {
+    display: none;
+  }
+}
+.guide-toggle strong {
+  font: inherit;
 }

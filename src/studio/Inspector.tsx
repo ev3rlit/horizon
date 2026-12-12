@@ -475,7 +475,7 @@ function CameraPanel({ s }: { s: Studio }) {
     <>
       <section>
         <h3>
-          <Camera /> {s.engine.manual ? '자유 카메라' : '경로 카메라'}
+          <Camera /> {s.following ? '지표 추적' : s.engine.manual ? '자유 카메라' : '경로 카메라'}
         </h3>
         <div className="xyz">
           {pose.eye.map((x, i) => (

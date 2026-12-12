@@ -22,6 +22,7 @@ const app = await launch([
 ])
 try {
   const page = await app.firstWindow()
+  page.setDefaultTimeout(90000)
   const errors = []
   page.on('console', (m) => {
     if (m.type() === 'error' || /GPUValidationError|shader error|GL_INVALID/i.test(m.text()))
@@ -76,6 +77,8 @@ try {
   assert.match(await page.locator('#error').innerText(), /MissingTile/)
   assert.ok((await page.title()).endsWith('Krossá Highlands'))
   await page.keyboard.press('Escape')
+  await hud.waitFor({ state: 'hidden' })
+  await page.keyboard.press('i')
   await page.keyboard.press('j')
   await page.locator('form input').fill('168')
   await page.keyboard.press('Enter')
@@ -83,6 +86,11 @@ try {
   await page.keyboard.press('n')
   await ready('Stokksnes')
   await page.screenshot({ path: output + '/shore.png' })
+  await page.keyboard.press('t')
+  await hud.filter({ hasText: '지표 추적 1.70 m · 3 m/s' }).waitFor()
+  await page.keyboard.press('t')
+  await page.waitForFunction(() => !document.querySelector('#hud').innerText.includes('지표 추적'))
+  await page.keyboard.press('f')
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
     await page.evaluate(
@@ -119,7 +127,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, four worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, five worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()

@@ -32,6 +32,11 @@ export class Studio extends Viewport {
   private original = ''
   private drafts = new Map<string, Draft>()
   private requested = ''
+  tool?: 'map' | 'guide'
+  toggleTool(tool?: 'map' | 'guide') {
+    this.tool = this.tool === tool ? undefined : tool
+    this.refresh()
+  }
   focus = false
   inspector = false
 
@@ -183,6 +188,10 @@ export class Studio extends Viewport {
       return false
     }
     switch (e.code) {
+      case 'KeyM':
+        this.focus = false
+        this.toggleTool('map')
+        break
       case 'KeyB':
         this.addBookmark()
         this.panel = 'camera'
@@ -202,6 +211,7 @@ export class Studio extends Viewport {
         this.focus = !this.focus
         break
       case 'Escape':
+        this.tool = undefined
         this.focus = false
         break
       case 'KeyI':

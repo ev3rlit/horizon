@@ -472,3 +472,82 @@ test('Disposal joins asynchronous checks before releasing the renderer', async (
   assert.equal(await load, false)
   assert.deepEqual(events, ['release Solace Basin', 'release renderer'])
 })
+
+test('Ground following uses the committed bed, follows water, reprojects after edits and survives rollback', async () => {
+  const mesh = (altitude: number) => ({
+    positions: new Float32Array([
+      -16000,
+      altitude,
+      -16000,
+      16000,
+      altitude,
+      -16000,
+      -16000,
+      altitude,
+      16000,
+      16000,
+      altitude,
+      16000,
+    ]),
+    indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
+  })
+  const { engine, frames } = setup(async (w) => ({ ...empty, terrain: mesh(w.terrain.relief) }))
+  const source = JSON.parse(a)
+  source.terrain.relief = 14
+  source.water.level = 38
+  assert.equal(engine.setTerrainFollow(true), false)
+  await engine.load(JSON.stringify(source))
+  assert.throws(() => engine.setTerrainFollow(true, NaN), RangeError)
+  const oldView = engine.terrain!
+  assert.equal(oldView.triangles, 2)
+  assert.equal(oldView.bed(4, 3), 14)
+  assert.equal(oldView.floor(4, 3), 38)
+  engine.setTerrainFollow(true)
+  assert.equal(engine.manual!.eye[1], 39.7)
+  const [x, , z] = engine.manual!.eye
+  engine.manual!.look(0, 1000)
+  engine.manual!.move(1, 0, 0, 10)
+  const [a1, b1, c1] = engine.manual!.eye
+  assert.ok(Math.abs(Math.hypot(a1 - x, c1 - z) - 10) < 1e-8)
+  assert.equal(b1, 39.7)
+  engine.manual!.move(0, 0, 1, 6)
+  assert.equal(engine.manual!.clearance, 7.7)
+  source.terrain.relief = 100
+  await engine.load(JSON.stringify(source), true)
+  assert.equal(engine.manual!.eye[1], 107.7)
+  assert.equal(frames.at(-1)!.pose.eye[1], 107.7)
+  const kept = engine.manual
+  const keptView = engine.terrain!
+  assert.notEqual(keptView, oldView)
+  source.name = 'Fail'
+  source.terrain.relief = 200
+  await assert.rejects(engine.load(JSON.stringify(source), true), /draw error/)
+  assert.equal(engine.manual, kept)
+  assert.equal(engine.terrain, keptView)
+  assert.equal(engine.terrain!.floor(4, 3), 100)
+  engine.manual!.move(1, 0, 0, 100000)
+  assert.equal(engine.manual!.eye[1], 107.7)
+  assert.equal(Math.max(Math.abs(engine.manual!.eye[0]), Math.abs(engine.manual!.eye[2])), 16000)
+  engine.manual!.move(0, 0, -1, 20)
+  assert.equal(engine.manual!.eye[1], 101)
+  engine.setTerrainFollow(false)
+  assert.equal(engine.manual!.clearance, undefined)
+  engine.manual!.move(0, 0, 1, 20)
+  assert.equal(engine.manual!.eye[1], 121)
+  const direction = [engine.manual!.yaw, engine.manual!.pitch, engine.manual!.fov]
+  engine.clock.play()
+  assert.throws(() => engine.placeCamera(0, 0, NaN), RangeError)
+  assert.throws(() => engine.placeCamera(16001, 0), RangeError)
+  assert.throws(() => engine.placeCamera(0, Infinity), RangeError)
+  assert.equal(engine.manual!.eye[1], 121)
+  assert.equal(engine.placeCamera(-905, -201, 12), true)
+  assert.equal(engine.clock.playing, false)
+  assert.deepEqual(engine.manual!.eye, [-905, 112, -201])
+  assert.deepEqual([engine.manual!.yaw, engine.manual!.pitch, engine.manual!.fov], direction)
+  engine.seekFrame(0)
+  assert.equal(engine.manual, undefined)
+  await engine.dispose()
+  assert.equal(engine.terrain, undefined)
+  assert.equal(engine.placeCamera(0, 0), false)
+  assert.equal(engine.setTerrainFollow(true), false)
+})
