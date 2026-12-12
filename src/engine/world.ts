@@ -129,6 +129,13 @@ export const worldSchema = z
       azimuth: angle,
       elevation: bounded(limits.elevation),
       haze: bounded(limits.haze),
+      mist: z
+        .strictObject({
+          height: bounded(limits.mistHeight),
+          radius: bounded(limits.mistRadius),
+          density: bounded(limits.mistDensity),
+        })
+        .optional(),
       clouds: bounded(limits.clouds),
       wind: bounded(limits.wind),
     }),
@@ -200,6 +207,12 @@ export const worldSchema = z
         code: 'custom',
         path: ['terrain', 'elevation'],
         message: '툰드라 지형에는 표고 자료가 필요합니다.',
+      })
+    if (w.environment.mist && w.terrain.profile !== 'tundra')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['environment', 'mist'],
+        message: '층 안개 설정은 툰드라 지형에만 적용할 수 있습니다.',
       })
     if (
       w.terrain.profile !== 'tundra' &&

@@ -1,4 +1,5 @@
 import type { World, Vec3, Pose } from './world.js'
+export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x))
 export const rad = (x: number) => (x * Math.PI) / 180
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -48,6 +49,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     strata: world.terrain.strata,
     cover: world.terrain.cover ?? 0.7,
     wetness: world.terrain.wetness ?? 0.5,
+    mist: e.mist ?? defaultMist,
     environment: e,
     render: world.render,
   }

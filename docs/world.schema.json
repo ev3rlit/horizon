@@ -301,6 +301,32 @@
           "minimum": 0,
           "maximum": 3
         },
+        "mist": {
+          "type": "object",
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 3000
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 900
+            },
+            "density": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "required": [
+            "height",
+            "radius",
+            "density"
+          ],
+          "additionalProperties": false
+        },
         "clouds": {
           "type": "number",
           "minimum": 0,

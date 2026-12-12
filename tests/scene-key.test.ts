@@ -34,6 +34,29 @@ test('Scene changes that require new buffers, textures or materials invalidate t
   }
 })
 import { materialKey } from '../src/three/scene-key'
+import { geometryKeys } from '../src/engine/compile'
+import { evaluate, defaultMist } from '../src/engine/time'
+test('Low fog is a live tundra uniform with explicit metric ranges and neutral zero density', () => {
+  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  delete world.environment.mist
+  assert.deepEqual(evaluate(world, 0.5).mist, defaultMist)
+  const other = structuredClone(world)
+  const settings = (other.environment.mist = { height: 80, radius: 40, density: 0 })
+  assert.deepEqual(evaluate(parseWorld(JSON.stringify(other)), 0.5).mist, settings)
+  assert.deepEqual(geometryKeys(world), geometryKeys(other))
+  assert.equal(sceneKey(world), sceneKey(other))
+  assert.equal(materialKey(world), materialKey(other))
+  assert.throws(() => parseWorld(JSON.stringify({ ...source, environment: other.environment })), /mist/)
+  for (const [key, bad] of [
+    ['height', 4100],
+    ['radius', 0],
+    ['density', -1],
+    ['field', 3],
+  ] as const) {
+    other.environment.mist = { ...settings, [key]: bad }
+    assert.throws(() => parseWorld(JSON.stringify(other)), /mist/)
+  }
+})
 test('Only graph configuration and material constants require a new shader stage', () => {
   const edited = structuredClone(source)
   edited.seed++

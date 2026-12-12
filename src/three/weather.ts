@@ -23,6 +23,7 @@ import {
   vec3,
 } from 'three/tsl'
 import { hash } from '../engine/terrain'
+import { mistPath } from './mist'
 import { mix as lerp } from '../engine/time'
 import type { World } from '../engine/world'
 
@@ -100,6 +101,7 @@ export function highlandWeather(
   origin: V3,
 ) {
   const volume = cloudVolume()
+  const layerSetting = uniform(new T.Vector3())
   const solar = color(world.environment.sun),
     sky = color(world.environment.zenith),
     horizon = color(world.environment.horizon)
@@ -147,6 +149,32 @@ export function highlandWeather(
   const twilight = (forward: Scalar) => horizon.mul(0.83).add(solar.mul(forward.mul(0.7)))
   const forward = phase(mu)
   const horizonLight = twilight(forward)
+  function lowMist(base: V3, length: Scalar, end: V3) {
+    const startY = eye.y.sub(layerSetting.x).div(layerSetting.y)
+    const endY = end.y.sub(layerSetting.x).div(layerSetting.y)
+    const path = mistPath(startY, endY)
+    const mass = path.weight.mul(length)
+    // As the distance between taps grows, fade the small clumps toward a
+    // shared mean. The horizontal envelope should not shimmer on the horizon.
+    const coarse = smoothstep(1100, 4800, mass)
+    let sum: Scalar = float(0),
+      lit: Scalar = float(0)
+    for (const t of [0.125, 0.375, 0.625, 0.875]) {
+      const q = mix(eye, end, path.sample(t))
+      const uv = q.add(drift.mul(0.39)).mul(vec3(0.000234, 0.00125, 0.000234))
+      const humidity = shape(uv)
+        .mul(0.65)
+        .add(shape(uv.zxy.mul(3.87)).mul(0.2))
+        .add(weather(q.xz.mul(0.59)).mul(0.15))
+      const density = mix(smoothstep(0.401, 0.699, humidity), float(0.314), coarse)
+      sum = sum.add(density)
+      lit = lit.add(density.mul(sunlight(q)))
+    }
+    const sunlightRatio = mix(lit.div(sum.max(0.001)), float(0.48), coarse)
+    const tau = mass.mul(sum).mul(layerSetting.z).mul(0.00025)
+    const cloud = mix(sky.mul(0.62).add(horizon.mul(0.34)), horizonLight.mul(1.29), sunlightRatio)
+    return mix(cloud, base, exp(tau.negate()))
+  }
   // Restrict front-to-back integration to the segment actually traversed by
   // this ray, even for the mirrored camera and views from above the clouds.
   const integrate = (eye: V3, ray: V3, limit: Scalar, steps: number) =>
@@ -260,7 +288,10 @@ export function highlandWeather(
     const broken = clouds
       .mul(smoothstep(0.07, 0.32, elevation))
       .mul(smoothstep(450, 900, eye.y).oneMinus())
-    return cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.61)))
+    const skyColor = cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.61)))
+    return world.render.passes?.atmosphere === false
+      ? skyColor
+      : lowMist(skyColor, float(24000), eye.add(ray.mul(24000)))
   }
   function atmosphere(base: V3) {
     const k = -0.0037
@@ -279,31 +310,21 @@ export function highlandWeather(
       .mul(smoothstep(2700, 14500, distance))
       .mul(0.00037)
     const optical = distance.mul(haze).mul(low.mul(0.000122).add(0.000061).add(wetAir))
-    let fog: Scalar = float(0)
-    for (const t of [0.125, 0.375, 0.625, 0.875]) {
-      const q = mix(eye, p, t)
-      const uv = q.add(drift.mul(0.39)).mul(vec3(0.00023, 0.0018, 0.00023))
-      const clump = shape(uv)
-        .mul(0.76)
-        .add(shape(uv.zxy.mul(3.77)).mul(0.24))
-      const center = weather(q.xz.mul(0.68)).mul(290).add(83)
-      const layer = exp(q.y.sub(center).abs().mul(-0.013))
-      fog = fog.add(smoothstep(0.42, 0.74, clump).mul(layer))
-    }
-    const bank = fog.mul(haze).mul(distance.min(5600)).mul(0.000137)
     const air = sky
       .mul(0.54)
       .add(horizon.mul(0.26))
       .add(solar.mul(forward.mul(0.4)))
     const far = mix(air, base, exp(optical.negate()))
-    const veiled = mix(horizonLight, far, exp(bank.negate()))
     const layer = integrate(eye, ray, distance, 10)
-    return layer.rgb.add(veiled.mul(layer.a))
+    return lowMist(layer.rgb.add(far.mul(layer.a)), distance, p)
   }
   return {
     dome,
     atmosphere,
     sunlight,
+    update({ height, radius, density }: NonNullable<World['environment']['mist']>) {
+      layerSetting.value.set(height, radius, density)
+    },
     dispose: () => {
       volume.dispose()
       buffer.dispose()

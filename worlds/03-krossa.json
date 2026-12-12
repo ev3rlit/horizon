@@ -35,7 +35,12 @@
     "elevation": 17,
     "haze": 1.12,
     "clouds": 0.9,
-    "wind": 8.2
+    "wind": 8.2,
+    "mist": {
+      "height": 142,
+      "radius": 125,
+      "density": 1.03
+    }
   },
   "architecture": {
     "alloy": "#464548",

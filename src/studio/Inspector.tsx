@@ -18,6 +18,7 @@ import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
+import { defaultMist } from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 
@@ -143,6 +144,11 @@ function Environment({ s }: { s: Studio }) {
   const w = s.document!,
     e = w.environment
   const preset = qualityMode(w.render)
+  const bank = e.mist ?? defaultMist
+  const mist = (key: keyof typeof bank) => (value: number) =>
+    s.change((w) => {
+      w.environment.mist = { ...(w.environment.mist ?? defaultMist), [key]: value }
+    }, 'environment.mist.' + key)
   const env = (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'wind') => (value: number) =>
     s.change((w) => {
       w.environment[key] = value
@@ -180,9 +186,36 @@ function Environment({ s }: { s: Studio }) {
         <h3>
           <Wind /> 대기
         </h3>
-        <Slider name="안개 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
+        <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
+        {w.terrain.profile === 'tundra' &&
+          w.render.passes?.volume !== false &&
+          w.render.passes?.atmosphere !== false && (
+            <>
+              <Slider
+                name="안개층 고도"
+                unit=" m"
+                value={bank.height}
+                range={limits.mistHeight}
+                set={mist('height')}
+              />
+              <Slider
+                name="안개층 반폭"
+                unit=" m"
+                value={bank.radius}
+                range={limits.mistRadius}
+                set={mist('radius')}
+              />
+              <Slider
+                name="안개 소멸 계수"
+                unit=" km⁻¹"
+                value={bank.density}
+                range={limits.mistDensity}
+                set={mist('density')}
+              />
+            </>
+          )}
       </section>
       {w.terrain.profile === 'tundra' && (
         <section>

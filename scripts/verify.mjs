@@ -80,6 +80,7 @@ if (native || software) {
     'test:latency',
     'test:lifetime',
     'test:incremental',
+    'test:mist',
     'test:precision',
     'test:depth',
     'test:origin',

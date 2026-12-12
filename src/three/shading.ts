@@ -317,6 +317,7 @@ export function shading(
       drift.value = frame.drift
       haze.value = frame.environment.haze
       clouds.value = frame.environment.clouds
+      weather?.update(frame.mist)
     },
     dispose() {
       weather?.dispose()

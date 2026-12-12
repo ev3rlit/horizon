@@ -159,6 +159,7 @@ await browserTest(async (browser, url) => {
     await hash()
     volcanic.terrain.snowDrift = 0.67
     volcanic.terrain.snowLine += 37
+    volcanic.environment.mist = { height: 342, radius: 114, density: 2.1 }
     Object.assign(volcanic.terrain.strata, { dip: -32, period: 161, heading: 144, strength: 0.56 })
     await trial(volcanic, '')
     volcanic.terrain.elevation.ridgeDetail = 0.93
