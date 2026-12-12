@@ -21,7 +21,7 @@ export function chart(x: number, z: number, span: number) {
 // the northwest, so the graphic stays legible during lighting edits.
 // Yield row boundaries for cancellation and incremental presentation.
 export function* relief(
-  terrain: TerrainView,
+  terrain: Pick<TerrainView, 'bed' | 'level'>,
   frame: ReturnType<typeof chart>,
   n: number,
   rgba: Uint8ClampedArray,

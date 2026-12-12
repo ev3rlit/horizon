@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Crosshair, Map, X } from 'lucide-react'
 import type { TerrainView } from '../engine/runtime'
+import { limits } from '../engine/limits'
 import { cameraAt } from '../engine/time'
 import type { Studio } from './controller'
 import { chart, relief } from './topography'
@@ -16,8 +17,19 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const [frame, setFrame] = useState(() => chart(0, 0, 32000))
   const [height, setHeight] = useState(80)
   const [hover, setHover] = useState<readonly [number, number]>()
-  const [loaded, setLoaded] = useState(false)
-  const centerCamera = () => setFrame(chart(eye[0], eye[2], frame.span))
+  // A passive effect may run after paint. A ready flag from the previous
+  // image must never enable hit testing against the next set of coordinates.
+  const revision = useMemo(() => ({}), [terrain, frame])
+  const [painted, setPainted] = useState<object>()
+  const loaded = painted === revision
+  const recenter = (span: number) => {
+    const next = chart(eye[0], eye[2], span)
+    if (next.span !== frame.span || next.left !== frame.left || next.top !== frame.top) {
+      setHover(undefined)
+      setFrame(next)
+    }
+  }
+  const centerCamera = () => recenter(frame.span)
   const [cx, cz] = frame.uv(eye[0], eye[2])
   const yaw = (Math.atan2(target[0] - eye[0], eye[2] - target[2]) * 180) / Math.PI
   const route = useMemo(() => {
@@ -32,14 +44,13 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
     const ctx = canvas.current!.getContext('2d')!
     const image = ctx.createImageData(side, side)
     const rows = relief(terrain, frame, side, image.data)
-    setLoaded(false)
     let handle: number
     const paint = () => {
       const stop = performance.now() + 5
       while (performance.now() < stop) {
         if (rows.next().done) {
           ctx.putImageData(image, 0, 0)
-          setLoaded(true)
+          setPainted(revision)
           return
         }
       }
@@ -47,7 +58,7 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
     }
     handle = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(handle)
-  }, [terrain, frame])
+  }, [terrain, frame, revision])
   const tag = (x: number, z: number) => 'X ' + Math.round(x) + ' · Z ' + Math.round(z)
   const mouse = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -60,8 +71,27 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   }
   const [x, z] = hover ?? [eye[0], eye[2]]
   const inView = Math.max(Math.abs(x), Math.abs(z)) <= 16000
-  const bed = inView ? terrain.bed(x, z) : 0
+  const sample = inView ? terrain.probe(x, z) : undefined
+  const bed = sample?.bed ?? 0
   const water = terrain.level !== undefined && terrain.level >= bed
+  const survey = world.terrain.elevation
+  const [fx, fz] = survey?.focus ?? [0, 0]
+  const [fu, fv] = frame.uv(fx, fz)
+  const nearFocus = Math.hypot(fx - eye[0], fz - eye[2]) < 0.5
+  const canMove = [eye[0], eye[2]].every((n) => n >= limits.focus.min && n <= limits.focus.max)
+  const hint = !s.following
+    ? '지도에서 촬영 위치를 선택하세요.'
+    : !canMove
+      ? '경계에서 1.5 km 이상 떨어진 곳을 선택하세요.'
+      : nearFocus
+        ? '카메라가 세부 중심 위에 있습니다.'
+        : '다른 시점의 지면 높이도 바뀔 수 있습니다.'
+  const concentrate = () => {
+    if (!s.following || !survey || !canMove || nearFocus) return
+    s.change((draft) => {
+      if (draft.terrain.elevation) draft.terrain.elevation.focus = [eye[0], eye[2]]
+    })
+  }
   return (
     <section className="terrain-map" aria-label="지형 탐색">
       <div className="map-title">
@@ -77,11 +107,7 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
       </div>
       <div className="map-scales" aria-label="지도의 한 변">
         {scales.map((n) => (
-          <button
-            key={n}
-            aria-pressed={n === frame.span}
-            onClick={() => setFrame(chart(eye[0], eye[2], n))}
-          >
+          <button key={n} aria-pressed={n === frame.span} onClick={() => recenter(n)}>
             {describe(n)}
           </button>
         ))}
@@ -97,6 +123,21 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
       >
         <canvas ref={canvas} width={side} height={side} aria-hidden="true" />
         <svg viewBox={'0 0 ' + side + ' ' + side} aria-hidden="true">
+          {hover && sample && sample.span > (frame.span / side) * 4 && (
+            <polygon
+              fill="#79e0e633"
+              stroke="#9af0ef"
+              strokeWidth="1"
+              points={sample.vertices
+                .map(([a, , b]) =>
+                  frame
+                    .uv(a, b)
+                    .map((i) => i * side)
+                    .join(','),
+                )
+                .join(' ')}
+            />
+          )}
           <polyline points={route} fill="none" stroke="#0b1116" strokeWidth="3" />
           <polyline
             points={route}
@@ -119,6 +160,28 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
               />
             )
           })}
+          {survey && (
+            <g transform={'translate(' + fu * side + ' ' + fv * side + ') rotate(45)'}>
+              <rect
+                x="-10"
+                y="-10"
+                width="20"
+                height="20"
+                stroke="#0b241f"
+                strokeWidth="4"
+                fill="none"
+              />
+              <rect
+                x="-10"
+                y="-10"
+                width="20"
+                height="20"
+                stroke="#87e6df"
+                strokeWidth="2"
+                fill="none"
+              />
+            </g>
+          )}
           <g transform={'translate(' + cx * side + ' ' + cz * side + ') rotate(' + yaw + ')'}>
             <circle r="9" fill="#ec931d" stroke="#13191a" strokeWidth="2" />
             <path
@@ -141,6 +204,15 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
             ' m'
           : '지형 경계 밖'}
       </output>
+      {sample && (
+        <div
+          className="map-probe"
+          title="발밑 또는 포인터 아래 지형 삼각형의 가장 긴 변을 수평면에 투영한 길이와 면의 경사"
+        >
+          <span>최장 변 {sample.span.toFixed(2)} m</span>
+          <span>지면 경사 {sample.slope.toFixed(1)}°</span>
+        </div>
+      )}
       <label>
         이동 높이
         <select
@@ -156,7 +228,23 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
           <option value={500}>500 m · 원경</option>
         </select>
       </label>
-      <p>지도를 누르면 시선 방향을 유지하며 이동합니다.</p>
+      {survey ? (
+        <>
+          <div className="map-focus">
+            <span title={tag(fx, fz)}>◇ 세부 중심</span>
+            <button
+              type="button"
+              disabled={s.loading || !loaded || !s.following || !canMove || nearFocus}
+              onClick={concentrate}
+            >
+              카메라 위치로 옮기기
+            </button>
+          </div>
+          <p>{hint}</p>
+        </>
+      ) : (
+        <p>지도를 누르면 시선 방향을 유지하며 이동합니다.</p>
+      )}
     </section>
   )
 }

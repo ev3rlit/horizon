@@ -81,7 +81,7 @@ export const worldSchema = z
       elevation: z
         .strictObject({
           id,
-          focus: z.tuple([n.min(-14500).max(14500), n.min(-14500).max(14500)]).optional(),
+          focus: z.tuple([bounded(limits.focus), bounded(limits.focus)]).optional(),
           sampling: z.enum(['adaptive', 'grid']).optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),

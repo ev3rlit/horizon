@@ -7,8 +7,9 @@ export type Boulder = { id: string; center: Vec3; scale: Vec3; yaw: number; tilt
 
 // Find a triangle on the non-uniform height grid. Use the exact same diagonal
 // as terrainMesh, including in coarse regions, instead of bilinear filtering.
-export function surfaceAt(mesh: Ground, x: number, z: number) {
-  if (mesh.branches) return adaptiveHeight(mesh, x, z)
+export function surfaceAt(mesh: Ground, x: number, z: number, faceIds?: [number, number, number]) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('지형 좌표를 확인하세요.')
+  if (mesh.branches) return adaptiveHeight(mesh, x, z, faceIds)
   const p = mesh.positions
   const row = Math.sqrt(p.length / 3)
   function locate(coordinate: number, stride: number, axis: number) {
@@ -26,11 +27,39 @@ export function surfaceAt(mesh: Ground, x: number, z: number) {
   const [ix, u] = locate(x, 3, 0),
     [iz, v] = locate(z, row * 3, 2)
   const a = (iz * row + ix) * 3 + 1
+  if (faceIds) {
+    const k = iz * row + ix
+    faceIds[0] = u + v <= 1 ? k : k + 1
+    faceIds[1] = k + row
+    faceIds[2] = u + v <= 1 ? k + 1 : k + row + 1
+  }
   const tl = p[a],
     tr = p[a + 3],
     bl = p[a + row * 3],
     br = p[a + row * 3 + 3]
   return u + v <= 1 ? tl + (tr - tl) * u + (bl - tl) * v : br + (bl - br) * (1 - u) + (tr - br) * (1 - v)
+}
+
+// A point inspection uses exactly the face returned by the height query.
+// Its longest plan-view edge measures mesh density, not DEM accuracy.
+export function terrainProbe(mesh: Ground, x: number, z: number) {
+  const ids: [number, number, number] = [0, 0, 0]
+  const bed = surfaceAt(mesh, x, z, ids)
+  const p = mesh.positions
+  const vertices = ids.map((i): Vec3 => [p[3 * i], p[3 * i + 1], p[3 * i + 2]])
+  const [a, b, c] = vertices
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    dz = b[2] - a[2]
+  const ux = c[0] - a[0],
+    uy = c[1] - a[1],
+    uz = c[2] - a[2]
+  const nx = dy * uz - dz * uy,
+    ny = dz * ux - dx * uz,
+    nz = dx * uy - dy * ux
+  const slope = (Math.atan2(Math.hypot(nx, nz), Math.abs(ny)) * 180) / Math.PI
+  const span = Math.max(Math.hypot(dx, dz), Math.hypot(ux, uz), Math.hypot(ux - dx, uz - dz))
+  return { bed, vertices, slope, span }
 }
 export function scatter(world: World, terrain: Ground) {
   const stones: Boulder[] = []

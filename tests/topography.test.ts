@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chart, relief } from '../src/studio/topography'
+import { terrainProbe } from '../src/engine/rocks'
+
+test('Inspection resolves both diagonals of a regular grid and reports slope in degrees', () => {
+  const grid = { positions: new Float32Array([0, 0, 0, 3, 3, 0, 0, 0, 4, 3, 3, 4]) }
+  for (const [x, z] of [
+    [0, 0],
+    [3, 0],
+    [1, 1],
+    [2, 3],
+    [3, 4],
+  ]) {
+    const sample = terrainProbe(grid, x, z)
+    assert.equal(sample.bed, x)
+    assert.equal(sample.span, 5)
+    assert.equal(sample.slope, 45)
+    assert.deepEqual(sample.vertices[0], x / 3 + z / 4 <= 1 ? [0, 0, 0] : [3, 3, 0])
+  }
+  assert.throws(() => terrainProbe(grid, NaN, 1), RangeError)
+})
 
 test('Map coordinates keep north up, preserve the requested span, and stop at the domain', () => {
   for (const span of [32000, 8000, 2000, 500, 125]) {

@@ -13,6 +13,7 @@ export const limits = {
   haze: range(0, 3, 0.01),
   clouds: range(0, 1, 0.01),
   ridgeDetail: range(0, 2, 0.01),
+  focus: range(-14500, 14500),
   incision: range(0, 60, 0.5),
   duneHeight: range(0, 5, 0.05),
   snowDrift: range(0, 1, 0.01),

@@ -141,7 +141,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
 
 // Descend with barycentric weights in the local triangle. This takes O(depth)
 // regardless of the number of faces and agrees with rasterized positions.
-export function adaptiveHeight(mesh: Ground, x: number, z: number) {
+export function adaptiveHeight(mesh: Ground, x: number, z: number, faceIds?: [number, number, number]) {
   const { positions, indices, branches } = mesh
   if (!indices || !branches) throw new Error('지형 삼각형 자료가 필요합니다.')
   if (Math.max(Math.abs(x), Math.abs(z)) > 16000) throw new RangeError('지형 범위를 벗어났습니다.')
@@ -166,6 +166,11 @@ export function adaptiveHeight(mesh: Ground, x: number, z: number) {
     }
   }
   const face = ~branches[k]
+  if (faceIds) {
+    faceIds[0] = indices[face]
+    faceIds[1] = indices[face + 1]
+    faceIds[2] = indices[face + 2]
+  }
   const h = (i: number) => positions[indices[face + i] * 3 + 1]
   return (1 - u - v) * h(0) + u * h(1) + v * h(2)
 }

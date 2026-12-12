@@ -1,4 +1,4 @@
-import { surfaceAt } from './rocks.js'
+import { surfaceAt, terrainProbe } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { reference } from './policy.js'
@@ -44,6 +44,7 @@ function inspect(terrain: Geometry['terrain'], level?: number) {
     bed,
     level,
     triangles: terrain.indices.length / 3,
+    probe: (x: number, z: number) => terrainProbe(terrain, x, z),
     floor: (x: number, z: number) => Math.max(bed(x, z), level ?? -Infinity),
   })
 }

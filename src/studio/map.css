@@ -1,4 +1,7 @@
 .terrain-map {
+  /* Inspector sections use grid. The square must keep its intrinsic height
+     here even if the panel has to scroll on a shorter monitor. */
+  display: block;
   position: absolute;
   top: 62px;
   right: 20px;
@@ -108,10 +111,39 @@
 }
 .terrain-map output {
   display: block;
-  padding: 11px 0;
+  padding: 11px 0 6px;
   font: 12px var(--mono);
   color: #eef1f3;
   text-align: center;
+}
+.map-probe,
+.map-focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+.map-probe {
+  justify-content: center;
+  gap: 16px;
+  font: 11px var(--mono);
+  color: #abc2c7;
+  margin-bottom: 11px;
+}
+.map-focus {
+  color: #87e6df;
+  margin-top: 8px;
+}
+.map-focus button {
+  border: 1px solid var(--line);
+  height: 28px;
+  min-width: 142px;
+  font-size: 12px;
+}
+.map-focus button:not(:disabled):hover {
+  background: #87e6df19;
+  color: #b3ffff;
 }
 .terrain-map label {
   justify-content: space-between;

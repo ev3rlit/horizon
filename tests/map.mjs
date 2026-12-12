@@ -30,6 +30,8 @@ const result = await desktop(
     const start = await capture(out + '/initial.png')
     await page.keyboard.press('m')
     await ready()
+    const focus = button('카메라 위치로 옮기기')
+    assert.ok(await focus.isDisabled())
     await active('지형 지도')
     await active('32 km')
     const pixels = await map.locator('canvas').evaluate((canvas) => {
@@ -48,6 +50,16 @@ const result = await desktop(
       return { width, height, colors: colors.size, water, land }
     })
     assert.ok(pixels.colors > 500 && pixels.water > 1000 && pixels.land > 1000)
+    const panel = await map.evaluate((element) => {
+      const rect = (s) => element.querySelector(s).getBoundingClientRect()
+      return {
+        below:
+          rect('output').top >= rect('.map-square').bottom - 1 &&
+          rect('.map-probe').top >= rect('output').bottom - 1,
+        width: element.scrollWidth - element.clientWidth,
+      }
+    })
+    assert.ok(panel.below && panel.width < 2, JSON.stringify(panel))
     assert.equal(await map.locator('polyline').count(), 2)
     assert.equal(
       await map.locator('svg[viewBox="0 0 384 384"] > circle').count(),
@@ -102,7 +114,51 @@ const result = await desktop(
     assert.deepEqual(doc.camera, original.camera)
     await page.keyboard.press('r')
     assert.equal(await button('지표 추적').getAttribute('aria-pressed'), 'false')
-    return { pixels, overlay, pos, bookmark }
+    await page.keyboard.press('m')
+    await ready()
+    await button('32 km').click()
+    await ready()
+    const bounds = await square.boundingBox()
+    await square.click({ position: { x: bounds.width * 0.48, y: bounds.height * 0.248 } })
+    await active('지표 추적')
+    await page.mouse.move(10, 10)
+    await button('125 m').click()
+    await ready()
+    const span = async () =>
+      +(await map.locator('.map-probe').innerText()).match(/최장 변 ([0-9.]+) m/)[1]
+    const coarse = await span()
+    assert.ok(coarse > 5)
+    assert.ok(await focus.isEnabled())
+    await page.screenshot({ path: out + '/coarse.png' })
+    const destination = await map.locator('output').innerText()
+    const location = destination.split(' · ').slice(0, 2).join(' · ')
+    await focus.click()
+    await page.getByText('카메라가 세부 중심 위에 있습니다.').waitFor()
+    await ready()
+    assert.ok(await focus.isDisabled())
+    const fine = await span()
+    assert.ok(fine < coarse * 0.2)
+    await active('지표 추적')
+    assert.ok((await map.locator('output').innerText()).startsWith(location))
+    await page.screenshot({ path: out + '/fine.png' })
+    const updated = resolve(out, '북쪽 능선.json')
+    await rm(updated, { force: true })
+    await app.evaluate(({ dialog }, file) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath: file })
+    }, updated)
+    await page.keyboard.press(shortcut + 's')
+    await page.getByText('월드 저장 완료').waitFor()
+    const moved = JSON.parse(await readFile(updated, 'utf8'))
+    const [fx, fz] = moved.terrain.elevation.focus
+    assert.equal('X ' + Math.round(fx) + ' · Z ' + Math.round(fz), location)
+    assert.deepEqual(moved.camera, doc.camera)
+    assert.deepEqual(moved.bookmarks, doc.bookmarks)
+    await page.keyboard.press(shortcut + 'z')
+    await page.getByText('다른 시점의 지면 높이도 바뀔 수 있습니다.').waitFor()
+    await ready()
+    assert.equal(await span(), coarse)
+    assert.equal(await map.locator('output').innerText(), destination)
+    return { pixels, overlay, pos, bookmark, refocus: { location, coarse, fine, restored: true } }
   },
 )
 await writeFile(out + '/results.json', JSON.stringify(result, null, 2) + '\n')

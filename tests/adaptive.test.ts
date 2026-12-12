@@ -7,6 +7,7 @@ import {
   terrainMesh,
   parseWorld,
   surfaceAt,
+  terrainProbe,
   hash,
   heightAt,
   type TerrainMesh,
@@ -57,6 +58,20 @@ function closed(data: TerrainMesh) {
     const z = az * 0.5 + bz * 0.375 + cz * 0.125
     const y = p[3 * a + 1] * 0.5 + p[3 * b + 1] * 0.375 + p[3 * c + 1] * 0.125
     assert.ok(Math.abs(surfaceAt(data, x, z) - y) < 1e-6)
+    if (i % 93 === 0) {
+      const hit = terrainProbe(data, x, z)
+      assert.ok(Math.abs(hit.bed - y) < 1e-6)
+      assert.equal(hit.span, Math.hypot(bx - cx, bz - cz))
+      assert.deepEqual(
+        hit.vertices.map(([a, , b]) => [a, b]),
+        [
+          [ax, az],
+          [bx, bz],
+          [cx, cz],
+        ],
+      )
+      assert.ok(hit.slope >= 0 && hit.slope <= 90)
+    }
   }
   assert.equal(twiceArea, 32000 ** 2 * 2)
   for (const [k, n] of edges) {

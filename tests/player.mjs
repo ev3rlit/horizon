@@ -3,7 +3,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
-const output = 'artifacts/player'
+const output = process.env.OUT ?? 'artifacts/player'
 await mkdir(output, { recursive: true })
 const doc = JSON.parse(await readFile('worlds/01-boreal.json', 'utf8'))
 doc.name = '외부 테스트'
@@ -130,7 +130,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, five worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, six worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()
