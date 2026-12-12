@@ -1,5 +1,6 @@
 // Reproduce the fixed-budget comparison using the exact external documents
-// that a user can open in Studio. No GPU, timers or image-space metrics.
+// that a user can open in Studio. Evaluate elevations and projected
+// foreground ridges directly on the CPU, independently of the renderer.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -15,6 +16,7 @@ import {
   surveyCamera,
 } from 'astra-engine/core'
 import { scoutWorld } from '../scripts/viewpoints.mjs'
+import { foreground } from './site-profile.mjs'
 const out = process.env.OUT ?? 'artifacts/detail-sites'
 await mkdir(out, { recursive: true })
 const count = 12288
@@ -102,6 +104,12 @@ for (const file of ['03-krossa', '04-stokksnes', '05-landmannalaugar']) {
   assert.ok(near.to < 0.1 * near.from)
   const middle = error[2]
   assert.ok(middle.to < 1.08 * middle.from)
+  const skyline = foreground(focused, grid, after, marks, Number(options.height))
+  assert.equal(skyline.n, marks.length * skyline.columns)
+  // Limit the aggregate error to 1% of frame height. Individual sites
+  // can be considerably worse, so keep their full statistics too.
+  assert.ok(skyline.rms < skyline.height * 0.01)
+  assert.ok(skyline.max > 0, 'The test must include a visible foreground ridge')
   console.log(
     id,
     triangles,
@@ -113,7 +121,9 @@ for (const file of ['03-krossa', '04-stokksnes', '05-landmannalaugar']) {
     middle.from.toFixed(3),
     '→',
     middle.to.toFixed(3),
-    'm',
+    'm · near ridge RMS',
+    skyline.rms.toFixed(3),
+    'px',
   )
   results.push({
     id,
@@ -123,6 +133,7 @@ for (const file of ['03-krossa', '04-stokksnes', '05-landmannalaugar']) {
     anchors,
     report,
     error,
+    skyline,
   })
 }
 await writeFile(

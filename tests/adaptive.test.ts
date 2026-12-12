@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { siteDetail } from '../src/engine/detail'
 import {
   flowArea,
   decodeElevation,
@@ -151,6 +152,89 @@ test('Extra detail sites obey the shared budget, retain the primary focus and pr
     terrain.detailSites = sites.toReversed()
     assert.deepEqual(adaptive(w, cells, g, sample), mesh)
     terrain.detailSites = sites
+  }
+})
+
+test('A plane needs no extra triangles, but a high midpoint residual refines the local ridge', () => {
+  const pitch = siteDetail([[0, 0]], 576, (x, z) => 4 * x + 3 * z + 237)!
+  const crag = siteDetail([[0, 0]], 576, (x, z) => (x === 40 && z === 0 ? 24 : 0))!
+  for (let d = 0; d < 128; d += 0.25) assert.equal(pitch(d, 0, 100), 0.95 + 0.12 * d)
+  assert.ok(crag(40, 0, 100) < 1)
+  assert.equal(crag(40, 0, 0.4), 0.4)
+  assert.equal(crag(48, 0, 100), pitch(48, 0, 100))
+  assert.equal(crag(100, 0, 100), pitch(100, 0, 100))
+})
+
+test('Overlapping rough fields bound pitch variation through the 48 m rim, including under pressure', () => {
+  const wave = (x: number, z: number) => 40 * Math.cos((x * Math.PI) / 4) * Math.cos((z * Math.PI) / 4)
+  const a = siteDetail(
+    [
+      [0, 0],
+      [72, 0],
+    ],
+    576,
+    wave,
+  )!
+  const b = siteDetail(
+    [
+      [72, 0],
+      [0, 0],
+    ],
+    576,
+    wave,
+  )!
+  const flat = siteDetail(
+    [
+      [0, 0],
+      [72, 0],
+    ],
+    576,
+    () => 0,
+  )!
+  const delta = 0.125
+  for (let i = 0; i < 3000; i++) {
+    const theta = 2 * Math.PI * hash(i, 12, 77)
+    const r = i % 3 === 0 ? 48 : hash(i, 43, 71) * 96
+    const x = r * Math.cos(theta),
+      z = r * Math.sin(theta)
+    const p = a(x, z, 1e4)
+    assert.equal(p, b(x, z, 1e4))
+    assert.ok(p > 0 && p <= flat(x, z, 1e4))
+    for (const [dx, dz] of [
+      [1, 0],
+      [0, -1],
+      [1, 1],
+      [Math.cos(theta), Math.sin(theta)],
+    ]) {
+      const f = a(x + delta * dx, z + delta * dz, 1e4)
+      assert.ok(Math.abs(p - f) <= 0.74 * delta * Math.hypot(dx, dz) + 1e-6)
+    }
+  }
+})
+
+test('Separated rugged sites fit the global budget even at the extrema of supported resolutions', () => {
+  const w = fixture()
+  const sites: [number, number][] = [
+    [-14500, 14500],
+    [14500, 14500],
+    [-14500, -14500],
+    [14500, -14500],
+    [-12000, 0],
+    [12000, 0],
+    [0, 12000],
+    [0, -12000],
+  ]
+  w.terrain.elevation!.detailSites = sites
+  const g = { side: 33, id: 'flat', heights: new Float32Array(33 ** 2) }
+  const rough = (x: number, z: number) => 80 * Math.cos((x * Math.PI) / 4) * Math.cos((z * Math.PI) / 4)
+  for (const cells of [64, 96, 640]) {
+    const mesh = adaptive(w, cells, g, rough)
+    assert.ok(mesh.indices.length <= 6 * cells ** 2 * 1.05)
+    assert.ok(mesh.positions.every(Number.isFinite))
+    for (const [x, z] of sites) {
+      const span = terrainProbe(mesh, x, z).span
+      assert.ok(span > 0 && span <= (1.5 * 576) / cells)
+    }
   }
 })
 

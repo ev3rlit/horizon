@@ -1,3 +1,4 @@
+import { siteDetail, slopeDistance, type Sample } from './detail.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
 
@@ -10,40 +11,6 @@ export interface TerrainMesh {
   branches?: Int32Array
 }
 export type Ground = Pick<TerrainMesh, 'positions'> & Partial<Pick<TerrainMesh, 'branches' | 'indices'>>
-// Manhattan distance to any natural ridge steeper than a 1/4 rise.
-function slopeDistance(grid: ElevationGrid) {
-  const { heights: h, side: n } = grid
-  const spacing = 32000 / (n - 1)
-  const dist = new Uint16Array(n * n).fill(32000)
-  for (let z = 1; z < n - 1; z++)
-    for (let x = 1; x < n - 1; x++) {
-      const i = z * n + x
-      const dx = h[i + 1] - h[i - 1],
-        dz = h[i + n] - h[i - n]
-      if (dx * dx + dz * dz > spacing * spacing * 0.23) dist[i] = 0
-    }
-  for (let i = 0; i < dist.length; i++) {
-    if (i >= n) dist[i] = Math.min(dist[i], dist[i - n] + 1)
-    if (i % n !== 0) dist[i] = Math.min(dist[i], dist[i - 1] + 1)
-  }
-  for (let i = dist.length - 1; i >= 0; i--) {
-    if (i < dist.length - n) dist[i] = Math.min(dist[i], dist[i + n] + 1)
-    if (i % n !== n - 1) dist[i] = Math.min(dist[i], dist[i + 1] + 1)
-  }
-  return function (x: number, z: number) {
-    const u = (x + 16000) / spacing,
-      v = (z + 16000) / spacing
-    const i = Math.min(n - 2, Math.floor(u)),
-      j = Math.min(n - 2, Math.floor(v))
-    const a = j * n + i,
-      p = u - i,
-      q = v - j
-    const t = dist[a] * (1 - p) + dist[a + 1] * p
-    const b = dist[a + n] * (1 - p) + dist[a + n + 1] * p
-    return (t * (1 - q) + b * q) * spacing
-  }
-}
-type Sample = (x: number, z: number, spacing: number) => number
 
 // Regular triangle bintree (RTIN) with view-independent density. Split
 // when edge L > pitch(midpoint). Both faces sharing that edge agree. A
@@ -52,12 +19,7 @@ type Sample = (x: number, z: number, spacing: number) => number
 // also requests every ancestor. No T-junctions or stitching skirts needed.
 export function adaptive(world: World, cells: number, grid: ElevationGrid, sample: Sample): TerrainMesh {
   const [cx, cz] = world.terrain.elevation!.focus ?? [0, 0]
-  // A fixed cone per authored site. Keep its spacing independent of the
-  // primary fit so adding a site across the world keeps local resolution.
-  // min() preserves the largest Lipschitz constant, here at most 0.74.
-  const sites = world.terrain.elevation!.detailSites?.flat()
-  const siteStep = 0.95 * (576 / cells)
-  const siteSlope = Math.min(0.74, 0.12 * (576 / cells))
+  const detail = siteDetail(world.terrain.elevation!.detailSites, cells, sample)
   const distances = slopeDistance(grid)
   let scale = 576 / cells
   const requested = cells * cells * 2
@@ -68,14 +30,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     const far = Math.min(0.24, 0.014 * scale) * Math.max(0, r - 4650)
     const steep = 7.4 * scale + Math.min(0.15, 0.008 * scale) * r
     const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
-    if (!sites?.length) return primary
-    let closest = Infinity
-    for (let i = 0; i < sites.length; i += 2) {
-      const dx = x - sites[i],
-        dz = z - sites[i + 1]
-      closest = Math.min(closest, dx * dx + dz * dz)
-    }
-    return Math.min(primary, siteStep + siteSlope * Math.sqrt(closest))
+    return detail ? detail(x, z, primary) : primary
   }
   const sizes = Float64Array.from({ length: 40 }, (_, i) => Math.SQRT2 * 32000 * 2 ** (-i / 2))
   function count(
