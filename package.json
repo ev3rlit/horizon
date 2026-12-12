@@ -21,7 +21,9 @@
     "package": "npm run build && node scripts/package.mjs",
     "smoke:asar": "node tests/smoke.mjs --asar",
     "reel": "node tests/reel.mjs && ffmpeg -loglevel error -y -framerate 24 -i artifacts/reel/%04d.jpg -frames:v 288 -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -movflags +faststart artifacts/astra-v0.1.mp4",
-    "test:lifetime": "node tests/lifetime.mjs"
+    "test:lifetime": "node tests/lifetime.mjs",
+    "package:core": "npm run build:core && node scripts/core-package.mjs",
+    "test:consumer": "npm run package:core && node tests/consumer.mjs"
   },
   "repository": {
     "type": "git",

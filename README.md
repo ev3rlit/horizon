@@ -58,6 +58,8 @@ npm run sample
 
 [헤드리스 예제](examples/headless.mjs)는 코어만 빌드한 뒤 같은 Runtime에 두 월드를 로드하고 0초와 8초의 카메라, 태양 방향, 구조물 수를 출력합니다. Three.js나 Electron을 초기화하지 않습니다.
 
+다른 프로젝트에서 코어만 사용하려면 `npm run package:core`로 `artifacts/astra-engine-0.1.0.tgz`를 생성합니다. [독립 패키지 사용법](docs/core.ko.md)에서 설치와 기본 예제를 확인할 수 있습니다. `npm run test:consumer`는 별도 임시 프로젝트에 패키지를 설치하고 런타임 의존성과 두 월드 실행을 검사합니다.
+
 | 위치 | 책임 |
 |---|---|
 | [src/engine](src/engine/index.ts) | 월드 검증, 생성, 카메라와 시간 평가, 수명 관리, 렌더러 계약 |
