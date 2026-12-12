@@ -1,0 +1,180 @@
+{
+  "summary": {
+    "before": {
+      "n": 10,
+      "prepares": 10,
+      "calls": 10,
+      "terrain": 1,
+      "submitP50": 490.75,
+      "readP50": 4657.89999999851,
+      "totalP50": 5412.550000000745
+    },
+    "after": {
+      "n": 10,
+      "prepares": 0,
+      "calls": 0,
+      "terrain": 0,
+      "submitP50": 8.449999999254942,
+      "readP50": 4157.949999999255,
+      "totalP50": 4165.3499999996275
+    }
+  },
+  "rows": [
+    {
+      "id": "03-krossa",
+      "original": {
+        "sameHash": true,
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 61.31962790506035
+      },
+      "comparisons": [
+        {
+          "key": "rock",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 60.86570749293712
+        },
+        {
+          "key": "high",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 61.310157377952216
+        },
+        {
+          "key": "water",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 61.414929582627515
+        },
+        {
+          "key": "sediment",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 61.403042478085986
+        }
+      ]
+    },
+    {
+      "id": "04-stokksnes",
+      "original": {
+        "sameHash": true,
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.90216005586394
+      },
+      "comparisons": [
+        {
+          "key": "sand",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 42.29691268034946
+        }
+      ]
+    },
+    {
+      "id": "05-landmannalaugar",
+      "original": {
+        "sameHash": true,
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.907968458026154
+      },
+      "comparisons": [
+        {
+          "key": "oxide",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 40.97830518247706
+        },
+        {
+          "key": "tuff",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 41.08340326596383
+        }
+      ]
+    },
+    {
+      "id": "00-rime",
+      "original": {
+        "sameHash": true,
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.568668387974725
+      },
+      "comparisons": [
+        {
+          "key": "rock",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.69338692137162
+        },
+        {
+          "key": "high",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.38204476890296
+        },
+        {
+          "key": "water",
+          "sameHash": true,
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.771352181343104
+        }
+      ]
+    }
+  ]
+}
