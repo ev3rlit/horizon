@@ -107,8 +107,12 @@ export class ThreeRenderer implements Renderer {
       scene.add(mesh)
     }
     const scenePass = pass(scene, camera)
+    // Several offline samples or a capture can share one animation frame.
+    // Evaluate scene and post processing once per submission in that case.
+    scenePass.updateBeforeType = 'render'
     const hdr = scenePass.getTextureNode('output')
     const glow = bloom(hdr, 0.2, 0.5, 0.96)
+    glow.updateBeforeType = 'render'
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
     const direction = new T.Vector3()
     return {

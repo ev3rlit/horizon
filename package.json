@@ -20,7 +20,8 @@
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "smoke:asar": "node tests/smoke.mjs --asar",
-    "reel": "node tests/reel.mjs && ffmpeg -loglevel error -y -framerate 24 -i artifacts/reel/%04d.jpg -frames:v 288 -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -movflags +faststart artifacts/astra-v0.1.mp4"
+    "reel": "node tests/reel.mjs && ffmpeg -loglevel error -y -framerate 24 -i artifacts/reel/%04d.jpg -frames:v 288 -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -movflags +faststart artifacts/astra-v0.1.mp4",
+    "test:lifetime": "node tests/lifetime.mjs"
   },
   "repository": {
     "type": "git",

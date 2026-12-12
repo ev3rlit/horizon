@@ -1,6 +1,7 @@
 import { _electron } from 'playwright'
 import { browserTest } from './browser.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import assert from 'node:assert/strict'
 const dir = 'artifacts/smoke'
@@ -29,7 +30,7 @@ function inspect(data) {
   assert.ok(sigma > 55, 'Viewport is blank or low contrast, sigma ' + sigma)
   return { width, height, tint: Math.round((r - b) / n), sigma: Math.round(sigma) }
 }
-async function run(page, base) {
+async function run(page, base, electron) {
   page.setDefaultTimeout(30000)
   page.on('console', (m) => {
     if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
@@ -83,8 +84,25 @@ async function run(page, base) {
   await button('Pause').click()
   await page.keyboard.press('r')
   await page.locator('.time').filter({ hasText: '00:00:00' }).waitFor()
-  if (browser) {
+  {
     const download = async (act) => {
+      // Electron uses the operating system's save dialog. Select a path only
+      // for this test session and wait for the native DownloadItem to finish.
+      if (electron) {
+        const out = resolve(dir, 'desktop-download')
+        await electron.evaluate(({ session }, path) => {
+          globalThis.saved = new Promise((resolve) => {
+            session.defaultSession.once('will-download', (_event, item) => {
+              item.setSavePath(path)
+              item.once('done', (_e, state) => resolve(state))
+            })
+            setTimeout(() => resolve('timeout'), 30000).unref()
+          })
+        }, out)
+        await act()
+        assert.equal(await electron.evaluate(() => globalThis.saved), 'completed')
+        return readFile(out)
+      }
       const pending = page.waitForEvent('download')
       await act()
       return readFile(await (await pending).path())
@@ -106,13 +124,11 @@ async function run(page, base) {
     await name('Boreal Reach')
     await button('Dismiss error').click()
     data.name = 'Round trip'
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'edited.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(data)),
-      })
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'edited.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
     await name(data.name)
   }
   await selector.click()
@@ -147,7 +163,7 @@ else {
   try {
     const page = await app.firstWindow()
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1220, 790))
-    await run(page)
+    await run(page, undefined, app)
   } finally {
     await app.close()
   }

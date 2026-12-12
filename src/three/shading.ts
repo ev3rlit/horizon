@@ -135,6 +135,7 @@ export function shading(world: World, noise: T.Texture, light: T.DirectionalLigh
   const mirror = world.water ? reflector({ resolutionScale: 0.5, bounces: false }) : undefined
   function water() {
     if (!mirror || !world.water) return
+    mirror.reflector.updateBeforeType = 'render'
     const chop = field(p.xz.add(wind.mul(0.16)).mul(vec2(0.00079, 0.0037))).gb.sub(0.5)
     const wave = field(p.xz.sub(wind.mul(0.06)).mul(vec2(0.003, 0.009)))
       .rg.sub(0.5)
