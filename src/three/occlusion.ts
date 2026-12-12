@@ -11,23 +11,33 @@ type Center = [number, number]
 // Accumulate in integer units with saturation for order-independent edits.
 export function footprints(data: Fields, focus: Center) {
   const image = new Uint8Array(size * size)
-  const scale = size / span
+  const levels = new Map<number, Uint8Array>([[size, image]])
   function disk(x: number, z: number, radius: number, weight: number) {
-    const cx = (x - focus[0]) * scale + (size - 1) / 2
-    const cy = (z - focus[1]) * scale + (size - 1) / 2
+    // Dense fields of 200 m boulders are valid world data. Sample broad
+    // footprints on coarser grids, capping raster work per instance.
+    let side = size
+    while (side > 16 && (radius * side) / span > 32) side /= 4
+    const scale = side / span
+    const cx = (x - focus[0]) * scale + (side - 1) / 2
+    const cy = (z - focus[1]) * scale + (side - 1) / 2
     const r = Math.max(1.1, radius * scale)
     const left = Math.max(0, Math.ceil(cx - r)),
-      right = Math.min(size - 1, Math.floor(cx + r))
+      right = Math.min(side - 1, Math.floor(cx + r))
     const top = Math.max(0, Math.ceil(cy - r)),
-      bottom = Math.min(size - 1, Math.floor(cy + r))
+      bottom = Math.min(side - 1, Math.floor(cy + r))
     if (right < left || bottom < top) return
+    let target = levels.get(side)
+    if (!target) {
+      target = new Uint8Array(side * side)
+      levels.set(side, target)
+    }
     const inv = 1 / (r * r)
     for (let y = top; y <= bottom; y++) {
       const h = 1 - (y - cy) * (y - cy) * inv
-      let k = left + y * size
+      let k = left + y * side
       for (let i = left; i <= right; i++, k++) {
         const d = h - (i - cx) * (i - cx) * inv
-        if (d > 0) image[k] = Math.min(255, image[k] + Math.round(weight * d * d))
+        if (d > 0) target[k] = Math.min(255, target[k] + Math.round(weight * d * d))
       }
     }
   }
@@ -41,6 +51,25 @@ export function footprints(data: Fields, focus: Center) {
     width,
   } of data.plants)
     disk(x, z, width * 0.71, 126)
+  for (const [side, mask] of levels) {
+    if (side === size) continue
+    const cells = Array.from({ length: size }, (_, i) => {
+      const t = Math.max(0, ((i + 0.5) * side) / size - 0.5)
+      const a = Math.floor(t)
+      return { a, b: Math.min(a + 1, side - 1), f: t - a }
+    })
+    let k = 0
+    for (const { a, b, f } of cells) {
+      const top = a * side,
+        bottom = b * side
+      for (let i = 0; i < size; i++, k++) {
+        const x = cells[i]
+        const u = mask[top + x.a] * (1 - x.f) + mask[top + x.b] * x.f
+        const v = mask[bottom + x.a] * (1 - x.f) + mask[bottom + x.b] * x.f
+        image[k] = Math.min(255, image[k] + Math.round(u * (1 - f) + v * f))
+      }
+    }
+  }
   return image
 }
 export function localOcclusion(focus: Center, p: T.Node<'vec3'>) {

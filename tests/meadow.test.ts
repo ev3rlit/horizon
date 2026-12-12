@@ -97,3 +97,18 @@ test('Spatial batching preserves each stable ID and never mutates the original o
   assert.deepEqual(partition(rows, 7), groups)
   assert.throws(() => partition(rows, 0), RangeError)
 })
+
+test('Broad contacts are radially symmetric even where multiple raster resolutions overlap', () => {
+  const rocks = [0.5, 10, 48, 200].map((width, i) => ({
+    id: String(i),
+    center: [0, 2, 0] as [number, number, number],
+    scale: [width, 1, width] as [number, number, number],
+    tilt: 0,
+    yaw: 0,
+  }))
+  const values = footprints({ rocks, plants: [] }, [0, 0])
+  assert.deepEqual(values, values.toReversed())
+  assert.deepEqual(values, footprints({ rocks: rocks.toReversed(), plants: [] }, [0, 0]))
+  assert.equal(values[512 * 1024 + 512], 255)
+  assert.equal(footprints({ rocks, plants: [] }, [700, 0]).some(Boolean), false)
+})
