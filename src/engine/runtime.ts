@@ -3,6 +3,9 @@ import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import type { Geometry } from './compile.js'
 
 export interface Stage {
+  // Opt in only when both compiled geometry and stage resources stay valid.
+  // A successful reload supplies all changing values through the next Frame.
+  canReuse?(world: World): boolean
   draw(frame: Frame): void
   dispose(): void
 }
@@ -30,9 +33,12 @@ export class Runtime {
     const pending = (this.pending = new AbortController())
     try {
       const next = parseWorld(source)
-      const data = await this.compile(next, pending.signal)
-      if (pending.signal.aborted) return false
-      const stage = this.renderer.prepare(next, data)
+      let stage = this.stage
+      if (!preserve || !stage?.canReuse?.(next)) {
+        const data = await this.compile(next, pending.signal)
+        if (pending.signal.aborted) return false
+        stage = this.renderer.prepare(next, data)
+      }
       const clock = new Transport(next.camera.at(-1)!.at)
       clock.loop = this.clock.loop
       clock.rate = this.clock.rate
@@ -42,7 +48,7 @@ export class Runtime {
       try {
         stage.draw(evaluate(next, clock.time, manual?.pose()))
       } catch (error) {
-        stage.dispose()
+        if (stage !== this.stage) stage.dispose()
         this.draw()
         throw error
       }
@@ -51,7 +57,7 @@ export class Runtime {
       this.world = next
       this.clock = clock
       this.manual = manual
-      previous?.dispose()
+      if (previous !== stage) previous?.dispose()
       return true
     } catch (e) {
       if (pending.signal.aborted) return false

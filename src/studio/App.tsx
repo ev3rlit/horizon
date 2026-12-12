@@ -565,7 +565,7 @@ function Workspace({ s }: { s: Studio }) {
             <div>
               {s.canvas.width} × {s.canvas.height}
             </div>
-            <div>CPU submit {s.cpu.toFixed(2)} ms</div>
+            <div>CPU submit {s.stats.submitMs.toFixed(2)} ms</div>
             <div>World load {s.generation.toFixed(1)} ms</div>
             <div>
               {s.stats.calls} draws · {s.stats.triangles.toLocaleString()} tris

@@ -34,6 +34,8 @@ await browserTest(
   async (browser, url, server) => {
     const page = await browser.newPage({ viewport: { width: 1000, height: 660 } })
     const errors = []
+    let workers = 0
+    page.on('worker', () => workers++)
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
       if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
@@ -75,15 +77,25 @@ await browserTest(
     await error.waitFor()
     await ready('Boreal Reach')
     assert.equal(await slider('Sun elevation').inputValue(), '23')
-    const changed = { ...source, name: 'HMR test', environment: { ...source.environment, wind: -19 } }
+    const changed = {
+      ...source,
+      name: 'HMR test',
+      environment: { ...source.environment, wind: -19 },
+      render: { ...source.render, bloom: 0.18, resolution: 0.6 },
+    }
     save(changed)
     await ready('HMR test')
     await error.waitFor({ state: 'hidden' })
     assert.equal(await slider('Sun elevation').inputValue(), '23')
     assert.equal(await slider('Wind').inputValue(), '-19')
+    assert.equal(await slider('Bloom').inputValue(), '0.18')
+    const rasterScale = await page.locator('canvas').evaluate((c) => c.width / c.clientWidth)
+    assert.ok(Math.abs(rasterScale - 0.6) < 0.002)
+    assert.equal(workers, 1, 'Scalar edits can reuse the initial stage')
     revision++
     server.watcher.emit('change', shader)
     await page.getByText('Materials reloaded').waitFor()
+    assert.equal(workers, 2, 'Changing the shader module must recreate the stage')
     await page.getByText('Free camera').waitFor()
     assert.match(await page.locator('.time').innerText(), /^00:09:00/)
 

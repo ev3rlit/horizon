@@ -55,8 +55,7 @@ export class Studio {
   perf = false
   fps = 0
   generation = 0
-  cpu = 0
-  stats = { calls: 0, triangles: 0, textures: 0, geometries: 0 }
+  stats = { submitMs: 0, calls: 0, triangles: 0, textures: 0, geometries: 0 }
   constructor(
     readonly canvas: HTMLCanvasElement,
     readonly renderer: ThreeRenderer,
@@ -246,9 +245,7 @@ export class Studio {
     this.frame = requestAnimationFrame(this.tick)
   }
   private draw() {
-    const start = performance.now()
     this.engine.draw()
-    this.cpu = performance.now() - start
     this.stats = this.renderer.stats
   }
   invalidate = () => {
@@ -319,6 +316,14 @@ export class Studio {
         this.active = id
         if (override === undefined) this.original = base
         this.generation = performance.now() - start
+        // Runtime.load has already submitted the first frame. A UI refresh
+        // alone is enough until the next input, resize or playback tick.
+        this.stats = this.renderer.stats
+        this.dirty = false
+        this.moving = false
+        this.drawn = false
+        this.samples.length = 0
+        this.fps = 0
         this.last = performance.now()
         if (warning) this.error = warning
         else if (conflicts.length)
@@ -333,7 +338,7 @@ export class Studio {
     } finally {
       if (version === this.pending) {
         this.loading = false
-        this.invalidate()
+        this.refresh()
       }
     }
   }

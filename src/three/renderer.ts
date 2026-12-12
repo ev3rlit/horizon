@@ -6,6 +6,7 @@ import type { Renderer, Stage } from '../engine/runtime'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { shading } from './shading'
+import { sceneKey } from './scene-key'
 
 let makeMaterials = shading
 export const shaderUpdates = new EventTarget()
@@ -21,6 +22,7 @@ export class ThreeRenderer implements Renderer {
   private width = 1
   private height = 1
   private scale = 1
+  private submitMs = 0
   private constructor(private gpu: T.WebGPURenderer) {}
   static async create(canvas: HTMLCanvasElement, forceWebGL = false) {
     const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true })
@@ -36,6 +38,7 @@ export class ThreeRenderer implements Renderer {
   get stats() {
     const { render, memory } = this.gpu.info
     return {
+      submitMs: this.submitMs,
       calls: render.drawCalls,
       triangles: render.triangles,
       textures: memory.textures,
@@ -73,7 +76,9 @@ export class ThreeRenderer implements Renderer {
     noise.minFilter = T.LinearMipmapLinearFilter
     noise.generateMipmaps = true
     noise.needsUpdate = true
-    const materials = makeMaterials(world, noise, light)
+    const identity = sceneKey(world)
+    const factory = makeMaterials
+    const materials = factory(world, noise, light)
     const terrain = new T.BufferGeometry()
     terrain.setAttribute('position', new T.BufferAttribute(data.terrain.positions, 3))
     terrain.setIndex(new T.BufferAttribute(data.terrain.indices, 1))
@@ -116,7 +121,10 @@ export class ThreeRenderer implements Renderer {
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
     const direction = new T.Vector3()
     return {
+      // A shader HMR replaces the factory, even for an identical world.
+      canReuse: (next) => factory === makeMaterials && identity === sceneKey(next),
       draw: (frame) => {
+        const start = performance.now()
         const { pose, render } = frame
         if (render.resolution !== this.scale) {
           this.scale = render.resolution
@@ -148,6 +156,7 @@ export class ThreeRenderer implements Renderer {
           glow.strength.value = render.bloom
           pipeline.render()
         } else this.gpu.render(scene, camera)
+        this.submitMs = performance.now() - start
       },
       dispose() {
         pipeline.dispose()

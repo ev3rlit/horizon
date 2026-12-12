@@ -17,6 +17,7 @@
     "sample": "npm run build:core && node examples/headless.mjs",
     "smoke:gpu": "node tests/smoke.mjs --browser",
     "schema": "npm run build:core && node scripts/schema.mjs",
+    "test:iteration": "node tests/iteration.mjs",
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "smoke:asar": "node tests/smoke.mjs --asar",

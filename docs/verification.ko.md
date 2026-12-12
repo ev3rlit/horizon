@@ -106,3 +106,30 @@ GL=1 npm run test:lifetime
 위 수정 후 [중간 측정](measurements/double-submit.json)에서 Full의 설원 삼각형 수가 1,352,417개, 사막은 659,677개로 늘었습니다. 장면 패스를 최종 합성과 블룸 필터 양쪽에서 평가한 것이 원인이었습니다. 화면은 정상이라 이미지 검사만으로는 발견하기 어려웠습니다.
 
 커밋 `397fb87`에서는 장면을 명시적인 HDR 타깃에 먼저 그리고 블룸 필터와 최종 합성이 같은 텍스처를 읽도록 고쳤습니다. 수면 반사용 장면은 별도로 유지합니다. 벤치마크는 이제 지형 인덱스 수와 건축 부품 수로 한 시점의 삼각형 상한을 계산합니다. 물이 있으면 반사를 위해 두 시점을 허용하고, 하늘과 화면 전체 후처리 패스를 위한 여유분을 더합니다. 이 한도를 초과하면 실패합니다.
+
+## 반복 편집 실험
+
+같은 월드의 카메라 키와 노출, 안개만 수정하면 지형 생성 비용을 피할 수 있을까요? 코드 변경 전 `2139f52`에서 측정한 [초기 표본](measurements/iteration-baseline.json)에서는 월드마다 10번 저장하는 동안 생성 워커가 10번씩 실행됐습니다. 첫 명령 제출까지의 중앙값은 Boreal Reach 292.4ms, Solace Basin 249.6ms였습니다.
+
+[반복 편집 테스트](../tests/iteration.mjs)는 실제 Vite 모듈 무효화와 Studio 로드를 사용합니다. 테스트 서버가 메모리에서 JSON을 바꾸므로 원본 파일은 건드리지 않습니다. 새 버전의 두 경로만 다시 비교하려면 다음 명령을 순서대로 실행합니다.
+
+```sh
+OUT=artifacts/iteration-final npm run test:iteration
+REBUILD=1 OUT=artifacts/iteration-control npm run test:iteration
+GL=1 SAVES=3 OUT=artifacts/iteration-gl npm run test:iteration
+```
+
+두 경로 모두 Chromium 156의 WebGPU와 SwiftShader, 960×480 뷰포트, 기본 월드의 Full 설정, 정지한 9초 시점을 사용했습니다. 첫 저장으로 예열하고 10회에 걸쳐 이름과 두 번째 카메라 키의 시야각, 안개, 노출을 바꿨습니다. 아래 값은 **Studio가 파일 내용을 제공받은 시점부터 첫 그리기 명령을 제출한 시점까지** 걸린 시간입니다. Vite의 파일 감지와 모듈 전송, 비동기 GPU 완료, 화면 표시, 테스트용 PNG 읽기는 포함하지 않습니다. 표본이 10개라 nearest rank 방식의 p95는 각 실험의 최댓값입니다.
+
+| 월드 | 생성 경로 | p50 (ms) | p95 (ms) | 생성 워커 | 정지 화면 제출 |
+|---|---|---:|---:|---:|---:|
+| Boreal Reach | 전체 생성 | 278.0 | 353.6 | 10 | 10 |
+| Boreal Reach | 재사용 | 4.0 | 7.9 | 0 | 10 |
+| Solace Basin | 전체 생성 | 251.2 | 318.7 | 10 | 10 |
+| Solace Basin | 재사용 | 2.7 | 6.3 | 0 | 10 |
+
+[전체 생성 대조군](measurements/iteration-control.json)은 테스트에서만 `Stage.canReuse` 콜백을 제거합니다. [재사용 경로](measurements/iteration.json)는 기본 동작입니다. 모든 저장에서 직전 이미지와 픽셀이 달라졌고, 마지막 편집 후에는 같은 시각으로 전체 재생성한 PNG와 SHA-256이 일치했습니다. 시드를 바꾼 경우 두 경로 모두 워커를 정확히 한 번 실행하고 새로운 이미지가 그려졌습니다. [WebGL 2 검사](measurements/iteration-gl.json)도 같은 기준으로 백엔드 내부의 재현성을 확인했습니다.
+
+별도로 [프레임 수를 센 실험](measurements/iteration-duplicates.json)에서는 정지 상태에서 저장 두 번에 자동 제출이 네 번 발생했습니다. `Runtime.load`가 이미 첫 프레임을 그렸는데 Studio가 무조건 다음 프레임을 예약한 결과입니다. 이제 데이터 로드가 끝나면 UI만 갱신합니다. 재생, 이동, 창 크기 변경과 추가 편집은 각각 필요할 때 렌더를 요청합니다. 표의 제출 횟수는 수면 반사와 여러 후처리 패스를 포함한 `Stage.draw` 단위이며 한 프레임 안의 draw call 수와는 구별됩니다.
+
+실제 화면 반응 속도는 CPU와 GPU 작업을 모두 포함합니다. 이 실험으로 확인한 것은 반복적인 월드 생성과 불필요한 정지 화면 제출을 줄였다는 점입니다. 실제 GPU에서의 FPS나 최종 표시 지연을 이 수치에서 계산할 수 없습니다.

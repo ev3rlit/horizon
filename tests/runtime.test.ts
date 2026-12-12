@@ -112,3 +112,95 @@ test('Compiler failure does not dispose the active stage', async () => {
   engine.draw()
   assert.deepEqual(events, ['prepare Boreal Reach', 'draw Boreal Reach', 'draw Boreal Reach'])
 })
+
+test('An opt-in stage reuses only compatible reloads, including after a failed draw', async () => {
+  let compiled = 0,
+    freed = 0
+  const frames: Frame[] = []
+  const renderer: Renderer = {
+    resize() {},
+    dispose() {},
+    prepare(world) {
+      return {
+        canReuse(next) {
+          return next.seed === world.seed
+        },
+        draw(frame) {
+          if (frame.render.exposure === 3) throw new Error('invalid exposure')
+          frames.push(frame)
+        },
+        dispose() {
+          freed++
+        },
+      }
+    },
+  }
+  const runtime = new Runtime(renderer, async () => {
+    compiled++
+    return empty
+  })
+  await runtime.load(a)
+  runtime.clock.seek(28)
+  runtime.clock.play()
+  const doc = JSON.parse(a)
+  doc.name = 'Grades'
+  doc.camera.at(-1).at = 24
+  doc.render.exposure = 1.3
+  assert.equal(await runtime.load(JSON.stringify(doc), true), true)
+  assert.equal(compiled, 1)
+  assert.equal(freed, 0)
+  assert.equal(runtime.clock.time, 24)
+  assert.equal(runtime.clock.playing, true)
+  assert.equal(frames.at(-1)?.render.exposure, 1.3)
+  doc.render.exposure = 3
+  await assert.rejects(runtime.load(JSON.stringify(doc), true), /invalid exposure/)
+  assert.equal(compiled, 1)
+  assert.equal(freed, 0)
+  assert.equal(runtime.world?.render.exposure, 1.3)
+  assert.equal(frames.at(-1)?.render.exposure, 1.3)
+  await runtime.load(a)
+  assert.equal(compiled, 2, 'Unconditional load still rebuilds')
+  assert.equal(freed, 1)
+  await runtime.load(b, true)
+  assert.equal(compiled, 3)
+  assert.equal(freed, 2)
+  runtime.dispose()
+  assert.equal(freed, 3)
+})
+
+test('A lightweight edit supersedes a slow generation of another world', async () => {
+  let finish!: (g: Geometry) => void
+  let freed = 0
+  const runtime = new Runtime(
+    {
+      resize() {},
+      dispose() {},
+      prepare(world) {
+        return {
+          canReuse(next) {
+            return world.name === next.name
+          },
+          draw() {},
+          dispose() {
+            freed++
+          },
+        }
+      },
+    },
+    async (world) =>
+      world.water
+        ? empty
+        : new Promise((resolve) => {
+            finish = resolve
+          }),
+  )
+  await runtime.load(a)
+  const old = runtime.load(b, true)
+  assert.equal(await runtime.load(a, true), true)
+  finish(empty)
+  assert.equal(await old, false)
+  assert.equal(freed, 0)
+  assert.equal(runtime.world?.name, 'Boreal Reach')
+  runtime.dispose()
+  assert.equal(freed, 1)
+})

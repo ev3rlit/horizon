@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "backend": "WebGL 2",
+    "rebuild": false,
+    "version": "156.0.8078.79",
+    "width": 960,
+    "height": 480,
+    "count": 3
+  },
+  "results": [
+    {
+      "id": "01-boreal.json",
+      "editWorkers": 0,
+      "submissions": 3,
+      "p50": 4.1,
+      "p95": 4.7,
+      "ms": [
+        4.7,
+        4,
+        4.1
+      ],
+      "editHash": "ec8a3bec0d08f915411283c1ec0690d3df5f0ba1fd619f7962117b6a80b3fd1d",
+      "rebuiltHash": "ec8a3bec0d08f915411283c1ec0690d3df5f0ba1fd619f7962117b6a80b3fd1d",
+      "terrainHash": "0a3af15c925fc0d7c21798411bc0e529589c2c2e8c8ccc51b1ddf4aa08c670f0"
+    },
+    {
+      "id": "02-solace.json",
+      "editWorkers": 0,
+      "submissions": 3,
+      "p50": 2.6,
+      "p95": 3.4,
+      "ms": [
+        2.6,
+        2.6,
+        3.4
+      ],
+      "editHash": "9f7c9ef8356d523935e36a2bc3aaecf2f3fd04686500fcd4ae4b9d446c444688",
+      "rebuiltHash": "9f7c9ef8356d523935e36a2bc3aaecf2f3fd04686500fcd4ae4b9d446c444688",
+      "terrainHash": "1144b3cc16463eabdd06abe8fb576c04b772b4dd7f58edc912234ae853a9d2ee"
+    }
+  ]
+}
