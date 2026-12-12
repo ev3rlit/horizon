@@ -98,7 +98,7 @@ test('Every interior edge occurs twice and queries match every rasterized triang
   }
 })
 
-test('Flow incision is non-negative, bounded, independent of tessellation, and leaves the original DEM intact', async () => {
+test('Flow incision is non-negative, bounded, faded for distant coarse triangles, and leaves the original DEM intact', async () => {
   const w = fixture()
   const grid = await decodeElevation('krossa', readFileSync('worlds/relief/krossa.r16.gz'))
   const original = grid.heights.slice()
@@ -118,4 +118,56 @@ test('Flow incision is non-negative, bounded, independent of tessellation, and l
   assert.deepEqual(grid.heights, original)
   const mesh = terrainMesh(w, 96, grid)
   closed(mesh)
+})
+
+test('A stitched coast resolves bundled views and photos, with distinct material and terrain keys', async () => {
+  const w = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const { createHash } = await import('node:crypto')
+  const { gunzipSync } = await import('node:zlib')
+  const { compile, surveyCamera, geometryKeys } = await import('../src/engine/index')
+  const { materialKey } = await import('../src/three/scene-key')
+  const bytes = readFileSync('worlds/relief/stokksnes.r16.gz')
+  assert.equal(
+    createHash('sha256').update(gunzipSync(bytes)).digest('hex'),
+    '2de28fe3f466752480cfb2818cb321b77425482dae1b78d393bdf963d0ee5abd',
+  )
+  const grid = await decodeElevation('stokksnes', bytes)
+  const { terrain, plants, rocks } = compile(w, w.render.terrainCells, grid)
+  assert.ok(terrain.branches && plants.length > 10000 && rocks.length > 1000)
+  const surveyed = surveyCamera(w, terrain)
+  assert.equal(surveyed.outside, null)
+  assert.equal(surveyed.submerged, null)
+  assert.ok(surveyed.minimum!.meters > 3)
+  const photos = new Set(
+    JSON.parse(readFileSync('docs/references/terrain.json', 'utf8')).photos.map(
+      (p: { serial: string }) => p.serial,
+    ),
+  )
+  for (const [world, mesh] of [
+    [w, terrain],
+    [fixture(), undefined],
+  ] as const)
+    for (const b of world.bookmarks ?? []) {
+      assert.ok(photos.has(b.reference))
+      if (mesh) {
+        const [x, y, z] = b.eye
+        assert.ok(y > Math.max(w.water!.level, surfaceAt(mesh, x, z)))
+      }
+    }
+  const edited = structuredClone(w)
+  const base = geometryKeys(w)
+  edited.terrain.elevation!.dunes!.height += 0.3
+  assert.notEqual(geometryKeys(edited).terrain, base.terrain)
+  assert.equal(materialKey(edited), materialKey(w))
+  edited.terrain.elevation!.dunes!.height -= 0.3
+  edited.terrain.elevation!.dunes!.heading += 1
+  assert.notEqual(materialKey(edited), materialKey(w))
+  edited.terrain.elevation!.dunes!.heading -= 1
+  edited.water!.ripples = 0
+  assert.notEqual(materialKey(edited), materialKey(w))
+  assert.deepEqual(geometryKeys(edited), base)
+  for (const ref of ['../../other', 'https://site.test/a.jpg', 'file:abc', 'not a serial']) {
+    edited.bookmarks![0].reference = ref
+    assert.throws(() => parseWorld(JSON.stringify(edited)), /reference/)
+  }
 })

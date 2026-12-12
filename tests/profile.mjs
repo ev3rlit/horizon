@@ -131,6 +131,14 @@ await browserTest(async (browser, url) => {
   for (const id of ids)
     for (const variant of variants) {
       if (
+        variant === 'volume-off' &&
+        !(await page.evaluate(
+          (id) => JSON.parse(catalog[id + '.json']).terrain.profile === 'tundra',
+          id,
+        ))
+      )
+        continue
+      if (
         variant === 'contact-off' &&
         !(await page.evaluate((id) => !!JSON.parse(catalog[id + '.json']).rocks?.length, id))
       )

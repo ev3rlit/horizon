@@ -76,7 +76,8 @@ for (const id of options.ids) {
       ' · 부재 ' +
       w.density.sections +
       ' · 바위 ' +
-      w.density.rocks,
+      w.density.rocks +
+      (w.density.plants ? ' · 풀 ' + w.density.plants + '포기' : ''),
     '',
     '| 조건 | p50 | p95 | p50 증감 | 평균 FPS | CPU p50 | GPU p50 | GPU 표본 |',
     '|---|---:|---:|---:|---:|---:|---:|---:|',
