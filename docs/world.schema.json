@@ -92,6 +92,11 @@
               "minimum": 0,
               "maximum": 40
             },
+            "ridgeDetail": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
             "incision": {
               "type": "number",
               "minimum": 0,
@@ -175,6 +180,53 @@
           "type": "number",
           "minimum": -50000,
           "maximum": 50000
+        },
+        "snowDrift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "strata": {
+          "type": "object",
+          "properties": {
+            "tuff": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "oxide": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "heading": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "dip": {
+              "type": "number",
+              "minimum": -80,
+              "maximum": 80
+            },
+            "period": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 2000
+            },
+            "strength": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "tuff",
+            "oxide",
+            "heading",
+            "dip",
+            "period",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

@@ -4,6 +4,7 @@ import type { ElevationGrid } from './elevation.js'
 export interface TerrainMesh {
   positions: Float32Array
   indices: Uint32Array
+  shelter?: Float32Array
   // Preorder binary triangle forest. At each branch the left child follows
   // immediately, the right child's offset is stored. Leaves store ~faceStart.
   branches?: Int32Array

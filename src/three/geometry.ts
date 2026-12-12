@@ -62,9 +62,10 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  function ground({ positions, indices }: Geometry['terrain']) {
+  function ground({ positions, indices, shelter }: Geometry['terrain']) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(positions, 3))
+    if (shelter) g.setAttribute('shelter', new T.BufferAttribute(shelter, 1))
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const land = new T.Mesh(g, finishes.land)

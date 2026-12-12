@@ -11,7 +11,9 @@ import {
 } from 'astra-engine/core'
 import os from 'node:os'
 const worlds =
-  process.argv.length > 2 ? process.argv.slice(2) : ['worlds/03-krossa.json', 'worlds/04-stokksnes.json']
+  process.argv.length > 2
+    ? process.argv.slice(2)
+    : ['worlds/03-krossa.json', 'worlds/04-stokksnes.json', 'worlds/05-landmannalaugar.json']
 const out = process.env.OUT ?? 'artifacts/sampling'
 await mkdir(out, { recursive: true })
 const results = []
@@ -62,7 +64,11 @@ for (const file of worlds) {
       cells,
       triangles: mesh.indices.length / 3,
       vertices: mesh.positions.length / 3,
-      bytes: mesh.positions.byteLength + mesh.indices.byteLength + (mesh.branches?.byteLength ?? 0),
+      bytes:
+        mesh.positions.byteLength +
+        mesh.indices.byteLength +
+        (mesh.branches?.byteLength ?? 0) +
+        (mesh.shelter?.byteLength ?? 0),
       buildMs,
       survey: surveyCamera(world, mesh),
       heights: [],

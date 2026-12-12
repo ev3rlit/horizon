@@ -1,6 +1,7 @@
 import { localOcclusion } from './occlusion'
 import * as T from 'three/webgpu'
 import {
+  attribute,
   color,
   dot,
   float,
@@ -82,6 +83,10 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
   const t = world.terrain
   const maps = surfaces(!!t.elevation?.dunes)
   const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
+  const snowLine = uniform(t.snowLine),
+    snowDrift = uniform(t.snowDrift ?? 0),
+    bedding = uniform(new T.Vector3()),
+    mineralAmount = uniform(t.strata?.strength ?? 0)
   const cover = uniform(0.7),
     wetness = uniform(0.5)
   const height = p.y.sub(world.water?.level ?? 0)
@@ -89,7 +94,12 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
   const panorama = color(world.environment.horizon)
   const sky = color(world.environment.zenith)
   const solar = color(world.environment.sun)
-  const projected = p.xz.add(vec2(p.y.mul(0.41), p.y.mul(0.83)))
+  // Oblique projection can collapse on a steep face when the slope points
+  // back along the projection vector. Keep the outcrop field near vertical
+  // and use the four directional projections below to define streaks.
+  const projected = t.strata
+    ? p.xz.add(vec2(p.y.mul(0.09), p.y.mul(-0.19)))
+    : p.xz.add(vec2(p.y.mul(0.41), p.y.mul(0.83)))
   function ground(boulder: boolean) {
     const n = normalWorld
     const power = n.mul(n).mul(n).mul(n)
@@ -116,12 +126,23 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       .mul(0.59)
       .add(cover.mul(0.6))
       .add(variation)
-      .sub(smoothstep(t.snowLine * 0.35, t.snowLine * 0.35 + 650, p.y).mul(0.52))
+      .sub(smoothstep(snowLine.mul(0.35), snowLine.mul(0.35).add(650), p.y).mul(0.52))
     const moss = smoothstep(1.235, 1.48, growth)
       .mul(stoneZone)
       .mul(smoothstep(0.01, 0.52, bank))
       .mul(cover.mul(3).saturate())
-    const ice = p.y.sub(t.snowLine).mul(0.0015).add(n.y.mul(0.6)).add(variation)
+    const sheltered = t.snowDrift !== undefined && !boulder ? attribute('shelter', 'float') : float(0)
+    let ice = p.y.sub(snowLine).mul(0.0015).add(n.y.mul(0.6)).add(variation)
+    if (t.snowDrift !== undefined) {
+      // North-facing bowls retain drifts. The climate mask is independent
+      // of the current time of day. Exposed crests and cliff faces shed snow.
+      const retention = sheltered
+        .mul(0.63)
+        .sub(n.z.mul(0.24))
+        .sub(boulder ? 0.342 : 0.158)
+        .sub(smoothstep(0.45, 0.79, n.y).oneMinus().mul(0.49))
+      ice = ice.add(retention.mul(snowDrift))
+    }
     const snow = smoothstep(0.91, 1.1, ice)
     const wet = wetness
       .mul(0.7)
@@ -134,11 +155,91 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
     )
     const stratum = p.y.mul(0.081).add(macro.r.mul(9)).add(p.x.mul(0.004)).sin()
     const basalt = color(t.rock).mul(stratum.mul(0.093).add(1))
-    const mineral = mix(basalt.mul(0.72), basalt, stoneZone).mul(wet.mul(-0.45).add(1))
+    let mineral = mix(basalt.mul(0.72), basalt, stoneZone).mul(wet.mul(-0.45).add(1))
+    if (t.strata) {
+      // A signed plane coordinate continues across valleys and cliffs.
+      // Warp the outcrop at two scales so a layer can turn and pinch out.
+      const bed = dot(p, bedding)
+        .add(macro.r.sub(0.5).mul(1.73))
+        .add(patch.r.sub(0.5).mul(0.29))
+        .add(sheets.value.sub(0.465).mul(0.21))
+        .add(fleck.r.sub(0.5).mul(0.065))
+      const vein = field(
+        vec2(
+          bed.mul(0.091).add(macro.r.mul(0.158)),
+          p.x.mul(0.00024).add(p.z.mul(0.00021)).add(patch.r.mul(0.077)),
+        ),
+      )
+      const folded = bed
+        .mul(2 * Math.PI)
+        .sin()
+        .mul(smoothstep(0.085, 0.42, fwidth(bed)).oneMinus())
+      const deposit = vein.r
+        .mul(0.43)
+        .add(folded.mul(0.069))
+        .add(macro.r.mul(0.31))
+        .add(sheets.value.mul(0.07))
+        .add(patch.r.mul(0.19))
+      // Approximate downhill transport with four stationary anisotropic
+      // projections. Rotating the UVs directly by each pixel's slope would
+      // stretch the noise discontinuously when the surface normal turns.
+      let scree: Scalar = float(0)
+      if (!boulder) {
+        let strength: Scalar = float(0.00001)
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 4
+          const along = vec2(Math.cos(a), Math.sin(a))
+          const across = vec2(-Math.sin(a), Math.cos(a))
+          const w = pow(dot(n.xz, along).abs(), 8)
+          const v = field(
+            vec2(
+              dot(p.xz, across)
+                .mul(0.0116)
+                .add(patch.r.mul(0.127))
+                .add(macro.r.mul(0.18))
+                .add(fleck.r.mul(0.019)),
+              p.y.mul(0.00121).add(0.15 * i),
+            ),
+          )
+          scree = scree.add(v.r.sub(0.5).mul(w))
+          strength = strength.add(w)
+        }
+        scree = scree
+          .div(strength)
+          .mul(smoothstep(0.14, 0.54, n.xz.length()))
+          .mul(0.62)
+      }
+      const pigment = mix(
+        color(t.strata.oxide),
+        color(t.strata.tuff),
+        smoothstep(0.35, 0.635, deposit.add(scree.mul(0.55))),
+      )
+      const ash = smoothstep(
+        0.182,
+        0.325,
+        macro.r.sub(patch.r).mul(0.38).add(vein.r.sub(0.5)).sub(scree.mul(0.64)),
+      )
+      const warm = mix(pigment, color(new T.Color(t.rock).multiply(new T.Color(3.55, 4.64, 4.58))), ash)
+      const exposed = smoothstep(
+        0.41,
+        0.612,
+        macro.r
+          .mul(0.42)
+          .add(patch.r.mul(0.25))
+          .add(vein.r.mul(0.33))
+          .add(n.y.mul(-0.12))
+          .add(0.104)
+          .add(scree.mul(0.26)),
+      )
+      const band = warm
+        .mul(folded.mul(0.078).add(0.93).add(scree.mul(0.97)).max(0.21))
+        .mul(wet.mul(-0.4).add(1))
+      mineral = mix(mineral, band, exposed.mul(mineralAmount).mul(stoneZone))
+    }
     const rock = mix(mineral, herb, moss)
     const base = mix(rock, color('#d0e0ef'), snow)
     const small = mix(mix(gravel.value, cracks.value, stoneZone), lichen.value, moss)
-    const tone = small
+    let tone = small
       .sub(0.465)
       .mul(1.9)
       .add(sheets.value.sub(0.465).mul(1.52))
@@ -148,12 +249,14 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       .mul(snow.mul(-0.61).add(1))
       .add(0.98)
       .clamp(0.17, 2.6)
+    if (t.strata && !boulder) tone = mix(tone, float(1), mineralAmount.mul(0.36))
     const contact = boulder
       ? smoothstep(0.03, 0.38, positionGeometry.y).mul(0.68).add(0.32)
       : contacts.ao.mul(-0.79).add(1)
     let tint = base.mul(tone.mul(tone)).mul(contact)
     const local = mix(mix(gravel.gradient, cracks.gradient, stoneZone), lichen.gradient, moss)
     let grad = sheets.gradient.mul(0.63).add(mid.gradient.mul(1.38)).add(local.mul(1.98))
+    if (t.strata && !boulder) grad = grad.mul(float(1).sub(mineralAmount.mul(0.41)))
     let porous: Scalar = float(0)
     const dunes = t.elevation?.dunes
     if (!boulder && dunes) {
@@ -217,6 +320,15 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       contacts.dispose()
     },
     update(frame: Frame) {
+      snowLine.value = frame.snowLine
+      snowDrift.value = frame.snowDrift
+      const layers = frame.strata
+      if (layers) {
+        const a = (layers.heading * Math.PI) / 180
+        const tilt = Math.tan((layers.dip * Math.PI) / 180)
+        bedding.value.set(-Math.sin(a) * tilt, 1, Math.cos(a) * tilt).divideScalar(layers.period)
+        mineralAmount.value = layers.strength
+      }
       cover.value = frame.cover
       wetness.value = frame.wetness
     },

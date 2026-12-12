@@ -147,10 +147,14 @@ function Environment({ s }: { s: Studio }) {
     s.change((w) => {
       w.environment[key] = value
     }, 'environment.' + key)
-  const surface = (key: 'cover' | 'wetness') => (value: number) =>
+  const surface = (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift') => (value: number) =>
     s.change((w) => {
       w.terrain[key] = value
     }, 'terrain.' + key)
+  const strata = (key: 'strength' | 'heading' | 'dip' | 'period') => (value: number) =>
+    s.change((w) => {
+      w.terrain.strata![key] = value
+    }, 'terrain.strata.' + key)
   const render = (key: 'bloom' | 'exposure' | 'resolution') => (value: number) =>
     s.change((w) => {
       w.render[key] = value
@@ -197,6 +201,52 @@ function Environment({ s }: { s: Studio }) {
             range={limits.wetness}
             set={surface('wetness')}
           />
+          <Numeric
+            name="설선"
+            value={w.terrain.snowLine}
+            range={limits.snowLine}
+            unit="m"
+            set={surface('snowLine')}
+          />
+          {w.terrain.snowDrift != null && (
+            <Slider
+              name="골짜기 적설"
+              value={w.terrain.snowDrift}
+              range={limits.snowDrift}
+              set={surface('snowDrift')}
+            />
+          )}
+          {w.terrain.strata && (
+            <>
+              <Slider
+                name="광물색"
+                value={w.terrain.strata.strength}
+                range={limits.mineral}
+                set={strata('strength')}
+              />
+              <Slider
+                name="암층 방위"
+                value={w.terrain.strata.heading}
+                range={limits.azimuth}
+                unit="°"
+                set={strata('heading')}
+              />
+              <Slider
+                name="암층 경사"
+                value={w.terrain.strata.dip}
+                range={limits.dip}
+                unit="°"
+                set={strata('dip')}
+              />
+              <Numeric
+                name="층 간격"
+                value={w.terrain.strata.period}
+                range={limits.period}
+                unit="m"
+                set={strata('period')}
+              />
+            </>
+          )}
         </section>
       )}
       <section>
@@ -427,6 +477,22 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
+        {w.terrain.elevation && (
+          <Numeric
+            name="능선 세부 강도"
+            value={w.terrain.elevation.ridgeDetail ?? 1}
+            range={limits.ridgeDetail}
+            set={(v) =>
+              s.change(
+                (w) => {
+                  w.terrain.elevation!.ridgeDetail = v
+                },
+                'terrain.elevation.ridgeDetail',
+                true,
+              )
+            }
+          />
+        )}
         {w.terrain.elevation && (
           <Numeric
             name="물길 절개"

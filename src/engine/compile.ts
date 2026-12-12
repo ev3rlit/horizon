@@ -23,7 +23,16 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
     rocks,
     meadows,
   } = world
-  const terrain = JSON.stringify([seed, profile, relief, frequency, valley, cells, elevation])
+  const terrain = JSON.stringify([
+    seed,
+    profile,
+    relief,
+    frequency,
+    valley,
+    cells,
+    elevation,
+    world.terrain.snowDrift !== undefined,
+  ])
   return {
     terrain,
     sections: features.length ? JSON.stringify([seed, features]) : '',

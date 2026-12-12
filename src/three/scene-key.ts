@@ -4,10 +4,18 @@ import type { World } from '../engine/world'
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
   const { name, camera, bookmarks, environment, render, terrain, ...staticWorld } = world
-  const { cover, wetness, ...land } = terrain
+  const { cover, wetness, snowLine, snowDrift, strata, ...land } = terrain
   const { azimuth, elevation, wind, haze, clouds, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
-  return JSON.stringify([staticWorld, land, lighting, policy])
+  return JSON.stringify([
+    staticWorld,
+    land,
+    lighting,
+    policy,
+    terrain.profile === 'tundra' ? null : snowLine,
+    snowDrift !== undefined,
+    strata && [strata.tuff, strata.oxide],
+  ])
 }
 
 // These are the inputs captured by the TSL factory and static objects.
@@ -26,7 +34,10 @@ export function materialKey(world: World) {
     world.terrain.elevation?.dunes?.heading,
     rock,
     high,
-    snowLine,
+    profile === 'tundra' ? null : snowLine,
+    world.terrain.snowDrift !== undefined,
+    world.terrain.strata?.tuff,
+    world.terrain.strata?.oxide,
     alloy,
     trim,
     signal,

@@ -87,6 +87,7 @@ export const worldSchema = z
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
           channelDepth: n.min(0).max(40),
+          ridgeDetail: bounded(limits.ridgeDetail).optional(),
           incision: bounded(limits.incision).optional(),
           dunes: z
             .strictObject({
@@ -105,7 +106,18 @@ export const worldSchema = z
       valley: positive,
       rock: color,
       high: color,
-      snowLine: meters,
+      snowLine: bounded(limits.snowLine),
+      snowDrift: bounded(limits.snowDrift).optional(),
+      strata: z
+        .strictObject({
+          tuff: color,
+          oxide: color,
+          heading: angle,
+          dip: bounded(limits.dip),
+          period: bounded(limits.period),
+          strength: bounded(limits.mineral),
+        })
+        .optional(),
     }),
     water: z
       .strictObject({ level: meters, color: color, ripples: n.min(0).max(2).optional() })
@@ -193,13 +205,16 @@ export const worldSchema = z
       w.terrain.profile !== 'tundra' &&
       (w.terrain.elevation ||
         w.terrain.cover != null ||
+        w.terrain.strata ||
+        w.terrain.snowDrift != null ||
         w.terrain.wetness != null ||
         w.water?.ripples != null)
     )
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'profile'],
-        message: '표고 자료, 이끼, 젖음과 잔물결 설정은 툰드라 지형에만 적용할 수 있습니다.',
+        message:
+          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 잔물결 설정은 툰드라 지형에만 적용할 수 있습니다.',
       })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {

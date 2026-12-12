@@ -28,6 +28,7 @@ self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
         output.terrain.positions.buffer as ArrayBuffer,
         output.terrain.indices.buffer as ArrayBuffer,
       )
+    if (output.terrain?.shelter) transfer.push(output.terrain.shelter.buffer as ArrayBuffer)
     if (output.terrain?.branches) transfer.push(output.terrain.branches.buffer as ArrayBuffer)
     self.postMessage(output, { transfer })
   } catch (error) {

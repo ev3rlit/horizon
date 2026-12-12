@@ -1,3 +1,4 @@
+import { vertexShelter } from './shelter.js'
 import { adaptive, type TerrainMesh } from './adaptive.js'
 import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
@@ -65,6 +66,12 @@ export function heightAt(world: World, x: number, z: number, spacing = 1, elevat
 
 // Continuous change in cell size concentrates vertices around the survey area.
 export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid): TerrainMesh {
+  const terrain = buildMesh(world, cells, elevation)
+  if (world.terrain.snowDrift !== undefined && elevation)
+    terrain.shelter = vertexShelter(elevation, terrain.positions)
+  return terrain
+}
+function buildMesh(world: World, cells: number, elevation?: ElevationGrid): TerrainMesh {
   if (world.terrain.elevation?.sampling === 'adaptive') {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
@@ -219,7 +226,8 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     f(x * 0.016 + v * 0.7, z * 0.052, 135) * 0.52 * (1 - smooth(6, 30, spacing))
   const rough = f(x * 0.044 + w * 0.2, z * 0.044 + broad * 0.2, 16) * 1.55 * (1 - smooth(4, 22, spacing))
   const grains = f(x * 0.39, z * 0.39, 38) * 0.31 * (1 - smooth(0.6, 3, spacing))
+  const gain = terrain.elevation!.ridgeDetail ?? 1
   const land =
-    floor + undulations + (ridge * (4.3 + upland * 61) * scale + rough + grains) * detail - cut
+    floor + undulations + (ridge * (4.3 + upland * 61) * scale * gain + rough + grains) * detail - cut
   return dunes && y < 48 ? mix(beach, land, smooth(3.5, 48, y)) : land
 }
