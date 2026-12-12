@@ -56,6 +56,12 @@ await browserTest(
     const page = await browser.newPage({ viewport: { width: 1192, height: 660 } })
     const errors = []
     let workers = 0
+    await page.addInitScript(() => {
+      window.layoutErrors = []
+      window.addEventListener('error', (e) => {
+        if (e.message.includes('ResizeObserver loop')) window.layoutErrors.push(e.message)
+      })
+    })
     page.on('worker', () => workers++)
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
@@ -88,6 +94,31 @@ await browserTest(
     })
     save(source)
     await ready('Boreal Reach')
+    // The canvas is an item in #surface, not a second row in the Studio shell.
+    // Its CSS size must be independent of the raster's aspect and render scale.
+    const checkViewport = () =>
+      page.waitForFunction(() => {
+        const c = document.querySelector('#surface > canvas')
+        const s = c.parentElement
+        return (
+          c.clientWidth === s.clientWidth &&
+          c.clientHeight === s.clientHeight &&
+          c.width === Math.round(c.clientWidth * 0.5) &&
+          c.height === Math.round(c.clientHeight * 0.5)
+        )
+      })
+    await checkViewport()
+    await page.keyboard.press('g')
+    await page.waitForFunction(() => {
+      const c = document.querySelector('#surface > canvas.gate')
+      return (
+        c &&
+        Math.abs(c.clientWidth - 2.4 * c.clientHeight) <= 2 &&
+        c.height === Math.round(c.clientHeight * 0.5)
+      )
+    })
+    await page.keyboard.press('g')
+    await checkViewport()
     await error.waitFor({ state: 'hidden' })
     await button('다음 키').click()
     await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
@@ -224,6 +255,7 @@ await browserTest(
     await page.getByText('경로 카메라').filter({ hasText: '66°' }).waitFor()
     assert.ok(await page.evaluate(() => window.keptCanvas === document.querySelector('canvas')))
     assert.deepEqual(errors, [])
+    assert.deepEqual(await page.evaluate(() => window.layoutErrors), [])
     console.log(
       'PASS startup recovery, live edits, pass toggles and undo, conflicts, export, inactive drafts, explicit reset, UI refresh, shader failure/recovery, selection, camera, time and canvas',
     )

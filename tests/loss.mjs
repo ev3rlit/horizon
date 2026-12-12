@@ -26,6 +26,9 @@ await browserTest(async (browser, url) => {
     const { Studio } = await import('/src/studio/controller.ts')
     const { catalog } = await import('/src/host/catalog.ts')
     const canvas = document.querySelector('canvas')
+    // The bench has no host CSS. Decouple the layout from the backing
+    // store before applying the half-resolution preview policy.
+    canvas.style.cssText = 'width:100vw;height:100vh'
     const renderer = await ThreeRenderer.create(canvas, true)
     const studio = new Studio(canvas, renderer, () => {})
     const gl = canvas.getContext('webgl2')
@@ -59,6 +62,7 @@ await browserTest(async (browser, url) => {
     studio.change((w) => (w.environment.elevation = 45))
     await studio.saveAs()
     const output = {
+      raster: [canvas.width, canvas.height],
       attempts,
       first,
       second,
@@ -71,6 +75,7 @@ await browserTest(async (browser, url) => {
   })
   assert.deepEqual(errors, [])
   assert.deepEqual(downloads, [])
+  assert.deepEqual(output.raster, [240, 100])
   assert.equal(output.attempts, 1)
   assert.match(output.first, /그래픽 장치/)
   assert.equal(output.second, output.first)

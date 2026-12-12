@@ -42,6 +42,8 @@ try {
     'index.html',
     'player.html',
     'worlds',
+    'assets',
+    'docs/references/terrain.json',
     'vite.config.ts',
   ])
     await cp(path, join(root, path), { recursive: true })

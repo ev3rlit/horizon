@@ -27,7 +27,6 @@ main {
 main.focus {
   grid-template-rows: 0 1fr 0;
 }
-#surface > canvas,
 .overlay {
   grid-column: 1;
   grid-row: 2;
