@@ -13,6 +13,28 @@ let editUi = false
 let failShader = false
 let badSource = false
 const shader = normalizePath(resolve('src/three/shading.ts'))
+// Prepare fixtures before opening Chromium. A code change must fail here
+// if an injection point disappears, not time out waiting for a UI alert.
+const replaceOnce = (input, anchor, value) => {
+  assert.equal(input.split(anchor).length, 2, 'HMR 시험 대상이 유일하지 않습니다. ' + anchor)
+  return input.replace(anchor, value)
+}
+const iteration = replaceOnce(await readFile(ui, 'utf8'), 'ASTRA <b>ENGINE', 'ASTRA <b>ITERATION')
+const code = await readFile(shader, 'utf8')
+const brokenMaterial = replaceOnce(
+  code,
+  'const sun = uniform(',
+  "throw new Error('HMR 재질 시험 오류')\n const sun = uniform(",
+)
+// The output alpha depends on the water material. Replace the assignment
+// without assuming its particular color or opacity expression.
+const outputs = code.match(/^ +mat\.fragmentNode = .+$/gm)
+assert.equal(outputs?.length, 1, '기본 표면의 fragmentNode 대입 위치를 확인하세요.')
+const brokenProgram = replaceOnce(code, '  cameraPosition,', '  expression, cameraPosition,').replace(
+  outputs[0],
+  "    mat.fragmentNode = expression('astraShaderError','vec4')",
+)
+assert.ok(brokenProgram.includes('astraShaderError'))
 async function draft(path) {
   const w = JSON.parse(await readFile(path, 'utf8'))
   Object.assign(w.render, { bloom: 0, resolution: 0.5, terrainCells: 192 })
@@ -27,26 +49,14 @@ let revision = 0
 const plugin = {
   name: 'hot-fixture',
   enforce: 'pre',
-  async load(id) {
+  load(id) {
     const path = id.split('?')[0]
     if (modules.has(path) && id.includes('raw'))
       return 'export default ' + JSON.stringify(modules.get(path))
-    if (path === ui && editUi)
-      return (await readFile(ui, 'utf8')).replace('ASTRA <b>ENGINE', 'ASTRA <b>ITERATION')
+    if (path === ui && editUi) return iteration
     if (path === shader) {
-      const code = await readFile(shader, 'utf8')
-      if (badSource)
-        return code
-          .replace('  cameraPosition,', '  expression, cameraPosition,')
-          .replace(
-            'mat.fragmentNode = vec4(node.mul(falloff), 1)',
-            "mat.fragmentNode = expression('astraShaderError','vec4')",
-          )
-      if (failShader)
-        return code.replace(
-          'const sun = uniform(',
-          "throw new Error('HMR 재질 시험 오류')\n const sun = uniform(",
-        )
+      if (badSource) return brokenProgram
+      if (failShader) return brokenMaterial
       return code + '\n// revision ' + revision
     }
   },
