@@ -1,0 +1,254 @@
+{
+  "size": 2048,
+  "lens": 96,
+  "width": 8192,
+  "height": 4096,
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "results": [
+    {
+      "number": "01",
+      "world": "Krossá Highlands",
+      "id": "moss",
+      "frame": 0,
+      "seconds": 0,
+      "eye": [
+        -52,
+        5.85,
+        62
+      ],
+      "yaw": 1.1226313515191075,
+      "pitch": 0.05426938688031251,
+      "fov": 48,
+      "faces": [
+        "b851ce83d4dc1f8f9773bfe2e99b9f3646f78350c7abc55ee65dfa0bbdc590c7",
+        "a6db27f7ededa86557af55b213bed05c8938c91b370a99eda863ad86f64e16ac",
+        "2420e3013bfeb5617119c2fc66414726e85a6a687a86a8ad7f1a57f239c63435",
+        "277180ffdfcd725290cf2da9e6ad5b163c7bfe064639ebe3a91c20ec1107dd5b",
+        "f1a988d6fe232e30779011620f2aab63a0665a1f5e67605b1eea39b2830ff2e8",
+        "2e536158d73d8b5f8a5126dfc0f83f6d4c6e28a696d57f66ce7364deef7b0ae4"
+      ],
+      "direct": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+      "panorama": "352bad048d1047888c438a46bdbb6932d0184f6a93e35ed03b3012d3ef82f9d6",
+      "thumbnail": "93b88d7c08778d755df3981bac58cd8e241dab180ca1ebc18a0a4d8a732e9d6f",
+      "reprojection": "2b2909ff9775c16d6bfa5ab2d9237ce3d98bf60c5f755436fcde9a7fa154923a",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.6710416000796124,
+        "p95": 6
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 5.669194830246914,
+        "p99": 28,
+        "max": 141,
+        "sigma": 61.951644520730824
+      }
+    },
+    {
+      "number": "02",
+      "world": "Krossá Highlands",
+      "id": "veil",
+      "frame": 720,
+      "seconds": 30,
+      "eye": [
+        1011,
+        322,
+        -260
+      ],
+      "yaw": 1.6469034852643478,
+      "pitch": -0.07079376114710481,
+      "fov": 48,
+      "faces": [
+        "5cef66a96710cf44e7fcebff4c21e22cda5571a492e24b7b015f0458f0bd38af",
+        "9670cb19691e989406dde29e38873f39022022887aef6c398617cec1b41dd963",
+        "fdb7587944e728c5a52e97464ffb3225f5a80863ea9ea7eb0e95a54dd5b696be",
+        "65e571a2e0cb114490708112594c2a63f417f2c9bb15a9ce680ba14379f85c4a",
+        "382a5dc3de1569aeb4bc17c8e2d82fd83301443428b4f2987c5a2d51eb188898",
+        "9bdcca2832e8e7c04499eceb96f2b112e56a9a400f5148414a31ae95e712c533"
+      ],
+      "direct": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc",
+      "panorama": "73ba5970c55f7d3a4e5dddfec7066c42d347d24be2b3f3563d5327c109afbfcf",
+      "thumbnail": "3e18e90217571465b850f9b87fb5da0892601d02b672149d7f9a742cd75d4e67",
+      "reprojection": "5ff53762f92f0ab142904740705221cdd6ce274bcf2a2e49d0f4e6fc962fda34",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.9400336294520732,
+        "p95": 7
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 4.283623070987654,
+        "p99": 17,
+        "max": 74,
+        "sigma": 39.66860303522177
+      }
+    },
+    {
+      "number": "03",
+      "world": "Stokksnes",
+      "id": "tide",
+      "frame": 312,
+      "seconds": 13,
+      "eye": [
+        1226,
+        4.36,
+        856
+      ],
+      "yaw": -0.2971182797089305,
+      "pitch": 0.1014383768658853,
+      "fov": 59,
+      "faces": [
+        "c5f2a6f638a658924ca3de85000bbdae299ef89ae354dc9e385f627bb10a52cb",
+        "d2c1b15d34e0c6aeefb803bc81e7184717edbad7376db30e9051eac5551f8491",
+        "7730d324617ab5eedd690624698dfb8aae7ea8e075de7e3502c434c678c27228",
+        "1e30b68e3330ceec8ca1d0afc66200787e9d693617e770414fc42878147bd179",
+        "1369c6de664ef8168b9800995b84e1c3e62f118b7b43876424775683050f1cbf",
+        "77ca891951f15e7b6fc39247bd4583da2be837f7262e93db0c9056c506ff6140"
+      ],
+      "direct": "5daf6bd4f91abc2c98f06ca53d6f8674884d62c9731acf08f70cff9e12eb3949",
+      "panorama": "ded53e475a46dfdbf8d9feaa10e7015a00e5674b315248a9ecd339881e851dde",
+      "thumbnail": "c05884c77e1a03efa306cbf43bdddb9b51b8c78b75b9eeb2c8174ecf51ada73a",
+      "reprojection": "03fb500d195453e283c5b521dab925716ff6d8bfd54400c9fc74b47150797461",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.2331347836597693,
+        "p95": 5
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 5.878628858024691,
+        "p99": 27,
+        "max": 108,
+        "sigma": 43.004866679902186
+      }
+    },
+    {
+      "number": "04",
+      "world": "Landmannalaugar",
+      "id": "crest",
+      "frame": 0,
+      "seconds": 0,
+      "eye": [
+        911,
+        414,
+        -5
+      ],
+      "yaw": -2.1691309416146756,
+      "pitch": -0.046643266592961176,
+      "fov": 47,
+      "faces": [
+        "c53f207af0d2bfd58d75b4535f6675b130eb583d6378681dc641f70fa09b3c0a",
+        "55cab2dc037f46441c648f49680690296e0de95cb70c9144d2927a43eba2916b",
+        "cd50585858b2d4c6e7d7c1c5772a3c18389b69ce3e632f4010d36dbd26510478",
+        "102b086058b3eac5098f0f400649a0a1011e7e03d9fed0feb01e38fd97ce1782",
+        "2f3e1ca91b10eaedb123b6190b4676d512b4f43a9cc62dd64e3ccebd310dab20",
+        "2a594ce4cdae2c676d6cbc3fdde8c4781bdf5d193c4d1916aff0ab8f8be714da"
+      ],
+      "direct": "8060fe22715a87facd1b3f98ce4b7d508844f1c0367e224a46485f36050b9dc2",
+      "panorama": "7326e99834652eaf78634615d3086ad8ea3ab70320a7ba5dcbe8d25aaa5a92e4",
+      "thumbnail": "36fc1e8c87547f4b694492983272afa3f6ea6fd0547ec24648f1aad96f0b4b24",
+      "reprojection": "8309a2a15456e5d541b27a58c5e083f600b11c86a5c59be6460df0a7c29bf1d8",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.4859862515519655,
+        "p95": 5
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 5.421792824074074,
+        "p99": 21,
+        "max": 121,
+        "sigma": 44.994524872832365
+      }
+    },
+    {
+      "number": "05",
+      "world": "Landmannalaugar",
+      "id": "shelter",
+      "frame": 181,
+      "seconds": 7.541666666666667,
+      "eye": [
+        250,
+        173,
+        -223
+      ],
+      "yaw": -2.289723968363191,
+      "pitch": 0.05754252642509814,
+      "fov": 51,
+      "faces": [
+        "4b3b98db5ff424ac3fd7d607ea0b36f7e7ed339da0e3821d4561ef2e5313174a",
+        "db0861c7169aa4d378775fc2613391af6f7bc3eb139aab93eb0190f146ab52dc",
+        "22285accf6cba30eecfecaf9f4a32e82c6d372350f87c50550c1900ef6d68bff",
+        "615c866faa66dedfee658e13cada9f96fa2db5c2bcab10fa61c06b0abfd8a8ea",
+        "104078fe37e18be99dd0bf216606f5f4dc921f082feaa3c60ce8f69d96d9299f",
+        "ed4b68a3c63326404bc65fe6ad72ba6e1c77c6b8fff42236f928fe576045faaf"
+      ],
+      "direct": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc",
+      "panorama": "d55066dfcb067dc5e619acc1687f43f677cd66929384e5b2f75fcdd0784b312b",
+      "thumbnail": "85f82120c1815cf9a518789f318931188b4ddae6f25920141fcbeb0ac2657365",
+      "reprojection": "df386a319cc1b94b2c0ea3ba113b08c2668302c44bb45a8d7b3299ee41759c6d",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 3.142403657702723,
+        "p95": 7
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 5.992547067901235,
+        "p99": 26,
+        "max": 144,
+        "sigma": 48.156447602059615
+      }
+    }
+  ]
+}

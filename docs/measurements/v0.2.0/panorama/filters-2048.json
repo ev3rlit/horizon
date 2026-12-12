@@ -1,0 +1,70 @@
+{
+  "world": "Krossá Highlands",
+  "id": "moss",
+  "number": "01",
+  "size": 2048,
+  "reference": 13.813901430942199,
+  "source": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+  "faces": [
+    "b851ce83d4dc1f8f9773bfe2e99b9f3646f78350c7abc55ee65dfa0bbdc590c7",
+    "a6db27f7ededa86557af55b213bed05c8938c91b370a99eda863ad86f64e16ac",
+    "2420e3013bfeb5617119c2fc66414726e85a6a687a86a8ad7f1a57f239c63435",
+    "277180ffdfcd725290cf2da9e6ad5b163c7bfe064639ebe3a91c20ec1107dd5b",
+    "f1a988d6fe232e30779011620f2aab63a0665a1f5e67605b1eea39b2830ff2e8",
+    "2e536158d73d8b5f8a5126dfc0f83f6d4c6e28a696d57f66ce7364deef7b0ae4"
+  ],
+  "cases": [
+    {
+      "unwrap": "bilinear",
+      "view": "bilinear",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.5401616711046002,
+        "p95": 6
+      },
+      "mean": 5.3760563271604935,
+      "p99": 27,
+      "max": 136,
+      "contrast": 10.373777760419818
+    },
+    {
+      "unwrap": "bilinear",
+      "view": "Catmull-Rom",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.5401616711046002,
+        "p95": 6
+      },
+      "mean": 5.334434799382716,
+      "p99": 27,
+      "max": 136,
+      "contrast": 11.34472919631062
+    },
+    {
+      "unwrap": "Catmull-Rom",
+      "view": "bilinear",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.6710416000796124,
+        "p95": 6
+      },
+      "mean": 5.322989583333333,
+      "p99": 27,
+      "max": 138,
+      "contrast": 11.614407058274406
+    },
+    {
+      "unwrap": "Catmull-Rom",
+      "view": "Catmull-Rom",
+      "overlap": {
+        "pairs": 3083040,
+        "mae": 2.6710416000796124,
+        "p95": 6
+      },
+      "mean": 5.373399305555555,
+      "p99": 28,
+      "max": 141,
+      "contrast": 12.870411760011665
+    }
+  ]
+}
