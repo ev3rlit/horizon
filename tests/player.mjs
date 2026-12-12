@@ -91,13 +91,16 @@ try {
   await page.keyboard.press('t')
   await page.waitForFunction(() => !document.querySelector('#hud').innerText.includes('지표 추적'))
   await page.keyboard.press('f')
+  await page.keyboard.press('n')
+  await ready('Landmannalaugar')
+  await page.screenshot({ path: output + '/highlands.png' })
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
     await page.evaluate(
       () =>
         performance
           .getEntriesByType('resource')
-          .filter(({ name }) => /FieldGuide|\/(?:lava|shore|river)-\d\d/i.test(name)).length,
+          .filter(({ name }) => /FieldGuide|\/(?:lava|shore|river|fold)-\d\d/i.test(name)).length,
     ),
     0,
   )

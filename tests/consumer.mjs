@@ -47,6 +47,13 @@ try {
   assert.equal(terrainOnly.status, 0, terrainOnly.stderr)
   const scenery = JSON.parse(terrainOnly.stdout)
   assert.ok(scenery.plants > 0 && scenery.rocks > 0 && scenery.path.minimum.meters > 0)
+  for (const id of ['04-stokksnes', '05-landmannalaugar']) {
+    const trial = check('node_modules/astra-engine/worlds/' + id + '.json', '--frame=156', '--json')
+    assert.equal(trial.status, 0, trial.stderr)
+    const { path, rocks } = JSON.parse(trial.stdout)
+    assert.ok(rocks > 0 && path.minimum.meters > 3)
+    assert.equal(path.submerged, null)
+  }
   const range = check(boreal, '--frame=900000')
   assert.equal(range.status, 1)
   assert.match(range.stderr, /프레임 번호/)

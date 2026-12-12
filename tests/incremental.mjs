@@ -152,6 +152,17 @@ await browserTest(async (browser, url) => {
       rejected = e.message.includes('not-installed')
     }
     const terrainKept = rejected && (await hash()) === intact
+    const volcanic = JSON.parse(catalog['05-landmannalaugar.json'])
+    volcanic.render.terrainCells = 160
+    for (const field of volcanic.rocks) field.count = 54
+    await engine.load(JSON.stringify(volcanic))
+    await hash()
+    volcanic.terrain.snowDrift = 0.67
+    volcanic.terrain.snowLine += 37
+    Object.assign(volcanic.terrain.strata, { dip: -32, period: 161, heading: 144, strength: 0.56 })
+    await trial(volcanic, '')
+    volcanic.terrain.elevation.ridgeDetail = 0.93
+    await trial(volcanic, 'rocks,terrain')
     engine.dispose()
     return {
       device: renderer.device,

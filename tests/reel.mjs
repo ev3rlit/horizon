@@ -13,18 +13,26 @@ const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const width = 1920,
   height = 800,
   fps = 24
-const dir = 'artifacts/reel'
-const file = 'artifacts/astra-engine-' + version + '-camera-check.mp4'
+const terrain = process.argv.includes('--terrain')
+const dir = terrain ? 'artifacts/terrain-reel' : 'artifacts/reel'
+const file = 'artifacts/astra-engine-' + version + (terrain ? '-terrain-check.mp4' : '-camera-check.mp4')
 const ffmpeg = (...args) => execFileSync('ffmpeg', args, { encoding: 'utf8' })
 const probe = (...args) => execFileSync('ffprobe', args, { encoding: 'utf8' })
 const encoding = ffmpeg('-version').split('\n')[0]
 probe('-version')
 assert.match(ffmpeg('-loglevel', 'error', '-encoders'), /\blibx264\b/)
-const shots = [
-  { id: '00-rime', first: 0, check: 0 },
-  { id: '01-boreal', first: 192, check: 240 },
-  { id: '02-solace', first: 144, check: 192 },
-]
+const shots = terrain
+  ? [
+      { id: '03-krossa', first: 0, check: 24 },
+      { id: '03-krossa', first: 420, check: 480 },
+      { id: '04-stokksnes', first: 192, check: 240 },
+      { id: '05-landmannalaugar', first: 96, check: 156 },
+    ]
+  : [
+      { id: '00-rime', first: 0, check: 0 },
+      { id: '01-boreal', first: 192, check: 240 },
+      { id: '02-solace', first: 144, check: 192 },
+    ]
 const count = 4 * fps
 await mkdir(dir, { recursive: true })
 const report = { version, encoding, width, height, fps, count: count * shots.length, shots: [] }
