@@ -67,6 +67,9 @@
     "test:study": "npm run build:core && node tests/study-page.mjs",
     "bench:sky": "node tests/sky.mjs",
     "scout": "npm run build:core && node scripts/scout.mjs",
+    "locations": "npm run build:core && node scripts/locations.mjs",
+    "test:locations": "node tests/locations-page.mjs",
+    "test:visits": "node tests/locations-player.mjs",
     "bench:sites": "npm run build:core && node tests/sites.mjs"
   },
   "repository": {

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 로케이션 북</title>
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="page line">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+          <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--accent)" />
+        </svg>
+        <strong>ASTRA <span>ENGINE</span></strong
+        ><span class="section">로케이션 북</span>
+        <span id="release"></span>
+        <button id="credits">자료와 이용 조건</button>
+      </div>
+    </header>
+    <main class="page">
+      <nav aria-label="월드 선택"></nav>
+      <section class="heading">
+        <div>
+          <small id="series"></small>
+          <h1 id="title" aria-live="polite"></h1>
+        </div>
+        <div class="tools">
+          <div class="pair">
+            <button id="prev" title="이전 시점 (←)" aria-label="이전 시점">
+              <svg
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path d="m11 3-6 6 6 6" />
+              </svg>
+            </button>
+            <button id="next" title="다음 시점 (→)" aria-label="다음 시점">
+              <svg
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path d="m7 3 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+          <button id="save">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+            >
+              <path d="M9 1v10m-4-4 4 4 4-4M2 12v4h14v-4" />
+            </svg>
+            <span id="save-label">월드 JSON 저장</span>
+          </button>
+        </div>
+      </section>
+      <section class="panels">
+        <button id="zoom" title="렌더 확대 (Enter)" aria-label="렌더 확대">
+          <img id="still" alt="" />
+          <span class="enlarge">
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+            >
+              <path d="M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5" />
+            </svg>
+          </span>
+        </button>
+        <div id="map" role="group" aria-label="32km 지형도에서 시점 선택">
+          <img id="raster" alt="위쪽이 북쪽인 Studio 음영 기복도" />
+          <svg id="field" viewBox="0 0 1000 1000" aria-hidden="true">
+            <path
+              id="frustum"
+              fill="var(--accent)"
+              fill-opacity=".38"
+              stroke="var(--accent)"
+              stroke-width="4"
+            />
+            <circle id="eye" r="7" fill="var(--accent)" />
+          </svg>
+          <div id="pins"></div>
+          <span class="north"
+            >N
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true">
+              <path d="M6 0 0 14l6-4 6 4Z" /></svg
+          ></span>
+          <span class="scale">4 km</span>
+        </div>
+        <div class="under" id="lens"></div>
+        <div class="under" id="azimuth"></div>
+      </section>
+      <div id="strip" role="group" aria-label="월드 안의 시점"></div>
+      <section class="readings" aria-label="카메라 수치">
+        <div><span>카메라 X · Y · Z</span><samp id="position"></samp></div>
+        <div><span>지면·수면 위 높이</span><samp id="height"></samp></div>
+        <div><span>삼각형 수평 최장 변</span><samp id="span"></samp></div>
+        <div><span>Studio 참고 사진</span><button id="reference" aria-haspopup="dialog"></button></div>
+      </section>
+      <section class="launch">
+        <h2>같은 시점으로 탐색하기</h2>
+        <p>
+          빌드한 저장소 루트에 이 월드의 JSON을 저장하고 아래 명령을 실행하세요. <b>npm run player</b>를
+          <b>npm start</b>로 바꾸면 Studio에서 <b>M</b>으로 지도를 확인할 수 있습니다.
+        </p>
+        <code id="command" tabindex="0"></code>
+        <p id="changes" role="status" hidden></p>
+      </section>
+      <footer>
+        <span>← → 시점 이동 · 렌더 클릭으로 확대 · 지도에서 겹친 점은 반복 클릭</span
+        ><span id="source"></span>
+      </footer>
+    </main>
+    <dialog id="large" aria-label="렌더 확대">
+      <div class="bar"><span id="label"></span><button aria-label="확대 닫기">닫기 ×</button></div>
+      <img alt="" id="full" />
+      <p>← → 시점 이동 · Esc 닫기</p>
+    </dialog>
+    <dialog id="notice" aria-label="자료와 이용 조건">
+      <div class="bar">
+        <h2>자료와 이용 조건</h2>
+        <button aria-label="자료 닫기">닫기 ×</button>
+      </div>
+      <pre id="authors"></pre>
+    </dialog>
+    <dialog id="compare" aria-label="참고 사진과 렌더 비교">
+      <div class="bar">
+        <h2 id="compare-title"></h2>
+        <button id="close-compare" aria-label="비교 닫기">닫기 ×</button>
+      </div>
+      <div class="photos">
+        <div class="picker">
+          <select id="category" aria-label="사진 주제"></select>
+          <select id="photo-number" aria-label="사진 번호"></select>
+          <div class="pair">
+            <button id="earlier" aria-label="이전 사진">←</button>
+            <button id="later" aria-label="다음 사진">→</button>
+          </div>
+        </div>
+        <small id="render-name"></small>
+        <img id="photo" alt="" />
+        <img id="render" alt="" />
+        <p class="credit">
+          <a id="original" rel="noopener noreferrer" target="_blank"></a> · <span id="author"></span> ·
+          <a id="license" target="_blank" rel="noopener noreferrer"></a><br />Wikimedia Commons 축소본 ·
+          비율 유지
+        </p>
+        <div class="notes">
+          <p id="observation"></p>
+          <p id="method"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <span id="link-state" aria-live="polite"></span>
+        <button id="reset">원래 연결로 복원</button>
+        <button id="apply">이 시점에 사진 연결</button>
+      </div>
+    </dialog>
+    <script type="application/json" id="content">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
