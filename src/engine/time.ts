@@ -14,6 +14,8 @@ export function cameraAt(keys:World['camera'],seconds:number):Pose{
   const a=keys[Math.max(0,i-1)],b=keys[i],c=keys[i+1],d=keys[Math.min(keys.length-1,i+2)]
   const dt=c.at-b.at,u=clamp((seconds-b.at)/dt)
   function sample(p:number,q:number,r:number,s:number){
+    if(u===0)return q
+    if(u===1)return r
     const m=(r-p)*dt/(c.at-a.at),n=(s-q)*dt/(d.at-b.at)
     return mix(q,r,u*u*(3-2*u))+u*(1-u)*((1-u)*m-u*n)
   }

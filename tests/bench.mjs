@@ -1,0 +1,88 @@
+import {browserTest} from './browser.mjs'
+import {mkdir,writeFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const cells=Number(process.env.CELLS??384)
+const dry=process.env.DRY==='1'
+const scale=Number(process.env.SCALE??1)
+const count=Number(process.env.FRAMES??24)
+const width=Number(process.env.WIDTH??960)
+const height=Math.round(width/2)
+const output=process.env.OUT??'artifacts/bench'
+await mkdir(output,{recursive:true})
+await browserTest(async(browser,url)=>{
+ const page=await browser.newPage({viewport:{width,height}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.goto(url+'/tests/bench.html')
+ const meta=await page.evaluate(async({width,height,gl,cells,scale,dry})=>{
+  const {ThreeRenderer}=await import('/src/three/renderer.ts')
+  const {Runtime}=await import('/src/engine/runtime.ts')
+  const {compile}=await import('/src/engine/compile.ts')
+  const {catalog}=await import('/src/studio/catalog.ts')
+  const canvas=document.querySelector('canvas')
+  const renderer=await ThreeRenderer.create(canvas,gl)
+  renderer.resize(width,height)
+  const runtime=new Runtime(renderer,async w=>{
+   const t=performance.now(),output=compile(w,cells)
+   window.compileMs=performance.now()-t
+   return output
+  })
+  for(const name in catalog){
+   const world=JSON.parse(catalog[name])
+   if(dry)world.water=null
+   world.render.resolution=scale
+   catalog[name]=JSON.stringify(world)
+  }
+  const adapter=gl?null:(await navigator.gpu?.requestAdapter())?.info
+  Object.assign(window,{renderer,runtime,catalog,canvas})
+  return {width,height,cells,dry,scale,backend:renderer.backend,adapter:adapter?.architecture,worlds:Object.keys(catalog)}
+ },{width,height,cells,dry,scale,gl:!!process.env.GL})
+ console.log(meta)
+ const results=[]
+ for(const id of meta.worlds){
+  const data=await page.evaluate(async({id,count})=>{
+   const start=performance.now()
+   await runtime.load(catalog[id])
+   const load=performance.now()-start
+   const next=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+   let frame=0
+   function draw(){
+    runtime.clock.seek((frame++/24)%runtime.clock.duration)
+    runtime.draw()
+   }
+   for(let i=0;i<6;i++){draw();await next()}
+   const intervals=[],submit=[]
+   let prev=await next()
+   for(let i=0;i<count;i++){
+    const t=performance.now()
+    draw()
+    submit.push(performance.now()-t)
+    const now=await next()
+    intervals.push(now-prev)
+    prev=now
+   }
+   draw()
+   const stats=renderer.stats
+   const summary=a=>{
+    const sorted=[...a].sort((x,y)=>x-y)
+    const p=q=>Number(sorted[Math.ceil(q*sorted.length)-1].toFixed(2))
+    return {p50:p(.5),p95:p(.95)}
+   }
+   return {id,load,compileMs,stats,frameMs:summary(intervals),cpuSubmitMs:summary(submit),intervals,submit}
+  },{id,count})
+  results.push(data)
+  const {intervals,submit,...summary}=data
+  console.log(summary)
+  for(const t of (process.env.STILLS??'0').split(',').map(Number)){
+   const base64=await page.evaluate(t=>{
+    runtime.clock.seek(t);runtime.draw()
+    return canvas.toDataURL().split(',')[1]
+   },t)
+   await writeFile(output+'/'+id.slice(0,-5)+'-'+t+'.png',Buffer.from(base64,'base64'))
+  }
+ }
+ await page.evaluate(()=>runtime.dispose())
+ await writeFile(output+'/results.json',JSON.stringify({meta,version:browser.version(),results},null,2))
+ assert.deepEqual(errors,[])
+})
