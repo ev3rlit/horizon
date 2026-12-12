@@ -67,13 +67,11 @@ try {
   await page.screenshot({ path: output + '/terrain.png' })
   const corrupt = JSON.parse(await readFile('worlds/03-krossa.json', 'utf8'))
   corrupt.terrain.elevation.id = 'MissingTile'
-  await page
-    .locator('#open')
-    .setInputFiles({
-      name: 'missing.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(corrupt)),
-    })
+  await page.locator('#open').setInputFiles({
+    name: 'missing.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(corrupt)),
+  })
   await page.locator('#error').waitFor()
   assert.match(await page.locator('#error').innerText(), /MissingTile/)
   assert.ok((await page.title()).endsWith('Krossá Highlands'))

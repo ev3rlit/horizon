@@ -9,15 +9,16 @@
       "datum": 226,
       "grade": [12, 0],
       "channelOffset": -205,
-      "channelDepth": 6.3
+      "channelDepth": 6.3,
+      "focus": [-39, 60]
     },
     "relief": 1960,
     "frequency": 510,
     "valley": 550,
     "snowLine": 685,
     "rock": "#4b4a46",
-    "high": "#908754",
-    "cover": 0.686,
+    "high": "#8a884a",
+    "cover": 0.62,
     "wetness": 0.65
   },
   "water": {
@@ -25,13 +26,13 @@
     "color": "#22414a"
   },
   "environment": {
-    "zenith": "#687d90",
-    "horizon": "#c3d2dc",
-    "sun": "#ffebc6",
-    "azimuth": 34,
-    "elevation": 21,
-    "haze": 1.03,
-    "clouds": 0.84,
+    "zenith": "#43586c",
+    "horizon": "#c2d3e0",
+    "sun": "#ffe9c7",
+    "azimuth": 48,
+    "elevation": 17,
+    "haze": 1.12,
+    "clouds": 0.9,
     "wind": 8.2
   },
   "architecture": {
@@ -87,33 +88,85 @@
   "camera": [
     {
       "at": 0,
-      "eye": [-52, 21, 46],
-      "target": [1150, 112, -451],
+      "eye": [-52, 5.85, 62],
+      "target": [1510, 100, -689],
+      "fov": 48
+    },
+    {
+      "at": 4,
+      "eye": [-44, 5.96, 57],
+      "target": [1517, 114, -670],
+      "fov": 48
+    },
+    {
+      "at": 9,
+      "eye": [-22, 9.5, 39],
+      "target": [1550, 121, -572],
       "fov": 49
     },
     {
-      "at": 8,
-      "eye": [12, 37, -24],
-      "target": [1680, 182, -476],
+      "at": 14,
+      "eye": [11, 27, 1],
+      "target": [1660, 116, -438],
       "fov": 51
     },
     {
-      "at": 18,
-      "eye": [279, 120, -234],
-      "target": [1860, 182, -287],
+      "at": 20,
+      "eye": [145, 74, -123],
+      "target": [1860, 132, -355],
+      "fov": 47
+    },
+    {
+      "at": 26,
+      "eye": [602, 193, -225],
+      "target": [2640, 166, -154],
       "fov": 47
     },
     {
       "at": 30,
-      "eye": [994, 294, -241],
-      "target": [3346, 187, -73],
-      "fov": 50
+      "eye": [1011, 322, -260],
+      "target": [3542, 142, -67],
+      "fov": 48
     }
   ],
   "render": {
-    "exposure": 0.91,
+    "exposure": 0.88,
     "resolution": 1,
-    "terrainCells": 512,
+    "terrainCells": 576,
     "bloom": 0.105
-  }
+  },
+  "meadows": [
+    {
+      "id": "meadow",
+      "family": "sedge",
+      "center": [-39, 68],
+      "radius": 37,
+      "count": 14900,
+      "height": 0.329
+    },
+    {
+      "id": "heath",
+      "family": "sedge",
+      "center": [-21, 85],
+      "radius": 71,
+      "count": 10530,
+      "height": 0.36
+    },
+    {
+      "id": "tussock",
+      "family": "cotton",
+      "center": [-29, 60],
+      "radius": 32,
+      "count": 505,
+      "height": 0.54
+    },
+    {
+      "id": "bank",
+      "family": "sedge",
+      "center": [-26, 51],
+      "radius": 21,
+      "count": 10700,
+      "height": 0.29
+    }
+  ]
 }

@@ -167,6 +167,7 @@ export class ThreeRenderer implements Renderer {
     let parts: ReturnType<typeof geometry>
     try {
       materials = factory(world, noise, light, contact?.light)
+      materials.setContacts?.(data)
       parts = geometry(scene, world, materials, origin)
       parts.install(data).commit()
     } catch (e) {
@@ -221,6 +222,8 @@ export class ThreeRenderer implements Renderer {
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         const edit = parts.install(updated)
+        const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants
+        if (contactChange) materials.setContacts?.(updated)
         const oldSurface =
           water && next.water && terrainWater && data.terrain !== updated.terrain
             ? water.geometry
@@ -253,6 +256,7 @@ export class ThreeRenderer implements Renderer {
               water.visible = !!water.geometry.getAttribute('position').count
             }
             edit.rollback()
+            if (contactChange) materials.setContacts?.(data)
             if (data.noise !== updated.noise) replaceNoise(data)
             invalidate()
           },

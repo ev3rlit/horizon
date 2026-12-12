@@ -21,6 +21,7 @@ export function materialKey(world: World) {
   } = world
   return JSON.stringify([
     profile,
+    world.terrain.elevation?.focus,
     rock,
     high,
     snowLine,
@@ -32,6 +33,7 @@ export function materialKey(world: World) {
     horizon,
     water,
     !!world.rocks?.length,
+    !!world.meadows?.length,
     world.render.passes,
   ])
 }

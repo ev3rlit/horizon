@@ -1,3 +1,4 @@
+import { localOcclusion } from './occlusion'
 import * as T from 'three/webgpu'
 import {
   color,
@@ -73,6 +74,7 @@ function plane(map: T.Texture, p: V3) {
 export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, irradiance: Scalar) {
   const t = world.terrain
   const maps = surfaces()
+  const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
   const cover = uniform(0.7),
     wetness = uniform(0.5)
   const height = p.y.sub(world.water?.level ?? 0)
@@ -108,7 +110,7 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       .add(cover.mul(0.6))
       .add(variation)
       .sub(smoothstep(t.snowLine * 0.35, t.snowLine * 0.35 + 650, p.y).mul(0.52))
-    const moss = smoothstep(1.25, 1.54, growth)
+    const moss = smoothstep(1.235, 1.48, growth)
       .mul(stoneZone)
       .mul(smoothstep(0.01, 0.52, bank))
       .mul(cover.mul(3).saturate())
@@ -139,7 +141,9 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       .mul(snow.mul(-0.61).add(1))
       .add(0.98)
       .clamp(0.17, 2.6)
-    const contact = boulder ? smoothstep(-0.07, 0.28, positionGeometry.y).mul(0.56).add(0.44) : float(1)
+    const contact = boulder
+      ? smoothstep(0.03, 0.38, positionGeometry.y).mul(0.68).add(0.32)
+      : contacts.ao.mul(-0.79).add(1)
     const tint = base.mul(tone.mul(tone)).mul(contact)
     const local = mix(mix(gravel.gradient, cracks.gradient, stoneZone), lichen.gradient, moss)
     const grad = sheets.gradient.mul(0.63).add(mid.gradient.mul(1.38)).add(local.mul(1.98))
@@ -158,7 +162,11 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
     ground,
     irradiance,
     ready: maps.ready,
-    dispose: maps.dispose,
+    setContacts: contacts.set,
+    dispose() {
+      maps.dispose()
+      contacts.dispose()
+    },
     update(frame: Frame) {
       cover.value = frame.cover
       wetness.value = frame.wetness

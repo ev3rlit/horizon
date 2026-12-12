@@ -14,12 +14,16 @@ export const generate: Compiler = async (world, signal, previous) => {
     changes.sections &&
     !changes.terrain &&
     !changes.rocks &&
+    !changes.plants &&
     !changes.noise &&
     sectionBudget(world.architecture.features) <= 4096
   ) {
     return { ...previous.data, ...generateParts(job) }
   }
-  if (!changes.terrain && changes.rocks && world.rocks?.length)
+  if (
+    !changes.terrain &&
+    ((changes.rocks && world.rocks?.length) || (changes.plants && world.meadows?.length))
+  )
     job.positions = previous?.data.terrain.positions
   const parts = await new Promise<Partial<Geometry>>((resolve, reject) => {
     const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })

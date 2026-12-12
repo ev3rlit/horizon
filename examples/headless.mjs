@@ -16,6 +16,7 @@ const recorder = {
           triangles,
           sections: data.sections.length,
           rocks: data.rocks.length,
+          plants: data.plants.length,
         })
       },
       dispose() {},

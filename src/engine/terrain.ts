@@ -67,18 +67,25 @@ export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid
   const row = cells + 1,
     positions = new Float32Array(row * row * 3),
     indices = new Uint32Array(cells * cells * 6)
-  const axis = (i: number) => {
+  const [cx, cz] = world.terrain.elevation?.focus ?? [0, 0]
+  const axis = (i: number, center: number) => {
     const a = (i * 2) / cells - 1
-    if (world.terrain.elevation) return 168 * a + 15832 * a * Math.abs(a) ** 3
+    if (world.terrain.elevation) {
+      const near = 94
+      return center + near * a + (16000 - Math.sign(a) * center - near) * a * Math.abs(a) ** 3.18
+    }
     return 3200 * a + 12800 * a ** 5
   }
   let p = 0,
     j = 0
   for (let iz = 0; iz <= cells; iz++) {
-    const z = axis(iz)
+    const z = axis(iz, cz)
     for (let ix = 0; ix <= cells; ix++) {
-      const x = axis(ix)
-      const spacing = Math.max(axis(ix + 0.5) - axis(ix - 0.5), axis(iz + 0.5) - axis(iz - 0.5))
+      const x = axis(ix, cx)
+      const spacing = Math.max(
+        axis(ix + 0.5, cx) - axis(ix - 0.5, cx),
+        axis(iz + 0.5, cz) - axis(iz - 0.5, cz),
+      )
       positions[p++] = x
       positions[p++] = heightAt(world, x, z, spacing, elevation)
       positions[p++] = z
@@ -152,7 +159,8 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     tributary(-0.83, 140) * 1.8,
     tributary(0.36, 150) * 1.55,
   )
-  const groove = 1 - smooth(0.018, 0.135, streams)
+  const bars = f(u * 5.6 + v * 1.4, v * 11.4, 195) * 0.036 * (1 - smooth(8, 55, spacing))
+  const groove = 1 - smooth(0.012, 0.113, streams + bars)
   const floodplain = (1 - smooth(0.32, 0.89, Math.abs(across))) * (1 - smooth(4, 18, y))
   const uplift = channelDepth * (0.16 + f(u * 3, v * 4, 172) * 0.14 - groove * 0.48)
   const floor = mix(y, 0.17 * Math.max(-6, y) + uplift, floodplain * smooth(0, 1.5, channelDepth))
@@ -170,8 +178,16 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     b = b * 1.59 - a * 1.29
     a = next
   }
-  const detail = 1 - floodplain * 0.91
+  const detail = 1 - floodplain * 0.87
+  const dry = smooth(0.49, 1.73, floor)
+  const tufts = f(x * 0.28 + w, z * 0.25, 511)
+  const hollows = f(x * 0.074 + tufts * 0.12, z * 0.11 + tufts * 0.09, 512)
+  const broken =
+    hollows * 0.83 * (1 - smooth(1.6, 12, spacing)) + tufts * 0.32 * (1 - smooth(0.5, 2.8, spacing))
+  const undulations =
+    broken * dry * (1 - upland) +
+    f(x * 0.016 + v * 0.7, z * 0.052, 135) * 0.52 * (1 - smooth(6, 30, spacing))
   const rough = f(x * 0.044 + w * 0.2, z * 0.044 + broad * 0.2, 16) * 1.55 * (1 - smooth(4, 22, spacing))
   const grains = f(x * 0.39, z * 0.39, 38) * 0.31 * (1 - smooth(0.6, 3, spacing))
-  return floor + (ridge * (4.3 + upland * 48) * scale + rough + grains) * detail
+  return floor + undulations + (ridge * (4.3 + upland * 61) * scale + rough + grains) * detail
 }

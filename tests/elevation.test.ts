@@ -91,6 +91,7 @@ test('Wetness and cover change the frame only. Channel edits invalidate the grid
   assert.equal(materialKey(edited), materialKey(initial))
   assert.deepEqual(changedParts(geometryKeys(edited), keys), {
     noise: false,
+    plants: true,
     terrain: true,
     rocks: true,
     sections: false,

@@ -23,6 +23,7 @@ await browserTest(async (browser, url) => {
       const { ThreeRenderer } = await import('/src/three/renderer.ts')
       const { Runtime } = await import('/src/engine/runtime.ts')
       const { generate } = await import('/src/host/worker.ts')
+      const { waterGrid } = await import('/src/three/water-grid.ts')
       const { catalog } = await import('/src/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       const renderer = await ThreeRenderer.create(canvas, gl)
@@ -37,6 +38,7 @@ await browserTest(async (browser, url) => {
           (w.water ? 2 : 1) *
             (output.terrain.indices.length / 3 +
               output.sections.length * 12 +
+              output.plants.length * 63 +
               output.rocks.reduce(
                 (total, { scale: [width] }) =>
                   total +
@@ -44,7 +46,10 @@ await browserTest(async (browser, url) => {
                 0,
               ) +
               3200) +
-          100
+          100 +
+          (w.terrain.profile === 'tundra' && w.water
+            ? waterGrid(output.terrain, w.water.level).index.count / 3
+            : 0)
         return output
       })
       for (const name in catalog) {

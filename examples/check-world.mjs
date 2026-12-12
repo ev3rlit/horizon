@@ -16,7 +16,7 @@ async function inspect() {
   const last = frameIndex(world.camera.at(-1).at)
   if (!/^\d+$/.test(values.frame) || !Number.isSafeInteger(index) || index > last)
     throw new Error('프레임 번호는 0~' + last + ' 사이의 정수여야 합니다.')
-  const { terrain, sections, rocks } = await compileExample(world)
+  const { terrain, sections, rocks, plants } = await compileExample(world)
   const { t, pose, sun } = evaluate(world, frameTime(index))
   const path = surveyCamera(world, terrain)
   const report = {
@@ -25,6 +25,7 @@ async function inspect() {
     triangles: terrain.indices.length / 3,
     sections: sections.length,
     rocks: rocks.length,
+    plants: plants.length,
     frame: index,
     seconds: t,
     pose,
@@ -37,7 +38,16 @@ async function inspect() {
   }
   const fmt = (values) => '[' + values.map((value) => value.toFixed(4)).join(', ') + ']'
   console.log(world.name + ' · 시드 ' + world.seed + ' · ' + fps + 'fps')
-  console.log('지형 삼각형', report.triangles, '· 건축 부재', report.sections, '· 바위', report.rocks)
+  console.log(
+    '지형 삼각형',
+    report.triangles,
+    '· 건축 부재',
+    report.sections,
+    '· 바위',
+    report.rocks,
+    '· 풀',
+    report.plants,
+  )
   console.log('#' + index + ' · ' + t.toFixed(4) + '초 · 수직 화각 ' + pose.fov.toFixed(3) + '°')
   console.log('위치', fmt(pose.eye), '· 주시점', fmt(pose.target), '· 태양 방향', fmt(sun))
   const low = path.minimum

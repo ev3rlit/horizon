@@ -1,0 +1,80 @@
+import * as T from 'three/webgpu'
+import { hash } from '../engine/terrain'
+import type { Tuft } from '../engine/meadow'
+
+// No alpha test or crossed billboards. A leaf is a tapered bent ribbon.
+// UV stores palette variation and height along the blade for the shader.
+export function stems(family: Tuft['family']) {
+  const positions: number[] = [],
+    uv: number[] = [],
+    indices: number[] = []
+  function vertex(x: number, y: number, z: number, tone: number, bend: number) {
+    positions.push(x, y, z)
+    uv.push(tone, bend)
+    return positions.length / 3 - 1
+  }
+  const count = family === 'sedge' ? 18 : 11
+  for (let i = 0; i < count; i++) {
+    const rnd = (n: number) => hash(i, n, 91)
+    const a = 2.39996 * i
+    const ox = Math.cos(a),
+      oz = Math.sin(a)
+    const angle = a + 1.2 * rnd(2),
+      dx = Math.sin(angle),
+      dz = -Math.cos(angle)
+    const blossom = family === 'cotton' && i < 3
+    const radius = Math.sqrt(rnd(3)) * 0.33
+    const height = blossom ? 0.91 + 0.31 * rnd(8) : (0.34 + rnd(4) * 0.76) * (1.2 - radius)
+    const width = blossom ? 0.011 : 0.012 + 0.024 * rnd(5)
+    const bow = blossom ? 0.08 : 0.04 + 0.43 * rnd(6)
+    const root = positions.length / 3
+    const tone = 0.05 + 0.9 * rnd(1)
+    for (const t of [-0.17, 0.52, 1]) {
+      const w = width * (1 - Math.max(0, t) * 0.66)
+      const x = ox * (radius + bow * t * t),
+        z = oz * (radius + bow * t * t)
+      if (t === 1) {
+        vertex(x, height, z, tone, 1)
+        if (blossom) {
+          // A small pale seed head, with closed sides and a faceted cap.
+          const base = vertex(x, height - 0.024, z, 1.8, 1)
+          const top = vertex(x, height + 0.115, z, 1.98, 1)
+          for (let j = 0; j < 5; j++) {
+            const phase = (Math.PI * 2 * j) / 5
+            vertex(x + Math.cos(phase) * 0.042, height + 0.05, z + Math.sin(phase) * 0.042, 1.92, 1)
+            const k = top + 1 + j,
+              l = top + 1 + ((j + 1) % 5)
+            indices.push(base, k, l, top, l, k)
+          }
+        }
+      } else {
+        for (const sign of [-1, 1])
+          vertex(x + sign * w * dx, height * t, z + sign * w * dz, tone, Math.max(0, t))
+      }
+    }
+    indices.push(root, root + 1, root + 2, root + 1, root + 3, root + 2, root + 2, root + 3, root + 4)
+  }
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  geometry.computeBoundingSphere()
+  geometry.boundingSphere!.radius += 0.38
+  return geometry
+}
+
+export function leafBatch(rows: Tuft[], material: T.Material, shape: T.BufferGeometry) {
+  const mesh = new T.InstancedMesh(shape, material, rows.length)
+  const transform = new T.Object3D()
+  rows.forEach(({ center, height, width, yaw }, i) => {
+    transform.position.set(...center)
+    transform.scale.set(width, height, width)
+    transform.rotation.set(0, yaw, 0)
+    transform.updateMatrix()
+    mesh.setMatrixAt(i, transform.matrix)
+  })
+  mesh.userData.generators = rows.map((t) => t.id.split('/')[0])
+  mesh.receiveShadow = true
+  return mesh
+}

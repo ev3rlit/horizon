@@ -101,25 +101,21 @@ export function highlandWeather(
   const extinction = 0.0055
   const shape = (uv: V3) => texture3D(volume, uv).level(float(0)).r
   const drift = vec3(wind.x, 0, wind.y)
-  const weather = (xz: V2) => {
+  const weather = (xz: V2, lod: Scalar = float(0)) => {
     const uv = xz.add(wind).mul(0.000093)
     return texture(noise, uv)
-      .level(float(0))
+      .level(lod)
       .r.mul(0.76)
-      .add(texture(noise, uv.mul(3.43)).level(float(0)).r.mul(0.24))
+      .add(texture(noise, uv.mul(3.43)).level(lod.add(0.9)).r.mul(0.24))
   }
   const threshold = float(0.92).sub(clouds.mul(0.51))
-  function densityAt(q: V3, detail: boolean) {
+  function densityAt(q: V3, step: Scalar) {
     const uv = q.add(drift).mul(vec3(0.00034, 0.00051, 0.00034))
     const h = q.y.sub(bandBase).div(bandTop - bandBase)
     const puff = shape(uv).sub(0.5)
-    const erosion = detail
-      ? shape(uv.zxy.mul(4.09))
-          .sub(0.5)
-          .mul(0.24)
-          .add(shape(uv.yzx.mul(13.4)).sub(0.5).mul(0.073))
-      : float(0)
-    const d = weather(q.xz).add(puff.mul(0.72)).add(erosion)
+    // The world-space distance between taps sets the detail we can resolve.
+    const lod = step.mul(0.027).max(1).log2()
+    const d = weather(q.xz, lod).add(puff.mul(0.62))
     const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.47, 1, h).oneMinus())
     return smoothstep(
       threshold.sub(0.095),
@@ -147,21 +143,21 @@ export function highlandWeather(
       const radiance = vec3(0).toVar(),
         through = float(1).toVar()
       const ds = end.sub(start).div(steps)
-      const shift = interleavedGradientNoise(screenCoordinate.xy).mul(0.12).add(0.44)
+      const shift = interleavedGradientNoise(screenCoordinate.xy).mul(0.31).add(0.345)
       If(end.greaterThan(start), () => {
         Loop(steps, ({ i }) => {
           const d = start.add(ds.mul(float(i).add(shift)))
           const q = eye.add(ray.mul(d))
-          const rho = densityAt(q, true).toVar()
+          const rho = densityAt(q, ds).toVar()
           If(rho.greaterThan(0.002), () => {
             const height = q.y.sub(bandBase).div(bandTop - bandBase)
-            const block = densityAt(q.add(sun.mul(223)), false)
+            const block = densityAt(q.add(sun.mul(235)), ds)
             const lit = exp(block.mul(-4.3).sub(rho.mul(0.8)))
             const ambient = sky
               .mul(height.mul(0.57).add(0.18))
               .add(horizon.mul(height.mul(0.137).add(0.019)))
             const direct = solar.mul(lit).mul(forward.mul(1.32).add(0.81))
-            const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000032)))
+            const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000047)))
             const tr = exp(rho.mul(ds).mul(-extinction)).toVar()
             radiance.addAssign(through.mul(tr.oneMinus()).mul(light))
             through.mulAssign(tr)
@@ -179,13 +175,13 @@ export function highlandWeather(
     const disk = pow(mu, 720)
       .mul(4)
       .add(smoothstep(0.99994, 0.99997, mu).mul(18))
-    const cumulus = integrate(gradient.add(solar.mul(forward.add(disk))), float(24000), 32)
+    const cumulus = integrate(gradient.add(solar.mul(forward.add(disk))), float(24000), 23)
     const altitude = float(bandBase + 128)
       .sub(eye.y)
       .max(50)
     const q = eye.xz.add(ray.xz.mul(altitude.div(elevation.add(0.016)))).add(wind)
-    const uv = q.mul(0.00024)
-    const warp = texture(noise, uv.mul(0.84)).rg.sub(0.5).mul(0.009)
+    const uv = q.mul(0.00022)
+    const warp = texture(noise, uv.mul(0.5)).rr.sub(0.5).mul(0.048)
     const curl = texture(noise, uv.add(warp))
       .r.mul(0.49)
       .add(texture(noise, uv.mul(3.47).add(warp)).r.mul(0.32))
@@ -193,7 +189,7 @@ export function highlandWeather(
     const broken = clouds
       .mul(smoothstep(0.07, 0.32, elevation))
       .mul(smoothstep(450, 900, eye.y).oneMinus())
-    return cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.17)))
+    return cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.61)))
   }
   function atmosphere(base: V3) {
     const k = -0.0037
@@ -227,7 +223,7 @@ export function highlandWeather(
       .add(solar.mul(forward.mul(0.4)))
     const far = mix(air, base, exp(optical.negate()))
     const veiled = mix(horizonLight, far, exp(bank.negate()))
-    return integrate(veiled, distance, 14)
+    return integrate(veiled, distance, 10)
   }
   return { dome, atmosphere, sunlight, dispose: () => volume.dispose() }
 }

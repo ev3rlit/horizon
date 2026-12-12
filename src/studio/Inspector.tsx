@@ -240,7 +240,9 @@ function Generation({ s }: { s: Studio }) {
     s.change(
       (next) => {
         const row = next.architecture.features.find((f) => f.id === s.selection)
-        const field = next.rocks?.find((f) => f.id === s.selection)
+        const field =
+          next.rocks?.find((f) => f.id === s.selection) ??
+          next.meadows?.find((f) => f.id === s.selection)
         if (row?.kind === 'spire' && key === 'count') {
           if (value === 1) delete row.repeat
           else
@@ -293,6 +295,15 @@ function Generation({ s }: { s: Studio }) {
           {input('분할 수', 'segments', object.segments, limits.segments, '개')}
         </>
       )
+  } else if (object && 'family' in object) {
+    settings = (
+      <>
+        {input('후보 포기 수', 'count', object.count, limits.clumps, '개')}
+        {input('풀 높이', 'height', object.height, limits.bladeHeight)}
+        {input('분포 반경', 'radius', object.radius, limits.radius)}
+        <p>수면, 기울기, 군집 밀도에 따라 일부 후보는 제외됩니다.</p>
+      </>
+    )
   } else if (object)
     settings = (
       <>
@@ -319,13 +330,20 @@ function Generation({ s }: { s: Studio }) {
             >
               {s.objects.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {'kind' in f ? kinds[f.kind] : '바위'} · {f.id}
+                  {'kind' in f
+                    ? kinds[f.kind]
+                    : 'family' in f
+                      ? f.family === 'sedge'
+                        ? '사초'
+                        : '황새풀'
+                      : '바위'}{' '}
+                  · {f.id}
                 </option>
               ))}
             </select>
             {settings}
             {'kind' in object && input('폭', 'width', object.width)}
-            <p>뷰포트에서 부재나 바위를 클릭해 생성기를 선택할 수 있습니다.</p>
+            <p>뷰포트에서 부재, 바위, 풀을 클릭해 생성기를 선택할 수 있습니다.</p>
           </>
         ) : (
           <p>이 월드에는 생성기가 없습니다.</p>

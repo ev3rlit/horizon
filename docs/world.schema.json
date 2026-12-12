@@ -34,6 +34,24 @@
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
             },
+            "focus": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -14500,
+                  "maximum": 14500
+                },
+                {
+                  "type": "number",
+                  "minimum": -14500,
+                  "maximum": 14500
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
             "datum": {
               "type": "number",
               "minimum": -1024,
@@ -463,6 +481,68 @@
         "features"
       ],
       "additionalProperties": false
+    },
+    "meadows": {
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "sedge",
+              "cotton"
+            ]
+          },
+          "center": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -16000,
+                "maximum": 16000
+              },
+              {
+                "type": "number",
+                "minimum": -16000,
+                "maximum": 16000
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8000
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18000
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "center",
+          "radius",
+          "count",
+          "height"
+        ],
+        "additionalProperties": false
+      }
     },
     "rocks": {
       "maxItems": 8,

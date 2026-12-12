@@ -13,6 +13,8 @@ import {
   normalWorld,
   normalize,
   positionWorld,
+  positionLocal,
+  uv,
   pow,
   reflector,
   screenUV,
@@ -39,6 +41,7 @@ export function shading(
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
     time = uniform(0),
+    windSpeed = uniform(0),
     haze = uniform(1),
     clouds = uniform(0.5)
   const env = world.environment
@@ -179,6 +182,38 @@ export function shading(
     const surface = normalize(n.add(vec3(chips.sub(0.5), grit.g.sub(0.5), grit.r.sub(0.5)).mul(0.63)))
     return material(lighting(rock.mul(tint), surface, 0.045))
   }
+  function leaves() {
+    const blade = uv()
+    const top = blade.y
+    const pale = smoothstep(1.2, 1.6, blade.x)
+    const patch = field(p.xz.mul(0.022))
+    const green = mix(
+      color('#38491a'),
+      color('#97823f'),
+      smoothstep(0.18, 0.77, blade.x.mul(0.42).add(patch.r.mul(0.58))),
+    )
+    const albedo = mix(green.mul(top.mul(0.82).add(0.06)), color('#bcbca0'), pale)
+    const backlight = pow(mu, 6).mul(0.35)
+    const transmission = normalWorld.dot(sun).abs().mul(0.39).add(0.43).add(backlight)
+    const ambient = horizon.mul(0.56).add(sky.mul(0.57))
+    const lit = albedo.mul(ambient.add(solar.mul(illumination).mul(transmission).mul(2.4)))
+    const tint =
+      passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
+    const m = material(tint)
+    m.side = T.DoubleSide
+    const local = positionLocal.add(origin)
+    const gust = texture(noise, local.xz.add(wind.mul(0.47)).mul(0.021))
+      .level(float(0))
+      .r.sub(0.5)
+    const flicker = local.x.mul(2.8).add(local.z.mul(1.75)).add(drift.mul(0.84)).sin()
+    const amplitude = gust
+      .mul(0.9)
+      .add(flicker.mul(0.16))
+      .add(0.25)
+      .mul(windSpeed.mul(0.071).clamp(-1, 1))
+    m.positionNode = positionLocal.add(vec3(1, 0, 0.36).mul(amplitude).mul(top.mul(top)).mul(0.24))
+    return m
+  }
   function metal(hex: string) {
     const plate = projected.mul(vec2(0.12, 0.035)).fract()
     const seam = plate.x.min(plate.y).smoothstep(0, 0.065)
@@ -248,14 +283,17 @@ export function shading(
     land,
     metal,
     stone,
+    leaves,
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
     ready: tundraLayer?.ready,
+    setContacts: tundraLayer?.setContacts,
     update(frame: Frame, offset: T.Vector3) {
       tundraLayer?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
+      windSpeed.value = frame.environment.wind
       time.value = frame.t
       drift.value = frame.drift
       haze.value = frame.environment.haze

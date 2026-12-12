@@ -1,3 +1,4 @@
+import { stems, leafBatch } from './foliage'
 import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
@@ -5,9 +6,14 @@ import type { shading } from './shading'
 import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 
 type Surfaces = ReturnType<typeof shading>
-type Parts = { land: T.Mesh; rocks: T.InstancedMesh[]; structures: T.InstancedMesh[] }
+type Parts = {
+  land: T.Mesh
+  plants: T.InstancedMesh[]
+  rocks: T.InstancedMesh[]
+  structures: T.InstancedMesh[]
+}
 
-// One shared cube and one eroded stone. Replacing instance buffers must
+// One shared cube and a small set of eroded stones and grasses. Replacing instance buffers must
 // not dispose these base meshes, their material graphs or the other batches.
 export function geometry(scene: T.Scene, world: World, materials: Surfaces, origin: T.Vector3) {
   // Preserve double-precision centers separately from the float32 instance
@@ -34,7 +40,8 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
   }
   function position(parts: Parts) {
     parts.land.position.copy(origin).negate()
-    for (const mesh of [...parts.rocks, ...parts.structures]) locate(mesh, centers.get(mesh)!)
+    for (const mesh of [...parts.rocks, ...parts.structures, ...parts.plants])
+      locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
   const rocks = !world.rocks?.length
@@ -42,7 +49,9 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     : world.terrain.profile === 'tundra'
       ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
       : [rockGeometry()]
+  const flora = world.meadows?.length ? { sedge: stems('sedge'), cotton: stems('cotton') } : undefined
   const finishes = {
+    leaves: flora ? materials.leaves() : undefined,
     land: materials.land(),
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
@@ -94,11 +103,21 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
       rows.length ? [batch(rockBatch(rows, finishes.stone!, rocks[i]), rows)] : [],
     )
   }
+  function plantGroups(data: Geometry['plants']) {
+    if (!flora || !finishes.leaves) return []
+    const batches: T.InstancedMesh[] = []
+    for (const family of ['sedge', 'cotton'] as const) {
+      const values = data.filter((t) => t.family === family)
+      if (values.length) batches.push(batch(leafBatch(values, finishes.leaves, flora[family]), values))
+    }
+    return batches
+  }
   function meshes(parts: Parts) {
-    return [parts.land, ...parts.rocks, ...parts.structures]
+    return [parts.land, ...parts.rocks, ...parts.structures, ...parts.plants]
   }
   function release(parts: Parts, keep?: Parts) {
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
+    if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
   }
@@ -108,6 +127,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     const before = current
     const candidate = {
       land: before && next.terrain === data?.terrain ? before.land : ground(next.terrain),
+      plants: before && next.plants === data?.plants ? before.plants : plantGroups(next.plants),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
       structures:
         before && next.sections === data?.sections ? before.structures : structures(next.sections),
@@ -150,6 +170,8 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
       }
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()
+      flora?.sedge.dispose()
+      flora?.cotton.dispose()
       rocks.forEach((g) => g.dispose())
       current = undefined
       data = undefined

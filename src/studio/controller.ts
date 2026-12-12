@@ -223,7 +223,7 @@ export class Studio extends Viewport {
   }
   get objects() {
     const w = this.document
-    return w ? [...w.architecture.features, ...(w.rocks ?? [])] : []
+    return w ? [...w.architecture.features, ...(w.rocks ?? []), ...(w.meadows ?? [])] : []
   }
   private resolveSelection() {
     if (!this.objects.some((f) => f.id === this.selection)) this.selection = this.objects[0]?.id ?? ''

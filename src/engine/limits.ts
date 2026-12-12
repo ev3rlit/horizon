@@ -23,6 +23,8 @@ export const limits = {
   repeatCount: range(2, 48, 1, true),
   variation: range(0, 0.75, 0.01),
   radius: range(1, 8000),
+  clumps: range(1, 18000, 1, true),
+  bladeHeight: range(0.05, 2, 0.01),
   stones: range(1, 4000, 1, true),
   terrainCells: range(64, 640, 1, true),
 }

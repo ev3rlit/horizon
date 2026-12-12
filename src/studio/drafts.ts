@@ -65,6 +65,8 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
   )
   if (document.rocks && !equal(document.rocks, base.rocks))
     generators('rocks', base.rocks ?? [], document.rocks, (next.rocks ??= []))
+  if (document.meadows && !equal(document.meadows, base.meadows))
+    generators('meadows', base.meadows ?? [], document.meadows, (next.meadows ??= []))
   // Tracks are atomic. A reordered array cannot safely merge by key index.
   next.camera = mergeValue('camera', base.camera, document.camera, next.camera)
   if (document.bookmarks || base.bookmarks)

@@ -104,9 +104,14 @@ await browserTest(async (browser, url) => {
       // retaining exactly the same surface, shadow settings and camera.
       if (window.reduceInstances) {
         data.sections = data.sections.filter((_, i) => i % 2 === 0)
+        data.plants = data.plants.filter((_, i) => i % 2 === 0)
         data.rocks = data.rocks.filter((_, i) => i % 2 === 0)
       }
-      window.density = { rocks: data.rocks.length, sections: data.sections.length }
+      window.density = {
+        plants: data.plants.length,
+        rocks: data.rocks.length,
+        sections: data.sections.length,
+      }
       return data
     })
     Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex })

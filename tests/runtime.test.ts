@@ -11,6 +11,7 @@ const empty: Geometry = {
   noise: new Uint8Array(),
   sections: [],
   rocks: [],
+  plants: [],
 }
 function setup(compile: Compiler = async () => empty) {
   const events: string[] = []

@@ -81,6 +81,7 @@ export const worldSchema = z
       elevation: z
         .strictObject({
           id,
+          focus: z.tuple([n.min(-14500).max(14500), n.min(-14500).max(14500)]).optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
@@ -113,6 +114,19 @@ export const worldSchema = z
       signal: color,
       features: z.array(feature).max(32),
     }),
+    meadows: z
+      .array(
+        z.strictObject({
+          id,
+          family: z.enum(['sedge', 'cotton']),
+          center: z.tuple([n.min(-16000).max(16000), n.min(-16000).max(16000)]),
+          radius: bounded(limits.radius),
+          count: bounded(limits.clumps),
+          height: bounded(limits.bladeHeight),
+        }),
+      )
+      .max(4)
+      .optional(),
     rocks: z
       .array(
         z.strictObject({
@@ -179,6 +193,7 @@ export const worldSchema = z
     w.architecture.features.forEach((f, i) =>
       check(objectId(f, i), ['architecture', 'features', i, 'id']),
     )
+    w.meadows?.forEach((f, i) => check(f.id, ['meadows', i, 'id']))
     w.rocks?.forEach((f, i) => {
       check(f.id, ['rocks', i, 'id'])
       if (f.size[0] > f.size[1])

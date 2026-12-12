@@ -1,3 +1,4 @@
+import { plant } from './meadow.js'
 import type { ElevationGrid } from './elevation.js'
 import { scatter } from './rocks.js'
 import type { World } from './world.js'
@@ -6,6 +7,7 @@ import { terrainMesh, noiseTile } from './terrain.js'
 
 export interface Geometry {
   terrain: ReturnType<typeof terrainMesh>
+  plants: ReturnType<typeof plant>
   rocks: ReturnType<typeof scatter>
   sections: ReturnType<typeof generate>
   noise: ReturnType<typeof noiseTile>
@@ -19,12 +21,14 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
     terrain: { relief, profile, frequency, valley, elevation },
     architecture: { features },
     rocks,
+    meadows,
   } = world
   const terrain = JSON.stringify([seed, profile, relief, frequency, valley, cells, elevation])
   return {
     terrain,
     sections: features.length ? JSON.stringify([seed, features]) : '',
     rocks: rocks?.length ? JSON.stringify([terrain, rocks]) : '',
+    plants: meadows?.length ? JSON.stringify([terrain, world.water?.level, meadows]) : '',
     noise: seed,
   }
 }
@@ -35,13 +39,14 @@ export function changedParts(keys: GeometryKeys, previous?: GeometryKeys) {
     terrain: keys.terrain !== previous?.terrain,
     sections: keys.sections !== previous?.sections,
     rocks: keys.rocks !== previous?.rocks,
+    plants: keys.plants !== previous?.plants,
     noise: keys.noise !== previous?.noise,
   }
 }
 export type GenerationJob = {
   world: World
   changes: ReturnType<typeof changedParts>
-  // A rock-only edit needs a copy of the committed height grid. Never detach
+  // A scatter-only edit needs a copy of the committed height grid. Never detach
   // the active mesh's buffers because generation and first draw can fail.
   positions?: Geometry['terrain']['positions']
 }
@@ -58,6 +63,11 @@ export function generateParts(
     const grid = output.terrain?.positions ?? positions
     if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
     output.rocks = grid ? scatter(world, { positions: grid }) : []
+  }
+  if (changes.plants) {
+    const grid = output.terrain?.positions ?? positions
+    if (world.meadows?.length && !grid) throw new Error('식생 배치에 필요한 지형이 없습니다.')
+    output.plants = grid ? plant(world, { positions: grid }) : []
   }
   return output
 }
