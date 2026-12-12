@@ -16,6 +16,8 @@ export const generate: Compiler = (world, signal) =>
       resolve(e.data)
     }
     worker.onerror = (e) => {
+      // Present generation failures through the same recoverable Studio alert.
+      e.preventDefault()
       stop()
       reject(new Error(e.message))
     }

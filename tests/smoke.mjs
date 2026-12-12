@@ -132,8 +132,26 @@ async function run(page, base, electron) {
       buffer: Buffer.from(JSON.stringify(data)),
     })
     await name(data.name)
+    // A valid document can fail in procedural generation. Do not replace the
+    // active file or its menu entry until the candidate's first frame works.
+    const invalid = structuredClone(data)
+    invalid.name = 'Broken viaduct'
+    invalid.architecture.features[0].path = [
+      [0, 0, 0],
+      [0, 0, 0],
+    ]
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'edited.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(invalid)),
+    })
+    await page.getByRole('alert').filter({ hasText: 'Zero length viaduct span' }).waitFor()
+    await button('Dismiss error').click()
+    await name(data.name)
+    await selector.click()
+    await button(data.name).waitFor()
+    assert.equal(await button('Broken viaduct').count(), 0)
   }
-  await selector.click()
   await button('Solace Basin').click()
   await name('Solace Basin')
   const warm = await snap('solace')

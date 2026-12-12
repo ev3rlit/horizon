@@ -104,7 +104,7 @@ function Inspector({ s }: { s: Studio }) {
     e = w.environment,
     fly = s.engine.manual
   return (
-    <aside>
+    <aside inert={s.loading}>
       <div className="heading">
         Inspector
         <IconButton
@@ -401,8 +401,8 @@ function Help({ close }: { close: () => void }) {
           </div>
         ))}
         <p>
-          Drag a world JSON onto the viewport to open it. Edits stay in memory until reload or exit.
-          Export JSON to keep them.
+          Drop a world JSON onto the viewport to open it. Edits stay in memory until Reload source or
+          exit. Export JSON to keep them.
         </p>
       </div>
     </div>
@@ -541,7 +541,7 @@ function Workspace({ s }: { s: Studio }) {
             <span>{s.pose?.fov.toFixed(0)}°</span>
           </button>
           {manual && (
-            <button className="glass" onClick={() => s.setKey()}>
+            <button className="glass" disabled={s.loading} onClick={() => s.setKey()}>
               <DiamondPlus />
               Set key
             </button>

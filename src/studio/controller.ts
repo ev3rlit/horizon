@@ -7,14 +7,23 @@ import { ThreeRenderer, shaderUpdates } from '../three/renderer'
 import { generate } from './worker'
 import { download } from './download'
 import { catalog } from './catalog'
+import { type Draft, rebaseDraft } from './drafts'
+
+interface LoadOptions {
+  preserve?: boolean
+  override?: string
+  imported?: string
+  message?: string
+}
 
 let sources = catalog
 const reload = new EventTarget()
 if (import.meta.hot)
   import.meta.hot.accept('./catalog', (mod) => {
     if (mod) {
+      const before = sources
       sources = mod.catalog
-      reload.dispatchEvent(new Event('update'))
+      reload.dispatchEvent(new CustomEvent('update', { detail: before }))
     }
   })
 
@@ -30,7 +39,8 @@ export class Studio {
   private dirty = true
   private files: Record<string, string> = {}
   private original = ''
-  private drafts = new Map<string, { source: string; document: string }>()
+  private drafts = new Map<string, Draft>()
+  private requested = ''
   private samples: number[] = []
   private moving = false
   private lastDraw = 0
@@ -65,16 +75,24 @@ export class Studio {
     shaderUpdates.addEventListener(
       'update',
       () => {
-        if (this.engine.world && !this.loading)
-          void this.load(this.active, true, JSON.stringify(this.engine.world), 'Materials reloaded')
+        if (this.engine.world && !this.loading) {
+          void this.load(this.active, {
+            preserve: true,
+            override: JSON.stringify(this.engine.world),
+            message: 'Materials reloaded',
+          })
+        }
       },
       options,
     )
     reload.addEventListener(
       'update',
-      () => {
-        if (this.active in sources && (sources[this.active] !== this.original || this.error))
-          void this.load(this.active, true)
+      (event) => {
+        const before = (event as CustomEvent<typeof sources>).detail
+        let id = this.loading || !this.active ? this.requested : this.active
+        if (!this.active && !Object.hasOwn(sources, id)) id = Object.keys(sources)[0]
+        if (Object.hasOwn(sources, id) && sources[id] !== before[id])
+          void this.load(id, { preserve: id === this.active })
         else this.refresh()
       },
       options,
@@ -120,7 +138,9 @@ export class Studio {
       { ...options, passive: false },
     )
     this.frame = requestAnimationFrame(this.tick)
-    void this.load(Object.keys(sources)[0])
+    const first = Object.keys(sources)[0]
+    if (first) void this.load(first)
+    else this.loading = false
   }
   get choices() {
     return Object.entries({ ...sources, ...this.files }).map(([id, src]) => {
@@ -237,35 +257,79 @@ export class Studio {
   }
   setQuality(mode: 'draft' | 'full') {
     if (this.engine.world)
-      void this.load(this.active, true, JSON.stringify(quality(this.engine.world, mode)))
+      void this.load(this.active, {
+        preserve: true,
+        override: JSON.stringify(quality(this.engine.world, mode)),
+        message: 'Quality changed',
+      })
   }
-  async load(id: string, preserve = false, override?: string, message = 'Quality changed') {
-    const file = this.files[id] ?? sources[id]
-    const draft = this.drafts.get(id)
-    const resume = id !== this.active && draft?.source === file
-    const source = override ?? (resume ? draft.document : file)
+  async load(id: string, options: LoadOptions = {}) {
+    const { preserve = false, override, imported, message } = options
+    const file = imported ?? this.files[id] ?? sources[id]
     const previous = this.engine.world,
       previousId = this.active,
       original = this.original
+    // Opening the active file explicitly ("Reload source") resets edits.
+    // HMR and returning to a world instead carry them onto the new source.
+    let draft = this.drafts.get(id)
+    if (previousId === id && preserve && previous) draft = { source: original, document: previous }
     const version = ++this.pending
+    this.requested = id
     this.loading = true
+    this.notice = ''
     this.error = ''
     this.refresh()
     const start = performance.now()
     try {
-      if (await this.engine.load(source, preserve)) {
-        if (previous && id !== previousId) {
-          this.drafts.set(previousId, { source: original, document: JSON.stringify(previous) })
+      let base = file
+      let source = override ?? file
+      let conflicts: string[] = []
+      let warning = ''
+      if (draft && override === undefined && imported === undefined) {
+        if (draft.source === file) source = JSON.stringify(draft.document)
+        else {
+          try {
+            const merged = rebaseDraft(draft, file)
+            source = JSON.stringify(merged.world)
+            conflicts = merged.conflicts
+          } catch {
+            // Submit the unmodified file for normal Runtime validation and
+            // cancellation of any older generation already in flight.
+          }
         }
+      }
+      let loaded: boolean
+      try {
+        loaded = await this.engine.load(source, preserve)
+      } catch (error) {
+        if (!draft || previousId === id || imported !== undefined || version !== this.pending)
+          throw error
+        // An inactive source may have broken while we were editing another
+        // world. Allow access to its previous working copy for export.
+        loaded = await this.engine.load(JSON.stringify(draft.document))
+        base = draft.source
+        warning = 'Showing the last valid draft. ' + (error as Error).message
+      }
+      if (loaded && version === this.pending) {
+        if (previous && id !== previousId) {
+          this.drafts.set(previousId, { source: original, document: previous })
+        }
+        if (imported !== undefined) this.files[id] = imported
         this.drafts.delete(id)
         this.active = id
-        if (!override) this.original = file
+        if (override === undefined) this.original = base
         this.generation = performance.now() - start
         this.last = performance.now()
-        if (preserve) this.toast(override ? message : 'World reloaded')
+        if (warning) this.error = warning
+        else if (conflicts.length)
+          this.error =
+            'Source conflict. Kept Studio edits to ' +
+            conflicts.join(', ') +
+            '. Export world to save them or Reload source to discard edits.'
+        else if (preserve) this.toast(message ?? 'World reloaded')
       }
     } catch (e) {
-      this.error = (e as Error).message
+      if (version === this.pending) this.error = (e as Error).message
     } finally {
       if (version === this.pending) {
         this.loading = false
@@ -279,9 +343,7 @@ export class Studio {
       const text = await file.text()
       parseWorld(text)
       const id = 'local/' + file.name
-      this.drafts.delete(id)
-      this.files[id] = text
-      await this.load(id)
+      await this.load(id, { imported: text })
     } catch (e) {
       this.error = (e as Error).message
       this.refresh()
@@ -313,7 +375,7 @@ export class Studio {
   }
   setKey() {
     const { world, clock } = this.engine
-    if (!world || !this.pose) return
+    if (this.loading || !world || !this.pose) return
     try {
       const t = setKey(world.camera, clock.time, this.pose)
       this.seek(t)

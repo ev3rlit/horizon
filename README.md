@@ -54,7 +54,7 @@ npx --yes electron@45.7.0 --enable-unsafe-swiftshader ./astra-engine-0.1.0.asar
 3. 화면을 드래그해 자유 카메라로 바꾸고 움직입니다. **Set key**를 누르면 현재 위치와 시선, 시야각을 타임라인에 기록합니다. 기존 키에서 누르면 구도를 교체합니다.
 4. I로 Inspector를 열고 태양 고도, 안개, 구름, 노출과 블룸을 조절합니다. 구도 탐색 중 느리면 Quality preset을 Draft로 바꾸고 촬영 전에 Full로 되돌립니다.
 5. P로 UI가 빠진 PNG를 저장합니다. PNG 크기는 현재 뷰포트와 Render scale에 따릅니다. H로 UI를 숨기면 창 전체를 촬영 영역으로 쓸 수 있습니다.
-6. **Export world**로 편집한 JSON을 저장합니다. 다른 월드를 둘러보는 동안 편집본은 메모리에 유지됩니다. Reload source, 원본 파일 변경이나 앱 종료 전에는 내보내세요. JSON을 창에 끌어놓거나 Import JSON으로 다시 열 수 있습니다.
+6. **Export world**로 편집한 JSON을 저장합니다. 다른 월드를 둘러보는 동안 편집본은 메모리에 유지됩니다. 개발 중 파일을 저장하면 [편집값을 병합](docs/worlds.ko.md#파일-작업과-인스펙터를-함께-쓸-때)합니다. Reload source나 앱 종료 전에는 내보내세요. JSON을 창에 끌어놓거나 Import JSON으로 다시 열 수 있습니다.
 
 | 입력 | 동작 |
 |---|---|
