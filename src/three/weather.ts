@@ -11,6 +11,12 @@ import {
   mix,
   pow,
   screenCoordinate,
+  screenUV,
+  uniform,
+  normalize,
+  dot,
+  vec2,
+  vec4,
   smoothstep,
   texture,
   texture3D,
@@ -91,6 +97,7 @@ export function highlandWeather(
   wind: V2,
   clouds: Scalar,
   haze: Scalar,
+  origin: V3,
 ) {
   const volume = cloudVolume()
   const solar = color(world.environment.sun),
@@ -108,6 +115,7 @@ export function highlandWeather(
       .r.mul(0.76)
       .add(texture(noise, uv.mul(3.43)).level(lod.add(0.9)).r.mul(0.24))
   }
+  const populated = smoothstep(0, 0.12, clouds)
   const threshold = float(0.92).sub(clouds.mul(0.51))
   function densityAt(q: V3, step: Scalar) {
     const uv = q.add(drift).mul(vec3(0.00034, 0.00051, 0.00034))
@@ -117,24 +125,31 @@ export function highlandWeather(
     const lod = step.mul(0.027).max(1).log2()
     const d = weather(q.xz, lod).add(puff.mul(0.62))
     const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.47, 1, h).oneMinus())
-    return smoothstep(
-      threshold.sub(0.095),
-      threshold.add(0.112),
-      d.sub(profile.oneMinus().mul(0.21)),
-    ).mul(profile)
+    return smoothstep(threshold.sub(0.095), threshold.add(0.112), d.sub(profile.oneMinus().mul(0.21)))
+      .mul(profile)
+      .mul(populated)
   }
   function sunlight(q: V3) {
     const t = float(1350).sub(q.y).div(sun.y.max(0.12))
     const d = weather(q.xz.add(sun.xz.mul(t)))
     const coverage = smoothstep(threshold.sub(0.07), threshold.add(0.105), d)
-    return float(1).sub(coverage.mul(0.88).mul(smoothstep(900, 2050, q.y).oneMinus()))
+    return float(1).sub(
+      coverage
+        .mul(populated)
+        .mul(0.88)
+        .mul(smoothstep(900, 2050, q.y).oneMinus()),
+    )
   }
-  const forward = pow(mu, 8).mul(0.41).add(pow(mu, 54).mul(1.83))
-  const horizonLight = horizon.mul(0.83).add(solar.mul(forward.mul(0.7)))
+  const phase = (mu: Scalar) => pow(mu, 8).mul(0.41).add(pow(mu, 54).mul(1.83))
+  const twilight = (forward: Scalar) => horizon.mul(0.83).add(solar.mul(forward.mul(0.7)))
+  const forward = phase(mu)
+  const horizonLight = twilight(forward)
   // Restrict front-to-back integration to the segment actually traversed by
   // this ray, even for the mirrored camera and views from above the clouds.
-  const integrate = (background: V3, limit: Scalar, steps: number) =>
+  const integrate = (eye: V3, ray: V3, limit: Scalar, steps: number) =>
     Fn(() => {
+      const forward = phase(dot(ray, sun).saturate())
+      const horizonLight = twilight(forward)
       const dy = ray.y.greaterThanEqual(0).select(ray.y.max(0.0001), ray.y.min(-0.0001))
       const bottom = float(bandBase).sub(eye.y).div(dy),
         top = float(bandTop).sub(eye.y).div(dy)
@@ -143,7 +158,10 @@ export function highlandWeather(
       const radiance = vec3(0).toVar(),
         through = float(1).toVar()
       const ds = end.sub(start).div(steps)
-      const shift = interleavedGradientNoise(screenCoordinate.xy).mul(0.31).add(0.345)
+      const shift = interleavedGradientNoise(screenCoordinate.xy)
+        .sub(0.5)
+        .mul(steps > 12 ? 0.92 : 0.23)
+        .add(0.5)
       If(end.greaterThan(start), () => {
         Loop(steps, ({ i }) => {
           const d = start.add(ds.mul(float(i).add(shift)))
@@ -167,15 +185,59 @@ export function highlandWeather(
           })
         })
       })
-      return radiance.add(through.mul(background))
+      return vec4(radiance, through)
     })()
+  // March an unclipped sky in a smaller linear HDR target. The scene depth
+  // test still resolves every mountain silhouette at the final raster size.
+  // Use the actual view per render. Reflection and capture are separate views.
+  const focus = uniform(new T.Vector3()),
+    axis = uniform(new T.Vector3())
+  const u = uniform(new T.Vector3()),
+    v = uniform(new T.Vector3())
+  const texel = uniform(new T.Vector2())
+  const beam = normalize(axis.add(u.mul(screenUV.x.mul(2).sub(1))).add(v.mul(screenUV.y.mul(-2).add(1))))
+  const volumePass = integrate(focus.add(origin), beam, float(24000), 32)
+  class SkyBuffer extends T.RTTNode {
+    private raster = new T.Vector2()
+    override updateBefore(frame: T.NodeFrame) {
+      const view = frame.camera!
+      const projection = view.projectionMatrix.elements
+      focus.value.setFromMatrixPosition(view.matrixWorld)
+      u.value.setFromMatrixColumn(view.matrixWorld, 0).multiplyScalar(1 / projection[0])
+      v.value.setFromMatrixColumn(view.matrixWorld, 1).multiplyScalar(1 / projection[5])
+      axis.value
+        .setFromMatrixColumn(view.matrixWorld, 2)
+        .negate()
+        .addScaledVector(u.value, projection[8])
+        .addScaledVector(v.value, projection[9])
+      const full = frame.renderer!.getDrawingBufferSize(this.raster)
+      const width = Math.max(1, Math.ceil(full.x * 0.34))
+      const height = Math.max(1, Math.ceil(full.y * 0.34))
+      if (width !== this.renderTarget!.width || height !== this.renderTarget!.height)
+        this.setSize(width, height)
+      texel.value.set(1 / width, 1 / height)
+      return super.updateBefore(frame)
+    }
+  }
+  const buffer = new SkyBuffer(volumePass, 1, 1, { depthBuffer: false })
+  buffer.updateBeforeType = 'render'
+  buffer.uvNode = screenUV
   function dome() {
     const elevation = ray.y.max(0)
     const gradient = mix(horizon.mul(0.74), sky, exp(elevation.mul(-3.8)).oneMinus())
     const disk = pow(mu, 720)
       .mul(4)
       .add(smoothstep(0.99994, 0.99997, mu).mul(18))
-    const cumulus = integrate(gradient.add(solar.mul(forward.add(disk))), float(24000), 23)
+    const du = texel.mul(vec2(0.86, 0.38)),
+      dv = texel.mul(vec2(-0.38, 0.86))
+    const blurred = buffer
+      .mul(0.24)
+      .add(buffer.sample(screenUV.add(du)).mul(0.19))
+      .add(buffer.sample(screenUV.sub(du)).mul(0.19))
+      .add(buffer.sample(screenUV.add(dv)).mul(0.19))
+      .add(buffer.sample(screenUV.sub(dv)).mul(0.19))
+    const clear = gradient.add(solar.mul(forward.add(disk)))
+    const cumulus = blurred.rgb.add(clear.mul(blurred.a))
     const altitude = float(bandBase + 128)
       .sub(eye.y)
       .max(50)
@@ -223,7 +285,16 @@ export function highlandWeather(
       .add(solar.mul(forward.mul(0.4)))
     const far = mix(air, base, exp(optical.negate()))
     const veiled = mix(horizonLight, far, exp(bank.negate()))
-    return integrate(veiled, distance, 10)
+    const layer = integrate(eye, ray, distance, 10)
+    return layer.rgb.add(veiled.mul(layer.a))
   }
-  return { dome, atmosphere, sunlight, dispose: () => volume.dispose() }
+  return {
+    dome,
+    atmosphere,
+    sunlight,
+    dispose: () => {
+      volume.dispose()
+      buffer.dispose()
+    },
+  }
 }

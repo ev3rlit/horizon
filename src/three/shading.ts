@@ -71,7 +71,7 @@ export function shading(
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather =
     world.terrain.profile === 'tundra' && passes?.volume !== false
-      ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze)
+      ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
       : undefined
   const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
   const tundraLayer =
@@ -119,7 +119,9 @@ export function shading(
       .add(field(uv.mul(3.7)).r.mul(0.22))
       .add(field(uv.mul(12)).r.mul(0.1))
     const edge = float(0.696).sub(clouds.mul(0.49))
-    const cover = smoothstep(edge, edge.add(0.13), density).mul(smoothstep(0.005, 0.13, elevation))
+    const cover = smoothstep(edge, edge.add(0.13), density)
+      .mul(smoothstep(0.005, 0.13, elevation))
+      .mul(smoothstep(0, 0.12, clouds))
     const silver = float(1).sub(smoothstep(edge.add(0.05), edge.add(0.24), density))
     const cloudLight = mix(sky.mul(0.8), horizon.mul(1.25), silver).add(glow.mul(1.54))
     const disc = solar.mul(smoothstep(0.99991, 0.99996, mu).mul(17).add(pow(mu, 700).mul(2.45)))

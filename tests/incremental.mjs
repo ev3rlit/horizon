@@ -124,8 +124,46 @@ await browserTest(async (browser, url) => {
     const newer = engine.load(JSON.stringify({ ...valley, name: 'latest' }), true)
     const [cancelled, loaded] = await Promise.all([delayed, newer])
     const name = engine.world.name
+    const high = JSON.parse(catalog['03-krossa.json'])
+    high.render.terrainCells = 160
+    high.rocks.forEach((f) => {
+      f.count = 198
+    })
+    high.meadows.forEach((f) => {
+      f.count = 220
+    })
+    await engine.load(JSON.stringify(high))
+    await hash()
+    high.terrain.cover = 0.4
+    high.terrain.wetness = 0.9
+    await trial(high, '')
+    high.meadows[0].height += 0.1
+    await trial(high, 'plants')
+    high.rocks[1].count *= 2
+    await trial(high, 'rocks')
+    high.terrain.elevation.channelDepth += 1
+    await trial(high, 'plants,rocks,terrain')
+    const intact = await hash()
+    high.terrain.elevation.id = 'not-installed'
+    let rejected = false
+    try {
+      await engine.load(JSON.stringify(high), true)
+    } catch (e) {
+      rejected = e.message.includes('not-installed')
+    }
+    const terrainKept = rejected && (await hash()) === intact
     engine.dispose()
-    return { device: renderer.device, samples, picks, failure, kept, cancelled, loaded, name }
+    return {
+      device: renderer.device,
+      samples,
+      picks,
+      failure,
+      kept,
+      terrainKept,
+      cancelled,
+      loaded,
+      name,
+    }
   }, process.env.GL === '1')
   await writeFile(out + '/samples.json', JSON.stringify(result, null, 2) + '\n')
   console.log(result.device.api, result.device.name, result.picks)
@@ -149,6 +187,7 @@ await browserTest(async (browser, url) => {
     assert.equal(partial.geometries, full.geometries)
     assert.equal(partial.image, full.image, 'Partial update drift: ' + key)
   }
+  assert.ok(result.terrainKept)
   assert.ok(result.picks.length)
   assert.ok(result.failure?.includes('path') && result.kept)
   assert.ok(!result.cancelled && result.loaded)
