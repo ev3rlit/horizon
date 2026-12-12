@@ -11,6 +11,7 @@
   write('device', [size, backend, '24 fps 시간축'].join('   ·   '))
   write('release', 'v' + version)
   write('notice', notices)
+  write('keys', '1–' + entries.length + ' 주제 선택  ·  A / D / B 비교 방식  ·  Z 세부')
 
   function setLink(a, text, url) {
     a.href = url
@@ -24,6 +25,7 @@
     byId(id).alt = description
   }
   const nav = document.querySelector('nav')
+  nav.style.setProperty('--chapters', entries.length)
   const buttons = entries.map((entry, i) => {
     const button = document.createElement('button')
     const thumb = document.createElement('img')
@@ -57,8 +59,31 @@
     write('command', 'npm run player -- --open=./' + file + ' ' + camera + ' --gate')
     return file
   }
+  const stage = byId('stage')
+  const detail = byId('detail')
+  function crop(point) {
+    const shift = (value) => Math.min(3, Math.max(0, 4 * value - 0.5))
+    const [x, y] = point ?? [0, 0]
+    const transform = point
+      ? 'translate(' + -100 * shift(x) + '%, ' + -100 * shift(y) + '%) scale(4)'
+      : 'none'
+    stage.style.setProperty('--view', transform)
+    detail.setAttribute('aria-pressed', String(!!point))
+    detail.textContent = point ? '전체 구도' : '세부 4×'
+  }
+  detail.onclick = () => crop(detail.getAttribute('aria-pressed') === 'true' ? null : active.focus)
+  stage.ondblclick = (event) => {
+    const bounds = stage.getBoundingClientRect()
+    crop(
+      detail.getAttribute('aria-pressed') === 'true'
+        ? null
+        : [(event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height],
+    )
+    split(50)
+  }
   function choose(i) {
     active = entries[i]
+    crop(null)
     const { ref, pair, documents } = active
     if (location.hash !== '#' + active.id) {
       try {
@@ -130,7 +155,8 @@
     )
       return
     const key = event.key.toLowerCase()
-    if (/^[1-7]$/.test(key)) choose(Number(key) - 1)
+    if (/^[1-9]$/.test(key) && Number(key) <= entries.length) choose(Number(key) - 1)
+    if (key === 'z') detail.click()
     if (['a', 'd', 'b'].includes(key)) split({ a: 100, d: 43, b: 0 }[key])
   })
   byId('zoom').onclick = () => {

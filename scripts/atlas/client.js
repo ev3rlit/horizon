@@ -162,4 +162,14 @@ dialog.addEventListener('click', (e) => {
   if (e.target === dialog) dialog.close()
 })
 dialog.addEventListener('close', () => el('view').replaceChildren())
-render()
+// Local study links can point to an individual credited photograph.
+// Resolve a known catalogue entry only. Never fetch a URL from the hash.
+function openReference() {
+  const ref = photos.find((photo) => '#' + photo.serial === location.hash.toLowerCase())
+  if (!ref) return false
+  choose(category(ref))
+  show(filtered.indexOf(ref))
+  return true
+}
+window.addEventListener('hashchange', openReference)
+if (!openReference()) render()

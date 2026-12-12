@@ -2,6 +2,7 @@
 export const studies = [
   {
     id: 'moss',
+    focus: [0.21, 0.81],
     world: '03-krossa',
     frame: 0,
     reference: 'lava-01',
@@ -16,6 +17,7 @@ export const studies = [
   },
   {
     id: 'water',
+    focus: [0.7, 0.8],
     world: '03-krossa',
     frame: 492,
     reference: 'river-08',
@@ -31,6 +33,7 @@ export const studies = [
   },
   {
     id: 'veil',
+    focus: [0.56, 0.54],
     world: '03-krossa',
     frame: 720,
     reference: 'mist-02',
@@ -45,6 +48,7 @@ export const studies = [
   },
   {
     id: 'grass',
+    focus: [0.37, 0.79],
     world: '04-stokksnes',
     frame: 0,
     reference: 'shore-02',
@@ -59,6 +63,7 @@ export const studies = [
   },
   {
     id: 'mirror',
+    focus: [0.59, 0.71],
     world: '04-stokksnes',
     frame: 300,
     reference: 'shore-08',
@@ -73,6 +78,7 @@ export const studies = [
   },
   {
     id: 'layers',
+    focus: [0.56, 0.74],
     world: '05-landmannalaugar',
     frame: 156,
     reference: 'fold-08',
@@ -86,6 +92,7 @@ export const studies = [
   },
   {
     id: 'snow',
+    focus: [0.45, 0.73],
     world: '05-landmannalaugar',
     bookmark: 'shelter',
     reference: 'fold-11',
@@ -97,6 +104,22 @@ export const studies = [
       '능선의 등과 골에 쌓인 눈을 비교하세요. 태양이 움직일 때 눈까지 따라 움직이지 않도록 장기적인 지형 효과를 따로 계산했습니다.',
     math: '31.25 m, 125 m, 375 m 떨어진 마주 보는 이웃의 평균 높이에서 중심의 높이를 뺍니다. 골짜기와 북향 사면의 잔설을 강조합니다.',
     path: 'src/engine/shelter.ts',
+  },
+  {
+    id: 'shore',
+    focus: [0.77, 0.91],
+    world: '04-stokksnes',
+    frame: 0,
+    reference: 'shore-07',
+    name: '젖은 모래',
+    title: '웅덩이 가장자리에서 보이는 모래',
+    property: 'water.shoreDepth',
+    off: 0,
+    unit: ' m',
+    caption:
+      '세부 4×를 누르고 오른쪽 아래 웅덩이에서 분할선을 움직여 보세요. 물 높이와 지형을 고정한 채 얕은 물 아래로 비치는 모래의 범위를 조절합니다.',
+    math: '지면의 삼각형에서 보간한 수심을 전이 깊이로 나눕니다. 모래 요철에 따라 물이 드러나는 시작점을 바꾸고 smoothstep으로 바닥과 수면을 섞습니다.',
+    path: 'src/three/shading.ts',
   },
 ]
 export function variants(source, study) {

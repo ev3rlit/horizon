@@ -36,9 +36,11 @@ try {
   await el('next').click()
   assert.ok(page.url().endsWith('#snow'))
   await el('next').click()
+  assert.ok(page.url().endsWith('#shore'))
+  await el('next').click()
   assert.ok(page.url().endsWith('#moss'))
   await el('prev').click()
-  assert.ok(page.url().endsWith('#snow'))
+  assert.ok(page.url().endsWith('#shore'))
   const fit = async () =>
     assert.ok(
       await page.evaluate(
@@ -86,8 +88,40 @@ try {
     }
     await fit()
     if (i === 0 || study.id === 'layers') await screenshot('study-' + study.id)
+    const geometry = () =>
+      page.evaluate(() => {
+        const box = (id) => document.getElementById(id).getBoundingClientRect()
+        const before = box('before'),
+          after = box('after'),
+          stage = box('stage')
+        return {
+          aligned:
+            before.x === after.x &&
+            before.y === after.y &&
+            before.width === after.width &&
+            before.height === after.height,
+          filled:
+            before.left <= stage.left + 0.5 &&
+            before.right >= stage.right - 0.5 &&
+            before.top <= stage.top + 0.5 &&
+            before.bottom >= stage.bottom - 0.5,
+          scale: Math.round((100 * before.width) / stage.width) / 100,
+          clip: getComputedStyle(document.querySelector('.wipe')).clipPath !== 'none',
+        }
+      })
+    const expected = { aligned: true, filled: true, scale: 1, clip: true }
+    assert.deepEqual(await geometry(), expected)
+    await page.keyboard.press('z')
+    assert.deepEqual(await geometry(), { ...expected, scale: 4 })
+    if (study.id === 'shore') await screenshot('study-shore')
+    await el('detail').click()
+    assert.deepEqual(await geometry(), expected)
   }
+  await el('reveal').dblclick({ position: { x: 25, y: 30 } })
+  assert.equal(await el('detail').getAttribute('aria-pressed'), 'true')
+  assert.equal(await el('reveal').inputValue(), '50')
   await page.keyboard.press('3')
+  assert.equal(await el('detail').getAttribute('aria-pressed'), 'false')
   await el('zoom').click()
   await el('image').evaluate((img) => img.decode())
   assert.ok(await el('large').isVisible())

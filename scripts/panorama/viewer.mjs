@@ -282,4 +282,9 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault()
 })
 window.addEventListener('resize', () => redraw())
-select(0)
+function openStop() {
+  const i = stops.findIndex(({ number }) => location.hash === '#' + number)
+  select(i < 0 ? 0 : i)
+}
+window.addEventListener('hashchange', openStop)
+openStop()

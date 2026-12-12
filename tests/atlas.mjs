@@ -61,6 +61,14 @@ try {
   await page.fill('#search', 'no-such-file-0')
   assert.equal(await current.count(), 0)
   await group('ridge')
+  await page.evaluate(() => {
+    location.hash = 'shore-07'
+  })
+  await page.locator('#lightbox[open]').waitFor()
+  assert.match(await page.locator('#view b').innerText(), /^SHORE-07/)
+  assert.equal(await page.locator('#view a[download]').getAttribute('download'), 'shore-07.jpg')
+  await page.keyboard.press('Escape')
+  await group('ridge')
   for (const width of [1140, 1024, 831, 720, 414, 375, 320]) {
     await page.setViewportSize({ width, height: 800 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)

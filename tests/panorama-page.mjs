@@ -163,6 +163,20 @@ try {
   await press('Escape')
   await press('1')
   await ready()
+  if (shots.length > 1) {
+    const last = shots.at(-1)
+    await page.evaluate((number) => {
+      location.hash = number
+    }, last.number)
+    await page.waitForFunction(
+      (name) => document.getElementById('name').textContent === name,
+      last.mark.label,
+    )
+    await ready()
+    assert.equal(await buttons.last().getAttribute('aria-current'), 'true')
+    await press('1')
+    await ready()
+  }
   for (const [width, height] of [
     [1440, 900],
     [1024, 720],

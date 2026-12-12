@@ -191,6 +191,8 @@ h1 {
   --cut: 43%;
 }
 .stage img {
+  transform-origin: top left;
+  transform: var(--view, none);
   width: 100%;
   height: 100%;
   position: absolute;
@@ -198,7 +200,9 @@ h1 {
   pointer-events: none;
   user-select: none;
 }
-#before {
+.wipe {
+  position: absolute;
+  inset: 0;
   clip-path: inset(0 calc(100% - var(--cut)) 0 0);
 }
 .stage input {
@@ -277,6 +281,20 @@ h1 {
 }
 #lens {
   color: var(--gray);
+  margin-left: auto;
+}
+#detail {
+  width: 84px;
+  padding: 5px;
+  font-size: 12px;
+  border: 1px solid #485057;
+  white-space: nowrap;
+}
+#detail:hover,
+#detail[aria-pressed='true'] {
+  background: #2c2723;
+  color: var(--accent);
+  border-color: #9e794e;
 }
 p {
   line-height: 1.76;
@@ -374,7 +392,7 @@ nav {
   padding: 18px 0 0;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--chapters, 8), minmax(0, 1fr));
   gap: 10px;
 }
 nav button {
@@ -469,7 +487,7 @@ pre {
   white-space: pre-wrap;
   font: 12px/1.75 var(--mono);
 }
-@media (max-width: 1060px) {
+@media (max-width: 1180px) {
   nav {
     gap: 6px;
   }
@@ -480,6 +498,8 @@ pre {
     padding: 7px;
     font-size: 12px;
   }
+}
+@media (max-width: 1060px) {
   .heading small {
     font-size: 11px;
   }

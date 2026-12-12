@@ -72,7 +72,7 @@
         <article>
           <div class="stage" id="stage">
             <img id="after" alt="" />
-            <img id="before" alt="" />
+            <div class="wipe"><img id="before" alt="" /></div>
             <span class="badge" id="a">A</span>
             <span class="badge" id="b">B</span>
             <div id="seam" aria-hidden="true"><span>‹ &nbsp; ›</span></div>
@@ -90,6 +90,7 @@
               <code id="key"></code> <span class="setting"><b id="off"></b> → <b id="on"></b></span>
             </div>
             <small id="lens"></small>
+            <button id="detail" title="관찰 지점 확대 · Z" aria-pressed="false">세부 4×</button>
           </div>
           <p id="caption"></p>
           <p id="math"></p>
@@ -113,15 +114,13 @@
             ><a id="license" target="_blank" rel="noopener noreferrer"></a>
           </div>
           <p class="hint">
-            엔진 화면 위에서 분할선을 끌어 차이를 확인하세요. 참고 사진은 확대해서 전체 구도를 볼 수
-            있습니다.
+            분할선을 끌어 두 화면을 비교하세요. 두 번 클릭하면 그 위치가 확대됩니다. Z로 관찰 지점을
+            확대하거나 원래 구도로 돌아갈 수 있습니다.
           </p>
         </aside>
       </div>
       <nav aria-label="관찰 주제"></nav>
-      <footer>
-        <span id="device"></span><span>1–7 주제 선택 &nbsp;·&nbsp; A / D / B 비교 방식</span>
-      </footer>
+      <footer><span id="device"></span><span id="keys"></span></footer>
     </main>
     <dialog id="large" aria-label="참고 사진 전체 보기">
       <form method="dialog"><button aria-label="닫기">닫기 ×</button></form>
