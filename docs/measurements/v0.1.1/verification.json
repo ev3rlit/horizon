@@ -1,0 +1,91 @@
+{
+  "version": "0.1.1",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "suite": "software",
+  "softwareRequested": true,
+  "steps": [
+    {
+      "script": "test",
+      "passed": true,
+      "elapsedMs": 3175
+    },
+    {
+      "script": "test:consumer",
+      "passed": true,
+      "elapsedMs": 4996
+    },
+    {
+      "script": "package:desktop",
+      "passed": true,
+      "elapsedMs": 7354
+    },
+    {
+      "script": "smoke:asar",
+      "passed": true,
+      "elapsedMs": 27167
+    },
+    {
+      "script": "test:player",
+      "passed": true,
+      "elapsedMs": 12084
+    },
+    {
+      "script": "test:desktop",
+      "passed": true,
+      "elapsedMs": 45831
+    },
+    {
+      "script": "test:roundtrip",
+      "passed": true,
+      "elapsedMs": 33391
+    },
+    {
+      "script": "test:report",
+      "passed": true,
+      "elapsedMs": 2647
+    },
+    {
+      "script": "test:hmr",
+      "passed": true,
+      "elapsedMs": 24503
+    },
+    {
+      "script": "test:latency",
+      "passed": true,
+      "elapsedMs": 29385
+    },
+    {
+      "script": "test:lifetime",
+      "passed": true,
+      "elapsedMs": 22870
+    },
+    {
+      "script": "test:incremental",
+      "passed": true,
+      "elapsedMs": 48102
+    },
+    {
+      "script": "test:precision",
+      "passed": true,
+      "elapsedMs": 7751
+    },
+    {
+      "script": "test:depth",
+      "passed": true,
+      "elapsedMs": 41708
+    },
+    {
+      "script": "test:origin",
+      "passed": true,
+      "elapsedMs": 12178
+    },
+    {
+      "script": "test:capture",
+      "passed": true,
+      "elapsedMs": 61030
+    }
+  ],
+  "passed": true
+}

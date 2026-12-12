@@ -1,0 +1,61 @@
+{
+  "hash": "9076a1a504cece9019f26e55636bbda54e06d1b57c7bf9aa6d9ce03fd99c917a",
+  "worldHash": "821bba7a6951d526816ea6577e1ab2dd0f53e0701c015924bc2d018f7346cf8f",
+  "studioHash": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+  "playerHash": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+  "rehearsal": {
+    "eye": [
+      -52.613333333333344,
+      112.76977777777778,
+      574.8444444444444
+    ],
+    "target": [
+      -217.44051232040297,
+      194.67257789908706,
+      -612.2653766023384
+    ],
+    "fov": 63,
+    "id": "view-1",
+    "label": "시점 1",
+    "frame": 240
+  },
+  "reference": {
+    "width": 2592,
+    "height": 1080,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 53.97759615950884
+  },
+  "preview": {
+    "width": 900,
+    "height": 375,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 53.59598694630488
+  },
+  "bookmark": {
+    "width": 900,
+    "height": 375,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 53.59598694630488
+  },
+  "hud": [
+    "해무 분지   00:10:00   #240",
+    "WebGL 2 · 소프트웨어   정지",
+    "내부 900 × 375 · MSAA 4×",
+    "창 1200 × 500 · DPR 1.00",
+    "CPU 제출 3.30 ms",
+    "GPU 패스 미측정",
+    "월드 로드 487.2 ms",
+    "18 draws · 109,309 tris",
+    "16 textures · 4 geometries",
+    "WebGPU 초기화 실패 · 컴퓨트 미지원",
+    "깊이 Reversed Z",
+    "최대 텍스처 8192 · 색상 타깃 8",
+    "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  ]
+}

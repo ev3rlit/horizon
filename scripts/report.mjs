@@ -62,7 +62,7 @@ assert.equal(terrain.comparisons[0].worst.frame, 3)
 assert.deepEqual(terrain.comparisons[0].cells, [192, 384])
 const payload = JSON.stringify({ version, profiles, precision, terrain }).replaceAll('<', '\\u003c')
 const loadCSS = await load('scripts/report/client.css')
-const client = await load('scripts/report/client.js')
+const client = (await load('scripts/report/client.js')).replace(/\r\n?/g, '\n')
 const hash = createHash('sha256').update(client).digest('base64')
 const image = async (name) =>
   'data:image/jpeg;base64,' + (await readFile('docs/stills/' + name + '.jpg')).toString('base64')

@@ -1,0 +1,233 @@
+{
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 2
+  },
+  "shots": [
+    {
+      "id": "00-rime",
+      "index": 0,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.09242177293594
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.20493137440012
+      }
+    },
+    {
+      "id": "01-boreal",
+      "index": 240,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.810733945419585
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.51061149133248
+      }
+    },
+    {
+      "id": "02-solace",
+      "index": 192,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 54.09031107344449
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 53.63515209055819
+      }
+    }
+  ],
+  "playback": {
+    "width": 288,
+    "height": 120,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 55.97640811021325
+  },
+  "terrain": {
+    "frame": 3,
+    "sizes": [
+      [
+        960,
+        400
+      ],
+      [
+        1920,
+        800
+      ]
+    ],
+    "restore": {
+      "width": 1920,
+      "height": 800,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 57.77728983353339
+    },
+    "differentGrid": {
+      "width": 1920,
+      "height": 800,
+      "mean": 6.160322482638889,
+      "p99": 66,
+      "max": 198,
+      "sigma": 57.77728983353339
+    }
+  },
+  "state": {
+    "w": 288,
+    "h": 120,
+    "playing": false,
+    "current": {
+      "t": 10,
+      "pose": {
+        "eye": [
+          -75.37802020202021,
+          51.93955555555556,
+          1131.024
+        ],
+        "target": [
+          128.44993939393942,
+          285.52169696969696,
+          -1964.5858585858584
+        ],
+        "fov": 53.08783838383838
+      },
+      "sun": [
+        -0.13443089254206314,
+        0.25881904510252074,
+        -0.9565255025468813
+      ],
+      "drift": 110,
+      "environment": {
+        "zenith": "#29425e",
+        "horizon": "#afc3c9",
+        "sun": "#ffda98",
+        "azimuth": -8,
+        "elevation": 15,
+        "haze": 0.74,
+        "clouds": 0.56,
+        "wind": 11
+      },
+      "render": {
+        "bloom": 0,
+        "terrainCells": 72,
+        "exposure": 0.92,
+        "resolution": 0.4
+      }
+    }
+  },
+  "running": {
+    "w": 288,
+    "h": 120,
+    "playing": false,
+    "current": {
+      "t": 10,
+      "pose": {
+        "eye": [
+          -75.37802020202021,
+          51.93955555555556,
+          1131.024
+        ],
+        "target": [
+          128.44993939393942,
+          285.52169696969696,
+          -1964.5858585858584
+        ],
+        "fov": 53.08783838383838
+      },
+      "sun": [
+        -0.13443089254206314,
+        0.25881904510252074,
+        -0.9565255025468813
+      ],
+      "drift": 110,
+      "environment": {
+        "zenith": "#29425e",
+        "horizon": "#afc3c9",
+        "sun": "#ffda98",
+        "azimuth": -8,
+        "elevation": 15,
+        "haze": 0.74,
+        "clouds": 0.56,
+        "wind": 11
+      },
+      "render": {
+        "bloom": 0,
+        "terrainCells": 72,
+        "exposure": 0.92,
+        "resolution": 0.4
+      }
+    }
+  }
+}

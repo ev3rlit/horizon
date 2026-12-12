@@ -1,0 +1,219 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 2
+  },
+  "shots": [
+    {
+      "id": "00-rime",
+      "index": 0,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.09454787100275
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.208529191298005
+      }
+    },
+    {
+      "id": "01-boreal",
+      "index": 240,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.81154493356833
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.508095608391955
+      }
+    },
+    {
+      "id": "02-solace",
+      "index": 192,
+      "stats": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 54.09745887103684
+      },
+      "restored": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 53.663101609308974
+      }
+    }
+  ],
+  "playback": {
+    "width": 288,
+    "height": 120,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 55.967506638544734
+  },
+  "terrain": {
+    "frame": 3,
+    "sizes": [
+      [
+        960,
+        400
+      ],
+      [
+        1920,
+        800
+      ]
+    ],
+    "restore": {
+      "width": 1920,
+      "height": 800,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 57.78174582301085
+    },
+    "differentGrid": {
+      "width": 1920,
+      "height": 800,
+      "mean": 6.171842664930556,
+      "p99": 66,
+      "max": 198,
+      "sigma": 57.78174582301085
+    }
+  },
+  "state": {
+    "w": 288,
+    "h": 120,
+    "playing": false,
+    "current": {
+      "t": 10,
+      "pose": {
+        "eye": [
+          -75.37802020202021,
+          51.93955555555556,
+          1131.024
+        ],
+        "target": [
+          128.44993939393942,
+          285.52169696969696,
+          -1964.5858585858584
+        ],
+        "fov": 53.08783838383838
+      },
+      "sun": [
+        -0.13443089254206314,
+        0.25881904510252074,
+        -0.9565255025468813
+      ],
+      "drift": 110,
+      "environment": {
+        "zenith": "#29425e",
+        "horizon": "#afc3c9",
+        "sun": "#ffda98",
+        "azimuth": -8,
+        "elevation": 15,
+        "haze": 0.74,
+        "clouds": 0.56,
+        "wind": 11
+      },
+      "render": {
+        "bloom": 0,
+        "terrainCells": 72,
+        "exposure": 0.92,
+        "resolution": 0.4
+      }
+    }
+  },
+  "running": {
+    "w": 288,
+    "h": 120,
+    "playing": false,
+    "current": {
+      "t": 10,
+      "pose": {
+        "eye": [
+          -75.37802020202021,
+          51.93955555555556,
+          1131.024
+        ],
+        "target": [
+          128.44993939393942,
+          285.52169696969696,
+          -1964.5858585858584
+        ],
+        "fov": 53.08783838383838
+      },
+      "sun": [
+        -0.13443089254206314,
+        0.25881904510252074,
+        -0.9565255025468813
+      ],
+      "drift": 110,
+      "environment": {
+        "zenith": "#29425e",
+        "horizon": "#afc3c9",
+        "sun": "#ffda98",
+        "azimuth": -8,
+        "elevation": 15,
+        "haze": 0.74,
+        "clouds": 0.56,
+        "wind": 11
+      },
+      "render": {
+        "bloom": 0,
+        "terrainCells": 72,
+        "exposure": 0.92,
+        "resolution": 0.4
+      }
+    }
+  }
+}

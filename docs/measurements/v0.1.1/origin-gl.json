@@ -84,7 +84,7 @@
   "checks": [
     {
       "index": 0,
-      "submit": 4,
+      "submit": 4.300000000745058,
       "hit": "marker-0",
       "memory": {
         "attributes": 14,
@@ -118,7 +118,7 @@
     },
     {
       "index": 1,
-      "submit": 10.400000000372529,
+      "submit": 6.099999999627471,
       "hit": "marker-1",
       "memory": {
         "attributes": 14,
@@ -152,7 +152,7 @@
     },
     {
       "index": 2,
-      "submit": 5.300000000745058,
+      "submit": 4.300000000745058,
       "hit": "marker-2",
       "memory": {
         "attributes": 14,
@@ -186,109 +186,109 @@
     },
     {
       "index": 3,
-      "submit": 5.799999998882413,
-      "hit": "marker-3",
-      "memory": {
-        "attributes": 14,
-        "attributesSize": 594460,
-        "geometries": 6,
-        "indexAttributes": 4,
-        "indexAttributesSize": 411156,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 28,
-        "programsSize": 135771,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 15,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 20,
-        "texturesSize": 73328024,
-        "uniformBuffers": 38,
-        "uniformBuffersSize": 6752,
-        "total": 74476163
-      },
-      "diff": {
-        "width": 720,
-        "height": 300,
-        "mean": 0,
-        "p99": 0,
-        "max": 0,
-        "sigma": 58.99676449027616
-      }
-    },
-    {
-      "index": 4,
-      "submit": 4.699999999254942,
-      "hit": "marker-4",
-      "memory": {
-        "attributes": 14,
-        "attributesSize": 594460,
-        "geometries": 6,
-        "indexAttributes": 4,
-        "indexAttributesSize": 411156,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 28,
-        "programsSize": 135771,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 15,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 20,
-        "texturesSize": 73328024,
-        "uniformBuffers": 38,
-        "uniformBuffersSize": 6752,
-        "total": 74476163
-      },
-      "diff": {
-        "width": 720,
-        "height": 300,
-        "mean": 0,
-        "p99": 0,
-        "max": 0,
-        "sigma": 48.154447644555525
-      }
-    },
-    {
-      "index": 5,
-      "submit": 37.29999999888241,
-      "hit": "marker-5",
-      "memory": {
-        "attributes": 14,
-        "attributesSize": 594460,
-        "geometries": 6,
-        "indexAttributes": 4,
-        "indexAttributesSize": 411156,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 30,
-        "programsSize": 155670,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 15,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 20,
-        "texturesSize": 73328024,
-        "uniformBuffers": 42,
-        "uniformBuffersSize": 7968,
-        "total": 74497278
-      },
-      "diff": {
-        "width": 720,
-        "height": 300,
-        "mean": 0,
-        "p99": 0,
-        "max": 0,
-        "sigma": 58.76595022154332
-      }
-    },
-    {
-      "index": 0,
       "submit": 4.599999999627471,
+      "hit": "marker-3",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 135771,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6752,
+        "total": 74476163
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.99676449027616
+      }
+    },
+    {
+      "index": 4,
+      "submit": 4.799999998882413,
+      "hit": "marker-4",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 135771,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6752,
+        "total": 74476163
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.154447644555525
+      }
+    },
+    {
+      "index": 5,
+      "submit": 31.5,
+      "hit": "marker-5",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 155670,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7968,
+        "total": 74497278
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.76595022154332
+      }
+    },
+    {
+      "index": 0,
+      "submit": 4.200000001117587,
       "hit": "marker-0",
       "memory": {
         "attributes": 14,
@@ -322,7 +322,7 @@
     },
     {
       "index": 2,
-      "submit": 3.200000001117587,
+      "submit": 5.799999998882413,
       "hit": "marker-2",
       "memory": {
         "attributes": 14,
@@ -356,7 +356,7 @@
     },
     {
       "index": 1,
-      "submit": 5,
+      "submit": 3.099999999627471,
       "hit": "marker-1",
       "memory": {
         "attributes": 14,
@@ -390,7 +390,7 @@
     },
     {
       "index": 4,
-      "submit": 7.199999999254942,
+      "submit": 8.400000000372529,
       "hit": "marker-4",
       "memory": {
         "attributes": 14,
@@ -424,7 +424,7 @@
     },
     {
       "index": 5,
-      "submit": 6,
+      "submit": 3.5,
       "hit": "marker-5",
       "memory": {
         "attributes": 14,
@@ -458,7 +458,7 @@
     },
     {
       "index": 3,
-      "submit": 3.599999999627471,
+      "submit": 3.600000001490116,
       "hit": "marker-3",
       "memory": {
         "attributes": 14,
@@ -492,7 +492,7 @@
     },
     {
       "index": 0,
-      "submit": 7.599999999627471,
+      "submit": 3.299999998882413,
       "hit": "marker-0",
       "memory": {
         "attributes": 14,

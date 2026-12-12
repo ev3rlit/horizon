@@ -1,6 +1,7 @@
 {
   "device": {
     "api": "WebGPU",
+    "reversedDepth": true,
     "name": "google swiftshader",
     "software": true,
     "fallback": true,
@@ -73,7 +74,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 23,
-        "programsSize": 70819,
+        "programsSize": 71190,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 15,
@@ -82,10 +83,10 @@
         "textures": 20,
         "texturesSize": 69710728,
         "uniformBuffers": 28,
-        "uniformBuffersSize": 4160,
-        "total": 70769939
+        "uniformBuffersSize": 4240,
+        "total": 70770390
       },
-      "hash": "f9aec8c8a0ff9eb276d72690098a98427d369755ee2509802528562aff5ca3fb",
+      "hash": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337",
       "changed": true,
       "repeat": true
     },
@@ -121,7 +122,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 28,
-        "programsSize": 88456,
+        "programsSize": 89159,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 14,
@@ -130,10 +131,10 @@
         "textures": 18,
         "texturesSize": 36156296,
         "uniformBuffers": 36,
-        "uniformBuffersSize": 4992,
-        "total": 37294848
+        "uniformBuffersSize": 5104,
+        "total": 37295663
       },
-      "hash": "9ea930784e72ff8030b58756a5278a1c140475183a8b486cc6e0456592884dc3",
+      "hash": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361",
       "changed": true,
       "repeat": true
     },
@@ -169,7 +170,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 25,
-        "programsSize": 69770,
+        "programsSize": 70260,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 13,
@@ -178,10 +179,10 @@
         "textures": 16,
         "texturesSize": 35994296,
         "uniformBuffers": 24,
-        "uniformBuffersSize": 2880,
-        "total": 37078214
+        "uniformBuffersSize": 2928,
+        "total": 37078752
       },
-      "hash": "ff1b871857ee2e18ac8e339d5f3cfddd5919c2750f907cf0d3bf6344dab471e9",
+      "hash": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80",
       "changed": true,
       "repeat": true
     },
@@ -217,7 +218,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 23,
-        "programsSize": 70819,
+        "programsSize": 71190,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 15,
@@ -226,10 +227,10 @@
         "textures": 20,
         "texturesSize": 69710728,
         "uniformBuffers": 28,
-        "uniformBuffersSize": 4160,
-        "total": 70769939
+        "uniformBuffersSize": 4240,
+        "total": 70770390
       },
-      "hash": "f9aec8c8a0ff9eb276d72690098a98427d369755ee2509802528562aff5ca3fb",
+      "hash": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337",
       "changed": true,
       "repeat": true
     },
@@ -265,7 +266,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 28,
-        "programsSize": 88456,
+        "programsSize": 89159,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 14,
@@ -274,10 +275,10 @@
         "textures": 18,
         "texturesSize": 36156296,
         "uniformBuffers": 36,
-        "uniformBuffersSize": 4992,
-        "total": 37294848
+        "uniformBuffersSize": 5104,
+        "total": 37295663
       },
-      "hash": "9ea930784e72ff8030b58756a5278a1c140475183a8b486cc6e0456592884dc3",
+      "hash": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361",
       "changed": true,
       "repeat": true
     },
@@ -313,7 +314,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 25,
-        "programsSize": 69770,
+        "programsSize": 70260,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 13,
@@ -322,10 +323,10 @@
         "textures": 16,
         "texturesSize": 35994296,
         "uniformBuffers": 24,
-        "uniformBuffersSize": 2880,
-        "total": 37078214
+        "uniformBuffersSize": 2928,
+        "total": 37078752
       },
-      "hash": "ff1b871857ee2e18ac8e339d5f3cfddd5919c2750f907cf0d3bf6344dab471e9",
+      "hash": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80",
       "changed": true,
       "repeat": true
     },
@@ -361,7 +362,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 23,
-        "programsSize": 70819,
+        "programsSize": 71190,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 15,
@@ -370,10 +371,10 @@
         "textures": 20,
         "texturesSize": 69710728,
         "uniformBuffers": 28,
-        "uniformBuffersSize": 4160,
-        "total": 70769939
+        "uniformBuffersSize": 4240,
+        "total": 70770390
       },
-      "hash": "f9aec8c8a0ff9eb276d72690098a98427d369755ee2509802528562aff5ca3fb",
+      "hash": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337",
       "changed": true,
       "repeat": true
     },
@@ -409,7 +410,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 28,
-        "programsSize": 88456,
+        "programsSize": 89159,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 14,
@@ -418,10 +419,10 @@
         "textures": 18,
         "texturesSize": 36156296,
         "uniformBuffers": 36,
-        "uniformBuffersSize": 4992,
-        "total": 37294848
+        "uniformBuffersSize": 5104,
+        "total": 37295663
       },
-      "hash": "9ea930784e72ff8030b58756a5278a1c140475183a8b486cc6e0456592884dc3",
+      "hash": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361",
       "changed": true,
       "repeat": true
     },
@@ -457,7 +458,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 25,
-        "programsSize": 69770,
+        "programsSize": 70260,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 13,
@@ -466,10 +467,10 @@
         "textures": 16,
         "texturesSize": 35994296,
         "uniformBuffers": 24,
-        "uniformBuffersSize": 2880,
-        "total": 37078214
+        "uniformBuffersSize": 2928,
+        "total": 37078752
       },
-      "hash": "ff1b871857ee2e18ac8e339d5f3cfddd5919c2750f907cf0d3bf6344dab471e9",
+      "hash": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80",
       "changed": true,
       "repeat": true
     },
@@ -505,7 +506,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 23,
-        "programsSize": 70819,
+        "programsSize": 71190,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 15,
@@ -514,10 +515,10 @@
         "textures": 20,
         "texturesSize": 69710728,
         "uniformBuffers": 28,
-        "uniformBuffersSize": 4160,
-        "total": 70769939
+        "uniformBuffersSize": 4240,
+        "total": 70770390
       },
-      "hash": "f9aec8c8a0ff9eb276d72690098a98427d369755ee2509802528562aff5ca3fb",
+      "hash": "6538e2e317a744580c97dfe2a88d3cb9e9903a1229d53d9ee4b14b50cb05d337",
       "changed": true,
       "repeat": true
     },
@@ -553,7 +554,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 28,
-        "programsSize": 88456,
+        "programsSize": 89159,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 14,
@@ -562,10 +563,10 @@
         "textures": 18,
         "texturesSize": 36156296,
         "uniformBuffers": 36,
-        "uniformBuffersSize": 4992,
-        "total": 37294848
+        "uniformBuffersSize": 5104,
+        "total": 37295663
       },
-      "hash": "9ea930784e72ff8030b58756a5278a1c140475183a8b486cc6e0456592884dc3",
+      "hash": "afff1b1b206f706e97c080e2b9d867af16c0330eb14bf7b134e08c15590f2361",
       "changed": true,
       "repeat": true
     },
@@ -601,7 +602,7 @@
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 25,
-        "programsSize": 69770,
+        "programsSize": 70260,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 13,
@@ -610,10 +611,10 @@
         "textures": 16,
         "texturesSize": 35994296,
         "uniformBuffers": 24,
-        "uniformBuffersSize": 2880,
-        "total": 37078214
+        "uniformBuffersSize": 2928,
+        "total": 37078752
       },
-      "hash": "ff1b871857ee2e18ac8e339d5f3cfddd5919c2750f907cf0d3bf6344dab471e9",
+      "hash": "205d5b380bbe8042c2fbe7be9e9f66a3dca2a8c4c78a85dffae149d936ca1f80",
       "changed": true,
       "repeat": true
     }
