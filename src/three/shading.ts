@@ -1,6 +1,8 @@
+import { highlandWeather } from './weather'
 import { tundra } from './tundra'
 import * as T from 'three/webgpu'
 import {
+  attribute,
   cameraPosition,
   color,
   dot,
@@ -36,6 +38,7 @@ export function shading(
 ) {
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
+    time = uniform(0),
     haze = uniform(1),
     clouds = uniform(0.5)
   const env = world.environment
@@ -63,12 +66,16 @@ export function shading(
     ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
     : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
-  const tundraLayer =
-    world.terrain.profile === 'tundra'
-      ? tundra(world, noise, p, ray, sun, visibility, wind, clouds)
+  const weather =
+    world.terrain.profile === 'tundra' && passes?.volume !== false
+      ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze)
       : undefined
+  const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
+  const tundraLayer =
+    world.terrain.profile === 'tundra' ? tundra(world, noise, p, ray, sun, illumination) : undefined
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
+    if (weather) return weather.atmosphere(base)
     const low = exp(max(p.y, 0).mul(-0.0037))
     const mist = field(p.xz.add(wind).mul(0.00019)).r
     const optical = distance.mul(haze).mul(float(0.000061).add(low.mul(mist).mul(0.00031)))
@@ -113,7 +120,7 @@ export function shading(
     const silver = float(1).sub(smoothstep(edge.add(0.05), edge.add(0.24), density))
     const cloudLight = mix(sky.mul(0.8), horizon.mul(1.25), silver).add(glow.mul(1.54))
     const disc = solar.mul(smoothstep(0.99991, 0.99996, mu).mul(17).add(pow(mu, 700).mul(2.45)))
-    const m = material(mix(gradient.add(glow).add(disc), cloudLight, cover))
+    const m = material(weather ? weather.dome() : mix(gradient.add(glow).add(disc), cloudLight, cover))
     m.side = T.BackSide
     m.depthWrite = false
     return m
@@ -186,6 +193,39 @@ export function shading(
   function water() {
     if (!world.water) return
     if (mirror) mirror.reflector.updateBeforeType = 'render'
+    if (tundraLayer) {
+      const bed = attribute('bedHeight', 'float')
+      const depth = float(world.water.level).sub(bed).max(0)
+      const shallow = smoothstep(0.02, 1.8, depth).oneMinus()
+      const current = vec2(time.mul(1.24), time.mul(-0.042))
+      const drift = field(p.xz.mul(0.00064)).rg.sub(0.5)
+      const swirl = field(p.xz.add(current).mul(vec2(0.004, 0.0022)).add(drift.mul(0.011)))
+      const rapids = field(
+        p.xz.add(current.mul(0.81)).mul(vec2(0.017, 0.0071)).add(swirl.rg.mul(0.0036)),
+      )
+      const small = field(p.xz.add(current.mul(1.14)).mul(vec2(0.064, 0.025)).add(rapids.rr.mul(0.004)))
+      const wave = swirl.gb.sub(0.5).mul(0.69).add(rapids.gb.sub(0.5)).add(small.gb.sub(0.5).mul(0.47))
+      const normal = normalize(vec3(wave.x.mul(0.153), 1, wave.y.mul(0.096)))
+      const facing = dot(normal, ray.negate()).saturate()
+      const nlight = dot(normal, normalize(sun.sub(ray))).saturate()
+      const sparkle = pow(nlight, 310).mul(3.75).add(pow(nlight, 31).mul(0.34))
+      const tint = color(world.water.color)
+      const bright = tint.mul(1.26).add(horizon.mul(0.124))
+      const dark = tint.mul(0.39)
+      const wet = mix(bright, dark, shallow).mul(swirl.r.mul(0.63).add(0.68))
+      const foam = smoothstep(0.53, 0.74, rapids.r.mul(0.6).add(small.r.mul(0.4))).mul(
+        smoothstep(0.03, 0.68, depth).oneMinus(),
+      )
+      const bedColor = mix(wet, horizon.mul(0.79), foam).mul(illumination.mul(0.88).add(0.54))
+      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(0.017))
+      if (mirror) mirror.uvNode = screenUV.flipX().add(distortion.mul(smoothstep(0, 0.31, depth)))
+      const reflected = mirror ? mirror.rgb : horizon
+      const reflection = mix(reflected, horizon.mul(0.79), float(0.29).add(swirl.r.mul(0.11)))
+      const fresnel = pow(facing.oneMinus(), 3).mul(0.54).add(0.105).mul(shallow.mul(-0.4).add(1))
+      const surface = mix(bedColor, reflection, fresnel)
+      const light = solar.mul(illumination).mul(sparkle)
+      return material(atmospheric(surface.add(light)))
+    }
     const chop = field(p.xz.add(wind.mul(0.16)).mul(vec2(0.00079, 0.0037))).gb.sub(0.5)
     const wave = field(p.xz.sub(wind.mul(0.06)).mul(vec2(0.003, 0.009)))
       .rg.sub(0.5)
@@ -216,11 +256,13 @@ export function shading(
       tundraLayer?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
+      time.value = frame.t
       drift.value = frame.drift
       haze.value = frame.environment.haze
       clouds.value = frame.environment.clouds
     },
     dispose() {
+      weather?.dispose()
       tundraLayer?.dispose()
       mirror?.dispose()
       shade?.dispose()

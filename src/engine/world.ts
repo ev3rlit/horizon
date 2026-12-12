@@ -142,6 +142,7 @@ export const worldSchema = z
     render: z.strictObject({
       passes: z
         .strictObject({
+          volume: z.boolean().optional(),
           atmosphere: z.boolean().optional(),
           shadows: z.boolean().optional(),
           contactShadows: z.boolean().optional(),

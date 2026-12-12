@@ -1,3 +1,4 @@
+import { waterGrid } from './water-grid'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { texture } from 'three/tsl'
 import { clipping, originAxis, rasterSize } from '../engine/policy'
@@ -178,8 +179,13 @@ export class ThreeRenderer implements Renderer {
     dome.renderOrder = 10
     scene.add(dome)
     let water: T.Mesh | undefined
+    const terrainWater = world.terrain.profile === 'tundra'
     if (world.water) {
-      water = new T.Mesh(new T.PlaneGeometry(32000, 32000), materials.water())
+      const surface = terrainWater
+        ? waterGrid(data.terrain, world.water.level)
+        : new T.PlaneGeometry(32000, 32000)
+      water = new T.Mesh(surface, materials.water())
+      water.visible = !!surface.getAttribute('position').count
       water.position.y = world.water.level
       water.rotation.x = -Math.PI / 2
       scene.add(water)
@@ -215,6 +221,14 @@ export class ThreeRenderer implements Renderer {
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         const edit = parts.install(updated)
+        const oldSurface =
+          water && next.water && terrainWater && data.terrain !== updated.terrain
+            ? water.geometry
+            : undefined
+        if (oldSurface && water && next.water) {
+          water.geometry = waterGrid(updated.terrain, next.water.level)
+          water.visible = !!water.geometry.getAttribute('position').count
+        }
         function replaceNoise(value: Geometry) {
           noise.image.data = value.noise
           noise.needsUpdate = true
@@ -227,11 +241,17 @@ export class ThreeRenderer implements Renderer {
         invalidate()
         return {
           commit() {
+            oldSurface?.dispose()
             edit.commit()
             data = updated
             identity = sceneKey(next)
           },
           rollback() {
+            if (oldSurface && water) {
+              water.geometry.dispose()
+              water.geometry = oldSurface
+              water.visible = !!water.geometry.getAttribute('position').count
+            }
             edit.rollback()
             if (data.noise !== updated.noise) replaceNoise(data)
             invalidate()

@@ -9,6 +9,7 @@ const ms = (value) => (value == null ? '미측정' : value.toFixed(2))
 const summaries = {
   base: '기준',
   half: '두 축 ½',
+  'volume-off': '체적 구름 끔',
   'air-off': '안개 끔',
   'shadows-off': '그림자 끔',
   'instances-half': '인스턴스 ½',

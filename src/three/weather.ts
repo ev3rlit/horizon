@@ -1,0 +1,233 @@
+import * as T from 'three/webgpu'
+import {
+  Break,
+  Fn,
+  If,
+  Loop,
+  color,
+  exp,
+  float,
+  interleavedGradientNoise,
+  mix,
+  pow,
+  screenCoordinate,
+  smoothstep,
+  texture,
+  texture3D,
+  vec3,
+} from 'three/tsl'
+import { hash } from '../engine/terrain'
+import { mix as lerp } from '../engine/time'
+import type { World } from '../engine/world'
+
+type V3 = T.Node<'vec3'>
+type V2 = T.Node<'vec2'>
+type Scalar = T.Node<'float'>
+
+// One immutable 256 KiB CPU lookup. The world seed, coverage and wind arrive
+// separately, so changing any of them never regenerates the 3D microstructure.
+let tile: Uint8Array<ArrayBuffer> | undefined
+const side = 64
+export function cloudShape() {
+  const density = new Float32Array(side ** 3)
+  let gain = 0.54
+  for (const n of [4, 8, 16, 32]) {
+    const lattice = Float32Array.from({ length: n ** 3 }, (_, i) => hash(i, 117, 393 + n) - 0.5)
+    const indices = Array.from({ length: side }, (_, i) => {
+      const t = (i * n) / side
+      const k = Math.floor(t),
+        f = t - k
+      return [k, (k + 1) % n, f * f * (3 - 2 * f)] as const
+    })
+    let j = 0
+    for (let z = 0; z < side; z++) {
+      const [u, v, w] = indices[z]
+      for (let y = 0; y < side; y++) {
+        const [a, b, c] = indices[y]
+        const p = (u * n + a) * n,
+          q = (u * n + b) * n,
+          r = (v * n + a) * n,
+          s = (v * n + b) * n
+        for (let x = 0; x < side; x++) {
+          const [i, k, h] = indices[x]
+          const near = lerp(
+            lerp(lattice[p + i], lattice[p + k], h),
+            lerp(lattice[q + i], lattice[q + k], h),
+            c,
+          )
+          const far = lerp(
+            lerp(lattice[r + i], lattice[r + k], h),
+            lerp(lattice[s + i], lattice[s + k], h),
+            c,
+          )
+          density[j++] += gain * lerp(near, far, w)
+        }
+      }
+    }
+    gain *= 0.55
+  }
+  return Uint8Array.from(density, (d) => Math.round(255 * Math.max(0, Math.min(1, 0.5 + d * 1.25))))
+}
+
+function cloudVolume() {
+  const tex = new T.Data3DTexture((tile ??= cloudShape()), side, side, side)
+  tex.format = T.RedFormat
+  tex.wrapS = tex.wrapT = tex.wrapR = T.RepeatWrapping
+  tex.minFilter = tex.magFilter = T.LinearFilter
+  tex.unpackAlignment = 1
+  tex.needsUpdate = true
+  return tex
+}
+
+export function highlandWeather(
+  world: World,
+  noise: T.Texture,
+  eye: V3,
+  p: V3,
+  ray: V3,
+  distance: Scalar,
+  sun: V3,
+  mu: Scalar,
+  wind: V2,
+  clouds: Scalar,
+  haze: Scalar,
+) {
+  const volume = cloudVolume()
+  const solar = color(world.environment.sun),
+    sky = color(world.environment.zenith),
+    horizon = color(world.environment.horizon)
+  const bandBase = 880,
+    bandTop = 1720
+  const extinction = 0.0055
+  const shape = (uv: V3) => texture3D(volume, uv).level(float(0)).r
+  const drift = vec3(wind.x, 0, wind.y)
+  const weather = (xz: V2) => {
+    const uv = xz.add(wind).mul(0.000093)
+    return texture(noise, uv)
+      .level(float(0))
+      .r.mul(0.76)
+      .add(texture(noise, uv.mul(3.43)).level(float(0)).r.mul(0.24))
+  }
+  const threshold = float(0.92).sub(clouds.mul(0.51))
+  function densityAt(q: V3, detail: boolean) {
+    const uv = q.add(drift).mul(vec3(0.00034, 0.00051, 0.00034))
+    const h = q.y.sub(bandBase).div(bandTop - bandBase)
+    const puff = shape(uv).sub(0.5)
+    const erosion = detail
+      ? shape(uv.zxy.mul(4.09))
+          .sub(0.5)
+          .mul(0.24)
+          .add(shape(uv.yzx.mul(13.4)).sub(0.5).mul(0.073))
+      : float(0)
+    const d = weather(q.xz).add(puff.mul(0.72)).add(erosion)
+    const profile = smoothstep(0, 0.18, h).mul(smoothstep(0.47, 1, h).oneMinus())
+    return smoothstep(
+      threshold.sub(0.095),
+      threshold.add(0.112),
+      d.sub(profile.oneMinus().mul(0.21)),
+    ).mul(profile)
+  }
+  function sunlight(q: V3) {
+    const t = float(1350).sub(q.y).div(sun.y.max(0.12))
+    const d = weather(q.xz.add(sun.xz.mul(t)))
+    const coverage = smoothstep(threshold.sub(0.07), threshold.add(0.105), d)
+    return float(1).sub(coverage.mul(0.88).mul(smoothstep(900, 2050, q.y).oneMinus()))
+  }
+  const forward = pow(mu, 8).mul(0.41).add(pow(mu, 54).mul(1.83))
+  const horizonLight = horizon.mul(0.83).add(solar.mul(forward.mul(0.7)))
+  // Restrict front-to-back integration to the segment actually traversed by
+  // this ray, even for the mirrored camera and views from above the clouds.
+  const integrate = (background: V3, limit: Scalar, steps: number) =>
+    Fn(() => {
+      const dy = ray.y.greaterThanEqual(0).select(ray.y.max(0.0001), ray.y.min(-0.0001))
+      const bottom = float(bandBase).sub(eye.y).div(dy),
+        top = float(bandTop).sub(eye.y).div(dy)
+      const start = bottom.min(top).max(0)
+      const end = bottom.max(top).min(limit).min(24000)
+      const radiance = vec3(0).toVar(),
+        through = float(1).toVar()
+      const ds = end.sub(start).div(steps)
+      const shift = interleavedGradientNoise(screenCoordinate.xy).mul(0.12).add(0.44)
+      If(end.greaterThan(start), () => {
+        Loop(steps, ({ i }) => {
+          const d = start.add(ds.mul(float(i).add(shift)))
+          const q = eye.add(ray.mul(d))
+          const rho = densityAt(q, true).toVar()
+          If(rho.greaterThan(0.002), () => {
+            const height = q.y.sub(bandBase).div(bandTop - bandBase)
+            const block = densityAt(q.add(sun.mul(223)), false)
+            const lit = exp(block.mul(-4.3).sub(rho.mul(0.8)))
+            const ambient = sky
+              .mul(height.mul(0.57).add(0.18))
+              .add(horizon.mul(height.mul(0.137).add(0.019)))
+            const direct = solar.mul(lit).mul(forward.mul(1.32).add(0.81))
+            const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000032)))
+            const tr = exp(rho.mul(ds).mul(-extinction)).toVar()
+            radiance.addAssign(through.mul(tr.oneMinus()).mul(light))
+            through.mulAssign(tr)
+          })
+          If(through.lessThan(0.009), () => {
+            Break()
+          })
+        })
+      })
+      return radiance.add(through.mul(background))
+    })()
+  function dome() {
+    const elevation = ray.y.max(0)
+    const gradient = mix(horizon.mul(0.74), sky, exp(elevation.mul(-3.8)).oneMinus())
+    const disk = pow(mu, 720)
+      .mul(4)
+      .add(smoothstep(0.99994, 0.99997, mu).mul(18))
+    const cumulus = integrate(gradient.add(solar.mul(forward.add(disk))), float(24000), 32)
+    const altitude = float(bandBase + 128)
+      .sub(eye.y)
+      .max(50)
+    const q = eye.xz.add(ray.xz.mul(altitude.div(elevation.add(0.016)))).add(wind)
+    const uv = q.mul(0.00024)
+    const warp = texture(noise, uv.mul(0.84)).rg.sub(0.5).mul(0.009)
+    const curl = texture(noise, uv.add(warp))
+      .r.mul(0.49)
+      .add(texture(noise, uv.mul(3.47).add(warp)).r.mul(0.32))
+      .add(texture(noise, uv.mul(10.41)).r.mul(0.19))
+    const broken = clouds
+      .mul(smoothstep(0.07, 0.32, elevation))
+      .mul(smoothstep(450, 900, eye.y).oneMinus())
+    return cumulus.mul(float(1).add(curl.sub(0.5).mul(broken).mul(1.17)))
+  }
+  function atmosphere(base: V3) {
+    const k = -0.0037
+    const low = exp(eye.y.max(0).mul(k))
+      .add(
+        exp(
+          eye.y
+            .add(p.y)
+            .max(0)
+            .mul(k / 2),
+        ).mul(4),
+      )
+      .add(exp(p.y.max(0).mul(k)))
+      .div(6)
+    const optical = distance.mul(haze).mul(low.mul(0.000122).add(0.000061))
+    let fog: Scalar = float(0)
+    for (const t of [0.125, 0.375, 0.625, 0.875]) {
+      const q = mix(eye, p, t)
+      const uv = q.add(drift.mul(0.39)).mul(vec3(0.00023, 0.0018, 0.00023))
+      const clump = shape(uv)
+        .mul(0.76)
+        .add(shape(uv.zxy.mul(3.77)).mul(0.24))
+      const center = weather(q.xz.mul(0.68)).mul(290).add(83)
+      const layer = exp(q.y.sub(center).abs().mul(-0.013))
+      fog = fog.add(smoothstep(0.42, 0.74, clump).mul(layer))
+    }
+    const bank = fog.mul(haze).mul(distance.min(5600)).mul(0.000137)
+    const air = sky
+      .mul(0.54)
+      .add(horizon.mul(0.26))
+      .add(solar.mul(forward.mul(0.4)))
+    const far = mix(air, base, exp(optical.negate()))
+    const veiled = mix(horizonLight, far, exp(bank.negate()))
+    return integrate(veiled, distance, 14)
+  }
+  return { dome, atmosphere, sunlight, dispose: () => volume.dispose() }
+}

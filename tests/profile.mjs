@@ -134,6 +134,7 @@ await browserTest(async (browser, url) => {
         [
           'base',
           'half',
+          'volume-off',
           'air-off',
           'shadows-off',
           'instances-half',
@@ -149,6 +150,7 @@ await browserTest(async (browser, url) => {
           if (first + (frames - 1) * stride > frameIndex(w.camera.at(-1).at))
             throw Error('카메라 경로보다 긴 프로파일입니다.')
           const pass = {
+            'volume-off': 'volume',
             'air-off': 'atmosphere',
             'contact-off': 'contactShadows',
             'reflection-off': 'reflections',

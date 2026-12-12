@@ -693,6 +693,9 @@
         "passes": {
           "type": "object",
           "properties": {
+            "volume": {
+              "type": "boolean"
+            },
             "atmosphere": {
               "type": "boolean"
             },

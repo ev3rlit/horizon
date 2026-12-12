@@ -128,6 +128,7 @@ function Passes({ s }: { s: Studio }) {
     <section>
       <details className="passes">
         <summary>렌더 패스</summary>
+        {w.terrain.profile === 'tundra' && row('volume', '입체 구름과 구름 그림자')}
         {row('atmosphere', '고도와 거리 안개')}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}

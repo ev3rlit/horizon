@@ -70,16 +70,7 @@ function plane(map: T.Texture, p: V3) {
   return { gradient: vec3(tile.r.sub(0.5), 0, tile.g.oneMinus().sub(0.5)), value: tile.b }
 }
 
-export function tundra(
-  world: World,
-  noise: T.Texture,
-  p: V3,
-  ray: V3,
-  sun: V3,
-  visibility: Scalar,
-  wind: T.Node<'vec2'>,
-  clouds: Scalar,
-) {
+export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, irradiance: Scalar) {
   const t = world.terrain
   const maps = surfaces()
   const cover = uniform(0.7),
@@ -90,14 +81,6 @@ export function tundra(
   const sky = color(world.environment.zenith)
   const solar = color(world.environment.sun)
   const projected = p.xz.add(vec2(p.y.mul(0.41), p.y.mul(0.83)))
-  const cloudPoint = p.xz.add(sun.xz.mul(float(1700).sub(p.y).div(sun.y.max(0.1)))).add(wind)
-  const cloudUV = cloudPoint.mul(0.000093)
-  const density = field(cloudUV)
-    .r.mul(0.76)
-    .add(field(cloudUV.mul(3.43)).r.mul(0.24))
-  const edge = float(0.75).sub(clouds.mul(0.416))
-  const light = smoothstep(edge.sub(0.045), edge.add(0.098), density).oneMinus()
-  const irradiance = visibility.mul(light.mul(0.86).add(0.14))
   function ground(boulder: boolean) {
     const n = normalWorld
     const power = n.mul(n).mul(n).mul(n)

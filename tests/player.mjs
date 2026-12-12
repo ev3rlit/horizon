@@ -62,6 +62,22 @@ try {
   await ready('Boreal Reach')
   await page.keyboard.press('n')
   await ready('Solace Basin')
+  await page.keyboard.press('n')
+  await ready('Krossá Highlands')
+  await page.screenshot({ path: output + '/terrain.png' })
+  const corrupt = JSON.parse(await readFile('worlds/03-krossa.json', 'utf8'))
+  corrupt.terrain.elevation.id = 'MissingTile'
+  await page
+    .locator('#open')
+    .setInputFiles({
+      name: 'missing.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(corrupt)),
+    })
+  await page.locator('#error').waitFor()
+  assert.match(await page.locator('#error').innerText(), /MissingTile/)
+  assert.ok((await page.title()).endsWith('Krossá Highlands'))
+  await page.keyboard.press('Escape')
   await page.keyboard.press('j')
   await page.locator('form input').fill('168')
   await page.keyboard.press('Enter')
@@ -92,7 +108,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, three worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, four worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()
