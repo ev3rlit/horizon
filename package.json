@@ -1,0 +1,49 @@
+{
+  "name": "astra-engine",
+  "version": "0.1.0",
+  "description": "Data-driven cinematic desktop engine",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "dev": "node desktop/dev.mjs",
+    "start": "electron .",
+    "studio": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "smoke": "node tests/smoke.mjs",
+    "format": "prettier --write src tests desktop worlds"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ev3rlit/astra-engine.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ev3rlit/astra-engine/issues"
+  },
+  "homepage": "https://github.com/ev3rlit/astra-engine#readme",
+  "dependencies": {
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "electron": "^45.7.0",
+    "playwright": "^1.66.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}
