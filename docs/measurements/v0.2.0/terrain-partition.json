@@ -1,0 +1,730 @@
+{
+  "options": {
+    "target": "terrain",
+    "id": "03-krossa",
+    "width": 960,
+    "height": 400,
+    "count": 8,
+    "gl": true
+  },
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "system": {
+    "os": "Linux 6.18.64",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "power": "cloud VM, unmanaged"
+  },
+  "results": [
+    {
+      "ratio": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "cpu": 9,
+          "interval": 5094.5,
+          "submitMs": 9,
+          "calls": 115,
+          "triangles": 6516790,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 97,
+          "cpu": 7.5,
+          "interval": 4758.89999999851,
+          "submitMs": 7.400000002235174,
+          "calls": 109,
+          "triangles": 6133822,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 194,
+          "cpu": 7.199999999254942,
+          "interval": 3817.60000000149,
+          "submitMs": 7.099999997764826,
+          "calls": 92,
+          "triangles": 5188390,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 291,
+          "cpu": 8.800000000745058,
+          "interval": 3271.7000000029802,
+          "submitMs": 8.5,
+          "calls": 76,
+          "triangles": 4445710,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 389,
+          "cpu": 6.5,
+          "interval": 2776.10000000149,
+          "submitMs": 6,
+          "calls": 69,
+          "triangles": 4231654,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 486,
+          "cpu": 4.699999999254942,
+          "interval": 2495.099999997765,
+          "submitMs": 4.600000001490116,
+          "calls": 65,
+          "triangles": 4162694,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 583,
+          "cpu": 4.5,
+          "interval": 2336.10000000149,
+          "submitMs": 4.300000000745058,
+          "calls": 61,
+          "triangles": 4093574,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 680,
+          "cpu": 3.2999999970197678,
+          "interval": 2027,
+          "submitMs": 3.199999999254942,
+          "calls": 44,
+          "triangles": 3600894,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "checks": [
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.409655916075025
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.450802423008184
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.29908071995083
+        }
+      ],
+      "summary": {
+        "interval": {
+          "mean": 3322.1250000004657,
+          "p50": 2776.10000000149,
+          "p95": 5094.5
+        },
+        "cpu": {
+          "mean": 6.437499999534339,
+          "p50": 6.5,
+          "p95": 9
+        },
+        "calls": {
+          "mean": 78.875,
+          "p50": 69,
+          "p95": 115
+        },
+        "triangles": {
+          "mean": 4796691,
+          "p50": 4231654,
+          "p95": 6516790
+        }
+      }
+    },
+    {
+      "ratio": 49152,
+      "frames": [
+        {
+          "frame": 0,
+          "cpu": 6.900000002235174,
+          "interval": 5340.70000000298,
+          "submitMs": 6.800000000745058,
+          "calls": 165,
+          "triangles": 6160292,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 97,
+          "cpu": 7.799999997019768,
+          "interval": 4887.199999999255,
+          "submitMs": 7.799999997019768,
+          "calls": 159,
+          "triangles": 5777324,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 194,
+          "cpu": 6,
+          "interval": 3680,
+          "submitMs": 6,
+          "calls": 142,
+          "triangles": 4831892,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 291,
+          "cpu": 11.800000000745058,
+          "interval": 3283.5,
+          "submitMs": 11.599999997764826,
+          "calls": 126,
+          "triangles": 4089212,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 389,
+          "cpu": 7.300000000745058,
+          "interval": 2992.5,
+          "submitMs": 7.199999999254942,
+          "calls": 115,
+          "triangles": 3701432,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 486,
+          "cpu": 7.199999999254942,
+          "interval": 2701.39999999851,
+          "submitMs": 6.899999998509884,
+          "calls": 107,
+          "triangles": 3444046,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 583,
+          "cpu": 7.100000001490116,
+          "interval": 2272.7000000029802,
+          "submitMs": 7.100000001490116,
+          "calls": 101,
+          "triangles": 3359218,
+          "textures": 27,
+          "geometries": 56
+        },
+        {
+          "frame": 680,
+          "cpu": 4.5,
+          "interval": 1899.5,
+          "submitMs": 4.5,
+          "calls": 84,
+          "triangles": 2866206,
+          "textures": 27,
+          "geometries": 57
+        }
+      ],
+      "checks": [
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.409655916075025
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.450802423008184
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.29908071995083
+        }
+      ],
+      "summary": {
+        "interval": {
+          "mean": 3382.1875000004657,
+          "p50": 2992.5,
+          "p95": 5340.70000000298
+        },
+        "cpu": {
+          "mean": 7.3250000001862645,
+          "p50": 7.100000001490116,
+          "p95": 11.800000000745058
+        },
+        "calls": {
+          "mean": 124.875,
+          "p50": 115,
+          "p95": 165
+        },
+        "triangles": {
+          "mean": 4278702.75,
+          "p50": 3701432,
+          "p95": 6160292
+        }
+      }
+    },
+    {
+      "ratio": 12288,
+      "frames": [
+        {
+          "frame": 0,
+          "cpu": 11.100000001490116,
+          "interval": 5381.400000002235,
+          "submitMs": 11,
+          "calls": 202,
+          "triangles": 5850428,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 97,
+          "cpu": 10.199999999254942,
+          "interval": 4771.800000000745,
+          "submitMs": 10.199999999254942,
+          "calls": 194,
+          "triangles": 5461573,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 194,
+          "cpu": 8.199999999254942,
+          "interval": 3625.5,
+          "submitMs": 8,
+          "calls": 179,
+          "triangles": 4534361,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 291,
+          "cpu": 8,
+          "interval": 3239.099999997765,
+          "submitMs": 7.800000000745058,
+          "calls": 160,
+          "triangles": 3778452,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 389,
+          "cpu": 7.600000001490116,
+          "interval": 2932.400000002235,
+          "submitMs": 7.600000001490116,
+          "calls": 147,
+          "triangles": 3496146,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 486,
+          "cpu": 6.099999997764826,
+          "interval": 2692.2999999970198,
+          "submitMs": 5.899999998509884,
+          "calls": 141,
+          "triangles": 3421838,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 583,
+          "cpu": 4.100000001490116,
+          "interval": 2274.5,
+          "submitMs": 4,
+          "calls": 125,
+          "triangles": 3244172,
+          "textures": 27,
+          "geometries": 105
+        },
+        {
+          "frame": 680,
+          "cpu": 5.200000002980232,
+          "interval": 1959.6000000014901,
+          "submitMs": 5.100000001490116,
+          "calls": 103,
+          "triangles": 2708955,
+          "textures": 27,
+          "geometries": 106
+        }
+      ],
+      "checks": [
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.409655916075025
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.450802423008184
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.29908071995083
+        }
+      ],
+      "summary": {
+        "interval": {
+          "mean": 3359.5750000001863,
+          "p50": 2932.400000002235,
+          "p95": 5381.400000002235
+        },
+        "cpu": {
+          "mean": 7.562500000465661,
+          "p50": 7.600000001490116,
+          "p95": 11.100000001490116
+        },
+        "calls": {
+          "mean": 156.375,
+          "p50": 147,
+          "p95": 202
+        },
+        "triangles": {
+          "mean": 4061990.625,
+          "p50": 3496146,
+          "p95": 5850428
+        }
+      }
+    },
+    {
+      "ratio": 24576,
+      "frames": [
+        {
+          "frame": 0,
+          "cpu": 6.399999998509884,
+          "interval": 5199.89999999851,
+          "submitMs": 6.399999998509884,
+          "calls": 181,
+          "triangles": 5968008,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 97,
+          "cpu": 7.599999997764826,
+          "interval": 4739.89999999851,
+          "submitMs": 7.5,
+          "calls": 175,
+          "triangles": 5585040,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 194,
+          "cpu": 5.199999999254942,
+          "interval": 3697.800000000745,
+          "submitMs": 5.099999997764826,
+          "calls": 158,
+          "triangles": 4639608,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 291,
+          "cpu": 5.5,
+          "interval": 3347.5,
+          "submitMs": 5.400000002235174,
+          "calls": 142,
+          "triangles": 3896928,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 389,
+          "cpu": 4.199999999254942,
+          "interval": 2839,
+          "submitMs": 4.100000001490116,
+          "calls": 131,
+          "triangles": 3589211,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 486,
+          "cpu": 3.899999998509884,
+          "interval": 2415.89999999851,
+          "submitMs": 3.899999998509884,
+          "calls": 125,
+          "triangles": 3473096,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 583,
+          "cpu": 5.300000000745058,
+          "interval": 2290.5,
+          "submitMs": 5,
+          "calls": 111,
+          "triangles": 3274510,
+          "textures": 27,
+          "geometries": 79
+        },
+        {
+          "frame": 680,
+          "cpu": 7.300000000745058,
+          "interval": 1923.4000000022352,
+          "submitMs": 7.300000000745058,
+          "calls": 94,
+          "triangles": 2781498,
+          "textures": 27,
+          "geometries": 80
+        }
+      ],
+      "checks": [
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.409655916075025
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.450802423008184
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.29908071995083
+        }
+      ],
+      "summary": {
+        "interval": {
+          "mean": 3306.7374999998137,
+          "p50": 2839,
+          "p95": 5199.89999999851
+        },
+        "cpu": {
+          "mean": 5.674999999348074,
+          "p50": 5.300000000745058,
+          "p95": 7.599999997764826
+        },
+        "calls": {
+          "mean": 139.625,
+          "p50": 131,
+          "p95": 181
+        },
+        "triangles": {
+          "mean": 4150987.375,
+          "p50": 3589211,
+          "p95": 5968008
+        }
+      }
+    },
+    {
+      "ratio": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "cpu": 5.300000000745058,
+          "interval": 5068.699999999255,
+          "submitMs": 5.200000002980232,
+          "calls": 115,
+          "triangles": 6516790,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 97,
+          "cpu": 4.399999998509884,
+          "interval": 4709.300000000745,
+          "submitMs": 4.299999997019768,
+          "calls": 109,
+          "triangles": 6133822,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 194,
+          "cpu": 5.899999998509884,
+          "interval": 3502.099999997765,
+          "submitMs": 5.5,
+          "calls": 92,
+          "triangles": 5188390,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 291,
+          "cpu": 3.699999999254942,
+          "interval": 3227.10000000149,
+          "submitMs": 3.5,
+          "calls": 76,
+          "triangles": 4445710,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 389,
+          "cpu": 3.5,
+          "interval": 2961.599999997765,
+          "submitMs": 3.400000002235174,
+          "calls": 69,
+          "triangles": 4231654,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 486,
+          "cpu": 3,
+          "interval": 2567.300000000745,
+          "submitMs": 2.800000000745058,
+          "calls": 65,
+          "triangles": 4162694,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 583,
+          "cpu": 6.799999997019768,
+          "interval": 2282.599999997765,
+          "submitMs": 6.399999998509884,
+          "calls": 61,
+          "triangles": 4093574,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "frame": 680,
+          "cpu": 2.599999997764826,
+          "interval": 2013.8999999985099,
+          "submitMs": 2.599999997764826,
+          "calls": 44,
+          "triangles": 3600894,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "checks": [
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 57.409655916075025
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.450802423008184
+        },
+        {
+          "width": 960,
+          "height": 400,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.29908071995083
+        }
+      ],
+      "summary": {
+        "interval": {
+          "mean": 3291.574999999255,
+          "p50": 2961.599999997765,
+          "p95": 5068.699999999255
+        },
+        "cpu": {
+          "mean": 4.399999998975545,
+          "p50": 3.699999999254942,
+          "p95": 6.799999997019768
+        },
+        "calls": {
+          "mean": 78.875,
+          "p50": 69,
+          "p95": 115
+        },
+        "triangles": {
+          "mean": 4796691,
+          "p50": 4231654,
+          "p95": 6516790
+        }
+      }
+    }
+  ]
+}

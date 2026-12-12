@@ -1,3 +1,4 @@
+import { terrainBatches } from './terrain-batches'
 import { partition } from './partition'
 import { stems, leafBatch } from './foliage'
 import * as T from 'three/webgpu'
@@ -8,7 +9,7 @@ import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
-  land: T.Mesh
+  land: T.Mesh[]
   plants: T.InstancedMesh[]
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
@@ -40,7 +41,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     return mesh
   }
   function position(parts: Parts) {
-    parts.land.position.copy(origin).negate()
+    for (const tile of parts.land) tile.position.copy(origin).negate()
     for (const mesh of [...parts.rocks, ...parts.structures, ...parts.plants])
       locate(mesh, centers.get(mesh)!)
   }
@@ -62,15 +63,13 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  function ground({ positions, indices }: Geometry['terrain']) {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.BufferAttribute(positions, 3))
-    g.setIndex(new T.BufferAttribute(indices, 1))
-    g.computeVertexNormals()
-    const land = new T.Mesh(g, finishes.land)
-    land.position.copy(origin).negate()
-    land.castShadow = land.receiveShadow = true
-    return land
+  function ground(data: Geometry['terrain']) {
+    return terrainBatches(data).map((g) => {
+      const land = new T.Mesh(g, finishes.land)
+      land.position.copy(origin).negate()
+      land.castShadow = land.receiveShadow = true
+      return land
+    })
   }
   function structures(data: Geometry['sections']) {
     const batches: T.InstancedMesh[] = []
@@ -119,10 +118,10 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     return batches
   }
   function meshes(parts: Parts) {
-    return [parts.land, ...parts.rocks, ...parts.structures, ...parts.plants]
+    return [...parts.land, ...parts.rocks, ...parts.structures, ...parts.plants]
   }
   function release(parts: Parts, keep?: Parts) {
-    if (parts.land !== keep?.land) parts.land.geometry.dispose()
+    if (parts.land !== keep?.land) for (const tile of parts.land) tile.geometry.dispose()
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
