@@ -1,5 +1,6 @@
 import { highlandWeather } from './weather'
 import { tundra } from './tundra'
+import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
 import {
   attribute,
@@ -47,6 +48,7 @@ export function shading(
     haze = uniform(1),
     clouds = uniform(0.5)
   const env = world.environment
+  const palette = pigmentNodes()
   const sky = color(env.zenith),
     horizon = color(env.horizon),
     solar = color(env.sun)
@@ -77,7 +79,9 @@ export function shading(
       : undefined
   const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
   const tundraLayer =
-    world.terrain.profile === 'tundra' ? tundra(world, noise, p, ray, sun, illumination) : undefined
+    world.terrain.profile === 'tundra'
+      ? tundra(world, noise, p, ray, sun, illumination, palette)
+      : undefined
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
     if (weather) return weather.atmosphere(base)
@@ -154,7 +158,7 @@ export function shading(
     const snow = smoothstep(0.58, 0.82, n.y.add(altitude.mul(0.00055)).add(grain.g.sub(0.5).mul(0.23)))
     const strata = p.y.mul(0.095).add(macro.mul(13)).sin().mul(0.076).add(1)
     const factor = t.profile === 'alpine' ? snow : smoothstep(-200, 850, altitude).mul(0.56)
-    const base = mix(color(t.rock), color(t.high), factor)
+    const base = mix(palette.rock, palette.high, factor)
     const slope = smoothstep(0.1, 0.85, normalWorld.y)
     const crevices = smoothstep(0.19, 0.6, detail.r.add(grain.g.sub(0.5).mul(0.34)))
     const tint = crevices.mul(0.57).add(0.6).mul(slope.mul(0.45).add(0.65))
@@ -175,7 +179,7 @@ export function shading(
     const chips = field(projected.mul(0.17)).r
     const patina = field(projected.mul(0.022)).r
     const moss = smoothstep(0.38, 0.73, patina.add(chips.mul(0.2))).mul(smoothstep(0.2, 0.81, n.y))
-    const rock = mix(color(world.terrain.rock), color('#878469'), moss.mul(0.55))
+    const rock = mix(palette.rock, color('#878469'), moss.mul(0.55))
     const facets = smoothstep(0.28, 0.66, chips.add(grit.r.mul(0.27)))
     const tint = facets
       .mul(0.42)
@@ -270,7 +274,7 @@ export function shading(
       const facing = dot(normal, ray.negate()).saturate()
       const nlight = dot(normal, normalize(sun.sub(ray))).saturate()
       const sparkle = pow(nlight, 310).mul(3.75).add(pow(nlight, 31).mul(0.34))
-      const tint = color(world.water.color)
+      const tint = palette.water
       const bright = tint.mul(1.26).add(horizon.mul(0.124))
       const dark = tint.mul(0.39)
       let wet = mix(bright, dark, shallow).mul(swirl.r.mul(0.63).add(0.68))
@@ -285,7 +289,7 @@ export function shading(
         )
         const fraction = smoothstep(0.382, 0.673, carries.r.mul(0.6).add(streak.r.mul(0.4)))
         const optical = depth.div(facing.max(0.24)).mul(fraction.mul(0.95).add(0.05)).mul(turbidity)
-        const silt = color(world.water.sediment.color).mul(streak.r.mul(0.75).add(0.49))
+        const silt = palette.sediment.mul(streak.r.mul(0.75).add(0.49))
         wet = mix(wet, silt, exp(optical.negate()).oneMinus())
       }
       const foam = smoothstep(0.53, 0.74, rapids.r.mul(0.6).add(small.r.mul(0.4))).mul(
@@ -314,7 +318,7 @@ export function shading(
       dot(normalize(vec3(wave.x.mul(0.17), 1, wave.y.mul(0.24))), normalize(sun.sub(ray))).saturate(),
       460,
     )
-    const base = color(world.water.color).mul(visibility.mul(0.65).add(0.44))
+    const base = palette.water.mul(visibility.mul(0.65).add(0.44))
     return material(
       mix(atmospheric(base), mirror ? mirror.rgb : horizon, fresnel).add(
         solar.mul(glint).mul(visibility).mul(3),
@@ -333,6 +337,7 @@ export function shading(
     ready: tundraLayer?.ready,
     setContacts: tundraLayer?.setContacts,
     update(frame: Frame, offset: T.Vector3) {
+      palette.update(frame.pigments)
       tundraLayer?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)

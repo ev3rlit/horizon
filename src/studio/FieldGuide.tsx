@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Studio } from './controller'
-import {
-  BookmarkPlus,
-  ArrowLeftRight,
-  ArrowLeft,
-  ArrowRight,
-  Info,
-  Maximize2,
-  Minimize2,
-  X,
-} from 'lucide-react'
+import { BookmarkPlus, ArrowLeftRight, Pipette, Info, Maximize2, Minimize2, X } from 'lucide-react'
 import catalog from '../../docs/references/terrain.json'
+import { ReferenceImage } from './ReferenceImage'
 import './guide.css'
 
 // Lazy Studio module. Import only URLs eagerly. The browser decodes the
@@ -43,6 +35,7 @@ export default function FieldGuide({ s, close }: { s: Studio; close: () => void 
   const panel = useRef<HTMLElement>(null)
   const notes = useRef<HTMLDivElement>(null)
   const [info, details] = useState(false),
+    [picking, pick] = useState(false),
     [wide, expand] = useState(false),
     [left, dock] = useState(true)
   const { title, photos, observation, method } = chapters[chapter]
@@ -75,6 +68,17 @@ export default function FieldGuide({ s, close }: { s: Studio; close: () => void 
             </option>
           ))}
         </select>
+        <button
+          title="사진에서 재질색 선택"
+          aria-label="사진에서 재질색 선택"
+          aria-pressed={picking}
+          onClick={() => {
+            pick(!picking)
+            details(false)
+          }}
+        >
+          <Pipette />
+        </button>
         {!wide && (
           <button title="반대편에 놓기" aria-label="반대편에 놓기" onClick={() => dock(!left)}>
             <ArrowLeftRight />
@@ -91,21 +95,13 @@ export default function FieldGuide({ s, close }: { s: Studio; close: () => void 
           <X />
         </button>
       </div>
-      <div className="guide-image">
-        <img
-          key={photo.serial}
-          data-serial={photo.serial}
-          src={photo.src}
-          alt={photo.title}
-          draggable={false}
-        />
-        <button aria-label="이전 사진" title="이전 사진" onClick={() => shift(-1)}>
-          <ArrowLeft />
-        </button>
-        <button aria-label="다음 사진" title="다음 사진" onClick={() => shift(1)}>
-          <ArrowRight />
-        </button>
-      </div>
+      <ReferenceImage
+        key={photo.serial + String(picking)}
+        s={s}
+        photo={photo}
+        picking={picking}
+        shift={shift}
+      />
       <div className="guide-strip">
         {[-2, -1, 0, 1, 2].map((step) => {
           const p = photos[wrap(index + step)]

@@ -55,6 +55,10 @@ test('Azimuth, dip, band spacing, strength, drift and snowline are live uniforms
   assert.equal(sceneKey(next), sceneKey(w))
   assert.equal(materialKey(next), materialKey(w))
   next.terrain.strata!.oxide = '#0c243e'
+  assert.equal(evaluate(next, 13).pigments.oxide, '#0c243e')
+  assert.equal(sceneKey(next), sceneKey(w))
+  assert.equal(materialKey(next), materialKey(w))
+  delete next.terrain.strata
   assert.notEqual(sceneKey(next), sceneKey(w))
   assert.notEqual(materialKey(next), materialKey(w))
   assert.deepEqual(geometryKeys(next), geometryKeys(w))

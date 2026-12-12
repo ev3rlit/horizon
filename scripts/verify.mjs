@@ -68,6 +68,7 @@ for (const step of [
 const { binary } = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
 await run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
 await run('test:field', { ASTRA_EXECUTABLE: binary })
+await run('test:swatch', { ASTRA_EXECUTABLE: binary })
 await run('test:map', { ASTRA_EXECUTABLE: binary })
 if (native || software) {
   if (native) await run('smoke:gpu')
@@ -80,6 +81,7 @@ if (native || software) {
     'test:latency',
     'test:lifetime',
     'test:incremental',
+    'test:pigments',
     'test:mist',
     'test:precision',
     'test:depth',

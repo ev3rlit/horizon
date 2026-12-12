@@ -75,7 +75,9 @@
     "panorama": "npm run build:core && node scripts/panorama.mjs",
     "test:panorama": "node tests/panorama-page.mjs",
     "test:panorama:desktop": "node tests/panorama-desktop.mjs",
-    "bench:panorama": "node tests/panorama-filter.mjs"
+    "bench:panorama": "node tests/panorama-filter.mjs",
+    "test:pigments": "npm run build:core && node tests/pigment-update.mjs",
+    "test:swatch": "node tests/swatch-desktop.mjs"
   },
   "repository": {
     "type": "git",

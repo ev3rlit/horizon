@@ -1,26 +1,28 @@
 import type { World } from '../engine/world'
+import { elevationShape } from '../engine/pigments'
 function waterKey(water: World['water']) {
   if (!water) return null
-  const { current, ripples, sediment, ...rest } = water
-  return [rest, sediment?.color]
+  const { current, ripples, sediment, color, ...rest } = water
+  return [rest, !!sediment]
 }
 
 // A parsed World uses the schema's stable key order. Omit only settings read
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
   const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
-  const { cover, wetness, snowLine, snowDrift, strata, ...land } = terrain
+  const { cover, wetness, snowLine, snowDrift, strata, high, rock, elevation: relief, ...land } = terrain
   const { azimuth, elevation, wind, haze, mist, clouds, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
     staticWorld,
     waterKey(water),
     land,
+    elevationShape(relief),
     lighting,
     policy,
     terrain.profile === 'tundra' ? null : snowLine,
     snowDrift !== undefined,
-    strata && [strata.tuff, strata.oxide],
+    !!strata,
   ])
 }
 
@@ -28,7 +30,7 @@ export function sceneKey(world: World) {
 // The noise texture is refilled in place when the seed changes.
 export function materialKey(world: World) {
   const {
-    terrain: { profile, rock, high, snowLine },
+    terrain: { profile, snowLine },
     architecture: { alloy, trim, signal },
     environment: { sun, zenith, horizon },
     water,
@@ -36,14 +38,11 @@ export function materialKey(world: World) {
   return JSON.stringify([
     profile,
     world.terrain.elevation?.focus,
-    world.terrain.elevation?.dunes?.sand,
+    !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
-    rock,
-    high,
     profile === 'tundra' ? null : snowLine,
     world.terrain.snowDrift !== undefined,
-    world.terrain.strata?.tuff,
-    world.terrain.strata?.oxide,
+    !!world.terrain.strata,
     alloy,
     trim,
     signal,

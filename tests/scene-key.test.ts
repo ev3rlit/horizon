@@ -8,6 +8,7 @@ const source = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
 test('Three stage identity allows runtime uniforms and camera edits', () => {
   const edited = structuredClone(source)
   edited.name = 'Iteration'
+  edited.terrain.rock = '#080808'
   edited.camera[0].fov++
   Object.assign(edited.environment, { azimuth: 45, elevation: 2, haze: 0, clouds: 0, wind: 0 })
   Object.assign(edited.render, { exposure: 1, bloom: 0, resolution: 0.45 })
@@ -17,7 +18,7 @@ test('Scene changes that require new buffers, textures or materials invalidate t
   const edits: ((w: World) => void)[] = [
     (w) => w.seed++,
     (w) => w.terrain.relief++,
-    (w) => (w.terrain.rock = '#080808'),
+    (w) => w.terrain.snowLine++,
     (w) => (w.water = null),
     (w) => w.water!.level++,
     (w) => w.architecture.features.pop(),
@@ -36,7 +37,7 @@ test('Scene changes that require new buffers, textures or materials invalidate t
 import { materialKey } from '../src/three/scene-key'
 import { geometryKeys } from '../src/engine/compile'
 import { evaluate, defaultMist } from '../src/engine/time'
-test('Current, ripples and silt are live, the water plane and pigments are structural', () => {
+test('Current, ripples and colours are live, the water plane and silt graph are structural', () => {
   const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
   const edited = structuredClone(world)
   edited.water!.current = { heading: 54, speed: 6 }
@@ -50,6 +51,10 @@ test('Current, ripples and silt are live, the water plane and pigments are struc
   assert.equal(sceneKey(world), sceneKey(edited))
   assert.equal(materialKey(world), materialKey(edited))
   edited.water!.sediment!.color = '#483637'
+  assert.equal(evaluate(edited, 7).pigments.sediment, '#483637')
+  assert.equal(sceneKey(world), sceneKey(edited))
+  assert.equal(materialKey(world), materialKey(edited))
+  delete edited.water!.sediment
   assert.notEqual(sceneKey(world), sceneKey(edited))
   assert.notEqual(materialKey(world), materialKey(edited))
   assert.deepEqual(geometryKeys(world), geometryKeys(edited))

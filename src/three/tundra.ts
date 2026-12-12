@@ -1,4 +1,5 @@
 import { localOcclusion } from './occlusion'
+import type { PigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
 import {
   attribute,
@@ -79,7 +80,15 @@ function plane(map: T.Texture, p: V3) {
   return { gradient: vec3(tile.r.sub(0.5), 0, tile.g.oneMinus().sub(0.5)), value: tile.b }
 }
 
-export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, irradiance: Scalar) {
+export function tundra(
+  world: World,
+  noise: T.Texture,
+  p: V3,
+  ray: V3,
+  sun: V3,
+  irradiance: Scalar,
+  palette: PigmentNodes,
+) {
   const t = world.terrain
   const maps = surfaces(!!t.elevation?.dunes)
   const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
@@ -150,11 +159,11 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
       .saturate()
     const herb = mix(
       color('#4e532a'),
-      color(t.high),
+      palette.high,
       smoothstep(0.27, 0.7, patch.r.mul(0.55).add(macro.r.mul(0.45))),
     )
     const stratum = p.y.mul(0.081).add(macro.r.mul(9)).add(p.x.mul(0.004)).sin()
-    const basalt = color(t.rock).mul(stratum.mul(0.093).add(1))
+    const basalt = palette.rock.mul(stratum.mul(0.093).add(1))
     let mineral = mix(basalt.mul(0.72), basalt, stoneZone).mul(wet.mul(-0.45).add(1))
     if (t.strata) {
       // A signed plane coordinate continues across valleys and cliffs.
@@ -210,8 +219,8 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
           .mul(0.62)
       }
       const pigment = mix(
-        color(t.strata.oxide),
-        color(t.strata.tuff),
+        palette.oxide,
+        palette.tuff,
         smoothstep(0.35, 0.635, deposit.add(scree.mul(0.55))),
       )
       const ash = smoothstep(
@@ -219,7 +228,7 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
         0.325,
         macro.r.sub(patch.r).mul(0.38).add(vein.r.sub(0.5)).sub(scree.mul(0.64)),
       )
-      const warm = mix(pigment, color(new T.Color(t.rock).multiply(new T.Color(3.55, 4.64, 4.58))), ash)
+      const warm = mix(pigment, palette.ash, ash)
       const exposed = smoothstep(
         0.41,
         0.612,
@@ -297,7 +306,7 @@ export function tundra(world: World, noise: T.Texture, p: V3, ray: V3, sun: V3, 
         sand,
       )
       porous = sand.mul(dry)
-      tint = mix(tint, color(dunes.sand).mul(powder).mul(contact), sand)
+      tint = mix(tint, palette.sand.mul(powder).mul(contact), sand)
     }
     const normal = normalize(n.add(grad.sub(n.mul(dot(grad, n)))))
     const bounce = sky.mul(0.45).add(panorama.mul(n.y.mul(0.34).add(0.5)))

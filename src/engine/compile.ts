@@ -1,4 +1,5 @@
 import { plant } from './meadow.js'
+import { elevationShape } from './pigments.js'
 import type { ElevationGrid } from './elevation.js'
 import { scatter } from './rocks.js'
 import type { World } from './world.js'
@@ -30,7 +31,7 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
     frequency,
     valley,
     cells,
-    elevation,
+    elevationShape(elevation),
     world.terrain.snowDrift !== undefined,
   ])
   return {
