@@ -335,7 +335,7 @@ export class Studio extends Viewport {
       this.refresh()
     }
   }
-  addBookmark() {
+  addBookmark(reference?: string) {
     if (!this.engine.world || this.loading) return
     const frame = this.frameNumber
     const pose = this.engine.manual?.pose() ?? this.engine.frameAt(frame).pose
@@ -344,7 +344,8 @@ export class Studio extends Viewport {
       let index = 1
       const taken = new Set([...this.objects, ...entries].map((a) => a.id))
       while (taken.has('view-' + index)) index++
-      entries.push({ ...pose, id: 'view-' + index, label: '시점 ' + index, frame })
+      const label = reference ? reference.toUpperCase() + ' · ' + index : '시점 ' + index
+      entries.push({ ...pose, id: 'view-' + index, label, frame, reference })
     })
   }
   recall(id: string) {

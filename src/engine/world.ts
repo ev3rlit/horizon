@@ -157,6 +157,7 @@ export const worldSchema = z
         pose.extend({
           id,
           label: z.string().trim().min(1).max(60),
+          reference: id.optional(),
           frame: z
             .int()
             .min(0)

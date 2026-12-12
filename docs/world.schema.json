@@ -798,6 +798,10 @@
             "minLength": 1,
             "maxLength": 60
           },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+          },
           "frame": {
             "type": "integer",
             "minimum": 0,

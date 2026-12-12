@@ -159,12 +159,31 @@
   ],
   "bookmarks": [
     {
+      "id": "dawn",
+      "label": "사구 · 풀밭",
+      "reference": "shore-02",
+      "frame": 0,
+      "eye": [1210, 4.9, 907],
+      "target": [337, 281, -2050],
+      "fov": 61
+    },
+    {
+      "id": "tide",
+      "label": "산과 석호",
+      "reference": "shore-01",
+      "frame": 312,
+      "eye": [1226, 4.36, 856],
+      "target": [275, 335, -2250],
+      "fov": 59
+    },
+    {
       "id": "still",
       "label": "만조 · 반영",
       "frame": 120,
       "eye": [1390, 8, 1500],
       "target": [405, 304, -1890],
-      "fov": 57
+      "fov": 57,
+      "reference": "shore-08"
     },
     {
       "id": "lagoon",
@@ -172,7 +191,8 @@
       "frame": 301,
       "eye": [244, 6.3, 1033],
       "target": [337, 281, -2050],
-      "fov": 61
+      "fov": 61,
+      "reference": "shore-05"
     },
     {
       "id": "strata",
@@ -180,7 +200,8 @@
       "frame": 200,
       "eye": [210, 52, 1187],
       "target": [888, 450, -2102],
-      "fov": 29
+      "fov": 29,
+      "reference": "mass-01"
     }
   ]
 }

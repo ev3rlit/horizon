@@ -87,6 +87,14 @@ const studio = await desktop(
     await slider('방위각').fill('62')
     await page.getByLabel('사진 주제').selectOption('6')
     await loaded('mist-01')
+    await button('사진과 시점 저장').click()
+    await page.getByRole('option', { name: /MIST-01/ }).waitFor({ state: 'attached' })
+    await page.getByLabel('사진과 연결한 시점').selectOption('braids')
+    await loaded('river-01')
+    await page.waitForFunction(() => document.querySelector('#frame-number').value === '480')
+    await page.getByLabel('사진과 연결한 시점').selectOption('view-1')
+    await loaded('mist-01')
+    await page.waitForFunction(() => document.querySelector('#frame-number').value === '0')
     await page.screenshot({ path: out + '/compare.png' })
     await page.keyboard.press('Escape')
     await page.locator('.guide').waitFor({ state: 'detached' })
@@ -107,6 +115,16 @@ const studio = await desktop(
       [0.48, 0.91, 13, 62],
     )
     assert.deepEqual(doc.terrain.elevation, original.terrain.elevation)
+    const { eye, target, fov } = original.camera[0]
+    assert.deepEqual(doc.bookmarks.at(-1), {
+      eye,
+      target,
+      fov,
+      id: 'view-1',
+      label: 'MIST-01 · 1',
+      frame: 0,
+      reference: 'mist-01',
+    })
     const state = await page.evaluate(() => ({
       urls: performance
         .getEntriesByType('resource')

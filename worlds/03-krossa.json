@@ -170,5 +170,34 @@
       "count": 10700,
       "height": 0.29
     }
+  ],
+  "bookmarks": [
+    {
+      "id": "moss",
+      "label": "강가 · 이끼",
+      "reference": "lava-01",
+      "frame": 0,
+      "eye": [-52, 5.85, 62],
+      "target": [1510, 100, -689],
+      "fov": 48
+    },
+    {
+      "id": "braids",
+      "label": "물길 · 분기",
+      "reference": "river-01",
+      "frame": 480,
+      "eye": [145, 74, -123],
+      "target": [1860, 132, -355],
+      "fov": 47
+    },
+    {
+      "id": "veil",
+      "label": "안개 · 설산",
+      "reference": "mist-01",
+      "frame": 720,
+      "eye": [1011, 322, -260],
+      "target": [3542, 142, -67],
+      "fov": 48
+    }
   ]
 }

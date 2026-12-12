@@ -415,7 +415,7 @@ function Workspace({ s }: { s: Studio }) {
         </div>
         {guide && (
           <Suspense fallback={null}>
-            <FieldGuide close={() => showGuide(false)} />
+            <FieldGuide key={s.active} s={s} close={() => showGuide(false)} />
           </Suspense>
         )}
         {s.perf && (

@@ -1,5 +1,15 @@
-import { useState } from 'react'
-import { ArrowLeftRight, ArrowLeft, ArrowRight, Info, Maximize2, Minimize2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { Studio } from './controller'
+import {
+  BookmarkPlus,
+  ArrowLeftRight,
+  ArrowLeft,
+  ArrowRight,
+  Info,
+  Maximize2,
+  Minimize2,
+  X,
+} from 'lucide-react'
 import catalog from '../../docs/references/terrain.json'
 import './guide.css'
 
@@ -17,18 +27,35 @@ const chapters = catalog.groups.map((group) => ({
     .map((p) => ({ ...p, src: files['../../assets/references/' + p.serial + '.jpg'] })),
 }))
 
-export default function FieldGuide({ close }: { close: () => void }) {
-  const [chapter, select] = useState(0),
-    [index, go] = useState(0)
+const locations = new Map(
+  chapters.flatMap((group, chapter) =>
+    group.photos.map((p, index) => [p.serial, { chapter, index }] as const),
+  ),
+)
+export default function FieldGuide({ s, close }: { s: Studio; close: () => void }) {
+  const marks = s.document?.bookmarks ?? []
+  const links = marks.flatMap((mark) => {
+    const photo = mark.reference && locations.get(mark.reference)
+    return photo ? [{ mark, photo }] : []
+  })
+  const [chapter, select] = useState(links[0]?.photo.chapter ?? 0),
+    [index, go] = useState(links[0]?.photo.index ?? 0)
+  const panel = useRef<HTMLElement>(null)
+  const notes = useRef<HTMLDivElement>(null)
   const [info, details] = useState(false),
     [wide, expand] = useState(false),
     [left, dock] = useState(true)
   const { title, photos, observation, method } = chapters[chapter]
   const photo = photos[index]
+  useEffect(() => {
+    if (panel.current)
+      panel.current.scrollTop = info ? Math.max(0, (notes.current?.offsetTop ?? 0) - 50) : 0
+  }, [info])
   const wrap = (n: number) => (n + photos.length) % photos.length
   const shift = (step: number) => go((i) => wrap(i + step))
   return (
     <section
+      ref={panel}
       aria-label="지형 참고 사진"
       className={['guide', wide ? 'wide' : left ? 'left' : 'right'].join(' ')}
     >
@@ -108,8 +135,41 @@ export default function FieldGuide({ close }: { close: () => void }) {
           <Info />
         </button>
       </div>
+      <div className="guide-links">
+        <select
+          aria-label="사진과 연결한 시점"
+          disabled={s.loading || !links.length}
+          value=""
+          onChange={(e) => {
+            const target = links.find(({ mark }) => mark.id === e.target.value)
+            if (!target) return
+            select(target.photo.chapter)
+            go(target.photo.index)
+            s.recall(target.mark.id)
+            e.target.blur()
+          }}
+        >
+          <option disabled value="">
+            연결한 시점 · {links.length}
+          </option>
+          {links.map(({ mark }) => (
+            <option key={mark.id} value={mark.id}>
+              {mark.label} · #{mark.frame}
+            </option>
+          ))}
+        </select>
+        <button
+          title="이 사진과 현재 카메라 위치, 프레임을 북마크에 저장"
+          aria-label="사진과 시점 저장"
+          disabled={s.loading || marks.length >= 64}
+          onClick={() => s.addBookmark(photo.serial)}
+        >
+          <BookmarkPlus />
+          시점 저장
+        </button>
+      </div>
       {info && (
-        <div className="guide-details">
+        <div ref={notes} className="guide-details">
           <b>{title} · 관찰</b>
           <p>{observation}</p>
           <b>엔진 실험</b>
