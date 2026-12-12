@@ -1,9 +1,9 @@
-# Astra Engine Core · v0.1.1
+# Astra Engine Core · v0.2.0
 
 데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 런타임 의존성은 데이터 검증용 Zod와 오류 위치를 찾기 위한 jsonc-parser입니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
 
 ```sh
-npm install ./astra-engine-0.1.1.tgz
+npm install ./astra-engine-0.2.0.tgz
 ```
 
 Node.js 24에서 다음 코드를 `survey.mjs`로 저장하고 `node survey.mjs`로 실행할 수 있습니다.
@@ -23,9 +23,33 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, async world => compile(world))`를 생성합니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. 번들에 포함된 `examples/headless.mjs`에서 단일 렌더러에 세 월드를 교체하는 코드를 확인할 수 있습니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에 여섯 월드를 교체합니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
+
+## 표고 자료를 사용한 촬영 경로 검사
+
+같은 프로젝트에 다음 코드를 `relief.mjs`로 저장하고 `node relief.mjs`로 실행합니다. 이 예제는 패키지의 공개 경로 두 개를 통해 월드와 표고를 각각 읽습니다. `compile`의 세 번째 인자로 압축 해제한 격자를 전달합니다. 지형 ID가 다른 격자를 주거나 필요한 표고를 빠뜨리면 오류를 반환합니다.
+
+```js
+import { readFile } from 'node:fs/promises'
+import { parseWorld, compile, decodeElevation, surveyCamera, terrainProbe } from 'astra-engine/core'
+
+const asset = (file) => new URL(import.meta.resolve('astra-engine/worlds/' + file))
+const w = parseWorld(await readFile(asset('05-landmannalaugar.json'), 'utf8'))
+const id = w.terrain.elevation.id
+const bytes = await readFile(asset('relief/' + id + '.r16.gz'))
+const grid = await decodeElevation(id, bytes)
+const { terrain } = compile(w, w.render.terrainCells, grid)
+const report = surveyCamera(w, terrain)
+console.log(w.name, report.frames, report.minimum.meters.toFixed(3))
+const [x, , z] = w.camera[0].eye
+console.log(terrainProbe(terrain, x, z))
+```
+
+기본 경로는 721개 표본, 최소 지면 간격 3.920 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
+
+데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 
 ## 편집용 재로드
 

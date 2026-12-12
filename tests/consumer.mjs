@@ -22,11 +22,15 @@ try {
   const output = run('survey.mjs')
   assert.match(output, /Boreal Reach/)
   assert.match(output, /294912 3351/)
+  const relief = guide.split('```js\n')[2].split('```')[0]
+  await writeFile(join(root, 'relief.mjs'), relief)
+  assert.match(run('relief.mjs'), /Landmannalaugar 721 3\.920/)
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
   assert.match(both, /Krossá Highlands/)
   assert.match(both, /Stokksnes/)
+  assert.match(both, /Landmannalaugar/)
   const check = (...args) =>
     spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
       cwd: root,

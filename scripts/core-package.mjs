@@ -17,7 +17,12 @@ try {
     license,
     private: true,
     type: 'module',
-    exports: { '.': entry, './core': entry, './worlds/*.json': './worlds/*.json' },
+    exports: {
+      '.': entry,
+      './core': entry,
+      './worlds/*.json': './worlds/*.json',
+      './worlds/relief/*.r16.gz': './worlds/relief/*.r16.gz',
+    },
     dependencies: {
       zod: manifest.dependencies.zod,
       'jsonc-parser': manifest.dependencies['jsonc-parser'],
