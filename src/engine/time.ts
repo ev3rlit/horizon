@@ -110,3 +110,19 @@ export class FlyCamera {
     }
   }
 }
+
+// Three's projection keeps the vertical angle fixed as the viewport changes.
+// tan(horizontal / 2) = (width / height) * tan(vertical / 2).
+function convertFov(degrees: number, scale: number) {
+  if (
+    !Number.isFinite(degrees) ||
+    degrees <= 0 ||
+    degrees >= 180 ||
+    !(scale > 0) ||
+    !Number.isFinite(scale)
+  )
+    throw new RangeError('시야각은 0~180° 사이, 화면비는 양수여야 합니다.')
+  return (360 / Math.PI) * Math.atan(Math.tan(rad(degrees) / 2) * scale)
+}
+export const verticalFov = (horizontal: number, aspect: number) => convertFov(horizontal, 1 / aspect)
+export const horizontalFov = (vertical: number, aspect: number) => convertFov(vertical, aspect)

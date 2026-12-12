@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react'
 import { ThreeRenderer } from '../three/renderer'
+import { metrics } from '../host/metrics'
 import { Studio } from './controller'
 import { timecode } from '../engine/shot'
 
@@ -512,6 +513,7 @@ function Workspace({ s }: { s: Studio }) {
         >
           <i />
           {s.renderer.backend}
+          {s.renderer.device.software && <span className="software">SW</span>}
           <Activity />
         </button>
         <div className="divider" />
@@ -561,18 +563,7 @@ function Workspace({ s }: { s: Studio }) {
         </div>
         {s.perf && (
           <div className="metrics">
-            <b>{s.fps ? s.fps + ' FPS' : 'On demand'}</b>
-            <div>
-              {s.canvas.width} × {s.canvas.height}
-            </div>
-            <div>CPU submit {s.stats.submitMs.toFixed(2)} ms</div>
-            <div>World load {s.generation.toFixed(1)} ms</div>
-            <div>
-              {s.stats.calls} draws · {s.stats.triangles.toLocaleString()} tris
-            </div>
-            <div>
-              {s.stats.textures} textures · {s.stats.geometries} geometries
-            </div>
+            {metrics(s).map((line, i) => (i === 0 ? <b key={i}>{line}</b> : <div key={i}>{line}</div>))}
           </div>
         )}
         {manual && (

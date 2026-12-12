@@ -55,7 +55,7 @@ async function run(page, base, electron) {
   await name('Boreal Reach')
   const backend = await page.locator('.backend').innerText()
   console.log(mode, backend)
-  if (browser) assert.equal(backend, 'WebGPU')
+  if (browser) assert.match(backend, /^WebGPU/)
   // Verify that the same live canvas survives each data swap.
   await page.evaluate(() => {
     window.firstCanvas = document.querySelector('canvas')

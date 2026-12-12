@@ -26,7 +26,10 @@
     "package:core": "npm run build:core && node scripts/core-package.mjs",
     "test:consumer": "npm run package:core && node tests/consumer.mjs",
     "dev:software": "node desktop/dev.mjs --software",
-    "start:software": "electron --enable-unsafe-swiftshader ."
+    "start:software": "electron --enable-unsafe-swiftshader .",
+    "player": "electron . --player",
+    "dev:player": "node desktop/dev.mjs --player",
+    "test:player": "node tests/player.mjs"
   },
   "repository": {
     "type": "git",

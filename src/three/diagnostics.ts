@@ -1,0 +1,95 @@
+import { WebGPUCoordinateSystem, type WebGPURenderer } from 'three/webgpu'
+
+// This is the only place that accesses Three r187's private backend fields.
+// Inspect the actual device. A second requestAdapter() could select another GPU.
+interface BackendDetails {
+  device?: GPUDevice
+  trackTimestamp: boolean
+  readonly hasTimestamp: boolean
+}
+const details = (gpu: WebGPURenderer) => gpu.backend as unknown as BackendDetails
+
+export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
+  const api = gpu.coordinateSystem === WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'
+  const backend = details(gpu)
+  const device = backend.device
+  let name: string
+  let maxTexture: number
+  let maxAttachments: number
+  let timestamp: boolean
+  let features: string[]
+  let fallback = false
+  if (device) {
+    const info = device.adapterInfo
+    name = [info?.vendor, info?.architecture, info?.device, info?.description].filter(Boolean).join(' ')
+    fallback = !!info?.isFallbackAdapter
+    maxTexture = device.limits.maxTextureDimension2D
+    maxAttachments = device.limits.maxColorAttachments
+    timestamp = device.features.has('timestamp-query')
+    features = Array.from(device.features).sort()
+  } else {
+    const gl = gpu.getContext() as WebGL2RenderingContext
+    const debug = gl.getExtension('WEBGL_debug_renderer_info')
+    name = gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
+    maxTexture = Math.min(
+      gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    )
+    maxAttachments = gl.getParameter(gl.MAX_COLOR_ATTACHMENTS)
+    timestamp = backend.hasTimestamp
+    features = gl.getSupportedExtensions()?.sort() ?? []
+  }
+  const software = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(name)
+  return {
+    api,
+    name: name || '기기 이름 비공개',
+    software,
+    fallback,
+    timestamp,
+    maxTexture,
+    maxAttachments,
+    features,
+    samples: gpu.samples,
+    webgpu: device
+      ? '사용 중'
+      : forceWebGL
+        ? '명시적 WebGL 선택'
+        : navigator.gpu
+          ? '초기화 실패'
+          : 'API 없음',
+    compute: !!device,
+    dpr: window.devicePixelRatio,
+  }
+}
+
+// Sample a single submission at a time. Resolve outside the regular frame loop.
+// More than one in-flight readback can cause the Three query pool to return stale results.
+export class GpuTimer {
+  private busy = false
+  constructor(
+    private gpu: WebGPURenderer,
+    readonly supported: boolean,
+  ) {}
+  async sample(draw: () => void) {
+    if (!this.supported || this.busy) {
+      draw()
+      return null
+    }
+    this.busy = true
+    const backend = details(this.gpu)
+    try {
+      backend.trackTimestamp = true
+      let result
+      try {
+        draw()
+        result = this.gpu.resolveTimestampsAsync()
+      } finally {
+        backend.trackTimestamp = false
+      }
+      const ms = await result
+      return ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
+    } finally {
+      this.busy = false
+    }
+  }
+}

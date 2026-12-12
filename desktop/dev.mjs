@@ -5,7 +5,8 @@ const server = await createServer({ server: { host: '127.0.0.1', strictPort: tru
 await server.listen()
 server.printUrls()
 const switches = process.argv.includes('--software') ? ['--enable-unsafe-swiftshader'] : []
-const child = spawn(electron, [...switches, '.', '--astra-dev'], { stdio: 'inherit' })
+const args = process.argv.slice(2).filter((x) => x !== '--software')
+const child = spawn(electron, [...switches, '.', '--astra-dev', ...args], { stdio: 'inherit' })
 child.on('exit', async (code) => {
   await server.close()
   process.exitCode = code ?? 0

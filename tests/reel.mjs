@@ -18,7 +18,7 @@ await browserTest(async (browser, url) => {
   const worlds = await page.evaluate(async () => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime, compile } = await import('/src/engine/index.ts')
-    const { catalog } = await import('/src/studio/catalog.ts')
+    const { catalog } = await import('/src/host/catalog.ts')
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas)
     renderer.resize(innerWidth, innerHeight)

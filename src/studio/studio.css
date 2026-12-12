@@ -255,7 +255,12 @@ select {
 .glass svg.lucide {
   width: 15px;
 }
+.software {
+  color: var(--accent);
+}
 .metrics {
+  max-width: min(360px, 85%);
+  overflow-wrap: anywhere;
   width: fit-content;
   font: 12px/1.85 var(--mono);
   margin-top: 9px;

@@ -1,5 +1,6 @@
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
+import { frameTime } from './shot.js'
 import type { Geometry } from './compile.js'
 
 export interface Stage {
@@ -64,8 +65,18 @@ export class Runtime {
       throw e
     }
   }
-  draw() {
-    if (this.world) this.stage?.draw(evaluate(this.world, this.clock.time, this.manual?.pose()))
+  seekFrame(index: number, rate?: number) {
+    const t = frameTime(index, rate)
+    this.clock.playing = false
+    this.manual = undefined
+    this.clock.seek(t)
+  }
+  frameAt(index: number, rate?: number) {
+    if (!this.world || this.closed) throw new Error('열려 있는 월드가 없습니다.')
+    return evaluate(this.world, frameTime(index, rate))
+  }
+  draw(frame?: Frame) {
+    if (this.world) this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose()))
   }
   setFly(active: boolean) {
     if (!active) this.manual = undefined

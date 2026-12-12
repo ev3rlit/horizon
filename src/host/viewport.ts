@@ -1,0 +1,299 @@
+import { Runtime } from '../engine/runtime'
+import { clamp, evaluate } from '../engine/time'
+import { fps, frameTime } from '../engine/shot'
+import type { ThreeRenderer } from '../three/renderer'
+import { generate } from './worker'
+import { download } from './download'
+
+// Both hosts own exactly one viewport, loop and set of input listeners.
+export class Viewport {
+  readonly engine: Runtime
+  private frame = 0
+  protected pending = 0
+  private last = performance.now()
+  private lastUI = 0
+  private timer?: number
+  private keys = new Set<string>()
+  protected abort = new AbortController()
+  private dirty = true
+  private samples: number[] = []
+  private moving = false
+  private lastDraw = 0
+  private drawn = false
+  speed = 180
+  active = ''
+  loading = true
+  error = ''
+  notice = ''
+  private showMetrics = false
+  gpuMs: number | null = null
+  private lastGpu = -Infinity
+  get perf() {
+    return this.showMetrics
+  }
+  set perf(on: boolean) {
+    this.showMetrics = on
+    if (on) {
+      this.lastGpu = -Infinity
+      this.invalidate()
+    }
+  }
+  fps = 0
+  generation = 0
+  stats = { submitMs: 0, calls: 0, triangles: 0, textures: 0, geometries: 0 }
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly renderer: ThreeRenderer,
+    readonly refresh: () => void,
+  ) {
+    this.engine = new Runtime(renderer, generate)
+    const options = { signal: this.abort.signal }
+    const resize = () => {
+      renderer.resize(canvas.clientWidth, canvas.clientHeight)
+      this.invalidate()
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    options.signal.addEventListener('abort', () => observer.disconnect())
+    resize()
+    window.addEventListener('keydown', this.keydown, options)
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code), options)
+    window.addEventListener('blur', () => this.keys.clear(), options)
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        this.last = performance.now()
+      },
+      options,
+    )
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 || !this.engine.world) return
+        canvas.setPointerCapture(e.pointerId)
+        canvas.focus()
+      },
+      options,
+    )
+    canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!canvas.hasPointerCapture(e.pointerId) || (!e.movementX && !e.movementY)) return
+        this.engine.setFly(true)
+        this.engine.manual?.look(e.movementX, e.movementY)
+        this.invalidate()
+      },
+      options,
+    )
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault()
+        this.engine.setFly(true)
+        const fly = this.engine.manual
+        if (fly) fly.fov = clamp(fly.fov + Math.sign(e.deltaY) * 2, 10, 110)
+        this.invalidate()
+      },
+      { ...options, passive: false },
+    )
+    this.frame = requestAnimationFrame(this.tick)
+
+    window.addEventListener('pagehide', () => this.dispose(), options)
+  }
+  protected onKey(_event: KeyboardEvent) {
+    return false
+  }
+  protected entered(start: number) {
+    this.generation = performance.now() - start
+    this.gpuMs = null
+    // Runtime.load has already submitted the first frame. A UI refresh
+    // alone is enough until the next input, resize or playback tick.
+    this.stats = this.renderer.stats
+    this.dirty = false
+    this.moving = false
+    this.drawn = false
+    this.samples.length = 0
+    this.fps = 0
+    this.last = performance.now()
+  }
+  get display() {
+    return {
+      width: this.canvas.clientWidth,
+      height: this.canvas.clientHeight,
+      dpr: window.devicePixelRatio || 1,
+    }
+  }
+  get frameNumber() {
+    return Math.round(this.engine.clock.time * fps)
+  }
+  seekFrame(index: number) {
+    this.seek(frameTime(index))
+  }
+  get pose() {
+    const { world, clock, manual } = this.engine
+    return world ? evaluate(world, clock.time, manual?.pose()).pose : undefined
+  }
+  private keydown = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      if (!e.repeat && this.onKey(e)) e.preventDefault()
+      return
+    }
+    if (
+      e.target instanceof HTMLInputElement &&
+      (e.target.type !== 'range' || e.code.startsWith('Arrow'))
+    )
+      return
+    if (e.target instanceof HTMLSelectElement && e.code !== 'Escape') return
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code))
+      this.keys.add(e.code)
+    if (e.repeat && !e.code.startsWith('Arrow')) return
+    switch (e.code) {
+      case 'Space':
+        e.preventDefault()
+        this.togglePlayback()
+        break
+      case 'KeyF':
+        this.toggleFly()
+        break
+      case 'Backquote':
+        this.perf = !this.perf
+        break
+      case 'KeyP':
+        this.capture()
+        break
+      case 'KeyR':
+        this.seek(0)
+        break
+      case 'ArrowLeft':
+        this.seek(this.engine.clock.time - 1 / fps)
+        break
+      case 'ArrowRight':
+        this.seek(this.engine.clock.time + 1 / fps)
+        break
+      default:
+        if (!this.onKey(e)) return
+        e.preventDefault()
+    }
+    this.refresh()
+  }
+  private tick = (now: number) => {
+    const dt = Math.max(0, (now - this.last) / 1000)
+    this.last = Math.max(now, this.last)
+    const { clock } = this.engine
+    const axis = (a: string, b: string) =>
+      Number(this.keys.has('Key' + a)) - Number(this.keys.has('Key' + b))
+    const forward = axis('W', 'S'),
+      right = axis('D', 'A'),
+      up = axis('E', 'Q')
+    const moving = !!(forward || right || up)
+    if (moving) {
+      this.engine.setFly(true)
+      const boost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')
+      this.engine.manual?.move(forward, right, up, this.speed * Math.min(0.12, dt) * (boost ? 4 : 1))
+    }
+    const running = clock.playing || moving
+    if (this.dirty || running) {
+      clock.advance(dt)
+      if (this.engine.world) {
+        this.draw()
+        if (this.moving && running) {
+          this.samples.push(now - this.lastDraw)
+          if (this.samples.length > 40) this.samples.shift()
+          this.fps = Math.round((1000 * this.samples.length) / this.samples.reduce((a, b) => a + b, 0))
+        } else {
+          this.samples = []
+          this.fps = 0
+        }
+        this.lastDraw = now
+        this.drawn = true
+      }
+      this.dirty = false
+    }
+    if (this.drawn && (!running || now - this.lastUI > 50 || !this.moving)) {
+      this.lastUI = now
+      this.drawn = false
+      this.refresh()
+    }
+    if (!running && this.moving) {
+      this.fps = 0
+      this.refresh()
+    }
+    this.moving = running
+    this.frame = requestAnimationFrame(this.tick)
+  }
+  private draw() {
+    if (this.perf && this.renderer.timer.supported && performance.now() - this.lastGpu > 900) {
+      this.lastGpu = performance.now()
+      const current = this.pending
+      void this.renderer.timer
+        .sample(() => this.engine.draw())
+        .then((ms) => {
+          if (this.pending === current && !this.abort.signal.aborted) {
+            this.gpuMs = ms
+            this.refresh()
+          }
+        })
+        .catch((e: Error) => {
+          this.gpuMs = null
+          console.warn('GPU 타이머', e.message)
+        })
+    } else this.engine.draw()
+    this.stats = this.renderer.stats
+  }
+  invalidate = () => {
+    this.dirty = true
+    this.refresh()
+  }
+  capture() {
+    const w = this.engine.world
+    if (!w) return
+    this.draw()
+    const name =
+      w.name + '-' + String(Math.round(this.engine.clock.time * fps)).padStart(5, '0') + '.png'
+    this.canvas.toBlob((blob) => {
+      if (blob) {
+        download(blob, name)
+        this.toast('Frame captured')
+      } else {
+        this.error = 'Frame capture failed'
+        this.refresh()
+      }
+    })
+  }
+  toggleFly() {
+    this.engine.setFly(!this.engine.manual)
+    this.invalidate()
+  }
+  togglePlayback() {
+    const clock = this.engine.clock
+    if (clock.playing) clock.playing = false
+    else {
+      this.last = performance.now()
+      clock.play()
+    }
+    this.invalidate()
+  }
+  seek(t: number) {
+    this.engine.clock.playing = false
+    this.engine.setFly(false)
+    this.engine.clock.seek(t)
+    this.invalidate()
+  }
+  toast(text: string) {
+    this.notice = text
+    this.refresh()
+    clearTimeout(this.timer)
+    this.timer = window.setTimeout(() => {
+      this.notice = ''
+      this.refresh()
+    }, 2100)
+  }
+  dispose() {
+    if (this.abort.signal.aborted) return
+    this.pending++
+    this.abort.abort()
+    cancelAnimationFrame(this.frame)
+    clearTimeout(this.timer)
+    this.engine.dispose()
+  }
+}

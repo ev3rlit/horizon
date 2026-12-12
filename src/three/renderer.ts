@@ -6,6 +6,7 @@ import type { Renderer, Stage } from '../engine/runtime'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { shading } from './shading'
+import { diagnostics, GpuTimer } from './diagnostics'
 import { sceneKey } from './scene-key'
 
 let makeMaterials = shading
@@ -23,14 +24,23 @@ export class ThreeRenderer implements Renderer {
   private height = 1
   private scale = 1
   private submitMs = 0
-  private constructor(private gpu: T.WebGPURenderer) {}
+  readonly device
+  readonly timer
+  private constructor(
+    private gpu: T.WebGPURenderer,
+    forceWebGL: boolean,
+  ) {
+    this.device = diagnostics(gpu, forceWebGL)
+    this.timer = new GpuTimer(gpu, this.device.timestamp)
+    console.info('Astra GPU', this.device)
+  }
   static async create(canvas: HTMLCanvasElement, forceWebGL = false) {
     const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true })
     await gpu.init()
     gpu.toneMapping = T.ACESFilmicToneMapping
     gpu.shadowMap.enabled = true
     gpu.shadowMap.type = T.PCFShadowMap
-    return new ThreeRenderer(gpu)
+    return new ThreeRenderer(gpu, forceWebGL)
   }
   get backend() {
     return this.gpu.coordinateSystem === T.WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'
@@ -48,7 +58,12 @@ export class ThreeRenderer implements Renderer {
   resize(w: number, h: number) {
     this.width = Math.max(1, w)
     this.height = Math.max(1, h)
-    const [x, y] = rasterSize(this.width, this.height, this.scale, 8192)
+    const [x, y] = rasterSize(
+      this.width,
+      this.height,
+      this.scale,
+      Math.min(8192, this.device.maxTexture),
+    )
     this.gpu.setSize(x, y, false)
   }
   prepare(world: World, data: Geometry): Stage {

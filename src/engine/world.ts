@@ -92,7 +92,18 @@ export type Vec3 = z.infer<typeof vector>
 export type Pose = z.infer<typeof pose>
 export type Feature = z.infer<typeof feature>
 export function parseWorld(source: string): World {
-  const result = worldSchema.safeParse(JSON.parse(source))
+  let document: unknown
+  try {
+    document = JSON.parse(source.replace(/^\uFEFF/, ''))
+  } catch (error) {
+    const message = (error as Error).message
+    const match = /position (\d+)/.exec(message)
+    const pos = match ? Number(match[1]) : source.length
+    const left = source.slice(0, pos)
+    const line = left.split('\n').length
+    throw new SyntaxError('JSON ' + line + '행 ' + (pos - left.lastIndexOf('\n')) + '열 · ' + message)
+  }
+  const result = worldSchema.safeParse(document, { error: z.locales.ko().localeError })
   if (!result.success)
     throw new Error(
       result.error.issues
@@ -101,4 +112,8 @@ export function parseWorld(source: string): World {
         .join('\n'),
     )
   return result.data
+}
+
+export function serializeWorld(world: World) {
+  return JSON.stringify(worldSchema.parse(world), null, 2) + '\n'
 }

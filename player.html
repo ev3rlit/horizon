@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; worker-src 'self' blob:"/>
+<link rel="icon" href="data:,"><title>Astra Player</title></head>
+<body style="margin:0;background:#101215"><canvas tabindex="0" aria-label="Astra Player"></canvas>
+<output id="hud" hidden></output>
+<div id="notice" role="status"></div>
+<div id="error" role="alert" hidden></div>
+<form hidden><label>프레임 · 24 fps <input type="number" required min="0" step="1"></label><button>이동</button></form>
+<input id="open" type="file" accept=".json" hidden><script type="module" src="/src/player/main.ts"></script></body></html>

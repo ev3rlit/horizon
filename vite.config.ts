@@ -12,6 +12,10 @@ export default defineConfig({
       },
     },
   ],
-  build: { target: 'esnext', chunkSizeWarningLimit: 2300 },
+  build: {
+    rolldownOptions: { input: { studio: 'index.html', player: 'player.html' } },
+    target: 'esnext',
+    chunkSizeWarningLimit: 2300,
+  },
   server: { strictPort: true },
 })

@@ -33,3 +33,9 @@ export function setKey(track: World['camera'], seconds: number, pose: Pose) {
   }
   return key.at
 }
+
+export function frameTime(frame: number, rate = fps) {
+  if (!Number.isSafeInteger(frame) || frame < 0 || !Number.isFinite(rate) || rate <= 0)
+    throw new RangeError('프레임은 0 이상의 정수, 재생률은 양수여야 합니다.')
+  return frame / rate
+}
