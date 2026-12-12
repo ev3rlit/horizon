@@ -15,7 +15,7 @@ Astra Engine은 크로스 플랫폼 데스크톱에서 자연환경과 초대형
 | 새 파일이나 셰이더 변경 때 창을 유지한다 | [Vite HMR 테스트](../tests/hmr.mjs)에서 잘못된 입력을 복구하고 9초 시점, 자유 카메라, 캔버스 동일성을 확인 |
 | 아티스트가 탐색하고 촬영한다 | 자유 비행, 키 저장, 시간 탐색, 환경 조정, PNG와 JSON 내보내기 |
 | 최적화 비용을 측정한다 | [검증 기록](verification.ko.md)과 [원시 프레임 샘플](measurements) |
-| 실제 데스크톱에서 작동한다 | Linux Electron과 ASAR에서 기본 그래픽스 경로 실행. Windows와 macOS 검증은 남아 있음 |
+| 실제 데스크톱에서 작동한다 | Linux Electron과 ASAR에서 SwiftShader 기반 WebGL 2 실행. Windows와 macOS 검증은 남아 있음 |
 
 ## 레퍼런스 해석
 

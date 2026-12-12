@@ -606,7 +606,13 @@ export function App() {
         s = new Studio(el, renderer, refresh)
         setStudio(s)
       })
-      .catch((e) => setFailure(e.message))
+      .catch((e) => {
+        console.error(e)
+        setFailure(
+          'Renderer initialization failed. Check WebGPU or WebGL 2 support and graphics drivers. See README for GPU-free testing.\n' +
+            e.message,
+        )
+      })
     return () => {
       closed = true
       s?.dispose()

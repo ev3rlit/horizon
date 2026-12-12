@@ -31,7 +31,19 @@ npm start
 npx --yes electron@45.7.0 ./astra-engine-0.1.0.asar
 ```
 
-Linux x86-64에서 Electron 기본 설정과 WebGL 2 대체 경로를 검증했습니다. WebGPU 검증은 별도 Chromium과 SwiftShader에서 진행했습니다. Windows와 macOS, 실제 하드웨어 GPU의 프레임 예산과 배포 서명은 아직 검증하지 않았습니다.
+Linux x86-64의 가상 디스플레이에서는 Electron의 소프트웨어 WebGL 2 대체 경로를 검증했습니다. WebGPU 검증은 별도 Chromium과 SwiftShader에서 진행했습니다. Windows와 macOS, 실제 하드웨어 GPU의 프레임 예산과 배포 서명은 아직 검증하지 않았습니다.
+
+### GPU가 없는 테스트 장비
+
+그래픽 드라이버와 WebGPU 또는 WebGL 2를 지원하는 데스크톱에서는 위의 기본 명령을 사용합니다. 이 프로젝트를 검증한 GPU 없는 Xvfb 머신에서는 기본 실행 시 두 API 모두 차단됐습니다. 이런 환경에서는 신뢰하는 로컬 코드와 월드에 한해 다음 중 하나를 사용합니다.
+
+```sh
+npm run dev:software
+npm run start:software
+npx --yes electron@45.7.0 --enable-unsafe-swiftshader ./astra-engine-0.1.0.asar
+```
+
+세 명령은 각각 개발 빌드, 이미 빌드한 앱, ASAR 단독 실행에 대응합니다. Chromium의 `--enable-unsafe-swiftshader`는 CPU 렌더링을 허용하면서 보안 보장 수준을 낮춥니다. 신뢰할 수 없는 콘텐츠에 사용하지 마세요. 일반 실행에는 이 옵션을 적용하지 않습니다.
 
 ## 첫 촬영
 

@@ -8,8 +8,8 @@
 
 - Debian 13 x86-64, CPU 할당량 4코어, 메모리 한도 16GiB, 하드웨어 그래픽 장치 없음
 - Node.js 24.22.3, npm 11.19.1, Electron 45.7.0, Three.js r187, Chromium 156.0.8078.79
-- Electron은 Xvfb에서 기본 옵션으로 실행했습니다. WebGPU 어댑터를 얻지 못하면 Three.js가 WebGL 2를 선택했습니다.
-- 별도 Playwright Chromium은 WebGPU와 SwiftShader를 사용했습니다. 테스트용 소프트웨어 렌더링 플래그는 데스크톱 애플리케이션에 전달하지 않습니다.
+- Xvfb에서 일반 Electron 명령은 WebGPU 어댑터가 없고 WebGL 2도 차단되어 초기화에 실패했습니다. Playwright의 Electron 로더는 SwiftShader를 허용합니다. 자동화 밖에서도 명시적으로 허용하는 개발 실행 명령으로 WebGL 2 화면을 확인했습니다.
+- 별도 Playwright Chromium은 WebGPU와 SwiftShader를 사용했습니다. 일반 개발과 배포 실행에는 소프트웨어 렌더링 플래그를 추가하지 않습니다.
 
 ## 재현 순서
 
