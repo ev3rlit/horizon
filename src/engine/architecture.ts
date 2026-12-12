@@ -26,7 +26,8 @@ function basis(out: Section[], origin: Vec3, x: Vec3, y: Vec3, z: Vec3) {
     d: number,
     finish: Finish = 'alloy',
   ) => {
-    if (out.length >= 60000) throw new Error('World exceeds 60,000 architectural sections')
+    if (out.length >= 60000)
+      throw new Error('architecture.features · 건축 부재 수가 60,000개를 초과했습니다.')
     const center = add(add(origin, mul(x, dx)), add(mul(y, dy), mul(z, dz)))
     out.push({ id: '', generator: '', center, x: mul(x, w), y: mul(y, h), z: mul(z, d), finish })
   }
@@ -69,7 +70,13 @@ export function generate(features: Feature[], seed: number) {
         const delta = add(b, mul(a, -1)),
           l = Math.hypot(...delta)
         if (l < 0.01)
-          throw new Error('architecture.features.' + generator + '.path · Zero length viaduct span ' + i)
+          throw new Error(
+            'architecture.features.' +
+              generator +
+              '.path · 고가교 구간 ' +
+              i +
+              '의 길이가 1cm 미만입니다.',
+          )
         const angle = Math.atan2(delta[0], delta[2])
         const x: Vec3 = [Math.cos(angle), 0, -Math.sin(angle)],
           z: Vec3 = [Math.sin(angle), 0, Math.cos(angle)]

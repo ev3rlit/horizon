@@ -49,8 +49,17 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
 }
 export type Frame = ReturnType<typeof evaluate>
 
+export const fps = 24
 export class Transport {
-  time = 0
+  // Store fractional 24 Hz frames. Realtime playback remains continuous,
+  // and advancing 1/24 second adds exactly one tick even at a loop seam.
+  private ticks = 0
+  get time() {
+    return this.ticks === this.duration * fps ? this.duration : this.ticks / fps
+  }
+  set time(seconds: number) {
+    this.ticks = seconds * fps
+  }
   playing = false
   rate = 1
   loop = true
@@ -64,9 +73,10 @@ export class Transport {
   }
   advance(delta: number) {
     if (!this.playing) return
-    const t = this.time + Math.max(0, delta) * this.rate
-    if (t >= this.duration && !this.loop) this.playing = false
-    this.seek(this.loop ? t % this.duration : t)
+    const next = this.ticks + Math.max(0, delta) * fps * this.rate
+    const end = this.duration * fps
+    if (next >= end && !this.loop) this.playing = false
+    this.ticks = clamp(this.loop && end > 0 ? next % end : next, 0, end)
   }
 }
 export class FlyCamera {

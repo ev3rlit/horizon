@@ -1,7 +1,7 @@
 import type { World, Pose } from './world.js'
-import { clamp } from './time.js'
+import { clamp, fps } from './time.js'
 
-export const fps = 24
+export { fps }
 export function timecode(time: number) {
   const frames = Math.round(time * fps)
   return [Math.floor(frames / (60 * fps)), Math.floor(frames / fps) % 60, frames % fps]

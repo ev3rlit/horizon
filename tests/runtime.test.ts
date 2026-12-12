@@ -58,7 +58,7 @@ test('Two JSON documents use one renderer. New first frame precedes old resource
     'free Solace Basin',
     'closed',
   ])
-  await assert.rejects(engine.load(a), /closed/)
+  await assert.rejects(engine.load(a), /종료된 런타임/)
 })
 test('Invalid JSON and draw failure keep the previous world and free the candidate', async () => {
   const { engine, events } = setup()
@@ -340,4 +340,33 @@ test('A reference capture supplies an exact frame and restoring state to the ada
   assert.deepEqual(engine.manual!.pose(), pose)
   engine.dispose()
   await assert.rejects(engine.capture({ frame: 240 }))
+})
+test('Dispose invalidates the runtime immediately and joins the same asynchronous release', async () => {
+  const { engine } = setup()
+  await engine.load(a)
+  engine.clock.play()
+  engine.setFly(true)
+  let finish!: () => void,
+    calls = 0
+  engine.renderer.dispose = () => {
+    calls++
+    return new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  }
+  const closed = engine.dispose()
+  assert.equal(engine.dispose(), closed)
+  assert.equal(engine.world, undefined)
+  assert.equal(engine.manual, undefined)
+  assert.equal(engine.clock.playing, false)
+  let settled = false
+  void closed.then(() => {
+    settled = true
+  })
+  await Promise.resolve()
+  assert.equal(settled, false)
+  finish()
+  await closed
+  assert.ok(settled)
+  assert.equal(calls, 1)
 })

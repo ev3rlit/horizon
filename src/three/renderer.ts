@@ -1,6 +1,6 @@
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { texture } from 'three/tsl'
-import { rasterSize } from '../engine/policy'
+import { clipping, rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
@@ -65,6 +65,9 @@ export class ThreeRenderer implements Renderer {
   submitted() {
     return submissionDone(this.gpu)
   }
+  get memory() {
+    return { ...this.gpu.info.memory }
+  }
   get stats() {
     const { render, memory } = this.gpu.info
     return {
@@ -117,7 +120,7 @@ export class ThreeRenderer implements Renderer {
   }
   prepare(world: World, data: Geometry): Stage {
     const scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(50, 1, 0.8, 60000)
+      camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
     const light = new T.DirectionalLight()
     scene.add(light, light.target)
     light.castShadow = world.render.passes?.shadows !== false
@@ -272,6 +275,6 @@ export class ThreeRenderer implements Renderer {
     }
   }
   dispose() {
-    this.gpu.dispose()
+    return this.gpu.dispose()
   }
 }

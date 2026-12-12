@@ -24,3 +24,6 @@ export function quality(world: World, mode: 'draft' | 'full') {
 // Reference output fixes the frame gate and pixel count, never re-seeds or
 // regenerates the world. MSAA, lighting, grading and lens remain untouched.
 export const reference = { width: 2592, height: 1080 } as const
+
+// Keep the precision probe and both desktop hosts on the same frustum.
+export const clipping = { near: 0.8, far: 60000 } as const

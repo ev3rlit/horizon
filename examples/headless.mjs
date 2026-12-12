@@ -29,4 +29,4 @@ for (const file of ['00-rime', '01-boreal', '02-solace']) {
   runtime.clock.seek(8)
   runtime.draw()
 }
-runtime.dispose()
+await runtime.dispose()

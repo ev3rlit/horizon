@@ -8,8 +8,8 @@
     "rootDir": "src/engine",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "types": [],
-    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "lib": ["ES2023"],
     "allowImportingTsExtensions": false
   },
   "include": ["src/engine/**/*.ts"]

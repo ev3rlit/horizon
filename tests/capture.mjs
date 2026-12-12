@@ -99,8 +99,7 @@ await browserTest(async (browser, url) => {
     runtime.clock.playing = false
     return snapshot()
   })
-  const time = JSON.parse(running).current.t
-  assert.ok(Math.abs(time - JSON.parse(state).current.t) < 1e-10)
+  assert.deepEqual(JSON.parse(running), JSON.parse(state))
   // Read the actual last playback output at t=sum(1/24), not a forced seek.
   const played = Buffer.from(
     await page.evaluate(() => {

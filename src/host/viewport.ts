@@ -177,10 +177,10 @@ export class Viewport {
         this.seek(0)
         break
       case 'ArrowLeft':
-        this.seek(this.engine.clock.time - 1 / fps)
+        this.seekFrame(Math.max(0, this.frameNumber - 1))
         break
       case 'ArrowRight':
-        this.seek(this.engine.clock.time + 1 / fps)
+        this.seekFrame(this.frameNumber + 1)
         break
       default:
         if (!this.onKey(e)) return
@@ -315,11 +315,11 @@ export class Viewport {
     }, 2100)
   }
   dispose() {
-    if (this.abort.signal.aborted) return
+    if (this.abort.signal.aborted) return this.engine.dispose()
     this.pending++
     this.abort.abort()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
-    this.engine.dispose()
+    return this.engine.dispose()
   }
 }

@@ -23,12 +23,6 @@ refresh()
 try {
   const renderer = await ThreeRenderer.create(surface, launch.has('gl'))
   studio = new Studio(surface, renderer, refresh)
-  window.addEventListener('dragover', (e) => e.preventDefault())
-  window.addEventListener('drop', (e) => {
-    e.preventDefault()
-    const file = e.dataTransfer?.files[0]
-    if (file) void studio?.importFile(file)
-  })
 } catch (e) {
   failure =
     '렌더러를 시작하지 못했습니다. WebGPU 또는 WebGL 2 지원과 드라이버를 확인하세요.\n' +

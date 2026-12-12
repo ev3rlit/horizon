@@ -38,6 +38,16 @@ export class Studio extends Viewport {
   constructor(canvas: HTMLCanvasElement, renderer: ThreeRenderer, refresh: () => void) {
     super(canvas, renderer, refresh)
     const options = { signal: this.abort.signal }
+    window.addEventListener('dragover', (e) => e.preventDefault(), options)
+    window.addEventListener(
+      'drop',
+      (e) => {
+        e.preventDefault()
+        const file = e.dataTransfer?.files[0]
+        if (file) void this.importFile(file)
+      },
+      options,
+    )
     let down: [number, number] | undefined
     canvas.addEventListener(
       'pointerdown',

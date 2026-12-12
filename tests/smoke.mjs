@@ -47,7 +47,7 @@ async function run(page, base, electron) {
   }
   async function snap(label) {
     const file = dir + '/' + mode + '-' + label + '.png'
-    const pixels = await page.screenshot({ path: file })
+    const pixels = await page.screenshot({ path: file, scale: 'css' })
     const stats = inspect(pixels)
     console.log(label, stats)
     return stats
@@ -145,7 +145,7 @@ async function run(page, base, electron) {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(invalid)),
     })
-    await page.getByRole('alert').filter({ hasText: 'Zero length viaduct span' }).waitFor()
+    await page.getByRole('alert').filter({ hasText: '고가교 구간 0의 길이가 1cm 미만입니다.' }).waitFor()
     await button('오류 닫기').click()
     await name(data.name)
     await selector.click()

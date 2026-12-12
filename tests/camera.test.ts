@@ -29,8 +29,28 @@ test('Frame 240 at 24 fps reproduces the playing camera, environment and wind', 
   clock.play()
   for (let i = 1; i <= 240; i++) {
     clock.advance(1 / 24)
-    assert.ok(Math.abs(clock.time - frameTime(i)) < 1e-10)
-    assert.deepEqual(evaluate(w, frameTime(Math.round(clock.time * 24))), evaluate(w, frameTime(i)))
+    assert.equal(clock.time, frameTime(i))
+    assert.deepEqual(evaluate(w, clock.time), evaluate(w, frameTime(i)))
   }
   assert.deepEqual(evaluate(w, frameTime(240)), evaluate(w, frameTime(600, 60)))
+})
+
+test('24 fps fixed steps reach the exact loop or stop boundary even at one hour', () => {
+  for (const duration of [1, 26, 30, 60, 3600]) {
+    const clock = new Transport(duration)
+    clock.play()
+    for (let i = 1; i <= duration * 24; i++) {
+      clock.advance(1 / 24)
+      assert.equal(clock.time, frameTime(i % (duration * 24)))
+    }
+    clock.loop = false
+    clock.seek(frameTime(duration * 24 - 1))
+    clock.advance(1 / 24)
+    assert.equal(clock.time, duration)
+    assert.equal(clock.playing, false)
+  }
+  const clock = new Transport(1)
+  clock.play()
+  clock.advance(1 / 48)
+  assert.equal(clock.time, 1 / 48)
 })

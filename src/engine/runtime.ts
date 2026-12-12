@@ -28,7 +28,7 @@ export interface Renderer {
     size?: { width: number; height: number },
   ): Promise<Uint8Array<ArrayBuffer>>
   resize(w: number, h: number): void
-  dispose(): void
+  dispose(): void | Promise<void>
 }
 export type Compiler = (world: World, signal: AbortSignal, previous?: CompiledWorld) => Promise<Geometry>
 
@@ -37,6 +37,7 @@ export class Runtime {
   private stage?: Stage
   private committed?: CompiledWorld
   private closed = false
+  private closing?: Promise<void>
   world?: World
   clock = new Transport(1)
   manual?: FlyCamera
@@ -45,7 +46,7 @@ export class Runtime {
     private compile: Compiler,
   ) {}
   async load(source: string, preserve = false) {
-    if (this.closed) throw new Error('Engine closed · 종료된 런타임입니다.')
+    if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     try {
@@ -154,12 +155,16 @@ export class Runtime {
       this.manual = new FlyCamera(evaluate(this.world, this.clock.time).pose)
   }
   dispose() {
-    if (this.closed) return
+    if (this.closed) return this.closing ?? Promise.resolve()
     this.closed = true
     this.pending?.abort()
     this.stage?.dispose()
     this.stage = undefined
     this.committed = undefined
-    this.renderer.dispose()
+    this.manual = undefined
+    this.world = undefined
+    this.clock.playing = false
+    this.closing = Promise.resolve(this.renderer.dispose())
+    return this.closing
   }
 }
