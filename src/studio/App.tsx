@@ -365,7 +365,7 @@ function Workspace({ s }: { s: Studio }) {
         </IconButton>
         <button
           className="capture"
-          disabled={!world || s.loading || s.capturing}
+          disabled={!world || s.loading || s.capturing || s.renderer.lost.aborted}
           title="현재 크기 PNG (P) · 고해상도 PNG (Shift+P)"
           onClick={(e) => void s.capture(e.shiftKey)}
         >
@@ -482,7 +482,7 @@ export function App({ s, failure }: { s?: Studio; failure: string }) {
       {(failure || s?.error) && (
         <div role="alert">
           {failure || s?.error}
-          {s && (
+          {s && !s.renderer.lost.aborted && (
             <IconButton
               label="오류 닫기"
               onClick={() => {

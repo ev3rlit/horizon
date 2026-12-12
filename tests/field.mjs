@@ -59,8 +59,14 @@ const studio = await desktop(
       assert.ok((await pic.getAttribute('src')).includes(id))
     }
     await loaded('lava-01')
-    const firstCount = (await photos()).length
-    assert.ok(firstCount <= 5)
+    // file: URLs do not always get ResourceTiming entries. Inspect all
+    // image elements as well, and wait for the thumbnail strip to decode.
+    assert.ok((await photos()).length <= 5)
+    const firstCount = await page.locator('.guide img').evaluateAll(async (elements) => {
+      await Promise.all(elements.map((e) => e.decode()))
+      return new Set(elements.map((e) => e.currentSrc)).size
+    })
+    assert.equal(firstCount, 5)
     await button('다음 사진').click()
     await loaded('lava-02')
     await button('이전 사진').click()
@@ -177,7 +183,7 @@ assert.equal(archive, digest(await readFile(asar)))
 const result = {
   archive,
   photos: catalog.photos.length,
-  requestedAtFirstOpen: studio.firstCount,
+  decodedOnFirstOpen: studio.firstCount,
   overlay: studio.overlay,
   frame: 192,
   studio: digest(studio.reference),

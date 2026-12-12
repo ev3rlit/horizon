@@ -71,6 +71,7 @@ await run('test:field', { ASTRA_EXECUTABLE: binary })
 await run('test:map', { ASTRA_EXECUTABLE: binary })
 if (native || software) {
   if (native) await run('smoke:gpu')
+  if (software) await run('test:loss')
   for (const step of [
     'test:report',
     'atlas',

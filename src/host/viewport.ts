@@ -37,7 +37,13 @@ export class Viewport {
   }
   active = ''
   loading = true
-  error = ''
+  private message = ''
+  get error(): string {
+    return this.renderer.lost.aborted ? this.renderer.lost.reason.message : this.message
+  }
+  set error(text: string) {
+    this.message = text
+  }
   notice = ''
   private showMetrics = false
   gpuMs: number | null = null
@@ -63,6 +69,17 @@ export class Viewport {
     this.engine = new Runtime(renderer, generate)
     canvas.classList.toggle('gate', launch.has('gate'))
     const options = { signal: this.abort.signal }
+    renderer.lost.addEventListener(
+      'abort',
+      () => {
+        this.engine.clock.playing = false
+        this.fps = 0
+        this.keys.clear()
+        cancelAnimationFrame(this.frame)
+        this.refresh()
+      },
+      options,
+    )
     const resize = () => {
       renderer.resize(canvas.clientWidth, canvas.clientHeight)
       this.invalidate()
@@ -208,6 +225,7 @@ export class Viewport {
     this.refresh()
   }
   private tick = (now: number) => {
+    if (this.renderer.lost.aborted) return
     const dt = Math.max(0, (now - this.last) / 1000)
     this.last = Math.max(now, this.last)
     const { clock } = this.engine
@@ -315,6 +333,7 @@ export class Viewport {
     this.invalidate()
   }
   togglePlayback() {
+    if (this.renderer.lost.aborted) return
     const clock = this.engine.clock
     if (clock.playing) clock.playing = false
     else {

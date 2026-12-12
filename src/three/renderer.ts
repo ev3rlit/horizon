@@ -26,6 +26,27 @@ if (import.meta.hot)
   })
 
 export class ThreeRenderer implements Renderer {
+  private loss = new AbortController()
+  get lost() {
+    return this.loss.signal
+  }
+  private requireDevice() {
+    // WebGL may already be lost while its DOM event is still queued.
+    if (
+      !this.lost.aborted &&
+      this.backend === 'WebGL 2' &&
+      (this.gpu.getContext() as WebGL2RenderingContext).isContextLost()
+    )
+      this.deviceLost()
+    this.lost.throwIfAborted()
+  }
+  private deviceLost() {
+    this.loss.abort(
+      new Error(
+        '그래픽 장치 연결이 끊겼습니다. 편집 중이면 마지막 정상 월드를 저장하고 앱을 다시 시작하세요.',
+      ),
+    )
+  }
   private lastGood = shading
   private candidate?: typeof shading
   stageShaders() {
@@ -44,6 +65,11 @@ export class ThreeRenderer implements Renderer {
     private gpu: T.WebGPURenderer,
     forceWebGL: boolean,
   ) {
+    const notify = gpu.onDeviceLost.bind(gpu)
+    gpu.onDeviceLost = (info) => {
+      this.deviceLost()
+      notify(info)
+    }
     this.device = diagnostics(gpu, forceWebGL)
     this.timer = new GpuTimer(gpu, this.device.timestamp)
     console.info('Astra GPU', this.device)
@@ -86,6 +112,7 @@ export class ThreeRenderer implements Renderer {
     }
   }
   resize(w: number, h: number) {
+    if (this.lost.aborted) return
     this.width = Math.max(1, w)
     this.height = Math.max(1, h)
     const [x, y] = rasterSize(
@@ -97,6 +124,7 @@ export class ThreeRenderer implements Renderer {
     this.gpu.setSize(x, y, false)
   }
   async capture(stage: Stage, frame: Frame, restore: Frame, size?: { width: number; height: number }) {
+    this.requireDevice()
     const { width, height, scale } = this
     if (size && Math.max(size.width, size.height) > this.device.maxTexture)
       throw new Error('목표 해상도가 장치 한도를 넘습니다.')
@@ -121,11 +149,14 @@ export class ThreeRenderer implements Renderer {
         this.scale = scale
         this.resize(width, height)
       }
-      stage.draw(restore)
+      if (!this.lost.aborted) stage.draw(restore)
     }
-    return new Uint8Array(await (await pending).arrayBuffer())
+    const bytes = new Uint8Array(await (await pending).arrayBuffer())
+    this.requireDevice()
+    return bytes
   }
   prepare(world: World, data: Geometry): Stage {
+    this.requireDevice()
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
     const origin = new T.Vector3(),
@@ -263,6 +294,7 @@ export class ThreeRenderer implements Renderer {
         }
       },
       draw: (frame) => {
+        this.lost.throwIfAborted()
         this.gpu.info.reset()
         const start = performance.now()
         const { pose, render } = frame

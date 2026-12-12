@@ -59,7 +59,8 @@
     "assets:surfaces": "node scripts/surfaces.mjs",
     "bench:partition": "node tests/partition.mjs",
     "bench:sampling": "npm run build:core && node tests/sampling.mjs",
-    "test:map": "node tests/map.mjs"
+    "test:map": "node tests/map.mjs",
+    "test:loss": "node tests/loss.mjs"
   },
   "repository": {
     "type": "git",

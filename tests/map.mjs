@@ -53,6 +53,7 @@ const result = await desktop(
       await map.locator('svg[viewBox="0 0 384 384"] > circle').count(),
       original.bookmarks.length,
     )
+    await page.locator('.notice').waitFor({ state: 'hidden' })
     await page.screenshot({ path: out + '/map.png' })
     const pinned = await capture(out + '/pinned.png')
     const overlay = compare(start, pinned)

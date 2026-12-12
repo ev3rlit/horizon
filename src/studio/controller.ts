@@ -246,7 +246,7 @@ export class Studio extends Viewport {
     this.refresh()
   }
   change(mutate: (draft: World) => void, group = '', deferred = false) {
-    if (this.loading || !this.document) return
+    if (this.loading || !this.document || this.renderer.lost.aborted) return
     try {
       const doc = structuredClone(this.document)
       mutate(doc)
@@ -277,7 +277,7 @@ export class Studio extends Viewport {
   }
   private async install(source: string, group: string, direction?: Direction) {
     const before = this.engine.world
-    if (!before || this.abort.signal.aborted) return false
+    if (!before || this.abort.signal.aborted || this.renderer.lost.aborted) return false
     try {
       const live = this.engine.update(source)
       if (!live) {
@@ -367,6 +367,7 @@ export class Studio extends Viewport {
     })
   }
   async load(id: string, options: LoadOptions = {}): Promise<boolean> {
+    if (this.renderer.lost.aborted) return false
     if (!options.override && this.draftEdit && !(await this.flush())) return false
     if (this.abort.signal.aborted) return false
     const { preserve = false, override, imported, message } = options
@@ -466,7 +467,7 @@ export class Studio extends Viewport {
     if (await this.flush()) await super.capture(high)
   }
   async saveAs() {
-    if (!(await this.flush())) return
+    if (!this.renderer.lost.aborted && !(await this.flush())) return
     const w = this.engine.world
     if (!w) return
     if (!desktop) return this.exportWorld()
@@ -478,7 +479,7 @@ export class Studio extends Viewport {
     }
   }
   async exportWorld() {
-    if (!(await this.flush())) return
+    if (!this.renderer.lost.aborted && !(await this.flush())) return
     const w = this.engine.world
     if (w) download(new Blob([serializeWorld(w)], { type: 'application/json' }), w.name + '.json')
   }
