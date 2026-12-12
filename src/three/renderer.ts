@@ -6,10 +6,10 @@ import type { Renderer, Stage } from '../engine/runtime'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { contactMap } from './contact'
-import { rockBatch } from './rocks'
+import { geometry } from './geometry'
 import { shading } from './shading'
 import { diagnostics, GpuTimer } from './diagnostics'
-import { sceneKey } from './scene-key'
+import { sceneKey, materialKey } from './scene-key'
 
 let makeMaterials = shading
 export const shaderUpdates = new EventTarget()
@@ -93,20 +93,23 @@ export class ThreeRenderer implements Renderer {
     noise.minFilter = T.LinearMipmapLinearFilter
     noise.generateMipmaps = true
     noise.needsUpdate = true
-    const identity = sceneKey(world)
+    let identity = sceneKey(world)
+    const materialIdentity = materialKey(world)
     const factory = makeMaterials
     const contact = world.rocks?.length ? contactMap() : undefined
     if (contact) scene.add(contact.light, contact.light.target)
-    const materials = factory(world, noise, light, contact?.light)
-    const terrain = new T.BufferGeometry()
-    terrain.setAttribute('position', new T.BufferAttribute(data.terrain.positions, 3))
-    terrain.setIndex(new T.BufferAttribute(data.terrain.indices, 1))
-    terrain.computeVertexNormals()
-    const land = new T.Mesh(terrain, materials.land())
-    land.material.shadowSide = T.DoubleSide
-    land.castShadow = land.receiveShadow = true
-    scene.add(land)
-    if (data.rocks.length) scene.add(rockBatch(data.rocks, materials.stone()))
+    let materials: ReturnType<typeof factory>
+    let parts: ReturnType<typeof geometry>
+    try {
+      materials = factory(world, noise, light, contact?.light)
+      parts = geometry(scene, world, materials)
+      parts.install(data).commit()
+    } catch (e) {
+      light.dispose()
+      contact?.light.dispose()
+      noise.dispose()
+      throw e
+    }
     const dome = new T.Mesh(new T.SphereGeometry(43000, 48, 32), materials.dome())
     dome.renderOrder = 10
     scene.add(dome)
@@ -116,20 +119,6 @@ export class ThreeRenderer implements Renderer {
       water.rotation.x = -Math.PI / 2
       scene.add(water)
       water.add(materials.mirror.target)
-    }
-    const cube = new T.BoxGeometry()
-    const matrix = new T.Matrix4()
-    for (const finish of ['alloy', 'trim', 'signal'] as const) {
-      const sections = data.sections.filter((s) => s.finish === finish)
-      if (!sections.length) continue
-      const mat = finish === 'signal' ? materials.signal() : materials.metal(world.architecture[finish])
-      const mesh = new T.InstancedMesh(cube, mat, sections.length)
-      mesh.castShadow = mesh.receiveShadow = finish !== 'signal'
-      sections.forEach(({ x, y, z, center: c }, i) => {
-        matrix.set(x[0], y[0], z[0], c[0], x[1], y[1], z[1], c[1], x[2], y[2], z[2], c[2], 0, 0, 0, 1)
-        mesh.setMatrixAt(i, matrix)
-      })
-      scene.add(mesh)
     }
     // Render the scene once per submission. Both bloom and the final composite
     // must sample the same image even when several draws share one RAF.
@@ -143,6 +132,33 @@ export class ThreeRenderer implements Renderer {
     return {
       // A shader HMR replaces the factory, even for an identical world.
       canReuse: (next) => factory === makeMaterials && identity === sceneKey(next),
+      pick: (x, y) => parts.pick(camera, x, y),
+      edit: (next, updated) => {
+        if (factory !== makeMaterials || materialIdentity !== materialKey(next)) return
+        const edit = parts.install(updated)
+        function replaceNoise(value: Geometry) {
+          noise.image.data = value.noise
+          noise.needsUpdate = true
+        }
+        const invalidate = () => {
+          light.shadow.needsUpdate = true
+          if (contact) contact.light.shadow.needsUpdate = true
+        }
+        if (data.noise !== updated.noise) replaceNoise(updated)
+        invalidate()
+        return {
+          commit() {
+            edit.commit()
+            data = updated
+            identity = sceneKey(next)
+          },
+          rollback() {
+            edit.rollback()
+            if (data.noise !== updated.noise) replaceNoise(data)
+            invalidate()
+          },
+        }
+      },
       draw: (frame) => {
         const start = performance.now()
         const { pose, render } = frame
@@ -185,7 +201,8 @@ export class ThreeRenderer implements Renderer {
         pipeline.dispose()
         glow.dispose()
         target.dispose()
-        const geometries = new Set<T.BufferGeometry>([cube])
+        parts.dispose()
+        const geometries = new Set<T.BufferGeometry>()
         scene.traverse((obj) => {
           if (obj instanceof T.Mesh) {
             geometries.add(obj.geometry)

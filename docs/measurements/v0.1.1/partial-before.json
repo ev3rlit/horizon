@@ -1,0 +1,346 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "samples": [
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 1356.2000000001863,
+        "image": "a9348625fac0257f98b7c113c7f575f2018ec781f92c458cace94725656f95fc",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "sections"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 397.8999999994412,
+        "image": "a9348625fac0257f98b7c113c7f575f2018ec781f92c458cace94725656f95fc",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 110.80000000074506,
+        "image": "a2283c705471280432c5cf8d0d6f7f2c8ccf37d86db82b231c73ae9e2f5c53df",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "sections"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 372.3999999994412,
+        "image": "a2283c705471280432c5cf8d0d6f7f2c8ccf37d86db82b231c73ae9e2f5c53df",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 89.29999999981374,
+        "image": "5f30d6f7a01e3ede02a3b0ec6e3561c4d43d207c775ad36f4bda8ec9f797c74a",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "sections"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 386.6000000005588,
+        "image": "5f30d6f7a01e3ede02a3b0ec6e3561c4d43d207c775ad36f4bda8ec9f797c74a",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "sections",
+      "partial": {
+        "ms": 81.70000000018626,
+        "image": "cafa367f4ae610d08a635e5e881fff396a8ffc3f20d347456d26f592366c9028",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "sections"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 334.40000000037253,
+        "image": "cafa367f4ae610d08a635e5e881fff396a8ffc3f20d347456d26f592366c9028",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "terrain",
+      "partial": {
+        "ms": 206,
+        "image": "1ad348c713047ea3e24c3d98d23d55d5de328392da6a9ccdb49469f78143d8c4",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "terrain"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 338.70000000018626,
+        "image": "1ad348c713047ea3e24c3d98d23d55d5de328392da6a9ccdb49469f78143d8c4",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "noise,sections,terrain",
+      "partial": {
+        "ms": 292.5,
+        "image": "c2ffe0a8763762b50697ddb9e5ffdb5462cf391ba152eb57d69f4eef516cdf77",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 326.30000000074506,
+        "image": "c2ffe0a8763762b50697ddb9e5ffdb5462cf391ba152eb57d69f4eef516cdf77",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "",
+      "partial": {
+        "ms": 2.7999999998137355,
+        "image": "cc830da5f633b512d64e179be7437e9ab018b62169c75de2c9347b543723a119",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [],
+        "stages": 0
+      },
+      "full": {
+        "ms": 348.29999999981374,
+        "image": "cc830da5f633b512d64e179be7437e9ab018b62169c75de2c9347b543723a119",
+        "textures": 18,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks",
+      "partial": {
+        "ms": 127.3999999994412,
+        "image": "00ab55751b20998448c9dbeca78c092432c82cd17549c0506caf7e6d4dbca28c",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "rocks"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 317.29999999981374,
+        "image": "00ab55751b20998448c9dbeca78c092432c82cd17549c0506caf7e6d4dbca28c",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "rocks,terrain",
+      "partial": {
+        "ms": 133.6000000005588,
+        "image": "e1436d003767dd3325b1b73c2c0f265b602ee41396e604ba5b96b46b35b37376",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 263.1000000005588,
+        "image": "e1436d003767dd3325b1b73c2c0f265b602ee41396e604ba5b96b46b35b37376",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    },
+    {
+      "key": "noise,rocks,terrain",
+      "partial": {
+        "ms": 229.40000000037253,
+        "image": "9fdbb24585dea3548cab51b90c938d4917a186145e7f3be3916e92fef683bebc",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "terrain"
+          ]
+        ],
+        "stages": 0
+      },
+      "full": {
+        "ms": 247.29999999981374,
+        "image": "9fdbb24585dea3548cab51b90c938d4917a186145e7f3be3916e92fef683bebc",
+        "textures": 20,
+        "geometries": 5,
+        "jobs": [
+          [
+            "noise",
+            "rocks",
+            "sections",
+            "terrain"
+          ]
+        ],
+        "stages": 1
+      }
+    }
+  ],
+  "picks": [
+    "causeway",
+    "causeway",
+    "causeway"
+  ],
+  "failure": "Uncaught Error: architecture.features.causeway.path · Zero length viaduct span 0",
+  "kept": true,
+  "cancelled": false,
+  "loaded": true,
+  "name": "latest"
+}

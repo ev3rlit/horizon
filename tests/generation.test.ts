@@ -102,6 +102,7 @@ for (const w of [nature, read('01-boreal'), city]) {
     w.name + ' camera clears actual terrain, boulder bounds and oriented architecture at every frame',
     () => {
       const { terrain, rocks, sections } = compile(w)
+      assert.ok(sections.length <= sectionBudget(w.architecture.features))
       // Precompute normalized axes once. Project camera relative to each
       // oriented section and find a separating axis outside the near plane.
       const axes = sections.map((s) =>
@@ -135,3 +136,36 @@ for (const w of [nature, read('01-boreal'), city]) {
     },
   )
 }
+
+import { sectionBudget } from '../src/engine/architecture'
+import { geometryKeys, changedParts, generateParts } from '../src/engine/compile'
+
+test('Incremental jobs request only inputs required by changed generators', () => {
+  const w = structuredClone(nature)
+  w.architecture = city.architecture
+  w.render.terrainCells = 96
+  const before = compile(w)
+  const keys = geometryKeys(w)
+  function expect(expected: string[]) {
+    const changes = changedParts(geometryKeys(w), keys)
+    const parts = generateParts({ world: w, changes, positions: before.terrain.positions })
+    assert.deepEqual(Object.keys(parts).sort(), expected)
+    for (const k of ['terrain', 'rocks', 'sections', 'noise'] as const)
+      assert.equal(changes[k], expected.includes(k))
+    return { ...before, ...parts }
+  }
+  w.environment.azimuth++
+  w.camera[0].fov++
+  w.terrain.rock = '#AABBCC'
+  assert.deepEqual(expect([]), before)
+  w.rocks![0].count++
+  assert.deepEqual(expect(['rocks']), compile(w))
+  w.rocks![0].count--
+  w.architecture = structuredClone(w.architecture)
+  w.architecture.features.pop()
+  assert.deepEqual(expect(['sections']), compile(w))
+  w.terrain.valley++
+  assert.deepEqual(expect(['rocks', 'sections', 'terrain']), compile(w))
+  w.seed++
+  assert.deepEqual(expect(['noise', 'rocks', 'sections', 'terrain']), compile(w))
+})

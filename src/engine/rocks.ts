@@ -2,7 +2,7 @@ import type { World, Vec3 } from './world.js'
 import { hash, type terrainMesh } from './terrain.js'
 import { mix } from './time.js'
 
-type Terrain = ReturnType<typeof terrainMesh>
+type Terrain = Pick<ReturnType<typeof terrainMesh>, 'positions'>
 export type Boulder = { id: string; center: Vec3; scale: Vec3; yaw: number; tilt: number }
 
 // Find a triangle on the non-uniform height grid. Use the exact same diagonal

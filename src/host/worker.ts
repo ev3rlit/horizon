@@ -1,6 +1,27 @@
+import { sectionBudget } from '../engine/architecture'
+import { generateParts } from '../engine/compile'
+import { changedParts, geometryKeys, type GenerationJob, type Geometry } from '../engine/compile'
 import type { Compiler } from '../engine/runtime'
-export const generate: Compiler = (world, signal) =>
-  new Promise((resolve, reject) => {
+export const generate: Compiler = async (world, signal, previous) => {
+  signal.throwIfAborted()
+  const changes = changedParts(geometryKeys(world), previous?.keys)
+  if (previous && !Object.values(changes).some(Boolean)) return previous.data
+  const job: GenerationJob = { world, changes }
+  // At 3,351 sections the measured median is 2.3 ms directly vs 86 ms
+  // including worker startup and clone. Never run terrain jobs on the UI.
+  if (
+    previous &&
+    changes.sections &&
+    !changes.terrain &&
+    !changes.rocks &&
+    !changes.noise &&
+    sectionBudget(world.architecture.features) <= 4096
+  ) {
+    return { ...previous.data, ...generateParts(job) }
+  }
+  if (!changes.terrain && changes.rocks && world.rocks?.length)
+    job.positions = previous?.data.terrain.positions
+  const parts = await new Promise<Partial<Geometry>>((resolve, reject) => {
     const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })
     function stop() {
       signal.removeEventListener('abort', abort)
@@ -16,10 +37,20 @@ export const generate: Compiler = (world, signal) =>
       resolve(e.data)
     }
     worker.onerror = (e) => {
-      // Present generation failures through the same recoverable Studio alert.
       e.preventDefault()
       stop()
       reject(new Error(e.message))
     }
-    worker.postMessage(world)
+    worker.onmessageerror = () => {
+      stop()
+      reject(new Error('월드 생성 결과를 읽을 수 없습니다.'))
+    }
+    try {
+      worker.postMessage(job)
+    } catch (e) {
+      stop()
+      reject(e)
+    }
   })
+  return { ...previous?.data, ...parts } as Geometry
+}

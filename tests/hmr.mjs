@@ -63,7 +63,7 @@ await browserTest(
       window.keptCanvas = document.querySelector('canvas')
     })
     save(source)
-    await ready('Rime Valley')
+    await ready('Boreal Reach')
     await error.waitFor({ state: 'hidden' })
     await button('Next key').click()
     await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
@@ -75,7 +75,7 @@ await browserTest(
 
     save(null)
     await error.waitFor()
-    await ready('Rime Valley')
+    await ready('Boreal Reach')
     assert.equal(await slider('Sun elevation').inputValue(), '23')
     const changed = {
       ...source,
@@ -95,7 +95,7 @@ await browserTest(
     revision++
     server.watcher.emit('change', shader)
     await page.getByText('Materials reloaded').waitFor()
-    assert.equal(workers, 2, 'Changing the shader module must recreate the stage')
+    assert.equal(workers, 1, 'A shader-only stage replacement must keep CPU geometry')
     await page.getByText('Free camera').waitFor()
     assert.match(await page.locator('.time').innerText(), /^00:09:00/)
 

@@ -3,13 +3,63 @@ import type { World } from './world.js'
 import { generate } from './architecture.js'
 import { terrainMesh, noiseTile } from './terrain.js'
 
-export function compile(world: World, cells = world.render.terrainCells) {
-  const terrain = terrainMesh(world, cells)
+export interface Geometry {
+  terrain: ReturnType<typeof terrainMesh>
+  rocks: ReturnType<typeof scatter>
+  sections: ReturnType<typeof generate>
+  noise: ReturnType<typeof noiseTile>
+}
+
+// Keep keys alongside the *committed* data. No process-wide cache. Changes
+// to the live document cannot alter these snapshots during a worker job.
+export function geometryKeys(world: World, cells = world.render.terrainCells) {
+  const {
+    seed,
+    terrain: { relief, profile, frequency, valley },
+    architecture: { features },
+    rocks,
+  } = world
+  const terrain = JSON.stringify([seed, profile, relief, frequency, valley, cells])
   return {
     terrain,
-    rocks: scatter(world, terrain),
-    sections: generate(world.architecture.features, world.seed),
-    noise: noiseTile(world.seed),
+    sections: features.length ? JSON.stringify([seed, features]) : '',
+    rocks: rocks?.length ? JSON.stringify([terrain, rocks]) : '',
+    noise: seed,
   }
 }
-export type Geometry = ReturnType<typeof compile>
+export type GeometryKeys = ReturnType<typeof geometryKeys>
+export type CompiledWorld = { keys: GeometryKeys; data: Geometry }
+export function changedParts(keys: GeometryKeys, previous?: GeometryKeys) {
+  return {
+    terrain: keys.terrain !== previous?.terrain,
+    sections: keys.sections !== previous?.sections,
+    rocks: keys.rocks !== previous?.rocks,
+    noise: keys.noise !== previous?.noise,
+  }
+}
+export type GenerationJob = {
+  world: World
+  changes: ReturnType<typeof changedParts>
+  // A rock-only edit needs a copy of the committed height grid. Never detach
+  // the active mesh's buffers because generation and first draw can fail.
+  positions?: Geometry['terrain']['positions']
+}
+export function generateParts(
+  { world, changes, positions }: GenerationJob,
+  cells = world.render.terrainCells,
+) {
+  const output: Partial<Geometry> = {}
+  if (changes.terrain) output.terrain = terrainMesh(world, cells)
+  if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
+  if (changes.noise) output.noise = noiseTile(world.seed)
+  if (changes.rocks) {
+    const grid = output.terrain?.positions ?? positions
+    if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
+    output.rocks = grid ? scatter(world, { positions: grid }) : []
+  }
+  return output
+}
+
+export function compile(world: World, cells = world.render.terrainCells): Geometry {
+  return generateParts({ world, changes: changedParts(geometryKeys(world, cells)) }, cells) as Geometry
+}

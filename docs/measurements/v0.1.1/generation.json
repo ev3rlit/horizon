@@ -1,0 +1,285 @@
+{
+  "version": "156.0.8078.79",
+  "measurements": [
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 2.5,
+      "warmWorker": 20,
+      "coldWorker": 95.59999999962747
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 6.400000000372529,
+      "warmWorker": 18,
+      "coldWorker": 95.70000000111759
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.099999999627471,
+      "warmWorker": 16.199999999254942,
+      "coldWorker": 94.59999999962747
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 2.5,
+      "warmWorker": 16.200000001117587,
+      "coldWorker": 79.09999999962747
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 3.099999999627471,
+      "warmWorker": 19.09999999962747,
+      "coldWorker": 86
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 0.900000000372529,
+      "warmWorker": 16.700000001117587,
+      "coldWorker": 80.89999999850988
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 2.599999999627471,
+      "warmWorker": 14.299999998882413,
+      "coldWorker": 87.90000000037253
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.599999999627471,
+      "warmWorker": 13.800000000745058,
+      "coldWorker": 98.80000000074506
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.299999998882413,
+      "warmWorker": 13.5,
+      "coldWorker": 74.80000000074506
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.599999999627471,
+      "warmWorker": 25.200000001117587,
+      "coldWorker": 80.09999999962747
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1,
+      "warmWorker": 13.400000000372529,
+      "coldWorker": 98
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.3999999985098839,
+      "warmWorker": 13,
+      "coldWorker": 94.90000000037253
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 4.5,
+      "warmWorker": 22.90000000037253,
+      "coldWorker": 90.69999999925494
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 3.400000000372529,
+      "warmWorker": 12.300000000745058,
+      "coldWorker": 79.79999999888241
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 2.300000000745058,
+      "warmWorker": 13,
+      "coldWorker": 75.59999999962747
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 3.700000001117587,
+      "warmWorker": 12.5,
+      "coldWorker": 75.79999999888241
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.400000000372529,
+      "warmWorker": 17.59999999962747,
+      "coldWorker": 103.20000000111759
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 3.599999999627471,
+      "warmWorker": 13.300000000745058,
+      "coldWorker": 81
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 3.199999999254942,
+      "warmWorker": 16.40000000037253,
+      "coldWorker": 111.5
+    },
+    {
+      "n": 3351,
+      "ok": true,
+      "direct": 1.300000000745058,
+      "warmWorker": 17.699999999254942,
+      "coldWorker": 85.40000000037253
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 6.5,
+      "warmWorker": 134.19999999925494,
+      "coldWorker": 224.69999999925494
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 16.399999998509884,
+      "warmWorker": 160.2000000011176,
+      "coldWorker": 189.7999999988824
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 24.899999998509884,
+      "warmWorker": 146.5,
+      "coldWorker": 243.30000000074506
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 20,
+      "warmWorker": 157.59999999962747,
+      "coldWorker": 278.7000000011176
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 5.699999999254942,
+      "warmWorker": 154.80000000074506,
+      "coldWorker": 317
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 6.199999999254942,
+      "warmWorker": 113.80000000074506,
+      "coldWorker": 286.5
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 20.800000000745058,
+      "warmWorker": 127.59999999962747,
+      "coldWorker": 237.40000000037253
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 6.299999998882413,
+      "warmWorker": 131,
+      "coldWorker": 216.90000000037253
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 8.900000000372529,
+      "warmWorker": 111.69999999925494,
+      "coldWorker": 233
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 17.799999998882413,
+      "warmWorker": 102.80000000074506,
+      "coldWorker": 272.09999999962747
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 5.900000000372529,
+      "warmWorker": 119.40000000037253,
+      "coldWorker": 249.09999999962747
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 6,
+      "warmWorker": 126.30000000074506,
+      "coldWorker": 187.5
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 22.59999999962747,
+      "warmWorker": 109,
+      "coldWorker": 179.19999999925494
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 18.59999999962747,
+      "warmWorker": 143.5,
+      "coldWorker": 193.30000000074506
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 6.199999999254942,
+      "warmWorker": 165.10000000149012,
+      "coldWorker": 196.5
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 9.599999999627471,
+      "warmWorker": 122.19999999925494,
+      "coldWorker": 225.90000000037253
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 4.900000000372529,
+      "warmWorker": 101.40000000037253,
+      "coldWorker": 207
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 17.40000000037253,
+      "warmWorker": 100.19999999925494,
+      "coldWorker": 202.09999999962747
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 4.899999998509884,
+      "warmWorker": 116.60000000149012,
+      "coldWorker": 190.5
+    },
+    {
+      "n": 26808,
+      "ok": true,
+      "direct": 20.399999998509884,
+      "warmWorker": 113.30000000074506,
+      "coldWorker": 186.69999999925494
+    }
+  ]
+}

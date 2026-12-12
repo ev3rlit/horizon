@@ -1,12 +1,20 @@
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { frameTime } from './shot.js'
-import type { Geometry } from './compile.js'
+import { geometryKeys, type CompiledWorld, type Geometry } from './compile.js'
 
+export interface StageEdit {
+  commit(): void
+  rollback(): void
+}
 export interface Stage {
   // Opt in only when both compiled geometry and stage resources stay valid.
   // A successful reload supplies all changing values through the next Frame.
   canReuse?(world: World): boolean
+  // Install only changed resources for a trial draw. Return undefined if
+  // a material or backend change requires preparing a separate stage.
+  edit?(world: World, data: Geometry): StageEdit | undefined
+  pick?(x: number, y: number): string | undefined
   draw(frame: Frame): void
   dispose(): void
 }
@@ -15,11 +23,12 @@ export interface Renderer {
   resize(w: number, h: number): void
   dispose(): void
 }
-export type Compiler = (world: World, signal: AbortSignal) => Promise<Geometry>
+export type Compiler = (world: World, signal: AbortSignal, previous?: CompiledWorld) => Promise<Geometry>
 
 export class Runtime {
   private pending?: AbortController
   private stage?: Stage
+  private committed?: CompiledWorld
   private closed = false
   world?: World
   clock = new Transport(1)
@@ -34,11 +43,19 @@ export class Runtime {
     const pending = (this.pending = new AbortController())
     try {
       const next = parseWorld(source)
-      let stage = this.stage
+      let stage = this.stage,
+        compiled = this.committed
+      let edit: StageEdit | undefined
       if (!preserve || !stage?.canReuse?.(next)) {
-        const data = await this.compile(next, pending.signal)
+        const data = await this.compile(
+          next,
+          pending.signal,
+          preserve && stage?.edit ? this.committed : undefined,
+        )
         if (pending.signal.aborted) return false
-        stage = this.renderer.prepare(next, data)
+        compiled = { data, keys: geometryKeys(next) }
+        if (preserve) edit = stage?.edit?.(next, data)
+        if (!edit || !stage) stage = this.renderer.prepare(next, data)
       }
       const clock = new Transport(next.camera.at(-1)!.at)
       clock.loop = this.clock.loop
@@ -49,10 +66,13 @@ export class Runtime {
       try {
         stage.draw(evaluate(next, clock.time, manual?.pose()))
       } catch (error) {
+        edit?.rollback()
         if (stage !== this.stage) stage.dispose()
         this.draw()
         throw error
       }
+      edit?.commit()
+      this.committed = compiled
       const previous = this.stage
       this.stage = stage
       this.world = next
@@ -64,6 +84,11 @@ export class Runtime {
       if (pending.signal.aborted) return false
       throw e
     }
+  }
+  // Normalized viewport coordinates in [-1,1], with +Y up.
+  pick(x: number, y: number) {
+    if (!(Math.abs(x) <= 1 && Math.abs(y) <= 1)) return
+    return this.stage?.pick?.(x, y)
   }
   seekFrame(index: number, rate?: number) {
     const t = frameTime(index, rate)
@@ -89,6 +114,7 @@ export class Runtime {
     this.pending?.abort()
     this.stage?.dispose()
     this.stage = undefined
+    this.committed = undefined
     this.renderer.dispose()
   }
 }

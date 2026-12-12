@@ -205,3 +205,63 @@ test('A lightweight edit supersedes a slow generation of another world', async (
   runtime.dispose()
   assert.equal(freed, 1)
 })
+
+test('Partial resource changes remain reversible until the first successful draw', async () => {
+  const history: string[] = []
+  const seen: number[] = []
+  let installed = 0
+  const runtime = new Runtime(
+    {
+      resize() {},
+      dispose() {},
+      prepare(w) {
+        installed = w.seed
+        return {
+          edit(next) {
+            const old = installed
+            installed = next.seed
+            return {
+              commit() {
+                history.push('commit ' + installed)
+              },
+              rollback() {
+                installed = old
+                history.push('rollback ' + installed)
+              },
+            }
+          },
+          draw() {
+            history.push('draw ' + installed)
+            if (installed === 999) throw new Error('test')
+          },
+          dispose() {
+            history.push('dispose ' + installed)
+          },
+        }
+      },
+    },
+    async (_w, _signal, previous) => {
+      if (previous) seen.push(previous.keys.noise)
+      return empty
+    },
+  )
+  const change = (seed: number) => JSON.stringify({ ...JSON.parse(a), seed })
+  await runtime.load(change(1))
+  await runtime.load(change(2), true)
+  await assert.rejects(runtime.load(change(999), true), /test/)
+  assert.equal(runtime.world?.seed, 2)
+  await runtime.load(change(3), true)
+  runtime.dispose()
+  assert.deepEqual(seen, [1, 2, 2])
+  assert.deepEqual(history, [
+    'draw 1',
+    'draw 2',
+    'commit 2',
+    'draw 999',
+    'rollback 2',
+    'draw 2',
+    'draw 3',
+    'commit 3',
+    'dispose 3',
+  ])
+})

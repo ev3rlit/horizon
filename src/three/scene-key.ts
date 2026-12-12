@@ -8,3 +8,28 @@ export function sceneKey(world: World) {
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([staticWorld, lighting, policy])
 }
+
+// These are the inputs captured by the TSL factory and static objects.
+// The noise texture is refilled in place when the seed changes.
+export function materialKey(world: World) {
+  const {
+    terrain: { profile, rock, high, snowLine },
+    architecture: { alloy, trim, signal },
+    environment: { sun, zenith, horizon },
+    water,
+  } = world
+  return JSON.stringify([
+    profile,
+    rock,
+    high,
+    snowLine,
+    alloy,
+    trim,
+    signal,
+    sun,
+    zenith,
+    horizon,
+    water,
+    !!world.rocks?.length,
+  ])
+}

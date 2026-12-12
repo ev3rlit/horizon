@@ -203,3 +203,13 @@ export function generate(features: Feature[], seed: number) {
   }
   return out
 }
+
+// Upper bound used only for scheduling. Include the additional pier details
+// on every third bridge span and the maximum joint density of a halo.
+export function sectionBudget(features: Feature[]) {
+  return features.reduce((n, f) => {
+    if (f.kind === 'spire') return n + 54 * (f.repeat?.count ?? 1)
+    if (f.kind === 'viaduct') return n + 36 * f.spans + 16 * Math.ceil(f.spans / 3)
+    return n + 15 * f.segments
+  }, 0)
+}

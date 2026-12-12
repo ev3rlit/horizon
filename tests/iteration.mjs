@@ -54,7 +54,10 @@ await browserTest(
         const prepare = renderer.prepare.bind(renderer)
         renderer.prepare = (world, data) => {
           const stage = prepare(world, data)
-          if (rebuild) delete stage.canReuse
+          if (rebuild) {
+            delete stage.canReuse
+            delete stage.edit
+          }
           const draw = stage.draw.bind(stage)
           stage.draw = (frame) => {
             window.submissions++

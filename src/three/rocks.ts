@@ -4,7 +4,7 @@ import type { Boulder } from '../engine/rocks'
 
 // An angular, eroded silhouette with a flatter cap. All copies share this
 // non-indexed rock, so recomputing normals preserves its split facets.
-export function rockBatch(stones: Boulder[], material: T.Material) {
+export function rockGeometry() {
   const rock = new T.IcosahedronGeometry(0.5, 1)
   const p = rock.getAttribute('position')
   for (let i = 0; i < p.count; i++) {
@@ -15,6 +15,10 @@ export function rockBatch(stones: Boulder[], material: T.Material) {
     p.setXYZ(i, x * scale + 0.16 * y, Math.min(y * scale, 0.31 + 0.08 * x - 0.18 * z), z * scale)
   }
   rock.computeVertexNormals()
+  return rock
+}
+
+export function rockBatch(stones: Boulder[], material: T.Material, rock: T.BufferGeometry) {
   const mesh = new T.InstancedMesh(rock, material, stones.length)
   const transform = new T.Object3D()
   stones.forEach(({ center, scale, yaw, tilt }, i) => {
@@ -24,6 +28,7 @@ export function rockBatch(stones: Boulder[], material: T.Material) {
     transform.updateMatrix()
     mesh.setMatrixAt(i, transform.matrix)
   })
+  mesh.userData.generators = stones.map((s) => s.id.split('/')[0])
   mesh.layers.enable(rockLayer)
   mesh.castShadow = mesh.receiveShadow = true
   return mesh
