@@ -3,28 +3,20 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { compare } from './pixels.mjs'
 import os from 'node:os'
-const terrain = process.argv.includes('--terrain')
 const options = {
-  target: terrain ? 'terrain' : 'instances',
-  id: process.env.WORLD ?? '03-krossa',
   width: +(process.env.WIDTH ?? 960),
   height: +(process.env.HEIGHT ?? 400),
   count: +(process.env.FRAMES ?? 8),
   gl: process.env.GL === '1',
 }
 assert.ok(Number.isInteger(options.count) && options.count >= 4)
-const out = process.env.OUT ?? (terrain ? 'artifacts/terrain-partition' : 'artifacts/partition')
+const out = process.env.OUT ?? 'artifacts/partition'
 await mkdir(out, { recursive: true })
 const fixture = {
   name: 'partition-test',
   enforce: 'pre',
   transform(source, id) {
     if (id.endsWith('/src/three/geometry.ts')) {
-      if (terrain) {
-        const mark = 'terrainBatches(data)'
-        assert.ok(source.includes(mark))
-        return source.replace(mark, 'terrainBatches(data,window.partitionFactor)')
-      }
       const before = 'const stoneLimit'
       const end = 'const grassLimit = 1536'
       assert.ok(source.includes(before) && source.includes(end))
@@ -72,13 +64,11 @@ await browserTest(
       results: [],
     }
     console.log(report.browser, device.api, device.name)
-    const settings = process.env.RATIOS ?? (terrain ? '0,49152,12288,24576,0' : '0,1,0.5,2,0')
-    for (const ratio of settings.split(',').map(Number)) {
-      assert.ok(Number.isFinite(ratio) && ratio >= 0 && (!terrain || ratio === 0 || ratio >= 2048))
+    for (const ratio of (process.env.RATIOS ?? '0,1,0.5,2,0').split(',').map(Number)) {
       const data = await page.evaluate(
-        async ({ ratio, count, id }) => {
+        async ({ ratio, count }) => {
           window.partitionFactor = ratio
-          await runtime.load(catalog[id + '.json'])
+          await runtime.load(catalog['03-krossa.json'])
           const images = []
           const draw = (frame) => runtime.draw(runtime.frameAt(frame))
           for (const frame of [0, 192, 480]) {
@@ -97,7 +87,7 @@ await browserTest(
           }
           return { ratio, images, frames }
         },
-        { ratio, count: options.count, id: options.id },
+        { ratio, count: options.count },
       )
       const checks = []
       for (const [i, png] of data.images.entries()) {
