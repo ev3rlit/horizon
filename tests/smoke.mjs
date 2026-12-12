@@ -68,8 +68,9 @@ async function run(page, base, electron) {
   await page.keyboard.down('w')
   await page.waitForTimeout(300)
   await page.keyboard.up('w')
+  await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
   await button('Set key').click()
-  await page.getByText('Camera key saved').waitFor()
+  await page.getByText('Cinematic').waitFor()
   await button('Inspector (I)').click()
   await page.getByLabel('Quality preset').selectOption('192')
   await ready()
@@ -117,6 +118,7 @@ async function run(page, base, electron) {
     assert.equal(data.environment.elevation, 22)
     assert.equal(data.render.terrainCells, 192)
     assert.equal(data.camera.length, 4)
+    assert.equal(data.camera[1].fov, 52, 'Edited free camera FOV is serialized in the selected key')
     await page
       .locator('input[type=file]')
       .setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
