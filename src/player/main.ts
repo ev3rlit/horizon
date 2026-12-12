@@ -15,6 +15,7 @@ const frame = form.querySelector('input')!
 const file = document.querySelector<HTMLInputElement>('#open')!
 
 class Player extends Viewport {
+  private mark = -1
   private files = new Map(Object.entries(catalog))
   async start() {
     const options = { signal: this.abort.signal }
@@ -86,9 +87,15 @@ class Player extends Viewport {
       if (await this.engine.load(source)) {
         this.entered(start)
         this.active = id
+        this.mark = -1
         if (text !== undefined) this.files.set(id, text)
         if (startup) {
-          if (launch.has('frame')) this.seekFrame(initialFrame())
+          if (launch.has('bookmark')) {
+            const id = launch.get('bookmark')!
+            if (!this.engine.recall(id)) throw new Error('북마크를 찾을 수 없습니다.')
+            this.mark = this.engine.world!.bookmarks!.findIndex((m) => m.id === id)
+            this.invalidate()
+          } else if (launch.has('frame')) this.seekFrame(initialFrame())
           else if (!launch.has('paused')) this.togglePlayback()
         }
         this.toast(
@@ -138,14 +145,19 @@ class Player extends Viewport {
         form.hidden = false
         frame.select()
         break
-      case 'Equal':
-        this.speed = Math.min(4000, this.speed * 2)
-        this.toast(this.speed + ' m/s')
+      case 'KeyB': {
+        const marks = this.engine.world?.bookmarks
+        if (!marks?.length) {
+          this.toast('저장된 북마크가 없습니다.')
+          break
+        }
+        this.mark = (this.mark + 1) % marks.length
+        if (this.engine.recall(marks[this.mark].id)) {
+          this.invalidate()
+          this.toast(marks[this.mark].label)
+        }
         break
-      case 'Minus':
-        this.speed = Math.max(1, this.speed / 2)
-        this.toast(this.speed + ' m/s')
-        break
+      }
       default: {
         const i = Number(e.code.slice(5)) - 1
         if (!e.code.startsWith('Digit') || !ids[i]) return false

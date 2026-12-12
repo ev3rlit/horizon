@@ -1,4 +1,4 @@
-import { _electron } from 'playwright'
+import { launch } from './launch.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -11,9 +11,12 @@ doc.seed++
 Object.assign(doc.render, { terrainCells: 128, resolution: 0.5, bloom: 0 })
 const path = resolve(output, '추가 월드.json')
 await writeFile(path, JSON.stringify(doc))
-const app = await _electron.launch({
-  args: [`artifacts/${name}-${version}.asar`, '--player', '--world=00-rime.json', '--frame=240'],
-})
+const app = await launch([
+  `artifacts/${name}-${version}.asar`,
+  '--player',
+  '--world=00-rime.json',
+  '--frame=240',
+])
 try {
   const page = await app.firstWindow()
   const errors = []

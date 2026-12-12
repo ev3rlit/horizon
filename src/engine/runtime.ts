@@ -1,5 +1,6 @@
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
+import { reference } from './policy.js'
 import { frameTime } from './shot.js'
 import { geometryKeys, type CompiledWorld, type Geometry } from './compile.js'
 
@@ -20,6 +21,12 @@ export interface Stage {
 }
 export interface Renderer {
   prepare(world: World, data: Geometry): Stage
+  capture?(
+    stage: Stage,
+    frame: Frame,
+    restore: Frame,
+    size?: { width: number; height: number },
+  ): Promise<Uint8Array<ArrayBuffer>>
   resize(w: number, h: number): void
   dispose(): void
 }
@@ -38,7 +45,7 @@ export class Runtime {
     private compile: Compiler,
   ) {}
   async load(source: string, preserve = false) {
-    if (this.closed) throw new Error('Engine closed')
+    if (this.closed) throw new Error('Engine closed · 종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     try {
@@ -85,6 +92,24 @@ export class Runtime {
       throw e
     }
   }
+  // Coalesce interactive changes into the host's next animation frame.
+  // Return false without mutating anything if this edit requires generation.
+  update(source: string) {
+    const next = parseWorld(source)
+    if (this.closed || !this.stage?.canReuse?.(next)) return false
+    this.pending?.abort()
+    this.world = next
+    this.clock.duration = next.camera.at(-1)!.at
+    this.clock.seek(this.clock.time)
+    return true
+  }
+  recall(id: string) {
+    const mark = this.world?.bookmarks?.find((entry) => entry.id === id)
+    if (!mark || this.closed) return false
+    this.seekFrame(mark.frame)
+    this.manual = new FlyCamera(mark)
+    return true
+  }
   // Normalized viewport coordinates in [-1,1], with +Y up.
   pick(x: number, y: number) {
     if (!(Math.abs(x) <= 1 && Math.abs(y) <= 1)) return
@@ -99,6 +124,26 @@ export class Runtime {
   frameAt(index: number, rate?: number) {
     if (!this.world || this.closed) throw new Error('열려 있는 월드가 없습니다.')
     return evaluate(this.world, frameTime(index, rate))
+  }
+  async capture({
+    frame,
+    rate,
+    quality = 'preview',
+    manual = false,
+  }: {
+    frame: number
+    rate?: number
+    quality?: 'preview' | 'reference'
+    manual?: boolean
+  }) {
+    if (!this.stage || !this.world || !this.renderer.capture)
+      throw new Error('현재 렌더러에서 PNG 캡처를 사용할 수 없습니다.')
+    const at = this.frameAt(frame, rate)
+    const fly = this.manual?.pose()
+    if (manual && fly) at.pose = fly
+    const size = quality === 'reference' ? reference : undefined
+    if (size) at.render = { ...at.render, resolution: 1 }
+    return this.renderer.capture(this.stage, at, evaluate(this.world, this.clock.time, fly), size)
   }
   draw(frame?: Frame) {
     if (this.world) this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose()))

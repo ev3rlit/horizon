@@ -1,3 +1,5 @@
+import './viewport.css'
+import { launch } from './platform'
 import { Runtime } from '../engine/runtime'
 import { clamp, evaluate } from '../engine/time'
 import { fps, frameTime } from '../engine/shot'
@@ -20,6 +22,7 @@ export class Viewport {
   private moving = false
   private lastDraw = 0
   private drawn = false
+  capturing = false
   speed = 180
   active = ''
   loading = true
@@ -47,6 +50,7 @@ export class Viewport {
     readonly refresh: () => void,
   ) {
     this.engine = new Runtime(renderer, generate)
+    canvas.classList.toggle('gate', launch.has('gate'))
     const options = { signal: this.abort.signal }
     const resize = () => {
       renderer.resize(canvas.clientWidth, canvas.clientHeight)
@@ -158,8 +162,16 @@ export class Viewport {
       case 'Backquote':
         this.perf = !this.perf
         break
+      case 'Equal':
+      case 'Minus':
+        this.speed = clamp(this.speed * (e.code === 'Equal' ? 2 : 0.5), 1, 4000)
+        this.toast(Number(this.speed.toFixed(2)) + ' m/s')
+        break
+      case 'KeyG':
+        this.toggleGate()
+        break
       case 'KeyP':
-        this.capture()
+        void this.capture(e.shiftKey)
         break
       case 'KeyR':
         this.seek(0)
@@ -244,21 +256,35 @@ export class Viewport {
     this.dirty = true
     this.refresh()
   }
-  capture() {
+  get gate() {
+    return this.canvas.classList.contains('gate')
+  }
+  toggleGate() {
+    this.canvas.classList.toggle('gate')
+    this.refresh()
+  }
+  async capture(high = false) {
     const w = this.engine.world
-    if (!w) return
-    this.draw()
-    const name =
-      w.name + '-' + String(Math.round(this.engine.clock.time * fps)).padStart(5, '0') + '.png'
-    this.canvas.toBlob((blob) => {
-      if (blob) {
-        download(blob, name)
-        this.toast('Frame captured')
-      } else {
-        this.error = 'Frame capture failed'
-        this.refresh()
-      }
-    })
+    if (!w || this.loading || this.capturing) return
+    const frame = this.frameNumber
+    this.capturing = true
+    this.refresh()
+    try {
+      const pixels = await this.engine.capture({
+        frame,
+        quality: high ? 'reference' : 'preview',
+        manual: true,
+      })
+      if (this.abort.signal.aborted) return
+      const name = w.name + '-' + String(frame).padStart(5, '0') + (high ? '-reference' : '') + '.png'
+      download(new Blob([pixels], { type: 'image/png' }), name)
+      this.toast('PNG 캡처 · #' + frame + (high ? ' · 2592 × 1080' : ''))
+    } catch (e) {
+      this.error = (e as Error).message
+    } finally {
+      this.capturing = false
+      this.refresh()
+    }
   }
   toggleFly() {
     this.engine.setFly(!this.engine.manual)

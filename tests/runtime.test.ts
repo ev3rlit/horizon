@@ -265,3 +265,79 @@ test('Partial resource changes remain reversible until the first successful draw
     'dispose 3',
   ])
 })
+
+test('Recalled bookmarks restore frame and free pose. Live edits do not require another generation.', async () => {
+  let count = 0
+  const frames: Frame[] = []
+  const runtime = new Runtime(
+    {
+      resize() {},
+      dispose() {},
+      prepare(w) {
+        return { canReuse: (next) => w.seed === next.seed, draw: (f) => frames.push(f), dispose() {} }
+      },
+    },
+    async () => {
+      count++
+      return empty
+    },
+  )
+  const doc = JSON.parse(a)
+  const mark = {
+    id: 'view-1',
+    frame: 240,
+    label: '산맥',
+    eye: [12, 13, 9],
+    target: [0, 10, -100],
+    fov: 59,
+  }
+  doc.bookmarks = [mark]
+  await runtime.load(JSON.stringify(doc))
+  assert.ok(runtime.recall('view-1'))
+  assert.equal(runtime.clock.time, 10)
+  assert.deepEqual(runtime.manual?.eye, mark.eye)
+  assert.equal(runtime.manual?.fov, 59)
+  assert.equal(runtime.recall('missing'), false)
+  assert.equal(runtime.manual?.fov, 59)
+  doc.environment.haze = 0.3
+  assert.ok(runtime.update(JSON.stringify(doc)))
+  assert.equal(frames.length, 1)
+  runtime.draw()
+  assert.equal(frames.at(-1)?.environment.haze, 0.3)
+  assert.equal(count, 1)
+  doc.seed++
+  assert.equal(runtime.update(JSON.stringify(doc)), false)
+  assert.notEqual(runtime.world!.seed, doc.seed)
+  for (const invalid of [{ frame: -1 }, { frame: 9000 }, { target: mark.eye }, { id: 'corona' }]) {
+    doc.bookmarks = [{ ...mark, ...invalid }]
+    await assert.rejects(runtime.load(JSON.stringify(doc)), /bookmarks.0/)
+  }
+  runtime.dispose()
+})
+test('A reference capture supplies an exact frame and restoring state to the adapter', async () => {
+  const { engine } = setup()
+  await engine.load(a)
+  engine.seekFrame(70)
+  engine.setFly(true)
+  engine.manual!.move(0, 1, 0, 47)
+  const pose = engine.manual!.pose()
+  const w = engine.world!
+  let called = false
+  engine.renderer.capture = async (_stage, current, restore, size) => {
+    assert.deepEqual(current.pose, engine.frameAt(240).pose)
+    assert.equal(current.t, 10)
+    assert.equal(restore.t, 70 / 24)
+    assert.deepEqual(restore.pose, pose)
+    assert.deepEqual(current.sun, restore.sun)
+    assert.equal(current.render.exposure, w.render.exposure)
+    assert.deepEqual(size, { width: 2592, height: 1080 })
+    called = true
+    return new Uint8Array(0)
+  }
+  await engine.capture({ frame: 240, quality: 'reference' })
+  assert.ok(called)
+  assert.equal(engine.clock.time, 70 / 24)
+  assert.deepEqual(engine.manual!.pose(), pose)
+  engine.dispose()
+  await assert.rejects(engine.capture({ frame: 240 }))
+})

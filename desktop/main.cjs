@@ -5,13 +5,17 @@ const { pathToFileURL } = require('node:url')
 
 const args = process.argv.slice(1)
 const flag = (name) => args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3)
+app.enableSandbox()
+if (args.includes('--software')) app.commandLine.appendSwitch('use-angle', 'swiftshader')
 const dev = !app.isPackaged && args.includes('--astra-dev')
 const player = args.includes('--player')
 const page = player ? 'player.html' : 'index.html'
 const location = dev
   ? new URL('http://127.0.0.1:5173/' + page)
   : pathToFileURL(path.join(__dirname, '..', 'dist', page))
-for (const name of ['world', 'frame']) if (flag(name)) location.searchParams.set(name, flag(name))
+for (const name of ['world', 'frame', 'bookmark'])
+  if (flag(name)) location.searchParams.set(name, flag(name))
+if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')
 const filters = [{ name: 'Astra 월드', extensions: ['json'] }]
@@ -23,7 +27,12 @@ async function readWorld(file) {
   const handle = await fs.open(file, 'r')
   try {
     const buffer = Buffer.alloc(limit + 1)
-    const { bytesRead } = await handle.read(buffer)
+    let bytesRead = 0
+    while (bytesRead <= limit) {
+      const part = await handle.read(buffer, bytesRead, buffer.length - bytesRead)
+      if (!part.bytesRead) break
+      bytesRead += part.bytesRead
+    }
     if (bytesRead > limit) throw new Error('월드 문서는 1 MiB 이하여야 합니다.')
     return { name: path.basename(file), text: buffer.toString('utf8', 0, bytesRead) }
   } finally {

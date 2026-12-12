@@ -1,7 +1,8 @@
+import { History, type Direction } from './history'
 import { Viewport } from '../host/viewport'
 import { quality } from '../engine/policy'
 import { desktop, initialFrame, launch, readFile, type SourceFile } from '../host/platform'
-import { parseWorld, serializeWorld } from '../engine/world'
+import { parseWorld, serializeWorld, type World } from '../engine/world'
 import { setKey } from '../engine/shot'
 import { ThreeRenderer, shaderUpdates } from '../three/renderer'
 import { download } from '../host/download'
@@ -37,16 +38,50 @@ export class Studio extends Viewport {
   constructor(canvas: HTMLCanvasElement, renderer: ThreeRenderer, refresh: () => void) {
     super(canvas, renderer, refresh)
     const options = { signal: this.abort.signal }
+    let down: [number, number] | undefined
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        down = e.button === 0 ? [e.clientX, e.clientY] : undefined
+      },
+      options,
+    )
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        if (
+          !down ||
+          this.loading ||
+          this.focus ||
+          Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 3
+        )
+          return
+        down = undefined
+        const bounds = canvas.getBoundingClientRect()
+        const id = this.engine.pick(
+          (2 * (e.clientX - bounds.x)) / bounds.width - 1,
+          1 - (2 * (e.clientY - bounds.y)) / bounds.height,
+        )
+        if (id) this.select(id)
+      },
+      options,
+    )
+    window.addEventListener('pointerup', () => this.history.endGroup(), options)
+    this.abort.signal.addEventListener('abort', () => clearTimeout(this.delay))
     shaderUpdates.addEventListener(
       'update',
       () => {
-        if (this.engine.world && !this.loading) {
-          void this.load(this.active, {
-            preserve: true,
-            override: JSON.stringify(this.engine.world),
-            message: 'Materials reloaded',
+        if (this.engine.world)
+          void this.flush().then(async (ok) => {
+            const world = this.engine.world
+            if (!ok || !world || this.abort.signal.aborted) return
+            const loaded = await this.load(this.active, {
+              preserve: true,
+              override: JSON.stringify(world),
+              message: '셰이더 반영 완료',
+            })
+            if (!loaded) this.renderer.restoreShaders()
           })
-        }
       },
       options,
     )
@@ -72,7 +107,10 @@ export class Studio extends Viewport {
       if (file) await this.load('local/' + file.name, { imported: file.text })
       else if (first && Object.hasOwn(sources, first)) await this.load(first)
       else throw new Error('월드를 선택하거나 JSON을 열어 주세요.')
-      if (this.engine.world && launch.has('frame')) this.seekFrame(initialFrame())
+      if (this.engine.world && launch.has('bookmark')) {
+        if (!this.engine.recall(launch.get('bookmark')!)) throw new Error('북마크를 찾을 수 없습니다.')
+        this.invalidate()
+      } else if (this.engine.world && launch.has('frame')) this.seekFrame(initialFrame())
     } catch (e) {
       this.loading = false
       this.error = (e as Error).message
@@ -84,24 +122,50 @@ export class Studio extends Viewport {
       try {
         return { id, name: parseWorld(src).name }
       } catch {
-        return { id, name: id + ' (invalid)' }
+        return { id, name: id + ' (오류)' }
       }
     })
   }
   protected override onKey(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey) {
       if (e.altKey) return false
+      if (e.code === 'KeyZ' || e.code === 'KeyY') {
+        if (e.target instanceof HTMLInputElement && ['text', 'number'].includes(e.target.type))
+          return false
+        void this.travel(e.shiftKey || e.code === 'KeyY' ? 'redo' : 'undo')
+        return true
+      }
       if (e.code === 'KeyO' && desktop) {
         void this.importSource(desktop.openWorld())
         return true
       }
       if (e.code === 'KeyS') {
+        // Commit a number still being edited before serializing the draft.
+        if (e.target instanceof HTMLInputElement && e.target.type === 'number') {
+          if (!e.target.reportValidity()) return true
+          e.target.blur()
+        }
         void this.saveAs()
         return true
       }
       return false
     }
     switch (e.code) {
+      case 'KeyB':
+        this.addBookmark()
+        this.panel = 'camera'
+        this.inspector = true
+        break
+      case 'KeyJ':
+        this.focus = false
+        this.engine.clock.playing = false
+        const frame = document.querySelector<HTMLInputElement>('#frame-number')
+        if (frame) frame.select()
+        else
+          window.requestAnimationFrame(() =>
+            document.querySelector<HTMLInputElement>('#frame-number')?.select(),
+          )
+        break
       case 'KeyH':
         this.focus = !this.focus
         break
@@ -116,15 +180,152 @@ export class Studio extends Viewport {
     }
     return true
   }
-  setQuality(mode: 'draft' | 'full') {
-    if (this.engine.world)
-      void this.load(this.active, {
-        preserve: true,
-        override: JSON.stringify(quality(this.engine.world, mode)),
-        message: 'Quality changed',
-      })
+  readonly history = new History()
+  panel: 'environment' | 'generation' | 'camera' = 'environment'
+  selection = ''
+  private draftEdit?: { document: World; group: string }
+  private delay?: number
+  private applying?: Promise<boolean>
+  get document() {
+    return this.draftEdit?.document ?? this.engine.world
   }
-  async load(id: string, options: LoadOptions = {}) {
+  get objects() {
+    const w = this.document
+    return w ? [...w.architecture.features, ...(w.rocks ?? [])] : []
+  }
+  private resolveSelection() {
+    if (!this.objects.some((f) => f.id === this.selection)) this.selection = this.objects[0]?.id ?? ''
+  }
+  select(id: string) {
+    if (!this.objects.some((f) => f.id === id)) return
+    this.selection = id
+    this.panel = 'generation'
+    this.inspector = true
+    this.refresh()
+  }
+  change(mutate: (draft: World) => void, group = '', deferred = false) {
+    if (this.loading || !this.document) return
+    try {
+      const doc = structuredClone(this.document)
+      mutate(doc)
+      const next = parseWorld(JSON.stringify(doc))
+      if (JSON.stringify(next) === JSON.stringify(this.document)) return
+      clearTimeout(this.delay)
+      this.draftEdit = { document: next, group }
+      if (deferred) {
+        this.delay = window.setTimeout(() => void this.flush(), 180)
+        this.refresh()
+      } else void this.flush()
+    } catch (e) {
+      this.error = (e as Error).message
+      this.refresh()
+    }
+  }
+  private flush(): Promise<boolean> {
+    clearTimeout(this.delay)
+    const draft = this.draftEdit
+    if (!draft) return this.applying ?? Promise.resolve(!this.loading)
+    this.draftEdit = undefined
+    const task = this.install(JSON.stringify(draft.document), draft.group)
+    this.applying = task
+    void task.finally(() => {
+      if (task === this.applying) this.applying = undefined
+    })
+    return task
+  }
+  private async install(source: string, group: string, direction?: Direction) {
+    const before = this.engine.world
+    if (!before || this.abort.signal.aborted) return false
+    try {
+      const live = this.engine.update(source)
+      if (!live) {
+        if (
+          !(await this.load(this.active, {
+            preserve: true,
+            override: source,
+            message: '월드 변경 적용',
+          }))
+        )
+          return false
+      }
+      if (direction) this.history.commit(direction, before)
+      else this.history.remember(before, group)
+      this.resolveSelection()
+      if (live) this.invalidate()
+      else this.refresh()
+      return true
+    } catch (e) {
+      this.error = (e as Error).message
+      this.refresh()
+      return false
+    }
+  }
+  async travel(direction: Direction) {
+    if (!(await this.flush())) return
+    const next = this.history.peek(direction)
+    if (!next) return
+    if (await this.install(next, '', direction)) {
+      this.toast(direction === 'undo' ? '실행 취소' : '다시 실행')
+    }
+  }
+  setQuality(mode: 'draft' | 'full') {
+    this.change((w) => {
+      w.render = quality(w, mode).render
+    })
+  }
+  setLens(value: number) {
+    const fly = this.engine.manual
+    if (fly) {
+      fly.fov = value
+      this.invalidate()
+      return
+    }
+    if (!this.engine.world) return
+    const frame = this.frameNumber
+    this.seekFrame(frame)
+    const p = this.engine.frameAt(frame).pose
+    this.change((w) => {
+      setKey(w.camera, this.engine.clock.time, { ...p, fov: value })
+    }, 'camera.fov')
+  }
+  setKey() {
+    if (this.loading || !this.engine.world || !this.pose) return
+    const doc = structuredClone(this.engine.world)
+    try {
+      const time = setKey(doc.camera, this.engine.clock.time, this.pose)
+      this.change((w) => {
+        w.camera = doc.camera
+      })
+      this.seek(time)
+      this.toast('카메라 키 저장')
+    } catch (e) {
+      this.error = (e as Error).message
+      this.refresh()
+    }
+  }
+  addBookmark() {
+    if (!this.engine.world || this.loading) return
+    const frame = this.frameNumber
+    const pose = this.engine.manual?.pose() ?? this.engine.frameAt(frame).pose
+    this.change((w) => {
+      const entries = (w.bookmarks ??= [])
+      let index = 1
+      const taken = new Set([...this.objects, ...entries].map((a) => a.id))
+      while (taken.has('view-' + index)) index++
+      entries.push({ ...pose, id: 'view-' + index, label: '시점 ' + index, frame })
+    })
+  }
+  recall(id: string) {
+    if (this.engine.recall(id)) this.invalidate()
+  }
+  deleteBookmark(id: string) {
+    this.change((w) => {
+      w.bookmarks = w.bookmarks?.filter((entry) => entry.id !== id)
+    })
+  }
+  async load(id: string, options: LoadOptions = {}): Promise<boolean> {
+    if (!options.override && this.draftEdit && !(await this.flush())) return false
+    if (this.abort.signal.aborted) return false
     const { preserve = false, override, imported, message } = options
     const file = imported ?? this.files[id] ?? sources[id]
     const previous = this.engine.world,
@@ -169,7 +370,7 @@ export class Studio extends Viewport {
         // world. Allow access to its previous working copy for export.
         loaded = await this.engine.load(JSON.stringify(draft.document))
         base = draft.source
-        warning = 'Showing the last valid draft. ' + (error as Error).message
+        warning = '마지막 정상 편집본을 열었습니다. ' + (error as Error).message
       }
       if (loaded && version === this.pending) {
         if (previous && id !== previousId) {
@@ -178,15 +379,21 @@ export class Studio extends Viewport {
         if (imported !== undefined) this.files[id] = imported
         this.drafts.delete(id)
         this.active = id
-        if (override === undefined) this.original = base
+        if (override === undefined) {
+          this.original = base
+          this.history.clear()
+        }
+        if (id !== previousId) this.selection = ''
+        this.resolveSelection()
         this.entered(start)
         if (warning) this.error = warning
         else if (conflicts.length)
           this.error =
-            'Source conflict. Kept Studio edits to ' +
+            '동시 변경으로 Studio 값을 유지했습니다. ' +
             conflicts.join(', ') +
-            '. Export world to save them or Reload source to discard edits.'
-        else if (preserve) this.toast(message ?? 'World reloaded')
+            '. 보존하려면 월드를 저장하세요. 원본 다시 읽기로 편집을 버릴 수 있습니다.'
+        else if (preserve) this.toast(message ?? '월드 다시 읽기 완료')
+        return true
       }
     } catch (e) {
       if (version === this.pending) this.error = (e as Error).message
@@ -196,6 +403,7 @@ export class Studio extends Viewport {
         this.refresh()
       }
     }
+    return false
   }
   async importFile(file: File) {
     return this.importSource(readFile(file))
@@ -210,7 +418,11 @@ export class Studio extends Viewport {
       this.refresh()
     }
   }
+  override async capture(high = false) {
+    if (await this.flush()) await super.capture(high)
+  }
   async saveAs() {
+    if (!(await this.flush())) return
     const w = this.engine.world
     if (!w) return
     if (!desktop) return this.exportWorld()
@@ -221,20 +433,9 @@ export class Studio extends Viewport {
       this.refresh()
     }
   }
-  exportWorld() {
+  async exportWorld() {
+    if (!(await this.flush())) return
     const w = this.engine.world
     if (w) download(new Blob([serializeWorld(w)], { type: 'application/json' }), w.name + '.json')
-  }
-  setKey() {
-    const { world, clock } = this.engine
-    if (this.loading || !world || !this.pose) return
-    try {
-      const t = setKey(world.camera, clock.time, this.pose)
-      this.seek(t)
-      this.toast('Camera key saved')
-    } catch (e) {
-      this.error = (e as Error).message
-      this.refresh()
-    }
   }
 }

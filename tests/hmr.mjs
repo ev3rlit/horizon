@@ -8,6 +8,9 @@ import { browserTest } from './browser.mjs'
 // are real, without writing to the artist's world or shader files.
 const file = normalizePath(resolve('worlds/01-boreal.json'))
 const other = normalizePath(resolve('worlds/02-solace.json'))
+const ui = normalizePath(resolve('src/studio/App.tsx'))
+let editUi = false
+let failShader = false
 const shader = normalizePath(resolve('src/three/shading.ts'))
 async function draft(path) {
   const w = JSON.parse(await readFile(path, 'utf8'))
@@ -27,12 +30,22 @@ const plugin = {
     const path = id.split('?')[0]
     if (modules.has(path) && id.includes('raw'))
       return 'export default ' + JSON.stringify(modules.get(path))
-    if (id === shader) return (await readFile(shader, 'utf8')) + '\n// revision ' + revision
+    if (path === ui && editUi)
+      return (await readFile(ui, 'utf8')).replace('ASTRA <b>ENGINE', 'ASTRA <b>ITERATION')
+    if (path === shader) {
+      const code = await readFile(shader, 'utf8')
+      if (failShader)
+        return code.replace(
+          'const sun = uniform(',
+          "throw new Error('HMR 재질 시험 오류')\n const sun = uniform(",
+        )
+      return code + '\n// revision ' + revision
+    }
   },
 }
 await browserTest(
   async (browser, url, server) => {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 660 } })
+    const page = await browser.newPage({ viewport: { width: 1192, height: 660 } })
     const errors = []
     let workers = 0
     page.on('worker', () => workers++)
@@ -44,11 +57,11 @@ await browserTest(
     const button = (name) => page.getByRole('button', { name, exact: true })
     const slider = (name) => page.getByRole('slider', { name, exact: true })
     const ready = async (name) => {
-      await button('Select world').filter({ hasText: name }).waitFor()
+      await button('월드 선택').filter({ hasText: name }).waitFor()
       await page.locator('.loading').waitFor({ state: 'hidden' })
     }
     async function select(name) {
-      await button('Select world').click()
+      await button('월드 선택').click()
       await button(name).click()
       await ready(name)
     }
@@ -65,18 +78,18 @@ await browserTest(
     save(source)
     await ready('Boreal Reach')
     await error.waitFor({ state: 'hidden' })
-    await button('Next key').click()
+    await button('다음 키').click()
     await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
-    await button('Set key').click()
-    await button('Inspector (I)').click()
-    await slider('Sun elevation').fill('23')
+    await button('키 저장').click()
+    await button('속성 (I)').click()
+    await slider('태양 고도').fill('23')
     await page.keyboard.press('f')
-    await page.getByText('Free camera').waitFor()
+    await page.getByText('자유 카메라').waitFor()
 
     save(null)
     await error.waitFor()
     await ready('Boreal Reach')
-    assert.equal(await slider('Sun elevation').inputValue(), '23')
+    assert.equal(await slider('태양 고도').inputValue(), '23')
     const changed = {
       ...source,
       name: 'HMR test',
@@ -86,18 +99,49 @@ await browserTest(
     save(changed)
     await ready('HMR test')
     await error.waitFor({ state: 'hidden' })
-    assert.equal(await slider('Sun elevation').inputValue(), '23')
-    assert.equal(await slider('Wind').inputValue(), '-19')
-    assert.equal(await slider('Bloom').inputValue(), '0.18')
+    assert.equal(await slider('태양 고도').inputValue(), '23')
+    assert.equal(await slider('풍속').inputValue(), '-19')
+    assert.equal(await slider('블룸').inputValue(), '0.18')
+    console.log('device', await page.locator('.backend').innerText())
+    await page.waitForFunction(() => {
+      const c = document.querySelector('canvas')
+      return c.width === Math.round(c.clientWidth * 0.6)
+    })
     const rasterScale = await page.locator('canvas').evaluate((c) => c.width / c.clientWidth)
     assert.ok(Math.abs(rasterScale - 0.6) < 0.002)
     assert.equal(workers, 1, 'Scalar edits can reuse the initial stage')
+    await button('생성').click()
+    const selected = page.getByLabel('생성기 선택')
+    await selected.selectOption('corona')
+    const getPixels = async () => {
+      const pending = page.waitForEvent('download')
+      await page.keyboard.press('p')
+      return readFile(await (await pending).path())
+    }
+    const kept = await getPixels()
+    editUi = true
+    server.watcher.emit('change', ui)
+    await page.getByText('ITERATION', { exact: true }).waitFor()
+    assert.equal(await selected.inputValue(), 'corona')
+    assert.ok(await page.evaluate(() => window.keptCanvas === document.querySelector('canvas')))
+    assert.ok(kept.equals(await getPixels()), 'UI refresh changed the viewport')
+    failShader = true
+    server.watcher.emit('change', shader)
+    await error.filter({ hasText: 'HMR 재질 시험 오류' }).waitFor()
+    assert.equal(await selected.inputValue(), 'corona')
+    assert.ok(kept.equals(await getPixels()), 'Failed shader replaced the visible image')
+    failShader = false
     revision++
     server.watcher.emit('change', shader)
-    await page.getByText('Materials reloaded').waitFor()
+    await page.getByText('셰이더 반영 완료').waitFor()
     assert.equal(workers, 1, 'A shader-only stage replacement must keep CPU geometry')
-    await page.getByText('Free camera').waitFor()
+    await page.getByText('자유 카메라').waitFor()
     assert.match(await page.locator('.time').innerText(), /^00:09:00/)
+
+    assert.equal(await selected.inputValue(), 'corona')
+    await error.waitFor({ state: 'hidden' })
+    assert.ok(kept.equals(await getPixels()), 'Recovered shader changed the viewport')
+    await button('환경').click()
 
     const conflict = structuredClone(changed)
     conflict.name = 'Conflict'
@@ -106,12 +150,12 @@ await browserTest(
     save(conflict)
     await ready('Conflict')
     assert.match(await error.innerText(), /environment.elevation, camera/)
-    assert.equal(await slider('Sun elevation').inputValue(), '23')
-    await button('Dismiss error').click()
-    await button('Close inspector').click()
-    await button('Select world').click()
+    assert.equal(await slider('태양 고도').inputValue(), '23')
+    await button('오류 닫기').click()
+    await button('속성 닫기').click()
+    await button('월드 선택').click()
     const exported = page.waitForEvent('download')
-    await button('Export world').click()
+    await button('JSON 내보내기').click()
     const result = JSON.parse(await readFile(await (await exported).path(), 'utf8'))
     assert.equal(result.camera[1].fov, 52)
     assert.equal(result.environment.elevation, 23)
@@ -121,31 +165,29 @@ await browserTest(
     // A save to an inactive world must not replace the active one. Its
     // draft should receive changes when reopened, including error recovery.
     save({ ...conflict, name: 'Revisited' })
-    await button('Select world').click()
+    await button('월드 선택').click()
     await button('Revisited').click()
     await ready('Revisited')
-    await button('Inspector (I)').click()
-    assert.equal(await slider('Sun elevation').inputValue(), '23')
+    await button('속성 (I)').click()
+    assert.equal(await slider('태양 고도').inputValue(), '23')
     await select('Solace Basin')
     save(null)
-    await button('Select world').click()
-    await button('01-boreal.json (invalid)').click()
+    await button('월드 선택').click()
+    await button('01-boreal.json (오류)').click()
     await ready('Revisited')
-    assert.match(await error.innerText(), /last valid draft/)
-    assert.equal(await slider('Sun elevation').inputValue(), '23')
+    assert.match(await error.innerText(), /마지막 정상 편집본/)
+    assert.equal(await slider('태양 고도').inputValue(), '23')
     save(conflict)
     await ready('Conflict')
     await error.waitFor({ state: 'hidden' })
-    await button('Reload source').click()
-    await page.waitForFunction(
-      () => document.querySelector('[aria-label="Sun elevation"]')?.value === '45',
-    )
-    await button('Next key').click()
-    await page.getByText('Cinematic').filter({ hasText: '66°' }).waitFor()
+    await button('원본 다시 읽기').click()
+    await page.waitForFunction(() => document.querySelector('[aria-label="태양 고도"]')?.value === '45')
+    await button('다음 키').click()
+    await page.getByText('경로 카메라').filter({ hasText: '66°' }).waitFor()
     assert.ok(await page.evaluate(() => window.keptCanvas === document.querySelector('canvas')))
     assert.deepEqual(errors, [])
     console.log(
-      'PASS startup recovery, live edits, conflicts, export, inactive drafts, explicit reset, camera, time and canvas',
+      'PASS startup recovery, live edits, conflicts, export, inactive drafts, explicit reset, UI refresh, shader failure/recovery, selection, camera, time and canvas',
     )
   },
   [plugin],

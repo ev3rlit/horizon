@@ -26,12 +26,16 @@
     "package:core": "npm run build:core && node scripts/core-package.mjs",
     "test:consumer": "npm run package:core && node tests/consumer.mjs",
     "dev:software": "node desktop/dev.mjs --software",
-    "start:software": "electron --enable-unsafe-swiftshader .",
+    "start:software": "electron . --software",
     "player": "electron . --player",
     "dev:player": "node desktop/dev.mjs --player",
     "test:player": "node tests/player.mjs",
     "test:incremental": "node tests/incremental.mjs",
-    "bench:generation": "node tests/generation.mjs"
+    "bench:generation": "node tests/generation.mjs",
+    "test:capture": "node tests/capture.mjs",
+    "test:roundtrip": "node tests/roundtrip.mjs",
+    "package:desktop": "npm run package && node scripts/standalone.mjs",
+    "test:desktop": "node tests/standalone.mjs"
   },
   "repository": {
     "type": "git",

@@ -1,4 +1,4 @@
-import { _electron } from 'playwright'
+import { launch } from './launch.mjs'
 import { browserTest } from './browser.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -40,7 +40,7 @@ async function run(page, base, electron) {
   if (base) await page.goto(base + '?world=01-boreal.json')
   const button = (name) => page.getByRole('button', { name, exact: true })
   const ready = () => page.locator('.loading').waitFor({ state: 'hidden' })
-  const selector = button('Select world')
+  const selector = button('월드 선택')
   const name = async (text) => {
     await selector.filter({ hasText: text }).waitFor()
     await ready()
@@ -61,28 +61,28 @@ async function run(page, base, electron) {
     window.firstCanvas = document.querySelector('canvas')
   })
   const cool = await snap('boreal')
-  await button('Next key').click()
+  await button('다음 키').click()
   await page.locator('.time').filter({ hasText: '00:09:00' }).waitFor()
   await page.keyboard.press('f')
-  await page.getByText('Free camera').waitFor()
+  await page.getByText('자유 카메라').waitFor()
   await page.keyboard.down('w')
   await page.waitForTimeout(300)
   await page.keyboard.up('w')
   await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
-  await button('Set key').click()
-  await page.getByText('Cinematic').waitFor()
-  await button('Inspector (I)').click()
-  await page.getByLabel('Quality preset').selectOption('192')
+  await button('키 저장').click()
+  await page.getByText('경로 카메라').waitFor()
+  await button('속성 (I)').click()
+  await page.getByLabel('품질 설정').selectOption('192')
   await ready()
   await page.waitForFunction(
-    () => document.querySelector('input[aria-label="Render scale"]')?.value === '0.5',
+    () => document.querySelector('input[aria-label="렌더 배율"]')?.value === '0.5',
   )
-  await page.getByRole('slider', { name: 'Sun elevation' }).fill('22')
+  await page.getByRole('slider', { name: '태양 고도' }).fill('22')
   await snap('inspector')
-  await button('Close inspector').click()
-  await button('Play').click()
+  await button('속성 닫기').click()
+  await button('재생').click()
   await page.waitForFunction(() => !document.querySelector('.time').textContent.startsWith('00:09:00'))
-  await button('Pause').click()
+  await button('일시 정지').click()
   await page.keyboard.press('r')
   await page.locator('.time').filter({ hasText: '00:00:00' }).waitFor()
   {
@@ -108,12 +108,12 @@ async function run(page, base, electron) {
       await act()
       return readFile(await (await pending).path())
     }
-    const png = await download(() => button('Capture').click())
+    const png = await download(() => button('캡처').click())
     const stats = inspect(png)
     assert.equal(stats.width, Math.round(cool.width / 2))
     await writeFile(dir + '/frame.png', png)
     await selector.click()
-    const exported = await download(() => button('Export world').click())
+    const exported = await download(() => button('JSON 내보내기').click())
     const data = JSON.parse(exported)
     assert.equal(data.environment.elevation, 22)
     assert.equal(data.render.terrainCells, 192)
@@ -124,7 +124,7 @@ async function run(page, base, electron) {
       .setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
     await page.getByRole('alert').waitFor()
     await name('Boreal Reach')
-    await button('Dismiss error').click()
+    await button('오류 닫기').click()
     data.name = 'Round trip'
     await page.locator('input[type=file]').setInputFiles({
       name: 'edited.json',
@@ -146,7 +146,7 @@ async function run(page, base, electron) {
       buffer: Buffer.from(JSON.stringify(invalid)),
     })
     await page.getByRole('alert').filter({ hasText: 'Zero length viaduct span' }).waitFor()
-    await button('Dismiss error').click()
+    await button('오류 닫기').click()
     await name(data.name)
     await selector.click()
     await button(data.name).waitFor()
@@ -178,12 +178,10 @@ if (browser)
   })
 else {
   const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
-  const app = await _electron.launch({
-    args: [
-      process.argv.includes('--asar') ? `artifacts/${name}-${version}.asar` : '.',
-      '--world=01-boreal.json',
-    ],
-  })
+  const app = await launch([
+    process.argv.includes('--asar') ? `artifacts/${name}-${version}.asar` : '.',
+    '--world=01-boreal.json',
+  ])
   try {
     const page = await app.firstWindow()
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1220, 790))

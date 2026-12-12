@@ -1,7 +1,10 @@
-import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Activity,
-  Aperture,
+  Undo2,
+  Redo2,
+  FolderOpen,
+  Save,
   Camera,
   Check,
   ChevronDown,
@@ -17,35 +20,36 @@ import {
   Pause,
   Play,
   Repeat2,
-  RotateCcw,
   SkipBack,
   SkipForward,
   SlidersHorizontal,
-  Sun,
   Upload,
   Video,
-  Wind,
   X,
 } from 'lucide-react'
-import { ThreeRenderer } from '../three/renderer'
+import { Inspector, FrameInput } from './Inspector'
+import { desktop, shortcut } from '../host/platform'
 import { metrics } from '../host/metrics'
-import { Studio } from './controller'
+import type { Studio } from './controller'
 import { timecode } from '../engine/shot'
 
 function IconButton({
   label,
   onClick,
   active,
+  disabled,
   children,
 }: {
   label: string
   onClick: () => void
   active?: boolean
+  disabled?: boolean
   children: ReactNode
 }) {
   return (
     <button
       className={'icon ' + (active ? 'active' : '')}
+      disabled={disabled}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -67,225 +71,6 @@ function Logo() {
     </div>
   )
 }
-function Slider({
-  name,
-  value,
-  min,
-  max,
-  step,
-  unit = '',
-  set,
-}: {
-  name: string
-  value: number
-  min: number
-  max: number
-  step: number
-  unit?: string
-  set: (v: number) => void
-}) {
-  return (
-    <label className="slider">
-      <span>{name}</span>
-      <output>
-        {Number(value.toFixed(2))}
-        {unit}
-      </output>
-      <input
-        type="range"
-        aria-label={name}
-        {...{ min, max, step, value }}
-        onChange={(e) => set(e.target.valueAsNumber)}
-      />
-    </label>
-  )
-}
-function Inspector({ s }: { s: Studio }) {
-  const w = s.engine.world!,
-    e = w.environment,
-    fly = s.engine.manual
-  return (
-    <aside inert={s.loading}>
-      <div className="heading">
-        Inspector
-        <IconButton
-          label="Close inspector"
-          onClick={() => {
-            s.inspector = false
-            s.refresh()
-          }}
-        >
-          <X />
-        </IconButton>
-      </div>
-      <section>
-        <h3>
-          <Sun />
-          Lighting
-        </h3>
-        <Slider
-          name="Sun elevation"
-          value={e.elevation}
-          min={1}
-          max={80}
-          step={1}
-          unit="°"
-          set={(v) => {
-            e.elevation = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Azimuth"
-          value={e.azimuth}
-          min={-360}
-          max={360}
-          step={1}
-          unit="°"
-          set={(v) => {
-            e.azimuth = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Exposure"
-          value={w.render.exposure}
-          min={0.1}
-          max={4}
-          step={0.01}
-          set={(v) => {
-            w.render.exposure = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Bloom"
-          value={w.render.bloom}
-          min={0}
-          max={1}
-          step={0.01}
-          set={(v) => {
-            w.render.bloom = v
-            s.invalidate()
-          }}
-        />
-      </section>
-      <section>
-        <h3>
-          <Wind />
-          Atmosphere
-        </h3>
-        <Slider
-          name="Haze"
-          value={e.haze}
-          min={0}
-          max={3}
-          step={0.01}
-          set={(v) => {
-            e.haze = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Cloud cover"
-          value={e.clouds}
-          min={0}
-          max={1}
-          step={0.01}
-          set={(v) => {
-            e.clouds = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Wind"
-          value={e.wind}
-          min={-100}
-          max={100}
-          step={1}
-          unit=" m/s"
-          set={(v) => {
-            e.wind = v
-            s.invalidate()
-          }}
-        />
-      </section>
-      <section>
-        <h3>
-          <Aperture />
-          Camera & output
-        </h3>
-        <label className="slider">
-          Quality preset
-          <select
-            aria-label="Quality preset"
-            disabled={s.loading}
-            value={w.render.terrainCells}
-            onChange={(ev) => s.setQuality(Number(ev.target.value) === 192 ? 'draft' : 'full')}
-          >
-            <option value="192">Draft · 192</option>
-            <option value="384">Full · 384</option>
-            {![192, 384].includes(w.render.terrainCells) && (
-              <option value={w.render.terrainCells}>{w.render.terrainCells}</option>
-            )}
-          </select>
-        </label>
-        <Slider
-          name="Render scale"
-          value={w.render.resolution}
-          min={0.4}
-          max={2}
-          step={0.05}
-          unit="×"
-          set={(v) => {
-            w.render.resolution = v
-            s.invalidate()
-          }}
-        />
-        <Slider
-          name="Fly speed"
-          value={s.speed}
-          min={5}
-          max={1000}
-          step={5}
-          unit=" m/s"
-          set={(v) => {
-            s.speed = v
-            s.refresh()
-          }}
-        />
-        {fly && (
-          <Slider
-            name="Field of view"
-            value={fly.fov}
-            min={10}
-            max={110}
-            step={1}
-            unit="°"
-            set={(v) => {
-              fly.fov = v
-              s.invalidate()
-            }}
-          />
-        )}
-        <button className="line" onClick={() => s.setKey()}>
-          <DiamondPlus />
-          Set key at {timecode(s.engine.clock.time)}
-        </button>
-      </section>
-      <section>
-        <button className="line" onClick={() => s.exportWorld()}>
-          <Download />
-          Export world
-        </button>
-        <button className="line" onClick={() => s.load(s.active)}>
-          <RotateCcw />
-          Reload source
-        </button>
-      </section>
-    </aside>
-  )
-}
 function Timeline({ s }: { s: Studio }) {
   const { clock, world } = s.engine
   const keys = world?.camera ?? []
@@ -299,7 +84,7 @@ function Timeline({ s }: { s: Studio }) {
         </div>
         <div className="transport">
           <IconButton
-            label="Previous key"
+            label="이전 키"
             onClick={() => s.seek(keys.findLast((k) => k.at < clock.time - 0.001)?.at ?? 0)}
           >
             <SkipBack />
@@ -307,21 +92,22 @@ function Timeline({ s }: { s: Studio }) {
           <button
             className="play"
             title="Play / pause (Space)"
-            aria-label={clock.playing ? 'Pause' : 'Play'}
+            aria-label={clock.playing ? '일시 정지' : '재생'}
             onClick={() => s.togglePlayback()}
           >
             {clock.playing ? <Pause /> : <Play />}
           </button>
           <IconButton
-            label="Next key"
+            label="다음 키"
             onClick={() => s.seek(keys.find((k) => k.at > clock.time + 0.001)?.at ?? clock.duration)}
           >
             <SkipForward />
           </IconButton>
         </div>
         <div className="options">
+          <FrameInput s={s} />
           <IconButton
-            label="Loop"
+            label="반복"
             active={clock.loop}
             onClick={() => {
               clock.loop = !clock.loop
@@ -331,7 +117,7 @@ function Timeline({ s }: { s: Studio }) {
             <Repeat2 />
           </IconButton>
           <select
-            aria-label="Playback speed"
+            aria-label="재생 속도"
             value={clock.rate}
             onChange={(e) => {
               clock.rate = Number(e.target.value)
@@ -361,7 +147,7 @@ function Timeline({ s }: { s: Studio }) {
         <div className="head" style={{ left: (clock.time / clock.duration) * 100 + '%' }} />
         <input
           type="range"
-          aria-label="Shot time"
+          aria-label="재생 시각"
           min="0"
           max={clock.duration}
           step="any"
@@ -373,16 +159,19 @@ function Timeline({ s }: { s: Studio }) {
   )
 }
 const shortcuts = [
-  ['Space', 'Play or pause'],
-  ['← →', 'Step one frame at 24 fps'],
-  ['F', 'Toggle free camera'],
-  ['Drag / Wheel', 'Look around / adjust FOV'],
-  ['W A S D', 'Fly through the world'],
-  ['Q E / Shift', 'Down, up / boost'],
-  ['R', 'Return to first frame'],
-  ['I', 'Toggle inspector'],
-  ['P', 'Capture PNG'],
-  ['H / Esc', 'Toggle / exit clean view'],
+  ['Space', '재생 / 일시 정지'],
+  ['← → / J', '한 프레임씩 이동 / 번호로 이동'],
+  ['F / R', '자유 카메라 전환 / 시작점 복귀'],
+  ['드래그 / 휠', '시선 회전 / 화각 조절'],
+  ['W A S D / Q E', '전후좌우 / 하강과 상승'],
+  ['− + / Shift', '이동 속도 변경 / 가속'],
+  ['B / I', '시점 추가 / 속성 패널'],
+  ['클릭', '생성기 선택'],
+  ['G / H / Esc', '2.40:1 / 화면 정리 / 복귀'],
+  ['P / Shift P', '현재 크기 / 2592 × 1080 PNG'],
+  [shortcut + 'Z / ' + shortcut + 'Shift+Z', '실행 취소 / 다시 실행'],
+  [shortcut + 'S', '월드 저장'],
+  ['`', 'GPU 진단'],
 ]
 function Help({ close }: { close: () => void }) {
   return (
@@ -390,8 +179,8 @@ function Help({ close }: { close: () => void }) {
       <div className="help" onClick={(e) => e.stopPropagation()}>
         <div className="heading">
           <Keyboard />
-          Controls
-          <IconButton label="Close" onClick={close}>
+          단축키
+          <IconButton label="닫기" onClick={close}>
             <X />
           </IconButton>
         </div>
@@ -401,10 +190,7 @@ function Help({ close }: { close: () => void }) {
             <kbd>{key}</kbd>
           </div>
         ))}
-        <p>
-          Drop a world JSON onto the viewport to open it. Edits stay in memory until Reload source or
-          exit. Export JSON to keep them.
-        </p>
+        <p>JSON을 뷰포트로 끌어서 열 수 있습니다. 원본을 다시 읽거나 종료하기 전에 월드를 저장하세요.</p>
       </div>
     </div>
   )
@@ -429,7 +215,7 @@ function Workspace({ s }: { s: Studio }) {
     return (
       <div className="exit">
         <IconButton
-          label="Exit clean view (Esc)"
+          label="편집 화면 복귀 (Esc)"
           onClick={() => {
             s.focus = false
             s.refresh()
@@ -445,16 +231,16 @@ function Workspace({ s }: { s: Studio }) {
         <Logo />
         <div className="divider" />
         <div className="picker">
-          <button onClick={() => showMenu(!menu)} aria-expanded={menu} aria-label="Select world">
+          <button onClick={() => showMenu(!menu)} aria-expanded={menu} aria-label="월드 선택">
             <Globe2 />
-            {world?.name ?? 'Open world'}
+            {world?.name ?? '월드 열기'}
             <ChevronDown />
           </button>
           {menu && (
             <>
               <div className="outside" onClick={() => showMenu(false)} />
               <nav>
-                <h3>Worlds</h3>
+                <h3>월드</h3>
                 {s.choices.map(({ id, name }) => (
                   <button
                     key={id}
@@ -468,6 +254,16 @@ function Workspace({ s }: { s: Studio }) {
                     {s.active === id && <Check />}
                   </button>
                 ))}
+                {desktop && (
+                  <button
+                    onClick={() => {
+                      showMenu(false)
+                      void s.importSource(desktop!.openWorld())
+                    }}
+                  >
+                    <FolderOpen /> 월드 열기 <kbd>{shortcut}O</kbd>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     showMenu(false)
@@ -475,17 +271,28 @@ function Workspace({ s }: { s: Studio }) {
                   }}
                 >
                   <Upload />
-                  Import JSON
+                  JSON 가져오기
                 </button>
+                {desktop && (
+                  <button
+                    disabled={!world || s.loading}
+                    onClick={() => {
+                      showMenu(false)
+                      void s.saveAs()
+                    }}
+                  >
+                    <Save /> 월드 저장 <kbd>{shortcut}S</kbd>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     showMenu(false)
-                    s.exportWorld()
+                    void s.exportWorld()
                   }}
                   disabled={!world}
                 >
                   <Download />
-                  Export world
+                  JSON 내보내기
                 </button>
               </nav>
             </>
@@ -503,9 +310,26 @@ function Workspace({ s }: { s: Studio }) {
           />
         </div>
         <div className="spacer" />
+        <div className="history">
+          <IconButton
+            label="실행 취소"
+            disabled={s.loading || !s.history.peek('undo')}
+            onClick={() => void s.travel('undo')}
+          >
+            <Undo2 />
+          </IconButton>
+          <IconButton
+            label="다시 실행"
+            disabled={s.loading || !s.history.peek('redo')}
+            onClick={() => void s.travel('redo')}
+          >
+            <Redo2 />
+          </IconButton>
+        </div>
+        <div className="divider" />
         <button
           className={'backend ' + (s.perf ? 'active' : '')}
-          title="Performance counters"
+          title="성능 진단"
           onClick={() => {
             s.perf = !s.perf
             s.refresh()
@@ -517,11 +341,11 @@ function Workspace({ s }: { s: Studio }) {
           <Activity />
         </button>
         <div className="divider" />
-        <IconButton label="Controls" onClick={() => showHelp(true)}>
+        <IconButton label="단축키" onClick={() => showHelp(true)}>
           <CircleHelp />
         </IconButton>
         <IconButton
-          label="Inspector (I)"
+          label="속성 (I)"
           active={s.inspector}
           onClick={() => {
             s.inspector = !s.inspector
@@ -530,29 +354,42 @@ function Workspace({ s }: { s: Studio }) {
         >
           <SlidersHorizontal />
         </IconButton>
-        <button className="capture" title="Capture frame (P)" onClick={() => s.capture()}>
+        <button
+          className="capture"
+          disabled={!world || s.loading || s.capturing}
+          title="현재 크기 PNG (P) · 고해상도 PNG (Shift+P)"
+          onClick={(e) => void s.capture(e.shiftKey)}
+        >
           <Camera />
-          Capture
+          {s.capturing ? '캡처 중' : '캡처'}
         </button>
       </header>
       <div className="overlay">
         <div className="viewtools">
-          <button className="glass" title="Change camera mode (F)" onClick={() => s.toggleFly()}>
+          <button className="glass" title="카메라 전환 (F)" onClick={() => s.toggleFly()}>
             {manual ? <Move3D /> : <Video />}
-            {manual ? 'Free camera' : 'Cinematic'}
+            {manual ? '자유 카메라' : '경로 카메라'}
             <span>{s.pose?.fov.toFixed(0)}°</span>
           </button>
           {manual && (
             <button className="glass" disabled={s.loading} onClick={() => s.setKey()}>
-              <DiamondPlus />
-              Set key
+              <DiamondPlus />키 저장
             </button>
           )}
           <div className="spacer" />
           <button
+            className={'glass gate-toggle ' + (s.gate ? 'on' : '')}
+            aria-label="2.40:1 구도"
+            aria-pressed={s.gate}
+            title="캡처 구도 (G)"
+            onClick={() => s.toggleGate()}
+          >
+            2.40:1
+          </button>
+          <button
             className="glass"
-            title="Clean view (H)"
-            aria-label="Clean view"
+            title="화면 정리 (H)"
+            aria-label="화면 정리"
             onClick={() => {
               s.focus = true
               s.refresh()
@@ -568,8 +405,7 @@ function Workspace({ s }: { s: Studio }) {
         )}
         {manual && (
           <div className="hint">
-            WASD &nbsp; Move &nbsp; · &nbsp; QE &nbsp; Elevate &nbsp; · &nbsp; Shift &nbsp; Boost &nbsp;
-            · &nbsp; F &nbsp; Return
+            WASD 이동 · QE 높이 · Shift 가속 · {Number(s.speed.toFixed(2))} m/s · F 복귀
           </div>
         )}
       </div>
@@ -579,64 +415,29 @@ function Workspace({ s }: { s: Studio }) {
     </>
   )
 }
-export function App() {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const [studio, setStudio] = useState<Studio>()
-  const [failure, setFailure] = useState('')
-  const [, refresh] = useReducer((v) => v + 1, 0)
-  useEffect(() => {
-    let s: Studio | undefined,
-      closed = false
-    const el = canvas.current!
-    ThreeRenderer.create(el, new URLSearchParams(location.search).has('gl'))
-      .then((renderer) => {
-        if (closed) {
-          renderer.dispose()
-          return
-        }
-        s = new Studio(el, renderer, refresh)
-        setStudio(s)
-      })
-      .catch((e) => {
-        console.error(e)
-        setFailure(
-          'Renderer initialization failed. Check WebGPU or WebGL 2 support and graphics drivers. See README for GPU-free testing.\n' +
-            e.message,
-        )
-      })
-    return () => {
-      closed = true
-      s?.dispose()
-    }
-  }, [])
+export function App({ s, failure }: { s?: Studio; failure: string }) {
   return (
-    <main
-      className={studio?.focus ? 'focus' : studio?.inspector && studio.engine.world ? 'inspect' : ''}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault()
-        const f = e.dataTransfer.files[0]
-        if (f) void studio?.importFile(f)
-      }}
-    >
-      <canvas ref={canvas} tabIndex={0} aria-label="World viewport" />
-      {studio && <Workspace s={studio} />}
-      {(!studio || studio.loading) && !failure && (
+    <>
+      {s && <Workspace s={s} />}
+      {(!s || s.loading) && !failure && (
         <div className="loading">
-          <Film />
-          Preparing world…
+          <Film /> 월드 준비 중…
         </div>
       )}
-      {studio?.notice && <div className="notice">{studio.notice}</div>}
-      {(failure || studio?.error) && (
+      {s?.notice && !s.focus && (
+        <div className="notice" role="status">
+          {s.notice}
+        </div>
+      )}
+      {(failure || s?.error) && (
         <div role="alert">
-          {failure || studio?.error}
-          {studio && (
+          {failure || s?.error}
+          {s && (
             <IconButton
-              label="Dismiss error"
+              label="오류 닫기"
               onClick={() => {
-                studio.error = ''
-                refresh()
+                s.error = ''
+                s.refresh()
               }}
             >
               <X />
@@ -644,6 +445,6 @@ export function App() {
           )}
         </div>
       )}
-    </main>
+    </>
   )
 }

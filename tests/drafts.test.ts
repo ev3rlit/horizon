@@ -58,3 +58,62 @@ test('Clean tracks follow disk and invalid files never mutate a valid draft', ()
   assert.deepEqual(document, parseWorld(source))
   assert.deepEqual(rebaseDraft(draft, JSON.stringify(disk)).world.camera, disk.camera)
 })
+
+import { History } from '../src/studio/history'
+test('History coalesces a drag, keeps a bounded cursor and discards divergent redo branches', () => {
+  const history = new History()
+  const doc = parseWorld(source)
+  for (let i = 0; i < 90; i++) {
+    doc.seed = i
+    history.remember(doc)
+  }
+  for (let i = 89; i >= 26; i--) {
+    assert.equal(JSON.parse(history.peek('undo')!).seed, i)
+    history.commit('undo', doc)
+  }
+  assert.equal(history.peek('undo'), undefined)
+  assert.ok(history.peek('redo'))
+  history.remember(doc, 'exposure', 100)
+  doc.seed++
+  history.remember(doc, 'exposure', 200)
+  assert.equal(history.peek('redo'), undefined)
+  assert.equal(JSON.parse(history.peek('undo')!).seed, 89)
+  history.endGroup()
+  history.remember(doc, 'exposure', 250)
+  assert.equal(JSON.parse(history.peek('undo')!).seed, 90)
+  history.commit('undo', doc)
+  history.commit('redo', doc)
+  assert.ok(history.peek('undo'))
+  history.clear()
+  assert.equal(history.peek('undo'), undefined)
+})
+test('Seed, bookmarks and procedural changes rebase by stable ID with conflict reporting', () => {
+  const before = parseWorld(source)
+  const local = structuredClone(before)
+  local.seed++
+  local.terrain.frequency++
+  local.bookmarks = [
+    { id: 'over', label: '시야', frame: 110, eye: [10, 20, 30], target: [1, 2, 3], fov: 38 },
+  ]
+  local.architecture.features[1].width = 95
+  local.architecture.features[2].width = 120
+  const next = structuredClone(before)
+  next.architecture.features[1].width = 115
+  next.architecture.features.splice(2, 1)
+  next.architecture.features.reverse()
+  next.seed += 2
+  next.terrain.valley += 5
+  const { world, conflicts } = rebaseDraft({ source, document: local }, JSON.stringify(next))
+  assert.deepEqual(conflicts, [
+    'seed',
+    'architecture.features.corona.width',
+    'architecture.features.east-guard',
+  ])
+  assert.equal(world.seed, local.seed)
+  assert.deepEqual(world.bookmarks, local.bookmarks)
+  assert.equal(world.terrain.valley, next.terrain.valley)
+  assert.equal(world.terrain.frequency, local.terrain.frequency)
+  assert.equal(world.architecture.features.find((f) => f.id === 'corona')?.width, 95)
+  assert.equal(world.architecture.features.find((f) => f.id === 'east-guard')?.width, 120)
+  assert.deepEqual(parseWorld(JSON.stringify(world)), world)
+})

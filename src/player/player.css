@@ -5,6 +5,9 @@ body {
     13px system-ui,
     sans-serif;
 }
+#surface {
+  height: 100dvh;
+}
 canvas {
   width: 100vw;
   height: 100vh;

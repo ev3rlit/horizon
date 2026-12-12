@@ -1,0 +1,490 @@
+import { useState, type ReactNode } from 'react'
+import {
+  Aperture,
+  Bookmark,
+  BookmarkPlus,
+  Boxes,
+  Camera,
+  DiamondPlus,
+  Mountain,
+  RotateCcw,
+  Save,
+  Sun,
+  Trash2,
+  Wind,
+  X,
+} from 'lucide-react'
+import { limits, type Range } from '../engine/limits'
+import { timecode, fps } from '../engine/shot'
+import type { Studio } from './controller'
+import { shortcut } from '../host/platform'
+
+function Slider({
+  name,
+  value,
+  range,
+  unit = '',
+  set,
+}: {
+  name: string
+  value: number
+  range: Range
+  unit?: string
+  set: (v: number) => void
+}) {
+  const { min, max, step } = range
+  return (
+    <label className="slider">
+      <span>{name}</span>
+      <output>
+        {Number(value.toFixed(2))}
+        {unit}
+      </output>
+      <input
+        type="range"
+        aria-label={name}
+        {...{ min, max, step, value }}
+        style={{ '--progress': ((value - min) * 100) / (max - min) + '%' } as React.CSSProperties}
+        onChange={(e) => set(e.target.valueAsNumber)}
+      />
+    </label>
+  )
+}
+
+export function Numeric({
+  name,
+  value,
+  range,
+  set,
+  unit = '',
+  id,
+}: {
+  name: string
+  value: number
+  range: Range
+  set: (v: number) => void
+  unit?: string
+  id?: string
+}) {
+  const [text, edit] = useState<string>()
+  const { min, max, whole } = range
+  return (
+    <label className="numeric">
+      <span>{name}</span>
+      <input
+        id={id}
+        type="number"
+        required
+        aria-label={name}
+        {...{ min, max }}
+        step={whole ? 1 : 'any'}
+        value={text ?? Number(value.toFixed(5))}
+        onChange={(e) => edit(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        onBlur={(e) => {
+          const node = e.target
+          if (text !== undefined && node.validity.valid) set(node.valueAsNumber)
+          edit(undefined)
+        }}
+        onKeyDown={(e) => {
+          if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+            e.preventDefault()
+            if (e.currentTarget.reportValidity()) e.currentTarget.blur()
+          } else if (e.code === 'Escape') {
+            e.currentTarget.value = String(value)
+            e.currentTarget.blur()
+          }
+        }}
+      />
+      {unit && <small>{unit}</small>}
+    </label>
+  )
+}
+
+function Environment({ s }: { s: Studio }) {
+  const w = s.document!,
+    e = w.environment
+  const env = (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'wind') => (value: number) =>
+    s.change((w) => {
+      w.environment[key] = value
+    }, 'environment.' + key)
+  const render = (key: 'bloom' | 'exposure' | 'resolution') => (value: number) =>
+    s.change((w) => {
+      w.render[key] = value
+    }, 'render.' + key)
+  return (
+    <>
+      <section>
+        <h3>
+          <Sun /> 조명
+        </h3>
+        <Slider
+          name="태양 고도"
+          value={e.elevation}
+          range={limits.elevation}
+          unit="°"
+          set={env('elevation')}
+        />
+        <Slider name="방위각" value={e.azimuth} range={limits.azimuth} unit="°" set={env('azimuth')} />
+        <Slider name="노출" value={w.render.exposure} range={limits.exposure} set={render('exposure')} />
+        <Slider name="블룸" value={w.render.bloom} range={limits.bloom} set={render('bloom')} />
+      </section>
+      <section>
+        <h3>
+          <Wind /> 대기
+        </h3>
+        <Slider name="안개 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
+        <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
+        <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
+      </section>
+      <section>
+        <h3>
+          <Aperture /> 미리보기
+        </h3>
+        <label className="slider">
+          품질 설정
+          <select
+            aria-label="품질 설정"
+            value={w.render.terrainCells}
+            onChange={(ev) => s.setQuality(Number(ev.target.value) === 192 ? 'draft' : 'full')}
+          >
+            <option value="192">초안 · 192</option>
+            <option value="384">표준 · 384</option>
+            {![192, 384].includes(w.render.terrainCells) && (
+              <option value={w.render.terrainCells}>{w.render.terrainCells}</option>
+            )}
+          </select>
+        </label>
+        <Slider
+          name="렌더 배율"
+          value={w.render.resolution}
+          range={limits.resolution}
+          unit="×"
+          set={render('resolution')}
+        />
+      </section>
+    </>
+  )
+}
+
+const kinds = { viaduct: '고가교', halo: '고리', spire: '첨탑' }
+function Generation({ s }: { s: Studio }) {
+  const w = s.document!
+  const object = s.objects.find((f) => f.id === s.selection)
+  const change = (key: string, value: number) =>
+    s.change(
+      (next) => {
+        const row = next.architecture.features.find((f) => f.id === s.selection)
+        const field = next.rocks?.find((f) => f.id === s.selection)
+        if (row?.kind === 'spire' && key === 'count') {
+          if (value === 1) delete row.repeat
+          else
+            row.repeat = {
+              spacing: Math.max(1, row.width * 2),
+              heading: 0,
+              variation: 0,
+              ...row.repeat,
+              count: value,
+            }
+        } else if (row?.kind === 'spire' && row.repeat && Object.hasOwn(row.repeat, key)) {
+          Object.assign(row.repeat, { [key]: value })
+        } else if (row || field) Object.assign(row ?? field!, { [key]: value })
+      },
+      s.selection + '.' + key,
+      true,
+    )
+  const input = (name: string, key: string, value: number, range: Range = limits.length, unit = 'm') => (
+    <Numeric name={name} value={value} set={(v) => change(key, v)} range={range} unit={unit} />
+  )
+  let settings: ReactNode
+  if (object && 'kind' in object) {
+    if (object.kind === 'spire')
+      settings = (
+        <>
+          {input('높이', 'height', object.height)}
+          {input('반복 수', 'count', object.repeat?.count ?? 1, { ...limits.repeatCount, min: 1 }, '개')}
+          {object.repeat && (
+            <>
+              {input('간격', 'spacing', object.repeat.spacing)}
+              {input('반복 방향', 'heading', object.repeat.heading, limits.azimuth, '°')}
+              {input('높이 변동폭', 'variation', object.repeat.variation, limits.variation, '')}
+            </>
+          )}
+        </>
+      )
+    if (object.kind === 'viaduct')
+      settings = (
+        <>
+          {input('주탑 높이', 'pylon', object.pylon)}
+          {input('경간 수', 'spans', object.spans, limits.spans, '개')}
+          <p>경간 수를 늘리면 같은 경로에서 교각 간격이 좁아집니다.</p>
+        </>
+      )
+    if (object.kind === 'halo')
+      settings = (
+        <>
+          {input('반지름', 'radius', object.radius)}
+          {input('기울기', 'tilt', object.tilt, limits.azimuth, '°')}
+          {input('분할 수', 'segments', object.segments, limits.segments, '개')}
+        </>
+      )
+  } else if (object)
+    settings = (
+      <>
+        {input('바위 수', 'count', object.count, limits.stones, '개')}
+        {input('분포 반경', 'radius', object.radius, limits.radius)}
+      </>
+    )
+  return (
+    <>
+      <section key={s.selection}>
+        <h3>
+          <Boxes /> 생성기
+        </h3>
+        {object ? (
+          <>
+            <select
+              className="objects"
+              aria-label="생성기 선택"
+              value={s.selection}
+              onChange={(ev) => {
+                s.select(ev.target.value)
+                ev.target.blur()
+              }}
+            >
+              {s.objects.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {'kind' in f ? kinds[f.kind] : '바위'} · {f.id}
+                </option>
+              ))}
+            </select>
+            {settings}
+            {'kind' in object && input('폭', 'width', object.width)}
+            <p>뷰포트에서 부재나 바위를 클릭해 생성기를 선택할 수 있습니다.</p>
+          </>
+        ) : (
+          <p>이 월드에는 생성기가 없습니다.</p>
+        )}
+      </section>
+      <section>
+        <h3>
+          <Mountain /> 지형과 배치
+        </h3>
+        <Numeric
+          name="시드"
+          value={w.seed}
+          range={limits.seed}
+          set={(seed) =>
+            s.change(
+              (w) => {
+                w.seed = seed
+              },
+              'seed',
+              true,
+            )
+          }
+        />
+        <Numeric
+          name="기복"
+          value={w.terrain.relief}
+          range={limits.length}
+          unit="m"
+          set={(v) =>
+            s.change(
+              (w) => {
+                w.terrain.relief = v
+              },
+              'terrain.relief',
+              true,
+            )
+          }
+        />
+        <Numeric
+          name="계곡 폭"
+          value={w.terrain.valley}
+          range={limits.length}
+          unit="m"
+          set={(v) =>
+            s.change(
+              (w) => {
+                w.terrain.valley = v
+              },
+              'terrain.valley',
+              true,
+            )
+          }
+        />
+        <Numeric
+          name="기준 파장"
+          value={w.terrain.frequency}
+          range={limits.length}
+          unit="m"
+          set={(v) =>
+            s.change(
+              (w) => {
+                w.terrain.frequency = v
+              },
+              'terrain.frequency',
+              true,
+            )
+          }
+        />
+        <p>Enter 또는 포커스 이동으로 적용합니다. Esc로 입력을 취소합니다.</p>
+      </section>
+    </>
+  )
+}
+
+function CameraPanel({ s }: { s: Studio }) {
+  const w = s.document!,
+    pose = s.pose!
+  return (
+    <>
+      <section>
+        <h3>
+          <Camera /> {s.engine.manual ? '자유 카메라' : '경로 카메라'}
+        </h3>
+        <div className="xyz">
+          {pose.eye.map((x, i) => (
+            <span key={i}>
+              <b>{'XYZ'[i]}</b>
+              {x.toFixed(1)}
+            </span>
+          ))}
+        </div>
+        <Slider
+          name="수직 화각"
+          value={pose.fov}
+          range={limits.fov}
+          unit="°"
+          set={(v) => s.setLens(v)}
+        />
+        <p>
+          {s.engine.manual
+            ? '자유 시점을 카메라 경로에 넣으려면 키를 저장하세요.'
+            : '화각을 바꾸면 현재 프레임에 키를 기록합니다.'}
+        </p>
+        <button className="line" onClick={() => s.setKey()}>
+          <DiamondPlus /> 키 저장 · {timecode(s.engine.clock.time)}
+        </button>
+        <Numeric
+          name="이동 속도"
+          value={s.speed}
+          range={{ min: 1, max: 4000, step: 1, whole: false }}
+          unit="m/s"
+          set={(v) => {
+            s.speed = v
+            s.refresh()
+          }}
+        />
+        <div className="speed">
+          {[
+            ['근접', 1],
+            ['비행', 180],
+            ['횡단', 2000],
+          ].map(([label, speed]) => (
+            <button
+              key={speed}
+              className={s.speed === speed ? 'active' : ''}
+              onClick={() => {
+                s.speed = Number(speed)
+                s.refresh()
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h3>
+          <Bookmark /> 북마크
+        </h3>
+        {w.bookmarks?.map((mark) => (
+          <div className="mark" key={mark.id}>
+            <button onClick={() => s.recall(mark.id)} title={mark.id}>
+              {mark.label} <output>#{mark.frame}</output>
+            </button>
+            <button aria-label={mark.label + ' 삭제'} onClick={() => s.deleteBookmark(mark.id)}>
+              <Trash2 />
+            </button>
+          </div>
+        ))}
+        <button className="line" onClick={() => s.addBookmark()}>
+          <BookmarkPlus /> 시점 추가 · #{s.frameNumber}
+        </button>
+      </section>
+      <section>
+        <button className="line" onClick={() => s.toggleGate()}>
+          {s.gate ? '창에 맞추기' : '2.40:1 구도 보기'}
+        </button>
+        <button className="line" disabled={s.capturing} onClick={() => void s.capture(true)}>
+          <Camera /> 2592 × 1080 PNG
+        </button>
+        <p>현재 프레임을 2.40:1로 캡처합니다. 수직 화각은 유지합니다.</p>
+      </section>
+    </>
+  )
+}
+export function Inspector({ s }: { s: Studio }) {
+  return (
+    <aside inert={s.loading}>
+      <div className="sticky">
+        <div className="heading">
+          속성
+          <button
+            className="icon"
+            aria-label="속성 닫기"
+            onClick={() => {
+              s.inspector = false
+              s.refresh()
+            }}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="tabs">
+          {(['environment', 'generation', 'camera'] as const).map((id, i) => (
+            <button
+              aria-pressed={s.panel === id}
+              key={id}
+              onClick={(e) => {
+                s.panel = id
+                e.currentTarget.closest('aside')!.scrollTop = 0
+                s.refresh()
+              }}
+            >
+              {['환경', '생성', '카메라'][i]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {s.panel === 'environment' ? (
+        <Environment s={s} />
+      ) : s.panel === 'generation' ? (
+        <Generation s={s} />
+      ) : (
+        <CameraPanel s={s} />
+      )}
+      <section className="file-actions">
+        <button className="line" onClick={() => void s.saveAs()}>
+          <Save /> 월드 저장 <kbd>{shortcut}S</kbd>
+        </button>
+        <button className="line" onClick={() => void s.load(s.active)}>
+          <RotateCcw /> 원본 다시 읽기
+        </button>
+      </section>
+    </aside>
+  )
+}
+export function FrameInput({ s }: { s: Studio }) {
+  return (
+    <Numeric
+      name="프레임"
+      id="frame-number"
+      value={s.frameNumber}
+      range={{ min: 0, max: Math.round(s.engine.clock.duration * fps), step: 1, whole: true }}
+      set={(v) => s.seekFrame(v)}
+    />
+  )
+}

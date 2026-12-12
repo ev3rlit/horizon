@@ -20,3 +20,7 @@ export function quality(world: World, mode: 'draft' | 'full') {
     },
   }
 }
+
+// Reference output fixes the frame gate and pixel count, never re-seeds or
+// regenerates the world. MSAA, lighting, grading and lens remain untouched.
+export const reference = { width: 2592, height: 1080 } as const

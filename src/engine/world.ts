@@ -1,23 +1,26 @@
+import { limits, type Range } from './limits.js'
+import { fps } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
 
 const n = z.number()
+const bounded = ({ whole, min, max }: Range) => (whole ? z.int() : n).min(min).max(max)
 const id = z
   .string()
   .regex(/^[A-Za-z][A-Za-z0-9_-]{0,47}$/, '영문자로 시작하는 48자 이내 식별자가 필요합니다.')
 const meters = n.min(-50000).max(50000)
 const vector = z.tuple([meters, meters, meters])
-const positive = n.min(0.01).max(50000)
+const positive = bounded(limits.length)
 const color = z.string().regex(/^#[0-9a-f]{6}$/i)
-const angle = n.min(-360).max(360)
-const pose = z.strictObject({ eye: vector, target: vector, fov: n.min(10).max(110) })
+const angle = bounded(limits.azimuth)
+const pose = z.strictObject({ eye: vector, target: vector, fov: bounded(limits.fov) })
 const feature = z.discriminatedUnion('kind', [
   z.strictObject({
     id: id.optional(),
     kind: z.literal('viaduct'),
     path: z.array(vector).min(2).max(32),
     width: positive,
-    spans: z.int().min(2).max(160),
+    spans: bounded(limits.spans),
     pylon: positive,
   }),
   z.strictObject({
@@ -28,17 +31,17 @@ const feature = z.discriminatedUnion('kind', [
     yaw: angle,
     tilt: angle,
     width: positive,
-    segments: z.int().min(12).max(320),
+    segments: bounded(limits.segments),
   }),
   z.strictObject({
     id: id.optional(),
     kind: z.literal('spire'),
     repeat: z
       .strictObject({
-        count: z.int().min(2).max(48),
+        count: bounded(limits.repeatCount),
         spacing: positive,
         heading: angle,
-        variation: n.min(0).max(0.75).default(0),
+        variation: bounded(limits.variation).default(0),
       })
       .optional(),
     base: vector,
@@ -72,7 +75,7 @@ export const worldSchema = z
   .strictObject({
     version: z.literal(1),
     name: z.string().trim().min(1).max(60),
-    seed: z.uint32(),
+    seed: bounded(limits.seed),
     terrain: z.strictObject({
       profile: z.enum(['alpine', 'mesa']),
       relief: positive,
@@ -88,10 +91,10 @@ export const worldSchema = z
       horizon: color,
       sun: color,
       azimuth: angle,
-      elevation: n.min(1).max(80),
-      haze: n.min(0).max(3),
-      clouds: n.min(0).max(1),
-      wind: n.min(-100).max(100),
+      elevation: bounded(limits.elevation),
+      haze: bounded(limits.haze),
+      clouds: bounded(limits.clouds),
+      wind: bounded(limits.wind),
     }),
     architecture: z.strictObject({
       alloy: color,
@@ -104,19 +107,32 @@ export const worldSchema = z
         z.strictObject({
           id,
           center: z.tuple([n.min(-16000).max(16000), n.min(-16000).max(16000)]),
-          radius: n.min(1).max(8000),
-          count: z.int().min(1).max(4000),
+          radius: bounded(limits.radius),
+          count: bounded(limits.stones),
           size: z.tuple([n.min(0.1).max(200), n.min(0.1).max(200)]),
         }),
       )
       .max(8)
       .optional(),
     camera,
+    bookmarks: z
+      .array(
+        pose.extend({
+          id,
+          label: z.string().trim().min(1).max(60),
+          frame: z
+            .int()
+            .min(0)
+            .max(3600 * fps),
+        }),
+      )
+      .max(64)
+      .optional(),
     render: z.strictObject({
-      bloom: n.min(0).max(1).default(0),
-      terrainCells: z.int().min(64).max(640).default(384),
-      exposure: n.min(0.1).max(4),
-      resolution: n.min(0.4).max(2),
+      bloom: bounded(limits.bloom).default(0),
+      terrainCells: bounded(limits.terrainCells).default(384),
+      exposure: bounded(limits.exposure),
+      resolution: bounded(limits.resolution),
     }),
   })
   .superRefine((w, ctx) => {
@@ -137,11 +153,27 @@ export const worldSchema = z
           message: '최솟값이 최댓값을 초과합니다.',
         })
     })
+    w.bookmarks?.forEach((mark, i) => {
+      check(mark.id, ['bookmarks', i, 'id'])
+      if (mark.frame > Math.round((w.camera.at(-1)?.at ?? 0) * fps))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bookmarks', i, 'frame'],
+          message: '카메라 경로의 마지막 프레임을 초과했습니다.',
+        })
+      if (Math.hypot(...mark.eye.map((x, k) => x - mark.target[k])) < 0.01)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bookmarks', i, 'target'],
+          message: '카메라와 주시점은 1 cm 이상 떨어져야 합니다.',
+        })
+    })
   })
 export function objectId(feature: { id?: string; kind: string }, index: number) {
   return feature.id ?? 'legacy-' + feature.kind + '-' + index
 }
 export type World = z.infer<typeof worldSchema>
+export type Bookmark = NonNullable<World['bookmarks']>[number]
 export type Vec3 = z.infer<typeof vector>
 export type Pose = z.infer<typeof pose>
 export type Feature = z.infer<typeof feature>

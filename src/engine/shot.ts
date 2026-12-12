@@ -13,21 +13,21 @@ export function setKey(track: World['camera'], seconds: number, pose: Pose) {
     !Number.isFinite(seconds) ||
     ![...pose.eye, ...pose.target].every((n) => Number.isFinite(n) && Math.abs(n) <= 50000)
   )
-    throw new Error('Camera is outside the supported 50 km range.')
+    throw new Error('카메라의 위치 또는 주시점이 ±50 km 범위를 벗어났습니다.')
   if (
     !Number.isFinite(pose.fov) ||
     pose.fov < 10 ||
     pose.fov > 110 ||
     Math.hypot(...pose.eye.map((v, i) => v - pose.target[i])) < 0.01
   )
-    throw new Error('Invalid lens or focus point.')
+    throw new Error('렌즈 또는 초점 위치를 확인하세요.')
   const end = track.at(-1)!.at
   const at = clamp(Math.round(seconds * fps) / fps, 0, end)
   const nearest = track.findIndex((k) => Math.abs(k.at - at) < 0.5 / fps)
   const key = { ...structuredClone(pose), at: nearest < 0 ? at : track[nearest].at }
   if (nearest >= 0) track[nearest] = key
   else {
-    if (track.length >= 64) throw new Error('A shot supports up to 64 keys.')
+    if (track.length >= 64) throw new Error('카메라 경로는 최대 64개의 키를 지원합니다.')
     track.push(key)
     track.sort((a, b) => a.at - b.at)
   }

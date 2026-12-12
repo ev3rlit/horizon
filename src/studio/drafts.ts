@@ -1,37 +1,64 @@
 import { parseWorld, type World } from '../engine/world'
 
-// The source is the last valid file this edit session was based on. Keep it
-// separate from the current document so successive saves can be rebased.
 export interface Draft {
   source: string
   document: World
 }
 
+const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
 export function rebaseDraft({ source, document }: Draft, incoming: string) {
   const base = parseWorld(source)
   const next = parseWorld(incoming)
   const conflicts: string[] = []
-  // Only these two groups of scalar settings and the shot can be edited in
-  // Studio. All procedural parameters come from the newly validated source.
+  function mergeValue<T>(key: string, before: T, local: T, file: T) {
+    if (equal(local, before)) return file
+    if (!equal(file, before) && !equal(file, local)) conflicts.push(key)
+    return structuredClone(local)
+  }
   function merge<T extends object>(group: string, before: T, local: T, file: T) {
-    for (const key of Object.keys(local) as (keyof T)[]) {
-      if (local[key] === before[key]) continue
-      if (file[key] !== before[key] && file[key] !== local[key])
-        conflicts.push(group + '.' + String(key))
-      file[key] = local[key]
+    const keys = new Set([...Object.keys(before), ...Object.keys(local)]) as Set<keyof T>
+    for (const key of keys)
+      file[key] = mergeValue(group + '.' + String(key), before[key], local[key], file[key])
+  }
+  // Match procedural objects by stable ID so moving or inserting generators
+  // on disk cannot move a local height override to an unrelated tower.
+  function generators<T extends { id?: string; kind?: string }>(
+    key: string,
+    before: T[],
+    local: T[],
+    file: T[],
+  ) {
+    for (const item of local) {
+      const old = before.find((f) => f.id === item.id)
+      if (equal(item, old)) continue
+      const index = file.findIndex((f) => f.id === item.id)
+      const path = key + '.' + item.id
+      if (index < 0) {
+        if (old) conflicts.push(path)
+        file.push(structuredClone(item))
+      } else if (!old || old.kind !== file[index].kind || old.kind !== item.kind) {
+        file[index] = mergeValue(path, old, item, file[index])!
+      } else {
+        merge(path, old, item, file[index])
+      }
     }
   }
   merge('environment', base.environment, document.environment, next.environment)
   merge('render', base.render, document.render, next.render)
-
-  // A track is one edit unit. Merging key indices would bind poses to the
-  // wrong timestamps if one author inserted a key or changed the duration.
-  const track = JSON.stringify(document.camera)
-  const original = JSON.stringify(base.camera)
-  if (track !== original) {
-    const changed = JSON.stringify(next.camera)
-    if (changed !== original && changed !== track) conflicts.push('camera')
-    next.camera = structuredClone(document.camera)
-  }
+  merge('terrain', base.terrain, document.terrain, next.terrain)
+  next.seed = mergeValue('seed', base.seed, document.seed, next.seed)
+  generators(
+    'architecture.features',
+    base.architecture.features,
+    document.architecture.features,
+    next.architecture.features,
+  )
+  if (document.rocks && !equal(document.rocks, base.rocks))
+    generators('rocks', base.rocks ?? [], document.rocks, (next.rocks ??= []))
+  // Tracks are atomic. A reordered array cannot safely merge by key index.
+  next.camera = mergeValue('camera', base.camera, document.camera, next.camera)
+  if (document.bookmarks || base.bookmarks)
+    next.bookmarks = mergeValue('bookmarks', base.bookmarks, document.bookmarks, next.bookmarks)
   return { world: next, conflicts }
 }

@@ -3,6 +3,7 @@ import { texture } from 'three/tsl'
 import { rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
+import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { contactMap } from './contact'
@@ -22,6 +23,10 @@ if (import.meta.hot)
   })
 
 export class ThreeRenderer implements Renderer {
+  private lastGood = shading
+  restoreShaders() {
+    makeMaterials = this.lastGood
+  }
   private width = 1
   private height = 1
   private scale = 1
@@ -38,7 +43,14 @@ export class ThreeRenderer implements Renderer {
   }
   static async create(canvas: HTMLCanvasElement, forceWebGL = false) {
     const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true })
-    await gpu.init()
+    try {
+      await gpu.init()
+    } catch (cause) {
+      throw new Error(
+        '사용 가능한 그래픽 장치가 없습니다. WebGPU 또는 WebGL 2와 드라이버를 확인하세요. GPU가 없는 개발 환경은 --software 옵션으로 시험할 수 있습니다.',
+        { cause },
+      )
+    }
     gpu.toneMapping = T.ACESFilmicToneMapping
     gpu.shadowMap.enabled = true
     gpu.shadowMap.type = T.PCFShadowMap
@@ -67,6 +79,35 @@ export class ThreeRenderer implements Renderer {
       Math.min(8192, this.device.maxTexture),
     )
     this.gpu.setSize(x, y, false)
+  }
+  async capture(stage: Stage, frame: Frame, restore: Frame, size?: { width: number; height: number }) {
+    const { width, height, scale } = this
+    if (size && Math.max(size.width, size.height) > this.device.maxTexture)
+      throw new Error('목표 해상도가 장치 한도를 넘습니다.')
+    const canvas = this.gpu.domElement as HTMLCanvasElement
+    let pending: Promise<Blob>
+    try {
+      if (size) {
+        this.scale = 1
+        this.resize(size.width, size.height)
+      }
+      stage.draw(frame)
+      // The invocation copies the current bitmap synchronously, before the
+      // canvas is resized back. PNG compression can finish asynchronously.
+      pending = new Promise((resolve, reject) =>
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error('PNG 인코딩 실패'))),
+          'image/png',
+        ),
+      )
+    } finally {
+      if (size) {
+        this.scale = scale
+        this.resize(width, height)
+      }
+      stage.draw(restore)
+    }
+    return new Uint8Array(await (await pending).arrayBuffer())
   }
   prepare(world: World, data: Geometry): Stage {
     const scene = new T.Scene(),
@@ -195,6 +236,7 @@ export class ThreeRenderer implements Renderer {
           glow.strength.value = render.bloom
           pipeline.render()
         } else this.gpu.render(scene, camera)
+        this.lastGood = factory
         this.submitMs = performance.now() - start
       },
       dispose() {
