@@ -52,6 +52,12 @@ type Sample = (x: number, z: number, spacing: number) => number
 // also requests every ancestor. No T-junctions or stitching skirts needed.
 export function adaptive(world: World, cells: number, grid: ElevationGrid, sample: Sample): TerrainMesh {
   const [cx, cz] = world.terrain.elevation!.focus ?? [0, 0]
+  // A fixed cone per authored site. Keep its spacing independent of the
+  // primary fit so adding a site across the world keeps local resolution.
+  // min() preserves the largest Lipschitz constant, here at most 0.74.
+  const sites = world.terrain.elevation!.detailSites?.flat()
+  const siteStep = 0.95 * (576 / cells)
+  const siteSlope = Math.min(0.74, 0.12 * (576 / cells))
   const distances = slopeDistance(grid)
   let scale = 576 / cells
   const requested = cells * cells * 2
@@ -61,7 +67,15 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     const near = 0.72 * scale + Math.min(0.235, 0.027 * scale) * r
     const far = Math.min(0.24, 0.014 * scale) * Math.max(0, r - 4650)
     const steep = 7.4 * scale + Math.min(0.15, 0.008 * scale) * r
-    return (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
+    const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
+    if (!sites?.length) return primary
+    let closest = Infinity
+    for (let i = 0; i < sites.length; i += 2) {
+      const dx = x - sites[i],
+        dz = z - sites[i + 1]
+      closest = Math.min(closest, dx * dx + dz * dz)
+    }
+    return Math.min(primary, siteStep + siteSlope * Math.sqrt(closest))
   }
   const sizes = Float64Array.from({ length: 40 }, (_, i) => Math.SQRT2 * 32000 * 2 ** (-i / 2))
   function count(

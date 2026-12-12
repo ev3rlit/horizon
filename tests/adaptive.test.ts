@@ -10,6 +10,8 @@ import {
   terrainProbe,
   hash,
   heightAt,
+  maxDetailSites,
+  geometryKeys,
   type TerrainMesh,
 } from '../src/engine/index'
 import { channels } from '../src/engine/drainage'
@@ -111,6 +113,60 @@ test('Every interior edge occurs twice and queries match every rasterized triang
     assert.deepEqual(adaptive(w, cells, g, sample), mesh)
     closed(mesh)
   }
+})
+
+test('Extra detail sites obey the shared budget, retain the primary focus and produce a closed mesh', () => {
+  const w = fixture()
+  const g = { side: 33, id: 'flat', heights: new Float32Array(33 ** 2) }
+  const sample = (x: number, z: number) => Math.sin(x * 0.013) * Math.cos(z * 0.078) * 25
+  const terrain = w.terrain.elevation!
+  const previous = geometryKeys(w)
+  const coarse = adaptive(w, 96, g, sample)
+  const at = terrain.focus!
+  const sites: [number, number][] = [
+    [-14500, 14500],
+    [14500, 14500],
+    [-14500, -14500],
+    [14500, -14500],
+    [3100, 1900],
+    [0, -7161],
+    [-9798, 4421],
+    [3976, -9960],
+  ]
+  terrain.detailSites = sites
+  assert.equal(sites.length, maxDetailSites)
+  assert.notEqual(geometryKeys(w).terrain, previous.terrain)
+  assert.deepEqual(terrain.focus, at)
+  assert.deepEqual(parseWorld(JSON.stringify(w)), w)
+  for (const cells of [64, 96, 129]) {
+    const mesh = adaptive(w, cells, g, sample)
+    assert.ok(mesh.indices.length <= 6 * cells * cells * 1.05)
+    assert.ok(terrainProbe(mesh, ...at).span < 25)
+    for (const point of sites) {
+      const dense = terrainProbe(mesh, ...point)
+      assert.ok(dense.span < 16)
+      if (cells === 96) assert.ok(dense.span < terrainProbe(coarse, ...point).span / 2)
+    }
+    closed(mesh)
+    terrain.detailSites = sites.toReversed()
+    assert.deepEqual(adaptive(w, cells, g, sample), mesh)
+    terrain.detailSites = sites
+  }
+})
+
+test('Only adaptive relief admits bounded additional detail sites', () => {
+  const w = fixture()
+  const t = w.terrain.elevation!
+  const read = () => parseWorld(JSON.stringify(w))
+  t.detailSites = Array(maxDetailSites + 1).fill([0, 0])
+  assert.throws(read, /detailSites/)
+  t.detailSites = [[14500.1, 0]]
+  assert.throws(read, /detailSites/)
+  t.detailSites = [[433, -75]]
+  t.sampling = 'grid'
+  assert.throws(read, /정밀 지점/)
+  delete t.sampling
+  assert.throws(read, /정밀 지점/)
 })
 
 test('Flow incision is non-negative, bounded, faded for distant coarse triangles, and leaves the original DEM intact', async () => {

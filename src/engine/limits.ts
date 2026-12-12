@@ -1,6 +1,7 @@
 // The file schema and the Studio widgets consume the same numeric bounds.
 // 'step' is a preferred authoring increment. Only whole numbers are enforced.
 export type Range = { min: number; max: number; step: number; whole: boolean }
+export const maxDetailSites = 8
 function range(min: number, max: number, step = 1, whole = false): Range {
   return { min, max, step, whole }
 }

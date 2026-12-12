@@ -1,4 +1,4 @@
-import { limits, type Range } from './limits.js'
+import { limits, maxDetailSites, type Range } from './limits.js'
 import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
@@ -10,6 +10,7 @@ const id = z
   .regex(/^[A-Za-z][A-Za-z0-9_-]{0,47}$/, '영문자로 시작하는 48자 이내 식별자가 필요합니다.')
 const meters = n.min(-50000).max(50000)
 const vector = z.tuple([meters, meters, meters])
+const location = z.tuple([bounded(limits.focus), bounded(limits.focus)])
 const positive = bounded(limits.length)
 const color = z.string().regex(/^#[0-9a-f]{6}$/i)
 const angle = bounded(limits.azimuth)
@@ -81,8 +82,9 @@ export const worldSchema = z
       elevation: z
         .strictObject({
           id,
-          focus: z.tuple([bounded(limits.focus), bounded(limits.focus)]).optional(),
+          focus: location.optional(),
           sampling: z.enum(['adaptive', 'grid']).optional(),
+          detailSites: z.array(location).max(maxDetailSites).optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
@@ -213,6 +215,13 @@ export const worldSchema = z
         code: 'custom',
         path: ['terrain', 'elevation'],
         message: '툰드라 지형에는 표고 자료가 필요합니다.',
+      })
+    const terrain = w.terrain.elevation
+    if (terrain?.detailSites?.length && terrain.sampling !== 'adaptive')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'detailSites'],
+        message: '정밀 지점은 적응형 지형에서 설정하세요.',
       })
     if (w.environment.mist && w.terrain.profile !== 'tundra')
       ctx.addIssue({
