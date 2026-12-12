@@ -14,6 +14,8 @@
 Node.js 24 LTS와 npm을 권장합니다. 첫 실행 시 현재 OS에 맞는 Electron 바이너리를 내려받습니다. 그래픽 디스플레이와 WebGPU 또는 WebGL 2가 필요합니다.
 
 ```sh
+git clone https://github.com/ev3rlit/horizon.git
+cd horizon
 npm ci
 npm run dev
 ```
