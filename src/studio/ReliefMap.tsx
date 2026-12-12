@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Crosshair, Map, X } from 'lucide-react'
 import type { TerrainView } from '../engine/runtime'
-import { limits } from '../engine/limits'
+import { limits, maxDetailSites } from '../engine/limits'
 import { cameraAt } from '../engine/time'
 import type { Studio } from './controller'
 import { chart, relief } from './topography'
@@ -75,6 +75,7 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const bed = sample?.bed ?? 0
   const water = terrain.level !== undefined && terrain.level >= bed
   const survey = world.terrain.elevation
+  const sites = survey?.detailSites ?? []
   const [fx, fz] = survey?.focus ?? [0, 0]
   const [fu, fv] = frame.uv(fx, fz)
   const nearFocus = Math.hypot(fx - eye[0], fz - eye[2]) < 0.5
@@ -91,6 +92,30 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
     s.change((draft) => {
       if (draft.terrain.elevation) draft.terrain.elevation.focus = [eye[0], eye[2]]
     })
+  }
+  const nearSite = sites.some(([a, b]) => Math.hypot(a - eye[0], b - eye[2]) < 1)
+  const addSite = () => {
+    s.change((draft) => {
+      const source = draft.terrain.elevation
+      if (source?.sampling !== 'adaptive') return
+      const targets = (source.detailSites ??= [])
+      targets.push([eye[0], eye[2]])
+    })
+  }
+  const removeSite = (index: number) => {
+    s.change((draft) => {
+      const source = draft.terrain.elevation
+      if (!source?.detailSites) return
+      source.detailSites.splice(index, 1)
+      if (!source.detailSites.length) delete source.detailSites
+    })
+  }
+  const visitSite = (x: number, z: number) => {
+    if (s.engine.placeCamera(x, z, height)) {
+      setHover(undefined)
+      setFrame(chart(x, z, frame.span))
+      s.invalidate()
+    }
   }
   return (
     <section className="terrain-map" aria-label="지형 탐색">
@@ -158,6 +183,33 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
                 stroke="#ffd296"
                 strokeWidth="1.7"
               />
+            )
+          })}
+          {sites.map(([a, b], i) => {
+            const [u, v] = frame.uv(a, b)
+            return (
+              <g key={i} transform={'translate(' + u * side + ' ' + v * side + ')'}>
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="2"
+                  stroke="#171332"
+                  fill="none"
+                  strokeWidth="4"
+                />
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="18"
+                  rx="2"
+                  stroke="#d9b1ff"
+                  fill="none"
+                  strokeWidth="2"
+                />
+              </g>
             )
           })}
           {survey && (
@@ -240,6 +292,60 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
               카메라 위치로 옮기기
             </button>
           </div>
+          {survey.sampling === 'adaptive' && (
+            <>
+              <div className="map-focus map-sites">
+                <span>
+                  □ 정밀 지점 {sites.length}/{maxDetailSites}
+                </span>
+                <button
+                  type="button"
+                  title={
+                    nearSite
+                      ? '여기에 정밀 지점이 있습니다.'
+                      : '기존 중심을 유지하고 현재 위치에도 삼각형을 배분합니다.'
+                  }
+                  disabled={
+                    s.loading ||
+                    !loaded ||
+                    !s.following ||
+                    !canMove ||
+                    nearFocus ||
+                    nearSite ||
+                    sites.length >= maxDetailSites
+                  }
+                  onClick={addSite}
+                >
+                  정밀 지점 추가
+                </button>
+              </div>
+              {sites.length > 0 && (
+                <details className="map-list">
+                  <summary>정밀 지점 이동과 삭제</summary>
+                  {sites.map(([a, b], i) => (
+                    <div key={i}>
+                      <button
+                        type="button"
+                        aria-label={'정밀 지점 ' + (i + 1) + ' 이동'}
+                        disabled={s.loading || !loaded}
+                        onClick={() => visitSite(a, b)}
+                      >
+                        {i + 1}. {tag(a, b)}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={'정밀 지점 ' + (i + 1) + ' 삭제'}
+                        disabled={s.loading || !loaded}
+                        onClick={() => removeSite(i)}
+                      >
+                        삭제
+                      </button>
+                    </div>
+                  ))}
+                </details>
+              )}
+            </>
+          )}
           <p>{hint}</p>
         </>
       ) : (

@@ -145,6 +145,39 @@
   background: #87e6df19;
   color: #b3ffff;
 }
+.terrain-map .map-sites {
+  color: #d9b1ff;
+}
+.map-list {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.map-list summary {
+  cursor: pointer;
+  color: #b9c6ce;
+}
+.map-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 4px;
+}
+.map-list button {
+  padding: 3px 6px;
+  height: 25px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+.map-list button:first-child {
+  flex: 1;
+  font: 11px var(--mono);
+}
+.map-list button:hover:not(:disabled),
+.map-sites button:hover:not(:disabled) {
+  color: #e8d9ff;
+  background: #d9b1ff17;
+}
 .terrain-map label {
   justify-content: space-between;
   border-top: 1px solid var(--line);

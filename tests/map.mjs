@@ -158,7 +158,48 @@ const result = await desktop(
     await ready()
     assert.equal(await span(), coarse)
     assert.equal(await map.locator('output').innerText(), destination)
-    return { pixels, overlay, pos, bookmark, refocus: { location, coarse, fine, restored: true } }
+    const add = button('정밀 지점 추가')
+    await add.click()
+    await map.getByText('□ 정밀 지점 1/8').waitFor()
+    await ready()
+    await active('지표 추적')
+    assert.ok(await add.isDisabled())
+    const extra = await span()
+    assert.ok(extra < 2)
+    await map.locator('summary').click()
+    const anchor = resolve(out, '두 번째 지점.json')
+    await rm(anchor, { force: true })
+    await app.evaluate(({ dialog }, file) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath: file })
+    }, anchor)
+    await page.locator('#surface > canvas').focus()
+    await page.keyboard.press(shortcut + 's')
+    await page.getByText('월드 저장 완료').waitFor()
+    const withSite = JSON.parse(await readFile(anchor, 'utf8'))
+    assert.deepEqual(withSite.terrain.elevation.focus, original.terrain.elevation.focus)
+    assert.deepEqual(withSite.terrain.elevation.detailSites, [[fx, fz]])
+    assert.deepEqual(withSite.bookmarks, doc.bookmarks)
+    await page.locator('.notice').waitFor({ state: 'hidden' })
+    await page.screenshot({ path: out + '/detail.png' })
+    await page.keyboard.press('r')
+    await button('정밀 지점 1 이동').click()
+    await ready()
+    await active('지표 추적')
+    assert.equal(await span(), extra)
+    assert.ok((await map.locator('output').innerText()).startsWith(location))
+    await button('정밀 지점 1 삭제').click()
+    await map.getByText('□ 정밀 지점 0/8').waitFor()
+    await ready()
+    assert.equal(await span(), coarse)
+    assert.equal(await map.locator('output').innerText(), destination)
+    return {
+      pixels,
+      overlay,
+      pos,
+      bookmark,
+      refocus: { location, coarse, fine, restored: true },
+      detail: { extra, site: [fx, fz], focus: withSite.terrain.elevation.focus, restored: true },
+    }
   },
 )
 await writeFile(out + '/results.json', JSON.stringify(result, null, 2) + '\n')
