@@ -252,6 +252,19 @@ function Environment({ s }: { s: Studio }) {
             range={limits.currentSpeed}
             set={flow('speed')}
           />
+          {w.water.shoreDepth !== undefined && (
+            <Slider
+              name="물가 전이 깊이"
+              unit=" m"
+              value={w.water.shoreDepth}
+              range={limits.shoreDepth}
+              set={(v) =>
+                s.change((w) => {
+                  w.water!.shoreDepth = v
+                }, 'water.shoreDepth')
+              }
+            />
+          )}
           {w.water.sediment && (
             <Slider
               name="부유물 소멸 계수"

@@ -27,6 +27,13 @@ const result = await desktop(
       await square.waitFor()
       await page.waitForFunction(() => document.querySelector('.map-square')?.disabled === false)
     }
+    await button('속성 (I)').click()
+    await button('환경').click()
+    const shore = page.getByRole('slider', { name: '물가 전이 깊이' })
+    assert.equal(Number(await shore.inputValue()), original.water.shoreDepth)
+    await shore.fill('0.04')
+    await button('속성 닫기').click()
+    await page.waitForFunction(() => document.querySelector('canvas').width === 1392)
     const start = await capture(out + '/initial.png')
     await page.keyboard.press('m')
     await ready()
@@ -100,6 +107,7 @@ const result = await desktop(
     await page.keyboard.press(shortcut + 's')
     await page.getByText('월드 저장 완료').waitFor()
     const doc = JSON.parse(await readFile(saved, 'utf8'))
+    assert.deepEqual(doc.water, { ...original.water, shoreDepth: 0.04 })
     const bookmark = doc.bookmarks.at(-1)
     assert.equal(bookmark.id, 'view-1')
     assert.equal(bookmark.frame, 0)
@@ -152,6 +160,7 @@ const result = await desktop(
     const [fx, fz] = moved.terrain.elevation.focus
     assert.equal('X ' + Math.round(fx) + ' · Z ' + Math.round(fz), location)
     assert.deepEqual(moved.camera, doc.camera)
+    assert.deepEqual(moved.water, doc.water)
     assert.deepEqual(moved.bookmarks, doc.bookmarks)
     await page.keyboard.press(shortcut + 'z')
     await page.getByText('다른 시점의 지면 높이도 바뀔 수 있습니다.').waitFor()
@@ -193,6 +202,7 @@ const result = await desktop(
     assert.equal(await span(), coarse)
     assert.equal(await map.locator('output').innerText(), destination)
     return {
+      shoreDepth: doc.water.shoreDepth,
       pixels,
       overlay,
       pos,

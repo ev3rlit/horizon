@@ -126,6 +126,7 @@ export const worldSchema = z
         level: meters,
         color: color,
         ripples: bounded(limits.ripples).optional(),
+        shoreDepth: bounded(limits.shoreDepth).optional(),
         current: z.strictObject({ heading: angle, speed: bounded(limits.currentSpeed) }).optional(),
         sediment: z.strictObject({ color, density: bounded(limits.sediment) }).optional(),
       })
@@ -237,6 +238,7 @@ export const worldSchema = z
         w.terrain.snowDrift != null ||
         w.terrain.wetness != null ||
         w.water?.ripples != null ||
+        w.water?.shoreDepth != null ||
         w.water?.current ||
         w.water?.sediment)
     )

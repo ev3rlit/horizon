@@ -40,6 +40,7 @@ export function shading(
   near?: T.DirectionalLight,
 ) {
   const flowSetting = uniform(new T.Vector4()),
+    shoreDepth = uniform(0),
     turbidity = uniform(0)
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
@@ -106,13 +107,13 @@ export function shading(
     const transmittance = exp(optical.add(opticalBank).negate())
     return mix(scatter, base, transmittance)
   }
-  function material(node: RGB) {
+  function material(node: RGB, opacity: Scalar = float(1)) {
     const mat = new T.MeshBasicNodeMaterial()
     // Shadow casters are opaque. Keeping this graph out of colorNode prevents
     // the depth-only pass from sampling its own depth texture for alpha.
     const edge = screenUV.sub(0.5).length()
     const falloff = float(1).sub(smoothstep(0.26, 0.82, edge).mul(0.31))
-    mat.fragmentNode = vec4(node.mul(falloff), 1)
+    mat.fragmentNode = vec4(node.mul(falloff), opacity)
     return mat
   }
   function dome() {
@@ -306,7 +307,24 @@ export function shading(
         .mul(shallow.mul(chop.min(1).mul(-0.4)).add(1))
       const surface = mix(bedColor, reflection, fresnel)
       const light = solar.mul(illumination).mul(sparkle)
-      return material(atmospheric(surface.add(light)))
+      const radiance = atmospheric(surface.add(light))
+      if (world.water.shoreDepth === undefined) return material(radiance)
+      // Draw the one horizontal water sheet after the opaque bed. At a
+      // shoreline the exact triangle depth is zero, so a static subpixel
+      // bed profile can break up its straight edges without extending
+      // the water up onto dry ground. Mipmaps filter both scales at range.
+      const relief = field(p.xz.mul(0.039))
+      const grit = field(p.xz.mul(0.258))
+      const bank = grit.g.mul(0.32).add(relief.g.mul(0.26)).add(relief.r.mul(0.42))
+      const start = smoothstep(0.18, 0.82, bank).mul(0.77)
+      const scale = depth.div(shoreDepth.max(0.000001))
+      const opacity = shoreDepth
+        .greaterThan(0)
+        .select(smoothstep(start, start.add(0.23), scale), float(1))
+      const film = material(radiance, opacity)
+      film.transparent = true
+      film.depthWrite = false
+      return film
     }
     const chop = field(p.xz.add(wind.mul(0.16)).mul(vec2(0.00079, 0.0037))).gb.sub(0.5)
     const wave = field(p.xz.sub(wind.mul(0.06)).mul(vec2(0.003, 0.009)))
@@ -350,6 +368,7 @@ export function shading(
       const heading = (frame.current.heading * Math.PI) / 180
       flowSetting.value.set(-Math.sin(heading), Math.cos(heading), frame.current.speed, frame.ripples)
       turbidity.value = frame.sediment
+      shoreDepth.value = frame.shoreDepth
     },
     dispose() {
       weather?.dispose()

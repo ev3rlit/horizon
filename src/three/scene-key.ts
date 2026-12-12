@@ -2,8 +2,8 @@ import type { World } from '../engine/world'
 import { elevationShape } from '../engine/pigments'
 function waterKey(water: World['water']) {
   if (!water) return null
-  const { current, ripples, sediment, color, ...rest } = water
-  return [rest, !!sediment]
+  const { current, ripples, sediment, color, shoreDepth, ...rest } = water
+  return [rest, !!sediment, shoreDepth !== undefined]
 }
 
 // A parsed World uses the schema's stable key order. Omit only settings read

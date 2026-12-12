@@ -1,0 +1,366 @@
+{
+  "id": "Stokksnes",
+  "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+  "frame": 0,
+  "depth": 0.06,
+  "width": 2592,
+  "height": 1080,
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "crop": {
+    "x": 1856,
+    "y": 942,
+    "width": 300,
+    "height": 96
+  },
+  "entries": [
+    {
+      "name": "depth-0mm",
+      "depth": 0,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "b61b4bd2d2cd03f4d30f4137dc12c5f947d28226f64d220b8800c83d3e25966e",
+      "luma": {
+        "count": 28800,
+        "p05": 17.144399999999997,
+        "p50": 25.135199999999998,
+        "p95": 49.67219999999999,
+        "p99": 51.956999999999994,
+        "p999": 59.5318,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 0.7874000000000052,
+        "p95": 4.068200000000001,
+        "p99": 15.510600000000004,
+        "p999": 26.3834,
+        "max": 37.1066
+      },
+      "over8": 1239,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-30mm",
+      "depth": 0.03,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "ab2d2a9cc6f4bebf3ff0ec66ff566d09e12cb988355cf74ed88cb33fbc09754e",
+      "luma": {
+        "count": 28800,
+        "p05": 17.0762,
+        "p50": 24.063,
+        "p95": 48.812599999999996,
+        "p99": 50.8848,
+        "p999": 55.7444,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 0.9278000000000013,
+        "p95": 4.0000000000000036,
+        "p99": 12.876799999999996,
+        "p999": 27.1026,
+        "max": 34.962199999999996
+      },
+      "over8": 1004,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.11223315329218107,
+        "p99": 0,
+        "max": 143,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-50mm",
+      "depth": 0.05,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "8a07e3683cfb08563efc4c4bcf6be716d6d404bb0feace7b891307760792ba22",
+      "luma": {
+        "count": 28800,
+        "p05": 17.003999999999998,
+        "p50": 23.5696,
+        "p95": 48.6,
+        "p99": 50.812599999999996,
+        "p999": 52.67219999999999,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 0.9999999999999964,
+        "p95": 4.140400000000003,
+        "p99": 12.0854,
+        "p999": 24.872799999999994,
+        "max": 35.3874
+      },
+      "over8": 1058,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.18758299516079865,
+        "p99": 0,
+        "max": 143,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-60mm",
+      "depth": 0.06,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "0fb34d081197321ac5d31e9e15160fcd8a73c6aa9ddac0eee75882de919ca970",
+      "luma": {
+        "count": 28800,
+        "p05": 16.9358,
+        "p50": 23.288800000000002,
+        "p95": 47.812599999999996,
+        "p99": 49.88479999999999,
+        "p999": 51.672200000000004,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 1,
+        "p95": 4.1404,
+        "p99": 11.297999999999998,
+        "p999": 23.523799999999998,
+        "max": 33.8086
+      },
+      "over8": 956,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.2228116426611797,
+        "p99": 0,
+        "max": 144,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-70mm",
+      "depth": 0.07,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "185158542ae7841f7329bc6d4bbef39f0a296f7161c9dab0cb951537c57b25d9",
+      "luma": {
+        "count": 28800,
+        "p05": 16.863599999999998,
+        "p50": 23.1484,
+        "p95": 45.812599999999996,
+        "p99": 49.812599999999996,
+        "p999": 51.6,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 1,
+        "p95": 4.1404,
+        "p99": 10.510599999999997,
+        "p999": 23.523799999999998,
+        "max": 36.523799999999994
+      },
+      "over8": 883,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.25485158512421885,
+        "p99": 0,
+        "max": 144,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-80mm",
+      "depth": 0.08,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "624d4b20f7d63d01b17f983644179c994dbc062f01c0eece8a56030cb3f99e73",
+      "luma": {
+        "count": 28800,
+        "p05": 16.71,
+        "p50": 23.063,
+        "p95": 43.7404,
+        "p99": 49.812599999999996,
+        "p999": 50.9948,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 1,
+        "p95": 4.140399999999996,
+        "p99": 10.578800000000001,
+        "p999": 23.5238,
+        "max": 51.99079999999999
+      },
+      "over8": 853,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.2849970469440634,
+        "p99": 0,
+        "max": 144,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "depth-120mm",
+      "depth": 0.12,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "7174f3279c71d378ff76e2ab2df59e3e33020ce10efe810c35583f71ab8d0fa0",
+      "luma": {
+        "count": 28800,
+        "p05": 16.429199999999998,
+        "p50": 22.7822,
+        "p95": 29.9226,
+        "p99": 44.8126,
+        "p999": 49.599999999999994,
+        "max": 81.8372
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 1,
+        "p95": 3.9317999999999955,
+        "p99": 9,
+        "p999": 21.664199999999994,
+        "max": 64.408
+      },
+      "over8": 671,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.4019107938957476,
+        "p99": 0,
+        "max": 144,
+        "sigma": 50.26780815922115
+      }
+    },
+    {
+      "name": "restored",
+      "depth": 0.06,
+      "stats": {
+        "calls": 70,
+        "triangles": 4218033,
+        "t": 0
+      },
+      "sha256": "0fb34d081197321ac5d31e9e15160fcd8a73c6aa9ddac0eee75882de919ca970",
+      "luma": {
+        "count": 28800,
+        "p05": 16.9358,
+        "p50": 23.288800000000002,
+        "p95": 47.812599999999996,
+        "p99": 49.88479999999999,
+        "p999": 51.672200000000004,
+        "max": 77.4842
+      },
+      "difference": {
+        "count": 57204,
+        "p05": 0,
+        "p50": 1,
+        "p95": 4.1404,
+        "p99": 11.297999999999998,
+        "p999": 23.523799999999998,
+        "max": 33.8086
+      },
+      "over8": 956,
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.2228116426611797,
+        "p99": 0,
+        "max": 144,
+        "sigma": 50.26780815922115
+      },
+      "repeated": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.3637543302848
+      }
+    }
+  ]
+}

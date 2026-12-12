@@ -33,6 +33,7 @@
     "level": 0,
     "color": "#25313a",
     "ripples": 0.265,
+    "shoreDepth": 0.06,
     "current": { "heading": 304, "speed": 0.17 }
   },
   "environment": {

@@ -55,6 +55,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     mist: e.mist ?? defaultMist,
     current: world.water?.current ?? defaultCurrent,
     ripples: world.water?.ripples ?? 1,
+    shoreDepth: world.water?.shoreDepth ?? 0,
     sediment: world.water?.sediment?.density ?? 0,
     environment: e,
     render: world.render,

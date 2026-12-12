@@ -17,6 +17,7 @@ export const limits = {
   mistDensity: range(0, 6, 0.01),
   currentSpeed: range(0, 15, 0.01),
   ripples: range(0, 2, 0.01),
+  shoreDepth: range(0, 0.3, 0.01),
   sediment: range(0, 3, 0.01),
   clouds: range(0, 1, 0.01),
   ridgeDetail: range(0, 2, 0.01),

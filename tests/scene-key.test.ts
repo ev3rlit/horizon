@@ -100,3 +100,28 @@ test('Only graph configuration and material constants require a new shader stage
     assert.notEqual(sceneKey(edited), sceneKey(source))
   }
 })
+
+test('The shore transition is a live depth in metres on water over a sampled bed', () => {
+  const coast = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const edit = structuredClone(coast)
+  for (const value of [0, 0.01, 0.06, 0.3]) {
+    edit.water!.shoreDepth = value
+    const applied = parseWorld(JSON.stringify(edit))
+    assert.equal(evaluate(applied, 3).shoreDepth, value)
+    assert.equal(sceneKey(applied), sceneKey(coast))
+    assert.equal(materialKey(applied), materialKey(coast))
+    assert.deepEqual(geometryKeys(applied), geometryKeys(coast))
+  }
+  for (const invalid of [-0.01, 0.31]) {
+    edit.water!.shoreDepth = invalid
+    assert.throws(() => parseWorld(JSON.stringify(edit)), /shoreDepth/)
+  }
+  delete edit.water!.shoreDepth
+  assert.equal(evaluate(edit, 3).shoreDepth, 0)
+  assert.notEqual(sceneKey(edit), sceneKey(coast))
+  assert.notEqual(materialKey(edit), materialKey(coast))
+  assert.deepEqual(geometryKeys(edit), geometryKeys(coast))
+  const legacy = structuredClone(source)
+  legacy.water!.shoreDepth = 0
+  assert.throws(() => parseWorld(JSON.stringify(legacy)), /툰드라/)
+})

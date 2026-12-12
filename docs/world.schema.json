@@ -281,6 +281,11 @@
               "minimum": 0,
               "maximum": 2
             },
+            "shoreDepth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.3
+            },
             "current": {
               "type": "object",
               "properties": {
