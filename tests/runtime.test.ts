@@ -342,6 +342,28 @@ test('A reference capture supplies an exact frame and restoring state to the ada
   engine.dispose()
   await assert.rejects(engine.capture({ frame: 240 }))
 })
+test('Only an exact preview of the live pose can share its restore frame', async () => {
+  const { engine } = setup()
+  await engine.load(a)
+  const shared: boolean[] = []
+  engine.renderer.capture = async (_stage, frame, restore) => {
+    shared.push(frame === restore)
+    return new Uint8Array(0)
+  }
+  engine.seekFrame(240)
+  await engine.capture({ frame: 240 })
+  await engine.capture({ frame: 240, quality: 'reference' })
+  await engine.capture({ frame: 120, rate: 12 })
+  engine.setFly(true)
+  engine.manual!.move(0, 1, 0, 47)
+  await engine.capture({ frame: 240 })
+  await engine.capture({ frame: 240, manual: true })
+  await engine.capture({ frame: 241, manual: true })
+  engine.clock.time += 0.001
+  await engine.capture({ frame: 240, manual: true })
+  assert.deepEqual(shared, [true, false, true, false, true, false, false])
+  await engine.dispose()
+})
 test('Dispose invalidates the runtime immediately and joins the same asynchronous release', async () => {
   const { engine } = setup()
   await engine.load(a)

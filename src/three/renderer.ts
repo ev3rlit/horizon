@@ -71,7 +71,7 @@ export class ThreeRenderer implements Renderer {
       notify(info)
     }
     this.device = diagnostics(gpu, forceWebGL)
-    this.timer = new GpuTimer(gpu, this.device.timestamp)
+    this.timer = new GpuTimer(gpu, this.device.timestamp, this.lost)
     console.info('Astra GPU', this.device)
   }
   static async create(canvas: HTMLCanvasElement, forceWebGL = false, reversedDepthBuffer = true) {
@@ -149,7 +149,7 @@ export class ThreeRenderer implements Renderer {
         this.scale = scale
         this.resize(width, height)
       }
-      if (!this.lost.aborted) stage.draw(restore)
+      if (!this.lost.aborted && (size || frame !== restore)) stage.draw(restore)
     }
     const bytes = new Uint8Array(await (await pending).arrayBuffer())
     this.requireDevice()

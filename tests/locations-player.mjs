@@ -6,6 +6,7 @@ import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const root = resolve(process.env.OUT ?? 'artifacts/locations')
 const out = join(root, 'player')
 await mkdir(out, { recursive: true })
@@ -42,6 +43,16 @@ for (const [i, entry] of entries.entries()) {
       [shots[0].image.width, shots[0].image.height],
     )
     await page.keyboard.press('i')
+    // Inspect what the compositor actually shows while paused. An export
+    // could encode a valid PNG and still leave a blank viewport behind.
+    const viewport = async () => {
+      await page.keyboard.press('h')
+      await page.locator('#hud').waitFor({ state: 'hidden' })
+      await page.locator('#notice').waitFor({ state: 'hidden' })
+      const png = await page.locator('canvas').screenshot({ scale: 'css' })
+      await page.keyboard.press('i')
+      return png
+    }
     for (let j = 0; j < shots.length; j++) {
       const index = (first + j) % shots.length
       const shot = shots[index]
@@ -55,6 +66,7 @@ for (const [i, entry] of entries.entries()) {
         .locator('#hud')
         .filter({ hasText: new RegExp('#' + shot.frame + '(?:\\s|$)') })
         .waitFor()
+      const before = j === 0 ? await viewport() : undefined
       const png = await capture(join(out, name))
       assert.equal(await error.innerText(), '')
       const metrics = compare(src, png)
@@ -64,6 +76,7 @@ for (const [i, entry] of entries.entries()) {
         frame: shot.frame,
         source: digest(src),
         player: digest(png),
+        ...(before ? { visible: compare(before, await viewport()) } : {}),
         ...metrics,
       }
       results.push(result)

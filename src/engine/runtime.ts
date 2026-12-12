@@ -25,6 +25,8 @@ export interface Stage {
 }
 export interface Renderer {
   prepare(world: World, data: Geometry): Stage
+  // The current preview shares its frame with restore. In that one case
+  // drawing the requested frame also restores the live viewport.
   capture?(
     stage: Stage,
     frame: Frame,
@@ -195,7 +197,12 @@ export class Runtime {
     if (manual && fly) at.pose = fly
     const size = quality === 'reference' ? reference : undefined
     if (size) at.render = { ...at.render, resolution: 1 }
-    return this.renderer.capture(this.stage, at, evaluate(this.world, this.clock.time, fly), size)
+    // A displayed frame number rounds continuous time. Even sub-frame wind
+    // or manual camera differences must survive readback, so compare exact
+    // simulation time and camera source, never just the HUD frame number.
+    const current = !size && at.t === this.clock.time && (!fly || manual)
+    const restore = current ? at : evaluate(this.world, this.clock.time, fly)
+    return this.renderer.capture(this.stage, at, restore, size)
   }
   draw(frame?: Frame) {
     if (this.world) this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose()))

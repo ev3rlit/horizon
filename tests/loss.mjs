@@ -40,6 +40,22 @@ await browserTest(async (browser, url) => {
     if (!(await studio.load('00-rime.json', { override: JSON.stringify(doc) })))
       throw Error(studio.error)
     studio.change((w) => (w.environment.elevation = 31))
+    // Keep a genuine timer query pending through device loss. The driver
+    // would usually finish too soon on this tiny scene. Never return an
+    // invented duration, only postpone the availability flag.
+    let timer,
+      polls = 0
+    if (renderer.timer.supported) {
+      const read = gl.getQueryParameter.bind(gl)
+      gl.getQueryParameter = (query, parameter) => {
+        if (parameter === gl.QUERY_RESULT_AVAILABLE) {
+          polls++
+          return false
+        }
+        return read(query, parameter)
+      }
+      timer = renderer.timer.sample(() => studio.engine.draw())
+    }
     const encode = canvas.toBlob.bind(canvas)
     let attempts = 0
     canvas.toBlob = (resolve, ...args) => {
@@ -58,6 +74,11 @@ await browserTest(async (browser, url) => {
     await studio.capture()
     const second = studio.error
     await new Promise((resolve) => requestAnimationFrame(resolve))
+    const discarded = timer
+      ? await Promise.race([timer, new Promise((resolve) => setTimeout(() => resolve('timeout'), 1500))])
+      : null
+    const stopAt = polls
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     studio.togglePlayback()
     studio.change((w) => (w.environment.elevation = 45))
     await studio.saveAs()
@@ -69,6 +90,12 @@ await browserTest(async (browser, url) => {
       saved: saved?.environment?.elevation,
       lost: renderer.lost.aborted,
       running: studio.engine.clock.playing,
+      timing: {
+        supported: renderer.timer.supported,
+        discarded,
+        started: polls > 0,
+        stopped: stopAt === polls,
+      },
     }
     await studio.dispose()
     return output
@@ -81,5 +108,10 @@ await browserTest(async (browser, url) => {
   assert.equal(output.second, output.first)
   assert.equal(output.saved, 31)
   assert.ok(output.lost && !output.running)
+  if (output.timing.supported) {
+    assert.ok(output.timing.started)
+    assert.equal(output.timing.discarded, null)
+    assert.ok(output.timing.stopped)
+  }
   console.log('PASS', output)
 })

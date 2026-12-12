@@ -1,0 +1,335 @@
+{
+  "baseline": "49923fe6fb0f",
+  "world": "03-krossa",
+  "input": "npm run scout -- worlds/03-krossa.json krossa.json --ceiling=820 --detail",
+  "inputHash": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
+  "api": "WebGL 2 · ANGLE SwiftShader · MSAA 4x · Reversed Z",
+  "os": "Linux x64 · AMD EPYC 7763 · 4 vCPU · Chromium 156.0.8078.79",
+  "unit": "ms",
+  "frame": 0,
+  "manual": true,
+  "width": 960,
+  "height": 400,
+  "before": [
+    {
+      "id": "vista-1",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 12.699999999254942,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 3.599999997764826,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 1890.300000000745,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 34.015966245977175
+      },
+      "hash": "abbbe84b62d830138ffcdbf10883d23cd05e4b42d14e42a322fa4a835cf38085"
+    },
+    {
+      "id": "vista-2",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 5.199999999254942,
+          "calls": 29,
+          "triangles": 2083684,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 7.300000000745058,
+          "calls": 29,
+          "triangles": 2083684,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 3148.300000000745,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.796963816454735
+      },
+      "hash": "a320f8d9f0e635cc62eb30f2b3e6032b9ae35c95f70c149f913197eccac76adb"
+    },
+    {
+      "id": "vista-3",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 12.399999998509884,
+          "calls": 34,
+          "triangles": 2866324,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 4.699999999254942,
+          "calls": 34,
+          "triangles": 2866324,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 3989.10000000149,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.746614698760254
+      },
+      "hash": "41b454193144b2fa0fa81d70481f8bac876c9d2c05e7473a4f10dc2e6e734372"
+    },
+    {
+      "id": "vista-4",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 5.300000000745058,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 7.300000000745058,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 1929,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.61646704642905
+      },
+      "hash": "c2e404b53d2982180a7f6b5ce323b2ba40de34be5f691c1fdb1116447f87afad"
+    },
+    {
+      "id": "vista-5",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 8.300000000745058,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 8.300000000745058,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 10472.5,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 35.25966263802951
+      },
+      "hash": "85e2468c3ac85ea7356d7bd363b4a61f3ede8529ee62e95e0f7050f6c90e7967"
+    },
+    {
+      "id": "vista-6",
+      "count": 2,
+      "calls": [
+        {
+          "submitMs": 4.899999998509884,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        },
+        {
+          "submitMs": 5.899999998509884,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 14156.60000000149,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.26171148486459
+      },
+      "hash": "4d4d647fd60d4fca05c16c22710b9266ec91a82d9eb0a5721e7d7322e7fd01bf"
+    }
+  ],
+  "after": [
+    {
+      "id": "vista-1",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 4.899999998509884,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 1729.5,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 34.015966245977175
+      },
+      "hash": "abbbe84b62d830138ffcdbf10883d23cd05e4b42d14e42a322fa4a835cf38085"
+    },
+    {
+      "id": "vista-2",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 9.400000002235174,
+          "calls": 29,
+          "triangles": 2083684,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 3209.800000000745,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.796963816454735
+      },
+      "hash": "a320f8d9f0e635cc62eb30f2b3e6032b9ae35c95f70c149f913197eccac76adb"
+    },
+    {
+      "id": "vista-3",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 4.300000000745058,
+          "calls": 34,
+          "triangles": 2866324,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 2684.300000000745,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.746614698760254
+      },
+      "hash": "41b454193144b2fa0fa81d70481f8bac876c9d2c05e7473a4f10dc2e6e734372"
+    },
+    {
+      "id": "vista-4",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 2.900000002235174,
+          "calls": 20,
+          "triangles": 1381924,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 1908.3999999985099,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.61646704642905
+      },
+      "hash": "c2e404b53d2982180a7f6b5ce323b2ba40de34be5f691c1fdb1116447f87afad"
+    },
+    {
+      "id": "vista-5",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 7.300000000745058,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 10648.10000000149,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 35.25966263802951
+      },
+      "hash": "85e2468c3ac85ea7356d7bd363b4a61f3ede8529ee62e95e0f7050f6c90e7967"
+    },
+    {
+      "id": "vista-6",
+      "count": 1,
+      "calls": [
+        {
+          "submitMs": 6.199999999254942,
+          "calls": 100,
+          "triangles": 5596100,
+          "textures": 27,
+          "geometries": 12
+        }
+      ],
+      "duration": 7382.699999999255,
+      "metrics": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.26171148486459
+      },
+      "hash": "4d4d647fd60d4fca05c16c22710b9266ec91a82d9eb0a5721e7d7322e7fd01bf"
+    }
+  ]
+}

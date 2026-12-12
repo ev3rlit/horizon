@@ -23,6 +23,7 @@ interface BackendDetails {
     build(): void
   }
   trackTimestamp: boolean
+  readonly timestampQueryPool: { render: { dispose(): void } | null }
   readonly hasTimestamp: boolean
 }
 const details = (gpu: WebGPURenderer) => gpu.backend as unknown as BackendDetails
@@ -106,8 +107,17 @@ export class GpuTimer {
   constructor(
     private gpu: WebGPURenderer,
     readonly supported: boolean,
-  ) {}
+    private lost: AbortSignal,
+  ) {
+    // In r187 WebGLTimestampQueryPool checks availability on a timeout
+    // until the pool is disposed. A lost context can never answer the
+    // query. Stop polling even if the user keeps an unsaved Studio open.
+    const backend = details(gpu)
+    if (supported && !backend.device)
+      lost.addEventListener('abort', () => backend.timestampQueryPool.render?.dispose(), { once: true })
+  }
   async sample(draw: () => void) {
+    this.lost.throwIfAborted()
     if (!this.supported || this.busy) {
       draw()
       return null
@@ -124,7 +134,7 @@ export class GpuTimer {
         backend.trackTimestamp = false
       }
       const ms = await result
-      return ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
+      return !this.lost.aborted && ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
     } finally {
       this.busy = false
     }

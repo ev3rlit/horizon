@@ -22,6 +22,19 @@ await browserTest(async (browser, url) => {
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas, gl)
     renderer.resize(innerWidth, innerHeight)
+    const exportFrame = renderer.capture.bind(renderer)
+    // Count actual submissions, including an optional redraw to recover
+    // the viewport. Never infer this from the last frame's draw-call stats.
+    renderer.capture = (stage, frame, restore, size) => {
+      window.submissions = 0
+      const probe = {
+        draw(f) {
+          window.submissions++
+          stage.draw(f)
+        },
+      }
+      return exportFrame(probe, frame, restore, size)
+    }
     const runtime = new Runtime(renderer, generate)
     Object.assign(window, { runtime, renderer, canvas, catalog })
     window.exportPng = async (opts) => {
@@ -65,7 +78,9 @@ await browserTest(async (browser, url) => {
       return snapshot()
     }, id)
     const small = await capture(index)
+    assert.equal(await page.evaluate(() => submissions), 2)
     const file = await capture(index, 'reference')
+    assert.equal(await page.evaluate(() => submissions), 2)
     const stats = compare(file, file)
     assert.equal(stats.width, 2592)
     assert.equal(stats.height, 1080)
@@ -90,6 +105,7 @@ await browserTest(async (browser, url) => {
     return snapshot()
   })
   const direct = await capture(240)
+  assert.equal(await page.evaluate(() => submissions), 1)
   const running = await page.evaluate(async () => {
     runtime.seekFrame(0)
     runtime.clock.play()
@@ -113,6 +129,25 @@ await browserTest(async (browser, url) => {
   )
   const playback = compare(direct, played)
   console.log('live vs frame 240', playback)
+  const preview = await page.evaluate(async () => {
+    runtime.setFly(true)
+    runtime.manual.look(4, 8)
+    runtime.draw()
+    const live = canvas.toDataURL().split(',')[1]
+    const free = await exportPng({ frame: 240, manual: true })
+    const same = window.submissions
+    const track = await exportPng({ frame: 240 })
+    return { live, free, track, same, different: window.submissions }
+  })
+  const readback = {
+    current: preview.same,
+    restore: preview.different,
+    live: compare(Buffer.from(preview.live, 'base64'), Buffer.from(preview.free, 'base64')),
+    path: compare(direct, Buffer.from(preview.track, 'base64')),
+  }
+  assert.equal(readback.current, 1)
+  assert.equal(readback.restore, 2)
+  console.log('preview vs live and track', readback)
   // Isolate the terrain grid with a fixed gate, bloom and lens. The near
   // contact at frame 3 is where the CPU projection test found its largest jump.
   const contact = await page.evaluate(async () => {
@@ -160,7 +195,15 @@ await browserTest(async (browser, url) => {
   await writeFile(
     output + '/results.json',
     JSON.stringify(
-      { device, shots, playback, terrain, state: JSON.parse(state), running: JSON.parse(running) },
+      {
+        device,
+        shots,
+        playback,
+        readback,
+        terrain,
+        state: JSON.parse(state),
+        running: JSON.parse(running),
+      },
       null,
       2,
     ) + '\n',

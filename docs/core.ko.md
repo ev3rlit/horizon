@@ -80,6 +80,8 @@ async function still(renderer: Renderer, source: string) {
 
 `seekFrame(240)`은 경로 카메라를 10초에 정지시킵니다. `frameAt(240)`은 현재 시점에 영향을 주지 않는 평가입니다. `capture`의 기본 자세는 경로의 해당 프레임이고 `manual: true`를 주면 현재 자유 시점을 사용할 수 있습니다. 반환값은 PNG 바이트입니다. 미리보기 크기를 쓸 때는 `quality: 'preview'`를 사용합니다.
 
+렌더러를 직접 구현할 때는 `capture(stage, frame, restore, size)`의 두 프레임을 읽기 전용으로 다룹니다. `size`가 없고 `frame === restore`이면 저장용 프레임을 그린 직후가 원래 화면과 같으므로 복원용 렌더를 생략할 수 있습니다. 크기를 바꾸거나 두 객체가 다르면 저장 직후 원래 화면으로 돌아옵니다.
+
 `runtime.update(source)`는 자원 교체가 필요 없을 때 즉시 문서를 교체하고 true를 반환합니다. 다음 프레임 제출은 호스트가 담당합니다. false면 `await runtime.load(source, true)`를 사용합니다. 실시간 호스트에서 무거운 작업을 분리하려면 생성 함수에 전달되는 `AbortSignal`을 따르세요. 새 요청이 앞선 요청을 밀어낸 경우 `load`의 결과는 false입니다. 검증 오류와 생성 실패는 예외로 전달됩니다.
 
 `Stage.edit`을 구현한 경우 세 번째 생성 인자로 마지막 확정 자료와 키가 전달됩니다. `changedParts`와 `generateParts`로 필요한 결과만 교체합니다. 첫 제출까지 이전 자료를 보존하고 제출 결과에 따라 `commit` 또는 `rollback`합니다. 코어는 특정 GPU 자원의 수명이나 복사 비용을 추측하지 않습니다.
