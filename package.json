@@ -62,7 +62,9 @@
     "test:map": "node tests/map.mjs",
     "test:loss": "node tests/loss.mjs",
     "test:mist": "node tests/mist.mjs",
-    "bench:horizon": "node tests/horizon.mjs"
+    "bench:horizon": "node tests/horizon.mjs",
+    "study": "node tests/study.mjs && node scripts/study.mjs",
+    "test:study": "npm run build:core && node tests/study-page.mjs"
   },
   "repository": {
     "type": "git",

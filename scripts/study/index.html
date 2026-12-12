@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 지형 관찰실</title>
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell band">
+        <svg width="29" height="29" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+          <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--accent)" />
+        </svg>
+        <strong>ASTRA <span>ENGINE</span></strong>
+        <span class="section">지형 관찰실</span>
+        <span class="fill"></span>
+        <span id="release"></span>
+        <button id="credits">자료와 이용 조건</button>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="heading">
+        <div>
+          <small id="count"></small>
+          <h1 id="title" aria-live="polite"></h1>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="비교 방식">
+            <button id="only-a" title="A">A 기준</button>
+            <button id="split" title="D">분할</button>
+            <button id="only-b" title="B">B 적용</button>
+          </div>
+          <div class="seg" role="group" aria-label="주제 이동">
+            <button id="prev" aria-label="이전 주제" title="이전 주제">
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="m10 3-5 5 5 5" />
+              </svg>
+            </button>
+            <button id="next" aria-label="다음 주제" title="다음 주제">
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="pairing">
+        <article>
+          <div class="stage" id="stage">
+            <img id="after" alt="" />
+            <img id="before" alt="" />
+            <span class="badge" id="a">A</span>
+            <span class="badge" id="b">B</span>
+            <div id="seam" aria-hidden="true"><span>‹ &nbsp; ›</span></div>
+            <input
+              id="reveal"
+              aria-label="왼쪽 기준 화면이 차지하는 비율"
+              type="range"
+              min="0"
+              max="100"
+              value="43"
+            />
+          </div>
+          <div class="config">
+            <div>
+              <code id="key"></code> <span class="setting"><b id="off"></b> → <b id="on"></b></span>
+            </div>
+            <small id="lens"></small>
+          </div>
+          <p id="caption"></p>
+          <p id="math"></p>
+          <div class="tools">
+            <span id="path"></span><span class="fill"></span>
+            <button id="save-a">↓ A 월드</button>
+            <button id="save-b">↓ B 월드</button>
+          </div>
+          <div class="command" title="텍스트를 복사해서 빌드한 저장소에서 실행할 수 있습니다">
+            <code id="command"></code>
+          </div>
+        </article>
+        <aside>
+          <div class="top"><span>참고 사진</span><small id="serial"></small></div>
+          <button id="zoom" aria-label="사진 크게 보기">
+            <img id="photo" alt="" /><span aria-hidden="true">↗</span>
+          </button>
+          <p id="author"></p>
+          <div class="sources">
+            <a id="original" target="_blank" rel="noopener noreferrer">원본 페이지 ↗</a
+            ><a id="license" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <p class="hint">
+            엔진 화면 위에서 분할선을 끌어 차이를 확인하세요. 참고 사진은 확대해서 전체 구도를 볼 수
+            있습니다.
+          </p>
+        </aside>
+      </div>
+      <nav aria-label="관찰 주제"></nav>
+      <footer>
+        <span id="device"></span><span>1–7 주제 선택 &nbsp;·&nbsp; A / D / B 비교 방식</span>
+      </footer>
+    </main>
+    <dialog id="large" aria-label="참고 사진 전체 보기">
+      <form method="dialog"><button aria-label="닫기">닫기 ×</button></form>
+      <img id="image" alt="" />
+      <p id="description"></p>
+    </dialog>
+    <dialog id="about" aria-label="자료와 이용 조건">
+      <form method="dialog"><button aria-label="닫기">닫기 ×</button></form>
+      <h2>자료와 이용 조건</h2>
+      <p>
+        이 문서의 A와 B는 Astra Engine에서 같은 카메라와 프레임을 사용해 캡처한 PNG입니다. 실시간 속도는
+        이 파일로 판단할 수 없습니다. 두 월드 문서를 각각 내려받고, 저장소에 복사한 다음 화면의 명령으로
+        열 수 있습니다. 독립 앱에서는 파일을 열고 표시된 프레임이나 북마크로 이동하세요.
+      </p>
+      <p>
+        Wikimedia Commons에서 받은 폭 960px JPEG를 변경 없이 내장했습니다. 각 사진에 원본 페이지, 저자와
+        개별 라이선스를 표시합니다. 엔진의 지형은 가공한 표고와 절차적 생성으로 구성됩니다. 사진과 정확한
+        지점, 계절, 카메라가 다를 수 있습니다.
+      </p>
+      <div id="authors"></div>
+      <pre id="notice"></pre>
+    </dialog>
+    <script type="application/json" id="content">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
