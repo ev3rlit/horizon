@@ -177,8 +177,9 @@ if (browser)
     await run(page, url)
   })
 else {
+  const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
   const app = await _electron.launch({
-    args: [process.argv.includes('--asar') ? 'artifacts/astra-engine-0.1.0.asar' : '.'],
+    args: [process.argv.includes('--asar') ? `artifacts/${name}-${version}.asar` : '.'],
   })
   try {
     const page = await app.firstWindow()

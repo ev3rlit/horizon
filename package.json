@@ -1,6 +1,6 @@
 {
   "name": "astra-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Data-driven cinematic desktop engine",
   "main": "desktop/main.cjs",
   "scripts": {

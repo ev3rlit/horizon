@@ -1,4 +1,4 @@
-# Astra Engine · v0.1
+# Astra Engine · v0.1.1
 
 데스크톱에서 자연환경과 대형 인공 구조물을 생성하고 카메라로 탐색하는 시네마틱 엔진입니다. **같은 런타임에서 JSON만 교체하면 지형, 구조물, 환경, 카메라 경로, 렌더링 설정이 함께 바뀝니다.** 에디터와 독립된 ESM 코어를 별도로 빌드할 수 있습니다.
 
@@ -8,6 +8,8 @@
 | 수면 반사와 안개를 지나 고리 안쪽으로 접근합니다. | 교량과 탑 사이로 하강한 뒤 계곡을 내려다봅니다. |
 
 두 이미지는 엔진이 직접 그린 0초 프레임입니다. 외부 모델이나 사전 렌더링한 배경을 사용하지 않습니다.
+
+v0.1.1에서는 월드 JSON을 저장해도 인스펙터와 카메라 편집을 유지합니다. 카메라·노출·안개만 바꿀 때는 기존 지형을 재사용합니다. [편집 충돌 처리](docs/worlds.ko.md#파일-작업과-인스펙터를-함께-쓸-때)와 [반복 편집 실험](docs/verification.ko.md#반복-편집-실험)에서 동작과 측정 방법을 확인할 수 있습니다.
 
 ## 시작하기
 
@@ -27,10 +29,10 @@ npm run build
 npm start
 ```
 
-소스 없이 실행할 때는 `npm run package`가 생성한 `artifacts/astra-engine-0.1.0.asar`를 내려받아 해당 폴더에서 다음 명령을 실행합니다. ASAR에는 데스크톱 코드와 두 월드가 들어 있고 Electron 본체는 별도로 설치합니다.
+소스 없이 실행할 때는 `npm run package`가 생성한 `artifacts/astra-engine-0.1.1.asar`를 내려받아 해당 폴더에서 다음 명령을 실행합니다. ASAR에는 데스크톱 코드와 두 월드가 들어 있고 Electron 본체는 별도로 설치합니다.
 
 ```sh
-npx --yes electron@45.7.0 ./astra-engine-0.1.0.asar
+npx --yes electron@45.7.0 ./astra-engine-0.1.1.asar
 ```
 
 Linux x86-64의 가상 디스플레이에서는 Electron의 소프트웨어 WebGL 2 대체 경로를 검증했습니다. WebGPU 검증은 별도 Chromium과 SwiftShader에서 진행했습니다. Windows와 macOS, 실제 하드웨어 GPU의 프레임 예산과 배포 서명은 아직 검증하지 않았습니다.
@@ -42,7 +44,7 @@ Linux x86-64의 가상 디스플레이에서는 Electron의 소프트웨어 WebG
 ```sh
 npm run dev:software
 npm run start:software
-npx --yes electron@45.7.0 --enable-unsafe-swiftshader ./astra-engine-0.1.0.asar
+npx --yes electron@45.7.0 --enable-unsafe-swiftshader ./astra-engine-0.1.1.asar
 ```
 
 세 명령은 각각 개발 빌드, 이미 빌드한 앱, ASAR 단독 실행에 대응합니다. Chromium의 `--enable-unsafe-swiftshader`는 CPU 렌더링을 허용하면서 보안 보장 수준을 낮춥니다. 신뢰할 수 없는 콘텐츠에 사용하지 마세요. 일반 실행에는 이 옵션을 적용하지 않습니다.
@@ -72,7 +74,7 @@ npm run sample
 
 [헤드리스 예제](examples/headless.mjs)는 코어만 빌드한 뒤 같은 Runtime에 두 월드를 로드하고 0초와 8초의 카메라, 태양 방향, 구조물 수를 출력합니다. Three.js나 Electron을 초기화하지 않습니다.
 
-다른 프로젝트에서 코어만 사용하려면 `npm run package:core`로 `artifacts/astra-engine-0.1.0.tgz`를 생성합니다. [독립 패키지 사용법](docs/core.ko.md)에서 설치와 기본 예제를 확인할 수 있습니다. `npm run test:consumer`는 별도 임시 프로젝트에 패키지를 설치하고 런타임 의존성과 두 월드 실행을 검사합니다.
+다른 프로젝트에서 코어만 사용하려면 `npm run package:core`로 `artifacts/astra-engine-0.1.1.tgz`를 생성합니다. [독립 패키지 사용법](docs/core.ko.md)에서 설치와 기본 예제를 확인할 수 있습니다. `npm run test:consumer`는 별도 임시 프로젝트에 패키지를 설치하고 런타임 의존성과 두 월드 실행을 검사합니다.
 
 | 위치 | 책임 |
 |---|---|

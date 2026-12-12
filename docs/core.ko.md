@@ -3,7 +3,7 @@
 데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 패키지의 런타임 의존성은 Zod입니다.
 
 ```sh
-npm install ./astra-engine-0.1.0.tgz
+npm install ./astra-engine-0.1.1.tgz
 ```
 
 Node.js 24에서 다음 코드를 `survey.mjs`로 저장하고 `node survey.mjs`로 실행할 수 있습니다.
