@@ -1,3 +1,4 @@
+import { writeNotices } from './notices.mjs'
 import { createPackage, listPackage } from '@electron/asar'
 import { cp, readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -13,13 +14,7 @@ try {
   await writeFile(join(root, 'package.json'), JSON.stringify({ name, version, main, private: true }))
   for (const file of [main, 'desktop/preload.cjs', 'dist/index.html', 'dist/player.html', 'dist/assets'])
     await cp(file, join(root, file), { recursive: true })
-  const licenses = []
-  for (const dep of [...Object.keys(pkg.dependencies), 'scheduler']) {
-    const path = join('node_modules', dep)
-    const meta = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'))
-    licenses.push(dep + ' ' + meta.version + '\n' + (await readFile(join(path, 'LICENSE'), 'utf8')))
-  }
-  await writeFile(join(root, 'THIRD-PARTY-NOTICES.txt'), licenses.join('\n\n'))
+  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler'])
   await createPackage(root, out)
   assert.ok(listPackage(out).some((file) => file.endsWith('index.html')))
   console.log(out)

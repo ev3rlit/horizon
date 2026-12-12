@@ -40,7 +40,7 @@ await browserTest(
       if (m.type() === 'error' || /GPUValidationError|GL_INVALID|shader error/i.test(m.text()))
         errors.push(m.text().slice(0, 300))
     })
-    await page.goto(url + '/tests/bench.html')
+    await page.goto(url + '/tests/bench.html?world=01-boreal.json')
     const meta = await page.evaluate(
       async ({ gl, rebuild }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')

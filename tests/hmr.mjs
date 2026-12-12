@@ -57,13 +57,13 @@ await browserTest(
       server.watcher.emit('change', file)
     }
     const error = page.getByRole('alert')
-    await page.goto(url)
+    await page.goto(url + '?world=01-boreal.json')
     await error.waitFor()
     await page.evaluate(() => {
       window.keptCanvas = document.querySelector('canvas')
     })
     save(source)
-    await ready('Boreal Reach')
+    await ready('Rime Valley')
     await error.waitFor({ state: 'hidden' })
     await button('Next key').click()
     await page.locator('canvas').dispatchEvent('wheel', { deltaY: 100 })
@@ -75,7 +75,7 @@ await browserTest(
 
     save(null)
     await error.waitFor()
-    await ready('Boreal Reach')
+    await ready('Rime Valley')
     assert.equal(await slider('Sun elevation').inputValue(), '23')
     const changed = {
       ...source,

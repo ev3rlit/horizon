@@ -37,7 +37,7 @@ async function run(page, base, electron) {
       errors.push(m.text().slice(0, 300))
   })
   page.on('pageerror', (e) => errors.push(e.message))
-  if (base) await page.goto(base)
+  if (base) await page.goto(base + '?world=01-boreal.json')
   const button = (name) => page.getByRole('button', { name, exact: true })
   const ready = () => page.locator('.loading').waitFor({ state: 'hidden' })
   const selector = button('Select world')
@@ -179,7 +179,10 @@ if (browser)
 else {
   const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
   const app = await _electron.launch({
-    args: [process.argv.includes('--asar') ? `artifacts/${name}-${version}.asar` : '.'],
+    args: [
+      process.argv.includes('--asar') ? `artifacts/${name}-${version}.asar` : '.',
+      '--world=01-boreal.json',
+    ],
   })
   try {
     const page = await app.firstWindow()

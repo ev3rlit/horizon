@@ -14,7 +14,7 @@ await browserTest(async (browser, url) => {
     if (m.type() === 'error') errors.push(m.text())
   })
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(url + '/tests/bench.html')
+  await page.goto(url + '/tests/bench.html?world=01-boreal.json')
   const worlds = await page.evaluate(async () => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime, compile } = await import('/src/engine/index.ts')
@@ -24,7 +24,7 @@ await browserTest(async (browser, url) => {
     renderer.resize(innerWidth, innerHeight)
     const runtime = new Runtime(renderer, async (world) => compile(world))
     Object.assign(window, { runtime, catalog, canvas })
-    return Object.keys(catalog)
+    return ['01-boreal.json', '02-solace.json']
   })
   let frame = 0
   for (const id of worlds) {

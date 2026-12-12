@@ -28,17 +28,17 @@
         },
         "relief": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "maximum": 50000
         },
         "frequency": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "maximum": 50000
         },
         "valley": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "maximum": 50000
         },
         "rock": {
@@ -168,6 +168,10 @@
               {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+                  },
                   "kind": {
                     "type": "string",
                     "const": "viaduct"
@@ -202,7 +206,7 @@
                   },
                   "width": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   },
                   "spans": {
@@ -212,7 +216,7 @@
                   },
                   "pylon": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   }
                 },
@@ -228,6 +232,10 @@
               {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+                  },
                   "kind": {
                     "type": "string",
                     "const": "halo"
@@ -257,7 +265,7 @@
                   },
                   "radius": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   },
                   "yaw": {
@@ -272,7 +280,7 @@
                   },
                   "width": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   },
                   "segments": {
@@ -295,9 +303,45 @@
               {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+                  },
                   "kind": {
                     "type": "string",
                     "const": "spire"
+                  },
+                  "repeat": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 48
+                      },
+                      "spacing": {
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 50000
+                      },
+                      "heading": {
+                        "type": "number",
+                        "minimum": -360,
+                        "maximum": 360
+                      },
+                      "variation": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.75
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "spacing",
+                      "heading"
+                    ],
+                    "additionalProperties": false
                   },
                   "base": {
                     "type": "array",
@@ -324,12 +368,12 @@
                   },
                   "height": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   },
                   "width": {
                     "type": "number",
-                    "exclusiveMinimum": 0,
+                    "minimum": 0.01,
                     "maximum": 50000
                   },
                   "yaw": {
@@ -358,6 +402,73 @@
         "features"
       ],
       "additionalProperties": false
+    },
+    "rocks": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+          },
+          "center": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -16000,
+                "maximum": 16000
+              },
+              {
+                "type": "number",
+                "minimum": -16000,
+                "maximum": 16000
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8000
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4000
+          },
+          "size": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 200
+              },
+              {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 200
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "id",
+          "center",
+          "radius",
+          "count",
+          "size"
+        ],
+        "additionalProperties": false
+      }
     },
     "camera": {
       "minItems": 2,

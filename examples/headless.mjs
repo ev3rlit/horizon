@@ -14,6 +14,7 @@ const recorder = {
           sun,
           triangles,
           sections: data.sections.length,
+          rocks: data.rocks.length,
         })
       },
       dispose() {},
@@ -23,7 +24,7 @@ const recorder = {
   dispose() {},
 }
 const runtime = new Runtime(recorder, async (world) => compile(world))
-for (const file of ['01-boreal', '02-solace']) {
+for (const file of ['00-rime', '01-boreal', '02-solace']) {
   await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)
   runtime.draw()

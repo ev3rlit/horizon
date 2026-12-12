@@ -27,7 +27,12 @@ import type { Frame } from '../engine/time'
 type RGB = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
 
-export function shading(world: World, noise: T.Texture, light: T.DirectionalLight) {
+export function shading(
+  world: World,
+  noise: T.Texture,
+  light: T.DirectionalLight,
+  near?: T.DirectionalLight,
+) {
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
     haze = uniform(1),
@@ -45,7 +50,11 @@ export function shading(world: World, noise: T.Texture, light: T.DirectionalLigh
   const wind = vec2(drift, drift.mul(0.3))
   const shade = shadow(light)
   // The shadow output is scalar for opaque casters (Three r187).
-  const visibility = shade as unknown as Scalar
+  const fine = near ? shadow(near) : undefined
+  const coarse = shade as unknown as Scalar
+  const visibility = fine
+    ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
+    : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   function atmospheric(base: RGB) {
     const low = exp(max(p.y, 0).mul(-0.0037))
@@ -123,7 +132,31 @@ export function shading(world: World, noise: T.Texture, light: T.DirectionalLigh
     const crevices = smoothstep(0.19, 0.6, detail.r.add(grain.g.sub(0.5).mul(0.34)))
     const tint = crevices.mul(0.57).add(0.6).mul(slope.mul(0.45).add(0.65))
     const albedo = base.mul(strata).mul(breakup.mul(1.78).add(0.07)).mul(tint)
+    if (world.rocks?.length) {
+      const gravel = field(projected.mul(0.153))
+      const grit = field(projected.mul(0.657))
+      const near = smoothstep(20, 140, distance).oneMinus()
+      const tone = gravel.g.mul(0.43).add(grit.r.mul(0.88)).add(grit.b.mul(0.36)).add(0.17)
+      const micro = vec3(gravel.b.sub(0.5), grit.r.sub(0.5), grit.g.sub(0.5)).mul(0.4).mul(near)
+      return material(lighting(albedo.mul(mix(float(1), tone, near)), normalize(n.add(micro)), 0.033))
+    }
     return material(lighting(albedo, n, 0.042))
+  }
+  function stone() {
+    const grit = field(projected.mul(0.46))
+    const chips = field(projected.mul(0.17)).r
+    const patina = field(projected.mul(0.022)).r
+    const moss = smoothstep(0.38, 0.73, patina.add(chips.mul(0.2))).mul(smoothstep(0.2, 0.81, n.y))
+    const rock = mix(color(world.terrain.rock), color('#878469'), moss.mul(0.55))
+    const facets = smoothstep(0.28, 0.66, chips.add(grit.r.mul(0.27)))
+    const tint = facets
+      .mul(0.42)
+      .add(grit.g.mul(0.46))
+      .add(grit.b.mul(0.27))
+      .add(detail.r.mul(0.42))
+      .add(0.25)
+    const surface = normalize(n.add(vec3(chips.sub(0.5), grit.g.sub(0.5), grit.r.sub(0.5)).mul(0.63)))
+    return material(lighting(rock.mul(tint), surface, 0.045))
   }
   function metal(hex: string) {
     const plate = projected.mul(vec2(0.12, 0.035)).fract()
@@ -155,6 +188,7 @@ export function shading(world: World, noise: T.Texture, light: T.DirectionalLigh
     dome,
     land,
     metal,
+    stone,
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
@@ -167,6 +201,7 @@ export function shading(world: World, noise: T.Texture, light: T.DirectionalLigh
     dispose() {
       mirror?.dispose()
       shade.dispose()
+      fine?.dispose()
     },
   }
 }

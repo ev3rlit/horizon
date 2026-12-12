@@ -28,6 +28,7 @@
     "signal": "#ffcd6e",
     "features": [
       {
+        "id": "high-keep",
         "kind": "spire",
         "base": [-470, -50, 0],
         "height": 1150,
@@ -35,6 +36,7 @@
         "yaw": -33
       },
       {
+        "id": "tower",
         "kind": "spire",
         "base": [-830, -50, -220],
         "height": 820,
@@ -42,6 +44,7 @@
         "yaw": -33
       },
       {
+        "id": "inner",
         "kind": "spire",
         "base": [-270, -50, -1240],
         "height": 980,
@@ -49,34 +52,16 @@
         "yaw": -33
       },
       {
+        "id": "row",
         "kind": "spire",
         "base": [-65, -50, -2380],
-        "height": 870,
-        "width": 174,
-        "yaw": -33
+        "height": 1020,
+        "width": 152,
+        "yaw": -33,
+        "repeat": { "count": 7, "spacing": 1030, "heading": 10, "variation": 0.36 }
       },
       {
-        "kind": "spire",
-        "base": [105, -50, -3360],
-        "height": 790,
-        "width": 146,
-        "yaw": -33
-      },
-      {
-        "kind": "spire",
-        "base": [272, -50, -4300],
-        "height": 710,
-        "width": 119,
-        "yaw": -33
-      },
-      {
-        "kind": "spire",
-        "base": [385, -50, -5120],
-        "height": 680,
-        "width": 105,
-        "yaw": -33
-      },
-      {
+        "id": "overpass",
         "kind": "viaduct",
         "path": [
           [2100, 248, 1600],
@@ -93,35 +78,10 @@
     ]
   },
   "camera": [
-    {
-      "at": 0,
-      "eye": [60, 262, 1970],
-      "target": [-175, 448, -1200],
-      "fov": 53
-    },
-    {
-      "at": 8,
-      "eye": [-25, 95, 810],
-      "target": [-140, 210, -540],
-      "fov": 57
-    },
-    {
-      "at": 18,
-      "eye": [-130, 338, -340],
-      "target": [-223, 360, -1510],
-      "fov": 56
-    },
-    {
-      "at": 26,
-      "eye": [154, 821, -1930],
-      "target": [-87, 385, -3080],
-      "fov": 50
-    }
+    { "at": 0, "eye": [60, 262, 1970], "target": [-175, 448, -1200], "fov": 53 },
+    { "at": 8, "eye": [-25, 95, 810], "target": [-140, 210, -540], "fov": 57 },
+    { "at": 18, "eye": [-130, 338, -340], "target": [-223, 360, -1510], "fov": 56 },
+    { "at": 26, "eye": [154, 821, -1930], "target": [-87, 385, -3080], "fov": 50 }
   ],
-  "render": {
-    "terrainCells": 384,
-    "bloom": 0.18,
-    "exposure": 1,
-    "resolution": 1
-  }
+  "render": { "terrainCells": 384, "bloom": 0.18, "exposure": 1, "resolution": 1 }
 }

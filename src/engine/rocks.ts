@@ -1,0 +1,59 @@
+import type { World, Vec3 } from './world.js'
+import { hash, type terrainMesh } from './terrain.js'
+import { mix } from './time.js'
+
+type Terrain = ReturnType<typeof terrainMesh>
+export type Boulder = { id: string; center: Vec3; scale: Vec3; yaw: number; tilt: number }
+
+// Find a triangle on the non-uniform height grid. Use the exact same diagonal
+// as terrainMesh, including in coarse regions, instead of bilinear filtering.
+export function surfaceAt(mesh: Terrain, x: number, z: number) {
+  const p = mesh.positions
+  const row = Math.sqrt(p.length / 3)
+  function locate(coordinate: number, stride: number, axis: number) {
+    let lo = 0,
+      hi = row - 1
+    const at = (i: number) => p[i * stride + axis]
+    if (coordinate < at(lo) || coordinate > at(hi)) throw new RangeError('지형 범위를 벗어났습니다.')
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >>> 1
+      if (coordinate < at(mid)) hi = mid
+      else lo = mid
+    }
+    return [lo, (coordinate - at(lo)) / (at(hi) - at(lo))]
+  }
+  const [ix, u] = locate(x, 3, 0),
+    [iz, v] = locate(z, row * 3, 2)
+  const a = (iz * row + ix) * 3 + 1
+  const tl = p[a],
+    tr = p[a + 3],
+    bl = p[a + row * 3],
+    br = p[a + row * 3 + 3]
+  return u + v <= 1 ? tl + (tr - tl) * u + (bl - tl) * v : br + (bl - br) * (1 - u) + (tr - br) * (1 - v)
+}
+export function scatter(world: World, terrain: Terrain) {
+  const stones: Boulder[] = []
+  for (const field of world.rocks ?? []) {
+    let salt = world.seed
+    for (const c of field.id) salt = Math.imul(salt ^ c.charCodeAt(0), 16777619)
+    for (let i = 0; i < field.count; i++) {
+      const r = (lane: number) => hash(i, lane, salt)
+      const phi = 2 * Math.PI * r(0)
+      const distance = field.radius * Math.sqrt(r(1))
+      const x = field.center[0] + distance * Math.cos(phi)
+      const z = field.center[1] + distance * Math.sin(phi)
+      if (Math.max(Math.abs(x), Math.abs(z)) > 16000) continue
+      const y = surfaceAt(terrain, x, z)
+      const width = mix(field.size[0], field.size[1], r(2) ** 3.7)
+      const height = width * (0.35 + 0.63 * r(3))
+      stones.push({
+        id: field.id + '/' + i,
+        center: [x, y + height * 0.08, z],
+        scale: [width, height, width * (0.5 + 0.55 * r(4))],
+        yaw: r(5) * 2 * Math.PI,
+        tilt: r(6) * 0.81 - 0.405,
+      })
+    }
+  }
+  return stones
+}

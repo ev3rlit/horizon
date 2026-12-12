@@ -5,6 +5,8 @@ import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
+import { contactMap } from './contact'
+import { rockBatch } from './rocks'
 import { shading } from './shading'
 import { diagnostics, GpuTimer } from './diagnostics'
 import { sceneKey } from './scene-key'
@@ -93,7 +95,9 @@ export class ThreeRenderer implements Renderer {
     noise.needsUpdate = true
     const identity = sceneKey(world)
     const factory = makeMaterials
-    const materials = factory(world, noise, light)
+    const contact = world.rocks?.length ? contactMap() : undefined
+    if (contact) scene.add(contact.light, contact.light.target)
+    const materials = factory(world, noise, light, contact?.light)
     const terrain = new T.BufferGeometry()
     terrain.setAttribute('position', new T.BufferAttribute(data.terrain.positions, 3))
     terrain.setIndex(new T.BufferAttribute(data.terrain.indices, 1))
@@ -102,6 +106,7 @@ export class ThreeRenderer implements Renderer {
     land.material.shadowSide = T.DoubleSide
     land.castShadow = land.receiveShadow = true
     scene.add(land)
+    if (data.rocks.length) scene.add(rockBatch(data.rocks, materials.stone()))
     const dome = new T.Mesh(new T.SphereGeometry(43000, 48, 32), materials.dome())
     dome.renderOrder = 10
     scene.add(dome)
@@ -151,11 +156,14 @@ export class ThreeRenderer implements Renderer {
         camera.position.set(...pose.eye)
         camera.lookAt(...pose.target)
         dome.position.copy(camera.position)
-        if (!direction.equals(new T.Vector3(...frame.sun))) {
+        const changed =
+          direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]
+        if (changed) {
           direction.set(...frame.sun)
           light.position.copy(direction).multiplyScalar(15000)
           light.shadow.needsUpdate = true
         }
+        contact?.align(camera.position, direction, changed)
         materials.update(frame)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
@@ -188,6 +196,7 @@ export class ThreeRenderer implements Renderer {
         geometries.forEach((g) => g.dispose())
         materials.dispose()
         light.dispose()
+        contact?.light.dispose()
         noise.dispose()
         scene.clear()
       },

@@ -74,7 +74,7 @@ for (const w of worlds) {
   })
   test(w.name + ' generated sections have orthogonal right-handed axes', () => {
     const sections = generate(w.architecture.features, w.seed)
-    assert.ok(sections.length > 0)
+    assert.equal(sections.length > 0, w.architecture.features.length > 0)
     assert.deepEqual(generate(w.architecture.features, w.seed), sections)
     for (const { x, y, z } of sections) {
       close(x[0] * y[0] + x[1] * y[1] + x[2] * y[2], 0)

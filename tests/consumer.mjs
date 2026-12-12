@@ -14,7 +14,7 @@ try {
   npm('install', '--ignore-scripts', '--no-audit', '--no-fund', tarball)
   const tree = JSON.parse(npm('ls', '--json', '--all'))
   assert.deepEqual(Object.keys(tree.dependencies), [name])
-  assert.deepEqual(Object.keys(tree.dependencies[name].dependencies), ['zod'])
+  assert.deepEqual(Object.keys(tree.dependencies[name].dependencies).sort(), ['jsonc-parser', 'zod'])
   const guide = await readFile('docs/core.ko.md', 'utf8')
   const sample = guide.split('```js\n')[1].split('```')[0]
   await writeFile(join(root, 'survey.mjs'), sample)
@@ -25,7 +25,9 @@ try {
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
-  console.log('PASS isolated ESM consumer and two-world runtime with Zod as the only runtime dependency')
+  console.log(
+    'PASS isolated ESM consumer and headless runtime with only schema and JSON diagnostics dependencies',
+  )
 } finally {
   await rm(root, { recursive: true, force: true })
 }

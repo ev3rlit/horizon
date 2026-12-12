@@ -1,10 +1,18 @@
-import type { Feature, Vec3 } from './world.js'
+import { objectId, type Feature, type Vec3 } from './world.js'
 import { mix, rad } from './time.js'
 import { hash } from './terrain.js'
 
 type Finish = 'alloy' | 'trim' | 'signal'
 // Each rectangular section stores its center and three orthogonal full extents.
-export type Section = { center: Vec3; x: Vec3; y: Vec3; z: Vec3; finish: Finish }
+export type Section = {
+  id: string
+  generator: string
+  center: Vec3
+  x: Vec3
+  y: Vec3
+  z: Vec3
+  finish: Finish
+}
 const mul = (v: Vec3, a: number): Vec3 => [v[0] * a, v[1] * a, v[2] * a]
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const up: Vec3 = [0, 1, 0]
@@ -20,7 +28,7 @@ function basis(out: Section[], origin: Vec3, x: Vec3, y: Vec3, z: Vec3) {
   ) => {
     if (out.length >= 60000) throw new Error('World exceeds 60,000 architectural sections')
     const center = add(add(origin, mul(x, dx)), add(mul(y, dy), mul(z, dz)))
-    out.push({ center, x: mul(x, w), y: mul(y, h), z: mul(z, d), finish })
+    out.push({ id: '', generator: '', center, x: mul(x, w), y: mul(y, h), z: mul(z, d), finish })
   }
 }
 function point(path: Vec3[], u: number): Vec3 {
@@ -34,9 +42,25 @@ function point(path: Vec3[], u: number): Vec3 {
   ) as Vec3
 }
 
+// Keep placement identity separate from the order in a render batch.
+function* placements(features: Feature[], seed: number) {
+  for (const [index, f] of features.entries()) {
+    const generator = objectId(f, index)
+    if (f.kind === 'spire' && f.repeat) {
+      const { count, heading, spacing, variation } = f.repeat
+      const direction: Vec3 = [Math.sin(rad(heading)), 0, -Math.cos(rad(heading))]
+      for (let i = 0; i < count; i++) {
+        const base = add(f.base, mul(direction, i * spacing))
+        const height = f.height * (1 - variation * hash(i, 873, seed))
+        yield { generator, placement: i, f: { ...f, base, height } }
+      }
+    } else yield { generator, placement: 0, f }
+  }
+}
 export function generate(features: Feature[], seed: number) {
   const out: Section[] = []
-  for (const f of features) {
+  for (const { f, generator, placement } of placements(features, seed)) {
+    const first = out.length
     if (f.kind === 'viaduct') {
       const w = f.width
       for (let i = 0; i < f.spans; i++) {
@@ -44,7 +68,8 @@ export function generate(features: Feature[], seed: number) {
           b = point(f.path, (i + 1) / f.spans)
         const delta = add(b, mul(a, -1)),
           l = Math.hypot(...delta)
-        if (l < 0.01) throw new Error('Zero length viaduct span')
+        if (l < 0.01)
+          throw new Error('architecture.features.' + generator + '.path · Zero length viaduct span ' + i)
         const angle = Math.atan2(delta[0], delta[2])
         const x: Vec3 = [Math.cos(angle), 0, -Math.sin(angle)],
           z: Vec3 = [Math.sin(angle), 0, Math.cos(angle)]
@@ -170,6 +195,10 @@ export function generate(features: Feature[], seed: number) {
         if (j % 4 === 0)
           box(w * 0.618, h * (0.1 + j * 0.069), 0, 0.02 * w, h * 0.004, w * 0.47, 'signal')
       }
+    }
+    for (let i = first; i < out.length; i++) {
+      out[i].generator = generator
+      out[i].id = generator + '/' + placement + '/' + (i - first)
     }
   }
   return out

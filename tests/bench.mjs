@@ -34,7 +34,11 @@ await browserTest(async (browser, url) => {
         // One terrain and one box per section per view. Allow the sky dome and
         // the fullscreen passes, but reject re-rendering geometry for bloom.
         window.triangleLimit =
-          (w.water ? 2 : 1) * (output.terrain.indices.length / 3 + output.sections.length * 12 + 3200) +
+          (w.water ? 2 : 1) *
+            (output.terrain.indices.length / 3 +
+              output.sections.length * 12 +
+              output.rocks.length * 80 +
+              3200) +
           100
         return output
       })
@@ -60,6 +64,8 @@ await browserTest(async (browser, url) => {
     },
     { width, height, cells, dry, scale, bloom, gl: process.env.GL === '1' },
   )
+  if (process.env.WORLD) meta.worlds = meta.worlds.filter((id) => id.includes(process.env.WORLD))
+  assert.ok(meta.worlds.length, 'No matching world')
   console.log(meta)
   const results = []
   for (const id of meta.worlds) {

@@ -10,6 +10,7 @@ const empty: Geometry = {
   terrain: { positions: new Float32Array(), indices: new Uint32Array() },
   noise: new Uint8Array(),
   sections: [],
+  rocks: [],
 }
 function setup(compile: Compiler = async () => empty) {
   const events: string[] = []

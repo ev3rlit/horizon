@@ -11,10 +11,7 @@
     "high": "#b7d2de",
     "snowLine": 825
   },
-  "water": {
-    "level": 38,
-    "color": "#063644"
-  },
+  "water": { "level": 38, "color": "#063644" },
   "environment": {
     "zenith": "#103456",
     "horizon": "#92b1c4",
@@ -31,6 +28,7 @@
     "signal": "#ffab53",
     "features": [
       {
+        "id": "causeway",
         "kind": "viaduct",
         "path": [
           [-115, 168, 3100],
@@ -45,6 +43,7 @@
         "pylon": 154
       },
       {
+        "id": "corona",
         "kind": "halo",
         "center": [1180, 350, -1470],
         "radius": 1120,
@@ -54,6 +53,7 @@
         "segments": 132
       },
       {
+        "id": "east-guard",
         "kind": "spire",
         "base": [130, 0, -2130],
         "height": 470,
@@ -61,6 +61,7 @@
         "yaw": 25
       },
       {
+        "id": "west-guard",
         "kind": "spire",
         "base": [-95, 0, -2170],
         "height": 470,
@@ -70,35 +71,10 @@
     ]
   },
   "camera": [
-    {
-      "at": 0,
-      "eye": [-100, 394, 2340],
-      "target": [100, 196, -1300],
-      "fov": 51
-    },
-    {
-      "at": 9,
-      "eye": [-361, 265, 1160],
-      "target": [440, 360, -1750],
-      "fov": 50
-    },
-    {
-      "at": 19,
-      "eye": [-407, 146, -180],
-      "target": [1050, 518, -1920],
-      "fov": 58
-    },
-    {
-      "at": 30,
-      "eye": [380, 323, -1420],
-      "target": [1240, 830, -2340],
-      "fov": 64
-    }
+    { "at": 0, "eye": [-100, 394, 2340], "target": [100, 196, -1300], "fov": 51 },
+    { "at": 9, "eye": [-361, 265, 1160], "target": [440, 360, -1750], "fov": 50 },
+    { "at": 19, "eye": [-407, 146, -180], "target": [1050, 518, -1920], "fov": 58 },
+    { "at": 30, "eye": [380, 323, -1420], "target": [1240, 830, -2340], "fov": 64 }
   ],
-  "render": {
-    "terrainCells": 384,
-    "bloom": 0.18,
-    "exposure": 0.91,
-    "resolution": 1
-  }
+  "render": { "terrainCells": 384, "bloom": 0.18, "exposure": 0.91, "resolution": 1 }
 }

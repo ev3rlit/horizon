@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "Rime Valley",
+  "seed": 5637,
+  "terrain": {
+    "profile": "alpine",
+    "relief": 2200,
+    "frequency": 2200,
+    "valley": 1520,
+    "rock": "#42443d",
+    "high": "#d9edff",
+    "snowLine": 1160
+  },
+  "water": { "level": -6, "color": "#0c464b" },
+  "environment": {
+    "zenith": "#29425e",
+    "horizon": "#afc3c9",
+    "sun": "#ffda98",
+    "azimuth": -8,
+    "elevation": 15,
+    "haze": 0.74,
+    "clouds": 0.56,
+    "wind": 11
+  },
+  "rocks": [
+    { "id": "stones", "center": [-200, 1340], "radius": 150, "count": 870, "size": [0.3, 6.2] },
+    { "id": "ridge", "center": [-195, 1420], "radius": 66, "count": 310, "size": [0.14, 2.6] },
+    { "id": "scree", "center": [-242, 1290], "radius": 520, "count": 640, "size": [1, 30] },
+    { "id": "bank", "center": [348, 1130], "radius": 340, "count": 500, "size": [2, 60] }
+  ],
+  "architecture": { "alloy": "#30373a", "trim": "#566570", "signal": "#ffeecc", "features": [] },
+  "camera": [
+    { "at": 0, "eye": [-180, 19, 1460], "target": [-135, 240, -2100], "fov": 53 },
+    { "at": 8, "eye": [-66, 41, 1240], "target": [76, 288, -2090], "fov": 53 },
+    { "at": 18, "eye": [-145, 132, 506], "target": [240, 261, -1490], "fov": 54 },
+    { "at": 30, "eye": [185, 492, -1180], "target": [-524, 368, -3440], "fov": 59 }
+  ],
+  "render": { "bloom": 0.15, "terrainCells": 384, "exposure": 0.92, "resolution": 1 }
+}

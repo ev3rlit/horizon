@@ -12,7 +12,7 @@ Object.assign(doc.render, { terrainCells: 128, resolution: 0.5, bloom: 0 })
 const path = resolve(output, '추가 월드.json')
 await writeFile(path, JSON.stringify(doc))
 const app = await _electron.launch({
-  args: [`artifacts/${name}-${version}.asar`, '--player', '--world=01-boreal.json', '--frame=240'],
+  args: [`artifacts/${name}-${version}.asar`, '--player', '--world=00-rime.json', '--frame=240'],
 })
 try {
   const page = await app.firstWindow()
@@ -30,7 +30,7 @@ try {
     )
     assert.equal(await page.locator('#error').innerText(), '')
   }
-  await ready('Boreal Reach')
+  await ready('Rime Valley')
   const security = await app.evaluate(({ BrowserWindow }) => {
     const prefs = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences()
     return [prefs.sandbox, prefs.contextIsolation, prefs.nodeIntegration]
@@ -52,6 +52,8 @@ try {
   await hud.filter({ hasText: '#240' }).waitFor()
   console.log(await hud.innerText())
   await page.screenshot({ path: output + '/metrics.png' })
+  await page.keyboard.press('n')
+  await ready('Boreal Reach')
   await page.keyboard.press('n')
   await ready('Solace Basin')
   await page.keyboard.press('j')
@@ -78,7 +80,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, two worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, three worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()
