@@ -52,6 +52,7 @@ export function materialKey(world: World) {
     sun,
     zenith,
     horizon,
+    world.environment.skylight,
     waterKey(water),
     !!world.rocks?.length,
     !!world.meadows?.length,

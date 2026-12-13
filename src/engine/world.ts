@@ -160,6 +160,7 @@ export const worldSchema = z
         })
         .optional(),
       clouds: bounded(limits.clouds),
+      skylight: z.enum(['overcast', 'cumulus', 'veiled', 'sunset']).optional(),
       cloudBase: bounded(limits.cloudBase).optional(),
       wind: bounded(limits.wind),
     }),
@@ -298,6 +299,12 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
+    if (w.environment.skylight && w.terrain.profile !== 'tundra')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['environment', 'skylight'],
+        message: '상층운 선택은 툰드라 지형에서만 사용할 수 있습니다.',
+      })
     if (w.environment.cloudBase != null && w.terrain.profile !== 'tundra')
       ctx.addIssue({
         code: 'custom',

@@ -1,6 +1,6 @@
 {
   "name": "astra-engine",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Data-driven cinematic desktop engine",
   "main": "desktop/main.cjs",
   "scripts": {
@@ -81,7 +81,8 @@
     "bench:panorama": "node tests/panorama-filter.mjs",
     "bench:shore": "node tests/shore.mjs",
     "test:pigments": "npm run build:core && node tests/pigment-update.mjs",
-    "test:swatch": "node tests/swatch-desktop.mjs"
+    "test:swatch": "node tests/swatch-desktop.mjs",
+    "assets:sky": "node scripts/skylight.mjs"
   },
   "repository": {
     "type": "git",

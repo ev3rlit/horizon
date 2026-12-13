@@ -5,7 +5,7 @@ import { parseWorld, worldSchema } from '../src/engine/world'
 import { evaluate, Transport, FlyCamera, cameraAt } from '../src/engine/time'
 import { generate } from '../src/engine/architecture'
 import { decodeElevation } from '../src/engine/elevation'
-import { heightAt, noise, terrainMesh } from '../src/engine/terrain'
+import { heightSampler, noise, terrainMesh } from '../src/engine/terrain'
 import { setKey, timecode } from '../src/engine/shot'
 
 const worlds = readdirSync('worlds')
@@ -67,12 +67,16 @@ for (const w of worlds) {
     close(Math.hypot(...a.sun), 1)
     assert.equal(evaluate(w, -5).t, 0)
     assert.equal(evaluate(w, 5000).t, w.camera.at(-1)!.at)
+    // A walking shot has a standing operator's eye height. Keep the
+    // 3 m safety margin for the original aerial tracks.
+    const minimum = w.terrain.elevation?.trail ? 1.7 : 3
+    const height = heightSampler(w, grid)
     for (let t = 0; t <= w.camera.at(-1)!.at; t += 1 / 24) {
       const {
         eye: [x, y, z],
       } = cameraAt(w.camera, t)
       assert.ok(
-        y > Math.max(heightAt(w, x, z, 1, grid), w.water?.level ?? -Infinity) + 3,
+        y > Math.max(height(x, z, 1), w.water?.level ?? -Infinity) + minimum,
         'camera intersects ground at ' + t,
       )
     }

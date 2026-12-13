@@ -103,6 +103,14 @@ try {
     assert.ok(rocks > 0 && path.minimum.meters > 3)
     assert.equal(path.submerged, null)
   }
+  for (const id of ['06-skye', '07-wadi-rum']) {
+    const trial = check('node_modules/astra-engine/worlds/' + id + '.json', '--frame=408', '--json')
+    assert.equal(trial.status, 0, trial.stderr)
+    const { path, rocks, plants } = JSON.parse(trial.stdout)
+    assert.ok(rocks > 0 && plants > 0 && path.minimum.meters > 1.7)
+    assert.equal(path.submerged, null)
+    assert.equal(path.outside, null)
+  }
   const range = check(boreal, '--frame=900000')
   assert.equal(range.status, 1)
   assert.match(range.stderr, /프레임 번호/)

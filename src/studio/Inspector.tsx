@@ -211,6 +211,28 @@ function Environment({ s }: { s: Studio }) {
         </h3>
         <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
+        {w.terrain.profile === 'tundra' && w.render.passes?.volume === false && (
+          <label className="slider">
+            상층운
+            <select
+              aria-label="상층운"
+              value={e.skylight ?? ''}
+              onChange={(event) => {
+                const id = event.target.value as NonNullable<typeof e.skylight> | ''
+                s.change((doc) => {
+                  if (id) doc.environment.skylight = id
+                  else delete doc.environment.skylight
+                })
+              }}
+            >
+              <option value="">절차적 구름</option>
+              <option value="overcast">흐린 하늘</option>
+              <option value="cumulus">뭉게구름</option>
+              <option value="veiled">옅은 박무</option>
+              <option value="sunset">저녁 구름</option>
+            </select>
+          </label>
+        )}
         {w.terrain.profile === 'tundra' && (
           <Slider
             name="구름 밑면 높이"

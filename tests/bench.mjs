@@ -24,6 +24,7 @@ await browserTest(async (browser, url) => {
       const { Runtime } = await import('/src/engine/runtime.ts')
       const { generate } = await import('/src/host/worker.ts')
       const { waterGrid } = await import('/src/three/water-grid.ts')
+      const { coverCapacity } = await import('/src/engine/cover.ts')
       const { catalog } = await import('/src/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       const renderer = await ThreeRenderer.create(canvas, gl)
@@ -36,9 +37,14 @@ await browserTest(async (browser, url) => {
         // the fullscreen passes, but reject re-rendering geometry for bloom.
         window.triangleLimit =
           (w.water ? 2 : 1) *
-            (output.terrain.indices.length / 3 +
+            ((output.terrain.surround ?? output.terrain).indices.length / 3 +
               output.sections.length * 12 +
-              output.plants.length * 63 +
+              output.plants.reduce(
+                (total, tuft) =>
+                  total + (tuft.family === 'fescue' ? 13 : tuft.family === 'sedge' ? 54 : 63),
+                0,
+              ) +
+              coverCapacity(w) * 13 +
               output.rocks.reduce(
                 (total, { scale: [width] }) =>
                   total +

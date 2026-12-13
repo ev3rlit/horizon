@@ -408,7 +408,10 @@ export function shading(
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
-    ready: tundraLayer?.ready,
+    ready:
+      weather && 'ready' in weather && weather.ready
+        ? Promise.all([weather.ready, tundraLayer?.ready]).then(() => {})
+        : tundraLayer?.ready,
     setContacts: tundraLayer?.setContacts,
     update(frame: Frame, offset: T.Vector3) {
       palette.update(frame.pigments)

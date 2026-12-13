@@ -1,8 +1,21 @@
-# Astra Engine · v0.2.0
+# Astra Engine · v0.3.0
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [최신 빌드의 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [v0.2.0 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+
+## 산맥을 걸어 보는 두 월드
+
+[스카이섬의 초지](worlds/06-skye.json)와 [와디럼의 사암 산맥](worlds/07-wadi-rum.json)은 같은 코드로 재생합니다. 햇빛이 구름 사이로 내려오는 능선과 낮은 해를 따라 열리는 사구를 걸어 보세요.
+
+```bash
+npm ci
+npm run dev -- --world=06-skye.json --gate
+```
+
+Studio 상단에서 `07-wadi-rum.json`을 선택하면 재시작 없이 월드가 바뀝니다. `L`을 누른 뒤 `W/S`로 길을 따라 걸으며 마우스로 주변을 둘러보세요. `Shift+L`로 방향을 바꾸고 `A/D`로 벗어납니다. `M`에서 거리를 직접 고를 수 있습니다. `R`로 돌아와 `Space`를 누르면 34초 카메라 동선을 재생합니다.
+
+[산맥 제작과 렌더링](docs/ranges.ko.md) · [경로 및 광원 설정](docs/worlds.ko.md) · [상층운 출처](assets/sky/NOTICE.txt)
 
 ### [Krossá Highlands](worlds/03-krossa.json) · 0프레임
 
@@ -22,7 +35,7 @@
 
 `shelter` 북마크에서 설선을 그대로 둔 채 잔설의 분포를 조절해 보세요. 광물색과 비탈의 결은 지형에 고정되어 있어 카메라가 바뀌어도 같은 자리에 남습니다.
 
-세 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. 암석과 토양에는 [Poly Haven의 CC0 표면](assets/tundra/NOTICE.txt)을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
+세 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. 암석과 토양에는 [Poly Haven의 CC0 표면](assets/tundra/NOTICE.txt)을 가공해 사용합니다. Studio에서 [204장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
 
 [사진으로 구도 찾기](docs/finder.ko.md)에서는 명암과 색이 비슷한 시점을 고릅니다. [능선 맞추기](docs/ridge.ko.md)에서는 사진에 봉우리와 고개를 표시하고, 지형의 실제 윤곽을 따라 렌즈와 방향을 찾습니다. 고른 카메라는 월드 북마크로 저장할 수 있습니다.
 

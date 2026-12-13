@@ -13,6 +13,10 @@ const rim = 3
 const side = 2 * rim + 1
 export const coverRange = step * rim
 export const coverStride = 8
+const samplesAcross = (density: number) => Math.ceil(Math.sqrt(density) * step)
+export function coverCapacity({ groundCover }: Pick<World, 'groundCover'>) {
+  return groundCover ? (samplesAcross(groundCover.density) * side) ** 2 : 0
+}
 const wrap = (cell: number) => ((cell % side) + side) % side
 
 type Patch = {
@@ -33,7 +37,7 @@ export function groundCover(world: World, mesh: Ground) {
   const path = root && trailField(root)
   const water = world.water?.level ?? -Infinity
   const salt = world.seed ^ 0xd410ade5
-  const count = Math.ceil(Math.sqrt(density) * step)
+  const count = samplesAcross(density)
   const threshold = (density * step * step) / (count * count)
   const size = count * count * coverStride
   const tiles: Patch[] = Array.from({ length: side * side }, () => ({

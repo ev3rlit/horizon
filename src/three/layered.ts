@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import { color, exp, float, mix, pow, smoothstep, texture, uniform, vec2 } from 'three/tsl'
 import type { World } from '../engine/world'
 import { mistPath } from './mist'
+import { upperSky } from './sky-dome'
 
 type V3 = T.Node<'vec3'>
 type V2 = T.Node<'vec2'>
@@ -26,6 +27,7 @@ export function layeredWeather(
   const sky = color(world.environment.zenith),
     horizon = color(world.environment.horizon),
     solar = color(world.environment.sun)
+  const cap = upperSky(world)
   const deck = uniform(0),
     mist = uniform(new T.Vector3())
   const field = (uv: V2) => texture(noise, uv).r
@@ -54,6 +56,7 @@ export function layeredWeather(
     )
   }
   function dome() {
+    if (cap) return cap.dome(ray, sun, mu, wind, clouds, eye, deck)
     // Intersect two levels of a curved cloud deck. The rational form
     // 2h / (sin(e) + sqrt(sin(e)^2 + 2h/R)) stays finite at the horizon.
     const elevation = ray.y.max(0)
@@ -150,6 +153,9 @@ export function layeredWeather(
       mist.value.set(height, radius, density)
       deck.value = base
     },
-    dispose() {},
+    ready: cap?.ready,
+    dispose() {
+      cap?.dispose()
+    },
   }
 }

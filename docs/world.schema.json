@@ -514,6 +514,15 @@
           "minimum": 0,
           "maximum": 1
         },
+        "skylight": {
+          "type": "string",
+          "enum": [
+            "overcast",
+            "cumulus",
+            "veiled",
+            "sunset"
+          ]
+        },
         "cloudBase": {
           "type": "number",
           "minimum": -500,

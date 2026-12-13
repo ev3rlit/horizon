@@ -1,0 +1,50 @@
+{
+  "overcast": {
+    "id": "overcast_soil_puresky",
+    "authors": {
+      "Jarod Guest": "Sky Edits",
+      "Sergej Majboroda": "Original"
+    },
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/overcast_soil_puresky_2k.hdr",
+    "sha256": "5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc",
+    "width": 2048,
+    "peakSine": 0.5695205193469471,
+    "packed": "ffeefbb274e807616bc973b21f59fb9b0a5a41ac400dc1c8669e17b86b37733d"
+  },
+  "cumulus": {
+    "id": "farm_field_puresky",
+    "authors": {
+      "Dimitrios Savva": "Photography",
+      "Jarod Guest": "Processing & Sky Edits"
+    },
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/farm_field_puresky_2k.hdr",
+    "sha256": "51c732607a26aec353a418c4e2a2772257234a055be99b3716aff34a189c88d2",
+    "width": 2048,
+    "peakSine": 0.7602066816512024,
+    "packed": "27796e30e35a33cebbaa37cdc6a156cf91391e05a469d1d31a7b4cf7c22766e8"
+  },
+  "veiled": {
+    "id": "wasteland_clouds_puresky",
+    "authors": {
+      "Jarod Guest": "Sky Edits",
+      "Sergej Majboroda": "Original"
+    },
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/wasteland_clouds_puresky_2k.hdr",
+    "sha256": "c9be5b722797528f2deae5969d6af061e75fca912675bcb11d467de5eea427c6",
+    "width": 2048,
+    "peakSine": 0.13306052515713906,
+    "packed": "7471ffb09e189d7833728e92eecdf5b14af17afe33626c57f1e2c517161853e5"
+  },
+  "sunset": {
+    "id": "kloppenheim_06_puresky",
+    "authors": {
+      "Greg Zaal": "Original",
+      "Jarod Guest": "Sky edits"
+    },
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr",
+    "sha256": "99451201586489ef3288c97bfac2a2ac232a5491c51a1faf0ec8ea39f3ccd533",
+    "width": 2048,
+    "peakSine": 0.08121144680959244,
+    "packed": "3f647b95183a1735021f0d47cf6ebd3c18a198ecd9ce1db058c46af7fed720b1"
+  }
+}

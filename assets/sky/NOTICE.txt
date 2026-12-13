@@ -1,0 +1,9 @@
+Astra Engine · 상층운의 상대 복사휘도
+Poly Haven · Pure Skies · CC0 1.0 · https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+원본 HDR의 상반구에서 태양 방향을 맞추고 중앙 밝기로 정규화했습니다. 앱은 제곱근으로 압축한 상대 RGB와 각도 정보만 사용합니다.
+원본과 변환 결과의 SHA-256은 assets/sky/sources.json에 기록했습니다.
+overcast.jpg · overcast_soil_puresky · Jarod Guest, Sergej Majboroda · https://polyhaven.com/a/overcast_soil_puresky
+cumulus.jpg · farm_field_puresky · Dimitrios Savva, Jarod Guest · https://polyhaven.com/a/farm_field_puresky
+veiled.jpg · wasteland_clouds_puresky · Jarod Guest, Sergej Majboroda · https://polyhaven.com/a/wasteland_clouds_puresky
+sunset.jpg · kloppenheim_06_puresky · Greg Zaal, Jarod Guest · https://polyhaven.com/a/kloppenheim_06_puresky
