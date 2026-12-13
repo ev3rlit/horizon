@@ -1,0 +1,460 @@
+{
+  "options": {
+    "width": 960,
+    "height": 400,
+    "gl": false
+  },
+  "comparisons": [
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 382821
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.694892367902014
+      },
+      "hashes": [
+        "55278bb893cfc6a82129bf49c79ff894f52501825fcb0f7e85bfe2346e4bcd38",
+        "55278bb893cfc6a82129bf49c79ff894f52501825fcb0f7e85bfe2346e4bcd38"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 1,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 383001
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.662407675745506
+      },
+      "hashes": [
+        "2819cdaa88f05bb7d7264c834c560c725998187b3bf1d29e4bd36267f26ebe36",
+        "2819cdaa88f05bb7d7264c834c560c725998187b3bf1d29e4bd36267f26ebe36"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 408,
+      "full": {
+        "calls": 15,
+        "triangles": 845001
+      },
+      "cut": {
+        "calls": 15,
+        "triangles": 348471
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.214283062501245
+      },
+      "hashes": [
+        "3a075bb656b3fa6204c7dc6b9feafaa5b59baec61fe30776e348438292b93f4c",
+        "3a075bb656b3fa6204c7dc6b9feafaa5b59baec61fe30776e348438292b93f4c"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "reverse",
+      "at": 408,
+      "full": {
+        "calls": 18,
+        "triangles": 876415
+      },
+      "cut": {
+        "calls": 18,
+        "triangles": 417175
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 34.39139034520671
+      },
+      "hashes": [
+        "8400496c86af7f01b4a2a8ae7786ed0dc47a08ed1110f9a72d90ba9ae20aaf65",
+        "8400496c86af7f01b4a2a8ae7786ed0dc47a08ed1110f9a72d90ba9ae20aaf65"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 816,
+      "full": {
+        "calls": 11,
+        "triangles": 762537
+      },
+      "cut": {
+        "calls": 10,
+        "triangles": 257787
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 38.87849708131238
+      },
+      "hashes": [
+        "ff2b4ad307830486d1096c788c5a4517917324377c704cfabf47aa7ce837bcc7",
+        "ff2b4ad307830486d1096c788c5a4517917324377c704cfabf47aa7ce837bcc7"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "bookmark",
+      "at": 3,
+      "full": {
+        "calls": 17,
+        "triangles": 792021
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 383001
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.061748713973664
+      },
+      "hashes": [
+        "d733c2708000ad7eb91b5483ac50dfdf8fdd591687d9c325e645f6531e42630a",
+        "d733c2708000ad7eb91b5483ac50dfdf8fdd591687d9c325e645f6531e42630a"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "bookmark",
+      "at": 11,
+      "full": {
+        "calls": 18,
+        "triangles": 661915
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 342955
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.453995105530545
+      },
+      "hashes": [
+        "8b0f418a0f7a82e3d97563365b6fc273174345d785fa57cade19ffb02ffd56d5",
+        "8b0f418a0f7a82e3d97563365b6fc273174345d785fa57cade19ffb02ffd56d5"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 382821
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.694892367902014
+      },
+      "hashes": [
+        "55278bb893cfc6a82129bf49c79ff894f52501825fcb0f7e85bfe2346e4bcd38",
+        "55278bb893cfc6a82129bf49c79ff894f52501825fcb0f7e85bfe2346e4bcd38"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279516
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.892084272059435
+      },
+      "hashes": [
+        "8c4d44d406c01edf2a45fd59ad339df24a59bc1faeb04d31b9eebb6572ae74cd",
+        "8c4d44d406c01edf2a45fd59ad339df24a59bc1faeb04d31b9eebb6572ae74cd"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 1,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279398
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.89295155690231
+      },
+      "hashes": [
+        "6c655011da4e98e3abd6db8bfc4a65448e6282ee9f9c94e481a54023cf0e5956",
+        "6c655011da4e98e3abd6db8bfc4a65448e6282ee9f9c94e481a54023cf0e5956"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 408,
+      "full": {
+        "calls": 12,
+        "triangles": 272378
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267422
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 61.435824052739775
+      },
+      "hashes": [
+        "6848e6dcc118801d48e879946d4b214568f8d4fe6a92bf0a80b54d941ff0d134",
+        "6848e6dcc118801d48e879946d4b214568f8d4fe6a92bf0a80b54d941ff0d134"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "reverse",
+      "at": 408,
+      "full": {
+        "calls": 14,
+        "triangles": 284118
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279457
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.046113538413785
+      },
+      "hashes": [
+        "d567869833fd83a5d258d6f67af17419e5d007e81d2380014c27f2d923b38470",
+        "d567869833fd83a5d258d6f67af17419e5d007e81d2380014c27f2d923b38470"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 816,
+      "full": {
+        "calls": 12,
+        "triangles": 270549
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267481
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.89590838969218
+      },
+      "hashes": [
+        "b664104dcb92beba003f279d1ba15fec7c745dd4b244228c7e393f54e9f50c02",
+        "b664104dcb92beba003f279d1ba15fec7c745dd4b244228c7e393f54e9f50c02"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "bookmark",
+      "at": 3,
+      "full": {
+        "calls": 12,
+        "triangles": 270962
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267481
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.780149531419305
+      },
+      "hashes": [
+        "c809e89b56adfde25b073ebedebfe411e4758c21cf2d148e9aa741e05831dc8b",
+        "c809e89b56adfde25b073ebedebfe411e4758c21cf2d148e9aa741e05831dc8b"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "bookmark",
+      "at": 11,
+      "full": {
+        "calls": 14,
+        "triangles": 283528
+      },
+      "cut": {
+        "calls": 13,
+        "triangles": 278867
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.02386078198296
+      },
+      "hashes": [
+        "84884b3863f77ef3f065e37b7e4fb1e9a3fc8120df270bea8a45bc55bd2baa41",
+        "84884b3863f77ef3f065e37b7e4fb1e9a3fc8120df270bea8a45bc55bd2baa41"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279516
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.892084272059435
+      },
+      "hashes": [
+        "8c4d44d406c01edf2a45fd59ad339df24a59bc1faeb04d31b9eebb6572ae74cd",
+        "8c4d44d406c01edf2a45fd59ad339df24a59bc1faeb04d31b9eebb6572ae74cd"
+      ]
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "original": "d18fd5124a26aea9c94067ffab272ab05ed4497ad6fd521869b3efb7bf4a9030",
+  "probe": "9d01bbda329b99b92c9b035e9cd6d74b9ecc4f808f04f825073096f898cec605",
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  }
+}

@@ -84,7 +84,10 @@
     "test:swatch": "node tests/swatch-desktop.mjs",
     "assets:sky": "node scripts/skylight.mjs",
     "bench:contour": "npm run build:core && node tests/contour.mjs",
-    "bench:ranges": "node tests/profile.mjs --ranges && node scripts/profile-summary.mjs"
+    "bench:cover": "npm run build:core && tsx tests/cover-path.mjs",
+    "bench:ranges": "node tests/profile.mjs --ranges && node scripts/profile-summary.mjs --ranges",
+    "test:ranges": "node tests/range-desktop.mjs",
+    "test:range-cover": "node tests/range-cover.mjs"
   },
   "repository": {
     "type": "git",

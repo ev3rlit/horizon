@@ -71,10 +71,12 @@ await run('test:generation-edits', { ASTRA_EXECUTABLE: binary })
 await run('test:field', { ASTRA_EXECUTABLE: binary })
 await run('test:swatch', { ASTRA_EXECUTABLE: binary })
 await run('test:map', { ASTRA_EXECUTABLE: binary })
+await run('test:ranges', { ASTRA_EXECUTABLE: binary })
 if (native || software) {
   if (native) await run('smoke:gpu')
   if (software) await run('test:loss')
   for (const step of [
+    'test:range-cover',
     'test:report',
     'atlas',
     'test:atlas',
@@ -94,7 +96,9 @@ if (native || software) {
 }
 if (native) {
   await run('profile', {
-    WORLDS: process.env.WORLDS ?? '00-rime,01-boreal,03-krossa,04-stokksnes,05-landmannalaugar',
+    WORLDS:
+      process.env.WORLDS ??
+      '00-rime,01-boreal,03-krossa,04-stokksnes,05-landmannalaugar,06-skye,07-wadi-rum',
     CASES:
       process.env.CASES ??
       'base,half,volume-off,air-off,shadows-off,instances-half,contact-off,reflection-off,shore-off,bloom-off,cells-192',

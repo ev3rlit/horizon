@@ -1,7 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-const output = process.env.OUT ?? 'artifacts/profile'
+const output =
+  process.env.OUT ??
+  (process.argv.includes('--ranges') ? 'artifacts/ranges-profile' : 'artifacts/profile')
 const { system, options, device, initMs, results } = JSON.parse(
   await readFile(join(output, 'results.json'), 'utf8'),
 )

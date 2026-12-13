@@ -1,0 +1,474 @@
+{
+  "options": {
+    "width": 960,
+    "height": 400,
+    "gl": true
+  },
+  "comparisons": [
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 382821
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.7049389590611
+      },
+      "hashes": [
+        "57d03be3c49188a8972c041fadc88eee11d7680cd7c33731f6576a0f2dbfaf32",
+        "57d03be3c49188a8972c041fadc88eee11d7680cd7c33731f6576a0f2dbfaf32"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 1,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 383001
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.66122329316488
+      },
+      "hashes": [
+        "78f01a64885de1086f4a7f8543f7665b19154f2cba6b08af194f52f290a75355",
+        "78f01a64885de1086f4a7f8543f7665b19154f2cba6b08af194f52f290a75355"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 408,
+      "full": {
+        "calls": 15,
+        "triangles": 845001
+      },
+      "cut": {
+        "calls": 15,
+        "triangles": 348471
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.33745898301114
+      },
+      "hashes": [
+        "9a3a464e29de3e736a6be359915f0d1f57cbe812e36b84839f260df7196334cc",
+        "9a3a464e29de3e736a6be359915f0d1f57cbe812e36b84839f260df7196334cc"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "reverse",
+      "at": 408,
+      "full": {
+        "calls": 18,
+        "triangles": 876415
+      },
+      "cut": {
+        "calls": 18,
+        "triangles": 417175
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 34.41342522462848
+      },
+      "hashes": [
+        "91cfe901825cf5e024ca68d9356667d04a248acbc0835327cb16541225abad61",
+        "91cfe901825cf5e024ca68d9356667d04a248acbc0835327cb16541225abad61"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 816,
+      "full": {
+        "calls": 11,
+        "triangles": 762537
+      },
+      "cut": {
+        "calls": 10,
+        "triangles": 257787
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 38.77110481568046
+      },
+      "hashes": [
+        "d1b91492b3ab2fe7e7f35ce70476b9b5211d3ed7e7842da9fb3c8763a9e3b9da",
+        "d1b91492b3ab2fe7e7f35ce70476b9b5211d3ed7e7842da9fb3c8763a9e3b9da"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "bookmark",
+      "at": 3,
+      "full": {
+        "calls": 17,
+        "triangles": 792021
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 383001
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.067541549228444
+      },
+      "hashes": [
+        "24c5dae032c9fc633dc67821268be3b02755c1c9cde762fa3a57a58f6d46a399",
+        "24c5dae032c9fc633dc67821268be3b02755c1c9cde762fa3a57a58f6d46a399"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "bookmark",
+      "at": 11,
+      "full": {
+        "calls": 18,
+        "triangles": 661915
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 342955
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.67455083158141
+      },
+      "hashes": [
+        "b126d46908669d6b537cf7bab3c40fc7b1542f18458d909930052288a8e4bde4",
+        "b126d46908669d6b537cf7bab3c40fc7b1542f18458d909930052288a8e4bde4"
+      ]
+    },
+    {
+      "scene": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 17,
+        "triangles": 840861
+      },
+      "cut": {
+        "calls": 17,
+        "triangles": 382821
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.7049389590611
+      },
+      "hashes": [
+        "57d03be3c49188a8972c041fadc88eee11d7680cd7c33731f6576a0f2dbfaf32",
+        "57d03be3c49188a8972c041fadc88eee11d7680cd7c33731f6576a0f2dbfaf32"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279516
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.926676778774784
+      },
+      "hashes": [
+        "c0bf39eba0fda71b7bf9c032a40c9ea1ea48003d62daf32db828817477b03fca",
+        "c0bf39eba0fda71b7bf9c032a40c9ea1ea48003d62daf32db828817477b03fca"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 1,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279398
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.92636602132572
+      },
+      "hashes": [
+        "ab0a4c91d8e9706e1eef2feb9a632236a04f2ddc48799e120172d9a81c2e0858",
+        "ab0a4c91d8e9706e1eef2feb9a632236a04f2ddc48799e120172d9a81c2e0858"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 408,
+      "full": {
+        "calls": 12,
+        "triangles": 272378
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267422
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 61.50989139379106
+      },
+      "hashes": [
+        "e2b9cb68d2cbb770a37681d894afe132663d0015ce225c159dcc04cf3c8d3114",
+        "e2b9cb68d2cbb770a37681d894afe132663d0015ce225c159dcc04cf3c8d3114"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "reverse",
+      "at": 408,
+      "full": {
+        "calls": 14,
+        "triangles": 284118
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279457
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.015949826541764
+      },
+      "hashes": [
+        "22a616f2231baee6554d60f5e4bce89fa49b013c3ed256bd45bdc1fef87c2e05",
+        "22a616f2231baee6554d60f5e4bce89fa49b013c3ed256bd45bdc1fef87c2e05"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 816,
+      "full": {
+        "calls": 12,
+        "triangles": 270549
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267481
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.91256921043385
+      },
+      "hashes": [
+        "093c7f31f8b86b3b153e059cce3c4e5c56239d4f38e8856285f869fd6fce039e",
+        "093c7f31f8b86b3b153e059cce3c4e5c56239d4f38e8856285f869fd6fce039e"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "bookmark",
+      "at": 3,
+      "full": {
+        "calls": 12,
+        "triangles": 270962
+      },
+      "cut": {
+        "calls": 12,
+        "triangles": 267481
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.785708355858105
+      },
+      "hashes": [
+        "c21f662e8bd457d68ff68d4133d39575d5aa4084f7fb92e2f34fde829a29c3ca",
+        "c21f662e8bd457d68ff68d4133d39575d5aa4084f7fb92e2f34fde829a29c3ca"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "bookmark",
+      "at": 11,
+      "full": {
+        "calls": 14,
+        "triangles": 283528
+      },
+      "cut": {
+        "calls": 13,
+        "triangles": 278867
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.117328294433925
+      },
+      "hashes": [
+        "e2c705c3d77be0e17da25965a8c834fc84d789a6359c97343e9902b45c683111",
+        "e2c705c3d77be0e17da25965a8c834fc84d789a6359c97343e9902b45c683111"
+      ]
+    },
+    {
+      "scene": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "view": "frame",
+      "at": 0,
+      "full": {
+        "calls": 14,
+        "triangles": 284236
+      },
+      "cut": {
+        "calls": 14,
+        "triangles": 279516
+      },
+      "difference": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.926676778774784
+      },
+      "hashes": [
+        "c0bf39eba0fda71b7bf9c032a40c9ea1ea48003d62daf32db828817477b03fca",
+        "c0bf39eba0fda71b7bf9c032a40c9ea1ea48003d62daf32db828817477b03fca"
+      ]
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "original": "d18fd5124a26aea9c94067ffab272ab05ed4497ad6fd521869b3efb7bf4a9030",
+  "probe": "9d01bbda329b99b92c9b035e9cd6d74b9ecc4f808f04f825073096f898cec605",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  }
+}

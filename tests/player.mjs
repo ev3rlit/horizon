@@ -94,13 +94,26 @@ try {
   await page.keyboard.press('n')
   await ready('Landmannalaugar')
   await page.screenshot({ path: output + '/highlands.png' })
+  for (const id of ['06-skye', '07-wadi-rum']) {
+    const range = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
+    await page.keyboard.press('n')
+    await ready(range.name)
+    await page.keyboard.press('l')
+    await hud.filter({ hasText: '지표 추적 1.70 m' }).waitFor()
+    await page.screenshot({ path: output + '/' + id + '-walk.png' })
+    await page.keyboard.press('Shift+l')
+    await page.keyboard.press('f')
+    await page.waitForFunction(() => !document.querySelector('#hud').innerText.includes('지표 추적'))
+  }
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
     await page.evaluate(
       () =>
         performance
           .getEntriesByType('resource')
-          .filter(({ name }) => /FieldGuide|\/(?:lava|shore|river|fold)-\d\d/i.test(name)).length,
+          .filter(({ name }) =>
+            /FieldGuide|\/(?:lava|shore|river|fold|moor|wadi|crag|windward)-\d\d/i.test(name),
+          ).length,
     ),
     0,
   )
@@ -130,7 +143,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, six worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, eight worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()

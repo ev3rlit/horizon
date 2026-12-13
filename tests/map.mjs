@@ -175,7 +175,7 @@ const result = await desktop(
     assert.ok(await add.isDisabled())
     const extra = await span()
     assert.ok(extra < 2)
-    await map.locator('summary').click()
+    await map.locator('.map-list summary').click()
     const anchor = resolve(out, '두 번째 지점.json')
     await rm(anchor, { force: true })
     await app.evaluate(({ dialog }, file) => {
