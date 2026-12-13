@@ -67,6 +67,21 @@ g도 3차다. 구간의 양 끝과 그 안에서 도함수가 0이 되는 지점
 
 [촬영용 메시의 계산](measurements/v0.2.0/crossing-edge.json)에서 동쪽으로 늦게 회전하는 안은 가장 가까운 경계가 5.05 km까지 들어왔다. 동쪽으로 먼저 돌기 시작하면 7.96 km, 서쪽으로 돌아가면 19.23 km였다. 이 값들은 특정 시각과 방향에 보이는 **중앙 32 km 경계**까지의 거리다. 외곽 80 km 정사각형까지는 광선을 연장하지 않았다. 택한 경로는 동쪽으로 일찍 돌아간다. 지나온 골짜기와 설산의 밝은 면이 한 화면에 들어오도록 한 선택이다. 구름과 안개는 이음새가 눈에 띄는 정도를 바꾸므로 실제 프레임도 따로 확인한다.
 
+## 렌더 원점이 바뀌는 순간
+
+[좌표 정책](../src/engine/policy.ts)은 각 축의 카메라 좌표를 8,192 m로 나누고 가장 가까운 정수로 반올림해 원점을 정한다. 큰 수에서 가까운 두 위치를 단정밀도로 뺄 때 소실되는 유효 자릿수를 줄이려는 선택이다. CPU는 원래의 월드 좌표를 평가하고 그리기 직전에 공통 원점을 뺀다. 경계의 양쪽에서 새로 반올림한 결과가 달라지면 풍경이 튈 수 있다.
+
+통과 직전과 직후는 카메라가 초당 200 m 가까이 움직일 때도 있다. 이 두 프레임의 단순 차이로는 원점 변경의 영향을 분리하기 어렵다. [경계 검사](../tests/crossing-origin.mjs)는 두 프레임 사이에서 경계에 도달하는 시각을 이분법으로 구한다. 그 시각과 눈 위치를 고정한 상태에서 이전 원점, 다음 원점, 이전 원점 순으로 렌더링한다. 원점을 직접 지정하는 실험은 테스트가 열어 둔 렌더러에만 적용한다.
+
+| 직후 프레임 | 통과한 평면 | 시각 s | 직전과 직후 평균 절대 차이 | 고정 구도의 평균 절대 차이 | 4 이상인 픽셀 | 최대 차이 |
+|---:|---|---:|---:|---:|---:|---:|
+| 146 | Z = 4,096 m | 6.075 | 8.38 | 0.0093 | 115 | 23 |
+| 1,165 | X = 4,096 m | 48.517 | 9.45 | 0.0048 | 80 | 39 |
+| 1,327 | Z = −4,096 m | 55.257 | 9.22 | 0.0058 | 78 | 28 |
+| 2,401 | Z = −12,288 m | 100.038 | 13.83 | 0.0077 | 138 | 32 |
+
+[평균](measurements/v0.2.0/crossing-origins.json)은 Linux x64의 SwiftShader WebGL 2에서 1,920×800, 8비트 RGB 채널 전체로 구했다. [차이가 두드러진 픽셀 수](measurements/v0.2.0/crossing-seams.json)는 한 픽셀의 세 채널 중 하나라도 4 이상인 경우를 센 값이다. 최대 138개는 1,536,000개 중 약 0.009%다. 네 구도 모두 고정 구도의 채널 차이 p99는 0이었고 원점을 되돌렸을 때 최대 차이도 0이었다. 평균이 작더라도 특정 픽셀은 바뀐다. 시간적으로 이어지는 영상의 경계 전후도 함께 봐야 한다.
+
 ## 재현하기
 
 위 명령으로 빌드한 뒤 원본과 촬영용 경로를 새 파일로 만들려면 다음과 같이 실행한다. 파일이 이미 있으면 새 이름을 쓴다.
@@ -88,6 +103,7 @@ npx playwright install chromium
 npm run package:desktop
 node tests/crossing.mjs docs/references/worlds/crossing-detail.json docs/references/worlds/crossing.json
 node tests/crossing-origin.mjs docs/references/worlds/crossing-detail.json
+node tests/crossing-seams.mjs
 node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/flight --mp4
 node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/arrival --start=2880
 node tests/crossing-player.mjs

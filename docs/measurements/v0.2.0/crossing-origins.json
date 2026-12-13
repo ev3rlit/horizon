@@ -1,0 +1,304 @@
+{
+  "world": "a7a61f6b1e637d93bb1421bc8551453c5ca71b62431915d410ce2a3ed8dcdb19",
+  "width": 1920,
+  "height": 800,
+  "crossings": [
+    {
+      "axis": "Z",
+      "limit": 4096,
+      "frame": 146,
+      "seconds": 6.074690222682262,
+      "pose": {
+        "eye": [
+          8113.7705265805025,
+          573.2681091570064,
+          4096
+        ],
+        "target": [
+          7175.9851229964,
+          385.30219241748733,
+          2329.4899906278656
+        ],
+        "fov": 41.45638558803945
+      },
+      "previous": [
+        8192,
+        0,
+        8192
+      ],
+      "cell": [
+        8192,
+        0,
+        0
+      ],
+      "adjacent": {
+        "width": 1920,
+        "height": 800,
+        "mean": 8.376356770833333,
+        "p99": 99,
+        "max": 203,
+        "sigma": 50.446382508495965
+      },
+      "fixed": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0.009276475694444444,
+        "p99": 0,
+        "max": 23,
+        "sigma": 50.44906163610295
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.44906163610295
+      },
+      "original": [
+        "54deb27162ac63628c95962e12aa15b1001dbb066693cb569ef643f1e46c9b34",
+        "1a693883817a4ab1403ce787b20dfc1037f027245a43f46e6d8987b1a0383d85"
+      ],
+      "seam": [
+        "e218f1d413868b7b3d5015d80bb3cffe4966996c51cae29fc115344ad9de1a46",
+        "b17a75cc7ed92753b004bb90cf92e3f3180cd8e6b0a55d1df31df3af11faf218",
+        "e218f1d413868b7b3d5015d80bb3cffe4966996c51cae29fc115344ad9de1a46"
+      ]
+    },
+    {
+      "axis": "X",
+      "limit": 4096,
+      "frame": 1165,
+      "seconds": 48.516582090656016,
+      "pose": {
+        "eye": [
+          4096,
+          676.6233173685201,
+          -2862.982685190184
+        ],
+        "target": [
+          3472.903127884831,
+          96.95090757767284,
+          -4763.626607013554
+        ],
+        "fov": 46.0877074509278
+      },
+      "previous": [
+        8192,
+        0,
+        0
+      ],
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "adjacent": {
+        "width": 1920,
+        "height": 800,
+        "mean": 9.454289279513889,
+        "p99": 71,
+        "max": 185,
+        "sigma": 39.80547086733474
+      },
+      "fixed": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0.004817925347222222,
+        "p99": 0,
+        "max": 39,
+        "sigma": 39.7914196596195
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 39.7914196596195
+      },
+      "original": [
+        "0dae5ab8fbd94b18537bd1f69c2b6086fa9a0de8ca24af2c111238e950504bc0",
+        "960ea100e0930cdc2cfc48ba9877c1c7e15cde202673c1be85806e95ab88f90c"
+      ],
+      "seam": [
+        "2770e4f9e089127351ce942da3ed0d7721c96f0d3ec3886ba90651fc63722600",
+        "60ee45ed647556dc14bb620c580cfe4767dc8fa44f6aa87bcf793149e0764e64",
+        "2770e4f9e089127351ce942da3ed0d7721c96f0d3ec3886ba90651fc63722600"
+      ]
+    },
+    {
+      "axis": "Z",
+      "limit": -4096,
+      "frame": 1327,
+      "seconds": 55.256821848113006,
+      "pose": {
+        "eye": [
+          3384.1171213790826,
+          440.38863265957974,
+          -4096.000000000001
+        ],
+        "target": [
+          2797.8404867394183,
+          -37.818588033717866,
+          -6008.224460072068
+        ],
+        "fov": 47.809619817226526
+      },
+      "previous": [
+        0,
+        0,
+        0
+      ],
+      "cell": [
+        0,
+        0,
+        -8192
+      ],
+      "adjacent": {
+        "width": 1920,
+        "height": 800,
+        "mean": 9.219542100694444,
+        "p99": 62,
+        "max": 164,
+        "sigma": 37.21870591332718
+      },
+      "fixed": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0.005809678819444444,
+        "p99": 0,
+        "max": 28,
+        "sigma": 37.22302244153514
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 37.22302244153514
+      },
+      "original": [
+        "854bdc1c91f0c4d6f316a28d1ddb86b20bf6382de2e3321aa9702b3daa6aedf5",
+        "0a041b14c521da5768645516064be3a0400b69a56cfc4eac70307f0fe704e7be"
+      ],
+      "seam": [
+        "e829065622a5f712efc77ad10e9b044ea43d14dffc30e4063163d7b1bfe0f21a",
+        "94085f222ccc75a21b9277ae805e05da424767b11552cd73b98b02bebb2b3fee",
+        "e829065622a5f712efc77ad10e9b044ea43d14dffc30e4063163d7b1bfe0f21a"
+      ]
+    },
+    {
+      "axis": "Z",
+      "limit": -12288,
+      "frame": 2401,
+      "seconds": 100.03823115946398,
+      "pose": {
+        "eye": [
+          -1345.5362838223377,
+          1021.1100824878739,
+          -12288.000000000002
+        ],
+        "target": [
+          574.838135524563,
+          631.48882191739,
+          -11728.849291183826
+        ],
+        "fov": 44.010132532175085
+      },
+      "previous": [
+        0,
+        0,
+        -8192
+      ],
+      "cell": [
+        0,
+        0,
+        -16384
+      ],
+      "adjacent": {
+        "width": 1920,
+        "height": 800,
+        "mean": 13.830416232638889,
+        "p99": 137,
+        "max": 208,
+        "sigma": 52.839529383161356
+      },
+      "fixed": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0.007740668402777778,
+        "p99": 0,
+        "max": 32,
+        "sigma": 52.824054097007924
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.824054097007924
+      },
+      "original": [
+        "5db479edcf91d33b707aa4283800d77a3178fb82b57f09a987eff0bd0b77602c",
+        "daa74c294e7f9bc0549c89cac5f43c90ba6265751f43e114d1d703f3684f5fb9"
+      ],
+      "seam": [
+        "b7b87dd845cd892caa6022f6164a8f9dca8ddc95baa7b75a61a1a2b733f7f812",
+        "e60a67c9bb549337d827d1cba06c6fd8efeb39bb8dab526ca82f27e01027496b",
+        "b7b87dd845cd892caa6022f6164a8f9dca8ddc95baa7b75a61a1a2b733f7f812"
+      ]
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "original": "162642cd47d020a1bb33a6bb680604b231ac44f9dc0c6a7625a4b001016e102f",
+  "modified": "66e19d5f49508473ece4c7fc8ab579ebabae8589bb1ff427fb97b88b9bf62f30",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  }
+}

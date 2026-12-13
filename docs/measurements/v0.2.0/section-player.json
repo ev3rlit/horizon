@@ -50,8 +50,8 @@
       "mark": "물가 · 흰 꽃",
       "place": "krossa",
       "sha256": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
-      "png": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
-      "sigma": 68.61070787360862,
+      "png": "9dac2320f5242614b0877b8532eef6d87fd7993c4725772db6239f576dc23907",
+      "sigma": 68.61070798371146,
       "device": "WebGL 2 · 소프트웨어   정지"
     },
     {
@@ -386,8 +386,8 @@
       "mark": "물가 · 흰 꽃",
       "place": "krossa",
       "sha256": "f6dc857d795b920711b9a7ee9eb8bfdf276702155e94d575693aabe03ba2e661",
-      "png": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
-      "sigma": 68.61114309319305,
+      "png": "9a5b399cb1143247c22108c6078b3d8fd81e0e108a1858ff763ae479a6e9bac3",
+      "sigma": 68.61114320330576,
       "device": "WebGL 2 · 소프트웨어   정지"
     },
     {
@@ -625,5 +625,5 @@
       "device": "WebGL 2 · 소프트웨어   정지"
     }
   ],
-  "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757"
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
 }

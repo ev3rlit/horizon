@@ -1,10 +1,12 @@
 # Astra Engine v0.2.0 검증 기록
 
+최신 실행 파일로 확인한 [눈높이 경로](ground.ko.md), [원경 제어](surround.ko.md), [정밀 구간 편집](fit-terrain.ko.md)과 [렌더 원점 이동](crossing.ko.md#렌더-원점이-바뀌는-순간)은 각 실험에 별도로 기록했다. 이 문서에서는 초기 지형 구현과 캡처 수정을 비교할 때의 실제 측정값을 유지했다. 빌드마다 앱 해시와 설치 크기, 시간 측정값이 다를 수 있다.
+
 ## 무엇을 기준으로 보았나
 
 세 가지를 따로 확인했다. 사진에서 관찰한 특성을 월드 데이터로 바꿀 수 있는가. 촬영 지점을 바꾸면 전경에서 원경까지 같은 지형이 이어지는가. 제작 도구와 독립 재생기에서 같은 시각으로 돌아갈 수 있는가. 사진은 관찰 자료다. 아래 이미지 비교의 기준은 **지정한 월드를 실제 렌더링한 프레임**이다.
 
-**배포한 Linux x64 앱은 [소프트웨어 회귀 검사 26단계](measurements/v0.2.0/release/verification.json)를 모두 통과했다.** 첫 단계의 순수 로직 검사 112건을 포함한다. [스크립트](../scripts/verify.mjs)에 기록한 단계별 시간의 합은 1,444.0초였다. 추가 촬영과 별도 WebGPU 실험, 프로파일링은 별도로 측정했다.
+**캡처 수정 단계의 Linux x64 앱(`74ed18f`)은 [소프트웨어 회귀 검사 26단계](measurements/v0.2.0/release/verification.json)를 모두 통과했다.** 첫 단계의 순수 로직 검사 112건을 포함한다. [스크립트](../scripts/verify.mjs)에 기록한 단계별 시간의 합은 1,444.0초였다. 추가 촬영과 별도 WebGPU 실험, 프로파일링은 별도로 측정했다.
 
 [초기 엔진 v0.1.1](verification.ko.md)에서 쓰던 월드 세 곳을 유지했다. 이후 Krossá Highlands, Stokksnes, Landmannalaugar를 추가했다. [각 월드](../worlds)에서 시드와 경로, 조명, 렌즈, 표면 규칙을 읽는다. [최초 개발 명세](../Astra-Engine-Kickoff.ko.md)의 Apple Silicon 목표는 1,920×800에서 p95 33.3 ms 이내다. 이 문서의 VM 결과로 그 목표를 달성했는지 판단할 수 없다.
 
@@ -13,7 +15,7 @@
 | 항목 | 측정 조건 |
 |---|---|
 | 기준 빌드 | [8c60aa5](https://github.com/ev3rlit/horizon/commit/8c60aa5081c807006142b7195aaddbc7581fb271)를 깨끗한 디렉터리에 추출하고 `npm ci`로 설치. [편집기 수정](https://github.com/ev3rlit/horizon/commit/a4fd19d48796fe25624da612607236bffc69f7e3), [HMR 검사 갱신](https://github.com/ev3rlit/horizon/commit/d26e96db3aaac8373f5881589b95949aad1aa304)과 [구름 버퍼 분리](sky-views.ko.md)를 포함 |
-| 배포 빌드 | [74ed18f](https://github.com/ev3rlit/horizon/commit/74ed18fe181e157a9efb7ae3088cff7f21d262ce)를 같은 방법으로 별도 설치. [소프트웨어 WebGL 2의 PNG 읽기 수정](capture.ko.md) 및 [외부 월드](photo-worlds.ko.md)를 포함 |
+| 캡처 수정 빌드 | [74ed18f](https://github.com/ev3rlit/horizon/commit/74ed18fe181e157a9efb7ae3088cff7f21d262ce)를 같은 방법으로 별도 설치. [소프트웨어 WebGL 2의 PNG 읽기 수정](capture.ko.md) 및 [외부 월드](photo-worlds.ko.md)를 포함 |
 | 시스템 | Debian 13, Linux 6.18.64 x64, AMD EPYC 7763, 4 vCPU, cgroup 메모리 상한 16 GiB, 전원 모드 제어 불가 |
 | 도구 | Node.js 24.22.3, npm 11.19.1, TypeScript 7.0.2, Vite 8.4.2, React 19.3.1, Three.js r187. [버전과 라이선스](dependencies.ko.md) |
 | 독립 앱 | Electron 45.7.0, Chromium 156.0.8078.129, Xvfb 1,920×1,080, ANGLE SwiftShader WebGL 2 |
@@ -25,9 +27,9 @@
 
 별도의 [브라우저 검사](../tests/browser.mjs)에서는 WGSL과 WebGPU 코드 경로를 점검하기 위해 로컬 테스트에만 `SOFTWARE_GPU=1`, `TEST_SWIFTSHADER_WEBGPU=1`을 명시했다. 이때 Chromium의 실험용 `--enable-unsafe-webgpu`와 Vulkan SwiftShader를 사용한다. 제품과 `verify:software`, `verify:mac`, `verify:native`에는 이 옵션을 쓰지 않는다. 기본 지원 여부와 네이티브 GPU 성능은 실기에서 확인해야 한다.
 
-## 배포 빌드에서 다시 확인한 결과
+## 캡처 수정 빌드에서 다시 확인한 결과
 
-[기준 검사](measurements/v0.2.0/verification.json)도 26단계를 모두 통과했고 단계별 시간의 합은 1,402.1초였다. 이후 별도 월드에서 기준 PNG를 저장할 때 [장치가 끊기는 조건](capture.ko.md)을 발견했다. 기준 빌드와 배포 빌드 사이에 제품 코드는 `src/three`의 `renderer.ts`, `geometry.ts`, `diagnostics.ts` 세 파일만 바뀌었다. 아래 **배포 빌드** 항목과 [배포 측정 폴더](measurements/v0.2.0/release)를 따로 두고, 뒤에 나오는 개별 실험의 원래 측정값과 해시는 유지했다. [세 지형의 기준 측정](#세-지형의-기준-측정)과 조건별 비교는 기준 빌드로 수행했다.
+[기준 검사](measurements/v0.2.0/verification.json)도 26단계를 모두 통과했고 단계별 시간의 합은 1,402.1초였다. 이후 별도 월드에서 기준 PNG를 저장할 때 [장치가 끊기는 조건](capture.ko.md)을 발견했다. 기준 빌드와 캡처 수정 빌드 사이에 제품 코드는 `src/three`의 `renderer.ts`, `geometry.ts`, `diagnostics.ts` 세 파일만 바뀌었다. 아래 **캡처 수정 빌드** 항목과 [캡처 수정 단계의 측정 폴더](measurements/v0.2.0/release)를 따로 두고, 뒤에 나오는 개별 실험의 원래 측정값과 해시는 유지했다. [세 지형의 기준 측정](#세-지형의-기준-측정)과 조건별 비교는 기준 빌드로 수행했다.
 
 ### 앱과 출력
 
@@ -311,9 +313,9 @@ Krossá의 카메라는 처음에 해발 기준을 옮긴 월드의 Y = 5.85 m�
 
 ![세 지형의 24개 시각별 프레임 시간. 세로축은 같은 단위의 ms다.](measurements/v0.2.0/terrain-baseline/frames.svg)
 
-### 배포 빌드의 72개 시점을 다시 측정한 결과
+### 캡처 수정 빌드의 72개 시점을 다시 측정한 결과
 
-[PNG 저장 처리](capture.ko.md)를 바꾼 뒤 같은 장치에서 [배포 빌드의 원시 표본](measurements/v0.2.0/terrain-checkpoint/results.json)과 [요약](measurements/v0.2.0/terrain-checkpoint/summary.ko.md)을 다시 얻었다. 일반 프레임에서는 캡처용 읽기가 없다. 첫 장을 준비한 시간과 프레임 측정 구간을 분리했다. 장치 초기화는 55.0 ms였다. 기준 빌드와 같은 해상도, 시드, 렌즈와 경로를 사용하여 월드마다 여섯 프레임 예열 후 24개 시점을 측정했다.
+[PNG 저장 처리](capture.ko.md)를 바꾼 뒤 같은 장치에서 [캡처 수정 빌드의 원시 표본](measurements/v0.2.0/terrain-checkpoint/results.json)과 [요약](measurements/v0.2.0/terrain-checkpoint/summary.ko.md)을 다시 얻었다. 일반 프레임에서는 캡처용 읽기가 없다. 첫 장을 준비한 시간과 프레임 측정 구간을 분리했다. 장치 초기화는 55.0 ms였다. 기준 빌드와 같은 해상도, 시드, 렌즈와 경로를 사용하여 월드마다 여섯 프레임 예열 후 24개 시점을 측정했다.
 
 | 월드 | 총시간 p50 (ms) | 총시간 p95 (ms) | 평균 간격 (ms) | 평균 FPS | CPU 제출 p50 (ms) | 별도 GPU 쿼리 p50 (ms) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -321,11 +323,11 @@ Krossá의 카메라는 처음에 해발 기준을 옮긴 월드의 Y = 5.85 m�
 | Stokksnes | 7,689.0 | 10,513.2 | 8,300.29 | 0.120 | 3.6 | 7,694.15 |
 | Landmannalaugar | 4,781.1 | 5,629.1 | 4,916.10 | 0.203 | 2.5 | 4,632.28 |
 
-모든 시점에서 두 빌드의 드로우콜 수와 제출 삼각형 수가 각각 일치했다. 각 시점에서 `100 × (배포 빌드 시간 / 기준 빌드 시간 − 1)`을 구했다. 이 비율의 중앙값은 순서대로 +1.49%, +1.02%, −0.61%였다. 두 실행의 서로 다른 표본이 중앙값일 수 있어 위 두 표의 p50을 직접 나눈 값과 다르다. 예를 들어 고원의 개별 시점 변화는 −18.84%부터 +17.32%까지 분포했다. 두 빌드의 한 차례씩의 측정만으로 PNG 저장 방식이 일반 재생 속도를 바꿨다고 결론 내리기 어렵다.
+모든 시점에서 두 빌드의 드로우콜 수와 제출 삼각형 수가 각각 일치했다. 각 시점에서 `100 × (캡처 수정 빌드 시간 / 기준 빌드 시간 − 1)`을 구했다. 이 비율의 중앙값은 순서대로 +1.49%, +1.02%, −0.61%였다. 두 실행의 서로 다른 표본이 중앙값일 수 있어 위 두 표의 p50을 직접 나눈 값과 다르다. 예를 들어 고원의 개별 시점 변화는 −18.84%부터 +17.32%까지 분포했다. 두 빌드의 한 차례씩의 측정만으로 PNG 저장 방식이 일반 재생 속도를 바꿨다고 결론 내리기 어렵다.
 
 **세 경로 모두 이 VM에서 33.3 ms를 넘었다.** GPU 쿼리는 물리 GPU가 없는 소프트웨어 구현에서 얻은 별도 네 표본의 중앙값이다. 총시간에서 CPU 제출을 뺀 값과 구분한다. 실제 장비에서는 [Apple Silicon 검사](#apple-silicon에서-확인할-것)로 장치부터 확인한다.
 
-![배포 빌드의 24시점 프레임 시간. 같은 축에서 비교한 강둑과 해안의 근경, 유문암 고원](measurements/v0.2.0/terrain-checkpoint/frames.svg)
+![캡처 수정 빌드의 24시점 프레임 시간. 같은 축에서 비교한 강둑과 해안의 근경, 유문암 고원](measurements/v0.2.0/terrain-checkpoint/frames.svg)
 
 ### 강둑부터 상공까지 한 번에 한 조건씩 바꾸기
 

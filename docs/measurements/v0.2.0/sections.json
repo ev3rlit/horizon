@@ -1,6 +1,6 @@
 {
   "version": "0.2.0",
-  "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
   "steps": 400,
   "shots": [
     {
@@ -40,7 +40,7 @@
     {
       "id": "cottongrass",
       "world": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
-      "png": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+      "png": "9dac2320f5242614b0877b8532eef6d87fd7993c4725772db6239f576dc23907",
       "preview": "6dc53cd5fbf1806ddd9102c62766f5979869e893b270c7fd202577d342898436",
       "geometry": "901be729c1a1a934cf4542229de1e8441ac27e89183c92ae6a4d9ef6245b15cf",
       "clearance": 1.9645,
@@ -482,7 +482,7 @@
     {
       "id": "cottongrass-before",
       "world": "f6dc857d795b920711b9a7ee9eb8bfdf276702155e94d575693aabe03ba2e661",
-      "png": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
+      "png": "9a5b399cb1143247c22108c6078b3d8fd81e0e108a1858ff763ae479a6e9bac3",
       "preview": "e014dff7e7a7bc64bb982956ac35a4a7a955a4c98c8cb0f91b69ffeaef61713d",
       "geometry": "901be729c1a1a934cf4542229de1e8441ac27e89183c92ae6a4d9ef6245b15cf",
       "clearance": 1.9645,
@@ -820,5 +820,5 @@
       ]
     }
   ],
-  "html": "179981baa4fcaac8bc445d6de87fb726461589901fd567913b234381b4e8c09b"
+  "html": "5269851e17611a45986a704f897b9daa8855bafee556026ba4feee9a12e7712f"
 }

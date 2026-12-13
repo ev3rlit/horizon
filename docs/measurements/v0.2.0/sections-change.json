@@ -1,0 +1,154 @@
+{
+  "before": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+  "after": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+  "results": [
+    {
+      "name": "rainline",
+      "old": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+      "current": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619"
+    },
+    {
+      "name": "cottongrass",
+      "old": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+      "current": "9dac2320f5242614b0877b8532eef6d87fd7993c4725772db6239f576dc23907",
+      "diff": {
+        "count": 1,
+        "over3": 0,
+        "x0": 434,
+        "x1": 434,
+        "y0": 108,
+        "y1": 108,
+        "width": 1152,
+        "height": 480,
+        "mean": 6.028163580246913e-07,
+        "p99": 0,
+        "max": 1,
+        "sigma": 68.61070787360862
+      }
+    },
+    {
+      "name": "04-stokksnes",
+      "old": "355def10afa47bb8ece8207b54c3b19cc9d514c481888492217897b2c6f954a8",
+      "current": "355def10afa47bb8ece8207b54c3b19cc9d514c481888492217897b2c6f954a8"
+    },
+    {
+      "name": "05-landmannalaugar",
+      "old": "f1b041ca1545dadfeb9c38ee447ad29940aeb74d33598ec8c77fabb60e036b9b",
+      "current": "f1b041ca1545dadfeb9c38ee447ad29940aeb74d33598ec8c77fabb60e036b9b"
+    },
+    {
+      "name": "03-krossa",
+      "old": "ee90b4dba84796d62123ccb136a963fe363c7304529e41d8c8b140c044da5a9b",
+      "current": "ee90b4dba84796d62123ccb136a963fe363c7304529e41d8c8b140c044da5a9b"
+    },
+    {
+      "name": "cloudbreak",
+      "old": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a",
+      "current": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a"
+    },
+    {
+      "name": "cloudbreak-side",
+      "old": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "current": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1"
+    },
+    {
+      "name": "04-stokksnes-detail",
+      "old": "e771c5765f5dc85505de9e8e485a43a4911fca0390e0481849d23249fb9512ed",
+      "current": "e771c5765f5dc85505de9e8e485a43a4911fca0390e0481849d23249fb9512ed"
+    },
+    {
+      "name": "03-krossa-detail",
+      "old": "fb62a59b3f12e2498bf55d02177368852edc2b1c0aaeb0878850b62453c87ee1",
+      "current": "fb62a59b3f12e2498bf55d02177368852edc2b1c0aaeb0878850b62453c87ee1"
+    },
+    {
+      "name": "05-landmannalaugar-detail",
+      "old": "1cc06d6e5f3288c32e0cc38b993ae68f4ec8b37528c239fa8c73f84b6afcf206",
+      "current": "1cc06d6e5f3288c32e0cc38b993ae68f4ec8b37528c239fa8c73f84b6afcf206"
+    },
+    {
+      "name": "black-sand",
+      "old": "919030a46ed546c1688737d8e56a055a7e95f632cce35f739a79eb2ae63ddf99",
+      "current": "919030a46ed546c1688737d8e56a055a7e95f632cce35f739a79eb2ae63ddf99"
+    },
+    {
+      "name": "riverbank-light",
+      "old": "d52913929cdd47739fb77b2f78de30573d96ba4d84790e37ab53f8fd2bda7908",
+      "current": "d52913929cdd47739fb77b2f78de30573d96ba4d84790e37ab53f8fd2bda7908"
+    },
+    {
+      "name": "riverbank-autumn",
+      "old": "278d2b2df9450a08ec1f6bd88f9a4efe58b5cf371df6f51b26fb2ac606ad8c1d",
+      "current": "278d2b2df9450a08ec1f6bd88f9a4efe58b5cf371df6f51b26fb2ac606ad8c1d"
+    },
+    {
+      "name": "rainline-before",
+      "old": "0e2932f0658fc5f2edd5b50cc7e37efc33680c59a403ea2672a003fccd6443c0",
+      "current": "0e2932f0658fc5f2edd5b50cc7e37efc33680c59a403ea2672a003fccd6443c0"
+    },
+    {
+      "name": "cottongrass-before",
+      "old": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
+      "current": "9a5b399cb1143247c22108c6078b3d8fd81e0e108a1858ff763ae479a6e9bac3",
+      "diff": {
+        "count": 1,
+        "over3": 0,
+        "x0": 434,
+        "x1": 434,
+        "y0": 108,
+        "y1": 108,
+        "width": 1152,
+        "height": 480,
+        "mean": 6.028163580246913e-07,
+        "p99": 0,
+        "max": 1,
+        "sigma": 68.61114309319305
+      }
+    },
+    {
+      "name": "Astra-panorama-01",
+      "old": "5bb08d61eca4f852795118359a69d5344572f14fde3b8003bb02a8f47ed7f4e9",
+      "current": "5bb08d61eca4f852795118359a69d5344572f14fde3b8003bb02a8f47ed7f4e9"
+    },
+    {
+      "name": "Astra-panorama-02",
+      "old": "b46d04f238914a5e0c4323cb2cccdf394b2bc9d732c670bd77ecc211fdfae429",
+      "current": "b46d04f238914a5e0c4323cb2cccdf394b2bc9d732c670bd77ecc211fdfae429"
+    },
+    {
+      "name": "Astra-panorama-03",
+      "old": "274daab1f5d68997e44eb70366ff6064bf4fe8e4c7a64f4154ebbba3817fd35c",
+      "current": "274daab1f5d68997e44eb70366ff6064bf4fe8e4c7a64f4154ebbba3817fd35c"
+    },
+    {
+      "name": "Astra-panorama-04",
+      "old": "f48c1d8d63fbb64626c8bb58cc8ba6ad507447f58ddaa02a9b3a7987bf956d57",
+      "current": "f48c1d8d63fbb64626c8bb58cc8ba6ad507447f58ddaa02a9b3a7987bf956d57"
+    },
+    {
+      "name": "Astra-panorama-05",
+      "old": "7c30db2c9e39bb9f8248aef81da58315daa88b27e1a391c2f45717f7cd2206cc",
+      "current": "7c30db2c9e39bb9f8248aef81da58315daa88b27e1a391c2f45717f7cd2206cc"
+    },
+    {
+      "name": "Astra-03-krossa-095",
+      "old": "9871354ca7936c2f51c2f69616b25e91ca56ad8daf384ea4908a487bf7f9d711",
+      "current": "9871354ca7936c2f51c2f69616b25e91ca56ad8daf384ea4908a487bf7f9d711"
+    },
+    {
+      "name": "Astra-03-krossa-515",
+      "old": "7be84ecfba017c03058094bbb289a23831c3c1d83ee97a4449b7ad1f767ca889",
+      "current": "7be84ecfba017c03058094bbb289a23831c3c1d83ee97a4449b7ad1f767ca889"
+    },
+    {
+      "name": "Astra-04-stokksnes-287",
+      "old": "92bd17035b0d5b8cf876a05dbeb84c66b5bcd7d38f73acebaa6a2ec7cb23b7a8",
+      "current": "92bd17035b0d5b8cf876a05dbeb84c66b5bcd7d38f73acebaa6a2ec7cb23b7a8"
+    },
+    {
+      "name": "Astra-05-landmannalaugar-191",
+      "old": "3fd2905a11325e0deb4e7268090b60e43fd366eb3ab92b36f509bffecf72c18a",
+      "current": "3fd2905a11325e0deb4e7268090b60e43fd366eb3ab92b36f509bffecf72c18a"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "world": "a7a61f6b1e637d93bb1421bc8551453c5ca71b62431915d410ce2a3ed8dcdb19",
+  "seams": [
+    {
+      "frame": 146,
+      "pixels": 1536000,
+      "changed": 34785,
+      "atLeastFour": 115,
+      "atLeastSixteen": 9,
+      "peak": 23,
+      "position": [
+        500,
+        784
+      ]
+    },
+    {
+      "frame": 1165,
+      "pixels": 1536000,
+      "changed": 18668,
+      "atLeastFour": 80,
+      "atLeastSixteen": 2,
+      "peak": 39,
+      "position": [
+        159,
+        566
+      ]
+    },
+    {
+      "frame": 1327,
+      "pixels": 1536000,
+      "changed": 22130,
+      "atLeastFour": 78,
+      "atLeastSixteen": 1,
+      "peak": 28,
+      "position": [
+        419,
+        199
+      ]
+    },
+    {
+      "frame": 2401,
+      "pixels": 1536000,
+      "changed": 27861,
+      "atLeastFour": 138,
+      "atLeastSixteen": 11,
+      "peak": 32,
+      "position": [
+        556,
+        590
+      ]
+    }
+  ]
+}
