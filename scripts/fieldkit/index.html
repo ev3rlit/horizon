@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self' file:;media-src 'self' file:;connect-src 'none';base-uri 'none'"
+    />
+    <title>Astra Engine · 아이슬란드 지형 실습</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --amber: #ffc180;
+        --line: #343a3e;
+        --sub: #aeb7be;
+        --ink: #f5f5f1;
+        background: #101315;
+        color: var(--ink);
+        font:
+          15px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'Malgun Gothic',
+          'Noto Sans CJK KR',
+          sans-serif;
+        word-break: keep-all;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      button,
+      a {
+        color: inherit;
+        text-decoration: none;
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: none;
+        background: none;
+        padding: 0;
+      }
+      a:hover,
+      button:hover,
+      summary:hover {
+        color: var(--amber);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.7;
+      }
+      body {
+        width: min(94vw, 1512px);
+        margin: auto;
+      }
+      header,
+      nav,
+      .choice,
+      .actions,
+      .bar,
+      footer,
+      .strip,
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      header,
+      .top,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 690;
+        letter-spacing: 0.16em;
+        font-size: 14px;
+      }
+      .brand strong {
+        font-weight: 400;
+        color: var(--sub);
+      }
+      .brand small {
+        padding-left: 16px;
+        margin-left: 7px;
+        letter-spacing: 0;
+        font-size: 13px;
+        color: var(--sub);
+        font-weight: 500;
+        border-left: 1px solid var(--line);
+      }
+      svg {
+        width: 27px;
+        fill: currentColor;
+      }
+      nav {
+        font-size: 13px;
+        color: #c2c9ce;
+      }
+      .bar {
+        justify-content: space-between;
+        margin: 16px 0 14px;
+        gap: 10px;
+      }
+      h1 {
+        font-weight: 600;
+        font-size: clamp(19px, 2.2vw, 32px);
+        letter-spacing: -0.045em;
+      }
+      .choice {
+        gap: 7px;
+      }
+      .choice button {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 14px;
+        color: #bac6cb;
+      }
+      .choice button[aria-pressed='true'] {
+        color: var(--amber);
+        background: #302821;
+        border-color: #976b39;
+      }
+      figure {
+        background: #080909;
+        position: relative;
+        overflow: hidden;
+        border-radius: 7px;
+      }
+      figure img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 2.4;
+        object-fit: contain;
+      }
+      figure a:hover {
+        cursor: zoom-in;
+      }
+      #frame {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        background: #101416bf;
+        backdrop-filter: blur(9px);
+        padding: 7px 11px;
+        pointer-events: none;
+      }
+      .frameid {
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--amber);
+      }
+      .strip {
+        border-bottom: 1px solid var(--line);
+        padding: 18px 0 23px;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .strip p {
+        flex: 1;
+        min-width: 280px;
+        color: #d8dcdf;
+      }
+      .actions {
+        font-size: 13px;
+        gap: 10px;
+      }
+      .actions a,
+      .button {
+        border-radius: 5px;
+        padding: 7px 12px;
+        background: #22272b;
+        border: 1px solid #3f454a;
+        font-size: 13px;
+        display: inline-block;
+      }
+      .actions .start {
+        background: var(--amber);
+        color: #1b160f;
+        border-color: transparent;
+        font-weight: 650;
+      }
+      .actions .start:hover {
+        background: #ffd8a8;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+        margin: 20px 0 36px;
+      }
+      .grid a {
+        display: block;
+        background: #191e21;
+        border: 1px solid #31363a;
+        border-radius: 8px;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+        padding: 16px 18px;
+      }
+      .grid a:hover {
+        border-color: #96754e;
+        background: #202427;
+      }
+      .index {
+        color: var(--amber);
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        letter-spacing: 0.03em;
+      }
+      .grid span {
+        font-size: 17px;
+        float: right;
+        color: #aab3b9;
+      }
+      h2 {
+        font-size: clamp(20px, 2.5vw, 30px);
+        font-weight: 640;
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 17px;
+        margin: 7px 0 4px;
+      }
+      .grid p,
+      p.small,
+      footer,
+      .text {
+        color: var(--sub);
+        font-size: 14px;
+      }
+      .top {
+        margin: 0 0 14px;
+      }
+      .text {
+        margin: 8px 0 0;
+      }
+      section {
+        margin: 40px 0;
+      }
+      .split {
+        position: relative;
+        overflow: hidden;
+        --x: 51%;
+        background: black;
+        aspect-ratio: 2.4;
+        border-radius: 7px;
+      }
+      .split img,
+      .split input {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        object-fit: cover;
+      }
+      .split .left {
+        clip-path: inset(0 calc(100% - var(--x)) 0 0);
+      }
+      .split input {
+        cursor: ew-resize;
+        opacity: 0;
+        touch-action: none;
+      }
+      .split i {
+        width: 2px;
+        background: white;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--x);
+        box-shadow: 0 0 8px #1118;
+      }
+      .split i:after {
+        content: '‹  ›';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid #ffffff80;
+        background: #161616aa;
+        font-style: normal;
+        font-weight: 650;
+        font-size: 18px;
+        line-height: 34px;
+        width: 34px;
+        text-align: center;
+        border-radius: 100%;
+      }
+      .split:has(input:focus-visible) {
+        outline: 2px solid var(--amber);
+      }
+      .split b {
+        font-size: 12px;
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        padding: 4px 10px;
+        color: white;
+        background: #090b0db8;
+        border-radius: 4px;
+      }
+      .split b.r {
+        left: auto;
+        right: 12px;
+      }
+      .pair {
+        margin-top: 24px;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: var(--aspect, 1.5fr) minmax(0, 2.4fr);
+      }
+      .pair > div {
+        min-width: 0;
+      }
+      .pair a.view {
+        position: relative;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .pair img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 6px;
+      }
+      .pair a.view:hover img {
+        outline: 1px solid var(--amber);
+      }
+      .pair .pin {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 1px #101315,
+          inset 0 0 0 1px #101315;
+        transform: translate(-50%, -50%);
+      }
+      .pair h3 {
+        margin: 0;
+      }
+      .pair .strip {
+        margin: 0;
+        padding: 0;
+        align-items: center;
+      }
+      .pair .text {
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      .pair code {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .pair code:before {
+        content: '';
+        width: 14px;
+        height: 14px;
+        display: inline-block;
+        vertical-align: -2px;
+        background: var(--tone);
+        box-shadow: inset 0 0 0 1px #ffffff25;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .pair details {
+        grid-column: 1 / -1;
+        padding: 10px 0 14px;
+        margin: 0 0 12px;
+        border-top: 0;
+      }
+      .pair summary {
+        color: var(--amber);
+        font-size: 14px;
+        width: fit-content;
+      }
+      .audit {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        align-items: start;
+        margin-top: 14px;
+      }
+      .audit .strip {
+        margin-top: 10px;
+      }
+      .audit .text {
+        flex-basis: 215px;
+        min-width: 0;
+      }
+      .pair .audit .split img {
+        height: 100%;
+      }
+      .audit a {
+        display: block;
+      }
+      .scale {
+        display: flex;
+        margin-top: 10px;
+        color: var(--sub);
+        gap: 1px;
+        font:
+          12px ui-monospace,
+          monospace;
+        text-align: center;
+      }
+      .scale span {
+        flex: 1;
+        padding-top: 4px;
+        border-top: 8px solid var(--value);
+      }
+      details {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 18px 0;
+        color: #d4dae0;
+        margin: 25px 0;
+      }
+      summary {
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details li {
+        margin: 10px 0;
+      }
+      code,
+      kbd {
+        font:
+          13px/1.7 ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--amber);
+        overflow-wrap: anywhere;
+      }
+      kbd {
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid #ffffff40;
+      }
+      #clip {
+        display: block;
+        position: relative;
+        border-radius: 7px;
+        overflow: hidden;
+      }
+      #clip img {
+        width: 100%;
+        display: block;
+      }
+      #clip span {
+        background: #090f12cf;
+        color: #fff;
+        padding: 8px 12px;
+        font-size: 13px;
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        border-radius: 4px;
+        border: 1px solid #fff3;
+      }
+      #clip:hover span {
+        color: var(--amber);
+        border-color: var(--amber);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        gap: 12px;
+        padding: 20px 0 40px;
+      }
+      footer a {
+        margin-right: 16px;
+        font-size: 13px;
+      }
+      @media (max-width: 1090px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 720px) {
+        .pair {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+        body {
+          width: 92vw;
+        }
+        header {
+          padding: 12px 0;
+        }
+        .grid {
+          gap: 8px;
+          margin-top: 14px;
+        }
+        .grid a {
+          padding: 12px;
+        }
+        h3 {
+          font-size: 15px;
+        }
+        .grid p,
+        p.small,
+        footer,
+        .text,
+        .strip p {
+          font-size: 13px;
+        }
+        #frame {
+          bottom: 5px;
+          left: 5px;
+          font-size: 11px;
+          padding: 3px 7px;
+        }
+        .actions {
+          gap: 6px;
+        }
+        .actions a,
+        .button,
+        .choice button {
+          font-size: 12px;
+          padding: 5px 9px;
+        }
+        .choice {
+          gap: 6px;
+        }
+        .split b {
+          font-size: 10px;
+          top: 6px;
+          left: 6px;
+        }
+        .split b.r {
+          right: 6px;
+        }
+        .split i:after {
+          font-size: 13px;
+          width: 24px;
+          line-height: 24px;
+        }
+        nav {
+          gap: 12px;
+          font-size: 12px;
+        }
+        .brand small {
+          padding-left: 12px;
+          font-size: 12px;
+        }
+        section {
+          margin: 25px 0;
+        }
+        #frame .dim {
+          display: none;
+        }
+        ol {
+          padding-left: 19px;
+        }
+      }
+      @media (max-width: 520px) {
+        .strip .actions {
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          text-align: center;
+        }
+      }
+      @media (max-width: 370px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .brand small {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+          <path fill="#ffc180" d="m18 20 3.1 8.1-3.1 6.9-3.1-6.9Z" />
+        </svg>
+        ASTRA <strong>ENGINE</strong><small>지형 실습 · __VERSION__</small>
+      </div>
+      <nav>
+        <a href="#field">사진과 월드</a><a href="#swatch">색 비교</a><a href="#motion">카메라 이동</a
+        ><a href="#run">엔진에서 열기</a>
+      </nav>
+    </header>
+    <main>
+      <div class="bar">
+        <h1 id="name"></h1>
+        <div class="choice" role="group" aria-label="지역">
+          <button>강둑</button><button>검은 모래 해안</button><button>화산 고원</button>
+        </div>
+      </div>
+      <figure>
+        <a id="full" title="실제 엔진 PNG 열기"><img id="hero" alt="" /></a>
+        <div id="frame">
+          <span class="frameid"></span><span class="dim">2,592 × 1,080</span><span>32 × 32 km</span>
+        </div>
+      </figure>
+      <div class="strip">
+        <p id="tip"></p>
+        <div class="actions">
+          <a id="world" download>월드 JSON ↓</a
+          ><a id="detail" title="촬영 지도에서 찾은 6개 지점이 추가된 월드" download>시점 6개 추가본 ↓</a
+          ><a id="image" download>원본 PNG ↓</a><a id="sphere" class="start">360° 둘러보기 ↗</a>
+        </div>
+      </div>
+      <div class="grid">
+        <a id="photo"
+          ><span>↗</span>
+          <div class="index">01 &nbsp; 156장</div>
+          <h3>현장 사진</h3>
+          <p></p
+        ></a>
+        <a id="lesson"
+          ><span>↗</span>
+          <div class="index">02 &nbsp; 8가지 실험</div>
+          <h3>지형 관찰실</h3>
+          <p></p
+        ></a>
+        <a id="site"
+          ><span>↗</span>
+          <div class="index">03 &nbsp; 31개 구도</div>
+          <h3>촬영 지도</h3>
+          <p></p
+        ></a>
+        <a id="pano"
+          ><span>↗</span>
+          <div class="index">04 &nbsp; 5개 지점</div>
+          <h3>구면 카메라</h3>
+          <p></p
+        ></a>
+      </div>
+      <section id="field">
+        <h2>같은 계곡, 두 가지 날씨</h2>
+        <p class="text">
+          사진의 흰 원은 표본 중앙입니다. 그 주변 11×11픽셀의 평균색을 이끼에 섞었습니다. 사진을 눌러
+          출처를 확인하거나 오른쪽 렌더를 열어 가까운 돌과 먼 산의 색을 비교해 보세요.
+        </p>
+        <template id="comparison">
+          <article class="pair">
+            <div>
+              <a class="view original"><img alt="" /><i aria-hidden="true" class="pin"></i></a>
+              <a class="index ref"></a>
+              <p class="text byline"></p>
+            </div>
+            <div>
+              <a class="view render"><img alt="" /></a>
+              <div class="strip">
+                <h3></h3>
+                <div class="actions"><a class="download" download>월드 JSON ↓</a></div>
+              </div>
+              <p class="text">
+                <code class="sample"></code> → <code class="pigment"></code> · <span></span>
+              </p>
+            </div>
+            <details>
+              <summary>이끼색 한 가지만 바꾼 전후 비교</summary>
+              <div class="audit">
+                <div>
+                  <div class="split">
+                    <img class="after" loading="lazy" alt="사진 색을 섞은 화면" />
+                    <img class="left" loading="lazy" alt="원래 이끼색으로 그린 화면" />
+                    <b>원래 색</b><b class="r">사진 색 75%</b><i aria-hidden="true"></i>
+                    <input type="range" value="51" />
+                  </div>
+                  <div class="strip">
+                    <p class="text"><code class="source"></code> → <code class="result"></code></p>
+                    <div class="actions"><a class="before" download>적용 전 월드 ↓</a></div>
+                  </div>
+                  <p class="text">분할선을 움직이거나 방향키를 눌러 색 변화를 확인하세요.</p>
+                </div>
+                <div>
+                  <a class="diff"
+                    ><img loading="lazy" alt="픽셀별 최대 채널 차이를 밝기로 표시한 그림"
+                  /></a>
+                  <div class="scale" aria-label="RGB의 최대 차이와 회색 밝기의 관계"></div>
+                  <p class="text summary"></p>
+                  <p class="text">
+                    검은 곳은 같고 차이가 클수록 밝습니다. 작은 차이를 보려고 로그 눈금을 썼습니다.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </article>
+        </template>
+      </section>
+      <section id="swatch">
+        <div class="top">
+          <div>
+            <h2>여름빛과 가을빛 강둑</h2>
+            <p class="text">
+              분할선을 움직여 보세요. 햇빛, 시간, 구도는 그대로 두고 이끼의 밝은 부분에 쓰는 색만
+              바꿨습니다.
+            </p>
+          </div>
+          <div class="actions">
+            <a href="media/color-studio.png">Studio 화면 ↗</a
+            ><a href="worlds/riverbank-autumn.json" download>가을 강둑 JSON ↓</a>
+          </div>
+        </div>
+        <div class="split">
+          <img src="media/riverbank-autumn.png" loading="lazy" alt="적갈색 이끼를 적용한 강둑" />
+          <img
+            class="left"
+            src="media/riverbank-summer.png"
+            loading="lazy"
+            alt="초록 이끼의 원래 강둑"
+          /><b>원래 색</b><b class="r">사진 색 75%</b><i aria-hidden="true"></i
+          ><input type="range" value="51" aria-label="원래 이끼가 차지하는 비율" />
+        </div>
+        <p class="text">
+          <a href="pages/astra-terrain-atlas.ko.html#lava-01"><code>LAVA-01 ↗</code></a
+          >의 붉은 부분에서 최대 11×11픽셀을 선형 RGB로 평균했습니다. 재질의 밝기를 유지한 채 혼합한
+          결과는 <code>#8a884a → #aa7c51</code>입니다. 가을 강둑은 <code>view-1</code>에서 시작하세요.
+        </p>
+      </section>
+      <section id="direction">
+        <div class="top">
+          <div>
+            <h2>빛을 받는 사면 찾기</h2>
+            <p class="text">
+              같은 곳, 같은 시각입니다. 태양의 방위각과 고도만 바꿨습니다. 왼쪽 사면과 골짜기 너머의 빛을
+              따라가 보세요.
+            </p>
+          </div>
+          <div class="actions">
+            <a href="worlds/cloudbreak.json" download>238° · 20° JSON ↓</a>
+            <a href="worlds/cloudbreak-side.json" download>12° · 23° JSON ↓</a>
+          </div>
+        </div>
+        <div class="split">
+          <img
+            src="media/cloudbreak-side.png"
+            loading="lazy"
+            alt="방위각 12도와 고도 23도에서 그린 계곡"
+          />
+          <img
+            class="left"
+            src="media/cloudbreak.png"
+            loading="lazy"
+            alt="방위각 238도와 고도 20도에서 그린 계곡"
+          />
+          <b>238° · 20°</b><b class="r">12° · 23°</b><i aria-hidden="true"></i>
+          <input type="range" value="51" aria-label="방위각 238도 영상이 차지하는 비율" />
+        </div>
+        <p class="text">
+          두 구도에서 카메라 앞 5~30m 구간의 구름 투과율 추정치는 모두 약 75%입니다. 광선을 향한 경사면과
+          반대편에 생기는 그림자까지 보려면 실제 지형을 그려야 합니다.
+          <a href="pages/astra-terrain-atlas.ko.html#mist-08"><code>MIST-08 ↗</code></a
+          >에서 능선 앞으로 퍼지는 빛을 살펴보세요.
+        </p>
+      </section>
+      <section id="motion">
+        <div class="top">
+          <div>
+            <h2>강둑에서 능선까지</h2>
+            <p class="text">
+              16초 · 1,920 × 800 · 24 fps. 카메라가 움직일 때 가까운 지표와 먼 능선의 시차를 비교해
+              보세요.
+            </p>
+          </div>
+          <a class="button" id="motion-study" href="pages/astra-motion.ko.html">시차 관찰실 ↗</a>
+        </div>
+        <a id="clip" href="pages/astra-motion.ko.html"
+          ><img
+            loading="lazy"
+            src="media/motion-01.png"
+            alt="강둑에서 카메라와 거리가 다른 지표 세 곳을 추적한 화면"
+          /><span>▶ &nbsp; 카메라 경로 보기</span></a
+        >
+        <p class="text">
+          네 구간을 1~4로 고르고 방향키로 한 프레임씩 이동하세요. 관찰실에서 MP4 원본이나 현재 프레임을
+          북마크로 추가한 월드를 저장할 수 있습니다. 영상은 엔진이 지정된 시각을 한 프레임씩 그린
+          결과입니다. 실시간 성능은 별도로 측정합니다.
+        </p>
+      </section>
+      <details id="run" open>
+        <summary>Studio와 Player에서 구도 열기</summary>
+        <ol>
+          <li>
+            이 묶음은 오프라인 자료입니다. 모든 파일을 한 폴더에 풀고 <code>index.html</code>을 데스크톱
+            브라우저에서 여세요. <code>pages</code>의 다섯 문서에는 필요한 사진과 데이터가 내장되어
+            있습니다. 출처 링크를 열 때만 네트워크가 필요합니다.
+          </li>
+          <li>
+            엔진은 별도입니다. 독립 앱을 열거나 저장소에서 Node.js 24로 <code>npm ci</code>와
+            <code>npm run build</code>를 한 번 실행하세요. Studio 창에 <code>worlds</code> 안의 JSON을
+            끌어 놓고 촬영 시점을 고릅니다. <code>-detail</code>이 붙은 월드는 촬영 지도에서 찾은 6개
+            지점을 추가로 담고 있습니다.
+            <a href="worlds/riverbank-light.json" download>햇빛과 안개를 조정한 강둑</a>과
+            <a href="worlds/black-sand.json" download>해안에서 바꿔 본 지형</a>도 함께 열어 보세요.
+          </li>
+          <li>
+            선택한 지역의 기본 PNG를 다시 그리려면 자료 폴더를 저장소 루트에
+            <code>Astra-Terrain</code>이라는 이름으로 두고 아래 명령을 실행하세요. 같은 프레임을 호출해도
+            장치와 해상도가 다르면 픽셀에 차이가 생길 수 있습니다.<br /><code id="command"></code>
+          </li>
+          <li>
+            Studio에서 지표에 가까워지려면 <kbd>T</kbd>를 누르고 <kbd>M</kbd>으로 지도를 여세요.
+            <kbd>B</kbd>는 Studio에서 시점을 저장하고 Player에서 다음 시점으로 이동합니다. <kbd>P</kbd>로
+            현재 화면, <kbd>Shift</kbd> + <kbd>P</kbd>로 2,592 × 1,080 PNG를 저장합니다. 가을 강둑은
+            다음과 같이 불러옵니다.<br /><code
+              >npm run player -- --open=./Astra-Terrain/worlds/riverbank-autumn.json --bookmark=view-1
+              --gate</code
+            >
+          </li>
+          <li>
+            360° 화면에서 <kbd>S</kbd>로 새 방향을 저장할 수 있습니다. 내려받은 파일명과 북마크를 사용해
+            Studio나 Player에서 실행하면 실제 지형 속으로 이동할 수 있습니다.
+          </li>
+        </ol>
+      </details>
+    </main>
+    <footer>
+      <div>
+        <a href="NOTICE.txt">표고와 표면 출처</a><a href="CREDITS.txt">사진별 저자와 라이선스</a
+        ><a href="SHA256SUMS.txt">파일 검증값</a>
+      </div>
+      <span>ASTRA ENGINE &nbsp; / &nbsp; v__VERSION__</span>
+    </footer>
+    <script>
+      const scenes = [
+        [
+          '03-krossa',
+          'Krossá Highlands',
+          0,
+          '갈라진 물길 옆에서 돌 위의 이끼와 먼 산의 밝은 면을 번갈아 살펴보세요.',
+          'lava-01',
+          '사진의 이끼가 바위의 어느 면에서 자라는지 찾아보세요.',
+          'moss',
+          '피복을 바꿔도 젖은 바닥과 암반의 틈이 남는지 비교합니다.',
+          '1-1',
+          '강둑에서 시작해 강물 위와 새로운 능선 지점을 순회합니다.',
+          '01',
+          '강둑의 뒤편을 돌아보고 2번 지점에서 안개 위로 올라갑니다.',
+        ],
+        [
+          '04-stokksnes',
+          'Stokksnes',
+          0,
+          '마른 사초와 젖은 모래 사이에 남은 작은 웅덩이로 산맥의 크기를 가늠해 보세요.',
+          'shore-07',
+          '검은 모래 위에서 반짝이는 부분과 어두운 부분의 경계를 보세요.',
+          'shore',
+          'Z를 눌러 전경의 작은 웅덩이를 키우고 전이 깊이 6cm의 효과를 비교합니다.',
+          '2-1',
+          '사구 사이의 빛과 석호에 비친 절벽을 다른 방향에서 관찰합니다.',
+          '03',
+          '왼쪽 석호에서 수평선을 따라 시선을 옮겨 보세요.',
+        ],
+        [
+          '05-landmannalaugar',
+          'Landmannalaugar',
+          156,
+          '유문암 산등성이를 따라 시선을 옮겨 밝은 쪽과 그늘진 골의 잔설을 비교해 보세요.',
+          'fold-08',
+          '광물층의 색이 경사면과 만나는 각도를 관찰하세요.',
+          'layers',
+          '같은 구도에 암층을 입혀 두 능선의 무늬가 어떻게 이어지는지 봅니다.',
+          '3-2',
+          '갈색 사면에서 북쪽의 잔설로 시선을 옮기고 사진을 연결해 보세요.',
+          '04',
+          '정상에서 사방을 살핀 뒤 5번 지점에서 깊은 골을 내려다봅니다.',
+        ],
+      ]
+      const $ = (id) => document.getElementById(id)
+      const photos = '__SAMPLES__'
+      for (const {
+        id,
+        ref,
+        author,
+        license,
+        x,
+        y,
+        sample,
+        pigment,
+        amount,
+        preserve,
+        original,
+        stats,
+      } of photos) {
+        const copy = $('comparison').content.cloneNode(true)
+        const el = (s) => copy.querySelector(s)
+        const article = el('article')
+        const pic = el('.original img'),
+          pin = el('.pin')
+        article.id = id
+        const title = id === 'rainline' ? '비구름 아래 이끼밭' : '황새풀 습지'
+        el('h3').textContent = title
+        el('.download').href = 'worlds/' + id + '.json'
+        el('.download').setAttribute('aria-label', title + ' 월드 JSON')
+        el('.render').href = el('.render img').src = 'media/' + id + '.png'
+        el('.render img').alt = title + ' · Astra Engine으로 그린 첫 프레임'
+        el('.original').href = el('.ref').href = 'pages/astra-terrain-atlas.ko.html#' + ref
+        el('.ref').textContent = ref.toUpperCase() + ' · 사진과 출처 ↗'
+        el('.byline').textContent = author + ' · ' + license
+        pic.onload = () => {
+          article.style.setProperty('--aspect', pic.naturalWidth / pic.naturalHeight + 'fr')
+          pin.style.left = (100 * (x + 0.5)) / pic.naturalWidth + '%'
+          pin.style.top = (100 * (y + 0.5)) / pic.naturalHeight + '%'
+        }
+        pic.src = 'media/' + ref + '.jpg'
+        pic.alt = title + ' 참고 사진 · 표본 중심 (' + x + ', ' + y + ')'
+        for (const [name, color] of [
+          ['sample', sample],
+          ['pigment', pigment],
+          ['source', original],
+          ['result', pigment],
+        ]) {
+          const code = el('.' + name)
+          code.textContent = color
+          code.style.setProperty('--tone', color)
+        }
+        el('.text span').textContent =
+          '혼합 ' + amount + '% · 기존 밝기 유지 ' + (preserve ? '켬' : '끔') + ' · 24초'
+        el('summary').setAttribute('aria-label', title + ' · 이끼색 한 가지만 바꾼 전후 비교')
+        el('.before').href = 'worlds/' + id + '-before.json'
+        el('.before').setAttribute('aria-label', title + ' 색 적용 전 월드 JSON')
+        el('.left').src = 'media/' + id + '-before.png'
+        el('.after').src = 'media/' + id + '-after.png'
+        el('.diff').href = el('.diff img').src = 'media/' + id + '-changes.png'
+        el('input').setAttribute('aria-label', title + '의 원래 색이 차지하는 비율')
+        for (let i = 0; i <= 8; i++) {
+          const unit = document.createElement('span')
+          const grey = Math.round((i * 255) / 8)
+          unit.style.setProperty('--value', 'rgb(' + [grey, grey, grey].join(',') + ')')
+          unit.textContent = 2 ** i - 1
+          el('.scale').append(unit)
+        }
+        const percent = (100 * stats.atLeastFour) / (stats.width * stats.height)
+        el('.summary').textContent =
+          stats.width +
+          '×' +
+          stats.height +
+          ' · RGB 중 한 채널 이상에서 4 이상 차이 난 픽셀 ' +
+          percent.toFixed(2) +
+          '% · 최대 차이 ' +
+          stats.max
+        $('field').append(copy)
+      }
+      const buttons = Array.from(document.querySelectorAll('.choice button'))
+      function select(i) {
+        const [id, name, frame, tip, serial, ref, topic, lesson, point, site, sphere, pano] = scenes[i]
+        buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+        $('name').textContent = name
+        $('tip').textContent = tip
+        $('hero').alt = name + ' · #' + frame + ' · 엔진 캡처'
+        $('full').href = $('image').href = $('hero').src = 'media/' + id + '.png'
+        $('world').href = 'worlds/' + id + '.json'
+        $('detail').href = 'worlds/' + id + '-detail.json'
+        document.querySelector('.frameid').textContent =
+          '#' + String(frame).padStart(3, '0') + ' · 24 Hz'
+        function panel(link, path, s) {
+          $(link).href = 'pages/astra-' + path
+          $(link).querySelector('p').textContent = s
+        }
+        panel('photo', 'terrain-atlas.ko.html#' + serial, serial.toUpperCase() + ' · ' + ref)
+        panel('lesson', 'terrain-study.ko.html#' + topic, lesson)
+        panel('site', 'locations.ko.html#' + point, site)
+        panel('pano', 'panorama.ko.html#' + sphere, pano)
+        $('sphere').href = $('pano').href
+        $('clip').href = $('motion-study').href = 'pages/astra-motion.ko.html#' + [1, 3, 4][i]
+        const scene = ['01', '03', '04'][i]
+        $('clip').querySelector('img').src = 'media/motion-' + scene + '.png'
+        $('clip').querySelector('img').alt = name + '에서 카메라와 거리가 다른 지표 세 곳을 추적한 화면'
+        $('command').textContent =
+          'npm run player -- --open=./Astra-Terrain/worlds/' + id + '.json --frame=' + frame + ' --gate'
+      }
+      function restore() {
+        const i = scenes.findIndex((s) => '#' + s[0] === location.hash)
+        if (i >= 0) select(i)
+        else if (!location.hash || !$('hero').src) select(0)
+      }
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            select(i)
+            if (location.hash !== '#' + scenes[i][0]) location.hash = scenes[i][0]
+          }),
+      )
+      window.addEventListener('hashchange', restore)
+      restore()
+      for (const slider of document.querySelectorAll('.split input')) {
+        slider.oninput = () => slider.parentElement.style.setProperty('--x', slider.value + '%')
+      }
+    </script>
+  </body>
+</html>
