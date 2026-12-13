@@ -1,0 +1,430 @@
+{
+  "browser": "156.0.8078.79",
+  "options": {
+    "width": 960,
+    "height": 400,
+    "gl": false
+  },
+  "worlds": [
+    "00-rime",
+    "01-boreal",
+    "02-solace"
+  ],
+  "indices": [
+    0,
+    240,
+    480
+  ],
+  "devices": {
+    "standard": {
+      "api": "WebGPU",
+      "reversedDepth": false,
+      "name": "google swiftshader",
+      "software": true,
+      "fallback": true,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "bgra8unorm-storage",
+        "clip-distances",
+        "core-features-and-limits",
+        "depth-clip-control",
+        "depth32float-stencil8",
+        "float32-blendable",
+        "float32-filterable",
+        "indirect-first-instance",
+        "rg11b10ufloat-renderable",
+        "subgroups",
+        "texture-compression-astc",
+        "texture-compression-astc-sliced-3d",
+        "texture-compression-bc",
+        "texture-compression-bc-sliced-3d",
+        "texture-compression-etc2",
+        "timestamp-query"
+      ],
+      "samples": 4,
+      "webgpu": "사용 중",
+      "compute": true,
+      "dpr": 1
+    },
+    "reversed": {
+      "api": "WebGPU",
+      "reversedDepth": true,
+      "name": "google swiftshader",
+      "software": true,
+      "fallback": true,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "bgra8unorm-storage",
+        "clip-distances",
+        "core-features-and-limits",
+        "depth-clip-control",
+        "depth32float-stencil8",
+        "float32-blendable",
+        "float32-filterable",
+        "indirect-first-instance",
+        "rg11b10ufloat-renderable",
+        "subgroups",
+        "texture-compression-astc",
+        "texture-compression-astc-sliced-3d",
+        "texture-compression-bc",
+        "texture-compression-bc-sliced-3d",
+        "texture-compression-etc2",
+        "timestamp-query"
+      ],
+      "samples": 4,
+      "webgpu": "사용 중",
+      "compute": true,
+      "dpr": 1
+    },
+    "unadjusted": {
+      "api": "WebGPU",
+      "reversedDepth": true,
+      "name": "google swiftshader",
+      "software": true,
+      "fallback": true,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "bgra8unorm-storage",
+        "clip-distances",
+        "core-features-and-limits",
+        "depth-clip-control",
+        "depth32float-stencil8",
+        "float32-blendable",
+        "float32-filterable",
+        "indirect-first-instance",
+        "rg11b10ufloat-renderable",
+        "subgroups",
+        "texture-compression-astc",
+        "texture-compression-astc-sliced-3d",
+        "texture-compression-bc",
+        "texture-compression-bc-sliced-3d",
+        "texture-compression-etc2",
+        "timestamp-query"
+      ],
+      "samples": 4,
+      "webgpu": "사용 중",
+      "compute": true,
+      "dpr": 1
+    }
+  },
+  "frames": [
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.57480481830674
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 55.217634982996714
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.51615102032258
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.362522478342854
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.675043076518726
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.85112822348711
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 0,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.00429275675092
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 240,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.456607404167016
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 480,
+      "mode": "standard",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 47.9782413136678
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.004381944444444444,
+        "p99": 0,
+        "max": 39,
+        "sigma": 57.57480481830674
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.0011059027777777777,
+        "p99": 0,
+        "max": 16,
+        "sigma": 55.217634982996714
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.004196180555555555,
+        "p99": 0,
+        "max": 29,
+        "sigma": 48.51615102032258
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.008792534722222222,
+        "p99": 0,
+        "max": 155,
+        "sigma": 49.362522478342854
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.009862847222222223,
+        "p99": 0,
+        "max": 172,
+        "sigma": 50.675043076518726
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.004394097222222222,
+        "p99": 0,
+        "max": 170,
+        "sigma": 46.85112822348711
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 0,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.006361111111111111,
+        "p99": 0,
+        "max": 137,
+        "sigma": 43.00429275675092
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 240,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.001677951388888889,
+        "p99": 0,
+        "max": 132,
+        "sigma": 51.456607404167016
+      }
+    },
+    {
+      "id": "02-solace",
+      "frame": 480,
+      "mode": "reversed",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 0.004253472222222222,
+        "p99": 0,
+        "max": 127,
+        "sigma": 47.9782413136678
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 6.597223090277778,
+        "p99": 86,
+        "max": 175,
+        "sigma": 57.57480481830674
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 240,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 15.605342881944445,
+        "p99": 100,
+        "max": 161,
+        "sigma": 55.217634982996714
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 480,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 10.906465277777778,
+        "p99": 81,
+        "max": 117,
+        "sigma": 48.51615102032258
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 0,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 8.9703125,
+        "p99": 83,
+        "max": 155,
+        "sigma": 49.362522478342854
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 240,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 9.837181423611112,
+        "p99": 74,
+        "max": 182,
+        "sigma": 50.675043076518726
+      }
+    },
+    {
+      "id": "01-boreal",
+      "frame": 480,
+      "mode": "unadjusted",
+      "diff": {
+        "width": 960,
+        "height": 400,
+        "mean": 7.613037326388889,
+        "p99": 67,
+        "max": 194,
+        "sigma": 46.85112822348711
+      }
+    }
+  ]
+}

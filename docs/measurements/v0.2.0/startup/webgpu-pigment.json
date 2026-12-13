@@ -1,0 +1,302 @@
+{
+  "width": 960,
+  "height": 400,
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "results": [
+    {
+      "id": "03-krossa",
+      "frame": 0,
+      "initial": "aeb9cdcdc32113d053c5b327300b9636f7da2d08546f58f7560e75cb5eb0068e",
+      "steps": [
+        {
+          "key": "rock",
+          "color": "#814128",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 13,
+          "readbackMs": 6304,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 3.426534722222222,
+            "p99": 30,
+            "max": 79,
+            "sigma": 61.305629149746956
+          },
+          "sha256": "a2298d77dc39e529e3326393803d1a7e659163b53ddd9be29ae4d0e002669109"
+        },
+        {
+          "key": "high",
+          "color": "#408754",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 14.400000005960464,
+          "readbackMs": 6319.29999999702,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 2.6406901041666666,
+            "p99": 55,
+            "max": 93,
+            "sigma": 60.85339817028507
+          },
+          "sha256": "42c6eabf24109d8f7f1a5d680c727914cd34d3543fc0c68f3c24eadba267baa7"
+        },
+        {
+          "key": "water",
+          "color": "#317997",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 25.900000005960464,
+          "readbackMs": 6776,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 0.3859401041666667,
+            "p99": 15,
+            "max": 37,
+            "sigma": 61.2906415199366
+          },
+          "sha256": "de9335b26d114f7bbbe2e124c57f33f4b9a8b1949e7da915ebd05c2efa66efa1"
+        },
+        {
+          "key": "sediment",
+          "color": "#b5764a",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 18.100000008940697,
+          "readbackMs": 6838.5999999940395,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 0.3380902777777778,
+            "p99": 12,
+            "max": 41,
+            "sigma": 61.39468407819085
+          },
+          "sha256": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab"
+        }
+      ],
+      "reloaded": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab",
+      "repeated": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 61.382645908647085
+      }
+    },
+    {
+      "id": "04-stokksnes",
+      "frame": 0,
+      "initial": "7870b7d8ce43ee00fd6470d3a0ae85b0f14e5641765daade254eb247c3425993",
+      "steps": [
+        {
+          "key": "sand",
+          "color": "#905641",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 10.700000002980232,
+          "readbackMs": 5956.199999988079,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 9.3194921875,
+            "p99": 107,
+            "max": 128,
+            "sigma": 49.938554383556415
+          },
+          "sha256": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95"
+        }
+      ],
+      "reloaded": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95",
+      "repeated": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.2381781412118
+      }
+    },
+    {
+      "id": "05-landmannalaugar",
+      "frame": 156,
+      "initial": "2b35d57cf5e56a109229fb5f5fe98cb3c40c4bb78cea822cfb52196b893b468c",
+      "steps": [
+        {
+          "key": "oxide",
+          "color": "#764084",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 7.0999999940395355,
+          "readbackMs": 2626.800000011921,
+          "time": 6.5,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 1.3718463541666666,
+            "p99": 19,
+            "max": 41,
+            "sigma": 40.824613800412706
+          },
+          "sha256": "0fb10f43c2e58483e6a1a832fa09babb51b1eb097ccdbde24530cc5187f6774f"
+        },
+        {
+          "key": "tuff",
+          "color": "#d58948",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 3.5,
+          "readbackMs": 2625.7000000029802,
+          "time": 6.5,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 3.146098090277778,
+            "p99": 17,
+            "max": 28,
+            "sigma": 40.89395228005938
+          },
+          "sha256": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9"
+        }
+      ],
+      "reloaded": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9",
+      "repeated": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.99849205184848
+      }
+    },
+    {
+      "id": "00-rime",
+      "frame": 0,
+      "initial": "f6ff37c267048452b87b971544ca4f06d47ca5494a7c56524c98289d6198d60b",
+      "steps": [
+        {
+          "key": "rock",
+          "color": "#743326",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 2.5999999940395355,
+          "readbackMs": 1110.0999999940395,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 10.134953125,
+            "p99": 75,
+            "max": 85,
+            "sigma": 57.5734287088275
+          },
+          "sha256": "ab90fab1395d29ccc59bf074bf39d987443b0024da15e557ef7c2ff3bd915087"
+        },
+        {
+          "key": "high",
+          "color": "#93bebb",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 3.2000000029802322,
+          "readbackMs": 1095.2999999970198,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 0.5635954861111111,
+            "p99": 16,
+            "max": 48,
+            "sigma": 57.698940561979356
+          },
+          "sha256": "905f93d64fd7a46a23c4e83e220ab20c76d4a54167e7a9fe0bb0fd7104f378cf"
+        },
+        {
+          "key": "water",
+          "color": "#538566",
+          "live": true,
+          "stages": 0,
+          "compiles": 0,
+          "meshes": 0,
+          "submitMs": 7.0999999940395355,
+          "readbackMs": 1189.4000000059605,
+          "time": 0,
+          "delta": {
+            "width": 960,
+            "height": 400,
+            "mean": 3.121756076388889,
+            "p99": 45,
+            "max": 67,
+            "sigma": 57.38303990531642
+          },
+          "sha256": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca"
+        }
+      ],
+      "reloaded": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca",
+      "repeated": {
+        "width": 960,
+        "height": 400,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 57.77064084980547
+      }
+    }
+  ]
+}

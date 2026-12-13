@@ -1,0 +1,1604 @@
+{
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "entries": [
+    {
+      "name": "Krossá Highlands",
+      "text": "{\n  \"version\": 1,\n  \"name\": \"Krossá Highlands\",\n  \"seed\": 3311,\n  \"terrain\": {\n    \"profile\": \"tundra\",\n    \"elevation\": {\n      \"id\": \"krossa\",\n      \"focus\": [\n        -39,\n        60\n      ],\n      \"sampling\": \"adaptive\",\n      \"detailSites\": [\n        [\n          -3340,\n          39\n        ],\n        [\n          1113,\n          3088\n        ],\n        [\n          -8016,\n          -117\n        ],\n        [\n          742,\n          -9422\n        ],\n        [\n          -8238,\n          -2619\n        ],\n        [\n          8164,\n          4183\n        ]\n      ],\n      \"datum\": 226,\n      \"grade\": [\n        12,\n        0\n      ],\n      \"channelOffset\": -205,\n      \"channelDepth\": 6.3,\n      \"incision\": 27\n    },\n    \"cover\": 0.62,\n    \"wetness\": 0.65,\n    \"relief\": 1960,\n    \"frequency\": 510,\n    \"valley\": 550,\n    \"rock\": \"#4b4a46\",\n    \"high\": \"#8a884a\",\n    \"snowLine\": 685\n  },\n  \"water\": {\n    \"level\": 0,\n    \"color\": \"#22414a\",\n    \"ripples\": 1,\n    \"current\": {\n      \"heading\": 270,\n      \"speed\": 1.24\n    },\n    \"sediment\": {\n      \"color\": \"#669395\",\n      \"density\": 0.35\n    }\n  },\n  \"environment\": {\n    \"zenith\": \"#43586c\",\n    \"horizon\": \"#c2d3e0\",\n    \"sun\": \"#ffe9c7\",\n    \"azimuth\": 48,\n    \"elevation\": 17,\n    \"haze\": 1.12,\n    \"mist\": {\n      \"height\": 142,\n      \"radius\": 125,\n      \"density\": 1.03\n    },\n    \"clouds\": 0.9,\n    \"wind\": 8.2\n  },\n  \"architecture\": {\n    \"alloy\": \"#464548\",\n    \"trim\": \"#776a58\",\n    \"signal\": \"#ffc65f\",\n    \"features\": []\n  },\n  \"meadows\": [\n    {\n      \"id\": \"meadow\",\n      \"family\": \"sedge\",\n      \"center\": [\n        -39,\n        68\n      ],\n      \"radius\": 37,\n      \"count\": 14900,\n      \"height\": 0.329\n    },\n    {\n      \"id\": \"heath\",\n      \"family\": \"sedge\",\n      \"center\": [\n        -21,\n        85\n      ],\n      \"radius\": 71,\n      \"count\": 10530,\n      \"height\": 0.36\n    },\n    {\n      \"id\": \"tussock\",\n      \"family\": \"cotton\",\n      \"center\": [\n        -29,\n        60\n      ],\n      \"radius\": 32,\n      \"count\": 505,\n      \"height\": 0.54\n    },\n    {\n      \"id\": \"bank\",\n      \"family\": \"sedge\",\n      \"center\": [\n        -26,\n        51\n      ],\n      \"radius\": 21,\n      \"count\": 10700,\n      \"height\": 0.29\n    }\n  ],\n  \"rocks\": [\n    {\n      \"id\": \"foothill\",\n      \"center\": [\n        0,\n        69\n      ],\n      \"radius\": 107,\n      \"count\": 1200,\n      \"size\": [\n        0.24,\n        5.1\n      ]\n    },\n    {\n      \"id\": \"basalt\",\n      \"center\": [\n        -29,\n        65\n      ],\n      \"radius\": 46,\n      \"count\": 1720,\n      \"size\": [\n        0.18,\n        3.8\n      ]\n    },\n    {\n      \"id\": \"pebbles\",\n      \"center\": [\n        -59,\n        43\n      ],\n      \"radius\": 35,\n      \"count\": 2580,\n      \"size\": [\n        0.1,\n        0.68\n      ]\n    },\n    {\n      \"id\": \"scree\",\n      \"center\": [\n        149,\n        87\n      ],\n      \"radius\": 217,\n      \"count\": 860,\n      \"size\": [\n        0.9,\n        8.5\n      ]\n    },\n    {\n      \"id\": \"basin\",\n      \"center\": [\n        180,\n        -154\n      ],\n      \"radius\": 860,\n      \"count\": 1450,\n      \"size\": [\n        0.35,\n        6\n      ]\n    },\n    {\n      \"id\": \"moraine\",\n      \"center\": [\n        691,\n        -107\n      ],\n      \"radius\": 1250,\n      \"count\": 810,\n      \"size\": [\n        1.2,\n        16\n      ]\n    }\n  ],\n  \"camera\": [\n    {\n      \"eye\": [\n        -52,\n        5.85,\n        62\n      ],\n      \"target\": [\n        1510,\n        100,\n        -689\n      ],\n      \"fov\": 48,\n      \"at\": 0\n    },\n    {\n      \"eye\": [\n        -44,\n        5.96,\n        57\n      ],\n      \"target\": [\n        1517,\n        114,\n        -670\n      ],\n      \"fov\": 48,\n      \"at\": 4\n    },\n    {\n      \"eye\": [\n        -22,\n        9.5,\n        39\n      ],\n      \"target\": [\n        1550,\n        121,\n        -572\n      ],\n      \"fov\": 49,\n      \"at\": 9\n    },\n    {\n      \"eye\": [\n        11,\n        27,\n        1\n      ],\n      \"target\": [\n        1660,\n        116,\n        -438\n      ],\n      \"fov\": 51,\n      \"at\": 14\n    },\n    {\n      \"eye\": [\n        145,\n        74,\n        -123\n      ],\n      \"target\": [\n        1860,\n        132,\n        -355\n      ],\n      \"fov\": 47,\n      \"at\": 20\n    },\n    {\n      \"eye\": [\n        602,\n        193,\n        -225\n      ],\n      \"target\": [\n        2640,\n        166,\n        -154\n      ],\n      \"fov\": 47,\n      \"at\": 26\n    },\n    {\n      \"eye\": [\n        1011,\n        322,\n        -260\n      ],\n      \"target\": [\n        3542,\n        142,\n        -67\n      ],\n      \"fov\": 48,\n      \"at\": 30\n    }\n  ],\n  \"bookmarks\": [\n    {\n      \"eye\": [\n        -52,\n        5.85,\n        62\n      ],\n      \"target\": [\n        1510,\n        100,\n        -689\n      ],\n      \"fov\": 48,\n      \"id\": \"moss\",\n      \"label\": \"강가 · 이끼\",\n      \"reference\": \"lava-01\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        145,\n        74,\n        -123\n      ],\n      \"target\": [\n        1860,\n        132,\n        -355\n      ],\n      \"fov\": 47,\n      \"id\": \"braids\",\n      \"label\": \"물길 · 분기\",\n      \"reference\": \"river-01\",\n      \"frame\": 480\n    },\n    {\n      \"eye\": [\n        1011,\n        322,\n        -260\n      ],\n      \"target\": [\n        3542,\n        142,\n        -67\n      ],\n      \"fov\": 48,\n      \"id\": \"veil\",\n      \"label\": \"안개 · 설산\",\n      \"reference\": \"mist-01\",\n      \"frame\": 720\n    },\n    {\n      \"eye\": [\n        -3340,\n        105.03500897216804,\n        39\n      ],\n      \"target\": [\n        -5072.050807568877,\n        232.89401948414624,\n        1039.000000000001\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-1\",\n      \"label\": \"전망 1 · 240°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        1113,\n        800.111420898439,\n        3088\n      ],\n      \"target\": [\n        -848.5705608064609,\n        605.559415190094,\n        2697.8193559677434\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-2\",\n      \"label\": \"전망 2 · 281°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -8016,\n        79.09929681396446,\n        -117\n      ],\n      \"target\": [\n        -6697.308369799862,\n        308.6014856422735,\n        1386.6796149579545\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-3\",\n      \"label\": \"전망 3 · 139°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        742,\n        561.6377187499988,\n        -9422\n      ],\n      \"target\": [\n        -1105.7590650225736,\n        491.2216746803824,\n        -8656.633135269822\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-4\",\n      \"label\": \"전망 4 · 248°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -8238,\n        123.41743115234397,\n        -2619\n      ],\n      \"target\": [\n        -7126.859533960795,\n        123.51217276105243,\n        -956.06077539491\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-5\",\n      \"label\": \"전망 5 · 146°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        8164,\n        562.42015136719,\n        4183\n      ],\n      \"target\": [\n        7163.999999999999,\n        483.646821393506,\n        2450.9491924311233\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-6\",\n      \"label\": \"전망 6 · 330°\",\n      \"frame\": 0\n    }\n  ],\n  \"render\": {\n    \"bloom\": 0.105,\n    \"terrainCells\": 576,\n    \"exposure\": 0.88,\n    \"resolution\": 1\n  }\n}\n",
+      "shots": [
+        {
+          "id": "moss",
+          "label": "강가 · 이끼",
+          "reference": "lava-01",
+          "pose": {
+            "eye": [
+              -52,
+              5.85,
+              62
+            ],
+            "target": [
+              1510,
+              100.00000000000003,
+              -689.0000000000001
+            ],
+            "fov": 48
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 4.4507007102965614,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 114.27976208580674,
+            "sigma": 61.948585243231484
+          },
+          "png": {
+            "name": "01-01.png",
+            "sha256": "0f8b2b04686af8e87e00782f544c98629cb96f5a30f7f8733f8ca7626764832b"
+          },
+          "preview": {
+            "name": "01-01.jpg",
+            "sha256": "1ffb565cf0bf2c07f8e5f35e647e433936b522b7f630d750e87b9e7f78aa9f9a"
+          }
+        },
+        {
+          "id": "braids",
+          "label": "물길 · 분기",
+          "reference": "river-01",
+          "pose": {
+            "eye": [
+              145,
+              74,
+              -123
+            ],
+            "target": [
+              1860,
+              132,
+              -355
+            ],
+            "fov": 47
+          },
+          "frame": 480,
+          "span": 7.8125,
+          "clearance": 74,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 133.623152442754,
+            "sigma": 48.03336549986776
+          },
+          "png": {
+            "name": "01-02.png",
+            "sha256": "e217a489682308b9d9ddc42efe087b04c705ad41cfcb59f8f04135a42145db24"
+          },
+          "preview": {
+            "name": "01-02.jpg",
+            "sha256": "92a3f9b9a075723fef6e1dd71c5214b192f62cfa93a1df07f262ab752a5ea778"
+          }
+        },
+        {
+          "id": "veil",
+          "label": "안개 · 설산",
+          "reference": "mist-01",
+          "pose": {
+            "eye": [
+              1011,
+              322,
+              -260
+            ],
+            "target": [
+              3542,
+              141.99999999999997,
+              -67.00000000000014
+            ],
+            "fov": 48
+          },
+          "frame": 720,
+          "span": 31.25,
+          "clearance": 322,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 102.71694036298759,
+            "sigma": 39.61881779750351
+          },
+          "png": {
+            "name": "01-03.png",
+            "sha256": "c73ceb97d4a62563c359c842e07c6dfbadab0db1c043973b6ccc7588da7376de"
+          },
+          "preview": {
+            "name": "01-03.jpg",
+            "sha256": "b163b701be82930a2a0e12a6c292236a5dca675dbf686097983208b4e9013e1a"
+          }
+        },
+        {
+          "id": "vista-1",
+          "label": "전망 1 · 240°",
+          "pose": {
+            "eye": [
+              -3340,
+              105.03500897216804,
+              39
+            ],
+            "target": [
+              -5072.050807568877,
+              232.89401948414627,
+              1039.0000000000011
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 136.03643385914393,
+            "sigma": 34.838082670563296
+          },
+          "png": {
+            "name": "01-04.png",
+            "sha256": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229"
+          },
+          "preview": {
+            "name": "01-04.jpg",
+            "sha256": "8dbac6d0520b1d51ae66d360afc82e457c38a7fe882c109a5848b4ca6d9c047e"
+          }
+        },
+        {
+          "id": "vista-2",
+          "label": "전망 2 · 281°",
+          "pose": {
+            "eye": [
+              1113,
+              800.111420898439,
+              3088
+            ],
+            "target": [
+              -848.5705608064611,
+              605.559415190094,
+              2697.8193559677434
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 123.96385692580115,
+            "sigma": 53.3714699639033
+          },
+          "png": {
+            "name": "01-05.png",
+            "sha256": "bede5f69d2c76a8b4156a61c65c063eddfe4bac2938e39590504e1c3de8f6dce"
+          },
+          "preview": {
+            "name": "01-05.jpg",
+            "sha256": "06b6cddfbb9174332b5b0ae7a765981ac3ae193752910958cab1e598ddf5593a"
+          }
+        },
+        {
+          "id": "vista-3",
+          "label": "전망 3 · 139°",
+          "pose": {
+            "eye": [
+              -8016,
+              79.09929681396446,
+              -117
+            ],
+            "target": [
+              -6697.308369799862,
+              308.6014856422735,
+              1386.6796149579548
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28.000000000000007,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 110.83163329919972,
+            "sigma": 42.10897876566913
+          },
+          "png": {
+            "name": "01-06.png",
+            "sha256": "67e7ba66180011a84b983b573012e51047845b16d80722cc910bdf13054ae646"
+          },
+          "preview": {
+            "name": "01-06.jpg",
+            "sha256": "e80851b0ea902a1fa571a802205f6fd76fd0f755d8a88f7d4f8078c57a0ce44c"
+          }
+        },
+        {
+          "id": "vista-4",
+          "label": "전망 4 · 248°",
+          "pose": {
+            "eye": [
+              742,
+              561.6377187499988,
+              -9422
+            ],
+            "target": [
+              -1105.7590650225739,
+              491.2216746803824,
+              -8656.633135269822
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 122.58542304917296,
+            "sigma": 47.28945312579269
+          },
+          "png": {
+            "name": "01-07.png",
+            "sha256": "3c41ae3a2c040b8d6b23c2261a8091edc3fb7fa41b8cec235f10b486e8498920"
+          },
+          "preview": {
+            "name": "01-07.jpg",
+            "sha256": "b7c17b847073a1b91f2ed6bc344074efb0a49e34a2ebbf5f5ebb6bce05eb737c"
+          }
+        },
+        {
+          "id": "vista-5",
+          "label": "전망 5 · 146°",
+          "pose": {
+            "eye": [
+              -8238,
+              123.41743115234397,
+              -2619
+            ],
+            "target": [
+              -7126.859533960795,
+              123.51217276105243,
+              -956.06077539491
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 121.64838122770149,
+            "sigma": 35.015698914734614
+          },
+          "png": {
+            "name": "01-08.png",
+            "sha256": "69380b01f4170fe26f2a37bae8f0f0779863881a017578b7819fbf59c72e76cf"
+          },
+          "preview": {
+            "name": "01-08.jpg",
+            "sha256": "e86474452920775c7a7271095ba5007be1d2d915d8f589069706d0718096191a"
+          }
+        },
+        {
+          "id": "vista-6",
+          "label": "전망 6 · 330°",
+          "pose": {
+            "eye": [
+              8164,
+              562.42015136719,
+              4183
+            ],
+            "target": [
+              7163.999999999999,
+              483.646821393506,
+              2450.9491924311233
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 92.46461360755448,
+            "sigma": 48.70333616762956
+          },
+          "png": {
+            "name": "01-09.png",
+            "sha256": "ad8785fa5f2faecc3a967b19e4e0cdcd930d515074a19f1667951e9a77145ea7"
+          },
+          "preview": {
+            "name": "01-09.jpg",
+            "sha256": "0315599a94d2d69f1b18d4001c166786a8d0396523364f8a6a3efa2e988af343"
+          }
+        }
+      ],
+      "scouting": {
+        "values": {
+          "scout": true,
+          "detail": true,
+          "ceiling": "820",
+          "height": "28",
+          "count": "6",
+          "frame": "0",
+          "sites": "256"
+        },
+        "views": [
+          {
+            "eye": [
+              -3340,
+              105.03500897216804,
+              39
+            ],
+            "target": [
+              -5072.050807568877,
+              232.89401948414624,
+              1039.000000000001
+            ],
+            "fov": 41,
+            "orientation": 64,
+            "pitch": 3.657912982608737,
+            "score": 0.9695975490089911,
+            "spread": 6.10508572375464,
+            "far": 23,
+            "initialEye": [
+              -3340,
+              105.22008422851417,
+              39
+            ]
+          },
+          {
+            "eye": [
+              1113,
+              800.111420898439,
+              3088
+            ],
+            "target": [
+              -848.5705608064609,
+              605.559415190094,
+              2697.8193559677434
+            ],
+            "fov": 41,
+            "orientation": 75,
+            "pitch": -5.556023567260092,
+            "score": 0.9543251846952634,
+            "spread": 5.989015646956259,
+            "far": 23,
+            "initialEye": [
+              1113,
+              799.4163339843756,
+              3088
+            ]
+          },
+          {
+            "eye": [
+              -8016,
+              79.09929681396446,
+              -117
+            ],
+            "target": [
+              -6697.308369799862,
+              308.6014856422735,
+              1386.6796149579545
+            ],
+            "fov": 41,
+            "orientation": 37,
+            "pitch": 6.546120906798233,
+            "score": 0.9461567321158182,
+            "spread": 6.151944955219714,
+            "far": 22,
+            "initialEye": [
+              -8016,
+              72.33478939819327,
+              -117
+            ]
+          },
+          {
+            "eye": [
+              742,
+              561.6377187499988,
+              -9422
+            ],
+            "target": [
+              -1105.7590650225736,
+              491.2216746803824,
+              -8656.633135269822
+            ],
+            "fov": 41,
+            "orientation": 66,
+            "pitch": -2.0164381473623108,
+            "score": 0.9370274072281065,
+            "spread": 5.038759230601893,
+            "far": 23,
+            "initialEye": [
+              742,
+              566.7777553710937,
+              -9422
+            ]
+          },
+          {
+            "eye": [
+              -8238,
+              123.41743115234397,
+              -2619
+            ],
+            "target": [
+              -7126.859533960795,
+              123.51217276105243,
+              -956.06077539491
+            ],
+            "fov": 41,
+            "orientation": 39,
+            "pitch": 0.002714147159607272,
+            "score": 0.913323204380103,
+            "spread": 4.455165223907312,
+            "far": 23,
+            "initialEye": [
+              -8238,
+              138.1082993164062,
+              -2619
+            ]
+          },
+          {
+            "eye": [
+              8164,
+              562.42015136719,
+              4183
+            ],
+            "target": [
+              7163.999999999999,
+              483.646821393506,
+              2450.9491924311233
+            ],
+            "fov": 41,
+            "orientation": 88,
+            "pitch": -2.2555238165269715,
+            "score": 0.9130888757798312,
+            "spread": 6.083319170364778,
+            "far": 22,
+            "initialEye": [
+              8164,
+              591.1209609375007,
+              4183
+            ]
+          }
+        ],
+        "ms": 285.8159370000001
+      },
+      "map": {
+        "name": "01-map.png",
+        "sha256": "216ad327584d540a8d3ff62c05ff7acaa98b949a3523f590abb4010c0536fbf9"
+      }
+    },
+    {
+      "name": "Stokksnes",
+      "text": "{\n  \"version\": 1,\n  \"name\": \"Stokksnes\",\n  \"seed\": 845,\n  \"terrain\": {\n    \"profile\": \"tundra\",\n    \"elevation\": {\n      \"id\": \"stokksnes\",\n      \"focus\": [\n        1203,\n        883\n      ],\n      \"sampling\": \"adaptive\",\n      \"detailSites\": [\n        [\n          3191,\n          -3479\n        ],\n        [\n          -8164,\n          -7623\n        ],\n        [\n          -2598,\n          -3714\n        ],\n        [\n          -1781,\n          352\n        ],\n        [\n          668,\n          -1916\n        ],\n        [\n          -7941,\n          -5121\n        ]\n      ],\n      \"datum\": 1.03,\n      \"grade\": [\n        0,\n        0\n      ],\n      \"channelOffset\": 0,\n      \"channelDepth\": 0,\n      \"incision\": 24,\n      \"dunes\": {\n        \"height\": 2.25,\n        \"heading\": 71,\n        \"wavelength\": 12,\n        \"sand\": \"#3e3836\"\n      }\n    },\n    \"cover\": 0.22,\n    \"wetness\": 0.62,\n    \"relief\": 1740,\n    \"frequency\": 258,\n    \"valley\": 550,\n    \"rock\": \"#4d4e52\",\n    \"high\": \"#8f743f\",\n    \"snowLine\": 870\n  },\n  \"water\": {\n    \"level\": 0,\n    \"color\": \"#25313a\",\n    \"ripples\": 0.265,\n    \"shoreDepth\": 0.06,\n    \"current\": {\n      \"heading\": 304,\n      \"speed\": 0.17\n    }\n  },\n  \"environment\": {\n    \"zenith\": \"#29415a\",\n    \"horizon\": \"#bacde9\",\n    \"sun\": \"#ffd297\",\n    \"azimuth\": 107,\n    \"elevation\": 12,\n    \"haze\": 0.32,\n    \"mist\": {\n      \"height\": 165,\n      \"radius\": 110,\n      \"density\": 0.39\n    },\n    \"clouds\": 0.79,\n    \"wind\": 10\n  },\n  \"architecture\": {\n    \"alloy\": \"#464548\",\n    \"trim\": \"#776a58\",\n    \"signal\": \"#ffc65f\",\n    \"features\": []\n  },\n  \"meadows\": [\n    {\n      \"id\": \"windward\",\n      \"family\": \"sedge\",\n      \"center\": [\n        1205,\n        890\n      ],\n      \"radius\": 21,\n      \"count\": 16900,\n      \"height\": 0.534\n    },\n    {\n      \"id\": \"lee\",\n      \"family\": \"sedge\",\n      \"center\": [\n        1202,\n        878\n      ],\n      \"radius\": 36,\n      \"count\": 16800,\n      \"height\": 0.449\n    },\n    {\n      \"id\": \"rush\",\n      \"family\": \"sedge\",\n      \"center\": [\n        1187,\n        868\n      ],\n      \"radius\": 46,\n      \"count\": 14320,\n      \"height\": 0.54\n    },\n    {\n      \"id\": \"bent\",\n      \"family\": \"sedge\",\n      \"center\": [\n        1229,\n        869\n      ],\n      \"radius\": 40,\n      \"count\": 8000,\n      \"height\": 0.48\n    }\n  ],\n  \"rocks\": [\n    {\n      \"id\": \"pebbles\",\n      \"center\": [\n        1210,\n        880\n      ],\n      \"radius\": 58,\n      \"count\": 1240,\n      \"size\": [\n        0.1,\n        0.44\n      ]\n    },\n    {\n      \"id\": \"shelf\",\n      \"center\": [\n        1210,\n        820\n      ],\n      \"radius\": 210,\n      \"count\": 425,\n      \"size\": [\n        0.11,\n        1.65\n      ]\n    },\n    {\n      \"id\": \"tideline\",\n      \"center\": [\n        1210,\n        725\n      ],\n      \"radius\": 375,\n      \"count\": 450,\n      \"size\": [\n        0.23,\n        2.9\n      ]\n    }\n  ],\n  \"camera\": [\n    {\n      \"eye\": [\n        1210,\n        4.9,\n        907\n      ],\n      \"target\": [\n        337,\n        281,\n        -2050\n      ],\n      \"fov\": 61,\n      \"at\": 0\n    },\n    {\n      \"eye\": [\n        1214,\n        4.75,\n        898\n      ],\n      \"target\": [\n        320,\n        293,\n        -2080\n      ],\n      \"fov\": 61,\n      \"at\": 4\n    },\n    {\n      \"eye\": [\n        1219,\n        4.57,\n        884\n      ],\n      \"target\": [\n        302,\n        311,\n        -2140\n      ],\n      \"fov\": 60,\n      \"at\": 8\n    },\n    {\n      \"eye\": [\n        1226,\n        4.36,\n        856\n      ],\n      \"target\": [\n        275,\n        335,\n        -2250\n      ],\n      \"fov\": 59,\n      \"at\": 13\n    },\n    {\n      \"eye\": [\n        1234,\n        4.8,\n        825\n      ],\n      \"target\": [\n        241,\n        305,\n        -2380\n      ],\n      \"fov\": 59,\n      \"at\": 17\n    },\n    {\n      \"eye\": [\n        1278,\n        12,\n        705\n      ],\n      \"target\": [\n        238,\n        272,\n        -2570\n      ],\n      \"fov\": 61,\n      \"at\": 23\n    },\n    {\n      \"eye\": [\n        1376,\n        42,\n        422\n      ],\n      \"target\": [\n        271,\n        259,\n        -2540\n      ],\n      \"fov\": 66,\n      \"at\": 30\n    }\n  ],\n  \"bookmarks\": [\n    {\n      \"eye\": [\n        1210,\n        4.9,\n        907\n      ],\n      \"target\": [\n        337,\n        281,\n        -2050\n      ],\n      \"fov\": 61,\n      \"id\": \"dawn\",\n      \"label\": \"사구 · 풀밭\",\n      \"reference\": \"shore-02\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        1226,\n        4.36,\n        856\n      ],\n      \"target\": [\n        275,\n        335,\n        -2250\n      ],\n      \"fov\": 59,\n      \"id\": \"tide\",\n      \"label\": \"산과 석호\",\n      \"reference\": \"shore-01\",\n      \"frame\": 312\n    },\n    {\n      \"eye\": [\n        1390,\n        8,\n        1500\n      ],\n      \"target\": [\n        405,\n        304,\n        -1890\n      ],\n      \"fov\": 57,\n      \"id\": \"still\",\n      \"label\": \"만조 · 반영\",\n      \"reference\": \"shore-08\",\n      \"frame\": 120\n    },\n    {\n      \"eye\": [\n        244,\n        6.3,\n        1033\n      ],\n      \"target\": [\n        337,\n        281,\n        -2050\n      ],\n      \"fov\": 61,\n      \"id\": \"lagoon\",\n      \"label\": \"석호 · 서안\",\n      \"reference\": \"shore-05\",\n      \"frame\": 301\n    },\n    {\n      \"eye\": [\n        210,\n        52,\n        1187\n      ],\n      \"target\": [\n        888,\n        450,\n        -2102\n      ],\n      \"fov\": 29,\n      \"id\": \"strata\",\n      \"label\": \"바위층 · 망원\",\n      \"reference\": \"mass-01\",\n      \"frame\": 200\n    },\n    {\n      \"eye\": [\n        3191,\n        199.74197033691618,\n        -3479\n      ],\n      \"target\": [\n        2800.8193559677443,\n        108.68273975827024,\n        -1517.4294391935389\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-1\",\n      \"label\": \"전망 1 · 191°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -8164,\n        372.65461181640507,\n        -7623\n      ],\n      \"target\": [\n        -6660.320385042045,\n        299.83064054655256,\n        -6304.308369799863\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-2\",\n      \"label\": \"전망 2 · 131°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -2598,\n        248.05158862304626,\n        -3714\n      ],\n      \"target\": [\n        -2207.819355967744,\n        251.72091476913207,\n        -1752.429439193539\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-3\",\n      \"label\": \"전망 3 · 169°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -1781,\n        28.729779600619963,\n        352\n      ],\n      \"target\": [\n        -277.32038504204525,\n        98.41893913375196,\n        -966.6916302001378\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-4\",\n      \"label\": \"전망 4 · 49°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        668,\n        475.85016796875254,\n        -1916\n      ],\n      \"target\": [\n        2082.213562373095,\n        421.1028484194658,\n        -501.7864376269051\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-5\",\n      \"label\": \"전망 5 · 135°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -7941,\n        43.2821330795294,\n        -5121\n      ],\n      \"target\": [\n        -5979.429439193539,\n        87.3453552172723,\n        -4730.819355967744\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-6\",\n      \"label\": \"전망 6 · 101°\",\n      \"frame\": 0\n    }\n  ],\n  \"render\": {\n    \"bloom\": 0.105,\n    \"terrainCells\": 576,\n    \"exposure\": 0.92,\n    \"resolution\": 1\n  }\n}\n",
+      "shots": [
+        {
+          "id": "dawn",
+          "label": "사구 · 풀밭",
+          "reference": "shore-02",
+          "pose": {
+            "eye": [
+              1210,
+              4.9,
+              907
+            ],
+            "target": [
+              336.9999999999999,
+              281.00000000000006,
+              -2050.0000000000005
+            ],
+            "fov": 61
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 4.210813642978652,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 88.62839114690789,
+            "sigma": 50.166269098653466
+          },
+          "png": {
+            "name": "02-01.png",
+            "sha256": "292fbbd9018401b2fb0043ba9386a72f84750d89671245df574ed85c54fdbe0f"
+          },
+          "preview": {
+            "name": "02-01.jpg",
+            "sha256": "c0c55d8358d00125d297b1bb28cd8716f59e7d32e77bbbb15ea6a6458b3f68fb"
+          }
+        },
+        {
+          "id": "tide",
+          "label": "산과 석호",
+          "reference": "shore-01",
+          "pose": {
+            "eye": [
+              1226,
+              4.36,
+              856
+            ],
+            "target": [
+              275,
+              335.00000000000006,
+              -2250
+            ],
+            "fov": 59
+          },
+          "frame": 312,
+          "span": 0.9765625,
+          "clearance": 3.983658339738683,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 100.2947170060122,
+            "sigma": 43.00195990106363
+          },
+          "png": {
+            "name": "02-02.png",
+            "sha256": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7"
+          },
+          "preview": {
+            "name": "02-02.jpg",
+            "sha256": "843801169c568a84fa5f58a5308591c58887fd459c48ef10131b0b672886261e"
+          }
+        },
+        {
+          "id": "still",
+          "label": "만조 · 반영",
+          "reference": "shore-08",
+          "pose": {
+            "eye": [
+              1390,
+              8,
+              1500
+            ],
+            "target": [
+              405.0000000000002,
+              303.99999999999994,
+              -1889.9999999999995
+            ],
+            "fov": 57
+          },
+          "frame": 120,
+          "span": 11.048543456039805,
+          "clearance": 8,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 118.35778155692773,
+            "sigma": 34.608740637965056
+          },
+          "png": {
+            "name": "02-03.png",
+            "sha256": "c21ea9e0b32d887318addbc3a7ff0e64b4327be951156baf4bd7fc328551f52e"
+          },
+          "preview": {
+            "name": "02-03.jpg",
+            "sha256": "cb5d99ec83a449acb017042f58ce208e389d022216e87f19d0f0cb2ed0b73a42"
+          }
+        },
+        {
+          "id": "lagoon",
+          "label": "석호 · 서안",
+          "reference": "shore-05",
+          "pose": {
+            "eye": [
+              244,
+              6.3,
+              1033
+            ],
+            "target": [
+              337,
+              280.99999999999994,
+              -2050
+            ],
+            "fov": 61
+          },
+          "frame": 301,
+          "span": 15.625,
+          "clearance": 3.9200959663390558,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 88.00541002089214,
+            "sigma": 50.33073881904605
+          },
+          "png": {
+            "name": "02-04.png",
+            "sha256": "b6a1eea845d07cd88b9b17e298a7882ef9ed053a8bc62a3c763b355f3d3f9bf6"
+          },
+          "preview": {
+            "name": "02-04.jpg",
+            "sha256": "181c85d328f177b63afbefdb9ca10db32394173d21687cf599590dbae1af118e"
+          }
+        },
+        {
+          "id": "strata",
+          "label": "바위층 · 망원",
+          "reference": "mass-01",
+          "pose": {
+            "eye": [
+              210,
+              52,
+              1187
+            ],
+            "target": [
+              888,
+              449.99999999999994,
+              -2101.9999999999995
+            ],
+            "fov": 29
+          },
+          "frame": 200,
+          "span": 15.625,
+          "clearance": 49.33247688865663,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 94.86980446799195,
+            "sigma": 40.8706802836235
+          },
+          "png": {
+            "name": "02-05.png",
+            "sha256": "e989abce3277e3967e91b1e6d327cecdabee28ea6a532f148750e0c15cfd689a"
+          },
+          "preview": {
+            "name": "02-05.jpg",
+            "sha256": "b4d4d6edcfc1021a90f67dc84b8fd44081b2a9716069e16c8a517d57a031626f"
+          }
+        },
+        {
+          "id": "vista-1",
+          "label": "전망 1 · 191°",
+          "pose": {
+            "eye": [
+              3191,
+              199.74197033691618,
+              -3479
+            ],
+            "target": [
+              2800.8193559677447,
+              108.68273975827024,
+              -1517.4294391935387
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 108.10499583146138,
+            "sigma": 43.45552023095264
+          },
+          "png": {
+            "name": "02-06.png",
+            "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5"
+          },
+          "preview": {
+            "name": "02-06.jpg",
+            "sha256": "0e3ab2ea601efbef76a2f559e6a827ecbe709ee98e83868bfc6f9d89f8edd9a6"
+          }
+        },
+        {
+          "id": "vista-2",
+          "label": "전망 2 · 131°",
+          "pose": {
+            "eye": [
+              -8164,
+              372.65461181640507,
+              -7623
+            ],
+            "target": [
+              -6660.320385042045,
+              299.83064054655256,
+              -6304.308369799863
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 98.10384130009378,
+            "sigma": 57.72613018775735
+          },
+          "png": {
+            "name": "02-07.png",
+            "sha256": "9d1867e674245bb42c00b6b46f41f3752b9ad06661949782b3e364ab18ec25ef"
+          },
+          "preview": {
+            "name": "02-07.jpg",
+            "sha256": "dee20ebc5833a7971e13306825bc85f95df4aa9aa5af480b76a4e512e870fb87"
+          }
+        },
+        {
+          "id": "vista-3",
+          "label": "전망 3 · 169°",
+          "pose": {
+            "eye": [
+              -2598,
+              248.05158862304626,
+              -3714
+            ],
+            "target": [
+              -2207.819355967744,
+              251.72091476913207,
+              -1752.429439193539
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 62.81718931782551,
+            "sigma": 56.59546058967201
+          },
+          "png": {
+            "name": "02-08.png",
+            "sha256": "e6da69ef99d454f86744ae7c88617c4453bc4bd3c486a892f7207a1d3623c18f"
+          },
+          "preview": {
+            "name": "02-08.jpg",
+            "sha256": "d97d42f034b1c423cf10848e97b4f130b265b9317b0e07a9ef96fc72fdc055ed"
+          }
+        },
+        {
+          "id": "vista-4",
+          "label": "전망 4 · 49°",
+          "pose": {
+            "eye": [
+              -1781,
+              28.729779600619963,
+              352
+            ],
+            "target": [
+              -277.32038504204525,
+              98.41893913375198,
+              -966.6916302001378
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 79.79686355452237,
+            "sigma": 54.731455837948786
+          },
+          "png": {
+            "name": "02-09.png",
+            "sha256": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0"
+          },
+          "preview": {
+            "name": "02-09.jpg",
+            "sha256": "b493bd727641531ea1a87127ac9403f11758f1ef7079f50332de41f3fcf7aa48"
+          }
+        },
+        {
+          "id": "vista-5",
+          "label": "전망 5 · 135°",
+          "pose": {
+            "eye": [
+              668,
+              475.85016796875254,
+              -1916
+            ],
+            "target": [
+              2082.2135623730946,
+              421.1028484194658,
+              -501.7864376269051
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 121.9204569764059,
+            "sigma": 62.18004985604952
+          },
+          "png": {
+            "name": "02-10.png",
+            "sha256": "1dc861f8c500c6893b90e341e3dc1a9574af4b652304f11878e251538e1ce44e"
+          },
+          "preview": {
+            "name": "02-10.jpg",
+            "sha256": "d377d5afeb0ba77db88b131760a9349e03b5a26aa149280e3d87c39d1c08df9e"
+          }
+        },
+        {
+          "id": "vista-6",
+          "label": "전망 6 · 101°",
+          "pose": {
+            "eye": [
+              -7941,
+              43.2821330795294,
+              -5121
+            ],
+            "target": [
+              -5979.429439193539,
+              87.3453552172723,
+              -4730.819355967744
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28.000000000000004,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 97.55895203932367,
+            "sigma": 65.00602950005837
+          },
+          "png": {
+            "name": "02-11.png",
+            "sha256": "8a9a9906a03d53ede2ad4a6ae5ade6af384223309535491e4821be27398b4dca"
+          },
+          "preview": {
+            "name": "02-11.jpg",
+            "sha256": "8f37cbf68a9e6d0104ffb8ff0ab532bd5f2594f3f84cd1476bd919ac9cc2ba13"
+          }
+        }
+      ],
+      "scouting": {
+        "values": {
+          "scout": true,
+          "detail": true,
+          "ceiling": "820",
+          "height": "28",
+          "count": "6",
+          "frame": "0",
+          "sites": "256"
+        },
+        "views": [
+          {
+            "eye": [
+              3191,
+              199.74197033691618,
+              -3479
+            ],
+            "target": [
+              2800.8193559677443,
+              108.68273975827024,
+              -1517.4294391935389
+            ],
+            "fov": 41,
+            "orientation": 51,
+            "pitch": -2.606854504154935,
+            "score": 0.9679851331757305,
+            "spread": 6.1024385595377675,
+            "far": 23,
+            "initialEye": [
+              3191,
+              188.17892016601536,
+              -3479
+            ]
+          },
+          {
+            "eye": [
+              -8164,
+              372.65461181640507,
+              -7623
+            ],
+            "target": [
+              -6660.320385042045,
+              299.83064054655256,
+              -6304.308369799863
+            ],
+            "fov": 41,
+            "orientation": 35,
+            "pitch": -2.0853318258094093,
+            "score": 0.9410217645044991,
+            "spread": 5.511926938836851,
+            "far": 23,
+            "initialEye": [
+              -8164,
+              363.37828955078106,
+              -7623
+            ]
+          },
+          {
+            "eye": [
+              -2598,
+              248.05158862304626,
+              -3714
+            ],
+            "target": [
+              -2207.819355967744,
+              251.72091476913207,
+              -1752.429439193539
+            ],
+            "fov": 41,
+            "orientation": 45,
+            "pitch": 0.10511833297159612,
+            "score": 0.9286331613769656,
+            "spread": 6.745583716795712,
+            "far": 23,
+            "initialEye": [
+              -2598,
+              241.25978027343908,
+              -3714
+            ]
+          },
+          {
+            "eye": [
+              -1781,
+              28.729779600619963,
+              352
+            ],
+            "target": [
+              -277.32038504204525,
+              98.41893913375196,
+              -966.6916302001378
+            ],
+            "fov": 41,
+            "orientation": 13,
+            "pitch": 1.995639955613247,
+            "score": 0.8777951890322423,
+            "spread": 5.843487460278749,
+            "far": 23,
+            "initialEye": [
+              -1781,
+              29.107945036888093,
+              352
+            ]
+          },
+          {
+            "eye": [
+              668,
+              475.85016796875254,
+              -1916
+            ],
+            "target": [
+              2082.213562373095,
+              421.1028484194658,
+              -501.7864376269051
+            ],
+            "fov": 41,
+            "orientation": 36,
+            "pitch": -1.5680036090904004,
+            "score": 0.876273103131701,
+            "spread": 5.693477130355413,
+            "far": 19,
+            "initialEye": [
+              668,
+              474.42222119140797,
+              -1916
+            ]
+          },
+          {
+            "eye": [
+              -7941,
+              43.2821330795294,
+              -5121
+            ],
+            "target": [
+              -5979.429439193539,
+              87.3453552172723,
+              -4730.819355967744
+            ],
+            "fov": 41,
+            "orientation": 27,
+            "pitch": 1.262114149889416,
+            "score": 0.8756006407958938,
+            "spread": 6.586951740379287,
+            "far": 23,
+            "initialEye": [
+              -7941,
+              45.00075625610353,
+              -5121
+            ]
+          }
+        ],
+        "ms": 80.61045600000034
+      },
+      "map": {
+        "name": "02-map.png",
+        "sha256": "2d48c0bc9f795a132aeeebc96140457641308aea6020970a65a1c114e3b6572c"
+      }
+    },
+    {
+      "name": "Landmannalaugar",
+      "text": "{\n  \"version\": 1,\n  \"name\": \"Landmannalaugar\",\n  \"seed\": 77151,\n  \"terrain\": {\n    \"profile\": \"tundra\",\n    \"elevation\": {\n      \"id\": \"landmannalaugar\",\n      \"focus\": [\n        930,\n        50\n      ],\n      \"sampling\": \"adaptive\",\n      \"detailSites\": [\n        [\n          5938,\n          3870\n        ],\n        [\n          -5047,\n          -4809\n        ],\n        [\n          -8980,\n          8014\n        ],\n        [\n          -3043,\n          -7467\n        ],\n        [\n          -8164,\n          -7623\n        ],\n        [\n          7273,\n          8562\n        ]\n      ],\n      \"datum\": 560,\n      \"grade\": [\n        0,\n        0\n      ],\n      \"channelOffset\": 0,\n      \"channelDepth\": 0,\n      \"ridgeDetail\": 0.31,\n      \"incision\": 18\n    },\n    \"cover\": 0.305,\n    \"wetness\": 0.15,\n    \"relief\": 1760,\n    \"frequency\": 530,\n    \"valley\": 550,\n    \"rock\": \"#393838\",\n    \"high\": \"#929245\",\n    \"snowLine\": 435,\n    \"snowDrift\": 0.9,\n    \"strata\": {\n      \"tuff\": \"#c29462\",\n      \"oxide\": \"#8c4840\",\n      \"heading\": 328,\n      \"dip\": 39,\n      \"period\": 203,\n      \"strength\": 0.93\n    }\n  },\n  \"water\": null,\n  \"environment\": {\n    \"zenith\": \"#44536c\",\n    \"horizon\": \"#b6c6d6\",\n    \"sun\": \"#ffedcf\",\n    \"azimuth\": 218,\n    \"elevation\": 26,\n    \"haze\": 1.4,\n    \"mist\": {\n      \"height\": 266,\n      \"radius\": 78,\n      \"density\": 1.95\n    },\n    \"clouds\": 0.93,\n    \"wind\": 17\n  },\n  \"architecture\": {\n    \"alloy\": \"#464548\",\n    \"trim\": \"#776a58\",\n    \"signal\": \"#ffc65f\",\n    \"features\": []\n  },\n  \"rocks\": [\n    {\n      \"id\": \"summit\",\n      \"center\": [\n        906,\n        1\n      ],\n      \"radius\": 16,\n      \"count\": 1250,\n      \"size\": [\n        0.1,\n        0.66\n      ]\n    },\n    {\n      \"id\": \"clinker\",\n      \"center\": [\n        900,\n        17\n      ],\n      \"radius\": 42,\n      \"count\": 1270,\n      \"size\": [\n        0.2,\n        1.65\n      ]\n    },\n    {\n      \"id\": \"slate\",\n      \"center\": [\n        844,\n        108\n      ],\n      \"radius\": 165,\n      \"count\": 1130,\n      \"size\": [\n        0.75,\n        4.1\n      ]\n    },\n    {\n      \"id\": \"scree\",\n      \"center\": [\n        636,\n        59\n      ],\n      \"radius\": 580,\n      \"count\": 960,\n      \"size\": [\n        1.2,\n        6.8\n      ]\n    }\n  ],\n  \"camera\": [\n    {\n      \"eye\": [\n        911,\n        414,\n        -5\n      ],\n      \"target\": [\n        -930,\n        310,\n        1250\n      ],\n      \"fov\": 47,\n      \"at\": 0\n    },\n    {\n      \"eye\": [\n        906,\n        414.8,\n        1\n      ],\n      \"target\": [\n        -973,\n        307,\n        1218\n      ],\n      \"fov\": 47,\n      \"at\": 5\n    },\n    {\n      \"eye\": [\n        899,\n        417.5,\n        8\n      ],\n      \"target\": [\n        -1100,\n        299,\n        1094\n      ],\n      \"fov\": 47,\n      \"at\": 9\n    },\n    {\n      \"eye\": [\n        869,\n        433,\n        30\n      ],\n      \"target\": [\n        -1273,\n        261,\n        844\n      ],\n      \"fov\": 48,\n      \"at\": 14\n    },\n    {\n      \"eye\": [\n        806,\n        452,\n        44\n      ],\n      \"target\": [\n        -1491,\n        258,\n        126\n      ],\n      \"fov\": 50,\n      \"at\": 19\n    },\n    {\n      \"eye\": [\n        704,\n        451,\n        39\n      ],\n      \"target\": [\n        -1692,\n        254,\n        -679\n      ],\n      \"fov\": 51,\n      \"at\": 24\n    },\n    {\n      \"eye\": [\n        545,\n        431,\n        7\n      ],\n      \"target\": [\n        -1950,\n        235,\n        -1750\n      ],\n      \"fov\": 52,\n      \"at\": 30\n    }\n  ],\n  \"bookmarks\": [\n    {\n      \"eye\": [\n        911,\n        414,\n        -5\n      ],\n      \"target\": [\n        -930,\n        310,\n        1250\n      ],\n      \"fov\": 47,\n      \"id\": \"crest\",\n      \"label\": \"유문암의 능선\",\n      \"reference\": \"fold-05\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -912,\n        421,\n        914\n      ],\n      \"target\": [\n        1450,\n        300,\n        -720\n      ],\n      \"fov\": 51,\n      \"id\": \"ochre\",\n      \"label\": \"황토빛 사면\",\n      \"reference\": \"fold-08\",\n      \"frame\": 60\n    },\n    {\n      \"eye\": [\n        250,\n        173,\n        -223\n      ],\n      \"target\": [\n        -1200,\n        284,\n        1046\n      ],\n      \"fov\": 51,\n      \"id\": \"shelter\",\n      \"label\": \"그늘진 잔설\",\n      \"reference\": \"fold-11\",\n      \"frame\": 181\n    },\n    {\n      \"eye\": [\n        -430,\n        287,\n        -674\n      ],\n      \"target\": [\n        1810,\n        230,\n        -1760\n      ],\n      \"fov\": 49,\n      \"id\": \"divide\",\n      \"label\": \"화산 계곡\",\n      \"reference\": \"fold-07\",\n      \"frame\": 421\n    },\n    {\n      \"eye\": [\n        930,\n        463,\n        50\n      ],\n      \"target\": [\n        -1950,\n        250,\n        -1750\n      ],\n      \"fov\": 53,\n      \"id\": \"horizon\",\n      \"label\": \"서쪽 산군\",\n      \"reference\": \"fold-01\",\n      \"frame\": 720\n    },\n    {\n      \"eye\": [\n        5938,\n        371.40964648437455,\n        3870\n      ],\n      \"target\": [\n        5676.947615559897,\n        398.26064715932426,\n        5852.889722747621\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-1\",\n      \"label\": \"전망 1 · 188°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -5047,\n        176.7922967529295,\n        -4809\n      ],\n      \"target\": [\n        -6840.745483065377,\n        96.80696445171432,\n        -3924.422619561997\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-2\",\n      \"label\": \"전망 2 · 244°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -8980,\n        237.6361281738285,\n        8014\n      ],\n      \"target\": [\n        -10911.851652578136,\n        102.8348585700603,\n        8531.63809020504\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-3\",\n      \"label\": \"전망 3 · 255°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -3043,\n        169.5069392089852,\n        -7467\n      ],\n      \"target\": [\n        -3304.052384440103,\n        15.736791083185011,\n        -9449.88972274762\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-4\",\n      \"label\": \"전망 4 · 353°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        -8164,\n        246.1490603027344,\n        -7623\n      ],\n      \"target\": [\n        -6270.139741009789,\n        93.65454707997381,\n        -8265.878930606323\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-5\",\n      \"label\": \"전망 5 · 71°\",\n      \"frame\": 0\n    },\n    {\n      \"eye\": [\n        7273,\n        265.9508922119144,\n        8562\n      ],\n      \"target\": [\n        8490.52285801744,\n        281.2029235550881,\n        10148.70668058247\n      ],\n      \"fov\": 41,\n      \"id\": \"vista-6\",\n      \"label\": \"전망 6 · 143°\",\n      \"frame\": 0\n    }\n  ],\n  \"render\": {\n    \"bloom\": 0.113,\n    \"terrainCells\": 576,\n    \"exposure\": 0.92,\n    \"resolution\": 1\n  }\n}\n",
+      "shots": [
+        {
+          "id": "crest",
+          "label": "유문암의 능선",
+          "reference": "fold-05",
+          "pose": {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250.0000000000005
+            ],
+            "fov": 47
+          },
+          "frame": 0,
+          "span": 1.953125,
+          "clearance": 5.076187500000856,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 118.12200250718696,
+            "sigma": 45.00938940057866
+          },
+          "png": {
+            "name": "03-01.png",
+            "sha256": "97dfc8a619eed08a2f1dd6aa4aeea4425e0fdbd60b67a82efd6d2febaa4d42b7"
+          },
+          "preview": {
+            "name": "03-01.jpg",
+            "sha256": "61a81cec77ad94ba10c285feb0226cd32d721f83b7b1a8e98c58619a901342fd"
+          }
+        },
+        {
+          "id": "ochre",
+          "label": "황토빛 사면",
+          "reference": "fold-08",
+          "pose": {
+            "eye": [
+              -912,
+              421,
+              914
+            ],
+            "target": [
+              1450,
+              300,
+              -720
+            ],
+            "fov": 51
+          },
+          "frame": 60,
+          "span": 22.09708691207961,
+          "clearance": 60.58757861328195,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 95.0030205770012,
+            "sigma": 49.61491874798033
+          },
+          "png": {
+            "name": "03-02.png",
+            "sha256": "cf7b6aad864f272382648b1531b42f0b30a290574822bc1363f8764198a04574"
+          },
+          "preview": {
+            "name": "03-02.jpg",
+            "sha256": "90dd0176ec7b327ca76ece6f14407a9e95bced07d04645a4f297b60f868df3d5"
+          }
+        },
+        {
+          "id": "shelter",
+          "label": "그늘진 잔설",
+          "reference": "fold-11",
+          "pose": {
+            "eye": [
+              250,
+              173,
+              -223
+            ],
+            "target": [
+              -1199.9999999999998,
+              284,
+              1046
+            ],
+            "fov": 51
+          },
+          "frame": 181,
+          "span": 15.625,
+          "clearance": 60.38088256835945,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 123.0552662585278,
+            "sigma": 48.18171797125835
+          },
+          "png": {
+            "name": "03-03.png",
+            "sha256": "534898fffa773b63b27d4b040ea73f7bebac49dc5127ec892bad3c13f1eda998"
+          },
+          "preview": {
+            "name": "03-03.jpg",
+            "sha256": "61a04de726afc26490e059f2912abef981746b332ca6f1271a3caf72938bbe71"
+          }
+        },
+        {
+          "id": "divide",
+          "label": "화산 계곡",
+          "reference": "fold-07",
+          "pose": {
+            "eye": [
+              -430,
+              287,
+              -674
+            ],
+            "target": [
+              1810,
+              230,
+              -1760
+            ],
+            "fov": 49
+          },
+          "frame": 421,
+          "span": 15.625,
+          "clearance": 60.31084521484357,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 113.2310329188236,
+            "sigma": 38.68072364870121
+          },
+          "png": {
+            "name": "03-04.png",
+            "sha256": "5430c6000cc36fb68e8921d291b0cac954eda35d5bd116dde8651bae83ddb061"
+          },
+          "preview": {
+            "name": "03-04.jpg",
+            "sha256": "b88d569f9f6c1d3c0ce539b0bee45dff79218407cb2ad91b82d376002a855f43"
+          }
+        },
+        {
+          "id": "horizon",
+          "label": "서쪽 산군",
+          "reference": "fold-01",
+          "pose": {
+            "eye": [
+              930,
+              463,
+              50
+            ],
+            "target": [
+              -1950,
+              249.99999999999997,
+              -1750.0000000000005
+            ],
+            "fov": 53
+          },
+          "frame": 720,
+          "span": 0.6905339660024878,
+          "clearance": 60.189361572265966,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 113.57068411895834,
+            "sigma": 35.62898373437233
+          },
+          "png": {
+            "name": "03-05.png",
+            "sha256": "a8d988ebe7be407684a52b374a2602b53dab4525a5e7545597a3900d960d3f52"
+          },
+          "preview": {
+            "name": "03-05.jpg",
+            "sha256": "25fa6a3fbfdbad52b30074c17a60c4bfcfbc44269e027ed4733a948bbdd7adc0"
+          }
+        },
+        {
+          "id": "vista-1",
+          "label": "전망 1 · 188°",
+          "pose": {
+            "eye": [
+              5938,
+              371.40964648437455,
+              3870
+            ],
+            "target": [
+              5676.947615559897,
+              398.26064715932426,
+              5852.889722747621
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 122.90662264702073,
+            "sigma": 44.62084778704669
+          },
+          "png": {
+            "name": "03-06.png",
+            "sha256": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa"
+          },
+          "preview": {
+            "name": "03-06.jpg",
+            "sha256": "a6777414b4667a67e849854816dc4a5bc1e8651677c5a2f9d55f752ff6fafb80"
+          }
+        },
+        {
+          "id": "vista-2",
+          "label": "전망 2 · 244°",
+          "pose": {
+            "eye": [
+              -5047,
+              176.7922967529295,
+              -4809
+            ],
+            "target": [
+              -6840.745483065377,
+              96.80696445171434,
+              -3924.4226195619976
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.6905339660024878,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 136.14310945067925,
+            "sigma": 44.76256677917321
+          },
+          "png": {
+            "name": "03-07.png",
+            "sha256": "d8a6a225c5a88504c92a116d3755c3e28bd2823d837e2d517725477dfa5237c3"
+          },
+          "preview": {
+            "name": "03-07.jpg",
+            "sha256": "a37c42c3fde1a987b916110c5515f0f7e7d8aaa1d24deae05807ff35438817c1"
+          }
+        },
+        {
+          "id": "vista-3",
+          "label": "전망 3 · 255°",
+          "pose": {
+            "eye": [
+              -8980,
+              237.6361281738285,
+              8014
+            ],
+            "target": [
+              -10911.851652578136,
+              102.8348585700603,
+              8531.63809020504
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 119.01625331279224,
+            "sigma": 34.20520865307223
+          },
+          "png": {
+            "name": "03-08.png",
+            "sha256": "497f63c3ec5fe9d91fc6a6a737a6936a123193d3abf92249333af7c430da6ad2"
+          },
+          "preview": {
+            "name": "03-08.jpg",
+            "sha256": "355faa3564e92a658c4ddfb929b70a1ca0552c88c46afc451375230443f31ed5"
+          }
+        },
+        {
+          "id": "vista-4",
+          "label": "전망 4 · 353°",
+          "pose": {
+            "eye": [
+              -3043,
+              169.5069392089852,
+              -7467
+            ],
+            "target": [
+              -3304.052384440103,
+              15.736791083184983,
+              -9449.88972274762
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 102.25511160617226,
+            "sigma": 44.440279117129954
+          },
+          "png": {
+            "name": "03-09.png",
+            "sha256": "7265debc14e5f1d8cf4f90f6bf6ea37fe1531bc7f5d4cb3ce6496536f542e57a"
+          },
+          "preview": {
+            "name": "03-09.jpg",
+            "sha256": "a3d348393566c36cbff090d47ca644b85bdfb464e2b9771c40caa853ec8d2aed"
+          }
+        },
+        {
+          "id": "vista-5",
+          "label": "전망 5 · 71°",
+          "pose": {
+            "eye": [
+              -8164,
+              246.1490603027344,
+              -7623
+            ],
+            "target": [
+              -6270.139741009789,
+              93.65454707997384,
+              -8265.878930606323
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 118.75420570258365,
+            "sigma": 42.46479915575763
+          },
+          "png": {
+            "name": "03-10.png",
+            "sha256": "2c41099d2b5fbcfd6b66829dfb5d0b8919d555dcc6fd034689728b741707ebee"
+          },
+          "preview": {
+            "name": "03-10.jpg",
+            "sha256": "e0baa008f9cb217aa0ef74ed7e024b526d37a7fef82beea64a5f4efe2d80610a"
+          }
+        },
+        {
+          "id": "vista-6",
+          "label": "전망 6 · 143°",
+          "pose": {
+            "eye": [
+              7273,
+              265.9508922119144,
+              8562
+            ],
+            "target": [
+              8490.52285801744,
+              281.2029235550881,
+              10148.70668058247
+            ],
+            "fov": 41
+          },
+          "frame": 0,
+          "span": 0.9765625,
+          "clearance": 28.00000000000003,
+          "image": {
+            "width": 1440,
+            "height": 600,
+            "mean": 143.97471631476043,
+            "sigma": 31.328721239933696
+          },
+          "png": {
+            "name": "03-11.png",
+            "sha256": "f4b6d5f31e8e566c92f9ceacd487b3f4392aa3a0fae46ba19d8ee1a4bbe70c66"
+          },
+          "preview": {
+            "name": "03-11.jpg",
+            "sha256": "b920106268d9b49d2ed679937bfcfb48c26dfd5b7988f1dc1a1ec13bb5e5ae1b"
+          }
+        }
+      ],
+      "scouting": {
+        "values": {
+          "scout": true,
+          "detail": true,
+          "ceiling": "820",
+          "height": "28",
+          "count": "6",
+          "frame": "0",
+          "sites": "256"
+        },
+        "views": [
+          {
+            "eye": [
+              5938,
+              371.40964648437455,
+              3870
+            ],
+            "target": [
+              5676.947615559897,
+              398.26064715932426,
+              5852.889722747621
+            ],
+            "fov": 41,
+            "orientation": 50,
+            "pitch": 0.7691782961369968,
+            "score": 0.8131412084442271,
+            "spread": 6.106398359015795,
+            "far": 14,
+            "initialEye": [
+              5938,
+              369.66571459960835,
+              3870
+            ]
+          },
+          {
+            "eye": [
+              -5047,
+              176.7922967529295,
+              -4809
+            ],
+            "target": [
+              -6840.745483065377,
+              96.80696445171432,
+              -3924.422619561997
+            ],
+            "fov": 41,
+            "orientation": 65,
+            "pitch": -2.290190515141693,
+            "score": 0.8045824046669519,
+            "spread": 2.5325486858801027,
+            "far": 23,
+            "initialEye": [
+              -5047,
+              176.88410937499984,
+              -4809
+            ]
+          },
+          {
+            "eye": [
+              -8980,
+              237.6361281738285,
+              8014
+            ],
+            "target": [
+              -10911.851652578136,
+              102.8348585700603,
+              8531.63809020504
+            ],
+            "fov": 41,
+            "orientation": 68,
+            "pitch": -3.855939987391643,
+            "score": 0.8010548468244796,
+            "spread": 2.9164015336652036,
+            "far": 23,
+            "initialEye": [
+              -8980,
+              235.82964624023467,
+              8014
+            ]
+          },
+          {
+            "eye": [
+              -3043,
+              169.5069392089852,
+              -7467
+            ],
+            "target": [
+              -3304.052384440103,
+              15.736791083185011,
+              -9449.88972274762
+            ],
+            "fov": 41,
+            "orientation": 94,
+            "pitch": -4.39654075346432,
+            "score": 0.7975463312606395,
+            "spread": 2.579675168640449,
+            "far": 23,
+            "initialEye": [
+              -3043,
+              162.95676007080135,
+              -7467
+            ]
+          },
+          {
+            "eye": [
+              -8164,
+              246.1490603027344,
+              -7623
+            ],
+            "target": [
+              -6270.139741009789,
+              93.65454707997381,
+              -8265.878930606323
+            ],
+            "fov": 41,
+            "orientation": 19,
+            "pitch": -4.360209494158833,
+            "score": 0.7871558093351871,
+            "spread": 2.2735096960227636,
+            "far": 23,
+            "initialEye": [
+              -8164,
+              245.22746301269547,
+              -7623
+            ]
+          },
+          {
+            "eye": [
+              7273,
+              265.9508922119144,
+              8562
+            ],
+            "target": [
+              8490.52285801744,
+              281.2029235550881,
+              10148.70668058247
+            ],
+            "fov": 41,
+            "orientation": 38,
+            "pitch": 0.4369300425626328,
+            "score": 0.7799744134675791,
+            "spread": 5.979626903624869,
+            "far": 14,
+            "initialEye": [
+              7273,
+              271.27091125488323,
+              8562
+            ]
+          }
+        ],
+        "ms": 495.2569029999995
+      },
+      "map": {
+        "name": "03-map.png",
+        "sha256": "9d6e32bb155ca5cd9c5e3b49a3c30663b1900531646042bb56f8faf85cf62601"
+      }
+    }
+  ]
+}

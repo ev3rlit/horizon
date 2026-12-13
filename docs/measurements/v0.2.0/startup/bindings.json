@@ -1,0 +1,44 @@
+[
+  {
+    "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+    "key": "01-linked",
+    "bookmark": "vista-1",
+    "photo": "mist-01",
+    "source": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+    "studio": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 34.838082670563296
+  },
+  {
+    "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+    "key": "02-linked",
+    "bookmark": "vista-1",
+    "photo": "mist-01",
+    "source": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+    "studio": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 43.45552023095264
+  },
+  {
+    "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+    "key": "03-linked",
+    "bookmark": "vista-1",
+    "photo": "mist-01",
+    "source": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+    "studio": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+    "width": 1440,
+    "height": 600,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 44.62084778704669
+  }
+]

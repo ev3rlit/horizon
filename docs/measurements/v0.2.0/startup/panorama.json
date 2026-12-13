@@ -1,0 +1,197 @@
+[
+  {
+    "number": "01",
+    "world": "Krossá Highlands",
+    "mark": {
+      "eye": [
+        -52,
+        5.85,
+        62
+      ],
+      "target": [
+        1612.4994347904935,
+        160.42907230917152,
+        -405.17894268274114
+      ],
+      "fov": 50,
+      "id": "pano-1",
+      "label": "파노라마 1 · 74.3°",
+      "reference": "lava-01",
+      "frame": 0
+    },
+    "player": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+    "studio": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+    "repeated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 62.16013865309402
+    },
+    "rotated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 5.4801118827160495,
+      "p99": 27,
+      "max": 140,
+      "sigma": 62.16013865309402
+    }
+  },
+  {
+    "number": "02",
+    "world": "Krossá Highlands",
+    "mark": {
+      "eye": [
+        1011,
+        322,
+        -260
+      ],
+      "target": [
+        3474.62197132534,
+        230.69671488008515,
+        370.74598098549836
+      ],
+      "fov": 50,
+      "id": "pano-1",
+      "label": "파노라마 1 · 104.4°",
+      "reference": "mist-01",
+      "frame": 720
+    },
+    "player": "6f668fd0160e6e20f6730e4aebe1938099a692f6a2120465be9e8b14c34f7661",
+    "studio": "6f668fd0160e6e20f6730e4aebe1938099a692f6a2120465be9e8b14c34f7661",
+    "repeated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 37.034868853441274
+    },
+    "rotated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 5.5300817901234565,
+      "p99": 24,
+      "max": 87,
+      "sigma": 37.034868853441274
+    }
+  },
+  {
+    "number": "03",
+    "world": "Stokksnes",
+    "mark": {
+      "eye": [
+        1226,
+        4.36,
+        856
+      ],
+      "target": [
+        830.4520239129728,
+        448.16360721217455,
+        -2354.535775604894
+      ],
+      "fov": 61,
+      "id": "pano-1",
+      "label": "파노라마 1 · 353.0°",
+      "reference": "shore-01",
+      "frame": 312
+    },
+    "player": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+    "studio": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+    "repeated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 43.718655311647346
+    },
+    "rotated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 4.666966820987654,
+      "p99": 25,
+      "max": 102,
+      "sigma": 43.718655311647346
+    }
+  },
+  {
+    "number": "04",
+    "world": "Landmannalaugar",
+    "mark": {
+      "eye": [
+        911,
+        414,
+        -5
+      ],
+      "target": [
+        -1122.0307800337612,
+        387.8219545138562,
+        912.1818562149174
+      ],
+      "fov": 49,
+      "id": "pano-1",
+      "label": "파노라마 1 · 245.7°",
+      "reference": "fold-05",
+      "frame": 0
+    },
+    "player": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+    "studio": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+    "repeated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 46.53180702676897
+    },
+    "rotated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 5.147989969135803,
+      "p99": 20,
+      "max": 105,
+      "sigma": 46.53180702676897
+    }
+  },
+  {
+    "number": "05",
+    "world": "Landmannalaugar",
+    "mark": {
+      "eye": [
+        250,
+        173,
+        -223
+      ],
+      "target": [
+        -1394.0128159468882,
+        351.17947388591057,
+        772.3170028127333
+      ],
+      "fov": 53,
+      "id": "pano-1",
+      "label": "파노라마 1 · 238.8°",
+      "reference": "fold-11",
+      "frame": 181
+    },
+    "player": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+    "studio": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+    "repeated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "sigma": 48.16654855671218
+    },
+    "rotated": {
+      "width": 1440,
+      "height": 600,
+      "mean": 5.851841820987654,
+      "p99": 25,
+      "max": 147,
+      "sigma": 48.16654855671218
+    }
+  }
+]

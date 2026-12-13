@@ -1,0 +1,3706 @@
+{
+  "before": "74ed18fe181e157a9efb7ae3088cff7f21d262ce",
+  "after": "fa93a6bcf3d694b7f6b6af59aae8931a027ab7dd",
+  "previousArchive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+  "core": "62408beb42587a93e379865a656e1c3b68d0bbd8a3c553c73ebf6acb4dab5bcf",
+  "softwareSuiteMs": 1431328,
+  "hostMedians": {
+    "player": {
+      "compositorMs": 3508.5197740000003,
+      "readbackMs": 4778.0300799999995,
+      "workingSetMiB": 663.4609375
+    },
+    "studio": {
+      "compositorMs": 4038.7285980000006,
+      "readbackMs": 5333.1248879999985,
+      "workingSetMiB": 690.13671875
+    }
+  },
+  "comparisons": {
+    "WebGL 2 reference": [
+      {
+        "file": "capture/00-rime.png",
+        "before": "2a411969c8109f48bc533e044a2a3bd18f21bed6c585e676fdd9b7f5b4342821",
+        "after": "2a411969c8109f48bc533e044a2a3bd18f21bed6c585e676fdd9b7f5b4342821",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "capture/01-boreal.png",
+        "before": "3f0895a30b17b74b2174947845b747d751b3163d76b326b2bc1bad282176d9a9",
+        "after": "3f0895a30b17b74b2174947845b747d751b3163d76b326b2bc1bad282176d9a9",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "capture/02-solace.png",
+        "before": "a5182e126e48406cbf3f01f5f69cf722f3e48763a97e2e8f94d351d5915cd9f1",
+        "after": "a5182e126e48406cbf3f01f5f69cf722f3e48763a97e2e8f94d351d5915cd9f1",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "capture/03-krossa.png",
+        "before": "ea775da9196f16a0d039533315b0a370003a3adaf36e89fc03dec74e264ec2dc",
+        "after": "ea775da9196f16a0d039533315b0a370003a3adaf36e89fc03dec74e264ec2dc",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "capture/04-stokksnes.png",
+        "before": "0fb34d081197321ac5d31e9e15160fcd8a73c6aa9ddac0eee75882de919ca970",
+        "after": "51e49cbe5c87345e17cadf0afcca93362ec59438de3580fac756c19493474c0f",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            1920,
+            527,
+            1921,
+            528
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              1920,
+              527,
+              [
+                170,
+                172,
+                179
+              ],
+              [
+                171,
+                172,
+                179
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "capture/05-landmannalaugar.png",
+        "before": "48211693b2a667f94349c1cf96aa9798766402681a44b759f12985f6beb7b0b9",
+        "after": "48211693b2a667f94349c1cf96aa9798766402681a44b759f12985f6beb7b0b9",
+        "width": 2592,
+        "height": 1080
+      }
+    ],
+    "WebGL 2 terrain grid": [
+      {
+        "file": "capture/terrain-192.png",
+        "before": "891aa670c7c8153089e57e045398b9f3e28259d36e1800c3d15eee049a385c8c",
+        "after": "891aa670c7c8153089e57e045398b9f3e28259d36e1800c3d15eee049a385c8c",
+        "width": 1920,
+        "height": 800
+      },
+      {
+        "file": "capture/terrain-384.png",
+        "before": "78ceb4d89dfbcc51cc420e64af0f6795936627023a6ad2edd59f4841113f190b",
+        "after": "78ceb4d89dfbcc51cc420e64af0f6795936627023a6ad2edd59f4841113f190b",
+        "width": 1920,
+        "height": 800
+      }
+    ],
+    "External world": [
+      {
+        "file": "roundtrip/player-reference.png",
+        "before": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+        "after": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "roundtrip/studio-reference.png",
+        "before": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+        "after": "7531609c1582fed2a3de2e625fa1a6d8d3532e6ef5069ee8a49746795f8986eb",
+        "width": 2592,
+        "height": 1080
+      }
+    ],
+    "Riverbank": [
+      {
+        "file": "field-test/ground-player.png",
+        "before": "9ef960739381b909ac5f1ed808d6615f4469c31f31cf97815bb4cbcdd71876e4",
+        "after": "9ef960739381b909ac5f1ed808d6615f4469c31f31cf97815bb4cbcdd71876e4",
+        "width": 1152,
+        "height": 480
+      },
+      {
+        "file": "field-test/player.png",
+        "before": "d90064acb69d125d77a5337c53f1cfb3209268d4c1587e6a301def0fff9e839c",
+        "after": "d90064acb69d125d77a5337c53f1cfb3209268d4c1587e6a301def0fff9e839c",
+        "width": 2592,
+        "height": 1080
+      }
+    ],
+    "Pigments": [
+      {
+        "file": "swatch/studio.png",
+        "before": "1d7656371ca100ca40b3fc2a97dad88c6a39904a8d8da797d05bcad73667f220",
+        "after": "1d7656371ca100ca40b3fc2a97dad88c6a39904a8d8da797d05bcad73667f220",
+        "width": 1440,
+        "height": 600
+      }
+    ],
+    "WebGPU test reference": [
+      {
+        "file": "qa-capture-webgpu/00-rime.png",
+        "before": "de47315886f4ec284ffd267ec114707a81911fa876a1e2d0c49cae84cd7e1c86",
+        "after": "de47315886f4ec284ffd267ec114707a81911fa876a1e2d0c49cae84cd7e1c86",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "qa-capture-webgpu/01-boreal.png",
+        "before": "3c8ef64ab4c5c100edacc55889898bda34284b284f005161d4d319e7b154adb9",
+        "after": "3c8ef64ab4c5c100edacc55889898bda34284b284f005161d4d319e7b154adb9",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "qa-capture-webgpu/02-solace.png",
+        "before": "64095bdd6d45fd87daa07b185dabd1ba55dd48e8e8169e1ccdf919187bd6709f",
+        "after": "64095bdd6d45fd87daa07b185dabd1ba55dd48e8e8169e1ccdf919187bd6709f",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "qa-capture-webgpu/03-krossa.png",
+        "before": "3328f9b803e25e0de8fd87053ee7395c75956277263f6994089847c6d61085cf",
+        "after": "3328f9b803e25e0de8fd87053ee7395c75956277263f6994089847c6d61085cf",
+        "width": 2592,
+        "height": 1080
+      },
+      {
+        "file": "qa-capture-webgpu/04-stokksnes.png",
+        "before": "ebb2aa372b7c3677feffdd428465c5a6e174bd394b309b7184fa75058f1bef13",
+        "after": "66786ad20349105cb51b95780f19a45ec48a1f68212bd7d24bffcc1c232ce2cd",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-capture-webgpu/05-landmannalaugar.png",
+        "before": "41ae515367ad97aabc408a9c95e6e1980c8aeec4eba39c4688feb3f61813193a",
+        "after": "41ae515367ad97aabc408a9c95e6e1980c8aeec4eba39c4688feb3f61813193a",
+        "width": 2592,
+        "height": 1080
+      }
+    ],
+    "WebGPU test terrain grid": [
+      {
+        "file": "qa-capture-webgpu/terrain-192.png",
+        "before": "e062e4bb8442ae1180d6c999bdf0f6b565313793b8646b44f781ba5c6a8f4cb6",
+        "after": "e062e4bb8442ae1180d6c999bdf0f6b565313793b8646b44f781ba5c6a8f4cb6",
+        "width": 1920,
+        "height": 800
+      },
+      {
+        "file": "qa-capture-webgpu/terrain-384.png",
+        "before": "4e9b9a2741a427d55095762a6648b18dc483f28ee363b22bf0e8d57f6d46b984",
+        "after": "4e9b9a2741a427d55095762a6648b18dc483f28ee363b22bf0e8d57f6d46b984",
+        "width": 1920,
+        "height": 800
+      }
+    ],
+    "WebGL 2 depth": [
+      {
+        "file": "depth/00-rime-0-reversed.png",
+        "before": "8b18e00a682d6522ab57caf3c48072d32fa839004e6b1f3130f78573dfa30dcf",
+        "after": "8b18e00a682d6522ab57caf3c48072d32fa839004e6b1f3130f78573dfa30dcf",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-0-standard.png",
+        "before": "9639acfdc0d5a9dd7351db77e3d86202ee366e7c61b51abd8c8f4c08cc7ace9d",
+        "after": "9639acfdc0d5a9dd7351db77e3d86202ee366e7c61b51abd8c8f4c08cc7ace9d",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-0-unadjusted.png",
+        "before": "1d0521681ef2be12ad168add97725b02a322b353e63bbc45c65d4a386a9c107b",
+        "after": "1d0521681ef2be12ad168add97725b02a322b353e63bbc45c65d4a386a9c107b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-240-reversed.png",
+        "before": "943ba668c84666a2c6b153d3899476c8b0d8849629b878a3597107e09ce29ffa",
+        "after": "943ba668c84666a2c6b153d3899476c8b0d8849629b878a3597107e09ce29ffa",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-240-standard.png",
+        "before": "e43f097fd7cbd7b112f60ffcb1bdaf04ef3fc6c731c0e58098dcc422287e8c1d",
+        "after": "e43f097fd7cbd7b112f60ffcb1bdaf04ef3fc6c731c0e58098dcc422287e8c1d",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-240-unadjusted.png",
+        "before": "6d04e86c29e34be168d90a43b933b6f0ed7e813661e7596d133fa5d62a6fe5bd",
+        "after": "6d04e86c29e34be168d90a43b933b6f0ed7e813661e7596d133fa5d62a6fe5bd",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-480-reversed.png",
+        "before": "e594ae59ae0e7bbe7b81510b2187c3b9ba5abbf5f4848d55e4b81fc06038337d",
+        "after": "e594ae59ae0e7bbe7b81510b2187c3b9ba5abbf5f4848d55e4b81fc06038337d",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-480-standard.png",
+        "before": "22a43b794640eaef207c61c7792b917e75083afee3472893d0883d5352768318",
+        "after": "22a43b794640eaef207c61c7792b917e75083afee3472893d0883d5352768318",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/00-rime-480-unadjusted.png",
+        "before": "be65d51e555e22438018e40ce2d8947e17e0a463781d1e3051fd07247d42efc0",
+        "after": "be65d51e555e22438018e40ce2d8947e17e0a463781d1e3051fd07247d42efc0",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-0-reversed.png",
+        "before": "2c1e9267e7fd05d687a44755edbf943d584040ca3572a5941c6396044e5effdb",
+        "after": "2c1e9267e7fd05d687a44755edbf943d584040ca3572a5941c6396044e5effdb",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-0-standard.png",
+        "before": "57d65dda6058952c8fdd184da9b00a555b23f9eadf91bd512ebb1b608a8dc6b8",
+        "after": "57d65dda6058952c8fdd184da9b00a555b23f9eadf91bd512ebb1b608a8dc6b8",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-0-unadjusted.png",
+        "before": "6a6437c24bba79fa85840bcf0e6ed8ab3eee05c7bfef9aa2a95ce896adb459e3",
+        "after": "6a6437c24bba79fa85840bcf0e6ed8ab3eee05c7bfef9aa2a95ce896adb459e3",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-240-reversed.png",
+        "before": "e494715c2bac71c6dd69fbb68d372bd02b7d35b2adeca83c6a8ca8bb3a63dcc3",
+        "after": "e494715c2bac71c6dd69fbb68d372bd02b7d35b2adeca83c6a8ca8bb3a63dcc3",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-240-standard.png",
+        "before": "6cf33dd8fd1f22560118e276f6719a556011467db552c7fef84926304020b657",
+        "after": "6cf33dd8fd1f22560118e276f6719a556011467db552c7fef84926304020b657",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-240-unadjusted.png",
+        "before": "4f6c711ecde40d4b124169ca49ff76e1b1427c66461af7fea6fd981009190f32",
+        "after": "4f6c711ecde40d4b124169ca49ff76e1b1427c66461af7fea6fd981009190f32",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-480-reversed.png",
+        "before": "4e0055b685591b3085e8329b995baa8bb518228635e18395c6e2758aba6cbab7",
+        "after": "4e0055b685591b3085e8329b995baa8bb518228635e18395c6e2758aba6cbab7",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-480-standard.png",
+        "before": "5467b3d07adfdc063209c75c93b71722e5e24eae7c3e8a23969e05913104b863",
+        "after": "5467b3d07adfdc063209c75c93b71722e5e24eae7c3e8a23969e05913104b863",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/01-boreal-480-unadjusted.png",
+        "before": "db94c9198dd007d994c529b0aef5746559a63d4e49ff80666d5bfff53813029f",
+        "after": "db94c9198dd007d994c529b0aef5746559a63d4e49ff80666d5bfff53813029f",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-0-reversed.png",
+        "before": "dd9e332c1639377504c5de9c054914994c7e71d62b42b85aa0351c29e4d26191",
+        "after": "dd9e332c1639377504c5de9c054914994c7e71d62b42b85aa0351c29e4d26191",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-0-standard.png",
+        "before": "90c3712b4e95abb188bb40e809ede2be45608f5bb35864902a847db3a1721e4b",
+        "after": "90c3712b4e95abb188bb40e809ede2be45608f5bb35864902a847db3a1721e4b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-240-reversed.png",
+        "before": "ffa0b7966fcce798e7abc33f3fb4d6a44851320a33fc77ac5b54675bd6313078",
+        "after": "ffa0b7966fcce798e7abc33f3fb4d6a44851320a33fc77ac5b54675bd6313078",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-240-standard.png",
+        "before": "258fb6741b98ac8e299eecaf1b2e5ebee119d9aaf5015db0bd4605f2b058b38d",
+        "after": "258fb6741b98ac8e299eecaf1b2e5ebee119d9aaf5015db0bd4605f2b058b38d",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-480-reversed.png",
+        "before": "ab21fa8c0bfb35635a3cab8b0e2d36b62d019c4cccde30f36719ff1d1624c3fc",
+        "after": "ab21fa8c0bfb35635a3cab8b0e2d36b62d019c4cccde30f36719ff1d1624c3fc",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "depth/02-solace-480-standard.png",
+        "before": "c3b26ad3a580574e8dac78aead7d0ad8904a79fc73440d4f681fe222bc306ea1",
+        "after": "c3b26ad3a580574e8dac78aead7d0ad8904a79fc73440d4f681fe222bc306ea1",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGPU test depth": [
+      {
+        "file": "qa-depth-webgpu/00-rime-0-reversed.png",
+        "before": "f6ff37c267048452b87b971544ca4f06d47ca5494a7c56524c98289d6198d60b",
+        "after": "f6ff37c267048452b87b971544ca4f06d47ca5494a7c56524c98289d6198d60b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-0-standard.png",
+        "before": "e7d03f936f29d7c6748c493db0ea9bfdc4e8fbc629ce72eb55d1673a3be25059",
+        "after": "e7d03f936f29d7c6748c493db0ea9bfdc4e8fbc629ce72eb55d1673a3be25059",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-0-unadjusted.png",
+        "before": "3fa74d407efc8b3efc3a0413cd83ac7c9f53256c752be99c73b6cf5ada8a9bea",
+        "after": "3fa74d407efc8b3efc3a0413cd83ac7c9f53256c752be99c73b6cf5ada8a9bea",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-240-reversed.png",
+        "before": "f15832321920161ee9460a243928697fb01dae01d5fc3fa8a9af7cbf4cb1a15e",
+        "after": "f15832321920161ee9460a243928697fb01dae01d5fc3fa8a9af7cbf4cb1a15e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-240-standard.png",
+        "before": "f2e875396a865bdd8a65988a6fa68ad252aff65c5718432d2efce75524da106f",
+        "after": "f2e875396a865bdd8a65988a6fa68ad252aff65c5718432d2efce75524da106f",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-240-unadjusted.png",
+        "before": "49e666c9260c49feaa83faea53f6e4090e3f632874524cd4c0390d19da8adc07",
+        "after": "49e666c9260c49feaa83faea53f6e4090e3f632874524cd4c0390d19da8adc07",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-480-reversed.png",
+        "before": "87dfd8bbe1771b8068f9ad6f55cd31debca5d1678fcbbc593bb604dc436c791a",
+        "after": "87dfd8bbe1771b8068f9ad6f55cd31debca5d1678fcbbc593bb604dc436c791a",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-480-standard.png",
+        "before": "94df4e02e6f1b6f254cb06430145dcc3bb18d62a0c38d9e271735d2efb25d767",
+        "after": "94df4e02e6f1b6f254cb06430145dcc3bb18d62a0c38d9e271735d2efb25d767",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/00-rime-480-unadjusted.png",
+        "before": "ec3746164b0b5c6b279e21a1390593a0d5bd99e95a6506a5d089765da356fd71",
+        "after": "ec3746164b0b5c6b279e21a1390593a0d5bd99e95a6506a5d089765da356fd71",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-0-reversed.png",
+        "before": "26129f00d31f27227dc727b0c85aa319cfa504036499be4449f225b06a9b9dec",
+        "after": "26129f00d31f27227dc727b0c85aa319cfa504036499be4449f225b06a9b9dec",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-0-standard.png",
+        "before": "f271e833e76f4599804342cbb64e40e55a16a6fc7e8217c683f1dc5acbeeeafb",
+        "after": "f271e833e76f4599804342cbb64e40e55a16a6fc7e8217c683f1dc5acbeeeafb",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-0-unadjusted.png",
+        "before": "b23fc89f003dcd1c27047c099d858cae22ae149f4eb90ca9a7937cd65685ff95",
+        "after": "b23fc89f003dcd1c27047c099d858cae22ae149f4eb90ca9a7937cd65685ff95",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-240-reversed.png",
+        "before": "45eda31004659f67d7fe75e4aa74d711fc358460239a69b35f90849832ee5b3d",
+        "after": "45eda31004659f67d7fe75e4aa74d711fc358460239a69b35f90849832ee5b3d",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-240-standard.png",
+        "before": "cd8a57a6c7c390e209b4a7d79cc26a9cba1c8ad76732710ecac66fc88458d81e",
+        "after": "cd8a57a6c7c390e209b4a7d79cc26a9cba1c8ad76732710ecac66fc88458d81e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-240-unadjusted.png",
+        "before": "bbdb771252fe5e1a62fe4d35463147409df2cadcb7da0e962677a9d6c8c27e2b",
+        "after": "bbdb771252fe5e1a62fe4d35463147409df2cadcb7da0e962677a9d6c8c27e2b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-480-reversed.png",
+        "before": "123daaaabcfdeb80b19c94f41564d5987d8bf491aca1415c0357e8b0b0687dd5",
+        "after": "123daaaabcfdeb80b19c94f41564d5987d8bf491aca1415c0357e8b0b0687dd5",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-480-standard.png",
+        "before": "b1f3abe6bc77c9c2bc39ad1feb6d84d138fe5b89956fc5d6f55b415d01b2cf86",
+        "after": "b1f3abe6bc77c9c2bc39ad1feb6d84d138fe5b89956fc5d6f55b415d01b2cf86",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/01-boreal-480-unadjusted.png",
+        "before": "73f8bbb91cef01ce90fad1d6b11cf64b2afc3c861302f2b2b34382327c3e387c",
+        "after": "73f8bbb91cef01ce90fad1d6b11cf64b2afc3c861302f2b2b34382327c3e387c",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-0-reversed.png",
+        "before": "025e1b696a5f7315e862da3ea0c41c64255a2132c9f0140cdbf97267f704a456",
+        "after": "025e1b696a5f7315e862da3ea0c41c64255a2132c9f0140cdbf97267f704a456",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-0-standard.png",
+        "before": "50d2195b3a65fde51916169f9b9b5313e33e07d05daee88385314a58f444cfdb",
+        "after": "50d2195b3a65fde51916169f9b9b5313e33e07d05daee88385314a58f444cfdb",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-240-reversed.png",
+        "before": "9ffd06a8a962f5fb811509c6d5251fb1fc6ccccf19fe74cb8772731271941b82",
+        "after": "9ffd06a8a962f5fb811509c6d5251fb1fc6ccccf19fe74cb8772731271941b82",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-240-standard.png",
+        "before": "967bda302fb0d9da76c55eb7e6255f9a01100fcc2ea147c6ee7cc5ac81331685",
+        "after": "967bda302fb0d9da76c55eb7e6255f9a01100fcc2ea147c6ee7cc5ac81331685",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-480-reversed.png",
+        "before": "2a05b49b459e286a8377ec0ac9c99f0fab90a5bc39cd87f5b9ffa902ef202ab4",
+        "after": "2a05b49b459e286a8377ec0ac9c99f0fab90a5bc39cd87f5b9ffa902ef202ab4",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-depth-webgpu/02-solace-480-standard.png",
+        "before": "51080418d71942c93e1e2d218d6aa72032d277a70160d12a89a245581e211f5a",
+        "after": "51080418d71942c93e1e2d218d6aa72032d277a70160d12a89a245581e211f5a",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGL 2 origin": [
+      {
+        "file": "origin/0.png",
+        "before": "2e34c35a35e9ddc99dff95cb9e3cff1048ce50b96c3d5e23efe79391a7b82020",
+        "after": "2e34c35a35e9ddc99dff95cb9e3cff1048ce50b96c3d5e23efe79391a7b82020",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "origin/1.png",
+        "before": "f42935d644bee5fa1485bd696bbc34577795dfecf90ac96dc19344320fa4b27b",
+        "after": "f42935d644bee5fa1485bd696bbc34577795dfecf90ac96dc19344320fa4b27b",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "origin/2.png",
+        "before": "5457c6cfb9f8fe8bc396063144dc6f7daa4089678cfca564c4522841b661e481",
+        "after": "5457c6cfb9f8fe8bc396063144dc6f7daa4089678cfca564c4522841b661e481",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "origin/3.png",
+        "before": "518da6fcaf27b39e0db1341a56935a96486f549d5c9eafda24b4065855c0f538",
+        "after": "518da6fcaf27b39e0db1341a56935a96486f549d5c9eafda24b4065855c0f538",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "origin/4.png",
+        "before": "36e461287d39a33f4d4582754051478d146d9741be14a9e3671650793f548215",
+        "after": "36e461287d39a33f4d4582754051478d146d9741be14a9e3671650793f548215",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "origin/5.png",
+        "before": "9a3c9b5a5f40e4f0be26b18d7f576a3b8c1065c32d4a87592861355e004b406b",
+        "after": "9a3c9b5a5f40e4f0be26b18d7f576a3b8c1065c32d4a87592861355e004b406b",
+        "width": 720,
+        "height": 300
+      }
+    ],
+    "WebGPU test origin": [
+      {
+        "file": "qa-origin-webgpu/0.png",
+        "before": "9e042ae8a716ba34da01782aa91c5aa0a742c28b70dc01460cd683681a310f8e",
+        "after": "9e042ae8a716ba34da01782aa91c5aa0a742c28b70dc01460cd683681a310f8e",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "qa-origin-webgpu/1.png",
+        "before": "5b6b07f266187722aba0676fbc7ad20ef4efd3139ab279984ae3e6b1bf4f9c69",
+        "after": "5b6b07f266187722aba0676fbc7ad20ef4efd3139ab279984ae3e6b1bf4f9c69",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "qa-origin-webgpu/2.png",
+        "before": "18b0ef9bfbcafe64934662b415317acd7c71d1820ae225fd111bd69c6122f9e0",
+        "after": "18b0ef9bfbcafe64934662b415317acd7c71d1820ae225fd111bd69c6122f9e0",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "qa-origin-webgpu/3.png",
+        "before": "89e16cd593910b0d9bce168a7217cf11e5d144237cee6f8793339da0261cf70c",
+        "after": "89e16cd593910b0d9bce168a7217cf11e5d144237cee6f8793339da0261cf70c",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "qa-origin-webgpu/4.png",
+        "before": "c917c3b704a2d7e58098a048aa3fdb493df9e602790aa6cc550cd0a3851e4cd5",
+        "after": "c917c3b704a2d7e58098a048aa3fdb493df9e602790aa6cc550cd0a3851e4cd5",
+        "width": 720,
+        "height": 300
+      },
+      {
+        "file": "qa-origin-webgpu/5.png",
+        "before": "e19aaeaef415234baf1f163eb673201b017dcf069d64d4e606c3415226ca4577",
+        "after": "e19aaeaef415234baf1f163eb673201b017dcf069d64d4e606c3415226ca4577",
+        "width": 720,
+        "height": 300
+      }
+    ],
+    "WebGL 2 sky": [
+      {
+        "file": "sky-views/clear-0.png",
+        "before": "5f5f5e9fe72acbe603335d6fbb396f7433c23e639d1dc46534a72303941d96f4",
+        "after": "5f5f5e9fe72acbe603335d6fbb396f7433c23e639d1dc46534a72303941d96f4",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/clear-300.png",
+        "before": "50fd52de5f7abec49904c74d061ba9418aef901ce439e650fa6cd59815afeaec",
+        "after": "50fd52de5f7abec49904c74d061ba9418aef901ce439e650fa6cd59815afeaec",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/no-mirror-0.png",
+        "before": "32c3d7bd2cdf79fcbe652b341f949cad5f86ba4257f7f18a071144745325efde",
+        "after": "32c3d7bd2cdf79fcbe652b341f949cad5f86ba4257f7f18a071144745325efde",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/no-mirror-300.png",
+        "before": "37868b33ee93a49c651d1816dbad909bca65a0652e82bea558ce91a5afd5a78e",
+        "after": "37868b33ee93a49c651d1816dbad909bca65a0652e82bea558ce91a5afd5a78e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/opaque-0.png",
+        "before": "26904fe4bb017ceb678bd5b4f60f7458b19d32215b9c36381e6a63e82b9a80af",
+        "after": "26904fe4bb017ceb678bd5b4f60f7458b19d32215b9c36381e6a63e82b9a80af",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/opaque-300.png",
+        "before": "4e7502f7cd315968709d2d7b7daf3f425afd980795c4b090c3d9f743392e07e0",
+        "after": "4e7502f7cd315968709d2d7b7daf3f425afd980795c4b090c3d9f743392e07e0",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/shore-0.png",
+        "before": "5ee106ac4478bcd02bf515d2f9136547e81ad63ee9bfbc25570da12db7092018",
+        "after": "5ee106ac4478bcd02bf515d2f9136547e81ad63ee9bfbc25570da12db7092018",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "sky-views/shore-300.png",
+        "before": "a0652e513d4ed3c5ff0bb5ac7e6b87ab585c346d951fb88afb775acd31a6b95d",
+        "after": "a0652e513d4ed3c5ff0bb5ac7e6b87ab585c346d951fb88afb775acd31a6b95d",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGPU test sky": [
+      {
+        "file": "qa-sky-webgpu/clear-0.png",
+        "before": "b4efb6b7564db8cce6eab2b9bbd8676b5e7dbea683ecb88bdc26e75f2cff1a0b",
+        "after": "b4efb6b7564db8cce6eab2b9bbd8676b5e7dbea683ecb88bdc26e75f2cff1a0b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/clear-300.png",
+        "before": "f6ae85caad62031afbdd84f5b5700961657ff6265a6e7e51a80fe1b1ea8e23f7",
+        "after": "f6ae85caad62031afbdd84f5b5700961657ff6265a6e7e51a80fe1b1ea8e23f7",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/no-mirror-0.png",
+        "before": "cfab7afc077805a20918054ac54a01c9967a6ae6fe65b4e2facf8f97b3c75251",
+        "after": "cfab7afc077805a20918054ac54a01c9967a6ae6fe65b4e2facf8f97b3c75251",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/no-mirror-300.png",
+        "before": "3d61ad76d15797f400a538a1b6609b5919e3e2fe777c86d83d57bf128f2c2ca9",
+        "after": "3d61ad76d15797f400a538a1b6609b5919e3e2fe777c86d83d57bf128f2c2ca9",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/opaque-0.png",
+        "before": "715e677ac6d5b6f516c89ea7a9931e1ea97427d45f737cf47744d9310691cb1e",
+        "after": "715e677ac6d5b6f516c89ea7a9931e1ea97427d45f737cf47744d9310691cb1e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/opaque-300.png",
+        "before": "33fdccec6e6577d32022ac82fe18b6be7dcfbedd45eda12bb8bf6dc565048e8c",
+        "after": "33fdccec6e6577d32022ac82fe18b6be7dcfbedd45eda12bb8bf6dc565048e8c",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/shore-0.png",
+        "before": "8dc64a3f3cb6dc9838ed001edabe6f814b39a03565299c8be87b1f9256284b55",
+        "after": "8dc64a3f3cb6dc9838ed001edabe6f814b39a03565299c8be87b1f9256284b55",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-sky-webgpu/shore-300.png",
+        "before": "d347688ad4aaf337ba93befd05e5ab97d00de76848c400b3fe623e69e0147e1b",
+        "after": "d347688ad4aaf337ba93befd05e5ab97d00de76848c400b3fe623e69e0147e1b",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGL 2 pigments": [
+      {
+        "file": "pigment-update/00-rime-cold.png",
+        "before": "5631b1f4d8b0ab8b35f5d829ab155222f6edcdda55f807d18496c825bf7f12c6",
+        "after": "5631b1f4d8b0ab8b35f5d829ab155222f6edcdda55f807d18496c825bf7f12c6",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/00-rime-high.png",
+        "before": "cf69d35918c504e42ac373caf4492d33c5bd9647a32483f01f1857eb4ab5da65",
+        "after": "cf69d35918c504e42ac373caf4492d33c5bd9647a32483f01f1857eb4ab5da65",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/00-rime-original.png",
+        "before": "8b18e00a682d6522ab57caf3c48072d32fa839004e6b1f3130f78573dfa30dcf",
+        "after": "8b18e00a682d6522ab57caf3c48072d32fa839004e6b1f3130f78573dfa30dcf",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/00-rime-rock.png",
+        "before": "fc6eac53fd498cd28c482b0e1f99bae593916667a34bb0685c5a92782d444bc4",
+        "after": "fc6eac53fd498cd28c482b0e1f99bae593916667a34bb0685c5a92782d444bc4",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/00-rime-water.png",
+        "before": "5631b1f4d8b0ab8b35f5d829ab155222f6edcdda55f807d18496c825bf7f12c6",
+        "after": "5631b1f4d8b0ab8b35f5d829ab155222f6edcdda55f807d18496c825bf7f12c6",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-cold.png",
+        "before": "3201b130af7bff51ac7ec971a0af041ae3c452a82436ba30f938900714a97240",
+        "after": "3201b130af7bff51ac7ec971a0af041ae3c452a82436ba30f938900714a97240",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-high.png",
+        "before": "cbc297d1e11458af565cbc021ff617be477648fb1f817a50f9869785a8d6b42e",
+        "after": "cbc297d1e11458af565cbc021ff617be477648fb1f817a50f9869785a8d6b42e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-original.png",
+        "before": "66e8f3e3fbe1b7d30d812b1bf31fa71295a2e90d0808837adb65d50056d9bbc1",
+        "after": "66e8f3e3fbe1b7d30d812b1bf31fa71295a2e90d0808837adb65d50056d9bbc1",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-rock.png",
+        "before": "8c63893f0b5d9317d05b3b7402f44b0d09818d94f04844c5fe68bc5ec8154df7",
+        "after": "8c63893f0b5d9317d05b3b7402f44b0d09818d94f04844c5fe68bc5ec8154df7",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-sediment.png",
+        "before": "3201b130af7bff51ac7ec971a0af041ae3c452a82436ba30f938900714a97240",
+        "after": "3201b130af7bff51ac7ec971a0af041ae3c452a82436ba30f938900714a97240",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/03-krossa-water.png",
+        "before": "236d5193dddaafdc8de32f8fbc6082aeb0edbb4bdbeb8c85b26598bf60bc49e9",
+        "after": "236d5193dddaafdc8de32f8fbc6082aeb0edbb4bdbeb8c85b26598bf60bc49e9",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/04-stokksnes-cold.png",
+        "before": "f615f7952359295fccde82b0a85780ce0cdcb05a6acbc0c9a4599b14d6718d1f",
+        "after": "f615f7952359295fccde82b0a85780ce0cdcb05a6acbc0c9a4599b14d6718d1f",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/04-stokksnes-original.png",
+        "before": "a7d5e3f2d7ea1b6cd50ae0527f512bfc9ed48dcb7cf4309c642c81b7c89f7ddf",
+        "after": "a7d5e3f2d7ea1b6cd50ae0527f512bfc9ed48dcb7cf4309c642c81b7c89f7ddf",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/04-stokksnes-sand.png",
+        "before": "f615f7952359295fccde82b0a85780ce0cdcb05a6acbc0c9a4599b14d6718d1f",
+        "after": "f615f7952359295fccde82b0a85780ce0cdcb05a6acbc0c9a4599b14d6718d1f",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/05-landmannalaugar-cold.png",
+        "before": "29e5eb63f4d98b38ff176a29537fea8d15dd8c7a27e837968449eed3bc7fc361",
+        "after": "29e5eb63f4d98b38ff176a29537fea8d15dd8c7a27e837968449eed3bc7fc361",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/05-landmannalaugar-original.png",
+        "before": "e1016312f11c32c5b58eb217e8c8ccf6f29a74eb0b07d3a3de4100d4a8d070e7",
+        "after": "e1016312f11c32c5b58eb217e8c8ccf6f29a74eb0b07d3a3de4100d4a8d070e7",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/05-landmannalaugar-oxide.png",
+        "before": "90a3e40c2a636565f6e8a2f4eae4240c931d704f65167f38bc6a07f4e558b0de",
+        "after": "90a3e40c2a636565f6e8a2f4eae4240c931d704f65167f38bc6a07f4e558b0de",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "pigment-update/05-landmannalaugar-tuff.png",
+        "before": "29e5eb63f4d98b38ff176a29537fea8d15dd8c7a27e837968449eed3bc7fc361",
+        "after": "29e5eb63f4d98b38ff176a29537fea8d15dd8c7a27e837968449eed3bc7fc361",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGPU test pigments": [
+      {
+        "file": "qa-pigment-webgpu/00-rime-cold.png",
+        "before": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca",
+        "after": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/00-rime-high.png",
+        "before": "905f93d64fd7a46a23c4e83e220ab20c76d4a54167e7a9fe0bb0fd7104f378cf",
+        "after": "905f93d64fd7a46a23c4e83e220ab20c76d4a54167e7a9fe0bb0fd7104f378cf",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/00-rime-original.png",
+        "before": "f6ff37c267048452b87b971544ca4f06d47ca5494a7c56524c98289d6198d60b",
+        "after": "f6ff37c267048452b87b971544ca4f06d47ca5494a7c56524c98289d6198d60b",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/00-rime-rock.png",
+        "before": "ab90fab1395d29ccc59bf074bf39d987443b0024da15e557ef7c2ff3bd915087",
+        "after": "ab90fab1395d29ccc59bf074bf39d987443b0024da15e557ef7c2ff3bd915087",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/00-rime-water.png",
+        "before": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca",
+        "after": "6d6e5cd6bec9d81790696193c5eac856aa0db37b915845451df7e43f9b6840ca",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-cold.png",
+        "before": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab",
+        "after": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-high.png",
+        "before": "42c6eabf24109d8f7f1a5d680c727914cd34d3543fc0c68f3c24eadba267baa7",
+        "after": "42c6eabf24109d8f7f1a5d680c727914cd34d3543fc0c68f3c24eadba267baa7",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-original.png",
+        "before": "aeb9cdcdc32113d053c5b327300b9636f7da2d08546f58f7560e75cb5eb0068e",
+        "after": "aeb9cdcdc32113d053c5b327300b9636f7da2d08546f58f7560e75cb5eb0068e",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-rock.png",
+        "before": "a2298d77dc39e529e3326393803d1a7e659163b53ddd9be29ae4d0e002669109",
+        "after": "a2298d77dc39e529e3326393803d1a7e659163b53ddd9be29ae4d0e002669109",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-sediment.png",
+        "before": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab",
+        "after": "f316c47cfe9ead43b1a4c0f5c033c9012e89b531be4be5ecd6345767502296ab",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/03-krossa-water.png",
+        "before": "de9335b26d114f7bbbe2e124c57f33f4b9a8b1949e7da915ebd05c2efa66efa1",
+        "after": "de9335b26d114f7bbbe2e124c57f33f4b9a8b1949e7da915ebd05c2efa66efa1",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/04-stokksnes-cold.png",
+        "before": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95",
+        "after": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/04-stokksnes-original.png",
+        "before": "7870b7d8ce43ee00fd6470d3a0ae85b0f14e5641765daade254eb247c3425993",
+        "after": "7870b7d8ce43ee00fd6470d3a0ae85b0f14e5641765daade254eb247c3425993",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/04-stokksnes-sand.png",
+        "before": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95",
+        "after": "b5ab6bf151d88a5d903dd693622cb73ec42e90539a8eb2a7936afbf9ae4f8c95",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/05-landmannalaugar-cold.png",
+        "before": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9",
+        "after": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/05-landmannalaugar-original.png",
+        "before": "2b35d57cf5e56a109229fb5f5fe98cb3c40c4bb78cea822cfb52196b893b468c",
+        "after": "2b35d57cf5e56a109229fb5f5fe98cb3c40c4bb78cea822cfb52196b893b468c",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/05-landmannalaugar-oxide.png",
+        "before": "0fb10f43c2e58483e6a1a832fa09babb51b1eb097ccdbde24530cc5187f6774f",
+        "after": "0fb10f43c2e58483e6a1a832fa09babb51b1eb097ccdbde24530cc5187f6774f",
+        "width": 960,
+        "height": 400
+      },
+      {
+        "file": "qa-pigment-webgpu/05-landmannalaugar-tuff.png",
+        "before": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9",
+        "after": "558efe016d664869954504374fb4060511579eb593fc9cf99aa40734b06adad9",
+        "width": 960,
+        "height": 400
+      }
+    ],
+    "WebGPU test shore": [
+      {
+        "file": "qa-shore-webgpu/depth-0mm.png",
+        "before": "a9b7b1da62e80903f6e2eb4b086ee19591e29c051c1de5813bfdc251bfcf1cef",
+        "after": "d38ab2efd343872f8163f611d8a4565e7d0694e7cb32cdae0b8ed9d592967180",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-120mm.png",
+        "before": "e34b62e35f1069dd708f10fc97eb01048c3b30963f934b481a3a5c6258cfd66c",
+        "after": "90d7a5d81bb14428ec7aab4c3529aa809cb326ffdc675d9bcf3cfb66cba354cc",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-30mm.png",
+        "before": "61328bf034368bbfc9e90341266dd3b1622ab11932fd22676b067de02410ce4e",
+        "after": "057439c497f1c146831beebe98ec7f07125efc490476e58976f0b505e99d15fe",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-50mm.png",
+        "before": "a14d629f366a17addbdd2391b951dda119a805cb36c8837e360e72bfad3fa168",
+        "after": "ee4f82a73a9c2c48cd9ac366d5d8948f0954727087684c69fc5ad0088f2af5cc",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-60mm.png",
+        "before": "ebb2aa372b7c3677feffdd428465c5a6e174bd394b309b7184fa75058f1bef13",
+        "after": "66786ad20349105cb51b95780f19a45ec48a1f68212bd7d24bffcc1c232ce2cd",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-70mm.png",
+        "before": "11ca15022250a0dbc82837605bd25f6ecde9a00a49de917f4803f92e83749de8",
+        "after": "6656268eb41e82e0a8ca54274d07a604d7712f7501cce446b6c3e3319a7a37f7",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/depth-80mm.png",
+        "before": "2d1a6823c36a276d2754807fbebb980ed10782469e5035f4c4c0c6dee5fe7db5",
+        "after": "fca97e43b0973d359bf8d41a54dac78c20c4f31450127ae9ab91e63acf9e0eef",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "qa-shore-webgpu/restored.png",
+        "before": "ebb2aa372b7c3677feffdd428465c5a6e174bd394b309b7184fa75058f1bef13",
+        "after": "66786ad20349105cb51b95780f19a45ec48a1f68212bd7d24bffcc1c232ce2cd",
+        "width": 2592,
+        "height": 1080,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            2352,
+            455,
+            2353,
+            456
+          ],
+          "mean": 1.1907483615302545e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              2352,
+              455,
+              [
+                159,
+                160,
+                169
+              ],
+              [
+                159,
+                160,
+                168
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "Studies": [
+      {
+        "file": "study/grass-a.png",
+        "before": "e232d2cdf6c94b9ff6e9306ee32d8ec59aa3fbe03203baececb437cf1c0d98bf",
+        "after": "e232d2cdf6c94b9ff6e9306ee32d8ec59aa3fbe03203baececb437cf1c0d98bf",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/grass-b.png",
+        "before": "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836",
+        "after": "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/layers-a.png",
+        "before": "18c8e42f4679c22865c24a9bde9e98d2f610975209d01b4a33bdb9c10213c82f",
+        "after": "18c8e42f4679c22865c24a9bde9e98d2f610975209d01b4a33bdb9c10213c82f",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/layers-b.png",
+        "before": "11eb33661a61b7cd17d26bd8c5e61a7f2d306ce8bb2cc00f7284f14329871e48",
+        "after": "11eb33661a61b7cd17d26bd8c5e61a7f2d306ce8bb2cc00f7284f14329871e48",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/mirror-a.png",
+        "before": "e0bf7081cefbdacb19de190e352ae8529f2287d3476d368ce31e9a9e63115293",
+        "after": "dac776d9d7e285f768f9d12facf670bc275843d457b188e8a852d821971de522",
+        "width": 1440,
+        "height": 600,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            653,
+            203,
+            654,
+            204
+          ],
+          "mean": 3.8580246913580245e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              653,
+              203,
+              [
+                167,
+                161,
+                161
+              ],
+              [
+                166,
+                161,
+                161
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "study/mirror-b.png",
+        "before": "fb8f8d61d211933cc601485677f373227fc8f1b930f0fbc16dc00466b945619b",
+        "after": "5c105b5155d7a521840d806698f7905e740a18907ee6b05414861cfaf5e50a02",
+        "width": 1440,
+        "height": 600,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            653,
+            203,
+            654,
+            204
+          ],
+          "mean": 3.8580246913580245e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              653,
+              203,
+              [
+                167,
+                161,
+                161
+              ],
+              [
+                166,
+                161,
+                161
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "study/moss-a.png",
+        "before": "71360ca85fd4f393b6d6a1ca3a97e75bef87e071027c8495d1d4b792f08573dd",
+        "after": "71360ca85fd4f393b6d6a1ca3a97e75bef87e071027c8495d1d4b792f08573dd",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/moss-b.png",
+        "before": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+        "after": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/shore-a.png",
+        "before": "07585c81d9572262f56368105aa4f0b849947db0c87213d510244291dc43b64c",
+        "after": "07585c81d9572262f56368105aa4f0b849947db0c87213d510244291dc43b64c",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/shore-b.png",
+        "before": "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836",
+        "after": "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/snow-a.png",
+        "before": "b525bebb75d7efad84c1244c966e3caaeb223ada7116fc9978b7ef747eb983c5",
+        "after": "b525bebb75d7efad84c1244c966e3caaeb223ada7116fc9978b7ef747eb983c5",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/snow-b.png",
+        "before": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc",
+        "after": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/veil-a.png",
+        "before": "909fedd5690a9858b4bde4070b656048daa8193581d562260d4dfca4beeb0cb4",
+        "after": "909fedd5690a9858b4bde4070b656048daa8193581d562260d4dfca4beeb0cb4",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/veil-b.png",
+        "before": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc",
+        "after": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/water-a.png",
+        "before": "2d86bf7c6416b5afcc990fbf01909da2accd80f2619146df35e356466451854c",
+        "after": "2d86bf7c6416b5afcc990fbf01909da2accd80f2619146df35e356466451854c",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "study/water-b.png",
+        "before": "e8b09bc924360c4fbf8cd06091ad774ba43fae29b51cd846cc5491872fed592e",
+        "after": "e8b09bc924360c4fbf8cd06091ad774ba43fae29b51cd846cc5491872fed592e",
+        "width": 1440,
+        "height": 600
+      }
+    ],
+    "Locations": [
+      {
+        "file": "locations/01-01.png",
+        "before": "0f8b2b04686af8e87e00782f544c98629cb96f5a30f7f8733f8ca7626764832b",
+        "after": "0f8b2b04686af8e87e00782f544c98629cb96f5a30f7f8733f8ca7626764832b",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-02.png",
+        "before": "e217a489682308b9d9ddc42efe087b04c705ad41cfcb59f8f04135a42145db24",
+        "after": "e217a489682308b9d9ddc42efe087b04c705ad41cfcb59f8f04135a42145db24",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-03.png",
+        "before": "c73ceb97d4a62563c359c842e07c6dfbadab0db1c043973b6ccc7588da7376de",
+        "after": "c73ceb97d4a62563c359c842e07c6dfbadab0db1c043973b6ccc7588da7376de",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-04.png",
+        "before": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+        "after": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-05.png",
+        "before": "bede5f69d2c76a8b4156a61c65c063eddfe4bac2938e39590504e1c3de8f6dce",
+        "after": "bede5f69d2c76a8b4156a61c65c063eddfe4bac2938e39590504e1c3de8f6dce",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-06.png",
+        "before": "67e7ba66180011a84b983b573012e51047845b16d80722cc910bdf13054ae646",
+        "after": "67e7ba66180011a84b983b573012e51047845b16d80722cc910bdf13054ae646",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-07.png",
+        "before": "3c41ae3a2c040b8d6b23c2261a8091edc3fb7fa41b8cec235f10b486e8498920",
+        "after": "3c41ae3a2c040b8d6b23c2261a8091edc3fb7fa41b8cec235f10b486e8498920",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-08.png",
+        "before": "69380b01f4170fe26f2a37bae8f0f0779863881a017578b7819fbf59c72e76cf",
+        "after": "69380b01f4170fe26f2a37bae8f0f0779863881a017578b7819fbf59c72e76cf",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/01-09.png",
+        "before": "ad8785fa5f2faecc3a967b19e4e0cdcd930d515074a19f1667951e9a77145ea7",
+        "after": "ad8785fa5f2faecc3a967b19e4e0cdcd930d515074a19f1667951e9a77145ea7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-01.png",
+        "before": "292fbbd9018401b2fb0043ba9386a72f84750d89671245df574ed85c54fdbe0f",
+        "after": "292fbbd9018401b2fb0043ba9386a72f84750d89671245df574ed85c54fdbe0f",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-02.png",
+        "before": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+        "after": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-03.png",
+        "before": "c21ea9e0b32d887318addbc3a7ff0e64b4327be951156baf4bd7fc328551f52e",
+        "after": "c21ea9e0b32d887318addbc3a7ff0e64b4327be951156baf4bd7fc328551f52e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-04.png",
+        "before": "b6a1eea845d07cd88b9b17e298a7882ef9ed053a8bc62a3c763b355f3d3f9bf6",
+        "after": "b6a1eea845d07cd88b9b17e298a7882ef9ed053a8bc62a3c763b355f3d3f9bf6",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-05.png",
+        "before": "e989abce3277e3967e91b1e6d327cecdabee28ea6a532f148750e0c15cfd689a",
+        "after": "e989abce3277e3967e91b1e6d327cecdabee28ea6a532f148750e0c15cfd689a",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-06.png",
+        "before": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+        "after": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-07.png",
+        "before": "9d1867e674245bb42c00b6b46f41f3752b9ad06661949782b3e364ab18ec25ef",
+        "after": "9d1867e674245bb42c00b6b46f41f3752b9ad06661949782b3e364ab18ec25ef",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-08.png",
+        "before": "e6da69ef99d454f86744ae7c88617c4453bc4bd3c486a892f7207a1d3623c18f",
+        "after": "e6da69ef99d454f86744ae7c88617c4453bc4bd3c486a892f7207a1d3623c18f",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-09.png",
+        "before": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+        "after": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-10.png",
+        "before": "1dc861f8c500c6893b90e341e3dc1a9574af4b652304f11878e251538e1ce44e",
+        "after": "1dc861f8c500c6893b90e341e3dc1a9574af4b652304f11878e251538e1ce44e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/02-11.png",
+        "before": "8a9a9906a03d53ede2ad4a6ae5ade6af384223309535491e4821be27398b4dca",
+        "after": "8a9a9906a03d53ede2ad4a6ae5ade6af384223309535491e4821be27398b4dca",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-01.png",
+        "before": "97dfc8a619eed08a2f1dd6aa4aeea4425e0fdbd60b67a82efd6d2febaa4d42b7",
+        "after": "97dfc8a619eed08a2f1dd6aa4aeea4425e0fdbd60b67a82efd6d2febaa4d42b7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-02.png",
+        "before": "cf7b6aad864f272382648b1531b42f0b30a290574822bc1363f8764198a04574",
+        "after": "cf7b6aad864f272382648b1531b42f0b30a290574822bc1363f8764198a04574",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-03.png",
+        "before": "534898fffa773b63b27d4b040ea73f7bebac49dc5127ec892bad3c13f1eda998",
+        "after": "534898fffa773b63b27d4b040ea73f7bebac49dc5127ec892bad3c13f1eda998",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-04.png",
+        "before": "5430c6000cc36fb68e8921d291b0cac954eda35d5bd116dde8651bae83ddb061",
+        "after": "5430c6000cc36fb68e8921d291b0cac954eda35d5bd116dde8651bae83ddb061",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-05.png",
+        "before": "a8d988ebe7be407684a52b374a2602b53dab4525a5e7545597a3900d960d3f52",
+        "after": "a8d988ebe7be407684a52b374a2602b53dab4525a5e7545597a3900d960d3f52",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-06.png",
+        "before": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+        "after": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-07.png",
+        "before": "d8a6a225c5a88504c92a116d3755c3e28bd2823d837e2d517725477dfa5237c3",
+        "after": "d8a6a225c5a88504c92a116d3755c3e28bd2823d837e2d517725477dfa5237c3",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-08.png",
+        "before": "497f63c3ec5fe9d91fc6a6a737a6936a123193d3abf92249333af7c430da6ad2",
+        "after": "497f63c3ec5fe9d91fc6a6a737a6936a123193d3abf92249333af7c430da6ad2",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-09.png",
+        "before": "7265debc14e5f1d8cf4f90f6bf6ea37fe1531bc7f5d4cb3ce6496536f542e57a",
+        "after": "7265debc14e5f1d8cf4f90f6bf6ea37fe1531bc7f5d4cb3ce6496536f542e57a",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-10.png",
+        "before": "2c41099d2b5fbcfd6b66829dfb5d0b8919d555dcc6fd034689728b741707ebee",
+        "after": "2c41099d2b5fbcfd6b66829dfb5d0b8919d555dcc6fd034689728b741707ebee",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/03-11.png",
+        "before": "f4b6d5f31e8e566c92f9ceacd487b3f4392aa3a0fae46ba19d8ee1a4bbe70c66",
+        "after": "f4b6d5f31e8e566c92f9ceacd487b3f4392aa3a0fae46ba19d8ee1a4bbe70c66",
+        "width": 1440,
+        "height": 600
+      }
+    ],
+    "Locations in Player": [
+      {
+        "file": "locations/player/01-01.png",
+        "before": "0f8b2b04686af8e87e00782f544c98629cb96f5a30f7f8733f8ca7626764832b",
+        "after": "0f8b2b04686af8e87e00782f544c98629cb96f5a30f7f8733f8ca7626764832b",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-02.png",
+        "before": "e217a489682308b9d9ddc42efe087b04c705ad41cfcb59f8f04135a42145db24",
+        "after": "e217a489682308b9d9ddc42efe087b04c705ad41cfcb59f8f04135a42145db24",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-03.png",
+        "before": "c73ceb97d4a62563c359c842e07c6dfbadab0db1c043973b6ccc7588da7376de",
+        "after": "c73ceb97d4a62563c359c842e07c6dfbadab0db1c043973b6ccc7588da7376de",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-04.png",
+        "before": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+        "after": "5ee4846fdb505f8af83c6c1f1610f9092b1bbfe6c94a1f0e8b49b7e330afc229",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-05.png",
+        "before": "bede5f69d2c76a8b4156a61c65c063eddfe4bac2938e39590504e1c3de8f6dce",
+        "after": "bede5f69d2c76a8b4156a61c65c063eddfe4bac2938e39590504e1c3de8f6dce",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-06.png",
+        "before": "67e7ba66180011a84b983b573012e51047845b16d80722cc910bdf13054ae646",
+        "after": "67e7ba66180011a84b983b573012e51047845b16d80722cc910bdf13054ae646",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-07.png",
+        "before": "3c41ae3a2c040b8d6b23c2261a8091edc3fb7fa41b8cec235f10b486e8498920",
+        "after": "3c41ae3a2c040b8d6b23c2261a8091edc3fb7fa41b8cec235f10b486e8498920",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-08.png",
+        "before": "69380b01f4170fe26f2a37bae8f0f0779863881a017578b7819fbf59c72e76cf",
+        "after": "69380b01f4170fe26f2a37bae8f0f0779863881a017578b7819fbf59c72e76cf",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/01-09.png",
+        "before": "ad8785fa5f2faecc3a967b19e4e0cdcd930d515074a19f1667951e9a77145ea7",
+        "after": "ad8785fa5f2faecc3a967b19e4e0cdcd930d515074a19f1667951e9a77145ea7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-01.png",
+        "before": "292fbbd9018401b2fb0043ba9386a72f84750d89671245df574ed85c54fdbe0f",
+        "after": "292fbbd9018401b2fb0043ba9386a72f84750d89671245df574ed85c54fdbe0f",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-02.png",
+        "before": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+        "after": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-03.png",
+        "before": "c21ea9e0b32d887318addbc3a7ff0e64b4327be951156baf4bd7fc328551f52e",
+        "after": "c21ea9e0b32d887318addbc3a7ff0e64b4327be951156baf4bd7fc328551f52e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-04.png",
+        "before": "b6a1eea845d07cd88b9b17e298a7882ef9ed053a8bc62a3c763b355f3d3f9bf6",
+        "after": "b6a1eea845d07cd88b9b17e298a7882ef9ed053a8bc62a3c763b355f3d3f9bf6",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-05.png",
+        "before": "e989abce3277e3967e91b1e6d327cecdabee28ea6a532f148750e0c15cfd689a",
+        "after": "e989abce3277e3967e91b1e6d327cecdabee28ea6a532f148750e0c15cfd689a",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-06.png",
+        "before": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+        "after": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-07.png",
+        "before": "9d1867e674245bb42c00b6b46f41f3752b9ad06661949782b3e364ab18ec25ef",
+        "after": "9d1867e674245bb42c00b6b46f41f3752b9ad06661949782b3e364ab18ec25ef",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-08.png",
+        "before": "e6da69ef99d454f86744ae7c88617c4453bc4bd3c486a892f7207a1d3623c18f",
+        "after": "e6da69ef99d454f86744ae7c88617c4453bc4bd3c486a892f7207a1d3623c18f",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-09.png",
+        "before": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+        "after": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-10.png",
+        "before": "1dc861f8c500c6893b90e341e3dc1a9574af4b652304f11878e251538e1ce44e",
+        "after": "1dc861f8c500c6893b90e341e3dc1a9574af4b652304f11878e251538e1ce44e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/02-11.png",
+        "before": "8a9a9906a03d53ede2ad4a6ae5ade6af384223309535491e4821be27398b4dca",
+        "after": "8a9a9906a03d53ede2ad4a6ae5ade6af384223309535491e4821be27398b4dca",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-01.png",
+        "before": "97dfc8a619eed08a2f1dd6aa4aeea4425e0fdbd60b67a82efd6d2febaa4d42b7",
+        "after": "97dfc8a619eed08a2f1dd6aa4aeea4425e0fdbd60b67a82efd6d2febaa4d42b7",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-02.png",
+        "before": "cf7b6aad864f272382648b1531b42f0b30a290574822bc1363f8764198a04574",
+        "after": "cf7b6aad864f272382648b1531b42f0b30a290574822bc1363f8764198a04574",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-03.png",
+        "before": "534898fffa773b63b27d4b040ea73f7bebac49dc5127ec892bad3c13f1eda998",
+        "after": "534898fffa773b63b27d4b040ea73f7bebac49dc5127ec892bad3c13f1eda998",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-04.png",
+        "before": "5430c6000cc36fb68e8921d291b0cac954eda35d5bd116dde8651bae83ddb061",
+        "after": "5430c6000cc36fb68e8921d291b0cac954eda35d5bd116dde8651bae83ddb061",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-05.png",
+        "before": "a8d988ebe7be407684a52b374a2602b53dab4525a5e7545597a3900d960d3f52",
+        "after": "a8d988ebe7be407684a52b374a2602b53dab4525a5e7545597a3900d960d3f52",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-06.png",
+        "before": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+        "after": "7259b095d9edbaace1c050f65bc88ad15294d7afc75d9a03abfd446e557467aa",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-07.png",
+        "before": "d8a6a225c5a88504c92a116d3755c3e28bd2823d837e2d517725477dfa5237c3",
+        "after": "d8a6a225c5a88504c92a116d3755c3e28bd2823d837e2d517725477dfa5237c3",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-08.png",
+        "before": "497f63c3ec5fe9d91fc6a6a737a6936a123193d3abf92249333af7c430da6ad2",
+        "after": "497f63c3ec5fe9d91fc6a6a737a6936a123193d3abf92249333af7c430da6ad2",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-09.png",
+        "before": "7265debc14e5f1d8cf4f90f6bf6ea37fe1531bc7f5d4cb3ce6496536f542e57a",
+        "after": "7265debc14e5f1d8cf4f90f6bf6ea37fe1531bc7f5d4cb3ce6496536f542e57a",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-10.png",
+        "before": "2c41099d2b5fbcfd6b66829dfb5d0b8919d555dcc6fd034689728b741707ebee",
+        "after": "2c41099d2b5fbcfd6b66829dfb5d0b8919d555dcc6fd034689728b741707ebee",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "locations/player/03-11.png",
+        "before": "f4b6d5f31e8e566c92f9ceacd487b3f4392aa3a0fae46ba19d8ee1a4bbe70c66",
+        "after": "f4b6d5f31e8e566c92f9ceacd487b3f4392aa3a0fae46ba19d8ee1a4bbe70c66",
+        "width": 1440,
+        "height": 600
+      }
+    ],
+    "Cube views and camera": [
+      {
+        "file": "panorama/01-0.png",
+        "before": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+        "after": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/01-1.png",
+        "before": "b851ce83d4dc1f8f9773bfe2e99b9f3646f78350c7abc55ee65dfa0bbdc590c7",
+        "after": "b851ce83d4dc1f8f9773bfe2e99b9f3646f78350c7abc55ee65dfa0bbdc590c7",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/01-2.png",
+        "before": "a6db27f7ededa86557af55b213bed05c8938c91b370a99eda863ad86f64e16ac",
+        "after": "a6db27f7ededa86557af55b213bed05c8938c91b370a99eda863ad86f64e16ac",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/01-3.png",
+        "before": "2420e3013bfeb5617119c2fc66414726e85a6a687a86a8ad7f1a57f239c63435",
+        "after": "2420e3013bfeb5617119c2fc66414726e85a6a687a86a8ad7f1a57f239c63435",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/01-4.png",
+        "before": "277180ffdfcd725290cf2da9e6ad5b163c7bfe064639ebe3a91c20ec1107dd5b",
+        "after": "277180ffdfcd725290cf2da9e6ad5b163c7bfe064639ebe3a91c20ec1107dd5b",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/01-5.png",
+        "before": "f1a988d6fe232e30779011620f2aab63a0665a1f5e67605b1eea39b2830ff2e8",
+        "after": "f1a988d6fe232e30779011620f2aab63a0665a1f5e67605b1eea39b2830ff2e8",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/01-6.png",
+        "before": "2e536158d73d8b5f8a5126dfc0f83f6d4c6e28a696d57f66ce7364deef7b0ae4",
+        "after": "2e536158d73d8b5f8a5126dfc0f83f6d4c6e28a696d57f66ce7364deef7b0ae4",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/02-0.png",
+        "before": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc",
+        "after": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/02-1.png",
+        "before": "5cef66a96710cf44e7fcebff4c21e22cda5571a492e24b7b015f0458f0bd38af",
+        "after": "5cef66a96710cf44e7fcebff4c21e22cda5571a492e24b7b015f0458f0bd38af",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/02-2.png",
+        "before": "9670cb19691e989406dde29e38873f39022022887aef6c398617cec1b41dd963",
+        "after": "9670cb19691e989406dde29e38873f39022022887aef6c398617cec1b41dd963",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/02-3.png",
+        "before": "fdb7587944e728c5a52e97464ffb3225f5a80863ea9ea7eb0e95a54dd5b696be",
+        "after": "fdb7587944e728c5a52e97464ffb3225f5a80863ea9ea7eb0e95a54dd5b696be",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/02-4.png",
+        "before": "65e571a2e0cb114490708112594c2a63f417f2c9bb15a9ce680ba14379f85c4a",
+        "after": "65e571a2e0cb114490708112594c2a63f417f2c9bb15a9ce680ba14379f85c4a",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/02-5.png",
+        "before": "382a5dc3de1569aeb4bc17c8e2d82fd83301443428b4f2987c5a2d51eb188898",
+        "after": "b2db1e3544e417ac9d13473c15ab991e156ad005abd59d42ba834ee11303a5b1",
+        "width": 2048,
+        "height": 2048,
+        "delta": {
+          "pixels": 3,
+          "channels": 3,
+          "pixelsOver3": 0,
+          "box": [
+            249,
+            660,
+            1737,
+            822
+          ],
+          "mean": 2.384185791015625e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              1736,
+              660,
+              [
+                132,
+                139,
+                144
+              ],
+              [
+                133,
+                139,
+                144
+              ]
+            ],
+            [
+              1735,
+              662,
+              [
+                130,
+                137,
+                143
+              ],
+              [
+                131,
+                137,
+                143
+              ]
+            ],
+            [
+              249,
+              821,
+              [
+                121,
+                126,
+                128
+              ],
+              [
+                122,
+                126,
+                128
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/02-6.png",
+        "before": "9bdcca2832e8e7c04499eceb96f2b112e56a9a400f5148414a31ae95e712c533",
+        "after": "9bdcca2832e8e7c04499eceb96f2b112e56a9a400f5148414a31ae95e712c533",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/03-0.png",
+        "before": "5daf6bd4f91abc2c98f06ca53d6f8674884d62c9731acf08f70cff9e12eb3949",
+        "after": "5daf6bd4f91abc2c98f06ca53d6f8674884d62c9731acf08f70cff9e12eb3949",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/03-1.png",
+        "before": "c5f2a6f638a658924ca3de85000bbdae299ef89ae354dc9e385f627bb10a52cb",
+        "after": "97881c62b1ee9c93e12d9509c0f882c401faf914f2c93baf4e9a8b8f4ffc4e8d",
+        "width": 2048,
+        "height": 2048,
+        "delta": {
+          "pixels": 2,
+          "channels": 2,
+          "pixelsOver3": 0,
+          "box": [
+            358,
+            610,
+            1651,
+            782
+          ],
+          "mean": 1.5894571940104166e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              358,
+              610,
+              [
+                150,
+                144,
+                145
+              ],
+              [
+                150,
+                143,
+                145
+              ]
+            ],
+            [
+              1650,
+              781,
+              [
+                218,
+                205,
+                191
+              ],
+              [
+                218,
+                206,
+                191
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/03-2.png",
+        "before": "d2c1b15d34e0c6aeefb803bc81e7184717edbad7376db30e9051eac5551f8491",
+        "after": "d2c1b15d34e0c6aeefb803bc81e7184717edbad7376db30e9051eac5551f8491",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/03-3.png",
+        "before": "7730d324617ab5eedd690624698dfb8aae7ea8e075de7e3502c434c678c27228",
+        "after": "7730d324617ab5eedd690624698dfb8aae7ea8e075de7e3502c434c678c27228",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/03-4.png",
+        "before": "1e30b68e3330ceec8ca1d0afc66200787e9d693617e770414fc42878147bd179",
+        "after": "1e30b68e3330ceec8ca1d0afc66200787e9d693617e770414fc42878147bd179",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/03-5.png",
+        "before": "1369c6de664ef8168b9800995b84e1c3e62f118b7b43876424775683050f1cbf",
+        "after": "1369c6de664ef8168b9800995b84e1c3e62f118b7b43876424775683050f1cbf",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/03-6.png",
+        "before": "77ca891951f15e7b6fc39247bd4583da2be837f7262e93db0c9056c506ff6140",
+        "after": "77ca891951f15e7b6fc39247bd4583da2be837f7262e93db0c9056c506ff6140",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/04-0.png",
+        "before": "8060fe22715a87facd1b3f98ce4b7d508844f1c0367e224a46485f36050b9dc2",
+        "after": "8060fe22715a87facd1b3f98ce4b7d508844f1c0367e224a46485f36050b9dc2",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/04-1.png",
+        "before": "c53f207af0d2bfd58d75b4535f6675b130eb583d6378681dc641f70fa09b3c0a",
+        "after": "c53f207af0d2bfd58d75b4535f6675b130eb583d6378681dc641f70fa09b3c0a",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/04-2.png",
+        "before": "55cab2dc037f46441c648f49680690296e0de95cb70c9144d2927a43eba2916b",
+        "after": "55cab2dc037f46441c648f49680690296e0de95cb70c9144d2927a43eba2916b",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/04-3.png",
+        "before": "cd50585858b2d4c6e7d7c1c5772a3c18389b69ce3e632f4010d36dbd26510478",
+        "after": "cd50585858b2d4c6e7d7c1c5772a3c18389b69ce3e632f4010d36dbd26510478",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/04-4.png",
+        "before": "102b086058b3eac5098f0f400649a0a1011e7e03d9fed0feb01e38fd97ce1782",
+        "after": "102b086058b3eac5098f0f400649a0a1011e7e03d9fed0feb01e38fd97ce1782",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/04-5.png",
+        "before": "2f3e1ca91b10eaedb123b6190b4676d512b4f43a9cc62dd64e3ccebd310dab20",
+        "after": "6d127935d94ee2ecd5e4beff67a4d8875727e732e83ed597fd8a21b5e4122b9a",
+        "width": 2048,
+        "height": 2048,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            433,
+            850,
+            434,
+            851
+          ],
+          "mean": 7.947285970052083e-08,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              433,
+              850,
+              [
+                111,
+                116,
+                124
+              ],
+              [
+                111,
+                117,
+                124
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/04-6.png",
+        "before": "2a594ce4cdae2c676d6cbc3fdde8c4781bdf5d193c4d1916aff0ab8f8be714da",
+        "after": "3bc6ed1fc5959848e42d63219623bd955e5982900f2032c56ee6217827e3097f",
+        "width": 2048,
+        "height": 2048,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            1189,
+            958,
+            1190,
+            959
+          ],
+          "mean": 7.947285970052083e-08,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              1189,
+              958,
+              [
+                158,
+                161,
+                163
+              ],
+              [
+                159,
+                161,
+                163
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/05-0.png",
+        "before": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc",
+        "after": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/05-1.png",
+        "before": "4b3b98db5ff424ac3fd7d607ea0b36f7e7ed339da0e3821d4561ef2e5313174a",
+        "after": "4b3b98db5ff424ac3fd7d607ea0b36f7e7ed339da0e3821d4561ef2e5313174a",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/05-2.png",
+        "before": "db0861c7169aa4d378775fc2613391af6f7bc3eb139aab93eb0190f146ab52dc",
+        "after": "47bd77f7167bfb79214163ea5f2eff5d569de017cacdfdfeeda51f5d0e06e783",
+        "width": 2048,
+        "height": 2048,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            181,
+            617,
+            182,
+            618
+          ],
+          "mean": 7.947285970052083e-08,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              181,
+              617,
+              [
+                173,
+                169,
+                164
+              ],
+              [
+                172,
+                169,
+                164
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/05-3.png",
+        "before": "22285accf6cba30eecfecaf9f4a32e82c6d372350f87c50550c1900ef6d68bff",
+        "after": "22285accf6cba30eecfecaf9f4a32e82c6d372350f87c50550c1900ef6d68bff",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/05-4.png",
+        "before": "615c866faa66dedfee658e13cada9f96fa2db5c2bcab10fa61c06b0abfd8a8ea",
+        "after": "615c866faa66dedfee658e13cada9f96fa2db5c2bcab10fa61c06b0abfd8a8ea",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/05-5.png",
+        "before": "104078fe37e18be99dd0bf216606f5f4dc921f082feaa3c60ce8f69d96d9299f",
+        "after": "104078fe37e18be99dd0bf216606f5f4dc921f082feaa3c60ce8f69d96d9299f",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "file": "panorama/05-6.png",
+        "before": "ed4b68a3c63326404bc65fe6ad72ba6e1c77c6b8fff42236f928fe576045faaf",
+        "after": "ed4b68a3c63326404bc65fe6ad72ba6e1c77c6b8fff42236f928fe576045faaf",
+        "width": 2048,
+        "height": 2048
+      }
+    ],
+    "Spheres": [
+      {
+        "file": "panorama/01.jpg",
+        "before": "352bad048d1047888c438a46bdbb6932d0184f6a93e35ed03b3012d3ef82f9d6",
+        "after": "352bad048d1047888c438a46bdbb6932d0184f6a93e35ed03b3012d3ef82f9d6",
+        "width": 8192,
+        "height": 4096
+      },
+      {
+        "file": "panorama/02.jpg",
+        "before": "73ba5970c55f7d3a4e5dddfec7066c42d347d24be2b3f3563d5327c109afbfcf",
+        "after": "fa09b9eb7adbd091f7f0f15cde5a8a94d38afdce89438ae5ab3f6dabae9cf922",
+        "width": 8192,
+        "height": 4096,
+        "delta": {
+          "pixels": 61,
+          "channels": 131,
+          "pixelsOver3": 0,
+          "box": [
+            849,
+            1648,
+            864,
+            1665
+          ],
+          "mean": 1.4603137969970703e-06,
+          "p99": 0,
+          "max": 3,
+          "changes": [
+            [
+              852,
+              1648,
+              [
+                128,
+                137,
+                142
+              ],
+              [
+                129,
+                136,
+                142
+              ]
+            ],
+            [
+              853,
+              1648,
+              [
+                128,
+                137,
+                142
+              ],
+              [
+                129,
+                136,
+                142
+              ]
+            ],
+            [
+              854,
+              1648,
+              [
+                127,
+                136,
+                143
+              ],
+              [
+                128,
+                135,
+                143
+              ]
+            ],
+            [
+              855,
+              1648,
+              [
+                126,
+                135,
+                142
+              ],
+              [
+                127,
+                134,
+                142
+              ]
+            ],
+            [
+              856,
+              1648,
+              [
+                126,
+                135,
+                142
+              ],
+              [
+                125,
+                134,
+                141
+              ]
+            ],
+            [
+              858,
+              1648,
+              [
+                124,
+                133,
+                142
+              ],
+              [
+                123,
+                132,
+                141
+              ]
+            ],
+            [
+              860,
+              1648,
+              [
+                121,
+                131,
+                141
+              ],
+              [
+                122,
+                130,
+                141
+              ]
+            ],
+            [
+              861,
+              1648,
+              [
+                120,
+                130,
+                140
+              ],
+              [
+                121,
+                129,
+                140
+              ]
+            ],
+            [
+              851,
+              1649,
+              [
+                129,
+                138,
+                143
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              852,
+              1649,
+              [
+                129,
+                138,
+                143
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              853,
+              1649,
+              [
+                129,
+                138,
+                143
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              854,
+              1649,
+              [
+                128,
+                137,
+                144
+              ],
+              [
+                129,
+                136,
+                144
+              ]
+            ],
+            [
+              855,
+              1649,
+              [
+                127,
+                136,
+                143
+              ],
+              [
+                128,
+                135,
+                143
+              ]
+            ],
+            [
+              856,
+              1649,
+              [
+                127,
+                136,
+                143
+              ],
+              [
+                129,
+                136,
+                144
+              ]
+            ],
+            [
+              857,
+              1649,
+              [
+                126,
+                135,
+                142
+              ],
+              [
+                127,
+                136,
+                143
+              ]
+            ],
+            [
+              858,
+              1649,
+              [
+                125,
+                134,
+                141
+              ],
+              [
+                126,
+                135,
+                142
+              ]
+            ],
+            [
+              861,
+              1649,
+              [
+                122,
+                132,
+                141
+              ],
+              [
+                123,
+                132,
+                141
+              ]
+            ],
+            [
+              863,
+              1649,
+              [
+                119,
+                129,
+                139
+              ],
+              [
+                118,
+                128,
+                138
+              ]
+            ],
+            [
+              851,
+              1650,
+              [
+                130,
+                137,
+                143
+              ],
+              [
+                132,
+                137,
+                143
+              ]
+            ],
+            [
+              852,
+              1650,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                133,
+                138,
+                144
+              ]
+            ],
+            [
+              853,
+              1650,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                133,
+                138,
+                144
+              ]
+            ],
+            [
+              854,
+              1650,
+              [
+                130,
+                137,
+                143
+              ],
+              [
+                132,
+                137,
+                143
+              ]
+            ],
+            [
+              856,
+              1650,
+              [
+                130,
+                137,
+                143
+              ],
+              [
+                131,
+                138,
+                144
+              ]
+            ],
+            [
+              859,
+              1650,
+              [
+                128,
+                137,
+                144
+              ],
+              [
+                129,
+                136,
+                144
+              ]
+            ],
+            [
+              861,
+              1650,
+              [
+                126,
+                135,
+                142
+              ],
+              [
+                125,
+                134,
+                141
+              ]
+            ],
+            [
+              862,
+              1650,
+              [
+                124,
+                133,
+                142
+              ],
+              [
+                123,
+                132,
+                141
+              ]
+            ],
+            [
+              863,
+              1650,
+              [
+                123,
+                132,
+                141
+              ],
+              [
+                122,
+                131,
+                140
+              ]
+            ],
+            [
+              849,
+              1651,
+              [
+                129,
+                136,
+                144
+              ],
+              [
+                131,
+                135,
+                144
+              ]
+            ],
+            [
+              851,
+              1651,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                133,
+                138,
+                144
+              ]
+            ],
+            [
+              853,
+              1651,
+              [
+                132,
+                139,
+                145
+              ],
+              [
+                134,
+                139,
+                145
+              ]
+            ],
+            [
+              854,
+              1651,
+              [
+                130,
+                137,
+                143
+              ],
+              [
+                132,
+                137,
+                143
+              ]
+            ],
+            [
+              855,
+              1651,
+              [
+                129,
+                136,
+                142
+              ],
+              [
+                131,
+                136,
+                142
+              ]
+            ],
+            [
+              856,
+              1651,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                133,
+                138,
+                144
+              ]
+            ],
+            [
+              857,
+              1651,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              858,
+              1651,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              859,
+              1651,
+              [
+                131,
+                138,
+                144
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              860,
+              1651,
+              [
+                129,
+                138,
+                143
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              863,
+              1651,
+              [
+                125,
+                134,
+                141
+              ],
+              [
+                124,
+                133,
+                140
+              ]
+            ],
+            [
+              849,
+              1652,
+              [
+                132,
+                136,
+                145
+              ],
+              [
+                133,
+                136,
+                145
+              ]
+            ],
+            [
+              851,
+              1652,
+              [
+                134,
+                139,
+                145
+              ],
+              [
+                135,
+                138,
+                145
+              ]
+            ],
+            [
+              853,
+              1652,
+              [
+                135,
+                140,
+                146
+              ],
+              [
+                136,
+                139,
+                146
+              ]
+            ],
+            [
+              854,
+              1652,
+              [
+                134,
+                139,
+                145
+              ],
+              [
+                135,
+                138,
+                145
+              ]
+            ],
+            [
+              858,
+              1652,
+              [
+                131,
+                139,
+                142
+              ],
+              [
+                133,
+                138,
+                142
+              ]
+            ],
+            [
+              861,
+              1652,
+              [
+                129,
+                136,
+                142
+              ],
+              [
+                130,
+                137,
+                143
+              ]
+            ],
+            [
+              862,
+              1652,
+              [
+                126,
+                135,
+                140
+              ],
+              [
+                128,
+                135,
+                141
+              ]
+            ],
+            [
+              854,
+              1653,
+              [
+                135,
+                140,
+                146
+              ],
+              [
+                136,
+                139,
+                146
+              ]
+            ],
+            [
+              855,
+              1653,
+              [
+                134,
+                139,
+                145
+              ],
+              [
+                135,
+                138,
+                145
+              ]
+            ],
+            [
+              857,
+              1653,
+              [
+                133,
+                138,
+                142
+              ],
+              [
+                134,
+                139,
+                143
+              ]
+            ],
+            [
+              858,
+              1653,
+              [
+                131,
+                139,
+                142
+              ],
+              [
+                134,
+                139,
+                143
+              ]
+            ],
+            [
+              862,
+              1653,
+              [
+                126,
+                135,
+                140
+              ],
+              [
+                127,
+                134,
+                140
+              ]
+            ],
+            [
+              857,
+              1654,
+              [
+                133,
+                138,
+                144
+              ],
+              [
+                134,
+                139,
+                145
+              ]
+            ],
+            [
+              860,
+              1654,
+              [
+                129,
+                138,
+                143
+              ],
+              [
+                129,
+                136,
+                142
+              ]
+            ],
+            [
+              862,
+              1654,
+              [
+                125,
+                134,
+                141
+              ],
+              [
+                124,
+                133,
+                140
+              ]
+            ],
+            [
+              863,
+              1654,
+              [
+                124,
+                133,
+                140
+              ],
+              [
+                123,
+                132,
+                139
+              ]
+            ],
+            [
+              859,
+              1655,
+              [
+                127,
+                136,
+                143
+              ],
+              [
+                128,
+                137,
+                144
+              ]
+            ],
+            [
+              860,
+              1655,
+              [
+                126,
+                135,
+                142
+              ],
+              [
+                127,
+                136,
+                143
+              ]
+            ],
+            [
+              863,
+              1655,
+              [
+                120,
+                130,
+                139
+              ],
+              [
+                121,
+                131,
+                140
+              ]
+            ],
+            [
+              858,
+              1662,
+              [
+                119,
+                128,
+                135
+              ],
+              [
+                118,
+                129,
+                135
+              ]
+            ],
+            [
+              859,
+              1662,
+              [
+                119,
+                128,
+                137
+              ],
+              [
+                118,
+                128,
+                137
+              ]
+            ],
+            [
+              859,
+              1663,
+              [
+                120,
+                129,
+                136
+              ],
+              [
+                119,
+                130,
+                136
+              ]
+            ],
+            [
+              859,
+              1664,
+              [
+                124,
+                131,
+                139
+              ],
+              [
+                123,
+                132,
+                139
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/03.jpg",
+        "before": "ded53e475a46dfdbf8d9feaa10e7015a00e5674b315248a9ecd339881e851dde",
+        "after": "84682fe1165ff5a60a68a0a36cd850e2580f8cc8de8d6552d01393428439dc7a",
+        "width": 8192,
+        "height": 4096,
+        "delta": {
+          "pixels": 6,
+          "channels": 18,
+          "pixelsOver3": 0,
+          "box": [
+            5321,
+            1592,
+            5325,
+            1600
+          ],
+          "mean": 1.7881393432617188e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              5323,
+              1592,
+              [
+                140,
+                135,
+                139
+              ],
+              [
+                139,
+                134,
+                138
+              ]
+            ],
+            [
+              5324,
+              1592,
+              [
+                143,
+                138,
+                142
+              ],
+              [
+                142,
+                137,
+                141
+              ]
+            ],
+            [
+              5322,
+              1596,
+              [
+                141,
+                136,
+                142
+              ],
+              [
+                140,
+                135,
+                141
+              ]
+            ],
+            [
+              5323,
+              1597,
+              [
+                141,
+                136,
+                142
+              ],
+              [
+                142,
+                137,
+                143
+              ]
+            ],
+            [
+              5323,
+              1598,
+              [
+                141,
+                136,
+                142
+              ],
+              [
+                142,
+                137,
+                143
+              ]
+            ],
+            [
+              5321,
+              1599,
+              [
+                139,
+                137,
+                142
+              ],
+              [
+                138,
+                136,
+                141
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/04.jpg",
+        "before": "7326e99834652eaf78634615d3086ad8ea3ab70320a7ba5dcbe8d25aaa5a92e4",
+        "after": "dac7d65e7130c87a3e9fde7d23a605001aa6fe61a7a83b13362b42a2ae4ab5c0",
+        "width": 8192,
+        "height": 4096,
+        "delta": {
+          "pixels": 11,
+          "channels": 33,
+          "pixelsOver3": 0,
+          "box": [
+            4328,
+            1952,
+            4335,
+            1960
+          ],
+          "mean": 3.2782554626464844e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              4328,
+              1952,
+              [
+                163,
+                164,
+                168
+              ],
+              [
+                164,
+                165,
+                169
+              ]
+            ],
+            [
+              4329,
+              1952,
+              [
+                161,
+                162,
+                166
+              ],
+              [
+                162,
+                163,
+                167
+              ]
+            ],
+            [
+              4332,
+              1952,
+              [
+                154,
+                158,
+                161
+              ],
+              [
+                153,
+                157,
+                160
+              ]
+            ],
+            [
+              4328,
+              1954,
+              [
+                163,
+                164,
+                168
+              ],
+              [
+                162,
+                163,
+                167
+              ]
+            ],
+            [
+              4332,
+              1954,
+              [
+                156,
+                160,
+                163
+              ],
+              [
+                155,
+                159,
+                162
+              ]
+            ],
+            [
+              4328,
+              1956,
+              [
+                158,
+                162,
+                165
+              ],
+              [
+                159,
+                163,
+                166
+              ]
+            ],
+            [
+              4334,
+              1957,
+              [
+                153,
+                156,
+                161
+              ],
+              [
+                152,
+                155,
+                160
+              ]
+            ],
+            [
+              4328,
+              1958,
+              [
+                152,
+                155,
+                160
+              ],
+              [
+                153,
+                156,
+                161
+              ]
+            ],
+            [
+              4329,
+              1958,
+              [
+                152,
+                155,
+                160
+              ],
+              [
+                153,
+                156,
+                161
+              ]
+            ],
+            [
+              4332,
+              1959,
+              [
+                150,
+                153,
+                158
+              ],
+              [
+                149,
+                152,
+                157
+              ]
+            ],
+            [
+              4334,
+              1959,
+              [
+                145,
+                148,
+                153
+              ],
+              [
+                146,
+                149,
+                154
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/05.jpg",
+        "before": "d55066dfcb067dc5e619acc1687f43f677cd66929384e5b2f75fcdd0784b312b",
+        "after": "d55066dfcb067dc5e619acc1687f43f677cd66929384e5b2f75fcdd0784b312b",
+        "width": 8192,
+        "height": 4096
+      }
+    ],
+    "Recalled views in Player": [
+      {
+        "file": "panorama/desktop/01-player.png",
+        "before": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+        "after": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/02-player.png",
+        "before": "d99c2de631aa20fc479daaaadaa286b7c1dc923bab1f47b25239b02030567113",
+        "after": "6f668fd0160e6e20f6730e4aebe1938099a692f6a2120465be9e8b14c34f7661",
+        "width": 1440,
+        "height": 600,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            60,
+            213,
+            61,
+            214
+          ],
+          "mean": 3.8580246913580245e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              60,
+              213,
+              [
+                163,
+                166,
+                167
+              ],
+              [
+                164,
+                166,
+                167
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/desktop/03-player.png",
+        "before": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+        "after": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/04-player.png",
+        "before": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+        "after": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/05-player.png",
+        "before": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+        "after": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+        "width": 1440,
+        "height": 600
+      }
+    ],
+    "Recalled views in Studio": [
+      {
+        "file": "panorama/desktop/01-studio.png",
+        "before": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+        "after": "1ffca6cb73ac1846ca7f045846ef0a3f09f8e6896ab2d1229e5aac4506123dd5",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/02-studio.png",
+        "before": "d99c2de631aa20fc479daaaadaa286b7c1dc923bab1f47b25239b02030567113",
+        "after": "6f668fd0160e6e20f6730e4aebe1938099a692f6a2120465be9e8b14c34f7661",
+        "width": 1440,
+        "height": 600,
+        "delta": {
+          "pixels": 1,
+          "channels": 1,
+          "pixelsOver3": 0,
+          "box": [
+            60,
+            213,
+            61,
+            214
+          ],
+          "mean": 3.8580246913580245e-07,
+          "p99": 0,
+          "max": 1,
+          "changes": [
+            [
+              60,
+              213,
+              [
+                163,
+                166,
+                167
+              ],
+              [
+                164,
+                166,
+                167
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "file": "panorama/desktop/03-studio.png",
+        "before": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+        "after": "4bdb046c491666c77f0649f6378b0f3562219afef4e4a26e3ced9948715ef643",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/04-studio.png",
+        "before": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+        "after": "59cb2c3dd7d9d16826184ad09c110de1c04eb8c9069a2426fef1a1bd75122c3e",
+        "width": 1440,
+        "height": 600
+      },
+      {
+        "file": "panorama/desktop/05-studio.png",
+        "before": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+        "after": "eb190a048839a5b2aee9f78e7e7200b13ea8adc8f02af83b7a5c88a61864a3f2",
+        "width": 1440,
+        "height": 600
+      }
+    ]
+  },
+  "count": 269,
+  "identical": 247,
+  "changed": 22
+}

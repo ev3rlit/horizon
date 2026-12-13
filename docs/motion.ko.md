@@ -91,4 +91,6 @@ node tests/motion-player.mjs
 
 가까운 A에서는 한 번에 25픽셀 패치 전체의 원근이 달라지거나 다른 물체가 들어오기 쉽다. 불확실한 30쌍 중 22쌍이 A다. **채택률과 오차를 함께** 읽어야 한다. 이 검사로 가려진 곳이나 무늬가 약한 구간의 움직임을 보증할 수 없다.
 
-[Chromium에서 읽은 12개 표본](measurements/v0.2.0/motion-checks.json)과 원본 PNG를 비교했다. 8비트 RGB의 프레임별 평균 절대 차이는 가장 큰 경우 2.29, p99는 최대 16이었다. [시차 관찰실에서 저장한 네 구도를 독립 Player로 다시 출력](measurements/v0.2.0/motion-player.json)했을 때는 원본 PNG와 네 파일의 SHA-256이 각각 일치했다. 모두 같은 Linux 소프트웨어 WebGL 2 장치의 결과다.
+[Chromium에서 읽은 12개 표본](measurements/v0.2.0/motion-checks.json)과 원본 PNG를 비교했다. 8비트 RGB의 프레임별 평균 절대 차이는 가장 큰 경우 2.29, p99는 최대 16이었다. 시차 관찰실에는 캡처 수정 단계(`74ed18f`)에서 연속으로 그린 384프레임을 유지했다.
+
+[관찰실의 네 구도를 최신 독립 Player로 다시 출력한 결과](measurements/v0.2.0/motion-player.json)를 비교했다. Krossá 515프레임과 Landmannalaugar 191프레임의 PNG는 바이트까지 일치했다. Krossá 95프레임과 Stokksnes 287프레임은 각각 총 4,608,000개 색 채널 중 두 값이 1단계씩 달라졌다. 네 장의 채널 절대 오차 p99는 모두 0이다. 두 버전 모두 같은 Linux 소프트웨어 WebGL 2 장치를 썼다.

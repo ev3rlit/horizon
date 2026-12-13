@@ -1,0 +1,85 @@
+{
+  "browser": "156.0.8078.79",
+  "report": [
+    {
+      "number": "01",
+      "file": "Astra-panorama-01.json",
+      "id": "pano-1",
+      "frame": 0,
+      "sha256": "5323ba674cd9f604f423cdd2d18e7113701d6f1d76d785592039180e9f9f7c65",
+      "preview": "8bbf55e63c175a9e27c301bbd44224bb3410838fe6b9fbd6ecc32bf5d6453422",
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 61.90388976672284
+      }
+    },
+    {
+      "number": "02",
+      "file": "Astra-panorama-02.json",
+      "id": "pano-1",
+      "frame": 720,
+      "sha256": "98f5120c29db16f903acdede571392abf18ab7c81e97fb2b0db11eea2f1c4fea",
+      "preview": "28fd68f1afa5bb9c7e70e9beaf38fe283a2fd0c4d39272f8da8ed4f382f6cefe",
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.74837780281909
+      }
+    },
+    {
+      "number": "03",
+      "file": "Astra-panorama-03.json",
+      "id": "pano-1",
+      "frame": 312,
+      "sha256": "2fceefeccda81acfb6c51e1f10d0035e9a17062ec44f3331dbc77b6a11b34643",
+      "preview": "c62340307f54a7f9df2fd5115bbc188e824ef0db7d8e61f1e6f588d4289cd561",
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 42.96528981477506
+      }
+    },
+    {
+      "number": "04",
+      "file": "Astra-panorama-04.json",
+      "id": "pano-1",
+      "frame": 0,
+      "sha256": "96489f64b0c86f2429abab4fe6e52b3f8e76d660b9ebb5c8679701f0771cc9a2",
+      "preview": "675e060d35d85217b40187c5df9325e0a2d9a8da694bbc5df8945d298c9ca725",
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 44.45535524022972
+      }
+    },
+    {
+      "number": "05",
+      "file": "Astra-panorama-05.json",
+      "id": "pano-1",
+      "frame": 181,
+      "sha256": "1ceb1cb8e9bf6669e3ac12709e1fffe795a1ee62a874a0ce052d24826d9a4a13",
+      "preview": "39553f81aa68a94cf4b2c857769ef8c9028458591bf1919e7fd7521db7c124da",
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 47.56078362057236
+      }
+    }
+  ]
+}

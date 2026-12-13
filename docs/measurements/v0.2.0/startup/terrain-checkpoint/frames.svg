@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="873" viewBox="0 0 1120 873" role="img">
+<title>카메라 경로에 따른 프레임 시간</title>
+<rect width="100%" height="100%" fill="#11181e"/>
+<g font-family="Inter,system-ui,Apple SD Gothic Neo,Malgun Gothic,sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="30" y="38" text-anchor="start" fill="#eef4f6" font-size="22" font-weight="650">카메라 경로에 따른 프레임 시간</text>
+<text x="1088" y="36" text-anchor="end" fill="#94a3af" font-size="14" font-weight="600">ASTRA ENGINE   /   0.2.0</text>
+<text x="30" y="68" text-anchor="start" fill="#94a3af" font-size="15" font-weight="400">WebGL 2   ·   소프트웨어 또는 대체 어댑터   ·   1920 × 800 기준   ·   24개 시점   ·   24 Hz 경로</text>
+<path d="M30 95 L1090 95" stroke="#34414a"/>
+<text x="30" y="125" text-anchor="start" fill="#eef4f6" font-size="17" font-weight="600">03-krossa</text>
+<text x="242" y="125" text-anchor="start" fill="#94a3af" font-size="14" font-weight="400">프레임 시간 (ms)</text>
+<text x="1088" y="125" text-anchor="end" fill="#94a3af" font-size="14" font-weight="400">p50  /  p95</text>
+<path d="M242 147 L960 147" stroke="#34414a"/>
+<text x="230" y="152" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">14,000</text>
+<path d="M242 212 L960 212" stroke="#34414a"/>
+<text x="230" y="217" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">7,000</text>
+<path d="M242 277 L960 277" stroke="#34414a"/>
+<text x="230" y="282" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">0</text>
+<text x="1088" y="193" text-anchor="end" fill="#82dcc4" font-size="19" font-weight="600">8,137.60</text>
+<text x="1088" y="223" text-anchor="end" fill="#eef4f6" font-size="19" font-weight="600">13,211.20</text>
+<path d="M256.96,277 L256.96,154.32 286.88,153.9 316.79,155.82 346.71,172.3 376.63,163.56 406.54,166.24 436.46,177.03 466.38,175.69 496.29,190.61 526.21,194.12 556.13,199.14 586.04,198.4 615.96,201.44 645.88,203.26 675.79,206.12 705.71,206.04 735.63,209.98 765.54,211.2 795.46,209.67 825.38,207.12 855.29,211.14 885.21,213.77 915.13,217.2 945.04,214.34 L945.04,277 Z" fill="#214039"/><polyline fill="none" stroke="#82dcc4" stroke-width="2.4" points="256.96,154.32 286.88,153.9 316.79,155.82 346.71,172.3 376.63,163.56 406.54,166.24 436.46,177.03 466.38,175.69 496.29,190.61 526.21,194.12 556.13,199.14 586.04,198.4 615.96,201.44 645.88,203.26 675.79,206.12 705.71,206.04 735.63,209.98 765.54,211.2 795.46,209.67 825.38,207.12 855.29,211.14 885.21,213.77 915.13,217.2 945.04,214.34"/>
+<text x="256.96" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">0초</text>
+<text x="376.63" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">5초</text>
+<text x="496.29" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">10초</text>
+<text x="615.96" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">15초</text>
+<text x="735.63" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">20초</text>
+<text x="855.29" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">25초</text>
+<text x="945.04" y="301" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">28.75초</text>
+<circle cx="256.96" cy="154.32" r="3.6" fill="#82dcc4"><title>#0 · 13,211.20 ms · CPU 8.50 ms · 드로우콜 115회 · 삼각형 6,516,790개</title></circle>
+<circle cx="286.88" cy="153.9" r="3.6" fill="#82dcc4"><title>#30 · 13,257.40 ms · CPU 20.30 ms · 드로우콜 92회 · 삼각형 5,448,590개</title></circle>
+<circle cx="316.79" cy="155.82" r="3.6" fill="#82dcc4"><title>#60 · 13,050.50 ms · CPU 18.10 ms · 드로우콜 113회 · 삼각형 6,389,134개</title></circle>
+<circle cx="346.71" cy="172.3" r="3.6" fill="#82dcc4"><title>#90 · 11,275.60 ms · CPU 8.00 ms · 드로우콜 86회 · 삼각형 5,065,622개</title></circle>
+<circle cx="376.63" cy="163.56" r="3.6" fill="#82dcc4"><title>#120 · 12,216.50 ms · CPU 8.40 ms · 드로우콜 84회 · 삼각형 4,984,514개</title></circle>
+<circle cx="406.54" cy="166.24" r="3.6" fill="#82dcc4"><title>#150 · 11,928.40 ms · CPU 4.80 ms · 드로우콜 103회 · 삼각형 5,843,950개</title></circle>
+<circle cx="436.46" cy="177.03" r="3.6" fill="#82dcc4"><title>#180 · 10,765.50 ms · CPU 5.50 ms · 드로우콜 74회 · 삼각형 4,439,330개</title></circle>
+<circle cx="466.38" cy="175.69" r="3.6" fill="#82dcc4"><title>#210 · 10,910.30 ms · CPU 11.60 ms · 드로우콜 68회 · 삼각형 4,056,362개</title></circle>
+<circle cx="496.29" cy="190.61" r="3.6" fill="#82dcc4"><title>#240 · 9,303.70 ms · CPU 7.10 ms · 드로우콜 61회 · 삼각형 3,795,758개</title></circle>
+<circle cx="526.21" cy="194.12" r="3.6" fill="#82dcc4"><title>#270 · 8,926.00 ms · CPU 6.70 ms · 드로우콜 80회 · 삼각형 4,701,022개</title></circle>
+<circle cx="556.13" cy="199.14" r="3.6" fill="#82dcc4"><title>#300 · 8,385.10 ms · CPU 3.30 ms · 드로우콜 53회 · 삼각형 3,377,510개</title></circle>
+<circle cx="586.04" cy="198.4" r="3.6" fill="#82dcc4"><title>#330 · 8,464.50 ms · CPU 4.10 ms · 드로우콜 52회 · 삼각형 3,360,230개</title></circle>
+<circle cx="615.96" cy="201.44" r="3.6" fill="#82dcc4"><title>#360 · 8,137.60 ms · CPU 5.70 ms · 드로우콜 71회 · 삼각형 4,266,214개</title></circle>
+<circle cx="645.88" cy="203.26" r="3.6" fill="#82dcc4"><title>#390 · 7,941.40 ms · CPU 5.70 ms · 드로우콜 46회 · 삼각형 3,163,454개</title></circle>
+<circle cx="675.79" cy="206.12" r="3.6" fill="#82dcc4"><title>#420 · 7,633.00 ms · CPU 5.20 ms · 드로우콜 69회 · 삼각형 4,231,654개</title></circle>
+<circle cx="705.71" cy="206.04" r="3.6" fill="#82dcc4"><title>#450 · 7,641.80 ms · CPU 6.20 ms · 드로우콜 67회 · 삼각형 4,197,094개</title></circle>
+<circle cx="735.63" cy="209.98" r="3.6" fill="#82dcc4"><title>#480 · 7,217.60 ms · CPU 9.10 ms · 드로우콜 65회 · 삼각형 4,162,694개</title></circle>
+<circle cx="765.54" cy="211.2" r="3.6" fill="#82dcc4"><title>#510 · 7,086.30 ms · CPU 3.40 ms · 드로우콜 65회 · 삼각형 4,162,694개</title></circle>
+<circle cx="795.46" cy="209.67" r="3.6" fill="#82dcc4"><title>#540 · 7,251.10 ms · CPU 3.60 ms · 드로우콜 63회 · 삼각형 4,128,134개</title></circle>
+<circle cx="825.38" cy="207.12" r="3.6" fill="#82dcc4"><title>#570 · 7,525.20 ms · CPU 8.40 ms · 드로우콜 63회 · 삼각형 4,128,134개</title></circle>
+<circle cx="855.29" cy="211.14" r="3.6" fill="#82dcc4"><title>#600 · 7,092.90 ms · CPU 8.80 ms · 드로우콜 59회 · 삼각형 4,059,094개</title></circle>
+<circle cx="885.21" cy="213.77" r="3.6" fill="#82dcc4"><title>#630 · 6,809.40 ms · CPU 9.80 ms · 드로우콜 52회 · 삼각형 3,838,594개</title></circle>
+<circle cx="915.13" cy="217.2" r="3.6" fill="#82dcc4"><title>#660 · 6,439.80 ms · CPU 9.10 ms · 드로우콜 49회 · 삼각형 3,786,834개</title></circle>
+<circle cx="945.04" cy="214.34" r="3.6" fill="#82dcc4"><title>#690 · 6,748.40 ms · CPU 6.20 ms · 드로우콜 44회 · 삼각형 3,600,894개</title></circle>
+<path d="M30 327 L1090 327" stroke="#34414a"/>
+<text x="30" y="357" text-anchor="start" fill="#eef4f6" font-size="17" font-weight="600">04-stokksnes</text>
+<text x="242" y="357" text-anchor="start" fill="#94a3af" font-size="14" font-weight="400">프레임 시간 (ms)</text>
+<text x="1088" y="357" text-anchor="end" fill="#94a3af" font-size="14" font-weight="400">p50  /  p95</text>
+<path d="M242 379 L960 379" stroke="#34414a"/>
+<text x="230" y="384" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">14,000</text>
+<path d="M242 444 L960 444" stroke="#34414a"/>
+<text x="230" y="449" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">7,000</text>
+<path d="M242 509 L960 509" stroke="#34414a"/>
+<text x="230" y="514" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">0</text>
+<text x="1088" y="425" text-anchor="end" fill="#82dcc4" font-size="19" font-weight="600">8,222.20</text>
+<text x="1088" y="455" text-anchor="end" fill="#eef4f6" font-size="19" font-weight="600">11,395.90</text>
+<path d="M256.96,509 L256.96,393.01 286.88,403.18 316.79,410.88 346.71,406.05 376.63,415.77 406.54,415.27 436.46,417.96 466.38,423.91 496.29,428.62 526.21,424.17 556.13,427.86 586.04,433.75 615.96,427.44 645.88,434.16 675.79,432.65 705.71,434.71 735.63,434.28 765.54,439.98 795.46,442.28 825.38,445.81 855.29,441.34 885.21,439.14 915.13,441.74 945.04,443.25 L945.04,509 Z" fill="#214039"/><polyline fill="none" stroke="#82dcc4" stroke-width="2.4" points="256.96,393.01 286.88,403.18 316.79,410.88 346.71,406.05 376.63,415.77 406.54,415.27 436.46,417.96 466.38,423.91 496.29,428.62 526.21,424.17 556.13,427.86 586.04,433.75 615.96,427.44 645.88,434.16 675.79,432.65 705.71,434.71 735.63,434.28 765.54,439.98 795.46,442.28 825.38,445.81 855.29,441.34 885.21,439.14 915.13,441.74 945.04,443.25"/>
+<text x="256.96" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">0초</text>
+<text x="376.63" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">5초</text>
+<text x="496.29" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">10초</text>
+<text x="615.96" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">15초</text>
+<text x="735.63" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">20초</text>
+<text x="855.29" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">25초</text>
+<text x="945.04" y="533" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">28.75초</text>
+<circle cx="256.96" cy="393.01" r="3.6" fill="#82dcc4"><title>#0 · 12,491.10 ms · CPU 3.90 ms · 드로우콜 79회 · 삼각형 4,355,413개</title></circle>
+<circle cx="286.88" cy="403.18" r="3.6" fill="#82dcc4"><title>#30 · 11,395.90 ms · CPU 3.60 ms · 드로우콜 70회 · 삼각형 4,218,033개</title></circle>
+<circle cx="316.79" cy="410.88" r="3.6" fill="#82dcc4"><title>#60 · 10,566.80 ms · CPU 7.00 ms · 드로우콜 70회 · 삼각형 4,218,033개</title></circle>
+<circle cx="346.71" cy="406.05" r="3.6" fill="#82dcc4"><title>#90 · 11,087.40 ms · CPU 3.60 ms · 드로우콜 70회 · 삼각형 4,218,033개</title></circle>
+<circle cx="376.63" cy="415.77" r="3.6" fill="#82dcc4"><title>#120 · 10,040.50 ms · CPU 5.00 ms · 드로우콜 79회 · 삼각형 4,355,413개</title></circle>
+<circle cx="406.54" cy="415.27" r="3.6" fill="#82dcc4"><title>#150 · 10,093.50 ms · CPU 4.40 ms · 드로우콜 68회 · 삼각형 4,075,689개</title></circle>
+<circle cx="436.46" cy="417.96" r="3.6" fill="#82dcc4"><title>#180 · 9,804.50 ms · CPU 4.20 ms · 드로우콜 62회 · 삼각형 3,648,981개</title></circle>
+<circle cx="466.38" cy="423.91" r="3.6" fill="#82dcc4"><title>#210 · 9,163.60 ms · CPU 4.90 ms · 드로우콜 58회 · 삼각형 3,364,509개</title></circle>
+<circle cx="496.29" cy="428.62" r="3.6" fill="#82dcc4"><title>#240 · 8,656.50 ms · CPU 3.20 ms · 드로우콜 54회 · 삼각형 3,080,037개</title></circle>
+<circle cx="526.21" cy="424.17" r="3.6" fill="#82dcc4"><title>#270 · 9,135.90 ms · CPU 5.30 ms · 드로우콜 54회 · 삼각형 3,080,037개</title></circle>
+<circle cx="556.13" cy="427.86" r="3.6" fill="#82dcc4"><title>#300 · 8,738.60 ms · CPU 3.10 ms · 드로우콜 49회 · 삼각형 2,724,393개</title></circle>
+<circle cx="586.04" cy="433.75" r="3.6" fill="#82dcc4"><title>#330 · 8,103.60 ms · CPU 3.70 ms · 드로우콜 57회 · 삼각형 2,790,601개</title></circle>
+<circle cx="615.96" cy="427.44" r="3.6" fill="#82dcc4"><title>#360 · 8,783.70 ms · CPU 4.20 ms · 드로우콜 47회 · 삼각형 2,582,103개</title></circle>
+<circle cx="645.88" cy="434.16" r="3.6" fill="#82dcc4"><title>#390 · 8,059.60 ms · CPU 3.60 ms · 드로우콜 44회 · 삼각형 2,368,749개</title></circle>
+<circle cx="675.79" cy="432.65" r="3.6" fill="#82dcc4"><title>#420 · 8,222.20 ms · CPU 5.10 ms · 드로우콜 36회 · 삼각형 1,890,093개</title></circle>
+<circle cx="705.71" cy="434.71" r="3.6" fill="#82dcc4"><title>#450 · 8,000.10 ms · CPU 3.00 ms · 드로우콜 45회 · 삼각형 2,027,473개</title></circle>
+<circle cx="735.63" cy="434.28" r="3.6" fill="#82dcc4"><title>#480 · 8,047.30 ms · CPU 3.90 ms · 드로우콜 36회 · 삼각형 1,890,093개</title></circle>
+<circle cx="765.54" cy="439.98" r="3.6" fill="#82dcc4"><title>#510 · 7,432.60 ms · CPU 2.70 ms · 드로우콜 45회 · 삼각형 2,027,473개</title></circle>
+<circle cx="795.46" cy="442.28" r="3.6" fill="#82dcc4"><title>#540 · 7,184.90 ms · CPU 3.90 ms · 드로우콜 35회 · 삼각형 1,864,093개</title></circle>
+<circle cx="825.38" cy="445.81" r="3.6" fill="#82dcc4"><title>#570 · 6,804.80 ms · CPU 4.00 ms · 드로우콜 41회 · 삼각형 1,972,473개</title></circle>
+<circle cx="855.29" cy="441.34" r="3.6" fill="#82dcc4"><title>#600 · 7,286.30 ms · CPU 2.70 ms · 드로우콜 41회 · 삼각형 1,972,473개</title></circle>
+<circle cx="885.21" cy="439.14" r="3.6" fill="#82dcc4"><title>#630 · 7,523.10 ms · CPU 4.30 ms · 드로우콜 40회 · 삼각형 1,946,553개</title></circle>
+<circle cx="915.13" cy="441.74" r="3.6" fill="#82dcc4"><title>#660 · 7,243.60 ms · CPU 3.50 ms · 드로우콜 39회 · 삼각형 1,920,553개</title></circle>
+<circle cx="945.04" cy="443.25" r="3.6" fill="#82dcc4"><title>#690 · 7,080.60 ms · CPU 3.20 ms · 드로우콜 38회 · 삼각형 1,919,053개</title></circle>
+<path d="M30 559 L1090 559" stroke="#34414a"/>
+<text x="30" y="589" text-anchor="start" fill="#eef4f6" font-size="16.444444444444443" font-weight="600">05-landmannalaugar</text>
+<text x="242" y="589" text-anchor="start" fill="#94a3af" font-size="14" font-weight="400">프레임 시간 (ms)</text>
+<text x="1088" y="589" text-anchor="end" fill="#94a3af" font-size="14" font-weight="400">p50  /  p95</text>
+<path d="M242 611 L960 611" stroke="#34414a"/>
+<text x="230" y="616" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">14,000</text>
+<path d="M242 676 L960 676" stroke="#34414a"/>
+<text x="230" y="681" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">7,000</text>
+<path d="M242 741 L960 741" stroke="#34414a"/>
+<text x="230" y="746" text-anchor="end" fill="#94a3af" font-size="13" font-weight="400">0</text>
+<text x="1088" y="657" text-anchor="end" fill="#82dcc4" font-size="19" font-weight="600">4,954.70</text>
+<text x="1088" y="687" text-anchor="end" fill="#eef4f6" font-size="19" font-weight="600">5,941.60</text>
+<path d="M256.96,741 L256.96,685.78 286.88,685.83 316.79,688.15 346.71,685.97 376.63,690.89 406.54,689.39 436.46,693.91 466.38,690.44 496.29,693.84 526.21,695.53 556.13,692.27 586.04,694.18 615.96,696.22 645.88,693.56 675.79,694.99 705.71,697.02 735.63,697.34 765.54,697.44 795.46,699.54 825.38,697.81 855.29,700.52 885.21,700.11 915.13,700.3 945.04,699.91 L945.04,741 Z" fill="#214039"/><polyline fill="none" stroke="#82dcc4" stroke-width="2.4" points="256.96,685.78 286.88,685.83 316.79,688.15 346.71,685.97 376.63,690.89 406.54,689.39 436.46,693.91 466.38,690.44 496.29,693.84 526.21,695.53 556.13,692.27 586.04,694.18 615.96,696.22 645.88,693.56 675.79,694.99 705.71,697.02 735.63,697.34 765.54,697.44 795.46,699.54 825.38,697.81 855.29,700.52 885.21,700.11 915.13,700.3 945.04,699.91"/>
+<text x="256.96" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">0초</text>
+<text x="376.63" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">5초</text>
+<text x="496.29" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">10초</text>
+<text x="615.96" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">15초</text>
+<text x="735.63" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">20초</text>
+<text x="855.29" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">25초</text>
+<text x="945.04" y="765" text-anchor="middle" fill="#94a3af" font-size="14" font-weight="400">28.75초</text>
+<circle cx="256.96" cy="685.78" r="3.6" fill="#82dcc4"><title>#0 · 5,947.10 ms · CPU 3.80 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="286.88" cy="685.83" r="3.6" fill="#82dcc4"><title>#30 · 5,941.60 ms · CPU 2.10 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="316.79" cy="688.15" r="3.6" fill="#82dcc4"><title>#60 · 5,691.10 ms · CPU 5.00 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="346.71" cy="685.97" r="3.6" fill="#82dcc4"><title>#90 · 5,926.50 ms · CPU 2.50 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="376.63" cy="690.89" r="3.6" fill="#82dcc4"><title>#120 · 5,396.70 ms · CPU 1.80 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="406.54" cy="689.39" r="3.6" fill="#82dcc4"><title>#150 · 5,558.30 ms · CPU 13.10 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="436.46" cy="693.91" r="3.6" fill="#82dcc4"><title>#180 · 5,071.10 ms · CPU 2.70 ms · 드로우콜 31회 · 삼각형 1,195,449개</title></circle>
+<circle cx="466.38" cy="690.44" r="3.6" fill="#82dcc4"><title>#210 · 5,444.80 ms · CPU 5.70 ms · 드로우콜 45회 · 삼각형 1,706,949개</title></circle>
+<circle cx="496.29" cy="693.84" r="3.6" fill="#82dcc4"><title>#240 · 5,078.80 ms · CPU 2.50 ms · 드로우콜 28회 · 삼각형 1,144,569개</title></circle>
+<circle cx="526.21" cy="695.53" r="3.6" fill="#82dcc4"><title>#270 · 4,896.70 ms · CPU 2.00 ms · 드로우콜 27회 · 삼각형 1,127,529개</title></circle>
+<circle cx="556.13" cy="692.27" r="3.6" fill="#82dcc4"><title>#300 · 5,247.90 ms · CPU 2.10 ms · 드로우콜 27회 · 삼각형 1,127,529개</title></circle>
+<circle cx="586.04" cy="694.18" r="3.6" fill="#82dcc4"><title>#330 · 5,041.90 ms · CPU 2.30 ms · 드로우콜 27회 · 삼각형 1,127,529개</title></circle>
+<circle cx="615.96" cy="696.22" r="3.6" fill="#82dcc4"><title>#360 · 4,822.60 ms · CPU 2.40 ms · 드로우콜 42회 · 삼각형 1,655,989개</title></circle>
+<circle cx="645.88" cy="693.56" r="3.6" fill="#82dcc4"><title>#390 · 5,109.30 ms · CPU 3.50 ms · 드로우콜 42회 · 삼각형 1,655,989개</title></circle>
+<circle cx="675.79" cy="694.99" r="3.6" fill="#82dcc4"><title>#420 · 4,954.70 ms · CPU 2.10 ms · 드로우콜 27회 · 삼각형 1,127,529개</title></circle>
+<circle cx="705.71" cy="697.02" r="3.6" fill="#82dcc4"><title>#450 · 4,736.20 ms · CPU 2.10 ms · 드로우콜 27회 · 삼각형 1,127,529개</title></circle>
+<circle cx="735.63" cy="697.34" r="3.6" fill="#82dcc4"><title>#480 · 4,701.50 ms · CPU 2.50 ms · 드로우콜 41회 · 삼각형 1,638,949개</title></circle>
+<circle cx="765.54" cy="697.44" r="3.6" fill="#82dcc4"><title>#510 · 4,691.40 ms · CPU 2.80 ms · 드로우콜 41회 · 삼각형 1,638,949개</title></circle>
+<circle cx="795.46" cy="699.54" r="3.6" fill="#82dcc4"><title>#540 · 4,464.50 ms · CPU 2.30 ms · 드로우콜 25회 · 삼각형 1,093,529개</title></circle>
+<circle cx="825.38" cy="697.81" r="3.6" fill="#82dcc4"><title>#570 · 4,650.90 ms · CPU 3.20 ms · 드로우콜 39회 · 삼각형 1,605,029개</title></circle>
+<circle cx="855.29" cy="700.52" r="3.6" fill="#82dcc4"><title>#600 · 4,359.00 ms · CPU 1.90 ms · 드로우콜 24회 · 삼각형 1,076,569개</title></circle>
+<circle cx="885.21" cy="700.11" r="3.6" fill="#82dcc4"><title>#630 · 4,403.80 ms · CPU 2.40 ms · 드로우콜 39회 · 삼각형 1,605,029개</title></circle>
+<circle cx="915.13" cy="700.3" r="3.6" fill="#82dcc4"><title>#660 · 4,383.50 ms · CPU 2.30 ms · 드로우콜 35회 · 삼각형 1,537,109개</title></circle>
+<circle cx="945.04" cy="699.91" r="3.6" fill="#82dcc4"><title>#690 · 4,425.40 ms · CPU 1.60 ms · 드로우콜 34회 · 삼각형 1,520,069개</title></circle>
+<path d="M30 791 L1090 791" stroke="#34414a"/>
+<text x="30" y="821" text-anchor="start" fill="#94a3af" font-size="14" font-weight="400">모든 월드에 같은 세로 눈금을 적용했습니다.</text>
+<text x="30" y="846" text-anchor="start" fill="#94a3af" font-size="14" font-weight="400">SVG를 직접 열고 점과 막대 위에 마우스를 올리면 해당 프레임의 시간과 제출량을 볼 수 있습니다.</text>
+</g>
+</svg>

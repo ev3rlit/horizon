@@ -1,0 +1,32 @@
+{
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+  "photos": 156,
+  "decodedOnFirstOpen": 5,
+  "overlay": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 61.64869552818733
+  },
+  "frame": 192,
+  "studio": "d90064acb69d125d77a5337c53f1cfb3209268d4c1587e6a301def0fff9e839c",
+  "player": "d90064acb69d125d77a5337c53f1cfb3209268d4c1587e6a301def0fff9e839c",
+  "bookmark": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 70.43435248397734
+  },
+  "difference": {
+    "width": 2592,
+    "height": 1080,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 58.431606680844936
+  }
+}

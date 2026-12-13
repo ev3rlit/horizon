@@ -1,0 +1,519 @@
+{
+  "os": "Linux 6.18.64 x64",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "viewport": {
+    "width": 1240,
+    "height": 720
+  },
+  "count": 8,
+  "warmup": 2,
+  "frame": 216,
+  "measurements": {
+    "parameter": {
+      "p50": 407.6,
+      "p95": 469.1,
+      "edits": [
+        {
+          "ms": 459.2,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 344.3,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 398.9,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 446,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 372.6,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 469.1,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 406.7,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 426.5,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 423.2,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 407.6,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        }
+      ]
+    },
+    "world": {
+      "p50": 388.6,
+      "p95": 449.7,
+      "edits": [
+        {
+          "ms": 498.3,
+          "pixels": 21542,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 409.1,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 388.6,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 409.2,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 399.9,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 438.3,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 449.7,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 369.3,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 372.1,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 382.5,
+          "pixels": 22093,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        }
+      ]
+    },
+    "ui": {
+      "p50": 80.5,
+      "p95": 204.4,
+      "edits": [
+        {
+          "ms": 134.7,
+          "pixels": 391,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 74.9,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 80.5,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 79.8,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 80,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 95.3,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 97.3,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 78.2,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 204.4,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 89.6,
+          "pixels": 447,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        }
+      ]
+    },
+    "shader": {
+      "p50": 622.3,
+      "p95": 1088.6,
+      "edits": [
+        {
+          "ms": 1194.2,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 1157.5,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 696.6,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 1088.6,
+          "pixels": 23136,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 646.7,
+          "pixels": 23947,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 534.7,
+          "pixels": 23947,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 559.7,
+          "pixels": 23136,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 703.1,
+          "pixels": 24000,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 622.3,
+          "pixels": 24000,
+          "tries": 2,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        },
+        {
+          "ms": 529.6,
+          "pixels": 1577,
+          "tries": 1,
+          "resources": {
+            "textures": 7,
+            "geometries": 5,
+            "renderTargets": 3,
+            "uniformBuffers": 28
+          }
+        }
+      ]
+    }
+  },
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "render": {
+    "bloom": 0,
+    "terrainCells": 192,
+    "exposure": 0.91,
+    "resolution": 0.5
+  },
+  "width": 474,
+  "height": 274,
+  "workers": 1
+}

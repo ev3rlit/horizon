@@ -1,0 +1,1980 @@
+{
+  "size": 2048,
+  "lens": 96,
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "shots": [
+    {
+      "world": {
+        "version": 1,
+        "name": "Krossá Highlands",
+        "seed": 3311,
+        "terrain": {
+          "profile": "tundra",
+          "elevation": {
+            "id": "krossa",
+            "focus": [
+              -39,
+              60
+            ],
+            "sampling": "adaptive",
+            "datum": 226,
+            "grade": [
+              12,
+              0
+            ],
+            "channelOffset": -205,
+            "channelDepth": 6.3,
+            "incision": 27
+          },
+          "cover": 0.62,
+          "wetness": 0.65,
+          "relief": 1960,
+          "frequency": 510,
+          "valley": 550,
+          "rock": "#4b4a46",
+          "high": "#8a884a",
+          "snowLine": 685
+        },
+        "water": {
+          "level": 0,
+          "color": "#22414a",
+          "ripples": 1,
+          "current": {
+            "heading": 270,
+            "speed": 1.24
+          },
+          "sediment": {
+            "color": "#669395",
+            "density": 0.35
+          }
+        },
+        "environment": {
+          "zenith": "#43586c",
+          "horizon": "#c2d3e0",
+          "sun": "#ffe9c7",
+          "azimuth": 48,
+          "elevation": 17,
+          "haze": 1.12,
+          "mist": {
+            "height": 142,
+            "radius": 125,
+            "density": 1.03
+          },
+          "clouds": 0.9,
+          "wind": 8.2
+        },
+        "architecture": {
+          "alloy": "#464548",
+          "trim": "#776a58",
+          "signal": "#ffc65f",
+          "features": []
+        },
+        "meadows": [
+          {
+            "id": "meadow",
+            "family": "sedge",
+            "center": [
+              -39,
+              68
+            ],
+            "radius": 37,
+            "count": 14900,
+            "height": 0.329
+          },
+          {
+            "id": "heath",
+            "family": "sedge",
+            "center": [
+              -21,
+              85
+            ],
+            "radius": 71,
+            "count": 10530,
+            "height": 0.36
+          },
+          {
+            "id": "tussock",
+            "family": "cotton",
+            "center": [
+              -29,
+              60
+            ],
+            "radius": 32,
+            "count": 505,
+            "height": 0.54
+          },
+          {
+            "id": "bank",
+            "family": "sedge",
+            "center": [
+              -26,
+              51
+            ],
+            "radius": 21,
+            "count": 10700,
+            "height": 0.29
+          }
+        ],
+        "rocks": [
+          {
+            "id": "foothill",
+            "center": [
+              0,
+              69
+            ],
+            "radius": 107,
+            "count": 1200,
+            "size": [
+              0.24,
+              5.1
+            ]
+          },
+          {
+            "id": "basalt",
+            "center": [
+              -29,
+              65
+            ],
+            "radius": 46,
+            "count": 1720,
+            "size": [
+              0.18,
+              3.8
+            ]
+          },
+          {
+            "id": "pebbles",
+            "center": [
+              -59,
+              43
+            ],
+            "radius": 35,
+            "count": 2580,
+            "size": [
+              0.1,
+              0.68
+            ]
+          },
+          {
+            "id": "scree",
+            "center": [
+              149,
+              87
+            ],
+            "radius": 217,
+            "count": 860,
+            "size": [
+              0.9,
+              8.5
+            ]
+          },
+          {
+            "id": "basin",
+            "center": [
+              180,
+              -154
+            ],
+            "radius": 860,
+            "count": 1450,
+            "size": [
+              0.35,
+              6
+            ]
+          },
+          {
+            "id": "moraine",
+            "center": [
+              691,
+              -107
+            ],
+            "radius": 1250,
+            "count": 810,
+            "size": [
+              1.2,
+              16
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "eye": [
+              -52,
+              5.85,
+              62
+            ],
+            "target": [
+              1510,
+              100,
+              -689
+            ],
+            "fov": 48,
+            "at": 0
+          },
+          {
+            "eye": [
+              -44,
+              5.96,
+              57
+            ],
+            "target": [
+              1517,
+              114,
+              -670
+            ],
+            "fov": 48,
+            "at": 4
+          },
+          {
+            "eye": [
+              -22,
+              9.5,
+              39
+            ],
+            "target": [
+              1550,
+              121,
+              -572
+            ],
+            "fov": 49,
+            "at": 9
+          },
+          {
+            "eye": [
+              11,
+              27,
+              1
+            ],
+            "target": [
+              1660,
+              116,
+              -438
+            ],
+            "fov": 51,
+            "at": 14
+          },
+          {
+            "eye": [
+              145,
+              74,
+              -123
+            ],
+            "target": [
+              1860,
+              132,
+              -355
+            ],
+            "fov": 47,
+            "at": 20
+          },
+          {
+            "eye": [
+              602,
+              193,
+              -225
+            ],
+            "target": [
+              2640,
+              166,
+              -154
+            ],
+            "fov": 47,
+            "at": 26
+          },
+          {
+            "eye": [
+              1011,
+              322,
+              -260
+            ],
+            "target": [
+              3542,
+              142,
+              -67
+            ],
+            "fov": 48,
+            "at": 30
+          }
+        ],
+        "bookmarks": [
+          {
+            "eye": [
+              -52,
+              5.85,
+              62
+            ],
+            "target": [
+              1510,
+              100,
+              -689
+            ],
+            "fov": 48,
+            "id": "moss",
+            "label": "강가 · 이끼",
+            "reference": "lava-01",
+            "frame": 0
+          },
+          {
+            "eye": [
+              145,
+              74,
+              -123
+            ],
+            "target": [
+              1860,
+              132,
+              -355
+            ],
+            "fov": 47,
+            "id": "braids",
+            "label": "물길 · 분기",
+            "reference": "river-01",
+            "frame": 480
+          },
+          {
+            "eye": [
+              1011,
+              322,
+              -260
+            ],
+            "target": [
+              3542,
+              142,
+              -67
+            ],
+            "fov": 48,
+            "id": "veil",
+            "label": "안개 · 설산",
+            "reference": "mist-01",
+            "frame": 720
+          }
+        ],
+        "render": {
+          "bloom": 0.105,
+          "terrainCells": 576,
+          "exposure": 0.88,
+          "resolution": 1
+        }
+      },
+      "mark": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          1510,
+          100,
+          -689
+        ],
+        "fov": 48,
+        "id": "moss",
+        "label": "강가 · 이끼",
+        "reference": "lava-01",
+        "frame": 0
+      },
+      "number": "01",
+      "seconds": 0,
+      "files": [
+        {
+          "name": "01-0.png",
+          "sha256": "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8"
+        },
+        {
+          "name": "01-1.png",
+          "sha256": "b851ce83d4dc1f8f9773bfe2e99b9f3646f78350c7abc55ee65dfa0bbdc590c7"
+        },
+        {
+          "name": "01-2.png",
+          "sha256": "a6db27f7ededa86557af55b213bed05c8938c91b370a99eda863ad86f64e16ac"
+        },
+        {
+          "name": "01-3.png",
+          "sha256": "2420e3013bfeb5617119c2fc66414726e85a6a687a86a8ad7f1a57f239c63435"
+        },
+        {
+          "name": "01-4.png",
+          "sha256": "277180ffdfcd725290cf2da9e6ad5b163c7bfe064639ebe3a91c20ec1107dd5b"
+        },
+        {
+          "name": "01-5.png",
+          "sha256": "f1a988d6fe232e30779011620f2aab63a0665a1f5e67605b1eea39b2830ff2e8"
+        },
+        {
+          "name": "01-6.png",
+          "sha256": "2e536158d73d8b5f8a5126dfc0f83f6d4c6e28a696d57f66ce7364deef7b0ae4"
+        }
+      ]
+    },
+    {
+      "world": {
+        "version": 1,
+        "name": "Krossá Highlands",
+        "seed": 3311,
+        "terrain": {
+          "profile": "tundra",
+          "elevation": {
+            "id": "krossa",
+            "focus": [
+              -39,
+              60
+            ],
+            "sampling": "adaptive",
+            "datum": 226,
+            "grade": [
+              12,
+              0
+            ],
+            "channelOffset": -205,
+            "channelDepth": 6.3,
+            "incision": 27
+          },
+          "cover": 0.62,
+          "wetness": 0.65,
+          "relief": 1960,
+          "frequency": 510,
+          "valley": 550,
+          "rock": "#4b4a46",
+          "high": "#8a884a",
+          "snowLine": 685
+        },
+        "water": {
+          "level": 0,
+          "color": "#22414a",
+          "ripples": 1,
+          "current": {
+            "heading": 270,
+            "speed": 1.24
+          },
+          "sediment": {
+            "color": "#669395",
+            "density": 0.35
+          }
+        },
+        "environment": {
+          "zenith": "#43586c",
+          "horizon": "#c2d3e0",
+          "sun": "#ffe9c7",
+          "azimuth": 48,
+          "elevation": 17,
+          "haze": 1.12,
+          "mist": {
+            "height": 142,
+            "radius": 125,
+            "density": 1.03
+          },
+          "clouds": 0.9,
+          "wind": 8.2
+        },
+        "architecture": {
+          "alloy": "#464548",
+          "trim": "#776a58",
+          "signal": "#ffc65f",
+          "features": []
+        },
+        "meadows": [
+          {
+            "id": "meadow",
+            "family": "sedge",
+            "center": [
+              -39,
+              68
+            ],
+            "radius": 37,
+            "count": 14900,
+            "height": 0.329
+          },
+          {
+            "id": "heath",
+            "family": "sedge",
+            "center": [
+              -21,
+              85
+            ],
+            "radius": 71,
+            "count": 10530,
+            "height": 0.36
+          },
+          {
+            "id": "tussock",
+            "family": "cotton",
+            "center": [
+              -29,
+              60
+            ],
+            "radius": 32,
+            "count": 505,
+            "height": 0.54
+          },
+          {
+            "id": "bank",
+            "family": "sedge",
+            "center": [
+              -26,
+              51
+            ],
+            "radius": 21,
+            "count": 10700,
+            "height": 0.29
+          }
+        ],
+        "rocks": [
+          {
+            "id": "foothill",
+            "center": [
+              0,
+              69
+            ],
+            "radius": 107,
+            "count": 1200,
+            "size": [
+              0.24,
+              5.1
+            ]
+          },
+          {
+            "id": "basalt",
+            "center": [
+              -29,
+              65
+            ],
+            "radius": 46,
+            "count": 1720,
+            "size": [
+              0.18,
+              3.8
+            ]
+          },
+          {
+            "id": "pebbles",
+            "center": [
+              -59,
+              43
+            ],
+            "radius": 35,
+            "count": 2580,
+            "size": [
+              0.1,
+              0.68
+            ]
+          },
+          {
+            "id": "scree",
+            "center": [
+              149,
+              87
+            ],
+            "radius": 217,
+            "count": 860,
+            "size": [
+              0.9,
+              8.5
+            ]
+          },
+          {
+            "id": "basin",
+            "center": [
+              180,
+              -154
+            ],
+            "radius": 860,
+            "count": 1450,
+            "size": [
+              0.35,
+              6
+            ]
+          },
+          {
+            "id": "moraine",
+            "center": [
+              691,
+              -107
+            ],
+            "radius": 1250,
+            "count": 810,
+            "size": [
+              1.2,
+              16
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "eye": [
+              -52,
+              5.85,
+              62
+            ],
+            "target": [
+              1510,
+              100,
+              -689
+            ],
+            "fov": 48,
+            "at": 0
+          },
+          {
+            "eye": [
+              -44,
+              5.96,
+              57
+            ],
+            "target": [
+              1517,
+              114,
+              -670
+            ],
+            "fov": 48,
+            "at": 4
+          },
+          {
+            "eye": [
+              -22,
+              9.5,
+              39
+            ],
+            "target": [
+              1550,
+              121,
+              -572
+            ],
+            "fov": 49,
+            "at": 9
+          },
+          {
+            "eye": [
+              11,
+              27,
+              1
+            ],
+            "target": [
+              1660,
+              116,
+              -438
+            ],
+            "fov": 51,
+            "at": 14
+          },
+          {
+            "eye": [
+              145,
+              74,
+              -123
+            ],
+            "target": [
+              1860,
+              132,
+              -355
+            ],
+            "fov": 47,
+            "at": 20
+          },
+          {
+            "eye": [
+              602,
+              193,
+              -225
+            ],
+            "target": [
+              2640,
+              166,
+              -154
+            ],
+            "fov": 47,
+            "at": 26
+          },
+          {
+            "eye": [
+              1011,
+              322,
+              -260
+            ],
+            "target": [
+              3542,
+              142,
+              -67
+            ],
+            "fov": 48,
+            "at": 30
+          }
+        ],
+        "bookmarks": [
+          {
+            "eye": [
+              -52,
+              5.85,
+              62
+            ],
+            "target": [
+              1510,
+              100,
+              -689
+            ],
+            "fov": 48,
+            "id": "moss",
+            "label": "강가 · 이끼",
+            "reference": "lava-01",
+            "frame": 0
+          },
+          {
+            "eye": [
+              145,
+              74,
+              -123
+            ],
+            "target": [
+              1860,
+              132,
+              -355
+            ],
+            "fov": 47,
+            "id": "braids",
+            "label": "물길 · 분기",
+            "reference": "river-01",
+            "frame": 480
+          },
+          {
+            "eye": [
+              1011,
+              322,
+              -260
+            ],
+            "target": [
+              3542,
+              142,
+              -67
+            ],
+            "fov": 48,
+            "id": "veil",
+            "label": "안개 · 설산",
+            "reference": "mist-01",
+            "frame": 720
+          }
+        ],
+        "render": {
+          "bloom": 0.105,
+          "terrainCells": 576,
+          "exposure": 0.88,
+          "resolution": 1
+        }
+      },
+      "mark": {
+        "eye": [
+          1011,
+          322,
+          -260
+        ],
+        "target": [
+          3542,
+          142,
+          -67
+        ],
+        "fov": 48,
+        "id": "veil",
+        "label": "안개 · 설산",
+        "reference": "mist-01",
+        "frame": 720
+      },
+      "number": "02",
+      "seconds": 30,
+      "files": [
+        {
+          "name": "02-0.png",
+          "sha256": "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc"
+        },
+        {
+          "name": "02-1.png",
+          "sha256": "5cef66a96710cf44e7fcebff4c21e22cda5571a492e24b7b015f0458f0bd38af"
+        },
+        {
+          "name": "02-2.png",
+          "sha256": "9670cb19691e989406dde29e38873f39022022887aef6c398617cec1b41dd963"
+        },
+        {
+          "name": "02-3.png",
+          "sha256": "fdb7587944e728c5a52e97464ffb3225f5a80863ea9ea7eb0e95a54dd5b696be"
+        },
+        {
+          "name": "02-4.png",
+          "sha256": "65e571a2e0cb114490708112594c2a63f417f2c9bb15a9ce680ba14379f85c4a"
+        },
+        {
+          "name": "02-5.png",
+          "sha256": "b2db1e3544e417ac9d13473c15ab991e156ad005abd59d42ba834ee11303a5b1"
+        },
+        {
+          "name": "02-6.png",
+          "sha256": "9bdcca2832e8e7c04499eceb96f2b112e56a9a400f5148414a31ae95e712c533"
+        }
+      ]
+    },
+    {
+      "world": {
+        "version": 1,
+        "name": "Stokksnes",
+        "seed": 845,
+        "terrain": {
+          "profile": "tundra",
+          "elevation": {
+            "id": "stokksnes",
+            "focus": [
+              1203,
+              883
+            ],
+            "sampling": "adaptive",
+            "datum": 1.03,
+            "grade": [
+              0,
+              0
+            ],
+            "channelOffset": 0,
+            "channelDepth": 0,
+            "incision": 24,
+            "dunes": {
+              "height": 2.25,
+              "heading": 71,
+              "wavelength": 12,
+              "sand": "#3e3836"
+            }
+          },
+          "cover": 0.22,
+          "wetness": 0.62,
+          "relief": 1740,
+          "frequency": 258,
+          "valley": 550,
+          "rock": "#4d4e52",
+          "high": "#8f743f",
+          "snowLine": 870
+        },
+        "water": {
+          "level": 0,
+          "color": "#25313a",
+          "ripples": 0.265,
+          "shoreDepth": 0.06,
+          "current": {
+            "heading": 304,
+            "speed": 0.17
+          }
+        },
+        "environment": {
+          "zenith": "#29415a",
+          "horizon": "#bacde9",
+          "sun": "#ffd297",
+          "azimuth": 107,
+          "elevation": 12,
+          "haze": 0.32,
+          "mist": {
+            "height": 165,
+            "radius": 110,
+            "density": 0.39
+          },
+          "clouds": 0.79,
+          "wind": 10
+        },
+        "architecture": {
+          "alloy": "#464548",
+          "trim": "#776a58",
+          "signal": "#ffc65f",
+          "features": []
+        },
+        "meadows": [
+          {
+            "id": "windward",
+            "family": "sedge",
+            "center": [
+              1205,
+              890
+            ],
+            "radius": 21,
+            "count": 16900,
+            "height": 0.534
+          },
+          {
+            "id": "lee",
+            "family": "sedge",
+            "center": [
+              1202,
+              878
+            ],
+            "radius": 36,
+            "count": 16800,
+            "height": 0.449
+          },
+          {
+            "id": "rush",
+            "family": "sedge",
+            "center": [
+              1187,
+              868
+            ],
+            "radius": 46,
+            "count": 14320,
+            "height": 0.54
+          },
+          {
+            "id": "bent",
+            "family": "sedge",
+            "center": [
+              1229,
+              869
+            ],
+            "radius": 40,
+            "count": 8000,
+            "height": 0.48
+          }
+        ],
+        "rocks": [
+          {
+            "id": "pebbles",
+            "center": [
+              1210,
+              880
+            ],
+            "radius": 58,
+            "count": 1240,
+            "size": [
+              0.1,
+              0.44
+            ]
+          },
+          {
+            "id": "shelf",
+            "center": [
+              1210,
+              820
+            ],
+            "radius": 210,
+            "count": 425,
+            "size": [
+              0.11,
+              1.65
+            ]
+          },
+          {
+            "id": "tideline",
+            "center": [
+              1210,
+              725
+            ],
+            "radius": 375,
+            "count": 450,
+            "size": [
+              0.23,
+              2.9
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "eye": [
+              1210,
+              4.9,
+              907
+            ],
+            "target": [
+              337,
+              281,
+              -2050
+            ],
+            "fov": 61,
+            "at": 0
+          },
+          {
+            "eye": [
+              1214,
+              4.75,
+              898
+            ],
+            "target": [
+              320,
+              293,
+              -2080
+            ],
+            "fov": 61,
+            "at": 4
+          },
+          {
+            "eye": [
+              1219,
+              4.57,
+              884
+            ],
+            "target": [
+              302,
+              311,
+              -2140
+            ],
+            "fov": 60,
+            "at": 8
+          },
+          {
+            "eye": [
+              1226,
+              4.36,
+              856
+            ],
+            "target": [
+              275,
+              335,
+              -2250
+            ],
+            "fov": 59,
+            "at": 13
+          },
+          {
+            "eye": [
+              1234,
+              4.8,
+              825
+            ],
+            "target": [
+              241,
+              305,
+              -2380
+            ],
+            "fov": 59,
+            "at": 17
+          },
+          {
+            "eye": [
+              1278,
+              12,
+              705
+            ],
+            "target": [
+              238,
+              272,
+              -2570
+            ],
+            "fov": 61,
+            "at": 23
+          },
+          {
+            "eye": [
+              1376,
+              42,
+              422
+            ],
+            "target": [
+              271,
+              259,
+              -2540
+            ],
+            "fov": 66,
+            "at": 30
+          }
+        ],
+        "bookmarks": [
+          {
+            "eye": [
+              1210,
+              4.9,
+              907
+            ],
+            "target": [
+              337,
+              281,
+              -2050
+            ],
+            "fov": 61,
+            "id": "dawn",
+            "label": "사구 · 풀밭",
+            "reference": "shore-02",
+            "frame": 0
+          },
+          {
+            "eye": [
+              1226,
+              4.36,
+              856
+            ],
+            "target": [
+              275,
+              335,
+              -2250
+            ],
+            "fov": 59,
+            "id": "tide",
+            "label": "산과 석호",
+            "reference": "shore-01",
+            "frame": 312
+          },
+          {
+            "eye": [
+              1390,
+              8,
+              1500
+            ],
+            "target": [
+              405,
+              304,
+              -1890
+            ],
+            "fov": 57,
+            "id": "still",
+            "label": "만조 · 반영",
+            "reference": "shore-08",
+            "frame": 120
+          },
+          {
+            "eye": [
+              244,
+              6.3,
+              1033
+            ],
+            "target": [
+              337,
+              281,
+              -2050
+            ],
+            "fov": 61,
+            "id": "lagoon",
+            "label": "석호 · 서안",
+            "reference": "shore-05",
+            "frame": 301
+          },
+          {
+            "eye": [
+              210,
+              52,
+              1187
+            ],
+            "target": [
+              888,
+              450,
+              -2102
+            ],
+            "fov": 29,
+            "id": "strata",
+            "label": "바위층 · 망원",
+            "reference": "mass-01",
+            "frame": 200
+          }
+        ],
+        "render": {
+          "bloom": 0.105,
+          "terrainCells": 576,
+          "exposure": 0.92,
+          "resolution": 1
+        }
+      },
+      "mark": {
+        "eye": [
+          1226,
+          4.36,
+          856
+        ],
+        "target": [
+          275,
+          335,
+          -2250
+        ],
+        "fov": 59,
+        "id": "tide",
+        "label": "산과 석호",
+        "reference": "shore-01",
+        "frame": 312
+      },
+      "number": "03",
+      "seconds": 13,
+      "files": [
+        {
+          "name": "03-0.png",
+          "sha256": "5daf6bd4f91abc2c98f06ca53d6f8674884d62c9731acf08f70cff9e12eb3949"
+        },
+        {
+          "name": "03-1.png",
+          "sha256": "97881c62b1ee9c93e12d9509c0f882c401faf914f2c93baf4e9a8b8f4ffc4e8d"
+        },
+        {
+          "name": "03-2.png",
+          "sha256": "d2c1b15d34e0c6aeefb803bc81e7184717edbad7376db30e9051eac5551f8491"
+        },
+        {
+          "name": "03-3.png",
+          "sha256": "7730d324617ab5eedd690624698dfb8aae7ea8e075de7e3502c434c678c27228"
+        },
+        {
+          "name": "03-4.png",
+          "sha256": "1e30b68e3330ceec8ca1d0afc66200787e9d693617e770414fc42878147bd179"
+        },
+        {
+          "name": "03-5.png",
+          "sha256": "1369c6de664ef8168b9800995b84e1c3e62f118b7b43876424775683050f1cbf"
+        },
+        {
+          "name": "03-6.png",
+          "sha256": "77ca891951f15e7b6fc39247bd4583da2be837f7262e93db0c9056c506ff6140"
+        }
+      ]
+    },
+    {
+      "world": {
+        "version": 1,
+        "name": "Landmannalaugar",
+        "seed": 77151,
+        "terrain": {
+          "profile": "tundra",
+          "elevation": {
+            "id": "landmannalaugar",
+            "focus": [
+              930,
+              50
+            ],
+            "sampling": "adaptive",
+            "datum": 560,
+            "grade": [
+              0,
+              0
+            ],
+            "channelOffset": 0,
+            "channelDepth": 0,
+            "ridgeDetail": 0.31,
+            "incision": 18
+          },
+          "cover": 0.305,
+          "wetness": 0.15,
+          "relief": 1760,
+          "frequency": 530,
+          "valley": 550,
+          "rock": "#393838",
+          "high": "#929245",
+          "snowLine": 435,
+          "snowDrift": 0.9,
+          "strata": {
+            "tuff": "#c29462",
+            "oxide": "#8c4840",
+            "heading": 328,
+            "dip": 39,
+            "period": 203,
+            "strength": 0.93
+          }
+        },
+        "water": null,
+        "environment": {
+          "zenith": "#44536c",
+          "horizon": "#b6c6d6",
+          "sun": "#ffedcf",
+          "azimuth": 218,
+          "elevation": 26,
+          "haze": 1.4,
+          "mist": {
+            "height": 266,
+            "radius": 78,
+            "density": 1.95
+          },
+          "clouds": 0.93,
+          "wind": 17
+        },
+        "architecture": {
+          "alloy": "#464548",
+          "trim": "#776a58",
+          "signal": "#ffc65f",
+          "features": []
+        },
+        "rocks": [
+          {
+            "id": "summit",
+            "center": [
+              906,
+              1
+            ],
+            "radius": 16,
+            "count": 1250,
+            "size": [
+              0.1,
+              0.66
+            ]
+          },
+          {
+            "id": "clinker",
+            "center": [
+              900,
+              17
+            ],
+            "radius": 42,
+            "count": 1270,
+            "size": [
+              0.2,
+              1.65
+            ]
+          },
+          {
+            "id": "slate",
+            "center": [
+              844,
+              108
+            ],
+            "radius": 165,
+            "count": 1130,
+            "size": [
+              0.75,
+              4.1
+            ]
+          },
+          {
+            "id": "scree",
+            "center": [
+              636,
+              59
+            ],
+            "radius": 580,
+            "count": 960,
+            "size": [
+              1.2,
+              6.8
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47,
+            "at": 0
+          },
+          {
+            "eye": [
+              906,
+              414.8,
+              1
+            ],
+            "target": [
+              -973,
+              307,
+              1218
+            ],
+            "fov": 47,
+            "at": 5
+          },
+          {
+            "eye": [
+              899,
+              417.5,
+              8
+            ],
+            "target": [
+              -1100,
+              299,
+              1094
+            ],
+            "fov": 47,
+            "at": 9
+          },
+          {
+            "eye": [
+              869,
+              433,
+              30
+            ],
+            "target": [
+              -1273,
+              261,
+              844
+            ],
+            "fov": 48,
+            "at": 14
+          },
+          {
+            "eye": [
+              806,
+              452,
+              44
+            ],
+            "target": [
+              -1491,
+              258,
+              126
+            ],
+            "fov": 50,
+            "at": 19
+          },
+          {
+            "eye": [
+              704,
+              451,
+              39
+            ],
+            "target": [
+              -1692,
+              254,
+              -679
+            ],
+            "fov": 51,
+            "at": 24
+          },
+          {
+            "eye": [
+              545,
+              431,
+              7
+            ],
+            "target": [
+              -1950,
+              235,
+              -1750
+            ],
+            "fov": 52,
+            "at": 30
+          }
+        ],
+        "bookmarks": [
+          {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47,
+            "id": "crest",
+            "label": "유문암의 능선",
+            "reference": "fold-05",
+            "frame": 0
+          },
+          {
+            "eye": [
+              -912,
+              421,
+              914
+            ],
+            "target": [
+              1450,
+              300,
+              -720
+            ],
+            "fov": 51,
+            "id": "ochre",
+            "label": "황토빛 사면",
+            "reference": "fold-08",
+            "frame": 60
+          },
+          {
+            "eye": [
+              250,
+              173,
+              -223
+            ],
+            "target": [
+              -1200,
+              284,
+              1046
+            ],
+            "fov": 51,
+            "id": "shelter",
+            "label": "그늘진 잔설",
+            "reference": "fold-11",
+            "frame": 181
+          },
+          {
+            "eye": [
+              -430,
+              287,
+              -674
+            ],
+            "target": [
+              1810,
+              230,
+              -1760
+            ],
+            "fov": 49,
+            "id": "divide",
+            "label": "화산 계곡",
+            "reference": "fold-07",
+            "frame": 421
+          },
+          {
+            "eye": [
+              930,
+              463,
+              50
+            ],
+            "target": [
+              -1950,
+              250,
+              -1750
+            ],
+            "fov": 53,
+            "id": "horizon",
+            "label": "서쪽 산군",
+            "reference": "fold-01",
+            "frame": 720
+          }
+        ],
+        "render": {
+          "bloom": 0.113,
+          "terrainCells": 576,
+          "exposure": 0.92,
+          "resolution": 1
+        }
+      },
+      "mark": {
+        "eye": [
+          911,
+          414,
+          -5
+        ],
+        "target": [
+          -930,
+          310,
+          1250
+        ],
+        "fov": 47,
+        "id": "crest",
+        "label": "유문암의 능선",
+        "reference": "fold-05",
+        "frame": 0
+      },
+      "number": "04",
+      "seconds": 0,
+      "files": [
+        {
+          "name": "04-0.png",
+          "sha256": "8060fe22715a87facd1b3f98ce4b7d508844f1c0367e224a46485f36050b9dc2"
+        },
+        {
+          "name": "04-1.png",
+          "sha256": "c53f207af0d2bfd58d75b4535f6675b130eb583d6378681dc641f70fa09b3c0a"
+        },
+        {
+          "name": "04-2.png",
+          "sha256": "55cab2dc037f46441c648f49680690296e0de95cb70c9144d2927a43eba2916b"
+        },
+        {
+          "name": "04-3.png",
+          "sha256": "cd50585858b2d4c6e7d7c1c5772a3c18389b69ce3e632f4010d36dbd26510478"
+        },
+        {
+          "name": "04-4.png",
+          "sha256": "102b086058b3eac5098f0f400649a0a1011e7e03d9fed0feb01e38fd97ce1782"
+        },
+        {
+          "name": "04-5.png",
+          "sha256": "6d127935d94ee2ecd5e4beff67a4d8875727e732e83ed597fd8a21b5e4122b9a"
+        },
+        {
+          "name": "04-6.png",
+          "sha256": "3bc6ed1fc5959848e42d63219623bd955e5982900f2032c56ee6217827e3097f"
+        }
+      ]
+    },
+    {
+      "world": {
+        "version": 1,
+        "name": "Landmannalaugar",
+        "seed": 77151,
+        "terrain": {
+          "profile": "tundra",
+          "elevation": {
+            "id": "landmannalaugar",
+            "focus": [
+              930,
+              50
+            ],
+            "sampling": "adaptive",
+            "datum": 560,
+            "grade": [
+              0,
+              0
+            ],
+            "channelOffset": 0,
+            "channelDepth": 0,
+            "ridgeDetail": 0.31,
+            "incision": 18
+          },
+          "cover": 0.305,
+          "wetness": 0.15,
+          "relief": 1760,
+          "frequency": 530,
+          "valley": 550,
+          "rock": "#393838",
+          "high": "#929245",
+          "snowLine": 435,
+          "snowDrift": 0.9,
+          "strata": {
+            "tuff": "#c29462",
+            "oxide": "#8c4840",
+            "heading": 328,
+            "dip": 39,
+            "period": 203,
+            "strength": 0.93
+          }
+        },
+        "water": null,
+        "environment": {
+          "zenith": "#44536c",
+          "horizon": "#b6c6d6",
+          "sun": "#ffedcf",
+          "azimuth": 218,
+          "elevation": 26,
+          "haze": 1.4,
+          "mist": {
+            "height": 266,
+            "radius": 78,
+            "density": 1.95
+          },
+          "clouds": 0.93,
+          "wind": 17
+        },
+        "architecture": {
+          "alloy": "#464548",
+          "trim": "#776a58",
+          "signal": "#ffc65f",
+          "features": []
+        },
+        "rocks": [
+          {
+            "id": "summit",
+            "center": [
+              906,
+              1
+            ],
+            "radius": 16,
+            "count": 1250,
+            "size": [
+              0.1,
+              0.66
+            ]
+          },
+          {
+            "id": "clinker",
+            "center": [
+              900,
+              17
+            ],
+            "radius": 42,
+            "count": 1270,
+            "size": [
+              0.2,
+              1.65
+            ]
+          },
+          {
+            "id": "slate",
+            "center": [
+              844,
+              108
+            ],
+            "radius": 165,
+            "count": 1130,
+            "size": [
+              0.75,
+              4.1
+            ]
+          },
+          {
+            "id": "scree",
+            "center": [
+              636,
+              59
+            ],
+            "radius": 580,
+            "count": 960,
+            "size": [
+              1.2,
+              6.8
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47,
+            "at": 0
+          },
+          {
+            "eye": [
+              906,
+              414.8,
+              1
+            ],
+            "target": [
+              -973,
+              307,
+              1218
+            ],
+            "fov": 47,
+            "at": 5
+          },
+          {
+            "eye": [
+              899,
+              417.5,
+              8
+            ],
+            "target": [
+              -1100,
+              299,
+              1094
+            ],
+            "fov": 47,
+            "at": 9
+          },
+          {
+            "eye": [
+              869,
+              433,
+              30
+            ],
+            "target": [
+              -1273,
+              261,
+              844
+            ],
+            "fov": 48,
+            "at": 14
+          },
+          {
+            "eye": [
+              806,
+              452,
+              44
+            ],
+            "target": [
+              -1491,
+              258,
+              126
+            ],
+            "fov": 50,
+            "at": 19
+          },
+          {
+            "eye": [
+              704,
+              451,
+              39
+            ],
+            "target": [
+              -1692,
+              254,
+              -679
+            ],
+            "fov": 51,
+            "at": 24
+          },
+          {
+            "eye": [
+              545,
+              431,
+              7
+            ],
+            "target": [
+              -1950,
+              235,
+              -1750
+            ],
+            "fov": 52,
+            "at": 30
+          }
+        ],
+        "bookmarks": [
+          {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47,
+            "id": "crest",
+            "label": "유문암의 능선",
+            "reference": "fold-05",
+            "frame": 0
+          },
+          {
+            "eye": [
+              -912,
+              421,
+              914
+            ],
+            "target": [
+              1450,
+              300,
+              -720
+            ],
+            "fov": 51,
+            "id": "ochre",
+            "label": "황토빛 사면",
+            "reference": "fold-08",
+            "frame": 60
+          },
+          {
+            "eye": [
+              250,
+              173,
+              -223
+            ],
+            "target": [
+              -1200,
+              284,
+              1046
+            ],
+            "fov": 51,
+            "id": "shelter",
+            "label": "그늘진 잔설",
+            "reference": "fold-11",
+            "frame": 181
+          },
+          {
+            "eye": [
+              -430,
+              287,
+              -674
+            ],
+            "target": [
+              1810,
+              230,
+              -1760
+            ],
+            "fov": 49,
+            "id": "divide",
+            "label": "화산 계곡",
+            "reference": "fold-07",
+            "frame": 421
+          },
+          {
+            "eye": [
+              930,
+              463,
+              50
+            ],
+            "target": [
+              -1950,
+              250,
+              -1750
+            ],
+            "fov": 53,
+            "id": "horizon",
+            "label": "서쪽 산군",
+            "reference": "fold-01",
+            "frame": 720
+          }
+        ],
+        "render": {
+          "bloom": 0.113,
+          "terrainCells": 576,
+          "exposure": 0.92,
+          "resolution": 1
+        }
+      },
+      "mark": {
+        "eye": [
+          250,
+          173,
+          -223
+        ],
+        "target": [
+          -1200,
+          284,
+          1046
+        ],
+        "fov": 51,
+        "id": "shelter",
+        "label": "그늘진 잔설",
+        "reference": "fold-11",
+        "frame": 181
+      },
+      "number": "05",
+      "seconds": 7.541666666666667,
+      "files": [
+        {
+          "name": "05-0.png",
+          "sha256": "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc"
+        },
+        {
+          "name": "05-1.png",
+          "sha256": "4b3b98db5ff424ac3fd7d607ea0b36f7e7ed339da0e3821d4561ef2e5313174a"
+        },
+        {
+          "name": "05-2.png",
+          "sha256": "47bd77f7167bfb79214163ea5f2eff5d569de017cacdfdfeeda51f5d0e06e783"
+        },
+        {
+          "name": "05-3.png",
+          "sha256": "22285accf6cba30eecfecaf9f4a32e82c6d372350f87c50550c1900ef6d68bff"
+        },
+        {
+          "name": "05-4.png",
+          "sha256": "615c866faa66dedfee658e13cada9f96fa2db5c2bcab10fa61c06b0abfd8a8ea"
+        },
+        {
+          "name": "05-5.png",
+          "sha256": "104078fe37e18be99dd0bf216606f5f4dc921f082feaa3c60ce8f69d96d9299f"
+        },
+        {
+          "name": "05-6.png",
+          "sha256": "ed4b68a3c63326404bc65fe6ad72ba6e1c77c6b8fff42236f928fe576045faaf"
+        }
+      ]
+    }
+  ]
+}
