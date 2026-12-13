@@ -36,7 +36,8 @@
       "world": "f23f7fe8cedbb6e749f50bfae9e4a6055a3283f36a9406d80309ac3962c327b5",
       "first": "04-stokksnes",
       "firstError": 5.319490784846343,
-      "rank": 1
+      "rank": 1,
+      "render": "e2b02f5e1bb7e720e16b30082259a86279d50888686aa4f566a9509c729a6605"
     },
     {
       "ref": "shore-01",
@@ -52,7 +53,8 @@
       "world": "c2a6341885e62a120180e5c5db291a8c149a8577f6ecb38a9e59a8cde4f88253",
       "first": "04-stokksnes",
       "firstError": 6.47248819208496,
-      "rank": 1
+      "rank": 1,
+      "render": "3a6fa168b8defbe0d767eec3ee84f1949ea19a67c4f923be682cfe11df305f78"
     },
     {
       "ref": "grass-09",
@@ -68,10 +70,11 @@
       "world": "2103065096640ebbabde0624cd62cc10fd3262618982ae10339f45d3ea797021",
       "first": "03-krossa",
       "firstError": 7.619406784725874,
-      "rank": 2
+      "rank": 2,
+      "render": "bdc29028cf516db519739c1e3346ecf979a689a4aef4fcb479546c1cfe1f6aca"
     }
   ],
-  "captures": false,
-  "html": "7b13028821d6a09172be23c049980546aed5af40474cd58e7e14d2f192868aff",
-  "bytes": 42320453
+  "captures": true,
+  "html": "0ec6879b0b85076ec4a0cdb7369cdd2383136e9f9e1d33bb75979b5256495c64",
+  "bytes": 43554690
 }
