@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Astra Engine · 움직이는 지형의 시차</title>
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="27" height="27" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path d="M17.9 1 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+          <path fill="#ffc180" d="m18 20 3.1 8.1-3.1 6.9-3.1-6.9Z" />
+        </svg>
+        ASTRA <span>ENGINE</span>
+      </div>
+      <span>시차 관찰실</span>
+      <a href="#how">측정 원리</a>
+      <a id="save" download="Astra-terrain.mp4">원본 MP4 ↓</a>
+    </header>
+    <main>
+      <div class="bar">
+        <h1 id="name"></h1>
+        <nav aria-label="촬영 구간" id="shots"></nav>
+      </div>
+      <div id="screen">
+        <video
+          playsinline
+          muted
+          preload="auto"
+          aria-label="Astra 엔진에서 촬영한 네 가지 카메라 이동"
+        ></video>
+        <div id="marks" aria-hidden="true">
+          <svg viewBox="0 0 1920 800" preserveAspectRatio="none"></svg>
+        </div>
+        <div id="error" role="alert" hidden>
+          이 브라우저에서 H.264를 재생하지 못했습니다. 위에서 MP4를 내려받아 보세요.
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="main" id="play" title="Space" aria-label="재생"></button>
+        <button type="button" id="prev" title="왼쪽 화살표" aria-label="이전 프레임">‹</button>
+        <button type="button" id="next" title="오른쪽 화살표" aria-label="다음 프레임">›</button>
+        <output id="frame"></output>
+        <input id="time" type="range" min="0" value="0" step="1" aria-label="전체 영상 프레임" />
+        <select aria-label="재생 속도" id="rate">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select>
+        <button type="button" id="pins" aria-pressed="true" title="M">표식</button>
+      </div>
+      <div class="study">
+        <div class="panel">
+          <div class="title">
+            <h2>지표에 고정한 세 점</h2>
+            <span>1,920 × 800 · 24 Hz</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>표식</th>
+                <th>현재 거리</th>
+                <th>화면 이동</th>
+                <th>위치만 바꿀 때</th>
+              </tr>
+            </thead>
+            <tbody id="figures"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="title">
+            <h2>카메라</h2>
+            <span id="timecode"></span>
+          </div>
+          <dl>
+            <div>
+              <dt>시작점과 거리</dt>
+              <dd id="travel"></dd>
+            </div>
+            <div>
+              <dt>지표 위 높이</dt>
+              <dd id="clearance"></dd>
+            </div>
+            <div>
+              <dt>수직 화각</dt>
+              <dd id="fov"></dd>
+            </div>
+          </dl>
+          <button type="button" id="world">이 구도로 월드 저장 ↓</button>
+        </div>
+      </div>
+      <p id="tip">
+        가까운 표식 A와 먼 표식 C를 비교하세요. 표식의 꼬리는 각 구간의 첫 프레임부터 현재까지 화면에서
+        이동한 경로입니다.
+      </p>
+      <div class="cmd">
+        <span>저장한 월드를 저장소 루트에 두고 실행</span>
+        <code id="command"></code>
+      </div>
+      <details id="how">
+        <summary>시차를 측정한 방법과 단축키</summary>
+        <p>
+          화면에서 표식의 이동은 카메라 위치, 시선 방향과 렌즈가 함께 만든 결과입니다. ‘위치만 바꿀 때’는
+          첫 프레임의 방향과 화각을 고정하고 눈의 위치만 현재 좌표로 옮긴 뒤 계산한 이동량입니다. 표에는
+          구간 첫 프레임과 현재 프레임 사이의 직선거리를 표시합니다.
+        </p>
+        <p>
+          첫 프레임의 세 픽셀에서 광선을 쏘아 렌더에 사용한 지형 삼각형과 처음 만난 지점을 구했습니다.
+          1,920 × 800에서 초점 거리는 <code>f = 400 / tan(수직 화각 / 2)</code>입니다. 시선 오른쪽, 위쪽,
+          정면 성분을 X, Y, Z라 하면 화면 좌표는 <code>(960 + fX/Z, 400 − fY/Z)</code>입니다. 같은 크기로
+          카메라를 옆으로 옮기면 가까운 물체일수록 더 많이 움직입니다.
+        </p>
+        <p>
+          각 구간은 96프레임입니다. 시간은 월드의 프레임 번호를 기준으로 합니다. 지표 위 높이는 눈과
+          발밑의 지면 또는 수면 사이의 수직 간격입니다. 표식은 지표에 고정했습니다. 풀잎이나 바위, 안개가
+          해당 지점을 가릴 수 있습니다. 제시한 수치는 엔진의 기하와 카메라를 사용해 계산했습니다.
+        </p>
+        <p>
+          Space로 재생과 정지, ← →로 한 프레임, Shift와 함께 누르면 한 초씩 이동합니다. 1~4로 구간을
+          고르고 M으로 표식을 숨기거나 다시 표시하세요. 업로드나 설치 없이 오프라인에서 자료를 볼 수
+          있습니다. 월드를 열려면 별도로 Astra Engine이 필요합니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      Astra Engine <span id="version"></span> · 카메라 경로와 재투영 검사 · 16초
+      <span>실시간 성능은 별도로 측정합니다.</span>
+    </footer>
+    <script id="movie" type="application/octet-stream">
+      /*MOVIE*/
+    </script>
+    <script id="data" type="application/json">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

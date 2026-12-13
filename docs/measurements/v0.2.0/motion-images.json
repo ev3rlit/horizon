@@ -1,0 +1,2978 @@
+{
+  "width": 1920,
+  "height": 800,
+  "fps": 24,
+  "side": 25,
+  "reachX": 128,
+  "reachY": 64,
+  "separation": 5,
+  "totals": {
+    "pairs": 96,
+    "selected": 66,
+    "withinTwo": 66,
+    "p50": 0.445052,
+    "p95": 1.126362,
+    "max": 1.280656
+  },
+  "byPoint": [
+    {
+      "point": "A",
+      "pairs": 32,
+      "selected": 10,
+      "withinTwo": 10,
+      "p50": 0.393573,
+      "p95": 1.008583,
+      "max": 1.008583
+    },
+    {
+      "point": "B",
+      "pairs": 32,
+      "selected": 32,
+      "withinTwo": 32,
+      "p50": 0.47465,
+      "p95": 1.278181,
+      "max": 1.280656
+    },
+    {
+      "point": "C",
+      "pairs": 32,
+      "selected": 24,
+      "withinTwo": 24,
+      "p50": 0.43512,
+      "p95": 0.497102,
+      "max": 0.515997
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "sha256": "0e4749f6877cd7e17945f7be7cf4c723acb7e755ef98c36c99b2f22887efd734"
+    },
+    {
+      "index": 12,
+      "sha256": "ff9b8d2ebbe0def622ed7e7bfc730793c0f262c13ae7753fd5652bcd14622a45"
+    },
+    {
+      "index": 24,
+      "sha256": "dd68a1b6b4b3534795724a50c59894db6f2db3658989c5bb3dd7d87bb5067b3b"
+    },
+    {
+      "index": 36,
+      "sha256": "77cf5c4a2e3b28b5b1918a62dddfa952fc5dba1901cb02aed165807f6448ee0e"
+    },
+    {
+      "index": 48,
+      "sha256": "78411675e4e0d74ba4472eb9e665b9cc404a8f23b706436b8786ad8b431f7d1b"
+    },
+    {
+      "index": 60,
+      "sha256": "ed4e83bced77859791809447177bcbf8a6edadbeb664bda7d3c46f5bdc67af03"
+    },
+    {
+      "index": 72,
+      "sha256": "c0801a8e065859605ea6a24a484e2096498bcb68820660840abee9184d0ac793"
+    },
+    {
+      "index": 84,
+      "sha256": "894c760c677e444909abf0a99990dfd4058687a09cf1ec1c77e2cc5461bdbc47"
+    },
+    {
+      "index": 95,
+      "sha256": "8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b"
+    },
+    {
+      "index": 96,
+      "sha256": "3bb24fe153b2ca64ca9dd1d1281caf1590f829dba1b0ee40b6165a73e1e48d10"
+    },
+    {
+      "index": 108,
+      "sha256": "042555bc430cb5043fae0d79b75e1f642bf12352886b7253ca1c3d9a4b0f660a"
+    },
+    {
+      "index": 120,
+      "sha256": "bb9d7925633ed5698d1860c74d24549ae89124a8f4537dc52097079feb998d5c"
+    },
+    {
+      "index": 132,
+      "sha256": "8ee8530eee789a224a93bced2762b9ab7ea8adb095eb536830d11a6bc9ca8fe4"
+    },
+    {
+      "index": 144,
+      "sha256": "1995d4c5529119f749110b3221e893f43774bc1dfb1ccf76f33255a9d2f96d77"
+    },
+    {
+      "index": 156,
+      "sha256": "403c536b336448b25eb4c1e0bf013d60c4098b22aa490c7d9ac7f74c502ffa16"
+    },
+    {
+      "index": 168,
+      "sha256": "0581afd6411f8e24f746a1d62a06e431fc78f20fc6bb56f292a41f5d26b25541"
+    },
+    {
+      "index": 180,
+      "sha256": "f2a0ee51e8d3fbb5e6b3b1579142028ea15973f37d9c52d63cb82545d6602a03"
+    },
+    {
+      "index": 191,
+      "sha256": "1dd662160c425d6d2055dced6bcd633eb4b47e70119a3ba84a9e4e0d0aa5ccc4"
+    },
+    {
+      "index": 192,
+      "sha256": "d8f3997d0546891e99da43f970b3ab65d17c52d8b4991789f057a672d8a117a8"
+    },
+    {
+      "index": 204,
+      "sha256": "02937231f99434bcb9c4df950b9fa6e72d0e99fb0d5c83a990551ba5ed3b89f6"
+    },
+    {
+      "index": 216,
+      "sha256": "fb512d2b5f5b03d4aba8cb159eb5c4e9a0dc4b87bca7b3a266a735382e041c3e"
+    },
+    {
+      "index": 228,
+      "sha256": "22cd6c36cbb897bef72d9dd01bf79572431a8c41de78db269b6e59568f2e41a1"
+    },
+    {
+      "index": 240,
+      "sha256": "7afce8e2c43d908f0232706cee429a9db7ddcd6f3b9c12d562e4d8f397389a67"
+    },
+    {
+      "index": 252,
+      "sha256": "b528f2ee7c41768bbe21c8117f613f246e3d64808c889799d848af6434a09b38"
+    },
+    {
+      "index": 264,
+      "sha256": "acede9a76b007704b557233946d3192eda6558afd21c26207bd4a6a94fba32ca"
+    },
+    {
+      "index": 276,
+      "sha256": "0ac6740a5c8356fac56d40de786c18b784d09f4086e1be5bab0fc673cc489b8d"
+    },
+    {
+      "index": 287,
+      "sha256": "c7f11b986a2783503e3265e5055e2cf0340af520f7412f1823feef0873e6f32d"
+    },
+    {
+      "index": 288,
+      "sha256": "e557c2d097486d97cc918a01e382f4c3ad14f1d35821e52364232340d3bbf947"
+    },
+    {
+      "index": 300,
+      "sha256": "9223e6092ce6d6d66d7a8824463b0019ff8e7ef8dcf1166373c60ab25feca540"
+    },
+    {
+      "index": 312,
+      "sha256": "5e2a160cef7774522fc2cdcb7234ba4beb6c1a510957d77841bab7fc36f92056"
+    },
+    {
+      "index": 324,
+      "sha256": "fb5c63cb05fac9b04b5e38a3a2d7cc8a437267efc5bc41f880e425d3d50a7bfc"
+    },
+    {
+      "index": 336,
+      "sha256": "b0b4f9d60ca0e9d0fe26ba1b5e861e042e3025db45b0fccbe6c816069e6ee327"
+    },
+    {
+      "index": 348,
+      "sha256": "70822e56e5f52b68a4fb4c36069eeca01f81fb62a0ef6001b2e523dc01bfc149"
+    },
+    {
+      "index": 360,
+      "sha256": "b0cc4dea286137c3bccd0d1efb238aeba67681544c689dbf1dfa3aed6f3db996"
+    },
+    {
+      "index": 372,
+      "sha256": "635cb4f9d17724d92faf09c0bd8adc7b4f64e5f062b070cc0d1e350829680beb"
+    },
+    {
+      "index": 383,
+      "sha256": "2bb79dfc88e796d5b71d10916a32864c78343c5440d68f6518be365c9eddabeb"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "03-krossa",
+      "from": 0,
+      "to": 12,
+      "point": "A",
+      "pixel": [
+        1280,
+        580
+      ],
+      "match": {
+        "displacement": [
+          16,
+          6
+        ],
+        "sigma": [
+          26.805989,
+          27.390513
+        ],
+        "correlation": 0.589915,
+        "margin": 0.101452,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        15.352049,
+        6.139501
+      ],
+      "residual": 0.662798
+    },
+    {
+      "id": "03-krossa",
+      "from": 0,
+      "to": 12,
+      "point": "B",
+      "pixel": [
+        560,
+        460
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          27.687708,
+          27.883954
+        ],
+        "correlation": 0.967434,
+        "margin": 0.204862,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.26271,
+        1.010344
+      ],
+      "residual": 0.737363
+    },
+    {
+      "id": "03-krossa",
+      "from": 0,
+      "to": 12,
+      "point": "C",
+      "pixel": [
+        1000,
+        340
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.464244,
+          10.452714
+        ],
+        "correlation": 0.997639,
+        "margin": 0.108788,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.080781,
+        0.953726
+      ],
+      "residual": 0.093095
+    },
+    {
+      "id": "03-krossa",
+      "from": 12,
+      "to": 24,
+      "point": "A",
+      "pixel": [
+        1295,
+        586
+      ],
+      "match": {
+        "displacement": [
+          14,
+          5
+        ],
+        "sigma": [
+          26.69735,
+          28.282387
+        ],
+        "correlation": 0.611767,
+        "margin": 0.170576,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        13.627911,
+        4.85666
+      ],
+      "residual": 0.398744
+    },
+    {
+      "id": "03-krossa",
+      "from": 12,
+      "to": 24,
+      "point": "B",
+      "pixel": [
+        557,
+        461
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          27.883954,
+          27.895243
+        ],
+        "correlation": 0.979776,
+        "margin": 0.24363,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.873679,
+        1.009612
+      ],
+      "residual": 1.126362
+    },
+    {
+      "id": "03-krossa",
+      "from": 12,
+      "to": 24,
+      "point": "C",
+      "pixel": [
+        998,
+        340
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.649159,
+          10.735783
+        ],
+        "correlation": 0.992756,
+        "margin": 0.100843,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -0.71212,
+        0.994955
+      ],
+      "residual": 0.287924
+    },
+    {
+      "id": "03-krossa",
+      "from": 24,
+      "to": 36,
+      "point": "A",
+      "pixel": [
+        1308,
+        590
+      ],
+      "match": {
+        "displacement": [
+          14,
+          5
+        ],
+        "sigma": [
+          28.43369,
+          28.428119
+        ],
+        "correlation": 0.663316,
+        "margin": 0.203879,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        13.402888,
+        4.428465
+      ],
+      "residual": 0.826556
+    },
+    {
+      "id": "03-krossa",
+      "from": 24,
+      "to": 36,
+      "point": "B",
+      "pixel": [
+        555,
+        462
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          28.295593,
+          27.486741
+        ],
+        "correlation": 0.974349,
+        "margin": 0.286863,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.72186,
+        1.010229
+      ],
+      "residual": 1.278181
+    },
+    {
+      "id": "03-krossa",
+      "from": 24,
+      "to": 36,
+      "point": "C",
+      "pixel": [
+        998,
+        341
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.489227,
+          10.647858
+        ],
+        "correlation": 0.986836,
+        "margin": 0.093375,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -0.565061,
+        1.012549
+      ],
+      "residual": 0.43512
+    },
+    {
+      "id": "03-krossa",
+      "from": 36,
+      "to": 48,
+      "point": "A",
+      "pixel": [
+        1322,
+        595
+      ],
+      "match": {
+        "displacement": [
+          15,
+          5
+        ],
+        "sigma": [
+          28.428119,
+          28.324674
+        ],
+        "correlation": 0.656726,
+        "margin": 0.188127,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        15.155724,
+        5.056124
+      ],
+      "residual": 0.165529
+    },
+    {
+      "id": "03-krossa",
+      "from": 36,
+      "to": 48,
+      "point": "B",
+      "pixel": [
+        554,
+        463
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          28.182463,
+          28.1061
+        ],
+        "correlation": 0.980805,
+        "margin": 0.338856,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.810196,
+        1.012354
+      ],
+      "residual": 1.189868
+    },
+    {
+      "id": "03-krossa",
+      "from": 36,
+      "to": 48,
+      "point": "C",
+      "pixel": [
+        997,
+        342
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.647858,
+          10.879226
+        ],
+        "correlation": 0.988828,
+        "margin": 0.097981,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -0.640179,
+        1.006135
+      ],
+      "residual": 0.359874
+    },
+    {
+      "id": "03-krossa",
+      "from": 48,
+      "to": 60,
+      "point": "A",
+      "pixel": [
+        1337,
+        600
+      ],
+      "match": {
+        "displacement": [
+          20,
+          7
+        ],
+        "sigma": [
+          28.324674,
+          29.446005
+        ],
+        "correlation": 0.603681,
+        "margin": 0.150747,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        19.481157,
+        6.980939
+      ],
+      "residual": 0.519193
+    },
+    {
+      "id": "03-krossa",
+      "from": 48,
+      "to": 60,
+      "point": "B",
+      "pixel": [
+        552,
+        464
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          28.500961,
+          28.080393
+        ],
+        "correlation": 0.979193,
+        "margin": 0.336281,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.141594,
+        1.016115
+      ],
+      "residual": 0.858557
+    },
+    {
+      "id": "03-krossa",
+      "from": 48,
+      "to": 60,
+      "point": "C",
+      "pixel": [
+        997,
+        343
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.627113,
+          10.632326
+        ],
+        "correlation": 0.998005,
+        "margin": 0.101012,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -0.93809,
+        0.975353
+      ],
+      "residual": 0.066636
+    },
+    {
+      "id": "03-krossa",
+      "from": 60,
+      "to": 72,
+      "point": "A",
+      "pixel": [
+        1357,
+        607
+      ],
+      "match": {
+        "displacement": [
+          29,
+          12
+        ],
+        "sigma": [
+          29.446005,
+          29.295814
+        ],
+        "correlation": 0.596415,
+        "margin": 0.13548,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        27.319881,
+        10.59036
+      ],
+      "residual": 2.193145
+    },
+    {
+      "id": "03-krossa",
+      "from": 60,
+      "to": 72,
+      "point": "B",
+      "pixel": [
+        550,
+        465
+      ],
+      "match": {
+        "displacement": [
+          -4,
+          1
+        ],
+        "sigma": [
+          28.460325,
+          28.304348
+        ],
+        "correlation": 0.96351,
+        "margin": 0.314968,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.71953,
+        1.021799
+      ],
+      "residual": 1.280656
+    },
+    {
+      "id": "03-krossa",
+      "from": 60,
+      "to": 72,
+      "point": "C",
+      "pixel": [
+        996,
+        344
+      ],
+      "match": {
+        "displacement": [
+          -1,
+          1
+        ],
+        "sigma": [
+          10.632326,
+          10.580423
+        ],
+        "correlation": 0.98602,
+        "margin": 0.087403,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.459225,
+        0.919759
+      ],
+      "residual": 0.466183
+    },
+    {
+      "id": "03-krossa",
+      "from": 72,
+      "to": 84,
+      "point": "A",
+      "pixel": [
+        1384,
+        618
+      ],
+      "match": {
+        "displacement": [
+          43,
+          18
+        ],
+        "sigma": [
+          27.81917,
+          29.923958
+        ],
+        "correlation": 0.512549,
+        "margin": 0.042084,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        40.408339,
+        16.618973
+      ],
+      "residual": 2.936655
+    },
+    {
+      "id": "03-krossa",
+      "from": 72,
+      "to": 84,
+      "point": "B",
+      "pixel": [
+        547,
+        466
+      ],
+      "match": {
+        "displacement": [
+          -4,
+          1
+        ],
+        "sigma": [
+          28.612234,
+          28.075845
+        ],
+        "correlation": 0.945831,
+        "margin": 0.302495,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -3.548696,
+        1.030044
+      ],
+      "residual": 0.452303
+    },
+    {
+      "id": "03-krossa",
+      "from": 72,
+      "to": 84,
+      "point": "C",
+      "pixel": [
+        994,
+        345
+      ],
+      "match": {
+        "displacement": [
+          -2,
+          1
+        ],
+        "sigma": [
+          10.794728,
+          10.750487
+        ],
+        "correlation": 0.993422,
+        "margin": 0.096445,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.203598,
+        0.838739
+      ],
+      "residual": 0.259726
+    },
+    {
+      "id": "03-krossa",
+      "from": 84,
+      "to": 95,
+      "point": "A",
+      "pixel": [
+        1424,
+        634
+      ],
+      "match": {
+        "displacement": [
+          59,
+          26
+        ],
+        "sigma": [
+          29.096279,
+          30.225859
+        ],
+        "correlation": 0.537574,
+        "margin": 0.116752,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        55.926619,
+        23.846752
+      ],
+      "residual": 3.752619
+    },
+    {
+      "id": "03-krossa",
+      "from": 84,
+      "to": 95,
+      "point": "B",
+      "pixel": [
+        543,
+        467
+      ],
+      "match": {
+        "displacement": [
+          -5,
+          1
+        ],
+        "sigma": [
+          28.075845,
+          29.8448
+        ],
+        "correlation": 0.914353,
+        "margin": 0.263983,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -4.201459,
+        0.954633
+      ],
+      "residual": 0.799828
+    },
+    {
+      "id": "03-krossa",
+      "from": 84,
+      "to": 95,
+      "point": "C",
+      "pixel": [
+        992,
+        346
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          10.750487,
+          10.884117
+        ],
+        "correlation": 0.986112,
+        "margin": 0.0882,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.864023,
+        0.675223
+      ],
+      "residual": 0.352093
+    },
+    {
+      "id": "03-krossa",
+      "from": 420,
+      "to": 432,
+      "point": "A",
+      "pixel": [
+        1280,
+        520
+      ],
+      "match": {
+        "displacement": [
+          17,
+          8
+        ],
+        "sigma": [
+          29.97588,
+          30.442165
+        ],
+        "correlation": 0.859167,
+        "margin": 0.068367,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        16.971838,
+        8.73092
+      ],
+      "residual": 0.731463
+    },
+    {
+      "id": "03-krossa",
+      "from": 420,
+      "to": 432,
+      "point": "B",
+      "pixel": [
+        640,
+        400
+      ],
+      "match": {
+        "displacement": [
+          -11,
+          1
+        ],
+        "sigma": [
+          11.515763,
+          11.834338
+        ],
+        "correlation": 0.930313,
+        "margin": 0.298745,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -10.857972,
+        0.778561
+      ],
+      "residual": 0.263073
+    },
+    {
+      "id": "03-krossa",
+      "from": 420,
+      "to": 432,
+      "point": "C",
+      "pixel": [
+        1040,
+        340
+      ],
+      "match": {
+        "displacement": [
+          -7,
+          -1
+        ],
+        "sigma": [
+          5.477524,
+          5.385549
+        ],
+        "correlation": 0.953892,
+        "margin": 0.011737,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -7.495352,
+        -1.609919
+      ],
+      "residual": 0.785733
+    },
+    {
+      "id": "03-krossa",
+      "from": 432,
+      "to": 444,
+      "point": "A",
+      "pixel": [
+        1296,
+        528
+      ],
+      "match": {
+        "displacement": [
+          16,
+          9
+        ],
+        "sigma": [
+          30.055413,
+          30.969906
+        ],
+        "correlation": 0.808584,
+        "margin": 0.010779,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        18.07167,
+        10.28334
+      ],
+      "residual": 2.436961
+    },
+    {
+      "id": "03-krossa",
+      "from": 432,
+      "to": 444,
+      "point": "B",
+      "pixel": [
+        629,
+        400
+      ],
+      "match": {
+        "displacement": [
+          -12,
+          1
+        ],
+        "sigma": [
+          11.516408,
+          11.766047
+        ],
+        "correlation": 0.938889,
+        "margin": 0.314714,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -12.309639,
+        0.887137
+      ],
+      "residual": 0.329567
+    },
+    {
+      "id": "03-krossa",
+      "from": 432,
+      "to": 444,
+      "point": "C",
+      "pixel": [
+        1032,
+        338
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          -2
+        ],
+        "sigma": [
+          5.254312,
+          4.937912
+        ],
+        "correlation": 0.965283,
+        "margin": 0.023536,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -8.205601,
+        -1.817796
+      ],
+      "residual": 0.274718
+    },
+    {
+      "id": "03-krossa",
+      "from": 444,
+      "to": 456,
+      "point": "A",
+      "pixel": [
+        1315,
+        539
+      ],
+      "match": {
+        "displacement": [
+          17,
+          11
+        ],
+        "sigma": [
+          31.63634,
+          33.032972
+        ],
+        "correlation": 0.808399,
+        "margin": 0.029402,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        19.211314,
+        12.265607
+      ],
+      "residual": 2.547875
+    },
+    {
+      "id": "03-krossa",
+      "from": 444,
+      "to": 456,
+      "point": "B",
+      "pixel": [
+        616,
+        401
+      ],
+      "match": {
+        "displacement": [
+          -14,
+          1
+        ],
+        "sigma": [
+          11.675498,
+          11.816204
+        ],
+        "correlation": 0.926273,
+        "margin": 0.280159,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -14.059178,
+        1.021696
+      ],
+      "residual": 0.06303
+    },
+    {
+      "id": "03-krossa",
+      "from": 444,
+      "to": 456,
+      "point": "C",
+      "pixel": [
+        1024,
+        336
+      ],
+      "match": {
+        "displacement": [
+          -9,
+          -2
+        ],
+        "sigma": [
+          4.937912,
+          4.438826
+        ],
+        "correlation": 0.989304,
+        "margin": 0.039321,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -9.053411,
+        -2.049525
+      ],
+      "residual": 0.072838
+    },
+    {
+      "id": "03-krossa",
+      "from": 456,
+      "to": 468,
+      "point": "A",
+      "pixel": [
+        1334,
+        551
+      ],
+      "match": {
+        "displacement": [
+          20,
+          14
+        ],
+        "sigma": [
+          33.540852,
+          32.597286
+        ],
+        "correlation": 0.822604,
+        "margin": 0.068507,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        20.557884,
+        14.840241
+      ],
+      "residual": 1.008583
+    },
+    {
+      "id": "03-krossa",
+      "from": 456,
+      "to": 468,
+      "point": "B",
+      "pixel": [
+        602,
+        402
+      ],
+      "match": {
+        "displacement": [
+          -16,
+          2
+        ],
+        "sigma": [
+          11.816204,
+          13.058409
+        ],
+        "correlation": 0.88632,
+        "margin": 0.258801,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -16.113249,
+        1.199868
+      ],
+      "residual": 0.808107
+    },
+    {
+      "id": "03-krossa",
+      "from": 456,
+      "to": 468,
+      "point": "C",
+      "pixel": [
+        1015,
+        334
+      ],
+      "match": {
+        "displacement": [
+          -10,
+          -2
+        ],
+        "sigma": [
+          4.438826,
+          4.115554
+        ],
+        "correlation": 0.963203,
+        "margin": 0.018185,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -10.007457,
+        -2.29771
+      ],
+      "residual": 0.297803
+    },
+    {
+      "id": "03-krossa",
+      "from": 468,
+      "to": 480,
+      "point": "A",
+      "pixel": [
+        1354,
+        566
+      ],
+      "match": {
+        "displacement": [
+          22,
+          18
+        ],
+        "sigma": [
+          31.065839,
+          30.322161
+        ],
+        "correlation": 0.763537,
+        "margin": 0.009924,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        22.362556,
+        18.256161
+      ],
+      "residual": 0.443921
+    },
+    {
+      "id": "03-krossa",
+      "from": 468,
+      "to": 480,
+      "point": "B",
+      "pixel": [
+        586,
+        403
+      ],
+      "match": {
+        "displacement": [
+          -18,
+          2
+        ],
+        "sigma": [
+          12.512133,
+          13.799157
+        ],
+        "correlation": 0.889107,
+        "margin": 0.263326,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -18.482847,
+        1.445788
+      ],
+      "residual": 0.735046
+    },
+    {
+      "id": "03-krossa",
+      "from": 468,
+      "to": 480,
+      "point": "C",
+      "pixel": [
+        1005,
+        332
+      ],
+      "match": {
+        "displacement": [
+          -11,
+          -2
+        ],
+        "sigma": [
+          4.115554,
+          4.098841
+        ],
+        "correlation": 0.924666,
+        "margin": 0.011283,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -11.028058,
+        -2.551795
+      ],
+      "residual": 0.552507
+    },
+    {
+      "id": "03-krossa",
+      "from": 480,
+      "to": 492,
+      "point": "A",
+      "pixel": [
+        1377,
+        584
+      ],
+      "match": {
+        "displacement": [
+          25,
+          23
+        ],
+        "sigma": [
+          30.520244,
+          31.275272
+        ],
+        "correlation": 0.664232,
+        "margin": 0.003847,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        26.009276,
+        22.869407
+      ],
+      "residual": 1.01769
+    },
+    {
+      "id": "03-krossa",
+      "from": 480,
+      "to": 492,
+      "point": "B",
+      "pixel": [
+        568,
+        405
+      ],
+      "match": {
+        "displacement": [
+          -21,
+          2
+        ],
+        "sigma": [
+          13.799157,
+          14.145299
+        ],
+        "correlation": 0.884477,
+        "margin": 0.221931,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -21.124875,
+        1.917323
+      ],
+      "residual": 0.149764
+    },
+    {
+      "id": "03-krossa",
+      "from": 480,
+      "to": 492,
+      "point": "C",
+      "pixel": [
+        994,
+        329
+      ],
+      "match": {
+        "displacement": [
+          -13,
+          -3
+        ],
+        "sigma": [
+          3.945201,
+          4.687229
+        ],
+        "correlation": 0.953348,
+        "margin": 0.007379,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -12.06301,
+        -2.631286
+      ],
+      "residual": 1.006926
+    },
+    {
+      "id": "03-krossa",
+      "from": 492,
+      "to": 504,
+      "point": "A",
+      "pixel": [
+        1403,
+        607
+      ],
+      "match": {
+        "displacement": [
+          32,
+          29
+        ],
+        "sigma": [
+          31.391525,
+          32.045864
+        ],
+        "correlation": 0.666695,
+        "margin": 0.033917,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        32.3964,
+        28.857763
+      ],
+      "residual": 0.421146
+    },
+    {
+      "id": "03-krossa",
+      "from": 492,
+      "to": 504,
+      "point": "B",
+      "pixel": [
+        547,
+        407
+      ],
+      "match": {
+        "displacement": [
+          -24,
+          3
+        ],
+        "sigma": [
+          14.145299,
+          15.334291
+        ],
+        "correlation": 0.84562,
+        "margin": 0.17241,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -23.759041,
+        2.581065
+      ],
+      "residual": 0.483288
+    },
+    {
+      "id": "03-krossa",
+      "from": 492,
+      "to": 504,
+      "point": "C",
+      "pixel": [
+        982,
+        327
+      ],
+      "match": {
+        "displacement": [
+          -13,
+          -2
+        ],
+        "sigma": [
+          4.449505,
+          5.193414
+        ],
+        "correlation": 0.956757,
+        "margin": 0.018222,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -12.927268,
+        -2.576083
+      ],
+      "residual": 0.580656
+    },
+    {
+      "id": "03-krossa",
+      "from": 504,
+      "to": 515,
+      "point": "A",
+      "pixel": [
+        1435,
+        636
+      ],
+      "match": {
+        "displacement": [
+          37,
+          33
+        ],
+        "sigma": [
+          32.045864,
+          34.070718
+        ],
+        "correlation": 0.64111,
+        "margin": 0.045383,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        37.54677,
+        33.27147
+      ],
+      "residual": 0.610453
+    },
+    {
+      "id": "03-krossa",
+      "from": 504,
+      "to": 515,
+      "point": "B",
+      "pixel": [
+        523,
+        409
+      ],
+      "match": {
+        "displacement": [
+          -24,
+          3
+        ],
+        "sigma": [
+          14.522532,
+          14.099204
+        ],
+        "correlation": 0.809734,
+        "margin": 0.19423,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -24.02994,
+        2.995268
+      ],
+      "residual": 0.030312
+    },
+    {
+      "id": "03-krossa",
+      "from": 504,
+      "to": 515,
+      "point": "C",
+      "pixel": [
+        969,
+        324
+      ],
+      "match": {
+        "displacement": [
+          -12,
+          -2
+        ],
+        "sigma": [
+          5.249416,
+          6.073256
+        ],
+        "correlation": 0.989192,
+        "margin": 0.027427,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -12.398036,
+        -2.358874
+      ],
+      "residual": 0.535932
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 192,
+      "to": 204,
+      "point": "A",
+      "pixel": [
+        839,
+        539
+      ],
+      "match": {
+        "displacement": [
+          -34,
+          4
+        ],
+        "sigma": [
+          14.665316,
+          14.66443
+        ],
+        "correlation": 0.420702,
+        "margin": 0.015505,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -32.251819,
+        4.431815
+      ],
+      "residual": 1.800722
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 192,
+      "to": 204,
+      "point": "B",
+      "pixel": [
+        1120,
+        400
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          7.447415,
+          7.759912
+        ],
+        "correlation": 0.949299,
+        "margin": 0.373446,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.335647,
+        0.335609
+      ],
+      "residual": 0.47465
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 192,
+      "to": 204,
+      "point": "C",
+      "pixel": [
+        1599,
+        440
+      ],
+      "match": {
+        "displacement": [
+          2,
+          0
+        ],
+        "sigma": [
+          27.027779,
+          28.650885
+        ],
+        "correlation": 0.955454,
+        "margin": 0.137019,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.967779,
+        0.47049
+      ],
+      "residual": 0.471592
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 204,
+      "to": 216,
+      "point": "A",
+      "pixel": [
+        807,
+        544
+      ],
+      "match": {
+        "displacement": [
+          106,
+          -40
+        ],
+        "sigma": [
+          12.942793,
+          8.268215
+        ],
+        "correlation": 0.457622,
+        "margin": 0.011915,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -37.228705,
+        5.115298
+      ],
+      "residual": 150.166082
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 204,
+      "to": 216,
+      "point": "B",
+      "pixel": [
+        1120,
+        400
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          7.759912,
+          8.079997
+        ],
+        "correlation": 0.944618,
+        "margin": 0.368897,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.328269,
+        0.418519
+      ],
+      "residual": 0.531901
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 204,
+      "to": 216,
+      "point": "C",
+      "pixel": [
+        1601,
+        440
+      ],
+      "match": {
+        "displacement": [
+          2,
+          1
+        ],
+        "sigma": [
+          28.650885,
+          27.050473
+        ],
+        "correlation": 0.956518,
+        "margin": 0.126725,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.995114,
+        0.558805
+      ],
+      "residual": 0.441222
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 216,
+      "to": 228,
+      "point": "A",
+      "pixel": [
+        770,
+        549
+      ],
+      "match": {
+        "displacement": [
+          -44,
+          6
+        ],
+        "sigma": [
+          12.103271,
+          11.904405
+        ],
+        "correlation": 0.530253,
+        "margin": 0.064435,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -43.643741,
+        5.950713
+      ],
+      "residual": 0.359652
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 216,
+      "to": 228,
+      "point": "B",
+      "pixel": [
+        1120,
+        400
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          8.079997,
+          8.525137
+        ],
+        "correlation": 0.933499,
+        "margin": 0.356797,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.317357,
+        0.463736
+      ],
+      "residual": 0.561931
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 216,
+      "to": 228,
+      "point": "C",
+      "pixel": [
+        1603,
+        441
+      ],
+      "match": {
+        "displacement": [
+          2,
+          1
+        ],
+        "sigma": [
+          27.050473,
+          25.778315
+        ],
+        "correlation": 0.945972,
+        "margin": 0.130499,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        2.001911,
+        0.607454
+      ],
+      "residual": 0.392551
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 228,
+      "to": 240,
+      "point": "A",
+      "pixel": [
+        726,
+        555
+      ],
+      "match": {
+        "displacement": [
+          -53,
+          7
+        ],
+        "sigma": [
+          11.904405,
+          11.53143
+        ],
+        "correlation": 0.5999,
+        "margin": 0.057856,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -52.030723,
+        7.009247
+      ],
+      "residual": 0.969321
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 228,
+      "to": 240,
+      "point": "B",
+      "pixel": [
+        1120,
+        401
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          8.547892,
+          8.926929
+        ],
+        "correlation": 0.936364,
+        "margin": 0.350818,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.302771,
+        0.471201
+      ],
+      "residual": 0.56009
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 228,
+      "to": 240,
+      "point": "C",
+      "pixel": [
+        1605,
+        441
+      ],
+      "match": {
+        "displacement": [
+          2,
+          1
+        ],
+        "sigma": [
+          29.288501,
+          27.680307
+        ],
+        "correlation": 0.96779,
+        "margin": 0.120654,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.987617,
+        0.616333
+      ],
+      "residual": 0.383867
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 240,
+      "to": 252,
+      "point": "A",
+      "pixel": [
+        674,
+        562
+      ],
+      "match": {
+        "displacement": [
+          -62,
+          7
+        ],
+        "sigma": [
+          10.968482,
+          10.975284
+        ],
+        "correlation": 0.596373,
+        "margin": 0.01154,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -63.20434,
+        8.399763
+      ],
+      "residual": 1.846556
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 240,
+      "to": 252,
+      "point": "B",
+      "pixel": [
+        1121,
+        401
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          8.834418,
+          9.236755
+        ],
+        "correlation": 0.941761,
+        "margin": 0.325957,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.284371,
+        0.440862
+      ],
+      "residual": 0.52462
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 240,
+      "to": 252,
+      "point": "C",
+      "pixel": [
+        1607,
+        442
+      ],
+      "match": {
+        "displacement": [
+          2,
+          1
+        ],
+        "sigma": [
+          27.680307,
+          26.156408
+        ],
+        "correlation": 0.952169,
+        "margin": 0.122201,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.951661,
+        0.585345
+      ],
+      "residual": 0.417463
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 252,
+      "to": 264,
+      "point": "A",
+      "pixel": [
+        611,
+        570
+      ],
+      "match": {
+        "displacement": [
+          -80,
+          11
+        ],
+        "sigma": [
+          10.616511,
+          11.150481
+        ],
+        "correlation": 0.663453,
+        "margin": 0.074252,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -78.45742,
+        10.295241
+      ],
+      "residual": 1.695948
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 252,
+      "to": 264,
+      "point": "B",
+      "pixel": [
+        1121,
+        402
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          9.285573,
+          9.667594
+        ],
+        "correlation": 0.95817,
+        "margin": 0.338329,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.262018,
+        0.37272
+      ],
+      "residual": 0.455603
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 252,
+      "to": 264,
+      "point": "C",
+      "pixel": [
+        1609,
+        442
+      ],
+      "match": {
+        "displacement": [
+          2,
+          1
+        ],
+        "sigma": [
+          29.727604,
+          28.07698
+        ],
+        "correlation": 0.953028,
+        "margin": 0.109142,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.89349,
+        0.514442
+      ],
+      "residual": 0.497102
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 264,
+      "to": 276,
+      "point": "A",
+      "pixel": [
+        533,
+        581
+      ],
+      "match": {
+        "displacement": [
+          -102,
+          13
+        ],
+        "sigma": [
+          10.436594,
+          10.462664
+        ],
+        "correlation": 0.695252,
+        "margin": 0.117808,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -99.941468,
+        12.983774
+      ],
+      "residual": 2.058596
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 264,
+      "to": 276,
+      "point": "B",
+      "pixel": [
+        1121,
+        402
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          9.667594,
+          10.09654
+        ],
+        "correlation": 0.974888,
+        "margin": 0.329628,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.235586,
+        0.266861
+      ],
+      "residual": 0.355972
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 264,
+      "to": 276,
+      "point": "C",
+      "pixel": [
+        1611,
+        443
+      ],
+      "match": {
+        "displacement": [
+          2,
+          0
+        ],
+        "sigma": [
+          28.07698,
+          29.716031
+        ],
+        "correlation": 0.950218,
+        "margin": 0.118673,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.812592,
+        0.40367
+      ],
+      "residual": 0.445052
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 276,
+      "to": 287,
+      "point": "A",
+      "pixel": [
+        433,
+        594
+      ],
+      "match": {
+        "displacement": [
+          -121,
+          15
+        ],
+        "sigma": [
+          10.163894,
+          11.055297
+        ],
+        "correlation": 0.717905,
+        "margin": 0.156099,
+        "edge": false
+      },
+      "selected": false,
+      "expected": [
+        -118.944342,
+        15.361032
+      ],
+      "residual": 2.087121
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 276,
+      "to": 287,
+      "point": "B",
+      "pixel": [
+        1122,
+        402
+      ],
+      "match": {
+        "displacement": [
+          0,
+          0
+        ],
+        "sigma": [
+          10.014625,
+          10.252849
+        ],
+        "correlation": 0.987413,
+        "margin": 0.31147,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        0.189158,
+        0.119593
+      ],
+      "residual": 0.223793
+    },
+    {
+      "id": "04-stokksnes",
+      "from": 276,
+      "to": 287,
+      "point": "C",
+      "pixel": [
+        1613,
+        443
+      ],
+      "match": {
+        "displacement": [
+          2,
+          0
+        ],
+        "sigma": [
+          29.716031,
+          31.015593
+        ],
+        "correlation": 0.976243,
+        "margin": 0.128055,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        1.5707,
+        0.238818
+      ],
+      "residual": 0.491256
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 96,
+      "to": 108,
+      "point": "A",
+      "pixel": [
+        1400,
+        660
+      ],
+      "match": {
+        "displacement": [
+          -2,
+          1
+        ],
+        "sigma": [
+          22.82903,
+          23.191495
+        ],
+        "correlation": 0.98623,
+        "margin": 0.164357,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -1.607044,
+        1.022022
+      ],
+      "residual": 0.393573
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 96,
+      "to": 108,
+      "point": "B",
+      "pixel": [
+        840,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          0
+        ],
+        "sigma": [
+          33.886402,
+          33.751861
+        ],
+        "correlation": 0.917084,
+        "margin": 0.279426,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -3.536407,
+        0.094553
+      ],
+      "residual": 0.544677
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 96,
+      "to": 108,
+      "point": "C",
+      "pixel": [
+        479,
+        320
+      ],
+      "match": {
+        "displacement": [
+          -5,
+          0
+        ],
+        "sigma": [
+          18.903427,
+          19.362636
+        ],
+        "correlation": 0.928192,
+        "margin": 0.290284,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -4.635644,
+        -0.267702
+      ],
+      "residual": 0.452128
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 108,
+      "to": 120,
+      "point": "A",
+      "pixel": [
+        1398,
+        661
+      ],
+      "match": {
+        "displacement": [
+          -3,
+          1
+        ],
+        "sigma": [
+          23.191495,
+          23.50915
+        ],
+        "correlation": 0.983183,
+        "margin": 0.169893,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -2.67872,
+        1.084847
+      ],
+      "residual": 0.332295
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 108,
+      "to": 120,
+      "point": "B",
+      "pixel": [
+        836,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -5,
+          0
+        ],
+        "sigma": [
+          34.431638,
+          34.553071
+        ],
+        "correlation": 0.918152,
+        "margin": 0.275651,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -4.583444,
+        0.111222
+      ],
+      "residual": 0.431149
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 108,
+      "to": 120,
+      "point": "C",
+      "pixel": [
+        475,
+        319
+      ],
+      "match": {
+        "displacement": [
+          -6,
+          0
+        ],
+        "sigma": [
+          17.894044,
+          18.291299
+        ],
+        "correlation": 0.916475,
+        "margin": 0.291445,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -5.985172,
+        -0.335912
+      ],
+      "residual": 0.33624
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 120,
+      "to": 132,
+      "point": "A",
+      "pixel": [
+        1395,
+        662
+      ],
+      "match": {
+        "displacement": [
+          -4,
+          1
+        ],
+        "sigma": [
+          23.50915,
+          23.740823
+        ],
+        "correlation": 0.970008,
+        "margin": 0.182124,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -4.150811,
+        0.818865
+      ],
+      "residual": 0.235699
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 120,
+      "to": 132,
+      "point": "B",
+      "pixel": [
+        831,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -6,
+          0
+        ],
+        "sigma": [
+          34.553071,
+          34.908661
+        ],
+        "correlation": 0.959745,
+        "margin": 0.312793,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -5.852325,
+        0.18103
+      ],
+      "residual": 0.233623
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 120,
+      "to": 132,
+      "point": "C",
+      "pixel": [
+        469,
+        319
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          0
+        ],
+        "sigma": [
+          18.291299,
+          18.340007
+        ],
+        "correlation": 0.912284,
+        "margin": 0.282134,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -7.687164,
+        -0.341287
+      ],
+      "residual": 0.462972
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 132,
+      "to": 144,
+      "point": "A",
+      "pixel": [
+        1391,
+        662
+      ],
+      "match": {
+        "displacement": [
+          -6,
+          0
+        ],
+        "sigma": [
+          24.24595,
+          24.930812
+        ],
+        "correlation": 0.954916,
+        "margin": 0.140087,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -5.658501,
+        0.409474
+      ],
+      "residual": 0.533189
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 132,
+      "to": 144,
+      "point": "B",
+      "pixel": [
+        826,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -7,
+          0
+        ],
+        "sigma": [
+          34.234202,
+          34.614495
+        ],
+        "correlation": 0.943466,
+        "margin": 0.299257,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -7.101298,
+        0.275518
+      ],
+      "residual": 0.29355
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 132,
+      "to": 144,
+      "point": "C",
+      "pixel": [
+        461,
+        319
+      ],
+      "match": {
+        "displacement": [
+          -9,
+          0
+        ],
+        "sigma": [
+          18.340007,
+          18.502409
+        ],
+        "correlation": 0.91059,
+        "margin": 0.227937,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -9.410496,
+        -0.312643
+      ],
+      "residual": 0.515997
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 144,
+      "to": 156,
+      "point": "A",
+      "pixel": [
+        1385,
+        663
+      ],
+      "match": {
+        "displacement": [
+          -7,
+          0
+        ],
+        "sigma": [
+          24.456888,
+          25.164787
+        ],
+        "correlation": 0.968975,
+        "margin": 0.16765,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -6.792772,
+        0.295961
+      ],
+      "residual": 0.361298
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 144,
+      "to": 156,
+      "point": "B",
+      "pixel": [
+        818,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          0
+        ],
+        "sigma": [
+          35.211256,
+          35.230479
+        ],
+        "correlation": 0.946073,
+        "margin": 0.30129,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -8.172282,
+        0.333832
+      ],
+      "residual": 0.375666
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 144,
+      "to": 156,
+      "point": "C",
+      "pixel": [
+        452,
+        318
+      ],
+      "match": {
+        "displacement": [
+          -11,
+          0
+        ],
+        "sigma": [
+          17.337499,
+          17.857926
+        ],
+        "correlation": 0.905386,
+        "margin": 0.307236,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -10.888718,
+        -0.338872
+      ],
+      "residual": 0.356676
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 156,
+      "to": 168,
+      "point": "A",
+      "pixel": [
+        1379,
+        663
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          0
+        ],
+        "sigma": [
+          25.866016,
+          26.635796
+        ],
+        "correlation": 0.961084,
+        "margin": 0.147799,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -7.555126,
+        0.478828
+      ],
+      "residual": 0.653597
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 156,
+      "to": 168,
+      "point": "B",
+      "pixel": [
+        810,
+        520
+      ],
+      "match": {
+        "displacement": [
+          -9,
+          0
+        ],
+        "sigma": [
+          35.230479,
+          34.916616
+        ],
+        "correlation": 0.923479,
+        "margin": 0.281628,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -9.066839,
+        0.356466
+      ],
+      "residual": 0.362678
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 156,
+      "to": 168,
+      "point": "C",
+      "pixel": [
+        441,
+        318
+      ],
+      "match": {
+        "displacement": [
+          -12,
+          0
+        ],
+        "sigma": [
+          17.857926,
+          17.698863
+        ],
+        "correlation": 0.889914,
+        "margin": 0.24815,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -12.12302,
+        -0.419441
+      ],
+      "residual": 0.43711
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 168,
+      "to": 180,
+      "point": "A",
+      "pixel": [
+        1371,
+        664
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          1
+        ],
+        "sigma": [
+          25.852851,
+          26.2363
+        ],
+        "correlation": 0.980091,
+        "margin": 0.183566,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -7.950479,
+        0.957187
+      ],
+      "residual": 0.065462
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 168,
+      "to": 180,
+      "point": "B",
+      "pixel": [
+        801,
+        521
+      ],
+      "match": {
+        "displacement": [
+          -10,
+          0
+        ],
+        "sigma": [
+          33.592757,
+          34.66455
+        ],
+        "correlation": 0.914247,
+        "margin": 0.285036,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -9.78708,
+        0.343896
+      ],
+      "residual": 0.404474
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 168,
+      "to": 180,
+      "point": "C",
+      "pixel": [
+        429,
+        317
+      ],
+      "match": {
+        "displacement": [
+          -13,
+          -1
+        ],
+        "sigma": [
+          16.399004,
+          15.48707
+        ],
+        "correlation": 0.815502,
+        "margin": 0.200049,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -13.113937,
+        -0.553615
+      ],
+      "residual": 0.460697
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 180,
+      "to": 191,
+      "point": "A",
+      "pixel": [
+        1363,
+        665
+      ],
+      "match": {
+        "displacement": [
+          -8,
+          1
+        ],
+        "sigma": [
+          26.2363,
+          26.311409
+        ],
+        "correlation": 0.941857,
+        "margin": 0.114797,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -7.326371,
+        1.551143
+      ],
+      "residual": 0.870364
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 180,
+      "to": 191,
+      "point": "B",
+      "pixel": [
+        791,
+        521
+      ],
+      "match": {
+        "displacement": [
+          -9,
+          0
+        ],
+        "sigma": [
+          34.66455,
+          34.369757
+        ],
+        "correlation": 0.931838,
+        "margin": 0.294389,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -9.457418,
+        0.274494
+      ],
+      "residual": 0.533459
+    },
+    {
+      "id": "05-landmannalaugar",
+      "from": 180,
+      "to": 191,
+      "point": "C",
+      "pixel": [
+        416,
+        317
+      ],
+      "match": {
+        "displacement": [
+          -13,
+          -1
+        ],
+        "sigma": [
+          16.978712,
+          16.408134
+        ],
+        "correlation": 0.859822,
+        "margin": 0.237457,
+        "edge": false
+      },
+      "selected": true,
+      "expected": [
+        -12.683807,
+        -0.670457
+      ],
+      "residual": 0.456702
+    }
+  ]
+}

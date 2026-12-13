@@ -1,0 +1,191 @@
+{
+  "browser": "156.0.8078.79",
+  "downloads": [
+    {
+      "id": "03-krossa",
+      "file": "Astra-03-krossa-095.json",
+      "frame": 95,
+      "bookmark": "motion-95",
+      "sha256": "64edfdc77b3a2fb1d6c1ac634b11ecaacb96d8ae21d41a8772f085d84bf577c4"
+    },
+    {
+      "id": "03-krossa",
+      "file": "Astra-03-krossa-515.json",
+      "frame": 515,
+      "bookmark": "motion-515",
+      "sha256": "a67c75ddbf9669e535600bff17e639b0a4d5f788dc28e57f5e9787733e2fdb70"
+    },
+    {
+      "id": "04-stokksnes",
+      "file": "Astra-04-stokksnes-287.json",
+      "frame": 287,
+      "bookmark": "motion-287",
+      "sha256": "b959152531845c7d381426a6387c1f695cdb2cee54329178050e10dd2f64b80f"
+    },
+    {
+      "id": "05-landmannalaugar",
+      "file": "Astra-05-landmannalaugar-191.json",
+      "frame": 191,
+      "bookmark": "motion-191",
+      "sha256": "de5c1af69e099f8082b329d4bbada25d5ebb9aa72b8a5737e03ce4651e1f4581"
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "frame": 0,
+      "presented": 0,
+      "sha256": "0e4749f6877cd7e17945f7be7cf4c723acb7e755ef98c36c99b2f22887efd734",
+      "decoded": "901d428e1bb5b2ff2d297350df4c4d1a8c906fc8a657d6cbba98f002ac565a33",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.7058943142361112,
+      "p99": 14,
+      "max": 64,
+      "sigma": 62.35550976150362
+    },
+    {
+      "index": 24,
+      "frame": 24,
+      "presented": 1,
+      "sha256": "dd68a1b6b4b3534795724a50c59894db6f2db3658989c5bb3dd7d87bb5067b3b",
+      "decoded": "cd4f0d42fa4a2041213dfc0c4ae1ab92e41f0a6bc073e00673e1a70fa8e0637e",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.7890907118055555,
+      "p99": 14,
+      "max": 57,
+      "sigma": 62.15143153924844
+    },
+    {
+      "index": 95,
+      "frame": 95,
+      "presented": 3.958333,
+      "sha256": "8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b",
+      "decoded": "14b1efae08f6b27432f7f2014326b338263c75b078c1537b773b29834f859470",
+      "width": 1920,
+      "height": 800,
+      "mean": 2.2878799913194445,
+      "p99": 16,
+      "max": 61,
+      "sigma": 59.397218112671354
+    },
+    {
+      "index": 96,
+      "frame": 420,
+      "presented": 4,
+      "sha256": "3bb24fe153b2ca64ca9dd1d1281caf1590f829dba1b0ee40b6165a73e1e48d10",
+      "decoded": "1ebb2c293746d17216b84b25e615f04739364c4654b8a810a366eac89441154c",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.0912975260416666,
+      "p99": 8,
+      "max": 53,
+      "sigma": 46.47202907268421
+    },
+    {
+      "index": 156,
+      "frame": 480,
+      "presented": 6.5,
+      "sha256": "403c536b336448b25eb4c1e0bf013d60c4098b22aa490c7d9ac7f74c502ffa16",
+      "decoded": "821dde17285a8406f0594372f4dd25547101770064a03abc46cdd7101892dc92",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.3842654079861112,
+      "p99": 10,
+      "max": 55,
+      "sigma": 48.42395425166607
+    },
+    {
+      "index": 191,
+      "frame": 515,
+      "presented": 7.958333,
+      "sha256": "1dd662160c425d6d2055dced6bcd633eb4b47e70119a3ba84a9e4e0d0aa5ccc4",
+      "decoded": "4f0042f04a35f4abc6633a3552410db6c0472e89e6cc415c57681ac37a587fb2",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.6655169270833334,
+      "p99": 11,
+      "max": 53,
+      "sigma": 50.70934300778594
+    },
+    {
+      "index": 192,
+      "frame": 192,
+      "presented": 8,
+      "sha256": "d8f3997d0546891e99da43f970b3ab65d17c52d8b4991789f057a672d8a117a8",
+      "decoded": "6bbaacaa977a4c36401d5a48f0712bf46bfd06f159aaf45f577b9dee1d984090",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.1976082899305556,
+      "p99": 9,
+      "max": 38,
+      "sigma": 46.574086624129954
+    },
+    {
+      "index": 240,
+      "frame": 240,
+      "presented": 10,
+      "sha256": "7afce8e2c43d908f0232706cee429a9db7ddcd6f3b9c12d562e4d8f397389a67",
+      "decoded": "0992b9efb57b8d64d2bdf95fb6e1558d49117d1996a407d749cdfae2c5b16827",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.1562411024305554,
+      "p99": 7,
+      "max": 43,
+      "sigma": 47.12409722961084
+    },
+    {
+      "index": 287,
+      "frame": 287,
+      "presented": 11.958333,
+      "sha256": "c7f11b986a2783503e3265e5055e2cf0340af520f7412f1823feef0873e6f32d",
+      "decoded": "e11c9a5a668381a0072ec5fdec224a655eb3b91c3bd5a6376919c38644b1b8a3",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.3002200520833334,
+      "p99": 7,
+      "max": 41,
+      "sigma": 44.28412953820271
+    },
+    {
+      "index": 288,
+      "frame": 96,
+      "presented": 12,
+      "sha256": "e557c2d097486d97cc918a01e382f4c3ad14f1d35821e52364232340d3bbf947",
+      "decoded": "a50e87a9e3797f8c746c5795bfa04e8d27b44e1743e1ef1050acb4b6227a3023",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.3495737847222222,
+      "p99": 9,
+      "max": 59,
+      "sigma": 41.550477874059034
+    },
+    {
+      "index": 348,
+      "frame": 156,
+      "presented": 14.5,
+      "sha256": "70822e56e5f52b68a4fb4c36069eeca01f81fb62a0ef6001b2e523dc01bfc149",
+      "decoded": "6e06f53ba5cdb0d40a96ad5c028e6ea80e6aaeb5033b18af65d407164a37a9c6",
+      "width": 1920,
+      "height": 800,
+      "mean": 1.5679937065972223,
+      "p99": 10,
+      "max": 53,
+      "sigma": 41.44197214862088
+    },
+    {
+      "index": 383,
+      "frame": 191,
+      "presented": 15.958333,
+      "sha256": "2bb79dfc88e796d5b71d10916a32864c78343c5440d68f6518be365c9eddabeb",
+      "decoded": "dc323496385aa4736b6c6a1170dd16a3d6ee6b0f0116631102ff0c7f6796d77b",
+      "width": 1920,
+      "height": 800,
+      "mean": 2.057530815972222,
+      "p99": 12,
+      "max": 54,
+      "sigma": 41.487145030624376
+    }
+  ]
+}
