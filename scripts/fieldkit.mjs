@@ -12,6 +12,7 @@ import { highlands } from './fieldkit/highlands.mjs'
 const { values } = parseArgs({
   options: {
     highlands: { type: 'boolean', default: false },
+    finder: { type: 'boolean', default: false },
     movie: { type: 'boolean', default: false },
   },
 })
@@ -162,10 +163,28 @@ for (const [name, dir] of Object.entries({
   if (name === 'motion') assert.equal(hash(bytes), views.html)
   await put('pages/' + file, bytes)
 }
+const finder = 'astra-finder.ko.html'
+let finderButton = ''
+if (values.finder) {
+  const folder = process.env.FINDER ?? join(root, 'finder')
+  const report = JSON.parse(await text(join(folder, 'results.json')))
+  const bytes = await readFile(join(folder, finder))
+  assert.equal(hash(bytes), report.html)
+  assert.equal(report.version, version)
+  assert.equal(report.photos.length, 156)
+  await put('pages/' + finder, bytes)
+  finderButton =
+    '<div class="actions"><a id="finder" href="pages/' +
+    finder +
+    '">사진으로 구도 찾기 · ' +
+    report.views.length +
+    '개 시점 ↗</a></div>'
+}
 const extra = values.highlands
   ? await highlands({ version, put, files: manifest, movie: values.movie })
   : { content: '', guide: null, notes: [] }
 home = home
+  .replace('<!--finder-->', () => finderButton)
   .replace('<!--highlands-->', () => extra.content)
   .replace('<!--summit-->', values.highlands ? '<a href="#horizon">원경과 비행</a>' : '')
   .replace("'__OUTER__'", () => JSON.stringify(extra.guide).replaceAll('<', '\\u003c'))
@@ -194,6 +213,9 @@ await put(
     'cloudbreak.json과 cloudbreak-side.json에서 달라지는 값은 태양의 방위각과 고도입니다.',
     '',
     'pages/astra-terrain-atlas.ko.html    현장 사진 156장과 출처',
+    ...(values.finder
+      ? ['pages/' + finder + '           현장 사진이나 내 사진과 비슷한 구도를 찾아 월드로 저장']
+      : []),
     'pages/astra-terrain-study.ko.html    8가지 지형 실험과 월드 16개 내보내기',
     'pages/astra-locations.ko.html        촬영 구도 31개와 지도',
     'pages/astra-panorama.ko.html         8,192×4,096 구면 사진 5장과 시점 저장',

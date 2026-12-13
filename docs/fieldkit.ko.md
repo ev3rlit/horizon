@@ -128,3 +128,15 @@ node tests/fieldkit.mjs
 비행의 모든 프레임을 그린 경우 `scripts/crossing-study.mjs`, `tests/crossing-study.mjs`, `scripts/fieldkit.mjs --highlands` 세 명령에 각각 `--movie`를 덧붙인다. 같은 폴더에 두 판을 번갈아 만들 때는 검사 목록에 적힌 파일만 배포한다.
 
 Linux에서 기본판은 7개 창 너비와 18개 폴더 내 링크를 확인했다. 두 사진 위에 표시한 원의 위치가 실제 색을 고른 좌표와 일치하는지 검사하고 분할선 네 개를 옮겼다. 차이 그림 두 장은 원본 PNG로 다시 계산한 값과 픽셀별로 비교했다. 압축을 푼 뒤에도 검사 목록에 있는 45개 파일의 해시가 일치했다.
+
+### 사진에서 직접 구도 고르기
+
+[사진으로 구도 찾기](finder.ko.md)의 `node scripts/finder.mjs` 또는 `node scripts/finder.mjs --extended`가 끝난 뒤, 실습 폴더를 만들 때 `--finder`를 추가하면 **사진과 월드**에 구도 검색 링크가 생긴다. 사진 번호로 찾아가거나 직접 고른 사진으로 비슷한 명암의 3D 시점을 탐색할 수 있다. 사진을 검색한 뒤 저장한 월드는 첫 북마크 `finder`로 연다. `--finder`는 `--highlands`와 별개로 켤 수 있다.
+
+```sh
+node scripts/fieldkit.mjs --highlands --finder
+node tests/fieldkit.mjs
+```
+
+
+`--highlands --finder` 구성에서 `index.html`의 링크 24개를 누르고 화면 너비 일곱 가지에서 레이아웃을 확인했다. 사진의 색 표본 두 곳과 분할선 다섯 개, 두 전후 차이 이미지, 검사 목록 62개 항목을 검증했다. `--movie`를 더할 때에도 같은 검사 목록 구조를 쓴다. `pages` 아래에 있는 설산 횡단 문서만 영상 재생이 포함된 판으로 바꾼다.
