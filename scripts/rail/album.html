@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>사람의 눈높이에서 · Astra Engine</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header id="top">
+      <a class="brand" href="#top">
+        <svg width="26" height="26" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path d="M17.9 2 1 32l12.8-7.3 4.1-12.1 4.1 12.1L35 32Z" />
+          <path fill="#f7c180" d="m18 20 3.1 8.1-3.1 4.1-3.1-4.1Z" />
+        </svg>
+        ASTRA <span>ENGINE</span>
+      </a>
+      <small>지형 관찰 노트</small>
+      <a href="#guide">엔진에서 열기 ↓</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="tag">지면을 따라 걷기 · 01 – 06</p>
+          <h1>사람의 눈높이에서</h1>
+        </div>
+        <p>
+          12 m를 걸었을 때, 어떤 풍경이 가장 크게 바뀔까요? 같은 속도로 이동하면서 그린 세 장을 차례로
+          보세요. 위는 엔진 화면, 아래는 각 시점에 연결한 현장 사진입니다.
+        </p>
+      </div>
+      <nav aria-label="실험 선택">__INDEX__</nav>
+      <!--ROUTES-->
+      <footer id="guide">
+        <div>
+          <p class="tag">Studio &amp; Player</p>
+          <h2>같은 곳에서 출발하기</h2>
+          <p>
+            월드 JSON을 <strong>Studio</strong>로 끌어 놓으세요. 참고 사진 패널을 열고 출발, 중간, 도착
+            북마크를 고릅니다. 0, 96, 192번 프레임입니다. <kbd>F</kbd>로 카메라 경로에 돌아가서
+            <kbd>J</kbd>로 0번을 선택한 뒤 <kbd>Space</kbd>를 누릅니다.
+          </p>
+          <p>
+            각 경로는 8초입니다. 정지 화면은 8초 시점의 마지막 키도 한 장 더 그렸습니다.
+            <a href="checks/rails.json">경로 계산 ↓</a> · <a href="checks/player.json">Player 검사 ↓</a>
+          </p>
+        </div>
+        <div>
+          <p class="tag">단위와 출처</p>
+          <h2>측정값 읽기</h2>
+          <p>
+            선은 지표와 수면 중 높은 곳에서 카메라까지의 간격입니다. 목표는 1.7 m이고 허용 범위는 위아래
+            20 cm입니다. 가로축은 시간입니다. 그래프와 범위 모두 초당 408번 측정했습니다. 두 가속도는
+            같은 수평 경로에서 높이를 지표에 바로 맞췄을 때와 부드럽게 조절했을 때의 수직 가속도
+            RMS입니다.
+          </p>
+          <p>
+            사진은 모양과 빛의 참고 자료이며 실제 촬영 위치와 다릅니다. 이미지를 누르면 원래 비율로
+            열립니다. 저자와 이용 조건을 확인하고 사용하세요. <a href="CREDITS.txt">사진 출처</a> ·
+            <a href="NOTICE.txt">지형과 재질</a> · <a href="SHA256SUMS.txt">검증 값</a>
+          </p>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

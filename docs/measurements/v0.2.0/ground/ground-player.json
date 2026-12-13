@@ -1,0 +1,276 @@
+{
+  "engine": "1a691ca62dd4431e160bcc9a6096c8fb78babe25434fc941ea925c232df39c45",
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+  "views": [
+    {
+      "name": "03-krossa",
+      "world": "1fdcb99e7ca64c7516019db1628c24b53791e86d03ad1f8410a384a4aae8ec53",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "21a6f79a5bf98421fa6d625f54035ab63dd00178393cc9a46f00d5d2b3af7de3",
+          "player": "21a6f79a5bf98421fa6d625f54035ab63dd00178393cc9a46f00d5d2b3af7de3",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 64.24254169881145
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "ca4431b6a98dbdf5fb893657039a750f04cedfb7b8d4f99651312cd855245962",
+          "player": "ca4431b6a98dbdf5fb893657039a750f04cedfb7b8d4f99651312cd855245962",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 67.5165052608507
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "be3c452ace0aaf5b2a7b245ba924f5c624e899b88b9513ec3977080e0d0367bc",
+          "player": "be3c452ace0aaf5b2a7b245ba924f5c624e899b88b9513ec3977080e0d0367bc",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 71.87961359707595
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    },
+    {
+      "name": "04-stokksnes",
+      "world": "fefb5ef6d6b0fa642d0f1170ce7133b91e296a9144e2d837f4f70c06391d7008",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "208a4db340b0ebd74b7a663644c6cd5f44de224dab0637d68041a4b4cca934ab",
+          "player": "208a4db340b0ebd74b7a663644c6cd5f44de224dab0637d68041a4b4cca934ab",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.08276047086237
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "3cae105001e47d05c5b01af460b2caaba10b6262d645377d1191042963c3dde8",
+          "player": "3cae105001e47d05c5b01af460b2caaba10b6262d645377d1191042963c3dde8",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 50.86867365174643
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "7e0afa9d38620cc1106b226947a67772e39313836b83f72281874f8622108a55",
+          "player": "7e0afa9d38620cc1106b226947a67772e39313836b83f72281874f8622108a55",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.389230641361
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    },
+    {
+      "name": "05-landmannalaugar",
+      "world": "9eb5dafa124955f0c67806b5b93be93d98d8ae55d365340ca82b73bd196a38c2",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "e8a8b6170811cb9f07fffff6bc45c1e0aabfb62191b97a933430bfa9df582708",
+          "player": "e8a8b6170811cb9f07fffff6bc45c1e0aabfb62191b97a933430bfa9df582708",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 49.2718415753013
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "9b20e84e33d6b246fda7435935242b8a505c84a46aa64c853f10c8eb0d4b21cf",
+          "player": "9b20e84e33d6b246fda7435935242b8a505c84a46aa64c853f10c8eb0d4b21cf",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 42.28051495876038
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "19a4f2837be97e28d226a9c5ca8db0c8b769dcb860b18ab1a15a06b5788fbf5c",
+          "player": "19a4f2837be97e28d226a9c5ca8db0c8b769dcb860b18ab1a15a06b5788fbf5c",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 42.61095608688835
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    },
+    {
+      "name": "rainline",
+      "world": "6f5af929959133ed01b656b05a0561e3e5167760ba61842b269e6f024333216b",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "57adea4e7588be0eb794c74de4c4ec27fea86ab597aa5927246d1a1777196c39",
+          "player": "57adea4e7588be0eb794c74de4c4ec27fea86ab597aa5927246d1a1777196c39",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.302496941915045
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "68d4c9cf3eef9d77f74989778a09b66c3cdc1217d655f1ad3317681dfe017bbd",
+          "player": "68d4c9cf3eef9d77f74989778a09b66c3cdc1217d655f1ad3317681dfe017bbd",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 52.16605778058606
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "6dcae724eb39e5c5ae01a68616e906bf75f5bcb6bc4748f8fde33bf2743f8fe2",
+          "player": "6dcae724eb39e5c5ae01a68616e906bf75f5bcb6bc4748f8fde33bf2743f8fe2",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.25585228125106
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    },
+    {
+      "name": "cottongrass",
+      "world": "a4d0863e45c791b4d9f33c3e1851866281c9e5acbd13df43e872ab2b372cdb2b",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "03d16cc8879845905f8694b12b0b46db6f8959dced8e6be697a43d873341df16",
+          "player": "03d16cc8879845905f8694b12b0b46db6f8959dced8e6be697a43d873341df16",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 68.89296635541427
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "e82243493f1bd5dcd0f681d9aa22d23be103cb0ec8d39fe75f90fb7f5a708abd",
+          "player": "e82243493f1bd5dcd0f681d9aa22d23be103cb0ec8d39fe75f90fb7f5a708abd",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 68.2164450995526
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "c9379326519f7ea622f12550c6c583c30f78d48799431d02575fa6307e659f88",
+          "player": "c9379326519f7ea622f12550c6c583c30f78d48799431d02575fa6307e659f88",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 66.9280397524083
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    },
+    {
+      "name": "cloudbreak",
+      "world": "3dd1987a70ae1d0da430533586aee2d311ded116a8dae0a7e80f5b3667072813",
+      "width": 1152,
+      "height": 480,
+      "checks": [
+        {
+          "frame": 0,
+          "id": "entry",
+          "source": "f7ff3a1a3a96e55d7ed4e7d9e8a5fbca13ae99c42c11b15de6649a9fdef465fe",
+          "player": "f7ff3a1a3a96e55d7ed4e7d9e8a5fbca13ae99c42c11b15de6649a9fdef465fe",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 66.10315636783648
+        },
+        {
+          "frame": 96,
+          "id": "middle",
+          "source": "aadd5c255486f5787a8226c6eb0b95551a3b80f6445cb3a1967faaa5435b3a89",
+          "player": "aadd5c255486f5787a8226c6eb0b95551a3b80f6445cb3a1967faaa5435b3a89",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 65.6324027447768
+        },
+        {
+          "frame": 192,
+          "id": "exit",
+          "source": "e91a9b39426d092050226a828717b9fb05441a8c3f246ed3f9acda52dee4502e",
+          "player": "e91a9b39426d092050226a828717b9fb05441a8c3f246ed3f9acda52dee4502e",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 65.60802578327136
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+    }
+  ]
+}

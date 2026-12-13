@@ -1,0 +1,353 @@
+{
+  "fps": 24,
+  "results": [
+    {
+      "input": "worlds/03-krossa.json",
+      "source": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "world": "1fdcb99e7ca64c7516019db1628c24b53791e86d03ad1f8410a384a4aae8ec53",
+      "name": "03-krossa",
+      "photos": [
+        "lava-02",
+        "ground-07",
+        "lava-09"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 14,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 6306,
+        "maxGradient": 0.1066406687387789,
+        "proxies": 1104
+      },
+      "offset": -12.75,
+      "stats": {
+        "rate": 96,
+        "low": 1.696340729749032,
+        "high": 1.7026270669468964,
+        "obstacle": 0.2958037442177246,
+        "obstacleCap": 4,
+        "lower": 1.6952187995562253,
+        "upper": 1.703748997139703,
+        "separation": 0.2879853877196293,
+        "targetXZ": 1718.1759643641233,
+        "gapSlack": 0.0011219301928066334,
+        "obstacleSlack": 0.007818356498095327,
+        "distance": 11.999992310615598,
+        "slowest": 1.499926478121265,
+        "fastest": 1.500092800292956,
+        "rawAcceleration": 0.11974275838864744,
+        "fittedAcceleration": 0.03400905790945482
+      },
+      "trials": 103,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.6949490717227746,
+        "upper": 1.7042516722503358,
+        "separation": -0.7363790936513311,
+        "acceptable": false
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.696340729749032,
+        "high": 1.7026462614117632,
+        "nearest": 0.29579414806040294
+      }
+    },
+    {
+      "input": "worlds/04-stokksnes.json",
+      "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "world": "fefb5ef6d6b0fa642d0f1170ce7133b91e296a9144e2d837f4f70c06391d7008",
+      "name": "04-stokksnes",
+      "photos": [
+        "shore-02",
+        "shore-01",
+        "shore-05"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 4,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 1935,
+        "maxGradient": 0.4185468455626251,
+        "proxies": 38
+      },
+      "offset": 0,
+      "stats": {
+        "rate": 96,
+        "low": 1.6822628532705273,
+        "high": 1.7196572371941772,
+        "obstacle": 1.621130979186402,
+        "obstacleCap": 4,
+        "lower": 1.6771265126293788,
+        "upper": 1.7247935778353256,
+        "separation": 1.613098383909791,
+        "targetXZ": 3083.1495033816173,
+        "gapSlack": 0.005136340641148457,
+        "obstacleSlack": 0.008032595276610835,
+        "distance": 11.99999946253663,
+        "slowest": 1.4999730351426603,
+        "fastest": 1.5000242704305353,
+        "rawAcceleration": 0.9201526737681872,
+        "fittedAcceleration": 0.2484439363343004
+      },
+      "trials": 1,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.6771265126293788,
+        "upper": 1.7247935778353256,
+        "separation": 1.613098383909791,
+        "acceptable": true
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.6820487412484386,
+        "high": 1.7196697453906062,
+        "nearest": 1.6211227171857676
+      }
+    },
+    {
+      "input": "worlds/05-landmannalaugar.json",
+      "source": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "world": "9eb5dafa124955f0c67806b5b93be93d98d8ae55d365340ca82b73bd196a38c2",
+      "name": "05-landmannalaugar",
+      "photos": [
+        "fold-09",
+        "fold-05",
+        "fold-08"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 4,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 341,
+        "maxGradient": 0.6921079003328346,
+        "proxies": 754
+      },
+      "offset": 0,
+      "stats": {
+        "rate": 96,
+        "low": 1.648526208370754,
+        "high": 1.7254976080124607,
+        "obstacle": 0.34108056648315377,
+        "obstacleCap": 4,
+        "lower": 1.6405265057699248,
+        "upper": 1.7334973106132898,
+        "separation": 0.33284901468186096,
+        "targetXZ": 2227.8634589286767,
+        "gapSlack": 0.007999702600829122,
+        "obstacleSlack": 0.008231551801292807,
+        "distance": 11.999977530108453,
+        "slowest": 1.4998617007853827,
+        "fastest": 1.500077744122129,
+        "rawAcceleration": 1.018357467900811,
+        "fittedAcceleration": 0.20584292892913436
+      },
+      "trials": 1,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.6405265057699248,
+        "upper": 1.7334973106132898,
+        "separation": 0.33284901468186096,
+        "acceptable": true
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.6481183799730275,
+        "high": 1.7259295198681457,
+        "nearest": 0.34108056648315377
+      }
+    },
+    {
+      "input": "docs/references/worlds/rainline.json",
+      "source": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "world": "6f5af929959133ed01b656b05a0561e3e5167760ba61842b269e6f024333216b",
+      "name": "rainline",
+      "photos": [
+        "lava-01",
+        "lava-02",
+        "ground-01"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 4,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 1390,
+        "maxGradient": 0.565778887811474,
+        "proxies": 2471
+      },
+      "offset": 1.5,
+      "stats": {
+        "rate": 96,
+        "low": 1.6882216105963899,
+        "high": 1.7122969368941092,
+        "obstacle": 0.20895266892345044,
+        "obstacleCap": 4,
+        "lower": 1.6829691814305914,
+        "upper": 1.7175493660599077,
+        "separation": 0.20109576582952787,
+        "targetXZ": 999.8237074827069,
+        "gapSlack": 0.005252429165798566,
+        "obstacleSlack": 0.007856903093922575,
+        "distance": 11.999996696873554,
+        "slowest": 1.4999807842881712,
+        "fastest": 1.5000175689057347,
+        "rawAcceleration": 0.5150785838941445,
+        "fittedAcceleration": 0.12963018336374404
+      },
+      "trials": 13,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.6794366252902604,
+        "upper": 1.7256775501451616,
+        "separation": -0.19083548635663616,
+        "acceptable": false
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.6881282452703203,
+        "high": 1.712532678855272,
+        "nearest": 0.20893649629359756
+      }
+    },
+    {
+      "input": "docs/references/worlds/cottongrass.json",
+      "source": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+      "world": "a4d0863e45c791b4d9f33c3e1851866281c9e5acbd13df43e872ab2b372cdb2b",
+      "name": "cottongrass",
+      "photos": [
+        "grass-01",
+        "river-08",
+        "mist-03"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 4,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 1490,
+        "maxGradient": 0.2481727539251805,
+        "proxies": 59
+      },
+      "offset": 0,
+      "stats": {
+        "rate": 96,
+        "low": 1.6898153274318712,
+        "high": 1.7089281264089295,
+        "obstacle": 1.636587158301467,
+        "obstacleCap": 4,
+        "lower": 1.687296252269393,
+        "upper": 1.7114472015714077,
+        "separation": 1.628753018278668,
+        "targetXZ": 999.9318848236254,
+        "gapSlack": 0.0025190751624781685,
+        "obstacleSlack": 0.007834140022799056,
+        "distance": 11.99999730267687,
+        "slowest": 1.499980173345358,
+        "fastest": 1.5000134796173614,
+        "rawAcceleration": 0.4979090573798268,
+        "fittedAcceleration": 0.07224253126620962
+      },
+      "trials": 1,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.687296252269393,
+        "upper": 1.7114472015714077,
+        "separation": 1.628753018278668,
+        "acceptable": true
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.6897831328435275,
+        "high": 1.7090538241646915,
+        "nearest": 1.6365787592231593
+      }
+    },
+    {
+      "input": "docs/references/worlds/cloudbreak.json",
+      "source": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "world": "3dd1987a70ae1d0da430533586aee2d311ded116a8dae0a7e80f5b3667072813",
+      "name": "cloudbreak",
+      "photos": [
+        "mist-08",
+        "mist-05",
+        "ground-03"
+      ],
+      "frames": 192,
+      "speed": 1.5,
+      "height": 1.7,
+      "smooth": 0.22,
+      "shift": 4,
+      "safeRadius": 0.18,
+      "tolerance": 0.2,
+      "keys": 33,
+      "terrain": {
+        "triangles": 1753,
+        "maxGradient": 1.0391824842907709,
+        "proxies": 2545
+      },
+      "offset": -3.5,
+      "stats": {
+        "rate": 96,
+        "low": 1.6355574357125633,
+        "high": 1.7323578742771417,
+        "obstacle": 0.2832897706966051,
+        "obstacleCap": 4,
+        "lower": 1.624684853881776,
+        "upper": 1.743230456107929,
+        "separation": 0.27500605745461904,
+        "targetXZ": 999.8381324656435,
+        "gapSlack": 0.010872581830787242,
+        "obstacleSlack": 0.008283713241986063,
+        "distance": 11.999986084230002,
+        "slowest": 1.499811336498798,
+        "fastest": 1.5000966782092622,
+        "rawAcceleration": 1.4352428732090243,
+        "fittedAcceleration": 0.28876964531768523
+      },
+      "trials": 29,
+      "atOriginalPosition": {
+        "offset": 0,
+        "lower": 1.6427109032345493,
+        "upper": 1.7355775288013737,
+        "separation": -0.205300777391357,
+        "acceptable": false
+      },
+      "independent": {
+        "samples": 3265,
+        "hz": 408,
+        "low": 1.635735175962317,
+        "high": 1.7325476430491733,
+        "nearest": 0.2832832044913376
+      }
+    }
+  ]
+}
