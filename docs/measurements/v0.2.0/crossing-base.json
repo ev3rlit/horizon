@@ -1,0 +1,608 @@
+{
+  "world": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+  "parent": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
+  "originalTrack": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+  "finalGround": 1193.085065164929,
+  "triangles": 664752,
+  "first": {
+    "eye": [
+      8164,
+      562.42015136719,
+      4183
+    ],
+    "target": [
+      7163.999999999999,
+      483.646821393506,
+      2450.9491924311233
+    ],
+    "fov": 41,
+    "at": 0
+  },
+  "last": {
+    "eye": [
+      -2397.6848100000097,
+      1373.08507,
+      -14110.37470444844
+    ],
+    "target": [
+      -1397.684810000009,
+      1092.003400595217,
+      -12378.323896879563
+    ],
+    "fov": 42,
+    "at": 120
+  },
+  "horizontal": 21123.36962,
+  "polyline": 21250.90597340045,
+  "maxSlew": 8.452777412938339,
+  "stops": [
+    {
+      "id": "departure",
+      "frame": 0,
+      "reference": "mass-01",
+      "distance": 0,
+      "clearance": 28,
+      "span": 0.6905339660024878
+    },
+    {
+      "id": "saddle",
+      "frame": 576,
+      "reference": "ridge-01",
+      "distance": 2957.2717468,
+      "clearance": 176.9448692744196,
+      "span": 88.38834764831844
+    },
+    {
+      "id": "crown",
+      "frame": 1056,
+      "reference": "mass-04",
+      "distance": 7181.945670800001,
+      "clearance": 150.2786580152997,
+      "span": 44.19417382415922
+    },
+    {
+      "id": "lowland",
+      "frame": 1440,
+      "reference": "river-08",
+      "distance": 10561.68481,
+      "clearance": 233.555366966695,
+      "span": 88.38834764831844
+    },
+    {
+      "id": "ascent",
+      "frame": 1920,
+      "reference": "glacier-01",
+      "distance": 14786.358734000003,
+      "clearance": 173.00561126293888,
+      "span": 88.38834764831844
+    },
+    {
+      "id": "east",
+      "frame": 2400,
+      "reference": "mist-02",
+      "distance": 19011.032658000004,
+      "clearance": 241.54880563176175,
+      "span": 176.7766952966369
+    },
+    {
+      "id": "arrival",
+      "frame": 2880,
+      "reference": "glacier-04",
+      "distance": 21123.36962,
+      "clearance": 180.0000048350712,
+      "span": 250
+    }
+  ],
+  "origins": [
+    {
+      "frame": 0,
+      "cell": [
+        8192,
+        0,
+        8192
+      ],
+      "eye": [
+        8164,
+        562.42015136719,
+        4183
+      ]
+    },
+    {
+      "frame": 146,
+      "cell": [
+        8192,
+        0,
+        0
+      ],
+      "eye": [
+        8113.565800521894,
+        573.2878662396689,
+        4095.645404064857
+      ]
+    },
+    {
+      "frame": 1165,
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "eye": [
+        4093.3506461458305,
+        675.92765016909,
+        -2867.5715006728337
+      ]
+    },
+    {
+      "frame": 1327,
+      "cell": [
+        0,
+        0,
+        -8192
+      ],
+      "eye": [
+        3380.4369214708286,
+        439.19068230523015,
+        -4102.374293223106
+      ]
+    },
+    {
+      "frame": 2401,
+      "cell": [
+        0,
+        0,
+        -16384
+      ],
+      "eye": [
+        -1345.897644708531,
+        1021.2104333948207,
+        -12288.625895414756
+      ]
+    }
+  ],
+  "sample": {
+    "frames": 2881,
+    "minimum": {
+      "frame": 0,
+      "meters": 28,
+      "surface": "terrain"
+    },
+    "outside": null,
+    "submerged": null,
+    "noDirection": null
+  },
+  "continuous": {
+    "minSpeed": 0.14082246413344102,
+    "maxSpeed": 211.56814955231798,
+    "segments": 1010,
+    "minimum": {
+      "start": 0,
+      "seconds": 0,
+      "distance": 0,
+      "surface": "terrain",
+      "meters": 28.0000000000025
+    },
+    "minima": [
+      {
+        "start": 0,
+        "seconds": 0,
+        "distance": 0,
+        "surface": "terrain",
+        "meters": 28.0000000000025
+      },
+      {
+        "start": 2,
+        "seconds": 2,
+        "distance": 4.013440227800114,
+        "surface": "terrain",
+        "meters": 38.13708521880642
+      },
+      {
+        "start": 4,
+        "seconds": 4,
+        "distance": 30.41765225279962,
+        "surface": "terrain",
+        "meters": 55.047002482681364
+      },
+      {
+        "start": 6,
+        "seconds": 6.176225820797332,
+        "distance": 105.32380993897252,
+        "surface": "terrain",
+        "meters": 89.59895139288997
+      },
+      {
+        "start": 8,
+        "seconds": 10,
+        "distance": 396.0631803749999,
+        "surface": "terrain",
+        "meters": 134.89229157665423
+      },
+      {
+        "start": 10,
+        "seconds": 10.293986743193264,
+        "distance": 427.81654946951284,
+        "surface": "terrain",
+        "meters": 131.15409355834413
+      },
+      {
+        "start": 12,
+        "seconds": 13.03549847214832,
+        "distance": 788.6604677130292,
+        "surface": "terrain",
+        "meters": 118.68421698778513
+      },
+      {
+        "start": 14,
+        "seconds": 15.591628382881115,
+        "distance": 1221.673169605249,
+        "surface": "terrain",
+        "meters": 131.6483162288332
+      },
+      {
+        "start": 16,
+        "seconds": 16,
+        "distance": 1297.8198294528001,
+        "surface": "terrain",
+        "meters": 140.45173369251722
+      },
+      {
+        "start": 18,
+        "seconds": 18.5105597110915,
+        "distance": 1799.0234387948742,
+        "surface": "terrain",
+        "meters": 133.12518230904428
+      },
+      {
+        "start": 20,
+        "seconds": 22,
+        "distance": 2534.8043544,
+        "surface": "terrain",
+        "meters": 154.94628998352266
+      },
+      {
+        "start": 22,
+        "seconds": 22.61658954287291,
+        "distance": 2665.0488425793133,
+        "surface": "terrain",
+        "meters": 83.02615326765371
+      },
+      {
+        "start": 24,
+        "seconds": 24,
+        "distance": 2957.2717468,
+        "surface": "terrain",
+        "meters": 176.94486927441864
+      },
+      {
+        "start": 26,
+        "seconds": 26,
+        "distance": 3379.7391392,
+        "surface": "terrain",
+        "meters": 408.8624115432927
+      },
+      {
+        "start": 28,
+        "seconds": 30,
+        "distance": 4224.673923999999,
+        "surface": "terrain",
+        "meters": 371.9752345204163
+      },
+      {
+        "start": 30,
+        "seconds": 31.996142467915885,
+        "distance": 4646.326475639663,
+        "surface": "terrain",
+        "meters": 174.86814573279926
+      },
+      {
+        "start": 32,
+        "seconds": 32,
+        "distance": 4647.1413164000005,
+        "surface": "terrain",
+        "meters": 175.29039768501616
+      },
+      {
+        "start": 34,
+        "seconds": 34.232816916618546,
+        "distance": 5118.787486635224,
+        "surface": "terrain",
+        "meters": 441.0279667251077
+      },
+      {
+        "start": 36,
+        "seconds": 37.41113736410599,
+        "distance": 5790.155862466034,
+        "surface": "terrain",
+        "meters": 312.77414549933667
+      },
+      {
+        "start": 38,
+        "seconds": 39.793735118429645,
+        "distance": 6293.4407926696385,
+        "surface": "terrain",
+        "meters": 182.66791787223585
+      },
+      {
+        "start": 40,
+        "seconds": 40,
+        "distance": 6337.010885999999,
+        "surface": "terrain",
+        "meters": 207.01108678207265
+      },
+      {
+        "start": 42,
+        "seconds": 43.692531443686505,
+        "distance": 7116.997951184623,
+        "surface": "terrain",
+        "meters": 99.77234907538667
+      },
+      {
+        "start": 44,
+        "seconds": 44,
+        "distance": 7181.945670800001,
+        "surface": "terrain",
+        "meters": 150.27865801529776
+      },
+      {
+        "start": 46,
+        "seconds": 46,
+        "distance": 7604.4130632000015,
+        "surface": "terrain",
+        "meters": 489.16640845830545
+      },
+      {
+        "start": 48,
+        "seconds": 50,
+        "distance": 8449.347848,
+        "surface": "terrain",
+        "meters": 432.8440596894021
+      },
+      {
+        "start": 50,
+        "seconds": 51.99881172352364,
+        "distance": 8871.564236367793,
+        "surface": "terrain",
+        "meters": 309.55038715824844
+      },
+      {
+        "start": 52,
+        "seconds": 53.872721848523895,
+        "distance": 9267.3971984182,
+        "surface": "terrain",
+        "meters": 275.33887374528956
+      },
+      {
+        "start": 54,
+        "seconds": 54,
+        "distance": 9294.282632800001,
+        "surface": "terrain",
+        "meters": 284.6089917124207
+      },
+      {
+        "start": 56,
+        "seconds": 57.71019104100679,
+        "distance": 10077.99999999999,
+        "surface": "terrain",
+        "meters": 314.8755273744063
+      },
+      {
+        "start": 58,
+        "seconds": 60,
+        "distance": 10561.68481,
+        "surface": "terrain",
+        "meters": 233.555366966695
+      },
+      {
+        "start": 60,
+        "seconds": 60.36415134543873,
+        "distance": 10638.605844673226,
+        "surface": "terrain",
+        "meters": 224.53946176954017
+      },
+      {
+        "start": 62,
+        "seconds": 62.93173160469599,
+        "distance": 11180.965313126293,
+        "surface": "terrain",
+        "meters": 209.95957172740344
+      },
+      {
+        "start": 64,
+        "seconds": 66,
+        "distance": 11829.0869872,
+        "surface": "terrain",
+        "meters": 214.4790868208234
+      },
+      {
+        "start": 66,
+        "seconds": 67.71488405270892,
+        "distance": 12191.328284208143,
+        "surface": "terrain",
+        "meters": 154.52245120725874
+      },
+      {
+        "start": 68,
+        "seconds": 69.08149903785547,
+        "distance": 12480.003418802953,
+        "surface": "terrain",
+        "meters": 129.78194091447347
+      },
+      {
+        "start": 70,
+        "seconds": 71.13142151557528,
+        "distance": 12913.016120695173,
+        "surface": "terrain",
+        "meters": 74.65036422205647
+      },
+      {
+        "start": 72,
+        "seconds": 72,
+        "distance": 13096.489164399998,
+        "surface": "terrain",
+        "meters": 109.78575137754672
+      },
+      {
+        "start": 74,
+        "seconds": 74.54795897844164,
+        "distance": 13634.703957182206,
+        "surface": "terrain",
+        "meters": 158.48261949922653
+      },
+      {
+        "start": 76,
+        "seconds": 76.61570041252233,
+        "distance": 14071.480623088959,
+        "surface": "terrain",
+        "meters": 185.7011024125322
+      },
+      {
+        "start": 78,
+        "seconds": 80,
+        "distance": 14786.358734000003,
+        "surface": "terrain",
+        "meters": 173.0056112629389
+      },
+      {
+        "start": 80,
+        "seconds": 82,
+        "distance": 15208.826126400003,
+        "surface": "terrain",
+        "meters": 138.8154494107194
+      },
+      {
+        "start": 82,
+        "seconds": 83.33029408379804,
+        "distance": 15489.829062753655,
+        "surface": "terrain",
+        "meters": 107.81022118018413
+      },
+      {
+        "start": 84,
+        "seconds": 84,
+        "distance": 15631.293518800005,
+        "surface": "terrain",
+        "meters": 164.88994316604425
+      },
+      {
+        "start": 86,
+        "seconds": 88,
+        "distance": 16476.2283036,
+        "surface": "terrain",
+        "meters": 176.02508178243383
+      },
+      {
+        "start": 88,
+        "seconds": 88.89741632248037,
+        "distance": 16665.792870427736,
+        "surface": "terrain",
+        "meters": 123.76335566442458
+      },
+      {
+        "start": 90,
+        "seconds": 90,
+        "distance": 16898.695696,
+        "surface": "terrain",
+        "meters": 204.67304302667583
+      },
+      {
+        "start": 92,
+        "seconds": 93.2158898708888,
+        "distance": 17577.999999999985,
+        "surface": "terrain",
+        "meters": 178.6691684949219
+      },
+      {
+        "start": 94,
+        "seconds": 96,
+        "distance": 18166.0978732,
+        "surface": "terrain",
+        "meters": 169.67285658245717
+      },
+      {
+        "start": 96,
+        "seconds": 96.10968203880668,
+        "distance": 18189.266415663886,
+        "surface": "terrain",
+        "meters": 161.6501764488113
+      },
+      {
+        "start": 98,
+        "seconds": 100,
+        "distance": 19011.032658000004,
+        "surface": "terrain",
+        "meters": 241.54880563176232
+      },
+      {
+        "start": 100,
+        "seconds": 100.44258664234597,
+        "distance": 19104.329925124985,
+        "surface": "terrain",
+        "meters": 222.0711661022417
+      },
+      {
+        "start": 102,
+        "seconds": 104,
+        "distance": 19825.5497905472,
+        "surface": "terrain",
+        "meters": 278.887111012191
+      },
+      {
+        "start": 104,
+        "seconds": 105.05643975974704,
+        "distance": 20019.393434586083,
+        "surface": "terrain",
+        "meters": 272.1619372473079
+      },
+      {
+        "start": 106,
+        "seconds": 106.12758094294264,
+        "distance": 20202.406136478297,
+        "surface": "terrain",
+        "meters": 272.6165736506333
+      },
+      {
+        "start": 108,
+        "seconds": 108,
+        "distance": 20484.5989226912,
+        "surface": "terrain",
+        "meters": 294.87631854949086
+      },
+      {
+        "start": 110,
+        "seconds": 112,
+        "distance": 20907.0663150912,
+        "surface": "terrain",
+        "meters": 288.43790777686394
+      },
+      {
+        "start": 112,
+        "seconds": 114,
+        "distance": 21026.413353444204,
+        "surface": "terrain",
+        "meters": 211.32390661631865
+      },
+      {
+        "start": 114,
+        "seconds": 116,
+        "distance": 21092.9519677472,
+        "surface": "terrain",
+        "meters": 188.95865083518476
+      },
+      {
+        "start": 116,
+        "seconds": 118,
+        "distance": 21119.3561797722,
+        "surface": "terrain",
+        "meters": 181.03563689990833
+      },
+      {
+        "start": 118,
+        "seconds": 120,
+        "distance": 21123.36962,
+        "surface": "terrain",
+        "meters": 180.00000483507054
+      }
+    ]
+  }
+}

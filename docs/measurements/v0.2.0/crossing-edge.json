@@ -1,0 +1,4937 @@
+{
+  "width": 1920,
+  "height": 800,
+  "inset": 0.001,
+  "angles": {
+    "late": [
+      -5,
+      -6,
+      -4,
+      0,
+      4,
+      13,
+      30,
+      56,
+      86,
+      116,
+      142,
+      163,
+      176,
+      180
+    ],
+    "east": [
+      -5,
+      -6,
+      -4,
+      4,
+      20,
+      44,
+      75,
+      108,
+      136,
+      157,
+      170,
+      177,
+      179,
+      180
+    ],
+    "west": [
+      -5,
+      -6,
+      -8,
+      -13,
+      -25,
+      -45,
+      -72,
+      -101,
+      -128,
+      -150,
+      -166,
+      -175,
+      -179,
+      -180
+    ]
+  },
+  "passes": [
+    {
+      "key": "base",
+      "turn": "actual",
+      "count": 288,
+      "world": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+      "probed": 5802,
+      "reached": 1025,
+      "below10km": 19,
+      "nearest": {
+        "seconds": 99,
+        "inside": 140,
+        "edge": 43,
+        "below10km": 1,
+        "min": 7925.226753563849
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 143,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8835.662227965484
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 3,
+          "below10km": 3,
+          "min": 9435.887236763114
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 4,
+          "min": 9356.179012314658
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 7,
+          "below10km": 3,
+          "min": 9355.256251578512
+        },
+        {
+          "seconds": 91,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 3,
+          "min": 9426.303716971302
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 7,
+          "below10km": 3,
+          "min": 9405.041714016133
+        },
+        {
+          "seconds": 93,
+          "inside": 139,
+          "edge": 8,
+          "below10km": 0,
+          "min": 10358.647204305358
+        },
+        {
+          "seconds": 94,
+          "inside": 139,
+          "edge": 25,
+          "below10km": 0,
+          "min": 10259.545328389593
+        },
+        {
+          "seconds": 95,
+          "inside": 139,
+          "edge": 34,
+          "below10km": 0,
+          "min": 10345.62496750012
+        },
+        {
+          "seconds": 96,
+          "inside": 139,
+          "edge": 36,
+          "below10km": 0,
+          "min": 13541.925371780915
+        },
+        {
+          "seconds": 97,
+          "inside": 139,
+          "edge": 41,
+          "below10km": 0,
+          "min": 12623.346436590586
+        },
+        {
+          "seconds": 98,
+          "inside": 139,
+          "edge": 40,
+          "below10km": 0,
+          "min": 13537.314307362823
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 43,
+          "below10km": 1,
+          "min": 7925.226753563849
+        },
+        {
+          "seconds": 100,
+          "inside": 141,
+          "edge": 44,
+          "below10km": 1,
+          "min": 9743.78306807155
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 46,
+          "below10km": 0,
+          "min": 10529.87254023109
+        },
+        {
+          "seconds": 102,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 13754.28564787679
+        },
+        {
+          "seconds": 103,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 16715.792117030065
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 17749.29133502132
+        },
+        {
+          "seconds": 105,
+          "inside": 143,
+          "edge": 43,
+          "below10km": 0,
+          "min": 17841.692537200197
+        },
+        {
+          "seconds": 106,
+          "inside": 144,
+          "edge": 42,
+          "below10km": 0,
+          "min": 17933.406362606685
+        },
+        {
+          "seconds": 107,
+          "inside": 144,
+          "edge": 38,
+          "below10km": 0,
+          "min": 18026.02230744304
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18156.288396615506
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18503.487308272724
+        },
+        {
+          "seconds": 110,
+          "inside": 145,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18564.30483500319
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18636.084039867146
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18720.11207123574
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18815.28321729992
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18885.540573247254
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 32,
+          "below10km": 0,
+          "min": 18988.23620113893
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 33,
+          "below10km": 0,
+          "min": 19082.054270041546
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19118.409960391014
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19210.76369374043
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19235.584634095958
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19324.025916144004
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "actual",
+      "count": 576,
+      "world": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+      "probed": 11606,
+      "reached": 2044,
+      "below10km": 37,
+      "nearest": {
+        "seconds": 99,
+        "inside": 280,
+        "edge": 81,
+        "below10km": 2,
+        "min": 7887.227518337984
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8861.040017793503
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 8,
+          "below10km": 8,
+          "min": 8822.5631261909
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 9,
+          "below10km": 7,
+          "min": 8781.127525099095
+        },
+        {
+          "seconds": 90,
+          "inside": 280,
+          "edge": 14,
+          "below10km": 7,
+          "min": 8751.653535856352
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 11,
+          "below10km": 5,
+          "min": 9389.351137337171
+        },
+        {
+          "seconds": 92,
+          "inside": 278,
+          "edge": 10,
+          "below10km": 4,
+          "min": 9444.080320073213
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 16,
+          "below10km": 0,
+          "min": 10307.676331955887
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 49,
+          "below10km": 0,
+          "min": 10312.475121877518
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 70,
+          "below10km": 0,
+          "min": 10289.646866369385
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 68,
+          "below10km": 0,
+          "min": 12653.38957068275
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 81,
+          "below10km": 0,
+          "min": 12719.954244246324
+        },
+        {
+          "seconds": 98,
+          "inside": 279,
+          "edge": 81,
+          "below10km": 0,
+          "min": 13655.022055951202
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 81,
+          "below10km": 2,
+          "min": 7887.227518337984
+        },
+        {
+          "seconds": 100,
+          "inside": 282,
+          "edge": 90,
+          "below10km": 2,
+          "min": 9679.89203542752
+        },
+        {
+          "seconds": 101,
+          "inside": 283,
+          "edge": 92,
+          "below10km": 1,
+          "min": 9716.846201574817
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 84,
+          "below10km": 0,
+          "min": 13606.879566694306
+        },
+        {
+          "seconds": 103,
+          "inside": 284,
+          "edge": 86,
+          "below10km": 0,
+          "min": 16039.526570874668
+        },
+        {
+          "seconds": 104,
+          "inside": 285,
+          "edge": 90,
+          "below10km": 0,
+          "min": 17748.77653520851
+        },
+        {
+          "seconds": 105,
+          "inside": 286,
+          "edge": 80,
+          "below10km": 0,
+          "min": 17842.282242096164
+        },
+        {
+          "seconds": 106,
+          "inside": 287,
+          "edge": 82,
+          "below10km": 0,
+          "min": 17930.00512625136
+        },
+        {
+          "seconds": 107,
+          "inside": 288,
+          "edge": 80,
+          "below10km": 0,
+          "min": 18023.774004820105
+        },
+        {
+          "seconds": 108,
+          "inside": 288,
+          "edge": 77,
+          "below10km": 0,
+          "min": 18151.752916209556
+        },
+        {
+          "seconds": 109,
+          "inside": 289,
+          "edge": 69,
+          "below10km": 0,
+          "min": 18473.820537758605
+        },
+        {
+          "seconds": 110,
+          "inside": 290,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18554.19432303318
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 71,
+          "below10km": 0,
+          "min": 18625.62843359111
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18687.368424898632
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 70,
+          "below10km": 0,
+          "min": 18803.385803212077
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 66,
+          "below10km": 0,
+          "min": 18898.162223192852
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 65,
+          "below10km": 0,
+          "min": 18974.75495488587
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 63,
+          "below10km": 0,
+          "min": 19039.311428082052
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 61,
+          "below10km": 0,
+          "min": 19103.684499503226
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 61,
+          "below10km": 0,
+          "min": 19164.218070359406
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 58,
+          "below10km": 0,
+          "min": 19219.655155158012
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19307.180296264425
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "late",
+      "count": 288,
+      "world": "1ff232a4d5484b524e4ec557437276efc8eab78c6ff617d7694c8bb0cc3be0fc",
+      "probed": 5817,
+      "reached": 982,
+      "below10km": 104,
+      "nearest": {
+        "seconds": 103,
+        "inside": 143,
+        "edge": 59,
+        "below10km": 19,
+        "min": 4915.198660765328
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 139,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 4,
+          "min": 5324.907686037731
+        },
+        {
+          "seconds": 98,
+          "inside": 140,
+          "edge": 15,
+          "below10km": 10,
+          "min": 5224.043863469378
+        },
+        {
+          "seconds": 99,
+          "inside": 141,
+          "edge": 13,
+          "below10km": 6,
+          "min": 5450.093368294051
+        },
+        {
+          "seconds": 100,
+          "inside": 142,
+          "edge": 16,
+          "below10km": 3,
+          "min": 7313.910543808325
+        },
+        {
+          "seconds": 101,
+          "inside": 142,
+          "edge": 33,
+          "below10km": 4,
+          "min": 7403.23263386635
+        },
+        {
+          "seconds": 102,
+          "inside": 143,
+          "edge": 35,
+          "below10km": 1,
+          "min": 7506.188411822619
+        },
+        {
+          "seconds": 103,
+          "inside": 143,
+          "edge": 59,
+          "below10km": 19,
+          "min": 4915.198660765328
+        },
+        {
+          "seconds": 104,
+          "inside": 144,
+          "edge": 68,
+          "below10km": 19,
+          "min": 4957.379800083145
+        },
+        {
+          "seconds": 105,
+          "inside": 145,
+          "edge": 55,
+          "below10km": 6,
+          "min": 6625.265153015561
+        },
+        {
+          "seconds": 106,
+          "inside": 145,
+          "edge": 60,
+          "below10km": 9,
+          "min": 5958.99346172321
+        },
+        {
+          "seconds": 107,
+          "inside": 146,
+          "edge": 71,
+          "below10km": 15,
+          "min": 5132.315262782108
+        },
+        {
+          "seconds": 108,
+          "inside": 146,
+          "edge": 60,
+          "below10km": 6,
+          "min": 6020.6469087042115
+        },
+        {
+          "seconds": 109,
+          "inside": 146,
+          "edge": 58,
+          "below10km": 2,
+          "min": 7496.468232851219
+        },
+        {
+          "seconds": 110,
+          "inside": 145,
+          "edge": 59,
+          "below10km": 0,
+          "min": 10738.33729391021
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 52,
+          "below10km": 0,
+          "min": 18249.72922078477
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 47,
+          "below10km": 0,
+          "min": 18290.065362314876
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 44,
+          "below10km": 0,
+          "min": 18359.217431670826
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 40,
+          "below10km": 0,
+          "min": 18446.092414930885
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18825.961101368557
+        },
+        {
+          "seconds": 116,
+          "inside": 141,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18833.358273704354
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18961.727974038036
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 31,
+          "below10km": 0,
+          "min": 19113.28073315213
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19191.396898476665
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "late",
+      "count": 576,
+      "world": "1ff232a4d5484b524e4ec557437276efc8eab78c6ff617d7694c8bb0cc3be0fc",
+      "probed": 11640,
+      "reached": 1985,
+      "below10km": 206,
+      "nearest": {
+        "seconds": 103,
+        "inside": 287,
+        "edge": 120,
+        "below10km": 39,
+        "min": 4899.483844250402
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 281,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 1,
+          "below10km": 0,
+          "min": 12228.448861381348
+        },
+        {
+          "seconds": 97,
+          "inside": 279,
+          "edge": 15,
+          "below10km": 9,
+          "min": 5314.113992501938
+        },
+        {
+          "seconds": 98,
+          "inside": 280,
+          "edge": 25,
+          "below10km": 19,
+          "min": 5235.445576788111
+        },
+        {
+          "seconds": 99,
+          "inside": 282,
+          "edge": 24,
+          "below10km": 12,
+          "min": 5435.656252338005
+        },
+        {
+          "seconds": 100,
+          "inside": 283,
+          "edge": 35,
+          "below10km": 6,
+          "min": 7347.871261584086
+        },
+        {
+          "seconds": 101,
+          "inside": 285,
+          "edge": 58,
+          "below10km": 6,
+          "min": 7366.3134008028355
+        },
+        {
+          "seconds": 102,
+          "inside": 286,
+          "edge": 77,
+          "below10km": 7,
+          "min": 6681.60576977488
+        },
+        {
+          "seconds": 103,
+          "inside": 287,
+          "edge": 120,
+          "below10km": 39,
+          "min": 4899.483844250402
+        },
+        {
+          "seconds": 104,
+          "inside": 287,
+          "edge": 137,
+          "below10km": 37,
+          "min": 4939.80244039272
+        },
+        {
+          "seconds": 105,
+          "inside": 289,
+          "edge": 116,
+          "below10km": 11,
+          "min": 6587.66027248396
+        },
+        {
+          "seconds": 106,
+          "inside": 290,
+          "edge": 118,
+          "below10km": 13,
+          "min": 5991.081108704108
+        },
+        {
+          "seconds": 107,
+          "inside": 291,
+          "edge": 139,
+          "below10km": 29,
+          "min": 5108.228265566202
+        },
+        {
+          "seconds": 108,
+          "inside": 292,
+          "edge": 131,
+          "below10km": 14,
+          "min": 5983.909201805757
+        },
+        {
+          "seconds": 109,
+          "inside": 291,
+          "edge": 120,
+          "below10km": 4,
+          "min": 7559.507098795036
+        },
+        {
+          "seconds": 110,
+          "inside": 291,
+          "edge": 113,
+          "below10km": 0,
+          "min": 10877.940343256212
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 107,
+          "below10km": 0,
+          "min": 18249.20715406944
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 95,
+          "below10km": 0,
+          "min": 18289.752509436803
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 87,
+          "below10km": 0,
+          "min": 18350.375560207765
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 77,
+          "below10km": 0,
+          "min": 18451.338712923953
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18792.074791141138
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18821.990150131835
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 67,
+          "below10km": 0,
+          "min": 18948.825517913745
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 64,
+          "below10km": 0,
+          "min": 19069.918521975702
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 59,
+          "below10km": 0,
+          "min": 19175.939276416164
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "east",
+      "count": 288,
+      "world": "e70a877609e3a81aac5540de37483e9a3dc4e080b0bdbc0b29bdd16a2a88d960",
+      "probed": 5802,
+      "reached": 1025,
+      "below10km": 19,
+      "nearest": {
+        "seconds": 99,
+        "inside": 140,
+        "edge": 43,
+        "below10km": 1,
+        "min": 7925.226753563861
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 143,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8835.66222796549
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 3,
+          "below10km": 3,
+          "min": 9435.887236763117
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 4,
+          "min": 9356.179012314664
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 7,
+          "below10km": 3,
+          "min": 9355.256251578518
+        },
+        {
+          "seconds": 91,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 3,
+          "min": 9426.303716971306
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 7,
+          "below10km": 3,
+          "min": 9405.041714016137
+        },
+        {
+          "seconds": 93,
+          "inside": 139,
+          "edge": 8,
+          "below10km": 0,
+          "min": 10358.647204305358
+        },
+        {
+          "seconds": 94,
+          "inside": 139,
+          "edge": 25,
+          "below10km": 0,
+          "min": 10259.545328389593
+        },
+        {
+          "seconds": 95,
+          "inside": 139,
+          "edge": 34,
+          "below10km": 0,
+          "min": 10345.62496750012
+        },
+        {
+          "seconds": 96,
+          "inside": 139,
+          "edge": 36,
+          "below10km": 0,
+          "min": 13541.925371780966
+        },
+        {
+          "seconds": 97,
+          "inside": 139,
+          "edge": 41,
+          "below10km": 0,
+          "min": 12623.34643659065
+        },
+        {
+          "seconds": 98,
+          "inside": 139,
+          "edge": 40,
+          "below10km": 0,
+          "min": 13537.314307362862
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 43,
+          "below10km": 1,
+          "min": 7925.226753563861
+        },
+        {
+          "seconds": 100,
+          "inside": 141,
+          "edge": 44,
+          "below10km": 1,
+          "min": 9743.78306807155
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 46,
+          "below10km": 0,
+          "min": 10529.87254023109
+        },
+        {
+          "seconds": 102,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 13754.28564787679
+        },
+        {
+          "seconds": 103,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 16715.792117030065
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 43,
+          "below10km": 0,
+          "min": 17749.29133502132
+        },
+        {
+          "seconds": 105,
+          "inside": 143,
+          "edge": 43,
+          "below10km": 0,
+          "min": 17841.692537200197
+        },
+        {
+          "seconds": 106,
+          "inside": 144,
+          "edge": 42,
+          "below10km": 0,
+          "min": 17933.406362606685
+        },
+        {
+          "seconds": 107,
+          "inside": 144,
+          "edge": 38,
+          "below10km": 0,
+          "min": 18026.02230744304
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18156.288396615506
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18503.487308272724
+        },
+        {
+          "seconds": 110,
+          "inside": 145,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18564.304835003193
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18636.08403986715
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18720.11207123574
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18815.28321729992
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18885.540573247257
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 32,
+          "below10km": 0,
+          "min": 18988.23620113893
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 33,
+          "below10km": 0,
+          "min": 19082.054270041546
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19118.40996039102
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19210.76369374043
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19235.584634095958
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "east",
+      "count": 576,
+      "world": "e70a877609e3a81aac5540de37483e9a3dc4e080b0bdbc0b29bdd16a2a88d960",
+      "probed": 11606,
+      "reached": 2044,
+      "below10km": 37,
+      "nearest": {
+        "seconds": 99,
+        "inside": 280,
+        "edge": 81,
+        "below10km": 2,
+        "min": 7887.227518337997
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8861.040017793508
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 8,
+          "below10km": 8,
+          "min": 8822.563126190902
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 9,
+          "below10km": 7,
+          "min": 8781.127525099098
+        },
+        {
+          "seconds": 90,
+          "inside": 280,
+          "edge": 14,
+          "below10km": 7,
+          "min": 8751.653535856358
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 11,
+          "below10km": 5,
+          "min": 9389.351137337175
+        },
+        {
+          "seconds": 92,
+          "inside": 278,
+          "edge": 10,
+          "below10km": 4,
+          "min": 9444.080320073217
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 16,
+          "below10km": 0,
+          "min": 10307.676331955887
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 49,
+          "below10km": 0,
+          "min": 10312.475121877518
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 70,
+          "below10km": 0,
+          "min": 10289.646866369385
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 68,
+          "below10km": 0,
+          "min": 12653.389570682788
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 81,
+          "below10km": 0,
+          "min": 12719.954244246388
+        },
+        {
+          "seconds": 98,
+          "inside": 279,
+          "edge": 81,
+          "below10km": 0,
+          "min": 13655.02205595124
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 81,
+          "below10km": 2,
+          "min": 7887.227518337997
+        },
+        {
+          "seconds": 100,
+          "inside": 282,
+          "edge": 90,
+          "below10km": 2,
+          "min": 9679.89203542752
+        },
+        {
+          "seconds": 101,
+          "inside": 283,
+          "edge": 92,
+          "below10km": 1,
+          "min": 9716.846201574817
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 84,
+          "below10km": 0,
+          "min": 13606.879566694306
+        },
+        {
+          "seconds": 103,
+          "inside": 284,
+          "edge": 86,
+          "below10km": 0,
+          "min": 16039.526570874668
+        },
+        {
+          "seconds": 104,
+          "inside": 285,
+          "edge": 90,
+          "below10km": 0,
+          "min": 17748.77653520851
+        },
+        {
+          "seconds": 105,
+          "inside": 286,
+          "edge": 80,
+          "below10km": 0,
+          "min": 17842.282242096164
+        },
+        {
+          "seconds": 106,
+          "inside": 287,
+          "edge": 82,
+          "below10km": 0,
+          "min": 17930.00512625136
+        },
+        {
+          "seconds": 107,
+          "inside": 288,
+          "edge": 80,
+          "below10km": 0,
+          "min": 18023.774004820105
+        },
+        {
+          "seconds": 108,
+          "inside": 288,
+          "edge": 77,
+          "below10km": 0,
+          "min": 18151.75291620956
+        },
+        {
+          "seconds": 109,
+          "inside": 289,
+          "edge": 69,
+          "below10km": 0,
+          "min": 18473.820537758605
+        },
+        {
+          "seconds": 110,
+          "inside": 290,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18554.194323033185
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 71,
+          "below10km": 0,
+          "min": 18625.628433591115
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 72,
+          "below10km": 0,
+          "min": 18687.368424898636
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 70,
+          "below10km": 0,
+          "min": 18803.385803212077
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 66,
+          "below10km": 0,
+          "min": 18898.162223192856
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 65,
+          "below10km": 0,
+          "min": 18974.75495488587
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 63,
+          "below10km": 0,
+          "min": 19039.311428082052
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 61,
+          "below10km": 0,
+          "min": 19103.68449950323
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 61,
+          "below10km": 0,
+          "min": 19164.218070359406
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 58,
+          "below10km": 0,
+          "min": 19219.655155158012
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "west",
+      "count": 288,
+      "world": "7a2ee69867e88daa3c5fa863650e5d10b560f196888fcb743fd59c14b6a9c346",
+      "probed": 5786,
+      "reached": 311,
+      "below10km": 0,
+      "nearest": {
+        "seconds": 117,
+        "inside": 140,
+        "edge": 28,
+        "below10km": 0,
+        "min": 19246.254862784153
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 98,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 100,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 102,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 103,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 105,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 106,
+          "inside": 142,
+          "edge": 2,
+          "below10km": 0,
+          "min": 22483.725214161896
+        },
+        {
+          "seconds": 107,
+          "inside": 143,
+          "edge": 9,
+          "below10km": 0,
+          "min": 21546.384332008813
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 11,
+          "below10km": 0,
+          "min": 21571.193405707578
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 10,
+          "below10km": 0,
+          "min": 21719.3746236619
+        },
+        {
+          "seconds": 110,
+          "inside": 144,
+          "edge": 15,
+          "below10km": 0,
+          "min": 19931.69173556565
+        },
+        {
+          "seconds": 111,
+          "inside": 144,
+          "edge": 20,
+          "below10km": 0,
+          "min": 19683.877860572386
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 24,
+          "below10km": 0,
+          "min": 19502.31856143888
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 25,
+          "below10km": 0,
+          "min": 19369.6484460226
+        },
+        {
+          "seconds": 114,
+          "inside": 142,
+          "edge": 26,
+          "below10km": 0,
+          "min": 19342.04821524073
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19268.060590610585
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19281.203463105317
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19246.254862784153
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19288.40325396026
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19271.22818878102
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "turn": "west",
+      "count": 576,
+      "world": "7a2ee69867e88daa3c5fa863650e5d10b560f196888fcb743fd59c14b6a9c346",
+      "probed": 11577,
+      "reached": 630,
+      "below10km": 0,
+      "nearest": {
+        "seconds": 117,
+        "inside": 280,
+        "edge": 57,
+        "below10km": 0,
+        "min": 19230.148446492047
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 98,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 100,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 101,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 103,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 104,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 105,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 106,
+          "inside": 284,
+          "edge": 5,
+          "below10km": 0,
+          "min": 22437.49002186093
+        },
+        {
+          "seconds": 107,
+          "inside": 285,
+          "edge": 19,
+          "below10km": 0,
+          "min": 21507.917803916247
+        },
+        {
+          "seconds": 108,
+          "inside": 287,
+          "edge": 20,
+          "below10km": 0,
+          "min": 21609.63550310374
+        },
+        {
+          "seconds": 109,
+          "inside": 288,
+          "edge": 23,
+          "below10km": 0,
+          "min": 20296.01374899162
+        },
+        {
+          "seconds": 110,
+          "inside": 288,
+          "edge": 31,
+          "below10km": 0,
+          "min": 19907.523620328466
+        },
+        {
+          "seconds": 111,
+          "inside": 288,
+          "edge": 38,
+          "below10km": 0,
+          "min": 19662.268920170452
+        },
+        {
+          "seconds": 112,
+          "inside": 288,
+          "edge": 47,
+          "below10km": 0,
+          "min": 19482.72413998271
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 50,
+          "below10km": 0,
+          "min": 19351.62919909005
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 55,
+          "below10km": 0,
+          "min": 19290.081019574536
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19251.504003683982
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19232.049186615095
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19230.148446492047
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19239.418972576175
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 58,
+          "below10km": 0,
+          "min": 19254.92444320315
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "actual",
+      "count": 288,
+      "world": "ed792c3d761b73b5885682397fe9b1ddf72a53d7eca2735b90cc32289bcb7c4d",
+      "probed": 5800,
+      "reached": 1128,
+      "below10km": 11,
+      "nearest": {
+        "seconds": 99,
+        "inside": 140,
+        "edge": 52,
+        "below10km": 1,
+        "min": 8081.566982903445
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 143,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 1,
+          "below10km": 1,
+          "min": 9701.296295745262
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 3,
+          "below10km": 2,
+          "min": 9629.532310087725
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 2,
+          "min": 9355.256251578512
+        },
+        {
+          "seconds": 91,
+          "inside": 140,
+          "edge": 5,
+          "below10km": 2,
+          "min": 9577.789986567512
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 7,
+          "below10km": 2,
+          "min": 9563.596088656705
+        },
+        {
+          "seconds": 93,
+          "inside": 139,
+          "edge": 13,
+          "below10km": 0,
+          "min": 13355.821444467674
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 31,
+          "below10km": 0,
+          "min": 12652.96372801673
+        },
+        {
+          "seconds": 95,
+          "inside": 139,
+          "edge": 43,
+          "below10km": 0,
+          "min": 12582.719396626553
+        },
+        {
+          "seconds": 96,
+          "inside": 139,
+          "edge": 44,
+          "below10km": 0,
+          "min": 13541.925371780915
+        },
+        {
+          "seconds": 97,
+          "inside": 139,
+          "edge": 54,
+          "below10km": 0,
+          "min": 13442.86844480193
+        },
+        {
+          "seconds": 98,
+          "inside": 139,
+          "edge": 50,
+          "below10km": 0,
+          "min": 13537.314307362823
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 52,
+          "below10km": 1,
+          "min": 8081.566982903445
+        },
+        {
+          "seconds": 100,
+          "inside": 141,
+          "edge": 51,
+          "below10km": 1,
+          "min": 9743.78306807155
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 56,
+          "below10km": 0,
+          "min": 10529.87254023109
+        },
+        {
+          "seconds": 102,
+          "inside": 142,
+          "edge": 53,
+          "below10km": 0,
+          "min": 13754.28564787679
+        },
+        {
+          "seconds": 103,
+          "inside": 142,
+          "edge": 54,
+          "below10km": 0,
+          "min": 15826.332862889974
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 51,
+          "below10km": 0,
+          "min": 17749.29133502132
+        },
+        {
+          "seconds": 105,
+          "inside": 143,
+          "edge": 48,
+          "below10km": 0,
+          "min": 17841.692537200197
+        },
+        {
+          "seconds": 106,
+          "inside": 144,
+          "edge": 45,
+          "below10km": 0,
+          "min": 17933.406362606685
+        },
+        {
+          "seconds": 107,
+          "inside": 144,
+          "edge": 42,
+          "below10km": 0,
+          "min": 18026.02230744304
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 37,
+          "below10km": 0,
+          "min": 18156.288396615506
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18503.487308272724
+        },
+        {
+          "seconds": 110,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18564.30483500319
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18636.084039867146
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18720.11207123574
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18815.28321729992
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18885.540573247254
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 32,
+          "below10km": 0,
+          "min": 18988.23620113893
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19082.054270041546
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19118.409960391014
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19210.76369374043
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19235.584634095958
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19324.025916144004
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "actual",
+      "count": 576,
+      "world": "ed792c3d761b73b5885682397fe9b1ddf72a53d7eca2735b90cc32289bcb7c4d",
+      "probed": 11606,
+      "reached": 2248,
+      "below10km": 20,
+      "nearest": {
+        "seconds": 99,
+        "inside": 280,
+        "edge": 105,
+        "below10km": 2,
+        "min": 7963.653420163937
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8861.040017793503
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 5,
+          "below10km": 5,
+          "min": 8822.5631261909
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 5,
+          "below10km": 3,
+          "min": 9594.24125572013
+        },
+        {
+          "seconds": 90,
+          "inside": 280,
+          "edge": 12,
+          "below10km": 4,
+          "min": 8751.653535856352
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 7,
+          "below10km": 2,
+          "min": 9616.605635040003
+        },
+        {
+          "seconds": 92,
+          "inside": 278,
+          "edge": 9,
+          "below10km": 2,
+          "min": 9604.253602559644
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 26,
+          "below10km": 0,
+          "min": 12136.490309672565
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 60,
+          "below10km": 0,
+          "min": 12569.74121457284
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 84,
+          "below10km": 0,
+          "min": 12165.079202596391
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 89,
+          "below10km": 0,
+          "min": 12653.38957068275
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 104,
+          "below10km": 0,
+          "min": 13553.317728095048
+        },
+        {
+          "seconds": 98,
+          "inside": 279,
+          "edge": 102,
+          "below10km": 0,
+          "min": 13655.022055951202
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 105,
+          "below10km": 2,
+          "min": 7963.653420163937
+        },
+        {
+          "seconds": 100,
+          "inside": 282,
+          "edge": 102,
+          "below10km": 1,
+          "min": 9808.596546187222
+        },
+        {
+          "seconds": 101,
+          "inside": 283,
+          "edge": 110,
+          "below10km": 0,
+          "min": 10449.983984907249
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 110,
+          "below10km": 0,
+          "min": 13606.879566694306
+        },
+        {
+          "seconds": 103,
+          "inside": 284,
+          "edge": 108,
+          "below10km": 0,
+          "min": 16039.526570874668
+        },
+        {
+          "seconds": 104,
+          "inside": 285,
+          "edge": 102,
+          "below10km": 0,
+          "min": 17748.77653520851
+        },
+        {
+          "seconds": 105,
+          "inside": 286,
+          "edge": 91,
+          "below10km": 0,
+          "min": 17842.282242096164
+        },
+        {
+          "seconds": 106,
+          "inside": 287,
+          "edge": 88,
+          "below10km": 0,
+          "min": 17930.00512625136
+        },
+        {
+          "seconds": 107,
+          "inside": 288,
+          "edge": 85,
+          "below10km": 0,
+          "min": 18023.774004820105
+        },
+        {
+          "seconds": 108,
+          "inside": 288,
+          "edge": 78,
+          "below10km": 0,
+          "min": 18151.752916209556
+        },
+        {
+          "seconds": 109,
+          "inside": 289,
+          "edge": 71,
+          "below10km": 0,
+          "min": 18473.820537758605
+        },
+        {
+          "seconds": 110,
+          "inside": 290,
+          "edge": 73,
+          "below10km": 0,
+          "min": 18554.19432303318
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 73,
+          "below10km": 0,
+          "min": 18625.62843359111
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 70,
+          "below10km": 0,
+          "min": 18687.368424898632
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 69,
+          "below10km": 0,
+          "min": 18803.385803212077
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 64,
+          "below10km": 0,
+          "min": 18898.162223192852
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 62,
+          "below10km": 0,
+          "min": 18974.75495488587
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 60,
+          "below10km": 0,
+          "min": 19039.311428082052
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 58,
+          "below10km": 0,
+          "min": 19103.684499503226
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19164.218070359406
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19219.655155158012
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 52,
+          "below10km": 0,
+          "min": 19307.180296264425
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "late",
+      "count": 288,
+      "world": "1825aed2eef36f708ca1f532fb2dcaf59f022878efb9b75cd9cbac06c10e65e7",
+      "probed": 5816,
+      "reached": 1006,
+      "below10km": 55,
+      "nearest": {
+        "seconds": 104,
+        "inside": 144,
+        "edge": 66,
+        "below10km": 8,
+        "min": 5029.336290100324
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 139,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 140,
+          "edge": 7,
+          "below10km": 2,
+          "min": 5368.926253611139
+        },
+        {
+          "seconds": 98,
+          "inside": 140,
+          "edge": 16,
+          "below10km": 6,
+          "min": 5270.187670522358
+        },
+        {
+          "seconds": 99,
+          "inside": 141,
+          "edge": 13,
+          "below10km": 1,
+          "min": 8088.2912549982775
+        },
+        {
+          "seconds": 100,
+          "inside": 141,
+          "edge": 18,
+          "below10km": 1,
+          "min": 9743.783068071565
+        },
+        {
+          "seconds": 101,
+          "inside": 142,
+          "edge": 41,
+          "below10km": 5,
+          "min": 7403.23263386635
+        },
+        {
+          "seconds": 102,
+          "inside": 143,
+          "edge": 46,
+          "below10km": 2,
+          "min": 7506.188411822619
+        },
+        {
+          "seconds": 103,
+          "inside": 143,
+          "edge": 54,
+          "below10km": 4,
+          "min": 5115.00361006571
+        },
+        {
+          "seconds": 104,
+          "inside": 144,
+          "edge": 66,
+          "below10km": 8,
+          "min": 5029.336290100324
+        },
+        {
+          "seconds": 105,
+          "inside": 145,
+          "edge": 63,
+          "below10km": 5,
+          "min": 6477.649359408971
+        },
+        {
+          "seconds": 106,
+          "inside": 145,
+          "edge": 64,
+          "below10km": 7,
+          "min": 5958.99346172321
+        },
+        {
+          "seconds": 107,
+          "inside": 146,
+          "edge": 65,
+          "below10km": 6,
+          "min": 6370.259352826853
+        },
+        {
+          "seconds": 108,
+          "inside": 146,
+          "edge": 62,
+          "below10km": 5,
+          "min": 6020.6469087042115
+        },
+        {
+          "seconds": 109,
+          "inside": 146,
+          "edge": 61,
+          "below10km": 3,
+          "min": 7496.468232851219
+        },
+        {
+          "seconds": 110,
+          "inside": 145,
+          "edge": 59,
+          "below10km": 0,
+          "min": 10738.33729391021
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 54,
+          "below10km": 0,
+          "min": 18248.45535023089
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 47,
+          "below10km": 0,
+          "min": 18289.63009117322
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 43,
+          "below10km": 0,
+          "min": 18359.217431670826
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 40,
+          "below10km": 0,
+          "min": 18446.092414930885
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18825.961101368557
+        },
+        {
+          "seconds": 116,
+          "inside": 141,
+          "edge": 34,
+          "below10km": 0,
+          "min": 18833.358273704354
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18961.727974038036
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19113.28073315213
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 29,
+          "below10km": 0,
+          "min": 19191.396898476665
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "late",
+      "count": 576,
+      "world": "1825aed2eef36f708ca1f532fb2dcaf59f022878efb9b75cd9cbac06c10e65e7",
+      "probed": 11640,
+      "reached": 2019,
+      "below10km": 104,
+      "nearest": {
+        "seconds": 104,
+        "inside": 287,
+        "edge": 132,
+        "below10km": 13,
+        "min": 5047.747525799265
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 281,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 1,
+          "below10km": 0,
+          "min": 12228.448861381348
+        },
+        {
+          "seconds": 97,
+          "inside": 279,
+          "edge": 16,
+          "below10km": 6,
+          "min": 5335.785078452559
+        },
+        {
+          "seconds": 98,
+          "inside": 280,
+          "edge": 29,
+          "below10km": 12,
+          "min": 5258.516716800066
+        },
+        {
+          "seconds": 99,
+          "inside": 282,
+          "edge": 27,
+          "below10km": 2,
+          "min": 7970.153148726761
+        },
+        {
+          "seconds": 100,
+          "inside": 283,
+          "edge": 36,
+          "below10km": 1,
+          "min": 9808.59654618723
+        },
+        {
+          "seconds": 101,
+          "inside": 285,
+          "edge": 73,
+          "below10km": 6,
+          "min": 7440.579415971375
+        },
+        {
+          "seconds": 102,
+          "inside": 286,
+          "edge": 99,
+          "below10km": 6,
+          "min": 7465.4937322609
+        },
+        {
+          "seconds": 103,
+          "inside": 287,
+          "edge": 112,
+          "below10km": 13,
+          "min": 5097.523977871009
+        },
+        {
+          "seconds": 104,
+          "inside": 287,
+          "edge": 132,
+          "below10km": 13,
+          "min": 5047.747525799265
+        },
+        {
+          "seconds": 105,
+          "inside": 289,
+          "edge": 129,
+          "below10km": 8,
+          "min": 6441.885970334855
+        },
+        {
+          "seconds": 106,
+          "inside": 290,
+          "edge": 129,
+          "below10km": 10,
+          "min": 5991.081108704108
+        },
+        {
+          "seconds": 107,
+          "inside": 291,
+          "edge": 129,
+          "below10km": 10,
+          "min": 6409.967287242076
+        },
+        {
+          "seconds": 108,
+          "inside": 292,
+          "edge": 132,
+          "below10km": 12,
+          "min": 5983.909201805757
+        },
+        {
+          "seconds": 109,
+          "inside": 291,
+          "edge": 125,
+          "below10km": 5,
+          "min": 7559.507098795036
+        },
+        {
+          "seconds": 110,
+          "inside": 291,
+          "edge": 115,
+          "below10km": 0,
+          "min": 10877.940343256212
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 107,
+          "below10km": 0,
+          "min": 18248.570230635196
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 93,
+          "below10km": 0,
+          "min": 18289.53487791235
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 86,
+          "below10km": 0,
+          "min": 18350.375560207765
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 77,
+          "below10km": 0,
+          "min": 18451.338712923953
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 69,
+          "below10km": 0,
+          "min": 18792.074791141138
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 70,
+          "below10km": 0,
+          "min": 18821.990150131835
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 64,
+          "below10km": 0,
+          "min": 18948.825517913745
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 61,
+          "below10km": 0,
+          "min": 19069.918521975702
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19175.939276416164
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 52,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "east",
+      "count": 288,
+      "world": "568364a7b0df06f296bcc0b78e182fb72e6516200fab1f09ab124a009f483d3d",
+      "probed": 5800,
+      "reached": 1128,
+      "below10km": 11,
+      "nearest": {
+        "seconds": 99,
+        "inside": 140,
+        "edge": 52,
+        "below10km": 1,
+        "min": 8081.566982903458
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 143,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 1,
+          "below10km": 1,
+          "min": 9701.296295745267
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 3,
+          "below10km": 2,
+          "min": 9629.53231008773
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 6,
+          "below10km": 2,
+          "min": 9355.256251578518
+        },
+        {
+          "seconds": 91,
+          "inside": 140,
+          "edge": 5,
+          "below10km": 2,
+          "min": 9577.789986567514
+        },
+        {
+          "seconds": 92,
+          "inside": 139,
+          "edge": 7,
+          "below10km": 2,
+          "min": 9563.596088656706
+        },
+        {
+          "seconds": 93,
+          "inside": 139,
+          "edge": 13,
+          "below10km": 0,
+          "min": 13355.821444467674
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 31,
+          "below10km": 0,
+          "min": 12652.96372801673
+        },
+        {
+          "seconds": 95,
+          "inside": 139,
+          "edge": 43,
+          "below10km": 0,
+          "min": 12582.719396626553
+        },
+        {
+          "seconds": 96,
+          "inside": 139,
+          "edge": 44,
+          "below10km": 0,
+          "min": 13541.925371780966
+        },
+        {
+          "seconds": 97,
+          "inside": 139,
+          "edge": 54,
+          "below10km": 0,
+          "min": 13442.868444802001
+        },
+        {
+          "seconds": 98,
+          "inside": 139,
+          "edge": 50,
+          "below10km": 0,
+          "min": 13537.314307362862
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 52,
+          "below10km": 1,
+          "min": 8081.566982903458
+        },
+        {
+          "seconds": 100,
+          "inside": 141,
+          "edge": 51,
+          "below10km": 1,
+          "min": 9743.78306807155
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 56,
+          "below10km": 0,
+          "min": 10529.87254023109
+        },
+        {
+          "seconds": 102,
+          "inside": 142,
+          "edge": 53,
+          "below10km": 0,
+          "min": 13754.28564787679
+        },
+        {
+          "seconds": 103,
+          "inside": 142,
+          "edge": 54,
+          "below10km": 0,
+          "min": 15826.332862889974
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 51,
+          "below10km": 0,
+          "min": 17749.29133502132
+        },
+        {
+          "seconds": 105,
+          "inside": 143,
+          "edge": 48,
+          "below10km": 0,
+          "min": 17841.692537200197
+        },
+        {
+          "seconds": 106,
+          "inside": 144,
+          "edge": 45,
+          "below10km": 0,
+          "min": 17933.406362606685
+        },
+        {
+          "seconds": 107,
+          "inside": 144,
+          "edge": 42,
+          "below10km": 0,
+          "min": 18026.02230744304
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 37,
+          "below10km": 0,
+          "min": 18156.288396615506
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 36,
+          "below10km": 0,
+          "min": 18503.487308272724
+        },
+        {
+          "seconds": 110,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18564.304835003193
+        },
+        {
+          "seconds": 111,
+          "inside": 145,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18636.08403986715
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 35,
+          "below10km": 0,
+          "min": 18720.11207123574
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18815.28321729992
+        },
+        {
+          "seconds": 114,
+          "inside": 143,
+          "edge": 33,
+          "below10km": 0,
+          "min": 18885.540573247257
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 32,
+          "below10km": 0,
+          "min": 18988.23620113893
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19082.054270041546
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 30,
+          "below10km": 0,
+          "min": 19118.40996039102
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19210.76369374043
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19235.584634095958
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "east",
+      "count": 576,
+      "world": "568364a7b0df06f296bcc0b78e182fb72e6516200fab1f09ab124a009f483d3d",
+      "probed": 11606,
+      "reached": 2248,
+      "below10km": 20,
+      "nearest": {
+        "seconds": 99,
+        "inside": 280,
+        "edge": 105,
+        "below10km": 2,
+        "min": 7963.65342016395
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 289,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 1,
+          "below10km": 1,
+          "min": 8861.040017793508
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 5,
+          "below10km": 5,
+          "min": 8822.563126190902
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 5,
+          "below10km": 3,
+          "min": 9594.241255720135
+        },
+        {
+          "seconds": 90,
+          "inside": 280,
+          "edge": 12,
+          "below10km": 4,
+          "min": 8751.653535856358
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 7,
+          "below10km": 2,
+          "min": 9616.605635040009
+        },
+        {
+          "seconds": 92,
+          "inside": 278,
+          "edge": 9,
+          "below10km": 2,
+          "min": 9604.253602559647
+        },
+        {
+          "seconds": 93,
+          "inside": 277,
+          "edge": 26,
+          "below10km": 0,
+          "min": 12136.490309672565
+        },
+        {
+          "seconds": 94,
+          "inside": 277,
+          "edge": 60,
+          "below10km": 0,
+          "min": 12569.74121457284
+        },
+        {
+          "seconds": 95,
+          "inside": 277,
+          "edge": 84,
+          "below10km": 0,
+          "min": 12165.079202596391
+        },
+        {
+          "seconds": 96,
+          "inside": 278,
+          "edge": 89,
+          "below10km": 0,
+          "min": 12653.389570682788
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 104,
+          "below10km": 0,
+          "min": 13553.317728095122
+        },
+        {
+          "seconds": 98,
+          "inside": 279,
+          "edge": 102,
+          "below10km": 0,
+          "min": 13655.02205595124
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 105,
+          "below10km": 2,
+          "min": 7963.65342016395
+        },
+        {
+          "seconds": 100,
+          "inside": 282,
+          "edge": 102,
+          "below10km": 1,
+          "min": 9808.596546187222
+        },
+        {
+          "seconds": 101,
+          "inside": 283,
+          "edge": 110,
+          "below10km": 0,
+          "min": 10449.983984907249
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 110,
+          "below10km": 0,
+          "min": 13606.879566694306
+        },
+        {
+          "seconds": 103,
+          "inside": 284,
+          "edge": 108,
+          "below10km": 0,
+          "min": 16039.526570874668
+        },
+        {
+          "seconds": 104,
+          "inside": 285,
+          "edge": 102,
+          "below10km": 0,
+          "min": 17748.77653520851
+        },
+        {
+          "seconds": 105,
+          "inside": 286,
+          "edge": 91,
+          "below10km": 0,
+          "min": 17842.282242096164
+        },
+        {
+          "seconds": 106,
+          "inside": 287,
+          "edge": 88,
+          "below10km": 0,
+          "min": 17930.00512625136
+        },
+        {
+          "seconds": 107,
+          "inside": 288,
+          "edge": 85,
+          "below10km": 0,
+          "min": 18023.774004820105
+        },
+        {
+          "seconds": 108,
+          "inside": 288,
+          "edge": 78,
+          "below10km": 0,
+          "min": 18151.75291620956
+        },
+        {
+          "seconds": 109,
+          "inside": 289,
+          "edge": 71,
+          "below10km": 0,
+          "min": 18473.820537758605
+        },
+        {
+          "seconds": 110,
+          "inside": 290,
+          "edge": 73,
+          "below10km": 0,
+          "min": 18554.194323033185
+        },
+        {
+          "seconds": 111,
+          "inside": 290,
+          "edge": 73,
+          "below10km": 0,
+          "min": 18625.628433591115
+        },
+        {
+          "seconds": 112,
+          "inside": 289,
+          "edge": 70,
+          "below10km": 0,
+          "min": 18687.368424898636
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 69,
+          "below10km": 0,
+          "min": 18803.385803212077
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 64,
+          "below10km": 0,
+          "min": 18898.162223192856
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 62,
+          "below10km": 0,
+          "min": 18974.75495488587
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 60,
+          "below10km": 0,
+          "min": 19039.311428082052
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 58,
+          "below10km": 0,
+          "min": 19103.68449950323
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 57,
+          "below10km": 0,
+          "min": 19164.218070359406
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 56,
+          "below10km": 0,
+          "min": 19219.655155158012
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 52,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "west",
+      "count": 288,
+      "world": "49026fa9c4d93803db6896fc3f1b19482bebfe5367bf4065a1e3d56781ddd49b",
+      "probed": 5786,
+      "reached": 303,
+      "below10km": 0,
+      "nearest": {
+        "seconds": 117,
+        "inside": 140,
+        "edge": 28,
+        "below10km": 0,
+        "min": 19246.254862784153
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 145,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 144,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 138,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 98,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 99,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 100,
+          "inside": 140,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 101,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 102,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 103,
+          "inside": 141,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 104,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 105,
+          "inside": 142,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 106,
+          "inside": 142,
+          "edge": 3,
+          "below10km": 0,
+          "min": 22483.725214161896
+        },
+        {
+          "seconds": 107,
+          "inside": 143,
+          "edge": 9,
+          "below10km": 0,
+          "min": 21546.384332008813
+        },
+        {
+          "seconds": 108,
+          "inside": 144,
+          "edge": 11,
+          "below10km": 0,
+          "min": 21132.41291225336
+        },
+        {
+          "seconds": 109,
+          "inside": 144,
+          "edge": 11,
+          "below10km": 0,
+          "min": 20268.372744637676
+        },
+        {
+          "seconds": 110,
+          "inside": 144,
+          "edge": 15,
+          "below10km": 0,
+          "min": 19931.69173556565
+        },
+        {
+          "seconds": 111,
+          "inside": 144,
+          "edge": 19,
+          "below10km": 0,
+          "min": 19683.877860572386
+        },
+        {
+          "seconds": 112,
+          "inside": 144,
+          "edge": 21,
+          "below10km": 0,
+          "min": 19502.31856143888
+        },
+        {
+          "seconds": 113,
+          "inside": 144,
+          "edge": 26,
+          "below10km": 0,
+          "min": 19369.6484460226
+        },
+        {
+          "seconds": 114,
+          "inside": 142,
+          "edge": 25,
+          "below10km": 0,
+          "min": 19342.04821524073
+        },
+        {
+          "seconds": 115,
+          "inside": 142,
+          "edge": 26,
+          "below10km": 0,
+          "min": 19268.060590610585
+        },
+        {
+          "seconds": 116,
+          "inside": 140,
+          "edge": 26,
+          "below10km": 0,
+          "min": 19281.203463105317
+        },
+        {
+          "seconds": 117,
+          "inside": 140,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19246.254862784153
+        },
+        {
+          "seconds": 118,
+          "inside": 138,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19288.40325396026
+        },
+        {
+          "seconds": 119,
+          "inside": 138,
+          "edge": 27,
+          "below10km": 0,
+          "min": 19271.22818878102
+        },
+        {
+          "seconds": 120,
+          "inside": 136,
+          "edge": 28,
+          "below10km": 0,
+          "min": 19324.025916144008
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "turn": "west",
+      "count": 576,
+      "world": "49026fa9c4d93803db6896fc3f1b19482bebfe5367bf4065a1e3d56781ddd49b",
+      "probed": 11576,
+      "reached": 605,
+      "below10km": 0,
+      "nearest": {
+        "seconds": 117,
+        "inside": 280,
+        "edge": 54,
+        "below10km": 0,
+        "min": 19230.148446492047
+      },
+      "probes": [
+        {
+          "seconds": 80,
+          "inside": 290,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 81,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 82,
+          "inside": 288,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 83,
+          "inside": 287,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 84,
+          "inside": 286,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 85,
+          "inside": 285,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 86,
+          "inside": 284,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 87,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 88,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 89,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 90,
+          "inside": 279,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 91,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 92,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 93,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 94,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 95,
+          "inside": 276,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 96,
+          "inside": 277,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 97,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 98,
+          "inside": 278,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 99,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 100,
+          "inside": 280,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 101,
+          "inside": 282,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 102,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 103,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 104,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 105,
+          "inside": 283,
+          "edge": 0,
+          "below10km": 0,
+          "min": null
+        },
+        {
+          "seconds": 106,
+          "inside": 284,
+          "edge": 6,
+          "below10km": 0,
+          "min": 22437.49002186093
+        },
+        {
+          "seconds": 107,
+          "inside": 285,
+          "edge": 18,
+          "below10km": 0,
+          "min": 21507.917803916247
+        },
+        {
+          "seconds": 108,
+          "inside": 287,
+          "edge": 20,
+          "below10km": 0,
+          "min": 21167.434007405132
+        },
+        {
+          "seconds": 109,
+          "inside": 288,
+          "edge": 23,
+          "below10km": 0,
+          "min": 20240.95725222735
+        },
+        {
+          "seconds": 110,
+          "inside": 288,
+          "edge": 32,
+          "below10km": 0,
+          "min": 19907.523620328466
+        },
+        {
+          "seconds": 111,
+          "inside": 288,
+          "edge": 39,
+          "below10km": 0,
+          "min": 19662.268920170452
+        },
+        {
+          "seconds": 112,
+          "inside": 288,
+          "edge": 43,
+          "below10km": 0,
+          "min": 19482.72413998271
+        },
+        {
+          "seconds": 113,
+          "inside": 288,
+          "edge": 48,
+          "below10km": 0,
+          "min": 19351.62919909005
+        },
+        {
+          "seconds": 114,
+          "inside": 286,
+          "edge": 52,
+          "below10km": 0,
+          "min": 19290.081019574536
+        },
+        {
+          "seconds": 115,
+          "inside": 284,
+          "edge": 54,
+          "below10km": 0,
+          "min": 19251.504003683982
+        },
+        {
+          "seconds": 116,
+          "inside": 282,
+          "edge": 55,
+          "below10km": 0,
+          "min": 19232.049186615095
+        },
+        {
+          "seconds": 117,
+          "inside": 280,
+          "edge": 54,
+          "below10km": 0,
+          "min": 19230.148446492047
+        },
+        {
+          "seconds": 118,
+          "inside": 278,
+          "edge": 54,
+          "below10km": 0,
+          "min": 19239.418972576175
+        },
+        {
+          "seconds": 119,
+          "inside": 276,
+          "edge": 55,
+          "below10km": 0,
+          "min": 19254.92444320315
+        },
+        {
+          "seconds": 120,
+          "inside": 272,
+          "edge": 52,
+          "below10km": 0,
+          "min": 19307.18029626443
+        }
+      ]
+    }
+  ]
+}
