@@ -39,12 +39,45 @@ export function grassWindow(world: World, surface: Ground, material: T.Material)
   // 1 cm covers rounding after the float32 translation to the local eye.
   const limit = (coverRange + 0.01) ** 2
   const indices = new Int32Array(stream.length / coverStride)
+  // The packed stream is spatially coherent within a 4 m tile. Quickly
+  // reject whole runs before testing individual roots. A run may cross
+  // cells, so bound its actual positions including their vertical span.
+  const block = 96 * coverStride
+  const bounds = new Float64Array(Math.ceil(stream.length / block) * 5)
+  const src = field.values
+  const enclose = (start: number, last: number, j: number) => {
+    let x0 = Infinity,
+      y0 = Infinity,
+      z0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity,
+      z1 = -Infinity,
+      height = 0
+    for (let k = start; k < last; k += coverStride) {
+      x0 = Math.min(x0, src[k])
+      y0 = Math.min(y0, src[k + 1])
+      z0 = Math.min(z0, src[k + 2])
+      x1 = Math.max(x1, src[k])
+      y1 = Math.max(y1, src[k + 1])
+      z1 = Math.max(z1, src[k + 2])
+      height = Math.max(height, src[k + 3])
+    }
+    bounds[j] = (x0 + x1) * 0.5
+    bounds[j + 1] = (y0 + y1) * 0.5
+    bounds[j + 2] = (z0 + z1) * 0.5
+    // The half-diagonal covers all roots and an extra millimetre
+    // keeps both coarse tests outside their per-plant counterparts.
+    const r = 0.5 * Math.hypot(x1 - x0, y1 - y0, z1 - z0) + 0.011
+    bounds[j + 3] = (r + coverRange) ** 2
+    bounds[j + 4] = r + height * extent
+  }
   return {
     mesh,
     settings: JSON.stringify(world.groundCover),
     update(camera: T.PerspectiveCamera, origin: T.Vector3) {
       const eye = camera.position
-      let changed = field.update(eye.x + origin.x, eye.z + origin.z)
+      const shifted = field.update(eye.x + origin.x, eye.z + origin.z)
+      let changed = shifted
       // A reflected camera can see roots outside the eye frustum at a
       // different elevation. Keep the entire horizontal disc in that case.
       if (!mirror) {
@@ -52,24 +85,36 @@ export function grassWindow(world: World, surface: Ground, material: T.Material)
         clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
         frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
       }
-      const src = field.values,
-        end = field.count * coverStride
+      const end = field.count * coverStride
       let count = 0
-      for (let k = 0; k < end; k += coverStride) {
-        const x = src[k] - origin.x,
-          y = src[k + 1] - origin.y,
-          z = src[k + 2] - origin.z
-        const dx = x - eye.x,
-          dy = mirror ? 0 : y - eye.y,
-          dz = z - eye.z
-        if (dx * dx + dy * dy + dz * dz > limit) continue
-        if (!mirror) {
-          ball.center.set(x, y, z)
-          ball.radius = extent * src[k + 3] + 0.01
-          if (!frustum.intersectsSphere(ball)) continue
+      for (let start = 0, j = 0; start < end; start += block, j += 5) {
+        const last = Math.min(start + block, end)
+        if (end >= block * 2) {
+          if (shifted) enclose(start, last, j)
+          ball.center.set(bounds[j] - origin.x, bounds[j + 1] - origin.y, bounds[j + 2] - origin.z)
+          const a = ball.center.x - eye.x,
+            b = mirror ? 0 : ball.center.y - eye.y,
+            c = ball.center.z - eye.z
+          if (a * a + b * b + c * c > bounds[j + 3]) continue
+          ball.radius = bounds[j + 4]
+          if (!mirror && !frustum.intersectsSphere(ball)) continue
         }
-        if (indices[count] !== k) changed = true
-        indices[count++] = k
+        for (let k = start; k < last; k += coverStride) {
+          const x = src[k] - origin.x,
+            y = src[k + 1] - origin.y,
+            z = src[k + 2] - origin.z
+          const dx = x - eye.x,
+            dy = mirror ? 0 : y - eye.y,
+            dz = z - eye.z
+          if (dx * dx + dy * dy + dz * dz > limit) continue
+          if (!mirror) {
+            ball.center.set(x, y, z)
+            ball.radius = extent * src[k + 3] + 0.01
+            if (!frustum.intersectsSphere(ball)) continue
+          }
+          if (indices[count] !== k) changed = true
+          indices[count++] = k
+        }
       }
       if (count && (changed || patch.instanceCount < count)) {
         let dst = 0

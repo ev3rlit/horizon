@@ -1,5 +1,5 @@
 // Compare the entire 7x7 field with the packed visible prefix. The
-// reference disables only the two rejection tests. Neither path changes
+// reference disables only rejection at the block and plant levels. Neither path changes
 // the root order, camera, wind, shape, uniforms, light or shader.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -21,7 +21,12 @@ const reference = {
   transform(src, id) {
     if (!id.endsWith('/src/three/cover.ts')) return
     report.original = sha(src)
-    for (const test of ['dx * dx + dy * dy + dz * dz > limit', '!frustum.intersectsSphere(ball)']) {
+    for (const test of [
+      'a * a + b * b + c * c > bounds[j + 3]',
+      '!mirror && !frustum.intersectsSphere(ball)',
+      'dx * dx + dy * dy + dz * dz > limit',
+      '!frustum.intersectsSphere(ball)',
+    ]) {
       const match = 'if (' + test + ') continue'
       assert.equal(src.split(match).length, 2)
       src = src.replace(match, 'if (!window.allCover && (' + test + ')) continue')
