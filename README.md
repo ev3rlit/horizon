@@ -2,7 +2,7 @@
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [v0.2.0 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
 
 ## 산맥을 걸어 보는 두 월드
 
@@ -15,7 +15,21 @@ npm run dev -- --world=06-skye.json --gate
 
 Studio 상단에서 `07-wadi-rum.json`을 선택하면 재시작 없이 월드가 바뀝니다. `L`을 누른 뒤 `W/S`로 길을 따라 걸으며 마우스로 주변을 둘러보세요. `Shift+L`로 방향을 바꾸고 `A/D`로 벗어납니다. `M`에서 거리를 직접 고를 수 있습니다. `R`로 돌아와 `Space`를 누르면 34초 카메라 동선을 재생합니다.
 
+### [스카이섬](worlds/06-skye.json) · 능선에 내리는 볕
+
+![습한 초지 사이로 난 길과 햇빛이 드는 안부, 여러 겹의 현무암 벼랑](docs/stills/06-skye.jpg)
+
+### [와디럼](worlds/07-wadi-rum.json) · 모래의 문
+
+![해 질 무렵 사암 협곡과 역광을 받은 사구, 낙석 사이로 파인 모래 길](docs/stills/07-wadi-rum.jpg)
+
+두 그림은 엔진에서 각 월드의 첫 북마크로 찍었습니다. 두 월드는 **균형** 설정으로 가로·세로 75%, 블룸 0을 사용합니다. 작은 바위에는 간략한 형상을 적용했고 구름은 얇은 층으로 계산합니다. `V`로 [이동 중 자동 해상도](docs/range-performance.ko.md)를 켜면 느린 프레임이 이어질 때 미리보기 크기를 낮춥니다. 이동을 멈추면 원래 배율로 돌아옵니다. 월드 파일과 PNG의 설정은 유지됩니다.
+
+눈높이에서 출발해 길 전체를 내려다볼 수 있는 [60초 촬영 경로](docs/camera-extend.ko.md)도 두 개 준비했습니다. Studio에서 [초원](docs/shots/06-skye-lift.json)이나 [사막](docs/shots/07-wadi-rum-lift.json)을 열고 `J`로 816프레임부터 재생해 보세요.
+
 [산맥 제작과 렌더링](docs/ranges.ko.md) · [경로 및 광원 설정](docs/worlds.ko.md) · [상층운 출처](assets/sky/NOTICE.txt)
+
+## 강과 해안, 화산 지형
 
 ### [Krossá Highlands](worlds/03-krossa.json) · 0프레임
 
@@ -99,9 +113,9 @@ npm run test:desktop
 
 | 호스트 | 실행 대상 |
 |---|---|
-| macOS Apple Silicon | `artifacts/astra-engine-0.2.0-darwin-arm64/Astra Engine.app` |
-| Windows x64 | `artifacts/astra-engine-0.2.0-win32-x64/AstraEngine.exe` |
-| Linux x64 | `artifacts/astra-engine-0.2.0-linux-x64/astra-engine` |
+| macOS Apple Silicon | `artifacts/astra-engine-0.3.0-darwin-arm64/Astra Engine.app` |
+| Windows x64 | `artifacts/astra-engine-0.3.0-win32-x64/AstraEngine.exe` |
+| Linux x64 | `artifacts/astra-engine-0.3.0-linux-x64/astra-engine` |
 
 Linux x64에서 독립 실행 파일을 검증했습니다. macOS의 로컬 임시 서명과 Windows 실행, 실기 GPU 성능 검증은 남아 있습니다. 공개 배포·공증용 빌드는 포함하지 않습니다.
 
@@ -243,10 +257,12 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | F · 드래그 · 휠 | 경로와 자유 시점 전환, 시선 회전, 수직 화각 |
 | WASD · Q/E · Shift | 전후좌우, 하강과 상승, 4배 가속 |
 | T | 지표 추적을 시작하거나 해제합니다. 추적 중 Q/E는 지표와의 간격을 조절합니다. |
-| Studio M | 지형 지도에서 위치 이동, 수심·경사·삼각형 크기 확인과 세부 중심 변경 |
+| L · Shift+L | 길 따라 걷기 전환, 반대 방향 보기 |
+| V | 이동과 재생 중 자동 해상도 전환 |
+| Studio M | 지형 지도에서 위치 이동, 경사·삼각형 크기 확인, 세부 중심 변경과 길·암릉 편집 |
 | − / + | 속도를 절반 또는 두 배로 변경. 1~4,000m/s |
 | G · H · Esc | 2.40:1 구도, 패널 또는 HUD 숨기기, 복귀·닫기 |
-| P · Shift+P | 현재 내부 해상도와 기준 해상도의 PNG |
+| P · Shift+P | 월드에서 설정한 배율과 기준 해상도의 PNG |
 | 백틱 | GPU 진단, 내부 크기와 DPR, CPU 제출, GPU 표본, 드로우콜, 삼각형 |
 | ⌘O / Ctrl+O | 데스크톱에서 JSON 열기 |
 | Studio I · B | 속성 패널, 북마크 추가 |
@@ -255,6 +271,21 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | Player I · B | 진단, 다음 북마크로 이동 |
 
 `--bookmark` 또는 `--frame`으로 시작하면 두 호스트 모두 해당 시점으로 첫 화면을 그리고 정지합니다. 소프트웨어 장치에서 정지한 채 진단을 열면 추가 드로우를 제출하지 않습니다. GPU 타이머가 있으면 다음 카메라 이동이나 재생부터 표본을 수집합니다.
+
+### 산맥 답사 노트 다시 만들기
+
+개발용 Chromium 설치 후 실행하세요. 길 위의 29개 위치에서 양방향을 확인하고 사진과 연결된 35개 시점을 봅니다. 같은 시점을 50%, 75%, 100%로 그려 한 화면에서 비교합니다. 결과는 `artifacts/trailbook/astra-trailbook.ko.html` 한 파일입니다.
+
+```bash
+npm run trailbook
+npm run test:trailbook
+npm run package:desktop
+npm run test:trailbook:desktop
+```
+
+**해상도 비교**에서 `Z`를 누르고 작은 그림의 위치를 바꿔 보세요. 왼쪽은 선택한 배율, 오른쪽은 100%입니다. `F`로 풍경만 크게 펼칩니다. **이 시점의 월드 저장**은 카메라와 내부 배율을 JSON으로 내보냅니다. 렌즈를 바꾸지 않고 자세히 볼 수 있도록 노트의 확대 상태는 저장하지 않습니다.
+
+실기에서 두 산맥의 렌더 배율을 결정할 때는 `npm run bench:device`를 사용합니다. WebGPU를 지원하는 장치에서 세 가지 배율을 순회하며 33.3 ms 예산을 확인합니다. WebGL 2 비교에는 `npm run bench:device -- --webgl`을 쓰세요. [조건과 해석](docs/range-performance.ko.md)에 실제 GPU가 없는 개발 환경에서 실행할 방법과 측정값을 정리했습니다.
 
 ### 개발과 테스트
 
@@ -273,7 +304,7 @@ npm run atlas
 - `npm run verify:desktop`은 순수 로직과 ESM 소비자, 빌드, ASAR, Player, 독립 실행 파일, 저장·재개방과 이미지 비교를 순서대로 실행합니다. 가상 디스플레이의 소프트웨어 검사에는 명시적으로 `SOFTWARE_GPU=1`을 지정합니다.
 - `npm run studio`는 개발용 브라우저 호스트입니다. `worlds/*.json`에 파일을 복사하고 이름·시드·지형·생성기를 바꾸면 개발 중 카탈로그에서 열 수 있습니다. 외부에서 직접 연 파일은 다시 열어야 합니다. 소스 JSON과 Studio에서 같은 값을 수정하면 편집기 값을 남기고 충돌한 필드를 알립니다. 원본 다시 읽기와 앱 종료 전에는 저장하세요.
 - `npm run world:check -- <파일.json> --frame=240`은 GPU 없이 문서를 읽고 지형과 인스턴스를 생성합니다. 경로가 지형이나 수면에 닿는 시각, 시선이 사라지는 프레임, 지형 밖의 표본을 경고합니다.
-- `npm run atlas`로 사진 156장의 검색과 2장 비교를 지원하는 오프라인 자료집을 만듭니다. 개발용 Chromium을 설치한 뒤 `npm run study`를 실행하면 같은 프레임에서 조건 하나씩을 바꾼 여덟 쌍을 그려 `artifacts/study/astra-terrain-study.ko.html`로 저장합니다. `npm run test:study`는 이 문서에서 월드 16개를 다시 꺼내 검증합니다.
+- `npm run atlas`로 사진 204장의 검색과 2장 비교를 지원하는 오프라인 자료집을 만듭니다. 개발용 Chromium을 설치한 뒤 `npm run study`를 실행하면 같은 프레임에서 조건 하나씩을 바꾼 여덟 쌍을 그려 `artifacts/study/astra-terrain-study.ko.html`로 저장합니다. `npm run test:study`는 이 문서에서 월드 16개를 다시 꺼내 검증합니다.
 - `npm run bench:sampling`은 지형의 분할 방법에 따른 거리별 표면 높이 오차를 비교합니다. `npm run bench:horizon`은 구름의 적분 간격을 바꾸고 산 능선 주위의 색 오차를 잽니다.
 - `npm run bench:sites`는 18개 지점에서 지표 높이와 가까운 능선의 투영 오차를 잽니다. `npm run bench:msaa`는 렌더 타깃을 읽어 픽셀 안의 [MSAA 표본 위치](docs/measurements/v0.2.0/pilot/observations.ko.md)를 구합니다.
 - `npm run test:sky-views`는 물가의 합성 순서와 반사 유무에 따라 하늘이 변하지 않는지 검사합니다. [구름이 사라진 원인과 해결 과정](docs/sky-views.ko.md)에서 `npm run compare:captures`로 두 렌더링 경로의 차이가 가장 큰 영역을 찾는 방법도 설명합니다.
@@ -285,7 +316,7 @@ npm run atlas
 
 ### Apple Silicon 실기 검증
 
-arm64 Node에서 설치한 뒤 전원 모드와 디스플레이 조건을 기록하고 실행합니다. 브라우저 검사는 127.0.0.1의 5199 포트를 순서대로 사용합니다.
+arm64 Node에서 설치한 뒤 전원 모드와 디스플레이 조건을 기록하고 실행합니다. 브라우저 검사는 루프백 주소에서 임시 테스트 서버를 엽니다.
 
 ```sh
 npx playwright install chromium

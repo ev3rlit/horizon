@@ -19,7 +19,7 @@ import {
 } from 'three/tsl'
 import type { World } from '../engine/world'
 import { trailField, type Trail } from '../engine/trail'
-import { plane, strata, type surfaces } from './terrain-maps'
+import { plane, strata, nearStrata, type surfaces } from './terrain-maps'
 import type { PigmentNodes } from './pigments'
 
 type Scalar = T.Node<'float'>
@@ -112,7 +112,6 @@ export function rangeGround({
   const near = smoothstep(19, 98, range).oneMinus()
   const valley = smoothstep(50, 310, range)
   const rock = strata(maps.fluting!, striation, weights)
-  const flakes = strata(maps.stone, p.mul(0.31).add(warp.mul(0.14)), weights)
   // Bend the aerial tile on the scale of a hillside. Moving its
   // coordinates with the 3 m noise field made the pattern fold over on
   // the desert floor. The independent G/B bands vary over about 21 m.
@@ -123,7 +122,6 @@ export function rangeGround({
       .add(vec3(district.g, 0, district.b).sub(0.5).mul(0.091))
       .add(vec3(patch.r, 0, district.r).sub(0.5).mul(0.113)),
   )
-  const fine = boulder ? flakes : plane(maps.lichen, p.mul(0.43))
   const grit = plane(maps.sediment, p.mul(0.41))
   const rockValue = rock.value.sub(0.465)
   const clumps = middle.value.sub(0.465)
@@ -197,6 +195,13 @@ export function rangeGround({
   ).mul(cover.mul(3).saturate())
   const bank = smoothstep(0.702, 0.877, mix(n.y, inclination, 0.61).add(shelter.mul(0.062)))
   const loose = desert ? (boulder ? float(0) : bank) : green
+  // The fine rock signal is multiplied by near and 1-loose. On a
+  // boulder it also feeds the soft material, so it must always run.
+  const coord = p.mul(0.31).add(warp.mul(0.14))
+  const flakes = boulder
+    ? strata(maps.stone, coord, weights)
+    : nearStrata(maps.stone, coord, weights, near.greaterThan(0).and(loose.lessThan(1)))
+  const fine = boulder ? flakes : plane(maps.lichen, p.mul(0.43))
   const bedTint = mix(palette.rock.mul(0.73), palette.high.mul(0.81), colour)
   // Sun-baked shoulders carry a shorter, straw-coloured sward. Basins
   // retain water, so they read as darker grass between the exposed spurs.

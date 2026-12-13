@@ -1,9 +1,9 @@
-# Astra Engine Core · v0.2.0
+# Astra Engine Core · v0.3.0
 
 데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 런타임 의존성은 데이터 검증용 Zod와 오류 위치를 찾기 위한 jsonc-parser입니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
 
 ```sh
-npm install ./astra-engine-0.2.0.tgz
+npm install ./astra-engine-0.3.0.tgz
 ```
 
 Node.js 24에서 다음 코드를 `survey.mjs`로 저장하고 `node survey.mjs`로 실행할 수 있습니다.
@@ -23,7 +23,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에 여섯 월드를 교체합니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 여덟 월드를 차례로 엽니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
@@ -93,6 +93,40 @@ console.log('추가 정점', (draw.positions.length - terrain.positions.length) 
 ```
 
 `terrain`에는 중앙 32 km 지형, `terrain.surround`에는 이를 포함한 80 km 지형이 들어 있습니다. 지면 높이와 경로 검사는 항상 `terrain`을 씁니다. 원경을 지원하는 백엔드는 위의 `draw`에서 정점과 인덱스, 적설 마스크를 꺼내 한 번 그리면 됩니다. 수면도 같은 삼각형 위에 생성합니다. 두 지형의 배열은 같은 메모리를 공유합니다. 워커에서 버퍼를 넘길 때 각 버퍼를 한 번만 전송하세요.
+
+## 길을 따라 189 m 지점의 지면과 렌즈 구하기
+
+아래 코드는 `astra-engine/core`를 설치한 Node.js에서 실행할 수 있습니다. 첫 지점으로부터 189 m는 수평면을 따라 측정한 길이입니다. 보행 시점에는 실제로 만들어진 지형의 삼각형을 사용합니다. 북마크에 넣을 `eye`, `target`, 수직 `fov`를 그대로 얻습니다.
+
+```js
+import { readFile } from 'node:fs/promises'
+import { compile, decodeElevation, parseWorld, surfaceAt, trailGuide } from 'astra-engine/core'
+
+const read = (file) => readFile(new URL(import.meta.resolve('astra-engine/worlds/' + file)))
+const world = parseWorld((await read('06-skye.json')).toString('utf8'))
+const { id, trail } = world.terrain.elevation
+const grid = await decodeElevation(id, await read('relief/' + id + '.r16.gz'))
+const { terrain } = compile(world, world.render.terrainCells, grid)
+const guide = trailGuide(trail)
+const floor = (x, z) => surfaceAt(terrain, x, z)
+const pose = guide.pose(189, floor, { height: 1.7, fov: 40 })
+const back = guide.pose(189, floor, { height: 1.7, fov: 40, reverse: true })
+console.log(guide.length, pose, back)
+```
+
+[길 생성과 지표 맞춤](https://github.com/ev3rlit/horizon/blob/terrain/economical-ranges/docs/ranges.ko.md)에 접선 길이와 종단 경사 제어를 설명했습니다. `guide.nearest(x, z)`는 지나온 거리 `station`과 길 중심까지의 평면 거리 `distance`를 m로 반환합니다. 임의의 위치에서 `Runtime.followTrail(true)`를 호출하면 가장 가까운 지점을 기준으로 걷기를 시작합니다.
+
+`extendCamera`는 기존 경로를 따라가다 원하는 자세에 도착하는 구간을 추가합니다. 위 예제에서 불러온 `world`, `terrain`으로 다음 코드를 이어서 실행하세요.
+
+```js
+const { extendCamera, surveyCamera: survey, serializeWorld: encode } = await import('astra-engine/core')
+const to = world.bookmarks.find((m) => m.id === 'aerie')
+const extended = extendCamera(world, to, { seconds: 26, side: -45 })
+console.log(extended.camera.length, survey(extended, terrain))
+const saved = encode(extended)
+```
+
+새 파일은 `saved` 문자열로 저장합니다. 지형과 시드는 그대로이므로 지면 검사는 처음 만든 메시를 재사용합니다. `extendCamera`가 반환하는 것은 월드 데이터입니다. 지표와 카메라 사이의 간격 검사는 호출자가 별도로 실행합니다. [접선을 유지하는 방법과 60초 예제](https://github.com/ev3rlit/horizon/blob/terrain/economical-ranges/docs/camera-extend.ko.md)도 참고하세요.
 
 ## 구름 그림자와 태양 방향
 

@@ -87,7 +87,20 @@
     "bench:cover": "npm run build:core && tsx tests/cover-path.mjs",
     "bench:ranges": "node tests/profile.mjs --ranges && node scripts/profile-summary.mjs --ranges",
     "test:ranges": "node tests/range-desktop.mjs",
-    "test:range-cover": "node tests/range-cover.mjs"
+    "test:range-cover": "node tests/range-cover.mjs",
+    "bench:device": "node scripts/range-device.mjs",
+    "bench:terrain-uv": "npm run build:core && node tests/terrain-uv.mjs",
+    "bench:filters": "node tests/range-filter.mjs",
+    "test:navigation": "node tests/navigation.mjs",
+    "camera:extend": "npm run build:core && node scripts/camera-extend.mjs",
+    "range:walk": "npm run build:core && node scripts/range-walk.mjs",
+    "range:shots": "npm run build:core && node scripts/range-shots.mjs",
+    "range:lift": "npm run build:core && node scripts/range-lift.mjs",
+    "test:range-lift": "npm run build:core && node tests/range-lift.mjs",
+    "test:range-film": "npm run build:core && node tests/range-film.mjs",
+    "trailbook": "npm run build:core && tsx scripts/trailbook/views.mjs --make-plan && tsx scripts/trailbook/capture.mjs && tsx scripts/trailbook/build.mjs",
+    "test:trailbook:desktop": "node tests/trailbook-desktop.mjs",
+    "test:trailbook": "npm run build:core && node tests/trailbook-page.mjs"
   },
   "repository": {
     "type": "git",

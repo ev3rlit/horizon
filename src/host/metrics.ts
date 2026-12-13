@@ -9,6 +9,14 @@ export function metrics(s: Viewport) {
       (s.fps ? s.fps + ' FPS' : '정지'),
     '내부 ' + s.canvas.width + ' × ' + s.canvas.height + ' · MSAA ' + (d.samples || 1) + '×',
     '창 ' + view.width + ' × ' + view.height + ' · DPR ' + view.dpr.toFixed(2),
+    ...(s.automatic
+      ? [
+          '자동 해상도 · ' +
+            (s.preview.reduced ? '이동 중 ' : '설정 ') +
+            s.preview.scale.toFixed(2) +
+            '×',
+        ]
+      : []),
     'CPU 제출 ' + s.stats.submitMs.toFixed(2) + ' ms',
     'GPU 패스 ' +
       (s.gpuMs === null ? '미측정' + (d.timestamp ? '' : ' · 타이머 없음') : s.gpuMs.toFixed(2) + ' ms'),

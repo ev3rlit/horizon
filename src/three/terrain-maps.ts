@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { dot, texture, vec2, vec3 } from 'three/tsl'
+import { dFdx, dFdy, dot, Fn, If, texture, vec2, vec3, vec4 } from 'three/tsl'
 import type { World } from '../engine/world'
 import fluting from '../../assets/tundra/fluting.jpg?url'
 import talus from '../../assets/tundra/talus.jpg?url'
@@ -56,16 +56,39 @@ export function surfaces(coastal: boolean, biome: Biome) {
 
 // Each packed sample has a linear tangent-plane slope in RG and the
 // square root of relative luminance in B. Accumulate gradients, not normals.
-export function strata(map: T.Texture, p: V3, weights: V3) {
-  const side = texture(map, p.zy)
-  const cap = texture(map, vec2(p.x, p.z.negate()))
-  const face = texture(map, p.xy)
+type Sample = T.Node<'vec4'>
+const top = (p: V3) => vec2(p.x, p.z.negate())
+function combine(side: Sample, cap: Sample, face: Sample, weights: V3) {
   const gradient = vec3(0, side.g.sub(0.5), side.r.sub(0.5))
     .mul(weights.x)
     .add(vec3(cap.r.sub(0.5), 0, cap.g.oneMinus().sub(0.5)).mul(weights.y))
     .add(vec3(face.r.sub(0.5), face.g.sub(0.5), 0).mul(weights.z))
   const value = dot(vec3(side.b, cap.b, face.b), weights)
   return { gradient, value }
+}
+export function strata(map: T.Texture, p: V3, weights: V3) {
+  return combine(texture(map, p.zy), texture(map, top(p)), texture(map, p.xy), weights)
+}
+
+// Only the close-up stone layer has a weight that is exactly zero over
+// most of the ground. Implicit derivatives are undefined in varying
+// control flow. Compute them for the whole quad before selecting pixels.
+export function nearStrata(map: T.Texture, p: V3, weights: V3, exposed: T.Node<'bool'>) {
+  const packed = Fn(() => {
+    const uv = p.toVar()
+    const dx = dFdx(uv).toVar(),
+      dy = dFdy(uv).toVar()
+    const result = vec4(0).toVar()
+    If(exposed, () => {
+      const side = texture(map, uv.zy).grad(dx.zy, dy.zy)
+      const cap = texture(map, top(uv)).grad(top(dx), top(dy))
+      const face = texture(map, uv.xy).grad(dx.xy, dy.xy)
+      const { gradient, value } = combine(side, cap, face, weights)
+      result.assign(vec4(gradient, value))
+    })
+    return result
+  })()
+  return { gradient: packed.xyz, value: packed.w }
 }
 export function plane(map: T.Texture, p: V3) {
   const tile = texture(map, vec2(p.x, p.z.negate()))

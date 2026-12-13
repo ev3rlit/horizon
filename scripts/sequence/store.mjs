@@ -20,6 +20,7 @@ export async function fingerprint() {
     'src/three',
     'src/host',
     'assets/tundra',
+    'assets/sky',
     'worlds/relief',
     'package-lock.json',
     'vite.config.ts',

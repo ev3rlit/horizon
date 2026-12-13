@@ -16,6 +16,7 @@ const location = dev
 for (const name of ['world', 'frame', 'bookmark'])
   if (flag(name)) location.searchParams.set(name, flag(name))
 if (args.includes('--gate')) location.searchParams.set('gate', '1')
+if (args.includes('--auto-resolution')) location.searchParams.set('autoResolution', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')
 if (args.includes('--standard-depth')) location.searchParams.set('standardDepth', '1')

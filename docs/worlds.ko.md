@@ -85,6 +85,10 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | `version`, `name`, `seed` | 포맷 버전 1, 표시 이름, 32비트 부호 없는 정수입니다. |
 | `terrain.profile` | `alpine`은 접힌 능선, `mesa`는 계단형 암반, `tundra`는 표고 자료가 있는 지형입니다. |
 | `terrain.elevation` | 툰드라 필수입니다. 내장 `id`, 기준 높이 `datum`, 구배 `grade`(m/km), `channelOffset`, `channelDepth`를 넣습니다. `sampling`은 `grid` 또는 `adaptive`, `focus`는 각 좌표가 ±14,500m 이내인 [X,Z]입니다. |
+| `terrain.elevation.biome` | `grassland`는 젖은 초지와 현무암, `sandstone`은 건조한 사암과 모래입니다. 생략하면 기존 툰드라 재질을 유지합니다. |
+| `terrain.elevation.trail` | 두 생태 지표에서 [길](ranges.ko.md)을 만듭니다. `points`는 2~32개의 [X,Z] 좌표입니다. 이웃한 점 사이 간격은 0.25 m 이상, X와 Z 범위는 각각 1,024 m 이내이며 폭의 320배 이내입니다. `width`는 0.5~16 m, `depth`는 0~0.45 m, 선택 항목인 `gradeLimit`은 목표 경사 4~60%입니다. |
+| `terrain.elevation.outcrops` | 적응형 분할에서 암릉을 최대 12개 배치합니다. `id`, `center`, `form`(`spine` 또는 `mesa`), `length`(5~320 m), `width`(5~120 m), `rise`(1~160 m), `heading`(북쪽에서 시계 방향)을 지정합니다. |
+| `terrain.elevation.skyline`, `jointing` | 전자는 적응형 분할에서 먼 능선에 삼각형을 재배분합니다. 후자는 가파른 표면의 균열 깊이를 0~1.5 범위로 조절합니다. |
 | `terrain.elevation.detailSites` | `adaptive`에서 `focus`와 같은 범위의 [X,Z] 좌표 쌍을 최대 8곳 더 지정합니다. 위치를 추가하면 전체 지형 삼각형을 재분배합니다. [시점과 지형을 함께 편집하기](scouting.ko.md)를 참고하세요. |
 | `terrain.elevation.detailLine` | `adaptive`에서 두 점을 연결하는 [정밀 구간](fit-terrain.ko.md)을 지정합니다. `from`과 `to`는 `focus`와 같은 범위의 [X,Z]이며 1 m 이상 떨어져 있어야 합니다. `radius`는 128~2,048 m로, 작게 설정할수록 선분 주변을 촘촘하게 나눕니다. |
 | `terrain.elevation.surround` | 생략하거나 `false`로 두면 중앙 32 km 정사각형을 그립니다. `true`는 중앙 지면을 유지하면서 [폭 80 km의 원경](surround.ko.md)을 이어 붙입니다. |
@@ -95,19 +99,22 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | `water` | `null`이면 수면과 반사 패스가 사라집니다. 객체에서는 `level`과 `color`를 지정합니다. |
 | `water.current`, `ripples`, `sediment` | 툰드라에서 흐르는 방위각과 속도 0~15m/s, 물결 0~2, 부유물 색상과 소멸 계수 0~3m⁻¹를 지정합니다. |
 | `water.shoreDepth` | 선택 사항입니다. 툰드라에서 얕은 물과 지면 사이의 [전이 깊이](terrain.ko.md#검은-모래와-얕은-물)를 0~0.3m로 정합니다. 이 필드를 넣으면 Studio **속성 → 환경 → 수면**에서 바로 조절할 수 있습니다. 생략하면 불투명 경로를 사용합니다. |
+| `environment.skylight` | 체적 구름을 끈 툰드라에서 `overcast`, `cumulus`, `veiled`, `sunset` 중 하나의 상층운을 선택합니다. 생략하면 절차적으로 생성합니다. |
 | `environment.cloudBase` | 툰드라의 [체적 구름 밑면 높이](altitude.ko.md)입니다. 월드 Y 기준 −500~6,000 m, 기본 880 m입니다. `mist`는 별도로 조정합니다. |
 | `environment.mist` | 툰드라에서 안개층 중심 고도 −500~3,000m, 반폭 10~900m, 소멸 계수 0~6km⁻¹입니다. |
 | `environment` | 천정·지평선·태양색, 방위각, 고도, 안개 0~3, 구름 0~1, 풍속 −100~100을 지정합니다. |
 | `architecture` | 공통 색상 `alloy`, `trim`, `signal`과 최대 32개 생성 규칙을 담습니다. 생성 결과 상한은 직육면체 60,000개입니다. |
 | `rocks` | 선택 사항입니다. XZ 좌표, 반경, 개수와 크기 구간으로 지정하는 원판이 최대 8개입니다. 한 필드당 1~4,000개를 생성하며 ±16km 지형 밖에 뽑힌 돌은 건너뜁니다. |
-| `meadows` | 최대 4개 원판에 `sedge` 또는 `cotton`을 배치합니다. 군락별 후보 수는 1~18,000개, 기준 높이는 0.05~2m입니다. 지면과 수위에 따라 실제 개수는 줄어듭니다. |
+| `groundCover` | `biome`이 있는 지표에서 카메라 주변에만 생성되는 들풀입니다. `density`는 0.05~36포기/m², `height`는 기준 높이 0.05~0.85 m입니다. 길과 물, 가파른 비탈에서는 줄어듭니다. |
+| `render.rockDetail` | `compact`는 바위 크기에 따라 20·80·180면을, `full`은 80·180·500면을 사용합니다. 생략하면 `full`입니다. |
+| `meadows` | 최대 4개 원판에 `sedge`, `fescue` 또는 `cotton`을 배치합니다. 군락별 후보 수는 1~18,000개, 기준 높이는 0.05~2m입니다. 지면과 수위에 따라 실제 개수는 줄어듭니다. |
 | `bookmarks` | 선택 사항입니다. 최대 64개의 ID, 이름 `label`, 정수 프레임, 위치·주시점·화각을 기록합니다. `reference`는 사진 목록의 식별자입니다. |
 | `camera` | 첫 키는 정확히 0초, 이후 키는 엄격한 오름차순입니다. 마지막 키가 재생 길이를 결정합니다. 2~64개, 최대 3,600초입니다. |
 | `render` | 노출 0.1~4, 해상도 배율 0.4~2, 블룸 0~1, 격자 한 변 64~640칸입니다. |
 
-`render.passes`의 `volume`, `atmosphere`, `shadows`, `contactShadows`, `reflections`는 생략하면 켜집니다. 툰드라에서 체적 구름을 끄면 기본 하늘과 일반 안개를 씁니다. 대기를 끄면 물체 앞의 공기 효과와 층 안개를 건너뜁니다. 반사만 끄면 물은 남고 하늘의 지평선 색이 반사 대체색으로 쓰입니다. 그림자를 끄면 바위 근접 그림자도 사라집니다. [프로파일러](../tests/profile.mjs)는 같은 장면에서 한 가지씩 바꿔 비용을 비교합니다.
+`render.passes`의 `volume`, `atmosphere`, `shadows`, `contactShadows`, `reflections`는 생략하면 켜집니다. 툰드라에서 체적 구름을 끄면 [얇은 구름층과 높이에 따른 안개](ranges.ko.md)를 사용합니다. 대기를 끄면 물체 앞의 공기 효과와 층 안개를 건너뜁니다. 반사만 끄면 물은 남고 하늘의 지평선 색이 반사 대체색으로 쓰입니다. 그림자를 끄면 바위 근접 그림자도 사라집니다. [프로파일러](../tests/profile.mjs)는 같은 장면에서 한 가지씩 바꿔 비용을 비교합니다.
 
-현재 데스크톱 앱에서 `terrain.elevation.id`에는 `krossa`, `stokksnes`, `landmannalaugar`를 씁니다. 같은 표고 위의 지형과 환경, 구조물 배치는 앱을 다시 빌드하지 않고 고칠 수 있습니다. 새 표고 타일을 앱에 추가하려면 [자료 고지](../worlds/relief/NOTICE.txt)와 함께 파일을 `worlds/relief`에 넣고 빌드해야 합니다. [독립 코어](core.ko.md)는 호출자가 해독한 격자도 받을 수 있습니다.
+현재 데스크톱 앱에서 `terrain.elevation.id`에는 `krossa`, `stokksnes`, `landmannalaugar`, `skye`, `rum`을 씁니다. 같은 표고 위의 지형과 환경, 구조물 배치는 앱을 다시 빌드하지 않고 고칠 수 있습니다. 새 표고 타일을 앱에 추가하려면 [자료 고지](../worlds/relief/NOTICE.txt)와 함께 파일을 `worlds/relief`에 넣고 빌드해야 합니다. [독립 코어](core.ko.md)는 호출자가 해독한 격자도 받을 수 있습니다.
 
 생성기와 북마크는 한 월드에서 서로 다른 ID를 써야 합니다. 영문자로 시작하고 영문, 숫자, `_`, `-`를 사용하며 최대 48자입니다. ID 없는 과거 v1 건축 요소에는 첫 로드 시 `legacy-종류-인덱스`가 붙습니다. 배열 순서를 바꾸기 전에 한 번 저장해 ID를 고정하세요.
 

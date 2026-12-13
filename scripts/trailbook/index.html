@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>산맥 답사 노트 · Astra Engine</title>
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <svg width="36" height="31" viewBox="0 0 36 31" aria-hidden="true">
+          <path
+            d="M1 28 15 4 28 28H1M10 28 23 6 35 28H10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+          <path d="M26 0v8m-4-4h8" stroke="currentColor" />
+        </svg>
+        <div>ASTRA <span>ENGINE</span><small id="version"></small></div>
+      </div>
+      <nav id="regions" aria-label="지역">
+        <button id="island"><small>01</small>스카이섬</button>
+        <button id="basin"><small>02</small>와디럼</button>
+      </nav>
+      <button id="help" class="quiet">읽는 법 <span aria-hidden="true">↗</span></button>
+    </header>
+    <main>
+      <section class="lead">
+        <div>
+          <div class="kicker" id="regionName"></div>
+          <h1 id="title"></h1>
+        </div>
+        <nav id="tabs" aria-label="보기">
+          <button id="places">촬영 지점</button>
+          <button id="walk">걷는 길</button>
+          <button id="compare">해상도 비교</button>
+        </nav>
+      </section>
+      <div id="spread">
+        <section class="field">
+          <figure id="frame">
+            <img id="land" alt="" decoding="sync" />
+            <div id="split" hidden>
+              <div id="right"><img id="native" alt="같은 장면의 원본 해상도 렌더링" /></div>
+              <div id="divider"></div>
+              <span id="leftLabel"></span><span id="rightLabel">100%</span>
+              <input type="range" id="wipe" aria-label="해상도 비교 경계" min="0" max="100" />
+            </div>
+            <button id="expand" aria-label="풍경만 보기" title="풍경만 보기 (F)">
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                width="19"
+                height="19"
+                aria-hidden="true"
+              >
+                <path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" />
+              </svg>
+            </button>
+          </figure>
+          <div class="caption">
+            <div id="counter" class="mono"></div>
+            <h2 aria-live="polite" id="place"></h2>
+            <div class="arrows">
+              <button id="prev" title="이전 지점 (←)" aria-label="이전 지점">←</button>
+              <button id="next" title="다음 지점 (→)" aria-label="다음 지점">→</button>
+            </div>
+          </div>
+          <div id="strip" aria-label="지점 선택"></div>
+          <section id="profile" hidden>
+            <svg viewBox="0 0 800 72" preserveAspectRatio="none" aria-label="길의 고도 단면" role="img">
+              <path id="area" />
+              <path id="line" fill="none" />
+              <path id="cursor" />
+              <circle id="dot" r="4" />
+            </svg>
+            <input id="station" type="range" aria-label="길 위 관측 지점" min="0" value="0" />
+            <div class="between">
+              <span>출발 · 0 m</span><span id="elevations"></span><span id="end"></span>
+            </div>
+          </section>
+          <div id="facts" class="mono"></div>
+          <button class="export" id="save"><span aria-hidden="true">↓</span> 이 시점의 월드 저장</button>
+          <p class="details" id="launch"></p>
+        </section>
+        <aside>
+          <section id="reference">
+            <div class="between rule">
+              <h3>현장 사진</h3>
+              <span id="serial"></span>
+            </div>
+            <a rel="noopener noreferrer" target="_blank" id="photoPage"><img id="photo" alt="" /></a>
+            <div class="credit">
+              <span id="attribution"></span> ·
+              <a id="licence" rel="noopener noreferrer" target="_blank"></a>
+            </div>
+            <h3 id="article"></h3>
+            <p id="note"></p>
+          </section>
+          <section id="route" hidden>
+            <div class="between rule">
+              <h3>지형 지도</h3>
+              <span id="span"></span>
+            </div>
+            <div class="atlas">
+              <img id="map" alt="월드의 삼각형 높이로 계산한 음영 기복도" />
+              <svg id="plot" viewBox="0 0 512 512" aria-hidden="true">
+                <path d="M469 82l13-36 13 36-13-7Z" fill="#edeee6" />
+                <text x="482" y="34" font-size="22" text-anchor="middle" fill="#edeee6">N</text>
+                <polyline id="outline" fill="none" stroke="#161c19" stroke-width="8" />
+                <polyline id="path" fill="none" stroke="currentColor" stroke-width="3.75" />
+                <path id="sight" fill="currentColor" fill-opacity="0.42" />
+                <circle id="pin" r="9" fill="#141816" stroke="currentColor" stroke-width="5" />
+              </svg>
+            </div>
+            <button id="reverse" aria-pressed="false">반대 방향 보기</button>
+            <h3 id="stationGrade"></h3>
+            <p id="journey"></p>
+          </section>
+          <section id="quality" hidden>
+            <div class="between rule">
+              <h3>내부 해상도</h3>
+              <span>1920 × 800 기준</span>
+            </div>
+            <div class="between" id="scales">
+              <button id="draft">50%</button><button id="balanced">75%</button
+              ><button id="full">100%</button>
+            </div>
+            <p id="qualityNote"></p>
+            <button
+              id="zoom"
+              aria-pressed="false"
+              aria-controls="overview"
+              title="전체와 3배 확대 전환 (Z)"
+            >
+              세부 확대 3×
+            </button>
+            <button id="overview" hidden aria-label="확대 위치 고르기" aria-describedby="zoom-hint">
+              <img id="mini" alt="" draggable="false" />
+              <span id="window"></span>
+            </button>
+            <p class="fineprint" id="zoom-hint" hidden>
+              작은 그림을 누르거나 방향키로 영역을 옮깁니다. 아래 수치는 구도 전체 기준입니다.
+            </p>
+            <dl id="measure"></dl>
+            <div class="fineprint">
+              오차는 같은 지점에서 100%로 그린 화면과 비교했습니다. 정지 화면의 유사도와 픽셀 수로 실기
+              프레임 시간을 예측할 수 없습니다.
+            </div>
+          </section>
+          <section id="coordinates">
+            <div class="between rule">
+              <h3>카메라</h3>
+              <span id="time"></span>
+            </div>
+            <dl id="lens"></dl>
+          </section>
+        </aside>
+      </div>
+      <footer><span id="source"></span><span>← → 지점 이동　 F 풍경만 보기　 Esc 닫기</span></footer>
+    </main>
+    <dialog id="guide">
+      <form method="dialog"><button autofocus>닫기 ×</button></form>
+      <h2>산맥 답사 노트</h2>
+      <p>
+        두 월드의 렌더링 결과를 오프라인에서 열람할 수 있습니다. 지형과 조명을 직접 바꾸려면 선택한
+        지점을 JSON으로 저장하고 Astra Engine에서 여세요.
+      </p>
+      <h3>촬영 지점</h3>
+      <p>
+        작은 사진을 누르거나 ← → 키로 촬영 위치를 옮깁니다. 오른쪽 사진을 누르면 출처 페이지가 열립니다.
+        현장 사진은 지형과 색의 관계를 연구한 자료입니다. 월드에 넣은 암릉과 길은 이 작업을 위해
+        설계했습니다.
+      </p>
+      <h3>걷는 길</h3>
+      <p>
+        같은 길 위의 29곳에서 양방향을 봅니다. 눈높이를 1.7 m, 수직 화각을 40°, 시각을 0초로
+        고정했습니다. 단면은 가로가 평면 거리이며 세로는 높이 차이를 확대해 표시합니다. 지도에서 원하는
+        구간을 누르거나 단면의 손잡이를 이동하세요. 스튜디오에서는 L로 길을 따라 걷고 Shift+L로 방향을
+        바꿀 수 있습니다.
+      </p>
+      <h3>해상도 비교</h3>
+      <p>
+        장면과 노출, 렌즈, MSAA, 블룸 설정은 유지합니다. 구분선을 움직여 양쪽을 비교하세요. 표시한 SSIM은
+        원본 크기로 이중 선형 확대 후 휘도에 8 × 8 격자를 적용한 값입니다. 1에 가까울수록 원본에
+        가깝습니다. 실제 앱이나 브라우저의 화면 확대 필터와 차이가 있을 수 있습니다. 세부 확대(Z)를
+        누르면 두 그림을 함께 세 배로 확대합니다. 작은 그림에서 영역을 옮겨 절벽 가장자리와 발밑의 풀을
+        살펴보세요. 확대와 구분선은 저장된 카메라에 영향을 주지 않습니다.
+      </p>
+      <h3>월드 열기</h3>
+      <p>
+        현재 지점과 시각을 북마크로 포함합니다. 파일을 저장하고 Studio의 열기에서 불러온 뒤 같은 이름의
+        북마크를 선택하세요. 아래의 명령은 내려받은 JSON을 저장소 루트에 두고 앱을 빌드한 경우에 쓸 수
+        있습니다.
+      </p>
+      <code id="command"></code>
+      <details>
+        <summary>장치와 자료 출처</summary>
+        <pre id="credits"></pre>
+      </details>
+    </dialog>
+    <script type="application/json" id="data">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

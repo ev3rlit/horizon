@@ -423,6 +423,18 @@ function Environment({ s }: { s: Studio }) {
           unit="×"
           set={render('resolution')}
         />
+        <label
+          className="pass"
+          title="이동이나 재생 중에만 조절됩니다. 저장과 캡처에는 렌더 배율이 적용됩니다."
+        >
+          이동 중 자동 해상도 (V)
+          <input
+            type="checkbox"
+            aria-label="이동 중 자동 해상도"
+            checked={s.automatic}
+            onChange={() => s.toggleResolution()}
+          />
+        </label>
       </section>
       <Passes s={s} />
     </>

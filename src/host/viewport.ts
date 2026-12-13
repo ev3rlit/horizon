@@ -1,6 +1,7 @@
 import './viewport.css'
 import { launch } from './platform'
 import { Runtime } from '../engine/runtime'
+import { PreviewResolution } from '../engine/preview'
 import { clamp, evaluate } from '../engine/time'
 import { frameIndex, frameTime } from '../engine/shot'
 import type { ThreeRenderer } from '../three/renderer'
@@ -19,7 +20,18 @@ export class Viewport {
   protected abort = new AbortController()
   private dirty = true
   private samples: number[] = []
+  readonly preview = new PreviewResolution()
+  private auto = launch.has('autoResolution')
+  private gestureUntil = -Infinity
   private moving = false
+  get automatic() {
+    return this.auto
+  }
+  toggleResolution() {
+    this.auto = !this.auto
+    this.invalidate()
+    this.toast('이동 중 자동 해상도 · ' + (this.auto ? '켬' : '끔'))
+  }
   private lastDraw = 0
   private drawn = false
   capturing = false
@@ -116,6 +128,7 @@ export class Viewport {
         if (!canvas.hasPointerCapture(e.pointerId) || (!e.movementX && !e.movementY)) return
         this.engine.setFly(true)
         this.engine.manual?.look(e.movementX, e.movementY)
+        this.gestureUntil = performance.now() + 160
         this.invalidate()
       },
       options,
@@ -140,6 +153,8 @@ export class Viewport {
   }
   protected entered(start: number) {
     this.generation = performance.now() - start
+    this.gestureUntil = -Infinity
+    this.preview.reset(this.engine.world?.render.resolution ?? 1)
     this.gpuMs = null
     // Runtime.load has already submitted the first frame. A UI refresh
     // alone is enough until the next input, resize or playback tick.
@@ -209,6 +224,9 @@ export class Viewport {
         this.speed = clamp(this.speed * (e.code === 'Equal' ? 2 : 0.5), 1, 4000)
         this.toast(Number(this.speed.toFixed(2)) + ' m/s')
         break
+      case 'KeyV':
+        this.toggleResolution()
+        break
       case 'KeyG':
         this.toggleGate()
         break
@@ -247,10 +265,18 @@ export class Viewport {
       this.engine.moveCamera(forward, right, up, this.speed * Math.min(0.12, dt) * (boost ? 4 : 1))
     }
     const running = clock.playing || moving
-    if (this.dirty || running) {
+    const adaptive = this.auto && (running || now < this.gestureUntil) && !this.loading
+    const restore = !adaptive && this.preview.reduced
+    if (!adaptive && this.preview.sampling && !restore)
+      this.preview.reset(this.engine.world?.render.resolution ?? 1)
+    if (this.dirty || running || restore) {
       clock.advance(dt)
       if (this.engine.world) {
-        this.draw()
+        const scale = this.engine.world.render.resolution
+        const before = this.preview.scale
+        const applied = adaptive ? this.preview.sample(scale, now) : this.preview.reset(scale)
+        if (before !== applied) this.gpuMs = null
+        this.draw(applied)
         if (this.moving && running) {
           this.samples.push(now - this.lastDraw)
           if (this.samples.length > 40) this.samples.shift()
@@ -276,14 +302,21 @@ export class Viewport {
     this.moving = running
     this.frame = requestAnimationFrame(this.tick)
   }
-  private draw() {
+  private draw(scale: number) {
+    const world = this.engine.world!
+    const submit = () => {
+      if (scale === world.render.resolution) return this.engine.draw()
+      const frame = evaluate(world, this.engine.clock.time, this.engine.manual?.pose())
+      frame.render = { ...frame.render, resolution: scale }
+      this.engine.draw(frame)
+    }
     if (this.perf && this.renderer.timer.supported && performance.now() - this.lastGpu > 900) {
       this.lastGpu = performance.now()
       const current = this.pending
       void this.renderer.timer
-        .sample(() => this.engine.draw())
+        .sample(submit)
         .then((ms) => {
-          if (this.pending === current && !this.abort.signal.aborted) {
+          if (this.pending === current && !this.abort.signal.aborted && this.preview.scale === scale) {
             this.gpuMs = ms
             this.refresh()
           }
@@ -292,7 +325,7 @@ export class Viewport {
           this.gpuMs = null
           console.warn('GPU 타이머', e.message)
         })
-    } else this.engine.draw()
+    } else submit()
     this.stats = this.renderer.stats
   }
   invalidate = () => {

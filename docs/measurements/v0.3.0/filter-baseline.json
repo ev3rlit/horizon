@@ -1,0 +1,1633 @@
+{
+  "version": "0.3.0",
+  "os": "Linux 6.18.64 x64",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "power": "cloud VM, unmanaged",
+  "cores": 4,
+  "viewport": {
+    "width": 1920,
+    "height": 800
+  },
+  "scale": 0.75,
+  "shots": [
+    "0",
+    "408",
+    "816",
+    "b3",
+    "b6",
+    "b11"
+  ],
+  "frames": 1,
+  "modes": [
+    "base",
+    "single",
+    "triangle",
+    "isotropic",
+    "base"
+  ],
+  "programs": {
+    "renderer.ts": {
+      "original": "16c9c28c90ea7f024fe6df75b3504196109957245da7402e5b4f62395d58649c",
+      "probe": "b52638a2b1140e0e36663cfc70f1fd1f417f51966bc0fd2469d1b93af2977fa2"
+    },
+    "terrain-maps.ts": {
+      "original": "d2c465cddb21e428d9d03769956f4ede0b94c2b5f11ec80f97d82b9aecb01477",
+      "probe": "e6e6bcfc2f5c69bf7eb326e965c73f465824d1796914e3d5363ab9b0904abaef"
+    }
+  },
+  "runs": [
+    {
+      "id": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "round": 0,
+      "mode": "base",
+      "variant": {
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            2056.2000000029802
+          ],
+          "submit": [
+            3.5999999940395355
+          ],
+          "triangles": 382821,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.47512691799092
+          },
+          "sha256": "4155a0e3376f7438dd9d939e950110037a7da049e64f3ada379165d2d5d8a232"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1476.5999999940395
+          ],
+          "submit": [
+            3.2000000029802322
+          ],
+          "triangles": 348471,
+          "calls": 15,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 41.85220813001016
+          },
+          "sha256": "019149e55ae318b4686b07344a2e999dc1cefe56396bdf6067df038d0617f346"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1344
+          ],
+          "submit": [
+            1.800000011920929
+          ],
+          "triangles": 257787,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 39.089201437294044
+          },
+          "sha256": "fbe50e129d2c1e18960bd899e3f0507f4ffbf52ea31929fab8146582c78d427d"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            2376.7999999970198
+          ],
+          "submit": [
+            2
+          ],
+          "triangles": 383001,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 40.430420344294056
+          },
+          "sha256": "efc1b25095ec358ef235c7c496e8cbdcfa640897b9930f3d1d7a882513d7ff77"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            2027.5
+          ],
+          "submit": [
+            1.8999999910593033
+          ],
+          "triangles": 308980,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 33.59770863969951
+          },
+          "sha256": "d31a6b1742d3a971497b3bf21a1525652233638523251b15b31d5f83ca34abe1"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1386
+          ],
+          "submit": [
+            1.3999999910593033
+          ],
+          "triangles": 342955,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 46.29751402001539
+          },
+          "sha256": "caab6900bbb1d43b6dfbf88421ccd77058fd763d71469eddade4a86f8d0ec60c"
+        }
+      ],
+      "summary": {
+        "p50": 1476.5999999940395,
+        "p95": 2376.7999999970198,
+        "maxMean": 0,
+        "maxP99": 0
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "round": 0,
+      "mode": "base",
+      "variant": {
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            2179.7000000029802
+          ],
+          "submit": [
+            1.7000000029802322
+          ],
+          "triangles": 279516,
+          "calls": 14,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 62.765945110548145
+          },
+          "sha256": "b435dd0af21098865c4e4eb815dc8e6183b2379b75088d826be23e4f82e6be46"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            2096
+          ],
+          "submit": [
+            1.2000000029802322
+          ],
+          "triangles": 267422,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 61.209373461117224
+          },
+          "sha256": "bea264e950ec263c7678b0ff76c9df7702fc74e8d207627ab7d7a665519e77b4"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            2012
+          ],
+          "submit": [
+            1.0999999940395355
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 52.932894200676266
+          },
+          "sha256": "2e0c145df3e15523fa914b832e70c8d93a48c83505a3b60028e2d787065884d2"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1720.9000000059605
+          ],
+          "submit": [
+            2.9000000059604645
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.49344115185289
+          },
+          "sha256": "5927bf43ebf2860f1baff92615ab21af4dbba49fc32a8e7a9886ae1eff2f98b5"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1887.2999999970198
+          ],
+          "submit": [
+            3.7999999970197678
+          ],
+          "triangles": 234671,
+          "calls": 9,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 45.47924417867004
+          },
+          "sha256": "fdf207196d82760035f2799300853c8fc32bedd0f2c65bb26297c327ecc9c030"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1568.2000000029802
+          ],
+          "submit": [
+            3.2000000029802322
+          ],
+          "triangles": 278867,
+          "calls": 13,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 51.15035159819272
+          },
+          "sha256": "4fee4f5b3238377c3cbcd50e7403c2b853a29232f92e526617277118ce2c28a4"
+        }
+      ],
+      "summary": {
+        "p50": 1887.2999999970198,
+        "p95": 2179.7000000029802,
+        "maxMean": 0,
+        "maxP99": 0
+      }
+    },
+    {
+      "id": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "round": 1,
+      "mode": "single",
+      "variant": {
+        "shadow": [
+          1,
+          1
+        ],
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 2,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1956.0999999940395
+          ],
+          "submit": [
+            4.5999999940395355
+          ],
+          "triangles": 382821,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.6215976080246913,
+            "p99": 6,
+            "max": 58,
+            "sigma": 43.47512691799092
+          },
+          "sha256": "a65f2097fa9771a57f99634db9314daa992162d983e920bff86a8c210b45ed0b"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1412.5
+          ],
+          "submit": [
+            2.9000000059604645
+          ],
+          "triangles": 348471,
+          "calls": 15,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.6162172067901235,
+            "p99": 7,
+            "max": 106,
+            "sigma": 41.85220813001016
+          },
+          "sha256": "e5deda51a2c8702788bae500cde1a33486dbdcab83a5c666ea6daf8bb83f9a8b"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1311.800000011921
+          ],
+          "submit": [
+            1.800000011920929
+          ],
+          "triangles": 257787,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.6498283179012345,
+            "p99": 7,
+            "max": 75,
+            "sigma": 39.089201437294044
+          },
+          "sha256": "b10c56891df96ea34e3ddc64ec99df1ea5a498b98f1f9af412781b9067b193b9"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1929.5
+          ],
+          "submit": [
+            2.2000000029802322
+          ],
+          "triangles": 383001,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.5695088734567901,
+            "p99": 7,
+            "max": 39,
+            "sigma": 40.430420344294056
+          },
+          "sha256": "0f98e8866ed14079934c85da7b936377ad572fd33ca944c6a9a3aed814587701"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1672.2000000029802
+          ],
+          "submit": [
+            1.5
+          ],
+          "triangles": 308980,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.4459382716049383,
+            "p99": 11,
+            "max": 57,
+            "sigma": 33.59770863969951
+          },
+          "sha256": "98c0fc1cc9f673a072615897ce3634411bba9ee8225603b6cb0a1648c888af55"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1158.5999999940395
+          ],
+          "submit": [
+            1.5999999940395355
+          ],
+          "triangles": 342955,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.10863001543209877,
+            "p99": 2,
+            "max": 23,
+            "sigma": 46.29751402001539
+          },
+          "sha256": "8a1233be4c9d9cc50cf4fba43dc695799d6b6743aa8371445d14c7e58072363f"
+        }
+      ],
+      "summary": {
+        "p50": 1412.5,
+        "p95": 1956.0999999940395,
+        "maxMean": 1.4459382716049383,
+        "maxP99": 11
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "round": 1,
+      "mode": "single",
+      "variant": {
+        "shadow": [
+          1,
+          1
+        ],
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 2,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            2000.800000011921
+          ],
+          "submit": [
+            8.600000008940697
+          ],
+          "triangles": 279516,
+          "calls": 14,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.9960108024691358,
+            "p99": 15,
+            "max": 164,
+            "sigma": 62.765945110548145
+          },
+          "sha256": "ba75e6658ff98db1778cc37efd981e1328d2677b5b9363d091a02aaf24889a9c"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1695.7000000029802
+          ],
+          "submit": [
+            1
+          ],
+          "triangles": 267422,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.8590841049382716,
+            "p99": 14,
+            "max": 112,
+            "sigma": 61.209373461117224
+          },
+          "sha256": "9fea9d05057a9b59468cb9a97374567e3544b157705317ed00039d4a2f6839f7"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1802.2000000029802
+          ],
+          "submit": [
+            1.5
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.4868719135802469,
+            "p99": 8,
+            "max": 88,
+            "sigma": 52.932894200676266
+          },
+          "sha256": "9fc18e6ccbe53b1fe9c3457d2831351cdb3df7f7b2a661eacc8b4a58d96bb16d"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1584.4000000059605
+          ],
+          "submit": [
+            1.7000000029802322
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.7799112654320988,
+            "p99": 8,
+            "max": 86,
+            "sigma": 43.49344115185289
+          },
+          "sha256": "738d5352d1081fb15e1fdb8531724bd15a7761b5fd8f997ed7a09497cc9f3db5"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1723
+          ],
+          "submit": [
+            3.800000011920929
+          ],
+          "triangles": 234671,
+          "calls": 9,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 2.3351940586419753,
+            "p99": 20,
+            "max": 115,
+            "sigma": 45.47924417867004
+          },
+          "sha256": "94840dfee9322163bd24da25267aa455d6fe62d5de7518ff02558be2ac69949a"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1612.1000000089407
+          ],
+          "submit": [
+            1.1000000089406967
+          ],
+          "triangles": 278867,
+          "calls": 13,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.4347708333333333,
+            "p99": 14,
+            "max": 102,
+            "sigma": 51.15035159819272
+          },
+          "sha256": "5725df2902122455f9ca9b6a84f6c57d06b7d8dd31c01a7ba18bafaf5a340806"
+        }
+      ],
+      "summary": {
+        "p50": 1695.7000000029802,
+        "p95": 2000.800000011921,
+        "maxMean": 2.3351940586419753,
+        "maxP99": 20
+      }
+    },
+    {
+      "id": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "round": 2,
+      "mode": "triangle",
+      "variant": {
+        "shadow": [
+          3,
+          3
+        ],
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 2,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1800.5999999940395
+          ],
+          "submit": [
+            5.0999999940395355
+          ],
+          "triangles": 382821,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.3105949074074074,
+            "p99": 3,
+            "max": 24,
+            "sigma": 43.47512691799092
+          },
+          "sha256": "d965c0ee83a4dc6de7a5851e845162f140e4009a484174efcdefc8ba90243a13"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1374.4000000059605
+          ],
+          "submit": [
+            3.800000011920929
+          ],
+          "triangles": 348471,
+          "calls": 15,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.3666099537037037,
+            "p99": 4,
+            "max": 58,
+            "sigma": 41.85220813001016
+          },
+          "sha256": "15b937f13c03ddf6b6adca7bc9d3d66f432e75a65afc5c88f4d9edf08cd7a24b"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1358.7999999970198
+          ],
+          "submit": [
+            4
+          ],
+          "triangles": 257787,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.39033757716049383,
+            "p99": 4,
+            "max": 30,
+            "sigma": 39.089201437294044
+          },
+          "sha256": "c7b4057cd59aa84221e259b796d69be4ca3d234103989c0c41bc26a40681c360"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            2137.7000000029802
+          ],
+          "submit": [
+            2.1000000089406967
+          ],
+          "triangles": 383001,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.24933873456790123,
+            "p99": 3,
+            "max": 18,
+            "sigma": 40.430420344294056
+          },
+          "sha256": "9165451ddf083338ee7b920ba261db6c1f164cc9022105eca4103e32b4b6ec07"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1899.4000000059605
+          ],
+          "submit": [
+            1.5
+          ],
+          "triangles": 308980,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.7454591049382716,
+            "p99": 6,
+            "max": 23,
+            "sigma": 33.59770863969951
+          },
+          "sha256": "554cd56e20e5355547b244b68397997c724adf9293e139974db0fb180dfeb906"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1269.5999999940395
+          ],
+          "submit": [
+            1.0999999940395355
+          ],
+          "triangles": 342955,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.06771180555555556,
+            "p99": 1,
+            "max": 9,
+            "sigma": 46.29751402001539
+          },
+          "sha256": "648ca9a704387df95de3301eb7483be9199f8e2d8e36a0e341ab863bf6bf08fa"
+        }
+      ],
+      "summary": {
+        "p50": 1374.4000000059605,
+        "p95": 2137.7000000029802,
+        "maxMean": 0.7454591049382716,
+        "maxP99": 6
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "round": 2,
+      "mode": "triangle",
+      "variant": {
+        "shadow": [
+          3,
+          3
+        ],
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 2,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1752.300000011921
+          ],
+          "submit": [
+            1.7000000029802322
+          ],
+          "triangles": 279516,
+          "calls": 14,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.4301369598765432,
+            "p99": 6,
+            "max": 77,
+            "sigma": 62.765945110548145
+          },
+          "sha256": "62c61024dc2bedc34438bc1a5fbeec6cdfe848bd3ed90229a32a52f621ad7c4a"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1947.2999999970198
+          ],
+          "submit": [
+            3.4000000059604645
+          ],
+          "triangles": 267422,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.5108854166666666,
+            "p99": 7,
+            "max": 69,
+            "sigma": 61.209373461117224
+          },
+          "sha256": "f419f1188c83e6415963a693460c040a50d46e08f121dbbd01eb951da6c86931"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            2104.5
+          ],
+          "submit": [
+            1.5
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.303664737654321,
+            "p99": 4,
+            "max": 50,
+            "sigma": 52.932894200676266
+          },
+          "sha256": "5ffe5c922003350791ca7db4a991f9ef1e40739a7c3968fee42c1388041d149b"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1678.2000000029802
+          ],
+          "submit": [
+            3.5
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.6144367283950617,
+            "p99": 6,
+            "max": 49,
+            "sigma": 43.49344115185289
+          },
+          "sha256": "3b76340cb97987b0ed361d086ef355bff6832a5ad1abea06f93a0d04e861a6e2"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1829.7999999970198
+          ],
+          "submit": [
+            2.3999999910593033
+          ],
+          "triangles": 234671,
+          "calls": 9,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.0100277777777777,
+            "p99": 8,
+            "max": 53,
+            "sigma": 45.47924417867004
+          },
+          "sha256": "b6510f27fddb597e3d6c72843b2eab288adb5cc06cd5aaa8c0ce0d869b8b8dae"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1680.2999999970198
+          ],
+          "submit": [
+            1.7999999970197678
+          ],
+          "triangles": 278867,
+          "calls": 13,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.47819097222222223,
+            "p99": 5,
+            "max": 54,
+            "sigma": 51.15035159819272
+          },
+          "sha256": "6aaef98ae496592060f383b9b3201b1110875aeeb34e107078acc33880d339c2"
+        }
+      ],
+      "summary": {
+        "p50": 1752.300000011921,
+        "p95": 2104.5,
+        "maxMean": 1.0100277777777777,
+        "maxP99": 8
+      }
+    },
+    {
+      "id": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "round": 3,
+      "mode": "isotropic",
+      "variant": {
+        "aniso": 1
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1764.5
+          ],
+          "submit": [
+            3.800000011920929
+          ],
+          "triangles": 382821,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.851695987654321,
+            "p99": 8,
+            "max": 57,
+            "sigma": 43.47512691799092
+          },
+          "sha256": "b735db592683e38ba2269afa09e74c65e45147bf2ddd117e10892993d3ae7c08"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1264
+          ],
+          "submit": [
+            2.2000000029802322
+          ],
+          "triangles": 348471,
+          "calls": 15,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.3352064043209877,
+            "p99": 11,
+            "max": 67,
+            "sigma": 41.85220813001016
+          },
+          "sha256": "7bc52c54ba06ca1d1f5b78c7b35fddd754a047dc4e99de5a94386a982f9835d6"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1203.7000000029802
+          ],
+          "submit": [
+            1.5999999940395355
+          ],
+          "triangles": 257787,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.8918418209876544,
+            "p99": 13,
+            "max": 74,
+            "sigma": 39.089201437294044
+          },
+          "sha256": "52ba4502097479ac81896be040def366e2ad6b15eee2ddc97e9a6080056ec564"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1800.0999999940395
+          ],
+          "submit": [
+            1.7000000029802322
+          ],
+          "triangles": 383001,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.4053148148148148,
+            "p99": 3,
+            "max": 25,
+            "sigma": 40.430420344294056
+          },
+          "sha256": "9e4773cce356dc5e37a387bf10580f13b15a2a13cb02b53f0bbab46cf064538c"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1761.2999999970198
+          ],
+          "submit": [
+            1.5999999940395355
+          ],
+          "triangles": 308980,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.7146203703703704,
+            "p99": 14,
+            "max": 58,
+            "sigma": 33.59770863969951
+          },
+          "sha256": "8b1b43c2c79e758b60ba125856997131940bedf062011ca1ca454770c46fecef"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1137.1000000089407
+          ],
+          "submit": [
+            1.2000000029802322
+          ],
+          "triangles": 342955,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.7365991512345679,
+            "p99": 7,
+            "max": 57,
+            "sigma": 46.29751402001539
+          },
+          "sha256": "0907510c55790b4e57635aced25f486d9f83d3d5c70ca4f0cd29c3387dae9cd0"
+        }
+      ],
+      "summary": {
+        "p50": 1264,
+        "p95": 1800.0999999940395,
+        "maxMean": 1.8918418209876544,
+        "maxP99": 14
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "round": 3,
+      "mode": "isotropic",
+      "variant": {
+        "aniso": 1
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1670.2000000029802
+          ],
+          "submit": [
+            1.9000000059604645
+          ],
+          "triangles": 279516,
+          "calls": 14,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.908630401234568,
+            "p99": 10,
+            "max": 112,
+            "sigma": 62.765945110548145
+          },
+          "sha256": "c1733ea9b8624170843300fd22b244e39860aa39f9e4d7f76e8d8537bec31341"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1508
+          ],
+          "submit": [
+            1.300000011920929
+          ],
+          "triangles": 267422,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.9928086419753086,
+            "p99": 11,
+            "max": 75,
+            "sigma": 61.209373461117224
+          },
+          "sha256": "7efaa3a148c9de02eaa7d9b5e4b107386261dc7b4d8c479cb9b97d990486355e"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1610.5999999940395
+          ],
+          "submit": [
+            1.2000000029802322
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.1348668981481482,
+            "p99": 13,
+            "max": 98,
+            "sigma": 52.932894200676266
+          },
+          "sha256": "0b96d9022ec33c886a24f51e8dcd274440762c070dc501772b63f86ef92d17d7"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1500.1000000089407
+          ],
+          "submit": [
+            1.4000000059604645
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.5155698302469136,
+            "p99": 14,
+            "max": 111,
+            "sigma": 43.49344115185289
+          },
+          "sha256": "d3f37b99b2b48d684e307d7cb035a96e7c407ac672f0a70b6922a60c33e1fb4f"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1467.2999999970198
+          ],
+          "submit": [
+            1.2000000029802322
+          ],
+          "triangles": 234671,
+          "calls": 9,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 1.3623341049382716,
+            "p99": 10,
+            "max": 104,
+            "sigma": 45.47924417867004
+          },
+          "sha256": "92e81466c95adeeca1366caf80b036fa55fbd1b3742f02f85855bc0c460c2804"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1452.7000000029802
+          ],
+          "submit": [
+            1.2999999970197678
+          ],
+          "triangles": 278867,
+          "calls": 13,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0.7714155092592593,
+            "p99": 8,
+            "max": 90,
+            "sigma": 51.15035159819272
+          },
+          "sha256": "a53807f84e5e4116a35ca3912989603768e465ee5daca3ee63150bbdcddf4dc6"
+        }
+      ],
+      "summary": {
+        "p50": 1500.1000000089407,
+        "p95": 1670.2000000029802,
+        "maxMean": 1.5155698302469136,
+        "maxP99": 14
+      }
+    },
+    {
+      "id": "06-skye",
+      "source": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+      "round": 4,
+      "mode": "base",
+      "variant": {
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            2041.9000000059605
+          ],
+          "submit": [
+            5.600000008940697
+          ],
+          "triangles": 382821,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.47512691799092
+          },
+          "sha256": "4155a0e3376f7438dd9d939e950110037a7da049e64f3ada379165d2d5d8a232"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1459.3999999910593
+          ],
+          "submit": [
+            2.7000000029802322
+          ],
+          "triangles": 348471,
+          "calls": 15,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 41.85220813001016
+          },
+          "sha256": "019149e55ae318b4686b07344a2e999dc1cefe56396bdf6067df038d0617f346"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1388.2999999970198
+          ],
+          "submit": [
+            5.5999999940395355
+          ],
+          "triangles": 257787,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 39.089201437294044
+          },
+          "sha256": "fbe50e129d2c1e18960bd899e3f0507f4ffbf52ea31929fab8146582c78d427d"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            2103.5999999940395
+          ],
+          "submit": [
+            2.4000000059604645
+          ],
+          "triangles": 383001,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 40.430420344294056
+          },
+          "sha256": "efc1b25095ec358ef235c7c496e8cbdcfa640897b9930f3d1d7a882513d7ff77"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1959.8999999910593
+          ],
+          "submit": [
+            1.3999999910593033
+          ],
+          "triangles": 308980,
+          "calls": 10,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 33.59770863969951
+          },
+          "sha256": "d31a6b1742d3a971497b3bf21a1525652233638523251b15b31d5f83ca34abe1"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1235.8999999910593
+          ],
+          "submit": [
+            1.2999999970197678
+          ],
+          "triangles": 342955,
+          "calls": 17,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 46.29751402001539
+          },
+          "sha256": "caab6900bbb1d43b6dfbf88421ccd77058fd763d71469eddade4a86f8d0ec60c"
+        }
+      ],
+      "summary": {
+        "p50": 1459.3999999910593,
+        "p95": 2103.5999999940395,
+        "maxMean": 0,
+        "maxP99": 0
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "source": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
+      "round": 4,
+      "mode": "base",
+      "variant": {
+        "aniso": 2
+      },
+      "setup": {
+        "taps": 0,
+        "maps": 6
+      },
+      "samples": [
+        {
+          "shot": "0",
+          "elapsed": [
+            1831.6000000089407
+          ],
+          "submit": [
+            1.9000000059604645
+          ],
+          "triangles": 279516,
+          "calls": 14,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 62.765945110548145
+          },
+          "sha256": "b435dd0af21098865c4e4eb815dc8e6183b2379b75088d826be23e4f82e6be46"
+        },
+        {
+          "shot": "408",
+          "elapsed": [
+            1747.5
+          ],
+          "submit": [
+            1.0999999940395355
+          ],
+          "triangles": 267422,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 61.209373461117224
+          },
+          "sha256": "bea264e950ec263c7678b0ff76c9df7702fc74e8d207627ab7d7a665519e77b4"
+        },
+        {
+          "shot": "816",
+          "elapsed": [
+            1967.5999999940395
+          ],
+          "submit": [
+            2
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 52.932894200676266
+          },
+          "sha256": "2e0c145df3e15523fa914b832e70c8d93a48c83505a3b60028e2d787065884d2"
+        },
+        {
+          "shot": "b3",
+          "elapsed": [
+            1871.5999999940395
+          ],
+          "submit": [
+            2.2000000029802322
+          ],
+          "triangles": 267481,
+          "calls": 12,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.49344115185289
+          },
+          "sha256": "5927bf43ebf2860f1baff92615ab21af4dbba49fc32a8e7a9886ae1eff2f98b5"
+        },
+        {
+          "shot": "b6",
+          "elapsed": [
+            1872.6000000089407
+          ],
+          "submit": [
+            2.300000011920929
+          ],
+          "triangles": 234671,
+          "calls": 9,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 45.47924417867004
+          },
+          "sha256": "fdf207196d82760035f2799300853c8fc32bedd0f2c65bb26297c327ecc9c030"
+        },
+        {
+          "shot": "b11",
+          "elapsed": [
+            1610.6000000089407
+          ],
+          "submit": [
+            1.7000000029802322
+          ],
+          "triangles": 278867,
+          "calls": 13,
+          "width": 1440,
+          "height": 600,
+          "delta": {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 51.15035159819272
+          },
+          "sha256": "4fee4f5b3238377c3cbcd50e7403c2b853a29232f92e526617277118ce2c28a4"
+        }
+      ],
+      "summary": {
+        "p50": 1831.6000000089407,
+        "p95": 1967.5999999940395,
+        "maxMean": 0,
+        "maxP99": 0
+      }
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  }
+}
