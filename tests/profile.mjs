@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 
 const env = process.env
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
-const output = env.OUT ?? 'artifacts/profile'
+const ranges = process.argv.includes('--ranges')
+const output = env.OUT ?? (ranges ? 'artifacts/ranges-profile' : 'artifacts/profile')
 await mkdir(output, { recursive: true })
 const width = Number(env.WIDTH ?? 1920),
   height = Number(env.HEIGHT ?? 800)
@@ -18,13 +19,19 @@ const stride = Number(env.STRIDE ?? 24)
 for (const n of [width, height, frames, warmup, queryCount, first, stride])
   assert.ok(Number.isSafeInteger(n) && n >= 0)
 assert.ok(
-  width >= 240 && height >= 100 && frames > 0 && stride > 0 && first + (frames - 1) * stride <= 720,
+  width >= 240 &&
+    height >= 100 &&
+    frames > 0 &&
+    stride > 0 &&
+    Number.isSafeInteger(first + (frames - 1) * stride),
 )
 const variants = (
   env.CASES ??
-  'base,half,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192'
+  (ranges
+    ? 'base,draft,native,cover-off,rocks-full,shadows-off,air-off,instances-half,contact-off,base'
+    : 'base,half,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192')
 ).split(',')
-const ids = (env.WORLDS ?? '00-rime,01-boreal').split(',')
+const ids = (env.WORLDS ?? (ranges ? '06-skye,07-wadi-rum' : '00-rime,01-boreal')).split(',')
 let revision = env.ASTRA_REVISION
 if (!revision) {
   try {
@@ -90,6 +97,7 @@ await browserTest(async (browser, url) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/runtime.ts')
     const { frameIndex } = await import('/src/engine/shot.ts')
+    const { limits } = await import('/src/engine/limits.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/src/host/catalog.ts')
     const canvas = document.querySelector('canvas')
@@ -114,7 +122,7 @@ await browserTest(async (browser, url) => {
       }
       return data
     })
-    Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex })
+    Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex, limits })
     return { device: renderer.device, initMs: performance.now() - start }
   }, options)
   if (env.NATIVE_GPU === '1') {
@@ -157,6 +165,11 @@ await browserTest(async (browser, url) => {
         [
           'base',
           'half',
+          'draft',
+          'native',
+          'cover-off',
+          'rocks-full',
+          'volume-on',
           'volume-off',
           'air-off',
           'shadows-off',
@@ -181,7 +194,13 @@ await browserTest(async (browser, url) => {
             'shadows-off': 'shadows',
           }[variant]
           if (pass) w.render.passes = { ...w.render.passes, [pass]: false }
-          if (variant === 'half') w.render.resolution *= 0.5
+          if (variant === 'half')
+            w.render.resolution = Math.max(limits.resolution.min, w.render.resolution * 0.5)
+          if (variant === 'draft') w.render.resolution = 0.5
+          if (variant === 'native') w.render.resolution = 1
+          if (variant === 'cover-off') delete w.groundCover
+          if (variant === 'rocks-full') w.render.rockDetail = 'full'
+          if (variant === 'volume-on') w.render.passes = { ...w.render.passes, volume: true }
           if (variant === 'bloom-off') w.render.bloom = 0
           if (variant === 'cells-192') w.render.terrainCells = 192
           // Removing the field bypasses blending and both texture lookups.
@@ -200,7 +219,7 @@ await browserTest(async (browser, url) => {
           const draw = (index) => runtime.draw(runtime.frameAt(index))
           for (let i = 0; i < warmup; i++) {
             await next()
-            draw(first + i * stride)
+            draw(first + (i % frames) * stride)
           }
           await readback()
           const intervals = [],
@@ -248,6 +267,7 @@ await browserTest(async (browser, url) => {
             variant,
             seed: w.seed,
             shoreDepth: w.water?.shoreDepth ?? null,
+            groundCover: w.groundCover ?? null,
             render: w.render,
             width: canvas.width,
             height: canvas.height,
@@ -271,6 +291,7 @@ await browserTest(async (browser, url) => {
       assert.ok(result.calls.every((c) => c > 0))
       assert.ok(result.intervals.every((t) => t > 0 && Number.isFinite(t)))
       assert.equal(result.width, Math.round(width * result.render.resolution))
+      assert.equal(result.height, Math.round(height * result.render.resolution))
       result.summary = {
         frame: stats(result.intervals),
         complete: stats(result.complete),

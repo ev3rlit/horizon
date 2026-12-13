@@ -8,11 +8,16 @@ const { system, options, device, initMs, results } = JSON.parse(
 const ms = (value) => (value == null ? '미측정' : value.toFixed(2))
 const summaries = {
   base: '기준',
-  half: '두 축 ½',
+  half: '가로·세로 ½ (최소 40%)',
+  draft: '해상도 50%',
+  native: '해상도 100%',
+  'volume-on': '체적 구름 켬',
+  'cover-off': '근거리 풀 생략',
+  'rocks-full': '바위 상세 형상',
   'volume-off': '체적 구름 끔',
   'air-off': '안개 끔',
   'shadows-off': '그림자 끔',
-  'instances-half': '인스턴스 ½',
+  'instances-half': '고정 인스턴스 ½',
   'contact-off': '근접 그림자 끔',
   'shore-off': '물가 전이 생략',
   'reflection-off': '수면 반사 끔',
@@ -80,8 +85,8 @@ for (const id of options.ids) {
       w.density.rocks +
       (w.density.plants ? ' · 풀 ' + w.density.plants + '포기' : ''),
     '',
-    '| 조건 | p50 | p95 | p50 증감 | 평균 FPS | CPU p50 | GPU p50 | GPU 표본 |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|',
+    '| 조건 | 내부 해상도 | p50 | p95 | p50 증감 | 평균 FPS | CPU p50 | GPU p50 | GPU 표본 |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
   )
   for (const r of group) {
     const { frame, cpu, gpu, fps } = r.summary
@@ -90,7 +95,12 @@ for (const id of options.ids) {
     rows.push(
       '| ' +
         [
-          summaries[r.variant] ?? r.variant,
+          r === base
+            ? '기준'
+            : r.variant === 'base'
+              ? '기준 재측정'
+              : (summaries[r.variant] ?? r.variant),
+          r.width + '×' + r.height,
           ms(frame.p50),
           ms(frame.p95),
           change,
