@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
@@ -19,6 +19,37 @@ try {
   const sample = guide.split('```js\n')[1].split('```')[0]
   await writeFile(join(root, 'survey.mjs'), sample)
   const run = (script) => execFileSync(process.execPath, [script], { cwd: root, encoding: 'utf8' })
+  // Every example shipped in the isolated package must be usable without
+  // renderer or repository-only authoring tools.
+  assert.deepEqual((await readdir(join(root, 'node_modules', name, 'examples'))).sort(), [
+    'check-world.mjs',
+    'cloud-light.mjs',
+    'compile.mjs',
+    'headless.mjs',
+  ])
+  await writeFile(
+    join(root, 'start.mjs'),
+    `
+    import assert from 'node:assert/strict'
+    import { readFile } from 'node:fs/promises'
+    import { Runtime } from 'astra-engine/core'
+    import { compileExample } from './node_modules/astra-engine/examples/compile.mjs'
+    const path = import.meta.resolve('astra-engine/worlds/03-krossa.json')
+    const source = await readFile(new URL(path),'utf8')
+    const frames = []
+    const host = {
+      resize() {}, dispose() {},
+      prepare() { return { draw: f => frames.push(f), dispose() {} } }
+    }
+    const engine = new Runtime(host,compileExample)
+    await engine.load(source,{bookmark:'braids'})
+    assert.equal(frames.length,1)
+    assert.equal(frames[0].t,20)
+    assert.deepEqual(frames[0].pose,engine.manual.pose())
+    await engine.dispose()
+  `,
+  )
+  run('start.mjs')
   const output = run('survey.mjs')
   assert.match(output, /Boreal Reach/)
   assert.match(output, /294912 3351/)

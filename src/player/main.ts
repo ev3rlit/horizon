@@ -1,6 +1,6 @@
 import { Viewport } from '../host/viewport'
 import { catalog } from '../host/catalog'
-import { desktop, initialFrame, launch, readFile, shortcut, type SourceFile } from '../host/platform'
+import { desktop, initialView, launch, readFile, shortcut, type SourceFile } from '../host/platform'
 import { metrics } from '../host/metrics'
 import { ThreeRenderer } from '../three/renderer'
 import { timecode } from '../engine/shot'
@@ -84,19 +84,16 @@ class Player extends Viewport {
     try {
       const source = text ?? this.files.get(id)
       if (source === undefined) throw new Error('목록에 없는 월드입니다. ' + id)
-      if (await this.engine.load(source)) {
+      const view = startup ? initialView() : undefined
+      if (await this.engine.load(source, view)) {
         this.entered(start)
         this.active = id
         this.mark = -1
         if (text !== undefined) this.files.set(id, text)
         if (startup) {
-          if (launch.has('bookmark')) {
-            const id = launch.get('bookmark')!
-            if (!this.engine.recall(id)) throw new Error('북마크를 찾을 수 없습니다.')
-            this.mark = this.engine.world!.bookmarks!.findIndex((m) => m.id === id)
-            this.invalidate()
-          } else if (launch.has('frame')) this.seekFrame(initialFrame())
-          else if (!launch.has('paused')) this.togglePlayback()
+          if (view?.bookmark !== undefined)
+            this.mark = this.engine.world!.bookmarks!.findIndex((m) => m.id === view.bookmark)
+          else if (!view && !launch.has('paused')) this.togglePlayback()
         }
         this.toast(
           this.engine.world!.name +

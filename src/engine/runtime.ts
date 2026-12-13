@@ -52,6 +52,18 @@ function inspect(terrain: Geometry['terrain'], level?: number) {
 }
 export type TerrainView = ReturnType<typeof inspect>
 
+/** Start a fresh world paused on a path sample or a saved view. */
+export type StartView = { frame: number; bookmark?: never } | { bookmark: string; frame?: never }
+
+function resolveStart(world: World, view: StartView) {
+  if (!view || (view.frame === undefined) === (view.bookmark === undefined))
+    throw new RangeError('시작 프레임이나 북마크 중 하나를 지정하세요.')
+  if (view.frame !== undefined) return { time: frameTime(view.frame) }
+  const mark = world.bookmarks?.find((entry) => entry.id === view.bookmark)
+  if (!mark) throw new Error('북마크를 찾을 수 없습니다.')
+  return { time: frameTime(mark.frame), camera: new FlyCamera(mark) }
+}
+
 export class Runtime {
   private pending?: AbortController
   private stage?: Stage
@@ -70,12 +82,16 @@ export class Runtime {
     readonly renderer: Renderer,
     private compile: Compiler,
   ) {}
-  async load(source: string, preserve = false) {
+  async load(source: string, mode: boolean | StartView = false) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     try {
       const next = parseWorld(source)
+      const preserve = mode === true
+      // Resolve an explicit start before allocating a candidate. The trial
+      // draw is the requested view, even when it is far from frame zero.
+      const view = typeof mode === 'boolean' ? undefined : resolveStart(next, mode)
       let stage = this.stage,
         compiled = this.committed
       let edit: StageEdit | undefined
@@ -108,9 +124,9 @@ export class Runtime {
       const clock = new Transport(next.camera.at(-1)!.at)
       clock.loop = this.clock.loop
       clock.rate = this.clock.rate
-      if (preserve) clock.seek(this.clock.time)
-      clock.playing = this.clock.playing
-      let manual = preserve ? this.manual : undefined
+      clock.seek(preserve ? this.clock.time : (view?.time ?? 0))
+      clock.playing = view ? false : this.clock.playing
+      let manual = preserve ? this.manual : view?.camera
       // A failed trial must leave both the old pose and height query alive.
       const surface =
         compiled &&

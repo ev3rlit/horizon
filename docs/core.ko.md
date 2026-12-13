@@ -79,9 +79,7 @@ async function still(renderer: Renderer, source: string) {
   const runtime = new Runtime(renderer, async world => compile(world))
   try {
     renderer.resize(1920, 800)
-    await runtime.load(source)
-    runtime.seekFrame(240)
-    runtime.draw()
+    await runtime.load(source, { frame: 240 })
     return await runtime.capture({ frame: 240, quality: 'reference' })
   } finally {
     await runtime.dispose()
@@ -89,7 +87,9 @@ async function still(renderer: Renderer, source: string) {
 }
 ```
 
-`seekFrame(240)`은 경로 카메라를 10초에 정지시킵니다. `frameAt(240)`은 현재 시점에 영향을 주지 않는 평가입니다. `capture`의 기본 자세는 경로의 해당 프레임이고 `manual: true`를 주면 현재 자유 시점을 사용할 수 있습니다. 반환값은 PNG 바이트입니다. 미리보기 크기를 쓸 때는 `quality: 'preview'`를 사용합니다.
+`load(source, { frame: 240 })`은 경로 카메라를 10초에 정지시키고 이 시점으로 첫 화면을 그립니다. 내장 Krossá의 경우 `load(source, { bookmark: 'braids' })`로 북마크에 기록한 시각과 자유 시점을 함께 불러올 수 있습니다. 두 형식 모두 요청한 시점으로 첫 제출까지 성공해야 기존 월드를 교체합니다. 시작 시점과 편집 상태 유지 옵션은 각각 따로 씁니다.
+
+열린 월드에서는 `seekFrame(240)`으로 경로의 해당 시각에 정지하거나 `recall('braids')`로 북마크를 복원하고 `draw()`로 그립니다. `frameAt(240)`은 현재 시점에 영향을 주지 않는 평가입니다. `capture`의 기본 자세는 경로의 해당 프레임이고 `manual: true`를 주면 현재 자유 시점을 사용할 수 있습니다. 반환값은 PNG 바이트입니다. 미리보기 크기를 쓸 때는 `quality: 'preview'`를 사용합니다.
 
 렌더러를 직접 구현할 때는 `capture(stage, frame, restore, size)`의 두 프레임을 읽기 전용으로 다룹니다. `size`가 없고 `frame === restore`이면 저장용 프레임을 그린 직후가 원래 화면과 같으므로 복원용 렌더를 생략할 수 있습니다. 크기를 바꾸거나 두 객체가 다르면 저장 직후 원래 화면으로 돌아옵니다.
 

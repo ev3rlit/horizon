@@ -1,0 +1,180 @@
+{
+  "world": "64edfdc77b3a2fb1d6c1ac634b11ecaacb96d8ae21d41a8772f085d84bf577c4",
+  "name": "Astra-03-krossa-095.json",
+  "reference": "8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b",
+  "width": 1920,
+  "height": 800,
+  "args": [
+    "--player",
+    "--bookmark=motion-95",
+    "--gate",
+    "--webgl",
+    "--software"
+  ],
+  "countedDraw": "drawElements > 1700000 indices on viewport 1920x800",
+  "passes": [
+    {
+      "mode": "trace",
+      "run": 1,
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "ground": 3,
+      "passed": false,
+      "events": [
+        "3256 PROBE 2927 ground 1 2048 2048",
+        "3662 PROBE 3335 ground 2 960 400",
+        "3952 PROBE 3625 ground 3 1920 800",
+        "4098 PROBE 3771 ground 4 960 400",
+        "4103 PROBE 3777 ground 5 1920 800",
+        "4145 PROBE 3819 ground 6 960 400",
+        "4148 PROBE 3822 ground 7 1920 800",
+        "4230 capture",
+        "30353 PROBE 30021 read 1 26098 false",
+        "30354 PROBE 30025 ground 8 960 400",
+        "30354 PROBE 30028 ground 9 1920 800",
+        "30355 PROBE 30030 begin 1 1920 800",
+        "30428 PROBE 30090 queued",
+        "30439 PROBE 30105 LOST",
+        "30501 exits [{\"type\":\"GPU\",\"reason\":\"abnormal-exit\",\"exitCode\":512}]"
+      ]
+    },
+    {
+      "mode": "trace",
+      "run": 2,
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "ground": 3,
+      "passed": true,
+      "events": [
+        "2778 PROBE 2587 ground 1 2048 2048",
+        "3049 PROBE 2860 ground 2 960 400",
+        "3451 PROBE 3256 ground 3 1920 800",
+        "3567 PROBE 3378 ground 4 960 400",
+        "3572 PROBE 3383 ground 5 1920 800",
+        "3599 PROBE 3411 ground 6 960 400",
+        "3602 PROBE 3415 ground 7 1920 800",
+        "3655 capture",
+        "40589 PROBE 40397 read 1 36916 false",
+        "40590 PROBE 40401 ground 8 960 400",
+        "40593 PROBE 40404 ground 9 1920 800",
+        "40597 PROBE 40407 begin 1 1920 800",
+        "52698 PROBE 52509 queued",
+        "52843 PROBE 52654 ready 2961813",
+        "52880 complete 8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b true",
+        "52883 exits []"
+      ]
+    },
+    {
+      "mode": "split",
+      "run": 1,
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "ground": 3,
+      "passed": true,
+      "events": [
+        "2341 PROBE 2148 ground 1 2048 2048",
+        "2606 PROBE 2413 ground 2 960 400",
+        "2871 PROBE 2673 ground 3 1920 800",
+        "2974 PROBE 2775 ground 4 960 400",
+        "2975 PROBE 2779 ground 5 1920 800",
+        "3002 PROBE 2808 ground 6 960 400",
+        "3004 PROBE 2812 ground 7 1920 800",
+        "3055 capture",
+        "38994 PROBE 38799 read 1 35920 false",
+        "38998 PROBE 38806 ground 8 960 400",
+        "39001 PROBE 38809 ground 9 1920 800",
+        "44402 PROBE 44208 read 2 5398 false",
+        "44406 PROBE 44210 begin 1 1920 800",
+        "50270 PROBE 50075 queued",
+        "50453 PROBE 50256 ready 2961813",
+        "50487 complete 8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b true",
+        "50490 exits []"
+      ]
+    },
+    {
+      "mode": "split",
+      "run": 2,
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "ground": 3,
+      "passed": false,
+      "events": [
+        "3000 PROBE 2646 ground 1 2048 2048",
+        "3521 PROBE 3169 ground 2 960 400",
+        "3865 PROBE 3509 ground 3 1920 800",
+        "4059 PROBE 3704 ground 4 960 400",
+        "4064 PROBE 3711 ground 5 1920 800",
+        "4131 PROBE 3778 ground 6 960 400",
+        "4134 PROBE 3781 ground 7 1920 800",
+        "4216 capture",
+        "30360 PROBE 30001 read 1 26119 false",
+        "30361 PROBE 30004 ground 8 960 400",
+        "30363 PROBE 30007 ground 9 1920 800",
+        "30364 PROBE 30007 read 2 0 false",
+        "30364 PROBE 30012 begin 1 1920 800",
+        "30399 PROBE 30045 queued",
+        "30432 PROBE 30068 LOST",
+        "30462 exits [{\"type\":\"GPU\",\"reason\":\"abnormal-exit\",\"exitCode\":512}]"
+      ]
+    },
+    {
+      "mode": "new",
+      "run": 1,
+      "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+      "ground": 1,
+      "passed": true,
+      "events": [
+        "2934 PROBE 2690 ground 1 2048 2048",
+        "3311 PROBE 3062 ground 2 960 400",
+        "3575 PROBE 3333 ground 3 1920 800",
+        "3767 capture",
+        "16832 PROBE 16588 read 1 13048 false",
+        "16840 PROBE 16594 ground 4 960 400",
+        "16844 PROBE 16598 ground 5 1920 800",
+        "16845 PROBE 16602 begin 1 1920 800",
+        "27968 PROBE 27722 queued",
+        "28246 PROBE 28003 ready 2961813",
+        "28285 complete 8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b true",
+        "28287 exits []"
+      ]
+    },
+    {
+      "mode": "new",
+      "run": 2,
+      "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+      "ground": 1,
+      "passed": true,
+      "events": [
+        "2612 PROBE 2442 ground 1 2048 2048",
+        "2951 PROBE 2779 ground 2 960 400",
+        "3200 PROBE 3028 ground 3 1920 800",
+        "3391 capture",
+        "16659 PROBE 16488 read 1 13250 false",
+        "16661 PROBE 16492 ground 4 960 400",
+        "16666 PROBE 16496 ground 5 1920 800",
+        "16673 PROBE 16499 begin 1 1920 800",
+        "28091 PROBE 27923 queued",
+        "28209 PROBE 28041 ready 2961813",
+        "28248 complete 8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b true",
+        "28250 exits []"
+      ]
+    },
+    {
+      "mode": "new",
+      "run": 3,
+      "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+      "ground": 1,
+      "passed": true,
+      "events": [
+        "2843 PROBE 2474 ground 1 2048 2048",
+        "3112 PROBE 2745 ground 2 960 400",
+        "3363 PROBE 2992 ground 3 1920 800",
+        "3573 capture",
+        "16443 PROBE 16075 read 1 12852 false",
+        "16448 PROBE 16081 ground 4 960 400",
+        "16453 PROBE 16085 ground 5 1920 800",
+        "16455 PROBE 16088 begin 1 1920 800",
+        "28370 PROBE 28001 queued",
+        "28526 PROBE 28157 ready 2961813",
+        "28586 complete 8b7f95d94f401df040d691af7ca772b688f9a25a3fe3555774b27e299c4d467b true",
+        "28588 exits []"
+      ]
+    }
+  ]
+}

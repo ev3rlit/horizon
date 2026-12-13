@@ -55,7 +55,10 @@ export class Viewport {
     this.showMetrics = on
     if (on) {
       this.lastGpu = -Infinity
-      this.invalidate()
+      // A HUD toggle on a paused software device must not enqueue another
+      // full terrain frame. Sample on the next real draw instead.
+      if (this.renderer.device.software) this.refresh()
+      else this.invalidate()
     }
   }
   fps = 0

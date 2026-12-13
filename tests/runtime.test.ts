@@ -61,6 +61,61 @@ test('Two JSON documents use one renderer. New first frame precedes old resource
   ])
   await assert.rejects(engine.load(a), /종료된 런타임/)
 })
+test('A requested path sample is the one and only trial frame, including a clamped endpoint', async () => {
+  const { engine, frames } = setup()
+  engine.clock.play()
+  await engine.load(a, { frame: 95 })
+  assert.deepEqual(frames, [engine.frameAt(95)])
+  assert.equal(engine.clock.time, 95 / 24)
+  assert.equal(engine.clock.playing, false)
+  assert.equal(engine.manual, undefined)
+  await engine.load(b, { frame: 10000 })
+  assert.equal(frames.length, 2)
+  assert.deepEqual(frames[1], engine.frameAt(26 * 24))
+  await engine.dispose()
+})
+test('Loading on a bookmark draws the same first pose as recall without ever drawing frame zero', async () => {
+  const { engine, frames } = setup()
+  const source = readFileSync('worlds/03-krossa.json', 'utf8')
+  const mark = JSON.parse(source).bookmarks.find((m: { frame: number }) => m.frame > 0)
+  assert.ok(mark)
+  await engine.load(source, { bookmark: mark.id })
+  assert.equal(frames.length, 1)
+  assert.equal(frames[0].t, mark.frame / 24)
+  assert.deepEqual(frames[0].pose.eye, mark.eye)
+  assert.equal(engine.clock.playing, false)
+  assert.ok(engine.manual)
+  engine.seekFrame(0)
+  assert.ok(engine.recall(mark.id))
+  engine.draw()
+  assert.deepEqual(frames[0], frames[1])
+  await engine.dispose()
+})
+test('Invalid start views never compile or replace the previous world', async () => {
+  let compiled = 0
+  const { engine, frames } = setup(async () => {
+    compiled++
+    return empty
+  })
+  await engine.load(a)
+  engine.clock.play()
+  engine.clock.advance(7)
+  engine.setFly(true)
+  const previous = engine.world,
+    manual = engine.manual
+  await assert.rejects(engine.load(b, { bookmark: 'missing' }), /북마크/)
+  await assert.rejects(engine.load(b, { frame: -1 }), /프레임/)
+  await assert.rejects(engine.load(b, { frame: 0.2 }), /프레임/)
+  // @ts-expect-error Unchecked JS callers can send both options.
+  await assert.rejects(engine.load(b, { frame: 3, bookmark: 'missing' }), /중 하나/)
+  assert.equal(compiled, 1)
+  assert.equal(frames.length, 1)
+  assert.equal(engine.world, previous)
+  assert.equal(engine.manual, manual)
+  assert.equal(engine.clock.time, 7)
+  assert.equal(engine.clock.playing, true)
+  await engine.dispose()
+})
 test('Invalid JSON and draw failure keep the previous world and free the candidate', async () => {
   const { engine, events } = setup()
   await engine.load(a)

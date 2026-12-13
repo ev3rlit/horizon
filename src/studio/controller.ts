@@ -1,7 +1,8 @@
 import { History, type Direction } from './history'
 import { Viewport } from '../host/viewport'
 import { quality } from '../engine/policy'
-import { desktop, initialFrame, launch, readFile, type SourceFile } from '../host/platform'
+import { desktop, initialView, launch, readFile, type SourceFile } from '../host/platform'
+import type { StartView } from '../engine/runtime'
 import { parseWorld, serializeWorld, type World } from '../engine/world'
 import { setKey } from '../engine/shot'
 import { ThreeRenderer, shaderUpdates } from '../three/renderer'
@@ -10,6 +11,7 @@ import { catalog } from '../host/catalog'
 import { type Draft, rebaseDraft } from './drafts'
 
 interface LoadOptions {
+  view?: StartView
   preserve?: boolean
   override?: string
   imported?: string
@@ -141,13 +143,10 @@ export class Studio extends Viewport {
       const file = await desktop?.startupWorld()
       if (this.abort.signal.aborted) return
       const first = launch.get('world') ?? Object.keys(sources)[0]
-      if (file) await this.load('local/' + file.name, { imported: file.text })
-      else if (first && Object.hasOwn(sources, first)) await this.load(first)
+      const view = initialView()
+      if (file) await this.load('local/' + file.name, { imported: file.text, view })
+      else if (first && Object.hasOwn(sources, first)) await this.load(first, { view })
       else throw new Error('월드를 선택하거나 JSON을 열어 주세요.')
-      if (this.engine.world && launch.has('bookmark')) {
-        if (!this.engine.recall(launch.get('bookmark')!)) throw new Error('북마크를 찾을 수 없습니다.')
-        this.invalidate()
-      } else if (this.engine.world && launch.has('frame')) this.seekFrame(initialFrame())
     } catch (e) {
       this.loading = false
       this.error = (e as Error).message
@@ -424,7 +423,7 @@ export class Studio extends Viewport {
       }
       let loaded: boolean
       try {
-        loaded = await this.engine.load(source, preserve)
+        loaded = await this.engine.load(source, options.view ?? preserve)
       } catch (error) {
         if (!draft || previousId === id || imported !== undefined || version !== this.pending)
           throw error
