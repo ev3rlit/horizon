@@ -27,7 +27,10 @@ export async function browserTest(callback, plugins = [], root = process.cwd()) 
       ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
       args,
     })
-    await callback(browser, 'http://127.0.0.1:5199', server)
+    // Vite can select a different port when a second checkout is testing.
+    const endpoint = server.httpServer.address()
+    if (!endpoint || typeof endpoint === 'string') throw new Error('테스트 서버 주소를 찾지 못했습니다.')
+    await callback(browser, 'http://127.0.0.1:' + endpoint.port, server)
   } finally {
     await browser?.close()
     await server.close()

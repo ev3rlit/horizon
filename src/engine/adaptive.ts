@@ -28,14 +28,15 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const detail = siteDetail(world.terrain.elevation!.detailSites, cells, sample)
   const line = lineDetail(world.terrain.elevation!.detailLine)
   const distances = slopeDistance(grid)
+  const crags = !!world.terrain.elevation!.jointing
   let scale = 576 / cells
   const requested = cells * cells * 2
   let tris = 0
   const pitch = (x: number, z: number) => {
     const r = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz))
     const near = 0.72 * scale + Math.min(0.235, 0.027 * scale) * r
-    const far = Math.min(0.24, 0.014 * scale) * Math.max(0, r - 4650)
-    const steep = 7.4 * scale + Math.min(0.15, 0.008 * scale) * r
+    const far = Math.min(0.24, (crags ? 0.025 : 0.014) * scale) * Math.max(0, r - (crags ? 3000 : 4650))
+    const steep = (crags ? 4.6 : 7.4) * scale + Math.min(0.15, (crags ? 0.0052 : 0.008) * scale) * r
     const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
     const local = detail ? detail(x, z, primary) : primary
     return line ? Math.min(local, line(x, z, scale)) : local

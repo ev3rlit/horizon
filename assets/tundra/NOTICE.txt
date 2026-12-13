@@ -18,3 +18,21 @@ https://polyhaven.com/a/gravel_stones
 
 sand.jpg · damp_beach_sand_02 · Dimitrios Savva · 원본 폭 1.87 m
 https://polyhaven.com/a/damp_beach_sand_02
+
+turf.jpg · aerial_grass_rock · Rob Tuytel · 원본 폭 15 m
+https://polyhaven.com/a/aerial_grass_rock
+
+meadow.jpg · grass_ground · Charlotte Baglioni · 원본 폭 2.51 m
+https://polyhaven.com/a/grass_ground
+
+wall.jpg · cliff_side · James Ray Cock, Jenelle van Heerden, Dario Barresi · 원본 폭 1.83 m
+https://polyhaven.com/a/cliff_side
+
+dust.jpg · dense_sand · Dimitrios Savva · 원본 폭 1.8 m
+https://polyhaven.com/a/dense_sand
+
+gravel.jpg · rocky_trail_02 · Amal Kumar · 원본 폭 2 m
+https://polyhaven.com/a/rocky_trail_02
+
+Astra Engine · 절차적으로 생성한 표면 자료
+fluting.jpg · scripts/fluting.mjs · 암벽의 골, 균열과 퇴적층

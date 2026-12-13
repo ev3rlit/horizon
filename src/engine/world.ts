@@ -89,12 +89,21 @@ export const worldSchema = z
           detailLine: z
             .strictObject({ from: location, to: location, radius: bounded(limits.lineRadius) })
             .optional(),
+          biome: z.enum(['grassland', 'sandstone']).optional(),
+          trail: z
+            .strictObject({
+              points: z.array(location).min(2).max(32),
+              width: bounded(limits.trailWidth),
+              depth: bounded(limits.trailDepth),
+            })
+            .optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
           channelDepth: n.min(0).max(40),
           ridgeDetail: bounded(limits.ridgeDetail).optional(),
           incision: bounded(limits.incision).optional(),
+          jointing: bounded(limits.jointing).optional(),
           dunes: z
             .strictObject({
               height: bounded(limits.duneHeight),
@@ -163,7 +172,7 @@ export const worldSchema = z
       .array(
         z.strictObject({
           id,
-          family: z.enum(['sedge', 'cotton']),
+          family: z.enum(['sedge', 'cotton', 'fescue']),
           center: z.tuple([n.min(-16000).max(16000), n.min(-16000).max(16000)]),
           radius: bounded(limits.radius),
           count: bounded(limits.clumps),
@@ -209,6 +218,7 @@ export const worldSchema = z
           reflections: z.boolean().optional(),
         })
         .optional(),
+      rockDetail: z.enum(['compact', 'full']).optional(),
       bloom: bounded(limits.bloom).default(0),
       terrainCells: bounded(limits.terrainCells).default(384),
       exposure: bounded(limits.exposure),
@@ -229,6 +239,37 @@ export const worldSchema = z
         path: ['terrain', 'elevation', 'detailSites'],
         message: '정밀 지점은 적응형 지형에서 설정하세요.',
       })
+    const trail = terrain?.trail
+    if (trail) {
+      if (!terrain.biome)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['terrain', 'elevation', 'biome'],
+          message: '길을 그리려면 초지 또는 사암 지표를 선택하세요.',
+        })
+      const points = trail.points
+      const path = ['terrain', 'elevation', 'trail', 'points']
+      for (let i = 1; i < points.length; i++) {
+        const [x, z] = points[i]
+        const [u, v] = points[i - 1]
+        if (Math.hypot(x - u, z - v) < 0.25)
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, i],
+            message: '이웃한 길의 점을 25 cm 이상 띄워 주세요.',
+          })
+      }
+      const span = (axis: number) => {
+        const values = points.map((p) => p[axis])
+        return Math.max(...values) - Math.min(...values)
+      }
+      if (Math.max(span(0), span(1)) > Math.min(1024, 320 * trail.width))
+        ctx.addIssue({
+          code: 'custom',
+          path,
+          message: '길을 한 변 1,024 m 이내, 길 폭의 320배 이내에 놓아 주세요.',
+        })
+    }
     const line = terrain?.detailLine
     if (line) {
       if (terrain.sampling !== 'adaptive')

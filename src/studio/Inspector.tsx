@@ -130,11 +130,27 @@ function Passes({ s }: { s: Studio }) {
     <section>
       <details className="passes">
         <summary>렌더 패스</summary>
-        {w.terrain.profile === 'tundra' && row('volume', '입체 구름과 구름 그림자')}
+        {w.terrain.profile === 'tundra' && row('volume', '체적 구름 (끄면 얇은 구름층)')}
         {row('atmosphere', '고도와 거리 안개')}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
         {w.water && row('reflections', '수면 반사')}
+        {w.terrain.profile === 'tundra' && !!w.rocks?.length && (
+          <label className="pass">
+            바위 형상 단순화
+            <input
+              type="checkbox"
+              aria-label="바위 형상 단순화"
+              checked={w.render.rockDetail === 'compact'}
+              onChange={(e) => {
+                const compact = e.currentTarget.checked
+                s.change((next) => {
+                  next.render.rockDetail = compact ? 'compact' : 'full'
+                })
+              }}
+            />
+          </label>
+        )}
         <p>선택은 월드에 저장됩니다. 같은 프레임에서 켜고 끄며 비용과 화면을 비교하세요.</p>
       </details>
     </section>
@@ -195,7 +211,7 @@ function Environment({ s }: { s: Studio }) {
         </h3>
         <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
-        {w.terrain.profile === 'tundra' && w.render.passes?.volume !== false && (
+        {w.terrain.profile === 'tundra' && (
           <Slider
             name="구름 밑면 높이"
             value={e.cloudBase ?? defaultCloudBase}
@@ -205,33 +221,31 @@ function Environment({ s }: { s: Studio }) {
           />
         )}
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
-        {w.terrain.profile === 'tundra' &&
-          w.render.passes?.volume !== false &&
-          w.render.passes?.atmosphere !== false && (
-            <>
-              <Slider
-                name="안개층 고도"
-                unit=" m"
-                value={bank.height}
-                range={limits.mistHeight}
-                set={mist('height')}
-              />
-              <Slider
-                name="안개층 반폭"
-                unit=" m"
-                value={bank.radius}
-                range={limits.mistRadius}
-                set={mist('radius')}
-              />
-              <Slider
-                name="안개 소멸 계수"
-                unit=" km⁻¹"
-                value={bank.density}
-                range={limits.mistDensity}
-                set={mist('density')}
-              />
-            </>
-          )}
+        {w.terrain.profile === 'tundra' && w.render.passes?.atmosphere !== false && (
+          <>
+            <Slider
+              name="안개층 고도"
+              unit=" m"
+              value={bank.height}
+              range={limits.mistHeight}
+              set={mist('height')}
+            />
+            <Slider
+              name="안개층 반폭"
+              unit=" m"
+              value={bank.radius}
+              range={limits.mistRadius}
+              set={mist('radius')}
+            />
+            <Slider
+              name="안개 소멸 계수"
+              unit=" km⁻¹"
+              value={bank.density}
+              range={limits.mistDensity}
+              set={mist('density')}
+            />
+          </>
+        )}
       </section>
       {w.terrain.profile === 'tundra' && w.water && (
         <section>
@@ -364,9 +378,14 @@ function Environment({ s }: { s: Studio }) {
           <select
             aria-label="품질 설정"
             value={preset}
-            onChange={(ev) => s.setQuality(ev.target.value === 'draft' ? 'draft' : 'full')}
+            onChange={(ev) =>
+              s.setQuality(
+                ev.target.value === 'draft' || ev.target.value === 'balanced' ? ev.target.value : 'full',
+              )
+            }
           >
             <option value="draft">초안 · 0.5×</option>
+            <option value="balanced">균형 · 0.75×</option>
             <option value="full">표준 · 1×</option>
             {preset === 'custom' && (
               <option value="custom" disabled>
@@ -491,7 +510,9 @@ function Generation({ s }: { s: Studio }) {
                     : 'family' in f
                       ? f.family === 'sedge'
                         ? '사초'
-                        : '황새풀'
+                        : f.family === 'fescue'
+                          ? '들풀'
+                          : '황새풀'
                       : '바위'}{' '}
                   · {f.id}
                 </option>
@@ -641,6 +662,41 @@ function Generation({ s }: { s: Studio }) {
             }
           />
         )}
+        {w.terrain.elevation && (
+          <Numeric
+            name="암벽 절리"
+            value={w.terrain.elevation.jointing ?? 0}
+            range={limits.jointing}
+            set={(v) =>
+              s.change(
+                (w) => {
+                  w.terrain.elevation!.jointing = v
+                },
+                'terrain.elevation.jointing',
+                true,
+              )
+            }
+          />
+        )}
+        {w.terrain.elevation?.trail &&
+          (['width', 'depth'] as const).map((key) => (
+            <Numeric
+              key={key}
+              name={key === 'width' ? '길 폭' : '길 깊이'}
+              value={w.terrain.elevation!.trail![key]}
+              range={key === 'width' ? limits.trailWidth : limits.trailDepth}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.elevation!.trail![key] = v
+                  },
+                  'terrain.elevation.trail.' + key,
+                  true,
+                )
+              }
+            />
+          ))}
         {w.terrain.elevation?.dunes && (
           <Numeric
             name="사구 높이"

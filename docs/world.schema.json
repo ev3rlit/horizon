@@ -136,6 +136,57 @@
               ],
               "additionalProperties": false
             },
+            "biome": {
+              "type": "string",
+              "enum": [
+                "grassland",
+                "sandstone"
+              ]
+            },
+            "trail": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "minItems": 2,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -14500,
+                        "maximum": 14500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -14500,
+                        "maximum": 14500
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 16
+                },
+                "depth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.45
+                }
+              },
+              "required": [
+                "points",
+                "width",
+                "depth"
+              ],
+              "additionalProperties": false
+            },
             "datum": {
               "type": "number",
               "minimum": -1024,
@@ -178,6 +229,11 @@
               "type": "number",
               "minimum": 0,
               "maximum": 60
+            },
+            "jointing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
             },
             "dunes": {
               "type": "object",
@@ -748,7 +804,8 @@
             "type": "string",
             "enum": [
               "sedge",
-              "cotton"
+              "cotton",
+              "fescue"
             ]
           },
           "center": {
@@ -1046,6 +1103,13 @@
             }
           },
           "additionalProperties": false
+        },
+        "rockDetail": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "full"
+          ]
         },
         "bloom": {
           "default": 0,

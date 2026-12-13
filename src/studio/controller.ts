@@ -327,7 +327,7 @@ export class Studio extends Viewport {
       this.toast(direction === 'undo' ? '실행 취소' : '다시 실행')
     }
   }
-  setQuality(mode: 'draft' | 'full') {
+  setQuality(mode: Parameters<typeof quality>[1]) {
     this.change((w) => {
       w.render = quality(w, mode).render
     })

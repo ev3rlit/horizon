@@ -20,65 +20,11 @@ import {
 } from 'three/tsl'
 import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
-import lava from '../../assets/tundra/lava.jpg?url'
-import stone from '../../assets/tundra/stone.jpg?url'
-import lichen from '../../assets/tundra/lichen.jpg?url'
-import sandMap from '../../assets/tundra/sand.jpg?url'
-import shingle from '../../assets/tundra/shingle.jpg?url'
+import { surfaces, plane, strata } from './terrain-maps'
+import { rangeGround, pathPaint } from './ranges'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
-
-function surfaces(coastal: boolean) {
-  const loader = new T.TextureLoader()
-  const loads: Promise<void>[] = []
-  function load(url: string) {
-    let map!: T.Texture
-    loads.push(
-      new Promise<void>((resolve, reject) => {
-        map = loader.load(
-          url,
-          () => resolve(),
-          undefined,
-          () => reject(new Error('표면 자료를 열 수 없습니다. ' + url)),
-        )
-        map.wrapS = map.wrapT = T.RepeatWrapping
-        map.anisotropy = 4
-        map.colorSpace = T.NoColorSpace
-      }),
-    )
-    return map
-  }
-  const tiles = {
-    stone: load(stone),
-    lichen: load(lichen),
-    lava: load(lava),
-    sediment: load(coastal ? sandMap : shingle),
-  }
-  return {
-    ...tiles,
-    ready: Promise.all(loads).then(() => {}),
-    dispose: () => Object.values(tiles).forEach((t) => t.dispose()),
-  }
-}
-
-// Each packed sample has a linear tangent-plane slope in RG and the
-// square root of relative luminance in B. Accumulate gradients, not normals.
-function strata(map: T.Texture, p: V3, weights: V3) {
-  const side = texture(map, p.zy)
-  const cap = texture(map, vec2(p.x, p.z.negate()))
-  const face = texture(map, p.xy)
-  const gradient = vec3(0, side.g.sub(0.5), side.r.sub(0.5))
-    .mul(weights.x)
-    .add(vec3(cap.r.sub(0.5), 0, cap.g.oneMinus().sub(0.5)).mul(weights.y))
-    .add(vec3(face.r.sub(0.5), face.g.sub(0.5), 0).mul(weights.z))
-  const value = dot(vec3(side.b, cap.b, face.b), weights)
-  return { gradient, value }
-}
-function plane(map: T.Texture, p: V3) {
-  const tile = texture(map, vec2(p.x, p.z.negate()))
-  return { gradient: vec3(tile.r.sub(0.5), 0, tile.g.oneMinus().sub(0.5)), value: tile.b }
-}
 
 export function tundra(
   world: World,
@@ -90,7 +36,8 @@ export function tundra(
   palette: PigmentNodes,
 ) {
   const t = world.terrain
-  const maps = surfaces(!!t.elevation?.dunes)
+  const maps = surfaces(!!t.elevation?.dunes, t.elevation?.biome)
+  const path = t.elevation?.trail && pathPaint(t.elevation.trail, p)
   const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
   const snowLine = uniform(t.snowLine),
     snowDrift = uniform(t.snowDrift ?? 0),
@@ -110,6 +57,26 @@ export function tundra(
     ? p.xz.add(vec2(p.y.mul(0.09), p.y.mul(-0.19)))
     : p.xz.add(vec2(p.y.mul(0.41), p.y.mul(0.83)))
   function ground(boulder: boolean) {
+    if (t.elevation?.biome)
+      return rangeGround({
+        world,
+        boulder,
+        p,
+        ray,
+        sun,
+        irradiance,
+        maps,
+        noise,
+        palette,
+        bedding,
+        mineralAmount,
+        cover,
+        wetness,
+        snowLine,
+        snowDrift,
+        ao: contacts.ao,
+        trail: path?.mask,
+      })
     const n = normalWorld
     const power = n.mul(n).mul(n).mul(n)
     const weights = power.div(dot(power, vec3(1)).max(0.0001))
@@ -308,6 +275,11 @@ export function tundra(
       porous = sand.mul(dry)
       tint = mix(tint, palette.sand.mul(powder).mul(contact), sand)
     }
+    if (path && !boulder) {
+      const worn = smoothstep(0.56, 0.81, path.mask.add(fleck.r.sub(0.5).mul(0.27)))
+      tint = mix(tint, palette.rock.mul(gravel.value.mul(2.74)).mul(contact), worn)
+      grad = mix(grad, gravel.gradient.mul(1.5), worn)
+    }
     const normal = normalize(n.add(grad.sub(n.mul(dot(grad, n)))))
     const bounce = sky.mul(0.45).add(panorama.mul(n.y.mul(0.34).add(0.5)))
     const sunlit = solar.mul(irradiance).mul(3.5)
@@ -325,6 +297,7 @@ export function tundra(
     ready: maps.ready,
     setContacts: contacts.set,
     dispose() {
+      path?.dispose()
       maps.dispose()
       contacts.dispose()
     },

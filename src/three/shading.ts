@@ -1,4 +1,5 @@
 import { highlandWeather } from './weather'
+import { layeredWeather } from './layered'
 import { tundra } from './tundra'
 import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
@@ -75,9 +76,24 @@ export function shading(
     : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather =
-    world.terrain.profile === 'tundra' && passes?.volume !== false
-      ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
-      : undefined
+    world.terrain.profile !== 'tundra'
+      ? undefined
+      : passes?.volume === false
+        ? layeredWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze)
+        : highlandWeather(
+            world,
+            noise,
+            absoluteEye,
+            p,
+            ray,
+            distance,
+            sun,
+            mu,
+            wind,
+            clouds,
+            haze,
+            origin,
+          )
   const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
   const tundraLayer =
     world.terrain.profile === 'tundra'
@@ -206,7 +222,7 @@ export function shading(
     const backlight = pow(mu, 6).mul(0.35)
     const transmission = normalWorld.dot(sun).abs().mul(0.39).add(0.43).add(backlight)
     const ambient = horizon.mul(0.56).add(sky.mul(0.57))
-    const lit = albedo.mul(
+    let lit = albedo.mul(
       ambient.add(
         solar
           .mul(illumination)
@@ -214,6 +230,23 @@ export function shading(
           .mul(coastal ? 1.65 : 2.18),
       ),
     )
+    const biome = world.terrain.elevation?.biome
+    if (biome) {
+      const desert = biome === 'sandstone'
+      const amber = color(desert ? '#ac8452' : '#b4a96d')
+      const variation = blade.x.mul(0.31).add(patch.r.mul(0.69))
+      const pigment = mix(
+        palette.high,
+        amber,
+        smoothstep(0.32, 0.89, variation).mul(desert ? 0.91 : 0.38),
+      )
+      const body = mix(pigment.mul(top.mul(1.09).add(0.12)), color('#dbd9bc'), pale)
+      const forward = pow(mu, 4).mul(top).mul(0.51)
+      const wrap = normalWorld.dot(sun).abs().mul(0.28).add(sun.y.mul(0.58)).add(0.21)
+      const ambient = sky.mul(0.99).add(horizon.mul(0.23))
+      const directed = solar.mul(wrap.add(forward)).mul(illumination).mul(2.72)
+      lit = body.mul(ambient.add(directed))
+    }
     const tint =
       passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
     const m = material(tint)

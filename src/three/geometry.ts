@@ -57,9 +57,11 @@ export function geometry(
   const rocks = !world.rocks?.length
     ? []
     : world.terrain.profile === 'tundra'
-      ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
+      ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i, world.render.rockDetail === 'compact'))
       : [rockGeometry()]
-  const flora = world.meadows?.length ? { sedge: stems('sedge'), cotton: stems('cotton') } : undefined
+  const flora = world.meadows?.length
+    ? { sedge: stems('sedge'), cotton: stems('cotton'), fescue: stems('fescue') }
+    : undefined
   const finishes = {
     leaves: flora ? materials.leaves() : undefined,
     land: materials.land(),
@@ -120,7 +122,7 @@ export function geometry(
   function plantGroups(data: Geometry['plants']) {
     if (!flora || !finishes.leaves) return []
     const batches: LeafBatch[] = []
-    for (const family of ['sedge', 'cotton'] as const) {
+    for (const family of ['sedge', 'cotton', 'fescue'] as const) {
       const values = data.filter((t) => t.family === family)
       for (const group of partition(values, grassLimit))
         batches.push(batch(leafBatch(group, finishes.leaves, flora[family]), group))
@@ -195,6 +197,7 @@ export function geometry(
       cube.dispose()
       flora?.sedge.dispose()
       flora?.cotton.dispose()
+      flora?.fescue.dispose()
       rocks.forEach((g) => g.dispose())
       current = undefined
       data = undefined

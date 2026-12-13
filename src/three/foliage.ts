@@ -13,7 +13,7 @@ export function stems(family: Tuft['family']) {
     uv.push(tone, bend)
     return positions.length / 3 - 1
   }
-  const count = family === 'sedge' ? 18 : 11
+  const count = family === 'sedge' ? 18 : family === 'fescue' ? 13 : 11
   for (let i = 0; i < count; i++) {
     const rnd = (n: number) => hash(i, n, 91)
     const a = 2.39996 * i
@@ -29,6 +29,16 @@ export function stems(family: Tuft['family']) {
     const bow = blossom ? 0.08 : 0.04 + 0.43 * rnd(6)
     const root = positions.length / 3
     const tone = 0.05 + 0.9 * rnd(1)
+    if (family === 'fescue') {
+      // A compact tuft. Narrow radiating blades with different lean,
+      // root width and height still show parallax at grazing angles.
+      const w = 0.032 + rnd(5) * 0.032
+      for (const s of [-1, 1])
+        vertex(ox * radius + s * w * dx, -height * 0.22, oz * radius + s * w * dz, tone, 0)
+      vertex(ox * (radius + bow * 0.76), height, oz * (radius + bow * 0.76), tone, 1)
+      indices.push(root, root + 1, root + 2)
+      continue
+    }
     for (const t of [-0.17, 0.52, 1]) {
       const w = width * (1 - Math.max(0, t) * 0.66)
       const x = ox * (radius + bow * t * t),

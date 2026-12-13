@@ -78,4 +78,9 @@ for (const [name, entry] of Object.entries(manifest)) {
     'https://polyhaven.com/a/' + id,
   )
 }
+credits.push(
+  '',
+  'Astra Engine · 절차적으로 생성한 표면 자료',
+  'fluting.jpg · scripts/fluting.mjs · 암벽의 골, 균열과 퇴적층',
+)
 await writeFile(root + 'NOTICE.txt', credits.join('\n') + '\n')

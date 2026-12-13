@@ -38,6 +38,8 @@ export function materialKey(world: World) {
   return JSON.stringify([
     profile,
     world.terrain.elevation?.focus,
+    world.terrain.elevation?.biome,
+    world.terrain.elevation?.trail,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
     profile === 'tundra' ? null : snowLine,
@@ -53,5 +55,6 @@ export function materialKey(world: World) {
     !!world.rocks?.length,
     !!world.meadows?.length,
     world.render.passes,
+    world.render.rockDetail,
   ])
 }

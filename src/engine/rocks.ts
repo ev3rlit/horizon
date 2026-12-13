@@ -1,4 +1,5 @@
 import { adaptiveHeight, type Ground } from './adaptive.js'
+import { trailField } from './trail.js'
 import type { World, Vec3 } from './world.js'
 import { hash, noise } from './terrain.js'
 import { mix } from './time.js'
@@ -63,6 +64,8 @@ export function terrainProbe(mesh: Ground, x: number, z: number) {
 }
 export function scatter(world: World, terrain: Ground) {
   const stones: Boulder[] = []
+  const line = world.terrain.elevation?.trail
+  const trail = line && trailField(line)
   const tundra = world.terrain.profile === 'tundra'
   for (const field of world.rocks ?? []) {
     let salt = world.seed
@@ -76,6 +79,10 @@ export function scatter(world: World, terrain: Ground) {
       if (Math.max(Math.abs(x), Math.abs(z)) > 16000) continue
       const y = surfaceAt(terrain, x, z)
       const width = mix(field.size[0], field.size[1], r(2) ** 3.7)
+      if (trail) {
+        const room = trail.width * 0.48 + width * 0.69
+        if (trail.distance(x, z, room) < room) continue
+      }
       if (tundra) {
         const scale = 5 * field.size[1]
         const grouping =

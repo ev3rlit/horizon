@@ -13,6 +13,7 @@ export function rasterSize(width: number, height: number, scale: number, maximum
 // Keep it in the generation controls. Preview changes must retain every pose.
 const presets = {
   draft: { bloom: 0, resolution: 0.5 },
+  balanced: { bloom: 0, resolution: 0.75 },
   full: { bloom: 0.18, resolution: 1 },
 } as const
 
@@ -20,7 +21,7 @@ export function quality(world: World, mode: keyof typeof presets) {
   return { ...world, render: { ...world.render, ...presets[mode] } }
 }
 export function qualityMode({ resolution, bloom }: World['render']) {
-  for (const mode of ['draft', 'full'] as const) {
+  for (const mode of ['draft', 'balanced', 'full'] as const) {
     if (resolution === presets[mode].resolution && bloom === presets[mode].bloom) return mode
   }
   return 'custom'

@@ -37,8 +37,18 @@ export function rockBatch(stones: Boulder[], material: T.Material, rock: T.Buffe
 
 // Weld the duplicated triangle corners only after all flat fractures and
 // weathering are applied. Averaging the face normals rounds their silhouette.
-export function basaltGeometry(variant: number) {
-  const detail = variant === 0 ? 1 : variant < 3 ? 2 : 4
+export function basaltGeometry(variant: number, compact = false) {
+  const detail = compact
+    ? variant === 0
+      ? 0
+      : variant < 3
+        ? 1
+        : 2
+    : variant === 0
+      ? 1
+      : variant < 3
+        ? 2
+        : 4
   const base = new T.IcosahedronGeometry(0.5, detail)
   base.deleteAttribute('uv')
   base.deleteAttribute('normal')
