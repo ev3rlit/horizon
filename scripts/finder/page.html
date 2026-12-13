@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'FINDER_SCRIPT'; base-uri 'none'; form-action 'none'"
+    />
+    <title>사진으로 구도 찾기 · Astra Engine</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-open" viewBox="0 0 24 24">
+        <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M3 6h5l2-3h4l2 3h5v14H3Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="i-split" viewBox="0 0 24 24">
+        <path d="M12 2v20M9 5H3v14h6M15 19h6V5h-6M6 10v4m12-4v4" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" /></symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg class="peak" viewBox="0 0 42 30" aria-hidden="true">
+          <path d="M2 27 16 4l8 13 5-8 11 18H2Zm15 0 7-10M9 16h14" />
+        </svg>
+        <strong>ASTRA</strong><span>ENGINE</span>
+      </div>
+      <h1>사진으로 구도 찾기</h1>
+      <div class="end">
+        <button id="about">사용법과 출처</button>
+        <button id="import">
+          <svg><use href="#i-plus" /></svg>내 사진 열기
+        </button>
+        <input type="file" id="local" hidden accept="image/jpeg,image/png,image/webp" />
+      </div>
+    </header>
+    <main>
+      <aside aria-label="현장 사진 목록">
+        <div class="row">
+          <h2>현장 사진</h2>
+          <span class="key" id="count"></span>
+        </div>
+        <select id="group" aria-label="사진 주제"></select>
+        <div class="thumbs" id="thumbs"></div>
+        <div id="lesson">
+          <p id="observe"></p>
+          <p id="method"></p>
+        </div>
+      </aside>
+      <section class="work" aria-label="사진과 렌더링 비교">
+        <output role="alert" id="warning" hidden></output>
+        <div class="pair">
+          <article>
+            <div class="row">
+              <div class="tag">
+                <svg><use href="#i-camera" /></svg>참고 사진
+              </div>
+              <span id="photoId" class="key"></span>
+            </div>
+            <button class="shot" id="photo" aria-label="원래 사진 전체 보기">
+              <img id="ref" alt="선택한 현장 사진" />
+              <span
+                ><svg><use href="#i-open" /></svg>원본 보기</span
+              >
+            </button>
+            <div class="caption">
+              <h3 id="theme"></h3>
+              <div class="small" id="credit"></div>
+            </div>
+            <label class="adjust" id="window"
+              ><span id="axis">위</span
+              ><input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                id="offset"
+                aria-label="사진에서 비교 범위 이동"
+              /><span id="far">아래</span></label
+            >
+          </article>
+          <article>
+            <div class="row">
+              <div class="tag live"><span class="dot"></span>엔진 시점</div>
+              <span class="key" id="location"></span>
+            </div>
+            <button id="reveal" class="shot" aria-label="크게 겹쳐 비교하기">
+              <img id="view" alt="선택한 엔진 시점" />
+              <span
+                ><svg><use href="#i-split" /></svg>겹쳐 보기</span
+              >
+            </button>
+            <div class="caption">
+              <h3 id="scene"></h3>
+              <div id="lens" class="small"></div>
+            </div>
+            <div class="actions">
+              <button class="primary" id="save">
+                <svg><use href="#i-down" /></svg>월드 JSON 저장
+              </button>
+              <button id="run">실행 방법</button>
+            </div>
+          </article>
+        </div>
+        <section class="results" aria-labelledby="results-title">
+          <div class="filters">
+            <div class="browse">
+              <h2 id="results-title">구도 후보</h2>
+              <button id="back" aria-label="이전 후보" disabled>‹</button>
+              <span id="found" class="small" aria-live="polite"></span>
+              <button id="next" aria-label="다음 후보" disabled>›</button>
+            </div>
+            <select id="type" aria-label="시점 종류"></select>
+            <label class="blend"
+              >명암 배치<input
+                type="range"
+                id="blend"
+                min="0"
+                max="100"
+                value="40"
+                aria-label="색 비중"
+              /><span>색 <output id="weight" for="blend">40%</output></span></label
+            >
+          </div>
+          <div id="hits"></div>
+          <div class="meta">
+            <span id="rank" aria-live="polite"></span><button id="why">어떻게 고르나요?</button>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <span id="version"></span><span>사진은 이 창 안에서만 읽습니다.</span
+      ><span>구도 2.4 ∶ 1 &nbsp; / &nbsp; 시간 24 Hz</span>
+    </footer>
+    <dialog id="large">
+      <div class="row">
+        <h2 id="largeTitle"></h2>
+        <form method="dialog"><button>닫기</button></form>
+      </div>
+      <div id="source"><img alt="전체 구도" /></div>
+      <div id="wipe">
+        <img alt="엔진의 지형" />
+        <img alt="현장 사진" />
+        <div class="divider"></div>
+        <input type="range" aria-label="두 구도 사이의 경계선" value="50" min="0" max="100" />
+        <span class="l">사진</span><span class="r">Astra</span>
+      </div>
+      <p class="small" id="hint"></p>
+    </dialog>
+    <dialog id="launcher">
+      <div class="row">
+        <h2>엔진에서 시점 열기</h2>
+        <form method="dialog"><button>닫기</button></form>
+      </div>
+      <p>
+        <b id="file"></b>을 프로젝트 루트에 저장한 뒤 아래 명령 중 하나를 실행하세요. 처음이면
+        <code>npm ci</code>와 <code>npm run build</code>가 필요합니다.
+      </p>
+      <h3>Studio</h3>
+      <code class="command" id="studio"></code>
+      <h3>Player</h3>
+      <code class="command" id="player"></code>
+      <p id="directions"></p>
+      <button class="primary" id="again">
+        <svg><use href="#i-down" /></svg>월드 JSON 저장
+      </button>
+    </dialog>
+    <dialog id="help">
+      <div class="row">
+        <h2>사진으로 구도 찾기</h2>
+        <form method="dialog"><button>닫기</button></form>
+      </div>
+      <p>
+        사진을 고르고 슬라이더로 비교할 범위를 옮겨 보세요. 엔진 시점을 누르면 사진과 겹쳐 볼 수
+        있습니다. 아래 후보에서 원하는 구도를 고른 뒤 월드 JSON을 저장하세요.
+      </p>
+      <h3>어떻게 고르나요?</h3>
+      <p>
+        2.4 대 1 화면을 24×10칸으로 나누고, 칸마다 빛의 양을 평균해 Oklab으로 옮깁니다. 정규화한 밝기의
+        배치와 변화 방향, 밝기와 색의 절대 차이를 비교합니다. 색 비중을 왼쪽 끝으로 낮추면 명암 배치만
+        고려합니다.
+      </p>
+      <p>
+        비교 거리는 작을수록 가깝습니다. 첫 다섯 후보에서는 같은 산책길과 10초 미만의 인접한 비행 시점을
+        뒤로 보냅니다. 첫 후보는 거리 최솟값입니다. 화살표로 나머지 시점도 거리순으로 볼 수 있습니다.
+        물체나 장소를 식별하는 기능은 없습니다. 예를 들어 폭포 사진은 물줄기와 비슷하게 밝은 설산에
+        연결될 수 있습니다.
+      </p>
+      <h3>내 사진</h3>
+      <p>
+        JPEG, PNG, WebP 한 장을 이 기기에서 처리합니다. 투명한 부분은 어두운 배경과 합칩니다. 사진을
+        전송하거나 월드에 넣지 않습니다. 창을 닫으면 내 사진은 다시 선택해야 합니다.
+      </p>
+      <h3>사진과 지형의 출처</h3>
+      <p>
+        현장 사진은 Wikimedia Commons의 960px JPEG입니다. 원본 파일을 그대로 담았고 뷰포트 안에서 비교할
+        범위만 표시합니다. 저작자와 이용 조건은 사진별로 표시합니다. 원본 링크와 아래의 외부 문서에는
+        인터넷이 필요합니다.
+      </p>
+      <a href="https://bottosson.github.io/posts/oklab/" rel="noreferrer" target="_blank"
+        >Oklab 변환 · Björn Ottosson</a
+      >
+      <pre id="notices"></pre>
+    </dialog>
+    <noscript>이 파일을 자바스크립트가 허용된 로컬 브라우저에서 여세요.</noscript>
+    <script type="application/json" id="catalog">
+      /*DATA*/
+    </script>
+    <script type="module">
+      /*CODE*/
+    </script>
+  </body>
+</html>

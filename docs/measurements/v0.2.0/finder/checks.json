@@ -1,0 +1,1802 @@
+{
+  "html": "7fbcfd1fb9d4399ee97ec59393d839f0a8b0090fc14782d2cb0c7d22915a04b0",
+  "browser": "156.0.8078.79",
+  "sizes": [
+    {
+      "width": 320,
+      "height": 851,
+      "w": 320,
+      "h": 1150,
+      "left": 0,
+      "right": 320,
+      "overflow": []
+    },
+    {
+      "width": 375,
+      "height": 851,
+      "w": 375,
+      "h": 1146,
+      "left": 0,
+      "right": 375,
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 851,
+      "w": 390,
+      "h": 1159,
+      "left": 0,
+      "right": 390,
+      "overflow": []
+    },
+    {
+      "width": 480,
+      "height": 851,
+      "w": 480,
+      "h": 1234,
+      "left": 0,
+      "right": 480,
+      "overflow": []
+    },
+    {
+      "width": 490,
+      "height": 851,
+      "w": 490,
+      "h": 1242,
+      "left": 0,
+      "right": 490,
+      "overflow": []
+    },
+    {
+      "width": 491,
+      "height": 851,
+      "w": 491,
+      "h": 1208,
+      "left": 0,
+      "right": 491,
+      "overflow": []
+    },
+    {
+      "width": 600,
+      "height": 851,
+      "w": 600,
+      "h": 1299,
+      "left": 0,
+      "right": 600,
+      "overflow": []
+    },
+    {
+      "width": 630,
+      "height": 851,
+      "w": 630,
+      "h": 1324,
+      "left": 0,
+      "right": 630,
+      "overflow": []
+    },
+    {
+      "width": 631,
+      "height": 851,
+      "w": 631,
+      "h": 782,
+      "left": 0,
+      "right": 631,
+      "overflow": []
+    },
+    {
+      "width": 720,
+      "height": 851,
+      "w": 720,
+      "h": 800,
+      "left": 0,
+      "right": 720,
+      "overflow": []
+    },
+    {
+      "width": 820,
+      "height": 851,
+      "w": 820,
+      "h": 826,
+      "left": 0,
+      "right": 820,
+      "overflow": []
+    },
+    {
+      "width": 970,
+      "height": 851,
+      "w": 970,
+      "h": 870,
+      "left": 0,
+      "right": 970,
+      "overflow": []
+    },
+    {
+      "width": 971,
+      "height": 851,
+      "w": 971,
+      "h": 777,
+      "left": 0,
+      "right": 971,
+      "overflow": []
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "w": 1024,
+      "h": 777,
+      "left": 0,
+      "right": 1024,
+      "overflow": []
+    },
+    {
+      "width": 1180,
+      "height": 900,
+      "w": 1180,
+      "h": 796,
+      "left": 0,
+      "right": 1180,
+      "overflow": []
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "w": 1280,
+      "h": 818,
+      "left": 0,
+      "right": 1280,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "w": 1440,
+      "h": 864,
+      "left": 0,
+      "right": 1440,
+      "overflow": []
+    },
+    {
+      "width": 1920,
+      "height": 900,
+      "w": 1920,
+      "h": 938,
+      "left": 50,
+      "right": 1870,
+      "overflow": []
+    }
+  ],
+  "samples": [
+    {
+      "reason": "dialog",
+      "serial": "lava-01",
+      "name": "Astra-lava-01-w07-03.json",
+      "hash": "408c1076994330445855011129cba023e004b7d5018b8291ab557ee7382f9ef4",
+      "key": "w07-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "alternate",
+      "serial": "lava-01",
+      "name": "Astra-lava-01-w09-01.json",
+      "hash": "925e437f2b4f1e4d8d47fb3106f74e571ce06e2407a36ec860667ec5f2b26dc0",
+      "key": "w09-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "dialog",
+      "serial": "shore-05",
+      "name": "Astra-shore-05-v02-09.json",
+      "hash": "9d394ac9e4a21142cf35236b4766c2f9fa63cdb880f729b383ab4a517b63c6e3",
+      "key": "v02-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "alternate",
+      "serial": "shore-05",
+      "name": "Astra-shore-05-v02-01.json",
+      "hash": "509371c8d9b41bab83ac5b0add93ab33589f34a594235847fde7fc1537c34497",
+      "key": "v02-01",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "dialog",
+      "serial": "glacier-04",
+      "name": "Astra-glacier-04-f10-15.json",
+      "hash": "804d6f162451fa2ea71c72eef52074ee487b32d5573bdb1db8bf18870af82787",
+      "key": "f10-15",
+      "frame": 672,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "alternate",
+      "serial": "glacier-04",
+      "name": "Astra-glacier-04-f10-23.json",
+      "hash": "5f307cbf3139363e0e2ecc484fd67496e542b8c214dae487078e430350478df6",
+      "key": "f10-23",
+      "frame": 1056,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "local",
+      "name": "Astra-photo-v02-02.json",
+      "hash": "83917eb36a0e9b571132376687b97d9a0808af58fd584eb2bd921e46c4b45658",
+      "key": "v02-02",
+      "frame": 312,
+      "type": "vista",
+      "region": "Stokksnes"
+    }
+  ],
+  "exports": [
+    {
+      "reason": "catalogue",
+      "serial": "lava-01",
+      "name": "Astra-lava-01-w07-03.json",
+      "hash": "408c1076994330445855011129cba023e004b7d5018b8291ab557ee7382f9ef4",
+      "key": "w07-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-02",
+      "name": "Astra-lava-02-v03-10.json",
+      "hash": "1b5e3d6596b017bbd5ef6893757bc12da0233c91f95bdebb22d710cc1d3dc881",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-03",
+      "name": "Astra-lava-03-v03-11.json",
+      "hash": "290726ccd8be4d6afe3cc5e556eb953c4fb26173e302aadc0c024325caa1a4d7",
+      "key": "v03-11",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-04",
+      "name": "Astra-lava-04-v01-08.json",
+      "hash": "3c9b5d28685e9217f26faa1dcfad1e7267bf348c3fe58120c2ba03f45577a1b7",
+      "key": "v01-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-05",
+      "name": "Astra-lava-05-v03-08.json",
+      "hash": "d22af29ae5d5f5775e888ba72d8162713d656b3f6a9b63fef473d0b2a3badd98",
+      "key": "v03-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-06",
+      "name": "Astra-lava-06-v03-08.json",
+      "hash": "365f11d709427759fc85cb3dfaf9c340d43f3bf7270fa44b0bbd810ee129deb0",
+      "key": "v03-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-07",
+      "name": "Astra-lava-07-f10-27.json",
+      "hash": "f8263c0d55174a99bb6066ac52506baa80f5a7f0ab0ef583b311643bb21554d0",
+      "key": "f10-27",
+      "frame": 1248,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-08",
+      "name": "Astra-lava-08-v02-06.json",
+      "hash": "440b09146ee6f3beb3efcd4ecebcc10be8896dc5d9c8ca588d705f6278f81d0e",
+      "key": "v02-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-09",
+      "name": "Astra-lava-09-v01-07.json",
+      "hash": "06cc537f021b4aa5bd554f3eb2f84eb7f2c82b7a494b82f6c576e611ea00fffc",
+      "key": "v01-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-10",
+      "name": "Astra-lava-10-f10-38.json",
+      "hash": "6c9b16965f2088980a7b597aa831904415faf612ee72bd132ac77d478a493c47",
+      "key": "f10-38",
+      "frame": 1776,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-11",
+      "name": "Astra-lava-11-w07-01.json",
+      "hash": "a526ee42ff260c90b21b887344576f6dac09f7d1f294bcf4d1236454fc44eb2d",
+      "key": "w07-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "lava-12",
+      "name": "Astra-lava-12-f10-45.json",
+      "hash": "012ce4628e7b2c6335f2ca3a0c004641c6ca179786ca8c4f750eaf21903a2c20",
+      "key": "f10-45",
+      "frame": 2112,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-01",
+      "name": "Astra-river-01-v02-08.json",
+      "hash": "ac1a1bac28090233005bd6584b47c5c8c2a42dd3924fd64346bafa307f95e0e9",
+      "key": "v02-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-02",
+      "name": "Astra-river-02-f10-28.json",
+      "hash": "da26f93a395cbb6dcf92def6953c534ac24d6f900241e6f8fd2d2ac673ce5704",
+      "key": "f10-28",
+      "frame": 1296,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-03",
+      "name": "Astra-river-03-f10-50.json",
+      "hash": "8e294255816285f42ac2466fc7a5dde75a39e63db754126c56feb52a92d5dce2",
+      "key": "f10-50",
+      "frame": 2352,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-04",
+      "name": "Astra-river-04-v01-02.json",
+      "hash": "c608fcd6bfdb5f22edf9ba186dde9df1493561132f910060aa8de2bbabc434ca",
+      "key": "v01-02",
+      "frame": 480,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-05",
+      "name": "Astra-river-05-f10-39.json",
+      "hash": "86fef9fec8ae392267bf1dd6d67bb2b6424e1d9fea56236ed85c885bfb66e01f",
+      "key": "f10-39",
+      "frame": 1824,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-06",
+      "name": "Astra-river-06-w04-01.json",
+      "hash": "f042ddce60ab44a283790f99aff7fcfa5309551d91fcd66f72f68c7a25f67216",
+      "key": "w04-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-07",
+      "name": "Astra-river-07-v03-08.json",
+      "hash": "6715c6e333b3a58d04a439375da14925f99e54edf5ef76c537b50a67a9ed8e39",
+      "key": "v03-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-08",
+      "name": "Astra-river-08-v02-06.json",
+      "hash": "713df651b95b4f1cb4ebd105ee60139ca00afe6d0f7438a2c0872f43a0bf2d83",
+      "key": "v02-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-09",
+      "name": "Astra-river-09-f10-35.json",
+      "hash": "b5434ec5ddfe8a4c60983e1bc48b3d000a5166fa8d554e0e32ef4f88aa6d69af",
+      "key": "f10-35",
+      "frame": 1632,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-10",
+      "name": "Astra-river-10-f10-33.json",
+      "hash": "1ec43f0ff80841c32b91faf604af8ea0aa5dbd809c3677edc2efaa9d57d4e7a2",
+      "key": "f10-33",
+      "frame": 1536,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-11",
+      "name": "Astra-river-11-v01-02.json",
+      "hash": "5c1dfa4b6e51cc3a36a84a4f78265428dcb76259b679097b290c6f2c0d910652",
+      "key": "v01-02",
+      "frame": 480,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "river-12",
+      "name": "Astra-river-12-v03-04.json",
+      "hash": "63ece8892ff75249eb01c62dab50a6b2f892e20dd4876c69294edb6e586b6e85",
+      "key": "v03-04",
+      "frame": 421,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-01",
+      "name": "Astra-ridge-01-w07-03.json",
+      "hash": "d65fa7a5d0564853469d2d3f3bfb9a68a833232fb642d5fc270da1ef10337771",
+      "key": "w07-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-02",
+      "name": "Astra-ridge-02-f10-23.json",
+      "hash": "30b937fd71f1733b464f8293e728cfedd3addae775110c88a9dac3452e4470d1",
+      "key": "f10-23",
+      "frame": 1056,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-03",
+      "name": "Astra-ridge-03-v03-10.json",
+      "hash": "023489dba1fc475b0659797ea68f83314574e108ea097e67d18915232dbf2803",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-04",
+      "name": "Astra-ridge-04-v01-07.json",
+      "hash": "5cee3fb8fbfa84a749520b900fb1197c5964f8fdb4b2800114ab62a3722b26bd",
+      "key": "v01-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-05",
+      "name": "Astra-ridge-05-w06-01.json",
+      "hash": "45567423498cf3fbc5039fc82581eddeaced14536fce79afec99947476e9c51b",
+      "key": "w06-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-06",
+      "name": "Astra-ridge-06-f10-39.json",
+      "hash": "973aeb8de9cad1449ddd9b4438ce10ce70232c98d5a8727b14a0a5497c1a6ff1",
+      "key": "f10-39",
+      "frame": 1824,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-07",
+      "name": "Astra-ridge-07-f10-35.json",
+      "hash": "06aa9feb80e9945ec29d8155e9639319049fd0aaa047c7366d78ddc2ca209e1b",
+      "key": "f10-35",
+      "frame": 1632,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-08",
+      "name": "Astra-ridge-08-f10-14.json",
+      "hash": "4f92a27057181584e615d3b9cf91de97acb5cff94cb045d80e67b37f0d159cac",
+      "key": "f10-14",
+      "frame": 624,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-09",
+      "name": "Astra-ridge-09-f10-38.json",
+      "hash": "a9100c453d85963e5a54bfb552d03b0a0eedbc21a4b23301ca750b421c74acf2",
+      "key": "f10-38",
+      "frame": 1776,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-10",
+      "name": "Astra-ridge-10-f10-46.json",
+      "hash": "73ece8990cb9483e37a3aea2a8c390e24d9383788f186accffd2f60cd8b483a7",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-11",
+      "name": "Astra-ridge-11-v01-03.json",
+      "hash": "a0faeb9e54c4245898f3c731433bcea281ad45b1582b11f360adc39fa50d8622",
+      "key": "v01-03",
+      "frame": 720,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ridge-12",
+      "name": "Astra-ridge-12-f10-45.json",
+      "hash": "c639205904c6097167e1e67390b1b7cd76c89ebaf2fb22703c72a910cbbd2250",
+      "key": "f10-45",
+      "frame": 2112,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-01",
+      "name": "Astra-fold-01-f10-36.json",
+      "hash": "9b26470dab087d18264871abfe4fb3e85005fc8991c8a659f1600d0238ebf01a",
+      "key": "f10-36",
+      "frame": 1680,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-02",
+      "name": "Astra-fold-02-v01-07.json",
+      "hash": "da067503044ca2c9ac3633d822e576d0c89626717c933b63aa49d25f4c6c9c61",
+      "key": "v01-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-03",
+      "name": "Astra-fold-03-f10-33.json",
+      "hash": "9420953443064832370c33ca7e9f6137fdf730aaec05e0b5b0b982e5213b943f",
+      "key": "f10-33",
+      "frame": 1536,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-04",
+      "name": "Astra-fold-04-f10-46.json",
+      "hash": "03344a351af1880e4f018886b826347ba84df277afa981d6a89c9a7056a9c907",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-05",
+      "name": "Astra-fold-05-f10-28.json",
+      "hash": "8c4c84a78dca4edd5aac505f8225dbd1b902f6dfba3412ae5208ba173c2ec0e2",
+      "key": "f10-28",
+      "frame": 1296,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-06",
+      "name": "Astra-fold-06-f10-28.json",
+      "hash": "90447c88d2fde07fdf3e4dc7e0fe0d81c65e2b597651b41a0664fe1d8ea755e3",
+      "key": "f10-28",
+      "frame": 1296,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-07",
+      "name": "Astra-fold-07-w05-03.json",
+      "hash": "e2ec8d2edef128086306f93589c1c585f44ed731e0bd30f218027495d86f9a7b",
+      "key": "w05-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-08",
+      "name": "Astra-fold-08-w08-03.json",
+      "hash": "0d2a5ad96b7a7fbfd50cd142a420b178172736e1f48ba7c4e5503b2941ae4022",
+      "key": "w08-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-09",
+      "name": "Astra-fold-09-v02-01.json",
+      "hash": "c0c79a320d3c14930a85779458a34c8bf8af8720ed685abf94c931eef0c27c33",
+      "key": "v02-01",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-10",
+      "name": "Astra-fold-10-v01-01.json",
+      "hash": "49196bca134d205d2caf17539859db4083d6c52f3af9ea038cffb9c25dc59407",
+      "key": "v01-01",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-11",
+      "name": "Astra-fold-11-f10-25.json",
+      "hash": "32852daa0f4a9dd4e3ec0d0f103a81eadf2d6def0b77e1182969dcba37c6fe3e",
+      "key": "f10-25",
+      "frame": 1152,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "fold-12",
+      "name": "Astra-fold-12-w09-01.json",
+      "hash": "8e5c240ac55fab9e5c5a54fcd0d01321ea69d57c58732da609fa8325ccd7e378",
+      "key": "w09-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-01",
+      "name": "Astra-cliff-01-v01-03.json",
+      "hash": "35595c5ecfcf785a9432aed3e09838a805144ebbbb61abc3e08b061546be56e6",
+      "key": "v01-03",
+      "frame": 720,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-02",
+      "name": "Astra-cliff-02-w07-03.json",
+      "hash": "4f0d2bebb22fab699af865432da70555d7c73b25ea94ac6e99c5300fa2e0ba30",
+      "key": "w07-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-03",
+      "name": "Astra-cliff-03-v01-09.json",
+      "hash": "39cb5ba45a48f2691a48dc9c9334e5a6c8d7807f5eff4e28bc8b5c5388b7ce86",
+      "key": "v01-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-04",
+      "name": "Astra-cliff-04-f10-13.json",
+      "hash": "df7870a073b01b3ae505c31fb2832afecbe68fa936becfd43fae784b2b8b72dc",
+      "key": "f10-13",
+      "frame": 576,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-05",
+      "name": "Astra-cliff-05-v03-09.json",
+      "hash": "525598bf0641dfbd23d0bac3b06ada45d8e589d7fed154b531a0ec7c40d41ac1",
+      "key": "v03-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-06",
+      "name": "Astra-cliff-06-v02-05.json",
+      "hash": "88d028ab4b2c3adeb5aaed4cef372a883c9dfe052db8c0915ced2934f3df2dd9",
+      "key": "v02-05",
+      "frame": 200,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-07",
+      "name": "Astra-cliff-07-w08-01.json",
+      "hash": "94d009cad2dc0bcc92755d174e44bcbe4c9e5c75b8eca2df3304ac7331744290",
+      "key": "w08-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-08",
+      "name": "Astra-cliff-08-f10-07.json",
+      "hash": "b4cdb48b701785ffbe810b6ead2a9fcdd14db7c6bfa84040717f149a3466046f",
+      "key": "f10-07",
+      "frame": 288,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-09",
+      "name": "Astra-cliff-09-f10-61.json",
+      "hash": "bc49b421955b08911c9627891e720573da924dc7f88f646d55d2b960d1e3e37a",
+      "key": "f10-61",
+      "frame": 2880,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-10",
+      "name": "Astra-cliff-10-v02-05.json",
+      "hash": "81434bcf3d895191e9ff78b6482bad41ec84cc4e8c91d55558907bf2a41ba103",
+      "key": "v02-05",
+      "frame": 200,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-11",
+      "name": "Astra-cliff-11-v02-11.json",
+      "hash": "5f259272dee612b2d2bf5649f0c4fa6e433aa99c67f99700aeabce6526c90929",
+      "key": "v02-11",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "cliff-12",
+      "name": "Astra-cliff-12-v03-03.json",
+      "hash": "660fc5a1b3d3d116aa730bed342d892598dd5aaeb5b1f830f603429705df5ac8",
+      "key": "v03-03",
+      "frame": 181,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-01",
+      "name": "Astra-glacier-01-f10-46.json",
+      "hash": "f3c9dfe042105d6bc1900c6ab8d29c2289ef990f62af5794535ee0ebe294793d",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-02",
+      "name": "Astra-glacier-02-v03-11.json",
+      "hash": "db220cedc018ce013cd8c56f4b9b30cbd623c91f48abe90475a86b927aae7312",
+      "key": "v03-11",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-03",
+      "name": "Astra-glacier-03-f10-50.json",
+      "hash": "921ddf8dc9d71fc0c3275a164c4836864df153c9f6f1f813f692ad57a61b6939",
+      "key": "f10-50",
+      "frame": 2352,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-04",
+      "name": "Astra-glacier-04-f10-15.json",
+      "hash": "804d6f162451fa2ea71c72eef52074ee487b32d5573bdb1db8bf18870af82787",
+      "key": "f10-15",
+      "frame": 672,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-05",
+      "name": "Astra-glacier-05-f10-29.json",
+      "hash": "a99a40ade6cbea8995221f34af2dc0fed2e53656408ed849048a79233819b93c",
+      "key": "f10-29",
+      "frame": 1344,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-06",
+      "name": "Astra-glacier-06-v01-08.json",
+      "hash": "de6e415ec575bc5be25e531f91caf8287cbb9502553313bfa3dd9962bc77344d",
+      "key": "v01-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-07",
+      "name": "Astra-glacier-07-f10-44.json",
+      "hash": "818a15832019dcab8156ca5d5a95c2c7fb9f524ca6b19f3cbf50a34aab9da40d",
+      "key": "f10-44",
+      "frame": 2064,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-08",
+      "name": "Astra-glacier-08-f10-17.json",
+      "hash": "39dbeb0fd62305c13dd796c0484787c895f4b5b7c1bb8d58aae6c1bbc0e5377d",
+      "key": "f10-17",
+      "frame": 768,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-09",
+      "name": "Astra-glacier-09-f10-33.json",
+      "hash": "6b6015ea23e0e8fbf95341257144f55176b908c16c96719194636a1b10dd22d5",
+      "key": "f10-33",
+      "frame": 1536,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-10",
+      "name": "Astra-glacier-10-f10-48.json",
+      "hash": "5eb008ed55a4340b5d35cebf118cfe5cd450de8397789dbb3ef7e719fc0732a9",
+      "key": "f10-48",
+      "frame": 2256,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-11",
+      "name": "Astra-glacier-11-v02-06.json",
+      "hash": "7d683ba3dd47e1ff2e6a454e490d4f8367ef85cb8d8b29727b951d9408e9138c",
+      "key": "v02-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "glacier-12",
+      "name": "Astra-glacier-12-w09-02.json",
+      "hash": "aa0f54144bde1dac3b6d2a1e15a452d9ef44ea90d3bc8af60d12fada2fa668ef",
+      "key": "w09-02",
+      "frame": 96,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-01",
+      "name": "Astra-mist-01-w08-01.json",
+      "hash": "2877e918103be4b8ccae0dfc90526ea36830f8f155a31831eb2f45a674cf097e",
+      "key": "w08-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-02",
+      "name": "Astra-mist-02-v03-09.json",
+      "hash": "6b26293b6c29660451f0c60da882fa575bc644ce24110f0c822a03e5e6c9c2b8",
+      "key": "v03-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-03",
+      "name": "Astra-mist-03-f10-34.json",
+      "hash": "7ffcca13024141fa34d216f94ee455affbf5f20df51b5a6855140f8bb10c2695",
+      "key": "f10-34",
+      "frame": 1584,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-04",
+      "name": "Astra-mist-04-v03-10.json",
+      "hash": "ae50f4719568c21a4c668351cb5a88279f7a8d6ed6db031251ef1e05ae0eba4d",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-05",
+      "name": "Astra-mist-05-v03-08.json",
+      "hash": "dedb4d69ca154e552df9248c6cd90886693d53d05b388a06d647a071a21c740d",
+      "key": "v03-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-06",
+      "name": "Astra-mist-06-f10-47.json",
+      "hash": "760d82b32aaa7f335f7946b2e15515dfb1883f1a0b02d4af6e86c788c6105b7f",
+      "key": "f10-47",
+      "frame": 2208,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-07",
+      "name": "Astra-mist-07-v01-01.json",
+      "hash": "ff83af11e804834ea200bfe560f6b989c3732c7ebf14ba407699b20c223bc408",
+      "key": "v01-01",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-08",
+      "name": "Astra-mist-08-f10-15.json",
+      "hash": "3a5bfb6c0461a1af5095828f4d7c5cb79bf21c3b49131bdec2154e7ee77e33a9",
+      "key": "f10-15",
+      "frame": 672,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-09",
+      "name": "Astra-mist-09-v01-02.json",
+      "hash": "da12bd5dd7d5e1bb4dcd00b883b7f2c64cf30594e844b0a03dc86ed1007b15d0",
+      "key": "v01-02",
+      "frame": 480,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-10",
+      "name": "Astra-mist-10-f10-10.json",
+      "hash": "fddf7790663c33f51cf4a7acc1e3c12367d21142d4185599cd09c79c4fd83bcc",
+      "key": "f10-10",
+      "frame": 432,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-11",
+      "name": "Astra-mist-11-f10-25.json",
+      "hash": "3beb4a2ac058cee80e1c9b1bcb66cf38daf2206b1053d34f7b0aab85304cd57d",
+      "key": "f10-25",
+      "frame": 1152,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mist-12",
+      "name": "Astra-mist-12-f10-57.json",
+      "hash": "a3c7115e797d386b095d572e5ee2eddec7816a6c5095a104623de46a337e1f4c",
+      "key": "f10-57",
+      "frame": 2688,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-01",
+      "name": "Astra-shore-01-w04-03.json",
+      "hash": "635b47ea8ffe2e075fcffd31d5316428089336d6f975bac6c04dd6ab56486977",
+      "key": "w04-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-02",
+      "name": "Astra-shore-02-f10-46.json",
+      "hash": "b3e89ed9f619545dbb216f76de400a8a48dc0e1bb75026647653839b8cb1e567",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-03",
+      "name": "Astra-shore-03-f10-47.json",
+      "hash": "45ce58c6e3d0f15ff938cc9921ab266a8e3054b4c2c4acaf913f4dd3e84db9e2",
+      "key": "f10-47",
+      "frame": 2208,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-04",
+      "name": "Astra-shore-04-f10-45.json",
+      "hash": "6d4891eb6185162e742a8fa78f79562a738b5aa7a0bab4b64ba9d11ff4b2b7f1",
+      "key": "f10-45",
+      "frame": 2112,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-05",
+      "name": "Astra-shore-05-v02-09.json",
+      "hash": "9d394ac9e4a21142cf35236b4766c2f9fa63cdb880f729b383ab4a517b63c6e3",
+      "key": "v02-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-06",
+      "name": "Astra-shore-06-v01-08.json",
+      "hash": "6c0ad997ba57b133735e2ff3111c5d089d4f5c53a09a5c6b7ffa30f9ed5a6c6c",
+      "key": "v01-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-07",
+      "name": "Astra-shore-07-f10-07.json",
+      "hash": "d149bba919e4989cc8e4608b1c9d59d1ba0a1dac4832b86542d508dcaeef3837",
+      "key": "f10-07",
+      "frame": 288,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-08",
+      "name": "Astra-shore-08-v03-10.json",
+      "hash": "7d8922d65775559c1ab420875942981c62c7bc68b8411b6b419ba1c75e4428a7",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-09",
+      "name": "Astra-shore-09-f10-45.json",
+      "hash": "d1ba04006f1d53e4b1c4416f0c42cef0b211d193228867893d3f4eccb25b379f",
+      "key": "f10-45",
+      "frame": 2112,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-10",
+      "name": "Astra-shore-10-w04-01.json",
+      "hash": "0c92fca008cda2c30f9b2bf5e1eff85723c184bfb9a5d3c01abf79f60e63a29c",
+      "key": "w04-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-11",
+      "name": "Astra-shore-11-w04-03.json",
+      "hash": "93c7ab2a98e9dddc83da520c410505f438a4489025716a314e6dced07ad7f221",
+      "key": "w04-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "shore-12",
+      "name": "Astra-shore-12-v01-09.json",
+      "hash": "522d3ad6ea51c162aea552d6beb455b0acbc73a4410b04ffd9073533d370b8b4",
+      "key": "v01-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-01",
+      "name": "Astra-falls-01-f10-38.json",
+      "hash": "85f80db598853e1df024f6362e967b1794a4996228df7668fff09b3500397f2a",
+      "key": "f10-38",
+      "frame": 1776,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-02",
+      "name": "Astra-falls-02-f10-42.json",
+      "hash": "c2a2f0f221122a52123ac032fffacfac9d6d807d462e5814e32c1fa044c7f249",
+      "key": "f10-42",
+      "frame": 1968,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-03",
+      "name": "Astra-falls-03-f10-29.json",
+      "hash": "62f547c96acabd09a4470d384ad5040f45df324d09000a3ddedc3a84d058b408",
+      "key": "f10-29",
+      "frame": 1344,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-04",
+      "name": "Astra-falls-04-f10-26.json",
+      "hash": "827c239c48e0eaf147eff8dac51f1acee6b4bd36b6ffac4abc8f389612cbce5a",
+      "key": "f10-26",
+      "frame": 1200,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-05",
+      "name": "Astra-falls-05-f10-39.json",
+      "hash": "cb0350af0121e559e9e6a29961cb29002c1a28d3b1aa52fec8de2ee46afb0880",
+      "key": "f10-39",
+      "frame": 1824,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-06",
+      "name": "Astra-falls-06-f10-54.json",
+      "hash": "4812589771051da9c0cba308067ed89a6cefd8206de69ff9ceb86b8d49149234",
+      "key": "f10-54",
+      "frame": 2544,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-07",
+      "name": "Astra-falls-07-v02-06.json",
+      "hash": "b58260cdd95623a15bbb89826a86507890d5e539588743da5794e7e65331c3d0",
+      "key": "v02-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-08",
+      "name": "Astra-falls-08-w07-03.json",
+      "hash": "866fd69cae1181b33e9121351812551019c5af66201a176e56c4dda6850666ef",
+      "key": "w07-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-09",
+      "name": "Astra-falls-09-w08-01.json",
+      "hash": "d3c555d7661340f10f7fdadc93f1b847a3682d2bd45ec7f69c22f17e354b2802",
+      "key": "w08-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-10",
+      "name": "Astra-falls-10-f10-10.json",
+      "hash": "35bb80bf12022135ab48be81293ee24c1537e60d5ef2924d384002538584af36",
+      "key": "f10-10",
+      "frame": 432,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-11",
+      "name": "Astra-falls-11-v03-06.json",
+      "hash": "7c10947cc06dbe7cbfc390ca544436b8a70e377bc7d483c7504daedddc0d4751",
+      "key": "v03-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "falls-12",
+      "name": "Astra-falls-12-v03-05.json",
+      "hash": "368347ff2c920f8d36f1444a79e118b2a857fc1f5417da6707b2e4f4e1a8e249",
+      "key": "v03-05",
+      "frame": 720,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-01",
+      "name": "Astra-ground-01-w06-02.json",
+      "hash": "8bc1fc25fed1938dbb25d3c1d91ee1a7699609fc013e2dfc2880a308bd5bb3f8",
+      "key": "w06-02",
+      "frame": 96,
+      "type": "walk",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-02",
+      "name": "Astra-ground-02-f10-21.json",
+      "hash": "1c1f88862108791b6429e0468375e0c958873c7048726a7bfcc3067764772cd4",
+      "key": "f10-21",
+      "frame": 960,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-03",
+      "name": "Astra-ground-03-f10-42.json",
+      "hash": "fa55d3a05f81e48727f85cc446ebba66f457108cf9f2415111b17a15990014b8",
+      "key": "f10-42",
+      "frame": 1968,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-04",
+      "name": "Astra-ground-04-f10-13.json",
+      "hash": "ac65927994c769f349d71f70d70374e7590c6989ebfbea6f37fbd9a286fd857f",
+      "key": "f10-13",
+      "frame": 576,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-05",
+      "name": "Astra-ground-05-v03-10.json",
+      "hash": "a5d65313b4c16b3fb85bb3cd7596c5a3abb7ebc6d693a66002cb247418cf8c7c",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-06",
+      "name": "Astra-ground-06-f10-23.json",
+      "hash": "48b31209595a585cf9171f0508f5ef42ba37ee762445f4475f21a64c5a20f60e",
+      "key": "f10-23",
+      "frame": 1056,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-07",
+      "name": "Astra-ground-07-w04-03.json",
+      "hash": "c1a88b0d478bb7f7492fb7ac5e3e7bbcfe66192fa14bc47a6ab7f05b2250e6e7",
+      "key": "w04-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-08",
+      "name": "Astra-ground-08-v03-08.json",
+      "hash": "578b494c38d4fba2f41dcb51846c16dfd2d993dd12630d50f4ea53e3425b9df9",
+      "key": "v03-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-09",
+      "name": "Astra-ground-09-v03-07.json",
+      "hash": "197c2d25f2655636fedcee96018b2bc23883a8ae551e58b15eb7ea958e0b825e",
+      "key": "v03-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-10",
+      "name": "Astra-ground-10-v03-07.json",
+      "hash": "b6885441faae693f6026ca193b855c69a8a1328068bc59e3cd9a274af1fbb7f6",
+      "key": "v03-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-11",
+      "name": "Astra-ground-11-f10-56.json",
+      "hash": "d183000830a1afb8fc4b16d203386d051d0d5c7825f0da05f92628acba665a88",
+      "key": "f10-56",
+      "frame": 2640,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "ground-12",
+      "name": "Astra-ground-12-f10-34.json",
+      "hash": "6b4d2ebfe35d825e0c6659d404e5656324c39f3c0a3aaf6b2156bb43e613d5f2",
+      "key": "f10-34",
+      "frame": 1584,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-01",
+      "name": "Astra-mass-01-f10-46.json",
+      "hash": "c4ae99f3afc44afb71c788a99b5ccd074d7bf937f7d7bfddb88cb981030eed5b",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-02",
+      "name": "Astra-mass-02-f10-46.json",
+      "hash": "8bcb5a8f513dd7f1fd32b3ebc6e6d3a3ae1138a86e7cad33c26c8a9709e5e153",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-03",
+      "name": "Astra-mass-03-f10-46.json",
+      "hash": "dc1fe9db2e8949ad808ca91dc5739f80d45b8150d895109d73804f7329d4cfb2",
+      "key": "f10-46",
+      "frame": 2160,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-04",
+      "name": "Astra-mass-04-f10-01.json",
+      "hash": "51ec0937a5f0810dce6d0df4cdbeb4de063c8b96bc0ff060d3b590898b8c48c9",
+      "key": "f10-01",
+      "frame": 0,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-05",
+      "name": "Astra-mass-05-v02-09.json",
+      "hash": "76e19871d9ee46d4a4029f6a246c750deb9dafdb901ededafedbe85e4f1bc438",
+      "key": "v02-09",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-06",
+      "name": "Astra-mass-06-v01-01.json",
+      "hash": "2fb9938ce0c6925ae77d4ca4ab962d350524ec22f578ef0b381f6f11f0e62fc9",
+      "key": "v01-01",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-07",
+      "name": "Astra-mass-07-v03-10.json",
+      "hash": "70d8bd30fd60db7ce1c7f0948802235cd144a26f2503c0595036af657b2b7b23",
+      "key": "v03-10",
+      "frame": 0,
+      "type": "vista",
+      "region": "Landmannalaugar"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-08",
+      "name": "Astra-mass-08-f10-45.json",
+      "hash": "37ba14279559ed9924bfd042a096db217802fc6e7cfca2d742a53458601869f4",
+      "key": "f10-45",
+      "frame": 2112,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-09",
+      "name": "Astra-mass-09-f10-28.json",
+      "hash": "d09aaaf173d4c18bed99f27519149919cb8b82b5900b3133603519d6bbc6aabd",
+      "key": "f10-28",
+      "frame": 1296,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-10",
+      "name": "Astra-mass-10-v01-08.json",
+      "hash": "af28b1c53e23a7ca695ead57fa6fbea288cfd0f47717f0365f468cda27d52020",
+      "key": "v01-08",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-11",
+      "name": "Astra-mass-11-f10-12.json",
+      "hash": "8c2f9bb17e5e701381ad75afd062796d1f9543513f8761bab1fe23f029238578",
+      "key": "f10-12",
+      "frame": 528,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "mass-12",
+      "name": "Astra-mass-12-f10-49.json",
+      "hash": "e30f91f462a200d84b9eaa2c04dcc9414d9caf99d25244ac2ba2c3bd1108c61b",
+      "key": "f10-49",
+      "frame": 2304,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-01",
+      "name": "Astra-coast-01-f10-35.json",
+      "hash": "f7fa44519522e02229429760c9b4567bbe1074c91274b1aca55119400508c200",
+      "key": "f10-35",
+      "frame": 1632,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-02",
+      "name": "Astra-coast-02-f10-26.json",
+      "hash": "6a137f924d9d84558c2f4b90b7f4de6611146141959d888f7b228eeb873659a1",
+      "key": "f10-26",
+      "frame": 1200,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-03",
+      "name": "Astra-coast-03-f10-50.json",
+      "hash": "7f4edb20deccd42ae6654fe03dae49c7ee7079119aff03ae75f835bc80ddec48",
+      "key": "f10-50",
+      "frame": 2352,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-04",
+      "name": "Astra-coast-04-w08-02.json",
+      "hash": "91cf011e915be020cccbc61c8213a9e172aef046c311940989a00aa8964d21b1",
+      "key": "w08-02",
+      "frame": 96,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-05",
+      "name": "Astra-coast-05-w08-02.json",
+      "hash": "312c7211235d81b7701aa6e0e890c87fd76711cdab26a7616a5d4aba4b37a44f",
+      "key": "w08-02",
+      "frame": 96,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-06",
+      "name": "Astra-coast-06-f10-07.json",
+      "hash": "b46d65dcae781d9454ec63fd9553d41b1c1f38386d3bbf0b1107abd0102b6ce6",
+      "key": "f10-07",
+      "frame": 288,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-07",
+      "name": "Astra-coast-07-f10-49.json",
+      "hash": "a145371c8e14e0b5e9cdb1b8acfa283b3214e09c737eab1ab4d69e4368e08399",
+      "key": "f10-49",
+      "frame": 2304,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-08",
+      "name": "Astra-coast-08-f10-17.json",
+      "hash": "f8d9d69fb6813a41941b47d80d8ac4c9f1bdd3ecef2a1bc6587403aa96a479c6",
+      "key": "f10-17",
+      "frame": 768,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-09",
+      "name": "Astra-coast-09-f10-35.json",
+      "hash": "29e2bcc9a1a0678b74b42f49ac8b124b111d8d51bd0db02936272c730bc52e77",
+      "key": "f10-35",
+      "frame": 1632,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-10",
+      "name": "Astra-coast-10-w04-03.json",
+      "hash": "6661b41d7692a0b02d2a970084a99c037517d8505577e69ba91e6e838710bb3f",
+      "key": "w04-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-11",
+      "name": "Astra-coast-11-f10-30.json",
+      "hash": "02eab11631fbc9b3f4a09552503dcc3cde1aca413a603248b9a6393ca266a4ac",
+      "key": "f10-30",
+      "frame": 1392,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "coast-12",
+      "name": "Astra-coast-12-w08-02.json",
+      "hash": "3c5cfc660b268913de64586238b1089a3b35481583bd3459d848282848ec47d0",
+      "key": "w08-02",
+      "frame": 96,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-01",
+      "name": "Astra-grass-01-w08-03.json",
+      "hash": "271bb67fb0e3563bc56393ca50a166937e9688f295cdb8b1755d820c868f1936",
+      "key": "w08-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-02",
+      "name": "Astra-grass-02-w08-01.json",
+      "hash": "4c0e93cd2b5587905bbdbc0b55dab09cb4ef4e762cb0c6bb54130cca9a6a4bf1",
+      "key": "w08-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-03",
+      "name": "Astra-grass-03-f10-30.json",
+      "hash": "2b42e970a46473dc1c6b87ea03b551e87b7abf78d93aae03c88eb2168e0158cc",
+      "key": "f10-30",
+      "frame": 1392,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-04",
+      "name": "Astra-grass-04-w08-03.json",
+      "hash": "3ac52e67a5db90e0089fa7ec7d4174b56f93624beca3da1b9c653b8a1f791add",
+      "key": "w08-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-05",
+      "name": "Astra-grass-05-f10-39.json",
+      "hash": "cc277520444e9f3b99c8688be9e67d68f783f0b34aad09c0483b1d0fddc76da5",
+      "key": "f10-39",
+      "frame": 1824,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-06",
+      "name": "Astra-grass-06-w08-01.json",
+      "hash": "129d61e68ead3d44b59e29a521cf673a473cc899c17c021d0eafe26ff300f85a",
+      "key": "w08-01",
+      "frame": 0,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-07",
+      "name": "Astra-grass-07-f10-32.json",
+      "hash": "81dab7d5114986a85d5c52269414c97be93a331a640b8dd437b13ac2a74e1623",
+      "key": "f10-32",
+      "frame": 1488,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-08",
+      "name": "Astra-grass-08-w08-03.json",
+      "hash": "04916087d2050f7378a894dc79fb353b2c59b58fc30a0e56220a6737b0308294",
+      "key": "w08-03",
+      "frame": 192,
+      "type": "walk",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-09",
+      "name": "Astra-grass-09-f10-26.json",
+      "hash": "b053853845d41b0e2f938791ad68ca6183a29bdfd7e8584087627db5b1913a90",
+      "key": "f10-26",
+      "frame": 1200,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-10",
+      "name": "Astra-grass-10-v01-07.json",
+      "hash": "929e3048d5bf7d1bef5b87fbae81c857bfa52649f5b86f1ff27f03603201f1d3",
+      "key": "v01-07",
+      "frame": 0,
+      "type": "vista",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-11",
+      "name": "Astra-grass-11-f10-31.json",
+      "hash": "755b335bec4e3953d0c2cb16fde1d431c9cb58056c61c9fca08772d43224379d",
+      "key": "f10-31",
+      "frame": 1440,
+      "type": "flight",
+      "region": "Krossá"
+    },
+    {
+      "reason": "catalogue",
+      "serial": "grass-12",
+      "name": "Astra-grass-12-v02-06.json",
+      "hash": "9584968c7ecc3c0cf1340d457e2a857a198f98cf6742a7af54930c406ab2401e",
+      "key": "v02-06",
+      "frame": 0,
+      "type": "vista",
+      "region": "Stokksnes"
+    }
+  ],
+  "browsed": 110
+}

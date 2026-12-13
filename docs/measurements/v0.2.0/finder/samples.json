@@ -1,0 +1,113 @@
+{
+  "html": "7fbcfd1fb9d4399ee97ec59393d839f0a8b0090fc14782d2cb0c7d22915a04b0",
+  "sourceCount": 110,
+  "pairs": 17270,
+  "outcomes": {
+    "jpeg": [
+      {
+        "colour": 0,
+        "first": 110,
+        "top5": 110,
+        "median": 1,
+        "worst": 1,
+        "misses": []
+      },
+      {
+        "colour": 0.4,
+        "first": 110,
+        "top5": 110,
+        "median": 1,
+        "worst": 1,
+        "misses": []
+      },
+      {
+        "colour": 1,
+        "first": 110,
+        "top5": 110,
+        "median": 1,
+        "worst": 1,
+        "misses": []
+      }
+    ],
+    "exposure": [
+      {
+        "colour": 0,
+        "first": 110,
+        "top5": 110,
+        "median": 1,
+        "worst": 1,
+        "misses": []
+      },
+      {
+        "colour": 0.4,
+        "first": 110,
+        "top5": 110,
+        "median": 1,
+        "worst": 1,
+        "misses": []
+      },
+      {
+        "colour": 1,
+        "first": 108,
+        "top5": 110,
+        "median": 1,
+        "worst": 2,
+        "misses": [
+          {
+            "key": "f10-56",
+            "rank": 2
+          },
+          {
+            "key": "f10-60",
+            "rank": 2
+          }
+        ]
+      }
+    ],
+    "shift": [
+      {
+        "colour": 0,
+        "first": 109,
+        "top5": 110,
+        "median": 1,
+        "worst": 2,
+        "misses": [
+          {
+            "key": "f10-02",
+            "rank": 2
+          }
+        ]
+      },
+      {
+        "colour": 0.4,
+        "first": 109,
+        "top5": 110,
+        "median": 1,
+        "worst": 2,
+        "misses": [
+          {
+            "key": "f10-02",
+            "rank": 2
+          }
+        ]
+      },
+      {
+        "colour": 1,
+        "first": 108,
+        "top5": 110,
+        "median": 1,
+        "worst": 2,
+        "misses": [
+          {
+            "key": "f10-02",
+            "rank": 2
+          },
+          {
+            "key": "f10-59",
+            "rank": 2
+          }
+        ]
+      }
+    ]
+  }
+}
