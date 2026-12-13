@@ -1,4 +1,4 @@
-import { siteDetail, slopeDistance, type Sample } from './detail.js'
+import { lineDetail, siteDetail, slopeDistance, type Sample } from './detail.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
 
@@ -20,6 +20,7 @@ export type Ground = Pick<TerrainMesh, 'positions'> & Partial<Pick<TerrainMesh, 
 export function adaptive(world: World, cells: number, grid: ElevationGrid, sample: Sample): TerrainMesh {
   const [cx, cz] = world.terrain.elevation!.focus ?? [0, 0]
   const detail = siteDetail(world.terrain.elevation!.detailSites, cells, sample)
+  const line = lineDetail(world.terrain.elevation!.detailLine)
   const distances = slopeDistance(grid)
   let scale = 576 / cells
   const requested = cells * cells * 2
@@ -30,7 +31,8 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     const far = Math.min(0.24, 0.014 * scale) * Math.max(0, r - 4650)
     const steep = 7.4 * scale + Math.min(0.15, 0.008 * scale) * r
     const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
-    return detail ? detail(x, z, primary) : primary
+    const local = detail ? detail(x, z, primary) : primary
+    return line ? Math.min(local, line(x, z, scale)) : local
   }
   const sizes = Float64Array.from({ length: 40 }, (_, i) => Math.SQRT2 * 32000 * 2 ** (-i / 2))
   function count(
@@ -47,13 +49,35 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     if (sizes[depth] <= pitch(a, b)) return 1
     return count(a, b, x, z, u, v, depth + 1) + count(a, b, s, t, x, z, depth + 1)
   }
+  const measure = () =>
+    count(-16000, -16000, -16000, 16000, 16000, -16000, 0) +
+    count(16000, 16000, 16000, -16000, -16000, 16000, 0)
   for (let i = 0; i < 6; i++) {
-    tris =
-      count(-16000, -16000, -16000, 16000, 16000, -16000, 0) +
-      count(16000, 16000, 16000, -16000, -16000, 16000, 0)
+    tris = measure()
     if (Math.abs(tris - requested) <= requested * 0.009 || i === 5) break
     // Number of 2D cells scales approximately as the inverse square of pitch.
     scale = Math.max(0.32, scale * Math.sqrt(tris / requested))
+  }
+  // Long flat strips can cross a dyadic subdivision threshold all at once.
+  // If the area estimate oscillates above budget, bracket a feasible scale
+  // and approach it from the sparse side. Count is monotone in scale.
+  if (line && tris > requested * 1.05) {
+    let low = scale
+    for (let i = 0; i < 8 && tris > requested; i++) {
+      scale *= 1.5
+      tris = measure()
+    }
+    let high = scale
+    for (let i = 0; i < 8; i++) {
+      scale = (low + high) * 0.5
+      const faces = measure()
+      if (faces > requested) low = scale
+      else {
+        high = scale
+        tris = faces
+      }
+    }
+    scale = high
   }
   if (tris > requested * 1.05) throw new RangeError('요청한 지형 분할 예산을 초과했습니다.')
   const vertices = new Float32Array((tris + 2) * 3)

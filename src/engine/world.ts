@@ -85,6 +85,9 @@ export const worldSchema = z
           focus: location.optional(),
           sampling: z.enum(['adaptive', 'grid']).optional(),
           detailSites: z.array(location).max(maxDetailSites).optional(),
+          detailLine: z
+            .strictObject({ from: location, to: location, radius: bounded(limits.lineRadius) })
+            .optional(),
           datum: n.min(-1024).max(7168),
           grade: z.tuple([n.min(-100).max(100), n.min(-100).max(100)]),
           channelOffset: n.min(-16000).max(16000),
@@ -224,6 +227,21 @@ export const worldSchema = z
         path: ['terrain', 'elevation', 'detailSites'],
         message: '정밀 지점은 적응형 지형에서 설정하세요.',
       })
+    const line = terrain?.detailLine
+    if (line) {
+      if (terrain.sampling !== 'adaptive')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['terrain', 'elevation', 'detailLine'],
+          message: '정밀 구간은 적응형 지형에서 설정하세요.',
+        })
+      if ((line.from[0] - line.to[0]) ** 2 + (line.from[1] - line.to[1]) ** 2 < 1)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['terrain', 'elevation', 'detailLine', 'to'],
+          message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
+        })
+    }
     if (w.environment.mist && w.terrain.profile !== 'tundra')
       ctx.addIssue({
         code: 'custom',

@@ -1,4 +1,6 @@
 import type { ElevationGrid } from './elevation.js'
+import type { World } from './world.js'
+import { limits } from './limits.js'
 
 // Two sweeps compute the lower envelope of linear ramps in the Manhattan
 // metric. Differences on a grid edge cannot exceed the cost of that edge.
@@ -42,6 +44,50 @@ export function slopeDistance(grid: ElevationGrid) {
 
 export type Sample = (x: number, z: number, spacing: number) => number
 const limit = 0.74
+
+// A fixed line segment in the world, independent of the current camera.
+// Use its distance at a virtual height R so the centre has finite density.
+// Distance to a set is 1-Lipschitz. At very small budgets the height term
+// must keep growing even when the horizontal gradient has reached its cap.
+type DetailLine = NonNullable<World['terrain']['elevation']>['detailLine']
+
+// Capture a chord once. Editing camera keys later must not silently move
+// the terrain under an unrelated bookmark or invalidate the geometry cache.
+export function lineFromTrack(camera: World['camera']): DetailLine {
+  const point = ({ eye }: World['camera'][number]): [number, number] => [
+    Math.round(eye[0]),
+    Math.round(eye[2]),
+  ]
+  const from = point(camera[0]),
+    to = point(camera.at(-1)!)
+  if ([...from, ...to].some((v) => v < limits.focus.min || v > limits.focus.max)) return
+  if (from[0] === to[0] && from[1] === to[1]) return
+  return { from, to, radius: 256 }
+}
+
+export function lineDetail(line: DetailLine) {
+  if (!line) return
+  const { from, to, radius } = line
+  // Canonical order keeps a reversed segment bit-identical.
+  const swap = from[0] > to[0] || (from[0] === to[0] && from[1] > to[1])
+  const [ax, az] = swap ? to : from
+  const [bx, bz] = swap ? from : to
+  const u = bx - ax,
+    v = bz - az
+  const lengthSquared = u * u + v * v
+  if (lengthSquared < 1) throw new RangeError('정밀 구간이 1 m보다 짧습니다.')
+  const inv = 1 / lengthSquared
+  return (x: number, z: number, scale: number) => {
+    const t = Math.max(0, Math.min(1, ((x - ax) * u + (z - az) * v) * inv))
+    const dx = x - ax - t * u,
+      dz = z - az - t * v
+    const ratio = 0.035 * scale
+    const slope = Math.min(limit, ratio),
+      height = radius * ratio
+    return Math.sqrt(height * height + slope * slope * (dx * dx + dz * dz))
+  }
+}
+
 const step = 4
 const radius = 48
 const half = radius / step

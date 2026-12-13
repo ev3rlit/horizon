@@ -3,6 +3,7 @@ import { Crosshair, Map, X } from 'lucide-react'
 import type { TerrainView } from '../engine/runtime'
 import { limits, maxDetailSites } from '../engine/limits'
 import { cameraAt } from '../engine/time'
+import { lineFromTrack } from '../engine/detail'
 import type { Studio } from './controller'
 import { chart, relief } from './topography'
 import './map.css'
@@ -76,6 +77,27 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const water = terrain.level !== undefined && terrain.level >= bed
   const survey = world.terrain.elevation
   const sites = survey?.detailSites ?? []
+  const line = survey?.detailLine
+  const chord = lineFromTrack(world.camera)
+  const linePoints =
+    line &&
+    [line.from, line.to]
+      .map(([x, z]) =>
+        frame
+          .uv(x, z)
+          .map((v) => side * v)
+          .join(','),
+      )
+      .join(' ')
+  const lineLength = line && Math.hypot(line.to[0] - line.from[0], line.to[1] - line.from[1])
+  const setLine = (value: typeof line) => {
+    s.change((draft) => {
+      const field = draft.terrain.elevation
+      if (field?.sampling !== 'adaptive') return
+      if (value) field.detailLine = value
+      else delete field.detailLine
+    })
+  }
   const [fx, fz] = survey?.focus ?? [0, 0]
   const [fu, fv] = frame.uv(fx, fz)
   const nearFocus = Math.hypot(fx - eye[0], fz - eye[2]) < 0.5
@@ -162,6 +184,16 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
                 )
                 .join(' ')}
             />
+          )}
+          {linePoints && line && (
+            <g className="map-line" stroke="#59dfc8" fill="none" strokeLinecap="round">
+              <polyline
+                points={linePoints}
+                strokeWidth={(side * line.radius * 2) / frame.span}
+                opacity="0.19"
+              />
+              <polyline points={linePoints} strokeWidth="6" opacity="0.86" />
+            </g>
           )}
           <polyline points={route} fill="none" stroke="#0b1116" strokeWidth="3" />
           <polyline
@@ -343,6 +375,60 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
                     </div>
                   ))}
                 </details>
+              )}
+              <div className="map-focus">
+                <span title={line ? tag(...line.from) + ' → ' + tag(...line.to) : undefined}>
+                  정밀 구간{lineLength && ' · ' + (lineLength / 1000).toFixed(2) + ' km'}
+                </span>
+                <button
+                  type="button"
+                  disabled={s.loading || !loaded || (!line && !chord)}
+                  title={
+                    line
+                      ? '정밀 구간만 해제합니다.'
+                      : chord
+                        ? '카메라 경로의 첫 위치와 마지막 위치를 직선으로 잇고 구간 주변을 세분합니다.'
+                        : '경로의 양 끝은 서로 달라야 하며 지도 경계에서 1.5 km 이상 떨어져야 합니다.'
+                  }
+                  onClick={() => setLine(line ? undefined : chord)}
+                >
+                  {line ? '정밀 구간 해제' : '경로 양 끝 연결'}
+                </button>
+              </div>
+              {line && (
+                <>
+                  <label className="map-radius">
+                    기준 거리
+                    <select
+                      disabled={s.loading || !loaded}
+                      value={line.radius}
+                      onChange={(e) => {
+                        setLine({ ...line, radius: +e.target.value })
+                        e.target.blur()
+                      }}
+                    >
+                      {[
+                        ...new Set([
+                          limits.lineRadius.min,
+                          256,
+                          512,
+                          1024,
+                          limits.lineRadius.max,
+                          line.radius,
+                        ]),
+                      ]
+                        .sort((a, b) => a - b)
+                        .map((r) => (
+                          <option key={r} value={r}>
+                            {r} m
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <p>
+                    청록색 직선 주변에 삼각형을 더 배분합니다. 기준 거리를 줄이면 좁은 곳에 집중합니다.
+                  </p>
+                </>
               )}
             </>
           )}

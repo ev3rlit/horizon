@@ -56,6 +56,13 @@ try {
   const relief = guide.split('```js\n')[2].split('```')[0]
   await writeFile(join(root, 'relief.mjs'), relief)
   assert.match(run('relief.mjs'), /Landmannalaugar 721 3\.920/)
+  const line = guide.split('```js\n')[3].split('```')[0]
+  await writeFile(join(root, 'line.mjs'), line)
+  assert.deepEqual(JSON.parse(run('line.mjs')).terrain.elevation.detailLine, {
+    from: [-52, 62],
+    to: [1011, -260],
+    radius: 256,
+  })
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)

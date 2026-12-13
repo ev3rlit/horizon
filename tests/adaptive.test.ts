@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { siteDetail } from '../src/engine/detail'
+import { lineDetail, siteDetail } from '../src/engine/detail'
 import {
   flowArea,
   decodeElevation,
@@ -13,6 +13,8 @@ import {
   heightAt,
   maxDetailSites,
   geometryKeys,
+  lineFromTrack,
+  serializeWorld,
   type TerrainMesh,
 } from '../src/engine/index'
 import { channels } from '../src/engine/drainage'
@@ -152,6 +154,86 @@ test('Extra detail sites obey the shared budget, retain the primary focus and pr
     terrain.detailSites = sites.toReversed()
     assert.deepEqual(adaptive(w, cells, g, sample), mesh)
     terrain.detailSites = sites
+  }
+})
+
+test('A shot chord is optional, independent of playback and serializes without losing its endpoints', () => {
+  const w = fixture()
+  const field = w.terrain.elevation!
+  const initial = geometryKeys(w)
+  w.camera[0].eye = [11.31, 800, 713.49]
+  w.camera.at(-1)!.eye = [11.31, 600, 713.49]
+  assert.equal(lineFromTrack(w.camera), undefined)
+  w.camera.at(-1)!.eye = [-14501, 600, 123.4]
+  assert.equal(lineFromTrack(w.camera), undefined)
+  w.camera.at(-1)!.eye = [-14500, 600, 123.4]
+  const line = lineFromTrack(w.camera)!
+  assert.deepEqual(line, { from: [11, 713], to: [-14500, 123], radius: 256 })
+  assert.deepEqual(geometryKeys(w), initial)
+  field.detailLine = line
+  assert.deepEqual(parseWorld(serializeWorld(w)), w)
+  const after = geometryKeys(w)
+  for (const k of ['terrain', 'rocks', 'plants'] as const) assert.notEqual(initial[k], after[k])
+  assert.equal(initial.sections, after.sections)
+  w.camera.at(-1)!.eye = [1314, 520, 380]
+  assert.deepEqual(geometryKeys(w), after)
+  assert.notDeepEqual(lineFromTrack(w.camera), line)
+  for (const change of [
+    { from: [4, 5], to: [4.8, 5] },
+    { to: [14600, 0] },
+    { radius: 127 },
+    { radius: 2049 },
+  ]) {
+    field.detailLine = { ...line, ...change } as typeof line
+    assert.throws(() => parseWorld(JSON.stringify(w)), /detailLine/)
+  }
+  field.detailLine = line
+  field.sampling = 'grid'
+  assert.throws(() => parseWorld(JSON.stringify(w)), /detailLine/)
+})
+
+test('Segment distance clamps to both ends and caps the gradient even at low triangle budgets', () => {
+  const pitch = lineDetail({ from: [-5, 4], to: [5, 4], radius: 256 })!
+  assert.equal(pitch(0, 4, 1), 0.035 * 256)
+  assert.ok(Math.abs(pitch(0, 196, 1) - 0.035 * 320) < 1e-12)
+  assert.ok(Math.abs(pitch(8, 8, 1) - 0.035 * Math.hypot(256, 5)) < 1e-12)
+  assert.equal(pitch(-8, 8, 1), pitch(8, 8, 1))
+  for (const scale of [0.32, 1, 16, 128]) {
+    for (let i = 0; i < 500; i++) {
+      const x = hash(i, 0, 121) * 30000 - 15000,
+        z = hash(i, 1, 121) * 30000 - 15000
+      assert.ok(Math.abs(pitch(x, z, scale) - pitch(x + 3, z - 4, scale)) <= 0.74 * 5 + 1e-9)
+    }
+  }
+})
+
+test('Closed adaptive strip across the map, including coincident dyadic thresholds and reversed order', () => {
+  const w = fixture(),
+    field = w.terrain.elevation!
+  const grid = { id: 'plane', side: 65, heights: new Float32Array(65 * 65) }
+  const sample = (x: number, z: number) => Math.sin(x * 0.00053) * Math.sin(z * 0.008) * 38
+  field.detailSites = Array.from(
+    { length: 8 },
+    (_, i) => [i * 520 - 1100, 2300 + i * 50] as [number, number],
+  )
+  field.focus = [-9900, -12000]
+  const coarse = adaptive(w, 128, grid, sample)
+  for (const [x, z, radius, cells] of [
+    [14500, -14500, 128, 64],
+    [14500, 0, 715, 138],
+    [0, 14500, 2048, 96],
+    [14500, -770, 256, 128],
+    [0, 1, 256, 80],
+  ]) {
+    const from: [number, number] = [-x, -z],
+      to: [number, number] = [x, z]
+    field.detailLine = { from, to, radius }
+    const mesh = adaptive(w, cells, grid, sample)
+    assert.ok(mesh.indices.length <= 6 * cells * cells * 1.05)
+    closed(mesh)
+    field.detailLine = { from: to, to: from, radius }
+    assert.deepEqual(adaptive(w, cells, grid, sample), mesh)
+    if (cells === 128) assert.ok(terrainProbe(mesh, 0, 0).span < terrainProbe(coarse, 0, 0).span / 2)
   }
 })
 

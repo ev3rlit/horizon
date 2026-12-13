@@ -81,6 +81,58 @@
                 "maxItems": 2
               }
             },
+            "detailLine": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -14500,
+                      "maximum": 14500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -14500,
+                      "maximum": 14500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "to": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -14500,
+                      "maximum": 14500
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -14500,
+                      "maximum": 14500
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 128,
+                  "maximum": 2048
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "radius"
+              ],
+              "additionalProperties": false
+            },
             "datum": {
               "type": "number",
               "minimum": -1024,

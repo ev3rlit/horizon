@@ -51,6 +51,27 @@ console.log(terrainProbe(terrain, x, z))
 
 데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 
+### 긴 이동 경로에 맞춘 삼각형 분포
+
+적응형 표고 지형에서 촬영할 두 지점 사이를 자세하게 만들려면 `terrain.elevation.detailLine`을 사용합니다. 두 끝점의 좌표는 `[x, z]`, 단위는 m입니다. `radius`는 세분화 밀도를 결정하는 기준 거리입니다. 128~2,048 m 사이의 값으로 설정합니다. 낮출수록 선 가까이에 삼각형을 집중합니다. `terrainCells`가 정하는 월드 전체 예산을 나눠 쓰므로 다른 곳의 지표 높이도 달라질 수 있습니다.
+
+`lineFromTrack`은 첫 카메라와 마지막 카메라의 X, Z를 1 m 단위로 반올림한 **선분**을 돌려줍니다. 두 점이 겹치거나 좌표가 ±14,500 m 밖이면 `undefined`입니다. 굽은 경로의 중간 키는 따르지 않습니다. 아래 예시는 시작점과 끝점이 다른 경우에만 기존 설정을 교체합니다.
+
+```js
+import { readFileSync } from 'node:fs'
+import { lineFromTrack, parseWorld, serializeWorld } from 'astra-engine/core'
+
+const path = new URL(import.meta.resolve('astra-engine/worlds/03-krossa.json'))
+const world = parseWorld(readFileSync(path, 'utf8'))
+const line = lineFromTrack(world.camera)
+if (line && world.terrain.elevation?.sampling === 'adaptive') {
+  world.terrain.elevation.detailLine = line
+  console.log(serializeWorld(world))
+}
+```
+
+구간은 저장된 월드의 일부입니다. 이후 카메라를 움직이거나 키를 편집해도 지형이 자동으로 변하지 않습니다. 필요할 때 함수를 다시 호출해 구간을 갱신하세요. `compile`로 새 메시를 만들고 `surveyCamera`로 지면과 수면 위의 여유를 다시 확인하세요.
+
 ## 구름 그림자와 태양 방향
 
 배포한 코어의 `examples/cloud-light.mjs`로 GPU 없이 지표에 도달할 직사광의 비율을 추정할 수 있습니다. 아래 두 번째 명령은 터미널의 현재 경로에서 월드를 열고 두 번째 인자로 북마크를 찾습니다.

@@ -190,6 +190,11 @@
   min-width: 142px;
   font-size: 12px;
 }
+.terrain-map .map-radius {
+  padding-top: 0;
+  border-top: 0;
+  margin-top: 8px;
+}
 .terrain-map p {
   font-size: 12px;
   line-height: 1.5;
