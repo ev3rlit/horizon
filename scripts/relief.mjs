@@ -6,6 +6,10 @@ import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 
 const root = 'artifacts/relief'
+const argv = process.argv.slice(2)
+const wide = argv.includes('--surround')
+const selected = argv.filter((value) => value !== '--surround')
+assert.ok(selected.length <= 1, 'node scripts/relief.mjs [id] [--surround]')
 // Single tiles or a mosaic of adjacent squares with the same sampling.
 const tiles = {
   krossa: {
@@ -35,19 +39,25 @@ const tiles = {
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const run = (cmd, ...values) => execFileSync(cmd, values.map(String), { stdio: 'inherit' })
 const sourceFolder = process.env.RELIEF_CACHE ?? root
+const west = [
+  ['N63_00_W021_00', '6f7cd59d1fab5ea5adb4c87b7309278171503b87cac6df3e15b28a438d9350e3'],
+  ['N64_00_W021_00', '92ea618354dcf3e09340990a67f709d028de6765b15a6c641378edb49658a203'],
+]
+const done = new Set()
 await mkdir(root, { recursive: true })
-await mkdir('worlds/relief', { recursive: true })
-for (const [id, { latitude, longitude, files }] of Object.entries(tiles)) {
-  if (process.argv[2] && process.argv[2] !== id) {
-    assert.ok(Object.hasOwn(tiles, process.argv[2]), '표고 자료 ID를 확인하세요.')
-    continue
-  }
+const folder = wide ? 'worlds/relief/surround' : 'worlds/relief'
+await mkdir(folder, { recursive: true })
+if (selected.length) assert.ok(Object.hasOwn(tiles, selected[0]), '표고 자료 ID를 확인하세요.')
+for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {
+  if (selected.length && selected[0] !== site) continue
+  const id = site + (wide ? '-surround' : '')
+  const sources = wide && site !== 'stokksnes' ? [...west, ...tiles.landmannalaugar.files] : files
   const paths = []
-  for (const [key, expected] of files) {
+  for (const [key, expected] of sources) {
     const source = 'Copernicus_DSM_COG_10_' + key + '_DEM'
     const url = 'https://copernicus-dem-30m.s3.amazonaws.com/' + source + '/' + source + '.tif'
     const path = sourceFolder + '/' + key + '.tif'
-    if (!process.env.RELIEF_CACHE) {
+    if (!process.env.RELIEF_CACHE && !done.has(key)) {
       const response = await fetch(url)
       if (!response.ok) throw Error('Copernicus HTTP ' + response.status)
       const bytes = new Uint8Array(await response.arrayBuffer())
@@ -55,13 +65,15 @@ for (const [id, { latitude, longitude, files }] of Object.entries(tiles)) {
       await writeFile(path, bytes)
     }
     assert.equal(hash(await readFile(path)), expected)
+    done.add(key)
     paths.push(path)
   }
   const input = paths.length === 1 ? paths[0] : root + '/' + id + '.vrt'
   if (paths.length > 1) run('gdalbuildvrt', '-q', '-overwrite', input, ...paths)
-  const side = 1025
-  const edge = 16000 * (1 + 1 / (side - 1))
-  // Pixel centers, including the two endpoints, cover exactly 32 km.
+  const side = wide ? 641 : 1025
+  const radius = wide ? 40000 : 16000
+  const edge = radius * (1 + 1 / (side - 1))
+  // Pixel centres include both endpoints. Same metric projection at both scales.
   run(
     'gdalwarp',
     '-q',
@@ -70,6 +82,7 @@ for (const [id, { latitude, longitude, files }] of Object.entries(tiles)) {
     'cubic',
     '-ot',
     'Float32',
+    ...(wide ? ['-dstnodata', '-9999'] : []),
     '-t_srs',
     '+proj=aeqd +lat_0=' + latitude + ' +lon_0=' + longitude + ' +datum=WGS84 +units=m +no_defs',
     '-te',
@@ -97,9 +110,18 @@ for (const [id, { latitude, longitude, files }] of Object.entries(tiles)) {
   assert.equal(grid.byteLength, side * side * 4)
   const bigEndian = /byte order\s*=\s*1/.test(await readFile(root + '/' + id + '.hdr', 'utf8'))
   const packed = Buffer.alloc(side * side * 2)
-  let maxError = 0
+  let maxError = 0,
+    ocean = 0
   for (let i = 0; i < side * side; i++) {
-    const sample = bigEndian ? grid.readFloatBE(4 * i) : grid.readFloatLE(4 * i)
+    let sample = bigEndian ? grid.readFloatBE(4 * i) : grid.readFloatLE(4 * i)
+    if (sample === -9999) {
+      // No Copernicus tiles over open ocean south of 64° N here. Reject
+      // holes on land or inside the editable patch instead of filling them.
+      const z = ((Math.floor(i / side) / (side - 1)) * 2 - 1) * radius
+      assert.ok(wide && site === 'stokksnes' && z > 27000, '표고 타일 누락 ' + id + ' ' + i)
+      sample = 0
+      ocean++
+    }
     const encoded = Math.round((sample + 1024) * 8)
     assert.ok(Number.isFinite(encoded) && encoded >= 0 && encoded <= 65535)
     packed.writeUInt16LE(encoded, 2 * i)
@@ -109,10 +131,11 @@ for (const [id, { latitude, longitude, files }] of Object.entries(tiles)) {
   console.log({
     id,
     side,
-    meters: 32000 / (side - 1),
+    meters: (2 * radius) / (side - 1),
+    ocean,
     maxError,
     sha256: hash(packed),
     bytes: result.length,
   })
-  await writeFile('worlds/relief/' + id + '.r16.gz', result)
+  await writeFile(folder + '/' + site + '.r16.gz', result)
 }

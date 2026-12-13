@@ -7,6 +7,8 @@ https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W015_00
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N63_00_W019_00_DEM/Copernicus_DSM_COG_10_N63_00_W019_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W020_00_DEM/Copernicus_DSM_COG_10_N64_00_W020_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W019_00_DEM/Copernicus_DSM_COG_10_N64_00_W019_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N63_00_W021_00_DEM/Copernicus_DSM_COG_10_N63_00_W021_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W021_00_DEM/Copernicus_DSM_COG_10_N64_00_W021_00_DEM.tif
 https://registry.opendata.aws/copernicus-dem/
 
 원본 고지
@@ -18,6 +20,8 @@ produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
 위 자료를 이동·재투영·재표본화·양자화하고 엔진에서 절차적 지형과 결합합니다. 공식 후원이나 인증을 받지 않았습니다. 측량이나 항법에 사용하지 마세요. 원본과 가공 자료의 후속 사용자도 아래 이용 약관 제6조를 준수해야 합니다. 제3자에게 배포하거나 공개 전달할 때는 출처와 가공·면책 고지, 후속 사용자의 의무를 유지하세요.
+
+각 지역은 중앙 32 km 격자와 같은 중심에서 계산한 선택형 80 km 원경 격자를 포함합니다. Stokksnes 원경의 북위 64도 이남 외해는 타일이 없는 부분을 0 m로 채웠습니다.
 
 Copernicus WorldDEM-30 Licence
 https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf

@@ -104,6 +104,10 @@ function key(at) {
   return { at, eye, target, fov }
 }
 world.name = 'Krossá · 설산을 향해'
+// Preserve the starting terrain. Add the outer relief and lift the deck
+// high enough to keep the returning view down the valley open.
+world.terrain.elevation.surround = true
+world.environment.cloudBase = 1320
 world.camera = Array.from({ length: duration / 2 + 1 }, (_, i) => key(i * 2))
 world.bookmarks = [
   [0, 'departure', '계곡의 시작', 'mass-01'],

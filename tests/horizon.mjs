@@ -31,7 +31,7 @@ const fixture = {
         start,
         `const maxSteps=skyPass?40:window.sampling==='old'?10:window.sampling==='dense'?96:window.sampling==='cap56'?56:32`,
       )
-      .replace('const ds = skyPass ?', `const ds = skyPass || window.sampling==='dense' ?`)
+      .replace(/const linear = skyPass\s*\?/, `const linear = skyPass || window.sampling==='dense' ?`)
       .replace(
         ': float(0.5)',
         `: window.sampling==='old'?interleavedGradientNoise(screenCoordinate.xy).sub(.5).mul(.23).add(.5):float(.5)`,

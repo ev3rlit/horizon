@@ -93,9 +93,14 @@ const { json } = await scoutWorld(original, {
 const parent = parseWorld(json)
 const originalTrack = process.argv[3] ? await readFile(process.argv[3], 'utf8') : source
 const originalWorld = parseWorld(originalTrack)
-assert.deepEqual(geometryKeys(parent), geometryKeys(originalWorld))
+const wide = structuredClone(parent)
+wide.terrain.elevation.surround = true
+wide.environment.cloudBase = 1320
+// Runtime and Studio both parse after editing. Match the schema key
+// order before comparing the serialised cache keys.
+assert.deepEqual(geometryKeys(parseWorld(JSON.stringify(wide))), geometryKeys(originalWorld))
 assert.deepEqual(
-  { ...parent, name: world.name, bookmarks: world.bookmarks, camera: world.camera },
+  { ...wide, name: world.name, bookmarks: world.bookmarks, camera: world.camera },
   originalWorld,
 )
 const expected = structuredClone(originalWorld)
@@ -229,6 +234,7 @@ const report = {
   originalTrack: hash(originalTrack),
   finalGround: atEnd,
   triangles: terrain.indices.length / 3,
+  surroundTriangles: (terrain.surround.indices.length - terrain.indices.length) / 3,
   first: keys[0],
   last: final,
   horizontal: distance,

@@ -23,6 +23,9 @@ async function inspect() {
     name: world.name,
     seed: world.seed,
     triangles: terrain.indices.length / 3,
+    surroundTriangles: terrain.surround
+      ? (terrain.surround.indices.length - terrain.indices.length) / 3
+      : 0,
     sections: sections.length,
     rocks: rocks.length,
     plants: plants.length,
@@ -48,6 +51,7 @@ async function inspect() {
     '· 풀',
     report.plants,
   )
+  if (report.surroundTriangles) console.log('원경 삼각형 추가', report.surroundTriangles)
   console.log('#' + index + ' · ' + t.toFixed(4) + '초 · 수직 화각 ' + pose.fov.toFixed(3) + '°')
   console.log('위치', fmt(pose.eye), '· 주시점', fmt(pose.target), '· 태양 방향', fmt(sun))
   const low = path.minimum

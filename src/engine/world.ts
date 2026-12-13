@@ -84,6 +84,7 @@ export const worldSchema = z
           id,
           focus: location.optional(),
           sampling: z.enum(['adaptive', 'grid']).optional(),
+          surround: z.boolean().optional(),
           detailSites: z.array(location).max(maxDetailSites).optional(),
           detailLine: z
             .strictObject({ from: location, to: location, radius: bounded(limits.lineRadius) })
@@ -149,6 +150,7 @@ export const worldSchema = z
         })
         .optional(),
       clouds: bounded(limits.clouds),
+      cloudBase: bounded(limits.cloudBase).optional(),
       wind: bounded(limits.wind),
     }),
     architecture: z.strictObject({
@@ -242,6 +244,12 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
+    if (w.environment.cloudBase != null && w.terrain.profile !== 'tundra')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['environment', 'cloudBase'],
+        message: '구름층 높이는 툰드라 지형에만 적용할 수 있습니다.',
+      })
     if (w.environment.mist && w.terrain.profile !== 'tundra')
       ctx.addIssue({
         code: 'custom',

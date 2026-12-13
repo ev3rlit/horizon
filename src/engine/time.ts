@@ -1,6 +1,7 @@
 import type { World, Vec3, Pose } from './world.js'
 import { pigments } from './pigments.js'
 export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
+export const defaultCloudBase = 880
 export const defaultCurrent = Object.freeze({ heading: 270, speed: 1.24 })
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x))
 export const rad = (x: number) => (x * Math.PI) / 180
@@ -53,6 +54,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     wetness: world.terrain.wetness ?? 0.5,
     pigments: pigments(world),
     mist: e.mist ?? defaultMist,
+    cloudBase: e.cloudBase ?? defaultCloudBase,
     current: world.water?.current ?? defaultCurrent,
     ripples: world.water?.ripples ?? 1,
     shoreDepth: world.water?.shoreDepth ?? 0,

@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "name": "Landmannalaugar",
+  "seed": 77151,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "landmannalaugar",
+      "focus": [
+        930,
+        50
+      ],
+      "sampling": "adaptive",
+      "surround": true,
+      "datum": 560,
+      "grade": [
+        0,
+        0
+      ],
+      "channelOffset": 0,
+      "channelDepth": 0,
+      "ridgeDetail": 0.31,
+      "incision": 18
+    },
+    "cover": 0.305,
+    "wetness": 0.15,
+    "relief": 1760,
+    "frequency": 530,
+    "valley": 550,
+    "rock": "#393838",
+    "high": "#929245",
+    "snowLine": 435,
+    "snowDrift": 0.9,
+    "strata": {
+      "tuff": "#c29462",
+      "oxide": "#8c4840",
+      "heading": 328,
+      "dip": 39,
+      "period": 203,
+      "strength": 0.93
+    }
+  },
+  "water": null,
+  "environment": {
+    "zenith": "#44536c",
+    "horizon": "#b6c6d6",
+    "sun": "#ffedcf",
+    "azimuth": 218,
+    "elevation": 26,
+    "haze": 1.4,
+    "mist": {
+      "height": 266,
+      "radius": 78,
+      "density": 1.95
+    },
+    "clouds": 0.93,
+    "cloudBase": 1190,
+    "wind": 17
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "rocks": [
+    {
+      "id": "summit",
+      "center": [
+        906,
+        1
+      ],
+      "radius": 16,
+      "count": 1250,
+      "size": [
+        0.1,
+        0.66
+      ]
+    },
+    {
+      "id": "clinker",
+      "center": [
+        900,
+        17
+      ],
+      "radius": 42,
+      "count": 1270,
+      "size": [
+        0.2,
+        1.65
+      ]
+    },
+    {
+      "id": "slate",
+      "center": [
+        844,
+        108
+      ],
+      "radius": 165,
+      "count": 1130,
+      "size": [
+        0.75,
+        4.1
+      ]
+    },
+    {
+      "id": "scree",
+      "center": [
+        636,
+        59
+      ],
+      "radius": 580,
+      "count": 960,
+      "size": [
+        1.2,
+        6.8
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [
+        911,
+        414,
+        -5
+      ],
+      "target": [
+        -930,
+        310,
+        1250
+      ],
+      "fov": 47,
+      "at": 0
+    },
+    {
+      "eye": [
+        906,
+        414.8,
+        1
+      ],
+      "target": [
+        -973,
+        307,
+        1218
+      ],
+      "fov": 47,
+      "at": 5
+    },
+    {
+      "eye": [
+        899,
+        417.5,
+        8
+      ],
+      "target": [
+        -1100,
+        299,
+        1094
+      ],
+      "fov": 47,
+      "at": 9
+    },
+    {
+      "eye": [
+        869,
+        433,
+        30
+      ],
+      "target": [
+        -1273,
+        261,
+        844
+      ],
+      "fov": 48,
+      "at": 14
+    },
+    {
+      "eye": [
+        806,
+        452,
+        44
+      ],
+      "target": [
+        -1491,
+        258,
+        126
+      ],
+      "fov": 50,
+      "at": 19
+    },
+    {
+      "eye": [
+        704,
+        451,
+        39
+      ],
+      "target": [
+        -1692,
+        254,
+        -679
+      ],
+      "fov": 51,
+      "at": 24
+    },
+    {
+      "eye": [
+        545,
+        431,
+        7
+      ],
+      "target": [
+        -1950,
+        235,
+        -1750
+      ],
+      "fov": 52,
+      "at": 30
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [
+        911,
+        414,
+        -5
+      ],
+      "target": [
+        -930,
+        310,
+        1250
+      ],
+      "fov": 47,
+      "id": "crest",
+      "label": "유문암의 능선",
+      "reference": "fold-05",
+      "frame": 0
+    },
+    {
+      "eye": [
+        -912,
+        421,
+        914
+      ],
+      "target": [
+        1450,
+        300,
+        -720
+      ],
+      "fov": 51,
+      "id": "ochre",
+      "label": "황토빛 사면",
+      "reference": "fold-08",
+      "frame": 60
+    },
+    {
+      "eye": [
+        250,
+        173,
+        -223
+      ],
+      "target": [
+        -1200,
+        284,
+        1046
+      ],
+      "fov": 51,
+      "id": "shelter",
+      "label": "그늘진 잔설",
+      "reference": "fold-11",
+      "frame": 181
+    },
+    {
+      "eye": [
+        -430,
+        287,
+        -674
+      ],
+      "target": [
+        1810,
+        230,
+        -1760
+      ],
+      "fov": 49,
+      "id": "divide",
+      "label": "화산 계곡",
+      "reference": "fold-07",
+      "frame": 421
+    },
+    {
+      "eye": [
+        930,
+        463,
+        50
+      ],
+      "target": [
+        -1950,
+        250,
+        -1750
+      ],
+      "fov": 53,
+      "id": "horizon",
+      "label": "서쪽 산군",
+      "reference": "fold-01",
+      "frame": 720
+    },
+    {
+      "eye": [
+        4650,
+        616,
+        12800
+      ],
+      "target": [
+        2950,
+        486,
+        15800
+      ],
+      "fov": 39,
+      "id": "outer",
+      "label": "화산 지대 남쪽",
+      "reference": "fold-01",
+      "frame": 0
+    }
+  ],
+  "render": {
+    "bloom": 0.113,
+    "terrainCells": 576,
+    "exposure": 0.92,
+    "resolution": 1
+  }
+}

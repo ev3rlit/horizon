@@ -59,6 +59,9 @@
                 "grid"
               ]
             },
+            "surround": {
+              "type": "boolean"
+            },
             "detailSites": {
               "maxItems": 8,
               "type": "array",
@@ -449,6 +452,11 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "cloudBase": {
+          "type": "number",
+          "minimum": -500,
+          "maximum": 6000
         },
         "wind": {
           "type": "number",

@@ -42,12 +42,7 @@ const fixture = {
           ? interleavedGradientNoise(screenCoordinate.xy).sub(.5).mul(.92).add(.5)
           : window.variant.name.startsWith('ordered') ? skyOffset() : float(.5)`,
       )
-      .replace(
-        'const rho = densityAt(q, ds)',
-        'const footprint=skyPass?segment.div(40):ds; const rho = densityAt(q, footprint)',
-      )
-      .replace('sun.mul(165)), ds)', 'sun.mul(165)), footprint)')
-      .replace('sun.mul(465)), ds)', 'sun.mul(465)), footprint)')
+      .replace('const footprint = ds.mul(', 'const footprint = skyPass ? segment.div(40) : ds.mul(')
       .replace(
         insert,
         `
@@ -62,6 +57,7 @@ const fixture = {
       )
     assert.equal(patched.split('window.variant.').length, 5)
     assert.equal(patched.split(', footprint)').length, 4)
+    assert.equal(patched.split('skyPass ? segment.div(40)').length, 2)
     return patched
   },
 }

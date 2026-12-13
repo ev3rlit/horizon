@@ -4,7 +4,7 @@ import type { Geometry } from '../engine/compile'
 // A half-submerged triangle must keep its *original* three corners. Then
 // barycentric bed height agrees with the terrain along the entire shore.
 export function waterGrid(data: Geometry['terrain'], level: number) {
-  const { positions: p, indices } = data
+  const { positions: p, indices } = data.surround ?? data
   const count = p.length / 3
   const lookup = new Int32Array(count).fill(-1)
   const water: number[] = [],

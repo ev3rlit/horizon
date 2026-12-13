@@ -20,6 +20,7 @@ export const limits = {
   shoreDepth: range(0, 0.3, 0.01),
   sediment: range(0, 3, 0.01),
   clouds: range(0, 1, 0.01),
+  cloudBase: range(-500, 6000),
   ridgeDetail: range(0, 2, 0.01),
   focus: range(-14500, 14500),
   lineRadius: range(128, 2048),

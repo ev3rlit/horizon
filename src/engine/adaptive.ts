@@ -2,10 +2,16 @@ import { lineDetail, siteDetail, slopeDistance, type Sample } from './detail.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
 
-export interface TerrainMesh {
+export interface TerrainSurface {
   positions: Float32Array
   indices: Uint32Array
   shelter?: Float32Array
+}
+
+export interface TerrainMesh extends TerrainSurface {
+  // The optional drawing surface includes the central mesh at the start
+  // of its arrays. Height queries and terrain tools use the centre alone.
+  surround?: TerrainSurface
   // Preorder binary triangle forest. At each branch the left child follows
   // immediately, the right child's offset is stored. Leaves store ~faceStart.
   branches?: Int32Array

@@ -72,7 +72,31 @@ if (line && world.terrain.elevation?.sampling === 'adaptive') {
 
 구간은 저장된 월드의 일부입니다. 이후 카메라를 움직이거나 키를 편집해도 지형이 자동으로 변하지 않습니다. 필요할 때 함수를 다시 호출해 구간을 갱신하세요. `compile`로 새 메시를 만들고 `surveyCamera`로 지면과 수면 위의 여유를 다시 확인하세요.
 
+### 중앙 지형과 원경 함께 그리기
+
+`terrain.elevation.surround`를 켜면 `compile`의 네 번째 인자로 원경 격자를 전달합니다. 압축 해제할 때 ID에 `-surround`를 붙입니다. 두 표고 자료를 잘못된 순서로 전달하면 로드가 실패합니다. 데스크톱 워커와 `examples/compile.mjs`에서는 이 과정을 처리합니다.
+
+```js
+import { readFile } from 'node:fs/promises'
+import { compile, decodeElevation, parseWorld } from 'astra-engine/core'
+
+const asset = (file) => new URL(import.meta.resolve('astra-engine/worlds/' + file))
+const world = parseWorld(await readFile(asset('03-krossa.json'), 'utf8'))
+const field = world.terrain.elevation
+field.surround = true
+const file = field.id + '.r16.gz'
+const centre = await decodeElevation(field.id, await readFile(asset('relief/' + file)))
+const wide = await decodeElevation(field.id + '-surround', await readFile(asset('relief/surround/' + file)))
+const { terrain } = compile(world, world.render.terrainCells, centre, wide)
+const draw = terrain.surround ?? terrain
+console.log('추가 정점', (draw.positions.length - terrain.positions.length) / 3)
+```
+
+`terrain`에는 중앙 32 km 지형, `terrain.surround`에는 이를 포함한 80 km 지형이 들어 있습니다. 지면 높이와 경로 검사는 항상 `terrain`을 씁니다. 원경을 지원하는 백엔드는 위의 `draw`에서 정점과 인덱스, 적설 마스크를 꺼내 한 번 그리면 됩니다. 수면도 같은 삼각형 위에 생성합니다. 두 지형의 배열은 같은 메모리를 공유합니다. 워커에서 버퍼를 넘길 때 각 버퍼를 한 번만 전송하세요.
+
 ## 구름 그림자와 태양 방향
+
+툰드라의 `environment.cloudBase`는 구름 밑면의 월드 Y 좌표입니다. −500~6,000 m 사이에서 조절합니다. 생략하면 880 m이고 구름층은 그 위로 840 m까지 이어집니다. `evaluate`가 돌려주는 `frame.cloudBase`는 기본값까지 반영한 수치입니다. 구름 그림자를 계산하는 예제도 같은 높이를 씁니다. 낮은 안개의 중심은 `environment.mist.height`로 독립적으로 조절합니다.
 
 배포한 코어의 `examples/cloud-light.mjs`로 GPU 없이 지표에 도달할 직사광의 비율을 추정할 수 있습니다. 아래 두 번째 명령은 터미널의 현재 경로에서 월드를 열고 두 번째 인자로 북마크를 찾습니다.
 

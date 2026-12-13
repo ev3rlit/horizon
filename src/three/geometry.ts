@@ -141,7 +141,10 @@ export function geometry(
   function install(next: Geometry) {
     const before = current
     const candidate = {
-      land: before && next.terrain === data?.terrain ? before.land : ground(next.terrain),
+      land:
+        before && next.terrain === data?.terrain
+          ? before.land
+          : ground(next.terrain.surround ?? next.terrain),
       plants: before && next.plants === data?.plants ? before.plants : plantGroups(next.plants),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
       structures:

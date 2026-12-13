@@ -1,7 +1,16 @@
 // Scout a break in the cloud cover without loading a renderer. This is
 // the *cloud factor* in weather.ts, not exposure, terrain shadow or radiance.
 import { readFile } from 'node:fs/promises'
-import { evaluate, fps, mix, parseWorld, rad, smooth, surfaceAt } from 'astra-engine/core'
+import {
+  defaultCloudBase,
+  evaluate,
+  fps,
+  mix,
+  parseWorld,
+  rad,
+  smooth,
+  surfaceAt,
+} from 'astra-engine/core'
 import { compileExample } from './compile.mjs'
 
 export function lightMeter(tile) {
@@ -21,7 +30,8 @@ export function lightMeter(tile) {
     const row = (j) => mix(sample(u, j), sample(u + 1, j), a - u)
     return mix(row(v), row(v + 1), b - v)
   }
-  return ([x, y, z], { sun, drift, environment: { clouds } }) => {
+  return ([x, height, z], { sun, drift, cloudBase = defaultCloudBase, environment: { clouds } }) => {
+    const y = height - (cloudBase - defaultCloudBase)
     const t = (1350 - y) / Math.max(sun[1], 0.12)
     const u = (x + t * sun[0] + drift) * 0.000093
     const v = (z + t * sun[2] + drift * 0.3) * 0.000093

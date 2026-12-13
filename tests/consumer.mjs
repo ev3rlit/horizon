@@ -63,6 +63,9 @@ try {
     to: [1011, -260],
     radius: 256,
   })
+  const wide = guide.split('```js\n')[4].split('```')[0]
+  await writeFile(join(root, 'wide.mjs'), wide)
+  assert.match(run('wide.mjs'), /추가 정점 38512/)
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)

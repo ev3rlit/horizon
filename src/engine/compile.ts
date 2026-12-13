@@ -5,6 +5,7 @@ import { scatter } from './rocks.js'
 import type { World } from './world.js'
 import { generate } from './architecture.js'
 import { terrainMesh, noiseTile } from './terrain.js'
+import { withSurround } from './surround.js'
 
 export interface Geometry {
   terrain: ReturnType<typeof terrainMesh>
@@ -66,9 +67,13 @@ export function generateParts(
   { world, changes, positions, indices, branches }: GenerationJob,
   cells = world.render.terrainCells,
   elevation?: ElevationGrid,
+  surround?: ElevationGrid,
 ) {
   const output: Partial<Geometry> = {}
-  if (changes.terrain) output.terrain = terrainMesh(world, cells, elevation)
+  if (changes.terrain) {
+    const patch = terrainMesh(world, cells, elevation)
+    output.terrain = world.terrain.elevation?.surround ? withSurround(world, patch, surround) : patch
+  }
   if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
   if (changes.noise) output.noise = noiseTile(world.seed)
   if (changes.rocks) {
@@ -88,10 +93,12 @@ export function compile(
   world: World,
   cells = world.render.terrainCells,
   elevation?: ElevationGrid,
+  surround?: ElevationGrid,
 ): Geometry {
   return generateParts(
     { world, changes: changedParts(geometryKeys(world, cells)) },
     cells,
     elevation,
+    surround,
   ) as Geometry
 }

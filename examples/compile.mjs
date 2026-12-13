@@ -7,5 +7,11 @@ export async function compileExample(world) {
   if (!/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(id)) throw new Error('표고 자료 ID를 확인하세요.')
   const url = new URL('../worlds/relief/' + id + '.r16.gz', import.meta.url)
   const grid = await decodeElevation(id, await readFile(url))
-  return compile(world, world.render.terrainCells, grid)
+  const surround = world.terrain.elevation.surround
+    ? await decodeElevation(
+        id + '-surround',
+        await readFile(new URL('../worlds/relief/surround/' + id + '.r16.gz', import.meta.url)),
+      )
+    : undefined
+  return compile(world, world.render.terrainCells, grid, surround)
 }

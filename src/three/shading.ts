@@ -364,7 +364,7 @@ export function shading(
       drift.value = frame.drift
       haze.value = frame.environment.haze
       clouds.value = frame.environment.clouds
-      weather?.update(frame.mist)
+      weather?.update(frame.mist, frame.cloudBase)
       const heading = (frame.current.heading * Math.PI) / 180
       flowSetting.value.set(-Math.sin(heading), Math.cos(heading), frame.current.speed, frame.ripples)
       turbidity.value = frame.sediment

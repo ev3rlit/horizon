@@ -4,9 +4,9 @@ import type { ElevationGrid } from './elevation.js'
 // Negative relative height means the centre projects above the nearby
 // rim. At each radius only use complete opposite pairs. This makes the
 // response to a planar slope zero everywhere, even on the tile border.
-export function shelterGrid({ side: n, heights: h }: ElevationGrid) {
+export function shelterGrid({ side: n, heights: h }: ElevationGrid, span = 32000) {
   const result = new Float32Array(n * n)
-  const step = 32000 / (n - 1)
+  const step = span / (n - 1)
   function rim(x: number, z: number, r: number) {
     const i = x + n * z
     let sum = 0,
@@ -33,14 +33,14 @@ export function shelterGrid({ side: n, heights: h }: ElevationGrid) {
 
 // Interpolate at mesh vertices once in the generation worker. No texture
 // or grid allocation in the frame loop, no dependence on the sun or eye.
-export function vertexShelter(grid: ElevationGrid, positions: Float32Array) {
-  const field = shelterGrid(grid)
+export function vertexShelter(grid: ElevationGrid, positions: Float32Array, span = 32000) {
+  const field = shelterGrid(grid, span)
   const n = grid.side,
-    scale = (n - 1) / 32000
+    scale = (n - 1) / span
   const values = new Float32Array(positions.length / 3)
   for (let i = 0; i < values.length; i++) {
-    const u = (positions[3 * i] + 16000) * scale,
-      v = (positions[3 * i + 2] + 16000) * scale
+    const u = (positions[3 * i] + span / 2) * scale,
+      v = (positions[3 * i + 2] + span / 2) * scale
     const x = Math.min(n - 2, Math.floor(u)),
       z = Math.min(n - 2, Math.floor(v))
     const k = x + z * n

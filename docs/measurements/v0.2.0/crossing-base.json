@@ -1,9 +1,10 @@
 {
-  "world": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+  "world": "6670de7a35995ce17c12415d24cfda2a6a6965ee1b4caf5b28dd06f84acadaad",
   "parent": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
-  "originalTrack": "fa7aeded1ab55fdd549c4534a15f2d7000f53984ee066211dfb3d02f090da4d9",
+  "originalTrack": "6670de7a35995ce17c12415d24cfda2a6a6965ee1b4caf5b28dd06f84acadaad",
   "finalGround": 1193.085065164929,
   "triangles": 664752,
+  "surroundTriangles": 77070,
   "first": {
     "eye": [
       8164,

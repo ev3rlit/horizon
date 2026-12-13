@@ -19,7 +19,7 @@ import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
-import { defaultMist, defaultCurrent } from '../engine/time'
+import { defaultMist, defaultCloudBase, defaultCurrent } from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 
@@ -155,10 +155,11 @@ function Environment({ s }: { s: Studio }) {
     s.change((w) => {
       w.environment.mist = { ...(w.environment.mist ?? defaultMist), [key]: value }
     }, 'environment.mist.' + key)
-  const env = (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'wind') => (value: number) =>
-    s.change((w) => {
-      w.environment[key] = value
-    }, 'environment.' + key)
+  const env =
+    (key: 'azimuth' | 'elevation' | 'haze' | 'clouds' | 'cloudBase' | 'wind') => (value: number) =>
+      s.change((w) => {
+        w.environment[key] = value
+      }, 'environment.' + key)
   const surface = (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift') => (value: number) =>
     s.change((w) => {
       w.terrain[key] = value
@@ -194,6 +195,15 @@ function Environment({ s }: { s: Studio }) {
         </h3>
         <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
+        {w.terrain.profile === 'tundra' && w.render.passes?.volume !== false && (
+          <Slider
+            name="구름 밑면 높이"
+            value={e.cloudBase ?? defaultCloudBase}
+            range={limits.cloudBase}
+            unit=" m"
+            set={env('cloudBase')}
+          />
+        )}
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
         {w.terrain.profile === 'tundra' &&
           w.render.passes?.volume !== false &&
@@ -573,6 +583,31 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
+        {w.terrain.elevation && (
+          <label
+            className="pass"
+            title="중앙 32 km는 편집과 지면 추적에 사용하고, 바깥은 원경으로 그립니다."
+          >
+            원경 확장 · 80 km
+            <input
+              type="checkbox"
+              aria-label="원경 확장"
+              checked={w.terrain.elevation.surround ?? false}
+              onChange={(event) => {
+                const enabled = event.currentTarget.checked
+                s.change(
+                  (next) => {
+                    const field = next.terrain.elevation!
+                    if (enabled) field.surround = true
+                    else delete field.surround
+                  },
+                  'terrain.elevation.surround',
+                  true,
+                )
+              }}
+            />
+          </label>
+        )}
         {w.terrain.elevation && (
           <Numeric
             name="능선 세부 강도"

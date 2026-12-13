@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "name": "Krossá Highlands",
+  "seed": 3311,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "krossa",
+      "focus": [
+        -39,
+        60
+      ],
+      "sampling": "adaptive",
+      "surround": true,
+      "datum": 226,
+      "grade": [
+        12,
+        0
+      ],
+      "channelOffset": -205,
+      "channelDepth": 6.3,
+      "incision": 27
+    },
+    "cover": 0.62,
+    "wetness": 0.65,
+    "relief": 1960,
+    "frequency": 510,
+    "valley": 550,
+    "rock": "#4b4a46",
+    "high": "#8a884a",
+    "snowLine": 685
+  },
+  "water": {
+    "level": 0,
+    "color": "#22414a",
+    "ripples": 1,
+    "current": {
+      "heading": 270,
+      "speed": 1.24
+    },
+    "sediment": {
+      "color": "#669395",
+      "density": 0.35
+    }
+  },
+  "environment": {
+    "zenith": "#43586c",
+    "horizon": "#c2d3e0",
+    "sun": "#ffe9c7",
+    "azimuth": 48,
+    "elevation": 17,
+    "haze": 1.12,
+    "mist": {
+      "height": 142,
+      "radius": 125,
+      "density": 1.03
+    },
+    "clouds": 0.9,
+    "cloudBase": 1280,
+    "wind": 8.2
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "meadow",
+      "family": "sedge",
+      "center": [
+        -39,
+        68
+      ],
+      "radius": 37,
+      "count": 14900,
+      "height": 0.329
+    },
+    {
+      "id": "heath",
+      "family": "sedge",
+      "center": [
+        -21,
+        85
+      ],
+      "radius": 71,
+      "count": 10530,
+      "height": 0.36
+    },
+    {
+      "id": "tussock",
+      "family": "cotton",
+      "center": [
+        -29,
+        60
+      ],
+      "radius": 32,
+      "count": 505,
+      "height": 0.54
+    },
+    {
+      "id": "bank",
+      "family": "sedge",
+      "center": [
+        -26,
+        51
+      ],
+      "radius": 21,
+      "count": 10700,
+      "height": 0.29
+    }
+  ],
+  "rocks": [
+    {
+      "id": "foothill",
+      "center": [
+        0,
+        69
+      ],
+      "radius": 107,
+      "count": 1200,
+      "size": [
+        0.24,
+        5.1
+      ]
+    },
+    {
+      "id": "basalt",
+      "center": [
+        -29,
+        65
+      ],
+      "radius": 46,
+      "count": 1720,
+      "size": [
+        0.18,
+        3.8
+      ]
+    },
+    {
+      "id": "pebbles",
+      "center": [
+        -59,
+        43
+      ],
+      "radius": 35,
+      "count": 2580,
+      "size": [
+        0.1,
+        0.68
+      ]
+    },
+    {
+      "id": "scree",
+      "center": [
+        149,
+        87
+      ],
+      "radius": 217,
+      "count": 860,
+      "size": [
+        0.9,
+        8.5
+      ]
+    },
+    {
+      "id": "basin",
+      "center": [
+        180,
+        -154
+      ],
+      "radius": 860,
+      "count": 1450,
+      "size": [
+        0.35,
+        6
+      ]
+    },
+    {
+      "id": "moraine",
+      "center": [
+        691,
+        -107
+      ],
+      "radius": 1250,
+      "count": 810,
+      "size": [
+        1.2,
+        16
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [
+        -52,
+        5.85,
+        62
+      ],
+      "target": [
+        1510,
+        100,
+        -689
+      ],
+      "fov": 48,
+      "at": 0
+    },
+    {
+      "eye": [
+        -44,
+        5.96,
+        57
+      ],
+      "target": [
+        1517,
+        114,
+        -670
+      ],
+      "fov": 48,
+      "at": 4
+    },
+    {
+      "eye": [
+        -22,
+        9.5,
+        39
+      ],
+      "target": [
+        1550,
+        121,
+        -572
+      ],
+      "fov": 49,
+      "at": 9
+    },
+    {
+      "eye": [
+        11,
+        27,
+        1
+      ],
+      "target": [
+        1660,
+        116,
+        -438
+      ],
+      "fov": 51,
+      "at": 14
+    },
+    {
+      "eye": [
+        145,
+        74,
+        -123
+      ],
+      "target": [
+        1860,
+        132,
+        -355
+      ],
+      "fov": 47,
+      "at": 20
+    },
+    {
+      "eye": [
+        602,
+        193,
+        -225
+      ],
+      "target": [
+        2640,
+        166,
+        -154
+      ],
+      "fov": 47,
+      "at": 26
+    },
+    {
+      "eye": [
+        1011,
+        322,
+        -260
+      ],
+      "target": [
+        3542,
+        142,
+        -67
+      ],
+      "fov": 48,
+      "at": 30
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [
+        -52,
+        5.85,
+        62
+      ],
+      "target": [
+        1510,
+        100,
+        -689
+      ],
+      "fov": 48,
+      "id": "moss",
+      "label": "강가 · 이끼",
+      "reference": "lava-01",
+      "frame": 0
+    },
+    {
+      "eye": [
+        145,
+        74,
+        -123
+      ],
+      "target": [
+        1860,
+        132,
+        -355
+      ],
+      "fov": 47,
+      "id": "braids",
+      "label": "물길 · 분기",
+      "reference": "river-01",
+      "frame": 480
+    },
+    {
+      "eye": [
+        1011,
+        322,
+        -260
+      ],
+      "target": [
+        3542,
+        142,
+        -67
+      ],
+      "fov": 48,
+      "id": "veil",
+      "label": "안개 · 설산",
+      "reference": "mist-01",
+      "frame": 720
+    },
+    {
+      "eye": [
+        9200,
+        804,
+        -9800
+      ],
+      "target": [
+        12750,
+        474,
+        -10400
+      ],
+      "fov": 39,
+      "id": "outer",
+      "label": "산등성이 너머",
+      "reference": "mass-12",
+      "frame": 0
+    }
+  ],
+  "render": {
+    "bloom": 0.105,
+    "terrainCells": 576,
+    "exposure": 0.88,
+    "resolution": 1
+  }
+}

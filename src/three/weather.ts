@@ -23,7 +23,7 @@ import {
 } from 'three/tsl'
 import { hash } from '../engine/terrain'
 import { mistPath } from './mist'
-import { mix as lerp } from '../engine/time'
+import { defaultCloudBase, mix as lerp } from '../engine/time'
 import type { World } from '../engine/world'
 
 type V3 = T.Node<'vec3'>
@@ -114,8 +114,13 @@ export function highlandWeather(
   const solar = color(world.environment.sun),
     sky = color(world.environment.zenith),
     horizon = color(world.environment.horizon)
-  const bandBase = 880,
-    bandTop = 1720
+  // Evaluate density, light, mirror and main rays in one translated
+  // coordinate system. Moving the deck never moves the valley mist.
+  const bandBase = defaultCloudBase,
+    bandTop = bandBase + 840
+  const lift = uniform(0)
+  const offset = vec3(0, lift, 0)
+  const cloudEye = eye.sub(offset)
   const extinction = 0.0063
   const shape = (uv: V3) => texture3D(volume, uv).level(float(0)).r
   const drift = vec3(wind.x, 0, wind.y)
@@ -148,7 +153,8 @@ export function highlandWeather(
       .mul(profile)
       .mul(populated)
   }
-  function sunlight(q: V3) {
+  function sunlight(point: V3) {
+    const q = point.sub(offset)
     const t = float(1350).sub(q.y).div(sun.y.max(0.12))
     const d = weather(q.xz.add(sun.xz.mul(t)))
       .sub(0.49)
@@ -206,29 +212,43 @@ export function highlandWeather(
       const radiance = vec3(0).toVar(),
         through = float(1).toVar()
       const segment = end.sub(start)
-      // Sky rays can dither across a filtered HDR target. Foreground rays
-      // terminate on a hard silhouette; use deterministic midpoints and
-      // cap the physical step on long oblique crossings. Only the last
-      // interval shrinks as the terminating surface moves.
+      // Near the cloud base, pin samples to the entry instead of stretching
+      // them with the exit distance. Adjacent grazing rays can exit several
+      // km apart. A uniform march would slide big steps through the nearest
+      // sunlit puff. The last interval alone should follow a moving surface.
       const maxSteps = skyPass ? 40 : 32
-      const ds = skyPass ? segment.div(maxSteps) : segment.div(10).min(108).max(segment.div(maxSteps))
+      const linear = skyPass
+        ? segment.div(maxSteps)
+        : segment.div(10).min(108).max(segment.div(maxSteps))
+      // Transition over half a mean free path in full-density cloud.
+      const local = smoothstep(bandBase - 0.5 / extinction, bandBase, eye.y).toVar()
+      const scale = 140
+      // First interval ~24.4 m at 32 taps. All 32 span 24 km.
+      const rate = Math.log1p(24000 / scale) / maxSteps
+      const growth = Math.expm1(rate)
       const shift = skyPass ? skyOffset() : float(0.5)
       If(end.greaterThan(start), () => {
         Loop(maxSteps, ({ i }) => {
-          const begin = start.add(ds.mul(float(i)))
-          if (!skyPass)
-            If(begin.greaterThanEqual(end), () => {
-              Break()
-            })
-          const step = skyPass ? ds : end.sub(begin).min(ds).max(0)
+          const radius = exp(float(i).mul(rate)).mul(scale).toVar()
+          const begin = start.add(mix(linear.mul(float(i)), radius.sub(scale), local))
+          If(begin.greaterThanEqual(end), () => {
+            Break()
+          })
+          const ds = mix(linear, radius.mul(growth), local)
+          const clipped = end.sub(begin).min(ds).max(0)
+          const step = skyPass ? local.equal(0).select(ds, clipped) : clipped
           const d = begin.add(step.mul(shift))
           const q = eye.add(ray.mul(d))
-          const rho = densityAt(q, ds).toVar()
+          // The footprint controls noise LOD, not optical thickness.
+          // A quarter interval retained cloud edges against the fine
+          // reference while keeping thin horizontal bands in check.
+          const footprint = ds.mul(local.mul(-0.75).add(1))
+          const rho = densityAt(q, footprint).toVar()
           If(rho.greaterThan(0.002), () => {
             const height = q.y.sub(bandBase).div(bandTop - bandBase)
-            const block = densityAt(q.add(sun.mul(165)), ds)
+            const block = densityAt(q.add(sun.mul(165)), footprint)
               .mul(0.57)
-              .add(densityAt(q.add(sun.mul(465)), ds).mul(0.43))
+              .add(densityAt(q.add(sun.mul(465)), footprint).mul(0.43))
             const lit = exp(block.mul(-5.1).sub(rho.mul(0.61)))
             const ambient = sky
               .mul(height.mul(0.65).add(0.18))
@@ -255,7 +275,7 @@ export function highlandWeather(
     v = uniform(new T.Vector3())
   const texel = uniform(new T.Vector2())
   const beam = normalize(axis.add(u.mul(screenUV.x.mul(2).sub(1))).add(v.mul(screenUV.y.mul(-2).add(1))))
-  const volumePass = integrate(focus.add(origin), beam, float(24000), true)
+  const volumePass = integrate(focus.add(origin).sub(offset), beam, float(24000), true)
   class SkyBuffer extends T.RTTNode {
     private raster = new T.Vector2()
     // A transparent shore requests the mirror after the main sky draw has
@@ -322,7 +342,7 @@ export function highlandWeather(
     const clear = gradient.add(solar.mul(forward.add(disk)))
     const cumulus = blurred.rgb.add(clear.mul(blurred.a))
     const altitude = float(bandBase + 128)
-      .sub(eye.y)
+      .sub(cloudEye.y)
       .max(50)
     const q = eye.xz.add(ray.xz.mul(altitude.div(elevation.add(0.016)))).add(wind)
     const uv = q.mul(0.00036)
@@ -333,7 +353,7 @@ export function highlandWeather(
       .add(texture(noise, uv.mul(10.41)).r.mul(0.19))
     const broken = clouds
       .mul(smoothstep(0.07, 0.32, elevation))
-      .mul(smoothstep(450, 900, eye.y).oneMinus())
+      .mul(smoothstep(450, 900, cloudEye.y).oneMinus())
     const skyColor = cumulus.mul(
       float(1).add(curl.sub(0.5).mul(broken).mul(blurred.a.oneMinus()).mul(1.23)),
     )
@@ -363,14 +383,15 @@ export function highlandWeather(
       .add(horizon.mul(0.26))
       .add(solar.mul(forward.mul(0.4)))
     const far = mix(air, base, exp(optical.negate()))
-    const layer = integrate(eye, ray, distance, false)
+    const layer = integrate(cloudEye, ray, distance, false)
     return lowMist(layer.rgb.add(far.mul(layer.a)), distance, p)
   }
   return {
     dome,
     atmosphere,
     sunlight,
-    update({ height, radius, density }: NonNullable<World['environment']['mist']>) {
+    update({ height, radius, density }: NonNullable<World['environment']['mist']>, base: number) {
+      lift.value = base - bandBase
       layerSetting.value.set(height, radius, density)
     },
     dispose: () => {

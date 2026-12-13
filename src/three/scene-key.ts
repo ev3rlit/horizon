@@ -11,7 +11,7 @@ function waterKey(water: World['water']) {
 export function sceneKey(world: World) {
   const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
   const { cover, wetness, snowLine, snowDrift, strata, high, rock, elevation: relief, ...land } = terrain
-  const { azimuth, elevation, wind, haze, mist, clouds, ...lighting } = environment
+  const { azimuth, elevation, wind, haze, mist, clouds, cloudBase, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
     staticWorld,

@@ -36,7 +36,7 @@ test('Scene changes that require new buffers, textures or materials invalidate t
 })
 import { materialKey } from '../src/three/scene-key'
 import { geometryKeys } from '../src/engine/compile'
-import { evaluate, defaultMist } from '../src/engine/time'
+import { evaluate, defaultMist, defaultCloudBase } from '../src/engine/time'
 test('Current, ripples and colours are live, the water plane and silt graph are structural', () => {
   const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
   const edited = structuredClone(world)
@@ -65,6 +65,28 @@ test('Current, ripples and colours are live, the water plane and silt graph are 
     edited.water!.current = invalid
     assert.throws(() => parseWorld(JSON.stringify(edited)), /current/)
   }
+})
+test('Cloud base is a metric uniform independent from ground mist and terrain', () => {
+  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  assert.equal(defaultCloudBase, 880)
+  assert.equal(evaluate(world, 0).cloudBase, 880)
+  const edited = structuredClone(world)
+  for (const base of [-500, 0, 1612.5, 6000]) {
+    edited.environment.cloudBase = base
+    const frame = evaluate(parseWorld(JSON.stringify(edited)), 0.5)
+    assert.equal(frame.cloudBase, base)
+    assert.deepEqual(frame.mist, world.environment.mist)
+    assert.deepEqual(geometryKeys(world), geometryKeys(edited))
+    assert.equal(sceneKey(world), sceneKey(edited))
+    assert.equal(materialKey(world), materialKey(edited))
+  }
+  for (const base of [-501, 6001, NaN]) {
+    edited.environment.cloudBase = base
+    assert.throws(() => parseWorld(JSON.stringify(edited)), /cloudBase/)
+  }
+  const invalid = structuredClone(source)
+  invalid.environment.cloudBase = 0
+  assert.throws(() => parseWorld(JSON.stringify(invalid)), /cloudBase/)
 })
 test('Low fog is a live tundra uniform with explicit metric ranges and neutral zero density', () => {
   const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))

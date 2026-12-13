@@ -11,6 +11,7 @@
         -11436
       ],
       "sampling": "adaptive",
+      "surround": true,
       "detailSites": [
         [
           8164,
@@ -100,6 +101,7 @@
       "density": 1.03
     },
     "clouds": 0.9,
+    "cloudBase": 1320,
     "wind": 8.2
   },
   "architecture": {

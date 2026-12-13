@@ -1,0 +1,491 @@
+{
+  "width": 1152,
+  "height": 480,
+  "results": [
+    {
+      "id": "03-krossa",
+      "mark": {
+        "id": "outer",
+        "label": "산등성이 너머",
+        "reference": "mass-12",
+        "eye": [
+          9200,
+          804,
+          -9800
+        ],
+        "target": [
+          12750,
+          474,
+          -10400
+        ],
+        "fov": 39,
+        "frame": 0
+      },
+      "source": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "off": "0a478b8eddb164208af94361414edcdd5c4aa0a0bc370a6e2e6b2203b4140d56",
+      "on": "c606b8bcceece0dbeb558662cf3bed1ce8f1469f1cdf8f009c6c3bcddfd2715e",
+      "counts": {
+        "centre": 663200,
+        "visible": 740278
+      },
+      "bed": 448.7074645996091,
+      "clearance": 355.2925354003909,
+      "centre": {
+        "pose": {
+          "eye": [
+            9200,
+            804,
+            -9800
+          ],
+          "target": [
+            12750,
+            473.99999999999994,
+            -10400
+          ],
+          "fov": 39
+        },
+        "bed": 448.7074645996091,
+        "readMs": 3069.7999999970198,
+        "submitMs": 5.100000001490116,
+        "calls": 20,
+        "triangles": 1372494,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "28c0bc3913c20f223750a9b02b91c379f8284123cf64e519e2a904054d36b272"
+      },
+      "surround": {
+        "pose": {
+          "eye": [
+            9200,
+            804,
+            -9800
+          ],
+          "target": [
+            12750,
+            473.99999999999994,
+            -10400
+          ],
+          "fov": 39
+        },
+        "bed": 448.7074645996091,
+        "readMs": 3225.1999999955297,
+        "submitMs": 2.6999999955296516,
+        "calls": 20,
+        "triangles": 1553848,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "4eea1ba28dd6f7d9512f04e683606e5fd02739dcdcb25bb9547407123596feeb"
+      },
+      "reloaded": {
+        "pose": {
+          "eye": [
+            9200,
+            804,
+            -9800
+          ],
+          "target": [
+            12750,
+            473.99999999999994,
+            -10400
+          ],
+          "fov": 39
+        },
+        "bed": 448.7074645996091,
+        "readMs": 3237.60000000149,
+        "submitMs": 3,
+        "calls": 20,
+        "triangles": 1553848,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "4eea1ba28dd6f7d9512f04e683606e5fd02739dcdcb25bb9547407123596feeb"
+      },
+      "restored": {
+        "pose": {
+          "eye": [
+            9200,
+            804,
+            -9800
+          ],
+          "target": [
+            12750,
+            473.99999999999994,
+            -10400
+          ],
+          "fov": 39
+        },
+        "bed": 448.7074645996091,
+        "readMs": 2545.5,
+        "submitMs": 3.600000001490116,
+        "calls": 20,
+        "triangles": 1372494,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "28c0bc3913c20f223750a9b02b91c379f8284123cf64e519e2a904054d36b272"
+      },
+      "delta": {
+        "width": 1152,
+        "height": 480,
+        "mean": 4.295871310763889,
+        "p99": 80,
+        "max": 105,
+        "sigma": 52.25381698030409
+      },
+      "fresh": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.03367147860154
+      },
+      "returned": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.25381698030409
+      },
+      "changed": 41586
+    },
+    {
+      "id": "04-stokksnes",
+      "mark": {
+        "id": "outer",
+        "label": "만 너머의 절벽",
+        "reference": "coast-04",
+        "eye": [
+          3812,
+          359,
+          -12650
+        ],
+        "target": [
+          5410,
+          172,
+          -15690
+        ],
+        "fov": 39,
+        "frame": 0
+      },
+      "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "off": "6026ed2c40afcfbfb2ed9a93555a610fcf3fa89a4d4cc53f06e0d9d7bc41beb8",
+      "on": "3f3ef6f8336028065bedb82d8d31d91cb982b33b18506c707fa8f087657c7e8b",
+      "counts": {
+        "centre": 663542,
+        "visible": 740636
+      },
+      "bed": 5.23051218032837,
+      "clearance": 353.7694878196716,
+      "centre": {
+        "pose": {
+          "eye": [
+            3812,
+            359,
+            -12650
+          ],
+          "target": [
+            5410,
+            171.99999999999997,
+            -15690
+          ],
+          "fov": 39
+        },
+        "bed": 5.23051218032837,
+        "readMs": 3382.7000000029802,
+        "submitMs": 4.299999997019768,
+        "calls": 20,
+        "triangles": 1667173,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "0fc51bf27ed64935e51792fe63a92a85f83ca8ebdac403069f56e5bb338055dc"
+      },
+      "surround": {
+        "pose": {
+          "eye": [
+            3812,
+            359,
+            -12650
+          ],
+          "target": [
+            5410,
+            171.99999999999997,
+            -15690
+          ],
+          "fov": 39
+        },
+        "bed": 5.23051218032837,
+        "readMs": 4286.69999999553,
+        "submitMs": 2.399999998509884,
+        "calls": 20,
+        "triangles": 1873702,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "edb4b14e76d9f115b144311c3aad0520ba9941a0040d63dad27b0538489a2b60"
+      },
+      "reloaded": {
+        "pose": {
+          "eye": [
+            3812,
+            359,
+            -12650
+          ],
+          "target": [
+            5410,
+            171.99999999999997,
+            -15690
+          ],
+          "fov": 39
+        },
+        "bed": 5.23051218032837,
+        "readMs": 4144.79999999702,
+        "submitMs": 4.399999998509884,
+        "calls": 20,
+        "triangles": 1873702,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "edb4b14e76d9f115b144311c3aad0520ba9941a0040d63dad27b0538489a2b60"
+      },
+      "restored": {
+        "pose": {
+          "eye": [
+            3812,
+            359,
+            -12650
+          ],
+          "target": [
+            5410,
+            171.99999999999997,
+            -15690
+          ],
+          "fov": 39
+        },
+        "bed": 5.23051218032837,
+        "readMs": 3229.60000000149,
+        "submitMs": 3,
+        "calls": 20,
+        "triangles": 1667173,
+        "textures": 28,
+        "geometries": 10,
+        "sha": "0fc51bf27ed64935e51792fe63a92a85f83ca8ebdac403069f56e5bb338055dc"
+      },
+      "delta": {
+        "width": 1152,
+        "height": 480,
+        "mean": 16.001246021412037,
+        "p99": 131,
+        "max": 157,
+        "sigma": 58.686702049027
+      },
+      "fresh": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.218994776645985
+      },
+      "returned": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.686702049027
+      },
+      "changed": 99846
+    },
+    {
+      "id": "05-landmannalaugar",
+      "mark": {
+        "id": "outer",
+        "label": "화산 지대 남쪽",
+        "reference": "fold-01",
+        "eye": [
+          4650,
+          616,
+          12800
+        ],
+        "target": [
+          2950,
+          486,
+          15800
+        ],
+        "fov": 39,
+        "frame": 0
+      },
+      "source": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "off": "231e5e949ec1ade171baf55d4cc017631bc700594caa2568321dc716103fdde5",
+      "on": "a9d7e7b2f41fbd0eedfb03cd1129d5652ff04bb4303c411b091f183b6f0ebb1d",
+      "counts": {
+        "centre": 663999,
+        "visible": 741110
+      },
+      "bed": 255.759289550782,
+      "clearance": 360.240710449218,
+      "centre": {
+        "pose": {
+          "eye": [
+            4650,
+            616,
+            12800
+          ],
+          "target": [
+            2950.000000000001,
+            486,
+            15800
+          ],
+          "fov": 39
+        },
+        "bed": 255.759289550782,
+        "readMs": 2547,
+        "submitMs": 2.6999999955296516,
+        "calls": 16,
+        "triangles": 666989,
+        "textures": 25,
+        "geometries": 9,
+        "sha": "f5a9636f001f0ef822bfc932a4b79225051a3b47eefd1319bee746dfcd3f7251"
+      },
+      "surround": {
+        "pose": {
+          "eye": [
+            4650,
+            616,
+            12800
+          ],
+          "target": [
+            2950.000000000001,
+            486,
+            15800
+          ],
+          "fov": 39
+        },
+        "bed": 255.759289550782,
+        "readMs": 3167.5999999940395,
+        "submitMs": 3.6999999955296516,
+        "calls": 16,
+        "triangles": 744100,
+        "textures": 25,
+        "geometries": 9,
+        "sha": "f954e61d52fa7b2d63fef3d3bedc99778e17c0817f9f128cc89605321e369622"
+      },
+      "reloaded": {
+        "pose": {
+          "eye": [
+            4650,
+            616,
+            12800
+          ],
+          "target": [
+            2950.000000000001,
+            486,
+            15800
+          ],
+          "fov": 39
+        },
+        "bed": 255.759289550782,
+        "readMs": 3390.6999999955297,
+        "submitMs": 2.5999999940395355,
+        "calls": 16,
+        "triangles": 744100,
+        "textures": 25,
+        "geometries": 9,
+        "sha": "f954e61d52fa7b2d63fef3d3bedc99778e17c0817f9f128cc89605321e369622"
+      },
+      "restored": {
+        "pose": {
+          "eye": [
+            4650,
+            616,
+            12800
+          ],
+          "target": [
+            2950.000000000001,
+            486,
+            15800
+          ],
+          "fov": 39
+        },
+        "bed": 255.759289550782,
+        "readMs": 1862.8999999985099,
+        "submitMs": 2.600000001490116,
+        "calls": 16,
+        "triangles": 666989,
+        "textures": 25,
+        "geometries": 9,
+        "sha": "f5a9636f001f0ef822bfc932a4b79225051a3b47eefd1319bee746dfcd3f7251"
+      },
+      "delta": {
+        "width": 1152,
+        "height": 480,
+        "mean": 7.227337119020062,
+        "p99": 71,
+        "max": 97,
+        "sigma": 41.61172501069209
+      },
+      "fresh": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 37.46717974937597
+      },
+      "returned": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.61172501069209
+      },
+      "changed": 106962
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  }
+}
