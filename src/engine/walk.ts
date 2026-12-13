@@ -1,5 +1,5 @@
 import { trailLine, type Trail } from './trail.js'
-import { clamp, mix } from './time.js'
+import { clamp, FlyCamera, mix } from './time.js'
 import type { Pose } from './world.js'
 
 type Point = [number, number]
@@ -83,4 +83,42 @@ export function trailGuide(trail: Trail) {
     return { eye: [x, y, z], target: [x + dx * scale, y + 90 * pitch, z + dz * scale], fov }
   }
   return { length, points, stations, point, nearest, pose }
+}
+
+// Keep the operator's look offset in the moving frame of the path.
+// Evaluating the guide at an absolute station avoids drift across bends
+// and makes a forward step reversible, including across the yaw seam.
+export function trailWalker(
+  guide: ReturnType<typeof trailGuide>,
+  floor: Elevation,
+  metres: number,
+  reverse = false,
+  clearance = 1.7,
+) {
+  let station = clamp(metres, 0, guide.length)
+  const pose = (at: number) => guide.pose(at, floor, { reverse, height: clearance })
+  const camera = new FlyCamera(pose(station))
+  camera.follow(floor, clearance)
+  let yaw = camera.yaw,
+    pitch = camera.pitch
+  return {
+    camera,
+    get location() {
+      return { station, reverse, length: guide.length }
+    },
+    advance(metres: number, rise = 0) {
+      if (!Number.isFinite(metres) || !Number.isFinite(rise))
+        throw new RangeError('이동량을 확인하세요.')
+      station = clamp(station + (reverse ? -metres : metres), 0, guide.length)
+      const next = new FlyCamera(pose(station))
+      const turn = next.yaw - yaw
+      camera.yaw += Math.atan2(Math.sin(turn), Math.cos(turn))
+      camera.pitch = clamp(camera.pitch + next.pitch - pitch, -1.56, 1.56)
+      yaw = next.yaw
+      pitch = next.pitch
+      camera.eye[0] = next.eye[0]
+      camera.eye[2] = next.eye[2]
+      camera.follow(floor, (camera.clearance ?? clearance) + rise)
+    },
+  }
 }

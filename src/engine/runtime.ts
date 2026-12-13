@@ -1,4 +1,4 @@
-import { trailGuide } from './walk.js'
+import { trailGuide, trailWalker } from './walk.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
@@ -70,6 +70,7 @@ export class Runtime {
   private stage?: Stage
   private committed?: CompiledWorld
   private currentSurface?: TerrainView
+  private walker?: ReturnType<typeof trailWalker>
   get terrain() {
     return this.currentSurface
   }
@@ -156,6 +157,7 @@ export class Runtime {
       this.world = next
       this.clock = clock
       this.manual = manual
+      if (this.walker?.camera !== manual) this.walker = undefined
       if (previous !== stage) previous?.dispose()
       return true
     } catch (e) {
@@ -189,7 +191,7 @@ export class Runtime {
   seekFrame(index: number, rate?: number) {
     const t = frameTime(index, rate)
     this.clock.playing = false
-    this.manual = undefined
+    this.setFly(false)
     this.clock.seek(t)
   }
   frameAt(index: number, rate?: number) {
@@ -231,17 +233,43 @@ export class Runtime {
       this.setFly(true)
       this.manual!.follow(this.currentSurface.floor, clearance)
     } else this.manual?.follow()
+    this.walker = undefined
     return true
+  }
+  get onTrail() {
+    return this.walker && this.walker.camera === this.manual ? this.walker.location : undefined
+  }
+  followTrail(active: boolean, reverse = false) {
+    if (!active) {
+      this.walker = undefined
+      return true
+    }
+    const path = this.world?.terrain.elevation?.trail
+    if (!path || !this.world || this.closed) return false
+    const [x, , z] = this.manual?.eye ?? evaluate(this.world, this.clock.time).pose.eye
+    return this.placeOnTrail(trailGuide(path).nearest(x, z).station, reverse, this.manual?.clearance)
   }
   placeOnTrail(metres: number, reverse = false, clearance = 1.7) {
     const path = this.world?.terrain.elevation?.trail
     if (!path || !this.currentSurface || this.closed) return false
-    const pose = trailGuide(path).pose(metres, this.currentSurface.floor, { reverse, height: clearance })
-    const camera = new FlyCamera(pose)
-    camera.follow(this.currentSurface.floor, clearance)
+    const walker = trailWalker(trailGuide(path), this.currentSurface.floor, metres, reverse, clearance)
     this.clock.playing = false
-    this.manual = camera
+    this.walker = walker
+    this.manual = walker.camera
     return true
+  }
+  moveCamera(forward: number, right: number, up: number, distance: number) {
+    if (this.closed || !this.world) return
+    if (![forward, right, up, distance].every(Number.isFinite))
+      throw new RangeError('이동량을 확인하세요.')
+    this.setFly(true)
+    if (this.walker && this.manual === this.walker.camera && !right) {
+      const scale = distance / Math.max(1, Math.hypot(forward, up))
+      this.walker.advance(forward * scale, up * scale)
+    } else {
+      this.walker = undefined
+      this.manual?.move(forward, right, up, distance)
+    }
   }
   placeCamera(x: number, z: number, clearance = 1.7) {
     if (!Number.isFinite(x) || !Number.isFinite(z) || Math.max(Math.abs(x), Math.abs(z)) > 16000)
@@ -253,11 +281,14 @@ export class Runtime {
     this.manual!.eye[0] = x
     this.manual!.eye[2] = z
     this.manual!.follow(this.currentSurface.floor, clearance)
+    this.walker = undefined
     return true
   }
   setFly(active: boolean) {
-    if (!active) this.manual = undefined
-    else if (this.world && !this.manual)
+    if (!active) {
+      this.walker = undefined
+      this.manual = undefined
+    } else if (this.world && !this.manual)
       this.manual = new FlyCamera(evaluate(this.world, this.clock.time).pose)
   }
   dispose() {
@@ -268,6 +299,7 @@ export class Runtime {
     this.stage = undefined
     this.committed = undefined
     this.currentSurface = undefined
+    this.walker = undefined
     this.manual = undefined
     this.world = undefined
     this.clock.playing = false

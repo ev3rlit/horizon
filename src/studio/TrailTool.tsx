@@ -15,9 +15,10 @@ type Props = {
 }
 
 export function TrailTool({ s, guide, trail, height, mark, select, canMove, visitSite }: Props) {
-  const [reverse, faceBack] = useState(false)
+  const [preference, faceBack] = useState(false)
+  const reverse = s.engine.onTrail?.reverse ?? preference
   const { eye } = s.pose!
-  const offset = guide.nearest(eye[0], eye[2])
+  const offset = s.engine.onTrail ?? guide.nearest(eye[0], eye[2])
   const visit = (metres: number, back = reverse) => {
     if (!s.loading && s.engine.placeOnTrail(metres, back, height)) s.invalidate()
   }

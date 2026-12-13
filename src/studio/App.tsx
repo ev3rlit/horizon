@@ -168,6 +168,7 @@ const shortcuts = [
   ['Space', '재생 / 일시 정지'],
   ['← → / J', '한 프레임씩 이동 / 번호로 이동'],
   ['M', '지형 지도에서 카메라 위치 지정'],
+  ['L / Shift+L', '길 따라 이동 / 반대 방향 · W/S 앞뒤 · A/D 벗어나기'],
   ['T', '지표 추적 · Q/E로 지표·수면 위 높이 조절'],
   ['F / R', '자유 카메라 전환 / 시작점 복귀'],
   ['드래그 / 휠', '시선 회전 / 화각 조절'],
@@ -391,6 +392,23 @@ function Workspace({ s }: { s: Studio }) {
             <Mountain />
             {s.following && <span>{manual!.clearance!.toFixed(2)} m</span>}
           </button>
+          {s.engine.world?.terrain.elevation?.trail && (
+            <button
+              className="glass"
+              title="길 따라 이동 (L) · 반대로 보기 (Shift+L)"
+              aria-label="길 따라 이동"
+              aria-pressed={!!s.engine.onTrail}
+              disabled={s.loading}
+              onClick={(e) => s.toggleTrail(e.shiftKey)}
+            >
+              길 따라 이동
+              {s.engine.onTrail && (
+                <span>
+                  {s.engine.onTrail.reverse ? '←' : '→'} {Math.round(s.engine.onTrail.station)} m
+                </span>
+              )}
+            </button>
+          )}
           {manual && (
             <button className="glass" disabled={s.loading} onClick={() => s.setKey()}>
               <DiamondPlus />키 저장

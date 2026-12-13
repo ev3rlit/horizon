@@ -195,6 +195,9 @@ export class Viewport {
       case 'KeyT':
         this.toggleTerrain()
         break
+      case 'KeyL':
+        this.toggleTrail(e.shiftKey)
+        break
       case 'KeyF':
         this.toggleFly()
         break
@@ -241,7 +244,7 @@ export class Viewport {
     if (moving) {
       this.engine.setFly(true)
       const boost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')
-      this.engine.manual?.move(forward, right, up, this.speed * Math.min(0.12, dt) * (boost ? 4 : 1))
+      this.engine.moveCamera(forward, right, up, this.speed * Math.min(0.12, dt) * (boost ? 4 : 1))
     }
     const running = clock.playing || moving
     if (this.dirty || running) {
@@ -330,6 +333,17 @@ export class Viewport {
     if (this.loading || !this.engine.setTerrainFollow(!this.following)) return
     this.invalidate()
     this.toast(this.following ? '지표 추적 · 1.70 m · Q/E 높이' : '자유 카메라')
+  }
+  toggleTrail(reverse = false) {
+    if (this.loading) return
+    const here = this.engine.onTrail
+    const enabled = !here || reverse
+    if (!this.engine.followTrail(enabled, reverse && !here?.reverse)) {
+      this.toast('이 월드에는 지정된 길이 없습니다.')
+      return
+    }
+    this.invalidate()
+    this.toast(enabled ? '길 따라 이동 · W/S 앞뒤 · A/D 길 벗어나기' : '지표 추적 · 자유 이동')
   }
   toggleFly() {
     this.engine.setFly(!this.engine.manual)

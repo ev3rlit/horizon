@@ -628,3 +628,55 @@ test('Ground following uses the committed bed, follows water, reprojects after e
   assert.equal(engine.placeCamera(0, 0), false)
   assert.equal(engine.setTerrainFollow(true), false)
 })
+test('A locked walk uses the active surface, survives failures and releases on lateral input, seeks and world changes', async () => {
+  const source = JSON.parse(readFileSync('worlds/03-krossa.json', 'utf8'))
+  source.water = null
+  source.terrain.elevation.biome = 'grassland'
+  source.terrain.elevation.trail = {
+    points: [
+      [0, 0],
+      [0, 10],
+      [0, 35],
+    ],
+    width: 2,
+    depth: 0.13,
+  }
+  const flat = {
+    positions: new Float32Array([
+      -16000, 10, -16000, 16000, 10, -16000, -16000, 10, 16000, 16000, 10, 16000,
+    ]),
+    indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
+  }
+  const { engine } = setup(async () => ({ ...empty, terrain: flat }))
+  assert.equal(engine.followTrail(true), false)
+  await engine.load(JSON.stringify(source))
+  engine.placeCamera(1, 6)
+  assert.ok(engine.followTrail(true))
+  assert.ok(Math.abs(engine.onTrail!.station - 6) < 1e-8)
+  engine.moveCamera(1, 0, 0, 10)
+  assert.deepEqual(engine.manual!.eye, [0, 11.7, 16])
+  const old = engine.onTrail
+  await assert.rejects(engine.load(JSON.stringify({ ...source, name: 'Fail' }), true))
+  assert.deepEqual(engine.onTrail, old)
+  engine.moveCamera(1, 1, 0, 3)
+  assert.equal(engine.onTrail, undefined)
+  assert.equal(engine.manual!.clearance, 1.7)
+  assert.ok(engine.placeOnTrail(4, true, 1.9))
+  engine.moveCamera(1, 0, 0, 3)
+  assert.deepEqual(engine.manual!.eye, [0, 11.9, 1])
+  engine.seekFrame(0)
+  assert.equal(engine.onTrail, undefined)
+  assert.equal(engine.manual, undefined)
+  engine.placeOnTrail(12)
+  engine.setTerrainFollow(false)
+  assert.equal(engine.onTrail, undefined)
+  engine.placeOnTrail(12)
+  engine.placeCamera(300, 300)
+  assert.equal(engine.onTrail, undefined)
+  engine.placeOnTrail(12)
+  await engine.load(a)
+  assert.equal(engine.onTrail, undefined)
+  assert.equal(engine.followTrail(true), false)
+  assert.equal(engine.placeOnTrail(10), false)
+  await engine.dispose()
+})

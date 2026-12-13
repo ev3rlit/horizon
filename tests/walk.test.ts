@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { trailGuide, type Trail } from '../src/engine/index'
+import { trailGuide, trailWalker, type Trail } from '../src/engine/index'
 
 const track: Trail = {
   points: [
@@ -79,4 +79,44 @@ test('Trail views keep a stable height and forward or reverse orientation, inclu
   }
   assert.throws(() => rule.pose(3, ground, { height: -1 }), RangeError)
   assert.throws(() => rule.pose(3, ground, { fov: 140 }), RangeError)
+})
+test('Looking around and changing speed does not dislodge a walker or flip the camera at the yaw seam', () => {
+  const guide = trailGuide({
+    ...track,
+    points: [
+      [0, 0],
+      [1, 20],
+      [-1, 40],
+      [0, 65],
+    ],
+  })
+  const bed = (x: number, z: number) => 5 + 0.1 * z + Math.sin(x) * 0.12
+  const walker = trailWalker(guide, bed, 3.5)
+  const c = walker.camera
+  c.look(42, -16)
+  c.fov = 37
+  const pose = c.pose()
+  const start = walker.location
+  let yaw = c.yaw
+  for (let i = 0; i < 50; i++) {
+    walker.advance(1)
+    assert.ok(Math.abs(c.yaw - yaw) < 0.2)
+    assert.equal(c.eye[1], bed(c.eye[0], c.eye[2]) + 1.7)
+    yaw = c.yaw
+  }
+  walker.advance(-50)
+  assert.deepEqual(walker.location, start)
+  assert.deepEqual(c.eye, pose.eye)
+  assert.equal(c.fov, 37)
+  assert.ok(c.pose().target.every((v, i) => Math.abs(v - pose.target[i]) < 1e-9))
+  walker.advance(300, 1)
+  assert.equal(walker.location.station, guide.length)
+  assert.equal(c.clearance, 2.7)
+  assert.throws(() => walker.advance(NaN), RangeError)
+  assert.throws(() => walker.advance(0, Infinity), RangeError)
+  const b = trailWalker(guide, bed, guide.length, true)
+  b.advance(5.3)
+  assert.equal(b.location.station, guide.length - 5.3)
+  b.advance(100)
+  assert.equal(b.location.station, 0)
 })
