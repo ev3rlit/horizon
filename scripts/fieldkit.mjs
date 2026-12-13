@@ -8,11 +8,13 @@ import { parseArgs } from 'node:util'
 import { parseWorld } from 'astra-engine/core'
 import { changes } from './fieldkit/changes.mjs'
 import { highlands } from './fieldkit/highlands.mjs'
+import { fingerprint } from './sequence/store.mjs'
 
 const { values } = parseArgs({
   options: {
     highlands: { type: 'boolean', default: false },
     finder: { type: 'boolean', default: false },
+    ridge: { type: 'boolean', default: false },
     movie: { type: 'boolean', default: false },
   },
 })
@@ -164,7 +166,8 @@ for (const [name, dir] of Object.entries({
   await put('pages/' + file, bytes)
 }
 const finder = 'astra-finder.ko.html'
-let finderButton = ''
+const ridge = 'astra-ridge.ko.html'
+const buttons = []
 if (values.finder) {
   const folder = process.env.FINDER ?? join(root, 'finder')
   const report = JSON.parse(await text(join(folder, 'results.json')))
@@ -173,18 +176,33 @@ if (values.finder) {
   assert.equal(report.version, version)
   assert.equal(report.photos.length, 156)
   await put('pages/' + finder, bytes)
-  finderButton =
-    '<div class="actions"><a id="finder" href="pages/' +
-    finder +
-    '">사진으로 구도 찾기 · ' +
-    report.views.length +
-    '개 시점 ↗</a></div>'
+  buttons.push(
+    '<a id="finder" href="pages/' +
+      finder +
+      '">사진으로 구도 찾기 · ' +
+      report.views.length +
+      '개 시점 ↗</a>',
+  )
+}
+if (values.ridge) {
+  const folder = process.env.RIDGE ?? join(root, 'ridge')
+  const report = JSON.parse(await text(join(folder, 'results.json')))
+  const bytes = await readFile(join(folder, ridge))
+  assert.equal(hash(bytes), report.html)
+  assert.equal(report.engine, await fingerprint())
+  assert.equal(report.photos, 156)
+  const count = report.sites.reduce((n, site) => n + site.count, 0)
+  assert.ok(Number.isSafeInteger(count) && count > 0)
+  await put('pages/' + ridge, bytes)
+  buttons.push('<a id="ridge" href="pages/' + ridge + '">능선 맞추기 · ' + count + '개 지점 ↗</a>')
 }
 const extra = values.highlands
   ? await highlands({ version, put, files: manifest, movie: values.movie })
   : { content: '', guide: null, notes: [] }
 home = home
-  .replace('<!--finder-->', () => finderButton)
+  .replace('<!--finder-->', () =>
+    buttons.length ? '<div class="actions">' + buttons.join('') + '</div>' : '',
+  )
   .replace('<!--highlands-->', () => extra.content)
   .replace('<!--summit-->', values.highlands ? '<a href="#horizon">원경과 비행</a>' : '')
   .replace("'__OUTER__'", () => JSON.stringify(extra.guide).replaceAll('<', '\\u003c'))
@@ -215,6 +233,9 @@ await put(
     'pages/astra-terrain-atlas.ko.html    현장 사진 156장과 출처',
     ...(values.finder
       ? ['pages/' + finder + '           현장 사진이나 내 사진과 비슷한 구도를 찾아 월드로 저장']
+      : []),
+    ...(values.ridge
+      ? ['pages/' + ridge + '            봉우리와 고개로 카메라 위치와 화각을 찾아 월드로 저장']
       : []),
     'pages/astra-terrain-study.ko.html    8가지 지형 실험과 월드 16개 내보내기',
     'pages/astra-locations.ko.html        촬영 구도 31개와 지도',

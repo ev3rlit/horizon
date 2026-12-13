@@ -9,7 +9,8 @@ const records = (await readFile(resolve(root, 'SHA256SUMS.txt'), 'utf8')).trim()
 const highlands = records.some((row) => row.endsWith('  pages/astra-sections.ko.html'))
 const video = records.some((row) => row.endsWith('  pages/astra-crossing.ko.html'))
 const finder = records.some((row) => row.endsWith('  pages/astra-finder.ko.html'))
-assert.equal(records.length, (highlands ? 61 : 45) + Number(finder))
+const ridge = records.some((row) => row.endsWith('  pages/astra-ridge.ko.html'))
+assert.equal(records.length, (highlands ? 61 : 45) + Number(finder) + Number(ridge))
 assert.equal(records.filter((row) => row.endsWith('.json')).length, highlands ? 20 : 15)
 assert.equal(new Set(records.map((line) => line.split('  ')[1])).size, records.length)
 for (const record of records) {
@@ -279,6 +280,18 @@ try {
       assert.ok((await page.locator('#name').textContent()).startsWith(location))
     }
   }
+  if (ridge) {
+    await page.goto(host + '/index.html#03-krossa')
+    const b = page.locator('#ridge')
+    assert.equal(await b.getAttribute('href'), 'pages/astra-ridge.ko.html')
+    assert.match(await b.textContent(), /113개 지점/)
+    await b.click({ timeout: 60000 })
+    await page
+      .locator('#choices button[aria-pressed=true]')
+      .waitFor({ state: 'attached', timeout: 90000 })
+    assert.equal(await page.locator('#photoId').textContent(), 'SHORE-02')
+    assert.match(await page.locator('#rms').textContent(), /5\.32 px/)
+  }
   if (finder) {
     await page.goto(host + '/index.html#03-krossa')
     const button = page.locator('#finder')
@@ -316,7 +329,7 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     'Verified',
-    (highlands ? 23 : 18) + Number(finder),
+    (highlands ? 23 : 18) + Number(finder) + Number(ridge),
     'local links, 2 samples,',
     highlands ? 5 : 4,
     'splits, 2 difference maps, 7 widths,',
