@@ -12,7 +12,7 @@ import { contactMap } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
 import { checkPrograms } from './validation'
-import { diagnostics, GpuTimer, submissionDone } from './diagnostics'
+import { diagnostics, finishSoftwareBatch, GpuTimer, submissionDone } from './diagnostics'
 import { sceneKey, materialKey } from './scene-key'
 
 let latest = shading
@@ -58,6 +58,7 @@ export class ThreeRenderer implements Renderer {
   private width = 1
   private height = 1
   private scale = 1
+  private referenceCapture = false
   private submitMs = 0
   readonly device
   readonly timer
@@ -134,6 +135,7 @@ export class ThreeRenderer implements Renderer {
       if (size) {
         this.scale = 1
         this.resize(size.width, size.height)
+        this.referenceCapture = true
       }
       stage.draw(frame)
       // The invocation copies the current bitmap synchronously, before the
@@ -146,6 +148,7 @@ export class ThreeRenderer implements Renderer {
       )
     } finally {
       if (size) {
+        this.referenceCapture = false
         this.scale = scale
         this.resize(width, height)
       }
@@ -199,7 +202,15 @@ export class ThreeRenderer implements Renderer {
     try {
       materials = factory(world, noise, light, contact?.light)
       materials.setContacts?.(data)
-      parts = geometry(scene, world, materials, origin)
+      const beforeTerrain: T.Mesh['onBeforeRender'] | undefined =
+        this.backend === 'WebGL 2' && this.device.software
+          ? (_renderer, _scene, view) => {
+              if (!this.referenceCapture || view !== camera) return
+              finishSoftwareBatch(this.gpu.getContext() as WebGL2RenderingContext)
+              this.requireDevice()
+            }
+          : undefined
+      parts = geometry(scene, world, materials, origin, beforeTerrain)
       parts.install(data).commit()
     } catch (e) {
       light.dispose()

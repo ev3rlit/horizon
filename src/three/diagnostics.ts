@@ -141,6 +141,24 @@ export class GpuTimer {
   }
 }
 
+// Software GL reference captures only. On SwiftShader the final toBlob can
+// block on both the instance batches and terrain for over 18 seconds and
+// lose the device. flush/finish did not separate those jobs in Chromium.
+// A synchronous 1-pixel read completes earlier work without reading the
+// multisampled HDR target. Restore both bindings before Three continues.
+export function finishSoftwareBatch(gl: WebGL2RenderingContext) {
+  const framebuffer = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+  const pack = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)
+  try {
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+    if (pack) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+  } finally {
+    if (pack) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pack)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer)
+  }
+}
+
 // A benchmark can bound the number of frames in flight. Never wait in the
 // interactive loop. This is a completion fence, not a presentation timestamp.
 export async function submissionDone(gpu: WebGPURenderer) {

@@ -22,6 +22,44 @@ await browserTest(async (browser, url) => {
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas, gl)
     renderer.resize(innerWidth, innerHeight)
+    window.partialReads = []
+    if (renderer.device.api === 'WebGL 2') {
+      const ctx = canvas.getContext('webgl2')
+      if (renderer.device.software) {
+        // Exercise the GL binding guard with a separate read framebuffer
+        // and a pack buffer. The main render is allowed to continue only
+        // after both targets have been put back.
+        const { finishSoftwareBatch } = await import('/src/three/diagnostics.ts')
+        const draw = ctx.getParameter(ctx.DRAW_FRAMEBUFFER_BINDING)
+        const read = ctx.getParameter(ctx.READ_FRAMEBUFFER_BINDING)
+        const pack = ctx.getParameter(ctx.PIXEL_PACK_BUFFER_BINDING)
+        const fb = ctx.createFramebuffer()
+        const pbo = ctx.createBuffer()
+        if (!fb || !pbo) throw Error('캡처 검사 버퍼를 만들 수 없습니다.')
+        try {
+          ctx.bindFramebuffer(ctx.READ_FRAMEBUFFER, fb)
+          ctx.bindBuffer(ctx.PIXEL_PACK_BUFFER, pbo)
+          finishSoftwareBatch(ctx)
+          if (
+            ctx.getParameter(ctx.READ_FRAMEBUFFER_BINDING) !== fb ||
+            ctx.getParameter(ctx.DRAW_FRAMEBUFFER_BINDING) !== draw ||
+            ctx.getParameter(ctx.PIXEL_PACK_BUFFER_BINDING) !== pbo ||
+            ctx.getError() !== ctx.NO_ERROR
+          )
+            throw Error('캡처 경계에서 GL 상태를 복원하지 못했습니다.')
+        } finally {
+          ctx.bindFramebuffer(ctx.READ_FRAMEBUFFER, read)
+          ctx.bindBuffer(ctx.PIXEL_PACK_BUFFER, pack)
+          ctx.deleteFramebuffer(fb)
+          ctx.deleteBuffer(pbo)
+        }
+      }
+      const pixels = ctx.readPixels.bind(ctx)
+      ctx.readPixels = (...args) => {
+        if (args[2] === 1 && args[3] === 1) window.partialReads.push([canvas.width, canvas.height])
+        return pixels(...args)
+      }
+    }
     const exportFrame = renderer.capture.bind(renderer)
     // Count actual submissions, including an optional redraw to recover
     // the viewport. Never infer this from the last frame's draw-call stats.
@@ -56,6 +94,7 @@ await browserTest(async (browser, url) => {
   }, process.env.GL === '1')
   console.log(device.api, device.name)
   const shots = []
+  const expectedReads = device.api === 'WebGL 2' && device.software ? [[2592, 1080]] : []
   const capture = async (frame, quality = 'preview') =>
     Buffer.from(
       await page.evaluate(({ frame, quality }) => exportPng({ frame, quality }), { frame, quality }),
@@ -79,6 +118,7 @@ await browserTest(async (browser, url) => {
     }, id)
     const small = await capture(index)
     assert.equal(await page.evaluate(() => submissions), 2)
+    assert.deepEqual(await page.evaluate(() => partialReads), [])
     const file = await capture(index, 'reference')
     assert.equal(await page.evaluate(() => submissions), 2)
     const stats = compare(file, file)
@@ -90,7 +130,9 @@ await browserTest(async (browser, url) => {
     assert.equal(await page.evaluate(() => snapshot()), before)
     await writeFile(output + '/' + id + '.png', file)
     console.log(id, index, stats, restored)
-    shots.push({ id, index, stats, restored })
+    const reads = await page.evaluate(() => partialReads.splice(0))
+    assert.deepEqual(reads, expectedReads)
+    shots.push({ id, index, stats, restored, reads })
   }
   // Advance *and render* every frame, including the initial state. Smaller
   // terrain and raster keep the software backend regression affordable.
@@ -190,6 +232,7 @@ await browserTest(async (browser, url) => {
   await writeFile(output + '/terrain-192.png', coarse)
   await writeFile(output + '/terrain-384.png', fine)
   console.log('terrain grid and quality restore', terrain)
+  assert.deepEqual(await page.evaluate(() => partialReads), [])
   await page.evaluate(() => runtime.dispose())
   assert.deepEqual(errors, [])
   await writeFile(

@@ -17,7 +17,13 @@ type Parts = {
 
 // One shared cube and a small set of eroded stones and grasses. Replacing instance buffers must
 // not dispose these base meshes, their material graphs or the other batches.
-export function geometry(scene: T.Scene, world: World, materials: Surfaces, origin: T.Vector3) {
+export function geometry(
+  scene: T.Scene,
+  world: World,
+  materials: Surfaces,
+  origin: T.Vector3,
+  beforeTerrain?: T.Mesh['onBeforeRender'],
+) {
   // Preserve double-precision centers separately from the float32 instance
   // buffers. Repeated shifts must always start from the original numbers.
   type Centers = readonly { center: Vec3 }[]
@@ -70,6 +76,7 @@ export function geometry(scene: T.Scene, world: World, materials: Surfaces, orig
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const land = new T.Mesh(g, finishes.land)
+    if (beforeTerrain) land.onBeforeRender = beforeTerrain
     land.position.copy(origin).negate()
     land.castShadow = land.receiveShadow = true
     return land
