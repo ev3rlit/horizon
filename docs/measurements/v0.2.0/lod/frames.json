@@ -1,0 +1,2631 @@
+{
+  "source": "a7a61f6b1e637d93bb1421bc8551453c5ca71b62431915d410ce2a3ed8dcdb19",
+  "width": 1920,
+  "height": 800,
+  "keep": 16,
+  "views": [
+    {
+      "frame": 0,
+      "i": 0,
+      "images": {
+        "full": {
+          "index": 0,
+          "pixels": 0,
+          "name": "000000-full.png",
+          "sha": "2af9ac50da29558d0f869de9398887777024b5a130858818642c030db9dbd678",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.10000000894069672,
+          "copyMs": 1.0999999940395355,
+          "captureMs": 11630.70000000298,
+          "stats": {
+            "submitMs": 9.099999994039536,
+            "calls": 66,
+            "triangles": 3652843,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "000000-static.png",
+          "sha": "bab01a0bd5a255d9505a811b2df4b69fffb8725131e48a5afd7d45a3243272ca",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1,
+          "captureMs": 11491,
+          "stats": {
+            "submitMs": 8.100000008940697,
+            "calls": 66,
+            "triangles": 3604375,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 0,
+          "pixels": 0.5,
+          "name": "000000-p0.5.png",
+          "sha": "27641ee98800ae39cb304f7d487789cb62e5e35cfc86af4bb55232224fb4c7a4",
+          "triangles": 528962,
+          "bytes": 6347544,
+          "selectMs": 36.70000000298023,
+          "copyMs": 0.8999999910593033,
+          "captureMs": 11466.90000000596,
+          "stats": {
+            "submitMs": 9.5,
+            "calls": 66,
+            "triangles": 3230871,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 0,
+          "pixels": 1,
+          "name": "000000-p1.png",
+          "sha": "5ad01a00b0b883ee67a2c6f9329a78d059119416d9c19949c1a547d5537d4cc5",
+          "triangles": 418890,
+          "bytes": 5026680,
+          "selectMs": 35.70000000298023,
+          "copyMs": 1.199999988079071,
+          "captureMs": 10928.90000000596,
+          "stats": {
+            "submitMs": 10.700000002980232,
+            "calls": 66,
+            "triangles": 3010727,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 0,
+          "pixels": 2,
+          "name": "000000-p2.png",
+          "sha": "fe5a8dfcc7599a968839f18b468c9b4186bfc4a0e87972ad45c8fc252cba48d5",
+          "triangles": 310370,
+          "bytes": 3724440,
+          "selectMs": 32,
+          "copyMs": 0.5,
+          "captureMs": 15036.59999999404,
+          "stats": {
+            "submitMs": 10.099999994039536,
+            "calls": 66,
+            "triangles": 2793687,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 0,
+          "pixels": 0,
+          "name": "000000-restore.png",
+          "sha": "2af9ac50da29558d0f869de9398887777024b5a130858818642c030db9dbd678",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.20000000298023224,
+          "copyMs": 1,
+          "captureMs": 17519.60000000894,
+          "stats": {
+            "submitMs": 15.200000002980232,
+            "calls": 66,
+            "triangles": 3652843,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06428168402777777,
+          "p99": 0,
+          "max": 136,
+          "sigma": 50.96488454242755,
+          "changed": 16116,
+          "atLeast4": 4805,
+          "atLeast16": 1957,
+          "atLeast64": 341,
+          "worst": [
+            1753,
+            157
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.09603168402777777,
+          "p99": 1,
+          "max": 136,
+          "sigma": 50.96488454242755,
+          "changed": 36966,
+          "atLeast4": 9098,
+          "atLeast16": 2709,
+          "atLeast64": 356,
+          "worst": [
+            1753,
+            157
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.1750334201388889,
+          "p99": 4,
+          "max": 136,
+          "sigma": 50.96488454242755,
+          "changed": 79957,
+          "atLeast4": 19309,
+          "atLeast16": 4488,
+          "atLeast64": 409,
+          "worst": [
+            1753,
+            157
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.39897547743055556,
+          "p99": 9,
+          "max": 152,
+          "sigma": 50.96488454242755,
+          "changed": 169732,
+          "atLeast4": 46806,
+          "atLeast16": 9750,
+          "atLeast64": 842,
+          "worst": [
+            1804,
+            384
+          ]
+        }
+      },
+      "handoff": {},
+      "checkpoint": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.96488454242755,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.96488454242755,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 384,
+      "i": 8,
+      "images": {
+        "full": {
+          "index": 8,
+          "pixels": 0,
+          "name": "000384-full.png",
+          "sha": "d845357f5cc39a27ab5d73cfc86ecefca118ea965013b0b062428d883882cc36",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 1.2000000029802322,
+          "captureMs": 12782.40000000596,
+          "stats": {
+            "submitMs": 39.599999994039536,
+            "calls": 90,
+            "triangles": 5460991,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "000384-static.png",
+          "sha": "40a85774f4ac2a20a253294eb4a3b1d9c06ac81395c517dbf20d3a6eb4beda9a",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1.2000000029802322,
+          "captureMs": 11820.70000000298,
+          "stats": {
+            "submitMs": 8.5,
+            "calls": 66,
+            "triangles": 3604375,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 8,
+          "pixels": 0.5,
+          "name": "000384-p0.5.png",
+          "sha": "3b3c578547728ca6d803c8e31ab8ab87752dc2694ee13a3d700cddaa6452dfd7",
+          "triangles": 553646,
+          "bytes": 6643752,
+          "selectMs": 26.5,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 11323.70000000298,
+          "stats": {
+            "submitMs": 6.700000002980232,
+            "calls": 66,
+            "triangles": 3280239,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 7,
+          "pixels": 0.5,
+          "name": "000384-previous-p0.5.png",
+          "sha": "b5afcfbca3636782134d380ddce6cabef5204d8230c6359f14ca568d791c7824",
+          "triangles": 548556,
+          "bytes": 6582672,
+          "selectMs": 25.899999991059303,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 11033.79999999702,
+          "stats": {
+            "submitMs": 4.899999991059303,
+            "calls": 66,
+            "triangles": 3270059,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 8,
+          "pixels": 1,
+          "name": "000384-p1.png",
+          "sha": "cf108eb788169a1034fd623d1e132a072752d342dd642ab7e1f33a54f8201d3f",
+          "triangles": 450870,
+          "bytes": 5410440,
+          "selectMs": 36.900000005960464,
+          "copyMs": 0.5,
+          "captureMs": 11074,
+          "stats": {
+            "submitMs": 5.0999999940395355,
+            "calls": 66,
+            "triangles": 3074687,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 7,
+          "pixels": 1,
+          "name": "000384-previous-p1.png",
+          "sha": "7d2ece0e3d32414345cedfc3aa6a94129cc9b93f94f943505e9f16cc4b0dff23",
+          "triangles": 444444,
+          "bytes": 5333328,
+          "selectMs": 22.399999991059303,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 11620.09999999404,
+          "stats": {
+            "submitMs": 5.700000002980232,
+            "calls": 66,
+            "triangles": 3061835,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 8,
+          "pixels": 2,
+          "name": "000384-p2.png",
+          "sha": "1b5dcff5655abc8dfb6109bff612352d3d13b85131a7400814e5427b3bfc22e9",
+          "triangles": 343414,
+          "bytes": 4120968,
+          "selectMs": 25.299999997019768,
+          "copyMs": 0.5,
+          "captureMs": 11220.70000000298,
+          "stats": {
+            "submitMs": 4.5999999940395355,
+            "calls": 66,
+            "triangles": 2859775,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 7,
+          "pixels": 2,
+          "name": "000384-previous-p2.png",
+          "sha": "7b2fb0d911c5cab59dbadc13e8850167044f5c79faecc9708da8b723c8f0e74a",
+          "triangles": 336014,
+          "bytes": 4032168,
+          "selectMs": 17.299999997019768,
+          "copyMs": 0.30000001192092896,
+          "captureMs": 13840.59999999404,
+          "stats": {
+            "submitMs": 8.400000005960464,
+            "calls": 66,
+            "triangles": 2844975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 8,
+          "pixels": 0,
+          "name": "000384-restore.png",
+          "sha": "d845357f5cc39a27ab5d73cfc86ecefca118ea965013b0b062428d883882cc36",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 2.2999999970197678,
+          "captureMs": 21378.20000000298,
+          "stats": {
+            "submitMs": 7.600000008940697,
+            "calls": 66,
+            "triangles": 3652843,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.03208029513888889,
+          "p99": 0,
+          "max": 103,
+          "sigma": 52.57062267682869,
+          "changed": 17742,
+          "atLeast4": 4517,
+          "atLeast16": 715,
+          "atLeast64": 36,
+          "worst": [
+            1663,
+            0
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.040884982638888887,
+          "p99": 1,
+          "max": 103,
+          "sigma": 52.57062267682869,
+          "changed": 26407,
+          "atLeast4": 5743,
+          "atLeast16": 833,
+          "atLeast64": 36,
+          "worst": [
+            1663,
+            0
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.08223697916666667,
+          "p99": 2,
+          "max": 103,
+          "sigma": 52.57062267682869,
+          "changed": 55312,
+          "atLeast4": 11961,
+          "atLeast16": 1629,
+          "atLeast64": 38,
+          "worst": [
+            1663,
+            0
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.17408680555555556,
+          "p99": 4,
+          "max": 147,
+          "sigma": 52.57062267682869,
+          "changed": 97043,
+          "atLeast4": 24952,
+          "atLeast16": 4053,
+          "atLeast64": 106,
+          "worst": [
+            1699,
+            56
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.023823350694444443,
+          "p99": 0,
+          "max": 64,
+          "sigma": 52.57926278198938,
+          "changed": 17944,
+          "atLeast4": 3480,
+          "atLeast16": 455,
+          "atLeast64": 1,
+          "worst": [
+            1282,
+            49
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06336566840277778,
+          "p99": 1,
+          "max": 147,
+          "sigma": 52.58693179467879,
+          "changed": 45051,
+          "atLeast4": 8315,
+          "atLeast16": 1193,
+          "atLeast64": 68,
+          "worst": [
+            1699,
+            56
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.14573111979166667,
+          "p99": 3,
+          "max": 165,
+          "sigma": 52.59293005705394,
+          "changed": 88630,
+          "atLeast4": 19643,
+          "atLeast16": 3494,
+          "atLeast64": 158,
+          "worst": [
+            1677,
+            244
+          ]
+        }
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.57062267682869,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 1056,
+      "i": 22,
+      "images": {
+        "full": {
+          "index": 22,
+          "pixels": 0,
+          "name": "001056-full.png",
+          "sha": "26eac093993fdf7304d823f2a7d06cf63b083c3f59e1b437b4b73c91e6ca2ad6",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.5999999940395355,
+          "copyMs": 75.20000000298023,
+          "captureMs": 10718.09999999404,
+          "stats": {
+            "submitMs": 25.200000002980232,
+            "calls": 25,
+            "triangles": 2174223,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "001056-static.png",
+          "sha": "e5938b7f918c68cad760a1e4f4083f209c64be60c511f15420929232b20a2c4f",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 52.8999999910593,
+          "captureMs": 9421.90000000596,
+          "stats": {
+            "submitMs": 3.5,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 22,
+          "pixels": 0.5,
+          "name": "001056-p0.5.png",
+          "sha": "0de34292300486a7506fb1ff0eb95df327f955273df977b11c7d81788fd6ca52",
+          "triangles": 588428,
+          "bytes": 7061136,
+          "selectMs": 41,
+          "copyMs": 0.800000011920929,
+          "captureMs": 8561.29999999702,
+          "stats": {
+            "submitMs": 3,
+            "calls": 20,
+            "triangles": 1213403,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 21,
+          "pixels": 0.5,
+          "name": "001056-previous-p0.5.png",
+          "sha": "f09a8daa85eed4e6068da6f4da35e49c94c4de64e4b5da970a35e68debc38e41",
+          "triangles": 587856,
+          "bytes": 7054272,
+          "selectMs": 42.20000000298023,
+          "copyMs": 0.699999988079071,
+          "captureMs": 10949.20000000298,
+          "stats": {
+            "submitMs": 3.2000000029802322,
+            "calls": 20,
+            "triangles": 1212259,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 22,
+          "pixels": 1,
+          "name": "001056-p1.png",
+          "sha": "b8d0adae6eed621b4809be8ad617ec4f84deb2d8427b85a042d29eb8ec05bc92",
+          "triangles": 500402,
+          "bytes": 6004824,
+          "selectMs": 29.30000001192093,
+          "copyMs": 0.5999999940395355,
+          "captureMs": 6199.4000000059605,
+          "stats": {
+            "submitMs": 4.200000002980232,
+            "calls": 20,
+            "triangles": 1037351,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 21,
+          "pixels": 1,
+          "name": "001056-previous-p1.png",
+          "sha": "777741548c2c26880cb10a7f4c28f99af41da967bde54b0fb9aeda630f87022e",
+          "triangles": 499310,
+          "bytes": 5991720,
+          "selectMs": 29.299999997019768,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 5753,
+          "stats": {
+            "submitMs": 3.699999988079071,
+            "calls": 20,
+            "triangles": 1035167,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 22,
+          "pixels": 2,
+          "name": "001056-p2.png",
+          "sha": "3caed6c3ef8d7b7aae3c60be52dd428d3b9b0c0263cce6b7b1bef00e6a53b840",
+          "triangles": 388454,
+          "bytes": 4661448,
+          "selectMs": 30.80000001192093,
+          "copyMs": 0.5,
+          "captureMs": 5516.5999999940395,
+          "stats": {
+            "submitMs": 5,
+            "calls": 20,
+            "triangles": 813455,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 21,
+          "pixels": 2,
+          "name": "001056-previous-p2.png",
+          "sha": "bc7a8bc82293e5a1b8f6f4a03ab7869c445411265c5e379a51139e399338a45b",
+          "triangles": 387954,
+          "bytes": 4655448,
+          "selectMs": 21.5,
+          "copyMs": 0.5,
+          "captureMs": 5695.29999999702,
+          "stats": {
+            "submitMs": 4.100000008940697,
+            "calls": 20,
+            "triangles": 812455,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 22,
+          "pixels": 0,
+          "name": "001056-restore.png",
+          "sha": "26eac093993fdf7304d823f2a7d06cf63b083c3f59e1b437b4b73c91e6ca2ad6",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 5.700000002980232,
+          "captureMs": 6745.70000000298,
+          "stats": {
+            "submitMs": 4.200000002980232,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.04928016493055556,
+          "p99": 1,
+          "max": 90,
+          "sigma": 39.53186588799442,
+          "changed": 41353,
+          "atLeast4": 7555,
+          "atLeast16": 784,
+          "atLeast64": 3,
+          "worst": [
+            1099,
+            219
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.08622873263888889,
+          "p99": 2,
+          "max": 90,
+          "sigma": 39.53186588799442,
+          "changed": 69698,
+          "atLeast4": 12955,
+          "atLeast16": 1465,
+          "atLeast64": 4,
+          "worst": [
+            1099,
+            219
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.18128059895833334,
+          "p99": 4,
+          "max": 89,
+          "sigma": 39.53186588799442,
+          "changed": 130358,
+          "atLeast4": 28267,
+          "atLeast16": 3172,
+          "atLeast64": 14,
+          "worst": [
+            1099,
+            219
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.42549110243055555,
+          "p99": 9,
+          "max": 124,
+          "sigma": 39.53186588799442,
+          "changed": 241413,
+          "atLeast4": 68460,
+          "atLeast16": 9010,
+          "atLeast64": 119,
+          "worst": [
+            910,
+            215
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.01113845486111111,
+          "p99": 0,
+          "max": 67,
+          "sigma": 39.52604799255243,
+          "changed": 8483,
+          "atLeast4": 1704,
+          "atLeast16": 205,
+          "atLeast64": 3,
+          "worst": [
+            889,
+            547
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.036815321180555555,
+          "p99": 1,
+          "max": 82,
+          "sigma": 39.52943721619448,
+          "changed": 21488,
+          "atLeast4": 6152,
+          "atLeast16": 731,
+          "atLeast64": 9,
+          "worst": [
+            1065,
+            465
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.0891796875,
+          "p99": 2,
+          "max": 100,
+          "sigma": 39.546313936912874,
+          "changed": 38387,
+          "atLeast4": 13709,
+          "atLeast16": 2518,
+          "atLeast64": 45,
+          "worst": [
+            437,
+            687
+          ]
+        }
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 39.53186588799442,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 1104,
+      "i": 23,
+      "images": {
+        "full": {
+          "index": 23,
+          "pixels": 0,
+          "name": "001104-full.png",
+          "sha": "908bccee42b34e473ddd735bb97164468633924f0cd54ea20971e201ed5948c9",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 1,
+          "captureMs": 6797.4000000059605,
+          "stats": {
+            "submitMs": 4.899999991059303,
+            "calls": 26,
+            "triangles": 2191503,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "001104-static.png",
+          "sha": "42a1f98dedcdf21c78e25e2c8f1b138c61151bb3c09b4db321526c037d0678a7",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1,
+          "captureMs": 6570.9000000059605,
+          "stats": {
+            "submitMs": 4.200000002980232,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 23,
+          "pixels": 0.5,
+          "name": "001104-p0.5.png",
+          "sha": "883dbdff18ae9c01a9144a9c2ab6fcab2c365f8d1fb552432a7faa9c0100460a",
+          "triangles": 589622,
+          "bytes": 7075464,
+          "selectMs": 34,
+          "copyMs": 0.7999999970197678,
+          "captureMs": 6729.100000008941,
+          "stats": {
+            "submitMs": 3.6000000089406967,
+            "calls": 20,
+            "triangles": 1215791,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 22,
+          "pixels": 0.5,
+          "name": "001104-previous-p0.5.png",
+          "sha": "685e1b4359f011711cfb103f271563f9262e8add056e1b0e7ea8fccbe1c33906",
+          "triangles": 588428,
+          "bytes": 7061136,
+          "selectMs": 27.30000001192093,
+          "copyMs": 0.7999999970197678,
+          "captureMs": 11125.59999999404,
+          "stats": {
+            "submitMs": 2.9000000059604645,
+            "calls": 20,
+            "triangles": 1213403,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 23,
+          "pixels": 1,
+          "name": "001104-p1.png",
+          "sha": "14bfed0173c527053cfb767e4c3fae76b05fbf42ed960f6dd147b9499b9f97f9",
+          "triangles": 502296,
+          "bytes": 6027552,
+          "selectMs": 34,
+          "copyMs": 1.2000000029802322,
+          "captureMs": 9360,
+          "stats": {
+            "submitMs": 3.7999999970197678,
+            "calls": 20,
+            "triangles": 1041139,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 22,
+          "pixels": 1,
+          "name": "001104-previous-p1.png",
+          "sha": "bf200233d9b02169a2073d4caf5587a9627debfc07232715affc81fa99606c85",
+          "triangles": 500402,
+          "bytes": 6004824,
+          "selectMs": 38.29999999701977,
+          "copyMs": 0.7999999970197678,
+          "captureMs": 9675.90000000596,
+          "stats": {
+            "submitMs": 4.4000000059604645,
+            "calls": 20,
+            "triangles": 1037351,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 23,
+          "pixels": 2,
+          "name": "001104-p2.png",
+          "sha": "e31a2667e1a6d01096e0072a6335fe50c652b93fd6428e3c1dad8059a9922744",
+          "triangles": 390574,
+          "bytes": 4686888,
+          "selectMs": 26.299999997019768,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 7945.199999988079,
+          "stats": {
+            "submitMs": 2.2999999970197678,
+            "calls": 20,
+            "triangles": 817695,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 22,
+          "pixels": 2,
+          "name": "001104-previous-p2.png",
+          "sha": "03a0b76778507a3821c1192e4b457caf7e1fcc33b09ca45beec319a5e907f39c",
+          "triangles": 388454,
+          "bytes": 4661448,
+          "selectMs": 40.1000000089407,
+          "copyMs": 0.5,
+          "captureMs": 8258,
+          "stats": {
+            "submitMs": 2.5,
+            "calls": 20,
+            "triangles": 813455,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 23,
+          "pixels": 0,
+          "name": "001104-restore.png",
+          "sha": "908bccee42b34e473ddd735bb97164468633924f0cd54ea20971e201ed5948c9",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 4,
+          "captureMs": 10090.20000000298,
+          "stats": {
+            "submitMs": 3.2999999970197678,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06782790798611112,
+          "p99": 2,
+          "max": 77,
+          "sigma": 40.12197294769021,
+          "changed": 47311,
+          "atLeast4": 10565,
+          "atLeast16": 1483,
+          "atLeast64": 5,
+          "worst": [
+            1026,
+            170
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.10457769097222222,
+          "p99": 3,
+          "max": 77,
+          "sigma": 40.12197294769021,
+          "changed": 74102,
+          "atLeast4": 15967,
+          "atLeast16": 2155,
+          "atLeast64": 6,
+          "worst": [
+            1026,
+            170
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.21070941840277777,
+          "p99": 5,
+          "max": 93,
+          "sigma": 40.12197294769021,
+          "changed": 139635,
+          "atLeast4": 32977,
+          "atLeast16": 4236,
+          "atLeast64": 21,
+          "worst": [
+            1019,
+            167
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.48448198784722224,
+          "p99": 10,
+          "max": 128,
+          "sigma": 40.12197294769021,
+          "changed": 258057,
+          "atLeast4": 77276,
+          "atLeast16": 11305,
+          "atLeast64": 141,
+          "worst": [
+            826,
+            165
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.020840494791666667,
+          "p99": 0,
+          "max": 67,
+          "sigma": 40.11774982885913,
+          "changed": 13918,
+          "atLeast4": 3464,
+          "atLeast16": 389,
+          "atLeast64": 1,
+          "worst": [
+            548,
+            170
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.043321614583333334,
+          "p99": 1,
+          "max": 79,
+          "sigma": 40.11938942018477,
+          "changed": 25526,
+          "atLeast4": 7210,
+          "atLeast16": 878,
+          "atLeast64": 6,
+          "worst": [
+            800,
+            643
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.15226866319444443,
+          "p99": 4,
+          "max": 126,
+          "sigma": 40.15044951544849,
+          "changed": 59149,
+          "atLeast4": 23433,
+          "atLeast16": 4337,
+          "atLeast64": 133,
+          "worst": [
+            884,
+            607
+          ]
+        }
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.12197294769021,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 1152,
+      "i": 24,
+      "images": {
+        "full": {
+          "index": 24,
+          "pixels": 0,
+          "name": "001152-full.png",
+          "sha": "7b1ed2691c6de5b8616f5abfdbdd0ed9a8e2f90f41951c64b747e612ec7963f9",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.10000000894069672,
+          "copyMs": 0.8999999910593033,
+          "captureMs": 10386.70000000298,
+          "stats": {
+            "submitMs": 3.5999999940395355,
+            "calls": 29,
+            "triangles": 2342883,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "001152-static.png",
+          "sha": "00bef7bf598a103de5af5a679a0279756ef019284696af9f4054c078aa5efe7b",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1.2999999970197678,
+          "captureMs": 13435.89999999106,
+          "stats": {
+            "submitMs": 7.4000000059604645,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 24,
+          "pixels": 0.5,
+          "name": "001152-p0.5.png",
+          "sha": "99b02f1be51b212384ec15c51659e89ec3e59de4b3eaed5b088138025772be36",
+          "triangles": 591148,
+          "bytes": 7093776,
+          "selectMs": 41.5,
+          "copyMs": 1,
+          "captureMs": 9373.90000000596,
+          "stats": {
+            "submitMs": 4.700000002980232,
+            "calls": 20,
+            "triangles": 1218843,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 23,
+          "pixels": 0.5,
+          "name": "001152-previous-p0.5.png",
+          "sha": "5c5a2c519586fcb444598cee19b5137bff6a6caafcef11debde6441df486f87c",
+          "triangles": 589622,
+          "bytes": 7075464,
+          "selectMs": 27,
+          "copyMs": 0.800000011920929,
+          "captureMs": 9349.39999999106,
+          "stats": {
+            "submitMs": 2.4000000059604645,
+            "calls": 20,
+            "triangles": 1215791,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 24,
+          "pixels": 1,
+          "name": "001152-p1.png",
+          "sha": "b15539ebf068c8fb4e5fa8f447b585a642c93967344af187a3d60f324e5ea691",
+          "triangles": 505178,
+          "bytes": 6062136,
+          "selectMs": 27.5,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 8101.5999999940395,
+          "stats": {
+            "submitMs": 2.2999999970197678,
+            "calls": 20,
+            "triangles": 1046903,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 23,
+          "pixels": 1,
+          "name": "001152-previous-p1.png",
+          "sha": "1862f6064888fd3f2c9df7e89b0ab480972d61c4b81c2f34bda8c84d2e4afcdf",
+          "triangles": 502296,
+          "bytes": 6027552,
+          "selectMs": 27.299999997019768,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 9009.699999988079,
+          "stats": {
+            "submitMs": 4,
+            "calls": 20,
+            "triangles": 1041139,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 24,
+          "pixels": 2,
+          "name": "001152-p2.png",
+          "sha": "516abb377bf0961886a60ae062084bfa3b1622d2e31d23963ed511244f8c4756",
+          "triangles": 393546,
+          "bytes": 4722552,
+          "selectMs": 39.400000005960464,
+          "copyMs": 0.3999999910593033,
+          "captureMs": 8121,
+          "stats": {
+            "submitMs": 2.2999999970197678,
+            "calls": 20,
+            "triangles": 823639,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 23,
+          "pixels": 2,
+          "name": "001152-previous-p2.png",
+          "sha": "6d1918140c4d028bb4ba84ed36ba8cd1f834fb240b8cb1eef25015f22ee6fa07",
+          "triangles": 390574,
+          "bytes": 4686888,
+          "selectMs": 27.399999991059303,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 6636.199999988079,
+          "stats": {
+            "submitMs": 3.2000000029802322,
+            "calls": 20,
+            "triangles": 817695,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 24,
+          "pixels": 0,
+          "name": "001152-restore.png",
+          "sha": "7b1ed2691c6de5b8616f5abfdbdd0ed9a8e2f90f41951c64b747e612ec7963f9",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.10000000894069672,
+          "copyMs": 33.8999999910593,
+          "captureMs": 6753.800000011921,
+          "stats": {
+            "submitMs": 4.200000002980232,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06891493055555556,
+          "p99": 2,
+          "max": 94,
+          "sigma": 39.86482553240101,
+          "changed": 48833,
+          "atLeast4": 11092,
+          "atLeast16": 1219,
+          "atLeast64": 3,
+          "worst": [
+            962,
+            128
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.10432291666666667,
+          "p99": 3,
+          "max": 94,
+          "sigma": 39.86482553240101,
+          "changed": 74710,
+          "atLeast4": 15875,
+          "atLeast16": 1985,
+          "atLeast64": 4,
+          "worst": [
+            962,
+            128
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.220380859375,
+          "p99": 5,
+          "max": 93,
+          "sigma": 39.86482553240101,
+          "changed": 147313,
+          "atLeast4": 34658,
+          "atLeast16": 4136,
+          "atLeast64": 21,
+          "worst": [
+            955,
+            125
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.5177374131944444,
+          "p99": 11,
+          "max": 130,
+          "sigma": 39.86482553240101,
+          "changed": 274458,
+          "atLeast4": 82424,
+          "atLeast16": 11742,
+          "atLeast64": 139,
+          "worst": [
+            750,
+            123
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.026073567708333332,
+          "p99": 0,
+          "max": 54,
+          "sigma": 39.870252634482,
+          "changed": 17039,
+          "atLeast4": 4527,
+          "atLeast16": 422,
+          "atLeast64": 0,
+          "worst": [
+            1093,
+            720
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06289084201388889,
+          "p99": 1,
+          "max": 87,
+          "sigma": 39.876999458114526,
+          "changed": 32072,
+          "atLeast4": 10175,
+          "atLeast16": 1483,
+          "atLeast64": 12,
+          "worst": [
+            746,
+            123
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.16459635416666665,
+          "p99": 5,
+          "max": 117,
+          "sigma": 39.901219310754165,
+          "changed": 66629,
+          "atLeast4": 25879,
+          "atLeast16": 4787,
+          "atLeast64": 74,
+          "worst": [
+            669,
+            520
+          ]
+        }
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 39.86482553240101,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 1200,
+      "i": 25,
+      "images": {
+        "full": {
+          "index": 25,
+          "pixels": 0,
+          "name": "001200-full.png",
+          "sha": "04915d4f7dbd911db3a4c275c1151f163bceec088771050d78e3da6d5beb8770",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 1,
+          "captureMs": 8110.9000000059605,
+          "stats": {
+            "submitMs": 12.200000002980232,
+            "calls": 52,
+            "triangles": 4133751,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "001200-static.png",
+          "sha": "36b983c7b888d40c787930990339d6eaf0433ad82ae6704f8e10d163fa0911cc",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1.8999999910593033,
+          "captureMs": 11457,
+          "stats": {
+            "submitMs": 7.0999999940395355,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 25,
+          "pixels": 0.5,
+          "name": "001200-p0.5.png",
+          "sha": "1942f1bc9f1cccfe0351013eb83380fa0dfd378cd7d6ba80179f4926b5ecf1da",
+          "triangles": 592876,
+          "bytes": 7114512,
+          "selectMs": 69.3999999910593,
+          "copyMs": 0.800000011920929,
+          "captureMs": 8686.39999999106,
+          "stats": {
+            "submitMs": 2.1000000089406967,
+            "calls": 20,
+            "triangles": 1222299,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 24,
+          "pixels": 0.5,
+          "name": "001200-previous-p0.5.png",
+          "sha": "24779c677dae2cbf777357da90b509495473bcef31e7dcce6917888f46c9eb91",
+          "triangles": 591148,
+          "bytes": 7093776,
+          "selectMs": 33.099999994039536,
+          "copyMs": 0.7999999970197678,
+          "captureMs": 8711.40000000596,
+          "stats": {
+            "submitMs": 2.4000000059604645,
+            "calls": 20,
+            "triangles": 1218843,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 25,
+          "pixels": 1,
+          "name": "001200-p1.png",
+          "sha": "b7dd8317a699c321616fa3ce5b7a50cdbb25d153eba177050fd1cf7d861e99c3",
+          "triangles": 507738,
+          "bytes": 6092856,
+          "selectMs": 53.29999999701977,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 7559.79999999702,
+          "stats": {
+            "submitMs": 2.4000000059604645,
+            "calls": 20,
+            "triangles": 1052023,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 24,
+          "pixels": 1,
+          "name": "001200-previous-p1.png",
+          "sha": "7a7b24b03a942087e70e52b1ef9355b85a7023159d914d85b6942f1a9b877fa5",
+          "triangles": 505178,
+          "bytes": 6062136,
+          "selectMs": 33.20000000298023,
+          "copyMs": 0.699999988079071,
+          "captureMs": 8840.5,
+          "stats": {
+            "submitMs": 3,
+            "calls": 20,
+            "triangles": 1046903,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 25,
+          "pixels": 2,
+          "name": "001200-p2.png",
+          "sha": "26a3ac830a2a838a688ea8f358f342bdb93c9a99cd70c8c433366eab04d726a3",
+          "triangles": 397032,
+          "bytes": 4764384,
+          "selectMs": 25.700000002980232,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 6982,
+          "stats": {
+            "submitMs": 4.4000000059604645,
+            "calls": 20,
+            "triangles": 830611,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 24,
+          "pixels": 2,
+          "name": "001200-previous-p2.png",
+          "sha": "f8661ba6866148f81888e5ea270b976296c81bb3e771ea0c6916528ada1137ed",
+          "triangles": 393546,
+          "bytes": 4722552,
+          "selectMs": 44.20000000298023,
+          "copyMs": 0.5,
+          "captureMs": 7621.0999999940395,
+          "stats": {
+            "submitMs": 2.2000000029802322,
+            "calls": 20,
+            "triangles": 823639,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 25,
+          "pixels": 0,
+          "name": "001200-restore.png",
+          "sha": "04915d4f7dbd911db3a4c275c1151f163bceec088771050d78e3da6d5beb8770",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 2.7000000029802322,
+          "captureMs": 10098.79999999702,
+          "stats": {
+            "submitMs": 3.5,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06885655381944444,
+          "p99": 2,
+          "max": 97,
+          "sigma": 39.13954486397145,
+          "changed": 41808,
+          "atLeast4": 10969,
+          "atLeast16": 1624,
+          "atLeast64": 7,
+          "worst": [
+            924,
+            126
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.11290993923611112,
+          "p99": 3,
+          "max": 97,
+          "sigma": 39.13954486397145,
+          "changed": 73441,
+          "atLeast4": 17314,
+          "atLeast16": 2591,
+          "atLeast64": 8,
+          "worst": [
+            924,
+            126
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.22104600694444446,
+          "p99": 5,
+          "max": 98,
+          "sigma": 39.13954486397145,
+          "changed": 139959,
+          "atLeast4": 34121,
+          "atLeast16": 4647,
+          "atLeast64": 35,
+          "worst": [
+            924,
+            126
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.5057161458333334,
+          "p99": 11,
+          "max": 109,
+          "sigma": 39.13954486397145,
+          "changed": 264615,
+          "atLeast4": 80048,
+          "atLeast16": 11716,
+          "atLeast64": 155,
+          "worst": [
+            704,
+            123
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.025943142361111112,
+          "p99": 0,
+          "max": 76,
+          "sigma": 39.14550199629281,
+          "changed": 16341,
+          "atLeast4": 4047,
+          "atLeast16": 481,
+          "atLeast64": 7,
+          "worst": [
+            264,
+            680
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06212217881944444,
+          "p99": 1,
+          "max": 95,
+          "sigma": 39.14015805523113,
+          "changed": 37993,
+          "atLeast4": 10559,
+          "atLeast16": 1270,
+          "atLeast64": 8,
+          "worst": [
+            848,
+            756
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.18224370659722222,
+          "p99": 5,
+          "max": 129,
+          "sigma": 39.15858725984452,
+          "changed": 74856,
+          "atLeast4": 28494,
+          "atLeast16": 5250,
+          "atLeast64": 87,
+          "worst": [
+            702,
+            120
+          ]
+        }
+      },
+      "checkpoint": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 39.13954486397145,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 39.13954486397145,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 1440,
+      "i": 30,
+      "images": {
+        "full": {
+          "index": 30,
+          "pixels": 0,
+          "name": "001440-full.png",
+          "sha": "18d6f927afbf2d05031a21b78e32fa4bdfdd7955bdfce75d0475c1f83df82c63",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 0.9000000059604645,
+          "captureMs": 9933,
+          "stats": {
+            "submitMs": 9.900000005960464,
+            "calls": 44,
+            "triangles": 3324591,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "001440-static.png",
+          "sha": "ee1dd514e6ed3bf2ca6279e50695e3db03e0ae0206aa7560165c8f27cf6cd3c3",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1.2999999970197678,
+          "captureMs": 8567.29999999702,
+          "stats": {
+            "submitMs": 2.9000000059604645,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 30,
+          "pixels": 0.5,
+          "name": "001440-p0.5.png",
+          "sha": "59824e30e6f13b1a8a5cfb2b44ccec467323fb1b05e08848e47fe58538eb4c48",
+          "triangles": 599212,
+          "bytes": 7190544,
+          "selectMs": 64.19999998807907,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 8450.79999999702,
+          "stats": {
+            "submitMs": 2.4000000059604645,
+            "calls": 20,
+            "triangles": 1234971,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 29,
+          "pixels": 0.5,
+          "name": "001440-previous-p0.5.png",
+          "sha": "8eecccd322ab6645c603cb8fc09fbf463c9c6cd53b31a39a368f40b325da34ba",
+          "triangles": 598360,
+          "bytes": 7180320,
+          "selectMs": 47.69999998807907,
+          "copyMs": 0.800000011920929,
+          "captureMs": 7943.5999999940395,
+          "stats": {
+            "submitMs": 2.9000000059604645,
+            "calls": 20,
+            "triangles": 1233267,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 30,
+          "pixels": 1,
+          "name": "001440-p1.png",
+          "sha": "b7b5ecb2b96be699b2e199a4b2e16f00a20e51bae75fcfbbee240637734e1801",
+          "triangles": 518030,
+          "bytes": 6216360,
+          "selectMs": 37.29999999701977,
+          "copyMs": 0.5999999940395355,
+          "captureMs": 9586.79999999702,
+          "stats": {
+            "submitMs": 2.300000011920929,
+            "calls": 20,
+            "triangles": 1072607,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 29,
+          "pixels": 1,
+          "name": "001440-previous-p1.png",
+          "sha": "b32066abc4fb368d0981b94bdd3d31f7a880d38dd00981f4d5e013f0ebc8f952",
+          "triangles": 516662,
+          "bytes": 6199944,
+          "selectMs": 29.599999994039536,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 8642.29999999702,
+          "stats": {
+            "submitMs": 2.5999999940395355,
+            "calls": 20,
+            "triangles": 1069871,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 30,
+          "pixels": 2,
+          "name": "001440-p2.png",
+          "sha": "0321c5a88403fc1098eb43161512c7e4e3573c1804a458c0353914b76c811d7a",
+          "triangles": 411940,
+          "bytes": 4943280,
+          "selectMs": 26.399999991059303,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 7569.0999999940395,
+          "stats": {
+            "submitMs": 2.3999999910593033,
+            "calls": 20,
+            "triangles": 860427,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 29,
+          "pixels": 2,
+          "name": "001440-previous-p2.png",
+          "sha": "1077d4a5e4f8cfcb1054b17eddb691371a1965ac94f42c9189860a13f70eabd5",
+          "triangles": 409280,
+          "bytes": 4911360,
+          "selectMs": 27.700000002980232,
+          "copyMs": 0.5,
+          "captureMs": 8769.09999999404,
+          "stats": {
+            "submitMs": 4.699999988079071,
+            "calls": 20,
+            "triangles": 855107,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 30,
+          "pixels": 0,
+          "name": "001440-restore.png",
+          "sha": "18d6f927afbf2d05031a21b78e32fa4bdfdd7955bdfce75d0475c1f83df82c63",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 2.7000000029802322,
+          "captureMs": 10259.699999988079,
+          "stats": {
+            "submitMs": 4.600000008940697,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.03694184027777778,
+          "p99": 1,
+          "max": 69,
+          "sigma": 40.55727111936512,
+          "changed": 33662,
+          "atLeast4": 5624,
+          "atLeast16": 491,
+          "atLeast64": 2,
+          "worst": [
+            140,
+            166
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.05401605902777778,
+          "p99": 1,
+          "max": 84,
+          "sigma": 40.55727111936512,
+          "changed": 43740,
+          "atLeast4": 7919,
+          "atLeast16": 943,
+          "atLeast64": 2,
+          "worst": [
+            923,
+            206
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.11830598958333334,
+          "p99": 3,
+          "max": 84,
+          "sigma": 40.55727111936512,
+          "changed": 90958,
+          "atLeast4": 17427,
+          "atLeast16": 2041,
+          "atLeast64": 12,
+          "worst": [
+            923,
+            206
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.2661484375,
+          "p99": 6,
+          "max": 112,
+          "sigma": 40.55727111936512,
+          "changed": 164741,
+          "atLeast4": 39885,
+          "atLeast16": 5372,
+          "atLeast64": 77,
+          "worst": [
+            764,
+            199
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.018460069444444446,
+          "p99": 0,
+          "max": 69,
+          "sigma": 40.56567576944687,
+          "changed": 16406,
+          "atLeast4": 2859,
+          "atLeast16": 179,
+          "atLeast64": 2,
+          "worst": [
+            140,
+            166
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.04471072048611111,
+          "p99": 1,
+          "max": 74,
+          "sigma": 40.56595797578045,
+          "changed": 34254,
+          "atLeast4": 7567,
+          "atLeast16": 600,
+          "atLeast64": 2,
+          "worst": [
+            743,
+            182
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.19714735243055556,
+          "p99": 6,
+          "max": 124,
+          "sigma": 40.57736395849272,
+          "changed": 89454,
+          "atLeast4": 31879,
+          "atLeast16": 5202,
+          "atLeast64": 58,
+          "worst": [
+            703,
+            714
+          ]
+        }
+      },
+      "checkpoint": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.55727111936512,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 40.55727111936512,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 2400,
+      "i": 50,
+      "images": {
+        "full": {
+          "index": 50,
+          "pixels": 0,
+          "name": "002400-full.png",
+          "sha": "5db479edcf91d33b707aa4283800d77a3178fb82b57f09a987eff0bd0b77602c",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 1.0999999940395355,
+          "captureMs": 8379.29999999702,
+          "stats": {
+            "submitMs": 2.8999999910593033,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "002400-static.png",
+          "sha": "49333ae8047cecbb7eb811a9323e84bbdbb640edfb603a6cbe2b6088bccab2de",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1,
+          "captureMs": 6985,
+          "stats": {
+            "submitMs": 2.7999999970197678,
+            "calls": 20,
+            "triangles": 1467975,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 50,
+          "pixels": 0.5,
+          "name": "002400-p0.5.png",
+          "sha": "7643b408a8f21e7a89dcec6018e92f18fbf691f35d3fc5df8366ab8d265ca26e",
+          "triangles": 568594,
+          "bytes": 6823128,
+          "selectMs": 139.5,
+          "copyMs": 1.9000000059604645,
+          "captureMs": 6901.20000000298,
+          "stats": {
+            "submitMs": 31,
+            "calls": 20,
+            "triangles": 1173735,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p0.5": {
+          "index": 49,
+          "pixels": 0.5,
+          "name": "002400-previous-p0.5.png",
+          "sha": "5e82029513748c2254da3cbbbc0606b0e382163dafa6c6b94ad43d1237795d61",
+          "triangles": 574570,
+          "bytes": 6894840,
+          "selectMs": 27.899999991059303,
+          "copyMs": 0.6000000089406967,
+          "captureMs": 6954.29999999702,
+          "stats": {
+            "submitMs": 2.5,
+            "calls": 20,
+            "triangles": 1185687,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 50,
+          "pixels": 1,
+          "name": "002400-p1.png",
+          "sha": "78d7604dc5e2a41a5577d0332966c16d2f518a566a9ee2bc463eec8a9a525261",
+          "triangles": 487034,
+          "bytes": 5844408,
+          "selectMs": 77.20000000298023,
+          "copyMs": 0.5999999940395355,
+          "captureMs": 7347.20000000298,
+          "stats": {
+            "submitMs": 3.7000000029802322,
+            "calls": 20,
+            "triangles": 1010615,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p1": {
+          "index": 49,
+          "pixels": 1,
+          "name": "002400-previous-p1.png",
+          "sha": "bf7a0ed03f427df0a9d33754539b77069f5d8c6e23f6353b31355aa394d100e8",
+          "triangles": 495414,
+          "bytes": 5944968,
+          "selectMs": 24.200000002980232,
+          "copyMs": 0.5999999940395355,
+          "captureMs": 6445,
+          "stats": {
+            "submitMs": 2.3999999910593033,
+            "calls": 20,
+            "triangles": 1027375,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 50,
+          "pixels": 2,
+          "name": "002400-p2.png",
+          "sha": "170cd835bfce657d83689dd988f7b781384d7a6406526a948ad33982e5b92a9f",
+          "triangles": 398200,
+          "bytes": 4778400,
+          "selectMs": 20,
+          "copyMs": 0.4000000059604645,
+          "captureMs": 7217.399999991059,
+          "stats": {
+            "submitMs": 2.300000011920929,
+            "calls": 20,
+            "triangles": 832947,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "previous-p2": {
+          "index": 49,
+          "pixels": 2,
+          "name": "002400-previous-p2.png",
+          "sha": "5b02fb224d04519e22daf01c673c894a5513fce8c4b4b2d8b567ec5fb32c3559",
+          "triangles": 407776,
+          "bytes": 4893312,
+          "selectMs": 21.400000005960464,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 8348.59999999404,
+          "stats": {
+            "submitMs": 4.799999997019768,
+            "calls": 20,
+            "triangles": 852099,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 50,
+          "pixels": 0,
+          "name": "002400-restore.png",
+          "sha": "5db479edcf91d33b707aa4283800d77a3178fb82b57f09a987eff0bd0b77602c",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0,
+          "copyMs": 22.900000005960464,
+          "captureMs": 10035.70000000298,
+          "stats": {
+            "submitMs": 4.4000000059604645,
+            "calls": 20,
+            "triangles": 1516443,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.16130837673611112,
+          "p99": 3,
+          "max": 137,
+          "sigma": 52.839529383161356,
+          "changed": 84883,
+          "atLeast4": 16501,
+          "atLeast16": 4429,
+          "atLeast64": 377,
+          "worst": [
+            215,
+            345
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.17674891493055556,
+          "p99": 4,
+          "max": 137,
+          "sigma": 52.839529383161356,
+          "changed": 112261,
+          "atLeast4": 20495,
+          "atLeast16": 4092,
+          "atLeast64": 295,
+          "worst": [
+            215,
+            345
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.36749283854166664,
+          "p99": 8,
+          "max": 154,
+          "sigma": 52.839529383161356,
+          "changed": 205661,
+          "atLeast4": 43376,
+          "atLeast16": 9014,
+          "atLeast64": 589,
+          "worst": [
+            1745,
+            622
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.8673882378472222,
+          "p99": 18,
+          "max": 163,
+          "sigma": 52.839529383161356,
+          "changed": 362961,
+          "atLeast4": 97801,
+          "atLeast16": 23635,
+          "atLeast64": 1912,
+          "worst": [
+            1515,
+            630
+          ]
+        }
+      },
+      "handoff": {
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.05562825520833333,
+          "p99": 1,
+          "max": 131,
+          "sigma": 52.85555123726235,
+          "changed": 42190,
+          "atLeast4": 5849,
+          "atLeast16": 1345,
+          "atLeast64": 79,
+          "worst": [
+            281,
+            467
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.08002517361111111,
+          "p99": 1,
+          "max": 154,
+          "sigma": 52.855300231382756,
+          "changed": 51608,
+          "atLeast4": 8309,
+          "atLeast16": 1949,
+          "atLeast64": 148,
+          "worst": [
+            1745,
+            622
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.2583302951388889,
+          "p99": 6,
+          "max": 163,
+          "sigma": 52.86283357106222,
+          "changed": 106395,
+          "atLeast4": 24425,
+          "atLeast16": 7214,
+          "atLeast64": 812,
+          "worst": [
+            1515,
+            630
+          ]
+        }
+      },
+      "checkpoint": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.839529383161356,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.839529383161356,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 2880,
+      "i": 59,
+      "images": {
+        "full": {
+          "index": 59,
+          "pixels": 0,
+          "name": "002880-full.png",
+          "sha": "b3cb26c4f12ade04f5d540b5a81d9a81491295a7f2d9345412bab747f4646be1",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.09999999403953552,
+          "copyMs": 0.9000000059604645,
+          "captureMs": 30651.89999999106,
+          "stats": {
+            "submitMs": 10.5,
+            "calls": 90,
+            "triangles": 5460991,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "static": {
+          "index": -1,
+          "pixels": 1,
+          "name": "002880-static.png",
+          "sha": "361740c1c045ba6c0f38850f61092b5cfa54f47a2ad491118aa839b7e6d65bfc",
+          "triangles": 715714,
+          "bytes": 8588568,
+          "selectMs": 0,
+          "copyMs": 1.0999999940395355,
+          "captureMs": 26824,
+          "stats": {
+            "submitMs": 12,
+            "calls": 66,
+            "triangles": 3604375,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p0.5": {
+          "index": 59,
+          "pixels": 0.5,
+          "name": "002880-p0.5.png",
+          "sha": "fe45f4d667c9ba12a3346f102d20af9c18ab3f0d5b6628bf53b0baa739f04310",
+          "triangles": 538612,
+          "bytes": 6463344,
+          "selectMs": 34.5,
+          "copyMs": 0.7000000029802322,
+          "captureMs": 19863,
+          "stats": {
+            "submitMs": 3.5,
+            "calls": 66,
+            "triangles": 3250171,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p1": {
+          "index": 59,
+          "pixels": 1,
+          "name": "002880-p1.png",
+          "sha": "efc9cdb7f23335ba640b946933331d0d4082108747a045c95ce6ff56e6464227",
+          "triangles": 446160,
+          "bytes": 5353920,
+          "selectMs": 54.70000000298023,
+          "copyMs": 0.5,
+          "captureMs": 24509.79999999702,
+          "stats": {
+            "submitMs": 3.5,
+            "calls": 66,
+            "triangles": 3065267,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "p2": {
+          "index": 59,
+          "pixels": 2,
+          "name": "002880-p2.png",
+          "sha": "3b744aabc1a42b8d0876e11c7b5b4a4d611b962d4f54300750a5920bf6f0bb3f",
+          "triangles": 350180,
+          "bytes": 4202160,
+          "selectMs": 57.6000000089407,
+          "copyMs": 0.3999999910593033,
+          "captureMs": 23516.40000000596,
+          "stats": {
+            "submitMs": 3,
+            "calls": 66,
+            "triangles": 2873307,
+            "textures": 28,
+            "geometries": 10
+          }
+        },
+        "restore": {
+          "index": 59,
+          "pixels": 0,
+          "name": "002880-restore.png",
+          "sha": "b3cb26c4f12ade04f5d540b5a81d9a81491295a7f2d9345412bab747f4646be1",
+          "triangles": 739948,
+          "bytes": 8879376,
+          "selectMs": 0.10000000894069672,
+          "copyMs": 1.0999999940395355,
+          "captureMs": 29821.29999999702,
+          "stats": {
+            "submitMs": 11,
+            "calls": 66,
+            "triangles": 3652843,
+            "textures": 28,
+            "geometries": 10
+          }
+        }
+      },
+      "delta": {
+        "static": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.05139561631944444,
+          "p99": 1,
+          "max": 100,
+          "sigma": 45.27860779495887,
+          "changed": 51552,
+          "atLeast4": 5806,
+          "atLeast16": 905,
+          "atLeast64": 33,
+          "worst": [
+            306,
+            481
+          ]
+        },
+        "p0.5": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.10519965277777778,
+          "p99": 2,
+          "max": 110,
+          "sigma": 45.27860779495887,
+          "changed": 101609,
+          "atLeast4": 12421,
+          "atLeast16": 1747,
+          "atLeast64": 67,
+          "worst": [
+            1359,
+            579
+          ]
+        },
+        "p1": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.221625,
+          "p99": 5,
+          "max": 118,
+          "sigma": 45.27860779495887,
+          "changed": 188955,
+          "atLeast4": 27914,
+          "atLeast16": 3671,
+          "atLeast64": 138,
+          "worst": [
+            103,
+            471
+          ]
+        },
+        "p2": {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.47269986979166667,
+          "p99": 9,
+          "max": 142,
+          "sigma": 45.27860779495887,
+          "changed": 324705,
+          "atLeast4": 62678,
+          "atLeast16": 8977,
+          "atLeast64": 400,
+          "worst": [
+            1088,
+            513
+          ]
+        }
+      },
+      "handoff": {},
+      "checkpoint": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.27860779495887,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      },
+      "reset": {
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.27860779495887,
+        "changed": 0,
+        "atLeast4": 0,
+        "atLeast16": 0,
+        "atLeast64": 0,
+        "worst": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "original": "390df842d5b30ed3de7c310e82cb31fe45b4e8160e39e78c19c9ba5f3be09a65",
+  "modified": "751a0ebd28c5cc6251177bdb1dd5a1274f5d7d8f67f9f4c7592f5c81b18c195a",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  }
+}
