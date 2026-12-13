@@ -85,7 +85,8 @@ for (const id of options.ids) {
       w.density.sections +
       ' · 바위 ' +
       w.density.rocks +
-      (w.density.plants ? ' · 풀 ' + w.density.plants + '포기' : ''),
+      (w.density.plants ? ' · 고정 군락 ' + w.density.plants + '포기' : '') +
+      (w.groundCover ? ' · 근거리 들풀 ' + w.groundCover.density + '포기/m²' : ''),
     '',
     '| 조건 | 내부 해상도 | p50 | p95 | p50 증감 | 평균 FPS | CPU p50 | GPU p50 | GPU 표본 |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
