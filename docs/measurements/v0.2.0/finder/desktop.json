@@ -1,0 +1,159 @@
+{
+  "html": "7fbcfd1fb9d4399ee97ec59393d839f0a8b0090fc14782d2cb0c7d22915a04b0",
+  "engine": "1a691ca62dd4431e160bcc9a6096c8fb78babe25434fc941ea925c232df39c45",
+  "checks": [
+    {
+      "file": "Astra-lava-01-w07-03.json",
+      "hash": "408c1076994330445855011129cba023e004b7d5018b8291ab557ee7382f9ef4",
+      "photo": "lava-01",
+      "key": "w07-03",
+      "checks": [
+        {
+          "frame": 192,
+          "id": "finder",
+          "source": "6dcae724eb39e5c5ae01a68616e906bf75f5bcb6bc4748f8fde33bf2743f8fe2",
+          "player": "6dcae724eb39e5c5ae01a68616e906bf75f5bcb6bc4748f8fde33bf2743f8fe2",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.25585228125106
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+      "studio": "6dcae724eb39e5c5ae01a68616e906bf75f5bcb6bc4748f8fde33bf2743f8fe2",
+      "originalToStudio": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.25585228125106
+      },
+      "playerToStudio": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.25585228125106
+      }
+    },
+    {
+      "file": "Astra-shore-05-v02-09.json",
+      "hash": "9d394ac9e4a21142cf35236b4766c2f9fa63cdb880f729b383ab4a517b63c6e3",
+      "photo": "shore-05",
+      "key": "v02-09",
+      "checks": [
+        {
+          "frame": 0,
+          "id": "finder",
+          "source": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+          "player": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+          "width": 1440,
+          "height": 600,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 54.731455837948786
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+      "studio": "9be5dbe943a6e2c2b1037f1806c6670b50d374415f28e5b4fb945ece1bfa12d0",
+      "originalToStudio": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 54.731455837948786
+      },
+      "playerToStudio": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 54.731455837948786
+      }
+    },
+    {
+      "file": "Astra-glacier-04-f10-15.json",
+      "hash": "804d6f162451fa2ea71c72eef52074ee487b32d5573bdb1db8bf18870af82787",
+      "photo": "glacier-04",
+      "key": "f10-15",
+      "checks": [
+        {
+          "frame": 672,
+          "id": "finder",
+          "source": "c18d77856de4075afe58b67a84afb09738c79ad85db51d4f990eb07a76be54d7",
+          "player": "c18d77856de4075afe58b67a84afb09738c79ad85db51d4f990eb07a76be54d7",
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 45.32693140802684
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+      "studio": "c18d77856de4075afe58b67a84afb09738c79ad85db51d4f990eb07a76be54d7",
+      "originalToStudio": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.32693140802684
+      },
+      "playerToStudio": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.32693140802684
+      }
+    },
+    {
+      "file": "Astra-photo-v02-02.json",
+      "hash": "83917eb36a0e9b571132376687b97d9a0808af58fd584eb2bd921e46c4b45658",
+      "photo": null,
+      "key": "v02-02",
+      "checks": [
+        {
+          "frame": 312,
+          "id": "finder",
+          "source": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+          "player": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+          "width": 1440,
+          "height": 600,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 43.00195990106363
+        }
+      ],
+      "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+      "studio": "022802c65864bbeb9454d66717c1369fa6d3c8828bfed2406e29f57e3d620bf7",
+      "originalToStudio": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.00195990106363
+      },
+      "playerToStudio": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.00195990106363
+      }
+    }
+  ],
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+}

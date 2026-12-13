@@ -96,6 +96,14 @@ node tests/finder-desktop.mjs
 
 [오프라인 사용 검사](measurements/v0.2.0/finder/checks.json)에서는 Chromium에서 네트워크를 끄고 화면 폭 320~1,920px의 18가지 배치, 110개 시점의 탐색, 겹쳐 보기, 사진별 156회와 추가 7회의 JSON 저장을 확인했다. 현장 사진의 첫 제안은 69개 시점에 분포했다. 비행 77장, 전망 51장, 눈높이 28장이다. 이는 이 자료 구성에서의 빈도다. 여러 사진이 한 시점을 가리킬 수 있다.
 
+### 내려받은 파일로 엔진이 그린 결과
+
+![SHORE-05를 불러온 Studio의 해안 전경과 왼쪽에 열린 참고 사진](stills/finder-studio.jpg)
+
+[데스크톱 검사](../tests/finder-desktop.mjs)에서는 저장한 세 예제와 개인 사진 입력을 시험한 한 파일을 Linux x64 배포용 앱의 Studio와 Player로 각각 열었다. 개인 사진 경로의 시험 입력은 파일명을 바꾼 Stokksnes의 두 번째 전망 원본 PNG였다. 사용자가 지정한 이름과 경로가 월드에 남지 않는지 확인했다. 현재 기기에서 네 구도 모두 **처음 비교 대상으로 사용한 PNG, Studio 캡처, Player 캡처의 SHA-256이 일치했다.** [검사 기록](measurements/v0.2.0/finder/desktop.json)에 파일, 시각, 월드 해시와 이미지 차이가 있다. 이때의 비교 대상은 검색용 JPEG를 만들기 전의 PNG다. 다른 장치에서는 [이미지별 허용 오차](../tests/pixels.mjs)를 사용한다.
+
+구도 찾기 기본판은 31개 전망만 입력으로 사용했다. 여기서도 156장의 사진과 사진 번호가 없는 경우를 합친 월드 4,867개를 읽었으며 각 사진의 첫 제안과 추가 세 파일을 실제로 내보냈다.
+
 ## 출처
 
 사진별 원작자, 원문, 사용 조건과 참조 번호는 [사진 목록](references/terrain.json)과 화면에 표시한다. LAVA-01은 [Gretar Skulason의 사진](https://commons.wikimedia.org/?curid=71656164)으로 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. SHORE-05는 [Hansueli Krapf의 사진](https://commons.wikimedia.org/?curid=6998989)으로 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), GLACIER-04는 [Syrio의 사진](https://commons.wikimedia.org/?curid=198296465)으로 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)이다. 위 세 화면에서는 사진을 뷰포트에 맞춰 일부만 표시했다. 축소판은 해당 사진에 붙은 조건을 따른다. [지형 표고의 가공과 면책 고지](../worlds/relief/NOTICE.txt), [표면 원본의 출처](../assets/tundra/NOTICE.txt), [엔진이 만든 구도와 PNG 해시](measurements/v0.2.0/finder/results.json)를 함께 보관한다.

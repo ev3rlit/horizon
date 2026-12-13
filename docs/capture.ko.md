@@ -67,16 +67,18 @@
 
 ## 배포한 앱과 두 번째 렌더링 환경에서 같은 장면 얻기
 
-Linux x64용 압축 파일을 별도 경로에 풀고 그 안의 앱을 실행했다. Studio와 독립 Player가 읽은 `app.asar`의 SHA-256은 모두 `2fb370dc18af…`였다. Studio에서 [사진으로 고른 지표색](measurements/v0.2.0/reference-photo.json)과 [조명 방향](measurements/v0.2.0/reference-light.json)을 저장하고 앱을 닫았다. 같은 JSON을 새 Player에서 열었다. 다시 별도 Chromium에서 `Runtime.capture`를 호출해 비교했다. 모두 `field` 시점의 0프레임이다.
+Linux x64용 압축 파일을 별도 경로에 풀고 그 안의 앱을 실행했다. Studio와 독립 Player가 읽은 `app.asar`의 SHA-256은 모두 `85999fbba955…`였다. Studio에서 [사진으로 고른 지표색](measurements/v0.2.0/reference-photo.json)과 [조명 방향](measurements/v0.2.0/reference-light.json)을 저장하고 앱을 닫았다. 같은 JSON을 새 Player에서 열었다. 다시 별도 Chromium에서 `Runtime.capture`를 호출해 비교했다. 모두 `field` 시점의 0프레임이다.
 
 | 월드 | JSON | 1,152×480 미리보기 | 2,592×1,080 기준 출력 |
 |---|---|---|---|
 | 비구름 아래 이끼밭 | `ba6bba27bb5e` | `1308679df900` | `fa78a9a79d46` |
-| 황새풀 습지 | `c5748948f862` | `3f28deb24a89` | `f2fa7bb08a23` |
+| 황새풀 습지 | `c5748948f862` | `9dac2320f524` | `f2fa7bb08a23` |
 | 구름 사이의 빛 | `6daf38a131db` | `49081ef2113d` | `2371d5029790` |
 | 같은 계곡의 측면광 | `bfc7d23048c1` | `5434d1fce2ae` | `1a5f31b0b568` |
 
 표의 값은 파일별 SHA-256 앞 12자리다. 각 행에서 [미리보기끼리](measurements/v0.2.0/field-reference.json), [기준 출력끼리](measurements/v0.2.0/reference-compare.json) 세 환경의 PNG가 바이트 단위로 일치했다. 기준 출력 직후 Chromium에서 복원한 미리보기의 채널별 최대 차이도 0이었다. [사진 실습](measurements/v0.2.0/photo-worlds.json)의 두 월드에서는 288, 576프레임까지 Studio와 Player에서 미리보기를 다시 얻었다. [빛을 바꾼 두 장](measurements/v0.2.0/light-desktop.json)을 합한 미리보기 8쌍의 차이도 모두 0이었다.
+
+[이전 패키지와 대조](measurements/v0.2.0/compared-field.json)할 때 황새풀 습지의 1,152×480 미리보기에서만 채널 차이가 최대 1이었다. 두 패키지의 기준 출력 네 장은 각각 똑같았다. 색 적용 전후의 최대 채널 차이로 만든 두 변화 지도도 다시 계산해 비교했다. 이끼밭과 습지 모두 지도 PNG의 해시와 4 이상 달라진 픽셀 수가 이전과 같았다.
 
 세 환경 모두 같은 Linux 가상 머신의 ANGLE SwiftShader WebGL 2를 사용했다. 이 실험은 창의 크기, 사진 패널과 저장 및 재개방이 결과에 영향을 주는지 확인한다. 다른 GPU와 운영체제에서 PNG 파일의 압축 방식과 색상 반올림까지 일치할 필요는 없다.
 
