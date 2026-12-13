@@ -1,0 +1,183 @@
+{
+  "version": "0.2.0",
+  "encoding": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "width": 1920,
+  "height": 800,
+  "fps": 24,
+  "count": 384,
+  "shots": [
+    {
+      "id": "03-krossa",
+      "first": 0,
+      "last": 95,
+      "start": [
+        -52,
+        5.85,
+        62
+      ],
+      "end": [
+        -44.137737509645056,
+        5.943428315841612,
+        57.10535408930523
+      ],
+      "seed": 3311,
+      "control": {
+        "frame": 24,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.15143153924844
+      },
+      "minSigma": 59.21180121119237,
+      "maxMeanStep": 0.34513098333503933,
+      "sequenceHash": "958e151be5d8790f2f932d686e81148dcfa8dc5aa6fdc6087489d5cb17eea475"
+    },
+    {
+      "id": "03-krossa",
+      "first": 420,
+      "last": 515,
+      "start": [
+        61.92326914983166,
+        48.11563552188552,
+        -69.2839330808081
+      ],
+      "end": [
+        230.78622742117835,
+        96.57759418670693,
+        -150.20895356438612
+      ],
+      "seed": 3311,
+      "control": {
+        "frame": 480,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.42395425166607
+      },
+      "minSigma": 46.17454556358989,
+      "maxMeanStep": 0.43076935000033245,
+      "sequenceHash": "bff57e14a91744860cf19a6ab3e6e8c22a4cb1219dc676c55390c2a793a5efb7"
+    },
+    {
+      "id": "04-stokksnes",
+      "first": 192,
+      "last": 287,
+      "start": [
+        1219,
+        4.57,
+        884
+      ],
+      "end": [
+        1224.3561197916667,
+        4.359417277520577,
+        862.6175170396091
+      ],
+      "seed": 845,
+      "control": {
+        "frame": 240,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 47.12409722961084
+      },
+      "minSigma": 44.14094690196642,
+      "maxMeanStep": 0.22543371666688472,
+      "sequenceHash": "98659bfa3779488c8328363d10e02d2ea7b6d68914150ffcbb6a4cb30a12c563"
+    },
+    {
+      "id": "05-landmannalaugar",
+      "first": 96,
+      "last": 191,
+      "start": [
+        907.2133333333334,
+        414.49351111111116,
+        -0.35644444444444334
+      ],
+      "end": [
+        902.2518112119824,
+        415.9718611603411,
+        5.27694664472415
+      ],
+      "seed": 77151,
+      "control": {
+        "frame": 156,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.44197214862088
+      },
+      "minSigma": 41.40595792662603,
+      "maxMeanStep": 0.2587866333332727,
+      "sequenceHash": "8ebb4f21d879129567850e6857edaa926c5feed6c19b8581ee09b44eafb1e6df"
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "stream": {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 800,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_primaries": "bt709",
+    "avg_frame_rate": "24/1",
+    "duration": "16.000000",
+    "nb_read_frames": "384"
+  },
+  "sha256": "f3e0e2aecd2282becf3ac9e3359ab4f01e1b729255327908e6507e671284f1c4"
+}
