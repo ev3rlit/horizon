@@ -4,6 +4,10 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 
 const data = JSON.parse(await readFile('docs/references/terrain.json', 'utf8'))
+const ranges = JSON.parse(await readFile('docs/references/ranges.json', 'utf8'))
+data.date = ranges.date
+data.groups.push(...ranges.groups)
+data.photos.push(...ranges.photos)
 const output = 'artifacts/terrain-atlas'
 const dir = join(output, 'photos')
 const flags = new Set(process.argv.slice(2))

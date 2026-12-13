@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Studio } from './controller'
 import { BookmarkPlus, ArrowLeftRight, Pipette, Info, Maximize2, Minimize2, X } from 'lucide-react'
-import catalog from '../../docs/references/terrain.json'
+import iceland from '../../docs/references/terrain.json'
+import ranges from '../../docs/references/ranges.json'
 import { ReferenceImage } from './ReferenceImage'
 import './guide.css'
 
@@ -12,6 +13,10 @@ const files = import.meta.glob<string>('../../assets/references/*.jpg', {
   query: '?url',
   import: 'default',
 })
+const catalog = {
+  groups: [...iceland.groups, ...ranges.groups],
+  photos: [...iceland.photos, ...ranges.photos],
+}
 const chapters = catalog.groups.map((group) => ({
   ...group,
   photos: catalog.photos

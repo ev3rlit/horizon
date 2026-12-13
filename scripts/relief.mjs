@@ -12,6 +12,19 @@ const selected = argv.filter((value) => value !== '--surround')
 assert.ok(selected.length <= 1, 'node scripts/relief.mjs [id] [--surround]')
 // Single tiles or a mosaic of adjacent squares with the same sampling.
 const tiles = {
+  skye: {
+    latitude: 57.625,
+    longitude: -6.276,
+    files: [
+      ['N57_00_W007_00', '4466605da43668147d88624d0362c10fc08e0951f6c9ce1752fdd911ec8f0257'],
+      ['N57_00_W006_00', '5ce5b051018fc0ad2c8db3e06a0e9814f691514e9154e75fb4e2a37684464b5e'],
+    ],
+  },
+  rum: {
+    latitude: 29.545,
+    longitude: 35.45,
+    files: [['N29_00_E035_00', '4841069acb5b240570a63d12eb69ebf39d779859be9e298711640df2b96b9c7a']],
+  },
   krossa: {
     latitude: 63.68,
     longitude: -19.5,
@@ -51,7 +64,7 @@ if (selected.length) assert.ok(Object.hasOwn(tiles, selected[0]), '표고 자료
 for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {
   if (selected.length && selected[0] !== site) continue
   const id = site + (wide ? '-surround' : '')
-  const sources = wide && site !== 'stokksnes' ? [...west, ...tiles.landmannalaugar.files] : files
+  const sources = wide && (site === 'landmannalaugar' || site === 'krossa') ? [...west, ...tiles.landmannalaugar.files] : files
   const paths = []
   for (const [key, expected] of sources) {
     const source = 'Copernicus_DSM_COG_10_' + key + '_DEM'

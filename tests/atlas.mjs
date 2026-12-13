@@ -19,6 +19,7 @@ try {
   })
   await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 })
   assert.deepEqual(errors, [])
+  assert.equal(await page.locator('nav [data-key]').count(), 17)
   const group = (key) => page.locator('nav [data-key="' + key + '"]').click()
   const current = page.locator('#grid figure')
   assert.equal(await current.count(), 12)
@@ -75,7 +76,7 @@ try {
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(requests, [])
-  console.log('PASS offline atlas · 156 JPEGs · 13 groups · compare, navigation, search and credits')
+  console.log('PASS offline atlas · 204 JPEGs · 17 groups · compare, navigation, search and credits')
 } finally {
   await browser.close()
 }

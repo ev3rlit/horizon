@@ -1,0 +1,822 @@
+{
+  "date": "2026-12-13",
+  "source": "Wikimedia Commons",
+  "width": 960,
+  "groups": [
+    {
+      "key": "moor",
+      "title": "구릉과 초지",
+      "observation": "초록은 같은 온도로 이어지지 않는다. 햇볕 드는 둔덕에서는 황록색 띠가 넓고 골의 습한 부분은 짙고 푸르다.",
+      "method": "완만한 면을 큰 색 덩어리로 잇는다. 경사가 급해지면 이끼와 풀 사이로 어두운 바위를 드러낸다."
+    },
+    {
+      "key": "crag",
+      "title": "고개와 바위 첨탑",
+      "observation": "낮은 고개 바로 위로 검은 봉우리가 나온다. 비구름이 내려오면 끝이 사라져도 골 안쪽의 밝기는 남는다.",
+      "method": "고개를 비스듬히 넘게 하고 옆 능선과 원경이 어긋나는 시점을 고른다. 구름 그림자를 수백 m 단위로 옮긴다."
+    },
+    {
+      "key": "wadi",
+      "title": "사막의 암벽",
+      "observation": "석양에는 빛을 받는 좁은 면에만 진한 주황빛이 남는다. 그늘진 암벽은 보랏빛이고 모래와 만나는 발치는 더 어둡다.",
+      "method": "태양을 낮게 두고 층리의 경사와 간격을 조절한다. 수직 골과 산 아래 퇴적물의 경계가 함께 보이는 자리를 잡는다."
+    },
+    {
+      "key": "windward",
+      "title": "바람과 퇴적",
+      "observation": "바람에 물결이 생긴 모래가 자갈 지대에 얇게 쌓인다. 바위 그림자 끝에서는 가느다란 물결도 높게 보인다.",
+      "method": "둔덕과 잔물결의 진행 방향을 맞춘다. 먼 곳에서는 화면의 한 화소보다 좁은 물결의 명암을 줄인다."
+    }
+  ],
+  "photos": [
+    {
+      "serial": "moor-01",
+      "id": 42996287,
+      "title": "Quiraing, Isle of Skye, Scotland - Diliff.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Quiraing,_Isle_of_Skye,_Scotland_-_Diliff.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Quiraing%2C_Isle_of_Skye%2C_Scotland_-_Diliff.jpg/960px-Quiraing%2C_Isle_of_Skye%2C_Scotland_-_Diliff.jpg",
+      "author": "Diliff",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        6976,
+        3444
+      ],
+      "attribution": "© David Iliff. License: CC BY-SA 3.0",
+      "bytes": 136693,
+      "sha256": "a1a14fbd4388d2d2ff5dd4a8a0af3fde5d9b903009081be76c15f227bbf65de7"
+    },
+    {
+      "serial": "moor-02",
+      "id": 42803168,
+      "title": "South over the Quiraing, Isle of Skye - 2.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:South_over_the_Quiraing,_Isle_of_Skye_-_2.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/South_over_the_Quiraing%2C_Isle_of_Skye_-_2.jpg/960px-South_over_the_Quiraing%2C_Isle_of_Skye_-_2.jpg",
+      "author": "Colin",
+      "attribution": "© User:Colin / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        6000,
+        3000
+      ],
+      "bytes": 154296,
+      "sha256": "c4424013aa9c3154c977e7c59c6f43dba221a1b35a064e9344b8a22a2231d860"
+    },
+    {
+      "serial": "moor-03",
+      "id": 19312325,
+      "title": "Storr.JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Storr.JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Storr.JPG/960px-Storr.JPG",
+      "author": "Julian Nyča",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        2910,
+        1940
+      ],
+      "bytes": 73031,
+      "sha256": "7584b464469223ba89bad54c6bf252b5594ad2fd3154e545b67e6973604ecbf2"
+    },
+    {
+      "serial": "moor-04",
+      "id": 42809871,
+      "title": "North over the Quiraing, Isle of Skye.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:North_over_the_Quiraing,_Isle_of_Skye.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/North_over_the_Quiraing%2C_Isle_of_Skye.jpg/960px-North_over_the_Quiraing%2C_Isle_of_Skye.jpg",
+      "author": "Colin",
+      "attribution": "© User:Colin / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        4800,
+        3200
+      ],
+      "bytes": 187338,
+      "sha256": "3ea2642fee69652bf772115e97f40ca0cb49758767deb42c3b5b3c0bfaa3cc05"
+    },
+    {
+      "serial": "moor-05",
+      "id": 42802410,
+      "title": "South over the Quiraing, Isle of Skye.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:South_over_the_Quiraing,_Isle_of_Skye.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/South_over_the_Quiraing%2C_Isle_of_Skye.jpg/960px-South_over_the_Quiraing%2C_Isle_of_Skye.jpg",
+      "author": "Colin",
+      "attribution": "© User:Colin / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        6000,
+        3375
+      ],
+      "bytes": 155901,
+      "sha256": "cfea5539f235726e11be987ab4af06724aab73dbf20086c9b15a380cff01b520"
+    },
+    {
+      "serial": "moor-06",
+      "id": 149685774,
+      "title": "The Quiraing, Isle of Skye, Scotland - 53719571489.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Quiraing,_Isle_of_Skye,_Scotland_-_53719571489.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53719571489.jpg/960px-The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53719571489.jpg",
+      "author": "rboed*",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        7864,
+        5200
+      ],
+      "attribution": "https://www.flickr.com/photos/92082510@N04/53719571489/",
+      "bytes": 195654,
+      "sha256": "d7576c36f294d1a3ee4aee7aa7ccd198c8ad311fe6a9b802a70006d38ce22d90"
+    },
+    {
+      "serial": "moor-07",
+      "id": 149685765,
+      "title": "The Quiraing, Isle of Skye, Scotland.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Quiraing,_Isle_of_Skye,_Scotland.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/The_Quiraing%2C_Isle_of_Skye%2C_Scotland.jpg/960px-The_Quiraing%2C_Isle_of_Skye%2C_Scotland.jpg",
+      "author": "rboed*",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        7864,
+        5200
+      ],
+      "attribution": "https://www.flickr.com/photos/92082510@N04/53716778601/",
+      "bytes": 209654,
+      "sha256": "3eb63eaa668bde201e92cce08e58336fc6d701f1e72c201e8069150e59f087a3"
+    },
+    {
+      "serial": "moor-08",
+      "id": 149685779,
+      "title": "The Quiraing, Isle of Skye, Scotland - 53727735228.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Quiraing,_Isle_of_Skye,_Scotland_-_53727735228.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53727735228.jpg/960px-The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53727735228.jpg",
+      "author": "rboed*",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        7864,
+        5200
+      ],
+      "attribution": "https://www.flickr.com/photos/92082510@N04/53727735228/",
+      "bytes": 206628,
+      "sha256": "61441e71199da582ec829eaa56e32f50c733be13d3074fd2e128052787c7499e"
+    },
+    {
+      "serial": "moor-09",
+      "id": 36547993,
+      "title": "Quiraing Skye Isle.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Quiraing_Skye_Isle.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Quiraing_Skye_Isle.jpg/960px-Quiraing_Skye_Isle.jpg",
+      "author": "Guillaume.R-B.",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        5184,
+        3456
+      ],
+      "bytes": 122661,
+      "sha256": "1c3a7e39673080694178af50aadc86e1e875066b4930b6cb14c647ed78deba6d"
+    },
+    {
+      "serial": "moor-10",
+      "id": 21907542,
+      "title": "Dun Mor in Quiraing area from Skye trail in summer 2012.JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Dun_Mor_in_Quiraing_area_from_Skye_trail_in_summer_2012.JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Dun_Mor_in_Quiraing_area_from_Skye_trail_in_summer_2012.JPG/960px-Dun_Mor_in_Quiraing_area_from_Skye_trail_in_summer_2012.JPG",
+      "author": "Chmee2",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        4752,
+        3168
+      ],
+      "bytes": 140893,
+      "sha256": "095ade4c8dcf44dfe4215edd71af5ff82df6a131f33aa51a86a2bdf961732594"
+    },
+    {
+      "serial": "moor-11",
+      "id": 196976583,
+      "title": "Quiraing, Isle of Skye, Scotland.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Quiraing,_Isle_of_Skye,_Scotland.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Quiraing%2C_Isle_of_Skye%2C_Scotland.jpg/960px-Quiraing%2C_Isle_of_Skye%2C_Scotland.jpg",
+      "author": "Squirrel1113",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "size": [
+        5423,
+        3745
+      ],
+      "bytes": 126995,
+      "sha256": "c2ac2e25c65b071917b3558313315f0e1138b260833ef54628725b110d6dcc46"
+    },
+    {
+      "serial": "moor-12",
+      "id": 178280347,
+      "title": "View south from the Quiraing Path - geograph.org.uk - 8168311.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:View_south_from_the_Quiraing_Path_-_geograph.org.uk_-_8168311.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/View_south_from_the_Quiraing_Path_-_geograph.org.uk_-_8168311.jpg/960px-View_south_from_the_Quiraing_Path_-_geograph.org.uk_-_8168311.jpg",
+      "author": "Julian Paren",
+      "attribution": "View south from the Quiraing Path by Julian Paren",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        1600,
+        1052
+      ],
+      "bytes": 259207,
+      "sha256": "e329ac46368c551ce29f76e579d76044487d92060f59f9cec718ee7db977f951"
+    },
+    {
+      "serial": "crag-01",
+      "id": 171088409,
+      "title": "The Storr on Foggy Day.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Storr_on_Foggy_Day.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/The_Storr_on_Foggy_Day.jpg/960px-The_Storr_on_Foggy_Day.jpg",
+      "author": "AyaanAhmed4Real",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        6000,
+        3376
+      ],
+      "bytes": 21160,
+      "sha256": "2d3067dc6463f5bcaa49eac707261b3f238a15855d7306747fbb4f32cceb0b25"
+    },
+    {
+      "serial": "crag-02",
+      "id": 104793369,
+      "title": "On the north ridge of the Storr (geograph 6796474).jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:On_the_north_ridge_of_the_Storr_(geograph_6796474).jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/On_the_north_ridge_of_the_Storr_%28geograph_6796474%29.jpg/960px-On_the_north_ridge_of_the_Storr_%28geograph_6796474%29.jpg",
+      "author": "John Allan",
+      "attribution": "John Allan",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        1024,
+        768
+      ],
+      "bytes": 174794,
+      "sha256": "20fa89b859731e1b1e4431994b26c7493df5140a120a6a93bd278f41fc899d64"
+    },
+    {
+      "serial": "crag-03",
+      "id": 149685780,
+      "title": "The Quiraing, Isle of Skye, Scotland - 53727879109.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Quiraing,_Isle_of_Skye,_Scotland_-_53727879109.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53727879109.jpg/960px-The_Quiraing%2C_Isle_of_Skye%2C_Scotland_-_53727879109.jpg",
+      "author": "rboed*",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        7043,
+        4657
+      ],
+      "attribution": "https://www.flickr.com/photos/92082510@N04/53727879109/",
+      "bytes": 237637,
+      "sha256": "ba5fa0eed0fe9f6f834b735b54960bfadfaf620d56e9a5e43c313464794553ee"
+    },
+    {
+      "serial": "crag-04",
+      "id": 130285784,
+      "title": "The Old Man of Storr Luftbild.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Old_Man_of_Storr_Luftbild.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/The_Old_Man_of_Storr_Luftbild.jpg/960px-The_Old_Man_of_Storr_Luftbild.jpg",
+      "author": "KzS-Poseidon",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        5464,
+        3640
+      ],
+      "bytes": 201075,
+      "sha256": "637d32eeb81d6552687e94f3ee15cc53396598e511cde68ff333a86b23bb62ab"
+    },
+    {
+      "serial": "crag-05",
+      "id": 121760355,
+      "title": "Old Man of Storr 2022.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Old_Man_of_Storr_2022.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Old_Man_of_Storr_2022.jpg/960px-Old_Man_of_Storr_2022.jpg",
+      "author": "Lavoie360",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        4000,
+        3000
+      ],
+      "bytes": 186249,
+      "sha256": "d370238527935303be3578b21a6a95444b390e17af1f027e5266f68c4d42b044"
+    },
+    {
+      "serial": "crag-06",
+      "id": 73793468,
+      "title": "Old Man Of Storr (148017623).jpeg",
+      "file": "https://commons.wikimedia.org/wiki/File:Old_Man_Of_Storr_(148017623).jpeg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Old_Man_Of_Storr_%28148017623%29.jpeg/960px-Old_Man_Of_Storr_%28148017623%29.jpeg",
+      "author": "Doris Feigl",
+      "license": "CC BY 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+      "size": [
+        2048,
+        1364
+      ],
+      "bytes": 229203,
+      "sha256": "a783f9613ce0016d9c38fd2c26f15b44637ba9bf3fbe9c9ada23a432a3782425"
+    },
+    {
+      "serial": "crag-07",
+      "id": 21907854,
+      "title": "Skye trail in Quiraing area in summer 2012 (4).JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Skye_trail_in_Quiraing_area_in_summer_2012_(4).JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Skye_trail_in_Quiraing_area_in_summer_2012_%284%29.JPG/960px-Skye_trail_in_Quiraing_area_in_summer_2012_%284%29.JPG",
+      "author": "Chmee2",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        4752,
+        3168
+      ],
+      "bytes": 203752,
+      "sha256": "a037d703b85187fcfb520d53fd53a5422dbb571169283b2f41d5e4fbaf20e655"
+    },
+    {
+      "serial": "crag-08",
+      "id": 30789504,
+      "title": "Old Man Of Storr (8016358270).jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Old_Man_Of_Storr_(8016358270).jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Old_Man_Of_Storr_%288016358270%29.jpg/960px-Old_Man_Of_Storr_%288016358270%29.jpg",
+      "author": "Paul Lucas from Leicestershire, UK",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        4752,
+        3168
+      ],
+      "bytes": 111910,
+      "sha256": "a2501c013cc9c2e759e8f6530df8083f1c8b049a583b5b349666ff65d4922a80"
+    },
+    {
+      "serial": "crag-09",
+      "id": 21907777,
+      "title": "Quiraing in Skye island in summer 2012 (1).JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Quiraing_in_Skye_island_in_summer_2012_(1).JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Quiraing_in_Skye_island_in_summer_2012_%281%29.JPG/960px-Quiraing_in_Skye_island_in_summer_2012_%281%29.JPG",
+      "author": "Chmee2",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        4627,
+        3085
+      ],
+      "bytes": 154326,
+      "sha256": "a238e5abc96f5ce218a1b92bac46b5e8fdc0c89c6bec84d7bd488686b7aea442"
+    },
+    {
+      "serial": "crag-10",
+      "id": 21907811,
+      "title": "Quiraing in Skye island in summer 2012 (5).JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Quiraing_in_Skye_island_in_summer_2012_(5).JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Quiraing_in_Skye_island_in_summer_2012_%285%29.JPG/960px-Quiraing_in_Skye_island_in_summer_2012_%285%29.JPG",
+      "author": "Chmee2",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        4752,
+        3168
+      ],
+      "bytes": 149983,
+      "sha256": "3f37ed763d7e659fd2653ef7dacc6e3c358895d35c99b762c8ea4ad7fdf57a13"
+    },
+    {
+      "serial": "crag-11",
+      "id": 198496514,
+      "title": "Calluna vulgaris Múlagljúfur 02.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Calluna_vulgaris_M%C3%BAlaglj%C3%BAfur_02.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Calluna_vulgaris_M%C3%BAlaglj%C3%BAfur_02.jpg/960px-Calluna_vulgaris_M%C3%BAlaglj%C3%BAfur_02.jpg",
+      "author": "Syrio",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        6000,
+        4000
+      ],
+      "bytes": 260293,
+      "sha256": "9e713fb9c1b4ee4e9defdfebbe9808651412eab16f3ea107b9037c769e7ca303"
+    },
+    {
+      "serial": "crag-12",
+      "id": 126298296,
+      "title": "Hiking Quiraing.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Hiking_Quiraing.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Hiking_Quiraing.jpg/960px-Hiking_Quiraing.jpg",
+      "author": "miketnorton",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        4368,
+        2912
+      ],
+      "attribution": "https://www.flickr.com/photos/49665685@N06/31673371866/",
+      "bytes": 123882,
+      "sha256": "4f4d4dadaf839770bec994f19ffd5576c476e84e9b69b0f7b2b68c92d89cbde7"
+    },
+    {
+      "serial": "wadi-01",
+      "id": 94970403,
+      "title": "Wadi Rum at Sunset.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_at_Sunset.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Wadi_Rum_at_Sunset.jpg/960px-Wadi_Rum_at_Sunset.jpg",
+      "author": "Dos332",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        4032,
+        3024
+      ],
+      "bytes": 138336,
+      "sha256": "b029679b32c2f051a5475a18a98ff32c191a359128a535083961e57847397b16"
+    },
+    {
+      "serial": "wadi-02",
+      "id": 40405022,
+      "title": "Mountain in Wadi Rum, Jordan.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Mountain_in_Wadi_Rum,_Jordan.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Mountain_in_Wadi_Rum%2C_Jordan.jpg/960px-Mountain_in_Wadi_Rum%2C_Jordan.jpg",
+      "author": "Daniel Case",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3664,
+        2436
+      ],
+      "bytes": 159280,
+      "sha256": "e408d60dcee82632b8c1bc9e368938e0a7f34b70c4315d5a0f8aa08a213d5115"
+    },
+    {
+      "serial": "wadi-03",
+      "id": 125695737,
+      "title": "Sunset in Wadi Rum.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Sunset_in_Wadi_Rum.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Sunset_in_Wadi_Rum.jpg/960px-Sunset_in_Wadi_Rum.jpg",
+      "author": "Trldp",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        4000,
+        3000
+      ],
+      "bytes": 65940,
+      "sha256": "0de8f123566c9474e687b21413eaead026c9affa68c4c8cf9e0575025514d3c5"
+    },
+    {
+      "serial": "wadi-04",
+      "id": 10718507,
+      "title": "Wadi Rum 02.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_02.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Wadi_Rum_02.jpg/960px-Wadi_Rum_02.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3456,
+        2592
+      ],
+      "bytes": 224803,
+      "sha256": "26fd6505a63deaf8a146ec145f92c7d9ea538be8356b3176f95d9d82e1e9ac64"
+    },
+    {
+      "serial": "wadi-05",
+      "id": 143851728,
+      "title": "Wadi Rum at sunset5.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_at_sunset5.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Wadi_Rum_at_sunset5.jpg/960px-Wadi_Rum_at_sunset5.jpg",
+      "author": "Uwe Brodrecht",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        4928,
+        3264
+      ],
+      "attribution": "https://www.flickr.com/photos/uwebrodrecht/26166338935/",
+      "bytes": 74592,
+      "sha256": "5f7d37a21e71713a6f8d2f83e9c7f21d4beff713be0701cdbc969a85d7140a3a"
+    },
+    {
+      "serial": "wadi-06",
+      "id": 41949736,
+      "title": "View across Wadi Rum valley.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:View_across_Wadi_Rum_valley.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/View_across_Wadi_Rum_valley.jpg/960px-View_across_Wadi_Rum_valley.jpg",
+      "author": "Daniel Case",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3664,
+        2320
+      ],
+      "bytes": 178579,
+      "sha256": "07ef1905fddce71fa0f013bc4d963a2fce45c52fdca5a0681ef5e24a146aa776"
+    },
+    {
+      "serial": "wadi-07",
+      "id": 97168374,
+      "title": "Jebel Rum (The Seven Pillars of Wisdom), Wadi Rum.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Jebel_Rum_(The_Seven_Pillars_of_Wisdom),_Wadi_Rum.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Jebel_Rum_%28The_Seven_Pillars_of_Wisdom%29%2C_Wadi_Rum.jpg/960px-Jebel_Rum_%28The_Seven_Pillars_of_Wisdom%29%2C_Wadi_Rum.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2098,
+        1116
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261677272/",
+      "bytes": 177660,
+      "sha256": "57490a6743f76b127ccb22c46ef27d380f565f7fee2106dc7dda405c580349f1"
+    },
+    {
+      "serial": "wadi-08",
+      "id": 97168463,
+      "title": "Jebel Qatar, Wadi Rum - 2261775652.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Jebel_Qatar,_Wadi_Rum_-_2261775652.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Jebel_Qatar%2C_Wadi_Rum_-_2261775652.jpg/960px-Jebel_Qatar%2C_Wadi_Rum_-_2261775652.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2256,
+        1496
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261775652/",
+      "bytes": 254113,
+      "sha256": "670ccfd0d244b85800f7260430f9e9248072d2be082877fa038836eb190e3e7e"
+    },
+    {
+      "serial": "wadi-09",
+      "id": 97168408,
+      "title": "Jebel Qatar, Wadi Rum - 2261749662.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Jebel_Qatar,_Wadi_Rum_-_2261749662.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Jebel_Qatar%2C_Wadi_Rum_-_2261749662.jpg/960px-Jebel_Qatar%2C_Wadi_Rum_-_2261749662.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2256,
+        1496
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261749662/",
+      "bytes": 199744,
+      "sha256": "b7b0409e1039c8fe94fc0e121a806b35661d233c2488ad77bbec984623563f92"
+    },
+    {
+      "serial": "wadi-10",
+      "id": 8633804,
+      "title": "Wadi Rum BW 26.JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_BW_26.JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Wadi_Rum_BW_26.JPG/960px-Wadi_Rum_BW_26.JPG",
+      "author": "Berthold Werner",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3896,
+        2616
+      ],
+      "bytes": 158077,
+      "sha256": "997437988627dfbcb23abbf5d622e2fbfb2f162eed1672a92b153fe6da12e6da"
+    },
+    {
+      "serial": "wadi-11",
+      "id": 31947630,
+      "title": "Wadi Rum (12463439175).jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_(12463439175).jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Wadi_Rum_%2812463439175%29.jpg/960px-Wadi_Rum_%2812463439175%29.jpg",
+      "author": "Jorge Láscar from Australia",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        4288,
+        2848
+      ],
+      "bytes": 60010,
+      "sha256": "c0bbffeec47d0b8bc64d7060e5332231539ea5ec3b4038d9f79b7073730e362f"
+    },
+    {
+      "serial": "wadi-12",
+      "id": 115200838,
+      "title": "Most of these mountains are from sandstone and granite (48978801746).jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Most_of_these_mountains_are_from_sandstone_and_granite_(48978801746).jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Most_of_these_mountains_are_from_sandstone_and_granite_%2848978801746%29.jpg/960px-Most_of_these_mountains_are_from_sandstone_and_granite_%2848978801746%29.jpg",
+      "author": "Honza Soukup from Czech Republic",
+      "license": "CC BY 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+      "size": [
+        6036,
+        4020
+      ],
+      "bytes": 135389,
+      "sha256": "4f27f9e7cf49a125f2bd164981c25b0baabfa8f9fe07081457eb387ce42e2ca8"
+    },
+    {
+      "serial": "windward-01",
+      "id": 35608461,
+      "title": "Wadi Rum sand dunes.JPG",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_sand_dunes.JPG",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Wadi_Rum_sand_dunes.JPG/960px-Wadi_Rum_sand_dunes.JPG",
+      "author": "Mzgoul",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        2496,
+        1664
+      ],
+      "bytes": 124225,
+      "sha256": "dfff7e54b1d24bb1794698c7d8fc00724ea07fe138b42b8842ed40fe29e33f11"
+    },
+    {
+      "serial": "windward-02",
+      "id": 92090926,
+      "title": "Wadi Rum, Jordan, Mountains.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum,_Jordan,_Mountains.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Wadi_Rum%2C_Jordan%2C_Mountains.jpg/960px-Wadi_Rum%2C_Jordan%2C_Mountains.jpg",
+      "author": "Vyacheslav Argenberg",
+      "attribution": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "size": [
+        3072,
+        2048
+      ],
+      "bytes": 184512,
+      "sha256": "78b81c4f80ceb1f3da1321d12d6726db6a422b51f2e731943cb08d868c52276a"
+    },
+    {
+      "serial": "windward-03",
+      "id": 47724487,
+      "title": "Wadi Rum-Sable craquelé (1).jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum-Sable_craquel%C3%A9_(1).jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Wadi_Rum-Sable_craquel%C3%A9_%281%29.jpg/960px-Wadi_Rum-Sable_craquel%C3%A9_%281%29.jpg",
+      "author": "Ji-Elle",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        4320,
+        3240
+      ],
+      "bytes": 291759,
+      "sha256": "386595480c7263f9c67a667c9650bf1d357a12c2d42128431b777a69d8184836"
+    },
+    {
+      "serial": "windward-04",
+      "id": 83484021,
+      "title": "Jordan, Wadi Rum Desert, Khor al Ajram 2.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Jordan,_Wadi_Rum_Desert,_Khor_al_Ajram_2.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jordan%2C_Wadi_Rum_Desert%2C_Khor_al_Ajram_2.jpg/960px-Jordan%2C_Wadi_Rum_Desert%2C_Khor_al_Ajram_2.jpg",
+      "author": "Vyacheslav Argenberg",
+      "attribution": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "size": [
+        3072,
+        2048
+      ],
+      "bytes": 193723,
+      "sha256": "e63dd36f3e6eeedf1bf8c6d7f049395701521f79b493e0a6ea53bfef301b4acf"
+    },
+    {
+      "serial": "windward-05",
+      "id": 97168445,
+      "title": "Jebel Khazali, Wadi Rum.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Jebel_Khazali,_Wadi_Rum.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Jebel_Khazali%2C_Wadi_Rum.jpg/960px-Jebel_Khazali%2C_Wadi_Rum.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2256,
+        1496
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261038793/",
+      "bytes": 248683,
+      "sha256": "334188c524adf54de87bfa674951b8028b68efa714ca3e7929ac7e830f4435b8"
+    },
+    {
+      "serial": "windward-06",
+      "id": 97168426,
+      "title": "The Seven Pillars of Wisdom, Wadi Rum - 2261793626.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:The_Seven_Pillars_of_Wisdom,_Wadi_Rum_-_2261793626.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/The_Seven_Pillars_of_Wisdom%2C_Wadi_Rum_-_2261793626.jpg/960px-The_Seven_Pillars_of_Wisdom%2C_Wadi_Rum_-_2261793626.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2168,
+        1120
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261793626/",
+      "bytes": 153387,
+      "sha256": "a69435bcc31c6968bac5e2e981f4f744ae35a43db78bb96933ca4fae4363f569"
+    },
+    {
+      "serial": "windward-07",
+      "id": 83486171,
+      "title": "Wadi Rum Dry Desert, Jordan.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_Dry_Desert,_Jordan.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Wadi_Rum_Dry_Desert%2C_Jordan.jpg/960px-Wadi_Rum_Dry_Desert%2C_Jordan.jpg",
+      "author": "Vyacheslav Argenberg",
+      "attribution": "© Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "size": [
+        3072,
+        2048
+      ],
+      "bytes": 222775,
+      "sha256": "1920a0ba80ad4fc705905576f2883dc5bcf52adea02aa4004af9fd5b601eb647"
+    },
+    {
+      "serial": "windward-08",
+      "id": 97168379,
+      "title": "Wadi Rum - 2261824000.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_-_2261824000.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Wadi_Rum_-_2261824000.jpg/960px-Wadi_Rum_-_2261824000.jpg",
+      "author": "twiga-swala",
+      "license": "CC BY-SA 2.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "size": [
+        2256,
+        1496
+      ],
+      "attribution": "https://www.flickr.com/photos/21013862@N08/2261824000/",
+      "bytes": 176391,
+      "sha256": "c153a02584da74197f46cd55d51a221841528bb9a2813238a8282fd8a08e4a05"
+    },
+    {
+      "serial": "windward-09",
+      "id": 131727360,
+      "title": "Sossusvlei (2006) 20.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Sossusvlei_(2006)_20.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Sossusvlei_%282006%29_20.jpg/960px-Sossusvlei_%282006%29_20.jpg",
+      "author": "LBM1948",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        1054,
+        705
+      ],
+      "bytes": 297907,
+      "sha256": "6fcfb0e5e9509e1c8bfa8449aa96c505b26a80038f813b558d69a8f16bc37d19"
+    },
+    {
+      "serial": "windward-10",
+      "id": 131727356,
+      "title": "Sossusvlei (2006) 19.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Sossusvlei_(2006)_19.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sossusvlei_%282006%29_19.jpg/960px-Sossusvlei_%282006%29_19.jpg",
+      "author": "LBM1948",
+      "license": "CC BY-SA 4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "size": [
+        1052,
+        684
+      ],
+      "bytes": 301274,
+      "sha256": "1984c1d0c963cd5c7e1a5deb9d41997511ba457896ab0ba771d237b1ead4afd6"
+    },
+    {
+      "serial": "windward-11",
+      "id": 40537137,
+      "title": "Desert landscape in Wadi Rum.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Desert_landscape_in_Wadi_Rum.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Desert_landscape_in_Wadi_Rum.jpg/960px-Desert_landscape_in_Wadi_Rum.jpg",
+      "author": "Daniel Case",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3500,
+        2748
+      ],
+      "bytes": 199707,
+      "sha256": "5fe3453d7f2a5152f55cb632f65166dd47775fe94f1984a87b2aa9510014465f"
+    },
+    {
+      "serial": "windward-12",
+      "id": 41057201,
+      "title": "Cliffs overlooking Rum Valley, Jordan.jpg",
+      "file": "https://commons.wikimedia.org/wiki/File:Cliffs_overlooking_Rum_Valley,_Jordan.jpg",
+      "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Cliffs_overlooking_Rum_Valley%2C_Jordan.jpg/960px-Cliffs_overlooking_Rum_Valley%2C_Jordan.jpg",
+      "author": "Daniel Case",
+      "license": "CC BY-SA 3.0",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "size": [
+        3664,
+        2748
+      ],
+      "bytes": 193256,
+      "sha256": "2a40c886b43b74abc9e23ace72557d4287106374136cb168334f7d3263f4843e"
+    }
+  ]
+}
