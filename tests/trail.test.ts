@@ -5,6 +5,7 @@ import {
   trailField,
   trailLine,
   heightAt,
+  heightSampler,
   terrainMesh,
   plant,
   scatter,
@@ -88,6 +89,8 @@ test('Trail size limits, non-degenerate edges and bounded weathering are validat
   const e = w.terrain.elevation!
   for (const bad of [
     { depth: -0.1 },
+    { gradeLimit: 0 },
+    { gradeLimit: 61 },
     { width: 0.02 },
     { points: [[0, 0]] },
     {
@@ -181,4 +184,63 @@ test('Inland sand is relative to grade and wind, independent of the coastal elev
   const far = heightAt(w, 57.25, 15, 120, flat)
   e.dunes.height = 0
   assert.equal(heightAt(w, 57.25, 15, 120, flat), far)
+})
+test('A two-pass grade profile limits the centre line, with finite earthworks and intact shoulders', () => {
+  const section: Trail = {
+    points: [
+      [0, 0],
+      [16, 0],
+      [33, 0],
+    ],
+    width: 4,
+    depth: 0.18,
+    gradeLimit: 16,
+  }
+  let samples = 0
+  const bed = (x: number) => 13 + 1.04 * Math.sin(x * 1.35)
+  const field = trailField(section, (x) => {
+    samples++
+    return bed(x)
+  })
+  const steps = samples
+  const output = (x: number, z = 0, spacing = 0.5) => field.shape(x, z, spacing, bed(x))
+  for (let i = 1; i <= 330; i++) {
+    const x = i / 10
+    assert.ok(Math.abs(output(x) - output(x - 0.1)) <= 0.01600001)
+    assert.equal(output(x, 8), bed(x))
+    assert.equal(output(x, 0, 10), bed(x))
+    assert.equal(output(x, 0.25), output(x))
+  }
+  assert.equal(samples, steps)
+  assert.ok(steps <= 8193)
+  const hill = (x: number) => x * 25
+  const extreme = trailField(section, hill)
+  for (const x of [0, 5, 13, 33]) {
+    assert.ok(Math.abs(extreme.shape(x, 0, 0.4, hill(x)) - hill(x)) <= section.width)
+  }
+  assert.equal(trailField({ ...section, gradeLimit: undefined }, bed).shape(2, 0, 0.4, 7), 7)
+})
+
+test('Compiled and direct samplers agree. A grade-only edit reuses the trail texture.', () => {
+  const w = plain()
+  const original = materialKey(w)
+  const initial = geometryKeys(w)
+  w.terrain.elevation!.trail!.gradeLimit = 21
+  assert.deepEqual(parseWorld(serializeWorld(w)), w)
+  const sample = heightSampler(w, flat)
+  assert.equal(original, materialKey(w))
+  assert.notEqual(geometryKeys(w).terrain, initial.terrain)
+  for (const [x, z] of [
+    [0, 0],
+    [1.3, 1.7],
+    [2.5, -13],
+    [50, 1500],
+  ]) {
+    assert.equal(sample(x, z, 0.63), heightAt(w, x, z, 0.63, flat))
+  }
+  assert.throws(() => heightSampler(w))
+  assert.throws(() => heightSampler(w, { ...flat, id: 'x' }))
+  const direct = heightSampler(w, flat)
+  delete w.terrain.elevation!.trail
+  assert.equal(direct(360, 450, 1), heightSampler(w, flat)(360, 450, 1))
 })

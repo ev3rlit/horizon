@@ -206,3 +206,56 @@
     width: min(306px, calc(100% - 40px));
   }
 }
+.trail-tool {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  font-size: 12px;
+  color: #ffcc85;
+}
+.trail-row,
+.trail-head {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.trail-row button {
+  flex: 1;
+  white-space: nowrap;
+}
+.trail-head {
+  justify-content: space-between;
+}
+.trail-head output {
+  font: 11px var(--mono);
+  color: #e8edf4;
+}
+.trail-tool input {
+  width: 100%;
+  accent-color: #ffbc68;
+  cursor: pointer;
+}
+.trail-tool button {
+  height: 26px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  padding: 0 6px;
+}
+.trail-tool button:hover:not(:disabled),
+.trail-tool button[aria-pressed='true'] {
+  background: #ffbb8133;
+  color: #ffddae;
+}
+.trail-tool summary {
+  cursor: pointer;
+  color: #b9c6ce;
+}
+.trail-tool select {
+  margin: 6px 0;
+  width: 100%;
+}
+.trail-tool p {
+  margin-bottom: 0;
+}

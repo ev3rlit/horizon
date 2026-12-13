@@ -1,3 +1,4 @@
+import { trailGuide } from './walk.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
@@ -230,6 +231,16 @@ export class Runtime {
       this.setFly(true)
       this.manual!.follow(this.currentSurface.floor, clearance)
     } else this.manual?.follow()
+    return true
+  }
+  placeOnTrail(metres: number, reverse = false, clearance = 1.7) {
+    const path = this.world?.terrain.elevation?.trail
+    if (!path || !this.currentSurface || this.closed) return false
+    const pose = trailGuide(path).pose(metres, this.currentSurface.floor, { reverse, height: clearance })
+    const camera = new FlyCamera(pose)
+    camera.follow(this.currentSurface.floor, clearance)
+    this.clock.playing = false
+    this.manual = camera
     return true
   }
   placeCamera(x: number, z: number, clearance = 1.7) {

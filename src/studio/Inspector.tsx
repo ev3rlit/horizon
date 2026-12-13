@@ -662,6 +662,63 @@ function Generation({ s }: { s: Studio }) {
             }
           />
         )}
+        {w.terrain.elevation?.biome && (
+          <>
+            <label className="slider">
+              근경 들풀
+              <input
+                type="checkbox"
+                aria-label="근경 들풀"
+                checked={!!w.groundCover}
+                onChange={(e) => {
+                  const active = e.target.checked
+                  s.change((doc) => {
+                    if (active)
+                      doc.groundCover = {
+                        height: 0.28,
+                        density: doc.terrain.elevation?.biome === 'sandstone' ? 0.15 : 15,
+                      }
+                    else delete doc.groundCover
+                  })
+                }}
+              />
+            </label>
+            {w.groundCover && (
+              <>
+                <Numeric
+                  name="근경 밀도"
+                  unit="포기/m²"
+                  value={w.groundCover.density}
+                  range={limits.tuftDensity}
+                  set={(v) =>
+                    s.change(
+                      (doc) => {
+                        doc.groundCover!.density = v
+                      },
+                      'groundCover.density',
+                      true,
+                    )
+                  }
+                />
+                <Numeric
+                  name="근경 높이"
+                  unit="m"
+                  value={w.groundCover.height}
+                  range={limits.coverHeight}
+                  set={(v) =>
+                    s.change(
+                      (doc) => {
+                        doc.groundCover!.height = v
+                      },
+                      'groundCover.height',
+                      true,
+                    )
+                  }
+                />
+              </>
+            )}
+          </>
+        )}
         {w.terrain.elevation && (
           <Numeric
             name="암벽 절리"
@@ -697,6 +754,42 @@ function Generation({ s }: { s: Studio }) {
               }
             />
           ))}
+        {w.terrain.elevation?.trail && (
+          <>
+            <label className="slider">
+              <span>길 경사 완화</span>
+              <input
+                type="checkbox"
+                checked={w.terrain.elevation.trail.gradeLimit !== undefined}
+                onChange={(event) => {
+                  const active = event.currentTarget.checked
+                  s.change((doc) => {
+                    const line = doc.terrain.elevation!.trail!
+                    if (active) line.gradeLimit = 24
+                    else delete line.gradeLimit
+                  })
+                }}
+              />
+            </label>
+            {w.terrain.elevation.trail.gradeLimit !== undefined && (
+              <Numeric
+                name="목표 경사"
+                unit="%"
+                value={w.terrain.elevation.trail.gradeLimit}
+                range={limits.trailGrade}
+                set={(v) =>
+                  s.change(
+                    (doc) => {
+                      doc.terrain.elevation!.trail!.gradeLimit = v
+                    },
+                    'terrain.elevation.trail.gradeLimit',
+                    true,
+                  )
+                }
+              />
+            )}
+          </>
+        )}
         {w.terrain.elevation?.dunes && (
           <Numeric
             name="사구 높이"

@@ -4,7 +4,7 @@ import {
   cameraAt,
   clamp,
   decodeElevation,
-  heightAt,
+  heightSampler,
   limits,
   lineFromTrack,
   maxDetailSites,
@@ -55,6 +55,7 @@ export async function highland(world) {
 // reference function. A candidate may put them under water, so clamp to sea.
 export function samples(world, grid, base, times, columns = 48, rows = 20) {
   const trace = terrainRay(base)
+  const sample = heightSampler(world, grid)
   const sea = world.water?.level ?? -Infinity
   const items = []
   for (const t of times) {
@@ -65,7 +66,7 @@ export function samples(world, grid, base, times, columns = 48, rows = 20) {
         const p = trace(lens.eye, ray)
         if (!p || p.y < sea) continue
         const { x, z } = p
-        const exact = heightAt(world, x, z, spacing, grid)
+        const exact = sample(x, z, spacing)
         if (exact < sea) continue
         const ref = lens.project(p.setY(exact))
         if (!ref) continue

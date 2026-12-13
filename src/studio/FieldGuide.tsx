@@ -35,8 +35,23 @@ export default function FieldGuide({ s, close }: { s: Studio; close: () => void 
     const photo = mark.reference && locations.get(mark.reference)
     return photo ? [{ mark, photo }] : []
   })
-  const [chapter, select] = useState(links[0]?.photo.chapter ?? 0),
-    [index, go] = useState(links[0]?.photo.index ?? 0)
+  // Two views can share an instant. Match the lens and sight line too.
+  // Resolve the selection once, leaving manual browsing alone thereafter.
+  const [start] = useState(() => {
+    const pose = s.pose
+    const match =
+      pose &&
+      links.find(
+        ({ mark }) =>
+          mark.frame === s.frameNumber &&
+          Math.abs(mark.fov - pose.fov) < 1e-6 &&
+          mark.eye.every((v, k) => Math.abs(v - pose.eye[k]) < 1e-6) &&
+          mark.target.every((v, k) => Math.abs(v - pose.target[k]) < 1e-6),
+      )
+    return match?.photo ?? links[0]?.photo
+  })
+  const [chapter, select] = useState(start?.chapter ?? 0),
+    [index, go] = useState(start?.index ?? 0)
   const panel = useRef<HTMLElement>(null)
   const notes = useRef<HTMLDivElement>(null)
   const [info, details] = useState(false),

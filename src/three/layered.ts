@@ -54,36 +54,64 @@ export function layeredWeather(
     )
   }
   function dome() {
+    // Intersect two levels of a curved cloud deck. The rational form
+    // 2h / (sin(e) + sqrt(sin(e)^2 + 2h/R)) stays finite at the horizon.
     const elevation = ray.y.max(0)
     const depth = deck.sub(eye.y)
-    const distance = depth.max(165).div(elevation.add(0.027))
-    const uv = eye.xz.add(ray.xz.mul(distance)).add(wind).mul(0.000093)
-    const offset = texture(noise, uv.mul(7.7)).rg.sub(0.5)
-    const curl = offset.mul(0.009)
-    const fine = field(uv.mul(12.6).add(curl))
-    const speckle = field(uv.mul(40).add(offset.mul(0.134)))
-    const m = weather(uv.add(curl)).add(fine.sub(0.5).mul(0.26)).add(speckle.sub(0.5).mul(0.088))
-    const mass = m.sub(threshold)
-    const mask = smoothstep(-0.05, 0.084, mass).mul(presence)
-    // Optical thickness reduces the silver lining on the dark side.
-    const ahead = weather(uv.add(sun.xz.mul(0.036)))
-    const exposed = smoothstep(-0.09, 0.126, m.sub(ahead).sub(mass.mul(0.53)))
-    const rim = smoothstep(0.008, 0.168, mass).oneMinus()
-    const detail = fine.mul(0.41).add(speckle.mul(0.21)).add(0.69)
-    const base = mix(sky.mul(0.49).add(horizon.mul(0.23)), horizon.mul(0.72), exposed)
-    const lit = solar.mul(exposed.mul(0.58).add(rim.mul(0.45))).add(light.mul(rim.mul(1.1).add(0.24)))
-    const cloud = base.add(lit).mul(detail)
-    const airLight = horizon.mul(0.97).add(light.mul(0.4))
-    const blend = exp(elevation.mul(-4.5))
-    const gradient = mix(sky, horizon.mul(1.12), blend)
-    const cirrus = field(uv.mul(vec2(0.72, 2.4)).add(fine.mul(0.058)))
-    const veil = smoothstep(0.32, 0.83, cirrus).mul(clouds).mul(0.52)
+    const h = depth.max(55)
+    const project = (altitude: Scalar) => {
+      const travel = altitude.mul(2).div(
+        elevation.add(
+          elevation
+            .mul(elevation)
+            .add(altitude.mul(2 / 2800000))
+            .sqrt(),
+        ),
+      )
+      return eye.xz.add(ray.xz.mul(travel)).add(wind).mul(0.000093)
+    }
+    const uv = project(h)
+    const high = project(h.add(237))
+    const shear = texture(noise, uv.mul(3.6)).rg.sub(0.5)
+    const curl = shear.mul(vec2(0.042, 0.011))
+    const lower = uv.add(curl)
+    const billow = field(lower.mul(8.4))
+    const small = field(lower.mul(31.3).add(shear.mul(0.079)))
+    const shreds = billow.sub(0.5).mul(0.295).add(small.sub(0.5).mul(0.115))
+    const foundation = weather(lower)
+    const mass = foundation.add(shreds).sub(threshold)
+    const cover = smoothstep(-0.022, 0.062, mass)
+    // Estimate self-shadow in the horizontal sun direction. Work with
+    // optical thickness so the bright rim only survives at the thin edge.
+    const across = sun.xz.mul(0.024)
+    const ahead = weather(lower.add(across))
+    const edge = field(lower.add(across.mul(0.27)).mul(8.4))
+    const face = foundation.sub(ahead).add(billow.sub(edge).mul(0.32))
+    const dark = smoothstep(-0.107, 0.149, mass.sub(face.mul(1.26)))
+    const rim = smoothstep(-0.016, 0.116, mass).oneMinus()
+    const highMass = weather(high).add(shreds.mul(0.69)).sub(threshold)
+    const tops = smoothstep(0.002, 0.09, highMass)
+    const thinLight = smoothstep(-0.095, 0.118, highMass.sub(face.mul(0.45))).oneMinus()
+    const density = cover.add(tops.mul(cover.oneMinus()))
+    const side = mix(thinLight, dark.oneMinus(), cover)
+    const inner = sky.mul(0.44).add(horizon.mul(0.135))
+    const fill = horizon.mul(0.32).add(solar.mul(0.82))
+    const bright = mix(inner, fill, side)
+    const glowing = rim.mul(0.93).add(side.mul(0.29))
+    const fringe = solar.mul(glowing.mul(0.72)).add(light.mul(glowing.mul(1.44).add(0.054)))
+    const detail = billow.mul(0.46).add(small.mul(0.24)).add(0.662)
+    const vapour = bright.add(fringe).mul(detail)
+    const airLight = horizon.mul(0.97).add(light.mul(0.47))
+    const blend = exp(elevation.mul(-6.7))
+    const gradient = mix(sky, horizon.mul(1.07), blend)
+    const cirrus = field(high.mul(vec2(0.43, 2.7)).add(billow.mul(0.042)))
+    const veil = smoothstep(0.27, 0.88, cirrus).mul(clouds).mul(0.21)
     const clear = mix(gradient, horizon, veil)
       .add(light)
-      .add(solar.mul(smoothstep(0.999941, 0.999976, mu)).mul(16))
-    const fade = smoothstep(0.0, 0.104, elevation).mul(smoothstep(-80, 190, depth))
-    const vapour = mix(cloud, airLight, exp(elevation.mul(-9.4)).mul(0.9))
-    return mix(clear, vapour, mask.mul(fade))
+      .add(solar.mul(smoothstep(0.999941, 0.999976, mu)).mul(18))
+    const fade = smoothstep(0.0, 0.074, elevation).mul(smoothstep(-80, 190, depth))
+    const cloud = mix(vapour, airLight, exp(elevation.mul(-9.4)).mul(0.92))
+    return mix(clear, cloud, density.mul(fade).mul(presence))
   }
   function atmosphere(base: V3) {
     // Integral of exp(-height/H) over a segment with constant vertical

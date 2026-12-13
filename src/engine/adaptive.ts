@@ -1,4 +1,5 @@
 import { lineDetail, siteDetail, slopeDistance, type Sample } from './detail.js'
+import { trailField } from './trail.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
 
@@ -27,6 +28,8 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const [cx, cz] = world.terrain.elevation!.focus ?? [0, 0]
   const detail = siteDetail(world.terrain.elevation!.detailSites, cells, sample)
   const line = lineDetail(world.terrain.elevation!.detailLine)
+  const path = world.terrain.elevation!.trail
+  const walkway = path && trailField(path)
   const distances = slopeDistance(grid)
   const crags = !!world.terrain.elevation!.jointing
   let scale = 576 / cells
@@ -39,7 +42,17 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     const steep = (crags ? 4.6 : 7.4) * scale + Math.min(0.15, (crags ? 0.0052 : 0.008) * scale) * r
     const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
     const local = detail ? detail(x, z, primary) : primary
-    return line ? Math.min(local, line(x, z, scale)) : local
+    const linear = line ? Math.min(local, line(x, z, scale)) : local
+    if (!walkway) return linear
+    // Keep the footpath itself and its two shoulders on the ground
+    // mesh. Distance to a polyline is 1-Lipschitz. The capped lookup
+    // returns the very same minimum even far outside the footprint.
+    const apron = walkway.width * 0.73
+    const bed = 0.424 * scale
+    if (linear <= bed) return linear
+    const slope = 0.451
+    const d = walkway.distance(x, z, apron + (linear - bed) / slope)
+    return Math.min(linear, bed + slope * Math.max(0, d - apron))
   }
   const sizes = Float64Array.from({ length: 40 }, (_, i) => Math.SQRT2 * 32000 * 2 ** (-i / 2))
   function count(
@@ -68,7 +81,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   // Long flat strips can cross a dyadic subdivision threshold all at once.
   // If the area estimate oscillates above budget, bracket a feasible scale
   // and approach it from the sparse side. Count is monotone in scale.
-  if (line && tris > requested * 1.05) {
+  if ((line || walkway) && tris > requested * 1.05) {
     let low = scale
     for (let i = 0; i < 8 && tris > requested; i++) {
       scale *= 1.5

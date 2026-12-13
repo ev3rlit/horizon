@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import { dot, texture, vec2, vec3 } from 'three/tsl'
 import type { World } from '../engine/world'
 import fluting from '../../assets/tundra/fluting.jpg?url'
+import talus from '../../assets/tundra/talus.jpg?url'
 import turf from '../../assets/tundra/turf.jpg?url'
 import meadow from '../../assets/tundra/meadow.jpg?url'
 import dust from '../../assets/tundra/dust.jpg?url'
@@ -39,6 +40,7 @@ export function surfaces(coastal: boolean, biome: Biome) {
   }
   const desert = biome === 'sandstone'
   const tiles = {
+    talus: biome ? load(talus) : undefined,
     fluting: biome ? load(fluting) : undefined,
     stone: load(desert ? wall : stone),
     lichen: load(desert ? dust : biome ? meadow : lichen),

@@ -5,7 +5,7 @@ export async function browserTest(callback, plugins = [], root = process.cwd()) 
     root,
     plugins,
     cacheDir: 'node_modules/.vite-tests',
-    server: { port: 5199, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },
+    server: { port: 0, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },
   })
   await server.listen()
   let browser

@@ -1,3 +1,4 @@
+import { grassWindow } from './cover'
 import { partition } from './partition'
 import { stems, leafBatch, type LeafBatch } from './foliage'
 import { projectionScale } from '../engine/policy'
@@ -11,6 +12,7 @@ type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
   plants: LeafBatch[]
+  cover?: ReturnType<typeof grassWindow>
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
 }
@@ -57,13 +59,16 @@ export function geometry(
   const rocks = !world.rocks?.length
     ? []
     : world.terrain.profile === 'tundra'
-      ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i, world.render.rockDetail === 'compact'))
+      ? Array.from({ length: 6 }, (_, i) =>
+          basaltGeometry(i, world.render.rockDetail === 'compact', !!world.terrain.elevation?.biome),
+        )
       : [rockGeometry()]
   const flora = world.meadows?.length
     ? { sedge: stems('sedge'), cotton: stems('cotton'), fescue: stems('fescue') }
     : undefined
   const finishes = {
     leaves: flora ? materials.leaves() : undefined,
+    cover: world.groundCover ? materials.leaves(true) : undefined,
     land: materials.land(),
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
@@ -130,9 +135,16 @@ export function geometry(
     return batches
   }
   function meshes(parts: Parts) {
-    return [parts.land, ...parts.rocks, ...parts.structures, ...parts.plants]
+    return [
+      parts.land,
+      ...parts.rocks,
+      ...parts.structures,
+      ...parts.plants,
+      ...(parts.cover ? [parts.cover.mesh] : []),
+    ]
   }
   function release(parts: Parts, keep?: Parts) {
+    if (parts.cover !== keep?.cover) parts.cover?.dispose()
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
@@ -140,9 +152,16 @@ export function geometry(
   }
   let current: Parts | undefined
   let data: Geometry | undefined
-  function install(next: Geometry) {
+  function install(next: Geometry, document: World = world) {
     const before = current
     const candidate = {
+      cover: !finishes.cover
+        ? undefined
+        : before?.cover &&
+            next.terrain === data?.terrain &&
+            before.cover.settings === JSON.stringify(document.groundCover)
+          ? before.cover
+          : grassWindow(document, next.terrain, finishes.cover),
       land:
         before && next.terrain === data?.terrain
           ? before.land
@@ -177,6 +196,7 @@ export function geometry(
       if (current) position(current)
     },
     vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
+      current?.cover?.update(camera.position, origin)
       if (!current?.plants.length) return
       const scale = projectionScale(camera.fov, camera.aspect, rasterHeight)
       for (const mesh of current.plants) mesh.updateVisibility(camera.position, scale)

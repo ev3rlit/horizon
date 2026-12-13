@@ -37,6 +37,8 @@ export function trailLine({ points }: Trail) {
 }
 
 type Section = {
+  start: number
+  length: number
   x: number
   z: number
   dx: number
@@ -55,7 +57,48 @@ function squared(s: Section, x: number, z: number) {
   return (u - t * s.dx) ** 2 + (v - t * s.dz) ** 2
 }
 
-export function trailField(trail: Trail) {
+type Bed = (x: number, z: number) => number
+
+// A lower and an upper envelope of cones with slope g. On an equally
+// spaced line the extrema of all n cones cost two linear scans. Their
+// midpoint avoids a preference for either digging or filling. The small
+// smoothing kernel is a convex combination of shifted profiles, so it
+// preserves the grade bound even across corners.
+function gradeProfile(pieces: Section[], length: number, grade: number, bed: Bed) {
+  const count = Math.max(1, Math.min(Math.ceil(length / 0.65), 8192))
+  const step = length / count
+  const delta = (step * grade) / 100
+  const low = new Float64Array(count + 1)
+  const high = new Float64Array(count + 1)
+  let j = 0
+  for (let i = 0; i <= count; i++) {
+    const d = i * step
+    while (j + 1 < pieces.length && pieces[j + 1].start < d) j++
+    const s = pieces[j]
+    const t = clamp((d - s.start) / Math.max(1e-12, s.length))
+    const h = bed(s.x + s.dx * t, s.z + s.dz * t)
+    low[i] = i ? Math.min(h, low[i - 1] + delta) : h
+    high[i] = i ? Math.max(h, high[i - 1] - delta) : h
+  }
+  for (let i = count - 1; i >= 0; i--) {
+    low[i] = Math.min(low[i], low[i + 1] + delta)
+    high[i] = Math.max(high[i], high[i + 1] - delta)
+  }
+  const at = (i: number) => {
+    const k = clamp(i, 0, count)
+    return (low[k] + high[k]) * 0.5
+  }
+  const h = new Float64Array(count + 1)
+  for (let i = 0; i <= count; i++)
+    h[i] = (at(i - 2) + 4 * at(i - 1) + 6 * at(i) + 4 * at(i + 1) + at(i + 2)) / 16
+  return (station: number) => {
+    const a = clamp(station / Math.max(1e-12, step), 0, count)
+    const i = Math.min(count - 1, Math.floor(a))
+    return mix(h[i], h[i + 1], a - i)
+  }
+}
+
+export function trailField(trail: Trail, bed?: Bed) {
   const line = trailLine(trail),
     { width } = trail
   const xs = line.map((p) => p[0]),
@@ -64,11 +107,17 @@ export function trailField(trail: Trail) {
     east = Math.max(...xs)
   const north = Math.min(...zs),
     south = Math.max(...zs)
+  let along = 0
   const pieces: Section[] = line.slice(1).map(([u, v], i) => {
     const [x, z] = line[i],
       dx = u - x,
       dz = v - z
+    const start = along
+    const length = Math.hypot(dx, dz)
+    along += length
     return {
+      start,
+      length,
       x,
       z,
       dx,
@@ -80,17 +129,58 @@ export function trailField(trail: Trail) {
       bottom: Math.max(z, v),
     }
   })
-  // Short-circuit the common case. Farther than the caller's search
-  // radius, the exact distance is immaterial to all three consumers.
-  function distance(x: number, z: number, limit: number) {
+  const profile = bed && trail.gradeLimit && gradeProfile(pieces, along, trail.gradeLimit, bed)
+  // Consecutive fragments share a small bounding rectangle. Skip them
+  // together when filling a tile or counting triangles far from the path.
+  const group = 12
+  const bins = Array.from({ length: Math.ceil(pieces.length / group) }, (_, i) => {
+    const section = pieces.slice(i * group, (i + 1) * group)
+    return {
+      section,
+      left: Math.min(...section.map((s) => s.left)),
+      right: Math.max(...section.map((s) => s.right)),
+      top: Math.min(...section.map((s) => s.top)),
+      bottom: Math.max(...section.map((s) => s.bottom)),
+    }
+  })
+  // Farther than the caller's search radius, the exact distance is
+  // immaterial to the relief, distribution and cover rules.
+  function nearest(x: number, z: number, limit: number, hit?: { station: number }) {
     if (x < west - limit || x > east + limit || z < north - limit || z > south + limit) return limit
     let best = limit * limit
-    for (const s of pieces) {
-      if (x < s.left - limit || x > s.right + limit || z < s.top - limit || z > s.bottom + limit)
+    for (let i = 0; i < bins.length; i++) {
+      const bin = bins[i]
+      if (x < bin.left - limit || x > bin.right + limit || z < bin.top - limit || z > bin.bottom + limit)
         continue
-      best = Math.min(best, squared(s, x, z))
+      const parts = bin.section
+      for (let j = 0; j < parts.length; j++) {
+        const s = parts[j]
+        if (x < s.left - limit || x > s.right + limit || z < s.top - limit || z > s.bottom + limit)
+          continue
+        const next = squared(s, x, z)
+        if (next < best) {
+          best = next
+          if (hit)
+            hit.station = s.start + s.length * clamp(((x - s.x) * s.dx + (z - s.z) * s.dz) * s.inv)
+        }
+      }
     }
     return Math.sqrt(best)
+  }
+  function distance(x: number, z: number, limit: number) {
+    return nearest(x, z, limit)
+  }
+  // Cap applied offsets. A narrow footpath cannot turn a cliff into a
+  // gentle slope. Feather the shoulder and fade at coarse mesh pitches.
+  function shape(x: number, z: number, spacing: number, base: number) {
+    if (!profile || spacing >= 2.2 * width) return base
+    const hit = { station: 0 }
+    const radius = 1.76 * width
+    const d = nearest(x, z, radius, hit)
+    if (d >= radius) return base
+    const amount = (1 - smooth(0.24 * width, radius, d)) * (1 - smooth(0.6, 2.2, spacing / width))
+    const cap = 0.95 * width
+    return base + amount * clamp(profile(hit.station) - base, -cap, cap)
   }
   function wear(x: number, z: number, spacing: number) {
     if (spacing >= 2.2 * width) return 0
@@ -127,5 +217,5 @@ export function trailField(trail: Trail) {
     }
     return { data, size, center, span }
   }
-  return { width, depth: trail.depth, wear, distance, raster }
+  return { width, depth: trail.depth, wear, distance, shape, raster }
 }

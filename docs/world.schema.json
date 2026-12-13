@@ -178,6 +178,11 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 0.45
+                },
+                "gradeLimit": {
+                  "type": "number",
+                  "minimum": 4,
+                  "maximum": 60
                 }
               },
               "required": [
@@ -787,6 +792,26 @@
         "trim",
         "signal",
         "features"
+      ],
+      "additionalProperties": false
+    },
+    "groundCover": {
+      "type": "object",
+      "properties": {
+        "density": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 36
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.85
+        }
+      },
+      "required": [
+        "density",
+        "height"
       ],
       "additionalProperties": false
     },

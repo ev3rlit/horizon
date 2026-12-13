@@ -82,5 +82,6 @@ credits.push(
   '',
   'Astra Engine · 절차적으로 생성한 표면 자료',
   'fluting.jpg · scripts/fluting.mjs · 암벽의 골, 균열과 퇴적층',
+  'talus.jpg · scripts/talus.mjs · 돌무더기, 기울기와 틈새 차폐',
 )
 await writeFile(root + 'NOTICE.txt', credits.join('\n') + '\n')

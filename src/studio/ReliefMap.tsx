@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Crosshair, Map, X } from 'lucide-react'
 import type { TerrainView } from '../engine/runtime'
 import { limits, maxDetailSites } from '../engine/limits'
+import { trailGuide } from '../engine/walk'
+import { TrailTool } from './TrailTool'
 import { cameraAt } from '../engine/time'
 import { lineFromTrack } from '../engine/detail'
 import type { Studio } from './controller'
@@ -15,8 +17,23 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const { eye, target } = s.pose!
   const world = s.engine.world!
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [frame, setFrame] = useState(() => chart(0, 0, 32000))
-  const [height, setHeight] = useState(80)
+  const trail = world.terrain.elevation?.trail
+  const guide = useMemo(() => trail && trailGuide(trail), [trail])
+  const [selected, select] = useState(0)
+  const mark = Math.min(selected, (trail?.points.length ?? 1) - 1)
+  const [frame, setFrame] = useState(() => {
+    if (!guide) return chart(0, 0, 32000)
+    const xs = guide.points.map(([x]) => x),
+      zs = guide.points.map(([, z]) => z)
+    const left = Math.min(...xs),
+      right = Math.max(...xs),
+      top = Math.min(...zs),
+      bottom = Math.max(...zs)
+    const span = Math.max(right - left, bottom - top)
+    const scale = scales.findLast((v) => v >= span * 1.14) ?? 32000
+    return chart((left + right) / 2, (top + bottom) / 2, scale)
+  })
+  const [height, setHeight] = useState(guide ? 1.7 : 80)
   const [hover, setHover] = useState<readonly [number, number]>()
   // A passive effect may run after paint. A ready flag from the previous
   // image must never enable hit testing against the next set of coordinates.
@@ -195,6 +212,39 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
               <polyline points={linePoints} strokeWidth="6" opacity="0.86" />
             </g>
           )}
+          {guide && (
+            <g className="trail-shape" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {[4.6, 2.3].map((value, i) => (
+                <polyline
+                  key={i}
+                  stroke={i ? '#ffbc68' : '#20190c'}
+                  strokeWidth={value}
+                  points={guide.points
+                    .map(([a, b]) =>
+                      frame
+                        .uv(a, b)
+                        .map((v) => v * side)
+                        .join(','),
+                    )
+                    .join(' ')}
+                />
+              ))}
+              {trail?.points.map(([a, b], i) => {
+                const [u, v] = frame.uv(a, b)
+                return (
+                  <circle
+                    key={i}
+                    cx={u * side}
+                    cy={v * side}
+                    r={i === mark ? 4.4 : 2.2}
+                    fill={i === mark ? 'white' : '#ffbc68'}
+                    stroke="#3a2b19"
+                    strokeWidth="1.35"
+                  />
+                )
+              })}
+            </g>
+          )}
           <polyline points={route} fill="none" stroke="#0b1116" strokeWidth="3" />
           <polyline
             points={route}
@@ -312,6 +362,9 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
           <option value={500}>500 m · 원경</option>
         </select>
       </label>
+      {guide && trail && (
+        <TrailTool key={world.name} {...{ s, guide, trail, height, mark, select, canMove, visitSite }} />
+      )}
       {survey ? (
         <>
           <div className="map-focus">

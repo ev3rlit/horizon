@@ -95,6 +95,7 @@ export const worldSchema = z
               points: z.array(location).min(2).max(32),
               width: bounded(limits.trailWidth),
               depth: bounded(limits.trailDepth),
+              gradeLimit: bounded(limits.trailGrade).optional(),
             })
             .optional(),
           datum: n.min(-1024).max(7168),
@@ -168,6 +169,12 @@ export const worldSchema = z
       signal: color,
       features: z.array(feature).max(32),
     }),
+    groundCover: z
+      .strictObject({
+        density: bounded(limits.tuftDensity),
+        height: bounded(limits.coverHeight),
+      })
+      .optional(),
     meadows: z
       .array(
         z.strictObject({
@@ -238,6 +245,12 @@ export const worldSchema = z
         code: 'custom',
         path: ['terrain', 'elevation', 'detailSites'],
         message: '정밀 지점은 적응형 지형에서 설정하세요.',
+      })
+    if (w.groundCover && !terrain?.biome)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['groundCover'],
+        message: '근경 들풀은 초지 또는 사암 지표에서 설정하세요.',
       })
     const trail = terrain?.trail
     if (trail) {

@@ -1,3 +1,4 @@
+import { coverRange } from '../engine/cover'
 import { highlandWeather } from './weather'
 import { layeredWeather } from './layered'
 import { tundra } from './tundra'
@@ -16,6 +17,7 @@ import {
   normalize,
   positionWorld,
   positionLocal,
+  positionGeometry,
   uv,
   pow,
   reflector,
@@ -207,7 +209,9 @@ export function shading(
     const surface = normalize(n.add(vec3(chips.sub(0.5), grit.g.sub(0.5), grit.r.sub(0.5)).mul(0.63)))
     return material(lighting(rock.mul(tint), surface, 0.045))
   }
-  function leaves() {
+  function leaves(moving = false) {
+    const root = attribute('plantRoot', 'vec4')
+    const shape = attribute('plantShape', 'vec4')
     const blade = uv()
     const top = blade.y
     const pale = smoothstep(1.2, 1.6, blade.x)
@@ -234,24 +238,27 @@ export function shading(
     if (biome) {
       const desert = biome === 'sandstone'
       const amber = color(desert ? '#ac8452' : '#b4a96d')
-      const variation = blade.x.mul(0.31).add(patch.r.mul(0.69))
+      const variation = moving
+        ? blade.x.mul(0.29).add(shape.z.oneMinus().mul(0.52)).add(shape.w.mul(0.19))
+        : blade.x.mul(0.43).add(patch.r.mul(0.57))
       const pigment = mix(
         palette.high,
         amber,
-        smoothstep(0.32, 0.89, variation).mul(desert ? 0.91 : 0.38),
+        smoothstep(0.21, 0.81, variation).mul(desert ? 0.91 : 0.58),
       )
-      const body = mix(pigment.mul(top.mul(1.09).add(0.12)), color('#dbd9bc'), pale)
-      const forward = pow(mu, 4).mul(top).mul(0.51)
-      const wrap = normalWorld.dot(sun).abs().mul(0.28).add(sun.y.mul(0.58)).add(0.21)
-      const ambient = sky.mul(0.99).add(horizon.mul(0.23))
-      const directed = solar.mul(wrap.add(forward)).mul(illumination).mul(2.72)
+      const body = mix(pigment.mul(top.mul(0.94).add(0.17)), color('#dbd9bc'), pale)
+      const forward = pow(mu, 4).mul(top).mul(0.42)
+      const incidence = moving ? shape.w.mul(0.55).add(0.22) : normalWorld.dot(sun).abs()
+      const wrap = incidence.mul(0.28).add(sun.y.mul(0.58)).add(0.21)
+      const ambient = sky.mul(1.32).add(horizon.mul(0.22))
+      const directed = solar.mul(wrap.add(forward)).mul(illumination).mul(2.15)
       lit = body.mul(ambient.add(directed))
     }
     const tint =
       passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
     const m = material(tint)
     m.side = T.DoubleSide
-    const local = positionLocal.add(origin)
+    const local = moving ? root.xyz : positionLocal.add(origin)
     const gust = texture(noise, local.xz.add(wind.mul(0.47)).mul(0.021))
       .level(float(0))
       .r.sub(0.5)
@@ -261,7 +268,23 @@ export function shading(
       .add(flicker.mul(0.16))
       .add(0.25)
       .mul(windSpeed.mul(0.071).clamp(-1, 1))
-    m.positionNode = positionLocal.add(vec3(1, 0, 0.36).mul(amplitude).mul(top.mul(top)).mul(0.24))
+    const bend = vec3(1, 0, 0.36).mul(amplitude).mul(top.mul(top))
+    if (moving) {
+      const delta = vec3(
+        positionGeometry.x.mul(shape.x).sub(positionGeometry.z.mul(shape.y)),
+        positionGeometry.y.mul(root.w),
+        positionGeometry.z.mul(shape.x).add(positionGeometry.x.mul(shape.y)),
+      )
+      const foot = root.xyz.sub(origin)
+      // Collapse the whole blade (including wind) to its fixed root
+      // before its cell can be recycled. No alpha sorting or history.
+      const fade = smoothstep(
+        shape.w.mul(2).add(6),
+        coverRange,
+        foot.sub(cameraPosition).length(),
+      ).oneMinus()
+      m.positionNode = foot.add(delta.add(bend.mul(root.w.mul(0.83))).mul(fade))
+    } else m.positionNode = positionLocal.add(bend.mul(0.24))
     return m
   }
   function metal(hex: string) {

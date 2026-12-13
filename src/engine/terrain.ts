@@ -25,13 +25,24 @@ export function noise(x: number, z: number, seed: number, mask = -1) {
   return mix(mix(a, b, u), mix(c, d, u), v)
 }
 
-export function heightAt(world: World, x: number, z: number, spacing = 1, elevation?: ElevationGrid) {
+// Compile once per survey or mesh build. Sample the undeformed terrain
+// for the path profile independently of the export resolution and LOD.
+export function heightSampler(world: World, elevation?: ElevationGrid) {
   if (world.terrain.elevation) {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
-    const trail = world.terrain.elevation.trail
-    return highland(world, x, z, spacing, elevation, trail && trailField(trail))
+    const line = world.terrain.elevation.trail
+    const trail = line && trailField(line, (x, z) => highland(world, x, z, 0.5, elevation))
+    return (x: number, z: number, spacing = 1) => highland(world, x, z, spacing, elevation, trail)
   }
+  return (x: number, z: number, spacing = 1) => proceduralHeight(world, x, z, spacing)
+}
+
+export function heightAt(world: World, x: number, z: number, spacing = 1, elevation?: ElevationGrid) {
+  return heightSampler(world, elevation)(x, z, spacing)
+}
+
+function proceduralHeight(world: World, x: number, z: number, spacing: number) {
   const {
     seed,
     terrain: { profile, frequency, relief, valley },
@@ -75,12 +86,11 @@ export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid
   return terrain
 }
 function buildMesh(world: World, cells: number, elevation?: ElevationGrid): TerrainMesh {
-  const line = world.terrain.elevation?.trail
-  const trail = line && trailField(line)
+  const sample = heightSampler(world, elevation)
   if (world.terrain.elevation?.sampling === 'adaptive') {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
-    return adaptive(world, cells, elevation, (x, z, d) => highland(world, x, z, d, elevation, trail))
+    return adaptive(world, cells, elevation, sample)
   }
   const row = cells + 1,
     positions = new Float32Array(row * row * 3),
@@ -105,10 +115,7 @@ function buildMesh(world: World, cells: number, elevation?: ElevationGrid): Terr
         axis(iz + 0.5, cz) - axis(iz - 0.5, cz),
       )
       positions[p++] = x
-      positions[p++] =
-        trail && elevation && elevation.id === world.terrain.elevation?.id
-          ? highland(world, x, z, spacing, elevation, trail)
-          : heightAt(world, x, z, spacing, elevation)
+      positions[p++] = sample(x, z, spacing)
       positions[p++] = z
       if (ix < cells && iz < cells) {
         const a = iz * row + ix
@@ -178,6 +185,7 @@ function highland(
   const upland = smooth(4, 76, y)
   const wear = trail?.wear(x, z, spacing) ?? 0
   const rut = wear * (trail?.depth ?? 0)
+  const ground = (base: number) => (trail ? trail.shape(x, z, spacing, base) - rut : base)
   const inland = biome === 'sandstone'
   // Geometric cuts are bounded in metres, band limited and taper to zero
   // before reaching flat shorelines or distant, under-resolved triangles.
@@ -201,7 +209,7 @@ function highland(
     const frequency = 1 - smooth(0.12, 0.78, spacing / dunes.wavelength)
     beach =
       y * 0.72 + dry * dunes.height * ((mound * mound * 0.88 + field * 0.45 - 0.32) * frequency + sand)
-    if (y <= 3.5) return beach - rut
+    if (y <= 3.5) return ground(beach)
   }
   const bank = terrain.valley
   // Orient the channels along the long axis of the drainage basin.
@@ -279,7 +287,7 @@ function highland(
       crags +
       (small + undulations) * (0.17 + 0.95 * wall) -
       cut * (0.17 + 0.83 * wall)
-    if (!dunes || wall >= 1 || !dunes.height) return bed - rut
+    if (!dunes || wall >= 1 || !dunes.height) return ground(bed)
     const heading = (dunes.heading * Math.PI) / 180
     const along = (Math.sin(heading) * x - Math.cos(heading) * z) / dunes.wavelength
     const across = (Math.cos(heading) * x + Math.sin(heading) * z) / dunes.wavelength
@@ -293,8 +301,8 @@ function highland(
     const rippleGain = 1 - smooth(0.025, 0.14, spacing / dunes.wavelength)
     const ripple = Math.sin(phase * 3.14 + shift * 4 + f(along * 3, across * 5, 372) * 3.4)
     const sand = (crest - 0.31) * (0.66 + swell) * swellGain + ripple * rippleGain * 0.058
-    return bed + sand * dunes.height * (1 - wall) * (1 - 0.19 * wear) - rut
+    return ground(bed + sand * dunes.height * (1 - wall) * (1 - 0.19 * wear))
   }
   const land = floor + fractures + undulations + (relief + small) * detail - cut
-  return (dunes && y < 48 ? mix(beach, land, smooth(3.5, 48, y)) : land) - rut
+  return ground(dunes && y < 48 ? mix(beach, land, smooth(3.5, 48, y)) : land)
 }

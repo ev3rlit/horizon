@@ -39,7 +39,8 @@ export function materialKey(world: World) {
     profile,
     world.terrain.elevation?.focus,
     world.terrain.elevation?.biome,
-    world.terrain.elevation?.trail,
+    world.terrain.elevation?.trail?.points,
+    world.terrain.elevation?.trail?.width,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
     profile === 'tundra' ? null : snowLine,
@@ -54,6 +55,7 @@ export function materialKey(world: World) {
     waterKey(water),
     !!world.rocks?.length,
     !!world.meadows?.length,
+    !!world.groundCover,
     world.render.passes,
     world.render.rockDetail,
   ])

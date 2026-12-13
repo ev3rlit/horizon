@@ -271,7 +271,7 @@ export class ThreeRenderer implements Renderer {
       pick: (x, y) => parts.pick(camera, x, y),
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
-        const edit = parts.install(updated)
+        const edit = parts.install(updated, next)
         const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants
         if (contactChange) materials.setContacts?.(updated)
         const oldSurface =
