@@ -1,6 +1,6 @@
 // Open each exported file in the packaged Player. Visit its whole filmstrip
 // through the B shortcut and compare the PNGs with the original runtime.
-import { desktop } from './desktop.mjs'
+import { desktop, packagedHash } from './desktop.mjs'
 import { compare } from './pixels.mjs'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -26,7 +26,8 @@ for (const [i, entry] of entries.entries()) {
   assert.equal(await readFile(file, 'utf8'), entry.text, 'Run test:locations first')
   const args = ['--player', '--open=' + file, '--bookmark=' + shots[first].id, '--gate']
   if (device.api === 'WebGL 2') args.push('--webgl')
-  await desktop(args, async ({ page, size, capture }) => {
+  await desktop(args, async ({ app, page, size, capture }) => {
+    const archive = await packagedHash(app)
     page.setDefaultTimeout(90000)
     await size(1440, 800)
     await page.waitForFunction(
@@ -71,6 +72,7 @@ for (const [i, entry] of entries.entries()) {
       assert.equal(await error.innerText(), '')
       const metrics = compare(src, png)
       const result = {
+        archive,
         key,
         id: shot.id,
         frame: shot.frame,
@@ -90,7 +92,9 @@ for (const [i, entry] of entries.entries()) {
   assert.ok(id && id !== shot.reference)
   const studio = ['--open=' + linked, '--gate']
   if (device.api === 'WebGL 2') studio.push('--webgl')
-  await desktop(studio, async ({ page, size, capture }) => {
+  await desktop(studio, async ({ app, page, size, capture }) => {
+    const archive = await packagedHash(app)
+    assert.equal(archive, results.at(-1).archive)
     page.setDefaultTimeout(90000)
     await size(1440, 960)
     await page.waitForFunction(
@@ -113,12 +117,15 @@ for (const [i, entry] of entries.entries()) {
       [shot.image.width, shot.image.height],
     )
     const stem = serial(i) + '-linked'
+    // Exercise a save as soon as the bookmark and guide have switched.
+    // A compositor screenshot here would drain the earlier terrain draw.
     const png = await capture(join(out, stem + '.png'))
     await page.locator('.notice').waitFor({ state: 'hidden' })
     await page.screenshot({ path: join(out, stem + '-studio.png') })
     const source = await readFile(join(root, shot.png.name))
     const stats = compare(source, png)
     bindings.push({
+      archive,
       key: stem,
       bookmark: shot.id,
       photo: id,
@@ -129,6 +136,7 @@ for (const [i, entry] of entries.entries()) {
     console.log(stem, shot.id, id, 'mean', stats.mean, 'p99', stats.p99, 'max', stats.max)
   })
 }
+assert.equal(new Set(results.map((r) => r.archive)).size, 1)
 await writeFile(join(out, 'results.json'), JSON.stringify(results, null, 2) + '\n')
 await writeFile(join(out, 'bindings.json'), JSON.stringify(bindings, null, 2) + '\n')
 console.log(results.length, 'packaged Player images checked')

@@ -141,9 +141,9 @@ export class GpuTimer {
   }
 }
 
-// Software GL reference captures only. On SwiftShader the final toBlob can
-// block on both the instance batches and terrain for over 18 seconds and
-// lose the device. flush/finish did not separate those jobs in Chromium.
+// Software GL PNG export only. On SwiftShader the final toBlob can block on
+// both a pending viewport draw and the export. Even a single reference draw
+// can lose the device. flush/finish did not separate those jobs in Chromium.
 // A synchronous 1-pixel read completes earlier work without reading the
 // multisampled HDR target. Restore both bindings before Three continues.
 export function finishSoftwareBatch(gl: WebGL2RenderingContext) {

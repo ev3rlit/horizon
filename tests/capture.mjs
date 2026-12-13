@@ -94,7 +94,12 @@ await browserTest(async (browser, url) => {
   }, process.env.GL === '1')
   console.log(device.api, device.name)
   const shots = []
-  const expectedReads = device.api === 'WebGL 2' && device.software ? [[2592, 1080]] : []
+  const software = device.api === 'WebGL 2' && device.software
+  const checkReads = async (...expected) => {
+    const reads = await page.evaluate(() => partialReads.splice(0))
+    assert.deepEqual(reads, software ? expected : [])
+    return reads
+  }
   const capture = async (frame, quality = 'preview') =>
     Buffer.from(
       await page.evaluate(({ frame, quality }) => exportPng({ frame, quality }), { frame, quality }),
@@ -116,11 +121,13 @@ await browserTest(async (browser, url) => {
       runtime.draw()
       return snapshot()
     }, id)
+    await checkReads()
     const small = await capture(index)
     assert.equal(await page.evaluate(() => submissions), 2)
-    assert.deepEqual(await page.evaluate(() => partialReads), [])
+    const beforeReads = await checkReads([720, 300])
     const file = await capture(index, 'reference')
     assert.equal(await page.evaluate(() => submissions), 2)
+    const reads = await checkReads([720, 300], [2592, 1080])
     const stats = compare(file, file)
     assert.equal(stats.width, 2592)
     assert.equal(stats.height, 1080)
@@ -130,9 +137,8 @@ await browserTest(async (browser, url) => {
     assert.equal(await page.evaluate(() => snapshot()), before)
     await writeFile(output + '/' + id + '.png', file)
     console.log(id, index, stats, restored)
-    const reads = await page.evaluate(() => partialReads.splice(0))
-    assert.deepEqual(reads, expectedReads)
-    shots.push({ id, index, stats, restored, reads })
+    const afterReads = await checkReads([720, 300])
+    shots.push({ id, index, stats, restored, beforeReads, reads, afterReads })
   }
   // Advance *and render* every frame, including the initial state. Smaller
   // terrain and raster keep the software backend regression affordable.
@@ -146,7 +152,9 @@ await browserTest(async (browser, url) => {
     runtime.draw()
     return snapshot()
   })
+  await checkReads()
   const direct = await capture(240)
+  await checkReads([288, 120])
   assert.equal(await page.evaluate(() => submissions), 1)
   const running = await page.evaluate(async () => {
     runtime.seekFrame(0)
@@ -170,6 +178,7 @@ await browserTest(async (browser, url) => {
     'base64',
   )
   const playback = compare(direct, played)
+  await checkReads()
   console.log('live vs frame 240', playback)
   const preview = await page.evaluate(async () => {
     runtime.setFly(true)
@@ -189,6 +198,7 @@ await browserTest(async (browser, url) => {
   }
   assert.equal(readback.current, 1)
   assert.equal(readback.restore, 2)
+  await checkReads([288, 120], [288, 120])
   console.log('preview vs live and track', readback)
   // Isolate the terrain grid with a fixed gate, bloom and lens. The near
   // contact at frame 3 is where the CPU projection test found its largest jump.
@@ -232,7 +242,7 @@ await browserTest(async (browser, url) => {
   await writeFile(output + '/terrain-192.png', coarse)
   await writeFile(output + '/terrain-384.png', fine)
   console.log('terrain grid and quality restore', terrain)
-  assert.deepEqual(await page.evaluate(() => partialReads), [])
+  await checkReads()
   await page.evaluate(() => runtime.dispose())
   assert.deepEqual(errors, [])
   await writeFile(

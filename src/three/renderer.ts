@@ -59,6 +59,7 @@ export class ThreeRenderer implements Renderer {
   private height = 1
   private scale = 1
   private referenceCapture = false
+  private readonly drainSoftwareQueue?: () => void
   private submitMs = 0
   readonly device
   readonly timer
@@ -72,6 +73,12 @@ export class ThreeRenderer implements Renderer {
       notify(info)
     }
     this.device = diagnostics(gpu, forceWebGL)
+    if (this.backend === 'WebGL 2' && this.device.software) {
+      this.drainSoftwareQueue = () => {
+        finishSoftwareBatch(gpu.getContext() as WebGL2RenderingContext)
+        this.requireDevice()
+      }
+    }
     this.timer = new GpuTimer(gpu, this.device.timestamp, this.lost)
     console.info('Astra GPU', this.device)
   }
@@ -129,6 +136,9 @@ export class ThreeRenderer implements Renderer {
     const { width, height, scale } = this
     if (size && Math.max(size.width, size.height) > this.device.maxTexture)
       throw new Error('목표 해상도가 장치 한도를 넘습니다.')
+    // A just-selected viewpoint may still be rendering. Keep its work
+    // separate from the draw for the PNG, even at preview resolution.
+    this.drainSoftwareQueue?.()
     const canvas = this.gpu.domElement as HTMLCanvasElement
     let pending: Promise<Blob>
     try {
@@ -202,14 +212,12 @@ export class ThreeRenderer implements Renderer {
     try {
       materials = factory(world, noise, light, contact?.light)
       materials.setContacts?.(data)
-      const beforeTerrain: T.Mesh['onBeforeRender'] | undefined =
-        this.backend === 'WebGL 2' && this.device.software
-          ? (_renderer, _scene, view) => {
-              if (!this.referenceCapture || view !== camera) return
-              finishSoftwareBatch(this.gpu.getContext() as WebGL2RenderingContext)
-              this.requireDevice()
-            }
-          : undefined
+      const drain = this.drainSoftwareQueue
+      const beforeTerrain: T.Mesh['onBeforeRender'] | undefined = drain
+        ? (_renderer, _scene, view) => {
+            if (this.referenceCapture && view === camera) drain()
+          }
+        : undefined
       parts = geometry(scene, world, materials, origin, beforeTerrain)
       parts.install(data).commit()
     } catch (e) {
