@@ -2,6 +2,7 @@
 // 'step' is a preferred authoring increment. Only whole numbers are enforced.
 export type Range = { min: number; max: number; step: number; whole: boolean }
 export const maxDetailSites = 8
+export const maxOutcrops = 12
 function range(min: number, max: number, step = 1, whole = false): Range {
   return { min, max, step, whole }
 }
@@ -23,6 +24,9 @@ export const limits = {
   cloudBase: range(-500, 6000),
   ridgeDetail: range(0, 2, 0.01),
   focus: range(-14500, 14500),
+  outcropWidth: range(5, 120, 0.5),
+  outcropLength: range(5, 320, 0.5),
+  outcropRise: range(1, 160, 0.5),
   lineRadius: range(128, 2048),
   incision: range(0, 60, 0.5),
   jointing: range(0, 1.5, 0.01),

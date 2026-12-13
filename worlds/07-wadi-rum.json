@@ -10,6 +10,71 @@
       "sampling": "adaptive",
       "skyline": true,
       "biome": "sandstone",
+      "outcrops": [
+        {
+          "id": "bastion",
+          "form": "spine",
+          "center": [-211, 2612],
+          "width": 26,
+          "length": 54,
+          "rise": 14,
+          "heading": 39
+        },
+        {
+          "id": "spurWest",
+          "form": "mesa",
+          "center": [-187, 2617],
+          "width": 18,
+          "length": 36,
+          "rise": 8,
+          "heading": 78
+        },
+        {
+          "id": "spurEast",
+          "form": "mesa",
+          "center": [-117, 2618],
+          "width": 23,
+          "length": 38,
+          "rise": 6.4,
+          "heading": 176
+        },
+        {
+          "id": "ridgeWall",
+          "form": "spine",
+          "center": [-141, 2543],
+          "width": 28,
+          "length": 64,
+          "rise": 19,
+          "heading": 16
+        },
+        {
+          "id": "watch",
+          "form": "spine",
+          "center": [-224, 2516],
+          "width": 22,
+          "length": 56,
+          "rise": 17,
+          "heading": 8
+        },
+        {
+          "id": "fox",
+          "form": "spine",
+          "center": [-164, 2405],
+          "width": 22,
+          "length": 44,
+          "rise": 12,
+          "heading": 42
+        },
+        {
+          "id": "crossing",
+          "form": "mesa",
+          "center": [-109, 2387],
+          "width": 20,
+          "length": 26,
+          "rise": 9,
+          "heading": 0
+        }
+      ],
       "trail": {
         "points": [
           [-110, 2771],

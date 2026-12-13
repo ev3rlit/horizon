@@ -1,4 +1,4 @@
-import { limits, maxDetailSites, type Range } from './limits.js'
+import { limits, maxDetailSites, maxOutcrops, type Range } from './limits.js'
 import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
@@ -91,6 +91,20 @@ export const worldSchema = z
             .strictObject({ from: location, to: location, radius: bounded(limits.lineRadius) })
             .optional(),
           biome: z.enum(['grassland', 'sandstone']).optional(),
+          outcrops: z
+            .array(
+              z.strictObject({
+                id,
+                form: z.enum(['spine', 'mesa']),
+                center: location,
+                width: bounded(limits.outcropWidth),
+                length: bounded(limits.outcropLength),
+                rise: bounded(limits.outcropRise),
+                heading: angle,
+              }),
+            )
+            .max(maxOutcrops)
+            .optional(),
           trail: z
             .strictObject({
               points: z.array(location).min(2).max(32),
@@ -242,6 +256,12 @@ export const worldSchema = z
         message: '툰드라 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    if (terrain?.outcrops?.length && terrain.sampling !== 'adaptive')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'outcrops'],
+        message: '암릉은 적응형 지형에서 배치할 수 있습니다.',
+      })
     if (terrain?.skyline && terrain.sampling !== 'adaptive')
       ctx.addIssue({
         code: 'custom',
@@ -351,6 +371,7 @@ export const worldSchema = z
       check(objectId(f, i), ['architecture', 'features', i, 'id']),
     )
     w.meadows?.forEach((f, i) => check(f.id, ['meadows', i, 'id']))
+    terrain?.outcrops?.forEach((f, i) => check(f.id, ['terrain', 'elevation', 'outcrops', i, 'id']))
     w.rocks?.forEach((f, i) => {
       check(f.id, ['rocks', i, 'id'])
       if (f.size[0] > f.size[1])

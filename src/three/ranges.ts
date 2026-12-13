@@ -361,7 +361,9 @@ export function rangeGround({
     .mul(visibility)
     .add(bounce)
   const sunlit = light.mul(diffuse.mul(desert ? 2.85 : 3.74))
-  const fill = boulder ? ambient : ambient.add(lift.mul(near.mul(loose).mul(desert ? 0.079 : 0.151)))
+  const fill = ambient.add(
+    lift.mul(near.mul(desert ? loose.mul(0.047).add(0.032) : loose.mul(-0.036).add(0.187))),
+  )
   const sheen = pow(dot(surface, ray.negate()).saturate().oneMinus(), 4).mul(0.23).add(0.021).mul(wet)
   const spec = pow(dot(surface, normalize(sun.sub(ray))).saturate(), 38)
   return pigment.mul(fill.add(sunlit)).add(light.mul(spec.mul(1.24)).add(lift.mul(0.16)).mul(sheen))

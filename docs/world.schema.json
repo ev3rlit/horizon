@@ -146,6 +146,74 @@
                 "sandstone"
               ]
             },
+            "outcrops": {
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,47}$"
+                  },
+                  "form": {
+                    "type": "string",
+                    "enum": [
+                      "spine",
+                      "mesa"
+                    ]
+                  },
+                  "center": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -14500,
+                        "maximum": 14500
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -14500,
+                        "maximum": 14500
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 120
+                  },
+                  "length": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 320
+                  },
+                  "rise": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 160
+                  },
+                  "heading": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  }
+                },
+                "required": [
+                  "id",
+                  "form",
+                  "center",
+                  "width",
+                  "length",
+                  "rise",
+                  "heading"
+                ],
+                "additionalProperties": false
+              }
+            },
             "trail": {
               "type": "object",
               "properties": {

@@ -369,7 +369,9 @@ export class Studio extends Viewport {
     this.change((w) => {
       const entries = (w.bookmarks ??= [])
       let index = 1
-      const taken = new Set([...this.objects, ...entries].map((a) => a.id))
+      const taken = new Set(
+        [...this.objects, ...(w.terrain.elevation?.outcrops ?? []), ...entries].map((a) => a.id),
+      )
       while (taken.has('view-' + index)) index++
       const label = reference ? reference.toUpperCase() + ' · ' + index : '시점 ' + index
       entries.push({ ...pose, id: 'view-' + index, label, frame, reference })

@@ -4,6 +4,7 @@ import type { TerrainView } from '../engine/runtime'
 import { limits, maxDetailSites } from '../engine/limits'
 import { trailGuide } from '../engine/walk'
 import { TrailTool } from './TrailTool'
+import { OutcropTool } from './OutcropTool'
 import { cameraAt } from '../engine/time'
 import { lineFromTrack } from '../engine/detail'
 import type { Studio } from './controller'
@@ -94,6 +95,8 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const water = terrain.level !== undefined && terrain.level >= bed
   const survey = world.terrain.elevation
   const sites = survey?.detailSites ?? []
+  const [outcrop, choose] = useState<string>()
+  const ridge = survey?.outcrops?.find((f) => f.id === outcrop) ?? survey?.outcrops?.[0]
   const line = survey?.detailLine
   const chord = lineFromTrack(world.camera)
   const linePoints =
@@ -212,6 +215,31 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
               <polyline points={linePoints} strokeWidth="6" opacity="0.86" />
             </g>
           )}
+          {survey?.outcrops?.map((f) => {
+            const [u, v] = frame.uv(...f.center)
+            const width = Math.max(4, (f.width * side) / frame.span),
+              height = Math.max(4, (f.length * side) / frame.span)
+            return (
+              <g
+                className="outcrop-shape"
+                key={f.id}
+                transform={`translate(${u * side} ${v * side}) rotate(${f.heading})`}
+                stroke={ridge === f ? '#fcf8da' : '#ef9772'}
+                strokeWidth={ridge === f ? 1.9 : 1.2}
+              >
+                <rect
+                  x={-width * 0.5}
+                  y={-height * 0.5}
+                  rx={width * 0.28}
+                  width={width}
+                  height={height}
+                  fill="#cd7139"
+                  fillOpacity=".24"
+                />
+                <line x1="0" x2="0" y1="0" y2={-height * 0.5} />
+              </g>
+            )
+          })}
           {guide && (
             <g className="trail-shape" fill="none" strokeLinecap="round" strokeLinejoin="round">
               {[4.6, 2.3].map((value, i) => (
@@ -364,6 +392,15 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
       </label>
       {guide && trail && (
         <TrailTool key={world.name} {...{ s, guide, trail, height, mark, select, canMove, visitSite }} />
+      )}
+      {survey?.sampling === 'adaptive' && (
+        <OutcropTool
+          s={s}
+          id={ridge?.id}
+          choose={choose}
+          canMove={canMove && loaded}
+          visitSite={visitSite}
+        />
       )}
       {survey ? (
         <>

@@ -129,6 +129,7 @@ export class Runtime {
       clock.seek(preserve ? this.clock.time : (view?.time ?? 0))
       clock.playing = view ? false : this.clock.playing
       let manual = preserve ? this.manual : view?.camera
+      let walker = preserve ? this.walker : undefined
       // A failed trial must leave both the old pose and height query alive.
       const surface =
         compiled &&
@@ -137,9 +138,26 @@ export class Runtime {
           ? inspect(compiled.data.terrain, next.water?.level)
           : this.currentSurface
       if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {
-        const aligned = new FlyCamera(manual.pose())
-        aligned.follow(surface.floor, manual.clearance)
-        manual = aligned
+        const path = next.terrain.elevation?.trail
+        // An edited outcrop or drainage layer changes the floor. Rebind
+        // a locked walk to the candidate surface without turning the lens.
+        // A moved centreline instead keeps the operator's horizontal spot.
+        if (
+          walker?.camera === manual &&
+          path &&
+          JSON.stringify(path.points) === JSON.stringify(this.world?.terrain.elevation?.trail?.points)
+        ) {
+          const { station, reverse } = walker.location
+          walker = trailWalker(trailGuide(path), surface.floor, station, reverse, manual.clearance)
+          walker.camera.yaw = manual.yaw
+          walker.camera.pitch = manual.pitch
+          walker.camera.fov = manual.fov
+          manual = walker.camera
+        } else {
+          const aligned = new FlyCamera(manual.pose())
+          aligned.follow(surface.floor, manual.clearance)
+          manual = aligned
+        }
       }
       try {
         stage.draw(evaluate(next, clock.time, manual?.pose()))
@@ -157,7 +175,7 @@ export class Runtime {
       this.world = next
       this.clock = clock
       this.manual = manual
-      if (this.walker?.camera !== manual) this.walker = undefined
+      this.walker = walker?.camera === manual ? walker : undefined
       if (previous !== stage) previous?.dispose()
       return true
     } catch (e) {

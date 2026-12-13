@@ -1,5 +1,6 @@
 import { lineDetail, siteDetail, slopeDistance, skylineDistance, type Sample } from './detail.js'
 import { trailField } from './trail.js'
+import { outcropPitch } from './outcrop.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
 
@@ -33,6 +34,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const distances = slopeDistance(grid)
   const skyline = world.terrain.elevation!.skyline ? skylineDistance(grid, cx, cz) : undefined
   const crags = !!world.terrain.elevation!.jointing
+  const formations = outcropPitch(world.terrain.elevation!.outcrops)
   let scale = 576 / cells
   const requested = cells * cells * 2
   let tris = 0
@@ -50,7 +52,8 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
       ? Math.min(raw, 2.5 * scale + Math.min(0.15, 0.002 * scale) * r + 0.42 * skyline(x, z))
       : raw
     const local = detail ? detail(x, z, primary) : primary
-    const linear = line ? Math.min(local, line(x, z, scale)) : local
+    const lined = line ? Math.min(local, line(x, z, scale)) : local
+    const linear = formations ? formations(x, z, scale, lined) : lined
     if (!walkway) return linear
     // Keep the footpath itself and its two shoulders on the ground
     // mesh. Distance to a polyline is 1-Lipschitz. The capped lookup
@@ -89,7 +92,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   // Long flat strips can cross a dyadic subdivision threshold all at once.
   // If the area estimate oscillates above budget, bracket a feasible scale
   // and approach it from the sparse side. Count is monotone in scale.
-  if ((line || walkway || skyline) && tris > requested * 1.05) {
+  if ((line || walkway || skyline || formations) && tris > requested * 1.05) {
     let low = scale
     for (let i = 0; i < 8 && tris > requested; i++) {
       scale *= 1.5

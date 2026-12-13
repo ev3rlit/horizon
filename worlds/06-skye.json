@@ -10,6 +10,62 @@
       "sampling": "adaptive",
       "skyline": true,
       "biome": "grassland",
+      "outcrops": [
+        {
+          "id": "curtain",
+          "form": "mesa",
+          "center": [-106, -689],
+          "width": 18,
+          "length": 36,
+          "rise": 12,
+          "heading": 68
+        },
+        {
+          "id": "cove",
+          "form": "spine",
+          "center": [-111, -657],
+          "width": 17,
+          "length": 26,
+          "rise": 6.5,
+          "heading": 107
+        },
+        {
+          "id": "horn",
+          "form": "spine",
+          "center": [-49, -646],
+          "width": 21,
+          "length": 38,
+          "rise": 15.5,
+          "heading": 81
+        },
+        {
+          "id": "crown",
+          "form": "mesa",
+          "center": [-38, -645],
+          "width": 16,
+          "length": 24,
+          "rise": 9.5,
+          "heading": 58
+        },
+        {
+          "id": "rockfold",
+          "form": "mesa",
+          "center": [15, -616],
+          "width": 17,
+          "length": 33,
+          "rise": 5,
+          "heading": 115
+        },
+        {
+          "id": "breakwater",
+          "form": "spine",
+          "center": [51, -432],
+          "width": 25,
+          "length": 38,
+          "rise": 11.3,
+          "heading": 11
+        }
+      ],
       "trail": {
         "points": [
           [-168, -793],

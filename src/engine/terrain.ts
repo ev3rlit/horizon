@@ -1,4 +1,5 @@
 import { jointRelief } from './joints.js'
+import { outcropRelief } from './outcrop.js'
 import { trailField } from './trail.js'
 import { vertexShelter } from './shelter.js'
 import { adaptive, type TerrainMesh } from './adaptive.js'
@@ -32,8 +33,10 @@ export function heightSampler(world: World, elevation?: ElevationGrid) {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
     const line = world.terrain.elevation.trail
-    const trail = line && trailField(line, (x, z) => highland(world, x, z, 0.5, elevation))
-    return (x: number, z: number, spacing = 1) => highland(world, x, z, spacing, elevation, trail)
+    const lift = outcropRelief(world.terrain.elevation.outcrops, world.seed, noise)
+    const trail =
+      line && trailField(line, (x, z) => highland(world, x, z, 0.5, elevation, undefined, lift))
+    return (x: number, z: number, spacing = 1) => highland(world, x, z, spacing, elevation, trail, lift)
   }
   return (x: number, z: number, spacing = 1) => proceduralHeight(world, x, z, spacing)
 }
@@ -162,6 +165,7 @@ function highland(
   spacing: number,
   grid: ElevationGrid,
   trail?: ReturnType<typeof trailField>,
+  lift?: ReturnType<typeof outcropRelief>,
 ) {
   const { terrain, seed } = world
   const {
@@ -185,7 +189,10 @@ function highland(
   const upland = smooth(4, 76, y)
   const wear = trail?.wear(x, z, spacing) ?? 0
   const rut = wear * (trail?.depth ?? 0)
-  const ground = (base: number) => (trail ? trail.shape(x, z, spacing, base) - rut : base)
+  const ground = (base: number) => {
+    const y = lift ? base + lift(x, z, spacing) : base
+    return trail ? trail.shape(x, z, spacing, y) - rut : y
+  }
   const inland = biome === 'sandstone'
   // Geometric cuts are bounded in metres, band limited and taper to zero
   // before reaching flat shorelines or distant, under-resolved triangles.

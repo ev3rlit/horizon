@@ -680,3 +680,58 @@ test('A locked walk uses the active surface, survives failures and releases on l
   assert.equal(engine.placeOnTrail(10), false)
   await engine.dispose()
 })
+
+test('Sculpting at a station rebinds the locked view transactionally and never follows a moved centreline by accident', async () => {
+  const doc = JSON.parse(readFileSync('worlds/06-skye.json', 'utf8'))
+  const e = doc.terrain.elevation
+  e.trail.points = [
+    [0, 0],
+    [0, 100],
+  ]
+  let y = 16
+  const { engine } = setup(async () => ({
+    ...empty,
+    terrain: {
+      positions: new Float32Array([
+        -16000,
+        y,
+        -16000,
+        16000,
+        y,
+        -16000,
+        -16000,
+        y,
+        16000,
+        16000,
+        y,
+        16000,
+      ]),
+      indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
+    },
+  }))
+  await engine.load(JSON.stringify(doc))
+  engine.placeOnTrail(36, true, 2.25)
+  const first = engine.manual!
+  first.look(-75, 30)
+  first.fov = 75
+  y = 23
+  e.outcrops[0].rise += 1
+  await assert.rejects(engine.load(JSON.stringify({ ...doc, name: 'Fail' }), true))
+  assert.equal(engine.manual, first)
+  assert.equal(engine.manual!.eye[1], 18.25)
+  await engine.load(JSON.stringify(doc), true)
+  assert.deepEqual(engine.onTrail, { station: 36, reverse: true, length: 100 })
+  const view = engine.manual!
+  assert.notEqual(view, first)
+  assert.equal(view.yaw, first.yaw)
+  assert.equal(view.pitch, first.pitch)
+  assert.equal(view.fov, 75)
+  assert.deepEqual(view.eye, [0, 25.25, 36])
+  engine.moveCamera(1, 0, 0, 7)
+  assert.deepEqual(view.eye, [0, 25.25, 29])
+  e.trail.points[0][0] = 52
+  await engine.load(JSON.stringify(doc), true)
+  assert.equal(engine.onTrail, undefined)
+  assert.deepEqual(engine.manual!.eye, [0, 25.25, 29])
+  await engine.dispose()
+})

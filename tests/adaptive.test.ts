@@ -19,6 +19,8 @@ import {
 } from '../src/engine/index'
 import { channels } from '../src/engine/drainage'
 import { adaptive } from '../src/engine/adaptive'
+import { outcropPitch, outcropRelief } from '../src/engine/outcrop'
+import { maxOutcrops, noise, type Outcrop } from '../src/engine/index'
 const fixture = () => parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
 test('D8 respects diagonals, sinks and flat plateaux without wraparound', () => {
   const flat = new Float32Array(9)
@@ -440,4 +442,107 @@ test('A fixed skyline, trail and detail sites share the budget without cracks or
   delete e.detailLine
   delete e.detailSites
   assert.throws(() => parseWorld(JSON.stringify(world)), /먼 능선/)
+})
+
+const crag: Outcrop = {
+  id: 'west',
+  center: [15, -231],
+  length: 42,
+  width: 12,
+  rise: 13.5,
+  heading: 0,
+  form: 'mesa',
+}
+test('Authored forms preserve bearing, fade continuously and do not stack at overlapping centres', () => {
+  const [x, z] = crag.center
+  const relief = (...forms: Outcrop[]) => outcropRelief(forms, 29, noise)!
+  const mound = relief(crag)
+  const tall = mound(x, z, 0.35)
+  assert.ok(tall > 9 && tall < 19)
+  assert.equal(mound(x, z, 10), 0)
+  assert.equal(mound(x + 8, z, 0.35), 0)
+  assert.ok(mound(x, z + 8, 0.35) > 1)
+  const turn = relief({ ...crag, heading: 90 })
+  for (const [dx, dz] of [
+    [0, 4],
+    [8, 1],
+    [0, 25],
+    [1.5, -10],
+    [-4, 5],
+  ]) {
+    assert.ok(Math.abs(turn(x - dz, z + dx, 0.351) - mound(x + dx, z + dz, 0.351)) < 1e-9)
+  }
+  const other: Outcrop = { ...crag, id: 'other', form: 'spine', rise: 8.1 }
+  assert.equal(relief(crag, other)(x, z, 0.35), Math.max(tall, relief(other)(x, z, 0.35)))
+  assert.equal(relief(other, crag)(x, z, 0.35), relief(crag, other)(x, z, 0.35))
+  // The height is defined by data and seed only.
+  assert.equal(mound(x, z, 0.35), relief(structuredClone(crag))(x, z, 0.35))
+  assert.notEqual(outcropRelief([crag], 528, noise)!(x, z, 0.35), tall)
+})
+test('Oriented detail ramps stay Lipschitz, including two arbitrarily close shoulders', () => {
+  const pitch = outcropPitch([
+    { ...crag, heading: 41 },
+    { ...crag, id: 'eastside', heading: -69, center: [17, -234] },
+  ])!
+  for (let k = 0; k < 2048; k++) {
+    const x = 15 + 128 * (hash(k, 0, 11) - 0.5),
+      z = -231 + 128 * (hash(k, 1, 11) - 0.5)
+    const dx = hash(k, 2, 11) - 0.5,
+      dz = hash(k, 3, 11) - 0.5
+    const delta = Math.abs(pitch(x, z, 1.32, 21) - pitch(x + dx, z + dz, 1.32, 21))
+    assert.ok(delta <= 0.55 * Math.hypot(dx, dz) + 1e-9)
+  }
+})
+test('At the minimum terrain budget an edited outcrop field is watertight and bounded', () => {
+  const w = parseWorld(readFileSync('worlds/06-skye.json', 'utf8'))
+  const e = w.terrain.elevation!
+  e.outcrops = Array.from({ length: maxOutcrops }, (_, i) => ({
+    ...crag,
+    id: 'cap' + i,
+    heading: i * 24,
+    center: [i % 2 ? 14500 : -14500, Math.round(i * 2000) - 12000],
+    width: i % 2 ? 120 : 5,
+    length: i % 3 ? 320 : 5,
+  }))
+  const before = geometryKeys(w)
+  assert.doesNotThrow(() => parseWorld(JSON.stringify(w)))
+  const side = 129
+  const grid = { side, id: e.id, heights: new Float32Array(side ** 2) }
+  const lift = outcropRelief(e.outcrops, w.seed, noise)!
+  for (const cells of [64, 101]) {
+    const t = adaptive(w, cells, grid, lift)
+    closed(t)
+    assert.ok(t.indices.length <= 6 * cells * cells * 1.05)
+  }
+  e.outcrops[0].rise++
+  const next = geometryKeys(w)
+  assert.notEqual(next.terrain, before.terrain)
+  assert.notEqual(next.rocks, before.rocks)
+  assert.notEqual(next.plants, before.plants)
+  assert.equal(next.noise, before.noise)
+  e.outcrops.push(crag)
+  assert.throws(() => parseWorld(JSON.stringify(w)))
+  e.outcrops = [{ ...crag, id: w.bookmarks![0].id }]
+  assert.throws(() => parseWorld(JSON.stringify(w)), /중복/)
+  for (const patch of [
+    { width: 0 },
+    { length: 321 },
+    { rise: 161 },
+    { heading: 391 },
+    { form: 'slope' },
+    { center: [15999, 0] },
+  ]) {
+    assert.throws(() =>
+      parseWorld(
+        JSON.stringify({
+          ...w,
+          terrain: { ...w.terrain, elevation: { ...e, outcrops: [{ ...crag, ...patch }] } },
+        }),
+      ),
+    )
+  }
+  e.outcrops = [crag]
+  e.sampling = 'grid'
+  delete e.skyline
+  assert.throws(() => parseWorld(JSON.stringify(w)), /암릉/)
 })

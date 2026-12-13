@@ -259,3 +259,31 @@
 .trail-tool p {
   margin-bottom: 0;
 }
+
+.terrain-map .outcrop-tool {
+  display: block;
+  padding: 9px 0;
+  border-top: none;
+  color: #ddd;
+}
+.outcrop-tool summary {
+  color: #f8b99a;
+}
+.outcrop-tool fieldset {
+  margin: 7px 0 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.outcrop-tool .numeric,
+.outcrop-tool label {
+  padding-top: 6px;
+  margin-top: 7px;
+}
+.outcrop-tool .numeric input {
+  width: 92px;
+  cursor: text;
+}
+.outcrop-tool p {
+  margin-bottom: 8px;
+}
