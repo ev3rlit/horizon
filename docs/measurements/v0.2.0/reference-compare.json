@@ -1,0 +1,103 @@
+{
+  "asar": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+  "browser": "156.0.8078.79",
+  "api": "WebGL 2",
+  "frames": [
+    {
+      "name": "cloudbreak",
+      "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "frame": 0,
+      "studio": "2371d5029790c9594bbc82aec14d959b5d4562d1414326a86bd05801e4f79c35",
+      "player": "2371d5029790c9594bbc82aec14d959b5d4562d1414326a86bd05801e4f79c35",
+      "reference": "2371d5029790c9594bbc82aec14d959b5d4562d1414326a86bd05801e4f79c35",
+      "playerDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 65.63755647010713
+      },
+      "browserDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 65.63755647010713
+      }
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "frame": 0,
+      "studio": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483",
+      "player": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483",
+      "reference": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483",
+      "playerDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.609243983906545
+      },
+      "browserDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.609243983906545
+      }
+    },
+    {
+      "name": "rainline",
+      "world": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "frame": 0,
+      "studio": "fa78a9a79d464bbcaddb0bf2ac38cac05e3078273d0bb29a8ebaeb9d7f511302",
+      "player": "fa78a9a79d464bbcaddb0bf2ac38cac05e3078273d0bb29a8ebaeb9d7f511302",
+      "reference": "fa78a9a79d464bbcaddb0bf2ac38cac05e3078273d0bb29a8ebaeb9d7f511302",
+      "playerDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.60140046810147
+      },
+      "browserDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.60140046810147
+      }
+    },
+    {
+      "name": "cottongrass",
+      "world": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+      "frame": 0,
+      "studio": "f2fa7bb08a2379c928d087239b751ba24d3ba0fff83e5071e93aa58bd9113472",
+      "player": "f2fa7bb08a2379c928d087239b751ba24d3ba0fff83e5071e93aa58bd9113472",
+      "reference": "f2fa7bb08a2379c928d087239b751ba24d3ba0fff83e5071e93aa58bd9113472",
+      "playerDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 69.7551103625131
+      },
+      "browserDifference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 69.7551103625131
+      }
+    }
+  ]
+}

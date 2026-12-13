@@ -1,0 +1,238 @@
+{
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "sha256": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+  "views": [
+    {
+      "shot": {
+        "frame": 0
+      },
+      "withReflection": {
+        "calls": 76,
+        "triangles": 4072330,
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "f0ad904c1e6f287794c408eb8e8a20160ad8092b71e0693c999b05869e3b0973",
+        "png": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a"
+      },
+      "horizon": {
+        "calls": 59,
+        "triangles": 2570525,
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+        "png": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a"
+      },
+      "difference": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 65.18447916540812,
+        "changed": 0
+      }
+    },
+    {
+      "shot": {
+        "frame": 288
+      },
+      "withReflection": {
+        "calls": 70,
+        "triangles": 3895370,
+        "eye": [
+          -2602.588,
+          40.356,
+          -127.195
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "f0ad904c1e6f287794c408eb8e8a20160ad8092b71e0693c999b05869e3b0973",
+        "png": "64c1547dd18f65291c36864560a22f75ed8d681a24f315e2b3dd42a465defb6f"
+      },
+      "horizon": {
+        "calls": 54,
+        "triangles": 2467005,
+        "eye": [
+          -2602.588,
+          40.356,
+          -127.195
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+        "png": "64c1547dd18f65291c36864560a22f75ed8d681a24f315e2b3dd42a465defb6f"
+      },
+      "difference": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 56.8235859772717,
+        "changed": 0
+      }
+    },
+    {
+      "shot": {
+        "frame": 576
+      },
+      "withReflection": {
+        "calls": 84,
+        "triangles": 4465726,
+        "eye": [
+          -2627.575,
+          61.826,
+          -117.693
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "f0ad904c1e6f287794c408eb8e8a20160ad8092b71e0693c999b05869e3b0973",
+        "png": "d9c3dcbb15d79df6d7b06c34fe7ecc72a8d3bff8fffec7df2ab575b4373e58c5"
+      },
+      "horizon": {
+        "calls": 70,
+        "triangles": 3115841,
+        "eye": [
+          -2627.575,
+          61.826,
+          -117.693
+        ],
+        "sun": [
+          -0.7969045380297319,
+          0.3420201433256687,
+          0.4979612222122407
+        ],
+        "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+        "png": "3f6bd11f7ee8bb5e8126fdd5779d653f6f7c037af7c4d6f4a10ff27d98af013a"
+      },
+      "difference": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0.030788845486111112,
+        "p99": 0,
+        "max": 46,
+        "sigma": 53.06029139749307,
+        "changed": 645
+      }
+    },
+    {
+      "shot": {
+        "frame": 0,
+        "azimuth": 12,
+        "elevation": 23
+      },
+      "withReflection": {
+        "calls": 147,
+        "triangles": 7394558,
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "sun": [
+          0.19138372048725064,
+          0.3907311284892737,
+          -0.9003896138683279
+        ],
+        "world": "f0ad904c1e6f287794c408eb8e8a20160ad8092b71e0693c999b05869e3b0973",
+        "png": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1"
+      },
+      "horizon": {
+        "calls": 130,
+        "triangles": 5892753,
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "sun": [
+          0.19138372048725064,
+          0.3907311284892737,
+          -0.9003896138683279
+        ],
+        "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+        "png": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1"
+      },
+      "difference": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.90244625665704,
+        "changed": 0
+      }
+    }
+  ]
+}

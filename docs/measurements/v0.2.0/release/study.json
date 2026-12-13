@@ -1,0 +1,325 @@
+{
+  "width": 1440,
+  "height": 600,
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "id": "moss",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          1510,
+          100,
+          -689
+        ],
+        "fov": 48
+      },
+      "source": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "documents": [
+        "efe7b814d03c684bfb85dbbb4a495a7155d64172f84470c45e4b6e7fba88e7c9",
+        "73c1de1fbd35cc70a74ac1ae342836099242eb9eba3202a445a93a29c01afac1"
+      ],
+      "png": [
+        "71360ca85fd4f393b6d6a1ca3a97e75bef87e071027c8495d1d4b792f08573dd",
+        "c73ae1262aa86ceb099b32609a9e840677cbce87a27084417d2772f62083eea8"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 6.0189664351851855,
+        "p99": 77,
+        "max": 153,
+        "sigma": 65.57627583398109
+      }
+    },
+    {
+      "id": "water",
+      "frame": 492,
+      "pose": {
+        "eye": [
+          171.37609953703705,
+          81.20613425925926,
+          -132.3962962962963
+        ],
+        "target": [
+          1903.2342592592593,
+          134.38136574074076,
+          -342.20185185185187
+        ],
+        "fov": 46.85613425925926
+      },
+      "source": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "documents": [
+        "4748c5fb529e564f94f42e1df2a17e5650675be33575518f96f7af6329b213af",
+        "73c1de1fbd35cc70a74ac1ae342836099242eb9eba3202a445a93a29c01afac1"
+      ],
+      "png": [
+        "2d86bf7c6416b5afcc990fbf01909da2accd80f2619146df35e356466451854c",
+        "e8b09bc924360c4fbf8cd06091ad774ba43fae29b51cd846cc5491872fed592e"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 1.0702588734567902,
+        "p99": 21,
+        "max": 42,
+        "sigma": 49.485211233665716
+      }
+    },
+    {
+      "id": "veil",
+      "frame": 720,
+      "pose": {
+        "eye": [
+          1011,
+          322,
+          -260
+        ],
+        "target": [
+          3542,
+          142,
+          -67
+        ],
+        "fov": 48
+      },
+      "source": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "documents": [
+        "6e724d22c6d75f7151bdaf41f914a18354798dd2639f0abb521d7203335d22c6",
+        "73c1de1fbd35cc70a74ac1ae342836099242eb9eba3202a445a93a29c01afac1"
+      ],
+      "png": [
+        "909fedd5690a9858b4bde4070b656048daa8193581d562260d4dfca4beeb0cb4",
+        "4a011e0052bf88dde23e2fbc92458462de007284593c36c0b6cb909ee2bee1bc"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 11.340595293209876,
+        "p99": 53,
+        "max": 79,
+        "sigma": 45.86023012893888
+      }
+    },
+    {
+      "id": "grass",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          1210,
+          4.9,
+          907
+        ],
+        "target": [
+          337,
+          281,
+          -2050
+        ],
+        "fov": 61
+      },
+      "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "documents": [
+        "c943db6aff754dc76346234eb44dc8ee6481d8a989f66138c81869bb1b4105b5",
+        "2e98362cde7e5bc17de9b53df2ff6c8a6dc1f45c27de2ef0424e4840cec1c94b"
+      ],
+      "png": [
+        "e232d2cdf6c94b9ff6e9306ee32d8ec59aa3fbe03203baececb437cf1c0d98bf",
+        "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 4.1437125771604935,
+        "p99": 65,
+        "max": 151,
+        "sigma": 52.51742468506068
+      }
+    },
+    {
+      "id": "mirror",
+      "frame": 300,
+      "pose": {
+        "eye": [
+          1225.189,
+          4.353580000000001,
+          859.229
+        ],
+        "target": [
+          278.27599999999995,
+          334.808,
+          -2236.9700000000003
+        ],
+        "fov": 59.062999999999995
+      },
+      "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "documents": [
+        "cb761d63c2718804475742dd455526c941f752d4269015358dac797db7335aea",
+        "2e98362cde7e5bc17de9b53df2ff6c8a6dc1f45c27de2ef0424e4840cec1c94b"
+      ],
+      "png": [
+        "e0bf7081cefbdacb19de190e352ae8529f2287d3476d368ce31e9a9e63115293",
+        "fb8f8d61d211933cc601485677f373227fc8f1b930f0fbc16dc00466b945619b"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 17.990917438271605,
+        "p99": 112,
+        "max": 135,
+        "sigma": 47.870118958162614
+      }
+    },
+    {
+      "id": "layers",
+      "frame": 156,
+      "pose": {
+        "eye": [
+          904.44921875,
+          415.1712239583333,
+          2.9283854166666665
+        ],
+        "target": [
+          -1012.5325520833334,
+          305.5494791666667,
+          1183.21875
+        ],
+        "fov": 46.9609375
+      },
+      "source": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "documents": [
+        "e4004b9783fb0f40a548981c700b5d6f83cf2f61340dc25789b76c4987ed3076",
+        "68bac5b9bff465b51f9a72d2e8c57cfe711c0192da613ca6a22b0f8241a0f524"
+      ],
+      "png": [
+        "18c8e42f4679c22865c24a9bde9e98d2f610975209d01b4a33bdb9c10213c82f",
+        "11eb33661a61b7cd17d26bd8c5e61a7f2d306ce8bb2cc00f7284f14329871e48"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 18.581643904320988,
+        "p99": 121,
+        "max": 155,
+        "sigma": 50.245125442328884
+      }
+    },
+    {
+      "id": "snow",
+      "frame": 181,
+      "pose": {
+        "eye": [
+          250,
+          173,
+          -223
+        ],
+        "target": [
+          -1199.9999999999998,
+          284,
+          1046
+        ],
+        "fov": 51
+      },
+      "source": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "documents": [
+        "12a75275cc86b0e8c721ab3020798afe91ec281b9ec575b405c0eaa7094e5749",
+        "68bac5b9bff465b51f9a72d2e8c57cfe711c0192da613ca6a22b0f8241a0f524"
+      ],
+      "png": [
+        "b525bebb75d7efad84c1244c966e3caaeb223ada7116fc9978b7ef747eb983c5",
+        "473a11b51850c3ff5a258352b1893b5202444a17194018542161a0bf73feeacc"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 8.676672453703704,
+        "p99": 130,
+        "max": 160,
+        "sigma": 45.619622140513854
+      }
+    },
+    {
+      "id": "shore",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          1210,
+          4.9,
+          907
+        ],
+        "target": [
+          337,
+          281,
+          -2050
+        ],
+        "fov": 61
+      },
+      "source": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "documents": [
+        "35465b3c958dbccd94d31a9611c25ed4cf00397fe95c86207db77b6c4ccfa848",
+        "2e98362cde7e5bc17de9b53df2ff6c8a6dc1f45c27de2ef0424e4840cec1c94b"
+      ],
+      "png": [
+        "07585c81d9572262f56368105aa4f0b849947db0c87213d510244291dc43b64c",
+        "6bd7602d459a89cfd9d009434a1f0ee5e043ba7edec0f3ed571558400bd0e836"
+      ],
+      "changes": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0.23055246913580246,
+        "p99": 0,
+        "max": 132,
+        "sigma": 50.04828497554871
+      }
+    }
+  ]
+}

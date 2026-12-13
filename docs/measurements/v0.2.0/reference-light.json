@@ -1,0 +1,68 @@
+{
+  "frame": 0,
+  "reference": "mist-08",
+  "sight": {
+    "frames": 577,
+    "minimum": {
+      "frame": 0,
+      "meters": 2.949807800292767,
+      "surface": "terrain"
+    },
+    "outside": null,
+    "submerged": null,
+    "noDirection": null
+  },
+  "initial": {
+    "azimuth": 238,
+    "elevation": 20,
+    "near": 0.7511469393466613,
+    "middle": 0.4645533539332789,
+    "far": 0.20424914174346234
+  },
+  "side": {
+    "azimuth": 12,
+    "elevation": 23,
+    "near": 0.7509935140604359,
+    "middle": 0.45541698939513886,
+    "far": 0.27250832962469995
+  },
+  "files": [
+    {
+      "name": "cloudbreak",
+      "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "studio": "2371d5029790c9594bbc82aec14d959b5d4562d1414326a86bd05801e4f79c35",
+      "player": "2371d5029790c9594bbc82aec14d959b5d4562d1414326a86bd05801e4f79c35",
+      "difference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 65.63755647010713
+      }
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "studio": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483",
+      "player": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483",
+      "difference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.609243983906545
+      }
+    }
+  ],
+  "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+  "delta": {
+    "width": 2592,
+    "height": 1080,
+    "mean": 43.64010904873495,
+    "p99": 144,
+    "max": 184,
+    "sigma": 65.63755647010713
+  }
+}

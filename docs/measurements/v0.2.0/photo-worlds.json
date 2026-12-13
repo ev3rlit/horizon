@@ -1,0 +1,248 @@
+[
+  {
+    "sha256": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+    "name": "Krossá · 비구름 아래 이끼밭",
+    "seed": 3311,
+    "photos": [
+      {
+        "reference": "lava-01",
+        "sha256": "90e7d7619be7b8c916fa4c51ef87c71a8705ea496a4582fe97ee325e680b9563"
+      },
+      {
+        "reference": "ground-01",
+        "sha256": "8bb928e92b5ffd4669717b8e51179935e9b6128983da125341d9eb9e271619f7"
+      },
+      {
+        "reference": "ridge-01",
+        "sha256": "c22833958deea00229b5c42c7c9324b6e53b37a3395e3e319e5c442309675166"
+      }
+    ],
+    "path": {
+      "frames": 577,
+      "minimum": {
+        "frame": 0,
+        "meters": 2.501491744995189,
+        "surface": "terrain"
+      },
+      "outside": null,
+      "submerged": null,
+      "noDirection": null
+    },
+    "nearest": {
+      "frame": 100,
+      "meters": 1.2616456553075794,
+      "id": "cap/1676"
+    },
+    "triangles": 663648,
+    "rocks": 8151,
+    "sedge": 12537,
+    "cotton": 83,
+    "shots": [
+      {
+        "id": "field",
+        "frame": 0,
+        "reference": "lava-01",
+        "studio": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+        "withoutGuide": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.79495527509726
+        },
+        "preview": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.79495527509726
+        },
+        "player": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 51.79495527509726
+        }
+      },
+      {
+        "id": "wind",
+        "frame": 288,
+        "reference": "ground-01",
+        "studio": "9ff23e0ae8f9949c7fee782d4a7f8f09712aae8759b3f8d76934923c9cec7a21",
+        "player": "9ff23e0ae8f9949c7fee782d4a7f8f09712aae8759b3f8d76934923c9cec7a21",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 47.57379852724401
+        }
+      },
+      {
+        "id": "rise",
+        "frame": 576,
+        "reference": "ridge-01",
+        "studio": "a9462215ba245fb5b04aeae225f762fc84ad6349b33cda1992372ad97c5bba87",
+        "player": "a9462215ba245fb5b04aeae225f762fc84ad6349b33cda1992372ad97c5bba87",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 42.5264673470758
+        }
+      }
+    ],
+    "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+    "swatch": {
+      "x": 203,
+      "y": 466,
+      "preserve": false,
+      "original": "#8a884a",
+      "sample": "#aeac8b",
+      "pigment": "#a6a47e",
+      "amount": 75,
+      "delta": {
+        "width": 1152,
+        "height": 480,
+        "mean": 10.503084611304013,
+        "p99": 59,
+        "max": 69,
+        "sigma": 46.9180677625342
+      },
+      "before": "0e2932f0658fc5f2edd5b50cc7e37efc33680c59a403ea2672a003fccd6443c0",
+      "after": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+      "saved": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80"
+    }
+  },
+  {
+    "sha256": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+    "name": "Krossá · 황새풀 습지",
+    "seed": 3311,
+    "photos": [
+      {
+        "reference": "grass-01",
+        "sha256": "3ed0d7fc5c3c3336f061b7bb85f6b5f0f0401c82ad959da61fb9b7cd28857536"
+      },
+      {
+        "reference": "river-08",
+        "sha256": "ed3f44b59cc49ee69ac2d74315fd18f38268a42cbdadaddf845c4e882570de75"
+      },
+      {
+        "reference": "mist-03",
+        "sha256": "db45f2c41bf0a5530222f14cbf10609549aec241f15b8b0b0eeec249850f63f0"
+      }
+    ],
+    "path": {
+      "frames": 577,
+      "minimum": {
+        "frame": 0,
+        "meters": 1.9645028328898133,
+        "surface": "terrain"
+      },
+      "outside": null,
+      "submerged": null,
+      "noDirection": null
+    },
+    "nearest": {
+      "frame": 32,
+      "meters": 1.9858099390587156,
+      "id": "gravel/470"
+    },
+    "triangles": 663156,
+    "rocks": 890,
+    "sedge": 14865,
+    "cotton": 6024,
+    "shots": [
+      {
+        "id": "field",
+        "frame": 0,
+        "reference": "grass-01",
+        "studio": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+        "withoutGuide": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 68.61070787360862
+        },
+        "preview": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 68.61070787360862
+        },
+        "player": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 68.61070787360862
+        }
+      },
+      {
+        "id": "wind",
+        "frame": 288,
+        "reference": "river-08",
+        "studio": "6c1dbc75bbe8d84f8a4b64b60f18f549b90cf56185ed3ea53d5fc443850318e9",
+        "player": "6c1dbc75bbe8d84f8a4b64b60f18f549b90cf56185ed3ea53d5fc443850318e9",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 66.60279291016585
+        }
+      },
+      {
+        "id": "rise",
+        "frame": 576,
+        "reference": "mist-03",
+        "studio": "b40fbe3251b04f9d87c069a72594cf93df3086e10fd96f1bbc74cf0dc76aff6a",
+        "player": "b40fbe3251b04f9d87c069a72594cf93df3086e10fd96f1bbc74cf0dc76aff6a",
+        "difference": {
+          "width": 1152,
+          "height": 480,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 61.99183324257203
+        }
+      }
+    ],
+    "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+    "swatch": {
+      "x": 399,
+      "y": 258,
+      "preserve": true,
+      "original": "#8a884a",
+      "sample": "#947d50",
+      "pigment": "#968451",
+      "amount": 75,
+      "delta": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0.1089867862654321,
+        "p99": 3,
+        "max": 12,
+        "sigma": 68.61114309319305
+      },
+      "before": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
+      "after": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+      "saved": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c"
+    }
+  }
+]

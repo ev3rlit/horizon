@@ -1,0 +1,212 @@
+{
+  "version": "0.2.0",
+  "engine": "8c60aa5081c807006142b7195aaddbc7581fb271",
+  "asar": "d4dbf4d324121160d62f60602c2ac8c4272129ddf158fcf8ff25bf2f8d77e839",
+  "environment": "Linux x64 · Electron 45.7.0 · ANGLE SwiftShader · WebGL 2 · 4 vCPU · Xvfb",
+  "referenceHost": "156.0.8078.79",
+  "preview": [
+    1152,
+    480
+  ],
+  "reference": [
+    2592,
+    1080
+  ],
+  "frame": 0,
+  "bookmark": "field",
+  "instrument": "Player on a test copy. Performance.now() in the renderer, rounded milliseconds relative to first draw. Checkpoint value at end of event string includes time blocked in the readback, not GPU execution time.",
+  "trials": [
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "preview": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "method": "canvas.toBlob",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 6,
+          "event": "toBlob 60 2592 1080"
+        },
+        {
+          "ms": 17973,
+          "event": "toBlob queued"
+        }
+      ],
+      "exit": 512,
+      "reference": null
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "preview": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "method": "pixel pack buffer, fenceSync and polling",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 9,
+          "event": "toBlob 60 2592 1080"
+        },
+        {
+          "ms": 10,
+          "event": "pbo queued"
+        },
+        {
+          "ms": 18662,
+          "event": "failed"
+        }
+      ],
+      "exit": 512,
+      "reference": null
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "preview": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "method": "flush and finish after selected draws",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 15,
+          "event": "toBlob 60 2592 1080"
+        },
+        {
+          "ms": 17546,
+          "event": "toBlob queued"
+        },
+        {
+          "ms": 17638,
+          "event": "done"
+        }
+      ],
+      "exit": 512,
+      "reference": null
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "preview": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "method": "8 one-pixel readbacks in the main camera",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 4405,
+          "event": "checkpoint 10 4403"
+        },
+        {
+          "ms": 5638,
+          "event": "checkpoint 24 1232"
+        },
+        {
+          "ms": 8470,
+          "event": "checkpoint 33 2830"
+        },
+        {
+          "ms": 9710,
+          "event": "checkpoint 42 1235"
+        },
+        {
+          "ms": 18298,
+          "event": "checkpoint 43 8587"
+        },
+        {
+          "ms": 18361,
+          "event": "checkpoint 44 63"
+        },
+        {
+          "ms": 19009,
+          "event": "checkpoint 45 647"
+        },
+        {
+          "ms": 20036,
+          "event": "checkpoint 47 1026"
+        },
+        {
+          "ms": 20041,
+          "event": "toBlob 60 2592 1080"
+        },
+        {
+          "ms": 20524,
+          "event": "toBlob queued"
+        },
+        {
+          "ms": 21705,
+          "event": "done"
+        }
+      ],
+      "exit": null,
+      "reference": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483"
+    },
+    {
+      "name": "rainline",
+      "world": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "preview": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+      "method": "one-pixel readback before full-resolution terrain",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 13480,
+          "event": "checkpoint before-land-75 13474"
+        },
+        {
+          "ms": 13486,
+          "event": "toBlob 91 2592 1080"
+        },
+        {
+          "ms": 23164,
+          "event": "toBlob queued"
+        },
+        {
+          "ms": 30129,
+          "event": "done"
+        }
+      ],
+      "exit": null,
+      "reference": "fa78a9a79d464bbcaddb0bf2ac38cac05e3078273d0bb29a8ebaeb9d7f511302"
+    },
+    {
+      "name": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "preview": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "method": "one-pixel readback before full-resolution terrain",
+      "events": [
+        {
+          "ms": 0,
+          "event": "started"
+        },
+        {
+          "ms": 9350,
+          "event": "checkpoint before-land-43 9346"
+        },
+        {
+          "ms": 9355,
+          "event": "toBlob 60 2592 1080"
+        },
+        {
+          "ms": 19662,
+          "event": "toBlob queued"
+        },
+        {
+          "ms": 20847,
+          "event": "done"
+        }
+      ],
+      "exit": null,
+      "reference": "1a5f31b0b5686adbb6dcb595d207796030b9b8ad1edc31d85f12035d6bcbe483"
+    }
+  ]
+}

@@ -99,6 +99,8 @@ D = (cos φ sin λ, sin φ, −cos φ cos λ)
 
 [런타임 a5549e9](https://github.com/ev3rlit/horizon/commit/a5549e9f9f9fe8c2d9ba4c7dbae02daa259110c5)에서 한 면을 2,048²으로 키웠다. Linux의 WebGL 2와 SwiftShader를 사용했다. 아래 값은 각 항목의 RGB 평균 절대 차이와 p99다. 겹침 열만 앞서 설명한 면 사이의 평균과 p95다. 한 채널의 범위는 0~255다.
 
+[반사 카메라의 하늘 타깃을 분리한 뒤](sky-views.ko.md) [8c60aa5](https://github.com/ev3rlit/horizon/commit/8c60aa5081c807006142b7195aaddbc7581fb271)의 새 빌드에서 같은 절차를 반복했다. 여섯 방향을 다섯 장소에서 새로 촬영했다. WebGL 2의 최종 구면 JPEG 다섯 장과 아래 측정 파일 네 개는 모두 첫 검사의 파일과 바이트 단위로 같았다.
+
 | 월드 · 북마크 | 프레임 | 면 사이 겹침 | 초기 방향의 구면과 3D | 새 방향의 구면과 3D | 새 방향의 Studio와 Player |
 |---|---:|---:|---:|---:|---:|
 | Krossá · moss | 0 | 2.671 / 6 | 5.669 / 28 | 5.480 / 27 | 0 / 0 |

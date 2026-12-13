@@ -1,0 +1,593 @@
+{
+  "version": "0.2.0",
+  "browser": "Electron 45.7.0",
+  "device": "Linux x64, WebGL 2, ANGLE SwiftShader",
+  "host": "Studio",
+  "viewport": [
+    1440,
+    960
+  ],
+  "canvas": [
+    1440,
+    600
+  ],
+  "world": "6754d10910e9d3779030e09fa0109de0987839ec2b05896190f0c7cc78ad4298",
+  "bookmark": "vista-1",
+  "frame": 0,
+  "photo": "mist-01",
+  "expected": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+  "before": "0088f7ce4bb9de949cd72d3bc395a2fd45bf5f46",
+  "after": "74ed18fe181e157a9efb7ae3088cff7f21d262ce",
+  "attempts": [
+    {
+      "id": "fast",
+      "archive": "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2",
+      "events": [
+        [
+          681,
+          "launch",
+          "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2"
+        ],
+        [
+          4174,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          14340,
+          "PROBE 14049 land or water 1 1989048"
+        ],
+        [
+          14342,
+          "PROBE 14056 land or water 3 1989048"
+        ],
+        [
+          14343,
+          "PROBE 14057 land or water 5 908271"
+        ],
+        [
+          14358,
+          "selected"
+        ],
+        [
+          14358,
+          "capture"
+        ],
+        [
+          14377,
+          "PROBE 14091 land or water 6 1989048"
+        ],
+        [
+          14384,
+          "PROBE 14099 land or water 8 1989048"
+        ],
+        [
+          14385,
+          "PROBE 14100 land or water 10 908271"
+        ],
+        [
+          14388,
+          "PROBE 14103 toBlob 10"
+        ],
+        [
+          30315,
+          "PROBE 30018 queued"
+        ],
+        [
+          30317,
+          "THREE.THREE.WebGPURenderer: WebGL Device Lost:\n\nMessage: Unknown reason"
+        ],
+        [
+          30317,
+          "PROBE 30029 lost"
+        ],
+        [
+          30382,
+          "PROBE 30096 done 19158"
+        ],
+        [
+          74391,
+          "exits",
+          [
+            {
+              "type": "GPU",
+              "reason": "abnormal-exit",
+              "exitCode": 512
+            }
+          ]
+        ]
+      ],
+      "saveAfterSelectMs": 0,
+      "toBlobSyncMs": 15915,
+      "exits": [
+        {
+          "type": "GPU",
+          "reason": "abnormal-exit",
+          "exitCode": 512
+        }
+      ],
+      "saved": false
+    },
+    {
+      "id": "barrier",
+      "archive": "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2",
+      "events": [
+        [
+          653,
+          "launch",
+          "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2"
+        ],
+        [
+          11656,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          15152,
+          "selected"
+        ],
+        [
+          15154,
+          "capture"
+        ],
+        [
+          15185,
+          "PROBE 14850 land or water 1 1989048"
+        ],
+        [
+          15195,
+          "PROBE 14863 land or water 3 1989048"
+        ],
+        [
+          15196,
+          "PROBE 14864 land or water 5 908271"
+        ],
+        [
+          24682,
+          "PROBE drained 9471"
+        ],
+        [
+          24684,
+          "PROBE 24351 land or water 6 1989048"
+        ],
+        [
+          24687,
+          "PROBE 24359 land or water 8 1989048"
+        ],
+        [
+          24687,
+          "PROBE 24360 land or water 10 908271"
+        ],
+        [
+          24688,
+          "PROBE 24363 toBlob 10"
+        ],
+        [
+          33577,
+          "PROBE 33247 queued"
+        ],
+        [
+          34089,
+          "PROBE 33764 done 1326806"
+        ],
+        [
+          34282,
+          "difference",
+          {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.45552023095264
+          }
+        ],
+        [
+          37163,
+          "exits",
+          []
+        ]
+      ],
+      "saveAfterSelectMs": 2,
+      "toBlobSyncMs": 8884,
+      "exits": [],
+      "saved": true,
+      "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+      "saveAndCompareMs": 19128,
+      "difference": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.45552023095264
+      }
+    },
+    {
+      "id": "terrain",
+      "archive": "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2",
+      "events": [
+        [
+          434,
+          "launch",
+          "fe371afa1e6f233da89afcd3c7680227c43e7abe360964c7d0646cccfce366c2"
+        ],
+        [
+          13651,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          14697,
+          "PROBE 14460 land or water 1 1989048"
+        ],
+        [
+          14698,
+          "PROBE 14468 land or water 3 1989048"
+        ],
+        [
+          14698,
+          "PROBE 14469 land or water 5 908271"
+        ],
+        [
+          14721,
+          "selected"
+        ],
+        [
+          14725,
+          "capture"
+        ],
+        [
+          24606,
+          "PROBE split 9842 1989048"
+        ],
+        [
+          24613,
+          "PROBE 24370 land or water 6 1989048"
+        ],
+        [
+          24614,
+          "PROBE 24377 land or water 8 1989048"
+        ],
+        [
+          24616,
+          "PROBE 24378 land or water 10 908271"
+        ],
+        [
+          24617,
+          "PROBE 24380 toBlob 10"
+        ],
+        [
+          33607,
+          "PROBE 33375 queued"
+        ],
+        [
+          33743,
+          "PROBE 33513 done 1326806"
+        ],
+        [
+          33918,
+          "difference",
+          {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.45552023095264
+          }
+        ],
+        [
+          36742,
+          "exits",
+          []
+        ]
+      ],
+      "saveAfterSelectMs": 4,
+      "toBlobSyncMs": 8995,
+      "exits": [],
+      "saved": true,
+      "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+      "saveAndCompareMs": 19193,
+      "difference": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.45552023095264
+      }
+    },
+    {
+      "id": "updated-1",
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "events": [
+        [
+          387,
+          "launch",
+          "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c"
+        ],
+        [
+          3532,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          12719,
+          "selected"
+        ],
+        [
+          12719,
+          "capture"
+        ],
+        [
+          12726,
+          "PROBE 12541 land or water 1 1989048"
+        ],
+        [
+          12727,
+          "PROBE 12548 land or water 3 1989048"
+        ],
+        [
+          12728,
+          "PROBE 12550 land or water 5 908271"
+        ],
+        [
+          22085,
+          "PROBE 21901 land or water 6 1989048"
+        ],
+        [
+          22087,
+          "PROBE 21906 land or water 8 1989048"
+        ],
+        [
+          22088,
+          "PROBE 21907 land or water 10 908271"
+        ],
+        [
+          22089,
+          "PROBE 21910 toBlob 10"
+        ],
+        [
+          31206,
+          "PROBE 31026 queued"
+        ],
+        [
+          31346,
+          "PROBE 31167 done 1326806"
+        ],
+        [
+          31514,
+          "difference",
+          {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.45552023095264
+          }
+        ],
+        [
+          34406,
+          "exits",
+          []
+        ]
+      ],
+      "saveAfterSelectMs": 0,
+      "toBlobSyncMs": 9116,
+      "exits": [],
+      "saved": true,
+      "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+      "saveAndCompareMs": 18795,
+      "difference": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.45552023095264
+      }
+    },
+    {
+      "id": "updated-2",
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "events": [
+        [
+          398,
+          "launch",
+          "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c"
+        ],
+        [
+          3441,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          13327,
+          "PROBE 13139 land or water 1 1989048"
+        ],
+        [
+          13337,
+          "PROBE 13151 land or water 3 1989048"
+        ],
+        [
+          13338,
+          "PROBE 13153 land or water 5 908271"
+        ],
+        [
+          13356,
+          "selected"
+        ],
+        [
+          13356,
+          "capture"
+        ],
+        [
+          22271,
+          "PROBE 22074 land or water 6 1989048"
+        ],
+        [
+          22274,
+          "PROBE 22079 land or water 8 1989048"
+        ],
+        [
+          22275,
+          "PROBE 22079 land or water 10 908271"
+        ],
+        [
+          22277,
+          "PROBE 22081 toBlob 10"
+        ],
+        [
+          31388,
+          "PROBE 31202 queued"
+        ],
+        [
+          31552,
+          "PROBE 31367 done 1326806"
+        ],
+        [
+          31739,
+          "difference",
+          {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.45552023095264
+          }
+        ],
+        [
+          34608,
+          "exits",
+          []
+        ]
+      ],
+      "saveAfterSelectMs": 0,
+      "toBlobSyncMs": 9121,
+      "exits": [],
+      "saved": true,
+      "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+      "saveAndCompareMs": 18383,
+      "difference": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.45552023095264
+      }
+    },
+    {
+      "id": "updated-3",
+      "archive": "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c",
+      "events": [
+        [
+          363,
+          "launch",
+          "2fb370dc18afb3a221e237d4707da29768eda55f7436e1a7c93ac4edaff1be9c"
+        ],
+        [
+          3333,
+          "ready",
+          [
+            1440,
+            600
+          ]
+        ],
+        [
+          12360,
+          "PROBE 12165 land or water 1 1989048"
+        ],
+        [
+          12361,
+          "PROBE 12171 land or water 3 1989048"
+        ],
+        [
+          12362,
+          "PROBE 12172 land or water 5 908271"
+        ],
+        [
+          12370,
+          "selected"
+        ],
+        [
+          12371,
+          "capture"
+        ],
+        [
+          22235,
+          "PROBE 22048 land or water 6 1989048"
+        ],
+        [
+          22237,
+          "PROBE 22057 land or water 8 1989048"
+        ],
+        [
+          22238,
+          "PROBE 22058 land or water 10 908271"
+        ],
+        [
+          22238,
+          "PROBE 22062 toBlob 10"
+        ],
+        [
+          31221,
+          "PROBE 31046 queued"
+        ],
+        [
+          31360,
+          "PROBE 31183 done 1326806"
+        ],
+        [
+          31534,
+          "difference",
+          {
+            "width": 1440,
+            "height": 600,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 43.45552023095264
+          }
+        ],
+        [
+          34413,
+          "exits",
+          []
+        ]
+      ],
+      "saveAfterSelectMs": 1,
+      "toBlobSyncMs": 8984,
+      "exits": [],
+      "saved": true,
+      "sha256": "a715b9b258ddd9899532f7d30c6c2b07e19ce58f8bdafdbad2374944aa2355f5",
+      "saveAndCompareMs": 19163,
+      "difference": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.45552023095264
+      }
+    }
+  ]
+}

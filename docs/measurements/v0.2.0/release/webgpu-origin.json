@@ -1,0 +1,557 @@
+{
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "google swiftshader",
+    "software": true,
+    "fallback": true,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "cell": 8192,
+  "width": 720,
+  "height": 300,
+  "points": [
+    [
+      0,
+      130,
+      0
+    ],
+    [
+      49999.123,
+      130,
+      0
+    ],
+    [
+      -49999.123,
+      130,
+      0
+    ],
+    [
+      4096,
+      130,
+      0
+    ],
+    [
+      0,
+      4096,
+      0
+    ],
+    [
+      0,
+      130,
+      4096
+    ]
+  ],
+  "checks": [
+    {
+      "index": 0,
+      "submit": 6.300000004470348,
+      "hit": "marker-0",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 103277,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6016,
+        "total": 74442933
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 56.57062946150327
+      }
+    },
+    {
+      "index": 1,
+      "submit": 9.699999995529652,
+      "hit": "marker-1",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 103277,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6016,
+        "total": 74442933
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 44.918409569502195
+      }
+    },
+    {
+      "index": 2,
+      "submit": 6.699999995529652,
+      "hit": "marker-2",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 103277,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6016,
+        "total": 74442933
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.06838995866065
+      }
+    },
+    {
+      "index": 3,
+      "submit": 12.199999995529652,
+      "hit": "marker-3",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 103277,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6016,
+        "total": 74442933
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.98129536785374
+      }
+    },
+    {
+      "index": 4,
+      "submit": 6.100000001490116,
+      "hit": "marker-4",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 28,
+        "programsSize": 103277,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 38,
+        "uniformBuffersSize": 6016,
+        "total": 74442933
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.16766082596963
+      }
+    },
+    {
+      "index": 5,
+      "submit": 18.799999997019768,
+      "hit": "marker-5",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.74470397117616
+      }
+    },
+    {
+      "index": 0,
+      "submit": 12.700000002980232,
+      "hit": "marker-0",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 56.57062946150327
+      }
+    },
+    {
+      "index": 2,
+      "submit": 3.7999999970197678,
+      "hit": "marker-2",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 45.06838995866065
+      }
+    },
+    {
+      "index": 1,
+      "submit": 4.600000001490116,
+      "hit": "marker-1",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 44.918409569502195
+      }
+    },
+    {
+      "index": 4,
+      "submit": 8.399999998509884,
+      "hit": "marker-4",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.16766082596963
+      }
+    },
+    {
+      "index": 5,
+      "submit": 5.799999997019768,
+      "hit": "marker-5",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.74470397117616
+      }
+    },
+    {
+      "index": 3,
+      "submit": 6.5,
+      "hit": "marker-3",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.98129536785374
+      }
+    },
+    {
+      "index": 0,
+      "submit": 6.300000004470348,
+      "hit": "marker-0",
+      "memory": {
+        "attributes": 14,
+        "attributesSize": 594460,
+        "geometries": 6,
+        "indexAttributes": 4,
+        "indexAttributesSize": 411156,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 30,
+        "programsSize": 118466,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 15,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 20,
+        "texturesSize": 73328024,
+        "uniformBuffers": 42,
+        "uniformBuffersSize": 7072,
+        "total": 74459178
+      },
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 56.57062946150327
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "axis": "X",
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0.004007716049382716,
+        "p99": 0,
+        "max": 88,
+        "sigma": 58.98020781045488
+      }
+    },
+    {
+      "axis": "Y",
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0.0009521604938271604,
+        "p99": 0,
+        "max": 44,
+        "sigma": 48.167710528075496
+      }
+    },
+    {
+      "axis": "Z",
+      "diff": {
+        "width": 720,
+        "height": 300,
+        "mean": 0.0020246913580246914,
+        "p99": 0,
+        "max": 10,
+        "sigma": 58.74469194060205
+      }
+    }
+  ],
+  "reload": {
+    "width": 720,
+    "height": 300,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 45.113068300812145
+  }
+}

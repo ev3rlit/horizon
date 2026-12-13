@@ -1,0 +1,141 @@
+{
+  "version": "0.2.0",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "suite": "software",
+  "softwareRequested": true,
+  "steps": [
+    {
+      "script": "test",
+      "passed": true,
+      "elapsedMs": 8791
+    },
+    {
+      "script": "test:consumer",
+      "passed": true,
+      "elapsedMs": 16919
+    },
+    {
+      "script": "package:desktop",
+      "passed": true,
+      "elapsedMs": 8035
+    },
+    {
+      "script": "smoke:asar",
+      "passed": true,
+      "elapsedMs": 29139
+    },
+    {
+      "script": "test:player",
+      "passed": true,
+      "elapsedMs": 60854
+    },
+    {
+      "script": "test:desktop",
+      "passed": true,
+      "elapsedMs": 45472
+    },
+    {
+      "script": "test:roundtrip",
+      "passed": true,
+      "elapsedMs": 33848
+    },
+    {
+      "script": "test:generation-edits",
+      "passed": true,
+      "elapsedMs": 6507
+    },
+    {
+      "script": "test:field",
+      "passed": true,
+      "elapsedMs": 185671
+    },
+    {
+      "script": "test:swatch",
+      "passed": true,
+      "elapsedMs": 138717
+    },
+    {
+      "script": "test:map",
+      "passed": true,
+      "elapsedMs": 120449
+    },
+    {
+      "script": "test:loss",
+      "passed": true,
+      "elapsedMs": 3530
+    },
+    {
+      "script": "test:report",
+      "passed": true,
+      "elapsedMs": 2840
+    },
+    {
+      "script": "atlas",
+      "passed": true,
+      "elapsedMs": 1048
+    },
+    {
+      "script": "test:atlas",
+      "passed": true,
+      "elapsedMs": 12622
+    },
+    {
+      "script": "test:hmr",
+      "passed": true,
+      "elapsedMs": 25950
+    },
+    {
+      "script": "test:latency",
+      "passed": true,
+      "elapsedMs": 30260
+    },
+    {
+      "script": "test:lifetime",
+      "passed": true,
+      "elapsedMs": 145074
+    },
+    {
+      "script": "test:incremental",
+      "passed": true,
+      "elapsedMs": 98740
+    },
+    {
+      "script": "test:pigments",
+      "passed": true,
+      "elapsedMs": 127039
+    },
+    {
+      "script": "test:sky-views",
+      "passed": true,
+      "elapsedMs": 75305
+    },
+    {
+      "script": "test:mist",
+      "passed": true,
+      "elapsedMs": 2125
+    },
+    {
+      "script": "test:precision",
+      "passed": true,
+      "elapsedMs": 8344
+    },
+    {
+      "script": "test:depth",
+      "passed": true,
+      "elapsedMs": 44143
+    },
+    {
+      "script": "test:origin",
+      "passed": true,
+      "elapsedMs": 13387
+    },
+    {
+      "script": "test:capture",
+      "passed": true,
+      "elapsedMs": 199205
+    }
+  ],
+  "passed": true
+}
