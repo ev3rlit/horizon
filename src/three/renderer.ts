@@ -334,8 +334,8 @@ export class ThreeRenderer implements Renderer {
             water.position.set(-origin.x, world.water.level - origin.y, -origin.z)
         }
         camera.position.copy(eye).sub(origin)
-        parts.vegetation(camera, this.gpu.domElement.height)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
+        parts.vegetation(camera, this.gpu.domElement.height)
         dome.position.copy(camera.position)
         const changed =
           direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]

@@ -14,6 +14,8 @@ import {
 import { materialKey, sceneKey } from '../src/three/scene-key'
 import { basaltGeometry } from '../src/three/rocks'
 import { stems } from '../src/three/foliage'
+import * as T from 'three/webgpu'
+import { grassWindow } from '../src/three/cover'
 
 function plane(grade = 0): Ground {
   const p = []
@@ -143,4 +145,83 @@ test('The cheaper grass and fractured boulders retain finite normals and the adv
       }
       shape.dispose()
     }
+})
+
+test('Root culling retains grazing blades and their wind margin after a turn, seek or rebase', () => {
+  const w = cleared(),
+    bed = plane(),
+    all = groundCover(w, bed)!
+  const material = new T.MeshBasicMaterial()
+  const live = grassWindow(w, bed, material)
+  const camera = new T.PerspectiveCamera(41, 2.4, 0.8, 60000)
+  const geom = live.mesh.geometry
+  const positions = geom.getAttribute('position')
+  const roots = geom.getAttribute('plantRoot') as T.InterleavedBufferAttribute
+  const select = (x: number, z: number, heading: number, base: number, pitch = 0) => {
+    const origin = new T.Vector3(base, 0, 0)
+    camera.position.set(x - base, 51.65, z)
+    camera.lookAt(x - base + Math.sin(heading), 51.65 + pitch, z + Math.cos(heading))
+    live.update(camera, origin)
+    const version = roots.data.version
+    live.update(camera, origin)
+    assert.equal(roots.data.version, version)
+    all.update(x, z)
+    const visible = new Set<string>()
+    for (let i = 0; i < geom.instanceCount; i++) visible.add(roots.getX(i) + '/' + roots.getZ(i))
+    assert.equal(visible.size, geom.instanceCount)
+    camera.updateMatrixWorld()
+    const vec = new T.Vector3()
+    for (let k = 0; k < all.count * coverStride; k += coverStride) {
+      const a = all.values,
+        u = a[k],
+        y = a[k + 1],
+        v = a[k + 2]
+      if (Math.hypot(u - x, v - z, y - 51.65) > coverRange || visible.has(u + '/' + v)) continue
+      for (let i = 0; i < positions.count; i += 2) {
+        const dx = positions.getX(i),
+          dy = positions.getY(i),
+          dz = positions.getZ(i)
+        const sway = (i % 3 === 0 ? -1 : 1) * a[k + 3] * 0.72
+        vec
+          .set(
+            u - base + dx * a[k + 4] - dz * a[k + 5] + sway,
+            y + dy * a[k + 3],
+            v + dz * a[k + 4] + dx * a[k + 5] + sway * 0.36,
+          )
+          .project(camera)
+        if (Math.abs(vec.x) <= 1 && Math.abs(vec.y) <= 1 && Math.abs(vec.z) <= 1)
+          assert.fail('dropped a visible blade')
+      }
+    }
+    return visible
+  }
+  const original = select(4096.1, -2, 0, 0)
+  assert.ok(original.size > 100 && original.size < all.count * 0.28)
+  assert.deepEqual(select(4096.1, -2, 0, 8192), original)
+  assert.notDeepEqual(select(4096.1, -2, Math.PI, 8192), original)
+  assert.equal(select(-7, 4, 0, 0, 7).size, 0)
+  assert.equal(live.mesh.visible, false)
+  assert.deepEqual(select(4096.1, -2, 0, 0), original)
+  live.dispose()
+  material.dispose()
+})
+
+test('A mirrored stage keeps roots seen by the reflected eye even from high above', () => {
+  const w = cleared()
+  w.water = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8')).water!
+  w.water.level = 20
+  w.render.passes = { reflections: true }
+  const material = new T.MeshBasicMaterial(),
+    live = grassWindow(w, plane(), material)
+  const camera = new T.PerspectiveCamera(21, 2.4, 0.8, 60000)
+  camera.position.set(0, 80, 0)
+  const origin = new T.Vector3()
+  live.update(camera, origin)
+  const rows = live.mesh.geometry.instanceCount
+  assert.ok(rows > 3000)
+  camera.rotation.y = Math.PI
+  live.update(camera, origin)
+  assert.equal(live.mesh.geometry.instanceCount, rows)
+  live.dispose()
+  material.dispose()
 })

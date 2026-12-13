@@ -196,7 +196,7 @@ export function geometry(
       if (current) position(current)
     },
     vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
-      current?.cover?.update(camera.position, origin)
+      current?.cover?.update(camera, origin)
       if (!current?.plants.length) return
       const scale = projectionScale(camera.fov, camera.aspect, rasterHeight)
       for (const mesh of current.plants) mesh.updateVisibility(camera.position, scale)
