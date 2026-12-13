@@ -1,0 +1,1678 @@
+{
+  "system": {
+    "version": "0.2.0",
+    "benchmark": "ed972e4e2c18b333a92f83fd783e645ba07e17785621c32fe68f880958b489f3",
+    "weather": "8fba43d2d734ecbd62afd3b8a564f0a6a01b339a4a85acf6568edea438998d13",
+    "mist": "69f374abff08b24d0b58b46f27f8449d10e296a7dcdb341c276973d11c329b66",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "os": "Linux 6.18.64 x64",
+    "power": "cloud VM, unmanaged"
+  },
+  "options": {
+    "width": 960,
+    "height": 400,
+    "count": 8,
+    "gl": true,
+    "worlds": [
+      "03-krossa",
+      "04-stokksnes",
+      "05-landmannalaugar"
+    ],
+    "order": [
+      "reference",
+      "skip",
+      "skip",
+      "reference"
+    ]
+  },
+  "samples": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "device": {
+    "api": "WebGL 2",
+    "reversedDepth": true,
+    "name": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software": true,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "samples": 4,
+    "webgpu": "명시적 WebGL 선택",
+    "compute": false,
+    "dpr": 1
+  },
+  "browser": "156.0.8078.79",
+  "worlds": [
+    {
+      "id": "03-krossa",
+      "sha256": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "runs": [
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 6637.89999999851,
+              "cpu": 9.100000001490116,
+              "triangles": 6516790,
+              "calls": 115
+            },
+            {
+              "frame": 90,
+              "interval": 5795.20000000298,
+              "cpu": 12.700000002980232,
+              "triangles": 6133822,
+              "calls": 109
+            },
+            {
+              "frame": 180,
+              "interval": 5219.79999999702,
+              "cpu": 13,
+              "triangles": 5507530,
+              "calls": 97
+            },
+            {
+              "frame": 270,
+              "interval": 4023.8000000044703,
+              "cpu": 12.100000001490116,
+              "triangles": 4701022,
+              "calls": 80
+            },
+            {
+              "frame": 360,
+              "interval": 3888,
+              "cpu": 5.799999997019768,
+              "triangles": 4266214,
+              "calls": 71
+            },
+            {
+              "frame": 450,
+              "interval": 3215.60000000149,
+              "cpu": 8.299999997019768,
+              "triangles": 4197094,
+              "calls": 67
+            },
+            {
+              "frame": 540,
+              "interval": 3140.89999999851,
+              "cpu": 4.799999997019768,
+              "triangles": 4128134,
+              "calls": 63
+            },
+            {
+              "frame": 630,
+              "interval": 2764.6999999955297,
+              "cpu": 3.5,
+              "triangles": 3838594,
+              "calls": 52
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "66e8f3e3fbe1b7d30d812b1bf31fa71295a2e90d0808837adb65d50056d9bbc1",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 61.31962790506035
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "35802596430d153cb5670c52b59a0fdd82e7773475533fe07e216b7f43f06bd3",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 51.53245550645173
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "2333fa8d742da0cee63d4a2b9c78a034d4bd96b53d8aa3d27b3bdaa6084350d3",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 39.31900324036622
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "e91e612c823a95a53e20f16574b6fa3735f2d0000b9129b3107ae69cc25fc16c",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 58.571053334015666
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4335.737499999814,
+            "p50": 3888,
+            "p95": 6637.89999999851
+          },
+          "cpu": {
+            "mean": 8.662499999627471,
+            "p50": 8.299999997019768,
+            "p95": 13
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 5823.29999999702,
+              "cpu": 5.0999999940395355,
+              "triangles": 6516790,
+              "calls": 115
+            },
+            {
+              "frame": 90,
+              "interval": 5867.5,
+              "cpu": 9.600000001490116,
+              "triangles": 6133822,
+              "calls": 109
+            },
+            {
+              "frame": 180,
+              "interval": 4709.39999999851,
+              "cpu": 11.399999998509884,
+              "triangles": 5507530,
+              "calls": 97
+            },
+            {
+              "frame": 270,
+              "interval": 4001.60000000149,
+              "cpu": 4.700000002980232,
+              "triangles": 4701022,
+              "calls": 80
+            },
+            {
+              "frame": 360,
+              "interval": 4013.39999999851,
+              "cpu": 6.100000001490116,
+              "triangles": 4266214,
+              "calls": 71
+            },
+            {
+              "frame": 450,
+              "interval": 3430.10000000149,
+              "cpu": 4.700000002980232,
+              "triangles": 4197094,
+              "calls": 67
+            },
+            {
+              "frame": 540,
+              "interval": 3096,
+              "cpu": 4.600000001490116,
+              "triangles": 4128134,
+              "calls": 63
+            },
+            {
+              "frame": 630,
+              "interval": 2726.7000000029802,
+              "cpu": 5.5,
+              "triangles": 3838594,
+              "calls": 52
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "b955e4fb98495a8a87ccf7b7bd7fada8992681bb90a0cfd7b3da54f1e9faf10a",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000008680555555555556,
+                "p99": 0,
+                "max": 1,
+                "sigma": 61.31962790506035
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "cb38e8123f4d4ef55b134cace9b6203097461fc0de61d9ad64fdb1f3e4570672",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000004340277777777778,
+                "p99": 0,
+                "max": 1,
+                "sigma": 51.53245550645173
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "ba5dc07e0e251220b270569c3f27e13c1bf34423a5129666b548a7e618cd89ba",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 8.680555555555556e-7,
+                "p99": 0,
+                "max": 1,
+                "sigma": 39.31900324036622
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "0403d0bbb023fa8edf57aba01406de69c533ba7f45498b9e1b653889a1c0935f",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000078125,
+                "p99": 0,
+                "max": 1,
+                "sigma": 58.571053334015666
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4208.5,
+            "p50": 4001.60000000149,
+            "p95": 5867.5
+          },
+          "cpu": {
+            "mean": 6.462500000372529,
+            "p50": 5.0999999940395355,
+            "p95": 11.399999998509884
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 6149.10000000149,
+              "cpu": 4.800000004470348,
+              "triangles": 6516790,
+              "calls": 115
+            },
+            {
+              "frame": 90,
+              "interval": 5848,
+              "cpu": 6.5,
+              "triangles": 6133822,
+              "calls": 109
+            },
+            {
+              "frame": 180,
+              "interval": 4443.5,
+              "cpu": 4.899999998509884,
+              "triangles": 5507530,
+              "calls": 97
+            },
+            {
+              "frame": 270,
+              "interval": 4006.7999999970198,
+              "cpu": 3.899999998509884,
+              "triangles": 4701022,
+              "calls": 80
+            },
+            {
+              "frame": 360,
+              "interval": 3865.3000000044703,
+              "cpu": 6.800000004470348,
+              "triangles": 4266214,
+              "calls": 71
+            },
+            {
+              "frame": 450,
+              "interval": 3303.60000000149,
+              "cpu": 6.5,
+              "triangles": 4197094,
+              "calls": 67
+            },
+            {
+              "frame": 540,
+              "interval": 3160.89999999851,
+              "cpu": 3.1999999955296516,
+              "triangles": 4128134,
+              "calls": 63
+            },
+            {
+              "frame": 630,
+              "interval": 2596.1999999955297,
+              "cpu": 5.5,
+              "triangles": 3838594,
+              "calls": 52
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "b955e4fb98495a8a87ccf7b7bd7fada8992681bb90a0cfd7b3da54f1e9faf10a",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000008680555555555556,
+                "p99": 0,
+                "max": 1,
+                "sigma": 61.31962790506035
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "cb38e8123f4d4ef55b134cace9b6203097461fc0de61d9ad64fdb1f3e4570672",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000004340277777777778,
+                "p99": 0,
+                "max": 1,
+                "sigma": 51.53245550645173
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "ba5dc07e0e251220b270569c3f27e13c1bf34423a5129666b548a7e618cd89ba",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 8.680555555555556e-7,
+                "p99": 0,
+                "max": 1,
+                "sigma": 39.31900324036622
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "0403d0bbb023fa8edf57aba01406de69c533ba7f45498b9e1b653889a1c0935f",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000078125,
+                "p99": 0,
+                "max": 1,
+                "sigma": 58.571053334015666
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4171.674999999814,
+            "p50": 3865.3000000044703,
+            "p95": 6149.10000000149
+          },
+          "cpu": {
+            "mean": 5.2625000001862645,
+            "p50": 4.899999998509884,
+            "p95": 6.800000004470348
+          }
+        },
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 6684,
+              "cpu": 4.899999998509884,
+              "triangles": 6516790,
+              "calls": 115
+            },
+            {
+              "frame": 90,
+              "interval": 6207,
+              "cpu": 10.700000002980232,
+              "triangles": 6133822,
+              "calls": 109
+            },
+            {
+              "frame": 180,
+              "interval": 5212.70000000298,
+              "cpu": 12,
+              "triangles": 5507530,
+              "calls": 97
+            },
+            {
+              "frame": 270,
+              "interval": 4217.69999999553,
+              "cpu": 7.100000001490116,
+              "triangles": 4701022,
+              "calls": 80
+            },
+            {
+              "frame": 360,
+              "interval": 4045.10000000149,
+              "cpu": 5.700000002980232,
+              "triangles": 4266214,
+              "calls": 71
+            },
+            {
+              "frame": 450,
+              "interval": 3558.5,
+              "cpu": 9.100000001490116,
+              "triangles": 4197094,
+              "calls": 67
+            },
+            {
+              "frame": 540,
+              "interval": 3038.3000000044703,
+              "cpu": 3.7000000029802322,
+              "triangles": 4128134,
+              "calls": 63
+            },
+            {
+              "frame": 630,
+              "interval": 2831.1999999955297,
+              "cpu": 2.5999999940395355,
+              "triangles": 3838594,
+              "calls": 52
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "66e8f3e3fbe1b7d30d812b1bf31fa71295a2e90d0808837adb65d50056d9bbc1",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 61.31962790506035
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "35802596430d153cb5670c52b59a0fdd82e7773475533fe07e216b7f43f06bd3",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 51.53245550645173
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "2333fa8d742da0cee63d4a2b9c78a034d4bd96b53d8aa3d27b3bdaa6084350d3",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 39.31900324036622
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "e91e612c823a95a53e20f16574b6fa3735f2d0000b9129b3107ae69cc25fc16c",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 58.571053334015666
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4474.3125,
+            "p50": 4045.10000000149,
+            "p95": 6684
+          },
+          "cpu": {
+            "mean": 6.9750000005587935,
+            "p50": 5.700000002980232,
+            "p95": 12
+          }
+        }
+      ],
+      "changePercent": {
+        "byPose": [
+          -10.1299364204817,
+          -2.38872873308984,
+          -12.265516415063404,
+          -2.8283686222349114,
+          -0.6857344543557908,
+          -0.5963891882095229,
+          1.2574443292900694,
+          -4.878571811379507
+        ],
+        "mean": -4.064475164440576,
+        "p50": -2.8283686222349114,
+        "p95": 1.2574443292900694,
+        "faster": 7
+      }
+    },
+    {
+      "id": "04-stokksnes",
+      "sha256": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "runs": [
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 5694.5,
+              "cpu": 5,
+              "triangles": 4355413,
+              "calls": 79
+            },
+            {
+              "frame": 90,
+              "interval": 5700.60000000149,
+              "cpu": 4.5,
+              "triangles": 4218033,
+              "calls": 70
+            },
+            {
+              "frame": 180,
+              "interval": 4701.5,
+              "cpu": 6.100000001490116,
+              "triangles": 3786361,
+              "calls": 71
+            },
+            {
+              "frame": 270,
+              "interval": 3979.6999999955297,
+              "cpu": 4.600000001490116,
+              "triangles": 3080037,
+              "calls": 54
+            },
+            {
+              "frame": 360,
+              "interval": 3491.9000000059605,
+              "cpu": 2.7000000029802322,
+              "triangles": 2719483,
+              "calls": 56
+            },
+            {
+              "frame": 450,
+              "interval": 3296.89999999851,
+              "cpu": 2.399999998509884,
+              "triangles": 2027473,
+              "calls": 45
+            },
+            {
+              "frame": 540,
+              "interval": 3223.2999999970198,
+              "cpu": 2.399999998509884,
+              "triangles": 2001473,
+              "calls": 44
+            },
+            {
+              "frame": 630,
+              "interval": 2951.5,
+              "cpu": 2.3000000044703484,
+              "triangles": 1946553,
+              "calls": 40
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "a7d5e3f2d7ea1b6cd50ae0527f512bfc9ed48dcb7cf4309c642c81b7c89f7ddf",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 50.00768605846855
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "5258c2cfeb714bb12a4e3012f04d986c356a9f6f585891fbe17da2c71417e26b",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 47.00182430844437
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "10c00454c4762178bca10cd6f5a5f90f08597fc81b2059e0daa21a82a94d4742",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.871101005375365
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "ef75d6a429ec725f34f670f08b1daf9989bfc4e2d3d9c6bca6b10a7ff3d1c9f7",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 48.79292586890759
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4129.987499999814,
+            "p50": 3491.9000000059605,
+            "p95": 5700.60000000149
+          },
+          "cpu": {
+            "mean": 3.7500000009313226,
+            "p50": 2.7000000029802322,
+            "p95": 6.100000001490116
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 5380.0999999940395,
+              "cpu": 3,
+              "triangles": 4355413,
+              "calls": 79
+            },
+            {
+              "frame": 90,
+              "interval": 5402.30000000447,
+              "cpu": 8,
+              "triangles": 4218033,
+              "calls": 70
+            },
+            {
+              "frame": 180,
+              "interval": 4381.89999999851,
+              "cpu": 7.299999997019768,
+              "triangles": 3786361,
+              "calls": 71
+            },
+            {
+              "frame": 270,
+              "interval": 3554.6999999955297,
+              "cpu": 12.100000001490116,
+              "triangles": 3080037,
+              "calls": 54
+            },
+            {
+              "frame": 360,
+              "interval": 3541.7000000029802,
+              "cpu": 5.5,
+              "triangles": 2719483,
+              "calls": 56
+            },
+            {
+              "frame": 450,
+              "interval": 2891.7000000029802,
+              "cpu": 3.7999999970197678,
+              "triangles": 2027473,
+              "calls": 45
+            },
+            {
+              "frame": 540,
+              "interval": 2717.0999999940395,
+              "cpu": 3,
+              "triangles": 2001473,
+              "calls": 44
+            },
+            {
+              "frame": 630,
+              "interval": 2761.3000000044703,
+              "cpu": 3.8000000044703484,
+              "triangles": 1946553,
+              "calls": 40
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "93a47caae9749f3ff7524044b394a131d147fbc5ea7707316c8f3553cb0f2da4",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000078125,
+                "p99": 0,
+                "max": 1,
+                "sigma": 50.00768605846855
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "fa19ae174934b994d405efe019a72d17eae7328d9e7c560e1d740faab9da13f9",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000026041666666666666,
+                "p99": 0,
+                "max": 1,
+                "sigma": 47.00182430844437
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "10c00454c4762178bca10cd6f5a5f90f08597fc81b2059e0daa21a82a94d4742",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.871101005375365
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "7e77d4fa3348604be108328de4b9cacb7056b645e06623717d4a02e2cf106f1b",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000011284722222222222,
+                "p99": 0,
+                "max": 1,
+                "sigma": 48.79292586890759
+              }
+            }
+          ],
+          "frame": {
+            "mean": 3828.8499999996275,
+            "p50": 3541.7000000029802,
+            "p95": 5402.30000000447
+          },
+          "cpu": {
+            "mean": 5.8125,
+            "p50": 3.8000000044703484,
+            "p95": 12.100000001490116
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 5322.19999999553,
+              "cpu": 13.299999997019768,
+              "triangles": 4355413,
+              "calls": 79
+            },
+            {
+              "frame": 90,
+              "interval": 5458.5,
+              "cpu": 5.600000001490116,
+              "triangles": 4218033,
+              "calls": 70
+            },
+            {
+              "frame": 180,
+              "interval": 4571,
+              "cpu": 6.5,
+              "triangles": 3786361,
+              "calls": 71
+            },
+            {
+              "frame": 270,
+              "interval": 3502.2999999970198,
+              "cpu": 4.600000001490116,
+              "triangles": 3080037,
+              "calls": 54
+            },
+            {
+              "frame": 360,
+              "interval": 3276.9000000059605,
+              "cpu": 5.700000002980232,
+              "triangles": 2719483,
+              "calls": 56
+            },
+            {
+              "frame": 450,
+              "interval": 3015.7999999970198,
+              "cpu": 2.5,
+              "triangles": 2027473,
+              "calls": 45
+            },
+            {
+              "frame": 540,
+              "interval": 2647.60000000149,
+              "cpu": 2.2999999970197678,
+              "triangles": 2001473,
+              "calls": 44
+            },
+            {
+              "frame": 630,
+              "interval": 2568.0999999940395,
+              "cpu": 2,
+              "triangles": 1946553,
+              "calls": 40
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "93a47caae9749f3ff7524044b394a131d147fbc5ea7707316c8f3553cb0f2da4",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000078125,
+                "p99": 0,
+                "max": 1,
+                "sigma": 50.00768605846855
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "fa19ae174934b994d405efe019a72d17eae7328d9e7c560e1d740faab9da13f9",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.0000026041666666666666,
+                "p99": 0,
+                "max": 1,
+                "sigma": 47.00182430844437
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "10c00454c4762178bca10cd6f5a5f90f08597fc81b2059e0daa21a82a94d4742",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.871101005375365
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "7e77d4fa3348604be108328de4b9cacb7056b645e06623717d4a02e2cf106f1b",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0.000011284722222222222,
+                "p99": 0,
+                "max": 1,
+                "sigma": 48.79292586890759
+              }
+            }
+          ],
+          "frame": {
+            "mean": 3795.2999999988824,
+            "p50": 3276.9000000059605,
+            "p95": 5458.5
+          },
+          "cpu": {
+            "mean": 5.3125,
+            "p50": 4.600000001490116,
+            "p95": 13.299999997019768
+          }
+        },
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 5697.89999999851,
+              "cpu": 5.5,
+              "triangles": 4355413,
+              "calls": 79
+            },
+            {
+              "frame": 90,
+              "interval": 5433.60000000149,
+              "cpu": 3.6999999955296516,
+              "triangles": 4218033,
+              "calls": 70
+            },
+            {
+              "frame": 180,
+              "interval": 5071.69999999553,
+              "cpu": 5.899999998509884,
+              "triangles": 3786361,
+              "calls": 71
+            },
+            {
+              "frame": 270,
+              "interval": 4215.10000000149,
+              "cpu": 8.100000001490116,
+              "triangles": 3080037,
+              "calls": 54
+            },
+            {
+              "frame": 360,
+              "interval": 3757.7999999970198,
+              "cpu": 3.7999999970197678,
+              "triangles": 2719483,
+              "calls": 56
+            },
+            {
+              "frame": 450,
+              "interval": 3446.7000000029802,
+              "cpu": 3.8000000044703484,
+              "triangles": 2027473,
+              "calls": 45
+            },
+            {
+              "frame": 540,
+              "interval": 3162.6999999955297,
+              "cpu": 5.799999997019768,
+              "triangles": 2001473,
+              "calls": 44
+            },
+            {
+              "frame": 630,
+              "interval": 2965.7000000029802,
+              "cpu": 2.5,
+              "triangles": 1946553,
+              "calls": 40
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "a7d5e3f2d7ea1b6cd50ae0527f512bfc9ed48dcb7cf4309c642c81b7c89f7ddf",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 50.00768605846855
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "5258c2cfeb714bb12a4e3012f04d986c356a9f6f585891fbe17da2c71417e26b",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 47.00182430844437
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "10c00454c4762178bca10cd6f5a5f90f08597fc81b2059e0daa21a82a94d4742",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.871101005375365
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "ef75d6a429ec725f34f670f08b1daf9989bfc4e2d3d9c6bca6b10a7ff3d1c9f7",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 48.79292586890759
+              }
+            }
+          ],
+          "frame": {
+            "mean": 4218.899999999441,
+            "p50": 3757.7999999970198,
+            "p95": 5697.89999999851
+          },
+          "cpu": {
+            "mean": 4.887499999254942,
+            "p50": 3.8000000044703484,
+            "p95": 8.100000001490116
+          }
+        }
+      ],
+      "changePercent": {
+        "byPose": [
+          -6.057547136766884,
+          -2.4554974762303283,
+          -8.393361437373581,
+          -13.884414506819986,
+          -5.946452956589409,
+          -12.398422207742232,
+          -15.992796742847027,
+          -9.933752450553879
+        ],
+        "mean": -9.382780614365418,
+        "p50": -9.933752450553879,
+        "p95": -2.4554974762303283,
+        "faster": 8
+      }
+    },
+    {
+      "id": "05-landmannalaugar",
+      "sha256": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "runs": [
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 2586.3000000044703,
+              "cpu": 2.100000001490116,
+              "triangles": 1723909,
+              "calls": 46
+            },
+            {
+              "frame": 90,
+              "interval": 2495.2999999970198,
+              "cpu": 3.2999999970197678,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 180,
+              "interval": 2348.5,
+              "cpu": 3.399999998509884,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 270,
+              "interval": 2299.39999999851,
+              "cpu": 4,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 360,
+              "interval": 2246.7000000029802,
+              "cpu": 3.600000001490116,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 450,
+              "interval": 2154.1999999955297,
+              "cpu": 3.7999999970197678,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 540,
+              "interval": 1983,
+              "cpu": 6.4000000059604645,
+              "triangles": 1621989,
+              "calls": 40
+            },
+            {
+              "frame": 630,
+              "interval": 1829,
+              "cpu": 3,
+              "triangles": 1605029,
+              "calls": 39
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "0dd168f87f7e524bb31d72992cae12580247807818359d0c2ded8ba23e0c5ee8",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 44.75907594122149
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "97447ecf59349224c7a027ae8df74091f0348a192ab775bdb529bf3b4742e2da",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 41.13456226672555
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "1bddc329d0e41d24a33ee38c4e73542fee10bc044daafa2a2cf3ee56fcbf17cd",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.87616500635636
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "353ab2bd0fa3cdf84abc232a4acdb23f78fc6c593160f01598aa41824f5b9ffb",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 45.86475700481407
+              }
+            }
+          ],
+          "frame": {
+            "mean": 2242.7999999998137,
+            "p50": 2246.7000000029802,
+            "p95": 2586.3000000044703
+          },
+          "cpu": {
+            "mean": 3.7000000001862645,
+            "p50": 3.399999998509884,
+            "p95": 6.4000000059604645
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 2543.7999999970198,
+              "cpu": 2.1999999955296516,
+              "triangles": 1723909,
+              "calls": 46
+            },
+            {
+              "frame": 90,
+              "interval": 2356.2000000029802,
+              "cpu": 3.399999998509884,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 180,
+              "interval": 2174.10000000149,
+              "cpu": 2.2999999970197678,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 270,
+              "interval": 2241.39999999851,
+              "cpu": 2.0999999940395355,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 360,
+              "interval": 2189.10000000149,
+              "cpu": 2.5,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 450,
+              "interval": 1978.7999999970198,
+              "cpu": 5.5,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 540,
+              "interval": 2019.2999999970198,
+              "cpu": 2.2999999970197678,
+              "triangles": 1621989,
+              "calls": 40
+            },
+            {
+              "frame": 630,
+              "interval": 1947.6000000014901,
+              "cpu": 3,
+              "triangles": 1605029,
+              "calls": 39
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "0dd168f87f7e524bb31d72992cae12580247807818359d0c2ded8ba23e0c5ee8",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 44.75907594122149
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "97447ecf59349224c7a027ae8df74091f0348a192ab775bdb529bf3b4742e2da",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 41.13456226672555
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "1bddc329d0e41d24a33ee38c4e73542fee10bc044daafa2a2cf3ee56fcbf17cd",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.87616500635636
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "343a0cf021dea858fb8c7a3ac98ed03586fc7b5ce96a39d7de1d8893cb45c8a9",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 8.680555555555556e-7,
+                "p99": 0,
+                "max": 1,
+                "sigma": 45.86475700481407
+              }
+            }
+          ],
+          "frame": {
+            "mean": 2181.2874999996275,
+            "p50": 2174.10000000149,
+            "p95": 2543.7999999970198
+          },
+          "cpu": {
+            "mean": 2.912499997764826,
+            "p50": 2.2999999970197678,
+            "p95": 5.5
+          }
+        },
+        {
+          "mode": "skip",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 2558.9000000059605,
+              "cpu": 4.5,
+              "triangles": 1723909,
+              "calls": 46
+            },
+            {
+              "frame": 90,
+              "interval": 2292.0999999940395,
+              "cpu": 3.399999998509884,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 180,
+              "interval": 2188.10000000149,
+              "cpu": 2.8000000044703484,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 270,
+              "interval": 2316,
+              "cpu": 2.7000000029802322,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 360,
+              "interval": 2247.5,
+              "cpu": 2.399999998509884,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 450,
+              "interval": 2177.39999999851,
+              "cpu": 12.200000002980232,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 540,
+              "interval": 1895,
+              "cpu": 9,
+              "triangles": 1621989,
+              "calls": 40
+            },
+            {
+              "frame": 630,
+              "interval": 1956,
+              "cpu": 2.7000000029802322,
+              "triangles": 1605029,
+              "calls": 39
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "0dd168f87f7e524bb31d72992cae12580247807818359d0c2ded8ba23e0c5ee8",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 44.75907594122149
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "97447ecf59349224c7a027ae8df74091f0348a192ab775bdb529bf3b4742e2da",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 41.13456226672555
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "1bddc329d0e41d24a33ee38c4e73542fee10bc044daafa2a2cf3ee56fcbf17cd",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.87616500635636
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "343a0cf021dea858fb8c7a3ac98ed03586fc7b5ce96a39d7de1d8893cb45c8a9",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 8.680555555555556e-7,
+                "p99": 0,
+                "max": 1,
+                "sigma": 45.86475700481407
+              }
+            }
+          ],
+          "frame": {
+            "mean": 2203.875,
+            "p50": 2188.10000000149,
+            "p95": 2558.9000000059605
+          },
+          "cpu": {
+            "mean": 4.962500001303852,
+            "p50": 2.8000000044703484,
+            "p95": 12.200000002980232
+          }
+        },
+        {
+          "mode": "reference",
+          "width": 960,
+          "height": 400,
+          "frames": [
+            {
+              "frame": 0,
+              "interval": 2730,
+              "cpu": 9.399999998509884,
+              "triangles": 1723909,
+              "calls": 46
+            },
+            {
+              "frame": 90,
+              "interval": 2510.5,
+              "cpu": 4.399999998509884,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 180,
+              "interval": 2293.2000000029802,
+              "cpu": 2.2000000029802322,
+              "triangles": 1195449,
+              "calls": 31
+            },
+            {
+              "frame": 270,
+              "interval": 2238.60000000149,
+              "cpu": 4,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 360,
+              "interval": 2324.5,
+              "cpu": 2.1999999955296516,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 450,
+              "interval": 2313.7999999970198,
+              "cpu": 3.899999998509884,
+              "triangles": 1655989,
+              "calls": 42
+            },
+            {
+              "frame": 540,
+              "interval": 2299.7000000029802,
+              "cpu": 2.7000000029802322,
+              "triangles": 1621989,
+              "calls": 40
+            },
+            {
+              "frame": 630,
+              "interval": 1867,
+              "cpu": 8.199999995529652,
+              "triangles": 1605029,
+              "calls": 39
+            }
+          ],
+          "images": [
+            {
+              "frame": 0,
+              "clear": false,
+              "sha256": "0dd168f87f7e524bb31d72992cae12580247807818359d0c2ded8ba23e0c5ee8",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 44.75907594122149
+              }
+            },
+            {
+              "frame": 240,
+              "clear": false,
+              "sha256": "97447ecf59349224c7a027ae8df74091f0348a192ab775bdb529bf3b4742e2da",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 41.13456226672555
+              }
+            },
+            {
+              "frame": 720,
+              "clear": false,
+              "sha256": "1bddc329d0e41d24a33ee38c4e73542fee10bc044daafa2a2cf3ee56fcbf17cd",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 35.87616500635636
+              }
+            },
+            {
+              "frame": 0,
+              "clear": true,
+              "sha256": "353ab2bd0fa3cdf84abc232a4acdb23f78fc6c593160f01598aa41824f5b9ffb",
+              "difference": {
+                "width": 960,
+                "height": 400,
+                "mean": 0,
+                "p99": 0,
+                "max": 0,
+                "sigma": 45.86475700481407
+              }
+            }
+          ],
+          "frame": {
+            "mean": 2322.162500000559,
+            "p50": 2299.7000000029802,
+            "p95": 2730
+          },
+          "cpu": {
+            "mean": 4.624999999068677,
+            "p50": 3.899999998509884,
+            "p95": 9.399999998509884
+          }
+        }
+      ],
+      "changePercent": {
+        "byPose": [
+          -4.017831950817497,
+          -7.141715609896782,
+          -6.021500743258301,
+          0.42750110177411926,
+          -2.944522226141988,
+          -6.978513876399727,
+          -8.602050108709559,
+          5.616883116923432
+        ],
+        "mean": -3.7077187870657884,
+        "p50": -6.021500743258301,
+        "p95": 5.616883116923432,
+        "faster": 6
+      }
+    }
+  ]
+}
