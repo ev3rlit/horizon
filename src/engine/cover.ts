@@ -29,7 +29,7 @@ type Patch = {
 // Pack one pose-independent local field. Coordinates are absolute metres
 // on a fixed jittered lattice. Two cameras evaluating the same point see
 // the same plant, even across a seek, a tile change or an origin change.
-export function groundCover(world: World, mesh: Ground) {
+export function groundCover(world: World, mesh: Ground, anticipate = false) {
   const settings = world.groundCover
   if (!settings) return
   const { density, height } = settings
@@ -41,12 +41,16 @@ export function groundCover(world: World, mesh: Ground) {
   const count = samplesAcross(density)
   const threshold = (density * step * step) / (count * count)
   const size = count * count * coverStride
-  const tiles: Patch[] = Array.from({ length: side * side }, () => ({
+  const empty = (): Patch => ({
     x: Infinity,
     z: Infinity,
     used: 0,
     data: new Float32Array(size),
-  }))
+  })
+  const tiles = Array.from({ length: side * side }, empty)
+  // Two leading strips and the new diagonal corner. Sparse fields cost
+  // less to rebuild on a crossing than to keep a second cache.
+  const spare = Array.from({ length: anticipate && count >= 12 ? side * 2 + 1 : 0 }, empty)
   const values = new Float32Array(size * tiles.length)
   const face: [number, number, number] = [0, 0, 0]
   const p = mesh.positions
@@ -110,7 +114,50 @@ export function groundCover(world: World, mesh: Ground) {
   let cx = NaN,
     cz = NaN,
     used = 0,
-    updates = 0
+    updates = 0,
+    lastX = NaN,
+    lastZ = NaN
+  let staged = 0,
+    hits = 0
+  function cached(x: number, z: number) {
+    for (let j = 0; j < spare.length; j++) if (spare[j].x === x && spare[j].z === z) return j
+    return -1
+  }
+  // Predict only the neighbours of this 4 m cell. No elapsed time or
+  // previous samples enter build(). A turn or a seek may waste CPU work,
+  // but can never change a root, its order, or the visible range.
+  function prepare(x: number, z: number, dx: number, dz: number) {
+    const incoming = (p: number, d: number, cell: number) =>
+      Math.abs(d) < 1e-5 ? Infinity : ((cell + (d > 0 ? 1 : 0)) * step - p) / d
+    const tx = incoming(x, dx, cx),
+      tz = incoming(z, dz, cz)
+    if (Math.min(tx, tz) > 22) return
+    const column = tx <= 22 ? cx + (rim + 1) * Math.sign(dx) : NaN
+    const row = tz <= 22 ? cz + (rim + 1) * Math.sign(dz) : NaN
+    const stage = (u: number, v: number) => {
+      if (cached(u, v) >= 0) return false
+      for (const tile of spare) {
+        // Preserve every ready member of the two candidate strips.
+        if (
+          (tile.x === column && (Math.abs(tile.z - cz) <= rim || tile.z === row)) ||
+          (tile.z === row && Math.abs(tile.x - cx) <= rim)
+        )
+          continue
+        build(tile, u, v)
+        staged++
+        return true
+      }
+      return false
+    }
+    const strip = (vertical: boolean) => {
+      if (!Number.isFinite(vertical ? column : row)) return false
+      for (let i = -rim; i <= rim; i++)
+        if (vertical ? stage(column, cz + i) : stage(cx + i, row)) return true
+      return false
+    }
+    if (strip(tx <= tz) || strip(tx > tz)) return
+    if (Number.isFinite(column) && Number.isFinite(row)) stage(column, row)
+  }
   return {
     values,
     get count() {
@@ -119,6 +166,15 @@ export function groundCover(world: World, mesh: Ground) {
     get builds() {
       return updates
     },
+    get staged() {
+      return staged
+    },
+    get hits() {
+      return hits
+    },
+    get stagingBytes() {
+      return size * spare.length * Float32Array.BYTES_PER_ELEMENT
+    },
     update(x: number, z: number) {
       if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('풀밭 좌표를 확인하세요.')
       // Avoid looping on huge camera coordinates. Outside the survey the
@@ -126,16 +182,32 @@ export function groundCover(world: World, mesh: Ground) {
       const bound = 16000 / step + rim + 1
       const u = Math.max(-bound, Math.min(bound, Math.floor(x / step)))
       const v = Math.max(-bound, Math.min(bound, Math.floor(z / step)))
-      if (u === cx && v === cz) return false
+      const dx = x - lastX,
+        dz = z - lastZ
+      lastX = x
+      lastZ = z
+      if (u === cx && v === cz) {
+        if (spare.length && Math.max(Math.abs(x), Math.abs(z)) <= 16000) prepare(x, z, dx, dz)
+        return false
+      }
       cx = u
       cz = v
       used = updates = 0
       for (let b = v - rim; b <= v + rim; b++)
         for (let a = u - rim; a <= u + rim; a++) {
-          const tile = tiles[wrap(a) + side * wrap(b)]
+          const index = wrap(a) + side * wrap(b)
+          let tile = tiles[index]
           if (tile.x !== a || tile.z !== b) {
-            build(tile, a, b)
-            updates++
+            const j = cached(a, b)
+            if (j >= 0) {
+              const ready = spare[j]
+              spare[j] = tile
+              tile = tiles[index] = ready
+              hits++
+            } else {
+              build(tile, a, b)
+              updates++
+            }
           }
           if (tile.used) {
             values.set(tile.data.subarray(0, tile.used), used)

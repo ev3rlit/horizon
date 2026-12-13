@@ -56,10 +56,10 @@ for (const id of ['06-skye', '07-wadi-rum']) {
     (_, i) => evaluate(w, i / fps).pose,
   )
   // Keep the independent root-count oracle outside every timed lap.
-  const cache = groundCover(w, terrain)
+  const cache = groundCover(w, terrain, true)
   const rows = poses.map(({ eye }) => {
     const move = cache.update(eye[0], eye[2])
-    return { all: cache.count, tiles: move ? cache.builds : 0 }
+    return { all: cache.count, moved: move, tiles: move ? cache.builds : 0 }
   })
   const camera = new T.PerspectiveCamera(40, aspect, clipping.near, clipping.far)
   const material = new T.MeshBasicMaterial()
@@ -91,7 +91,7 @@ for (const id of ['06-skye', '07-wadi-rum']) {
         if (!i) cold.push(delta)
         else {
           elapsed.push(delta)
-          ;(rows[i].tiles ? recenter : ordinary).push(delta)
+          ;(rows[i].moved ? recenter : ordinary).push(delta)
         }
       }
       const visible = patch.instanceCount
@@ -133,7 +133,11 @@ for (const id of ['06-skye', '07-wadi-rum']) {
     requestedBytes: summary((r) => r.bytes),
     tiles: summary((r) => r.tiles),
     first: rows[0],
-    shifts: rows.flatMap((r, i) => (r.tiles ? [i] : [])),
+    shifts: rows.flatMap((r, i) => (r.moved ? [i] : [])),
+    prepared: cache.staged,
+    stagingBytes: cache.stagingBytes,
+    hits: cache.hits,
+    onDemand: rows.slice(1).reduce((sum, row) => sum + row.tiles, 0),
     unchanged: rows.filter((r) => !r.bytes).length,
   }
   console.log(id, record.cpuMs, record.first, record.skippedTriangles)

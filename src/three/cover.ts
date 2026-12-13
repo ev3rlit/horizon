@@ -8,7 +8,7 @@ import { sward } from './sward'
 // instanced vec4s. Keep a fixed-capacity GPU allocation. Compact the
 // visible prefix separately from the deterministic, tile-bound CPU cache.
 export function grassWindow(world: World, surface: Ground, material: T.Material) {
-  const field = groundCover(world, surface)!
+  const field = groundCover(world, surface, true)!
   const shape = sward(world.terrain.elevation?.biome === 'sandstone')
   const patch = new T.InstancedBufferGeometry()
   patch.index = shape.index

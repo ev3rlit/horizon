@@ -236,3 +236,51 @@ test('A mirrored stage keeps roots seen by the reflected eye even from high abov
   live.dispose()
   material.dispose()
 })
+
+test('A predicted diagonal prepares the next row, column and corner without touching the live field', () => {
+  const world = cleared()
+  const flat = plane(0.12)
+  const warm = groundCover(world, flat, true)!
+  const plain = groundCover(world, flat)!
+  const equal = (x: number, z: number) => {
+    const before = warm.staged
+    const move = warm.update(x, z)
+    assert.equal(move, plain.update(x, z))
+    assert.ok(warm.staged - before <= 1)
+    assert.equal(warm.count, plain.count)
+    assert.ok(
+      Buffer.from(warm.values.buffer, 0, warm.count * coverStride * 4).equals(
+        Buffer.from(plain.values.buffer, 0, plain.count * coverStride * 4),
+      ),
+    )
+  }
+  equal(-1.9, 2.1)
+  for (let i = 1; i <= 18; i++) equal(-1.9 + 0.1 * i, 2.1 + 0.1 * i)
+  assert.equal(warm.staged, 15)
+  assert.equal(warm.hits, 0)
+  equal(0.01, 4.01)
+  assert.equal(warm.builds, 0)
+  assert.equal(warm.hits, 13)
+  assert.equal(plain.builds, 13)
+  assert.equal(warm.stagingBytes, 17 * 17 * coverStride * 4 * 15)
+  for (let i = 0; i < 40; i++) equal(0.01, 4.01)
+  assert.equal(warm.staged, 15)
+  // Abort a predicted eastward crossing, recross a boundary, teleport,
+  // move outside the survey and return. No prediction may alter output.
+  for (let i = 0; i < 39; i++) equal((i <= 19 ? i : 38 - i) * 0.187, 4.1 + i * 0.011)
+  for (const [x, z] of [
+    [-0.01, 3.97],
+    [4.1, 4.2],
+    [3.4, 0.1],
+    [15999.8, 15999.9],
+    [16007, -16010],
+    [4.01, 4.02],
+    [0, 0],
+    [4, 4],
+  ])
+    equal(x, z)
+  const sparse = groundCover({ ...world, groundCover: { density: 0.125, height: 0.27 } }, flat, true)!
+  assert.equal(sparse.stagingBytes, 0)
+  for (let i = 0; i < 100; i++) sparse.update(i * 0.1, 0.1)
+  assert.equal(sparse.staged, 0)
+})
