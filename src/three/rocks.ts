@@ -91,7 +91,9 @@ export function basaltGeometry(variant: number, compact = false, fractured = fal
     const side = Math.min(x * s, 0.43 - 0.17 * y + 0.14 * z)
     p.setXYZ(i, side + y * 0.14, top, z * s + 0.06 * x)
   }
-  if (fractured) toCreasedNormals(base, 0.72)
+  // Let adjacent, weathered faces share their light up to 60°. Preserve
+  // the breaks across sharper fractures, including on compact boulders.
+  if (fractured) toCreasedNormals(base, Math.PI / 3)
   const result = mergeVertices(base)
   if (!fractured) result.computeVertexNormals()
   base.dispose()
