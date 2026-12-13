@@ -1,0 +1,629 @@
+{
+  "width": 1152,
+  "height": 480,
+  "shots": [
+    {
+      "id": "rainline",
+      "label": "비구름 아래 이끼밭",
+      "file": "rainline.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          1384,
+          22.099,
+          403
+        ],
+        "target": [
+          2363.045,
+          24.717,
+          199.358
+        ],
+        "fov": 49.2
+      },
+      "mark": "이끼와 현무암",
+      "place": "krossa",
+      "sha256": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "png": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+      "sigma": 51.79495527509726,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "cottongrass",
+      "label": "황새풀 습지",
+      "file": "cottongrass.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -2228,
+          2.932,
+          254
+        ],
+        "target": [
+          -1269.18,
+          9.041,
+          -30.015
+        ],
+        "fov": 24.6
+      },
+      "mark": "물가 · 흰 꽃",
+      "place": "krossa",
+      "sha256": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+      "png": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+      "sigma": 68.61070787360862,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "04-stokksnes",
+      "label": "두 개의 산",
+      "file": "04-stokksnes.json",
+      "flag": "--bookmark=still",
+      "frame": 120,
+      "pose": {
+        "eye": [
+          1390,
+          8,
+          1500
+        ],
+        "target": [
+          405,
+          304,
+          -1890
+        ],
+        "fov": 57
+      },
+      "mark": "만조 · 반영",
+      "place": "stokksnes",
+      "sha256": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "png": "355def10afa47bb8ece8207b54c3b19cc9d514c481888492217897b2c6f954a8",
+      "sigma": 34.523566474336235,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "05-landmannalaugar",
+      "label": "고원의 분수령",
+      "file": "05-landmannalaugar.json",
+      "flag": "--bookmark=divide",
+      "frame": 421,
+      "pose": {
+        "eye": [
+          -430,
+          287,
+          -674
+        ],
+        "target": [
+          1810,
+          230,
+          -1760
+        ],
+        "fov": 49
+      },
+      "mark": "화산 계곡",
+      "place": "landmannalaugar",
+      "sha256": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "png": "f1b041ca1545dadfeb9c38ee447ad29940aeb74d33598ec8c77fabb60e036b9b",
+      "sigma": 38.61216117319743,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "03-krossa",
+      "label": "갈라진 물길",
+      "file": "03-krossa.json",
+      "flag": "--frame=492",
+      "frame": 492,
+      "pose": {
+        "eye": [
+          171.37609953703705,
+          81.20613425925926,
+          -132.3962962962963
+        ],
+        "target": [
+          1903.2342592592593,
+          134.38136574074076,
+          -342.20185185185187
+        ],
+        "fov": 46.85613425925926
+      },
+      "place": "krossa",
+      "sha256": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "png": "ee90b4dba84796d62123ccb136a963fe363c7304529e41d8c8b140c044da5a9b",
+      "sigma": 49.10500937135847,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "cloudbreak",
+      "label": "구름 사이의 빛",
+      "file": "cloudbreak.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "target": [
+          -3424.038,
+          67.814,
+          430.193
+        ],
+        "fov": 46
+      },
+      "mark": "고개 너머의 빛",
+      "place": "krossa",
+      "sha256": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "png": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a",
+      "sigma": 65.18447916540812,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "cloudbreak-side",
+      "label": "고개의 측면광",
+      "file": "cloudbreak-side.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -2595,
+          37.436,
+          -129
+        ],
+        "target": [
+          -3424.038,
+          67.814,
+          430.193
+        ],
+        "fov": 46
+      },
+      "mark": "고개 너머의 빛",
+      "place": "krossa",
+      "sha256": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "png": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "sigma": 51.90244625665704,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "04-stokksnes-detail",
+      "label": "해안 절벽 아래",
+      "file": "04-stokksnes-detail.json",
+      "flag": "--bookmark=vista-6",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -7941,
+          43.2821330795294,
+          -5121
+        ],
+        "target": [
+          -5979.429439193539,
+          87.3453552172723,
+          -4730.819355967744
+        ],
+        "fov": 41
+      },
+      "mark": "전망 6 · 101°",
+      "place": "stokksnes",
+      "sha256": "cdc1a930ffe80d712a98f166b01483de37a25e35b5f49a9a222986b89ed6e884",
+      "png": "e771c5765f5dc85505de9e8e485a43a4911fca0390e0481849d23249fb9512ed",
+      "sigma": 64.80875139211732,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "03-krossa-detail",
+      "label": "설산 너머의 골짜기",
+      "file": "03-krossa-detail.json",
+      "flag": "--bookmark=vista-6",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          8164,
+          562.42015136719,
+          4183
+        ],
+        "target": [
+          7163.999999999999,
+          483.646821393506,
+          2450.9491924311233
+        ],
+        "fov": 41
+      },
+      "mark": "전망 6 · 330°",
+      "place": "krossa",
+      "sha256": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
+      "png": "fb62a59b3f12e2498bf55d02177368852edc2b1c0aaeb0878850b62453c87ee1",
+      "sigma": 48.454767088089376,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "05-landmannalaugar-detail",
+      "label": "잔설의 경계",
+      "file": "05-landmannalaugar-detail.json",
+      "flag": "--bookmark=vista-1",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          5938,
+          371.40964648437455,
+          3870
+        ],
+        "target": [
+          5676.947615559897,
+          398.26064715932426,
+          5852.889722747621
+        ],
+        "fov": 41
+      },
+      "mark": "전망 1 · 188°",
+      "place": "landmannalaugar",
+      "sha256": "1e99406d164c5bcde15584911ed090731d344a211666897a8e261b7bff76165c",
+      "png": "1cc06d6e5f3288c32e0cc38b993ae68f4ec8b37528c239fa8c73f84b6afcf206",
+      "sigma": 44.50241271911889,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "black-sand",
+      "label": "검은 모래와 사구",
+      "file": "black-sand.json",
+      "flag": "--bookmark=view-1",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          1194.6491228070176,
+          12.723084804607456,
+          894.2076023391813
+        ],
+        "target": [
+          321.64912280701753,
+          288.82308480460756,
+          -2062.792397660819
+        ],
+        "fov": 61
+      },
+      "mark": "시점 1",
+      "place": "stokksnes",
+      "sha256": "b09396682ad34c59c5a30d7439a2d87da65cc1e0de315950012f53ce4654e147",
+      "png": "919030a46ed546c1688737d8e56a055a7e95f632cce35f739a79eb2ae63ddf99",
+      "sigma": 46.94102580054666,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "riverbank-light",
+      "label": "강둑의 빛",
+      "file": "riverbank-light.json",
+      "flag": "--frame=192",
+      "frame": 192,
+      "pose": {
+        "eye": [
+          -27.27466666666666,
+          7.85016888888889,
+          44.047111111111114
+        ],
+        "target": [
+          1538.1271111111112,
+          120.51733333333334,
+          -594.96
+        ],
+        "fov": 48.72177777777778
+      },
+      "place": "krossa",
+      "sha256": "aef18c91deef805f12511281f421cea485a244e95230ae3f2dcfc823b813d0d7",
+      "png": "d52913929cdd47739fb77b2f78de30573d96ba4d84790e37ab53f8fd2bda7908",
+      "sigma": 57.99373638651439,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "riverbank-autumn",
+      "label": "가을 강둑",
+      "file": "riverbank-autumn.json",
+      "flag": "--bookmark=view-1",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          1510,
+          100,
+          -689
+        ],
+        "fov": 48
+      },
+      "mark": "LAVA-01 · 1",
+      "place": "krossa",
+      "sha256": "f709a4a195f71f790dcbc7e99b617524b5093d780c52dab91dd0ddf89ca68006",
+      "png": "278d2b2df9450a08ec1f6bd88f9a4efe58b5cf371df6f51b26fb2ac606ad8c1d",
+      "sigma": 61.68227102684081,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "rainline-before",
+      "label": "이끼색 적용 전",
+      "file": "rainline-before.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          1384,
+          22.099,
+          403
+        ],
+        "target": [
+          2363.045,
+          24.717,
+          199.358
+        ],
+        "fov": 49.2
+      },
+      "mark": "이끼와 현무암",
+      "place": "krossa",
+      "sha256": "695966e523658f80d8ff7bb5420c39a1ecf60ef72955a0f9b5c8cd493e87454c",
+      "png": "0e2932f0658fc5f2edd5b50cc7e37efc33680c59a403ea2672a003fccd6443c0",
+      "sigma": 46.9180677625342,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "cottongrass-before",
+      "label": "습지색 적용 전",
+      "file": "cottongrass-before.json",
+      "flag": "--bookmark=field",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -2228,
+          2.932,
+          254
+        ],
+        "target": [
+          -1269.18,
+          9.041,
+          -30.015
+        ],
+        "fov": 24.6
+      },
+      "mark": "물가 · 흰 꽃",
+      "place": "krossa",
+      "sha256": "f6dc857d795b920711b9a7ee9eb8bfdf276702155e94d575693aabe03ba2e661",
+      "png": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
+      "sigma": 68.61114309319305,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-panorama-01",
+      "label": "빛이 드는 강둑",
+      "file": "Astra-panorama-01.json",
+      "flag": "--bookmark=pano-1",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          1612.4994347904935,
+          160.42907230917152,
+          -405.17894268274114
+        ],
+        "fov": 50
+      },
+      "mark": "파노라마 1 · 74.3°",
+      "place": "krossa",
+      "sha256": "5323ba674cd9f604f423cdd2d18e7113701d6f1d76d785592039180e9f9f7c65",
+      "png": "5bb08d61eca4f852795118359a69d5344572f14fde3b8003bb02a8f47ed7f4e9",
+      "sigma": 61.86138674401486,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-panorama-02",
+      "label": "상공에서 본 강",
+      "file": "Astra-panorama-02.json",
+      "flag": "--bookmark=pano-1",
+      "frame": 720,
+      "pose": {
+        "eye": [
+          1011,
+          322,
+          -260
+        ],
+        "target": [
+          3474.62197132534,
+          230.69671488008515,
+          370.74598098549836
+        ],
+        "fov": 50
+      },
+      "mark": "파노라마 1 · 104.4°",
+      "place": "krossa",
+      "sha256": "98f5120c29db16f903acdede571392abf18ab7c81e97fb2b0db11eea2f1c4fea",
+      "png": "b46d04f238914a5e0c4323cb2cccdf394b2bc9d732c670bd77ecc211fdfae429",
+      "sigma": 36.94586854517714,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-panorama-03",
+      "label": "구름이 비치는 석호",
+      "file": "Astra-panorama-03.json",
+      "flag": "--bookmark=pano-1",
+      "frame": 312,
+      "pose": {
+        "eye": [
+          1226,
+          4.36,
+          856
+        ],
+        "target": [
+          830.4520239129728,
+          448.16360721217455,
+          -2354.535775604894
+        ],
+        "fov": 61
+      },
+      "mark": "파노라마 1 · 353.0°",
+      "place": "stokksnes",
+      "sha256": "2fceefeccda81acfb6c51e1f10d0035e9a17062ec44f3331dbc77b6a11b34643",
+      "png": "274daab1f5d68997e44eb70366ff6064bf4fe8e4c7a64f4154ebbba3817fd35c",
+      "sigma": 43.653051912911906,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-panorama-04",
+      "label": "유문암 산맥",
+      "file": "Astra-panorama-04.json",
+      "flag": "--bookmark=pano-1",
+      "frame": 0,
+      "pose": {
+        "eye": [
+          911,
+          414,
+          -5
+        ],
+        "target": [
+          -1122.0307800337612,
+          387.8219545138562,
+          912.1818562149174
+        ],
+        "fov": 49
+      },
+      "mark": "파노라마 1 · 245.7°",
+      "place": "landmannalaugar",
+      "sha256": "96489f64b0c86f2429abab4fe6e52b3f8e76d660b9ebb5c8679701f0771cc9a2",
+      "png": "f48c1d8d63fbb64626c8bb58cc8ba6ad507447f58ddaa02a9b3a7987bf956d57",
+      "sigma": 46.40933337272685,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-panorama-05",
+      "label": "눈이 남은 골",
+      "file": "Astra-panorama-05.json",
+      "flag": "--bookmark=pano-1",
+      "frame": 181,
+      "pose": {
+        "eye": [
+          250,
+          173,
+          -223
+        ],
+        "target": [
+          -1394.0128159468882,
+          351.17947388591057,
+          772.3170028127333
+        ],
+        "fov": 53
+      },
+      "mark": "파노라마 1 · 238.8°",
+      "place": "landmannalaugar",
+      "sha256": "1ceb1cb8e9bf6669e3ac12709e1fffe795a1ee62a874a0ce052d24826d9a4a13",
+      "png": "7c30db2c9e39bb9f8248aef81da58315daa88b27e1a391c2f45717f7cd2206cc",
+      "sigma": 47.925511177203525,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-03-krossa-095",
+      "label": "자갈밭을 따라",
+      "file": "Astra-03-krossa-095.json",
+      "flag": "--bookmark=motion-95",
+      "frame": 95,
+      "pose": {
+        "eye": [
+          -44.137737509645056,
+          5.943428315841612,
+          57.10535408930523
+        ],
+        "target": [
+          1516.81714156037,
+          113.90177032093943,
+          -670.5345425075956
+        ],
+        "fov": 47.99546631864069
+      },
+      "mark": "시차 관찰 · #95",
+      "place": "krossa",
+      "sha256": "64edfdc77b3a2fb1d6c1ac634b11ecaacb96d8ae21d41a8772f085d84bf577c4",
+      "png": "9871354ca7936c2f51c2f69616b25e91ca56ad8daf384ea4908a487bf7f9d711",
+      "sigma": 58.675937411671704,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-03-krossa-515",
+      "label": "모래톱 위로",
+      "file": "Astra-03-krossa-515.json",
+      "flag": "--bookmark=motion-515",
+      "frame": 515,
+      "pose": {
+        "eye": [
+          230.78622742117835,
+          96.57759418670693,
+          -150.20895356438612
+        ],
+        "target": [
+          1998.9480720593278,
+          140.26261125310785,
+          -313.10128252529154
+        ],
+        "fov": 46.694645048332475
+      },
+      "mark": "시차 관찰 · #515",
+      "place": "krossa",
+      "sha256": "a67c75ddbf9669e535600bff17e639b0a4d5f788dc28e57f5e9787733e2fdb70",
+      "png": "7be84ecfba017c03058094bbb289a23831c3c1d83ee97a4449b7ad1f767ca889",
+      "sigma": 49.81628021788373,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-04-stokksnes-287",
+      "label": "물가에 낮게",
+      "file": "Astra-04-stokksnes-287.json",
+      "flag": "--bookmark=motion-287",
+      "frame": 287,
+      "pose": {
+        "eye": [
+          1224.3561197916667,
+          4.359417277520577,
+          862.6175170396091
+        ],
+        "target": [
+          281.59320344650206,
+          333.54600694444446,
+          -2223.502202289095
+        ],
+        "fov": 59.146484375
+      },
+      "mark": "시차 관찰 · #287",
+      "place": "stokksnes",
+      "sha256": "b959152531845c7d381426a6387c1f695cdb2cee54329178050e10dd2f64b80f",
+      "png": "92bd17035b0d5b8cf876a05dbeb84c66b5bcd7d38f73acebaa6a2ec7cb23b7a8",
+      "sigma": 44.18184697111393,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    },
+    {
+      "id": "Astra-05-landmannalaugar-191",
+      "label": "겹친 능선",
+      "file": "Astra-05-landmannalaugar-191.json",
+      "flag": "--bookmark=motion-191",
+      "frame": 191,
+      "pose": {
+        "eye": [
+          902.2518112119824,
+          415.9718611603411,
+          5.27694664472415
+        ],
+        "target": [
+          -1063.4446823057324,
+          303.012006594811,
+          1135.047825440458
+        ],
+        "fov": 46.93669172373328
+      },
+      "mark": "시차 관찰 · #191",
+      "place": "landmannalaugar",
+      "sha256": "de5c1af69e099f8082b329d4bbada25d5ebb9aa72b8a5737e03ce4651e1f4581",
+      "png": "3fd2905a11325e0deb4e7268090b60e43fd366eb3ab92b36f509bffecf72c18a",
+      "sigma": 41.11792803960738,
+      "device": "WebGL 2 · 소프트웨어   정지"
+    }
+  ],
+  "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757"
+}

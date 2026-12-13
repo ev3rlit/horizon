@@ -1,0 +1,882 @@
+{
+  "html": "179981baa4fcaac8bc445d6de87fb726461589901fd567913b234381b4e8c09b",
+  "browser": "156.0.8078.79",
+  "geometry": [
+    {
+      "id": "rainline",
+      "segments": 1185,
+      "scans": {
+        "sky": 147,
+        "within": 333,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004993112138862443,
+        "maxBed": 0.000004998684019597022,
+        "furthest": 437.6404648935079
+      },
+      "samples": 1604,
+      "open": 251,
+      "blocked": 1325,
+      "outside": 28,
+      "water": 7,
+      "maxBed": 0.000004993412139331355,
+      "maxStop": 0.0000049938291510898125,
+      "maxPixel": 0.000004998464589789364
+    },
+    {
+      "id": "rainline-before",
+      "segments": 1185,
+      "scans": {
+        "sky": 147,
+        "within": 333,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004993112138862443,
+        "maxBed": 0.000004998684019597022,
+        "furthest": 437.6404648935079
+      },
+      "samples": 1604,
+      "open": 251,
+      "blocked": 1325,
+      "outside": 28,
+      "water": 7,
+      "maxBed": 0.000004993412139331355,
+      "maxStop": 0.0000049938291510898125,
+      "maxPixel": 0.000004998464589789364
+    },
+    {
+      "id": "cottongrass",
+      "segments": 1223,
+      "scans": {
+        "sky": 162,
+        "within": 318,
+        "beyond": 0,
+        "overWater": 47,
+        "maxDistance": 0.000004994531602520169,
+        "maxBed": 0.000004999655214832366,
+        "furthest": 4570.655995871786
+      },
+      "samples": 1604,
+      "open": 422,
+      "blocked": 1131,
+      "outside": 51,
+      "water": 432,
+      "maxBed": 0.000004998639160369578,
+      "maxStop": 0.000004998261829314288,
+      "maxPixel": 0.000004997051490818194
+    },
+    {
+      "id": "cottongrass-before",
+      "segments": 1223,
+      "scans": {
+        "sky": 162,
+        "within": 318,
+        "beyond": 0,
+        "overWater": 47,
+        "maxDistance": 0.000004994531602520169,
+        "maxBed": 0.000004999655214832366,
+        "furthest": 4570.655995871786
+      },
+      "samples": 1604,
+      "open": 422,
+      "blocked": 1131,
+      "outside": 51,
+      "water": 432,
+      "maxBed": 0.000004998639160369578,
+      "maxStop": 0.000004998261829314288,
+      "maxPixel": 0.000004997051490818194
+    },
+    {
+      "id": "04-stokksnes",
+      "segments": 2320,
+      "scans": {
+        "sky": 210,
+        "within": 270,
+        "beyond": 0,
+        "overWater": 196,
+        "maxDistance": 0.000004992386664071091,
+        "maxBed": 0.000004996016969016637,
+        "furthest": 5076.904902472877
+      },
+      "samples": 1604,
+      "open": 665,
+      "blocked": 856,
+      "outside": 83,
+      "water": 867,
+      "maxBed": 0.000004998213643192528,
+      "maxStop": 0.000004992047252017073,
+      "maxPixel": 0.000004999486975520995
+    },
+    {
+      "id": "black-sand",
+      "segments": 1719,
+      "scans": {
+        "sky": 207,
+        "within": 273,
+        "beyond": 0,
+        "overWater": 56,
+        "maxDistance": 0.000004973788691131631,
+        "maxBed": 0.000004951527600383088,
+        "furthest": 4433.473572123001
+      },
+      "samples": 1604,
+      "open": 755,
+      "blocked": 741,
+      "outside": 108,
+      "water": 556,
+      "maxBed": 0.000004994387097667641,
+      "maxStop": 0.000004996275492885616,
+      "maxPixel": 0.000004997824760266667
+    },
+    {
+      "id": "Astra-panorama-03",
+      "segments": 1498,
+      "scans": {
+        "sky": 229,
+        "within": 251,
+        "beyond": 0,
+        "overWater": 134,
+        "maxDistance": 0.000004993979773715296,
+        "maxBed": 0.000004995475819669082,
+        "furthest": 2862.4337670302402
+      },
+      "samples": 1604,
+      "open": 943,
+      "blocked": 612,
+      "outside": 49,
+      "water": 926,
+      "maxBed": 0.000004999457978716038,
+      "maxStop": 0.0000049927152758755255,
+      "maxPixel": 0.000004998139502276899
+    },
+    {
+      "id": "Astra-04-stokksnes-287",
+      "segments": 1603,
+      "scans": {
+        "sky": 210,
+        "within": 270,
+        "beyond": 0,
+        "overWater": 196,
+        "maxDistance": 0.000004997763230818464,
+        "maxBed": 0.000004997941880746648,
+        "furthest": 4416.4123497543915
+      },
+      "samples": 1604,
+      "open": 959,
+      "blocked": 599,
+      "outside": 46,
+      "water": 918,
+      "maxBed": 0.000004997650460691894,
+      "maxStop": 0.000004996470124751795,
+      "maxPixel": 0.000004999831617169548
+    },
+    {
+      "id": "05-landmannalaugar",
+      "segments": 821,
+      "scans": {
+        "sky": 234,
+        "within": 236,
+        "beyond": 10,
+        "overWater": 0,
+        "maxDistance": 0.0000049756886255636346,
+        "maxBed": 0.00000497954346201368,
+        "furthest": 17653.80707263696
+      },
+      "samples": 1604,
+      "open": 634,
+      "blocked": 450,
+      "outside": 520,
+      "water": 0,
+      "maxBed": 0.00000499333680181735,
+      "maxStop": 0.0000049976519846950396,
+      "maxPixel": 0.000004999799273264216
+    },
+    {
+      "id": "Astra-panorama-04",
+      "segments": 1164,
+      "scans": {
+        "sky": 227,
+        "within": 251,
+        "beyond": 2,
+        "overWater": 0,
+        "maxDistance": 0.000004983088448540229,
+        "maxBed": 0.000004987722292071339,
+        "furthest": 15227.485591803843
+      },
+      "samples": 1604,
+      "open": 141,
+      "blocked": 1429,
+      "outside": 34,
+      "water": 0,
+      "maxBed": 0.000004998330211947177,
+      "maxStop": 0.000004990136658555855,
+      "maxPixel": 0.000004997793382699456
+    },
+    {
+      "id": "Astra-panorama-05",
+      "segments": 835,
+      "scans": {
+        "sky": 219,
+        "within": 261,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004990200579868542,
+        "maxBed": 0.0000049899942382580775,
+        "furthest": 1966.6112382466933
+      },
+      "samples": 1604,
+      "open": 205,
+      "blocked": 936,
+      "outside": 463,
+      "water": 0,
+      "maxBed": 0.000004996404854296088,
+      "maxStop": 0.0000049963841775024775,
+      "maxPixel": 0.000004997866312805854
+    },
+    {
+      "id": "Astra-05-landmannalaugar-191",
+      "segments": 1204,
+      "scans": {
+        "sky": 203,
+        "within": 277,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004993199809177895,
+        "maxBed": 0.0000049908849177882075,
+        "furthest": 6038.928794728358
+      },
+      "samples": 1604,
+      "open": 187,
+      "blocked": 1158,
+      "outside": 259,
+      "water": 0,
+      "maxBed": 0.000004991717844404775,
+      "maxStop": 0.000004992931280867197,
+      "maxPixel": 0.000004997597841338575
+    },
+    {
+      "id": "03-krossa",
+      "segments": 915,
+      "scans": {
+        "sky": 197,
+        "within": 273,
+        "beyond": 10,
+        "overWater": 46,
+        "maxDistance": 0.000004977043431608763,
+        "maxBed": 0.000004988463501831575,
+        "furthest": 9492.49827216461
+      },
+      "samples": 1604,
+      "open": 458,
+      "blocked": 647,
+      "outside": 499,
+      "water": 481,
+      "maxBed": 0.000004997008545615245,
+      "maxStop": 0.000004995004019292537,
+      "maxPixel": 0.000004998752046958543
+    },
+    {
+      "id": "riverbank-light",
+      "segments": 1178,
+      "scans": {
+        "sky": 211,
+        "within": 269,
+        "beyond": 0,
+        "overWater": 29,
+        "maxDistance": 0.000004991346258975682,
+        "maxBed": 0.00000499912389195778,
+        "furthest": 2575.9593655137573
+      },
+      "samples": 1604,
+      "open": 769,
+      "blocked": 757,
+      "outside": 78,
+      "water": 174,
+      "maxBed": 0.000004999024967367038,
+      "maxStop": 0.0000049972054512181785,
+      "maxPixel": 0.0000049883074382250925
+    },
+    {
+      "id": "riverbank-autumn",
+      "segments": 1335,
+      "scans": {
+        "sky": 203,
+        "within": 277,
+        "beyond": 0,
+        "overWater": 15,
+        "maxDistance": 0.000004936489064633065,
+        "maxBed": 0.0000049808958149100135,
+        "furthest": 2469.836283794465
+      },
+      "samples": 1604,
+      "open": 723,
+      "blocked": 828,
+      "outside": 53,
+      "water": 136,
+      "maxBed": 0.000004997900077130524,
+      "maxStop": 0.000004999903467250988,
+      "maxPixel": 0.000004998053498184163
+    },
+    {
+      "id": "Astra-panorama-01",
+      "segments": 1316,
+      "scans": {
+        "sky": 226,
+        "within": 254,
+        "beyond": 0,
+        "overWater": 15,
+        "maxDistance": 0.000004978325364390912,
+        "maxBed": 0.00000497318046654982,
+        "furthest": 2405.292414468661
+      },
+      "samples": 1604,
+      "open": 833,
+      "blocked": 716,
+      "outside": 55,
+      "water": 383,
+      "maxBed": 0.000004997479490453927,
+      "maxStop": 0.000004993253241991624,
+      "maxPixel": 0.00000499781810958666
+    },
+    {
+      "id": "Astra-panorama-02",
+      "segments": 646,
+      "scans": {
+        "sky": 168,
+        "within": 304,
+        "beyond": 8,
+        "overWater": 31,
+        "maxDistance": 0.000004991657078790013,
+        "maxBed": 0.00000498360017786581,
+        "furthest": 9310.067470450125
+      },
+      "samples": 1604,
+      "open": 375,
+      "blocked": 526,
+      "outside": 703,
+      "water": 470,
+      "maxBed": 0.000004999426750362801,
+      "maxStop": 0.000004999183147447184,
+      "maxPixel": 0.000004999362118951467
+    },
+    {
+      "id": "Astra-03-krossa-095",
+      "segments": 1293,
+      "scans": {
+        "sky": 209,
+        "within": 271,
+        "beyond": 0,
+        "overWater": 17,
+        "maxDistance": 0.000004958509052244153,
+        "maxBed": 0.000004978693795010258,
+        "furthest": 2352.309337995419
+      },
+      "samples": 1604,
+      "open": 708,
+      "blocked": 841,
+      "outside": 55,
+      "water": 122,
+      "maxBed": 0.000004994725381513021,
+      "maxStop": 0.000004999184170628723,
+      "maxPixel": 0.000004996047437089146
+    },
+    {
+      "id": "Astra-03-krossa-515",
+      "segments": 875,
+      "scans": {
+        "sky": 193,
+        "within": 279,
+        "beyond": 8,
+        "overWater": 55,
+        "maxDistance": 0.000004957098951763328,
+        "maxBed": 0.000004975127373851862,
+        "furthest": 10044.560473574847
+      },
+      "samples": 1604,
+      "open": 468,
+      "blocked": 620,
+      "outside": 516,
+      "water": 182,
+      "maxBed": 0.0000049975246056988,
+      "maxStop": 0.000004999973498343024,
+      "maxPixel": 0.0000049926916290132795
+    },
+    {
+      "id": "cloudbreak",
+      "segments": 1272,
+      "scans": {
+        "sky": 144,
+        "within": 336,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.00000497096698381938,
+        "maxBed": 0.000004998379189657953,
+        "furthest": 4898.61070730397
+      },
+      "samples": 1604,
+      "open": 244,
+      "blocked": 1308,
+      "outside": 52,
+      "water": 0,
+      "maxBed": 0.000004998066970074433,
+      "maxStop": 0.000004993988738988264,
+      "maxPixel": 0.000004997476139578794
+    },
+    {
+      "id": "cloudbreak-side",
+      "segments": 1272,
+      "scans": {
+        "sky": 144,
+        "within": 336,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.00000497096698381938,
+        "maxBed": 0.000004998379189657953,
+        "furthest": 4898.61070730397
+      },
+      "samples": 1604,
+      "open": 244,
+      "blocked": 1308,
+      "outside": 52,
+      "water": 0,
+      "maxBed": 0.000004998066970074433,
+      "maxStop": 0.000004993988738988264,
+      "maxPixel": 0.000004997476139578794
+    },
+    {
+      "id": "04-stokksnes-detail",
+      "segments": 1215,
+      "scans": {
+        "sky": 201,
+        "within": 279,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004994419725790067,
+        "maxBed": 0.000004992498563893832,
+        "furthest": 4933.16256751552
+      },
+      "samples": 1604,
+      "open": 688,
+      "blocked": 588,
+      "outside": 328,
+      "water": 220,
+      "maxBed": 0.000004999985684150943,
+      "maxStop": 0.000004995796643925132,
+      "maxPixel": 0.000004996730666562144
+    },
+    {
+      "id": "03-krossa-detail",
+      "segments": 977,
+      "scans": {
+        "sky": 195,
+        "within": 271,
+        "beyond": 14,
+        "overWater": 0,
+        "maxDistance": 0.00000495590876425922,
+        "maxBed": 0.000004972438716777106,
+        "furthest": 21123.369624441933
+      },
+      "samples": 1604,
+      "open": 228,
+      "blocked": 851,
+      "outside": 525,
+      "water": 0,
+      "maxBed": 0.000004996454720185284,
+      "maxStop": 0.000004998344593332149,
+      "maxPixel": 0.00000499348698212998
+    },
+    {
+      "id": "05-landmannalaugar-detail",
+      "segments": 359,
+      "scans": {
+        "sky": 218,
+        "within": 262,
+        "beyond": 0,
+        "overWater": 0,
+        "maxDistance": 0.000004993368065697723,
+        "maxBed": 0.000004994010623704526,
+        "furthest": 4064.846773141937
+      },
+      "samples": 1604,
+      "open": 258,
+      "blocked": 815,
+      "outside": 531,
+      "water": 0,
+      "maxBed": 0.000004999070711164677,
+      "maxStop": 0.0000049964164645643905,
+      "maxPixel": 0.000004994048509843196
+    }
+  ],
+  "display": [
+    {
+      "id": "rainline",
+      "sha256": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.6568033854166666,
+        "p99": 11,
+        "max": 34,
+        "sigma": 51.79495527509726
+      },
+      "transitions": 12,
+      "furthest": 437.64046,
+      "indexOfFar": 147
+    },
+    {
+      "id": "cottongrass",
+      "sha256": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.540935450424383,
+        "p99": 13,
+        "max": 36,
+        "sigma": 68.61070787360862
+      },
+      "transitions": 12,
+      "furthest": 4570.656,
+      "indexOfFar": 162
+    },
+    {
+      "id": "04-stokksnes",
+      "sha256": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.1532130111882717,
+        "p99": 6,
+        "max": 37,
+        "sigma": 34.523566474336235
+      },
+      "transitions": 11,
+      "furthest": 5076.9049,
+      "indexOfFar": 210
+    },
+    {
+      "id": "05-landmannalaugar",
+      "sha256": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.6903495129243826,
+        "p99": 8,
+        "max": 42,
+        "sigma": 38.61216117319743
+      },
+      "transitions": 10,
+      "furthest": 17653.80707,
+      "indexOfFar": 234
+    },
+    {
+      "id": "03-krossa",
+      "sha256": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.6190791377314815,
+        "p99": 8,
+        "max": 31,
+        "sigma": 49.10500937135847
+      },
+      "transitions": 9,
+      "furthest": 9492.49827,
+      "indexOfFar": 197
+    },
+    {
+      "id": "cloudbreak",
+      "sha256": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.347803940007716,
+        "p99": 11,
+        "max": 33,
+        "sigma": 65.18447916540812
+      },
+      "transitions": 12,
+      "furthest": 4898.61071,
+      "indexOfFar": 144
+    },
+    {
+      "id": "cloudbreak-side",
+      "sha256": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.588237847222222,
+        "p99": 11,
+        "max": 32,
+        "sigma": 51.90244625665704
+      },
+      "transitions": 12,
+      "furthest": 4898.61071,
+      "indexOfFar": 144
+    },
+    {
+      "id": "04-stokksnes-detail",
+      "sha256": "cdc1a930ffe80d712a98f166b01483de37a25e35b5f49a9a222986b89ed6e884",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.7584062741126543,
+        "p99": 9,
+        "max": 31,
+        "sigma": 64.80875139211732
+      },
+      "transitions": 10,
+      "furthest": 4933.16257,
+      "indexOfFar": 201
+    },
+    {
+      "id": "03-krossa-detail",
+      "sha256": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.3622112509645063,
+        "p99": 11,
+        "max": 40,
+        "sigma": 48.454767088089376
+      },
+      "transitions": 11,
+      "furthest": 21123.36962,
+      "indexOfFar": 195
+    },
+    {
+      "id": "05-landmannalaugar-detail",
+      "sha256": "1e99406d164c5bcde15584911ed090731d344a211666897a8e261b7bff76165c",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.136399860146605,
+        "p99": 11,
+        "max": 42,
+        "sigma": 44.50241271911889
+      },
+      "transitions": 10,
+      "furthest": 4064.84677,
+      "indexOfFar": 218
+    },
+    {
+      "id": "black-sand",
+      "sha256": "b09396682ad34c59c5a30d7439a2d87da65cc1e0de315950012f53ce4654e147",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.6399685329861111,
+        "p99": 10,
+        "max": 30,
+        "sigma": 46.94102580054666
+      },
+      "transitions": 12,
+      "furthest": 4433.47357,
+      "indexOfFar": 207
+    },
+    {
+      "id": "riverbank-light",
+      "sha256": "aef18c91deef805f12511281f421cea485a244e95230ae3f2dcfc823b813d0d7",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.6288513937114197,
+        "p99": 8,
+        "max": 30,
+        "sigma": 57.99373638651439
+      },
+      "transitions": 11,
+      "furthest": 2575.95937,
+      "indexOfFar": 211
+    },
+    {
+      "id": "riverbank-autumn",
+      "sha256": "f709a4a195f71f790dcbc7e99b617524b5093d780c52dab91dd0ddf89ca68006",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.169533058449074,
+        "p99": 12,
+        "max": 43,
+        "sigma": 61.68227102684081
+      },
+      "transitions": 11,
+      "furthest": 2469.83628,
+      "indexOfFar": 203
+    },
+    {
+      "id": "rainline-before",
+      "sha256": "695966e523658f80d8ff7bb5420c39a1ecf60ef72955a0f9b5c8cd493e87454c",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.645527102623457,
+        "p99": 11,
+        "max": 31,
+        "sigma": 46.9180677625342
+      },
+      "transitions": 12,
+      "furthest": 437.64046,
+      "indexOfFar": 147
+    },
+    {
+      "id": "cottongrass-before",
+      "sha256": "f6dc857d795b920711b9a7ee9eb8bfdf276702155e94d575693aabe03ba2e661",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.5321204668209876,
+        "p99": 13,
+        "max": 36,
+        "sigma": 68.61114309319305
+      },
+      "transitions": 12,
+      "furthest": 4570.656,
+      "indexOfFar": 162
+    },
+    {
+      "id": "Astra-panorama-01",
+      "sha256": "5323ba674cd9f604f423cdd2d18e7113701d6f1d76d785592039180e9f9f7c65",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.2331928771219136,
+        "p99": 12,
+        "max": 33,
+        "sigma": 61.86138674401486
+      },
+      "transitions": 12,
+      "furthest": 2405.29241,
+      "indexOfFar": 226
+    },
+    {
+      "id": "Astra-panorama-02",
+      "sha256": "98f5120c29db16f903acdede571392abf18ab7c81e97fb2b0db11eea2f1c4fea",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.8397756317515432,
+        "p99": 9,
+        "max": 30,
+        "sigma": 36.94586854517714
+      },
+      "transitions": 9,
+      "furthest": 9310.06747,
+      "indexOfFar": 168
+    },
+    {
+      "id": "Astra-panorama-03",
+      "sha256": "2fceefeccda81acfb6c51e1f10d0035e9a17062ec44f3331dbc77b6a11b34643",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.3347198109567902,
+        "p99": 7,
+        "max": 33,
+        "sigma": 43.653051912911906
+      },
+      "transitions": 10,
+      "furthest": 2862.43377,
+      "indexOfFar": 229
+    },
+    {
+      "id": "Astra-panorama-04",
+      "sha256": "96489f64b0c86f2429abab4fe6e52b3f8e76d660b9ebb5c8679701f0771cc9a2",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.8268747588734568,
+        "p99": 9,
+        "max": 43,
+        "sigma": 46.40933337272685
+      },
+      "transitions": 12,
+      "furthest": 15227.48559,
+      "indexOfFar": 227
+    },
+    {
+      "id": "Astra-panorama-05",
+      "sha256": "1ceb1cb8e9bf6669e3ac12709e1fffe795a1ee62a874a0ce052d24826d9a4a13",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.2341085551697533,
+        "p99": 11,
+        "max": 48,
+        "sigma": 47.925511177203525
+      },
+      "transitions": 10,
+      "furthest": 1966.61124,
+      "indexOfFar": 219
+    },
+    {
+      "id": "Astra-03-krossa-095",
+      "sha256": "64edfdc77b3a2fb1d6c1ac634b11ecaacb96d8ae21d41a8772f085d84bf577c4",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.1452027874228397,
+        "p99": 12,
+        "max": 36,
+        "sigma": 58.675937411671704
+      },
+      "transitions": 11,
+      "furthest": 2352.30934,
+      "indexOfFar": 209
+    },
+    {
+      "id": "Astra-03-krossa-515",
+      "sha256": "a67c75ddbf9669e535600bff17e639b0a4d5f788dc28e57f5e9787733e2fdb70",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.600289351851852,
+        "p99": 8,
+        "max": 30,
+        "sigma": 49.81628021788373
+      },
+      "transitions": 9,
+      "furthest": 10044.56047,
+      "indexOfFar": 193
+    },
+    {
+      "id": "Astra-04-stokksnes-287",
+      "sha256": "b959152531845c7d381426a6387c1f695cdb2cee54329178050e10dd2f64b80f",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 1.3998155381944444,
+        "p99": 8,
+        "max": 35,
+        "sigma": 44.18184697111393
+      },
+      "transitions": 10,
+      "furthest": 4416.41235,
+      "indexOfFar": 210
+    },
+    {
+      "id": "Astra-05-landmannalaugar-191",
+      "sha256": "de5c1af69e099f8082b329d4bbada25d5ebb9aa72b8a5737e03ce4651e1f4581",
+      "jpeg": {
+        "width": 1152,
+        "height": 480,
+        "mean": 2.050904224537037,
+        "p99": 10,
+        "max": 51,
+        "sigma": 41.11792803960738
+      },
+      "transitions": 11,
+      "furthest": 6038.92879,
+      "indexOfFar": 203
+    }
+  ],
+  "widths": [
+    1600,
+    1440,
+    1280,
+    1000,
+    820,
+    480,
+    390,
+    320
+  ]
+}

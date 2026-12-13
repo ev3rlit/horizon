@@ -1,0 +1,824 @@
+{
+  "version": "0.2.0",
+  "archive": "1e71105a28d58639f6c229854a1cf1e26fcecfdf056d8932082c9f5d9a02c757",
+  "steps": 400,
+  "shots": [
+    {
+      "id": "rainline",
+      "world": "ba6bba27bb5e4991150af99afa609f3def82e487e025699f02a96b71cbc19e80",
+      "png": "1308679df90033a17be026ebdcdf9fc393929c6df8dfd7c8d81814fb05520619",
+      "preview": "da1675c84011019e97cffb1b2c6950a45eb490873a0c726d0d7ba808f8829a30",
+      "geometry": "4050be2c4b5af6e6c056584e23690317900145bf413c198121f262c363240f04",
+      "clearance": 2.50149,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 213,
+          "visible": 165
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 325,
+          "visible": 73
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 391,
+          "visible": 9
+        },
+        {
+          "range": 14928,
+          "count": 401,
+          "hidden": 396,
+          "visible": 4
+        }
+      ]
+    },
+    {
+      "id": "cottongrass",
+      "world": "c5748948f8626b451218106ea336ce321c29ef090cc9524323903f1a955c2d6c",
+      "png": "3f28deb24a897d9dc96c26c8b91c5cf456e26d59b5e9ed6ffedfbec88323c044",
+      "preview": "6dc53cd5fbf1806ddd9102c62766f5979869e893b270c7fd202577d342898436",
+      "geometry": "901be729c1a1a934cf4542229de1e8441ac27e89183c92ae6a4d9ef6245b15cf",
+      "clearance": 1.9645,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 112,
+          "visible": 245
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 278,
+          "visible": 118
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 357,
+          "visible": 43
+        },
+        {
+          "range": 19010,
+          "count": 401,
+          "hidden": 384,
+          "visible": 16
+        }
+      ]
+    },
+    {
+      "id": "04-stokksnes",
+      "world": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "png": "355def10afa47bb8ece8207b54c3b19cc9d514c481888492217897b2c6f954a8",
+      "preview": "f3f69a050412d5758980ec39a241d121c183455ce9f2e57e989ae7a11be93217",
+      "geometry": "76e2992216a0dd7fa07b7507d0c5a9b642cce067120b29cea6c486fbe1a8e7a4",
+      "clearance": 8,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 328
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 206,
+          "visible": 187
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 296,
+          "visible": 104
+        },
+        {
+          "range": 18223,
+          "count": 401,
+          "hidden": 354,
+          "visible": 46
+        }
+      ]
+    },
+    {
+      "id": "05-landmannalaugar",
+      "world": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "png": "f1b041ca1545dadfeb9c38ee447ad29940aeb74d33598ec8c77fabb60e036b9b",
+      "preview": "b67511ba7d900ffe0205cafe7fac4e7864045543727ffa49db82f2f42945412c",
+      "geometry": "49384aa39009475351d6498e0786965c31d70fc480dc24dc0b1f5b93bcce1e04",
+      "clearance": 60.33668,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 39,
+          "visible": 262
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 153,
+          "visible": 235
+        },
+        {
+          "range": 18259,
+          "count": 401,
+          "hidden": 258,
+          "visible": 137
+        }
+      ]
+    },
+    {
+      "id": "03-krossa",
+      "world": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "png": "ee90b4dba84796d62123ccb136a963fe363c7304529e41d8c8b140c044da5a9b",
+      "preview": "7a18fcb84db870bc6ae53dc0427ba4ee2768a0a601622906cfd9d1a04701b22e",
+      "geometry": "6783482c44a28fd17a1033eda5dd61156102e5978ac0d8ec6c130e87c40947b1",
+      "clearance": 81.20613,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 320
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 303,
+          "visible": 87
+        },
+        {
+          "range": 15944,
+          "count": 401,
+          "hidden": 344,
+          "visible": 51
+        }
+      ]
+    },
+    {
+      "id": "cloudbreak",
+      "world": "6daf38a131db294f8e91db5c357804fde6173f98483a4c36c2f7d986d2087380",
+      "png": "49081ef2113d2f5cf705427c8b89e18857b369bb1f23cb6911a614812d2c5b2a",
+      "preview": "d3fb8d18c1ef6968abe54c07dadedc81d216e6b98315d3859d95048c52fada22",
+      "geometry": "9801699bad1822b4d10e14101731f50c978dfcde38bddb3bc629835f27191718",
+      "clearance": 2.94981,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 224,
+          "visible": 132
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 340,
+          "visible": 56
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 362,
+          "visible": 38
+        },
+        {
+          "range": 16169,
+          "count": 401,
+          "hidden": 382,
+          "visible": 18
+        }
+      ]
+    },
+    {
+      "id": "cloudbreak-side",
+      "world": "bfc7d23048c1c45281ed3e38a2c85e9664c7d8b2ad2cb59cdb70bcf13cbda899",
+      "png": "5434d1fce2aeb467a43ea5a76624ca7b9473eabfd40c57a15bf57599cb8f1fb1",
+      "preview": "df60e5e553431426ec471ebd8eeaace52afc0a6cb6b9dcd232cbd156c8866dd6",
+      "geometry": "9801699bad1822b4d10e14101731f50c978dfcde38bddb3bc629835f27191718",
+      "clearance": 2.94981,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 224,
+          "visible": 132
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 340,
+          "visible": 56
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 362,
+          "visible": 38
+        },
+        {
+          "range": 16169,
+          "count": 401,
+          "hidden": 382,
+          "visible": 18
+        }
+      ]
+    },
+    {
+      "id": "04-stokksnes-detail",
+      "world": "cdc1a930ffe80d712a98f166b01483de37a25e35b5f49a9a222986b89ed6e884",
+      "png": "e771c5765f5dc85505de9e8e485a43a4911fca0390e0481849d23249fb9512ed",
+      "preview": "fcee261b38e88d25c1b2a0c27a28cfc2b814fd8a4a3c71266803975edbcfcf5d",
+      "geometry": "4cd133c27ad77b8f217e52fe591af6402025dd4ebc5a67fe40e5048cc4e9586b",
+      "clearance": 28,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 109
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 371
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 243,
+          "visible": 154
+        },
+        {
+          "range": 24410,
+          "count": 401,
+          "hidden": 345,
+          "visible": 54
+        }
+      ]
+    },
+    {
+      "id": "03-krossa-detail",
+      "world": "e0aeaf7e85541e5444b36841643d151ee235e901585ac044aedff314bf91026d",
+      "png": "fb62a59b3f12e2498bf55d02177368852edc2b1c0aaeb0878850b62453c87ee1",
+      "preview": "df3f3aedc1a6567e394c9a880a94411073399ef9bdb0286a85755b61d0ae6ef9",
+      "geometry": "7698e48bfceaa475881b88cf5853c7e67aba08366ac9b59d0ca8e2b21649c561",
+      "clearance": 28,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 7,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 168,
+          "visible": 122
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 331,
+          "visible": 55
+        },
+        {
+          "range": 23305,
+          "count": 401,
+          "hidden": 345,
+          "visible": 51
+        }
+      ]
+    },
+    {
+      "id": "05-landmannalaugar-detail",
+      "world": "1e99406d164c5bcde15584911ed090731d344a211666897a8e261b7bff76165c",
+      "png": "1cc06d6e5f3288c32e0cc38b993ae68f4ec8b37528c239fa8c73f84b6afcf206",
+      "preview": "01e21f77b5b3b794b5c9efb0844064a876ed1ac15c3bc0577e58f57a0f5b5b21",
+      "geometry": "70f7950cff6883c3008f1767ef74155b9b39fc308345bf55b2d824b00f7fdf02",
+      "clearance": 28,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 121,
+          "visible": 173
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 337,
+          "visible": 50
+        },
+        {
+          "range": 12234,
+          "count": 401,
+          "hidden": 357,
+          "visible": 35
+        }
+      ]
+    },
+    {
+      "id": "black-sand",
+      "world": "b09396682ad34c59c5a30d7439a2d87da65cc1e0de315950012f53ce4654e147",
+      "png": "919030a46ed546c1688737d8e56a055a7e95f632cce35f739a79eb2ae63ddf99",
+      "preview": "6fae6675c0c4eb1e59278bd34abbea8aa8e5ef32a92476a8b716b69b4e4626c5",
+      "geometry": "fba3e4e2790442d5d6128404be841d4b99a8a2c3d25b0e25c8138f91bedabf1c",
+      "clearance": 12,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 132,
+          "visible": 174
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 14,
+          "visible": 377
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 260,
+          "visible": 139
+        },
+        {
+          "range": 17615,
+          "count": 401,
+          "hidden": 335,
+          "visible": 65
+        }
+      ]
+    },
+    {
+      "id": "riverbank-light",
+      "world": "aef18c91deef805f12511281f421cea485a244e95230ae3f2dcfc823b813d0d7",
+      "png": "d52913929cdd47739fb77b2f78de30573d96ba4d84790e37ab53f8fd2bda7908",
+      "preview": "289c5774e77d871ec51fd1ee314f5beb32073f3ac43a82663714ab6610c06f3e",
+      "geometry": "f07caa734223c95372e51dfba34e37aed46d6d856d4f0a611812c5b393a3861b",
+      "clearance": 6.52783,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 332
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 70,
+          "visible": 324
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 322,
+          "visible": 78
+        },
+        {
+          "range": 17311,
+          "count": 401,
+          "hidden": 365,
+          "visible": 35
+        }
+      ]
+    },
+    {
+      "id": "riverbank-autumn",
+      "world": "f709a4a195f71f790dcbc7e99b617524b5093d780c52dab91dd0ddf89ca68006",
+      "png": "278d2b2df9450a08ec1f6bd88f9a4efe58b5cf371df6f51b26fb2ac606ad8c1d",
+      "preview": "52a9df4afa96244232b927b1ff1e8c868034f8b2d0beb804c6fec15630ea5d91",
+      "geometry": "8d60cae3607d04985eb2373c795403c46b76dcd6f1180acdf4ec5bfbd05c66ee",
+      "clearance": 4.4507,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 355
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 104,
+          "visible": 292
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 346,
+          "visible": 54
+        },
+        {
+          "range": 17810,
+          "count": 401,
+          "hidden": 378,
+          "visible": 22
+        }
+      ]
+    },
+    {
+      "id": "rainline-before",
+      "world": "695966e523658f80d8ff7bb5420c39a1ecf60ef72955a0f9b5c8cd493e87454c",
+      "png": "0e2932f0658fc5f2edd5b50cc7e37efc33680c59a403ea2672a003fccd6443c0",
+      "preview": "04991e560d84400e011d8c21e9e99ce7d1c0158e92797314aff7e0b67f80f06d",
+      "geometry": "4050be2c4b5af6e6c056584e23690317900145bf413c198121f262c363240f04",
+      "clearance": 2.50149,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 213,
+          "visible": 165
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 325,
+          "visible": 73
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 391,
+          "visible": 9
+        },
+        {
+          "range": 14928,
+          "count": 401,
+          "hidden": 396,
+          "visible": 4
+        }
+      ]
+    },
+    {
+      "id": "cottongrass-before",
+      "world": "f6dc857d795b920711b9a7ee9eb8bfdf276702155e94d575693aabe03ba2e661",
+      "png": "cc2731a642cb1c9de2daff84b86513bf9dbf9ea6bae95fac672bd18aa1c5fb3b",
+      "preview": "e014dff7e7a7bc64bb982956ac35a4a7a955a4c98c8cb0f91b69ffeaef61713d",
+      "geometry": "901be729c1a1a934cf4542229de1e8441ac27e89183c92ae6a4d9ef6245b15cf",
+      "clearance": 1.9645,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 112,
+          "visible": 245
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 278,
+          "visible": 118
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 357,
+          "visible": 43
+        },
+        {
+          "range": 19010,
+          "count": 401,
+          "hidden": 384,
+          "visible": 16
+        }
+      ]
+    },
+    {
+      "id": "Astra-panorama-01",
+      "world": "5323ba674cd9f604f423cdd2d18e7113701d6f1d76d785592039180e9f9f7c65",
+      "png": "5bb08d61eca4f852795118359a69d5344572f14fde3b8003bb02a8f47ed7f4e9",
+      "preview": "8bd3250dce489a69fe108c51c912b7afd6cbb8021a184043838461f3a8586832",
+      "geometry": "81172fcd8228cb6b84b624af51581f660690b8662c2bf66e532b1240b638358c",
+      "clearance": 4.4507,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 3,
+          "visible": 350
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 34,
+          "visible": 362
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 317,
+          "visible": 83
+        },
+        {
+          "range": 16672,
+          "count": 401,
+          "hidden": 362,
+          "visible": 38
+        }
+      ]
+    },
+    {
+      "id": "Astra-panorama-02",
+      "world": "98f5120c29db16f903acdede571392abf18ab7c81e97fb2b0db11eea2f1c4fea",
+      "png": "b46d04f238914a5e0c4323cb2cccdf394b2bc9d732c670bd77ecc211fdfae429",
+      "preview": "8af12901654ae6be4891faf5791856ec6b73f3da86b48fbae690facc77660215",
+      "geometry": "f14df839b200e86697717721d840bc2893eb27cc6517e7c803d88632b4881081",
+      "clearance": 322,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 148
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 230,
+          "visible": 139
+        },
+        {
+          "range": 15472,
+          "count": 401,
+          "hidden": 296,
+          "visible": 88
+        }
+      ]
+    },
+    {
+      "id": "Astra-panorama-03",
+      "world": "2fceefeccda81acfb6c51e1f10d0035e9a17062ec44f3331dbc77b6a11b34643",
+      "png": "274daab1f5d68997e44eb70366ff6064bf4fe8e4c7a64f4154ebbba3817fd35c",
+      "preview": "477b77017acb9c99b52b4c8a4f338ab1c5c2ab3ffc028fa08897a6de0eff91a2",
+      "geometry": "80623f501559e14bf027a50b23ecb13ddd39ad30754e6f642595523d0ae838dc",
+      "clearance": 3.98669,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 359
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 396
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 272,
+          "visible": 128
+        },
+        {
+          "range": 16983,
+          "count": 401,
+          "hidden": 340,
+          "visible": 60
+        }
+      ]
+    },
+    {
+      "id": "Astra-panorama-04",
+      "world": "96489f64b0c86f2429abab4fe6e52b3f8e76d660b9ebb5c8679701f0771cc9a2",
+      "png": "f48c1d8d63fbb64626c8bb58cc8ba6ad507447f58ddaa02a9b3a7987bf956d57",
+      "preview": "a6291329e2a3ac2fa0b612262d05b660b6f9e7cf49d0edb9b7e5fa380cd0b5c6",
+      "geometry": "40bb3011d3c6bc04135aa5e3a1976613f78918d1722916f13f685c36fe67f802",
+      "clearance": 5.0801,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 329,
+          "visible": 43
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 374,
+          "visible": 24
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 352,
+          "visible": 48
+        },
+        {
+          "range": 18552,
+          "count": 401,
+          "hidden": 374,
+          "visible": 26
+        }
+      ]
+    },
+    {
+      "id": "Astra-panorama-05",
+      "world": "1ceb1cb8e9bf6669e3ac12709e1fffe795a1ee62a874a0ce052d24826d9a4a13",
+      "png": "7c30db2c9e39bb9f8248aef81da58315daa88b27e1a391c2f45717f7cd2206cc",
+      "preview": "5f3bf60fc5dbc5ac686be7bc2a0488fcb62de31819ad71306bea11415654664e",
+      "geometry": "452451c743f2374846c777478d4c25a2ac10a1b2187fbddb0fa819b219451212",
+      "clearance": 60.37928,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 191,
+          "visible": 158
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 360,
+          "visible": 34
+        },
+        {
+          "range": 18996,
+          "count": 401,
+          "hidden": 385,
+          "visible": 13
+        }
+      ]
+    },
+    {
+      "id": "Astra-03-krossa-095",
+      "world": "64edfdc77b3a2fb1d6c1ac634b11ecaacb96d8ae21d41a8772f085d84bf577c4",
+      "png": "9871354ca7936c2f51c2f69616b25e91ca56ad8daf384ea4908a487bf7f9d711",
+      "preview": "b0766bee8f34babf9f32ad4e0ffe754253beefa88e8a832fd67f64484d892f17",
+      "geometry": "9f729d61d3e67a92110d66a6a25ab2dff6279da88dc0a5092509babf7596da7f",
+      "clearance": 4.48981,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 353
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 122,
+          "visible": 274
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 345,
+          "visible": 55
+        },
+        {
+          "range": 17701,
+          "count": 401,
+          "hidden": 374,
+          "visible": 26
+        }
+      ]
+    },
+    {
+      "id": "Astra-03-krossa-515",
+      "world": "a67c75ddbf9669e535600bff17e639b0a4d5f788dc28e57f5e9787733e2fdb70",
+      "png": "7be84ecfba017c03058094bbb289a23831c3c1d83ee97a4449b7ad1f767ca889",
+      "preview": "abda51f800299404009582975b5091964a49a95ad84c525c1f9e68782c1f4819",
+      "geometry": "07f4a52bab1d0a78171a62d6e164d8e935f9e6fa1a567160e434a909e4d95e18",
+      "clearance": 95.7269,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 305
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 290,
+          "visible": 99
+        },
+        {
+          "range": 15835,
+          "count": 401,
+          "hidden": 330,
+          "visible": 64
+        }
+      ]
+    },
+    {
+      "id": "Astra-04-stokksnes-287",
+      "world": "b959152531845c7d381426a6387c1f695cdb2cee54329178050e10dd2f64b80f",
+      "png": "92bd17035b0d5b8cf876a05dbeb84c66b5bcd7d38f73acebaa6a2ec7cb23b7a8",
+      "preview": "a69ef26279fcbb304f7c811a37f155147e7ea49d9696295f514e2948834dff6f",
+      "geometry": "096e885eb727484065d1e50d9b6deddc61bd4cc7e102d576808fc2b5a368d3ec",
+      "clearance": 4.35942,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 0,
+          "visible": 361
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 0,
+          "visible": 397
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 260,
+          "visible": 140
+        },
+        {
+          "range": 17631,
+          "count": 401,
+          "hidden": 339,
+          "visible": 61
+        }
+      ]
+    },
+    {
+      "id": "Astra-05-landmannalaugar-191",
+      "world": "de5c1af69e099f8082b329d4bbada25d5ebb9aa72b8a5737e03ce4651e1f4581",
+      "png": "3fd2905a11325e0deb4e7268090b60e43fd366eb3ab92b36f509bffecf72c18a",
+      "preview": "f0322a1c91a2d0c025be34349b1f179c5dedc592c842f7113017050274213718",
+      "geometry": "23314541cecf945f677ca97caf88b4341325d64c251038a8c56c35d3c004e481",
+      "clearance": 5.2588,
+      "summary": [
+        {
+          "range": 100,
+          "count": 401,
+          "hidden": 207,
+          "visible": 0
+        },
+        {
+          "range": 1000,
+          "count": 401,
+          "hidden": 245,
+          "visible": 102
+        },
+        {
+          "range": 8000,
+          "count": 401,
+          "hidden": 333,
+          "visible": 61
+        },
+        {
+          "range": 19495,
+          "count": 401,
+          "hidden": 373,
+          "visible": 24
+        }
+      ]
+    }
+  ],
+  "html": "179981baa4fcaac8bc445d6de87fb726461589901fd567913b234381b4e8c09b"
+}
