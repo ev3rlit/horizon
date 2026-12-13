@@ -246,13 +246,25 @@ export function shading(
         amber,
         smoothstep(0.21, 0.81, variation).mul(desert ? 0.91 : 0.58),
       )
-      const body = mix(pigment.mul(top.mul(0.94).add(0.17)), color('#dbd9bc'), pale)
+      const bladeTone = moving
+        ? mix(
+            mix(color(desert ? '#695338' : '#435322'), palette.high, shape.z.mul(0.52).add(0.28)),
+            amber,
+            smoothstep(0.17, 0.95, variation.add(blade.x.sub(0.53).mul(0.19))).mul(desert ? 0.94 : 0.85),
+          )
+        : pigment
+      const body = moving
+        ? bladeTone
+            .mul(top.mul(0.92).add(0.22))
+            .mul(shape.w.mul(0.34).add(0.88))
+            .mul(blade.x.mul(0.43).add(0.79))
+        : mix(pigment.mul(top.mul(0.94).add(0.17)), color('#dbd9bc'), pale)
       const forward = pow(mu, 4).mul(top).mul(0.42)
       const incidence = moving ? shape.w.mul(0.55).add(0.22) : normalWorld.dot(sun).abs()
       const wrap = incidence.mul(0.28).add(sun.y.mul(0.58)).add(0.21)
       const ambient = sky.mul(1.32).add(horizon.mul(0.22))
       const directed = solar.mul(wrap.add(forward)).mul(illumination).mul(2.15)
-      lit = body.mul(ambient.add(directed))
+      lit = body.mul(ambient.add(moving ? directed.mul(desert ? 0.62 : 1.08) : directed))
     }
     const tint =
       passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
@@ -283,7 +295,13 @@ export function shading(
         coverRange,
         foot.sub(cameraPosition).length(),
       ).oneMinus()
-      m.positionNode = foot.add(delta.add(bend.mul(root.w.mul(0.83))).mul(fade))
+      const lean = vec3(1, 0, 0.36).mul(shape.w.sub(0.5)).mul(top.mul(top)).mul(0.16)
+      m.positionNode = foot.add(
+        delta
+          .add(bend.mul(root.w.mul(0.65)))
+          .add(lean.mul(root.w))
+          .mul(fade),
+      )
     } else m.positionNode = positionLocal.add(bend.mul(0.24))
     return m
   }

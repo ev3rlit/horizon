@@ -34,6 +34,7 @@ export function groundCover(world: World, mesh: Ground) {
   if (!settings) return
   const { density, height } = settings
   const root = world.terrain.elevation?.trail
+  const wet = world.terrain.elevation?.biome === 'grassland'
   const path = root && trailField(root)
   const water = world.water?.level ?? -Infinity
   const salt = world.seed ^ 0xd410ade5
@@ -65,7 +66,8 @@ export function groundCover(world: World, mesh: Ground) {
         const broad = noise(u * 0.18, v * 0.18, salt + 3)
         const cluster = noise(u * 0.88, v * 0.88, salt + 4)
         const shelter = broad * 0.59 + cluster * 0.41
-        const retain = threshold * smooth(0.136, 0.489, shelter)
+        const retain =
+          threshold * (wet ? 0.31 + 0.69 * smooth(0.085, 0.468, shelter) : smooth(0.136, 0.489, shelter))
         if (choice >= retain) continue
         const verge = path ? path.distance(u, v, path.width) / path.width : 1
         if (verge < 0.38 + hash(i, j, salt + 5) * 0.19) continue
@@ -89,8 +91,8 @@ export function groundCover(world: World, mesh: Ground) {
         if (choice >= retain * (1 - smooth(0.18, 0.83, grade))) continue
         const scale =
           height *
-          (0.47 + 0.67 * hash(i, j, salt + 6)) *
-          (0.65 + 0.67 * shelter) *
+          (0.386 + 0.768 * hash(i, j, salt + 6)) *
+          (wet ? 0.465 + 1.036 * shelter : 0.65 + 0.67 * shelter) *
           (0.55 + 0.45 * smooth(0.4, 0.82, verge))
         const yaw = 2 * Math.PI * hash(i, j, salt + 7)
         const width = scale * (1.06 + 0.87 * hash(i, j, salt + 8))

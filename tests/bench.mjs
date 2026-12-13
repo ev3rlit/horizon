@@ -44,7 +44,7 @@ await browserTest(async (browser, url) => {
                   total + (tuft.family === 'fescue' ? 13 : tuft.family === 'sedge' ? 54 : 63),
                 0,
               ) +
-              coverCapacity(w) * 13 +
+              coverCapacity(w) * (w.terrain.elevation?.biome === 'sandstone' ? 59 : 30) +
               output.rocks.reduce(
                 (total, { scale: [width] }) =>
                   total +

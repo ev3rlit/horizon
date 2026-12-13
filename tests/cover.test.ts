@@ -16,6 +16,7 @@ import { basaltGeometry } from '../src/three/rocks'
 import { stems } from '../src/three/foliage'
 import * as T from 'three/webgpu'
 import { grassWindow } from '../src/three/cover'
+import { sward } from '../src/three/sward'
 
 function plane(grade = 0): Ground {
   const p = []
@@ -131,6 +132,16 @@ test('The cheaper grass and fractured boulders retain finite normals and the adv
   ] as const) {
     const g = stems(family)
     assert.equal(g.index!.count, triangles * 3)
+    g.dispose()
+  }
+  for (const arid of [true, false]) {
+    const g = sward(arid)
+    assert.equal(g.index!.count, (arid ? 59 : 30) * 3)
+    for (const key of ['position', 'uv', 'normal'])
+      assert.ok(g.getAttribute(key).array.every(Number.isFinite))
+    const pos = g.getAttribute('position'),
+      uv = g.getAttribute('uv')
+    for (let i = 0; i < pos.count; i++) if (uv.getY(i) === 0) assert.ok(pos.getY(i) < 0)
     g.dispose()
   }
   for (const compact of [true, false])

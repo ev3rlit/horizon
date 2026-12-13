@@ -2,14 +2,14 @@ import * as T from 'three/webgpu'
 import { coverRange, coverStride, groundCover } from '../engine/cover'
 import type { World } from '../engine/world'
 import type { Ground } from '../engine/adaptive'
-import { stems } from './foliage'
+import { sward } from './sward'
 
 // The absolute root, height, orientation, site and tint fit in two
 // instanced vec4s. Keep a fixed-capacity GPU allocation. Compact the
 // visible prefix separately from the deterministic, tile-bound CPU cache.
 export function grassWindow(world: World, surface: Ground, material: T.Material) {
   const field = groundCover(world, surface)!
-  const shape = stems('fescue')
+  const shape = sward(world.terrain.elevation?.biome === 'sandstone')
   const patch = new T.InstancedBufferGeometry()
   patch.index = shape.index
   for (const [key, attribute] of Object.entries(shape.attributes)) patch.setAttribute(key, attribute)
@@ -29,7 +29,7 @@ export function grassWindow(world: World, surface: Ground, material: T.Material)
     frustum = new T.Frustum(),
     ball = new T.Sphere()
   // A stem's width is <= 1.93 times its height. The shader adds
-  // <= (0.45 + .16 + .25) * .83 * hypot(1, .36) times its height.
+  // <= ((.45 + .16 + .25) * .65 + .08) * hypot(1, .36) times its height.
   // Compute a conservative spherical envelope once for this base mesh.
   const base = shape.getAttribute('position')
   let extent = 0
