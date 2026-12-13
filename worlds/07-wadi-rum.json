@@ -8,6 +8,7 @@
       "id": "rum",
       "focus": [-123, 2711],
       "sampling": "adaptive",
+      "skyline": true,
       "biome": "sandstone",
       "trail": {
         "points": [

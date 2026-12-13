@@ -59,6 +59,9 @@
                 "grid"
               ]
             },
+            "skyline": {
+              "type": "boolean"
+            },
             "surround": {
               "type": "boolean"
             },

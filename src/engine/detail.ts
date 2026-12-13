@@ -42,6 +42,40 @@ export function slopeDistance(grid: ElevationGrid) {
   return (x: number, z: number) => read(dist, n, (x + 16000) / spacing, (z + 16000) / spacing) * spacing
 }
 
+// Fit the distant skyline at a fixed survey point. A ray only needs the
+// largest rise/run. Subtracting a uniform datum or a planar grade cannot
+// change the winning sample along a ray. Work in the source DEM so the
+// result is independent of lenses, weather and capture resolution.
+export function skylineDistance({ heights, side: n }: ElevationGrid, cx: number, cz: number) {
+  const step = 32000 / (n - 1)
+  const cost = new Uint16Array(n * n).fill(32000)
+  const eye = read(heights, n, (cx + 16000) / step, (cz + 16000) / step) + 1.8
+  const rays = 1280
+  for (let i = 0; i < rays; i++) {
+    const angle = (2 * Math.PI * i) / rays
+    const dx = Math.cos(angle),
+      dz = Math.sin(angle)
+    let best = -Infinity,
+      peak = -1
+    // Near detail is already protected by the main pitch and trail.
+    for (let r = 2330; r < 45500; r += step) {
+      const x = cx + r * dx,
+        z = cz + r * dz
+      if (Math.abs(x) > 16000 || Math.abs(z) > 16000) break
+      const a = (x + 16000) / step,
+        b = (z + 16000) / step
+      const slope = (read(heights, n, a, b) - eye) / r
+      if (slope > best) {
+        best = slope
+        peak = Math.round(b) * n + Math.round(a)
+      }
+    }
+    if (peak >= 0) cost[peak] = 0
+  }
+  relax(cost, n, 1)
+  return (x: number, z: number) => step * read(cost, n, (x + 16000) / step, (z + 16000) / step)
+}
+
 export type Sample = (x: number, z: number, spacing: number) => number
 const limit = 0.74
 

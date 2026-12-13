@@ -1,4 +1,4 @@
-import { lineDetail, siteDetail, slopeDistance, type Sample } from './detail.js'
+import { lineDetail, siteDetail, slopeDistance, skylineDistance, type Sample } from './detail.js'
 import { trailField } from './trail.js'
 import type { World } from './world.js'
 import type { ElevationGrid } from './elevation.js'
@@ -31,6 +31,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const path = world.terrain.elevation!.trail
   const walkway = path && trailField(path)
   const distances = slopeDistance(grid)
+  const skyline = world.terrain.elevation!.skyline ? skylineDistance(grid, cx, cz) : undefined
   const crags = !!world.terrain.elevation!.jointing
   let scale = 576 / cells
   const requested = cells * cells * 2
@@ -38,9 +39,16 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const pitch = (x: number, z: number) => {
     const r = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz))
     const near = 0.72 * scale + Math.min(0.235, 0.027 * scale) * r
-    const far = Math.min(0.24, (crags ? 0.025 : 0.014) * scale) * Math.max(0, r - (crags ? 3000 : 4650))
+    const far =
+      Math.min(0.24, (skyline ? 0.035 : crags ? 0.025 : 0.014) * scale) *
+      Math.max(0, r - (crags ? 3000 : 4650))
     const steep = (crags ? 4.6 : 7.4) * scale + Math.min(0.15, (crags ? 0.0052 : 0.008) * scale) * r
-    const primary = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
+    const raw = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
+    // Bound this ramp's gradient by 0.42 sqrt(2) + 0.15 < 0.75.
+    // Reduce tessellation behind the crests to fund their finer edges.
+    const primary = skyline
+      ? Math.min(raw, 2.5 * scale + Math.min(0.15, 0.002 * scale) * r + 0.42 * skyline(x, z))
+      : raw
     const local = detail ? detail(x, z, primary) : primary
     const linear = line ? Math.min(local, line(x, z, scale)) : local
     if (!walkway) return linear
@@ -48,7 +56,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     // mesh. Distance to a polyline is 1-Lipschitz. The capped lookup
     // returns the very same minimum even far outside the footprint.
     const apron = walkway.width * 0.73
-    const bed = 0.424 * scale
+    const bed = (skyline ? 0.394 : 0.424) * scale
     if (linear <= bed) return linear
     const slope = 0.451
     const d = walkway.distance(x, z, apron + (linear - bed) / slope)
@@ -81,7 +89,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   // Long flat strips can cross a dyadic subdivision threshold all at once.
   // If the area estimate oscillates above budget, bracket a feasible scale
   // and approach it from the sparse side. Count is monotone in scale.
-  if ((line || walkway) && tris > requested * 1.05) {
+  if ((line || walkway || skyline) && tris > requested * 1.05) {
     let low = scale
     for (let i = 0; i < 8 && tris > requested; i++) {
       scale *= 1.5
@@ -115,7 +123,13 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     if (old !== undefined) return old
     const k = points++
     vertices[3 * k] = x
-    vertices[3 * k + 1] = sample(x, z, d * 0.5)
+    const spacing = d * 0.5
+    // Preserve some joint relief near the contour even as the camera
+    // recedes. Retain a lower bound on sample spacing for coarse meshes.
+    const pitch = skyline
+      ? Math.min(spacing, Math.max(3.5, spacing * 0.42) + skyline(x, z) * 0.083)
+      : spacing
+    vertices[3 * k + 1] = sample(x, z, pitch)
     vertices[3 * k + 2] = z
     ids.set(key, k)
     return k

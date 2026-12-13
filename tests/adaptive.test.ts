@@ -408,3 +408,36 @@ test('A stitched coast resolves bundled views and photos, with distinct material
     assert.throws(() => parseWorld(JSON.stringify(edited)), /reference/)
   }
 })
+test('A fixed skyline, trail and detail sites share the budget without cracks or camera dependencies', () => {
+  const world = parseWorld(readFileSync('worlds/06-skye.json', 'utf8'))
+  const e = world.terrain.elevation!
+  const side = 129
+  const g = {
+    side,
+    id: e.id,
+    heights: Float32Array.from({ length: side * side }, (_, i) => hash(i, 23, 483) * 400),
+  }
+  const sample = (x: number, z: number) => Math.cos(x * 0.006) * 10 + Math.sin(z * 0.037) * 3
+  e.skyline = true
+  e.detailSites = [[75, 120]]
+  e.detailLine = { from: [340, 510], to: [2500, 160], radius: 145 }
+  for (const [x, z, cells] of [
+    [14500, -14500, 64],
+    [-14500, 14300, 97],
+    [100, 300, 130],
+  ]) {
+    e.focus = [x, z]
+    const mesh = adaptive(world, cells, g, sample)
+    closed(mesh)
+    assert.ok(mesh.indices.length <= 6 * cells * cells * 1.05)
+    const other = structuredClone(world)
+    other.camera[0].eye[0] += 1000
+    assert.deepEqual(mesh, adaptive(other, cells, g, sample))
+    other.terrain.elevation!.skyline = false
+    assert.notEqual(geometryKeys(world).terrain, geometryKeys(other).terrain)
+  }
+  e.sampling = 'grid'
+  delete e.detailLine
+  delete e.detailSites
+  assert.throws(() => parseWorld(JSON.stringify(world)), /먼 능선/)
+})

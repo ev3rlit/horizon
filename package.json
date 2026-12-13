@@ -82,7 +82,8 @@
     "bench:shore": "node tests/shore.mjs",
     "test:pigments": "npm run build:core && node tests/pigment-update.mjs",
     "test:swatch": "node tests/swatch-desktop.mjs",
-    "assets:sky": "node scripts/skylight.mjs"
+    "assets:sky": "node scripts/skylight.mjs",
+    "bench:contour": "npm run build:core && node tests/contour.mjs"
   },
   "repository": {
     "type": "git",

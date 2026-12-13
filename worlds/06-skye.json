@@ -8,6 +8,7 @@
       "id": "skye",
       "focus": [33, -512],
       "sampling": "adaptive",
+      "skyline": true,
       "biome": "grassland",
       "trail": {
         "points": [

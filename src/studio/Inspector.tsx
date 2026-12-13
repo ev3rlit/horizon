@@ -651,6 +651,31 @@ function Generation({ s }: { s: Studio }) {
             />
           </label>
         )}
+        {w.terrain.elevation?.sampling === 'adaptive' && (
+          <label
+            className="pass"
+            title="정밀 중심에서 멀리 보이는 산마루에 더 많은 삼각형을 배정합니다."
+          >
+            먼 능선 보강
+            <input
+              type="checkbox"
+              aria-label="먼 능선 보강"
+              checked={w.terrain.elevation.skyline ?? false}
+              onChange={(event) => {
+                const active = event.currentTarget.checked
+                s.change(
+                  (next) => {
+                    const field = next.terrain.elevation!
+                    if (active) field.skyline = true
+                    else delete field.skyline
+                  },
+                  'terrain.elevation.skyline',
+                  true,
+                )
+              }}
+            />
+          </label>
+        )}
         {w.terrain.elevation && (
           <Numeric
             name="능선 세부 강도"

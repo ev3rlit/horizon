@@ -84,6 +84,7 @@ export const worldSchema = z
           id,
           focus: location.optional(),
           sampling: z.enum(['adaptive', 'grid']).optional(),
+          skyline: z.boolean().optional(),
           surround: z.boolean().optional(),
           detailSites: z.array(location).max(maxDetailSites).optional(),
           detailLine: z
@@ -241,6 +242,12 @@ export const worldSchema = z
         message: '툰드라 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    if (terrain?.skyline && terrain.sampling !== 'adaptive')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'skyline'],
+        message: '먼 능선은 적응형 지형에서 보강할 수 있습니다.',
+      })
     if (terrain?.detailSites?.length && terrain.sampling !== 'adaptive')
       ctx.addIssue({
         code: 'custom',
