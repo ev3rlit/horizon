@@ -113,7 +113,16 @@ export function rangeGround({
   const valley = smoothstep(50, 310, range)
   const rock = strata(maps.fluting!, striation, weights)
   const flakes = strata(maps.stone, p.mul(0.31).add(warp.mul(0.14)), weights)
-  const middle = plane(maps.lava, p.mul(desert ? 0.012 : 0.022).add(warp.mul(0.13)))
+  // Bend the aerial tile on the scale of a hillside. Moving its
+  // coordinates with the 3 m noise field made the pattern fold over on
+  // the desert floor. The independent G/B bands vary over about 21 m.
+  const middle = plane(
+    maps.lava,
+    p
+      .mul(desert ? 0.0211 : 0.031)
+      .add(vec3(district.g, 0, district.b).sub(0.5).mul(0.091))
+      .add(vec3(patch.r, 0, district.r).sub(0.5).mul(0.113)),
+  )
   const fine = boulder ? flakes : plane(maps.lichen, p.mul(0.43))
   const grit = plane(maps.sediment, p.mul(0.41))
   const rockValue = rock.value.sub(0.465)
@@ -145,7 +154,7 @@ export function rangeGround({
   // Follow the mineral stratum in metres. A noisy one-dimensional
   // transect varies widths and weathering instead of repeating equal bands.
   const layers = field(vec2(bed.mul(0.00247), district.r.mul(0.018).add(0.361)))
-  const vein = layers.g.sub(0.5).mul(1.66).mul(fade)
+  const vein = layers.g.sub(0.5).mul(2.01).mul(fade)
   const tint = t.strata
     ? mix(
         palette.rock,
@@ -170,7 +179,7 @@ export function rangeGround({
   const fissures = field(wallUV.mul(0.0027).add(district.r.mul(0.19)))
   const joint = field(wallUV.mul(0.017).add(fissures.r.mul(0.143)))
   const bands = fissures.r.sub(0.5).mul(0.68).add(joint.r.sub(0.5).mul(0.52))
-  const cliff = tint.mul(vein.mul(desert ? 0.087 : 0.092).add(1))
+  const cliff = tint.mul(vein.mul(desert ? 0.12 : 0.119).add(1))
   // Rocky crests shed grass before sheltered slopes. Keep a broad,
   // continuous transition from ground colour to the exposed rock.
   const inclination = n.y
@@ -192,21 +201,21 @@ export function rangeGround({
   // Sun-baked shoulders carry a shorter, straw-coloured sward. Basins
   // retain water, so they read as darker grass between the exposed spurs.
   const straw = smoothstep(
-    0.515,
-    0.741,
+    0.498,
+    0.714,
     aggregate.add(clumps.mul(0.27)).sub(shelter.mul(0.164)).add(vein.mul(0.026)),
   )
-  const turf = mix(mix(color('#424a2d'), palette.high, colour), color('#c09954'), straw.mul(0.54))
+  const turf = mix(mix(color('#505239'), palette.high, colour), color('#bc9f61'), straw.mul(0.62))
     .mul(shelter.mul(-0.25).add(1))
     .mul(aggregate.mul(0.43).add(0.79))
   const deposit = t.elevation?.dunes ? palette.sand : palette.high
-  const sand = mix(deposit.rgb.mul(vec3(0.74, 0.65, 0.62)), deposit.mul(1.03), colour)
+  const sand = mix(deposit.rgb.mul(vec3(0.705, 0.663, 0.65)), deposit.mul(1.046), colour)
   let tintGround = mix(cliff, desert ? sand : turf, loose)
   const fragments = grit.value.sub(0.465)
   const land = fine.value.sub(0.465)
   let powder = land
     .mul(desert ? 1.18 : 1.75)
-    .add(clumps.mul(desert ? 0.42 : 1.41))
+    .add(clumps.mul(desert ? 0.37 : 1.52))
     .add(detail.r.sub(0.5).mul(desert ? 0.235 : 0.36))
     .add(1)
   let soft = fine.gradient.mul(desert ? 0.58 : 1.69).add(middle.gradient.mul(desert ? 0.18 : 0.89))
@@ -253,7 +262,7 @@ export function rangeGround({
     .add(streak)
     .add(detail.r.sub(0.5).mul(0.37))
     .add(patch.r.sub(0.5).mul(0.33))
-    .add(bands.mul(1.16))
+    .add(bands.mul(0.93))
     .add(0.98)
   let tone = mix(hard, powder, loose)
   const chisel = vec3(fissures.g.sub(0.5), rockValue, fissures.b.sub(0.5)).mul(desert ? 0.61 : 0.58)
@@ -293,7 +302,7 @@ export function rangeGround({
       maps.talus!,
       vec3(p.x.mul(0.6).add(p.z.mul(0.8)), 0, p.z.mul(0.6).sub(p.x.mul(0.8))).mul(0.096),
     )
-    const dry = mix(float(desert ? 0.032 : 0.29), float(desert ? 0.75 : 1), amount)
+    const dry = mix(float(desert ? 0.089 : 0.32), float(desert ? 1.05 : 1.14), amount)
     const first = fan.value.sub(0.466)
     const second = pebbles.value.sub(0.466)
     const grit = vec3(
@@ -302,12 +311,12 @@ export function rangeGround({
       pebbles.gradient.z.mul(0.6).add(pebbles.gradient.x.mul(0.8)),
     )
     const far = smoothstep(16, 135, range)
-    const deposit = amount.mul(far.mul(0.92).add(0.08))
+    const deposit = amount.mul(far.mul(0.86).add(0.14))
     const difference = first.mul(deposit).add(second.mul(dry))
-    tone = tone.add(difference.mul(desert ? 1.32 : 1.12))
+    tone = tone.add(difference.mul(desert ? 1.58 : 1.24))
     gradient = gradient.add(fan.gradient.mul(deposit.mul(1.75))).add(grit.mul(dry.mul(1.26)))
     const fleck = smoothstep(0.026, 0.17, difference.abs().add(first.abs().mul(0.28)))
-    const ash = fleck.mul(amount).mul(desert ? 0.67 : 0.54)
+    const ash = fleck.mul(amount).mul(desert ? 0.78 : 0.62)
     tintGround = mix(tintGround, palette.rock.mul(desert ? 0.71 : 1.34), ash)
   }
   if (!boulder && trail) {
@@ -318,7 +327,7 @@ export function rangeGround({
     const gritLevel = smoothstep(0.43, 0.78, detail.r.add(patch.r.sub(0.5).mul(0.67)))
     const pebbled = gritLevel.mul(desert ? 0.88 : 0.69).add(desert ? 0.42 : 1.39)
     const pathTint = fragments
-      .mul(pebbled)
+      .mul(pebbled.mul(desert ? 1.18 : 1.21))
       .add(detail.r.sub(0.5).mul(0.28))
       .add(desert ? 1 : 0.99)
     tone = mix(tone, pathTint, wear)
@@ -354,7 +363,7 @@ export function rangeGround({
   // Dust bounced up by the valley floor warms the lower cliff faces.
   const bounce = color(e.sun)
     .mul(n.y.mul(-0.5).add(0.5))
-    .mul(desert ? 0.16 : 0.083)
+    .mul(desert ? 0.185 : 0.119)
   const ambient = sky
     .mul(desert ? 2.19 : 1.52)
     .add(lift.mul(desert ? 0.126 : 0.259))
