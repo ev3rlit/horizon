@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { walkBudget } from './frame-budget.mjs'
 
 const output =
   process.env.OUT ??
@@ -131,6 +132,7 @@ for (const id of options.ids) {
         '개입니다.',
     )
 }
+if (process.argv.includes('--ranges')) rows.push(...walkBudget({ device, system, options, results }))
 rows.push(
   '',
   '한 번에 한 프레임만 제출하고 다음 RAF와 GPU 완료를 모두 기다렸습니다. 프레임 시간에는 동기화 비용이 들어갑니다. 최초 계측 이후 장치와 브라우저 캐시가 따뜻해질 수 있습니다. 변경 항목 간 효과를 더해 예상 속도를 계산할 수 없습니다.',
