@@ -1,0 +1,412 @@
+{
+  "html": "7b13028821d6a09172be23c049980546aed5af40474cd58e7e14d2f192868aff",
+  "browser": "156.0.8078.79",
+  "samples": [
+    {
+      "tag": "shore-02",
+      "site": "04-stokksnes",
+      "sha": "f23f7fe8cedbb6e749f50bfae9e4a6055a3283f36a9406d80309ac3962c327b5",
+      "stop": {
+        "eye": [
+          400,
+          7.998218393325796,
+          600
+        ],
+        "target": [
+          299.2775424217532,
+          13.708149685965974,
+          -1397.4539752454953
+        ],
+        "fov": 52.48046875,
+        "id": "ridge",
+        "label": "능선 · SHORE-02",
+        "reference": "shore-02",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "shore-02-anywhere",
+      "site": "04-stokksnes",
+      "sha": "f23f7fe8cedbb6e749f50bfae9e4a6055a3283f36a9406d80309ac3962c327b5",
+      "stop": {
+        "eye": [
+          400,
+          7.998218393325796,
+          600
+        ],
+        "target": [
+          299.2775424217532,
+          13.708149685965974,
+          -1397.4539752454953
+        ],
+        "fov": 52.48046875,
+        "id": "ridge",
+        "label": "능선 · SHORE-02",
+        "reference": "shore-02",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "shore-01",
+      "site": "04-stokksnes",
+      "sha": "c2a6341885e62a120180e5c5db291a8c149a8577f6ecb38a9e59a8cde4f88253",
+      "stop": {
+        "eye": [
+          1800,
+          4.6,
+          1800
+        ],
+        "target": [
+          1548.929227578146,
+          20.851451813005205,
+          -184.11173010732023
+        ],
+        "fov": 50.6328125,
+        "id": "ridge",
+        "label": "능선 · SHORE-01",
+        "reference": "shore-01",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "shore-01-anywhere",
+      "site": "04-stokksnes",
+      "sha": "c2a6341885e62a120180e5c5db291a8c149a8577f6ecb38a9e59a8cde4f88253",
+      "stop": {
+        "eye": [
+          1800,
+          4.6,
+          1800
+        ],
+        "target": [
+          1548.929227578146,
+          20.851451813005205,
+          -184.11173010732023
+        ],
+        "fov": 50.6328125,
+        "id": "ridge",
+        "label": "능선 · SHORE-01",
+        "reference": "shore-01",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "grass-09",
+      "site": "05-landmannalaugar",
+      "sha": "2103065096640ebbabde0624cd62cc10fd3262618982ae10339f45d3ea797021",
+      "stop": {
+        "eye": [
+          680,
+          109.01828491210951,
+          -1300
+        ],
+        "target": [
+          -1019.1222509561428,
+          168.680948821941,
+          -246.70804482284552
+        ],
+        "fov": 19.45703125,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "grass-09-anywhere",
+      "site": "03-krossa",
+      "sha": "34c20553b009bce460aa9c952f3900dc77827f5b44a186c24df4a4d1025dbb98",
+      "stop": {
+        "eye": [
+          250,
+          359.2161865234375,
+          2500
+        ],
+        "target": [
+          -701.2242227806147,
+          989.192519911289,
+          4142.650996823919
+        ],
+        "fov": 53.826171875,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "alternate",
+      "site": "03-krossa",
+      "sha": "9a3f6bf9d9f216969faa6084205917736b8f39247618231ea1c332a4beb449fb",
+      "stop": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          21.37254192842687,
+          818.0231993353366,
+          1888.1958176417897
+        ],
+        "fov": 50.494140625,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "adjusted",
+      "site": "03-krossa",
+      "sha": "26189fb94a52c78ea8c19c57039149c6784ad0d79921779ea670d82933fd6b02",
+      "stop": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          -110.863177211287,
+          -237.88868681029496,
+          2046.219387799793
+        ],
+        "fov": 41,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "restored",
+      "site": "03-krossa",
+      "sha": "9a3f6bf9d9f216969faa6084205917736b8f39247618231ea1c332a4beb449fb",
+      "stop": {
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "target": [
+          21.37254192842687,
+          818.0231993353366,
+          1888.1958176417897
+        ],
+        "fov": 50.494140625,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      }
+    },
+    {
+      "tag": "local",
+      "site": "04-stokksnes",
+      "sha": "badd2f3581419e5d8b46feaf336545e1847919ada4a7bc084837fecbca3f2e42",
+      "stop": {
+        "eye": [
+          400,
+          7.998218393325796,
+          600
+        ],
+        "target": [
+          299.27754242193294,
+          13.708150936378246,
+          -1397.4539752419298
+        ],
+        "fov": 52.48046875,
+        "id": "ridge",
+        "label": "능선 맞추기",
+        "frame": 0
+      }
+    }
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "dialog": false,
+      "left": 0,
+      "right": 320,
+      "height": 1340,
+      "overflow": []
+    },
+    {
+      "width": 360,
+      "dialog": false,
+      "left": 0,
+      "right": 360,
+      "height": 1357,
+      "overflow": []
+    },
+    {
+      "width": 375,
+      "dialog": false,
+      "left": 0,
+      "right": 375,
+      "height": 1363,
+      "overflow": []
+    },
+    {
+      "width": 412,
+      "dialog": false,
+      "left": 0,
+      "right": 412,
+      "height": 1379,
+      "overflow": []
+    },
+    {
+      "width": 498,
+      "dialog": false,
+      "left": 0,
+      "right": 498,
+      "height": 1429,
+      "overflow": []
+    },
+    {
+      "width": 620,
+      "dialog": false,
+      "left": 0,
+      "right": 620,
+      "height": 1406,
+      "overflow": []
+    },
+    {
+      "width": 680,
+      "dialog": false,
+      "left": 0,
+      "right": 680,
+      "height": 1430,
+      "overflow": []
+    },
+    {
+      "width": 681,
+      "dialog": false,
+      "left": 0,
+      "right": 681,
+      "height": 1268,
+      "overflow": []
+    },
+    {
+      "width": 750,
+      "dialog": false,
+      "left": 0,
+      "right": 750,
+      "height": 1296,
+      "overflow": []
+    },
+    {
+      "width": 840,
+      "dialog": false,
+      "left": 0,
+      "right": 840,
+      "height": 1331,
+      "overflow": []
+    },
+    {
+      "width": 955,
+      "dialog": false,
+      "left": 0,
+      "right": 955,
+      "height": 1377,
+      "overflow": []
+    },
+    {
+      "width": 956,
+      "dialog": false,
+      "left": 0,
+      "right": 956,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1024,
+      "dialog": false,
+      "left": 0,
+      "right": 1024,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1130,
+      "dialog": false,
+      "left": 0,
+      "right": 1130,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1180,
+      "dialog": false,
+      "left": 0,
+      "right": 1180,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1280,
+      "dialog": false,
+      "left": 0,
+      "right": 1280,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "dialog": false,
+      "left": 0,
+      "right": 1440,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 1920,
+      "dialog": false,
+      "left": 60,
+      "right": 1860,
+      "height": 916,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "dialog": false,
+      "left": 0,
+      "right": 1440,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 375,
+      "dialog": true,
+      "left": 17,
+      "right": 358,
+      "height": 1363,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "dialog": false,
+      "left": 0,
+      "right": 1440,
+      "height": 818,
+      "overflow": []
+    },
+    {
+      "width": 375,
+      "dialog": true,
+      "left": 17,
+      "right": 358,
+      "height": 1385,
+      "overflow": []
+    },
+    {
+      "width": 1440,
+      "dialog": false,
+      "left": 0,
+      "right": 1440,
+      "height": 858,
+      "overflow": []
+    }
+  ],
+  "warning": "다른 렌즈도 가능합니다. 34.97°에서 방향을 조정하면 0.01 px입니다."
+}

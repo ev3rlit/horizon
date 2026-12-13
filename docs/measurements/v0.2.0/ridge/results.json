@@ -1,0 +1,77 @@
+{
+  "engine": "1a691ca62dd4431e160bcc9a6096c8fb78babe25434fc941ea925c232df39c45",
+  "sites": [
+    {
+      "site": "03-krossa",
+      "digest": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+      "count": 27,
+      "profiles": "c491a55ef410604714488524affb6473ab4440b0e19cf1d034fdc94efe8c4fd5"
+    },
+    {
+      "site": "04-stokksnes",
+      "digest": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+      "count": 50,
+      "profiles": "ea49ae59062f44bc17c4662d574e5a31ec48fbdcc98aac62b7cc540124b67520"
+    },
+    {
+      "site": "05-landmannalaugar",
+      "digest": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+      "count": 36,
+      "profiles": "007173e09e2cde06fbb32e528e1ce7a41c93b07fea8cf83b95710fcdb4f74a86"
+    }
+  ],
+  "photos": 156,
+  "guides": [
+    {
+      "ref": "shore-02",
+      "site": "04-stokksnes",
+      "label": "해안 01",
+      "yaw": 357.11328125,
+      "pitch": 0.16357770440513875,
+      "fov": 52.48046875,
+      "count": 21,
+      "rmse": 5.319490784846343,
+      "withheld": 21,
+      "unseen": 8.453200494522786,
+      "world": "f23f7fe8cedbb6e749f50bfae9e4a6055a3283f36a9406d80309ac3962c327b5",
+      "first": "04-stokksnes",
+      "firstError": 5.319490784846343,
+      "rank": 1
+    },
+    {
+      "ref": "shore-01",
+      "site": "04-stokksnes",
+      "label": "해안 35",
+      "yaw": 352.7880859375,
+      "pitch": 0.4655749234705182,
+      "fov": 50.6328125,
+      "count": 22,
+      "rmse": 6.47248819208496,
+      "withheld": 21,
+      "unseen": 8.395006542495022,
+      "world": "c2a6341885e62a120180e5c5db291a8c149a8577f6ecb38a9e59a8cde4f88253",
+      "first": "04-stokksnes",
+      "firstError": 6.47248819208496,
+      "rank": 1
+    },
+    {
+      "ref": "grass-09",
+      "site": "05-landmannalaugar",
+      "label": "고원 16",
+      "yaw": 238.205078125,
+      "pitch": 1.7094630264699973,
+      "fov": 19.45703125,
+      "count": 14,
+      "rmse": 7.620630153999893,
+      "withheld": 14,
+      "unseen": 9.487093093535812,
+      "world": "2103065096640ebbabde0624cd62cc10fd3262618982ae10339f45d3ea797021",
+      "first": "03-krossa",
+      "firstError": 7.619406784725874,
+      "rank": 2
+    }
+  ],
+  "captures": false,
+  "html": "7b13028821d6a09172be23c049980546aed5af40474cd58e7e14d2f192868aff",
+  "bytes": 42320453
+}

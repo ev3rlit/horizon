@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'RIDGE_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <title>사진으로 능선 맞추기 · Astra Engine</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 30" aria-hidden="true">
+          <path d="M2 27 16 4l8 13 5-8 11 18H2Zm15 0 7-10M9 16h14" /></svg
+        ><b>ASTRA</b><span>ENGINE</span>
+      </div>
+      <h1>사진으로 능선 맞추기</h1>
+      <div class="right">
+        <button id="help">사용법과 출처</button>
+        <button id="open"><span aria-hidden="true">＋</span> 내 사진 열기</button>
+      </div>
+      <input type="file" id="local" accept="image/jpeg,image/png,image/webp" hidden />
+    </header>
+    <main>
+      <section>
+        <div class="row heading">
+          <h2>참고 사진</h2>
+          <select id="photos" aria-label="자료집에서 사진 선택"></select>
+        </div>
+        <div id="examples" aria-label="표시점이 있는 예제"></div>
+        <div id="stage">
+          <img id="photo" alt="참고 사진" />
+          <img id="render" alt="동일한 카메라로 캡처한 Astra Engine 화면" hidden />
+          <svg
+            id="canvas"
+            viewBox="0 0 960 400"
+            role="group"
+            aria-label="사진에 봉우리와 고개를 표시합니다"
+          >
+            <path id="under" />
+            <path id="ridge" />
+            <g id="testPins"></g>
+            <g id="pins"></g>
+          </svg>
+          <input
+            id="wipe"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="왼쪽 사진과 오른쪽 렌더의 경계선"
+            hidden
+          />
+          <div id="divider" hidden><span>↔</span></div>
+          <div id="frameInfo"><span id="photoId"></span><span id="rightLabel"></span></div>
+        </div>
+        <div class="row legend">
+          <label><input type="checkbox" id="overlay" checked /><i class="line"></i>지형 윤곽</label>
+          <label
+            ><input type="checkbox" id="marks" checked /><i class="dot"></i><span id="nMarks"></span
+          ></label>
+          <label id="validation"><input type="checkbox" id="checks" /><i class="ring"></i>검산점</label>
+          <button id="compare" hidden>엔진 화면과 비교</button>
+        </div>
+        <div class="row edit">
+          <label for="offset" id="crop">사진 이동</label>
+          <input type="range" min="0" max="100" value="50" id="offset" />
+          <button id="undo">직전 취소</button><button id="empty">점 지우기</button>
+          <button id="reset">처음으로</button>
+        </div>
+        <p id="hint"></p>
+        <p id="credit"></p>
+        <div id="error" role="alert" hidden></div>
+      </section>
+      <aside>
+        <div class="row heading">
+          <h2>카메라 후보</h2>
+          <span id="count"></span>
+        </div>
+        <div class="controls">
+          <select id="site" aria-label="지역"></select>
+          <select id="lenses" aria-label="검색할 수직 화각">
+            <option value="16,80">화각 16° – 80°</option>
+            <option value="16,32">16° – 32°</option>
+            <option value="32,56">32° – 56°</option>
+            <option value="56,80">56° – 80°</option>
+          </select>
+        </div>
+        <button id="fit">능선 찾기</button>
+        <p id="status" aria-live="polite"></p>
+        <div id="choices"></div>
+        <div id="adjust" hidden>
+          <div class="row">
+            <h3>렌즈 조정</h3>
+            <button id="auto">계산값 복원</button>
+          </div>
+          <div class="row setting">
+            <label for="yaw">방향</label
+            ><input id="yaw" type="range" min="-12" max="12" step=".01" /><output for="yaw"></output>
+          </div>
+          <div class="row setting">
+            <label for="pitch">상하</label
+            ><input id="pitch" type="range" min="-35" max="35" step=".01" /><output for="pitch"></output>
+          </div>
+          <div class="row setting">
+            <label for="fov">수직 화각</label
+            ><input id="fov" type="range" min="10" max="90" step=".01" /><output for="fov"></output>
+          </div>
+          <p id="coords"></p>
+          <div class="row result"><span id="rms"></span><span id="holdout"></span></div>
+          <p id="ambiguous" hidden></p>
+        </div>
+        <div class="row actions">
+          <button id="save" disabled>월드 JSON 저장 ↓</button
+          ><button id="launch" disabled>실행 방법</button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="guide">
+      <button class="close">닫기</button>
+      <h2>한 사진에서 카메라 찾기</h2>
+      <ol>
+        <li>
+          예제의 점은 봉우리와 고개에 사람이 직접 놓았습니다. 예제에서는 정답을 알고 있는 지역 안에서
+          찾습니다. <b>세 지역 전체</b>를 고르면 다른 곳의 비슷한 산도 찾을 수 있습니다.
+        </li>
+        <li>
+          사진 위에서 하늘과 맞닿는 능선을 따라 넓게 <b>5~48점</b>을 찍으세요. 구름에 가린 부분, 나무나
+          건물은 피합니다. 점을 끌어서 옮기거나 선택한 뒤 방향키로 조정하고 Delete 키로 지웁니다. 사진
+          이동은 잘라 낼 위치를 조절합니다.
+        </li>
+        <li>
+          <b>능선 찾기</b>를 누릅니다. 위치별로 방향과 카메라의 상하 각도, 화각을 조정합니다. 현재
+          위치에서 화각을 5° 바꿔도 오차가 1픽셀 이상 커지지 않으면 다른 렌즈의 결과도 안내합니다. 선택한
+          지점의 실제 지형으로 계산한 민트색 윤곽을 사진 위에 그립니다. 표본이 적거나 수평선만 보이면
+          서로 다른 구도가 비슷한 값을 가질 수 있습니다.
+        </li>
+        <li>
+          오차는 960 × 400 화면에서 표시점과 그 방향에 있는 지형 윤곽의 거리입니다. 제곱한 거리의 평균에
+          제곱근을 취합니다. 빈 원으로 그린 검산점은 검색에서 제외했습니다. 지형 모델은 흙과 수면을
+          포함합니다. 식생과 바위 인스턴스, 안개와 구름은 포함하지 않습니다.
+        </li>
+        <li>
+          월드를 저장해서 Astra Engine에서 <b>ridge</b> 북마크를 엽니다. 같은 지형에 렌즈와 시점만
+          추가합니다. 사진의 촬영 위치를 증명하거나 실제 산을 측량하는 용도로 쓰지 마세요.
+        </li>
+      </ol>
+      <p>
+        내 사진은 이 창에서만 읽습니다. 파일이나 이름, 촬영 정보와 표시점을 월드에 넣지 않습니다. 닫거나
+        다른 사진을 열면 편집 중이던 점이 사라집니다.
+      </p>
+      <details>
+        <summary>사진 저작자 및 사용 조건</summary>
+        <p>
+          Wikimedia Commons의 폭 960픽셀 사진입니다. 화면을 맞추려고 일부만 표시하며 파일은 유지합니다.
+          표시점은 Astra에서 추가했습니다. 아래 표의 각 사진과 같은 조건으로 제공합니다.
+        </p>
+        <div id="sources"></div>
+      </details>
+      <details>
+        <summary>표고 · 표면 자료와 사용 조건</summary>
+        <pre id="notices"></pre>
+      </details>
+    </dialog>
+    <dialog id="run">
+      <button class="close">닫기</button>
+      <h2>엔진에서 열기</h2>
+      <p>
+        저장한 <b id="filename"></b>을 저장소 루트에 두고 Node.js 24에서 아래 명령을 실행합니다.
+        Studio에서 직접 JSON 파일을 열고 카메라 목록의 첫 북마크를 골라도 됩니다.
+      </p>
+      <pre id="command"></pre>
+      <p>
+        카메라 방향과 화각만 바꾸면 같은 곳의 다른 능선을 볼 수 있습니다. F 키로 원래 경로로 돌아갑니다.
+      </p>
+    </dialog>
+    <script id="data" type="application/json">
+      /*DATA*/
+    </script>
+    <script>
+      /*CODE*/
+    </script>
+  </body>
+</html>

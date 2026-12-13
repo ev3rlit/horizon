@@ -24,6 +24,8 @@
 
 세 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. 암석과 토양에는 [Poly Haven의 CC0 표면](assets/tundra/NOTICE.txt)을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
 
+[사진으로 구도 찾기](docs/finder.ko.md)에서는 명암과 색이 비슷한 시점을 고릅니다. [능선 맞추기](docs/ridge.ko.md)에서는 사진에 봉우리와 고개를 표시하고, 지형의 실제 윤곽을 따라 렌즈와 방향을 찾습니다. 고른 카메라는 월드 북마크로 저장할 수 있습니다.
+
 [21km 비행](docs/crossing.ko.md)에서는 가까운 언덕 뒤로 보이는 설산까지 카메라가 직접 날아갑니다. [구름 아래에서 층 안으로 넘어갈 때](docs/altitude.ko.md)는 시야 가까운 곳에 적분 표본을 더 배정합니다. 같은 비행을 [원래 지형](docs/references/worlds/crossing.json)과 [촬영용 지형](docs/references/worlds/crossing-detail.json)에서 열 수 있습니다.
 
 <details>

@@ -1,0 +1,80 @@
+[
+  {
+    "site": "03-krossa",
+    "faces": 663200,
+    "views": [
+      {
+        "id": "moss",
+        "eye": [
+          -52,
+          5.85,
+          62
+        ],
+        "rays": 19,
+        "maximumRadians": 2.7755575615628914e-17
+      },
+      {
+        "id": "braids",
+        "eye": [
+          145,
+          74,
+          -123
+        ],
+        "rays": 19,
+        "maximumRadians": 2.7755575615628914e-17
+      }
+    ]
+  },
+  {
+    "site": "04-stokksnes",
+    "faces": 663542,
+    "views": [
+      {
+        "id": "dawn",
+        "eye": [
+          1210,
+          4.9,
+          907
+        ],
+        "rays": 19,
+        "maximumRadians": 5.551115123125783e-17
+      },
+      {
+        "id": "tide",
+        "eye": [
+          1226,
+          4.36,
+          856
+        ],
+        "rays": 19,
+        "maximumRadians": 7.632783294297951e-17
+      }
+    ]
+  },
+  {
+    "site": "05-landmannalaugar",
+    "faces": 663999,
+    "views": [
+      {
+        "id": "crest",
+        "eye": [
+          911,
+          414,
+          -5
+        ],
+        "rays": 19,
+        "maximumRadians": 4.85722573273506e-17
+      },
+      {
+        "id": "ochre",
+        "eye": [
+          -912,
+          421,
+          914
+        ],
+        "rays": 19,
+        "maximumRadians": 5.204170427930421e-17
+      }
+    ]
+  }
+]
