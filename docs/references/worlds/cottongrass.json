@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "name": "Krossá · 황새풀 습지",
+  "seed": 3311,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "krossa",
+      "focus": [
+        -2228,
+        254
+      ],
+      "sampling": "adaptive",
+      "datum": 226,
+      "grade": [
+        12,
+        0
+      ],
+      "channelOffset": -205,
+      "channelDepth": 6.3,
+      "incision": 27
+    },
+    "cover": 0.424,
+    "wetness": 0.83,
+    "relief": 1960,
+    "frequency": 510,
+    "valley": 550,
+    "rock": "#4b4a46",
+    "high": "#968451",
+    "snowLine": 844
+  },
+  "water": {
+    "level": 0,
+    "color": "#30505d",
+    "ripples": 1.03,
+    "current": {
+      "heading": 274,
+      "speed": 0.45
+    },
+    "sediment": {
+      "color": "#889688",
+      "density": 0.19
+    }
+  },
+  "environment": {
+    "zenith": "#32446c",
+    "horizon": "#d2c2b1",
+    "sun": "#f5d3ad",
+    "azimuth": 81,
+    "elevation": 6.5,
+    "haze": 1.25,
+    "mist": {
+      "height": 21,
+      "radius": 26,
+      "density": 2.38
+    },
+    "clouds": 0.65,
+    "wind": 4.3
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "cotton",
+      "family": "cotton",
+      "center": [
+        -2216.23,
+        244.918
+      ],
+      "radius": 13,
+      "count": 4450,
+      "height": 0.39
+    },
+    {
+      "id": "low",
+      "family": "sedge",
+      "center": [
+        -2218.18,
+        251.861
+      ],
+      "radius": 21,
+      "count": 17650,
+      "height": 0.34
+    },
+    {
+      "id": "white",
+      "family": "cotton",
+      "center": [
+        -2204.914,
+        253.859
+      ],
+      "radius": 16,
+      "count": 8190,
+      "height": 0.423
+    },
+    {
+      "id": "bank",
+      "family": "sedge",
+      "center": [
+        -2195.022,
+        242.233
+      ],
+      "radius": 45,
+      "count": 15470,
+      "height": 0.48
+    }
+  ],
+  "rocks": [
+    {
+      "id": "gravel",
+      "center": [
+        -2218.489,
+        250.91
+      ],
+      "radius": 34,
+      "count": 652,
+      "size": [
+        0.1,
+        0.43
+      ]
+    },
+    {
+      "id": "shingle",
+      "center": [
+        -2182.466,
+        212.919
+      ],
+      "radius": 86,
+      "count": 304,
+      "size": [
+        0.28,
+        1.34
+      ]
+    },
+    {
+      "id": "scree",
+      "center": [
+        -1968.419,
+        302.141
+      ],
+      "radius": 209,
+      "count": 392,
+      "size": [
+        0.86,
+        7.65
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [
+        -2228,
+        2.932,
+        254
+      ],
+      "target": [
+        -1269.18,
+        9.041,
+        -30.015
+      ],
+      "fov": 24.6,
+      "at": 0
+    },
+    {
+      "eye": [
+        -2224.207,
+        3.072,
+        254.671
+      ],
+      "target": [
+        -1260.112,
+        14.417,
+        -10.885
+      ],
+      "fov": 27.3,
+      "at": 6
+    },
+    {
+      "eye": [
+        -2218.87,
+        3.592,
+        255.239
+      ],
+      "target": [
+        -1248.574,
+        14.239,
+        13.317
+      ],
+      "fov": 32,
+      "at": 12
+    },
+    {
+      "eye": [
+        -2209.895,
+        6.012,
+        256.003
+      ],
+      "target": [
+        -1235.525,
+        0.078,
+        31.052
+      ],
+      "fov": 35,
+      "at": 18
+    },
+    {
+      "eye": [
+        -2192.122,
+        14.152,
+        256.012
+      ],
+      "target": [
+        -1210.495,
+        -15.527,
+        65.203
+      ],
+      "fov": 37,
+      "at": 24
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [
+        -2228,
+        2.932,
+        254
+      ],
+      "target": [
+        -1269.18,
+        9.041,
+        -30.015
+      ],
+      "fov": 24.6,
+      "id": "field",
+      "label": "물가 · 흰 꽃",
+      "reference": "grass-01",
+      "frame": 0
+    },
+    {
+      "eye": [
+        -2218.87,
+        3.592,
+        255.239
+      ],
+      "target": [
+        -1248.574,
+        14.239,
+        13.317
+      ],
+      "fov": 32,
+      "id": "wind",
+      "label": "풀과 여울",
+      "reference": "river-08",
+      "frame": 288
+    },
+    {
+      "eye": [
+        -2192.122,
+        14.152,
+        256.012
+      ],
+      "target": [
+        -1210.495,
+        -15.527,
+        65.203
+      ],
+      "fov": 37,
+      "id": "rise",
+      "label": "산 사이의 빛",
+      "reference": "mist-03",
+      "frame": 576
+    }
+  ],
+  "render": {
+    "bloom": 0.106,
+    "terrainCells": 576,
+    "exposure": 0.944,
+    "resolution": 1
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "name": "Krossá · 비구름 아래 이끼밭",
+  "seed": 3311,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "krossa",
+      "focus": [
+        1384,
+        403
+      ],
+      "sampling": "adaptive",
+      "datum": 226,
+      "grade": [
+        12,
+        0
+      ],
+      "channelOffset": -205,
+      "channelDepth": 6.3,
+      "incision": 27
+    },
+    "cover": 0.802,
+    "wetness": 0.78,
+    "relief": 1960,
+    "frequency": 510,
+    "valley": 550,
+    "rock": "#4a4a49",
+    "high": "#a6a47e",
+    "snowLine": 627
+  },
+  "water": {
+    "level": 0,
+    "color": "#22414a",
+    "ripples": 1.06,
+    "current": {
+      "heading": 270,
+      "speed": 1.24
+    },
+    "sediment": {
+      "color": "#669395",
+      "density": 0.35
+    }
+  },
+  "environment": {
+    "zenith": "#1f232d",
+    "horizon": "#97aebf",
+    "sun": "#edf2fe",
+    "azimuth": 349,
+    "elevation": 24,
+    "haze": 1.07,
+    "mist": {
+      "height": 149,
+      "radius": 115,
+      "density": 2.13
+    },
+    "clouds": 0.975,
+    "wind": 10.7
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "heath",
+      "family": "sedge",
+      "center": [
+        1392.733,
+        400.604
+      ],
+      "radius": 21,
+      "count": 9360,
+      "height": 0.348
+    },
+    {
+      "id": "fleece",
+      "family": "cotton",
+      "center": [
+        1402.511,
+        411.205
+      ],
+      "radius": 28,
+      "count": 148,
+      "height": 0.32
+    },
+    {
+      "id": "lichenm",
+      "family": "sedge",
+      "center": [
+        1422.158,
+        401.006
+      ],
+      "radius": 47,
+      "count": 12320,
+      "height": 0.447
+    }
+  ],
+  "rocks": [
+    {
+      "id": "lichen",
+      "center": [
+        1390.601,
+        399.93
+      ],
+      "radius": 16,
+      "count": 2620,
+      "size": [
+        0.35,
+        1.83
+      ]
+    },
+    {
+      "id": "cap",
+      "center": [
+        1401.573,
+        405.279
+      ],
+      "radius": 26,
+      "count": 1890,
+      "size": [
+        0.57,
+        2.53
+      ]
+    },
+    {
+      "id": "glassy",
+      "center": [
+        1389.819,
+        394.991
+      ],
+      "radius": 19,
+      "count": 1520,
+      "size": [
+        0.18,
+        0.86
+      ]
+    },
+    {
+      "id": "plates",
+      "center": [
+        1442.801,
+        409.886
+      ],
+      "radius": 51,
+      "count": 1990,
+      "size": [
+        0.84,
+        3.1
+      ]
+    },
+    {
+      "id": "grit",
+      "center": [
+        1387.589,
+        406.481
+      ],
+      "radius": 18,
+      "count": 1730,
+      "size": [
+        0.1,
+        0.42
+      ]
+    },
+    {
+      "id": "hummock",
+      "center": [
+        1547.996,
+        351.714
+      ],
+      "radius": 171,
+      "count": 1410,
+      "size": [
+        1.15,
+        5.7
+      ]
+    },
+    {
+      "id": "block",
+      "center": [
+        1879.553,
+        418.671
+      ],
+      "radius": 424,
+      "count": 1190,
+      "size": [
+        0.92,
+        8.31
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [
+        1384,
+        22.099,
+        403
+      ],
+      "target": [
+        2363.045,
+        24.717,
+        199.358
+      ],
+      "fov": 49.2,
+      "at": 0
+    },
+    {
+      "eye": [
+        1386.823,
+        22.519,
+        403.565
+      ],
+      "target": [
+        2362.088,
+        36.483,
+        182.527
+      ],
+      "fov": 48.2,
+      "at": 6
+    },
+    {
+      "eye": [
+        1392.371,
+        24.429,
+        404.712
+      ],
+      "target": [
+        2360.256,
+        54.807,
+        153.318
+      ],
+      "fov": 47,
+      "at": 12
+    },
+    {
+      "eye": [
+        1399.894,
+        29.189,
+        405.545
+      ],
+      "target": [
+        2349.374,
+        78.097,
+        91.718
+      ],
+      "fov": 46,
+      "at": 18
+    },
+    {
+      "eye": [
+        1418.454,
+        42.819,
+        407.668
+      ],
+      "target": [
+        2337.727,
+        87.704,
+        14.047
+      ],
+      "fov": 48,
+      "at": 24
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [
+        1384,
+        22.099,
+        403
+      ],
+      "target": [
+        2363.045,
+        24.717,
+        199.358
+      ],
+      "fov": 49.2,
+      "id": "field",
+      "label": "이끼와 현무암",
+      "reference": "lava-01",
+      "frame": 0
+    },
+    {
+      "eye": [
+        1392.371,
+        24.429,
+        404.712
+      ],
+      "target": [
+        2360.256,
+        54.807,
+        153.318
+      ],
+      "fov": 47,
+      "id": "wind",
+      "label": "노출된 암반",
+      "reference": "ground-01",
+      "frame": 288
+    },
+    {
+      "eye": [
+        1418.454,
+        42.819,
+        407.668
+      ],
+      "target": [
+        2337.727,
+        87.704,
+        14.047
+      ],
+      "fov": 48,
+      "id": "rise",
+      "label": "구름과 봉우리",
+      "reference": "ridge-01",
+      "frame": 576
+    }
+  ],
+  "render": {
+    "bloom": 0.07,
+    "terrainCells": 576,
+    "exposure": 1.064,
+    "resolution": 1
+  }
+}

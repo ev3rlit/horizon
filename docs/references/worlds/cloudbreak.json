@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "name": "Krossá · 구름 사이의 빛",
+  "seed": 3311,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "krossa",
+      "focus": [
+        -2595,
+        -129
+      ],
+      "sampling": "adaptive",
+      "datum": 226,
+      "grade": [
+        12,
+        0
+      ],
+      "channelOffset": -205,
+      "channelDepth": 6.3,
+      "incision": 27
+    },
+    "cover": 0.793,
+    "wetness": 0.825,
+    "relief": 1960,
+    "frequency": 510,
+    "valley": 550,
+    "rock": "#4a4a49",
+    "high": "#a6a47e",
+    "snowLine": 627
+  },
+  "water": {
+    "level": 0,
+    "color": "#22414a",
+    "ripples": 1.06,
+    "current": {
+      "heading": 270,
+      "speed": 1.24
+    },
+    "sediment": {
+      "color": "#669395",
+      "density": 0.35
+    }
+  },
+  "environment": {
+    "zenith": "#1f232d",
+    "horizon": "#95abbb",
+    "sun": "#fff2da",
+    "azimuth": 238,
+    "elevation": 20,
+    "haze": 0.845,
+    "mist": {
+      "height": 163,
+      "radius": 146,
+      "density": 2.26
+    },
+    "clouds": 0.91,
+    "wind": 10.7
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "heath",
+      "family": "sedge",
+      "center": [
+        -2601.693,
+        -122.901
+      ],
+      "radius": 21,
+      "count": 9360,
+      "height": 0.348
+    },
+    {
+      "id": "fleece",
+      "family": "cotton",
+      "center": [
+        -2615.219,
+        -127.907
+      ],
+      "radius": 28,
+      "count": 148,
+      "height": 0.32
+    },
+    {
+      "id": "lichenm",
+      "family": "sedge",
+      "center": [
+        -2628.094,
+        -109.9
+      ],
+      "radius": 47,
+      "count": 12320,
+      "height": 0.447
+    }
+  ],
+  "rocks": [
+    {
+      "id": "lichen",
+      "center": [
+        -2599.488,
+        -123.267
+      ],
+      "radius": 16,
+      "count": 2620,
+      "size": [
+        0.35,
+        1.83
+      ]
+    },
+    {
+      "id": "cap",
+      "center": [
+        -2611.692,
+        -123.053
+      ],
+      "radius": 26,
+      "count": 1890,
+      "size": [
+        0.57,
+        2.53
+      ]
+    },
+    {
+      "id": "glassy",
+      "center": [
+        -2596.549,
+        -119.222
+      ],
+      "radius": 19,
+      "count": 1520,
+      "size": [
+        0.18,
+        0.86
+      ]
+    },
+    {
+      "id": "plates",
+      "center": [
+        -2650.519,
+        -108.441
+      ],
+      "radius": 51,
+      "count": 1990,
+      "size": [
+        0.84,
+        3.1
+      ]
+    },
+    {
+      "id": "grit",
+      "center": [
+        -2599.778,
+        -130.473
+      ],
+      "radius": 18,
+      "count": 1730,
+      "size": [
+        0.1,
+        0.42
+      ]
+    },
+    {
+      "id": "hummock",
+      "center": [
+        -2717.838,
+        -8.851
+      ],
+      "radius": 171,
+      "count": 1410,
+      "size": [
+        1.15,
+        5.7
+      ]
+    },
+    {
+      "id": "block",
+      "center": [
+        -3043.655,
+        82.013
+      ],
+      "radius": 424,
+      "count": 1190,
+      "size": [
+        0.92,
+        8.31
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [
+        -2595,
+        37.436,
+        -129
+      ],
+      "target": [
+        -3424.038,
+        67.814,
+        430.193
+      ],
+      "fov": 46,
+      "at": 0
+    },
+    {
+      "eye": [
+        -2597.61,
+        37.936,
+        -128.34
+      ],
+      "target": [
+        -3436.281,
+        71.459,
+        416.299
+      ],
+      "fov": 43,
+      "at": 6
+    },
+    {
+      "eye": [
+        -2602.588,
+        40.356,
+        -127.195
+      ],
+      "target": [
+        -3459.755,
+        70.385,
+        387.843
+      ],
+      "fov": 42,
+      "at": 12
+    },
+    {
+      "eye": [
+        -2610.883,
+        46.586,
+        -123.641
+      ],
+      "target": [
+        -3476.908,
+        57.582,
+        376.359
+      ],
+      "fov": 45,
+      "at": 18
+    },
+    {
+      "eye": [
+        -2627.575,
+        61.826,
+        -117.693
+      ],
+      "target": [
+        -3502.195,
+        5.567,
+        367.117
+      ],
+      "fov": 47,
+      "at": 24
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [
+        -2595,
+        37.436,
+        -129
+      ],
+      "target": [
+        -3424.038,
+        67.814,
+        430.193
+      ],
+      "fov": 46,
+      "id": "field",
+      "label": "고개 너머의 빛",
+      "reference": "mist-08",
+      "frame": 0
+    },
+    {
+      "eye": [
+        -2602.588,
+        40.356,
+        -127.195
+      ],
+      "target": [
+        -3459.755,
+        70.385,
+        387.843
+      ],
+      "fov": 42,
+      "id": "wind",
+      "label": "바람 부는 비탈",
+      "reference": "mist-05",
+      "frame": 288
+    },
+    {
+      "eye": [
+        -2627.575,
+        61.826,
+        -117.693
+      ],
+      "target": [
+        -3502.195,
+        5.567,
+        367.117
+      ],
+      "fov": 47,
+      "id": "rise",
+      "label": "능선 사이의 안개",
+      "reference": "mist-02",
+      "frame": 576
+    }
+  ],
+  "render": {
+    "passes": {
+      "reflections": false
+    },
+    "bloom": 0.07,
+    "terrainCells": 576,
+    "exposure": 1.08,
+    "resolution": 1
+  }
+}

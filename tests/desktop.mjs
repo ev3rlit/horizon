@@ -2,10 +2,26 @@ import { launch } from './launch.mjs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 
 export const shortcut = process.platform === 'darwin' ? 'Meta+' : 'Control+'
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
 export const asar = resolve('artifacts', name + '-' + version + '.asar')
+
+// Hash the file Electron actually loaded. Tests can launch either a local
+// build or a separate copy unpacked from the distribution archive.
+export async function packagedHash(app) {
+  const identity = await app.evaluate(({ app }) => ({
+    packaged: app.isPackaged,
+    path: app.getAppPath(),
+  }))
+  assert.ok(identity.packaged)
+  assert.match(identity.path, /[/\\]app\.asar$/)
+  return createHash('sha256')
+    .update(await readFile(identity.path))
+    .digest('hex')
+}
+
 export async function desktop(args, run) {
   const binary = process.env.ASTRA_EXECUTABLE
   const start = performance.now()

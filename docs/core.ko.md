@@ -51,6 +51,17 @@ console.log(terrainProbe(terrain, x, z))
 
 데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 
+## 구름 그림자와 태양 방향
+
+배포한 코어의 `examples/cloud-light.mjs`로 GPU 없이 지표에 도달할 직사광의 비율을 추정할 수 있습니다. 아래 두 번째 명령은 터미널의 현재 경로에서 월드를 열고 두 번째 인자로 북마크를 찾습니다.
+
+```sh
+node node_modules/astra-engine/examples/cloud-light.mjs
+node node_modules/astra-engine/examples/cloud-light.mjs node_modules/astra-engine/worlds/03-krossa.json braids
+```
+
+기본 파일은 패키지에 포함된 Krossá입니다. 첫 북마크 전경·중경·원경에서 구름을 통과하는 직사광 비율은 0.815, 0.993, 0.703으로 추정됩니다. 구름 그림자를 먼 쪽으로 옮기려고 방위각 102°와 고도 19°를 사용하면 각각 0.818, 0.463, 0.232입니다. 지형의 그림자와 법선, 시선 방향은 최종 렌더에서 확인하세요. `lightMeter(noise)`는 예제에서 내보내는 함수입니다. `compile`이 만든 `noise`를 전달하고 반환된 함수에 월드 절대 좌표와 `evaluate` 결과를 줍니다.
+
 ## 편집용 재로드
 
 `runtime.load(jsonText, true)`는 재생 위치와 자유 카메라를 유지합니다. `Stage`의 선택적 콜백 `canReuse(next: World): boolean`이 참을 반환하면 기존 스테이지의 `draw(frame)`을 호출하고 컴파일과 prepare를 건너뜁니다. 컴파일러 출력과 백엔드 자원이 모두 유효할 때만 참을 반환하세요. 예를 들어 사용자 컴파일러가 카메라 위치로 지형을 생성한다면 카메라 변경도 재생성 조건입니다.

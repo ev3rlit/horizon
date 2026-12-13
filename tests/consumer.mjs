@@ -31,6 +31,10 @@ try {
   assert.match(both, /Krossá Highlands/)
   assert.match(both, /Stokksnes/)
   assert.match(both, /Landmannalaugar/)
+  const sky = run('node_modules/astra-engine/examples/cloud-light.mjs')
+  assert.match(sky, /Krossá Highlands/)
+  assert.match(sky, /0\.815.*0\.993.*0\.703/)
+  assert.match(sky, /102.*19.*0\.818.*0\.463.*0\.232/)
   const check = (...args) =>
     spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
       cwd: root,
