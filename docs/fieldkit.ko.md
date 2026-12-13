@@ -34,7 +34,7 @@
 
 ## 지역별로 살펴보기
 
-상단에서는 지역을 선택한다. 아래 다섯 문서는 각각 사진과 렌더 결과를 내장한다. 개별 문서만 다른 폴더로 가져가도 동작한다. 외부 출처 링크를 열 때는 인터넷 연결이 필요하다.
+상단에서는 지역을 선택한다. 기본 문서 다섯 개와 확장 문서 두 개는 각자 필요한 이미지와 데이터를 내장한다. 개별 문서만 다른 폴더로 가져가도 동작한다. 외부 출처 링크를 열 때는 인터넷 연결이 필요하다.
 
 - [현장 사진](references/README.md)에서 촬영 조건과 저자, 라이선스를 확인한다. 두 장의 사진을 함께 띄워 비교할 수 있다. [사진의 색을 가져오는 방법](pigments.ko.md)으로 계절 차이도 시험할 수 있다.
 - [지형 관찰실](terrain.ko.md)은 여덟 쌍의 고정 카메라 렌더를 분할선으로 비교한다. 각각의 A와 B를 월드로 저장하면 다시 직접 렌더링할 수 있다.
@@ -42,7 +42,11 @@
 - [구면 카메라](panorama.ko.md)에서는 다섯 지점에서 시선을 돌려 보고 S로 새로운 카메라 구도를 저장한다. 위치를 이동하려면 저장한 JSON을 Studio로 가져간다.
 - [시차 관찰실](motion.ko.md)은 연속 384프레임의 MP4와 지형 좌표를 연결한다. C가 화면에서 A보다 빠르게 움직이는 유문암 능선에서 **위치만 바꿀 때** 열을 비교한다.
 
-별도 문서인 [지형 단면](sections.ko.md)은 위 실습에서 나온 월드 15개와 구면 카메라에서 저장한 파일 다섯 개, 시차 관찰실에서 저장한 파일 네 개를 사용한다. 원하는 구도에서 시선과 수면, 산등성이가 만나는 위치를 잴 수 있다. 사진 모음이나 영상 없이도 단면 문서만 단독으로 열 수 있다.
+확장 문서 [지형 단면](sections.ko.md)은 위 실습에서 나온 월드 15개와 구면 카메라에서 저장한 파일 다섯 개, 시차 관찰실에서 저장한 파일 네 개를 사용한다. 원하는 구도에서 시선과 수면, 산등성이가 만나는 위치를 잴 수 있다. 사진 모음이나 영상 없이도 단면 문서만 단독으로 열 수 있다.
+
+**원경**에서는 선택한 지역의 32 km 지형에 바깥 산줄기를 더할 때 무엇이 바뀌는지 분할선으로 살핀다. [원경 월드](surround.ko.md)에서 `outer` 북마크를 열고 원경을 끄면 같은 카메라로 직접 비교할 수 있다.
+
+[설산 횡단](crossing.ko.md)은 한 지역에서 21.12 km를 이동한다. 출발, 중간, 도착 사진을 눌러 해당 지점에서 비교를 시작할 수 있다. 시각, 시선과 조명이 같은 두 장을 겹쳐 놓고 지형에 배분된 삼각형이 화면에 주는 영향을 본다. 확대해서 볼 때는 왼쪽과 오른쪽의 능선, 협곡 바닥 경계에 주목한다. 흐릿한 원경이나 물 뒤에 가려진 부분은 계산상 오차가 큰 곳도 화면에서 거의 차이가 없을 수 있다.
 
 사진은 Wikimedia Commons의 960픽셀 파생 JPEG다. `CREDITS.txt`와 각 사진 화면에 원본 링크와 사용 조건이 있다. 엔진으로 그린 장면에는 가공한 Copernicus 지표 표고와 Poly Haven 재질을 썼다. `NOTICE.txt`에 출처와 가공 방법이 있다. 지형은 실제 장소와 부분적으로 다르고 항법이나 측량에 쓸 수 없다.
 
@@ -56,9 +60,11 @@ npm start -- --open=./Astra-Terrain/worlds/rainline.json --bookmark=field --gate
 npm run player -- --open=./Astra-Terrain/worlds/cottongrass.json --bookmark=wind --gate
 npm start -- --open=./Astra-Terrain/worlds/04-stokksnes-detail.json --bookmark=vista-3 --gate
 npm start -- --open=./Astra-Terrain/worlds/riverbank-autumn.json --bookmark=view-1 --gate
+npm start -- --open=./Astra-Terrain/worlds/surround-krossa.json --bookmark=outer --gate
+npm run player -- --open=./Astra-Terrain/worlds/crossing-detail.json --frame=1056 --gate
 ```
 
-독립 앱을 쓰면 Studio 창에 월드 JSON을 끌어 놓아도 된다. 강둑에서 조명과 안개를 바꾼 `riverbank-light.json`과 모래 해안에서 물가의 전이 깊이와 지형의 세부 중심을 바꾼 `black-sand.json`을 함께 넣었다. Player에서 **B**를 누르면 저장된 시점을 순회한다. Studio의 같은 단축키는 새 북마크를 추가한다. `SHA256SUMS.txt`에는 인덱스와 다른 44개 파일의 해시가 있다.
+독립 앱을 쓰면 Studio 창에 월드 JSON을 끌어 놓아도 된다. 강둑에서 조명과 안개를 바꾼 `riverbank-light.json`과 모래 해안에서 물가의 전이 깊이와 지형의 세부 중심을 바꾼 `black-sand.json`을 함께 넣었다. Player에서 **B**를 누르면 저장된 시점을 순회한다. Studio의 같은 단축키는 새 북마크를 추가한다. `SHA256SUMS.txt`에는 기본판 45개 또는 확장판 61개 파일의 해시가 있다. 확장판에서 월드는 15개에서 20개로 늘어난다.
 
 ## 같은 장면을 다시 그리는 순서
 
@@ -104,4 +110,21 @@ node tests/fieldkit.mjs
 - [빌드 스크립트](../scripts/fieldkit.mjs)는 각 단계의 결과에서 월드 해시, 북마크와 경로를 확인하고 `artifacts/Astra-Terrain`을 만든다. [오프라인 검사](../tests/fieldkit.mjs)는 파일을 로컬 출처로 공급하고 다른 출처의 네트워크 요청을 차단한다. 세 지역에서 다섯 문서를 차례로 열고 뒤로 돌아와 지역 선택이 복구되는지 검사한다.
 - `artifacts/Astra-Terrain` 폴더에서 macOS의 `shasum -a 256 -c SHA256SUMS.txt` 또는 Linux의 `sha256sum -c SHA256SUMS.txt`로 폴더 안의 파일을 대조한다. 브라우저와 GPU가 다른 컴퓨터에서 다시 렌더하면 새 해시가 생긴다.
 
-Linux 검증에서는 7개 창 너비와 18개 폴더 내 링크를 확인했다. 두 사진 위에 표시한 원의 위치가 실제 색을 고른 좌표와 일치하는지 검사하고 분할선 네 개를 옮겼다. 차이 그림 두 장은 원본 PNG로 다시 계산한 값과 픽셀별로 비교했다. 압축을 푼 뒤에도 검사 목록에 있는 45개 파일의 해시가 일치했다.
+### 현장 실습에 지형 단면과 설산 횡단 추가
+
+위 단계가 끝난 뒤 기본판 월드로 [지형 단면](sections.ko.md)을 측정한다. [설산 횡단의 61쌍](crossing.ko.md#두-가지-지형-겹쳐-보기)을 먼저 그려 두고 다음을 실행한다.
+
+```sh
+node tests/section-player.mjs
+node scripts/sections.mjs
+node tests/sections.mjs
+node tests/surround-views.mjs
+node scripts/crossing-study.mjs
+node tests/crossing-study.mjs
+node scripts/fieldkit.mjs --highlands
+node tests/fieldkit.mjs
+```
+
+비행의 모든 프레임을 그린 경우 `scripts/crossing-study.mjs`, `tests/crossing-study.mjs`, `scripts/fieldkit.mjs --highlands` 세 명령에 각각 `--movie`를 덧붙인다. 같은 폴더에 두 판을 번갈아 만들 때는 검사 목록에 적힌 파일만 배포한다.
+
+Linux에서 기본판은 7개 창 너비와 18개 폴더 내 링크를 확인했다. 두 사진 위에 표시한 원의 위치가 실제 색을 고른 좌표와 일치하는지 검사하고 분할선 네 개를 옮겼다. 차이 그림 두 장은 원본 PNG로 다시 계산한 값과 픽셀별로 비교했다. 압축을 푼 뒤에도 검사 목록에 있는 45개 파일의 해시가 일치했다.

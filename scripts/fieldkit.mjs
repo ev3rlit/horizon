@@ -4,8 +4,18 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
+import { parseArgs } from 'node:util'
 import { parseWorld } from 'astra-engine/core'
 import { changes } from './fieldkit/changes.mjs'
+import { highlands } from './fieldkit/highlands.mjs'
+
+const { values } = parseArgs({
+  options: {
+    highlands: { type: 'boolean', default: false },
+    movie: { type: 'boolean', default: false },
+  },
+})
+if (values.movie && !values.highlands) throw Error('--movie를 사용할 때는 --highlands도 지정하세요.')
 
 const root = process.env.INPUT ?? 'artifacts'
 const motion = process.env.MOTION ?? join(root, 'motion')
@@ -16,13 +26,14 @@ const out = process.env.OUT ?? 'artifacts/Astra-Terrain'
 const text = (path) => readFile(path, 'utf8')
 const { version } = JSON.parse(await text('package.json'))
 const hash = (data) => createHash('sha256').update(data).digest('hex')
-const manifest = []
+const manifest = new Map()
 async function put(path, data) {
+  assert.ok(!manifest.has(path), path)
   const output = join(out, path)
   if (path.endsWith('.json')) parseWorld(data.toString('utf8'))
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, data)
-  manifest.push(hash(data) + '  ' + path)
+  manifest.set(path, hash(data))
 }
 
 const views = JSON.parse(await text(join(motion, 'results.json')))
@@ -151,6 +162,13 @@ for (const [name, dir] of Object.entries({
   if (name === 'motion') assert.equal(hash(bytes), views.html)
   await put('pages/' + file, bytes)
 }
+const extra = values.highlands
+  ? await highlands({ version, put, files: manifest, movie: values.movie })
+  : { content: '', guide: null, notes: [] }
+home = home
+  .replace('<!--highlands-->', () => extra.content)
+  .replace('<!--summit-->', values.highlands ? '<a href="#horizon">원경과 비행</a>' : '')
+  .replace("'__OUTER__'", () => JSON.stringify(extra.guide).replaceAll('<', '\\u003c'))
 await put('index.html', home.replaceAll('__VERSION__', version))
 await put(
   'NOTICE.txt',
@@ -180,10 +198,12 @@ await put(
     'pages/astra-locations.ko.html        촬영 구도 31개와 지도',
     'pages/astra-panorama.ko.html         8,192×4,096 구면 사진 5장과 시점 저장',
     'pages/astra-motion.ko.html           16초 카메라 이동과 지형 시차 검사, MP4와 시점 저장',
+    ...extra.notes,
     '',
     '참고 사진의 저자 및 라이선스는 CREDITS.txt에, 표고와 표면의 출처는 NOTICE.txt에 있습니다.',
     '',
   ].join('\n'),
 )
-await writeFile(join(out, 'SHA256SUMS.txt'), manifest.sort().join('\n') + '\n')
-console.log('Saved', manifest.length, 'files and checksums in', out)
+const checksums = [...manifest].map(([path, hash]) => hash + '  ' + path).sort()
+await writeFile(join(out, 'SHA256SUMS.txt'), checksums.join('\n') + '\n')
+console.log('Saved', manifest.size, 'files and checksums in', out)

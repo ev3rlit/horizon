@@ -1,0 +1,145 @@
+{
+  "width": 1152,
+  "height": 480,
+  "views": [
+    {
+      "id": "03-krossa",
+      "on": "c606b8bcceece0dbeb558662cf3bed1ce8f1469f1cdf8f009c6c3bcddfd2715e",
+      "cloud": {
+        "width": 1152,
+        "height": 480,
+        "mean": 17.02687958140432,
+        "p99": 101,
+        "max": 138,
+        "sigma": 49.906541484135815
+      },
+      "centre": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.25381698030409
+      },
+      "edit": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.03367147860154
+      },
+      "studio": "4eea1ba28dd6f7d9512f04e683606e5fd02739dcdcb25bb9547407123596feeb",
+      "player": "4eea1ba28dd6f7d9512f04e683606e5fd02739dcdcb25bb9547407123596feeb",
+      "replay": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.03367147860154
+      },
+      "reload": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.03367147860154
+      }
+    },
+    {
+      "id": "04-stokksnes",
+      "on": "3f3ef6f8336028065bedb82d8d31d91cb982b33b18506c707fa8f087657c7e8b",
+      "cloud": {
+        "width": 1152,
+        "height": 480,
+        "mean": 6.214038990162037,
+        "p99": 48,
+        "max": 94,
+        "sigma": 59.25478973174848
+      },
+      "centre": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 58.686702049027
+      },
+      "edit": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.218994776645985
+      },
+      "studio": "edb4b14e76d9f115b144311c3aad0520ba9941a0040d63dad27b0538489a2b60",
+      "player": "edb4b14e76d9f115b144311c3aad0520ba9941a0040d63dad27b0538489a2b60",
+      "replay": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.218994776645985
+      },
+      "reload": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.218994776645985
+      }
+    },
+    {
+      "id": "05-landmannalaugar",
+      "on": "a9d7e7b2f41fbd0eedfb03cd1129d5652ff04bb4303c411b091f183b6f0ebb1d",
+      "cloud": {
+        "width": 1152,
+        "height": 480,
+        "mean": 22.038440996334877,
+        "p99": 125,
+        "max": 153,
+        "sigma": 43.10590515954644
+      },
+      "centre": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 41.61172501069209
+      },
+      "edit": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 37.46717974937597
+      },
+      "studio": "f954e61d52fa7b2d63fef3d3bedc99778e17c0817f9f128cc89605321e369622",
+      "player": "f954e61d52fa7b2d63fef3d3bedc99778e17c0817f9f128cc89605321e369622",
+      "replay": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 37.46717974937597
+      },
+      "reload": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 37.46717974937597
+      }
+    }
+  ],
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+}

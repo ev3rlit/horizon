@@ -6,7 +6,11 @@ import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 const root = resolve(process.env.OUT ?? 'artifacts/Astra-Terrain')
 const records = (await readFile(resolve(root, 'SHA256SUMS.txt'), 'utf8')).trim().split('\n')
-assert.equal(records.length, 45)
+const highlands = records.some((row) => row.endsWith('  pages/astra-sections.ko.html'))
+const video = records.some((row) => row.endsWith('  pages/astra-crossing.ko.html'))
+assert.equal(records.length, highlands ? 61 : 45)
+assert.equal(records.filter((row) => row.endsWith('.json')).length, highlands ? 20 : 15)
+assert.equal(new Set(records.map((line) => line.split('  ')[1])).size, records.length)
 for (const record of records) {
   const [hash, name] = record.split('  ')
   const file = resolve(root, name)
@@ -43,6 +47,7 @@ try {
     return route.fulfill({ path: p })
   })
   await page.goto(host + '/index.html')
+  assert.equal(await page.locator('#horizon').count(), Number(highlands))
   const check = async () => {
     await page.locator('#hero').evaluate((img) => img.decode())
     const width = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
@@ -73,6 +78,38 @@ try {
     await poster.scrollIntoViewIfNeeded()
     await poster.evaluate((img) => img.decode())
     assert.equal(await poster.getAttribute('src'), 'media/motion-0' + [1, 3, 4][i] + '.png')
+    if (highlands) {
+      const range = page.locator('#horizon')
+      await range.scrollIntoViewIfNeeded()
+      await range.locator('input').fill('38')
+      assert.equal(await range.locator('.split').evaluate((n) => n.style.getPropertyValue('--x')), '38%')
+      const sources = await range.locator('img').evaluateAll((imgs) =>
+        Promise.all(
+          imgs.map(async (img) => {
+            await img.decode()
+            return [img.getAttribute('src'), img.naturalWidth, img.naturalHeight]
+          }),
+        ),
+      )
+      assert.deepEqual(
+        sources,
+        ['surround', 'centre'].map((key) => ['media/' + id + '-' + key + '.png', 1152, 480]),
+      )
+      const target = await page.locator('#outerWorld').getAttribute('href')
+      const world = JSON.parse(await readFile(resolve(root, target), 'utf8'))
+      assert.equal(world.terrain.elevation.id, id.slice(3))
+      assert.equal(world.terrain.elevation.surround, true)
+      const mark = world.bookmarks.find((b) => b.id === 'outer')
+      assert.equal(
+        await page.locator('#outerPhoto').getAttribute('href'),
+        'pages/astra-terrain-atlas.ko.html#' + mark.reference,
+      )
+      assert.equal(
+        await page.locator('#outerSection').getAttribute('href'),
+        'pages/astra-sections.ko.html#' + id + '-detail',
+      )
+      if (i === 1) await range.screenshot({ path: 'artifacts/fieldkit-horizon.png' })
+    }
     console.log('Location and motion still verified', id)
   }
   for (const [id, x] of [
@@ -241,9 +278,37 @@ try {
       assert.ok((await page.locator('#name').textContent()).startsWith(location))
     }
   }
+  if (highlands) {
+    await page.goto(host + '/index.html#03-krossa')
+    const jump = async (element, selector, expect) => {
+      await element.click({ timeout: 60000 })
+      await page.locator(selector).waitFor({ state: 'attached', timeout: 90000 })
+      assert.ok((await page.locator(selector).textContent()).includes(expect), selector + ' · ' + expect)
+      await page.goBack({ timeout: 60000 })
+      assert.equal(page.url(), host + '/index.html#03-krossa')
+    }
+    await jump(page.locator('#outerPhoto'), '#view b', 'MASS-12')
+    await jump(page.locator('#section'), '#name:not(:empty)', '설산 너머의 골짜기')
+    const route = page.locator('#route')
+    await route.scrollIntoViewIfNeeded()
+    await route.locator('.path img').evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())))
+    await route.screenshot({ path: 'artifacts/fieldkit-route.png' })
+    for (const [i, frame] of [0, 1440, 2880].entries()) {
+      const link = route.locator('.path a').nth(i)
+      assert.equal(
+        await link.getAttribute('href'),
+        'pages/astra-crossing' + (video ? '' : '-pairs') + '.ko.html#frame=' + frame,
+      )
+      await jump(link, '#frame:not(:empty)', '#' + frame)
+    }
+  }
   assert.deepEqual(errors, [])
   console.log(
-    'Verified 18 local links, 2 samples, 4 splits, 2 difference maps, 7 widths,',
+    'Verified',
+    highlands ? 23 : 18,
+    'local links, 2 samples,',
+    highlands ? 5 : 4,
+    'splits, 2 difference maps, 7 widths,',
     records.length,
     'hashes',
   )

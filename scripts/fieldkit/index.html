@@ -499,6 +499,33 @@
         color: var(--amber);
         border-color: var(--amber);
       }
+      .path {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .path img {
+        width: 100%;
+        aspect-ratio: 2.4;
+        display: block;
+        border-radius: 6px;
+        margin-bottom: 9px;
+      }
+      .path span {
+        font-size: 14px;
+      }
+      .path code {
+        margin-right: 6px;
+        color: var(--amber);
+      }
+      .path a:hover img {
+        outline: 1px solid var(--amber);
+      }
+      @media (max-width: 690px) {
+        .path {
+          grid-template-columns: 1fr;
+        }
+      }
       footer {
         border-top: 1px solid var(--line);
         gap: 12px;
@@ -618,8 +645,8 @@
         ASTRA <strong>ENGINE</strong><small>지형 실습 · __VERSION__</small>
       </div>
       <nav>
-        <a href="#field">사진과 월드</a><a href="#swatch">색 비교</a><a href="#motion">카메라 이동</a
-        ><a href="#run">엔진에서 열기</a>
+        <a href="#field">사진과 월드</a><a href="#swatch">색 비교</a
+        ><a href="#motion">카메라 이동</a><!--summit--><a href="#run">엔진에서 열기</a>
       </nav>
     </header>
     <main>
@@ -813,6 +840,7 @@
           결과입니다. 실시간 성능은 별도로 측정합니다.
         </p>
       </section>
+      <!--highlands-->
       <details id="run" open>
         <summary>Studio와 Player에서 구도 열기</summary>
         <ol>
@@ -904,6 +932,7 @@
       ]
       const $ = (id) => document.getElementById(id)
       const photos = '__SAMPLES__'
+      const edges = '__OUTER__'
       for (const {
         id,
         ref,
@@ -998,6 +1027,16 @@
         panel('site', 'locations.ko.html#' + point, site)
         panel('pano', 'panorama.ko.html#' + sphere, pano)
         $('sphere').href = $('pano').href
+        if (edges) {
+          const view = edges.find((entry) => entry.id === id)
+          $('outerTitle').textContent = name + ' · ' + view.label
+          $('outerPhoto').textContent = view.photo.toUpperCase() + ' ↗'
+          $('outerPhoto').href = 'pages/astra-terrain-atlas.ko.html#' + view.photo
+          $('outerWorld').href = 'worlds/' + view.file
+          $('outerSection').href = 'pages/astra-sections.ko.html#' + id + '-detail'
+          $('wideImage').src = 'media/' + id + '-surround.png'
+          $('nearImage').src = 'media/' + id + '-centre.png'
+        }
         $('clip').href = $('motion-study').href = 'pages/astra-motion.ko.html#' + [1, 3, 4][i]
         const scene = ['01', '03', '04'][i]
         $('clip').querySelector('img').src = 'media/motion-' + scene + '.png'

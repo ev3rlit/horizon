@@ -4,19 +4,41 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { parseArgs } from 'node:util'
 import { PNG } from 'pngjs'
 import assert from 'node:assert/strict'
 import { browserTest } from './browser.mjs'
 import { measureRGB } from './pixels.mjs'
 
-const dir = process.env.OUT ?? 'artifacts/cloud-distance'
+const {
+  values: { sweep },
+} = parseArgs({ options: { sweep: { type: 'boolean' } } })
+const dir = process.env.OUT ?? (sweep ? 'artifacts/cloud-sweep' : 'artifacts/cloud-distance')
 await mkdir(dir, { recursive: true })
 const sha = (data) => createHash('sha256').update(data).digest('hex')
 const width = 720,
   height = 300
 // The first three times were used to compare sampling parameters. The
 // other pairs probe different cloud densities and camera orientations.
-const framePairs = [2496, 2640, 2784, 2400, 2544, 2688, 2879]
+const calibration = [2496, 2640, 2784]
+const framePairs = sweep ? calibration : [...calibration, 2400, 2544, 2688, 2879]
+// Each pair is (near scale in metres, noise footprint / step length).
+// Include the production setting as a control, with the same expressions
+// as the production shader. The dense reference always uses its own step.
+const candidates = [
+  '320_1',
+  '320_0.6',
+  '320_0.25',
+  '140_0.6',
+  '600_0.5',
+  '900_0.5',
+  '600_1',
+  '140_1',
+  '600_0.25',
+  '140_0.25',
+  '1000_0.25',
+  '100_0.10',
+]
 const source = JSON.parse(await readFile('docs/references/worlds/crossing-detail.json', 'utf8'))
 // A light, fixed mesh is sufficient to reproduce the steep change of exit
 // distance. Exclude mirror, moving water, foliage and shadow maps.
@@ -39,6 +61,15 @@ const fixture = {
     const step = 'const ds = mix('
     const shift = 'const shift = skyPass ? skyOffset() : float(0.5)'
     for (const pattern of [local, origin, step, shift]) assert.equal(code.split(pattern).length, 2)
+    if (sweep) {
+      code = code
+        .replace(
+          'const scale = 140',
+          `const [scale,footprintRatio] = (window.rule==='dense'?'140_0.25':window.rule).split('_').map(Number)`,
+        )
+        .replace('local.mul(-0.75)', 'local.mul(footprintRatio - 1)')
+      assert.equal(code.split('footprintRatio').length, 3)
+    }
     const result = code
       .replace(
         'const maxSteps = skyPass ? 40 : 32',
@@ -126,7 +157,7 @@ await browserTest(
       return { bytes, sha: sha(bytes), counts }
     }
     const dense = new Map()
-    for (const rule of ['dense', 'linear', 'anchored']) {
+    for (const rule of ['dense', ...(sweep ? candidates : ['linear', 'anchored'])]) {
       await page.evaluate(async (rule) => {
         window.rule = rule
         await engine.load(text, { frame: 0 })
@@ -153,6 +184,20 @@ await browserTest(
         }
       }
     }
+    if (sweep) {
+      report.scores = candidates
+        .map((rule) => {
+          const frames = report.records.filter((row) => row.rule === rule)
+          assert.equal(frames.length, calibration.length * 2)
+          const meanRms = frames.reduce((s, row) => s + row.rms, 0) / frames.length
+          return { rule, meanRms }
+        })
+        .sort((a, b) => a.meanRms - b.meanRms)
+      console.table(report.scores)
+      await page.evaluate(() => engine.dispose())
+      assert.deepEqual(errors, [])
+      return
+    }
     const frame = framePairs[0]
     const a = await draw(frame, 'before')
     const lift = async (base) =>
@@ -177,8 +222,9 @@ await browserTest(
   [fixture],
 )
 await writeFile(join(dir, 'results.json'), JSON.stringify(report, null, 2) + '\n')
-for (const metric of ['rms', 'verticalRms', 'temporalRms']) {
-  const sum = (rule) =>
-    report.records.filter((row) => row.rule === rule).reduce((s, row) => s + (row[metric] ?? 0), 0)
-  assert.ok(sum('anchored') < sum('linear'), metric)
-}
+if (!sweep)
+  for (const metric of ['rms', 'verticalRms', 'temporalRms']) {
+    const sum = (rule) =>
+      report.records.filter((row) => row.rule === rule).reduce((s, row) => s + (row[metric] ?? 0), 0)
+    assert.ok(sum('anchored') < sum('linear'), metric)
+  }

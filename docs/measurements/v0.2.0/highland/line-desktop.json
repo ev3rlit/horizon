@@ -1,0 +1,59 @@
+{
+  "before": "29e32e5e805bc3b0bf5440b99f32f33d5e9687401ed6c24cdba642aa4104e1d2",
+  "world": "a7a61f6b1e637d93bb1421bc8551453c5ca71b62431915d410ce2a3ed8dcdb19",
+  "frame": 1056,
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0",
+  "delta": {
+    "width": 1152,
+    "height": 480,
+    "mean": 10.857121069637346,
+    "p99": 93,
+    "max": 198,
+    "sigma": 35.92784703222471
+  },
+  "reverted": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 35.92784703222471
+  },
+  "overlay": [
+    [
+      289.968,
+      242.196
+    ],
+    [
+      163.224,
+      22.68
+    ]
+  ],
+  "studio": "2499972ade8bc1d2c3e1df27ecd9a1cc231d4eea993856dc3a4bbddbd2db0bb4",
+  "repeated": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 39.14726316368459
+  },
+  "player": "2499972ade8bc1d2c3e1df27ecd9a1cc231d4eea993856dc3a4bbddbd2db0bb4",
+  "pair": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 39.14726316368459
+  },
+  "sequence": "2499972ade8bc1d2c3e1df27ecd9a1cc231d4eea993856dc3a4bbddbd2db0bb4",
+  "third": {
+    "width": 1152,
+    "height": 480,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 39.14726316368459
+  }
+}
