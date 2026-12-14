@@ -125,6 +125,13 @@
         "height": 4.6,
         "heading": 124,
         "wavelength": 61,
+        "bankHeight": 1.18,
+        "transport": {
+          "rippleSpacing": 0.22,
+          "rippleStrength": 0.94,
+          "deposition": 0.86,
+          "saltation": 0.68
+        },
         "sand": "#c58c62"
       }
     },
@@ -631,6 +638,24 @@
       "label": "바람길 전경",
       "reference": "windward-08",
       "frame": 580
+    },
+    {
+      "eye": [-128.7044, 169.1977, 2682.5459],
+      "target": [-209.1533, 151.7754, 2757.5657],
+      "fov": 47,
+      "id": "shelter",
+      "label": "사암과 모래의 경계",
+      "reference": "wadi-08",
+      "frame": 124
+    },
+    {
+      "id": "transport",
+      "label": "모래의 이동",
+      "reference": "wadi-08",
+      "frame": 348,
+      "eye": [-184, 292, 2676],
+      "target": [-166, 167, 2585],
+      "fov": 52
     }
   ],
   "render": {

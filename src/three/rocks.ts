@@ -22,10 +22,15 @@ export function rockGeometry() {
 export function rockBatch(stones: Boulder[], material: T.Material, rock: T.BufferGeometry) {
   const mesh = new T.InstancedMesh(rock, material, stones.length)
   const transform = new T.Object3D()
-  stones.forEach(({ center, scale, yaw, tilt }, i) => {
+  const up = new T.Vector3(0, 1, 0),
+    normal = new T.Vector3(),
+    rotation = new T.Quaternion()
+  stones.forEach(({ center, scale, yaw, tilt, support }, i) => {
     transform.position.set(...center)
     transform.scale.set(...scale)
     transform.rotation.set(tilt, yaw, tilt * 0.47, 'YXZ')
+    if (support)
+      transform.quaternion.premultiply(rotation.setFromUnitVectors(up, normal.set(...support)))
     transform.updateMatrix()
     mesh.setMatrixAt(i, transform.matrix)
   })

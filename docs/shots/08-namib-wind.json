@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "name": "나미브 · 사구를 넘는 바람",
+  "seed": 7426,
+  "terrain": {
+    "profile": "desert",
+    "elevation": {
+      "id": "namib",
+      "focus": [-1102, -319],
+      "sampling": "adaptive",
+      "surround": true,
+      "detailSites": [[1090, 10380]],
+      "datum": 500,
+      "grade": [0, 0],
+      "channelOffset": 0,
+      "channelDepth": 0,
+      "ridgeDetail": 0.91,
+      "dunes": {
+        "height": 2.91,
+        "heading": 83,
+        "wavelength": 88,
+        "transport": {
+          "rippleSpacing": 0.18,
+          "rippleStrength": 0.87,
+          "deposition": 0.86,
+          "saltation": 0.92
+        },
+        "playaLevel": 102,
+        "sand": "#bd6436"
+      }
+    },
+    "weathering": 0.86,
+    "relief": 1600,
+    "frequency": 480,
+    "valley": 2200,
+    "rock": "#81412c",
+    "high": "#e9a574",
+    "snowLine": 9000
+  },
+  "water": null,
+  "environment": {
+    "zenith": "#264f80",
+    "horizon": "#bfcfda",
+    "sun": "#ffe1b6",
+    "azimuth": 294,
+    "elevation": 7,
+    "haze": 1.12,
+    "mist": {
+      "height": 233,
+      "radius": 127,
+      "density": 0.46
+    },
+    "clouds": 0.28,
+    "skylight": "sunset",
+    "cloudBase": 1350,
+    "wind": 10.2
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "reeds",
+      "family": "sedge",
+      "center": [1095, 10370],
+      "radius": 38,
+      "count": 8700,
+      "height": 0.38,
+      "windwardThinning": 0.83
+    },
+    {
+      "id": "wash",
+      "family": "sedge",
+      "center": [1068, 10342],
+      "radius": 96,
+      "count": 5150,
+      "height": 0.54,
+      "windwardThinning": 0.97
+    }
+  ],
+  "rocks": [],
+  "camera": [
+    {
+      "at": 0,
+      "eye": [-1104.9, 428.575, -335],
+      "target": [-1033.2343, 361.3344, -85.072],
+      "fov": 47
+    },
+    {
+      "at": 2,
+      "eye": [-1103.69, 428.865, -330],
+      "target": [-1014.7648, 373.1258, -85.6799],
+      "fov": 46.1
+    },
+    {
+      "at": 4,
+      "eye": [-1101.59, 429.44, -323],
+      "target": [-999.1651, 386.3973, -84.0248],
+      "fov": 44.3
+    },
+    {
+      "at": 6,
+      "eye": [-1098.78, 430.185, -314],
+      "target": [-992.6141, 398.0307, -76.6631],
+      "fov": 42.8
+    },
+    {
+      "at": 8,
+      "eye": [-1095.78, 431.005, -303],
+      "target": [-1005.5767, 403.219, -59.1489],
+      "fov": 42
+    },
+    {
+      "at": 10,
+      "eye": [-1093.26, 432.24, -289],
+      "target": [-1026.8441, 402.6167, -37.6259],
+      "fov": 42.7
+    },
+    {
+      "at": 12,
+      "eye": [-1091.45, 436.26, -270],
+      "target": [-1051.2253, 397.4027, -13.1304],
+      "fov": 44.1
+    },
+    {
+      "at": 14,
+      "eye": [-1089.1, 445.52, -245],
+      "target": [-1078.6657, 393.5669, 14.7905],
+      "fov": 46.6
+    },
+    {
+      "at": 16,
+      "eye": [-1085.2, 461.37, -210],
+      "target": [-1109.6682, 399.9086, 48.8461],
+      "fov": 48.2
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "low",
+      "label": "첫 빛",
+      "frame": 0,
+      "eye": [-1104.9, 428.575, -335],
+      "target": [-1033.2343, 361.3344, -85.072],
+      "fov": 47
+    },
+    {
+      "id": "divide",
+      "label": "모래결",
+      "frame": 96,
+      "eye": [-1101.59, 429.44, -323],
+      "target": [-999.1651, 386.3973, -84.0248],
+      "fov": 44.3
+    },
+    {
+      "id": "rim",
+      "label": "바람이 넘는 곳",
+      "frame": 192,
+      "eye": [-1095.78, 431.005, -303],
+      "target": [-1005.5767, 403.219, -59.1489],
+      "fov": 42
+    },
+    {
+      "id": "rise",
+      "label": "사면 위로",
+      "frame": 288,
+      "eye": [-1091.45, 436.26, -270],
+      "target": [-1051.2253, 397.4027, -13.1304],
+      "fov": 44.1
+    },
+    {
+      "id": "valley",
+      "label": "계곡",
+      "frame": 384,
+      "eye": [-1085.2, 461.37, -210],
+      "target": [-1109.6682, 399.9086, 48.8461],
+      "fov": 48.2
+    }
+  ],
+  "render": {
+    "passes": {
+      "volume": false
+    },
+    "bloom": 0.07,
+    "terrainCells": 496,
+    "exposure": 0.92,
+    "resolution": 1
+  }
+}

@@ -1,6 +1,9 @@
 import { coverRange } from '../engine/cover'
 import { highlandWeather } from './weather'
 import { layeredWeather } from './layered'
+import { windFrame } from '../engine/sand'
+import { sandSurface, type SandInspection } from './sand-surface'
+import { plumeMaterial } from './sand-plumes'
 import { desert } from './desert'
 import { tundra } from './tundra'
 import { pigmentNodes } from './pigments'
@@ -50,6 +53,7 @@ export function shading(
     drift = uniform(0),
     time = uniform(0),
     windSpeed = uniform(0),
+    sandLift = uniform(0),
     haze = uniform(1),
     clouds = uniform(0.5)
   const env = world.environment
@@ -68,7 +72,13 @@ export function shading(
   const mu = dot(ray, sun).saturate()
   const glow = solar.mul(pow(mu, 9).mul(0.35).add(pow(mu, 70).mul(0.95)))
   const scatter = horizon.mul(0.76).add(glow.mul(0.9))
-  const wind = vec2(drift, drift.mul(0.3))
+  const dunes = world.terrain.elevation?.dunes
+  const transport = dunes?.transport
+    ? sandSurface(world, noise, p, ray, sun, drift, sandLift)
+    : undefined
+  const bearing = windFrame(dunes?.heading ?? 0)
+  const axis = vec2(bearing.x, bearing.z)
+  const wind = transport ? axis.mul(drift.negate()) : vec2(drift, drift.mul(0.3))
   const passes = world.render.passes
   const shade = passes?.shadows === false ? undefined : shadow(light)
   // The shadow output is scalar for opaque casters (Three r187).
@@ -86,9 +96,9 @@ export function shading(
   const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
   const terrainLayer =
     world.terrain.profile === 'desert'
-      ? desert(world, noise, p, ray, sun, illumination, palette)
+      ? desert(world, noise, p, ray, sun, illumination, palette, transport)
       : world.terrain.profile === 'tundra'
-        ? tundra(world, noise, p, ray, sun, illumination, palette)
+        ? tundra(world, noise, p, ray, sun, illumination, palette, transport)
         : undefined
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
@@ -160,7 +170,10 @@ export function shading(
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
   function land() {
-    if (terrainLayer) return material(atmospheric(terrainLayer.ground(false)))
+    if (terrainLayer) {
+      const lit = atmospheric(terrainLayer.ground(false))
+      return material(transport?.display(lit) ?? lit)
+    }
     const t = world.terrain
     const altitude = p.y.add(breakup.sub(0.46).mul(970)).sub(t.snowLine)
     const snow = smoothstep(0.58, 0.82, n.y.add(altitude.mul(0.00055)).add(grain.g.sub(0.5).mul(0.23)))
@@ -269,7 +282,9 @@ export function shading(
       .add(flicker.mul(0.16))
       .add(0.25)
       .mul(windSpeed.mul(0.071).clamp(-1, 1))
-    const bend = vec3(1, 0, 0.36).mul(amplitude).mul(top.mul(top))
+    const bend = (transport ? vec3(axis.x, 0, axis.y) : vec3(1, 0, 0.36))
+      .mul(amplitude)
+      .mul(top.mul(top))
     if (moving) {
       const delta = vec3(
         positionGeometry.x.mul(shape.x).sub(positionGeometry.z.mul(shape.y)),
@@ -408,6 +423,9 @@ export function shading(
   }
   return {
     dome,
+    plumes: world.terrain.elevation?.dunes?.transport
+      ? plumeMaterial(world, noise, origin, sun, drift, windSpeed, sandLift, illumination)
+      : undefined,
     land,
     metal,
     stone,
@@ -420,12 +438,16 @@ export function shading(
         ? Promise.all([weather.ready, terrainLayer?.ready]).then(() => {})
         : terrainLayer?.ready,
     setContacts: terrainLayer?.setContacts,
-    update(frame: Frame, offset: T.Vector3) {
+    update(frame: Frame, offset: T.Vector3, diagnostic: SandInspection = false) {
+      transport?.update(frame, diagnostic)
       palette.update(frame.pigments)
       terrainLayer?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
       windSpeed.value = frame.environment.wind
+      sandLift.value =
+        (frame.transport?.saltation ?? 0) *
+        Math.min(1, Math.max(0, (Math.abs(frame.environment.wind) - 3) / 6))
       time.value = frame.t
       drift.value = frame.drift
       haze.value = frame.environment.haze

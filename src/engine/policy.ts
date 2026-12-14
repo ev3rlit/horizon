@@ -44,6 +44,12 @@ export function projectionScale(fov: number, aspect: number, rasterHeight: numbe
 // Keep the precision probe and both desktop hosts on the same frustum.
 export const clipping = { near: 0.8, far: 60000 } as const
 
+// Very low desert cameras need the sand within the first metre. Leave a
+// little more depth precision for GPUs without floating-point reverse Z.
+export function cameraNear(world: World, reversed: boolean) {
+  return world.terrain.elevation?.dunes?.transport ? (reversed ? 0.12 : 0.23) : clipping.near
+}
+
 // Rebase once per cell crossing, not once per frame. The largest residual
 // coordinate of the eye is 4096 m (float32 spacing at most 0.488 mm).
 export const originCell = 8192

@@ -1,3 +1,5 @@
+import { redistributeSand } from './redistribute.js'
+import { crestSources, refineWindShadow, sandBed } from './sand.js'
 import { jointRelief } from './joints.js'
 import { outcropRelief } from './outcrop.js'
 import { trailField } from './trail.js'
@@ -92,17 +94,23 @@ export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid
     elevation
   )
     terrain.shelter = vertexShelter(elevation, terrain.positions)
-  if (world.terrain.weathering !== undefined && elevation) {
+  const site = world.terrain.elevation
+  if (site?.dunes?.bankHeight !== undefined) terrain.sandBudget = redistributeSand(terrain, site)
+  if (world.terrain.weathering !== undefined && elevation)
     terrain.runoff = vertexRunoff(elevation, terrain.positions)
-    const site = world.terrain.elevation!
-    if (world.terrain.profile === 'desert' && site.dunes)
-      terrain.windShadow = vertexWindShadow(
-        elevation,
-        terrain.positions,
-        site.dunes.heading,
-        world.terrain.relief,
-        site.grade,
-      )
+  if (elevation && site?.dunes && (site.dunes.transport || terrain.runoff)) {
+    terrain.windShadow = vertexWindShadow(
+      elevation,
+      terrain.positions,
+      site.dunes.heading,
+      world.terrain.relief,
+      site.grade,
+    )
+    if (site.dunes.transport) {
+      if (site.biome === 'sandstone') terrain.sandBed = sandBed(terrain, site.focus ?? [0, 0])
+      refineWindShadow(terrain, site, terrain.windShadow)
+      terrain.crests = crestSources(terrain, site, world.seed)
+    }
   }
   return terrain
 }

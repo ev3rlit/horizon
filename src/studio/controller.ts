@@ -449,6 +449,15 @@ export class Studio extends Viewport {
         if (id !== previousId) this.selection = ''
         this.resolveSelection()
         this.entered(start)
+        if (
+          this.renderer.sandInspection &&
+          (id !== previousId ||
+            !this.document?.terrain.elevation?.dunes?.transport ||
+            (this.renderer.sandInspection === 'bed' && !this.engine.terrain?.sand))
+        ) {
+          this.renderer.sandInspection = false
+          this.invalidate()
+        }
         if (warning) this.error = warning
         else if (conflicts.length)
           this.error =

@@ -55,6 +55,8 @@ export function materialKey(world: World) {
     world.terrain.elevation?.trail?.width,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
+    !!world.terrain.elevation?.dunes?.transport,
+    world.terrain.elevation?.dunes?.bankHeight !== undefined,
     world.terrain.elevation?.dunes?.playaLevel,
     world.terrain.weathering !== undefined,
     profile === 'desert' ? world.meadows?.[0]?.center : null,

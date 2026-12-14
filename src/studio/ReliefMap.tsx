@@ -355,6 +355,14 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
           </g>
         </svg>
         <span className="map-north">↑ N</span>
+        {survey?.dunes?.transport && (
+          <span className="map-wind" title="모래가 이동하는 장기 우세풍의 방위">
+            <b aria-hidden="true" style={{ transform: 'rotate(' + survey.dunes.heading + 'deg)' }}>
+              ↑
+            </b>
+            우세풍 {(survey.dunes.heading + 360) % 360}°
+          </span>
+        )}
         <span className="map-scale">{describe(frame.span / 5)}</span>
         {!loaded && <span className="map-loading">높이 계산 중…</span>}
       </button>
@@ -373,6 +381,11 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
         >
           <span>최장 변 {sample.span.toFixed(2)} m</span>
           <span>지면 경사 {sample.slope.toFixed(1)}°</span>
+          {terrain.sand && (
+            <span title="모래 재분배에 따른 지면 높이 변화">
+              모래 Δ {(100 * terrain.sand.offset(x, z)).toFixed(1)} cm
+            </span>
+          )}
         </div>
       )}
       <label>

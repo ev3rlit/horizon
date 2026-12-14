@@ -19,6 +19,7 @@ import {
 import { rad, type Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { PigmentNodes } from './pigments'
+import { sandDiffuse, type SandSurface } from './sand-surface'
 import { localOcclusion } from './occlusion'
 import { surfaceMaps } from './terrain-maps'
 import sand from '../../assets/desert/sand.jpg?url'
@@ -38,6 +39,7 @@ export function desert(
   sun: V3,
   irradiance: Scalar,
   palette: PigmentNodes,
+  transport?: SandSurface,
 ) {
   const site = world.terrain.elevation!
   const a = rad(site.dunes!.heading)
@@ -47,7 +49,14 @@ export function desert(
   const maps = surfaceMaps({ sand, stone, clay: level === undefined ? undefined : clay })
   const patch = world.meadows?.[0]?.center
   const contacts =
-    world.rocks?.length || patch ? localOcclusion(patch ?? site.focus ?? [0, 0], p) : undefined
+    world.rocks?.length || patch
+      ? localOcclusion(
+          patch ?? site.focus ?? [0, 0],
+          p,
+          undefined,
+          transport ? site.dunes!.heading : undefined,
+        )
+      : undefined
   const amount = uniform(world.terrain.weathering ?? 0)
   const driftTime = uniform(0)
   const windStrength = uniform(0)
@@ -154,8 +163,8 @@ export function desert(
       mudGradient = mix(a.rg.sub(0.5), slopes, blend).mul(vec2(0.98, -0.98))
       mudValue = mix(a.b, b.b, blend)
     }
-    const sandSlope = direction
-      .mul(ripples.mul(0.09))
+    const windSand = transport?.ground(crust.oneMinus(), float(0), contacts?.wake)
+    const sandSlope = (windSand ? windSand.gradient.xz : direction.mul(ripples.mul(0.09)))
       .add(vec2(particles.r.sub(0.5), particles.g.oneMinus().sub(0.5)).mul(0.31))
       .add(grains.gb.sub(0.5).mul(0.06))
       .add(grit.gb.sub(0.5).mul(0.142))
@@ -171,7 +180,11 @@ export function desert(
       .add(rippleField.r.sub(0.47).mul(0.17))
       .add(traces.r.sub(0.48).mul(0.18))
     const pale = deposit.mul(0.28).add(scoured.mul(0.12)).add(mineral).saturate()
-    const sandBase = mix(mix(palette.sand, palette.high, pale), palette.rock, lag.mul(0.21))
+    const sandBase = mix(
+      mix(palette.sand, palette.high, windSand ? pale.add(windSand.pale).saturate() : pale),
+      palette.rock,
+      lag.mul(0.21),
+    )
     const sediment = smoothstep(0.38, 0.79, deposit.add(drift.r.mul(0.14)))
     const pavement = mix(palette.rock, palette.high, abrasion.b.mul(0.79))
     const tone = particles.b
@@ -179,7 +192,7 @@ export function desert(
       .mul(0.81)
       .add(grains.g.sub(0.5).mul(0.13))
       .add(grit.g.sub(0.5).mul(0.195))
-      .add(ripples.mul(0.066))
+      .add(windSand ? windSand.gain.sub(1) : ripples.mul(0.066))
       .add(mineral.mul(0.47))
       .add(1)
     const evaporite = smoothstep(
@@ -196,7 +209,8 @@ export function desert(
     const skyLight = bounce.mul(zenith.mul(0.74).add(0.26)).mul(hollow.mul(-0.32).add(0.95))
     const sandLight = vec3(0.23, 0.119, 0.053).mul(dot(n, sun).negate().saturate()).mul(deposit.add(0.2))
     const light = skyLight.add(sandLight)
-    const shape = face.mul(0.88).add(face.sqrt().mul(0.12))
+    const clayShape = face.mul(0.88).add(face.sqrt().mul(0.12))
+    const shape = windSand ? mix(sandDiffuse(normal, ray, sun).mul(1.105), clayShape, crust) : clayShape
     const sheen = pow(facing.oneMinus(), 4).mul(0.049).mul(zenith)
     const glints = smoothstep(0.807, 0.991, grit.b)
       .mul(grit.g)
@@ -216,13 +230,13 @@ export function desert(
       .mul(hollow.negate().saturate().add(0.12))
       .mul(crust.oneMinus())
       .mul(facing.oneMinus())
-      .mul(irradiance)
       .mul(0.044)
+    const response = windSand ? windSand.scattering : solar.mul(glints.add(lifted))
     return tint
-      .mul(light.add(direct.mul(shape).mul(shade)))
+      .mul(light.add(direct.mul(shape).mul(windSand ? shade.mul(windSand.visibility) : shade)))
       .mul(occlusion)
       .add(horizon.mul(sheen).mul(irradiance))
-      .add(solar.mul(glints.mul(irradiance).add(lifted)))
+      .add(response.mul(irradiance))
   }
   return {
     ground,

@@ -4,7 +4,14 @@ import type { World, Vec3 } from './world.js'
 import { hash, noise } from './terrain.js'
 import { mix } from './time.js'
 
-export type Boulder = { id: string; center: Vec3; scale: Vec3; yaw: number; tilt: number }
+export type Boulder = {
+  id: string
+  center: Vec3
+  scale: Vec3
+  yaw: number
+  tilt: number
+  support?: Vec3
+}
 
 // Find a triangle on the non-uniform height grid. Use the exact same diagonal
 // as terrainMesh, including in coarse regions, instead of bilinear filtering.
@@ -77,6 +84,30 @@ export function faceFields(mesh: Ground, face: Vec3, x: number, z: number) {
   const sample = (values: Float32Array) => (1 - u - v) * values[a] + u * values[b] + v * values[c]
   return { sample }
 }
+// Estimate a support plane from the footprint, not a single small face.
+// Follow the slope but cap the inclination at steep bedrock steps. A block
+// spanning a convex shoulder settles farther into the underlying sand.
+function seat(terrain: Ground, x: number, z: number, y: number, width: number, height: number) {
+  const r = width * 0.38
+  const sample = (dx: number, dz: number) =>
+    surfaceAt(
+      terrain,
+      Math.max(-16000, Math.min(16000, x + dx)),
+      Math.max(-16000, Math.min(16000, z + dz)),
+    )
+  const east = sample(r, 0),
+    west = sample(-r, 0),
+    south = sample(0, r),
+    north = sample(0, -r)
+  const dx = (west - east) / (2 * r),
+    dz = (north - south) / (2 * r)
+  const up = Math.max(1, Math.hypot(dx, dz) / 0.86)
+  const len = Math.hypot(dx, up, dz)
+  const support: Vec3 = [dx / len, up / len, dz / len]
+  const hollow = Math.max(0, y - Math.min((east + west) / 2, (north + south) / 2))
+  return { support, sink: Math.min(height * 0.2, hollow * 0.72) }
+}
+
 export function scatter(world: World, terrain: Ground) {
   const stones: Boulder[] = []
   const line = world.terrain.elevation?.trail
@@ -106,12 +137,20 @@ export function scatter(world: World, terrain: Ground) {
         if (grouping < 0.2 + 0.39 * r(7)) continue
       }
       const height = width * (tundra ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
+      const bed =
+        world.terrain.elevation?.dunes?.transport && width >= 0.38
+          ? seat(terrain, x, z, y, width, height)
+          : undefined
+      const level = bed
+        ? y - height * (0.162 - 0.11 * r(8)) - bed.sink
+        : y + height * (tundra ? 0.2 * r(8) - 0.17 : 0.08)
       stones.push({
+        ...(bed ? { support: bed.support } : {}),
         id: field.id + '/' + i,
-        center: [x, y + height * (tundra ? 0.2 * r(8) - 0.17 : 0.08), z],
+        center: [x, level, z],
         scale: [width, height, width * (0.5 + 0.55 * r(4))],
         yaw: r(5) * 2 * Math.PI,
-        tilt: r(6) * 0.81 - 0.405,
+        tilt: (r(6) * 0.81 - 0.405) * (bed ? 0.31 : 1),
       })
     }
   }

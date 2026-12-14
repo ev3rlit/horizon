@@ -16,6 +16,10 @@ export interface TerrainMesh extends TerrainSurface {
   // The optional drawing surface includes the central mesh at the start
   // of its arrays. Height queries and terrain tools use the centre alone.
   surround?: TerrainSurface
+  // Interleaved world-space seeds for windblown sand. No per-frame allocations.
+  crests?: Float32Array
+  sandBudget?: { offsets: Float32Array; removed: number; deposited: number }
+  sandBed?: { samples: Uint8Array; base: number; scale: number }
   // Preorder binary triangle forest. At each branch the left child follows
   // immediately, the right child's offset is stored. Leaves store ~faceStart.
   branches?: Int32Array
@@ -36,6 +40,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const walkway = path && trailField(path)
   const distances = slopeDistance(grid)
   const skyline = world.terrain.elevation!.skyline ? skylineDistance(grid, cx, cz) : undefined
+  const erg = world.terrain.profile === 'desert' && !!world.terrain.elevation!.dunes?.transport
   const crags = !!world.terrain.elevation!.jointing
   const formations = outcropPitch(world.terrain.elevation!.outcrops)
   let scale = 576 / cells
@@ -43,7 +48,10 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   let tris = 0
   const pitch = (x: number, z: number) => {
     const r = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz))
-    const near = 0.72 * scale + Math.min(0.235, 0.027 * scale) * r
+    // A low camera looking along a divide sees both facets of every
+    // coarse triangle. Spend more of the same budget within the first
+    // few metres of the fixed survey point, before distant slope detail.
+    const near = (erg ? 0.135 : 0.72) * scale + Math.min(0.235, (erg ? 0.023 : 0.027) * scale) * r
     const far =
       Math.min(0.24, (skyline ? 0.035 : crags ? 0.025 : 0.014) * scale) *
       Math.max(0, r - (crags ? 3000 : 4650))
@@ -95,7 +103,7 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   // Long flat strips can cross a dyadic subdivision threshold all at once.
   // If the area estimate oscillates above budget, bracket a feasible scale
   // and approach it from the sparse side. Count is monotone in scale.
-  if ((line || walkway || skyline || formations) && tris > requested * 1.05) {
+  if ((erg || line || walkway || skyline || formations) && tris > requested * 1.05) {
     let low = scale
     for (let i = 0; i < 8 && tris > requested; i++) {
       scale *= 1.5

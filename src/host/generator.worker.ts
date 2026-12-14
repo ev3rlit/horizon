@@ -36,6 +36,10 @@ self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
         output.terrain.indices.buffer as ArrayBuffer,
       )
     if (output.terrain?.shelter) transfer.push(output.terrain.shelter.buffer as ArrayBuffer)
+    if (output.terrain?.sandBudget)
+      transfer.push(output.terrain.sandBudget.offsets.buffer as ArrayBuffer)
+    if (output.terrain?.sandBed) transfer.push(output.terrain.sandBed.samples.buffer as ArrayBuffer)
+    if (output.terrain?.crests) transfer.push(output.terrain.crests.buffer as ArrayBuffer)
     if (output.terrain?.runoff) transfer.push(output.terrain.runoff.buffer as ArrayBuffer)
     if (output.terrain?.windShadow) transfer.push(output.terrain.windShadow.buffer as ArrayBuffer)
     if (output.terrain?.branches) transfer.push(output.terrain.branches.buffer as ArrayBuffer)

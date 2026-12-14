@@ -1,3 +1,5 @@
+import { plumeRadius } from '../engine/sand'
+import { plumeMesh, plumeFadeEnd } from './sand-plumes'
 import { grassWindow } from './cover'
 import { partition } from './partition'
 import { stems, leafBatch, type LeafBatch } from './foliage'
@@ -11,6 +13,7 @@ import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
+  plumes?: T.Mesh
   plants: LeafBatch[]
   cover?: ReturnType<typeof grassWindow>
   rocks: T.InstancedMesh[]
@@ -70,18 +73,26 @@ export function geometry(
     leaves: flora ? materials.leaves() : undefined,
     cover: world.groundCover ? materials.leaves(true) : undefined,
     land: materials.land(),
+    plumes: materials.plumes,
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
     signal: materials.signal(),
     stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  function ground({ positions, indices, shelter, runoff, windShadow }: Geometry['terrain']) {
+  function ground(terrain: Geometry['terrain']) {
+    const { positions, indices, shelter, runoff, windShadow } = terrain.surround ?? terrain
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(positions, 3))
     if (shelter) g.setAttribute('shelter', new T.BufferAttribute(shelter, 1))
     if (runoff) g.setAttribute('runoff', new T.BufferAttribute(runoff, 1))
     if (windShadow) g.setAttribute('windShadow', new T.BufferAttribute(windShadow, 1))
+    if (terrain.sandBudget) {
+      const { offsets } = terrain.sandBudget
+      const field = terrain.surround ? new Float32Array(positions.length / 3) : offsets
+      if (field !== offsets) field.set(offsets)
+      g.setAttribute('sandChange', new T.BufferAttribute(field, 1))
+    }
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const land = new T.Mesh(g, finishes.land)
@@ -139,6 +150,7 @@ export function geometry(
   function meshes(parts: Parts) {
     return [
       parts.land,
+      ...(parts.plumes ? [parts.plumes] : []),
       ...parts.rocks,
       ...parts.structures,
       ...parts.plants,
@@ -147,6 +159,7 @@ export function geometry(
   }
   function release(parts: Parts, keep?: Parts) {
     if (parts.cover !== keep?.cover) parts.cover?.dispose()
+    if (parts.plumes !== keep?.plumes) parts.plumes?.geometry.dispose()
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
@@ -157,6 +170,12 @@ export function geometry(
   function install(next: Geometry, document: World = world) {
     const before = current
     const candidate = {
+      plumes:
+        before && next.terrain === data?.terrain
+          ? before.plumes
+          : finishes.plumes && next.terrain.crests
+            ? plumeMesh(next.terrain.crests, finishes.plumes)
+            : undefined,
       cover: !finishes.cover
         ? undefined
         : before?.cover &&
@@ -164,10 +183,7 @@ export function geometry(
             before.cover.settings === JSON.stringify(document.groundCover)
           ? before.cover
           : grassWindow(document, next.terrain, finishes.cover),
-      land:
-        before && next.terrain === data?.terrain
-          ? before.land
-          : ground(next.terrain.surround ?? next.terrain),
+      land: before && next.terrain === data?.terrain ? before.land : ground(next.terrain),
       plants: before && next.plants === data?.plants ? before.plants : plantGroups(next.plants),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
       structures:
@@ -196,6 +212,12 @@ export function geometry(
     install,
     rebase() {
       if (current) position(current)
+    },
+    blowingSand(enabled: boolean, eye: T.Vector3) {
+      if (!current?.plumes) return
+      const [x, z] = world.terrain.elevation?.focus ?? [0, 0]
+      current.plumes.visible =
+        enabled && Math.hypot(x - eye.x, z - eye.z) < plumeRadius + plumeFadeEnd + 24
     },
     vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
       current?.cover?.update(camera, origin)

@@ -1,5 +1,5 @@
 import { trailGuide, trailWalker } from './walk.js'
-import { surfaceAt, terrainProbe } from './rocks.js'
+import { surfaceAt, terrainProbe, faceFields } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { reference } from './policy.js'
@@ -47,6 +47,17 @@ function inspect(terrain: Geometry['terrain'], level?: number) {
     bed,
     level,
     triangles: terrain.indices.length / 3,
+    sand:
+      terrain.sandBudget &&
+      Object.freeze({
+        deposited: terrain.sandBudget.deposited,
+        removed: terrain.sandBudget.removed,
+        offset(x: number, z: number) {
+          const ids: [number, number, number] = [0, 0, 0]
+          surfaceAt(terrain, x, z, ids)
+          return faceFields(terrain, ids, x, z).sample(terrain.sandBudget!.offsets)
+        },
+      }),
     probe: (x: number, z: number) => terrainProbe(terrain, x, z),
     floor: (x: number, z: number) => Math.max(bed(x, z), level ?? -Infinity),
   })

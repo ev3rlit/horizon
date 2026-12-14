@@ -472,10 +472,52 @@ function Workspace({ s }: { s: Studio }) {
             {metrics(s).map((line, i) => (i === 0 ? <b key={i}>{line}</b> : <div key={i}>{line}</div>))}
           </div>
         )}
-        {manual && (
-          <div className="hint">
-            WASD 이동 · QE 높이 · T 지표 추적 · Shift 가속 · {Number(s.speed.toFixed(2))} m/s · F 복귀
+        {s.renderer.sandInspection ? (
+          <div className="hint sand-legend" role="group" aria-label="모래 범례">
+            {s.renderer.sandInspection === 'bed' ? (
+              <>
+                <span>
+                  <i style={{ background: '#ff973c' }} />
+                  침식
+                </span>
+                <span>
+                  <i style={{ background: '#44e2ff' }} />
+                  퇴적
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  <i style={{ background: '#ff4e56' }} />
+                  바람 그늘
+                </span>
+                <span>
+                  <i style={{ background: '#5fdb84' }} />
+                  모래결
+                </span>
+                <span>
+                  <i style={{ background: '#598aff' }} />
+                  비산
+                </span>
+              </>
+            )}
+            <button
+              type="button"
+              aria-label="모래 마스크 닫기"
+              onClick={() => {
+                s.renderer.sandInspection = false
+                s.invalidate()
+              }}
+            >
+              원래 색 <X />
+            </button>
           </div>
+        ) : (
+          manual && (
+            <div className="hint">
+              WASD 이동 · QE 높이 · T 지표 추적 · Shift 가속 · {Number(s.speed.toFixed(2))} m/s · F 복귀
+            </div>
+          )
         )}
       </div>
       {s.inspector && world && <Inspector s={s} />}

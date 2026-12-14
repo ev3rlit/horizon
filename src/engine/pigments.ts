@@ -56,6 +56,6 @@ export function setPigment({ terrain, water }: World, key: Pigment, color: strin
 // colour must never invalidate the terrain, plants or rock placement.
 export function elevationShape(elevation: World['terrain']['elevation']) {
   if (!elevation?.dunes) return elevation
-  const { sand, ...dunes } = elevation.dunes
-  return { ...elevation, dunes }
+  const { sand, transport, ...dunes } = elevation.dunes
+  return { ...elevation, dunes: { ...dunes, transport: !!transport } }
 }

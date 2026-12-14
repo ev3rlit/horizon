@@ -84,6 +84,7 @@
   opacity: 0.55;
 }
 .map-north,
+.map-wind,
 .map-scale,
 .map-loading {
   position: absolute;
@@ -97,6 +98,16 @@
   right: 9px;
   top: 9px;
   border-radius: 4px;
+}
+.map-wind {
+  left: 9px;
+  top: 9px;
+  border-radius: 4px;
+}
+.map-wind b {
+  display: inline-block;
+  margin-right: 5px;
+  color: var(--accent);
 }
 .map-scale {
   left: 12px;
@@ -125,6 +136,7 @@
   font-size: 12px;
 }
 .map-probe {
+  flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
   font: 11px var(--mono);

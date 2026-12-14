@@ -52,6 +52,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     strata: world.terrain.strata,
     cover: world.terrain.cover ?? 0.7,
     wetness: world.terrain.wetness ?? 0.5,
+    transport: world.terrain.elevation?.dunes?.transport,
     weathering: world.terrain.weathering ?? 0,
     pigments: pigments(world),
     mist: e.mist ?? defaultMist,

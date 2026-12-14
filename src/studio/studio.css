@@ -281,6 +281,44 @@ select {
 .hint {
   bottom: 16px;
 }
+.sand-volumes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.sand-volumes span {
+  white-space: nowrap;
+}
+.sand-legend,
+.sand-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sand-legend {
+  gap: 16px;
+  padding: 5px 6px 5px 14px;
+  background: #10151ee6;
+}
+.sand-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.sand-legend button {
+  height: 26px;
+  gap: 5px;
+  font-size: 12px;
+  background: #ffffff12;
+}
+.sand-legend button:hover {
+  background: #ffffff2a;
+}
+.sand-legend button svg {
+  width: 13px;
+}
 .loading,
 .notice,
 [role='alert'] {

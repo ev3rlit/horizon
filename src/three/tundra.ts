@@ -1,3 +1,4 @@
+import type { SandSurface } from './sand-surface'
 import { localOcclusion } from './occlusion'
 import type { PigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
@@ -34,11 +35,18 @@ export function tundra(
   sun: V3,
   irradiance: Scalar,
   palette: PigmentNodes,
+  transport?: SandSurface,
 ) {
   const t = world.terrain
   const maps = surfaces(!!t.elevation?.dunes, t.elevation?.biome)
   const path = t.elevation?.trail && pathPaint(t.elevation.trail, p)
-  const contacts = localOcclusion(t.elevation?.focus ?? [0, 0], p)
+  const contacts = localOcclusion(
+    t.elevation?.focus ?? [0, 0],
+    p,
+    undefined,
+    transport ? t.elevation?.dunes?.heading : undefined,
+    !!transport && !!world.rocks?.length,
+  )
   const snowLine = uniform(t.snowLine),
     snowDrift = uniform(t.snowDrift ?? 0),
     bedding = uniform(new T.Vector3()),
@@ -75,6 +83,8 @@ export function tundra(
         snowLine,
         snowDrift,
         ao: contacts.ao,
+        transport,
+        wake: contacts.wake,
         trail: path?.mask,
       })
     const n = normalWorld

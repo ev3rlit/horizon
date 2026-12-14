@@ -1,0 +1,173 @@
+import type * as T from 'three/webgpu'
+import {
+  attribute,
+  color,
+  dot,
+  float,
+  fwidth,
+  mix,
+  normalWorld,
+  normalize,
+  pow,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from 'three/tsl'
+import { windFrame } from '../engine/sand'
+import type { Frame } from '../engine/time'
+import type { World } from '../engine/world'
+import type { localOcclusion } from './occlusion'
+
+export type SandInspection = false | 'wind' | 'bed'
+type V3 = T.Node<'vec3'>
+type Scalar = T.Node<'float'>
+type Wake = ReturnType<typeof localOcclusion>['wake']
+
+// Oren–Nayar diffuse for loose grains (sigma in radians). Cancelling the
+// tangent lengths leaves one bounded division, including at the zenith.
+// 1/pi is already included in Astra's calibrated direct-light gain.
+export function sandDiffuse(normal: V3, ray: V3, sun: V3) {
+  const variance = 0.42 ** 2
+  const a = 1 - variance / (2 * (variance + 0.33))
+  const b = (0.45 * variance) / (variance + 0.09)
+  const nl = dot(normal, sun).saturate()
+  const nv = dot(normal, ray.negate()).saturate()
+  const projected = dot(sun, ray.negate()).sub(nl.mul(nv)).max(0)
+  return nl.mul(projected.mul(b).div(nl.max(nv).max(0.055)).add(a))
+}
+
+// All lengths are metres. Keep grain, bedform and drift coordinates
+// independent: a gust must not scroll the bed, cracks or mineral bands.
+export function sandSurface(
+  world: World,
+  noise: T.Texture,
+  p: V3,
+  ray: V3,
+  sun: V3,
+  drift: Scalar,
+  lift: Scalar,
+) {
+  const dunes = world.terrain.elevation!.dunes!
+  const d = windFrame(dunes.heading)
+  const wind = vec2(d.x, d.z),
+    cross = vec2(-d.z, d.x)
+  const s = dot(p.xz, wind),
+    t = dot(p.xz, cross)
+  const n = normalWorld
+  const k = uniform(1),
+    strength = uniform(0),
+    deposition = uniform(0),
+    inspect = uniform(0)
+  const shadow = attribute('windShadow', 'float')
+  const change = dunes.bankHeight === undefined ? float(0) : attribute('sandChange', 'float')
+  const accumulation = smoothstep(0.005, 0.5, change)
+  const erosion = smoothstep(0.005, 0.29, change.negate())
+  const facing = dot(n.xz, wind).negate()
+  const field = texture(noise, vec2(s.mul(0.0081), t.mul(0.023)))
+  const fans = texture(noise, vec2(s.mul(0.049), t.mul(0.084)))
+  const grit = texture(noise, vec2(s.mul(1.06), t.mul(1.43)))
+  const sunColor = color(world.environment.sun)
+  let mask: V3 | undefined
+  function ground(supply: Scalar, wear: Scalar, wake?: Wake) {
+    const free = supply.mul(wear.mul(-0.96).add(1)).mul(erosion.mul(-0.8).add(1)).saturate()
+    const tail = wake?.amount ?? float(0)
+    const lee = shadow.max(tail).saturate()
+    const stoss = smoothstep(-0.22, 0.26, facing)
+    const exposed = lee.mul(-0.95).add(1).mul(stoss.mul(0.64).add(0.36))
+    const deflection = tail.mul(fans.r.sub(0.5)).mul(2.8)
+    // Two trains with independently varying azimuth. Only the weaker
+    // one reaches the slip face. Static domain noise causes terminations
+    // without translating a periodic normal map across the ground.
+    const base = s.mul(k)
+    const meander = field.r
+      .sub(0.5)
+      .mul(42)
+      .add(fans.r.sub(0.5).mul(8.6))
+      .add(grit.r.sub(0.5).mul(0.22))
+      .add(deflection)
+    const a = base.add(t.mul(1.1)).add(meander)
+    const b = base.mul(1.29).sub(t.mul(3.6)).add(meander.mul(0.76)).add(field.r.mul(8.5))
+    const fork = smoothstep(0.34, 0.67, fans.r.mul(0.65).add(field.r.mul(0.35)))
+    const amplitude = strength
+      .mul(free)
+      .mul(exposed)
+      .mul(smoothstep(0.15, 0.58, field.r).mul(0.51).add(0.49))
+    const cosine = dot(n, ray.negate()).saturate()
+    const offset = dot(ray.xz, wind).div(cosine.max(0.23)).mul(amplitude).mul(0.107)
+    function wave(phase: Scalar, carrier: Scalar) {
+      // Fade before Nyquist. Estimate one relief intersection along the
+      // ray. Derivatives are taken on the unwrapped phase *before* shifting.
+      // Use the unwarped carrier for the primary footprint. High
+      // frequency noise in a derivative would toggle visibility per quad.
+      const footprint = fwidth(carrier).mul(1.07).add(fwidth(t).mul(2.8))
+      const pass = smoothstep(0.65, 2.85, footprint).oneMinus()
+      const harmonic = smoothstep(0.28, 1.4, footprint).oneMinus()
+      const angle = phase.sub(phase.cos().mul(offset).mul(pass))
+      const height = angle.cos().mul(pass)
+      const slope = angle.sin().add(angle.mul(2).add(0.93).sin().mul(0.36).mul(harmonic)).mul(pass)
+      return { slope, height, pass }
+    }
+    const first = wave(a, base.add(t.mul(1.1))),
+      second = wave(b, base.mul(1.29).sub(t.mul(3.6)))
+    const ripple = mix(first.slope, second.slope, fork).mul(amplitude)
+    const height = mix(first.height, second.height, fork).mul(amplitude)
+    const ridge = wind.mul(ripple.mul(0.13)).add(cross.mul(ripple.mul(fork.mul(-0.026).add(0.009))))
+    const bed = tail.mul(deposition).mul(free)
+    const relief = wake ? ridge.add(wake.slope.mul(deposition).mul(free)) : ridge
+    // Grazing light reaches the crests first. Apply the shadow only to
+    // direct sunlight, with the same frequency cutoff as the normal.
+    const low = smoothstep(0.05, 0.41, dot(n, sun)).oneMinus().mul(dot(sun.xz, wind).abs())
+    const visibility = height.min(0).mul(low).mul(0.52).add(1).saturate()
+    const pale = bed
+      .mul(0.81)
+      .add(shadow.mul(deposition).mul(free).mul(0.31))
+      .add(accumulation.mul(free).mul(0.54))
+    const gradient = vec3(relief.x, 0, relief.y)
+    // Half-vector response and mip-filtered grain normals keep sparkle
+    // confined to resolved sunlit sand. No frame-indexed noise.
+    const grain = grit.gb.sub(0.5)
+    const facet = normalize(n.add(gradient).add(vec3(grain.x, 0, grain.y).mul(0.76)))
+    const half = normalize(sun.sub(ray).add(vec3(0, 0.00001, 0)))
+    const aligned = pow(dot(facet, half).saturate(), 86)
+    const coverage = smoothstep(0.48, 0.92, grit.r.mul(0.37).add(grit.g.mul(0.63)))
+    const glint = aligned.mul(coverage).mul(free).mul(dot(facet, sun).saturate())
+    const streak = texture(
+      noise,
+      vec2(s.sub(drift.mul(0.68)).mul(0.018), t.mul(0.19).add(fans.r.mul(0.44))),
+    )
+    const blowing = lift.mul(exposed).mul(free).mul(cosine.oneMinus())
+    const sheet = smoothstep(0.54, 0.83, streak.r).mul(blowing)
+    const scattering = sunColor.mul(glint.mul(0.51).add(sheet.mul(0.069)))
+    const gain = height
+      .mul(0.081)
+      .sub(erosion.mul(0.108))
+      .add(grit.r.sub(0.5).mul(0.078).mul(free))
+      .add(1)
+    // Diagnostic colours only. No lighting or atmospheric gradients.
+    const resolved = mix(first.pass, second.pass, fork)
+    mask = vec3(lee.mul(free), resolved.mul(amplitude).saturate(), blowing)
+    return { gradient, pale, gain, visibility, scattering }
+  }
+  return {
+    ground,
+    deposition,
+    display(lit: V3) {
+      if (!mask) return lit
+      // Neutral ground is dark. Cyan is actual accretion, orange is scour.
+      const delta = vec3(0.026, 0.032, 0.043)
+        .add(vec3(1, 0.17, 0.012).mul(erosion))
+        .add(vec3(0.01, 0.66, 1).mul(accumulation))
+      return mix(lit, mix(mask, delta, inspect.sub(1).max(0)), inspect.min(1))
+    },
+    update(frame: Frame, diagnostic: SandInspection) {
+      const controls = frame.transport!
+      k.value = (2 * Math.PI) / controls.rippleSpacing
+      strength.value = controls.rippleStrength
+      deposition.value = controls.deposition
+      inspect.value = diagnostic === 'bed' ? 2 : diagnostic ? 1 : 0
+    },
+  }
+}
+export type SandSurface = ReturnType<typeof sandSurface>

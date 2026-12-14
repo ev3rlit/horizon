@@ -80,7 +80,12 @@ export function ergHeight(
       right = sample(54)
     const rise = left - sample(-108),
       fall = right - sample(108)
-    const lift = Math.min(left + rise, right + fall) - sourceHeight
+    // A razor-sharp intersection aliases on a triangle lattice. Use a
+    // compact, C1 smooth minimum. The two flanks are unchanged outside
+    // this vertical band, and the rounded divide never exceeds either.
+    const band = 1.28
+    const blend = dunes.transport ? Math.max(0, 1 - Math.abs(left + rise - right - fall) / band) : 0
+    const lift = Math.min(left + rise, right + fall) - sourceHeight - 0.25 * band * blend * blend
     ridge =
       Math.max(0, Math.min(16, lift)) *
       smooth(0.4, 5, Math.min(rise, fall)) *

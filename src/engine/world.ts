@@ -125,6 +125,15 @@ export const worldSchema = z
               height: bounded(limits.duneHeight),
               heading: angle,
               wavelength: bounded(limits.duneWavelength),
+              bankHeight: bounded(limits.bankHeight).optional(),
+              transport: z
+                .strictObject({
+                  rippleSpacing: bounded(limits.rippleSpacing),
+                  rippleStrength: bounded(limits.rippleStrength),
+                  deposition: bounded(limits.deposition),
+                  saltation: bounded(limits.saltation),
+                })
+                .optional(),
               playaLevel: bounded(limits.playaLevel).optional(),
               sand: color,
             })
@@ -261,6 +270,17 @@ export const worldSchema = z
         message: '툰드라와 사막 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    if (
+      terrain?.dunes &&
+      (terrain.dunes.transport || terrain.dunes.bankHeight != null) &&
+      !desert &&
+      terrain.biome !== 'sandstone'
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'dunes'],
+        message: '바람에 의한 퇴적과 비산은 내륙 사막이나 사암 지형에서 설정하세요.',
+      })
     if (desert && !terrain?.dunes)
       ctx.addIssue({
         code: 'custom',

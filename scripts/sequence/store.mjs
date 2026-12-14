@@ -20,6 +20,7 @@ export async function fingerprint() {
     'src/three',
     'src/host',
     'assets/tundra',
+    'assets/desert',
     'assets/sky',
     'worlds/relief',
     'package-lock.json',

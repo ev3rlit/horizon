@@ -330,6 +330,43 @@
                   "minimum": 2,
                   "maximum": 120
                 },
+                "bankHeight": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "transport": {
+                  "type": "object",
+                  "properties": {
+                    "rippleSpacing": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 0.6
+                    },
+                    "rippleStrength": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1.5
+                    },
+                    "deposition": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "saltation": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "rippleSpacing",
+                    "rippleStrength",
+                    "deposition",
+                    "saltation"
+                  ],
+                  "additionalProperties": false
+                },
                 "playaLevel": {
                   "type": "number",
                   "minimum": -50000,

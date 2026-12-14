@@ -1,7 +1,8 @@
+import type { SandInspection } from './sand-surface'
 import { waterGrid } from './water-grid'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { texture } from 'three/tsl'
-import { clipping, originAxis, rasterSize } from '../engine/policy'
+import { cameraNear, clipping, originAxis, rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
@@ -59,6 +60,8 @@ export class ThreeRenderer implements Renderer {
   private height = 1
   private scale = 1
   private referenceCapture = false
+  // Studio-only false colour. Both PNG export paths restore the inspection view.
+  sandInspection: SandInspection = false
   private readonly drainSoftwareQueue?: () => void
   private submitMs = 0
   readonly device
@@ -133,7 +136,7 @@ export class ThreeRenderer implements Renderer {
   }
   async capture(stage: Stage, frame: Frame, restore: Frame, size?: { width: number; height: number }) {
     this.requireDevice()
-    const { width, height, scale } = this
+    const { width, height, scale, sandInspection } = this
     if (size && Math.max(size.width, size.height) > this.device.maxTexture)
       throw new Error('목표 해상도가 장치 한도를 넘습니다.')
     // A just-selected viewpoint may still be rendering. Keep its work
@@ -147,6 +150,7 @@ export class ThreeRenderer implements Renderer {
         this.resize(size.width, size.height)
         this.referenceCapture = true
       }
+      this.sandInspection = false
       stage.draw(frame)
       // The invocation copies the current bitmap synchronously, before the
       // canvas is resized back. PNG compression can finish asynchronously.
@@ -162,7 +166,8 @@ export class ThreeRenderer implements Renderer {
         this.scale = scale
         this.resize(width, height)
       }
-      if (!this.lost.aborted && (size || frame !== restore)) stage.draw(restore)
+      this.sandInspection = sandInspection
+      if (!this.lost.aborted && (sandInspection || size || frame !== restore)) stage.draw(restore)
     }
     const bytes = new Uint8Array(await (await pending).arrayBuffer())
     this.requireDevice()
@@ -171,7 +176,7 @@ export class ThreeRenderer implements Renderer {
   prepare(world: World, data: Geometry): Stage {
     this.requireDevice()
     const scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
+      camera = new T.PerspectiveCamera(50, 1, cameraNear(world, this.device.reversedDepth), clipping.far)
     const origin = new T.Vector3(),
       eye = new T.Vector3(),
       targetPoint = new T.Vector3(),
@@ -272,7 +277,10 @@ export class ThreeRenderer implements Renderer {
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         const edit = parts.install(updated, next)
-        const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants
+        const contactChange =
+          data.rocks !== updated.rocks ||
+          data.plants !== updated.plants ||
+          data.terrain.sandBed !== updated.terrain.sandBed
         if (contactChange) materials.setContacts?.(updated)
         const oldSurface =
           water && next.water && terrainWater && data.terrain !== updated.terrain
@@ -335,6 +343,10 @@ export class ThreeRenderer implements Renderer {
         }
         camera.position.copy(eye).sub(origin)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
+        parts.blowingSand(
+          !this.sandInspection && !!frame.transport?.saltation && Math.abs(frame.environment.wind) > 3,
+          eye,
+        )
         parts.vegetation(camera, this.gpu.domElement.height)
         dome.position.copy(camera.position)
         const changed =
@@ -346,7 +358,7 @@ export class ThreeRenderer implements Renderer {
           light.shadow.needsUpdate = true
         }
         contact?.align(eye, direction, changed || moved, origin)
-        materials.update(frame, origin)
+        materials.update(frame, origin, this.sandInspection)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
           this.gpu.getDrawingBufferSize(size)

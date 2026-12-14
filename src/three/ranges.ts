@@ -17,6 +17,8 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
+import { sandDiffuse, type SandSurface } from './sand-surface'
+import type { localOcclusion } from './occlusion'
 import type { World } from '../engine/world'
 import { trailField, type Trail } from '../engine/trail'
 import { plane, strata, nearStrata, type surfaces } from './terrain-maps'
@@ -57,6 +59,8 @@ type Ground = {
   snowLine: Scalar
   snowDrift: Scalar
   ao: Scalar
+  transport?: SandSurface
+  wake?: ReturnType<typeof localOcclusion>['wake']
   trail?: Scalar
 }
 
@@ -81,6 +85,8 @@ export function rangeGround({
   snowDrift,
   ao,
   trail,
+  transport,
+  wake,
 }: Ground) {
   const t = world.terrain,
     e = world.environment
@@ -224,7 +230,15 @@ export function rangeGround({
     .add(detail.r.sub(0.5).mul(desert ? 0.235 : 0.36))
     .add(1)
   let soft = fine.gradient.mul(desert ? 0.58 : 1.69).add(middle.gradient.mul(desert ? 0.18 : 0.89))
-  if (!boulder && desert) {
+  const windSand =
+    !boulder && desert && transport
+      ? transport.ground(loose.mul(wetness.oneMinus()), wear, wake)
+      : undefined
+  if (windSand) {
+    powder = powder.mul(windSand.gain)
+    soft = soft.add(windSand.gradient)
+    tintGround = mix(tintGround, deposit.mul(1.23), windSand.pale.saturate())
+  } else if (!boulder && desert) {
     // Wind-aligned waves. Filter the phase before applying the sinusoid
     // so the ripples disappear as their projected wavelength approaches 2 px.
     const a = ((t.elevation?.dunes?.heading ?? 0) * Math.PI) / 180
@@ -342,6 +356,24 @@ export function rangeGround({
       wear.mul(desert ? 0.89 : 1),
     )
   }
+  if (boulder && wake?.clearance && transport) {
+    // A local scan measures vertical clearance to the same bed on both
+    // sides of a tilted block. Continue the floor's world-space sand
+    // projection over its foot. Dust clings higher in a sheltered wake.
+    const line = wake.clearance
+      .sub(detail.r.sub(0.5).mul(0.24))
+      .sub(wake.amount.mul(0.11))
+      .add(grit.value.sub(0.465).mul(0.26))
+    const skirt = smoothstep(-0.081, 0.105, line)
+      .oneMinus()
+      .mul(smoothstep(-0.27, 0.53, n.y))
+      .mul(wake.interior)
+      .mul(transport.deposition)
+    const dust = plane(maps.lichen, p.mul(0.43))
+    tintGround = mix(tintGround, sand.mul(0.83), skirt)
+    gradient = mix(gradient, dust.gradient.mul(0.58).add(wake.slope), skirt)
+    tone = mix(tone, dust.value.sub(0.465).mul(1.18).add(1), skirt)
+  }
   const snow = smoothstep(
     -53,
     76,
@@ -374,11 +406,16 @@ export function rangeGround({
     .add(lift.mul(desert ? 0.126 : 0.259))
     .mul(visibility)
     .add(bounce)
-  const sunlit = light.mul(diffuse.mul(desert ? 2.85 : 3.74))
+  const reflection = windSand
+    ? mix(diffuse, sandDiffuse(surface, ray, sun).mul(1.105), loose.mul(wear.oneMinus()))
+    : diffuse
+  const direct = light.mul(reflection.mul(desert ? 2.85 : 3.74))
+  const sunlit = windSand ? direct.mul(windSand.visibility) : direct
   const fill = ambient.add(
     lift.mul(near.mul(desert ? loose.mul(0.047).add(0.032) : loose.mul(-0.036).add(0.187))),
   )
   const sheen = pow(dot(surface, ray.negate()).saturate().oneMinus(), 4).mul(0.23).add(0.021).mul(wet)
   const spec = pow(dot(surface, normalize(sun.sub(ray))).saturate(), 38)
-  return pigment.mul(fill.add(sunlit)).add(light.mul(spec.mul(1.24)).add(lift.mul(0.16)).mul(sheen))
+  const lit = pigment.mul(fill.add(sunlit)).add(light.mul(spec.mul(1.24)).add(lift.mul(0.16)).mul(sheen))
+  return windSand ? lit.add(windSand.scattering.mul(irradiance)) : lit
 }

@@ -161,6 +161,7 @@ function Environment({ s }: { s: Studio }) {
   const w = s.document!,
     e = w.environment
   const preset = qualityMode(w.render)
+  const transport = w.terrain.elevation?.dunes?.transport
   const bank = e.mist ?? defaultMist
   const current = w.water?.current ?? defaultCurrent
   const flow = (key: keyof typeof current) => (value: number) =>
@@ -327,17 +328,75 @@ function Environment({ s }: { s: Studio }) {
           )}
         </section>
       )}
-      {w.terrain.weathering != null && (
+      {(transport || w.terrain.weathering != null) && (
         <section>
           <h3>
             <Wind /> 사막 지표
           </h3>
-          <Slider
-            name="풍화 강도"
-            value={w.terrain.weathering}
-            range={limits.weathering}
-            set={surface('weathering')}
-          />
+          {w.terrain.weathering != null && (
+            <Slider
+              name="풍화 강도"
+              value={w.terrain.weathering}
+              range={limits.weathering}
+              set={surface('weathering')}
+            />
+          )}
+          {transport && (
+            <>
+              {(
+                [
+                  ['rippleSpacing', '모래결 간격', ' m'],
+                  ['rippleStrength', '모래결 강도', ''],
+                  ['deposition', '퇴적 강도', ''],
+                  ['saltation', '모래 비산', ''],
+                ] as const
+              ).map(([key, name, unit]) => (
+                <Slider
+                  key={key}
+                  name={name}
+                  unit={unit}
+                  value={transport[key]}
+                  range={limits[key]}
+                  set={(v) =>
+                    s.change((doc) => {
+                      doc.terrain.elevation!.dunes!.transport![key] = v
+                    }, 'terrain.elevation.dunes.transport.' + key)
+                  }
+                />
+              ))}
+              <p>
+                풍속의 절댓값이 3 m/s를 넘으면 모래가 날립니다. 음수로 바꾸면 비산 방향이 뒤집힙니다.
+              </p>
+              {s.engine.terrain?.sand && (
+                <p className="sand-volumes" aria-label="지형 이동량">
+                  <span>침식 {s.engine.terrain.sand.removed.toFixed(1)} m³</span>
+                  <span>퇴적 {s.engine.terrain.sand.deposited.toFixed(1)} m³</span>
+                </p>
+              )}
+              <select
+                className="objects"
+                aria-label="모래 마스크"
+                value={s.renderer.sandInspection || ''}
+                onChange={(e) => {
+                  const mode = e.currentTarget.value
+                  s.renderer.sandInspection = mode === 'bed' || mode === 'wind' ? mode : false
+                  s.invalidate()
+                }}
+              >
+                <option value="">원래 색</option>
+                <option value="wind">바람과 모래결</option>
+                {s.engine.terrain?.sand && <option value="bed">침식과 퇴적</option>}
+              </select>
+              {s.renderer.sandInspection && (
+                <p>
+                  {s.renderer.sandInspection === 'bed'
+                    ? '주황은 낮아진 지면, 청록은 높아진 지면입니다.'
+                    : '빨강은 바람 그늘, 초록은 화면에 남는 모래결, 파랑은 지표 비산입니다.'}{' '}
+                  PNG에는 원래 색으로 저장됩니다.
+                </p>
+              )}
+            </>
+          )}
         </section>
       )}
       {w.terrain.profile === 'tundra' && (
@@ -523,6 +582,14 @@ function Generation({ s }: { s: Studio }) {
       <>
         {input('후보 포기 수', 'count', object.count, limits.clumps, '개')}
         {input('풀 높이', 'height', object.height, limits.bladeHeight)}
+        {w.terrain.elevation?.dunes &&
+          input(
+            '풍상면 밀도 감소',
+            'windwardThinning',
+            object.windwardThinning ?? 0,
+            limits.windwardThinning,
+            '',
+          )}
         {input('분포 반경', 'radius', object.radius, limits.radius)}
         <p>수면, 기울기, 군집 밀도에 따라 일부 후보는 제외됩니다.</p>
       </>
@@ -869,6 +936,7 @@ function Generation({ s }: { s: Studio }) {
               ['height', '사구 높이', limits.duneHeight, 'm'],
               ['heading', '모래 이동 방위', limits.azimuth, '°'],
               ['wavelength', '사구 간격', limits.duneWavelength, 'm'],
+              ['bankHeight', '암벽 뒤 퇴적 높이', limits.bankHeight, 'm'],
               ['playaLevel', '마른 하상 기준', limits.playaLevel, 'm'],
             ] as const
           ).map(([key, name, range, unit]) => {
