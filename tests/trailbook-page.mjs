@@ -1,6 +1,7 @@
 // Load the exported file without a dev server, make every selection via
 // visible controls and validate the exact download bytes with the public API.
 import { chromium } from 'playwright'
+import { setTimeout as pause } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -46,6 +47,7 @@ try {
   const screen = (name) => page.screenshot({ path: join(out, name + '.png'), fullPage: true })
   const archive = join(out, 'worlds')
   await mkdir(archive, { recursive: true })
+  let lastSave = -Infinity
   for (const [r, region] of plan.regions.entries()) {
     await click(r ? 'basin' : 'island')
     await click('places')
@@ -64,6 +66,11 @@ try {
         return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
       })
       assert.equal(sha, log.sha256)
+      // Recent Chromium builds dropped the 21st rapid save in this offline
+      // document. Pace real clicks while still checking every downloaded file.
+      const remaining = 600 - (performance.now() - lastSave)
+      if (remaining > 0) await pause(remaining)
+      lastSave = performance.now()
       const incoming = page.waitForEvent('download')
       await click('save')
       const download = await incoming

@@ -37,8 +37,8 @@
   },
   {
     "id": "07-wadi-rum",
-    "world": "e50cf7ef2035b9746adc80a06565297473df0bda822d56f3f5bf718eeb14988f",
-    "extension": "777d51bc4928c35169a480ed0d46cc96aa5d7f45a80b4f7f31aa18e0d073268e",
+    "world": "de5d3f8b7f7d61fcd5cec01c650e1e7c19b1acf07cffab3a6c42fd841583373b",
+    "extension": "c5e4839f40406594e431fb3dcd182b65325df7e38c37354deeadce1267d8b61e",
     "previousSamples": 817,
     "error": 0,
     "path": {
@@ -56,18 +56,18 @@
       "rate": 96,
       "low": 1.8650868794763937,
       "high": 138.5102286376956,
-      "obstacle": 1.458981341401092,
+      "obstacle": 1.4610447598010312,
       "obstacleCap": 4,
       "lower": 0.8942999998002711,
       "upper": 139.48101551737173,
-      "separation": 1.3274329891174235,
+      "separation": 1.3294964075173628,
       "targetXZ": 728.8104703385277,
       "gapSlack": 0.9707868796761226,
       "obstacleSlack": 0.13154835228366854,
       "distance": 495.2678573346623,
       "slowest": 1.1733786364383025,
       "fastest": 23.684205897921352,
-      "rawAcceleration": 59.707639132271275,
+      "rawAcceleration": 62.17154126465764,
       "fittedAcceleration": 0.5009145384627258
     }
   }
