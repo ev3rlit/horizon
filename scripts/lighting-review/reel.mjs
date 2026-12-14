@@ -2,6 +2,7 @@
 import { parseWorld, serializeWorld, cameraAt, surfaceAt, fps } from 'astra-engine/core'
 import { compileExample } from '../../examples/compile.mjs'
 import { scarpSites, talusFan } from '../../dist/core/scarps.js'
+import { cliffTop } from '../../dist/core/view-obstacles.js'
 import { checkTools, encode } from '../sequence/encode.mjs'
 import { withStage } from '../sequence/stage.mjs'
 import { fingerprint, json, sha, number } from '../sequence/store.mjs'
@@ -18,20 +19,26 @@ const gate = proof ? [960, 400] : [1920, 800]
 const takes = [
   // Bookmark, seconds, camera offsets in metres, aim drift and optional sun.
   ['scarp', 5, [-2.35, 0.12, -0.85], [2.82, 0.65, 1.26], [0.93, 0.42, 0.4]],
-  ['gravel', 3.5, [0.16, 0.022, -0.042], [-0.19, 0.006, 0.023], [-0.24, 0, 0.06], 73],
+  ['gravel', 3.5, [0.069, 0.022, -0.019], [-0.086, 0.006, 0.013], [-0.12, 0, 0.04], 73],
   ['bedding', 4.5, [-0.7, 0.2, -3.9], [1.9, 2.63, 4.5], [1.88, 1.2, 1.7]],
   ['gate', 4.5, [0.52, 0.1, 1.9], [-1.78, 1.6, -6.4], [6.8, 2.5, -1.4]],
   ['crest', 4, [0, 0.5, 0], [6.7, 10.3, 18.6], [22, 5, 43]],
   ['screeField', 5.5, [-1.21, 0.4, 0.7], [3.6, 1.83, -2.45], [9, 2, -3.7]],
 ]
+const { cliff } = JSON.parse(await readFile('assets/desert/local-scans/pack.json', 'utf8'))
+const block = (name) => Uint8Array.from(Buffer.from(cliff[name], 'base64')).buffer
+const p = new Float32Array(block('p')),
+  faces = new Uint32Array(block('index'))
 const sources = new Map()
 async function source(group) {
   if (!sources.has(group.file)) {
     const raw = await readFile('worlds/' + group.file + '.json', 'utf8')
     const doc = parseWorld(raw)
     const { terrain, rocks } = await compileExample(doc)
-    const debris = talusFan(doc, terrain, scarpSites(doc, terrain))
-    sources.set(group.file, { doc, terrain, rocks: rocks.concat(debris) })
+    const sites = scarpSites(doc, terrain)
+    const debris = talusFan(doc, terrain, sites)
+    const top = sites.length ? cliffTop(terrain, sites, p, faces) : () => -Infinity
+    sources.set(group.file, { doc, terrain, top, rocks: rocks.concat(debris) })
   }
   return sources.get(group.file)
 }
@@ -58,7 +65,7 @@ await mkdir(frames, { recursive: true })
 let total = 0
 for (const [id, seconds, begin, end, pan, azimuth] of takes) {
   const group = collections.find((g) => g.views.includes(id))
-  const { doc, terrain, rocks } = await source(group)
+  const { doc, terrain, rocks, top } = await source(group)
   const shot = doc.bookmarks.find((b) => b.id === id)
   const w = structuredClone(doc)
   delete w.bookmarks
@@ -74,6 +81,7 @@ for (const [id, seconds, begin, end, pan, azimuth] of takes) {
   const raw = serializeWorld(w)
   const count = seconds * fps
   let clearance = Infinity,
+    cliffGap = Infinity,
     stoneGap = Infinity
   const nearby = rocks.filter(
     ({ center: [x, , z], scale: [d] }) => Math.hypot(x - shot.eye[0], z - shot.eye[2]) < 36 + d,
@@ -81,6 +89,7 @@ for (const [id, seconds, begin, end, pan, azimuth] of takes) {
   for (let step = 0; step <= count * 4; step++) {
     const [x, y, z] = cameraAt(w.camera, step / (4 * fps)).eye
     clearance = Math.min(clearance, y - surfaceAt(terrain, x, z))
+    cliffGap = Math.min(cliffGap, y - top(x, z))
     for (const { center, scale } of nearby) {
       const gap = Math.hypot(x - center[0], y - center[1], z - center[2]) - Math.max(...scale) * 0.62
       stoneGap = Math.min(stoneGap, gap)
@@ -91,6 +100,7 @@ for (const [id, seconds, begin, end, pan, azimuth] of takes) {
     start: total,
     count,
     clearance,
+    cliffGap: Number.isFinite(cliffGap) ? cliffGap : null,
     stoneGap: Number.isFinite(stoneGap) ? stoneGap : null,
     doc: sha(raw),
   }
@@ -98,7 +108,7 @@ for (const [id, seconds, begin, end, pan, azimuth] of takes) {
   console.log('Take', id, 'bed', clearance.toFixed(3), 'stone sphere', stoneGap.toFixed(3))
   await writeFile(join(directory, id + '.json'), raw)
   if (!survey) {
-    assert.ok(clearance > 0.23 && stoneGap > 0.12)
+    assert.ok(clearance > 0.23 && cliffGap > 0.23 && stoneGap > 0.12)
     const config = { width, height, software: false, webgl: false, quality: 'preview' }
     await withStage(raw, config, 0, async (device, capture) => {
       assert.ok(!device.device.software && device.device.api === 'WebGPU')

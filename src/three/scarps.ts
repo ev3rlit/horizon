@@ -12,10 +12,12 @@ import {
   vec3,
 } from 'three/tsl'
 import { surfaceAt } from '../engine/rocks'
-import { scarpPoint, type Scarp } from '../engine/scarps'
+import { scarpPoint, scarpSites, talusFan, type Scarp } from '../engine/scarps'
+import { stoneTop, cliffTop } from '../engine/view-obstacles'
+import type { World } from '../engine/world'
 import type { Ground } from '../engine/adaptive'
 import { boulderLayer, rangeLayer, rockLayer } from './contact'
-import { pack, scanUrl, type ScanLayers } from './scan-pack'
+import { pack, hasScans, scanUrl, type ScanLayers } from './scan-pack'
 import { linearPigment, granite } from './minerals'
 import { surfaceMaps } from './terrain-maps'
 import type { Daylight } from './daylight'
@@ -26,6 +28,20 @@ type Scalar = T.Node<'float'>
 
 function decode(value: string) {
   return Uint8Array.from(atob(value), (c) => c.charCodeAt(0)).buffer
+}
+
+export function scanObstacles(world: World, terrain: Ground) {
+  if (!pack || !hasScans(world) || !world.terrain.elevation?.piedmont?.scarps?.length) return
+  const sites = scarpSites(world, terrain)
+  if (!sites.length) return
+  const caps = cliffTop(
+    terrain,
+    sites,
+    new Float32Array(decode(pack.cliff.p)),
+    new Uint32Array(decode(pack.cliff.index)),
+  )
+  const debris = stoneTop(talusFan(world, terrain, sites))
+  return (x: number, z: number) => Math.max(caps(x, z), debris(x, z))
 }
 
 export function buildScarps(sites: Scarp[], terrain: Ground, material: T.Material, origin: T.Vector3) {

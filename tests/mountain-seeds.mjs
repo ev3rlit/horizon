@@ -23,14 +23,30 @@ const seeds = [
   0xffffffff,
   ...Array.from({ length: 22 }, (_, i) => Math.imul(i + 1, 0x9e3779b1) >>> 0),
 ]
+const checkScans = process.argv.includes('--scans')
+  ? await (await import('./scarp-clearance.mjs')).scans()
+  : undefined
 const names = new Set()
 const rows = []
+let scannedViews = 0,
+  aboveCliffs = 0
+if (checkScans) {
+  const { checks, affected } = checkScans(w, original).audit(w)
+  scannedViews += checks
+  aboveCliffs += affected
+}
 for (const seed of seeds) {
   const next = structuredClone(w)
   next.seed = seed
   const mesh = terrainMesh(next, next.render.terrainCells, grid)
   const rocks = scatter(next, mesh)
-  const fixed = parseWorld(serializeWorld(fitSurveyViews(next, original, mesh, rocks)))
+  const obstacles = checkScans?.(next, mesh)
+  const fixed = parseWorld(serializeWorld(fitSurveyViews(next, original, mesh, rocks, obstacles?.top)))
+  const clearance = obstacles?.audit(fixed)
+  if (clearance) {
+    scannedViews += clearance.checks
+    aboveCliffs += clearance.affected
+  }
   const shot = surveyCamera(fixed, mesh)
   assert.ok(!shot.outside && !shot.submerged && !shot.noDirection && shot.minimum.meters > 0.299)
   const marks = Math.min(...fixed.bookmarks.map(({ eye: [x, y, z] }) => y - surfaceAt(mesh, x, z)))
@@ -59,6 +75,7 @@ for (const seed of seeds) {
   const peaks = prominence(257, heights)
   rows.push({
     seed,
+    ...clearance,
     rocks: rocks.length,
     triangles: mesh.indices.length / 3,
     above8: peaks.filter((v) => v >= 8).length,
@@ -69,6 +86,10 @@ for (const seed of seeds) {
 }
 console.table(rows)
 assert.equal(names.size, seeds.length)
+if (checkScans) {
+  assert.ok(aboveCliffs > 0, '검사 대상 시드에 카메라와 겹치는 암벽이 없습니다.')
+  console.log('Scanned camera views', scannedViews, 'above transformed cliffs', aboveCliffs)
+}
 console.log(
   names.size,
   'distinct terrains. All fitted views, vertex fractions and sediment budgets passed.',

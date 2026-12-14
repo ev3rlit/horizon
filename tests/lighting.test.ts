@@ -2,7 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
-import { evaluate, geometryKeys, parseWorld, serializeWorld } from '../src/engine/index'
+import { cliffTop } from '../src/engine/view-obstacles'
+import {
+  evaluate,
+  geometryKeys,
+  parseWorld,
+  serializeWorld,
+  Runtime,
+  cameraAt,
+} from '../src/engine/index'
 import { slopeTexture } from '../src/engine/landform'
 import { scarpPoint, scarpSites, talusFan } from '../src/engine/scarps'
 import { surfaceAt } from '../src/engine/rocks'
@@ -127,6 +135,74 @@ test('Cliff generation rejects flat or sediment-only ground and seats open bound
   }
   w.seed++
   assert.notDeepEqual(sites, scarpSites(w, g))
+})
+
+test('A tilted scan overhang lifts a fitted track, a bookmark and its live camera only above real triangles', async () => {
+  const g = slope(0)
+  const site = {
+    x: 0,
+    z: 0,
+    nx: 0.6,
+    nz: 0.8,
+    span: 130,
+    depth: 0.83,
+    height: 1,
+    level: 11,
+    crest: 0,
+    erosion: 0,
+    dip: 0.2,
+  }
+  const p = new Float32Array([-10, 71, 60, 10, 71, 60, 0, 73, 70, -10, 65, 60, 10, 65, 60, 0, 65, 70])
+  const cap = cliffTop(g, [site], p, new Uint32Array([0, 1, 2, 3, 5, 4]))
+  near(cap(0, 0), 11.4)
+  near(cap(3.2, -2.4), 12.2)
+  assert.equal(cap(9, 9), -Infinity)
+  const w = mountains()
+  const pose = (x: number) => ({
+    eye: [x, 2, 0] as [number, number, number],
+    target: [x + 1, 3, -3] as [number, number, number],
+    fov: 40,
+  })
+  w.bookmarks = [{ frame: 0, id: 'edge', label: '등성이', ...pose(0) }]
+  w.camera = [
+    { at: 0, ...pose(-30) },
+    { at: 1, ...pose(30) },
+  ]
+  let requests = 0
+  const viewer = new Runtime(
+    {
+      prepare: () => ({ draw() {}, dispose() {} }),
+      resize() {},
+      dispose() {},
+      viewObstacles() {
+        requests++
+        return cap
+      },
+    },
+    async () => ({
+      terrain: { ...slope(0), indices: new Uint32Array([0, 1, 2, 2, 1, 3]) },
+      sections: [],
+      plants: [],
+      rocks: [],
+      noise: new Uint8Array(),
+    }),
+  )
+  try {
+    await viewer.load(serializeWorld(w), { bookmark: 'edge' })
+    assert.equal(requests, 0)
+    near(viewer.manual!.pose().eye[1], 2)
+    w.seed++
+    await viewer.load(serializeWorld(w), { fitSurvey: true })
+    assert.equal(requests, 1)
+    const saved = viewer.world!.bookmarks![0]
+    near(saved.eye[1], 11.6)
+    near(saved.target[1], 12.6)
+    near(viewer.manual!.pose().eye[1], 11.6)
+    assert.ok(cameraAt(viewer.world!.camera, 0.5).eye[1] >= 11.699)
+    near(viewer.terrain!.bed(0, 0), 0)
+  } finally {
+    await viewer.dispose()
+  }
 })
 
 test('Ray hierarchy stays bounded across coincident centimetre pieces and kilometre outliers', () => {

@@ -12,6 +12,7 @@ import type { Geometry } from '../engine/compile'
 import { reversedWaterProjection } from './oblique'
 import { contactMap, rockLayer, rangeLayer } from './contact'
 import { geometry } from './geometry'
+import { scanObstacles } from './scarps'
 import { hasScans } from './scan-pack'
 import { shading } from './shading'
 import { checkPrograms } from './validation'
@@ -41,6 +42,9 @@ export interface TraceAttachment {
 }
 
 export class ThreeRenderer implements Renderer {
+  viewObstacles(world: World, data: Geometry) {
+    return scanObstacles(world, data.terrain)
+  }
   private loss = new AbortController()
   get lost() {
     return this.loss.signal

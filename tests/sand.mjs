@@ -148,6 +148,9 @@ await browserTest(async (browser, url) => {
     world.render.resolution = 1
     const baseline = structuredClone(world)
     const site = baseline.terrain.elevation
+    // Recreate the original shader path, which predates the three
+    // separately controllable light contributions and transport.
+    delete baseline.environment.lighting
     delete site.dunes.transport
     delete site.dunes.bankHeight
     if (id === '08-namib') site.focus = [-1000, -430]

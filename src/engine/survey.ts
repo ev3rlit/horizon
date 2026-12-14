@@ -1,4 +1,5 @@
 import { surfaceAt, type Boulder } from './rocks.js'
+import { stoneTop } from './view-obstacles.js'
 import { cameraAt } from './time.js'
 import { fps, frameIndex } from './shot.js'
 import type { Ground } from './adaptive.js'
@@ -59,6 +60,7 @@ export function fitSurveyViews(
   before: Ground,
   after: Ground,
   stones: readonly Boulder[] = [],
+  extra?: (x: number, z: number) => number,
 ) {
   const result = structuredClone(world)
   const water = world.water?.level ?? -Infinity
@@ -68,32 +70,11 @@ export function fitSurveyViews(
     pose.eye[1] += dy
     pose.target[1] += dy
   }
-  // Broad phase for the static blocks. A conservative sphere around the
-  // fractured unit stone, plus 10 cm of eye room. Tiny ground cover,
-  // scenery and continuous collision sweeps are outside this diagnostic.
-  const bins = new Map<number, Boulder[]>()
-  const radius = (s: Boulder) => Math.max(...s.scale) * 0.86 + 0.1
-  for (const stone of stones) {
-    const x = stone.center[0],
-      r = radius(stone)
-    for (let j = Math.floor((x - r) / 32); j <= Math.floor((x + r) / 32); j++) {
-      const list = bins.get(j)
-      if (list) list.push(stone)
-      else bins.set(j, [stone])
-    }
-  }
+  const blocks = stoneTop(stones)
   function clearance([x, y, z]: Vec3, minimum: number) {
     if (!inside(x, z)) return 0
-    let top = floor(after, x, z) + minimum
-    const blocks = bins.get(Math.floor(x / 32))
-    if (blocks)
-      for (const stone of blocks) {
-        const [a, b, c] = stone.center
-        const r = radius(stone)
-        const d = r * r - (a - x) ** 2 - (c - z) ** 2
-        if (d > 0) top = Math.max(top, b + Math.sqrt(d))
-      }
-    return Math.max(0, top - y)
+    const surface = Math.max(floor(after, x, z), extra?.(x, z) ?? -Infinity)
+    return Math.max(0, surface + minimum - y, blocks(x, z) - y)
   }
   const align = (pose: Pose) => {
     const [x, , z] = pose.eye

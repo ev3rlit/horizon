@@ -26,6 +26,9 @@ export interface Stage {
   dispose(): void
 }
 export interface Renderer {
+  // Optional physical surfaces that exist only in the selected backend's
+  // local asset pack. Kept separate from the surveyed terrain and hydrology.
+  viewObstacles?(world: World, data: Geometry): ((x: number, z: number) => number) | undefined
   prepare(world: World, data: Geometry): Stage
   // The current preview shares its frame with restore. In that one case
   // drawing the requested frame also restores the live viewport.
@@ -116,6 +119,7 @@ export class Runtime {
       let stage = this.stage,
         compiled = this.committed
       let edit: StageEdit | undefined
+      let obstacles: ((x: number, z: number) => number) | undefined
       if (!preserve || !stage?.canReuse?.(next)) {
         const data = await this.compile(
           next,
@@ -123,11 +127,16 @@ export class Runtime {
           preserve && stage?.edit ? this.committed : undefined,
         )
         if (pending.signal.aborted) return false
+        if (
+          this.committed &&
+          (fit || (preserve && this.manual && data.terrain !== this.committed.data.terrain))
+        )
+          obstacles = this.renderer.viewObstacles?.(next, data)
         // Only an explicit authoring request may rewrite stored cameras.
         // Fit before creating or mutating renderer objects, so a rejected
         // path leaves the previous document and stage untouched.
         if (fit && this.committed)
-          next = fitSurveyViews(next, this.committed.data.terrain, data.terrain, data.rocks)
+          next = fitSurveyViews(next, this.committed.data.terrain, data.terrain, data.rocks, obstacles)
         compiled = { data, keys: geometryKeys(next) }
         if (preserve) edit = stage?.edit?.(next, data)
         if (!edit || !stage) {
@@ -171,7 +180,8 @@ export class Runtime {
         const pose = manual.pose()
         const [x, y, z] = pose.eye
         if (Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
-          const adjustment = surface.floor(x, z) + Math.max(0.2, y - this.currentSurface.floor(x, z)) - y
+          const altitude = surface.floor(x, z) + Math.max(0.2, y - this.currentSurface.floor(x, z))
+          const adjustment = Math.max(altitude, (obstacles?.(x, z) ?? -Infinity) + 0.2) - y
           pose.eye[1] += adjustment
           pose.target[1] += adjustment
           manual = new FlyCamera(pose)
