@@ -91,6 +91,8 @@
     "test:sand-stability": "node tests/sand-stability.mjs",
     "test:sand-studio": "node tests/sand-studio.mjs",
     "test:sand-reel": "npm run build:core && node tests/sand-reel.mjs",
+    "review:sand": "node scripts/sand-review/build.mjs",
+    "test:sand-review": "node tests/sand-review.mjs",
     "reel:sand": "npm run build:core && node scripts/sequence.mjs docs/shots/08-namib-wind.json artifacts/sand-reel --width=1920 --height=800 --mp4",
     "test:ranges": "node tests/range-desktop.mjs",
     "test:range-cover": "node tests/range-cover.mjs",

@@ -1,7 +1,7 @@
 // Compare identical lenses and lighting. All PNGs are genuine renderer
 // output; only the transport settings, and the original Namib focus, differ.
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { fingerprint, sha } from '../scripts/sequence/store.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
@@ -129,7 +129,16 @@ await browserTest(async (browser, url) => {
   }, gl)
   assert.equal(device.api, gl ? 'WebGL 2' : 'WebGPU')
   if (process.env.NATIVE_GPU === '1') assert.ok(!device.software && !device.fallback)
-  const report = { device, chromium: browser.version(), width, height, count, warmup, worlds: [] }
+  const report = {
+    engine: await fingerprint(),
+    device,
+    chromium: browser.version(),
+    width,
+    height,
+    count,
+    warmup,
+    worlds: [],
+  }
   for (const [id, mark] of [
     ['08-namib', 'ripples'],
     ['07-wadi-rum', 'shelter'],
@@ -143,7 +152,7 @@ await browserTest(async (browser, url) => {
     delete site.dunes.bankHeight
     if (id === '08-namib') site.focus = [-1000, -430]
     const g = await decodeElevation(site.id, await readFile('worlds/relief/' + site.id + '.r16.gz'))
-    const row = { id, mark, sha256: createHash('sha256').update(src).digest('hex') }
+    const row = { id, mark, sha256: sha(src), captures: {} }
     const shot = async (key, { bookmark = mark, mode = false, wind, sand = {}, frame } = {}) => {
       const sampled = await page.evaluate(
         ({ bookmark, mode, wind, sand, frame, source }) => {
@@ -161,6 +170,7 @@ await browserTest(async (browser, url) => {
         { bookmark, mode, wind, sand, frame, source: JSON.stringify(current) },
       )
       const bytes = Buffer.from(sampled.png, 'base64')
+      row.captures[key] = sha(bytes)
       await writeFile(join(out, id + '-' + key + '.png'), bytes)
       return { bytes, ...sampled.stats }
     }
