@@ -35,6 +35,7 @@ for (const file of [
   '05-landmannalaugar',
   '06-skye',
   '07-wadi-rum',
+  '08-namib',
 ]) {
   await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)

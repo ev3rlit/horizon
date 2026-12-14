@@ -24,7 +24,8 @@
           "enum": [
             "alpine",
             "mesa",
-            "tundra"
+            "tundra",
+            "desert"
           ]
         },
         "elevation": {
@@ -329,6 +330,11 @@
                   "minimum": 2,
                   "maximum": 120
                 },
+                "playaLevel": {
+                  "type": "number",
+                  "minimum": -50000,
+                  "maximum": 50000
+                },
                 "sand": {
                   "type": "string",
                   "pattern": "^#[0-9a-f]{6}$"
@@ -351,6 +357,11 @@
             "channelDepth"
           ],
           "additionalProperties": false
+        },
+        "weathering": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "cover": {
           "type": "number",
@@ -945,6 +956,11 @@
             "type": "number",
             "minimum": 0.05,
             "maximum": 2
+          },
+          "windwardThinning": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         },
         "required": [

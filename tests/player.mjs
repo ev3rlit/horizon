@@ -105,6 +105,9 @@ try {
     await page.keyboard.press('f')
     await page.waitForFunction(() => !document.querySelector('#hud').innerText.includes('지표 추적'))
   }
+  await page.keyboard.press('n')
+  await ready('Namib Sand Sea')
+  await page.screenshot({ path: output + '/namib.png' })
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
     await page.evaluate(
@@ -143,7 +146,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, eight worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, nine worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()

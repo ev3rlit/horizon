@@ -1,7 +1,8 @@
 import { jointRelief } from './joints.js'
 import { outcropRelief } from './outcrop.js'
 import { trailField } from './trail.js'
-import { vertexShelter } from './shelter.js'
+import { ergHeight, vertexWindShadow } from './aeolian.js'
+import { vertexRunoff, vertexShelter } from './shelter.js'
 import { adaptive, type TerrainMesh } from './adaptive.js'
 import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
@@ -84,8 +85,25 @@ function proceduralHeight(world: World, x: number, z: number, spacing: number) {
 // Continuous change in cell size concentrates vertices around the survey area.
 export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid): TerrainMesh {
   const terrain = buildMesh(world, cells, elevation)
-  if ((world.terrain.snowDrift !== undefined || world.terrain.elevation?.biome) && elevation)
+  if (
+    (world.terrain.snowDrift !== undefined ||
+      world.terrain.elevation?.biome ||
+      world.terrain.weathering !== undefined) &&
+    elevation
+  )
     terrain.shelter = vertexShelter(elevation, terrain.positions)
+  if (world.terrain.weathering !== undefined && elevation) {
+    terrain.runoff = vertexRunoff(elevation, terrain.positions)
+    const site = world.terrain.elevation!
+    if (world.terrain.profile === 'desert' && site.dunes)
+      terrain.windShadow = vertexWindShadow(
+        elevation,
+        terrain.positions,
+        site.dunes.heading,
+        world.terrain.relief,
+        site.grade,
+      )
+  }
   return terrain
 }
 function buildMesh(world: World, cells: number, elevation?: ElevationGrid): TerrainMesh {
@@ -185,7 +203,8 @@ function highland(
   const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
   const w = f(u * 0.92, v * 0.92, 3)
   const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
-  const y = (readElevation(grid, x, z) - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
+  const sourceHeight = readElevation(grid, x, z)
+  const y = (sourceHeight - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
   const upland = smooth(4, 76, y)
   const wear = trail?.wear(x, z, spacing) ?? 0
   const rut = wear * (trail?.depth ?? 0)
@@ -201,6 +220,8 @@ function highland(
     if (!grid.channels) throw new Error('절개에 필요한 배수망 자료가 없습니다.')
     cut = readElevation(grid, x, z, grid.channels) * incision * upland * (1 - smooth(36, 100, spacing))
   }
+  if (terrain.profile === 'desert')
+    return ground(ergHeight(world, grid, x, z, spacing, y - cut, sourceHeight, noise))
   let beach = 0
   if (dunes && !inland && y < 48) {
     const h = (dunes.heading * Math.PI) / 180

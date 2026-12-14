@@ -10,7 +10,18 @@ function waterKey(water: World['water']) {
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
   const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
-  const { cover, wetness, snowLine, snowDrift, strata, high, rock, elevation: relief, ...land } = terrain
+  const {
+    weathering,
+    cover,
+    wetness,
+    snowLine,
+    snowDrift,
+    strata,
+    high,
+    rock,
+    elevation: relief,
+    ...land
+  } = terrain
   const { azimuth, elevation, wind, haze, mist, clouds, cloudBase, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
@@ -22,6 +33,7 @@ export function sceneKey(world: World) {
     policy,
     terrain.profile === 'tundra' ? null : snowLine,
     snowDrift !== undefined,
+    weathering !== undefined,
     !!strata,
   ])
 }
@@ -43,6 +55,9 @@ export function materialKey(world: World) {
     world.terrain.elevation?.trail?.width,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
+    world.terrain.elevation?.dunes?.playaLevel,
+    world.terrain.weathering !== undefined,
+    profile === 'desert' ? world.meadows?.[0]?.center : null,
     profile === 'tundra' ? null : snowLine,
     world.terrain.snowDrift !== undefined,
     !!world.terrain.strata,

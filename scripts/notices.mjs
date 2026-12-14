@@ -6,6 +6,7 @@ export async function writeNotices(root, dependencies, desktop = false) {
   if (desktop) {
     notices.push(await readFile('assets/tundra/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/sky/NOTICE.txt', 'utf8'))
+    notices.push(await readFile('assets/desert/NOTICE.txt', 'utf8'))
     const photos = []
     for (const catalog of ['terrain', 'ranges'])
       photos.push(...JSON.parse(await readFile('docs/references/' + catalog + '.json', 'utf8')).photos)

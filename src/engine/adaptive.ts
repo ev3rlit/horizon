@@ -8,6 +8,8 @@ export interface TerrainSurface {
   positions: Float32Array
   indices: Uint32Array
   shelter?: Float32Array
+  runoff?: Float32Array
+  windShadow?: Float32Array
 }
 
 export interface TerrainMesh extends TerrainSurface {
@@ -18,7 +20,8 @@ export interface TerrainMesh extends TerrainSurface {
   // immediately, the right child's offset is stored. Leaves store ~faceStart.
   branches?: Int32Array
 }
-export type Ground = Pick<TerrainMesh, 'positions'> & Partial<Pick<TerrainMesh, 'branches' | 'indices'>>
+export type Ground = Pick<TerrainMesh, 'positions'> &
+  Partial<Pick<TerrainMesh, 'branches' | 'indices' | 'windShadow'>>
 
 // Regular triangle bintree (RTIN) with view-independent density. Split
 // when edge L > pitch(midpoint). Both faces sharing that edge agree. A

@@ -130,12 +130,12 @@ function Passes({ s }: { s: Studio }) {
     <section>
       <details className="passes">
         <summary>렌더 패스</summary>
-        {w.terrain.profile === 'tundra' && row('volume', '체적 구름 (끄면 얇은 구름층)')}
+        {w.terrain.elevation && row('volume', '체적 구름 (끄면 얇은 구름층)')}
         {row('atmosphere', '고도와 거리 안개')}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
         {w.water && row('reflections', '수면 반사')}
-        {w.terrain.profile === 'tundra' && !!w.rocks?.length && (
+        {w.terrain.elevation && !!w.rocks?.length && (
           <label className="pass">
             바위 형상 단순화
             <input
@@ -176,10 +176,11 @@ function Environment({ s }: { s: Studio }) {
       s.change((w) => {
         w.environment[key] = value
       }, 'environment.' + key)
-  const surface = (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift') => (value: number) =>
-    s.change((w) => {
-      w.terrain[key] = value
-    }, 'terrain.' + key)
+  const surface =
+    (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift' | 'weathering') => (value: number) =>
+      s.change((w) => {
+        w.terrain[key] = value
+      }, 'terrain.' + key)
   const strata = (key: 'strength' | 'heading' | 'dip' | 'period') => (value: number) =>
     s.change((w) => {
       w.terrain.strata![key] = value
@@ -211,7 +212,7 @@ function Environment({ s }: { s: Studio }) {
         </h3>
         <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
-        {w.terrain.profile === 'tundra' && w.render.passes?.volume === false && (
+        {w.terrain.elevation && w.render.passes?.volume === false && (
           <label className="slider">
             상층운
             <select
@@ -233,7 +234,7 @@ function Environment({ s }: { s: Studio }) {
             </select>
           </label>
         )}
-        {w.terrain.profile === 'tundra' && (
+        {w.terrain.elevation && (
           <Slider
             name="구름 밑면 높이"
             value={e.cloudBase ?? defaultCloudBase}
@@ -243,7 +244,7 @@ function Environment({ s }: { s: Studio }) {
           />
         )}
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
-        {w.terrain.profile === 'tundra' && w.render.passes?.atmosphere !== false && (
+        {w.terrain.elevation && w.render.passes?.atmosphere !== false && (
           <>
             <Slider
               name="안개층 고도"
@@ -269,7 +270,7 @@ function Environment({ s }: { s: Studio }) {
           </>
         )}
       </section>
-      {w.terrain.profile === 'tundra' && w.water && (
+      {w.terrain.elevation && w.water && (
         <section>
           <h3>
             <Waves /> 수면
@@ -324,6 +325,19 @@ function Environment({ s }: { s: Studio }) {
               }
             />
           )}
+        </section>
+      )}
+      {w.terrain.weathering != null && (
+        <section>
+          <h3>
+            <Wind /> 사막 지표
+          </h3>
+          <Slider
+            name="풍화 강도"
+            value={w.terrain.weathering}
+            range={limits.weathering}
+            set={surface('weathering')}
+          />
         </section>
       )}
       {w.terrain.profile === 'tundra' && (
@@ -778,7 +792,7 @@ function Generation({ s }: { s: Studio }) {
             )}
           </>
         )}
-        {w.terrain.elevation && (
+        {w.terrain.profile === 'tundra' && w.terrain.elevation && (
           <Numeric
             name="암벽 절리"
             value={w.terrain.elevation.jointing ?? 0}
@@ -849,23 +863,36 @@ function Generation({ s }: { s: Studio }) {
             )}
           </>
         )}
-        {w.terrain.elevation?.dunes && (
-          <Numeric
-            name="사구 높이"
-            value={w.terrain.elevation.dunes.height}
-            range={limits.duneHeight}
-            unit="m"
-            set={(v) =>
-              s.change(
-                (w) => {
-                  w.terrain.elevation!.dunes!.height = v
-                },
-                'terrain.elevation.dunes.height',
-                true,
-              )
-            }
-          />
-        )}
+        {w.terrain.elevation?.dunes &&
+          (
+            [
+              ['height', '사구 높이', limits.duneHeight, 'm'],
+              ['heading', '모래 이동 방위', limits.azimuth, '°'],
+              ['wavelength', '사구 간격', limits.duneWavelength, 'm'],
+              ['playaLevel', '마른 하상 기준', limits.playaLevel, 'm'],
+            ] as const
+          ).map(([key, name, range, unit]) => {
+            const value = w.terrain.elevation!.dunes![key]
+            if (value === undefined) return null
+            return (
+              <Numeric
+                key={key}
+                name={name}
+                value={value}
+                range={range}
+                unit={unit}
+                set={(v) =>
+                  s.change(
+                    (doc) => {
+                      doc.terrain.elevation!.dunes![key] = v
+                    },
+                    'terrain.elevation.dunes.' + key,
+                    true,
+                  )
+                }
+              />
+            )
+          })}
         {!!w.rocks?.length && <p>분할 수를 변경하면 바위가 닿는 지형의 높이도 바뀝니다.</p>}
         <p>Enter 또는 포커스 이동으로 적용합니다. Esc로 입력을 취소합니다.</p>
       </section>

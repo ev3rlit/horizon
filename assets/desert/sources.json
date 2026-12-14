@@ -1,0 +1,42 @@
+{
+  "sand": {
+    "id": "sand_03",
+    "author": "Charlotte Baglioni",
+    "metres": 2,
+    "side": 1024,
+    "files": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_03/sand_03_diff_1k.jpg",
+        "sha256": "e72144f9d7b81bdb7bbdb34222b53431738dcef79346dd89412d2abd541e4d30"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_03/sand_03_nor_gl_1k.jpg",
+        "sha256": "1bde5f49ea78f94bcad73592696bf3949711c4ac197133b710c0c8521b6e996b"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_03/sand_03_arm_1k.jpg",
+        "sha256": "6b497a5f4aaa6b8a6ffc35eb840c2ca3050db17eec7980426c531355a84704fa"
+      }
+    }
+  },
+  "clay": {
+    "id": "mud_cracked_dry_riverbed_002",
+    "author": "Dimitrios Savva · Dario Barresi",
+    "metres": 2,
+    "side": 1024,
+    "files": {
+      "Diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_riverbed_002/mud_cracked_dry_riverbed_002_diff_1k.jpg",
+        "sha256": "b180810587890ab310ae3568f128a7eb179028436ce4508f5734caca0794198c"
+      },
+      "nor_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_riverbed_002/mud_cracked_dry_riverbed_002_nor_gl_1k.jpg",
+        "sha256": "ce36e5481c11d5bc3738a28959db96151de7a44b32d4fee910876e67a7dfeb6f"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_riverbed_002/mud_cracked_dry_riverbed_002_arm_1k.jpg",
+        "sha256": "98c58115ca27ab9029e8dabc1b3a5fc02d4c7c2ee2429d4094581f66bd744cb0"
+      }
+    }
+  }
+}

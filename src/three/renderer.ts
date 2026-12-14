@@ -230,7 +230,7 @@ export class ThreeRenderer implements Renderer {
     dome.renderOrder = 10
     scene.add(dome)
     let water: T.Mesh | undefined
-    const terrainWater = world.terrain.profile === 'tundra'
+    const terrainWater = !!world.terrain.elevation
     if (world.water) {
       const surface = terrainWater
         ? waterGrid(data.terrain, world.water.level)

@@ -78,7 +78,7 @@ export const worldSchema = z
     name: z.string().trim().min(1).max(60),
     seed: bounded(limits.seed),
     terrain: z.strictObject({
-      profile: z.enum(['alpine', 'mesa', 'tundra']),
+      profile: z.enum(['alpine', 'mesa', 'tundra', 'desert']),
       elevation: z
         .strictObject({
           id,
@@ -124,12 +124,14 @@ export const worldSchema = z
             .strictObject({
               height: bounded(limits.duneHeight),
               heading: angle,
-              wavelength: n.min(2).max(120),
+              wavelength: bounded(limits.duneWavelength),
+              playaLevel: bounded(limits.playaLevel).optional(),
               sand: color,
             })
             .optional(),
         })
         .optional(),
+      weathering: bounded(limits.weathering).optional(),
       cover: bounded(limits.cover).optional(),
       wetness: bounded(limits.wetness).optional(),
       relief: positive,
@@ -200,6 +202,7 @@ export const worldSchema = z
           radius: bounded(limits.radius),
           count: bounded(limits.clumps),
           height: bounded(limits.bladeHeight),
+          windwardThinning: bounded(limits.windwardThinning).optional(),
         }),
       )
       .max(4)
@@ -249,13 +252,52 @@ export const worldSchema = z
     }),
   })
   .superRefine((w, ctx) => {
-    if (w.terrain.profile === 'tundra' && !w.terrain.elevation)
+    const desert = w.terrain.profile === 'desert'
+    const surveyed = desert || w.terrain.profile === 'tundra'
+    if (surveyed && !w.terrain.elevation)
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'elevation'],
-        message: '툰드라 지형에는 표고 자료가 필요합니다.',
+        message: '툰드라와 사막 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    if (desert && !terrain?.dunes)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'dunes'],
+        message: '내륙 사막에는 사구 설정이 필요합니다.',
+      })
+    if (!desert && (terrain?.dunes?.playaLevel != null || w.terrain.weathering != null))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain'],
+        message: '마른 하상과 사막 풍화는 내륙 사막에서 설정하세요.',
+      })
+    if (
+      desert &&
+      terrain &&
+      (terrain.biome ||
+        terrain.jointing != null ||
+        terrain.trail ||
+        terrain.channelDepth ||
+        terrain.channelOffset ||
+        w.terrain.snowDrift != null ||
+        w.terrain.strata ||
+        w.terrain.cover != null ||
+        w.terrain.wetness != null)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain'],
+        message:
+          '내륙 사막은 별도 지표와 길을 사용하지 않습니다. channelDepth와 channelOffset은 0으로 두고 incision으로 물길을 조절하세요.',
+      })
+    if (!terrain?.dunes && w.meadows?.some((m) => m.windwardThinning != null))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['meadows'],
+        message: '풍상면 밀도는 사구 방위가 있는 지형에서 설정하세요.',
+      })
     if (terrain?.outcrops?.length && terrain.sampling !== 'adaptive')
       ctx.addIssue({
         code: 'custom',
@@ -326,26 +368,26 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
-    if (w.environment.skylight && w.terrain.profile !== 'tundra')
+    if (w.environment.skylight && !surveyed)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'skylight'],
-        message: '상층운 선택은 툰드라 지형에서만 사용할 수 있습니다.',
+        message: '상층운 선택은 툰드라와 사막 지형에서 지원합니다.',
       })
-    if (w.environment.cloudBase != null && w.terrain.profile !== 'tundra')
+    if (w.environment.cloudBase != null && !surveyed)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'cloudBase'],
-        message: '구름층 높이는 툰드라 지형에만 적용할 수 있습니다.',
+        message: '구름층 높이는 툰드라와 사막 지형에서 지원합니다.',
       })
-    if (w.environment.mist && w.terrain.profile !== 'tundra')
+    if (w.environment.mist && !surveyed)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'mist'],
-        message: '층 안개 설정은 툰드라 지형에만 적용할 수 있습니다.',
+        message: '층 안개 설정은 툰드라와 사막 지형에서 지원합니다.',
       })
     if (
-      w.terrain.profile !== 'tundra' &&
+      !surveyed &&
       (w.terrain.elevation ||
         w.terrain.cover != null ||
         w.terrain.strata ||
@@ -360,7 +402,7 @@ export const worldSchema = z
         code: 'custom',
         path: ['terrain', 'profile'],
         message:
-          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 수면 세부 설정은 툰드라 지형에만 적용할 수 있습니다.',
+          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 수면 세부 설정은 툰드라와 사막 지형에서 지원합니다.',
       })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {

@@ -26,6 +26,8 @@ export const generate: Compiler = async (world, signal, previous) => {
   ) {
     const ground = previous?.data.terrain
     job.positions = ground?.positions
+    if (changes.plants && world.meadows?.some((p) => p.windwardThinning))
+      job.windShadow = ground?.windShadow
     if (ground?.branches) {
       job.branches = ground.branches
       job.indices = ground.indices

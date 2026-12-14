@@ -54,11 +54,11 @@ export function geometry(
       locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
-  const stoneLimit = world.terrain.profile === 'tundra' ? 384 : 32000
+  const stoneLimit = !!world.terrain.elevation ? 384 : 32000
   const grassLimit = 1536
   const rocks = !world.rocks?.length
     ? []
-    : world.terrain.profile === 'tundra'
+    : !!world.terrain.elevation
       ? Array.from({ length: 6 }, (_, i) =>
           basaltGeometry(i, world.render.rockDetail === 'compact', !!world.terrain.elevation?.biome),
         )
@@ -76,10 +76,12 @@ export function geometry(
     stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  function ground({ positions, indices, shelter }: Geometry['terrain']) {
+  function ground({ positions, indices, shelter, runoff, windShadow }: Geometry['terrain']) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(positions, 3))
     if (shelter) g.setAttribute('shelter', new T.BufferAttribute(shelter, 1))
+    if (runoff) g.setAttribute('runoff', new T.BufferAttribute(runoff, 1))
+    if (windShadow) g.setAttribute('windShadow', new T.BufferAttribute(windShadow, 1))
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const land = new T.Mesh(g, finishes.land)

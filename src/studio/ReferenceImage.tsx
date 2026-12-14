@@ -30,11 +30,13 @@ function Transfer({ s, world, patch, photo }: { s: Studio; world: World; patch: 
   const labels: Record<Pigment, string> = {
     rock: '암석',
     high:
-      terrain.profile === 'tundra'
-        ? '이끼 밝은 부분'
-        : terrain.profile === 'alpine'
-          ? '설면'
-          : '상부 사암',
+      terrain.profile === 'desert'
+        ? '밝은 모래'
+        : terrain.profile === 'tundra'
+          ? '이끼 밝은 부분'
+          : terrain.profile === 'alpine'
+            ? '설면'
+            : '상부 사암',
     sand: '모래',
     oxide: '산화철',
     tuff: '응회암',

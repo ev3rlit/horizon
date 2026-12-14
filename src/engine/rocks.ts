@@ -62,11 +62,26 @@ export function terrainProbe(mesh: Ground, x: number, z: number) {
   const span = Math.max(Math.hypot(dx, dz), Math.hypot(ux, uz), Math.hypot(ux - dx, uz - dz))
   return { bed, vertices, slope, span }
 }
+export function faceFields(mesh: Ground, face: Vec3, x: number, z: number) {
+  const p = mesh.positions
+  const [a, b, c] = face
+  const dx = p[3 * b] - p[3 * a],
+    dz = p[3 * b + 2] - p[3 * a + 2]
+  const ex = p[3 * c] - p[3 * a],
+    ez = p[3 * c + 2] - p[3 * a + 2]
+  const px = x - p[3 * a],
+    pz = z - p[3 * a + 2]
+  const det = dx * ez - ex * dz
+  const u = (px * ez - ex * pz) / det,
+    v = (dx * pz - px * dz) / det
+  const sample = (values: Float32Array) => (1 - u - v) * values[a] + u * values[b] + v * values[c]
+  return { sample }
+}
 export function scatter(world: World, terrain: Ground) {
   const stones: Boulder[] = []
   const line = world.terrain.elevation?.trail
   const trail = line && trailField(line)
-  const tundra = world.terrain.profile === 'tundra'
+  const tundra = !!world.terrain.elevation
   for (const field of world.rocks ?? []) {
     let salt = world.seed
     for (const c of field.id) salt = Math.imul(salt ^ c.charCodeAt(0), 16777619)

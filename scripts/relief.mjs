@@ -25,6 +25,13 @@ const tiles = {
     longitude: 35.45,
     files: [['N29_00_E035_00', '4841069acb5b240570a63d12eb69ebf39d779859be9e298711640df2b96b9c7a']],
   },
+  namib: {
+    // Both footprints fit inside the single 1° tile. The Tsauchab
+    // crosses the south of the patch, with aeolian ridges to its north.
+    latitude: -24.62,
+    longitude: 15.405,
+    files: [['S25_00_E015_00', '26f801a166a8f2113208370a0f29d15b308bb842ef7b0822ca7b23ef56a87611']],
+  },
   krossa: {
     latitude: 63.68,
     longitude: -19.5,

@@ -34,6 +34,7 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
     cells,
     elevationShape(elevation),
     world.terrain.snowDrift !== undefined,
+    world.terrain.weathering !== undefined,
   ])
   return {
     terrain,
@@ -59,12 +60,13 @@ export type GenerationJob = {
   changes: ReturnType<typeof changedParts>
   // A scatter-only edit needs a copy of the committed height grid. Never detach
   // the active mesh's buffers because generation and first draw can fail.
+  windShadow?: Geometry['terrain']['windShadow']
   branches?: Geometry['terrain']['branches']
   indices?: Geometry['terrain']['indices']
   positions?: Geometry['terrain']['positions']
 }
 export function generateParts(
-  { world, changes, positions, indices, branches }: GenerationJob,
+  { world, changes, positions, indices, branches, windShadow }: GenerationJob,
   cells = world.render.terrainCells,
   elevation?: ElevationGrid,
   surround?: ElevationGrid,
@@ -76,13 +78,12 @@ export function generateParts(
   }
   if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
   if (changes.noise) output.noise = noiseTile(world.seed)
+  const grid = output.terrain ?? (positions ? { positions, indices, branches, windShadow } : undefined)
   if (changes.rocks) {
-    const grid = output.terrain ?? (positions ? { positions, indices, branches } : undefined)
     if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
     output.rocks = grid ? scatter(world, grid) : []
   }
   if (changes.plants) {
-    const grid = output.terrain ?? (positions ? { positions, indices, branches } : undefined)
     if (world.meadows?.length && !grid) throw new Error('식생 배치에 필요한 지형이 없습니다.')
     output.plants = grid ? plant(world, grid) : []
   }

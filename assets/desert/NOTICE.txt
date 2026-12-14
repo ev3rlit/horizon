@@ -1,0 +1,11 @@
+Astra Engine · 사막 표면 자료
+Poly Haven · CC0 1.0 · https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.
+앱에는 기울기와 명암을 한 장으로 묶은 결과가 포함됩니다. 원본의 SHA-256은 assets/desert/sources.json에 기록했습니다.
+
+sand.jpg · sand_03 · Charlotte Baglioni · 원본 폭 2 m
+https://polyhaven.com/a/sand_03
+
+clay.jpg · mud_cracked_dry_riverbed_002 · Dimitrios Savva · Dario Barresi · 원본 폭 2 m
+https://polyhaven.com/a/mud_cracked_dry_riverbed_002

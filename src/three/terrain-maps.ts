@@ -18,7 +18,8 @@ type V3 = T.Node<'vec3'>
 
 type Biome = NonNullable<World['terrain']['elevation']>['biome']
 
-export function surfaces(coastal: boolean, biome: Biome) {
+// Keep the lifetime of linear packed scans tied to their material graph.
+export function surfaceMaps<S extends Record<string, string | undefined>>(sources: S, biome?: Biome) {
   const loader = new T.TextureLoader()
   const loads: Promise<void>[] = []
   function load(url: string) {
@@ -38,20 +39,29 @@ export function surfaces(coastal: boolean, biome: Biome) {
     )
     return map
   }
-  const desert = biome === 'sandstone'
-  const tiles = {
-    talus: biome ? load(talus) : undefined,
-    fluting: biome ? load(fluting) : undefined,
-    stone: load(desert ? wall : stone),
-    lichen: load(desert ? dust : biome ? meadow : lichen),
-    lava: load(biome === 'grassland' ? turf : lava),
-    sediment: load(biome ? gravel : coastal ? sandMap : shingle),
-  }
+  const maps: Record<string, T.Texture> = {}
+  for (const [key, url] of Object.entries(sources)) if (url !== undefined) maps[key] = load(url)
   return {
-    ...tiles,
+    maps: maps as { [K in keyof S]: S[K] extends string ? T.Texture : T.Texture | undefined },
     ready: Promise.all(loads).then(() => {}),
-    dispose: () => Object.values(tiles).forEach((t) => t?.dispose()),
+    dispose: () => Object.values(maps).forEach((map) => map.dispose()),
   }
+}
+
+export function surfaces(coastal: boolean, biome: Biome) {
+  const desert = biome === 'sandstone'
+  const { maps, ready, dispose } = surfaceMaps(
+    {
+      talus: biome ? talus : undefined,
+      fluting: biome ? fluting : undefined,
+      stone: desert ? wall : stone,
+      lichen: desert ? dust : biome ? meadow : lichen,
+      lava: biome === 'grassland' ? turf : lava,
+      sediment: biome ? gravel : coastal ? sandMap : shingle,
+    },
+    biome,
+  )
+  return { ...maps, ready, dispose }
 }
 
 // Each packed sample has a linear tangent-plane slope in RG and the
