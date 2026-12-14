@@ -1,5 +1,5 @@
 import type { TerrainMesh } from './adaptive.js'
-import { surfaceAt } from './rocks.js'
+import { surfaceAt, substrateAt } from './rocks.js'
 import { clamp, rad, smooth } from './time.js'
 import type { World } from './world.js'
 
@@ -107,7 +107,8 @@ export function crestSources(mesh: TerrainMesh, site: Site, seed: number) {
       const exposed =
         smooth(0.012, 0.13, Math.min(up, down)) * (1 - smooth(0.52, 0.78, Math.max(up, down)))
       const supply = level === undefined ? 1 : smooth(level - 5, level + 19, y)
-      const weight = fade * exposed * supply
+      const grains = mesh.piedmont ? substrateAt(mesh, ox + wind.x * u, oz + wind.z * u)!.sand : 1
+      const weight = fade * exposed * supply * grains
       if (weight < 0.01) continue
       const slot = seen < plumeLimit ? seen : Math.floor(random() * (seen + 1))
       seen++

@@ -6,6 +6,7 @@ import { sandSurface, type SandInspection } from './sand-surface'
 import { plumeMaterial } from './sand-plumes'
 import { desert } from './desert'
 import { tundra } from './tundra'
+import { piedmont } from './piedmont'
 import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
 import {
@@ -45,6 +46,7 @@ export function shading(
   noise: T.Texture,
   light: T.DirectionalLight,
   near?: T.DirectionalLight,
+  blocks?: T.DirectionalLight,
 ) {
   const flowSetting = uniform(new T.Vector4()),
     shoreDepth = uniform(0),
@@ -84,9 +86,13 @@ export function shading(
   // The shadow output is scalar for opaque casters (Three r187).
   const fine = near ? shadow(near) : undefined
   const coarse = shade ? (shade as unknown as Scalar) : float(1)
-  const visibility = fine
-    ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
+  const fade = world.terrain.elevation?.piedmont
+    ? smoothstep(18, 26, distance)
+    : smoothstep(87, 151, distance)
+  const middle = blocks
+    ? coarse.min(mix(shadow(blocks) as unknown as Scalar, float(1), smoothstep(174, 263, distance)))
     : coarse
+  const visibility = fine ? middle.min(mix(fine as unknown as Scalar, float(1), fade)) : middle
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather = !world.terrain.elevation
     ? undefined
@@ -94,12 +100,16 @@ export function shading(
       ? layeredWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze)
       : highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
   const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
+  const mountain = world.terrain.elevation?.piedmont
+    ? piedmont(world, noise, p, ray, sun, illumination, palette, transport!)
+    : undefined
   const terrainLayer =
-    world.terrain.profile === 'desert'
+    mountain ??
+    (world.terrain.profile === 'desert'
       ? desert(world, noise, p, ray, sun, illumination, palette, transport)
       : world.terrain.profile === 'tundra'
         ? tundra(world, noise, p, ray, sun, illumination, palette, transport)
-        : undefined
+        : undefined)
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
     if (weather) return weather.atmosphere(base)
@@ -238,7 +248,7 @@ export function shading(
     )
     const biome = world.terrain.elevation?.biome
     if (biome) {
-      const desert = biome === 'sandstone'
+      const desert = biome !== 'grassland'
       const amber = color(desert ? '#ac8452' : '#b4a96d')
       const variation = moving
         ? blade.x.mul(0.29).add(shape.z.oneMinus().mul(0.52)).add(shape.w.mul(0.19))
@@ -438,6 +448,7 @@ export function shading(
         ? Promise.all([weather.ready, terrainLayer?.ready]).then(() => {})
         : terrainLayer?.ready,
     setContacts: terrainLayer?.setContacts,
+    setGravel: mountain?.setGravel,
     update(frame: Frame, offset: T.Vector3, diagnostic: SandInspection = false) {
       transport?.update(frame, diagnostic)
       palette.update(frame.pigments)

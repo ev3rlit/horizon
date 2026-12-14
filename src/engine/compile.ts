@@ -60,13 +60,14 @@ export type GenerationJob = {
   changes: ReturnType<typeof changedParts>
   // A scatter-only edit needs a copy of the committed height grid. Never detach
   // the active mesh's buffers because generation and first draw can fail.
+  piedmont?: Geometry['terrain']['piedmont']
   windShadow?: Geometry['terrain']['windShadow']
   branches?: Geometry['terrain']['branches']
   indices?: Geometry['terrain']['indices']
   positions?: Geometry['terrain']['positions']
 }
 export function generateParts(
-  { world, changes, positions, indices, branches, windShadow }: GenerationJob,
+  { world, changes, positions, indices, branches, windShadow, piedmont }: GenerationJob,
   cells = world.render.terrainCells,
   elevation?: ElevationGrid,
   surround?: ElevationGrid,
@@ -78,7 +79,8 @@ export function generateParts(
   }
   if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
   if (changes.noise) output.noise = noiseTile(world.seed)
-  const grid = output.terrain ?? (positions ? { positions, indices, branches, windShadow } : undefined)
+  const grid =
+    output.terrain ?? (positions ? { positions, indices, branches, windShadow, piedmont } : undefined)
   if (changes.rocks) {
     if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
     output.rocks = grid ? scatter(world, grid) : []

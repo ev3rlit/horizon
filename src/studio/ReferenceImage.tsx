@@ -29,8 +29,9 @@ function Transfer({ s, world, patch, photo }: { s: Studio; world: World; patch: 
   const palette = pigments(world)
   const labels: Record<Pigment, string> = {
     rock: '암석',
-    high:
-      terrain.profile === 'desert'
+    high: terrain.elevation?.piedmont
+      ? '자갈'
+      : terrain.profile === 'desert'
         ? '밝은 모래'
         : terrain.profile === 'tundra'
           ? '이끼 밝은 부분'
@@ -38,6 +39,7 @@ function Transfer({ s, world, patch, photo }: { s: Studio; world: World; patch: 
             ? '설면'
             : '상부 사암',
     sand: '모래',
+    earth: '마른 땅',
     oxide: '산화철',
     tuff: '응회암',
     water: '물',

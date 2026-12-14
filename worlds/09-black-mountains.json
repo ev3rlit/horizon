@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "name": "블랙마운틴 · 마른 선상지",
+  "seed": 369221,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "black",
+      "focus": [1430, -1930],
+      "sampling": "adaptive",
+      "skyline": true,
+      "surround": true,
+      "detailSites": [
+        [2420, 2720],
+        [1070, 3580],
+        [480, -1960],
+        [3650, -3190]
+      ],
+      "biome": "piedmont",
+      "datum": -91.5,
+      "grade": [0, 0],
+      "channelOffset": 0,
+      "channelDepth": 0,
+      "ridgeDetail": 1,
+      "incision": 16,
+      "piedmont": {
+        "inset": {
+          "center": [2096, 0],
+          "span": 8192,
+          "offset": -0.45
+        },
+        "deformation": 0.38,
+        "gravelShare": 0.68,
+        "erosion": 1.55,
+        "runout": 460,
+        "pebbles": 18,
+        "basinLevel": 12,
+        "earth": "#aa8468",
+        "contrast": 0.62,
+        "varnish": 0.73,
+        "cracks": 0.9
+      },
+      "dunes": {
+        "height": 0.22,
+        "heading": 108,
+        "wavelength": 38,
+        "transport": {
+          "rippleSpacing": 0.185,
+          "rippleStrength": 0.89,
+          "deposition": 0.78,
+          "saltation": 0.28
+        },
+        "sand": "#c19c71"
+      }
+    },
+    "relief": 1600,
+    "frequency": 420,
+    "valley": 720,
+    "rock": "#544d4c",
+    "high": "#7a6958",
+    "snowLine": 7000,
+    "strata": {
+      "tuff": "#aa927d",
+      "oxide": "#784b40",
+      "heading": 46,
+      "dip": -15.8,
+      "period": 104,
+      "strength": 0.285
+    }
+  },
+  "water": null,
+  "environment": {
+    "zenith": "#254973",
+    "horizon": "#e7dbd2",
+    "sun": "#ffe1b9",
+    "azimuth": 322,
+    "elevation": 15,
+    "haze": 0.51,
+    "mist": {
+      "height": 158,
+      "radius": 168,
+      "density": 0.21
+    },
+    "clouds": 0.073,
+    "skylight": "veiled",
+    "cloudBase": 2630,
+    "wind": 5.2
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "rocks": [
+    {
+      "id": "scree",
+      "center": [1433, -1931],
+      "radius": 21,
+      "count": 3700,
+      "size": [0.1, 0.67]
+    },
+    {
+      "id": "talus",
+      "center": [1452, -1944],
+      "radius": 57,
+      "count": 1680,
+      "size": [0.21, 3.3]
+    },
+    {
+      "id": "shoulder",
+      "center": [1475, -1950],
+      "radius": 142,
+      "count": 790,
+      "size": [0.6, 8.7]
+    },
+    {
+      "id": "buttress",
+      "center": [1840, -1960],
+      "radius": 377,
+      "count": 760,
+      "size": [1.18, 19.5]
+    },
+    {
+      "id": "wash",
+      "center": [2415, 2726],
+      "radius": 61,
+      "count": 680,
+      "size": [0.1, 2.5]
+    }
+  ],
+  "camera": [
+    {
+      "eye": [1415, 107.2772, -1931],
+      "target": [2080.7396, 158.6819, -2147.3119],
+      "fov": 32,
+      "at": 0
+    },
+    {
+      "eye": [1425, 106.4996, -1938],
+      "target": [2094.4133, 160.3617, -2142.6602],
+      "fov": 32,
+      "at": 2.5
+    },
+    {
+      "eye": [1443, 104.9592, -1966],
+      "target": [2115.8832, 153.9079, -2158.9461],
+      "fov": 31.4,
+      "at": 4.8
+    },
+    {
+      "eye": [1480, 126.9877, -2026],
+      "target": [2167.139, 163.6731, -2159.5663],
+      "fov": 31,
+      "at": 7.3
+    },
+    {
+      "eye": [1530, 185.3953, -2112],
+      "target": [2229.0407, 204.948, -2148.6352],
+      "fov": 31,
+      "at": 9.5
+    },
+    {
+      "eye": [1615, 249.7887, -2210],
+      "target": [2304.3654, 251.0104, -2088.4463],
+      "fov": 31.1,
+      "at": 11.8
+    },
+    {
+      "eye": [1740, 341.7285, -2287],
+      "target": [2369.1558, 308.7173, -1980.1402],
+      "fov": 31.5,
+      "at": 14
+    },
+    {
+      "eye": [1880, 398.2923, -2323],
+      "target": [2431.6075, 343.2011, -1892.037],
+      "fov": 32,
+      "at": 16
+    }
+  ],
+  "bookmarks": [
+    {
+      "eye": [1170, 268.9333, -2470],
+      "target": [1831.863, 244.4888, -2697.8977],
+      "fov": 32,
+      "id": "range",
+      "label": "블랙마운틴 전경",
+      "frame": 24
+    },
+    {
+      "eye": [1418, 106.5362, -1926],
+      "target": [2079.863, 161.6274, -2153.8977],
+      "fov": 35,
+      "id": "screeField",
+      "label": "너덜 사면의 눈높이",
+      "frame": 0
+    },
+    {
+      "eye": [1980, 658.5608, -2350],
+      "target": [2662.059, 317.148, -2192.5343],
+      "fov": 46,
+      "id": "divide",
+      "label": "두 계곡 사이의 분수계",
+      "frame": 252
+    },
+    {
+      "eye": [780, 1460.7345, -2330],
+      "target": [1479.0407, 807.9739, -2293.3648],
+      "fov": 47,
+      "id": "channel",
+      "label": "합류하는 물길",
+      "frame": 303
+    },
+    {
+      "eye": [2990, 650.9491, -3190],
+      "target": [3360.9435, 552.5705, -2596.3663],
+      "fov": 35,
+      "id": "highPass",
+      "label": "겹쳐진 산줄기",
+      "frame": 357
+    },
+    {
+      "eye": [2220, 1127.516, 1290],
+      "target": [2341.5537, 580.6161, 600.6346],
+      "fov": 46,
+      "id": "fan",
+      "label": "협곡에서 펼쳐지는 선상지",
+      "frame": 96
+    },
+    {
+      "eye": [2420, 49.9513, 2720],
+      "target": [3073.5063, 49.9513, 2469.1424],
+      "fov": 43,
+      "id": "washFloor",
+      "label": "마른 물길과 돌밭",
+      "frame": 163
+    },
+    {
+      "eye": [1431, 101.1983, -1940],
+      "target": [1552.5537, -112.8132, -1250.6346],
+      "fov": 42,
+      "id": "gravel",
+      "label": "발밑의 자갈",
+      "frame": 0
+    },
+    {
+      "eye": [1510, 82.3204, -2160],
+      "target": [2167.7848, 119.0059, -2399.4141],
+      "fov": 39,
+      "id": "sandSheet",
+      "label": "바람을 맞는 모래밭",
+      "frame": 60
+    },
+    {
+      "eye": [480, 14.7283, -1960],
+      "target": [1098.0633, 14.7283, -2288.6301],
+      "fov": 37,
+      "id": "basin",
+      "label": "갈라진 분지 바닥",
+      "frame": 192
+    },
+    {
+      "eye": [480, 14.7083, -1960],
+      "target": [1149.4133, -326.7045, -2164.6602],
+      "fov": 44,
+      "id": "cracks",
+      "label": "마른땅의 균열",
+      "frame": 180
+    },
+    {
+      "eye": [2410, 383.0914, -1260],
+      "target": [2904.9747, 334.1426, -765.0253],
+      "fov": 31,
+      "id": "folds",
+      "label": "남쪽 지맥",
+      "frame": 345
+    },
+    {
+      "eye": [2030, 289.9284, -2320],
+      "target": [2724.7823, 228.6863, -2234.6915],
+      "fov": 34,
+      "id": "outlet",
+      "label": "계곡 출구와 퇴적면",
+      "frame": 212
+    }
+  ],
+  "render": {
+    "passes": {
+      "volume": false,
+      "contactShadows": true,
+      "reflections": false
+    },
+    "rockDetail": "full",
+    "bloom": 0,
+    "terrainCells": 513,
+    "exposure": 1.03,
+    "resolution": 1
+  }
+}

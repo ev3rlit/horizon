@@ -1,8 +1,9 @@
 import { trailGuide, trailWalker } from './walk.js'
-import { surfaceAt, terrainProbe, faceFields } from './rocks.js'
+import { surfaceAt, terrainProbe, faceFields, substrateAt } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { reference } from './policy.js'
+import { fitSurveyViews } from './survey.js'
 import { frameTime } from './shot.js'
 import { geometryKeys, type CompiledWorld, type Geometry } from './compile.js'
 
@@ -47,6 +48,12 @@ function inspect(terrain: Geometry['terrain'], level?: number) {
     bed,
     level,
     triangles: terrain.indices.length / 3,
+    piedmont:
+      terrain.piedmont &&
+      Object.freeze({
+        budget: Object.freeze({ ...terrain.piedmont.budget }),
+        sample: (x: number, z: number) => substrateAt(terrain, x, z)!,
+      }),
     sand:
       terrain.sandBudget &&
       Object.freeze({
@@ -95,16 +102,17 @@ export class Runtime {
     readonly renderer: Renderer,
     private compile: Compiler,
   ) {}
-  async load(source: string, mode: boolean | StartView = false) {
+  async load(source: string, mode: boolean | StartView | { fitSurvey: true } = false) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     try {
-      const next = parseWorld(source)
-      const preserve = mode === true
+      let next = parseWorld(source)
+      const fit = typeof mode === 'object' && mode !== null && 'fitSurvey' in mode
+      const preserve = mode === true || fit
       // Resolve an explicit start before allocating a candidate. The trial
       // draw is the requested view, even when it is far from frame zero.
-      const view = typeof mode === 'boolean' ? undefined : resolveStart(next, mode)
+      const view = typeof mode === 'boolean' || fit ? undefined : resolveStart(next, mode)
       let stage = this.stage,
         compiled = this.committed
       let edit: StageEdit | undefined
@@ -115,6 +123,11 @@ export class Runtime {
           preserve && stage?.edit ? this.committed : undefined,
         )
         if (pending.signal.aborted) return false
+        // Only an explicit authoring request may rewrite stored cameras.
+        // Fit before creating or mutating renderer objects, so a rejected
+        // path leaves the previous document and stage untouched.
+        if (fit && this.committed)
+          next = fitSurveyViews(next, this.committed.data.terrain, data.terrain, data.rocks)
         compiled = { data, keys: geometryKeys(next) }
         if (preserve) edit = stage?.edit?.(next, data)
         if (!edit || !stage) {
@@ -148,6 +161,22 @@ export class Runtime {
           next.water?.level !== this.world?.water?.level)
           ? inspect(compiled.data.terrain, next.water?.level)
           : this.currentSurface
+      if (
+        manual &&
+        manual.clearance === undefined &&
+        surface?.piedmont &&
+        this.currentSurface?.piedmont &&
+        surface !== this.currentSurface
+      ) {
+        const pose = manual.pose()
+        const [x, y, z] = pose.eye
+        if (Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
+          const adjustment = surface.floor(x, z) + Math.max(0.2, y - this.currentSurface.floor(x, z)) - y
+          pose.eye[1] += adjustment
+          pose.target[1] += adjustment
+          manual = new FlyCamera(pose)
+        }
+      }
       if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {
         const path = next.terrain.elevation?.trail
         // An edited outcrop or drainage layer changes the floor. Rebind

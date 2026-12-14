@@ -90,7 +90,7 @@ export const worldSchema = z
           detailLine: z
             .strictObject({ from: location, to: location, radius: bounded(limits.lineRadius) })
             .optional(),
-          biome: z.enum(['grassland', 'sandstone']).optional(),
+          biome: z.enum(['grassland', 'sandstone', 'piedmont']).optional(),
           outcrops: z
             .array(
               z.strictObject({
@@ -120,6 +120,27 @@ export const worldSchema = z
           ridgeDetail: bounded(limits.ridgeDetail).optional(),
           incision: bounded(limits.incision).optional(),
           jointing: bounded(limits.jointing).optional(),
+          piedmont: z
+            .strictObject({
+              inset: z
+                .strictObject({
+                  center: location,
+                  span: n.min(128).max(32000),
+                  offset: n.min(-100).max(100),
+                })
+                .optional(),
+              deformation: bounded(limits.deformation),
+              gravelShare: bounded(limits.mineral),
+              erosion: bounded(limits.erosion),
+              runout: bounded(limits.runout),
+              pebbles: bounded(limits.pebbles),
+              basinLevel: bounded(limits.playaLevel),
+              earth: color,
+              contrast: bounded(limits.mineral),
+              varnish: bounded(limits.mineral),
+              cracks: bounded(limits.mineral),
+            })
+            .optional(),
           dunes: z
             .strictObject({
               height: bounded(limits.duneHeight),
@@ -274,12 +295,29 @@ export const worldSchema = z
       terrain?.dunes &&
       (terrain.dunes.transport || terrain.dunes.bankHeight != null) &&
       !desert &&
-      terrain.biome !== 'sandstone'
+      terrain.biome !== 'sandstone' &&
+      terrain.biome !== 'piedmont'
     )
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'elevation', 'dunes'],
         message: '바람에 의한 퇴적과 비산은 내륙 사막이나 사암 지형에서 설정하세요.',
+      })
+    if (
+      !!terrain?.piedmont !== (terrain?.biome === 'piedmont') ||
+      (terrain?.piedmont && (w.terrain.profile !== 'tundra' || !terrain.dunes?.transport))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'piedmont'],
+        message: '건조 산지는 piedmont 지표와 퇴적층, 바람에 의한 모래 이동 설정을 함께 지정하세요.',
+      })
+    const inset = terrain?.piedmont?.inset
+    if (inset && inset.center.some((v) => Math.abs(v) + inset.span / 2 > 16000))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'piedmont', 'inset'],
+        message: '정밀 표고 범위를 중앙 32 km 안에 두세요.',
       })
     if (desert && !terrain?.dunes)
       ctx.addIssue({

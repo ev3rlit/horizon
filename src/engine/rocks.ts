@@ -81,9 +81,27 @@ export function faceFields(mesh: Ground, face: Vec3, x: number, z: number) {
   const det = dx * ez - ex * dz
   const u = (px * ez - ex * pz) / det,
     v = (dx * pz - px * dz) / det
-  const sample = (values: Float32Array) => (1 - u - v) * values[a] + u * values[b] + v * values[c]
+  const sample = (values: Float32Array, stride = 1, lane = 0) =>
+    (1 - u - v) * values[a * stride + lane] +
+    u * values[b * stride + lane] +
+    v * values[c * stride + lane]
   return { sample }
 }
+export function substrateAt(mesh: Ground, x: number, z: number) {
+  if (!mesh.piedmont) return
+  const ids: Vec3 = [0, 0, 0]
+  surfaceAt(mesh, x, z, ids)
+  const { sample } = faceFields(mesh, ids, x, z)
+  const { weights, offsets } = mesh.piedmont
+  return {
+    rock: sample(weights, 4),
+    gravel: sample(weights, 4, 1),
+    sand: sample(weights, 4, 2),
+    earth: sample(weights, 4, 3),
+    offset: sample(offsets),
+  }
+}
+
 // Estimate a support plane from the footprint, not a single small face.
 // Follow the slope but cap the inclination at steep bedrock steps. A block
 // spanning a convex shoulder settles farther into the underlying sand.
@@ -123,8 +141,22 @@ export function scatter(world: World, terrain: Ground) {
       const x = field.center[0] + distance * Math.cos(phi)
       const z = field.center[1] + distance * Math.sin(phi)
       if (Math.max(Math.abs(x), Math.abs(z)) > 16000) continue
-      const y = surfaceAt(terrain, x, z)
-      const width = mix(field.size[0], field.size[1], r(2) ** 3.7)
+      const ids: Vec3 | undefined = terrain.piedmont ? [0, 0, 0] : undefined
+      const y = surfaceAt(terrain, x, z, ids)
+      let reach = 1
+      if (terrain.piedmont && ids) {
+        // Keep field IDs stable as the runout changes. A fan admits stones
+        // further down the size distribution than a sand or clay flat.
+        const { sample } = faceFields(terrain, ids, x, z)
+        const w = terrain.piedmont.weights
+        const bedrock = sample(w, 4),
+          gravel = sample(w, 4, 1),
+          sand = sample(w, 4, 2)
+        const load = 0.055 + 0.96 * gravel + 0.52 * bedrock + 0.2 * sand
+        if (r(9) >= load) continue
+        reach = Math.min(1, 0.35 + 0.79 * gravel + 0.83 * bedrock)
+      }
+      const width = mix(field.size[0], field.size[1], r(2) ** 3.7 * reach)
       if (trail) {
         const room = trail.width * 0.48 + width * 0.69
         if (trail.distance(x, z, room) < room) continue
@@ -136,20 +168,32 @@ export function scatter(world: World, terrain: Ground) {
           noise((3 * x) / scale, (3 * z) / scale, salt + 9) * 0.36
         if (grouping < 0.2 + 0.39 * r(7)) continue
       }
-      const height = width * (tundra ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
+      const height =
+        width *
+        (terrain.piedmont ? 0.29 + 0.62 * r(3) : tundra ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
       const bed =
-        world.terrain.elevation?.dunes?.transport && width >= 0.38
+        world.terrain.elevation?.dunes?.transport && (terrain.piedmont || width >= 0.38)
           ? seat(terrain, x, z, y, width, height)
           : undefined
       const level = bed
         ? y - height * (0.162 - 0.11 * r(8)) - bed.sink
         : y + height * (tundra ? 0.2 * r(8) - 0.17 : 0.08)
+      let yaw = r(5) * 2 * Math.PI
+      if (terrain.piedmont && bed && width > 0.8) {
+        // Large slabs collect across the fall line. Break up their
+        // alignment on shallow ground where there is no clear contour.
+        const [x, up, z] = bed.support
+        if (up < 0.995) {
+          const turn = Math.PI * 2
+          yaw = (Math.atan2(x, z) + Math.floor(r(5) * 2) * Math.PI + (r(10) - 0.5) * 1.25 + turn) % turn
+        }
+      }
       stones.push({
         ...(bed ? { support: bed.support } : {}),
         id: field.id + '/' + i,
         center: [x, level, z],
         scale: [width, height, width * (0.5 + 0.55 * r(4))],
-        yaw: r(5) * 2 * Math.PI,
+        yaw,
         tilt: (r(6) * 0.81 - 0.405) * (bed ? 0.31 : 1),
       })
     }

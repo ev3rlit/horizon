@@ -22,7 +22,7 @@ import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { localOcclusion } from './occlusion'
 
-export type SandInspection = false | 'wind' | 'bed'
+export type SandInspection = false | 'wind' | 'bed' | 'materials' | 'sediment' | 'relief'
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
 type Wake = ReturnType<typeof localOcclusion>['wake']
@@ -77,6 +77,7 @@ export function sandSurface(
   const grit = grainsAt(vec2(s.mul(1.06), t.mul(1.43)))
   const sunColor = color(world.environment.sun)
   let mask: V3 | undefined
+  let layers: T.Node<'vec4'> | undefined
   function ground(supply: Scalar, wear: Scalar, wake?: Wake) {
     const free = supply.mul(wear.mul(-0.96).add(1)).mul(erosion.mul(-0.8).add(1)).saturate()
     const tail = wake?.amount ?? float(0)
@@ -163,20 +164,54 @@ export function sandSurface(
     ground,
     grainsAt,
     deposition,
+    setSubstrate(weights: T.Node<'vec4'>) {
+      layers = weights
+    },
     display(lit: V3) {
       if (!mask) return lit
       // Neutral ground is dark. Cyan is actual accretion, orange is scour.
       const delta = vec3(0.026, 0.032, 0.043)
         .add(vec3(1, 0.17, 0.012).mul(erosion))
         .add(vec3(0.01, 0.66, 1).mul(accumulation))
-      return mix(lit, mix(mask, delta, inspect.sub(1).max(0)), inspect.min(1))
+      let view = mix(mask, delta, inspect.sub(1).saturate())
+      if (layers) {
+        // Final pixel weights including the height blend. This is distinct
+        // from the CPU survey's barycentric weights before surface detail.
+        const pigments = vec3(0.97, 0.069, 0.023)
+          .mul(layers.x)
+          .add(vec3(0.005, 0.67, 0.85).mul(layers.y))
+          .add(vec3(1, 0.64, 0.012).mul(layers.z))
+          .add(vec3(0.46, 0.038, 0.89).mul(layers.w))
+        const amount = attribute('sedimentChange', 'float')
+        const flow = vec3(0.019, 0.024, 0.035)
+          .add(vec3(1, 0.17, 0.012).mul(smoothstep(0, 1.7, amount.negate())))
+          .add(vec3(0.01, 0.66, 1).mul(smoothstep(0, 1.7, amount)))
+        const diffuse = dot(normalWorld, sun).saturate()
+        const clay = vec3(0.64, 0.64, 0.64).mul(
+          diffuse.mul(0.84).add(normalWorld.y.mul(0.115)).add(0.062),
+        )
+        view = mix(view, mix(pigments, flow, inspect.sub(3).saturate()), inspect.sub(2).saturate())
+        view = mix(view, clay, inspect.sub(4).saturate())
+      }
+      return mix(lit, view, inspect.min(1))
     },
     update(frame: Frame, diagnostic: SandInspection) {
       const controls = frame.transport!
       k.value = (2 * Math.PI) / controls.rippleSpacing
       strength.value = controls.rippleStrength
       deposition.value = controls.deposition
-      inspect.value = diagnostic === 'bed' ? 2 : diagnostic ? 1 : 0
+      inspect.value =
+        diagnostic === 'relief'
+          ? 5
+          : diagnostic === 'sediment'
+            ? 4
+            : diagnostic === 'materials'
+              ? 3
+              : diagnostic === 'bed'
+                ? 2
+                : diagnostic
+                  ? 1
+                  : 0
     },
   }
 }

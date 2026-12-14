@@ -9,7 +9,7 @@ import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { reversedWaterProjection } from './oblique'
-import { contactMap } from './contact'
+import { contactMap, rockLayer, rangeLayer } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
 import { checkPrograms } from './validation'
@@ -196,6 +196,16 @@ export class ThreeRenderer implements Renderer {
     light.shadow.camera.updateProjectionMatrix()
     light.shadow.bias = -0.00015
     light.shadow.normalBias = 3
+    if (world.terrain.elevation?.piedmont) {
+      camera.layers.enable(rockLayer)
+      // A layer-0-only shadow camera inherits the view mask. Use an
+      // explicit range layer so the moving stone window stays out of it.
+      light.shadow.camera.layers.enable(rangeLayer)
+      // 4.1 m per shadow texel. Cover the bilinear kernel at grazing
+      // incidence so that a level salt flat cannot shadow itself.
+      light.shadow.normalBias = 6.6
+      light.shadow.radius = 0.48
+    }
     light.shadow.autoUpdate = false
     const noise = new T.DataTexture(data.noise, 512, 512)
     noise.wrapS = noise.wrapT = T.RepeatWrapping
@@ -208,14 +218,23 @@ export class ThreeRenderer implements Renderer {
     const factory = this.candidate ?? this.lastGood
     this.candidate = undefined
     const contact =
-      world.rocks?.length && light.castShadow && world.render.passes?.contactShadows !== false
-        ? contactMap()
+      (world.rocks?.length || world.terrain.elevation?.piedmont) &&
+      light.castShadow &&
+      world.render.passes?.contactShadows !== false
+        ? contactMap(world.terrain.elevation?.piedmont ? 'gravel' : 'rocks')
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
+    // Static blocks above the sub-metre batch cast shadows well past the
+    // gravel patch. Moving centimetre-scale stones never invalidate this map.
+    const blocks =
+      contact && world.terrain.elevation?.piedmont && world.rocks?.length
+        ? contactMap('boulders')
+        : undefined
+    if (blocks) scene.add(blocks.light, blocks.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
     try {
-      materials = factory(world, noise, light, contact?.light)
+      materials = factory(world, noise, light, contact?.light, blocks?.light)
       materials.setContacts?.(data)
       const drain = this.drainSoftwareQueue
       const beforeTerrain: T.Mesh['onBeforeRender'] | undefined = drain
@@ -228,6 +247,7 @@ export class ThreeRenderer implements Renderer {
     } catch (e) {
       light.dispose()
       contact?.light.dispose()
+      blocks?.light.dispose()
       noise.dispose()
       throw e
     }
@@ -265,6 +285,7 @@ export class ThreeRenderer implements Renderer {
     glow.updateBeforeType = 'render'
     const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
     const direction = new T.Vector3()
+    let inspecting = false
     let ready = materials.ready
     if (import.meta.hot && this.lastGood !== factory) {
       ready = Promise.resolve(ready).then(() => checkPrograms(this.gpu, scene, camera))
@@ -297,6 +318,7 @@ export class ThreeRenderer implements Renderer {
         const invalidate = () => {
           light.shadow.needsUpdate = true
           if (contact) contact.light.shadow.needsUpdate = true
+          if (blocks) blocks.light.shadow.needsUpdate = true
         }
         if (data.noise !== updated.noise) replaceNoise(updated)
         invalidate()
@@ -347,6 +369,20 @@ export class ThreeRenderer implements Renderer {
           !this.sandInspection && !!frame.transport?.saltation && Math.abs(frame.environment.wind) > 3,
           eye,
         )
+        if (world.terrain.elevation?.piedmont) {
+          const hidden =
+            this.sandInspection === 'materials' ||
+            this.sandInspection === 'sediment' ||
+            this.sandInspection === 'relief'
+          const stonesChanged = parts.minerals(eye, hidden)
+          if (contact && (stonesChanged || inspecting !== hidden))
+            contact.light.shadow.needsUpdate = true
+          if (inspecting !== hidden) {
+            light.shadow.needsUpdate = true
+            if (blocks) blocks.light.shadow.needsUpdate = true
+          }
+          inspecting = hidden
+        }
         parts.vegetation(camera, this.gpu.domElement.height)
         dome.position.copy(camera.position)
         const changed =
@@ -358,6 +394,7 @@ export class ThreeRenderer implements Renderer {
           light.shadow.needsUpdate = true
         }
         contact?.align(eye, direction, changed || moved, origin)
+        blocks?.align(eye, direction, changed || moved, origin)
         materials.update(frame, origin, this.sandInspection)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
@@ -393,6 +430,7 @@ export class ThreeRenderer implements Renderer {
         materials.dispose()
         light.dispose()
         contact?.light.dispose()
+        blocks?.light.dispose()
         noise.dispose()
         scene.clear()
       },

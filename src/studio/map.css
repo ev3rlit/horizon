@@ -299,3 +299,8 @@
 .outcrop-tool p {
   margin-bottom: 8px;
 }
+.mineral-probe {
+  gap: 10px;
+  color: #d6dedb;
+  margin-top: -3px;
+}

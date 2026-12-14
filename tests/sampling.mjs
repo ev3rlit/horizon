@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import {
-  parseWorld,
-  terrainMesh,
-  hash,
-  heightAt,
-  surfaceAt,
-  decodeElevation,
-  surveyCamera,
-} from 'astra-engine/core'
+import { parseWorld, terrainMesh, hash, heightSampler, surfaceAt, surveyCamera } from 'astra-engine/core'
+import { readSurvey } from '../examples/compile.mjs'
 import os from 'node:os'
 const worlds =
   process.argv.length > 2
@@ -39,7 +32,8 @@ function stats(error) {
 for (const file of worlds) {
   const world = parseWorld(await readFile(file, 'utf8'))
   const { id, focus: [cx, cz] = [0, 0] } = world.terrain.elevation
-  const grid = await decodeElevation(id, await readFile('worlds/relief/' + id + '.r16.gz'))
+  const grid = await readSurvey(world.terrain.elevation)
+  const sample = heightSampler(world, grid)
   // Uniform by area in each annulus. No extrapolation outside the relief.
   const locations = radius.map(([a, b]) =>
     Array.from({ length: samples }, (_, i) => {
@@ -48,7 +42,7 @@ for (const file of worlds) {
       const x = cx + distance * Math.cos(phase),
         z = cz + distance * Math.sin(phase)
       if (Math.max(Math.abs(x), Math.abs(z)) > 16000) return
-      const y = heightAt(world, x, z, 0.125, grid)
+      const y = sample(x, z, 0.125)
       return { x, z, y }
     }).filter(Boolean),
   )

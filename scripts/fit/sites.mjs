@@ -3,7 +3,6 @@
 import {
   cameraAt,
   clamp,
-  decodeElevation,
   heightSampler,
   limits,
   lineFromTrack,
@@ -15,7 +14,7 @@ import {
   terrainMesh,
   terrainProbe,
 } from 'astra-engine/core'
-import { readFile } from 'node:fs/promises'
+import { readSurvey } from '../../examples/compile.mjs'
 import { createHash } from 'node:crypto'
 import { camera, terrainRay } from '../motion/geometry.mjs'
 
@@ -47,8 +46,7 @@ export async function highland(world) {
   const field = world.terrain.elevation
   if (field?.sampling !== 'adaptive' || !/^[a-z0-9-]+$/.test(field.id))
     throw Error('적응형 표고 지형을 선택하세요.')
-  const url = new URL('../../worlds/relief/' + field.id + '.r16.gz', import.meta.url)
-  return decodeElevation(field.id, await readFile(url))
+  return readSurvey(field)
 }
 // The view and the horizontal test points are independent of the candidate.
 // Only the height changes. Exclude submerged points in the sampling mesh and

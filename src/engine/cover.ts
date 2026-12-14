@@ -2,7 +2,7 @@ import type { Ground } from './adaptive.js'
 import type { World } from './world.js'
 import { hash, noise } from './terrain.js'
 import { smooth } from './time.js'
-import { surfaceAt } from './rocks.js'
+import { surfaceAt, faceFields } from './rocks.js'
 import { trailField } from './trail.js'
 
 // The eye can stand anywhere within one tile. A centred 7x7 neighbourhood
@@ -40,18 +40,6 @@ export function groundCover(world: World, mesh: Ground, anticipate = false) {
   const salt = world.seed ^ 0xd410ade5
   const count = samplesAcross(density)
   const threshold = (density * step * step) / (count * count)
-  const size = count * count * coverStride
-  const empty = (): Patch => ({
-    x: Infinity,
-    z: Infinity,
-    used: 0,
-    data: new Float32Array(size),
-  })
-  const tiles = Array.from({ length: side * side }, empty)
-  // Two leading strips and the new diagonal corner. Sparse fields cost
-  // less to rebuild on a crossing than to keep a second cache.
-  const spare = Array.from({ length: anticipate && count >= 12 ? side * 2 + 1 : 0 }, empty)
-  const values = new Float32Array(size * tiles.length)
   const face: [number, number, number] = [0, 0, 0]
   const p = mesh.positions
   function build(tile: Patch, x: number, z: number) {
@@ -111,6 +99,96 @@ export function groundCover(world: World, mesh: Ground, anticipate = false) {
       }
     tile.used = k
   }
+  return coverTiles(count, anticipate, build)
+}
+
+// A separate candidate lattice for centimetre-scale gravel. A density
+// edit changes a rejection threshold, never the coordinates of survivors.
+// Rows contain x, bed, z, diameter, normal x/y and z/y, yaw and aspect.
+export function pebbleCover(world: World, mesh: Ground, anticipate = false) {
+  const density = world.terrain.elevation?.piedmont?.pebbles ?? 0
+  if (!density || !mesh.piedmont) return
+  const { weights } = mesh.piedmont
+  const count = 20
+  const path = world.terrain.elevation?.trail
+  const trail = path && trailField(path)
+  const seed = world.seed ^ 0x1805e3f7
+  const face: [number, number, number] = [0, 0, 0]
+  const p = mesh.positions
+  function build(tile: Patch, x: number, z: number) {
+    tile.x = x
+    tile.z = z
+    tile.used = 0
+    if (x * step < -16000 || (x + 1) * step > 16000 || z * step < -16000 || (z + 1) * step > 16000)
+      return
+    const out = tile.data
+    let k = 0
+    for (let j = z * count; j < (z + 1) * count; j++)
+      for (let i = x * count; i < (x + 1) * count; i++) {
+        const draw = hash(i, j, seed)
+        if (draw >= density / 25) continue
+        const u = Math.fround(((i + hash(i, j, seed + 1)) * step) / count)
+        const v = Math.fround(((j + hash(i, j, seed + 2)) * step) / count)
+        const vein = noise(u * 0.27 + v * 0.39, v * 0.96, seed + 3)
+        const cluster = noise(u * 1.95, v * 2.21, seed + 4)
+        const probability = (density / 25) * smooth(0.155, 0.555, vein * 0.69 + cluster * 0.31)
+        if (draw >= probability) continue
+        if (trail && trail.distance(u, v, trail.width) < trail.width * 0.48) continue
+        const y = surfaceAt(mesh, u, v, face)
+        if (y <= (world.water?.level ?? -Infinity)) continue
+        const { sample } = faceFields(mesh, face, u, v)
+        const gravel = sample(weights, 4, 1)
+        const retention =
+          0.009 + 0.99 * gravel + 0.09 * sample(weights, 4, 2) + 0.16 * sample(weights, 4)
+        if (draw >= probability * retention) continue
+        const a = face[0] * 3,
+          b = face[1] * 3,
+          c = face[2] * 3
+        const dx = p[b] - p[a],
+          dy = p[b + 1] - p[a + 1],
+          dz = p[b + 2] - p[a + 2]
+        const ex = p[c] - p[a],
+          ey = p[c + 1] - p[a + 1],
+          ez = p[c + 2] - p[a + 2]
+        const ny = dz * ex - dx * ez
+        const sx = (dy * ez - dz * ey) / ny,
+          sz = (dx * ey - dy * ex) / ny
+        if (sx * sx + sz * sz > 0.49) continue
+        // A surface with more clasts need not have larger clasts.
+        // Vary the upper tail by patch, independently of the coverage.
+        const bed = noise(u / 13 + v / 23, v / 8, seed + 8)
+        const size = 0.027 + hash(i, j, seed + 5) ** 2.32 * (0.075 + 0.062 * bed)
+        out[k++] = u
+        out[k++] = y
+        out[k++] = v
+        out[k++] = size
+        out[k++] = sx
+        out[k++] = sz
+        out[k++] = hash(i, j, seed + 6) * 2 * Math.PI
+        out[k++] = hash(i, j, seed + 7)
+      }
+    tile.used = k
+  }
+  return coverTiles(count, anticipate, build)
+}
+
+function coverTiles(
+  count: number,
+  anticipate: boolean,
+  build: (tile: Patch, x: number, z: number) => void,
+) {
+  const size = count * count * coverStride
+  const empty = (): Patch => ({
+    x: Infinity,
+    z: Infinity,
+    used: 0,
+    data: new Float32Array(size),
+  })
+  const tiles = Array.from({ length: side * side }, empty)
+  // Two leading strips and the new diagonal corner. Sparse fields cost
+  // less to rebuild on a crossing than to keep a second cache.
+  const spare = Array.from({ length: anticipate && count >= 12 ? side * 2 + 1 : 0 }, empty)
+  const values = new Float32Array(size * tiles.length)
   let cx = NaN,
     cz = NaN,
     used = 0,
@@ -176,7 +254,7 @@ export function groundCover(world: World, mesh: Ground, anticipate = false) {
       return size * spare.length * Float32Array.BYTES_PER_ELEMENT
     },
     update(x: number, z: number) {
-      if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('풀밭 좌표를 확인하세요.')
+      if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('지표 좌표를 확인하세요.')
       // Avoid looping on huge camera coordinates. Outside the survey the
       // same empty row suffices, even after a long free-camera flight.
       const bound = 16000 / step + rim + 1

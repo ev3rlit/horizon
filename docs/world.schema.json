@@ -144,7 +144,8 @@
               "type": "string",
               "enum": [
                 "grassland",
-                "sandstone"
+                "sandstone",
+                "piedmont"
               ]
             },
             "outcrops": {
@@ -311,6 +312,112 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1.5
+            },
+            "piedmont": {
+              "type": "object",
+              "properties": {
+                "inset": {
+                  "type": "object",
+                  "properties": {
+                    "center": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -14500,
+                          "maximum": 14500
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -14500,
+                          "maximum": 14500
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "span": {
+                      "type": "number",
+                      "minimum": 128,
+                      "maximum": 32000
+                    },
+                    "offset": {
+                      "type": "number",
+                      "minimum": -100,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "center",
+                    "span",
+                    "offset"
+                  ],
+                  "additionalProperties": false
+                },
+                "deformation": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "gravelShare": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "erosion": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "runout": {
+                  "type": "number",
+                  "minimum": 40,
+                  "maximum": 1800
+                },
+                "pebbles": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 25
+                },
+                "basinLevel": {
+                  "type": "number",
+                  "minimum": -50000,
+                  "maximum": 50000
+                },
+                "earth": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$"
+                },
+                "contrast": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "varnish": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cracks": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "deformation",
+                "gravelShare",
+                "erosion",
+                "runout",
+                "pebbles",
+                "basinLevel",
+                "earth",
+                "contrast",
+                "varnish",
+                "cracks"
+              ],
+              "additionalProperties": false
             },
             "dunes": {
               "type": "object",

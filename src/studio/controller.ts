@@ -12,6 +12,7 @@ import { type Draft, rebaseDraft } from './drafts'
 
 interface LoadOptions {
   view?: StartView
+  fitSurvey?: boolean
   preserve?: boolean
   override?: string
   imported?: string
@@ -327,6 +328,33 @@ export class Studio extends Viewport {
       this.toast(direction === 'undo' ? '실행 취소' : '다시 실행')
     }
   }
+  async mountain(mode: 'next' | 'survey') {
+    if (!(await this.flush()) || this.loading) return
+    const before = this.engine.world
+    if (!before?.terrain.elevation?.piedmont) return
+    const next = structuredClone(before)
+    const e = next.terrain.elevation!
+    if (mode === 'next') next.seed = (next.seed + 1) >>> 0
+    else {
+      e.piedmont!.deformation = e.piedmont!.erosion = e.incision = e.dunes!.height = 0
+      e.ridgeDetail = 1
+      next.terrain.relief = 1600
+    }
+    const override = JSON.stringify(next)
+    if (override === JSON.stringify(before)) return
+    if (
+      await this.load(this.active, {
+        preserve: true,
+        fitSurvey: true,
+        override,
+        message:
+          mode === 'next' ? '시드 ' + next.seed + ' · 촬영 높이 맞춤' : '실측 기복 · 촬영 높이 맞춤',
+      })
+    ) {
+      this.history.remember(before)
+      this.refresh()
+    }
+  }
   setQuality(mode: Parameters<typeof quality>[1]) {
     this.change((w) => {
       w.render = quality(w, mode).render
@@ -425,7 +453,10 @@ export class Studio extends Viewport {
       }
       let loaded: boolean
       try {
-        loaded = await this.engine.load(source, options.view ?? preserve)
+        loaded = await this.engine.load(
+          source,
+          options.fitSurvey ? { fitSurvey: true } : (options.view ?? preserve),
+        )
       } catch (error) {
         if (!draft || previousId === id || imported !== undefined || version !== this.pending)
           throw error
@@ -453,7 +484,9 @@ export class Studio extends Viewport {
           this.renderer.sandInspection &&
           (id !== previousId ||
             !this.document?.terrain.elevation?.dunes?.transport ||
-            (this.renderer.sandInspection === 'bed' && !this.engine.terrain?.sand))
+            (this.renderer.sandInspection === 'bed' && !this.engine.terrain?.sand) ||
+            (['materials', 'sediment', 'relief'].includes(this.renderer.sandInspection) &&
+              !this.engine.terrain?.piedmont))
         ) {
           this.renderer.sandInspection = false
           this.invalidate()

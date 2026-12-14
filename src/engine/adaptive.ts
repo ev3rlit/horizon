@@ -1,4 +1,13 @@
-import { lineDetail, siteDetail, slopeDistance, skylineDistance, type Sample } from './detail.js'
+import type { reliefDetail } from './landform.js'
+import type { Piedmont } from './piedmont.js'
+import {
+  lineDetail,
+  siteDetail,
+  reliefCost,
+  slopeDistance,
+  skylineDistance,
+  type Sample,
+} from './detail.js'
 import { trailField } from './trail.js'
 import { outcropPitch } from './outcrop.js'
 import type { World } from './world.js'
@@ -18,6 +27,8 @@ export interface TerrainMesh extends TerrainSurface {
   surround?: TerrainSurface
   // Interleaved world-space seeds for windblown sand. No per-frame allocations.
   crests?: Float32Array
+  piedmont?: Piedmont
+  reliefDetail?: ReturnType<typeof reliefDetail>
   sandBudget?: { offsets: Float32Array; removed: number; deposited: number }
   sandBed?: { samples: Uint8Array; base: number; scale: number }
   // Preorder binary triangle forest. At each branch the left child follows
@@ -25,7 +36,7 @@ export interface TerrainMesh extends TerrainSurface {
   branches?: Int32Array
 }
 export type Ground = Pick<TerrainMesh, 'positions'> &
-  Partial<Pick<TerrainMesh, 'branches' | 'indices' | 'windShadow'>>
+  Partial<Pick<TerrainMesh, 'branches' | 'indices' | 'windShadow' | 'piedmont'>>
 
 // Regular triangle bintree (RTIN) with view-independent density. Split
 // when edge L > pitch(midpoint). Both faces sharing that edge agree. A
@@ -40,9 +51,15 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   const walkway = path && trailField(path)
   const distances = slopeDistance(grid)
   const skyline = world.terrain.elevation!.skyline ? skylineDistance(grid, cx, cz) : undefined
-  const erg = world.terrain.profile === 'desert' && !!world.terrain.elevation!.dunes?.transport
-  const crags = !!world.terrain.elevation!.jointing
+  const mountain = !!world.terrain.elevation!.piedmont
+  const bend = mountain ? reliefCost(grid) : undefined
+  const erg =
+    mountain || (world.terrain.profile === 'desert' && !!world.terrain.elevation!.dunes?.transport)
+  const crags = !!world.terrain.elevation!.jointing || mountain
   const formations = outcropPitch(world.terrain.elevation!.outcrops)
+  const closePitch = mountain ? 0.22 : erg ? 0.135 : 0.72
+  const closeSlope = mountain ? 0.04 : erg ? 0.023 : 0.027
+  const reach = mountain ? 4100 : crags ? 3000 : 4650
   let scale = 576 / cells
   const requested = cells * cells * 2
   let tris = 0
@@ -51,17 +68,21 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     // A low camera looking along a divide sees both facets of every
     // coarse triangle. Spend more of the same budget within the first
     // few metres of the fixed survey point, before distant slope detail.
-    const near = (erg ? 0.135 : 0.72) * scale + Math.min(0.235, (erg ? 0.023 : 0.027) * scale) * r
+    const near = closePitch * scale + Math.min(0.235, closeSlope * scale) * r
     const far =
-      Math.min(0.24, (skyline ? 0.035 : crags ? 0.025 : 0.014) * scale) *
-      Math.max(0, r - (crags ? 3000 : 4650))
+      Math.min(0.24, (skyline ? 0.035 : crags ? 0.025 : 0.014) * scale) * Math.max(0, r - reach)
     const steep = (crags ? 4.6 : 7.4) * scale + Math.min(0.15, (crags ? 0.0052 : 0.008) * scale) * r
     const raw = (steep >= near ? near : Math.min(near, steep + 0.114 * distances(x, z))) + far
     // Bound this ramp's gradient by 0.42 sqrt(2) + 0.15 < 0.75.
     // Reduce tessellation behind the crests to fund their finer edges.
-    const primary = skyline
+    const silhouette = skyline
       ? Math.min(raw, 2.5 * scale + Math.min(0.15, 0.002 * scale) * r + 0.42 * skyline(x, z))
       : raw
+    // Spend part of the near-field budget on divides and gullies behind
+    // the first skyline. The gradient stays below .15+.28*sqrt(2)+.24.
+    const primary = bend
+      ? Math.min(silhouette, 3.75 * scale + Math.min(0.15, 0.0019 * scale) * r + bend(x, z) + far)
+      : silhouette
     const local = detail ? detail(x, z, primary) : primary
     const lined = line ? Math.min(local, line(x, z, scale)) : local
     const linear = formations ? formations(x, z, scale, lined) : lined
@@ -143,7 +164,9 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
     const pitch = skyline
       ? Math.min(spacing, Math.max(3.5, spacing * 0.42) + skyline(x, z) * 0.083)
       : spacing
-    vertices[3 * k + 1] = sample(x, z, pitch)
+    // The inset already averages over its 4 m source cells. A second
+    // full-footprint low pass here rounds off small, well-sampled summits.
+    vertices[3 * k + 1] = sample(x, z, mountain ? pitch * 0.43 : pitch)
     vertices[3 * k + 2] = z
     ids.set(key, k)
     return k

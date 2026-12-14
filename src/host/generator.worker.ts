@@ -7,14 +7,20 @@ const maps = import.meta.glob<string>('../../worlds/relief/**/*.r16.gz', {
   query: '?url&inline',
   import: 'default',
 })
-async function elevation(id: string, wide = false) {
-  const load = maps['../../worlds/relief/' + (wide ? 'surround/' : '') + id + '.r16.gz']
+async function packed(id: string, folder = '') {
+  const load = maps['../../worlds/relief/' + folder + id + '.r16.gz']
   if (!load) throw new Error('설치되지 않은 표고 자료 · ' + id)
   const url = await load()
   const start = url.indexOf(';base64,')
   if (start < 0) throw new Error('표고 자료 인코딩을 확인하세요.')
-  const bytes = Uint8Array.from(atob(url.slice(start + 8)), (c) => c.charCodeAt(0))
-  return decodeElevation(wide ? id + '-surround' : id, bytes)
+  const data = atob(url.slice(start + 8))
+  const bytes = new Uint8Array(data.length)
+  for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i)
+  return bytes
+}
+async function elevation(id: string, detail: boolean) {
+  const [bytes, inset] = await Promise.all([packed(id), detail ? packed(id, 'detail/') : undefined])
+  return decodeElevation(id, bytes, inset)
 }
 self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
   try {
@@ -22,8 +28,12 @@ self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
     const [grid, surround] =
       request && data.changes.terrain
         ? await Promise.all([
-            elevation(request.id),
-            request.surround ? elevation(request.id, true) : undefined,
+            elevation(request.id, !!request.piedmont?.inset),
+            request.surround
+              ? packed(request.id, 'surround/').then((bytes) =>
+                  decodeElevation(request.id + '-surround', bytes),
+                )
+              : undefined,
           ])
         : []
     const output = generateParts(data, data.world.render.terrainCells, grid, surround)
@@ -36,6 +46,14 @@ self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
         output.terrain.indices.buffer as ArrayBuffer,
       )
     if (output.terrain?.shelter) transfer.push(output.terrain.shelter.buffer as ArrayBuffer)
+    if (output.terrain?.piedmont) {
+      const { weights, offsets } = output.terrain.piedmont
+      transfer.push(weights.buffer as ArrayBuffer, offsets.buffer as ArrayBuffer)
+    }
+    if (output.terrain?.reliefDetail) {
+      const { uv, texels } = output.terrain.reliefDetail
+      transfer.push(uv.buffer as ArrayBuffer, texels.buffer as ArrayBuffer)
+    }
     if (output.terrain?.sandBudget)
       transfer.push(output.terrain.sandBudget.offsets.buffer as ArrayBuffer)
     if (output.terrain?.sandBed) transfer.push(output.terrain.sandBed.samples.buffer as ArrayBuffer)

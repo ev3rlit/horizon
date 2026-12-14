@@ -108,6 +108,9 @@ try {
   await page.keyboard.press('n')
   await ready('Namib Sand Sea')
   await page.screenshot({ path: output + '/namib.png' })
+  await page.keyboard.press('0')
+  await ready(JSON.parse(await readFile('worlds/09-black-mountains.json', 'utf8')).name)
+  await page.screenshot({ path: output + '/black-mountains.png' })
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
     await page.evaluate(
@@ -146,7 +149,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, nine worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, ten worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()

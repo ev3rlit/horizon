@@ -9,7 +9,7 @@ import { sward } from './sward'
 // visible prefix separately from the deterministic, tile-bound CPU cache.
 export function grassWindow(world: World, surface: Ground, material: T.Material) {
   const field = groundCover(world, surface, true)!
-  const shape = sward(world.terrain.elevation?.biome === 'sandstone')
+  const shape = sward(world.terrain.elevation?.biome !== 'grassland')
   const patch = new T.InstancedBufferGeometry()
   patch.index = shape.index
   for (const [key, attribute] of Object.entries(shape.attributes)) patch.setAttribute(key, attribute)

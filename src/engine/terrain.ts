@@ -1,3 +1,5 @@
+import { classify, deposit } from './piedmont.js'
+import { prepareSurvey, reliefDetail, type Survey } from './landform.js'
 import { redistributeSand } from './redistribute.js'
 import { crestSources, refineWindShadow, sandBed } from './sand.js'
 import { jointRelief } from './joints.js'
@@ -32,6 +34,12 @@ export function noise(x: number, z: number, seed: number, mask = -1) {
 // Compile once per survey or mesh build. Sample the undeformed terrain
 // for the path profile independently of the export resolution and LOD.
 export function heightSampler(world: World, elevation?: ElevationGrid) {
+  return sampler(
+    world,
+    elevation && world.terrain.elevation?.piedmont ? prepareSurvey(world, elevation, hash) : elevation,
+  )
+}
+function sampler(world: World, elevation?: Survey) {
   if (world.terrain.elevation) {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
@@ -85,7 +93,9 @@ function proceduralHeight(world: World, x: number, z: number, spacing: number) {
 }
 
 // Continuous change in cell size concentrates vertices around the survey area.
-export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid): TerrainMesh {
+export function terrainMesh(world: World, cells = 384, source?: ElevationGrid): TerrainMesh {
+  const elevation =
+    source && world.terrain.elevation?.piedmont ? prepareSurvey(world, source, hash) : source
   const terrain = buildMesh(world, cells, elevation)
   if (
     (world.terrain.snowDrift !== undefined ||
@@ -95,6 +105,10 @@ export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid
   )
     terrain.shelter = vertexShelter(elevation, terrain.positions)
   const site = world.terrain.elevation
+  if (site?.piedmont && elevation && source) {
+    deposit(terrain, world, elevation, site.piedmont)
+    terrain.reliefDetail = reliefDetail(world, source, terrain.positions, hash)
+  }
   if (site?.dunes?.bankHeight !== undefined) terrain.sandBudget = redistributeSand(terrain, site)
   if (world.terrain.weathering !== undefined && elevation)
     terrain.runoff = vertexRunoff(elevation, terrain.positions)
@@ -107,15 +121,17 @@ export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid
       site.grade,
     )
     if (site.dunes.transport) {
-      if (site.biome === 'sandstone') terrain.sandBed = sandBed(terrain, site.focus ?? [0, 0])
       refineWindShadow(terrain, site, terrain.windShadow)
+      if (terrain.piedmont) classify(terrain, world, noise)
+      if (site.biome === 'sandstone' || terrain.piedmont)
+        terrain.sandBed = sandBed(terrain, site.focus ?? [0, 0])
       terrain.crests = crestSources(terrain, site, world.seed)
     }
   }
   return terrain
 }
-function buildMesh(world: World, cells: number, elevation?: ElevationGrid): TerrainMesh {
-  const sample = heightSampler(world, elevation)
+function buildMesh(world: World, cells: number, elevation?: Survey): TerrainMesh {
+  const sample = sampler(world, elevation)
   if (world.terrain.elevation?.sampling === 'adaptive') {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
@@ -189,7 +205,7 @@ function highland(
   x: number,
   z: number,
   spacing: number,
-  grid: ElevationGrid,
+  grid: Survey,
   trail?: ReturnType<typeof trailField>,
   lift?: ReturnType<typeof outcropRelief>,
 ) {
@@ -205,13 +221,7 @@ function highland(
     jointing = 0,
   } = terrain.elevation!
   const scale = terrain.relief / 1600
-  const wavelength = Math.max(10, terrain.frequency)
-  const u = x / wavelength,
-    v = z / wavelength
-  const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
-  const w = f(u * 0.92, v * 0.92, 3)
-  const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
-  const sourceHeight = readElevation(grid, x, z)
+  const sourceHeight = grid.sample ? grid.sample(x, z, spacing) : readElevation(grid, x, z)
   const y = (sourceHeight - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
   const upland = smooth(4, 76, y)
   const wear = trail?.wear(x, z, spacing) ?? 0
@@ -220,6 +230,15 @@ function highland(
     const y = lift ? base + lift(x, z, spacing) : base
     return trail ? trail.shape(x, z, spacing, y) - rut : y
   }
+  // Surveyed fans and tributaries already carry coherent relief. The
+  // generic sandstone ridges and valley functions would stamp over it.
+  if (terrain.elevation!.piedmont) return ground(y)
+  const wavelength = Math.max(10, terrain.frequency)
+  const u = x / wavelength,
+    v = z / wavelength
+  const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
+  const w = f(u * 0.92, v * 0.92, 3)
+  const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
   const inland = biome === 'sandstone'
   // Geometric cuts are bounded in metres, band limited and taper to zero
   // before reaching flat shorelines or distant, under-resolved triangles.

@@ -1,5 +1,7 @@
 import { plumeRadius } from '../engine/sand'
 import { plumeMesh, plumeFadeEnd } from './sand-plumes'
+import { rangeLayer, boulderLayer } from './contact'
+import { pebbleWindow } from './pebbles'
 import { grassWindow } from './cover'
 import { partition } from './partition'
 import { stems, leafBatch, type LeafBatch } from './foliage'
@@ -16,6 +18,7 @@ type Parts = {
   plumes?: T.Mesh
   plants: LeafBatch[]
   cover?: ReturnType<typeof grassWindow>
+  pebbles?: ReturnType<typeof pebbleWindow>
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
 }
@@ -77,9 +80,10 @@ export function geometry(
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
     signal: materials.signal(),
-    stone: rocks.length ? materials.stone() : undefined,
+    stone: rocks.length || world.terrain.elevation?.piedmont ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
+  if (world.terrain.elevation?.piedmont && finishes.stone) finishes.stone.shadowSide = T.BackSide
   function ground(terrain: Geometry['terrain']) {
     const { positions, indices, shelter, runoff, windShadow } = terrain.surround ?? terrain
     const g = new T.BufferGeometry()
@@ -87,6 +91,22 @@ export function geometry(
     if (shelter) g.setAttribute('shelter', new T.BufferAttribute(shelter, 1))
     if (runoff) g.setAttribute('runoff', new T.BufferAttribute(runoff, 1))
     if (windShadow) g.setAttribute('windShadow', new T.BufferAttribute(windShadow, 1))
+    if (terrain.piedmont) {
+      const { weights, offsets } = terrain.piedmont
+      const count = positions.length / 3
+      // The outer ring has no sediment survey. Zero coverage requests
+      // an analytic slope fallback, blended at the stitched interface.
+      const extend = (field: Float32Array, size: number) => {
+        if (field.length === size * count) return field
+        const padded = new Float32Array(size * count)
+        padded.set(field)
+        return padded
+      }
+      g.setAttribute('substrate', new T.BufferAttribute(extend(weights, 4), 4))
+      g.setAttribute('sedimentChange', new T.BufferAttribute(extend(offsets, 1), 1))
+      if (terrain.reliefDetail)
+        g.setAttribute('surveyUV', new T.BufferAttribute(extend(terrain.reliefDetail.uv, 2), 2))
+    }
     if (terrain.sandBudget) {
       const { offsets } = terrain.sandBudget
       const field = terrain.surround ? new Float32Array(positions.length / 3) : offsets
@@ -98,6 +118,7 @@ export function geometry(
     const land = new T.Mesh(g, finishes.land)
     if (beforeTerrain) land.onBeforeRender = beforeTerrain
     land.position.copy(origin).negate()
+    if (terrain.piedmont) land.layers.enable(rangeLayer)
     land.castShadow = land.receiveShadow = true
     return land
   }
@@ -132,9 +153,11 @@ export function geometry(
       groups[variant].push(stone)
     }
     return groups.flatMap((rows, i) =>
-      partition(rows, stoneLimit).map((group) =>
-        batch(rockBatch(group, finishes.stone!, rocks[i]), group),
-      ),
+      partition(rows, stoneLimit).map((group) => {
+        const mesh = rockBatch(group, finishes.stone!, rocks[i])
+        if (world.terrain.elevation?.piedmont && i > 0) mesh.layers.enable(boulderLayer)
+        return batch(mesh, group)
+      }),
     )
   }
   function plantGroups(data: Geometry['plants']) {
@@ -152,12 +175,14 @@ export function geometry(
       parts.land,
       ...(parts.plumes ? [parts.plumes] : []),
       ...parts.rocks,
+      ...(parts.pebbles ? [parts.pebbles.mesh] : []),
       ...parts.structures,
       ...parts.plants,
       ...(parts.cover ? [parts.cover.mesh] : []),
     ]
   }
   function release(parts: Parts, keep?: Parts) {
+    if (parts.pebbles !== keep?.pebbles) parts.pebbles?.dispose()
     if (parts.cover !== keep?.cover) parts.cover?.dispose()
     if (parts.plumes !== keep?.plumes) parts.plumes?.geometry.dispose()
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
@@ -176,6 +201,14 @@ export function geometry(
           : finishes.plumes && next.terrain.crests
             ? plumeMesh(next.terrain.crests, finishes.plumes)
             : undefined,
+      pebbles:
+        !finishes.stone || !document.terrain.elevation?.piedmont?.pebbles
+          ? undefined
+          : before?.pebbles &&
+              next.terrain === data?.terrain &&
+              before.pebbles.density === document.terrain.elevation.piedmont.pebbles
+            ? before.pebbles
+            : pebbleWindow(document, next.terrain, finishes.stone),
       cover: !finishes.cover
         ? undefined
         : before?.cover &&
@@ -218,6 +251,19 @@ export function geometry(
       const [x, z] = world.terrain.elevation?.focus ?? [0, 0]
       current.plumes.visible =
         enabled && Math.hypot(x - eye.x, z - eye.z) < plumeRadius + plumeFadeEnd + 24
+    },
+    minerals(eye: T.Vector3, hide: boolean) {
+      let changed = false
+      const patch = current?.pebbles
+      if (patch) {
+        const wasVisible = patch.mesh.visible
+        changed = patch.update(eye, origin)
+        patch.mesh.visible = !hide && patch.mesh.count > 0
+        changed ||= wasVisible !== patch.mesh.visible
+      }
+      materials.setGravel?.(eye, patch?.mesh.visible ? patch.field : undefined)
+      if (current) for (const mesh of current.rocks) mesh.visible = !hide
+      return changed
     },
     vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
       current?.cover?.update(camera, origin)

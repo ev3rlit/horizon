@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import type { World } from '../engine/world'
+import { pigments, setPigment } from '../engine/pigments'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
@@ -162,6 +163,8 @@ function Environment({ s }: { s: Studio }) {
     e = w.environment
   const preset = qualityMode(w.render)
   const transport = w.terrain.elevation?.dunes?.transport
+  const layer = w.terrain.elevation?.piedmont
+  const budget = s.engine.terrain?.piedmont?.budget
   const bank = e.mist ?? defaultMist
   const current = w.water?.current ?? defaultCurrent
   const flow = (key: keyof typeof current) => (value: number) =>
@@ -373,25 +376,68 @@ function Environment({ s }: { s: Studio }) {
                   <span>퇴적 {s.engine.terrain.sand.deposited.toFixed(1)} m³</span>
                 </p>
               )}
+              {layer && budget && (
+                <details>
+                  <summary>침식과 퇴적 부피</summary>
+                  <p>
+                    중앙 32 km 격자의 퇴적물 이동량입니다. 융기·하각과 바람에 의한 모래 이동은
+                    제외됩니다.
+                  </p>
+                  <div className="mineral-budget">
+                    {(
+                      [
+                        ['removed', '침식'],
+                        ['gravel', '굵은 입자 퇴적'],
+                        ['fines', '고운 입자 퇴적'],
+                        ['trapped', '함몰지 잔류'],
+                        ['exported', '경계 유출'],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <span key={key}>
+                        {label}
+                        <b>{Math.round(budget[key]).toLocaleString('ko-KR')} m³</b>
+                      </span>
+                    ))}
+                  </div>
+                </details>
+              )}
               <select
                 className="objects"
-                aria-label="모래 마스크"
+                aria-label={layer ? '산지 진단' : '모래 마스크'}
                 value={s.renderer.sandInspection || ''}
                 onChange={(e) => {
                   const mode = e.currentTarget.value
-                  s.renderer.sandInspection = mode === 'bed' || mode === 'wind' ? mode : false
+                  s.renderer.sandInspection =
+                    mode === 'bed' ||
+                    mode === 'wind' ||
+                    mode === 'materials' ||
+                    mode === 'sediment' ||
+                    mode === 'relief'
+                      ? mode
+                      : false
                   s.invalidate()
                 }}
               >
                 <option value="">원래 색</option>
+                {layer && (
+                  <>
+                    <option value="relief">단색 지형</option>
+                    <option value="materials">암석 · 자갈 · 모래 · 마른땅</option>
+                    <option value="sediment">유역 침식과 퇴적</option>
+                  </>
+                )}
                 <option value="wind">바람과 모래결</option>
                 {s.engine.terrain?.sand && <option value="bed">침식과 퇴적</option>}
               </select>
               {s.renderer.sandInspection && (
                 <p>
-                  {s.renderer.sandInspection === 'bed'
-                    ? '주황은 낮아진 지면, 청록은 높아진 지면입니다.'
-                    : '빨강은 바람 그늘, 초록은 화면에 남는 모래결, 파랑은 지표 비산입니다.'}{' '}
+                  {s.renderer.sandInspection === 'relief'
+                    ? '바위와 재질을 숨기고 지형 메시의 경사만 봅니다.'
+                    : s.renderer.sandInspection === 'materials'
+                      ? '미세 요철을 반영한 네 재질의 비율입니다. M에서 바탕 비율을 확인하세요.'
+                      : s.renderer.sandInspection === 'bed' || s.renderer.sandInspection === 'sediment'
+                        ? '주황은 낮아진 지면, 청록은 높아진 지면입니다.'
+                        : '빨강은 바람 그늘, 초록은 화면에 남는 모래결, 파랑은 지표 비산입니다.'}{' '}
                   PNG에는 원래 색으로 저장됩니다.
                 </p>
               )}
@@ -404,32 +450,81 @@ function Environment({ s }: { s: Studio }) {
           <h3>
             <Mountain /> 지표면
           </h3>
-          <Slider
-            name="이끼 피복"
-            value={w.terrain.cover ?? 0.7}
-            range={limits.cover}
-            set={surface('cover')}
-          />
-          <Slider
-            name="젖음"
-            value={w.terrain.wetness ?? 0.5}
-            range={limits.wetness}
-            set={surface('wetness')}
-          />
-          <Numeric
-            name="설선"
-            value={w.terrain.snowLine}
-            range={limits.snowLine}
-            unit="m"
-            set={surface('snowLine')}
-          />
-          {w.terrain.snowDrift != null && (
-            <Slider
-              name="골짜기 적설"
-              value={w.terrain.snowDrift}
-              range={limits.snowDrift}
-              set={surface('snowDrift')}
-            />
+          {layer ? (
+            <>
+              <div className="mineral-palette">
+                {(
+                  [
+                    ['rock', '암석'],
+                    ['high', '자갈'],
+                    ['sand', '모래'],
+                    ['earth', '마른땅'],
+                  ] as const
+                ).map(([key, name]) => (
+                  <label key={key}>
+                    {name}
+                    <input
+                      type="color"
+                      aria-label={name + ' 색'}
+                      value={pigments(w)[key]}
+                      onChange={(e) => {
+                        const value = e.currentTarget.value
+                        s.change((doc) => setPigment(doc, key, value), 'terrain.pigment.' + key)
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+              {(
+                [
+                  ['contrast', '재질 경계'],
+                  ['varnish', '암석 피막'],
+                  ['cracks', '마른땅 균열'],
+                ] as const
+              ).map(([key, name]) => (
+                <Slider
+                  key={key}
+                  name={name}
+                  range={limits.mineral}
+                  value={layer[key]}
+                  set={(v) =>
+                    s.change((doc) => {
+                      doc.terrain.elevation!.piedmont![key] = v
+                    }, 'terrain.elevation.piedmont.' + key)
+                  }
+                />
+              ))}
+            </>
+          ) : (
+            <>
+              <Slider
+                name="이끼 피복"
+                value={w.terrain.cover ?? 0.7}
+                range={limits.cover}
+                set={surface('cover')}
+              />
+              <Slider
+                name="젖음"
+                value={w.terrain.wetness ?? 0.5}
+                range={limits.wetness}
+                set={surface('wetness')}
+              />
+              <Numeric
+                name="설선"
+                value={w.terrain.snowLine}
+                range={limits.snowLine}
+                unit="m"
+                set={surface('snowLine')}
+              />
+              {w.terrain.snowDrift != null && (
+                <Slider
+                  name="골짜기 적설"
+                  value={w.terrain.snowDrift}
+                  range={limits.snowDrift}
+                  set={surface('snowDrift')}
+                />
+              )}
+            </>
           )}
           {w.terrain.strata && (
             <>
@@ -517,6 +612,7 @@ function Environment({ s }: { s: Studio }) {
 const kinds = { viaduct: '고가교', halo: '고리', spire: '첨탑' }
 function Generation({ s }: { s: Studio }) {
   const w = s.document!
+  const layer = w.terrain.elevation?.piedmont
   const object = s.objects.find((f) => f.id === s.selection)
   const change = (key: string, value: number) =>
     s.change(
@@ -674,36 +770,86 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
-        <Numeric
-          name="계곡 폭"
-          value={w.terrain.valley}
-          range={limits.length}
-          unit="m"
-          set={(v) =>
-            s.change(
-              (w) => {
-                w.terrain.valley = v
-              },
-              'terrain.valley',
-              true,
-            )
-          }
-        />
-        <Numeric
-          name="기준 파장"
-          value={w.terrain.frequency}
-          range={limits.length}
-          unit="m"
-          set={(v) =>
-            s.change(
-              (w) => {
-                w.terrain.frequency = v
-              },
-              'terrain.frequency',
-              true,
-            )
-          }
-        />
+        {layer ? (
+          <>
+            <div className="mountain-actions">
+              <button disabled={s.loading} onClick={() => void s.mountain('survey')}>
+                실측 기복
+              </button>
+              <button disabled={s.loading} onClick={() => void s.mountain('next')}>
+                다음 시드 생성
+              </button>
+            </div>
+            <p>
+              두 버튼은 지면에 맞춰 촬영 경로와 북마크 높이도 조정합니다. 시드 값을 직접 입력하면 저장한
+              카메라 좌표가 유지됩니다.
+            </p>
+            {(
+              [
+                ['deformation', '산맥 변형량', limits.deformation, ''],
+                ['erosion', '침식 상한', limits.erosion, 'm'],
+                ['runout', '퇴적물 이동 거리', limits.runout, 'm'],
+                ['gravelShare', '굵은 입자 비율', limits.mineral, ''],
+                ['basinLevel', '분지 기준 높이', limits.playaLevel, 'm'],
+                ['pebbles', '근경 자갈 밀도', limits.pebbles, '개/m²'],
+              ] as const
+            ).map(([key, name, range, unit]) => (
+              <Numeric
+                key={key}
+                name={name}
+                unit={unit}
+                value={layer[key]}
+                range={range}
+                set={(v) =>
+                  s.change(
+                    (doc) => {
+                      doc.terrain.elevation!.piedmont![key] = v
+                    },
+                    'terrain.elevation.piedmont.' + key,
+                    true,
+                  )
+                }
+              />
+            ))}
+            <p>
+              실측 기복은 변형과 침식을 끕니다. 실행 취소로 돌아가거나 산맥 변형량을 높인 뒤 다음 시드를
+              생성하세요.
+            </p>
+          </>
+        ) : (
+          <>
+            <Numeric
+              name="계곡 폭"
+              value={w.terrain.valley}
+              range={limits.length}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.valley = v
+                  },
+                  'terrain.valley',
+                  true,
+                )
+              }
+            />
+            <Numeric
+              name="기준 파장"
+              value={w.terrain.frequency}
+              range={limits.length}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.frequency = v
+                  },
+                  'terrain.frequency',
+                  true,
+                )
+              }
+            />
+          </>
+        )}
         <Numeric
           name="지형 분할"
           value={w.render.terrainCells}
@@ -769,9 +915,9 @@ function Generation({ s }: { s: Studio }) {
             />
           </label>
         )}
-        {w.terrain.elevation && (
+        {w.terrain.elevation && (!layer || layer.inset) && (
           <Numeric
-            name="능선 세부 강도"
+            name={layer ? '정밀 표고 강도' : '능선 세부 강도'}
             value={w.terrain.elevation.ridgeDetail ?? 1}
             range={limits.ridgeDetail}
             set={(v) =>
@@ -787,7 +933,7 @@ function Generation({ s }: { s: Studio }) {
         )}
         {w.terrain.elevation && (
           <Numeric
-            name="물길 절개"
+            name={layer ? '융기·하각 상한' : '물길 절개'}
             value={w.terrain.elevation.incision ?? 0}
             range={limits.incision}
             unit="m"
@@ -816,7 +962,7 @@ function Generation({ s }: { s: Studio }) {
                     if (active)
                       doc.groundCover = {
                         height: 0.28,
-                        density: doc.terrain.elevation?.biome === 'sandstone' ? 0.15 : 15,
+                        density: doc.terrain.elevation?.biome === 'grassland' ? 15 : 0.15,
                       }
                     else delete doc.groundCover
                   })
@@ -859,7 +1005,7 @@ function Generation({ s }: { s: Studio }) {
             )}
           </>
         )}
-        {w.terrain.profile === 'tundra' && w.terrain.elevation && (
+        {!layer && w.terrain.profile === 'tundra' && w.terrain.elevation && (
           <Numeric
             name="암벽 절리"
             value={w.terrain.elevation.jointing ?? 0}
@@ -933,9 +1079,9 @@ function Generation({ s }: { s: Studio }) {
         {w.terrain.elevation?.dunes &&
           (
             [
-              ['height', '사구 높이', limits.duneHeight, 'm'],
+              ['height', layer ? '바람 그늘 두께' : '사구 높이', limits.duneHeight, 'm'],
               ['heading', '모래 이동 방위', limits.azimuth, '°'],
-              ['wavelength', '사구 간격', limits.duneWavelength, 'm'],
+              ['wavelength', layer ? '모래 퇴적 폭' : '사구 간격', limits.duneWavelength, 'm'],
               ['bankHeight', '암벽 뒤 퇴적 높이', limits.bankHeight, 'm'],
               ['playaLevel', '마른 하상 기준', limits.playaLevel, 'm'],
             ] as const

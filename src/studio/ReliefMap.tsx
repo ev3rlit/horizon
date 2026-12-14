@@ -92,6 +92,7 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const inView = Math.max(Math.abs(x), Math.abs(z)) <= 16000
   const sample = inView ? terrain.probe(x, z) : undefined
   const bed = sample?.bed ?? 0
+  const layers = inView ? terrain.piedmont?.sample(x, z) : undefined
   const water = terrain.level !== undefined && terrain.level >= bed
   const survey = world.terrain.elevation
   const sites = survey?.detailSites ?? []
@@ -381,11 +382,32 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
         >
           <span>최장 변 {sample.span.toFixed(2)} m</span>
           <span>지면 경사 {sample.slope.toFixed(1)}°</span>
+          {layers && <span>유역 Δ {(layers.offset * 100).toFixed(1)} cm</span>}
           {terrain.sand && (
             <span title="모래 재분배에 따른 지면 높이 변화">
               모래 Δ {(100 * terrain.sand.offset(x, z)).toFixed(1)} cm
             </span>
           )}
+        </div>
+      )}
+      {layers && (
+        <div
+          className="map-probe mineral-probe"
+          aria-label="바탕 재질 비율"
+          title="삼각형 바탕 비율입니다. 표면의 미세 요철을 반영하기 전의 값입니다."
+        >
+          {(
+            [
+              ['rock', '암석'],
+              ['gravel', '자갈'],
+              ['sand', '모래'],
+              ['earth', '마른땅'],
+            ] as const
+          ).map(([key, label]) => (
+            <span key={key}>
+              {label} {Math.round(layers[key] * 100)}%
+            </span>
+          ))}
         </div>
       )}
       <label>

@@ -7,6 +7,7 @@ export function pigments({ terrain, water }: World) {
     rock: terrain.rock,
     high: terrain.high,
     sand: terrain.elevation?.dunes?.sand,
+    earth: terrain.elevation?.piedmont?.earth,
     oxide: terrain.strata?.oxide,
     tuff: terrain.strata?.tuff,
     water: water?.color,
@@ -23,6 +24,12 @@ export function setPigment({ terrain, water }: World, key: Pigment, color: strin
     case 'high':
       terrain[key] = color
       return
+    case 'earth':
+      if (terrain.elevation?.piedmont) {
+        terrain.elevation.piedmont.earth = color
+        return
+      }
+      break
     case 'sand':
       if (terrain.elevation?.dunes) {
         terrain.elevation.dunes.sand = color
@@ -57,5 +64,14 @@ export function setPigment({ terrain, water }: World, key: Pigment, color: strin
 export function elevationShape(elevation: World['terrain']['elevation']) {
   if (!elevation?.dunes) return elevation
   const { sand, transport, ...dunes } = elevation.dunes
-  return { ...elevation, dunes: { ...dunes, transport: !!transport } }
+  const layer = elevation.piedmont
+  const piedmont = layer && {
+    inset: layer.inset,
+    deformation: layer.deformation,
+    gravelShare: layer.gravelShare,
+    erosion: layer.erosion,
+    runout: layer.runout,
+    basinLevel: layer.basinLevel,
+  }
+  return { ...elevation, piedmont, dunes: { ...dunes, transport: !!transport } }
 }

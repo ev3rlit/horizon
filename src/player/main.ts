@@ -156,7 +156,7 @@ class Player extends Viewport {
         break
       }
       default: {
-        const i = Number(e.code.slice(5)) - 1
+        const i = e.code === 'Digit0' ? 9 : Number(e.code.slice(5)) - 1
         if (!e.code.startsWith('Digit') || !ids[i]) return false
         void this.open(ids[i])
       }

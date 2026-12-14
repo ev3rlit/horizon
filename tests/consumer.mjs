@@ -66,8 +66,15 @@ try {
   const wide = guide.split('```js\n')[4].split('```')[0]
   await writeFile(join(root, 'wide.mjs'), wide)
   assert.match(run('wide.mjs'), /추가 정점 38512/)
-  const stairs = guide.split('```js\n').slice(5,7).map(part=>part.split('```')[0]).join('\n')
-  await writeFile(join(root, 'walk.mjs'),stairs+`
+  const stairs = guide
+    .split('```js\n')
+    .slice(5, 7)
+    .map((part) => part.split('```')[0])
+    .join('\n')
+  await writeFile(
+    join(root, 'walk.mjs'),
+    stairs +
+      `
     import assert from 'node:assert/strict'
     const roundTrip=parseWorld(saved)
     assert.equal(roundTrip.camera.length,61)
@@ -77,7 +84,8 @@ try {
     assert.ok(Math.abs(guide.nearest(pose.eye[0],pose.eye[2]).station-189)<0.001)
     assert.deepEqual(pose.eye,back.eye)
     assert.notDeepEqual(pose.target,back.target)
-  `)
+  `,
+  )
   run('walk.mjs')
   const both = run('node_modules/astra-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
@@ -85,8 +93,8 @@ try {
   assert.match(both, /Krossá Highlands/)
   assert.match(both, /Stokksnes/)
   assert.match(both, /Landmannalaugar/)
-  assert.match(both,/스카이/)
-  assert.match(both,/와디럼/)
+  assert.match(both, /스카이/)
+  assert.match(both, /와디럼/)
   assert.match(both, /Namib Sand Sea/)
   const sky = run('node_modules/astra-engine/examples/cloud-light.mjs')
   assert.match(sky, /Krossá Highlands/)
@@ -132,6 +140,11 @@ try {
   const sea = JSON.parse(namib.stdout)
   assert.ok(sea.plants > 0 && sea.surroundTriangles > 0 && sea.path.minimum.meters > 3)
   assert.equal(sea.path.outside, null)
+  const black = check('node_modules/astra-engine/worlds/09-black-mountains.json', '--frame=0', '--json')
+  assert.equal(black.status, 0, black.stderr)
+  const mountain = JSON.parse(black.stdout)
+  assert.ok(mountain.rocks > 0 && mountain.surroundTriangles > 0 && mountain.path.minimum.meters > 3)
+  assert.equal(mountain.path.outside, null)
   const range = check(boreal, '--frame=900000')
   assert.equal(range.status, 1)
   assert.match(range.stderr, /프레임 번호/)

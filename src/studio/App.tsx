@@ -473,8 +473,26 @@ function Workspace({ s }: { s: Studio }) {
           </div>
         )}
         {s.renderer.sandInspection ? (
-          <div className="hint sand-legend" role="group" aria-label="모래 범례">
-            {s.renderer.sandInspection === 'bed' ? (
+          <div
+            className="hint sand-legend"
+            role="group"
+            aria-label={s.document?.terrain.elevation?.piedmont ? '산지 범례' : '모래 범례'}
+          >
+            {s.renderer.sandInspection === 'materials' ? (
+              [
+                ['암석', '#ff6542'],
+                ['자갈', '#21d9f2'],
+                ['모래', '#ffcd39'],
+                ['마른땅', '#b562f1'],
+              ].map(([label, color]) => (
+                <span key={label}>
+                  <i style={{ background: color }} />
+                  {label}
+                </span>
+              ))
+            ) : s.renderer.sandInspection === 'relief' ? (
+              <span>단색 지형</span>
+            ) : s.renderer.sandInspection === 'bed' || s.renderer.sandInspection === 'sediment' ? (
               <>
                 <span>
                   <i style={{ background: '#ff973c' }} />
@@ -503,7 +521,9 @@ function Workspace({ s }: { s: Studio }) {
             )}
             <button
               type="button"
-              aria-label="모래 마스크 닫기"
+              aria-label={
+                s.document?.terrain.elevation?.piedmont ? '산지 진단 닫기' : '모래 마스크 닫기'
+              }
               onClick={() => {
                 s.renderer.sandInspection = false
                 s.invalidate()

@@ -6,11 +6,12 @@ export interface ElevationGrid {
   side: number
   heights: Float32Array
   readonly channels?: Float32Array
+  readonly detail?: Pick<ElevationGrid, 'side' | 'heights'>
 }
 
 // Gzipped square grid of little-endian uint16, 1/8 m, offset −1024 m.
 // Keep decompression out of the frame loop and enforce the limit as it streams.
-export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>) {
+async function unpack(bytes: Uint8Array<ArrayBuffer>, scale: number, base: number) {
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
   const chunks: Uint8Array[] = []
   let length = 0
@@ -36,12 +37,27 @@ export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>
   }
   const view = new DataView(packed.buffer)
   const heights = new Float32Array(side * side)
-  for (let i = 0; i < heights.length; i++) heights[i] = view.getUint16(i * 2, true) / 8 - 1024
+  for (let i = 0; i < heights.length; i++) heights[i] = view.getUint16(i * 2, true) * scale + base
+  return { side, heights }
+}
+
+// Optional high-resolution ground surveys have their own vertical encoding.
+// Apply the decompression limit independently and keep legacy grids unchanged.
+export async function decodeElevation(
+  id: string,
+  bytes: Uint8Array<ArrayBuffer>,
+  inset?: Uint8Array<ArrayBuffer>,
+): Promise<ElevationGrid> {
+  const [{ side, heights }, detail] = await Promise.all([
+    unpack(bytes, 1 / 8, -1024),
+    inset && unpack(inset, 1 / 32, -256),
+  ])
   let field: Float32Array | undefined
   return {
     id,
     side,
     heights,
+    ...(detail && { detail }),
     get channels() {
       return (field ??= channels(side, heights))
     },
@@ -58,7 +74,12 @@ function cubic(p: number, q: number, r: number, s: number, u: number) {
     b = slope(r - q, s - r)
   return q + (r - q) * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * a - u * b)
 }
-export function readElevation(grid: ElevationGrid, x: number, z: number, h = grid.heights) {
+export function readElevation(
+  grid: Pick<ElevationGrid, 'side' | 'heights'>,
+  x: number,
+  z: number,
+  h = grid.heights,
+) {
   const n = grid.side
   const scale = (n - 1) / 32000
   const ix = clamp((x + 16000) * scale, 0, n - 1),

@@ -2,7 +2,7 @@ import { smooth } from './time.js'
 
 // D8 steepest descent on a square grid. Strictly decreasing paths form a
 // DAG. Level cells and closed basins are terminal, with no fabricated outlet.
-export function flowArea(side: number, height: Float32Array) {
+export function flowTree(side: number, height: Float32Array) {
   if (!Number.isInteger(side) || side < 2 || height.length !== side * side)
     throw new RangeError('정사각형 표고 격자가 필요합니다.')
   const count = height.length
@@ -37,7 +37,11 @@ export function flowArea(side: number, height: Float32Array) {
     area[j] += area[i]
     if (--degree[j] === 0) queue[end++] = j
   }
-  return area
+  return { area, down, order: queue }
+}
+
+export function flowArea(side: number, height: Float32Array) {
+  return flowTree(side, height).area
 }
 
 // A dimensionless relief mask, not an estimate of erosion rates. Weight

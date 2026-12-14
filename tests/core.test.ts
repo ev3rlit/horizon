@@ -56,7 +56,13 @@ for (const w of worlds) {
   test(w.name + ' evaluates independently of playback history', async () => {
     const id = w.terrain.elevation?.id
     const grid = id
-      ? await decodeElevation(id, readFileSync('worlds/relief/' + id + '.r16.gz'))
+      ? await decodeElevation(
+          id,
+          readFileSync('worlds/relief/' + id + '.r16.gz'),
+          w.terrain.elevation?.piedmont?.inset
+            ? readFileSync('worlds/relief/detail/' + id + '.r16.gz')
+            : undefined,
+        )
       : undefined
     for (const { eye, target, at, fov } of w.camera) {
       assert.deepEqual(cameraAt(w.camera, at), { eye, target, fov })

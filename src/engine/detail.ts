@@ -210,3 +210,22 @@ export function siteDetail(
     return Math.min(best, 0.95 * q + slope * Math.sqrt(closest))
   }
 }
+
+// Distance penalty in metres for the RTIN edge length. A steady slope has
+// a small midpoint residual. A divide, saddle or incised gully may have a
+// large residual even where the symmetric first derivative vanishes.
+// Measure both axes and both diagonals, taking the strongest response.
+export function reliefCost({ side: n, heights: h }: ElevationGrid) {
+  const step = 32000 / (n - 1)
+  const c = new Float32Array(h.length).fill(32000)
+  if (n < 3) return () => 32
+  for (let z = 1; z < n - 1; z++)
+    for (let i = z * n + 1; i < (z + 1) * n - 1; i++) {
+      const bend = (k: number) => Math.abs(h[i - k] + h[i + k] - 2 * h[i])
+      const curvature = Math.max(bend(1), bend(n), 0.6 * bend(n + 1), 0.6 * bend(n - 1)) / step
+      c[i] = Math.max(0, 1 - curvature / 0.45) * 32
+    }
+  // Bound |grad| by .28 sqrt(2) to leave headroom for range and distance.
+  relax(c, n, 0.28 * step)
+  return (x: number, z: number) => read(c, n, (x + 16000) / step, (z + 16000) / step)
+}
