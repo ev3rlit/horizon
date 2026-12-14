@@ -63,7 +63,14 @@ for (const row of records) {
     image.delta = { mean: round(mean, 3), p99, max }
     if (['before', 'live', 'path'].includes(k)) image.distribution = distribution(bytes)
   }
-  console.log(row.key, row.images.before.delta.mean, row.images.path?.delta.mean ?? '–')
+  const { mean, p99, max } = measureRGB(await read('legacy'), await read('relit'))
+  row.lightDelta = { mean: round(mean, 3), p99, max }
+  console.log(
+    row.key,
+    row.images.before.delta.mean,
+    row.images.path?.delta.mean ?? '–',
+    row.lightDelta.mean,
+  )
 }
 // Only link a reel from the same renderer + local data. Old output files
 // can remain in this directory between runs without leaking into a review.

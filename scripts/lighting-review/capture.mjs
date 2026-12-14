@@ -82,7 +82,7 @@ async function raster(work, before) {
             preview.drawImage(canvas, 0, 0, thumb.width, thumb.height)
             tile = thumb.toDataURL('image/jpeg', 0.9).split(',')[1]
           }
-          return { png, tile, stats: renderer.stats, gap, environment }
+          return { png, tile, stats: renderer.stats, gap, environment, exposure: w.render.exposure }
         }
         window.disposeScene = () => run.dispose()
         return renderer.device
@@ -92,9 +92,18 @@ async function raster(work, before) {
       for (const group of collections) {
         const raw = await readFile(join(work, 'worlds', group.file + '.json'), 'utf8')
         const rows = records.filter((r) => r.file === group.file)
-        for (const pass of before ? ['before'] : ['live', 'plain']) {
-          const doc = JSON.parse(raw)
-          if (pass === 'plain') doc.render.passes = { ...doc.render.passes, scans: false }
+        // For the matched pair, both engines consume the same authored
+        // camera, atmosphere, terrain, rock fields and exposure. Remove
+        // all scan extensions, use default light powers on the new path.
+        const shared = JSON.parse(await readFile('worlds/' + group.file + '.json', 'utf8'))
+        delete shared.environment.lighting
+        if (shared.terrain.elevation?.piedmont) delete shared.terrain.elevation.piedmont.scarps
+        if (shared.render.passes) delete shared.render.passes.scans
+        for (const pass of before ? ['before', 'legacy'] : ['live', 'plain', 'relit']) {
+          const controlled = pass === 'legacy' || pass === 'relit'
+          const doc = controlled ? structuredClone(shared) : JSON.parse(raw)
+          if (pass === 'plain' || pass === 'relit')
+            doc.render.passes = { ...doc.render.passes, scans: false }
           const scanned = await page.evaluate((raw) => window.loadDoc(raw), JSON.stringify(doc))
           if (pass === 'live' && !scanned)
             throw Error('비교하려면 npm run assets:megascans를 먼저 실행하세요.')
@@ -109,7 +118,14 @@ async function raster(work, before) {
               const bytes = Buffer.from(png, 'base64')
               await writeFile(join(images, file), bytes)
               if (tile) await writeFile(join(images, row.key + '.jpg'), Buffer.from(tile, 'base64'))
-              if (before) row.baselineSHA256 = sha(raw)
+              if (pass === 'before') row.baselineSHA256 = sha(raw)
+              if (pass === 'legacy') row.controlSHA256 = sha(JSON.stringify(shared))
+              if (pass === 'relit') {
+                assert.equal(row.controlSHA256, sha(JSON.stringify(shared)))
+                assert.deepEqual(props.environment, row.images.legacy.environment)
+                assert.equal(props.exposure, row.images.legacy.exposure)
+                assert.equal(props.gap, row.images.legacy.gap)
+              }
               row.images[mode] = { file, sha256: sha(bytes), ...props }
               assert.deepEqual(errors, [])
             }

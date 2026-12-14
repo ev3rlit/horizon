@@ -91,6 +91,7 @@
     "test:transport": "node tests/transport.mjs",
     "test:megascans": "npm run build:core && node scripts/megascans/verify.mjs",
     "test:lighting-studio": "node tests/lighting-studio.mjs",
+    "bench:lighting": "node scripts/lighting-review/bench.mjs",
     "reel:lighting": "npm run build:core && node scripts/lighting-review/reel.mjs",
     "review:lighting": "node scripts/lighting-review/capture.mjs && node scripts/lighting-review/build.mjs",
     "test:lighting-review": "node tests/lighting-review.mjs",

@@ -43,6 +43,8 @@ export const modes = {
   live: '실시간',
   path: '경로 추적',
   plain: '스캔 끔',
+  legacy: '조명만 · 이전',
+  relit: '조명만 · 현재',
   direct: '직사광 끔',
   sky: '하늘광 끔',
   bounce: '지면 반사광 끔',

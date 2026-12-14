@@ -132,8 +132,10 @@ async function refresh() {
     q('info').textContent = [
       width + ' × ' + height,
       '화각 ' + shot.fov + '°',
-      '태양 고도 ' + env.elevation + '°',
-      traced ? samples + ' spp · 확산 2회' : '방위각 ' + env.azimuth + '°',
+      'B 고도 ' + env.elevation + '°',
+      traced
+        ? (r === 'path' ? 'B ' : 'A ') + samples + ' spp · 확산 2회'
+        : '방위각 ' + env.azimuth + '°',
     ].join('   ·   ')
     const facts = q('facts')
     facts.replaceChildren()
@@ -148,8 +150,19 @@ async function refresh() {
     ]) {
       const data = row.images[id]
       const sun = data.environment ?? row.images.live.environment
-      info(title + '  ' + modes[id] + '  ·  방위각 ' + sun.azimuth + '°  ·  고도 ' + sun.elevation + '°')
+      info(
+        title +
+          '  ' +
+          modes[id] +
+          '  ·  방위각 ' +
+          sun.azimuth +
+          '°  ·  고도 ' +
+          sun.elevation +
+          '° · 노출 ' +
+          (data.exposure ?? row.images.live.exposure),
+      )
     }
+    info('조명만 바꿨을 때 평균 RGB 차이 ' + row.lightDelta.mean.toFixed(2))
     const stats = row.images.live.stats
     info('실시간 삼각형 ' + stats.triangles.toLocaleString('ko-KR') + '개')
     info('그리기 호출 ' + stats.calls + '회')

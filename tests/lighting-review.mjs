@@ -20,6 +20,12 @@ if (data.samples)
     collections.flatMap((g) => g.trace).length,
   )
 assert.ok(data.records.every((r) => r.images.before.delta.max > 10 && r.images.live.delta.max === 0))
+for (const row of data.records) {
+  assert.deepEqual(row.images.legacy.environment, row.images.relit.environment)
+  assert.equal(row.images.legacy.exposure, row.images.relit.exposure)
+  assert.equal(row.images.legacy.gap, row.images.relit.gap)
+  assert.ok(row.lightDelta.mean > 0 && row.lightDelta.max > 1, row.key)
+}
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   chromiumSandbox: true,
@@ -93,7 +99,7 @@ try {
       await ready(row.key)
       await page.waitForFunction(() => [...document.images].every((i) => i.complete))
       assert.ok(await valid(), row.key)
-      for (const channel of ['plain', 'sky', 'direct', 'side', 'bounce']) {
+      for (const channel of ['legacy', 'relit', 'plain', 'sky', 'direct', 'side', 'bounce']) {
         await page.locator('#left').selectOption(channel)
         await ready(row.key)
         const file = await page.locator('#first').getAttribute('src')
