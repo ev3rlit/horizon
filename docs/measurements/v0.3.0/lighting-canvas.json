@@ -1,0 +1,697 @@
+{
+  "engine": "317645a30dd23ff78b31bc5f0ab442b706abd231a854c0c22de5594ccd739b93",
+  "revision": "c58efd2eb461",
+  "method": "inspect-threejs-canvas.mjs with a 1920×800 CSS viewport, DPR 1 and runtime bookmark hooks. RGB per-channel error compares hardware WebGPU to WebGL 2 with the same camera.",
+  "records": [
+    {
+      "state": "scarp",
+      "width": 1920,
+      "height": 800,
+      "sigma": 70.55221234852043,
+      "mean": 0.251673828125,
+      "p99": 4,
+      "max": 188,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "750e415490b3b67697db360a47413606f143258058901612858a10f0ef3d9801",
+          "metrics": {
+            "colorBuckets": 149,
+            "colorEntropyBits": 5.62,
+            "edgeDensity": 0.335,
+            "luminance": {
+              "mean": 105.7,
+              "p5": 13.1,
+              "p95": 201.4,
+              "contrast": 188.4
+            },
+            "dominantColorShare": 0.117,
+            "nonBackgroundShare": 0.883
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 49,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1246125,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 35,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "75874f8025ab9e9c9fdab4163dd1f1f5e248b3f243468d44e173be4ccb64cf00",
+          "metrics": {
+            "colorBuckets": 150,
+            "colorEntropyBits": 5.62,
+            "edgeDensity": 0.336,
+            "luminance": {
+              "mean": 105.7,
+              "p5": 13.1,
+              "p95": 201.4,
+              "contrast": 188.4
+            },
+            "dominantColorShare": 0.118,
+            "nonBackgroundShare": 0.882
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 49,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1246125,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 35,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        }
+      ]
+    },
+    {
+      "state": "bedding",
+      "width": 1920,
+      "height": 800,
+      "sigma": 44.34163463150898,
+      "mean": 0.090654296875,
+      "p99": 1,
+      "max": 97,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "38b201530909a99b8bbf521ed2cf56df09bdff87f84bc38398cc40f0d3d366a4",
+          "metrics": {
+            "colorBuckets": 113,
+            "colorEntropyBits": 4.97,
+            "edgeDensity": 0.238,
+            "luminance": {
+              "mean": 62.5,
+              "p5": 4.1,
+              "p95": 124.6,
+              "contrast": 120.5
+            },
+            "dominantColorShare": 0.15,
+            "nonBackgroundShare": 0.85
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 53,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1106675,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 31,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "c32d4fa163cd35558b26c6a29b46094ba032b2597c7980ed6c5b9e21468292e5",
+          "metrics": {
+            "colorBuckets": 114,
+            "colorEntropyBits": 4.97,
+            "edgeDensity": 0.238,
+            "luminance": {
+              "mean": 62.5,
+              "p5": 4.1,
+              "p95": 124.6,
+              "contrast": 120.5
+            },
+            "dominantColorShare": 0.151,
+            "nonBackgroundShare": 0.849
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 53,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1106675,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 31,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        }
+      ]
+    },
+    {
+      "state": "screeField",
+      "width": 1920,
+      "height": 800,
+      "sigma": 40.215366110912356,
+      "mean": 0.35976302083333334,
+      "p99": 5,
+      "max": 140,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "14d099476e881d6313b28eaaf4636c69682f2042f9f01f667814a32729688340",
+          "metrics": {
+            "colorBuckets": 139,
+            "colorEntropyBits": 5.79,
+            "edgeDensity": 0.426,
+            "luminance": {
+              "mean": 112,
+              "p5": 47.3,
+              "p95": 161.9,
+              "contrast": 114.6
+            },
+            "dominantColorShare": 0.086,
+            "nonBackgroundShare": 0.914
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 136,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1903789,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 35,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "346f19222aee47b053ac2e8c027d9f66cf055361b9c54eadcf16c7f8b33a1f38",
+          "metrics": {
+            "colorBuckets": 135,
+            "colorEntropyBits": 5.78,
+            "edgeDensity": 0.425,
+            "luminance": {
+              "mean": 112.1,
+              "p5": 47.3,
+              "p95": 161.9,
+              "contrast": 114.6
+            },
+            "dominantColorShare": 0.086,
+            "nonBackgroundShare": 0.914
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 136,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1903789,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 35,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        }
+      ]
+    },
+    {
+      "state": "gravel",
+      "width": 1920,
+      "height": 800,
+      "sigma": 33.78888747187795,
+      "mean": 1.2667146267361111,
+      "p99": 11,
+      "max": 140,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "f57996e9839f7a55aead6219ee9830345e7b8b194ac14645e6e05ef0002763ce",
+          "metrics": {
+            "colorBuckets": 84,
+            "colorEntropyBits": 4.88,
+            "edgeDensity": 0.871,
+            "luminance": {
+              "mean": 111,
+              "p5": 51.4,
+              "p95": 163.2,
+              "contrast": 111.8
+            },
+            "dominantColorShare": 0.098,
+            "nonBackgroundShare": 0.902
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 72,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1477809,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 37,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "블랙마운틴 · 마른 선상지",
+          "seed": 369221,
+          "scans": true,
+          "pngSHA256": "82f52a10d2671dd0b084a8bd369497762c3cd47267f139f53544f8f5d3cb2809",
+          "metrics": {
+            "colorBuckets": 85,
+            "colorEntropyBits": 4.88,
+            "edgeDensity": 0.871,
+            "luminance": {
+              "mean": 111.1,
+              "p5": 51.6,
+              "p95": 163.2,
+              "contrast": 111.6
+            },
+            "dominantColorShare": 0.1,
+            "nonBackgroundShare": 0.9
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 72,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 1477809,
+                "limit": 750000,
+                "ok": false
+              },
+              {
+                "metric": "geometries",
+                "actual": 37,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 27,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": false
+          }
+        }
+      ]
+    },
+    {
+      "state": "gate",
+      "width": 1920,
+      "height": 800,
+      "sigma": 61.51159615050721,
+      "mean": 0.30246223958333335,
+      "p99": 5,
+      "max": 211,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "와디럼 · 모래의 문",
+          "seed": 77151,
+          "scans": true,
+          "pngSHA256": "7c5dfc073236fdb21840902abc77e7aaa398ea1d912d3bc1e78bc42fa3d94367",
+          "metrics": {
+            "colorBuckets": 201,
+            "colorEntropyBits": 6.34,
+            "edgeDensity": 0.386,
+            "luminance": {
+              "mean": 120.7,
+              "p5": 29.8,
+              "p95": 213.9,
+              "contrast": 184
+            },
+            "dominantColorShare": 0.043,
+            "nonBackgroundShare": 0.957
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 22,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 346278,
+                "limit": 750000,
+                "ok": true
+              },
+              {
+                "metric": "geometries",
+                "actual": 22,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 20,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": true
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "와디럼 · 모래의 문",
+          "seed": 77151,
+          "scans": true,
+          "pngSHA256": "233633416bb6761fe05c0560b691261ee79fe0ce0face7a48fb4b39ce10ec69d",
+          "metrics": {
+            "colorBuckets": 197,
+            "colorEntropyBits": 6.34,
+            "edgeDensity": 0.385,
+            "luminance": {
+              "mean": 120.6,
+              "p5": 29.8,
+              "p95": 213.8,
+              "contrast": 184
+            },
+            "dominantColorShare": 0.044,
+            "nonBackgroundShare": 0.956
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 22,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 346278,
+                "limit": 750000,
+                "ok": true
+              },
+              {
+                "metric": "geometries",
+                "actual": 22,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 20,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": true
+          }
+        }
+      ]
+    },
+    {
+      "state": "crest",
+      "width": 1920,
+      "height": 800,
+      "sigma": 54.53219483529235,
+      "mean": 0.13692209201388889,
+      "p99": 1,
+      "max": 93,
+      "captures": [
+        {
+          "api": "WebGPU",
+          "device": "apple metal-3",
+          "world": "Namib Sand Sea",
+          "seed": 7426,
+          "scans": true,
+          "pngSHA256": "ce8c4f10e4e12940401325e4158cb1fbc1509f85243b854102dfd2594c3110d9",
+          "metrics": {
+            "colorBuckets": 167,
+            "colorEntropyBits": 5.66,
+            "edgeDensity": 0.1,
+            "luminance": {
+              "mean": 134.7,
+              "p5": 42.4,
+              "p95": 198.8,
+              "contrast": 156.3
+            },
+            "dominantColorShare": 0.071,
+            "nonBackgroundShare": 0.929
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 16,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 573171,
+                "limit": 750000,
+                "ok": true
+              },
+              {
+                "metric": "geometries",
+                "actual": 4,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 23,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": true
+          }
+        },
+        {
+          "api": "WebGL 2",
+          "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "world": "Namib Sand Sea",
+          "seed": 7426,
+          "scans": true,
+          "pngSHA256": "ee39eb0ce8b33c70c13241dedb4b9944eca9c11752dbd81706e44b12b7a4ba55",
+          "metrics": {
+            "colorBuckets": 167,
+            "colorEntropyBits": 5.66,
+            "edgeDensity": 0.101,
+            "luminance": {
+              "mean": 134.6,
+              "p5": 42.4,
+              "p95": 198.8,
+              "contrast": 156.4
+            },
+            "dominantColorShare": 0.071,
+            "nonBackgroundShare": 0.928
+          },
+          "renderBudget": {
+            "tier": "desktop",
+            "note": "starting-point budget; adjust per game and document overrides",
+            "rows": [
+              {
+                "metric": "calls",
+                "actual": 16,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "triangles",
+                "actual": 573171,
+                "limit": 750000,
+                "ok": true
+              },
+              {
+                "metric": "geometries",
+                "actual": 4,
+                "limit": 300,
+                "ok": true
+              },
+              {
+                "metric": "textures",
+                "actual": 23,
+                "limit": 60,
+                "ok": true
+              }
+            ],
+            "withinBudget": true
+          }
+        }
+      ]
+    }
+  ]
+}

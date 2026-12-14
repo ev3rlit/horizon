@@ -1,0 +1,3539 @@
+{
+  "revision": "c58efd2eb461",
+  "engine": "317645a30dd23ff78b31bc5f0ab442b706abd231a854c0c22de5594ccd739b93",
+  "base": "bc8b40ee82285838a239b5209c5f498f4c37e116",
+  "images": {
+    "width": 1920,
+    "height": 800,
+    "count": 153,
+    "traceCount": 9,
+    "samples": 96
+  },
+  "scans": {
+    "sha256": "7730a44d560ebc451500097c41846bad5d289cd69142062879bc6a0dee15555a",
+    "maps": 30,
+    "bytes": 22217486,
+    "shapes": 4,
+    "lods": [
+      42,
+      96,
+      216,
+      552,
+      1250
+    ],
+    "cliffTriangles": 21146,
+    "sites": 11,
+    "debris": 2323,
+    "openEdges": 276,
+    "probes": 18900,
+    "nearest": -2.2737044279717225
+  },
+  "views": {
+    "unmodified": 1,
+    "generated": 24,
+    "each": 402,
+    "total": 10050,
+    "overCliff": 6,
+    "failed": 0
+  },
+  "analytical": {
+    "analytic": [
+      0.11733879916723598,
+      0.14106182207172085,
+      0.2172661612911718
+    ],
+    "clear": {
+      "values": [
+        0.11733999262408663,
+        0.14105884587883744,
+        0.2172600296455332,
+        1
+      ],
+      "max": 0.22184132039546967,
+      "wrong": 0,
+      "partial": 0,
+      "rmse": 0.001170619058373124
+    },
+    "closed": {
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": 0,
+      "wrong": 0,
+      "partial": 0,
+      "rmse": 0.1410618220717248
+    },
+    "half": {
+      "values": [
+        0.07319067056555974,
+        0.09613709383928734,
+        0.1642837705747095,
+        0.5000135633680556
+      ],
+      "max": 0.19709576666355133,
+      "wrong": 0,
+      "partial": 96,
+      "rmse": 0.04956400745663566
+    },
+    "error4": 0.012740128223095523,
+    "error32": 0.004014869570872863,
+    "error256": 0.0007464044187767782,
+    "two": 0.10124093323570897,
+    "none": 0.09661924680242237,
+    "unshadowed": true,
+    "gpu": "apple metal-3",
+    "heights": [
+      {
+        "api": "WebGPU",
+        "clear": [
+          255,
+          255,
+          0,
+          180
+        ],
+        "x1": [
+          [
+            255,
+            250,
+            5,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            250,
+            10,
+            180
+          ]
+        ],
+        "x-1": [
+          [
+            255,
+            250,
+            10,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            250,
+            5,
+            180
+          ]
+        ],
+        "z1": [
+          [
+            255,
+            250,
+            5,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            250,
+            10,
+            180
+          ]
+        ],
+        "z-1": [
+          [
+            255,
+            250,
+            10,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            250,
+            5,
+            180
+          ]
+        ]
+      },
+      {
+        "api": "WebGL2",
+        "clear": [
+          255,
+          255,
+          0,
+          180
+        ],
+        "x1": [
+          [
+            255,
+            250,
+            5,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            250,
+            10,
+            180
+          ]
+        ],
+        "x-1": [
+          [
+            255,
+            250,
+            10,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            250,
+            5,
+            180
+          ]
+        ],
+        "z1": [
+          [
+            255,
+            250,
+            5,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            250,
+            10,
+            180
+          ]
+        ],
+        "z-1": [
+          [
+            255,
+            250,
+            10,
+            180
+          ],
+          [
+            255,
+            207,
+            136,
+            180
+          ],
+          [
+            255,
+            255,
+            0,
+            180
+          ],
+          [
+            0,
+            207,
+            94,
+            0
+          ],
+          [
+            255,
+            250,
+            5,
+            180
+          ]
+        ]
+      }
+    ]
+  },
+  "resources": {
+    "WebGPU": {
+      "name": "apple metal-3",
+      "cycles": 4,
+      "worlds": 10,
+      "launched": 51,
+      "peak": 1,
+      "after": {
+        "callbacks": 0,
+        "hostCallbacks": 0,
+        "observers": 0,
+        "workers": 0,
+        "listeners": []
+      },
+      "final": [
+        {
+          "name": "07-wadi-rum.json",
+          "memory": {
+            "attributes": 74,
+            "attributesSize": 938844,
+            "geometries": 17,
+            "indexAttributes": 16,
+            "indexAttributesSize": 423894,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 18,
+            "programsSize": 136975,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 4,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 20,
+            "texturesSize": 244580856,
+            "uniformBuffers": 60,
+            "uniformBuffersSize": 11296,
+            "total": 246091865
+          },
+          "hash": "e71896fb7055c4cda1e9c12f7bfeca44269f539d1d223980afdb31749780c173"
+        },
+        {
+          "name": "08-namib.json",
+          "memory": {
+            "attributes": 11,
+            "attributesSize": 2007588,
+            "geometries": 4,
+            "indexAttributes": 3,
+            "indexAttributesSize": 1332300,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 21,
+            "programsSize": 72817,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 14,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 25,
+            "texturesSize": 118061338,
+            "uniformBuffers": 20,
+            "uniformBuffersSize": 2592,
+            "total": 121476635
+          },
+          "hash": "73e6a16d5f7276b9f33e440635b03de3760dfa0136f3cc2e01125f68002c658f"
+        },
+        {
+          "name": "09-black-mountains.json",
+          "memory": {
+            "attributes": 348,
+            "attributesSize": 13006464,
+            "geometries": 29,
+            "indexAttributes": 28,
+            "indexAttributesSize": 4156572,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 20,
+            "programsSize": 221478,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 7,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 27,
+            "texturesSize": 408355221,
+            "uniformBuffers": 405,
+            "uniformBuffersSize": 72144,
+            "total": 425811879
+          },
+          "hash": "6668bcbec5953772e84ee0a10d223980211eb5a93a839f0a54abaab2116dead7"
+        }
+      ]
+    },
+    "WebGL 2": {
+      "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "cycles": 4,
+      "worlds": 10,
+      "launched": 51,
+      "peak": 1,
+      "after": {
+        "callbacks": 0,
+        "hostCallbacks": 0,
+        "observers": 0,
+        "workers": 0,
+        "listeners": []
+      },
+      "final": [
+        {
+          "name": "07-wadi-rum.json",
+          "memory": {
+            "attributes": 74,
+            "attributesSize": 938844,
+            "geometries": 17,
+            "indexAttributes": 16,
+            "indexAttributesSize": 423894,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 18,
+            "programsSize": 164008,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 4,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 20,
+            "texturesSize": 244580856,
+            "uniformBuffers": 60,
+            "uniformBuffersSize": 13040,
+            "total": 246120642
+          },
+          "hash": "01971001af176af63b597b6b6b5b37a17f3a7b1acf244e7ef91679ca3ba42419"
+        },
+        {
+          "name": "08-namib.json",
+          "memory": {
+            "attributes": 11,
+            "attributesSize": 2007588,
+            "geometries": 4,
+            "indexAttributes": 3,
+            "indexAttributesSize": 1332300,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 21,
+            "programsSize": 87560,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 14,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 25,
+            "texturesSize": 118061338,
+            "uniformBuffers": 20,
+            "uniformBuffersSize": 2912,
+            "total": 121491698
+          },
+          "hash": "09c3eaca99b968c164a9eb6e0f35a458115cac93c8280e58ec2566f70e277603"
+        },
+        {
+          "name": "09-black-mountains.json",
+          "memory": {
+            "attributes": 348,
+            "attributesSize": 13006464,
+            "geometries": 29,
+            "indexAttributes": 28,
+            "indexAttributesSize": 4156572,
+            "indirectStorageAttributes": 0,
+            "indirectStorageAttributesSize": 0,
+            "programs": 20,
+            "programsSize": 288796,
+            "readbackBuffers": 0,
+            "readbackBuffersSize": 0,
+            "renderTargets": 7,
+            "storageAttributes": 0,
+            "storageAttributesSize": 0,
+            "textures": 27,
+            "texturesSize": 408355221,
+            "uniformBuffers": 405,
+            "uniformBuffersSize": 88928,
+            "total": 425895981
+          },
+          "hash": "9e8c4b83353161e272ac87c404774bab227d115f762136bdb2981793c07c079c"
+        }
+      ]
+    }
+  },
+  "priorLifetime": [
+    [
+      "01-boreal.json",
+      "04-stokksnes.json"
+    ],
+    [
+      "01-boreal.json"
+    ]
+  ],
+  "waterAudit": {
+    "frame": 72,
+    "viewport": [
+      720,
+      300
+    ],
+    "renderScale": 0.5,
+    "terrainCells": 128,
+    "scans": false,
+    "records": [
+      {
+        "rev": "bc8b40e",
+        "id": "01-boreal.json",
+        "mode": "normal",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "d8ea70d2cf4c2f446008f1a47ebb487bcf3ead6146fb96af9d583f1d7d8b3a68",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "01-boreal.json",
+        "mode": "no-reflections",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "83e501cded38ef275c1fc49453e4182cf41b783e79acad7ec6b7d17019585695",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "01-boreal.json",
+        "mode": "no-shadow",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "d2d48f33792f3915b69fcc18a6bf01be9aa5abe8e227e79014c0b10f337a1004",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "01-boreal.json",
+        "mode": "no-bloom",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "757b120584a47277c7f666cd0a50816db247e760edfcbd6f7b0d2cbf28ae7c8b",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "04-stokksnes.json",
+        "mode": "normal",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "0e646d59b9149b6f23dfb39523ff42b1564678c142a9b6553252c7ff7f40276d",
+            "count": 71,
+            "poses": {
+              "from0": 23,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "81f9853f38dbde9abf7d04da1e1a9b9cce6970045e745ee8663dcb978de68614",
+            "count": 24,
+            "poses": {
+              "from192": 24
+            },
+            "mean": 0.008407407407407407,
+            "p99": 0,
+            "max": 25
+          },
+          {
+            "hash": "945ecba7d3efa4b290b599eec1b3be0482d95080da22317af531d8057b0c7c0d",
+            "count": 1,
+            "poses": {
+              "from0": 1
+            },
+            "mean": 0.00020987654320987656,
+            "p99": 0,
+            "max": 2
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "04-stokksnes.json",
+        "mode": "no-reflections",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "ed5d31819e71a8325662cf49bea390227f56666b6885e4fecde02d78d5caa0a4",
+            "count": 95,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 23
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "87a3b37f29f2e10bec08fe201ebef6f30e367e5f2e4e8b114d3951e13d069fc9",
+            "count": 1,
+            "poses": {
+              "afterRead": 1
+            },
+            "mean": 0.00008024691358024691,
+            "p99": 0,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "04-stokksnes.json",
+        "mode": "no-shadow",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "a5dbbb45b5eed7aa872175658ff3df85ed352e4be9b5883feddf353c5598cf5d",
+            "count": 95,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 23
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "d435ec7d1b69e7ccfa3f7f6bb3188eba3c607dfbcd6914500f8b699053535a4d",
+            "count": 1,
+            "poses": {
+              "afterRead": 1
+            },
+            "mean": 0.000043209876543209875,
+            "p99": 0,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "rev": "bc8b40e",
+        "id": "04-stokksnes.json",
+        "mode": "no-bloom",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "0e646d59b9149b6f23dfb39523ff42b1564678c142a9b6553252c7ff7f40276d",
+            "count": 71,
+            "poses": {
+              "from0": 23,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "81f9853f38dbde9abf7d04da1e1a9b9cce6970045e745ee8663dcb978de68614",
+            "count": 24,
+            "poses": {
+              "from192": 24
+            },
+            "mean": 0.008407407407407407,
+            "p99": 0,
+            "max": 25
+          },
+          {
+            "hash": "23c2c379144857229644deeec684c99af6a2a20d4e2b8c7d8ea31fd4c237e74a",
+            "count": 1,
+            "poses": {
+              "from0": 1
+            },
+            "mean": 0.00011728395061728395,
+            "p99": 0,
+            "max": 3
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "01-boreal.json",
+        "mode": "normal",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "d8ea70d2cf4c2f446008f1a47ebb487bcf3ead6146fb96af9d583f1d7d8b3a68",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "01-boreal.json",
+        "mode": "no-reflections",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "83e501cded38ef275c1fc49453e4182cf41b783e79acad7ec6b7d17019585695",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "01-boreal.json",
+        "mode": "no-shadow",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "d2d48f33792f3915b69fcc18a6bf01be9aa5abe8e227e79014c0b10f337a1004",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "01-boreal.json",
+        "mode": "no-bloom",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "757b120584a47277c7f666cd0a50816db247e760edfcbd6f7b0d2cbf28ae7c8b",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "04-stokksnes.json",
+        "mode": "normal",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "0e646d59b9149b6f23dfb39523ff42b1564678c142a9b6553252c7ff7f40276d",
+            "count": 71,
+            "poses": {
+              "from0": 23,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "81f9853f38dbde9abf7d04da1e1a9b9cce6970045e745ee8663dcb978de68614",
+            "count": 24,
+            "poses": {
+              "from192": 24
+            },
+            "mean": 0.008407407407407407,
+            "p99": 0,
+            "max": 25
+          },
+          {
+            "hash": "6361f771875ecb4168fa92e9deb24a460e8bac973f964efb0ce9a2580d2481e8",
+            "count": 1,
+            "poses": {
+              "from0": 1
+            },
+            "mean": 0.00009259259259259259,
+            "p99": 0,
+            "max": 2
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "04-stokksnes.json",
+        "mode": "no-reflections",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "ed5d31819e71a8325662cf49bea390227f56666b6885e4fecde02d78d5caa0a4",
+            "count": 95,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 23,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "47022dd186afd50a35c6c6055ae6a3c39daf43f434587e3d6c976d971b9c9cf7",
+            "count": 1,
+            "poses": {
+              "same": 1
+            },
+            "mean": 0.000006172839506172839,
+            "p99": 0,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "04-stokksnes.json",
+        "mode": "no-shadow",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "a5dbbb45b5eed7aa872175658ff3df85ed352e4be9b5883feddf353c5598cf5d",
+            "count": 96,
+            "poses": {
+              "from0": 24,
+              "from192": 24,
+              "same": 24,
+              "afterRead": 24
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "rev": "c58efd2",
+        "id": "04-stokksnes.json",
+        "mode": "no-bloom",
+        "scene": "apple metal-3",
+        "stats": [
+          {
+            "hash": "0e646d59b9149b6f23dfb39523ff42b1564678c142a9b6553252c7ff7f40276d",
+            "count": 71,
+            "poses": {
+              "from0": 24,
+              "same": 24,
+              "afterRead": 23
+            },
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          {
+            "hash": "81f9853f38dbde9abf7d04da1e1a9b9cce6970045e745ee8663dcb978de68614",
+            "count": 24,
+            "poses": {
+              "from192": 24
+            },
+            "mean": 0.008407407407407407,
+            "p99": 0,
+            "max": 25
+          },
+          {
+            "hash": "0658f21d51adbddceed19319df61170333bc87b8aa53aacbbbc91984446cda85",
+            "count": 1,
+            "poses": {
+              "afterRead": 1
+            },
+            "mean": 0.000006172839506172839,
+            "p99": 0,
+            "max": 1
+          }
+        ]
+      }
+    ]
+  },
+  "studio": {
+    "webgpu": {
+      "gl": false,
+      "scanned": true,
+      "direct": 26.362,
+      "sky": 8.233,
+      "bounce": 2.393,
+      "noScans": 30.284,
+      "pathSigma": 72.094
+    },
+    "webgl2": {
+      "gl": true,
+      "scanned": true,
+      "direct": 26.402,
+      "sky": 8.22,
+      "bounce": 2.392,
+      "noScans": 30.177
+    },
+    "betweenAPIs": {
+      "initial": {
+        "width": 1148,
+        "height": 478,
+        "mean": 0.3642961623878044,
+        "p99": 8,
+        "max": 189,
+        "sigma": 70.37486797821191
+      },
+      "direct-off": {
+        "width": 1148,
+        "height": 478,
+        "mean": 0.10235434616749037,
+        "p99": 2,
+        "max": 84,
+        "sigma": 75.3145212718928
+      },
+      "sky-off": {
+        "width": 1148,
+        "height": 478,
+        "mean": 0.36416859835065774,
+        "p99": 8,
+        "max": 194,
+        "sigma": 77.10832958891315
+      },
+      "bounce-off": {
+        "width": 1148,
+        "height": 478,
+        "mean": 0.371092895776537,
+        "p99": 8,
+        "max": 190,
+        "sigma": 72.77728680971606
+      },
+      "procedural": {
+        "width": 1148,
+        "height": 478,
+        "mean": 0.33716329168671244,
+        "p99": 6,
+        "max": 197,
+        "sigma": 53.24385993938424
+      }
+    }
+  },
+  "reel": {
+    "sequence": [
+      {
+        "id": "scarp",
+        "start": 0,
+        "count": 120,
+        "clearance": 2.147272317382601,
+        "cliffGap": null,
+        "stoneGap": 2.1484994505092083,
+        "doc": "f95ffaa9e47a83c470ec4662b3d02e71095bc04386363648b5527108fa03dc89",
+        "minimumContrast": 68.36238620337716,
+        "maxGreenStep": 3.223067057291667
+      },
+      {
+        "id": "gravel",
+        "start": 120,
+        "count": 84,
+        "clearance": 0.4897826030279475,
+        "cliffGap": null,
+        "stoneGap": 0.2334578918578445,
+        "doc": "ee5cc08a8b75aa1fadf87e5808af8a6a178a16aedcec3012a15d3d630f3f75c5",
+        "minimumContrast": 41.29291497202819,
+        "maxGreenStep": 12.912358072916666
+      },
+      {
+        "id": "bedding",
+        "start": 204,
+        "count": 108,
+        "clearance": 3.874024021289614,
+        "cliffGap": null,
+        "stoneGap": 3.4969224655473994,
+        "doc": "8c8270574c466d4f155ae01bc4c46d07eaf19811a56f3a316e85f9c9df5d105b",
+        "minimumContrast": 43.455301728899784,
+        "maxGreenStep": 1.0585201822916666
+      },
+      {
+        "id": "gate",
+        "start": 312,
+        "count": 108,
+        "clearance": 2.645644820601774,
+        "cliffGap": null,
+        "stoneGap": 2.5968754503284583,
+        "doc": "c98c02b61945d136a4696ce4c1937968315de83c18384d0f913fd8b0cdc03769",
+        "minimumContrast": 59.52397835192168,
+        "maxGreenStep": 4.350373046875
+      },
+      {
+        "id": "crest",
+        "start": 420,
+        "count": 96,
+        "clearance": 2.069989013671943,
+        "cliffGap": null,
+        "stoneGap": null,
+        "doc": "6e134f5407f0b411723c9bf96776623b9cab2eb5dff0207973a2f59b3594c9a1",
+        "minimumContrast": 47.226767490203855,
+        "maxGreenStep": 1.9434811197916666
+      },
+      {
+        "id": "screeField",
+        "start": 516,
+        "count": 132,
+        "clearance": 1.7362623510742168,
+        "cliffGap": null,
+        "stoneGap": 0.9382612064298508,
+        "doc": "0a8557c1c3f3d81ea603118921f77c35d6552ef73cadb78299d001979c554ad1",
+        "minimumContrast": 37.38117967471288,
+        "maxGreenStep": 2.7906809895833335
+      }
+    ],
+    "frames": 648,
+    "mp4": {
+      "version": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+      "stream": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 800,
+        "pix_fmt": "yuv420p",
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "iec61966-2-1",
+        "color_primaries": "bt709",
+        "avg_frame_rate": "24/1",
+        "duration": "27.000000",
+        "nb_read_frames": "648"
+      },
+      "sha256": "44be46631b6f22d5c08c85357c273e8610edb2cc14866639c7b5550dd7d35f9c"
+    },
+    "repeat": {
+      "count": 564,
+      "equal": 560,
+      "changed": [
+        {
+          "frame": 20,
+          "width": 1920,
+          "height": 800,
+          "mean": 0.06743294270833333,
+          "p99": 1,
+          "max": 212,
+          "sigma": 69.18075316365902
+        },
+        {
+          "frame": 528,
+          "width": 1920,
+          "height": 800,
+          "mean": 0.002526909722222222,
+          "p99": 0,
+          "max": 50,
+          "sigma": 39.6917339757178
+        },
+        {
+          "frame": 596,
+          "width": 1920,
+          "height": 800,
+          "mean": 0.00023480902777777777,
+          "p99": 0,
+          "max": 18,
+          "sigma": 38.7522828123846
+        },
+        {
+          "frame": 630,
+          "width": 1920,
+          "height": 800,
+          "mean": 0.007776909722222222,
+          "p99": 0,
+          "max": 76,
+          "sigma": 37.663781845771744
+        }
+      ]
+    }
+  },
+  "hero": [
+    {
+      "hits": 1756452,
+      "umbra": 993734,
+      "partial": 12261,
+      "mean": 0.17019215070714755,
+      "width": 2592,
+      "height": 1080,
+      "samples": 128,
+      "bounces": 2,
+      "triangles": 2063358,
+      "nodes": 939357,
+      "depth": 25,
+      "gpu": "apple metal-3",
+      "prepareMs": 2521,
+      "traceMs": 17048,
+      "totalMs": 20001,
+      "scans": true,
+      "shot": {
+        "eye": [
+          1728.4283,
+          116.6097,
+          -1888.9972
+        ],
+        "target": [
+          1752.7865,
+          126.0453,
+          -1938.4994
+        ],
+        "fov": 27,
+        "id": "scarp",
+        "label": "사암 절벽과 긴 그림자",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "pngSHA256": "5dc3c6f6adb58c557d30de4b1cc9e6069e68c1d51f2e691a4d06a79d5052d561",
+      "browser": "159.0.8154.6",
+      "previousBuildDelta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 72.23398964371745
+      }
+    },
+    {
+      "hits": 1718210,
+      "umbra": 1177064,
+      "partial": 23382,
+      "mean": 0.18157824058804908,
+      "width": 2592,
+      "height": 1080,
+      "samples": 128,
+      "bounces": 2,
+      "triangles": 1906742,
+      "nodes": 868961,
+      "depth": 25,
+      "gpu": "apple metal-3",
+      "prepareMs": 2524,
+      "traceMs": 21195,
+      "totalMs": 24025,
+      "scans": true,
+      "shot": {
+        "eye": [
+          2425.6124,
+          143.533,
+          -2176.821
+        ],
+        "target": [
+          2507.3762,
+          198.223,
+          -2161.8239
+        ],
+        "fov": 34,
+        "id": "bedding",
+        "label": "노출된 층리",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "pngSHA256": "f6d2c9a9d571bab0ee64e2c839109d696418f10f0aae8b5f2c96e55e167e7c4a",
+      "browser": "159.0.8154.6",
+      "previousBuildDelta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0.013636331161408322,
+        "p99": 0,
+        "max": 86,
+        "sigma": 43.465710101893464
+      }
+    },
+    {
+      "hits": 2799360,
+      "umbra": 13127,
+      "partial": 1359,
+      "mean": 0.20369487669699063,
+      "width": 2592,
+      "height": 1080,
+      "samples": 128,
+      "bounces": 2,
+      "triangles": 2107150,
+      "nodes": 959609,
+      "depth": 26,
+      "gpu": "apple metal-3",
+      "prepareMs": 2367,
+      "traceMs": 16115,
+      "totalMs": 18802,
+      "scans": true,
+      "shot": {
+        "eye": [
+          1431,
+          101.1983,
+          -1940
+        ],
+        "target": [
+          1552.5537,
+          -112.8132,
+          -1250.6346
+        ],
+        "fov": 42,
+        "id": "gravel",
+        "label": "발밑의 자갈",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "pngSHA256": "93c444fc3543248106f4b1d84a6b6bd478a23745a69862bbd8d7612799930cda",
+      "browser": "159.0.8154.6",
+      "previousBuildDelta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 33.05909367635634
+      }
+    }
+  ],
+  "frames": [
+    {
+      "key": "09-scarp",
+      "shot": {
+        "eye": [
+          1728.4283,
+          116.6097,
+          -1888.9972
+        ],
+        "target": [
+          1752.7865,
+          126.0453,
+          -1938.4994
+        ],
+        "fov": 27,
+        "id": "scarp",
+        "label": "사암 절벽과 긴 그림자",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 19.849,
+        "p99": 133,
+        "max": 187
+      },
+      "mesh": {
+        "calls": 49,
+        "geometries": 35,
+        "textures": 27,
+        "triangles": 1246125
+      },
+      "variants": {
+        "before": {
+          "sha256": "f9869958d9da3d292b44c47d9f8b14d068b82ecbc786452e39ab9e9a9f7bace5",
+          "delta": {
+            "mean": 35.664,
+            "p99": 153,
+            "max": 226
+          },
+          "distribution": {
+            "edgeDensity": 0.337,
+            "colorEntropyBits": 5.21,
+            "dominantColorShare": 0.083,
+            "luminance": {
+              "p5": 37.7,
+              "p95": 194.7,
+              "contrast": 157
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "609d1245d8dbc357a6e62492b4c8150a5d737072878b5de3feb16da795c2e805",
+          "delta": {
+            "mean": 28.031,
+            "p99": 153,
+            "max": 231
+          }
+        },
+        "live": {
+          "sha256": "068718cf79183860dc2b04bde93b5b2ea01636e9e1aadccb987169e5675aec85",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.335,
+            "colorEntropyBits": 5.62,
+            "dominantColorShare": 0.117,
+            "luminance": {
+              "p5": 13.1,
+              "p95": 201.4,
+              "contrast": 188.4
+            }
+          }
+        },
+        "direct": {
+          "sha256": "d500aab1fc970af2d31586b88fa2f9970547abe4d1bb0eac78114c7ab5b69d67",
+          "delta": {
+            "mean": 26.184,
+            "p99": 182,
+            "max": 226
+          }
+        },
+        "sky": {
+          "sha256": "497c653489d8259e656723f28447fafe2f5e6c3ef109e02acf74aa661c372cf1",
+          "delta": {
+            "mean": 8.266,
+            "p99": 32,
+            "max": 62
+          }
+        },
+        "bounce": {
+          "sha256": "869b38625d56788cb984a2c1781276aca550813b2b0a4065004fd7d07b74d4c7",
+          "delta": {
+            "mean": 2.405,
+            "p99": 27,
+            "max": 86
+          }
+        },
+        "side": {
+          "sha256": "0f6af8aac48e32a6b9ce8a2fcdada1f42c109160d8225f73b0ae64773c07ff1b",
+          "delta": {
+            "mean": 49.605,
+            "p99": 180,
+            "max": 222
+          }
+        },
+        "plain": {
+          "sha256": "f6405a9c48a1e3a50573b89ab27e51990261439a1f40b791488ceb469a07c80e",
+          "delta": {
+            "mean": 30.39,
+            "p99": 157,
+            "max": 234
+          }
+        },
+        "relit": {
+          "sha256": "f204dce6ae2a230e7435462fb8cd72e628969ce867219d305dea1260f8e9a11e",
+          "delta": {
+            "mean": 28.824,
+            "p99": 155,
+            "max": 232
+          }
+        },
+        "path": {
+          "sha256": "7279eec436d359fe903538681f7f20c149c9d700386796e51400be218e6d56de",
+          "delta": {
+            "mean": 3.509,
+            "p99": 65,
+            "max": 217
+          },
+          "distribution": {
+            "edgeDensity": 0.294,
+            "colorEntropyBits": 5.5,
+            "dominantColorShare": 0.092,
+            "luminance": {
+              "p5": 10.2,
+              "p95": 201.4,
+              "contrast": 191.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "09-bedding",
+      "shot": {
+        "eye": [
+          2425.6124,
+          143.533,
+          -2176.821
+        ],
+        "target": [
+          2507.3762,
+          198.223,
+          -2161.8239
+        ],
+        "fov": 34,
+        "id": "bedding",
+        "label": "노출된 층리",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 6.539,
+        "p99": 56,
+        "max": 151
+      },
+      "mesh": {
+        "calls": 53,
+        "geometries": 35,
+        "textures": 27,
+        "triangles": 1106675
+      },
+      "variants": {
+        "before": {
+          "sha256": "2590ec638a657b5de1d7558abcb042d81a9e82a7ab5fd9ea58b3d8cd58166d1f",
+          "delta": {
+            "mean": 29.696,
+            "p99": 134,
+            "max": 207
+          },
+          "distribution": {
+            "edgeDensity": 0.269,
+            "colorEntropyBits": 4.97,
+            "dominantColorShare": 0.133,
+            "luminance": {
+              "p5": 5.3,
+              "p95": 141.5,
+              "contrast": 136.3
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "5796a1f42a0ba37b3426875a4ea6a7129aba767dabc04b90226c9d9cad03730d",
+          "delta": {
+            "mean": 17.599,
+            "p99": 129,
+            "max": 219
+          }
+        },
+        "live": {
+          "sha256": "ea43e3d2050cbd33561d93b74b473871916636a64a3e45dae5a2bfb7b5f70ead",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.238,
+            "colorEntropyBits": 4.97,
+            "dominantColorShare": 0.15,
+            "luminance": {
+              "p5": 4.1,
+              "p95": 124.6,
+              "contrast": 120.5
+            }
+          }
+        },
+        "direct": {
+          "sha256": "bf878ca8f15839908923638b2964757cac95ff10750e9fc9d5569c060faca32e",
+          "delta": {
+            "mean": 13.923,
+            "p99": 144,
+            "max": 190
+          }
+        },
+        "sky": {
+          "sha256": "3006949426976e3d73a84290e1114564cee7a73fb077903d9344d033dd4b8fbc",
+          "delta": {
+            "mean": 8.112,
+            "p99": 32,
+            "max": 56
+          }
+        },
+        "bounce": {
+          "sha256": "8b039a6fe0442eae9fea384d879f7fb5f06eebca466858010cbfe1ae2d066c39",
+          "delta": {
+            "mean": 2.443,
+            "p99": 22,
+            "max": 82
+          }
+        },
+        "side": {
+          "sha256": "7fdd642f97f4f07bfb7826ad4c6ce8381a14dbcc03b6314dcd49f07c31262ab2",
+          "delta": {
+            "mean": 47.574,
+            "p99": 169,
+            "max": 210
+          }
+        },
+        "plain": {
+          "sha256": "e6a778877a566ca1868e2eae48088f6d5b0499ba78e026f52b6d29e1c2a1d8da",
+          "delta": {
+            "mean": 14.396,
+            "p99": 127,
+            "max": 205
+          }
+        },
+        "relit": {
+          "sha256": "7be59cbf26f3046b54de99a6bcb496c3fb5cdb3a801b0f4003b5e422f68873e9",
+          "delta": {
+            "mean": 14.587,
+            "p99": 127,
+            "max": 207
+          }
+        },
+        "path": {
+          "sha256": "b0d5341e6a3a6a4958ee2d78f9f693987553180507b14b7a3d556e02353025b4",
+          "delta": {
+            "mean": 3.24,
+            "p99": 42,
+            "max": 195
+          },
+          "distribution": {
+            "edgeDensity": 0.216,
+            "colorEntropyBits": 4.78,
+            "dominantColorShare": 0.154,
+            "luminance": {
+              "p5": 6.2,
+              "p95": 124.1,
+              "contrast": 117.9
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "09-ledge",
+      "shot": {
+        "eye": [
+          1722.8131,
+          117.0762,
+          -1932.1948
+        ],
+        "target": [
+          1760.8301,
+          127.4124,
+          -1984.7662
+        ],
+        "fov": 25,
+        "id": "ledge",
+        "label": "절벽 아래 돌밭",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 17.957,
+        "p99": 84,
+        "max": 162
+      },
+      "mesh": {
+        "calls": 56,
+        "geometries": 35,
+        "textures": 27,
+        "triangles": 1263235
+      },
+      "variants": {
+        "before": {
+          "sha256": "cfc82e862d3bbf4045dd02904805fc1fe79da5a877b8b989920eff8456f1f218",
+          "delta": {
+            "mean": 30.904,
+            "p99": 156,
+            "max": 197
+          },
+          "distribution": {
+            "edgeDensity": 0.369,
+            "colorEntropyBits": 5.09,
+            "dominantColorShare": 0.081,
+            "luminance": {
+              "p5": 53.7,
+              "p95": 178.4,
+              "contrast": 124.7
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "a85e0a6842a5d79330a138571eb7886294b4f9ef87590235125531f3ec41a1b6",
+          "delta": {
+            "mean": 28.506,
+            "p99": 150,
+            "max": 217
+          }
+        },
+        "live": {
+          "sha256": "a9004c8c3c690153dd33c146d6a63afde0e756bb34531e259153afbab279b88f",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.408,
+            "colorEntropyBits": 5.73,
+            "dominantColorShare": 0.066,
+            "luminance": {
+              "p5": 15.1,
+              "p95": 180.4,
+              "contrast": 165.4
+            }
+          }
+        },
+        "direct": {
+          "sha256": "c0d03d8493863e0b176e1fe022f8fb0575cc45c3fdb859f974b1acf6f486dd7f",
+          "delta": {
+            "mean": 38.731,
+            "p99": 164,
+            "max": 225
+          }
+        },
+        "sky": {
+          "sha256": "e0d1d0fb7364e3486b6d3d0d757c69409760eff1e6bbd285c3b6d44b6c2a3050",
+          "delta": {
+            "mean": 7.666,
+            "p99": 26,
+            "max": 53
+          }
+        },
+        "bounce": {
+          "sha256": "2ad3ea18e576eb6077836dc930f537a2951270858521f114b08063e7741993ca",
+          "delta": {
+            "mean": 2.32,
+            "p99": 29,
+            "max": 95
+          }
+        },
+        "side": {
+          "sha256": "1b6609a2ea75b929815e1cd9f84f29a691a2a4aef4f51d8df756c31a84a49cd6",
+          "delta": {
+            "mean": 48.625,
+            "p99": 169,
+            "max": 218
+          }
+        },
+        "plain": {
+          "sha256": "d0d1de863fc308e9b97b098a8b5411c476e245b44cf9b971ea8df51a468b6a94",
+          "delta": {
+            "mean": 25.481,
+            "p99": 154,
+            "max": 217
+          }
+        },
+        "relit": {
+          "sha256": "d6e0a08aea2f96b5e8c7b38ab56814cbf9cfba1c54a68a06fb58618592783cc9",
+          "delta": {
+            "mean": 24.294,
+            "p99": 153,
+            "max": 216
+          }
+        },
+        "path": {
+          "sha256": "2c5e77a0a5eaa2599281cf55aa0204ce7bc5bb8128fa0dcbf255e89e7c67c044",
+          "delta": {
+            "mean": 2.829,
+            "p99": 57,
+            "max": 210
+          },
+          "distribution": {
+            "edgeDensity": 0.376,
+            "colorEntropyBits": 5.62,
+            "dominantColorShare": 0.073,
+            "luminance": {
+              "p5": 13.4,
+              "p95": 180.3,
+              "contrast": 166.9
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "09-alcove",
+      "shot": {
+        "eye": [
+          2898.1629,
+          272.5697,
+          -2622.6245
+        ],
+        "target": [
+          2928.6936,
+          354.9535,
+          -2454.8516
+        ],
+        "fov": 28,
+        "id": "alcove",
+        "label": "바람에 깎인 암벽",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 13.115,
+        "p99": 35,
+        "max": 51
+      },
+      "mesh": {
+        "calls": 27,
+        "geometries": 35,
+        "textures": 27,
+        "triangles": 910691
+      },
+      "variants": {
+        "before": {
+          "sha256": "0db7d648b1b7ee04cd5429e5ce3299014f39707066f3ff75fd0dc8d988bddf12",
+          "delta": {
+            "mean": 28.213,
+            "p99": 111,
+            "max": 198
+          },
+          "distribution": {
+            "edgeDensity": 0.418,
+            "colorEntropyBits": 4.94,
+            "dominantColorShare": 0.101,
+            "luminance": {
+              "p5": 61.2,
+              "p95": 140.4,
+              "contrast": 79.2
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "08ccb5d315417105eb0be5c6ec7e9823859193bf8944c20df542b7c5368f6ad1",
+          "delta": {
+            "mean": 20.793,
+            "p99": 115,
+            "max": 166
+          }
+        },
+        "live": {
+          "sha256": "65dc6348a0a7b5a6cce5cfc44b074db25ca27598f3bc66aa971a685baf073ef8",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.407,
+            "colorEntropyBits": 5.18,
+            "dominantColorShare": 0.087,
+            "luminance": {
+              "p5": 80.7,
+              "p95": 166.2,
+              "contrast": 85.5
+            }
+          }
+        },
+        "direct": {
+          "sha256": "b5add4625da85b1b5c8f6e2910513c5e3697c8adedff809da1ea591ceeffef13",
+          "delta": {
+            "mean": 62.757,
+            "p99": 168,
+            "max": 193
+          }
+        },
+        "sky": {
+          "sha256": "c4b436cedcfa48f11698b1bd7474ed03fc9613d89864b3bec57daa7808e3f266",
+          "delta": {
+            "mean": 5.84,
+            "p99": 22,
+            "max": 53
+          }
+        },
+        "bounce": {
+          "sha256": "08eb8c8fbc2cd1ce1ae3695144601a1fc1cdb110a13b6241194efc9bca96aa15",
+          "delta": {
+            "mean": 1.704,
+            "p99": 24,
+            "max": 90
+          }
+        },
+        "side": {
+          "sha256": "1577f9e518b6924fb448092b8c9b2e99ef5f05c3c8071b753f7738221a40c23b",
+          "delta": {
+            "mean": 86.856,
+            "p99": 174,
+            "max": 200
+          }
+        },
+        "plain": {
+          "sha256": "5e3581b32f11f1d385539d08f56802382835f4b3fce9108a629cafd78e38a9c9",
+          "delta": {
+            "mean": 8.542,
+            "p99": 115,
+            "max": 181
+          }
+        },
+        "relit": {
+          "sha256": "dbd1a221427836297d526352cc3d36ff44b8baca8e97b038f20d2a2d454eda1c",
+          "delta": {
+            "mean": 10.096,
+            "p99": 113,
+            "max": 177
+          }
+        }
+      }
+    },
+    {
+      "key": "09-screeField",
+      "shot": {
+        "eye": [
+          1418,
+          106.5362,
+          -1926
+        ],
+        "target": [
+          2079.863,
+          161.6274,
+          -2153.8977
+        ],
+        "fov": 35,
+        "id": "screeField",
+        "label": "너덜 사면의 눈높이",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 10.535,
+        "p99": 39,
+        "max": 187
+      },
+      "mesh": {
+        "calls": 136,
+        "geometries": 35,
+        "textures": 27,
+        "triangles": 1903789
+      },
+      "variants": {
+        "before": {
+          "sha256": "49a49a8b831f2f719e878ca8d44ab172fce9138ae6082743e3725f43e7ef0e7f",
+          "delta": {
+            "mean": 16.036,
+            "p99": 98,
+            "max": 213
+          },
+          "distribution": {
+            "edgeDensity": 0.452,
+            "colorEntropyBits": 5.61,
+            "dominantColorShare": 0.061,
+            "luminance": {
+              "p5": 52.3,
+              "p95": 167.4,
+              "contrast": 115.1
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "24bd0d899dc9f3d79f38d569c8cc0eb4dbda8141ca167babe713b00aa5241537",
+          "delta": {
+            "mean": 12.36,
+            "p99": 103,
+            "max": 218
+          }
+        },
+        "live": {
+          "sha256": "c696e9ce2b1469261fc503c4944c207d0292ed4de94e339a3c2cbf4fb2f9f11e",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.426,
+            "colorEntropyBits": 5.79,
+            "dominantColorShare": 0.086,
+            "luminance": {
+              "p5": 47.3,
+              "p95": 161.9,
+              "contrast": 114.6
+            }
+          }
+        },
+        "direct": {
+          "sha256": "e1ada7e5543e316d5233aed36aa659e666ca828fe5c52f688a74cd4fc24f456c",
+          "delta": {
+            "mean": 44.007,
+            "p99": 159,
+            "max": 189
+          }
+        },
+        "sky": {
+          "sha256": "871678034a5fa4466e5b8b30ccdf85d2b6023359ed89db02f0c8f630baf19fee",
+          "delta": {
+            "mean": 7.221,
+            "p99": 22,
+            "max": 59
+          }
+        },
+        "bounce": {
+          "sha256": "16e8c741ac48dc5171e3b25d0d8a91f076286d5c20ed131e6e2cc395b8869f71",
+          "delta": {
+            "mean": 0.83,
+            "p99": 8,
+            "max": 72
+          }
+        },
+        "side": {
+          "sha256": "b3bcd3b176501482c242ce4e7c390d6d178ca91e210e93126b814c764af8101f",
+          "delta": {
+            "mean": 40.335,
+            "p99": 162,
+            "max": 201
+          }
+        },
+        "plain": {
+          "sha256": "008416a1f4010dd57d7bfbfea7f3b109038669eb9ec5c569fe07a2aeee88c495",
+          "delta": {
+            "mean": 13.305,
+            "p99": 110,
+            "max": 214
+          }
+        },
+        "relit": {
+          "sha256": "2685bea780292395cb11e5aea3fed6269d6ae9368036368398732a01562c8613",
+          "delta": {
+            "mean": 11.987,
+            "p99": 108,
+            "max": 214
+          }
+        },
+        "path": {
+          "sha256": "830421f7c6ecaffc938ea1fe64676089de8a467217b8eab748877e59c30db520",
+          "delta": {
+            "mean": 1.827,
+            "p99": 31,
+            "max": 183
+          },
+          "distribution": {
+            "edgeDensity": 0.411,
+            "colorEntropyBits": 5.75,
+            "dominantColorShare": 0.099,
+            "luminance": {
+              "p5": 38.7,
+              "p95": 162.2,
+              "contrast": 123.4
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "09-gravel",
+      "shot": {
+        "eye": [
+          1431,
+          101.1983,
+          -1940
+        ],
+        "target": [
+          1552.5537,
+          -112.8132,
+          -1250.6346
+        ],
+        "fov": 42,
+        "id": "gravel",
+        "label": "발밑의 자갈",
+        "frame": 0
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 17.797,
+        "p99": 37,
+        "max": 126
+      },
+      "mesh": {
+        "calls": 72,
+        "geometries": 37,
+        "textures": 27,
+        "triangles": 1477809
+      },
+      "variants": {
+        "before": {
+          "sha256": "5635b7f1e24ce66d8bd754f8145f77ea0ebc328bc685ec100fc9a77d60e9ce45",
+          "delta": {
+            "mean": 30.786,
+            "p99": 108,
+            "max": 200
+          },
+          "distribution": {
+            "edgeDensity": 0.907,
+            "colorEntropyBits": 4.64,
+            "dominantColorShare": 0.136,
+            "luminance": {
+              "p5": 48.4,
+              "p95": 158.7,
+              "contrast": 110.3
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "65c66011202dc2e1cdf290e0e9b8da9a91641c90f88d7f45a3c2b697ce693da2",
+          "delta": {
+            "mean": 29.853,
+            "p99": 105,
+            "max": 206
+          }
+        },
+        "live": {
+          "sha256": "a57bcb977444234a9228a675840618acc7e6a102fe15fae44bcb02e397320e6c",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.871,
+            "colorEntropyBits": 4.88,
+            "dominantColorShare": 0.098,
+            "luminance": {
+              "p5": 51.4,
+              "p95": 163.2,
+              "contrast": 111.8
+            }
+          }
+        },
+        "direct": {
+          "sha256": "65bff36807b4c8189826317f8254eea2d72ec7f5d9d009f09941b5da25adafc7",
+          "delta": {
+            "mean": 91.767,
+            "p99": 176,
+            "max": 195
+          }
+        },
+        "sky": {
+          "sha256": "52d25612bdb669d7485852e0a855bbe440a075e3b6b097312359c4dae777017c",
+          "delta": {
+            "mean": 8.41,
+            "p99": 20,
+            "max": 42
+          }
+        },
+        "bounce": {
+          "sha256": "f378a17182a54116f1b3a940aa12bc37ff911796024b4da70916a105de76b4de",
+          "delta": {
+            "mean": 0.488,
+            "p99": 4,
+            "max": 38
+          }
+        },
+        "side": {
+          "sha256": "dd3d72f4c906d5ab638ba2e4c231efc386cfbac26bbcd38906bbab03e2b8bff4",
+          "delta": {
+            "mean": 82.293,
+            "p99": 187,
+            "max": 222
+          }
+        },
+        "plain": {
+          "sha256": "e5cb090c5913ed96a7f4053a291a9537c893fc4a2be5b6bf6c088c636f02cd33",
+          "delta": {
+            "mean": 33.091,
+            "p99": 116,
+            "max": 211
+          }
+        },
+        "relit": {
+          "sha256": "07d44308eccf16edb66ebc61b8e7528ed36d1d507e73a5db85feb9dc3078c0c3",
+          "delta": {
+            "mean": 31.204,
+            "p99": 112,
+            "max": 208
+          }
+        },
+        "path": {
+          "sha256": "345bd9d1d0c65a7970ce8cff0e5bda94356e148356c3847994ecc35b10e25824",
+          "delta": {
+            "mean": 2.896,
+            "p99": 19,
+            "max": 188
+          },
+          "distribution": {
+            "edgeDensity": 0.863,
+            "colorEntropyBits": 4.86,
+            "dominantColorShare": 0.096,
+            "luminance": {
+              "p5": 56.1,
+              "p95": 163.8,
+              "contrast": 107.7
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "09-washFloor",
+      "shot": {
+        "eye": [
+          2420,
+          49.9513,
+          2720
+        ],
+        "target": [
+          3073.5063,
+          49.9513,
+          2469.1424
+        ],
+        "fov": 43,
+        "id": "washFloor",
+        "label": "마른 물길과 돌밭",
+        "frame": 163
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 17.841,
+        "p99": 40,
+        "max": 143
+      },
+      "mesh": {
+        "calls": 40,
+        "geometries": 37,
+        "textures": 27,
+        "triangles": 983725
+      },
+      "variants": {
+        "before": {
+          "sha256": "89882809c1e16cdf944269de49705e3250589ee81abb0b05ee59cd906501bbfc",
+          "delta": {
+            "mean": 15.129,
+            "p99": 97,
+            "max": 216
+          },
+          "distribution": {
+            "edgeDensity": 0.567,
+            "colorEntropyBits": 5.01,
+            "dominantColorShare": 0.101,
+            "luminance": {
+              "p5": 66,
+              "p95": 159.6,
+              "contrast": 93.5
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "18a96ef62d212f114a634377555ea6736180f02db4d3768681a64277feb33f24",
+          "delta": {
+            "mean": 14.287,
+            "p99": 92,
+            "max": 216
+          }
+        },
+        "live": {
+          "sha256": "e479e6017fc0e5685e11e0319fd4710df42801d2b9a295ea44fc14e0cd80d57c",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.642,
+            "colorEntropyBits": 5.51,
+            "dominantColorShare": 0.089,
+            "luminance": {
+              "p5": 41.6,
+              "p95": 157.3,
+              "contrast": 115.7
+            }
+          }
+        },
+        "direct": {
+          "sha256": "4ae58549a4058a8d20f4dea6d682f2e6852c2a9ec1d0d1240889748613c24b1a",
+          "delta": {
+            "mean": 73.385,
+            "p99": 167,
+            "max": 201
+          }
+        },
+        "sky": {
+          "sha256": "9a03d68cbae7dbaaa75da349fb3729e0d8d43c82d615b8bb50bfb2b817183160",
+          "delta": {
+            "mean": 10.333,
+            "p99": 24,
+            "max": 43
+          }
+        },
+        "bounce": {
+          "sha256": "faeee3fcd94d709afd17bb8c814de61300c3d09f0c5d8762992711fdf4b616e5",
+          "delta": {
+            "mean": 0.589,
+            "p99": 8,
+            "max": 92
+          }
+        },
+        "side": {
+          "sha256": "6fd189a41d45ff87841b78b2c600a90a23dc83af8d2e379a1ba7801826a63660",
+          "delta": {
+            "mean": 43.653,
+            "p99": 164,
+            "max": 202
+          }
+        },
+        "plain": {
+          "sha256": "0f18f60606914219caea7dce343a31f7494ce962abf73e13b357c992687c3d2d",
+          "delta": {
+            "mean": 20.703,
+            "p99": 104,
+            "max": 225
+          }
+        },
+        "relit": {
+          "sha256": "cc159c1cfc7edb0f8f0b3a9a09e337b583f5bd86c8b53252a4e75e6bf20e8479",
+          "delta": {
+            "mean": 17.638,
+            "p99": 101,
+            "max": 222
+          }
+        }
+      }
+    },
+    {
+      "key": "09-cracks",
+      "shot": {
+        "eye": [
+          480,
+          14.7083,
+          -1960
+        ],
+        "target": [
+          1149.4133,
+          -326.7045,
+          -2164.6602
+        ],
+        "fov": 44,
+        "id": "cracks",
+        "label": "마른땅의 균열",
+        "frame": 180
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 14.047,
+        "p99": 26,
+        "max": 96
+      },
+      "mesh": {
+        "calls": 14,
+        "geometries": 37,
+        "textures": 27,
+        "triangles": 764525
+      },
+      "variants": {
+        "before": {
+          "sha256": "c8410d9d35dd0aa9fe0984600274708b81b8cc6f178e483f3ceef2174a796b1a",
+          "delta": {
+            "mean": 11.873,
+            "p99": 51,
+            "max": 181
+          },
+          "distribution": {
+            "edgeDensity": 0.786,
+            "colorEntropyBits": 3.77,
+            "dominantColorShare": 0.237,
+            "luminance": {
+              "p5": 79.4,
+              "p95": 161.8,
+              "contrast": 82.4
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "53f812fffa3e36dfb2fc310fa1623b484cc9d7f10f25523be100c599a12e18d2",
+          "delta": {
+            "mean": 10.971,
+            "p99": 47,
+            "max": 182
+          }
+        },
+        "live": {
+          "sha256": "df3e1b55a4f19860ef7212ab2e165bde9af5060aef1fa8c277a1a1ffe44e253c",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.829,
+            "colorEntropyBits": 3.88,
+            "dominantColorShare": 0.223,
+            "luminance": {
+              "p5": 80.7,
+              "p95": 164.5,
+              "contrast": 83.8
+            }
+          }
+        },
+        "direct": {
+          "sha256": "85950d96bb62ecf3b9970474e6a83572b86eb9e4677abeb1a1ef472250fa6780",
+          "delta": {
+            "mean": 93.218,
+            "p99": 164,
+            "max": 188
+          }
+        },
+        "sky": {
+          "sha256": "b37bb30e58bb1afd825ffaaee08924e0a1a2cd0dec6eedd8ab20156403c21e52",
+          "delta": {
+            "mean": 14.614,
+            "p99": 28,
+            "max": 41
+          }
+        },
+        "bounce": {
+          "sha256": "4b9721b1884410772ca526cc13bbbdc368902fd979d48e3561ea5fa732de1e3d",
+          "delta": {
+            "mean": 0.041,
+            "p99": 1,
+            "max": 33
+          }
+        },
+        "side": {
+          "sha256": "b846ddeee3c17498264baabe2fb5940e06e689be838c20a521e2c12fd4d58ef9",
+          "delta": {
+            "mean": 25.66,
+            "p99": 116,
+            "max": 198
+          }
+        },
+        "plain": {
+          "sha256": "373499ca01f1ded308c64c51c9e9dc1f51d004bb2641db11763c0e0434f13512",
+          "delta": {
+            "mean": 17.709,
+            "p99": 63,
+            "max": 193
+          }
+        },
+        "relit": {
+          "sha256": "d6c556284cc7f8a2d5c48e5a74a077a8e32f083941178b226c04dd9f5bdfbc36",
+          "delta": {
+            "mean": 13.619,
+            "p99": 58,
+            "max": 188
+          }
+        }
+      }
+    },
+    {
+      "key": "09-range",
+      "shot": {
+        "eye": [
+          1170,
+          268.9333,
+          -2470
+        ],
+        "target": [
+          1831.863,
+          244.4888,
+          -2697.8977
+        ],
+        "fov": 32,
+        "id": "range",
+        "label": "블랙마운틴 전경",
+        "frame": 24
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 7.829,
+        "p99": 33,
+        "max": 108
+      },
+      "mesh": {
+        "calls": 70,
+        "geometries": 37,
+        "textures": 27,
+        "triangles": 1048603
+      },
+      "variants": {
+        "before": {
+          "sha256": "879ae8ad575ef3d1b1a3db08bdcbfe80bb0c44983ded7b85f5e4aead03852319",
+          "delta": {
+            "mean": 11.602,
+            "p99": 61,
+            "max": 166
+          },
+          "distribution": {
+            "edgeDensity": 0.457,
+            "colorEntropyBits": 5.09,
+            "dominantColorShare": 0.082,
+            "luminance": {
+              "p5": 44.9,
+              "p95": 183.6,
+              "contrast": 138.7
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "f62fb38ee693ace0cc8cd6481ef6275c1c16f8593b69f519938632c8c04661d2",
+          "delta": {
+            "mean": 5.729,
+            "p99": 43,
+            "max": 178
+          }
+        },
+        "live": {
+          "sha256": "2eabd135c131294dd8e61c4a7ef77b8976fead11d522859373bbbd2433f58a94",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.365,
+            "colorEntropyBits": 5.13,
+            "dominantColorShare": 0.093,
+            "luminance": {
+              "p5": 45.4,
+              "p95": 171.2,
+              "contrast": 125.8
+            }
+          }
+        },
+        "direct": {
+          "sha256": "cdc8fa7bf45f646c55657cd07723005e712cd6d691bd1fa28310c88638a83f18",
+          "delta": {
+            "mean": 28.335,
+            "p99": 130,
+            "max": 165
+          }
+        },
+        "sky": {
+          "sha256": "1d4698c342eaaa34d21b7d075e85c8205ca17828e6bf8703e0f23db626aa7f03",
+          "delta": {
+            "mean": 7.039,
+            "p99": 18,
+            "max": 36
+          }
+        },
+        "bounce": {
+          "sha256": "a393c0c0ec2e7cfdedf57f6d3fe035a2fbdad1b9d93eb99ca286bfc86ecc7919",
+          "delta": {
+            "mean": 0.765,
+            "p99": 7,
+            "max": 45
+          }
+        },
+        "side": {
+          "sha256": "8b921676f452a359ca86bf9e3483054e91928fc75e98633e2a97dd185eaad167",
+          "delta": {
+            "mean": 29.244,
+            "p99": 129,
+            "max": 172
+          }
+        },
+        "plain": {
+          "sha256": "3adf254a1c27879704b7b1f0d0e157242219158e85980794ae34a4fa26b74817",
+          "delta": {
+            "mean": 6.106,
+            "p99": 31,
+            "max": 176
+          }
+        },
+        "relit": {
+          "sha256": "4359a69e0ba016e52f789aebd9d389f76a810d1c906bba21d8d4b87c44d0f62c",
+          "delta": {
+            "mean": 5.349,
+            "p99": 27,
+            "max": 177
+          }
+        }
+      }
+    },
+    {
+      "key": "09-sandSheet",
+      "shot": {
+        "eye": [
+          1510,
+          82.3204,
+          -2160
+        ],
+        "target": [
+          2167.7848,
+          119.0059,
+          -2399.4141
+        ],
+        "fov": 39,
+        "id": "sandSheet",
+        "label": "바람을 맞는 모래밭",
+        "frame": 60
+      },
+      "worldSHA256": "57679fec35f84b9c2bc7fc9754a8ffe808acf120989764272ac1e22e49ccfa06",
+      "controlSHA256": "80e149deb492aed32cfaca6184f4f2298b02cf583839d5195cee3e26bc4ae552",
+      "baselineSHA256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+      "lightDelta": {
+        "mean": 12.881,
+        "p99": 35,
+        "max": 131
+      },
+      "mesh": {
+        "calls": 77,
+        "geometries": 37,
+        "textures": 27,
+        "triangles": 1190541
+      },
+      "variants": {
+        "before": {
+          "sha256": "8dca7a139986558fbad0f1981b83e9af9af8fde313c6a8b34e2ccf453cc64577",
+          "delta": {
+            "mean": 12.002,
+            "p99": 65,
+            "max": 215
+          },
+          "distribution": {
+            "edgeDensity": 0.375,
+            "colorEntropyBits": 5.48,
+            "dominantColorShare": 0.066,
+            "luminance": {
+              "p5": 50.2,
+              "p95": 175.7,
+              "contrast": 125.5
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "aed6ed90d1c5d35779ad3792dc0f08ffc204b51d8c2daaf70b12938e1ab4a36c",
+          "delta": {
+            "mean": 9.104,
+            "p99": 58,
+            "max": 212
+          }
+        },
+        "live": {
+          "sha256": "8065aa051083f0f21b362225a099297bb64faff606b12928186d3f61ed9f8da9",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.394,
+            "colorEntropyBits": 5.59,
+            "dominantColorShare": 0.101,
+            "luminance": {
+              "p5": 51.2,
+              "p95": 171.7,
+              "contrast": 120.6
+            }
+          }
+        },
+        "direct": {
+          "sha256": "0fed3db84f1944b6c0d125a8fc8b7c3333e4785d3b32e134973ce69bc3acf4d1",
+          "delta": {
+            "mean": 61.259,
+            "p99": 171,
+            "max": 191
+          }
+        },
+        "sky": {
+          "sha256": "8b8081b4ec4c35d5de04919f47434b2f1c26a676e2b4d62c2f0abbbe11b8e4b6",
+          "delta": {
+            "mean": 9.026,
+            "p99": 23,
+            "max": 58
+          }
+        },
+        "bounce": {
+          "sha256": "a1514ce8ad6b205303da721af4dbf37376c851831f81e82a6d5795798f866dfc",
+          "delta": {
+            "mean": 0.512,
+            "p99": 6,
+            "max": 64
+          }
+        },
+        "side": {
+          "sha256": "ac5247d56b48d11a9f7632b5328d73e43a3d97b44ec43d1c4ed2c1977d2adf3b",
+          "delta": {
+            "mean": 29.115,
+            "p99": 131,
+            "max": 194
+          }
+        },
+        "plain": {
+          "sha256": "19e418ece8e2927073a4903fc03e54199f61594b4956bcfc95e5999e4812f47b",
+          "delta": {
+            "mean": 11.924,
+            "p99": 69,
+            "max": 222
+          }
+        },
+        "relit": {
+          "sha256": "1c1c69edda1c688b769adfc81ea344b8b8d14c33853bf8d5caff15a1685c0e4c",
+          "delta": {
+            "mean": 9.605,
+            "p99": 66,
+            "max": 219
+          }
+        }
+      }
+    },
+    {
+      "key": "07-gate",
+      "shot": {
+        "eye": [
+          -115.3,
+          171.2112,
+          2721.7
+        ],
+        "target": [
+          -334.5788,
+          258.9179,
+          2004.4714
+        ],
+        "fov": 42,
+        "id": "gate",
+        "label": "모래의 문",
+        "reference": "wadi-08",
+        "frame": 0
+      },
+      "worldSHA256": "972ebd9dbd77958dccc1f75fb981cc4d40be00f6eba52f4df8a09a4f5aebf697",
+      "controlSHA256": "a3526b5ec1c7178fc96e9052e3b3e7b67fb8d6b566f8feb988134b2d6f9b99f8",
+      "baselineSHA256": "de5d3f8b7f7d61fcd5cec01c650e1e7c19b1acf07cffab3a6c42fd841583373b",
+      "lightDelta": {
+        "mean": 15.952,
+        "p99": 80,
+        "max": 183
+      },
+      "mesh": {
+        "calls": 22,
+        "geometries": 22,
+        "textures": 20,
+        "triangles": 346278
+      },
+      "variants": {
+        "before": {
+          "sha256": "a0bdcb473d20179dcb9f1d0fac388e6d85690899324113dd5515deb28020c86f",
+          "delta": {
+            "mean": 12.905,
+            "p99": 119,
+            "max": 228
+          },
+          "distribution": {
+            "edgeDensity": 0.384,
+            "colorEntropyBits": 6.07,
+            "dominantColorShare": 0.111,
+            "luminance": {
+              "p5": 33.8,
+              "p95": 212.6,
+              "contrast": 178.8
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "a0bdcb473d20179dcb9f1d0fac388e6d85690899324113dd5515deb28020c86f",
+          "delta": {
+            "mean": 12.905,
+            "p99": 119,
+            "max": 228
+          }
+        },
+        "live": {
+          "sha256": "b0e503eac737e8dffbfc60839632d911cd20cc1526dffa7064a023d35695f379",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.386,
+            "colorEntropyBits": 6.34,
+            "dominantColorShare": 0.043,
+            "luminance": {
+              "p5": 29.8,
+              "p95": 213.9,
+              "contrast": 184
+            }
+          }
+        },
+        "direct": {
+          "sha256": "8fd8e96944ad8d25899f620997abe819eb8a31fe2df80d12328c47a9a31ff1ad",
+          "delta": {
+            "mean": 15.062,
+            "p99": 125,
+            "max": 219
+          }
+        },
+        "sky": {
+          "sha256": "8ddfcf7fa431403471ea8ce1b846950e37abbeb390c8ac3bcc696b5eec39cda2",
+          "delta": {
+            "mean": 20.83,
+            "p99": 97,
+            "max": 138
+          }
+        },
+        "bounce": {
+          "sha256": "075399ad9326b653d1af0328a53d5aa469825255d89b6b2edd9aef0cd72ba4b1",
+          "delta": {
+            "mean": 1.521,
+            "p99": 15,
+            "max": 61
+          }
+        },
+        "side": {
+          "sha256": "50937bbe9ba3a325428444864c840b6551449dfffe4499d4d4ed8e60f78e1775",
+          "delta": {
+            "mean": 38.509,
+            "p99": 151,
+            "max": 221
+          }
+        },
+        "plain": {
+          "sha256": "7b68d39e7815a9e8f21f93241b51ed66980ac16f5b1064fae078632788304ce2",
+          "delta": {
+            "mean": 8.485,
+            "p99": 133,
+            "max": 227
+          }
+        },
+        "relit": {
+          "sha256": "8f6048f672a0c89389f3ff6323aee5367e1253c9a611430a84cea553ac11a9e3",
+          "delta": {
+            "mean": 12.494,
+            "p99": 136,
+            "max": 228
+          }
+        },
+        "path": {
+          "sha256": "5136796611e92947422a7bde73863624615f81e13c9f15eb2fc9244209c77e73",
+          "delta": {
+            "mean": 4.095,
+            "p99": 42,
+            "max": 215
+          },
+          "distribution": {
+            "edgeDensity": 0.372,
+            "colorEntropyBits": 6.38,
+            "dominantColorShare": 0.047,
+            "luminance": {
+              "p5": 27.8,
+              "p95": 213.9,
+              "contrast": 186.1
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "07-apron",
+      "shot": {
+        "eye": [
+          -126.6113,
+          168.4981,
+          2704.6299
+        ],
+        "target": [
+          -320.7256,
+          246.4,
+          1980.1855
+        ],
+        "fov": 40,
+        "id": "apron",
+        "label": "바위 그늘",
+        "reference": "windward-04",
+        "frame": 153
+      },
+      "worldSHA256": "972ebd9dbd77958dccc1f75fb981cc4d40be00f6eba52f4df8a09a4f5aebf697",
+      "controlSHA256": "a3526b5ec1c7178fc96e9052e3b3e7b67fb8d6b566f8feb988134b2d6f9b99f8",
+      "baselineSHA256": "de5d3f8b7f7d61fcd5cec01c650e1e7c19b1acf07cffab3a6c42fd841583373b",
+      "lightDelta": {
+        "mean": 17.363,
+        "p99": 78,
+        "max": 186
+      },
+      "mesh": {
+        "calls": 22,
+        "geometries": 22,
+        "textures": 20,
+        "triangles": 347851
+      },
+      "variants": {
+        "before": {
+          "sha256": "deec4d61b607debff0c476ace50bde834917ffa80e940a553769f83ad7b1e4ac",
+          "delta": {
+            "mean": 10.737,
+            "p99": 79,
+            "max": 233
+          },
+          "distribution": {
+            "edgeDensity": 0.393,
+            "colorEntropyBits": 5.93,
+            "dominantColorShare": 0.105,
+            "luminance": {
+              "p5": 36.2,
+              "p95": 207.1,
+              "contrast": 170.9
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "deec4d61b607debff0c476ace50bde834917ffa80e940a553769f83ad7b1e4ac",
+          "delta": {
+            "mean": 10.737,
+            "p99": 79,
+            "max": 233
+          }
+        },
+        "live": {
+          "sha256": "fffe613b139c18f326c5f9645982341a83ea9ce66b70f4de3a7fd31bb9df6b54",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.392,
+            "colorEntropyBits": 6.2,
+            "dominantColorShare": 0.048,
+            "luminance": {
+              "p5": 32.3,
+              "p95": 207.4,
+              "contrast": 175.1
+            }
+          }
+        },
+        "direct": {
+          "sha256": "ff1c164ab47f5713844c1c605b1d07ea618c39878f0e789cdb8937e7c86313bc",
+          "delta": {
+            "mean": 16.831,
+            "p99": 115,
+            "max": 207
+          }
+        },
+        "sky": {
+          "sha256": "2709df36d75c186e28a0a2cd9ee5b4d0dc1ee0c6f3e939890bbdd69186ffdef2",
+          "delta": {
+            "mean": 25.791,
+            "p99": 107,
+            "max": 165
+          }
+        },
+        "bounce": {
+          "sha256": "25c861dd476e4e846d25bde481824c4baff543c83ee4852a7ae0829bbe0ad651",
+          "delta": {
+            "mean": 1.23,
+            "p99": 13,
+            "max": 40
+          }
+        },
+        "side": {
+          "sha256": "01f07cbc1472e1045122c57cc16f00dd9215a4d64e4a0d77cef9d22b58db7789",
+          "delta": {
+            "mean": 36.328,
+            "p99": 143,
+            "max": 206
+          }
+        },
+        "plain": {
+          "sha256": "46abb6a65e9ab2f8fce3117260a241b6a7c54e6f6edbea5fde086d6155e2c5b3",
+          "delta": {
+            "mean": 6.564,
+            "p99": 84,
+            "max": 236
+          }
+        },
+        "relit": {
+          "sha256": "d30814a730654d9d210c6fe910024fdedb9b7af56288a0e57cd17ef122cf14c6",
+          "delta": {
+            "mean": 11.588,
+            "p99": 91,
+            "max": 237
+          }
+        },
+        "path": {
+          "sha256": "7f2f7ebfa72df654afe8ca30f7ae4a170b12b1946d56e78e5d8fd03c6f1ccdfa",
+          "delta": {
+            "mean": 4.533,
+            "p99": 54,
+            "max": 203
+          },
+          "distribution": {
+            "edgeDensity": 0.368,
+            "colorEntropyBits": 6.2,
+            "dominantColorShare": 0.059,
+            "luminance": {
+              "p5": 31.8,
+              "p95": 207.6,
+              "contrast": 175.8
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "07-ridge",
+      "shot": {
+        "eye": [
+          -139.626,
+          168.2043,
+          2414.4382
+        ],
+        "target": [
+          177.3377,
+          208.8228,
+          1734.7073
+        ],
+        "fov": 39,
+        "id": "ridge",
+        "label": "마지막 사구",
+        "reference": "windward-12",
+        "frame": 648
+      },
+      "worldSHA256": "972ebd9dbd77958dccc1f75fb981cc4d40be00f6eba52f4df8a09a4f5aebf697",
+      "controlSHA256": "a3526b5ec1c7178fc96e9052e3b3e7b67fb8d6b566f8feb988134b2d6f9b99f8",
+      "baselineSHA256": "de5d3f8b7f7d61fcd5cec01c650e1e7c19b1acf07cffab3a6c42fd841583373b",
+      "lightDelta": {
+        "mean": 21.295,
+        "p99": 66,
+        "max": 103
+      },
+      "mesh": {
+        "calls": 12,
+        "geometries": 22,
+        "textures": 20,
+        "triangles": 233550
+      },
+      "variants": {
+        "before": {
+          "sha256": "370e5d1ebd061b37c25374f95496275e72c5b6e57daaf6e2318a960637d86f97",
+          "delta": {
+            "mean": 10.874,
+            "p99": 46,
+            "max": 209
+          },
+          "distribution": {
+            "edgeDensity": 0.492,
+            "colorEntropyBits": 5.45,
+            "dominantColorShare": 0.092,
+            "luminance": {
+              "p5": 27.9,
+              "p95": 165,
+              "contrast": 137.1
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "370e5d1ebd061b37c25374f95496275e72c5b6e57daaf6e2318a960637d86f97",
+          "delta": {
+            "mean": 10.874,
+            "p99": 46,
+            "max": 209
+          }
+        },
+        "live": {
+          "sha256": "b6193a745fcdf14636400fb04e0e1b16fc945873bea121ae141e3b1d90362448",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.489,
+            "colorEntropyBits": 5.44,
+            "dominantColorShare": 0.084,
+            "luminance": {
+              "p5": 35.6,
+              "p95": 168.5,
+              "contrast": 132.9
+            }
+          }
+        },
+        "direct": {
+          "sha256": "34849410833ab22b5fcd07101db58ac4dbe366d1ef16b90165815707283f3d95",
+          "delta": {
+            "mean": 29.822,
+            "p99": 126,
+            "max": 154
+          }
+        },
+        "sky": {
+          "sha256": "dafbc4b65dd44334cfb49c8fb55a8106e273e3386011d746375a60838ada568b",
+          "delta": {
+            "mean": 35.893,
+            "p99": 105,
+            "max": 142
+          }
+        },
+        "bounce": {
+          "sha256": "d4d3968a62dae368328821bf1d20e2a047c27b1415f8ac8b9e250d03a7fa0c63",
+          "delta": {
+            "mean": 2.224,
+            "p99": 17,
+            "max": 41
+          }
+        },
+        "side": {
+          "sha256": "8192daed3bd586cff68510194ade20e13c6b664cf36c2f6ebd7ab7684f619d0a",
+          "delta": {
+            "mean": 40.647,
+            "p99": 149,
+            "max": 175
+          }
+        },
+        "plain": {
+          "sha256": "b854731bfdb54323834381d0ce8a37079feb5097fa47bfb62e7605d6c18c98a3",
+          "delta": {
+            "mean": 4.197,
+            "p99": 16,
+            "max": 212
+          }
+        },
+        "relit": {
+          "sha256": "59c34520d891884f10590507f067759b80df4d45195531135913095afb7900de",
+          "delta": {
+            "mean": 11.073,
+            "p99": 29,
+            "max": 214
+          }
+        }
+      }
+    },
+    {
+      "key": "08-crest",
+      "shot": {
+        "id": "crest",
+        "label": "모래 등성이",
+        "frame": 0,
+        "eye": [
+          -1095,
+          430.92,
+          -300
+        ],
+        "target": [
+          -542,
+          222,
+          1307
+        ],
+        "fov": 41
+      },
+      "worldSHA256": "10a2592d3a50573cb0e79f3619ece4435d922329d76c62896fecfc5b18b526a7",
+      "controlSHA256": "1efd21c4642948d094cc5374ff8630e2a210a0635da768a0669f9b77757a376b",
+      "baselineSHA256": "fd19cbc56cfa569647013b96b8310cb4e2b63e5b70db5e404b98778effd83e8d",
+      "lightDelta": {
+        "mean": 4.934,
+        "p99": 31,
+        "max": 69
+      },
+      "mesh": {
+        "calls": 16,
+        "geometries": 4,
+        "textures": 25,
+        "triangles": 573171
+      },
+      "variants": {
+        "before": {
+          "sha256": "1b312b6c04bfe5073afca5357ea42120a03e6040ef2ad67f91251f33c2991edb",
+          "delta": {
+            "mean": 5.365,
+            "p99": 38,
+            "max": 83
+          },
+          "distribution": {
+            "edgeDensity": 0.114,
+            "colorEntropyBits": 5.68,
+            "dominantColorShare": 0.07,
+            "luminance": {
+              "p5": 44.1,
+              "p95": 198.7,
+              "contrast": 154.7
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "1b312b6c04bfe5073afca5357ea42120a03e6040ef2ad67f91251f33c2991edb",
+          "delta": {
+            "mean": 5.365,
+            "p99": 38,
+            "max": 83
+          }
+        },
+        "live": {
+          "sha256": "f3c5ee197501b18b42d8cd7c18270235caac6f56dc2cdc51dc1ffca823b743d1",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.1,
+            "colorEntropyBits": 5.66,
+            "dominantColorShare": 0.071,
+            "luminance": {
+              "p5": 42.4,
+              "p95": 198.8,
+              "contrast": 156.3
+            }
+          }
+        },
+        "direct": {
+          "sha256": "f6f3f79190ed3c71a32b608c70e4559a61ab1805fdda0d9aab824cfa20189d54",
+          "delta": {
+            "mean": 25.616,
+            "p99": 138,
+            "max": 151
+          }
+        },
+        "sky": {
+          "sha256": "81fc11a992f3ce3cfb4a984af710b2a5f595b9f24437c3f1cbe1cc281fec4dfd",
+          "delta": {
+            "mean": 18.288,
+            "p99": 69,
+            "max": 83
+          }
+        },
+        "bounce": {
+          "sha256": "a4a32e646e27c2001e6e638e8bfce120c9cc9299ce393c6ec1a187d26319310b",
+          "delta": {
+            "mean": 0.379,
+            "p99": 5,
+            "max": 10
+          }
+        },
+        "side": {
+          "sha256": "5ccddad7a24acda065d26dcfa318c893c1b3f976606608b33711ee188a0946b6",
+          "delta": {
+            "mean": 55.192,
+            "p99": 166,
+            "max": 176
+          }
+        },
+        "plain": {
+          "sha256": "55e79d2d882576764808da54ae55ca8c4add7a00a5f5ec297a7cac5720410840",
+          "delta": {
+            "mean": 1.876,
+            "p99": 7,
+            "max": 81
+          }
+        },
+        "relit": {
+          "sha256": "5ea9511f40d2db88d04ecf5a57c1738fbf2fce0b0897467381c0e5359913e66b",
+          "delta": {
+            "mean": 2.637,
+            "p99": 9,
+            "max": 70
+          }
+        },
+        "path": {
+          "sha256": "cea99ac496009a85686b83d1b020adcbf4ea34c24b15988ded6e4d138762c317",
+          "delta": {
+            "mean": 0.847,
+            "p99": 6,
+            "max": 96
+          },
+          "distribution": {
+            "edgeDensity": 0.096,
+            "colorEntropyBits": 5.63,
+            "dominantColorShare": 0.076,
+            "luminance": {
+              "p5": 43.3,
+              "p95": 198.8,
+              "contrast": 155.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "08-grains",
+      "shot": {
+        "id": "grains",
+        "label": "낮게 본 모래결",
+        "frame": 124,
+        "eye": [
+          -1101.2,
+          428.7462,
+          -322
+        ],
+        "target": [
+          -1047.8709,
+          393.005,
+          -225.7918
+        ],
+        "fov": 47
+      },
+      "worldSHA256": "10a2592d3a50573cb0e79f3619ece4435d922329d76c62896fecfc5b18b526a7",
+      "controlSHA256": "1efd21c4642948d094cc5374ff8630e2a210a0635da768a0669f9b77757a376b",
+      "baselineSHA256": "fd19cbc56cfa569647013b96b8310cb4e2b63e5b70db5e404b98778effd83e8d",
+      "lightDelta": {
+        "mean": 10.954,
+        "p99": 71,
+        "max": 95
+      },
+      "mesh": {
+        "calls": 16,
+        "geometries": 4,
+        "textures": 25,
+        "triangles": 573171
+      },
+      "variants": {
+        "before": {
+          "sha256": "2177cc3a07353dfc863f2be259772d3cf3f5952d01bdff8ab2ab38b26a0fea1b",
+          "delta": {
+            "mean": 13.194,
+            "p99": 86,
+            "max": 147
+          },
+          "distribution": {
+            "edgeDensity": 0.309,
+            "colorEntropyBits": 5.87,
+            "dominantColorShare": 0.058,
+            "luminance": {
+              "p5": 45.2,
+              "p95": 194.9,
+              "contrast": 149.8
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "2177cc3a07353dfc863f2be259772d3cf3f5952d01bdff8ab2ab38b26a0fea1b",
+          "delta": {
+            "mean": 13.194,
+            "p99": 86,
+            "max": 147
+          }
+        },
+        "live": {
+          "sha256": "a7345c4360652e2e8c1c30ce4c19a53a1915cabf6200a3325fa2b4be12a931c6",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.321,
+            "colorEntropyBits": 5.97,
+            "dominantColorShare": 0.046,
+            "luminance": {
+              "p5": 44.5,
+              "p95": 198.7,
+              "contrast": 154.2
+            }
+          }
+        },
+        "direct": {
+          "sha256": "5f23a2778ecf2a6187a4c7d2ca43d86a24b90671702c600f57825b45bb69a6ad",
+          "delta": {
+            "mean": 40.925,
+            "p99": 144,
+            "max": 159
+          }
+        },
+        "sky": {
+          "sha256": "5f6afc4c3cf2bbf3fc2918accb7fc0ed6c2184eb50187b0602799cc9e54f6bd5",
+          "delta": {
+            "mean": 23.568,
+            "p99": 68,
+            "max": 82
+          }
+        },
+        "bounce": {
+          "sha256": "0b9b97375e09ed3b23584b62a0a90190410077695dbab17657bcfe8e088c94e3",
+          "delta": {
+            "mean": 0.195,
+            "p99": 3,
+            "max": 9
+          }
+        },
+        "side": {
+          "sha256": "2b1725cfa0010d7c612b4d8a68ac62d6ae9e0c20cafeebc25d966bb042296d19",
+          "delta": {
+            "mean": 57.127,
+            "p99": 161,
+            "max": 178
+          }
+        },
+        "plain": {
+          "sha256": "af3d14eb94a4da50ecc21bf2620d44629be834b993e239acbcb09231e802e51d",
+          "delta": {
+            "mean": 3.665,
+            "p99": 24,
+            "max": 145
+          }
+        },
+        "relit": {
+          "sha256": "f40cae9ae231345375b8a017c26dba59c05e88d5c1039c7ccfd55d1790d43e32",
+          "delta": {
+            "mean": 5.302,
+            "p99": 24,
+            "max": 135
+          }
+        }
+      }
+    },
+    {
+      "key": "08-clay",
+      "shot": {
+        "id": "clay",
+        "label": "갈라진 점토",
+        "frame": 459,
+        "eye": [
+          1090,
+          87.519,
+          10380
+        ],
+        "target": [
+          335,
+          -107,
+          9724
+        ],
+        "fov": 50
+      },
+      "worldSHA256": "10a2592d3a50573cb0e79f3619ece4435d922329d76c62896fecfc5b18b526a7",
+      "controlSHA256": "1efd21c4642948d094cc5374ff8630e2a210a0635da768a0669f9b77757a376b",
+      "baselineSHA256": "fd19cbc56cfa569647013b96b8310cb4e2b63e5b70db5e404b98778effd83e8d",
+      "lightDelta": {
+        "mean": 3.359,
+        "p99": 13,
+        "max": 35
+      },
+      "mesh": {
+        "calls": 17,
+        "geometries": 5,
+        "textures": 25,
+        "triangles": 692431
+      },
+      "variants": {
+        "before": {
+          "sha256": "58c769ddd9f7f512ab8d1b476c6a025fb25c92e8a7f25c161c01875b8231a098",
+          "delta": {
+            "mean": 5.611,
+            "p99": 37,
+            "max": 121
+          },
+          "distribution": {
+            "edgeDensity": 0.535,
+            "colorEntropyBits": 5.33,
+            "dominantColorShare": 0.169,
+            "luminance": {
+              "p5": 91.9,
+              "p95": 194.9,
+              "contrast": 103
+            }
+          }
+        },
+        "legacy": {
+          "sha256": "58c769ddd9f7f512ab8d1b476c6a025fb25c92e8a7f25c161c01875b8231a098",
+          "delta": {
+            "mean": 5.611,
+            "p99": 37,
+            "max": 121
+          }
+        },
+        "live": {
+          "sha256": "46d15940005c1b6823ee3895951407b63492e2043a63f0bdea88fb62e1474ce5",
+          "delta": {
+            "mean": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "distribution": {
+            "edgeDensity": 0.547,
+            "colorEntropyBits": 5.65,
+            "dominantColorShare": 0.092,
+            "luminance": {
+              "p5": 98.7,
+              "p95": 194.9,
+              "contrast": 96.2
+            }
+          }
+        },
+        "direct": {
+          "sha256": "747c84c29eef601621c52659d50a1f0b7be3c263c66679aa2e5b85906f1f45f9",
+          "delta": {
+            "mean": 40.152,
+            "p99": 114,
+            "max": 138
+          }
+        },
+        "sky": {
+          "sha256": "0a6149ae4f60140dc3e02b0036357151e8e8a94ba2097977a14d68c19ed45875",
+          "delta": {
+            "mean": 39.079,
+            "p99": 119,
+            "max": 154
+          }
+        },
+        "bounce": {
+          "sha256": "a64e8dd56aaabfb848caeb84408e77d1d7c14f9316ed6feb0bbcd9132d29b3a4",
+          "delta": {
+            "mean": 0.13,
+            "p99": 3,
+            "max": 9
+          }
+        },
+        "side": {
+          "sha256": "08379fe1e8bbddc9c591a66ff1d9f9032b6ecc7cfa44219c09a648b6213ce465",
+          "delta": {
+            "mean": 35.593,
+            "p99": 134,
+            "max": 174
+          }
+        },
+        "plain": {
+          "sha256": "b7d96a104ee972f9a5e7772a6a4551b7cad9fe2d85a41f994f9230e6aa5561b0",
+          "delta": {
+            "mean": 7.163,
+            "p99": 40,
+            "max": 120
+          }
+        },
+        "relit": {
+          "sha256": "735428f6071c4b8d880f63235b00c6fe9dae83be42e8c930d2d132d0b80bbe31",
+          "delta": {
+            "mean": 4.923,
+            "p99": 32,
+            "max": 112
+          }
+        },
+        "path": {
+          "sha256": "cae3ae64afcd0d7727476f1b376e1b6535d0c8d61c4c833515169a87430c73fc",
+          "delta": {
+            "mean": 1.633,
+            "p99": 11,
+            "max": 86
+          },
+          "distribution": {
+            "edgeDensity": 0.538,
+            "colorEntropyBits": 5.56,
+            "dominantColorShare": 0.11,
+            "luminance": {
+              "p5": 101.3,
+              "p95": 194.8,
+              "contrast": 93.5
+            }
+          }
+        }
+      }
+    }
+  ]
+}
