@@ -2,6 +2,8 @@ import type * as T from 'three/webgpu'
 import {
   attribute,
   color,
+  dFdx,
+  dFdy,
   dot,
   float,
   fwidth,
@@ -67,7 +69,12 @@ export function sandSurface(
   const facing = dot(n.xz, wind).negate()
   const field = texture(noise, vec2(s.mul(0.0081), t.mul(0.023)))
   const fans = texture(noise, vec2(s.mul(0.049), t.mul(0.084)))
-  const grit = texture(noise, vec2(s.mul(1.06), t.mul(1.43)))
+  // Grain G/B are smooth 128-cell fields baked into the 512 tile.
+  // Recover part of the detail attenuated by the bake before mipmapping.
+  // The bias is restricted to grain normals and their correlated coverage.
+  const grainBias = float(-0.75)
+  const grainsAt = (uv: T.Node<'vec2'>) => texture(noise, uv).bias(grainBias)
+  const grit = grainsAt(vec2(s.mul(1.06), t.mul(1.43)))
   const sunColor = color(world.environment.sun)
   let mask: V3 | undefined
   function ground(supply: Scalar, wear: Scalar, wake?: Wake) {
@@ -97,13 +104,15 @@ export function sandSurface(
     const cosine = dot(n, ray.negate()).saturate()
     const offset = dot(ray.xz, wind).div(cosine.max(0.23)).mul(amplitude).mul(0.107)
     function wave(phase: Scalar, carrier: Scalar) {
-      // Fade before Nyquist. Estimate one relief intersection along the
-      // ray. Derivatives are taken on the unwrapped phase *before* shifting.
-      // Use the unwarped carrier for the primary footprint. High
-      // frequency noise in a derivative would toggle visibility per quad.
-      const footprint = fwidth(carrier).mul(1.07).add(fwidth(t).mul(2.8))
-      const pass = smoothstep(0.65, 2.85, footprint).oneMinus()
-      const harmonic = smoothstep(0.28, 1.4, footprint).oneMinus()
+      // Square pixel grid: either axis aliases at pi radians per sample.
+      // Summing both rates discards diagonal ripples too soon. Reserve a
+      // small margin for the second axis and unresolved crosswind warp.
+      // Differentiate the unwrapped carrier before the parallax shift.
+      const x = dFdx(carrier).abs(),
+        y = dFdy(carrier).abs()
+      const footprint = x.max(y).add(x.min(y).mul(0.16)).add(fwidth(t).mul(0.85))
+      const pass = smoothstep(0.94, Math.PI, footprint).oneMinus()
+      const harmonic = smoothstep(0.44, Math.PI / 2, footprint).oneMinus()
       const angle = phase.sub(phase.cos().mul(offset).mul(pass))
       const height = angle.cos().mul(pass)
       const slope = angle.sin().add(angle.mul(2).add(0.93).sin().mul(0.36).mul(harmonic)).mul(pass)
@@ -152,6 +161,7 @@ export function sandSurface(
   }
   return {
     ground,
+    grainsAt,
     deposition,
     display(lit: V3) {
       if (!mask) return lit

@@ -68,10 +68,11 @@ export function desert(
   const across = dot(cross, p.xz)
   const drift = texture(noise, vec2(along.mul(0.0006), across.mul(0.00033)))
   const rippleField = texture(noise, vec2(along.mul(0.012), across.mul(0.0048)))
-  const grains = texture(noise, p.xz.mul(0.28))
+  const grainsAt = transport?.grainsAt ?? ((uv: T.Node<'vec2'>) => texture(noise, uv))
+  const grains = grainsAt(p.xz.mul(0.28))
   // Fine grains are aperiodic relative to the 2 m scan. Mip filtering
   // removes the glint as soon as the camera cannot resolve a grain.
-  const grit = texture(noise, vec2(p.x.mul(3.87).add(p.z.mul(1.27)), p.z.mul(3.87).sub(p.x.mul(1.27))))
+  const grit = grainsAt(vec2(p.x.mul(3.87).add(p.z.mul(1.27)), p.z.mul(3.87).sub(p.x.mul(1.27))))
   const textureUV = vec2(p.x, p.z.negate())
   const particles = texture(maps.maps.sand, textureUV.mul(0.5))
   const abrasion = texture(maps.maps.stone, textureUV.mul(0.24))
