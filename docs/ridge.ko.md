@@ -93,3 +93,16 @@ node tests/ridge-page.mjs
 - [렌즈 복원](../tests/ridge-roundtrip.mjs)은 저장한 방향별 기울기를 독립적인 카메라 투영으로 표시점 21개에 대응시킨다. 위치를 고정하고 방향과 화각을 다시 찾는다. 화면에 표본이 21개 미만인 2곳을 제외한 111곳 모두 1픽셀 이내였다. 이때도 화각의 최대 차이는 8.72°였다. 실제 화각과 1° 넘게 차이가 난 16곳에서 모두 다른 화각을 찾았다. 이 16곳을 포함해 31곳에서 경고가 나왔다. 111개 시점과 156개 사진의 조합으로 만든 17,316개 월드를 파서에서 확인했다.
 - [문서 검사](../tests/ridge-page.mjs)는 오프라인 Chromium에서 사진을 고르고, 점을 옮기고, 지우고, 복원하고, 월드 10개를 내려받는다. 관리형 브라우저의 파일 URL 제한 때문에 저장한 HTML 전체를 `setContent`에 전달한다.
 - [데스크톱 검사](../tests/ridge-desktop.mjs)는 받은 JSON의 첫 북마크를 패키징된 Studio와 Player에 각각 넘긴다. 사진이 있는 경우 Studio가 정확한 자료를 띄웠는지도 확인한다.
+
+## 같은 렌즈로 발밑 바꾸기
+
+[SHORE-02에서 계산한 월드](references/worlds/ridge/shore-02.json)의 첫 눈 위치, 주시점과 세로 화각을 그대로 두고, 모래 언덕의 바람과 아침 안개를 조절했다. [아침 사구](references/worlds/dune.json)에서 `ridge`, `sedge`, `cross`, `eastern` 순으로 가 보자. 시차가 크게 보이는 출발점 주변에 사초 34,551포기와 돌 1,623개를 배치했다. 물과 경사로 탈락한 후보는 뺀 수치다. 이 예제는 수면 반사와 체적 구름을 켠 비교용이다. 이 지형에서 모래가 검은 것은 화산성 해변을 참고했기 때문이다.
+
+```sh
+npm run build
+npm start -- --open=./docs/references/worlds/dune.json --gate --bookmark=ridge
+npm run player -- --open=./docs/references/worlds/dune.json --gate --bookmark=eastern
+```
+
+- [내보낸 월드 재검사](measurements/v0.2.0/ridge/desktop.json)에서 세 사진과 로컬 윤곽으로 저장한 파일까지 네 쌍을 확인했다. 패키징된 두 앱에서 캡처한 2,592 × 1,080 PNG는 쌍마다 SHA-256이 일치했다. 숨은 오류 표시 요소가 존재할 때도 로드 도중 촬영하지 않도록 제목 또는 실제 오류가 표시될 때까지 기다렸다.
+- [아침 사구 검사](measurements/v0.2.0/ridge/dune.json)에서 20초 경로 양 끝을 포함한 481개 시점의 최소 연직 간격은 236번 프레임의 1.499 m였다. 0번과 480번에서 [Studio와 Player에서 연 결과](../tests/visit.mjs)의 픽셀 차이도 0이다. 이 두 검사는 Linux x64에서 WebGL 2와 SwiftShader를 사용했다. 실기 속도를 측정한 값은 없다.

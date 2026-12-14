@@ -1,0 +1,130 @@
+{
+  "engine": "1a691ca62dd4431e160bcc9a6096c8fb78babe25434fc941ea925c232df39c45",
+  "html": "7b13028821d6a09172be23c049980546aed5af40474cd58e7e14d2f192868aff",
+  "views": [
+    {
+      "ref": "shore-02",
+      "source": "f23f7fe8cedbb6e749f50bfae9e4a6055a3283f36a9406d80309ac3962c327b5",
+      "stop": {
+        "eye": [
+          400,
+          7.998218393325796,
+          600
+        ],
+        "target": [
+          299.2775424217532,
+          13.708149685965974,
+          -1397.4539752454953
+        ],
+        "fov": 52.48046875,
+        "id": "ridge",
+        "label": "능선 · SHORE-02",
+        "reference": "shore-02",
+        "frame": 0
+      },
+      "player": "e2b02f5e1bb7e720e16b30082259a86279d50888686aa4f566a9509c729a6605",
+      "studio": "e2b02f5e1bb7e720e16b30082259a86279d50888686aa4f566a9509c729a6605",
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.786054715996045
+      }
+    },
+    {
+      "ref": "shore-01",
+      "source": "c2a6341885e62a120180e5c5db291a8c149a8577f6ecb38a9e59a8cde4f88253",
+      "stop": {
+        "eye": [
+          1800,
+          4.6,
+          1800
+        ],
+        "target": [
+          1548.929227578146,
+          20.851451813005205,
+          -184.11173010732023
+        ],
+        "fov": 50.6328125,
+        "id": "ridge",
+        "label": "능선 · SHORE-01",
+        "reference": "shore-01",
+        "frame": 0
+      },
+      "player": "3a6fa168b8defbe0d767eec3ee84f1949ea19a67c4f923be682cfe11df305f78",
+      "studio": "3a6fa168b8defbe0d767eec3ee84f1949ea19a67c4f923be682cfe11df305f78",
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 36.072776537669164
+      }
+    },
+    {
+      "ref": "grass-09",
+      "source": "2103065096640ebbabde0624cd62cc10fd3262618982ae10339f45d3ea797021",
+      "stop": {
+        "eye": [
+          680,
+          109.01828491210951,
+          -1300
+        ],
+        "target": [
+          -1019.1222509561428,
+          168.680948821941,
+          -246.70804482284552
+        ],
+        "fov": 19.45703125,
+        "id": "ridge",
+        "label": "능선 · GRASS-09",
+        "reference": "grass-09",
+        "frame": 0
+      },
+      "player": "bdc29028cf516db519739c1e3346ecf979a689a4aef4fcb479546c1cfe1f6aca",
+      "studio": "bdc29028cf516db519739c1e3346ecf979a689a4aef4fcb479546c1cfe1f6aca",
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 35.42674808682857
+      }
+    },
+    {
+      "ref": "local",
+      "source": "badd2f3581419e5d8b46feaf336545e1847919ada4a7bc084837fecbca3f2e42",
+      "stop": {
+        "eye": [
+          400,
+          7.998218393325796,
+          600
+        ],
+        "target": [
+          299.27754242193294,
+          13.708150936378246,
+          -1397.4539752419298
+        ],
+        "fov": 52.48046875,
+        "id": "ridge",
+        "label": "능선 맞추기",
+        "frame": 0
+      },
+      "player": "34027f1b643fc74a627e6545c78cda5755f9cdceeee4e13bd475d519e658d2a5",
+      "studio": "34027f1b643fc74a627e6545c78cda5755f9cdceeee4e13bd475d519e658d2a5",
+      "delta": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.786057140634796
+      }
+    }
+  ],
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+}

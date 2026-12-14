@@ -1,0 +1,50 @@
+{
+  "source": "ba2edcca71e70dc12d54825ca416bd46565d8c65b410425ad6ad98ea6721f68f",
+  "sight": {
+    "frames": 481,
+    "minimum": {
+      "frame": 236,
+      "meters": 1.4992678705358298,
+      "surface": "terrain"
+    },
+    "outside": null,
+    "submerged": null,
+    "noDirection": null
+  },
+  "rocks": 1623,
+  "plants": 34551,
+  "terrain": 663575,
+  "views": [
+    {
+      "id": "ridge",
+      "frame": 0,
+      "reference": "shore-02",
+      "player": "c7d9d46dbfd745dbdc597a0f1feea6adfb74ecdb0045d323d35c58ea94e34b7d",
+      "studio": "c7d9d46dbfd745dbdc597a0f1feea6adfb74ecdb0045d323d35c58ea94e34b7d",
+      "difference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.21399832816199
+      }
+    },
+    {
+      "id": "eastern",
+      "frame": 480,
+      "reference": "shore-08",
+      "player": "70a2ad324cc284b42d626743745de956a16e2b43b7a719a6502f57baeb6276ee",
+      "studio": "70a2ad324cc284b42d626743745de956a16e2b43b7a719a6502f57baeb6276ee",
+      "difference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 46.71559674517207
+      }
+    }
+  ],
+  "archive": "85999fbba9553d066d3d619e3aeabf6dca7dfadb79e24449cac754fd9c637da0"
+}

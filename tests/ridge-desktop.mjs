@@ -39,26 +39,19 @@ for (const g of [...guides, { ref: 'local' }]) {
       report.archive ??= archive
       assert.equal(archive, report.archive)
       page.setDefaultTimeout(90000)
-      await size(1440, player ? 700 : 914)
+      await size(1152, player ? 720 : 750)
       await page.waitForFunction(
-        ({ name, player }) =>
-          document.title === (player ? 'Astra Player · ' : 'Astra Studio · ') + name ||
+        (name) =>
           document.title.endsWith(name) ||
-          !!document.querySelector('[role=alert]') ||
-          document.querySelector('#error')?.hidden === false,
-        { name: doc.name, player },
+          !!document.querySelector('[role=alert]:not([hidden])')?.textContent,
+        doc.name,
       )
       await page.waitForFunction(() => {
         const c = document.querySelector('canvas')
-        return c?.width === 1440 && c.height === 600
+        return c?.width === 1152 && c.height === 480
       })
       if (player) {
         assert.equal(await page.locator('#error').innerText(), '')
-        await page.keyboard.press('i')
-        await page
-          .locator('#hud')
-          .filter({ hasText: new RegExp('#' + stop.frame + '(?:\\s|$)') })
-          .waitFor()
       } else {
         assert.equal(await page.getByRole('alert').count(), 0)
         await page.locator('.loading').waitFor({ state: 'hidden' })
@@ -77,7 +70,13 @@ for (const g of [...guides, { ref: 'local' }]) {
       const pixels = await capture(join(dir, kind + '.png'), true)
       images.push(pixels)
       row[kind] = sha(pixels)
-      if (!player) {
+      if (player) {
+        await page.keyboard.press('i')
+        await page
+          .locator('#hud')
+          .filter({ hasText: new RegExp('#' + stop.frame + '(?:\\s|$)') })
+          .waitFor()
+      } else {
         await page.locator('.notice').waitFor({ state: 'hidden' })
         await page.screenshot({ path: join(dir, 'guide.png') })
       }
