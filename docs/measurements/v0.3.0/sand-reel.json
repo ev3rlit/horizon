@@ -1,0 +1,68 @@
+{
+  "world": "b04b906a1b0f2ad0cf16a6e34d3da9e09ce606454ea0c01af76d97ef780c9ce6",
+  "engine": "b66df24e4e0d79da99ac355fc9a8f28a8a4addf8362f39115c82e9f993a6c578",
+  "sequenceHash": "610b45b70a5999dd6fd8853d78f645c1898a7055c1066375b0742a377ea07fb6",
+  "mp4": {
+    "version": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+    "stream": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 800,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "24/1",
+      "duration": "16.000000",
+      "nb_read_frames": "384"
+    },
+    "sha256": "07b4743336fedc2ef42469930cf5d550f1624552264ccc18f9b9de8ea8029d2f"
+  },
+  "frames": 384,
+  "camera": {
+    "frames": 385,
+    "minimum": {
+      "frame": 0,
+      "meters": 0.7761022460937284,
+      "surface": "terrain"
+    },
+    "outside": null,
+    "submerged": null,
+    "noDirection": null
+  },
+  "decoded": [
+    {
+      "frame": 0,
+      "mean": 2.2939561631944443,
+      "p99": 9,
+      "sigma": 49.5959965554892
+    },
+    {
+      "frame": 96,
+      "mean": 2.2053878038194443,
+      "p99": 7,
+      "sigma": 52.34871031173479
+    },
+    {
+      "frame": 192,
+      "mean": 2.1608700086805555,
+      "p99": 7,
+      "sigma": 48.24724130575283
+    },
+    {
+      "frame": 288,
+      "mean": 2.113666232638889,
+      "p99": 7,
+      "sigma": 51.883662715406636
+    },
+    {
+      "frame": 383,
+      "mean": 2.214505208333333,
+      "p99": 7,
+      "sigma": 45.761313028535845
+    }
+  ],
+  "minStep": 1.5447916666666666,
+  "maxStep": 3.0055833333333335
+}

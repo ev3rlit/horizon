@@ -23,7 +23,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 여덟 월드를 차례로 엽니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 아홉 월드를 차례로 엽니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
@@ -48,6 +48,8 @@ console.log(terrainProbe(terrain, x, z))
 ```
 
 기본 경로는 721개 표본, 최소 지면 간격 3.920 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
+
+`07-wadi-rum.json`처럼 `terrain.elevation.dunes.bankHeight`가 있는 월드에서는 `terrain.sandBudget`이 정점별 이동량 `offsets`(m), 침식량 `removed`와 퇴적량 `deposited`(m³)를 제공합니다. 런타임에서 `runtime.terrain.sand?.offset(x, z)`를 호출하면 같은 삼각형 안에서 보간한 이동량을 읽습니다. 양수는 퇴적, 음수는 침식입니다. `heightSampler`는 재분배 전의 절차적 높이를 반환합니다. 바위 접지와 카메라에는 최종 지표를 읽는 `surfaceAt`이나 `floor`를 사용하세요.
 
 데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 

@@ -2,7 +2,21 @@
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [사막 TA 실습](docs/desert.ko.md) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+
+## 모래 등성이와 바위 뒤의 퇴적
+
+![석양을 받는 나미브의 등성이에서 손에 잡힐 듯한 모래결 너머로 겹치는 사구](docs/stills/08-namib.jpg)
+
+[나미브](worlds/08-namib.json)에서는 해가 낮을 때 능선을 따라 물결과 날리는 모래를 봅니다. [와디럼](worlds/07-wadi-rum.json)에서는 사암 앞에서 깎여 나온 모래가 뒤에 쌓인 높이를 측정합니다. **I → 환경 → 사막 지표**에서 모래결과 비산을 조정하고, **모래 마스크**로 실제 지형 변화와 표면의 바람 그늘을 구분하세요.
+
+```bash
+npm ci
+npm run dev:namib
+npm run dev -- --world=07-wadi-rum.json --bookmark=transport --gate
+```
+
+[작업 순서와 성능 측정](docs/desert.ko.md) · [16초 촬영 경로](docs/shots/08-namib-wind.json) · [오프라인 비교 뷰어 만들기](docs/desert.ko.md#오프라인-비교와-영상)
 
 ## 산맥을 걸어 보는 두 월드
 
@@ -274,7 +288,7 @@ npm run player -- --open=./edited.json --frame=240 --gate
 
 ### 산맥 답사 노트 다시 만들기
 
-개발용 Chromium 설치 후 실행하세요. 길 위의 29개 위치에서 양방향을 확인하고 사진과 연결된 35개 시점을 봅니다. 같은 시점을 50%, 75%, 100%로 그려 한 화면에서 비교합니다. 결과는 `artifacts/trailbook/astra-trailbook.ko.html` 한 파일입니다.
+개발용 Chromium 설치 후 실행하세요. 길 위의 29개 위치에서 양방향을 확인하고 사진과 연결된 37개 시점을 봅니다. 같은 시점을 50%, 75%, 100%로 그려 한 화면에서 비교합니다. 결과는 `artifacts/trailbook/astra-trailbook.ko.html` 한 파일입니다.
 
 ```bash
 npm run trailbook

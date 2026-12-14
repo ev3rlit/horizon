@@ -1,0 +1,349 @@
+{
+  "engine": "b66df24e4e0d79da99ac355fc9a8f28a8a4addf8362f39115c82e9f993a6c578",
+  "device": {
+    "api": "WebGL 2",
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "software": false,
+    "fallback": false,
+    "samples": 4,
+    "reversedDepth": true,
+    "timestamp": true
+  },
+  "chromium": "159.0.8154.6",
+  "width": 1440,
+  "height": 600,
+  "count": 32,
+  "warmup": 8,
+  "worlds": [
+    {
+      "id": "08-namib",
+      "mark": "ripples",
+      "sha256": "fd19cbc56cfa569647013b96b8310cb4e2b63e5b70db5e404b98778effd83e8d",
+      "captures": {
+        "before": "2bd652ec378178ce2f0c96532a05f995343870307ffd4ba7c2dbe926be74e63e",
+        "after": "8b3a39ce0f72517e72c68c05f5fce946f92e5c5f341e277a3aecd696bcc20596",
+        "calm": "faf6cd397e42ac22cf3545a8819eb4992a5088c74148fcca920ec7019e605b94",
+        "gust": "3fca22ce44aa798af05b63944ce9fc66762994667f9ef6f8bc7077fcc021fffc",
+        "next": "af989f2fcd9b5432f61c197087b579acbd56b2ed80ff9afcb039a0dc5699753f",
+        "reverse": "d61736083575dc517a482b5f026aaa2d36c1feeaed2ff31ff1371b641524155c",
+        "no-saltation": "1086d57dfc764c84248f23cea25b72cc926bd4b36f69206f132b63d2ce9b951a",
+        "no-ripples": "2ad9b0056f004be700ea4ca9ec62d0bdaf7419c0236e2df5c6ddd14feb07371e",
+        "wind": "6ddbfd5c4682d60caf10b1cc6936fe35c2ab59ee4a5bf5b3e79f0096fe1795a3",
+        "repeat": "8b3a39ce0f72517e72c68c05f5fce946f92e5c5f341e277a3aecd696bcc20596",
+        "divide": "7896f227d8477bc5e15f4da701e5423d835247e51a6f97ca0eadd416008522ae",
+        "grains": "e83abb583f3059216c235f8963a3d4987edce501c1e96310700709581032082e",
+        "sea": "f457a2fe805689c8d97d8e280ad76d828638544aad77681491c64d0f786c054f",
+        "clay": "49542daca6abaf05790f79dc71e3b40a8e1bace24ca1bb397d951a2d462988f9",
+        "pan-calm": "e530ca30ee1df33294a94d500de6455ef6393bf8f267583dffdf3e09a87862c1",
+        "pan-gust": "ac7f7dd69b4114852af3b974055f376659f22067b9d174c5b0a2a0aeffc1a57b"
+      },
+      "before": {
+        "geometry": {
+          "triangles": 491494,
+          "vertices": 245985,
+          "crestSources": 0,
+          "frames": 721,
+          "minimumClearanceM": 3.772134,
+          "crest": {
+            "errorM": {
+              "n": 1681,
+              "p50": 0.007937,
+              "p95": 0.315231,
+              "max": 1.062106
+            },
+            "spanM": {
+              "n": 1681,
+              "p50": 3.90625,
+              "p95": 5.524272,
+              "max": 5.524272
+            }
+          }
+        },
+        "image": {
+          "meanY": 128.426319,
+          "blackFraction": 0,
+          "whiteFraction": 0,
+          "meanHorizontalStep": 1.416958,
+          "horizontalEdgeFraction": 0.001157
+        },
+        "resources": {
+          "calls": 15,
+          "triangles": 571577,
+          "textures": 21,
+          "geometries": 3
+        },
+        "firstMs": 946.8,
+        "submittedMs": {
+          "n": 32,
+          "p50": 0.5,
+          "p95": 0.6,
+          "max": 0.7
+        },
+        "completedMs": {
+          "n": 32,
+          "p50": 5.8,
+          "p95": 10.6,
+          "max": 10.7
+        },
+        "gpuMs": {
+          "n": 32,
+          "p50": 3.641624,
+          "p95": 5.570333,
+          "max": 6.059457
+        }
+      },
+      "after": {
+        "geometry": {
+          "triangles": 492512,
+          "vertices": 246472,
+          "crestSources": 310,
+          "frames": 721,
+          "minimumClearanceM": 3.529989,
+          "crest": {
+            "errorM": {
+              "n": 1681,
+              "p50": 0.000045,
+              "p95": 0.00123,
+              "max": 0.004064
+            },
+            "spanM": {
+              "n": 1681,
+              "p50": 0.345267,
+              "p95": 0.488281,
+              "max": 0.488281
+            }
+          }
+        },
+        "image": {
+          "meanY": 128.080364,
+          "blackFraction": 0,
+          "whiteFraction": 0,
+          "meanHorizontalStep": 1.228806,
+          "horizontalEdgeFraction": 0.000939
+        },
+        "resources": {
+          "calls": 16,
+          "triangles": 573171,
+          "textures": 21,
+          "geometries": 4
+        },
+        "firstMs": 965.1,
+        "submittedMs": {
+          "n": 32,
+          "p50": 0.5,
+          "p95": 0.8,
+          "max": 1.6
+        },
+        "completedMs": {
+          "n": 32,
+          "p50": 9.1,
+          "p95": 11.2,
+          "max": 12.8
+        },
+        "gpuMs": {
+          "n": 32,
+          "p50": 5.448749,
+          "p95": 8.135082,
+          "max": 9.939457
+        }
+      },
+      "deltas": {
+        "baseline": {
+          "mean": 7.345974,
+          "p99": 68,
+          "max": 144
+        },
+        "saltation": {
+          "mean": 2.907969,
+          "p99": 39,
+          "max": 68
+        },
+        "nextFrame": {
+          "mean": 0.819123,
+          "p99": 10,
+          "max": 29
+        },
+        "reverse": {
+          "mean": 4.207485,
+          "p99": 46,
+          "max": 88
+        },
+        "ripples": {
+          "mean": 1.340111,
+          "p99": 21,
+          "max": 68
+        },
+        "diagnostic": {
+          "mean": 77.26916,
+          "p99": 236,
+          "max": 242
+        },
+        "export": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0
+        }
+      }
+    },
+    {
+      "id": "07-wadi-rum",
+      "mark": "shelter",
+      "sha256": "de5d3f8b7f7d61fcd5cec01c650e1e7c19b1acf07cffab3a6c42fd841583373b",
+      "captures": {
+        "before": "34bc25b2dffaa9b081a7e526ed49fe0f9e27fe48e14147af6915254157cfea12",
+        "after": "aac12ae0656423295430e3bf4aef359aa086058742e2cb62f0a8289d83ce0b48",
+        "calm": "b202a78029ab093cf018943e890a6f3295041f0874b3bd67effca618e2788f3e",
+        "gust": "71f857f0b3286956806fa244d1aaab4053a4507caa244f81f063a01b775f0a69",
+        "next": "4d0683bd006cd7feaf35aec83b9268905875fe18744160b5dd9d6255283b0176",
+        "reverse": "fc48c4accdb99436e5b1a0e4202da2d87232f22c2c2ac89d12095f0c9615516e",
+        "no-saltation": "3d04d8519c3bafef4383c441f87b5112100d19ff8ac3416e0232e77e0a10f832",
+        "no-ripples": "3ba06e3bf861ef440a405dc3ecf644511f7e3f6ce241bc3cda8da677b2daf836",
+        "wind": "d957b4de5c230d7f9f1514f8583847ac2ee97ab59cb109e2adeaa18664f304f6",
+        "repeat": "aac12ae0656423295430e3bf4aef359aa086058742e2cb62f0a8289d83ce0b48",
+        "overview": "23deada407f3a560d2b679f2f0ac3a52e8eb1023f0409f315b8ed6b0ca5e811c",
+        "bed": "6aa65b036826456d9a515a6e10146d61364bd37fdcb8e64840c4a6b15b07b563"
+      },
+      "before": {
+        "geometry": {
+          "triangles": 184258,
+          "vertices": 92190,
+          "crestSources": 0,
+          "frames": 817,
+          "minimumClearanceM": 1.865176
+        },
+        "image": {
+          "meanY": 78.601406,
+          "blackFraction": 0.0001,
+          "whiteFraction": 0,
+          "meanHorizontalStep": 3.3975,
+          "horizontalEdgeFraction": 0.017865
+        },
+        "resources": {
+          "calls": 14,
+          "triangles": 279103,
+          "textures": 16,
+          "geometries": 11
+        },
+        "firstMs": 1005.8,
+        "submittedMs": {
+          "n": 32,
+          "p50": 0.3,
+          "p95": 0.7,
+          "max": 0.7
+        },
+        "completedMs": {
+          "n": 32,
+          "p50": 5.8,
+          "p95": 10.2,
+          "max": 10.5
+        },
+        "gpuMs": {
+          "n": 32,
+          "p50": 4.335166,
+          "p95": 5.721124,
+          "max": 5.778583
+        }
+      },
+      "after": {
+        "geometry": {
+          "triangles": 184258,
+          "vertices": 92190,
+          "crestSources": 2028,
+          "frames": 817,
+          "minimumClearanceM": 1.865176,
+          "sand": {
+            "depositedM3": 2726.005458,
+            "removedM3": 2725.989568,
+            "netM3": 0.015891,
+            "raisedOver1cm": 2129,
+            "loweredOver1cm": 3144
+          }
+        },
+        "image": {
+          "meanY": 82.188501,
+          "blackFraction": 0.000007,
+          "whiteFraction": 0,
+          "meanHorizontalStep": 3.49907,
+          "horizontalEdgeFraction": 0.018938
+        },
+        "resources": {
+          "calls": 15,
+          "triangles": 283159,
+          "textures": 17,
+          "geometries": 12
+        },
+        "firstMs": 1017.1,
+        "submittedMs": {
+          "n": 32,
+          "p50": 0.3,
+          "p95": 0.6,
+          "max": 0.9
+        },
+        "completedMs": {
+          "n": 32,
+          "p50": 5.8,
+          "p95": 10.6,
+          "max": 11
+        },
+        "gpuMs": {
+          "n": 32,
+          "p50": 5.066416,
+          "p95": 7.930624,
+          "max": 8.423624
+        }
+      },
+      "deltas": {
+        "baseline": {
+          "mean": 5.382596,
+          "p99": 57,
+          "max": 196
+        },
+        "saltation": {
+          "mean": 0.327377,
+          "p99": 6,
+          "max": 52
+        },
+        "nextFrame": {
+          "mean": 0.125936,
+          "p99": 2,
+          "max": 100
+        },
+        "reverse": {
+          "mean": 0.665495,
+          "p99": 10,
+          "max": 132
+        },
+        "ripples": {
+          "mean": 0.538176,
+          "p99": 8,
+          "max": 43
+        },
+        "diagnostic": {
+          "mean": 58.585963,
+          "p99": 194,
+          "max": 242
+        },
+        "export": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "bed": {
+          "mean": 70.649657,
+          "p99": 191,
+          "max": 222
+        }
+      }
+    }
+  ]
+}

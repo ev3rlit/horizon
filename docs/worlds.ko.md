@@ -54,7 +54,8 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | 이끼 피복, 젖음, 툰드라 설선과 잔설, 기존 암층의 강도·방위·경사·주기 | 유니폼을 바꿉니다. 적설 속성의 추가 또는 제거는 지형 생성이 필요합니다. |
 | 안개층 고도·반폭·밀도, 흐름의 방위·속도, 물결과 기존 부유물 농도 | 프레임 설정만 바꿉니다. |
 | [참고 사진에서 추출한 색](pigments.ko.md)과 JSON에 있는 암석·상부층·모래·산화철·응회암·물·부유물의 색 | 기존 재질의 유니폼을 갱신합니다. 사구와 암층, 퇴적물 자체의 추가나 제거에는 재질 준비가 필요합니다. |
-| 사구 높이, 절개, 지도에서 세부 중심 이동 | 지표와 그 위의 물체를 다시 생성합니다. 세부 중심은 초지나 바위의 분포 중심과 독립적입니다. |
+| [사막 지표](desert.ko.md)의 모래결 간격·강도, 퇴적 강도, 모래 비산 | 현재 재질의 값을 갱신합니다. 모래 마스크는 미리보기 전용입니다. |
+| 사구 높이·방위, 암벽 뒤 퇴적 높이, 절개, 지도에서 세부 중심 이동 | 지표와 그 위의 물체를 다시 생성합니다. 세부 중심은 초지나 바위의 분포 중심과 독립적입니다. |
 | 태양 고도와 방위각 | 광원 방향을 계산하고 그림자 맵을 다시 그립니다. |
 | 렌더 배율 | 화면과 연동되는 렌더 타깃 크기를 갱신합니다. |
 | 품질 설정 | 초안은 0.5배·블룸 0, 표준은 1배·블룸 0.18입니다. 지형과 바위, 건축 배치와 태양을 유지합니다. |
@@ -83,8 +84,8 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | 경로 | 의미 |
 |---|---|
 | `version`, `name`, `seed` | 포맷 버전 1, 표시 이름, 32비트 부호 없는 정수입니다. |
-| `terrain.profile` | `alpine`은 접힌 능선, `mesa`는 계단형 암반, `tundra`는 표고 자료가 있는 지형입니다. |
-| `terrain.elevation` | 툰드라 필수입니다. 내장 `id`, 기준 높이 `datum`, 구배 `grade`(m/km), `channelOffset`, `channelDepth`를 넣습니다. `sampling`은 `grid` 또는 `adaptive`, `focus`는 각 좌표가 ±14,500m 이내인 [X,Z]입니다. |
+| `terrain.profile` | `alpine`은 접힌 능선, `mesa`는 계단형 암반, `tundra`는 툰드라·해안·산맥, `desert`는 [내륙 사막](desert.ko.md)입니다. |
+| `terrain.elevation` | 툰드라와 내륙 사막에 필요합니다. 내장 `id`, 기준 높이 `datum`, 구배 `grade`(m/km), `channelOffset`, `channelDepth`를 넣습니다. `sampling`은 `grid` 또는 `adaptive`, `focus`는 각 좌표가 ±14,500m 이내인 [X,Z]입니다. |
 | `terrain.elevation.biome` | `grassland`는 젖은 초지와 현무암, `sandstone`은 건조한 사암과 모래입니다. 생략하면 기존 툰드라 재질을 유지합니다. |
 | `terrain.elevation.trail` | 두 생태 지표에서 [길](ranges.ko.md)을 만듭니다. `points`는 2~32개의 [X,Z] 좌표입니다. 이웃한 점 사이 간격은 0.25 m 이상, X와 Z 범위는 각각 1,024 m 이내이며 폭의 320배 이내입니다. `width`는 0.5~16 m, `depth`는 0~0.45 m, 선택 항목인 `gradeLimit`은 목표 경사 4~60%입니다. |
 | `terrain.elevation.outcrops` | 적응형 분할에서 암릉을 최대 12개 배치합니다. `id`, `center`, `form`(`spine` 또는 `mesa`), `length`(5~320 m), `width`(5~120 m), `rise`(1~160 m), `heading`(북쪽에서 시계 방향)을 지정합니다. |
@@ -93,6 +94,9 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | `terrain.elevation.detailLine` | `adaptive`에서 두 점을 연결하는 [정밀 구간](fit-terrain.ko.md)을 지정합니다. `from`과 `to`는 `focus`와 같은 범위의 [X,Z]이며 1 m 이상 떨어져 있어야 합니다. `radius`는 128~2,048 m로, 작게 설정할수록 선분 주변을 촘촘하게 나눕니다. |
 | `terrain.elevation.surround` | 생략하거나 `false`로 두면 중앙 32 km 정사각형을 그립니다. `true`는 중앙 지면을 유지하면서 [폭 80 km의 원경](surround.ko.md)을 이어 붙입니다. |
 | `terrain.elevation.incision`, `ridgeDetail`, `dunes` | 절개 깊이 0~60m, 능선 요철 배율 0~2, 사구의 높이 0~5m·방위각·파장 2~120m·모래색입니다. |
+| `terrain.elevation.dunes.transport` | 내륙 사막과 사암에서 사용할 수 있습니다. `rippleSpacing` 0.1~0.6 m, `rippleStrength` 0~1.5, `deposition`과 `saltation` 각 0~1을 모두 지정합니다. 생략하면 기존 표면 경로를 씁니다. |
+| `terrain.elevation.dunes.bankHeight` | 암릉 뒤의 최대 퇴적 두께를 0~4 m로 정합니다. 공급량과 지형에 따라 실제 높이가 제한됩니다. 0이면 정점 이동이 없습니다. |
+| `terrain.elevation.dunes.playaLevel`, `terrain.weathering` | 내륙 사막의 마른 하상 기준 고도(m)와 풍화 강도 0~1입니다. 내륙 사막에는 `dunes`가 필요합니다. |
 | `terrain.cover`, `wetness`, `snowDrift`, `strata` | 툰드라의 이끼·젖음·잔설은 0~1입니다. 암층은 `oxide`와 `tuff` 색상, `heading`, `dip`(±80°), `period`(5~2,000m), `strength`(0~1)를 받습니다. |
 | `terrain.relief`, `frequency`, `valley` | 고도 배율, 기본 노이즈의 공간 길이, 계곡 폭의 기준값입니다. 이름이 frequency인 값은 현재 분모에 들어갑니다. 키울수록 지형의 굴곡이 넓어집니다. |
 | `terrain.rock`, `high`, `snowLine` | 바탕색과 고지대 색, 고도 전환 기준입니다. mesa에서는 고지대의 암석 색을 조정합니다. |
