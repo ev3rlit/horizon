@@ -25,6 +25,15 @@ const tiles = {
     longitude: 35.45,
     files: [['N29_00_E035_00', '4841069acb5b240570a63d12eb69ebf39d779859be9e298711640df2b96b9c7a']],
   },
+  black: {
+    // The dry basin, alluvial fans and the Black Mountains share one origin.
+    latitude: 36.375,
+    longitude: -116.855,
+    files: [
+      ['N36_00_W117_00', '1973fbf869dcfdbcda8e22793a9e6938390eb990cbe7ab471309f34434b4e77f'],
+      ['N36_00_W118_00', 'f5d944b922c0ffab0be9272aed36687ef520ed2b4a52b47432027672b32a7568'],
+    ],
+  },
   namib: {
     // Both footprints fit inside the single 1° tile. The Tsauchab
     // crosses the south of the patch, with aeolian ridges to its north.
@@ -71,7 +80,10 @@ if (selected.length) assert.ok(Object.hasOwn(tiles, selected[0]), '표고 자료
 for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {
   if (selected.length && selected[0] !== site) continue
   const id = site + (wide ? '-surround' : '')
-  const sources = wide && (site === 'landmannalaugar' || site === 'krossa') ? [...west, ...tiles.landmannalaugar.files] : files
+  const sources =
+    wide && (site === 'landmannalaugar' || site === 'krossa')
+      ? [...west, ...tiles.landmannalaugar.files]
+      : files
   const paths = []
   for (const [key, expected] of sources) {
     const source = 'Copernicus_DSM_COG_10_' + key + '_DEM'

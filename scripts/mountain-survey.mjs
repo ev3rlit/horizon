@@ -143,3 +143,56 @@ if (!process.argv.includes('--measure-only')) {
   await writeFile('worlds/relief/detail/black.r16.gz', compressed)
   console.log({ bytes: compressed.length, sha256: createHash('sha256').update(packed).digest('hex') })
 }
+
+// Local relief lost between the 1 m source and the 4 m model. Subtract a
+// low-pass filter before taking the gradient, so a plane contributes zero.
+// Used as an empirical surface detail sample, never to relocate a summit.
+async function rockSample() {
+  const side = 1024
+  const n = side + 12
+  const h = await crop('black-cut', 2951.5, -2188.5, n, 1)
+  const residual = new Float32Array(h.length)
+  for (let z = 4; z < n - 4; z++)
+    for (let x = 4; x < n - 4; x++) {
+      const k = z * n + x
+      let sum = 0
+      for (let j = -4; j <= 4; j++)
+        for (let i = -4; i <= 4; i++) sum += h[k + j * n + i] * (5 - Math.abs(i)) * (5 - Math.abs(j))
+      residual[k] = h[k] - sum / 625
+    }
+  const png = new PNG({ width: side, height: side })
+  const encode = (v) => Math.round(128 + Math.tanh(v) * 127)
+  for (let j = 0; j < side; j++)
+    for (let i = 0; i < side; i++) {
+      const k = (j + 6) * n + i + 6,
+        o = 4 * (j * side + i)
+      const w = Math.min(1, Math.min(i, j, side - 1 - i, side - 1 - j) / 22)
+      const edge = w * w * (3 - 2 * w)
+      png.data[o] = encode(edge * (residual[k - 1] - residual[k + 1]) * 1.55)
+      png.data[o + 1] = encode(edge * (residual[k - n] - residual[k + n]) * 1.55)
+      png.data[o + 2] = encode(edge * residual[k] * 1.15)
+      png.data[o + 3] = 255
+    }
+  await writeFile('assets/desert/black-cut.png', PNG.sync.write(png, { colorType: 2 }))
+}
+if (!process.argv.includes('--measure-only')) await rockSample()
+
+// Six extra windows, away from the patches used to adjust tessellation.
+// One 1 m sample in every 32 m square, offset from all 4 m mesh-source
+// sample centres. These observations share the source acquisition.
+// The test file is never loaded by the game or the mesh generator.
+if (process.argv.includes('--checks')) {
+  const rows = ['window,x_m,z_m,source_height_m']
+  let i = 0
+  for (const z of [-1184, 1440])
+    for (const x of [-800, 1600, 4200]) {
+      const h = await crop('check-' + ++i, x - 0.5, z - 0.5, 512, 1)
+      for (let j = 0; j < 16; j++)
+        for (let k = 0; k < 16; k++) {
+          const col = k * 32 + 1 + 2 * ((5 * j + 7 * k + i) % 16)
+          const row = j * 32 + 1 + 2 * ((3 * j + 11 * k + i) % 16)
+          rows.push([i, x - 256 + col, z - 256 + row, h[row * 512 + col].toFixed(3)].join(','))
+        }
+    }
+  await writeFile('docs/references/black-check.csv', rows.join('\n') + '\n')
+}

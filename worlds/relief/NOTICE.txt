@@ -1,4 +1,4 @@
-Astra Engine · Krossá · Stokksnes · Landmannalaugar · Skye · Wadi Rum · Namib 표고 자료
+Astra Engine · Krossá · Stokksnes · Landmannalaugar · Skye · Wadi Rum · Namib · Black Mountains 표고 자료
 
 가공 출처
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N63_00_W020_00_DEM/Copernicus_DSM_COG_10_N63_00_W020_00_DEM.tif
@@ -13,6 +13,8 @@ https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N57_00_W007_00
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N57_00_W006_00_DEM/Copernicus_DSM_COG_10_N57_00_W006_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N29_00_E035_00_DEM/Copernicus_DSM_COG_10_N29_00_E035_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S25_00_E015_00_DEM/Copernicus_DSM_COG_10_S25_00_E015_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N36_00_W117_00_DEM/Copernicus_DSM_COG_10_N36_00_W117_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N36_00_W118_00_DEM/Copernicus_DSM_COG_10_N36_00_W118_00_DEM.tif
 https://registry.opendata.aws/copernicus-dem/
 
 원본 고지
@@ -29,3 +31,12 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 
 Copernicus WorldDEM-30 Licence
 https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf
+
+Black Mountains 정밀 지표면 (detail/black.r16.gz)
+U.S. Geological Survey, 3D Elevation Program (3DEP) · CA_FEMAR9Southeast_D24
+https://www.usgs.gov/3d-elevation-program/about-3dep-products-services
+https://www.fisheries.noaa.gov/inport/item/79867
+https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_FEMAR9Southeast_D24/TIFF/USGS_1M_11_x51y403_CA_FEMAR9Southeast_D24.tif
+미국 지질조사국의 1 m 지면 표고를 방위정거도법에 면적 평균으로 재투영한 뒤 4 m 격자로 묶었습니다. 중심은 월드 원점에서 동쪽 2,096 m, 폭은 8,192 m입니다. 광역 자료와의 이음에는 지역 표본에 맞춘 근사 고도차를 사용합니다. 지형의 변형·침식·퇴적과 지표 재질은 창작용 추정값입니다.
+
+assets/desert/black-cut.png 역시 위 3DEP 표고에서 추출했습니다. 1,024 m 정사각형의 표고에서 9 × 9 표본의 가중 평균을 뺀 뒤 기울기와 잔차를 담았습니다. 미세 요철의 질감 예시로 쓰며 산지 전역의 1 m 표고를 재현하지 않습니다.
