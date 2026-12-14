@@ -96,6 +96,7 @@ try {
   assert.match(both, /스카이/)
   assert.match(both, /와디럼/)
   assert.match(both, /Namib Sand Sea/)
+  assert.match(both, /블랙마운틴/)
   const sky = run('node_modules/astra-engine/examples/cloud-light.mjs')
   assert.match(sky, /Krossá Highlands/)
   assert.match(sky, /0\.815.*0\.993.*0\.703/)
