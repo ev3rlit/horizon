@@ -23,6 +23,7 @@ await browserTest(async (browser, url) => {
       const { ThreeRenderer } = await import('/src/three/renderer.ts')
       const { Runtime } = await import('/src/engine/runtime.ts')
       const { generate } = await import('/src/host/worker.ts')
+      const { plumeStride } = await import('/src/engine/sand.ts')
       const { waterGrid } = await import('/src/three/water-grid.ts')
       const { coverCapacity } = await import('/src/engine/cover.ts')
       const { catalog } = await import('/src/host/catalog.ts')
@@ -39,6 +40,7 @@ await browserTest(async (browser, url) => {
           (w.water ? 2 : 1) *
             ((output.terrain.surround ?? output.terrain).indices.length / 3 +
               output.sections.length * 12 +
+              2 * ((output.terrain.crests?.length ?? 0) / plumeStride) +
               output.plants.reduce(
                 (total, tuft) =>
                   total + (tuft.family === 'fescue' ? 13 : tuft.family === 'sedge' ? 54 : 63),
