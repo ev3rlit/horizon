@@ -20,8 +20,9 @@ import { pigments, setPigment } from '../engine/pigments'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
-import { defaultMist, defaultCloudBase, defaultCurrent } from '../engine/time'
+import { defaultLighting, defaultMist, defaultCloudBase, defaultCurrent } from '../engine/time'
 import type { Studio } from './controller'
+import { pack } from '../three/scan-pack'
 import { shortcut } from '../host/platform'
 
 function Slider({
@@ -134,8 +135,11 @@ function Passes({ s }: { s: Studio }) {
         {w.terrain.elevation && row('volume', '체적 구름 (끄면 얇은 구름층)')}
         {row('atmosphere', '고도와 거리 안개')}
         {row('shadows', '태양 그림자')}
-        {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
+        {(!!w.rocks?.length || !!w.terrain.elevation?.piedmont) &&
+          row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
         {w.water && row('reflections', '수면 반사')}
+        {w.terrain.elevation?.dunes?.transport &&
+          row('scans', pack ? 'Quixel Megascans' : 'Quixel Megascans · 미설치', !pack)}
         {w.terrain.elevation && !!w.rocks?.length && (
           <label className="pass">
             바위 형상 단순화
@@ -158,6 +162,49 @@ function Passes({ s }: { s: Studio }) {
   )
 }
 
+function TraceStill({ s }: { s: Studio }) {
+  const [high, setHigh] = useState(false)
+  const supported = s.renderer.backend === 'WebGPU' && !s.renderer.device.software
+  return (
+    <details className="passes">
+      <summary>경로 추적 PNG</summary>
+      {supported ? (
+        <>
+          <p>
+            현재 시점에서 지형과 바위의 태양 그림자, 확산 반사 2회를 계산합니다. 풀과 모래 먼지는 실시간
+            렌더링으로 합성합니다. 저장 비율은 2.40:1입니다.
+          </p>
+          <label className="slider">
+            화질
+            <select
+              aria-label="경로 추적 화질"
+              disabled={s.capturing}
+              value={high ? 'full' : 'proof'}
+              onChange={(e) => setHigh(e.target.value === 'full')}
+            >
+              <option value="proof">1440 × 600 · 32 spp</option>
+              <option value="full">2592 × 1080 · 96 spp</option>
+            </select>
+          </label>
+          {s.traceProgress ? (
+            <button className="line" aria-label="경로 추적 취소" onClick={() => s.stopTrace()}>
+              <X />
+              {s.traceProgress} · 취소
+            </button>
+          ) : (
+            <button className="line" disabled={s.capturing} onClick={() => void s.captureLighting(high)}>
+              <Camera />
+              경로 추적 저장
+            </button>
+          )}
+        </>
+      ) : (
+        <p>경로 추적에는 하드웨어 WebGPU가 필요합니다.</p>
+      )}
+    </details>
+  )
+}
+
 function Environment({ s }: { s: Studio }) {
   const w = s.document!,
     e = w.environment
@@ -165,6 +212,11 @@ function Environment({ s }: { s: Studio }) {
   const transport = w.terrain.elevation?.dunes?.transport
   const layer = w.terrain.elevation?.piedmont
   const budget = s.engine.terrain?.piedmont?.budget
+  const lighting = e.lighting ?? defaultLighting
+  const light = (key: keyof typeof lighting) => (value: number) =>
+    s.change((doc) => {
+      doc.environment.lighting = { ...(doc.environment.lighting ?? defaultLighting), [key]: value }
+    }, 'environment.lighting.' + key)
   const bank = e.mist ?? defaultMist
   const current = w.water?.current ?? defaultCurrent
   const flow = (key: keyof typeof current) => (value: number) =>
@@ -207,8 +259,34 @@ function Environment({ s }: { s: Studio }) {
           set={env('elevation')}
         />
         <Slider name="방위각" value={e.azimuth} range={limits.azimuth} unit="°" set={env('azimuth')} />
+        {transport && (
+          <>
+            <Slider
+              name="직사광"
+              value={lighting.direct}
+              range={limits.lightPower}
+              set={light('direct')}
+              unit="×"
+            />
+            <Slider
+              name="하늘광"
+              value={lighting.sky}
+              range={limits.lightPower}
+              set={light('sky')}
+              unit="×"
+            />
+            <Slider
+              name="지면 반사광"
+              value={lighting.bounce}
+              range={limits.lightPower}
+              set={light('bounce')}
+              unit="×"
+            />
+          </>
+        )}
         <Slider name="노출" value={w.render.exposure} range={limits.exposure} set={render('exposure')} />
         <Slider name="블룸" value={w.render.bloom} range={limits.bloom} set={render('bloom')} />
+        {transport && !w.water && !w.architecture.features.length && <TraceStill s={s} />}
       </section>
       <section>
         <h3>

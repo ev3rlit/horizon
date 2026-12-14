@@ -169,6 +169,9 @@ await browserTest(async (browser, url) => {
           'native',
           'cover-off',
           'rocks-full',
+          'rocks-compact',
+          'scans-off',
+          'scarps-off',
           'volume-on',
           'volume-off',
           'air-off',
@@ -192,6 +195,7 @@ await browserTest(async (browser, url) => {
             'contact-off': 'contactShadows',
             'reflection-off': 'reflections',
             'shadows-off': 'shadows',
+            'scans-off': 'scans',
           }[variant]
           if (pass) w.render.passes = { ...w.render.passes, [pass]: false }
           if (variant === 'half')
@@ -200,6 +204,9 @@ await browserTest(async (browser, url) => {
           if (variant === 'native') w.render.resolution = 1
           if (variant === 'cover-off') delete w.groundCover
           if (variant === 'rocks-full') w.render.rockDetail = 'full'
+          if (variant === 'rocks-compact') w.render.rockDetail = 'compact'
+          if (variant === 'scarps-off' && w.terrain.elevation?.piedmont)
+            delete w.terrain.elevation.piedmont.scarps
           if (variant === 'volume-on') w.render.passes = { ...w.render.passes, volume: true }
           if (variant === 'bloom-off') w.render.bloom = 0
           if (variant === 'cells-192') w.render.terrainCells = 192

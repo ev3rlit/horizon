@@ -159,6 +159,7 @@
     "sun": "#ffc485",
     "azimuth": 301,
     "elevation": 11,
+    "lighting": { "direct": 0.96, "sky": 0.82, "bounce": 1.09 },
     "haze": 0.841,
     "mist": {
       "height": 132,

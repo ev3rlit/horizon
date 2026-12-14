@@ -1,3 +1,4 @@
+import type { Daylight } from './daylight'
 import type { SandSurface } from './sand-surface'
 import { localOcclusion } from './occlusion'
 import type { PigmentNodes } from './pigments'
@@ -36,6 +37,8 @@ export function tundra(
   irradiance: Scalar,
   palette: PigmentNodes,
   transport?: SandSurface,
+  outdoor?: Daylight,
+  scans?: import('./scan-pack').ScanLayers,
 ) {
   const t = world.terrain
   const maps = surfaces(!!t.elevation?.dunes, t.elevation?.biome)
@@ -84,6 +87,8 @@ export function tundra(
         snowDrift,
         ao: contacts.ao,
         transport,
+        outdoor,
+        scans,
         wake: contacts.wake,
         trail: path?.mask,
       })

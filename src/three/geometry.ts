@@ -1,8 +1,12 @@
 import { plumeRadius } from '../engine/sand'
 import { plumeMesh, plumeFadeEnd } from './sand-plumes'
-import { rangeLayer, boulderLayer } from './contact'
+import { rangeLayer, boulderLayer, apronLayer } from './contact'
 import { pebbleWindow } from './pebbles'
+import { stoneDetail } from './stone-detail'
+import { buildScarps } from './scarps'
+import { scarpSites, talusFan } from '../engine/scarps'
 import { grassWindow } from './cover'
+import { hasScans, scanShape } from './scan-pack'
 import { partition } from './partition'
 import { stems, leafBatch, type LeafBatch } from './foliage'
 import { projectionScale } from '../engine/policy'
@@ -15,10 +19,15 @@ import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
+  scarps: T.Mesh[]
+  sites: string
+  debris: Geometry['rocks']
+  placements: Geometry['rocks']
   plumes?: T.Mesh
   plants: LeafBatch[]
   cover?: ReturnType<typeof grassWindow>
   pebbles?: ReturnType<typeof pebbleWindow>
+  detail?: ReturnType<typeof stoneDetail>
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
 }
@@ -56,19 +65,28 @@ export function geometry(
   }
   function position(parts: Parts) {
     parts.land.position.copy(origin).negate()
+    for (const mesh of parts.scarps) mesh.position.copy(origin).negate()
     for (const mesh of [...parts.rocks, ...parts.structures, ...parts.plants])
       locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
   const stoneLimit = !!world.terrain.elevation ? 384 : 32000
   const grassLimit = 1536
-  const rocks = !world.rocks?.length
-    ? []
-    : !!world.terrain.elevation
-      ? Array.from({ length: 6 }, (_, i) =>
-          basaltGeometry(i, world.render.rockDetail === 'compact', !!world.terrain.elevation?.biome),
-        )
-      : [rockGeometry()]
+  const scanned = hasScans(world)
+  const rocks =
+    !world.rocks?.length && !(scanned && world.terrain.elevation?.piedmont?.scarps?.length)
+      ? []
+      : scanned
+        ? Array.from({ length: 8 }, (_, i) => {
+            const layer = Math.floor(i / 2)
+            const tier = Math.max(0, layer - (world.render.rockDetail === 'compact' ? 1 : 0))
+            return scanShape((i % 2) + (i < 2 ? 0 : 2), tier)
+          })
+        : !!world.terrain.elevation
+          ? Array.from({ length: 6 }, (_, i) =>
+              basaltGeometry(i, world.render.rockDetail === 'compact', !!world.terrain.elevation?.biome),
+            )
+          : [rockGeometry()]
   const flora = world.meadows?.length
     ? { sedge: stems('sedge'), cotton: stems('cotton'), fescue: stems('fescue') }
     : undefined
@@ -76,6 +94,7 @@ export function geometry(
     leaves: flora ? materials.leaves() : undefined,
     cover: world.groundCover ? materials.leaves(true) : undefined,
     land: materials.land(),
+    cliff: materials.cliff?.(),
     plumes: materials.plumes,
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
@@ -83,7 +102,9 @@ export function geometry(
     stone: rocks.length || world.terrain.elevation?.piedmont ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  if (world.terrain.elevation?.piedmont && finishes.stone) finishes.stone.shadowSide = T.BackSide
+  if (finishes.cliff) finishes.cliff.shadowSide = T.DoubleSide
+  if ((world.terrain.elevation?.piedmont || scanned) && finishes.stone)
+    finishes.stone.shadowSide = T.BackSide
   function ground(terrain: Geometry['terrain']) {
     const { positions, indices, shelter, runoff, windShadow } = terrain.surround ?? terrain
     const g = new T.BufferGeometry()
@@ -118,7 +139,10 @@ export function geometry(
     const land = new T.Mesh(g, finishes.land)
     if (beforeTerrain) land.onBeforeRender = beforeTerrain
     land.position.copy(origin).negate()
-    if (terrain.piedmont) land.layers.enable(rangeLayer)
+    if (terrain.piedmont) {
+      land.layers.enable(rangeLayer)
+      land.layers.enable(boulderLayer)
+    }
     land.castShadow = land.receiveShadow = true
     return land
   }
@@ -144,18 +168,37 @@ export function geometry(
     const groups = rocks.map((): Geometry['rocks'] => [])
     for (const stone of data) {
       const width = stone.scale[0]
-      const variant =
-        rocks.length === 1 || width < 0.76
+      const band = width < 0.65 ? 0 : width < 1.65 ? 2 : width < 4.3 ? 4 : 6
+      const variant = scanned
+        ? band + ((stone.yaw * (4 / Math.PI)) % 2 >= 1 ? 1 : 0)
+        : rocks.length === 1 || width < 0.76
           ? 0
           : width < 2.4
             ? 1 + Math.floor(stone.yaw / Math.PI)
             : 3 + Math.floor(stone.yaw * (1.5 / Math.PI))
       groups[variant].push(stone)
     }
+    function clusters(rows: Geometry['rocks']) {
+      if (!scanned || !world.terrain.elevation?.piedmont) return partition(rows, stoneLimit)
+      // A single batch spanning independent cliffs also spans all of
+      // their shadow frusta. Partition each talus fan in its own bounds.
+      const sites = new Map<string, Geometry['rocks']>()
+      for (const item of rows) {
+        const site = item.id.slice(0, item.id.lastIndexOf('/'))
+        let group = sites.get(site)
+        if (!group) {
+          group = []
+          sites.set(site, group)
+        }
+        group.push(item)
+      }
+      return Array.from(sites.values()).flatMap((items) => partition(items, stoneLimit))
+    }
     return groups.flatMap((rows, i) =>
-      partition(rows, stoneLimit).map((group) => {
-        const mesh = rockBatch(group, finishes.stone!, rocks[i])
-        if (world.terrain.elevation?.piedmont && i > 0) mesh.layers.enable(boulderLayer)
+      clusters(rows).map((group) => {
+        const mesh = rockBatch(group, finishes.stone!, rocks[i], scanned && i >= 2 ? 0.76 : 1)
+        if (world.terrain.elevation?.piedmont) mesh.layers.enable(boulderLayer)
+        if (scanned) mesh.layers.enable(apronLayer)
         return batch(mesh, group)
       }),
     )
@@ -173,18 +216,22 @@ export function geometry(
   function meshes(parts: Parts) {
     return [
       parts.land,
+      ...parts.scarps,
       ...(parts.plumes ? [parts.plumes] : []),
       ...parts.rocks,
-      ...(parts.pebbles ? [parts.pebbles.mesh] : []),
+      ...(parts.detail?.meshes ?? []),
+      ...(parts.pebbles?.meshes ?? []),
       ...parts.structures,
       ...parts.plants,
       ...(parts.cover ? [parts.cover.mesh] : []),
     ]
   }
   function release(parts: Parts, keep?: Parts) {
+    if (parts.detail !== keep?.detail) parts.detail?.dispose()
     if (parts.pebbles !== keep?.pebbles) parts.pebbles?.dispose()
     if (parts.cover !== keep?.cover) parts.cover?.dispose()
     if (parts.plumes !== keep?.plumes) parts.plumes?.geometry.dispose()
+    if (parts.scarps !== keep?.scarps) for (const mesh of parts.scarps) mesh.geometry.dispose()
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
@@ -194,7 +241,26 @@ export function geometry(
   let data: Geometry | undefined
   function install(next: Geometry, document: World = world) {
     const before = current
+    const sites = JSON.stringify(document.terrain.elevation?.piedmont?.scarps ?? [])
+    const reuse = before && next.terrain === data?.terrain && sites === before.sites
+    const anchors = finishes.cliff && !reuse ? scarpSites(document, next.terrain) : []
+    const debris = reuse ? before.debris : talusFan(document, next.terrain, anchors)
+    const placements =
+      before && next.rocks === data?.rocks && before.debris === debris
+        ? before.placements
+        : debris.length
+          ? next.rocks.concat(debris)
+          : next.rocks
+    const groups = before?.placements === placements ? before.rocks : stones(placements)
     const candidate = {
+      debris,
+      placements,
+      sites,
+      scarps: reuse
+        ? before.scarps
+        : finishes.cliff
+          ? buildScarps(anchors, next.terrain, finishes.cliff, origin)
+          : [],
       plumes:
         before && next.terrain === data?.terrain
           ? before.plumes
@@ -218,7 +284,13 @@ export function geometry(
           : grassWindow(document, next.terrain, finishes.cover),
       land: before && next.terrain === data?.terrain ? before.land : ground(next.terrain),
       plants: before && next.plants === data?.plants ? before.plants : plantGroups(next.plants),
-      rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
+      rocks: groups,
+      detail:
+        groups === before?.rocks
+          ? before.detail
+          : scanned && groups.length && finishes.stone
+            ? stoneDetail(groups, finishes.stone, world.render.rockDetail === 'compact')
+            : undefined,
       structures:
         before && next.sections === data?.sections ? before.structures : structures(next.sections),
     }
@@ -252,17 +324,29 @@ export function geometry(
       current.plumes.visible =
         enabled && Math.hypot(x - eye.x, z - eye.z) < plumeRadius + plumeFadeEnd + 24
     },
-    minerals(eye: T.Vector3, hide: boolean) {
+    minerals(eye: T.Vector3, hide: boolean, focal: number) {
       let changed = false
       const patch = current?.pebbles
       if (patch) {
-        const wasVisible = patch.mesh.visible
-        changed = patch.update(eye, origin)
-        patch.mesh.visible = !hide && patch.mesh.count > 0
-        changed ||= wasVisible !== patch.mesh.visible
+        changed = patch.update(eye, origin, focal)
+        for (const mesh of patch.meshes) {
+          const show = !hide && mesh.count > 0
+          changed ||= mesh.visible !== show
+          mesh.visible = show
+        }
       }
-      materials.setGravel?.(eye, patch?.mesh.visible ? patch.field : undefined)
-      if (current) for (const mesh of current.rocks) mesh.visible = !hide
+      const gravel = patch?.meshes.some((mesh) => mesh.visible) ? patch.field : undefined
+      const staticContacts = !hide && current?.detail && (!patch || gravel)
+      materials.setGravel?.(eye, gravel, staticContacts ? current?.placements : undefined)
+      if (current) {
+        if (current.detail) {
+          const updated = current.detail.update(eye, origin, focal)
+          changed ||= updated
+          for (const mesh of current.detail.meshes) mesh.visible = !hide && mesh.count > 0
+        }
+        for (const mesh of current.rocks) mesh.visible = !hide
+        for (const mesh of current.scarps) mesh.visible = !hide
+      }
       return changed
     },
     vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
@@ -273,6 +357,7 @@ export function geometry(
     },
     pick(camera: T.Camera, x: number, y: number) {
       const ray = new T.Raycaster()
+      ray.layers.mask = camera.layers.mask
       ray.setFromCamera(new T.Vector2(x, y), camera)
       const hit = ray.intersectObjects(scene.children, false).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)

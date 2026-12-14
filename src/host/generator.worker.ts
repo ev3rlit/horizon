@@ -51,8 +51,8 @@ self.onmessage = async ({ data }: MessageEvent<GenerationJob>) => {
       transfer.push(weights.buffer as ArrayBuffer, offsets.buffer as ArrayBuffer)
     }
     if (output.terrain?.reliefDetail) {
-      const { uv, texels } = output.terrain.reliefDetail
-      transfer.push(uv.buffer as ArrayBuffer, texels.buffer as ArrayBuffer)
+      const { uv, texels, levels } = output.terrain.reliefDetail
+      transfer.push(uv.buffer as ArrayBuffer, texels.buffer as ArrayBuffer, levels.buffer as ArrayBuffer)
     }
     if (output.terrain?.sandBudget)
       transfer.push(output.terrain.sandBudget.offsets.buffer as ArrayBuffer)

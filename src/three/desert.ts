@@ -22,6 +22,8 @@ import type { PigmentNodes } from './pigments'
 import { sandDiffuse, type SandSurface } from './sand-surface'
 import { localOcclusion } from './occlusion'
 import { surfaceMaps } from './terrain-maps'
+import { scanPlane } from './minerals'
+import type { ScanLayers } from './scan-pack'
 import sand from '../../assets/desert/sand.jpg?url'
 import clay from '../../assets/desert/clay.jpg?url'
 import stone from '../../assets/tundra/stone.jpg?url'
@@ -40,6 +42,8 @@ export function desert(
   irradiance: Scalar,
   palette: PigmentNodes,
   transport?: SandSurface,
+  outdoor?: import('./daylight').Daylight,
+  scans?: ScanLayers,
 ) {
   const site = world.terrain.elevation!
   const a = rad(site.dunes!.heading)
@@ -85,6 +89,18 @@ export function desert(
       const tint = base
         .mul(sides.b.mul(1.22).add(abrasion.b.mul(0.85)))
         .mul(smoothstep(-0.06, 0.4, positionGeometry.y).mul(0.56).add(0.44))
+      if (outdoor)
+        return outdoor.illuminate({
+          albedo: tint,
+          normal: n,
+          geometric: n,
+          roughness: float(0.74),
+          diffuse: dot(sun, n).saturate(),
+          light: irradiance,
+          skyView: float(1),
+          ground: palette.sand.rgb,
+          ao: float(1),
+        })
       return tint.mul(bounce.add(direct.mul(dot(sun, n).saturate())))
     }
     const data = world.terrain.weathering !== undefined
@@ -169,7 +185,13 @@ export function desert(
       .add(vec2(particles.r.sub(0.5), particles.g.oneMinus().sub(0.5)).mul(0.31))
       .add(grains.gb.sub(0.5).mul(0.06))
       .add(grit.gb.sub(0.5).mul(0.142))
-    const surface = mix(sandSlope, mudGradient, crust)
+    const dust = scans ? scanPlane(scans, 'sand', textureUV.mul(0.5).add(drift.rg.mul(0.19))) : undefined
+    const clay = scans
+      ? scanPlane(scans, 'clay', textureUV.mul(0.5).add(rippleField.rg.mul(0.31)))
+      : undefined
+    let surface = mix(sandSlope, mudGradient, crust)
+    if (dust && clay)
+      surface = surface.add(mix(dust.gradient.xz.mul(0.41), clay.gradient.xz.mul(0.26), crust))
     const g = vec3(surface.x, 0, surface.y)
     const normal = normalize(n.add(g.sub(n.mul(dot(n, g)))))
     const face = dot(normal, sun).saturate()
@@ -204,8 +226,18 @@ export function desert(
     const pan = mix(color('#94694b'), color('#eee0c6'), evaporite).mul(
       mudValue.sub(0.467).mul(1.81).add(traces.r.sub(0.5).mul(0.21)).add(1).max(0.12),
     )
-    const tint = mix(mix(sandBase, pavement, sediment.mul(0.64)).mul(tone), pan, crust)
-    const occlusion = contacts ? contacts.ao.mul(-0.78).add(1) : float(1)
+    let tint = mix(mix(sandBase, pavement, sediment.mul(0.64)).mul(tone), pan, crust)
+    let occlusion = contacts ? contacts.ao.mul(-0.78).add(1) : float(1)
+    let roughness: T.Node<'float'> = float(0.86)
+    if (dust && clay) {
+      // Preserve salt and iron colours from the deposition model. Modulate
+      // in linear space with the sRGB-decoded sand and clay reflectance.
+      const sandTint = dust.color.mul(vec3(3.77, 8.1, 14.9))
+      const clayTint = clay.color.mul(vec3(4.5, 8.4, 15.2))
+      tint = tint.mul(mix(sandTint, clayTint, crust).mul(0.45).add(0.55))
+      occlusion = occlusion.mul(mix(dust.ao, clay.ao, crust).mul(0.62).add(0.38))
+      roughness = mix(dust.roughness, clay.roughness, crust).mul(0.8).add(0.18)
+    }
     const shade = contacts && patch ? contacts.trail(sun).mul(crust).mul(-0.94).add(1) : float(1)
     const skyLight = bounce.mul(zenith.mul(0.74).add(0.26)).mul(hollow.mul(-0.32).add(0.95))
     const sandLight = vec3(0.23, 0.119, 0.053).mul(dot(n, sun).negate().saturate()).mul(deposit.add(0.2))
@@ -233,6 +265,19 @@ export function desert(
       .mul(facing.oneMinus())
       .mul(0.044)
     const response = windSand ? windSand.scattering : solar.mul(glints.add(lifted))
+    if (outdoor)
+      return outdoor.illuminate({
+        albedo: tint,
+        normal,
+        geometric: n,
+        roughness,
+        diffuse: shape,
+        light: irradiance.mul(windSand ? shade.mul(windSand.visibility) : shade),
+        skyView: hollow.mul(-0.32).add(1),
+        ground: palette.sand.rgb,
+        ao: occlusion,
+        glints: response.mul(irradiance),
+      })
     return tint
       .mul(light.add(direct.mul(shape).mul(windSand ? shade.mul(windSand.visibility) : shade)))
       .mul(occlusion)

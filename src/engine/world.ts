@@ -134,6 +134,17 @@ export const worldSchema = z
               erosion: bounded(limits.erosion),
               runout: bounded(limits.runout),
               pebbles: bounded(limits.pebbles),
+              scarps: z
+                .array(
+                  z.strictObject({
+                    center: location,
+                    radius: n.min(12).max(2400),
+                    span: n.min(10).max(240),
+                    count: z.int().min(1).max(4),
+                  }),
+                )
+                .max(4)
+                .optional(),
               basinLevel: bounded(limits.playaLevel),
               earth: color,
               contrast: bounded(limits.mineral),
@@ -196,6 +207,13 @@ export const worldSchema = z
       zenith: color,
       horizon: color,
       sun: color,
+      lighting: z
+        .strictObject({
+          direct: bounded(limits.lightPower),
+          sky: bounded(limits.lightPower),
+          bounce: bounded(limits.lightPower),
+        })
+        .optional(),
       azimuth: angle,
       elevation: bounded(limits.elevation),
       haze: bounded(limits.haze),
@@ -272,6 +290,7 @@ export const worldSchema = z
           shadows: z.boolean().optional(),
           contactShadows: z.boolean().optional(),
           reflections: z.boolean().optional(),
+          scans: z.boolean().optional(),
         })
         .optional(),
       rockDetail: z.enum(['compact', 'full']).optional(),
@@ -426,6 +445,12 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
+    if (w.environment.lighting && !terrain?.dunes?.transport)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['environment', 'lighting'],
+        message: '직사광, 하늘광, 반사광 조정에는 모래 수송 지형이 필요합니다.',
+      })
     if (w.environment.skylight && !surveyed)
       ctx.addIssue({
         code: 'custom',

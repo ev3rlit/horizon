@@ -153,6 +153,7 @@ export function layeredWeather(
       mist.value.set(height, radius, density)
       deck.value = base
     },
+    lighting: cap?.lighting,
     ready: cap?.ready,
     dispose() {
       cap?.dispose()

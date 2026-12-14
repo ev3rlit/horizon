@@ -2,7 +2,6 @@ import * as T from 'three/webgpu'
 import {
   attribute,
   cameraPosition,
-  color,
   dot,
   exp2,
   float,
@@ -11,7 +10,6 @@ import {
   normalize,
   positionGeometry,
   positionWorld,
-  pow,
   smoothstep,
   texture,
   uniform,
@@ -23,6 +21,10 @@ import type { World } from '../engine/world'
 import type { Frame } from '../engine/time'
 import type { PigmentNodes } from './pigments'
 import { sandDiffuse, type SandSurface } from './sand-surface'
+import { granite, sedimentScans } from './minerals'
+import type { ScanLayers } from './scan-pack'
+import { terrainLight } from './terrain-light'
+import type { Daylight } from './daylight'
 import { pathPaint } from './ranges'
 import { pebbleContacts } from './pebbles'
 import { localOcclusion } from './occlusion'
@@ -64,6 +66,9 @@ export function piedmont(
   irradiance: Scalar,
   palette: PigmentNodes,
   transport: SandSurface,
+  outdoor: Daylight,
+  scans?: ScanLayers,
+  traced = false,
 ) {
   const site = world.terrain.elevation!
   const maps = surfaceMaps({ cut, talus, wall, gravel, sand, clay }, site.biome)
@@ -83,12 +88,9 @@ export function piedmont(
   const contrast = uniform(0),
     varnish = uniform(0),
     cracks = uniform(0)
-  const env = world.environment
-  const solar = color(env.sun),
-    sky = color(env.zenith),
-    horizon = color(env.horizon)
   const field = (uv: V2) => texture(noise, uv)
   const survey = site.piedmont?.inset ? new T.DataTexture(null, 1, 1) : undefined
+  const sunField = survey ? terrainLight(survey, world.render.passes?.shadows !== false) : undefined
   const strength = uniform(1),
     vertical = uniform(1)
   if (survey) {
@@ -115,7 +117,10 @@ export function piedmont(
     let n: V3 = normalWorld
     let bend: Scalar = float(0),
       broken: Scalar = float(0)
-    if (survey && !boulder) {
+    let sunReach: Scalar = float(1),
+      open: Scalar = float(1),
+      returned: Scalar | undefined
+    if (survey && sunField && !boulder) {
       const uv = attribute('surveyUV', 'vec2')
       const record = texture(survey, uv).bias(float(-0.33))
       const radius = uv.sub(0.5).abs()
@@ -127,13 +132,16 @@ export function piedmont(
       // resolve the steep faces that no longer fit the triangle budget.
       const reach = smoothstep(16, 265, distance).mul(0.86).mul(blend)
       n = normalize(mix(normalWorld, measured, reach))
+      const transfer = texture(sunField.map, uv).bias(float(-0.25))
+      if (!traced) sunReach = mix(float(1), transfer.r, reach)
+      open = mix(float(1), transfer.g, blend)
+      returned = mix(n.y.oneMinus().mul(0.5).mul(sun.y).mul(irradiance), transfer.b.mul(0.25), reach)
       bend = record.b
         .sub(128 / 255)
         .mul(255 / 127)
         .mul(blend)
       broken = record.a.mul(blend)
     }
-    const sunward = dot(n, sun).saturate()
     const square = n.mul(n),
       axes = square.mul(square)
     const projection = axes.div(dot(axes, vec3(1)).max(0.0001))
@@ -180,24 +188,32 @@ export function piedmont(
       .clamp(0.34, 1.73)
     const stain = smoothstep(0.27, 0.67, patch.r.add(broken.mul(0.19)).add(n.y.mul(0.12))).mul(varnish)
     const strataTint = mix(palette.rock, oxide, mineral.mul(0.74))
-    const rock = mix(strataTint, strataTint.mul(vec3(0.42, 0.45, 0.53)), stain).mul(
+    let rock = mix(strataTint, strataTint.mul(vec3(0.42, 0.45, 0.53)), stain).mul(
       stoneTone.mul(stoneTone),
     )
-    const stoneSlope = seam.gradient
+    let stoneSlope = seam.gradient
       .mul(middle.mul(0.8).add(0.2))
       .mul(boulder ? 0.22 : 0.4)
       .add(vec3(residual.x, 0, residual.y).mul(relief).mul(0.81))
       .add(facet.gradient.mul(near).mul(0.68))
+    if (scans) {
+      const weathered = granite(scans, p, n, near.mul(attribute('substrate', 'vec4').x))
+      rock = rock.mul(weathered.value.sub(0.41).mul(near).mul(1.53).add(1))
+      stoneSlope = stoneSlope.add(weathered.gradient.mul(near).mul(0.9))
+    }
     const wake = contacts.wake
+    let ao: Scalar = float(1),
+      floor: V3 = mix(palette.high, palette.sand, 0.32)
     let tint = rock,
       gradient = stoneSlope
     let sandiness: Scalar = float(0),
       polish = stain,
       visibility: Scalar = float(1)
     let scatter: V3 = vec3(0)
+    let measuredRoughness: Scalar | undefined
     if (boulder) {
-      const contact = smoothstep(-0.11, 0.31, positionGeometry.y).mul(0.57).add(0.61)
-      tint = rock.mul(contact).mul(1.16)
+      ao = smoothstep(-0.14, 0.26, positionGeometry.y).mul(0.72).add(0.28)
+      tint = rock.mul(1.21)
       if (wake?.clearance) {
         const skirt = smoothstep(
           -0.056,
@@ -214,10 +230,25 @@ export function piedmont(
     } else {
       const uv = vec2(p.x, p.z.negate()).mul(0.5).add(vec2(bars.r, patch.r).mul(0.32))
       const split = smoothstep(0.39, 0.6, bars.r.mul(0.56).add(detail.r.mul(0.44)))
-      const crust = brokenTile(m.clay, uv, split)
-      const chips = brokenTile(m.gravel, uv.mul(1.14), split.oneMinus())
+      const pellicle = scans
+        ? sedimentScans(
+            scans,
+            uv,
+            ray,
+            sun,
+            smoothstep(3.5, 9, distance).oneMinus(),
+            split,
+            attribute('substrate', 'vec4').saturate(),
+          )
+        : undefined
+      const crust: { gradient: V3; value: Scalar } = brokenTile(m.clay, uv, split)
+      if (pellicle) {
+        crust.gradient = crust.gradient.add(pellicle.clay.gradient.mul(0.28))
+        crust.value = crust.value.add(pellicle.clay.value.sub(0.467).mul(0.32))
+      }
+      const chips = pellicle?.gravel ?? brokenTile(m.gravel, uv.mul(1.14), split.oneMinus())
       const scree = plane(m.talus, p.mul(0.068).add(vec3(patch.r, 0, bars.r).mul(0.26)))
-      const grit = plane(m.sand, p.mul(0.51))
+      const grit = pellicle?.sand ?? plane(m.sand, p.mul(0.51))
       const wear = path ? smoothstep(0.51, 0.85, path.mask.add(detail.r.sub(0.5).mul(0.36))) : float(0)
       const shift = bars.r.sub(0.5).mul(0.53).add(detail.r.sub(0.5).mul(0.43))
       const stoneHeight = seam.value
@@ -274,24 +305,60 @@ export function piedmont(
         .mul(wind.gain)
       const dryTone = mud.mul(2.2).add(base.sub(0.5).mul(0.76)).add(1).clamp(0.21, 1.49)
       const earth = palette.earth.mul(dryTone.mul(dryTone))
-      const albedo = rock
+      let albedo = rock
         .mul(weights.x)
         .add(rubble.mul(weights.y))
         .add(dust.mul(weights.z))
         .add(earth.mul(weights.w))
+      if (pellicle) {
+        const mineral = mix(pellicle.gravel.color.mul(1.13), rubble, 0.28)
+          .mul(scree.value.sub(0.466).mul(middle).mul(1.34).add(1))
+          .mul(base.sub(0.5).mul(0.81).add(1))
+        const powder = mix(pellicle.sand.color.mul(1.3).mul(wind.gain), dust, 0.62)
+        const mudstone = mix(
+          earth,
+          mix(palette.earth.mul(0.81), pellicle.clay.color.mul(1.37), cracks.saturate()).mul(dryTone),
+          0.52,
+        )
+        albedo = rock
+          .mul(weights.x)
+          .add(mineral.mul(weights.y))
+          .add(powder.mul(weights.z))
+          .add(mudstone.mul(weights.w))
+        measuredRoughness = dot(
+          weights,
+          vec4(
+            stain.mul(-0.22).add(0.8),
+            pellicle.gravel.roughness,
+            pellicle.sand.roughness,
+            pellicle.clay.roughness,
+          ),
+        )
+      }
       const imprint = texture(gravelAO.map, p.xz.sub(center).div(gravelAO.span).add(0.5)).r.mul(
         smoothstep(4.8, 7.4, distance).oneMinus(),
       )
+      ao = imprint.mul(0.94).max(contacts.ao.mul(0.87)).oneMinus().mul(bend.max(0).mul(-0.22).add(1))
+      if (pellicle) {
+        const microAO = dot(
+          weights,
+          vec4(
+            1,
+            pellicle.gravel.ao,
+            pellicle.sand.ao,
+            mix(float(1), pellicle.clay.ao, cracks.saturate()),
+          ),
+        )
+        ao = ao.mul(microAO.mul(0.89).add(0.11))
+      }
       tint = mix(albedo, palette.earth.mul(0.71), wear.mul(0.58))
-        .mul(imprint.mul(-0.88).add(1))
-        .mul(contacts.ao.mul(-0.76).add(1))
-        .mul(bend.max(0).mul(-0.19).add(1))
+      floor = mix(floor, palette.rock, weights.x.mul(0.52))
       gradient = stoneSlope
         .mul(weights.x)
         .add(
           chips.gradient
-            .mul(0.91)
-            .add(scree.gradient.mul(0.56))
+            .mul(pellicle ? 0.7 : 0.91)
+            .add(scree.gradient.mul(pellicle ? 0.96 : 0.56))
             .add(vec3(residual.x, 0, residual.y).mul(relief).mul(0.68))
             .mul(weights.y),
         )
@@ -302,33 +369,48 @@ export function piedmont(
       sandiness = weights.z
       polish = stain.mul(weights.x.add(weights.y.mul(0.38)))
       visibility = wind.visibility
+      if (pellicle)
+        visibility = visibility.mul(
+          dot(
+            weights,
+            vec4(
+              1,
+              pellicle.gravel.shade,
+              pellicle.sand.shade,
+              mix(float(1), pellicle.clay.shade, cracks.saturate()),
+            ),
+          ),
+        )
       scatter = wind.scattering.mul(irradiance)
     }
     const surface = normalize(n.add(gradient.sub(n.mul(dot(n, gradient)))))
-    const ambientOcclusion = hollow.mul(-0.47).add(1).mul(n.y.mul(0.38).add(0.58))
-    const ambient = sky
-      .mul(1.62)
-      .add(horizon.mul(0.139))
-      .mul(ambientOcclusion)
-      .add(solar.mul(n.y.oneMinus()).mul(0.12))
     const diffuse = dot(surface, sun).saturate()
     const grains = mix(diffuse, sandDiffuse(surface, ray, sun).mul(1.09), sandiness)
-    const light = solar.mul(irradiance).mul(visibility)
-    const half = normalize(sun.sub(ray).add(vec3(0, 0.00001, 0)))
-    const specular = pow(dot(surface, half).saturate(), 32).mul(polish).mul(sunward).mul(0.17)
-    return tint
-      .mul(ambient.add(light.mul(grains).mul(3.12)))
-      .add(light.mul(specular))
-      .add(scatter)
+    const skyView = open.mul(hollow.mul(-0.27).add(1))
+    return outdoor.illuminate({
+      albedo: tint,
+      normal: surface,
+      geometric: n,
+      roughness: measuredRoughness ?? polish.mul(-0.23).add(0.79),
+      diffuse: grains,
+      light: irradiance.mul(visibility).mul(sunReach),
+      skyView,
+      ground: floor,
+      ao,
+      returned,
+      glints: scatter.mul(sunReach),
+    })
   }
   return {
     ground,
     ready: maps.ready,
     setGravel: gravelAO.set,
+    relight: sunField?.render,
     setContacts(data: Parameters<typeof contacts.set>[0]) {
       contacts.set(data)
       const field = data.terrain.reliefDetail
       if (survey && field && survey.image.data !== field.texels) {
+        sunField?.install(field)
         survey.image.data = field.texels
         survey.image.width = survey.image.height = field.side
         survey.needsUpdate = true
@@ -340,6 +422,7 @@ export function piedmont(
       path?.dispose()
       contacts.dispose()
       gravelAO.map.dispose()
+      sunField?.dispose()
       survey?.dispose()
       maps.dispose()
     },

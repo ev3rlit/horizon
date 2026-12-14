@@ -34,6 +34,12 @@
         "erosion": 1.55,
         "runout": 460,
         "pebbles": 18,
+        "scarps": [
+          { "center": [1756, -1890], "radius": 174, "span": 63, "count": 3 },
+          { "center": [2490, -2090], "radius": 347, "span": 136, "count": 3 },
+          { "center": [2930, -2540], "radius": 392, "span": 125, "count": 3 },
+          { "center": [2830, 2790], "radius": 240, "span": 92, "count": 2 }
+        ],
         "basinLevel": 12,
         "earth": "#aa8468",
         "contrast": 0.62,
@@ -70,12 +76,13 @@
   },
   "water": null,
   "environment": {
-    "zenith": "#254973",
-    "horizon": "#e7dbd2",
-    "sun": "#ffe1b9",
-    "azimuth": 322,
-    "elevation": 15,
-    "haze": 0.51,
+    "zenith": "#103767",
+    "horizon": "#c5d6e2",
+    "sun": "#ffdfb0",
+    "azimuth": 341,
+    "elevation": 18,
+    "lighting": { "direct": 1.08, "sky": 1.06, "bounce": 1.21 },
+    "haze": 0.69,
     "mist": {
       "height": 158,
       "radius": 168,
@@ -120,6 +127,20 @@
       "radius": 377,
       "count": 760,
       "size": [1.18, 19.5]
+    },
+    {
+      "id": "ledgeFan",
+      "center": [1730, -1905],
+      "radius": 43,
+      "count": 1950,
+      "size": [0.1, 1.56]
+    },
+    {
+      "id": "rubble",
+      "center": [2439, -2169],
+      "radius": 51,
+      "count": 1450,
+      "size": [0.12, 2.8]
     },
     {
       "id": "wash",
@@ -283,6 +304,38 @@
       "id": "outlet",
       "label": "계곡 출구와 퇴적면",
       "frame": 212
+    },
+    {
+      "eye": [1728.4283, 116.6097, -1888.9972],
+      "target": [1752.7865, 126.0453, -1938.4994],
+      "fov": 27,
+      "id": "scarp",
+      "label": "사암 절벽과 긴 그림자",
+      "frame": 0
+    },
+    {
+      "eye": [1722.8131, 117.0762, -1932.1948],
+      "target": [1760.8301, 127.4124, -1984.7662],
+      "fov": 25,
+      "id": "ledge",
+      "label": "절벽 아래 돌밭",
+      "frame": 0
+    },
+    {
+      "eye": [2425.6124, 143.533, -2176.821],
+      "target": [2507.3762, 198.223, -2161.8239],
+      "fov": 34,
+      "id": "bedding",
+      "label": "노출된 층리",
+      "frame": 0
+    },
+    {
+      "eye": [2898.1629, 272.5697, -2622.6245],
+      "target": [2928.6936, 354.9535, -2454.8516],
+      "fov": 28,
+      "id": "alcove",
+      "label": "바람에 깎인 암벽",
+      "frame": 0
     }
   ],
   "render": {
@@ -294,7 +347,7 @@
     "rockDetail": "full",
     "bloom": 0,
     "terrainCells": 513,
-    "exposure": 1.03,
+    "exposure": 0.95,
     "resolution": 1
   }
 }

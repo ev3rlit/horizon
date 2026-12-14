@@ -6,11 +6,17 @@ import { sandSurface, type SandInspection } from './sand-surface'
 import { plumeMaterial } from './sand-plumes'
 import { desert } from './desert'
 import { tundra } from './tundra'
+import { stoneFinish } from './minerals'
+import { scarpFinish } from './scarps'
+import { hasScans, scanLayers } from './scan-pack'
+import { daylight } from './daylight'
 import { piedmont } from './piedmont'
 import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
 import {
   attribute,
+  Fn,
+  If,
   cameraPosition,
   color,
   dot,
@@ -47,6 +53,8 @@ export function shading(
   light: T.DirectionalLight,
   near?: T.DirectionalLight,
   blocks?: T.DirectionalLight,
+  traced?: T.DataTexture,
+  apronLight?: T.DirectionalLight,
 ) {
   const flowSetting = uniform(new T.Vector4()),
     shoreDepth = uniform(0),
@@ -85,30 +93,68 @@ export function shading(
   const shade = passes?.shadows === false ? undefined : shadow(light)
   // The shadow output is scalar for opaque casters (Three r187).
   const fine = near ? shadow(near) : undefined
+  const intermediate = blocks ? shadow(blocks) : undefined
+  const apron = apronLight ? shadow(apronLight) : undefined
   const coarse = shade ? (shade as unknown as Scalar) : float(1)
-  const fade = world.terrain.elevation?.piedmont
-    ? smoothstep(18, 26, distance)
-    : smoothstep(87, 151, distance)
-  const middle = blocks
-    ? coarse.min(mix(shadow(blocks) as unknown as Scalar, float(1), smoothstep(174, 263, distance)))
-    : coarse
-  const visibility = fine ? middle.min(mix(fine as unknown as Scalar, float(1), fade)) : middle
+  // Each directional map costs five PCF calls. Outside its fade window
+  // skip the filter entirely, including the 18 m pebble pass in a vista.
+  const visibility = !fine
+    ? coarse
+    : Fn(() => {
+        const value = coarse.toVar()
+        const nearOnly = !!(world.terrain.elevation?.piedmont || apron)
+        const a = nearOnly ? 6.5 : 87,
+          b = nearOnly ? 7.8 : 151
+        if (intermediate)
+          If(distance.lessThan(159), () => {
+            const mask = intermediate as unknown as Scalar
+            value.assign(value.min(mix(mask, float(1), smoothstep(115, 159, distance))))
+          })
+        // A coarser minimum at the centre of a small clast grows a dark
+        // collar beyond its contact. Crossfade adjacent contact passes.
+        const contact = float(1).toVar()
+        if (apron)
+          If(distance.greaterThan(a).and(distance.lessThan(55)), () => {
+            contact.assign(mix(apron as unknown as Scalar, float(1), smoothstep(41, 55, distance)))
+          })
+        If(distance.lessThan(b), () => {
+          contact.assign(mix(fine as unknown as Scalar, contact, smoothstep(a, b, distance)))
+        })
+        return value.min(contact)
+      })()
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather = !world.terrain.elevation
     ? undefined
     : passes?.volume === false
       ? layeredWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze)
       : highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
-  const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
+  const transfer = traced ? texture(traced, screenUV).level(float(0)) : undefined
+  const reach = transfer ? transfer.a.lessThan(0).select(visibility, transfer.a) : visibility
+  const sunlight = weather?.sunlight(p)
+  const illumination = sunlight ? reach.mul(sunlight) : reach
+  const outdoor = transport ? daylight(world, sun, ray, weather?.lighting, transfer) : undefined
+  // Grass and airborne dust are drawn in front of the traced opaque
+  // surface. Sample the sun at their own position, not at a ray hit behind.
+  const auxiliary = (sunlight ? visibility.mul(sunlight) : visibility).mul(outdoor?.direct ?? 1)
+  const stones = !!(world.rocks?.length || world.terrain.elevation?.piedmont)
+  const layers = hasScans(world) ? scanLayers(stones) : undefined
+  const finish =
+    layers && stones
+      ? stoneFinish(layers, outdoor!, palette, noise, p, sun, illumination, origin)
+      : undefined
+  const cliffs =
+    layers && world.terrain.elevation?.piedmont?.scarps?.length
+      ? scarpFinish(layers, outdoor!, palette, noise, p, sun, illumination, distance)
+      : undefined
   const mountain = world.terrain.elevation?.piedmont
-    ? piedmont(world, noise, p, ray, sun, illumination, palette, transport!)
+    ? piedmont(world, noise, p, ray, sun, illumination, palette, transport!, outdoor!, layers, !!traced)
     : undefined
   const terrainLayer =
     mountain ??
     (world.terrain.profile === 'desert'
-      ? desert(world, noise, p, ray, sun, illumination, palette, transport)
+      ? desert(world, noise, p, ray, sun, illumination, palette, transport, outdoor, layers)
       : world.terrain.profile === 'tundra'
-        ? tundra(world, noise, p, ray, sun, illumination, palette, transport)
+        ? tundra(world, noise, p, ray, sun, illumination, palette, transport, outdoor, layers)
         : undefined)
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
@@ -205,6 +251,7 @@ export function shading(
     return material(lighting(albedo, n, 0.042))
   }
   function stone() {
+    if (finish) return material(atmospheric(finish.reflect()))
     if (terrainLayer) return material(atmospheric(terrainLayer.ground(true)))
     const grit = field(projected.mul(0.46))
     const chips = field(projected.mul(0.17)).r
@@ -237,11 +284,14 @@ export function shading(
     const albedo = mix(green.mul(top.mul(0.82).add(0.06)), color('#bcbca0'), pale)
     const backlight = pow(mu, 6).mul(0.35)
     const transmission = normalWorld.dot(sun).abs().mul(0.39).add(0.43).add(backlight)
-    const ambient = horizon.mul(0.56).add(sky.mul(0.57))
+    const ambient = horizon
+      .mul(0.56)
+      .add(sky.mul(0.57))
+      .mul(outdoor?.sky ?? 1)
     let lit = albedo.mul(
       ambient.add(
         solar
-          .mul(illumination)
+          .mul(auxiliary)
           .mul(transmission)
           .mul(coastal ? 1.65 : 2.18),
       ),
@@ -274,8 +324,11 @@ export function shading(
       const forward = pow(mu, 4).mul(top).mul(0.42)
       const incidence = moving ? shape.w.mul(0.55).add(0.22) : normalWorld.dot(sun).abs()
       const wrap = incidence.mul(0.28).add(sun.y.mul(0.58)).add(0.21)
-      const ambient = sky.mul(1.32).add(horizon.mul(0.22))
-      const directed = solar.mul(wrap.add(forward)).mul(illumination).mul(2.15)
+      const ambient = sky
+        .mul(1.32)
+        .add(horizon.mul(0.22))
+        .mul(outdoor?.sky ?? 1)
+      const directed = solar.mul(wrap.add(forward)).mul(auxiliary).mul(2.15)
       lit = body.mul(ambient.add(moving ? directed.mul(desert ? 0.62 : 1.08) : directed))
     }
     const tint =
@@ -434,25 +487,32 @@ export function shading(
   return {
     dome,
     plumes: world.terrain.elevation?.dunes?.transport
-      ? plumeMaterial(world, noise, origin, sun, drift, windSpeed, sandLift, illumination)
+      ? plumeMaterial(world, noise, origin, sun, drift, windSpeed, sandLift, auxiliary)
       : undefined,
     land,
     metal,
     stone,
+    cliff: cliffs ? () => material(atmospheric(cliffs.reflect())) : undefined,
     leaves,
     water,
     mirror,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
-    ready:
-      weather && 'ready' in weather && weather.ready
-        ? Promise.all([weather.ready, terrainLayer?.ready]).then(() => {})
-        : terrainLayer?.ready,
+    ready: Promise.all([
+      weather && 'ready' in weather ? weather.ready : undefined,
+      terrainLayer?.ready,
+      layers?.ready,
+      cliffs?.ready,
+    ]).then(() => {}),
+    chart: weather?.lighting,
     setContacts: terrainLayer?.setContacts,
     setGravel: mountain?.setGravel,
+    relight: mountain?.relight,
     update(frame: Frame, offset: T.Vector3, diagnostic: SandInspection = false) {
       transport?.update(frame, diagnostic)
       palette.update(frame.pigments)
+      if (finish) finish.varnish.value = frame.piedmont?.varnish ?? 0.41
       terrainLayer?.update(frame)
+      outdoor?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
       windSpeed.value = frame.environment.wind
@@ -472,9 +532,13 @@ export function shading(
     dispose() {
       weather?.dispose()
       terrainLayer?.dispose()
+      cliffs?.dispose()
+      layers?.dispose()
       mirror?.dispose()
       shade?.dispose()
       fine?.dispose()
+      intermediate?.dispose()
+      apron?.dispose()
     },
   }
 }

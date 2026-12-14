@@ -22,7 +22,17 @@ export function sceneKey(world: World) {
     elevation: relief,
     ...land
   } = terrain
-  const { azimuth, elevation, wind, haze, mist, clouds, cloudBase, ...lighting } = environment
+  const {
+    azimuth,
+    elevation,
+    wind,
+    haze,
+    mist,
+    clouds,
+    cloudBase,
+    lighting: power,
+    ...lighting
+  } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
     staticWorld,
@@ -30,6 +40,7 @@ export function sceneKey(world: World) {
     land,
     elevationShape(relief),
     relief?.piedmont?.pebbles,
+    relief?.piedmont?.scarps,
     lighting,
     policy,
     terrain.profile === 'tundra' ? null : snowLine,
@@ -57,6 +68,7 @@ export function materialKey(world: World) {
     !!world.terrain.elevation?.dunes,
     !!world.terrain.elevation?.piedmont,
     !!world.terrain.elevation?.piedmont?.inset,
+    !!world.terrain.elevation?.piedmont?.scarps?.length,
     world.terrain.elevation?.dunes?.heading,
     !!world.terrain.elevation?.dunes?.transport,
     world.terrain.elevation?.dunes?.bankHeight !== undefined,

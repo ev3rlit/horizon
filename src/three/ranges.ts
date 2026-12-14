@@ -42,7 +42,11 @@ export function pathPaint(trail: Trail, p: V3) {
   return { mask: texture(map, uv.add(0.5)).r.mul(edge), dispose: () => map.dispose() }
 }
 
+import { granite, scanPlane } from './minerals'
+
 type Ground = {
+  scans?: import('./scan-pack').ScanLayers
+  outdoor?: import('./daylight').Daylight
   world: World
   boulder: boolean
   p: V3
@@ -86,6 +90,8 @@ export function rangeGround({
   ao,
   trail,
   transport,
+  outdoor,
+  scans,
   wake,
 }: Ground) {
   const t = world.terrain,
@@ -391,6 +397,31 @@ export function rangeGround({
     .mul(contact)
     .mul(wet.mul(-0.41).add(1))
     .mul(boulder ? (desert ? 1.76 : 1.91) : 1)
+  let coat = pigment,
+    roughness = wet.mul(-0.2).add(0.78)
+  let ambientVisibility = contact.mul(0.43).add(0.57)
+  if (scans && desert && !boulder) {
+    const stone = granite(scans, p, n, near.mul(loose.oneMinus()))
+    const sand = scanPlane(scans, 'sand', vec2(p.x, p.z.negate()).mul(0.5).add(patch.rg.mul(0.16)))
+    const gravel = scanPlane(scans, 'gravel', vec2(p.x, p.z.negate()).mul(0.5).add(detail.rg.mul(0.23)))
+    const lag = smoothstep(0.04, 0.23, n.y.oneMinus().add(patch.r.sub(0.5).mul(0.38)))
+    const rock = stone.value.sub(0.4).mul(1.34).add(1)
+    const floor = mix(
+      sand.color.mul(vec3(3.77, 8.1, 14.9)),
+      gravel.color.mul(vec3(5.9, 13.3, 19.6)),
+      lag,
+    )
+    coat = pigment.mul(mix(vec3(rock), floor, loose).mul(near.mul(0.53)).add(near.mul(-0.53).add(1)))
+    gradient = gradient.add(
+      mix(stone.gradient, mix(sand.gradient, gravel.gradient, lag), loose)
+        .mul(near)
+        .mul(0.64),
+    )
+    ambientVisibility = ambientVisibility.mul(
+      mix(sand.ao, gravel.ao, lag).sub(1).mul(loose).mul(0.73).add(1),
+    )
+    roughness = mix(roughness, mix(sand.roughness, gravel.roughness, lag), loose.mul(0.85))
+  }
   const surface = normalize(n.add(gradient.sub(n.mul(dot(n, gradient)))))
   const light = color(e.sun).mul(irradiance)
   const sky = color(e.zenith)
@@ -409,6 +440,19 @@ export function rangeGround({
   const reflection = windSand
     ? mix(diffuse, sandDiffuse(surface, ray, sun).mul(1.105), loose.mul(wear.oneMinus()))
     : diffuse
+  if (outdoor)
+    return outdoor.illuminate({
+      albedo: coat,
+      normal: surface,
+      geometric: n,
+      roughness,
+      diffuse: reflection,
+      light: windSand ? irradiance.mul(windSand.visibility) : irradiance,
+      skyView: hollow.mul(-0.38).add(1),
+      ground: mix(palette.rock, palette.sand, 0.49),
+      ao: ambientVisibility,
+      glints: windSand?.scattering.mul(irradiance),
+    })
   const direct = light.mul(reflection.mul(desert ? 2.85 : 3.74))
   const sunlit = windSand ? direct.mul(windSand.visibility) : direct
   const fill = ambient.add(

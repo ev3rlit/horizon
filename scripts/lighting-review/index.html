@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>사막의 빛 · Astra Engine</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="review.css" />
+    <script src="data.js" defer></script>
+    <script src="review.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 30">
+          <path fill="currentColor" d="M1 27 15 1l6 12-4 7-2-7L7 27Z" />
+          <path fill="#e5ab70" d="m15 27 8-13 8 13h-7l-2-5-3 5Z" /></svg
+        >ASTRA <span>ENGINE</span>
+      </div>
+      <span class="lab">사막의 빛</span>
+      <div class="spaces" id="places" role="group" aria-label="촬영 지역"></div>
+      <a id="movie" href="film.mp4" hidden
+        ><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 2v16l13-8Z" /></svg
+        >영상</a
+      >
+    </header>
+    <main>
+      <section class="lead" aria-label="촬영 정보">
+        <div>
+          <div class="eyebrow"><b id="location"></b><span id="count"></span></div>
+          <h1 id="title" aria-live="polite"></h1>
+        </div>
+        <div class="tools">
+          <label
+            ><span>A</span
+            ><select id="left" aria-label="왼쪽 화면"></select
+          ></label>
+          <button id="swap" aria-label="두 화면 바꾸기" title="두 화면 바꾸기">
+            <svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4" /></svg>
+          </button>
+          <label
+            ><span>B</span
+            ><select id="right" aria-label="오른쪽 화면"></select
+          ></label>
+          <button id="full" title="전체 화면" aria-label="전체 화면">
+            <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="stage" aria-label="같은 시점 화면 비교">
+        <div id="screen">
+          <img id="second" alt="" draggable="false" /><img id="first" alt="" draggable="false" />
+          <div aria-hidden="true" id="split">
+            <span
+              ><svg viewBox="0 0 26 16"><path d="m9 3-5 5 5 5m8-10 5 5-5 5" /></svg
+            ></span>
+          </div>
+          <input aria-label="비교 경계" type="range" min="0" max="1000" step="1" value="385" id="mix" />
+          <div class="badge a" id="a"></div>
+          <div class="badge b" id="b"></div>
+          <div id="loading" role="status">장면 불러오는 중</div>
+        </div>
+        <button id="escape" aria-label="전체 화면 닫기">
+          <svg viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20" /></svg>
+        </button>
+      </section>
+      <div class="readout">
+        <div class="modes" role="group" aria-label="보기 방식">
+          <button id="onlyA">A</button><button id="dual" aria-pressed="true">비교</button
+          ><button id="onlyB">B</button>
+        </div>
+        <span id="info"></span>
+        <a id="source" href="#" download
+          ><svg viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          ><span>B 원본 PNG</span></a
+        >
+      </div>
+      <nav aria-label="촬영 시점">
+        <button id="prev" aria-label="이전 시점">
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <div id="strip"></div>
+        <button id="next" aria-label="다음 시점">
+          <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </nav>
+      <section class="notes">
+        <p id="note"></p>
+        <details>
+          <summary>촬영 조건과 측정값</summary>
+          <div class="facts" id="facts"></div>
+          <p>
+            변경 전은 bc8b40e 버전에서 현재 카메라를 그대로 사용한 화면입니다. 스캔을 끄면 기존 재질과
+            메시가 나타나고 스캔 절벽과 그 아래의 낙석은 사라집니다. 반대편 화면은 태양의 방위각만 180°
+            바꿨습니다.
+          </p>
+          <p>
+            경로 추적은 불투명 지형과 바위에서 태양의 가시성과 두 번의 확산 반사를 계산합니다. 첫 표면의
+            질감, 광택, 풀과 대기는 실시간 렌더러가 합성합니다. 평균 RGB 차이는 같은 위치에 있는 픽셀의
+            채널별 절댓값 차이를 0~255에서 평균한 값입니다.
+          </p>
+          <a href="measurements.json" download>전체 측정값 JSON 저장</a>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

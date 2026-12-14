@@ -171,7 +171,27 @@ export function slopeTexture(h: Float32Array, n: number, pitch: number) {
       texels[p + 2] = encode(lap / (4 * pitch))
       texels[p + 3] = Math.min(255, Math.round((Math.abs(a - b - c + d) * 280) / pitch))
     }
-  return { texels, side }
+  // Store the matching receiver height at the centre of each cell. The two
+  // components are interpolated separately and unpacked *after* filtering,
+  // so the horizon pass needs no optional float filtering extensions.
+  let low = Infinity,
+    high = -Infinity
+  for (const value of h) {
+    low = Math.min(low, value)
+    high = Math.max(high, value)
+  }
+  const heightRange = high - low
+  const unit = heightRange ? 65535 / (4 * heightRange) : 0
+  const levels = new Uint8Array(side * side * 2)
+  for (let j = 0, t = 0; j < side; j++) {
+    for (let i = 0; i < side; i++) {
+      const k = j * n + i
+      const v = Math.round((h[k] + h[k + 1] + h[k + n] + h[k + n + 1] - 4 * low) * unit)
+      levels[t++] = v >>> 8
+      levels[t++] = v & 255
+    }
+  }
+  return { texels, side, levels, heightRange, pitch }
 }
 
 export function reliefDetail(world: World, source: ElevationGrid, vertices: Float32Array, hash: Hash) {

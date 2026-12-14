@@ -8,6 +8,7 @@ import { setKey } from '../engine/shot'
 import { ThreeRenderer, shaderUpdates } from '../three/renderer'
 import { download } from '../host/download'
 import { catalog } from '../host/catalog'
+import { generate } from '../host/worker'
 import { type Draft, rebaseDraft } from './drafts'
 
 interface LoadOptions {
@@ -522,6 +523,55 @@ export class Studio extends Viewport {
     } catch (e) {
       this.error = (e as Error).message
       this.refresh()
+    }
+  }
+  private stillJob?: AbortController
+  traceProgress = ''
+  stopTrace() {
+    this.stillJob?.abort()
+  }
+  async captureLighting(high: boolean) {
+    if (!(await this.flush()) || this.capturing || !this.engine.world) return
+    const world = structuredClone(this.engine.world)
+    const index = this.frameNumber
+    const frame = this.engine.frameAt(index)
+    frame.pose = this.engine.manual?.pose() ?? frame.pose
+    const job = new AbortController()
+    const signal = AbortSignal.any([job.signal, this.abort.signal])
+    this.stillJob = job
+    this.capturing = true
+    this.traceProgress = '지형 준비'
+    this.refresh()
+    try {
+      const [{ renderStill }, data] = await Promise.all([
+        import('../three/trace/still'),
+        generate(world, signal),
+      ])
+      const options = high
+        ? { width: 2592, height: 1080, samples: 96 }
+        : { width: 1440, height: 600, samples: 32 }
+      const { pixels } = await renderStill(world, data, frame, {
+        ...options,
+        bounces: 2,
+        signal,
+        progress: (step, fraction) => {
+          this.traceProgress = step + (fraction ? ' · ' + Math.round(fraction * 100) + '%' : '')
+          this.refresh()
+        },
+      })
+      signal.throwIfAborted()
+      const name =
+        world.name + '-' + String(index).padStart(5, '0') + '-path-' + options.samples + 'spp.png'
+      download(new Blob([pixels], { type: 'image/png' }), name)
+      this.toast('경로 추적 PNG · #' + index + ' · ' + options.width + ' × ' + options.height)
+    } catch (e) {
+      if (!signal.aborted) this.error = (e as Error).message
+      else if (!this.abort.signal.aborted) this.toast('경로 추적 취소')
+    } finally {
+      this.stillJob = undefined
+      this.traceProgress = ''
+      this.capturing = false
+      if (!this.abort.signal.aborted) this.refresh()
     }
   }
   override async capture(high = false) {

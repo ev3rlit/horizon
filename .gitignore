@@ -3,3 +3,6 @@ dist/
 artifacts/
 *.log
 .DS_Store
+
+# Local licensed scan imports are generated on this workstation.
+/assets/desert/local-scans/

@@ -105,7 +105,7 @@ export function substrateAt(mesh: Ground, x: number, z: number) {
 // Estimate a support plane from the footprint, not a single small face.
 // Follow the slope but cap the inclination at steep bedrock steps. A block
 // spanning a convex shoulder settles farther into the underlying sand.
-function seat(terrain: Ground, x: number, z: number, y: number, width: number, height: number) {
+export function seat(terrain: Ground, x: number, z: number, y: number, width: number, height: number) {
   const r = width * 0.38
   const sample = (dx: number, dz: number) =>
     surfaceAt(

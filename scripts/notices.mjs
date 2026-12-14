@@ -7,6 +7,20 @@ export async function writeNotices(root, dependencies, desktop = false) {
     notices.push(await readFile('assets/tundra/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/sky/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/desert/NOTICE.txt', 'utf8'))
+    if (
+      (await readdir('assets/desert')).includes('local-scans') &&
+      (await readdir('assets/desert/local-scans')).includes('pack.json')
+    ) {
+      const scans = JSON.parse(await readFile('scripts/megascans/sources.json', 'utf8'))
+      notices.push(
+        [
+          'Quixel Megascans · Fab · 사용자 라이브러리에서 로컬 변환',
+          '이 항목은 각 원본 취득 시의 라이선스를 따릅니다. 원본과 변환 데이터의 개별 재배포는 제외합니다.',
+          'https://www.fab.com/eula',
+          ...Object.values(scans).map((s) => s.name + ' (' + s.id + ')\n' + s.listing),
+        ].join('\n'),
+      )
+    }
     const photos = []
     for (const catalog of ['terrain', 'ranges'])
       photos.push(...JSON.parse(await readFile('docs/references/' + catalog + '.json', 'utf8')).photos)

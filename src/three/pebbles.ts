@@ -2,10 +2,12 @@ import * as T from 'three/webgpu'
 import { pebbleCover, coverStride, coverRange } from '../engine/cover'
 import type { Ground } from '../engine/adaptive'
 import type { World } from '../engine/world'
-import { surfaceAt } from '../engine/rocks'
+import { surfaceAt, type Boulder } from '../engine/rocks'
 import { smooth } from '../engine/time'
 import { rockLayer } from './contact'
+import { hasScans, scanShape } from './scan-pack'
 import { basaltGeometry } from './rocks'
+import { stoneTier } from './stone-detail'
 
 // The colour pass and the local shadow pass share the same matrices.
 // Keep clasts behind the eye too: their shadows may project into view.
@@ -15,13 +17,22 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
   if (!field) return
   const src = field.values
   const capacity = src.length / coverStride
-  const mesh = new T.InstancedMesh(basaltGeometry(0, true, true), material, capacity)
-  mesh.layers.set(rockLayer)
-  mesh.visible = false
-  mesh.frustumCulled = false
-  mesh.castShadow = mesh.receiveShadow = true
-  mesh.raycast = () => {}
-  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const scanned = hasScans(world)
+  // Split the two measured 12 cm stones by a stable property of each
+  // sample. All three reductions of one stone share the same chart.
+  const tiers = [0, 2, world.render.rockDetail === 'compact' ? 3 : 4]
+  const meshes = Array.from({ length: scanned ? 6 : 1 }, (_, id) => {
+    const shape = scanned ? scanShape(id % 2, tiers[id >> 1]) : basaltGeometry(0, true, true)
+    const mesh = new T.InstancedMesh(shape, material, capacity)
+    mesh.layers.set(rockLayer)
+    mesh.visible = false
+    mesh.count = 0
+    mesh.frustumCulled = false
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.raycast = () => {}
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    return mesh
+  })
   const transforms = new Float32Array(16 * capacity)
   const stone = new T.Object3D(),
     up = new T.Vector3(0, 1, 0),
@@ -29,6 +40,7 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
   const turn = new T.Quaternion()
   const eye = new T.Vector3(Infinity, Infinity, Infinity)
   const limit = coverRange ** 2
+  let projection = -1
   function bake(count: number) {
     for (let i = 0; i < count; i++) {
       const k = i * coverStride
@@ -45,25 +57,24 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
     }
   }
   return {
-    mesh,
+    meshes,
     field,
     density: world.terrain.elevation!.piedmont!.pebbles,
-    update(position: T.Vector3, origin: T.Vector3) {
-      if (eye.equals(position)) return false
+    update(position: T.Vector3, origin: T.Vector3, focal: number) {
+      if (eye.equals(position) && projection === focal) return false
+      projection = focal
       eye.copy(position)
       const { x, y, z } = position
-      const old = mesh.visible
+      const old = meshes.some((mesh) => mesh.visible)
+      for (const mesh of meshes) mesh.count = 0
       const gap =
         Math.max(Math.abs(x), Math.abs(z)) <= 16000 ? Math.abs(surfaceAt(terrain, x, z) - y) : Infinity
       if (gap >= 48) {
-        mesh.visible = false
-        mesh.count = 0
+        for (const mesh of meshes) mesh.visible = false
         return old
       }
       if (field.update(x, z)) bake(field.count)
       const altitude = 1 - smooth(32, 48, gap)
-      const a = mesh.instanceMatrix.array
-      let count = 0
       for (let i = 0; i < field.count; i++) {
         const k = i * coverStride
         const px = src[k],
@@ -73,25 +84,33 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
         if (d >= limit) continue
         const scale = altitude * (1 - smooth(49, limit, d))
         if (scale < 0.001) continue
-        const b = count++ * 16
+        const index = scanned
+          ? (src[k + 7] > 0.48 ? 1 : 0) + 2 * stoneTier(src[k + 3] * scale, focal, d)
+          : 0
+        const mesh = meshes[index]
+        const a = mesh.instanceMatrix.array
+        const b = mesh.count++ * 16
         for (let j = 0; j < 12; j++) a[b + j] = transforms[i * 16 + j] * scale
         a[b + 12] = px - origin.x
         a[b + 13] = py - origin.y - transforms[i * 16 + 13] * scale
         a[b + 14] = pz - origin.z
         a[b + 15] = 1
       }
-      mesh.count = count
-      mesh.visible = count > 0
-      if (count) {
-        mesh.instanceMatrix.clearUpdateRanges()
-        mesh.instanceMatrix.addUpdateRange(0, count * 16)
-        mesh.instanceMatrix.needsUpdate = true
+      for (const mesh of meshes) {
+        mesh.visible = mesh.count > 0
+        if (mesh.visible) {
+          mesh.instanceMatrix.clearUpdateRanges()
+          mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16)
+          mesh.instanceMatrix.needsUpdate = true
+        }
       }
-      return old || mesh.visible
+      return old || meshes.some((mesh) => mesh.visible)
     },
     dispose() {
-      mesh.geometry.dispose()
-      mesh.dispose()
+      for (const mesh of meshes) {
+        mesh.geometry.dispose()
+        mesh.dispose()
+      }
     },
   }
 }
@@ -105,7 +124,6 @@ type Field = NonNullable<ReturnType<typeof pebbleCover>>
 function pebbleImprint(tile: Uint8Array, field: Pick<Field, 'values' | 'count'>, x: number, z: number) {
   const data = field.values,
     px = size / span
-  tile.fill(0)
   for (let i = 0; i < field.count; i++) {
     const j = i * coverStride
     const u = (data[j] - x) * px + (size - 1) * 0.5,
@@ -127,6 +145,36 @@ function pebbleImprint(tile: Uint8Array, field: Pick<Field, 'values' | 'count'>,
     }
   }
 }
+// A 128 m contact map cannot locate the foot of a hand-sized static
+// rock. Stamp the oriented footprint into the same centimetre tile as
+// the moving gravel. Larger rocks already have stable coverage.
+function stoneImprint(tile: Uint8Array, stones: Boulder[], x: number, z: number) {
+  const px = size / span
+  for (const { center, scale, yaw } of stones) {
+    const width = scale[0]
+    if (
+      width > 1.5 ||
+      Math.abs(center[0] - x) > span * 0.5 + width ||
+      Math.abs(center[2] - z) > span * 0.5 + width
+    )
+      continue
+    const u = (center[0] - x) * px + (size - 1) * 0.5
+    const v = (center[2] - z) * px + (size - 1) * 0.5
+    const a = width * px * 0.79 + 0.42
+    const b = scale[2] * px * 0.79 + 0.42
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw)
+    const r = Math.max(a, b)
+    for (let j = Math.max(0, Math.ceil(v - r)); j <= Math.min(size - 1, v + r); j++)
+      for (let i = Math.max(0, Math.ceil(u - r)); i <= Math.min(size - 1, u + r); i++) {
+        const dx = i - u,
+          dz = j - v
+        const weight = 1 - ((dx * c - dz * s) / a) ** 2 - ((dx * s + dz * c) / b) ** 2
+        const k = j * size + i
+        if (weight > 0) tile[k] = Math.min(255, tile[k] + Math.round(252 * weight * weight))
+      }
+  }
+}
 export function pebbleContacts() {
   const bytes = new Uint8Array(size * size)
   const map = new T.DataTexture(bytes, size, size, T.RedFormat, T.UnsignedByteType)
@@ -134,22 +182,27 @@ export function pebbleContacts() {
   map.needsUpdate = true
   const center = new T.Vector2(1e6, 1e6)
   let last: Field | undefined
+  let previous: Boulder[] | undefined
   return {
     map,
     center,
     span,
-    set(eye: T.Vector3, field?: Field) {
-      if (!field) {
+    set(eye: T.Vector3, field?: Field, stones?: Boulder[]) {
+      if (!field && !stones?.length) {
         last = undefined
+        previous = undefined
         center.set(1e6, 1e6)
         return
       }
       const x = 4 * Math.floor(eye.x / 4) + 2,
         z = 4 * Math.floor(eye.z / 4) + 2
-      if (last === field && x === center.x && z === center.y) return
+      if (last === field && previous === stones && x === center.x && z === center.y) return
       last = field
+      previous = stones
       center.set(x, z)
-      pebbleImprint(bytes, field, x, z)
+      bytes.fill(0)
+      if (field) pebbleImprint(bytes, field, x, z)
+      if (stones) stoneImprint(bytes, stones, x, z)
       map.needsUpdate = true
     },
   }

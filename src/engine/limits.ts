@@ -55,6 +55,7 @@ export const limits = {
   cover: range(0, 1, 0.01),
   wetness: range(0, 1, 0.01),
   wind: range(-100, 100),
+  lightPower: range(0, 3, 0.01),
   exposure: range(0.1, 4, 0.01),
   bloom: range(0, 1, 0.01),
   resolution: range(0.4, 2, 0.05),

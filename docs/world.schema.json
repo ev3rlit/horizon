@@ -380,6 +380,55 @@
                   "minimum": 0,
                   "maximum": 25
                 },
+                "scarps": {
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "center": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number",
+                            "minimum": -14500,
+                            "maximum": 14500
+                          },
+                          {
+                            "type": "number",
+                            "minimum": -14500,
+                            "maximum": 14500
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "radius": {
+                        "type": "number",
+                        "minimum": 12,
+                        "maximum": 2400
+                      },
+                      "span": {
+                        "type": "number",
+                        "minimum": 10,
+                        "maximum": 240
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4
+                      }
+                    },
+                    "required": [
+                      "center",
+                      "radius",
+                      "span",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "basinLevel": {
                   "type": "number",
                   "minimum": -50000,
@@ -693,6 +742,32 @@
         "sun": {
           "type": "string",
           "pattern": "^#[0-9a-f]{6}$"
+        },
+        "lighting": {
+          "type": "object",
+          "properties": {
+            "direct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "sky": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            }
+          },
+          "required": [
+            "direct",
+            "sky",
+            "bounce"
+          ],
+          "additionalProperties": false
         },
         "azimuth": {
           "type": "number",
@@ -1364,6 +1439,9 @@
               "type": "boolean"
             },
             "reflections": {
+              "type": "boolean"
+            },
+            "scans": {
               "type": "boolean"
             }
           },

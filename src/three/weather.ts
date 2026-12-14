@@ -387,6 +387,7 @@ export function highlandWeather(
     return lowMist(layer.rgb.add(far.mul(layer.a)), distance, p)
   }
   return {
+    lighting: undefined,
     dome,
     atmosphere,
     sunlight,

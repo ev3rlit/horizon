@@ -1,5 +1,6 @@
 import type { World, Vec3, Pose } from './world.js'
 import { pigments } from './pigments.js'
+export const defaultLighting = Object.freeze({ direct: 1, sky: 1, bounce: 1 })
 export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
 export const defaultCloudBase = 880
 export const defaultCurrent = Object.freeze({ heading: 270, speed: 1.24 })

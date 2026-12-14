@@ -1,0 +1,72 @@
+{
+  "gravel": {
+    "id": "wkjncjv",
+    "name": "Arid Gravel Ground",
+    "listing": "https://www.fab.com/listings/80052f5f-5a98-46ad-b288-21b75a5e7321",
+    "archive": "arid_gravel_ground_wkjncjv_2k.zip",
+    "sha256": "3d0f40799d316c75a6c02ad7d03d117f94e350ca414c80a8b34f536f9d455aed"
+  },
+  "sand": {
+    "id": "xfhsfao",
+    "name": "Dry Sand",
+    "listing": "https://www.fab.com/listings/2ab2da79-d5c7-4968-a26d-940c2bcfc3ad",
+    "archive": "dry_sand_xfhsfao_2k.zip",
+    "sha256": "f3f02edfea43a6d0ae9ff5b1cbf57dff5a428d6b542e7486376a546412efd08d"
+  },
+  "clay": {
+    "id": "wkfldhg",
+    "name": "Dry Cracked Mud",
+    "listing": "https://www.fab.com/listings/7fb7811b-f60b-48a5-9049-d39a1bd1dc3a",
+    "archive": "dry_cracked_mud_wkfldhg_2k.zip",
+    "sha256": "0d892831f07918c3ec3b4aee80eb3e1c9e6ffb256dd643e9c56c5fa28bf323c7"
+  },
+  "rock": {
+    "id": "olqhB0",
+    "name": "Rock Surface",
+    "listing": "https://www.fab.com/listings/35dd4a71-b175-4124-9547-9ec660163f4e",
+    "archive": "rock_surface_olqhb0_2k.zip",
+    "sha256": "e1961dffdefa7b5ef3523ca8d0aff067825524e6a369806f1cd43ae56901cc5b"
+  },
+  "fan": {
+    "id": "vdzffgs",
+    "name": "Rocky Sand",
+    "listing": "https://www.fab.com/listings/824ab80d-1e68-4d09-a43a-99c1f86ff838",
+    "archive": "rocky_sand_vdzffgs_2k.zip",
+    "sha256": "eaa22de784d87228ab84442a4d003de829b72619778e43ad76a062a761860033"
+  },
+  "flint": {
+    "id": "xgpsfjh",
+    "name": "Desert American Rock Plain Sandstone Small 03",
+    "listing": "https://www.fab.com/listings/8ded56e9-5833-4647-bca7-3ba93bfb6a20",
+    "archive": "desert_american_rock_plain_sandstone_small_03_xgpsfjh_low.zip",
+    "sha256": "2ea832404a3f12bf54175f2632cf0e306987eee056037f0ae4b23d6e22652f2a"
+  },
+  "chip": {
+    "id": "xgmbfab",
+    "name": "Desert American Rock Plain Sandstone Small 04",
+    "listing": "https://www.fab.com/listings/89deb7b9-a5b2-4c77-a804-b3fb8b411f0b",
+    "archive": "desert_american_rock_plain_sandstone_small_04_xgmbfab_low.zip",
+    "sha256": "8f012180015ae5b3a197cbe448716bef959f97cf7bd2d463fa8a56b36163dd9e"
+  },
+  "block": {
+    "id": "xgkodcq",
+    "name": "Desert American Rock Plain Sandstone Small 01",
+    "listing": "https://www.fab.com/listings/2aa10bd7-eabe-48fc-90dc-e61471db1b7d",
+    "archive": "desert_american_rock_plain_sandstone_small_01_xgkodcq_mid.zip",
+    "sha256": "cfb842994d7d41300b3e523c136132d484b2a406289979571ffcc6e5ffe1df49"
+  },
+  "slab": {
+    "id": "xgmmecn",
+    "name": "Desert American Rock Boulder Sandstone Medium",
+    "listing": "https://www.fab.com/listings/b917bc87-758f-426c-88f1-5a616e94cb1e",
+    "archive": "desert_american_rock_boulder_sandstone_medium_xgmmecn_mid.zip",
+    "sha256": "7607bbc0d7279b027c1690e860521afb99806e48f99d58079a9b9d920590f1aa"
+  },
+  "cliff": {
+    "id": "xgnlfc0",
+    "name": "Desert American Rock Cliff Sandstone Large 01",
+    "listing": "https://www.fab.com/listings/8d85f8ab-21d5-4c8e-af4e-a5be9d98c33c",
+    "archive": "desert_american_rock_cliff_sandstone_large_01_xgnlfc0_high.zip",
+    "sha256": "ad604cd71ef67aabce9e04d8f3fe75ca4aee0bb1286aaf56ce3ce47b313ccdb9"
+  }
+}

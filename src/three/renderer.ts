@@ -1,3 +1,4 @@
+import type { SkyChart } from './sky-light'
 import type { SandInspection } from './sand-surface'
 import { waterGrid } from './water-grid'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
@@ -11,6 +12,7 @@ import type { Geometry } from '../engine/compile'
 import { reversedWaterProjection } from './oblique'
 import { contactMap, rockLayer, rangeLayer } from './contact'
 import { geometry } from './geometry'
+import { hasScans } from './scan-pack'
 import { shading } from './shading'
 import { checkPrograms } from './validation'
 import { diagnostics, finishSoftwareBatch, GpuTimer, submissionDone } from './diagnostics'
@@ -25,6 +27,18 @@ if (import.meta.hot)
       shaderUpdates.dispatchEvent(new Event('update'))
     }
   })
+
+// Only the dedicated still renderer opts into this attachment. The
+// interactive material graph and WebGL path use no path-tracing resources.
+export interface TraceAttachment {
+  map: T.DataTexture
+  bind: (
+    gpu: T.WebGPURenderer,
+    scene: T.Scene,
+    camera: T.PerspectiveCamera,
+    chart?: () => SkyChart | undefined,
+  ) => void
+}
 
 export class ThreeRenderer implements Renderer {
   private loss = new AbortController()
@@ -173,7 +187,7 @@ export class ThreeRenderer implements Renderer {
     this.requireDevice()
     return bytes
   }
-  prepare(world: World, data: Geometry): Stage {
+  prepare(world: World, data: Geometry, trace?: TraceAttachment): Stage {
     this.requireDevice()
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(50, 1, cameraNear(world, this.device.reversedDepth), clipping.far)
@@ -196,14 +210,19 @@ export class ThreeRenderer implements Renderer {
     light.shadow.camera.updateProjectionMatrix()
     light.shadow.bias = -0.00015
     light.shadow.normalBias = 3
-    if (world.terrain.elevation?.piedmont) {
+    const mineralField =
+      !!world.terrain.elevation?.piedmont || (!!world.rocks?.length && hasScans(world))
+    if (mineralField) {
       camera.layers.enable(rockLayer)
       // A layer-0-only shadow camera inherits the view mask. Use an
       // explicit range layer so the moving stone window stays out of it.
       light.shadow.camera.layers.enable(rangeLayer)
+    }
+    if (world.terrain.elevation?.piedmont) {
       // 4.1 m per shadow texel. Cover the bilinear kernel at grazing
       // incidence so that a level salt flat cannot shadow itself.
-      light.shadow.normalBias = 6.6
+      light.shadow.normalBias = 5.6
+      light.shadow.bias = -0.000059
       light.shadow.radius = 0.48
     }
     light.shadow.autoUpdate = false
@@ -221,20 +240,28 @@ export class ThreeRenderer implements Renderer {
       (world.rocks?.length || world.terrain.elevation?.piedmont) &&
       light.castShadow &&
       world.render.passes?.contactShadows !== false
-        ? contactMap(world.terrain.elevation?.piedmont ? 'gravel' : 'rocks')
+        ? contactMap(world.terrain.elevation?.piedmont || hasScans(world) ? 'gravel' : 'rocks')
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
-    // Static blocks above the sub-metre batch cast shadows well past the
+    // Static rock batches and exposed scarps cast shadows well past the
     // gravel patch. Moving centimetre-scale stones never invalidate this map.
     const blocks =
-      contact && world.terrain.elevation?.piedmont && world.rocks?.length
+      contact &&
+      world.terrain.elevation?.piedmont &&
+      (world.rocks?.length || world.terrain.elevation.piedmont.scarps?.length)
         ? contactMap('boulders')
         : undefined
     if (blocks) scene.add(blocks.light, blocks.light.target)
+    // A terrain-safe offset on the 416 m cascade is larger than a clast.
+    // Isolate closed rock backs so the 128 m pass can use a millimetre bias.
+    const apron =
+      contact && hasScans(world) && (blocks || world.rocks?.length) ? contactMap('apron') : undefined
+    if (apron) scene.add(apron.light, apron.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
     try {
-      materials = factory(world, noise, light, contact?.light, blocks?.light)
+      materials = factory(world, noise, light, contact?.light, blocks?.light, trace?.map, apron?.light)
+      trace?.bind(this.gpu, scene, camera, materials.chart)
       materials.setContacts?.(data)
       const drain = this.drainSoftwareQueue
       const beforeTerrain: T.Mesh['onBeforeRender'] | undefined = drain
@@ -248,6 +275,7 @@ export class ThreeRenderer implements Renderer {
       light.dispose()
       contact?.light.dispose()
       blocks?.light.dispose()
+      apron?.light.dispose()
       noise.dispose()
       throw e
     }
@@ -319,6 +347,7 @@ export class ThreeRenderer implements Renderer {
           light.shadow.needsUpdate = true
           if (contact) contact.light.shadow.needsUpdate = true
           if (blocks) blocks.light.shadow.needsUpdate = true
+          if (apron) apron.light.shadow.needsUpdate = true
         }
         if (data.noise !== updated.noise) replaceNoise(updated)
         invalidate()
@@ -369,17 +398,19 @@ export class ThreeRenderer implements Renderer {
           !this.sandInspection && !!frame.transport?.saltation && Math.abs(frame.environment.wind) > 3,
           eye,
         )
-        if (world.terrain.elevation?.piedmont) {
+        if (mineralField) {
           const hidden =
             this.sandInspection === 'materials' ||
             this.sandInspection === 'sediment' ||
             this.sandInspection === 'relief'
-          const stonesChanged = parts.minerals(eye, hidden)
+          const focal = this.gpu.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360))
+          const stonesChanged = parts.minerals(eye, hidden, focal)
           if (contact && (stonesChanged || inspecting !== hidden))
             contact.light.shadow.needsUpdate = true
           if (inspecting !== hidden) {
             light.shadow.needsUpdate = true
             if (blocks) blocks.light.shadow.needsUpdate = true
+            if (apron) apron.light.shadow.needsUpdate = true
           }
           inspecting = hidden
         }
@@ -395,7 +426,9 @@ export class ThreeRenderer implements Renderer {
         }
         contact?.align(eye, direction, changed || moved, origin)
         blocks?.align(eye, direction, changed || moved, origin)
+        apron?.align(eye, direction, changed || moved, origin)
         materials.update(frame, origin, this.sandInspection)
+        materials.relight?.(this.gpu, frame)
         this.gpu.toneMappingExposure = render.exposure
         if (render.bloom > 0) {
           this.gpu.getDrawingBufferSize(size)
@@ -431,6 +464,7 @@ export class ThreeRenderer implements Renderer {
         light.dispose()
         contact?.light.dispose()
         blocks?.light.dispose()
+        apron?.light.dispose()
         noise.dispose()
         scene.clear()
       },

@@ -18,6 +18,7 @@ import maritime from '../../assets/sky/overcast.jpg?url'
 import broken from '../../assets/sky/cumulus.jpg?url'
 import veil from '../../assets/sky/veiled.jpg?url'
 import amber from '../../assets/sky/sunset.jpg?url'
+import type { SkyChart } from './sky-light'
 import type { World } from '../engine/world'
 
 type V3 = T.Node<'vec3'>
@@ -105,7 +106,21 @@ export function upperSky(world: World) {
       .add(disk)
       .add(corona)
   }
+  let sample: SkyChart | undefined
+  // Downsample once, in the original square-root encoding, before
+  // projecting the same map for illumination. No GPU readback.
+  function lighting() {
+    if (sample) return sample
+    const size = new OffscreenCanvas(128, 32)
+    const ctx = size.getContext('2d')
+    if (!ctx || !chart.image) return
+    ctx.drawImage(chart.image as HTMLImageElement, 0, 0, size.width, size.height)
+    const pixels = ctx.getImageData(0, 0, size.width, size.height).data
+    sample = { width: size.width, height: size.height, peakSine: sin, pixels }
+    return sample
+  }
   return {
+    lighting,
     ready,
     dome,
     dispose() {
