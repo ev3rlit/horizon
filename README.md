@@ -2,7 +2,20 @@
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [사막 TA 실습](docs/desert.ko.md) · [산맥 생성 논문과 실측](docs/mountain-research.ko.md) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [사막 TA 실습](docs/desert.ko.md) · [건조 산지 실습](docs/mountains.ko.md) · [산맥 생성 논문과 실측](docs/mountain-research.ko.md) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+
+## 블랙마운틴 · 암릉에서 마른 선상지까지
+
+![낮은 햇빛 아래 너덜 사면의 바위와 넓은 퇴적면 너머로 겹친 블랙마운틴](docs/stills/09-black-mountains.jpg)
+
+[블랙마운틴](worlds/09-black-mountains.json)은 미국 데스밸리의 표고를 바탕으로 산줄기와 물길을 함께 옮깁니다. **생성 → 다음 시드 생성**으로 지형과 촬영 높이를 다시 맞추고, **실측 기복**으로 원래 산세를 확인하세요. **환경 → 사막 지표 → 산지 진단**에서 재질을 끄거나 암석·자갈·모래·마른땅의 분포와 퇴적을 따로 볼 수 있습니다.
+
+```bash
+npm ci
+npm run dev:mountains
+```
+
+[산맥을 만드는 순서와 대조 실험](docs/mountains.ko.md) · [논문·현장 연구 24건](docs/mountain-research.ko.md) · [Zotero용 서지](docs/references/mountains.bib) · [원자료와 가공 고지](worlds/relief/NOTICE.txt)
 
 ## 모래 등성이와 바위 뒤의 퇴적
 
@@ -281,7 +294,7 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | ⌘O / Ctrl+O | 데스크톱에서 JSON 열기 |
 | Studio I · B | 속성 패널, 북마크 추가 |
 | Studio ⌘S · ⌘Z · ⌘Shift+Z | 다른 이름으로 저장, 실행 취소, 다시 실행. Windows·Linux는 Ctrl |
-| Player 1~9 · N / Shift+N | 목록에서 직접 선택, 다음·이전 월드 |
+| Player 1~9, 0 · N / Shift+N | 목록에서 직접 선택(0은 블랙마운틴), 다음·이전 월드 |
 | Player I · B | 진단, 다음 북마크로 이동 |
 
 `--bookmark` 또는 `--frame`으로 시작하면 두 호스트 모두 해당 시점으로 첫 화면을 그리고 정지합니다. 소프트웨어 장치에서 정지한 채 진단을 열면 추가 드로우를 제출하지 않습니다. GPU 타이머가 있으면 다음 카메라 이동이나 재생부터 표본을 수집합니다.

@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "world": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+  "engine": "71025f4b4e3894f2409b94ce6f48a21a436f47a3693c451b08c02494e02a5a70",
+  "settings": {
+    "fps": 24,
+    "start": 0,
+    "end": 384,
+    "stride": 1,
+    "width": 1920,
+    "height": 800,
+    "software": false,
+    "webgl": false,
+    "quality": "preview"
+  },
+  "host": {
+    "device": {
+      "api": "WebGPU",
+      "reversedDepth": true,
+      "name": "apple metal-3",
+      "software": false,
+      "fallback": false,
+      "timestamp": true,
+      "maxTexture": 8192,
+      "maxAttachments": 8,
+      "features": [
+        "bgra8unorm-storage",
+        "clip-distances",
+        "core-features-and-limits",
+        "depth-clip-control",
+        "depth32float-stencil8",
+        "dual-source-blending",
+        "float32-blendable",
+        "float32-filterable",
+        "indirect-first-instance",
+        "rg11b10ufloat-renderable",
+        "shader-f16",
+        "subgroups",
+        "texture-compression-astc",
+        "texture-compression-astc-sliced-3d",
+        "texture-compression-bc",
+        "texture-compression-bc-sliced-3d",
+        "texture-compression-etc2",
+        "texture-formats-tier1",
+        "texture-formats-tier2",
+        "timestamp-query"
+      ],
+      "samples": 4,
+      "webgpu": "사용 중",
+      "compute": true,
+      "dpr": 1
+    },
+    "chromium": "159.0.8154.6"
+  },
+  "count": 384,
+  "distinct": 384,
+  "sequenceHash": "d3b1bdddcfdf85f93a0a0bb0c7995a26e2c53a5d4767e53b9d43e7f9ee849981",
+  "minSigma": 36.21596142506997,
+  "maxMeanStep": 0.3537033666674603,
+  "mp4": {
+    "version": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+    "stream": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 800,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "24/1",
+      "duration": "16.000000",
+      "nb_read_frames": "384"
+    },
+    "sha256": "3a45e793e08106a1b23d901ac93712fd0ad8c4773e75889fee40b00d36e23ce1"
+  }
+}

@@ -1,0 +1,1349 @@
+{
+  "file": "worlds/09-black-mountains.json",
+  "figures": {
+    "input-shade.png": "3a10df26cf970205b8dcb9947d092305a281a022accb1d9050487e58b6f7183d",
+    "input-flow.png": "2b4027aec2a45b376cf664ae7106d571dfd4da4f605122e9e72d3a45daec79cc",
+    "regional-shade.png": "d8767005f1e370f845245b5926c116258fa9668cd4f3f1d65234ab9edd505a3a",
+    "regional-flow.png": "97f2f47c8a60fe88ee37c1f007c1dc93467a21e915bfe6491e8cbeb025fd0f16",
+    "sandstone-shade.png": "d7467c89a15cdbb021700a370cc657f586d9428206a6fade819c4283dc2c9648",
+    "sandstone-flow.png": "008da681a1f0c667faf08cfe275d51c6edff3a8f3fccd23a87a81517694bb19f",
+    "survey-shade.png": "c3aeb618e69f0ebf64d8f42f973ebfef474623677fdebb448a7f972db1436594",
+    "survey-flow.png": "33b104ac299c36de3d4d53ef323cd1e7ef0c509b36bc75a51235200859cd06b0",
+    "sediment-shade.png": "fae211c1819246714088957b3d847da8d5b6f977e01f66852481d1f91a00af00",
+    "sediment-flow.png": "de2eea032ddbee4b6e2441ee63fcb2bd93481338bb3f16f7647b0575dbcf47da",
+    "incision-shade.png": "5813895c6d4a8f7918b8f93eefd4c6de9b77d18de3e802b580f427f5b34ff5dc",
+    "incision-flow.png": "d464ceababf6575bd1089d38a16168f86adfe57cc1c71f9bef5c13f3615b9394",
+    "variant0-shade.png": "55378f05b52e1e44fe02c232be5ef013639a192e7472fb0b3a9e5fecf7b18f1b",
+    "variant0-flow.png": "cff6f47ba6aec560dd768bd848487bcde8cdb50a9bd41007f9f935ac57705324",
+    "variant1-shade.png": "76f49beeb5d6d374da331d0ef909cf54eae1693eab246f6b7eea856918bcca5d",
+    "variant1-flow.png": "4c85b197167611519d009fb79073d8c9af5b79ef44727d1c254e854da7471cfc",
+    "variant2-shade.png": "d7210eda2762e2fe1c57bd32c92adc8f4c6813924c4ed9a858f60af21ea6ac43",
+    "variant2-flow.png": "b122fda3ef9ca69a181b72899d15de3a799e8fc3919eb11997dba0e57ee1f63e"
+  },
+  "checkSha256": "cf42d3aad4534186e6df54b68c57e03087f7bcd61e60056997b91092e8464bf0",
+  "inset1mError": [
+    {
+      "mean": 0.009,
+      "p95": 0.023
+    },
+    {
+      "mean": 0.149,
+      "p95": 0.439
+    },
+    {
+      "mean": 0.466,
+      "p95": 1.433
+    },
+    {
+      "mean": 0.017,
+      "p95": 0.045
+    },
+    {
+      "mean": 0.032,
+      "p95": 0.096
+    },
+    {
+      "mean": 0.217,
+      "p95": 0.585
+    }
+  ],
+  "network": {
+    "x": 800,
+    "z": -3376,
+    "side": 257,
+    "step": 16,
+    "areaCells": 64,
+    "highFlowCells": 5113,
+    "divides": {
+      "above8m": 46,
+      "above25m": 5,
+      "above60m": 0,
+      "top5": [
+        56.688,
+        50.094,
+        33.313,
+        30.813,
+        27.938
+      ]
+    }
+  },
+  "documentSha256": "df90e0d89a6eada419a03b6c65e5f7529a2d2d90d19adaa806a0b07c18908b17",
+  "pitch": 4,
+  "observers": [
+    {
+      "eye": [
+        570,
+        118,
+        -2160
+      ],
+      "from": 67,
+      "to": 126
+    },
+    {
+      "eye": [
+        1040,
+        186,
+        430
+      ],
+      "from": 16,
+      "to": 105
+    }
+  ],
+  "rays": 361,
+  "reference": [
+    {
+      "x": -900,
+      "z": -2496,
+      "slope50": 0.317,
+      "slope90": 0.807,
+      "relief": 1.344,
+      "fourNeighbourPeaks": 30
+    },
+    {
+      "x": 1120,
+      "z": -2496,
+      "slope50": 3.13,
+      "slope90": 4.517,
+      "relief": 46.938,
+      "fourNeighbourPeaks": 3
+    },
+    {
+      "x": 3056,
+      "z": -2496,
+      "slope50": 37.032,
+      "slope90": 52.567,
+      "relief": 305.031,
+      "fourNeighbourPeaks": 12
+    },
+    {
+      "x": -900,
+      "z": -3200,
+      "slope50": 0.317,
+      "slope90": 0.923,
+      "relief": 1.438,
+      "fourNeighbourPeaks": 41
+    },
+    {
+      "x": 1120,
+      "z": -3200,
+      "slope50": 3.604,
+      "slope90": 4.732,
+      "relief": 35.906,
+      "fourNeighbourPeaks": 0
+    },
+    {
+      "x": 3056,
+      "z": -3200,
+      "slope50": 34.275,
+      "slope90": 47.642,
+      "relief": 178.938,
+      "fourNeighbourPeaks": 48
+    }
+  ],
+  "results": [
+    {
+      "name": "regional",
+      "seed": 369221,
+      "triangles": 528632,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.242,
+          "slope90": 0.512,
+          "relief": 1.36,
+          "fourNeighbourPeaks": 63,
+          "heightMAE": 0.074
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.004,
+          "slope90": 4.945,
+          "relief": 42.715,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 0.249
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 35.096,
+          "slope90": 42.77,
+          "relief": 296.96,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 4.948
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.229,
+          "slope90": 0.512,
+          "relief": 1.445,
+          "fourNeighbourPeaks": 27,
+          "heightMAE": 0.075
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.613,
+          "slope90": 4.576,
+          "relief": 35.978,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 0.114
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 28.16,
+          "slope90": 39.039,
+          "relief": 158.73,
+          "fourNeighbourPeaks": 11,
+          "heightMAE": 3.687
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.096,
+          "p95": 0.207
+        },
+        {
+          "mean": 0.09,
+          "p95": 0.193
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.072,
+          "p95": 0.185
+        },
+        {
+          "mean": 1.768,
+          "p95": 4.653
+        },
+        {
+          "mean": 3.016,
+          "p95": 9.267
+        },
+        {
+          "mean": 0.082,
+          "p95": 0.189
+        },
+        {
+          "mean": 0.223,
+          "p95": 0.458
+        },
+        {
+          "mean": 1.931,
+          "p95": 5.006
+        }
+      ],
+      "highFlowCells": 4922,
+      "divides": {
+        "above8m": 19,
+        "above25m": 4,
+        "above60m": 0,
+        "top5": [
+          55.551,
+          45.95,
+          30.201,
+          27.335,
+          21.251
+        ]
+      },
+      "d8Overlap": 0.275,
+      "elevationHash": "a76bef08b4a1f6a6c0a044ec2c7a04877c7168473b30f7bb729f4a230037b586",
+      "masks": [
+        7235,
+        18982,
+        11587,
+        10596
+      ],
+      "maxWeightError": 4.255771623995486e-8,
+      "budget": {
+        "removed": 0,
+        "gravel": 0,
+        "fines": 0,
+        "trapped": 0,
+        "exported": 0
+      },
+      "residual": 0,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 97,
+          "meters": 16.949331777795848,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "0f5126bc974719167d0cf3f6affca0f3cd1dca0ae0406c7ff303f5b15581172a"
+    },
+    {
+      "name": "sandstone",
+      "seed": 369221,
+      "triangles": 527627,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.246,
+          "slope90": 0.461,
+          "relief": 1.156,
+          "fourNeighbourPeaks": 152,
+          "heightMAE": 0.091
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.188,
+          "slope90": 5.966,
+          "relief": 39.679,
+          "fourNeighbourPeaks": 10,
+          "heightMAE": 0.985
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 46.047,
+          "slope90": 65.102,
+          "relief": 325.169,
+          "fourNeighbourPeaks": 226,
+          "heightMAE": 14.8
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.214,
+          "slope90": 0.396,
+          "relief": 1.635,
+          "fourNeighbourPeaks": 65,
+          "heightMAE": 0.1
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.404,
+          "slope90": 5.308,
+          "relief": 36.603,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 0.471
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 37.149,
+          "slope90": 60.224,
+          "relief": 179.564,
+          "fourNeighbourPeaks": 220,
+          "heightMAE": 11.301
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.212,
+          "p95": 0.592
+        },
+        {
+          "mean": 0.148,
+          "p95": 0.35
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.106,
+          "p95": 0.249
+        },
+        {
+          "mean": 5.817,
+          "p95": 20.922
+        },
+        {
+          "mean": 10.354,
+          "p95": 33.466
+        },
+        {
+          "mean": 0.123,
+          "p95": 0.288
+        },
+        {
+          "mean": 0.667,
+          "p95": 1.4
+        },
+        {
+          "mean": 3.684,
+          "p95": 9.833
+        }
+      ],
+      "highFlowCells": 2963,
+      "divides": {
+        "above8m": 209,
+        "above25m": 24,
+        "above60m": 1,
+        "top5": [
+          66.087,
+          55.138,
+          53.694,
+          40.023,
+          39.116
+        ]
+      },
+      "d8Overlap": 0.145,
+      "elevationHash": "64cd30400efb60eeb9e848a9614e583cd54d16cad7f58a178ded3eb31f5bae16",
+      "masks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxWeightError": 0,
+      "residual": 0,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 97,
+          "meters": 15.748473114378385,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "b352d2a1d85f22d95457b895b73a0f9beb14bf799d033b4d9f381c7d2ed35b3d"
+    },
+    {
+      "name": "survey",
+      "seed": 369221,
+      "triangles": 528418,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.17,
+          "slope90": 0.406,
+          "relief": 1.228,
+          "fourNeighbourPeaks": 86,
+          "heightMAE": 0.033
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 2.983,
+          "slope90": 4.118,
+          "relief": 46.189,
+          "fourNeighbourPeaks": 7,
+          "heightMAE": 0.079
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 36.613,
+          "slope90": 50.695,
+          "relief": 304.619,
+          "fourNeighbourPeaks": 15,
+          "heightMAE": 0.796
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.176,
+          "slope90": 0.315,
+          "relief": 1.319,
+          "fourNeighbourPeaks": 110,
+          "heightMAE": 0.037
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.569,
+          "slope90": 4.577,
+          "relief": 35.862,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 0.045
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 33.417,
+          "slope90": 45.241,
+          "relief": 177.709,
+          "fourNeighbourPeaks": 61,
+          "heightMAE": 0.636
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.012,
+          "p95": 0.032
+        },
+        {
+          "mean": 0.022,
+          "p95": 0.067
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.017,
+          "p95": 0.049
+        },
+        {
+          "mean": 0.349,
+          "p95": 1.028
+        },
+        {
+          "mean": 1.195,
+          "p95": 3.824
+        },
+        {
+          "mean": 0.044,
+          "p95": 0.11
+        },
+        {
+          "mean": 0.093,
+          "p95": 0.29
+        },
+        {
+          "mean": 1.371,
+          "p95": 3.881
+        }
+      ],
+      "highFlowCells": 5032,
+      "divides": {
+        "above8m": 42,
+        "above25m": 5,
+        "above60m": 0,
+        "top5": [
+          56.583,
+          50.039,
+          33.529,
+          30.807,
+          26.984
+        ]
+      },
+      "d8Overlap": 0.54,
+      "elevationHash": "adfaa55c1b9c7dbbadee1b594782e31a45307dc4cbfc062e0f1cff6567797cac",
+      "masks": [
+        9141,
+        17573,
+        11090,
+        10596
+      ],
+      "maxWeightError": 4.404783235378851e-8,
+      "budget": {
+        "removed": 0,
+        "gravel": 0,
+        "fines": 0,
+        "trapped": 0,
+        "exported": 0
+      },
+      "residual": 0,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 99,
+          "meters": 16.91618143812235,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "148fb335571826e30e48dea624bb12d6b947e3a8ea8623f23bcee247ef568240"
+    },
+    {
+      "name": "sediment",
+      "seed": 369221,
+      "triangles": 528418,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.17,
+          "slope90": 0.406,
+          "relief": 1.228,
+          "fourNeighbourPeaks": 86,
+          "heightMAE": 0.033
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.146,
+          "slope90": 4.388,
+          "relief": 45.89,
+          "fourNeighbourPeaks": 3,
+          "heightMAE": 1.536
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 36.298,
+          "slope90": 50.02,
+          "relief": 301.17,
+          "fourNeighbourPeaks": 17,
+          "heightMAE": 1.368
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.176,
+          "slope90": 0.315,
+          "relief": 1.319,
+          "fourNeighbourPeaks": 110,
+          "heightMAE": 0.037
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.524,
+          "slope90": 4.586,
+          "relief": 35.255,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 0.329
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 32.599,
+          "slope90": 44.454,
+          "relief": 174.164,
+          "fourNeighbourPeaks": 61,
+          "heightMAE": 1.193
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.029,
+          "p95": 0.054
+        },
+        {
+          "mean": 0.034,
+          "p95": 0.079
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.017,
+          "p95": 0.049
+        },
+        {
+          "mean": 0.454,
+          "p95": 1.104
+        },
+        {
+          "mean": 1.425,
+          "p95": 3.913
+        },
+        {
+          "mean": 0.044,
+          "p95": 0.11
+        },
+        {
+          "mean": 0.093,
+          "p95": 0.29
+        },
+        {
+          "mean": 1.394,
+          "p95": 3.934
+        }
+      ],
+      "highFlowCells": 5078,
+      "divides": {
+        "above8m": 38,
+        "above25m": 5,
+        "above60m": 0,
+        "top5": [
+          56.551,
+          49.406,
+          33.408,
+          30.496,
+          26.593
+        ]
+      },
+      "d8Overlap": 0.503,
+      "elevationHash": "83c858240eaf823d56a9d6b0c85f5f9a6446752482566b65df491af70783f595",
+      "masks": [
+        9583,
+        17340,
+        10065,
+        11412
+      ],
+      "maxWeightError": 4.2676925660067866e-8,
+      "budget": {
+        "removed": 271752059.1228291,
+        "gravel": 152327264.3154168,
+        "fines": 51376961.85742459,
+        "trapped": 63585088.63935242,
+        "exported": 4462744.310819143
+      },
+      "residual": 6.765699112065704e-13,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 99,
+          "meters": 16.63173145786321,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "bdaaee514796deb91df16bfc918a874ab53b0fceed4c5b108277c31aa250aadb"
+    },
+    {
+      "name": "incision",
+      "seed": 369221,
+      "triangles": 528478,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.17,
+          "slope90": 0.404,
+          "relief": 1.227,
+          "fourNeighbourPeaks": 86,
+          "heightMAE": 0.033
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.483,
+          "slope90": 5.712,
+          "relief": 48.538,
+          "fourNeighbourPeaks": 11,
+          "heightMAE": 2.182
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 37.8,
+          "slope90": 51.759,
+          "relief": 303.822,
+          "fourNeighbourPeaks": 19,
+          "heightMAE": 3.553
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.176,
+          "slope90": 0.315,
+          "relief": 1.319,
+          "fourNeighbourPeaks": 104,
+          "heightMAE": 0.037
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.914,
+          "slope90": 5.287,
+          "relief": 40.223,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 1.172
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 34.319,
+          "slope90": 46.326,
+          "relief": 175.711,
+          "fourNeighbourPeaks": 65,
+          "heightMAE": 4.223
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.067,
+          "p95": 0.113
+        },
+        {
+          "mean": 0.075,
+          "p95": 0.122
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.017,
+          "p95": 0.049
+        },
+        {
+          "mean": 1.417,
+          "p95": 4.121
+        },
+        {
+          "mean": 5.436,
+          "p95": 9.501
+        },
+        {
+          "mean": 0.044,
+          "p95": 0.119
+        },
+        {
+          "mean": 8.293,
+          "p95": 10.283
+        },
+        {
+          "mean": 9.388,
+          "p95": 13.06
+        }
+      ],
+      "highFlowCells": 4560,
+      "divides": {
+        "above8m": 35,
+        "above25m": 6,
+        "above60m": 0,
+        "top5": [
+          55.133,
+          48.276,
+          32.136,
+          28.252,
+          26.792
+        ]
+      },
+      "d8Overlap": 0.456,
+      "elevationHash": "46ef64e4ecde9261cff0375ecb329493c05d917e0c23ad3709fa095825e93c45",
+      "masks": [
+        9737,
+        17754,
+        10333,
+        10576
+      ],
+      "maxWeightError": 4.32729722055214e-8,
+      "budget": {
+        "removed": 0,
+        "gravel": 0,
+        "fines": 0,
+        "trapped": 0,
+        "exported": 0
+      },
+      "residual": 0,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 95,
+          "meters": 14.4795644491181,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "a7f095f130d2412edc90a38439cd19918cd6ad4d0c77f708372f1589c85e0d7c"
+    },
+    {
+      "name": "variant0",
+      "seed": 369221,
+      "triangles": 528969,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.176,
+          "slope90": 0.447,
+          "relief": 1.094,
+          "fourNeighbourPeaks": 59,
+          "heightMAE": 0.173
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.241,
+          "slope90": 12.205,
+          "relief": 64.871,
+          "fourNeighbourPeaks": 1,
+          "heightMAE": 3.008
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 36.973,
+          "slope90": 47.547,
+          "relief": 271.782,
+          "fourNeighbourPeaks": 10,
+          "heightMAE": 23.159
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.179,
+          "slope90": 0.335,
+          "relief": 1.379,
+          "fourNeighbourPeaks": 144,
+          "heightMAE": 0.106
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.422,
+          "slope90": 4.814,
+          "relief": 37.17,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 1.042
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 33.796,
+          "slope90": 45.926,
+          "relief": 184.881,
+          "fourNeighbourPeaks": 64,
+          "heightMAE": 14.807
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.24,
+          "p95": 0.589
+        },
+        {
+          "mean": 0.319,
+          "p95": 0.822
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.061,
+          "p95": 0.159
+        },
+        {
+          "mean": 19.517,
+          "p95": 39.966
+        },
+        {
+          "mean": 16.718,
+          "p95": 47.147
+        },
+        {
+          "mean": 1.037,
+          "p95": 2.42
+        },
+        {
+          "mean": 3.197,
+          "p95": 5.01
+        },
+        {
+          "mean": 8.507,
+          "p95": 21.556
+        }
+      ],
+      "highFlowCells": 4869,
+      "divides": {
+        "above8m": 31,
+        "above25m": 6,
+        "above60m": 0,
+        "top5": [
+          54.658,
+          48.737,
+          31.632,
+          27.242,
+          26.793
+        ]
+      },
+      "d8Overlap": 0.063,
+      "elevationHash": "9457320b01f343be5b58d083597b91d756b8883722788fa721520e7ab7abe3c5",
+      "masks": [
+        9962,
+        17038,
+        9696,
+        11704
+      ],
+      "maxWeightError": 4.446506499111713e-8,
+      "budget": {
+        "removed": 290244739.5914591,
+        "gravel": 147201117.26732957,
+        "fines": 38568312.141880535,
+        "trapped": 100071976.72359085,
+        "exported": 4403333.45887028
+      },
+      "residual": 7.309708394132031e-13,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "da5300ff46f16558a2f2101c7923d33441b3dd0f4a20ffea1c31efa94f585c81"
+    },
+    {
+      "name": "variant1",
+      "seed": 369222,
+      "triangles": 528640,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.161,
+          "slope90": 0.342,
+          "relief": 1.1,
+          "fourNeighbourPeaks": 91,
+          "heightMAE": 0.126
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.353,
+          "slope90": 10.345,
+          "relief": 60.452,
+          "fourNeighbourPeaks": 9,
+          "heightMAE": 2.99
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 37.307,
+          "slope90": 50.26,
+          "relief": 304.046,
+          "fourNeighbourPeaks": 22,
+          "heightMAE": 7.862
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.183,
+          "slope90": 0.337,
+          "relief": 1.327,
+          "fourNeighbourPeaks": 89,
+          "heightMAE": 0.137
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.742,
+          "slope90": 5.056,
+          "relief": 39.411,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 2.123
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 32.939,
+          "slope90": 45.208,
+          "relief": 177.014,
+          "fourNeighbourPeaks": 65,
+          "heightMAE": 4.215
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.125,
+          "p95": 0.385
+        },
+        {
+          "mean": 0.192,
+          "p95": 0.6
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.075,
+          "p95": 0.21
+        },
+        {
+          "mean": 7.705,
+          "p95": 21.939
+        },
+        {
+          "mean": 10.489,
+          "p95": 34.761
+        },
+        {
+          "mean": 0.641,
+          "p95": 1.271
+        },
+        {
+          "mean": 4.508,
+          "p95": 6.941
+        },
+        {
+          "mean": 8.378,
+          "p95": 17.324
+        }
+      ],
+      "highFlowCells": 4805,
+      "divides": {
+        "above8m": 32,
+        "above25m": 5,
+        "above60m": 0,
+        "top5": [
+          54.043,
+          50.401,
+          31.354,
+          29.157,
+          25.887
+        ]
+      },
+      "d8Overlap": 0.096,
+      "elevationHash": "3c83ca0fc69a73bca7529bffd6a4e3eb72c2a221a3abc8d4d2cd834638d27095",
+      "masks": [
+        10045,
+        17526,
+        9393,
+        11436
+      ],
+      "maxWeightError": 4.327297212225467e-8,
+      "budget": {
+        "removed": 290549412.27578646,
+        "gravel": 149838106.11611426,
+        "fines": 40598686.39893578,
+        "trapped": 95672677.58303991,
+        "exported": 4439942.177902418
+      },
+      "residual": 7.085443343157749e-13,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 94,
+          "meters": 6.805831988328862,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "d348574e832314052ba0f8fbd908e07861472c1cae9a6aab20b71fdd0ed1aba0"
+    },
+    {
+      "name": "variant2",
+      "seed": 369223,
+      "triangles": 528898,
+      "patches": [
+        {
+          "x": -900,
+          "z": -2496,
+          "slope50": 0.158,
+          "slope90": 0.386,
+          "relief": 0.961,
+          "fourNeighbourPeaks": 96,
+          "heightMAE": 0.206
+        },
+        {
+          "x": 1120,
+          "z": -2496,
+          "slope50": 3.316,
+          "slope90": 21.296,
+          "relief": 75.847,
+          "fourNeighbourPeaks": 7,
+          "heightMAE": 4.569
+        },
+        {
+          "x": 3056,
+          "z": -2496,
+          "slope50": 36.828,
+          "slope90": 48.071,
+          "relief": 276.229,
+          "fourNeighbourPeaks": 19,
+          "heightMAE": 44.847
+        },
+        {
+          "x": -900,
+          "z": -3200,
+          "slope50": 0.167,
+          "slope90": 0.352,
+          "relief": 1.178,
+          "fourNeighbourPeaks": 111,
+          "heightMAE": 0.272
+        },
+        {
+          "x": 1120,
+          "z": -3200,
+          "slope50": 3.338,
+          "slope90": 4.587,
+          "relief": 37.961,
+          "fourNeighbourPeaks": 0,
+          "heightMAE": 2.501
+        },
+        {
+          "x": 3056,
+          "z": -3200,
+          "slope50": 33.849,
+          "slope90": 44.314,
+          "relief": 175.103,
+          "fourNeighbourPeaks": 62,
+          "heightMAE": 30.898
+        }
+      ],
+      "skylineDegrees": [
+        {
+          "mean": 0.248,
+          "p95": 0.596
+        },
+        {
+          "mean": 0.134,
+          "p95": 0.368
+        }
+      ],
+      "check1m": [
+        {
+          "mean": 0.176,
+          "p95": 0.371
+        },
+        {
+          "mean": 15.52,
+          "p95": 35.297
+        },
+        {
+          "mean": 24.439,
+          "p95": 50.326
+        },
+        {
+          "mean": 0.928,
+          "p95": 1.957
+        },
+        {
+          "mean": 2.914,
+          "p95": 5.311
+        },
+        {
+          "mean": 12.95,
+          "p95": 27.136
+        }
+      ],
+      "highFlowCells": 4728,
+      "divides": {
+        "above8m": 34,
+        "above25m": 5,
+        "above60m": 0,
+        "top5": [
+          54.46,
+          47.897,
+          31.976,
+          29.597,
+          26.076
+        ]
+      },
+      "d8Overlap": 0.056,
+      "elevationHash": "e51469a8ac7e8dc0940efeb614c3730a29a66cf8572a44bfa9c91b85b0a8d5bc",
+      "masks": [
+        9917,
+        17109,
+        9772,
+        11602
+      ],
+      "maxWeightError": 4.148483270793868e-8,
+      "budget": {
+        "removed": 290850938.6650307,
+        "gravel": 148957762.66008717,
+        "fines": 40688440.29238631,
+        "trapped": 96717510.60761124,
+        "exported": 4487225.105161946
+      },
+      "residual": 7.425171588693047e-13,
+      "rawPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 89,
+          "meters": -1.6836280474566934,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": {
+          "firstFrame": 0,
+          "count": 107
+        },
+        "noDirection": null
+      },
+      "fittedPath": {
+        "frames": 385,
+        "minimum": {
+          "frame": 0,
+          "meters": 3.840039782714058,
+          "surface": "terrain"
+        },
+        "outside": null,
+        "submerged": null,
+        "noDirection": null
+      },
+      "minimumBookmark": 0.35,
+      "worldSha256": "d59ebd6f795fc42457e2c5e25f026532041db84bead344c92e52b47955ef5fc9"
+    }
+  ]
+}

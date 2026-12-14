@@ -23,7 +23,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 아홉 월드를 차례로 엽니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 열 월드를 차례로 엽니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
@@ -95,6 +95,14 @@ console.log('추가 정점', (draw.positions.length - terrain.positions.length) 
 ```
 
 `terrain`에는 중앙 32 km 지형, `terrain.surround`에는 이를 포함한 80 km 지형이 들어 있습니다. 지면 높이와 경로 검사는 항상 `terrain`을 씁니다. 원경을 지원하는 백엔드는 위의 `draw`에서 정점과 인덱스, 적설 마스크를 꺼내 한 번 그리면 됩니다. 수면도 같은 삼각형 위에 생성합니다. 두 지형의 배열은 같은 메모리를 공유합니다. 워커에서 버퍼를 넘길 때 각 버퍼를 한 번만 전송하세요.
+
+### 정밀 표고와 산지 표면 읽기
+
+`09-black-mountains.json`의 중앙 지형은 `relief/black.r16.gz`와 `relief/detail/black.r16.gz`를 함께 사용합니다. 위 예제에서 중앙 격자를 `await decodeElevation(field.id, await readFile(asset('relief/' + file)), await readFile(asset('relief/detail/' + file)))`로 읽으세요. `examples/compile.mjs`의 `readSurvey(field)`는 `field.piedmont.inset`이 있을 때만 세 번째 인자를 준비합니다. 원경은 위와 같습니다.
+
+`compile`로 한 번 만든 지형에 `substrateAt(terrain, x, z)`를 호출하면 최종 삼각형에서 보간한 `rock`, `gravel`, `sand`, `earth`의 바탕 비율과 지면 이동량 `offset`(m)을 얻습니다. 지표 재질이 있는 월드에 한해 `runtime.terrain.piedmont.sample(x, z)`로도 같은 값을 읽습니다. `terrain.piedmont.budget`과 `runtime.terrain.piedmont.budget`은 분석 격자에서 계산한 침식·퇴적·잔류·유출 부피(m³)입니다. 별도로 적용되는 융기와 바람은 포함하지 않습니다.
+
+시드 변경으로 촬영 경로와 북마크를 새 지면에 맞출 때는 이전 월드가 열린 상태에서 `await runtime.load(nextJson, { fitSurvey: true })`를 호출합니다. 성공한 뒤 `serializeWorld(runtime.world)`를 저장하면 보정된 시점이 남습니다. 수직 좌표를 유지하려면 일반 로드를 사용하세요. [생성 조건과 비교 방법](https://github.com/ev3rlit/horizon/blob/terrain/economical-ranges/docs/mountains.ko.md)에서 실측 기준과 시드 변형을 구분해 설명합니다.
 
 ## 길을 따라 189 m 지점의 지면과 렌즈 구하기
 
