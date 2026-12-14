@@ -24,7 +24,7 @@ const executable = platform === 'win32' ? 'AstraEngine.exe' : 'astra-engine'
 const bundle = join(desktop, product + '.app')
 const resources = mac ? join(bundle, 'Contents', 'Resources') : join(desktop, 'resources')
 const app = join(resources, 'app.asar')
-const binary = mac ? join(bundle, 'Contents', 'MacOS', 'Electron') : join(desktop, executable)
+const binary = mac ? join(bundle, 'Contents', 'MacOS', product) : join(desktop, executable)
 
 await rm(desktop, { recursive: true, force: true })
 await mkdir(desktop, { recursive: true })
@@ -40,10 +40,14 @@ await writeFile(
   extractFile(archive, 'THIRD-PARTY-NOTICES.txt'),
 )
 if (mac) {
+  // Electron checks the executable basename when identifying a packaged
+  // host. Keep the renamed binary and the bundle launcher in agreement.
+  await rename(join(bundle, 'Contents', 'MacOS', 'Electron'), binary)
   const info = join(bundle, 'Contents', 'Info.plist')
   for (const [key, value] of Object.entries({
     CFBundleIdentifier: 'dev.ev3rlit.astra-engine',
     CFBundleName: product,
+    CFBundleExecutable: product,
     CFBundleDisplayName: product,
     CFBundleShortVersionString: version,
     CFBundleVersion: version,
