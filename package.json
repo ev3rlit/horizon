@@ -86,6 +86,7 @@
     "bench:contour": "npm run build:core && node tests/contour.mjs",
     "bench:cover": "npm run build:core && tsx tests/cover-path.mjs",
     "bench:ranges": "node tests/profile.mjs --ranges && node scripts/profile-summary.mjs --ranges",
+    "papers:mountains": "node scripts/mountain-papers.mjs",
     "dev:namib": "node desktop/dev.mjs --world=08-namib.json --bookmark=ripples --gate",
     "test:sand": "npm run build:core && node tests/sand.mjs",
     "test:sand-stability": "node tests/sand-stability.mjs",

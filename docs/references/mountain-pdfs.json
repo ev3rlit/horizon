@@ -1,0 +1,240 @@
+{
+  "retrieved": "2026-12-15",
+  "papers": [
+    {
+      "id": "orometry",
+      "doi": "10.1145/3355089.3356535",
+      "pdf": "https://hal.science/hal-02326472v1/file/2019-orometry.pdf",
+      "page": 10,
+      "pages": 13,
+      "bytes": 80944743,
+      "sha256": "96eaebe7d4697a58b304835bc98383a0276ec385e94657339c76ee683f5000e6"
+    },
+    {
+      "id": "hydro",
+      "doi": "10.1145/2461912.2461996",
+      "pdf": "https://cs.purdue.edu/homes/bbenes/papers/Genevaux13ToG.pdf",
+      "page": 4,
+      "pages": 10,
+      "bytes": 10327599,
+      "sha256": "af8f40f2b239ac84fc76236d6687c5e385abc3ae882759c96e33a2f3dfc79471"
+    },
+    {
+      "id": "uplift",
+      "doi": "10.1111/cgf.12820",
+      "pdf": "https://cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf",
+      "page": 9,
+      "pages": 11,
+      "bytes": 10865294,
+      "sha256": "dd8d6e19f981fcd9434df2557a69d92cb8446ecd43f6f1ddf3d8d8acd453e81c"
+    },
+    {
+      "id": "example",
+      "doi": "10.1109/TVCG.2007.1027",
+      "pdf": "https://faculty.cc.gatech.edu/~turk/my_papers/terrain_synth_tvcg.pdf",
+      "page": 6,
+      "pages": 15,
+      "bytes": 37911971,
+      "sha256": "3b5622387b91b4e2f532316d8e1113e951bab4cb7c821f3355b8221b5b96268a"
+    },
+    {
+      "id": "contour",
+      "doi": "10.1111/cgf.70389",
+      "pdf": "https://hal.science/hal-05608822/document",
+      "page": 9,
+      "pages": 15,
+      "bytes": 14143681,
+      "sha256": "b90b42a39b37f7a736f686aed0ee8cd7b7bf618e19c9be6b4eefb94b22940ef2"
+    },
+    {
+      "id": "multiscale",
+      "doi": "10.1145/3658200",
+      "pdf": "https://hal.science/hal-04565030v1/file/2024-MultiScaleHydro-Author.pdf",
+      "page": 11,
+      "pages": 13,
+      "bytes": 31664872,
+      "sha256": "bd21a8417ee5a4612808d1952f2dcecedd59c730dce7e08df51cf8ded3183a6a"
+    },
+    {
+      "id": "debris",
+      "doi": "10.1145/3658213",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2024/JBC24/2024_Siggraph_Debris_Flow_Author_Version.pdf",
+      "page": 8,
+      "pages": 11,
+      "bytes": 6716122,
+      "sha256": "1d5c9057cc7d6912a114e60b9d994082ec700eb9ebeb24bed1248b4afd23737c"
+    },
+    {
+      "id": "geotransport",
+      "doi": "10.1145/3811336",
+      "pdf": "https://erosiv.studio/assets/geotransport/2026_siggraph_geomorphological_transport.pdf",
+      "page": 8,
+      "pages": 12,
+      "bytes": 33297715,
+      "sha256": "b84c14cc375eeb114ef83145897ca23ecd2e5a8ff5e18458cc9be18178e60b7b"
+    },
+    {
+      "id": "analytic",
+      "doi": "10.1111/cgf.15033",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2024/TGSC24/Analytical_Terrains_EG.pdf",
+      "page": 11,
+      "pages": 14,
+      "bytes": 5073140,
+      "sha256": "d529f76da58b3b291b667ab2aa01b1b069bf1915774adae955b4a8d813035df1"
+    },
+    {
+      "id": "fastflow",
+      "doi": "10.1111/cgf.15243",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2024/JKGFC24/FastFlowPG2024_Author_Version.pdf",
+      "page": 5,
+      "pages": 13,
+      "bytes": 4504139,
+      "sha256": "c3cdd75e9826681e2ffd3d8c8f3ba6f777f27cb5c46b1ca7d5c64457ab440bab"
+    },
+    {
+      "id": "single",
+      "doi": "10.1111/cgf.15281",
+      "pdf": "https://cs.purdue.edu/homes/bbenes/papers/Liu25CGF.pdf",
+      "page": 11,
+      "pages": 17,
+      "bytes": 4736756,
+      "sha256": "a52ea12aaf2fd01fa4236319817b347ebf1a3abeed37a109bc70dda4a3fc6b83"
+    },
+    {
+      "id": "infinite",
+      "doi": "10.1145/3799902.3811080",
+      "pdf": "https://arxiv.org/pdf/2512.08309",
+      "page": 6,
+      "pages": 24,
+      "bytes": 38534124,
+      "sha256": "49368e8fb5a3e86edfe3b86d064941f93ba70cc4fdb9c097a4aa9fca50028309"
+    },
+    {
+      "id": "pixels",
+      "doi": "10.1145/3811288",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2026/JGC26/pixels2peaks.pdf",
+      "page": 15,
+      "pages": 17,
+      "bytes": 26704227,
+      "sha256": "0616c63fed0df8c5dd777844c9220c4ed470cb1129516ec6174cd35da65ee789"
+    },
+    {
+      "id": "diffusion",
+      "doi": "10.1111/cgf.14941",
+      "pdf": "https://diglib.eg.org/server/api/core/bitstreams/7c487a7c-ab6a-4b25-a3c7-4cb07addc89c/content",
+      "page": 12,
+      "pages": 13,
+      "bytes": 5583234,
+      "sha256": "bfb0ec1673e059a6f9a1945f106559148e188050005e7973df3148880cc08a29"
+    },
+    {
+      "id": "cgan",
+      "doi": "10.1145/3130800.3130804",
+      "pdf": "https://perso.liris.cnrs.fr/egalin/Articles/2017-deep-terrains.pdf",
+      "page": 9,
+      "pages": 13,
+      "bytes": 33705221,
+      "sha256": "15a8031a03ea906cd7ae63e59b3774093205452a8e0dfe3596c81cb3d136311a"
+    },
+    {
+      "id": "descriptors",
+      "doi": "10.1111/cgf.70080",
+      "pdf": "https://hal.science/hal-05246144/document",
+      "page": 21,
+      "pages": 30,
+      "bytes": 18909840,
+      "sha256": "1baf69654caf56fbf958f16a268d7df4e39974db0494385cfc93f732c33a20cb"
+    },
+    {
+      "id": "ptrm",
+      "doi": "10.1145/3514244",
+      "pdf": "https://www.cs.purdue.edu/cgvlab/www/resources/papers/Rajasekaran-2022-TAP-Perceived_Terrain_Realism_Metric.pdf",
+      "page": 19,
+      "pages": 22,
+      "bytes": 9065136,
+      "sha256": "86f6305d705855dbfe6eebb7b0a6b8550218680fada46f20913e8e6aa1cd202d"
+    },
+    {
+      "id": "arenite",
+      "doi": "10.1145/3731201",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2025/YJCCWB25/2025_SIGGRAPH_Arenite_Author_Version.pdf",
+      "page": 8,
+      "pages": 13,
+      "bytes": 9598830,
+      "sha256": "36920ffbca24cae4360a16a4e061b4858b06426df3c9639b6e35cdd8316b1e7f"
+    },
+    {
+      "id": "wind",
+      "doi": "10.1145/3651284",
+      "pdf": "https://www-sop.inria.fr/reves/Basilic/2024/RDBC24/WindblownSand.pdf",
+      "page": 9,
+      "pages": 13,
+      "bytes": 46238310,
+      "sha256": "5caf3fbaab3a70560e473a54f6577532cac77db9fe56a9935f050ead02794d7d"
+    },
+    {
+      "id": "mesa",
+      "doi": "10.1109/CVPRW67362.2025.00289",
+      "pdf": "https://openaccess.thecvf.com/content/CVPR2025W/MORSE/papers/Borne--Pons_MESA_Text-Driven_Terrain_Generation_Using_Latent_Diffusion_and_Global_Copernicus_CVPRW_2025_paper.pdf",
+      "page": 6,
+      "pages": 9,
+      "bytes": 7966361,
+      "sha256": "a35b2bc8224e7cd5b740c56e659142988e937101389010a790039790b04d21ba"
+    },
+    {
+      "id": "stock",
+      "doi": "10.1130/B26208.1",
+      "pdf": "https://web.gps.caltech.edu/~mpl/Ge126_Reading_List/Stock_et_al_alluvial_fans.pdf",
+      "page": 8,
+      "pages": 22,
+      "bytes": 2092690,
+      "sha256": "de8bf1b02fa889915ddfbf0261e6adbc0d3bdcedccea6df166a3ce89b7796e0e"
+    },
+    {
+      "id": "brooke",
+      "doi": "10.1029/2018JF004622",
+      "pdf": "https://insu.hal.science/insu-02919845/document",
+      "page": 12,
+      "pages": 30,
+      "bytes": 10279106,
+      "sha256": "563f2c4c2ac1aef74ec616838ec13fd2bc0ba1447a1f53715d858df49fa616d0"
+    },
+    {
+      "id": "frankel",
+      "doi": "10.1029/2006JF000644",
+      "pdf": "https://calm.geo.berkeley.edu/ncalm/pdf/Frankel_Dolan_2007_JGR.pdf",
+      "page": 6,
+      "pages": 14,
+      "bytes": 1356658,
+      "sha256": "c428e6e181e3d0659b74e00292ffef834c54be0ad6dcf00de32b68c78d7570b9"
+    },
+    {
+      "id": "usgs",
+      "doi": "10.3133/pp466",
+      "pdf": "https://pubs.usgs.gov/pp/0466/report.pdf",
+      "page": 22,
+      "pages": 66,
+      "bytes": 9007293,
+      "sha256": "3c2a020d055057253687df15a7c9e2424266fa1a5f259a17a3224a1040e037b5"
+    }
+  ],
+  "production": [
+    {
+      "id": "ea",
+      "pdf": "https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/chapter5-andersson-terrain-rendering-in-frostbite.pdf",
+      "page": 5,
+      "pages": 23,
+      "bytes": 1863884,
+      "sha256": "f4e15f25e60cb35eaf161717e45c4a4f24a6ca2f0333a91b566a13d5cdefd760"
+    },
+    {
+      "id": "decima",
+      "pdf": "https://www.guerrilla-games.com/media/News/Files/GDC2017_VanMuijden_GPUBasedProceduralPlacementInHorizonZeroDawn.pdf",
+      "page": 14,
+      "pages": 50,
+      "bytes": 238714553,
+      "sha256": "563e89f09b406f853db9f07db8501dd0c03f7c7341738977b76925e32ccb3515"
+    }
+  ],
+  "abstractOnly": ["10.1046/j.1365-3091.1999.00261.x"]
+}
