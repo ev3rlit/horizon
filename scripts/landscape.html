@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  />
+  <title>사구와 능선 · Astra Engine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --sand: #f3c789;
+      --muted: #afbbb9;
+      --rule: #39423f;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      background: #101413;
+      color: #f4f5f0;
+    }
+    body {
+      margin: auto;
+      width: min(96vw, 1650px);
+      padding: clamp(16px, 3vw, 48px) clamp(2px, 2vw, 32px);
+    }
+    header,
+    nav,
+    .toolbar,
+    .axis,
+    main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-weight: 550;
+      letter-spacing: -0.04em;
+      font-size: clamp(24px, 3vw, 44px);
+      line-height: 1.35;
+    }
+    h2 {
+      font-weight: 600;
+      font-size: 1.06rem;
+    }
+    small,
+    #device,
+    .axis,
+    footer {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    small {
+      color: var(--sand);
+      letter-spacing: 0.14em;
+    }
+    select,
+    button {
+      font: inherit;
+      font-size: 0.95rem;
+      color: inherit;
+      background: #1b2220;
+      padding: 0.55em 0.85em;
+      border: 1px solid #495652;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--sand);
+    }
+    :focus-visible {
+      outline: 2px solid var(--sand);
+      outline-offset: 3px;
+    }
+    nav {
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+      cursor: ew-resize;
+      touch-action: pan-y;
+      user-select: none;
+      --split: 50%;
+      overflow: hidden;
+      background: #1b2220;
+    }
+    img {
+      display: block;
+      width: 100%;
+      pointer-events: none;
+    }
+    #before {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure:after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 var(--split);
+      width: 2px;
+      background: #fffbe8;
+      box-shadow: 0 0 5px #12151244;
+      transform: translateX(-1px);
+    }
+    .axis {
+      margin: 0.65rem 0;
+    }
+    input {
+      accent-color: var(--sand);
+      min-width: 60px;
+      flex: 1;
+      cursor: ew-resize;
+    }
+    .toolbar {
+      font-size: 0.9rem;
+    }
+    #pose {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #detail {
+      margin-top: 8px;
+      color: #d8deda;
+      max-width: 79ch;
+    }
+    main {
+      align-items: flex-start;
+      gap: 2rem;
+      border-top: 1px solid var(--rule);
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+    }
+    section {
+      flex: 1 1 360px;
+      min-width: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 0.6rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 0.4rem 0.15rem;
+      text-align: right;
+      border-bottom: 1px solid #29312f;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: 450;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    tr:last-child td {
+      color: var(--sand);
+    }
+    section p,
+    footer {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 610px) {
+      body {
+        width: 94vw;
+      }
+      nav {
+        width: 100%;
+      }
+      select {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+      }
+      table {
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 0.5rem 0;
+      }
+      main {
+        gap: 1.4rem;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>ASTRA ENGINE &nbsp; / &nbsp; TA</small>
+      <h1>사구와 능선</h1>
+    </div>
+    <nav aria-label="비교할 화면">
+      <select id="view" aria-label="장소와 카메라"></select>
+      <button id="prev" aria-label="이전 장면">←</button>
+      <button id="next" aria-label="다음 장면">→</button>
+    </nav>
+  </header>
+  <figure id="pair" aria-label="같은 카메라에서 렌더한 두 장면">
+    <img id="after" alt="현재 월드" draggable="false" />
+    <img id="before" alt="대조 설정" draggable="false" />
+  </figure>
+  <div class="axis">
+    <span>대조 설정</span
+    ><input
+      aria-label="왼쪽 대조 화면 비율"
+      id="split"
+      type="range"
+      value="50"
+      min="0"
+      max="100"
+      step=".1"
+    /><span>현재 월드</span>
+  </div>
+  <div class="toolbar">
+    <div id="pose" aria-live="polite"></div>
+    <nav aria-label="비교 방식">
+      <button id="left">대조만</button><button id="both">반씩</button><button id="right">현재만</button>
+    </nav>
+  </div>
+  <p id="detail"></p>
+  <main>
+    <section>
+      <h2>실시간 재생</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>구간</th>
+            <th>평균 FPS</th>
+            <th>p50</th>
+            <th>p95</th>
+            <th>p99</th>
+          </tr>
+        </thead>
+        <tbody id="pace"></tbody>
+      </table>
+      <p>
+        실제 시간에 맞춰 재생한 브라우저 콜백 간격입니다. 단위는 ms이며 모니터가 표시한 시간은 별도로
+        측정하지 않았습니다.
+      </p>
+    </section>
+    <section>
+      <h2>안개 계산 비용</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>계산 방식</th>
+            <th>GPU 구간</th>
+            <th>p50</th>
+            <th>p95</th>
+            <th>p99</th>
+          </tr>
+        </thead>
+        <tbody id="mist"></tbody>
+      </table>
+      <p id="delta"></p>
+    </section>
+    <section>
+      <h2>지형과 재질 변경 비용</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>화면</th>
+            <th>GPU 구간</th>
+            <th>p50</th>
+            <th>p95</th>
+            <th>p99</th>
+          </tr>
+        </thead>
+        <tbody id="art"></tbody>
+      </table>
+      <p>
+        마지막 두 표는 한 프레임씩 제출하고 완료를 기다린 시간입니다. GPU 구간은 별도 표본에서 처음과
+        마지막 렌더 패스 사이의 중앙값입니다. 모두 ms 단위입니다.
+      </p>
+    </section>
+  </main>
+  <footer>
+    <p id="device"></p>
+    원본 PNG를 내장했습니다. 화면을 드래그하거나 비율 슬라이더에서 방향키를 사용하세요.
+  </footer>
+  <script id="payload" type="application/json">
+    null
+  </script>
+  <script>
+    const data = JSON.parse(document.getElementById('payload').textContent)
+    const by = (id) => document.getElementById(id)
+    const { worlds, pairs, device, system, settings } = data
+    const name = (id) => (id === '06-namib' ? '나미브' : '란드만날라우가르')
+    const shot = (k) => ({ clay: '하상 눈높이', shelter: '잔설과 골짜기' })[k] || k + ' 프레임'
+    for (const [i, p] of pairs.entries()) by('view').add(new Option(name(p.id) + ' · ' + shot(p.k), i))
+    const num = (v) => (v == null ? '—' : v.toFixed(2))
+    function table(id, rows) {
+      by(id).replaceChildren(
+        ...rows.map(([title, value, interval]) => {
+          const tr = document.createElement('tr')
+          for (const s of [title, value, ...[interval.p50, interval.p95, interval.p99].map(num)]) {
+            const td = document.createElement('td')
+            td.textContent = s
+            tr.append(td)
+          }
+          return tr
+        }),
+      )
+    }
+    function view(i) {
+      const index = (i + pairs.length) % pairs.length
+      const p = pairs[index],
+        r = worlds[p.id]
+      by('view').selectedIndex = index
+      for (const side of ['before', 'after']) {
+        by(side).alt = name(p.id) + ' ' + shot(p.k) + (side === 'before' ? ' 대조 설정' : ' 현재 월드')
+        by(side).src = 'data:image/png;base64,' + p[side]
+      }
+      by('pose').textContent =
+        name(p.id) +
+        '  ·  ' +
+        p.seconds.toFixed(2) +
+        '초  ·  수직 화각 ' +
+        p.fov.toFixed(1) +
+        '°  ·  ' +
+        settings.width +
+        ' × ' +
+        settings.height
+      by('detail').textContent =
+        p.id === '06-namib'
+          ? '왼쪽은 같은 나미브 표고에서 능선 보정, 보조 사구, 마른 하상과 풍화를 끈 화면입니다. 오른쪽에서는 능선의 폭과 지면이 점토로 바뀌는 경계를 살펴보세요.'
+          : '왼쪽은 이전 월드 설정을 현재 렌더러로 그린 화면입니다. 오른쪽에서는 침식골과 너덜, 잔설, 광물색과 햇빛 방향을 함께 조정했습니다.'
+      table('pace', [[settings.seconds + '초', num(r.playback.fps), r.playback.interval]])
+      for (const [id, group, key, label] of [
+        ['mist', r.queue, 'full', '전체 계산'],
+        ['art', r.art, 'control', '대조 설정'],
+      ]) {
+        const row = (label, s) => [label, num(s.gpu?.p50), s.interval]
+        table(id, [row(label, group[key]), row('현재 설정', group.release)])
+      }
+      by('delta').textContent =
+        '현재 월드에서 안개 연산만 바꿨습니다. 고정 시점 ' +
+        r.views +
+        '곳에서 관측한 RGB 채널의 최대 차이는 ' +
+        r.maxError +
+        '/255입니다.'
+    }
+    function split(v) {
+      by('split').value = v
+      by('pair').style.setProperty('--split', by('split').value + '%')
+    }
+    by('view').onchange = (e) => view(e.target.selectedIndex)
+    by('prev').onclick = () => view(by('view').selectedIndex - 1)
+    by('next').onclick = () => view(by('view').selectedIndex + 1)
+    by('split').oninput = (e) => split(e.target.value)
+    by('left').onclick = () => split(100)
+    by('both').onclick = () => split(50)
+    by('right').onclick = () => split(0)
+    function drag(e) {
+      const b = by('pair').getBoundingClientRect()
+      split((100 * (e.clientX - b.left)) / b.width)
+    }
+    by('pair').onpointerdown = (e) => {
+      by('pair').setPointerCapture(e.pointerId)
+      drag(e)
+    }
+    by('pair').onpointermove = (e) => {
+      if (by('pair').hasPointerCapture(e.pointerId)) drag(e)
+    }
+    by('device').textContent = [
+      system.cpu,
+      device.api,
+      device.name,
+      'MSAA ' + (device.samples || 1) + '×',
+      'Chromium ' + system.browser,
+    ].join('   ·   ')
+    view(0)
+  </script>
+</html>

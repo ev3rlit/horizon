@@ -34,11 +34,12 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
     cells,
     elevationShape(elevation),
     world.terrain.snowDrift !== undefined,
+    world.terrain.weathering !== undefined,
   ])
   return {
     terrain,
     sections: features.length ? JSON.stringify([seed, features]) : '',
-    rocks: rocks?.length ? JSON.stringify([terrain, rocks]) : '',
+    rocks: rocks?.length ? JSON.stringify([terrain, rocks,rocks.some(r=>r.shoreBias)?world.water?.level:null]) : '',
     plants: meadows?.length ? JSON.stringify([terrain, world.water?.level, meadows]) : '',
     noise: seed,
   }
@@ -62,9 +63,12 @@ export type GenerationJob = {
   branches?: Geometry['terrain']['branches']
   indices?: Geometry['terrain']['indices']
   positions?: Geometry['terrain']['positions']
+  shelter?: Geometry['terrain']['shelter']
+  runoff?: Geometry['terrain']['runoff']
+  windShadow?: Geometry['terrain']['windShadow']
 }
 export function generateParts(
-  { world, changes, positions, indices, branches }: GenerationJob,
+  { world, changes, positions, indices, branches, shelter, runoff, windShadow }: GenerationJob,
   cells = world.render.terrainCells,
   elevation?: ElevationGrid,
   surround?: ElevationGrid,
@@ -77,12 +81,13 @@ export function generateParts(
   if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
   if (changes.noise) output.noise = noiseTile(world.seed)
   if (changes.rocks) {
-    const grid = output.terrain ?? (positions ? { positions, indices, branches } : undefined)
+    const grid =
+      output.terrain ?? (positions ? { positions, indices, branches, shelter, runoff } : undefined)
     if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
     output.rocks = grid ? scatter(world, grid) : []
   }
   if (changes.plants) {
-    const grid = output.terrain ?? (positions ? { positions, indices, branches } : undefined)
+    const grid = output.terrain ?? (positions ? { positions, indices, branches, windShadow } : undefined)
     if (world.meadows?.length && !grid) throw new Error('식생 배치에 필요한 지형이 없습니다.')
     output.plants = grid ? plant(world, grid) : []
   }

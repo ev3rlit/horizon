@@ -1,0 +1,26 @@
+[
+  {
+    "key": "wind",
+    "title": "Wind Soundscape from Gem Lake",
+    "source": "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-WindAmbientGemLakeROMO52516Final1.mp3",
+    "original": "aa4bd8042d04eb6b956bc1721fe6856145526bda5ff89edd8bc78559cd38451c",
+    "start": 88.2,
+    "seconds": 55,
+    "crossfade": 4,
+    "highpass": 63,
+    "trimDb": 5,
+    "sha256": "1174825150aca2c8a0d42f85b692339eba6d4648f6cd29f14d9e78b8e65d0853"
+  },
+  {
+    "key": "water",
+    "title": "Stream Soundscape from the Black Canyon Trail",
+    "source": "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-StreamAmbientROMO52516BlackCanyonTrailFinal1.mp3",
+    "original": "efca2f156a26e63ca2348e20107c3c99b9a4d1c9f22231feba7e6e690a512c7f",
+    "start": 23.6,
+    "seconds": 40,
+    "crossfade": 3,
+    "highpass": 46,
+    "trimDb": 0,
+    "sha256": "279d0a1419a97c820a1774ebaae39e48681c1f7d446b620d3cd62df095dfdf56"
+  }
+]

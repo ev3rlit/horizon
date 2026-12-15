@@ -112,6 +112,9 @@ await browserTest(async (browser, url) => {
     ['03-krossa', 0],
     ['04-stokksnes', 0],
     ['05-landmannalaugar', 156],
+    ['06-namib', 0],
+    ['07-jungfrau', 0],
+    ['08-romsdalen', 216],
   ]) {
     const before = await page.evaluate(async (id) => {
       await runtime.load(catalog[id + '.json'])

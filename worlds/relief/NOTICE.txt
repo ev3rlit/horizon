@@ -1,6 +1,12 @@
-Astra Engine · Krossá · Stokksnes · Landmannalaugar 표고 자료
+Astra Engine · Krossá · Stokksnes · Landmannalaugar · Namib · Jungfrau · Romsdalen 표고 자료
 
 가공 출처
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E006_00_DEM/Copernicus_DSM_COG_10_N62_00_E006_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E007_00_DEM/Copernicus_DSM_COG_10_N62_00_E007_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E008_00_DEM/Copernicus_DSM_COG_10_N62_00_E008_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S25_00_E015_00_DEM/Copernicus_DSM_COG_10_S25_00_E015_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N63_00_W020_00_DEM/Copernicus_DSM_COG_10_N63_00_W020_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W016_00_DEM/Copernicus_DSM_COG_10_N64_00_W016_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W015_00_DEM/Copernicus_DSM_COG_10_N64_00_W015_00_DEM.tif
@@ -25,3 +31,19 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 
 Copernicus WorldDEM-30 Licence
 https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf
+
+Jungfrau 중심부 · swissALTI3D · ©swisstopo
+Federal Office of Topography swisstopo (Switzerland)
+https://www.swisstopo.admin.ch/en/height-model-swissalti3d
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+스위스 국가 좌표계 LV95의 2 m 격자 196장을 합치고 월드 좌표계에 재투영했습니다.
+
+Romsdalen 중심부 · Nasjonal detaljert høydemodell · © Kartverket (Norwegian Mapping Authority)
+https://www.kartverket.no/
+https://www.kartverket.no/api-og-data/terrengdata
+https://www.kartverket.no/en/api-and-data/terms-of-use
+Creative Commons Attribution 4.0 International · CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+NHM_DTM_25832에서 2 m 간격으로 추출한 16구역을 합치고 월드 좌표계에 재투영했습니다.
+
+두 지역 모두 13.6 km 범위의 높이와 기울기를 계산해 중앙 격자 및 렌더링용 표면 자료를 만들고 외곽을 Copernicus 자료와 혼합했습니다. 엔진에서 국부 경사, 풍화, 하천, 산책 가능한 지표와 식생을 창작했습니다. 원자료 기관은 본 결과를 보증하지 않습니다. 권리는 각 자료 제공 기관에 있습니다. 원본 목록과 해시는 소스의 assets/alpine/swiss.json 및 assets/alpine/nhm.json에 있습니다.

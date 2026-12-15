@@ -41,13 +41,12 @@ await browserTest(async (browser, url) => {
               output.plants.length * 63 +
               output.rocks.reduce(
                 (total, { scale: [width] }) =>
-                  total +
-                  (w.terrain.profile !== 'tundra' || width < 0.76 ? 80 : width < 2.4 ? 180 : 500),
+                  total + (!w.terrain.elevation || width < 0.76 ? 80 : width < 2.4 ? 180 : 500),
                 0,
               ) +
               3200) +
           100 +
-          (w.terrain.profile === 'tundra' && w.water
+          (!!w.terrain.elevation && w.water
             ? waterGrid(output.terrain, w.water.level).index.count / 3
             : 0)
         return output

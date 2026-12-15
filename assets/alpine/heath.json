@@ -1,0 +1,34 @@
+{
+  "aerial_grass_rock.Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg",
+    "sha256": "1a2ddfa4652adbe00447b940c40019d46f4b88245bc1b341cdf622c2110b7bc5"
+  },
+  "aerial_grass_rock.Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_disp_2k.jpg",
+    "sha256": "402db9334208ac6b505e4aa955ee9564d04073e5507b49adfc84282c26181dc8"
+  },
+  "aerial_grass_rock.AO": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_ao_2k.jpg",
+    "sha256": "2eb11d2282c78126dff97697ae87a35ac5c1e2b7a3aa0b1c67473a0ae0621d03"
+  },
+  "coast_land_rocks_01.Diffuse": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_land_rocks_01/coast_land_rocks_01_diff_2k.jpg",
+    "sha256": "78eb0b928b50affa50d34176aa38790bc75a6b075e34d9e34a6a9431d91da602"
+  },
+  "coast_land_rocks_01.Displacement": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_land_rocks_01/coast_land_rocks_01_disp_2k.jpg",
+    "sha256": "4a454487770787fae81df5d958ef0ce79414e8ae5cef22e2997f50daf956f6af"
+  },
+  "coast_land_rocks_01.AO": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_land_rocks_01/coast_land_rocks_01_ao_2k.jpg",
+    "sha256": "18e89724ee897fdb56ca8ad8471fef1bd76e1512f71c468ef8e0ba9f02b007c4"
+  },
+  "Moss001.zip": {
+    "url": "https://ambientcg.com/get?file=Moss001_1K-JPG.zip",
+    "sha256": "9caff8a76c050c551fa45bfba6794fbb9e9182194cc4440a8258badda750ce40"
+  },
+  "Ground037.zip": {
+    "url": "https://ambientcg.com/get?file=Ground037_2K-JPG.zip",
+    "sha256": "defa9f880ec692eb3ef5435fd7bc7b8721c0d577f7824ea18ac68537f01ab65b"
+  }
+}

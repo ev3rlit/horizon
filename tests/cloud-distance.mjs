@@ -79,10 +79,7 @@ const fixture = {
       .replace(step, 'const ds = dense?float(24):mix(')
       .replace(local, 'const local = original||dense?float(0):smoothstep(')
       .replace(shift, 'const shift = !dense&&skyPass?skyOffset():float(0.5)')
-      .replace(
-        'const step = skyPass ? local.equal(0).select(ds, clipped) : clipped',
-        'const step = !dense&&skyPass ? local.equal(0).select(ds,clipped):clipped',
-      )
+      .replace('const adaptiveSky = skyPass', 'const adaptiveSky = !dense&&skyPass && !original')
     assert.equal(result.split('!dense&&skyPass').length, 3)
     return result
   },

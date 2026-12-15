@@ -9,6 +9,7 @@ import {
   surfaceAt,
   geometryKeys,
   changedParts,
+  serializeWorld,
   type World,
 } from '../src/engine/index'
 import { footprints } from '../src/three/occlusion'
@@ -53,6 +54,51 @@ test('Grass placement is reproducible, submerged roots are excluded, IDs survive
   world.meadows![0].id = world.rocks![0].id
   assert.throws(() => parseWorld(JSON.stringify(world)), /중복/)
 })
+test('Dune thinning affects only windward plants, preserving survivor IDs and other batches', () => {
+  const world = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const dunes = world.terrain.elevation!.dunes!
+  dunes.heading = 90
+  const patch = world.meadows![0]
+  world.meadows = [patch]
+  patch.center = [0, 0]
+  patch.count = 1000
+  patch.radius = 10
+  // y = 20 + 0.4x. No nearby water, steep enough to reach full thinning.
+  const hillside = { positions: new Float32Array([-20, 12, -20, 20, 28, -20, -20, 12, 20, 20, 28, 20]) }
+  const keys = geometryKeys(world)
+  const before = plant(world, hillside)
+  assert.ok(before.length > 100)
+  patch.windwardThinning = 0
+  assert.deepEqual(plant(world, hillside), before)
+  patch.windwardThinning = 0.5
+  const edited = parseWorld(serializeWorld(world))
+  const after = plant(edited, hillside)
+  assert.ok(after.length > 0 && after.length < before.length)
+  const kept = new Set(after.map((t) => t.id))
+  assert.deepEqual(
+    before.filter((t) => kept.has(t.id)),
+    after,
+  )
+  assert.deepEqual(changedParts(geometryKeys(edited), keys), {
+    terrain: false,
+    sections: false,
+    plants: true,
+    rocks: false,
+    noise: false,
+  })
+  patch.windwardThinning = 1
+  assert.deepEqual(plant(world, hillside), [])
+  dunes.heading = 270
+  assert.deepEqual(plant(world, hillside), before)
+  world.environment.wind = -100
+  assert.deepEqual(plant(world, hillside), before)
+  patch.windwardThinning = 1.1
+  assert.throws(() => parseWorld(JSON.stringify(world)), /windwardThinning/)
+  patch.windwardThinning = 0.5
+  delete world.terrain.elevation!.dunes
+  assert.throws(() => parseWorld(JSON.stringify(world)), /사구/)
+})
+
 test('Footprint rasterization is commutative, wraps no samples and stays finite', () => {
   const world = fixture()
   const plants = plant(world, flat),

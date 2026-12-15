@@ -1,0 +1,64 @@
+{
+  "07-jungfrau": {
+    "codec_name": "vp9",
+    "width": 1920,
+    "height": 800,
+    "hud": "Jungfrau · 바람이 머무는 초원   00:00:00   #0\n식생 · 월드 원본\nWebGPU   정지\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 4.20 ms\nGPU 패스 구간 미측정\n지표 추적 1.70 m · 3 m/s\n월드 로드 3276.4 ms\n105 draws · 12,770,023 tris\n35 textures · 81 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Jungfrau · 바람이 머무는 초원   00:18:01   #433\n식생 · 월드 원본\nWebGPU   55 FPS\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 1.30 ms\nGPU 패스 구간 18.09 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3276.4 ms\n100 draws · 12,740,224 tris\n35 textures · 81 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 18031.502,
+    "mime": "video/webm;codecs=vp9",
+    "size": 35129104,
+    "sha256": "7135e936d148b74302871e13b19566a4831c937b07742a8f504236613dd06ff4",
+    "duration": 17.898,
+    "frames": 523,
+    "diffs": [
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 43.496896918402776,
+        "p99": 169,
+        "max": 236,
+        "sigma": 52.13627413918036
+      },
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 51.99454513888889,
+        "p99": 179,
+        "max": 236,
+        "sigma": 48.426186164273894
+      }
+    ]
+  },
+  "08-romsdalen": {
+    "codec_name": "vp9",
+    "width": 1920,
+    "height": 800,
+    "hud": "Romsdalen · 강이 열리는 골짜기   00:00:00   #0\n식생 · 월드 원본\nWebGPU   정지\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 6.10 ms\nGPU 패스 구간 미측정\n지표 추적 1.70 m · 3 m/s\n월드 로드 3268.8 ms\n186 draws · 17,168,332 tris\n38 textures · 82 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Romsdalen · 강이 열리는 골짜기   00:23:21   #573\n식생 · 월드 원본\nWebGPU   41 FPS\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 1.80 ms\nGPU 패스 구간 30.80 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3268.8 ms\n169 draws · 10,560,169 tris\n38 textures · 83 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 23882.498667,
+    "mime": "video/webm;codecs=vp9",
+    "size": 38383898,
+    "sha256": "90d45d64e3f3eaea80aca8807be4bfe321898a1207d78e9efb23a237b9fd4dea",
+    "duration": 23.746,
+    "frames": 592,
+    "diffs": [
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 47.46951388888889,
+        "p99": 163,
+        "max": 246,
+        "sigma": 48.265636059051054
+      },
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 41.98442230902778,
+        "p99": 144,
+        "max": 201,
+        "sigma": 39.36563087964053
+      }
+    ]
+  }
+}

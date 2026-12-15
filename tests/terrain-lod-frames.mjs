@@ -87,7 +87,10 @@ await browserTest(
         const gpu = await ThreeRenderer.create(canvas, gl)
         gpu.resize(innerWidth, innerHeight)
         const runtime = new Runtime(gpu, generate)
-        await runtime.load(source)
+        // This experiment replaces the entire index with a moving selection.
+        const documentWorld = JSON.parse(source)
+        documentWorld.render.passes = { ...documentWorld.render.passes, terrainCulling: false }
+        await runtime.load(JSON.stringify(documentWorld))
         await gpu.submitted()
         const { terrain, drawing } = window.experiment
         const selector = makeSelector(terrain)

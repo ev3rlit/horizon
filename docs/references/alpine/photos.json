@@ -1,0 +1,32 @@
+[
+  {
+    "path": "docs/references/alpine/eiger.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiger_Kleine_Scheidegg.JPG",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Eiger_Kleine_Scheidegg.JPG/960px-Eiger_Kleine_Scheidegg.JPG",
+    "author": "Johannes D.",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "title": "Eiger Kleine Scheidegg",
+    "sha256": "06a01bbf8b1f01e46077ff27839c40f780fb862cef736b15b1642554d418d60c"
+  },
+  {
+    "path": "docs/references/alpine/rauma.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rauma_river_at_Horgheim_and_Trolltindan_in_Romsdalen%2C_Rauma%2C_M%C3%B8re_og_Romsdal%2C_Norway%2C_2025_May.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Rauma_river_at_Horgheim_and_Trolltindan_in_Romsdalen%2C_Rauma%2C_M%C3%B8re_og_Romsdal%2C_Norway%2C_2025_May.jpg/960px-Rauma_river_at_Horgheim_and_Trolltindan_in_Romsdalen%2C_Rauma%2C_M%C3%B8re_og_Romsdal%2C_Norway%2C_2025_May.jpg",
+    "author": "Simo Räsänen (Ximonic)",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "Rauma river at Horgheim and Trolltindan in Romsdalen, Rauma, Møre og Romsdal, Norway, 2025 May",
+    "sha256": "7c26b722f0b3cb19675dc5214dcc59133bb16e92fc7e941a07c4728e96925e72"
+  },
+  {
+    "path": "docs/references/alpine/scheidegg.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiger%2C_M%C3%B6nch_und_Jungfrau_von_der_kleinen_Scheidegg_aus.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Eiger%2C_M%C3%B6nch_und_Jungfrau_von_der_kleinen_Scheidegg_aus.jpg/960px-Eiger%2C_M%C3%B6nch_und_Jungfrau_von_der_kleinen_Scheidegg_aus.jpg",
+    "author": "Daniel Reust",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "Eiger, Mönch und Jungfrau von der kleinen Scheidegg aus",
+    "sha256": "a50b8f75ef8368b5ee1cb635dc81c9005b8d08573013cd7bf6c22a6978b3de86"
+  }
+]

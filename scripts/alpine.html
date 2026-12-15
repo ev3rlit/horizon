@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Astra · 산과 초지</title>
+    <style>
+      :root {
+        --paper: #101414;
+        --raised: #191f1e;
+        --hair: #374140;
+        --ink: #f2f3ec;
+        --sub: #abb9b6;
+        --accent: #d6e9ac;
+        --split: 42%;
+        font:
+          15px/1.55 'Pretendard',
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        width: min(1720px, 93%);
+        margin: 0 auto 72px;
+      }
+      header,
+      nav,
+      .row,
+      .sweep,
+      .caption,
+      .kv,
+      .credits {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header {
+        height: 73px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .mast {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: 0.31em;
+        font-weight: 670;
+        font-size: 15px;
+      }
+      .mast svg {
+        width: 35px;
+        stroke: var(--accent);
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      small,
+      .note,
+      figcaption {
+        color: var(--sub);
+        font-size: 13px;
+      }
+      .smallcaps,
+      .number,
+      td:not(:first-child),
+      .eyebrow {
+        font:
+          12px/1.4 ui-monospace,
+          'SF Mono',
+          Menlo,
+          monospace;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.05em;
+      }
+      .smallcaps,
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--sub);
+      }
+      .eyebrow {
+        color: var(--accent);
+      }
+      nav {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        border-bottom: 1px solid var(--hair);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      select {
+        border: 1px solid var(--hair);
+        background: var(--raised);
+        border-radius: 5px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        min-height: 36px;
+        padding: 0.4em 0.8em;
+        font-size: 14px;
+      }
+      button:hover,
+      select:hover {
+        background: #28312e;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #20261e;
+        border-color: var(--accent);
+      }
+      nav button {
+        background: none;
+        border: 0;
+        position: relative;
+        padding: 14px 2px;
+        border-radius: 0;
+        color: var(--sub);
+      }
+      nav button[aria-pressed='true'],
+      nav button:hover {
+        color: var(--accent);
+        background: none;
+      }
+      nav button[aria-pressed='true']:after {
+        content: '';
+        position: absolute;
+        height: 2px;
+        inset: auto 0 -1px;
+        background: var(--accent);
+      }
+      .row {
+        margin: 24px 0 15px;
+        align-items: flex-end;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        letter-spacing: -0.052em;
+        font-weight: 540;
+        font-size: clamp(24px, 2.6vw, 40px);
+        line-height: 1.26;
+      }
+      h1 span {
+        letter-spacing: -0.035em;
+        font:
+          normal clamp(25px, 3.1vw, 48px)/1.2 Georgia,
+          'Times New Roman',
+          serif;
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 550;
+        letter-spacing: -0.036em;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 560;
+      }
+      p {
+        max-width: 74ch;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #place {
+        min-width: 138px;
+      }
+      .pager button {
+        font-size: 18px;
+        line-height: 1;
+        padding-inline: 12px;
+      }
+      #place option {
+        background: #141918;
+        color: white;
+      }
+      #stage {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 2.4;
+        isolation: isolate;
+        background: #0a0b0b;
+        --x: 50%;
+        --y: 66%;
+        --factor: 1;
+      }
+      #stage img {
+        display: block;
+        object-fit: contain;
+        user-select: none;
+        -webkit-user-drag: none;
+        transform-origin: var(--x) var(--y);
+        transform: scale(var(--factor));
+        height: 100%;
+        width: 100%;
+        pointer-events: none;
+      }
+      .pane {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #front {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #seam {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--split);
+        width: 1px;
+        background: #fff;
+        box-shadow: 0 1px 3px #1010109c;
+        pointer-events: none;
+      }
+      #seam:after {
+        content: '‹  ›';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 1px solid #fff9;
+        background: #121818b8;
+        font:
+          24px/38px Georgia,
+          serif;
+        color: #fff;
+        width: 38px;
+        height: 38px;
+        text-align: center;
+        backdrop-filter: blur(5px);
+      }
+      #wipe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: ew-resize;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+        touch-action: pan-y;
+      }
+      #wipe:focus-visible {
+        outline-offset: -3px;
+      }
+      #wipe::-webkit-slider-thumb {
+        height: 100%;
+        width: 1px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      #wipe::-moz-range-thumb {
+        border: 0;
+        height: 100%;
+        width: 1px;
+        background: transparent;
+      }
+      #stage .tag {
+        position: absolute;
+        top: 14px;
+        padding: 5px 10px;
+        background: #12201dad;
+        border: 1px solid #eef7e744;
+        border-radius: 4px;
+        backdrop-filter: blur(8px);
+        font-size: 13px;
+        color: #fff;
+        pointer-events: none;
+      }
+      #labelA {
+        left: 14px;
+      }
+      #labelB {
+        right: 14px;
+      }
+      #stage.side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        aspect-ratio: auto;
+      }
+      .side .pane {
+        position: relative;
+        inset: auto;
+        aspect-ratio: 2.4;
+        margin: auto 0;
+      }
+      #stage.side #front {
+        clip-path: none;
+        order: -1;
+      }
+      #stage.photo .pane {
+        aspect-ratio: 1.5;
+      }
+      #stage.side #seam,
+      #stage.side input,
+      #stage.side .tag,
+      [hidden] {
+        display: none !important;
+      }
+      .caption {
+        margin: 10px 0 14px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #desc {
+        font-size: 14px;
+        color: #ced6d3;
+      }
+      .sweep {
+        background: var(--raised);
+        border-block: 1px solid var(--hair);
+        padding: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+      }
+      .control:last-child {
+        justify-content: flex-end;
+      }
+      .control b,
+      .tag b {
+        font-family: ui-monospace, monospace;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .control select {
+        min-width: 148px;
+        background: #0e1414;
+        font-weight: 500;
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #hint {
+        font-size: 13px;
+        color: var(--sub);
+        margin: 9px 0;
+      }
+      #strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+        gap: 5px;
+        padding-top: 4px;
+      }
+      #strip button {
+        font-size: 13px;
+        background: transparent;
+      }
+      #strip button[aria-pressed='true'] {
+        color: var(--accent);
+        border-color: #c7db99b0;
+        background: #243021;
+      }
+      #strip button:hover {
+        background: var(--raised);
+      }
+      #credit {
+        display: block;
+        margin: 6px 0;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        align-items: flex-start;
+        gap: 4%;
+        margin-top: 36px;
+      }
+      .kv h2,
+      .kv h3 {
+        margin: 6px 0 8px;
+      }
+      .kv p {
+        color: var(--sub);
+        font-size: 14px;
+        margin-block: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+      }
+      th,
+      td {
+        padding: 9px 5px;
+        font-weight: 400;
+      }
+      th {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr {
+        border-bottom: 1px solid var(--hair);
+      }
+      td {
+        font-weight: 460;
+        font-size: 14px;
+      }
+      td:not(:first-child) {
+        font-size: 13px;
+      }
+      td em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      tr.selected {
+        color: var(--accent);
+      }
+      .border {
+        border-top: 1px solid var(--hair);
+        padding-top: 24px;
+        margin-top: 30px;
+      }
+      .kv > div {
+        min-width: 0;
+      }
+      .wrap {
+        overflow: auto;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        margin: 0.65rem 0 0.9rem;
+      }
+      .stats strong {
+        font:
+          32px/1 Georgia,
+          serif;
+        color: var(--accent);
+        letter-spacing: -0.03em;
+        display: block;
+      }
+      .stats span {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      summary {
+        cursor: pointer;
+        font-size: 16px;
+        margin: 14px 0;
+      }
+      summary:hover {
+        color: var(--accent);
+      }
+      #pixels {
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+      #method {
+        margin: 16px 0;
+        color: var(--sub);
+        font-size: 13px;
+        max-width: 106ch;
+      }
+      #stage:fullscreen {
+        aspect-ratio: auto;
+        width: 100%;
+        height: 100%;
+        background: #080909;
+      }
+      @media (max-width: 980px) {
+        .kv {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 27px;
+        }
+        .sweep {
+          gap: 10px;
+        }
+        .tools {
+          order: 3;
+          width: 100%;
+          justify-content: center;
+        }
+        .control select {
+          width: 100%;
+          min-width: 0;
+        }
+        .control {
+          min-width: 0;
+        }
+        .row {
+          align-items: center;
+        }
+        header {
+          height: 62px;
+        }
+        nav {
+          gap: 0 18px;
+        }
+        nav button {
+          padding: 10px 0;
+        }
+        #device {
+          font-size: 11px;
+        }
+        .smallcaps,
+        .eyebrow {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 620px) {
+        :root {
+          font-size: 14px;
+        }
+        main {
+          width: 94%;
+        }
+        header {
+          height: 56px;
+        }
+        .mast {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .mast svg {
+          width: 26px;
+        }
+        .mast span,
+        #device .cpu,
+        .narrowHide {
+          display: none;
+        }
+        .row {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 10px;
+          margin: 18px 0 12px;
+        }
+        .pager select {
+          flex: 1;
+        }
+        .pager button,
+        .tools button {
+          min-height: 40px;
+        }
+        .sweep {
+          padding: 9px 8px;
+        }
+        .control {
+          gap: 6px;
+        }
+        .control select {
+          padding: 0.35em;
+          font-size: 13px;
+        }
+        nav {
+          gap: 0 15px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        #stage:not(.side) {
+          margin-inline: -3.2%;
+        }
+        #stage .tag {
+          font-size: 11px;
+          top: 6px;
+          padding: 2px 6px;
+        }
+        #labelA {
+          left: 6px;
+        }
+        #labelB {
+          right: 6px;
+        }
+        #seam:after {
+          width: 30px;
+          height: 30px;
+          line-height: 30px;
+        }
+        #stage.side {
+          grid-template-columns: 1fr;
+        }
+        #stage.side #front {
+          order: -1;
+        }
+        .caption {
+          margin-top: 12px;
+        }
+        .stats {
+          gap: 19px;
+        }
+        td:not(:first-child) {
+          letter-spacing: -0.02em;
+        }
+        #strip {
+          display: flex;
+          flex-wrap: wrap;
+        }
+        #strip button {
+          padding: 0.4em 0.65em;
+        }
+        .wrap table {
+          min-width: 445px;
+        }
+        .kv {
+          margin-top: 23px;
+        }
+        .kv h2 {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mast">
+          <svg viewBox="0 0 46 28" fill="none" stroke-width="1.5" aria-hidden="true">
+            <path d="M2 24 16 8l6 7L32 3l12 21H2Z M12 24l10-9 7 9M32 3l-1 13 13 8" /></svg
+          >ASTRA <span class="smallcaps">/ 01</span>
+        </div>
+        <small id="device"></small>
+      </header>
+      <nav aria-label="비교 구역" id="nav"></nav>
+      <div class="row">
+        <h1>
+          <span id="site"></span> <b id="dot" class="number">/</b> <span id="title" lang="ko"></span>
+        </h1>
+        <div class="pager">
+          <button id="prev" aria-label="이전 시점">‹</button
+          ><select id="place" aria-label="시점"></select
+          ><button id="next" aria-label="다음 시점">›</button>
+        </div>
+      </div>
+      <figure>
+        <div id="stage">
+          <div class="pane"><img id="right" alt="" /></div>
+          <div class="pane" id="front"><img id="left" alt="" /></div>
+          <div id="seam"></div>
+          <div class="tag" id="labelA"></div>
+          <div class="tag" id="labelB"></div>
+          <input id="wipe" aria-label="두 화면 경계" type="range" min="0" max="100" value="42" />
+        </div>
+        <figcaption class="caption">
+          <p id="desc"></p>
+          <span class="number" id="pixels"></span>
+        </figcaption>
+      </figure>
+      <div class="sweep" id="sweep">
+        <label class="control"
+          ><b>A</b
+          ><select id="first" aria-label="왼쪽 기법"></select
+        ></label>
+        <div class="tools">
+          <button id="swap" aria-label="좌우 바꾸기">⇄</button
+          ><button id="zoom" aria-pressed="false">2배 확대</button><button id="fit">화면 맞춤</button
+          ><button id="full">전체 화면</button>
+        </div>
+        <label class="control"
+          ><b>B</b
+          ><select id="second" aria-label="오른쪽 기법"></select
+        ></label>
+      </div>
+      <p id="hint">
+        경계를 드래그하거나 초점을 맞춘 뒤 방향키로 이동하세요. 확대 후에는 화면을 두 번 눌러 중심을 옮길
+        수 있습니다.
+      </p>
+      <div id="strip" aria-label="시점 바로가기"></div>
+      <p id="credit"></p>
+      <section class="kv" id="metrics">
+        <div>
+          <div class="eyebrow" id="measureLabel"></div>
+          <h2 id="compareTitle"></h2>
+          <div class="wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>기법</th>
+                  <th>p50</th>
+                  <th>p95</th>
+                  <th>p99</th>
+                  <th>CPU</th>
+                  <th>GPU</th>
+                </tr>
+              </thead>
+              <tbody id="timings"></tbody>
+            </table>
+          </div>
+          <p id="route"></p>
+        </div>
+        <div>
+          <div class="eyebrow">Playback</div>
+          <h2 id="rollingTitle"></h2>
+          <div class="stats" id="rolling"></div>
+          <p id="queue"></p>
+          <p id="cache"></p>
+          <p id="err"></p>
+        </div>
+      </section>
+      <section class="border">
+        <div class="eyebrow">Field tests</div>
+        <div class="kv" style="margin-top: 8px">
+          <div>
+            <h2>잎이 사라지는 거리</h2>
+            <p>
+              스위스 초지의 한 점을 내려다보며 각 경계 거리의 앞뒤 0.04%에서 320 × 180픽셀을 읽었습니다.
+              평균 밝기 차이와 경계 양쪽의 RGB 채널 차이를 0–255 값으로 표기합니다.
+            </p>
+            <div class="wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>경계</th>
+                    <th>거리 m</th>
+                    <th>밝기 변화</th>
+                    <th>직전 p99</th>
+                    <th>직후 p99</th>
+                  </tr>
+                </thead>
+                <tbody id="cuts"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h2>반복 무늬와 질감</h2>
+            <p>
+              사진에서 국소 평균 밝기를 뺀 뒤 한 주기씩 옮겨 겹쳐 보았습니다. 같은 무늬가 반복되면
+              상관계수가 커집니다. 질감이 사라졌는지 확인하려고 잔차 RMS도 함께 봅니다.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>시험</th>
+                  <th>반복 타일</th>
+                  <th>삼각 분할 혼합</th>
+                </tr>
+              </thead>
+              <tbody id="tiling"></tbody>
+            </table>
+            <p id="audit"></p>
+            <p id="system"></p>
+          </div>
+        </div>
+      </section>
+      <details class="border">
+        <summary>측정 조건과 한계</summary>
+        <p id="method"></p>
+      </details>
+    </main>
+    <script id="payload" type="application/json">
+      null
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const { report, evidence, pages, pictures, checks, labels, codec } = JSON.parse(
+        $('payload').textContent,
+      )
+      const { system, device, settings, worlds } = report
+      const [ch, no] = Object.keys(worlds)
+      const tabs = {
+        [ch]: '스위스',
+        [no]: '노르웨이',
+        height: '고도별 변화',
+        lab: '반복 검사',
+        photos: '현장 사진',
+        archive: '다시 만든 풍경',
+      }
+      const names = {
+        [ch]: 'Jungfrau',
+        [no]: 'Romsdalen',
+        height: '1.6 – 510 m',
+        lab: '324 m',
+        photos: 'In situ',
+        archive: 'Archive',
+      }
+      const num = (value, d = 2) => (Number.isFinite(value) ? value.toFixed(d) : '—')
+      let current,
+        records = [],
+        cursor = 0,
+        zoom = 1
+      function labelled(node, label) {
+        node.textContent = label
+        return node
+      }
+      function button(label, action) {
+        const b = labelled(document.createElement('button'), label)
+        b.addEventListener('click', action)
+        return b
+      }
+      function options(target, choices, pick) {
+        target.replaceChildren(
+          ...Object.entries(choices).map(([key, caption]) => new Option(caption, key)),
+        )
+        target.value = pick
+      }
+      function tr(root, cells, highlight = false) {
+        const row = root.insertRow()
+        if (highlight) row.className = 'selected'
+        cells.forEach((c) => labelled(row.insertCell(), c))
+      }
+      function chooseTab(group, index = 0) {
+        records = pages.filter((p) => p.group === group)
+        for (const button of $('nav').children)
+          button.setAttribute('aria-pressed', button.dataset.id === group)
+        options(
+          $('place'),
+          records.map((r) => r.title),
+          index,
+        )
+        $('strip').replaceChildren(...records.map((entry, i) => button(entry.title, () => choose(i))))
+        $('strip').hidden = records.length < 2
+        choose(index)
+      }
+      function choose(index) {
+        cursor = (Number(index) + records.length) % records.length
+        const before = current
+        current = records[cursor]
+        const { group, side, frames, body, title, photo, initial, end } = current
+        $('site').textContent = names[group]
+        $('title').textContent = title
+        $('desc').textContent = body
+        $('place').value = cursor
+        $('place').parentElement.hidden = records.length < 2
+        Array.from($('strip').children).forEach((b, i) => b.setAttribute('aria-pressed', i === cursor))
+        const choices = Object.fromEntries(Object.keys(frames).map((k) => [k, labels[k]]))
+        // Keep the two comparison choices through a height sweep.
+        const keep = before?.group === 'height' && group === 'height'
+        options($('first'), choices, keep ? $('first').value : initial)
+        options($('second'), choices, keep ? $('second').value : end)
+        $('stage').classList.toggle('side', !!side)
+        $('stage').classList.toggle('photo', !!photo)
+        for (const el of ['sweep', 'hint']) $(el).hidden = Boolean(side)
+        $('credit').replaceChildren()
+        if (photo) {
+          const link = (url, caption) => {
+            const a = labelled(document.createElement('a'), caption)
+            a.href = url
+            a.target = '_blank'
+            a.rel = 'noopener noreferrer'
+            return a
+          }
+          $('credit').append(
+            '현장 사진 · ',
+            link(photo.source, photo.title),
+            ' · ',
+            photo.author,
+            ' · ',
+            link(photo.terms, photo.license),
+            ' · Wikimedia Commons 원본 미리보기',
+          )
+        } else if (side) $('credit').textContent = 'A · 이전 대표 컷　 B · 새 월드 0프레임'
+        if (!keep) fit()
+        render()
+      }
+      function describe(row, label) {
+        const cell = document.createElement('div')
+        cell.append(
+          labelled(document.createElement('strong'), row),
+          labelled(document.createElement('span'), label),
+        )
+        return cell
+      }
+      function render() {
+        const { id, k, frames, stats, side, group, clearance } = current
+        const a = $('first').value,
+          b = $('second').value
+        for (const [pane, key, tag] of [
+          ['left', a, 'A'],
+          ['right', b, 'B'],
+        ]) {
+          const shot = $(pane)
+          shot.src = pictures[frames[key]]
+          shot.alt = current.title + ' · ' + labels[key]
+          $('label' + tag).replaceChildren(
+            labelled(document.createElement('b'), tag),
+            '  ' + labels[key],
+          )
+        }
+        const diff = stats?.[a + '-' + b] ?? stats?.[b + '-' + a]
+        const brief = diff
+          ? 'RGB 평균 ' + num(diff.mean, 3) + ' · p99 ' + diff.p99 + ' · 최대 ' + diff.max
+          : ''
+        $('pixels').textContent = side
+          ? 'A  /  B'
+          : (Number.isFinite(clearance) ? num(clearance, 2) + ' m  ·  ' : '') + (brief || '동일 카메라')
+        const results = worlds[id]
+        $('metrics').hidden = Boolean(side) || group === 'lab'
+        if ($('metrics').hidden) return
+        const macro = ['cushion', 'underleaf'].includes(k)
+        const focus = macro ? results.macro : results.layers
+        $('compareTitle').textContent = macro ? '이끼 둔덕 접사 경로' : '초지 보행 경로'
+        $('measureLabel').textContent = 'ms　/　' + settings.sweeps * settings.frames + ' frames'
+        $('timings').replaceChildren()
+        for (const [key, t] of Object.entries(focus)) {
+          if (
+            !['instanced', 'mineral', 'surface', 'body', 'shell', 'trace', 'hybrid', a, b].includes(key)
+          )
+            continue
+          const tag = (key === a ? 'A ' : '') + (key === b ? 'B ' : '')
+          tr(
+            $('timings'),
+            [
+              tag + labels[key],
+              ...['p50', 'p95', 'p99'].map((q) => num(t.interval[q])),
+              num(t.cpu.p50),
+              num(t.gpu?.p50),
+            ],
+            !!tag,
+          )
+        }
+        $('route').textContent =
+          (macro
+            ? '접사 북마크에서 옆으로 26cm 움직입니다.'
+            : '월드의 처음 143프레임 구간을 같은 간격으로 샘플링했습니다.') +
+          ' 표는 경로 전체의 프레임 시간입니다. CPU와 GPU는 각 중앙값입니다. — 는 유효 표본이 없는 항목입니다.'
+        const { playback: p, cache, rail } = results
+        $('rollingTitle').textContent = names[id] + '  ·  ' + settings.seconds + '초 연속 재생'
+        $('rolling').replaceChildren(
+          describe(num(p.fps, 1), '평균 FPS'),
+          describe(num(p.interval.p95, 1), 'p95 · ms'),
+          describe(num(p.interval.p99, 1), 'p99 · ms'),
+        )
+        $('queue').textContent =
+          '재생 콜백 ' +
+          p.interval.n.toLocaleString('ko') +
+          '개를 기록했습니다. 별도의 전체 경로 측정에서 제출부터 GPU 완료까지의 중앙값은 ' +
+          num(rail.interval.p50) +
+          'ms입니다.'
+        $('cache').textContent =
+          '북마크 재방문 시 CPU 제출 중앙값은 타일 재사용을 끄면 ' +
+          num(cache.noCache.cpu.p50) +
+          'ms, 켜면 ' +
+          num(cache.hybrid.cpu.p50) +
+          'ms입니다.'
+        $('err').textContent = [...new Set([a, b])]
+          .map(
+            (key) =>
+              labels[key] +
+              ' · ' +
+              (focus[key]
+                ? '유효 GPU ' + (focus[key].gpu?.n ?? 0) + ' / ' + (focus[key].queries ?? 0)
+                : '이 경로에서 측정하지 않음'),
+          )
+          .join('　')
+      }
+      function applyWipe() {
+        const x = Number($('wipe').value)
+        $('stage').style.setProperty('--split', x + '%')
+        $('wipe').setAttribute('aria-valuetext', '왼쪽 ' + x + '퍼센트')
+        $('labelA').hidden = x < 17
+        $('labelB').hidden = x > 83
+      }
+      function focusAt(factor, x = 50, y = 67) {
+        zoom = factor
+        const style = $('stage').style
+        style.setProperty('--factor', factor)
+        style.setProperty('--x', x + '%')
+        style.setProperty('--y', y + '%')
+        $('zoom').setAttribute('aria-pressed', factor > 1)
+      }
+      function fit() {
+        focusAt(1)
+        $('wipe').value = 42
+        applyWipe()
+      }
+      $('prev').onclick = () => choose(cursor - 1)
+      $('next').onclick = () => choose(cursor + 1)
+      $('place').onchange = (e) => choose(e.target.value)
+      $('first').onchange = $('second').onchange = render
+      $('swap').onclick = () => {
+        const a = $('first'),
+          b = $('second'),
+          original = a.value
+        a.value = b.value
+        b.value = original
+        render()
+      }
+      $('zoom').onclick = () => focusAt(zoom === 1 ? 2 : 1)
+      $('fit').onclick = fit
+      $('wipe').oninput = applyWipe
+      $('stage').ondblclick = (event) => {
+        if (current.side) return
+        const r = $('stage').getBoundingClientRect()
+        focusAt(
+          2,
+          (100 * (event.clientX - r.left)) / r.width,
+          (100 * (event.clientY - r.top)) / r.height,
+        )
+      }
+      $('full').hidden = !document.fullscreenEnabled
+      $('full').onclick = () => {
+        if (document.fullscreenElement) document.exitFullscreen()
+        else
+          $('stage')
+            .requestFullscreen()
+            .then(() => $('wipe').focus())
+      }
+      $('device').append(
+        labelled(document.createElement('span'), system.cpu + ' · '),
+        device.api + ' · ' + settings.width + ' × ' + settings.height,
+      )
+      $('device').firstChild.className = 'cpu'
+      const controlNames = {
+        shoots: '미세 지형',
+        leaves: '잎 세분화',
+        fibres: '이끼 끝순',
+        body: '융기 감쇠 시작',
+        flatten: '융기 종료',
+        blade: '낱잎',
+        clump: '풀포기',
+        fringe: '먼 군락',
+      }
+      for (const c of evidence.cuts.toSorted((a, b) => a.distance - b.distance))
+        tr($('cuts'), [
+          controlNames[c.name],
+          num(c.distance),
+          num(c.deltaY, 3),
+          c.before.p99,
+          c.after.p99,
+        ])
+      for (const [key, label] of [
+        ['fine', '8.1 m 상관계수'],
+        ['wide', '29 m 상관계수'],
+        ['rms', '잔차 RMS'],
+      ]) {
+        tr($('tiling'), [
+          label,
+          ...['singleTile', 'scatterTiles'].map((name) => {
+            const p = evidence.pattern[name][key]
+            return key === 'rms' ? num(p) : num(Math.max(...p.map((v) => v.r)), 4)
+          }),
+        ])
+      }
+      $('audit').textContent =
+        '검산한 원본 PNG ' +
+        checks.pictures +
+        '장과 ' +
+        checks.pairs +
+        '쌍의 차이, ' +
+        checks.frames.toLocaleString('ko') +
+        '개 구간의 타이밍, GPU 유효 표본 ' +
+        checks.validQueries +
+        ' / ' +
+        checks.queries +
+        '개'
+      $('system').textContent =
+        system.cpu +
+        ' · ' +
+        Math.round(system.ram / 2 ** 30) +
+        ' GiB · ' +
+        device.name +
+        ' · Chrome ' +
+        system.browser +
+        ' · MSAA ' +
+        device.samples +
+        '×'
+      $('method').textContent =
+        '이 문서의 런타임 이미지는 한 세션에서 캡처해 ' +
+        codec +
+        '로 내장한 미리보기입니다. 측정과 비교에는 무손실 PNG를 사용했습니다. 화면을 읽는 시험과 성능 시험은 분리했습니다. 재생 FPS는 브라우저의 애니메이션 프레임 콜백 기준입니다. 성능표의 p50, p95, p99는 매 프레임 GPU 완료를 기다린 벽시계 시간의 백분위수입니다. CPU는 자바스크립트 제출 시간이며 GPU는 별도로 읽은 타임스탬프의 구간입니다. 각 단계는 겹쳐 실행될 수 있어 합산하지 않습니다. 재방문은 동일한 북마크를 반복한 결과입니다. 전용 VRAM과 디스플레이 스캔아웃은 측정하지 않았습니다.'
+      for (const [id, title] of Object.entries(tabs)) {
+        const b = button(title, () => chooseTab(id))
+        b.dataset.id = id
+        $('nav').append(b)
+      }
+      chooseTab(ch)
+    </script>
+  </body>
+</html>

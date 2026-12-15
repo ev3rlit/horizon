@@ -33,6 +33,9 @@ for (const file of [
   '03-krossa',
   '04-stokksnes',
   '05-landmannalaugar',
+  '06-namib',
+  '07-jungfrau',
+  '08-romsdalen',
 ]) {
   await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)

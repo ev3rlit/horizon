@@ -1,0 +1,16 @@
+{
+  "pages": 30,
+  "images": 156,
+  "hash": "fc23a20a299a392ee369f1d695210772f813bc312ba6600c51c0ea62a6731d2d",
+  "offline": true,
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 1060
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

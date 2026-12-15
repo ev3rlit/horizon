@@ -4,7 +4,13 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const root = 'assets/tundra/'
+const desert = process.argv.includes('--desert')
+const root = desert ? 'assets/desert/' : 'assets/tundra/'
+const ffmpeg = (input, args) =>
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...args], {
+    input,
+    maxBuffer: 12 * 1024 * 1024,
+  })
 const manifest = JSON.parse(await readFile(root + 'sources.json', 'utf8'))
 const cache = process.env.SURFACE_CACHE
 const userAgent = 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)'
@@ -21,14 +27,31 @@ async function source({ id, side, files }, channel) {
     bytes = Buffer.from(await response.arrayBuffer())
   }
   assert.equal(hash(bytes), sha256, url)
+  if (desert) {
+    const pixels = ffmpeg(bytes, [
+      '-i',
+      'pipe:0',
+      '-frames:v',
+      '1',
+      '-pix_fmt',
+      'rgb24',
+      '-f',
+      'rawvideo',
+      'pipe:1',
+    ])
+    assert.equal(pixels.length, side * side * 3, url)
+    return pixels
+  }
   return convert(bytes, ['jpg:-', '-strip', '-resize', side + 'x' + side, '-depth', '8', 'RGB:-'])
 }
 const credits = [
-  'Astra Engine · 툰드라 표면 자료',
+  desert ? 'Astra Engine · 사막 표면 자료' : 'Astra Engine · 툰드라 표면 자료',
   'Poly Haven · CC0 1.0 · https://polyhaven.com/license',
   'https://creativecommons.org/publicdomain/zero/1.0/',
   'Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.',
-  '앱에는 기울기와 명암을 한 장으로 묶은 결과가 포함됩니다. 원본의 SHA-256은 assets/tundra/sources.json에 기록했습니다.',
+  '앱에는 기울기와 명암을 한 장으로 묶은 결과가 포함됩니다. 원본의 SHA-256은 ' +
+    root +
+    'sources.json에 기록했습니다.',
 ]
 for (const [name, entry] of Object.entries(manifest)) {
   const { id, author, metres, side } = entry
@@ -58,18 +81,40 @@ for (const [name, entry] of Object.entries(manifest)) {
     packed[k + 1] = byte(127.5 + normal[k + 1] - y / count)
     packed[k + 2] = byte((119 * tone[i]) / (mean / count))
   }
-  const jpg = convert(packed, [
-    '-size',
-    side + 'x' + side,
-    '-depth',
-    '8',
-    'RGB:-',
-    '-sampling-factor',
-    '4:4:4',
-    '-quality',
-    '94',
-    'jpg:-',
-  ])
+  const jpg = desert
+    ? ffmpeg(packed, [
+        '-f',
+        'rawvideo',
+        '-pix_fmt',
+        'rgb24',
+        '-s',
+        side + 'x' + side,
+        '-i',
+        'pipe:0',
+        '-frames:v',
+        '1',
+        '-pix_fmt',
+        'yuvj444p',
+        '-c:v',
+        'mjpeg',
+        '-q:v',
+        '2',
+        '-f',
+        'image2pipe',
+        'pipe:1',
+      ])
+    : convert(packed, [
+        '-size',
+        side + 'x' + side,
+        '-depth',
+        '8',
+        'RGB:-',
+        '-sampling-factor',
+        '4:4:4',
+        '-quality',
+        '94',
+        'jpg:-',
+      ])
   await writeFile(root + name + '.jpg', jpg)
   console.log({ name, bytes: jpg.byteLength, sha256: hash(jpg) })
   credits.push(

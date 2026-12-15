@@ -18,16 +18,34 @@
       ],
       "channelOffset": -205,
       "channelDepth": 6.3,
-      "incision": 27
+      "incision": 26,
+      "alpine": {
+        "fracture": 1.45,
+        "grassHeight": 0.118,
+        "bench": {
+          "radius": 142,
+          "level": 19.36,
+          "slope": [
+            0.065,
+            0.034
+          ]
+        },
+        "turfDepth": 0.219
+      },
+      "ridgeDetail": 1.1,
+      "gullyDepth": 8,
+      "surround": true
     },
-    "cover": 0.802,
-    "wetness": 0.78,
+    "cover": 0.96,
+    "wetness": 0.61,
     "relief": 1960,
     "frequency": 510,
     "valley": 550,
-    "rock": "#4a4a49",
+    "rock": "#3c4042",
     "high": "#a6a47e",
-    "snowLine": 627
+    "snowLine": 545,
+    "snowDrift": 0.72,
+    "weathering": 0.74
   },
   "water": {
     "level": 0,
@@ -43,19 +61,20 @@
     }
   },
   "environment": {
-    "zenith": "#1f232d",
-    "horizon": "#97aebf",
-    "sun": "#edf2fe",
-    "azimuth": 349,
-    "elevation": 24,
-    "haze": 1.07,
+    "zenith": "#516774",
+    "horizon": "#d2dce4",
+    "sun": "#fff2d9",
+    "azimuth": 85,
+    "elevation": 31,
+    "haze": 1.174,
     "mist": {
-      "height": 149,
-      "radius": 115,
-      "density": 2.13
+      "height": 185,
+      "radius": 180,
+      "density": 2.28
     },
-    "clouds": 0.975,
-    "wind": 10.7
+    "clouds": 0.82,
+    "wind": 10.7,
+    "cloudBase": 1350
   },
   "architecture": {
     "alloy": "#464548",
@@ -72,8 +91,8 @@
         400.604
       ],
       "radius": 21,
-      "count": 9360,
-      "height": 0.348
+      "count": 1584,
+      "height": 0.26
     },
     {
       "id": "fleece",
@@ -83,8 +102,8 @@
         411.205
       ],
       "radius": 28,
-      "count": 148,
-      "height": 0.32
+      "count": 110,
+      "height": 0.39
     },
     {
       "id": "lichenm",
@@ -94,100 +113,100 @@
         401.006
       ],
       "radius": 47,
-      "count": 12320,
-      "height": 0.447
+      "count": 2046,
+      "height": 0.241
     }
   ],
   "rocks": [
     {
       "id": "lichen",
       "center": [
-        1390.601,
+        1390.6,
         399.93
       ],
-      "radius": 16,
-      "count": 2620,
+      "radius": 22,
+      "count": 113,
       "size": [
-        0.35,
-        1.83
+        0.12,
+        1.3
       ]
     },
     {
       "id": "cap",
       "center": [
-        1401.573,
-        405.279
+        1408,
+        393
       ],
-      "radius": 26,
-      "count": 1890,
+      "radius": 11,
+      "count": 43,
       "size": [
-        0.57,
-        2.53
+        0.22,
+        3.5
       ]
     },
     {
       "id": "glassy",
       "center": [
-        1389.819,
-        394.991
+        1385,
+        412
       ],
-      "radius": 19,
-      "count": 1520,
+      "radius": 7,
+      "count": 22,
       "size": [
-        0.18,
-        0.86
+        0.12,
+        3.7
       ]
     },
     {
       "id": "plates",
       "center": [
-        1442.801,
-        409.886
+        1445,
+        411.9
       ],
-      "radius": 51,
-      "count": 1990,
+      "radius": 25,
+      "count": 43,
       "size": [
-        0.84,
-        3.1
+        0.6,
+        6.48
       ]
     },
     {
       "id": "grit",
       "center": [
-        1387.589,
-        406.481
+        1387.5,
+        406.5
       ],
-      "radius": 18,
-      "count": 1730,
+      "radius": 17,
+      "count": 297,
       "size": [
         0.1,
-        0.42
+        0.39
       ]
     },
     {
       "id": "hummock",
       "center": [
-        1547.996,
-        351.714
+        1536,
+        348
       ],
-      "radius": 171,
-      "count": 1410,
+      "radius": 127,
+      "count": 290,
       "size": [
-        1.15,
-        5.7
+        0.56,
+        8.75
       ]
     },
     {
       "id": "block",
       "center": [
-        1879.553,
-        418.671
+        1880,
+        420
       ],
-      "radius": 424,
-      "count": 1190,
+      "radius": 443,
+      "count": 890,
       "size": [
-        0.92,
-        8.31
+        0.52,
+        7.5
       ]
     }
   ],
@@ -203,7 +222,7 @@
         24.717,
         199.358
       ],
-      "fov": 49.2,
+      "fov": 44,
       "at": 0
     },
     {
@@ -217,7 +236,7 @@
         36.483,
         182.527
       ],
-      "fov": 48.2,
+      "fov": 44,
       "at": 6
     },
     {
@@ -231,7 +250,7 @@
         54.807,
         153.318
       ],
-      "fov": 47,
+      "fov": 44.5,
       "at": 12
     },
     {
@@ -275,7 +294,7 @@
         24.717,
         199.358
       ],
-      "fov": 49.2,
+      "fov": 44,
       "id": "field",
       "label": "이끼와 현무암",
       "reference": "lava-01",
@@ -292,7 +311,7 @@
         54.807,
         153.318
       ],
-      "fov": 47,
+      "fov": 44.5,
       "id": "wind",
       "label": "노출된 암반",
       "reference": "ground-01",
@@ -317,9 +336,13 @@
     }
   ],
   "render": {
-    "bloom": 0.07,
-    "terrainCells": 576,
-    "exposure": 1.064,
-    "resolution": 1
+    "bloom": 0.067,
+    "terrainCells": 816,
+    "exposure": 0.865,
+    "resolution": 1,
+    "passes": {
+      "mistCulling": true,
+      "terrainCulling": true
+    }
   }
 }

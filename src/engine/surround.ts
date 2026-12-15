@@ -123,11 +123,17 @@ export function withSurround(
         new Float32Array(positions.length / 3),
       )
     : undefined
+  const runoff = terrain.runoff ? new Float32Array(positions.length / 3) : undefined
+  if (runoff && terrain.runoff) runoff.set(terrain.runoff)
+  const windShadow = terrain.windShadow ? new Float32Array(positions.length / 3) : undefined
+  if (windShadow && terrain.windShadow) windShadow.set(terrain.windShadow)
   return {
     ...terrain,
     positions: positions.subarray(0, terrain.positions.length),
     indices: indices.subarray(0, terrain.indices.length),
     ...(shelter ? { shelter: shelter.subarray(0, base) } : {}),
-    surround: { positions, indices, shelter },
+    ...(runoff ? { runoff: runoff.subarray(0, base) } : {}),
+    ...(windShadow ? { windShadow: windShadow.subarray(0, base) } : {}),
+    surround: { positions, indices, shelter, runoff, windShadow },
   }
 }

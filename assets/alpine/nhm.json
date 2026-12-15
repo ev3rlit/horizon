@@ -1,0 +1,66 @@
+{
+  "429500-6920500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=429500,6920500,433000,6924000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "1166a45e9f2e2c8dc4b967ac1278530a15e5e7e95725b069898bb4d0523e42e9"
+  },
+  "429500-6924000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=429500,6924000,433000,6927500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "5979a1a1a379a85595b89edbc81c9c4d79a784cbf2dbcf01506a617b076b38a6"
+  },
+  "429500-6927500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=429500,6927500,433000,6931000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "69a846a6bef1444bfce63b53f6f17c43892d7ca11236569448895bf187f1ffad"
+  },
+  "429500-6931000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=429500,6931000,433000,6934500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "ef5708e223d7ccc1c00b129a13b44854e6347db6c51aaac95812f2c4e22002a5"
+  },
+  "433000-6920500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=433000,6920500,436500,6924000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "83ee2d78b48195092bde587bef2d8236fc11b40bd7a36a22d7adfb374fe36ddc"
+  },
+  "433000-6924000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=433000,6924000,436500,6927500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "87a9c3bce4e35c07d2749639b9381e5ef0eb4f915258756f9541b465a4030637"
+  },
+  "433000-6927500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=433000,6927500,436500,6931000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "2032f2076cb0fbf32097d229f11bfb6c1ea6e30cdfa85ebe59dcf2395819e060"
+  },
+  "433000-6931000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=433000,6931000,436500,6934500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "b54752ab00cb4df0488136c65d4d334b5bc3a8a83af6881308c4f3fa1e827778"
+  },
+  "436500-6920500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=436500,6920500,440000,6924000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "b08e212b22a664ecf84ffc42a4e9cd1f0aba8b8910c8c517b127d0e931242807"
+  },
+  "436500-6924000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=436500,6924000,440000,6927500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "7120aa39e93013dbd0fc8cc2bc96eb0a61102b5775a8f4a23fb6036edc1c93a5"
+  },
+  "436500-6927500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=436500,6927500,440000,6931000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "29b29328d70a6d3a0d6c21b02b2c64b586bd19f56725c4a8bbf14405b1aed7f8"
+  },
+  "436500-6931000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=436500,6931000,440000,6934500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "40a8e1b2100006cd96a7f98da3eef6fcd133f3553e107f369decb4f5f3106b8e"
+  },
+  "440000-6920500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=440000,6920500,443500,6924000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "d84ac3e3a880ae840f8a494eba1b6146caef82ac1d0ed96c602637c123f0e64d"
+  },
+  "440000-6924000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=440000,6924000,443500,6927500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "dd0f9624553ccee98b5ed0334ebbd72274fda1d69ddb4933c45ff8926068cb15"
+  },
+  "440000-6927500": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=440000,6927500,443500,6931000&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "01f26ffaea1ef14d1fa028ab52f3de7781a0449bf52a323a35158abe8ddb239d"
+  },
+  "440000-6931000": {
+    "url": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=440000,6931000,443500,6934500&bboxSR=25832&size=1750,1750&imageSR=25832&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&compression=LZ77&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+    "hash": "b8efe84b0bb576e3bf6a138eb827f28ec1a8335a87cb69c0e90e6adc16d9e770"
+  }
+}

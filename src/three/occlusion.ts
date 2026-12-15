@@ -2,14 +2,14 @@ import * as T from 'three/webgpu'
 import { mix, smoothstep, texture, vec2, float } from 'three/tsl'
 import type { Geometry } from '../engine/compile'
 
-const size = 1024,
-  span = 128
+const size = 1024
 type Fields = Pick<Geometry, 'rocks' | 'plants'>
 type Center = [number, number]
 
 // A scalar footprint is the approximate fraction of blocked skylight.
 // Accumulate in integer units with saturation for order-independent edits.
-export function footprints(data: Fields, focus: Center) {
+export function footprints(data: Fields, focus: Center, span = 128) {
+  if (!Number.isFinite(span) || span <= 0) throw RangeError('접촉 영역의 폭을 확인하세요.')
   const image = new Uint8Array(size * size)
   const levels = new Map<number, Uint8Array>([[size, image]])
   function disk(x: number, z: number, radius: number, weight: number) {
@@ -72,7 +72,7 @@ export function footprints(data: Fields, focus: Center) {
   }
   return image
 }
-export function localOcclusion(focus: Center, p: T.Node<'vec3'>) {
+export function localOcclusion(focus: Center, p: T.Node<'vec3'>, span = 128) {
   const map = new T.DataTexture(null, size, size, T.RedFormat, T.UnsignedByteType)
   map.generateMipmaps = true
   map.magFilter = T.LinearFilter
@@ -82,9 +82,21 @@ export function localOcclusion(focus: Center, p: T.Node<'vec3'>) {
   const ao = mix(texture(map, q.add(0.5)).r, float(0), edge)
   return {
     ao,
+    // On flat pans a short trail opposite the sun anchors the sparse tufts.
+    // Only evaluate this approximation where the local footprint map exists.
+    trail(sun: T.Node<'vec3'>) {
+      // At the receiver, look *toward* the sun for a possible blocker.
+      const offset = sun.xz.div(sun.y.max(0.16)).div(span)
+      const sample = (h: number) => texture(map, q.add(0.5).add(offset.mul(h))).r
+      return sample(0.07)
+        .mul(0.52)
+        .add(sample(0.15).mul(0.31))
+        .add(sample(0.22).mul(0.17))
+        .mul(edge.oneMinus())
+    },
     dispose: () => map.dispose(),
     set(data: Fields) {
-      map.image.data = footprints(data, focus)
+      map.image.data = footprints(data, focus, span)
       map.needsUpdate = true
     },
   }

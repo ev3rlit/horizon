@@ -24,7 +24,8 @@
           "enum": [
             "alpine",
             "mesa",
-            "tundra"
+            "tundra",
+            "desert"
           ]
         },
         "elevation": {
@@ -179,6 +180,94 @@
               "minimum": 0,
               "maximum": 60
             },
+            "gullyDepth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 14
+            },
+            "alpine": {
+              "type": "object",
+              "properties": {
+                "fracture": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "grassHeight": {
+                  "type": "number",
+                  "minimum": 0.06,
+                  "maximum": 0.52
+                },
+                "turfDepth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.28
+                },
+                "bench": {
+                  "type": "object",
+                  "properties": {
+                    "radius": {
+                      "type": "number",
+                      "minimum": 8,
+                      "maximum": 2000
+                    },
+                    "level": {
+                      "type": "number",
+                      "minimum": -50000,
+                      "maximum": 50000
+                    },
+                    "slope": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "course": {
+                      "type": "object",
+                      "properties": {
+                        "heading": {
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 400
+                        }
+                      },
+                      "required": [
+                        "heading",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "radius",
+                    "level",
+                    "slope"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "fracture"
+              ],
+              "additionalProperties": false
+            },
             "dunes": {
               "type": "object",
               "properties": {
@@ -200,6 +289,11 @@
                 "sand": {
                   "type": "string",
                   "pattern": "^#[0-9a-f]{6}$"
+                },
+                "playaLevel": {
+                  "type": "number",
+                  "minimum": -50000,
+                  "maximum": 50000
                 }
               },
               "required": [
@@ -226,6 +320,11 @@
           "maximum": 1
         },
         "wetness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "weathering": {
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -783,6 +882,11 @@
             "type": "number",
             "minimum": 0.05,
             "maximum": 2
+          },
+          "windwardThinning": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         },
         "required": [
@@ -833,6 +937,16 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 4000
+          },
+          "talusBias": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "shoreBias": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           },
           "size": {
             "type": "array",
@@ -1029,6 +1143,66 @@
         "passes": {
           "type": "object",
           "properties": {
+            "grassCache": {
+              "type": "boolean"
+            },
+            "grassCulling": {
+              "type": "boolean"
+            },
+            "grassReflection": {
+              "type": "boolean"
+            },
+            "mirrorSkyFit": {
+              "type": "boolean"
+            },
+            "grassBlades": {
+              "type": "boolean"
+            },
+            "grassStands": {
+              "type": "boolean"
+            },
+            "grassCurves": {
+              "type": "boolean"
+            },
+            "grassClumps": {
+              "type": "boolean"
+            },
+            "grassSubstrate": {
+              "type": "boolean"
+            },
+            "grassFringe": {
+              "type": "boolean"
+            },
+            "grassCanopy": {
+              "type": "boolean"
+            },
+            "turfRelief": {
+              "type": "boolean"
+            },
+            "turfFibres": {
+              "type": "boolean"
+            },
+            "turfTrace": {
+              "type": "boolean"
+            },
+            "turfShoots": {
+              "type": "boolean"
+            },
+            "turfShadows": {
+              "type": "boolean"
+            },
+            "turfTiling": {
+              "type": "boolean"
+            },
+            "turfCompute": {
+              "type": "boolean"
+            },
+            "mistCulling": {
+              "type": "boolean"
+            },
+            "terrainCulling": {
+              "type": "boolean"
+            },
             "volume": {
               "type": "boolean"
             },
@@ -1057,7 +1231,7 @@
           "default": 384,
           "type": "integer",
           "minimum": 64,
-          "maximum": 640
+          "maximum": 1024
         },
         "exposure": {
           "type": "number",

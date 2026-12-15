@@ -14,26 +14,50 @@ const width = 1920,
   height = 800,
   fps = 24
 const terrain = process.argv.includes('--terrain')
+const landscape = process.argv.includes('--landscape')
+const alpine = process.argv.includes('--alpine')
+assert.ok([terrain, landscape, alpine].filter(Boolean).length <= 1, '하나의 시퀀스를 선택하세요.')
 const root = process.env.REEL_ROOT ?? 'artifacts'
-const dir = join(root, terrain ? 'terrain-reel' : 'reel')
+const dir = join(
+  root,
+  alpine ? 'alpine-reel' : landscape ? 'landscape-reel' : terrain ? 'terrain-reel' : 'reel',
+)
 const file = join(
   root,
-  'astra-engine-' + version + (terrain ? '-terrain-check.mp4' : '-camera-check.mp4'),
+  'astra-engine-' +
+    version +
+    (alpine
+      ? '-alpine.mp4'
+      : landscape
+        ? '-landscape.mp4'
+        : terrain
+          ? '-terrain-check.mp4'
+          : '-camera-check.mp4'),
 )
 const encoding = checkTools()
-const shots = terrain
+const shots = alpine
   ? [
-      { id: '03-krossa', first: 0, check: 24 },
-      { id: '03-krossa', first: 420, check: 480 },
-      { id: '04-stokksnes', first: 192, check: 240 },
-      { id: '05-landmannalaugar', first: 96, check: 156 },
+      { id: '07-jungfrau', first: 0, check: 186 },
+      { id: '08-romsdalen', first: 0, check: 516 },
     ]
-  : [
-      { id: '00-rime', first: 0, check: 0 },
-      { id: '01-boreal', first: 192, check: 240 },
-      { id: '02-solace', first: 144, check: 192 },
-    ]
-const count = 4 * fps
+  : landscape
+    ? [
+        { id: '06-namib', first: 0, check: 0 },
+        { id: '05-landmannalaugar', first: 0, check: 156 },
+      ]
+    : terrain
+      ? [
+          { id: '03-krossa', first: 0, check: 24 },
+          { id: '03-krossa', first: 420, check: 480 },
+          { id: '04-stokksnes', first: 192, check: 240 },
+          { id: '05-landmannalaugar', first: 96, check: 156 },
+        ]
+      : [
+          { id: '00-rime', first: 0, check: 0 },
+          { id: '01-boreal', first: 192, check: 240 },
+          { id: '02-solace', first: 144, check: 192 },
+        ]
+const count = (landscape || alpine ? 30 : 4) * fps
 await mkdir(dir, { recursive: true })
 let report = { version, encoding, width, height, fps, count: count * shots.length, shots: [] }
 const signatures = new Set()

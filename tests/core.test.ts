@@ -67,12 +67,16 @@ for (const w of worlds) {
     close(Math.hypot(...a.sun), 1)
     assert.equal(evaluate(w, -5).t, 0)
     assert.equal(evaluate(w, 5000).t, w.camera.at(-1)!.at)
+    // Retain the 3 m aerial floor. The two on-foot tracks have a separate
+    // mesh, water and boulder sweep in alpine.test.ts at full resolution.
+    const foot = id === 'jungfrau' || id === 'romsdalen'
+    const margin = foot ? 1.5 : 3
     for (let t = 0; t <= w.camera.at(-1)!.at; t += 1 / 24) {
       const {
         eye: [x, y, z],
       } = cameraAt(w.camera, t)
       assert.ok(
-        y > Math.max(heightAt(w, x, z, 1, grid), w.water?.level ?? -Infinity) + 3,
+        y > Math.max(heightAt(w, x, z, 1, grid), w.water?.level ?? -Infinity) + margin,
         'camera intersects ground at ' + t,
       )
     }

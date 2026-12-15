@@ -1,0 +1,30 @@
+{
+  "Jungfrau": {
+    "params": {
+      "world": "07-jungfrau.json",
+      "gate": "1"
+    },
+    "sha256": "06595b51ff97f7b445d8662f2b1ac2ec8ef6200b0eb257f4681607dd045eee13",
+    "width": 1152,
+    "height": 480
+  },
+  "Romsdalen": {
+    "params": {
+      "world": "08-romsdalen.json",
+      "gate": "1"
+    },
+    "sha256": "06595b51ff97f7b445d8662f2b1ac2ec8ef6200b0eb257f4681607dd045eee13",
+    "width": 1152,
+    "height": 480
+  },
+  "Underleaf": {
+    "params": {
+      "world": "07-jungfrau.json",
+      "bookmark": "cushion",
+      "gate": "1"
+    },
+    "sha256": "06595b51ff97f7b445d8662f2b1ac2ec8ef6200b0eb257f4681607dd045eee13",
+    "width": 1152,
+    "height": 480
+  }
+}

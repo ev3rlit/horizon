@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "name": "Romsdalen · 강이 열리는 골짜기",
+  "seed": 6284,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "romsdalen",
+      "focus": [
+        3350,
+        2210
+      ],
+      "sampling": "adaptive",
+      "datum": 61,
+      "grade": [
+        0,
+        0
+      ],
+      "channelOffset": 13,
+      "channelDepth": 1.23,
+      "ridgeDetail": 0.18,
+      "incision": 7,
+      "gullyDepth": 5,
+      "alpine": {
+        "fracture": 0.23,
+        "grassHeight": 0.151,
+        "bench": {
+          "radius": 486,
+          "level": 0.05,
+          "slope": [
+            0,
+            0
+          ],
+          "course": {
+            "heading": 314,
+            "width": 14
+          }
+        },
+        "turfDepth": 0.182
+      },
+      "surround": true
+    },
+    "cover": 0.95,
+    "wetness": 0.55,
+    "weathering": 0.88,
+    "relief": 1690,
+    "frequency": 480,
+    "valley": 550,
+    "rock": "#464748",
+    "high": "#637744",
+    "snowLine": 920,
+    "snowDrift": 0.9
+  },
+  "water": {
+    "level": 0,
+    "color": "#1c373c",
+    "ripples": 1.29,
+    "shoreDepth": 0.071,
+    "current": {
+      "heading": 305,
+      "speed": 1.06
+    },
+    "sediment": {
+      "color": "#486661",
+      "density": 0.12
+    }
+  },
+  "environment": {
+    "zenith": "#6e8195",
+    "horizon": "#d6e0eb",
+    "sun": "#fff0d4",
+    "azimuth": 341,
+    "elevation": 29,
+    "haze": 1.281,
+    "mist": {
+      "height": 256,
+      "radius": 258,
+      "density": 1.23
+    },
+    "clouds": 0.776,
+    "cloudBase": 1340,
+    "wind": 6
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "meadows": [
+    {
+      "id": "fell",
+      "family": "sedge",
+      "center": [
+        3350,
+        2210
+      ],
+      "radius": 16,
+      "count": 2126,
+      "height": 0.317
+    },
+    {
+      "id": "lea",
+      "family": "sedge",
+      "center": [
+        3350,
+        2210
+      ],
+      "radius": 38,
+      "count": 2112,
+      "height": 0.255
+    },
+    {
+      "id": "seeds",
+      "family": "cotton",
+      "center": [
+        3350,
+        2210
+      ],
+      "radius": 20,
+      "count": 70,
+      "height": 0.3
+    }
+  ],
+  "rocks": [
+    {
+      "id": "grit",
+      "center": [
+        3341,
+        2193
+      ],
+      "radius": 14,
+      "count": 3830,
+      "size": [
+        0.106,
+        0.52
+      ],
+      "shoreBias": 0.91
+    },
+    {
+      "id": "bar",
+      "center": [
+        3348,
+        2200
+      ],
+      "radius": 23,
+      "count": 162,
+      "size": [
+        0.21,
+        2.03
+      ]
+    },
+    {
+      "id": "strand",
+      "center": [
+        3328,
+        2174
+      ],
+      "radius": 18,
+      "count": 3800,
+      "size": [
+        0.1,
+        0.64
+      ],
+      "shoreBias": 0.974
+    },
+    {
+      "id": "islets",
+      "center": [
+        3336,
+        2175
+      ],
+      "radius": 64,
+      "count": 172,
+      "size": [
+        0.39,
+        3.871
+      ]
+    },
+    {
+      "id": "spur",
+      "center": [
+        3312,
+        2122
+      ],
+      "radius": 71,
+      "count": 312,
+      "size": [
+        0.34,
+        6.557
+      ]
+    },
+    {
+      "id": "bank",
+      "center": [
+        3257,
+        2007
+      ],
+      "radius": 130,
+      "count": 345,
+      "size": [
+        0.69,
+        11.218
+      ]
+    },
+    {
+      "id": "scree",
+      "center": [
+        3350,
+        2205
+      ],
+      "radius": 21,
+      "count": 3382,
+      "size": [
+        0.18,
+        0.84
+      ],
+      "shoreBias": 0.95
+    },
+    {
+      "id": "toe",
+      "center": [
+        3385,
+        2287
+      ],
+      "radius": 82,
+      "count": 230,
+      "size": [
+        0.41,
+        5.85
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "at": 0,
+      "eye": [
+        3344,
+        2.782,
+        2201.2
+      ],
+      "target": [
+        2662.002,
+        77.972,
+        1469.846
+      ],
+      "fov": 44.5
+    },
+    {
+      "at": 4,
+      "eye": [
+        3343,
+        2.911,
+        2199.1
+      ],
+      "target": [
+        2669.987,
+        75.469,
+        1459.469
+      ],
+      "fov": 44.6
+    },
+    {
+      "at": 8,
+      "eye": [
+        3341,
+        2.852,
+        2195.8
+      ],
+      "target": [
+        2677.074,
+        64.015,
+        1448.002
+      ],
+      "fov": 44.3
+    },
+    {
+      "at": 12,
+      "eye": [
+        3338.7,
+        2.903,
+        2191.4
+      ],
+      "target": [
+        2701.276,
+        43.771,
+        1420.887
+      ],
+      "fov": 43.7
+    },
+    {
+      "at": 16,
+      "eye": [
+        3335,
+        2.505,
+        2185
+      ],
+      "target": [
+        2727.624,
+        20.563,
+        1390.585
+      ],
+      "fov": 43
+    },
+    {
+      "at": 20,
+      "eye": [
+        3330.5,
+        2.634,
+        2177.4
+      ],
+      "target": [
+        2728.685,
+        31.639,
+        1378.764
+      ],
+      "fov": 43.6
+    },
+    {
+      "at": 24,
+      "eye": [
+        3326.2,
+        2.666,
+        2169.3
+      ],
+      "target": [
+        2686.09,
+        81.368,
+        1401.016
+      ],
+      "fov": 45
+    },
+    {
+      "at": 30,
+      "eye": [
+        3313,
+        9.8,
+        2149
+      ],
+      "target": [
+        2587.626,
+        137.016,
+        1460.645
+      ],
+      "fov": 47
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "riverside",
+      "label": "라우마강의 풀밭",
+      "frame": 0,
+      "eye": [
+        3344,
+        2.782,
+        2201.2
+      ],
+      "target": [
+        2662.002,
+        77.972,
+        1469.846
+      ],
+      "fov": 44.5
+    },
+    {
+      "id": "stones",
+      "label": "강가의 돌과 사초",
+      "frame": 198,
+      "eye": [
+        3342,
+        2.4219999999999997,
+        2194
+      ],
+      "target": [
+        2726.339,
+        37.343,
+        1405.989
+      ],
+      "fov": 47
+    },
+    {
+      "id": "reach",
+      "label": "물길의 굽이",
+      "frame": 397,
+      "eye": [
+        3334.429529373734,
+        2.231442506013093,
+        2184.035531672725
+      ],
+      "target": [
+        2729.3935805002848,
+        20.021272861621995,
+        1387.7787698793763
+      ],
+      "fov": 43.00911226625796
+    },
+    {
+      "id": "trail",
+      "label": "지나온 강변",
+      "frame": 552,
+      "eye": [
+        3344,
+        2.491,
+        2199
+      ],
+      "target": [
+        4013.131,
+        89.98,
+        2942.145
+      ],
+      "fov": 49
+    },
+    {
+      "id": "wall",
+      "label": "빛이 넘는 암벽",
+      "frame": 585,
+      "eye": [
+        3325,
+        4.191,
+        2175
+      ],
+      "target": [
+        3015.983,
+        348.519,
+        1223.943
+      ],
+      "fov": 46
+    },
+    {
+      "id": "pass",
+      "label": "골짜기 너머",
+      "frame": 720,
+      "eye": [
+        3313,
+        9.8,
+        2149
+      ],
+      "target": [
+        2587.626,
+        137.016,
+        1460.645
+      ],
+      "fov": 47
+    }
+  ],
+  "render": {
+    "bloom": 0.064,
+    "terrainCells": 832,
+    "exposure": 0.993,
+    "resolution": 1,
+    "passes": {
+      "mistCulling": true,
+      "terrainCulling": true
+    }
+  }
+}

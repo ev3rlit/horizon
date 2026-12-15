@@ -1,0 +1,356 @@
+{
+  "samplesSha256": "decb45cdb3b50eff11ea7cb6d6cfd3578b438cc3923b250630530609c8baff9a",
+  "worlds": {
+    "06-namib": {
+      "0": {
+        "release": {
+          "samples": 16000,
+          "p5": 45.5,
+          "p95": 195.6,
+          "contrast": 150.1,
+          "colorEntropyBits": 6.06,
+          "edgeDensity": 0.168,
+          "dominantColorShare": 0.066
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 40.1,
+          "p95": 195.6,
+          "contrast": 155.6,
+          "colorEntropyBits": 6.17,
+          "edgeDensity": 0.165,
+          "dominantColorShare": 0.055
+        }
+      },
+      "156": {
+        "release": {
+          "samples": 16000,
+          "p5": 46.2,
+          "p95": 195.6,
+          "contrast": 149.4,
+          "colorEntropyBits": 6.07,
+          "edgeDensity": 0.161,
+          "dominantColorShare": 0.056
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 49.4,
+          "p95": 195.6,
+          "contrast": 146.2,
+          "colorEntropyBits": 6.19,
+          "edgeDensity": 0.154,
+          "dominantColorShare": 0.056
+        }
+      },
+      "360": {
+        "release": {
+          "samples": 16000,
+          "p5": 42.6,
+          "p95": 195.9,
+          "contrast": 153.3,
+          "colorEntropyBits": 6.03,
+          "edgeDensity": 0.161,
+          "dominantColorShare": 0.054
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 34.3,
+          "p95": 195.9,
+          "contrast": 161.6,
+          "colorEntropyBits": 6.07,
+          "edgeDensity": 0.151,
+          "dominantColorShare": 0.067
+        }
+      },
+      "540": {
+        "release": {
+          "samples": 16000,
+          "p5": 54.4,
+          "p95": 208.9,
+          "contrast": 154.5,
+          "colorEntropyBits": 6.21,
+          "edgeDensity": 0.182,
+          "dominantColorShare": 0.074
+        }
+      },
+      "720": {
+        "release": {
+          "samples": 16000,
+          "p5": 55,
+          "p95": 236.4,
+          "contrast": 181.4,
+          "colorEntropyBits": 6.14,
+          "edgeDensity": 0.143,
+          "dominantColorShare": 0.078
+        }
+      },
+      "crest": {
+        "release": {
+          "samples": 16000,
+          "p5": 49.2,
+          "p95": 195.6,
+          "contrast": 146.4,
+          "colorEntropyBits": 6.09,
+          "edgeDensity": 0.191,
+          "dominantColorShare": 0.055
+        }
+      },
+      "ripples": {
+        "release": {
+          "samples": 16000,
+          "p5": 40.1,
+          "p95": 198.1,
+          "contrast": 158,
+          "colorEntropyBits": 5.73,
+          "edgeDensity": 0.207,
+          "dominantColorShare": 0.142
+        }
+      },
+      "east": {
+        "release": {
+          "samples": 16000,
+          "p5": 75.1,
+          "p95": 238.4,
+          "contrast": 163.3,
+          "colorEntropyBits": 6.12,
+          "edgeDensity": 0.131,
+          "dominantColorShare": 0.097
+        }
+      },
+      "pan": {
+        "release": {
+          "samples": 16000,
+          "p5": 101.8,
+          "p95": 195,
+          "contrast": 93.2,
+          "colorEntropyBits": 5.46,
+          "edgeDensity": 0.39,
+          "dominantColorShare": 0.168
+        }
+      },
+      "clay": {
+        "release": {
+          "samples": 16000,
+          "p5": 89.7,
+          "p95": 200.8,
+          "contrast": 111.1,
+          "colorEntropyBits": 5.26,
+          "edgeDensity": 0.54,
+          "dominantColorShare": 0.232
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 80.9,
+          "p95": 169.9,
+          "contrast": 89,
+          "colorEntropyBits": 5.26,
+          "edgeDensity": 0.424,
+          "dominantColorShare": 0.114
+        }
+      },
+      "lee": {
+        "release": {
+          "samples": 16000,
+          "p5": 37.1,
+          "p95": 194.9,
+          "contrast": 157.8,
+          "colorEntropyBits": 5.23,
+          "edgeDensity": 0.122,
+          "dominantColorShare": 0.235
+        }
+      },
+      "salt": {
+        "release": {
+          "samples": 16000,
+          "p5": 103,
+          "p95": 197.6,
+          "contrast": 94.6,
+          "colorEntropyBits": 5.13,
+          "edgeDensity": 0.389,
+          "dominantColorShare": 0.22
+        }
+      },
+      "sea": {
+        "release": {
+          "samples": 16000,
+          "p5": 45.4,
+          "p95": 194.9,
+          "contrast": 149.4,
+          "colorEntropyBits": 6.07,
+          "edgeDensity": 0.181,
+          "dominantColorShare": 0.055
+        }
+      }
+    },
+    "05-landmannalaugar": {
+      "0": {
+        "release": {
+          "samples": 16000,
+          "p5": 63.3,
+          "p95": 208.3,
+          "contrast": 145,
+          "colorEntropyBits": 6.74,
+          "edgeDensity": 0.565,
+          "dominantColorShare": 0.029
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 52.4,
+          "p95": 197.7,
+          "contrast": 145.4,
+          "colorEntropyBits": 6.61,
+          "edgeDensity": 0.548,
+          "dominantColorShare": 0.032
+        }
+      },
+      "156": {
+        "release": {
+          "samples": 16000,
+          "p5": 67.9,
+          "p95": 210.8,
+          "contrast": 142.9,
+          "colorEntropyBits": 6.74,
+          "edgeDensity": 0.567,
+          "dominantColorShare": 0.028
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 63.5,
+          "p95": 202.4,
+          "contrast": 139,
+          "colorEntropyBits": 6.74,
+          "edgeDensity": 0.556,
+          "dominantColorShare": 0.028
+        }
+      },
+      "360": {
+        "release": {
+          "samples": 16000,
+          "p5": 63,
+          "p95": 207.6,
+          "contrast": 144.6,
+          "colorEntropyBits": 6.68,
+          "edgeDensity": 0.588,
+          "dominantColorShare": 0.031
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 61,
+          "p95": 199.3,
+          "contrast": 138.3,
+          "colorEntropyBits": 6.63,
+          "edgeDensity": 0.563,
+          "dominantColorShare": 0.043
+        }
+      },
+      "540": {
+        "release": {
+          "samples": 16000,
+          "p5": 66,
+          "p95": 188.7,
+          "contrast": 122.7,
+          "colorEntropyBits": 6.52,
+          "edgeDensity": 0.582,
+          "dominantColorShare": 0.04
+        }
+      },
+      "720": {
+        "release": {
+          "samples": 16000,
+          "p5": 67,
+          "p95": 189.6,
+          "contrast": 122.6,
+          "colorEntropyBits": 6.45,
+          "edgeDensity": 0.577,
+          "dominantColorShare": 0.039
+        }
+      },
+      "crest": {
+        "release": {
+          "samples": 16000,
+          "p5": 63.3,
+          "p95": 208.3,
+          "contrast": 145,
+          "colorEntropyBits": 6.74,
+          "edgeDensity": 0.565,
+          "dominantColorShare": 0.029
+        }
+      },
+      "ochre": {
+        "release": {
+          "samples": 16000,
+          "p5": 24.5,
+          "p95": 179.8,
+          "contrast": 155.3,
+          "colorEntropyBits": 6.39,
+          "edgeDensity": 0.479,
+          "dominantColorShare": 0.048
+        }
+      },
+      "shelter": {
+        "release": {
+          "samples": 16000,
+          "p5": 50.1,
+          "p95": 228.2,
+          "contrast": 178.1,
+          "colorEntropyBits": 6.88,
+          "edgeDensity": 0.557,
+          "dominantColorShare": 0.031
+        },
+        "control": {
+          "samples": 16000,
+          "p5": 54,
+          "p95": 209.2,
+          "contrast": 155.2,
+          "colorEntropyBits": 6.52,
+          "edgeDensity": 0.56,
+          "dominantColorShare": 0.04
+        }
+      },
+      "divide": {
+        "release": {
+          "samples": 16000,
+          "p5": 61.1,
+          "p95": 183.7,
+          "contrast": 122.5,
+          "colorEntropyBits": 6.44,
+          "edgeDensity": 0.502,
+          "dominantColorShare": 0.047
+        }
+      },
+      "horizon": {
+        "release": {
+          "samples": 16000,
+          "p5": 67.1,
+          "p95": 186.3,
+          "contrast": 119.2,
+          "colorEntropyBits": 6.4,
+          "edgeDensity": 0.558,
+          "dominantColorShare": 0.052
+        }
+      },
+      "pass": {
+        "release": {
+          "samples": 16000,
+          "p5": 47,
+          "p95": 213,
+          "contrast": 166,
+          "colorEntropyBits": 6.63,
+          "edgeDensity": 0.508,
+          "dominantColorShare": 0.037
+        }
+      },
+      "moss": {
+        "release": {
+          "samples": 16000,
+          "p5": 30.6,
+          "p95": 182.8,
+          "contrast": 152.2,
+          "colorEntropyBits": 6.75,
+          "edgeDensity": 0.534,
+          "dominantColorShare": 0.034
+        }
+      }
+    }
+  }
+}

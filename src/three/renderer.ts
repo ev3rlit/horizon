@@ -1,13 +1,16 @@
+import { bladeLayer } from './vegetation-view'
 import { waterGrid } from './water-grid'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { texture } from 'three/tsl'
-import { clipping, originAxis, rasterSize } from '../engine/policy'
+import { texture, vec4 } from 'three/tsl'
+import { surfaceAt } from '../engine/rocks'
+import { clipping, groundNear, originAxis, rasterSize } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { reversedWaterProjection } from './oblique'
+import { terrainShadowLayer } from './terrain-ranges'
 import { contactMap } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
@@ -176,28 +179,38 @@ export class ThreeRenderer implements Renderer {
       eye = new T.Vector3(),
       targetPoint = new T.Vector3(),
       cell = new T.Vector3()
+    camera.name = 'landscape'
     const light = new T.DirectionalLight()
+    light.shadow.camera.name = 'mountain-shadow'
+    if (world.terrain.elevation?.alpine) camera.layers.enable(bladeLayer)
     scene.add(light, light.target)
     light.castShadow = world.render.passes?.shadows !== false
-    light.shadow.mapSize.set(2048, 2048)
+    // Cover the opposite side of a surveyed valley. Doubling both the
+    // span and resolution preserves the original shadow texel footprint.
+    const mountain = !!world.terrain.elevation?.alpine
+    const halfSpan = mountain ? 8400 : 4200
+    light.shadow.mapSize.setScalar(mountain ? 4096 : 2048)
     Object.assign(light.shadow.camera, {
-      left: -4200,
-      right: 4200,
-      top: 4200,
-      bottom: -4200,
+      left: -halfSpan,
+      right: halfSpan,
+      top: halfSpan,
+      bottom: -halfSpan,
       near: 10,
       far: 32000,
     })
     light.shadow.camera.updateProjectionMatrix()
-    light.shadow.bias = -0.00015
+    light.shadow.bias = mountain ? -0.000085 : -0.00015
     light.shadow.normalBias = 3
     light.shadow.autoUpdate = false
+    if (world.render.passes?.terrainCulling === true)
+      light.shadow.camera.layers.enable(terrainShadowLayer)
     const noise = new T.DataTexture(data.noise, 512, 512)
     noise.wrapS = noise.wrapT = T.RepeatWrapping
     noise.magFilter = T.LinearFilter
     noise.minFilter = T.LinearMipmapLinearFilter
     noise.generateMipmaps = true
     noise.needsUpdate = true
+    let drawingTerrain = data.terrain
     let identity = sceneKey(world)
     const materialIdentity = materialKey(world)
     const factory = this.candidate ?? this.lastGood
@@ -207,10 +220,27 @@ export class ThreeRenderer implements Renderer {
         ? contactMap()
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
+    const passes = world.render.passes
+    const casters = passes?.grassBlades !== false || passes?.turfRelief !== false
+    const tuft =
+      world.terrain.elevation?.alpine?.turfDepth !== undefined &&
+      casters &&
+      light.castShadow &&
+      passes?.turfShadows !== false
+        ? contactMap(true)
+        : undefined
+    if (tuft) scene.add(tuft.light, tuft.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
     try {
-      materials = factory(world, noise, light, contact?.light)
+      materials = factory(
+        world,
+        noise,
+        light,
+        contact?.light,
+        tuft?.light,
+        this.device.compute ? this.gpu : undefined,
+      )
       materials.setContacts?.(data)
       const drain = this.drainSoftwareQueue
       const beforeTerrain: T.Mesh['onBeforeRender'] | undefined = drain
@@ -223,6 +253,7 @@ export class ThreeRenderer implements Renderer {
     } catch (e) {
       light.dispose()
       contact?.light.dispose()
+      tuft?.light.dispose()
       noise.dispose()
       throw e
     }
@@ -230,9 +261,9 @@ export class ThreeRenderer implements Renderer {
     dome.renderOrder = 10
     scene.add(dome)
     let water: T.Mesh | undefined
-    const terrainWater = world.terrain.profile === 'tundra'
+    const surveyed = !!world.terrain.elevation
     if (world.water) {
-      const surface = terrainWater
+      const surface = surveyed
         ? waterGrid(data.terrain, world.water.level)
         : new T.PlaneGeometry(32000, 32000)
       water = new T.Mesh(surface, materials.water())
@@ -242,6 +273,9 @@ export class ThreeRenderer implements Renderer {
       scene.add(water)
       if (materials.mirror) {
         water.add(materials.mirror.target)
+        const reflected = materials.mirror.reflector.getVirtualCamera(camera)
+        reflected.name = 'reflection'
+        if (world.render.passes?.grassReflection === false) reflected.layers.disable(bladeLayer)
         if (this.gpu.reversedDepthBuffer) {
           const reflector = materials.mirror.reflector
           const project = reversedWaterProjection(camera, world.water.level)
@@ -258,7 +292,14 @@ export class ThreeRenderer implements Renderer {
     const hdr = texture(target.texture)
     const glow = bloom(hdr, 0.2, 0.5, 0.96)
     glow.updateBeforeType = 'render'
-    const pipeline = new T.RenderPipeline(this.gpu, hdr.add(glow))
+    // Alpha-to-coverage stores coverage in the HDR alpha channel. It is
+    // consumed by MSAA, and must never become window or export opacity.
+    const opaque = !!world.terrain.elevation?.alpine
+    const pipeline = new T.RenderPipeline(
+      this.gpu,
+      opaque ? vec4(hdr.rgb.add(glow.rgb), 1) : hdr.add(glow),
+    )
+    const resolve = opaque ? new T.RenderPipeline(this.gpu, vec4(hdr.rgb, 1)) : undefined
     const direction = new T.Vector3()
     let ready = materials.ready
     if (import.meta.hot && this.lastGood !== factory) {
@@ -272,10 +313,11 @@ export class ThreeRenderer implements Renderer {
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         const edit = parts.install(updated)
+        drawingTerrain = updated.terrain
         const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants
         if (contactChange) materials.setContacts?.(updated)
         const oldSurface =
-          water && next.water && terrainWater && data.terrain !== updated.terrain
+          water && next.water && surveyed && data.terrain !== updated.terrain
             ? water.geometry
             : undefined
         if (oldSurface && water && next.water) {
@@ -306,6 +348,7 @@ export class ThreeRenderer implements Renderer {
               water.visible = !!water.geometry.getAttribute('position').count
             }
             edit.rollback()
+            drawingTerrain = data.terrain
             if (contactChange) materials.setContacts?.(data)
             if (data.noise !== updated.noise) replaceNoise(data)
             invalidate()
@@ -323,6 +366,18 @@ export class ThreeRenderer implements Renderer {
         }
         camera.aspect = this.width / this.height
         camera.fov = pose.fov
+        const [x, y, z] = pose.eye
+        camera.near = clipping.near
+        if (surveyed && Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
+          const floor = Math.max(surfaceAt(drawingTerrain, x, z), world.water?.level ?? -Infinity)
+          camera.near = groundNear(y - floor, camera.fov, camera.aspect)
+          if (mountain) {
+            // Low photographic positions may be just above a raised
+            // cushion. Leave room for blades that lean towards the lens.
+            const top = frame.turfDepth * 1.28 + frame.grassHeight * 1.36
+            camera.near = Math.min(camera.near, Math.max(0.034, (y - floor - top) * 0.184))
+          }
+        }
         camera.updateProjectionMatrix()
         eye.set(...pose.eye)
         cell.set(originAxis(eye.x), originAxis(eye.y), originAxis(eye.z))
@@ -334,8 +389,9 @@ export class ThreeRenderer implements Renderer {
             water.position.set(-origin.x, world.water.level - origin.y, -origin.z)
         }
         camera.position.copy(eye).sub(origin)
-        parts.vegetation(camera, this.gpu.domElement.height)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
+        materials.update(frame, origin)
+        parts.visibility(camera, this.gpu.domElement.height, frame)
         dome.position.copy(camera.position)
         const changed =
           direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]
@@ -346,9 +402,9 @@ export class ThreeRenderer implements Renderer {
           light.shadow.needsUpdate = true
         }
         contact?.align(eye, direction, changed || moved, origin)
-        materials.update(frame, origin)
+        tuft?.align(eye, direction, true, origin)
         this.gpu.toneMappingExposure = render.exposure
-        if (render.bloom > 0) {
+        if (render.bloom > 0 || resolve) {
           this.gpu.getDrawingBufferSize(size)
           target.setSize(size.x, size.y)
           const previous = this.gpu.getRenderTarget()
@@ -359,12 +415,14 @@ export class ThreeRenderer implements Renderer {
             this.gpu.setRenderTarget(previous)
           }
           glow.strength.value = render.bloom
-          pipeline.render()
+          if (render.bloom > 0) pipeline.render()
+          else resolve!.render()
         } else this.gpu.render(scene, camera)
         this.lastGood = factory
         this.submitMs = performance.now() - start
       },
       dispose() {
+        resolve?.dispose()
         pipeline.dispose()
         glow.dispose()
         target.dispose()
@@ -381,6 +439,7 @@ export class ThreeRenderer implements Renderer {
         materials.dispose()
         light.dispose()
         contact?.light.dispose()
+        tuft?.light.dispose()
         noise.dispose()
         scene.clear()
       },

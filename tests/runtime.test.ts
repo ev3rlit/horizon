@@ -628,3 +628,55 @@ test('Ground following uses the committed bed, follows water, reprojects after e
   assert.equal(engine.placeCamera(0, 0), false)
   assert.equal(engine.setTerrainFollow(true), false)
 })
+
+test('Alpine stone-only edits replace the walking envelope atomically without changing the survey', async () => {
+  const terrain = {
+    positions: new Float32Array([
+      -16000, 0, -16000, 16000, 0, -16000, -16000, 0, 16000, 16000, 0, 16000,
+    ]),
+    indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
+  }
+  const world = JSON.parse(readFileSync('worlds/07-jungfrau.json', 'utf8'))
+  let top = 4
+  const { engine, frames } = setup(async () => ({
+    ...empty,
+    terrain,
+    rocks: [
+      {
+        id: 'test',
+        center: [3, top - 1, 7],
+        scale: [3, 2, 4],
+        tilt: 0,
+        yaw: 0,
+      },
+    ],
+  }))
+  await engine.load(JSON.stringify(world))
+  engine.placeCamera(3, 7)
+  const before = engine.terrain!
+  const eye = (y: number) => assert.ok(Math.abs(engine.manual!.eye[1] - y) < 1e-7)
+  eye(4 - 0.34 + 1.7)
+  assert.equal(before.bed(3, 7), 0)
+  assert.equal(before.floor(3, 7), 0)
+  assert.equal(before.walking(3, 7), 4 - 0.34)
+  top = 6
+  await engine.load(JSON.stringify(world), true)
+  const after = engine.terrain!
+  assert.notEqual(before, after)
+  assert.equal(before.walking(3, 7), 4 - 0.34)
+  assert.equal(after.walking(3, 7), 6 - 0.34)
+  assert.equal(after.floor(3, 7), 0)
+  eye(6 - 0.34 + 1.7)
+  assert.deepEqual(frames.at(-1)!.pose.eye, engine.manual!.eye)
+  top = 12
+  world.name = 'Fail'
+  await assert.rejects(engine.load(JSON.stringify(world), true), /draw error/)
+  assert.equal(engine.terrain, after)
+  eye(6 - 0.34 + 1.7)
+  engine.setTerrainFollow(false)
+  engine.setTerrainFollow(true, 2.3)
+  eye(6 - 0.34 + 2.3)
+  engine.placeCamera(250, -300)
+  eye(1.7)
+  await engine.dispose()
+})

@@ -32,7 +32,7 @@ try {
     `
     import assert from 'node:assert/strict'
     import { readFile } from 'node:fs/promises'
-    import { Runtime } from 'astra-engine/core'
+    import { Runtime, analysisRegion, sampleTerrainGrid, analyzeTerrain } from 'astra-engine/core'
     import { compileExample } from './node_modules/astra-engine/examples/compile.mjs'
     const path = import.meta.resolve('astra-engine/worlds/03-krossa.json')
     const source = await readFile(new URL(path),'utf8')
@@ -46,6 +46,11 @@ try {
     assert.equal(frames.length,1)
     assert.equal(frames[0].t,20)
     assert.deepEqual(frames[0].pose,engine.manual.pose())
+    const grid = sampleTerrainGrid(engine.terrain.bed,analysisRegion(0,0,100),16)
+    const fields = analyzeTerrain(grid,90)
+    assert.equal(fields.slope.length,256)
+    assert.equal(fields.accumulation.reduce((sum,count,i) =>
+      fields.downstream[i] < 0 ? sum+count : sum,0),256)
     await engine.dispose()
   `,
   )
@@ -55,7 +60,7 @@ try {
   assert.match(output, /294912 3351/)
   const relief = guide.split('```js\n')[2].split('```')[0]
   await writeFile(join(root, 'relief.mjs'), relief)
-  assert.match(run('relief.mjs'), /Landmannalaugar 721 3\.920/)
+  assert.match(run('relief.mjs'), /Landmannalaugar 721 5\.679/)
   const line = guide.split('```js\n')[3].split('```')[0]
   await writeFile(join(root, 'line.mjs'), line)
   assert.deepEqual(JSON.parse(run('line.mjs')).terrain.elevation.detailLine, {
@@ -72,6 +77,9 @@ try {
   assert.match(both, /Krossá Highlands/)
   assert.match(both, /Stokksnes/)
   assert.match(both, /Landmannalaugar/)
+  assert.match(both, /Namib Sand Sea/)
+  assert.match(both, /Jungfrau/)
+  assert.match(both, /Romsdalen/)
   const sky = run('node_modules/astra-engine/examples/cloud-light.mjs')
   assert.match(sky, /Krossá Highlands/)
   assert.match(sky, /0\.815.*0\.993.*0\.703/)
@@ -103,6 +111,11 @@ try {
     assert.ok(rocks > 0 && path.minimum.meters > 3)
     assert.equal(path.submerged, null)
   }
+  const desert = check('node_modules/astra-engine/worlds/06-namib.json', '--frame=360', '--json')
+  assert.equal(desert.status, 0, desert.stderr)
+  const namib = JSON.parse(desert.stdout)
+  assert.ok(namib.plants > 0 && namib.path.minimum.meters >= 3)
+  assert.equal(namib.path.submerged, null)
   const range = check(boreal, '--frame=900000')
   assert.equal(range.status, 1)
   assert.match(range.stderr, /프레임 번호/)

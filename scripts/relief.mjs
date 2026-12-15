@@ -12,6 +12,30 @@ const selected = argv.filter((value) => value !== '--surround')
 assert.ok(selected.length <= 1, 'node scripts/relief.mjs [id] [--surround]')
 // Single tiles or a mosaic of adjacent squares with the same sampling.
 const tiles = {
+  romsdalen: {
+    latitude: 62.477,
+    longitude: 7.757,
+    files: [
+      ['N62_00_E006_00', '8d7902f7a6d070e5ca41e58e6bdbb7a6415883e6992cce017e3257e7661d15d2'],
+      ['N62_00_E007_00', 'b38ade86ae00078b2316ab0712782f86331a96d5ca134689983def7fd9187340'],
+      ['N62_00_E008_00', '3eec7251c411455bd476d29601b737fa97357e2bad6f9c9f403f615576029af9'],
+    ],
+  },
+  jungfrau: {
+    latitude: 46.57,
+    longitude: 7.95,
+    files: [
+      ['N46_00_E007_00', '426e3d1492d94e4f23d444843f852ff5be675da5c4c14e661b5642006864047d'],
+      ['N46_00_E008_00', '47769664394ee1ff3b51f5c1b43a3441d7f7bce8d086d0ed2f3a892b895fae3e'],
+    ],
+  },
+  namib: {
+    // Both footprints fit inside the single 1° tile. The Tsauchab
+    // crosses the south of the patch, with aeolian ridges to its north.
+    latitude: -24.62,
+    longitude: 15.405,
+    files: [['S25_00_E015_00', '26f801a166a8f2113208370a0f29d15b308bb842ef7b0822ca7b23ef56a87611']],
+  },
   krossa: {
     latitude: 63.68,
     longitude: -19.5,
@@ -51,7 +75,10 @@ if (selected.length) assert.ok(Object.hasOwn(tiles, selected[0]), '표고 자료
 for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {
   if (selected.length && selected[0] !== site) continue
   const id = site + (wide ? '-surround' : '')
-  const sources = wide && site !== 'stokksnes' ? [...west, ...tiles.landmannalaugar.files] : files
+  const sources =
+    wide && (site === 'krossa' || site === 'landmannalaugar')
+      ? [...west, ...tiles.landmannalaugar.files]
+      : files
   const paths = []
   for (const [key, expected] of sources) {
     const source = 'Copernicus_DSM_COG_10_' + key + '_DEM'
@@ -96,6 +123,10 @@ for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {
     input,
     root + '/' + id + '.tif',
   )
+  if (!wide && (site === 'jungfrau' || site === 'romsdalen')) {
+    run('python3', 'scripts/alpine-relief.py', site)
+    continue
+  }
   run(
     'gdal_translate',
     '-q',

@@ -21,6 +21,7 @@ import {
   texture3D,
   vec3,
 } from 'three/tsl'
+import { cloudCells } from './cloud-cells'
 import { hash } from '../engine/terrain'
 import { mistPath } from './mist'
 import { defaultCloudBase, mix as lerp } from '../engine/time'
@@ -85,9 +86,12 @@ export function cloudShape() {
   return Uint8Array.from(density, (d) => Math.round(255 * Math.max(0, Math.min(1, 0.5 + d * 1.25))))
 }
 
-function cloudVolume() {
-  const tex = new T.Data3DTexture((tile ??= cloudShape()), side, side, side)
-  tex.format = T.RedFormat
+let billows: Uint8Array<ArrayBuffer> | undefined
+function cloudVolume(alpine: boolean) {
+  const base = (tile ??= cloudShape())
+  const data = alpine ? (billows ??= cloudCells(base, side)) : base
+  const tex = new T.Data3DTexture(data, side, side, side)
+  tex.format = alpine ? T.RGBAFormat : T.RedFormat
   tex.wrapS = tex.wrapT = tex.wrapR = T.RepeatWrapping
   tex.minFilter = tex.magFilter = T.LinearFilter
   tex.unpackAlignment = 1
@@ -109,7 +113,8 @@ export function highlandWeather(
   haze: Scalar,
   origin: V3,
 ) {
-  const volume = cloudVolume()
+  const alpine = !!world.terrain.elevation?.alpine
+  const volume = cloudVolume(alpine)
   const layerSetting = uniform(new T.Vector3())
   const solar = color(world.environment.sun),
     sky = color(world.environment.zenith),
@@ -117,23 +122,58 @@ export function highlandWeather(
   // Evaluate density, light, mirror and main rays in one translated
   // coordinate system. Moving the deck never moves the valley mist.
   const bandBase = defaultCloudBase,
-    bandTop = bandBase + 840
+    bandTop = bandBase + (alpine ? 1180 : 840)
   const lift = uniform(0)
   const offset = vec3(0, lift, 0)
   const cloudEye = eye.sub(offset)
-  const extinction = 0.0063
+  const extinction = alpine ? 0.0076 : 0.0063
   const shape = (uv: V3) => texture3D(volume, uv).level(float(0)).r
   const drift = vec3(wind.x, 0, wind.y)
   const weather = (xz: V2, lod: Scalar = float(0)) => {
-    const uv = xz.add(wind).mul(0.000093)
+    const front = xz.add(wind)
+    const uv = alpine
+      ? vec2(front.x.add(front.y.mul(0.28)), front.y.sub(front.x.mul(0.29)).mul(1.44)).mul(0.000048)
+      : front.mul(0.000093)
     return texture(noise, uv)
       .level(lod)
       .r.mul(0.76)
       .add(texture(noise, uv.mul(3.43)).level(lod.add(0.9)).r.mul(0.24))
   }
   const populated = smoothstep(0, 0.12, clouds)
-  const threshold = float(0.92).sub(clouds.mul(0.51))
+  const threshold = alpine ? float(0.893).sub(clouds.mul(0.49)) : float(0.92).sub(clouds.mul(0.51))
+  function cloudBank(q: V3, step: Scalar) {
+    // Streaks at the top travel faster than the compact liquid base. Carve
+    // the silhouette with the fine field only while it is still resolved.
+    const h = q.y.sub(bandBase).div(bandTop - bandBase)
+    const s = q.add(drift.mul(h.mul(0.22).add(0.85)))
+    const uv = vec3(s.x.add(s.z.mul(0.37)).add(s.y.mul(0.63)), s.y, s.z.sub(s.x.mul(0.17))).mul(
+      vec3(0.000136, 0.000245, 0.00017),
+    )
+    const broad = texture3D(volume, uv).level(float(0))
+    const fineUv = uv.zxy.mul(4.67).add(broad.rgb.mul(0.228))
+    const fine = texture3D(volume, fineUv).level(float(0))
+    const curl = smoothstep(67, 347, step).oneMinus()
+    const lod = step.mul(0.019).max(1).log2()
+    const humidity = weather(q.xz, lod)
+    const tower = humidity.mul(0.86).add(broad.g.mul(0.39)).sub(0.12).clamp(0.15, 0.95)
+    const floor = h.add(broad.r.sub(0.5).mul(0.24))
+    const profile = smoothstep(-0.025, 0.124, floor).mul(
+      smoothstep(tower.mul(0.53), tower.add(0.134), h).oneMinus(),
+    )
+    const lobes = broad.g.mul(0.53).add(broad.b.mul(0.29)).add(broad.a.mul(0.18))
+    const erosion = fine.g.mul(0.37).add(fine.b.mul(0.22)).add(fine.a.mul(0.11)).add(fine.r.mul(0.3))
+    const shape = humidity
+      .sub(0.5)
+      .mul(1.53)
+      .add(broad.r.sub(0.5).mul(0.49))
+      .add(lobes.sub(0.48).mul(0.32))
+      .add(erosion.sub(0.51).mul(curl).mul(0.55))
+    const edge = shape.add(0.51).sub(profile.oneMinus().mul(0.47))
+    const rho = smoothstep(threshold.sub(0.057), threshold.add(0.119), edge)
+    return rho.mul(profile).mul(populated)
+  }
   function densityAt(q: V3, step: Scalar) {
+    if (alpine) return cloudBank(q, step)
     const advected = q.add(drift)
     const uv = vec3(advected.x.add(q.y.mul(0.59)), q.y, advected.z.sub(advected.x.mul(0.33))).mul(
       vec3(0.000247, 0.000398, 0.000308),
@@ -155,7 +195,9 @@ export function highlandWeather(
   }
   function sunlight(point: V3) {
     const q = point.sub(offset)
-    const t = float(1350).sub(q.y).div(sun.y.max(0.12))
+    const t = float(alpine ? 1250 : 1350)
+      .sub(q.y)
+      .div(sun.y.max(0.12))
     const d = weather(q.xz.add(sun.xz.mul(t)))
       .sub(0.49)
       .mul(1.39)
@@ -172,31 +214,104 @@ export function highlandWeather(
   const twilight = (forward: Scalar) => horizon.mul(0.83).add(solar.mul(forward.mul(0.7)))
   const forward = phase(mu)
   const horizonLight = twilight(forward)
+  // Long views through a glacial trough magnify banding from four taps at
+  // fixed fractions of vertical mass. Anchor the integration to the eye and
+  // let the cloud base rise and fall in the prevailing wind instead.
+  function valleyMist(base: V3, length: Scalar, end: V3) {
+    return Fn(() => {
+      const result = base.toVar()
+      const centre = layerSetting.x,
+        half = layerSetting.y
+      const low = centre.sub(half.mul(1.48)),
+        high = centre.add(half.mul(1.48))
+      const valid = eye.y
+        .max(end.y)
+        .greaterThan(low)
+        .and(eye.y.min(end.y).lessThan(high))
+        .and(layerSetting.z.greaterThan(0))
+      If(world.render.passes?.mistCulling === false ? float(1).greaterThan(0) : valid, () => {
+        const sum = float(0).toVar(),
+          lit = float(0).toVar()
+        const span = length.min(14600)
+        const count = 18
+        Loop(count, ({ i }) => {
+          const u = float(i).add(0.5).div(count)
+          const q = eye.add(ray.mul(span.mul(u)))
+          const h = q.y.sub(centre).div(half)
+          If(h.abs().lessThan(1.48), () => {
+            const windSpace = q.add(drift.mul(0.56))
+            const regional = weather(q.xz.mul(0.71))
+            const mass = shape(windSpace.mul(vec3(0.00022, 0.00074, 0.00022)))
+            const fine = shape(windSpace.zxy.mul(vec3(0.00081, 0.00078, 0.00154)))
+            const humidity = regional.mul(0.37).add(mass.mul(0.475)).add(fine.mul(0.155))
+            const bias = regional.sub(0.5).mul(0.96).add(mass.sub(0.5).mul(0.55)).clamp(-0.48, 0.48)
+            const profile = smoothstep(0.065, 1, h.sub(bias).abs()).oneMinus()
+            const rho = smoothstep(0.348, 0.724, humidity).mul(0.91).add(0.09).mul(profile)
+            const weight = rho.mul(smoothstep(10200, 14600, u.mul(span)).oneMinus())
+            sum.addAssign(weight)
+            lit.addAssign(weight.mul(sunlight(q)))
+          })
+        })
+        const light = lit.div(sum.max(0.0001))
+        const tau = sum
+          .mul(span)
+          .mul(layerSetting.z)
+          .mul(0.00058 / count)
+        const glow = mix(sky.mul(0.53).add(horizon.mul(0.45)), horizonLight.mul(1.13), light)
+        result.assign(mix(glow, result, exp(tau.negate())))
+      })
+      return result
+    })()
+  }
   function lowMist(base: V3, length: Scalar, end: V3) {
+    if (alpine) return valleyMist(base, length, end)
     const startY = eye.y.sub(layerSetting.x).div(layerSetting.y)
     const endY = end.y.sub(layerSetting.x).div(layerSetting.y)
     const path = mistPath(startY, endY)
     const mass = path.weight.mul(length)
-    // As the distance between taps grows, fade the small clumps toward a
-    // shared mean. The horizontal envelope should not shimmer on the horizon.
-    const coarse = smoothstep(1100, 4800, mass)
-    let sum: Scalar = float(0),
-      lit: Scalar = float(0)
-    for (const t of [0.125, 0.375, 0.625, 0.875]) {
-      const q = mix(eye, end, path.sample(t))
-      const uv = q.add(drift.mul(0.39)).mul(vec3(0.000234, 0.00125, 0.000234))
-      const humidity = shape(uv)
-        .mul(0.65)
-        .add(shape(uv.zxy.mul(3.87)).mul(0.2))
-        .add(weather(q.xz.mul(0.59)).mul(0.15))
-      const density = mix(smoothstep(0.401, 0.699, humidity), float(0.314), coarse)
-      sum = sum.add(density)
-      lit = lit.add(density.mul(sunlight(q)))
+    function transmit(incident: V3, sum: Scalar, sunlightRatio: Scalar) {
+      const tau = mass.mul(sum).mul(layerSetting.z).mul(0.00025)
+      const cloud = mix(sky.mul(0.62).add(horizon.mul(0.34)), horizonLight.mul(1.29), sunlightRatio)
+      return mix(cloud, incident, exp(tau.negate()))
     }
-    const sunlightRatio = mix(lit.div(sum.max(0.001)), float(0.48), coarse)
-    const tau = mass.mul(sum).mul(layerSetting.z).mul(0.00025)
-    const cloud = mix(sky.mul(0.62).add(horizon.mul(0.34)), horizonLight.mul(1.29), sunlightRatio)
-    return mix(cloud, base, exp(tau.negate()))
+    function scatter(incident: V3) {
+      // As the distance between taps grows, fade the small clumps toward a
+      // shared mean. The horizontal envelope should not shimmer on the horizon.
+      const coarse = smoothstep(1100, 4800, mass)
+      let sum: Scalar = float(0),
+        lit: Scalar = float(0)
+      for (const t of [0.125, 0.375, 0.625, 0.875]) {
+        const q = mix(eye, end, path.sample(t))
+        const uv = q.add(drift.mul(0.39)).mul(vec3(0.000234, 0.00125, 0.000234))
+        const humidity = shape(uv)
+          .mul(0.65)
+          .add(shape(uv.zxy.mul(3.87)).mul(0.2))
+          .add(weather(q.xz.mul(0.59)).mul(0.15))
+        const density = mix(smoothstep(0.401, 0.699, humidity), float(0.314), coarse)
+        sum = sum.add(density)
+        lit = lit.add(density.mul(sunlight(q)))
+      }
+      const sunlightRatio = mix(lit.div(sum.max(0.001)), float(0.48), coarse)
+      return transmit(incident, sum, sunlightRatio)
+    }
+
+    // The integrated triangular density is exactly zero for a ray wholly
+    // outside the layer. Keep surface derivatives and cloud marching outside
+    // this branch. All four humidity taps use explicit texture levels.
+    if (world.render.passes?.mistCulling === false) return scatter(base)
+    return Fn(() => {
+      const pixel = base.toVar()
+      If(mass.greaterThan(0).and(layerSetting.z.greaterThan(0)), () => {
+        // At the coarse endpoint all four densities and the light ratio
+        // have converged exactly. No texture samples remain necessary.
+        If(mass.greaterThanEqual(4800), () => {
+          pixel.assign(transmit(pixel, float(0.314 * 4), float(0.48)))
+        }).Else(() => {
+          pixel.assign(scatter(pixel))
+        })
+      })
+      return pixel
+    })()
   }
   // Restrict front-to-back integration to the segment actually traversed by
   // this ray, even for the mirrored camera and views from above the clouds.
@@ -222,38 +337,60 @@ export function highlandWeather(
         : segment.div(10).min(108).max(segment.div(maxSteps))
       // Transition over half a mean free path in full-density cloud.
       const local = smoothstep(bandBase - 0.5 / extinction, bandBase, eye.y).toVar()
+      // The 40-sample spacing defines the cloud texture's bandwidth.
+      // Keep that footprint unchanged while refining long slant paths
+      // under a dense deck. Ease back to the original sampling near or
+      // inside a cloud, where the exponential distribution dominates.
+      const adaptiveSky = skyPass
+      const stride = adaptiveSky
+        ? mix(
+            linear,
+            linear.min(92).max(segment.div(72)),
+            smoothstep(0.23, 0.85, clouds).mul(local.oneMinus()),
+          )
+        : linear
       const scale = 140
       // First interval ~24.4 m at 32 taps. All 32 span 24 km.
       const rate = Math.log1p(24000 / scale) / maxSteps
       const growth = Math.expm1(rate)
       const shift = skyPass ? skyOffset() : float(0.5)
       If(end.greaterThan(start), () => {
-        Loop(maxSteps, ({ i }) => {
+        Loop(adaptiveSky ? 72 : maxSteps, ({ i }) => {
           const radius = exp(float(i).mul(rate)).mul(scale).toVar()
-          const begin = start.add(mix(linear.mul(float(i)), radius.sub(scale), local))
+          const begin = start.add(mix(stride.mul(float(i)), radius.sub(scale), local))
           If(begin.greaterThanEqual(end), () => {
             Break()
           })
-          const ds = mix(linear, radius.mul(growth), local)
+          const ds = mix(stride, radius.mul(growth), local)
           const clipped = end.sub(begin).min(ds).max(0)
-          const step = skyPass ? local.equal(0).select(ds, clipped) : clipped
+          const step = clipped
           const d = begin.add(step.mul(shift))
           const q = eye.add(ray.mul(d))
           // The footprint controls noise LOD, not optical thickness.
           // A quarter interval retained cloud edges against the fine
           // reference while keeping thin horizontal bands in check.
-          const footprint = ds.mul(local.mul(-0.75).add(1))
+          const band = adaptiveSky ? mix(linear, radius.mul(growth), local) : ds
+          const footprint = band.mul(local.mul(-0.75).add(1))
           const rho = densityAt(q, footprint).toVar()
           If(rho.greaterThan(0.002), () => {
             const height = q.y.sub(bandBase).div(bandTop - bandBase)
-            const block = densityAt(q.add(sun.mul(165)), footprint)
-              .mul(0.57)
-              .add(densityAt(q.add(sun.mul(465)), footprint).mul(0.43))
-            const lit = exp(block.mul(-5.1).sub(rho.mul(0.61)))
+            const block = alpine
+              ? densityAt(q.add(sun.mul(72)), footprint)
+                  .mul(0.27)
+                  .add(densityAt(q.add(sun.mul(198)), footprint).mul(0.34))
+                  .add(densityAt(q.add(sun.mul(540)), footprint).mul(0.39))
+              : densityAt(q.add(sun.mul(165)), footprint)
+                  .mul(0.57)
+                  .add(densityAt(q.add(sun.mul(465)), footprint).mul(0.43))
+            const lit = exp(block.mul(alpine ? -5.63 : -5.1).sub(rho.mul(alpine ? 0.43 : 0.61)))
             const ambient = sky
               .mul(height.mul(0.65).add(0.18))
               .add(horizon.mul(height.mul(0.137).add(0.019)))
-            const direct = solar.mul(lit).mul(forward.mul(1.6).add(0.93))
+            const direct = alpine
+              ? solar
+                  .mul(lit.mul(1.625).add(exp(block.mul(-1.96)).mul(0.28)))
+                  .mul(forward.mul(1.57).add(0.97))
+              : solar.mul(lit).mul(forward.mul(1.6).add(0.93))
             const light = mix(horizonLight, ambient.add(direct), exp(d.mul(-0.000042)))
             const tr = exp(rho.mul(step).mul(-extinction)).toVar()
             radiance.addAssign(through.mul(tr.oneMinus()).mul(light))
@@ -289,6 +426,7 @@ export function highlandWeather(
       let target = this.targets.get(view)
       if (!target) {
         target = this.targets.size ? this.renderTarget!.clone() : this.renderTarget!
+        target.texture.name = view.name === 'reflection' ? 'reflection-sky' : 'sky'
         this.targets.set(view, target)
       }
       this.renderTarget = target
@@ -301,9 +439,16 @@ export function highlandWeather(
         .negate()
         .addScaledVector(u.value, projection[8])
         .addScaledVector(v.value, projection[9])
-      const full = frame.renderer!.getDrawingBufferSize(this.raster)
-      const width = Math.max(1, Math.ceil(full.x * 0.34))
-      const height = Math.max(1, Math.ceil(full.y * 0.34))
+      // A reflection has its own raster. Matching the sky to the parent
+      // target avoids running a second full sky march for a half-size mirror.
+      const parent =
+        alpine && world.render.passes?.mirrorSkyFit !== false ? frame.renderer!.getRenderTarget() : null
+      const full = parent
+        ? this.raster.set(parent.width, parent.height)
+        : frame.renderer!.getDrawingBufferSize(this.raster)
+      const ratio = alpine ? 0.51 : 0.34
+      const width = Math.max(1, Math.ceil(full.x * ratio))
+      const height = Math.max(1, Math.ceil(full.y * ratio))
       if (width !== target.width || height !== target.height) this.setSize(width, height)
       texel.value.set(1 / width, 1 / height)
       return super.updateBefore(frame)
@@ -340,7 +485,27 @@ export function highlandWeather(
       .add(buffer.sample(screenUV.sub(dv)))
       .mul(0.25)
     const clear = gradient.add(solar.mul(forward.add(disk)))
-    const cumulus = blurred.rgb.add(clear.mul(blurred.a))
+    let daylight = clear
+    if (alpine) {
+      // High, wind-sheared veil visible through breaks in the lower layer.
+      const high = eye.xz
+        .add(wind.mul(1.37))
+        .add(ray.xz.mul(float(8140).sub(eye.y).max(180).div(elevation.add(0.054))))
+      const veilUv = vec2(high.x.add(high.y.mul(0.87)), high.y.sub(high.x.mul(0.61)).mul(2.39)).mul(
+        0.000026,
+      )
+      const warp = texture(noise, veilUv.mul(0.45)).r
+      const brush = texture(noise, veilUv.add(warp.mul(0.24)))
+        .r.mul(0.55)
+        .add(texture(noise, veilUv.mul(2.41).add(warp.mul(0.6))).r.mul(0.31))
+        .add(texture(noise, veilUv.mul(5.97).add(warp.mul(0.81))).r.mul(0.14))
+      const veil = smoothstep(0.37, 0.74, brush)
+        .mul(0.146)
+        .mul(populated)
+        .mul(smoothstep(0.012, 0.13, elevation))
+      daylight = mix(clear, horizon.mul(1.79).add(solar.mul(forward)), veil)
+    }
+    const cumulus = blurred.rgb.add(daylight.mul(blurred.a))
     const altitude = float(bandBase + 128)
       .sub(cloudEye.y)
       .max(50)

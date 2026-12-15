@@ -1,0 +1,114 @@
+{
+  "observations": [
+    {
+      "name": "04-stokksnes",
+      "scale": "125 m",
+      "info": "X 1210 · Z 907 · 지면 0.7 m",
+      "fields": {
+        "slope": {
+          "value": "1.1°",
+          "hash": "4913ccc450990d2a2ebf97bfedc45614826b7ba1431361d2a8b736917d4bf4a7"
+        },
+        "aspect": {
+          "value": "293°",
+          "hash": "1f91029067c1b99624f8a0409225501d95493341eec6316de1c25d26065f6311"
+        },
+        "laplacian": {
+          "value": "0.126 m⁻¹",
+          "hash": "c777041c0f140e4cf3fbe25c799d666382778f1ad3fb89379f02703544b1c85b"
+        },
+        "accumulation": {
+          "value": "73셀 · 7.7 m²",
+          "hash": "d301cdd44dfa860d82eacfbfdcacda7cebe3d6ac220eeeb38fefcb74858e4e09",
+          "path": 137
+        },
+        "exposure": {
+          "value": "0.015",
+          "hash": "6398dcf8bc57b0f85b849a72a69b4aaf5a737d886373381e5ba87d04bbfe0f6b"
+        }
+      },
+      "overlay": {
+        "width": 1392,
+        "height": 580,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.09724926433809
+      },
+      "baked": {
+        "heights": 0.6921806221951643,
+        "slope": 1.1371023117418175,
+        "laplacian": 0.12552380674971486,
+        "exposure": 0.014724956130311995,
+        "accumulation": 73,
+        "aspect": 293.03730830853743
+      }
+    },
+    {
+      "name": "05-landmannalaugar",
+      "scale": "8 km",
+      "info": "X 911 · Z -5 · 지면 408.9 m",
+      "fields": {
+        "slope": {
+          "value": "13.6°",
+          "hash": "cb7b3394996acb09da6ed1d830613d7c5cb4fc55effb7a1f89c4e23febd199cd"
+        },
+        "aspect": {
+          "value": "73°",
+          "hash": "fbb3b8f8b1c4f127ee935f77d2245b44305ae3fd429d1b052899999cff8e7695"
+        },
+        "laplacian": {
+          "value": "-0.00664 m⁻¹",
+          "hash": "9166ce976ce43861441c527bf9396e86331e2cf946a1942653cdea223eca3e14"
+        },
+        "accumulation": {
+          "value": "1셀 · 434.0 m²",
+          "hash": "81732222e3b9581e824ddadb3bed08b600eafb46345fde2f894d41282e3ef362",
+          "path": 53
+        },
+        "exposure": {
+          "value": "-0.068",
+          "hash": "069527befd98664c779dd2b45025d6ae3baf3afb8da91a6f61ffa9f55e2bd4c9"
+        }
+      },
+      "overlay": {
+        "width": 1392,
+        "height": 580,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 44.9651931054819
+      },
+      "baked": {
+        "heights": 406.24478320625775,
+        "slope": 13.561455710688946,
+        "laplacian": -0.006639531332986115,
+        "exposure": -0.0681315327687495,
+        "accumulation": 1,
+        "aspect": 73.10963607232777
+      }
+    }
+  ],
+  "edited": {
+    "change": {
+      "width": 1392,
+      "height": 580,
+      "mean": 0.12610318404016382,
+      "p99": 1,
+      "max": 106,
+      "sigma": 50.09724926433809
+    },
+    "plantsBefore": 21075,
+    "plantsAfter": 20769,
+    "patchBefore": 6170,
+    "patchAfter": 5864
+  },
+  "replay": {
+    "width": 1392,
+    "height": 580,
+    "mean": 0,
+    "p99": 0,
+    "max": 0,
+    "sigma": 50.189765939696926
+  }
+}

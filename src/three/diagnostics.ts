@@ -1,11 +1,20 @@
 import {
   WebGPUCoordinateSystem,
+  InspectorBase,
+  type RenderTarget,
   type WebGPURenderer,
   type Material,
   type Mesh,
   type Camera,
   type Scene,
 } from 'three/webgpu'
+
+interface TimestampPool {
+  dispose(): void
+  currentQueryIndex?: number
+  queryOffsets?: ReadonlyMap<string, number>
+  resolveBuffer?: GPUBuffer
+}
 
 // This is the only place that accesses Three r187's private backend fields.
 // Inspect the actual device. A second requestAdapter() could select another GPU.
@@ -23,7 +32,10 @@ interface BackendDetails {
     build(): void
   }
   trackTimestamp: boolean
-  readonly timestampQueryPool: { render: { dispose(): void } | null }
+  readonly timestampQueryPool: {
+    render: TimestampPool | null
+    compute: TimestampPool | null
+  }
   readonly hasTimestamp: boolean
 }
 const details = (gpu: WebGPURenderer) => gpu.backend as unknown as BackendDetails
@@ -100,10 +112,89 @@ export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
   }
 }
 
+// Some GPUs overlap vertex and fragment work for several passes. WebGPU
+// timestamps are absolute nanoseconds. Keep the subtraction in bigint and
+// report the interval covered by the frame, including gaps between passes.
+export function renderWindow(times: BigUint64Array) {
+  if (!times.length || times.length % 2) return null
+  let begin = times[0],
+    end = begin
+  for (let i = 0; i < times.length; i += 2) {
+    if (!times[i] || times[i + 1] < times[i]) return null
+    if (times[i] < begin) begin = times[i]
+    if (times[i + 1] > end) end = times[i + 1]
+  }
+  if (end === begin) return null
+  const ms = (t: bigint) => Number(t - begin) / 1e6
+  const spans = Array.from({ length: times.length / 2 }, (_, i) => [
+    ms(times[i * 2]),
+    ms(times[i * 2 + 1]),
+  ])
+  return { ms: ms(end), spans }
+}
+
+// TypeScript 7.0 ships the flag types but omits the WebGPU flag namespaces.
+declare const GPUBufferUsage: {
+  readonly COPY_DST: GPUBufferUsageFlags
+  readonly MAP_READ: GPUBufferUsageFlags
+}
+declare const GPUMapMode: { readonly READ: GPUMapModeFlags }
+
+// r187 has already resolved these endpoints to a COPY_SRC buffer. Reading
+// it once more avoids patching WebGPU prototypes or replacing Three's pool.
+// Only the occasional HUD sample pays this cost. Ordinary draws do not.
+// The two pools use the same device timebase. Combining their absolute
+// endpoints avoids dropping a growth dispatch or double-counting overlap.
+async function readWindow(device: GPUDevice, pools: { source?: GPUBuffer; count: number }[]) {
+  const size = pools.reduce((sum, p) => sum + 8 * p.count, 0)
+  if (!size || pools.some((p) => p.count && (!p.source || p.source.size < 8 * p.count))) return null
+  const buffer = device.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+  try {
+    const encoder = device.createCommandEncoder()
+    let offset = 0
+    for (const { source, count } of pools)
+      if (source && count) {
+        encoder.copyBufferToBuffer(source, 0, buffer, offset, count * 8)
+        offset += count * 8
+      }
+    device.queue.submit([encoder.finish()])
+    await buffer.mapAsync(GPUMapMode.READ)
+    return renderWindow(new BigUint64Array(buffer.getMappedRange()))
+  } finally {
+    buffer.destroy()
+  }
+}
+
+// Shadow maps and mirrors can start while a main pass is being prepared.
+// Join the inspector UID to the actual query offset, never the callback order.
+class PassNames extends InspectorBase {
+  private names = new Map<string, string>()
+  override beginRender(uid: string, scene: Scene, camera: Camera, target: RenderTarget | null) {
+    const name = target?.texture.name
+    const label = scene.name?.startsWith('Bloom [')
+      ? 'bloom'
+      : name === 'reflection-sky' || name === 'sky'
+        ? name
+        : camera.name || (target ? 'other' : 'resolve')
+    this.names.set(uid, label)
+  }
+  labels(pool: TimestampPool | null, count: number) {
+    const names = Array<string>(count / 2).fill('unidentified')
+    for (const [uid, offset] of pool?.queryOffsets ?? []) {
+      const label = this.names.get(uid)
+      if (label && offset >= 0 && offset < count) names[offset / 2] = label
+    }
+    return names
+  }
+}
+
 // Sample a single submission at a time. Resolve outside the regular frame loop.
 // More than one in-flight readback can cause the Three query pool to return stale results.
 export class GpuTimer {
   private busy = false
+  window: ReturnType<typeof renderWindow> = null
+  computePasses = 0
+  labels?: string[]
   constructor(
     private gpu: WebGPURenderer,
     readonly supported: boolean,
@@ -116,25 +207,63 @@ export class GpuTimer {
     if (supported && !backend.device)
       lost.addEventListener('abort', () => backend.timestampQueryPool.render?.dispose(), { once: true })
   }
-  async sample(draw: () => void) {
+  async sample(draw: () => void, identify = false) {
     this.lost.throwIfAborted()
     if (!this.supported || this.busy) {
       draw()
       return null
     }
     this.busy = true
+    this.window = null
+    this.computePasses = 0
+    this.labels = undefined
+    const sampledAt = performance.now()
     const backend = details(this.gpu)
     try {
       backend.trackTimestamp = true
-      let result
+      let result,
+        count = 0,
+        work = 0
       try {
-        draw()
-        result = this.gpu.resolveTimestampsAsync()
+        const previous = this.gpu.inspector
+        const names = identify && backend.device ? new PassNames() : undefined
+        if (names) this.gpu.inspector = names
+        try {
+          draw()
+        } finally {
+          if (names) this.gpu.inspector = previous
+        }
+        count = backend.timestampQueryPool.render?.currentQueryIndex ?? 0
+        work = backend.timestampQueryPool.compute?.currentQueryIndex ?? 0
+        if (names)
+          this.labels = [
+            ...Array<string>(work / 2).fill('growth'),
+            ...names.labels(backend.timestampQueryPool.render, count),
+          ]
+        result = Promise.all([
+          this.gpu.resolveTimestampsAsync(),
+          work ? this.gpu.resolveTimestampsAsync('compute') : undefined,
+        ])
       } finally {
         backend.trackTimestamp = false
       }
-      const ms = await result
-      return !this.lost.aborted && ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
+      const [ms] = await result
+      if (this.lost.aborted) return null
+      if (!backend.device) return ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
+      const source = backend.timestampQueryPool.render?.resolveBuffer
+      if (!source || !count) return null
+      const sample = await readWindow(backend.device, [
+        { source: backend.timestampQueryPool.compute?.resolveBuffer, count: work },
+        { source, count },
+      ])
+      // Reject invalid or stale query data beyond clock precision.
+      if (this.lost.aborted || !sample || sample.ms > performance.now() - sampledAt + 0.2) return null
+      this.computePasses = work / 2
+      this.window = sample
+      return sample.ms
+    } catch (error) {
+      if (this.lost.aborted) return null
+      throw error
     } finally {
       this.busy = false
     }

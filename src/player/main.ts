@@ -4,6 +4,10 @@ import { desktop, initialView, launch, readFile, shortcut, type SourceFile } fro
 import { metrics } from '../host/metrics'
 import { ThreeRenderer } from '../three/renderer'
 import { timecode } from '../engine/shot'
+import { Ambience } from './ambience'
+import { soundField } from './sound-field'
+import type { World } from '../engine/world'
+import { layerWorld, nextLayer, strata, type Layer } from './vegetation'
 import './player.css'
 
 const canvas = document.querySelector('canvas')!
@@ -16,9 +20,48 @@ const file = document.querySelector<HTMLInputElement>('#open')!
 
 class Player extends Viewport {
   private mark = -1
+  private original?: World
+  private sound?: Ambience
+  get soundLabel() {
+    return this.original ? (this.sound ? '환경음 켜짐' : '환경음 꺼짐') + ' · M' : ''
+  }
+  private mute() {
+    this.sound?.close()
+    this.sound = undefined
+  }
+  private async listen() {
+    if (this.loading) return
+    if (this.sound) {
+      this.mute()
+      return this.toast('환경음 꺼짐')
+    }
+    if (!this.original) return this.toast('고산 초지 월드에서 환경음을 켤 수 있습니다.')
+    let session: Ambience | undefined
+    try {
+      session = new Ambience()
+      this.sound = session
+      this.toast('환경음 준비 중…')
+      const landscape = this.original
+      await session.start(!!landscape.water, () =>
+        soundField(landscape, this.engine.terrain!, this.pose!, this.engine.clock.time),
+      )
+      if (this.sound === session)
+        this.toast(landscape.water ? '바람과 물소리   ·   M 끄기' : '바람 소리   ·   M 끄기')
+    } catch (e) {
+      if (this.sound !== session) return
+      this.mute()
+      this.toast('환경음을 재생할 수 없습니다. ' + (e as Error).message)
+    }
+  }
+  private layer?: Layer
+  private lastLayer: Layer = strata[strata.length - 1]
+  get vegetationLabel() {
+    return this.original ? (this.layer?.label ?? '월드 원본') : ''
+  }
   private files = new Map(Object.entries(catalog))
   async start() {
     const options = { signal: this.abort.signal }
+    options.signal.addEventListener('abort', () => this.mute(), { once: true })
     file.addEventListener(
       'change',
       () => {
@@ -87,7 +130,12 @@ class Player extends Viewport {
       const view = startup ? initialView() : undefined
       if (await this.engine.load(source, view)) {
         this.entered(start)
+        this.mute()
         this.active = id
+        const world = this.engine.world!
+        this.original = world.terrain.elevation?.alpine?.turfDepth !== undefined ? world : undefined
+        this.layer = undefined
+        this.lastLayer = strata[strata.length - 1]
         this.mark = -1
         if (text !== undefined) this.files.set(id, text)
         if (startup) {
@@ -96,7 +144,8 @@ class Player extends Viewport {
           else if (!view && !launch.has('paused')) this.togglePlayback()
         }
         this.toast(
-          this.engine.world!.name +
+          world.name +
+            (this.original ? '   ·   V 식생 비교   ·   M 환경음' : '') +
             '   ·   N 다음 월드   ·   ' +
             shortcut +
             'O 열기   ·   I 진단   ·   J 프레임',
@@ -104,6 +153,39 @@ class Player extends Viewport {
       }
     } catch (e) {
       this.error = (e as Error).message
+    } finally {
+      if (version === this.pending) {
+        this.loading = false
+        this.refresh()
+      }
+    }
+  }
+  // Runtime.load(..., true) commits the new drawing only after a successful
+  // trial. Preserve the free camera, ground following and exact transport time.
+  private async compareVegetation(cycle: boolean) {
+    if (this.loading || this.capturing) return
+    const source = this.original
+    if (!source) return this.toast('이 월드에는 이끼층이 없습니다.')
+    const next = cycle ? nextLayer(this.layer) : this.layer ? undefined : this.lastLayer
+    const version = ++this.pending
+    const start = performance.now()
+    this.loading = true
+    this.error = this.notice = ''
+    this.refresh()
+    try {
+      const world = next ? layerWorld(source, next) : source
+      if (!(await this.engine.load(JSON.stringify(world), true)) || version !== this.pending) return
+      this.entered(start)
+      this.layer = next
+      if (next) this.lastLayer = next
+      this.toast(
+        this.vegetationLabel +
+          '   ·   V ' +
+          (next ? '원본' : this.lastLayer.label) +
+          '   ·   Shift+V 다음 단계',
+      )
+    } catch (e) {
+      if (version === this.pending) this.error = (e as Error).message
     } finally {
       if (version === this.pending) {
         this.loading = false
@@ -128,6 +210,12 @@ class Player extends Viewport {
           void this.open(ids[(ids.indexOf(this.active) + offset + ids.length) % ids.length])
         break
       }
+      case 'KeyM':
+        void this.listen()
+        break
+      case 'KeyV':
+        void this.compareVegetation(e.shiftKey)
+        break
       case 'KeyI':
         this.perf = !this.perf
         break
@@ -174,6 +262,8 @@ function refresh() {
   if (p.perf)
     hud.textContent = [
       w?.name + '   ' + timecode(p.engine.clock.time) + '   #' + p.frameNumber,
+      ...(p.vegetationLabel ? ['식생 · ' + p.vegetationLabel] : []),
+      ...(p.soundLabel ? [p.soundLabel] : []),
       ...metrics(p),
     ].join('\n')
   notice.textContent = p.loading ? '월드 준비 중…' : p.notice

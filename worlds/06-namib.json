@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "name": "Namib Sand Sea",
+  "seed": 7426,
+  "terrain": {
+    "profile": "desert",
+    "elevation": {
+      "id": "namib",
+      "sampling": "adaptive",
+      "datum": 500,
+      "grade": [0, 0],
+      "channelOffset": 0,
+      "channelDepth": 0,
+      "focus": [-1000, -430],
+      "ridgeDetail": 0.91,
+      "dunes": {
+        "height": 2.91,
+        "heading": 83,
+        "wavelength": 88,
+        "sand": "#bd6436",
+        "playaLevel": 102
+      },
+      "surround": true,
+      "detailSites": [[1090, 10380]]
+    },
+    "relief": 1600,
+    "frequency": 480,
+    "valley": 2200,
+    "snowLine": 9000,
+    "rock": "#81412c",
+    "high": "#e9a574",
+    "weathering": 0.86
+  },
+  "water": null,
+  "environment": {
+    "zenith": "#264f80",
+    "horizon": "#bfcfda",
+    "sun": "#ffe1b6",
+    "azimuth": 73,
+    "elevation": 9,
+    "haze": 1.3,
+    "clouds": 0.188,
+    "wind": 7,
+    "cloudBase": 1350,
+    "mist": {
+      "height": 233,
+      "radius": 127,
+      "density": 0.46
+    }
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "camera": [
+    {
+      "at": 0,
+      "eye": [-1095, 432.88, -300],
+      "target": [-542, 223, 1307],
+      "fov": 41
+    },
+    {
+      "at": 4,
+      "eye": [-1094, 433.35, -294],
+      "target": [-485, 230, 1293],
+      "fov": 41
+    },
+    {
+      "at": 8,
+      "eye": [-1092, 434.54, -283],
+      "target": [-374, 252, 1258],
+      "fov": 42
+    },
+    {
+      "at": 13,
+      "eye": [-1088, 442.51, -251],
+      "target": [-264, 231, 1236],
+      "fov": 43
+    },
+    {
+      "at": 18,
+      "eye": [-1074, 463.65, -191],
+      "target": [-4, 194, 1130],
+      "fov": 44
+    },
+    {
+      "at": 24,
+      "eye": [-1030, 495.21, -97],
+      "target": [471, 195, 701],
+      "fov": 45
+    },
+    {
+      "at": 30,
+      "eye": [-947, 487.49, 32],
+      "target": [747, 218, 180],
+      "fov": 46
+    }
+  ],
+  "render": {
+    "resolution": 1,
+    "bloom": 0.07,
+    "exposure": 0.98,
+    "terrainCells": 496
+  },
+  "rocks": [],
+  "bookmarks": [
+    {
+      "id": "crest",
+      "label": "모래 등성이",
+      "frame": 0,
+      "eye": [-1095, 430.92, -300],
+      "target": [-542, 222, 1307],
+      "fov": 41
+    },
+    {
+      "id": "ripples",
+      "label": "바람이 새긴 결",
+      "frame": 39,
+      "eye": [-1104, 429.27, -322],
+      "target": [98, 281, 880],
+      "fov": 43
+    },
+    {
+      "id": "east",
+      "label": "해를 향한 비탈",
+      "frame": 180,
+      "eye": [-1074, 423.59, -410],
+      "target": [582, 394, -28],
+      "fov": 47
+    },
+    {
+      "id": "pan",
+      "label": "차우차브의 마른 하상",
+      "frame": 364,
+      "eye": [1090, 88.439, 10380],
+      "target": [447, 19, 9614],
+      "fov": 46
+    },
+    {
+      "id": "clay",
+      "label": "갈라진 점토",
+      "frame": 459,
+      "eye": [1090, 87.519, 10380],
+      "target": [335, -107, 9724],
+      "fov": 50
+    },
+    {
+      "id": "lee",
+      "label": "그늘진 사구",
+      "frame": 484,
+      "eye": [-1105, 425.31, -210],
+      "target": [-1283, 306, 1481],
+      "fov": 45
+    },
+    {
+      "id": "salt",
+      "label": "하얀 소금 평원",
+      "frame": 512,
+      "eye": [-9050, 74.105, 12360],
+      "target": [-9224, 4, 11375],
+      "fov": 46
+    },
+    {
+      "id": "sea",
+      "label": "사구 군락",
+      "frame": 720,
+      "eye": [-1078, 489.53, -420],
+      "target": [-497, 159, 1177],
+      "fov": 36
+    }
+  ],
+  "meadows": [
+    {
+      "id": "reeds",
+      "family": "sedge",
+      "center": [1095, 10370],
+      "radius": 38,
+      "count": 8700,
+      "height": 0.38,
+      "windwardThinning": 0.83
+    },
+    {
+      "id": "wash",
+      "family": "sedge",
+      "center": [1068, 10342],
+      "radius": 96,
+      "count": 5150,
+      "height": 0.54,
+      "windwardThinning": 0.97
+    }
+  ]
+}

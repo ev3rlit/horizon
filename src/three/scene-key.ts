@@ -10,7 +10,18 @@ function waterKey(water: World['water']) {
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
   const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
-  const { cover, wetness, snowLine, snowDrift, strata, high, rock, elevation: relief, ...land } = terrain
+  const {
+    cover,
+    wetness,
+    weathering,
+    snowLine,
+    snowDrift,
+    strata,
+    high,
+    rock,
+    elevation: relief,
+    ...land
+  } = terrain
   const { azimuth, elevation, wind, haze, mist, clouds, cloudBase, ...lighting } = environment
   const { resolution, exposure, bloom, ...policy } = render
   return JSON.stringify([
@@ -18,9 +29,11 @@ export function sceneKey(world: World) {
     waterKey(water),
     land,
     elevationShape(relief),
+    relief?.alpine?.turfDepth !== undefined,
     lighting,
     policy,
-    terrain.profile === 'tundra' ? null : snowLine,
+    relief ? null : snowLine,
+    weathering !== undefined,
     snowDrift !== undefined,
     !!strata,
   ])
@@ -38,9 +51,13 @@ export function materialKey(world: World) {
   return JSON.stringify([
     profile,
     world.terrain.elevation?.focus,
+    world.terrain.elevation?.alpine ? [world.terrain.elevation.id, world.seed] : null,
+    world.terrain.elevation?.alpine?.turfDepth !== undefined,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
-    profile === 'tundra' ? null : snowLine,
+    world.terrain.elevation?.dunes?.playaLevel,
+    world.terrain.elevation ? null : snowLine,
+    world.terrain.weathering !== undefined,
     world.terrain.snowDrift !== undefined,
     !!world.terrain.strata,
     alloy,
@@ -52,6 +69,10 @@ export function materialKey(world: World) {
     waterKey(water),
     !!world.rocks?.length,
     !!world.meadows?.length,
+    profile === 'desert' ? world.meadows?.[0]?.center : null,
+    profile === 'tundra' && (world.terrain.weathering !== undefined || world.terrain.elevation?.alpine)
+      ? world.rocks?.[0]?.center
+      : null,
     world.render.passes,
   ])
 }

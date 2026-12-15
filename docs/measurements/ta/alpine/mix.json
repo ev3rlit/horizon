@@ -1,0 +1,235 @@
+{
+  "rate": 48000,
+  "tracks": [
+    {
+      "paths": [
+        {
+          "id": "07-jungfrau",
+          "start": 0,
+          "length": 30,
+          "from": [
+            1549.4,
+            954.498,
+            -5311.8
+          ],
+          "to": [
+            1585.883126736111,
+            981.5434201015626,
+            -5250.284004774306
+          ],
+          "wind": [
+            0.6109569743089531,
+            0.996482138501369
+          ],
+          "river": [
+            0,
+            0
+          ],
+          "pan": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "08-romsdalen",
+          "start": 30,
+          "length": 30,
+          "from": [
+            3344,
+            2.782,
+            2201.2
+          ],
+          "to": [
+            3313.091795970776,
+            9.750322592753342,
+            2149.141128344961
+          ],
+          "wind": [
+            0.6568332442860325,
+            1
+          ],
+          "river": [
+            0.35676125561265637,
+            0.7394830918783167
+          ],
+          "pan": [
+            -0.11641609533111051,
+            0.7672945002290835
+          ]
+        }
+      ],
+      "peak": 0.21904802322387695,
+      "rms": 0.0145287913385374,
+      "bytes": 23040000,
+      "duration": 60,
+      "file": "Alpine.mp4",
+      "sha256": "cdae690239e591d4c7af0650a48edc3dc787c86dfb3a2bce7fb7b4b8cafc4799",
+      "input": "7bbf3c132440f8b4a9056435d6d6d63ed0dde0cb7c5f2f610a0a9ce746ace97b",
+      "pcm": "c65c81af8e92eb6ca760ae33802d72c72c3c34915eb5e0a147b2a68efe8ebbdd",
+      "videoBefore": "9a7af72567439943b324f7436f5e85356caa00afb2bc684e7020b976f140147c",
+      "videoAfter": "9a7af72567439943b324f7436f5e85356caa00afb2bc684e7020b976f140147c",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 800,
+          "duration": "60.000000",
+          "nb_frames": "1440"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "60.000000",
+          "nb_frames": "2814"
+        }
+      ]
+    },
+    {
+      "paths": [
+        {
+          "id": "07-jungfrau",
+          "start": 0,
+          "length": 12,
+          "from": [
+            1549.75,
+            953.599864,
+            -5311
+          ],
+          "to": [
+            1549.3999999337163,
+            954.497995991599,
+            -5311.799997282364
+          ],
+          "wind": [
+            0.6787106739184108,
+            0.8359755732165328
+          ],
+          "river": [
+            0,
+            0
+          ],
+          "pan": [
+            0,
+            0
+          ]
+        }
+      ],
+      "peak": 0.157213032245636,
+      "rms": 0.011226051607233011,
+      "bytes": 4608000,
+      "duration": 12,
+      "file": "Underleaf.mp4",
+      "sha256": "da5634d68eebd2260ab69bcd7b9985c4274bb73e076fc3bff685a0ad40e32742",
+      "input": "e19512b5c88da770bfc01a64b3657ef0cacefeb191b9411fc82a7eb0d18b1680",
+      "pcm": "e57ad37a2f0ea85585a98e20861633fd19db446a2a10aed0a9cbdd10f4aaf0ff",
+      "videoBefore": "f91a817118779eae9c9bde7070662a784515318db355c33ac92a9273d1776e2c",
+      "videoAfter": "f91a817118779eae9c9bde7070662a784515318db355c33ac92a9273d1776e2c",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 800,
+          "duration": "12.000000",
+          "nb_frames": "288"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "12.000000",
+          "nb_frames": "564"
+        }
+      ]
+    },
+    {
+      "paths": [
+        {
+          "id": "07-jungfrau",
+          "start": 0,
+          "length": 30,
+          "from": [
+            1549.75,
+            953.7298642578126,
+            -5311
+          ],
+          "to": [
+            1549.75,
+            1463.0098642578125,
+            -5311
+          ],
+          "wind": [
+            0.6483031439409642,
+            0.8912706606618948
+          ],
+          "river": [
+            0,
+            0
+          ],
+          "pan": [
+            0,
+            0
+          ]
+        }
+      ],
+      "peak": 0.21467457711696625,
+      "rms": 0.012494638369553628,
+      "bytes": 11520000,
+      "duration": 30,
+      "file": "Ascent.mp4",
+      "sha256": "d713d326832ab175e8d6f7522e0337704bac052406a2b1e3a0b07f9e81a11052",
+      "input": "9220e0928faf18908d40cd3107c948353fa1dbd33c268ef7771e0d5bbd6aca3a",
+      "pcm": "8c42ea2720f9ba956570aaf5d7e7c801b8582fdf97adb2c73e8fcd1caa0a6cdf",
+      "videoBefore": "e8e4e0ffd38d0eb5a42569a15deeac8e2dedd234991ec5c6da07edd5c7039020",
+      "videoAfter": "e8e4e0ffd38d0eb5a42569a15deeac8e2dedd234991ec5c6da07edd5c7039020",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 800,
+          "duration": "30.000000",
+          "nb_frames": "720"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "30.000000",
+          "nb_frames": "1408"
+        }
+      ]
+    }
+  ],
+  "soundSources": [
+    {
+      "key": "wind",
+      "title": "Wind Soundscape from Gem Lake",
+      "source": "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-WindAmbientGemLakeROMO52516Final1.mp3",
+      "original": "aa4bd8042d04eb6b956bc1721fe6856145526bda5ff89edd8bc78559cd38451c",
+      "start": 88.2,
+      "seconds": 55,
+      "crossfade": 4,
+      "highpass": 63,
+      "trimDb": 5,
+      "sha256": "1174825150aca2c8a0d42f85b692339eba6d4648f6cd29f14d9e78b8e65d0853"
+    },
+    {
+      "key": "water",
+      "title": "Stream Soundscape from the Black Canyon Trail",
+      "source": "https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-StreamAmbientROMO52516BlackCanyonTrailFinal1.mp3",
+      "original": "efca2f156a26e63ca2348e20107c3c99b9a4d1c9f22231feba7e6e690a512c7f",
+      "start": 23.6,
+      "seconds": 40,
+      "crossfade": 3,
+      "highpass": 46,
+      "trimDb": 0,
+      "sha256": "279d0a1419a97c820a1774ebaae39e48681c1f7d446b620d3cd62df095dfdf56"
+    }
+  ]
+}

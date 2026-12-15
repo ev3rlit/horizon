@@ -20,6 +20,8 @@ import { waterGrid } from '../src/three/water-grid'
 const data = [
   ['03-krossa', 'fd4ff36efab4dabacc2284448cb5904ba10f12f6b6cac5eab69767c6c204ef0a'],
   ['04-stokksnes', '387cce4200372f97054c767713cc39a69244b6a49331b3acf5147e4056c43436'],
+  ['07-jungfrau', 'a8e9dbda8b5bca74d25999e1db0bf8b4b053295ac03731147aea7dc098d00434'],
+  ['08-romsdalen', '7e0b6334d8076f603d02cbb3705fb15a4db9ab688839919badcb06e431bed873'],
   ['05-landmannalaugar', '9fcc400e00b25494d83b540a72a23c9964e86d3b5069d7df3313e33bb3965271'],
 ]
 function connected({ positions, indices }: TerrainSurface) {
@@ -75,6 +77,8 @@ for (const [name, expected] of data)
     assert.equal(createHash('sha256').update(gunzipSync(bytes)).digest('hex'), expected)
     const wide = await decodeElevation(id + '-surround', bytes)
     assert.equal(wide.side, 641)
+    // Compare both sides even when the shipped world already enables the outer grid.
+    delete world.terrain.elevation!.surround
     world.render.terrainCells = 96
     // Grid storage and compressed bintrees use different height queries.
     if (name === '04-stokksnes') world.terrain.elevation!.sampling = 'grid'

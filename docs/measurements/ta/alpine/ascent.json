@@ -1,0 +1,291 @@
+{
+  "world": "07-jungfrau",
+  "sha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+  "width": 320,
+  "height": 180,
+  "first": 0,
+  "last": 528,
+  "modes": {
+    "instanced": {
+      "cuts": [
+        {
+          "name": "shoots",
+          "distance": 1.56,
+          "i": 78,
+          "seconds": 3.25,
+          "lumaStep": 0.00091,
+          "chromaStep": 0.01934,
+          "residual": 2.32209,
+          "nearbyMedian": 2.35123,
+          "relative": 0.98761
+        },
+        {
+          "name": "leaves",
+          "distance": 4.25,
+          "i": 153,
+          "seconds": 6.375,
+          "lumaStep": 0.06307,
+          "chromaStep": 0.05899,
+          "residual": 3.15831,
+          "nearbyMedian": 3.11393,
+          "relative": 1.01425
+        },
+        {
+          "name": "fibres",
+          "distance": 9,
+          "i": 208,
+          "seconds": 8.66667,
+          "lumaStep": 0.03618,
+          "chromaStep": 0.00584,
+          "residual": 3.00169,
+          "nearbyMedian": 3.02127,
+          "relative": 0.99352
+        },
+        {
+          "name": "body",
+          "distance": 14,
+          "i": 241,
+          "seconds": 10.04167,
+          "lumaStep": 0.02722,
+          "chromaStep": 0.04309,
+          "residual": 2.66583,
+          "nearbyMedian": 2.63803,
+          "relative": 1.01054
+        },
+        {
+          "name": "blade",
+          "distance": 16.99693158719367,
+          "i": 256,
+          "seconds": 10.66667,
+          "lumaStep": 0.0166,
+          "chromaStep": 0.07175,
+          "residual": 2.55022,
+          "nearbyMedian": 2.55136,
+          "relative": 0.99955
+        },
+        {
+          "name": "flatten",
+          "distance": 27,
+          "i": 290,
+          "seconds": 12.08333,
+          "lumaStep": 0.01049,
+          "chromaStep": 0.05278,
+          "residual": 2.60472,
+          "nearbyMedian": 2.59651,
+          "relative": 1.00316
+        },
+        {
+          "name": "clump",
+          "distance": 101.4021486735986,
+          "i": 388,
+          "seconds": 16.16667,
+          "lumaStep": 0.0156,
+          "chromaStep": 0.14836,
+          "residual": 3.80463,
+          "nearbyMedian": 3.73059,
+          "relative": 1.01985
+        },
+        {
+          "name": "fringe",
+          "distance": 225.90858438675133,
+          "i": 448,
+          "seconds": 18.66667,
+          "lumaStep": 0.13959,
+          "chromaStep": 0.00735,
+          "residual": 3.44935,
+          "nearbyMedian": 3.46033,
+          "relative": 0.99683
+        }
+      ],
+      "residual": {
+        "p50": 2.99041,
+        "p95": 3.7612,
+        "p99": 3.80463,
+        "max": 3.83305
+      },
+      "worst": {
+        "i": 367,
+        "clearance": 76.74078,
+        "seconds": 15.29167,
+        "luma": 80.34085,
+        "chroma": 21.18913,
+        "rms": 22.15101,
+        "edge": 13.43756,
+        "residual": 3.83305
+      },
+      "lumaStep": {
+        "p50": 0.04806,
+        "p95": 0.14947,
+        "p99": 0.19755,
+        "max": 0.2253
+      },
+      "chromaStep": {
+        "p50": 0.02519,
+        "p95": 0.10866,
+        "p99": 0.14859,
+        "max": 0.17976
+      },
+      "start": {
+        "i": 0,
+        "clearance": 0.72,
+        "seconds": 0,
+        "luma": 65.81824,
+        "chroma": 11.92553,
+        "rms": 15.23386,
+        "edge": 5.60836,
+        "residual": null
+      },
+      "stop": {
+        "i": 528,
+        "clearance": 510,
+        "seconds": 22,
+        "luma": 86.95721,
+        "chroma": 24.88821,
+        "rms": 16.08437,
+        "edge": 9.99451,
+        "residual": 0.10333
+      }
+    },
+    "hybrid": {
+      "cuts": [
+        {
+          "name": "shoots",
+          "distance": 1.56,
+          "i": 78,
+          "seconds": 3.25,
+          "lumaStep": 0.27014,
+          "chromaStep": 0.03997,
+          "residual": 4.14192,
+          "nearbyMedian": 4.37293,
+          "relative": 0.94717
+        },
+        {
+          "name": "leaves",
+          "distance": 4.25,
+          "i": 153,
+          "seconds": 6.375,
+          "lumaStep": 0.13269,
+          "chromaStep": 0.03688,
+          "residual": 5.63046,
+          "nearbyMedian": 5.41572,
+          "relative": 1.03965
+        },
+        {
+          "name": "fibres",
+          "distance": 9,
+          "i": 208,
+          "seconds": 8.66667,
+          "lumaStep": 0.17945,
+          "chromaStep": 0.13138,
+          "residual": 4.67654,
+          "nearbyMedian": 4.66841,
+          "relative": 1.00174
+        },
+        {
+          "name": "body",
+          "distance": 14,
+          "i": 241,
+          "seconds": 10.04167,
+          "lumaStep": 0.03786,
+          "chromaStep": 0.0175,
+          "residual": 3.67349,
+          "nearbyMedian": 3.69446,
+          "relative": 0.99432
+        },
+        {
+          "name": "blade",
+          "distance": 16.99693158719367,
+          "i": 256,
+          "seconds": 10.66667,
+          "lumaStep": 0.08185,
+          "chromaStep": 0.13143,
+          "residual": 3.5837,
+          "nearbyMedian": 3.57279,
+          "relative": 1.00305
+        },
+        {
+          "name": "flatten",
+          "distance": 27,
+          "i": 290,
+          "seconds": 12.08333,
+          "lumaStep": 0.14128,
+          "chromaStep": 0.06908,
+          "residual": 3.27583,
+          "nearbyMedian": 3.2581,
+          "relative": 1.00544
+        },
+        {
+          "name": "clump",
+          "distance": 101.4021486735986,
+          "i": 388,
+          "seconds": 16.16667,
+          "lumaStep": 0.11009,
+          "chromaStep": 0.00941,
+          "residual": 3.6322,
+          "nearbyMedian": 3.58195,
+          "relative": 1.01403
+        },
+        {
+          "name": "fringe",
+          "distance": 225.90858438675133,
+          "i": 448,
+          "seconds": 18.66667,
+          "lumaStep": 0.14116,
+          "chromaStep": 0.02601,
+          "residual": 2.88512,
+          "nearbyMedian": 2.87578,
+          "relative": 1.00325
+        }
+      ],
+      "residual": {
+        "p50": 3.68357,
+        "p95": 5.49044,
+        "p99": 6.8044,
+        "max": 8.826
+      },
+      "worst": {
+        "i": 18,
+        "clearance": 0.74584,
+        "seconds": 0.75,
+        "luma": 100.32052,
+        "chroma": 39.42892,
+        "rms": 31.26736,
+        "edge": 13.37962,
+        "residual": 8.826
+      },
+      "lumaStep": {
+        "p50": 0.0977,
+        "p95": 0.42601,
+        "p99": 0.77253,
+        "max": 1.80757
+      },
+      "chromaStep": {
+        "p50": 0.04633,
+        "p95": 0.16375,
+        "p99": 0.27847,
+        "max": 0.39368
+      },
+      "start": {
+        "i": 0,
+        "clearance": 0.72,
+        "seconds": 0,
+        "luma": 98.90252,
+        "chroma": 39.0255,
+        "rms": 31.59991,
+        "edge": 13.09384,
+        "residual": null
+      },
+      "stop": {
+        "i": 528,
+        "clearance": 510,
+        "seconds": 22,
+        "luma": 81.92701,
+        "chroma": 20.98707,
+        "rms": 15.42587,
+        "edge": 10.21929,
+        "residual": 0.03323
+      }
+    }
+  },
+  "samplesSha256": "52f50872c128e93b2f7085cd0d41a74bdb06b2bac08060cf96172f7c8e6cd069"
+}

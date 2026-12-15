@@ -166,8 +166,25 @@ await browserTest(async (browser, url) => {
     volcanic.environment.mist = { height: 342, radius: 114, density: 2.1 }
     Object.assign(volcanic.terrain.strata, { dip: -32, period: 161, heading: 144, strength: 0.56 })
     await trial(volcanic, '')
+    volcanic.terrain.weathering = 0.27
+    await trial(volcanic, '')
+    volcanic.rocks[1].talusBias = 0.91
+    await trial(volcanic, 'rocks')
+    volcanic.terrain.elevation.gullyDepth = 6
+    await trial(volcanic, 'rocks,terrain')
     volcanic.terrain.elevation.ridgeDetail = 0.93
     await trial(volcanic, 'rocks,terrain')
+    const dunes = JSON.parse(catalog['06-namib.json'])
+    dunes.render.terrainCells = 192
+    await engine.load(JSON.stringify(dunes))
+    await hash()
+    dunes.terrain.weathering = 0.21
+    dunes.terrain.elevation.dunes.sand = '#d48434'
+    await trial(dunes, '')
+    dunes.terrain.elevation.dunes.height = 1.92
+    await trial(dunes, 'plants,terrain')
+    dunes.meadows[1].windwardThinning = 0.62
+    await trial(dunes, 'plants')
     engine.dispose()
     return {
       device: renderer.device,

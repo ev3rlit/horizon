@@ -1,0 +1,1085 @@
+{
+  "system": {
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "ram": 34359738368,
+    "os": "Darwin 25.2.0 arm64 26.2",
+    "node": "v24.18.0",
+    "browser": "157.0.8103.81",
+    "native": true,
+    "hardware": "MacBookPro18,2",
+    "power": "Now drawing from 'AC Power'"
+  },
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "apple metal-3",
+    "software": false,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "dual-source-blending",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "texture-formats-tier2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "width": 1920,
+  "height": 800,
+  "id": "07-jungfrau",
+  "sha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+  "rows": [
+    [
+      {
+        "frame": 17,
+        "pose": {
+          "eye": [
+            1549.75,
+            953.7517983231085,
+            -5311
+          ],
+          "target": [
+            1549.75005,
+            953.0098642578125,
+            -5310.999
+          ],
+          "fov": 47
+        }
+      },
+      {
+        "frame": 18,
+        "pose": {
+          "eye": [
+            1549.75,
+            953.7556993773062,
+            -5311
+          ],
+          "target": [
+            1549.75005,
+            953.0098642578125,
+            -5310.999
+          ],
+          "fov": 47
+        }
+      }
+    ],
+    [
+      {
+        "frame": 366,
+        "pose": {
+          "eye": [
+            1549.75,
+            1028.7238264085177,
+            -5311
+          ],
+          "target": [
+            1549.75005,
+            953.0098642578125,
+            -5310.999
+          ],
+          "fov": 47
+        }
+      },
+      {
+        "frame": 367,
+        "pose": {
+          "eye": [
+            1549.75,
+            1029.7506453329108,
+            -5311
+          ],
+          "target": [
+            1549.75005,
+            953.0098642578125,
+            -5310.999
+          ],
+          "fov": 47
+        }
+      }
+    ]
+  ],
+  "observations": {
+    "instanced": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.1726563,
+          "p99": 5,
+          "max": 44,
+          "changed": 9747
+        },
+        "camera": {
+          "mean": 1.863015,
+          "p99": 22,
+          "max": 76,
+          "changed": 107231
+        },
+        "combined": {
+          "mean": 1.894294,
+          "p99": 23,
+          "max": 76,
+          "changed": 107359
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.2519734,
+          "p99": 5,
+          "max": 109,
+          "changed": 10862
+        },
+        "camera": {
+          "mean": 9.1489005,
+          "p99": 57,
+          "max": 141,
+          "changed": 163099
+        },
+        "combined": {
+          "mean": 9.1438715,
+          "p99": 57,
+          "max": 141,
+          "changed": 163067
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "surface": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.009647,
+          "p99": 0,
+          "max": 1,
+          "changed": 1667
+        },
+        "camera": {
+          "mean": 5.2293229,
+          "p99": 26,
+          "max": 61,
+          "changed": 151602
+        },
+        "combined": {
+          "mean": 5.2296933,
+          "p99": 26,
+          "max": 61,
+          "changed": 151612
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.0083623,
+          "p99": 0,
+          "max": 1,
+          "changed": 1445
+        },
+        "camera": {
+          "mean": 10.2177546,
+          "p99": 48,
+          "max": 138,
+          "changed": 165112
+        },
+        "combined": {
+          "mean": 10.2179745,
+          "p99": 48,
+          "max": 138,
+          "changed": 165098
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "body": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.0409201,
+          "p99": 1,
+          "max": 1,
+          "changed": 7071
+        },
+        "camera": {
+          "mean": 8.095463,
+          "p99": 34,
+          "max": 79,
+          "changed": 163964
+        },
+        "combined": {
+          "mean": 8.1003356,
+          "p99": 34,
+          "max": 79,
+          "changed": 163998
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.0083623,
+          "p99": 0,
+          "max": 1,
+          "changed": 1445
+        },
+        "camera": {
+          "mean": 10.2177546,
+          "p99": 48,
+          "max": 138,
+          "changed": 165112
+        },
+        "combined": {
+          "mean": 10.2179745,
+          "p99": 48,
+          "max": 138,
+          "changed": 165098
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "shell": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.0734664,
+          "p99": 1,
+          "max": 22,
+          "changed": 10231
+        },
+        "camera": {
+          "mean": 10.0578299,
+          "p99": 43,
+          "max": 104,
+          "changed": 165906
+        },
+        "combined": {
+          "mean": 10.0622049,
+          "p99": 43,
+          "max": 104,
+          "changed": 165916
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.0083623,
+          "p99": 0,
+          "max": 1,
+          "changed": 1445
+        },
+        "camera": {
+          "mean": 10.2177546,
+          "p99": 48,
+          "max": 138,
+          "changed": 165112
+        },
+        "combined": {
+          "mean": 10.2179745,
+          "p99": 48,
+          "max": 138,
+          "changed": 165098
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.0500058,
+          "p99": 1,
+          "max": 1,
+          "changed": 8641
+        },
+        "camera": {
+          "mean": 11.1358565,
+          "p99": 50,
+          "max": 124,
+          "changed": 166213
+        },
+        "combined": {
+          "mean": 11.1415278,
+          "p99": 50,
+          "max": 124,
+          "changed": 166269
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.0083623,
+          "p99": 0,
+          "max": 1,
+          "changed": 1445
+        },
+        "camera": {
+          "mean": 10.2177546,
+          "p99": 48,
+          "max": 138,
+          "changed": 165112
+        },
+        "combined": {
+          "mean": 10.2179745,
+          "p99": 48,
+          "max": 138,
+          "changed": 165098
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "coarse": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.444647,
+          "p99": 9,
+          "max": 83,
+          "changed": 26069
+        },
+        "camera": {
+          "mean": 8.97489,
+          "p99": 50,
+          "max": 168,
+          "changed": 156943
+        },
+        "combined": {
+          "mean": 8.9636516,
+          "p99": 50,
+          "max": 168,
+          "changed": 157040
+        },
+        "repeat": {
+          "mean": 0.0005556,
+          "p99": 0,
+          "max": 5,
+          "changed": 85
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.115272,
+          "p99": 1,
+          "max": 119,
+          "changed": 3289
+        },
+        "camera": {
+          "mean": 10.8045313,
+          "p99": 54,
+          "max": 150,
+          "changed": 165377
+        },
+        "combined": {
+          "mean": 10.8011053,
+          "p99": 54,
+          "max": 151,
+          "changed": 165365
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "straight": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.4325637,
+          "p99": 9,
+          "max": 64,
+          "changed": 26627
+        },
+        "camera": {
+          "mean": 9.275162,
+          "p99": 48,
+          "max": 116,
+          "changed": 158055
+        },
+        "combined": {
+          "mean": 9.2395255,
+          "p99": 48,
+          "max": 116,
+          "changed": 158224
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.115272,
+          "p99": 1,
+          "max": 119,
+          "changed": 3289
+        },
+        "camera": {
+          "mean": 10.8045313,
+          "p99": 54,
+          "max": 150,
+          "changed": 165377
+        },
+        "combined": {
+          "mean": 10.8011053,
+          "p99": 54,
+          "max": 151,
+          "changed": 165365
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ],
+    "hybrid": [
+      {
+        "frame": 18,
+        "time": {
+          "mean": 0.5132002,
+          "p99": 10,
+          "max": 69,
+          "changed": 27622
+        },
+        "camera": {
+          "mean": 9.1526157,
+          "p99": 48,
+          "max": 117,
+          "changed": 157873
+        },
+        "combined": {
+          "mean": 9.1783102,
+          "p99": 48,
+          "max": 117,
+          "changed": 158031
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      },
+      {
+        "frame": 367,
+        "time": {
+          "mean": 0.115272,
+          "p99": 1,
+          "max": 119,
+          "changed": 3289
+        },
+        "camera": {
+          "mean": 10.8045313,
+          "p99": 54,
+          "max": 150,
+          "changed": 165377
+        },
+        "combined": {
+          "mean": 10.8011053,
+          "p99": 54,
+          "max": 151,
+          "changed": 165365
+        },
+        "repeat": {
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "changed": 0
+        },
+        "later": [
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          },
+          {
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "changed": 0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -131,6 +131,15 @@
   color: #abc2c7;
   margin-bottom: 11px;
 }
+.map-material {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 11px var(--mono);
+  color: #87e6df;
+  margin: -3px 0 11px;
+}
 .map-focus {
   color: #87e6df;
   margin-top: 8px;
@@ -189,6 +198,40 @@
   height: 28px;
   min-width: 142px;
   font-size: 12px;
+}
+.terrain-map .map-title select {
+  min-width: 0;
+  max-width: 130px;
+  height: 26px;
+}
+.map-analysis {
+  margin-top: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: #b4c3cc;
+}
+.map-ramp {
+  height: 6px;
+  border-radius: 3px;
+}
+.map-ticks,
+.map-measure {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 5px;
+}
+.map-measure {
+  margin: 8px 0 4px;
+  font: 11px var(--mono);
+}
+.map-measure strong {
+  color: #edf5f9;
+}
+.map-analysis label {
+  margin-top: 8px;
+  padding-top: 8px;
 }
 .terrain-map .map-radius {
   padding-top: 0;

@@ -1,0 +1,50 @@
+{
+  "chromium": "157.0.8103.81",
+  "ffmpeg": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+  "recordings": {
+    "07-jungfrau": {
+      "sha256": "146c394fbdf06fa41e8dd0ab7ce875d0d87757f7204c4e0ae9cc967f4b68fae3",
+      "regular": {
+        "pcm": "9706ff8392a490e5d2c1ad173bcf54b88934c1a45bcab3416036d5616e05c189",
+        "warning": "[opus @ address] Error parsing Opus packet header."
+      },
+      "direct": {
+        "pcm": "9706ff8392a490e5d2c1ad173bcf54b88934c1a45bcab3416036d5616e05c189",
+        "warning": ""
+      },
+      "data": {
+        "duration": 19.954,
+        "elapsed": 20.190400000095366,
+        "callbacks": 512,
+        "tail": 19.927,
+        "total": 586,
+        "dropped": 32,
+        "corrupted": 0,
+        "audioBytes": 319347,
+        "error": null
+      }
+    },
+    "08-romsdalen": {
+      "sha256": "0189a695924a7b12ad74547c87fb5ce8c4b15d6657883de859083abea2b4aad2",
+      "regular": {
+        "pcm": "7baddb7bc13ba3c5f533c3f7bab8ad9b99bd19908b3668fb1647edf9851907e4",
+        "warning": "[opus @ address] Error parsing Opus packet header."
+      },
+      "direct": {
+        "pcm": "7baddb7bc13ba3c5f533c3f7bab8ad9b99bd19908b3668fb1647edf9851907e4",
+        "warning": ""
+      },
+      "data": {
+        "duration": 19.961,
+        "elapsed": 20.084799999952317,
+        "callbacks": 450,
+        "tail": 19.902,
+        "total": 482,
+        "dropped": 8,
+        "corrupted": 0,
+        "audioBytes": 319347,
+        "error": null
+      }
+    }
+  }
+}

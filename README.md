@@ -2,7 +2,27 @@
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [최신 빌드의 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [기존 배포판의 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+
+[자연환경 TA 피처 29개](docs/features/ta/README.md) · [TA 아키텍처](docs/features/ta/29-architecture.ko.md) · [Studio 지형 분석 실습](docs/features/ta/analysis-guide.ko.md) · [사막과 산맥 실기 검증](docs/features/ta/landscape-guide.ko.md)
+
+### [Jungfrau · 아이거 아래 여름 목초지](worlds/07-jungfrau.json) · 0프레임
+
+![스위스 목초지에서 바라본 암벽과 설산](docs/stills/07-jungfrau.jpg)
+
+풀포기 사이로 보이는 이끼의 높낮이와 바위 틈의 마른 풀을 따라가세요. `npm run play:jungfrau -- --bookmark=cushion --gate`로 지표 가까이에서 시작합니다. `V`를 누르면 잎과 꽃이 사라져 낮은 이끼층을 볼 수 있습니다. 다시 `V`로 돌아와 `T`로 눈높이에 서고 `WASD`로 걷습니다. `Shift+V`로 표현 방식을 바꾸고 `I`로 현재 단계를 확인합니다. `M`을 누르면 바람이 들립니다. 라우마강에서는 물가에 가까워지며 물소리도 커집니다. [풀잎을 끈 비교 사진](docs/stills/alpine-cushion-trace.jpg)과 [같은 시점에 잎과 꽃을 더한 사진](docs/stills/alpine-cushion.jpg)에서 표면과 실제 풀의 역할을 구분할 수 있습니다.
+
+### [Romsdalen · 라우마강 협곡](worlds/08-romsdalen.json) · 0프레임
+
+![노르웨이의 강과 양옆의 긴 암벽](docs/stills/08-romsdalen.jpg)
+
+`npm run play:romsdalen -- --bookmark=riverside --gate`에서 강을 따라가며 자갈과 초지의 경계, 낮은 햇빛과 반사를 확인하세요. [스위스와 노르웨이의 식생 렌더링, 실제 속도와 제작법](docs/features/ta/alpine-guide.ko.md)을 함께 볼 수 있습니다.
+
+### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
+
+![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)
+
+바람을 등진 짙은 사면을 지나면 산처럼 겹친 사구가 펼쳐집니다. `clay` 북마크로 이동하면 흰 점토가 갈라진 마른 하상을 눈높이에서 볼 수 있습니다. [두 월드의 대조 화면과 프레임 시간](docs/features/ta/landscape-guide.ko.md)을 함께 확인하세요.
 
 ### [Krossá Highlands](worlds/03-krossa.json) · 0프레임
 
@@ -16,13 +36,13 @@
 
 해안에서 바람에 흔들리는 풀과 모래 물결을 관찰합니다. 300프레임에서는 수평선 위의 산과 석호에 비친 산을 동시에 볼 수 있습니다.
 
-### [Landmannalaugar](worlds/05-landmannalaugar.json) · 156프레임
+### [Landmannalaugar](worlds/05-landmannalaugar.json) · 0프레임
 
-![갈색과 붉은색의 유문암 사이로 흐르는 안개와 골에 남은 눈](docs/stills/05-landmannalaugar.jpg)
+![고원의 암벽과 능선 사이로 멀어지는 골짜기](docs/stills/05-landmannalaugar.jpg)
 
 `shelter` 북마크에서 설선을 그대로 둔 채 잔설의 분포를 조절해 보세요. 광물색과 비탈의 결은 지형에 고정되어 있어 카메라가 바뀌어도 같은 자리에 남습니다.
 
-세 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. 암석과 토양에는 [Poly Haven의 CC0 표면](assets/tundra/NOTICE.txt)을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
+위 여섯 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [swisstopo·Kartverket·Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. [고산 식생과 암벽](assets/alpine/NOTICE.txt), 암석과 토양, 모래에는 Poly Haven의 [툰드라](assets/tundra/NOTICE.txt)와 [사막](assets/desert/NOTICE.txt) CC0 표면을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
 
 [사진으로 구도 찾기](docs/finder.ko.md)에서는 명암과 색이 비슷한 시점을 고릅니다. [능선 맞추기](docs/ridge.ko.md)에서는 사진에 봉우리와 고개를 표시하고, 지형의 실제 윤곽을 따라 렌즈와 방향을 찾습니다. 고른 카메라는 월드 북마크로 저장할 수 있습니다.
 
@@ -69,6 +89,8 @@ npm run build
 npm run player -- --open=./docs/references/worlds/crossing-detail.json --gate
 npm start -- --world=04-stokksnes.json --frame=300 --gate
 npm run player -- --world=03-krossa.json --frame=492 --gate
+npm run player -- --world=06-namib.json --gate
+npm start -- --world=06-namib.json --bookmark=clay --gate
 npm run player -- --world=05-landmannalaugar.json --bookmark=shelter --gate
 npm run player -- --world=01-boreal.json --frame=240 --gate
 ```
@@ -82,7 +104,7 @@ npm run package:desktop
 npm run test:desktop
 ```
 
-현재 OS와 CPU용 Electron, ASAR, 라이선스 파일이 `artifacts/`에 들어갑니다. `artifacts/desktop.json`에 실제 실행 경로가 기록됩니다. 폴더 전체를 유지하세요. ASAR 파일만으로는 Electron이 필요합니다.
+현재 OS와 CPU용 Electron, ASAR, 라이선스 파일이 `artifacts/`에 들어갑니다. `artifacts/desktop.json`에 실제 실행 경로가 기록됩니다. 폴더 전체를 유지하세요. macOS에서 앱 옆의 `Jungfrau.command`와 `Romsdalen.command`를 실행하면 해당 월드가 Player에서 바로 열립니다. `Underleaf.command`는 스위스의 이끼 둔덕 앞에서 멈춰 시작합니다. [거리별 비교, 환경음과 상영실을 재현하는 절차](docs/features/ta/alpine-guide.ko.md#재현과-독립-검사)를 참고하세요. ASAR 파일만으로는 Electron이 필요합니다.
 
 | 호스트 | 실행 대상 |
 |---|---|
@@ -230,7 +252,7 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | F · 드래그 · 휠 | 경로와 자유 시점 전환, 시선 회전, 수직 화각 |
 | WASD · Q/E · Shift | 전후좌우, 하강과 상승, 4배 가속 |
 | T | 지표 추적을 시작하거나 해제합니다. 추적 중 Q/E는 지표와의 간격을 조절합니다. |
-| Studio M | 지형 지도에서 위치 이동, 수심·경사·삼각형 크기 확인과 세부 중심 변경 |
+| Studio M | 지형 지도에서 위치 이동, 수심·삼각형 크기 확인, 세부 중심 변경과 [경사·사면향·볼록/오목·집수·바람 분석](docs/features/ta/analysis-guide.ko.md) |
 | − / + | 속도를 절반 또는 두 배로 변경. 1~4,000m/s |
 | G · H · Esc | 2.40:1 구도, 패널 또는 HUD 숨기기, 복귀·닫기 |
 | P · Shift+P | 현재 내부 해상도와 기준 해상도의 PNG |
@@ -240,10 +262,14 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | Studio ⌘S · ⌘Z · ⌘Shift+Z | 다른 이름으로 저장, 실행 취소, 다시 실행. Windows·Linux는 Ctrl |
 | Player 1~9 · N / Shift+N | 목록에서 직접 선택, 다음·이전 월드 |
 | Player I · B | 진단, 다음 북마크로 이동 |
+| Player V · Shift+V | 고산 초지 원본과 선택한 식생 단계 비교, 다음 단계 선택 |
+| Player M | 고산 초지에서 바람과 물소리 켜기·끄기 |
 
 `--bookmark` 또는 `--frame`으로 시작하면 두 호스트 모두 해당 시점으로 첫 화면을 그리고 정지합니다. 소프트웨어 장치에서 정지한 채 진단을 열면 추가 드로우를 제출하지 않습니다. GPU 타이머가 있으면 다음 카메라 이동이나 재생부터 표본을 수집합니다.
 
 ### 개발과 테스트
+
+- 고산 초지는 `npm run bench:alpine`, `npm run test:alpine-views`, `npm run report:alpine` 순으로 측정하고, `artifacts/alpine/compare.ko.html`에서 두 조건을 겹쳐 봅니다. [실행 환경과 영상 촬영 절차](docs/features/ta/alpine-guide.ko.md)를 먼저 확인하세요.
 
 ```sh
 npm run check
@@ -266,6 +292,8 @@ npm run atlas
 - `npm run test:sky-views`는 물가의 합성 순서와 반사 유무에 따라 하늘이 변하지 않는지 검사합니다. [구름이 사라진 원인과 해결 과정](docs/sky-views.ko.md)에서 `npm run compare:captures`로 두 렌더링 경로의 차이가 가장 큰 영역을 찾는 방법도 설명합니다.
 - `npm run report`는 이전 [v0.1.1의 검증 기록](docs/verification.ko.md)으로 오프라인 문서 `artifacts/astra-engine-0.1.1-lab.ko.html`을 만듭니다.
 - `npm run bench:terrain`은 GPU 없이 721개 시점에서 지형 분할 수에 따른 바위의 화면 이동을 잽니다. 일반 미리보기 설정은 바위의 위치를 유지합니다. 격자를 직접 바꾸려면 **생성 → 지형 분할**을 사용하세요.
+- `npm run bench:landscape`는 나미브와 란드만날라우가르의 카메라 경로, 이동, 편집 대조 화면을 기록합니다. `npm run report:landscape`는 해시와 분위수를 검사하고 `artifacts/landscape/compare.ko.html`을 만듭니다. [실기 설정과 측정 기준](docs/features/ta/landscape-guide.ko.md)을 참고하세요.
+- `npm run reel -- --landscape`는 같은 두 월드의 30초 경로를 각각 렌더해 60초 MP4로 저장합니다. `npm run package` 후 `npm run record:walk`는 Player에 이동·시선 입력을 보내 월드별 18초 WebM을 녹화합니다.
 - `npm run reel -- --terrain`은 새 지형 세 곳의 카메라 검사 MP4를 `artifacts/`에 만듭니다. 1920×800, 24Hz 표본 384장으로 16초 분량입니다. `npm run reel`은 초기 월드 세 곳의 12초 검사입니다. 개발용 Chromium, FFmpeg의 libx264와 ffprobe가 필요합니다. 파일 재생률과 엔진의 실제 FPS는 구분합니다.
 - `npm run schema`는 VS Code용 [JSON Schema](docs/world.schema.json)를 재생성합니다. 필드 경계와 기본값은 [Zod](src/engine/world.ts)와 [공통 범위](src/engine/limits.ts)에서 관리합니다.
 - `npm run package:core`는 DOM·Three.js·Electron에 의존하지 않는 ESM 코어와 타입 선언, 예제 파일을 tarball로 만듭니다.
@@ -284,7 +312,7 @@ npm run verify:mac
 ## 현재 경계
 
 - 첫 실기 목표는 Apple Silicon, 내부 1920×800에서 33.3ms입니다. GPU가 없는 Linux의 실행 검증만으로 이 목표나 운영체제 간 픽셀 일치를 보장할 수 없습니다.
-- 지형은 유한합니다. 세부 중심은 지도에서 옮길 수 있고 위치에 따라 촘촘함이 달라집니다. 촬영 중 지형 타일을 연속으로 교체하지 않습니다. 물은 한 높이의 평면이며 구름의 빛과 수로의 흐름은 근사합니다. 지표 추적은 바위와 구조물을 피하지 않습니다.
+- 지형은 유한합니다. 세부 중심은 지도에서 옮길 수 있고 위치에 따라 촘촘함이 달라집니다. 촬영 중 지형 타일을 연속으로 교체하지 않습니다. 물은 한 높이의 평면이며 구름의 빛과 수로의 흐름은 근사합니다. 고산 초지의 지표 추적은 바위 주변에서 높이를 완만하게 올립니다. 그 밖의 지형이나 구조물에는 개별 충돌 처리가 없습니다.
 - 플랫폼과 GPU에 따라 WebGL 2로 대체할 수 있습니다. 컴퓨트 기능은 이 경로에서 제공하지 않습니다. 타임스탬프를 얻지 못하면 GPU 시간은 미측정입니다.
 - 소프트웨어 WebGL 2에서는 **Shift+P** 저장에 수십 초가 걸릴 수 있습니다. 장치 연결이 끊기던 두 사례에서 [PNG 저장 직전과 고해상도 지표를 그리기 전에 앞선 작업의 완료를 확인](docs/capture.ko.md)해 해결했습니다. 편집 중인 월드를 먼저 저장하세요. 다른 기기에서도 문제가 생기면 앱을 다시 열고 **P**로 미리보기를 저장하세요.
 - [개발 범위와 레퍼런스](docs/scope.ko.md)에 원 프로젝트와의 관계, 다음 실험과 제약을 기록했습니다. 저장소와 패키지는 비공개입니다.

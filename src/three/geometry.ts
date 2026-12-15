@@ -1,5 +1,13 @@
+import { turfShadowLayer } from './contact'
+import { bedSampler } from '../engine/turf'
+import { grassHabitat, type GrassSite } from '../engine/sward'
+import { grassTiles } from './grass-tiles'
+import type { Frame } from '../engine/time'
+import cragData from '../../assets/alpine/crags.bin?url&inline'
+import { readCrags } from './crags'
 import { partition } from './partition'
-import { stems, leafBatch, type LeafBatch } from './foliage'
+import { splitTerrain } from './terrain-ranges'
+import { alpineTuft, stems, leafBatch, type LeafBatch } from './foliage'
 import { projectionScale } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
@@ -10,6 +18,7 @@ import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
+  grass?: ReturnType<typeof grassTiles>
   plants: LeafBatch[]
   rocks: T.InstancedMesh[]
   structures: T.InstancedMesh[]
@@ -52,14 +61,29 @@ export function geometry(
       locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
-  const stoneLimit = world.terrain.profile === 'tundra' ? 384 : 32000
+  const stoneLimit = world.terrain.elevation ? 384 : 32000
   const grassLimit = 1536
-  const rocks = !world.rocks?.length
-    ? []
-    : world.terrain.profile === 'tundra'
-      ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
-      : [rockGeometry()]
-  const flora = world.meadows?.length ? { sedge: stems('sedge'), cotton: stems('cotton') } : undefined
+  const crags =
+    world.rocks?.length && world.terrain.elevation?.alpine
+      ? readCrags(
+          Uint8Array.from(atob(cragData.slice(cragData.indexOf(',') + 1)), (c) => c.charCodeAt(0))
+            .buffer,
+        )
+      : undefined
+  const rocks = crags
+    ? crags.shapes
+    : !world.rocks?.length
+      ? []
+      : world.terrain.elevation
+        ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
+        : [rockGeometry()]
+  const flora = world.meadows?.length
+    ? { sedge: stems('sedge'), cotton: stems('cotton', !!world.terrain.elevation?.alpine) }
+    : undefined
+  const turf =
+    flora && world.terrain.elevation?.alpine
+      ? Array.from({ length: 6 }, (_, i) => alpineTuft(i))
+      : undefined
   const finishes = {
     leaves: flora ? materials.leaves() : undefined,
     land: materials.land(),
@@ -69,16 +93,33 @@ export function geometry(
     stone: rocks.length ? materials.stone() : undefined,
   }
   finishes.land.shadowSide = T.DoubleSide
-  function ground({ positions, indices, shelter }: Geometry['terrain']) {
+  const clips = new WeakMap<T.Mesh, ReturnType<typeof splitTerrain>>()
+  function ground(terrain: Geometry['terrain']) {
+    const { positions, indices, shelter, runoff, windShadow } = terrain.surround ?? terrain
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(positions, 3))
     if (shelter) g.setAttribute('shelter', new T.BufferAttribute(shelter, 1))
+    if (runoff) g.setAttribute('runoff', new T.BufferAttribute(runoff, 1))
+    if (windShadow) g.setAttribute('windShadow', new T.BufferAttribute(windShadow, 1))
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
+    if (materials.grass) {
+      const habitat = grassHabitat(
+        terrain.surround ?? terrain,
+        g.getAttribute('normal').array,
+        world.seed,
+      )
+      g.setAttribute('grassHabitat', new T.BufferAttribute(habitat, 1))
+    }
     const land = new T.Mesh(g, finishes.land)
     if (beforeTerrain) land.onBeforeRender = beforeTerrain
     land.position.copy(origin).negate()
     land.castShadow = land.receiveShadow = true
+    // The reference WebGL software path deliberately drains once before
+    // the single terrain draw. Preserve that ordering on this backend.
+    if (terrain.branches && !beforeTerrain && world.render.passes?.terrainCulling === true) {
+      clips.set(land, splitTerrain(land, terrain, world.water?.level))
+    }
     return land
   }
   function structures(data: Geometry['sections']) {
@@ -103,8 +144,9 @@ export function geometry(
     const groups = rocks.map((): Geometry['rocks'] => [])
     for (const stone of data) {
       const width = stone.scale[0]
-      const variant =
-        rocks.length === 1 || width < 0.76
+      const variant = crags
+        ? crags.index(stone)
+        : rocks.length === 1 || width < 0.76
           ? 0
           : width < 2.4
             ? 1 + Math.floor(stone.yaw / Math.PI)
@@ -117,21 +159,53 @@ export function geometry(
       ),
     )
   }
-  function plantGroups(data: Geometry['plants']) {
+  function plantGroups(data: Geometry['plants'], site?: GrassSite) {
     if (!flora || !finishes.leaves) return []
     const batches: LeafBatch[] = []
+    const sample = materials.grass?.turf && site ? bedSampler(site) : undefined
     for (const family of ['sedge', 'cotton'] as const) {
       const values = data.filter((t) => t.family === family)
-      for (const group of partition(values, grassLimit))
-        batches.push(batch(leafBatch(group, finishes.leaves, flora[family]), group))
+      if (turf && family === 'sedge') {
+        const rows = turf.map((): Geometry['plants'] => [])
+        for (const plant of values) {
+          const i = Math.floor((plant.yaw * 23) / (Math.PI * 2))
+          rows[i < 20 ? i % 4 : 4 + (i % 2)].push(plant)
+        }
+        for (const [i, list] of rows.entries())
+          for (const group of partition(list, grassLimit))
+            batches.push(batch(leafBatch(group, finishes.leaves, turf[i], sample), group))
+      } else
+        for (const group of partition(values, grassLimit))
+          batches.push(batch(leafBatch(group, finishes.leaves, flora[family], sample), group))
+    }
+    if (
+      sample &&
+      world.render.passes?.grassBlades !== false &&
+      world.render.passes?.turfShadows !== false
+    ) {
+      finishes.leaves.shadowSide = T.DoubleSide
+      for (const mesh of batches) {
+        mesh.castShadow = true
+        mesh.layers.enable(turfShadowLayer)
+      }
     }
     return batches
   }
   function meshes(parts: Parts) {
-    return [parts.land, ...parts.rocks, ...parts.structures, ...parts.plants]
+    return [
+      parts.land,
+      ...parts.rocks,
+      ...parts.structures,
+      ...parts.plants,
+      ...(parts.grass ? [parts.grass.group] : []),
+    ]
   }
   function release(parts: Parts, keep?: Parts) {
-    if (parts.land !== keep?.land) parts.land.geometry.dispose()
+    if (parts.grass !== keep?.grass) parts.grass?.dispose()
+    if (parts.land !== keep?.land)
+      parts.land.traverse((object) => {
+        if (object instanceof T.Mesh) object.geometry.dispose()
+      })
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
@@ -140,12 +214,27 @@ export function geometry(
   let data: Geometry | undefined
   function install(next: Geometry) {
     const before = current
+    const land = before && next.terrain === data?.terrain ? before.land : ground(next.terrain)
+    const site = materials.grass
+      ? {
+          terrain: next.terrain,
+          potential: land.geometry.getAttribute('grassHabitat').array as Float32Array,
+          seed: world.seed,
+          level: world.water?.level ?? -50000,
+        }
+      : undefined
     const candidate = {
-      land:
-        before && next.terrain === data?.terrain
-          ? before.land
-          : ground(next.terrain.surround ?? next.terrain),
-      plants: before && next.plants === data?.plants ? before.plants : plantGroups(next.plants),
+      land,
+      grass:
+        before && before.land === land
+          ? before.grass
+          : materials.grass && site
+            ? grassTiles(world, site, materials.grass, materials.coats)
+            : undefined,
+      plants:
+        before && next.plants === data?.plants && (!site || before.land === land)
+          ? before.plants
+          : plantGroups(next.plants, site),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
       structures:
         before && next.sections === data?.sections ? before.structures : structures(next.sections),
@@ -174,15 +263,22 @@ export function geometry(
     rebase() {
       if (current) position(current)
     },
-    vegetation(camera: T.PerspectiveCamera, rasterHeight: number) {
+    visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame) {
+      current?.grass?.update(frame, rasterHeight, origin, camera)
+      if (current) clips.get(current.land)?.(camera, origin)
       if (!current?.plants.length) return
       const scale = projectionScale(camera.fov, camera.aspect, rasterHeight)
-      for (const mesh of current.plants) mesh.updateVisibility(camera.position, scale)
+      const reach = materials.grass?.turf ? materials.grass.reach.value.z : undefined
+      for (const mesh of current.plants) {
+        if (current.grass && (!frame.cover || world.render.passes?.grassBlades === false))
+          mesh.visible = false
+        else mesh.updateVisibility(camera.position, scale, reach)
+      }
     },
     pick(camera: T.Camera, x: number, y: number) {
       const ray = new T.Raycaster()
       ray.setFromCamera(new T.Vector2(x, y), camera)
-      const hit = ray.intersectObjects(scene.children, false).find((h) => h.object.visible)
+      const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)
         return hit.object.userData.generators?.[hit.instanceId] as string | undefined
     },
@@ -195,6 +291,7 @@ export function geometry(
       cube.dispose()
       flora?.sedge.dispose()
       flora?.cotton.dispose()
+      turf?.forEach((f) => f.dispose())
       rocks.forEach((g) => g.dispose())
       current = undefined
       data = undefined

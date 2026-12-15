@@ -78,7 +78,7 @@ export const worldSchema = z
     name: z.string().trim().min(1).max(60),
     seed: bounded(limits.seed),
     terrain: z.strictObject({
-      profile: z.enum(['alpine', 'mesa', 'tundra']),
+      profile: z.enum(['alpine', 'mesa', 'tundra', 'desert']),
       elevation: z
         .strictObject({
           id,
@@ -95,18 +95,36 @@ export const worldSchema = z
           channelDepth: n.min(0).max(40),
           ridgeDetail: bounded(limits.ridgeDetail).optional(),
           incision: bounded(limits.incision).optional(),
+          gullyDepth: bounded(limits.gullyDepth).optional(),
+          alpine: z
+            .strictObject({
+              fracture: bounded(limits.fracture),
+              grassHeight: bounded(limits.grassHeight).optional(),
+              turfDepth: bounded(limits.turfDepth).optional(),
+              bench: z
+                .strictObject({
+                  radius: n.min(8).max(2000),
+                  level: meters,
+                  slope: z.tuple([n.min(-1).max(1), n.min(-1).max(1)]),
+                  course: z.strictObject({ heading: angle, width: n.min(1).max(400) }).optional(),
+                })
+                .optional(),
+            })
+            .optional(),
           dunes: z
             .strictObject({
               height: bounded(limits.duneHeight),
               heading: angle,
-              wavelength: n.min(2).max(120),
+              wavelength: bounded(limits.duneWavelength),
               sand: color,
+              playaLevel: bounded(limits.playaLevel).optional(),
             })
             .optional(),
         })
         .optional(),
       cover: bounded(limits.cover).optional(),
       wetness: bounded(limits.wetness).optional(),
+      weathering: bounded(limits.weathering).optional(),
       relief: positive,
       frequency: positive,
       valley: positive,
@@ -168,6 +186,7 @@ export const worldSchema = z
           radius: bounded(limits.radius),
           count: bounded(limits.clumps),
           height: bounded(limits.bladeHeight),
+          windwardThinning: bounded(limits.windwardThinning).optional(),
         }),
       )
       .max(4)
@@ -179,6 +198,8 @@ export const worldSchema = z
           center: z.tuple([n.min(-16000).max(16000), n.min(-16000).max(16000)]),
           radius: bounded(limits.radius),
           count: bounded(limits.stones),
+          talusBias: bounded(limits.talusBias).optional(),
+          shoreBias: bounded(limits.shoreBias).optional(),
           size: z.tuple([n.min(0.1).max(200), n.min(0.1).max(200)]),
         }),
       )
@@ -202,6 +223,26 @@ export const worldSchema = z
     render: z.strictObject({
       passes: z
         .strictObject({
+          grassCache: z.boolean().optional(),
+          grassCulling: z.boolean().optional(),
+          grassReflection: z.boolean().optional(),
+          mirrorSkyFit: z.boolean().optional(),
+          grassBlades: z.boolean().optional(),
+          grassStands: z.boolean().optional(),
+          grassCurves: z.boolean().optional(),
+          grassClumps: z.boolean().optional(),
+          grassSubstrate: z.boolean().optional(),
+          grassFringe: z.boolean().optional(),
+          grassCanopy: z.boolean().optional(),
+          turfRelief: z.boolean().optional(),
+          turfFibres: z.boolean().optional(),
+          turfTrace: z.boolean().optional(),
+          turfShoots: z.boolean().optional(),
+          turfShadows: z.boolean().optional(),
+          turfTiling: z.boolean().optional(),
+          turfCompute: z.boolean().optional(),
+          mistCulling: z.boolean().optional(),
+          terrainCulling: z.boolean().optional(),
           volume: z.boolean().optional(),
           atmosphere: z.boolean().optional(),
           shadows: z.boolean().optional(),
@@ -216,13 +257,67 @@ export const worldSchema = z
     }),
   })
   .superRefine((w, ctx) => {
-    if (w.terrain.profile === 'tundra' && !w.terrain.elevation)
+    const desert = w.terrain.profile === 'desert'
+    const surveyed = desert || w.terrain.profile === 'tundra'
+    if (surveyed && !w.terrain.elevation)
       ctx.addIssue({
         code: 'custom',
         path: ['terrain', 'elevation'],
-        message: '툰드라 지형에는 표고 자료가 필요합니다.',
+        message: '툰드라와 사막 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    const alpine = terrain?.alpine
+    if (alpine && (w.terrain.profile !== 'tundra' || terrain.dunes))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'alpine'],
+        message: '산악 지형은 사구가 없는 툰드라에서 사용하세요.',
+      })
+    if (
+      alpine?.bench &&
+      (!terrain?.focus || (alpine.bench.course && (!w.water || !terrain.channelDepth)))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'alpine', 'bench'],
+        message: '산악 단구에는 초점이 필요합니다. 하천에는 수면과 양수인 하상 깊이를 설정하세요.',
+      })
+    if (desert && !terrain?.dunes)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'dunes'],
+        message: '사막 지형에는 사구 높이, 방향, 파장과 모래색이 필요합니다.',
+      })
+    if (!desert && terrain?.dunes?.playaLevel !== undefined)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'dunes', 'playaLevel'],
+        message: '마른 하상은 사막 지형에서 설정하세요.',
+      })
+    if (desert && terrain?.gullyDepth !== undefined)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation', 'gullyDepth'],
+        message: '사면 침식골은 툰드라 지형에서 사용하세요.',
+      })
+    if (desert && terrain && (terrain.channelDepth !== 0 || terrain.channelOffset !== 0))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'elevation'],
+        message: '사막 지형의 channelDepth와 channelOffset은 0으로 두고 물길은 incision으로 조절하세요.',
+      })
+    if (
+      desert &&
+      (w.terrain.snowDrift != null ||
+        w.terrain.strata ||
+        w.terrain.cover != null ||
+        w.terrain.wetness != null)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'profile'],
+        message: '암층, 적설 편향, 이끼와 젖음 설정은 툰드라 지형에서 사용하세요.',
+      })
     if (terrain?.detailSites?.length && terrain.sampling !== 'adaptive')
       ctx.addIssue({
         code: 'custom',
@@ -244,21 +339,22 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
-    if (w.environment.cloudBase != null && w.terrain.profile !== 'tundra')
+    if (w.environment.cloudBase != null && !surveyed)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'cloudBase'],
-        message: '구름층 높이는 툰드라 지형에만 적용할 수 있습니다.',
+        message: '구름층 높이 설정은 툰드라와 사막에서 지원합니다.',
       })
-    if (w.environment.mist && w.terrain.profile !== 'tundra')
+    if (w.environment.mist && !surveyed)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'mist'],
-        message: '층 안개 설정은 툰드라 지형에만 적용할 수 있습니다.',
+        message: '층 안개 설정은 툰드라와 사막에서 지원합니다.',
       })
     if (
-      w.terrain.profile !== 'tundra' &&
+      !surveyed &&
       (w.terrain.elevation ||
+        w.terrain.weathering != null ||
         w.terrain.cover != null ||
         w.terrain.strata ||
         w.terrain.snowDrift != null ||
@@ -272,7 +368,7 @@ export const worldSchema = z
         code: 'custom',
         path: ['terrain', 'profile'],
         message:
-          '표고 자료, 암층, 적설 편향, 이끼, 젖음과 수면 세부 설정은 툰드라 지형에만 적용할 수 있습니다.',
+          '표고 자료와 풍화 설정은 툰드라와 사막에서 지원합니다. 암층, 적설 편향, 이끼, 젖음은 툰드라 전용입니다.',
       })
     const ids = new Set<string>()
     function check(value: string, path: (string | number)[]) {
@@ -282,9 +378,29 @@ export const worldSchema = z
     w.architecture.features.forEach((f, i) =>
       check(objectId(f, i), ['architecture', 'features', i, 'id']),
     )
-    w.meadows?.forEach((f, i) => check(f.id, ['meadows', i, 'id']))
+    w.meadows?.forEach((f, i) => {
+      check(f.id, ['meadows', i, 'id'])
+      if (f.windwardThinning !== undefined && !terrain?.dunes)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['meadows', i, 'windwardThinning'],
+          message: '풍상면 밀도 감소에는 사구의 바람 방향이 필요합니다.',
+        })
+    })
     w.rocks?.forEach((f, i) => {
       check(f.id, ['rocks', i, 'id'])
+      if (f.shoreBias !== undefined && !w.water)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rocks', i, 'shoreBias'],
+          message: '물가 퇴적 편향에는 수면 높이가 필요합니다.',
+        })
+      if (f.talusBias !== undefined && w.terrain.weathering === undefined)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rocks', i, 'talusBias'],
+          message: '너덜 퇴적 편향은 terrain.weathering이 있는 표고 월드에서 사용하세요.',
+        })
       if (f.size[0] > f.size[1])
         ctx.addIssue({
           code: 'custom',

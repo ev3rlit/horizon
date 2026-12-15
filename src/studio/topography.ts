@@ -1,43 +1,58 @@
 import { clamp } from '../engine/time'
+import {
+  analysisRegion as chart,
+  sampleRows,
+  analysisRows,
+  exposureRows,
+  type AnalysisGrid,
+  type TerrainAnalysis,
+} from '../engine/analysis'
 import type { TerrainView } from '../engine/runtime'
+import { paintAnalysis, type MapLayer } from './analysis-map'
 
-export function chart(x: number, z: number, span: number) {
-  if (![x, z, span].every(Number.isFinite) || span <= 0 || span > 32000)
-    throw new RangeError('지도 범위를 확인하세요.')
-  const half = span / 2,
-    edge = 16000 - half
-  const left = clamp(x, -edge, edge) - half
-  const top = clamp(z, -edge, edge) - half
-  return {
-    span,
-    left,
-    top,
-    point: (u: number, v: number) => [left + clamp(u) * span, top + clamp(v) * span] as const,
-    uv: (x: number, z: number) => [(x - left) / span, (z - top) / span] as const,
+export { chart }
+
+// The map owns only the current footprint. A layer change reuses the last
+// complete samples. Cancelling a generator never publishes partial arrays.
+export function mapSource(
+  terrain: Pick<TerrainView, 'bed' | 'level'>,
+  frame: ReturnType<typeof chart>,
+  n: number,
+) {
+  if (!Number.isInteger(n) || n < 2) throw new RangeError('지도 크기를 확인하세요.')
+  let grid: AnalysisGrid | undefined
+  let fields: TerrainAnalysis | undefined
+  return function* paint(rgba: Uint8ClampedArray, layer: MapLayer, heading: number) {
+    if (rgba.length !== 4 * n * n) throw new RangeError('지도 크기를 확인하세요.')
+    if (!grid) grid = yield* sampleRows(terrain.bed, frame, n)
+    if (layer === 'relief') {
+      yield* shade(grid, frame.span, terrain.level, rgba)
+      return
+    }
+    if (!fields) fields = yield* analysisRows(grid, heading)
+    else if (fields.heading !== heading) fields = yield* exposureRows(fields, heading)
+    yield* paintAnalysis(fields, layer, rgba)
+    return fields
   }
 }
 
-// Normalised slope from central differences. Light always arrives from
-// the northwest, so the graphic stays legible during lighting edits.
-// Yield row boundaries for cancellation and incremental presentation.
 export function* relief(
   terrain: Pick<TerrainView, 'bed' | 'level'>,
   frame: ReturnType<typeof chart>,
   n: number,
   rgba: Uint8ClampedArray,
 ) {
-  if (!Number.isInteger(n) || n < 2 || rgba.length !== 4 * n * n)
-    throw new RangeError('지도 크기를 확인하세요.')
-  const step = frame.span / n
-  const interval = frame.span >= 16000 ? 125 : frame.span >= 2000 ? 50 : frame.span >= 500 ? 10 : 2
-  const heights = new Float32Array(n * n)
-  const { level = -Infinity } = terrain
-  for (let row = 0; row < n; row++) {
-    const z = frame.top + step * (row + 0.5)
-    for (let col = 0; col < n; col++)
-      heights[row * n + col] = terrain.bed(frame.left + step * (col + 0.5), z)
-    yield
-  }
+  yield* mapSource(terrain, frame, n)(rgba, 'relief', 0)
+}
+
+// Light always arrives from the northwest, independent of lighting edits.
+function* shade(
+  { heights, side: n, spacing: step }: AnalysisGrid,
+  span: number,
+  level = -Infinity,
+  rgba: Uint8ClampedArray,
+) {
+  const interval = span >= 16000 ? 125 : span >= 2000 ? 50 : span >= 500 ? 10 : 2
   const datum = Number.isFinite(level) ? level : 0
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {

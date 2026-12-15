@@ -1,0 +1,20 @@
+Astra Engine · Environmental recordings
+
+National Park Service (NPS), Rocky Mountain National Park, Colorado, USA.
+Recordist J. Job (Jacob Job). Public domain per the park sound library.
+https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm
+https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm
+
+Wind Soundscape from Gem Lake
+https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-WindAmbientGemLakeROMO52516Final1.mp3
+Excerpt 88.2–143.2 s. High-pass 63 Hz, +5 dB, 48 kHz stereo Opus.
+At playback the final four seconds overlap the opening four seconds.
+
+Stream Soundscape from the Black Canyon Trail
+https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-StreamAmbientROMO52516BlackCanyonTrailFinal1.mp3
+Excerpt 23.6–63.6 s. High-pass 46 Hz, 48 kHz stereo Opus.
+At playback the final three seconds overlap the opening three seconds.
+
+The application mixes the recordings according to terrain, wind and water.
+These are not field recordings from Switzerland, Norway or Iceland.
+The National Park Service does not sponsor or endorse this project.

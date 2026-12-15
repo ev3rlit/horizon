@@ -1,0 +1,64 @@
+{
+  "06-namib": {
+    "codec_name": "vp9",
+    "width": 1536,
+    "height": 640,
+    "hud": "Namib Sand Sea   00:00:00   #0\nWebGPU   정지\n내부 1536 × 640 · MSAA 4×\n창 1536 × 640 · DPR 2.00\nCPU 제출 1.90 ms\nGPU 패스 구간 4.78 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 939.7 ms\n16 draws · 571,578 tris\n22 textures · 3 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Namib Sand Sea   00:18:01   #433\nWebGPU   120 FPS\n내부 1536 × 640 · MSAA 4×\n창 1536 × 640 · DPR 2.00\nCPU 제출 0.60 ms\nGPU 패스 구간 4.78 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 939.7 ms\n16 draws · 571,578 tris\n22 textures · 3 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 18013.853792,
+    "mime": "video/webm;codecs=vp9",
+    "size": 26801506,
+    "sha256": "ffcdd7c223f5d6e6be4a5393b02261476d0e6168db0d6fafafae87f992bce4e7",
+    "duration": 17.998,
+    "frames": 541,
+    "diffs": [
+      {
+        "width": 1536,
+        "height": 640,
+        "mean": 41.835775756835936,
+        "p99": 153,
+        "max": 184,
+        "sigma": 48.724146561189805
+      },
+      {
+        "width": 1536,
+        "height": 640,
+        "mean": 41.4328121609158,
+        "p99": 183,
+        "max": 206,
+        "sigma": 65.12231482391424
+      }
+    ]
+  },
+  "05-landmannalaugar": {
+    "codec_name": "vp9",
+    "width": 1536,
+    "height": 640,
+    "hud": "Landmannalaugar   00:00:00   #0\nWebGPU   정지\n내부 1536 × 640 · MSAA 4×\n창 1536 × 640 · DPR 2.00\nCPU 제출 2.00 ms\nGPU 패스 구간 미측정\n지표 추적 1.70 m · 3 m/s\n월드 로드 1183.8 ms\n26 draws · 1,019,649 tris\n26 textures · 9 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Landmannalaugar   00:18:01   #433\nWebGPU   120 FPS\n내부 1536 × 640 · MSAA 4×\n창 1536 × 640 · DPR 2.00\nCPU 제출 0.60 ms\nGPU 패스 구간 4.46 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 1183.8 ms\n25 draws · 989,809 tris\n26 textures · 9 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 18005.715583,
+    "mime": "video/webm;codecs=vp9",
+    "size": 29064649,
+    "sha256": "baa3a2f36da2a8ff525d0f60fa26534709a87db1dc2ef28dc2f23ae3beee9f6a",
+    "duration": 17.965,
+    "frames": 540,
+    "diffs": [
+      {
+        "width": 1536,
+        "height": 640,
+        "mean": 42.215228949652776,
+        "p99": 144,
+        "max": 238,
+        "sigma": 41.40832870343029
+      },
+      {
+        "width": 1536,
+        "height": 640,
+        "mean": 44.98768819173177,
+        "p99": 158,
+        "max": 220,
+        "sigma": 38.399746704250234
+      }
+    ]
+  }
+}

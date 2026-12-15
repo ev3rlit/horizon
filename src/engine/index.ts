@@ -14,5 +14,12 @@ export * from './limits.js'
 export * from './survey.js'
 export * from './meadow.js'
 export { flowArea } from './drainage.js'
+export {
+  analysisRegion,
+  sampleTerrainGrid,
+  analyzeTerrain,
+  type AnalysisGrid,
+  type TerrainAnalysis,
+} from './analysis.js'
 export type { Ground, TerrainMesh, TerrainSurface } from './adaptive.js'
 export { withSurround, surroundRadius } from './surround.js'

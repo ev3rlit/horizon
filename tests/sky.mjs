@@ -8,11 +8,14 @@ const width = 1440,
   height = 600
 const views = [
   { world: '05-landmannalaugar', first: 156, rows: 212 },
+  { world: '05-landmannalaugar', first: 710, rows: 218 },
+  { world: '06-namib', first: 0, rows: 147 },
   { world: '03-krossa', first: 0, rows: 158 },
   { world: '04-stokksnes', first: 0, rows: 198 },
 ]
 const variants = [
-  { name: 'dense', steps: 160 },
+  { name: 'dense', steps: 180 },
+  { name: 'adaptive', steps: 40 },
   { name: 'interleaved', steps: 40 },
   { name: 'ordered', steps: 40 },
   { name: 'middle', steps: 40 },
@@ -21,8 +24,8 @@ const variants = [
 await mkdir(out, { recursive: true })
 // Hold density's spatial frequency cutoff constant across the quadratures.
 // A higher sample count must not bring in an entirely different cloud.
-// The old and dense passes share the former five-tap resolve. The current
-// pass uses the production shader, including its four bilinear reads.
+// The reference, ordered and adaptive passes share the shipping resolve.
+// Interleaved and middle retain the older five-tap reconstruction.
 const fixture = {
   name: 'sky-sampling',
   enforce: 'pre',
@@ -40,14 +43,21 @@ const fixture = {
         `!skyPass ? float(.5)
         : window.variant.name==='interleaved'
           ? interleavedGradientNoise(screenCoordinate.xy).sub(.5).mul(.92).add(.5)
-          : window.variant.name.startsWith('ordered') ? skyOffset() : float(.5)`,
+          : window.variant.name==='adaptive'||window.variant.name.startsWith('ordered') ? skyOffset() : float(.5)`,
       )
-      .replace('const footprint = ds.mul(', 'const footprint = skyPass ? segment.div(40) : ds.mul(')
+      .replace(
+        'const adaptiveSky = skyPass',
+        'const adaptiveSky = skyPass && window.variant.name==="adaptive"',
+      )
+      .replace(
+        'const footprint = band.mul(',
+        'const footprint = skyPass && !adaptiveSky ? segment.div(40) : band.mul(',
+      )
       .replace(
         insert,
         `
         const bu=texel.mul(vec2(.66,.29)),bv=texel.mul(vec2(-.29,.66))
-        const blurred = !window.variant.name.startsWith('ordered')
+        const blurred = ['interleaved','middle'].includes(window.variant.name)
           ? buffer.mul(.36)
             .add(buffer.sample(screenUV.add(bu)).mul(.16))
             .add(buffer.sample(screenUV.sub(bu)).mul(.16))
@@ -55,9 +65,9 @@ const fixture = {
             .add(buffer.sample(screenUV.sub(bv)).mul(.16))
           : buffer`,
       )
-    assert.equal(patched.split('window.variant.').length, 5)
+    assert.equal(patched.split('window.variant.').length, 7)
     assert.equal(patched.split(', footprint)').length, 4)
-    assert.equal(patched.split('skyPass ? segment.div(40)').length, 2)
+    assert.equal(patched.split('skyPass && !adaptiveSky ? segment.div(40)').length, 2)
     return patched
   },
 }
@@ -118,7 +128,7 @@ await browserTest(
     for (const { world, first, rows } of views) {
       const reference = new Map()
       // Compare additional cost and filter choices at the stress case.
-      for (const variant of first === 156 ? variants : variants.slice(0, 3)) {
+      for (const variant of first === 156 ? variants : variants.slice(0, 4)) {
         await page.evaluate(
           async ({ world, variant }) => {
             window.variant = variant
@@ -166,6 +176,16 @@ await browserTest(
     for (const { world, first } of views) {
       const get = (name) =>
         results.find((r) => r.world === world && r.frame === first && r.name === name)
+      // Also protect short sky rays and sparse cloud cover in the coastal worlds.
+      assert.ok(get('adaptive').rms <= get('ordered').rms + 0.01, world)
+      assert.ok(get('adaptive').gradientRms <= get('ordered').gradientRms + 0.01, world)
+      if (world === '05-landmannalaugar') {
+        assert.ok(get('adaptive').rms < get('ordered').rms)
+        assert.ok(get('adaptive').gradientRms < get('ordered').gradientRms)
+        const next = (name) =>
+          results.find((r) => r.world === world && r.frame === first + 1 && r.name === name)
+        assert.ok(next('adaptive').temporalRms < next('ordered').temporalRms)
+      }
       assert.ok(get('ordered').gradientRms < get('interleaved').gradientRms, world)
       assert.ok(get('ordered').rms < get('interleaved').rms, world)
     }

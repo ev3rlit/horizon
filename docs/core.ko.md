@@ -23,13 +23,19 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에 여섯 월드를 교체합니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에 일곱 월드를 교체합니다.
+
+[사막과 산맥의 배치 예제](features/ta/landscape-guide.ko.md)는 `terrainProbe(geometry.terrain, x, z)`의 `shelter`, `runoff`, `windShadow`를 사용합니다. 제공되지 않은 속성은 생략합니다. 직접 `generateParts`를 호출할 때 식생만 바꾸면 `windShadow`, 너덜만 바꾸면 `shelter`와 `runoff`를 기존 지형의 위치·위상과 함께 넘깁니다. 편집기의 `terrain.probe`도 같은 보간 결과를 사용합니다.
 
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
+## 지형 분석
+
+공개 코어의 `analysisRegion(x, z, span)`으로 범위를 지정하고 `sampleTerrainGrid(bed, region, side)`로 셀 중심의 높이를 읽습니다. `analyzeTerrain(grid, heading)`은 경사각, 내리막 방위, 높이 라플라시안, 하류 인덱스, 집수 셀 수와 바람 노출을 반환합니다. [예제와 16비트 내보내기](features/ta/analysis-guide.ko.md)에서 좌표계와 단위를 확인하세요.
+
 ## 표고 자료를 사용한 촬영 경로 검사
 
-같은 프로젝트에 다음 코드를 `relief.mjs`로 저장하고 `node relief.mjs`로 실행합니다. 이 예제는 패키지의 공개 경로 두 개를 통해 월드와 표고를 각각 읽습니다. `compile`의 세 번째 인자로 압축 해제한 격자를 전달합니다. 지형 ID가 다른 격자를 주거나 필요한 표고를 빠뜨리면 오류를 반환합니다.
+같은 프로젝트에 다음 코드를 `relief.mjs`로 저장하고 `node relief.mjs`로 실행합니다. 이 예제는 패키지의 공개 경로에서 월드와 두 종류의 표고를 읽습니다. `compile`의 세 번째 인자에 중앙 격자를, 네 번째에 원경 격자를 전달합니다. 지형 ID가 다른 격자를 주거나 필요한 표고를 빠뜨리면 오류를 반환합니다.
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -40,14 +46,16 @@ const w = parseWorld(await readFile(asset('05-landmannalaugar.json'), 'utf8'))
 const id = w.terrain.elevation.id
 const bytes = await readFile(asset('relief/' + id + '.r16.gz'))
 const grid = await decodeElevation(id, bytes)
-const { terrain } = compile(w, w.render.terrainCells, grid)
+const outer = await readFile(asset('relief/surround/' + id + '.r16.gz'))
+const wide = await decodeElevation(id + '-surround', outer)
+const { terrain } = compile(w, w.render.terrainCells, grid, wide)
 const report = surveyCamera(w, terrain)
 console.log(w.name, report.frames, report.minimum.meters.toFixed(3))
 const [x, , z] = w.camera[0].eye
 console.log(terrainProbe(terrain, x, z))
 ```
 
-기본 경로는 721개 표본, 최소 지면 간격 3.920 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
+기본 경로는 721개 표본, 최소 지면 간격 5.679 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
 
 데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 
@@ -96,7 +104,7 @@ console.log('추가 정점', (draw.positions.length - terrain.positions.length) 
 
 ## 구름 그림자와 태양 방향
 
-툰드라의 `environment.cloudBase`는 구름 밑면의 월드 Y 좌표입니다. −500~6,000 m 사이에서 조절합니다. 생략하면 880 m이고 구름층은 그 위로 840 m까지 이어집니다. `evaluate`가 돌려주는 `frame.cloudBase`는 기본값까지 반영한 수치입니다. 구름 그림자를 계산하는 예제도 같은 높이를 씁니다. 낮은 안개의 중심은 `environment.mist.height`로 독립적으로 조절합니다.
+툰드라와 사막의 `environment.cloudBase`는 구름 밑면의 월드 Y 좌표입니다. −500~6,000 m 사이에서 조절합니다. 생략하면 880 m이고 구름층은 그 위로 840 m까지 이어집니다. `evaluate`가 돌려주는 `frame.cloudBase`는 기본값까지 반영한 수치입니다. 구름 그림자를 계산하는 예제도 같은 높이를 씁니다. 낮은 안개의 중심은 `environment.mist.height`로 독립적으로 조절합니다.
 
 배포한 코어의 `examples/cloud-light.mjs`로 GPU 없이 지표에 도달할 직사광의 비율을 추정할 수 있습니다. 아래 두 번째 명령은 터미널의 현재 경로에서 월드를 열고 두 번째 인자로 북마크를 찾습니다.
 

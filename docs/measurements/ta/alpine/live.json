@@ -1,0 +1,114 @@
+{
+  "07-jungfrau": {
+    "codec_name": "vp9",
+    "width": 1920,
+    "height": 800,
+    "hud": "Jungfrau · 바람이 머무는 초원   00:00:00   #0\n식생 · 월드 원본\n환경음 켜짐 · M\nWebGPU   정지\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 3.00 ms\nGPU 패스 구간 25.69 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3302.2 ms\n105 draws · 12,770,023 tris\n35 textures · 81 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Jungfrau · 바람이 머무는 초원   00:20:01   #481\n식생 · 월드 원본\n환경음 켜짐 · M\nWebGPU   54 FPS\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 1.30 ms\nGPU 패스 구간 25.69 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3302.2 ms\n95 draws · 12,638,821 tris\n35 textures · 82 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 20022.538791,
+    "audio": {
+      "state": "running",
+      "rate": 48000,
+      "loops": [
+        {
+          "seconds": 51,
+          "channels": 2
+        }
+      ],
+      "rms": 0.02607347882544104,
+      "codec_name": "opus",
+      "sample_rate": "48000",
+      "channels": 2,
+      "peak": 0.3694702088832855,
+      "length": 19.98
+    },
+    "appSha256": "06595b51ff97f7b445d8662f2b1ac2ec8ef6200b0eb257f4681607dd045eee13",
+    "mime": "video/webm;codecs=vp9,opus",
+    "size": 37103930,
+    "sha256": "146c394fbdf06fa41e8dd0ab7ce875d0d87757f7204c4e0ae9cc967f4b68fae3",
+    "duration": 19.927,
+    "frames": 586,
+    "timing": {
+      "p50": 35,
+      "p95": 56,
+      "p99": 65,
+      "p100": 71
+    },
+    "diffs": [
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 41.009442274305556,
+        "p99": 162,
+        "max": 235,
+        "sigma": 52.38137557810741
+      },
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 49.56277669270833,
+        "p99": 175,
+        "max": 238,
+        "sigma": 48.96100364721955
+      }
+    ]
+  },
+  "08-romsdalen": {
+    "codec_name": "vp9",
+    "width": 1920,
+    "height": 800,
+    "hud": "Romsdalen · 강이 열리는 골짜기   00:00:00   #0\n식생 · 월드 원본\n환경음 켜짐 · M\nWebGPU   정지\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 6.40 ms\nGPU 패스 구간 30.67 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3279.7 ms\n186 draws · 17,168,332 tris\n38 textures · 82 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "end": "Romsdalen · 강이 열리는 골짜기   00:20:02   #482\n식생 · 월드 원본\n환경음 켜짐 · M\nWebGPU   42 FPS\n내부 1920 × 800 · MSAA 4×\n창 1920 × 800 · DPR 2.00\nCPU 제출 1.70 ms\nGPU 패스 구간 30.67 ms\n지표 추적 1.70 m · 3 m/s\n월드 로드 3279.7 ms\n164 draws · 9,463,988 tris\n38 textures · 83 geometries\nWebGPU 사용 중 · 컴퓨트 지원\n깊이 Reversed Z\n최대 텍스처 8192 · 색상 타깃 8\napple metal-3",
+    "elapsed": 20024.892583,
+    "audio": {
+      "state": "running",
+      "rate": 48000,
+      "loops": [
+        {
+          "seconds": 51,
+          "channels": 2
+        },
+        {
+          "seconds": 37,
+          "channels": 2
+        }
+      ],
+      "rms": 0.03293229567599221,
+      "codec_name": "opus",
+      "sample_rate": "48000",
+      "channels": 2,
+      "peak": 0.4027591049671173,
+      "length": 19.98
+    },
+    "appSha256": "06595b51ff97f7b445d8662f2b1ac2ec8ef6200b0eb257f4681607dd045eee13",
+    "mime": "video/webm;codecs=vp9,opus",
+    "size": 30306083,
+    "sha256": "0189a695924a7b12ad74547c87fb5ce8c4b15d6657883de859083abea2b4aad2",
+    "duration": 19.902,
+    "frames": 482,
+    "timing": {
+      "p50": 44,
+      "p95": 62,
+      "p99": 71,
+      "p100": 76
+    },
+    "diffs": [
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 39.14212434895833,
+        "p99": 150,
+        "max": 244,
+        "sigma": 47.5615667678241
+      },
+      {
+        "width": 1920,
+        "height": 800,
+        "mean": 43.154399956597224,
+        "p99": 146,
+        "max": 218,
+        "sigma": 42.270911689231184
+      }
+    ]
+  }
+}

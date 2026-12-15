@@ -137,10 +137,7 @@ await browserTest(async (browser, url) => {
         continue
       if (
         variant === 'volume-off' &&
-        !(await page.evaluate(
-          (id) => JSON.parse(catalog[id + '.json']).terrain.profile === 'tundra',
-          id,
-        ))
+        !(await page.evaluate((id) => !!JSON.parse(catalog[id + '.json']).terrain.elevation, id))
       )
         continue
       if (

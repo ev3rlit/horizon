@@ -24,7 +24,7 @@ const executable = platform === 'win32' ? 'AstraEngine.exe' : 'astra-engine'
 const bundle = join(desktop, product + '.app')
 const resources = mac ? join(bundle, 'Contents', 'Resources') : join(desktop, 'resources')
 const app = join(resources, 'app.asar')
-const binary = mac ? join(bundle, 'Contents', 'MacOS', 'Electron') : join(desktop, executable)
+const binary = mac ? join(bundle, 'Contents', 'MacOS', product) : join(desktop, executable)
 
 await rm(desktop, { recursive: true, force: true })
 await mkdir(desktop, { recursive: true })
@@ -40,8 +40,12 @@ await writeFile(
   extractFile(archive, 'THIRD-PARTY-NOTICES.txt'),
 )
 if (mac) {
+  // Electron checks the executable basename when it reports isPackaged.
+  // Finder also needs the new name in the signed bundle's Info.plist.
+  await rename(join(bundle, 'Contents', 'MacOS', 'Electron'), binary)
   const info = join(bundle, 'Contents', 'Info.plist')
   for (const [key, value] of Object.entries({
+    CFBundleExecutable: product,
     CFBundleIdentifier: 'dev.ev3rlit.astra-engine',
     CFBundleName: product,
     CFBundleDisplayName: product,
@@ -54,6 +58,25 @@ if (mac) {
   // intentionally outside this build. The command fails on verification errors.
   execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', bundle], { stdio: 'inherit' })
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { stdio: 'inherit' })
+  // Put local launchers next to the signed bundle so both scenes open
+  // directly, including when the folder is moved or its path has spaces.
+  for (const [title, world, bookmark] of [
+    ['Jungfrau', '07-jungfrau'],
+    ['Romsdalen', '08-romsdalen'],
+    ['Underleaf', '07-jungfrau', 'cushion'],
+  ]) {
+    const launcher = join(desktop, title + '.command')
+    await writeFile(
+      launcher,
+      '#!/bin/zsh\nexec "${0:A:h}/Astra Engine.app/Contents/MacOS/Astra Engine" --player --world=' +
+        world +
+        '.json --gate' +
+        (bookmark ? ' --bookmark=' + bookmark : '') +
+        ' "$@"\n',
+      { mode: 0o755 },
+    )
+    execFileSync('/bin/zsh', ['-n', launcher])
+  }
 }
 await access(binary)
 const meta = {

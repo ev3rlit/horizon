@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Crosshair, Map, X } from 'lucide-react'
+import type { TerrainAnalysis } from '../engine/analysis'
 import type { TerrainView } from '../engine/runtime'
 import { limits, maxDetailSites } from '../engine/limits'
 import { cameraAt } from '../engine/time'
 import { lineFromTrack } from '../engine/detail'
 import type { Studio } from './controller'
-import { chart, relief } from './topography'
+import { chart, mapSource } from './topography'
+import {
+  describeCell,
+  drainageLine,
+  layerGradient,
+  legends,
+  mapCell,
+  mapLayers,
+  type MapLayer,
+} from './analysis-map'
 import './map.css'
 
 const side = 384
@@ -18,11 +28,17 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   const [frame, setFrame] = useState(() => chart(0, 0, 32000))
   const [height, setHeight] = useState(80)
   const [hover, setHover] = useState<readonly [number, number]>()
+  const [layer, setLayer] = useState<MapLayer>('relief')
+  const [windOffset, setWindOffset] = useState(0)
+  const prevailing = world.terrain.elevation?.dunes?.heading ?? 0
+  const heading = (prevailing + windOffset + 360) % 360
+  const source = useMemo(() => mapSource(terrain, frame, side), [terrain, frame])
   // A passive effect may run after paint. A ready flag from the previous
   // image must never enable hit testing against the next set of coordinates.
-  const revision = useMemo(() => ({}), [terrain, frame])
-  const [painted, setPainted] = useState<object>()
-  const loaded = painted === revision
+  const revision = useMemo(() => ({ source, layer, heading }), [source, layer, heading])
+  const [painted, setPainted] = useState<{ revision: typeof revision; fields?: TerrainAnalysis }>()
+  const loaded = painted?.revision === revision
+  const fields = loaded ? painted.fields : undefined
   const recenter = (span: number) => {
     const next = chart(eye[0], eye[2], span)
     if (next.span !== frame.span || next.left !== frame.left || next.top !== frame.top) {
@@ -44,14 +60,15 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
   useEffect(() => {
     const ctx = canvas.current!.getContext('2d')!
     const image = ctx.createImageData(side, side)
-    const rows = relief(terrain, frame, side, image.data)
+    const rows = revision.source(image.data, revision.layer, revision.heading)
     let handle: number
     const paint = () => {
       const stop = performance.now() + 5
       while (performance.now() < stop) {
-        if (rows.next().done) {
+        const step = rows.next()
+        if (step.done) {
           ctx.putImageData(image, 0, 0)
-          setPainted(revision)
+          setPainted({ revision, fields: step.value })
           return
         }
       }
@@ -59,7 +76,7 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
     }
     handle = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(handle)
-  }, [terrain, frame, revision])
+  }, [revision])
   const tag = (x: number, z: number) => 'X ' + Math.round(x) + ' · Z ' + Math.round(z)
   const mouse = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -71,6 +88,14 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
     if (s.engine.placeCamera(x, z, height)) s.invalidate()
   }
   const [x, z] = hover ?? [eye[0], eye[2]]
+  const cell = mapCell(side, ...frame.uv(x, z))
+  const flow = useMemo(
+    () =>
+      layer === 'accumulation' && fields && cell !== undefined && fields.downstream[cell] >= 0
+        ? drainageLine(fields, cell)
+        : undefined,
+    [layer, fields, cell],
+  )
   const inView = Math.max(Math.abs(x), Math.abs(z)) <= 16000
   const sample = inView ? terrain.probe(x, z) : undefined
   const bed = sample?.bed ?? 0
@@ -145,6 +170,20 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
         <Map />
         지형 지도
         <div className="spacer" />
+        <select
+          aria-label="지도 레이어"
+          value={layer}
+          onChange={(event) => {
+            setLayer(event.target.value as MapLayer)
+            event.target.blur()
+          }}
+        >
+          {Object.entries(mapLayers).map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
         <button title="카메라 중심으로" aria-label="카메라 중심으로" onClick={centerCamera}>
           <Crosshair />
         </button>
@@ -170,6 +209,12 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
       >
         <canvas ref={canvas} width={side} height={side} aria-hidden="true" />
         <svg viewBox={'0 0 ' + side + ' ' + side} aria-hidden="true">
+          {flow && (
+            <g fill="none" className="map-drainage" strokeLinejoin="round" strokeLinecap="round">
+              <polyline stroke="#121a27" strokeWidth="4" points={flow} />
+              <polyline stroke="#ffd373" strokeWidth="2" points={flow} />
+            </g>
+          )}
           {hover && sample && sample.span > (frame.span / side) * 4 && (
             <polygon
               fill="#79e0e633"
@@ -278,8 +323,50 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
         </svg>
         <span className="map-north">↑ N</span>
         <span className="map-scale">{describe(frame.span / 5)}</span>
-        {!loaded && <span className="map-loading">높이 계산 중…</span>}
+        {!loaded && <span className="map-loading">지도 계산 중…</span>}
       </button>
+      {layer !== 'relief' && (
+        <div className="map-analysis">
+          <div className="map-ramp" style={{ background: layerGradient(layer) }} />
+          <div className="map-ticks">
+            {legends[layer].labels.map((label, i) => (
+              <span key={i}>{label}</span>
+            ))}
+          </div>
+          <div className="map-measure">
+            <span>셀 폭 {(frame.span / side).toFixed(2)} m</span>
+            <strong>
+              {!fields ? '계산 중' : cell === undefined ? '지도 밖' : describeCell(fields, layer, cell)}
+            </strong>
+          </div>
+          {layer === 'accumulation' && (
+            <span>
+              지도 범위 내 집수 ·{' '}
+              {fields && cell !== undefined && !flow ? '하류 없음' : '노란 선은 하류 방향'}
+            </span>
+          )}
+          {layer === 'aspect' && <span>내리막 방향 · 방향이 없는 곳은 짙은 회색</span>}
+          {layer === 'exposure' && (
+            <label>
+              바람 진행 방향
+              <select
+                value={windOffset}
+                onChange={(e) => {
+                  setWindOffset(+e.target.value)
+                  e.target.blur()
+                }}
+              >
+                {[0, 90, 180, 270].map((offset) => (
+                  <option key={offset} value={offset}>
+                    {Number(((prevailing + offset + 360) % 360).toFixed(2)) % 360}°
+                    {offset === 0 ? (survey?.dunes ? ' · 사구 기준' : ' · 북쪽') : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
       <output>
         {inView
           ? tag(x, z) +
@@ -294,7 +381,17 @@ export default function ReliefMap({ s, terrain }: { s: Studio; terrain: TerrainV
           title="발밑 또는 포인터 아래 지형 삼각형의 가장 긴 변을 수평면에 투영한 길이와 면의 경사"
         >
           <span>최장 변 {sample.span.toFixed(2)} m</span>
-          <span>지면 경사 {sample.slope.toFixed(1)}°</span>
+          <span>삼각형 경사 {sample.slope.toFixed(1)}°</span>
+        </div>
+      )}
+      {sample?.runoff !== undefined && sample.shelter !== undefined && (
+        <div
+          className="map-material"
+          title="표고 원본에서 구한 정점 속성을 해당 삼각형에서 보간한 값입니다. 지도 범위에 따라 달라지지 않습니다."
+        >
+          <span>오목도 {sample.shelter.toFixed(2)}</span>
+          <span>유로 {sample.runoff.toFixed(2)}</span>
+          {sample.windShadow !== undefined && <span>바람 차폐 {sample.windShadow.toFixed(2)}</span>}
         </div>
       )}
       <label>

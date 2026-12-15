@@ -1,4 +1,9 @@
+import { grassMaterial } from './grass-material'
+import { alpineSurface } from './alpine'
+import { SubmissionShadow } from './contact'
+import { surveyPosition } from './survey-position'
 import { highlandWeather } from './weather'
+import { desert } from './desert'
 import { tundra } from './tundra'
 import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
@@ -19,7 +24,6 @@ import {
   pow,
   reflector,
   screenUV,
-  shadow,
   smoothstep,
   texture,
   uniform,
@@ -28,7 +32,7 @@ import {
   vec4,
 } from 'three/tsl'
 import type { World } from '../engine/world'
-import type { Frame } from '../engine/time'
+import { rad, type Frame } from '../engine/time'
 
 type RGB = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
@@ -38,6 +42,8 @@ export function shading(
   noise: T.Texture,
   light: T.DirectionalLight,
   near?: T.DirectionalLight,
+  turfSun?: T.DirectionalLight,
+  compute?: T.WebGPURenderer,
 ) {
   const flowSetting = uniform(new T.Vector4()),
     shoreDepth = uniform(0),
@@ -56,7 +62,8 @@ export function shading(
   // Only the procedural fields need absolute coordinates. View vectors
   // and distances use the same local origin as the projection.
   const origin = uniform(new T.Vector3())
-  const p = positionWorld.add(origin)
+  const samplePosition = world.terrain.weathering === undefined ? positionWorld : surveyPosition()
+  const p = samplePosition.add(origin)
   const absoluteEye = cameraPosition.add(origin)
   const delta = positionWorld.sub(cameraPosition),
     distance = delta.length(),
@@ -64,25 +71,43 @@ export function shading(
   const mu = dot(ray, sun).saturate()
   const glow = solar.mul(pow(mu, 9).mul(0.35).add(pow(mu, 70).mul(0.95)))
   const scatter = horizon.mul(0.76).add(glow.mul(0.9))
-  const wind = vec2(drift, drift.mul(0.3))
+  const heading =
+    world.terrain.profile === 'desert' ? rad(world.terrain.elevation!.dunes!.heading) : undefined
+  const breeze =
+    heading === undefined ? vec3(1, 0, 0.36) : vec3(Math.sin(heading), 0, -Math.cos(heading))
+  // Sampling at q - velocity * t moves a weather feature downwind.
+  const wind = heading === undefined ? vec2(drift, drift.mul(0.3)) : breeze.xz.mul(drift.negate())
   const passes = world.render.passes
-  const shade = passes?.shadows === false ? undefined : shadow(light)
+  const shade = passes?.shadows === false ? undefined : new SubmissionShadow(light)
   // The shadow output is scalar for opaque casters (Three r187).
-  const fine = near ? shadow(near) : undefined
+  const fine = near ? new SubmissionShadow(near) : undefined
   const coarse = shade ? (shade as unknown as Scalar) : float(1)
   const visibility = fine
     ? coarse.min(mix(fine as unknown as Scalar, float(1), smoothstep(87, 151, distance)))
     : coarse
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather =
-    world.terrain.profile === 'tundra' && passes?.volume !== false
+    world.terrain.elevation && passes?.volume !== false
       ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
       : undefined
-  const illumination = weather ? visibility.mul(weather.sunlight(p)) : visibility
-  const tundraLayer =
-    world.terrain.profile === 'tundra'
-      ? tundra(world, noise, p, ray, sun, illumination, palette)
-      : undefined
+  const localSun = turfSun ? new SubmissionShadow(turfSun) : undefined
+  const attenuation = localSun
+    ? mix(localSun as unknown as Scalar, float(1), smoothstep(3.65, 6.75, distance))
+    : float(1)
+  const allShadows = localSun ? visibility.min(attenuation) : visibility
+  const illumination = weather ? allShadows.mul(weather.sunlight(p)) : allShadows
+  const grass = world.terrain.elevation?.alpine
+    ? grassMaterial(world, noise, p, ray, distance, sun, illumination, wind, haze, palette, compute)
+    : undefined
+  const mountain = grass
+    ? alpineSurface(world, noise, p, ray, distance, sun, illumination, palette, grass)
+    : undefined
+  const surfaceLayer =
+    world.terrain.profile === 'desert'
+      ? desert(world, noise, p, ray, sun, illumination, palette)
+      : world.terrain.profile === 'tundra'
+        ? (mountain ?? tundra(world, noise, p, ray, sun, illumination, palette))
+        : undefined
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
     if (weather) return weather.atmosphere(base)
@@ -153,7 +178,7 @@ export function shading(
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
   function land() {
-    if (tundraLayer) return material(atmospheric(tundraLayer.ground(false)))
+    if (surfaceLayer) return material(atmospheric(surfaceLayer.ground(false)))
     const t = world.terrain
     const altitude = p.y.add(breakup.sub(0.46).mul(970)).sub(t.snowLine)
     const snow = smoothstep(0.58, 0.82, n.y.add(altitude.mul(0.00055)).add(grain.g.sub(0.5).mul(0.23)))
@@ -175,7 +200,7 @@ export function shading(
     return material(lighting(albedo, n, 0.042))
   }
   function stone() {
-    if (tundraLayer) return material(atmospheric(tundraLayer.ground(true)))
+    if (surfaceLayer) return material(atmospheric(surfaceLayer.ground(true)))
     const grit = field(projected.mul(0.46))
     const chips = field(projected.mul(0.17)).r
     const patina = field(projected.mul(0.022)).r
@@ -193,7 +218,8 @@ export function shading(
   }
   function leaves() {
     const blade = uv()
-    const top = blade.y
+    const alpine = !!world.terrain.elevation?.alpine
+    const top = alpine ? blade.y.saturate() : blade.y
     const pale = smoothstep(1.2, 1.6, blade.x)
     const patch = field(p.xz.mul(0.022))
     const coastal = world.terrain.elevation?.dunes
@@ -202,16 +228,36 @@ export function shading(
       color(coastal ? '#afa178' : '#97823f'),
       smoothstep(0.18, 0.77, blade.x.mul(0.42).add(patch.r.mul(0.58))),
     )
-    const albedo = mix(green.mul(top.mul(0.82).add(0.06)), color('#bcbca0'), pale)
+    let albedo = mix(green.mul(top.mul(0.82).add(0.06)), color('#bcbca0'), pale)
+    if (alpine) {
+      const leaf = smoothstep(1.997, 2, blade.x)
+      const seed = smoothstep(3, 3.1, blade.x)
+      const grove = field(p.xz.mul(0.0047)).r
+      const height = smoothstep(0.01, 0.81, top)
+      const heat = patch.r.mul(0.51).add(grove.mul(0.38)).add(blade.x.fract().mul(0.11))
+      const warm = mix(palette.high, color('#b1a04b'), smoothstep(0.533, 0.786, heat).mul(0.64))
+      const grass = mix(
+        color('#203418'),
+        warm,
+        smoothstep(0.285, 0.82, heat.add(blade.x.fract().mul(0.158))),
+      )
+      const herbs = mix(
+        color('#193820'),
+        color('#6c8736'),
+        smoothstep(0.25, 0.94, blade.x.fract().mul(0.47).add(patch.r.mul(0.61))),
+      )
+      const clump = mix(grass, herbs, leaf).mul(height.mul(0.79).add(0.184))
+      albedo = mix(mix(clump, color('#d6d2b0'), pale.mul(leaf.oneMinus())), color('#c7b36d'), seed)
+    }
     const backlight = pow(mu, 6).mul(0.35)
     const transmission = normalWorld.dot(sun).abs().mul(0.39).add(0.43).add(backlight)
-    const ambient = horizon.mul(0.56).add(sky.mul(0.57))
+    const ambient = horizon.mul(alpine ? 0.7 : 0.56).add(sky.mul(0.57))
     const lit = albedo.mul(
       ambient.add(
         solar
           .mul(illumination)
           .mul(transmission)
-          .mul(coastal ? 1.65 : 2.18),
+          .mul(coastal ? 1.65 : alpine ? 1.75 : 2.18),
       ),
     )
     const tint =
@@ -228,7 +274,25 @@ export function shading(
       .add(flicker.mul(0.16))
       .add(0.25)
       .mul(windSpeed.mul(0.071).clamp(-1, 1))
-    m.positionNode = positionLocal.add(vec3(1, 0, 0.36).mul(amplitude).mul(top.mul(top)).mul(0.24))
+    const shift = breeze
+      .mul(amplitude)
+      .mul(top.mul(top))
+      .mul(alpine ? 0.13 : 0.24)
+    if (grass?.turf) {
+      // Authoring a sedge or cotton grove does not bypass the waterline,
+      // frost, mineral seams or the present thickness of the moss bed.
+      const root = attribute('stemRoot', 'vec4')
+      const profile = grass.turf.coverField(root.xyz, root.w)
+      // A hand-authored seed head follows the same screen-space horizon
+      // as the last generated stand, even when viewed from directly above.
+      const fade = smoothstep(grass.reach.z.mul(0.59), grass.reach.z, profile.distance).oneMinus()
+      const sprout = smoothstep(0.078, 0.78, profile.mass)
+        .mul(profile.pasture.mul(0.41).add(0.59))
+        .mul(fade)
+      const pivot = root.xyz.sub(origin)
+      const offset = positionLocal.sub(pivot).add(shift)
+      m.positionNode = pivot.add(offset.mul(sprout)).add(vec3(0, profile.lift.mul(0.75), 0))
+    } else m.positionNode = positionLocal.add(shift)
     return m
   }
   function metal(hex: string) {
@@ -245,7 +309,7 @@ export function shading(
   function water() {
     if (!world.water) return
     if (mirror) mirror.reflector.updateBeforeType = 'render'
-    if (tundraLayer) {
+    if (surfaceLayer) {
       const bed = attribute('bedHeight', 'float')
       const depth = float(world.water.level).sub(bed).max(0)
       const shallow = smoothstep(0.02, 1.8, depth).oneMinus()
@@ -300,12 +364,29 @@ export function shading(
       const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(chop.mul(0.017)))
       if (mirror) mirror.uvNode = screenUV.flipX().add(distortion.mul(smoothstep(0, 0.31, depth)))
       const reflected = mirror ? mirror.rgb : horizon
-      const reflection = mix(reflected, horizon.mul(0.79), float(0.29).add(swirl.r.mul(0.11)).mul(chop))
+      const reflection = mix(
+        reflected,
+        horizon.mul(0.79),
+        float(world.terrain.elevation?.alpine ? 0.079 : 0.29)
+          .add(swirl.r.mul(0.11))
+          .mul(chop),
+      )
       const fresnel = pow(facing.oneMinus(), 3)
         .mul(chop.mul(-0.34).add(0.88))
         .add(0.105)
         .mul(shallow.mul(chop.min(1).mul(-0.4)).add(1))
-      const surface = mix(bedColor, reflection, fresnel)
+      let surface = mix(bedColor, reflection, fresnel)
+      if (mountain) {
+        const path = depth.div(facing.max(0.32))
+        const transmission = exp(path.mul(-2.47))
+        const through = mountain.riverbed(ripple.mul(depth).mul(0.62))
+        const subsurface = mix(wet.mul(illumination.mul(0.68).add(0.47)), through, transmission)
+        const film = pow(facing.oneMinus(), 4.65).mul(0.89).add(0.037)
+        const current = mix(subsurface, reflection, film)
+        const flake = smoothstep(0.35, 0.69, small.g.mul(0.4).add(small.r.mul(0.6)))
+        const scum = foam.mul(flake).mul(smoothstep(0.028, 0.22, depth))
+        surface = mix(current, horizon.mul(illumination.mul(0.46).add(0.65)), scum.mul(0.61))
+      }
       const light = solar.mul(illumination).mul(sparkle)
       const radiance = atmospheric(surface.add(light))
       if (world.water.shoreDepth === undefined) return material(radiance)
@@ -351,12 +432,15 @@ export function shading(
     leaves,
     water,
     mirror,
+    grass,
+    coats: mountain?.coats,
     signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
-    ready: tundraLayer?.ready,
-    setContacts: tundraLayer?.setContacts,
+    ready: surfaceLayer?.ready,
+    setContacts: surfaceLayer?.setContacts,
     update(frame: Frame, offset: T.Vector3) {
       palette.update(frame.pigments)
-      tundraLayer?.update(frame)
+      surfaceLayer?.update(frame)
+      grass?.update(frame)
       origin.value.copy(offset)
       sun.value.set(...frame.sun)
       windSpeed.value = frame.environment.wind
@@ -372,10 +456,12 @@ export function shading(
     },
     dispose() {
       weather?.dispose()
-      tundraLayer?.dispose()
+      surfaceLayer?.dispose()
+      grass?.dispose()
       mirror?.dispose()
       shade?.dispose()
       fine?.dispose()
+      localSun?.dispose()
     },
   }
 }

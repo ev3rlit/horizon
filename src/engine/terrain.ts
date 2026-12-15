@@ -1,4 +1,6 @@
-import { vertexShelter } from './shelter.js'
+import { alpineHeight } from './alpine.js'
+import { vertexRunoff, vertexShelter } from './shelter.js'
+import { ergHeight, vertexWindShadow } from './aeolian.js'
 import { adaptive, type TerrainMesh } from './adaptive.js'
 import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
@@ -67,8 +69,20 @@ export function heightAt(world: World, x: number, z: number, spacing = 1, elevat
 // Continuous change in cell size concentrates vertices around the survey area.
 export function terrainMesh(world: World, cells = 384, elevation?: ElevationGrid): TerrainMesh {
   const terrain = buildMesh(world, cells, elevation)
-  if (world.terrain.snowDrift !== undefined && elevation)
+  if ((world.terrain.snowDrift !== undefined || world.terrain.weathering !== undefined) && elevation)
     terrain.shelter = vertexShelter(elevation, terrain.positions)
+  if (world.terrain.weathering !== undefined && elevation) {
+    terrain.runoff = vertexRunoff(elevation, terrain.positions)
+    const site = world.terrain.elevation!
+    if (world.terrain.profile === 'desert' && site.dunes)
+      terrain.windShadow = vertexWindShadow(
+        elevation,
+        terrain.positions,
+        site.dunes.heading,
+        world.terrain.relief,
+        site.grade,
+      )
+  }
   return terrain
 }
 function buildMesh(world: World, cells: number, elevation?: ElevationGrid): TerrainMesh {
@@ -137,6 +151,56 @@ export function noiseTile(seed: number, size = 512) {
   return texels
 }
 
+const diagonals = Math.SQRT1_2
+const axes = [
+  [1, 0],
+  [diagonals, diagonals],
+  [0, 1],
+  [-diagonals, diagonals],
+]
+
+// A height-field approximation for sub-DEM fluting. Blend four stationary
+// projections by the slope of the *surveyed* surface. Rotating the noise
+// coordinates themselves with the local gradient would tear the gullies.
+function gullies(
+  grid: ElevationGrid,
+  x: number,
+  z: number,
+  spacing: number,
+  seed: number,
+  depth: number,
+) {
+  if (!depth || spacing >= 14 || Math.max(Math.abs(x), Math.abs(z)) >= 15964) return 0
+  const dx = (readElevation(grid, x + 36, z) - readElevation(grid, x - 36, z)) / 72
+  const dz = (readElevation(grid, x, z + 36) - readElevation(grid, x, z - 36)) / 72
+  const grade = Math.hypot(dx, dz)
+  if (grade <= 0.135) return 0
+  const slope = smooth(0.135, 0.57, grade)
+  const warp = noise(x / 111, z / 97, seed + 657) * 0.86 + noise(x / 37, z / 51, seed + 658) * 0.23
+  const edge = 1 - smooth(15750, 15964, Math.max(Math.abs(x), Math.abs(z)))
+  const coarse = 1 - smooth(3, 14, spacing)
+  const fine = 1 - smooth(0.9, 5.8, spacing)
+  let value = 0,
+    total = 0
+  for (const [ax, az] of axes) {
+    const w = (dx * ax + dz * az) / grade
+    const w2 = w * w,
+      w4 = w2 * w2,
+      weight = w4 * w4
+    if (weight < 0.0001) continue
+    const across = (x * az - z * ax) / 24 + warp
+    const along = (x * ax + z * az) / 137
+    const g = 2 * Math.abs(noise(across, along, seed + 501) - 0.5)
+    const rill = 1 - smooth(0.005, 0.41, g)
+    const secondary = fine
+      ? 1 - smooth(0.004, 0.49, Math.abs(noise(across * 2.73, along * 2.23, seed + 589) - 0.5) * 2)
+      : 0
+    value += weight * (0.76 * rill + 0.24 * secondary * fine)
+    total += weight
+  }
+  return (depth * coarse * slope * edge * value) / total
+}
+
 // Combine a surveyed valley with shorter wavelengths and a shallow braid
 // of channels. The grade in metres/km removes the mean fall of the bed
 // for a horizontal water plane. This is a landform model, not a flow solver.
@@ -144,13 +208,8 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
   const { terrain, seed } = world
   const { datum, grade, channelDepth, channelOffset, incision = 0, dunes } = terrain.elevation!
   const scale = terrain.relief / 1600
-  const wavelength = Math.max(10, terrain.frequency)
-  const u = x / wavelength,
-    v = z / wavelength
-  const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
-  const w = f(u * 0.92, v * 0.92, 3)
-  const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
-  const y = (readElevation(grid, x, z) - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
+  const sourceHeight = readElevation(grid, x, z)
+  const y = (sourceHeight - datum - (x * grade[0] + z * grade[1]) * 0.001) * scale
   const upland = smooth(4, 76, y)
   // Geometric cuts are bounded in metres, band limited and taper to zero
   // before reaching flat shorelines or distant, under-resolved triangles.
@@ -159,6 +218,18 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
     if (!grid.channels) throw new Error('절개에 필요한 배수망 자료가 없습니다.')
     cut = readElevation(grid, x, z, grid.channels) * incision * upland * (1 - smooth(36, 100, spacing))
   }
+  if (terrain.profile === 'desert')
+    return ergHeight(world, grid, x, z, spacing, y - cut, sourceHeight, noise)
+  if (terrain.elevation!.alpine) {
+    const fluting = gullies(grid, x, z, spacing, seed, terrain.elevation!.gullyDepth ?? 0) * upland
+    return alpineHeight(world,x,z,spacing,y,cut,fluting,noise)
+  }
+  const wavelength = Math.max(10, terrain.frequency)
+  const u = x / wavelength,
+    v = z / wavelength
+  const f = (x: number, z: number, k: number) => noise(x, z, seed + k) - 0.5
+  const w = f(u * 0.92, v * 0.92, 3)
+  const broad = f(u * 1.8 + w * 1.3, v * 1.9, 43)
   let beach = 0
   if (dunes && y < 48) {
     const h = (dunes.heading * Math.PI) / 180
@@ -227,7 +298,12 @@ function highland(world: World, x: number, z: number, spacing: number, grid: Ele
   const rough = f(x * 0.044 + w * 0.2, z * 0.044 + broad * 0.2, 16) * 1.55 * (1 - smooth(4, 22, spacing))
   const grains = f(x * 0.39, z * 0.39, 38) * 0.31 * (1 - smooth(0.6, 3, spacing))
   const gain = terrain.elevation!.ridgeDetail ?? 1
+  const fluting = gullies(grid, x, z, spacing, seed, terrain.elevation!.gullyDepth ?? 0) * upland
   const land =
-    floor + undulations + (ridge * (4.3 + upland * 61) * scale * gain + rough + grains) * detail - cut
+    floor +
+    undulations +
+    (ridge * (4.3 + upland * 61) * scale * gain + rough + grains) * detail -
+    cut -
+    fluting
   return dunes && y < 48 ? mix(beach, land, smooth(3.5, 48, y)) : land
 }

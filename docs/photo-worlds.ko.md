@@ -10,7 +10,7 @@
 
 사진은 Gretar Skulason의 [Moss And Lava](https://commons.wikimedia.org/wiki/File:Moss_And_Lava_%2865167665%29.jpeg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. Wikimedia Commons에서 받은 폭 960픽셀 JPEG를 그대로 썼다.
 
-어두운 날에도 돌 전체가 검게 보이지는 않는다. 습한 암반 위에 둥글게 남은 이끼와 가파른 쪽으로 드러난 검은 돌이 바로 붙어 있다. [지표 재질](../src/three/tundra.ts)에서는 표면 방향과 여러 크기의 무늬로 이끼 피복을 정한다. 구름의 구멍을 옮길 때 이 경계가 따라 움직이면 안 된다. 첫 프레임을 멈추고 **태양 방위각**을 바꿔 보면 재질의 경계와 빛의 경계를 구분할 수 있다.
+암반 위의 이끼는 빛을 받고 경사가 큰 곳에선 돌이 드러난다. [서식 조건](../src/engine/sward.ts)으로 낮은 이끼와 긴 풀의 자리를 정한다. [지표 재질](../src/three/turf-material.ts)이 가까운 둔덕의 높이와 끝순의 가림을 계산한다. [이전 화면과 현재 화면](features/ta/alpine-guide.ko.md)을 비교할 수 있다. 구름의 구멍을 옮길 때 이 경계가 따라 움직이면 안 된다. 첫 프레임을 멈추고 **태양 방위각**을 바꿔 보면 재질의 경계와 빛의 경계를 구분할 수 있다.
 
 ## 낮은 햇빛과 흰 꽃
 

@@ -1,3 +1,4 @@
+import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { parseWorld, type World } from './world.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
@@ -40,14 +41,16 @@ export type Compiler = (world: World, signal: AbortSignal, previous?: CompiledWo
 
 // A read-only query over the committed CPU triangles. Never recalculate
 // procedural heights from the current (possibly uncommitted) world draft.
-function inspect(terrain: Geometry['terrain'], level?: number) {
+function inspect(terrain: Geometry['terrain'], level?: number, rocks?: Geometry['rocks']) {
   const bed = (x: number, z: number) => surfaceAt(terrain, x, z)
+  const floor = (x: number, z: number) => Math.max(bed(x, z), level ?? -Infinity)
   return Object.freeze({
     bed,
     level,
     triangles: terrain.indices.length / 3,
     probe: (x: number, z: number) => terrainProbe(terrain, x, z),
-    floor: (x: number, z: number) => Math.max(bed(x, z), level ?? -Infinity),
+    floor,
+    walking: rocks ? walkingSurface(floor, rocks) : floor,
   })
 }
 export type TerrainView = ReturnType<typeof inspect>
@@ -131,12 +134,18 @@ export class Runtime {
       const surface =
         compiled &&
         (compiled.data.terrain !== this.committed?.data.terrain ||
-          next.water?.level !== this.world?.water?.level)
-          ? inspect(compiled.data.terrain, next.water?.level)
+          next.water?.level !== this.world?.water?.level ||
+          !!next.terrain.elevation?.alpine !== !!this.world?.terrain.elevation?.alpine ||
+          (!!next.terrain.elevation?.alpine && compiled.data.rocks !== this.committed?.data.rocks))
+          ? inspect(
+              compiled.data.terrain,
+              next.water?.level,
+              next.terrain.elevation?.alpine ? compiled.data.rocks : undefined,
+            )
           : this.currentSurface
       if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {
         const aligned = new FlyCamera(manual.pose())
-        aligned.follow(surface.floor, manual.clearance)
+        aligned.follow(surface.walking, manual.clearance)
         manual = aligned
       }
       try {
@@ -228,7 +237,7 @@ export class Runtime {
     if (active) {
       if (!Number.isFinite(clearance)) throw new RangeError('지표 위 높이를 확인하세요.')
       this.setFly(true)
-      this.manual!.follow(this.currentSurface.floor, clearance)
+      this.manual!.follow(this.currentSurface.walking, clearance)
     } else this.manual?.follow()
     return true
   }
@@ -241,7 +250,7 @@ export class Runtime {
     this.clock.playing = false
     this.manual!.eye[0] = x
     this.manual!.eye[2] = z
-    this.manual!.follow(this.currentSurface.floor, clearance)
+    this.manual!.follow(this.currentSurface.walking, clearance)
     return true
   }
   setFly(active: boolean) {

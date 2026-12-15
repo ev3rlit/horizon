@@ -52,9 +52,11 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 |---|---|
 | 인스펙터의 노출, 안개, 구름, 바람 | 프레임 설정이나 uniform을 갱신합니다. |
 | 이끼 피복, 젖음, 툰드라 설선과 잔설, 기존 암층의 강도·방위·경사·주기 | 유니폼을 바꿉니다. 적설 속성의 추가 또는 제거는 지형 생성이 필요합니다. |
+| 지표 풍화 강도와 너덜 퇴적 편향 | 기존 `weathering`의 강도는 유니폼으로 반영합니다. 필드 추가·삭제는 지형을, `talusBias`는 바위만 다시 생성합니다. |
 | 안개층 고도·반폭·밀도, 흐름의 방위·속도, 물결과 기존 부유물 농도 | 프레임 설정만 바꿉니다. |
 | [참고 사진에서 추출한 색](pigments.ko.md)과 JSON에 있는 암석·상부층·모래·산화철·응회암·물·부유물의 색 | 기존 재질의 유니폼을 갱신합니다. 사구와 암층, 퇴적물 자체의 추가나 제거에는 재질 준비가 필요합니다. |
-| 사구 높이, 절개, 지도에서 세부 중심 이동 | 지표와 그 위의 물체를 다시 생성합니다. 세부 중심은 초지나 바위의 분포 중심과 독립적입니다. |
+| 사구 높이·파장·방위, 마른 하상 높이, 절개와 사면 침식골 깊이, 지도에서 세부 중심 이동 | 지표와 그 위의 물체를 다시 생성합니다. 세부 중심은 초지나 바위의 분포 중심과 독립적입니다. |
+| 생성 → 풍상면 밀도 감소 | 식생만 다시 생성합니다. [지도에서 바람 방향을 미리 보는 작업](features/ta/analysis-guide.ko.md)은 배치에 영향을 주지 않습니다. |
 | 태양 고도와 방위각 | 광원 방향을 계산하고 그림자 맵을 다시 그립니다. |
 | 렌더 배율 | 화면과 연동되는 렌더 타깃 크기를 갱신합니다. |
 | 품질 설정 | 초안은 0.5배·블룸 0, 표준은 1배·블룸 0.18입니다. 지형과 바위, 건축 배치와 태양을 유지합니다. |
@@ -83,31 +85,38 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 | 경로 | 의미 |
 |---|---|
 | `version`, `name`, `seed` | 포맷 버전 1, 표시 이름, 32비트 부호 없는 정수입니다. |
-| `terrain.profile` | `alpine`은 접힌 능선, `mesa`는 계단형 암반, `tundra`는 표고 자료가 있는 지형입니다. |
-| `terrain.elevation` | 툰드라 필수입니다. 내장 `id`, 기준 높이 `datum`, 구배 `grade`(m/km), `channelOffset`, `channelDepth`를 넣습니다. `sampling`은 `grid` 또는 `adaptive`, `focus`는 각 좌표가 ±14,500m 이내인 [X,Z]입니다. |
+| `terrain.profile` | `alpine`은 접힌 능선, `mesa`는 계단형 암반입니다. `tundra`와 `desert`는 각각 표고에 기반한 툰드라와 사막입니다. |
+| `terrain.elevation` | 툰드라와 사막에 필수입니다. 사막에서는 `channelOffset`과 `channelDepth`를 0으로 둡니다. 내장 `id`, 기준 높이 `datum`, 구배 `grade`(m/km), `channelOffset`, `channelDepth`를 넣습니다. `sampling`은 `grid` 또는 `adaptive`, `focus`는 각 좌표가 ±14,500m 이내인 [X,Z]입니다. |
 | `terrain.elevation.detailSites` | `adaptive`에서 `focus`와 같은 범위의 [X,Z] 좌표 쌍을 최대 8곳 더 지정합니다. 위치를 추가하면 전체 지형 삼각형을 재분배합니다. [시점과 지형을 함께 편집하기](scouting.ko.md)를 참고하세요. |
 | `terrain.elevation.detailLine` | `adaptive`에서 두 점을 연결하는 [정밀 구간](fit-terrain.ko.md)을 지정합니다. `from`과 `to`는 `focus`와 같은 범위의 [X,Z]이며 1 m 이상 떨어져 있어야 합니다. `radius`는 128~2,048 m로, 작게 설정할수록 선분 주변을 촘촘하게 나눕니다. |
 | `terrain.elevation.surround` | 생략하거나 `false`로 두면 중앙 32 km 정사각형을 그립니다. `true`는 중앙 지면을 유지하면서 [폭 80 km의 원경](surround.ko.md)을 이어 붙입니다. |
 | `terrain.elevation.incision`, `ridgeDetail`, `dunes` | 절개 깊이 0~60m, 능선 요철 배율 0~2, 사구의 높이 0~5m·방위각·파장 2~120m·모래색입니다. |
+| `terrain.elevation.dunes.playaLevel` | 사막은 `dunes`가 필수입니다. 선택 필드 `playaLevel`은 건조한 저지대의 점토 전이를 정하는 로컬 Y(−50,000~50,000 m)입니다. 보조 사구의 높이는 파장의 6.8%로 제한합니다. 방위는 북쪽에서 시계 방향으로 재는 바람의 진행 방향입니다. |
+| `terrain.elevation.alpine` | 표고가 있는 `tundra`에 [고산 초지](features/ta/alpine-guide.ko.md)를 적용합니다. `fracture`는 0~2, `grassHeight`는 0.06~0.52m입니다. `turfDepth`가 있으면 둔덕과 피복을 사용합니다. 0은 평평한 피복, 최대 0.28m입니다. 전체 피복은 `terrain.cover`입니다. |
+| `terrain.elevation.alpine.bench` | `focus` 주위의 지형을 조성합니다. `radius`는 8~2,000m, `level`은 로컬 Y, `slope`는 X·Z 방향 기울기 두 개로 각각 −1~1입니다. 선택 항목 `course`는 `heading`과 `width`(1~400m)를 가지며 물과 양수인 `channelDepth`가 필요합니다. |
+| `terrain.elevation.gullyDepth` | 표고 기반 툰드라에 사면 침식골의 최대 깊이 0~14 m를 지정합니다. 평면과 성긴 표본에서는 감쇠합니다. |
+| `terrain.weathering` | 표고에서 오목도·유로와 사막의 바람 차폐를 정점에 준비합니다. 셰이더 강도는 0~1입니다. 값 0은 생성된 정점 자료를 유지합니다. |
+| `rocks[].talusBias` | `weathering` 필드가 있을 때 0~1로 지정합니다. 경사·오목도·유로에 따라 너덜 후보를 솎습니다. [두 환경 예제](features/ta/landscape-guide.ko.md)를 참고하세요. |
 | `terrain.cover`, `wetness`, `snowDrift`, `strata` | 툰드라의 이끼·젖음·잔설은 0~1입니다. 암층은 `oxide`와 `tuff` 색상, `heading`, `dip`(±80°), `period`(5~2,000m), `strength`(0~1)를 받습니다. |
 | `terrain.relief`, `frequency`, `valley` | 고도 배율, 기본 노이즈의 공간 길이, 계곡 폭의 기준값입니다. 이름이 frequency인 값은 현재 분모에 들어갑니다. 키울수록 지형의 굴곡이 넓어집니다. |
 | `terrain.rock`, `high`, `snowLine` | 바탕색과 고지대 색, 고도 전환 기준입니다. mesa에서는 고지대의 암석 색을 조정합니다. |
 | `water` | `null`이면 수면과 반사 패스가 사라집니다. 객체에서는 `level`과 `color`를 지정합니다. |
 | `water.current`, `ripples`, `sediment` | 툰드라에서 흐르는 방위각과 속도 0~15m/s, 물결 0~2, 부유물 색상과 소멸 계수 0~3m⁻¹를 지정합니다. |
 | `water.shoreDepth` | 선택 사항입니다. 툰드라에서 얕은 물과 지면 사이의 [전이 깊이](terrain.ko.md#검은-모래와-얕은-물)를 0~0.3m로 정합니다. 이 필드를 넣으면 Studio **속성 → 환경 → 수면**에서 바로 조절할 수 있습니다. 생략하면 불투명 경로를 사용합니다. |
-| `environment.cloudBase` | 툰드라의 [체적 구름 밑면 높이](altitude.ko.md)입니다. 월드 Y 기준 −500~6,000 m, 기본 880 m입니다. `mist`는 별도로 조정합니다. |
-| `environment.mist` | 툰드라에서 안개층 중심 고도 −500~3,000m, 반폭 10~900m, 소멸 계수 0~6km⁻¹입니다. |
+| `environment.cloudBase` | 툰드라와 사막의 [체적 구름 밑면 높이](altitude.ko.md)입니다. 월드 Y 기준 −500~6,000 m, 기본 880 m입니다. `mist`는 별도로 조정합니다. |
+| `environment.mist` | 툰드라와 사막에서 안개층 중심 고도 −500~3,000m, 반폭 10~900m, 소멸 계수 0~6km⁻¹입니다. |
 | `environment` | 천정·지평선·태양색, 방위각, 고도, 안개 0~3, 구름 0~1, 풍속 −100~100을 지정합니다. |
 | `architecture` | 공통 색상 `alloy`, `trim`, `signal`과 최대 32개 생성 규칙을 담습니다. 생성 결과 상한은 직육면체 60,000개입니다. |
 | `rocks` | 선택 사항입니다. XZ 좌표, 반경, 개수와 크기 구간으로 지정하는 원판이 최대 8개입니다. 한 필드당 1~4,000개를 생성하며 ±16km 지형 밖에 뽑힌 돌은 건너뜁니다. |
 | `meadows` | 최대 4개 원판에 `sedge` 또는 `cotton`을 배치합니다. 군락별 후보 수는 1~18,000개, 기준 높이는 0.05~2m입니다. 지면과 수위에 따라 실제 개수는 줄어듭니다. |
+| `meadows[].windwardThinning` | `terrain.elevation.dunes`가 있는 월드에서만 허용합니다. 0~1 범위로 지정하면 사구 진행 방향으로 높아지는 비탈의 풀을 줄입니다. 생략하거나 0으로 두면 기존 배치를 유지합니다. |
 | `bookmarks` | 선택 사항입니다. 최대 64개의 ID, 이름 `label`, 정수 프레임, 위치·주시점·화각을 기록합니다. `reference`는 사진 목록의 식별자입니다. |
 | `camera` | 첫 키는 정확히 0초, 이후 키는 엄격한 오름차순입니다. 마지막 키가 재생 길이를 결정합니다. 2~64개, 최대 3,600초입니다. |
 | `render` | 노출 0.1~4, 해상도 배율 0.4~2, 블룸 0~1, 격자 한 변 64~640칸입니다. |
 
-`render.passes`의 `volume`, `atmosphere`, `shadows`, `contactShadows`, `reflections`는 생략하면 켜집니다. 툰드라에서 체적 구름을 끄면 기본 하늘과 일반 안개를 씁니다. 대기를 끄면 물체 앞의 공기 효과와 층 안개를 건너뜁니다. 반사만 끄면 물은 남고 하늘의 지평선 색이 반사 대체색으로 쓰입니다. 그림자를 끄면 바위 근접 그림자도 사라집니다. [프로파일러](../tests/profile.mjs)는 같은 장면에서 한 가지씩 바꿔 비용을 비교합니다.
+`render.passes`의 `volume`, `mistCulling`, `atmosphere`, `shadows`, `contactShadows`, `reflections`는 생략하면 켜집니다. `mistCulling`은 불필요한 안개 표본 평가를 생략합니다. 실험용 `terrainCulling`은 기본값이 꺼짐입니다. 툰드라와 사막에서 체적 구름을 끄면 기본 하늘과 일반 안개를 씁니다. 대기를 끄면 물체 앞의 공기 효과와 층 안개를 건너뜁니다. 반사만 끄면 물은 남고 하늘의 지평선 색이 반사 대체색으로 쓰입니다. 그림자를 끄면 바위 근접 그림자도 사라집니다. [프로파일러](../tests/profile.mjs)는 같은 장면에서 한 가지씩 바꿔 비용을 비교합니다.
 
-현재 데스크톱 앱에서 `terrain.elevation.id`에는 `krossa`, `stokksnes`, `landmannalaugar`를 씁니다. 같은 표고 위의 지형과 환경, 구조물 배치는 앱을 다시 빌드하지 않고 고칠 수 있습니다. 새 표고 타일을 앱에 추가하려면 [자료 고지](../worlds/relief/NOTICE.txt)와 함께 파일을 `worlds/relief`에 넣고 빌드해야 합니다. [독립 코어](core.ko.md)는 호출자가 해독한 격자도 받을 수 있습니다.
+현재 데스크톱 앱에서 `terrain.elevation.id`에는 `krossa`, `stokksnes`, `landmannalaugar`, `namib`, `jungfrau`, `romsdalen`을 씁니다. 같은 표고 위의 지형과 환경, 구조물 배치는 앱을 다시 빌드하지 않고 고칠 수 있습니다. 새 표고 타일을 앱에 추가하려면 [자료 고지](../worlds/relief/NOTICE.txt)와 함께 파일을 `worlds/relief`에 넣고 빌드해야 합니다. [독립 코어](core.ko.md)는 호출자가 해독한 격자도 받을 수 있습니다.
 
 생성기와 북마크는 한 월드에서 서로 다른 ID를 써야 합니다. 영문자로 시작하고 영문, 숫자, `_`, `-`를 사용하며 최대 48자입니다. ID 없는 과거 v1 건축 요소에는 첫 로드 시 `legacy-종류-인덱스`가 붙습니다. 배열 순서를 바꾸기 전에 한 번 저장해 ID를 고정하세요.
 

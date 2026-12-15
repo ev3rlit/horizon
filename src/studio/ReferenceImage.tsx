@@ -34,7 +34,9 @@ function Transfer({ s, world, patch, photo }: { s: Studio; world: World; patch: 
         ? '이끼 밝은 부분'
         : terrain.profile === 'alpine'
           ? '설면'
-          : '상부 사암',
+          : terrain.profile === 'desert'
+            ? '퇴적 모래'
+            : '상부 사암',
     sand: '모래',
     oxide: '산화철',
     tuff: '응회암',

@@ -1,0 +1,1331 @@
+{
+  "system": {
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "ram": 34359738368,
+    "os": "Darwin 25.2.0 arm64 26.2",
+    "node": "v24.18.0",
+    "browser": "157.0.8103.81",
+    "native": true,
+    "hardware": "MacBookPro18,2",
+    "power": "Now drawing from 'AC Power'"
+  },
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "apple metal-3",
+    "software": false,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "dual-source-blending",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "texture-formats-tier2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "settings": {
+    "width": 3840,
+    "height": 1600,
+    "gl": false
+  },
+  "shots": {
+    "07-jungfrau-hybrid-0.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": 0,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1549.4,
+          954.498,
+          -5311.8
+        ],
+        "target": [
+          2274.774,
+          1102.165,
+          -4623.445
+        ],
+        "fov": 44
+      },
+      "seconds": 0,
+      "clearance": 1.6297910156251874,
+      "stats": {
+        "submitMs": 4.299999952316284,
+        "calls": 105,
+        "triangles": 16044960,
+        "textures": 35,
+        "geometries": 81
+      },
+      "sha256": "b5acda410b791a185827d2813ab5e0cdc2ba0b923c436038b5697cc28c80ab4e"
+    },
+    "07-jungfrau-hybrid-heath.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "heath",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1550,
+          955.271,
+          -5310
+        ],
+        "target": [
+          818.646,
+          814.73,
+          -5991.998
+        ],
+        "fov": 46,
+        "id": "heath",
+        "label": "고개 너머",
+        "frame": 444
+      },
+      "seconds": 18.5,
+      "clearance": 2.0997280273436445,
+      "stats": {
+        "submitMs": 14.5,
+        "calls": 151,
+        "triangles": 16829525,
+        "textures": 35,
+        "geometries": 81
+      },
+      "sha256": "a57a06a82dbcda1466e53434694a042ff3c4388e03ffcf975b11f30bced68265"
+    },
+    "07-jungfrau-hybrid-wild.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "wild",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1551,
+          954.23,
+          -5311
+        ],
+        "target": [
+          1603.336,
+          849.126,
+          -4312.37
+        ],
+        "fov": 28,
+        "id": "wild",
+        "label": "바람이 눕힌 풀",
+        "frame": 112
+      },
+      "seconds": 4.666666666666667,
+      "clearance": 1.3398623046873581,
+      "stats": {
+        "submitMs": 28.59999990463257,
+        "calls": 160,
+        "triangles": 15534084,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "c25d912e94214ba1e7b14f91a5fea99b74c1236c2586a0325b32aca17ee1e9c8"
+    },
+    "07-jungfrau-hybrid-cushion.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "cushion",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1549.75,
+          953.599864,
+          -5311
+        ],
+        "target": [
+          1988.121147,
+          399.290813,
+          -4412.205954
+        ],
+        "fov": 47,
+        "id": "cushion",
+        "label": "이끼 둔덕 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.5899997421875014,
+      "stats": {
+        "submitMs": 6.1000001430511475,
+        "calls": 100,
+        "triangles": 11567844,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "5b28db99ecfe4d0ffe92586314853178d673f143b787e3813f6f28d029ce15f7"
+    },
+    "07-jungfrau-hybrid-underleaf.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "underleaf",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1549.38,
+          953.2885342578122,
+          -5310.98
+        ],
+        "target": [
+          2231.378360062499,
+          1040.7771977837363,
+          -4579.626298380829
+        ],
+        "fov": 39,
+        "id": "underleaf",
+        "label": "풀잎 사이 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.28499999999996817,
+      "stats": {
+        "submitMs": 6.5,
+        "calls": 106,
+        "triangles": 16329140,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "dd3b9ce2853b9980c9a940ecb1a56a2ae06eb9d32f59d2744ed4007de58d2cac"
+    },
+    "07-jungfrau-hybrid-ridge.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "ridge",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1550,
+          971.171,
+          -5310
+        ],
+        "target": [
+          2034.81,
+          1220.499,
+          -4435.38
+        ],
+        "fov": 28,
+        "id": "ridge",
+        "label": "아이거 북벽",
+        "frame": 305
+      },
+      "seconds": 12.708333333333334,
+      "clearance": 17.999728027343735,
+      "stats": {
+        "submitMs": 2.9000000953674316,
+        "calls": 148,
+        "triangles": 2508663,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "d883c84ffc28280df920f3f81a4f08bcdfcb92236ec22b5fc107137e392359e5"
+    },
+    "07-jungfrau-hybrid-pass.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "pass",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1592,
+          1004.174,
+          -5205
+        ],
+        "target": [
+          2323.354,
+          1109.278,
+          -4523.002
+        ],
+        "fov": 44,
+        "id": "pass",
+        "label": "구름 너머의 설원",
+        "frame": 578
+      },
+      "seconds": 24.083333333333332,
+      "clearance": 42.99993261718703,
+      "stats": {
+        "submitMs": 43,
+        "calls": 126,
+        "triangles": 2285531,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "e1c6450ef06aa2a866cb94dbca612c6d294b52e3571f25a237d0edb722fa7665"
+    },
+    "07-jungfrau-hybrid-horizon.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "horizon",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1586,
+          981.689,
+          -5250
+        ],
+        "target": [
+          2374.011,
+          1092.09,
+          -4634.339
+        ],
+        "fov": 43.7,
+        "id": "horizon",
+        "label": "그린델발트 골짜기",
+        "frame": 720
+      },
+      "seconds": 30,
+      "clearance": 24.599608886718556,
+      "stats": {
+        "submitMs": 30.700000047683716,
+        "calls": 136,
+        "triangles": 3579924,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "a53feadc685568d6871e06fc50758ea75a5dcb1e5579b16af9bd8c5a067f3292"
+    },
+    "07-jungfrau-hybrid-396.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": 396,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1560.1108832465277,
+          955.4723897569445,
+          -5303.102788628472
+        ],
+        "target": [
+          2240.5591788194442,
+          1125.7378162977432,
+          -4570.318772243923
+        ],
+        "fov": 41.97823350694445
+      },
+      "seconds": 16.5,
+      "clearance": 2.0133040378148053,
+      "stats": {
+        "submitMs": 22.899999856948853,
+        "calls": 163,
+        "triangles": 16459097,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "e2413d52c92359ac1e7b0557c1bf08a9cb354c64bdb956de0afa814c744bb718"
+    },
+    "07-jungfrau-hybrid-720.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": 720,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1586,
+          981.689,
+          -5250
+        ],
+        "target": [
+          2374.011,
+          1092.09,
+          -4634.339
+        ],
+        "fov": 43.7
+      },
+      "seconds": 30,
+      "clearance": 24.599608886718556,
+      "stats": {
+        "submitMs": 3.299999952316284,
+        "calls": 136,
+        "triangles": 3579924,
+        "textures": 35,
+        "geometries": 82
+      },
+      "sha256": "a53feadc685568d6871e06fc50758ea75a5dcb1e5579b16af9bd8c5a067f3292"
+    },
+    "07-jungfrau-instanced-0.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": 0,
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          1549.4,
+          954.498,
+          -5311.8
+        ],
+        "target": [
+          2274.774,
+          1102.165,
+          -4623.445
+        ],
+        "fov": 44
+      },
+      "seconds": 0,
+      "clearance": 1.6297910156251874,
+      "stats": {
+        "submitMs": 1.9000000953674316,
+        "calls": 88,
+        "triangles": 4475798,
+        "textures": 32,
+        "geometries": 76
+      },
+      "sha256": "dcab2ec950daa5c91f6b5f2179a788110e827e175472019e36b6b03c62c3b232"
+    },
+    "07-jungfrau-instanced-cushion.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "cushion",
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          1549.75,
+          953.599864,
+          -5311
+        ],
+        "target": [
+          1988.121147,
+          399.290813,
+          -4412.205954
+        ],
+        "fov": 47,
+        "id": "cushion",
+        "label": "이끼 둔덕 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.5899997421875014,
+      "stats": {
+        "submitMs": 3.700000047683716,
+        "calls": 82,
+        "triangles": 2927639,
+        "textures": 32,
+        "geometries": 76
+      },
+      "sha256": "74ffd99a2a2bab8f779801a39e947454570e728b40aa7c3fc614e9317a76146d"
+    },
+    "07-jungfrau-instanced-underleaf.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "underleaf",
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          1549.38,
+          953.2885342578122,
+          -5310.98
+        ],
+        "target": [
+          2231.378360062499,
+          1040.7771977837363,
+          -4579.626298380829
+        ],
+        "fov": 39,
+        "id": "underleaf",
+        "label": "풀잎 사이 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.28499999999996817,
+      "stats": {
+        "submitMs": 3.3000001907348633,
+        "calls": 88,
+        "triangles": 4254967,
+        "textures": 32,
+        "geometries": 76
+      },
+      "sha256": "b0f335052cb70e8fa9206ee215deb2a94891ec4ca0b0191fbc7a3bd991a2e6be"
+    },
+    "07-jungfrau-instanced-pass.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "pass",
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          1592,
+          1004.174,
+          -5205
+        ],
+        "target": [
+          2323.354,
+          1109.278,
+          -4523.002
+        ],
+        "fov": 44,
+        "id": "pass",
+        "label": "구름 너머의 설원",
+        "frame": 578
+      },
+      "seconds": 24.083333333333332,
+      "clearance": 42.99993261718703,
+      "stats": {
+        "submitMs": 23.59999990463257,
+        "calls": 126,
+        "triangles": 1962539,
+        "textures": 32,
+        "geometries": 76
+      },
+      "sha256": "78ab7889a515745fc7e611fb9576bb8b26cc4be03cbed4ae79e3227df5b5ad1a"
+    },
+    "07-jungfrau-trace-0.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": 0,
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          1549.4,
+          954.498,
+          -5311.8
+        ],
+        "target": [
+          2274.774,
+          1102.165,
+          -4623.445
+        ],
+        "fov": 44
+      },
+      "seconds": 0,
+      "clearance": 1.6297910156251874,
+      "stats": {
+        "submitMs": 2.4000000953674316,
+        "calls": 81,
+        "triangles": 2622315,
+        "textures": 35,
+        "geometries": 68
+      },
+      "sha256": "eccbe2f1ebd5c6d902a2e7b0beab8b1a46c51e53a64c915eccd79aed846f6caa"
+    },
+    "07-jungfrau-trace-cushion.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "cushion",
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          1549.75,
+          953.599864,
+          -5311
+        ],
+        "target": [
+          1988.121147,
+          399.290813,
+          -4412.205954
+        ],
+        "fov": 47,
+        "id": "cushion",
+        "label": "이끼 둔덕 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.5899997421875014,
+      "stats": {
+        "submitMs": 20.100000143051147,
+        "calls": 76,
+        "triangles": 2277515,
+        "textures": 35,
+        "geometries": 69
+      },
+      "sha256": "f30dcfc482818823d67b5943ee9b64ba2cb15a674a533b0ab609d4bd13815cea"
+    },
+    "07-jungfrau-trace-underleaf.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "underleaf",
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          1549.38,
+          953.2885342578122,
+          -5310.98
+        ],
+        "target": [
+          2231.378360062499,
+          1040.7771977837363,
+          -4579.626298380829
+        ],
+        "fov": 39,
+        "id": "underleaf",
+        "label": "풀잎 사이 · 접사",
+        "frame": 0
+      },
+      "seconds": 0,
+      "clearance": 0.28499999999996817,
+      "stats": {
+        "submitMs": 4.799999952316284,
+        "calls": 82,
+        "triangles": 2771335,
+        "textures": 35,
+        "geometries": 69
+      },
+      "sha256": "1ba871469341c116f1f7121942d055136094dabe7938b634e7fc215c3b49d3c3"
+    },
+    "07-jungfrau-trace-pass.png": {
+      "file": "worlds/07-jungfrau.json",
+      "documentSha256": "89346db6537080d5ca9ad4e99eaade6287c75133c0f51ffddec7dc07e83c509e",
+      "key": "pass",
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          1592,
+          1004.174,
+          -5205
+        ],
+        "target": [
+          2323.354,
+          1109.278,
+          -4523.002
+        ],
+        "fov": 44,
+        "id": "pass",
+        "label": "구름 너머의 설원",
+        "frame": 578
+      },
+      "seconds": 24.083333333333332,
+      "clearance": 42.99993261718703,
+      "stats": {
+        "submitMs": 20.09999990463257,
+        "calls": 124,
+        "triangles": 1761083,
+        "textures": 35,
+        "geometries": 69
+      },
+      "sha256": "70c143f2e3b2c24ed95e03ab2e9f694fa093d02ec8716713acca2764838e0aea"
+    },
+    "08-romsdalen-hybrid-0.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 0,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3344,
+          2.782,
+          2201.2
+        ],
+        "target": [
+          2662.002,
+          77.972,
+          1469.846
+        ],
+        "fov": 44.5
+      },
+      "seconds": 0,
+      "clearance": 1.7898881788255459,
+      "stats": {
+        "submitMs": 4.299999952316284,
+        "calls": 186,
+        "triangles": 24533482,
+        "textures": 38,
+        "geometries": 82
+      },
+      "sha256": "c7b5d9f4785ec8e07d2a4e99776a7b8511070ed156e7e2828c05f10b3bd1cbeb"
+    },
+    "08-romsdalen-hybrid-reach.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "reach",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3334.429529373734,
+          2.231442506013093,
+          2184.035531672725
+        ],
+        "target": [
+          2729.3935805002848,
+          20.021272861621995,
+          1387.7787698793763
+        ],
+        "fov": 43.00911226625796,
+        "id": "reach",
+        "label": "물길의 굽이",
+        "frame": 397
+      },
+      "seconds": 16.541666666666668,
+      "clearance": 1.8039377361396955,
+      "stats": {
+        "submitMs": 35.40000009536743,
+        "calls": 242,
+        "triangles": 23667939,
+        "textures": 38,
+        "geometries": 82
+      },
+      "sha256": "f1e6ac7c803baee551e5a3bcc2cd39222bca26ed69e6e551b2790498e5e5114f"
+    },
+    "08-romsdalen-hybrid-trail.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "trail",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3344,
+          2.491,
+          2199
+        ],
+        "target": [
+          4013.131,
+          89.98,
+          2942.145
+        ],
+        "fov": 49,
+        "id": "trail",
+        "label": "지나온 강변",
+        "frame": 552
+      },
+      "seconds": 23,
+      "clearance": 1.4900621299744023,
+      "stats": {
+        "submitMs": 33,
+        "calls": 222,
+        "triangles": 22994922,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "081067a80cb20f1bd52cbc0c38310950af2e29bb650a8630754d4bba54b6e708"
+    },
+    "08-romsdalen-hybrid-stones.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "stones",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3342,
+          2.4219999999999997,
+          2194
+        ],
+        "target": [
+          2726.339,
+          37.343,
+          1405.989
+        ],
+        "fov": 47,
+        "id": "stones",
+        "label": "강가의 돌과 사초",
+        "frame": 198
+      },
+      "seconds": 8.25,
+      "clearance": 1.6598140397073076,
+      "stats": {
+        "submitMs": 12,
+        "calls": 186,
+        "triangles": 23431438,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "5ada974869137a1f9b6d1c0a6de974a6ed6e874991589d7126251a18de7fbc88"
+    },
+    "08-romsdalen-hybrid-pass.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "pass",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3313,
+          9.8,
+          2149
+        ],
+        "target": [
+          2587.626,
+          137.016,
+          1460.645
+        ],
+        "fov": 47,
+        "id": "pass",
+        "label": "골짜기 너머",
+        "frame": 720
+      },
+      "seconds": 30,
+      "clearance": 9.8,
+      "stats": {
+        "submitMs": 35.10000014305115,
+        "calls": 221,
+        "triangles": 12346998,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "b6d8b6147c02a43ff7864b17d285ec6e891dfd5620e5fb0b343c0855bd6dfaac"
+    },
+    "08-romsdalen-hybrid-wall.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "wall",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3325,
+          4.191,
+          2175
+        ],
+        "target": [
+          3015.983,
+          348.519,
+          1223.943
+        ],
+        "fov": 46,
+        "id": "wall",
+        "label": "빛이 넘는 암벽",
+        "frame": 585
+      },
+      "seconds": 24.375,
+      "clearance": 3.640444568157065,
+      "stats": {
+        "submitMs": 7.3999998569488525,
+        "calls": 173,
+        "triangles": 17784079,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "92926ac6f406237acaae13645604e500916dfc0eaafaa11c447e808bccb361c3"
+    },
+    "08-romsdalen-hybrid-186.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 186,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3341.1350708007812,
+          2.8530104980468747,
+          2196.038659667969
+        ],
+        "target": [
+          2676.162629272461,
+          64.98868933105469,
+          1449.1504685058592
+        ],
+        "fov": 44.327722167968744
+      },
+      "seconds": 7.75,
+      "clearance": 1.8926954917731174,
+      "stats": {
+        "submitMs": 9.400000095367432,
+        "calls": 245,
+        "triangles": 25545296,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "0288f69d2b3da53850fffe2ee6e58b393ffeff2f232cc76ef0d1c0a8b88ce7de"
+    },
+    "08-romsdalen-hybrid-516.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 516,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3329.11015625,
+          2.4039873046875,
+          2174.68564453125
+        ],
+        "target": [
+          2717.124740234375,
+          48.1223974609375,
+          1383.6900322265624
+        ],
+        "fov": 44.069921875
+      },
+      "seconds": 21.5,
+      "clearance": 1.928441016757399,
+      "stats": {
+        "submitMs": 7.200000047683716,
+        "calls": 236,
+        "triangles": 22486111,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "908b49e6c2c7a5edb2bccad552665a1b8f60e8a15a98a3f71cf2e4c5e0d8ed4c"
+    },
+    "08-romsdalen-hybrid-720.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 720,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          3313,
+          9.8,
+          2149
+        ],
+        "target": [
+          2587.626,
+          137.016,
+          1460.645
+        ],
+        "fov": 47
+      },
+      "seconds": 30,
+      "clearance": 9.8,
+      "stats": {
+        "submitMs": 4.5,
+        "calls": 162,
+        "triangles": 11175676,
+        "textures": 38,
+        "geometries": 83
+      },
+      "sha256": "b6d8b6147c02a43ff7864b17d285ec6e891dfd5620e5fb0b343c0855bd6dfaac"
+    },
+    "08-romsdalen-instanced-0.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 0,
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          3344,
+          2.782,
+          2201.2
+        ],
+        "target": [
+          2662.002,
+          77.972,
+          1469.846
+        ],
+        "fov": 44.5
+      },
+      "seconds": 0,
+      "clearance": 1.7898881788255459,
+      "stats": {
+        "submitMs": 2.700000047683716,
+        "calls": 164,
+        "triangles": 9519735,
+        "textures": 35,
+        "geometries": 77
+      },
+      "sha256": "c7aa68de6b76805e5fd3f5b3d9cc0ad29b5055c7969a84aea469002ec32d20e2"
+    },
+    "08-romsdalen-instanced-reach.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "reach",
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          3334.429529373734,
+          2.231442506013093,
+          2184.035531672725
+        ],
+        "target": [
+          2729.3935805002848,
+          20.021272861621995,
+          1387.7787698793763
+        ],
+        "fov": 43.00911226625796,
+        "id": "reach",
+        "label": "물길의 굽이",
+        "frame": 397
+      },
+      "seconds": 16.541666666666668,
+      "clearance": 1.8039377361396955,
+      "stats": {
+        "submitMs": 13.600000143051147,
+        "calls": 220,
+        "triangles": 9840472,
+        "textures": 35,
+        "geometries": 77
+      },
+      "sha256": "9214f7a14cc80eeb38a07601b60972a5bee750aecafc2c731284fbd33297c0b0"
+    },
+    "08-romsdalen-instanced-pass.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "pass",
+      "mode": "instanced",
+      "pose": {
+        "eye": [
+          3313,
+          9.8,
+          2149
+        ],
+        "target": [
+          2587.626,
+          137.016,
+          1460.645
+        ],
+        "fov": 47,
+        "id": "pass",
+        "label": "골짜기 너머",
+        "frame": 720
+      },
+      "seconds": 30,
+      "clearance": 9.8,
+      "stats": {
+        "submitMs": 13.5,
+        "calls": 150,
+        "triangles": 6204053,
+        "textures": 35,
+        "geometries": 77
+      },
+      "sha256": "dd031a6c50d3e43632aa2ad4a24901536f8bd80662d9aec448515ce2bc80e9c4"
+    },
+    "08-romsdalen-trace-0.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": 0,
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          3344,
+          2.782,
+          2201.2
+        ],
+        "target": [
+          2662.002,
+          77.972,
+          1469.846
+        ],
+        "fov": 44.5
+      },
+      "seconds": 0,
+      "clearance": 1.7898881788255459,
+      "stats": {
+        "submitMs": 3.299999952316284,
+        "calls": 149,
+        "triangles": 6288001,
+        "textures": 38,
+        "geometries": 69
+      },
+      "sha256": "342d1a0cc6fe39d1ba5b4d7f5fc8f29e0e0f8281e003e894617d5126f7756e3a"
+    },
+    "08-romsdalen-trace-reach.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "reach",
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          3334.429529373734,
+          2.231442506013093,
+          2184.035531672725
+        ],
+        "target": [
+          2729.3935805002848,
+          20.021272861621995,
+          1387.7787698793763
+        ],
+        "fov": 43.00911226625796,
+        "id": "reach",
+        "label": "물길의 굽이",
+        "frame": 397
+      },
+      "seconds": 16.541666666666668,
+      "clearance": 1.8039377361396955,
+      "stats": {
+        "submitMs": 23.100000143051147,
+        "calls": 208,
+        "triangles": 7232103,
+        "textures": 38,
+        "geometries": 69
+      },
+      "sha256": "aea1dc93edbde62585efcd4f259144ad51b544df16cf11d900c6dd9f79aa6fa1"
+    },
+    "08-romsdalen-trace-pass.png": {
+      "file": "worlds/08-romsdalen.json",
+      "documentSha256": "26797d446ec3aa15f4e2fccbfb4ced71871bf434a4973c8bc8633b7af1f9ac9d",
+      "key": "pass",
+      "mode": "trace",
+      "pose": {
+        "eye": [
+          3313,
+          9.8,
+          2149
+        ],
+        "target": [
+          2587.626,
+          137.016,
+          1460.645
+        ],
+        "fov": 47,
+        "id": "pass",
+        "label": "골짜기 너머",
+        "frame": 720
+      },
+      "seconds": 30,
+      "clearance": 9.8,
+      "stats": {
+        "submitMs": 19.59999990463257,
+        "calls": 147,
+        "triangles": 4682369,
+        "textures": 38,
+        "geometries": 69
+      },
+      "sha256": "493ba9ba8491db03e5b457612c9711a0f8c7dc1447d363a875585738c3008f3b"
+    },
+    "rainline-hybrid-0.png": {
+      "file": "docs/references/worlds/rainline.json",
+      "documentSha256": "afd10aae2672ef18e7d809f2fd3b002ea3200554ef1f875f70d1d14e768750c2",
+      "key": 0,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1384,
+          22.099,
+          403
+        ],
+        "target": [
+          2363.045,
+          24.717,
+          199.358
+        ],
+        "fov": 44
+      },
+      "seconds": 0,
+      "clearance": 1.594506530761855,
+      "stats": {
+        "submitMs": 3.4000000953674316,
+        "calls": 170,
+        "triangles": 26454942,
+        "textures": 37,
+        "geometries": 83
+      },
+      "sha256": "f080e5a1b02b2967eb3c4771b78bd9146f172a52fba9985f77f6b3277eb053d7"
+    },
+    "rainline-hybrid-wind.png": {
+      "file": "docs/references/worlds/rainline.json",
+      "documentSha256": "afd10aae2672ef18e7d809f2fd3b002ea3200554ef1f875f70d1d14e768750c2",
+      "key": "wind",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1392.371,
+          24.429,
+          404.712
+        ],
+        "target": [
+          2360.256,
+          54.807,
+          153.318
+        ],
+        "fov": 44.5,
+        "id": "wind",
+        "label": "노출된 암반",
+        "reference": "ground-01",
+        "frame": 288
+      },
+      "seconds": 12,
+      "clearance": 3.731181898925737,
+      "stats": {
+        "submitMs": 18.600000143051147,
+        "calls": 170,
+        "triangles": 24851174,
+        "textures": 37,
+        "geometries": 83
+      },
+      "sha256": "251db924a654bca507a3403bd8baf28046880f3e9018a141db4dd6cda9c65f00"
+    },
+    "rainline-hybrid-rise.png": {
+      "file": "docs/references/worlds/rainline.json",
+      "documentSha256": "afd10aae2672ef18e7d809f2fd3b002ea3200554ef1f875f70d1d14e768750c2",
+      "key": "rise",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          1418.454,
+          42.819,
+          407.668
+        ],
+        "target": [
+          2337.727,
+          87.704,
+          14.047
+        ],
+        "fov": 48,
+        "id": "rise",
+        "label": "구름과 봉우리",
+        "reference": "ridge-01",
+        "frame": 576
+      },
+      "seconds": 24,
+      "clearance": 20.893645114135666,
+      "stats": {
+        "submitMs": 19.90000009536743,
+        "calls": 192,
+        "triangles": 9502623,
+        "textures": 37,
+        "geometries": 83
+      },
+      "sha256": "786a2ec9d2ed06fcac8c5ed057c226aff9acd42fa87cfeea66665f5b9c608e7d"
+    },
+    "05-landmannalaugar-hybrid-0.png": {
+      "file": "worlds/05-landmannalaugar.json",
+      "documentSha256": "2c88808d6427d3359269fc09069ceb830a0774ba1dd8fe7b98c6cc84abeae56a",
+      "key": 0,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          911,
+          450.963,
+          -5
+        ],
+        "target": [
+          81.962,
+          388.048,
+          554.193
+        ],
+        "fov": 39
+      },
+      "seconds": 0,
+      "clearance": 5.8999602050787985,
+      "stats": {
+        "submitMs": 2.1000001430511475,
+        "calls": 85,
+        "triangles": 7573713,
+        "textures": 34,
+        "geometries": 73
+      },
+      "sha256": "b17d3fbb7fbbfa12274eb61e93db97b1a90ff8eea7781bdbd2b4b20996c91b5c"
+    },
+    "05-landmannalaugar-hybrid-156.png": {
+      "file": "worlds/05-landmannalaugar.json",
+      "documentSha256": "2c88808d6427d3359269fc09069ceb830a0774ba1dd8fe7b98c6cc84abeae56a",
+      "key": 156,
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          904.44921875,
+          453.26290234375,
+          2.9283854166666665
+        ],
+        "target": [
+          65.68770963541667,
+          396.4078932291667,
+          547.7131276041667
+        ],
+        "fov": 38.81640625
+      },
+      "seconds": 6.5,
+      "clearance": 7.290748087564964,
+      "stats": {
+        "submitMs": 15.699999809265137,
+        "calls": 81,
+        "triangles": 3531397,
+        "textures": 34,
+        "geometries": 73
+      },
+      "sha256": "f5b70409f16d3ed956df908523ecec8670b1798b046aa5b7e4637a645b5296b6"
+    },
+    "05-landmannalaugar-hybrid-shelter.png": {
+      "file": "worlds/05-landmannalaugar.json",
+      "documentSha256": "2c88808d6427d3359269fc09069ceb830a0774ba1dd8fe7b98c6cc84abeae56a",
+      "key": "shelter",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          250,
+          181.144,
+          -223
+        ],
+        "target": [
+          -419.131,
+          233.552,
+          520.145
+        ],
+        "fov": 47,
+        "id": "shelter",
+        "label": "그늘진 잔설",
+        "reference": "fold-11",
+        "frame": 181
+      },
+      "seconds": 7.541666666666667,
+      "clearance": 36.999697631836426,
+      "stats": {
+        "submitMs": 41,
+        "calls": 89,
+        "triangles": 2986312,
+        "textures": 34,
+        "geometries": 73
+      },
+      "sha256": "6d25607e8db4aa83c4259e5878cb4c7cbbdebba64dad79b4cb5fa789995bdf97"
+    },
+    "05-landmannalaugar-hybrid-moss.png": {
+      "file": "worlds/05-landmannalaugar.json",
+      "documentSha256": "2c88808d6427d3359269fc09069ceb830a0774ba1dd8fe7b98c6cc84abeae56a",
+      "key": "moss",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          4898,
+          163.584,
+          117
+        ],
+        "target": [
+          5457.193,
+          76.095,
+          -712.038
+        ],
+        "fov": 42,
+        "id": "moss",
+        "label": "이끼 평원",
+        "reference": "fold-10",
+        "frame": 228
+      },
+      "seconds": 9.5,
+      "clearance": 12.000362060546706,
+      "stats": {
+        "submitMs": 39.5,
+        "calls": 91,
+        "triangles": 6584282,
+        "textures": 34,
+        "geometries": 73
+      },
+      "sha256": "1217e6a172ad6c3768fc47698954ed1fe37f0a14197bf4e6d07a05c8dd8c0a84"
+    },
+    "05-landmannalaugar-hybrid-horizon.png": {
+      "file": "worlds/05-landmannalaugar.json",
+      "documentSha256": "2c88808d6427d3359269fc09069ceb830a0774ba1dd8fe7b98c6cc84abeae56a",
+      "key": "horizon",
+      "mode": "hybrid",
+      "pose": {
+        "eye": [
+          940,
+          431.578,
+          76
+        ],
+        "target": [
+          992.336,
+          361.651,
+          1074.63
+        ],
+        "fov": 42,
+        "id": "horizon",
+        "label": "서쪽 산군",
+        "reference": "fold-01",
+        "frame": 720
+      },
+      "seconds": 30,
+      "clearance": 13.000000244140097,
+      "stats": {
+        "submitMs": 54.80000019073486,
+        "calls": 169,
+        "triangles": 6139814,
+        "textures": 34,
+        "geometries": 73
+      },
+      "sha256": "cc00c82f5eb0143059f3722653513cdd7f36f07801961bbfa1bfd343ad47843a"
+    }
+  }
+}

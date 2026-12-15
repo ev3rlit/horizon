@@ -55,6 +55,11 @@ export function setPigment({ terrain, water }: World, key: Pigment, color: strin
 // Dune height, wavelength and heading affect vertex positions. Sand
 // colour must never invalidate the terrain, plants or rock placement.
 export function elevationShape(elevation: World['terrain']['elevation']) {
+  // The height of a blade changes at draw time, never the supporting mesh.
+  if (elevation?.alpine) {
+    const { grassHeight, turfDepth, ...alpine } = elevation.alpine
+    return { ...elevation, alpine }
+  }
   if (!elevation?.dunes) return elevation
   const { sand, ...dunes } = elevation.dunes
   return { ...elevation, dunes }

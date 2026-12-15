@@ -75,3 +75,42 @@ test('A tiny tuft can still move 22 cm in world space after rebase', () => {
     })
   }
 })
+
+test('Authoring groups own their lifted root attributes without taking ownership of the source', () => {
+  const source = stems('sedge', true)
+  const material = new T.MeshBasicMaterial()
+  const a = leafBatch([plant(19, 0.21), plant(-16, 0.11)], material, source, (x, z) => ({
+    habitat: x > 0 && z === -100 ? 0.75 : 0.25,
+  }))
+  const b = leafBatch([plant(2, 0.08)], material, source, () => ({ habitat: 0.5 }))
+  const old = leafBatch([plant(19, 0.21), plant(-16, 0.11)], material, source)
+  assert.notEqual(a.geometry, b.geometry)
+  assert.equal(old.geometry, source)
+  assert.equal(source.hasAttribute('stemRoot'), false)
+  assert.deepEqual(
+    [...a.geometry.getAttribute('stemRoot').array],
+    [19, 17, -100, 0.75, -16, 17, -100, 0.25],
+  )
+  assert.deepEqual([...b.geometry.getAttribute('stemRoot').array], [2, 17, -100, 0.5])
+  a.computeBoundingSphere()
+  old.computeBoundingSphere()
+  assert.ok(a.boundingSphere!.radius >= old.boundingSphere!.radius + 0.42)
+  const vertical = a.boundingSphere!.center.clone()
+  vertical.y += a.boundingSphere!.radius + 226
+  a.updateVisibility(vertical, 1000, 225)
+  assert.equal(a.visible, false)
+  vertical.y -= 2
+  a.updateVisibility(vertical, 1000, 225)
+  assert.equal(a.visible, true)
+  let releases = 0,
+    shared = 0
+  source.addEventListener('dispose', () => shared++)
+  a.geometry.addEventListener('dispose', () => releases++)
+  b.geometry.addEventListener('dispose', () => releases++)
+  a.dispose()
+  b.dispose()
+  old.dispose()
+  assert.deepEqual([shared, releases], [0, 2])
+  source.dispose()
+  material.dispose()
+})

@@ -1,0 +1,117 @@
+{
+  "version": "0.2.0",
+  "encoding": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+  "width": 1920,
+  "height": 800,
+  "fps": 24,
+  "count": 1440,
+  "shots": [
+    {
+      "id": "07-jungfrau",
+      "first": 0,
+      "last": 719,
+      "start": [
+        1549.4,
+        954.498,
+        -5311.8
+      ],
+      "end": [
+        1585.883126736111,
+        981.5434201015626,
+        -5250.284004774306
+      ],
+      "seed": 6284,
+      "control": {
+        "frame": 186,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 52.98949298421854
+      },
+      "minSigma": 45.90741750466707,
+      "maxMeanStep": 0.33979809999956956,
+      "sequenceHash": "1bd6bc520bf88f367425a8d01bbc4b8f86e99c42142fb8349f72beb439400e0c"
+    },
+    {
+      "id": "08-romsdalen",
+      "first": 0,
+      "last": 719,
+      "start": [
+        3344,
+        2.782,
+        2201.2
+      ],
+      "end": [
+        3313.091795970776,
+        9.750322592753342,
+        2149.141128344961
+      ],
+      "seed": 6284,
+      "control": {
+        "frame": 516,
+        "width": 1920,
+        "height": 800,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 43.32550767395757
+      },
+      "minSigma": 41.07251925349808,
+      "maxMeanStep": 0.33106328333170154,
+      "sequenceHash": "979d96d0f95fe97f83bd9d20ed2f22699fa7bc59791d14d68559c65256061901"
+    }
+  ],
+  "browser": "157.0.8103.81",
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "apple metal-3",
+    "software": false,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "dual-source-blending",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "texture-formats-tier2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "stream": {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 800,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_primaries": "bt709",
+    "avg_frame_rate": "24/1",
+    "duration": "60.000000",
+    "nb_read_frames": "1440"
+  },
+  "sha256": "7bbf3c132440f8b4a9056435d6d6d63ed0dde0cb7c5f2f610a0a9ce746ace97b"
+}

@@ -1,0 +1,2739 @@
+{
+  "system": {
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "ram": 34359738368,
+    "os": "Darwin 25.2.0 arm64 26.2",
+    "node": "v24.18.0",
+    "browser": "157.0.8103.81",
+    "native": true,
+    "hardware": "MacBookPro18,2",
+    "power": "Now drawing from 'AC Power'"
+  },
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "apple metal-3",
+    "software": false,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "dual-source-blending",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "texture-formats-tier2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "settings": {
+    "width": 1920,
+    "height": 800,
+    "gl": false,
+    "frames": 181,
+    "warmup": 24,
+    "rounds": 2,
+    "queries": 24,
+    "seconds": 30,
+    "stress": 240,
+    "idle": 1200
+  },
+  "sources": {
+    "tests/landscape.mjs": "c058a77fa19ea0ea50dd87507ba9e5c1f7a6143470b083db0d660853daa5ac4c",
+    "tests/landscape-runtime.mjs": "e401eca64b9e01b91ad2368126b8b96ae9fdf3c4c4dd85d4e99d502a08dd8f93",
+    "tests/landscape-host.mjs": "82bc222ff8316595f4e3570b7506f24ba80562a9e77f5593f5e23d3b6d68001d",
+    "src/three/terrain-ranges.ts": "8839f533a688531c730c4eff855a518267be2491eae406a2743cae6310fede81",
+    "src/three/diagnostics.ts": "2d5a091f56e003fab0d4647da3825136803c537f4a16ffc1fbe4a5e25dfb0237",
+    "src/three/contact.ts": "fbecaf48f452fe9da55c17bc32deb5bb39e730c7a280c056c89b3c35e444889e",
+    "src/three/occlusion.ts": "5e5dcb0871fa2bbacf2f6e90e10b699187a190d227dfd9204b6542917ef710a5",
+    "src/three/shading.ts": "077b5e363d95a9e72b07d23673bc8e9e74b6a799eb3737e04ab59dc1588b991e",
+    "src/three/renderer.ts": "0e641e88b943022ad23cb926b419245f230cd44fb17b5f42c74a0258d5377be1",
+    "src/three/geometry.ts": "9f99b74edd71e23e660a324be436960c2a61f5c83a2f54a36fed2976118c910c",
+    "src/three/weather.ts": "862178c04eaf16e0174afc27830bb8209d283a3270e0b4a34dddea17b3625248",
+    "src/three/desert.ts": "2b05ca2e364a3db923d11df63531afa155ad243665c83bb439917a7eba315824",
+    "src/three/tundra.ts": "77f190ed85c5c3e1a41de7ef74d5925185fc598a78a5401745c8e5160ddd1a7c",
+    "src/engine/aeolian.ts": "226ee7766011b446280fac0dcb3bed853e4a602f41bb3bee58ee59bfd6f96f73",
+    "src/engine/terrain.ts": "f2d719f057bd37f56cbfb2c9f9e7febd3b034829ebe22df20264da8ea4b7794d",
+    "src/engine/shelter.ts": "3c69e66295f113a673dd9ef52cff77dcb19915582b201da018a9598a0df8b7f4",
+    "src/engine/surround.ts": "1fed92d0bd27cb36310d068bb35155a08cd649e36e7e3699994bee294fa17ca3",
+    "src/engine/meadow.ts": "1fa89bce5410a22eded52b54eede64317b9dcbf7d5145b589c9ea86990fc1400",
+    "src/engine/rocks.ts": "8f112c07bd7ddc166fc8b7f20cb5c16f5a05213a1236cffd4f75f9d5e4b9249f",
+    "src/engine/policy.ts": "3ef6bde89ceb636ac1a7b26b52a63a9b7398ef5ad93b62616e34697530c117a9",
+    "src/host/worker.ts": "7535b1ae27952584972906f1222d996c602d08b783f7b0b7a517ef0bd3289037",
+    "src/three/surface-maps.ts": "49c9fed4f85b5a3af0350cea3f226551ae217073fcf6088a8e4ecf7a717910ee",
+    "assets/desert/sand.jpg": "987b04466e5cccde46f578f70404e262e59ec5cef43fe9f5516371eeee734baa",
+    "assets/desert/clay.jpg": "e6610b305afd566612cb0e3f604661d82a399cef0fe7b61d6ce0a40136a87a1f",
+    "assets/tundra/stone.jpg": "4268468a7aca6a6836b43e53740cac8879acee9da522817bd4796dd4056c2a0b",
+    "package-lock.json": "24339962b9b76d77b1ebff970359307ba541d80fd2ade8e3ee2d79400c4b86db"
+  },
+  "worlds": {
+    "06-namib": {
+      "sha256": "0cd15db62a12039931e43e15c6882ee9d6e2c40a1891666e4f09dd17cabab21d",
+      "pixels": {
+        "0": {
+          "pose": {
+            "eye": [
+              -1095,
+              432.88,
+              -300
+            ],
+            "target": [
+              -542,
+              223,
+              1307
+            ],
+            "fov": 41
+          },
+          "seconds": 0,
+          "clearance": 4.025092773437905,
+          "stats": {
+            "submitMs": 0.7999999523162842,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "9ae08186efeb8a6cfe0c2c74a7f9bcb38117dfb46663a647592af2872351ee50",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 48.0531667670866
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.002742621527777778,
+            "p99": 0,
+            "max": 34,
+            "sigma": 48.0531667670866
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 10.656566189236111,
+            "p99": 92,
+            "max": 174,
+            "sigma": 48.0531667670866
+          },
+          "controlSha256": "aeff6fd569674c19663404d4b09deb4847bbf5c3834d799c5506ac0d1b86eb09",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 48.0531667670866
+          }
+        },
+        "156": {
+          "pose": {
+            "eye": [
+              -1092.8916015625,
+              433.64007161458335,
+              -288.5328776041667
+            ],
+            "target": [
+              -416.1263020833333,
+              246.24837239583334,
+              1270.6318359375
+            ],
+            "fov": 41.597330729166664
+          },
+          "seconds": 6.5,
+          "clearance": 4.32587556711843,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "e5276c12b0b3def65e01eb795528327bfe94e99b72bb41d7e5488c722158dd26",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 46.23121020305839
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.002959418402777778,
+            "p99": 0,
+            "max": 43,
+            "sigma": 46.23121020305839
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 10.465837239583333,
+            "p99": 94,
+            "max": 174,
+            "sigma": 46.23121020305839
+          },
+          "controlSha256": "9b328ccf52e076cc623120fde9c6b95365862f9d7b347d1578b56e40dc22b468",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 46.23121020305839
+          }
+        },
+        "360": {
+          "pose": {
+            "eye": [
+              -1084.306909090909,
+              449.7475636363636,
+              -229.976
+            ],
+            "target": [
+              -177.91272727272724,
+              215.3709090909091,
+              1212.8174545454547
+            ],
+            "fov": 43.40872727272727
+          },
+          "seconds": 15,
+          "clearance": 19.43300863458802,
+          "stats": {
+            "submitMs": 0.5999999046325684,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "1c0c90ebba35ef19210d50ad7dab3981ba8ae06d32f1e0cafa3021b39d8e4111",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 48.211915760391854
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.003949869791666667,
+            "p99": 0,
+            "max": 117,
+            "sigma": 48.211915760391854
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 6.241657986111111,
+            "p99": 71,
+            "max": 172,
+            "sigma": 48.211915760391854
+          },
+          "controlSha256": "d4aa1c92d919cf1f6a5609c1129e04217e614291ea6a403c26481b478aac9870",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 48.211915760391854
+          }
+        },
+        "540": {
+          "pose": {
+            "eye": [
+              -1044.3217329545455,
+              489.9499431818182,
+              -123.4296875
+            ],
+            "target": [
+              362.7691761363636,
+              192.23579545454547,
+              821.1491477272727
+            ],
+            "fov": 44.75426136363637
+          },
+          "seconds": 22.5,
+          "clearance": 68.68180307284291,
+          "stats": {
+            "submitMs": 0.5999999046325684,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "7dafcfd2808f4a3b2f0da5cd189ca2873a6a305cbc91197834acd37f69674727",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 6.510416666666666e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 49.27722613507002
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.003576171875,
+            "p99": 0,
+            "max": 136,
+            "sigma": 49.27722613507002
+          }
+        },
+        "720": {
+          "pose": {
+            "eye": [
+              -947,
+              487.49,
+              32
+            ],
+            "target": [
+              747,
+              218,
+              180
+            ],
+            "fov": 46
+          },
+          "seconds": 30,
+          "clearance": 113.99716381835952,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "af58c3efea0edf3a4346c646954be5992a28145e0d56150118b20bd957984fa3",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 55.84402354824395
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0023563368055555555,
+            "p99": 0,
+            "max": 38,
+            "sigma": 55.84402354824395
+          }
+        },
+        "crest": {
+          "pose": {
+            "eye": [
+              -1095,
+              430.92,
+              -300
+            ],
+            "target": [
+              -542,
+              222,
+              1307
+            ],
+            "fov": 41,
+            "id": "crest",
+            "label": "모래 등성이",
+            "frame": 0
+          },
+          "seconds": 0,
+          "clearance": 2.065092773437925,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "71b9d7d103b7ac61c551bc9bda94971f041d72643231ec520ae67543c99c50a1",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 46.07409448252414
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.002326171875,
+            "p99": 0,
+            "max": 32,
+            "sigma": 46.07409448252414
+          }
+        },
+        "ripples": {
+          "pose": {
+            "eye": [
+              -1104,
+              429.27,
+              -322
+            ],
+            "target": [
+              98,
+              281,
+              880
+            ],
+            "fov": 43,
+            "id": "ripples",
+            "label": "바람이 새긴 결",
+            "frame": 39
+          },
+          "seconds": 1.625,
+          "clearance": 1.7233771972653358,
+          "stats": {
+            "submitMs": 0.7000000476837158,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "f7e721d6470baff07349a5472ce567964dee09c4ae4c32b8231f6128bc0ecefa",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 53.324407657571726
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0016766493055555556,
+            "p99": 0,
+            "max": 113,
+            "sigma": 53.324407657571726
+          }
+        },
+        "east": {
+          "pose": {
+            "eye": [
+              -1074,
+              423.59,
+              -410
+            ],
+            "target": [
+              582,
+              394,
+              -28
+            ],
+            "fov": 47,
+            "id": "east",
+            "label": "해를 향한 비탈",
+            "frame": 180
+          },
+          "seconds": 7.5,
+          "clearance": 3.0038413085928823,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "1414ed86838fd4e07490690274a55fba9fef0b4848c82a5e5eb1b1f4eb611645",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 4.340277777777778e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 49.20246452043435
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.002967013888888889,
+            "p99": 0,
+            "max": 48,
+            "sigma": 49.20246452043435
+          }
+        },
+        "pan": {
+          "pose": {
+            "eye": [
+              1090,
+              88.439,
+              10380
+            ],
+            "target": [
+              447,
+              19,
+              9614
+            ],
+            "fov": 46,
+            "id": "pan",
+            "label": "차우차브의 마른 하상",
+            "frame": 364
+          },
+          "seconds": 15.166666666666666,
+          "clearance": 1.7000534667968736,
+          "stats": {
+            "submitMs": 1.0999999046325684,
+            "calls": 19,
+            "triangles": 1260046,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "55ecbec959c751774ca5df25440167c65871d77d8e51cb4724abbff656d70d0a",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 29.497715978505752
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0009088541666666666,
+            "p99": 0,
+            "max": 14,
+            "sigma": 29.497715978505752
+          }
+        },
+        "clay": {
+          "pose": {
+            "eye": [
+              1090,
+              87.519,
+              10380
+            ],
+            "target": [
+              335,
+              -107,
+              9724
+            ],
+            "fov": 50,
+            "id": "clay",
+            "label": "갈라진 점토",
+            "frame": 459
+          },
+          "seconds": 19.125,
+          "clearance": 0.7800534667968861,
+          "stats": {
+            "submitMs": 0.7000000476837158,
+            "calls": 18,
+            "triangles": 691458,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "0f812fce36e0c0ae413369b2e3dbc2b21cc0f34e7f1b470151d909abec5a40ff",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 4.340277777777778e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 33.05438702100533
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0008309461805555556,
+            "p99": 0,
+            "max": 14,
+            "sigma": 33.05438702100533
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 48.342109375,
+            "p99": 135,
+            "max": 169,
+            "sigma": 33.05438702100533
+          },
+          "controlSha256": "452547aa100cbb9620c57e3fb6a584781fb09f36a23f1d99a2ba243efdf56c94",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 33.05438702100533
+          }
+        },
+        "lee": {
+          "pose": {
+            "eye": [
+              -1105,
+              425.31,
+              -210
+            ],
+            "target": [
+              -1283,
+              306,
+              1481
+            ],
+            "fov": 45,
+            "id": "lee",
+            "label": "그늘진 사구",
+            "frame": 484
+          },
+          "seconds": 20.166666666666668,
+          "clearance": 6.997160644531448,
+          "stats": {
+            "submitMs": 0.9000000953674316,
+            "calls": 17,
+            "triangles": 1140166,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "04d9a0a5b3a37f529830b3bd8474467a6e5f08e241e074b36be717d93372c68d",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 58.131693293792324
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.002611111111111111,
+            "p99": 0,
+            "max": 49,
+            "sigma": 58.131693293792324
+          }
+        },
+        "salt": {
+          "pose": {
+            "eye": [
+              -9050,
+              74.105,
+              12360
+            ],
+            "target": [
+              -9224,
+              4,
+              11375
+            ],
+            "fov": 46,
+            "id": "salt",
+            "label": "하얀 소금 평원",
+            "frame": 512
+          },
+          "seconds": 21.333333333333332,
+          "clearance": 1.7000000000000028,
+          "stats": {
+            "submitMs": 0.8000001907348633,
+            "calls": 17,
+            "triangles": 1140166,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "c530edf8c4b965786bffb69de2232c7b65e76e0f314e5d3f6918271a58248a59",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 30.224312169526918
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.00020681423611111112,
+            "p99": 0,
+            "max": 5,
+            "sigma": 30.224312169526918
+          }
+        },
+        "sea": {
+          "pose": {
+            "eye": [
+              -1078,
+              489.53,
+              -420
+            ],
+            "target": [
+              -497,
+              159,
+              1177
+            ],
+            "fov": 36,
+            "id": "sea",
+            "label": "사구 군락",
+            "frame": 720
+          },
+          "seconds": 30,
+          "clearance": 64.9971123046875,
+          "stats": {
+            "submitMs": 1,
+            "calls": 17,
+            "triangles": 1140166,
+            "textures": 22,
+            "geometries": 4
+          },
+          "sha256": "f44580616fd59dcdc3bffdd28cbb9247be8b8f448ef71185441d72896a8fd88a",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 47.575906329449104
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.004376085069444444,
+            "p99": 0,
+            "max": 47,
+            "sigma": 47.575906329449104
+          }
+        }
+      },
+      "queue": {
+        "full": {
+          "interval": {
+            "n": 724,
+            "mean": 3.3022,
+            "p50": 3.3,
+            "p95": 3.8,
+            "p99": 4,
+            "max": 8.7
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.4905,
+            "p50": 0.5,
+            "p95": 0.7,
+            "p99": 0.8,
+            "max": 1.4
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 724,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 2.4965,
+            "p50": 2.4904,
+            "p95": 3.0147,
+            "p99": 3.0802,
+            "max": 3.0802
+          },
+          "last": {
+            "submitMs": 0.40000009536743164,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 3
+          }
+        },
+        "release": {
+          "interval": {
+            "n": 724,
+            "mean": 3.0123,
+            "p50": 3,
+            "p95": 3.5,
+            "p99": 3.7,
+            "max": 4
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.4883,
+            "p50": 0.5,
+            "p95": 0.7,
+            "p99": 0.8,
+            "max": 1.3
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 724,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 2.1975,
+            "p50": 2.1627,
+            "p95": 2.7525,
+            "p99": 2.9491,
+            "max": 2.9491
+          },
+          "last": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 3
+          }
+        },
+        "batches": {
+          "interval": {
+            "n": 724,
+            "mean": 3.0145,
+            "p50": 3,
+            "p95": 3.5,
+            "p99": 3.7,
+            "max": 3.8
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.4845,
+            "p50": 0.5,
+            "p95": 0.6,
+            "p99": 0.7,
+            "max": 0.8
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 331906.7624,
+            "p50": 322158,
+            "p95": 355141,
+            "p99": 355141,
+            "max": 355141
+          },
+          "calls": {
+            "n": 724,
+            "mean": 19,
+            "p50": 19,
+            "p95": 19,
+            "p99": 19,
+            "max": 19
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 2.2064,
+            "p50": 2.1627,
+            "p95": 2.7525,
+            "p99": 2.8836,
+            "max": 2.8836
+          },
+          "last": {
+            "submitMs": 0.3000001907348633,
+            "calls": 19,
+            "triangles": 351886,
+            "textures": 22,
+            "geometries": 7
+          }
+        }
+      },
+      "stress": {
+        "spin": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3271,
+            "p50": 8.3,
+            "p95": 10,
+            "p99": 10.3,
+            "max": 10.5
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.5246,
+            "p50": 0.5,
+            "p95": 0.7,
+            "p99": 1.2,
+            "max": 1.4
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 240,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.40000009536743164,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 3
+          }
+        },
+        "low": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3304,
+            "p50": 8.3,
+            "p95": 10.1,
+            "p99": 10.6,
+            "max": 11.1
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.5917,
+            "p50": 0.5,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 2
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 240,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 3
+          }
+        },
+        "walk": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3342,
+            "p50": 8.3,
+            "p95": 10,
+            "p99": 10.2,
+            "max": 10.3
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.5975,
+            "p50": 0.6,
+            "p95": 0.8,
+            "p99": 1.5,
+            "max": 1.6
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 691458,
+            "p50": 691458,
+            "p95": 691458,
+            "p99": 691458,
+            "max": 691458
+          },
+          "calls": {
+            "n": 240,
+            "mean": 18,
+            "p50": 18,
+            "p95": 18,
+            "p99": 18,
+            "max": 18
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.5,
+            "calls": 18,
+            "triangles": 691458,
+            "textures": 22,
+            "geometries": 4
+          }
+        },
+        "visits": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3262,
+            "p50": 8.3,
+            "p95": 10.1,
+            "p99": 10.3,
+            "max": 10.3
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.7213,
+            "p50": 0.7,
+            "p95": 1,
+            "p99": 1.4,
+            "max": 1.5
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 888211.1167,
+            "p50": 1140166,
+            "p95": 1260046,
+            "p99": 1260046,
+            "max": 1260046
+          },
+          "calls": {
+            "n": 240,
+            "mean": 17.0042,
+            "p50": 17,
+            "p95": 19,
+            "p99": 19,
+            "max": 19
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.7999999523162842,
+            "calls": 17,
+            "triangles": 1140166,
+            "textures": 22,
+            "geometries": 4
+          }
+        },
+        "idle": {
+          "interval": {
+            "n": 1200,
+            "mean": 8.3343,
+            "p50": 8.3,
+            "p95": 9.9,
+            "p99": 10.4,
+            "max": 12.1
+          },
+          "cpu": {
+            "n": 1200,
+            "mean": 0.5842,
+            "p50": 0.5,
+            "p95": 0.8,
+            "p99": 1.7,
+            "max": 2.6
+          },
+          "triangles": {
+            "n": 1200,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 1200,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.6000001430511475,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 4
+          }
+        }
+      },
+      "firstLoad": {
+        "ms": 1057.2999999523163,
+        "workerMs": 821.5,
+        "shared": false,
+        "width": 1920,
+        "height": 800,
+        "first": {
+          "submitMs": 91.70000004768372,
+          "calls": 17,
+          "triangles": 1140166,
+          "textures": 22,
+          "geometries": 3
+        },
+        "rocks": 0,
+        "plants": 2220,
+        "terrainAndNoiseBytes": 18631508
+      },
+      "heapAfterLoad": {
+        "usedSize": 31450828,
+        "totalSize": 43548672,
+        "embedderHeapUsedSize": 2102264,
+        "backingStorageSize": 39696124
+      },
+      "raf": {
+        "interval": {
+          "n": 181,
+          "mean": 8.3315,
+          "p50": 8.3,
+          "p95": 9.7,
+          "p99": 10.1,
+          "max": 10.2
+        },
+        "cpu": {
+          "n": 181,
+          "mean": 0.5608,
+          "p50": 0.6,
+          "p95": 0.7,
+          "p99": 0.8,
+          "max": 0.8
+        },
+        "triangles": {
+          "n": 181,
+          "mean": 571578,
+          "p50": 571578,
+          "p95": 571578,
+          "p99": 571578,
+          "max": 571578
+        },
+        "calls": {
+          "n": 181,
+          "mean": 16,
+          "p50": 16,
+          "p95": 16,
+          "p99": 16,
+          "max": 16
+        },
+        "gpu": null,
+        "last": {
+          "submitMs": 0.6000001430511475,
+          "calls": 16,
+          "triangles": 571578,
+          "textures": 22,
+          "geometries": 3
+        },
+        "fps": 120.0265
+      },
+      "visits": [
+        {
+          "id": "crest",
+          "first": 6.6,
+          "again": {
+            "n": 29,
+            "mean": 8.1414,
+            "p50": 8.2,
+            "p95": 9.5,
+            "p99": 10.3,
+            "max": 10.3
+          }
+        },
+        {
+          "id": "ripples",
+          "first": 7.3,
+          "again": {
+            "n": 29,
+            "mean": 8.3552,
+            "p50": 8.3,
+            "p95": 10.2,
+            "p99": 10.3,
+            "max": 10.3
+          }
+        },
+        {
+          "id": "east",
+          "first": 9.6,
+          "again": {
+            "n": 29,
+            "mean": 8.5586,
+            "p50": 8.3,
+            "p95": 10.2,
+            "p99": 10.2,
+            "max": 10.2
+          }
+        },
+        {
+          "id": "pan",
+          "first": 8.1,
+          "again": {
+            "n": 29,
+            "mean": 8.3207,
+            "p50": 8.4,
+            "p95": 9.6,
+            "p99": 10,
+            "max": 10
+          }
+        },
+        {
+          "id": "clay",
+          "first": 8.2,
+          "again": {
+            "n": 29,
+            "mean": 8.2586,
+            "p50": 8.2,
+            "p95": 10.2,
+            "p99": 10.2,
+            "max": 10.2
+          }
+        },
+        {
+          "id": "lee",
+          "first": 8.4,
+          "again": {
+            "n": 29,
+            "mean": 8.3,
+            "p50": 8.3,
+            "p95": 10,
+            "p99": 10.3,
+            "max": 10.3
+          }
+        },
+        {
+          "id": "salt",
+          "first": 6.9,
+          "again": {
+            "n": 29,
+            "mean": 8.4379,
+            "p50": 8.4,
+            "p95": 9.9,
+            "p99": 10.3,
+            "max": 10.3
+          }
+        },
+        {
+          "id": "sea",
+          "first": 10.1,
+          "again": {
+            "n": 29,
+            "mean": 8.2862,
+            "p50": 8.3,
+            "p95": 9.9,
+            "p99": 10.1,
+            "max": 10.1
+          }
+        }
+      ],
+      "playback": {
+        "interval": {
+          "n": 3600,
+          "mean": 8.3326,
+          "p50": 8.3,
+          "p95": 9.9,
+          "p99": 10.2,
+          "max": 10.5
+        },
+        "cpu": {
+          "n": 3600,
+          "mean": 0.5226,
+          "p50": 0.5,
+          "p95": 0.7,
+          "p99": 0.7,
+          "max": 1.2
+        },
+        "triangles": {
+          "n": 3600,
+          "mean": 571578,
+          "p50": 571578,
+          "p95": 571578,
+          "p99": 571578,
+          "max": 571578
+        },
+        "calls": {
+          "n": 3600,
+          "mean": 16,
+          "p50": 16,
+          "p95": 16,
+          "p99": 16,
+          "max": 16
+        },
+        "gpu": null,
+        "last": {
+          "submitMs": 0.5,
+          "calls": 16,
+          "triangles": 571578,
+          "textures": 22,
+          "geometries": 4
+        },
+        "fps": 120.0104,
+        "over16ms67": 0
+      },
+      "heapAfterRoutes": {
+        "usedSize": 33109580,
+        "totalSize": 88342528,
+        "embedderHeapUsedSize": 1964296,
+        "backingStorageSize": 38509647
+      },
+      "art": {
+        "control": {
+          "interval": {
+            "n": 362,
+            "mean": 2.9536,
+            "p50": 2.9,
+            "p95": 3.6,
+            "p99": 3.9,
+            "max": 5.4
+          },
+          "cpu": {
+            "n": 362,
+            "mean": 0.4533,
+            "p50": 0.5,
+            "p95": 0.6,
+            "p99": 0.7,
+            "max": 1.1
+          },
+          "triangles": {
+            "n": 362,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 362,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": {
+            "n": 48,
+            "mean": 2.0999,
+            "p50": 2.0972,
+            "p95": 2.4248,
+            "p99": 2.7525,
+            "max": 2.7525
+          },
+          "last": {
+            "submitMs": 0.20000004768371582,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 21,
+            "geometries": 3
+          }
+        },
+        "release": {
+          "interval": {
+            "n": 362,
+            "mean": 3.1144,
+            "p50": 3.1,
+            "p95": 3.8,
+            "p99": 4.5,
+            "max": 5.7
+          },
+          "cpu": {
+            "n": 362,
+            "mean": 0.4757,
+            "p50": 0.5,
+            "p95": 0.6,
+            "p99": 0.8,
+            "max": 0.9
+          },
+          "triangles": {
+            "n": 362,
+            "mean": 571578,
+            "p50": 571578,
+            "p95": 571578,
+            "p99": 571578,
+            "max": 571578
+          },
+          "calls": {
+            "n": 362,
+            "mean": 16,
+            "p50": 16,
+            "p95": 16,
+            "p99": 16,
+            "max": 16
+          },
+          "gpu": {
+            "n": 48,
+            "mean": 2.1886,
+            "p50": 2.1627,
+            "p95": 2.5559,
+            "p99": 2.8836,
+            "max": 2.8836
+          },
+          "last": {
+            "submitMs": 0.5,
+            "calls": 16,
+            "triangles": 571578,
+            "textures": 22,
+            "geometries": 3
+          }
+        }
+      },
+      "reload": {
+        "ms": 859,
+        "workerMs": 756,
+        "shared": false,
+        "width": 1920,
+        "height": 800,
+        "first": {
+          "submitMs": 47.60000014305115,
+          "calls": 17,
+          "triangles": 1140166,
+          "textures": 22,
+          "geometries": 3
+        },
+        "rocks": 0,
+        "plants": 2220,
+        "terrainAndNoiseBytes": 18631508
+      },
+      "burst": [
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.0531667670866
+        },
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 55.84402354824395
+        },
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 48.0531667670866
+        }
+      ]
+    },
+    "05-landmannalaugar": {
+      "sha256": "b2e801fe0e8fd65ee11386d6cfd328e409fb97612bc027184fd12f61ab9d1106",
+      "pixels": {
+        "0": {
+          "pose": {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47
+          },
+          "seconds": 0,
+          "clearance": 5.0801025390633185,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 36,
+            "triangles": 1372309,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "3e38809bc4098578d2a7f9d5ce956b0e59431eb135ded7dc25f79f68564d45c4",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 6.510416666666666e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 42.695962277797264
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.016930772569444443,
+            "p99": 0,
+            "max": 117,
+            "sigma": 42.695962277797264
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 21.636528211805555,
+            "p99": 105,
+            "max": 217,
+            "sigma": 42.695962277797264
+          },
+          "controlSha256": "dccdce95c49eb338c5fdf51ed945f63d4343ab1b4a1df16c1632545bbc3fc576",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 42.695962277797264
+          }
+        },
+        "156": {
+          "pose": {
+            "eye": [
+              904.44921875,
+              415.1712239583333,
+              2.9283854166666665
+            ],
+            "target": [
+              -1012.5325520833334,
+              305.5494791666667,
+              1183.21875
+            ],
+            "fov": 46.9609375
+          },
+          "seconds": 6.5,
+          "clearance": 4.424902262369699,
+          "stats": {
+            "submitMs": 0.5999999046325684,
+            "calls": 26,
+            "triangles": 1019649,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "45d425662bf1892767fb55a8cf69dbb8a29d01f4b154ca6625e119db5f2276a9",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000010850694444444444,
+            "p99": 0,
+            "max": 1,
+            "sigma": 41.83445146858151
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.02053667534722222,
+            "p99": 0,
+            "max": 105,
+            "sigma": 41.83445146858151
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 18.647032769097223,
+            "p99": 94,
+            "max": 224,
+            "sigma": 41.83445146858151
+          },
+          "controlSha256": "c0d740d98420d8d722bb43c82c61791d277555cc64a13937e189b6538b4ec56a",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 41.83445146858151
+          }
+        },
+        "360": {
+          "pose": {
+            "eye": [
+              859.136,
+              436.896,
+              33.616
+            ],
+            "target": [
+              -1313.992,
+              258.176,
+              731.7439999999999
+            ],
+            "fov": 48.352
+          },
+          "seconds": 15,
+          "clearance": 73.47104508398496,
+          "stats": {
+            "submitMs": 0.7999999523162842,
+            "calls": 35,
+            "triangles": 1342469,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "17e08961f1d54379b951255818e90aed98f6d57b7c54516ba782472b53858528",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000028211805555555554,
+            "p99": 0,
+            "max": 1,
+            "sigma": 42.68219301116953
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.017502170138888887,
+            "p99": 0,
+            "max": 126,
+            "sigma": 42.68219301116953
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 17.155289930555554,
+            "p99": 91,
+            "max": 223,
+            "sigma": 42.68219301116953
+          },
+          "controlSha256": "b198a084459ec7e3829145a2e6863da0d7a96980c63dc74b7aca4c0b7ea5b64e",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 42.68219301116953
+          }
+        },
+        "540": {
+          "pose": {
+            "eye": [
+              738.2740454545454,
+              453.1861818181818,
+              42.835772727272726
+            ],
+            "target": [
+              -1631.1129545454546,
+              256.18031818181817,
+              -427.7435909090908
+            ],
+            "fov": 50.74486363636363
+          },
+          "seconds": 22.5,
+          "clearance": 120.03288312517753,
+          "stats": {
+            "submitMs": 0.7999999523162842,
+            "calls": 33,
+            "triangles": 1282869,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "e486275631288cd974111e325aafaa947ea3249d455f11a605fa42477deb23d9",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000026041666666666666,
+            "p99": 0,
+            "max": 1,
+            "sigma": 39.11456025841681
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.007368489583333334,
+            "p99": 0,
+            "max": 117,
+            "sigma": 39.11456025841681
+          }
+        },
+        "720": {
+          "pose": {
+            "eye": [
+              545,
+              431,
+              7
+            ],
+            "target": [
+              -1950,
+              235,
+              -1750
+            ],
+            "fov": 52
+          },
+          "seconds": 30,
+          "clearance": 144.4768261718733,
+          "stats": {
+            "submitMs": 0.9000000953674316,
+            "calls": 30,
+            "triangles": 1193349,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "977996983ea92aba12be2b4c671fb9efcde329d6ee61cbd20aef6b7f8ffa6538",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000013020833333333333,
+            "p99": 0,
+            "max": 1,
+            "sigma": 38.86817036633996
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.00008702256944444445,
+            "p99": 0,
+            "max": 9,
+            "sigma": 38.86817036633996
+          }
+        },
+        "crest": {
+          "pose": {
+            "eye": [
+              911,
+              414,
+              -5
+            ],
+            "target": [
+              -930,
+              310,
+              1250
+            ],
+            "fov": 47,
+            "id": "crest",
+            "label": "유문암의 능선",
+            "reference": "fold-05",
+            "frame": 0
+          },
+          "seconds": 0,
+          "clearance": 5.0801025390633185,
+          "stats": {
+            "submitMs": 0.7999999523162842,
+            "calls": 36,
+            "triangles": 1372309,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "3e38809bc4098578d2a7f9d5ce956b0e59431eb135ded7dc25f79f68564d45c4",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 6.510416666666666e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 42.695962277797264
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.016481119791666665,
+            "p99": 0,
+            "max": 117,
+            "sigma": 42.695962277797264
+          }
+        },
+        "ochre": {
+          "pose": {
+            "eye": [
+              -912,
+              421,
+              914
+            ],
+            "target": [
+              1450,
+              300,
+              -720
+            ],
+            "fov": 51,
+            "id": "ochre",
+            "label": "황토빛 사면",
+            "reference": "fold-08",
+            "frame": 60
+          },
+          "seconds": 2.5,
+          "clearance": 61.726418945313185,
+          "stats": {
+            "submitMs": 0.6999998092651367,
+            "calls": 27,
+            "triangles": 1054209,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "ec80885915f778a27f9a4dc3bfd839125b587568688663102130cdf76587ac35",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 2.170138888888889e-7,
+            "p99": 0,
+            "max": 1,
+            "sigma": 48.50964741318909
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.011887152777777778,
+            "p99": 0,
+            "max": 61,
+            "sigma": 48.50964741318909
+          }
+        },
+        "shelter": {
+          "pose": {
+            "eye": [
+              250,
+              173,
+              -223
+            ],
+            "target": [
+              -1200,
+              284,
+              1046
+            ],
+            "fov": 51,
+            "id": "shelter",
+            "label": "그늘진 잔설",
+            "reference": "fold-11",
+            "frame": 181
+          },
+          "seconds": 7.541666666666667,
+          "clearance": 60.893393798828214,
+          "stats": {
+            "submitMs": 0.5,
+            "calls": 28,
+            "triangles": 1133749,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "e8fe9b0e9dadd79afbaaddd0362dd31a56acf10a6d722c57ad8f1e6856c787e4",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000036892361111111112,
+            "p99": 0,
+            "max": 1,
+            "sigma": 52.742482656127414
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.010361979166666667,
+            "p99": 0,
+            "max": 140,
+            "sigma": 52.742482656127414
+          },
+          "control": {
+            "width": 1920,
+            "height": 800,
+            "mean": 28.06723263888889,
+            "p99": 132,
+            "max": 211,
+            "sigma": 52.742482656127414
+          },
+          "controlSha256": "c769f1074966e05dedac86e540337ba1449dcc8983f346bdb72c4b7e307ca734",
+          "reload": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0,
+            "p99": 0,
+            "max": 0,
+            "sigma": 52.742482656127414
+          }
+        },
+        "divide": {
+          "pose": {
+            "eye": [
+              -430,
+              287,
+              -674
+            ],
+            "target": [
+              1810,
+              230,
+              -1760
+            ],
+            "fov": 49,
+            "id": "divide",
+            "label": "화산 계곡",
+            "reference": "fold-07",
+            "frame": 421
+          },
+          "seconds": 17.541666666666668,
+          "clearance": 61.74057885742167,
+          "stats": {
+            "submitMs": 0.6000001430511475,
+            "calls": 22,
+            "triangles": 900369,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "1f267a1b2aa0e3ca6f5acf7e5f6332e91def960cd295777013ceccac8123ca67",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000010850694444444444,
+            "p99": 0,
+            "max": 1,
+            "sigma": 38.92061935368976
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.01635373263888889,
+            "p99": 0,
+            "max": 63,
+            "sigma": 38.92061935368976
+          }
+        },
+        "horizon": {
+          "pose": {
+            "eye": [
+              930,
+              463,
+              50
+            ],
+            "target": [
+              -1950,
+              250,
+              -1750
+            ],
+            "fov": 53,
+            "id": "horizon",
+            "label": "서쪽 산군",
+            "reference": "fold-01",
+            "frame": 720
+          },
+          "seconds": 30,
+          "clearance": 61.267797851563046,
+          "stats": {
+            "submitMs": 0.7000000476837158,
+            "calls": 35,
+            "triangles": 1342469,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "e55d5f8833012d36d11ba77a66dbdbb53836ffeec17a12ae3a3dda77efb9b960",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000028211805555555554,
+            "p99": 0,
+            "max": 1,
+            "sigma": 38.360397490565205
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.004924045138888889,
+            "p99": 0,
+            "max": 72,
+            "sigma": 38.360397490565205
+          }
+        },
+        "pass": {
+          "pose": {
+            "eye": [
+              5938,
+              355.622,
+              3870
+            ],
+            "target": [
+              5548,
+              385,
+              5832
+            ],
+            "fov": 41,
+            "id": "pass",
+            "label": "눈 덮인 산허리",
+            "reference": "fold-11",
+            "frame": 228
+          },
+          "seconds": 9.5,
+          "clearance": 14.000149414063571,
+          "stats": {
+            "submitMs": 1,
+            "calls": 27,
+            "triangles": 1683648,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "0f0bf4f67184032a37ee43b3193a3ef19de55c6f6062ffe47b3dcab68f1bc816",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.000012369791666666666,
+            "p99": 0,
+            "max": 1,
+            "sigma": 48.779073635022705
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.006244140625,
+            "p99": 0,
+            "max": 91,
+            "sigma": 48.779073635022705
+          }
+        },
+        "moss": {
+          "pose": {
+            "eye": [
+              4898,
+              143.39,
+              117
+            ],
+            "target": [
+              6009,
+              14,
+              -1546
+            ],
+            "fov": 41,
+            "id": "moss",
+            "label": "이끼 평원",
+            "reference": "fold-10",
+            "frame": 228
+          },
+          "seconds": 9.5,
+          "clearance": 14.000398437499939,
+          "stats": {
+            "submitMs": 0.5999999046325684,
+            "calls": 16,
+            "triangles": 666989,
+            "textures": 26,
+            "geometries": 9
+          },
+          "sha256": "57df49c1f2ed89351873156fd34034edd7d844ac838dde299e0b4d1f6a91fb9c",
+          "full": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.0000015190972222222221,
+            "p99": 0,
+            "max": 1,
+            "sigma": 48.48631505924931
+          },
+          "batches": {
+            "width": 1920,
+            "height": 800,
+            "mean": 0.010857421875,
+            "p99": 0,
+            "max": 105,
+            "sigma": 48.48631505924931
+          }
+        }
+      },
+      "queue": {
+        "full": {
+          "interval": {
+            "n": 724,
+            "mean": 4.5721,
+            "p50": 4.5,
+            "p95": 5,
+            "p99": 5.2,
+            "max": 11.8
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.5923,
+            "p50": 0.6,
+            "p95": 0.8,
+            "p99": 0.8,
+            "max": 1.2
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 1001315.4088,
+            "p50": 989809,
+            "p95": 1223189,
+            "p99": 1342469,
+            "max": 1372309
+          },
+          "calls": {
+            "n": 724,
+            "mean": 25.2541,
+            "p50": 25,
+            "p95": 31,
+            "p99": 35,
+            "max": 36
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 3.6099,
+            "p50": 3.6045,
+            "p95": 3.9977,
+            "p99": 4.1288,
+            "max": 4.1288
+          },
+          "last": {
+            "submitMs": 0.5,
+            "calls": 22,
+            "triangles": 900369,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "release": {
+          "interval": {
+            "n": 724,
+            "mean": 4.0494,
+            "p50": 4,
+            "p95": 4.4,
+            "p99": 4.5,
+            "max": 4.7
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.5711,
+            "p50": 0.6,
+            "p95": 0.8,
+            "p99": 0.9,
+            "max": 1.4
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 1001315.4088,
+            "p50": 989809,
+            "p95": 1223189,
+            "p99": 1342469,
+            "max": 1372309
+          },
+          "calls": {
+            "n": 724,
+            "mean": 25.2541,
+            "p50": 25,
+            "p95": 31,
+            "p99": 35,
+            "max": 36
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 3.1075,
+            "p50": 3.0802,
+            "p95": 3.4734,
+            "p99": 3.67,
+            "max": 3.67
+          },
+          "last": {
+            "submitMs": 0.7000000476837158,
+            "calls": 22,
+            "triangles": 900369,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "batches": {
+          "interval": {
+            "n": 724,
+            "mean": 4.0664,
+            "p50": 4.1,
+            "p95": 4.4,
+            "p99": 4.6,
+            "max": 5
+          },
+          "cpu": {
+            "n": 724,
+            "mean": 0.5849,
+            "p50": 0.6,
+            "p95": 0.7,
+            "p99": 0.8,
+            "max": 0.9
+          },
+          "triangles": {
+            "n": 724,
+            "mean": 712415.6354,
+            "p50": 712608,
+            "p95": 877790,
+            "p99": 1085024,
+            "max": 1095108
+          },
+          "calls": {
+            "n": 724,
+            "mean": 28.2541,
+            "p50": 28,
+            "p95": 34,
+            "p99": 38,
+            "max": 39
+          },
+          "gpu": {
+            "n": 96,
+            "mean": 3.1225,
+            "p50": 3.0802,
+            "p95": 3.4734,
+            "p99": 3.67,
+            "max": 3.67
+          },
+          "last": {
+            "submitMs": 0.5,
+            "calls": 25,
+            "triangles": 554970,
+            "textures": 26,
+            "geometries": 13
+          }
+        }
+      },
+      "stress": {
+        "spin": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3354,
+            "p50": 8.3,
+            "p95": 9.3,
+            "p99": 9.3,
+            "max": 9.4
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.6033,
+            "p50": 0.6,
+            "p95": 0.7,
+            "p99": 0.9,
+            "max": 0.9
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 1019649,
+            "p50": 1019649,
+            "p95": 1019649,
+            "p99": 1019649,
+            "max": 1019649
+          },
+          "calls": {
+            "n": 240,
+            "mean": 26,
+            "p50": 26,
+            "p95": 26,
+            "p99": 26,
+            "max": 26
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.5,
+            "calls": 26,
+            "triangles": 1019649,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "low": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3371,
+            "p50": 8.3,
+            "p95": 9.2,
+            "p99": 9.3,
+            "max": 9.3
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.6717,
+            "p50": 0.7,
+            "p95": 0.9,
+            "p99": 1,
+            "max": 1.1
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 1019649,
+            "p50": 1019649,
+            "p95": 1019649,
+            "p99": 1019649,
+            "max": 1019649
+          },
+          "calls": {
+            "n": 240,
+            "mean": 26,
+            "p50": 26,
+            "p95": 26,
+            "p99": 26,
+            "max": 26
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.5,
+            "calls": 26,
+            "triangles": 1019649,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "walk": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3283,
+            "p50": 8.3,
+            "p95": 9.8,
+            "p99": 10.5,
+            "max": 11.6
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.7742,
+            "p50": 0.6,
+            "p95": 1.9,
+            "p99": 2.2,
+            "max": 3
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 1009781.5,
+            "p50": 1019649,
+            "p95": 1019649,
+            "p99": 1019649,
+            "max": 1372309
+          },
+          "calls": {
+            "n": 240,
+            "mean": 25.6542,
+            "p50": 26,
+            "p95": 26,
+            "p99": 26,
+            "max": 36
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.7000000476837158,
+            "calls": 25,
+            "triangles": 989809,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "visits": {
+          "interval": {
+            "n": 240,
+            "mean": 8.3292,
+            "p50": 8.3,
+            "p95": 9.2,
+            "p99": 9.4,
+            "max": 12.7
+          },
+          "cpu": {
+            "n": 240,
+            "mean": 0.7679,
+            "p50": 0.7,
+            "p95": 1.2,
+            "p99": 1.2,
+            "max": 1.8
+          },
+          "triangles": {
+            "n": 240,
+            "mean": 1309250.6333,
+            "p50": 1133749,
+            "p95": 2388968,
+            "p99": 2388968,
+            "max": 2388968
+          },
+          "calls": {
+            "n": 240,
+            "mean": 28.8792,
+            "p50": 27,
+            "p95": 47,
+            "p99": 47,
+            "max": 47
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.7000000476837158,
+            "calls": 27,
+            "triangles": 1054209,
+            "textures": 26,
+            "geometries": 9
+          }
+        },
+        "idle": {
+          "interval": {
+            "n": 1200,
+            "mean": 8.3369,
+            "p50": 8.3,
+            "p95": 9.3,
+            "p99": 9.4,
+            "max": 12.7
+          },
+          "cpu": {
+            "n": 1200,
+            "mean": 0.6044,
+            "p50": 0.6,
+            "p95": 0.8,
+            "p99": 0.8,
+            "max": 1.3
+          },
+          "triangles": {
+            "n": 1200,
+            "mean": 900369,
+            "p50": 900369,
+            "p95": 900369,
+            "p99": 900369,
+            "max": 900369
+          },
+          "calls": {
+            "n": 1200,
+            "mean": 22,
+            "p50": 22,
+            "p95": 22,
+            "p99": 22,
+            "max": 22
+          },
+          "gpu": null,
+          "last": {
+            "submitMs": 0.6000001430511475,
+            "calls": 22,
+            "triangles": 900369,
+            "textures": 26,
+            "geometries": 9
+          }
+        }
+      },
+      "firstLoad": {
+        "ms": 1202.8999998569489,
+        "workerMs": 971.9000000953674,
+        "shared": false,
+        "width": 1920,
+        "height": 800,
+        "first": {
+          "submitMs": 72.89999985694885,
+          "calls": 47,
+          "triangles": 2388968,
+          "textures": 26,
+          "geometries": 9
+        },
+        "rocks": 2416,
+        "plants": 0,
+        "terrainAndNoiseBytes": 20973472
+      },
+      "heapAfterLoad": {
+        "usedSize": 24211312,
+        "totalSize": 94633984,
+        "embedderHeapUsedSize": 828424,
+        "backingStorageSize": 65876878
+      },
+      "raf": {
+        "interval": {
+          "n": 181,
+          "mean": 8.3315,
+          "p50": 8.3,
+          "p95": 9.2,
+          "p99": 9.4,
+          "max": 13.3
+        },
+        "cpu": {
+          "n": 181,
+          "mean": 0.6525,
+          "p50": 0.6,
+          "p95": 0.8,
+          "p99": 0.9,
+          "max": 0.9
+        },
+        "triangles": {
+          "n": 181,
+          "mean": 1001315.4088,
+          "p50": 989809,
+          "p95": 1223189,
+          "p99": 1342469,
+          "max": 1372309
+        },
+        "calls": {
+          "n": 181,
+          "mean": 25.2541,
+          "p50": 25,
+          "p95": 31,
+          "p99": 35,
+          "max": 36
+        },
+        "gpu": null,
+        "last": {
+          "submitMs": 0.5,
+          "calls": 22,
+          "triangles": 900369,
+          "textures": 26,
+          "geometries": 9
+        },
+        "fps": 120.0265
+      },
+      "visits": [
+        {
+          "id": "crest",
+          "first": 8.3,
+          "again": {
+            "n": 34,
+            "mean": 8.2471,
+            "p50": 8.3,
+            "p95": 8.7,
+            "p99": 9.3,
+            "max": 9.3
+          }
+        },
+        {
+          "id": "ochre",
+          "first": 7.6,
+          "again": {
+            "n": 34,
+            "mean": 8.2765,
+            "p50": 8.3,
+            "p95": 9.3,
+            "p99": 9.3,
+            "max": 9.3
+          }
+        },
+        {
+          "id": "shelter",
+          "first": 9.2,
+          "again": {
+            "n": 33,
+            "mean": 8.3303,
+            "p50": 8.3,
+            "p95": 9.2,
+            "p99": 9.4,
+            "max": 9.4
+          }
+        },
+        {
+          "id": "divide",
+          "first": 8.2,
+          "again": {
+            "n": 33,
+            "mean": 8.3667,
+            "p50": 8.3,
+            "p95": 9.3,
+            "p99": 9.3,
+            "max": 9.3
+          }
+        },
+        {
+          "id": "horizon",
+          "first": 8.3,
+          "again": {
+            "n": 33,
+            "mean": 8.3303,
+            "p50": 8.3,
+            "p95": 9.1,
+            "p99": 9.3,
+            "max": 9.3
+          }
+        },
+        {
+          "id": "pass",
+          "first": 8.4,
+          "again": {
+            "n": 33,
+            "mean": 8.4788,
+            "p50": 8.3,
+            "p95": 9.4,
+            "p99": 12.7,
+            "max": 12.7
+          }
+        },
+        {
+          "id": "moss",
+          "first": 8.2,
+          "again": {
+            "n": 33,
+            "mean": 8.2818,
+            "p50": 8.3,
+            "p95": 9.2,
+            "p99": 9.3,
+            "max": 9.3
+          }
+        }
+      ],
+      "playback": {
+        "interval": {
+          "n": 3601,
+          "mean": 8.3332,
+          "p50": 8.3,
+          "p95": 9.3,
+          "p99": 9.4,
+          "max": 10.9
+        },
+        "cpu": {
+          "n": 3601,
+          "mean": 0.62,
+          "p50": 0.6,
+          "p95": 0.8,
+          "p99": 0.9,
+          "max": 1.6
+        },
+        "triangles": {
+          "n": 3601,
+          "mean": 978817.2199,
+          "p50": 989809,
+          "p95": 1019649,
+          "p99": 1019649,
+          "max": 1372309
+        },
+        "calls": {
+          "n": 3601,
+          "mean": 24.6237,
+          "p50": 25,
+          "p95": 26,
+          "p99": 26,
+          "max": 36
+        },
+        "gpu": null,
+        "last": {
+          "submitMs": 0.6000001430511475,
+          "calls": 22,
+          "triangles": 900369,
+          "textures": 26,
+          "geometries": 9
+        },
+        "fps": 120.0017,
+        "over16ms67": 0
+      },
+      "heapAfterRoutes": {
+        "usedSize": 29842524,
+        "totalSize": 96731136,
+        "embedderHeapUsedSize": 1235632,
+        "backingStorageSize": 42561684
+      },
+      "art": {
+        "control": {
+          "interval": {
+            "n": 362,
+            "mean": 4.0707,
+            "p50": 4.1,
+            "p95": 4.4,
+            "p99": 4.5,
+            "max": 4.6
+          },
+          "cpu": {
+            "n": 362,
+            "mean": 0.592,
+            "p50": 0.6,
+            "p95": 0.8,
+            "p99": 0.9,
+            "max": 1.2
+          },
+          "triangles": {
+            "n": 362,
+            "mean": 1168191.4309,
+            "p50": 1127529,
+            "p95": 1537109,
+            "p99": 1655989,
+            "max": 1706949
+          },
+          "calls": {
+            "n": 362,
+            "mean": 28.2376,
+            "p50": 27,
+            "p95": 35,
+            "p99": 42,
+            "max": 45
+          },
+          "gpu": {
+            "n": 48,
+            "mean": 3.0433,
+            "p50": 3.0802,
+            "p95": 3.4079,
+            "p99": 3.67,
+            "max": 3.67
+          },
+          "last": {
+            "submitMs": 0.5,
+            "calls": 23,
+            "triangles": 1059529,
+            "textures": 25,
+            "geometries": 9
+          }
+        },
+        "release": {
+          "interval": {
+            "n": 362,
+            "mean": 4.1354,
+            "p50": 4.1,
+            "p95": 4.6,
+            "p99": 4.9,
+            "max": 8
+          },
+          "cpu": {
+            "n": 362,
+            "mean": 0.5644,
+            "p50": 0.6,
+            "p95": 0.7,
+            "p99": 0.9,
+            "max": 1
+          },
+          "triangles": {
+            "n": 362,
+            "mean": 1001315.4088,
+            "p50": 989809,
+            "p95": 1223189,
+            "p99": 1342469,
+            "max": 1372309
+          },
+          "calls": {
+            "n": 362,
+            "mean": 25.2541,
+            "p50": 25,
+            "p95": 31,
+            "p99": 35,
+            "max": 36
+          },
+          "gpu": {
+            "n": 48,
+            "mean": 3.1635,
+            "p50": 3.1457,
+            "p95": 3.6045,
+            "p99": 3.8666,
+            "max": 3.8666
+          },
+          "last": {
+            "submitMs": 0.7000000476837158,
+            "calls": 22,
+            "triangles": 900369,
+            "textures": 26,
+            "geometries": 9
+          }
+        }
+      },
+      "reload": {
+        "ms": 1216.5,
+        "workerMs": 1054,
+        "shared": false,
+        "width": 1920,
+        "height": 800,
+        "first": {
+          "submitMs": 67.90000009536743,
+          "calls": 47,
+          "triangles": 2388968,
+          "textures": 26,
+          "geometries": 9
+        },
+        "rocks": 2416,
+        "plants": 0,
+        "terrainAndNoiseBytes": 20973472
+      },
+      "burst": [
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 42.695962277797264
+        },
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "sigma": 38.86817036633996
+        },
+        {
+          "width": 1920,
+          "height": 800,
+          "mean": 0.003577690972222222,
+          "p99": 0,
+          "max": 40,
+          "sigma": 42.695962277797264
+        }
+      ]
+    }
+  },
+  "samplesSha256": "decb45cdb3b50eff11ea7cb6d6cfd3578b438cc3923b250630530609c8baff9a"
+}

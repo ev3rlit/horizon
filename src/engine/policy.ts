@@ -43,6 +43,14 @@ export function projectionScale(fov: number, aspect: number, rasterHeight: numbe
 // Keep the precision probe and both desktop hosts on the same frustum.
 export const clipping = { near: 0.8, far: 60000 } as const
 
+// Constrain the farthest corner of the near rectangle by the current
+// clearance. Keep the normal precision policy at ordinary viewing heights.
+export function groundNear(clearance: number, fov: number, aspect: number) {
+  const halfHeight = Math.tan((fov * Math.PI) / 360)
+  const scale = Math.sqrt(1 + halfHeight * halfHeight * (1 + aspect * aspect))
+  return Math.max(0.06, Math.min(clipping.near, (clearance * 0.55) / scale))
+}
+
 // Rebase once per cell crossing, not once per frame. The largest residual
 // coordinate of the eye is 4096 m (float32 spacing at most 0.488 mm).
 export const originCell = 8192

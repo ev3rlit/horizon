@@ -41,7 +41,7 @@ function Slider({
     <label className="slider">
       <span>{name}</span>
       <output>
-        {Number(value.toFixed(2))}
+        {Number(value.toFixed(step < 0.01 ? 3 : 2))}
         {unit}
       </output>
       <input
@@ -115,7 +115,7 @@ function Passes({ s }: { s: Studio }) {
       <input
         type="checkbox"
         aria-label={name}
-        checked={!disabled && passes?.[key] !== false}
+        checked={!disabled && (passes?.[key] ?? key !== 'terrainCulling')}
         disabled={disabled}
         onChange={(event) => {
           const enabled = event.currentTarget.checked
@@ -130,11 +130,55 @@ function Passes({ s }: { s: Studio }) {
     <section>
       <details className="passes">
         <summary>렌더 패스</summary>
-        {w.terrain.profile === 'tundra' && row('volume', '입체 구름과 구름 그림자')}
+        {w.terrain.elevation?.sampling === 'adaptive' &&
+          row('terrainCulling', '시야 밖 지형 제외 · 실험')}
+        {w.terrain.elevation && row('volume', '입체 구름과 구름 그림자')}
         {row('atmosphere', '고도와 거리 안개')}
+        {w.terrain.elevation &&
+          row(
+            'mistCulling',
+            '안개층 밖 계산 생략',
+            passes?.volume === false || passes?.atmosphere === false,
+          )}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
         {w.water && row('reflections', '수면 반사')}
+        {w.terrain.elevation?.alpine && (
+          <>
+            {w.terrain.elevation.alpine.turfDepth !== undefined && (
+              <>
+                {row('turfRelief', '이끼 · 입체 표면')}
+                {row('turfFibres', '이끼 · 끝순과 섬유층')}
+                {row('turfTrace', '이끼 · 표면 교차 추적', passes?.turfFibres === false)}
+                {row(
+                  'turfShoots',
+                  '이끼 · 접사 미세 지형',
+                  passes?.turfFibres === false || passes?.turfTrace === false,
+                )}
+                {row('grassCurves', '초지 · 잎의 근접 곡률', passes?.grassBlades === false)}
+                {row('turfCompute', '초지 · 포기별 생육 계산 공유 (WebGPU)')}
+                {row('turfTiling', '초지 · 반복 무늬 분산')}
+                {row(
+                  'grassStands',
+                  '초지 · 중원경의 입체 풀포기',
+                  passes?.grassClumps === false && passes?.grassFringe === false,
+                )}
+                {row('turfShadows', '초지 · 잎과 이끼의 근접 그림자', passes?.shadows === false)}
+              </>
+            )}
+            {row('grassCache', '초지 · 최근 지나온 타일 보관')}
+            {row('grassCulling', '초지 · 보이지 않는 구역 제외')}
+            {w.water &&
+              row('mirrorSkyFit', '수면 · 반사 해상도에 맞춘 하늘', passes?.reflections === false)}
+            {w.water &&
+              row('grassReflection', '초지 · 수면의 개별 잎과 섬유', passes?.reflections === false)}
+            {row('grassBlades', '초지 · 개별 잎')}
+            {row('grassClumps', '초지 · 중거리 군락')}
+            {row('grassFringe', '초지 · 원거리 윤곽')}
+            {row('grassCanopy', '초지 · 지면 피복')}
+            {row('grassSubstrate', '초지 · 암반 노출')}
+          </>
+        )}
         <p>선택은 월드에 저장됩니다. 같은 프레임에서 켜고 끄며 비용과 화면을 비교하세요.</p>
       </details>
     </section>
@@ -160,10 +204,11 @@ function Environment({ s }: { s: Studio }) {
       s.change((w) => {
         w.environment[key] = value
       }, 'environment.' + key)
-  const surface = (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift') => (value: number) =>
-    s.change((w) => {
-      w.terrain[key] = value
-    }, 'terrain.' + key)
+  const surface =
+    (key: 'cover' | 'wetness' | 'snowLine' | 'snowDrift' | 'weathering') => (value: number) =>
+      s.change((w) => {
+        w.terrain[key] = value
+      }, 'terrain.' + key)
   const strata = (key: 'strength' | 'heading' | 'dip' | 'period') => (value: number) =>
     s.change((w) => {
       w.terrain.strata![key] = value
@@ -195,7 +240,7 @@ function Environment({ s }: { s: Studio }) {
         </h3>
         <Slider name="대기 밀도" value={e.haze} range={limits.haze} set={env('haze')} />
         <Slider name="구름량" value={e.clouds} range={limits.clouds} set={env('clouds')} />
-        {w.terrain.profile === 'tundra' && w.render.passes?.volume !== false && (
+        {w.terrain.elevation && w.render.passes?.volume !== false && (
           <Slider
             name="구름 밑면 높이"
             value={e.cloudBase ?? defaultCloudBase}
@@ -205,7 +250,7 @@ function Environment({ s }: { s: Studio }) {
           />
         )}
         <Slider name="풍속" value={e.wind} range={limits.wind} unit=" m/s" set={env('wind')} />
-        {w.terrain.profile === 'tundra' &&
+        {w.terrain.elevation &&
           w.render.passes?.volume !== false &&
           w.render.passes?.atmosphere !== false && (
             <>
@@ -233,7 +278,7 @@ function Environment({ s }: { s: Studio }) {
             </>
           )}
       </section>
-      {w.terrain.profile === 'tundra' && w.water && (
+      {w.terrain.elevation && w.water && (
         <section>
           <h3>
             <Waves /> 수면
@@ -290,17 +335,61 @@ function Environment({ s }: { s: Studio }) {
           )}
         </section>
       )}
+      {w.terrain.weathering !== undefined && (
+        <section>
+          <h3>
+            <Mountain /> 지형과 퇴적
+          </h3>
+          <Slider
+            name={w.terrain.profile === 'desert' ? '사구의 풍식과 퇴적' : '사면 풍화와 물길'}
+            value={w.terrain.weathering}
+            range={limits.weathering}
+            set={surface('weathering')}
+          />
+          <p>
+            {w.terrain.profile === 'desert'
+              ? '바람받이와 낮은 골의 모래 색 차이를 조절합니다.'
+              : '능선의 암반과 집수 지점의 잔설·피복 차이를 조절합니다.'}
+          </p>
+        </section>
+      )}
       {w.terrain.profile === 'tundra' && (
         <section>
           <h3>
             <Mountain /> 지표면
           </h3>
           <Slider
-            name="이끼 피복"
+            name={w.terrain.elevation?.alpine ? '풀과 이끼 피복' : '이끼 피복'}
             value={w.terrain.cover ?? 0.7}
             range={limits.cover}
             set={surface('cover')}
           />
+          {w.terrain.elevation?.alpine?.turfDepth !== undefined && (
+            <Slider
+              name="이끼층 두께"
+              value={w.terrain.elevation.alpine.turfDepth}
+              range={limits.turfDepth}
+              unit="m"
+              set={(v) =>
+                s.change((next) => {
+                  next.terrain.elevation!.alpine!.turfDepth = v
+                }, 'terrain.elevation.alpine.turfDepth')
+              }
+            />
+          )}
+          {w.terrain.elevation?.alpine && (
+            <Slider
+              name="초지 잎 높이"
+              value={w.terrain.elevation.alpine.grassHeight ?? 0.195}
+              range={limits.grassHeight}
+              unit="m"
+              set={(v) =>
+                s.change((next) => {
+                  next.terrain.elevation!.alpine!.grassHeight = v
+                }, 'terrain.elevation.alpine.grassHeight')
+              }
+            />
+          )}
           <Slider
             name="젖음"
             value={w.terrain.wetness ?? 0.5}
@@ -457,6 +546,20 @@ function Generation({ s }: { s: Studio }) {
         {input('후보 포기 수', 'count', object.count, limits.clumps, '개')}
         {input('풀 높이', 'height', object.height, limits.bladeHeight)}
         {input('분포 반경', 'radius', object.radius, limits.radius)}
+        {w.terrain.elevation?.dunes && (
+          <>
+            <Slider
+              name="풍상면 밀도 감소"
+              value={object.windwardThinning ?? 0}
+              range={limits.windwardThinning}
+              set={(value) => change('windwardThinning', value)}
+            />
+            <p>
+              사구의 바람이 향하는 {w.terrain.elevation.dunes.heading}° 방향으로 높아지는 비탈에서 풀을
+              줄입니다.
+            </p>
+          </>
+        )}
         <p>수면, 기울기, 군집 밀도에 따라 일부 후보는 제외됩니다.</p>
       </>
     )
@@ -464,6 +567,25 @@ function Generation({ s }: { s: Studio }) {
     settings = (
       <>
         {input('바위 수', 'count', object.count, limits.stones, '개')}
+        {w.terrain.weathering !== undefined && (
+          <>
+            <Slider
+              name="너덜 퇴적 편향"
+              value={object.talusBias ?? 0}
+              range={limits.talusBias}
+              set={(v) => change('talusBias', v)}
+            />
+            <p>같은 바위 후보에서 급경사와 노출된 꼭대기의 돌을 줄여 골과 산기슭에 더 많이 남깁니다.</p>
+          </>
+        )}
+        {w.water && (
+          <Slider
+            name="물가 퇴적 편향"
+            value={object.shoreBias ?? 0}
+            range={limits.shoreBias}
+            set={(v) => change('shoreBias', v)}
+          />
+        )}
         {input('분포 반경', 'radius', object.radius, limits.radius)}
       </>
     )
@@ -538,36 +660,40 @@ function Generation({ s }: { s: Studio }) {
             )
           }
         />
-        <Numeric
-          name="계곡 폭"
-          value={w.terrain.valley}
-          range={limits.length}
-          unit="m"
-          set={(v) =>
-            s.change(
-              (w) => {
-                w.terrain.valley = v
-              },
-              'terrain.valley',
-              true,
-            )
-          }
-        />
-        <Numeric
-          name="기준 파장"
-          value={w.terrain.frequency}
-          range={limits.length}
-          unit="m"
-          set={(v) =>
-            s.change(
-              (w) => {
-                w.terrain.frequency = v
-              },
-              'terrain.frequency',
-              true,
-            )
-          }
-        />
+        {w.terrain.profile !== 'desert' && (
+          <>
+            <Numeric
+              name="계곡 폭"
+              value={w.terrain.valley}
+              range={limits.length}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.valley = v
+                  },
+                  'terrain.valley',
+                  true,
+                )
+              }
+            />
+            <Numeric
+              name="기준 파장"
+              value={w.terrain.frequency}
+              range={limits.length}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.frequency = v
+                  },
+                  'terrain.frequency',
+                  true,
+                )
+              }
+            />
+          </>
+        )}
         <Numeric
           name="지형 분할"
           value={w.render.terrainCells}
@@ -608,6 +734,22 @@ function Generation({ s }: { s: Studio }) {
             />
           </label>
         )}
+        {w.terrain.elevation?.alpine && (
+          <Numeric
+            name="암반 절리 강도"
+            range={limits.fracture}
+            value={w.terrain.elevation.alpine.fracture}
+            set={(v) =>
+              s.change(
+                (next) => {
+                  next.terrain.elevation!.alpine!.fracture = v
+                },
+                'terrain.elevation.alpine.fracture',
+                true,
+              )
+            }
+          />
+        )}
         {w.terrain.elevation && (
           <Numeric
             name="능선 세부 강도"
@@ -641,22 +783,92 @@ function Generation({ s }: { s: Studio }) {
             }
           />
         )}
-        {w.terrain.elevation?.dunes && (
+        {w.terrain.profile === 'tundra' && w.terrain.elevation && (
           <Numeric
-            name="사구 높이"
-            value={w.terrain.elevation.dunes.height}
-            range={limits.duneHeight}
+            name="사면 침식골 깊이"
+            value={w.terrain.elevation.gullyDepth ?? 0}
+            range={limits.gullyDepth}
             unit="m"
             set={(v) =>
               s.change(
-                (w) => {
-                  w.terrain.elevation!.dunes!.height = v
+                (next) => {
+                  next.terrain.elevation!.gullyDepth = v
                 },
-                'terrain.elevation.dunes.height',
+                'terrain.elevation.gullyDepth',
                 true,
               )
             }
           />
+        )}
+        {w.terrain.elevation?.dunes && (
+          <>
+            <Numeric
+              name="사구 높이"
+              value={w.terrain.elevation.dunes.height}
+              range={limits.duneHeight}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (w) => {
+                    w.terrain.elevation!.dunes!.height = v
+                  },
+                  'terrain.elevation.dunes.height',
+                  true,
+                )
+              }
+            />
+            <Numeric
+              name="사구 파장"
+              value={w.terrain.elevation.dunes.wavelength}
+              range={limits.duneWavelength}
+              unit="m"
+              set={(v) =>
+                s.change(
+                  (next) => {
+                    next.terrain.elevation!.dunes!.wavelength = v
+                  },
+                  'terrain.elevation.dunes.wavelength',
+                  true,
+                )
+              }
+            />
+            <Numeric
+              name="모래 이동 방향"
+              value={w.terrain.elevation.dunes.heading}
+              range={limits.azimuth}
+              unit="°"
+              set={(v) =>
+                s.change(
+                  (next) => {
+                    next.terrain.elevation!.dunes!.heading = v
+                  },
+                  'terrain.elevation.dunes.heading',
+                  true,
+                )
+              }
+            />
+            {w.terrain.elevation.dunes.playaLevel !== undefined && (
+              <Numeric
+                name="마른 하상 높이"
+                value={w.terrain.elevation.dunes.playaLevel}
+                range={limits.playaLevel}
+                unit="m"
+                set={(v) =>
+                  s.change(
+                    (next) => {
+                      next.terrain.elevation!.dunes!.playaLevel = v
+                    },
+                    'terrain.elevation.dunes.playaLevel',
+                    true,
+                  )
+                }
+              />
+            )}
+            <p>
+              북쪽이 0°, 동쪽이 90°입니다.{' '}
+              {w.terrain.profile === 'desert' && '작은 사구의 높이는 파장의 6.8%까지 적용됩니다.'}
+            </p>
+          </>
         )}
         {!!w.rocks?.length && <p>분할 수를 변경하면 바위가 닿는 지형의 높이도 바뀝니다.</p>}
         <p>Enter 또는 포커스 이동으로 적용합니다. Esc로 입력을 취소합니다.</p>

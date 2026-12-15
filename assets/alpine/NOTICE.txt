@@ -1,0 +1,25 @@
+Astra Engine · 고산 지표, 식생과 암석
+
+jungfrau.jpg · swissALTI3D · ©swisstopo
+romsdalen.jpg · Nasjonal detaljert høydemodell · © Kartverket · https://www.kartverket.no/ · CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+두 높이 모형을 재투영한 뒤 경사와 곡률을 계산했습니다. 중앙 고도와 같은 출처, 변경 내용 및 Copernicus 고지는 worlds/relief/NOTICE.txt와 배포본의 고도 자료 고지를 따릅니다.
+
+자연물 스캔 · CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/license
+https://docs.ambientcg.com/license/
+
+crags.bin, crag-relief.jpg, crag-patina.jpg
+암석 15개를 네 단계로 단순화하고, 원본 법선과 상대 명도, 표면 얼룩, 거칠기를 재조합했습니다. 원본 주소와 SHA-256은 crags.json에 있습니다.
+https://polyhaven.com/a/rock_moss_set_01 · Kless Gyzen
+https://polyhaven.com/a/rock_moss_set_02 · Kless Gyzen
+https://polyhaven.com/a/boulder_01 · Rico Cilliers
+https://polyhaven.com/a/rock_07 · Jenelle van Heerden
+
+heath.jpg, hummocks.jpg, moss.jpg, shoots.jpg
+실측 표면에서 높이 잔차, 기울기, 가림, 색소 분포와 끝순의 밀도에 쓰는 값을 추출했습니다. 원본 주소와 SHA-256은 heath.json에 있습니다. 식생 분포, 두께와 색은 작품의 연출입니다.
+https://polyhaven.com/a/aerial_grass_rock · Rob Tuytel
+https://polyhaven.com/a/coast_land_rocks_01 · Rob Tuytel, Rico Cilliers
+https://ambientcg.com/view?id=Moss001 · ambientCG
+https://ambientcg.com/view?id=Ground037 · ambientCG

@@ -1,0 +1,638 @@
+{
+  "measures": 59,
+  "frames": 11572,
+  "queries": 1640,
+  "validQueries": 1518,
+  "pictures": 251,
+  "pairs": 186,
+  "bytes": 115640480,
+  "sha256": "fc23a20a299a392ee369f1d695210772f813bc312ba6600c51c0ea62a6731d2d",
+  "samplesSha256": "c72421ec4774b2c71d291fed27e82a825c90a90d16d7b0672e3299ae0fc615d0",
+  "pages": 30,
+  "catalog": {
+    "07-jungfrau-instanced-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-field.png",
+      "sha256": "88fa4ee0195db2e134b10712109b08b9ac44769893b7b4fa52c54c7addf4ae78"
+    },
+    "07-jungfrau-mineral-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-mineral-field.png",
+      "sha256": "7e98828d24b50c16db2cdfbee8b9916704dc60f39d2b5ca28c844de7158fc262"
+    },
+    "07-jungfrau-surface-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-surface-field.png",
+      "sha256": "4aa633fbc8a113a3b44bdd84edd04ce6b14bcff0daac5db9a5cb006ccbb8610c"
+    },
+    "07-jungfrau-body-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-body-field.png",
+      "sha256": "fb19cdccacb605216a9079000a2ec808fe1a5e3d6a1a924b4727333454745afd"
+    },
+    "07-jungfrau-shell-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-shell-field.png",
+      "sha256": "ba105530077a918baf728edfb2cad9a3f9c7f20bbb4fbbb5b2c928d5c0de36e9"
+    },
+    "07-jungfrau-trace-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-field.png",
+      "sha256": "fbec04ed46da02dc9ac0f3359b0620c489e067b51c1c00ec9bcda94820004fed"
+    },
+    "07-jungfrau-hybrid-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-field.png",
+      "sha256": "4eb64f65d2af30b82d3b7a4ccdd63b57e0dc34385ef63d98485d9bc7ffe0895c"
+    },
+    "07-jungfrau-cards-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-cards-field.png",
+      "sha256": "da573830e58a6c76eb14f158cfac469a240a444b0998e062052a17a9613e6bee"
+    },
+    "07-jungfrau-periodic-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-periodic-field.png",
+      "sha256": "3ef7b6f0693fcc41e9babb1615600c7ec340c19328a62c83d3884887c6d85b88"
+    },
+    "07-jungfrau-unculled-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-unculled-field.png",
+      "sha256": "ac1853d1cd0ffc90e6d954bb0f36a9d0652f7c1242fb09cc7ac5ce4ba77d0a1b"
+    },
+    "07-jungfrau-perVertex-field": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-perVertex-field.png",
+      "sha256": "a813001f94034385d657fa1aa11f1ab80d37ef6672e8437cdcc72400f8e60336"
+    },
+    "07-jungfrau-instanced-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-cushion.png",
+      "sha256": "9fdeee5ade015642e2c62375f68f565b7aca50ba8531f183ab4ad2707e09fef9"
+    },
+    "07-jungfrau-mineral-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-mineral-cushion.png",
+      "sha256": "c84c688f95e44ea103db4a77569d903ac0b6daa698f583116770ab2489c7fd42"
+    },
+    "07-jungfrau-surface-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-surface-cushion.png",
+      "sha256": "cca886de2d60e41ff79dc3aaae3a8fb2088bf5a852c6fb0e5c7276b9ee4539fd"
+    },
+    "07-jungfrau-body-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-body-cushion.png",
+      "sha256": "a1381e4e29cd135d2646fa22c3eea2226da81296f55cb7b713530d9e0a36852c"
+    },
+    "07-jungfrau-shell-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-shell-cushion.png",
+      "sha256": "fd787f49d73844e054f6a243d515bbff3b86bc10f3683e2bdf53f30cbc48dce1"
+    },
+    "07-jungfrau-trace-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-cushion.png",
+      "sha256": "6482dd317482d2dbbe06ed323fdb295a88e88ae00dbd4e3cd9fed9796d204d86"
+    },
+    "07-jungfrau-hybrid-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-cushion.png",
+      "sha256": "3f3bac4955810500288f92fa71e6ad57eb29132e80cffc4032b50b9d13cd38ef"
+    },
+    "07-jungfrau-periodic-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-periodic-cushion.png",
+      "sha256": "f45a8a6f101012db5d681932ddd5427e1d52688a1eeb337278c214c643bbaf6f"
+    },
+    "07-jungfrau-coarse-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-coarse-cushion.png",
+      "sha256": "32f777d5f869aa740a716fe27509308f5228ba3a555614c138760c0f84fd4035"
+    },
+    "07-jungfrau-straight-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-straight-cushion.png",
+      "sha256": "24008c26b3d706b1137f63c73b6f1eda166e4363d2782bf3ab850985099f939f"
+    },
+    "07-jungfrau-unshadowed-cushion": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-unshadowed-cushion.png",
+      "sha256": "468b86a41b7824967e30266d3b2ffd126d80d7af7ab9a8f7c709ddd56ef97774"
+    },
+    "07-jungfrau-instanced-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-underleaf.png",
+      "sha256": "14c7cfa19a630619e98c756175d6a6b588a6c1cc1f70ce508e8ce669b52c9fe7"
+    },
+    "07-jungfrau-mineral-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-mineral-underleaf.png",
+      "sha256": "0a861b8e435c527569344c0b2cb0e304342bbd80b29603f22507e2f389f36d15"
+    },
+    "07-jungfrau-surface-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-surface-underleaf.png",
+      "sha256": "25542b93e06adf65a3cbe73122487ef44ffa8fb3659b81750ca7f3f3361752d2"
+    },
+    "07-jungfrau-body-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-body-underleaf.png",
+      "sha256": "c4a07f8a1fe6897e169e8f07abd353dbfbe13e207c295f8b1a477debfb4f2a98"
+    },
+    "07-jungfrau-shell-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-shell-underleaf.png",
+      "sha256": "a809fa1e1d255717372345c3204e6f56f1c2634f5751be8b94f468d94bf6a307"
+    },
+    "07-jungfrau-trace-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-underleaf.png",
+      "sha256": "b879ac939cabef6ffa9f703d911b9472dc9a69b956a3307eeb6586275ddf3f86"
+    },
+    "07-jungfrau-hybrid-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-underleaf.png",
+      "sha256": "ad68be2e84d0b1dd0b1a6b0a5a2c9fa9f230d3c6ec4c5bcca4aed166725f5666"
+    },
+    "07-jungfrau-coarse-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-coarse-underleaf.png",
+      "sha256": "323f5719868ca7e2c410b9d913a920c4457e29bd6b067ba2e8482f41a1f7ff93"
+    },
+    "07-jungfrau-straight-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-straight-underleaf.png",
+      "sha256": "98e7a18772c439abd7e4b48aea27aaef706dffd3b5216d10630c6844a08584ca"
+    },
+    "07-jungfrau-unshadowed-underleaf": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-unshadowed-underleaf.png",
+      "sha256": "75eff769c6088f8a06136aa82ccf46ee3514ff46c4ea29f033af1c450097f603"
+    },
+    "07-jungfrau-instanced-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-heath.png",
+      "sha256": "5dc6c96219bab4498c0aed5b802dc19e0a19726c71f870f308dbbf9cec50ddf5"
+    },
+    "07-jungfrau-mineral-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-mineral-heath.png",
+      "sha256": "2ce5e481e663186ff08c9048ae2cc3fdb68c4d717f3dc3b8182ec32ca7a63c7f"
+    },
+    "07-jungfrau-surface-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-surface-heath.png",
+      "sha256": "d3c9f749d838dfd02092416af63a9f40fea308f6b3e562d911caab1bd5209c84"
+    },
+    "07-jungfrau-body-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-body-heath.png",
+      "sha256": "edc04b03db5f93aeed779fb082b6f4c308b5677bb6e44d67f32a8c1e613cd688"
+    },
+    "07-jungfrau-shell-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-shell-heath.png",
+      "sha256": "bd78f3b7039bfedba9dfadf5360d20be8b9a715096e5cab7012f06c22fe2cacd"
+    },
+    "07-jungfrau-trace-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-heath.png",
+      "sha256": "df6a19ec6f95e387f934e1aab513da023d20c3cf549192ee4b4ac3365c629671"
+    },
+    "07-jungfrau-hybrid-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-heath.png",
+      "sha256": "62ee54d858b09f558312d425b036ab52d8dcb5341ecdff35be47509552f9f025"
+    },
+    "07-jungfrau-cards-heath": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-cards-heath.png",
+      "sha256": "aadd008527817ea8daf9f308add83571215766ee8c11859c558b4559f1aa10f8"
+    },
+    "07-jungfrau-instanced-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-pass.png",
+      "sha256": "a08cd2aab5a6f6bb36ac0c58c686b15364465deafba2bc2e70b21f4add2d6ed3"
+    },
+    "07-jungfrau-mineral-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-mineral-pass.png",
+      "sha256": "d95c5ad97b76270786c3b214f8e208519ac8c7c9f69d0415a8a9ea290b32d065"
+    },
+    "07-jungfrau-surface-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-surface-pass.png",
+      "sha256": "554fb71b56eda1643b98ec61ebe46b0098cf6361075e5d06690664f21548ff6e"
+    },
+    "07-jungfrau-body-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-body-pass.png",
+      "sha256": "554fb71b56eda1643b98ec61ebe46b0098cf6361075e5d06690664f21548ff6e"
+    },
+    "07-jungfrau-shell-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-shell-pass.png",
+      "sha256": "554fb71b56eda1643b98ec61ebe46b0098cf6361075e5d06690664f21548ff6e"
+    },
+    "07-jungfrau-trace-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-pass.png",
+      "sha256": "554fb71b56eda1643b98ec61ebe46b0098cf6361075e5d06690664f21548ff6e"
+    },
+    "07-jungfrau-hybrid-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-pass.png",
+      "sha256": "5b1a39a6e60c29135d2497b9cfdff03d2f8479ff3904b717de86a4ac17c9fb59"
+    },
+    "07-jungfrau-periodic-pass": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-periodic-pass.png",
+      "sha256": "55d8b42618ca8ccf14e7e8ca38dddd78c6b542f2b655802e2e7032ebb2bfaa6d"
+    },
+    "08-romsdalen-instanced-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-riverside.png",
+      "sha256": "fc3e2e84e29bb27237565a46d4ac697ac77e9a2617be07e5cb9b310c27e1461f"
+    },
+    "08-romsdalen-mineral-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-riverside.png",
+      "sha256": "18ef3b676cba5e4e81c7c21925f5083bc7e01604791bb895c889f9971feb7980"
+    },
+    "08-romsdalen-surface-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-riverside.png",
+      "sha256": "f50f4331d48a1ba3386ee60aa60f429ce690f1a4c944bddc1879ff4e80086b54"
+    },
+    "08-romsdalen-trace-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-riverside.png",
+      "sha256": "0a339b13f143c3e757495a489692b0d63b8735d2dfe0a9441a474ae8e616074a"
+    },
+    "08-romsdalen-hybrid-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-riverside.png",
+      "sha256": "7f7b08b98e364140bd7b7a37ed079c0efe7ccef2a80121554b06c793e0ea6ee5"
+    },
+    "08-romsdalen-cards-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-riverside.png",
+      "sha256": "4c685eef1e9dc87acebfbb553b09d306a8d35b070feb8d2602ffe10b3a412f28"
+    },
+    "08-romsdalen-fullSky-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-riverside.png",
+      "sha256": "7f7b08b98e364140bd7b7a37ed079c0efe7ccef2a80121554b06c793e0ea6ee5"
+    },
+    "08-romsdalen-noReflection-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-riverside.png",
+      "sha256": "473b1bb8c212de5f6cf4fb90a469f005529fab4a1825dd839d37ca43d099921f"
+    },
+    "08-romsdalen-unculled-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-riverside.png",
+      "sha256": "f0e8f2b5961e75072a0b8f354bfcb6824e12bc347f05a26aa48ae60a867d1285"
+    },
+    "08-romsdalen-perVertex-riverside": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-riverside.png",
+      "sha256": "a1bf1410114771c246e5ee3301688c28cce37839d4a72febe9479e3b114327d0"
+    },
+    "08-romsdalen-instanced-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-stones.png",
+      "sha256": "009b776689cb2d4a2cbce6f1ed3f547d0283490bd46b6cbab584a66724020d48"
+    },
+    "08-romsdalen-mineral-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-stones.png",
+      "sha256": "3288a7f58b977a357a2b2de97887a80bc5feadd008fc699304b9e7703e6de087"
+    },
+    "08-romsdalen-surface-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-stones.png",
+      "sha256": "bbd77cee7373e7b9a6a465d21f82522c5253f558106243deffffa3c751dc1017"
+    },
+    "08-romsdalen-trace-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-stones.png",
+      "sha256": "85b9d1a35b38a89960b0799be2ac114241ca7586271e48f55dbe513cdc9b0814"
+    },
+    "08-romsdalen-hybrid-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-stones.png",
+      "sha256": "c988641c64dee8db04e31696ccb10339135219daa6871985467ac49ddbb803fb"
+    },
+    "08-romsdalen-cards-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-stones.png",
+      "sha256": "1f19b774b8efdab96e8fe07c44fada572545a285f0e3aff467edf15c9a2e34f4"
+    },
+    "08-romsdalen-fullSky-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-stones.png",
+      "sha256": "c988641c64dee8db04e31696ccb10339135219daa6871985467ac49ddbb803fb"
+    },
+    "08-romsdalen-noReflection-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-stones.png",
+      "sha256": "588e4150a45df3cd4c4f4ff501a082b7e6477173564506d658328179149439c1"
+    },
+    "08-romsdalen-unculled-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-stones.png",
+      "sha256": "a3a48e7f0a05c1088403d2d6fc881ac800649204d59083ee6990f156ae7fcd55"
+    },
+    "08-romsdalen-perVertex-stones": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-stones.png",
+      "sha256": "6c24a8dac8975ba93efe09d603288bb78c5ab13246ad4701ccef4a29811aa957"
+    },
+    "08-romsdalen-instanced-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-reach.png",
+      "sha256": "745522a38ba6a40a7a4739b945bf1574cbbde069e9b8dc29af297a6a790e97b2"
+    },
+    "08-romsdalen-mineral-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-reach.png",
+      "sha256": "888426bcf3e6550c6631e372cd2e07a1adb7713fa425d94614d96039855f8efa"
+    },
+    "08-romsdalen-surface-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-reach.png",
+      "sha256": "d0ca3aa89a53b7764994977b5e5ed5d25ebb54ce10b574c4f110db557a5979b7"
+    },
+    "08-romsdalen-trace-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-reach.png",
+      "sha256": "5d9b2e2c77096d541f2700d50b5c92420042a1a328c5f52abdd9d1e76b8259e7"
+    },
+    "08-romsdalen-hybrid-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-reach.png",
+      "sha256": "2893be0eb04a70c7924a8995013d89bfa08680876b3936c3d71c19a682094b4c"
+    },
+    "08-romsdalen-cards-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-reach.png",
+      "sha256": "46a1109f87ca35bc66d596d6fe8cef4bafcfc1df4b05de9860454d040ecca1c2"
+    },
+    "08-romsdalen-fullSky-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-reach.png",
+      "sha256": "2893be0eb04a70c7924a8995013d89bfa08680876b3936c3d71c19a682094b4c"
+    },
+    "08-romsdalen-noReflection-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-reach.png",
+      "sha256": "76bce372a356b1b43c20af01027a05d0cc5f993de4b20ed9a49414d90331c9cc"
+    },
+    "08-romsdalen-unculled-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-reach.png",
+      "sha256": "f606de237f2e803a62210512d5bc9ec44d4563a6f281a7bc2a724088724eb309"
+    },
+    "08-romsdalen-perVertex-reach": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-reach.png",
+      "sha256": "c78ad118a4fe14da74c3d1f5f665ff13396ca212861d1228308979bf4a8b6df5"
+    },
+    "08-romsdalen-instanced-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-trail.png",
+      "sha256": "d4fa3513284e79ff221ca7c54e10e45951780e96c29388b5521e496f3dd327df"
+    },
+    "08-romsdalen-mineral-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-trail.png",
+      "sha256": "6c25e7fb0a4917c1d8e13156e1d00e17103988ea77c27763fca46dbdf8d4c93e"
+    },
+    "08-romsdalen-surface-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-trail.png",
+      "sha256": "d97c28a757f4b6830ac0f907f62d3c99de6077e5574cfe6933df224916d6ddfb"
+    },
+    "08-romsdalen-trace-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-trail.png",
+      "sha256": "ad80ef2ad4f54fe8f71da9f9c1cf9d305292a2bd1f843aec2f896961f2926a98"
+    },
+    "08-romsdalen-hybrid-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-trail.png",
+      "sha256": "931719fb184dad1a7336974e9d76c6cbad17faa94969628850d7658a31a859ed"
+    },
+    "08-romsdalen-cards-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-trail.png",
+      "sha256": "044b91748bc3bb7b372c3cfa9f3de8b00dfe546c3e0db23480ac84bf1b926925"
+    },
+    "08-romsdalen-fullSky-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-trail.png",
+      "sha256": "5ba3e023aacd356a1445c6bf4929862a7b724099c12fb5b8311ff2e38d3283bf"
+    },
+    "08-romsdalen-noReflection-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-trail.png",
+      "sha256": "4eeafef1011fa009608405b2a8ff2157424cf1e4cec1b531292056102d22a0a7"
+    },
+    "08-romsdalen-unculled-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-trail.png",
+      "sha256": "fffcb999f2398f6401aba8669fb56891d29f9999c6dbcedf91fd54929b172460"
+    },
+    "08-romsdalen-perVertex-trail": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-trail.png",
+      "sha256": "f4869fd4ed808fdbc37ddcb49e5d9ca586c95992dd5f343c30bcd349e7ea00b6"
+    },
+    "08-romsdalen-instanced-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-516.png",
+      "sha256": "e1b84363ffb535f80ea7d088682aa7314e124e5dde33550d31c660c0d0edf43b"
+    },
+    "08-romsdalen-mineral-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-516.png",
+      "sha256": "f1b25d0c6b3e9c6a909bf74c6f3e0316ba2b42cd9755146d6172a5f97a67fbab"
+    },
+    "08-romsdalen-surface-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-516.png",
+      "sha256": "9bbb6c9d91677517fe2bc9a23bf80b04b79f9701c464468c4d605151222abfc8"
+    },
+    "08-romsdalen-trace-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-516.png",
+      "sha256": "d60905a090dd2e21e8239a41bd59858eec6fbbaede222cd547f2f9449d83c53d"
+    },
+    "08-romsdalen-hybrid-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-516.png",
+      "sha256": "0bffd7e7c7dc37bff0d3391340a835a8a3a7ef228634e3d1ce13d0f5dd9ba15d"
+    },
+    "08-romsdalen-cards-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-516.png",
+      "sha256": "4ddd52f458bebc72676e04951ae8dcfc31a8fce7409097a8c786b28bd11b6d2e"
+    },
+    "08-romsdalen-fullSky-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-516.png",
+      "sha256": "d8acd7baee5a0c614b7ed74ed2a3de435f086fee7b6173e1899c0e0dd0c7c77b"
+    },
+    "08-romsdalen-noReflection-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-516.png",
+      "sha256": "7a5704aaccb24252d844a9c7a6c6fb8b4e460ba7de84e521799aa470634edd65"
+    },
+    "08-romsdalen-unculled-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-516.png",
+      "sha256": "4d96e4d42fe4951632cb23e0428e85c2a2420307e21a25f3ee890a8fe87b4d69"
+    },
+    "08-romsdalen-perVertex-516": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-516.png",
+      "sha256": "a4d19344a4d632b0d8bc089021a5039a463df1710e4903ae526c0975aaa6d414"
+    },
+    "08-romsdalen-instanced-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-instanced-pass.png",
+      "sha256": "82a171a42bcd890c3b9d278bfb700d84067b29517cee07fdca832577d41318ef"
+    },
+    "08-romsdalen-mineral-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-mineral-pass.png",
+      "sha256": "d74108a2c8616e2f26d10f0198fae140dad2bcaf4ff10bba39145dcf43278f40"
+    },
+    "08-romsdalen-surface-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-surface-pass.png",
+      "sha256": "8128904f7ad7cec0b0ef139ffe0056d578de96426db301936caeaebca7552318"
+    },
+    "08-romsdalen-trace-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-trace-pass.png",
+      "sha256": "8128904f7ad7cec0b0ef139ffe0056d578de96426db301936caeaebca7552318"
+    },
+    "08-romsdalen-hybrid-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-hybrid-pass.png",
+      "sha256": "753ff05a38e655ca36dc455969f324cf8c97701556f91ef74b00da819680b200"
+    },
+    "08-romsdalen-cards-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-cards-pass.png",
+      "sha256": "11c35898e71d659e882ddc6c081f9295ac500c549115c6f663c25d6f6832a8a0"
+    },
+    "08-romsdalen-fullSky-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-fullSky-pass.png",
+      "sha256": "3e063d08b9aaca3a45e8677a899ec4f1cf791f8a54cde1aba9a63a5ca4637c11"
+    },
+    "08-romsdalen-noReflection-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-noReflection-pass.png",
+      "sha256": "96a3fc1cf141ed2eba64c2afe3c6aa552e57e52d4841b74d6d68461aab0c2004"
+    },
+    "08-romsdalen-unculled-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-unculled-pass.png",
+      "sha256": "90b7cb5c3a68f9a634a62cba3528d2bba600186c2c9b09e20b4509bf16a8523c"
+    },
+    "08-romsdalen-perVertex-pass": {
+      "file": "artifacts/expedition/alpine/08-romsdalen-perVertex-pass.png",
+      "sha256": "821626160fb5fb16709d51972cee1a587f08934cb2e128ce0bb494c1c920bbdf"
+    },
+    "07-jungfrau-instanced-h1.6": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h1.6.png",
+      "sha256": "89afa741e7e4b754559883e8fac4c54e30fafabaec5c60cf95f499b7b3895552"
+    },
+    "07-jungfrau-trace-h1.6": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h1.6.png",
+      "sha256": "eecb3a32d36eb31c6e6d0306c895e948b97dfe0b2a0176468e478144d2decc54"
+    },
+    "07-jungfrau-hybrid-h1.6": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h1.6.png",
+      "sha256": "8307a9810043571a58aababa26163d33a4242c419f413e4abc0ef918cb3c0303"
+    },
+    "07-jungfrau-instanced-h5": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h5.png",
+      "sha256": "8c3e2e40325bd3ab2d03bdcd19d22854e3cadf244e7c44b74490cbea4bb57a26"
+    },
+    "07-jungfrau-trace-h5": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h5.png",
+      "sha256": "8c27da280c623346f34758f5754d42a83ffbf37e376ee2698bafdf990a76d394"
+    },
+    "07-jungfrau-hybrid-h5": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h5.png",
+      "sha256": "20ba6e9cb179d0d5f69b065a1c88d0cc08f08f72be2271e9aae1ac7125d44485"
+    },
+    "07-jungfrau-instanced-h9": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h9.png",
+      "sha256": "9495e0ffd3eb8afb77a417441c93b62004f2e393bfe62066d3ae57944729ee49"
+    },
+    "07-jungfrau-trace-h9": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h9.png",
+      "sha256": "70121707719129d355cdb0516fd9be893757dba1c4092bd4836819eadbbc4414"
+    },
+    "07-jungfrau-hybrid-h9": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h9.png",
+      "sha256": "a1a91af272d5c6661a735840956e6ea709f213a02ed8c13bce74c46eb6619f4b"
+    },
+    "07-jungfrau-instanced-h14": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h14.png",
+      "sha256": "e6298c7283b2f0ca92a490afada73120275c7bc599898fc670906ec50593eb04"
+    },
+    "07-jungfrau-trace-h14": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h14.png",
+      "sha256": "4a4424a411943c429335fde7f9a1525c626478288b5b16421484d08a381e8d02"
+    },
+    "07-jungfrau-hybrid-h14": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h14.png",
+      "sha256": "b923960db946c1f5ae46c3c9f6100271d0c7457957d47963724bfd2da62329c9"
+    },
+    "07-jungfrau-instanced-h22": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h22.png",
+      "sha256": "51d9f45523fa229e7a4b042f2e6194d52eea2de5c24fe27cb55bf663de64f22e"
+    },
+    "07-jungfrau-trace-h22": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h22.png",
+      "sha256": "ca7d098870df1c6182aac740159061e3bd029c206f0745a798f1043d8293c50d"
+    },
+    "07-jungfrau-hybrid-h22": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h22.png",
+      "sha256": "acaa239c84e81198f536842f20d0118d0d2293dfa9a6e2d958935964428ce547"
+    },
+    "07-jungfrau-instanced-h27": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h27.png",
+      "sha256": "22491bd4cfaf9b5f908112cf6d490b355945b5a57c368b556869ffdbe99c89f1"
+    },
+    "07-jungfrau-trace-h27": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h27.png",
+      "sha256": "9c204005bde14b5faf6beafa8f2089a09deecefea5f36b34a704dfca4f6fb2ef"
+    },
+    "07-jungfrau-hybrid-h27": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h27.png",
+      "sha256": "9f4ea7c7320e2eb0e08c0da097d88c2f3cdf427a5f5e69021d65912bc206b97a"
+    },
+    "07-jungfrau-instanced-h55": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h55.png",
+      "sha256": "2b5d129191e8736f5f763fb70f83f7b0edf13db5cdde9f692db67c46cf206b45"
+    },
+    "07-jungfrau-trace-h55": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h55.png",
+      "sha256": "56c9aa65d8a1bda1d14a151c96e8623726464a8086a3ee7e0b1a41feb4f35765"
+    },
+    "07-jungfrau-hybrid-h55": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h55.png",
+      "sha256": "8d737593db5981fb3090cf7345166ef7a8d54804e9cfd15e2eaab6f79ff56a01"
+    },
+    "07-jungfrau-instanced-h97": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h97.png",
+      "sha256": "a45d7c45b357a958948de4c7e4e4763d6816341d97221dee8d769ef1d72273b9"
+    },
+    "07-jungfrau-trace-h97": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h97.png",
+      "sha256": "a88dda30e458790b7e6c1db2a32d455adc87556c93bb39f5bc53b57fc63c686c"
+    },
+    "07-jungfrau-hybrid-h97": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h97.png",
+      "sha256": "f2c0336cb3e6a175dd654541c9cbd486b5ab9f007d58f829880d67de70ee5ce2"
+    },
+    "07-jungfrau-instanced-h145": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h145.png",
+      "sha256": "a43466502e7dc111015c5b15a2b7a3cc44682ae2679fa74ef441b6daf749e832"
+    },
+    "07-jungfrau-trace-h145": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h145.png",
+      "sha256": "d3b9249e060f5c29be29ce62a75ae7f6787aebfd99e06e9a168a40f3b06b215b"
+    },
+    "07-jungfrau-hybrid-h145": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h145.png",
+      "sha256": "627bb98103bcde6c54df75f4a80de73f225971b6c5600070431260be9297d60c"
+    },
+    "07-jungfrau-instanced-h218": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h218.png",
+      "sha256": "d00019a83e3aa8b5dfdf53f83f5f43b7b99610778d3f9d6361986bef6957e5a6"
+    },
+    "07-jungfrau-trace-h218": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h218.png",
+      "sha256": "86b8b04d5362a7d76816e8932ad1ca54b880e63da4864fc20647ac21c20e4dd2"
+    },
+    "07-jungfrau-hybrid-h218": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h218.png",
+      "sha256": "c8b160cadbc00fc0203c31e2fe73b60adc9ab99c6700e3faa78712114d392f34"
+    },
+    "07-jungfrau-instanced-h280": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h280.png",
+      "sha256": "e394f68a460f7b585ed3dec46c9ca2ce34993e5954aa9594e28f0e2503dc96d7"
+    },
+    "07-jungfrau-trace-h280": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h280.png",
+      "sha256": "cb3b9d20202444e0e4d8434d94bbe9d06ce48a8ae92c334ef9e0f3149625a75c"
+    },
+    "07-jungfrau-hybrid-h280": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h280.png",
+      "sha256": "2828461bf82048a741540143edee1ca4cbe5fd19b3e062d3ed6b23ce200085db"
+    },
+    "07-jungfrau-instanced-h345": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h345.png",
+      "sha256": "43cc6952e6707b0b9eaaf070aec10a86f535a7823be83cf4a86115081b036380"
+    },
+    "07-jungfrau-trace-h345": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h345.png",
+      "sha256": "4011af98afd8346070e1d045a7111fede2771435949813c1596dadabbedfef69"
+    },
+    "07-jungfrau-hybrid-h345": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h345.png",
+      "sha256": "cb14e81b8cce20ec150de57dd32f7c597970316a1e0b7c725a5efcd7b47380b5"
+    },
+    "07-jungfrau-instanced-h510": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-instanced-h510.png",
+      "sha256": "d5b832e90c1af1963b26e82ed751c7eabe867b73c3fb2ff8562651e667084776"
+    },
+    "07-jungfrau-trace-h510": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-trace-h510.png",
+      "sha256": "8fe037354228f0ce3221de0dd4c855c0b3f5f7e802e359d631c8c8e73bdb7bc4"
+    },
+    "07-jungfrau-hybrid-h510": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-hybrid-h510.png",
+      "sha256": "77bd9dc2b2a422970d45292a98fb5f7463959b4716b8443028e65c727f123a8b"
+    },
+    "07-jungfrau-singleTile": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-singleTile.png",
+      "sha256": "98ef89c15f444836301bfc60f2ae44ecbee29ba439906bdcc07c6b9a851564d9"
+    },
+    "07-jungfrau-scatterTiles": {
+      "file": "artifacts/expedition/alpine/07-jungfrau-scatterTiles.png",
+      "sha256": "9f9ef3e9de2f8726c788ffd82f68ed48aabe27b00c04af7279b87423c0234692"
+    },
+    "old-rainline": {
+      "file": "docs/stills/ta-rainline-before.jpg",
+      "sha256": "11fd56fcc226c90f9eef1f99e1eee4b75ae7dfc69fa5b2a7178e9a6ffdd0003c"
+    },
+    "rainline-hybrid-0": {
+      "file": "artifacts/expedition/alpine/rainline-hybrid-0.png",
+      "sha256": "ba0a43a8a54769a50206ee6bc6ba069d930c0bb1c4edf392afb3bd5ce96bea3a"
+    },
+    "old-05-landmannalaugar": {
+      "file": "docs/stills/ta-landmannalaugar-before.jpg",
+      "sha256": "246e3c2c77ecaae3e4b382eb1aadc25679dc75297b787ccf0d9c640f2de083b6"
+    },
+    "05-landmannalaugar-hybrid-0": {
+      "file": "artifacts/expedition/alpine/05-landmannalaugar-hybrid-0.png",
+      "sha256": "e40d82da575400a03b20943797068e402a0222da3ba8187654c6969e2b19da26"
+    },
+    "photo-scheidegg": {
+      "file": "docs/references/alpine/scheidegg.jpg",
+      "sha256": "a50b8f75ef8368b5ee1cb635dc81c9005b8d08573013cd7bf6c22a6978b3de86"
+    },
+    "photo-rauma": {
+      "file": "docs/references/alpine/rauma.jpg",
+      "sha256": "7c26b722f0b3cb19675dc5214dcc59133bb16e92fc7e941a07c4728e96925e72"
+    },
+    "photo-eiger": {
+      "file": "docs/references/alpine/eiger.jpg",
+      "sha256": "06a01bbf8b1f01e46077ff27839c40f780fb862cef736b15b1642554d418d60c"
+    }
+  }
+}
