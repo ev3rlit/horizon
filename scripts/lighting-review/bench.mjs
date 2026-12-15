@@ -73,6 +73,8 @@ for (let pass = 0; pass < 3; pass++) {
     )
     assert.equal(options.frames, frames)
     assert.equal(options.queryCount, queries)
+    if (highlands)
+      assert.equal(options.timing, !device.timestamp ? 'unavailable' : gl ? 'pass-sum' : 'queue-span')
     report.system ??= system
     assert.equal(system.revision, report.system.revision)
     assert.equal(system.browser, report.system.browser)
@@ -92,7 +94,8 @@ for (let pass = 0; pass < 3; pass++) {
       }
       assert.equal(r.calls.length, frames)
       assert.equal(r.triangles.length, frames)
-      assert.ok(r.gpu.length === queries || r.gpu.length === 0)
+      if (highlands && device.timestamp) assert.equal(r.gpu.length, queries, r.id + ' ' + r.variant)
+      else assert.ok(r.gpu.length === queries || r.gpu.length === 0)
       run.results.push({
         ...(highlands ? { id: r.id, memoryBytes: r.memoryBytes } : {}),
         variant: r.variant,

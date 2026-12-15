@@ -481,6 +481,7 @@ export class ThreeRenderer implements Renderer {
     }
   }
   dispose() {
+    this.timer.dispose()
     return this.gpu.dispose()
   }
 }

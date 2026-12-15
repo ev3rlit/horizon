@@ -18,7 +18,7 @@ export function metrics(s: Viewport) {
         ]
       : []),
     'CPU 제출 ' + s.stats.submitMs.toFixed(2) + ' ms',
-    'GPU 패스 ' +
+    (d.api === 'WebGPU' ? 'GPU 큐 구간 ' : 'GPU 패스 ') +
       (s.gpuMs === null ? '미측정' + (d.timestamp ? '' : ' · 타이머 없음') : s.gpuMs.toFixed(2) + ' ms'),
     ...(s.following
       ? ['지표 추적 ' + s.engine.manual!.clearance!.toFixed(2) + ' m · ' + s.speed + ' m/s']

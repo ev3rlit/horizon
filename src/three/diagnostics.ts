@@ -1,3 +1,4 @@
+import { queueTimer } from './queue-timer'
 import {
   WebGPUCoordinateSystem,
   type WebGPURenderer,
@@ -104,6 +105,7 @@ export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
 // More than one in-flight readback can cause the Three query pool to return stale results.
 export class GpuTimer {
   private busy = false
+  private span?: ReturnType<typeof queueTimer>
   constructor(
     private gpu: WebGPURenderer,
     readonly supported: boolean,
@@ -125,6 +127,11 @@ export class GpuTimer {
     this.busy = true
     const backend = details(this.gpu)
     try {
+      if (backend.device) {
+        this.span ??= queueTimer(backend.device)
+        const ms = await this.span.sample(draw)
+        return this.lost.aborted ? null : ms
+      }
       backend.trackTimestamp = true
       let result
       try {
@@ -138,6 +145,10 @@ export class GpuTimer {
     } finally {
       this.busy = false
     }
+  }
+  dispose() {
+    this.span?.dispose()
+    this.span = undefined
   }
 }
 

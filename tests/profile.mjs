@@ -135,6 +135,11 @@ await browserTest(async (browser, url) => {
   }
   if (system.emulated && !options.gl) assert.ok(device.software && device.api === 'WebGPU')
   const results = []
+  options.timing = !device.timestamp
+    ? 'unavailable'
+    : device.api === 'WebGPU'
+      ? 'queue-span'
+      : 'pass-sum'
   const report = { system, device, initMs, options, results }
   console.log(system, device.api, device.name, 'timer', device.timestamp)
   for (const id of ids)
