@@ -129,9 +129,11 @@ const studio = await desktop(
     await page.waitForFunction(() => document.querySelector('[aria-label="수직 화각"]')?.value === '63')
     await button('키 저장').click()
     await page.keyboard.press('b')
-    await page.locator('.mark').waitFor()
+    const savedView = page.locator('.mark button[title="view-1"]')
+    await savedView.waitFor()
+    assert.equal(await page.locator('.mark').count(), w.bookmarks.length + 1)
     await page.keyboard.press('r')
-    await page.locator('.mark button').first().click()
+    await savedView.click()
     assert.equal(await num('프레임').inputValue(), '240')
     assert.equal(await slider('수직 화각').inputValue(), '63')
     await page.screenshot({ path: out + '/bookmark.png' })
@@ -152,9 +154,18 @@ const studio = await desktop(
     assert.equal(edited.render.terrainCells, 192)
     const key = edited.camera.find((k) => k.at === 10)
     assert.equal(key.fov, 63)
-    assert.deepEqual(key.eye, edited.bookmarks[0].eye)
-    assert.equal(edited.bookmarks[0].frame, 240)
-    console.log('saved', edited.seed, edited.bookmarks[0])
+    const mark = edited.bookmarks.at(-1)
+    assert.deepEqual(
+      edited.bookmarks.slice(0, -1).map((b) => b.id),
+      w.bookmarks.map((b) => b.id),
+    )
+    assert.equal(mark.id, 'view-1')
+    assert.equal(mark.label, '시점 1')
+    assert.equal(mark.frame, 240)
+    assert.deepEqual(mark.eye, key.eye)
+    assert.deepEqual(mark.target, key.target)
+    assert.equal(mark.fov, key.fov)
+    console.log('saved', edited.seed, mark)
     await button('속성 닫기').click()
     await button('월드 선택').click()
     await button('Boreal Reach').click()
@@ -186,8 +197,11 @@ const player = await desktop(
     console.log(hud)
     const reference = await capture(out + '/player-reference.png', true)
     const preview = await capture(out + '/player.png')
-    await page.keyboard.press('b')
-    await page.locator('#notice').filter({ hasText: '시점 1' }).waitFor()
+    // Recall the shipped poses in order before the user's new one.
+    for (const label of [...w.bookmarks.map((b) => b.label), '시점 1']) {
+      await page.keyboard.press('b')
+      await page.locator('#notice').filter({ hasText: label }).waitFor()
+    }
     const bookmark = await capture(out + '/player-mark.png')
     return { reference, preview, bookmark, hud }
   },
@@ -197,7 +211,7 @@ const stats = {
   worldHash: hash(await readFile(saved)),
   studioHash: hash(studio.reference),
   playerHash: hash(player.reference),
-  rehearsal: JSON.parse(await readFile(saved, 'utf8')).bookmarks[0],
+  rehearsal: JSON.parse(await readFile(saved, 'utf8')).bookmarks.at(-1),
   reference: compare(studio.reference, player.reference),
   preview: compare(studio.preview, player.preview),
   bookmark: compare(player.preview, player.bookmark),
