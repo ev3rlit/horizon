@@ -126,10 +126,11 @@ export function scarpPoint(
 export function talusFan(world: World, terrain: Ground, sites: Scarp[]) {
   const debris: Boulder[] = []
   const ledges = !!world.terrain.ledges
+  const seed = world.terrain.ledges?.seed ?? world.seed
   const track = world.terrain.elevation?.trail
   const trail = ledges && track ? trailField(track) : undefined
   for (const s of sites) {
-    const salt = world.seed ^ Math.imul(Math.floor(s.x * 10), 16777619) ^ Math.floor(s.z * 10)
+    const salt = seed ^ Math.imul(Math.floor(s.x * 10), 16777619) ^ Math.floor(s.z * 10)
     for (let i = 0; i < (ledges ? 68 : 214); i++) {
       const rand = (lane: number) => hash(i, lane, salt)
       const j = Math.floor(i / 24)
@@ -177,7 +178,8 @@ function outcrops(world: World, terrain: Ground, request: NonNullable<World['ter
     span,
     count,
   } of request.fields) {
-    const salt = world.seed ^ Math.imul(Math.floor(cx * 10), 31337) ^ Math.floor(cz * 10)
+    const salt =
+      (request.seed ?? world.seed) ^ Math.imul(Math.floor(cx * 10), 31337) ^ Math.floor(cz * 10)
     const candidates: { seat: Scarp; score: number }[] = []
     for (let i = 0; i < 144; i++) {
       const u = (lane: number) => hash(i, lane, salt)

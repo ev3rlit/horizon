@@ -8,7 +8,7 @@ import { compileExample } from '../../examples/compile.mjs'
 import { scarpChart, scarpSites, scarpPoint, talusFan } from '../../dist/core/scarps.js'
 import { surfaceAt } from '../../dist/core/rocks.js'
 
-import { parseWorld } from 'astra-engine/core'
+import { fitSurveyViews, geometryKeys, parseWorld, serializeWorld } from 'astra-engine/core'
 import { scanAudit } from '../../tests/scarp-clearance.mjs'
 
 const north = process.argv.includes('--highlands')
@@ -128,22 +128,27 @@ async function verifySite(file, world, cliff) {
   const sites = scarpSites(world, terrain)
   assert.ok(sites.length > 0)
   assert.deepEqual(sites, scarpSites(world, terrain))
-  let nearest = -Infinity,
-    probes = 0
-  for (const s of sites) {
-    const point = (i) => scarpPoint(s, p[i], p[i + 1], p[i + 2], bed, rim?.[i / 3])
-    for (const [a, b] of edges.values()) {
-      const left = point(a),
-        right = point(b)
-      const steps = Math.max(4, Math.ceil(Math.hypot(left.x - right.x, left.z - right.z) * 4))
-      // Interpolate the actual triangle edge, not the nonlinear warp.
-      for (let i = 0; i <= steps; i++) {
-        const at = (k) => left[k] + ((right[k] - left[k]) * i) / steps
-        nearest = Math.max(nearest, at('y') - bed(at('x'), at('z')))
-        probes++
+  function seams(placements) {
+    let nearest = -Infinity,
+      probes = 0
+    for (const s of placements) {
+      const point = (i) => scarpPoint(s, p[i], p[i + 1], p[i + 2], bed, rim?.[i / 3])
+      for (const [a, b] of edges.values()) {
+        const left = point(a),
+          right = point(b)
+        const steps = Math.max(4, Math.ceil(Math.hypot(left.x - right.x, left.z - right.z) * 4))
+        // Interpolate the actual triangle edge, not the nonlinear warp.
+        for (let i = 0; i <= steps; i++) {
+          const at = (k) => left[k] + ((right[k] - left[k]) * i) / steps
+          nearest = Math.max(nearest, at('y') - bed(at('x'), at('z')))
+          probes++
+        }
       }
     }
+    assert.ok(nearest < 0, '지표 위에 절벽 메시의 열린 경계가 노출되었습니다.')
+    return { nearest, probes }
   }
+  const { nearest, probes } = seams(sites)
   const debris = talusFan(world, terrain, sites)
   assert.ok(debris.length > sites.length * 10)
   const probe = scanAudit(cliff)(world, terrain)
@@ -167,7 +172,42 @@ async function verifySite(file, world, cliff) {
       2,
     ),
   )
-  assert.ok(nearest < 0, '지표 위에 절벽 메시의 열린 경계가 노출되었습니다.')
+  if (!north || !process.argv.includes('--variations')) return
+  // The model, DEM and authored scatter are reused just as in a live
+  // placement edit. Include both boundaries of the unsigned seed range.
+  const unique = new Set()
+  const seeds = [
+    0,
+    0xffffffff,
+    0x9e3779b1,
+    0x6a09e667,
+    ...[1, 2, 3, 4].map((k) => (world.seed + k) >>> 0),
+  ]
+  for (const seed of seeds) {
+    const changed = structuredClone(world)
+    changed.terrain.ledges.seed = seed
+    const variant = parseWorld(serializeWorld(changed))
+    assert.deepEqual(geometryKeys(variant), geometryKeys(world))
+    const sample = scarpSites(variant, terrain)
+    assert.deepEqual(sample, scarpSites(changed, terrain))
+    unique.add(JSON.stringify(sample))
+    const audit = scanAudit(cliff)(variant, terrain)
+    const fitted = fitSurveyViews(variant, terrain, terrain, rocks, audit.top)
+    const path = (w) =>
+      [...w.camera, ...w.bookmarks].map(({ eye: [x, , z], target: [u, , v], fov, at, frame }) => [
+        x,
+        z,
+        u,
+        v,
+        fov,
+        at,
+        frame,
+      ])
+    assert.deepEqual(path(fitted), path(world))
+    const result = { file, seed, ...audit.audit(fitted, rocks), ...seams(sample), rays: audit.probe() }
+    console.log('placement', JSON.stringify(result))
+  }
+  assert.equal(unique.size, seeds.length, file + ' · 중복 배치')
 }
 
 const files = north

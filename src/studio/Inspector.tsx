@@ -332,7 +332,21 @@ function Environment({ s }: { s: Studio }) {
                 }
               />
             ))}
-            <p>각 구역의 경사와 지지면을 다시 조사합니다. 조건에 맞는 사면에만 암벽이 드러납니다.</p>
+            <div className="mountain-actions">
+              <button disabled={s.loading} onClick={() => void s.arrangeLedges()}>
+                다음 암벽 배치
+              </button>
+              <button
+                disabled={s.loading || w.terrain.ledges.seed === undefined}
+                onClick={() => void s.arrangeLedges(true)}
+              >
+                기본 배치
+              </button>
+            </div>
+            <p>
+              배치 시드 {w.terrain.ledges.seed ?? w.seed} · 산세는 유지하고 암벽과 낙석만 다시
+              배치합니다. 새 바위와 겹친 시점은 높이를 맞춥니다.
+            </p>
           </details>
         </section>
       )}

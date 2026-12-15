@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { evaluate, geometryKeys, parseWorld, serializeWorld } from '../src/engine/index'
+import { evaluate, geometryKeys, parseWorld, serializeWorld, Runtime } from '../src/engine/index'
 import { pebbleCover, coverStride } from '../src/engine/cover'
 import { cameraNear, canTraceTerrain } from '../src/engine/policy'
 import { scarpChart, scarpPoint, scarpSites, talusFan } from '../src/engine/scarps'
@@ -140,6 +140,66 @@ test('Sediment, shelf and lighting edits invalidate only the affected stage', ()
     const v = sample()
     v.terrain.ledges!.pebbles = density
     assert.throws(() => check(v))
+  }
+})
+
+test('The outcrop seed rerolls only exposed rock and talus on the same terrain', () => {
+  const original = sample(),
+    terrain = incline(0.45)
+  const old = scarpSites(original, terrain),
+    fan = talusFan(original, terrain, old)
+  const alternate = structuredClone(original)
+  alternate.terrain.ledges!.seed = 0
+  const restored = parseWorld(serializeWorld(alternate))
+  const sites = scarpSites(restored, terrain)
+  assert.equal(restored.seed, original.seed)
+  assert.notDeepEqual(sites, old)
+  assert.notDeepEqual(talusFan(restored, terrain, old), fan)
+  assert.deepEqual(geometryKeys(original), geometryKeys(restored))
+  assert.equal(materialKey(original, true), materialKey(restored, true))
+  assert.notEqual(sceneKey(original, true), sceneKey(restored, true))
+  assert.deepEqual(sites, scarpSites(alternate, terrain))
+  alternate.terrain.ledges!.seed = original.seed
+  assert.deepEqual(scarpSites(alternate, terrain), old)
+  assert.deepEqual(talusFan(alternate, terrain, old), fan)
+  for (const value of [-1, 0.5, 2 ** 32]) {
+    alternate.terrain.ledges!.seed = value
+    assert.throws(() => parseWorld(JSON.stringify(alternate)))
+  }
+})
+
+test('A new outcrop on an unchanged bed lifts the live lens and saved view together', async () => {
+  const w = sample()
+  const start = {
+    eye: [0, 2, 0] as [number, number, number],
+    target: [1, 3, -1] as [number, number, number],
+    fov: 43,
+  }
+  w.bookmarks = [{ id: 'shelf', label: '암벽', frame: 0, ...start }]
+  w.camera = [
+    { at: 0, ...start },
+    { at: 1, ...start, eye: [1, 2, 0] },
+  ]
+  const terrain = incline(0)
+  const viewer = new Runtime(
+    {
+      prepare: () => ({ draw() {}, dispose() {} }),
+      resize() {},
+      dispose() {},
+      viewObstacles: () => () => 4,
+    },
+    async () => ({ terrain, sections: [], plants: [], rocks: [], noise: new Uint8Array() }),
+  )
+  try {
+    await viewer.load(serializeWorld(w), { bookmark: 'shelf' })
+    const before = viewer.terrain
+    await viewer.load(serializeWorld(w), { fitSurvey: true })
+    assert.equal(viewer.terrain, before)
+    assert.equal(viewer.world!.bookmarks![0].eye[1], 4.2)
+    assert.equal(viewer.manual!.pose().eye[1], 4.2)
+    assert.equal(viewer.manual!.pose().fov, 43)
+  } finally {
+    await viewer.dispose()
   }
 })
 

@@ -39,6 +39,11 @@
                 "sandstone"
               ]
             },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "pebbles": {
               "type": "number",
               "minimum": 0,

@@ -173,18 +173,26 @@ export class Runtime {
       if (
         manual &&
         manual.clearance === undefined &&
-        surface?.piedmont &&
-        this.currentSurface?.piedmont &&
-        surface !== this.currentSurface
+        surface &&
+        this.currentSurface &&
+        ((surface.piedmont && this.currentSurface.piedmont && surface !== this.currentSurface) ||
+          (fit && next.terrain.ledges && obstacles))
       ) {
         const pose = manual.pose()
         const [x, y, z] = pose.eye
         if (Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
-          const altitude = surface.floor(x, z) + Math.max(0.2, y - this.currentSurface.floor(x, z))
+          // Changing only the outcrop seed retains the bed and the
+          // operator's height unless a new overhang intersects the lens.
+          const altitude =
+            surface === this.currentSurface
+              ? y
+              : surface.floor(x, z) + Math.max(0.2, y - this.currentSurface.floor(x, z))
           const adjustment = Math.max(altitude, (obstacles?.(x, z) ?? -Infinity) + 0.2) - y
-          pose.eye[1] += adjustment
-          pose.target[1] += adjustment
-          manual = new FlyCamera(pose)
+          if (adjustment) {
+            pose.eye[1] += adjustment
+            pose.target[1] += adjustment
+            manual = new FlyCamera(pose)
+          }
         }
       }
       if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {

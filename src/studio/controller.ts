@@ -341,6 +341,19 @@ export class Studio extends Viewport {
       e.ridgeDetail = 1
       next.terrain.relief = 1600
     }
+    await this.fitTerrain(before, next, mode === 'next' ? '시드 ' + next.seed : '실측 기복')
+  }
+  async arrangeLedges(reset = false) {
+    if (!(await this.flush()) || this.loading) return
+    const before = this.engine.world
+    if (!before?.terrain.ledges) return
+    const next = structuredClone(before)
+    const region = next.terrain.ledges!
+    if (reset) delete region.seed
+    else region.seed = ((region.seed ?? next.seed) + 1) >>> 0
+    await this.fitTerrain(before, next, '암벽 배치 ' + (region.seed ?? next.seed))
+  }
+  private async fitTerrain(before: World, next: World, label: string) {
     const override = JSON.stringify(next)
     if (override === JSON.stringify(before)) return
     if (
@@ -348,8 +361,7 @@ export class Studio extends Viewport {
         preserve: true,
         fitSurvey: true,
         override,
-        message:
-          mode === 'next' ? '시드 ' + next.seed + ' · 촬영 높이 맞춤' : '실측 기복 · 촬영 높이 맞춤',
+        message: label + ' · 촬영 높이 맞춤',
       })
     ) {
       this.history.remember(before)

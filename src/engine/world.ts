@@ -82,6 +82,7 @@ export const worldSchema = z
       ledges: z
         .strictObject({
           face: z.enum(['ledge', 'crag', 'sandstone']),
+          seed: bounded(limits.seed).optional(),
           pebbles: bounded(limits.pebbles).optional(),
           fields: z
             .array(

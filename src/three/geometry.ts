@@ -294,7 +294,7 @@ export function geometry(
       document.terrain.elevation?.piedmont?.pebbles ?? (scanned ? config?.pebbles : undefined)
     const sites = JSON.stringify(
       config
-        ? [config.fields, document.water?.level]
+        ? [config.seed ?? document.seed, config.fields, document.water?.level]
         : (document.terrain.elevation?.piedmont?.scarps ?? []),
     )
     const reuse = before && next.terrain === data?.terrain && sites === before.sites
