@@ -4,6 +4,15 @@
   "seed": 77151,
   "terrain": {
     "profile": "tundra",
+    "ledges": {
+      "face": "crag",
+      "pebbles": 12,
+      "fields": [
+        { "center": [907, 4], "radius": 2, "span": 6.2, "count": 1 },
+        { "center": [-498, 779], "radius": 36, "span": 45, "count": 2 },
+        { "center": [37, -225], "radius": 24, "span": 27, "count": 2 }
+      ]
+    },
     "elevation": {
       "id": "landmannalaugar",
       "sampling": "adaptive",
@@ -180,6 +189,33 @@
       "eye": [930, 463, 50],
       "target": [-1950, 250, -1750],
       "fov": 53
+    },
+    {
+      "id": "outcrop",
+      "label": "유문암과 화산 자갈",
+      "eye": [909.772, 411.818, 0.87],
+      "target": [886.125, 405.264, 82.514],
+      "fov": 42,
+      "frame": 0,
+      "reference": "fold-05"
+    },
+    {
+      "id": "snowfield",
+      "reference": "fold-02",
+      "label": "눈과 유문암의 경계",
+      "eye": [-62.5, 329.131, 1375],
+      "target": [-62.699, 328.987, 1373.211],
+      "fov": 46,
+      "frame": 0
+    },
+    {
+      "id": "talus",
+      "reference": "fold-10",
+      "label": "유문암 사면의 낙석",
+      "eye": [904.092, 411.149, 12.386],
+      "target": [902.295, 410.363, 12.473],
+      "fov": 44,
+      "frame": 0
     }
   ]
 }

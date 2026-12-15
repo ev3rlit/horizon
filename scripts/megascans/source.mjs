@@ -96,7 +96,7 @@ export function readFbx(bytes) {
   return { shape: g, extent: g.boundingBox.getSize(new Vector3()).toArray() }
 }
 
-export async function readScan(dir, source, side) {
+export async function readScan(dir, source, side, baseSide = side) {
   const bytes = await readFile(join(dir, source.archive))
   assert.equal(hash(bytes), source.sha256, '원본 버전이 다릅니다. ' + source.archive)
   // Never extract paths from a ZIP. Restrict names and decoded size even
@@ -113,7 +113,10 @@ export async function readScan(dir, source, side) {
   for (const [name, data] of Object.entries(zip)) {
     if (name.endsWith('.json')) meta = JSON.parse(Buffer.from(data))
     else if (/\.fbx$/i.test(name)) geometry = readFbx(data)
-    else images[name.slice(name.lastIndexOf('_') + 1, -4)] = decode(data, side)
+    else {
+      const channel = name.slice(name.lastIndexOf('_') + 1, -4)
+      images[channel] = decode(data, channel === 'BaseColor' ? baseSide : side)
+    }
   }
   assert.equal(meta?.id, source.id)
   const { Normal: normal, AO: ao, BaseColor: base, Cavity: cavity, Roughness: rough } = images

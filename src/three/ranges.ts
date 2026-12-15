@@ -43,6 +43,7 @@ export function pathPaint(trail: Trail, p: V3) {
 }
 
 import { granite, scanPlane } from './minerals'
+import { uplandSurface } from './uplands'
 
 type Ground = {
   scans?: import('./scan-pack').ScanLayers
@@ -397,6 +398,24 @@ export function rangeGround({
     .mul(contact)
     .mul(wet.mul(-0.41).add(1))
     .mul(boulder ? (desert ? 1.76 : 1.91) : 1)
+  if (outdoor && (!desert || !transport))
+    return uplandSurface({
+      layers: scans,
+      daylight: outdoor,
+      p,
+      noise,
+      sun,
+      light: irradiance,
+      pigment,
+      slope: gradient,
+      fill: mix(palette.rock, palette.high, 0.39),
+      growth: desert ? float(0) : loose.mul(wear.oneMinus()),
+      snow,
+      deposit: desert ? loose : wear.max(bank.mul(0.63)),
+      wet,
+      contact,
+      skyView: hollow.mul(-0.38).add(1),
+    })
   let coat = pigment,
     roughness = wet.mul(-0.2).add(0.78)
   let ambientVisibility = contact.mul(0.43).add(0.57)

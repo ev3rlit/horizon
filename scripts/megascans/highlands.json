@@ -1,0 +1,86 @@
+{
+  "lava": {
+    "id": "tfyhfgzl",
+    "name": "Icelandic Lava Rock",
+    "listing": "https://www.fab.com/listings/174ecd87-a0d3-4083-b7ed-ee27125c27fb",
+    "archive": "icelandic_lava_rock_tfyhfgzl_2k.zip",
+    "sha256": "863be39e111416d642e8fb81eedc59ca1b75edb680cb03cef77dd1a7a3cbd56e"
+  },
+  "scree": {
+    "id": "vl1oaicfw",
+    "name": "Volcanic Gravel Ground",
+    "listing": "https://www.fab.com/listings/3ca1a0c0-7a72-45f2-b7ba-78e47e3f53ff",
+    "archive": "volcanic_gravel_ground_vl1oaicfw_2k.zip",
+    "sha256": "9582054ad8524c2dbfaac8dc1d1b0f74f979591c2afc01ffe26cab54732e39b8"
+  },
+  "moss": {
+    "id": "smkjdacb",
+    "name": "Icelandic Moss",
+    "listing": "https://www.fab.com/listings/994adac0-01a5-472b-a7e7-ee03d68a5294",
+    "archive": "icelandic_moss_smkjdacb_2k.zip",
+    "sha256": "bed282bc438de2ad4ac6703360ea3dbb02546d08efc86dd398dc3ed0595099e9"
+  },
+  "shore": {
+    "id": "tbklac1n",
+    "name": "Icelandic Sand With Pebbles",
+    "listing": "https://www.fab.com/listings/aeec45e8-2c2d-42f9-8d0f-bd1a051ce2f8",
+    "archive": "icelandic_sand_with_pebbles_tbklac1n_2k.zip",
+    "sha256": "e5e19d9ffd0972700ae4c78a8979019da47ae046de97d1390af27447a522e87f"
+  },
+  "turf": {
+    "id": "vebkaeys",
+    "name": "Mossy Grass",
+    "listing": "https://www.fab.com/listings/64575651-a81e-4c59-ae38-3ad9c75f737e",
+    "archive": "mossy_grass_vebkaeys_2k.zip",
+    "sha256": "d18cd95b950e7fdca74dfbf7488a3c6b983ed2589401240e1e4f26c421bd23b4"
+  },
+  "snow": {
+    "id": "seylmwd",
+    "name": "Fresh Snow",
+    "listing": "https://www.fab.com/listings/b863b084-b253-4bb6-8acd-8b703d04aba7",
+    "archive": "fresh_snow_seylmwd_2k.zip",
+    "sha256": "18e63afa79c370c95edabea5e7d1c531876b32801e3e980bde4a609d67be858f"
+  },
+  "shard": {
+    "id": "yh2mfan",
+    "name": "Tundra Icelandic Rock Boulder Volcanic Small 48",
+    "listing": "https://www.fab.com/listings/f3e3a4a2-0f1e-45b3-b89b-b182b913cb4c",
+    "archive": "tundra_icelandic_rock_boulder_volcanic_small_48_yh2mfan_low.zip",
+    "sha256": "e77f527c97785ab237acabf33dcb861f7ddea6e9e15395a4676e8df9d606b7e3"
+  },
+  "cinder": {
+    "id": "yh3mbhy",
+    "name": "Tundra Icelandic Rock Boulder Volcanic Small 03",
+    "listing": "https://www.fab.com/listings/7ae7d442-4324-4ee0-8c86-1b377ef9d18c",
+    "archive": "tundra_icelandic_rock_boulder_volcanic_small_03_yh3mbhy_low.zip",
+    "sha256": "b6f884338716692ddee1677cca1439a2448dcd99cf7715ff8115e3d2ebd3b460"
+  },
+  "basalt": {
+    "id": "yh4icfm",
+    "name": "Tundra Icelandic Rock Boulder Volcanic Large 04",
+    "listing": "https://www.fab.com/listings/562115f3-ed92-46cf-83b1-fec8d0364ac1",
+    "archive": "tundra_icelandic_rock_boulder_volcanic_large_04_yh4icfm_mid.zip",
+    "sha256": "1e63bde37cf3a778eabceae57e15d2e05ebc498507ade0e61c6d5c81db5efe13"
+  },
+  "nordic": {
+    "id": "zcolfjn",
+    "name": "Forest Nordic Rock Boulder Stone Large 04",
+    "listing": "https://www.fab.com/listings/c76c9cd4-fa14-4b48-85c3-d62336b4337a",
+    "archive": "forest_nordic_rock_boulder_stone_large_04_zcolfjn_low.zip",
+    "sha256": "f12e5f498a9ffec4e29931e7f95a062de99973629c5d707c7eee429d7f768a28"
+  },
+  "ledge": {
+    "id": "yibkeej",
+    "name": "Tundra Icelandic Rock Cliff Volcanic Small 02",
+    "listing": "https://www.fab.com/listings/8e1530d1-b337-476f-996d-eafd83250050",
+    "archive": "tundra_icelandic_rock_cliff_volcanic_small_02_yibkeej_high.zip",
+    "sha256": "52a0e3d618464a5ec8ce2ac4901a856dc224e4dbb9074ed48b9ece2e13d06103"
+  },
+  "crag": {
+    "id": "siErE",
+    "name": "Huge Icelandic Lava Cliff",
+    "listing": "https://www.fab.com/listings/dd3a3428-2a8e-4a1b-8019-ee64770e3050",
+    "archive": "huge_icelandic_lava_cliff_siere_high.zip",
+    "sha256": "a25ea055c07aeb92e10612d0980f8285d9ad8c825b387ef5e3d88c6015ad560e"
+  }
+}

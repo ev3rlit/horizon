@@ -73,6 +73,7 @@ await browserTest(async (browser, url) => {
       const partial = await measure(true)
       const full = await measure(false)
       samples.push({ key, partial, full })
+      return { image: full.image, textures: full.textures, geometries: full.geometries }
     }
     const city = JSON.parse(catalog['01-boreal.json'])
     await engine.load(JSON.stringify(city))
@@ -89,8 +90,23 @@ await browserTest(async (browser, url) => {
     }
     city.terrain.relief += 200
     await trial(city, 'terrain')
+    // The next seed leaves no supported ledges in Boreal. Return in
+    // the same stage so any released cliff charts must upload again.
+    const signature = async () => {
+      const image = await hash()
+      const { textures, geometries } = renderer.stats
+      return { image, textures, geometries }
+    }
+    const active = await signature()
+    const stage = prepared
+    await engine.load(JSON.stringify({ ...city, seed: city.seed + 1 }), true)
+    const empty = await signature()
+    await engine.load(JSON.stringify(city), true)
+    const restored = await signature()
+    const stages = prepared - stage
     city.seed += 1
-    await trial(city, 'noise,sections,terrain')
+    const rebuilt = await trial(city, 'noise,sections,terrain')
+    const shelves = { active, empty, restored, stages, rebuilt }
     city.render.exposure = 1.1
     await trial(city, '')
     const valley = JSON.parse(catalog['00-rime.json'])
@@ -172,6 +188,7 @@ await browserTest(async (browser, url) => {
     return {
       device: renderer.device,
       samples,
+      shelves,
       picks,
       failure,
       kept,
@@ -203,6 +220,10 @@ await browserTest(async (browser, url) => {
     assert.equal(partial.geometries, full.geometries)
     assert.equal(partial.image, full.image, 'Partial update drift: ' + key)
   }
+  assert.equal(result.shelves.stages, 0)
+  assert.notEqual(result.shelves.empty.image, result.shelves.active.image)
+  assert.deepEqual(result.shelves.restored, result.shelves.active)
+  assert.deepEqual(result.shelves.empty, result.shelves.rebuilt)
   assert.ok(result.terrainKept)
   assert.ok(result.picks.length)
   assert.ok(result.failure?.includes('path') && result.kept)

@@ -1,10 +1,10 @@
-import { readFile, writeFile, copyFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { json, sha } from '../sequence/store.mjs'
 import { measureRGB } from '../../tests/pixels.mjs'
-import { base, root, modes } from './plan.mjs'
+import { base, root, modes, highlands } from './plan.mjs'
 
 const data = JSON.parse(await readFile(join(root, 'captures.json'), 'utf8'))
 assert.equal(data.base, base)
@@ -63,7 +63,7 @@ for (const row of records) {
     image.delta = { mean: round(mean, 3), p99, max }
     if (['before', 'live', 'path'].includes(k)) image.distribution = distribution(bytes)
   }
-  const { mean, p99, max } = measureRGB(await read('legacy'), await read('relit'))
+  const { mean, p99, max } = measureRGB(await read(highlands ? 'before' : 'legacy'), await read('relit'))
   row.lightDelta = { mean: round(mean, 3), p99, max }
   console.log(
     row.key,
@@ -81,13 +81,58 @@ if (process.env.REEL) {
   const bytes = await readFile(join(process.env.REEL, 'film.mp4'))
   const hash = sha(bytes)
   assert.equal(hash, report.mp4.sha256, '영상 파일이 보고서와 다릅니다.')
-  await writeFile(join(root, 'film.mp4'), bytes)
   movie = { frames: report.frames, sha256: hash }
+  if (highlands) {
+    const { cameraAt, fps } = await import('astra-engine/core')
+    assert.equal(report.hashes.length, report.frames)
+    assert.equal(new Set(report.hashes).size, report.frames)
+    assert.equal(Number(report.mp4.stream.nb_read_frames), report.frames)
+    assert.equal(report.mp4.stream.avg_frame_rate, fps + '/1')
+    movie.takes = {}
+    await mkdir(join(root, 'shots'), { recursive: true })
+    let at = 0
+    for (const { id, doc, start, count } of report.sequence) {
+      const row = data.records.find((r) => r.key === id)
+      assert.ok(row && !Object.hasOwn(movie.takes, id), id)
+      assert.equal(start, at)
+      at += count
+      const source = await readFile(join('worlds', row.file + '.json'))
+      assert.equal(sha(source), row.worldSHA256)
+      const world = JSON.parse(source)
+      const raw = await readFile(join(process.env.REEL, id + '.json'))
+      assert.equal(sha(raw), doc)
+      const take = JSON.parse(raw)
+      // The editable take changes only the camera and the preview scale.
+      delete world.bookmarks
+      world.render.resolution = 1
+      world.camera = take.camera
+      assert.deepEqual(take, world)
+      assert.equal(take.camera.at(-1).at * fps, count)
+      const mid = cameraAt(take.camera, count / (2 * fps))
+      for (const key of ['eye', 'target', 'fov']) assert.deepEqual(mid[key], row.shot[key], id)
+      const file = 'shots/' + id + '.json'
+      await writeFile(join(root, file), raw)
+      movie.takes[id] = { start: start / fps, duration: count / fps, file, sha256: doc }
+    }
+    assert.equal(at, report.frames)
+  }
+  await writeFile(join(root, 'film.mp4'), bytes)
 }
-const review = { ...data, modes, movie }
+const review = { ...data, modes, movie, highlands }
 await writeFile(join(root, 'measurements.json'), json(review))
 const script = JSON.stringify(review).replaceAll('<', '\\u003c')
 await writeFile(join(root, 'data.js'), 'window.series=' + script + '\n')
-for (const name of ['index.html', 'review.css', 'review.js'])
+for (const name of ['review.css', 'review.js'])
   await copyFile(new URL(name, import.meta.url), join(root, name))
+let page = await readFile(new URL('index.html', import.meta.url), 'utf8')
+if (highlands)
+  page = page
+    .replaceAll('사막의 빛', '산맥의 표면')
+    .replace('<body>', '<body class="highlands">')
+    .replace(
+      /<!-- control-method -->[\s\S]*?<!-- \/control-method -->/,
+      `<p>변경 전은 ${base.slice(0, 7)} 버전에서 같은 카메라와 노출로 촬영했습니다. 현재 버전의 스캔을 껐을 때와 PNG 해시도 일치합니다. ‘태양 반대편’에서는 방위각만 180° 바꿨습니다.</p>
+     <p><strong>조명만 적용</strong>은 기존 지형에 새 조명을 씁니다. <strong>기본 지표와 바위</strong>는 지표와 원래의 바위 배치에 스캔을 입힙니다. <strong>실시간</strong>은 노두와 그 아래 낙석, 발치 자갈을 더합니다.</p>`,
+    )
+await writeFile(join(root, 'index.html'), page)
 console.log(join(root, 'index.html'))

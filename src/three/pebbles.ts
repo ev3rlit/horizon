@@ -5,7 +5,7 @@ import type { World } from '../engine/world'
 import { surfaceAt, type Boulder } from '../engine/rocks'
 import { smooth } from '../engine/time'
 import { rockLayer } from './contact'
-import { hasScans, scanShape } from './scan-pack'
+import { hasScans, scanShape, availableScans } from './scan-pack'
 import { basaltGeometry } from './rocks'
 import { stoneTier } from './stone-detail'
 
@@ -17,12 +17,12 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
   if (!field) return
   const src = field.values
   const capacity = src.length / coverStride
-  const scanned = hasScans(world)
+  const scanned = hasScans(world) ? availableScans(world) : undefined
   // Split the two measured 12 cm stones by a stable property of each
   // sample. All three reductions of one stone share the same chart.
   const tiers = [0, 2, world.render.rockDetail === 'compact' ? 3 : 4]
   const meshes = Array.from({ length: scanned ? 6 : 1 }, (_, id) => {
-    const shape = scanned ? scanShape(id % 2, tiers[id >> 1]) : basaltGeometry(0, true, true)
+    const shape = scanned ? scanShape(id % 2, tiers[id >> 1], scanned) : basaltGeometry(0, true, true)
     const mesh = new T.InstancedMesh(shape, material, capacity)
     mesh.layers.set(rockLayer)
     mesh.visible = false
@@ -59,7 +59,7 @@ export function pebbleWindow(world: World, terrain: Ground, material: T.Material
   return {
     meshes,
     field,
-    density: world.terrain.elevation!.piedmont!.pebbles,
+    density: world.terrain.elevation?.piedmont?.pebbles ?? world.terrain.ledges?.pebbles,
     update(position: T.Vector3, origin: T.Vector3, focal: number) {
       if (eye.equals(position) && projection === focal) return false
       projection = focal

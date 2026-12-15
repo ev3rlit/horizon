@@ -1,6 +1,7 @@
 import type { World } from './world.js'
 import type { Ground } from './adaptive.js'
 import { type Boulder, seat, surfaceAt, substrateAt } from './rocks.js'
+import { trailField } from './trail.js'
 import { hash } from './terrain.js'
 import { clamp, smooth } from './time.js'
 
@@ -21,6 +22,7 @@ export interface Scarp {
 // The author sets a search area. The survey supplies aspect, exposure and
 // bedding. A playa, a plain or a ridge without uphill support yields none.
 export function scarpSites(world: World, terrain: Ground) {
+  if (world.terrain.ledges) return outcrops(world, terrain, world.terrain.ledges)
   const placed: Scarp[] = []
   const fields = world.terrain.elevation?.piedmont?.scarps ?? []
   const y = (x: number, z: number) => surfaceAt(terrain, x, z)
@@ -102,6 +104,7 @@ export function scarpPoint(
   h: number,
   v: number,
   bed: (x: number, z: number) => number,
+  rim?: number,
 ) {
   const scale = s.span / 130
   const lateral = u * scale,
@@ -113,7 +116,7 @@ export function scarpPoint(
   // the other into the apron instead of repeating the full rectangular cut.
   const loss = s.erosion * s.span * smooth(0.16, 0.78, Math.abs(u / 130 - s.crest))
   const raw = s.level + (h - 71) * scale * s.height + lateral * s.dip - loss
-  const seam = smooth(4, 26, v) * smooth(2, 23, h)
+  const seam = rim === undefined ? smooth(4, 26, v) * smooth(2, 23, h) : smooth(0, 255, rim)
   const maximum = floor + s.span * (0.53 * seam - 0.058)
   return { x, y: Math.min(raw, maximum), z, floor }
 }
@@ -122,9 +125,12 @@ export function scarpPoint(
 // by size. Reuse the terrain support plane used by authored boulder fields.
 export function talusFan(world: World, terrain: Ground, sites: Scarp[]) {
   const debris: Boulder[] = []
+  const ledges = !!world.terrain.ledges
+  const track = world.terrain.elevation?.trail
+  const trail = ledges && track ? trailField(track) : undefined
   for (const s of sites) {
     const salt = world.seed ^ Math.imul(Math.floor(s.x * 10), 16777619) ^ Math.floor(s.z * 10)
-    for (let i = 0; i < 214; i++) {
+    for (let i = 0; i < (ledges ? 68 : 214); i++) {
       const rand = (lane: number) => hash(i, lane, salt)
       const j = Math.floor(i / 24)
       const channel = hash(j, 63, salt) - 0.5
@@ -138,6 +144,8 @@ export function talusFan(world: World, terrain: Ground, sites: Scarp[]) {
       if (y > s.level || Math.abs(across) > 0.64) continue
       const width =
         s.span * (0.0029 + rand(2) ** 4.6 * (0.037 + 0.084 * hash(j, 62, salt)) * (1.03 - path * 1.32))
+      if (ledges && (width < 0.052 || y <= (world.water?.level ?? -Infinity))) continue
+      if (trail && trail.distance(x, z, trail.width + width) < trail.width + width) continue
       const height = width * (0.42 + rand(5) * 0.67)
       const { support, sink } = seat(terrain, x, z, y, width, height)
       debris.push({
@@ -151,4 +159,114 @@ export function talusFan(world: World, terrain: Ground, sites: Scarp[]) {
     }
   }
   return debris
+}
+
+// The Icelandic scans have very different aspect ratios. The low lava
+// shelf can emerge through a gently sloping bank. The cut vertical face
+// needs a supporting hillside. A camera never influences this survey.
+function outcrops(world: World, terrain: Ground, request: NonNullable<World['terrain']['ledges']>) {
+  const vertical = request.face !== 'crag'
+  const bed = (x: number, z: number) => surfaceAt(terrain, x, z)
+  const path = world.terrain.elevation?.trail
+  const trail = path && trailField(path)
+  const sea = world.water?.level ?? -Infinity
+  const placed: Scarp[] = []
+  for (const {
+    center: [cx, cz],
+    radius,
+    span,
+    count,
+  } of request.fields) {
+    const salt = world.seed ^ Math.imul(Math.floor(cx * 10), 31337) ^ Math.floor(cz * 10)
+    const candidates: { seat: Scarp; score: number }[] = []
+    for (let i = 0; i < 144; i++) {
+      const u = (lane: number) => hash(i, lane, salt)
+      const a = u(0) * 2 * Math.PI,
+        r = Math.sqrt(u(1)) * radius
+      const x = cx + Math.sin(a) * r,
+        z = cz + Math.cos(a) * r
+      const width = span * (0.63 + u(2) * 0.37)
+      if (Math.max(Math.abs(x), Math.abs(z)) + width >= 16000) continue
+      const reach = width * 0.59 + (trail?.width ?? 0)
+      if (trail && trail.distance(x, z, reach) < reach) continue
+      const y = bed(x, z)
+      if (y < sea + 0.025 * width) continue
+      const probe = width * 0.222
+      const dx = bed(x - probe, z) - bed(x + probe, z),
+        dz = bed(x, z - probe) - bed(x, z + probe)
+      const grade = Math.hypot(dx, dz) / (2 * probe)
+      if (grade < (vertical ? 0.145 : 0.039) || grade > (vertical ? 1.26 : 0.84)) continue
+      const aspect = Math.atan2(dx, dz) + (u(3) - 0.5) * 0.46
+      const nx = Math.sin(aspect),
+        nz = Math.cos(aspect)
+      const rise = (bed(x - nx * probe, z - nz * probe) - y) / probe
+      if (rise < (vertical ? 0.103 : 0.026)) continue
+      const l = bed(x - nz * probe, z + nx * probe),
+        h = bed(x + nz * probe, z - nx * probe)
+      const cross = (h - l) / (2 * probe)
+      const convexity = (2 * y - h - l) / probe
+      if (Math.abs(cross) > 0.44 || convexity < -0.5) continue
+      const level =
+        y +
+        width *
+          (vertical
+            ? clamp(rise * 0.27 + 0.085 + u(4) * 0.095, 0.14, 0.335)
+            : clamp(rise * 0.108 + 0.044 + u(4) * 0.042, 0.047, 0.132))
+      const seat = {
+        x,
+        z,
+        nx,
+        nz,
+        span: width,
+        level,
+        dip: clamp(cross * 0.77, -0.26, 0.26),
+        depth: 0.86 + 0.32 * u(5),
+        height: 0.89 + 0.28 * u(6),
+        crest: u(7) - 0.5,
+        erosion: (vertical ? 0.085 : 0.032) * (0.44 + u(8)),
+      }
+      const score =
+        0.37 * Math.min(grade, 0.55) +
+        0.32 * clamp(convexity, -0.4, 0.52) +
+        0.21 * u(9) -
+        (0.24 * r) / radius
+      candidates.push({ seat, score })
+    }
+    candidates.sort((a, b) => b.score - a.score)
+    let remaining = count
+    for (const { seat } of candidates) {
+      if (placed.some((s) => Math.hypot(seat.x - s.x, seat.z - s.z) < (seat.span + s.span) * 0.49))
+        continue
+      placed.push(seat)
+      if (--remaining === 0) break
+    }
+  }
+  return placed
+}
+
+// Map metres from either Icelandic FBX to the sandstone chart used by
+// scarpPoint and cliffTop. This is a positive uniform scale + translation.
+// Both the draw mesh and the picking oracle see the same orientation,
+// open-boundary weights and heights, including on an overhang.
+export function scarpChart(metres: Float32Array) {
+  let left = Infinity,
+    right = -Infinity,
+    top = -Infinity,
+    back = Infinity,
+    front = -Infinity
+  for (let i = 0; i < metres.length; i += 3) {
+    left = Math.min(left, metres[i])
+    right = Math.max(right, metres[i])
+    top = Math.max(top, metres[i + 1])
+    back = Math.min(back, metres[i + 2])
+    front = Math.max(front, metres[i + 2])
+  }
+  const scale = 130 / (right - left)
+  const p = new Float32Array(metres.length)
+  for (let i = 0; i < metres.length; i += 3) {
+    p[i] = (metres[i] - (left + right) / 2) * scale
+    p[i + 1] = (metres[i + 1] - top) * scale + 71
+    p[i + 2] = (metres[i + 2] - (back + front) / 2) * scale + 62
+  }
+  return p
 }

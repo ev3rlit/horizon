@@ -6,17 +6,23 @@ import { resolve, join } from 'node:path'
 import { desktop, shortcut } from './desktop.mjs'
 import { measureRGB, compare } from './pixels.mjs'
 
+const highlands = process.argv.includes('--highlands')
 const gl = process.env.GL === '1'
 const scanned = process.env.NO_SCANS !== '1'
-const out = resolve(process.env.OUT ?? 'artifacts/lighting-studio' + (gl ? '-gl' : ''))
+const out = resolve(
+  process.env.OUT ??
+    (highlands ? 'artifacts/highland-studio' : 'artifacts/lighting-studio') + (gl ? '-gl' : ''),
+)
 await mkdir(out, { recursive: true })
-const file = '09-black-mountains.json'
+const file = highlands ? '06-skye.json' : '09-black-mountains.json'
 const initial = JSON.parse(await readFile('worlds/' + file, 'utf8'))
 const stats = { gl, scanned }
+const power = initial.environment.lighting ?? { direct: 1, sky: 1, bounce: 1 }
+const savedFile = join(out, 'ledge.json')
 await desktop(
   [
     '--world=' + file,
-    '--bookmark=' + (scanned ? 'scarp' : 'screeField'),
+    '--bookmark=' + (highlands ? 'outcrop' : scanned ? 'scarp' : 'screeField'),
     '--gate',
     ...(gl ? ['--webgl'] : []),
   ],
@@ -53,23 +59,56 @@ await desktop(
     if (!(await button('속성 닫기').isVisible())) await key('i')
     await button('환경').click()
     const original = await png('initial')
-    for (const [name, id] of [
-      ['직사광', 'direct'],
-      ['하늘광', 'sky'],
-      ['지면 반사광', 'bounce'],
-    ]) {
-      const slider = label(name)
-      assert.equal(Number(await slider.inputValue()), initial.environment.lighting[id])
-      await slider.fill('0')
-      const measured = measureRGB(original, await png(id + '-off'))
-      assert.ok(measured.mean > 0.1 && measured.max > 5, name + ' ' + JSON.stringify(measured))
-      stats[id] = +measured.mean.toFixed(3)
-      const saved = await save(id + '-off')
-      assert.deepEqual(saved.environment.lighting, { ...initial.environment.lighting, [id]: 0 })
-      await undo()
-      compare(original, await png(id + '-restored'))
-    }
+    if (!highlands || scanned)
+      for (const [name, id] of [
+        ['직사광', 'direct'],
+        ['하늘광', 'sky'],
+        ['지면 반사광', 'bounce'],
+      ]) {
+        const slider = label(name)
+        assert.equal(Number(await slider.inputValue()), power[id])
+        await slider.fill('0')
+        const measured = measureRGB(original, await png(id + '-off'))
+        assert.ok(measured.mean > 0.1 && measured.max > 5, name + ' ' + JSON.stringify(measured))
+        stats[id] = +measured.mean.toFixed(3)
+        const saved = await save(id + '-off')
+        assert.deepEqual(saved.environment.lighting, { ...power, [id]: 0 })
+        await undo()
+        compare(original, await png(id + '-restored'))
+      }
     console.log('Sun, dome, bounce, PNG, world save and undo', stats)
+    if (highlands && scanned) {
+      await page.getByText('암벽과 자갈 · 화산암 절벽', { exact: true }).click()
+      const density = label('근경 자갈 밀도')
+      const width = label('암벽 폭 상한 1')
+      const config = initial.terrain.ledges
+      assert.equal(Number(await density.inputValue()), config.pebbles)
+      assert.equal(Number(await width.inputValue()), config.fields[0].span)
+      await density.fill('0')
+      await ready()
+      const noPebbles = await save('no-pebbles')
+      assert.equal(noPebbles.terrain.ledges.pebbles, 0)
+      const gravel = measureRGB(original, await png('no-pebbles'))
+      assert.ok(gravel.max > 8 && gravel.mean > 0, JSON.stringify(gravel))
+      stats.gravel = gravel.mean
+      await undo()
+      compare(original, await png('pebbles-restored'))
+      await width.fill('7')
+      await width.press('Enter')
+      await ready()
+      const saved = await save('ledge')
+      assert.equal(saved.terrain.ledges.fields[0].span, 7)
+      assert.deepEqual(saved.camera, initial.camera)
+      assert.deepEqual(saved.bookmarks, initial.bookmarks)
+      assert.equal(saved.terrain.ledges.pebbles, config.pebbles)
+      const ledge = measureRGB(original, await png('ledge'))
+      assert.ok(ledge.mean > 0.2 && ledge.max > 24, JSON.stringify(ledge))
+      stats.ledge = ledge.mean
+      await width.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: join(out, 'highlands.png') })
+      await undo()
+      compare(original, await png('ledge-restored'))
+    }
     await page.getByText('렌더 패스', { exact: true }).click()
     if (scanned) {
       const toggle = label('Quixel Megascans')
@@ -129,3 +168,32 @@ await desktop(
     console.log('Scan toggle, restore, trace UI and renderer isolation', stats)
   },
 )
+if (highlands && scanned) {
+  // Open the document in a fresh process. A preview with unsaved
+  // geometry or a stale mesh cache cannot pass this round trip.
+  await desktop(
+    ['--open=' + savedFile, '--bookmark=outcrop', '--gate', ...(gl ? ['--webgl'] : [])],
+    async ({ page, size, capture }) => {
+      await size(1440, 920)
+      await page
+        .getByRole('button', { name: '월드 선택', exact: true })
+        .filter({ hasText: initial.name })
+        .waitFor()
+      await page.locator('.loading').waitFor({ state: 'hidden' })
+      assert.equal(await page.getByRole('alert').count(), 0)
+      // The Inspector reduces the size of the viewport. Match its state
+      // to the frame exported immediately after editing the field.
+      if (!(await page.getByRole('button', { name: '속성 닫기', exact: true }).isVisible())) {
+        await page.locator('#surface > canvas').focus()
+        await page.keyboard.press('i')
+      }
+      const expected = await readFile(join(out, 'ledge.png'))
+      await page.waitForFunction(
+        (width) => document.querySelector('#surface > canvas')?.width === width,
+        expected.readUInt32BE(16),
+      )
+      compare(expected, await capture(join(out, 'reopened.png')))
+      console.log('Saved ledge geometry reproduced after restart')
+    },
+  )
+}

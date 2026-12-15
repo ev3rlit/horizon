@@ -47,12 +47,28 @@ function choose(i) {
   const local = records.filter((r) => r.place === current.place)
   q('location').textContent = current.place
   q('title').textContent = current.shot.label
-  document.title = current.shot.label + ' · 사막의 빛'
+  const take = movie?.takes?.[current.key]
+  q('take').hidden = !take
+  document.querySelector('summary').textContent = take ? '촬영 경로와 측정값' : '촬영 조건과 측정값'
+  if (take) {
+    q('segment').textContent = '이 장면 재생 · ' + take.duration + '초'
+    q('segment').href = 'film.mp4#t=' + take.start + ',' + (take.start + take.duration)
+    q('camera').href = take.file
+  }
+  document.title = current.shot.label + ' · ' + document.querySelector('.lab').textContent
   q('count').textContent = n(index + 1) + ' / ' + n(records.length)
-  q('note').textContent = labels[current.shot.id]
+  q('note').textContent = current.note ?? labels[current.shot.id]
   Array.from(q('places').children).forEach((b) =>
     b.setAttribute('aria-pressed', b.textContent === current.place),
   )
+  const nav = q('places')
+  const active = nav.querySelector('[aria-pressed=true]')
+  if (nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft +=
+      active.getBoundingClientRect().left -
+      nav.getBoundingClientRect().left -
+      (nav.clientWidth - active.offsetWidth) * 0.5
+  }
   q('strip').replaceChildren()
   for (const row of local) {
     const b = button('', () => choose(records.indexOf(row)))

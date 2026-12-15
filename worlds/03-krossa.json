@@ -4,6 +4,15 @@
   "seed": 3311,
   "terrain": {
     "profile": "tundra",
+    "ledges": {
+      "face": "crag",
+      "pebbles": 6,
+      "fields": [
+        { "center": [-33, 64], "radius": 2.5, "span": 8.6, "count": 1 },
+        { "center": [-9, 60], "radius": 9, "span": 12, "count": 1 },
+        { "center": [389, -660], "radius": 105, "span": 107, "count": 2 }
+      ]
+    },
     "elevation": {
       "id": "krossa",
       "sampling": "adaptive",
@@ -206,6 +215,24 @@
       "eye": [1011, 322, -260],
       "target": [3542, 142, -67],
       "fov": 48
+    },
+    {
+      "id": "outcrop",
+      "label": "강가의 이끼와 용암",
+      "eye": [-38.318, 4.146, 64.541],
+      "target": [27.892, -2.407, 11.237],
+      "fov": 42,
+      "frame": 0,
+      "reference": "lava-01"
+    },
+    {
+      "id": "strand",
+      "reference": "river-07",
+      "label": "물가의 젖은 현무암",
+      "eye": [-30.744, 1.411, 27.16],
+      "target": [-29.665, 0.835, 25.719],
+      "fov": 48,
+      "frame": 0
     }
   ]
 }

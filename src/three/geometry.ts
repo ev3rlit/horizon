@@ -2,11 +2,12 @@ import { plumeRadius } from '../engine/sand'
 import { plumeMesh, plumeFadeEnd } from './sand-plumes'
 import { rangeLayer, boulderLayer, apronLayer } from './contact'
 import { pebbleWindow } from './pebbles'
-import { stoneDetail } from './stone-detail'
+import { stoneDetail, volcanicBases, volcanicShape } from './stone-detail'
 import { buildScarps } from './scarps'
+import { seat, surfaceAt, type Boulder } from '../engine/rocks'
 import { scarpSites, talusFan } from '../engine/scarps'
 import { grassWindow } from './cover'
-import { hasScans, scanShape } from './scan-pack'
+import { availableScans, hasScans, scanRegion, scanShape } from './scan-pack'
 import { partition } from './partition'
 import { stems, leafBatch, type LeafBatch } from './foliage'
 import { projectionScale } from '../engine/policy'
@@ -32,8 +33,27 @@ type Parts = {
   structures: T.InstancedMesh[]
 }
 
-// One shared cube and a small set of eroded stones and grasses. Replacing instance buffers must
-// not dispose these base meshes, their material graphs or the other batches.
+// Legacy fields describe the pivot of a round stone. The scanned
+// shell is offset towards the base. Fit it to its support patch without
+// moving a generator, changing its ID, or modifying the source world.
+function settled(stones: Boulder[], terrain: Geometry['terrain']) {
+  return stones.map((s): Boulder => {
+    if (s.support || s.scale[0] < 0.32) return s
+    const [x, y, z] = s.center,
+      [width, height] = s.scale
+    const floor = surfaceAt(terrain, x, z)
+    const { support, sink } = seat(terrain, x, z, floor, width, height)
+    return {
+      ...s,
+      support,
+      center: [x, Math.min(y, floor - height * 0.063) - sink, z],
+      tilt: s.tilt * 0.45,
+    }
+  })
+}
+
+// Instance batches can share stone shapes, grass, the cube and materials.
+// Keep the CPU data even when an edit retires the last GPU instance.
 export function geometry(
   scene: T.Scene,
   world: World,
@@ -70,17 +90,19 @@ export function geometry(
       locate(mesh, centers.get(mesh)!)
   }
   const cube = new T.BoxGeometry()
-  const stoneLimit = !!world.terrain.elevation ? 384 : 32000
+  const scanned = hasScans(world) ? availableScans(world) : undefined
+  const volcanic = scanned && scanRegion(world) === 'highlands'
+  const stoneLimit = world.terrain.elevation || volcanic ? 384 : 32000
   const grassLimit = 1536
-  const scanned = hasScans(world)
   const rocks =
-    !world.rocks?.length && !(scanned && world.terrain.elevation?.piedmont?.scarps?.length)
+    !world.rocks?.length &&
+    !(scanned && (world.terrain.ledges || world.terrain.elevation?.piedmont?.scarps?.length))
       ? []
       : scanned
-        ? Array.from({ length: 8 }, (_, i) => {
-            const layer = Math.floor(i / 2)
+        ? Array.from({ length: volcanic ? volcanicBases.length : 8 }, (_, i) => {
+            const layer = volcanic ? volcanicBases[i].level : Math.floor(i / 2)
             const tier = Math.max(0, layer - (world.render.rockDetail === 'compact' ? 1 : 0))
-            return scanShape((i % 2) + (i < 2 ? 0 : 2), tier)
+            return scanShape(volcanic ? i : (i % 2) + (i < 2 ? 0 : 2), tier, scanned)
           })
         : !!world.terrain.elevation
           ? Array.from({ length: 6 }, (_, i) =>
@@ -169,13 +191,15 @@ export function geometry(
     for (const stone of data) {
       const width = stone.scale[0]
       const band = width < 0.65 ? 0 : width < 1.65 ? 2 : width < 4.3 ? 4 : 6
-      const variant = scanned
-        ? band + ((stone.yaw * (4 / Math.PI)) % 2 >= 1 ? 1 : 0)
-        : rocks.length === 1 || width < 0.76
-          ? 0
-          : width < 2.4
-            ? 1 + Math.floor(stone.yaw / Math.PI)
-            : 3 + Math.floor(stone.yaw * (1.5 / Math.PI))
+      const variant = volcanic
+        ? volcanicShape(stone)
+        : scanned
+          ? band + ((stone.yaw * (4 / Math.PI)) % 2 >= 1 ? 1 : 0)
+          : rocks.length === 1 || width < 0.76
+            ? 0
+            : width < 2.4
+              ? 1 + Math.floor(stone.yaw / Math.PI)
+              : 3 + Math.floor(stone.yaw * (1.5 / Math.PI))
       groups[variant].push(stone)
     }
     function clusters(rows: Geometry['rocks']) {
@@ -196,8 +220,19 @@ export function geometry(
     }
     return groups.flatMap((rows, i) =>
       clusters(rows).map((group) => {
-        const mesh = rockBatch(group, finishes.stone!, rocks[i], scanned && i >= 2 ? 0.76 : 1)
-        if (world.terrain.elevation?.piedmont) mesh.layers.enable(boulderLayer)
+        const mesh = rockBatch(
+          group,
+          finishes.stone!,
+          rocks[i],
+          volcanic
+            ? volcanicBases[i].height
+            : scanned && i >= 2
+              ? world.terrain.ledges && i % 2 === 1
+                ? 0.65
+                : 0.76
+              : 1,
+        )
+        if (world.terrain.elevation?.piedmont || world.terrain.ledges) mesh.layers.enable(boulderLayer)
         if (scanned) mesh.layers.enable(apronLayer)
         return batch(mesh, group)
       }),
@@ -231,26 +266,46 @@ export function geometry(
     if (parts.pebbles !== keep?.pebbles) parts.pebbles?.dispose()
     if (parts.cover !== keep?.cover) parts.cover?.dispose()
     if (parts.plumes !== keep?.plumes) parts.plumes?.geometry.dispose()
-    if (parts.scarps !== keep?.scarps) for (const mesh of parts.scarps) mesh.geometry.dispose()
+    if (parts.scarps !== keep?.scarps) {
+      for (const mesh of parts.scarps) mesh.geometry.dispose()
+      // Some seeds have no suitable slope at all. Release the GPU
+      // allocations on commit or rollback, keeping the decoded maps
+      // for a later edit. The entire stage owns final disposal.
+      if (keep && parts.scarps.length && !keep.scarps.length) materials.releaseCliffMaps?.()
+    }
     if (parts.land !== keep?.land) parts.land.geometry.dispose()
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
-    if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
+    if (parts.rocks !== keep?.rocks) {
+      for (const batch of parts.rocks) batch.dispose()
+      if (keep && scanned) {
+        const used = new Set(keep.rocks.map((batch) => batch.geometry))
+        const retired = new Set(parts.rocks.map((batch) => batch.geometry))
+        for (const shape of retired) if (!used.has(shape)) shape.dispose()
+      }
+    }
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
   }
   let current: Parts | undefined
   let data: Geometry | undefined
   function install(next: Geometry, document: World = world) {
     const before = current
-    const sites = JSON.stringify(document.terrain.elevation?.piedmont?.scarps ?? [])
+    const config = document.terrain.ledges
+    const density =
+      document.terrain.elevation?.piedmont?.pebbles ?? (scanned ? config?.pebbles : undefined)
+    const sites = JSON.stringify(
+      config
+        ? [config.fields, document.water?.level]
+        : (document.terrain.elevation?.piedmont?.scarps ?? []),
+    )
     const reuse = before && next.terrain === data?.terrain && sites === before.sites
     const anchors = finishes.cliff && !reuse ? scarpSites(document, next.terrain) : []
     const debris = reuse ? before.debris : talusFan(document, next.terrain, anchors)
+    function place() {
+      const rows = config && scanned ? settled(next.rocks, next.terrain) : next.rocks
+      return debris.length ? rows.concat(debris) : rows
+    }
     const placements =
-      before && next.rocks === data?.rocks && before.debris === debris
-        ? before.placements
-        : debris.length
-          ? next.rocks.concat(debris)
-          : next.rocks
+      before && next.rocks === data?.rocks && before.debris === debris ? before.placements : place()
     const groups = before?.placements === placements ? before.rocks : stones(placements)
     const candidate = {
       debris,
@@ -259,7 +314,7 @@ export function geometry(
       scarps: reuse
         ? before.scarps
         : finishes.cliff
-          ? buildScarps(anchors, next.terrain, finishes.cliff, origin)
+          ? buildScarps(anchors, next.terrain, finishes.cliff, origin, document.terrain.ledges?.face)
           : [],
       plumes:
         before && next.terrain === data?.terrain
@@ -268,11 +323,9 @@ export function geometry(
             ? plumeMesh(next.terrain.crests, finishes.plumes)
             : undefined,
       pebbles:
-        !finishes.stone || !document.terrain.elevation?.piedmont?.pebbles
+        !finishes.stone || !density
           ? undefined
-          : before?.pebbles &&
-              next.terrain === data?.terrain &&
-              before.pebbles.density === document.terrain.elevation.piedmont.pebbles
+          : before?.pebbles && next.terrain === data?.terrain && before.pebbles.density === density
             ? before.pebbles
             : pebbleWindow(document, next.terrain, finishes.stone),
       cover: !finishes.cover
@@ -289,7 +342,7 @@ export function geometry(
         groups === before?.rocks
           ? before.detail
           : scanned && groups.length && finishes.stone
-            ? stoneDetail(groups, finishes.stone, world.render.rockDetail === 'compact')
+            ? stoneDetail(groups, finishes.stone, world.render.rockDetail === 'compact', scanned)
             : undefined,
       structures:
         before && next.sections === data?.sections ? before.structures : structures(next.sections),

@@ -21,6 +21,7 @@ export async function fingerprint() {
     'src/host',
     'assets/tundra',
     'assets/desert',
+    'assets/highlands',
     'assets/sky',
     'worlds/relief',
     'package-lock.json',

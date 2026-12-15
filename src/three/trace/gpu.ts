@@ -1,6 +1,6 @@
 import { Color, Vector3, type PerspectiveCamera } from 'three/webgpu'
-import { defaultLighting, smooth, type Frame } from '../../engine/time'
-import { skyRadiance, type SkyChart } from '../sky-light'
+import { smooth, type Frame } from '../../engine/time'
+import { skyRadiance, daylightPower, type SkyChart } from '../sky-light'
 import type { Tree } from './tree'
 import source from './transport.wgsl?raw'
 
@@ -42,7 +42,7 @@ function skyTable(frame: Frame, chart?: SkyChart) {
   const v = new Vector3(),
     rgb = new Vector3()
   const table = new Float32Array(128 * 64 * 4)
-  const power = frame.environment.lighting ?? defaultLighting
+  const power = daylightPower(frame)
   for (let j = 0; j < 64; j++) {
     const y = (j + 0.5) / 64
     const r = Math.sqrt(1 - y * y)
@@ -70,7 +70,7 @@ function parameters(camera: PerspectiveCamera, frame: Frame, options: TraceOptio
   array[11] = camera.near
   array.set(frame.sun, 12)
   array[15] = Math.tan((0.2665 * Math.PI) / 180)
-  const power = frame.environment.lighting ?? defaultLighting
+  const power = daylightPower(frame)
   const energy = (smooth(0.02, 0.45, frame.sun[1]) * 1.58 + 2.38) * power.direct
   new Color(frame.environment.sun).multiplyScalar(energy).toArray(array, 16)
   array[19] = power.bounce

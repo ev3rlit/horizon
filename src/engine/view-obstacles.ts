@@ -34,7 +34,13 @@ export function stoneTop(stones: readonly Boulder[]) {
 // vertices only along Y after this affine placement, so all outcrops
 // share one spatial index. Interpolate the transformed triangle heights,
 // never the raw scan height or a box enclosing an entire escarpment.
-export function cliffTop(terrain: Ground, sites: Scarp[], p: Float32Array, indices: Uint32Array) {
+export function cliffTop(
+  terrain: Ground,
+  sites: Scarp[],
+  p: Float32Array,
+  indices: Uint32Array,
+  rim?: Uint8Array,
+) {
   const cells = new Map<number, number[]>()
   const cell = (v: number) => Math.floor(v / 4)
   for (let i = 0; i < indices.length; i += 3) {
@@ -57,7 +63,7 @@ export function cliffTop(terrain: Ground, sites: Scarp[], p: Float32Array, indic
   const cached = sites.map(() => new Map<number, number>())
   function height(site: number, j: number) {
     const hits = cached[site]
-    if (!hits.has(j)) hits.set(j, scarpPoint(sites[site], p[j], p[j + 1], p[j + 2], bed).y)
+    if (!hits.has(j)) hits.set(j, scarpPoint(sites[site], p[j], p[j + 1], p[j + 2], bed, rim?.[j / 3]).y)
     return hits.get(j)!
   }
   return (x: number, z: number) => {

@@ -24,6 +24,7 @@ import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import { surfaces, plane, strata } from './terrain-maps'
 import { rangeGround, pathPaint } from './ranges'
+import { uplandSurface } from './uplands'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
@@ -294,6 +295,32 @@ export function tundra(
       const worn = smoothstep(0.56, 0.81, path.mask.add(fleck.r.sub(0.5).mul(0.27)))
       tint = mix(tint, palette.rock.mul(gravel.value.mul(2.74)).mul(contact), worn)
       grad = mix(grad, gravel.gradient.mul(1.5), worn)
+    }
+    if (outdoor) {
+      const upper = smoothstep(0.73, 0.986, n.y.add(patch.r.sub(0.5).mul(0.18)))
+      const loose = t.elevation?.dunes
+        ? smoothstep(2.8, 25, bank).oneMinus().mul(upper)
+        : smoothstep(0.78, 0.96, n.y)
+            .mul(smoothstep(0.17, 0.7, patch.g))
+            .max(stoneZone.oneMinus())
+      const growth = moss.mul(porous.oneMinus()).mul(path ? path.mask.oneMinus() : float(1))
+      return uplandSurface({
+        layers: scans,
+        daylight: outdoor,
+        p,
+        noise,
+        sun,
+        light: irradiance,
+        pigment: tint,
+        slope: grad,
+        fill: mix(palette.rock, palette.high, 0.26),
+        growth,
+        snow,
+        deposit: boulder ? float(0) : loose,
+        wet: world.water ? wet.mul(porous.mul(-0.88).add(1)) : wetness.mul(0.49),
+        contact,
+        skyView: sheltered.mul(-0.26).add(1),
+      })
     }
     const normal = normalize(n.add(grad.sub(n.mul(dot(grad, n)))))
     const bounce = sky.mul(0.45).add(panorama.mul(n.y.mul(0.34).add(0.5)))

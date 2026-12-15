@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { rename, rm } from 'node:fs/promises'
@@ -14,11 +14,42 @@ export function checkTools() {
     throw Error('libx264가 있는 FFmpeg가 필요합니다.')
   return version
 }
+// A multi-world reel can contain gigabytes of single-use PNGs. Pipe
+// each verified frame to the encoder with backpressure. File sequences
+// and live streams share the same colour transform and ffprobe checks.
+async function streamFrames(args, dir, produce) {
+  const child = spawn('ffmpeg', args, { cwd: dir, stdio: ['pipe', 'ignore', 'inherit'] })
+  let failure
+  const closed = new Promise((resolve) => {
+    child.on('error', (error) => {
+      failure = error
+    })
+    child.stdin.on('error', (error) => {
+      failure = error
+    })
+    child.once('close', resolve)
+  })
+  try {
+    await produce(async (bytes) => {
+      if (failure) throw failure
+      await new Promise((resolve, reject) =>
+        child.stdin.write(bytes, (error) => (error ? reject(error) : resolve())),
+      )
+    })
+    child.stdin.end()
+    const result = await closed
+    if (failure) throw failure
+    if (result !== 0) throw Error('FFmpeg 인코딩 실패 · ' + result)
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) child.kill()
+    await closed
+  }
+}
 export async function encode(
   dir,
   { width, height, fps, start, end, stride },
   version,
-  { pattern = 'frames/%06d.png', destination = join(dir, 'sequence.mp4'), proxy } = {},
+  { pattern = 'frames/%06d.png', destination = join(dir, 'sequence.mp4'), proxy, produce } = {},
 ) {
   const count = end - start
   if (stride !== 1 || width % 2 || height % 2)
@@ -36,44 +67,41 @@ export async function encode(
   const temp = 'sequence-' + randomUUID() + '.mp4'
   const path = join(dir, temp)
   try {
-    tool(
-      'ffmpeg',
-      [
-        '-loglevel',
-        'error',
-        '-xerror',
-        '-n',
-        '-framerate',
-        String(fps),
-        '-start_number',
-        String(start),
-        '-i',
-        pattern,
-        '-frames:v',
-        String(count),
-        '-an',
-        '-vf',
-        'scale=' +
-          scale +
-          'out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709',
-        '-colorspace',
-        'bt709',
-        '-color_trc',
-        'iec61966-2-1',
-        '-color_primaries',
-        'bt709',
-        '-c:v',
-        'libx264',
-        '-preset',
-        'medium',
-        '-crf',
-        ...(proxy ? ['20', '-g', String(fps)] : ['14']),
-        '-movflags',
-        '+faststart',
-        temp,
-      ],
-      dir,
-    )
+    const args = [
+      '-loglevel',
+      'error',
+      '-xerror',
+      '-n',
+      '-framerate',
+      String(fps),
+      ...(produce
+        ? ['-f', 'image2pipe', '-vcodec', 'png', '-i', 'pipe:0']
+        : ['-start_number', String(start), '-i', pattern]),
+      '-frames:v',
+      String(count),
+      '-an',
+      '-vf',
+      'scale=' +
+        scale +
+        'out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709',
+      '-colorspace',
+      'bt709',
+      '-color_trc',
+      'iec61966-2-1',
+      '-color_primaries',
+      'bt709',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'medium',
+      '-crf',
+      ...(proxy ? ['20', '-g', String(fps)] : ['14']),
+      '-movflags',
+      '+faststart',
+      temp,
+    ]
+    if (produce) await streamFrames(args, dir, produce)
+    else tool('ffmpeg', args, dir)
     const { streams } = JSON.parse(
       tool(
         'ffprobe',

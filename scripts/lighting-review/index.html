@@ -93,6 +93,10 @@
         <details>
           <summary>촬영 조건과 측정값</summary>
           <div class="facts" id="facts"></div>
+          <p id="take" hidden>
+            <a id="segment" href="film.mp4"></a> · <a id="camera" download>Studio 촬영 경로 저장</a>
+          </p>
+          <!-- control-method -->
           <p>
             변경 전은 bc8b40e 버전에서 현재 카메라를 그대로 사용한 화면입니다. 스캔을 끄면 기존 재질과
             메시가 나타나고 스캔 절벽과 그 아래의 낙석은 사라집니다. 반대편 화면은 태양의 방위각만 180°
@@ -103,6 +107,7 @@
             <strong>조명만 · 현재</strong>를 고르세요. 두 화면은 같은 태양과 하늘, 노출, 지형과 바위
             배치를 사용합니다. 스캔을 빼고 새 조명의 세 배율은 1로 맞췄습니다.
           </p>
+          <!-- /control-method -->
           <p>
             경로 추적은 불투명 지형과 바위에서 태양의 가시성과 두 번의 확산 반사를 계산합니다. 첫 표면의
             질감, 광택, 풀과 대기는 실시간 렌더러가 합성합니다. 평균 RGB 차이는 같은 위치에 있는 픽셀의

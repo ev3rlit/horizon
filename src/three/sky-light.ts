@@ -1,5 +1,12 @@
 import { Color, Vector3 } from 'three/webgpu'
-import { smooth, type Frame } from '../engine/time'
+import { smooth, defaultLighting, type Frame } from '../engine/time'
+
+// Use the same white point for both the integrated dome and the
+// secondary rays. The highland skies use a dimmer exposure at ground.
+export function daylightPower(frame: Frame) {
+  const e = frame.environment.lighting ?? defaultLighting
+  return frame.transport ? e : { direct: e.direct, sky: 1.36 * e.sky, bounce: 1.17 * e.bounce }
+}
 
 // Cosine-convolved upper hemisphere in the first nine real spherical
 // harmonics. Coefficients include the Lambert 1 / pi and the inverse

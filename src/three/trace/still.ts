@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import type { World } from '../../engine/world'
+import { canTraceTerrain } from '../../engine/policy'
 import type { Frame } from '../../engine/time'
 import type { Geometry } from '../../engine/compile'
 import { ThreeRenderer, type TraceAttachment } from '../renderer'
@@ -30,8 +31,8 @@ function measure(data: Float32Array) {
 // viewport. Editing, playback or a resize cannot change a pending shot.
 export async function renderStill(world: World, data: Geometry, view: Frame, options: TraceOptions) {
   checkOptions(options)
-  if (!world.terrain.elevation?.dunes?.transport || world.water || world.architecture.features.length)
-    throw Error('이 경로 추적 모드는 사막의 불투명 지형과 암석을 지원합니다.')
+  if (!canTraceTerrain(world))
+    throw Error('이 경로 추적 모드는 물과 건축물이 없는 산악·사막 지형의 암석과 지면을 지원합니다.')
   const { width, height, signal, progress } = options
   signal.throwIfAborted()
   const start = performance.now()

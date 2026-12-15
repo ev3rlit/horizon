@@ -1,8 +1,8 @@
 import * as T from 'three/webgpu'
 import { color, dot, float, normalize, pow, smoothstep, uniform, vec3 } from 'three/tsl'
-import { defaultLighting, type Frame } from '../engine/time'
+import { type Frame } from '../engine/time'
 import type { World } from '../engine/world'
-import { daylightSky, skyCoefficients, type SkyChart } from './sky-light'
+import { daylightSky, daylightPower, skyCoefficients, type SkyChart } from './sky-light'
 
 type RGB = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
@@ -19,6 +19,9 @@ type Surface = {
   ao: Scalar
   returned?: Scalar
   glints?: RGB
+  // Fraction of continuous reflective surface. Snow grains, spongy moss
+  // and loose porous ground break up a long grazing reflection.
+  film?: Scalar
 }
 
 // Linear space. 'key' is normal-incidence irradiance divided by pi, in
@@ -34,6 +37,7 @@ export function daylight(
   const coeffs = skyCoefficients()
   const c = coeffs.map((v) => uniform(v))
   const power = uniform(new T.Vector3(1, 1, 1))
+  const exposure = new T.Vector3()
   const solar = color(world.environment.sun)
   const air = smoothstep(0.02, 0.45, sun.y)
   const key = solar.mul(air.mul(1.58).add(2.38)).mul(power.x)
@@ -64,6 +68,7 @@ export function daylight(
     ao,
     returned,
     glints,
+    film,
   }: Surface) {
     const nv = dot(n, ray.negate()).clamp(0.035, 1)
     const nl = dot(n, sun).saturate()
@@ -83,7 +88,8 @@ export function daylight(
         .add(nv.mul(smith(nl)))
         .max(0.001),
     )
-    const fresnel = pow(vh.oneMinus(), 5).mul(0.964).add(0.036)
+    const dielectric = pow(vh.oneMinus(), 5).mul(0.964).add(0.036)
+    const fresnel = film ? dielectric.mul(film) : dielectric
     const spec = distribution.mul(masking).mul(fresnel).mul(nl)
     // Large normal-map slopes on the far side of a silhouette cannot
     // expose the whole solar disc. Fade them below the macro tangent.
@@ -101,7 +107,8 @@ export function daylight(
     const floorSky = overhead.mul(below.add(viewSky.oneMinus().mul(0.42)))
     const bounce = floorSky.add(key.mul(bank)).mul(ground).mul(ao).mul(power.z)
     const facing = pow(nv.oneMinus(), 4)
-    const sheen = facing.mul(roughness.oneMinus()).mul(0.21).add(0.018)
+    const reflection = facing.mul(roughness.oneMinus()).mul(0.21).add(0.018)
+    const sheen = film ? reflection.mul(film) : reflection
     const incident = sky.add(bounce)
     // Negative alpha is a ray miss, possible at a subpixel MSAA edge.
     const transfer = transport
@@ -118,12 +125,20 @@ export function daylight(
     sky: power.y,
     update(frame: Frame) {
       const e = frame.environment
-      const { direct, sky, bounce } = e.lighting ?? defaultLighting
+      const { direct, sky, bounce } = daylightPower(frame)
       power.value.set(direct, sky, bounce)
       const key = e.azimuth + '/' + e.elevation + '/' + e.clouds
       if (previous === key) return
       previous = key
       daylightSky(coeffs, frame, chart?.())
+      // In the analytic alpine and mesa domes a dark zenith sits above
+      // broad banks of bright haze. Account for horizon fill from the
+      // adjacent valley walls in the constant irradiance term.
+      if (!world.terrain.elevation) {
+        const horizon = new T.Color(e.horizon)
+        exposure.set(horizon.r, horizon.g, horizon.b)
+        coeffs[0].addScaledVector(exposure, 0.17 + 0.31 * e.clouds)
+      }
     },
   }
 }

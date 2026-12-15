@@ -1,0 +1,8 @@
+Optional local Quixel Megascans for highland scenes
+
+Source IDs, Fab product pages, archive names and SHA-256 checksums are in
+scripts/megascans/highlands.json. A licensed user can run npm run assets:highlands
+to convert those files from Downloads. The resulting local-scans/ directory
+is ignored by Git. Neither a Fab login nor a network request is made at runtime.
+Keep the source assets and generated files local. Desktop builds made with
+the optional pack include the derived textures and geometry.

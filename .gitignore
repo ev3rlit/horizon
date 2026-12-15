@@ -6,3 +6,4 @@ artifacts/
 
 # Local licensed scan imports are generated on this workstation.
 /assets/desert/local-scans/
+/assets/highlands/local-scans/

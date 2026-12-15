@@ -44,10 +44,21 @@ export function projectionScale(fov: number, aspect: number, rasterHeight: numbe
 // Keep the precision probe and both desktop hosts on the same frustum.
 export const clipping = { near: 0.8, far: 60000 } as const
 
-// Very low desert cameras need the sand within the first metre. Leave a
-// little more depth precision for GPUs without floating-point reverse Z.
-export function cameraNear(world: World, reversed: boolean) {
-  return world.terrain.elevation?.dunes?.transport ? (reversed ? 0.12 : 0.23) : clipping.near
+// Low survey cameras can be within a metre of a sloping bank or the
+// sand. Leave more precision for GPUs without floating-point reverse Z.
+export function cameraNear(world: World, reversed: boolean, nearbyScans = false) {
+  return world.terrain.elevation?.dunes?.transport || nearbyScans
+    ? reversed
+      ? 0.12
+      : 0.23
+    : clipping.near
+}
+
+// The ray pass currently owns opaque terrain and clasts. Reflected
+// water and emissive architectural elements require separate paths.
+export function canTraceTerrain({ terrain: t, water, architecture }: World) {
+  const survey = t.profile === 'tundra' && (!t.elevation?.biome || t.elevation.biome === 'grassland')
+  return !water && !architecture.features.length && (!!t.elevation?.dunes?.transport || survey)
 }
 
 // Rebase once per cell crossing, not once per frame. The largest residual

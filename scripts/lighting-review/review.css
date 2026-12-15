@@ -598,3 +598,44 @@ details a {
     scroll-behavior: auto !important;
   }
 }
+
+.highlands {
+  --gold: #b4cda1;
+}
+.highlands .brand svg path:last-child {
+  fill: var(--gold);
+}
+.highlands .spaces {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.highlands .spaces button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-inline: 12px;
+}
+.highlands .spaces button[aria-pressed='true']::after {
+  bottom: 0;
+}
+.highlands #movie {
+  flex: none;
+  border-color: #53664f;
+}
+@media (max-width: 1120px) {
+  .highlands header {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 3px;
+    padding-top: 10px;
+  }
+  .highlands #movie {
+    margin-left: auto;
+  }
+  .highlands .spaces {
+    order: 3;
+    width: 100%;
+    height: 42px;
+  }
+}

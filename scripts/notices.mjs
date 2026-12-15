@@ -7,11 +7,17 @@ export async function writeNotices(root, dependencies, desktop = false) {
     notices.push(await readFile('assets/tundra/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/sky/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/desert/NOTICE.txt', 'utf8'))
-    if (
-      (await readdir('assets/desert')).includes('local-scans') &&
-      (await readdir('assets/desert/local-scans')).includes('pack.json')
-    ) {
-      const scans = JSON.parse(await readFile('scripts/megascans/sources.json', 'utf8'))
+    for (const [folder, catalog] of [
+      ['desert', 'sources'],
+      ['highlands', 'highlands'],
+    ]) {
+      const dir = join('assets', folder)
+      if (
+        !(await readdir(dir)).includes('local-scans') ||
+        !(await readdir(join(dir, 'local-scans'))).includes('pack.json')
+      )
+        continue
+      const scans = JSON.parse(await readFile('scripts/megascans/' + catalog + '.json', 'utf8'))
       notices.push(
         [
           'Quixel Megascans · Fab · 사용자 라이브러리에서 로컬 변환',

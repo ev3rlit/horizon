@@ -4,6 +4,15 @@
   "seed": 1059,
   "terrain": {
     "profile": "mesa",
+    "ledges": {
+      "face": "sandstone",
+      "pebbles": 9,
+      "fields": [
+        { "center": [-48, 754], "radius": 11, "span": 18, "count": 1 },
+        { "center": [53, 628], "radius": 21, "span": 59, "count": 1 },
+        { "center": [-900, 194], "radius": 170, "span": 157, "count": 3 }
+      ]
+    },
     "relief": 1240,
     "frequency": 1750,
     "valley": 1440,
@@ -82,6 +91,24 @@
     { "at": 8, "eye": [-25, 95, 810], "target": [-140, 210, -540], "fov": 57 },
     { "at": 18, "eye": [-130, 338, -340], "target": [-223, 360, -1510], "fov": 56 },
     { "at": 26, "eye": [154, 821, -1930], "target": [-87, 385, -3080], "fov": 50 }
+  ],
+  "bookmarks": [
+    {
+      "id": "outcrop",
+      "label": "붉은 사암 노두",
+      "eye": [-54.086, 81.358, 762.227],
+      "target": [-23.803, 86.814, 682.805],
+      "fov": 53,
+      "frame": 0
+    },
+    {
+      "id": "rimrock",
+      "label": "교각 아래 사암",
+      "eye": [-33.716, 79.931, 767.84],
+      "target": [-40, 84.181, 683.073],
+      "fov": 46,
+      "frame": 0
+    }
   ],
   "render": { "terrainCells": 384, "bloom": 0.18, "exposure": 1, "resolution": 1 }
 }

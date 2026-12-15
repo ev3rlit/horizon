@@ -106,9 +106,9 @@ export function groundCover(world: World, mesh: Ground, anticipate = false) {
 // edit changes a rejection threshold, never the coordinates of survivors.
 // Rows contain x, bed, z, diameter, normal x/y and z/y, yaw and aspect.
 export function pebbleCover(world: World, mesh: Ground, anticipate = false) {
-  const density = world.terrain.elevation?.piedmont?.pebbles ?? 0
-  if (!density || !mesh.piedmont) return
-  const { weights } = mesh.piedmont
+  const density = world.terrain.elevation?.piedmont?.pebbles ?? world.terrain.ledges?.pebbles ?? 0
+  if (!density || !(mesh.piedmont || world.terrain.ledges)) return
+  const weights = mesh.piedmont?.weights
   const count = 20
   const path = world.terrain.elevation?.trail
   const trail = path && trailField(path)
@@ -133,14 +133,26 @@ export function pebbleCover(world: World, mesh: Ground, anticipate = false) {
         const cluster = noise(u * 1.95, v * 2.21, seed + 4)
         const probability = (density / 25) * smooth(0.155, 0.555, vein * 0.69 + cluster * 0.31)
         if (draw >= probability) continue
-        if (trail && trail.distance(u, v, trail.width) < trail.width * 0.48) continue
+        if (weights && trail && trail.distance(u, v, trail.width) < trail.width * 0.48) continue
         const y = surfaceAt(mesh, u, v, face)
         if (y <= (world.water?.level ?? -Infinity)) continue
-        const { sample } = faceFields(mesh, face, u, v)
-        const gravel = sample(weights, 4, 1)
-        const retention =
-          0.009 + 0.99 * gravel + 0.09 * sample(weights, 4, 2) + 0.16 * sample(weights, 4)
-        if (draw >= probability * retention) continue
+        if (weights) {
+          const { sample } = faceFields(mesh, face, u, v)
+          const gravel = sample(weights, 4, 1)
+          const retention =
+            0.009 + 0.99 * gravel + 0.09 * sample(weights, 4, 2) + 0.16 * sample(weights, 4)
+          if (draw >= probability * retention) continue
+        } else {
+          // Scree settles in patches. Leave the grassy banks mostly
+          // intact, with finer material on the worn centre of a path.
+          const band = noise(u * 0.18, v * 0.18, seed + 9)
+          const track = trail
+            ? 1 -
+              smooth(trail.width * 0.29, trail.width * 1.51, trail.distance(u, v, trail.width * 1.51))
+            : 0
+          const yieldRate = (0.15 + 0.84 * smooth(0.31, 0.67, band)) * (trail ? 0.26 + 0.74 * track : 1)
+          if (draw >= probability * yieldRate) continue
+        }
         const a = face[0] * 3,
           b = face[1] * 3,
           c = face[2] * 3
@@ -157,7 +169,9 @@ export function pebbleCover(world: World, mesh: Ground, anticipate = false) {
         // A surface with more clasts need not have larger clasts.
         // Vary the upper tail by patch, independently of the coverage.
         const bed = noise(u / 13 + v / 23, v / 8, seed + 8)
-        const size = 0.027 + hash(i, j, seed + 5) ** 2.32 * (0.075 + 0.062 * bed)
+        const size = weights
+          ? 0.027 + hash(i, j, seed + 5) ** 2.32 * (0.075 + 0.062 * bed)
+          : 0.025 + hash(i, j, seed + 5) ** 3.36 * (trail ? 0.061 : 0.085 + 0.119 * bed)
         out[k++] = u
         out[k++] = y
         out[k++] = v

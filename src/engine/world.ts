@@ -79,6 +79,23 @@ export const worldSchema = z
     seed: bounded(limits.seed),
     terrain: z.strictObject({
       profile: z.enum(['alpine', 'mesa', 'tundra', 'desert']),
+      ledges: z
+        .strictObject({
+          face: z.enum(['ledge', 'crag', 'sandstone']),
+          pebbles: bounded(limits.pebbles).optional(),
+          fields: z
+            .array(
+              z.strictObject({
+                center: location,
+                radius: n.min(2).max(2400),
+                span: bounded(limits.ledgeSpan),
+                count: z.int().min(1).max(4),
+              }),
+            )
+            .min(1)
+            .max(3),
+        })
+        .optional(),
       elevation: z
         .strictObject({
           id,
@@ -310,6 +327,15 @@ export const worldSchema = z
         message: '툰드라와 사막 지형에는 표고 자료가 필요합니다.',
       })
     const terrain = w.terrain.elevation
+    const volcanic =
+      w.terrain.profile === 'alpine' || (w.terrain.profile === 'tundra' && !terrain?.dunes?.transport)
+    const ledges = w.terrain.ledges
+    if (ledges && !(ledges.face === 'sandstone' ? w.terrain.profile === 'mesa' : volcanic))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['terrain', 'ledges', 'face'],
+        message: '메사에는 사암을, 고산과 툰드라, 초원에는 화산암을 사용하세요.',
+      })
     if (
       terrain?.dunes &&
       (terrain.dunes.transport || terrain.dunes.bankHeight != null) &&
@@ -445,11 +471,11 @@ export const worldSchema = z
           message: '정밀 구간의 두 끝은 1 m 이상 떨어져야 합니다.',
         })
     }
-    if (w.environment.lighting && !terrain?.dunes?.transport)
+    if (w.environment.lighting && !terrain?.dunes?.transport && desert)
       ctx.addIssue({
         code: 'custom',
         path: ['environment', 'lighting'],
-        message: '직사광, 하늘광, 반사광 조정에는 모래 수송 지형이 필요합니다.',
+        message: '사막에서 직사광, 하늘광, 반사광을 조정하려면 모래 수송 설정이 필요합니다.',
       })
     if (w.environment.skylight && !surveyed)
       ctx.addIssue({

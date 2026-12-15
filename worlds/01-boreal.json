@@ -4,6 +4,15 @@
   "seed": 741,
   "terrain": {
     "profile": "alpine",
+    "ledges": {
+      "face": "ledge",
+      "pebbles": 4.75,
+      "fields": [
+        { "center": [963, 750], "radius": 50, "span": 66, "count": 1 },
+        { "center": [-1438, 275], "radius": 145, "span": 155, "count": 2 },
+        { "center": [1168, -672], "radius": 155, "span": 128, "count": 2 }
+      ]
+    },
     "relief": 2100,
     "frequency": 2650,
     "valley": 1850,
@@ -75,6 +84,16 @@
     { "at": 9, "eye": [-361, 265, 1160], "target": [440, 360, -1750], "fov": 50 },
     { "at": 19, "eye": [-407, 146, -180], "target": [1050, 518, -1920], "fov": 58 },
     { "at": 30, "eye": [380, 323, -1420], "target": [1240, 830, -2340], "fov": 64 }
+  ],
+  "bookmarks": [
+    {
+      "id": "outcrop",
+      "label": "호수 동쪽의 암벽",
+      "eye": [944.663, 56.959, 774.002],
+      "target": [969.795, 84.023, 692.803],
+      "fov": 42,
+      "frame": 0
+    }
   ],
   "render": { "terrainCells": 384, "bloom": 0.18, "exposure": 0.91, "resolution": 1 }
 }

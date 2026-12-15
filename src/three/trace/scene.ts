@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import type { Frame } from '../../engine/time'
+import { smooth, type Frame } from '../../engine/time'
 import type { Tree } from './tree'
 
 type Input = Pick<Tree, 'vertices' | 'faces'>
@@ -52,6 +52,11 @@ export function triangles(scene: T.Scene, camera: T.PerspectiveCamera, frame: Fr
   const stones = reflectance(mean)
   const sandBed = reflectance(pigments[2].clone().lerp(pigments[1], 0.18))
   const base = new T.Color()
+  const snow = new T.Color(0.65, 0.73, 0.79)
+  const mineral = frame.strata
+    ? new T.Color(frame.strata.oxide).lerp(new T.Color(frame.strata.tuff), 0.47)
+    : pigments[0]
+  const herb = pigments[1].clone().multiplyScalar(0.69)
   const vector = new T.Vector3()
   const basis = new T.Matrix3(),
     matrix = new T.Matrix4()
@@ -63,7 +68,8 @@ export function triangles(scene: T.Scene, camera: T.PerspectiveCamera, frame: Fr
     const count = indices?.count ?? p.count
     const at = (i: number) => (indices ? indices.getX(i) : i)
     const ground = !(obj instanceof T.InstancedMesh) && !g.attributes.clearance
-    const colours = substrate ? new Uint32Array(count / 3) : undefined
+    const upland = ground && !frame.transport
+    const colours = substrate || upland ? new Uint32Array(count / 3) : undefined
     if (substrate && colours) {
       for (let j = 0; j < count; j += 3) {
         base.setRGB(0, 0, 0)
@@ -78,6 +84,32 @@ export function triangles(scene: T.Scene, camera: T.PerspectiveCamera, frame: Fr
           base.b += m * pigments[k].b
         }
         colours[j / 3] = reflectance(base) || stones
+      }
+    } else if (upland && colours) {
+      // Mean secondary reflectance for each patch of the measured bed.
+      // Keep white snow, iron-rich tuff and vegetated slopes distinct.
+      const shelter = g.attributes.shelter
+      for (let j = 0; j < count; j += 3) {
+        const a = at(j),
+          b = at(j + 1),
+          c = at(j + 2)
+        const y = (p.getY(a) + p.getY(b) + p.getY(c)) / 3
+        const up = n ? (n.getY(a) + n.getY(b) + n.getY(c)) / 3 : 1
+        const lee = shelter ? (shelter.getX(a) + shelter.getX(b) + shelter.getX(c)) / 3 : 0
+        const slope = smooth(0.51, 0.96, up)
+        const cover = smooth(0.27, 0.87, frame.cover) * slope
+        const ice = smooth(
+          -56,
+          70,
+          y - frame.snowLine + (up - 0.9) * 197 + frame.snowDrift * (lee - 0.29) * 183,
+        )
+        base
+          .copy(pigments[0])
+          .lerp(mineral, frame.strata?.strength ?? 0)
+          .lerp(herb, cover)
+          .multiplyScalar(1 - 0.23 * frame.wetness)
+          .lerp(snow, ice)
+        colours[j / 3] = reflectance(base)
       }
     }
     for (let i = 0; i < instances; i++) {

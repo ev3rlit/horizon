@@ -1,25 +1,39 @@
-// The same 384-frame mountain move as the previous TA study. Fence
-// individual draws, measure timestamp queries in a separate pass and
+// Fence individual draws, measure timestamp queries in a separate pass and
 // rotate the order of the controls. All raw runs stay next to the summary.
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { fingerprint, json, sha } from '../sequence/store.mjs'
+import { highlandGroups } from './highlands.mjs'
 
-const out = process.env.OUT ?? 'artifacts/light-bench'
-const source = '09-black-mountains'
-const configurations = ['base', 'draft', 'scans-off', 'rocks-compact']
+const highlands = process.argv.includes('--highlands')
+const out = process.env.OUT ?? (highlands ? 'artifacts/highland-bench' : 'artifacts/light-bench')
+const ids = highlands ? highlandGroups.map((g) => g.file) : ['09-black-mountains']
+const frames = highlands ? 96 : 384
+const queries = highlands ? 16 : 32
+const configurations = highlands
+  ? ['base', 'scans-off']
+  : ['base', 'draft', 'scans-off', 'rocks-compact']
+const worlds = async () => {
+  const hashes = await Promise.all(ids.map(async (id) => sha(await readFile('worlds/' + id + '.json'))))
+  return highlands ? Object.fromEntries(ids.map((id, i) => [id, hashes[i]])) : hashes[0]
+}
+const desert = sha(await readFile('assets/desert/local-scans/pack.json'))
 const report = {
   engine: await fingerprint(),
-  world: sha(await readFile('worlds/' + source + '.json')),
-  scans: sha(await readFile('assets/desert/local-scans/pack.json')),
+  world: await worlds(),
+  scans: highlands
+    ? { desert, highlands: sha(await readFile('assets/highlands/local-scans/pack.json')) }
+    : desert,
   runs: [],
   summary: [],
 }
 await mkdir(out, { recursive: true })
 for (let pass = 0; pass < 3; pass++) {
-  const cases = configurations.slice(pass).concat(configurations.slice(0, pass))
+  const rotate = (items, offset) => items.slice(offset).concat(items.slice(0, offset))
+  const cases = rotate(configurations, pass % configurations.length)
+  const order = rotate(ids, (pass * 2) % ids.length)
   for (const gl of pass % 2 ? [1, 0] : [0, 1]) {
     const dir = join(out, (gl ? 'webgl2' : 'webgpu') + '-' + (pass + 1))
     const metadata = join(dir, 'inputs.json')
@@ -32,13 +46,13 @@ for (let pass = 0; pass < 3; pass++) {
           ...process.env,
           OUT: dir,
           NATIVE_GPU: '1',
-          WORLDS: source,
+          WORLDS: order.join(','),
           CASES: cases.join(','),
-          FRAMES: '384',
+          FRAMES: String(frames),
           WARMUP: '15',
-          QUERIES: '32',
-          WIDTH: '1920',
-          HEIGHT: '800',
+          QUERIES: String(queries),
+          WIDTH: highlands ? '1440' : '1920',
+          HEIGHT: highlands ? '600' : '800',
           FIRST: '0',
           STRIDE: '1',
           STANDARD_DEPTH: '0',
@@ -54,10 +68,11 @@ for (let pass = 0; pass < 3; pass++) {
     assert.ok(!device.software && !device.fallback && !system.emulated)
     assert.equal(device.api, gl ? 'WebGL 2' : 'WebGPU')
     assert.deepEqual(
-      results.map((r) => r.variant),
-      cases,
+      results.map((r) => [r.id, r.variant]),
+      order.flatMap((id) => cases.map((variant) => [id, variant])),
     )
-    assert.equal(options.frames, 384)
+    assert.equal(options.frames, frames)
+    assert.equal(options.queryCount, queries)
     report.system ??= system
     assert.equal(system.revision, report.system.revision)
     assert.equal(system.browser, report.system.browser)
@@ -71,11 +86,15 @@ for (let pass = 0; pass < 3; pass++) {
       results: [],
     }
     for (const r of results) {
-      assert.equal(r.id, source)
-      assert.equal(r.calls.length, 384)
-      assert.equal(r.triangles.length, 384)
-      assert.ok(r.gpu.length === 32 || r.gpu.length === 0)
+      if (highlands) {
+        assert.equal(r.scans, r.variant !== 'scans-off')
+        assert.ok(r.memoryBytes > 0)
+      }
+      assert.equal(r.calls.length, frames)
+      assert.equal(r.triangles.length, frames)
+      assert.ok(r.gpu.length === queries || r.gpu.length === 0)
       run.results.push({
+        ...(highlands ? { id: r.id, memoryBytes: r.memoryBytes } : {}),
         variant: r.variant,
         width: r.width,
         height: r.height,
@@ -91,32 +110,42 @@ for (let pass = 0; pass < 3; pass++) {
   }
 }
 assert.equal(report.engine, await fingerprint())
-assert.equal(report.world, sha(await readFile('worlds/' + source + '.json')))
-for (const api of ['WebGPU', 'WebGL 2'])
-  for (const variant of configurations) {
-    const rows = report.runs
-      .filter((r) => r.api === api)
-      .map((r) => r.results.find((k) => k.variant === variant))
-    const middle = (kind, stat) => {
-      const values = rows.map((r) => r.measurements[kind]?.[stat]).sort((a, b) => a - b)
-      return values.every(Number.isFinite) ? +values[1].toFixed(3) : null
+assert.deepEqual(report.world, await worlds())
+for (const id of ids)
+  for (const api of ['WebGPU', 'WebGL 2'])
+    for (const variant of configurations) {
+      const rows = report.runs
+        .filter((r) => r.api === api)
+        .map((r) => r.results.find((k) => (!highlands || k.id === id) && k.variant === variant))
+      const middle = (kind, stat) => {
+        const values = rows.map((r) => r.measurements[kind]?.[stat]).sort((a, b) => a - b)
+        return values.every(Number.isFinite) ? +values[1].toFixed(3) : null
+      }
+      const max = (k) => Math.max(...rows.map((r) => r[k]))
+      const throughputs = rows.map((r) => r.measurements.fps).sort((a, b) => a - b)
+      report.summary.push({
+        ...(highlands
+          ? {
+              id,
+              fps: +throughputs[1].toFixed(2),
+              memoryMiB: Math.ceil(max('memoryBytes') / 1048576),
+              complete50: middle('complete', 'p50'),
+            }
+          : {}),
+        api,
+        variant,
+        width: rows[0].width,
+        height: rows[0].height,
+        frame50: middle('frame', 'p50'),
+        frame95: middle('frame', 'p95'),
+        gpu50: middle('gpu', 'p50'),
+        gpu95: middle('gpu', 'p95'),
+        cpu50: middle('cpu', 'p50'),
+        calls: max('calls'),
+        triangles: max('triangles'),
+        textures: max('textures'),
+        geometries: max('geometries'),
+      })
     }
-    const max = (k) => Math.max(...rows.map((r) => r[k]))
-    report.summary.push({
-      api,
-      variant,
-      width: rows[0].width,
-      height: rows[0].height,
-      frame50: middle('frame', 'p50'),
-      frame95: middle('frame', 'p95'),
-      gpu50: middle('gpu', 'p50'),
-      gpu95: middle('gpu', 'p95'),
-      cpu50: middle('cpu', 'p50'),
-      calls: max('calls'),
-      triangles: max('triangles'),
-      textures: max('textures'),
-      geometries: max('geometries'),
-    })
-  }
 console.table(report.summary)
 await writeFile(join(out, 'bench.json'), json(report))

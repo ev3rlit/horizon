@@ -8,7 +8,9 @@ function waterKey(water: World['water']) {
 
 // A parsed World uses the schema's stable key order. Omit only settings read
 // on each draw (or by the editor). Any new field requires a rebuild by default.
-export function sceneKey(world: World) {
+// Scanned terrain and aeolian transport already use the daylight shader.
+// Its first intensity override must stay as cheap as subsequent edits.
+export function sceneKey(world: World, scanned = false) {
   const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
   const {
     weathering,
@@ -42,6 +44,7 @@ export function sceneKey(world: World) {
     relief?.piedmont?.pebbles,
     relief?.piedmont?.scarps,
     lighting,
+    scanned || relief?.dunes?.transport ? null : !!power,
     policy,
     terrain.profile === 'tundra' ? null : snowLine,
     snowDrift !== undefined,
@@ -52,7 +55,7 @@ export function sceneKey(world: World) {
 
 // These are the inputs captured by the TSL factory and static objects.
 // The noise texture is refilled in place when the seed changes.
-export function materialKey(world: World) {
+export function materialKey(world: World, scanned = false) {
   const {
     terrain: { profile, snowLine },
     architecture: { alloy, trim, signal },
@@ -69,6 +72,7 @@ export function materialKey(world: World) {
     !!world.terrain.elevation?.piedmont,
     !!world.terrain.elevation?.piedmont?.inset,
     !!world.terrain.elevation?.piedmont?.scarps?.length,
+    world.terrain.ledges?.face,
     world.terrain.elevation?.dunes?.heading,
     !!world.terrain.elevation?.dunes?.transport,
     world.terrain.elevation?.dunes?.bankHeight !== undefined,
@@ -85,6 +89,7 @@ export function materialKey(world: World) {
     zenith,
     horizon,
     world.environment.skylight,
+    scanned || world.terrain.elevation?.dunes?.transport ? null : !!world.environment.lighting,
     waterKey(water),
     !!world.rocks?.length,
     !!world.meadows?.length,

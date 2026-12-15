@@ -1,6 +1,29 @@
 import * as T from 'three/webgpu'
+import { hash } from '../engine/terrain'
+import type { Boulder } from '../engine/rocks'
 import { rockLayer, rangeLayer } from './contact'
-import { scanShape } from './scan-pack'
+import { scanShape, type availableScans } from './scan-pack'
+
+// Use the measured families for their respective size bands. Choose
+// the chart independently of yaw so the same face is not always lit.
+// Overlap the bands to avoid a row of identical pointed silhouettes.
+export function volcanicShape({ center: [x, , z], scale: [width] }: Boulder) {
+  const u = hash(Math.floor(x * 64), Math.floor(z * 64), 0x1f7bcd33)
+  if (width < 0.65) return u < 0.53 ? 0 : 1
+  if (width < 1.65) return u < 0.55 ? 1 : 2
+  if (width < 4.3) return u < 0.29 ? 1 : u < 0.67 ? 2 : 3
+  return u < 0.46 ? 2 : 3
+}
+
+// Shape index, coarse shadow mesh and vertical scale. The chart builder
+// normalized all three axes. Restore the broad base of the Nordic slab
+// and allow some of the authored height variation to remain.
+export const volcanicBases = [
+  { level: 0, height: 1 },
+  { level: 1, height: 0.865 },
+  { level: 1, height: 0.75 },
+  { level: 2, height: 0.53 },
+] as const
 
 export function stoneTier(width: number, focal: number, distanceSquared: number, faces = 42) {
   const pixels2 = (width * focal) ** 2 / Math.max(distanceSquared, 1e-6)
@@ -11,7 +34,12 @@ export function stoneTier(width: number, focal: number, distanceSquared: number,
 // the original Quixel stone. Only three bands have to move. Keep the
 // original instance buffers as stable casters for the cached, wide maps.
 // The eye, the near shadow and the ray accelerator see the same remesh.
-export function stoneDetail(batches: T.InstancedMesh[], material: T.Material, compact: boolean) {
+export function stoneDetail(
+  batches: T.InstancedMesh[],
+  material: T.Material,
+  compact: boolean,
+  source: NonNullable<ReturnType<typeof availableScans>>,
+) {
   const counts = [0, 0, 0, 0]
   const meshes: T.InstancedMesh[] = []
   const extras: T.BufferGeometry[] = []
@@ -64,7 +92,7 @@ export function stoneDetail(batches: T.InstancedMesh[], material: T.Material, co
   const detail = counts.map((count, id) =>
     count
       ? [2, compact ? 3 : 4].map((tier) => {
-          const g = scanShape(id, tier)
+          const g = scanShape(id, tier, source)
           extras.push(g)
           return create(g, count)
         })

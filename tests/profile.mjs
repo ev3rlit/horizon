@@ -100,6 +100,7 @@ await browserTest(async (browser, url) => {
     const { limits } = await import('/src/engine/limits.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/src/host/catalog.ts')
+    const { hasScans } = await import('/src/three/scan-pack.ts')
     const canvas = document.querySelector('canvas')
     const start = performance.now()
     const renderer = await ThreeRenderer.create(canvas, gl, reversed)
@@ -122,7 +123,7 @@ await browserTest(async (browser, url) => {
       }
       return data
     })
-    Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex, limits })
+    Object.assign(window, { canvas, renderer, runtime, catalog, frameIndex, limits, hasScans })
     return { device: renderer.device, initMs: performance.now() - start }
   }, options)
   if (env.NATIVE_GPU === '1') {
@@ -273,6 +274,8 @@ await browserTest(async (browser, url) => {
             id,
             variant,
             seed: w.seed,
+            scans: hasScans(w),
+            memoryBytes: renderer.memory.total,
             shoreDepth: w.water?.shoreDepth ?? null,
             groundCover: w.groundCover ?? null,
             render: w.render,

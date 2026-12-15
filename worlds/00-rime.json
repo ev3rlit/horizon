@@ -4,6 +4,15 @@
   "seed": 5637,
   "terrain": {
     "profile": "alpine",
+    "ledges": {
+      "face": "crag",
+      "pebbles": 6.5,
+      "fields": [
+        { "center": [-259, 1381], "radius": 9, "span": 27, "count": 1 },
+        { "center": [-923, 748], "radius": 140, "span": 124, "count": 2 },
+        { "center": [-330, 1295], "radius": 25, "span": 41, "count": 1 }
+      ]
+    },
     "relief": 2200,
     "frequency": 2200,
     "valley": 1520,
@@ -34,6 +43,24 @@
     { "at": 8, "eye": [-66, 41, 1240], "target": [76, 288, -2090], "fov": 53 },
     { "at": 18, "eye": [-145, 132, 506], "target": [240, 261, -1490], "fov": 54 },
     { "at": 30, "eye": [185, 492, -1180], "target": [-524, 368, -3440], "fov": 59 }
+  ],
+  "bookmarks": [
+    {
+      "id": "outcrop",
+      "label": "빙하 계곡의 암반",
+      "eye": [-264.06, 5.52, 1370.461],
+      "target": [-195.854, 7.899, 1421.185],
+      "fov": 42,
+      "frame": 0
+    },
+    {
+      "id": "rimrock",
+      "label": "호숫가 사면",
+      "eye": [-252.694, 7.77, 1394.596],
+      "target": [-251.62, 9.47, 1309.603],
+      "fov": 45,
+      "frame": 0
+    }
   ],
   "render": { "bloom": 0.15, "terrainCells": 384, "exposure": 0.92, "resolution": 1 }
 }

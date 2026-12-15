@@ -18,11 +18,11 @@ import {
 import type { World } from '../engine/world'
 import { pigments, setPigment } from '../engine/pigments'
 import { limits, type Range } from '../engine/limits'
-import { qualityMode } from '../engine/policy'
+import { qualityMode, canTraceTerrain } from '../engine/policy'
 import { timecode } from '../engine/shot'
 import { defaultLighting, defaultMist, defaultCloudBase, defaultCurrent } from '../engine/time'
 import type { Studio } from './controller'
-import { pack } from '../three/scan-pack'
+import { availableScans, scanRegion, hasScans } from '../three/scan-pack'
 import { shortcut } from '../host/platform'
 
 function Slider({
@@ -110,6 +110,7 @@ export function Numeric({
 function Passes({ s }: { s: Studio }) {
   const w = s.document!
   const passes = w.render.passes
+  const pack = availableScans(w)
   type Pass = keyof NonNullable<World['render']['passes']>
   const row = (key: Pass, name: string, disabled = false) => (
     <label className="pass">
@@ -135,12 +136,11 @@ function Passes({ s }: { s: Studio }) {
         {w.terrain.elevation && row('volume', '체적 구름 (끄면 얇은 구름층)')}
         {row('atmosphere', '고도와 거리 안개')}
         {row('shadows', '태양 그림자')}
-        {(!!w.rocks?.length || !!w.terrain.elevation?.piedmont) &&
+        {(!!w.rocks?.length || !!w.terrain.elevation?.piedmont || (!!w.terrain.ledges && hasScans(w))) &&
           row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
         {w.water && row('reflections', '수면 반사')}
-        {w.terrain.elevation?.dunes?.transport &&
-          row('scans', pack ? 'Quixel Megascans' : 'Quixel Megascans · 미설치', !pack)}
-        {w.terrain.elevation && !!w.rocks?.length && (
+        {scanRegion(w) && row('scans', pack ? 'Quixel Megascans' : 'Quixel Megascans · 미설치', !pack)}
+        {((w.terrain.elevation && !!w.rocks?.length) || (w.terrain.ledges && hasScans(w))) && (
           <label className="pass">
             바위 형상 단순화
             <input
@@ -259,7 +259,7 @@ function Environment({ s }: { s: Studio }) {
           set={env('elevation')}
         />
         <Slider name="방위각" value={e.azimuth} range={limits.azimuth} unit="°" set={env('azimuth')} />
-        {transport && (
+        {(transport || hasScans(w) || e.lighting) && (
           <>
             <Slider
               name="직사광"
@@ -286,8 +286,56 @@ function Environment({ s }: { s: Studio }) {
         )}
         <Slider name="노출" value={w.render.exposure} range={limits.exposure} set={render('exposure')} />
         <Slider name="블룸" value={w.render.bloom} range={limits.bloom} set={render('bloom')} />
-        {transport && !w.water && !w.architecture.features.length && <TraceStill s={s} />}
+        {canTraceTerrain(w) && <TraceStill s={s} />}
       </section>
+      {w.terrain.ledges && hasScans(w) && (
+        <section>
+          <details className="passes">
+            <summary>
+              암벽과 자갈 ·{' '}
+              {w.terrain.ledges.face === 'ledge'
+                ? '화산암 절벽'
+                : w.terrain.ledges.face === 'crag'
+                  ? '용암 노두'
+                  : '사암 절벽'}
+            </summary>
+            <Slider
+              name="근경 자갈 밀도"
+              range={limits.pebbles}
+              value={w.terrain.ledges.pebbles ?? 0}
+              unit="개/m²"
+              set={(v) =>
+                s.change(
+                  (doc) => {
+                    doc.terrain.ledges!.pebbles = v
+                  },
+                  'terrain.ledges.pebbles',
+                  true,
+                )
+              }
+            />
+            {w.terrain.ledges.fields.map((field, i) => (
+              <Numeric
+                key={i}
+                name={'암벽 폭 상한 ' + (i + 1)}
+                range={limits.ledgeSpan}
+                value={field.span}
+                unit="m"
+                set={(v) =>
+                  s.change(
+                    (doc) => {
+                      doc.terrain.ledges!.fields[i].span = v
+                    },
+                    'terrain.ledges.fields.' + i + '.span',
+                    true,
+                  )
+                }
+              />
+            ))}
+            <p>각 구역의 경사와 지지면을 다시 조사합니다. 조건에 맞는 사면에만 암벽이 드러납니다.</p>
+          </details>
+        </section>
+      )}
       <section>
         <h3>
           <Wind /> 대기

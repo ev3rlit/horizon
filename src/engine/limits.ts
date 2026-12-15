@@ -33,6 +33,7 @@ export const limits = {
   erosion: range(0, 6, 0.05),
   runout: range(40, 1800, 5),
   pebbles: range(0, 25, 0.25),
+  ledgeSpan: range(3, 180, 0.1),
   jointing: range(0, 1.5, 0.01),
   trailWidth: range(0.5, 16, 0.05),
   trailDepth: range(0, 0.45, 0.01),

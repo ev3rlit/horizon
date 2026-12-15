@@ -21,6 +21,8 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
+import { atlas, bedrock, scanPlane } from './scan-material'
+export { scanPlane } from './scan-material'
 import type { Daylight } from './daylight'
 import type { PigmentNodes } from './pigments'
 import type { ScanLayers, Tile } from './scan-pack'
@@ -28,38 +30,6 @@ import type { ScanLayers, Tile } from './scan-pack'
 type V2 = T.Node<'vec2'>
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
-
-// Source JPEG colour is sRGB while normals and all mask channels are linear.
-export function linearPigment(v: V3) {
-  return v.mul(v.mul(v.mul(0.305306011).add(0.682171111)).add(0.012522878))
-}
-
-function atlas(layers: ScanLayers, slice: Scalar, q: V2, gradients?: [V2, V2]) {
-  const index = int(slice.add(0.5))
-  const read = (map: T.Texture) => {
-    const t = texture(map, q).depth(index)
-    return gradients ? t.grad(...gradients) : t
-  }
-  const a = read(layers.albedo)
-  const b = read(layers.normal)
-  return {
-    color: linearPigment(a.rgb),
-    ao: a.a,
-    vector: b.rgb.mul(2).sub(1),
-    roughness: b.a,
-    height: b.b,
-  }
-}
-
-export function scanPlane(layers: ScanLayers, name: Tile, q: V2, gradients?: [V2, V2]) {
-  const tile = atlas(layers, float(layers.layer(name)), vec2(q.x, q.y.negate()), gradients)
-  const slope = tile.vector.xy
-  return {
-    ...tile,
-    gradient: vec3(slope.x, 0, slope.y.negate()),
-    value: dot(tile.color, vec3(0.2126, 0.7152, 0.0722)).sqrt(),
-  }
-}
 
 export function stoneFinish(
   layers: ScanLayers,
@@ -70,12 +40,14 @@ export function stoneFinish(
   sun: V3,
   light: Scalar,
   origin: V3,
+  strata: boolean,
 ) {
-  const varnish = uniform(0.5)
+  const varnish = uniform(0.5),
+    climate = uniform(new T.Vector3(1000, 0, 0))
   function reflect() {
     const d = normalize(positionGeometry)
     const chart = d.xz.mul(0.48).div(d.y.add(1).mul(2).max(0.01).sqrt()).add(0.5)
-    const slice = attribute('scan', 'float').add(layers.layer('flint'))
+    const slice = attribute('scan', 'float').add(layers.startStone)
     const record = atlas(layers, slice, chart)
     // No shear is admitted in the instance transforms. The reciprocal
     // squared length correctly handles non-uniform width/height/depth.
@@ -94,7 +66,9 @@ export function stoneFinish(
     const diameter = varying(transform.element(0).xyz.length())
     const pebble = smoothstep(0.14, 0.92, diameter).oneMinus()
     const grime = texture(noise, p.xz.mul(3.2).add(p.y.mul(0.6)))
-    const macro = normalize(mix(normalWorld, scanned, weight))
+    const macro = normalize(
+      mix(normalWorld, scanned, layers.region === 'highlands' ? weight.mul(0.89) : weight),
+    )
     const n = normalize(macro.add(vec3(grime.r, grime.b, grime.g).sub(0.5).mul(pebble.mul(0.21))))
     const patch = texture(noise, p.xz.mul(0.144)).r
     const grain = texture(noise, varying(transform.element(3).xz).add(origin.xz).mul(0.72)).level(
@@ -106,6 +80,72 @@ export function stoneFinish(
       0.36,
       positionGeometry.y.add(grime.g.sub(0.5).mul(pebble).mul(0.14)),
     )
+    if (layers.region === 'highlands') {
+      const ribs = bedrock(layers, p.mul(0.83), normalWorld)
+      const coat = scanPlane(layers, layers.growth, vec2(p.x, p.z.negate()).mul(0.66))
+      const uphill = smoothstep(
+        0.27,
+        0.856,
+        macro.y.add(patch.sub(0.5).mul(0.46)).add(ribs.height.sub(0.51).mul(0.45)),
+      )
+      const plants = uphill
+        .mul(
+          smoothstep(
+            0.446,
+            0.716,
+            patch.mul(0.23).add(coat.height.mul(0.21)).add(climate.y.mul(0.62)).add(shade.mul(0.19)),
+          ),
+        )
+        .mul(climate.y.mul(1.72).saturate())
+      const snow = smoothstep(
+        -27,
+        53,
+        p.y
+          .sub(climate.x)
+          .sub(strata ? 32 : 0)
+          .add(macro.y.sub(0.85).mul(206))
+          .add(patch.sub(0.49).mul(81)),
+      )
+      // Equal-area charts have different mean reflectances. Preserve
+      // fine variation while grading each stone to the local parent rock.
+      const id = attribute('scan', 'float')
+      const gain = mix(
+        mix(float(0.95), float(0.73), id),
+        mix(float(1.37), float(0.44), id.sub(2)),
+        smoothstep(1, 2, id),
+      )
+      const albedo = record.color.mul(gain).mul(mix(vec3(1), ribs.tone, 0.58))
+      const ink = dot(albedo, vec3(0.2126, 0.7152, 0.0722))
+      const parent = strata
+        ? mix(palette.rock, mix(palette.oxide, palette.tuff, patch), shade.mul(0.47).add(0.15))
+        : palette.rock.rgb
+      const stone = mix(albedo, parent.mul(ink.mul(10.7).add(0.36)), strata ? 0.78 : 0.48).mul(
+        shade.mul(0.61).add(0.82),
+      )
+      const lichen = vec3(0.156, 0.176, 0.044)
+        .mul(coat.height.mul(1.34).add(0.19))
+        .mul(coat.value.mul(layers.growth === 'moss' ? 1.93 : 5.2).add(0.28))
+      const damp = climate.z.mul(0.53).add(exposure.oneMinus().mul(0.39)).mul(snow.oneMinus())
+      const pigment = mix(mix(stone, lichen, plants.mul(0.82)), vec3(0.65, 0.73, 0.79), snow)
+        .mul(damp.mul(-0.28).add(1))
+        .mul(exposure.mul(0.26).add(0.74))
+      const grad = mix(ribs.gradient.mul(0.76), coat.gradient.mul(0.87), plants)
+      const surface = normalize(n.add(grad.sub(n.mul(dot(n, grad)))))
+      return outdoor.illuminate({
+        albedo: pigment,
+        normal: surface,
+        geometric: normalWorld,
+        film: damp.mul(0.36).add(0.29).mul(plants.mul(-0.82).add(1)),
+        roughness: mix(record.roughness, coat.roughness, plants).mul(damp.mul(-0.22).add(1)).max(0.59),
+        light,
+        diffuse: dot(surface, sun).saturate(),
+        skyView: float(1),
+        ground: palette.rock.rgb,
+        ao: record.ao
+          .mul(exposure.mul(0.34).add(0.66))
+          .mul(mix(ribs.ao, coat.ao, plants).mul(0.49).add(0.51)),
+      })
+    }
     const aeolian = exposure
       .oneMinus()
       .mul(0.51)
@@ -133,7 +173,7 @@ export function stoneFinish(
       ao,
     })
   }
-  return { reflect, varnish }
+  return { reflect, varnish, climate }
 }
 
 // Short, height-bounded parallax and micro-shadows use the scan's physical

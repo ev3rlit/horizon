@@ -8,6 +8,7 @@ const { values: flags } = parseArgs({
   options: {
     world: { type: 'string', default: 'worlds/09-black-mountains.json' },
     view: { type: 'string', default: 'screeField' },
+    prefix: { type: 'string', default: '' },
     width: { type: 'string', default: '1440' },
     height: { type: 'string' },
     samples: { type: 'string', default: '32' },
@@ -15,6 +16,7 @@ const { values: flags } = parseArgs({
     out: { type: 'string', default: 'artifacts/mountain-light' },
   },
 })
+if (!/^[a-zA-Z0-9_-]{0,48}$/.test(flags.prefix)) throw Error('출력 이름을 확인하세요.')
 const views = flags.view.split(',')
 if (!views.every((s) => /^[a-zA-Z][a-zA-Z0-9_-]{0,47}$/.test(s))) throw Error('시점 ID를 확인하세요.')
 const raw = await readFile(flags.world, 'utf8')
@@ -80,7 +82,7 @@ await browserTest(async (browser, url) => {
     const { encoded, stats } = await page.evaluate((i) => window.renderShot(i), i)
     if (errors.length) throw Error(errors.join('\n'))
     const png = Buffer.from(encoded, 'base64')
-    const base = join(output, id + '-path')
+    const base = join(output, flags.prefix + id + '-path')
     const record = {
       ...stats,
       worldSHA256: sha256(raw),

@@ -6,10 +6,12 @@ import { sandSurface, type SandInspection } from './sand-surface'
 import { plumeMaterial } from './sand-plumes'
 import { desert } from './desert'
 import { tundra } from './tundra'
+import { pebbleContacts } from './pebbles'
 import { stoneFinish } from './minerals'
-import { scarpFinish } from './scarps'
+import { scarpFinish, volcanicFinish } from './scarps'
 import { hasScans, scanLayers } from './scan-pack'
 import { daylight } from './daylight'
+import { uplandSurface } from './uplands'
 import { piedmont } from './piedmont'
 import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
@@ -132,20 +134,50 @@ export function shading(
   const reach = transfer ? transfer.a.lessThan(0).select(visibility, transfer.a) : visibility
   const sunlight = weather?.sunlight(p)
   const illumination = sunlight ? reach.mul(sunlight) : reach
-  const outdoor = transport ? daylight(world, sun, ray, weather?.lighting, transfer) : undefined
+  const scanned = hasScans(world)
+  const outdoor =
+    transport || scanned || env.lighting || transfer
+      ? daylight(world, sun, ray, weather?.lighting, transfer)
+      : undefined
   // Grass and airborne dust are drawn in front of the traced opaque
   // surface. Sample the sun at their own position, not at a ray hit behind.
   const auxiliary = (sunlight ? visibility.mul(sunlight) : visibility).mul(outdoor?.direct ?? 1)
-  const stones = !!(world.rocks?.length || world.terrain.elevation?.piedmont)
-  const layers = hasScans(world) ? scanLayers(stones) : undefined
+  const stones = !!(world.rocks?.length || world.terrain.elevation?.piedmont || world.terrain.ledges)
+  const layers = scanned ? scanLayers(world, stones) : undefined
   const finish =
     layers && stones
-      ? stoneFinish(layers, outdoor!, palette, noise, p, sun, illumination, origin)
+      ? stoneFinish(
+          layers,
+          outdoor!,
+          palette,
+          noise,
+          p,
+          sun,
+          illumination,
+          origin,
+          !!world.terrain.strata,
+        )
       : undefined
   const cliffs =
-    layers && world.terrain.elevation?.piedmont?.scarps?.length
-      ? scarpFinish(layers, outdoor!, palette, noise, p, sun, illumination, distance)
-      : undefined
+    layers && world.terrain.ledges && world.terrain.ledges.face !== 'sandstone'
+      ? volcanicFinish(
+          world.terrain.ledges.face,
+          layers,
+          outdoor!,
+          palette,
+          noise,
+          p,
+          sun,
+          illumination,
+          distance,
+          finish!.climate,
+          !!world.terrain.strata,
+        )
+      : layers &&
+          (world.terrain.elevation?.piedmont?.scarps?.length ||
+            world.terrain.ledges?.face === 'sandstone')
+        ? scarpFinish(layers, outdoor!, palette, noise, p, sun, illumination, distance)
+        : undefined
   const mountain = world.terrain.elevation?.piedmont
     ? piedmont(world, noise, p, ray, sun, illumination, palette, transport!, outdoor!, layers, !!traced)
     : undefined
@@ -225,9 +257,20 @@ export function shading(
     const direct = solar.mul(visibility).mul(3.15)
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
+  // The still renderer already traces the individual pebble triangles.
+  // Doubling their footprint here would darken contacts a second time
+  // and consume a 17th binding on WebGPU's 16-texture baseline.
+  const imprint = scanned && world.terrain.ledges && !transfer ? pebbleContacts() : undefined
+  function litGround(radiance: RGB) {
+    if (!imprint) return atmospheric(radiance)
+    const q = p.xz.sub(uniform(imprint.center)).div(imprint.span).add(0.5)
+    const fade = smoothstep(4.8, 7.4, distance).oneMinus()
+    const occluded = texture(imprint.map, q).r.mul(fade).mul(0.79)
+    return atmospheric(radiance.mul(occluded.oneMinus()))
+  }
   function land() {
     if (terrainLayer) {
-      const lit = atmospheric(terrainLayer.ground(false))
+      const lit = litGround(terrainLayer.ground(false))
       return material(transport?.display(lit) ?? lit)
     }
     const t = world.terrain
@@ -240,6 +283,43 @@ export function shading(
     const crevices = smoothstep(0.19, 0.6, detail.r.add(grain.g.sub(0.5).mul(0.34)))
     const tint = crevices.mul(0.57).add(0.6).mul(slope.mul(0.45).add(0.65))
     const albedo = base.mul(strata).mul(breakup.mul(1.78).add(0.07)).mul(tint)
+    if (outdoor) {
+      const mesa = t.profile === 'mesa'
+      const level = p.y.sub(world.water?.level ?? -999)
+      const coast = smoothstep(0.2, 5.6, level).oneMinus()
+      const debris = smoothstep(0.56, 0.92, normalWorld.y.add(detail.r.sub(0.5).mul(0.27)))
+      const bank = smoothstep(0.06, 0.82, level)
+      const mottled = grain.b.mul(0.46).add(detail.g.mul(0.54))
+      const growth = mesa
+        ? smoothstep(0.42, 0.72, mottled).mul(debris)
+        : smoothstep(0.31, 0.68, mottled).mul(bank).mul(debris).mul(snow.oneMinus())
+      // The warm plateau has no snow. Hard dry crust and loose orange
+      // gravel share its palette, while the alpine bank retains wet sand.
+      const cap = mesa ? factor.mul(debris).mul(0.43) : snow
+      const weathered = mesa
+        ? mix(albedo, palette.high.mul(0.34), 0.41).mul(vec3(0.94, 1.11, 1.24))
+        : mix(albedo, color('#6f714d').mul(tint), growth.mul(0.47)).mul(coast.mul(-0.27).add(1))
+      return material(
+        litGround(
+          uplandSurface({
+            layers,
+            daylight: outdoor,
+            p,
+            noise,
+            sun,
+            light: illumination,
+            pigment: weathered,
+            slope: n.sub(normalWorld).mul(0.65),
+            fill: palette.rock.rgb,
+            snow: cap,
+            growth,
+            deposit: debris,
+            wet: mesa ? float(0) : coast,
+            contact: float(1),
+          }),
+        ),
+      )
+    }
     if (world.rocks?.length) {
       const gravel = field(projected.mul(0.153))
       const grit = field(projected.mul(0.657))
@@ -493,6 +573,7 @@ export function shading(
     metal,
     stone,
     cliff: cliffs ? () => material(atmospheric(cliffs.reflect())) : undefined,
+    releaseCliffMaps: cliffs?.dispose,
     leaves,
     water,
     mirror,
@@ -505,12 +586,19 @@ export function shading(
     ]).then(() => {}),
     chart: weather?.lighting,
     setContacts: terrainLayer?.setContacts,
-    setGravel: mountain?.setGravel,
+    setGravel: mountain?.setGravel ?? imprint?.set,
     relight: mountain?.relight,
     update(frame: Frame, offset: T.Vector3, diagnostic: SandInspection = false) {
       transport?.update(frame, diagnostic)
       palette.update(frame.pigments)
-      if (finish) finish.varnish.value = frame.piedmont?.varnish ?? 0.41
+      if (finish) {
+        finish.varnish.value = frame.piedmont?.varnish ?? 0.41
+        finish.climate.value.set(
+          frame.snowLine,
+          world.terrain.profile === 'alpine' ? 0.39 : frame.cover,
+          frame.wetness,
+        )
+      }
       terrainLayer?.update(frame)
       outdoor?.update(frame)
       origin.value.copy(offset)
@@ -534,6 +622,7 @@ export function shading(
       terrainLayer?.dispose()
       cliffs?.dispose()
       layers?.dispose()
+      imprint?.map.dispose()
       mirror?.dispose()
       shade?.dispose()
       fine?.dispose()

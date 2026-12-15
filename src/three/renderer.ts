@@ -193,8 +193,14 @@ export class ThreeRenderer implements Renderer {
   }
   prepare(world: World, data: Geometry, trace?: TraceAttachment): Stage {
     this.requireDevice()
+    const scanned = hasScans(world)
     const scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(50, 1, cameraNear(world, this.device.reversedDepth), clipping.far)
+      camera = new T.PerspectiveCamera(
+        50,
+        1,
+        cameraNear(world, this.device.reversedDepth, scanned),
+        clipping.far,
+      )
     const origin = new T.Vector3(),
       eye = new T.Vector3(),
       targetPoint = new T.Vector3(),
@@ -215,18 +221,18 @@ export class ThreeRenderer implements Renderer {
     light.shadow.bias = -0.00015
     light.shadow.normalBias = 3
     const mineralField =
-      !!world.terrain.elevation?.piedmont || (!!world.rocks?.length && hasScans(world))
+      !!world.terrain.elevation?.piedmont || (!!(world.rocks?.length || world.terrain.ledges) && scanned)
     if (mineralField) {
       camera.layers.enable(rockLayer)
       // A layer-0-only shadow camera inherits the view mask. Use an
       // explicit range layer so the moving stone window stays out of it.
       light.shadow.camera.layers.enable(rangeLayer)
     }
-    if (world.terrain.elevation?.piedmont) {
-      // 4.1 m per shadow texel. Cover the bilinear kernel at grazing
-      // incidence so that a level salt flat cannot shadow itself.
+    if (world.terrain.elevation?.piedmont || (scanned && !world.terrain.elevation?.dunes?.transport)) {
+      // A 4.1 m range texel covers the full bilinear kernel at grazing
+      // incidence. A wider PCF kernel prints a grid on lit snow fields.
       light.shadow.normalBias = 5.6
-      light.shadow.bias = -0.000059
+      if (world.terrain.elevation?.piedmont) light.shadow.bias = -0.000059
       light.shadow.radius = 0.48
     }
     light.shadow.autoUpdate = false
@@ -236,30 +242,30 @@ export class ThreeRenderer implements Renderer {
     noise.minFilter = T.LinearMipmapLinearFilter
     noise.generateMipmaps = true
     noise.needsUpdate = true
-    let identity = sceneKey(world)
-    const materialIdentity = materialKey(world)
+    let identity = sceneKey(world, scanned)
+    const materialIdentity = materialKey(world, scanned)
     const factory = this.candidate ?? this.lastGood
     this.candidate = undefined
     const contact =
-      (world.rocks?.length || world.terrain.elevation?.piedmont) &&
+      (world.rocks?.length || mineralField) &&
       light.castShadow &&
       world.render.passes?.contactShadows !== false
-        ? contactMap(world.terrain.elevation?.piedmont || hasScans(world) ? 'gravel' : 'rocks')
+        ? contactMap(world.terrain.elevation?.piedmont || scanned ? 'gravel' : 'rocks')
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
     // Static rock batches and exposed scarps cast shadows well past the
     // gravel patch. Moving centimetre-scale stones never invalidate this map.
     const blocks =
       contact &&
-      world.terrain.elevation?.piedmont &&
-      (world.rocks?.length || world.terrain.elevation.piedmont.scarps?.length)
+      ((world.terrain.elevation?.piedmont &&
+        (world.rocks?.length || world.terrain.elevation.piedmont.scarps?.length)) ||
+        (world.terrain.ledges && scanned))
         ? contactMap('boulders')
         : undefined
     if (blocks) scene.add(blocks.light, blocks.light.target)
     // A terrain-safe offset on the 416 m cascade is larger than a clast.
     // Isolate closed rock backs so the 128 m pass can use a millimetre bias.
-    const apron =
-      contact && hasScans(world) && (blocks || world.rocks?.length) ? contactMap('apron') : undefined
+    const apron = contact && scanned && (blocks || world.rocks?.length) ? contactMap('apron') : undefined
     if (apron) scene.add(apron.light, apron.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
@@ -325,10 +331,10 @@ export class ThreeRenderer implements Renderer {
     return {
       ready,
       // A shader HMR replaces the factory, even for an identical world.
-      canReuse: (next) => !this.candidate && identity === sceneKey(next),
+      canReuse: (next) => !this.candidate && identity === sceneKey(next, hasScans(next)),
       pick: (x, y) => parts.pick(camera, x, y),
       edit: (next, updated) => {
-        if (this.candidate || materialIdentity !== materialKey(next)) return
+        if (this.candidate || materialIdentity !== materialKey(next, hasScans(next))) return
         const edit = parts.install(updated, next)
         const contactChange =
           data.rocks !== updated.rocks ||
@@ -360,7 +366,7 @@ export class ThreeRenderer implements Renderer {
             oldSurface?.dispose()
             edit.commit()
             data = updated
-            identity = sceneKey(next)
+            identity = sceneKey(next, hasScans(next))
           },
           rollback() {
             if (oldSurface && water) {

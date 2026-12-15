@@ -4,6 +4,15 @@
   "seed": 3311,
   "terrain": {
     "profile": "tundra",
+    "ledges": {
+      "face": "ledge",
+      "pebbles": 6.5,
+      "fields": [
+        { "center": [18, -508], "radius": 3, "span": 9.8, "count": 1 },
+        { "center": [-107, -698], "radius": 9, "span": 29, "count": 1 },
+        { "center": [48, -443], "radius": 20, "span": 32, "count": 2 }
+      ]
+    },
     "elevation": {
       "id": "skye",
       "focus": [33, -512],
@@ -607,6 +616,33 @@
       "label": "탐방로 전경",
       "reference": "crag-04",
       "frame": 620
+    },
+    {
+      "id": "outcrop",
+      "label": "초원의 현무암 절벽",
+      "eye": [23.67, 212.842, -507.799],
+      "target": [-54.625, 230.872, -474.709],
+      "fov": 52,
+      "frame": 0,
+      "reference": "crag-03"
+    },
+    {
+      "id": "rimrock",
+      "label": "바위 너머 능선",
+      "eye": [15.782, 213.623, -515.138],
+      "target": [-3.339, 215.323, -432.316],
+      "fov": 45,
+      "frame": 0,
+      "reference": "moor-05"
+    },
+    {
+      "id": "trailbed",
+      "reference": "moor-06",
+      "label": "탐방로의 화산 자갈",
+      "eye": [36.929, 192.454, -397.059],
+      "target": [35.751, 192.556, -398.421],
+      "fov": 47,
+      "frame": 0
     }
   ],
   "render": {

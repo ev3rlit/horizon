@@ -4,6 +4,15 @@
   "seed": 845,
   "terrain": {
     "profile": "tundra",
+    "ledges": {
+      "face": "crag",
+      "pebbles": 3.75,
+      "fields": [
+        { "center": [1184, 890], "radius": 4, "span": 9.6, "count": 1 },
+        { "center": [1193, 843], "radius": 8, "span": 12, "count": 1 },
+        { "center": [1248, 853], "radius": 8, "span": 14, "count": 1 }
+      ]
+    },
     "elevation": {
       "id": "stokksnes",
       "datum": 1.03,
@@ -209,6 +218,24 @@
       "target": [888, 450, -2102],
       "fov": 29,
       "reference": "mass-01"
+    },
+    {
+      "id": "outcrop",
+      "label": "검은 모래와 용암층",
+      "eye": [1206.833, 1.943, 855.348],
+      "target": [1175.755, 6.682, 776.233],
+      "fov": 40,
+      "frame": 0,
+      "reference": "shore-01"
+    },
+    {
+      "id": "strand",
+      "reference": "shore-07",
+      "label": "검은 모래와 물가",
+      "eye": [1204.062, 0.847, 850.945],
+      "target": [1203.977, 0.523, 849.147],
+      "fov": 48,
+      "frame": 0
     }
   ]
 }
