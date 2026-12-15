@@ -1,0 +1,2616 @@
+{
+  "revision": "00b1e7e9cc08911f4ce5afda07c6a7a65c09ff67",
+  "baseline": "13e97efa1a1747cd4c51f0ac295003b621a2c1f6",
+  "engine": "88190c994216f682543b0ffe1825fb71489548ef1b0fcd6e2455304a6d34b43a",
+  "geometry": {
+    "default": {
+      "cases": 7,
+      "cliffs": 29,
+      "fallen": 1784,
+      "openEdgeSamples": 34753,
+      "minimumBurialMetres": 0.2774451482769109,
+      "pickRays": 580,
+      "cameraChecks": 5092,
+      "affected": 0,
+      "minimumGateClearanceMetres": 0.08339592413824448
+    },
+    "worlds": [
+      {
+        "file": "00-rime.json",
+        "checks": 723,
+        "affected": 0,
+        "cliffs": 4,
+        "fallen": 255,
+        "gate": 1.2780295272362334,
+        "rays": 80,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 32359,
+        "sites": 4,
+        "debris": 255,
+        "openEdges": 127,
+        "probes": 3648,
+        "nearest": -1.019649821608125
+      },
+      {
+        "file": "01-boreal.json",
+        "checks": 722,
+        "affected": 0,
+        "cliffs": 5,
+        "fallen": 429,
+        "gate": 2.945229604838893,
+        "rays": 100,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 30000,
+        "sites": 5,
+        "debris": 429,
+        "openEdges": 278,
+        "probes": 9285,
+        "nearest": -2.4126647208231304
+      },
+      {
+        "file": "02-solace.json",
+        "checks": 627,
+        "affected": 0,
+        "cliffs": 5,
+        "fallen": 316,
+        "gate": 0.7179582810858562,
+        "rays": 100,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 21146,
+        "sites": 5,
+        "debris": 316,
+        "openEdges": 276,
+        "probes": 9236,
+        "nearest": -0.9915444942952973
+      },
+      {
+        "file": "03-krossa.json",
+        "checks": 726,
+        "affected": 0,
+        "cliffs": 4,
+        "fallen": 195,
+        "gate": 0.23940944026371902,
+        "rays": 80,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 32359,
+        "sites": 4,
+        "debris": 195,
+        "openEdges": 127,
+        "probes": 3258,
+        "nearest": -0.35249198932618264
+      },
+      {
+        "file": "04-stokksnes.json",
+        "checks": 728,
+        "affected": 0,
+        "cliffs": 3,
+        "fallen": 84,
+        "gate": 0.24062432435330333,
+        "rays": 60,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 32359,
+        "sites": 3,
+        "debris": 84,
+        "openEdges": 127,
+        "probes": 1905,
+        "nearest": -0.4220608007844897
+      },
+      {
+        "file": "05-landmannalaugar.json",
+        "checks": 729,
+        "affected": 0,
+        "cliffs": 5,
+        "fallen": 280,
+        "gate": 0.08339592413824448,
+        "rays": 100,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 32359,
+        "sites": 5,
+        "debris": 280,
+        "openEdges": 127,
+        "probes": 3249,
+        "nearest": -0.2774451482769109
+      },
+      {
+        "file": "06-skye.json",
+        "checks": 837,
+        "affected": 0,
+        "cliffs": 3,
+        "fallen": 225,
+        "gate": 0.5407966355052167,
+        "rays": 60,
+        "maps": 36,
+        "bytes": 42552721,
+        "shapes": 4,
+        "lods": [
+          42,
+          96,
+          216,
+          552,
+          1250
+        ],
+        "cliffTriangles": 30000,
+        "sites": 3,
+        "debris": 225,
+        "openEdges": 278,
+        "probes": 4172,
+        "nearest": -0.48049201855656065
+      }
+    ],
+    "variations": {
+      "cases": 56,
+      "cliffs": 238,
+      "fallen": 15069,
+      "openEdgeSamples": 287368,
+      "minimumBurialMetres": 0.2595917594367734,
+      "pickRays": 4760,
+      "cameraChecks": 40736,
+      "affected": 29,
+      "minimumGateClearanceMetres": 0.08339592413824448
+    },
+    "seeds": [
+      0,
+      4294967295,
+      2654435761,
+      1779033703,
+      5638,
+      5639,
+      5640,
+      5641,
+      742,
+      743,
+      744,
+      745,
+      1060,
+      1061,
+      1062,
+      1063,
+      3312,
+      3313,
+      3314,
+      3315,
+      846,
+      847,
+      848,
+      849,
+      77152,
+      77153,
+      77154,
+      77155
+    ]
+  },
+  "photo": {
+    "width": 1920,
+    "height": 800,
+    "controls": 52,
+    "pngCount": 215,
+    "shots": [
+      {
+        "key": "06-outcrop",
+        "world": "f73a40c299bccbefc5fb4ee1d3b8cbfce1c0f4e02707d41432da7a90475d7608",
+        "baselineWorld": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+        "baselinePNG": "aebd8db2bdd69200b915b9897aa263b35ee1035c9149af4292a3a042f9fa6bbe",
+        "offPNG": "aebd8db2bdd69200b915b9897aa263b35ee1035c9149af4292a3a042f9fa6bbe",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "f6c96c43720713d8541598e455f9e9a22e2429ff6715b77e7e934e1872d2dfa4",
+        "calls": 26,
+        "triangles": 500793,
+        "textures": 26,
+        "geometries": 23,
+        "displayRGBDelta": {
+          "mean": 11.32,
+          "p99": 75,
+          "max": 191
+        },
+        "lightOnlyDelta": {
+          "mean": 6.388,
+          "p99": 25,
+          "max": 69
+        },
+        "baseline": {
+          "edgeDensity": 0.435,
+          "colorEntropyBits": 5.45,
+          "dominantColorShare": 0.124,
+          "luminance": {
+            "p5": 36.6,
+            "p95": 173.7,
+            "contrast": 137.1
+          }
+        },
+        "live": {
+          "edgeDensity": 0.497,
+          "colorEntropyBits": 5.85,
+          "dominantColorShare": 0.124,
+          "luminance": {
+            "p5": 20.2,
+            "p95": 173.8,
+            "contrast": 153.5
+          }
+        },
+        "pathPNG": "fd4610695efffae442b260bc599b0272aeec092eced08102dd3265dbce29713c",
+        "traceTriangles": 400097,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "06-daybreak",
+        "world": "f73a40c299bccbefc5fb4ee1d3b8cbfce1c0f4e02707d41432da7a90475d7608",
+        "baselineWorld": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+        "baselinePNG": "378e283022fd508d2e942ae4e94128e9dde71739fc8385b5597e2f9f3b662ad3",
+        "offPNG": "378e283022fd508d2e942ae4e94128e9dde71739fc8385b5597e2f9f3b662ad3",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "b5c2f79c850bea6d9ed590425e7b633aaf1e72ddab0097349a9fb797da1f68ed",
+        "calls": 27,
+        "triangles": 496857,
+        "textures": 26,
+        "geometries": 23,
+        "displayRGBDelta": {
+          "mean": 9.449,
+          "p99": 64,
+          "max": 179
+        },
+        "lightOnlyDelta": {
+          "mean": 7.576,
+          "p99": 29,
+          "max": 90
+        },
+        "baseline": {
+          "edgeDensity": 0.478,
+          "colorEntropyBits": 5.88,
+          "dominantColorShare": 0.136,
+          "luminance": {
+            "p5": 34.5,
+            "p95": 157.5,
+            "contrast": 123
+          }
+        },
+        "live": {
+          "edgeDensity": 0.542,
+          "colorEntropyBits": 6,
+          "dominantColorShare": 0.136,
+          "luminance": {
+            "p5": 31.2,
+            "p95": 158.7,
+            "contrast": 127.5
+          }
+        }
+      },
+      {
+        "key": "06-trailbed",
+        "world": "f73a40c299bccbefc5fb4ee1d3b8cbfce1c0f4e02707d41432da7a90475d7608",
+        "baselineWorld": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+        "baselinePNG": "a084a50160e9851ebfaa7285f55b3f4d458d8c1cf38e53093f926d0a93319876",
+        "offPNG": "a084a50160e9851ebfaa7285f55b3f4d458d8c1cf38e53093f926d0a93319876",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "52a325b6248e3eff7190ecafae5246e9a8e8510983bbd6f7f50bc8896f0d97c1",
+        "calls": 27,
+        "triangles": 554143,
+        "textures": 26,
+        "geometries": 23,
+        "displayRGBDelta": {
+          "mean": 16.488,
+          "p99": 79,
+          "max": 178
+        },
+        "lightOnlyDelta": {
+          "mean": 6.886,
+          "p99": 18,
+          "max": 54
+        },
+        "baseline": {
+          "edgeDensity": 0.785,
+          "colorEntropyBits": 6.21,
+          "dominantColorShare": 0.053,
+          "luminance": {
+            "p5": 49.4,
+            "p95": 153.9,
+            "contrast": 104.6
+          }
+        },
+        "live": {
+          "edgeDensity": 0.814,
+          "colorEntropyBits": 6.31,
+          "dominantColorShare": 0.044,
+          "luminance": {
+            "p5": 44,
+            "p95": 150.8,
+            "contrast": 106.8
+          }
+        },
+        "pathPNG": "9d2901e629201412db1737e68c8d9fdc54ff1f10a98b82a7a638080cc8e43234",
+        "traceTriangles": 386951,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "06-pass",
+        "world": "f73a40c299bccbefc5fb4ee1d3b8cbfce1c0f4e02707d41432da7a90475d7608",
+        "baselineWorld": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+        "baselinePNG": "32d048813bec11b3dc53cb45bbe6d9a387aee99548638217c881f423b5b300db",
+        "offPNG": "32d048813bec11b3dc53cb45bbe6d9a387aee99548638217c881f423b5b300db",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "a00f49065469575a9eccc148b61e9101cc24542957cc5dbc68f67be9faac9e1a",
+        "calls": 30,
+        "triangles": 519265,
+        "textures": 26,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 8.876,
+          "p99": 51,
+          "max": 154
+        },
+        "lightOnlyDelta": {
+          "mean": 8.042,
+          "p99": 32,
+          "max": 78
+        },
+        "baseline": {
+          "edgeDensity": 0.356,
+          "colorEntropyBits": 5.82,
+          "dominantColorShare": 0.099,
+          "luminance": {
+            "p5": 20.7,
+            "p95": 160.8,
+            "contrast": 140.1
+          }
+        },
+        "live": {
+          "edgeDensity": 0.462,
+          "colorEntropyBits": 6.13,
+          "dominantColorShare": 0.099,
+          "luminance": {
+            "p5": 25.1,
+            "p95": 161.3,
+            "contrast": 136.2
+          }
+        },
+        "pathPNG": "a80500733b6c81d19db844fd0664a1d70df109eaa8733ff84a754687c2ec7adb",
+        "traceTriangles": 402713,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "06-rimrock",
+        "world": "f73a40c299bccbefc5fb4ee1d3b8cbfce1c0f4e02707d41432da7a90475d7608",
+        "baselineWorld": "f6ecefee47b67fb2f185ec4f38cba39a8481e8a4eeb27432513f500421adcd3b",
+        "baselinePNG": "75d223602bd586920368240c1548a4a2a581327bc9f76b00e9df9ff14ee1f800",
+        "offPNG": "75d223602bd586920368240c1548a4a2a581327bc9f76b00e9df9ff14ee1f800",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "9fea608a0e7eaa4235fe5bdae89e095054432070e07f6d9f3e014846a097378f",
+        "calls": 26,
+        "triangles": 515043,
+        "textures": 26,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 16.712,
+          "p99": 124,
+          "max": 214
+        },
+        "lightOnlyDelta": {
+          "mean": 8.268,
+          "p99": 31,
+          "max": 86
+        },
+        "baseline": {
+          "edgeDensity": 0.517,
+          "colorEntropyBits": 5.75,
+          "dominantColorShare": 0.111,
+          "luminance": {
+            "p5": 27.9,
+            "p95": 155.5,
+            "contrast": 127.6
+          }
+        },
+        "live": {
+          "edgeDensity": 0.548,
+          "colorEntropyBits": 5.8,
+          "dominantColorShare": 0.107,
+          "luminance": {
+            "p5": 18.6,
+            "p95": 154.5,
+            "contrast": 136
+          }
+        }
+      },
+      {
+        "key": "03-outcrop",
+        "world": "0c7174e36d1f07af684ccca1d6e0aea9e566343caf6fb1f3427cb4bfc7d48103",
+        "baselineWorld": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+        "baselinePNG": "bd7a55b483740743efd696f9219aebbafe7b98d56799547b266a163f318fcc40",
+        "offPNG": "bd7a55b483740743efd696f9219aebbafe7b98d56799547b266a163f318fcc40",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "465f7c8f3f0c378883abcacfd74fe2fd6339995202744332c883df7881b3e882",
+        "calls": 115,
+        "triangles": 4884342,
+        "textures": 40,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 16.3,
+          "p99": 112,
+          "max": 232
+        },
+        "lightOnlyDelta": {
+          "mean": 8.441,
+          "p99": 51,
+          "max": 181
+        },
+        "baseline": {
+          "edgeDensity": 0.605,
+          "colorEntropyBits": 6.54,
+          "dominantColorShare": 0.051,
+          "luminance": {
+            "p5": 14.4,
+            "p95": 197.1,
+            "contrast": 182.6
+          }
+        },
+        "live": {
+          "edgeDensity": 0.583,
+          "colorEntropyBits": 6.34,
+          "dominantColorShare": 0.064,
+          "luminance": {
+            "p5": 13.6,
+            "p95": 200.3,
+            "contrast": 186.8
+          }
+        }
+      },
+      {
+        "key": "03-strand",
+        "world": "0c7174e36d1f07af684ccca1d6e0aea9e566343caf6fb1f3427cb4bfc7d48103",
+        "baselineWorld": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+        "baselinePNG": "ca2995ac188d68d299eeb4f421ecf471788b7605796255e8944d7297c1a96350",
+        "offPNG": "ca2995ac188d68d299eeb4f421ecf471788b7605796255e8944d7297c1a96350",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "641845502974030271825a86001bca694de42f6430a2fa52e65ed258ea51f409",
+        "calls": 91,
+        "triangles": 3428580,
+        "textures": 40,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 31.32,
+          "p99": 156,
+          "max": 243
+        },
+        "lightOnlyDelta": {
+          "mean": 17.779,
+          "p99": 144,
+          "max": 198
+        },
+        "baseline": {
+          "edgeDensity": 0.766,
+          "colorEntropyBits": 5.43,
+          "dominantColorShare": 0.139,
+          "luminance": {
+            "p5": 16.5,
+            "p95": 142,
+            "contrast": 125.5
+          }
+        },
+        "live": {
+          "edgeDensity": 0.742,
+          "colorEntropyBits": 5.75,
+          "dominantColorShare": 0.088,
+          "luminance": {
+            "p5": 11.5,
+            "p95": 171,
+            "contrast": 159.5
+          }
+        }
+      },
+      {
+        "key": "03-moss",
+        "world": "0c7174e36d1f07af684ccca1d6e0aea9e566343caf6fb1f3427cb4bfc7d48103",
+        "baselineWorld": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+        "baselinePNG": "a06353eda2a2f1d79b39eabc52b6e3366fd0df241ac2a75913aed3cb60f2dd74",
+        "offPNG": "a06353eda2a2f1d79b39eabc52b6e3366fd0df241ac2a75913aed3cb60f2dd74",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "da7d81ca21f27dbc0de6e00a5a97d7ba92f7f8a8a29e4b14fc1cf42d8a80a1d6",
+        "calls": 122,
+        "triangles": 5214522,
+        "textures": 40,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 12.561,
+          "p99": 113,
+          "max": 241
+        },
+        "lightOnlyDelta": {
+          "mean": 7.31,
+          "p99": 67,
+          "max": 182
+        },
+        "baseline": {
+          "edgeDensity": 0.475,
+          "colorEntropyBits": 6.53,
+          "dominantColorShare": 0.056,
+          "luminance": {
+            "p5": 12.6,
+            "p95": 228.3,
+            "contrast": 215.7
+          }
+        },
+        "live": {
+          "edgeDensity": 0.464,
+          "colorEntropyBits": 6.5,
+          "dominantColorShare": 0.046,
+          "luminance": {
+            "p5": 19,
+            "p95": 230.3,
+            "contrast": 211.3
+          }
+        }
+      },
+      {
+        "key": "03-braids",
+        "world": "0c7174e36d1f07af684ccca1d6e0aea9e566343caf6fb1f3427cb4bfc7d48103",
+        "baselineWorld": "529b62984de77441ee1d40f949b5d1d85ebedb0fa507797fdd08311cb71b3f7d",
+        "baselinePNG": "73d0dd6815dff008c21fced17d4740c38765235baa9c18b418ae0ed7a74126a2",
+        "offPNG": "73d0dd6815dff008c21fced17d4740c38765235baa9c18b418ae0ed7a74126a2",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "706506e059d4106ea34b6a049e0adc274bb71d9e79c024eac536fbfd61f6fb79",
+        "calls": 48,
+        "triangles": 2242460,
+        "textures": 40,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 5.759,
+          "p99": 63,
+          "max": 196
+        },
+        "lightOnlyDelta": {
+          "mean": 4.93,
+          "p99": 54,
+          "max": 163
+        },
+        "baseline": {
+          "edgeDensity": 0.402,
+          "colorEntropyBits": 6.19,
+          "dominantColorShare": 0.042,
+          "luminance": {
+            "p5": 60.3,
+            "p95": 234.2,
+            "contrast": 173.9
+          }
+        },
+        "live": {
+          "edgeDensity": 0.385,
+          "colorEntropyBits": 6.21,
+          "dominantColorShare": 0.041,
+          "luminance": {
+            "p5": 58,
+            "p95": 235.2,
+            "contrast": 177.2
+          }
+        }
+      },
+      {
+        "key": "04-outcrop",
+        "world": "2f0d14ea5e82bd8b748a055f9c107908c10f1d0e778e219587ab13068f12da82",
+        "baselineWorld": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+        "baselinePNG": "4afd9286f87b9910e004cd518ca4474502bf131c3ec262b51b5fe0d826945e02",
+        "offPNG": "4afd9286f87b9910e004cd518ca4474502bf131c3ec262b51b5fe0d826945e02",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "09b9dbb483818689e7da387377a866f5d38789602f47e4c96c483f4ea67f1db0",
+        "calls": 60,
+        "triangles": 2701003,
+        "textures": 40,
+        "geometries": 20,
+        "displayRGBDelta": {
+          "mean": 7.047,
+          "p99": 66,
+          "max": 162
+        },
+        "lightOnlyDelta": {
+          "mean": 5.062,
+          "p99": 18,
+          "max": 71
+        },
+        "baseline": {
+          "edgeDensity": 0.429,
+          "colorEntropyBits": 5.94,
+          "dominantColorShare": 0.042,
+          "luminance": {
+            "p5": 30.4,
+            "p95": 166.7,
+            "contrast": 136.3
+          }
+        },
+        "live": {
+          "edgeDensity": 0.44,
+          "colorEntropyBits": 6.14,
+          "dominantColorShare": 0.052,
+          "luminance": {
+            "p5": 24.1,
+            "p95": 166.7,
+            "contrast": 142.6
+          }
+        }
+      },
+      {
+        "key": "04-strand",
+        "world": "2f0d14ea5e82bd8b748a055f9c107908c10f1d0e778e219587ab13068f12da82",
+        "baselineWorld": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+        "baselinePNG": "ab76815af07470542ac8e0177e361c8f2b0df4590f832caa94079b986a329540",
+        "offPNG": "ab76815af07470542ac8e0177e361c8f2b0df4590f832caa94079b986a329540",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "ec3c16803523633ad2d3b4e5d5b5136e1d2aaed660e2183a3f7fd0c9a8ec1985",
+        "calls": 61,
+        "triangles": 2722879,
+        "textures": 40,
+        "geometries": 22,
+        "displayRGBDelta": {
+          "mean": 5.535,
+          "p99": 57,
+          "max": 182
+        },
+        "lightOnlyDelta": {
+          "mean": 4.235,
+          "p99": 17,
+          "max": 74
+        },
+        "baseline": {
+          "edgeDensity": 0.253,
+          "colorEntropyBits": 5.44,
+          "dominantColorShare": 0.134,
+          "luminance": {
+            "p5": 20.9,
+            "p95": 161.9,
+            "contrast": 141.1
+          }
+        },
+        "live": {
+          "edgeDensity": 0.287,
+          "colorEntropyBits": 5.63,
+          "dominantColorShare": 0.116,
+          "luminance": {
+            "p5": 18.7,
+            "p95": 161.3,
+            "contrast": 142.6
+          }
+        }
+      },
+      {
+        "key": "04-dawn",
+        "world": "2f0d14ea5e82bd8b748a055f9c107908c10f1d0e778e219587ab13068f12da82",
+        "baselineWorld": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+        "baselinePNG": "308425c79c940228ec873f1b5e2e5a53591f6a02801576701c70fea2be47a185",
+        "offPNG": "308425c79c940228ec873f1b5e2e5a53591f6a02801576701c70fea2be47a185",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "b529c0e72da8742957a9f012acde0058e3563b4899a686fe6346c16a7b56d872",
+        "calls": 76,
+        "triangles": 4407859,
+        "textures": 40,
+        "geometries": 22,
+        "displayRGBDelta": {
+          "mean": 4.227,
+          "p99": 26,
+          "max": 170
+        },
+        "lightOnlyDelta": {
+          "mean": 3.554,
+          "p99": 16,
+          "max": 71
+        },
+        "baseline": {
+          "edgeDensity": 0.43,
+          "colorEntropyBits": 5.96,
+          "dominantColorShare": 0.112,
+          "luminance": {
+            "p5": 19,
+            "p95": 173.9,
+            "contrast": 154.9
+          }
+        },
+        "live": {
+          "edgeDensity": 0.467,
+          "colorEntropyBits": 6.1,
+          "dominantColorShare": 0.051,
+          "luminance": {
+            "p5": 11.8,
+            "p95": 173.9,
+            "contrast": 162.1
+          }
+        }
+      },
+      {
+        "key": "04-tide",
+        "world": "2f0d14ea5e82bd8b748a055f9c107908c10f1d0e778e219587ab13068f12da82",
+        "baselineWorld": "e7ccca32f71a5e13e28cabe7d67b2047ccecb7dd0a8339d36cb6f9c5d6944bb8",
+        "baselinePNG": "42584cda9c3e75e075cad8a5391a891f5f34b5f00bf482e286a2acabcd04af5e",
+        "offPNG": "42584cda9c3e75e075cad8a5391a891f5f34b5f00bf482e286a2acabcd04af5e",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "b3957007529f226d4d4fb231404fb654c7b9a27bf2a2fc8025701554090375af",
+        "calls": 50,
+        "triangles": 2694783,
+        "textures": 40,
+        "geometries": 22,
+        "displayRGBDelta": {
+          "mean": 3.007,
+          "p99": 22,
+          "max": 161
+        },
+        "lightOnlyDelta": {
+          "mean": 2.689,
+          "p99": 16,
+          "max": 51
+        },
+        "baseline": {
+          "edgeDensity": 0.366,
+          "colorEntropyBits": 5.93,
+          "dominantColorShare": 0.058,
+          "luminance": {
+            "p5": 28.3,
+            "p95": 173.6,
+            "contrast": 145.3
+          }
+        },
+        "live": {
+          "edgeDensity": 0.379,
+          "colorEntropyBits": 6.06,
+          "dominantColorShare": 0.058,
+          "luminance": {
+            "p5": 22.8,
+            "p95": 173.6,
+            "contrast": 150.8
+          }
+        }
+      },
+      {
+        "key": "05-outcrop",
+        "world": "ae59519b715e533ec78d57d60519467c3fa53162e551fa99674a033dd1ca79be",
+        "baselineWorld": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+        "baselinePNG": "c2277b0cb70efcea05acd3e3bc1fe914b0a421fdfc12a560171a2c4095328d8f",
+        "offPNG": "c2277b0cb70efcea05acd3e3bc1fe914b0a421fdfc12a560171a2c4095328d8f",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "86c9f9c9b12f17e332360200245755efb7936d3ed6eb310b57a2f63e1a5aa384",
+        "calls": 43,
+        "triangles": 1216686,
+        "textures": 37,
+        "geometries": 23,
+        "displayRGBDelta": {
+          "mean": 16.543,
+          "p99": 94,
+          "max": 217
+        },
+        "lightOnlyDelta": {
+          "mean": 10.532,
+          "p99": 40,
+          "max": 73
+        },
+        "baseline": {
+          "edgeDensity": 0.53,
+          "colorEntropyBits": 6.22,
+          "dominantColorShare": 0.055,
+          "luminance": {
+            "p5": 40.7,
+            "p95": 188.3,
+            "contrast": 147.7
+          }
+        },
+        "live": {
+          "edgeDensity": 0.51,
+          "colorEntropyBits": 6.21,
+          "dominantColorShare": 0.064,
+          "luminance": {
+            "p5": 11.8,
+            "p95": 187.4,
+            "contrast": 175.6
+          }
+        },
+        "pathPNG": "0d869387462e8b3c9e4488999d76cf855c16181f140eec33bd7bf8e4f5bc31e7",
+        "traceTriangles": 1343132,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "05-talus",
+        "world": "ae59519b715e533ec78d57d60519467c3fa53162e551fa99674a033dd1ca79be",
+        "baselineWorld": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+        "baselinePNG": "fdc305e07c18c618c1b336a597a46bf7c4d59e837f7dbba294a31cd12e035d02",
+        "offPNG": "fdc305e07c18c618c1b336a597a46bf7c4d59e837f7dbba294a31cd12e035d02",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "832e4985d03b8862253e7927402402e731ac2fa7812c8611e5a2e6c6d4bae035",
+        "calls": 47,
+        "triangles": 1287945,
+        "textures": 37,
+        "geometries": 25,
+        "displayRGBDelta": {
+          "mean": 28.673,
+          "p99": 116,
+          "max": 222
+        },
+        "lightOnlyDelta": {
+          "mean": 15.735,
+          "p99": 44,
+          "max": 70
+        },
+        "baseline": {
+          "edgeDensity": 0.658,
+          "colorEntropyBits": 6.24,
+          "dominantColorShare": 0.067,
+          "luminance": {
+            "p5": 49.3,
+            "p95": 176.2,
+            "contrast": 126.9
+          }
+        },
+        "live": {
+          "edgeDensity": 0.736,
+          "colorEntropyBits": 6.6,
+          "dominantColorShare": 0.053,
+          "luminance": {
+            "p5": 24.9,
+            "p95": 153.8,
+            "contrast": 128.9
+          }
+        },
+        "pathPNG": "75e82eb637907589707071a589f1820418e19e0e993c23b631de94bd3ec5c449",
+        "traceTriangles": 1326890,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "05-crest",
+        "world": "ae59519b715e533ec78d57d60519467c3fa53162e551fa99674a033dd1ca79be",
+        "baselineWorld": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+        "baselinePNG": "b1534858c52dde42ebad10ce7e07b74156b818c9455ba20677162987da28de7f",
+        "offPNG": "b1534858c52dde42ebad10ce7e07b74156b818c9455ba20677162987da28de7f",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "5faf4946f60cb8b610cfb33a1d6110d11e457832d7512dd2fb23be63ec2603e2",
+        "calls": 42,
+        "triangles": 1209974,
+        "textures": 37,
+        "geometries": 25,
+        "displayRGBDelta": {
+          "mean": 11.323,
+          "p99": 70,
+          "max": 216
+        },
+        "lightOnlyDelta": {
+          "mean": 8.32,
+          "p99": 42,
+          "max": 70
+        },
+        "baseline": {
+          "edgeDensity": 0.548,
+          "colorEntropyBits": 6.61,
+          "dominantColorShare": 0.032,
+          "luminance": {
+            "p5": 52.4,
+            "p95": 198.2,
+            "contrast": 145.8
+          }
+        },
+        "live": {
+          "edgeDensity": 0.521,
+          "colorEntropyBits": 6.6,
+          "dominantColorShare": 0.026,
+          "luminance": {
+            "p5": 29.6,
+            "p95": 197.5,
+            "contrast": 167.9
+          }
+        },
+        "pathPNG": "2505ed001c159d3773b5783623b3561fadba6e229c6ea1a3e8c4aadaed234d63",
+        "traceTriangles": 1271702,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "05-snowfield",
+        "world": "ae59519b715e533ec78d57d60519467c3fa53162e551fa99674a033dd1ca79be",
+        "baselineWorld": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+        "baselinePNG": "eb6d6aa8c13268ca0ada45d1228c35a422499ebd1f3421cd079cba77a4ca68c6",
+        "offPNG": "eb6d6aa8c13268ca0ada45d1228c35a422499ebd1f3421cd079cba77a4ca68c6",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "d29364e4cfabf3c20b5e41df14044314848714233da9c55b50315d4acef62563",
+        "calls": 36,
+        "triangles": 1140406,
+        "textures": 37,
+        "geometries": 25,
+        "displayRGBDelta": {
+          "mean": 15.938,
+          "p99": 86,
+          "max": 151
+        },
+        "lightOnlyDelta": {
+          "mean": 8.916,
+          "p99": 57,
+          "max": 80
+        },
+        "baseline": {
+          "edgeDensity": 0.474,
+          "colorEntropyBits": 5.88,
+          "dominantColorShare": 0.181,
+          "luminance": {
+            "p5": 74.7,
+            "p95": 237.5,
+            "contrast": 162.8
+          }
+        },
+        "live": {
+          "edgeDensity": 0.636,
+          "colorEntropyBits": 6.29,
+          "dominantColorShare": 0.136,
+          "luminance": {
+            "p5": 70.9,
+            "p95": 236.6,
+            "contrast": 165.8
+          }
+        },
+        "pathPNG": "5d53851a61913ccfe32b8266a0e6d199dae8ce8d6a24101ab8c2ce0561066d8d",
+        "traceTriangles": 1137416,
+        "traceSamples": 96,
+        "bounces": 2
+      },
+      {
+        "key": "05-shelter",
+        "world": "ae59519b715e533ec78d57d60519467c3fa53162e551fa99674a033dd1ca79be",
+        "baselineWorld": "ae5070de43a20012f416e2a4aa76a7401a6ce2ad33c798c3501c13f2a36b2a5e",
+        "baselinePNG": "4d4e7dfaded2220a2ff2ca2656df7dc5c6da1a05cb18373ac402d26332c71fd4",
+        "offPNG": "4d4e7dfaded2220a2ff2ca2656df7dc5c6da1a05cb18373ac402d26332c71fd4",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "7cf7e508b025e983abea5739c37f7a625adaf12607a917bebc7f142cfa7947fc",
+        "calls": 25,
+        "triangles": 926073,
+        "textures": 37,
+        "geometries": 25,
+        "displayRGBDelta": {
+          "mean": 16.953,
+          "p99": 67,
+          "max": 191
+        },
+        "lightOnlyDelta": {
+          "mean": 14.594,
+          "p99": 55,
+          "max": 75
+        },
+        "baseline": {
+          "edgeDensity": 0.56,
+          "colorEntropyBits": 6.52,
+          "dominantColorShare": 0.04,
+          "luminance": {
+            "p5": 54,
+            "p95": 209.2,
+            "contrast": 155.2
+          }
+        },
+        "live": {
+          "edgeDensity": 0.539,
+          "colorEntropyBits": 6.36,
+          "dominantColorShare": 0.062,
+          "luminance": {
+            "p5": 32.3,
+            "p95": 207.5,
+            "contrast": 175.2
+          }
+        }
+      },
+      {
+        "key": "00-outcrop",
+        "world": "bc7eb115a2f7cce2ce748afae0fdb0a90ef7f9a6b1b96a2372a690281b08d5ee",
+        "baselineWorld": "5f86d9240c1cb3557270fbc4a1cdd5766402131d9d9bc8259a28b3f91e2526f1",
+        "baselinePNG": "dd114ef75bcf83b884c19baca8f70579af6d833ad0ead16d3561906450334faf",
+        "offPNG": "dd114ef75bcf83b884c19baca8f70579af6d833ad0ead16d3561906450334faf",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "2d1e0c8da40e6016665273d5c21658e03f69200483d442122611a89d5b1e4f73",
+        "calls": 54,
+        "triangles": 1439768,
+        "textures": 33,
+        "geometries": 21,
+        "displayRGBDelta": {
+          "mean": 15.457,
+          "p99": 76,
+          "max": 180
+        },
+        "lightOnlyDelta": {
+          "mean": 16.643,
+          "p99": 57,
+          "max": 84
+        },
+        "baseline": {
+          "edgeDensity": 0.381,
+          "colorEntropyBits": 5.44,
+          "dominantColorShare": 0.112,
+          "luminance": {
+            "p5": 46.6,
+            "p95": 156.3,
+            "contrast": 109.8
+          }
+        },
+        "live": {
+          "edgeDensity": 0.524,
+          "colorEntropyBits": 6.02,
+          "dominantColorShare": 0.07,
+          "luminance": {
+            "p5": 49.9,
+            "p95": 161.8,
+            "contrast": 111.8
+          }
+        }
+      },
+      {
+        "key": "00-arrival",
+        "world": "bc7eb115a2f7cce2ce748afae0fdb0a90ef7f9a6b1b96a2372a690281b08d5ee",
+        "baselineWorld": "5f86d9240c1cb3557270fbc4a1cdd5766402131d9d9bc8259a28b3f91e2526f1",
+        "baselinePNG": "d6375f0a4064ebc027827a66a6b14508757146f4d2f92f131e5a9f4c89218637",
+        "offPNG": "d6375f0a4064ebc027827a66a6b14508757146f4d2f92f131e5a9f4c89218637",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "ba66831ddaebf6c2faf8a683ee77022ca115979b6fc30cc958bb4241871fca05",
+        "calls": 56,
+        "triangles": 1536629,
+        "textures": 33,
+        "geometries": 21,
+        "displayRGBDelta": {
+          "mean": 11.35,
+          "p99": 87,
+          "max": 225
+        },
+        "lightOnlyDelta": {
+          "mean": 8.653,
+          "p99": 48,
+          "max": 184
+        },
+        "baseline": {
+          "edgeDensity": 0.273,
+          "colorEntropyBits": 6.19,
+          "dominantColorShare": 0.045,
+          "luminance": {
+            "p5": 30.9,
+            "p95": 217.3,
+            "contrast": 186.3
+          }
+        },
+        "live": {
+          "edgeDensity": 0.389,
+          "colorEntropyBits": 6.41,
+          "dominantColorShare": 0.046,
+          "luminance": {
+            "p5": 46.7,
+            "p95": 217.4,
+            "contrast": 170.7
+          }
+        }
+      },
+      {
+        "key": "00-rimrock",
+        "world": "bc7eb115a2f7cce2ce748afae0fdb0a90ef7f9a6b1b96a2372a690281b08d5ee",
+        "baselineWorld": "5f86d9240c1cb3557270fbc4a1cdd5766402131d9d9bc8259a28b3f91e2526f1",
+        "baselinePNG": "8da9ded1657fb06338a0084b539ca24c685089f88da9cd1eb17e8b8c0273add8",
+        "offPNG": "8da9ded1657fb06338a0084b539ca24c685089f88da9cd1eb17e8b8c0273add8",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "16343c874241829b46aadad22e0f60cfd76d8dc3bd2a5c7cea0cf6ef21a20656",
+        "calls": 61,
+        "triangles": 1555436,
+        "textures": 33,
+        "geometries": 22,
+        "displayRGBDelta": {
+          "mean": 14.744,
+          "p99": 93,
+          "max": 232
+        },
+        "lightOnlyDelta": {
+          "mean": 10.735,
+          "p99": 52,
+          "max": 195
+        },
+        "baseline": {
+          "edgeDensity": 0.269,
+          "colorEntropyBits": 6.06,
+          "dominantColorShare": 0.047,
+          "luminance": {
+            "p5": 21.6,
+            "p95": 217.8,
+            "contrast": 196.2
+          }
+        },
+        "live": {
+          "edgeDensity": 0.365,
+          "colorEntropyBits": 6.31,
+          "dominantColorShare": 0.055,
+          "luminance": {
+            "p5": 21.1,
+            "p95": 218.1,
+            "contrast": 196.9
+          }
+        }
+      },
+      {
+        "key": "01-outcrop",
+        "world": "4cae690d1af311e40aee24e112b55a04a1a1c23baf1413a1c4f103c2a5837144",
+        "baselineWorld": "c1e861bce69ab239bc76797ce7a91d6d29162391a47438ea6aacd52fc071ce55",
+        "baselinePNG": "c5e27b682644383eea20afa2ccb014c5299f389baadf683106462f606922287d",
+        "offPNG": "c5e27b682644383eea20afa2ccb014c5299f389baadf683106462f606922287d",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "2ba3576c08aa616d26ea658e1c5985c4aec6340659ff7602192ba6312078b281",
+        "calls": 47,
+        "triangles": 1021957,
+        "textures": 33,
+        "geometries": 21,
+        "displayRGBDelta": {
+          "mean": 6.989,
+          "p99": 86,
+          "max": 248
+        },
+        "lightOnlyDelta": {
+          "mean": 5.395,
+          "p99": 31,
+          "max": 61
+        },
+        "baseline": {
+          "edgeDensity": 0.153,
+          "colorEntropyBits": 5.38,
+          "dominantColorShare": 0.223,
+          "luminance": {
+            "p5": 2.7,
+            "p95": 219.4,
+            "contrast": 216.8
+          }
+        },
+        "live": {
+          "edgeDensity": 0.2,
+          "colorEntropyBits": 5.36,
+          "dominantColorShare": 0.167,
+          "luminance": {
+            "p5": 6.2,
+            "p95": 219.4,
+            "contrast": 213.2
+          }
+        }
+      },
+      {
+        "key": "01-arrival",
+        "world": "4cae690d1af311e40aee24e112b55a04a1a1c23baf1413a1c4f103c2a5837144",
+        "baselineWorld": "c1e861bce69ab239bc76797ce7a91d6d29162391a47438ea6aacd52fc071ce55",
+        "baselinePNG": "99ce27fd73c321473c3f7eee63298c69f5b49a2b0281f5b0261eef820870dd9f",
+        "offPNG": "99ce27fd73c321473c3f7eee63298c69f5b49a2b0281f5b0261eef820870dd9f",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "2f4ddcdd04a0ee9c517736c8baa077e3c30daaa33f64b3de60922c842351f4c5",
+        "calls": 42,
+        "triangles": 1066227,
+        "textures": 33,
+        "geometries": 21,
+        "displayRGBDelta": {
+          "mean": 2.584,
+          "p99": 24,
+          "max": 86
+        },
+        "lightOnlyDelta": {
+          "mean": 2.629,
+          "p99": 25,
+          "max": 44
+        },
+        "baseline": {
+          "edgeDensity": 0.199,
+          "colorEntropyBits": 5.92,
+          "dominantColorShare": 0.082,
+          "luminance": {
+            "p5": 51.1,
+            "p95": 208,
+            "contrast": 156.9
+          }
+        },
+        "live": {
+          "edgeDensity": 0.228,
+          "colorEntropyBits": 6.03,
+          "dominantColorShare": 0.07,
+          "luminance": {
+            "p5": 51.7,
+            "p95": 208.5,
+            "contrast": 156.8
+          }
+        }
+      },
+      {
+        "key": "02-outcrop",
+        "world": "afaaa0068eacb112d51d1f268ebe1f27e850ae97c88634915378c83a5abefc4c",
+        "baselineWorld": "08996ade55422945b772dfc5986b9a73fbeac16581ee270441a28359e2f88651",
+        "baselinePNG": "716e4e7223aebc73cf96225501361baeec2cb981b2f686d9ce08248ff3348d72",
+        "offPNG": "716e4e7223aebc73cf96225501361baeec2cb981b2f686d9ce08248ff3348d72",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "ff31fbf1f05b561884ed02d392c655569bd5993f31bc50711efbcc3f7bcf0093",
+        "calls": 34,
+        "triangles": 495131,
+        "textures": 31,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 11.698,
+          "p99": 87,
+          "max": 216
+        },
+        "lightOnlyDelta": {
+          "mean": 11.307,
+          "p99": 44,
+          "max": 61
+        },
+        "baseline": {
+          "edgeDensity": 0.138,
+          "colorEntropyBits": 5.65,
+          "dominantColorShare": 0.093,
+          "luminance": {
+            "p5": 13.2,
+            "p95": 203.8,
+            "contrast": 190.6
+          }
+        },
+        "live": {
+          "edgeDensity": 0.24,
+          "colorEntropyBits": 5.44,
+          "dominantColorShare": 0.148,
+          "luminance": {
+            "p5": 26.5,
+            "p95": 200.7,
+            "contrast": 174.2
+          }
+        }
+      },
+      {
+        "key": "02-crossing",
+        "world": "afaaa0068eacb112d51d1f268ebe1f27e850ae97c88634915378c83a5abefc4c",
+        "baselineWorld": "08996ade55422945b772dfc5986b9a73fbeac16581ee270441a28359e2f88651",
+        "baselinePNG": "492bbe8bd5eda74e1e9ae2887b91eee28628433f840a5d43b7055d0fe9308e90",
+        "offPNG": "492bbe8bd5eda74e1e9ae2887b91eee28628433f840a5d43b7055d0fe9308e90",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "78b3b64fae9cb90609d2b07a8c8b8d7a29981710fa0cd0387fcd5b921e7fd73b",
+        "calls": 31,
+        "triangles": 476111,
+        "textures": 31,
+        "geometries": 24,
+        "displayRGBDelta": {
+          "mean": 8.194,
+          "p99": 56,
+          "max": 191
+        },
+        "lightOnlyDelta": {
+          "mean": 7.568,
+          "p99": 42,
+          "max": 70
+        },
+        "baseline": {
+          "edgeDensity": 0.273,
+          "colorEntropyBits": 6.32,
+          "dominantColorShare": 0.044,
+          "luminance": {
+            "p5": 23.7,
+            "p95": 202.5,
+            "contrast": 178.8
+          }
+        },
+        "live": {
+          "edgeDensity": 0.321,
+          "colorEntropyBits": 6.07,
+          "dominantColorShare": 0.048,
+          "luminance": {
+            "p5": 41.9,
+            "p95": 202.7,
+            "contrast": 160.8
+          }
+        }
+      },
+      {
+        "key": "02-rimrock",
+        "world": "afaaa0068eacb112d51d1f268ebe1f27e850ae97c88634915378c83a5abefc4c",
+        "baselineWorld": "08996ade55422945b772dfc5986b9a73fbeac16581ee270441a28359e2f88651",
+        "baselinePNG": "a3b6daeb36073a43cfef0c68dc36eaeff6cf5f1c628fe0c52526327c8dbb10a0",
+        "offPNG": "a3b6daeb36073a43cfef0c68dc36eaeff6cf5f1c628fe0c52526327c8dbb10a0",
+        "draws": [
+          2,
+          2
+        ],
+        "livePNG": "43167ba81a70afe209e1a282054957baeab00af359c6e2760d47c0a28856110c",
+        "calls": 35,
+        "triangles": 515797,
+        "textures": 31,
+        "geometries": 25,
+        "displayRGBDelta": {
+          "mean": 14.697,
+          "p99": 87,
+          "max": 230
+        },
+        "lightOnlyDelta": {
+          "mean": 12.119,
+          "p99": 47,
+          "max": 61
+        },
+        "baseline": {
+          "edgeDensity": 0.101,
+          "colorEntropyBits": 5.47,
+          "dominantColorShare": 0.171,
+          "luminance": {
+            "p5": 10.9,
+            "p95": 210.1,
+            "contrast": 199.1
+          }
+        },
+        "live": {
+          "edgeDensity": 0.394,
+          "colorEntropyBits": 5.64,
+          "dominantColorShare": 0.111,
+          "luminance": {
+            "p5": 29.1,
+            "p95": 210.3,
+            "contrast": 181.2
+          }
+        }
+      }
+    ]
+  },
+  "movie": {
+    "version": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+    "stream": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 800,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "24/1",
+      "duration": "43.000000",
+      "nb_read_frames": "1032"
+    },
+    "sha256": "72d7dcb7335f0dcccd1135325873ade6d776a4fd932ee200d9b701b2f00c091a",
+    "decoded": {
+      "sha256": "72d7dcb7335f0dcccd1135325873ade6d776a4fd932ee200d9b701b2f00c091a",
+      "width": 192,
+      "height": 80,
+      "channel": "gray",
+      "frames": 1032,
+      "unique": 1032,
+      "takes": [
+        {
+          "id": "06-outcrop",
+          "minimumSigma": 49.333,
+          "meanAbsLumaStep": 2.899,
+          "maxStep": 3.14,
+          "frame": 7
+        },
+        {
+          "id": "06-trailbed",
+          "minimumSigma": 23.099,
+          "meanAbsLumaStep": 3.629,
+          "maxStep": 3.815,
+          "frame": 98
+        },
+        {
+          "id": "03-outcrop",
+          "minimumSigma": 55.646,
+          "meanAbsLumaStep": 2.135,
+          "maxStep": 2.34,
+          "frame": 263
+        },
+        {
+          "id": "03-strand",
+          "minimumSigma": 44.869,
+          "meanAbsLumaStep": 4.243,
+          "maxStep": 4.872,
+          "frame": 333
+        },
+        {
+          "id": "04-outcrop",
+          "minimumSigma": 42.479,
+          "meanAbsLumaStep": 2.16,
+          "maxStep": 2.846,
+          "frame": 431
+        },
+        {
+          "id": "04-strand",
+          "minimumSigma": 41.914,
+          "meanAbsLumaStep": 2.322,
+          "maxStep": 2.703,
+          "frame": 503
+        },
+        {
+          "id": "00-outcrop",
+          "minimumSigma": 33.139,
+          "meanAbsLumaStep": 1.996,
+          "maxStep": 2.387,
+          "frame": 508
+        },
+        {
+          "id": "01-outcrop",
+          "minimumSigma": 80.49,
+          "meanAbsLumaStep": 0.722,
+          "maxStep": 0.74,
+          "frame": 641
+        },
+        {
+          "id": "02-outcrop",
+          "minimumSigma": 53.453,
+          "meanAbsLumaStep": 0.899,
+          "maxStep": 1.069,
+          "frame": 701
+        },
+        {
+          "id": "05-talus",
+          "minimumSigma": 34.71,
+          "meanAbsLumaStep": 3.516,
+          "maxStep": 3.638,
+          "frame": 799
+        },
+        {
+          "id": "05-snowfield",
+          "minimumSigma": 48.633,
+          "meanAbsLumaStep": 4.721,
+          "maxStep": 5.766,
+          "frame": 935
+        },
+        {
+          "id": "05-outcrop",
+          "minimumSigma": 50.326,
+          "meanAbsLumaStep": 1.8,
+          "maxStep": 1.888,
+          "frame": 938
+        }
+      ]
+    },
+    "sequence": [
+      {
+        "id": "06-outcrop",
+        "start": 0,
+        "count": 96,
+        "clearance": 0.9007964287104926,
+        "gateClearance": 0.5108677847594265,
+        "cliffGap": null,
+        "stoneGap": 0.4941774639987957,
+        "doc": "6283edf8fc72ecfe5aab55465cff894ad4e19683de3c88be86efbe8dc0e8d7c5",
+        "minimumContrast": 51.280451386636386,
+        "maxGreenStep": 10.04353125
+      },
+      {
+        "id": "06-trailbed",
+        "start": 96,
+        "count": 72,
+        "clearance": 1.0677770644535087,
+        "gateClearance": 0.5366462726771033,
+        "cliffGap": null,
+        "stoneGap": 11.418424579134523,
+        "doc": "f268c2f2890abc7a68349c8e19daaefcd682905fbfab1ce558c2175d0403f453",
+        "minimumContrast": 31.01642079385194,
+        "maxGreenStep": 17.916303385416665
+      },
+      {
+        "id": "03-outcrop",
+        "start": 168,
+        "count": 96,
+        "clearance": 2.4076036163635592,
+        "gateClearance": 2.030106436888119,
+        "cliffGap": null,
+        "stoneGap": 0.6208024399181524,
+        "doc": "156a1fafbfb0dcab90958b5a12ebe7de171d8425a16764fc9efc9b4f26afa30c",
+        "minimumContrast": 58.548393421012285,
+        "maxGreenStep": 10.210087890625
+      },
+      {
+        "id": "03-strand",
+        "start": 264,
+        "count": 72,
+        "clearance": 0.7661668880232869,
+        "gateClearance": 0.17684745878885066,
+        "cliffGap": null,
+        "stoneGap": 0.2679713691156892,
+        "doc": "ee02e60fed491c4b68ae309d3d6be20bed1d64feeed7d851ffad0bb4ce65b559",
+        "minimumContrast": 51.82289568503029,
+        "maxGreenStep": 20.424040364583334
+      },
+      {
+        "id": "04-outcrop",
+        "start": 336,
+        "count": 96,
+        "clearance": 1.64813669071958,
+        "gateClearance": 1.2871301908668364,
+        "cliffGap": null,
+        "stoneGap": 1.9427608838868684,
+        "doc": "c40c5d3c02f2f2204d7c8c77cf7d70278ffc5391189cc9f406e917be6c4c3167",
+        "minimumContrast": 43.66225891079294,
+        "maxGreenStep": 6.671151692708333
+      },
+      {
+        "id": "04-strand",
+        "start": 432,
+        "count": 72,
+        "clearance": 0.739,
+        "gateClearance": 0.1748987407751749,
+        "cliffGap": null,
+        "stoneGap": 1.9479667885382321,
+        "doc": "7a861dfd0a0a144c2b32085e412f4cc6879a3617a894d0b74de079479574b070",
+        "minimumContrast": 42.76467249000167,
+        "maxGreenStep": 5.794206380208333
+      },
+      {
+        "id": "00-outcrop",
+        "start": 504,
+        "count": 96,
+        "clearance": 1.8817221788629346,
+        "gateClearance": 1.5028622815180315,
+        "cliffGap": null,
+        "stoneGap": 0.5502931484636475,
+        "doc": "594b99fbc9bc92599c36e5a59d88751f40adff4e9b35c59d6925dc14def1d39e",
+        "minimumContrast": 35.64824003911273,
+        "maxGreenStep": 5.808165364583333
+      },
+      {
+        "id": "01-outcrop",
+        "start": 600,
+        "count": 96,
+        "clearance": 3.3409461886200447,
+        "gateClearance": 2.8328967573036863,
+        "cliffGap": null,
+        "stoneGap": 20.60496590391741,
+        "doc": "cf8d0bd20db56e26d21ce9f01d3ebe048b2f6add83bb440a1738f8eb6fc51896",
+        "minimumContrast": 80.8876459423325,
+        "maxGreenStep": 2.4000182291666667
+      },
+      {
+        "id": "02-outcrop",
+        "start": 696,
+        "count": 96,
+        "clearance": 1.172993283099359,
+        "gateClearance": 0.6141236865414328,
+        "cliffGap": null,
+        "stoneGap": 3.9620882413761636,
+        "doc": "434bf0345743672257d909ce4243a434a04005ee6389316f98c68886a575e932",
+        "minimumContrast": 55.06508128885441,
+        "maxGreenStep": 2.3873059895833335
+      },
+      {
+        "id": "05-talus",
+        "start": 792,
+        "count": 72,
+        "clearance": 0.7345206953126535,
+        "gateClearance": 0.06031959219302507,
+        "cliffGap": null,
+        "stoneGap": 0.6125216613828997,
+        "doc": "82ffece60ba2098841b56942d2631da1ceb42f47214082aa1f10f9f57459d715",
+        "minimumContrast": 38.60979198562415,
+        "maxGreenStep": 9.890740234375
+      },
+      {
+        "id": "05-snowfield",
+        "start": 864,
+        "count": 72,
+        "clearance": 0.8105042187494291,
+        "gateClearance": 0.8220912000236353,
+        "cliffGap": null,
+        "stoneGap": null,
+        "doc": "a8ce815247f3eaf70406fa4aff172ab84309b7f15fff34b6baeac10e6e0891e2",
+        "minimumContrast": 51.1100619241279,
+        "maxGreenStep": 13.971207682291666
+      },
+      {
+        "id": "05-outcrop",
+        "start": 936,
+        "count": 96,
+        "clearance": 1.7170811523444627,
+        "gateClearance": 1.1361657235364646,
+        "cliffGap": null,
+        "stoneGap": 1.464844866457057,
+        "doc": "30d9a788b6ed6364150102da2f272b5f545f8d929c21f3a5729dfa3936313b5e",
+        "minimumContrast": 52.130045011966445,
+        "maxGreenStep": 5.24073828125
+      }
+    ]
+  },
+  "canvas": [
+    {
+      "capture": "06-skye-1440.png",
+      "buffer": {
+        "width": 1080,
+        "height": 450
+      },
+      "metrics": {
+        "colorBuckets": 159,
+        "colorEntropyBits": 5.8,
+        "edgeDensity": 0.447,
+        "luminance": {
+          "mean": 100.2,
+          "p5": 22.8,
+          "p95": 173.7,
+          "contrast": 150.9
+        },
+        "dominantColorShare": 0.124,
+        "nonBackgroundShare": 0.876
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "06-skye-840.png",
+      "buffer": {
+        "width": 630,
+        "height": 263
+      },
+      "metrics": {
+        "colorBuckets": 157,
+        "colorEntropyBits": 5.76,
+        "edgeDensity": 0.385,
+        "luminance": {
+          "mean": 100.7,
+          "p5": 24.2,
+          "p95": 173.7,
+          "contrast": 149.5
+        },
+        "dominantColorShare": 0.124,
+        "nonBackgroundShare": 0.876
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "03-krossa-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 194,
+        "colorEntropyBits": 6.34,
+        "edgeDensity": 0.57,
+        "luminance": {
+          "mean": 91.4,
+          "p5": 14.9,
+          "p95": 200.4,
+          "contrast": 185.6
+        },
+        "dominantColorShare": 0.062,
+        "nonBackgroundShare": 0.938
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "04-stokksnes-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 149,
+        "colorEntropyBits": 6.13,
+        "edgeDensity": 0.427,
+        "luminance": {
+          "mean": 85.5,
+          "p5": 24.3,
+          "p95": 166.7,
+          "contrast": 142.4
+        },
+        "dominantColorShare": 0.053,
+        "nonBackgroundShare": 0.947
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "05-landmannalaugar-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 215,
+        "colorEntropyBits": 6.2,
+        "edgeDensity": 0.491,
+        "luminance": {
+          "mean": 86.9,
+          "p5": 12.3,
+          "p95": 187.3,
+          "contrast": 175
+        },
+        "dominantColorShare": 0.067,
+        "nonBackgroundShare": 0.933
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "00-rime-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 183,
+        "colorEntropyBits": 5.98,
+        "edgeDensity": 0.498,
+        "luminance": {
+          "mean": 96.2,
+          "p5": 50.9,
+          "p95": 161.6,
+          "contrast": 110.7
+        },
+        "dominantColorShare": 0.069,
+        "nonBackgroundShare": 0.931
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "01-boreal-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 129,
+        "colorEntropyBits": 5.36,
+        "edgeDensity": 0.187,
+        "luminance": {
+          "mean": 99.7,
+          "p5": 6.3,
+          "p95": 219.4,
+          "contrast": 213.1
+        },
+        "dominantColorShare": 0.165,
+        "nonBackgroundShare": 0.835
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    },
+    {
+      "capture": "02-solace-1440.png",
+      "buffer": {
+        "width": 1440,
+        "height": 600
+      },
+      "metrics": {
+        "colorBuckets": 160,
+        "colorEntropyBits": 5.44,
+        "edgeDensity": 0.231,
+        "luminance": {
+          "mean": 79.8,
+          "p5": 26.7,
+          "p95": 200.8,
+          "contrast": 174.1
+        },
+        "dominantColorShare": 0.145,
+        "nonBackgroundShare": 0.855
+      },
+      "consoleErrorCount": 0,
+      "pageErrorCount": 0
+    }
+  ],
+  "archivedViews": {
+    "base": "13e97ef",
+    "width": 1056,
+    "height": 440,
+    "exactScanOff": 23,
+    "exactDesert": 6,
+    "matched": {
+      "00-k0": "48b73e34790fed610e6da636b3925d6cf15b60d8fe9bf469f22ce1e212b8b464",
+      "00-k1": "dcafabe71d13de3e89c99d8139224932376c8cd85ecdcdf15c5a10f0d64587c4",
+      "01-k0": "01810ef6b377ca4bd578b03eda0da2ebe59109c63684ba3f58d700914fa5681b",
+      "01-k2": "a825b99a0950a0beede8cdde2aee7e4a3e559aad15f2b2647a0847f32ec4b56a",
+      "02-k0": "aea811f2e204de56d6b412633de8de482d9c032d6fb1fca30862952387c25164",
+      "02-k1": "4111a7bb6398da39b58e658ebac247b40f32a0aaa0e61efd167f10ae5cb59ba3",
+      "03-moss": "1c4327120fc7ef5803af79c80e331faab64993ba7eddced2a8a51bca28f385f4",
+      "03-braids": "df42a00d4b5ec8862dd29a767f3cd11884bebad587a871360e179444696793a6",
+      "03-veil": "beb4a06dfc9206c4145dbfdfc575620ce4c76b5692bb8890a9e866097f007a2b",
+      "04-dawn": "180f2000fdf1409be5744343fe04bde76d24e5dbfe7b151901cce0ea5ee928bc",
+      "04-tide": "dbc927257e3659180dfdc59270b1bc0aa99e919994e745ce7ab32ac8c0c32083",
+      "04-strata": "324e269ded907c92db36f6a9010e93129290a120c450ab9166d412c4ac8987e9",
+      "05-crest": "784d15ec8c651a318ff5779ac96e030ef1b2bcf086fd8d5e7ef769ab66b66d67",
+      "05-ochre": "a41eebd2e3653b91902013bba3c9fb9a6fc4483f83ae66b5c3255f51a1110908",
+      "05-shelter": "1aded84eda8047336bb0898f0c64100c16fea9f69395bfe0c737c2d014a5f0ac",
+      "05-divide": "2d90c02ea25a21dce726a26abb8a9625b8775b0b5f277f8e3bb064816e5754ca",
+      "06-daybreak": "de552b6968e50075c3344f3516078ec2e55144ecee37fb0b917020653acd4d4b",
+      "06-pass": "51faa3102676182c35dccf01276540fb18ddfc89a6065d295c4f25e93fffb4d5",
+      "06-outlook": "3a799c021c468993414314bd328572d77520743f0305642870f159d656a1eca8",
+      "06-shelf": "fc1d0df0d7931720df019a9f021fe30b6d53a410d85192db0920efc116361cc7",
+      "06-ridge": "9395edff792f4aa042c3436d1f75a9a23cbe8d74abed6f6125539d7fb063a015",
+      "06-steeple": "e3a8e399301d1180f98c08dd3b9444cf59ed13ec5f7a2f5a0a2a5d30103de664",
+      "06-aerie": "fa6fc8db2431ddfdc64baddebcea54ff137d6db805c11f9e652de8a548c47e14",
+      "07-gate": "6c42a8e4592467b76710982f6761626048955caaa1b0250a0095351cc71b416e",
+      "07-ridge": "27ec4a9f3b32db17d2ca85524ba56e50118f22b7c931166d7959adc25407602a",
+      "08-crest": "257470884a38e2b3c3db778b0eda6f5878056d2ae335d825e97c29193ffbfd75",
+      "08-clay": "e118f2b73bf31f60d9ce2d296a2d80db8b93a40ce12952e80b9492dcaf41f48f",
+      "09-scarp": "26b7f02b6956fd14e02dc7d0bbcc1979618d65e6792d9370c6d0498e0d8508c6",
+      "09-gravel": "81acc8578ef748b8434ee5168b062a4b2cc961b0723da121a0a2bbfb6f1d6592"
+    }
+  },
+  "webgl2": {
+    "width": 1248,
+    "height": 520,
+    "views": [
+      "00-k0",
+      "00-outcrop",
+      "00-rimrock",
+      "01-k0",
+      "01-outcrop",
+      "02-k0",
+      "02-outcrop",
+      "02-rimrock",
+      "03-k0",
+      "03-outcrop",
+      "03-strand",
+      "04-k0",
+      "04-outcrop",
+      "04-strand",
+      "05-k0",
+      "05-outcrop",
+      "05-talus",
+      "05-snowfield",
+      "06-k0",
+      "06-outcrop",
+      "06-rimrock",
+      "06-trailbed"
+    ],
+    "errors": [],
+    "images": {
+      "00-k0": "816f71f09df0f875466300867cc290b5f6fb5c512e9fe91eaa189f85e8f71bf1",
+      "00-outcrop": "f793dc716438861ad464fc3fa65589eaea71afd44d997b6a6b6c847643affb87",
+      "00-rimrock": "1dababe7d5918af40a650201d26e38adaf2019892d85be1bfa4a5377383fac1e",
+      "01-k0": "7c852022b602cf52612efd94ae75656638223bde1b70f3116bac4a453c603fb6",
+      "01-outcrop": "0af3294557670fe06451e67e0f793eac4b29b605f6015156b4a66b1b309be278",
+      "02-k0": "bfdf4dd58f1f6dbbd3c88e96ab17db3b98265d99ab4c4c237e3fdc8b7dc44067",
+      "02-outcrop": "df06ac5f4dc740fb13fc5d86a30635787257aba52e2f7e0aad84dd64957f4e53",
+      "02-rimrock": "3f99535351cd1952ccd65ffc031d9d50541884c5ec0502aab1c694ec03bde948",
+      "03-k0": "a091403bc735177e642665328e7f3a78c26a3cd4e53aa06571013f0b9ad78cc6",
+      "03-outcrop": "c2a4591b45c79a387929cebc65a1868ada138e69b3d855c6f67d42cbb36ec004",
+      "03-strand": "ebf100f6fb0b07fade7c4bfd2382d49584bca0ee09c451baa76d5086da47c910",
+      "04-k0": "bac832c0ced7ef1cf13f8a0b1873fe01f34fbe8bfd21c8184ea47fe16d998545",
+      "04-outcrop": "404049ffc10a5ad1a2ea6302df8ca9c915031dca89ac283c166de2511cf2e817",
+      "04-strand": "bfe713c51d45e99af4bf69cc7d1ae79a2cc394a6ce5dc2e2607b554c7153d89d",
+      "05-k0": "e33eb7c3f77114897434e6b1df3235b9e36d43fcc0b4d86baeac413213ab39ee",
+      "05-outcrop": "465767158288f5ecd3f2558cdbd935e0403c90cba18079984c1242071c4e59f0",
+      "05-talus": "06cdc2e6e531dec246bc59e2b4edaab407bd31f811f2fc041b9cc814b5024673",
+      "05-snowfield": "cf126d3bce916da4b9e48100933a1c9bc353a6b130d05e8b8f83b8e9c8c6e397",
+      "06-k0": "1a74696706adccc0344bcbdcf3e98fcab6cb2ad47081eb424b3c4f8766569cf9",
+      "06-outcrop": "b122b86626d37605a318ea0d834503ccd9a40ebe56c58879f38fdcaf2ad54888",
+      "06-rimrock": "a582fcf06bc1e8735738a995c597f596e3d53c938da3fb2e29c08516fb711b05",
+      "06-trailbed": "32f5adc13e162572809da194a4dbfdc2357a39d8143f6e6ee271cc939310f22d"
+    }
+  },
+  "studio": [
+    {
+      "gl": false,
+      "scanned": true,
+      "direct": 13.448,
+      "sky": 15.475,
+      "bounce": 1.058,
+      "placement": 8.500509545485427,
+      "gravel": 0.004725562575960022,
+      "ledge": 7.867002697086263,
+      "noScans": 10.772,
+      "pathSigma": 49.627
+    },
+    {
+      "gl": true,
+      "scanned": true,
+      "direct": 13.369,
+      "sky": 15.386,
+      "bounce": 1.053,
+      "placement": 8.473151536131358,
+      "gravel": 0.004597232601852481,
+      "ledge": 7.849644720084288,
+      "noScans": 10.709
+    }
+  ],
+  "packless": {
+    "highlands": {
+      "gl": false,
+      "scanned": false,
+      "pathSigma": 44.761
+    },
+    "desert": {
+      "gl": false,
+      "scanned": false,
+      "direct": 47.378,
+      "sky": 8.177,
+      "bounce": 0.796,
+      "pathSigma": 42.64
+    }
+  },
+  "incremental": [
+    {
+      "api": "WebGPU",
+      "active": {
+        "image": "1a9cf261bc38170caa0390359326bc9219b795ff90235dc3cc3dcea5f050ff3d",
+        "textures": 31,
+        "geometries": 14
+      },
+      "empty": {
+        "image": "3a9f9022ed2a0e28d570981d5747b0933f53cb821d66af519dd7f69676d7b8f3",
+        "textures": 28,
+        "geometries": 5
+      },
+      "restored": {
+        "image": "1a9cf261bc38170caa0390359326bc9219b795ff90235dc3cc3dcea5f050ff3d",
+        "textures": 31,
+        "geometries": 14
+      },
+      "stages": 0,
+      "rebuilt": {
+        "image": "3a9f9022ed2a0e28d570981d5747b0933f53cb821d66af519dd7f69676d7b8f3",
+        "textures": 28,
+        "geometries": 5
+      }
+    },
+    {
+      "api": "WebGL 2",
+      "active": {
+        "image": "e767a71d26fa09524a9dd2508df5f631596fb40f5ac761c64b264b4df79bdcdc",
+        "textures": 31,
+        "geometries": 14
+      },
+      "empty": {
+        "image": "5329c0c68ae2ff7032c6499c344473595ca0f7f4f25d1cc17cf0d1a7b1756bf8",
+        "textures": 28,
+        "geometries": 5
+      },
+      "restored": {
+        "image": "e767a71d26fa09524a9dd2508df5f631596fb40f5ac761c64b264b4df79bdcdc",
+        "textures": 31,
+        "geometries": 14
+      },
+      "stages": 0,
+      "rebuilt": {
+        "image": "5329c0c68ae2ff7032c6499c344473595ca0f7f4f25d1cc17cf0d1a7b1756bf8",
+        "textures": 28,
+        "geometries": 5
+      }
+    }
+  ],
+  "lifetime": [
+    {
+      "folder": "webgpu-lifetime",
+      "api": "WebGPU",
+      "samples": 4,
+      "browser": "159.0.8154.6",
+      "cycles": 4,
+      "worlds": 10,
+      "visits": 40,
+      "matching": 40,
+      "misses": [],
+      "driftAfterWarmup": [],
+      "hashDifferencesAfterWarmup": [],
+      "strict": true,
+      "peak": 1,
+      "launched": 51,
+      "after": {
+        "callbacks": 0,
+        "hostCallbacks": 0,
+        "observers": 0,
+        "workers": 0,
+        "listeners": []
+      }
+    },
+    {
+      "folder": "webgl-lifetime",
+      "api": "WebGL 2",
+      "samples": 4,
+      "browser": "159.0.8154.6",
+      "cycles": 4,
+      "worlds": 10,
+      "visits": 40,
+      "matching": 40,
+      "misses": [],
+      "driftAfterWarmup": [],
+      "hashDifferencesAfterWarmup": [],
+      "strict": true,
+      "peak": 1,
+      "launched": 51,
+      "after": {
+        "callbacks": 0,
+        "hostCallbacks": 0,
+        "observers": 0,
+        "workers": 0,
+        "listeners": []
+      }
+    },
+    {
+      "folder": "webgpu-repeat",
+      "api": "WebGPU",
+      "samples": 4,
+      "browser": "159.0.8154.6",
+      "cycles": 4,
+      "worlds": 10,
+      "visits": 40,
+      "matching": 40,
+      "misses": [],
+      "driftAfterWarmup": [],
+      "hashDifferencesAfterWarmup": [],
+      "strict": true,
+      "peak": 1,
+      "launched": 51,
+      "after": {
+        "callbacks": 0,
+        "hostCallbacks": 0,
+        "observers": 0,
+        "workers": 0,
+        "listeners": []
+      }
+    }
+  ],
+  "repeatStudy": {
+    "early04": {
+      "shot": "04-dawn",
+      "width": 672,
+      "height": 280,
+      "baseline": {
+        "draws": 115,
+        "distinct": 4,
+        "matchingMode": 112,
+        "mode": "04-dawn-3246afd0",
+        "maxChanged": 1398,
+        "maxComponentDelta": 20,
+        "maxAbsoluteDelta": 2540
+      },
+      "scanOff": {
+        "draws": 115,
+        "distinct": 3,
+        "matchingMode": 113,
+        "mode": "04-dawn-3246afd0",
+        "maxChanged": 23,
+        "maxComponentDelta": 2,
+        "maxAbsoluteDelta": 46
+      },
+      "baselineSingleSample": {
+        "draws": 115,
+        "distinct": 1,
+        "matchingMode": 115,
+        "mode": "04-dawn-8ac77d30",
+        "maxChanged": 0,
+        "maxComponentDelta": 0,
+        "maxAbsoluteDelta": 0
+      },
+      "scanOffSingleSample": {
+        "draws": 115,
+        "distinct": 1,
+        "matchingMode": 115,
+        "mode": "04-dawn-8ac77d30",
+        "maxChanged": 0,
+        "maxComponentDelta": 0,
+        "maxAbsoluteDelta": 0
+      }
+    },
+    "check09": {
+      "shot": "09-black-mountains",
+      "samples": 4,
+      "width": 360,
+      "height": 150,
+      "pairs": 128,
+      "failures": 0,
+      "maxChanged": 0,
+      "maxComponentDelta": 0,
+      "maxAbsoluteDelta": 0
+    },
+    "one09": {
+      "shot": "09-black-mountains",
+      "samples": 0,
+      "width": 360,
+      "height": 150,
+      "pairs": 128,
+      "failures": 0,
+      "maxChanged": 0,
+      "maxComponentDelta": 0,
+      "maxAbsoluteDelta": 0
+    }
+  },
+  "bundle": {
+    "coreFiles": 170,
+    "coreSHA256": "df71a9fbb66846c77a274cb9fac25977ac9d2d83c6cb81c885ae33f777af973c",
+    "asarSHA256": "b836f6d2e8354840edba57ae3b310cced76ab64f0d545f54a1521e1128a140cb",
+    "noticesSHA256": "587030d23ee93b27ff14b0116b0727bde2788951c35061f5a797255eb29e36d9",
+    "highlands": 36,
+    "desert": 30
+  },
+  "editor": {
+    "testRevision": "aaae12594719aa73eb4a613bf0339d8cd7e52643",
+    "launches": {
+      "api": "WebGPU",
+      "world": "01-boreal",
+      "frame": 240,
+      "os": "Darwin 25.2.0",
+      "electronVersion": "45.7.0",
+      "chrome": "156.0.8078.129",
+      "runtimeBytes": 417820376,
+      "archiveBytes": 148352722,
+      "pixels": {
+        "width": 1200,
+        "height": 500,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 50.60362350259303
+      },
+      "checks": [
+        {
+          "mode": "player",
+          "attempt": 1,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 5696.2,
+          "pngMs": 5748.83,
+          "workingSetKiB": 1233152
+        },
+        {
+          "mode": "studio",
+          "attempt": 1,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 1404.79,
+          "pngMs": 1447.49,
+          "workingSetKiB": 1317600
+        },
+        {
+          "mode": "player",
+          "attempt": 2,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 1382.96,
+          "pngMs": 1419.72,
+          "workingSetKiB": 1327104
+        },
+        {
+          "mode": "studio",
+          "attempt": 2,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 1379.1,
+          "pngMs": 1419.27,
+          "workingSetKiB": 1312544
+        },
+        {
+          "mode": "player",
+          "attempt": 3,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 1345.65,
+          "pngMs": 1387.69,
+          "workingSetKiB": 1326352
+        },
+        {
+          "mode": "studio",
+          "attempt": 3,
+          "hash": "90ef00242ac67c756eafa9938e6264cfadc88d83d8ec1362c4c72c4c571774f5",
+          "screenshotMs": 1381.58,
+          "pngMs": 1422.45,
+          "workingSetKiB": 1314288
+        }
+      ]
+    },
+    "trip": {
+      "hash": "b836f6d2e8354840edba57ae3b310cced76ab64f0d545f54a1521e1128a140cb",
+      "worldHash": "302b6abeec06f57ca41425266acfab431d13b7418bd1889ed46521972ea3942c",
+      "studioHash": "0aeec528750c8d570f32322e3201f2763cba9e790674f50756a1beff151aaf66",
+      "playerHash": "0aeec528750c8d570f32322e3201f2763cba9e790674f50756a1beff151aaf66",
+      "rehearsal": {
+        "eye": [
+          -52.613333333333344,
+          112.76977777777778,
+          574.8444444444444
+        ],
+        "target": [
+          -217.44051232040297,
+          194.67257789908706,
+          -612.2653766023384
+        ],
+        "fov": 63,
+        "id": "view-1",
+        "label": "시점 1",
+        "frame": 240
+      },
+      "reference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 49.387654883060094
+      },
+      "preview": {
+        "width": 900,
+        "height": 375,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.86286815814936
+      },
+      "bookmark": {
+        "width": 900,
+        "height": 375,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 48.86286815814936
+      }
+    },
+    "field": {
+      "archive": "b836f6d2e8354840edba57ae3b310cced76ab64f0d545f54a1521e1128a140cb",
+      "photos": 156,
+      "decodedOnFirstOpen": 5,
+      "overlay": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.57221290329102
+      },
+      "frame": 192,
+      "studio": "b9e60ef861c9723da56f89e3c88be2bb4272be9a255cf41d35854d9c65c03df2",
+      "player": "b9e60ef861c9723da56f89e3c88be2bb4272be9a255cf41d35854d9c65c03df2",
+      "bookmark": {
+        "width": 1152,
+        "height": 480,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 70.90042250326913
+      },
+      "difference": {
+        "width": 2592,
+        "height": 1080,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 65.23156898713154
+      }
+    },
+    "swatch": {
+      "reference": "lava-01",
+      "mark": {
+        "x": 594,
+        "y": 415
+      },
+      "sample": "#543624",
+      "original": "#8a884a",
+      "pigment": "#aa7c51",
+      "amount": 75,
+      "preserve": true,
+      "preview": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0.00008757716049382716,
+        "p99": 0,
+        "max": 12,
+        "sigma": 62.972354937806365
+      },
+      "delta": {
+        "width": 1440,
+        "height": 600,
+        "mean": 1.1639961419753087,
+        "p99": 21,
+        "max": 33,
+        "sigma": 62.972354937806365
+      },
+      "undo": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.972354937806365
+      },
+      "redo": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.984145140044134
+      },
+      "studio": "2c481254a7f990717f9a551d6cca8aa4eecf2a8412bb083a8531829fa6298007",
+      "player": "2c481254a7f990717f9a551d6cca8aa4eecf2a8412bb083a8531829fa6298007",
+      "reopen": {
+        "width": 1440,
+        "height": 600,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 62.984145140044134
+      }
+    },
+    "map": {
+      "shoreDepth": 0.04,
+      "pixels": {
+        "width": 384,
+        "height": 384,
+        "colors": 7298,
+        "water": 107964,
+        "land": 39492
+      },
+      "overlay": {
+        "width": 1392,
+        "height": 580,
+        "mean": 0,
+        "p99": 0,
+        "max": 0,
+        "sigma": 51.73102518609718
+      },
+      "pos": "X 1195 · Z 894 · 지면 0.7 m",
+      "bookmark": {
+        "eye": [
+          1194.7054380664654,
+          12.736008034810048,
+          894.3489425981874
+        ],
+        "target": [
+          321.70543806646526,
+          288.8360080348101,
+          -2062.651057401813
+        ],
+        "fov": 61,
+        "id": "view-1",
+        "label": "시점 1",
+        "frame": 0
+      },
+      "refocus": {
+        "location": "X -725 · Z -8073",
+        "coarse": 88.39,
+        "fine": 0.69,
+        "restored": true
+      },
+      "detail": {
+        "extra": 0.98,
+        "site": [
+          -725.0755287009051,
+          -8072.507552870091
+        ],
+        "focus": [
+          1203,
+          883
+        ],
+        "restored": true
+      }
+    },
+    "consecutiveEdits": {
+      "seed": 1099,
+      "cells": 256
+    },
+    "desert": {
+      "gl": false,
+      "scanned": true,
+      "direct": 26.362,
+      "sky": 8.233,
+      "bounce": 2.393,
+      "noScans": 30.284,
+      "pathSigma": 72.094
+    }
+  },
+  "resolution": [
+    {
+      "view": "06-outcrop",
+      "rect": [
+        1320,
+        390,
+        490,
+        330
+      ],
+      "table": [
+        {
+          "mode": "2k",
+          "comparedToAll4K": 4.783,
+          "comparedToAll2K": 0,
+          "meanAdjacentDelta": 6.879,
+          "MiB": 341.636
+        },
+        {
+          "mode": "base",
+          "comparedToAll4K": 2.311,
+          "comparedToAll2K": 3.913,
+          "meanAdjacentDelta": 9.266,
+          "MiB": 405.62
+        },
+        {
+          "mode": "both",
+          "comparedToAll4K": 0.617,
+          "comparedToAll2K": 4.617,
+          "meanAdjacentDelta": 9.968,
+          "MiB": 469.604
+        },
+        {
+          "mode": "4k",
+          "comparedToAll4K": 0,
+          "comparedToAll2K": 4.783,
+          "meanAdjacentDelta": 10.127,
+          "MiB": 533.588
+        }
+      ]
+    },
+    {
+      "view": "01-outcrop",
+      "rect": [
+        1370,
+        28,
+        428,
+        209
+      ],
+      "table": [
+        {
+          "mode": "2k",
+          "comparedToAll4K": 2.247,
+          "comparedToAll2K": 0,
+          "meanAdjacentDelta": 4.433,
+          "MiB": 346.733
+        },
+        {
+          "mode": "base",
+          "comparedToAll4K": 0.543,
+          "comparedToAll2K": 2.065,
+          "meanAdjacentDelta": 5.616,
+          "MiB": 410.717
+        },
+        {
+          "mode": "both",
+          "comparedToAll4K": 0.39,
+          "comparedToAll2K": 2.113,
+          "meanAdjacentDelta": 5.666,
+          "MiB": 474.701
+        },
+        {
+          "mode": "4k",
+          "comparedToAll4K": 0,
+          "comparedToAll2K": 2.247,
+          "meanAdjacentDelta": 5.796,
+          "MiB": 538.685
+        }
+      ]
+    },
+    {
+      "view": "04-outcrop",
+      "rect": [
+        20,
+        359,
+        428,
+        209
+      ],
+      "table": [
+        {
+          "mode": "2k",
+          "comparedToAll4K": 0.715,
+          "comparedToAll2K": 0,
+          "meanAdjacentDelta": 9.638,
+          "MiB": 382.857
+        },
+        {
+          "mode": "base",
+          "comparedToAll4K": 0.348,
+          "comparedToAll2K": 0.582,
+          "meanAdjacentDelta": 9.606,
+          "MiB": 446.841
+        },
+        {
+          "mode": "both",
+          "comparedToAll4K": 0.117,
+          "comparedToAll2K": 0.695,
+          "meanAdjacentDelta": 9.56,
+          "MiB": 510.825
+        },
+        {
+          "mode": "4k",
+          "comparedToAll4K": 0,
+          "comparedToAll2K": 0.715,
+          "meanAdjacentDelta": 9.564,
+          "MiB": 574.809
+        }
+      ]
+    }
+  ]
+}

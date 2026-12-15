@@ -2,7 +2,13 @@
 
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
-[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [사막 TA 실습](docs/desert.ko.md) · [건조 산지 실습](docs/mountains.ko.md) · [사암 절벽과 조명](docs/desert-lighting.ko.md) · [산맥 생성 논문과 실측](docs/mountain-research.ko.md) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+[최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [사막 TA 실습](docs/desert.ko.md) · [건조 산지 실습](docs/mountains.ko.md) · [사암 절벽과 조명](docs/desert-lighting.ko.md) · [산악 월드와 메가스캔](docs/highland-scans.ko.md) · [산맥 생성 논문과 실측](docs/mountain-research.ko.md) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [산맥 검증과 성능](docs/range-performance.ko.md) · [v0.2.0 검증](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
+
+## 산맥의 표면
+
+![스카이의 풀이 덮인 산등성이 앞에 절리가 드러난 현무암 절벽이 솟아 있다](docs/stills/06-outcrop-live.jpg)
+
+[일곱 산악 월드](docs/highland-scans.ko.md)의 산세와 촬영 경로를 유지하면서 암벽과 너덜, 강가의 젖은 자갈, 검은 모래, 이끼와 눈을 추가했습니다. 스캔을 설치한 뒤 `npm run dev:highlands`로 스카이의 **초원의 현무암 절벽**을 엽니다. **I → 환경 → 렌더 패스 → Quixel Megascans**에서 같은 구도로 비교하세요. 사진은 실시간 렌더러에서 저장한 장면입니다.
 
 ## 사암 절벽에 비치는 빛
 
