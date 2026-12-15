@@ -388,6 +388,7 @@ export function geometry(
           mesh.visible = show
         }
       }
+      materials.trackContacts?.(eye, hide ? undefined : current?.placements, data?.plants)
       const gravel = patch?.meshes.some((mesh) => mesh.visible) ? patch.field : undefined
       const staticContacts = !hide && current?.detail && (!patch || gravel)
       materials.setGravel?.(eye, gravel, staticContacts ? current?.placements : undefined)

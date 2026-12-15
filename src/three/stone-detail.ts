@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import { hash } from '../engine/terrain'
+import { smooth } from '../engine/time'
 import type { Boulder } from '../engine/rocks'
 import { rockLayer, rangeLayer } from './contact'
 import { scanShape, type availableScans } from './scan-pack'
@@ -12,7 +13,9 @@ export function volcanicShape({ center: [x, , z], scale: [width] }: Boulder) {
   if (width < 0.65) return u < 0.53 ? 0 : 1
   if (width < 1.65) return u < 0.55 ? 1 : 2
   if (width < 4.3) return u < 0.29 ? 1 : u < 0.67 ? 2 : 3
-  return u < 0.46 ? 2 : 3
+  // The Nordic slab is 12.1 m across. Increasing its share at larger
+  // scales avoids stretching a 1.4 m block over an entire hillside.
+  return u < 0.46 - 0.27 * smooth(4.3, 9, width) ? 2 : 3
 }
 
 // Shape index, coarse shadow mesh and vertical scale. The chart builder

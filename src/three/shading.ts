@@ -7,6 +7,7 @@ import { plumeMaterial } from './sand-plumes'
 import { desert } from './desert'
 import { tundra } from './tundra'
 import { pebbleContacts } from './pebbles'
+import { travellingContacts } from './occlusion'
 import { stoneFinish } from './minerals'
 import { scarpFinish, volcanicFinish } from './scarps'
 import { hasScans, scanLayers } from './scan-pack'
@@ -181,12 +182,26 @@ export function shading(
   const mountain = world.terrain.elevation?.piedmont
     ? piedmont(world, noise, p, ray, sun, illumination, palette, transport!, outdoor!, layers, !!traced)
     : undefined
+  const contacts =
+    scanned && world.terrain.ledges && !transfer ? travellingContacts(p, distance) : undefined
   const terrainLayer =
     mountain ??
     (world.terrain.profile === 'desert'
       ? desert(world, noise, p, ray, sun, illumination, palette, transport, outdoor, layers)
       : world.terrain.profile === 'tundra'
-        ? tundra(world, noise, p, ray, sun, illumination, palette, transport, outdoor, layers)
+        ? tundra(
+            world,
+            noise,
+            p,
+            ray,
+            sun,
+            illumination,
+            palette,
+            transport,
+            outdoor,
+            layers,
+            contacts?.ao,
+          )
         : undefined)
   function atmospheric(base: RGB) {
     if (passes?.atmosphere === false) return base
@@ -260,7 +275,7 @@ export function shading(
   // The still renderer already traces the individual pebble triangles.
   // Doubling their footprint here would darken contacts a second time
   // and consume a 17th binding on WebGPU's 16-texture baseline.
-  const imprint = scanned && world.terrain.ledges && !transfer ? pebbleContacts() : undefined
+  const imprint = contacts ? pebbleContacts() : undefined
   function litGround(radiance: RGB) {
     if (!imprint) return atmospheric(radiance)
     const q = p.xz.sub(uniform(imprint.center)).div(imprint.span).add(0.5)
@@ -308,14 +323,14 @@ export function shading(
             noise,
             sun,
             light: illumination,
-            pigment: weathered,
+            pigment: contacts ? weathered.mul(contacts.ao.mul(-0.67).add(1)) : weathered,
             slope: n.sub(normalWorld).mul(0.65),
             fill: palette.rock.rgb,
             snow: cap,
             growth,
             deposit: debris,
             wet: mesa ? float(0) : coast,
-            contact: float(1),
+            contact: contacts ? contacts.ao.mul(-0.67).add(1) : float(1),
           }),
         ),
       )
@@ -587,6 +602,7 @@ export function shading(
     chart: weather?.lighting,
     setContacts: terrainLayer?.setContacts,
     setGravel: mountain?.setGravel ?? imprint?.set,
+    trackContacts: contacts?.track,
     relight: mountain?.relight,
     update(frame: Frame, offset: T.Vector3, diagnostic: SandInspection = false) {
       transport?.update(frame, diagnostic)
@@ -623,6 +639,7 @@ export function shading(
       cliffs?.dispose()
       layers?.dispose()
       imprint?.map.dispose()
+      contacts?.dispose()
       mirror?.dispose()
       shade?.dispose()
       fine?.dispose()

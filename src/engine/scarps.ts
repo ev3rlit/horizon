@@ -2,7 +2,7 @@ import type { World } from './world.js'
 import type { Ground } from './adaptive.js'
 import { type Boulder, seat, surfaceAt, substrateAt } from './rocks.js'
 import { trailField } from './trail.js'
-import { hash } from './terrain.js'
+import { hash, noise } from './terrain.js'
 import { clamp, smooth } from './time.js'
 
 export interface Scarp {
@@ -116,9 +116,20 @@ export function scarpPoint(
   // the other into the apron instead of repeating the full rectangular cut.
   const loss = s.erosion * s.span * smooth(0.16, 0.78, Math.abs(u / 130 - s.crest))
   const raw = s.level + (h - 71) * scale * s.height + lateral * s.dip - loss
-  const seam = rim === undefined ? smooth(4, 26, v) * smooth(2, 23, h) : smooth(0, 255, rim)
+  let seam: number
+  if (rim === undefined) seam = smooth(4, 26, v) * smooth(2, 23, h)
+  else if (rim === 255 || !rim) seam = rim / 255
+  else {
+    // Vary the depth of the cut along the cliff's strike. The shift
+    // vanishes at both ends, remains monotone across the seam and keeps
+    // XZ affine for the shared picking index.
+    const t = rim / 255
+    const key = Math.floor(s.x * 10) ^ Math.imul(Math.floor(s.z * 10), 1664525)
+    const joint = noise(u * 0.126, v * 0.034, key) * 2 - 1
+    seam = smooth(0, 1, t + t * (1 - t) * joint * 0.84)
+  }
   const maximum = floor + s.span * (0.53 * seam - 0.058)
-  return { x, y: Math.min(raw, maximum), z, floor }
+  return { x, y: Math.min(raw, maximum), z, floor, drop: Math.max(0, raw - maximum) }
 }
 
 // Clusters of fallen debris begin below the edge, run outward and sort
@@ -131,29 +142,44 @@ export function talusFan(world: World, terrain: Ground, sites: Scarp[]) {
   const trail = ledges && track ? trailField(track) : undefined
   for (const s of sites) {
     const salt = seed ^ Math.imul(Math.floor(s.x * 10), 16777619) ^ Math.floor(s.z * 10)
-    for (let i = 0; i < (ledges ? 68 : 214); i++) {
+    const count = ledges ? 68 : 214
+    const rear = world.terrain.ledges?.face === 'ledge' ? 24 : 0
+    for (let i = 0; i < count + rear; i++) {
       const rand = (lane: number) => hash(i, lane, salt)
       const j = Math.floor(i / 24)
       const channel = hash(j, 63, salt) - 0.5
       const path = 0.027 + rand(0) ** 1.74 * (0.21 + 0.28 * hash(j, 61, salt))
-      const across = channel + (rand(1) + rand(4) - 1) * (0.169 + 0.37 * path)
+      // Where a vertical wall stands above the uphill bank, partly
+      // embedded blocks flank the cut. Four short groups share a joint
+      // direction. Skip the groups where the bank already meets the cap.
+      const back = i >= count
+      const group = Math.floor((i - count) / 6)
+      const cap = back && (i - count) % 6 === 0
+      const across = back
+        ? (group + 0.5) * 0.215 - 0.43 + (rand(1) - 0.5) * (cap ? 0.078 : 0.21)
+        : channel + (rand(1) + rand(4) - 1) * (0.169 + 0.37 * path)
       const u = s.span * across,
-        v = s.span * path
+        v = back
+          ? -s.span * s.depth * (cap ? 0.209 + rand(0) * 0.047 : 0.233 + rand(0) * 0.126)
+          : s.span * path
       const x = s.x + s.nz * u + s.nx * v,
         z = s.z - s.nx * u + s.nz * v
       const y = surfaceAt(terrain, x, z)
       if (y > s.level || Math.abs(across) > 0.64) continue
-      const width =
-        s.span * (0.0029 + rand(2) ** 4.6 * (0.037 + 0.084 * hash(j, 62, salt)) * (1.03 - path * 1.32))
+      const gap = s.level + s.dip * u - y
+      if (back && gap < s.span * 0.055) continue
+      const width = back
+        ? Math.min(s.span, gap * 7.5) * (cap ? 0.175 + 0.156 * rand(2) : 0.011 + 0.113 * rand(2) ** 2.1)
+        : s.span * (0.0029 + rand(2) ** 4.6 * (0.037 + 0.084 * hash(j, 62, salt)) * (1.03 - path * 1.32))
       if (ledges && (width < 0.052 || y <= (world.water?.level ?? -Infinity))) continue
       if (trail && trail.distance(x, z, trail.width + width) < trail.width + width) continue
-      const height = width * (0.42 + rand(5) * 0.67)
+      const height = width * (cap ? 0.86 + rand(5) * 0.38 : 0.42 + rand(5) * 0.67)
       const { support, sink } = seat(terrain, x, z, y, width, height)
       debris.push({
         id: 'scarp/' + salt + '/' + i,
         center: [x, y - sink - height * 0.113, z],
         scale: [width, height, width * (0.54 + 0.46 * rand(6))],
-        yaw: rand(7) * Math.PI * 2,
+        yaw: cap ? Math.atan2(s.nx, s.nz) + (rand(7) - 0.5) * 0.84 : rand(7) * Math.PI * 2,
         tilt: (rand(8) - 0.5) * 0.58,
         support,
       })

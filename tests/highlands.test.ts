@@ -252,6 +252,8 @@ test('The common cliff chart preserves aspect ratio and buries only the open rim
   const rim = scarpPoint(s, 0, 71, 62, bed, 0)
   const cap = scarpPoint(s, 0, 71, 62, bed, 255)
   assert.ok(rim.y < rim.floor)
+  assert.ok(rim.drop > 0)
+  assert.equal(cap.drop, 0)
   assert.ok(cap.y > cap.floor)
   assert.deepEqual([rim.x, rim.z], [cap.x, cap.z])
 })
@@ -314,4 +316,55 @@ test('Volcanic variants depend on the footprint, not slope, altitude, camera or 
     }
     assert.deepEqual([...used].sort(), [...expected])
   }
+})
+
+test('Large footprints favor a slab closer to the authored size without becoming identical', () => {
+  const slabs = (width: number) => {
+    let count = 0
+    for (let i = 0; i < 256; i++)
+      if (
+        volcanicShape({
+          id: 'rock/' + i,
+          center: [i * 0.18, 1, -i * 0.045],
+          scale: [width, width * 0.5, width * 0.96],
+          yaw: 0,
+          tilt: 0,
+        }) === 3
+      )
+        count++
+    return count
+  }
+  assert.ok(slabs(9) > slabs(4.3) + 32)
+  assert.ok(slabs(9) < 250)
+})
+
+test('The folded back varies along strike but stays monotone from buried edge to scan', () => {
+  const terrain = incline(0.41)
+  const site = { ...scarpSites(sample(), terrain)[0], dip: 0, erosion: 0, level: 100 }
+  const bed = () => 0
+  const mid = []
+  for (let u = -48; u <= 48; u += 3) {
+    let last = -Infinity
+    for (let rim = 0; rim <= 255; rim++) {
+      const p = scarpPoint(site, u, 71, 41, bed, rim)
+      assert.ok(p.y >= last)
+      last = p.y
+      if (!rim) assert.ok(p.y < 0)
+      if (rim === 100) mid.push(p.y)
+    }
+  }
+  assert.ok(Math.max(...mid) - Math.min(...mid) > site.span * 0.05)
+})
+
+test('Exposed backs of upright ledges collect support blocks where the hill stops short', () => {
+  const w = sample(),
+    terrain = incline(0.25)
+  const site = { ...scarpSites(w, terrain)[0], x: 0, z: 0, level: 3, span: 10, nx: -1, nz: 0 }
+  const behind = () => talusFan(w, terrain, [site]).filter((t) => t.center[0] > 0)
+  assert.ok(behind().some((t) => t.scale[0] > 1.4))
+  site.level = 0.3
+  assert.equal(behind().length, 0)
+  site.level = 3
+  w.terrain.ledges!.face = 'crag'
+  assert.equal(behind().length, 0)
 })

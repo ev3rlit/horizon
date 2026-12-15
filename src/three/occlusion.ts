@@ -9,17 +9,15 @@ type Center = [number, number]
 
 // A scalar footprint is the approximate fraction of blocked skylight.
 // Accumulate in integer units with saturation for order-independent edits.
-export function footprints(data: Fields, focus: Center, span = 128, heading?: number) {
+export function footprints(data: Fields, focus: Center, span = 128, heading?: number, oriented = false) {
   const wind = heading === undefined ? undefined : windFrame(heading)
   if (!Number.isFinite(span) || span <= 0) throw RangeError('접촉 영역의 폭을 확인하세요.')
   const image = new Uint8Array(size * size)
   const levels = new Map<number, Uint8Array>([[size, image]])
-  function disk(x: number, z: number, radius: number, weight: number) {
+  function disk(x: number, z: number, radius: number, weight: number, breadth = radius, yaw?: number) {
     // Dense fields of 200 m boulders are valid world data. Sample broad
     // footprints on coarser grids, capping raster work per instance.
-    const breadth = radius
-    // Only the wake pass uses elongated brushes. Offset their centres
-    // downwind so the upwind edge starts inside the obstacle.
+    // Offset the wake downwind so the upwind edge starts inside the obstacle.
     if (wind) {
       const reach = Math.min(12, 2.75 * radius)
       x += wind.x * reach
@@ -27,7 +25,7 @@ export function footprints(data: Fields, focus: Center, span = 128, heading?: nu
       radius = reach + 0.24 * breadth
     }
     let side = size
-    while (side > 16 && (radius * side) / span > 32) side /= 4
+    while (side > 16 && (radius * side) / span > (oriented ? 96 : 32)) side /= 4
     const scale = side / span
     const cx = (x - focus[0]) * scale + (side - 1) / 2
     const cy = (z - focus[1]) * scale + (side - 1) / 2
@@ -45,11 +43,12 @@ export function footprints(data: Fields, focus: Center, span = 128, heading?: nu
     const inv = 1 / (r * r)
     const across = 1 / Math.max(1.1, breadth * scale)
     const elongation = Math.max(0, across * across - inv)
+    const axis = yaw === undefined ? wind : { x: Math.cos(yaw), z: -Math.sin(yaw) }
     for (let y = top; y <= bottom; y++) {
       const h = 1 - (y - cy) * (y - cy) * inv
       let k = left + y * side
       for (let i = left; i <= right; i++, k++) {
-        const v = wind ? (y - cy) * wind.x - (i - cx) * wind.z : 0
+        const v = axis ? (y - cy) * axis.x - (i - cx) * axis.z : 0
         const d = h - (i - cx) * (i - cx) * inv - v * v * elongation
         if (d > 0) target[k] = Math.min(255, target[k] + Math.round(weight * d * d))
       }
@@ -58,13 +57,20 @@ export function footprints(data: Fields, focus: Center, span = 128, heading?: nu
   for (const {
     center: [x, , z],
     scale: s,
+    yaw,
   } of data.rocks)
-    disk(
-      x,
-      z,
-      Math.sqrt(s[0] * s[2]) * (wind ? 0.61 : 0.86),
-      wind ? Math.min(248, Math.round(s[1] * 224)) : 246,
-    )
+    if (oriented && !wind) {
+      // Match the yaw and unequal plan dimensions of the scanned slab.
+      const major = Math.max(s[0], s[2]),
+        minor = Math.min(s[0], s[2])
+      disk(x, z, major * 0.73, 207, minor * 0.73, s[0] >= s[2] ? yaw : yaw + Math.PI / 2)
+    } else
+      disk(
+        x,
+        z,
+        Math.sqrt(s[0] * s[2]) * (wind ? 0.61 : 0.86),
+        wind ? Math.min(248, Math.round(s[1] * 224)) : 246,
+      )
   for (const {
     center: [x, , z],
     width,
@@ -180,6 +186,45 @@ export function localOcclusion(
       map.image.data =
         heading === undefined ? footprints(data, focus, span) : packWakes(data, focus, span, heading)
       map.needsUpdate = true
+    },
+  }
+}
+
+// Mountain shots can be kilometres away from the survey focus. Snap every
+// level of the footprint pyramid to whole texels. A 16 m shift is exactly
+// two texels even on the coarsest 16 x 16 grid. No visible receiver sees
+// the tile boundary (54 m fade + 8 m drift < 64 m half extent).
+export function travellingContacts(p: T.Node<'vec3'>, distance: T.Node<'float'>) {
+  const center = new T.Vector2(Infinity, Infinity)
+  const map = new T.DataTexture(null, size, size, T.RedFormat, T.UnsignedByteType)
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  const q = p.xz.sub(uniform(center)).div(contactSpan).add(0.5)
+  const ao = texture(map, q).r.mul(smoothstep(36, 54, distance).oneMinus())
+  let lastRocks: Fields['rocks'] | undefined, lastPlants: Fields['plants'] | undefined
+  return {
+    center,
+    map,
+    ao,
+    track(eye: T.Vector3, rocks?: Fields['rocks'], plants?: Fields['plants']) {
+      const x = Math.round(eye.x / 16) * 16,
+        z = Math.round(eye.z / 16) * 16
+      if (center.x === x && center.y === z && rocks === lastRocks && plants === lastPlants) return
+      center.set(x, z)
+      lastRocks = rocks
+      lastPlants = plants
+      map.image.data = footprints(
+        { rocks: rocks ?? [], plants: plants ?? [] },
+        [x, z],
+        contactSpan,
+        undefined,
+        true,
+      )
+      map.needsUpdate = true
+    },
+    dispose() {
+      map.dispose()
     },
   }
 }

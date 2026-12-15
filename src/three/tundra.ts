@@ -40,17 +40,21 @@ export function tundra(
   transport?: SandSurface,
   outdoor?: Daylight,
   scans?: import('./scan-pack').ScanLayers,
+  movingAO?: Scalar,
 ) {
   const t = world.terrain
   const maps = surfaces(!!t.elevation?.dunes, t.elevation?.biome)
   const path = t.elevation?.trail && pathPaint(t.elevation.trail, p)
-  const contacts = localOcclusion(
-    t.elevation?.focus ?? [0, 0],
-    p,
-    undefined,
-    transport ? t.elevation?.dunes?.heading : undefined,
-    !!transport && !!world.rocks?.length,
-  )
+  const contacts = movingAO
+    ? undefined
+    : localOcclusion(
+        t.elevation?.focus ?? [0, 0],
+        p,
+        undefined,
+        transport ? t.elevation?.dunes?.heading : undefined,
+        !!transport && !!world.rocks?.length,
+      )
+  const occlusion = movingAO ?? contacts!.ao
   const snowLine = uniform(t.snowLine),
     snowDrift = uniform(t.snowDrift ?? 0),
     bedding = uniform(new T.Vector3()),
@@ -86,11 +90,11 @@ export function tundra(
         wetness,
         snowLine,
         snowDrift,
-        ao: contacts.ao,
+        ao: occlusion,
         transport,
         outdoor,
         scans,
-        wake: contacts.wake,
+        wake: contacts?.wake,
         trail: path?.mask,
       })
     const n = normalWorld
@@ -244,7 +248,7 @@ export function tundra(
     if (t.strata && !boulder) tone = mix(tone, float(1), mineralAmount.mul(0.36))
     const contact = boulder
       ? smoothstep(0.03, 0.38, positionGeometry.y).mul(0.68).add(0.32)
-      : contacts.ao.mul(-0.79).add(1)
+      : occlusion.mul(-0.79).add(1)
     let tint = base.mul(tone.mul(tone)).mul(contact)
     const local = mix(mix(gravel.gradient, cracks.gradient, stoneZone), lichen.gradient, moss)
     let grad = sheets.gradient.mul(0.63).add(mid.gradient.mul(1.38)).add(local.mul(1.98))
@@ -337,11 +341,11 @@ export function tundra(
     ground,
     irradiance,
     ready: maps.ready,
-    setContacts: contacts.set,
+    setContacts: contacts?.set,
     dispose() {
       path?.dispose()
       maps.dispose()
-      contacts.dispose()
+      contacts?.dispose()
     },
     update(frame: Frame) {
       snowLine.value = frame.snowLine

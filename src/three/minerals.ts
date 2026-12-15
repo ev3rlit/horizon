@@ -88,7 +88,10 @@ export function stoneFinish(
         0.856,
         macro.y.add(patch.sub(0.5).mul(0.46)).add(ribs.height.sub(0.51).mul(0.45)),
       )
+      // The growth map is a horizontal projection. Avoid dragging it
+      // down vertical walls merely because the micro-normal points up.
       const plants = uphill
+        .mul(smoothstep(0.38, 0.76, normalWorld.y))
         .mul(
           smoothstep(
             0.446,

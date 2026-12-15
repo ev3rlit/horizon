@@ -22,6 +22,7 @@ import { boulderLayer, rangeLayer, rockLayer } from './contact'
 import { pack, highlands, hasScans, scanUrl, type ScanLayers } from './scan-pack'
 import { granite } from './minerals'
 import { bedrock, linearPigment, scanPlane } from './scan-material'
+import { refitRim } from './rock-rim'
 import { surfaceMaps } from './terrain-maps'
 import type { Daylight } from './daylight'
 import type { PigmentNodes } from './pigments'
@@ -74,6 +75,7 @@ export function buildScarps(
     const p = new Float32Array(vertices.length),
       n = new Float32Array(vertices.length)
     const clearance = new Float32Array(vertices.length / 3)
+    const drop = rim ? new Float32Array(clearance.length) : undefined
     const normal = new T.Vector3()
     for (let i = 0; i < vertices.length; i += 3) {
       const point = scarpPoint(s, vertices[i], vertices[i + 1], vertices[i + 2], bed, rim?.[i / 3])
@@ -81,6 +83,7 @@ export function buildScarps(
       p[i + 1] = point.y
       p[i + 2] = point.z
       clearance[i / 3] = (point.y - point.floor) / s.span
+      if (drop) drop[i / 3] = point.drop
       const ny = normals[i + 1] / s.height
       const nx = normals[i] - ny * s.dip,
         nz = normals[i + 2] / s.depth
@@ -90,10 +93,11 @@ export function buildScarps(
         .toArray(n, i)
     }
     g.setAttribute('position', new T.BufferAttribute(p, 3))
-    g.setAttribute('normal', new T.BufferAttribute(n, 3))
     g.setAttribute('uv', new T.BufferAttribute(coords, 2))
     g.setAttribute('clearance', new T.BufferAttribute(clearance, 1))
     g.setIndex(new T.BufferAttribute(indices, 1))
+    if (drop) refitRim(g, n, drop)
+    else g.setAttribute('normal', new T.BufferAttribute(n, 3))
     g.computeTangents()
     const mesh = new T.Mesh(g, material)
     mesh.position.copy(origin).negate()
@@ -192,7 +196,9 @@ export function volcanicFinish(
     const patch = texture(noise, p.xz.mul(0.085).add(p.y.mul(0.034)))
     const rock = bedrock(layers, p.mul(0.5), normalWorld)
     const plants = scanPlane(layers, layers.growth, vec2(p.x, p.z.negate()).mul(0.75))
-    const slope = normalWorld.y.mul(0.64).add(scanned.y.mul(0.36))
+    const strain = attribute('strain', 'float')
+    const relief = normalize(mix(scanned, normalWorld, strain))
+    const slope = normalWorld.y.mul(0.64).add(relief.y.mul(0.36))
     const ledge = smoothstep(0.41, 0.89, slope.add(patch.r.sub(0.5).mul(0.56)))
     const cover = ledge.mul(
       smoothstep(
@@ -213,10 +219,11 @@ export function volcanicFinish(
     const damp = climate.z.mul(0.77).add(exposed.oneMinus().mul(0.23))
     const dust = banded ? mix(palette.oxide, palette.tuff, patch.g) : palette.rock.rgb
     const mineral = mix(palette.rock, dust, patch.r.mul(0.51).add(0.14))
-    const tint = pigment.div(mean)
+    // Continue the local lava across stretched cuts in world metres.
+    const tint = mix(pigment.div(mean), vec3(1), strain)
     const tone = dot(tint, vec3(0.2126, 0.7152, 0.0722))
     const stone = mix(mineral.mul(tone), tint.mul(0.09), banded ? 0.27 : 0.48)
-      .mul(mix(vec3(1), rock.tone, close.mul(0.49)))
+      .mul(mix(vec3(1), rock.tone, mix(close.mul(0.49), float(0.97), strain)))
       .mul(patch.g.mul(0.45).add(0.93))
     const moss = vec3(0.156, 0.177, 0.046)
       .mul(plants.value.mul(layers.growth === 'moss' ? 1.86 : 5.32).add(0.19))
@@ -229,7 +236,7 @@ export function volcanicFinish(
     const geometry = normalWorld
     const detail = mix(rock.gradient, plants.gradient, cover)
     const n = normalize(
-      scanned.add(
+      relief.add(
         detail
           .sub(geometry.mul(dot(detail, geometry)))
           .mul(close)
@@ -241,12 +248,16 @@ export function volcanicFinish(
       normal: n,
       geometric: geometry,
       film: damp.mul(0.48).add(0.31).mul(cover.mul(-0.73).add(1)),
-      roughness: mix(masks.g, plants.roughness, cover).mul(damp.mul(-0.27).add(1)).max(0.49),
+      roughness: mix(mix(masks.g, rock.roughness, strain), plants.roughness, cover)
+        .mul(damp.mul(-0.27).add(1))
+        .max(0.49),
       diffuse: dot(n, sun).saturate(),
       light,
       skyView: exposed.mul(0.25).add(0.75),
       ground: mix(palette.rock, moss, climate.y.mul(0.47)),
-      ao: masks.r.mul(exposed.mul(0.43).add(0.57)).mul(mix(float(1), rock.ao, close.mul(0.46))),
+      ao: mix(masks.r, rock.ao, strain)
+        .mul(exposed.mul(0.43).add(0.57))
+        .mul(mix(float(1), rock.ao, close.mul(0.46).mul(strain.oneMinus()))),
     })
   }
   return { reflect, ready: charts.ready, dispose: charts.dispose }
