@@ -1,6 +1,7 @@
 import { browserTest } from './browser.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { measureRGB } from './pixels.mjs'
 const output = process.env.OUT ?? 'artifacts/lifetime'
 const cycles = Number(process.env.CYCLES ?? 4)
 assert.ok(Number.isInteger(cycles) && cycles >= 3 && cycles <= 100)
@@ -98,6 +99,10 @@ await browserTest(async (browser, url) => {
       await Promise.resolve()
       const runtime = studio.engine
       const snapshots = []
+      // Keep the first mismatch per world, without retaining every frame
+      // or issuing a second draw for a failure that may be intermittent.
+      const evidence = new Map()
+      const baselineImages = new Map()
       const counts = () => ({
         callbacks: raf.size,
         hostCallbacks: [...raf.values()].filter((callback) => callback === studio.tick).length,
@@ -110,7 +115,10 @@ await browserTest(async (browser, url) => {
         runtime.draw()
         const b = await new Promise((resolve) => canvas.toBlob(resolve))
         const hash = await crypto.subtle.digest('SHA-256', await b.arrayBuffer())
-        return [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join('')
+        return {
+          image: b,
+          hash: [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, '0')).join(''),
+        }
       }
       const ids = Object.keys(catalog).sort()
       const source = (id) => {
@@ -137,16 +145,35 @@ await browserTest(async (browser, url) => {
             name,
             ...counts(),
             memory: renderer.memory,
-            hash: a,
-            changed: a !== b,
-            repeat: a === c,
+            hash: a.hash,
+            changed: a.hash !== b.hash,
+            repeat: a.hash === c.hash,
           })
+          if (i === 1) baselineImages.set(name, a)
+          const reference = baselineImages.get(name)
+          if (!evidence.has(name)) {
+            if (a.hash !== c.hash) evidence.set(name, { cycle: i, reason: 'seek', first: a, second: c })
+            else if (i >= 2 && reference.hash !== a.hash)
+              evidence.set(name, { cycle: i, reason: 'reload', first: reference, second: a })
+          }
         }
       const final = load(ids[0])
       const closing = studio.dispose()
       const interrupted = await final
       await closing
       await new Promise(request)
+      const failures = []
+      async function encode({ image, hash }) {
+        const reader = new FileReader()
+        const png = await new Promise((resolve, reject) => {
+          reader.onload = () => resolve(reader.result.split(',')[1])
+          reader.onerror = () => reject(reader.error)
+          reader.readAsDataURL(image)
+        })
+        return { png, hash }
+      }
+      for (const [name, { cycle, reason, first, second }] of evidence)
+        failures.push({ name, cycle, reason, first: await encode(first), second: await encode(second) })
       return {
         device: renderer.device,
         cycles,
@@ -157,11 +184,24 @@ await browserTest(async (browser, url) => {
         launched,
         peak,
         snapshots,
+        failures,
         after: counts(),
       }
     },
     { gl: process.env.GL === '1', cycles },
   )
+  for (const failure of report.failures) {
+    const images = []
+    for (const key of ['first', 'second']) {
+      const record = failure[key]
+      const bytes = Buffer.from(record.png, 'base64')
+      delete record.png
+      record.file = failure.name + '-' + failure.reason + '-' + key + '.png'
+      await writeFile(output + '/' + record.file, bytes)
+      images.push(bytes)
+    }
+    failure.difference = measureRGB(...images)
+  }
   await writeFile(
     output + '/results.json',
     JSON.stringify({ ...report, browser: browser.version() }, null, 2) + '\n',

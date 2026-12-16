@@ -1,10 +1,11 @@
-import { turfShadowLayer } from './contact'
+import { rockLayer, turfShadowLayer } from './contact'
 import { bedSampler } from '../engine/turf'
 import { grassHabitat, type GrassSite } from '../engine/sward'
 import { grassTiles } from './grass-tiles'
 import type { Frame } from '../engine/time'
 import cragData from '../../assets/alpine/crags.bin?url&inline'
 import { readCrags } from './crags'
+import { projectedCrags } from './crag-lod'
 import { partition } from './partition'
 import { splitTerrain } from './terrain-ranges'
 import { alpineTuft, stems, leafBatch, type LeafBatch } from './foliage'
@@ -21,6 +22,7 @@ type Parts = {
   grass?: ReturnType<typeof grassTiles>
   plants: LeafBatch[]
   rocks: T.InstancedMesh[]
+  projected?: ReturnType<typeof projectedCrags>
   structures: T.InstancedMesh[]
 }
 
@@ -77,6 +79,7 @@ export function geometry(
       : world.terrain.elevation
         ? Array.from({ length: 6 }, (_, i) => basaltGeometry(i))
         : [rockGeometry()]
+  const adaptive = crags && world.render.rockPixelError !== undefined ? crags : undefined
   const flora = world.meadows?.length
     ? { sedge: stems('sedge'), cotton: stems('cotton', !!world.terrain.elevation?.alpine) }
     : undefined
@@ -154,9 +157,17 @@ export function geometry(
       groups[variant].push(stone)
     }
     return groups.flatMap((rows, i) =>
-      partition(rows, stoneLimit).map((group) =>
-        batch(rockBatch(group, finishes.stone!, rocks[i]), group),
-      ),
+      partition(rows, stoneLimit).map((group) => {
+        const mesh = batch(rockBatch(group, finishes.stone!, rocks[i]), group)
+        // Keep the fixed, size-based casters for cached directional and
+        // contact shadows. The viewing camera gets the projected batches.
+        if (adaptive) mesh.layers.set(rockLayer)
+        // The stone shadow map has 19 cm texels. Let only the smallest
+        // shingle batches cast into the existing close vegetation map.
+        if (crags?.isShingle(i) && world.water && world.render.passes?.contactShadows !== false)
+          mesh.layers.enable(turfShadowLayer)
+        return mesh
+      }),
     )
   }
   function plantGroups(data: Geometry['plants'], site?: GrassSite) {
@@ -195,6 +206,7 @@ export function geometry(
     return [
       parts.land,
       ...parts.rocks,
+      ...(parts.projected?.meshes ?? []),
       ...parts.structures,
       ...parts.plants,
       ...(parts.grass ? [parts.grass.group] : []),
@@ -208,6 +220,8 @@ export function geometry(
       })
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
+    if (parts.projected !== keep?.projected)
+      for (const batch of parts.projected?.meshes ?? []) batch.dispose()
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
   }
   let current: Parts | undefined
@@ -236,6 +250,12 @@ export function geometry(
           ? before.plants
           : plantGroups(next.plants, site),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
+      projected:
+        before && next.rocks === data?.rocks
+          ? before.projected
+          : adaptive && finishes.stone
+            ? projectedCrags(next.rocks, adaptive, finishes.stone, stoneLimit)
+            : undefined,
       structures:
         before && next.sections === data?.sections ? before.structures : structures(next.sections),
     }
@@ -264,6 +284,14 @@ export function geometry(
       if (current) position(current)
     },
     visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame) {
+      if (frame.render.rockPixelError !== undefined)
+        current?.projected?.update(
+          frame.pose.eye,
+          camera.fov,
+          rasterHeight,
+          frame.render.rockPixelError,
+          origin,
+        )
       current?.grass?.update(frame, rasterHeight, origin, camera)
       if (current) clips.get(current.land)?.(camera, origin)
       if (!current?.plants.length) return

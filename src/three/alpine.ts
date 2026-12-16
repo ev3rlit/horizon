@@ -1,4 +1,5 @@
 import type { grassMaterial } from './grass-material'
+import { physicalSurface } from './brdf'
 import {
   dFdx,
   dFdy,
@@ -7,6 +8,7 @@ import {
   attribute,
   color,
   dot,
+  exp,
   float,
   mix,
   normalWorld,
@@ -107,6 +109,7 @@ export function alpineSurface(
     horizon = color(world.environment.horizon),
     solar = color(world.environment.sun)
   const level = world.water?.level ?? -50000
+  const river = world.water?.shoreDepth !== undefined
   const field = (q: T.Node<'vec2'>) => texture(noise, q)
   const macro = field(p.xz.mul(0.00031).add(p.y.mul(0.000027)))
   const ledge = field(
@@ -226,15 +229,32 @@ export function alpineSurface(
       .mul(smoothstep(0.24, 1.09, bank))
       .mul(cover)
       .mul(cragHabitat)
-    const damp = shore.mul(0.59).add(wet.mul(0.57)).add(runoff.mul(0.22)).saturate()
+    // Capillary darkening follows the actual face, including the vertical
+    // sides of stones. Keep the saturated toe narrower than the gravel bar.
+    const height = p.y.sub(level)
+    const saturated = smoothstep(
+      0.012,
+      boulder ? 0.23 : 0.39,
+      height.add(fleck.g.sub(0.5).mul(0.11)).add(chips.value.sub(0.46).mul(0.12)),
+    ).oneMinus()
+    const damp = (river ? saturated.mul(0.69).add(shore.mul(0.12)) : shore.mul(0.59))
+      .add(wet.mul(0.57))
+      .add(runoff.mul(0.22))
+      .saturate()
     const greenShade = macro.r.mul(0.41).add(ledge.r.mul(0.35)).add(fleck.r.mul(0.24))
     const grassColor = mix(color('#354623'), palette.high, smoothstep(0.26, 0.66, greenShade))
     const gold = smoothstep(0.56, 0.86, ledge.r.mul(0.64).add(fleck.r.mul(0.36))).mul(0.33)
     const vegetation =
       skin?.cushion ?? mix(grassColor, color('#928b48'), gold).mul(boulder ? 0.66 : 0.81)
     let rock = palette.rock.mul(1.14).mul(damp.mul(-0.47).add(1))
-    if (patina)
-      rock = rock.mul(vec3(1.008, 0.996, 0.97).add(vec3(0.57, 0.14, -0.31).mul(patina.r.sub(0.48))))
+    if (patina) {
+      // Colour and exposure vary on the scale of individual outcrops.
+      // Use the scan for fine structure instead of painting over its seams.
+      const mineralTone = fleck.g.mul(0.38).add(fleck.r.mul(0.62))
+      rock = rock
+        .mul(mix(vec3(0.79, 0.89, 1.01), vec3(1.96, 1.64, 1.27), mineralTone))
+        .mul(vec3(1.008, 0.996, 0.97).add(vec3(0.83, 0.21, -0.45).mul(patina.r.sub(0.48))))
+    }
     if (terrain.strata) {
       const oxide = mix(
         palette.oxide,
@@ -267,11 +287,11 @@ export function alpineSurface(
         ? groundTone
             .sub(1)
             .mul(0.44)
-            .add(scan.b.sub(0.48).mul(1.39))
-            .add(fracture.value.sub(0.46).mul(1.066))
-            .add(chips.value.sub(0.467).mul(0.43))
-            .add(0.993)
-            .clamp(0.23, 1.78)
+            .add(scan.b.sub(0.48).mul(1.53))
+            .add(fracture.value.sub(0.46).mul(0.49))
+            .add(chips.value.sub(0.467).mul(0.31))
+            .add(1.04)
+            .clamp(0.37, 1.78)
         : groundTone.add(bench.mul(wall).mul(0.35).mul(snow.oneMinus())).max(0.18)
     const tone = skin
       ? mix(weathered, skin.tone.sub(0.468).mul(1.64).add(0.878).clamp(0.33, 1.32), turf)
@@ -281,7 +301,10 @@ export function alpineSurface(
       : smoothstep(0.51, 0.88, n.y)
           .mul(smoothstep(0.09, 1.25, bank))
           .mul(high.oneMinus())
-    const bareRock = mix(rock, palette.rock.mul(0.87), gravel.mul(0.74))
+    const shingle = river
+      ? vec3(1.25, 1.11, 0.95).mul(palette.rock).mul(saturated.mul(-0.57).add(1))
+      : palette.rock.mul(0.87)
+    const bareRock = mix(rock, shingle, gravel.mul(0.74))
     const floor = mix(bareRock, color('#514639').mul(damp.mul(-0.48).add(1)), humus.mul(0.74))
     const vegetationOrRock = mix(floor, vegetation, turf)
     const snowTint = mix(color('#a5bfd4'), color('#e5eef9'), smoothstep(-0.22, 0.3, snowShape))
@@ -290,7 +313,7 @@ export function alpineSurface(
     const micro = mix(mix(chips.gradient, pebbles.gradient, gravel), moss.gradient, turf)
     const rockGrad =
       scan && fracture
-        ? scanGradient(n, scan.rg).add(micro.mul(1.53)).add(fracture.gradient.mul(1.65))
+        ? scanGradient(n, scan.rg).add(micro.mul(0.72)).add(fracture.gradient.mul(0.83))
         : broad.mul(turf.mul(-0.65).add(1)).add(micro.mul(1.84))
     const grad = (skin ? mix(rockGrad, skin.gradient, turf) : rockGrad).mul(snow.mul(-0.65).add(1))
     const normal = normalize(n.add(grad.sub(n.mul(dot(n, grad)))))
@@ -304,6 +327,52 @@ export function alpineSurface(
       .add(horizon.mul(n.y.mul(0.28).add(0.32)))
       .add(color('#393329').mul(n.y.oneMinus()))
     const sunlit = solar.mul(irradiance).mul(2.6)
+    const pigmentLinear = pigment.mul(tone.mul(tone)).mul(dirt.mul(0.39).add(0.61))
+    if (patina && world.render.passes?.rockBRDF) {
+      // The blue channel of the packed patina is scanned roughness. Keep
+      // lichen and snow porous where the exposed mineral carries a wet film.
+      const exposed = turf.oneMinus().mul(snow.oneMinus())
+      // Once submerged the upper water interface belongs to the river
+      // shader. Do not reflect the sun off a second water film below it.
+      const inAir = river ? smoothstep(-0.035, 0.025, height) : float(1)
+      const film = damp.pow2().mul(exposed).mul(inAir)
+      const dry = patina.b.mul(0.68).add(0.24).clamp(0.47, 0.94)
+      const roughness = mix(float(0.89), mix(dry, dry.mul(0.3).add(0.075), film), exposed)
+      const brdf = physicalSurface({
+        normal,
+        baseColor: pigmentLinear,
+        metallic: float(0),
+        roughness,
+        dielectricF0: mix(float(0.041), float(0.02037), film),
+      })
+      const view = ray.negate()
+      // The existing sunlight is calibrated for unit Lambertian albedo.
+      const nv = dot(normal, view).saturate()
+      // Silhouette pixels can see the back of a scanned microfacet. Keep
+      // the porous substrate visible where the film turns away from us.
+      const visibility = smoothstep(0, 0.28, nv).mul(smoothstep(-0.08, 0.23, dot(n, sun)))
+      const glossy = exposed.mul(film.mul(0.64).add(0.12)).mul(visibility).mul(inAir)
+      const direct = mix(
+        brdf.diffuse.mul(dot(normal, sun).saturate()),
+        brdf.direct(view, sun).mul(Math.PI),
+        glossy,
+      ).mul(sunlit)
+      const reflectedY = normal.y.mul(nv).mul(2).sub(view.y)
+      const skyLight = mix(horizon, sky, smoothstep(0, 0.91, reflectedY))
+      const surroundings = mix(color('#393329'), skyLight, smoothstep(-0.34, 0.41, reflectedY))
+      const grazing = pow(nv.oneMinus(), 5).mul(roughness.oneMinus())
+      const reflected = mix(brdf.f0, vec3(1), grazing)
+        .mul(exposed)
+        .mul(film.mul(0.69).add(0.26))
+        .mul(inAir)
+      const indirect = brdf.diffuse
+        .mul(reflected.oneMinus())
+        .mul(ambient)
+        .add(surroundings.mul(reflected).mul(0.44))
+      const light = direct.add(indirect.mul(occlusion))
+      if (!river || world.render.passes.waterRefraction) return light
+      return submerged(light, height)
+    }
     const diffuse = dot(normal, sun).saturate()
     const lambert = sunlit.mul(diffuse).add(ambient.mul(occlusion))
     const facing = dot(normal, ray.negate()).saturate()
@@ -312,14 +381,26 @@ export function alpineSurface(
       dot(normal, normalize(sun.sub(ray))).saturate(),
       patina ? patina.b.mul(-55).add(96) : float(62),
     )
-    const sparkle = sunlit.mul(gloss.mul(3.7)).add(horizon.mul(0.27))
-    const wetLobe = sparkle.mul(fresnel).mul(damp).mul(turf.mul(-0.88).add(1)).mul(snow.oneMinus())
+    const sparkle = river
+      ? sunlit.mul(gloss.mul(boulder ? 3.2 : 2.1)).add(horizon.mul(boulder ? 0.36 : 0.19))
+      : sunlit.mul(gloss.mul(3.7)).add(horizon.mul(0.27))
+    const sheen = river ? damp.pow2().mul(smoothstep(-0.04, 0.02, height)) : damp
+    const wetLobe = sparkle.mul(fresnel).mul(sheen).mul(turf.mul(-0.88).add(1)).mul(snow.oneMinus())
     const soil = pigment
       .mul(tone.mul(tone))
       .mul(lambert)
       .mul(dirt.mul(0.39).add(0.61))
       .add(wetLobe.mul(occlusion))
-    return boulder ? soil : sward.ground(soil, n, snow, occlusion)
+    const surface = boulder ? soil : sward.ground(soil, n, snow, occlusion)
+    if (!river || world.render.passes?.waterRefraction) return surface
+    return submerged(surface, height)
+  }
+  function submerged(surface: V3, height: Scalar) {
+    // Apply extinction to the visible opaque fragment, not the terrain
+    // under a boulder. The water pass adds the interface reflection once.
+    const path = height.negate().max(0).div(ray.y.abs().max(0.37))
+    const through = exp(vec3(-3.8, -2.15, -1.83).mul(path))
+    return mix(palette.water.mul(irradiance.mul(0.52).add(0.54)), surface, through)
   }
   function riverbed(offset: T.Node<'vec2'>) {
     // The refracted sample uses the bank's stone sizes and world origin.
@@ -334,6 +415,14 @@ export function alpineSurface(
     ground,
     coats,
     riverbed,
+    wake(upstream: T.Node<'vec2'>) {
+      // A short downstream shadow of the same rocks that darken the bed.
+      const field = detail ?? contacts
+      return field.ao
+        .max(contacts.ao)
+        .max(field.offset(upstream.mul(0.32)).mul(0.79))
+        .max(field.offset(upstream.mul(0.81)).mul(0.47))
+    },
     ready: Promise.all([photos.ready, sward.ready]).then(() => {}),
     setContacts(data: Parameters<typeof contacts.set>[0]) {
       // Live turf owns the herb shadows. A permanent print would darken

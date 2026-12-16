@@ -10,6 +10,7 @@ const id = z
   .regex(/^[A-Za-z][A-Za-z0-9_-]{0,47}$/, '영문자로 시작하는 48자 이내 식별자가 필요합니다.')
 const meters = n.min(-50000).max(50000)
 const vector = z.tuple([meters, meters, meters])
+const extinction = bounded(limits.extinction)
 const location = z.tuple([bounded(limits.focus), bounded(limits.focus)])
 const positive = bounded(limits.length)
 const color = z.string().regex(/^#[0-9a-f]{6}$/i)
@@ -149,6 +150,7 @@ export const worldSchema = z
         color: color,
         ripples: bounded(limits.ripples).optional(),
         shoreDepth: bounded(limits.shoreDepth).optional(),
+        extinction: z.tuple([extinction, extinction, extinction]).optional(),
         current: z.strictObject({ heading: angle, speed: bounded(limits.currentSpeed) }).optional(),
         sediment: z.strictObject({ color, density: bounded(limits.sediment) }).optional(),
       })
@@ -248,12 +250,15 @@ export const worldSchema = z
           shadows: z.boolean().optional(),
           contactShadows: z.boolean().optional(),
           reflections: z.boolean().optional(),
+          waterRefraction: z.boolean().optional(),
+          rockBRDF: z.boolean().optional(),
         })
         .optional(),
       bloom: bounded(limits.bloom).default(0),
       terrainCells: bounded(limits.terrainCells).default(384),
       exposure: bounded(limits.exposure),
       resolution: bounded(limits.resolution),
+      rockPixelError: bounded(limits.rockPixelError).optional(),
     }),
   })
   .superRefine((w, ctx) => {
@@ -267,6 +272,30 @@ export const worldSchema = z
       })
     const terrain = w.terrain.elevation
     const alpine = terrain?.alpine
+    if (w.render.rockPixelError !== undefined && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'rockPixelError'],
+        message: '화면 오차에 따른 암석 정밀도는 산악 지형에서 지원합니다.',
+      })
+    if (w.water?.extinction && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['water', 'extinction'],
+        message: '수중 RGB 감쇠 계수는 산악 하천에서 지원합니다.',
+      })
+    if (w.render.passes?.rockBRDF && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'passes', 'rockBRDF'],
+        message: 'GGX 암석 재질에는 산악 지형이 필요합니다.',
+      })
+    if (w.render.passes?.waterRefraction && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'passes', 'waterRefraction'],
+        message: '강물 굴절은 산악 지형에서 지원합니다.',
+      })
     if (alpine && (w.terrain.profile !== 'tundra' || terrain.dunes))
       ctx.addIssue({
         code: 'custom',

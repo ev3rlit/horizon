@@ -4,7 +4,7 @@
 
 [최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [기존 배포판의 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
 
-[자연환경 TA 피처 29개](docs/features/ta/README.md) · [TA 아키텍처](docs/features/ta/29-architecture.ko.md) · [Studio 지형 분석 실습](docs/features/ta/analysis-guide.ko.md) · [사막과 산맥 실기 검증](docs/features/ta/landscape-guide.ko.md)
+[시네마틱 런타임 TODO와 연구 자료](TODO.md) · [자연환경 TA 피처 29개](docs/features/ta/README.md) · [TA 아키텍처](docs/features/ta/29-architecture.ko.md) · [Studio 지형 분석 실습](docs/features/ta/analysis-guide.ko.md) · [사막과 산맥 실기 검증](docs/features/ta/landscape-guide.ko.md)
 
 ### [Jungfrau · 아이거 아래 여름 목초지](worlds/07-jungfrau.json) · 0프레임
 

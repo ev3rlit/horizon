@@ -2,9 +2,93 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseWorld, type World } from '../src/engine/world'
-import { sceneKey } from '../src/three/scene-key'
+import { materialKey, sceneKey } from '../src/three/scene-key'
+import { geometryKeys } from '../src/engine/compile'
+import { evaluate, defaultMist, defaultCloudBase } from '../src/engine/time'
 
 const source = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+test('projected crags stay live across tolerance changes and use the original placement data', () => {
+  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const setting = (w: World, rockPixelError: unknown) =>
+    parseWorld(JSON.stringify({ ...w, render: { ...w.render, rockPixelError } }))
+  const small = setting(world, 0.25)
+  const large = setting(world, 8)
+  const fixed = setting(world, undefined)
+  assert.deepEqual(geometryKeys(fixed), geometryKeys(small))
+  assert.equal(sceneKey(small), sceneKey(large))
+  assert.equal(materialKey(small), materialKey(large))
+  assert.notEqual(sceneKey(fixed), sceneKey(large))
+  assert.notEqual(materialKey(fixed), materialKey(large))
+  assert.throws(() => setting(source, 1.4), /rockPixelError/)
+  for (const invalid of [0, 0.2, 12, null, '2'])
+    assert.throws(() => setting(world, invalid), /rockPixelError/)
+})
+
+test('river RGB extinction varies per frame without replacing the geometry or stage', () => {
+  const base = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const withRGB = (extinction: unknown) =>
+    parseWorld(
+      JSON.stringify({
+        ...base,
+        water: { ...base.water, extinction },
+      }),
+    )
+  for (const rgb of [
+    [0, 0, 0],
+    [1.3, 0.45, 0.64],
+    [16, 16, 16],
+  ]) {
+    const live = withRGB(rgb)
+    assert.deepEqual(evaluate(live, 2).extinction, rgb)
+    assert.deepEqual(geometryKeys(live), geometryKeys(base))
+    assert.equal(materialKey(live), materialKey(base))
+    assert.equal(sceneKey(live), sceneKey(base))
+  }
+  assert.deepEqual(evaluate(withRGB(undefined), 2).extinction, [2.25, 1.02, 0.84])
+  for (const invalid of [
+    [0.1, 0.2],
+    [-1, 0, 0],
+    [0, 17, 0],
+    [1, 2, 3, 4],
+    ['1', 2, 3],
+  ])
+    assert.throws(() => withRGB(invalid), /extinction/)
+})
+test('the rock BRDF uses scanned alpine surfaces and shares existing geometry', () => {
+  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const pass = (w: World, enabled: boolean) =>
+    parseWorld(
+      JSON.stringify({
+        ...w,
+        render: { ...w.render, passes: { ...w.render.passes, rockBRDF: enabled } },
+      }),
+    )
+  const on = pass(world, true)
+  const off = pass(world, false)
+  assert.deepEqual(geometryKeys(on), geometryKeys(off))
+  assert.notEqual(materialKey(on), materialKey(off))
+  assert.notEqual(sceneKey(on), sceneKey(off))
+  assert.throws(() => pass(source, true), /rockBRDF/)
+})
+test('river refraction replaces the stage without rebuilding the terrain or rock buffers', () => {
+  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const withPass = (w: World, enabled: unknown) =>
+    parseWorld(
+      JSON.stringify({
+        ...w,
+        render: { ...w.render, passes: { ...w.render.passes, waterRefraction: enabled } },
+      }),
+    )
+  const off = withPass(world, false)
+  const on = withPass(world, true)
+  assert.deepEqual(geometryKeys(off), geometryKeys(on))
+  assert.notEqual(sceneKey(off), sceneKey(on))
+  assert.notEqual(materialKey(off), materialKey(on))
+  assert.throws(() => withPass(source, true), /waterRefraction/)
+  assert.throws(() => withPass(world, 'true'), /waterRefraction/)
+  delete off.water!.shoreDepth
+  assert.notEqual(sceneKey(withPass(off, true)), sceneKey(on))
+})
 test('Three stage identity allows runtime uniforms and camera edits', () => {
   const edited = structuredClone(source)
   edited.name = 'Iteration'
@@ -34,9 +118,6 @@ test('Scene changes that require new buffers, textures or materials invalidate t
     assert.notEqual(sceneKey(changed), sceneKey(source), edit.toString())
   }
 })
-import { materialKey } from '../src/three/scene-key'
-import { geometryKeys } from '../src/engine/compile'
-import { evaluate, defaultMist, defaultCloudBase } from '../src/engine/time'
 test('Current, ripples and colours are live, the water plane and silt graph are structural', () => {
   const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
   const edited = structuredClone(world)

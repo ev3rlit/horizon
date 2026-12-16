@@ -89,6 +89,15 @@ export function alpineHeight(
   const floor = bench.course
     ? alluvium(site, bench, dx, dz, f)
     : (1.64 * broad + (f(dx / 74, dz / 69, 703) + warp) * 2.1) * short(26)
-  const local = bench.level + slope + floor + hummocks + (bench.course ? 0.24 * broad : 0)
+  let local = bench.level + slope + floor + hummocks + (bench.course ? 0.24 * broad : 0)
+  if (bench.course) {
+    // Shallow, irregular bars cut across the otherwise continuous bank.
+    // Anchor these to the terrace, not the editable water level. The
+    // walking surface, rock placement and water grid share these vertices.
+    const apron = 1 - smooth(0.16, 0.63, Math.abs(floor + hummocks))
+    const lobes = f(dx / 2.7 + mound, dz / 3.3, 708) * short(2.7)
+    const gravel = f(dx / 1.13, dz / 0.89, 709) * short(1)
+    local += apron * (0.49 * lobes + 0.24 * gravel)
+  }
   return mix(local, rock, smooth(0.28, 1, d))
 }

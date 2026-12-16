@@ -19,16 +19,18 @@ export function rockGeometry() {
   return rock
 }
 
+export function rockMatrix(transform: T.Object3D, { center, scale, yaw, tilt }: Boulder) {
+  transform.position.set(...center)
+  transform.scale.set(...scale)
+  transform.rotation.set(tilt, yaw, tilt * 0.47, 'YXZ')
+  transform.updateMatrix()
+  return transform.matrix
+}
+
 export function rockBatch(stones: Boulder[], material: T.Material, rock: T.BufferGeometry) {
   const mesh = new T.InstancedMesh(rock, material, stones.length)
   const transform = new T.Object3D()
-  stones.forEach(({ center, scale, yaw, tilt }, i) => {
-    transform.position.set(...center)
-    transform.scale.set(...scale)
-    transform.rotation.set(tilt, yaw, tilt * 0.47, 'YXZ')
-    transform.updateMatrix()
-    mesh.setMatrixAt(i, transform.matrix)
-  })
+  stones.forEach((stone, i) => mesh.setMatrixAt(i, rockMatrix(transform, stone)))
   mesh.userData.generators = stones.map((s) => s.id.split('/')[0])
   mesh.layers.enable(rockLayer)
   mesh.castShadow = mesh.receiveShadow = true

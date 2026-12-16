@@ -1,0 +1,364 @@
+# Astra 시네마틱 런타임 TODO
+
+**목표**　개발자가 TypeScript로 월드와 렌더링 정책을 작성하고, 같은 장면을 Studio에서 편집하고 Player에서 걷고 지정 프레임으로 촬영한다. 첫 품질 기준은 라우마강을 따라 걸을 때 물속의 돌, 젖은 강둑, 이끼와 먼 산이 하나의 공간으로 보이는 것이다.
+
+**범위**　12개 분야, 144개 기능. 체크박스 하나가 기능 하나다. P0–P8은 첫 적용 순서이며 분야 번호와 별개다. 같은 문제를 푸는 기법은 대조 실험을 거쳐 조합을 고른다. 모든 효과를 동시에 켤 필요는 없다.
+
+**현재 진척**　2026-12-16 기준 18개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개다. 남은 126개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G03·G10**의 바위와 지형 전환, **W06·W09**의 물 흐름과 장애물 반응이다.
+
+**기록 규칙**　구현 일부가 있으면 각 절의 ‘현재’에 기록한다. 체크는 해당 줄의 수용 기준과 재현 가능한 근거를 함께 남겼을 때만 한다. 기존 기능도 같은 기준으로 확인한다. 보류하거나 대체한 항목은 이유와 비교 결과를 남긴다.
+
+## 개발 순서
+
+| 단계 | 먼저 만들 것 | 다음 단계로 넘어갈 근거 |
+| --- | --- | --- |
+| P0 | Render Graph, G-Buffer / MRT, Depth Pyramid, GPU Profiling | 장면을 한 번만 그리고 요청한 중간 결과만 생성한다. 기본 경로의 픽셀과 GPU 비용을 비교한다. |
+| P1 | Motion Vector, Temporal Reprojection, TAA | 카메라 회전, 풀잎, 물결에서 떨림과 잔상을 각각 측정한다. 컷과 임의 탐색에서 이력이 섞이지 않는다. |
+| P2 | PBR, GTAO, Contact Shadows | 같은 바위의 역광·그늘·젖은 면과 바닥 접점을 근접 촬영한다. |
+| P3 | 수심, 굴절, Flow Map, Shoreline Blending | 수위를 바꿔도 잠긴 돌이 이어지고 장애물 뒤 물결의 방향이 맞는다. |
+| P4 | GPU Culling, Meshlet, Screen Space Error LOD | 가시성 제거 전후의 실루엣과 패스별 제출량을 함께 비교한다. |
+| P5 | Virtual Texturing, Displacement, 절차적 자연물 배치 | 지표와 수십 km 원경 사이를 이동해도 타일 경계나 배치 변화가 튀지 않는다. |
+| P6 | Dynamic GI, Reflection, Shadow Cache | 태양과 차폐체를 움직일 때 누광, 지연, 화면 밖 반사 오류를 확인한다. |
+| P7 | Volumetric Atmosphere, 날씨, 식생 상호작용 | 비와 바람을 바꾸면 구름·수면·토양·식생이 서로 맞게 반응한다. |
+| P8 | Temporal Upscaling, Dynamic Resolution, 카메라와 색 관리 | 같은 연출에서 해상도별 시간·잔상·세부 묘사와 출력 색을 대조한다. |
+
+### TypeScript로 사용하는 엔진
+
+개발자는 지형 표고와 침식, 강 폭·수심·유속, 바위 분포와 이끼, 조명과 반사, 렌더러의 품질 정책을 타입으로 조합한다. [World](src/engine/world.ts)와 [Runtime](src/engine/runtime.ts)을 공통 진입점으로 유지한다. 월드 파일에는 검증 가능한 데이터만 저장한다. 미지원 설정은 타입과 런타임 진단에서 구분한다.
+
+- **제작**　TypeScript의 지형·물·바위·조명·카메라 설정을 같은 월드 문서로 직렬화한다. 편집, 되돌리기, 다시 열기와 프레임 지정 촬영을 왕복 시험한다.
+- **실행**　Astra가 렌더 그래프와 품질 정책을 관리한다. Three.js의 카메라·리소스와 TSL을 사용하고 필요한 연산은 WGSL로 구현한다. GPU 병렬 처리는 렌더 패스와 컴퓨트 패스로 나눈다.
+- **호환성**　WebGPU를 주 경로로 삼고 WebGL 2에서 같은 결과를 낼 수 없는 기능은 대체 경로와 차이를 명시한다. 장치 한도 초과, 셰이더 오류, 장치 분리 시 기존 작업을 보호한다.
+
+### 검증 장면과 측정 방법
+
+- [Romsdalen](worlds/08-romsdalen.json)의 `stones`와 `reach`에서 젖은 자갈과 물속 바위를 확인한다. 370–405프레임의 이동 구간과 전체 721프레임 보행 경로를 구분한다.
+- [Jungfrau](worlds/07-jungfrau.json)의 `cushion`에서 미세 식생을, [Stokksnes](worlds/04-stokksnes.json)에서 해안선을, [Rime](worlds/00-rime.json)에서 구조물과 밝은 발광부를 대조한다.
+- [현장 사진](docs/references/README.md)과 동일 카메라의 변경 전후, 효과를 끈 대조군을 함께 본다. 스틸로 경계를 살피고 연속 프레임으로 떨림·잔상·전환을 확인한다. 픽셀 차이는 재현성 검사에 쓴다.
+- [기존 기준](docs/scope.ko.md)에 따라 Apple Silicon에서 내부 1920×800, 30fps의 33.3ms를 먼저 측정한다. 다음 목표는 60fps의 16.7ms와 2592×1080 고품질 미리보기다. CPU 제출, GPU 타임스탬프, 완료 대기, 실제 재생의 중앙값과 p95를 구분한다. 캡처와 성능 측정은 별도로 한다.
+- 기본 검사에는 `npm test`와 `npm run build`를 쓴다. 장면별 GPU 회귀, 기기·브라우저·해상도·시드·옵션·표본 수와 한계를 구현 기록에 남긴다.
+
+## 구현과 검증 기록
+
+### 첫 실행
+
+`npm run studio`에서 Romsdalen의 `stones` 또는 `reach`를 연다. **속성(I) → 환경 → 렌더 패스**에서 **강물 · 수심과 굴절**, **바위 · 젖음과 GGX 반사**, **바위 · 화면 크기별 정밀도**를 독립적으로 켜고 끈다. **수면 → 수중 감쇠**에서 빨강·초록·파랑을 바꾸면 지형을 다시 생성하지 않고 다음 프레임에 반영된다. 화면 크기별 정밀도를 켜면 **바위 허용 오차**를 픽셀 단위로 조절할 수 있다. 값이 작을수록 미세한 형태를 더 멀리까지 유지한다. 기본 예제 중 Romsdalen만 세 옵션을 켰다. Player에서는 빌드 후 `npm run play:romsdalen -- --bookmark=stones --gate`로 바로 확인한다.
+
+Studio와 Player의 **F8**과 **Shift+F8**은 최종 색상, 깊이, 법선, 재질, 카메라 속도, 그림자, 식생 LOD를 순환한다. 깊이 화면에서 **[** 와 **]** 로 단계를 바꾼다. 백틱 키로 성능 패널을 열 수 있다. 진단 중에도 촬영 파일에는 최종 색상이 담긴다.
+
+기존 TypeScript 호스트에서는 [ThreeRenderer](src/three/renderer.ts)를 다음과 같이 사용할 수 있다. `world`는 파싱한 산악 하천 월드다. 예산은 선택 사항이며 바이트 단위다.
+
+```ts
+const renderer = await ThreeRenderer.create(canvas, { previewTargetBudgetBytes: 256 * 1024 ** 2 })
+const engine = new Runtime(renderer, generate)
+renderer.resize(canvas.clientWidth, canvas.clientHeight)
+world.render.passes = { ...world.render.passes, waterRefraction: true, rockBRDF: true }
+world.render.rockPixelError = 1.4 // 화면에서 추정한 오차, 단위 px
+if (world.water) world.water.extinction = [2.25, 0.94, 1.18] // RGB 순서, 단위 m⁻¹
+await engine.load(JSON.stringify(world), { bookmark: 'stones' })
+renderer.setDebugView('depth', 3)
+engine.draw()
+console.log(renderer.frameGraph, renderer.targetBudget, renderer.memory)
+renderer.setDebugView('color')
+engine.draw()
+```
+
+산악 하천 월드에 `water.shoreDepth`가 있으면 굴절 경로를 사용할 수 있다. `water.extinction`은 RGB별 0–16 m⁻¹, `render.rockPixelError`는 0.25–8 px 범위다. 둘 다 같은 월드를 연 상태에서 값을 조절할 수 있다. 처음 굴절을 켜거나 바위 단계 선택을 추가·제거하면 스테이지가 교체되며 기존 지형과 배치 데이터를 재사용한다.
+
+### 2026-12-16 · Apple Silicon, Chromium, WebGPU와 WebGL 2
+
+| 항목 | 구현과 재현 방법 | 확인한 범위 |
+| --- | --- | --- |
+| E01–E03 | [그래프 컴파일러와 풀](src/three/render-graph.ts), [실행 경로](src/three/frame-pipeline.ts), [단위 검사](tests/render-graph.test.ts) | 출력부터 역추적해 실행할 패스를 정한다. 외부 입력과 내보낼 결과의 수명을 구분한다. 호환 타깃 재사용, 별도 스테이지의 독립 소유, 실패와 이중 해제를 검사한다. |
+| E04, E05 | [표면 버퍼](src/three/surface-buffer.ts), [깊이 피라미드](src/three/depth-pyramid.ts), `npm run test:frame-pipeline` | 한 번의 불투명 지오메트리 제출로 HDR·월드 법선·재질 ID·카메라 속도·가시율·식생 단계를 쓴다. 8개 크기 × 두 깊이 방향에서 API마다 5,916개 축소 결과를 원본을 직접 스캔한 CPU 값과 대조했다. 타깃 하나만 허용한 경로도 시험했다. |
+| C01, E15, E17 | [표면 기준 장면](tests/surface-probe.mjs)과 [고정 시점 비교](tests/frame-pipeline.mjs) | 선형 밝기 4를 보존하고 직접 출력과 합성 출력의 PNG가 일치했다. Rime과 Romsdalen에서 진단 → 촬영 → 복귀, 네 번의 크기 변경 뒤 타깃·텍스처·지오메트리 개수를 확인했다. 결과는 `artifacts/frame-pipeline/{webgpu,webgl}/`에 남긴다. |
+| E12 | [미리보기 예산](src/three/frame-budget.ts), [단위 검사](tests/frame-pipeline.test.ts) | HDR·MSAA·블룸·진단·전체 깊이 단계·선택적 수면 타깃의 픽셀 용량을 보수적으로 계산한다. Rime에서 4MiB 한도로 내부 322×134, 지정 촬영 2592×1080과 복귀를 확인했다. 버퍼를 포함하는 Three 추적치는 중복 합산하지 않는다. 에셋·그림자·반사·드라이버 메모리의 통합 제어는 남아 있다. |
+| E13 | `npm run test:incremental`, `npm run test:lifetime` | 23개 증분 편집을 전체 생성과 비교했다. 9개 월드 교체와 중단 시험에서 워커 46개를 순차 생성했고 동시 최대 1개, 종료 뒤 워커·리스너·관찰자·예약 콜백은 0개였다. 픽셀 해시 검사 결과는 아래에 별도로 기록했다. |
+| E14 | [타임스탬프](src/three/diagnostics.ts), `renderer.timer.sample(() => engine.draw(), true)` | WebGPU의 실제 패스 이름과 쿼리 위치를 연결한다. 같은 이름의 중첩 구간은 한 번만 센다. WebGL 2는 하나의 경과 시간 쿼리로 전체 제출을 감싼다. 기기 분리 중 대기하던 쿼리는 `npm run test:loss`로 폐기를 확인한다. 타이머 미지원이나 무효 표본은 미측정으로 표시한다. |
+| G03 | [바위 단계 선택](src/three/crag-lod.ts), [검사](tests/crag-lod.test.ts), `npm run test:crag-error` | 스캔 15종의 최상세 메시와 나머지 세 단계 사이에서 정점·면 중심의 양방향 거리를 쟀다. 각 단계의 95백분위 중 최댓값은 정규화한 길이의 5.4943%, 2.0198%, 0.8231%다. 실제 크기·거리·화각·내부 해상도로 투영한 뒤 단계를 선택한다. 배치·피킹 ID·원점 이동·시점 복귀를 검사했다. |
+| M01, M02, M09 | [직접광과 재질](src/three/brdf.ts), [GPU 기준 장면](tests/brdf-probe.mjs), `npm run test:brdf` | 10개 기준 구와 32,768개 방향 표본을 사용한다. 독립적으로 계산한 Smith 가림과 GGX 적분을 대조했다. 고정 미세 요철 앞에서 카메라를 16번 옮겼을 때 픽셀별 밝기 변동의 RMS는 0.3085에서 0.1959로, 밝기 평균은 0.2932에서 0.2569로 변했다. 단위는 선형 밝기다. 결과는 `artifacts/brdf/{webgpu,webgl}/`에 남긴다. |
+| W01, W02, W04, W05 | [강물 광학](src/three/river-optics.ts), [수조 기준 장면](tests/river-probe.mjs), `npm run test:river` | 45° 시선에서 1m 강바닥과 19cm 깊이의 돌을 약 99.5cm와 18.6cm로 구분했다. 굴절 위치, 전경과 화면 밖 표본 차단, RGB 투과율, 수직·45°·접선 반사율을 CPU 계산과 대조했다. `stones`, `reach`에서 지오메트리 제출량이 같고 RGBA16F 타깃 한 장이 추가된다. 두 API에서 감쇠 계수를 변경한 뒤 복원했을 때 원본과 픽셀이 일치했다. 비교 PNG와 수치는 `artifacts/river/{webgpu,webgl}/`에 남긴다. |
+| W10 | [경사 강둑 검사](tests/river-bank-probe.mjs), `npm run test:river` | 20% 경사에서 수위 −20cm부터 +20cm까지 2.5cm 간격으로 17단계를 검사했다. API 두 개, 깊이 두 방향, 대각선 두 방향에서 총 8,982,664픽셀을 확인했다. 마른 부분의 반사와 14cm보다 깊은 부분의 빈틈은 0건이었다. 삼각형 대각선을 뒤집었을 때 수면 피복률 차이는 최대 0.00036이었다. 실제 협곡 전체의 물가에는 추가 검사가 필요하다. |
+
+### Romsdalen 보행 비용과 비교 화면
+
+`NATIVE_GPU=1 npm run bench:river`로 두 API에서 같은 370–405프레임을 비교한다. Apple M1 Max, macOS 26.2, Chromium 156.0.8078.4, 내부 1920×800, MSAA 4× 조건이다. **기존**은 굴절·GGX·화면별 바위 정밀도를 끈 대조군이고 **적용**은 예제 기본 설정이다. 두 설정을 교대로 네 묶음씩 실행했다. 매번 12프레임을 준비한 뒤 36프레임씩, 설정별 총 144프레임을 기록했다. GPU 쿼리 24개는 별도로 수집했다.
+
+| API | 설정 | CPU 제출 p50 / p95 | 완료 대기 포함 p50 / p95 | GPU 쿼리 p50 / p95 |
+| --- | --- | --- | --- | --- |
+| WebGPU | 기존 | 2.4 / 4.1 ms | 28.6 / 30.9 ms | 29.03 / 30.21 ms |
+| WebGPU | 적용 | 3.6 / 5.3 ms | 28.2 / 30.2 ms | 28.97 / 29.56 ms |
+| WebGL 2 | 기존 | 3.3 / 4.2 ms | 42.4 / 43.9 ms | 유효 표본 0 / 24 |
+| WebGL 2 | 적용 | 3.9 / 4.9 ms | 43.7 / 45.8 ms | 유효 표본 0 / 24 |
+
+- **측정 범위**　완료 대기에는 CPU 제출과 GPU 완료 펜스가 포함된다. 한 번에 한 프레임만 제출한 결과다. 30초 연속 재생은 다음과 같이 별도로 측정한다. 이번 구간의 WebGPU p95는 33.3ms 안에 들었다. WebGL 2는 이 기준을 넘었다. 두 설정의 작은 차이로 속도 향상을 단정하지 않는다.
+- **신뢰도**　WebGL 2의 단일 타이머가 쿼리 시작부터 결과 수신까지의 경과 시간보다 큰 값을 반환했다. 두 API에서 시계 정밀도 여유 0.2ms를 넘는 표본을 폐기한다. 정상 프레임의 성능 패널은 GPU를 강제로 기다리지 않는다.
+- **자원**　이 해상도에서 수면용 RGBA16F 한 장은 11.72MiB다. 바위 단계 선택만 바꿨을 때 전체 제출 삼각형은 `stones`에서 1,288만 → 1,193만 개, 낮은 `shore`에서 1,100만 → 1,179만 개로 변했다. 원경과 극근접에서 비용 변화 방향이 다르다.
+- **재현 파일**　[측정 스크립트](tests/river-quality.mjs)가 `artifacts/river-quality/{webgpu,webgl}/`에 `report.json`, `samples.json`과 `stones`, `reach`, `shore`, `close` 네 시점의 동일 카메라 PNG를 저장한다. `off`와 `on`을 같은 배율로 비교한다. 앞의 두 시점은 월드 북마크, 뒤의 두 시점은 397프레임의 근접 검사 카메라다.
+- **비교 화면**　측정이 끝나면 `artifacts/river-quality/compare.html`을 열어 장면과 API를 고르고 가운데 선을 움직인다. 보관한 결과에서 `npm run bench:river -- --compare`를 실행하면 두 보고서의 월드 해시와 해상도, PNG 16장의 SHA-256을 대조하고 [비교 화면](tests/river-compare.html)을 다시 만든다.
+
+### 30초 경로의 연속 재생
+
+`NATIVE_GPU=1 npm run bench:river -- --playback`으로 예제 기본 설정을 재생했다. 애니메이션 루프 안에서 캡처·타임스탬프·GPU 완료 대기를 수행하지 않았다. 화면 갱신 콜백 간격을 사용한 결과로, 실제 디스플레이의 표시 시각이나 완성된 게임 전체의 성능은 따로 검증한다.
+
+| 내부 해상도 | API | 재생한 프레임 수 | 평균 프레임률 | 프레임 간격 p50 / p95 |
+| --- | --- | --- | --- | --- |
+| 1920×800 | WebGPU | 1,193 | 39.74fps | 25.9 / 27.7ms |
+| 1920×800 | WebGL 2 | 836 | 27.85fps | 36.5 / 38.9ms |
+| 1728×720 | WebGPU | 1,338 | 44.59fps | 22.8 / 24.7ms |
+| 1728×720 | WebGL 2 | 926 | 30.83fps | 33.0 / 35.3ms |
+| 1536×640 | WebGPU | 1,503 | 50.08fps | 20.6 / 21.8ms |
+| 1536×640 | WebGL 2 | 1,066 | 35.50fps | 28.9 / 30.6ms |
+
+해상도별로 같은 월드와 4× MSAA를 사용했다. 예를 들어 `WIDTH=1536 HEIGHT=640 OUT=artifacts/cinematic/scale80 NATIVE_GPU=1 npm run bench:river -- --playback`으로 별도 폴더에 결과를 남긴다. WebGL 2의 1728×720에서는 평균이 30fps를 넘어도 p95가 33.3ms보다 길다. 1536×640의 p95는 30.6ms, 최장 프레임은 34.3ms다. 해상도 자동 변경은 적용하지 않았다.
+
+**검증 자료**　`npm test`에서 205개 검사가 통과했다. `npm run build`는 성공했고 기존 번들 크기 경고가 있다. `npm run test:alpine-views`로 네 경관의 251장을 저장하고 재방문·표면·반사·거리별 화면을 대조했다. `npm run test:hmr`, `test:origin`, `test:depth`, `test:capture`도 통과했다. 별도의 시연 영상은 소리 없이 24fps로 렌더링했으며 18초 동안의 432프레임과 재생 시각을 FFmpeg와 ffprobe로 확인했다.
+
+**아직 확인할 점**
+
+- 바위의 픽셀 오차는 시점과의 거리로 환산한 표본 추정치다. 화면 가장자리의 최대 윤곽 오차, 지형 LOD와의 통합, 단계 사이 부드러운 전환은 G03과 G10에서 다룬다. 캐시를 쓰는 그림자는 고정 크기별 메시를 유지한다.
+- 진단용 표면 버퍼는 단일 표본이며 투명 수면을 제외한다. 속도는 카메라와 원점 이동까지 다룬다. 풀·물결의 변형 속도와 시간축 이력은 H01부터 검증한다. 깊이 단계는 요청할 때만 만들며 가시성 제거는 G06에서 검증한다.
+- 굴절은 평평한 수면의 위쪽 시점과 화면 안에 있는 불투명 표면에 한정한다. 불연속이나 화면 경계에서 원래 위치의 투과색으로 돌아간다. [라우마강 현장 사진](docs/references/alpine/README.md)의 녹색 물빛과 젖은 암석을 참고했다. RGB 감쇠 계수는 장면을 위해 조정했으며 현장의 실측 자료는 확보하지 못했다.
+- 네이티브 WebGPU의 `npm run test:lifetime`은 36회 중 첫 Jungfrau 검사에서 실패했다. 72 → 192 → 72프레임을 탐색하자 360×150 이미지의 3,128픽셀이 달라졌다. 8비트 RGB 채널 절대 오차의 평균은 0.094, p99는 3, 최대는 45였다. 분리 실험에서 그리기 명령, 버퍼 쓰기 값, 바위·식생의 그림자 맵이 같은 경우에도 차이가 발생했다. 원인은 미확정이다. 변경 전 코드의 반복 촬영에서도 해시 차이를 확인했다. WebGL 2는 36회 모두 일치했다. [수명 검사](tests/lifetime.mjs)는 바이트 일치 기준을 유지하고 월드별 첫 불일치의 원본 두 장과 RGB 차이를 보존한다.
+
+## 01. Geometry · 지오메트리 (10)
+
+현재 [적응형 지형](src/engine/adaptive.ts), [지형 범위 제거](src/three/terrain-ranges.ts)와 [크기별 바위 메시](src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
+
+- [ ] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
+- [ ] G02 · P4 · **Meshlet** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
+- [ ] G03 · P4 · **Screen Space Error LOD** — 투영 오차로 지형과 바위의 단계를 선택하고 시야각과 해상도별 픽셀 오차를 기록한다.
+- [ ] G04 · P4 · **GPU Driven Rendering** — GPU에서 가시 목록을 압축하고 CPU 기준 목록과 일치하는지 비교한다.
+- [ ] G05 · P4 · **Indirect Draw** — GPU가 생성한 인덱스·인스턴스 수로 읽기 되돌림 없이 그린다. 0개와 최대치도 시험한다.
+- [ ] G06 · P4 · **Hi-Z Occlusion Culling** — 깊이 피라미드로 확실히 가려진 묶음만 제외하고 급회전에서 잘못 사라진 면을 센다.
+- [ ] G07 · P4 · **Adaptive Tessellation** — 시점에 따라 가까운 면을 세분화하고 인접 단계 사이의 균열을 검사한다.
+- [ ] G08 · P5 · **Micro Displacement** — 작은 굴곡이 윤곽과 그림자에 함께 나타나도록 정점을 변위한다.
+- [ ] G09 · P5 · **Geometry Streaming** — 이동 방향으로 메시를 미리 읽고 급격한 위치 변경 시 오래된 요청을 취소한다.
+- [ ] G10 · P4 · **Seamless LOD Transition** — 전환 구간을 왕복하며 경계 픽셀의 위치·밝기 급변과 단계 진동을 측정한다.
+
+## 02. Terrain · 지형 (12)
+
+현재 [표고와 지표](src/engine/terrain.ts), [충적지](src/engine/alpine.ts), [배수](src/engine/drainage.ts), [표면 질의](src/engine/rocks.ts)를 사용한다. 지형이 바뀌면 보행 높이와 물·바위의 배치도 함께 검증한다.
+
+- [ ] T01 · P5 · **Geometry Clipmap** — 카메라 주변에 중첩 격자를 갱신하고 현재 적응형 메시와 이동 비용·경계 오차를 비교한다.
+- [ ] T02 · P5 · **Virtual Texturing** — 타일별 상주 상태와 상위 밉 대체를 구현하고 고속 이동 중 빈 타일을 검사한다.
+- [ ] T03 · P5 · **Runtime Virtual Texture** — 지형과 바위·도로가 공유하는 재질을 타일에 기록하고 편집 영역만 갱신한다.
+- [ ] T04 · P5 · **Hydraulic Erosion** — 유량에 따라 침식과 운반을 계산하고 물·퇴적물의 수지 오차를 측정한다.
+- [ ] T05 · P5 · **Thermal Erosion** — 안식각을 넘는 사면의 암설을 이동시키고 질량 보존과 수렴을 확인한다.
+- [ ] T06 · P3 · **Sediment Deposition** — 강의 유속과 굽이에 따라 모래·자갈이 쌓이는 위치와 입도를 구분한다.
+- [ ] T07 · P5 · **Geological Strata** — 지층의 주향과 경사가 절벽과 인접 타일에서 끊기지 않도록 한다.
+- [ ] T08 · P2 · **Terrain Material Blending** — 흙·모래·암석·이끼를 경사·습도·퇴적량으로 섞고 가중치 합을 검사한다.
+- [ ] T09 · P2 · **Height-Based Blending** — 표면 높이에 따라 틈부터 흙과 이끼가 차오르는지 확대해 본다.
+- [ ] T10 · P7 · **Terrain Deformation** — 발자국·차량 자국·진흙 변형이 보행과 그림자에 반영되고 재생 시 재현되게 한다.
+- [ ] T11 · P3 · **Distance Field** — 물과 물체의 부호 있는 거리장을 만들고 알려진 형태에서 거리 오차를 측정한다.
+- [ ] T12 · P2 · **Terrain Object Integration** — 바위 밑동의 묻힘, 흙 부착, 접촉 그림자를 함께 조정하고 떠 있는 바위를 검출한다.
+
+## 03. Material · 재질 (14)
+
+현재 [고산 표면](src/three/alpine.ts)과 [툰드라](src/three/tundra.ts)에 스캔, 다축 투영과 습도 표현이 있다. Romsdalen에서는 스캔의 거칠기와 젖은 정도로 바위의 GGX 직접광을 조절한다. 간접광은 아직 근사식이다.
+
+- [x] M01 · P2 · **Physically Based Rendering** — 선형 색공간에서 금속도·거칠기·반사율을 일관되게 해석하고 기준 구를 렌더링한다.
+- [x] M02 · P2 · **GGX BRDF** — 미세면 분포·가림·프레넬 항을 결합하고 극단적 거칠기와 스치는 시각에서 에너지를 검사한다.
+- [ ] M03 · P2 · **Image Based Lighting** — 주변광과 거칠기별 반사 환경을 미리 필터링해 같은 하늘 아래 재질을 비교한다.
+- [ ] M04 · P2 · **Layered Material** — 바탕 암석 위 흙·이끼·수막의 순서와 피복률에 따른 반응을 검증한다.
+- [ ] M05 · P2 · **Detail Normal Mapping** — 근거리 미세 법선을 더하고 먼 거리에서는 필터링해 반짝임을 억제한다.
+- [ ] M06 · P5 · **Parallax Occlusion Mapping** — 낮은 시선에서 높이맵의 시차와 가려짐을 표현하고 탐색 횟수를 제한한다.
+- [ ] M07 · P2 · **Triplanar Mapping** — 절벽과 바위의 세 투영축에서 색과 법선의 방향이 자연스럽게 이어지게 한다.
+- [ ] M08 · P2 · **Stochastic Texturing** — 회전·이동한 표본을 섞어 반복을 줄이고 원래 대비와 법선 방향을 보존한다.
+- [x] M09 · P2 · **Specular Anti-Aliasing** — 픽셀 안의 법선 분산에 따라 반사 폭을 보정하고 이동 중 밝기 변화를 비교한다.
+- [ ] M10 · P7 · **Subsurface Scattering** — 잎·눈·피부의 두께와 역광에 따른 투과색을 기준 표본과 비교한다.
+- [ ] M11 · P3 · **Dynamic Wetness** — 수분이 늘고 마를 때 색·거칠기·반사율이 연속적으로 바뀌게 한다.
+- [ ] M12 · P5 · **Material Weathering** — 풍화와 변색을 노출 방향·배수·오목한 면에 연동한다.
+- [ ] M13 · P5 · **Procedural Decals** — 균열·얼룩·흙을 투영하고 경계 늘어짐과 깊이 충돌을 점검한다.
+- [ ] M14 · P2 · **Material Graph** — 타입이 있는 TS 재질 함수를 조합하고 공통 하위식·오류 위치·라이브 편집 복구를 확인한다.
+
+## 04. Global Illumination · 전역 조명 (11)
+
+현재 [조명과 대기 합성](src/three/shading.ts)에 직접광과 주변광 근사가 있다. 하늘빛만 있는 장면, 색벽, 작은 틈을 각각 대조군으로 사용한다.
+
+- [ ] I01 · P6 · **Dynamic Global Illumination** — 태양과 차폐체를 움직여 간접광 갱신 지연과 빛샘을 측정한다.
+- [ ] I02 · P6 · **Diffuse Global Illumination** — 이웃한 표면으로 번지는 확산광의 색과 세기를 기준 장면에서 확인한다.
+- [ ] I03 · P6 · **Screen Space GI** — 화면의 깊이·법선·복사휘도에서 간접광을 추정하고 화면 경계에서 대체 광원으로 전환한다.
+- [ ] I04 · P6 · **DDGI** — 프로브별 방향성 조도와 거리 정보를 갱신하고 얇은 벽을 관통하는 빛의 오차를 잰다.
+- [ ] I05 · P6 · **Radiance Cache** — 위치·방향별 빛을 재사용하고 지오메트리와 조명 변경 시 해당 영역만 무효화한다.
+- [ ] I06 · P6 · **Light Probe Volume** — 공간의 조명을 보간하고 실내외 경계와 비어 있는 프로브를 시험한다.
+- [ ] I07 · P6 · **Multi-Bounce Lighting** — 반사 횟수에 따른 밝기 수렴과 과도한 에너지 증가를 검사한다.
+- [ ] I08 · P2 · **Bent Normal** — 주변광이 들어오는 방향을 계산하고 골짜기와 암석 틈에서 방향성을 확인한다.
+- [ ] I09 · P2 · **Sky Occlusion** — 하늘 가시율을 계곡·바위 아래·탁 트인 지점에서 비교한다.
+- [ ] I10 · P6 · **Dynamic Skylight** — 태양 고도와 구름이 바뀔 때 하늘과 지물의 주변광 색이 일치하도록 한다.
+- [ ] I11 · P6 · **Lighting Denoiser** — 저표본 조명의 노이즈를 줄이고 얇은 틈의 번짐과 이동 잔상을 비교한다.
+
+## 05. Shadow & Contact · 그림자와 접촉 (11)
+
+현재 [광역 그림자](src/three/renderer.ts), [근거리 그림자](src/three/contact.ts), [접지 차폐](src/three/occlusion.ts)를 함께 사용한다. 10cm 자갈과 수 km 산의 적정 해상도를 분리한다.
+
+- [ ] S01 · P6 · **Cascaded Shadow Maps** — 시야를 거리별로 나누고 경계에서 그림자 밝기와 위치가 튀지 않도록 한다.
+- [ ] S02 · P6 · **Virtual Shadow Maps** — 화면에 필요한 그림자 페이지만 할당하고 누락과 메모리 상한을 검사한다.
+- [ ] S03 · P6 · **Shadow Cache** — 고정 장면에서 재생성을 생략하고 광원·물체·원점 변경 시 필요한 맵만 갱신한다.
+- [ ] S04 · P2 · **Contact Shadows** — 자갈·풀·바위 아래의 작은 그림자를 복원하고 물체에서 떨어지는 현상을 측정한다.
+- [ ] S05 · P6 · **PCSS** — 차폐체와 수광면의 거리에 따라 반그림자 폭이 달라지는지 확인한다.
+- [ ] S06 · P2 · **GTAO** — 깊이와 법선으로 지평각을 구해 주변광 차폐를 계산하고 반경별 후광을 검사한다.
+- [ ] S07 · P2 · **Multi-Bounce AO** — 밝은 자갈 틈의 간접광을 보정하고 직접광의 중복 감쇠를 막는다.
+- [ ] S08 · P6 · **Distance Field AO** — 화면 밖의 차폐체가 만드는 그늘과 화면 공간 차폐를 자연스럽게 이어 준다.
+- [ ] S09 · P2 · **Micro Shadowing** — 작은 표면 굴곡이 빛을 가리는 정도를 입사각별로 비교한다.
+- [ ] S10 · P7 · **Cloud Shadows** — 구름의 위치·고도·바람과 지면 그림자의 이동을 대조한다.
+- [ ] S11 · P7 · **Translucent Shadows** — 잎의 두께·피복률에 따른 투과색과 그림자 농도를 검증한다.
+
+## 06. Water · 강과 물 (16)
+
+현재 [수면 격자](src/three/water-grid.ts)는 지형 삼각형을 공유한다. [수면 셰이더](src/three/shading.ts)는 [수중 표면](src/three/alpine.ts) 위에 반사와 포말을 합성한다. 평면 수면과 근사 물결을 기준으로 굴절과 실제 흐름을 따로 검증한다.
+
+- [x] W01 · P3 · **Scene Depth Sampling** — 불투명 장면 깊이와 수면의 차로 물속 경로를 계산해 강바닥과 돌 윗면을 구분한다.
+- [x] W02 · P3 · **Physical Water Absorption** — 미터 단위 경로와 색상별 흡수 계수로 빛을 감쇠하고 깊이에 따른 투과율을 검사한다.
+- [ ] W03 · P3 · **Water Scattering** — 탁도·유입광 방향에 따라 물속 산란을 조정하고 흡수와 따로 비교한다.
+- [x] W04 · P3 · **Screen Space Refraction** — 수면 법선으로 장면 색과 깊이를 재표본화하고 물 위 전경이 물속으로 번지지 않게 한다.
+- [x] W05 · P3 · **Fresnel Reflection** — 수직과 수평 시선에서 반사·투과 비율을 기준값과 대조한다.
+- [ ] W06 · P3 · **Flow Map** — 강의 굽이와 수심에 따른 속도 벡터를 만들고 유선으로 역류와 단절을 확인한다.
+- [ ] W07 · P3 · **Shallow Water Simulation** — 바닥 높이와 유량으로 수위·유속을 적분하고 정수 평형, 질량과 시간 간격 안정성을 검증한다.
+- [ ] W08 · P3 · **Wave Displacement** — 수면 정점의 높이와 법선을 함께 바꾸고 물가에서 지면을 뚫는 파도를 검사한다.
+- [ ] W09 · P3 · **Obstacle Interaction** — 돌의 수면 단면으로 흐름을 갈라 상류 정체와 하류의 물결을 재현한다.
+- [x] W10 · P3 · **Shoreline Blending** — 수위를 연속 변경해 직선 띠·뜬 틈·마른 땅 위 반사와 삼각형 경계를 검사한다.
+- [ ] W11 · P3 · **Dynamic Foam** — 유속 변화와 장애물에 따라 포말을 생성·운반·소멸시키고 정수에서 사라지게 한다.
+- [ ] W12 · P3 · **Shoreline Wetness** — 물이 빠진 뒤 땅과 바위 벽에 남는 젖은 띠와 건조 시간을 확인한다.
+- [ ] W13 · P7 · **Caustics** — 수면 굴절광의 집광 무늬를 물속 표면에만 적용하고 수심과 탁도에 따라 감쇠한다.
+- [ ] W14 · P7 · **Sediment Transport** — 부유물 농도를 유속으로 이동시키고 바닥의 침식·퇴적량과 대조한다.
+- [ ] W15 · P7 · **Ripple Simulation** — 물체·발걸음의 충격 위치에서 퍼지는 파문의 속도와 감쇠를 재현한다.
+- [ ] W16 · P7 · **Waterfall & Spray** — 낙차의 물줄기·착수 포말·비말이 연결되고 바람과 중력에 반응하도록 한다.
+
+## 07. Reflection · 반사 (8)
+
+현재 [반사 카메라](src/three/oblique.ts)에서 수면 아래를 자르고 반해상도로 렌더링한다. 반사에 포함하는 풀잎과 지형의 비용을 따로 비교한다.
+
+- [ ] R01 · P6 · **Screen Space Reflection** — 깊이로 교차점을 찾고 화면 끝·뒤쪽 표면에서 신뢰도와 누락을 확인한다.
+- [ ] R02 · P6 · **Hierarchical SSR** — 깊이 계층으로 빈 구간을 건너뛰고 선형 탐색 대비 탐색 횟수와 적중률을 잰다.
+- [ ] R03 · P3 · **Planar Reflection** — 정방향·역방향 깊이와 원점 이동에서 수면 클리핑, 반사 정렬, 중복 렌더를 검사한다.
+- [ ] R04 · P6 · **Reflection Probe** — 화면 밖 장면을 프로브에서 보완하고 인접 영역 간 전환을 확인한다.
+- [ ] R05 · P6 · **Rough Reflection** — 거칠기에 따라 반사 폭을 넓히고 표면 경계의 빛 번짐을 검사한다.
+- [ ] R06 · P6 · **Temporal Reflection** — 반사 이력을 안정화하고 이동 물체·물결의 오래된 반사를 제거한다.
+- [ ] R07 · P6 · **Hybrid Reflection** — 평면·화면 공간·프로브의 가중치를 신뢰도와 비용에 따라 선택해 이중 반사를 막는다.
+- [ ] R08 · P6 · **Specular Occlusion** — 가려진 틈에서 반사광이 새는 현상을 줄이고 거칠기별 세기를 대조한다.
+
+## 08. Vegetation · 식생과 자연환경 (12)
+
+현재 [식생 분포](src/engine/sward.ts), [근거리 이끼](src/engine/turf.ts), [GPU 생육 계산](src/three/grass-growth.ts)과 [타일](src/three/grass-tiles.ts)이 있다. 같은 시드에서 원점 이동과 품질 변경이 배치를 흔들지 않아야 한다.
+
+- [ ] V01 · P5 · **GPU Procedural Placement** — 후보 생성·선별·배치를 GPU에서 수행하고 CPU 기준의 밀도와 위치를 대조한다.
+- [ ] V02 · P5 · **Biome System** — 고도·기후·토양별 군집 규칙을 월드에서 편집하고 경계 이행을 확인한다.
+- [ ] V03 · P5 · **Ecological Distribution** — 일조량·배수·수분 조건별로 종과 밀도가 바뀌는지 표본을 센다.
+- [ ] V04 · P5 · **Hierarchical Scattering** — 큰 바위 주변에 암설과 식생을 군집시키고 관통·균일 반복을 검사한다.
+- [ ] V05 · P5 · **Ground Cover** — 낙엽·풀·이끼·잔돌을 지표에 접지하고 거리별 피복률을 측정한다.
+- [ ] V06 · P2 · **Procedural Moss** — 바위 모서리·틈·그늘의 습도와 방향에 따라 이끼의 두께와 면적을 바꾼다.
+- [ ] V07 · P4 · **Vegetation LOD** — 개별 잎·포기·군락 전환에서 명도와 피복률이 유지되는지 왕복 측정한다.
+- [ ] V08 · P5 · **Impostor Rendering** — 원거리 식생을 다각도 이미지로 대체하고 회전 시 실루엣과 조명 변화를 대조한다.
+- [ ] V09 · P7 · **Wind Simulation** — 광역 돌풍과 줄기·잎의 반응 속도를 분리하고 뿌리는 고정한다.
+- [ ] V10 · P7 · **Foliage Translucency** — 역광에서 잎이 빛을 통과시키는 방향과 두께별 색을 확인한다.
+- [ ] V11 · P7 · **Vegetation Interaction** — 이동체에 눌리는 풀과 원래 자세로 복원되는 시간을 재생한다.
+- [ ] V12 · P7 · **Seasonal Variation** — 같은 위치·시드에서 계절별 생육과 색 변화를 비교한다.
+
+## 09. Atmosphere · 대기와 날씨 (12)
+
+현재 [고지대 대기](src/three/weather.ts), [구름 셀](src/three/cloud-cells.ts)과 [층 안개](src/three/mist.ts)가 있다. 수면 반사와 본 카메라가 같은 시각의 하늘을 공유하는지도 확인한다.
+
+- [ ] A01 · P7 · **Atmospheric Scattering** — 태양 고도와 관측자 위치에 따른 대기 투과·산란을 지면부터 상공까지 검증한다.
+- [ ] A02 · P7 · **Rayleigh Scattering** — 파장별 산란이 푸른 하늘과 먼 능선의 색에 반영되는지 확인한다.
+- [ ] A03 · P7 · **Mie Scattering** — 태양 주변 전방 산란과 에어로졸 농도에 따른 대비를 비교한다.
+- [ ] A04 · P7 · **Volumetric Fog** — 공간 밀도와 광원 차폐를 시선 방향으로 적분하고 얇은 구조물의 누광을 검사한다.
+- [ ] A05 · P7 · **Volumetric Clouds** — 구름 안팎의 밀도·그림자·이동을 고도별로 검사하고 광선 행진 비용을 잰다.
+- [ ] A06 · P7 · **Multiple Scattering** — 두꺼운 구름 속 다중 산란에 따른 밝기와 에너지 수렴을 확인한다.
+- [ ] A07 · P7 · **Volumetric Lighting** — 산과 구조물이 가로막은 광선이 안개 속에서 갈라지는지 검사한다.
+- [ ] A08 · P7 · **Local Fog Volume** — 강과 계곡의 국소 밀도장을 편집하고 겹친 영역과 경계의 연속성을 확인한다.
+- [ ] A09 · P7 · **Weather Front** — 이동하는 기상 전선을 따라 구름·습도·강수량이 순차적으로 변하게 한다.
+- [ ] A10 · P7 · **Dynamic Rain** — 빗줄기와 충돌, 지면 수분과 웅덩이를 연결하고 차폐된 영역을 확인한다.
+- [ ] A11 · P7 · **Snow Accumulation** — 경사와 풍향에 따른 적설·융설량이 시간과 지표에 반영되게 한다.
+- [ ] A12 · P7 · **Wind Field** — 구름·식생·물결·비말이 공유하는 위치별 바람을 화살표로 검증한다.
+
+## 10. Temporal Rendering · 시간축 렌더링 (10)
+
+현재 [시간 평가](src/engine/time.ts)와 [프레임 탐색](src/engine/runtime.ts)은 지정 시각을 직접 계산한다. 시간축 기능을 추가해도 독립 캡처는 시작 이력과 예열 범위를 명시해 반복 가능하게 한다.
+
+- [ ] H01 · P1 · **Motion Vector** — 현재·이전 카메라와 물체 변형을 반영해 화면 속도를 출력하고 정지·회전·원점 이동을 시험한다.
+- [ ] H02 · P1 · **Temporal Anti-Aliasing** — 이동 중 풀잎·난간·수면의 떨림과 흐림을 MSAA 및 고해상도 기준과 비교한다.
+- [ ] H03 · P8 · **Temporal Super Resolution** — 여러 프레임으로 출력 해상도를 복원하고 네이티브 해상도와 세부 묘사·비용을 비교한다.
+- [ ] H04 · P1 · **Temporal Reprojection** — 이전 픽셀을 현재 화면에 대응시키고 알려진 카메라 이동에서 재투영 오차를 잰다.
+- [ ] H05 · P1 · **History Rejection** — 컷·탐색·해상도·월드 변경과 급격한 색 변화에서 잘못된 이력을 폐기한다.
+- [ ] H06 · P1 · **Disocclusion Detection** — 바위 뒤 새로 보인 배경을 구별하고 잔상이 남는 프레임 수를 잰다.
+- [ ] H07 · P1 · **Reactive Mask** — 물·투명체·입자처럼 기하 속도만으로 설명할 수 없는 색 변화의 이력 비중을 낮춘다.
+- [ ] H08 · P6 · **Temporal Denoising** — 저표본 효과의 분산을 줄이고 움직임과 얇은 물체의 세부를 보존한다.
+- [ ] H09 · P8 · **Dynamic Resolution** — GPU 시간에 따라 내부 크기를 조절하고 진동·시야각 변화·기준 캡처 오염을 막는다.
+- [ ] H10 · P1 · **Jittered Sampling** — 프레임별 투영 오프셋을 적용하고 속도·반사·선택 좌표에 남는 흔들림을 제거한다.
+
+## 11. Camera & Post Processing · 카메라와 후처리 (11)
+
+현재 [렌더러](src/three/renderer.ts)에서 노출, ACES 필름 톤 매핑과 블룸을 사용한다. [기준 캡처](src/engine/policy.ts)는 프레이밍과 시간, 색공간을 유지해야 한다.
+
+- [x] C01 · P0 · **HDR Pipeline** — 밝기 1을 넘는 값을 합성까지 유지하고 톤 매핑·출력 변환은 한 번만 수행한다.
+- [ ] C02 · P8 · **Physical Camera** — 조리개·셔터·ISO와 초점거리의 단위와 노출 관계를 기준 차트로 확인한다.
+- [ ] C03 · P8 · **Auto Exposure** — 밝은 하늘에서 그늘로 이동할 때 노출 적응 속도와 컷 초기화를 검증한다.
+- [ ] C04 · P8 · **Local Exposure** — 하늘·암벽의 동시 세부를 복원하고 윤곽에 생기는 후광을 측정한다.
+- [ ] C05 · P8 · **Filmic Tone Mapping** — 명암 단계표에서 하이라이트 압축과 중립 회색·색상 보존을 비교한다.
+- [ ] C06 · P8 · **Color Grading LUT** — 색보정 LUT를 적용하고 항등 LUT와 이중 감마 오류를 검사한다.
+- [ ] C07 · P8 · **Cinematic Depth of Field** — 초점 거리와 착란원으로 전후경 흐림을 계산하고 경계 번짐을 확인한다.
+- [ ] C08 · P8 · **Motion Blur** — 셔터 시간과 물체별 속도로 궤적을 만들고 정지와 컷에서 잔상을 방지한다.
+- [ ] C09 · P8 · **Physically Based Bloom** — 밝은 영역의 광량 분포와 노출 반응을 측정하고 해상도 전환 시 얼룩을 검사한다.
+- [ ] C10 · P8 · **Lens Effects** — 광원 가시성에 따라 플레어와 렌즈 효과를 조절하고 차폐 시 잔광을 검사한다.
+- [ ] C11 · P8 · **Contrast Adaptive Sharpening** — 국소 대비에 따라 선명도를 조절하고 과도한 테두리와 노이즈 증폭을 잰다.
+
+## 12. Rendering Architecture · 엔진 기반 (17)
+
+현재 [장치 진단과 타임스탬프](src/three/diagnostics.ts), [컴파일 워커](src/host/worker.ts), [셰이더 검증](src/three/validation.ts), [픽셀 비교](tests/pixels.mjs)를 사용한다. 측정을 위해 추가한 읽기와 동기화는 일반 프레임에 넣지 않는다.
+
+- [x] E01 · P0 · **Render Graph** — 읽기·쓰기 의존성으로 실제 패스를 정렬하고 순환·누락·중복 쓰기를 거부한다. 출력에 불필요한 패스는 실행하지 않는다.
+- [x] E02 · P0 · **Resource Lifetime Tracking** — 그래프 자원의 첫 쓰기·마지막 읽기와 소유자를 추적하고 교체·실패·종료에서 해제를 검사한다.
+- [x] E03 · P0 · **Transient Resource Pool** — 수명이 겹치지 않는 호환 타깃을 재사용하고 리사이즈·복구 반복에서 할당 상한을 확인한다.
+- [x] E04 · P0 · **G-Buffer / MRT** — 필요한 깊이·법선·재질·속도를 한 번의 지오메트리 제출로 출력하고 부착 한도와 대체 경로를 검증한다.
+- [x] E05 · P0 · **Depth Pyramid** — 깊이를 보수적으로 축소하고 홀수 크기·하늘·정방향과 역방향 깊이를 CPU 기준과 대조한다.
+- [ ] E06 · P4 · **Compute Pipeline** — 컴퓨트 작업의 입력·출력과 실행 순서를 관리하고 CPU 기준 및 대체 경로와 비교한다.
+- [ ] E07 · P4 · **GPU Scene** — 객체·변환·재질을 GPU에 보관하고 변경된 범위만 전송하는지 측정한다.
+- [ ] E08 · P4 · **Pipeline State Cache** — 동일한 상태 조합을 재사용하고 반복 전환 시 컴파일 횟수를 기록한다.
+- [ ] E09 · P4 · **Shader Permutation** — 유형별 변형을 제한하고 모든 지원 조합의 빌드와 오류 복구를 시험한다.
+- [ ] E10 · P4 · **Async Shader Compilation** — 새 셰이더가 준비되는 동안 기존 월드를 그리며 실패 시 이전 상태로 복구한다.
+- [ ] E11 · P5 · **Asset Streaming** — 거리·화면 크기별 요청 우선순위, 취소, 대체 에셋과 캐시 퇴출을 검증한다.
+- [ ] E12 · P0 · **GPU Memory Budget** — 타깃·밉·버퍼·MSAA를 포함한 추정치와 계측 가능 범위를 구분하고 초과 시 품질을 조절한다.
+- [x] E13 · P0 · **Worker-based Generation** — 월드 생성과 증분 편집을 워커에서 수행하고 취소·전송·교체·종료 시 누수를 검사한다.
+- [x] E14 · P0 · **GPU Profiling** — 실제 패스와 타임스탬프를 연결하고 겹친 구간, 미지원 기기와 무효 표본을 구분한다.
+- [x] E15 · P0 · **Render Debug Views** — 깊이·법선·그림자·LOD와 패스별 비용을 확인하고 최종 색 화면으로 복귀한다.
+- [ ] E16 · P8 · **Quality Scalability** — 장치 한도와 목표 시간에 따라 품질을 선택하고 월드·카메라·시드가 바뀌지 않게 한다.
+- [x] E17 · P0 · **Visual Regression Testing** — 고정 프레임과 동일 조건의 재렌더를 자동 비교하고 실패한 화면과 수치를 남긴다.
+
+## 구현에 참고할 원자료
+
+논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건을 기능 ID에 연결했다. 이 중 공개 원문 PDF 20건(논문·사전 원고 19편과 발표 1건, 총 358쪽)을 로컬에 수집했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+
+### 논문
+
+| 대상 | 저자·발표 연도와 원문 | 첫 실험 |
+| --- | --- | --- |
+| E05, G06 | Greene, Kass, Miller (1993), [Hierarchical Z-Buffer Visibility](https://doi.org/10.1145/166117.166147) | 가장 먼 깊이를 보존하는 축소가 화면 경계와 빈 픽셀에서 가시 물체를 잘못 가리지 않는지 검사한다. |
+| H01–H07, H10 | Yang, Liu, Salvi (2020), [A Survey of Temporal Antialiasing Techniques](https://diglib.eg.org/items/cfa6a05c-53b3-4ee1-979d-48abc6225f6b) | 재투영·이력 검증·누적을 따로 켜고 풀잎의 떨림과 수면 잔상을 분리 측정한다. |
+| W07, W09–W12 | Chentanez, Müller (2010), [Real-time Simulation of Large Bodies of Water with Small Scale Details](https://diglib.eg.org/items/d0320015-4b07-416b-8f41-047485c9f7f3) | 수위가 오르내리는 경사면과 얕은 물의 돌 주변에서 물의 부피와 젖은 경계 이동을 기록한다. |
+| W08–W09 | Yuksel, House, Keyser (2007), [Wave Particles](https://www.cemyuksel.com/research/waveparticles/waveparticles.pdf) | 장애물 뒤 잔물결을 큰 흐름과 분리해 퍼짐과 감쇠를 잰다. |
+| W04, W13 | Mayer, Assarsson, Sintorn (2026), [Ultrafast Screen-Space Refractions and Caustics via Newton’s Method](https://jcgt.org/published/0015/01/03/paper-lowres.pdf) | 잠긴 물체의 위치를 광선 기준과 대조하고 화면 가장자리와 깊이 불연속에서 수렴 실패를 기록한다. |
+| W04, W11, W13 | Ojeda, Susín (2013, 사전 원고), [Real-time Rendering of Enhanced Shallow Water Fluid Simulations](https://web.mat.upc.edu/toni.susin/files/hybrid_lbmsw_rend_new.pdf) | 물결 크기별로 법선을 나누고 정지한 포말과 흐름을 따라가는 포말을 비교한다. |
+| W04, R01–R02 | McGuire, Mara (2014), [Efficient GPU Screen-Space Ray Tracing](https://jcgt.org/published/0003/04/04/) | 가느다란 바위 실루엣이 빠지는 비율을 선형 행진과 계층 탐색에서 대조한다. |
+| M01–M02, M09 | Heitz (2014), [Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs](https://jcgt.org/published/0003/02/03/) | 거칠기와 시선 각도를 바꿔 젖은 암석의 반사 에너지와 마스킹을 검사한다. |
+| M02, W05 | Walter 외 (2007), [Microfacet Models for Refraction through Rough Surfaces](https://diglib.eg.org/items/590e957c-92d6-4d8f-9c4c-c23ec106ecda) | GGX의 법선 분포를 적분하고 거친 바위의 반사와 물 경계의 반사·굴절을 구분해 검사한다. |
+| M05, M09 | Tokuyoshi, Kaplanyan (2021), [Stable Geometric Specular Antialiasing with Projected-Space NDF Filtering](https://yusuketokuyoshi.com/papers/2021/Tokuyoshi2021SAA.pdf) | 가까운 젖은 돌과 멀리 있는 자갈에 법선 변화량 기반 필터를 적용하고 카메라 이동 시 밝기 변동을 비교한다. |
+| M07–M08, T08 | Mikkelsen (2022), [Practical Real-Time Hex-Tiling](https://jcgt.org/published/0011/03/05/) | 반복 주기, 경계 대비, 회전한 법선 방향과 텍스처 접근 수를 잰다. |
+| G03, G07 | Hoppe (1997), [View-Dependent Refinement of Progressive Meshes](https://hhoppe.com/proj/vdrpm/) | 시야각과 해상도를 바꾸며 화면상 추정 오차와 실제 바위 윤곽 위치의 차이를 측정한다. |
+| G03, G10 | Hoppe (1998), [Smooth View-Dependent Level-of-Detail Control and its Application to Terrain Rendering](https://hhoppe.com/proj/svdlod/) | 같은 시점 왕복과 고도 변경에서 단계 전환의 위치 변화와 전환 비용을 비교한다. |
+| T01, G10 | Losasso, Hoppe (2004), [Geometry Clipmaps](https://hhoppe.com/proj/geomclipmap/) | 지형 격자 이동 중 공유 경계의 높이 차이와 갱신한 정점 수를 기록한다. |
+| T04–T06 | Šťava 외 (2008), [Interactive Terrain Modeling Using Hydraulic Erosion](https://diglib.eg.org/server/api/core/bitstreams/2604bead-2bac-4c13-8c24-638ef7464e11/content) | 강변 단면에서 깎인 토사와 운반·퇴적량을 비교한다. |
+| S04, S06 | McGuire, Mara, Luebke (2012), [Scalable Ambient Obscurance](https://research.nvidia.com/publication/2012-06_scalable-ambient-obscurance) | 바위 아래 화면 공간 차폐의 반경과 해상도를 바꿔 실루엣에 생기는 후광과 처리 시간을 비교한다. |
+| I04, I06 | Majercik 외 (2019), [Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields](https://jcgt.org/published/0008/02/01/) | 얇은 바위 뒤 누광과 프로브 갱신 지연을 측정한다. 광선 질의 경로는 별도로 평가한다. |
+| I11, R06, H05 | Schied 외 (2017), [Spatiotemporal Variance-Guided Filtering](https://research.nvidia.com/labs/rtr/publication/schied2017spatiotemporal/) | 저표본 간접광에서 분산 추정과 경계 보존 필터를 분리해 잔상과 비용을 비교한다. |
+| A01–A03, A06 | Bruneton, Neyret (2008), [Precomputed Atmospheric Scattering](https://diglib.eg.org/items/0af15b7c-795a-4cca-97d3-4cc9b99126e4) | 같은 태양 고도에서 지평선과 고산의 색 변화를 대조하고 사전 계산 표의 오차를 잰다. |
+| C01–C03 | Reinhard 외 (2002), [Photographic Tone Reproduction for Digital Images](https://icg.gwu.edu/sites/g/files/zaxdzs6126/files/downloads/Photographic%20Tone%20Reproduction%20for%20Digital%20Images.pdf) | 밝은 구름과 어두운 강바닥이 함께 있을 때 하이라이트와 암부가 보존되는지 현행 ACES 경로와 대조한다. |
+
+### 기술 보고서·제작사 발표·전문서
+
+| 대상 | 원자료 | 첫 실험 |
+| --- | --- | --- |
+| E01–E03 | O’Donnell, GDC 2017, [FrameGraph · Extensible Rendering Architecture in Frostbite](https://media.gdcvault.com/gdc2017/Presentations/ODonnell_Yuriy_FrameGraph.pdf) | 출력에서 역으로 의존성을 추적하고, 생존 구간이 겹치지 않는 호환 타깃의 물리 할당 수를 검사한다. |
+| S06–S07, R08 | Jimenez 외, ATVI-TR-16-01 (2016), [Practical Realtime Strategies for Accurate Indirect Occlusion](https://www.activision.com/cdn/research/PracticalRealtimeStrategiesTRfinal.pdf) | 바위와 자갈의 접촉부에서 간접광 차폐와 다중 반사를 분리해 검사한다. |
+| V01–V04 | van Muijden, GDC 2017, [GPU-Based Procedural Placement in Horizon Zero Dawn](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | 지형 경사와 습도에 따른 식생 밀도와 타일 재방문 시 동일 시드의 배치를 검사한다. |
+| W01, W04 | Sousa, GPU Gems 2 19장, [Generic Refraction Simulation](https://developer.nvidia.com/gpugems/gpugems2/part-ii-shading-lighting-and-shadows/chapter-19-generic-refraction-simulation) | 굴절 표본이 수면 앞 전경에 닿을 때 해당 픽셀의 원래 위치로 돌아가는 마스크를 시험한다. |

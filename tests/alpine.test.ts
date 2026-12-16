@@ -238,6 +238,31 @@ test('Filtered geometry retains coverage and the scanned crag archive uses valid
   }
 })
 
+test('Scanned crags retain distinct atlas UVs but share unit normals across seams', () => {
+  const bytes = readFileSync('assets/alpine/crags.bin')
+  const { shapes } = readCrags(Uint8Array.from(bytes).buffer)
+  for (const g of shapes) {
+    const positions = g.getAttribute('position')
+    const uv = g.getAttribute('uv')
+    const normals = g.getAttribute('normal')
+    const first = new Map<string, number>()
+    let seams = 0
+    for (let i = 0; i < positions.count; i++) {
+      const n = new T.Vector3().fromBufferAttribute(normals, i)
+      assert.ok(Math.abs(n.length() - 1) < 1e-5)
+      const key = new T.Vector3().fromBufferAttribute(positions, i).toArray().join(',')
+      const j = first.get(key)
+      if (j === undefined) first.set(key, i)
+      else if (uv.getX(i) !== uv.getX(j) || uv.getY(i) !== uv.getY(j)) {
+        assert.ok(n.equals(new T.Vector3().fromBufferAttribute(normals, j)))
+        seams++
+      }
+    }
+    assert.ok(seams > 0)
+    g.dispose()
+  }
+})
+
 test('Bloom partition preserves each anchor, slope and trait and skips dormant flowers', () => {
   const data = grassBuffers(0)
   const { count } = fillGrassTile(fixture, 0, -2, 4, data)

@@ -1,3 +1,4 @@
+import { SurfaceMaterial } from './surface-buffer'
 import { leafCurveDistance } from './alpine-herbs'
 import { flowerThreshold } from '../engine/sward'
 import { turfMaterial } from './turf-material'
@@ -43,6 +44,7 @@ export function grassMaterial(
   distance: Scalar,
   sun: V3,
   irradiance: Scalar,
+  visibility: Scalar,
   wind: V2,
   haze: Scalar,
   palette: PigmentNodes,
@@ -166,7 +168,7 @@ export function grassMaterial(
   }
   const turf =
     world.terrain.elevation?.alpine?.turfDepth !== undefined
-      ? turfMaterial({ world, noise, p, ray, eye, sun, irradiance, palette, cover, line, gust })
+      ? turfMaterial({ world, noise, p, ray, eye, sun, irradiance, visibility, palette, cover, line, gust })
       : undefined
   const kernel =
     turf && compute && world.render.passes?.turfCompute !== false
@@ -216,7 +218,7 @@ export function grassMaterial(
   function blades(band: number, curves = false) {
     const mid = band !== 0,
       wide = band === 2
-    const m = new T.MeshBasicNodeMaterial()
+    const m = new SurfaceMaterial('grass', visibility, band + 1)
     m.side = T.DoubleSide
     const root = attribute('stemRoot', 'vec4'),
       traits = attribute('stemTraits', 'vec4')

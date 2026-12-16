@@ -47,7 +47,7 @@
     "frequency": 480,
     "valley": 550,
     "rock": "#464748",
-    "high": "#637744",
+    "high": "#63734c",
     "snowLine": 920,
     "snowDrift": 0.9
   },
@@ -55,7 +55,12 @@
     "level": 0,
     "color": "#1c373c",
     "ripples": 1.29,
-    "shoreDepth": 0.071,
+    "extinction": [
+      2.25,
+      0.94,
+      1.18
+    ],
+    "shoreDepth": 0.098,
     "current": {
       "heading": 305,
       "speed": 1.06
@@ -71,11 +76,11 @@
     "sun": "#fff0d4",
     "azimuth": 341,
     "elevation": 29,
-    "haze": 1.281,
+    "haze": 1.047,
     "mist": {
       "height": 256,
       "radius": 258,
-      "density": 1.23
+      "density": 1.075
     },
     "clouds": 0.776,
     "cloudBase": 1340,
@@ -129,13 +134,13 @@
         3341,
         2193
       ],
-      "radius": 14,
+      "radius": 15,
       "count": 3830,
       "size": [
         0.106,
         0.52
       ],
-      "shoreBias": 0.91
+      "shoreBias": 0.73
     },
     {
       "id": "bar",
@@ -153,16 +158,16 @@
     {
       "id": "strand",
       "center": [
-        3328,
-        2174
+        3331,
+        2175
       ],
-      "radius": 18,
-      "count": 3800,
+      "radius": 15,
+      "count": 4000,
       "size": [
-        0.1,
-        0.64
+        0.11,
+        0.68
       ],
-      "shoreBias": 0.974
+      "shoreBias": 0.62
     },
     {
       "id": "islets",
@@ -215,7 +220,7 @@
         0.18,
         0.84
       ],
-      "shoreBias": 0.95
+      "shoreBias": 0.81
     },
     {
       "id": "toe",
@@ -447,10 +452,14 @@
     "bloom": 0.064,
     "terrainCells": 832,
     "exposure": 0.993,
+    "rockPixelError": 1.4,
     "resolution": 1,
     "passes": {
       "mistCulling": true,
-      "terrainCulling": true
+      "terrainCulling": true,
+      "grassReflection": false,
+      "waterRefraction": true,
+      "rockBRDF": true
     }
   }
 }

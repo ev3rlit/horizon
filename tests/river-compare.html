@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>라우마강 렌더링 비교 · Astra</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #eaece7;
+        --dim: #a6b3b3;
+        --line: #334043;
+        --accent: #aae0cc;
+        --split: 50%;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #0f1517;
+        color: var(--ink);
+        margin: 0;
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          sans-serif;
+      }
+      main {
+        margin: auto;
+        width: min(100%, 1992px);
+        padding: clamp(18px, 3vw, 36px);
+      }
+      header,
+      nav,
+      .sources,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      header {
+        align-items: flex-end;
+        padding-bottom: 20px;
+      }
+      h1 {
+        font-size: clamp(23px, 2.4vw, 36px);
+        margin: 3px 0 0;
+        letter-spacing: -0.045em;
+        font-weight: 650;
+      }
+      .eyebrow {
+        margin: 0;
+        color: var(--accent);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        font-weight: 650;
+      }
+      nav {
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+        gap: 10px;
+      }
+      nav > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 540;
+        cursor: pointer;
+        border: 1px solid transparent;
+        background: none;
+        color: var(--dim);
+        border-radius: 5px;
+        padding: 7px 14px;
+      }
+      select {
+        border-color: var(--line);
+        color: var(--ink);
+        font-size: 14px;
+      }
+      button:hover,
+      select:hover {
+        color: var(--ink);
+        background: #243336;
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #122822;
+      }
+      figure {
+        margin: 0;
+      }
+      .photo {
+        position: relative;
+        isolation: isolate;
+        background: #192324;
+        overflow: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        user-select: none;
+        pointer-events: none;
+      }
+      #after {
+        position: relative;
+        height: auto;
+      }
+      #before {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      .line {
+        position: absolute;
+        left: var(--split);
+        top: 0;
+        bottom: 0;
+        background: #f0f9f5;
+        width: 2px;
+        transform: translateX(-50%);
+        box-shadow: 0 0 3px #10181885;
+      }
+      .line:before {
+        content: '‹   ›';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        white-space: pre;
+        text-align: center;
+        border-radius: 50%;
+        color: #122320;
+        background: #f0f9f5;
+        box-shadow: 0 1px 18px #0004;
+        font-size: 21px;
+        line-height: 38px;
+        width: 38px;
+        transform: translate(-50%, -50%);
+      }
+      .tag {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        color: #fff;
+        background: #101718d9;
+        padding: 5px 11px;
+        font-weight: 600;
+        border-radius: 3px;
+        font-size: 13px;
+      }
+      .tag.r {
+        left: auto;
+        right: 14px;
+        color: var(--accent);
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      .photo:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      figcaption {
+        margin-top: 15px;
+      }
+      .sources {
+        font-size: 14px;
+        align-items: baseline;
+      }
+      strong {
+        font-weight: 600;
+      }
+      .sources p {
+        margin: 0;
+        word-break: keep-all;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      .links {
+        display: flex;
+        gap: 18px;
+        white-space: nowrap;
+      }
+      footer {
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        margin-top: 20px;
+        padding-top: 15px;
+      }
+      .muted,
+      footer {
+        color: var(--dim);
+      }
+      @media (max-width: 650px) {
+        button {
+          padding: 7px 10px;
+          font-size: 14px;
+        }
+        header {
+          gap: 8px;
+        }
+        .tag {
+          top: 6px;
+          left: 6px;
+          padding: 3px 6px;
+          font-size: 11px;
+        }
+        .tag.r {
+          right: 6px;
+        }
+        .line:before {
+          width: 28px;
+          line-height: 28px;
+          font-size: 15px;
+        }
+        footer {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">ASTRA &nbsp;/&nbsp; ROMSDALEN</p>
+          <h1>라우마강의 물과 바위</h1>
+        </div>
+        <span class="muted">가운데 선을 드래그하거나 방향키로 비교하세요.</span>
+      </header>
+      <nav aria-label="비교 장면">
+        <div>
+          <button data-id="shore" aria-pressed="true">수면 가까이</button
+          ><button data-id="close" aria-pressed="false">자갈밭</button
+          ><button data-id="stones" aria-pressed="false">강둑</button
+          ><button data-id="reach" aria-pressed="false">강의 굽이</button>
+        </div>
+        <select aria-label="렌더링 API">
+          <option value="webgpu">WebGPU</option>
+          <option value="webgl">WebGL 2</option>
+        </select>
+      </nav>
+      <figure>
+        <div class="photo">
+          <img
+            id="after"
+            src="webgpu/shore-on.png"
+            alt="수심과 굴절, 젖은 암석의 반사, 화면 크기에 따른 메시 선택 적용"
+          />
+          <img id="before" src="webgpu/shore-off.png" alt="같은 위치에서 세 기능을 끈 대조군" />
+          <div class="tag">기존 설정</div>
+          <div class="tag r">새 설정</div>
+          <div class="line"></div>
+          <input
+            id="wipe"
+            aria-label="기존 설정이 차지하는 비율"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            step="0.1"
+          />
+        </div>
+        <figcaption class="sources">
+          <p><strong id="label"></strong>　<span id="note" class="muted"></span></p>
+          <div class="links"><a href="#" id="old">기존 PNG</a><a href="#" id="new">적용 PNG</a></div>
+        </figcaption>
+      </figure>
+      <footer>
+        <span id="device"></span>
+        <span>동일 카메라 · <span id="size"></span></span>
+        <a id="api" href="webgpu/report.json">측정 기록</a>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const scenes = {
+        shore: ['수면 가까이', '전경의 바위 윤곽과 물속 자갈을 비교하세요.'],
+        close: ['자갈밭', '작은 돌의 옆면과 젖은 돌의 반사 범위를 확인하세요.'],
+        stones: ['강둑', '큰 바위 둘레에서 강바닥이 물속으로 이어지는 부분을 보세요.'],
+        reach: ['강의 굽이', '얕은 물에서 깊은 물로 이어지는 색과 먼 반사를 확인하세요.'],
+      }
+      const devices = /* devices */ {}
+      const selector = document.querySelector('select')
+      const buttons = [...document.querySelectorAll('button')]
+      let scene = 'shore'
+      function select(id) {
+        scene = id
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === scene)))
+        const file = selector.value + '/' + id + '-'
+        $('new').href = $('after').src = file + 'on.png'
+        $('old').href = $('before').src = file + 'off.png'
+        $('label').textContent = scenes[id][0]
+        $('note').textContent = scenes[id][1]
+        $('device').textContent = devices[selector.value]
+        $('api').href = selector.value + '/report.json'
+      }
+      function showSize() {
+        const { naturalWidth, naturalHeight } = $('after')
+        $('size').textContent = naturalWidth + ' × ' + naturalHeight
+      }
+      $('after').onload = showSize
+      if ($('after').complete) showSize()
+      buttons.forEach((b) => (b.onclick = () => select(b.dataset.id)))
+      selector.onchange = () => select(scene)
+      $('wipe').oninput = () => {
+        const n = +$('wipe').value
+        document.documentElement.style.setProperty('--split', n + '%')
+        document.querySelector('.tag').hidden = n < 12
+        document.querySelector('.tag.r').hidden = n > 88
+        $('wipe').setAttribute('aria-valuetext', '기존 설정 ' + n + '%')
+      }
+      select(scene)
+    </script>
+  </body>
+</html>

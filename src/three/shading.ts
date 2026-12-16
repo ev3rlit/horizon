@@ -1,3 +1,12 @@
+import { SurfaceMaterial } from './surface-buffer'
+import {
+  riverOptics,
+  riverCoverage,
+  riverRipples,
+  waterFresnel,
+  waterTransmittance,
+  type RiverSource,
+} from './river-optics'
 import { grassMaterial } from './grass-material'
 import { alpineSurface } from './alpine'
 import { SubmissionShadow } from './contact'
@@ -44,9 +53,11 @@ export function shading(
   near?: T.DirectionalLight,
   turfSun?: T.DirectionalLight,
   compute?: T.WebGPURenderer,
+  riverSource?: RiverSource,
 ) {
   const flowSetting = uniform(new T.Vector4()),
     shoreDepth = uniform(0),
+    extinction = uniform(new T.Vector3()),
     turbidity = uniform(0)
   const sun = uniform(new T.Vector3()),
     drift = uniform(0),
@@ -97,7 +108,20 @@ export function shading(
   const allShadows = localSun ? visibility.min(attenuation) : visibility
   const illumination = weather ? allShadows.mul(weather.sunlight(p)) : allShadows
   const grass = world.terrain.elevation?.alpine
-    ? grassMaterial(world, noise, p, ray, distance, sun, illumination, wind, haze, palette, compute)
+    ? grassMaterial(
+        world,
+        noise,
+        p,
+        ray,
+        distance,
+        sun,
+        illumination,
+        allShadows,
+        wind,
+        haze,
+        palette,
+        compute,
+      )
     : undefined
   const mountain = grass
     ? alpineSurface(world, noise, p, ray, distance, sun, illumination, palette, grass)
@@ -132,12 +156,16 @@ export function shading(
     const transmittance = exp(optical.add(opticalBank).negate())
     return mix(scatter, base, transmittance)
   }
-  function material(node: RGB, opacity: Scalar = float(1)) {
-    const mat = new T.MeshBasicNodeMaterial()
+  const edge = screenUV.sub(0.5).length()
+  const falloff = float(1).sub(smoothstep(0.26, 0.82, edge).mul(0.31))
+  function material(
+    kind: ConstructorParameters<typeof SurfaceMaterial>[0],
+    node: RGB,
+    opacity: Scalar = float(1),
+  ) {
+    const mat = new SurfaceMaterial(kind, allShadows)
     // Shadow casters are opaque. Keeping this graph out of colorNode prevents
     // the depth-only pass from sampling its own depth texture for alpha.
-    const edge = screenUV.sub(0.5).length()
-    const falloff = float(1).sub(smoothstep(0.26, 0.82, edge).mul(0.31))
     mat.fragmentNode = vec4(node.mul(falloff), opacity)
     return mat
   }
@@ -157,7 +185,10 @@ export function shading(
     const silver = float(1).sub(smoothstep(edge.add(0.05), edge.add(0.24), density))
     const cloudLight = mix(sky.mul(0.8), horizon.mul(1.25), silver).add(glow.mul(1.54))
     const disc = solar.mul(smoothstep(0.99991, 0.99996, mu).mul(17).add(pow(mu, 700).mul(2.45)))
-    const m = material(weather ? weather.dome() : mix(gradient.add(glow).add(disc), cloudLight, cover))
+    const m = material(
+      'sky',
+      weather ? weather.dome() : mix(gradient.add(glow).add(disc), cloudLight, cover),
+    )
     m.side = T.BackSide
     m.depthWrite = false
     return m
@@ -178,7 +209,7 @@ export function shading(
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
   function land() {
-    if (surfaceLayer) return material(atmospheric(surfaceLayer.ground(false)))
+    if (surfaceLayer) return material('land', atmospheric(surfaceLayer.ground(false)))
     const t = world.terrain
     const altitude = p.y.add(breakup.sub(0.46).mul(970)).sub(t.snowLine)
     const snow = smoothstep(0.58, 0.82, n.y.add(altitude.mul(0.00055)).add(grain.g.sub(0.5).mul(0.23)))
@@ -195,12 +226,15 @@ export function shading(
       const near = smoothstep(20, 140, distance).oneMinus()
       const tone = gravel.g.mul(0.43).add(grit.r.mul(0.88)).add(grit.b.mul(0.36)).add(0.17)
       const micro = vec3(gravel.b.sub(0.5), grit.r.sub(0.5), grit.g.sub(0.5)).mul(0.4).mul(near)
-      return material(lighting(albedo.mul(mix(float(1), tone, near)), normalize(n.add(micro)), 0.033))
+      return material(
+        'land',
+        lighting(albedo.mul(mix(float(1), tone, near)), normalize(n.add(micro)), 0.033),
+      )
     }
-    return material(lighting(albedo, n, 0.042))
+    return material('land', lighting(albedo, n, 0.042))
   }
   function stone() {
-    if (surfaceLayer) return material(atmospheric(surfaceLayer.ground(true)))
+    if (surfaceLayer) return material('stone', atmospheric(surfaceLayer.ground(true)))
     const grit = field(projected.mul(0.46))
     const chips = field(projected.mul(0.17)).r
     const patina = field(projected.mul(0.022)).r
@@ -214,7 +248,7 @@ export function shading(
       .add(detail.r.mul(0.42))
       .add(0.25)
     const surface = normalize(n.add(vec3(chips.sub(0.5), grit.g.sub(0.5), grit.r.sub(0.5)).mul(0.63)))
-    return material(lighting(rock.mul(tint), surface, 0.045))
+    return material('stone', lighting(rock.mul(tint), surface, 0.045))
   }
   function leaves() {
     const blade = uv()
@@ -262,7 +296,7 @@ export function shading(
     )
     const tint =
       passes?.atmosphere === false ? lit : mix(scatter, lit, exp(distance.mul(haze).mul(-0.00019)))
-    const m = material(tint)
+    const m = material('plant', tint)
     m.side = T.DoubleSide
     const local = positionLocal.add(origin)
     const gust = texture(noise, local.xz.add(wind.mul(0.47)).mul(0.021))
@@ -300,7 +334,7 @@ export function shading(
     const seam = plate.x.min(plate.y).smoothstep(0, 0.065)
     const panel = detail.g.mul(0.2).add(breakup).add(0.25).mul(seam.mul(0.38).add(0.62))
     const base = color(hex).mul(panel).mul(1.6)
-    return material(lighting(base, normalWorld, 0.36))
+    return material('metal', lighting(base, normalWorld, 0.36))
   }
   const mirror =
     world.water && passes?.reflections !== false
@@ -311,8 +345,7 @@ export function shading(
     if (mirror) mirror.reflector.updateBeforeType = 'render'
     if (surfaceLayer) {
       const bed = attribute('bedHeight', 'float')
-      const depth = float(world.water.level).sub(bed).max(0)
-      const shallow = smoothstep(0.02, 1.8, depth).oneMinus()
+      const bedDepth = float(world.water.level).sub(bed).max(0)
       // Heading is the direction of travel clockwise from north. Evaluate
       // noise upstream of each point, in a basis aligned with the current.
       const along = flowSetting.xy
@@ -328,14 +361,29 @@ export function shading(
         stream.add(current.mul(1.14)).mul(vec2(0.064, 0.025)).add(rapids.rr.mul(0.004)),
       )
       const chop = flowSetting.w
-      const wave = swirl.gb
-        .sub(0.5)
-        .mul(0.69)
-        .add(rapids.gb.sub(0.5))
-        .add(small.gb.sub(0.5).mul(0.47))
-        .mul(chop)
+      const river = mountain && world.water.shoreDepth !== undefined
+      const wake = river ? mountain.wake(along).mul(flowSetting.z.abs().min(1)) : float(0)
+      const capillary = field(
+        stream.add(current.mul(0.91)).mul(vec2(0.34, 0.097)).add(small.gb.mul(0.016)),
+      )
+      const swell = swirl.gb.sub(0.5).mul(0.69).add(rapids.gb.sub(0.5)).add(small.gb.sub(0.5).mul(0.47))
+      const rough = river ? swell.add(capillary.gb.sub(0.5).mul(wake.mul(0.91).add(0.83))) : swell
+      const wave = (
+        riverSource
+          ? rough
+              .mul(0.75)
+              .add(
+                riverRipples(stream.add(current), time, small.r.add(rapids.g))
+                  .mul(vec2(6.5, 10.4))
+                  .mul(wake.mul(1.03).add(0.92)),
+              )
+          : rough
+      ).mul(chop)
       const ripple = along.mul(wave.x.mul(0.153)).add(across.mul(wave.y.mul(0.096)))
       const normal = normalize(vec3(ripple.x, 1, ripple.y))
+      const optics = riverSource ? riverOptics(riverSource, ray, normal, bedDepth) : undefined
+      const depth = optics?.depth ?? bedDepth
+      const shallow = smoothstep(0.02, 1.8, depth).oneMinus()
       const facing = dot(normal, ray.negate()).saturate()
       const nlight = dot(normal, normalize(sun.sub(ray))).saturate()
       const sparkle = pow(nlight, 310).mul(3.75).add(pow(nlight, 31).mul(0.34))
@@ -362,7 +410,10 @@ export function shading(
       )
       const bedColor = mix(wet, horizon.mul(0.79), foam).mul(illumination.mul(0.88).add(0.54))
       const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(chop.mul(0.017)))
-      if (mirror) mirror.uvNode = screenUV.flipX().add(distortion.mul(smoothstep(0, 0.31, depth)))
+      if (mirror) {
+        const bend = river ? vec2(0.61, 0.54).mul(wake.mul(-0.55).add(1)) : vec2(1)
+        mirror.uvNode = screenUV.flipX().add(distortion.mul(bend).mul(smoothstep(0, 0.31, depth)))
+      }
       const reflected = mirror ? mirror.rgb : horizon
       const reflection = mix(
         reflected,
@@ -371,6 +422,61 @@ export function shading(
           .add(swirl.r.mul(0.11))
           .mul(chop),
       )
+      if (river) {
+        // Water is the last layer over the real shaded stones and bed.
+        // Blend reflected light, suspended sediment and broken whitewater
+        // in linear HDR. Leave the remaining fraction to the framebuffer.
+        const coverage = riverCoverage(noise, p.xz, depth, shoreDepth, !!optics)
+        const eddy = field(stream.add(current).mul(vec2(0.38, 0.67)).add(capillary.gb.mul(0.018)))
+        const aeration = smoothstep(
+          0.58,
+          0.8,
+          small.g.mul(0.21).add(capillary.g.mul(0.35)).add(eddy.b.mul(0.44)),
+        )
+        const froth = wake
+          .mul(0.52)
+          .add(foam.mul(0.14))
+          .saturate()
+          .mul(aeration)
+          .mul(smoothstep(0, 0.09, depth))
+          .mul(chop.min(1))
+        if (optics) {
+          // Opaque color already includes the aerial perspective and lens
+          // falloff. Apply both only to light contributed by the interface.
+          const scatter = atmospheric(
+            mix(tint, wet, float(0.32)).mul(illumination.mul(0.68).add(0.47)),
+          ).mul(falloff)
+          const through = mix(scatter, optics.transmitted, waterTransmittance(optics.path, extinction))
+          const reflected = atmospheric(reflection).mul(falloff)
+          const surface = mix(through, reflected, waterFresnel(facing)).add(
+            solar.mul(illumination).mul(sparkle).mul(falloff),
+          )
+          const foamLight = horizon.mul(illumination.mul(0.52).add(0.51)).mul(falloff)
+          const water = new SurfaceMaterial('water')
+          water.fragmentNode = vec4(mix(surface, foamLight, froth), coverage)
+          // Write straight color and coverage separately. The graph composites
+          // them against the same resolved HDR image before bloom.
+          water.blending = T.NoBlending
+          water.depthTest = false
+          water.depthWrite = false
+          return water
+        }
+        const film = pow(facing.oneMinus(), 4.5).mul(0.84).add(0.029).mul(wake.mul(-0.44).add(1))
+        const suspension = smoothstep(0.09, 1.45, depth).mul(wake.mul(-0.56).add(1)).mul(0.76)
+        const scatter = mix(wet.mul(illumination.mul(0.68).add(0.47)), reflection, film)
+        const alpha = mix(film, float(1), suspension)
+        const reflectedLight = mix(reflection.mul(film), scatter, suspension)
+        const opacity = mix(alpha, float(1), froth)
+        const radiance = mix(
+          reflectedLight.add(solar.mul(illumination).mul(sparkle)),
+          horizon.mul(illumination.mul(0.52).add(0.51)),
+          froth,
+        )
+        const water = material('water', atmospheric(radiance.div(opacity)), opacity.mul(coverage))
+        water.transparent = true
+        water.depthWrite = false
+        return water
+      }
       const fresnel = pow(facing.oneMinus(), 3)
         .mul(chop.mul(-0.34).add(0.88))
         .add(0.105)
@@ -389,7 +495,7 @@ export function shading(
       }
       const light = solar.mul(illumination).mul(sparkle)
       const radiance = atmospheric(surface.add(light))
-      if (world.water.shoreDepth === undefined) return material(radiance)
+      if (world.water.shoreDepth === undefined) return material('water', radiance)
       // Draw the one horizontal water sheet after the opaque bed. At a
       // shoreline the exact triangle depth is zero, so a static subpixel
       // bed profile can break up its straight edges without extending
@@ -402,7 +508,7 @@ export function shading(
       const opacity = shoreDepth
         .greaterThan(0)
         .select(smoothstep(start, start.add(0.23), scale), float(1))
-      const film = material(radiance, opacity)
+      const film = material('water', radiance, opacity)
       film.transparent = true
       film.depthWrite = false
       return film
@@ -419,6 +525,7 @@ export function shading(
     )
     const base = palette.water.mul(visibility.mul(0.65).add(0.44))
     return material(
+      'water',
       mix(atmospheric(base), mirror ? mirror.rgb : horizon, fresnel).add(
         solar.mul(glint).mul(visibility).mul(3),
       ),
@@ -434,7 +541,7 @@ export function shading(
     mirror,
     grass,
     coats: mountain?.coats,
-    signal: () => material(atmospheric(color(world.architecture.signal).mul(3.2))),
+    signal: () => material('signal', atmospheric(color(world.architecture.signal).mul(3.2))),
     ready: surfaceLayer?.ready,
     setContacts: surfaceLayer?.setContacts,
     update(frame: Frame, offset: T.Vector3) {
@@ -453,6 +560,7 @@ export function shading(
       flowSetting.value.set(-Math.sin(heading), Math.cos(heading), frame.current.speed, frame.ripples)
       turbidity.value = frame.sediment
       shoreDepth.value = frame.shoreDepth
+      extinction.value.fromArray(frame.extinction)
     },
     dispose() {
       weather?.dispose()

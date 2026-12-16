@@ -3,6 +3,8 @@ import { pigments } from './pigments.js'
 export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
 export const defaultCloudBase = 880
 export const defaultCurrent = Object.freeze({ heading: 270, speed: 1.24 })
+// Effective RGB extinction in inverse metres for clear, blue-green river water.
+export const defaultWaterExtinction = Object.freeze([2.25, 1.02, 0.84] as const)
 export const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x))
 export const rad = (x: number) => (x * Math.PI) / 180
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -61,6 +63,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     current: world.water?.current ?? defaultCurrent,
     ripples: world.water?.ripples ?? 1,
     shoreDepth: world.water?.shoreDepth ?? 0,
+    extinction: world.water?.extinction ?? defaultWaterExtinction,
     sediment: world.water?.sediment?.density ?? 0,
     environment: e,
     render: world.render,

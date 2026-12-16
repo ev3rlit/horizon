@@ -440,6 +440,29 @@
               "minimum": 0,
               "maximum": 0.3
             },
+            "extinction": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 16
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 16
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 16
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
             "current": {
               "type": "object",
               "properties": {
@@ -1217,6 +1240,12 @@
             },
             "reflections": {
               "type": "boolean"
+            },
+            "waterRefraction": {
+              "type": "boolean"
+            },
+            "rockBRDF": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -1242,6 +1271,11 @@
           "type": "number",
           "minimum": 0.4,
           "maximum": 2
+        },
+        "rockPixelError": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 8
         }
       },
       "required": [

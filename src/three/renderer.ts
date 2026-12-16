@@ -1,9 +1,11 @@
+import { debugViews, supportedView, type DebugView } from './debug-pipeline'
 import { bladeLayer } from './vegetation-view'
 import { waterGrid } from './water-grid'
-import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { texture, vec4 } from 'three/tsl'
+import { riverLayer, riverSource } from './river-optics'
+import { framePipeline } from './frame-pipeline'
+import { previewRaster, previewTargetBytes, validatePreviewBudget } from './frame-budget'
 import { surfaceAt } from '../engine/rocks'
-import { clipping, groundNear, originAxis, rasterSize } from '../engine/policy'
+import { clipping, groundNear, originAxis } from '../engine/policy'
 import * as T from 'three/webgpu'
 import type { Renderer, Stage } from '../engine/runtime'
 import type { Frame } from '../engine/time'
@@ -11,7 +13,7 @@ import type { World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import { reversedWaterProjection } from './oblique'
 import { terrainShadowLayer } from './terrain-ranges'
-import { contactMap } from './contact'
+import { contactMap, rockLayer } from './contact'
 import { geometry } from './geometry'
 import { shading } from './shading'
 import { checkPrograms } from './validation'
@@ -27,6 +29,13 @@ if (import.meta.hot)
       shaderUpdates.dispatchEvent(new Event('update'))
     }
   })
+
+export interface RendererOptions {
+  forceWebGL?: boolean
+  reversedDepthBuffer?: boolean
+  /** Estimated preview target capacity for one stage, in bytes. Explicit reference captures retain their size. */
+  previewTargetBudgetBytes?: number
+}
 
 export class ThreeRenderer implements Renderer {
   private loss = new AbortController()
@@ -62,13 +71,36 @@ export class ThreeRenderer implements Renderer {
   private height = 1
   private scale = 1
   private referenceCapture = false
+  private refraction = false
+  private exporting = false
+  private view: DebugView = 'color'
+  private level = 0
+  get debugView() {
+    return this.view
+  }
+  get debugLevel() {
+    return this.level
+  }
+  setDebugView(view: DebugView, level = 0) {
+    if (!Object.hasOwn(debugViews, view) || !Number.isSafeInteger(level) || level < 0)
+      throw new RangeError('진단 화면 또는 깊이 단계가 잘못되었습니다.')
+    const supported =
+      view === 'color' ? ({ view, level: 0 } as const) : supportedView(view, level, this.device)
+    this.view = supported.view
+    this.level = supported.level
+  }
   private readonly drainSoftwareQueue?: () => void
   private submitMs = 0
+  private activePipeline?: ReturnType<typeof framePipeline>
+  get frameGraph() {
+    return this.activePipeline?.inspect()
+  }
   readonly device
   readonly timer
   private constructor(
     private gpu: T.WebGPURenderer,
     forceWebGL: boolean,
+    private readonly previewTargetBudgetBytes?: number,
   ) {
     const notify = gpu.onDeviceLost.bind(gpu)
     gpu.onDeviceLost = (info) => {
@@ -85,7 +117,17 @@ export class ThreeRenderer implements Renderer {
     this.timer = new GpuTimer(gpu, this.device.timestamp, this.lost)
     console.info('Astra GPU', this.device)
   }
-  static async create(canvas: HTMLCanvasElement, forceWebGL = false, reversedDepthBuffer = true) {
+  static async create(
+    canvas: HTMLCanvasElement,
+    options: boolean | RendererOptions = false,
+    reversed = true,
+  ) {
+    const {
+      forceWebGL = false,
+      reversedDepthBuffer = true,
+      previewTargetBudgetBytes,
+    } = typeof options === 'boolean' ? { forceWebGL: options, reversedDepthBuffer: reversed } : options
+    validatePreviewBudget(previewTargetBudgetBytes, 4, true)
     const gpu = new T.WebGPURenderer({ canvas, forceWebGL, antialias: true, reversedDepthBuffer })
     try {
       await gpu.init()
@@ -101,7 +143,7 @@ export class ThreeRenderer implements Renderer {
     gpu.toneMapping = T.ACESFilmicToneMapping
     gpu.shadowMap.enabled = true
     gpu.shadowMap.type = T.PCFShadowMap
-    return new ThreeRenderer(gpu, forceWebGL)
+    return new ThreeRenderer(gpu, forceWebGL, previewTargetBudgetBytes)
   }
   get backend() {
     return this.gpu.coordinateSystem === T.WebGPUCoordinateSystem ? 'WebGPU' : 'WebGL 2'
@@ -111,6 +153,13 @@ export class ThreeRenderer implements Renderer {
   }
   get memory() {
     return { ...this.gpu.info.memory }
+  }
+  get targetBudget() {
+    const { width, height } = this.gpu.domElement
+    return {
+      limit: this.previewTargetBudgetBytes,
+      ...previewTargetBytes(width, height, this.device.samples, this.refraction),
+    }
   }
   get stats() {
     const { render, memory } = this.gpu.info
@@ -126,11 +175,14 @@ export class ThreeRenderer implements Renderer {
     if (this.lost.aborted) return
     this.width = Math.max(1, w)
     this.height = Math.max(1, h)
-    const [x, y] = rasterSize(
+    const [x, y] = previewRaster(
       this.width,
       this.height,
       this.scale,
       Math.min(8192, this.device.maxTexture),
+      this.device.samples,
+      this.referenceCapture ? undefined : this.previewTargetBudgetBytes,
+      this.refraction,
     )
     this.gpu.setSize(x, y, false)
   }
@@ -147,9 +199,10 @@ export class ThreeRenderer implements Renderer {
     try {
       if (size) {
         this.scale = 1
-        this.resize(size.width, size.height)
         this.referenceCapture = true
+        this.resize(size.width, size.height)
       }
+      this.exporting = true
       stage.draw(frame)
       // The invocation copies the current bitmap synchronously, before the
       // canvas is resized back. PNG compression can finish asynchronously.
@@ -160,12 +213,13 @@ export class ThreeRenderer implements Renderer {
         ),
       )
     } finally {
+      this.exporting = false
       if (size) {
         this.referenceCapture = false
         this.scale = scale
         this.resize(width, height)
       }
-      if (!this.lost.aborted && (size || frame !== restore)) stage.draw(restore)
+      if (!this.lost.aborted && (size || frame !== restore || this.view !== 'color')) stage.draw(restore)
     }
     const bytes = new Uint8Array(await (await pending).arrayBuffer())
     this.requireDevice()
@@ -204,6 +258,10 @@ export class ThreeRenderer implements Renderer {
     light.shadow.autoUpdate = false
     if (world.render.passes?.terrainCulling === true)
       light.shadow.camera.layers.enable(terrainShadowLayer)
+    if (world.render.rockPixelError !== undefined) {
+      if (world.render.passes?.terrainCulling !== true) light.shadow.camera.layers.enable(bladeLayer)
+      light.shadow.camera.layers.enable(rockLayer)
+    }
     const noise = new T.DataTexture(data.noise, 512, 512)
     noise.wrapS = noise.wrapT = T.RepeatWrapping
     noise.magFilter = T.LinearFilter
@@ -221,6 +279,11 @@ export class ThreeRenderer implements Renderer {
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
     const passes = world.render.passes
+    // A dry variant or a bed without the shore layer has no river pass.
+    const river =
+      passes?.waterRefraction && world.water?.shoreDepth !== undefined
+        ? riverSource(this.gpu)
+        : undefined
     const casters = passes?.grassBlades !== false || passes?.turfRelief !== false
     const tuft =
       world.terrain.elevation?.alpine?.turfDepth !== undefined &&
@@ -240,6 +303,7 @@ export class ThreeRenderer implements Renderer {
         contact?.light,
         tuft?.light,
         this.device.compute ? this.gpu : undefined,
+        river,
       )
       materials.setContacts?.(data)
       const drain = this.drainSoftwareQueue
@@ -251,6 +315,7 @@ export class ThreeRenderer implements Renderer {
       parts = geometry(scene, world, materials, origin, beforeTerrain)
       parts.install(data).commit()
     } catch (e) {
+      river?.target.dispose()
       light.dispose()
       contact?.light.dispose()
       tuft?.light.dispose()
@@ -267,6 +332,7 @@ export class ThreeRenderer implements Renderer {
         ? waterGrid(data.terrain, world.water.level)
         : new T.PlaneGeometry(32000, 32000)
       water = new T.Mesh(surface, materials.water())
+      if (river) water.layers.set(riverLayer)
       water.visible = !!surface.getAttribute('position').count
       water.position.y = world.water.level
       water.rotation.x = -Math.PI / 2
@@ -285,21 +351,16 @@ export class ThreeRenderer implements Renderer {
         }
       }
     }
-    // Render the scene once per submission. Both bloom and the final composite
-    // must sample the same image even when several draws share one RAF.
-    const target = new T.RenderTarget(1, 1, { type: T.HalfFloatType, samples: this.gpu.samples })
-    const size = new T.Vector2()
-    const hdr = texture(target.texture)
-    const glow = bloom(hdr, 0.2, 0.5, 0.96)
-    glow.updateBeforeType = 'render'
-    // Alpha-to-coverage stores coverage in the HDR alpha channel. It is
-    // consumed by MSAA, and must never become window or export opacity.
-    const opaque = !!world.terrain.elevation?.alpine
-    const pipeline = new T.RenderPipeline(
+    const pipeline = framePipeline(
       this.gpu,
-      opaque ? vec4(hdr.rgb.add(glow.rgb), 1) : hdr.add(glow),
+      scene,
+      camera,
+      mountain,
+      origin,
+      this.device,
+      (frame) => parts.visibility(camera, this.gpu.domElement.height, frame),
+      river,
     )
-    const resolve = opaque ? new T.RenderPipeline(this.gpu, vec4(hdr.rgb, 1)) : undefined
     const direction = new T.Vector3()
     let ready = materials.ready
     if (import.meta.hot && this.lastGood !== factory) {
@@ -360,7 +421,8 @@ export class ThreeRenderer implements Renderer {
         this.gpu.info.reset()
         const start = performance.now()
         const { pose, render } = frame
-        if (render.resolution !== this.scale) {
+        if (render.resolution !== this.scale || this.refraction !== !!river) {
+          this.refraction = !!river
           this.scale = render.resolution
           this.resize(this.width, this.height)
         }
@@ -391,7 +453,6 @@ export class ThreeRenderer implements Renderer {
         camera.position.copy(eye).sub(origin)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
         materials.update(frame, origin)
-        parts.visibility(camera, this.gpu.domElement.height, frame)
         dome.position.copy(camera.position)
         const changed =
           direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]
@@ -404,28 +465,14 @@ export class ThreeRenderer implements Renderer {
         contact?.align(eye, direction, changed || moved, origin)
         tuft?.align(eye, direction, true, origin)
         this.gpu.toneMappingExposure = render.exposure
-        if (render.bloom > 0 || resolve) {
-          this.gpu.getDrawingBufferSize(size)
-          target.setSize(size.x, size.y)
-          const previous = this.gpu.getRenderTarget()
-          this.gpu.setRenderTarget(target)
-          try {
-            this.gpu.render(scene, camera)
-          } finally {
-            this.gpu.setRenderTarget(previous)
-          }
-          glow.strength.value = render.bloom
-          if (render.bloom > 0) pipeline.render()
-          else resolve!.render()
-        } else this.gpu.render(scene, camera)
+        pipeline.draw(frame, this.exporting ? 'color' : this.view, this.level)
+        this.activePipeline = pipeline
         this.lastGood = factory
         this.submitMs = performance.now() - start
       },
-      dispose() {
-        resolve?.dispose()
+      dispose: () => {
+        if (this.activePipeline === pipeline) this.activePipeline = undefined
         pipeline.dispose()
-        glow.dispose()
-        target.dispose()
         parts.dispose()
         const geometries = new Set<T.BufferGeometry>()
         scene.traverse((obj) => {

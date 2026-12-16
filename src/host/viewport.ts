@@ -4,6 +4,9 @@ import { Runtime } from '../engine/runtime'
 import { clamp, evaluate } from '../engine/time'
 import { frameIndex, frameTime } from '../engine/shot'
 import type { ThreeRenderer } from '../three/renderer'
+import { debugViews, supportsMRT, type DebugView } from '../three/debug-pipeline'
+import { passTimings } from '../three/diagnostics'
+import { lastDepthLevel } from '../three/depth-pyramid'
 import { generate } from './worker'
 import { download } from './download'
 
@@ -47,7 +50,22 @@ export class Viewport {
   notice = ''
   private showMetrics = false
   gpuMs: number | null = null
+  gpuPasses: ReturnType<typeof passTimings> = []
   private lastGpu = -Infinity
+  get diagnosticViews() {
+    const all = Object.keys(debugViews) as DebugView[]
+    return supportsMRT(this.renderer.device) ? all : all.slice(0, 2)
+  }
+  get maxDepthLevel() {
+    return this.renderer.device.floatTarget ? lastDepthLevel(this.canvas.width, this.canvas.height) : 0
+  }
+  inspect(view: DebugView, level = 0) {
+    this.renderer.setDebugView(view, clamp(level, 0, this.maxDepthLevel))
+    this.gpuMs = null
+    this.gpuPasses = []
+    this.lastGpu = -Infinity
+    this.invalidate()
+  }
   get perf() {
     return this.showMetrics
   }
@@ -141,6 +159,7 @@ export class Viewport {
   protected entered(start: number) {
     this.generation = performance.now() - start
     this.gpuMs = null
+    this.gpuPasses = []
     // Runtime.load has already submitted the first frame. A UI refresh
     // alone is enough until the next input, resize or playback tick.
     this.stats = this.renderer.stats
@@ -197,6 +216,24 @@ export class Viewport {
         break
       case 'KeyF':
         this.toggleFly()
+        break
+      case 'F8': {
+        const list = this.diagnosticViews
+        const next = list.indexOf(this.renderer.debugView) + (e.shiftKey ? -1 : 1)
+        const view = list[(next + list.length) % list.length]
+        this.inspect(view)
+        this.toast(debugViews[view])
+        e.preventDefault()
+        break
+      }
+      case 'BracketLeft':
+      case 'BracketRight':
+        if (this.renderer.debugView !== 'depth') return
+        this.inspect(
+          'depth',
+          Math.min(this.renderer.debugLevel, this.maxDepthLevel) + (e.code === 'BracketRight' ? 1 : -1),
+        )
+        this.toast('불투명 깊이 · ' + this.renderer.debugLevel + '단계')
         break
       case 'Backquote':
         this.perf = !this.perf
@@ -277,16 +314,24 @@ export class Viewport {
     if (this.perf && this.renderer.timer.supported && performance.now() - this.lastGpu > 900) {
       this.lastGpu = performance.now()
       const current = this.pending
-      void this.renderer.timer
-        .sample(() => this.engine.draw())
+      const { timer, debugView, debugLevel } = this.renderer
+      void timer
+        .sample(() => this.engine.draw(), true)
         .then((ms) => {
-          if (this.pending === current && !this.abort.signal.aborted) {
+          if (
+            this.pending === current &&
+            !this.abort.signal.aborted &&
+            this.renderer.debugView === debugView &&
+            this.renderer.debugLevel === debugLevel
+          ) {
             this.gpuMs = ms
+            this.gpuPasses = ms === null ? [] : passTimings(timer.window, timer.labels)
             this.refresh()
           }
         })
         .catch((e: Error) => {
           this.gpuMs = null
+          this.gpuPasses = []
           console.warn('GPU 타이머', e.message)
         })
     } else this.engine.draw()

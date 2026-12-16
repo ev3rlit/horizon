@@ -10,7 +10,6 @@ import {
 } from 'three/webgpu'
 
 interface TimestampPool {
-  dispose(): void
   currentQueryIndex?: number
   queryOffsets?: ReadonlyMap<string, number>
   resolveBuffer?: GPUBuffer
@@ -84,7 +83,10 @@ export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
       gl.getParameter(gl.MAX_TEXTURE_SIZE),
       gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     )
-    maxAttachments = gl.getParameter(gl.MAX_COLOR_ATTACHMENTS)
+    maxAttachments = Math.min(
+      gl.getParameter(gl.MAX_COLOR_ATTACHMENTS),
+      gl.getParameter(gl.MAX_DRAW_BUFFERS),
+    )
     timestamp = backend.hasTimestamp
     features = gl.getSupportedExtensions()?.sort() ?? []
   }
@@ -98,6 +100,8 @@ export function diagnostics(gpu: WebGPURenderer, forceWebGL: boolean) {
     timestamp,
     maxTexture,
     maxAttachments,
+    maxAttachmentBytes: device?.limits.maxColorAttachmentBytesPerSample ?? maxAttachments * 8,
+    floatTarget: !!device || features.includes('EXT_color_buffer_float'),
     features,
     samples: gpu.samples,
     webgpu: device
@@ -131,6 +135,27 @@ export function renderWindow(times: BigUint64Array) {
     ms(times[i * 2 + 1]),
   ])
   return { ms: ms(end), spans }
+}
+
+// Within one label count overlapping intervals once. Different labels can
+// also overlap, so never add these values to obtain the frame duration.
+export function passTimings(sample: ReturnType<typeof renderWindow>, labels?: readonly string[]) {
+  if (!sample || labels?.length !== sample.spans.length) return []
+  const byName = new Map<string, number[][]>()
+  for (let i = 0; i < labels.length; i++) {
+    const list = byName.get(labels[i]) ?? []
+    list.push(sample.spans[i])
+    byName.set(labels[i], list)
+  }
+  return Array.from(byName, ([name, spans]) => {
+    let ms = 0,
+      end = 0
+    for (const [a, b] of spans.sort((a, b) => a[0] - b[0])) {
+      ms += Math.max(0, b - Math.max(a, end))
+      end = Math.max(end, b)
+    }
+    return { name, count: spans.length, ms }
+  }).sort((a, b) => b.ms - a.ms)
 }
 
 // TypeScript 7.0 ships the flag types but omits the WebGPU flag namespaces.
@@ -173,9 +198,16 @@ class PassNames extends InspectorBase {
     const name = target?.texture.name
     const label = scene.name?.startsWith('Bloom [')
       ? 'bloom'
-      : name === 'reflection-sky' || name === 'sky'
+      : name === 'reflection-sky' ||
+          name === 'sky' ||
+          name === 'river-refraction' ||
+          name?.startsWith('depth-')
         ? name
-        : camera.name || (target ? 'other' : 'resolve')
+        : name === 'opaque-hdr'
+          ? target!.textures.length > 1
+            ? 'opaque-mrt'
+            : 'opaque-depth'
+          : camera.name || (target ? 'other' : 'resolve')
     this.names.set(uid, label)
   }
   labels(pool: TimestampPool | null, count: number) {
@@ -188,10 +220,45 @@ class PassNames extends InspectorBase {
   }
 }
 
+// Per-pass elapsed queries on a tiled GPU can cover overlapping work. WebGL
+// has no absolute endpoints to merge, so bracket the whole submission once.
+async function glFrameTime(gl: WebGL2RenderingContext, draw: () => void, lost: AbortSignal) {
+  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  const query = ext && !gl.getQuery(ext.TIME_ELAPSED_EXT, gl.CURRENT_QUERY) && gl.createQuery()
+  if (!query) {
+    draw()
+    return null
+  }
+  try {
+    // Reading GPU_DISJOINT_EXT clears the flag from earlier work.
+    gl.getParameter(ext.GPU_DISJOINT_EXT)
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, query)
+    try {
+      draw()
+    } finally {
+      gl.endQuery(ext.TIME_ELAPSED_EXT)
+    }
+    const deadline = performance.now() + 5000
+    while (!lost.aborted && !gl.isContextLost() && performance.now() < deadline) {
+      const ready = gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)
+      if (gl.getParameter(ext.GPU_DISJOINT_EXT)) return null
+      if (ready) {
+        const ns = gl.getQueryParameter(query, gl.QUERY_RESULT)
+        return Number.isFinite(ns) && ns > 0 ? ns / 1e6 : null
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1))
+    }
+    return null
+  } finally {
+    gl.deleteQuery(query)
+  }
+}
+
 // Sample a single submission at a time. Resolve outside the regular frame loop.
 // More than one in-flight readback can cause the Three query pool to return stale results.
 export class GpuTimer {
   private busy = false
+  invalid = false
   window: ReturnType<typeof renderWindow> = null
   computePasses = 0
   labels?: string[]
@@ -199,14 +266,7 @@ export class GpuTimer {
     private gpu: WebGPURenderer,
     readonly supported: boolean,
     private lost: AbortSignal,
-  ) {
-    // In r187 WebGLTimestampQueryPool checks availability on a timeout
-    // until the pool is disposed. A lost context can never answer the
-    // query. Stop polling even if the user keeps an unsaved Studio open.
-    const backend = details(gpu)
-    if (supported && !backend.device)
-      lost.addEventListener('abort', () => backend.timestampQueryPool.render?.dispose(), { once: true })
-  }
+  ) {}
   async sample(draw: () => void, identify = false) {
     this.lost.throwIfAborted()
     if (!this.supported || this.busy) {
@@ -214,19 +274,27 @@ export class GpuTimer {
       return null
     }
     this.busy = true
+    this.invalid = false
     this.window = null
     this.computePasses = 0
     this.labels = undefined
     const sampledAt = performance.now()
     const backend = details(this.gpu)
     try {
+      if (!backend.device) {
+        const ms = await glFrameTime(this.gpu.getContext() as WebGL2RenderingContext, draw, this.lost)
+        // A single ANGLE query on Metal can still report more time than
+        // elapsed between starting the sample and receiving its result.
+        this.invalid = ms === null || ms > performance.now() - sampledAt + 0.2
+        return this.invalid ? null : ms
+      }
       backend.trackTimestamp = true
       let result,
         count = 0,
         work = 0
       try {
         const previous = this.gpu.inspector
-        const names = identify && backend.device ? new PassNames() : undefined
+        const names = identify ? new PassNames() : undefined
         if (names) this.gpu.inspector = names
         try {
           draw()
@@ -247,9 +315,8 @@ export class GpuTimer {
       } finally {
         backend.trackTimestamp = false
       }
-      const [ms] = await result
+      await result
       if (this.lost.aborted) return null
-      if (!backend.device) return ms !== undefined && Number.isFinite(ms) && ms > 0 ? ms : null
       const source = backend.timestampQueryPool.render?.resolveBuffer
       if (!source || !count) return null
       const sample = await readWindow(backend.device, [
@@ -257,7 +324,8 @@ export class GpuTimer {
         { source, count },
       ])
       // Reject invalid or stale query data beyond clock precision.
-      if (this.lost.aborted || !sample || sample.ms > performance.now() - sampledAt + 0.2) return null
+      this.invalid = !sample || sample.ms > performance.now() - sampledAt + 0.2
+      if (this.lost.aborted || !sample || this.invalid) return null
       this.computePasses = work / 2
       this.window = sample
       return sample.ms

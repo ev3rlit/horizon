@@ -78,10 +78,12 @@ export function localOcclusion(focus: Center, p: T.Node<'vec3'>, span = 128) {
   map.magFilter = T.LinearFilter
   map.minFilter = T.LinearMipmapLinearFilter
   const q = p.xz.sub(vec2(...focus)).div(span)
-  const edge = smoothstep(0.37, 0.5, q.x.abs().max(q.y.abs()))
-  const ao = mix(texture(map, q.add(0.5)).r, float(0), edge)
+  const edge = (at: T.Node<'vec2'>) => smoothstep(0.37, 0.5, at.x.abs().max(at.y.abs()))
+  const sample = (at: T.Node<'vec2'>) => mix(texture(map, at.add(0.5)).r, float(0), edge(at))
+  const ao = sample(q)
   return {
     ao,
+    offset: (meters: T.Node<'vec2'>) => sample(q.add(meters.div(span))),
     // On flat pans a short trail opposite the sun anchors the sparse tufts.
     // Only evaluate this approximation where the local footprint map exists.
     trail(sun: T.Node<'vec3'>) {
@@ -92,7 +94,7 @@ export function localOcclusion(focus: Center, p: T.Node<'vec3'>, span = 128) {
         .mul(0.52)
         .add(sample(0.15).mul(0.31))
         .add(sample(0.22).mul(0.17))
-        .mul(edge.oneMinus())
+        .mul(edge(q).oneMinus())
     },
     dispose: () => map.dispose(),
     set(data: Fields) {

@@ -1,23 +1,53 @@
+import { debugViews } from '../three/debug-pipeline'
 import type { Viewport } from './viewport'
 export function metrics(s: Viewport) {
   const d = s.renderer.device,
     view = s.display
+  const { debugView, debugLevel, frameGraph, targetBudget, memory } = s.renderer
+  const mib = (bytes: number) => (bytes / 1048576).toFixed(1)
   return [
     d.api +
       (d.software ? ' · 소프트웨어' : d.fallback ? ' · 대체 장치' : '') +
       '   ' +
       (s.fps ? s.fps + ' FPS' : '정지'),
-    '내부 ' + s.canvas.width + ' × ' + s.canvas.height + ' · MSAA ' + (d.samples || 1) + '×',
+    '내부 ' +
+      s.canvas.width +
+      ' × ' +
+      s.canvas.height +
+      ' · MSAA ' +
+      (debugView === 'color' ? d.samples || 1 : 1) +
+      '×',
     '창 ' + view.width + ' × ' + view.height + ' · DPR ' + view.dpr.toFixed(2),
     'CPU 제출 ' + s.stats.submitMs.toFixed(2) + ' ms',
-    (d.api === 'WebGPU' ? 'GPU 패스 구간 ' : 'GPU 패스 ') +
-      (s.gpuMs === null ? '미측정' + (d.timestamp ? '' : ' · 타이머 없음') : s.gpuMs.toFixed(2) + ' ms'),
+    (d.api === 'WebGPU' ? 'GPU 패스 구간 ' : 'GPU 프레임 ') +
+      (s.gpuMs === null
+        ? '미측정' + (!d.timestamp ? ' · 타이머 없음' : s.renderer.timer.invalid ? ' · 무효 표본' : '')
+        : s.gpuMs.toFixed(2) + ' ms'),
+    ...(debugView === 'color'
+      ? []
+      : [
+          debugViews[debugView] +
+            (debugView === 'depth' ? ' · ' + Math.min(debugLevel, s.maxDepthLevel) + '단계' : ''),
+        ]),
+    ...(frameGraph
+      ? ['그래프 ' + frameGraph.passes.length + ' 패스 · ' + frameGraph.slots + ' 타깃']
+      : []),
+    ...s.gpuPasses
+      .slice(0, 3)
+      .map(
+        ({ name, ms, count }) => name + (count > 1 ? ' ×' + count : '') + '   ' + ms.toFixed(2) + ' ms',
+      ),
     ...(s.following
       ? ['지표 추적 ' + s.engine.manual!.clearance!.toFixed(2) + ' m · ' + s.speed + ' m/s']
       : []),
     '월드 로드 ' + s.generation.toFixed(1) + ' ms',
     s.stats.calls + ' draws · ' + s.stats.triangles.toLocaleString() + ' tris',
     s.stats.textures + ' textures · ' + s.stats.geometries + ' geometries',
+    'Three 추적 ' + mib(memory.total) + ' MiB',
+    '타깃 추정 ' +
+      mib(targetBudget.total) +
+      (targetBudget.limit === undefined ? '' : ' / ' + mib(targetBudget.limit)) +
+      ' MiB',
     'WebGPU ' + d.webgpu + ' · 컴퓨트 ' + (d.compute ? '지원' : '미지원'),
     '깊이 ' + (d.reversedDepth ? 'Reversed Z' : '표준 Z'),
     '최대 텍스처 ' + d.maxTexture + ' · 색상 타깃 ' + d.maxAttachments,

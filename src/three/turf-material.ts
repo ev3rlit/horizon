@@ -1,3 +1,4 @@
+import { SurfaceMaterial } from './surface-buffer'
 import * as T from 'three/webgpu'
 import { patchMeasurements } from './turf-patches'
 import {
@@ -48,6 +49,7 @@ type Input = {
   eye: V3
   sun: V3
   irradiance: Scalar
+  visibility: Scalar
   palette: PigmentNodes
   cover: Scalar
   line: Scalar
@@ -65,6 +67,7 @@ export function turfMaterial({
   eye,
   sun,
   irradiance,
+  visibility,
   palette,
   cover,
   line,
@@ -344,7 +347,7 @@ export function turfMaterial({
   }
   function coats(occlusion: Scalar) {
     function layerMaterial(shell: boolean, fine = false) {
-      const m = new T.MeshBasicNodeMaterial()
+      const m = new SurfaceMaterial('turf', visibility, fine ? 1 : shell ? 2 : 3)
       const source = positionGeometry
       const fit = attribute('grassHabitat', 'float')
       const base = coverField(source, fit)

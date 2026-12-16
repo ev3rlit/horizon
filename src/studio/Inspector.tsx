@@ -1,3 +1,4 @@
+import { debugViews, type DebugView } from '../three/debug-pipeline'
 import { useState, type ReactNode } from 'react'
 import {
   Aperture,
@@ -19,7 +20,7 @@ import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
-import { defaultMist, defaultCloudBase, defaultCurrent } from '../engine/time'
+import { defaultMist, defaultCloudBase, defaultCurrent, defaultWaterExtinction } from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 
@@ -109,13 +110,14 @@ function Passes({ s }: { s: Studio }) {
   const w = s.document!
   const passes = w.render.passes
   type Pass = keyof NonNullable<World['render']['passes']>
+  const optIn: Pass[] = ['terrainCulling', 'waterRefraction', 'rockBRDF']
   const row = (key: Pass, name: string, disabled = false) => (
     <label className="pass">
       {name}
       <input
         type="checkbox"
         aria-label={name}
-        checked={!disabled && (passes?.[key] ?? key !== 'terrainCulling')}
+        checked={!disabled && (passes?.[key] ?? !optIn.includes(key))}
         disabled={disabled}
         onChange={(event) => {
           const enabled = event.currentTarget.checked
@@ -142,7 +144,27 @@ function Passes({ s }: { s: Studio }) {
           )}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
+        {w.terrain.elevation?.alpine && !!w.rocks?.length && row('rockBRDF', '바위 · 젖음과 GGX 반사')}
+        {w.terrain.elevation?.alpine && !!w.rocks?.length && (
+          <label className="pass">
+            바위 · 화면 크기별 정밀도
+            <input
+              type="checkbox"
+              checked={w.render.rockPixelError !== undefined}
+              onChange={(event) => {
+                const enabled = event.currentTarget.checked
+                s.change((next) => {
+                  if (enabled) next.render.rockPixelError = 1.4
+                  else delete next.render.rockPixelError
+                })
+              }}
+            />
+          </label>
+        )}
         {w.water && row('reflections', '수면 반사')}
+        {w.terrain.elevation?.alpine &&
+          w.water?.shoreDepth !== undefined &&
+          row('waterRefraction', '강물 · 수심과 굴절')}
         {w.terrain.elevation?.alpine && (
           <>
             {w.terrain.elevation.alpine.turfDepth !== undefined && (
@@ -213,7 +235,7 @@ function Environment({ s }: { s: Studio }) {
     s.change((w) => {
       w.terrain.strata![key] = value
     }, 'terrain.strata.' + key)
-  const render = (key: 'bloom' | 'exposure' | 'resolution') => (value: number) =>
+  const render = (key: 'bloom' | 'exposure' | 'resolution' | 'rockPixelError') => (value: number) =>
     s.change((w) => {
       w.render[key] = value
     }, 'render.' + key)
@@ -320,6 +342,23 @@ function Environment({ s }: { s: Studio }) {
               }
             />
           )}
+          {w.render.passes?.waterRefraction &&
+            w.water.shoreDepth !== undefined &&
+            ['빨강', '초록', '파랑'].map((name, i) => (
+              <Slider
+                key={name}
+                name={'수중 감쇠 · ' + name}
+                unit=" m⁻¹"
+                value={(w.water!.extinction ?? defaultWaterExtinction)[i]}
+                range={limits.extinction}
+                set={(v) =>
+                  s.change((next) => {
+                    const coefficients = (next.water!.extinction ??= [...defaultWaterExtinction])
+                    coefficients[i] = v
+                  }, 'water.extinction.' + i)
+                }
+              />
+            ))}
           {w.water.sediment && (
             <Slider
               name="부유물 소멸 계수"
@@ -464,6 +503,32 @@ function Environment({ s }: { s: Studio }) {
             )}
           </select>
         </label>
+        <label className="slider">
+          진단 화면
+          <select
+            aria-label="진단 화면"
+            title="F8로 전환 · PNG는 최종 색상으로 저장"
+            value={s.renderer.debugView}
+            onChange={(ev) => s.inspect(ev.currentTarget.value as DebugView)}
+          >
+            {s.diagnosticViews.map((view) => (
+              <option key={view} value={view}>
+                {debugViews[view]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {s.renderer.debugView === 'depth' && s.maxDepthLevel > 0 && (
+          <Slider
+            name="깊이 단계"
+            range={{ min: 0, max: s.maxDepthLevel, step: 1, whole: true }}
+            value={Math.min(s.renderer.debugLevel, s.maxDepthLevel)}
+            set={(value) => s.inspect('depth', value)}
+          />
+        )}
+        {s.renderer.debugView !== 'color' && (
+          <small>불투명 표면만 표시합니다. PNG는 최종 색상으로 저장합니다.</small>
+        )}
         <Slider
           name="렌더 배율"
           value={w.render.resolution}
@@ -471,6 +536,15 @@ function Environment({ s }: { s: Studio }) {
           unit="×"
           set={render('resolution')}
         />
+        {w.render.rockPixelError !== undefined && (
+          <Slider
+            name="바위 허용 오차"
+            value={w.render.rockPixelError}
+            range={limits.rockPixelError}
+            unit=" px"
+            set={render('rockPixelError')}
+          />
+        )}
       </section>
       <Passes s={s} />
     </>

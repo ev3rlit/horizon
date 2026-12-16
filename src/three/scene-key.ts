@@ -2,7 +2,7 @@ import type { World } from '../engine/world'
 import { elevationShape } from '../engine/pigments'
 function waterKey(water: World['water']) {
   if (!water) return null
-  const { current, ripples, sediment, color, shoreDepth, ...rest } = water
+  const { current, ripples, sediment, color, shoreDepth, extinction, ...rest } = water
   return [rest, !!sediment, shoreDepth !== undefined]
 }
 
@@ -23,7 +23,7 @@ export function sceneKey(world: World) {
     ...land
   } = terrain
   const { azimuth, elevation, wind, haze, mist, clouds, cloudBase, ...lighting } = environment
-  const { resolution, exposure, bloom, ...policy } = render
+  const { resolution, exposure, bloom, rockPixelError, ...policy } = render
   return JSON.stringify([
     staticWorld,
     waterKey(water),
@@ -32,6 +32,7 @@ export function sceneKey(world: World) {
     relief?.alpine?.turfDepth !== undefined,
     lighting,
     policy,
+    rockPixelError !== undefined,
     relief ? null : snowLine,
     weathering !== undefined,
     snowDrift !== undefined,
@@ -74,5 +75,6 @@ export function materialKey(world: World) {
       ? world.rocks?.[0]?.center
       : null,
     world.render.passes,
+    world.render.rockPixelError !== undefined,
   ])
 }
