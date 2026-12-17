@@ -75,6 +75,8 @@
     "play:geology": "electron . --player --world=08-romsdalen.json --virtual=direct --geology",
     "test:geology": "node tests/geology.mjs",
     "test:geology:player": "node tests/geology-player.mjs",
+    "test:terrain-pages": "node tests/terrain-pages.mjs",
+    "research:virtual": "node scripts/virtual-research.mjs",
     "play:romsdalen": "electron . --player --world=08-romsdalen.json",
     "bench:partition": "node tests/partition.mjs",
     "bench:sampling": "npm run build:core && node tests/sampling.mjs",

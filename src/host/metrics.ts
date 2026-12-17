@@ -73,6 +73,22 @@ export function metrics(s: Viewport) {
             ' MiB',
         ]
       : []),
+    ...(vg?.terrain
+      ? [
+          '산악 지형 ' +
+            vg.terrain.triangles.toLocaleString() +
+            ' / ' +
+            vg.terrain.sourceFaces.toLocaleString() +
+            '면',
+          '지형 슬롯 ' +
+            vg.terrain.resident +
+            ' / ' +
+            vg.terrain.slots +
+            ' · 표시용 ' +
+            mib(vg.terrain.bytes) +
+            ' MiB',
+        ]
+      : []),
     ...s.gpuPasses
       .slice(0, 3)
       .map(

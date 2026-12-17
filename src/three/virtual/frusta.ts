@@ -31,5 +31,8 @@ export function pageFrusta(waterLevel?: number) {
     intersects(box: T.Box3) {
       return view.intersectsBox(box) || (!!reflected && reflection.intersectsBox(box))
     },
+    primary(box: T.Box3) {
+      return view.intersectsBox(box)
+    },
   }
 }

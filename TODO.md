@@ -4,7 +4,7 @@
 
 **범위**　12개 분야, 155개 기능. 체크박스 하나가 기능 하나다. P0–P8은 첫 적용 순서이며 분야 번호와 별개다. 같은 문제를 푸는 기법은 대조 실험을 거쳐 조합을 고른다. 모든 효과를 동시에 켤 필요는 없다.
 
-**현재 진척**　2026-12-17 기준 30개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개, 가상화 지오메트리 12개다. 남은 125개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G03·G06·G10**의 지형 전환과 GPU 가시성 검증, **W06·W09**의 물 흐름과 장애물 반응이다.
+**현재 진척**　2026-12-17 기준 32개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개, 가상화 지오메트리 14개다. 남은 123개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G06·G10**의 지형 전환과 GPU 가시성 검증, **W06·W09**의 물 흐름과 장애물 반응이다.
 
 **기록 규칙**　구현 일부가 있으면 각 절의 ‘현재’에 기록한다. 체크는 해당 줄의 수용 기준과 재현 가능한 근거를 함께 남겼을 때만 한다. 기존 기능도 같은 기준으로 확인한다. 보류하거나 대체한 항목은 이유와 비교 결과를 남긴다.
 
@@ -116,7 +116,7 @@ engine.draw()
 
 **아직 확인할 점**
 
-- 바위의 픽셀 오차는 시점과의 거리로 환산한 표본 추정치다. 화면 가장자리의 최대 윤곽 오차, 지형 LOD와의 통합, 단계 사이 부드러운 전환은 G03과 G10에서 다룬다. 캐시를 쓰는 그림자는 고정 크기별 메시를 유지한다.
+- 바위의 픽셀 오차는 시점과의 거리로 환산한 표본 추정치다. 화면 가장자리의 최대 윤곽 오차와 단계 사이 부드러운 전환은 G10에서 다룬다. 캐시를 쓰는 그림자는 고정 크기별 메시를 유지한다.
 - 진단용 표면 버퍼는 단일 표본이며 투명 수면을 제외한다. 속도는 카메라와 원점 이동까지 다룬다. 풀·물결의 변형 속도와 시간축 이력은 H01부터 검증한다. 깊이 단계는 요청할 때만 만들며 가시성 제거는 G06에서 검증한다.
 - 굴절은 평평한 수면의 위쪽 시점과 화면 안에 있는 불투명 표면에 한정한다. 불연속이나 화면 경계에서 원래 위치의 투과색으로 돌아간다. [라우마강 현장 사진](docs/references/alpine/README.md)의 녹색 물빛과 젖은 암석을 참고했다. RGB 감쇠 계수는 장면을 위해 조정했으며 현장의 실측 자료는 확보하지 못했다.
 - 네이티브 WebGPU의 `npm run test:lifetime`은 36회 중 첫 Jungfrau 검사에서 실패했다. 72 → 192 → 72프레임을 탐색하자 360×150 이미지의 3,128픽셀이 달라졌다. 8비트 RGB 채널 절대 오차의 평균은 0.094, p99는 3, 최대는 45였다. 분리 실험에서 그리기 명령, 버퍼 쓰기 값, 바위·식생의 그림자 맵이 같은 경우에도 차이가 발생했다. 원인은 미확정이다. 변경 전 코드의 반복 촬영에서도 해시 차이를 확인했다. WebGL 2는 36회 모두 일치했다. [수명 검사](tests/lifetime.mjs)는 바이트 일치 기준을 유지하고 월드별 첫 불일치의 원본 두 장과 RGB 차이를 보존한다.
@@ -127,7 +127,7 @@ engine.draw()
 
 - [x] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
 - [x] G02 · P4 · **Meshlet / Cluster** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
-- [ ] G03 · P4 · **Screen Space Error LOD** — 투영 오차로 지형과 바위의 단계를 선택하고 시야각과 해상도별 픽셀 오차를 기록한다.
+- [x] G03 · P4 · **Screen Space Error LOD** — 투영 오차로 지형과 바위의 단계를 선택하고 시야각과 해상도별 픽셀 오차를 기록한다.
 - [x] G04 · P4 · **GPU-Driven Rendering** — GPU에서 가시 목록을 압축하고 CPU 기준 목록과 일치하는지 비교한다.
 - [x] G05 · P4 · **Indirect Draw** — GPU가 생성한 인덱스·인스턴스 수로 읽기 되돌림 없이 그린다. 0개와 최대치도 시험한다.
 - [ ] G06 · P4 · **Hi-Z Occlusion Culling** — 깊이 피라미드로 확실히 가려진 묶음만 제외하고 급회전에서 잘못 사라진 면을 센다.
@@ -147,7 +147,7 @@ engine.draw()
 - [x] G17 · P4 · **GPU에서 직접 수행하는 Cluster DAG 순회** — 그룹 의존성과 화면 오차로 GPU가 활성 클러스터를 선택하고 간접 그리기에 전달한다. 빈 집합, 최대 용량, 일부 페이지만 도착한 경우와 시점 이동에서 독립 CPU 선택기와 ID를 대조한다.
 - [x] G18 · P4 · **압축된 정점과 클러스터의 GPU 직접 스트리밍** — 위치·법선·UV와 로컬 삼각형을 페이지에 함께 담는다. GPU에 압축 상태로 올려 그릴 때 해제한다. 요청 취소·슬롯 재사용·저예산·손상 시 부모 유지와 상주 바이트 상한을 검사한다.
 - [x] G19 · P4 · **수백만 삼각형의 고밀도 실사 스캔 자산 적용** — 원본 출처와 해시, 실제 원본 면 수, 런타임에 선택한 면 수를 구분한다. 원본 합계 200만 면 이상인 실사 자산으로 근접·원경을 촬영하고 복제나 세분화로 늘린 면을 원본에 넣지 않는다.
-- [ ] G20 · P4 · **산악 지형 전체의 가상화** — 근경부터 외곽 링까지 전 영역을 계층화한다. 롬스달렌과 융프라우에서 경계, 강과의 접점, 그림자·반사, 충돌용 표고, 원점 이동과 메모리 한도를 검사한다.
+- [x] G20 · P4 · **산악 지형 전체의 가상화** — 근경부터 외곽 링까지 전 영역을 계층화한다. 롬스달렌과 융프라우에서 경계, 강과의 접점, 그림자·반사, 충돌용 표고, 원점 이동과 메모리 한도를 검사한다.
 - [ ] G21 · P5 · **마이크로폴리곤과 디스플레이스먼트** — 화면 오차로 세분화를 조절하고 높이장으로 실제 정점을 변위한다. 이음새의 연속성, 근접 윤곽·법선과 그림자 변화, 전환 시 진동과 삼각형 상한을 대조한다.
 
 ### 가상화 지오메트리 실행과 검증
@@ -184,6 +184,25 @@ world.render.virtualGeometry = {
 - `npm run play:geology -- --bookmark=outcrop --paused --gate`에서 **I**를 누르면 선택 면 수와 스캔별 상세 슬롯의 합계를 볼 수 있다. [배치 예제](src/host/geology.ts)에 월드 좌표(m)와 세로축 회전(도), 배율을 지정한다. [로더](src/three/virtual/scans.ts)가 색상 4K, OpenGL 법선 2K, AO·거칠기·금속성 1K와 월드의 젖은 표면·조명·안개를 결합한다. 그림자와 WebGL 2는 최초 고정 메시 5,348면과 4,204면을 사용한다. 보행 고도는 원래 지형을 따른다.
 - `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 OUT=artifacts/next/geo3 npm run test:geology -- --full`로 [근접·절벽·전경·복귀 촬영](tests/geology.mjs)과 [전체 상세도 검사](tests/direct-kernel.ts)를 실행한다. M1 Max, WebGPU 역방향 깊이, 832셀, 스캔별 상세 슬롯 1,024개에서 두 스캔이 선택한 면 수는 근접 714,644면, 전경 389,602면이었다. 같은 시점으로 복귀한 뒤 8비트 RGB 평균 차이는 0.001 미만이었다. 고정 슬롯 버퍼 합계는 37,585,440바이트이며 텍스처와 나머지 버퍼는 별도다.
 - 전체 상세도 검사는 두 자산을 각각 최대 예산으로 올려 간접 그리기와 GPU 목록을 읽는다. 최종 24,031개와 20,175개 메시릿이 중복·누락 없이 원본 면 수와 일치했다. `--gl`은 WebGL 2의 고정 메시 검사용이다. 배포 경로는 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player`로 멈춘 화면에서도 페이지가 다 도착하고 오류가 없는지 검사한다.
+
+### 산악 지형 전체의 가상화 · G03, G20
+
+- `npm run play:geology -- --terrain-pages --bookmark=valley --gate`로 연다. Studio에서는 **산악 지형 · 페이지 스트리밍**을 켠다. 월드의 `render.virtualGeometry.terrain`에 `{ pages: 512, uploads: 32, pixelError: 1 }`을 지정한다. `pages`는 상세 슬롯 수, `uploads`는 한 번에 설치할 최대 슬롯 수다. `pixelError: 0`이면 예산 안에서 전부 최상세를 요청한다. HUD의 표시용 메모리는 색상 패스의 정점 속성과 인덱스 버퍼 할당량이다.
+- [별도 워커](src/three/virtual/terrain.worker.ts)가 [지형 계층](src/three/virtual/terrain-plan.ts)을 만든다. 중앙부는 삼각형 이진 트리의 연속 구간으로, 외곽 64개 링은 공간상 가까운 구역으로 나눈다. 페이지당 원본 최대 1,024면을 경계 고정 세 단계로 저장한다. 물가 ±0.45 m 띠와 교차하는 면은 보존한다. 수평면에서 뒤집힌 면이나 원래 정점을 덮지 못하는 근사 단계는 버린다. 상세도를 정하는 값은 원래 정점 위치에서 측정한 높이 차이를 가장 가까운 경계 상자 거리로 투영한 추정치다. 화면의 모든 픽셀에 대한 보증은 아니다.
+- [표시용 메모리](src/three/virtual/terrain.ts)는 저해상도 전체 표면과 한정된 상세 슬롯으로 구성한다. 원본 CPU 지형에서 필요한 정점·법선·식생·풍화 속성을 가져온다. 주 시야와 수면 반사를 합친다. 슬롯이 부족하면 투영 오차가 큰 쪽을 먼저 올리고 남은 곳은 저해상도를 유지한다. 디스크에서 높이장을 스트리밍하지는 않는다. 보행은 원본 CPU 지형을 유지하고, 방향광의 그림자에는 전체 위치와 인덱스만 별도로 쓴다.
+- `TERRAIN_TEST_CELLS=832 node --import tsx --test tests/terrain-pages.test.ts`는 [독립 경계 검사](tests/terrain-pages.test.ts)로 롬스달렌 1,901개·융프라우 1,846개 구역의 항목을 검증한다. 두 곳 모두 외곽 128개 구역을 포함한다. 원본 각각 1,456,408면과 1,459,552면을 누락·중복 없이 복원했다. 롬스달렌의 물가 29,139면은 모든 단계에서 일치했다. 0개·9개·전체 슬롯, 프레임별 업로드 한도, 퇴출, 거울 시야에서만 보이는 구역, 원점 이동과 보행 높이도 확인한다.
+- `NATIVE_GPU=1 WIDTH=1440 HEIGHT=600 OUT=artifacts/next/land1 npm run test:terrain-pages`로 [색상·법선·그림자와 원점 이동](tests/terrain-pages.mjs)을 대조한다. M1 Max, WebGPU, 832셀에서 롬스달렌·융프라우의 근경은 각각 253,779면과 248,141면이었다. 원래 렌더와 8비트 RGB 평균 차이는 0.1421과 0.1638, 이동 후 복귀한 화면끼리는 모두 0.001 미만이었다. 표시용 26,311,644 / 25,761,132바이트, 그림자용 26,217,780 / 26,274,372바이트를 썼다. 워커의 첫 준비에는 약 2.0 / 1.9초가 들었다. WebGL 2 대체 경로도 960×400, 320셀에서 `--gl --skip-exact`로 검사했다.
+
+아래 값은 슬롯 제한이 없는 832셀 지형의 선택 후 최대 표본 오차와 [6 m 거리 바위의 추정 오차](tests/crag-lod.test.ts)다. 단위는 내부 렌더 픽셀이고 지형 목표는 1, 바위 목표는 1.4다. 슬롯에 비해 수요가 크면 목표를 초과할 수 있다.
+
+| 세로 화각 | 내부 높이 | 롬스달렌 지형 | 융프라우 지형 | 폭 0.28 m 바위 |
+| --- | ---: | ---: | ---: | ---: |
+| 38° | 360 | 0.9994 | 0.9989 | 1.3842 |
+| 38° | 720 | 0.9986 | 0.9996 | 1.0218 |
+| 38° | 1440 | 0.9761 | 0.9991 | 0.8355 |
+| 67° | 360 | 0.9998 | 0.9999 | 0.7201 |
+| 67° | 720 | 0.9989 | 0.9987 | 0.5315 |
+| 67° | 1440 | 0.9914 | 0.9996 | 1.0631 |
 
 ### 롬스달렌 실측
 
@@ -390,11 +409,11 @@ world.render.virtualGeometry = {
 
 ## 구현에 참고할 원자료
 
-기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 10건 446쪽을 더해 총 30건 804쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 14건 493쪽을 더해 총 34건 851쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
 
 ### 가상화 지오메트리 원문과 검증 과제
 
-논문 7편과 기술 발표 3건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다.
+논문 11편과 기술 발표 3건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
 
 | 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
 | --- | --- | --- |
@@ -408,6 +427,10 @@ world.render.virtualGeometry = {
 | G02, G16 | Kuth 외 · VMV 2024 · [Towards Practical Meshlet Compression](https://gpuopen.com/download/publications/Towards_Practical_Meshlet_Compression_paper.pdf) | 묶음 내부 인덱스와 정점 재매핑 표의 비용을 분리하고 원본 삼각형 방향과 UV를 복원한다. |
 | G13, G14 | Laine, Karras · HPG 2011 · [High-Performance Software Rasterization on GPUs](https://research.nvidia.com/sites/default/files/pubs/2011-08_High-Performance-Software-Rasterization/laine2011hpg_paper.pdf) | 미세 삼각형의 크기와 경사에 따라 두 래스터 경로의 픽셀 포함 규칙과 깊이 일치율을 측정한다. |
 | G15 | Burns, Hunt · JCGT 2013 · [The Visibility Buffer: A Cache-Friendly Approach to Deferred Shading](https://jcgt.org/published/0002/02/04/paper.pdf) | 가시성 ID에서 복원한 보간 좌표와 미분값을 기존 셰이더에 대조해 젖은 돌의 반사와 UV 경계를 검사한다. |
+| G03, G20 | Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · Eurographics 2003 · [BDAM – Batched Dynamic Adaptive Meshes for High Performance Terrain Visualization](https://vcg.isti.cnr.it/Publications/2003/CGGMPS03a/bdam.pdf) | 4–5쪽의 연속성 조건을 참고해 지형 페이지의 모든 상세 단계에서 방향이 있는 경계를 대조한다. |
+| G07, G21 | Fisher, Fatahalian, Boulos, Akeley, Mark, Hanrahan · SIGGRAPH Asia 2009 · [DiagSplit: Parallel, Crack-free, Adaptive Tessellation for Micropolygon Rendering](https://graphics.stanford.edu/papers/diagsplit/diagSplitPaper.pdf) | 공유 변에서 서로 다른 삼각형이 같은 분할점을 얻는지와 카메라 이동 시 단계 변화 횟수를 확인한다. |
+| G08, G21 | Nießner, Loop · ACM TOG 2013 · [Analytic Displacement Mapping using Hardware Tessellation](https://niessnerlab.org/papers/2013/3analytic/niessner2013analytic.pdf) | UV 절단선에 걸친 변위의 연속성과 변위 후 법선의 방향을 검사한다. |
+| G07, G08, G21 | Maggiordomo, Moreton, Tarini · ACM TOG 2023 · [Micro-Mesh Construction](https://d1qx31qr3h6wln.cloudfront.net/publications/MicroMesh_generation.pdf) | 기준 삼각형의 면 수와 변위된 미세 삼각형 수를 나누어 집계하고 인접 변의 위치를 대조한다. |
 
 ### 논문
 

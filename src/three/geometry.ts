@@ -12,7 +12,8 @@ import cragData from '../../assets/alpine/crags.bin?url&inline'
 import { readCrags } from './crags'
 import { projectedCrags } from './crag-lod'
 import { partition } from './partition'
-import { splitTerrain } from './terrain-ranges'
+import { splitTerrain, terrainShadowLayer } from './terrain-ranges'
+import { virtualTerrain } from './virtual/terrain'
 import { alpineTuft, stems, leafBatch, type LeafBatch } from './foliage'
 import { projectionScale } from '../engine/policy'
 import * as T from 'three/webgpu'
@@ -128,6 +129,7 @@ export function geometry(
   if (pulled) pulled.colorNode = finishes.stone!.fragmentNode as T.Node<'vec4'>
   finishes.land.shadowSide = T.DoubleSide
   const clips = new WeakMap<T.Mesh, ReturnType<typeof splitTerrain>>()
+  const terrainPages = new WeakMap<T.Mesh, ReturnType<typeof virtualTerrain>>()
   function ground(terrain: Geometry['terrain']) {
     const { positions, indices, shelter, runoff, windShadow } = terrain.surround ?? terrain
     const g = new T.BufferGeometry()
@@ -151,7 +153,19 @@ export function geometry(
     land.castShadow = land.receiveShadow = true
     // The reference WebGL software path deliberately drains once before
     // the single terrain draw. Preserve that ordering on this backend.
-    if (terrain.branches && !beforeTerrain && world.render.passes?.terrainCulling === true) {
+    if (options?.terrain) {
+      terrainPages.set(
+        land,
+        virtualTerrain(
+          land,
+          terrain,
+          options.terrain,
+          world.water?.level,
+          world.render.passes?.reflections !== false,
+          invalidate,
+        ),
+      )
+    } else if (terrain.branches && !beforeTerrain && world.render.passes?.terrainCulling === true) {
       clips.set(land, splitTerrain(land, terrain, world.water?.level))
     }
     return land
@@ -245,6 +259,7 @@ export function geometry(
     ]
   }
   function release(parts: Parts, keep?: Parts) {
+    if (parts.land !== keep?.land) terrainPages.get(parts.land)?.dispose()
     if (parts.grass !== keep?.grass) parts.grass?.dispose()
     if (parts.land !== keep?.land)
       parts.land.traverse((object) => {
@@ -328,6 +343,9 @@ export function geometry(
     pages,
     direct,
     scans,
+    get terrainPages() {
+      return current ? terrainPages.get(current.land) : undefined
+    },
     get virtualStats() {
       return current?.virtual?.stats
     },
@@ -339,7 +357,8 @@ export function geometry(
     rebase() {
       if (current) position(current)
     },
-    visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame) {
+    visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame, eager = false) {
+      this.terrainPages?.update(camera, rasterHeight, origin, eager)
       scans?.update(camera, rasterHeight, origin, frame.render.rockPixelError!)
       current?.virtual?.update(
         camera,
@@ -372,6 +391,7 @@ export function geometry(
       const ray = new T.Raycaster()
       ray.setFromCamera(new T.Vector2(x, y), camera)
       if (direct) ray.layers.enable(rockLayer)
+      if (this.terrainPages) ray.layers.enable(terrainShadowLayer)
       const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)
         return hit.object.userData.generators?.[hit.instanceId] as string | undefined

@@ -1302,6 +1302,30 @@
                 "direct"
               ]
             },
+            "terrain": {
+              "type": "object",
+              "properties": {
+                "pages": {
+                  "default": 512,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4096
+                },
+                "uploads": {
+                  "default": 32,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                },
+                "pixelError": {
+                  "default": 1,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 64
+                }
+              },
+              "additionalProperties": false
+            },
             "scans": {
               "type": "object",
               "properties": {

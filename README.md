@@ -22,7 +22,7 @@
 
 `npm run play:direct -- --bookmark=stones --gate`는 역방향 깊이 WebGPU에서 GPU가 클러스터 계층을 직접 순회하고 압축 정점과 삼각형을 읽는 경로를 엽니다. `NATIVE_GPU=1 npm run test:direct`로 CPU 기준값과 비교합니다.
 
-`npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](src/host/geology.ts)에서도 같은 자산을 사용합니다.
+`npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](src/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
 
 ### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
 

@@ -117,7 +117,9 @@ export class ThreeRenderer implements Renderer {
       current.pending += site.pending
       current.missing += site.missing
     }
-    return { ...current, scans }
+    const terrain = parts.terrainPages?.stats
+    if (terrain) current.pending += terrain.pending
+    return { ...current, scans, terrain: terrain ? { ...terrain } : undefined }
   }
   get frameGraph() {
     return this.activePipeline?.inspect()
@@ -294,7 +296,7 @@ export class ThreeRenderer implements Renderer {
     light.shadow.bias = mountain ? -0.000085 : -0.00015
     light.shadow.normalBias = 3
     light.shadow.autoUpdate = false
-    if (world.render.passes?.terrainCulling === true)
+    if (world.render.passes?.terrainCulling === true || world.render.virtualGeometry?.terrain)
       light.shadow.camera.layers.enable(terrainShadowLayer)
     if (world.render.rockPixelError !== undefined) {
       if (world.render.passes?.terrainCulling !== true) light.shadow.camera.layers.enable(bladeLayer)
@@ -406,7 +408,7 @@ export class ThreeRenderer implements Renderer {
       mountain,
       origin,
       this.device,
-      (frame) => parts.visibility(camera, this.gpu.domElement.height, frame),
+      (frame) => parts.visibility(camera, this.gpu.domElement.height, frame, this.exporting),
       river,
     )
     const direction = new T.Vector3()
@@ -416,6 +418,7 @@ export class ThreeRenderer implements Renderer {
       parts.pages?.ready,
       parts.direct?.ready,
       parts.scans?.ready,
+      parts.terrainPages?.ready,
       raster.ready,
     ]).then(() => {})
     if (import.meta.hot && this.lastGood !== factory) {
@@ -428,6 +431,9 @@ export class ThreeRenderer implements Renderer {
       pick: (x, y) => parts.pick(camera, x, y),
       edit: (next, updated) => {
         if (this.candidate || materialIdentity !== materialKey(next)) return
+        // A rebuilt page tree must be ready before an edit can replace
+        // the active terrain. Use the transactional asynchronous stage.
+        if (parts.terrainPages && data.terrain !== updated.terrain) return
         const edit = parts.install(updated)
         drawingTerrain = updated.terrain
         const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants

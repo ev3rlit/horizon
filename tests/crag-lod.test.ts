@@ -54,6 +54,15 @@ test('the same small scanned rock gains detail as its projection grows and survi
   assert.ok(draw(5, 20) > 0)
   assert.ok(draw(5, 60, 2160) > draw(5, 60, 360))
   assert.ok(draw(5, 60, 800, 0.5) > draw(5, 60, 800, 8))
+  for (const fov of [38, 67]) {
+    const estimates = [360, 720, 1440].map((height) => {
+      const tier = draw(6, fov, height)
+      const focal = height / (2 * Math.tan((fov * Math.PI) / 360))
+      const near = 6 - Math.hypot(...rock.scale) / 2
+      return +((cragErrors[tier] * Math.max(...rock.scale) * focal) / near).toFixed(4)
+    })
+    assert.deepEqual(estimates, fov === 38 ? [1.3842, 1.0218, 0.8355] : [0.7201, 0.5315, 1.0631])
+  }
   const original = rockBatch([rock], material, batch.meshes[0].geometry)
   assert.equal(draw(40), 0)
   const matrix = batch.meshes[0].instanceMatrix

@@ -1,0 +1,128 @@
+{
+  "Nanite-2021.pdf": {
+    "title": "Nanite: A Deep Dive",
+    "credit": "Brian Karis, Rune Stubbe, Graham Wihlidal · SIGGRAPH 2021 강의",
+    "todo": "G01, G03, G09, G11–G18",
+    "experiment": "46–50쪽의 병합·재분할, 62–68쪽의 투영 오차, 122–129쪽의 스트리밍을 기준으로 부모 교체와 미도착 페이지 처리를 검증한다.",
+    "url": "https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf",
+    "pages": 155,
+    "sha256": "9fbef10fd0adc3a02f8697b7d9d64fcedafa0ef75f390605b697701560846b60"
+  },
+  "Journey-2022.pdf": {
+    "title": "Journey to Nanite",
+    "credit": "Brian Karis · HPG 2022 기조 발표",
+    "todo": "G01, G11–G14",
+    "experiment": "장면 복잡도를 높이면서 CPU 선택과 GPU 래스터의 비용을 분리하고 병목이 이동하는 구간을 찾는다.",
+    "url": "https://www.highperformancegraphics.org/slides22/Journey_to_Nanite.pdf",
+    "pages": 148,
+    "sha256": "0bec5079c92e44e7f7424c613294e455257554992b0c15d86a8a050d3e8815f5"
+  },
+  "BatchedMT-2005.pdf": {
+    "title": "Batched Multi Triangulation",
+    "credit": "Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · IEEE Visualization 2005",
+    "todo": "G10–G12",
+    "experiment": "다수의 부모가 다른 페이지에 나뉘었을 때 모든 의존성이 충족된 묶음만 교체하고 양쪽의 경계 모서리를 대조한다.",
+    "url": "https://vcgdata.isti.cnr.it/Publications/2005/CGGMPS05/BatchedMT_Vis05.pdf",
+    "pages": 8,
+    "sha256": "d89ef5151a6fe9b140579ad759dc0fb78e1e5e5bbeabe8ee81e1156dc10db75e"
+  },
+  "Meshlets-2023.pdf": {
+    "title": "Performance Comparison of Meshlet Generation Strategies",
+    "credit": "Jensen, Frisvad, Bærentzen · JCGT 2023",
+    "todo": "G02, G04",
+    "experiment": "정점 재사용률, 클러스터 반경, 컬링 뒤 삼각형 수로 분할 전략을 비교한다.",
+    "url": "https://jcgt.org/published/0012/02/01/paper.pdf",
+    "pages": 27,
+    "sha256": "c2053037c756aa62c928dd426680e2690dc420a6bb3d84180e3aa09399522f91"
+  },
+  "GpuDriven-2015.pdf": {
+    "title": "GPU-Driven Rendering Pipelines",
+    "credit": "Ulrich Haar, Sebastian Aaltonen · SIGGRAPH 2015 강의",
+    "todo": "G04–G06",
+    "experiment": "GPU가 압축한 가시 목록과 CPU 판정 결과를 비교하고 빈 목록과 최대 용량의 간접 그리기를 시험한다.",
+    "url": "https://advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf",
+    "pages": 60,
+    "sha256": "6ec37407f9f702423aff79cb920d4b9228d672d4f86d1161cf4c43554c62ed3e"
+  },
+  "HiZ-1993.pdf": {
+    "title": "Hierarchical Z-Buffer Visibility",
+    "credit": "Greene, Kass, Miller · SIGGRAPH 1993",
+    "todo": "E05, G06",
+    "experiment": "화면 가장자리와 빈 픽셀에서 차폐를 끈 화면과 비교하고 급회전 직후 잘못 제외한 클러스터를 센다.",
+    "url": "https://www.cs.princeton.edu/courses/archive/spr01/cs598b/papers/greene93.pdf",
+    "pages": 7,
+    "sha256": "a08e6ea2dd6c0f415213df2ecd6911a895a1c289cd8514b92f26f3a33789425e"
+  },
+  "RandomAccess-2007.pdf": {
+    "title": "Random-Accessible Compressed Triangle Meshes",
+    "credit": "Yoon, Lindstrom · IEEE TVCG 2007",
+    "todo": "G09, G16, G18, G19",
+    "experiment": "임의 순서에서 페이지 하나를 복원할 때 읽은 바이트와 추가로 필요한 정점 사전 크기를 함께 잰다.",
+    "url": "https://www.vacet.org/publications/Yoon_Vis2007.pdf",
+    "pages": 8,
+    "sha256": "be587ef15f2fed4a18959231d109f946aa39bb445dbe649e9b5c437f9c2142e6"
+  },
+  "Meshlet-2024.pdf": {
+    "title": "Towards Practical Meshlet Compression",
+    "credit": "Kuth 외 · VMV 2024",
+    "todo": "G02, G16, G18",
+    "experiment": "묶음 내부 인덱스와 정점 재매핑 표의 비용을 분리하고 원본 삼각형 방향과 UV를 복원한다.",
+    "url": "https://gpuopen.com/download/publications/Towards_Practical_Meshlet_Compression_paper.pdf",
+    "pages": 8,
+    "sha256": "3a37e6d0c9e2bdc9112f1954a07fedcb8ed4419b888f74cfb45e1c6eca9873a2"
+  },
+  "Raster-2011.pdf": {
+    "title": "High-Performance Software Rasterization on GPUs",
+    "credit": "Laine, Karras · HPG 2011",
+    "todo": "G13, G14",
+    "experiment": "미세 삼각형의 크기와 경사에 따라 두 래스터 경로의 픽셀 포함 규칙과 깊이 일치율을 측정한다.",
+    "url": "https://research.nvidia.com/sites/default/files/pubs/2011-08_High-Performance-Software-Rasterization/laine2011hpg_paper.pdf",
+    "pages": 10,
+    "sha256": "b41fb611a69d3fc3120c5eff02598c4bf1892bb4f93348b7505188d12f317e22"
+  },
+  "Visibility-2013.pdf": {
+    "title": "The Visibility Buffer: A Cache-Friendly Approach to Deferred Shading",
+    "credit": "Burns, Hunt · JCGT 2013",
+    "todo": "G15",
+    "experiment": "가시성 ID에서 복원한 보간 좌표와 미분값을 기존 셰이더에 대조해 젖은 돌의 반사와 UV 경계를 검사한다.",
+    "url": "https://jcgt.org/published/0002/02/04/paper.pdf",
+    "pages": 15,
+    "sha256": "95399037fe9fa65ea0fbcbf2b92dfed5f338fcaf1a89f94aff4939ae58b8225e"
+  },
+  "BDAM-2003.pdf": {
+    "title": "BDAM – Batched Dynamic Adaptive Meshes for High Performance Terrain Visualization",
+    "credit": "Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · Eurographics 2003",
+    "todo": "G03, G20",
+    "experiment": "4–5쪽의 연속성 조건을 참고해 지형 페이지의 모든 상세 단계에서 방향이 있는 경계를 대조한다.",
+    "url": "https://vcg.isti.cnr.it/Publications/2003/CGGMPS03a/bdam.pdf",
+    "pages": 10,
+    "sha256": "cc59cac5c786e2dd29f9fdda36968d54105559ad65482d4dbff1308922bbcf79"
+  },
+  "DiagSplit-2009.pdf": {
+    "title": "DiagSplit: Parallel, Crack-free, Adaptive Tessellation for Micropolygon Rendering",
+    "credit": "Fisher, Fatahalian, Boulos, Akeley, Mark, Hanrahan · SIGGRAPH Asia 2009",
+    "todo": "G07, G21",
+    "experiment": "공유 변에서 서로 다른 삼각형이 같은 분할점을 얻는지와 카메라 이동 시 단계 변화 횟수를 확인한다.",
+    "url": "https://graphics.stanford.edu/papers/diagsplit/diagSplitPaper.pdf",
+    "pages": 10,
+    "sha256": "7c4b6833c69a7b7a869ca74f6f8d9c9a86d884a5785b8f0ca9aebed5fd97d846"
+  },
+  "AnalyticDisplacement-2013.pdf": {
+    "title": "Analytic Displacement Mapping using Hardware Tessellation",
+    "credit": "Nießner, Loop · ACM TOG 2013",
+    "todo": "G08, G21",
+    "experiment": "UV 절단선에 걸친 변위의 연속성과 변위 후 법선의 방향을 검사한다.",
+    "url": "https://niessnerlab.org/papers/2013/3analytic/niessner2013analytic.pdf",
+    "pages": 9,
+    "sha256": "326d78b1d1dc6b6d01fc9c07507cc33d8effb5d409ab04a389f890431877f4a2"
+  },
+  "MicroMesh-2023.pdf": {
+    "title": "Micro-Mesh Construction",
+    "credit": "Maggiordomo, Moreton, Tarini · ACM TOG 2023",
+    "todo": "G07, G08, G21",
+    "experiment": "기준 삼각형의 면 수와 변위된 미세 삼각형 수를 나누어 집계하고 인접 변의 위치를 대조한다.",
+    "url": "https://d1qx31qr3h6wln.cloudfront.net/publications/MicroMesh_generation.pdf",
+    "pages": 18,
+    "sha256": "58a83757192d99debc8f84ca9c9e3650faa5fd754e9a146d4a61d54bf420f152"
+  }
+}

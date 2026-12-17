@@ -213,6 +213,21 @@ function Passes({ s }: { s: Studio }) {
                     <option value="direct">GPU DAG · 실험</option>
                   </select>
                 </label>
+                <label className="pass">
+                  산악 지형 · 페이지 스트리밍
+                  <input
+                    type="checkbox"
+                    checked={!!w.render.virtualGeometry.terrain}
+                    onChange={(event) => {
+                      const value = event.currentTarget.checked
+                      s.change((next) => {
+                        const vg = next.render.virtualGeometry!
+                        if (value) vg.terrain = { pages: 512, uploads: 32, pixelError: 1 }
+                        else delete vg.terrain
+                      })
+                    }}
+                  />
+                </label>
                 {w.terrain.elevation?.id === 'romsdalen' && (
                   <label className="pass">
                     실사 절벽과 강둑 · 283만 면

@@ -269,6 +269,13 @@ export const worldSchema = z
           pages: z.int().min(0).max(512).default(256),
           reads: z.int().min(1).max(32).default(12),
           raster: z.enum(['standard', 'hardware', 'hybrid', 'direct']).default('hardware'),
+          terrain: z
+            .strictObject({
+              pages: z.int().min(0).max(4096).default(512),
+              uploads: z.int().min(1).max(4096).default(32),
+              pixelError: n.min(0).max(64).default(1),
+            })
+            .optional(),
           scans: z
             .strictObject({
               pages: z.int().min(0).max(4096).default(1024),
