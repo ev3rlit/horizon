@@ -15,6 +15,11 @@ const location = z.tuple([bounded(limits.focus), bounded(limits.focus)])
 const positive = bounded(limits.length)
 const color = z.string().regex(/^#[0-9a-f]{6}$/i)
 const angle = bounded(limits.azimuth)
+const scanPlacement = z.strictObject({
+  position: vector,
+  yaw: angle.default(0),
+  scale: n.min(0.01).max(100).default(1),
+})
 const pose = z.strictObject({ eye: vector, target: vector, fov: bounded(limits.fov) })
 const feature = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -264,6 +269,13 @@ export const worldSchema = z
           pages: z.int().min(0).max(512).default(256),
           reads: z.int().min(1).max(32).default(12),
           raster: z.enum(['standard', 'hardware', 'hybrid', 'direct']).default('hardware'),
+          scans: z
+            .strictObject({
+              pages: z.int().min(0).max(4096).default(1024),
+              coastal_cliff_04: scanPlacement.optional(),
+              coast_land_rocks_02: scanPlacement.optional(),
+            })
+            .optional(),
           occlusion: z.boolean().default(true),
           debug: z.boolean().default(false),
         })

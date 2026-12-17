@@ -1,5 +1,6 @@
 import directData from '../../assets/virtual/crags.avg?url&no-inline'
 import { directBatch } from './virtual/direct'
+import { surveyScans } from './virtual/scans'
 import { openPages, virtualCrags } from './virtual/runtime'
 import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
@@ -108,9 +109,19 @@ export function geometry(
   }
   const direct =
     directGpu && options && finishes.stone
-      ? directBatch(directGpu, directData, 1024, options, finishes.stone.clone(), invalidate)
+      ? directBatch(directGpu, directData, 1024, options, materials.stone(), invalidate)
       : undefined
   if (direct) scene.add(direct.group)
+  const scans = options?.scans
+    ? surveyScans(
+        options,
+        scene,
+        directGpu,
+        world.render.passes?.reflections === false ? undefined : world.water?.level,
+        materials.stone,
+        invalidate,
+      )
+    : undefined
   // The GPU drawing pipelines evaluate colorNode on pulled vertices.
   // Keep the original opaque fragment graph for shadows and diagnostics.
   const pulled = pages ? new T.NodeMaterial() : undefined
@@ -316,6 +327,7 @@ export function geometry(
     install,
     pages,
     direct,
+    scans,
     get virtualStats() {
       return current?.virtual?.stats
     },
@@ -328,6 +340,7 @@ export function geometry(
       if (current) position(current)
     },
     visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame) {
+      scans?.update(camera, rasterHeight, origin, frame.render.rockPixelError!)
       current?.virtual?.update(
         camera,
         rasterHeight,
@@ -370,6 +383,7 @@ export function geometry(
       }
       pages?.dispose()
       direct?.dispose()
+      scans?.dispose()
       pulled?.dispose()
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()

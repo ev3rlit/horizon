@@ -1,0 +1,35 @@
+import * as T from 'three/webgpu'
+
+// Geometry pages are in absolute survey space. Test both the primary view
+// and its reflection before rebasing the draw, including reversed-Z lenses.
+export function pageFrusta(waterLevel?: number) {
+  const view = new T.Frustum(),
+    reflection = new T.Frustum()
+  const clip = new T.Matrix4(),
+    translation = new T.Matrix4()
+  const reflected =
+    waterLevel === undefined
+      ? undefined
+      : new T.Matrix4().makeScale(1, -1, 1).setPosition(0, 2 * waterLevel, 0)
+  const eye = new T.Vector3()
+  return {
+    eye,
+    update(camera: T.PerspectiveCamera, origin: T.Vector3) {
+      camera.updateMatrixWorld()
+      eye.copy(camera.position).add(origin)
+      clip
+        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+        .multiply(translation.makeTranslation(-origin.x, -origin.y, -origin.z))
+      view.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+      if (reflected)
+        reflection.setFromProjectionMatrix(
+          clip.multiply(reflected),
+          camera.coordinateSystem,
+          camera.reversedDepth,
+        )
+    },
+    intersects(box: T.Box3) {
+      return view.intersectsBox(box) || (!!reflected && reflection.intersectsBox(box))
+    },
+  }
+}

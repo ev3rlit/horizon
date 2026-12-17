@@ -1302,6 +1302,106 @@
                 "direct"
               ]
             },
+            "scans": {
+              "type": "object",
+              "properties": {
+                "pages": {
+                  "default": 1024,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4096
+                },
+                "coastal_cliff_04": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "yaw": {
+                      "default": 0,
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    },
+                    "scale": {
+                      "default": 1,
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "position"
+                  ],
+                  "additionalProperties": false
+                },
+                "coast_land_rocks_02": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "yaw": {
+                      "default": 0,
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    },
+                    "scale": {
+                      "default": 1,
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "position"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
             "occlusion": {
               "default": true,
               "type": "boolean"

@@ -317,6 +317,14 @@ export function gpuPages(
     readDemand,
     stats,
     capacity,
+    // The shadow and picking proxy uses only permanently pinned pages.
+    // This is the already validated upload source, never a GPU readback.
+    roots() {
+      return layout.roots.map((id) => {
+        const at = stream.addresses[id]
+        return (heap.array as Uint32Array).subarray(at, at + layout.pages[id].size / 4)
+      })
+    },
     async inspect() {
       const indirect = new Uint32Array(await renderer.getArrayBufferAsync(args))
       if (!indirect[1]) return { indirect, visible: new Uint32Array(0) }

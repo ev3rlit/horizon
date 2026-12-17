@@ -1,4 +1,5 @@
 import { Viewport } from '../host/viewport'
+import { romsdalenScans, surveyViews } from '../host/geology'
 import { catalog } from '../host/catalog'
 import { desktop, initialView, launch, readFile, shortcut, type SourceFile } from '../host/platform'
 import { metrics } from '../host/metrics'
@@ -132,6 +133,10 @@ class Player extends Viewport {
         const demo = JSON.parse(source)
         demo.render.rockPixelError ??= 1.4
         demo.render.virtualGeometry = { raster, debug: launch.has('clusters') }
+        if (launch.has('geology') && id === '08-romsdalen.json') {
+          demo.render.virtualGeometry.scans = romsdalenScans()
+          demo.bookmarks.push(...surveyViews)
+        }
         source = JSON.stringify(demo)
       }
       const view = startup ? initialView() : undefined

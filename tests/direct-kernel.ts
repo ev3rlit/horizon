@@ -148,3 +148,79 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
     await gpu.dispose()
   }
 }
+
+// Audit source face coverage on a real device. This intentionally admits
+// every page, separately from the budgeted camera-driven scene test.
+export async function verifyScans(canvas: HTMLCanvasElement) {
+  const { openDirectory } = await import('../src/three/virtual/stream')
+  const { rangeSource } = await import('../src/three/virtual/residency')
+  const gpu = new T.WebGPURenderer({ canvas })
+  await gpu.init()
+  if (gpu.coordinateSystem !== T.WebGPUCoordinateSystem) throw Error('A WebGPU device is required')
+  const report = []
+  try {
+    const scene = new T.Scene(),
+      camera = new T.PerspectiveCamera(46, 2, 0.01, 50)
+    gpu.setSize(768, 384, false)
+    camera.position.set(0.1, 0.35, 0.65)
+    camera.lookAt(0, 0, 0)
+    for (const id of ['coastal_cliff_04', 'coast_land_rocks_02']) {
+      const read = rangeSource('/assets/virtual/' + id + '.avg')
+      const layout = await openDirectory(read, new AbortController().signal)
+      const batch = gpuPages(
+        gpu,
+        layout,
+        read,
+        1,
+        layout.pages.length,
+        12,
+        new T.MeshNormalNodeMaterial({ side: T.DoubleSide }),
+        false,
+        () => {},
+      )
+      try {
+        await batch.stream.ready
+        scene.add(batch.mesh)
+        const sample = async () => {
+          batch.submit(
+            [{ matrix: new T.Matrix4(), diameter: 1, variant: 0 }],
+            camera.position,
+            new T.Vector3(),
+            1e7,
+          )
+          gpu.render(scene, camera)
+          return batch.readDemand()
+        }
+        const demand = await sample()
+        const coarse = batch.stats.triangles
+        batch.stream.request(demand)
+        await batch.stream.idle()
+        await sample()
+        const { indirect, visible } = await batch.inspect()
+        const ids = new Set<number>()
+        for (const p of layout.pages)
+          for (const [slot, child] of p.children.entries()) {
+            if (child === absent) ids.add(p.start + slot)
+          }
+        const leaves = ids.size
+        if (indirect[1] !== leaves || visible.length !== 4 * leaves) throw Error('Missing scan meshlets')
+        for (let i = 3; i < visible.length; i += 4) {
+          if (!ids.delete(visible[i])) throw Error('Duplicate or invalid leaf ' + visible[i])
+        }
+        if (
+          batch.stats.triangles !== layout.variants[0].faces ||
+          batch.stream.stats.failed ||
+          ids.size ||
+          batch.stream.stats.resident !== layout.pages.length - layout.roots.length
+        )
+          throw Error('Incomplete scan draw ' + id)
+        report.push({ id, leaves, coarse, ...batch.stats, ...batch.stream.stats })
+      } finally {
+        batch.dispose()
+      }
+    }
+    return report
+  } finally {
+    await gpu.dispose()
+  }
+}

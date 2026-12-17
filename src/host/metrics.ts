@@ -59,6 +59,20 @@ export function metrics(s: Viewport) {
               (debugView === 'color' && vg.raster !== 'standard' ? vg.drawn : '—'),
         ]
       : []),
+    ...(vg?.scans?.length
+      ? [
+          '실사 스캔 ' +
+            vg.scans.reduce((sum, v) => sum + v.triangles, 0).toLocaleString() +
+            ' / ' +
+            vg.scans.reduce((sum, v) => sum + v.faces, 0).toLocaleString() +
+            '면',
+          '스캔 페이지 ' +
+            vg.scans.reduce((sum, v) => sum + v.resident, 0) +
+            ' · 압축 버퍼 ' +
+            mib(vg.scans.reduce((sum, v) => sum + v.bytes, 0)) +
+            ' MiB',
+        ]
+      : []),
     ...s.gpuPasses
       .slice(0, 3)
       .map(

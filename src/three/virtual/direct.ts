@@ -75,6 +75,7 @@ export function directBatch(
     group,
     ready,
     capacity,
+    roots: () => gpu!.roots(),
     get stats() {
       if (!gpu) return
       const { stream, stats } = gpu

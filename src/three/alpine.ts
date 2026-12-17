@@ -36,6 +36,8 @@ import rockSurface from '../../assets/alpine/crag-patina.jpg?url'
 import eiger from '../../assets/alpine/jungfrau.jpg?url'
 import trollveggen from '../../assets/alpine/romsdalen.jpg?url'
 
+export type ScanMaps = { color: T.Texture; normal: T.Texture; arm: T.Texture }
+
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>
 
@@ -125,7 +127,7 @@ export function alpineSurface(
       .add(ledge.rg.mul(0.012)),
   )
   const warp = vec3(macro.r, ledge.r, fleck.r).sub(0.5)
-  function ground(boulder: boolean) {
+  function ground(boulder: boolean, source?: ScanMaps) {
     const survey =
       maps.survey && !boulder
         ? faceSurvey(maps.survey, p, normalWorld, dist, site.id === 'jungfrau')
@@ -138,8 +140,9 @@ export function alpineSurface(
       ? normalize(mix(normalWorld, survey.normal, front.mul(0.65).add(0.35)))
       : normalWorld
     const cup = survey?.cup.mul(front.mul(0.69).add(0.31)) ?? float(0)
-    const scan = boulder ? texture(maps.scan!, uv()) : undefined
-    const patina = boulder ? texture(maps.patina!, uv()) : undefined
+    const scan = boulder ? texture(source?.normal ?? maps.scan!, uv()) : undefined
+    const patina = boulder && !source ? texture(maps.patina!, uv()) : undefined
+    const arm = source ? texture(source.arm, uv()) : undefined
     const squared = n.mul(n),
       power = squared.mul(squared)
     const w = power.div(dot(power, vec3(1)).max(0.00001))
@@ -224,11 +227,11 @@ export function alpineSurface(
     // Moss grows separately in cracks and on rock caps. Bare soil retains
     // a neutral mineral colour, even when all grass proxies are disabled.
     const cragHabitat = boulder ? float(1) : smoothstep(0.43, 0.91, n.y).oneMinus().mul(0.74)
-    const skin = boulder ? sward.turf?.caps(p, n, growth) : undefined
+    const skin = boulder && !source ? sward.turf?.caps(p, n, growth) : undefined
     const turf = (skin?.mass ?? smoothstep(0.93, 1.18, growth))
       .mul(smoothstep(0.24, 1.09, bank))
       .mul(cover)
-      .mul(cragHabitat)
+      .mul(source ? 0.14 : cragHabitat)
     // Capillary darkening follows the actual face, including the vertical
     // sides of stones. Keep the saturated toe narrower than the gravel bar.
     const height = p.y.sub(level)
@@ -304,7 +307,11 @@ export function alpineSurface(
     const shingle = river
       ? vec3(1.25, 1.11, 0.95).mul(palette.rock).mul(saturated.mul(-0.57).add(1))
       : palette.rock.mul(0.87)
-    const bareRock = mix(rock, shingle, gravel.mul(0.74))
+    const bareRock = source
+      ? texture(source.color, uv())
+          .rgb.mul(vec3(1.14, 1.34, 1.62))
+          .mul(damp.mul(-0.43).add(1))
+      : mix(rock, shingle, gravel.mul(0.74))
     const floor = mix(bareRock, color('#514639').mul(damp.mul(-0.48).add(1)), humus.mul(0.74))
     const vegetationOrRock = mix(floor, vegetation, turf)
     const snowTint = mix(color('#a5bfd4'), color('#e5eef9'), smoothstep(-0.22, 0.3, snowShape))
@@ -312,14 +319,18 @@ export function alpineSurface(
     const broad = big.gradient.mul(0.96).add(ribs.gradient.mul(1.59))
     const micro = mix(mix(chips.gradient, pebbles.gradient, gravel), moss.gradient, turf)
     const rockGrad =
-      scan && fracture
-        ? scanGradient(n, scan.rg).add(micro.mul(0.72)).add(fracture.gradient.mul(0.83))
-        : broad.mul(turf.mul(-0.65).add(1)).add(micro.mul(1.84))
+      source && scan
+        ? scanGradient(n, scan.rg).add(micro.mul(0.15))
+        : scan && fracture
+          ? scanGradient(n, scan.rg).add(micro.mul(0.72)).add(fracture.gradient.mul(0.83))
+          : broad.mul(turf.mul(-0.65).add(1)).add(micro.mul(1.84))
     const grad = (skin ? mix(rockGrad, skin.gradient, turf) : rockGrad).mul(snow.mul(-0.65).add(1))
     const normal = normalize(n.add(grad.sub(n.mul(dot(n, grad)))))
-    const dirt = boulder
-      ? smoothstep(-0.24, 0.28, positionLocal.y).mul(0.56).add(0.44)
-      : (detail ? contacts.ao.max(detail.ao) : contacts.ao).mul(-0.67).add(1)
+    const dirt = arm
+      ? arm.r.mul(0.59).add(0.41)
+      : boulder
+        ? smoothstep(-0.24, 0.28, positionLocal.y).mul(0.56).add(0.44)
+        : (detail ? contacts.ao.max(detail.ao) : contacts.ao).mul(-0.67).add(1)
     const recess = skyAccess.mul(-0.73).add(1).clamp(0.49, 1.15)
     const occlusion = dirt.mul(recess).mul(cup.mul(-0.31).add(1))
     const ambient = sky
@@ -327,8 +338,8 @@ export function alpineSurface(
       .add(horizon.mul(n.y.mul(0.28).add(0.32)))
       .add(color('#393329').mul(n.y.oneMinus()))
     const sunlit = solar.mul(irradiance).mul(2.6)
-    const pigmentLinear = pigment.mul(tone.mul(tone)).mul(dirt.mul(0.39).add(0.61))
-    if (patina && world.render.passes?.rockBRDF) {
+    const pigmentLinear = pigment.mul(source ? 1 : tone.mul(tone)).mul(dirt.mul(0.39).add(0.61))
+    if ((arm || patina) && world.render.passes?.rockBRDF) {
       // The blue channel of the packed patina is scanned roughness. Keep
       // lichen and snow porous where the exposed mineral carries a wet film.
       const exposed = turf.oneMinus().mul(snow.oneMinus())
@@ -336,7 +347,7 @@ export function alpineSurface(
       // shader. Do not reflect the sun off a second water film below it.
       const inAir = river ? smoothstep(-0.035, 0.025, height) : float(1)
       const film = damp.pow2().mul(exposed).mul(inAir)
-      const dry = patina.b.mul(0.68).add(0.24).clamp(0.47, 0.94)
+      const dry = arm ? arm.g.clamp(0.25, 0.98) : patina!.b.mul(0.68).add(0.24).clamp(0.47, 0.94)
       const roughness = mix(float(0.89), mix(dry, dry.mul(0.3).add(0.075), film), exposed)
       const brdf = physicalSurface({
         normal,
@@ -386,11 +397,7 @@ export function alpineSurface(
       : sunlit.mul(gloss.mul(3.7)).add(horizon.mul(0.27))
     const sheen = river ? damp.pow2().mul(smoothstep(-0.04, 0.02, height)) : damp
     const wetLobe = sparkle.mul(fresnel).mul(sheen).mul(turf.mul(-0.88).add(1)).mul(snow.oneMinus())
-    const soil = pigment
-      .mul(tone.mul(tone))
-      .mul(lambert)
-      .mul(dirt.mul(0.39).add(0.61))
-      .add(wetLobe.mul(occlusion))
+    const soil = pigmentLinear.mul(lambert).add(wetLobe.mul(occlusion))
     const surface = boulder ? soil : sward.ground(soil, n, snow, occlusion)
     if (!river || world.render.passes?.waterRefraction) return surface
     return submerged(surface, height)

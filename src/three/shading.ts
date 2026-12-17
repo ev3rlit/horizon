@@ -8,7 +8,7 @@ import {
   type RiverSource,
 } from './river-optics'
 import { grassMaterial } from './grass-material'
-import { alpineSurface } from './alpine'
+import { alpineSurface, type ScanMaps } from './alpine'
 import { SubmissionShadow } from './contact'
 import { surveyPosition } from './survey-position'
 import { highlandWeather } from './weather'
@@ -233,7 +233,8 @@ export function shading(
     }
     return material('land', lighting(albedo, n, 0.042))
   }
-  function stone() {
+  function stone(scan?: ScanMaps) {
+    if (scan && mountain) return material('stone', atmospheric(mountain.ground(true, scan)))
     if (surfaceLayer) return material('stone', atmospheric(surfaceLayer.ground(true)))
     const grit = field(projected.mul(0.46))
     const chips = field(projected.mul(0.17)).r

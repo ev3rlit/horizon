@@ -104,9 +104,20 @@ export class ThreeRenderer implements Renderer {
   }
   get virtualGeometry() {
     const parts = this.activeGeometry
-    if (parts?.direct?.stats) return { ...parts.virtualStats, ...parts.direct.stats }
-    if (!parts?.pages) return
-    return { ...parts.pages.stats, ...parts.virtualStats, ...this.activeRaster?.stats }
+    if (!parts) return
+    const current = parts.direct?.stats
+      ? { ...parts.virtualStats, ...parts.direct.stats }
+      : parts.pages
+        ? { ...parts.pages.stats, ...parts.virtualStats, ...this.activeRaster?.stats }
+        : undefined
+    if (!current) return
+    const scans = parts.scans?.stats ?? []
+    for (const site of scans) {
+      current.failed += site.failed
+      current.pending += site.pending
+      current.missing += site.missing
+    }
+    return { ...current, scans }
   }
   get frameGraph() {
     return this.activePipeline?.inspect()
@@ -224,8 +235,8 @@ export class ThreeRenderer implements Renderer {
       if (parts) parts.full = full
       this.exporting = true
       stage.draw(frame)
-      if (parts?.direct) {
-        await parts.direct.idle()
+      if (parts?.direct || parts?.scans) {
+        await Promise.all([parts.direct?.idle(), parts.scans?.idle()])
         this.requireDevice()
         stage.draw(frame)
       }
@@ -404,6 +415,7 @@ export class ThreeRenderer implements Renderer {
       materials.ready,
       parts.pages?.ready,
       parts.direct?.ready,
+      parts.scans?.ready,
       raster.ready,
     ]).then(() => {})
     if (import.meta.hot && this.lastGood !== factory) {

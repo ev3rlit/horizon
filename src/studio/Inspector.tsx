@@ -23,6 +23,7 @@ import { timecode } from '../engine/shot'
 import { defaultMist, defaultCloudBase, defaultCurrent, defaultWaterExtinction } from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
+import { romsdalenScans } from '../host/geology'
 
 function Slider({
   name,
@@ -212,6 +213,25 @@ function Passes({ s }: { s: Studio }) {
                     <option value="direct">GPU DAG · 실험</option>
                   </select>
                 </label>
+                {w.terrain.elevation?.id === 'romsdalen' && (
+                  <label className="pass">
+                    실사 절벽과 강둑 · 283만 면
+                    <input
+                      type="checkbox"
+                      checked={!!w.render.virtualGeometry.scans}
+                      onChange={(event) => {
+                        const value = event.currentTarget.checked
+                        s.change((next) => {
+                          const vg = next.render.virtualGeometry!
+                          if (value) {
+                            vg.scans = romsdalenScans()
+                            vg.raster = 'direct'
+                          } else delete vg.scans
+                        })
+                      }}
+                    />
+                  </label>
+                )}
                 {w.render.virtualGeometry.raster !== 'standard' &&
                   ((s.renderer.device.reversedDepth && w.render.virtualGeometry.raster !== 'direct') ||
                   !s.renderer.device.compute ? (
