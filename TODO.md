@@ -175,7 +175,7 @@ world.render.virtualGeometry = {
 ### GPU 직접 경로 실측 · 2026-12-17
 
 - `npm test`의 [압축·상주 검사](tests/packed-geometry.test.ts)는 손상된 페이지, 요청 취소 후 늦게 도착한 데이터, 슬롯 재사용, 예산별 부모 우선 순서와 Electron의 로컬 범위 읽기를 검사한다. [GPU 대조 검사](tests/direct-kernel.ts)는 원본 15종을 최대 60개 배치하고 상세 예산 0·17·254장을 적용한다. 원점 이동과 빈 배치, 전체 세분화를 포함한 39개 경우에서 CPU와 GPU의 클러스터 ID·면 수·간접 명령 인자가 일치했다. 전체 세분화 표본은 257,964면이다.
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm run test:direct`로 [비교 이미지와 JSON](tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.029·0.006·0.028, p99는 2·1·0·1이다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm run test:direct`로 [비교 이미지와 JSON](tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.028·0.006·0.027, p99는 2·1·0·1이다.
 - 강둑 직접 경로는 163개 상세 페이지와 루트의 정점·인덱스 1,135,928바이트를 전송했다. 압축 슬롯은 3,158,060바이트, 직접 경로용 GPU 저장·간접 버퍼의 배열 크기 합계는 6,499,604바이트다. 아래 기존 경로의 361,131바이트에는 공유 정점이 빠져 있다. 전송량과 장면 전체 메모리를 구분해서 본다.
 
 ### 고밀도 실사 스캔 · G19
@@ -217,20 +217,21 @@ world.render.virtualGeometry = {
 ### 다섯 기능의 통합 검사
 
 - `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본 모두 8비트 RGB 평균 절대 차이는 0.001 미만, p99는 0이었다.
+- `NATIVE_GPU=1 WIDTH=3840 HEIGHT=1600 CELLS=832 VIEWS=run,lip,outcrop,peaks,cross,valley OUT=artifacts/next/gallery npm run test:geology -- --terrain --micro --flow --capture`로 [여섯 시점](README.md#다섯-기능을-함께-켠-롬스달렌)을 저장한다. 6장 모두 PNG와 렌더 완료 화면의 8비트 RGB 평균 절대 차이는 0.0001 미만, p99는 0이었다. README에는 해당 PNG를 JPEG 4:4:4로 변환해 넣었다. 화질 대조에는 변환 전 PNG를 사용했다.
 - `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm run test:geology -- --terrain --micro --flow --cycles`로 네 시점을 6회 순환한다. 초기 준비 뒤 같은 시점의 유니폼 버퍼 수는 328, 325, 328, 325개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](tests/geology-player.mjs)를 확인한다.
 
 ### 다섯 기능과 강물의 재생 성능
 
-- `NATIVE_GPU=1 npm run bench:cinematic -- --route --playback`으로 롬스달렌을 검사한다. Apple M1 Max, Chromium 156, WebGPU 역방향 깊이, 4× MSAA, 내부 1920×800, 지형 832셀, 강물 흐름 포함이다. [측정 코드](tests/cinematic-walk.mjs)는 프레임별 GPU 완료 대기, 별도 타임스탬프 질의와 실시간 재생을 나눠 기록한다. 측정 중에는 화면을 저장하지 않는다.
+- `NATIVE_GPU=1 npm run bench:cinematic -- --route --audit --playback`으로 롬스달렌을 검사한다. Apple M1 Max, Chromium 156, WebGPU 역방향 깊이, 4× MSAA, 내부 1920×800, 지형 832셀, 강물 흐름 포함이다. [측정 코드](tests/cinematic-walk.mjs)는 프레임별 GPU 완료 대기, 별도 타임스탬프 질의와 실시간 재생을 나눠 기록한다. 측정 중에는 화면을 저장하지 않는다.
 
 | 측정 구간 | 표본 수 | 중앙값 | p95 | 최댓값 |
 | --- | ---: | ---: | ---: | ---: |
-| 0–720프레임의 CPU 제출 | 721 | 4.5ms | 7.3ms | 11.2ms |
-| 같은 구간, GPU 완료 대기 포함 | 721 | 32.3ms | 36.1ms | 105.8ms |
-| 30프레임마다 별도로 측정한 GPU 패스 구간 | 25 | 36.70ms | 42.80ms | 68.03ms |
-| 30초 실제 재생의 프레임 간격 | 1,038 | 30.1ms | 32.6ms | 61.9ms |
+| 0–720프레임의 CPU 제출 | 721 | 4.5ms | 7.2ms | 10.8ms |
+| 같은 구간, GPU 완료 대기 포함 | 721 | 32.4ms | 36.1ms | 51.0ms |
+| 30프레임마다 별도로 측정한 GPU 패스 구간 | 25 | 36.63ms | 41.42ms | 55.18ms |
+| 30초 실제 재생의 프레임 간격 | 1,038 | 30.3ms | 32.3ms | 63.5ms |
 
-- 실제 재생은 평균 34.58fps였다. 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
+- 경사진 강바닥의 굴절을 보정한 뒤 평균 34.57fps로 재생됐다. [보정 전](https://github.com/ev3rlit/horizon/tree/aded64f97cf053c5a455a0c1189239b15cad7c8a)은 평균 34.58fps였고, 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
 - `REPEAT=2 NATIVE_GPU=1 npm run bench:cinematic -- --route --audit`는 [전송과 셰이더 생성 검사](tests/geometry-audit.mjs)를 덧붙인다. 지형은 페이지가 교체되거나 그릴 면이 바뀔 때만 해당 버퍼를 갱신한다. 미세 변위는 모든 바위에서 동일한 위치·법선 속성과 셰이더를 사용한다. 370–405프레임을 예열한 뒤 실제 `GPUQueue.writeBuffer` 호출량은 프레임당 평균 2.15MB였고 미세 변위 셰이더 재생성은 0회였다. 이 수치에 텍스처 전송과 GPU 내부 읽기·쓰기는 포함되지 않는다.
 
 ### 롬스달렌 실측
@@ -335,6 +336,12 @@ world.render.virtualGeometry = {
 - [ ] W14 · P7 · **Sediment Transport** — 부유물 농도를 유속으로 이동시키고 바닥의 침식·퇴적량과 대조한다.
 - [ ] W15 · P7 · **Ripple Simulation** — 물체·발걸음의 충격 위치에서 퍼지는 파문의 속도와 감쇠를 재현한다.
 - [ ] W16 · P7 · **Waterfall & Spray** — 낙차의 물줄기·착수 포말·비말이 연결되고 바람과 중력에 반응하도록 한다.
+
+### 경사진 강바닥의 굴절 · W04
+
+- [수면 셰이더](src/three/river-optics.ts)는 원래 시선과 굴절 방향의 예상 지점에서 깊이를 읽는다. 예상 지점의 주변 네 표본을 투영 공간에서 보간하고, 깊이 차에 원근을 반영해 할선법으로 교차 위치를 한 번 보정한다. 굴절색과 RGB 감쇠에 같은 경로를 쓴다. 물 위 물체가 걸리거나 교차점이 화면 밖에 있으면 원래 위치의 색을 사용한다. 한 겹의 깊이 버퍼로 가려진 뒷면까지 복원할 수는 없다.
+- `NATIVE_GPU=1 npm run test:river`에서 [257×257 수조](tests/river-probe.mjs)의 바닥 색에 투영 좌표를 기록하고 [스넬의 법칙과 광선·평면 교차](tests/river.mjs)로 별도 계산한 좌표와 대조한다. 수심 1m 지점을 중심으로 바닥 기울기 −0.65, −0.30, 0, 0.15, 0.32와 카메라 높이·수평 거리 (2m, 2m), (1.5m, 4m)를 조합했다. M1 Max에서 WebGPU·WebGL 2의 일반·역방향 깊이 총 40회 중 최대 오차는 위치 0.275픽셀 미만, 광로 길이 2.23cm 미만이었다. 같은 WebGPU 역방향 깊이 10개 조건에서 [기존 계산](https://github.com/ev3rlit/horizon/blob/aded64f97cf053c5a455a0c1189239b15cad7c8a/src/three/river-optics.ts)의 최대 위치 오차는 28.26픽셀이었다.
+- 수면 위 50cm의 물체는 굴절색에 들어오지 않았고 19cm 아래로 옮긴 물체의 파랑 채널은 원래 값 8이었다. 이 검사는 불투명 물체에 한정한다. 물결에 따른 수면 높이 변화는 W08에 남아 있다.
 
 ### 수심과 바위에 따른 흐름 · W06, W09
 

@@ -20,7 +20,7 @@ function checkVelocity(v) {
 }
 
 // Check the shader against an independent ray/plane intersection in metres.
-function checkOptics({ bed, blocked, dry, stone, edge, bank }) {
+function checkOptics({ bed, blocked, dry, stone, submerged, ramps, edge, bank }) {
   assert.equal(bank.tested, 257 * 257 * 17 * 2)
   assert.ok(bank.dry > 500000 && bank.deep > 500000)
   assert.equal(bank.dryLeaks, 0)
@@ -50,6 +50,26 @@ function checkOptics({ bed, blocked, dry, stone, edge, bank }) {
   close(bed.light[1], uvY, 1 / 257)
   assert.equal(blocked.optics[2], 0)
   assert.deepEqual(blocked.light.slice(0, 3), [0.5, 0.5, 0.25])
+  assert.equal(submerged.optics[2], 1)
+  assert.deepEqual(submerged.light.slice(0, 3), [0, 0, 8])
+  close(submerged.optics[1], 0.19 / Math.cos(refracted), 0.014)
+  // Intersect a straight refracted ray with the sloping plane, then
+  // project its endpoint independently of the shader's depth samples.
+  assert.equal(ramps.length, 10)
+  for (const { height, range, grade, light, optics } of ramps) {
+    const angle = Math.atan2(range, height)
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    const q = Math.asin(s / n)
+    const depth = 1 / (1 - grade * Math.tan(q))
+    const dz = depth * Math.tan(q)
+    const distance = Math.hypot(range, height) + depth * c + dz * s
+    const y = 0.5 + (depth * s - dz * c) / (2 * distance * Math.tan(Math.PI / 6))
+    close(light[0], 0.5, 0.001)
+    close(light[1], y, 0.5 / 257)
+    close(optics[1], depth / Math.cos(q), 0.04)
+    assert.ok(optics[2] > 0.99)
+  }
   const rs = Math.sin(theta - refracted) / Math.sin(theta + refracted)
   const rp = Math.tan(theta - refracted) / Math.tan(theta + refracted)
   close(bed.optics[3], (rs ** 2 + rp ** 2) / 2, 0.0001)

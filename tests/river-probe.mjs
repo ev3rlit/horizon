@@ -50,7 +50,7 @@ export async function probeWater(forceWebGL, reversedDepthBuffer) {
     parent.add(mesh)
     return mesh
   }
-  plane(scene, 60, 60, -1, 0, vec4(screenUV, 0.25, 1))
+  const bottom = plane(scene, 60, 60, -1, -2, vec4(screenUV, 0.25, 1))
   // This bright slab can block either the projected sample or the original
   // ray. A contribution from it turns the blue channel from 0.25 to 8.
   const slab = plane(scene, 2, 0.13, 0.5, -1.31, vec4(0, 0, 8, 1))
@@ -89,6 +89,24 @@ export async function probeWater(forceWebGL, reversedDepthBuffer) {
     const dry = await sample()
     slab.position.set(0, -0.19, -2.19)
     const stone = await sample()
+    // Shift the slab under the refracted ray, keeping it submerged.
+    slab.position.z = -2.15
+    const submerged = await sample()
+    // Pivot the floor about the point 1 m below the centre water ray.
+    // Encoding screen UV in its color lets us check the hit independently.
+    slab.visible = false
+    const ramps = []
+    for (const [height, range] of [
+      [2, 2],
+      [1.5, 4],
+    ]) {
+      camera.position.set(0, height, range - 2)
+      camera.lookAt(0, 0, -2)
+      for (const grade of [-0.65, -0.3, 0, 0.15, 0.32]) {
+        bottom.rotation.x = -Math.PI / 2 - Math.atan(grade)
+        ramps.push({ height, range, grade, ...(await sample()) })
+      }
+    }
     const bank = await bankProbe(gpu, source)
     const velocity = !reversedDepthBuffer ? await probeVelocity(gpu) : undefined
     return {
@@ -99,6 +117,8 @@ export async function probeWater(forceWebGL, reversedDepthBuffer) {
       blocked,
       dry,
       stone,
+      submerged,
+      ramps,
       bank,
       velocity,
     }

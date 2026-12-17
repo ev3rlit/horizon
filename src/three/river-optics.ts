@@ -130,32 +130,63 @@ export function riverOptics(
   const depth = scene.sub(z).mul(eyeHeight).div(z).clamp(0, 32).min(bedDepth)
   const direction = refract(ray, normal, 1 / ior)
   const down = direction.y.negate().max(0.1)
-  const travel = depth.div(down)
   const viewDirection = cameraViewMatrix.mul(vec4(direction, 0)).xyz
-  const point = positionView.add(viewDirection.mul(travel))
-  const clip = cameraProjectionMatrix.mul(vec4(point, 1))
-  const uv = clip.xy.div(clip.w.max(0.0001)).mul(vec2(0.5, -0.5)).add(0.5)
+  const start = cameraProjectionMatrix.mul(vec4(positionView, 1))
+  const delta = cameraProjectionMatrix.mul(vec4(viewDirection.div(down), 0))
+  function project(d: Scalar) {
+    const clip = start.add(delta.mul(d))
+    const w = clip.w.max(0.0001)
+    const uv = clip.xy.div(w).mul(vec2(0.5, -0.5)).add(0.5)
+    return { w, uv }
+  }
+  function footprint(uv: T.Node<'vec2'>) {
+    const p = uv.mul(screenSize).sub(0.5)
+    const base = p.floor()
+    const f = p.fract()
+    const tap = (x: number, y: number) =>
+      raw(ivec2(base.add(vec2(x, y)).clamp(vec2(0), screenSize.sub(1))))
+    const a = tap(0, 0),
+      b = tap(1, 0),
+      c = tap(0, 1),
+      d = tap(1, 1)
+    // Interpolate in projected depth. The closest tap vetoes dry objects
+    // independently, including a silhouette touching only one MSAA sample.
+    return {
+      center: linear(mix(mix(a, b, f.x), mix(c, d, f.x), f.y)),
+      nearest: linear(closest(closest(a, b), closest(c, d))),
+    }
+  }
+  // A hardware depth field is affine in screen coordinates on one plane.
+  // Multiplying its inverse-view-depth error by clip W makes the residual
+  // affine in vertical travel too. A secant through two projected samples
+  // then intersects an inclined bed in a single correction.
+  const trial = project(depth)
+  const probe = footprint(trial.uv)
+  const initial = scene.sub(z).div(scene).max(0)
+  const residual = probe.center.sub(trial.w).div(probe.center)
+  const ratio = initial.div(initial.sub(residual).max(0.000001)).clamp(0.35, 2.25)
+  const trialEdge = min(trial.uv, trial.uv.oneMinus()).mul(screenSize)
+  const submerged = probe.nearest.mul(eyeHeight.add(depth)).greaterThan(eyeHeight.mul(trial.w))
+  const corrected = depth.mul(ratio).min(32)
+  const { w, uv } = project(corrected)
   const edge = min(uv, uv.oneMinus()).mul(screenSize)
-  const inside = smoothstep(0.5, 4, min(edge.x, edge.y))
+  const offset = screenUV.sub(uv).mul(screenSize).length()
+  const inside = smoothstep(0.5, offset.mul(0.45).clamp(4, 42), min(edge.x, edge.y))
 
   // Validate all four texels used by the bilinear color tap. Test against
   // the surface on the *new* ray, not the depth of the original pixel.
-  const base = uv.mul(screenSize).sub(0.5).floor()
-  const tap = (x: number, y: number) =>
-    raw(ivec2(base.add(vec2(x, y)).clamp(vec2(0), screenSize.sub(1))))
-  const nearest = linear(closest(closest(tap(0, 0), tap(1, 0)), closest(tap(0, 1), tap(1, 1))))
-  const hit = eyeHeight
-    .add(depth)
-    .mul(nearest.div(clip.w.max(0.0001)))
-    .sub(eyeHeight)
+  const { nearest } = footprint(uv)
+  const hit = eyeHeight.add(corrected).mul(nearest.div(w)).sub(eyeHeight)
   // A discontinuity or an off-screen hit fades to undistorted transmission.
   // Do not lerp UVs across a foreground object.
-  const error = hit.sub(depth).abs().div(depth.add(0.05))
+  const error = hit.sub(corrected).abs().div(corrected.add(0.05))
   const confidence = inside
+    .mul(smoothstep(0.5, 4, min(trialEdge.x, trialEdge.y)))
+    .mul(submerged.select(1, 0))
     .mul(smoothstep(0.002, 0.025, hit))
-    .mul(smoothstep(0.25, 0.92, error).oneMinus())
+    .mul(smoothstep(0.1, 0.5, error).oneMinus())
   const color = source.target.texture
   const transmitted = mix(texture(color, screenUV).rgb, texture(color, uv.clamp()).rgb, confidence)
-  const path = mix(depth, hit, confidence).div(down)
+  const path = mix(depth, corrected, confidence).div(down)
   return { depth, path, transmitted, confidence }
 }

@@ -24,7 +24,13 @@
 
 `npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](src/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
 
-**다섯 기능을 한 장면에서 보려면** `npm run build` 후 `npm run play:cinematic -- --bookmark=outcrop --paused --gate`를 실행하세요. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](TODO.md#다섯-기능의-통합-검사)을 참고하세요.
+#### 다섯 기능을 함께 켠 롬스달렌
+
+![여울의 바위와 수면에 반사된 햇빛, 멀리 보이는 설산](docs/stills/cinematic-run.jpg)
+
+`npm run build` 후 `npm run play:cinematic -- --bookmark=run --paused --gate`로 위 장면을 엽니다. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](TODO.md#다섯-기능의-통합-검사)을 참고하세요.
+
+**엔진에서 촬영한 3840×1600 화면**　[여울](docs/stills/cinematic-run.jpg) · [강둑](docs/stills/cinematic-lip.jpg) · [젖은 바위](docs/stills/cinematic-outcrop.jpg) · [두 바위 사이](docs/stills/cinematic-cross.jpg) · [역광](docs/stills/cinematic-peaks.jpg) · [협곡 전경](docs/stills/cinematic-valley.jpg)
 
 `--bookmark=lip`은 수면 45cm 위에서 본 강둑입니다. `run`은 여울, `cross`는 두 바위 사이, `peaks`는 역광 전경입니다. **Space**를 누르면 바위 주변에서 흐름이 갈라지고 하류에 물결이 생깁니다. `play:cinematic`에 포함한 이 효과만 켜려면 `npm run play:romsdalen -- --river-flow --bookmark=stones --gate`를 사용하세요. [물길 계산과 한계](TODO.md#수심과-바위에-따른-흐름--w06-w09)와 [30초 재생 측정](TODO.md#다섯-기능과-강물의-재생-성능)을 확인할 수 있습니다.
 
