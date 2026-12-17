@@ -143,6 +143,15 @@
     "pages": 12,
     "sha256": "6ea7bf4a0b4f9d4e7b4e4d0505e9c1cc27109596230b6866979dfe173b82d57f"
   },
+  "PrefixSums-1993.pdf": {
+    "title": "Prefix Sums and Their Applications",
+    "credit": "Guy E. Blelloch · Synthesis of Parallel Algorithms 1993, 1장",
+    "todo": "G04, G05, G17",
+    "experiment": "PDF 12–13쪽의 순서 보존 분할을 참고해 인스턴스, 페이지, 메시릿의 순서를 CPU 기준 목록과 대조한다. 작업 그룹의 끝과 마지막 부분 그룹을 따로 검사한다.",
+    "url": "https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf",
+    "pages": 26,
+    "sha256": "ac142af7295923bb017a95a1b0a08a6bf2cdfeaf071aeb66a3d2c8f69ca7901a"
+  },
   "FluidNotes-2007.pdf": {
     "title": "Fluid Simulation",
     "credit": "Robert Bridson, Matthias Müller-Fischer · SIGGRAPH 2007 강의",

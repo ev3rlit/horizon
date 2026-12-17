@@ -170,14 +170,16 @@ world.render.virtualGeometry = {
 - **선택과 스트리밍**　[TypeScript 런타임](src/three/virtual/runtime.ts)이 본 카메라와 수면 반사의 시야를 합치고 작은 바위는 기존 저해상도 메시 두 단계를 쓴다. [선택기](src/three/virtual/selection.ts)는 누적 오차·크기·초점거리와 경계 구까지의 거리로 세분화를 결정한다. [캐시](src/three/virtual/residency.ts)는 루트 15장을 고정하고 상세 페이지만 예산에 넣는다. 선형 이동을 네 번의 제출만큼, 최대 3 m까지 예측한다. 현재 요청이 예측 요청보다 우선한다. 2 m를 넘는 이동에서는 예측을 중단한다. 불필요한 읽기는 취소하고 손상·미도착 시 부모를 유지한다. 웹은 HTTP Range를 사용한다. 서버가 전체 파일을 주면 재사용하며 Electron은 로컬 번들을 한 번 읽는다. 정지 화면 내보내기는 전체 페이지를 확보한 뒤 일반 경로를 쓴다.
 - **래스터**　[연결 코드](src/three/virtual/raster.ts)에서 Three.js r187의 [MeshletDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/MeshletDrawingPipeline.js)과 [VisibilityBufferDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.js)을 선택한다. WebGPU 표준 깊이에서 TSL로 생성한 WGSL이 메시릿 컬링, Hi-Z, 간접 그리기를 수행한다. 혼합 경로는 `maxRasterSize=2`로 컴퓨트 래스터와 가시성 버퍼를 쓴다. 역방향 깊이와 WebGL 2에서는 동일한 DAG를 일반 경로로 그린다. 그림자는 기존 고정 메시를 유지한다.
 - **GPU 직접 경로**　`npm run play:direct -- --bookmark=stones --gate` 또는 `raster: 'direct'`를 쓴다. [GPU 코드](src/three/virtual/gpu.ts)가 의존 순서대로 페이지 교체를 판정하고 부모가 모두 준비된 면만 교체한다. GPU가 실제 선택한 클러스터의 로컬 인덱스, 최대 정점 수와 인스턴스 수로 `drawIndirect`를 실행한다. 시야와 반사 범위에 들어오는 바위 인스턴스의 선별은 CPU가 담당한다. 프레임 제출 후 비동기로 받는 값은 다음 요청의 우선순위와 통계다. WebGPU의 두 깊이 규약을 지원하며 WebGL 2에서는 기존 CPU 선택기를 쓴다. 이 경로에서 Hi-Z는 아직 쓰지 않는다.
+- **그리기 순서**　인스턴스 → 디렉터리의 페이지 → 페이지 안의 메시릿 순서를 유지한다. 128개씩 처리하며 페이지마다 16비트 표시 마스크와 16비트 시작 위치를 한 단어에 저장한다. 작업 그룹 안에서는 두 배열을 번갈아 쓰며 일곱 번의 병렬 누적합으로 위치를 구한다. 마지막 그룹의 빈 칸도 0으로 참여한다. GPU에서 그룹별 합계를 누적한 뒤 각 페이지가 자기 구간에 명령을 기록한다. CPU 동기화는 없다. 이 순서는 같은 입력과 상주 페이지에 대한 보장이다. 모든 GPU와 세션에서 똑같은 픽셀을 보장하지는 않는다.
 - **압축과 상주 한도**　[AVG2](src/three/virtual/packed.ts)는 위치·팔면체 법선·UV를 정점당 16바이트, 로컬 인덱스 3개를 면당 4바이트에 저장한다. [페이지 캐시](src/three/virtual/stream.ts)는 최대 256 KiB씩 인접 요청을 모은다. 체크섬과 인덱스를 확인한 바이트를 GPU 저장 버퍼에 복사하고 정점 셰이더에서 해제한다. 고정 루트와 `pages`개 상세 슬롯, GPU에 올릴 동일 크기의 호스트 버퍼를 쓴다. 별도 저해상도 프록시와 그림자, 기존 라이브러리의 메모리는 이 한도에 포함하지 않는다. 손상된 상세 페이지의 의존 계열은 세분화에서 제외한다.
 - **재빌드**　`npm run build:direct -- --check`는 [고정한 원본](assets/virtual/sources.json)을 SHA-256으로 검증하고 스캔과 바위의 AVG 파일을 다시 만들어 바이트 단위로 대조한다. 원본이 없을 때만 내려받아 `SCAN_CACHE` 또는 `artifacts/next/source`에 둔다. 텍스처 변환을 포함한 재생성은 FFmpeg를 설치한 뒤 `npm run build:direct`를 사용한다. 일반 빌드는 저장소의 변환 결과를 사용하므로 원본 다운로드가 필요 없다.
 
 ### GPU 직접 경로 실측 · 2026-12-17
 
-- `npm test`의 [압축·상주 검사](tests/packed-geometry.test.ts)는 손상된 페이지, 요청 취소 후 늦게 도착한 데이터, 슬롯 재사용, 예산별 부모 우선 순서와 Electron의 로컬 범위 읽기를 검사한다. [GPU 대조 검사](tests/direct-kernel.ts)는 원본 15종을 최대 60개 배치하고 상세 예산 0·17·254장을 적용한다. 원점 이동과 빈 배치, 전체 세분화를 포함한 39개 경우에서 CPU와 GPU의 클러스터 ID·면 수·간접 명령 인자가 일치했다. 전체 세분화 표본은 257,964면이다.
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm run test:direct`로 [비교 이미지와 JSON](tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.028·0.006·0.027, p99는 2·1·0·1이다.
-- 강둑 직접 경로는 163개 상세 페이지와 루트의 정점·인덱스 1,135,928바이트를 전송했다. 압축 슬롯은 3,158,060바이트, 직접 경로용 GPU 저장·간접 버퍼의 배열 크기 합계는 6,499,604바이트다. 아래 기존 경로의 361,131바이트에는 공유 정점이 빠져 있다. 전송량과 장면 전체 메모리를 구분해서 본다.
+- `npm test`의 [압축·상주 검사](tests/packed-geometry.test.ts)는 손상된 페이지, 요청 취소 후 늦게 도착한 데이터, 슬롯 재사용, 예산별 부모 우선 순서와 Electron의 로컬 범위 읽기를 검사한다. [GPU 대조 검사](tests/direct-kernel.ts)는 원본 15종을 최대 1,024개 배치하고 상세 예산 0·17·254장을 적용한다. 원점 이동과 빈 배치, 128칸 작업 그룹의 경계 전후(63·64·65개 인스턴스), 전체 세분화를 포함한 51개 경우에서 CPU와 GPU의 클러스터 ID·순서·면 수·간접 명령 인자가 일치했다. 간접 그리기 45회, 동일 조건 반복 15쌍을 확인했다. 254장 예산에서 60개는 257,964면, 1,024개는 69,632클러스터와 4,402,583면이었다. 이 수치는 인스턴스 부하 시험용으로 실사 스캔 원본의 면 수와 별개다.
+- [이전 코드](https://github.com/ev3rlit/horizon/blob/a7f4651c31d46e1ebfc1756a5775ae4536d70513/src/three/virtual/gpu.ts)에서 원자적 증가로 인덱스를 발급했을 때 60개 바위의 4,080개 메시릿 중 최대 3,923개가 두 번째 제출에서 다른 순번으로 그려졌다. 누적합 적용 후에는 반복한 모든 간접 명령과 가시 목록의 32비트 단어가 일치했다. 대형 스캔 두 개도 전체 상세도에서 44,206개 메시릿을 정렬 없이 디렉터리 순서와 대조한다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm run test:direct`로 [비교 이미지와 JSON](tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.028·0.006·0.063, p99는 2·1·0·2였다. 두 번의 별도 실행에서 지정 프레임의 일반 경로는 평균 0.036만큼 달랐고 직접 경로의 이미지는 일치했다.
+- 강둑 직접 경로는 163개 상세 페이지와 루트의 정점·인덱스 1,135,928바이트를 전송했다. 압축 슬롯은 3,158,060바이트, 직접 경로용 GPU 저장·간접 버퍼의 배열 크기 합계는 순서 계산용 107,328바이트를 포함해 6,606,932바이트다. 아래 기존 경로의 361,131바이트에는 공유 정점이 빠져 있다. 전송량과 장면 전체 메모리를 구분해서 본다.
 
 ### 고밀도 실사 스캔 · G19
 
@@ -217,9 +219,9 @@ world.render.virtualGeometry = {
 
 ### 다섯 기능의 통합 검사
 
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본 모두 8비트 RGB 평균 절대 차이는 0.001 미만, p99는 0이었다.
-- `NATIVE_GPU=1 WIDTH=3840 HEIGHT=1600 CELLS=832 VIEWS=run,lip,outcrop,peaks,cross,valley OUT=artifacts/next/gallery npm run test:geology -- --terrain --micro --flow --capture`로 [여섯 시점](README.md#다섯-기능을-함께-켠-롬스달렌)을 저장한다. 6장 모두 PNG와 렌더 완료 화면의 8비트 RGB 평균 절대 차이는 0.0001 미만, p99는 0이었다. README에는 해당 PNG를 JPEG 4:4:4로 변환해 넣었다. 화질 대조에는 변환 전 PNG를 사용했다.
-- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm run test:geology -- --terrain --micro --flow --cycles`로 네 시점을 6회 순환한다. 초기 준비 뒤 같은 시점의 유니폼 버퍼 수는 328, 325, 328, 325개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](tests/geology-player.mjs)를 확인한다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본의 모든 RGB 채널이 일치했다. 새 브라우저로 다시 실행했을 때도 저장 시점과 렌더 완료 시점이 일치했다. 두 실행 사이에는 `lip`에서 11픽셀, `run`에서 34픽셀이 달랐다. 채널별 평균 절대 차이는 각각 0.000022와 0.000058이었다.
+- `NATIVE_GPU=1 WIDTH=3840 HEIGHT=1600 CELLS=832 VIEWS=run,lip,outcrop,peaks,cross,valley OUT=artifacts/next/gallery npm run test:geology -- --terrain --micro --flow --capture`로 [여섯 시점](README.md#다섯-기능을-함께-켠-롬스달렌)을 저장한다. 6장 모두 PNG와 렌더 완료 화면의 8비트 RGB가 픽셀 단위로 일치했다. README에는 해당 PNG를 JPEG 4:4:4로 변환해 넣었다. 화질 대조에는 변환 전 PNG를 사용했다.
+- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm run test:geology -- --terrain --micro --flow --capture --cycles`로 네 시점을 6회 순환했다. 24장 모두 저장과 렌더 완료 시점의 RGB가 일치했다. 첫 순환 뒤 같은 시점의 유니폼 버퍼 수는 334, 331, 334, 331개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](tests/geology-player.mjs)를 확인한다.
 
 ### 다섯 기능과 강물의 재생 성능
 
@@ -227,12 +229,12 @@ world.render.virtualGeometry = {
 
 | 측정 구간 | 표본 수 | 중앙값 | p95 | 최댓값 |
 | --- | ---: | ---: | ---: | ---: |
-| 0–720프레임의 CPU 제출 | 721 | 4.5ms | 7.4ms | 11.4ms |
-| 같은 구간, GPU 완료 대기 포함 | 721 | 31.7ms | 36.3ms | 40.8ms |
-| 30프레임마다 별도로 측정한 GPU 패스 구간 | 25 | 35.91ms | 41.75ms | 55.90ms |
-| 30초 실제 재생의 프레임 간격 | 1,050 | 29.6ms | 31.6ms | 36.2ms |
+| 0–720프레임의 CPU 제출 | 721 | 4.5ms | 7.2ms | 10.9ms |
+| 같은 구간, GPU 완료 대기 포함 | 721 | 31.9ms | 36.0ms | 41.7ms |
+| 30프레임마다 별도로 측정한 GPU 패스 구간 | 25 | 36.04ms | 40.11ms | 52.30ms |
+| 30초 실제 재생의 프레임 간격 | 1,050 | 29.9ms | 31.9ms | 33.7ms |
 
-- 경사진 강바닥의 굴절과 그림자 미분을 보정한 뒤 평균 34.98fps로 재생됐다. [보정 전](https://github.com/ev3rlit/horizon/tree/aded64f97cf053c5a455a0c1189239b15cad7c8a)은 평균 34.58fps였고, 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
+- 그리기 순서를 고정한 뒤 평균 35.00fps로 재생됐다. 직전 실행은 평균 34.98fps였다. 각 한 차례 측정한 값이므로 두 실행의 차이로 속도 개선을 판단하지 않는다. [경사면 굴절 보정 전](https://github.com/ev3rlit/horizon/tree/aded64f97cf053c5a455a0c1189239b15cad7c8a)은 평균 34.58fps였고, 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
 - `REPEAT=2 NATIVE_GPU=1 npm run bench:cinematic -- --route --audit`는 [전송과 셰이더 생성 검사](tests/geometry-audit.mjs)를 덧붙인다. 지형은 페이지가 교체되거나 그릴 면이 바뀔 때만 해당 버퍼를 갱신한다. 미세 변위는 모든 바위에서 동일한 위치·법선 속성과 셰이더를 사용한다. 370–405프레임을 예열한 뒤 실제 `GPUQueue.writeBuffer` 호출량은 프레임당 평균 2.15MB였고 미세 변위 셰이더 재생성은 0회였다. 이 수치에 텍스처 전송과 GPU 내부 읽기·쓰기는 포함되지 않는다.
 
 ### 롬스달렌 실측
@@ -454,22 +456,23 @@ world.render.virtualGeometry = {
 
 ## 구현에 참고할 원자료
 
-기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 17건 652쪽을 더해 총 37건 1,010쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 18건 678쪽을 더해 총 38건 1,036쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
 
 ### 가상화 지오메트리와 하천 원문 및 검증 과제
 
-논문 12편과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
+논문 12편, 전문서 한 장과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
 
 | 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
 | --- | --- | --- |
-| G01, G03, G09, G11–G16 | Brian Karis, Rune Stubbe, Graham Wihlidal · SIGGRAPH 2021 강의 · [Nanite: A Deep Dive](https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf) | 46–50쪽의 병합·재분할, 62–68쪽의 투영 오차, 122–129쪽의 스트리밍을 기준으로 부모 교체와 미도착 페이지 처리를 검증한다. |
+| G01, G03, G09, G11–G18 | Brian Karis, Rune Stubbe, Graham Wihlidal · SIGGRAPH 2021 강의 · [Nanite: A Deep Dive](https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf) | 46–50쪽의 병합·재분할, 62–68쪽의 투영 오차, 122–129쪽의 스트리밍을 기준으로 부모 교체와 미도착 페이지 처리를 검증한다. |
 | G01, G11–G14 | Brian Karis · HPG 2022 기조 발표 · [Journey to Nanite](https://www.highperformancegraphics.org/slides22/Journey_to_Nanite.pdf) | 장면 복잡도를 높이면서 CPU 선택과 GPU 래스터의 비용을 분리하고 병목이 이동하는 구간을 찾는다. |
 | G10–G12 | Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · IEEE Visualization 2005 · [Batched Multi Triangulation](https://vcgdata.isti.cnr.it/Publications/2005/CGGMPS05/BatchedMT_Vis05.pdf) | 다수의 부모가 다른 페이지에 나뉘었을 때 모든 의존성이 충족된 묶음만 교체하고 양쪽의 경계 모서리를 대조한다. |
 | G02, G04 | Jensen, Frisvad, Bærentzen · JCGT 2023 · [Performance Comparison of Meshlet Generation Strategies](https://jcgt.org/published/0012/02/01/paper.pdf) | 정점 재사용률, 클러스터 반경, 컬링 뒤 삼각형 수로 분할 전략을 비교한다. |
 | G04–G06 | Ulrich Haar, Sebastian Aaltonen · SIGGRAPH 2015 강의 · [GPU-Driven Rendering Pipelines](https://advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf) | GPU가 압축한 가시 목록과 CPU 판정 결과를 비교하고 빈 목록과 최대 용량의 간접 그리기를 시험한다. |
+| G04, G05, G17 | Guy E. Blelloch · Synthesis of Parallel Algorithms 1993, 1장 · [Prefix Sums and Their Applications](https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf) | PDF 12–13쪽의 순서 보존 분할과 [GPU Gems 3의 병렬 누적합](https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda)을 참고해 클러스터 출력 순서를 검증한다. |
 | E05, G06 | Greene, Kass, Miller · SIGGRAPH 1993 · [Hierarchical Z-Buffer Visibility](https://www.cs.princeton.edu/courses/archive/spr01/cs598b/papers/greene93.pdf) | 화면 가장자리와 빈 픽셀에서 차폐를 끈 화면과 비교하고 급회전 직후 잘못 제외한 클러스터를 센다. |
-| G09, G16 | Yoon, Lindstrom · IEEE TVCG 2007 · [Random-Accessible Compressed Triangle Meshes](https://www.vacet.org/publications/Yoon_Vis2007.pdf) | 임의 순서에서 페이지 하나를 복원할 때 읽은 바이트와 추가로 필요한 정점 사전 크기를 함께 잰다. |
-| G02, G16 | Kuth 외 · VMV 2024 · [Towards Practical Meshlet Compression](https://gpuopen.com/download/publications/Towards_Practical_Meshlet_Compression_paper.pdf) | 묶음 내부 인덱스와 정점 재매핑 표의 비용을 분리하고 원본 삼각형 방향과 UV를 복원한다. |
+| G09, G16, G18, G19 | Yoon, Lindstrom · IEEE TVCG 2007 · [Random-Accessible Compressed Triangle Meshes](https://www.vacet.org/publications/Yoon_Vis2007.pdf) | 임의 순서에서 페이지 하나를 복원할 때 읽은 바이트와 추가로 필요한 정점 사전 크기를 함께 잰다. |
+| G02, G16, G18 | Kuth 외 · VMV 2024 · [Towards Practical Meshlet Compression](https://gpuopen.com/download/publications/Towards_Practical_Meshlet_Compression_paper.pdf) | 묶음 내부 인덱스와 정점 재매핑 표의 비용을 분리하고 원본 삼각형 방향과 UV를 복원한다. |
 | G13, G14 | Laine, Karras · HPG 2011 · [High-Performance Software Rasterization on GPUs](https://research.nvidia.com/sites/default/files/pubs/2011-08_High-Performance-Software-Rasterization/laine2011hpg_paper.pdf) | 미세 삼각형의 크기와 경사에 따라 두 래스터 경로의 픽셀 포함 규칙과 깊이 일치율을 측정한다. |
 | G15 | Burns, Hunt · JCGT 2013 · [The Visibility Buffer: A Cache-Friendly Approach to Deferred Shading](https://jcgt.org/published/0002/02/04/paper.pdf) | 가시성 ID에서 복원한 보간 좌표와 미분값을 기존 셰이더에 대조해 젖은 돌의 반사와 UV 경계를 검사한다. |
 | G03, G20 | Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · Eurographics 2003 · [BDAM – Batched Dynamic Adaptive Meshes for High Performance Terrain Visualization](https://vcg.isti.cnr.it/Publications/2003/CGGMPS03a/bdam.pdf) | 4–5쪽의 연속성 조건을 참고해 지형 페이지의 모든 상세 단계에서 방향이 있는 경계를 대조한다. |

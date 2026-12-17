@@ -12,6 +12,11 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
   const bytes = new Uint8Array(await (await fetch('/assets/alpine/crags.vg.bin')).arrayBuffer())
   const layout = readDirectory(packed)
   const archive = manifest as Archive
+  // Directory order is not numeric cluster ID order on the legacy crags.
+  // Validate order without sorting or otherwise normalizing the GPU list.
+  const order = layout.variants.map(({ first, length }) =>
+    layout.pages.slice(first, first + length).flatMap((p) => p.children.map((_, j) => p.start + j)),
+  )
   const source = archive.variants.flatMap((v) => [v.root, ...v.groups.map((g) => g.page)])
   const groups = new Map(source.map((id, i) => [id, i]))
   const reference = source.map((id) => {
@@ -30,7 +35,7 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
     draws++
     original.call(this, ...args)
   }
-  const rows: Placement[] = Array.from({ length: 60 }, (_, i) => {
+  const rows: Placement[] = Array.from({ length: 1024 }, (_, i) => {
     const matrix = new T.Matrix4().makeRotationY(0.67 * i)
     const diameter = 0.75 + 0.5 * (i % 5)
     matrix.scale(new T.Vector3(diameter, diameter * 0.72, diameter * 0.91))
@@ -69,6 +74,12 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
         [60, 2300],
         [60, 100000],
         [60, 100000],
+        // 26 page slots per instance. Cover a whole 128-lane group
+        // boundary from either side, then fill the runtime capacity.
+        [63, 1e8],
+        [64, 1e8],
+        [65, 1e8],
+        [1024, 1e8],
         [0, 100],
       ]) {
         if (focal === 90) {
@@ -83,7 +94,10 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
         const scores = await batch.readDemand()
         const { indirect, visible } = await batch.inspect()
         const actual = Array.from({ length: count }, (): number[] => [])
-        for (let i = 0; i < visible.length; i += 4) actual[visible[i + 2]].push(visible[i + 3])
+        for (let i = 0; i < visible.length; i += 4) {
+          if (i && visible[i + 2] < visible[i - 2]) throw Error('Unordered DAG instances')
+          actual[visible[i + 2]].push(visible[i + 3])
+        }
         if (indirect[1] !== scores[layout.pages.length] || indirect[2] || indirect[3])
           throw Error('Indirect argument corruption ' + indirect.join(','))
         let triangles = 0,
@@ -104,13 +118,12 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
             row.diameter,
             focal,
           )
-          const sorted = (a: number, b: number) => a - b
-          const expected = Array.from(cpu.active.keys()).sort(sorted)
+          const expected = order[row.variant].filter((id) => cpu.active.has(id))
           for (const c of cpu.active.values()) {
             triangles += c.indices.length / 3
             corners = Math.max(corners, c.indices.length)
           }
-          if (expected.join() !== actual[i].sort(sorted).join())
+          if (expected.length !== cpu.active.size || expected.join() !== actual[i].join())
             throw Error(
               'Cut mismatch ' + JSON.stringify({ budget, focal, i, expected, actual: actual[i] }),
             )
@@ -119,6 +132,16 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
           throw Error('Incorrect indirect vertex count ' + indirect[0] + ' vs ' + corners)
         if (batch.stats.triangles !== triangles)
           throw Error('Triangle mismatch ' + batch.stats.triangles + ' vs ' + triangles)
+        if ((count === 60 && focal === 100000) || count === rows.length) {
+          batch.submit(rows.slice(0, count), eye, origin, focal)
+          const repeated = await batch.inspect()
+          if (
+            repeated.visible.length !== visible.length ||
+            repeated.visible.some((word, j) => word !== visible[j]) ||
+            repeated.indirect.some((word, j) => word !== indirect[j])
+          )
+            throw Error('Identical GPU submissions changed the draw order')
+        }
         if (
           count === 60 &&
           budget === 254 &&
@@ -141,7 +164,7 @@ export async function verifyKernel(canvas: HTMLCanvasElement) {
       })
       batch.dispose()
     }
-    if (draws < 33) throw Error('Expected indirect submissions ' + draws)
+    if (draws < 45) throw Error('Expected indirect submissions ' + draws)
     return { reports, draws }
   } finally {
     GPURenderPassEncoder.prototype.drawIndirect = original
@@ -204,13 +227,16 @@ export async function verifyScans(canvas: HTMLCanvasElement) {
           }
         const leaves = ids.size
         if (indirect[1] !== leaves || visible.length !== 4 * leaves) throw Error('Missing scan meshlets')
-        for (let i = 3; i < visible.length; i += 4) {
-          if (!ids.delete(visible[i])) throw Error('Duplicate or invalid leaf ' + visible[i])
+        let cursor = 0
+        for (const leaf of ids) {
+          if (visible[4 * cursor + 2] !== 0 || visible[4 * cursor + 3] !== leaf)
+            throw Error('Missing or out-of-order scan meshlet ' + leaf)
+          cursor++
         }
         if (
           batch.stats.triangles !== layout.variants[0].faces ||
           batch.stream.stats.failed ||
-          ids.size ||
+          cursor !== leaves ||
           batch.stream.stats.resident !== layout.pages.length - layout.roots.length
         )
           throw Error('Incomplete scan draw ' + id)

@@ -11,6 +11,7 @@ import {
   distance,
   float,
   instanceIndex,
+  localId,
   max,
   min,
   select,
@@ -26,13 +27,41 @@ import {
   vec4,
   vertexIndex,
   wgslFn,
+  workgroupArray,
+  workgroupBarrier,
+  workgroupId,
 } from 'three/tsl'
+import { maxPageClusters } from './archive'
 import { absent, type Layout } from './packed'
 import { PackedStream } from './stream'
 import type { ReadRange } from './residency'
 
 export type Placement = { variant: number; matrix: T.Matrix4; diameter: number }
 const corners = 64 * 3
+const groupSize = 128
+
+// Inclusive Hillis-Steele scan in a workgroup. Read one half and write the
+// other so no lane overwrites a value its neighbour is still reading.
+function pagePrefix(count: T.Node<'uint'>) {
+  // r187's WorkgroupInfoNode declaration omits its element accessor.
+  const local = workgroupArray('uint', groupSize * 2) as unknown as {
+    element(index: T.Node<'uint'>): T.Node<'uint'>
+  }
+  const lane = localId.x
+  const sum = uint(0).toVar()
+  sum.assign(count)
+  local.element(lane).assign(sum)
+  for (let step = 1; step < groupSize; step *= 2) {
+    // TSL evaluates If bodies later. Capture this stage's banks by value.
+    const base = (Math.log2(step) % 2) * groupSize
+    workgroupBarrier()
+    If(lane.greaterThanEqual(uint(step)), () => {
+      sum.addAssign(local.element(lane.add(uint(base)).sub(uint(step))))
+    })
+    if (step * 2 < groupSize) local.element(lane.add(uint(groupSize - base))).assign(sum)
+  }
+  return sum
+}
 const floatBits = (x: number) => new Uint32Array(new Float32Array([x]).buffer)[0]
 
 // Each rank is one dispatch. A group reads all prerequisite decisions
@@ -115,6 +144,14 @@ export function gpuPages(
   const objects = gpuStorage(new Uint32Array(capacity * 4), 4)
   const slots = gpuStorage(stream.addresses)
   const state = gpuStorage(new Uint32Array(capacity * stride))
+  // One word per (instance,page): 16-bit visible mask, 16-bit offset
+  // within the group. Block totals become global bases in the second pass.
+  if (maxPageClusters > 16 || groupSize * maxPageClusters > 65535)
+    throw Error('DAG prefix packing overflow')
+  const pageSlots = capacity * stride
+  const spans = gpuStorage(new Uint32Array(pageSlots + Math.ceil(pageSlots / groupSize)))
+  const ranges = storage(spans, 'uint', spans.array.length)
+  const usedSlots = uniform(0, 'uint')
   const feedback = gpuStorage(new Uint32Array(n + 2))
   const args = new T.IndirectStorageBufferAttribute(new Uint32Array([corners, 0, 0, 0]), 1)
   const results = gpuStorage(new Uint32Array(capacity * clusterLimit * 4), 4)
@@ -176,36 +213,90 @@ export function gpuPages(
   })()
     .compute(1)
     .setName('Astra DAG traversal')
+  // Compact in (instance, directory page, local cluster) order. Atomic
+  // reservations scramble coplanar primitives between identical submissions.
+  // Dispatch entire workgroups so padding lanes also reach every barrier.
+  const classify = Fn(() => {
+    const mask = uint(0).toVar()
+    const size = uint(0).toVar()
+    If(instanceIndex.lessThan(usedSlots), () => {
+      const obj = instanceIndex.div(uint(stride)).toVar()
+      const local = instanceIndex.mod(uint(stride)).toVar()
+      const info = instances.element(obj).toVar()
+      If(local.lessThan(info.z).and(marks.element(instanceIndex).notEqual(0)), () => {
+        const h = info.y.add(local).mul(5).toVar()
+        const links = meta
+          .element(h)
+          .add(meta.element(h.add(1)))
+          .toVar()
+        const count = meta.element(h.add(2)).toVar()
+        Loop({ start: 0, end: count, type: 'uint' }, ({ i }) => {
+          const child = meta.element(links.add(i)).toVar()
+          const draw = uint(1).toVar()
+          If(child.notEqual(uint(absent)), () => {
+            draw.assign(uint(1).sub(marks.element(obj.mul(stride).add(child.sub(info.y)))))
+          })
+          mask.assign(mask.bitOr(draw.shiftLeft(i)))
+          size.addAssign(draw)
+        })
+      })
+    })
+    const end = pagePrefix(size)
+    If(instanceIndex.lessThan(usedSlots), () => {
+      ranges.element(instanceIndex).assign(end.sub(size).shiftLeft(16).bitOr(mask))
+    })
+    If(localId.x.equal(uint(groupSize - 1)), () => {
+      ranges.element(workgroupId.x.add(uint(pageSlots))).assign(end)
+    })
+  })()
+    .computeKernel([groupSize])
+    .setName('Astra DAG masks')
+  // One count per 128 pages. The largest survey model has 31 counts.
+  const bases = Fn(() => {
+    const total = uint(0).toVar()
+    const blocks = usedSlots.add(groupSize - 1).div(uint(groupSize))
+    Loop({ start: 0, end: blocks, type: 'uint' }, ({ i }) => {
+      const address = i.add(uint(pageSlots))
+      const count = ranges.element(address).toVar()
+      ranges.element(address).assign(total)
+      total.addAssign(count)
+    })
+    atomicStore(indirect.element(1), total)
+    atomicStore(demand.element(n), total)
+  })()
+    .compute(1, [1])
+    .setName('Astra DAG offsets')
   const emit = Fn(() => {
-    const obj = instanceIndex.div(uint(stride)).toVar()
-    const local = instanceIndex.mod(uint(stride)).toVar()
-    const info = instances.element(obj).toVar()
-    If(local.greaterThanEqual(info.z).or(marks.element(instanceIndex).equal(0)), () => {
+    const range = ranges.element(instanceIndex).toVar()
+    const mask = range.bitAnd(65535).toVar()
+    If(mask.equal(0), () => {
       Return()
     })
-    const page = info.y.add(local).toVar(),
-      h = page.mul(5).toVar()
-    const links = meta
-      .element(h)
-      .add(meta.element(h.add(1)))
+    const obj = instanceIndex.div(uint(stride)).toVar()
+    const page = instances
+      .element(obj)
+      .y.add(instanceIndex.mod(uint(stride)))
       .toVar()
-    const count = meta.element(h.add(2)).toVar()
+    const h = page.mul(5).toVar()
     const address = addresses.element(page).toVar()
+    const count = meta.element(h.add(2)).toVar()
+    const block = instanceIndex.div(uint(groupSize)).add(uint(pageSlots))
+    const at = ranges.element(block).add(range.shiftRight(16)).toVar()
+    const total = uint(0).toVar()
+    const largest = uint(0).toVar()
     Loop({ start: 0, end: count, type: 'uint' }, ({ i }) => {
-      const child = meta.element(links.add(i)).toVar()
-      const draw = uint(1).toVar()
-      If(child.notEqual(uint(absent)), () => {
-        draw.assign(uint(1).sub(marks.element(obj.mul(stride).add(child.sub(info.y)))))
-      })
-      If(draw.equal(1), () => {
-        const at = atomicAdd(indirect.element(1), 1).toVar()
+      If(mask.shiftRight(i).bitAnd(1).notEqual(0), () => {
         visible.element(at).assign(uvec4(address, i, obj, meta.element(h.add(3)).add(i)))
-        atomicAdd(demand.element(n), 1)
+        at.addAssign(uint(1))
         const faces = words.element(address.add(1).add(i)).bitAnd(255).toVar()
-        atomicMax(indirect.element(0), faces.mul(3))
-        atomicAdd(demand.element(n + 1), faces)
+        total.addAssign(faces)
+        If(faces.greaterThan(largest), () => {
+          largest.assign(faces)
+        })
       })
     })
+    atomicAdd(demand.element(n + 1), total)
+    atomicMax(indirect.element(0), largest.mul(3))
   })()
     .compute(1)
     .setName('Astra DAG emit')
@@ -257,7 +348,7 @@ export function gpuPages(
   mesh.name = 'Astra streamed clusters'
   let version = -1,
     closed = false
-  const used = [heap, table, spheres, matrices, objects, slots, state, feedback, args, results]
+  const used = [heap, table, spheres, matrices, objects, slots, state, spans, feedback, args, results]
   const stats = {
     drawn: 0,
     triangles: 0,
@@ -296,7 +387,10 @@ export function gpuPages(
         selectLevel.count = step.width * rows.length
         renderer.compute(selectLevel)
       }
-      emit.count = stride * rows.length
+      usedSlots.value = stride * rows.length
+      renderer.compute(classify, [Math.ceil(usedSlots.value / groupSize), 1, 1])
+      renderer.compute(bases)
+      emit.count = usedSlots.value
       renderer.compute(emit)
     }
     mesh.visible = !!rows.length
@@ -336,6 +430,8 @@ export function gpuPages(
       stream.dispose()
       reset.dispose()
       selectLevel.dispose()
+      classify.dispose()
+      bases.dispose()
       emit.dispose()
       mesh.removeFromParent()
       geometry.dispose()
