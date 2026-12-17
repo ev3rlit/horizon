@@ -67,72 +67,77 @@ await browserTest(async (browser, url) => {
     terrain: process.argv.includes('--terrain'),
     micro: process.argv.includes('--micro'),
     capture: process.argv.includes('--capture'),
+    flow: process.argv.includes('--flow'),
     cycling,
   }
-  const status = await page.evaluate(async ({ gl, pages, cells, debug, terrain, micro, capture }) => {
-    const { ThreeRenderer } = await import('/src/three/renderer.ts')
-    const { Runtime } = await import('/src/engine/index.ts')
-    const { generate } = await import('/src/host/worker.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
-    const { romsdalenScans, surveyViews } = await import('/src/host/geology.ts')
-    const canvas = document.querySelector('canvas')
-    const gpu = await ThreeRenderer.create(canvas, gl, true)
-    const engine = new Runtime(gpu, generate)
-    gpu.resize(innerWidth, innerHeight)
-    const world = JSON.parse(catalog['08-romsdalen.json'])
-    world.render.terrainCells = cells
-    world.render.virtualGeometry = { raster: 'direct', debug, scans: { ...romsdalenScans(), pages } }
-    if (terrain) world.render.virtualGeometry.terrain = {}
-    if (micro) world.render.virtualGeometry.micro = {}
-    world.bookmarks.push(...surveyViews)
-    const load = performance.now()
-    if (!(await engine.load(JSON.stringify(world), { bookmark: 'stones' })))
-      throw Error('Failed to load scans')
-    const cold = gpu.virtualGeometry
-    const loadMs = performance.now() - load
-    window.checkSite = async (id) => {
-      if (!engine.recall(id)) throw Error('Unknown bookmark ' + id)
-      const start = performance.now()
-      // Ask for a still immediately after a cold seek. The PNG must
-      // match a later, fully settled frame, including newly built meshes.
-      let still
-      if (capture) {
-        const frame = world.bookmarks.find((b) => b.id === id).frame
-        const bytes = await engine.capture({ frame, manual: true })
-        const reader = new FileReader()
-        still = await new Promise((resolve) => {
-          reader.onload = () => resolve(reader.result.split(',')[1])
-          reader.readAsDataURL(new Blob([bytes]))
-        })
-      }
-      for (let i = 0; i < 180; i++) {
-        engine.draw()
-        await gpu.submitted()
-        const stats = gpu.virtualGeometry
-        if (!stats.pending && !stats.missing) {
-          engine.draw()
-          const photo = canvas.toDataURL().split(',')[1]
-          return {
-            id,
-            photo,
-            still,
-            stats,
-            settledMs: performance.now() - start,
-            frames: i + 1,
-            calls: gpu.stats.calls,
-            memory: gpu.memory,
-          }
+  const status = await page.evaluate(
+    async ({ gl, pages, cells, debug, terrain, micro, capture, flow }) => {
+      const { ThreeRenderer } = await import('/src/three/renderer.ts')
+      const { Runtime } = await import('/src/engine/index.ts')
+      const { generate } = await import('/src/host/worker.ts')
+      const { catalog } = await import('/src/host/catalog.ts')
+      const { romsdalenScans, surveyViews } = await import('/src/host/geology.ts')
+      const canvas = document.querySelector('canvas')
+      const gpu = await ThreeRenderer.create(canvas, gl, true)
+      const engine = new Runtime(gpu, generate)
+      gpu.resize(innerWidth, innerHeight)
+      const world = JSON.parse(catalog['08-romsdalen.json'])
+      world.render.terrainCells = cells
+      world.render.virtualGeometry = { raster: 'direct', debug, scans: { ...romsdalenScans(), pages } }
+      if (terrain) world.render.virtualGeometry.terrain = {}
+      if (micro) world.render.virtualGeometry.micro = {}
+      if (flow) world.render.passes.riverFlow = true
+      world.bookmarks.push(...surveyViews)
+      const load = performance.now()
+      if (!(await engine.load(JSON.stringify(world), { bookmark: 'stones' })))
+        throw Error('Failed to load scans')
+      const cold = gpu.virtualGeometry
+      const loadMs = performance.now() - load
+      window.checkSite = async (id) => {
+        if (!engine.recall(id)) throw Error('Unknown bookmark ' + id)
+        const start = performance.now()
+        // Ask for a still immediately after a cold seek. The PNG must
+        // match a later, fully settled frame, including newly built meshes.
+        let still
+        if (capture) {
+          const frame = world.bookmarks.find((b) => b.id === id).frame
+          const bytes = await engine.capture({ frame, manual: true })
+          const reader = new FileReader()
+          still = await new Promise((resolve) => {
+            reader.onload = () => resolve(reader.result.split(',')[1])
+            reader.readAsDataURL(new Blob([bytes]))
+          })
         }
-        await new Promise(requestAnimationFrame)
+        for (let i = 0; i < 180; i++) {
+          engine.draw()
+          await gpu.submitted()
+          const stats = gpu.virtualGeometry
+          if (!stats.pending && !stats.missing) {
+            engine.draw()
+            const photo = canvas.toDataURL().split(',')[1]
+            return {
+              id,
+              photo,
+              still,
+              stats: { ...stats, flow: gpu.riverFlow },
+              settledMs: performance.now() - start,
+              frames: i + 1,
+              calls: gpu.stats.calls,
+              memory: gpu.memory,
+            }
+          }
+          await new Promise(requestAnimationFrame)
+        }
+        throw Error('Unresolved page demand ' + JSON.stringify(gpu.virtualGeometry))
       }
-      throw Error('Unresolved page demand ' + JSON.stringify(gpu.virtualGeometry))
-    }
-    window.closeSite = async () => {
-      await engine.dispose()
-      if (gpu.virtualGeometry) throw Error('leaked stage')
-    }
-    return { device: gpu.device, cold, loadMs }
-  }, config)
+      window.closeSite = async () => {
+        await engine.dispose()
+        if (gpu.virtualGeometry) throw Error('leaked stage')
+      }
+      return { device: gpu.device, cold, loadMs }
+    },
+    config,
+  )
   const records = [],
     photos = {}
   for (const id of ids) {
@@ -165,6 +170,13 @@ await browserTest(async (browser, url) => {
     )
     assert.deepEqual(errors, [])
     assert.equal(row.stats.failed, 0)
+    if (config.flow) {
+      const f = row.stats.flow
+      assert.ok(
+        f.cells > 10000 && f.scanCells > 0 && f.rockCells > 0 && f.residual < 0.00001,
+        JSON.stringify(f),
+      )
+    }
     if (config.micro) {
       const m = row.stats.micro
       assert.ok(m.rocks <= 5 && m.rocks === m.levels.reduce((a, b) => a + b, 0))

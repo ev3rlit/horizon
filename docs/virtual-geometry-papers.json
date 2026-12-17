@@ -124,5 +124,32 @@
     "url": "https://d1qx31qr3h6wln.cloudfront.net/publications/MicroMesh_generation.pdf",
     "pages": 18,
     "sha256": "58a83757192d99debc8f84ca9c9e3650faa5fd754e9a146d4a61d54bf420f152"
+  },
+  "WaterFlow-2010.pdf": {
+    "title": "Water Flow in Portal 2",
+    "credit": "Alex Vlachos · SIGGRAPH 2010 강의",
+    "todo": "W06, W09",
+    "experiment": "24–25쪽의 두 겹 이동을 참고해 위상 경계, 주기 후 반복, 정지와 유향 반전을 GPU에서 확인한다.",
+    "url": "https://advances.realtimerendering.com/s2010/Vlachos-Waterflow%28SIGGRAPH%202010%20Advanced%20RealTime%20Rendering%20Course%29.pdf",
+    "pages": 54,
+    "sha256": "63c37c16b1c04d1420bca916d263a77b2411528ba90468725409df6b3ff1f1c5"
+  },
+  "Riverscapes-2019.pdf": {
+    "title": "Procedural Riverscapes",
+    "credit": "Peytavie, Dupont, Guérin, Cortial, Benes, Gain, Galin · Pacific Graphics 2019",
+    "todo": "W06, W09",
+    "experiment": "8–9쪽의 흐름 애니메이션을 참고해 굽이의 유선과 수심에 따른 속도 차이를 검사한다.",
+    "url": "https://www.cs.purdue.edu/homes/bbenes/papers/Peytavie19CGF.pdf",
+    "pages": 12,
+    "sha256": "6ea7bf4a0b4f9d4e7b4e4d0505e9c1cc27109596230b6866979dfe173b82d57f"
+  },
+  "FluidNotes-2007.pdf": {
+    "title": "Fluid Simulation",
+    "credit": "Robert Bridson, Matthias Müller-Fischer · SIGGRAPH 2007 강의",
+    "todo": "W06, W07",
+    "experiment": "48–50쪽의 불완전 촐레스키 전처리를 참고해 잔차와 별도로 단면별 유량과 막힌 면의 누수를 측정한다.",
+    "url": "https://www.cs.ubc.ca/~rbridson/fluidsimulation/fluids_notes.pdf",
+    "pages": 93,
+    "sha256": "7eb185be1097e78383a7b1bdfea0c84ce5c6640516d1a6013db8106877684331"
   }
 }

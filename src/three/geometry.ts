@@ -1,7 +1,8 @@
 import directData from '../../assets/virtual/crags.avg?url&no-inline'
 import { directBatch } from './virtual/direct'
 import { surveyScans } from './virtual/scans'
-import { microRocks } from './virtual/micro'
+import { microMaterial, microRocks } from './virtual/micro'
+import { riverObstacles } from './river-flow'
 import { openPages, virtualCrags } from './virtual/runtime'
 import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
@@ -41,6 +42,7 @@ export function geometry(
   world: World,
   materials: Surfaces,
   origin: T.Vector3,
+  terrain: Geometry['terrain'],
   beforeTerrain?: T.Mesh['onBeforeRender'],
   invalidate: () => void = () => {},
   gpu?: T.WebGPURenderer,
@@ -108,6 +110,7 @@ export function geometry(
     trim: materials.metal(world.architecture.trim),
     signal: materials.signal(),
     stone: rocks.length ? materials.stone() : undefined,
+    micro: options?.micro?.triangles && adaptive ? microMaterial(materials.stone()) : undefined,
   }
   const direct =
     directGpu && options && finishes.stone
@@ -115,13 +118,14 @@ export function geometry(
       : undefined
   if (direct) scene.add(direct.group)
   const micro =
-    options?.micro && options.micro.triangles && adaptive && finishes.stone
-      ? microRocks(adaptive, options.micro, finishes.stone, invalidate)
+    options?.micro && adaptive && finishes.micro
+      ? microRocks(adaptive, options.micro, finishes.micro, invalidate)
       : undefined
   if (micro) scene.add(micro.group)
   const scans = options?.scans
     ? surveyScans(
         options,
+        terrain,
         scene,
         directGpu,
         world.render.passes?.reflections === false ? undefined : world.water?.level,
@@ -369,6 +373,17 @@ export function geometry(
     direct,
     scans,
     micro,
+    async prepareFlow(data: Geometry) {
+      const flow = materials.flow
+      if (!flow) return
+      await scans?.ready
+      const rocks = riverObstacles(flow.channel, data.rocks, crags)
+      if (scans) rocks.push(...scans.sections())
+      return flow.prepare(data.terrain, rocks)
+    },
+    get flowStats() {
+      return materials.flow?.stats
+    },
     get terrainPages() {
       return current ? terrainPages.get(current.land) : undefined
     },

@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import { readCrags } from '../src/three/crags'
 import { diagnostics, submissionDone } from '../src/three/diagnostics'
 import { rockLayer } from '../src/three/contact'
-import { microGeometry, microRocks } from '../src/three/virtual/micro'
+import { microGeometry, microRocks, microMaterial, MicroMesh } from '../src/three/virtual/micro'
 import { microLevels, type MicroLevel, type RockSurface } from '../src/three/virtual/micro-mesh'
 import type { Stone } from '../src/three/virtual/runtime'
 
@@ -154,8 +154,8 @@ export async function verifyMicro(canvas: HTMLCanvasElement, forceWebGL: boolean
   plane.rotation.x = -Math.PI / 2
   plane.position.y = -0.54
   plane.receiveShadow = true
-  const normal = new T.MeshNormalNodeMaterial()
-  const white = new T.MeshBasicNodeMaterial({ color: 0xffffff })
+  const normal = microMaterial(new T.MeshNormalNodeMaterial())
+  const white = microMaterial(new T.MeshBasicNodeMaterial({ color: 0xffffff }))
   const photos: Record<string, string> = {}
   const times: Array<[string, MicroLevel, number]> = [
     ['flat', coarse[2], 1],
@@ -172,8 +172,8 @@ export async function verifyMicro(canvas: HTMLCanvasElement, forceWebGL: boolean
   try {
     for (const [name, level, weight] of times) {
       const geometry = microGeometry(level)
-      const mesh = new T.Mesh<T.BufferGeometry, T.Material>(geometry, white)
-      mesh.morphTargetInfluences![0] = weight
+      const mesh = new MicroMesh(geometry, white)
+      mesh.userData.microWeight = weight
       mesh.castShadow = true
       scene.add(mesh)
       camera.position.set(1.23, 0.87, 2.11)

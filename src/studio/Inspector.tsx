@@ -111,7 +111,7 @@ function Passes({ s }: { s: Studio }) {
   const w = s.document!
   const passes = w.render.passes
   type Pass = keyof NonNullable<World['render']['passes']>
-  const optIn: Pass[] = ['terrainCulling', 'waterRefraction', 'rockBRDF']
+  const optIn: Pass[] = ['terrainCulling', 'waterRefraction', 'riverFlow', 'rockBRDF']
   const row = (key: Pass, name: string, disabled = false) => (
     <label className="pass">
       {name}
@@ -307,6 +307,9 @@ function Passes({ s }: { s: Studio }) {
         {w.terrain.elevation?.alpine &&
           w.water?.shoreDepth !== undefined &&
           row('waterRefraction', '강물 · 수심과 굴절')}
+        {w.terrain.elevation?.alpine?.bench?.course &&
+          w.water?.shoreDepth !== undefined &&
+          row('riverFlow', '강물 · 수심과 바위에 따른 흐름')}
         {w.terrain.elevation?.alpine && (
           <>
             {w.terrain.elevation.alpine.turfDepth !== undefined && (

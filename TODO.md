@@ -4,7 +4,7 @@
 
 **범위**　12개 분야, 155개 기능. 체크박스 하나가 기능 하나다. P0–P8은 첫 적용 순서이며 분야 번호와 별개다. 같은 문제를 푸는 기법은 대조 실험을 거쳐 조합을 고른다. 모든 효과를 동시에 켤 필요는 없다.
 
-**현재 진척**　2026-12-17 기준 35개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개, 가상화 지오메트리 17개다. 남은 120개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G06·G10**의 지형 전환과 GPU 가시성 검증, **W06·W09**의 물 흐름과 장애물 반응이다.
+**현재 진척**　2026-12-17 기준 37개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 7개, 가상화 지오메트리 17개다. 남은 118개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G06·G10**의 GPU 가시성과 상세도 전환 검증, **W07·W08**의 수위와 파고 변화다.
 
 **기록 규칙**　구현 일부가 있으면 각 절의 ‘현재’에 기록한다. 체크는 해당 줄의 수용 기준과 재현 가능한 근거를 함께 남겼을 때만 한다. 기존 기능도 같은 기준으로 확인한다. 보류하거나 대체한 항목은 이유와 비교 결과를 남긴다.
 
@@ -181,8 +181,9 @@ world.render.virtualGeometry = {
 ### 고밀도 실사 스캔 · G19
 
 - [Coastal Cliff 04](https://polyhaven.com/a/coastal_cliff_04) 1,537,926면과 [Coast Land Rocks 02](https://polyhaven.com/a/coast_land_rocks_02) 1,291,146면은 Rob Tuytel과 Rico Cilliers가 제작해 [CC0로 공개한 자산](https://polyhaven.com/license)이다. 합계 2,829,072면은 원본 glTF의 인덱스 수를 3으로 나눈 값이다. 롬스달렌에 연출용으로 배치했으며 현지 지질 표본이나 복제·세분화로 늘린 면을 뜻하지 않는다. [원본 해시](assets/virtual/sources.json)와 [변경 고지](assets/virtual/NOTICE.txt)를 함께 보관한다.
-- `npm run play:geology -- --bookmark=outcrop --paused --gate`에서 **I**를 누르면 선택 면 수와 스캔별 상세 슬롯의 합계를 볼 수 있다. [배치 예제](src/host/geology.ts)에 월드 좌표(m)와 세로축 회전(도), 배율을 지정한다. [로더](src/three/virtual/scans.ts)가 색상 4K, OpenGL 법선 2K, AO·거칠기·금속성 1K와 월드의 젖은 표면·조명·안개를 결합한다. 그림자와 WebGL 2는 최초 고정 메시 5,348면과 4,204면을 사용한다. 보행 고도는 원래 지형을 따른다.
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 OUT=artifacts/next/geo3 npm run test:geology -- --full`로 [근접·절벽·전경·복귀 촬영](tests/geology.mjs)과 [전체 상세도 검사](tests/direct-kernel.ts)를 실행한다. M1 Max, WebGPU 역방향 깊이, 832셀, 스캔별 상세 슬롯 1,024개에서 두 스캔이 선택한 면 수는 근접 714,644면, 전경 389,602면이었다. 같은 시점으로 복귀한 뒤 8비트 RGB 평균 차이는 0.001 미만이었다. 고정 슬롯 버퍼 합계는 37,585,440바이트이며 텍스처와 나머지 버퍼는 별도다.
+- `npm run play:geology -- --bookmark=outcrop --paused --gate`에서 **I**를 누르면 선택 면 수와 스캔별 상세 슬롯의 합계를 볼 수 있다. [배치 예제](src/host/geology.ts)에 월드 좌표(m)와 Y·X·Z축 회전각(`yaw`, `pitch`, `roll`, 도), 배율을 지정한다. [로더](src/three/virtual/scans.ts)가 색상 4K, OpenGL 법선 2K, AO·거칠기·금속성 1K와 월드의 젖은 표면·조명·안개를 결합한다. 그림자와 WebGL 2는 최초 고정 메시 5,348면과 4,204면을 사용한다. 보행 고도는 원래 지형을 따른다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 OUT=artifacts/next/geology npm run test:geology -- --full`로 [근접·절벽·전경·복귀 촬영](tests/geology.mjs)과 [전체 상세도 검사](tests/direct-kernel.ts)를 실행한다. M1 Max, WebGPU 역방향 깊이, 832셀, 스캔별 상세 슬롯 1,024개에서 두 스캔이 선택한 면 수는 근접 719,676면, 전경 388,972면이었다. 같은 시점으로 복귀한 뒤 8비트 RGB 평균 차이는 0.001 미만이었다. 고정 슬롯 버퍼 합계는 37,585,440바이트이며 텍스처와 나머지 버퍼는 별도다.
+- [지면 맞춤](src/three/virtual/scan-shape.ts)은 선택 사항이다. `embed`로 열린 가장자리를 묻을 깊이(m)를 정한다. 최초 메시에서 위치가 같은 UV 절단선을 하나로 합치고, 가장자리와 지표면을 비교한 뒤 필요한 거리만큼 전체를 아래로 옮긴다. GPU, 물길과 그림자에 같은 행렬을 쓴다. `ALL_SCANS=1 node --import tsx --test tests/river-site.test.ts`로 [원본과 최초 메시의 둘레](tests/river-site.test.ts)를 대조했다. 방향이 있는 경계 4,578개와 2,886개가 각각 일치했다. 192·320·832셀 지형에서 절벽은 18cm, 강둑은 3.5cm 이상 묻혔다. 지면 검사는 원본 높이 삼각형과 둘레의 2.5cm 이하 간격 표본을 사용한다.
 - 전체 상세도 검사는 두 자산을 각각 최대 예산으로 올려 간접 그리기와 GPU 목록을 읽는다. 최종 24,031개와 20,175개 메시릿이 중복·누락 없이 원본 면 수와 일치했다. `--gl`은 WebGL 2의 고정 메시 검사용이다. 배포 경로는 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player`로 멈춘 화면에서도 페이지가 다 도착하고 오류가 없는지 검사한다.
 
 ### 산악 지형 전체의 가상화 · G03, G20
@@ -215,8 +216,22 @@ world.render.virtualGeometry = {
 
 ### 다섯 기능의 통합 검사
 
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 npm run test:geology -- --terrain --micro --full --capture`로 [근경에서 원경까지](tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 714,644면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 5개 표본 모두 8비트 RGB 평균 절대 차이는 0.001 미만, p99는 0이었다.
-- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm run test:geology -- --terrain --micro --cycles`로 네 시점을 6회 순환한다. 초기 준비 뒤 같은 시점의 유니폼 버퍼 수는 353, 351, 356, 351개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player -- --terrain-pages --micro`로 [Electron 정지 화면과 HUD](tests/geology-player.mjs)를 확인한다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본 모두 8비트 RGB 평균 절대 차이는 0.001 미만, p99는 0이었다.
+- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm run test:geology -- --terrain --micro --flow --cycles`로 네 시점을 6회 순환한다. 초기 준비 뒤 같은 시점의 유니폼 버퍼 수는 328, 325, 328, 325개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/astra-engine-0.2.0.asar NATIVE_GPU=1 npm run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](tests/geology-player.mjs)를 확인한다.
+
+### 다섯 기능과 강물의 재생 성능
+
+- `NATIVE_GPU=1 npm run bench:cinematic -- --route --playback`으로 롬스달렌을 검사한다. Apple M1 Max, Chromium 156, WebGPU 역방향 깊이, 4× MSAA, 내부 1920×800, 지형 832셀, 강물 흐름 포함이다. [측정 코드](tests/cinematic-walk.mjs)는 프레임별 GPU 완료 대기, 별도 타임스탬프 질의와 실시간 재생을 나눠 기록한다. 측정 중에는 화면을 저장하지 않는다.
+
+| 측정 구간 | 표본 수 | 중앙값 | p95 | 최댓값 |
+| --- | ---: | ---: | ---: | ---: |
+| 0–720프레임의 CPU 제출 | 721 | 4.5ms | 7.3ms | 11.2ms |
+| 같은 구간, GPU 완료 대기 포함 | 721 | 32.3ms | 36.1ms | 105.8ms |
+| 30프레임마다 별도로 측정한 GPU 패스 구간 | 25 | 36.70ms | 42.80ms | 68.03ms |
+| 30초 실제 재생의 프레임 간격 | 1,038 | 30.1ms | 32.6ms | 61.9ms |
+
+- 실제 재생은 평균 34.58fps였다. 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
+- `REPEAT=2 NATIVE_GPU=1 npm run bench:cinematic -- --route --audit`는 [전송과 셰이더 생성 검사](tests/geometry-audit.mjs)를 덧붙인다. 지형은 페이지가 교체되거나 그릴 면이 바뀔 때만 해당 버퍼를 갱신한다. 미세 변위는 모든 바위에서 동일한 위치·법선 속성과 셰이더를 사용한다. 370–405프레임을 예열한 뒤 실제 `GPUQueue.writeBuffer` 호출량은 프레임당 평균 2.15MB였고 미세 변위 셰이더 재생성은 0회였다. 이 수치에 텍스처 전송과 GPU 내부 읽기·쓰기는 포함되지 않는다.
 
 ### 롬스달렌 실측
 
@@ -309,10 +324,10 @@ world.render.virtualGeometry = {
 - [ ] W03 · P3 · **Water Scattering** — 탁도·유입광 방향에 따라 물속 산란을 조정하고 흡수와 따로 비교한다.
 - [x] W04 · P3 · **Screen Space Refraction** — 수면 법선으로 장면 색과 깊이를 재표본화하고 물 위 전경이 물속으로 번지지 않게 한다.
 - [x] W05 · P3 · **Fresnel Reflection** — 수직과 수평 시선에서 반사·투과 비율을 기준값과 대조한다.
-- [ ] W06 · P3 · **Flow Map** — 강의 굽이와 수심에 따른 속도 벡터를 만들고 유선으로 역류와 단절을 확인한다.
+- [x] W06 · P3 · **Flow Map** — 강의 굽이와 수심에 따른 속도 벡터를 만들고 유선으로 역류와 단절을 확인한다.
 - [ ] W07 · P3 · **Shallow Water Simulation** — 바닥 높이와 유량으로 수위·유속을 적분하고 정수 평형, 질량과 시간 간격 안정성을 검증한다.
 - [ ] W08 · P3 · **Wave Displacement** — 수면 정점의 높이와 법선을 함께 바꾸고 물가에서 지면을 뚫는 파도를 검사한다.
-- [ ] W09 · P3 · **Obstacle Interaction** — 돌의 수면 단면으로 흐름을 갈라 상류 정체와 하류의 물결을 재현한다.
+- [x] W09 · P3 · **Obstacle Interaction** — 돌의 수면 단면으로 흐름을 갈라 상류 정체와 하류의 물결을 재현한다.
 - [x] W10 · P3 · **Shoreline Blending** — 수위를 연속 변경해 직선 띠·뜬 틈·마른 땅 위 반사와 삼각형 경계를 검사한다.
 - [ ] W11 · P3 · **Dynamic Foam** — 유속 변화와 장애물에 따라 포말을 생성·운반·소멸시키고 정수에서 사라지게 한다.
 - [ ] W12 · P3 · **Shoreline Wetness** — 물이 빠진 뒤 땅과 바위 벽에 남는 젖은 띠와 건조 시간을 확인한다.
@@ -320,6 +335,14 @@ world.render.virtualGeometry = {
 - [ ] W14 · P7 · **Sediment Transport** — 부유물 농도를 유속으로 이동시키고 바닥의 침식·퇴적량과 대조한다.
 - [ ] W15 · P7 · **Ripple Simulation** — 물체·발걸음의 충격 위치에서 퍼지는 파문의 속도와 감쇠를 재현한다.
 - [ ] W16 · P7 · **Waterfall & Spray** — 낙차의 물줄기·착수 포말·비말이 연결되고 바람과 중력에 반응하도록 한다.
+
+### 수심과 바위에 따른 흐름 · W06, W09
+
+- `npm run play:cinematic -- --bookmark=lip --paused --gate`에서 **Space**로 재생한다. 강물만 비교할 때는 `npm run play:romsdalen -- --river-flow --bookmark=stones --gate`로 연다. Studio의 **강물 · 수심과 바위에 따른 흐름**은 `render.passes.riverFlow`를 켠다. 강의 기준 방향과 폭은 `terrain.elevation.alpine.bench.course`가 정한다. 기존 월드의 기본값은 그대로다.
+- [워커](src/three/river.worker.ts)가 물길 중심을 기준으로 896×224셀을 표본화한다. 롬스달렌에서는 셀당 25cm로 길이 224m, 폭 56m다. [속도 계산](src/three/river-field.ts)은 수심의 1.5제곱에 비례하는 전도도를 이웃 간 조화평균으로 연결한다. 두 끝이 연결된 물길만 풀고 육지와 바위 경계의 수직 유량을 0으로 둔다. 일반 바위는 크기별 메시의 위아래 단면, 열린 스캔은 고정 메시와 지면을 쓴다. LOD를 전환해도 이 단면이 흔들리지 않는다.
+- [셰이더](src/three/river-flow.ts)는 802,816바이트 RGBA8 텍스처의 앞 두 채널에서 유속을, 나머지 두 채널에서 순·역방향 물결 세기를 읽는다. 평균 흐름을 계속 이동시키고 국소적인 차이만 두 겹으로 나눠 주기적으로 초기화한다. 영역 가장자리와 강을 가로지르는 방향에서는 균일한 흐름으로 돌아간다. 유속과 유향은 실시간으로 조절한다. 이 모델은 고정 수면의 정상 흐름 근사다. 수위 변화, 쇄파, 거품 수송과 실측 유량 보정은 범위에 포함하지 않았다.
+- [수로 검사](tests/river-flow.test.ts)는 일정한 수심, 다른 수심 두 층, 막힌 수로, 굽이, 수중·공중·수면의 장애물을 검사한다. 두 굽이를 통과하는 유선은 정방향과 역방향 모두 마른 셀을 넘지 않았고 반대 방향으로 돌아온 위치 차이는 0.1셀 미만이었다. 832셀 [실제 장면 검사](tests/river-site.test.ts)에서 내부 유동 셀 48,210개, 스캔·바위의 수면 차단 셀 1,459·877개, 237회 반복 후 상대 잔차 2.24×10⁻⁷, 895개 단면의 최대 유량을 최솟값으로 나눈 비율과 1의 차이는 2.19×10⁻⁷이었다.
+- `NATIVE_GPU=1 npm run test:river`에서 [셰이더 출력](tests/river-velocity-probe.mjs)을 WebGPU와 WebGL 2 부동소수점 타깃으로 읽었다. 폭 2m 장애물 바로 앞의 진행 속도는 열린 수로의 약 9.5%였다. 흐름을 뒤집으면 물결이 발생하는 쪽이 바뀌고 속도 0에서 멈췄다. 0.82초 뒤 기울기 성분의 평균 차이는 0.256, 같은 시각을 다시 그렸을 때 차이는 0이었다.
 
 ## 07. Reflection · 반사 (8)
 
@@ -423,11 +446,11 @@ world.render.virtualGeometry = {
 
 ## 구현에 참고할 원자료
 
-기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 14건 493쪽을 더해 총 34건 851쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 17건 652쪽을 더해 총 37건 1,010쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
 
-### 가상화 지오메트리 원문과 검증 과제
+### 가상화 지오메트리와 하천 원문 및 검증 과제
 
-논문 11편과 기술 발표 3건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
+논문 12편과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
 
 | 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
 | --- | --- | --- |
@@ -445,6 +468,9 @@ world.render.virtualGeometry = {
 | G07, G21 | Fisher, Fatahalian, Boulos, Akeley, Mark, Hanrahan · SIGGRAPH Asia 2009 · [DiagSplit: Parallel, Crack-free, Adaptive Tessellation for Micropolygon Rendering](https://graphics.stanford.edu/papers/diagsplit/diagSplitPaper.pdf) | 공유 변에서 서로 다른 삼각형이 같은 분할점을 얻는지와 카메라 이동 시 단계 변화 횟수를 확인한다. |
 | G08, G21 | Nießner, Loop · ACM TOG 2013 · [Analytic Displacement Mapping using Hardware Tessellation](https://niessnerlab.org/papers/2013/3analytic/niessner2013analytic.pdf) | UV 절단선에 걸친 변위의 연속성과 변위 후 법선의 방향을 검사한다. |
 | G07, G08, G21 | Maggiordomo, Moreton, Tarini · ACM TOG 2023 · [Micro-Mesh Construction](https://d1qx31qr3h6wln.cloudfront.net/publications/MicroMesh_generation.pdf) | 기준 삼각형의 면 수와 변위된 미세 삼각형 수를 나누어 집계하고 인접 변의 위치를 대조한다. |
+| W06, W09 | Alex Vlachos · SIGGRAPH 2010 강의 · [Water Flow in Portal 2](https://advances.realtimerendering.com/s2010/Vlachos-Waterflow%28SIGGRAPH%202010%20Advanced%20RealTime%20Rendering%20Course%29.pdf) | 24–25쪽의 두 겹 이동을 참고해 위상 경계, 주기 후 반복, 정지와 유향 반전을 GPU에서 확인한다. |
+| W06, W09 | Peytavie, Dupont, Guérin, Cortial, Benes, Gain, Galin · Pacific Graphics 2019 · [Procedural Riverscapes](https://www.cs.purdue.edu/homes/bbenes/papers/Peytavie19CGF.pdf) | 8–9쪽의 흐름 애니메이션을 참고해 굽이의 유선과 수심에 따른 속도 차이를 검사한다. |
+| W06, W07 | Robert Bridson, Matthias Müller-Fischer · SIGGRAPH 2007 강의 · [Fluid Simulation](https://www.cs.ubc.ca/~rbridson/fluidsimulation/fluids_notes.pdf) | 48–50쪽의 불완전 촐레스키 전처리를 참고해 잔차와 별도로 단면별 유량과 막힌 면의 누수를 측정한다. |
 
 ### 논문
 

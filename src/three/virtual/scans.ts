@@ -8,11 +8,14 @@ import ledgeColor from '../../../assets/virtual/coast_land_rocks_02-color.jpg?ur
 import ledgeNormal from '../../../assets/virtual/coast_land_rocks_02-normal.jpg?url'
 import ledgeArm from '../../../assets/virtual/coast_land_rocks_02-arm.jpg?url'
 import type { ScanMaps } from '../alpine'
+import type { Ground } from '../../engine/adaptive'
 import { rockLayer, turfShadowLayer } from '../contact'
 import { surfaceMaps } from '../surface-maps'
+import { obstacle } from '../river-flow'
 import { directBatch } from './direct'
 import { pageFrusta } from './frusta'
-import { checkPayload, type Layout } from './packed'
+import { proxyGeometry, scanTransform } from './scan-shape'
+import { checkPayload } from './packed'
 import { rangeSource } from './residency'
 import { openDirectory } from './stream'
 import type { VirtualOptions } from './runtime'
@@ -26,43 +29,6 @@ type Asset = keyof typeof assets
 type Scans = NonNullable<VirtualOptions['scans']>
 type Transform = NonNullable<Scans[Asset]>
 
-// Only decode the permanently resident proxy. Shared corners use the same
-// quantization domain as vertex pulling, including the two sides of UV seams.
-function proxyGeometry(layout: Layout, roots: Uint32Array[]) {
-  const xyz: number[] = [],
-    normals: number[] = [],
-    uv: number[] = [],
-    faces: number[] = []
-  const n = new T.Vector3()
-  for (const [i, page] of roots.entries()) {
-    const head = layout.pages[layout.roots[i]].children.length + 1
-    const offset = xyz.length / 3
-    for (let j = head; j < page[0]; j++) {
-      const f = page[j]
-      faces.push(offset + (f & 1023), offset + ((f >>> 10) & 1023), offset + (f >>> 20))
-    }
-    for (let j = page[0]; j < page.length; j += 4) {
-      xyz.push(
-        (page[j] & 65535) / 65535 - 0.5,
-        (page[j] >>> 16) / 65535 - 0.5,
-        page[j + 1] / 65535 - 0.5,
-      )
-      const x = ((page[j + 2] & 65535) / 65535) * 2 - 1,
-        y = ((page[j + 2] >>> 16) / 65535) * 2 - 1
-      const z = 1 - Math.abs(x) - Math.abs(y),
-        t = Math.max(0, -z)
-      n.set(x + (x >= 0 ? -t : t), y + (y >= 0 ? -t : t), z).normalize()
-      normals.push(n.x, n.y, n.z)
-      uv.push((page[j + 3] & 65535) / 65535, (page[j + 3] >>> 16) / 65535)
-    }
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.setIndex(faces)
-  return g
-}
 async function pinned(url: string, signal: AbortSignal) {
   const read = rangeSource(url)
   const layout = await openDirectory(read, signal)
@@ -84,6 +50,7 @@ async function pinned(url: string, signal: AbortSignal) {
 function outcrop(
   name: Asset,
   transform: Transform,
+  ground: Ground,
   settings: VirtualOptions,
   scene: T.Scene,
   gpu: T.WebGPURenderer | undefined,
@@ -110,26 +77,16 @@ function outcrop(
     : pinned(url, controller.signal)
   const ready = Promise.all([geometry, images.ready]).then(([{ layout, roots }]) => {
     controller.signal.throwIfAborted()
-    const { position, yaw, scale } = transform
-    const [x, y, z, extent] = layout.variants[0].domain
+    const shape = proxyGeometry(layout, roots)
+    const { matrix, diameter, center: anchor } = scanTransform(layout, transform, ground, shape)
     faces = layout.variants[0].faces
-    const rotation = new T.Quaternion().setFromAxisAngle(
-      new T.Vector3(0, 1, 0),
-      T.MathUtils.degToRad(yaw),
-    )
-    const diameter = extent * scale
-    center
-      .set(x, y, z)
-      .multiplyScalar(scale)
-      .applyQuaternion(rotation)
-      .add(new T.Vector3(...position))
-    const matrix = new T.Matrix4().compose(center, rotation, new T.Vector3().setScalar(diameter))
+    center.copy(anchor)
     instances.push({ variant: 0, matrix, diameter })
     // Use the whole source domain. The proxy can omit fine silhouette peaks.
     bounds.min.setScalar(-0.5)
     bounds.max.setScalar(0.5)
     bounds.applyMatrix4(matrix)
-    proxy = new T.Mesh(proxyGeometry(layout, roots), proxyMaterial)
+    proxy = new T.Mesh(shape, proxyMaterial)
     proxy.name = name + ' · fixed root'
     matrix.decompose(proxy.position, proxy.quaternion, proxy.scale)
     proxy.castShadow = true
@@ -142,6 +99,7 @@ function outcrop(
   })
   return {
     ready,
+    section: () => obstacle(proxy!.geometry, instances[0].matrix, true),
     get stats() {
       const status = direct?.stats
       return {
@@ -178,6 +136,7 @@ function outcrop(
 
 export function surveyScans(
   settings: VirtualOptions,
+  ground: Ground,
   scene: T.Scene,
   gpu: T.WebGPURenderer | undefined,
   waterLevel: number | undefined,
@@ -186,11 +145,12 @@ export function surveyScans(
 ) {
   const sites = (Object.keys(assets) as Asset[]).flatMap((name) => {
     const placement = settings.scans?.[name]
-    return placement ? [outcrop(name, placement, settings, scene, gpu, stone, invalidate)] : []
+    return placement ? [outcrop(name, placement, ground, settings, scene, gpu, stone, invalidate)] : []
   })
   const views = pageFrusta(waterLevel)
   return {
     ready: Promise.all(sites.map((s) => s.ready)),
+    sections: () => sites.map((s) => s.section()),
     idle: () => Promise.all(sites.map((s) => s.idle())),
     get stats() {
       return sites.map((s) => s.stats)

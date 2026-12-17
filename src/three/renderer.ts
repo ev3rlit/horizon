@@ -123,6 +123,9 @@ export class ThreeRenderer implements Renderer {
     if (micro) current.pending += micro.pending
     return { ...current, scans, terrain: terrain ? { ...terrain } : undefined, micro }
   }
+  get riverFlow() {
+    return this.activeGeometry?.flowStats
+  }
   get frameGraph() {
     return this.activePipeline?.inspect()
   }
@@ -372,6 +375,7 @@ export class ThreeRenderer implements Renderer {
         world,
         materials,
         origin,
+        data.terrain,
         beforeTerrain,
         () => {
           if (this.activeGeometry === parts) this.geometryUpdates.dispatchEvent(new Event('update'))
@@ -440,6 +444,7 @@ export class ThreeRenderer implements Renderer {
       parts.direct?.ready,
       parts.scans?.ready,
       parts.terrainPages?.ready,
+      parts.prepareFlow(data),
       raster.ready,
     ]).then(() => {})
     if (import.meta.hot && this.lastGood !== factory) {
@@ -454,7 +459,9 @@ export class ThreeRenderer implements Renderer {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         // A rebuilt page tree must be ready before an edit can replace
         // the active terrain. Use the transactional asynchronous stage.
-        if (parts.terrainPages && data.terrain !== updated.terrain) return
+        if ((parts.terrainPages || parts.scans || materials.flow) && data.terrain !== updated.terrain)
+          return
+        if (materials.flow && data.rocks !== updated.rocks) return
         const edit = parts.install(updated)
         drawingTerrain = updated.terrain
         const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants

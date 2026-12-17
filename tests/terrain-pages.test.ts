@@ -162,6 +162,19 @@ for (const name of ['08-romsdalen', '07-jungfrau']) {
     for (let i = 0; i < 4; i++) small.update(top, 520, origin)
     assert.equal(small.stats.resident, 9)
     assert.equal(small.stats.pending, 0)
+    const buffers = [small.geometry.index!, ...Object.values(small.geometry.attributes)]
+    const versions = buffers.map((b) => {
+      if (!(b instanceof T.BufferAttribute)) assert.fail('Unexpected interleaved page')
+      assert.notEqual(b.usage, T.DynamicDrawUsage, 'Unconditional upload on every pass')
+      return b.version
+    })
+    const writes = small.stats.uploaded
+    small.update(top, 520, origin)
+    assert.equal(small.stats.uploaded, writes)
+    assert.deepEqual(
+      buffers.map((b) => (b as T.BufferAttribute).version),
+      versions,
+    )
     const eye = new T.Vector3(...world.bookmarks![0].eye)
     const target = new T.Vector3(...world.bookmarks![0].target)
     const view = new T.PerspectiveCamera(47, 2.4, 0.1, 90000)
@@ -171,6 +184,8 @@ for (const name of ['08-romsdalen', '07-jungfrau']) {
     assert.equal(small.stats.bytes, fixed)
     assert.equal(small.stats.resident, 9)
     assert.ok(small.stats.evictions > 0)
+    assert.ok(small.stats.uploaded > writes)
+    assert.ok(buffers.every((b, i) => (b as T.BufferAttribute).version > versions[i]))
     const count = small.geometry.drawRange.count
     const prior = small.geometry.index!.array.slice(0, count)
     origin.set(4096, 1024, -8192)

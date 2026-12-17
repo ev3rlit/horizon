@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import { attribute, Fn, mix, normalLocal, positionLocal, userData } from 'three/tsl'
 import type { Boulder } from '../../engine/rocks'
 import type { readCrags } from '../crags'
 import { rockLayer, turfShadowLayer } from '../contact'
@@ -8,7 +9,32 @@ import type { VirtualOptions, Stone } from './runtime'
 type Settings = NonNullable<VirtualOptions['micro']>
 type Candidate = { rock: Stone; pixels: number; level: number; weight: number }
 type Entry = { levels: MicroLevel[]; geometries: Map<number, T.BufferGeometry>; bytes: number }
-type Draw = { level: number; mesh: T.Mesh; weight: number }
+type Draw = { level: number; mesh: MicroMesh; weight: number }
+
+// r187 keys the generated morph shader by each target attribute's id.
+// One pair of plain vertex streams lets every level and variant reuse
+// the same program. The weight belongs to the mesh, not to the material.
+export function microMaterial<M extends T.NodeMaterial>(material: M) {
+  const weight = userData('microWeight', 'float') as unknown as T.Node<'float'>
+  const position = mix(positionLocal, attribute('microPosition', 'vec3'), weight)
+  material.positionNode = Fn(() => {
+    normalLocal.assign(mix(normalLocal, attribute('microNormal', 'vec3'), weight))
+    return position
+  })()
+  material.castShadowPositionNode = position
+  return material
+}
+
+export class MicroMesh extends T.Mesh<T.BufferGeometry, T.Material> {
+  private readonly endpoint = new T.Vector3()
+  // Keep the CPU raycaster on the exact same interpolated surface.
+  override getVertexPosition(index: number, target: T.Vector3) {
+    const end = this.endpoint.fromBufferAttribute(this.geometry.attributes.microPosition, index)
+    return target
+      .fromBufferAttribute(this.geometry.attributes.position, index)
+      .lerp(end, this.userData.microWeight)
+  }
+}
 
 export function microGeometry(level: MicroLevel) {
   const geometry = new T.BufferGeometry()
@@ -16,11 +42,13 @@ export function microGeometry(level: MicroLevel) {
   geometry.setAttribute('position', new T.BufferAttribute(level.position, 3))
   geometry.setAttribute('normal', new T.BufferAttribute(level.normal, 3))
   geometry.setAttribute('uv', new T.BufferAttribute(level.uv, 2))
-  // The base of each morph subdivides the previous deformed surface
-  // exactly. Three evaluates the same morph in color and depth passes.
-  geometry.morphAttributes.position = [new T.BufferAttribute(level.target, 3)]
-  geometry.morphAttributes.normal = [new T.BufferAttribute(level.targetNormal, 3)]
-  geometry.computeBoundingSphere()
+  const end = new T.BufferAttribute(level.target, 3)
+  geometry.setAttribute('microPosition', end)
+  geometry.setAttribute('microNormal', new T.BufferAttribute(level.targetNormal, 3))
+  // The convex hull of both endpoints covers every interpolation weight.
+  geometry.computeBoundingBox()
+  geometry.boundingBox!.union(new T.Box3().setFromBufferAttribute(end))
+  geometry.boundingSphere = geometry.boundingBox!.getBoundingSphere(new T.Sphere())
   return geometry
 }
 
@@ -209,7 +237,7 @@ export function microRocks(
             release(mesh)
             stats.transitions++
           } else changed = true
-          mesh = new T.Mesh(geometry, material)
+          mesh = new MicroMesh(geometry, material)
           mesh.name = 'Astra micropolygon · ' + rock.input.id
           mesh.userData.generator = rock.source
           mesh.matrixAutoUpdate = false
@@ -220,7 +248,7 @@ export function microRocks(
           shadow = true
         }
         if (weight !== prior?.weight) shadow = true
-        mesh.morphTargetInfluences![0] = weight
+        mesh.userData.microWeight = weight
         mesh.matrix.copy(rock.matrix).setPosition(p.copy(rock.center).sub(origin))
         mesh.matrixWorldNeedsUpdate = true
         next.set(rock.input, { level, weight, mesh })

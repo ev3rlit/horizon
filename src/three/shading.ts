@@ -1,4 +1,5 @@
 import { SurfaceMaterial } from './surface-buffer'
+import { currentSlopes, riverFlow } from './river-flow'
 import {
   riverOptics,
   riverCoverage,
@@ -337,6 +338,7 @@ export function shading(
     const base = color(hex).mul(panel).mul(1.6)
     return material('metal', lighting(base, normalWorld, 0.36))
   }
+  const flow = riverFlow(world)
   const mirror =
     world.water && passes?.reflections !== false
       ? reflector({ resolutionScale: 0.5, bounces: false })
@@ -363,22 +365,31 @@ export function shading(
       )
       const chop = flowSetting.w
       const river = mountain && world.water.shoreDepth !== undefined
-      const wake = river ? mountain.wake(along).mul(flowSetting.z.abs().min(1)) : float(0)
+      const local = flow?.sample(p.xz, along, across, flowSetting.z)
+      const contactWake = river ? mountain.wake(along).mul(flowSetting.z.abs().min(1)) : float(0)
+      const wake = local
+        ? local.wake.max(contactWake.mul(local.influence.mul(-0.83).add(1)))
+        : contactWake
       const capillary = field(
         stream.add(current.mul(0.91)).mul(vec2(0.34, 0.097)).add(small.gb.mul(0.016)),
       )
       const swell = swirl.gb.sub(0.5).mul(0.69).add(rapids.gb.sub(0.5)).add(small.gb.sub(0.5).mul(0.47))
       const rough = river ? swell.add(capillary.gb.sub(0.5).mul(wake.mul(0.91).add(0.83))) : swell
       const wave = (
-        riverSource
-          ? rough
-              .mul(0.75)
-              .add(
-                riverRipples(stream.add(current), time, small.r.add(rapids.g))
-                  .mul(vec2(6.5, 10.4))
-                  .mul(wake.mul(1.03).add(0.92)),
-              )
-          : rough
+        local
+          ? currentSlopes(noise, stream, local.advection, flowSetting.z, time, wake)
+              .mul(local.advection.length().min(1.5).mul(0.33).add(0.72))
+              .mul(wake.mul(0.81).add(1))
+              .add(rough.mul(0.31))
+          : riverSource
+            ? rough
+                .mul(0.75)
+                .add(
+                  riverRipples(stream.add(current), time, small.r.add(rapids.g))
+                    .mul(vec2(6.5, 10.4))
+                    .mul(wake.mul(1.03).add(0.92)),
+                )
+            : rough
       ).mul(chop)
       const ripple = along.mul(wave.x.mul(0.153)).add(across.mul(wave.y.mul(0.096)))
       const normal = normalize(vec3(ripple.x, 1, ripple.y))
@@ -435,7 +446,7 @@ export function shading(
           small.g.mul(0.21).add(capillary.g.mul(0.35)).add(eddy.b.mul(0.44)),
         )
         const froth = wake
-          .mul(0.52)
+          .mul(local ? 0.91 : 0.52)
           .add(foam.mul(0.14))
           .saturate()
           .mul(aeration)
@@ -534,6 +545,7 @@ export function shading(
   }
   return {
     dome,
+    flow,
     land,
     metal,
     stone,
@@ -564,6 +576,7 @@ export function shading(
       extinction.value.fromArray(frame.extinction)
     },
     dispose() {
+      flow?.dispose()
       weather?.dispose()
       surfaceLayer?.dispose()
       grass?.dispose()

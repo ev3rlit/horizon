@@ -39,6 +39,7 @@ try {
     assert.match(stats, /WebGPU/)
     if (process.argv.includes('--terrain-pages')) assert.match(stats, /산악 지형 [1-9].+1,456,408면/)
     if (process.argv.includes('--micro')) assert.match(stats, /미세 변위 [1-5]개 .+512,000면/)
+    if (process.argv.includes('--river-flow')) assert.match(stats, /물길 [1-9].+셀 · 장애물 [1-9].+셀/)
     await page.screenshot({ path: join(out, 'player.png') })
     assert.deepEqual(errors, [])
   } finally {

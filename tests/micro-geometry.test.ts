@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import * as T from 'three/webgpu'
+import { MicroMesh, microGeometry, microMaterial } from '../src/three/virtual/micro'
 import { readCrags } from '../src/three/crags'
 import { parseWorld } from '../src/engine/world'
 import {
@@ -176,6 +178,38 @@ test('near rocks · welded seams, directed boundaries, dyadic morphs and fold-fr
   }
   assert.ok(seams > 0)
   console.log({ variants: count, triangles, seams, minArea })
+})
+
+test('micropolygons · two draws sharing a shader have independent displacements, bounds and picking', () => {
+  const level = microLevels(source(0), 0, 0.018)[0]
+  const geometry = microGeometry(level)
+  const material = microMaterial(new T.MeshBasicNodeMaterial())
+  const a = new MicroMesh(geometry, material),
+    b = new MicroMesh(geometry, material)
+  a.userData.microWeight = 0.25
+  b.userData.microWeight = 0.83
+  assert.deepEqual(geometry.morphAttributes, {})
+  assert.ok(material.castShadowPositionNode && material.positionNode)
+  const base = new T.Vector3(),
+    end = new T.Vector3(),
+    p = new T.Vector3()
+  let separated = 0
+  for (let i = 0; i < level.position.length / 3; i += 7) {
+    base.fromArray(level.position, 3 * i)
+    end.fromArray(level.target, 3 * i)
+    assert.ok(geometry.boundingBox!.containsPoint(base) && geometry.boundingBox!.containsPoint(end))
+    for (const draw of [a, b]) {
+      draw.getVertexPosition(i, p)
+      assert.ok(geometry.boundingSphere!.containsPoint(p))
+      assert.ok(p.distanceTo(base.clone().lerp(end, draw.userData.microWeight)) < 1e-7)
+    }
+    if (a.getVertexPosition(i, new T.Vector3()).distanceTo(p) > 1e-4) separated++
+  }
+  assert.ok(separated > 10)
+  a.dispose()
+  b.dispose()
+  geometry.dispose()
+  material.dispose()
 })
 
 test('projection · monotone level and continuous weight both ways, no oscillation in dead band', () => {

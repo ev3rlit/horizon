@@ -26,6 +26,8 @@
 
 **다섯 기능을 한 장면에서 보려면** `npm run build` 후 `npm run play:cinematic -- --bookmark=outcrop --paused --gate`를 실행하세요. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](TODO.md#다섯-기능의-통합-검사)을 참고하세요.
 
+`--bookmark=lip`은 수면 45cm 위에서 본 강둑입니다. `run`은 여울, `cross`는 두 바위 사이, `peaks`는 역광 전경입니다. **Space**를 누르면 바위 주변에서 흐름이 갈라지고 하류에 물결이 생깁니다. `play:cinematic`에 포함한 이 효과만 켜려면 `npm run play:romsdalen -- --river-flow --bookmark=stones --gate`를 사용하세요. [물길 계산과 한계](TODO.md#수심과-바위에-따른-흐름--w06-w09)와 [30초 재생 측정](TODO.md#다섯-기능과-강물의-재생-성능)을 확인할 수 있습니다.
+
 ### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
 
 ![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)

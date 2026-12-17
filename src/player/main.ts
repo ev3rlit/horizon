@@ -129,15 +129,20 @@ class Player extends Viewport {
       let source = text ?? this.files.get(id)
       if (source === undefined) throw new Error('목록에 없는 월드입니다. ' + id)
       const raster = launch.get('virtual')
-      if (raster && !text && (id === '08-romsdalen.json' || id === '07-jungfrau.json')) {
+      const valley = id === '08-romsdalen.json'
+      const flow = valley && launch.has('river-flow')
+      if (!text && (flow || (raster && (valley || id === '07-jungfrau.json')))) {
         const demo = JSON.parse(source)
-        demo.render.rockPixelError ??= 1.4
-        demo.render.virtualGeometry = { raster, debug: launch.has('clusters') }
-        if (launch.has('terrain-pages')) demo.render.virtualGeometry.terrain = {}
-        if (launch.has('micro')) demo.render.virtualGeometry.micro = {}
-        if (launch.has('geology') && id === '08-romsdalen.json') {
-          demo.render.virtualGeometry.scans = romsdalenScans()
-          demo.bookmarks.push(...surveyViews)
+        if (flow) demo.render.passes.riverFlow = true
+        if (raster) {
+          demo.render.rockPixelError ??= 1.4
+          demo.render.virtualGeometry = { raster, debug: launch.has('clusters') }
+          if (launch.has('terrain-pages')) demo.render.virtualGeometry.terrain = {}
+          if (launch.has('micro')) demo.render.virtualGeometry.micro = {}
+          if (launch.has('geology') && valley) {
+            demo.render.virtualGeometry.scans = romsdalenScans()
+            demo.bookmarks.push(...surveyViews)
+          }
         }
         source = JSON.stringify(demo)
       }

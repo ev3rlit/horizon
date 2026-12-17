@@ -52,6 +52,11 @@ export async function landscape(gl) {
   }
   return {
     device: renderer.device,
+    geometryStats: () => ({
+      geometry: renderer.virtualGeometry,
+      flow: renderer.riverFlow,
+      memory: renderer.memory,
+    }),
     motion,
     async load(source, reuse) {
       workerMs = 0

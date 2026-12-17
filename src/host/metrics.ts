@@ -5,6 +5,7 @@ export function metrics(s: Viewport) {
     view = s.display
   const { debugView, debugLevel, frameGraph, targetBudget, memory } = s.renderer
   const vg = s.renderer.virtualGeometry
+  const flow = s.renderer.riverFlow
   const mib = (bytes: number) => (bytes / 1048576).toFixed(1)
   return [
     d.api +
@@ -98,6 +99,16 @@ export function metrics(s: Viewport) {
             ' / ' +
             vg.micro.limit.toLocaleString() +
             '면',
+        ]
+      : []),
+    ...(flow
+      ? [
+          '물길 ' +
+            flow.cells.toLocaleString() +
+            '셀 · 장애물 ' +
+            (flow.rockCells + flow.scanCells).toLocaleString() +
+            '셀 · 잔차 ' +
+            flow.residual.toExponential(1),
         ]
       : []),
     ...s.gpuPasses

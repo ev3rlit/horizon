@@ -14,6 +14,7 @@ import { riverSource, riverOptics, waterFresnel, waterTransmittance } from '../s
 import { renderTo } from '../src/three/render-state.ts'
 import { defaultWaterExtinction } from '../src/engine/time.ts'
 import { bankProbe } from './river-bank-probe.mjs'
+import { probeVelocity } from './river-velocity-probe.mjs'
 
 // The center ray hits level water at 45 degrees. The bed encodes its own
 // projected coordinates, so a CPU test can locate the optical hit directly.
@@ -89,7 +90,18 @@ export async function probeWater(forceWebGL, reversedDepthBuffer) {
     slab.position.set(0, -0.19, -2.19)
     const stone = await sample()
     const bank = await bankProbe(gpu, source)
-    return { reversed: source.reversed, samples: source.samples, bed, edge, blocked, dry, stone, bank }
+    const velocity = !reversedDepthBuffer ? await probeVelocity(gpu) : undefined
+    return {
+      reversed: source.reversed,
+      samples: source.samples,
+      bed,
+      edge,
+      blocked,
+      dry,
+      stone,
+      bank,
+      velocity,
+    }
   } finally {
     for (const root of [scene, surface]) {
       for (const mesh of root.children) {

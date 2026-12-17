@@ -46,13 +46,15 @@ export function terrainPool(
     if (!(attr instanceof T.BufferAttribute) || !(attr.array instanceof Float32Array))
       throw Error('Unsupported terrain channel ' + name)
     const data = new Float32Array(capacity * attr.itemSize)
-    const buffer = new T.BufferAttribute(data, attr.itemSize).setUsage(T.DynamicDrawUsage)
+    // Mark only installed slots dirty. Three r187 treats DynamicDrawUsage
+    // as an unconditional upload on *each* pass, including the reflection.
+    const buffer = new T.BufferAttribute(data, attr.itemSize)
     vertexBytes += 4 * attr.itemSize
     geometry.setAttribute(name, buffer)
     return { buffer, data, width: attr.itemSize, src: attr.array }
   })
   const corners = new Uint32Array(Math.min(3 * sourceFaces, rootCorners + slots * maxCorners))
-  const element = new T.BufferAttribute(corners, 1).setUsage(T.DynamicDrawUsage)
+  const element = new T.BufferAttribute(corners, 1)
   geometry.setIndex(element)
   geometry.setDrawRange(0, 0)
   const active = new Int32Array(slots).fill(-1)

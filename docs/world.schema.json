@@ -1244,6 +1244,9 @@
             "waterRefraction": {
               "type": "boolean"
             },
+            "riverFlow": {
+              "type": "boolean"
+            },
             "rockBRDF": {
               "type": "boolean"
             }
@@ -1397,6 +1400,21 @@
                       "minimum": -360,
                       "maximum": 360
                     },
+                    "pitch": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "roll": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "embed": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
                     "scale": {
                       "default": 1,
                       "type": "number",
@@ -1440,6 +1458,21 @@
                       "type": "number",
                       "minimum": -360,
                       "maximum": 360
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "roll": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "embed": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
                     },
                     "scale": {
                       "default": 1,

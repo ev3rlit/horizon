@@ -3,6 +3,22 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { browserTest } from './browser.mjs'
 import { compare, measureRGB } from './pixels.mjs'
 
+function checkVelocity(v) {
+  assert.ok(v.rockCells === 64 && v.residual < 1e-6)
+  assert.ok(Math.abs(v.open[0] - 1) < 0.03 && Math.abs(v.open[1]) < 0.03)
+  assert.ok(v.upstream[0] < 0.25 && v.upstream[0] > 0)
+  assert.ok(v.top[1] < -0.3 && v.bottom[1] > 0.3)
+  assert.ok(Math.hypot(v.dry[0], v.dry[1]) < 0.001)
+  assert.ok(v.upstream[2] < 0.01 && v.downstream[2] > 0.75)
+  assert.ok(v.back[0][2] > 0.75 && v.back[1][2] < 0.01)
+  // A negative transverse component times zero can produce IEEE -0.
+  assert.ok(v.across.every((x, i) => x === (i === 0 ? 1 : 0)))
+  assert.ok(v.still.every((x, i) => x === (i === 3 ? 1 : 0)))
+  assert.ok(v.stopped.max < 0.0001 && v.repeat.max < 0.0001)
+  assert.ok(v.period.mean > 0.1 && v.step.mean > 0.005)
+  assert.ok(v.smallStep.mean < v.step.mean / 50 && v.smallStep.max < 0.01)
+}
+
 // Check the shader against an independent ray/plane intersection in metres.
 function checkOptics({ bed, blocked, dry, stone, edge, bank }) {
   assert.equal(bank.tested, 257 * 257 * 17 * 2)
@@ -195,6 +211,7 @@ await browserTest(async (browser, url) => {
         )
         report.fixtures.push(probe)
         checkOptics(probe)
+        if (!reversed) checkVelocity(probe.velocity)
       }
       await probeWorld(page, gl, dir, report)
       assert.deepEqual(report.errors, [])

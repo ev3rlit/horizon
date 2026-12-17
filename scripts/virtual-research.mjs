@@ -67,7 +67,7 @@ writeFileSync(path('index.json'), JSON.stringify(index, null, 2) + '\n')
 writeFileSync(
   path('index.html'),
   `<!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra · 가상화 지오메트리 연구 자료</title><style>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra · 가상화 지오메트리와 하천 연구 자료</title><style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#182923;--green:#165946;--line:#d4dad1;--mute:#526058}
 body{font:16px/1.6 system-ui,'Apple SD Gothic Neo',sans-serif;color:var(--ink);margin:auto;padding:clamp(16px,4vw,48px);max-width:1216px;background:#faf9f4}
@@ -87,7 +87,7 @@ input{width:min(360px,77vw)}ol{margin:0;padding:0}li{display:grid;grid-template-
 @media(max-width:750px){li{grid-template-columns:minmax(0,1fr);gap:12px} .actions{justify-content:start;gap:20px}.actions a:first-child{width:auto}.topic{display:inline-block;margin-right:14px} .tools{gap:8px}p{font-size:15px}}
 </style></head><body>
 <header><nav><span>ASTRA　/　RESEARCH</span><a href="index.json">원본 색인 JSON</a></nav>
-<h1>가상화 지오메트리 연구 자료</h1><p>논문과 발표 자료 ${Object.keys(index).length}건 · ${pages}쪽　각 원문에서 엔진에 적용할 실험을 정리했습니다.</p></header>
+<h1>가상화 지오메트리와 하천 연구 자료</h1><p>논문과 발표 자료 ${Object.keys(index).length}건 · ${pages}쪽　각 원문에서 엔진에 적용할 실험을 정리했습니다.</p></header>
 <main><section aria-label="자료 필터"><div class="tools"><select id="topic" aria-label="연구 분야"><option value="">전체 분야</option>${Object.entries(
     topics,
   )

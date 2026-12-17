@@ -18,6 +18,9 @@ const angle = bounded(limits.azimuth)
 const scanPlacement = z.strictObject({
   position: vector,
   yaw: angle.default(0),
+  pitch: n.min(-90).max(90).optional(),
+  roll: n.min(-90).max(90).optional(),
+  embed: n.min(0).max(2).optional(),
   scale: n.min(0.01).max(100).default(1),
 })
 const pose = z.strictObject({ eye: vector, target: vector, fov: bounded(limits.fov) })
@@ -256,6 +259,7 @@ export const worldSchema = z
           contactShadows: z.boolean().optional(),
           reflections: z.boolean().optional(),
           waterRefraction: z.boolean().optional(),
+          riverFlow: z.boolean().optional(),
           rockBRDF: z.boolean().optional(),
         })
         .optional(),
@@ -334,6 +338,12 @@ export const worldSchema = z
         code: 'custom',
         path: ['render', 'passes', 'rockBRDF'],
         message: 'GGX 암석 재질에는 산악 지형이 필요합니다.',
+      })
+    if (w.render.passes?.riverFlow && (!alpine?.bench?.course || w.water?.shoreDepth === undefined))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'passes', 'riverFlow'],
+        message: '하천 흐름에는 산악 지형의 물길과 물가 깊이 설정이 필요합니다.',
       })
     if (w.render.passes?.waterRefraction && !alpine)
       ctx.addIssue({
