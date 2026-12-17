@@ -89,6 +89,17 @@ export function metrics(s: Viewport) {
             ' MiB',
         ]
       : []),
+    ...(vg?.micro
+      ? [
+          '미세 변위 ' +
+            vg.micro.rocks +
+            '개 · ' +
+            vg.micro.triangles.toLocaleString() +
+            ' / ' +
+            vg.micro.limit.toLocaleString() +
+            '면',
+        ]
+      : []),
     ...s.gpuPasses
       .slice(0, 3)
       .map(

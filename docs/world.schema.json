@@ -1302,6 +1302,36 @@
                 "direct"
               ]
             },
+            "micro": {
+              "type": "object",
+              "properties": {
+                "rocks": {
+                  "default": 5,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "triangles": {
+                  "default": 512000,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2000000
+                },
+                "pixelError": {
+                  "default": 1.35,
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 16
+                },
+                "amplitude": {
+                  "default": 0.009,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.018
+                }
+              },
+              "additionalProperties": false
+            },
             "terrain": {
               "type": "object",
               "properties": {

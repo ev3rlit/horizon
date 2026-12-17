@@ -228,6 +228,22 @@ function Passes({ s }: { s: Studio }) {
                     }}
                   />
                 </label>
+                <label className="pass">
+                  근접 바위 · 미세 변위
+                  <input
+                    type="checkbox"
+                    checked={!!w.render.virtualGeometry.micro}
+                    onChange={(event) => {
+                      const value = event.currentTarget.checked
+                      s.change((next) => {
+                        const vg = next.render.virtualGeometry!
+                        if (value)
+                          vg.micro = { rocks: 5, triangles: 512000, pixelError: 1.35, amplitude: 0.009 }
+                        else delete vg.micro
+                      })
+                    }}
+                  />
+                </label>
                 {w.terrain.elevation?.id === 'romsdalen' && (
                   <label className="pass">
                     실사 절벽과 강둑 · 283만 면

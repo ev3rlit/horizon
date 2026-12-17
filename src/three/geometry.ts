@@ -1,6 +1,7 @@
 import directData from '../../assets/virtual/crags.avg?url&no-inline'
 import { directBatch } from './virtual/direct'
 import { surveyScans } from './virtual/scans'
+import { microRocks } from './virtual/micro'
 import { openPages, virtualCrags } from './virtual/runtime'
 import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
@@ -20,7 +21,7 @@ import * as T from 'three/webgpu'
 import type { Vec3, World } from '../engine/world'
 import type { Geometry } from '../engine/compile'
 import type { shading } from './shading'
-import { basaltGeometry, rockBatch, rockGeometry } from './rocks'
+import { basaltGeometry, rockBatch, rockGeometry, rockMatrix } from './rocks'
 
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
@@ -113,6 +114,11 @@ export function geometry(
       ? directBatch(directGpu, directData, 1024, options, materials.stone(), invalidate)
       : undefined
   if (direct) scene.add(direct.group)
+  const micro =
+    options?.micro && options.micro.triangles && adaptive && finishes.stone
+      ? microRocks(adaptive, options.micro, finishes.stone, invalidate)
+      : undefined
+  if (micro) scene.add(micro.group)
   const scans = options?.scans
     ? surveyScans(
         options,
@@ -187,6 +193,23 @@ export function geometry(
     }
     return batches
   }
+  const casters = new WeakMap<T.InstancedMesh, Geometry['rocks']>()
+  const transform = new T.Object3D()
+  // Remove the exact instances now cast by the deformed meshes. Rebuild
+  // only affected batches and retain absolute centres for future rebases.
+  function syncCasters(batches: T.InstancedMesh[]) {
+    if (!micro?.membersChanged) return
+    for (const mesh of batches) {
+      const all = casters.get(mesh)!
+      if (mesh.count === all.length && !all.some(micro.has)) continue
+      const rows = all.filter((b) => !micro.has(b))
+      mesh.count = rows.length
+      mesh.userData.generators = rows.map((b) => b.id.split('/')[0])
+      rows.forEach((stone, i) => mesh.setMatrixAt(i, rockMatrix(transform, stone)))
+      centers.set(mesh, rows)
+      locate(mesh, rows)
+    }
+  }
   function stones(data: Geometry['rocks']) {
     if (!finishes.stone) return []
     const groups = rocks.map((): Geometry['rocks'] => [])
@@ -204,6 +227,7 @@ export function geometry(
     return groups.flatMap((rows, i) =>
       partition(rows, stoneLimit).map((group) => {
         const mesh = batch(rockBatch(group, finishes.stone!, rocks[i]), group)
+        if (micro) casters.set(mesh, group)
         // Keep the fixed, size-based casters for cached directional and
         // contact shadows. The viewing camera gets the projected batches.
         if (adaptive) mesh.layers.set(rockLayer)
@@ -308,6 +332,7 @@ export function geometry(
                 pages,
                 world.render.passes?.reflections === false ? undefined : world.water?.level,
                 direct,
+                micro,
               )
             : undefined,
       projected:
@@ -343,6 +368,7 @@ export function geometry(
     pages,
     direct,
     scans,
+    micro,
     get terrainPages() {
       return current ? terrainPages.get(current.land) : undefined
     },
@@ -368,6 +394,7 @@ export function geometry(
         this.pull ? pulled! : finishes.stone!,
         this.full,
       )
+      if (current) syncCasters(current.rocks)
       if (frame.render.rockPixelError !== undefined)
         current?.projected?.update(
           frame.pose.eye,
@@ -395,6 +422,7 @@ export function geometry(
       const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)
         return hit.object.userData.generators?.[hit.instanceId] as string | undefined
+      return hit?.object.userData.generator as string | undefined
     },
     dispose() {
       if (current) {
@@ -404,6 +432,7 @@ export function geometry(
       pages?.dispose()
       direct?.dispose()
       scans?.dispose()
+      micro?.dispose()
       pulled?.dispose()
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()

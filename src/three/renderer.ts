@@ -119,7 +119,9 @@ export class ThreeRenderer implements Renderer {
     }
     const terrain = parts.terrainPages?.stats
     if (terrain) current.pending += terrain.pending
-    return { ...current, scans, terrain: terrain ? { ...terrain } : undefined }
+    const micro = parts.micro?.stats
+    if (micro) current.pending += micro.pending
+    return { ...current, scans, terrain: terrain ? { ...terrain } : undefined, micro }
   }
   get frameGraph() {
     return this.activePipeline?.inspect()
@@ -237,9 +239,22 @@ export class ThreeRenderer implements Renderer {
       if (parts) parts.full = full
       this.exporting = true
       stage.draw(frame)
-      if (parts?.direct || parts?.scans) {
-        await Promise.all([parts.direct?.idle(), parts.scans?.idle()])
-        this.requireDevice()
+      if (parts?.direct || parts?.scans || parts?.micro) {
+        // A completed micro mesh can return a lower-priority stone to
+        // the DAG. Submit its new demand and drain that feedback before
+        // encoding the still. Streaming previews never wait on this loop.
+        while (
+          parts.micro?.stats.pending ||
+          parts.direct?.stats?.pending ||
+          parts.scans?.stats.some((site) => site.pending)
+        ) {
+          await Promise.all([parts.direct?.idle(), parts.scans?.idle(), parts.micro?.idle()])
+          this.requireDevice()
+          stage.draw(frame)
+        }
+        // Encode a clean submission with the settled caster set. The
+        // short-range vegetation shadow can still change on the final
+        // page installation draw, even with identical triangle counts.
         stage.draw(frame)
       }
       // The invocation copies the current bitmap synchronously, before the
@@ -408,7 +423,13 @@ export class ThreeRenderer implements Renderer {
       mountain,
       origin,
       this.device,
-      (frame) => parts.visibility(camera, this.gpu.domElement.height, frame, this.exporting),
+      (frame) => {
+        parts.visibility(camera, this.gpu.domElement.height, frame, this.exporting)
+        if (parts.micro?.shadowDirty) {
+          light.shadow.needsUpdate = true
+          if (contact) contact.light.shadow.needsUpdate = true
+        }
+      },
       river,
     )
     const direction = new T.Vector3()

@@ -10,6 +10,7 @@ import url from '../../../assets/alpine/crags.vg.bin?url&no-inline'
 import { type Archive, type Cluster, validateArchive } from './archive'
 import { PageCache, rangeSource, type ReadRange } from './residency'
 import { selectCut, buildCut, predictEye } from './selection'
+import type { MicroRocks } from './micro'
 
 export type VirtualOptions = NonNullable<World['render']['virtualGeometry']>
 type Library = ReturnType<typeof readCrags>
@@ -27,7 +28,8 @@ export function openPages(options: VirtualOptions, source: Uint8Array, invalidat
   return new PageCache(archive, owners, read, options.pages, options.reads, invalidate)
 }
 
-type Stone = {
+export type Stone = {
+  input: Boulder
   matrix: T.Matrix4
   center: T.Vector3
   diameter: number
@@ -42,10 +44,12 @@ export function virtualCrags(
   pages: PageCache | undefined,
   waterLevel?: number,
   direct?: DirectBatch,
+  micro?: MicroRocks,
 ) {
   const group = new T.Group()
   const transform = new T.Object3D()
   const objects = stones.map((rock) => ({
+    input: rock,
     matrix: rockMatrix(transform, rock).clone(),
     center: new T.Vector3(...rock.center),
     diameter: Math.max(...rock.scale),
@@ -112,9 +116,14 @@ export function virtualCrags(
       serial++
       stats.rocks = stats.detailed = stats.clusters = stats.triangles = stats.batches = 0
       pages?.begin(full)
+      micro?.update(objects, eye, origin, scale * tolerance, view, mirror ? reflection : undefined)
       detailed.length = 0
       for (const batch of batches.values()) batch.items.length = 0
       for (const rock of objects) {
+        if (micro?.has(rock.input)) {
+          stats.rocks++
+          continue
+        }
         sphere.center.copy(rock.center)
         sphere.radius = rock.radius
         if (pages && moving && ahead.intersectsSphere(sphere)) {

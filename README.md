@@ -24,6 +24,8 @@
 
 `npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](src/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
 
+**다섯 기능을 한 장면에서 보려면** `npm run build` 후 `npm run play:cinematic -- --bookmark=outcrop --paused --gate`를 실행하세요. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](TODO.md#다섯-기능의-통합-검사)을 참고하세요.
+
 ### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
 
 ![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)

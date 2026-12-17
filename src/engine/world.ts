@@ -269,6 +269,14 @@ export const worldSchema = z
           pages: z.int().min(0).max(512).default(256),
           reads: z.int().min(1).max(32).default(12),
           raster: z.enum(['standard', 'hardware', 'hybrid', 'direct']).default('hardware'),
+          micro: z
+            .strictObject({
+              rocks: z.int().min(1).max(12).default(5),
+              triangles: z.int().min(0).max(2000000).default(512000),
+              pixelError: n.min(0.1).max(16).default(1.35),
+              amplitude: n.min(0).max(0.018).default(0.009),
+            })
+            .optional(),
           terrain: z
             .strictObject({
               pages: z.int().min(0).max(4096).default(512),

@@ -134,6 +134,7 @@ class Player extends Viewport {
         demo.render.rockPixelError ??= 1.4
         demo.render.virtualGeometry = { raster, debug: launch.has('clusters') }
         if (launch.has('terrain-pages')) demo.render.virtualGeometry.terrain = {}
+        if (launch.has('micro')) demo.render.virtualGeometry.micro = {}
         if (launch.has('geology') && id === '08-romsdalen.json') {
           demo.render.virtualGeometry.scans = romsdalenScans()
           demo.bookmarks.push(...surveyViews)

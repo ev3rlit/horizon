@@ -12,7 +12,11 @@ const pages = Number(process.env.PAGES ?? 1024)
 const cells = Number(process.env.CELLS ?? 832)
 const gl = process.argv.includes('--gl'),
   debug = process.argv.includes('--clusters')
-const ids = process.env.VIEWS?.split(',') ?? ['stones', 'outcrop', 'strata', 'valley', 'outcrop']
+const cycling = process.argv.includes('--cycles')
+const circuit = ['stones', 'outcrop', 'strata', 'valley']
+const ids = cycling
+  ? Array.from({ length: 6 }, () => circuit).flat()
+  : (process.env.VIEWS?.split(',') ?? [...circuit, 'outcrop'])
 await browserTest(async (browser, url) => {
   const errors = [],
     requests = new Map()
@@ -62,8 +66,10 @@ await browserTest(async (browser, url) => {
     debug,
     terrain: process.argv.includes('--terrain'),
     micro: process.argv.includes('--micro'),
+    capture: process.argv.includes('--capture'),
+    cycling,
   }
-  const status = await page.evaluate(async ({ gl, pages, cells, debug, terrain, micro }) => {
+  const status = await page.evaluate(async ({ gl, pages, cells, debug, terrain, micro, capture }) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
@@ -83,9 +89,22 @@ await browserTest(async (browser, url) => {
     if (!(await engine.load(JSON.stringify(world), { bookmark: 'stones' })))
       throw Error('Failed to load scans')
     const cold = gpu.virtualGeometry
+    const loadMs = performance.now() - load
     window.checkSite = async (id) => {
-      engine.recall(id)
+      if (!engine.recall(id)) throw Error('Unknown bookmark ' + id)
       const start = performance.now()
+      // Ask for a still immediately after a cold seek. The PNG must
+      // match a later, fully settled frame, including newly built meshes.
+      let still
+      if (capture) {
+        const frame = world.bookmarks.find((b) => b.id === id).frame
+        const bytes = await engine.capture({ frame, manual: true })
+        const reader = new FileReader()
+        still = await new Promise((resolve) => {
+          reader.onload = () => resolve(reader.result.split(',')[1])
+          reader.readAsDataURL(new Blob([bytes]))
+        })
+      }
       for (let i = 0; i < 180; i++) {
         engine.draw()
         await gpu.submitted()
@@ -96,6 +115,7 @@ await browserTest(async (browser, url) => {
           return {
             id,
             photo,
+            still,
             stats,
             settledMs: performance.now() - start,
             frames: i + 1,
@@ -111,14 +131,19 @@ await browserTest(async (browser, url) => {
       await engine.dispose()
       if (gpu.virtualGeometry) throw Error('leaked stage')
     }
-    return { device: gpu.device, cold, loadMs: performance.now() - load }
+    return { device: gpu.device, cold, loadMs }
   }, config)
   const records = [],
     photos = {}
   for (const id of ids) {
-    const { photo, ...row } = await page.evaluate((id) => window.checkSite(id), id)
+    const { photo, still, ...row } = await page.evaluate((id) => window.checkSite(id), id)
     const buf = Buffer.from(photo, 'base64')
     const key = photos[id] ? id + '-return' : id
+    if (still) {
+      const captured = Buffer.from(still, 'base64')
+      await writeFile(join(out, key + '-capture.png'), captured)
+      row.capture = measureRGB(captured, buf)
+    }
     if (photos[id]) row.repeat = measureRGB(photos[id], buf)
     photos[id] = buf
     records.push(row)
@@ -140,6 +165,24 @@ await browserTest(async (browser, url) => {
     )
     assert.deepEqual(errors, [])
     assert.equal(row.stats.failed, 0)
+    if (config.micro) {
+      const m = row.stats.micro
+      assert.ok(m.rocks <= 5 && m.rocks === m.levels.reduce((a, b) => a + b, 0))
+      assert.equal(m.limit, 512000)
+      assert.ok(m.triangles <= m.limit && m.triangles >= m.source)
+      assert.ok(m.cached <= 6 && m.pending === 0)
+      if (id === 'stones' || id === 'outcrop') assert.ok(m.rocks > 0 && m.triangles > m.source)
+    }
+    if (config.terrain) {
+      const t = row.stats.terrain
+      assert.ok(t.outer > 0 && t.pages > t.outer && t.pending === 0)
+      assert.ok(t.triangles > 0 && t.triangles <= t.sourceFaces && t.resident <= t.slots)
+    }
+    if (config.capture)
+      assert.ok(
+        row.capture.mean < 0.01 && row.capture.p99 <= 1,
+        'Still differs ' + JSON.stringify(row.capture),
+      )
     assert.equal(
       row.stats.scans.reduce((s, r) => s + r.faces, 0),
       2829072,
@@ -150,6 +193,20 @@ await browserTest(async (browser, url) => {
       assert.ok(asset.bytes <= (pages + 8) * 18936)
     }
     if (row.repeat) assert.ok(row.repeat.mean < 0.5 && row.repeat.p99 < 4, 'Repeat scan differs')
+  }
+  if (cycling) {
+    // Initial visits populate the LRU and compile shaders. Subsequent
+    // circuits must not retain bindings for removed micro meshes.
+    for (const id of circuit) {
+      const visits = records.filter((r) => r.id === id).slice(1)
+      const warm = visits[0].memory
+      for (const { memory } of visits.slice(1)) {
+        assert.ok(memory.uniformBuffers <= warm.uniformBuffers + 4, 'Unreleased uniforms at ' + id)
+        assert.ok(memory.geometries <= warm.geometries + 1, 'Unreleased geometry at ' + id)
+        assert.ok(memory.textures <= warm.textures + 1, 'Unreleased morph textures at ' + id)
+      }
+    }
+    if (config.micro) assert.ok(records.at(-1).stats.micro.evictions > 0)
   }
   await page.evaluate(() => window.closeSite())
   await page.close()

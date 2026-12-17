@@ -37,6 +37,8 @@ try {
     const stats = await page.locator('#hud').innerText()
     assert.match(stats, /실사 스캔 .+2,829,072면/)
     assert.match(stats, /WebGPU/)
+    if (process.argv.includes('--terrain-pages')) assert.match(stats, /산악 지형 [1-9].+1,456,408면/)
+    if (process.argv.includes('--micro')) assert.match(stats, /미세 변위 [1-5]개 .+512,000면/)
     await page.screenshot({ path: join(out, 'player.png') })
     assert.deepEqual(errors, [])
   } finally {
