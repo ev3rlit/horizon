@@ -1276,6 +1276,41 @@
           "type": "number",
           "minimum": 0.25,
           "maximum": 8
+        },
+        "virtualGeometry": {
+          "type": "object",
+          "properties": {
+            "pages": {
+              "default": 256,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            "reads": {
+              "default": 12,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "raster": {
+              "default": "hardware",
+              "type": "string",
+              "enum": [
+                "standard",
+                "hardware",
+                "hybrid"
+              ]
+            },
+            "occlusion": {
+              "default": true,
+              "type": "boolean"
+            },
+            "debug": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

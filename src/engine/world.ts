@@ -259,6 +259,15 @@ export const worldSchema = z
       exposure: bounded(limits.exposure),
       resolution: bounded(limits.resolution),
       rockPixelError: bounded(limits.rockPixelError).optional(),
+      virtualGeometry: z
+        .strictObject({
+          pages: z.int().min(0).max(512).default(256),
+          reads: z.int().min(1).max(32).default(12),
+          raster: z.enum(['standard', 'hardware', 'hybrid']).default('hardware'),
+          occlusion: z.boolean().default(true),
+          debug: z.boolean().default(false),
+        })
+        .optional(),
     }),
   })
   .superRefine((w, ctx) => {
@@ -277,6 +286,15 @@ export const worldSchema = z
         code: 'custom',
         path: ['render', 'rockPixelError'],
         message: '화면 오차에 따른 암석 정밀도는 산악 지형에서 지원합니다.',
+      })
+    if (
+      w.render.virtualGeometry &&
+      (!alpine || !w.rocks?.length || w.render.rockPixelError === undefined)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'virtualGeometry'],
+        message: '가상화 지오메트리에는 산악 지형, 바위와 rockPixelError가 필요합니다.',
       })
     if (w.water?.extinction && !alpine)
       ctx.addIssue({

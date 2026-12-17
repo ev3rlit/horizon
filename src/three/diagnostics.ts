@@ -194,8 +194,29 @@ async function readWindow(device: GPUDevice, pools: { source?: GPUBuffer; count:
 // Join the inspector UID to the actual query offset, never the callback order.
 class PassNames extends InspectorBase {
   private names = new Map<string, string>()
+  override beginCompute(uid: string, node: Parameters<InspectorBase['beginCompute']>[1]) {
+    if (Array.isArray(node) && node.length > 1) {
+      this.names.set(
+        uid,
+        node[0]?.name?.startsWith('MeshletDrawingPipeline') ? 'meshlet batch' : 'compute batch',
+      )
+      return
+    }
+    const first = Array.isArray(node) ? node[0] : node
+    this.names.set(
+      uid,
+      first?.name === 'Alpine root growth'
+        ? 'growth'
+        : first?.name?.replace('DrawingPipeline ', ' ') || 'compute',
+    )
+  }
   override beginRender(uid: string, scene: Scene, camera: Camera, target: RenderTarget | null) {
-    const name = target?.texture.name
+    // Occluder passes can have a depth attachment and no color texture.
+    const name = target?.texture?.name
+    if (target && !target.textures.length) {
+      this.names.set(uid, 'depth-only')
+      return
+    }
     const label = scene.name?.startsWith('Bloom [')
       ? 'bloom'
       : name === 'reflection-sky' ||
@@ -305,7 +326,7 @@ export class GpuTimer {
         work = backend.timestampQueryPool.compute?.currentQueryIndex ?? 0
         if (names)
           this.labels = [
-            ...Array<string>(work / 2).fill('growth'),
+            ...names.labels(backend.timestampQueryPool.compute, work),
             ...names.labels(backend.timestampQueryPool.render, count),
           ]
         result = Promise.all([

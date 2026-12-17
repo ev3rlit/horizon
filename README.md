@@ -18,6 +18,8 @@
 
 `npm run play:romsdalen -- --bookmark=riverside --gate`에서 강을 따라가며 자갈과 초지의 경계, 낮은 햇빛과 반사를 확인하세요. [스위스와 노르웨이의 식생 렌더링, 실제 속도와 제작법](docs/features/ta/alpine-guide.ko.md)을 함께 볼 수 있습니다.
 
+`npm run build` 후 `npm run play:virtual -- --gate`로 롬스달렌의 [가상화 지오메트리 실험](TODO.md#가상화-지오메트리-실행과-검증)을 실행합니다. `--clusters`를 추가하면 GPU 메시릿을 색으로 구분합니다. **I**로 페이지 수와 GPU 측정값을 확인하세요.
+
 ### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
 
 ![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)

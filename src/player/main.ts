@@ -125,8 +125,15 @@ class Player extends Viewport {
     this.loading = true
     this.refresh()
     try {
-      const source = text ?? this.files.get(id)
+      let source = text ?? this.files.get(id)
       if (source === undefined) throw new Error('목록에 없는 월드입니다. ' + id)
+      const raster = launch.get('virtual')
+      if (raster && !text && (id === '08-romsdalen.json' || id === '07-jungfrau.json')) {
+        const demo = JSON.parse(source)
+        demo.render.rockPixelError ??= 1.4
+        demo.render.virtualGeometry = { raster, debug: launch.has('clusters') }
+        source = JSON.stringify(demo)
+      }
       const view = startup ? initialView() : undefined
       if (await this.engine.load(source, view)) {
         this.entered(start)

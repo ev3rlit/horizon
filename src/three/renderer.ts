@@ -1,3 +1,4 @@
+import { clusterRaster } from './virtual/raster'
 import { debugViews, supportedView, type DebugView } from './debug-pipeline'
 import { bladeLayer } from './vegetation-view'
 import { waterGrid } from './water-grid'
@@ -92,6 +93,20 @@ export class ThreeRenderer implements Renderer {
   private readonly drainSoftwareQueue?: () => void
   private submitMs = 0
   private activePipeline?: ReturnType<typeof framePipeline>
+  private readonly stages = new WeakMap<Stage, ReturnType<typeof geometry>>()
+  private activeGeometry?: ReturnType<typeof geometry>
+  private activeRaster?: ReturnType<typeof clusterRaster>
+  readonly geometryUpdates = new EventTarget()
+  prepareStill() {
+    const group = this.activeGeometry?.virtualGroup
+    if (group && this.view === 'color' && !this.activeGeometry?.pages?.stats.pending)
+      return this.activeRaster?.prepareStill(group)
+  }
+  get virtualGeometry() {
+    const parts = this.activeGeometry
+    if (!parts?.pages) return
+    return { ...parts.pages.stats, ...parts.virtualStats, ...this.activeRaster?.stats }
+  }
   get frameGraph() {
     return this.activePipeline?.inspect()
   }
@@ -188,6 +203,9 @@ export class ThreeRenderer implements Renderer {
   }
   async capture(stage: Stage, frame: Frame, restore: Frame, size?: { width: number; height: number }) {
     this.requireDevice()
+    const parts = this.stages.get(stage)
+    const full = parts?.pages ? await parts.pages.snapshot() : undefined
+    this.requireDevice()
     const { width, height, scale } = this
     if (size && Math.max(size.width, size.height) > this.device.maxTexture)
       throw new Error('목표 해상도가 장치 한도를 넘습니다.')
@@ -202,6 +220,7 @@ export class ThreeRenderer implements Renderer {
         this.referenceCapture = true
         this.resize(size.width, size.height)
       }
+      if (parts) parts.full = full
       this.exporting = true
       stage.draw(frame)
       // The invocation copies the current bitmap synchronously, before the
@@ -213,13 +232,15 @@ export class ThreeRenderer implements Renderer {
         ),
       )
     } finally {
+      if (parts) parts.full = undefined
       this.exporting = false
       if (size) {
         this.referenceCapture = false
         this.scale = scale
         this.resize(width, height)
       }
-      if (!this.lost.aborted && (size || frame !== restore || this.view !== 'color')) stage.draw(restore)
+      if (!this.lost.aborted && (full || size || frame !== restore || this.view !== 'color'))
+        stage.draw(restore)
     }
     const bytes = new Uint8Array(await (await pending).arrayBuffer())
     this.requireDevice()
@@ -312,7 +333,9 @@ export class ThreeRenderer implements Renderer {
             if (this.referenceCapture && view === camera) drain()
           }
         : undefined
-      parts = geometry(scene, world, materials, origin, beforeTerrain)
+      parts = geometry(scene, world, materials, origin, beforeTerrain, () => {
+        if (this.activeGeometry === parts) this.geometryUpdates.dispatchEvent(new Event('update'))
+      })
       parts.install(data).commit()
     } catch (e) {
       river?.target.dispose()
@@ -362,11 +385,12 @@ export class ThreeRenderer implements Renderer {
       river,
     )
     const direction = new T.Vector3()
-    let ready = materials.ready
+    const raster = clusterRaster(this.gpu, camera, world.render.virtualGeometry)
+    let ready = Promise.all([materials.ready, parts.pages?.ready, raster.ready]).then(() => {})
     if (import.meta.hot && this.lastGood !== factory) {
       ready = Promise.resolve(ready).then(() => checkPrograms(this.gpu, scene, camera))
     }
-    return {
+    const stage: Stage = {
       ready,
       // A shader HMR replaces the factory, even for an identical world.
       canReuse: (next) => !this.candidate && identity === sceneKey(next),
@@ -465,13 +489,25 @@ export class ThreeRenderer implements Renderer {
         contact?.align(eye, direction, changed || moved, origin)
         tuft?.align(eye, direction, true, origin)
         this.gpu.toneMappingExposure = render.exposure
-        pipeline.draw(frame, this.exporting ? 'color' : this.view, this.level)
+        const view = this.exporting ? 'color' : this.view
+        raster.draw(view === 'color' && !this.exporting, (pull) => {
+          parts.pull = pull
+          pipeline.draw(frame, view, this.level)
+        })
+        this.activeGeometry = parts
+        this.activeRaster = raster
         this.activePipeline = pipeline
         this.lastGood = factory
         this.submitMs = performance.now() - start
       },
       dispose: () => {
         if (this.activePipeline === pipeline) this.activePipeline = undefined
+        if (this.activeGeometry === parts) {
+          this.activeGeometry = undefined
+          this.activeRaster = undefined
+        }
+        this.stages.delete(stage)
+        raster.dispose()
         pipeline.dispose()
         parts.dispose()
         const geometries = new Set<T.BufferGeometry>()
@@ -491,6 +527,8 @@ export class ThreeRenderer implements Renderer {
         scene.clear()
       },
     }
+    this.stages.set(stage, parts)
+    return stage
   }
   dispose() {
     return this.gpu.dispose()

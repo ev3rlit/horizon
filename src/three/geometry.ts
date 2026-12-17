@@ -1,3 +1,5 @@
+import { openPages, virtualCrags } from './virtual/runtime'
+import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
 import { bedSampler } from '../engine/turf'
 import { grassHabitat, type GrassSite } from '../engine/sward'
@@ -22,6 +24,7 @@ type Parts = {
   grass?: ReturnType<typeof grassTiles>
   plants: LeafBatch[]
   rocks: T.InstancedMesh[]
+  virtual?: ReturnType<typeof virtualCrags>
   projected?: ReturnType<typeof projectedCrags>
   structures: T.InstancedMesh[]
 }
@@ -34,6 +37,7 @@ export function geometry(
   materials: Surfaces,
   origin: T.Vector3,
   beforeTerrain?: T.Mesh['onBeforeRender'],
+  invalidate: () => void = () => {},
 ) {
   // Preserve double-precision centers separately from the float32 instance
   // buffers. Repeated shifts must always start from the original numbers.
@@ -65,12 +69,14 @@ export function geometry(
   const cube = new T.BoxGeometry()
   const stoneLimit = world.terrain.elevation ? 384 : 32000
   const grassLimit = 1536
-  const crags =
+  const packed =
     world.rocks?.length && world.terrain.elevation?.alpine
-      ? readCrags(
-          Uint8Array.from(atob(cragData.slice(cragData.indexOf(',') + 1)), (c) => c.charCodeAt(0))
-            .buffer,
-        )
+      ? Uint8Array.from(atob(cragData.slice(cragData.indexOf(',') + 1)), (c) => c.charCodeAt(0))
+      : undefined
+  const crags = packed ? readCrags(packed.buffer) : undefined
+  const pages =
+    packed && world.render.virtualGeometry
+      ? openPages(world.render.virtualGeometry, packed, invalidate)
       : undefined
   const rocks = crags
     ? crags.shapes
@@ -95,6 +101,10 @@ export function geometry(
     signal: materials.signal(),
     stone: rocks.length ? materials.stone() : undefined,
   }
+  // The GPU drawing pipelines evaluate colorNode on pulled vertices.
+  // Keep the original opaque fragment graph for shadows and diagnostics.
+  const pulled = pages ? new T.NodeMaterial() : undefined
+  if (pulled) pulled.colorNode = finishes.stone!.fragmentNode as T.Node<'vec4'>
   finishes.land.shadowSide = T.DoubleSide
   const clips = new WeakMap<T.Mesh, ReturnType<typeof splitTerrain>>()
   function ground(terrain: Geometry['terrain']) {
@@ -207,6 +217,7 @@ export function geometry(
       parts.land,
       ...parts.rocks,
       ...(parts.projected?.meshes ?? []),
+      ...(parts.virtual ? [parts.virtual.group] : []),
       ...parts.structures,
       ...parts.plants,
       ...(parts.grass ? [parts.grass.group] : []),
@@ -220,6 +231,7 @@ export function geometry(
       })
     if (parts.plants !== keep?.plants) for (const batch of parts.plants) batch.dispose()
     if (parts.rocks !== keep?.rocks) for (const batch of parts.rocks) batch.dispose()
+    if (parts.virtual !== keep?.virtual) parts.virtual?.dispose()
     if (parts.projected !== keep?.projected)
       for (const batch of parts.projected?.meshes ?? []) batch.dispose()
     if (parts.structures !== keep?.structures) for (const batch of parts.structures) batch.dispose()
@@ -250,10 +262,21 @@ export function geometry(
           ? before.plants
           : plantGroups(next.plants, site),
       rocks: before && next.rocks === data?.rocks ? before.rocks : stones(next.rocks),
+      virtual:
+        before && next.rocks === data?.rocks
+          ? before.virtual
+          : pages && adaptive
+            ? virtualCrags(
+                next.rocks,
+                adaptive,
+                pages,
+                world.render.passes?.reflections === false ? undefined : world.water?.level,
+              )
+            : undefined,
       projected:
         before && next.rocks === data?.rocks
           ? before.projected
-          : adaptive && finishes.stone
+          : !pages && adaptive && finishes.stone
             ? projectedCrags(next.rocks, adaptive, finishes.stone, stoneLimit)
             : undefined,
       structures:
@@ -280,10 +303,27 @@ export function geometry(
   }
   return {
     install,
+    pages,
+    get virtualStats() {
+      return current?.virtual?.stats
+    },
+    get virtualGroup() {
+      return current?.virtual?.group
+    },
+    pull: false,
+    full: undefined as Map<number, Cluster[]> | undefined,
     rebase() {
       if (current) position(current)
     },
     visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame) {
+      current?.virtual?.update(
+        camera,
+        rasterHeight,
+        frame.render.rockPixelError!,
+        origin,
+        this.pull ? pulled! : finishes.stone!,
+        this.full,
+      )
       if (frame.render.rockPixelError !== undefined)
         current?.projected?.update(
           frame.pose.eye,
@@ -315,6 +355,8 @@ export function geometry(
         scene.remove(...meshes(current))
         release(current)
       }
+      pages?.dispose()
+      pulled?.dispose()
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()
       flora?.sedge.dispose()

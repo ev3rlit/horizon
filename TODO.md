@@ -2,9 +2,9 @@
 
 **목표**　개발자가 TypeScript로 월드와 렌더링 정책을 작성하고, 같은 장면을 Studio에서 편집하고 Player에서 걷고 지정 프레임으로 촬영한다. 첫 품질 기준은 라우마강을 따라 걸을 때 물속의 돌, 젖은 강둑, 이끼와 먼 산이 하나의 공간으로 보이는 것이다.
 
-**범위**　12개 분야, 144개 기능. 체크박스 하나가 기능 하나다. P0–P8은 첫 적용 순서이며 분야 번호와 별개다. 같은 문제를 푸는 기법은 대조 실험을 거쳐 조합을 고른다. 모든 효과를 동시에 켤 필요는 없다.
+**범위**　12개 분야, 150개 기능. 체크박스 하나가 기능 하나다. P0–P8은 첫 적용 순서이며 분야 번호와 별개다. 같은 문제를 푸는 기법은 대조 실험을 거쳐 조합을 고른다. 모든 효과를 동시에 켤 필요는 없다.
 
-**현재 진척**　2026-12-16 기준 18개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개다. 남은 126개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G03·G10**의 바위와 지형 전환, **W06·W09**의 물 흐름과 장애물 반응이다.
+**현재 진척**　2026-12-16 기준 25개 항목에서 수용 기준을 확인했다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 5개, 가상화 지오메트리 7개다. 남은 125개에는 일부 구현한 기능도 포함한다. 우선순위는 **E12**의 메모리 한도 확대, **H01·H02·H04–H07**의 시간축 안정화, **G03–G06·G10**의 지형 전환과 GPU 가시성 검증, **W06·W09**의 물 흐름과 장애물 반응이다.
 
 **기록 규칙**　구현 일부가 있으면 각 절의 ‘현재’에 기록한다. 체크는 해당 줄의 수용 기준과 재현 가능한 근거를 함께 남겼을 때만 한다. 기존 기능도 같은 기준으로 확인한다. 보류하거나 대체한 항목은 이유와 비교 결과를 남긴다.
 
@@ -121,20 +121,60 @@ engine.draw()
 - 굴절은 평평한 수면의 위쪽 시점과 화면 안에 있는 불투명 표면에 한정한다. 불연속이나 화면 경계에서 원래 위치의 투과색으로 돌아간다. [라우마강 현장 사진](docs/references/alpine/README.md)의 녹색 물빛과 젖은 암석을 참고했다. RGB 감쇠 계수는 장면을 위해 조정했으며 현장의 실측 자료는 확보하지 못했다.
 - 네이티브 WebGPU의 `npm run test:lifetime`은 36회 중 첫 Jungfrau 검사에서 실패했다. 72 → 192 → 72프레임을 탐색하자 360×150 이미지의 3,128픽셀이 달라졌다. 8비트 RGB 채널 절대 오차의 평균은 0.094, p99는 3, 최대는 45였다. 분리 실험에서 그리기 명령, 버퍼 쓰기 값, 바위·식생의 그림자 맵이 같은 경우에도 차이가 발생했다. 원인은 미확정이다. 변경 전 코드의 반복 촬영에서도 해시 차이를 확인했다. WebGL 2는 36회 모두 일치했다. [수명 검사](tests/lifetime.mjs)는 바이트 일치 기준을 유지하고 월드별 첫 불일치의 원본 두 장과 RGB 차이를 보존한다.
 
-## 01. Geometry · 지오메트리 (10)
+## 01. Geometry · 지오메트리 (16)
 
 현재 [적응형 지형](src/engine/adaptive.ts), [지형 범위 제거](src/three/terrain-ranges.ts)와 [크기별 바위 메시](src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
 
-- [ ] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
-- [ ] G02 · P4 · **Meshlet** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
+- [x] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
+- [x] G02 · P4 · **Meshlet / Cluster** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
 - [ ] G03 · P4 · **Screen Space Error LOD** — 투영 오차로 지형과 바위의 단계를 선택하고 시야각과 해상도별 픽셀 오차를 기록한다.
-- [ ] G04 · P4 · **GPU Driven Rendering** — GPU에서 가시 목록을 압축하고 CPU 기준 목록과 일치하는지 비교한다.
+- [ ] G04 · P4 · **GPU-Driven Rendering** — GPU에서 가시 목록을 압축하고 CPU 기준 목록과 일치하는지 비교한다.
 - [ ] G05 · P4 · **Indirect Draw** — GPU가 생성한 인덱스·인스턴스 수로 읽기 되돌림 없이 그린다. 0개와 최대치도 시험한다.
 - [ ] G06 · P4 · **Hi-Z Occlusion Culling** — 깊이 피라미드로 확실히 가려진 묶음만 제외하고 급회전에서 잘못 사라진 면을 센다.
 - [ ] G07 · P4 · **Adaptive Tessellation** — 시점에 따라 가까운 면을 세분화하고 인접 단계 사이의 균열을 검사한다.
 - [ ] G08 · P5 · **Micro Displacement** — 작은 굴곡이 윤곽과 그림자에 함께 나타나도록 정점을 변위한다.
-- [ ] G09 · P5 · **Geometry Streaming** — 이동 방향으로 메시를 미리 읽고 급격한 위치 변경 시 오래된 요청을 취소한다.
+- [x] G09 · P5 · **Geometry Streaming** — 이동 방향으로 메시를 미리 읽고 급격한 위치 변경 시 오래된 요청을 취소한다.
 - [ ] G10 · P4 · **Seamless LOD Transition** — 전환 구간을 왕복하며 경계 픽셀의 위치·밝기 급변과 단계 진동을 측정한다.
+- [x] G11 · P4 · **Hierarchical LOD** — 바위 한 개 안에서도 그룹별 오차에 따라 세분화하고 해상도를 높일 때 세 단계 이상의 단조로운 상세도 증가를 확인한다.
+- [x] G12 · P4 · **Cluster DAG** — 서로 다른 페이지의 부모를 한꺼번에 교체한다. 모든 교체에서 바깥 모서리가 같고 최종 면의 방향·중복도가 원본과 같아야 한다.
+- [ ] G13 · P4 · **Software Rasterization** — 작은 삼각형을 컴퓨트로 그린다. 표본 규칙, 깊이 충돌, 경계 누락과 크기별 손익분기점을 하드웨어 결과와 대조한다.
+- [x] G14 · P4 · **Hardware Rasterization** — WebGPU로 정점을 가져와 간접 그리기를 실행한다. 같은 상세도에서 일반 그리기 대비 강둑과 굽이의 8비트 RGB 평균 절대 오차를 각각 0.5 미만으로 유지한다.
+- [ ] G15 · P4 · **Visibility Buffer** — 픽셀별 가시 삼각형을 기록한 뒤 재질을 계산한다. UV 경계와 미분, 물과 겹친 면, 다중 표본의 일치율과 대역폭을 검사한다.
+- [x] G16 · P4 · **Geometry Compression** — 인덱스를 클러스터 단위로 압축하고 임의 페이지를 복원한다. 16비트 원시 인덱스보다 작은지와 정점 속성·면 방향 보존을 검사한다.
+
+### 가상화 지오메트리 실행과 검증
+
+첫 적용 범위는 융프라우와 롬스달렌의 스캔 바위 15종이다. 위 12개 핵심 기술은 G01–G04, G06, G09, G11–G16에 대응한다. G05는 간접 그리기, G07·G08은 실제 표면 디테일 생성, G10은 전환 품질에 대한 별도 검사다. 체크는 이 범위의 수용 기준을 뜻한다.
+
+1. `npm run build:virtual`로 [변환기](scripts/build-virtual-crags.ts)를 실행한다. 이미 생성한 파일은 `npm run build:virtual -- --check`로 다시 만들어 바이트 단위로 비교한다.
+2. `npm run build` 후 `npm run play:virtual -- --gate`로 GPU 경로를 연다. `--clusters`를 더하면 메시릿별로 색이 다르다. Player에서 **I**로 상세 페이지·오류·GPU 집계와 시간 측정을 확인한다. 혼합 경로는 `npm run play:romsdalen -- --standard-depth --virtual=hybrid --gate`로 연다.
+3. `npm run studio`로 띄운 로컬 주소에서 `/player.html?world=08-romsdalen.json&standardDepth&virtual=hardware&clusters`를 연다. Studio는 `/?world=08-romsdalen.json&standardDepth`에서 **속성 → 환경 → 렌더 패스**를 열고 **바위 · 화면 크기별 정밀도**와 **가상화 지오메트리 · 바위**를 켠다. [월드 스키마](src/engine/world.ts)에서 `render.rockPixelError`와 `render.virtualGeometry`를 함께 지정한다.
+
+```ts
+world.render.rockPixelError = 1.4
+world.render.virtualGeometry = {
+  pages: 256, reads: 12, raster: 'hardware', occlusion: true, debug: false
+}
+```
+
+- **변환과 정확성**　[meshoptimizer](https://github.com/zeux/meshoptimizer)의 WASM으로 최대 정점 64개·삼각형 64개의 메시릿을 만든다. 서로 닿은 메시릿을 모아 경계를 고정하고 단순화·재분할한다. [검사](tests/virtual-geometry.test.ts)는 그룹 교체 전후의 방향 있는 경계, 정점 위치·법선·UV와 최종 삼각형을 원본에 대조한다. 모든 단계 합계 114,148면, 1,943클러스터, 269페이지다. [페이지](src/three/virtual/archive.ts)에는 16비트 정점 번호표와 8비트 로컬 인덱스가 들어간다. 원시 16비트 인덱스는 684,888바이트, 경계 구를 포함한 바이너리는 566,160바이트, 메타데이터는 별도 59,068바이트다. 기존 정점 사전과 원본 파일은 계속 필요하다.
+- **선택과 스트리밍**　[TypeScript 런타임](src/three/virtual/runtime.ts)이 본 카메라와 수면 반사의 시야를 합치고 작은 바위는 기존 저해상도 메시 두 단계를 쓴다. [선택기](src/three/virtual/selection.ts)는 누적 오차·크기·초점거리와 경계 구까지의 거리로 세분화를 결정한다. [캐시](src/three/virtual/residency.ts)는 루트 15장을 고정하고 상세 페이지만 예산에 넣는다. 선형 이동을 네 번의 제출만큼, 최대 3 m까지 예측한다. 현재 요청이 예측 요청보다 우선한다. 2 m를 넘는 이동에서는 예측을 중단한다. 불필요한 읽기는 취소하고 손상·미도착 시 부모를 유지한다. 웹은 HTTP Range를 사용한다. 서버가 전체 파일을 주면 재사용하며 Electron은 로컬 번들을 한 번 읽는다. 정지 화면 내보내기는 전체 페이지를 확보한 뒤 일반 경로를 쓴다.
+- **래스터**　[연결 코드](src/three/virtual/raster.ts)에서 Three.js r187의 [MeshletDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/MeshletDrawingPipeline.js)과 [VisibilityBufferDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.js)을 선택한다. WebGPU 표준 깊이에서 TSL로 생성한 WGSL이 메시릿 컬링, Hi-Z, 간접 그리기를 수행한다. 혼합 경로는 `maxRasterSize=2`로 컴퓨트 래스터와 가시성 버퍼를 쓴다. 역방향 깊이와 WebGL 2에서는 동일한 DAG를 일반 경로로 그린다. 그림자는 기존 고정 메시를 유지한다.
+- **남은 규모 문제**　현재 DAG를 순회하고 선택한 면을 조립하는 작업은 CPU가 한다. Three.js가 이 결과를 GPU용 메시릿으로 다시 나눈다. HUD의 상세 클러스터 수와 GPU 집계는 모수가 다르다. 다음 검증은 압축 페이지를 GPU에서 직접 읽는 DAG 순회, 정점까지 분리한 스트리밍, 수백만 면 단일 자산과 지형의 메모리 상한, 급회전·원점 이동에서의 차폐 오류다. 스캔 원본의 해상도가 표면 디테일의 한계를 결정한다.
+
+### 롬스달렌 실측
+
+`npm test`는 페이지 손상·취소·퇴출·예측 우선순위·원본 복원을 검사한다. [GPU 검사](tests/virtual-geometry.mjs)는 `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 FRAMES=96 OUT=artifacts/virtual/full npm run test:virtual -- --walk`로 재현한다. 표준 깊이 WebGPU를 지원하는 장치에서 `--studio`를 추가하면 정지 상태에서의 클러스터 준비와 경로 전환도 검사한다. Apple M1 Max, Chromium 156, 4× MSAA 설정에서 측정했다. 세 경로 모두 가상화 지오메트리를 켰다. 일반 경로도 같은 상세도를 선택한다. 호출 수는 강둑 장면 전체이며 RGB 오차는 일반 경로에 대한 채널별 절대 차이의 평균이다. 이동은 370–405프레임 36개에서 프레임마다 GPU 완료까지 기다린 경과 시간이다. 단일 실행이므로 성능 보장값으로 사용하지 않는다.
+
+| 표준 깊이 WebGPU | 강둑 그리기 호출 | 강둑 RGB 평균 / p99 | 강의 굽이 RGB 평균 | 이동 중앙값 / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 일반 | 176 | 0 / 0 | 0 | 28.65 / 30.70 ms |
+| GPU 메시릿 | 75 | 0.057 / 1 | 0.043 | 30.25 / 40.20 ms |
+| 혼합 | 177 | 0.168 / 3 | 0.129 | 37.45 / 98.40 ms |
+
+- 강둑에서 시야에 포함한 바위 2,391개 중 45개가 상세 경로를 썼다. 상세 페이지 163개와 루트를 합쳐 361,131바이트를 읽었다. 이 값은 페이지 데이터만 집계한다. 메타데이터·공유 정점·조립 메시와 전체 GPU 사용량은 별도다.
+- GPU 명령에서 간접 그리기와 컴퓨트 컬링, Hi-Z, 혼합 모드의 소프트웨어 래스터 실행을 확인했다. Hi-Z를 끄면 GPU 집계는 6,951에서 7,656으로 늘었다. 두 시점의 Hi-Z 전후 RGB 오차 p99는 0이지만 최대는 19와 26이다. 급회전에서 오차를 분류할 때까지 G06은 열어 둔다.
+- 강둑의 역방향 깊이와 WebGL 2 대체 경로는 각각 평균 0.130과 1.112였다. GPU 메시릿의 호출 감소가 이동 시간 개선으로 이어지지 않아 기존 월드의 기본 설정을 유지한다. 고해상도 PNG와 수치는 `artifacts/virtual/full/`에 기록된다.
 
 ## 02. Terrain · 지형 (12)
 
@@ -327,7 +367,24 @@ engine.draw()
 
 ## 구현에 참고할 원자료
 
-논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건을 기능 ID에 연결했다. 이 중 공개 원문 PDF 20건(논문·사전 원고 19편과 발표 1건, 총 358쪽)을 로컬에 수집했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+기존 자료는 논문과 사전 원고 20편, 기술 보고서·제작사 발표·전문서 4건이다. 로컬 PDF는 기존 20건 358쪽에 아래 10건 446쪽을 더해 총 30건 804쪽이다. Hi-Z는 기존 DOI 항목과 같은 연구이며 이번에 원문을 확보했다. `artifacts/cinematic/research/index.html`에서 분야·저자·제목·기능 ID로 검색할 수 있고 `index.json`에는 URL, 페이지 수와 SHA-256이 있다. 로컬 자료는 Git 추적 대상에서 제외된다. 아래 실험은 Astra에서 검증할 가설이다. 논문에 나온 수치와 플랫폼은 이 엔진의 실측값으로 쓰지 않는다. 원문은 저자와 발행처 링크에서 확인할 수 있다.
+
+### 가상화 지오메트리 원문과 검증 과제
+
+논문 7편과 기술 발표 3건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다.
+
+| 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
+| --- | --- | --- |
+| G01, G03, G09, G11–G16 | Brian Karis, Rune Stubbe, Graham Wihlidal · SIGGRAPH 2021 강의 · [Nanite: A Deep Dive](https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf) | 46–50쪽의 병합·재분할, 62–68쪽의 투영 오차, 122–129쪽의 스트리밍을 기준으로 부모 교체와 미도착 페이지 처리를 검증한다. |
+| G01, G11–G14 | Brian Karis · HPG 2022 기조 발표 · [Journey to Nanite](https://www.highperformancegraphics.org/slides22/Journey_to_Nanite.pdf) | 장면 복잡도를 높이면서 CPU 선택과 GPU 래스터의 비용을 분리하고 병목이 이동하는 구간을 찾는다. |
+| G10–G12 | Cignoni, Ganovelli, Gobbetti, Marton, Ponchio, Scopigno · IEEE Visualization 2005 · [Batched Multi Triangulation](https://vcgdata.isti.cnr.it/Publications/2005/CGGMPS05/BatchedMT_Vis05.pdf) | 다수의 부모가 다른 페이지에 나뉘었을 때 모든 의존성이 충족된 묶음만 교체하고 양쪽의 경계 모서리를 대조한다. |
+| G02, G04 | Jensen, Frisvad, Bærentzen · JCGT 2023 · [Performance Comparison of Meshlet Generation Strategies](https://jcgt.org/published/0012/02/01/paper.pdf) | 정점 재사용률, 클러스터 반경, 컬링 뒤 삼각형 수로 분할 전략을 비교한다. |
+| G04–G06 | Ulrich Haar, Sebastian Aaltonen · SIGGRAPH 2015 강의 · [GPU-Driven Rendering Pipelines](https://advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf) | GPU가 압축한 가시 목록과 CPU 판정 결과를 비교하고 빈 목록과 최대 용량의 간접 그리기를 시험한다. |
+| E05, G06 | Greene, Kass, Miller · SIGGRAPH 1993 · [Hierarchical Z-Buffer Visibility](https://www.cs.princeton.edu/courses/archive/spr01/cs598b/papers/greene93.pdf) | 화면 가장자리와 빈 픽셀에서 차폐를 끈 화면과 비교하고 급회전 직후 잘못 제외한 클러스터를 센다. |
+| G09, G16 | Yoon, Lindstrom · IEEE TVCG 2007 · [Random-Accessible Compressed Triangle Meshes](https://www.vacet.org/publications/Yoon_Vis2007.pdf) | 임의 순서에서 페이지 하나를 복원할 때 읽은 바이트와 추가로 필요한 정점 사전 크기를 함께 잰다. |
+| G02, G16 | Kuth 외 · VMV 2024 · [Towards Practical Meshlet Compression](https://gpuopen.com/download/publications/Towards_Practical_Meshlet_Compression_paper.pdf) | 묶음 내부 인덱스와 정점 재매핑 표의 비용을 분리하고 원본 삼각형 방향과 UV를 복원한다. |
+| G13, G14 | Laine, Karras · HPG 2011 · [High-Performance Software Rasterization on GPUs](https://research.nvidia.com/sites/default/files/pubs/2011-08_High-Performance-Software-Rasterization/laine2011hpg_paper.pdf) | 미세 삼각형의 크기와 경사에 따라 두 래스터 경로의 픽셀 포함 규칙과 깊이 일치율을 측정한다. |
+| G15 | Burns, Hunt · JCGT 2013 · [The Visibility Buffer: A Cache-Friendly Approach to Deferred Shading](https://jcgt.org/published/0002/02/04/paper.pdf) | 가시성 ID에서 복원한 보간 좌표와 미분값을 기존 셰이더에 대조해 젖은 돌의 반사와 UV 경계를 검사한다. |
 
 ### 논문
 

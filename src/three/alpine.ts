@@ -13,7 +13,7 @@ import {
   mix,
   normalWorld,
   normalize,
-  positionGeometry,
+  positionLocal,
   pow,
   smoothstep,
   texture,
@@ -318,7 +318,7 @@ export function alpineSurface(
     const grad = (skin ? mix(rockGrad, skin.gradient, turf) : rockGrad).mul(snow.mul(-0.65).add(1))
     const normal = normalize(n.add(grad.sub(n.mul(dot(n, grad)))))
     const dirt = boulder
-      ? smoothstep(-0.24, 0.28, positionGeometry.y).mul(0.56).add(0.44)
+      ? smoothstep(-0.24, 0.28, positionLocal.y).mul(0.56).add(0.44)
       : (detail ? contacts.ao.max(detail.ao) : contacts.ao).mul(-0.67).add(1)
     const recess = skyAccess.mul(-0.73).add(1).clamp(0.49, 1.15)
     const occlusion = dirt.mul(recess).mul(cup.mul(-0.31).add(1))

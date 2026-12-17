@@ -19,6 +19,9 @@ import type { Node, NodeBuilder } from 'three/webgpu'
 // r187 exposes fragment XY in TSL but omits W. Request the same builtin
 // from the active backend so the WGSL and GLSL paths use the same maths.
 export const surveyPosition = Fn((builder: NodeBuilder) => {
+  // A visibility resolve draws a bounding box. Its reciprocal W belongs
+  // to the box, while Three supplies the actual triangle in positionWorld.
+  if ((builder.context as { getTextureGradient?: unknown }).getTextureGradient) return positionWorld
   const xy = (builder as NodeBuilder & { getFragCoord?: () => string }).getFragCoord?.()
   if (!xy?.endsWith('.xy')) return positionWorld
   const inverseW = expression(xy.slice(0, -2) + 'w', 'float') as unknown as Node<'float'>

@@ -13,8 +13,9 @@ const page = player ? 'player.html' : 'index.html'
 const location = dev
   ? new URL('http://127.0.0.1:5173/' + page)
   : pathToFileURL(path.join(__dirname, '..', 'dist', page))
-for (const name of ['world', 'frame', 'bookmark'])
+for (const name of ['world', 'frame', 'bookmark', 'virtual'])
   if (flag(name)) location.searchParams.set(name, flag(name))
+if (args.includes('--clusters')) location.searchParams.set('clusters', '1')
 if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')

@@ -4,6 +4,7 @@ export function metrics(s: Viewport) {
   const d = s.renderer.device,
     view = s.display
   const { debugView, debugLevel, frameGraph, targetBudget, memory } = s.renderer
+  const vg = s.renderer.virtualGeometry
   const mib = (bytes: number) => (bytes / 1048576).toFixed(1)
   return [
     d.api +
@@ -31,6 +32,30 @@ export function metrics(s: Viewport) {
         ]),
     ...(frameGraph
       ? ['그래프 ' + frameGraph.passes.length + ' 패스 · ' + frameGraph.slots + ' 타깃']
+      : []),
+    ...(vg
+      ? [
+          '가상화 · ' +
+            (debugView !== 'color' ? '진단' : vg.raster) +
+            (vg.reason ? ' (' + vg.reason + ')' : '') +
+            ' · 상세 바위 ' +
+            vg.detailed +
+            ' / ' +
+            vg.rocks,
+          '페이지 ' +
+            vg.resident +
+            ' · 대기 ' +
+            vg.pending +
+            ' · 오류 ' +
+            vg.failed +
+            ' · 색인 ' +
+            mib(vg.bytes) +
+            ' MiB',
+          '상세 클러스터 ' +
+            vg.clusters +
+            ' · GPU 집계 ' +
+            (debugView === 'color' && vg.raster !== 'standard' ? vg.drawn : '—'),
+        ]
       : []),
     ...s.gpuPasses
       .slice(0, 3)

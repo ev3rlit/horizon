@@ -75,6 +75,7 @@ export function materialKey(world: World) {
       ? world.rocks?.[0]?.center
       : null,
     world.render.passes,
+    world.render.virtualGeometry,
     world.render.rockPixelError !== undefined,
   ])
 }

@@ -23,10 +23,12 @@ try {
     await cp(file, join(root, file), { recursive: true })
   for (const entry of ['index.html', 'player.html']) {
     const page = await readFile(join(root, 'dist', entry), 'utf8')
-    assert.ok(page.includes("script-src 'self';") && page.includes("connect-src 'self';"))
+    assert.ok(
+      page.includes("script-src 'self' 'wasm-unsafe-eval';") && page.includes("connect-src 'self';"),
+    )
     assert.doesNotMatch(page, /ws:\/\/|@vite\/client/)
   }
-  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler'], true)
+  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler', 'meshoptimizer'], true)
   await createPackage(root, out)
   assert.ok(listPackage(out).some((file) => file.endsWith('index.html')))
   console.log(out)

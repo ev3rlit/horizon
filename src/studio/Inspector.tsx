@@ -155,11 +155,93 @@ function Passes({ s }: { s: Studio }) {
                 const enabled = event.currentTarget.checked
                 s.change((next) => {
                   if (enabled) next.render.rockPixelError = 1.4
-                  else delete next.render.rockPixelError
+                  else {
+                    delete next.render.rockPixelError
+                    delete next.render.virtualGeometry
+                  }
                 })
               }}
             />
           </label>
+        )}
+        {w.render.rockPixelError !== undefined && !!w.rocks?.length && (
+          <>
+            <label className="pass">
+              가상화 지오메트리 · 바위
+              <input
+                type="checkbox"
+                checked={!!w.render.virtualGeometry}
+                onChange={(event) => {
+                  const on = event.currentTarget.checked
+                  s.change((next) => {
+                    if (on)
+                      next.render.virtualGeometry = {
+                        pages: 256,
+                        reads: 12,
+                        raster: 'hardware',
+                        occlusion: true,
+                        debug: false,
+                      }
+                    else delete next.render.virtualGeometry
+                  })
+                }}
+              />
+            </label>
+            {w.render.virtualGeometry && (
+              <>
+                <label className="pass">
+                  래스터 방식
+                  <select
+                    value={w.render.virtualGeometry.raster}
+                    onChange={(event) => {
+                      const value = event.currentTarget.value
+                      if (value === 'hardware' || value === 'hybrid' || value === 'standard')
+                        s.change((next) => {
+                          next.render.virtualGeometry!.raster = value
+                        })
+                    }}
+                  >
+                    <option value="standard">일반</option>
+                    <option value="hardware">GPU 메시릿</option>
+                    <option value="hybrid">혼합 · 실험</option>
+                  </select>
+                </label>
+                {w.render.virtualGeometry.raster !== 'standard' &&
+                  (s.renderer.device.reversedDepth || !s.renderer.device.compute ? (
+                    <small>현재 일반 경로 사용 · GPU 메시릿은 WebGPU 표준 깊이에서 지원합니다.</small>
+                  ) : (
+                    <>
+                      <label className="pass">
+                        Hi-Z 차폐 제거
+                        <input
+                          type="checkbox"
+                          checked={w.render.virtualGeometry.occlusion}
+                          onChange={(event) => {
+                            const value = event.currentTarget.checked
+                            s.change((next) => {
+                              next.render.virtualGeometry!.occlusion = value
+                            })
+                          }}
+                        />
+                      </label>
+                      <label className="pass">
+                        클러스터 색상
+                        <input
+                          type="checkbox"
+                          checked={w.render.virtualGeometry.debug}
+                          onChange={(event) => {
+                            const value = event.currentTarget.checked
+                            s.change((next) => {
+                              next.render.virtualGeometry!.debug = value
+                            })
+                          }}
+                        />
+                      </label>
+                    </>
+                  ))}
+              </>
+            )}
+          </>
         )}
         {w.water && row('reflections', '수면 반사')}
         {w.terrain.elevation?.alpine &&

@@ -25,6 +25,7 @@ export class Viewport {
   private moving = false
   private lastDraw = 0
   private drawn = false
+  private settleFrames = 0
   capturing = false
   private flySpeed = 180
   private terrainSpeed = 3
@@ -90,6 +91,7 @@ export class Viewport {
     this.engine = new Runtime(renderer, generate)
     canvas.classList.toggle('gate', launch.has('gate'))
     const options = { signal: this.abort.signal }
+    renderer.geometryUpdates.addEventListener('update', this.invalidate, options)
     renderer.lost.addEventListener(
       'abort',
       () => {
@@ -298,6 +300,29 @@ export class Viewport {
       }
       this.dirty = false
     }
+    if (running) this.settleFrames = 0
+    else if (this.drawn || this.moving) {
+      if (this.settleFrames > 0) {
+        this.settleFrames--
+        this.dirty = true
+      } else {
+        const version = this.pending
+        this.renderer
+          .prepareStill()
+          ?.then((changed) => {
+            if (!changed || this.abort.signal.aborted || version !== this.pending) return
+            // Submit the new batches, then their occlusion history and counters.
+            this.settleFrames = 2
+            this.invalidate()
+          })
+          .catch((e: Error) => {
+            if (!this.abort.signal.aborted && version === this.pending) {
+              this.error = e.message
+              this.refresh()
+            }
+          })
+      }
+    }
     if (this.drawn && (!running || now - this.lastUI > 50 || !this.moving)) {
       this.lastUI = now
       this.drawn = false
@@ -330,6 +355,7 @@ export class Viewport {
           }
         })
         .catch((e: Error) => {
+          if (this.abort.signal.aborted && e.name === 'AbortError') return
           this.gpuMs = null
           this.gpuPasses = []
           console.warn('GPU 타이머', e.message)
