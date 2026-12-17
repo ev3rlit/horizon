@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import type { Batch as DirectBatch } from './direct'
 import type { World } from '../../engine/world'
 import type { Boulder } from '../../engine/rocks'
 import type { readCrags } from '../crags'
@@ -38,8 +39,9 @@ type Batch = { mesh: T.InstancedMesh; items: Stone[]; owned: boolean; last: numb
 export function virtualCrags(
   stones: Boulder[],
   library: Library,
-  pages: PageCache,
+  pages: PageCache | undefined,
   waterLevel?: number,
+  direct?: DirectBatch,
 ) {
   const group = new T.Group()
   const transform = new T.Object3D()
@@ -52,6 +54,7 @@ export function virtualCrags(
     source: rock.id.split('/')[0],
   }))
   const batches = new Map<string, Batch>()
+  const detailed: Stone[] = []
   const eye = new T.Vector3(),
     sphere = new T.Sphere(),
     clip = new T.Matrix4(),
@@ -108,12 +111,13 @@ export function virtualCrags(
         )
       serial++
       stats.rocks = stats.detailed = stats.clusters = stats.triangles = stats.batches = 0
-      pages.begin(full)
+      pages?.begin(full)
+      detailed.length = 0
       for (const batch of batches.values()) batch.items.length = 0
       for (const rock of objects) {
         sphere.center.copy(rock.center)
         sphere.radius = rock.radius
-        if (moving && ahead.intersectsSphere(sphere)) {
+        if (pages && moving && ahead.intersectsSphere(sphere)) {
           const px =
             (scale * rock.diameter) / Math.max(0.001, rock.center.distanceTo(predicted) - rock.radius)
           if (cragTier(px, 1) >= 2)
@@ -129,12 +133,22 @@ export function virtualCrags(
         }
         if (!view.intersectsSphere(sphere) && (!mirror || !reflection.intersectsSphere(sphere))) continue
         const px = (scale * rock.diameter) / Math.max(0.001, rock.center.distanceTo(eye) - rock.radius)
-        const tier = cragTier(px, 1)
+        let tier = cragTier(px, 1)
+        if (direct && tier >= 2) {
+          if (detailed.length < direct.capacity) {
+            detailed.push(rock)
+            stats.rocks++
+            stats.detailed++
+            continue
+          }
+          // A pathological crowd still has a complete authored fallback.
+          tier = 2
+        }
         const variant = rock.variant
         // Very small silhouettes use the authored 96/470-triangle proxies.
         // The finest scan supplies the vertex dictionary of all finer cuts.
         const cut =
-          tier < 2
+          tier < 2 || !pages
             ? undefined
             : selectCut(pages, pages.archive.variants[variant], rock.matrix, eye, rock.diameter, scale)
         const key = variant + '/' + (cut ? 'c' + cut.key : 'p' + tier)
@@ -156,7 +170,8 @@ export function virtualCrags(
           stats.clusters += cut.active.size
         }
       }
-      pages.end()
+      pages?.end()
+      direct?.update(detailed, eye, origin, scale)
       for (const [key, batch] of batches) {
         const { items } = batch
         let mesh = batch.mesh

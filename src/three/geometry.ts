@@ -1,3 +1,5 @@
+import directData from '../../assets/virtual/crags.avg?url&no-inline'
+import { directBatch } from './virtual/direct'
 import { openPages, virtualCrags } from './virtual/runtime'
 import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
@@ -38,6 +40,7 @@ export function geometry(
   origin: T.Vector3,
   beforeTerrain?: T.Mesh['onBeforeRender'],
   invalidate: () => void = () => {},
+  gpu?: T.WebGPURenderer,
 ) {
   // Preserve double-precision centers separately from the float32 instance
   // buffers. Repeated shifts must always start from the original numbers.
@@ -74,8 +77,10 @@ export function geometry(
       ? Uint8Array.from(atob(cragData.slice(cragData.indexOf(',') + 1)), (c) => c.charCodeAt(0))
       : undefined
   const crags = packed ? readCrags(packed.buffer) : undefined
+  const options = world.render.virtualGeometry
+  const directGpu = options?.raster === 'direct' ? gpu : undefined
   const pages =
-    packed && world.render.virtualGeometry
+    !directGpu && packed && world.render.virtualGeometry
       ? openPages(world.render.virtualGeometry, packed, invalidate)
       : undefined
   const rocks = crags
@@ -101,6 +106,11 @@ export function geometry(
     signal: materials.signal(),
     stone: rocks.length ? materials.stone() : undefined,
   }
+  const direct =
+    directGpu && options && finishes.stone
+      ? directBatch(directGpu, directData, 1024, options, finishes.stone.clone(), invalidate)
+      : undefined
+  if (direct) scene.add(direct.group)
   // The GPU drawing pipelines evaluate colorNode on pulled vertices.
   // Keep the original opaque fragment graph for shadows and diagnostics.
   const pulled = pages ? new T.NodeMaterial() : undefined
@@ -265,18 +275,19 @@ export function geometry(
       virtual:
         before && next.rocks === data?.rocks
           ? before.virtual
-          : pages && adaptive
+          : (pages || direct) && adaptive
             ? virtualCrags(
                 next.rocks,
                 adaptive,
                 pages,
                 world.render.passes?.reflections === false ? undefined : world.water?.level,
+                direct,
               )
             : undefined,
       projected:
         before && next.rocks === data?.rocks
           ? before.projected
-          : !pages && adaptive && finishes.stone
+          : !pages && !direct && adaptive && finishes.stone
             ? projectedCrags(next.rocks, adaptive, finishes.stone, stoneLimit)
             : undefined,
       structures:
@@ -304,6 +315,7 @@ export function geometry(
   return {
     install,
     pages,
+    direct,
     get virtualStats() {
       return current?.virtual?.stats
     },
@@ -346,6 +358,7 @@ export function geometry(
     pick(camera: T.Camera, x: number, y: number) {
       const ray = new T.Raycaster()
       ray.setFromCamera(new T.Vector2(x, y), camera)
+      if (direct) ray.layers.enable(rockLayer)
       const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible)
       if (hit?.instanceId !== undefined)
         return hit.object.userData.generators?.[hit.instanceId] as string | undefined
@@ -356,6 +369,7 @@ export function geometry(
         release(current)
       }
       pages?.dispose()
+      direct?.dispose()
       pulled?.dispose()
       for (const mat of Object.values(finishes)) mat?.dispose()
       cube.dispose()

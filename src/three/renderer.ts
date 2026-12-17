@@ -104,6 +104,7 @@ export class ThreeRenderer implements Renderer {
   }
   get virtualGeometry() {
     const parts = this.activeGeometry
+    if (parts?.direct?.stats) return { ...parts.virtualStats, ...parts.direct.stats }
     if (!parts?.pages) return
     return { ...parts.pages.stats, ...parts.virtualStats, ...this.activeRaster?.stats }
   }
@@ -223,6 +224,11 @@ export class ThreeRenderer implements Renderer {
       if (parts) parts.full = full
       this.exporting = true
       stage.draw(frame)
+      if (parts?.direct) {
+        await parts.direct.idle()
+        this.requireDevice()
+        stage.draw(frame)
+      }
       // The invocation copies the current bitmap synchronously, before the
       // canvas is resized back. PNG compression can finish asynchronously.
       pending = new Promise((resolve, reject) =>
@@ -333,9 +339,17 @@ export class ThreeRenderer implements Renderer {
             if (this.referenceCapture && view === camera) drain()
           }
         : undefined
-      parts = geometry(scene, world, materials, origin, beforeTerrain, () => {
-        if (this.activeGeometry === parts) this.geometryUpdates.dispatchEvent(new Event('update'))
-      })
+      parts = geometry(
+        scene,
+        world,
+        materials,
+        origin,
+        beforeTerrain,
+        () => {
+          if (this.activeGeometry === parts) this.geometryUpdates.dispatchEvent(new Event('update'))
+        },
+        this.device.compute ? this.gpu : undefined,
+      )
       parts.install(data).commit()
     } catch (e) {
       river?.target.dispose()
@@ -386,7 +400,12 @@ export class ThreeRenderer implements Renderer {
     )
     const direction = new T.Vector3()
     const raster = clusterRaster(this.gpu, camera, world.render.virtualGeometry)
-    let ready = Promise.all([materials.ready, parts.pages?.ready, raster.ready]).then(() => {})
+    let ready = Promise.all([
+      materials.ready,
+      parts.pages?.ready,
+      parts.direct?.ready,
+      raster.ready,
+    ]).then(() => {})
     if (import.meta.hot && this.lastGood !== factory) {
       ready = Promise.resolve(ready).then(() => checkPrograms(this.gpu, scene, camera))
     }

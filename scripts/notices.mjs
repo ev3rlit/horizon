@@ -7,6 +7,7 @@ export async function writeNotices(root, dependencies, desktop = false) {
     notices.push(await readFile('assets/tundra/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/desert/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/alpine/NOTICE.txt', 'utf8'))
+    notices.push(await readFile('assets/virtual/NOTICE.txt', 'utf8'))
     notices.push(await readFile('assets/field-audio/NOTICE.txt', 'utf8'))
     const { photos } = JSON.parse(await readFile('docs/references/terrain.json', 'utf8'))
     notices.push(

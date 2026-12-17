@@ -20,6 +20,8 @@
 
 `npm run build` 후 `npm run play:virtual -- --gate`로 롬스달렌의 [가상화 지오메트리 실험](TODO.md#가상화-지오메트리-실행과-검증)을 실행합니다. `--clusters`를 추가하면 GPU 메시릿을 색으로 구분합니다. **I**로 페이지 수와 GPU 측정값을 확인하세요.
 
+`npm run play:direct -- --bookmark=stones --gate`는 역방향 깊이 WebGPU에서 GPU가 클러스터 계층을 직접 순회하고 압축 정점과 삼각형을 읽는 경로를 엽니다. `NATIVE_GPU=1 npm run test:direct`로 CPU 기준값과 비교합니다.
+
 ### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
 
 ![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)

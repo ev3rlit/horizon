@@ -14,11 +14,11 @@ export function clusterRaster(gpu: T.WebGPURenderer, camera: T.Camera, settings?
       ? ''
       : gpu.coordinateSystem !== T.WebGPUCoordinateSystem
         ? 'WebGL 2'
-        : gpu.reversedDepthBuffer
+        : settings.raster !== 'direct' && gpu.reversedDepthBuffer
           ? 'Reversed Z'
           : ''
   async function load() {
-    if (!settings || settings.raster === 'standard' || reason) return
+    if (!settings || settings.raster === 'standard' || settings.raster === 'direct' || reason) return
     const { ready } = await import('three/addons/utils/MeshletGeometryUtils.js')
     await ready
     const options = {

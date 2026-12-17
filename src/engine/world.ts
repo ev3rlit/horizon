@@ -263,7 +263,7 @@ export const worldSchema = z
         .strictObject({
           pages: z.int().min(0).max(512).default(256),
           reads: z.int().min(1).max(32).default(12),
-          raster: z.enum(['standard', 'hardware', 'hybrid']).default('hardware'),
+          raster: z.enum(['standard', 'hardware', 'hybrid', 'direct']).default('hardware'),
           occlusion: z.boolean().default(true),
           debug: z.boolean().default(false),
         })

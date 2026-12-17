@@ -15,7 +15,7 @@ export function predictEye(eye: T.Vector3, previous: T.Vector3, predicted: T.Vec
 // regrouping may split our parents across multiple pages. A partial match
 // must keep all of its current triangles until the final dependency arrives.
 export function selectCut(
-  cache: PageCache,
+  cache: Pick<PageCache, 'archive' | 'page'>,
   variant: Hierarchy,
   transform: T.Matrix4,
   eye: T.Vector3,

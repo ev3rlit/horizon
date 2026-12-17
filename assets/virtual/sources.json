@@ -1,0 +1,46 @@
+{
+  "coastal_cliff_04": {
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coastal_cliff_04/coastal_cliff_04_1k.gltf",
+      "sha256": "645cadf494f60e247434451af6a88291d3be3019aa0973d635596810b0fe2d11"
+    },
+    "bin": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coastal_cliff_04/coastal_cliff_04.bin",
+      "sha256": "f7c3a18acc848552b91b0de931ba8439d5f2a8849bd0d4ac718878aa4a90abcf"
+    },
+    "color": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coastal_cliff_04/coastal_cliff_04_diff_4k.jpg",
+      "sha256": "d28647527aba03f67726bef5c1f317fdc7a1ba48a08382612d7bc7315f37fa47"
+    },
+    "normal": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coastal_cliff_04/coastal_cliff_04_nor_gl_4k.jpg",
+      "sha256": "3411428345224fda1c3ef7e37df357eb5f6e0aa3d53c3e3e14a435bc1b77b9f3"
+    },
+    "arm": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coastal_cliff_04/coastal_cliff_04_arm_4k.jpg",
+      "sha256": "5710e5cfe931992b2b7aa0c947b8089e7afe84508ea217cfb2112addef6ce525"
+    }
+  },
+  "coast_land_rocks_02": {
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coast_land_rocks_02/coast_land_rocks_02_1k.gltf",
+      "sha256": "f99e5073bf2df714da68e09d80d8546ded2aad0b73f50df8d48e732d4a452774"
+    },
+    "bin": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coast_land_rocks_02/coast_land_rocks_02.bin",
+      "sha256": "e981af395c1a546c2244d95954b8d4406bd11e26047975772b88418f3728adc6"
+    },
+    "color": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coast_land_rocks_02/coast_land_rocks_02_diff_4k.jpg",
+      "sha256": "8c2748d21779844d9490311dfc51e26112d445bbda17898e26840ba195617ea7"
+    },
+    "normal": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coast_land_rocks_02/coast_land_rocks_02_nor_gl_4k.jpg",
+      "sha256": "8d90e67ae21b274c24d5b79cc9a5effcddd9d2cb3af2ac4b386ed7ad14ba4f21"
+    },
+    "arm": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coast_land_rocks_02/coast_land_rocks_02_arm_4k.jpg",
+      "sha256": "ecd8ded412d9b5eb4f574f767d652f7061280e55053c153b14fa77dd95a5692f"
+    }
+  }
+}

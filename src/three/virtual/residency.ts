@@ -2,13 +2,19 @@ import { decodePage, type Archive, type Cluster } from './archive'
 
 export type ReadRange = (offset: number, size: number, signal: AbortSignal) => Promise<Uint8Array>
 
-export function rangeSource(url: string, bytes: number): ReadRange {
+export function rangeSource(url: string, bytes?: number): ReadRange {
   let complete: Uint8Array | undefined
   return async (offset, size, signal) => {
     signal.throwIfAborted()
     if (complete) return complete.subarray(offset, offset + size)
     const last = offset + size - 1
     const response = await fetch(url, { headers: { Range: 'bytes=' + offset + '-' + last }, signal })
+    if (bytes === undefined && response.status === 206) {
+      const length = Number(response.headers.get('Content-Range')?.split('/')[1])
+      if (!Number.isSafeInteger(length) || length < offset + size)
+        throw Error('Invalid geometry file size')
+      bytes = length
+    }
     if (
       response.status === 206 &&
       response.headers.get('Content-Range') === 'bytes ' + offset + '-' + last + '/' + bytes
@@ -17,7 +23,10 @@ export function rangeSource(url: string, bytes: number): ReadRange {
       if (part.byteLength === size) return part
     } else if (response.status === 200) {
       const body = new Uint8Array(await response.arrayBuffer())
-      if (body.byteLength === bytes) {
+      // Electron serves a file: range with status 200, no Content-Range
+      // and exactly the requested bytes, even for a nonzero file offset.
+      if (response.url.startsWith('file:') && body.byteLength === size) return body
+      if ((bytes === undefined || body.byteLength === bytes) && offset + size <= body.byteLength) {
         complete = body
         return body.subarray(offset, offset + size)
       }

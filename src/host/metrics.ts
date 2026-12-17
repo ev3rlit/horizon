@@ -48,13 +48,15 @@ export function metrics(s: Viewport) {
             vg.pending +
             ' · 오류 ' +
             vg.failed +
-            ' · 색인 ' +
+            (vg.raster === 'direct' ? ' · 압축 버퍼 ' : ' · 색인 ') +
             mib(vg.bytes) +
             ' MiB',
-          '상세 클러스터 ' +
-            vg.clusters +
-            ' · GPU 집계 ' +
-            (debugView === 'color' && vg.raster !== 'standard' ? vg.drawn : '—'),
+          vg.raster === 'direct'
+            ? 'GPU 집계 ' + vg.drawn + ' 클러스터 · ' + vg.triangles + '면'
+            : '상세 클러스터 ' +
+              vg.clusters +
+              ' · GPU 집계 ' +
+              (debugView === 'color' && vg.raster !== 'standard' ? vg.drawn : '—'),
         ]
       : []),
     ...s.gpuPasses

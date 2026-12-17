@@ -12,6 +12,7 @@ https://docs.ambientcg.com/license/
 
 crags.bin, crags.vg.bin, crags.vg.json, crag-relief.jpg, crag-patina.jpg
 crags.vg.bin과 crags.vg.json은 crags.bin의 최상세 메시를 클러스터로 분할하고 단순화한 계층 자료입니다.
+assets/virtual/crags.avg는 이 계층의 위치·법선·UV와 삼각형을 페이지 단위로 양자화해 수록합니다.
 암석 15개를 네 단계로 단순화하고, 원본 법선과 상대 명도, 표면 얼룩, 거칠기를 재조합했습니다. 원본 주소와 SHA-256은 crags.json에 있습니다.
 https://polyhaven.com/a/rock_moss_set_01 · Kless Gyzen
 https://polyhaven.com/a/rock_moss_set_02 · Kless Gyzen

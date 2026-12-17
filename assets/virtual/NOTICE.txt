@@ -1,0 +1,15 @@
+Astra Engine · 고밀도 실사 암석 스캔
+
+Poly Haven · CC0 1.0
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Coastal Cliff 04 · 사진 Rob Tuytel · 후처리 Rico Cilliers
+https://polyhaven.com/a/coastal_cliff_04
+Coast Land Rocks 02 · 사진 Rob Tuytel · 후처리 Rico Cilliers
+https://polyhaven.com/a/coast_land_rocks_02
+
+glTF 메시를 단순화·클러스터화해서 .avg 파일로 압축했습니다.
+색상, OpenGL 법선, AO·거칠기·금속성(ARM) 텍스처를 크기 조정하고 JPEG로 변환했습니다.
+원본 경로 및 SHA-256은 assets/virtual/sources.json에 기록했습니다.
+crags.avg에 사용된 기존 스캔 15종의 고지는 assets/alpine/NOTICE.txt에 있습니다.
