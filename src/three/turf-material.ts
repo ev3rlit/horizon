@@ -201,12 +201,15 @@ export function turfMaterial({
     const lookup = (q: V2) => texture(maps.shoots, q).level(lod).rgb
     const height = (x: V3) => x.b.mul(0.68).add(x.r.mul(0.32))
     const at = Fn(() => {
+      // Different pixels stop on different leaves. Evaluate the derivative
+      // before the first divergent break, once per pixel.
+      const mip = lod.toVar()
       const travel = float(0).toVar()
       const before = float(1).toVar()
       const count = 24
       Loop(count, ({ i }) => {
         const d = float(i).add(1).div(count)
-        const z = height(lookup(anchor.add(span.mul(d))))
+        const z = height(texture(maps.shoots, anchor.add(span.mul(d))).level(mip).rgb)
         const gap = d.oneMinus().sub(z)
         If(gap.lessThanEqual(0), () => {
           const intersection = gap.div(before.sub(gap).max(0.00001))

@@ -1,4 +1,12 @@
 import * as T from 'three/webgpu'
+import { float, Fn } from 'three/tsl'
+
+type FilterInputs = {
+  depthTexture: T.DepthTexture
+  shadowCoord: T.Node<'vec3'>
+  shadow: T.DirectionalLightShadow
+  depthLayer: T.Node<'uint'> | null
+}
 
 // r187's ShadowNode deduplicates by animation tick. A seek, a capture and
 // its restore can all happen on the same tick, with different light-space
@@ -7,6 +15,25 @@ import * as T from 'three/webgpu'
 export class SubmissionShadow extends T.ShadowNode {
   constructor(private readonly source: T.DirectionalLight) {
     super(source, null)
+  }
+  // r187 puts textureSampleCompare inside the frustum branch. A quad at
+  // that edge has divergent control flow and no defined implicit gradients.
+  // Keep Three's PCF taps and frustum convention, evaluate the taps first.
+  setupShadowFilter(
+    _builder: T.NodeBuilder,
+    { filterFn, ...inputs }: FilterInputs & { filterFn: (args: FilterInputs) => T.Node<'float'> },
+  ) {
+    const p = inputs.shadowCoord
+    return Fn(() => {
+      const filtered = filterFn(inputs).toVar()
+      const inside = p.x
+        .greaterThanEqual(0)
+        .and(p.x.lessThanEqual(1))
+        .and(p.y.greaterThanEqual(0))
+        .and(p.y.lessThanEqual(1))
+        .and(p.z.lessThanEqual(1))
+      return inside.select(filtered, float(1))
+    })()
   }
   override updateBefore(frame: T.NodeFrame) {
     const { autoUpdate, needsUpdate } = this.source.shadow

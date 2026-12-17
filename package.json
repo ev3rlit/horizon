@@ -48,6 +48,7 @@
     "bench:order": "node tests/order.mjs",
     "test:depth": "node tests/depth.mjs",
     "test:frame-pipeline": "node tests/frame-pipeline.mjs",
+    "test:shaders": "node tests/shader-uniformity.mjs",
     "test:river": "node tests/river.mjs",
     "test:brdf": "node tests/brdf.mjs",
     "build:virtual": "node --import tsx scripts/build-virtual-crags.ts",
