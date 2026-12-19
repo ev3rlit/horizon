@@ -25,6 +25,13 @@ export {
   type Decision as BehaviorDecision,
 } from '../../../src/engine/ai/index.js'
 export {
+  compileSignalsResult,
+  signalsSchema,
+  signalSchema,
+  signals,
+  signalsResult,
+} from '../../../src/engine/signals/index.js'
+export {
   measureResult,
   measureSchema,
   quantity,

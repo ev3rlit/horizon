@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'esbuild'
+import { parse as parseYaml } from 'yaml'
 
 export async function bundleWorker(dir) {
   const built = await build({
@@ -426,7 +427,63 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([pace, paceBody])
   const cruiseFile = builtins + 'cruise.measure.yaml'
   files.push([cruiseFile, await get(join(dir, cruiseFile))])
+  const wiringFile = builtins + 'gravity.signals.yaml'
+  files.push([wiringFile, await get(join(dir, wiringFile))])
+  const wiringDoc = parseYaml(await get(join(dir, wiringFile)))
+  const [sound, gauge] = wiringDoc.bindings
+  for (const [name, value] of Object.entries({
+    'stage.json': wiringDoc.game,
+    'sound.json': sound,
+    'gauge.json': gauge,
+    'partial.signals.json': { ...wiringDoc, bindings: [sound] },
+  })) {
+    const body = JSON.stringify(value)
+    await writeFile(join(dir, name), body)
+    files.push([name, body])
+  }
   const freight = [
+    {
+      ...request,
+      requestId: 'signal-create',
+      verb: 'create',
+      resource: { kind: 'signals', id: 'Link' },
+      arguments: { game: 'stage.json', file: 'sound.json' },
+    },
+    {
+      ...request,
+      requestId: 'signal-compose',
+      verb: 'compose',
+      resource: { kind: 'signals' },
+      arguments: { file: 'partial.signals.json', with: 'gauge.json' },
+    },
+    {
+      ...request,
+      requestId: 'signal-review',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: wiringFile, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'measure-review',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: cruiseFile },
+    },
+    {
+      ...request,
+      requestId: 'signal-graph',
+      verb: 'explain',
+      resource: { kind: 'signals' },
+      arguments: { file: wiringFile },
+    },
+    {
+      ...request,
+      requestId: 'signal-samples',
+      verb: 'simulate',
+      resource: { kind: 'signals' },
+      arguments: { file: wiringFile, at: '100ms', trace: true },
+    },
     {
       ...request,
       requestId: 'cruise-speed',
@@ -759,6 +816,21 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.deepEqual(byId.get('signal-create').value.bindings, [sound])
+    assert.deepEqual(byId.get('signal-compose').value, wiringDoc)
+    assert.deepEqual(
+      byId.get('signal-review').value.signals.values.map((v) => v.value),
+      [11, 0.75],
+    )
+    assert.deepEqual(byId.get('measure-review').value.measure, byId.get('cruise-speed').value)
+    assert.deepEqual(
+      byId.get('signal-graph').value.links.map((l) => l.target),
+      ['Body.gravity', 'Display.gauge'],
+    )
+    assert.deepEqual(
+      byId.get('signal-samples').value.outputs.map((o) => o.value),
+      Array(6).fill(11),
+    )
     assert.deepEqual(byId.get('cruise-speed').value, { kind: 'quantity', unit: 'm/s', value: 20 })
     assert.equal(byId.get('cruise-mismatch').error.code, 'unit.conversion')
     assert.deepEqual(byId.get('pace-system').value, JSON.parse(paceBody))

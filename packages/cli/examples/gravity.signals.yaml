@@ -1,0 +1,69 @@
+kind: signals
+version: 1
+id: Link
+game:
+  version: 1
+  entities:
+    - kind: entity
+      id: Audio
+      components:
+        - { kind: component, id: level, initial: 0.5 }
+      rules:
+        - kind: when
+          trigger: { kind: event, name: mix }
+          effects:
+            - { kind: set, target: { kind: ref, component: level }, value: { kind: payload } }
+    - kind: entity
+      id: Player
+      components:
+        - { kind: component, id: tension, initial: 0.75 }
+      rules:
+        - kind: when
+          trigger: { kind: event, name: alarm }
+          effects:
+            - { kind: set, target: { kind: ref, component: tension }, value: { kind: payload } }
+    - kind: entity
+      id: Body
+      components:
+        - { kind: component, id: gravity, initial: 2, bounds: { min: 0, max: 20 } }
+      rules:
+        - kind: when
+          trigger: { kind: frequency, count: 60, window: 1 }
+          effects:
+            - { kind: emit, name: sample, value: { kind: ref, component: gravity } }
+    - { kind: entity, id: Display, components: [ { kind: component, id: gauge, initial: 0 } ], rules: [] }
+  systems: []
+bindings:
+  - kind: bind
+    target:
+      kind: inlet
+      ref: { kind: ref, entity: Body, component: gravity }
+      range: { unit: m/s2, min: 0, max: 20 }
+      clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } }
+      space: scalar
+    signal:
+      kind: signal
+      source:
+        ref: { kind: ref, entity: Audio, component: level }
+        range: { unit: normalized, min: 0, max: 1 }
+        clock: audio
+        space: scalar
+      steps:
+        - { kind: sample, clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } } }
+        - { kind: remap, from: { unit: normalized, min: 0, max: 1 }, to: { unit: m/s2, min: 2, max: 20 } }
+  - kind: bind
+    target:
+      kind: inlet
+      ref: { kind: ref, entity: Display, component: gauge }
+      range: { unit: normalized, min: 0, max: 1 }
+      clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } }
+      space: scalar
+    signal:
+      kind: signal
+      source:
+        ref: { kind: ref, entity: Player, component: tension }
+        range: { unit: normalized, min: 0, max: 1 }
+        clock: behavior
+        space: scalar
+      steps:
+        - { kind: sample, clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } } }

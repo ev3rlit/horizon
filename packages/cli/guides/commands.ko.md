@@ -294,6 +294,47 @@ node -e "const a=require('node:assert/strict')
 - `sum`과 `difference`는 두 단위가 같아야 한다. `times`와 `per`는 엔진에 정의된 곱셈·나눗셈 관계를 사용한다. `--with`로 오른쪽 피연산자를 지정하고 같은 물리량의 단위는 `convert --to`로 명시적으로 변환한다.
 - `remap`의 `--with`에는 `from`과 `to` 두 구간을 지정한다. 위 예제는 0~1을 가속도 2~20m/s²로 선형 변환한다. `m/s2`가 가속도의 단위 이름이다. 구간을 벗어난 입력이나 분모가 0인 식은 실패한다. 오류 경로는 합친 식의 경로이고 `locations`는 해당 피연산자를 읽은 파일의 위치다.
 
+## 같은 틱에 여러 신호 연결하기
+
+`examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.
+
+```sh
+wiring=examples/gravity.signals.yaml
+everlight validate signals -f "$wiring" --pass-through > wired.json
+everlight explain signals -f wired.json --json > links.json
+everlight preview source -f wired.json --at 1s --json > wiring.preview.json
+everlight simulate signals -f wired.json --at 1s --trace --json > gravity.json
+everlight compile signals -f wired.json --pass-through |
+  everlight simulate game --stdin --at 1s --trace --json > gravity.game-run.json
+node -e "const a=require('node:assert/strict'), v=require('./gravity.json').value
+  a.deepEqual(v.links,require('./links.json').value.links)
+  a.deepEqual(require('./wiring.preview.json').value.signals.values.map(x=>x.value),[11,0.75])
+  a.deepEqual(v.outputs.map(e=>e.value),Array(60).fill(11))
+  a.equal(v.state.values['Display.gauge'],0.75)
+  a.deepEqual(v.state,require('./gravity.game-run.json').value.state)"
+everlight explain failures 'Link#physics' -f wired.json --locations --json
+```
+
+`preview source`는 시계와 연결 수, 앞쪽 연결의 출력값과 단위를 보여 준다. `get schema signals`는 전체 문서, `get schema signal-binding`은 한 연결의 형식을 보여 준다. `validate signals --pass-through`는 원래 선언을 전달하고 `compile signals --pass-through`는 별도 연결 문서 없이 실행할 수 있는 게임을 전달한다. `explain signals`에는 연결별 입력·출력·규칙 이름과 실제 도달 범위, 컴파일된 그래프가 들어 있다.
+
+`replay signals --replay`에 시간순 입력 배열을 지정할 수 있다. `inspect entity`, `get timers`, `create recording`과 `create session`도 원래 신호 문서를 받는다. 입력 하나가 범위를 벗어나면 같은 주기의 모든 쓰기가 거부된다. 오류의 `path`는 생성된 게임의 실행 경로이고, `locations[].source`는 원래 신호 문서의 위치다. 게임이나 세션만 저장하면 원본 신호 문서의 위치 정보는 남지 않는다.
+
+### 신호 연결을 한 개씩 조립하기
+
+위의 `wired.json`에서 기본 게임과 두 연결을 분리한다. 같은 순서로 조립하면 원래 문서가 나오는지 확인한다.
+
+```sh
+node -e "const f=require('node:fs'), {game,bindings}=require('./wired.json')
+  f.writeFileSync('stage.json',JSON.stringify(game))
+  f.writeFileSync('sound.json',JSON.stringify(bindings[0]))
+  f.writeFileSync('gauge.json',JSON.stringify(bindings[1]))"
+everlight create signals Link --game stage.json -f sound.json --pass-through |
+  everlight compose signals --stdin --with gauge.json --pass-through > rebuilt.json
+node -e "require('node:assert/strict').deepEqual(require('./rebuilt.json'),require('./wired.json'))"
+```
+
+`Link`는 컴파일러가 추가할 엔티티 이름이다. `--game`에는 게임 선언을, 주 입력에는 한 연결이나 배열을 지정한다. 기능을 호출하는 조립 문서는 `compile game --pass-through`로 게임을 먼저 꺼낸다. `compose signals`는 앞선 순서를 유지하고 `--with`의 연결을 덧붙인다. 같은 대상을 두 번 쓰면 `signal.writer`가 발생한다. 오류 경로는 전체 연결 순번을 유지하고 진단 위치는 실제로 해당 연결을 입력한 파일을 가리킨다.
+
 ## 명령 파일과 오류
 
 ```sh

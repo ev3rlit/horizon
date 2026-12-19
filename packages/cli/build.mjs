@@ -36,6 +36,7 @@ const api = new Map([
   ['network', 'network'],
   ['streaming', 'streaming'],
   ['units', 'units'],
+  ['signals', 'signals'],
   ['trials', 'trials'],
   ['trials/node', 'trials/node'],
 ])

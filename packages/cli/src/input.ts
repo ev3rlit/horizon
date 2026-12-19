@@ -122,6 +122,7 @@ export function documentSource(
     value: doc.value,
     trace: source.trace,
     diagnose: source.diagnose,
+    diagnoseWith: source.diagnoseWith,
     interpret: <T>(read: (value: unknown) => T) => located(source.diagnose, () => read(doc.value)),
   }
 }

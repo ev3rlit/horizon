@@ -3,6 +3,7 @@
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
+- [같은 틱에 여러 신호 연결하기](guides/commands.ko.md#같은-틱에-여러-신호-연결하기)는 코어 `effb3a9`의 공개 컴파일러로 음량과 긴장도를 물리 시계에 연결한다.
 - [단위가 있는 식 계산하기](guides/commands.ko.md#단위가-있는-식-계산하기)는 코어 `e4019ee`의 `measureResult`로 단위 변환과 수치 범위를 검사한다.
 - [입력을 선언한 위치 찾기](guides/commands.ko.md#입력을-선언한-위치-찾기)는 코어 `a9db9f7`의 `languageTools().definitions`로 같은 문서의 원문 범위를 반환한다.
 - [빈 엔티티로 시작해 움직임 만들기](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기)는 코어 `7332141`의 `entityResult`와 `override`로 부품을 추가·교체한다.

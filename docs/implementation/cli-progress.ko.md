@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H65–66 · 단위·시계·좌표가 있는 신호의 조립, 실행, 원문 검사
+
+- `packages/cli/src/{core,program,input,declarations,review,signal-authoring}.ts`와 `build.mjs`, `examples/gravity.signals.yaml`, README·명령 가이드, `tests/{signals,signal-authoring,source-definitions}.test.ts`와 `tests/browser-sdk.mjs`. `effb3a9`의 `signalsResult`·`signals`·`compileSignalsResult`로 `create/compose/validate/compile/explain/simulate/replay signals`를 지원한다. `compile signals`는 독립 게임을 반환한다. `source.diagnoseWith(plan.sourcePath)`로 실행 경로와 제작 위치를 분리한다. `0c7a70e`의 단위·신호 미리보기, 자동 완성과 참조 위치를 공개 검사기로 대조했다.
+- 첫 실행 4건, 조립 3건 실패와 두 `preview source` 결과의 `command.result`를 확인했다. `node --import tsx --test`로 위 TS 파일을 각각 검사해 5건·3건·4건, A의 타입 검사 및 전체 344건 통과. `npm --prefix packages/cli run test:browser` 설치본 예제 68개, Chrome 응답 58개와 워커 검사 통과. 실제 stdio LSP, `scripts/inspect-game.ts`의 스키마·IR·추적, 재생 녹화, 스냅샷과 세션을 비교했다.
+- 음악 진폭 0.5와 긴장도 0.75가 물리 시계 60틱에서 각각 중력 11m/s²와 표시판 0.75로 연결된다. 한 입력이 범위를 벗어나면 두 쓰기가 모두 거부되고 이후 틱에서 회복한다. 신호를 컴파일해 저장한 게임은 신호 원문의 범위를 갖지 않는다. `artifacts/cli/phase-h{65-before,65-authoring-before,65-focus,66-before,66-focus,66-lsp,65-66}.log`와 `phase-h65-66-browser.json`. 다음은 실행하지 않고 게임·저장 세션의 엔티티, 컴포넌트, 시스템, 규칙을 찾아 다시 쓸 수 있는 선언을 내보내는 것이다.
+
 ## 2026-12-20 KST · H64 · 단위 있는 계산식의 조립과 실제 결과 조회
 
 - `packages/cli/src/{core,index,measures}.ts`, `build.mjs`, `tests/{measures.test.ts,browser-sdk.mjs}`, `examples/{cruise.measure,gravity.ranges}.yaml`, README와 명령 가이드. 공개 `everlight-engine/units`의 `quantity`, `measureResult`와 스키마를 사용한다. `create measure`로 값을 만들고 `compose measure`로 더하기·빼기·곱하기·나누기·단위 변환·구간 변환 식을 보존한다. `validate measure --pass-through`는 식을, `query measure`는 값을 전달한다. 계산 오류의 경로는 합성된 식, 진단 위치는 피연산자 파일 기준이다.

@@ -4,6 +4,9 @@ import {
   EngineFault,
   gameSchema,
   replayFrames,
+  signalsSchema,
+  signalSchema,
+  rangeSchema,
   replaySchema,
   restoreGame,
   scenarioSchema,
@@ -33,6 +36,7 @@ import { operation, type Resource } from './registry.js'
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { systemRecipes, systemSchemas } from './system-authoring.js'
+import { signalRecipes } from './signal-authoring.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
@@ -46,30 +50,62 @@ const execution = z.strictObject({
   ...eventFields,
 })
 
-function executable(kind: 'game' | 'scenario'): Resource {
-  const inputs = kind === 'scenario' ? author : gameInput
+const links = z.array(
+  z.strictObject({
+    index: z.int().nonnegative(),
+    rule: z.string(),
+    source: z.string(),
+    target: z.string(),
+    output: rangeSchema,
+  }),
+)
+const executables = {
+  game: {
+    aliases: ['games'],
+    summary: 'A game declaration or composition',
+    input: gameInput,
+    schemas: gamePartSchemas,
+    recipes: gameRecipes,
+  },
+  scenario: {
+    aliases: ['scenarios'],
+    summary: 'A game with clock, seed and scheduled inputs',
+    input: author,
+    schemas: {},
+    recipes: scenarioEdits,
+  },
+  signals: {
+    aliases: ['signal'],
+    summary: 'Typed links between components on explicit clocks',
+    input: source,
+    schemas: {
+      signals: signalsSchema,
+      signal: signalSchema,
+      'signal-binding': signalsSchema.shape.bindings.element,
+    },
+    recipes: signalRecipes,
+  },
+}
+function executable(kind: keyof typeof executables): Resource {
+  const { aliases, summary, schemas, recipes, input: inputs } = executables[kind]
   const playback =
     kind === 'scenario'
       ? { ...author, at: play.at, trace: play.trace }
       : {
-          ...gameInput,
+          ...inputs,
           at: play.at,
           trace: play.trace,
           seed: play.seed,
           clock: play.clock,
           replay: play.replay,
         }
-  const ir = kind === 'scenario' ? scenarioSchema : gameSchema
   return {
     kind,
-    aliases: [kind + 's'],
-    summary:
-      kind === 'game'
-        ? 'A game declaration or composition'
-        : 'A game with clock, seed and scheduled inputs',
-    ...(kind === 'game' && { schemas: gamePartSchemas }),
+    aliases,
+    summary,
+    schemas,
     operations: [
-      ...(kind === 'scenario' ? scenarioEdits : gameRecipes),
+      ...recipes,
       operation({
         ...readFile,
         verb: 'validate',
@@ -81,17 +117,20 @@ function executable(kind: 'game' | 'scenario'): Resource {
             kind: z.literal(kind),
             entities: z.int(),
             systems: z.int(),
+            ...(kind === 'signals' && { links: z.int() }),
           }),
           z.record(z.string(), z.json()),
         ]),
         async run({ env }, args) {
-          const { plan, doc } = await program(env, args, kind)
+          const data = await program(env, args, kind)
+          const { plan, doc } = data
           if (args.passThrough) return doc
           return {
             valid: true,
             kind,
             entities: plan.ir.entities.length,
             systems: plan.ir.systems.length,
+            ...(data.kind === 'signals' && { links: data.links.length }),
           }
         },
       }),
@@ -104,10 +143,10 @@ function executable(kind: 'game' | 'scenario'): Resource {
           passThrough,
           ...(kind === 'scenario' && { emit: z.enum(['scenario', 'game']).optional() }),
         }),
-        result: kind === 'scenario' ? z.union([ir, gameSchema]) : ir,
+        result: kind === 'scenario' ? z.union([scenarioSchema, gameSchema]) : gameSchema,
         async run({ env }, args) {
           const data = await program(env, args, kind)
-          return args.emit === 'game' ? data.plan.ir : data.ir
+          return data.kind === 'scenario' && args.emit !== 'game' ? data.ir : data.plan.ir
         },
       }),
       operation({
@@ -115,8 +154,13 @@ function executable(kind: 'game' | 'scenario'): Resource {
         verb: 'explain',
         summary: 'Show the compiler dependency graph and execution order',
         args: z.strictObject(inputs),
-        result: graph,
-        run: async ({ env }, args) => (await program(env, args, kind)).plan.graph,
+        result: kind === 'signals' ? z.strictObject({ links, graph }) : graph,
+        async run({ env }, args) {
+          const data = await program(env, args, kind)
+          return data.kind === 'signals'
+            ? { links: data.links, graph: data.plan.graph }
+            : data.plan.graph
+        },
       }),
       ...(['simulate', 'replay'] as const).map((verb) =>
         operation({
@@ -127,17 +171,19 @@ function executable(kind: 'game' | 'scenario'): Resource {
               ? 'Run in a private headless simulation'
               : 'Run recorded inputs through the engine',
           args: z.strictObject(
-            verb === 'replay' && kind === 'game'
+            verb === 'replay' && kind !== 'scenario'
               ? { ...playback, replay: play.replay.unwrap() }
               : playback,
           ),
-          result: execution,
+          result:
+            kind === 'signals' ? execution.extend({ kind: z.literal('signals'), links }) : execution,
           async run({ env }, args) {
             const data = await program(env, args, kind)
             return simulate(data, args.trace, (run) => ({
               kind: data.kind,
               seed: data.seed,
               graph: data.plan.graph,
+              ...(data.kind === 'signals' && { links: data.links }),
               state: run.inspect(),
               ...(data.kind === 'scenario' && { inputs: data.inputs }),
               ...(data.clock && { time: data.clock.timeAt(seconds(run.time)).toJSON() }),
@@ -395,6 +441,7 @@ export const declarations = [
   intent,
   executable('game'),
   executable('scenario'),
+  executable('signals'),
   system,
   component,
   replay,

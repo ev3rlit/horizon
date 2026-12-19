@@ -5,6 +5,7 @@ import {
   compileGame,
   compileDomain,
   compileScenario,
+  compileSignalsResult,
   duration,
   errorSchema,
   featuresFor,
@@ -79,7 +80,8 @@ export async function scenarioSources(env: Environment, args: Pick<Playback, 'da
   const linked = args.plugins ? await linkedPlugins(env, args.plugins) : undefined
   return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
 }
-export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
+type ProgramKind = 'game' | 'scenario' | 'domain' | 'signals'
+export async function program(env: Environment, args: Playback, kind?: ProgramKind) {
   return programSource(env, args, await readSource(env, args), kind)
 }
 
@@ -87,12 +89,12 @@ export async function programSource(
   env: Environment,
   args: Playback,
   main: Awaited<ReturnType<typeof readSource>>,
-  kind?: 'game' | 'scenario' | 'domain',
+  kind?: ProgramKind,
 ) {
   const doc = main.value
-  const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
-  const isDomain = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain'
-  if (kind && kind !== (isScenario ? 'scenario' : isDomain ? 'domain' : 'game'))
+  const tag = doc && typeof doc === 'object' && 'kind' in doc ? doc.kind : undefined
+  const actual = tag === 'scenario' || tag === 'domain' || tag === 'signals' ? tag : 'game'
+  if (kind && kind !== actual)
     reject('input.kind', ['kind'], '명령에 맞는 선언을 지정하세요.', { expected: kind })
   if (args.plugins && !(doc && typeof doc === 'object' && 'compose' in doc))
     reject(
@@ -100,7 +102,7 @@ export async function programSource(
       ['arguments', 'plugins'],
       '플러그인 선택에는 compose가 있는 선언이 필요합니다.',
     )
-  if (isScenario) {
+  if (actual === 'scenario') {
     for (const key of ['clock', 'replay', 'seed'] as const)
       if (args[key] !== undefined)
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
@@ -131,7 +133,27 @@ export async function programSource(
   const diagnose: Diagnose = (error) =>
     (error.path[0] === 'inputs' && replay ? replay : main).diagnose(error)
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
-  if (isDomain) {
+  if (actual === 'signals') {
+    const wiring = main.interpret((value) => unwrap(compileSignalsResult(value)))
+    // The lowering adds a controller and shifts ordinary entity paths. A
+    // replay input remains in its own document, not in the generated game.
+    const translated = main.diagnoseWith(wiring.sourcePath)
+    const project: Diagnose = (error) =>
+      error.path[0] === 'inputs' && replay ? replay.diagnose(error) : translated(error)
+    return {
+      kind: 'signals' as const,
+      doc,
+      ir: wiring.ir,
+      plan: wiring.game,
+      links: wiring.links,
+      diagnose: project,
+      inputs,
+      clock,
+      seed: args.seed ?? 0,
+      at,
+    }
+  }
+  if (actual === 'domain') {
     const domain = main.interpret(compileDomain)
     return {
       kind: 'domain' as const,

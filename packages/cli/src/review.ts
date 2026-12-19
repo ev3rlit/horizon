@@ -3,6 +3,7 @@ import {
   declarationSource,
   languageTools,
   pluginLockSchema,
+  quantitySchema,
   reviewer,
   type Definition,
   type ReviewFailure,
@@ -53,6 +54,8 @@ const linked = z.strictObject({
     'room',
     'streaming',
     'trials',
+    'measure',
+    'signals',
   ]),
   entities: z.int().nonnegative(),
   rules: z.int().nonnegative(),
@@ -60,6 +63,14 @@ const linked = z.strictObject({
   room: roomSummary.optional(),
   streaming: streaming.optional(),
   trials: z.strictObject({ runs: z.int().positive(), signals: z.int().positive() }).optional(),
+  measure: quantitySchema.optional(),
+  signals: z
+    .strictObject({
+      bindings: z.int().positive(),
+      clocks: z.int().positive(),
+      values: z.array(quantitySchema.omit({ kind: true }).extend({ target: text })).optional(),
+    })
+    .optional(),
   plugins: pluginLockSchema.optional(),
 })
 function result<T extends { ok: true }>(value: T | ReviewFailure) {
@@ -91,7 +102,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming or trials text',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures or signals',
   operations: [
     operation({
       ...readFile,
