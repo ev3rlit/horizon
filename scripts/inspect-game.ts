@@ -10,6 +10,8 @@ import {
   snapshotSchema,
   restoreGame,
   verifyReplay,
+  failureReportSchema,
+  type GamePlan,
   standardAlgebra,
   type EffectChange,
   type EngineIssue,
@@ -123,6 +125,8 @@ async function inspect() {
       operations: { type: 'boolean' },
       snapshot: { type: 'boolean' },
       verify: { type: 'boolean' },
+      failures: { type: 'boolean' },
+      rule: { type: 'string' },
     },
   })
   if (values.help)
@@ -139,16 +143,29 @@ async function inspect() {
         'everlight-inspect --plugins=<selection> --lock',
         'everlight-inspect <compose|scenario|intent> --plugins=<selection> [--at=<duration>] [--ir]',
         'everlight-inspect --catalog [--plugins=<selection>]',
+        'everlight-inspect <game|scenario|world|network|domain> --failures [--rule=<id>] [--plugins=<selection>] [--data=<bundle>]',
         'everlight-inspect --operations',
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|plugins|pluginLock|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|plugins|pluginLock|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.rule !== undefined && !values.failures)
+    throw Error('--rule은 --failures와 함께 지정하세요.')
+  if (
+    values.failures &&
+    Object.keys(values).some((key) => !['failures', 'rule', 'plugins', 'data'].includes(key))
+  )
+    throw Error('오류 경로 분석에는 --rule, --plugins, --data만 함께 지정할 수 있습니다.')
+  function report(plan: GamePlan) {
+    const result = plan.failurePaths(values.rule)
+    if (!result.ok) throw new EngineFault(result.error)
+    return result.value
+  }
   if (values.packages) {
     if (positionals.length || Object.keys(values).some((key) => !['packages', 'search'].includes(key)))
       throw Error('--packages에는 --search만 함께 지정할 수 있습니다.')
@@ -181,6 +198,7 @@ async function inspect() {
         'query',
         'scenario',
         'error',
+        'failures',
         'changes',
         'snapshot',
         'task',
@@ -206,6 +224,7 @@ async function inspect() {
       query: querySchema,
       scenario: scenarioSchema,
       error: errorSchema,
+      failures: failureReportSchema,
       changes: changeSchema,
       snapshot: snapshotSchema,
       task: taskSchema,
@@ -245,6 +264,16 @@ async function inspect() {
     document && typeof document === 'object' && 'kind' in document && document.kind === 'intent'
   if (selected && !isIntent && !(document && typeof document === 'object' && 'compose' in document))
     throw Error('--plugins로 선택한 기능에는 compose가 있는 선언이 필요합니다.')
+  if (
+    values.failures &&
+    (isIntent ||
+      (document &&
+        typeof document === 'object' &&
+        ('format' in document ||
+          ('kind' in document &&
+            (document.kind === 'everlight.snapshot' || document.kind === 'everlight.save')))))
+  )
+    throw Error('오류 경로를 분석할 게임, 조합, 시나리오, 월드, 네트워크 또는 도메인을 지정하세요.')
   if (values.solve && !isIntent) throw Error('--solve에는 의도 선언이 필요합니다.')
   if (values.edit && !isScenario) throw Error('--edit에는 원본 시나리오가 필요합니다.')
   if (isIntent || values.edit) {
@@ -318,6 +347,7 @@ async function inspect() {
   }
   const at = values.at === undefined ? seconds(events.at(-1)?.at ?? 0) : seek(values.at)
   if (isNetwork) {
+    if (values.failures) return report(compileNetwork(document).game)
     if (!values.peer || values.ir || values.trace || values.snapshot || values.verify)
       throw Error('네트워크 투영에는 --peer를 지정하세요.')
     const plan = compileNetwork(document)
@@ -356,6 +386,7 @@ async function inspect() {
   if ([values.verify, values.ir, values.snapshot].filter(Boolean).length > 1)
     throw Error('검증·스냅샷·IR 중 하나를 선택하세요.')
   if (isDomain) {
+    if (values.failures) return report(compileDomain(document).game)
     if (!values.behavior || values.verify || values.snapshot)
       throw Error('도메인의 행동 선택에는 --behavior를 지정하세요.')
     const domain = compileDomain(document)
@@ -430,8 +461,9 @@ async function inspect() {
     }
     if (values.ir) return world
     const score = world.simulation
-    if (values.verify || values.snapshot) {
+    if (values.verify || values.snapshot || values.failures) {
       if (!score) throw Error('월드에 시뮬레이션이 없습니다.')
+      if (values.failures) return report(compileGame(score.game))
       if (values.verify) return verify(score.game, world.seed, score.inputs ?? [])
       const run = compileGame(score.game).prepare({ seed: world.seed, inputs: score.inputs })
       run.advanceTo(at)
@@ -468,6 +500,7 @@ async function inspect() {
         ? expandGame(features, document, sources.main?.trace)
         : document,
     )
+  if (values.failures) return report(plan)
   if (values.ir) return scenario?.ir ?? plan.ir
   const seed =
     scenario?.ir.seed ??

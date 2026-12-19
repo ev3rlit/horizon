@@ -83,6 +83,45 @@ assert.equal(run.inspect().waiting, 0)
 
 묶음에 적용한 `recover`가 일치하면 해당 범위에 남은 대기를 정리하고 대체 행동을 한 번 실행합니다. 처리기가 일치하지 않으면 실패를 상위로 전달합니다. 조건 진입으로 시작한 다른 규칙의 대기는 그 규칙의 수명을 따릅니다. `snapshot()`은 분기별 완료 여부와 합류 지점을 함께 저장합니다.
 
+## 실패가 전달되는 위치 확인하기
+
+`plan.failurePaths()`로 규칙별 복구 경로를 분석합니다. `plan.failurePaths('Ferry#leave')`는 해당 규칙만 반환합니다. 등록한 연산을 평가하거나 게임 시계를 진행하지 않습니다. [보고서 스키마](failures.schema.json)의 `handled`는 각 오류와 처음 일치하는 처리기의 경로를, `unhandled`는 해당 범위 밖으로 전달될 수 있는 오류를 담습니다. 컴파일된 게임 IR 기준이며 시스템은 엔티티별로 구분합니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, rule, when, event, recover, reject, onError, fail, emit,
+  compileGame, failureReportSchema,
+} from 'everlight-engine/composition'
+const plan = compileGame(game(entity('Ferry', rule('leave', when(event('depart'),
+  recover(
+    recover(reject('dock.closed'),
+      onError({kind:'rejection', code:'dock.closed'}, fail('dock.closed'))),
+    onError({kind:'failure', code:'dock.closed'}, emit('reverse')),
+  ),
+)))))
+const report = plan.failurePaths('Ferry#leave')
+assert.equal(report.ok, true)
+const [row] = failureReportSchema.parse(JSON.parse(JSON.stringify(report.value))).rules
+assert.deepEqual(row.handled.map(site => site.kind), ['rejection', 'failure'])
+assert.deepEqual(row.unhandled, [])
+const run = plan.create()
+assert.equal(run.send('depart')[0].name, 'reverse')
+run.dispose()
+```
+
+복구 중 발생한 오류는 같은 처리기 목록을 건너뛰고 바깥으로 전달됩니다. 쓰기가 파생값 계산이나 조건 진입을 통해 일으킨 오류에는 `via`로 최초 쓰기 위치와 대상이 붙습니다. 다른 규칙의 후속 단계는 독립적으로 실행되며, `atomic`의 확정 전에 처리하는 후속 단계는 원자적 범위의 책임입니다.
+
+이 보고서는 각 오류가 발생했을 때 지나갈 수 있는 경로를 보여 줍니다. 실제 입력에서 어느 분기가 실행되는지, 여러 분기가 같은 시각에 실패하는지까지 예측하지 않습니다. 따라서 병행 분기의 개별 경로와 동시 실패 경로가 함께 표시될 수 있습니다. 등록한 연산은 코드를 선언하고 실행 시 종류를 결정하므로 종류별 경로가 모두 남습니다. 불변식 위반은 처리기가 가로채지 않습니다. 장치 전달 실패, 호스트 입출력, 별도의 시계 진행 중 효과 만료 등은 규칙 내부의 정적 분석 범위 밖입니다. 동작을 재현할 때는 `--trace`와 `--verify`를 사용하세요.
+
+```sh
+everlight-inspect works/orchard.scenario.yaml --plugins=works/orchard.plugins.yaml --failures --rule='Harvest/Pear#0'
+everlight-inspect worlds/01-boreal.json --failures
+everlight-inspect --schema=failures
+```
+
+분석은 요청할 때만 수행합니다. 동일한 공유 값에 수백 개 규칙과 파생값이 연결되어 전체 보고서가 분석 한도에 이르면 `analysis.limit`를 반환합니다. `--rule`로 하나를 지정해 다시 검사할 수 있습니다. 실행 계획에 없는 규칙은 `analysis.rule`로 거부합니다.
+
 ## 게임 상태를 읽는 식
 
 `plan.formula`와 `plan.predicate`는 엔티티 하나를 기준으로 수치식과 조건식을 컴파일합니다. 파생값과 같은 기본 연산, 관계, 단락 평가를 따릅니다. 성공한 계획의 `reads`, `operations`, `failures`로 사용 중인 의존성을 검사할 수 있습니다.

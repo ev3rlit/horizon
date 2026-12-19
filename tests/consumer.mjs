@@ -161,6 +161,7 @@ try {
     import {persistenceSchema,saveSchema} from 'everlight-engine/persistence'
     import {indexedDBStore} from 'everlight-engine/persistence/indexeddb'
     if(!globalThis.indexedDB)assert.equal((await indexedDBStore('browser')).error.code,'save.unavailable')
+    import {failureReportSchema} from 'everlight-engine/composition'
     import {pluginSchema,pluginLockSchema} from 'everlight-engine/plugins'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
@@ -172,7 +173,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -324,6 +325,10 @@ try {
   assert.deepEqual(inspect(grove,'--search=grove').map(x=>x.use),['grove'])
   assert.deepEqual(inspect(join(project,'grove.compose.yaml'),grove,'--at=3s').state.values,
     {'Pear.trees':6,'Pear.seedlings':4,'Pear.fruit':8})
+  const paths=inspect(season,orchard,'--failures','--rule=Harvest/Pear#0')
+  assert.equal(paths.kind,'game.failures')
+  assert.equal(paths.rules.length,1)
+  assert.ok(paths.rules[0].unhandled.some(x=>x.code==='grove.empty' && x.kind==='rejection'))
   const picked=inspect(season,orchard,'--at=3s')
   assert.equal(picked.state.values['Pear.fruit'],6)
   assert.deepEqual(picked.outputs.map(x=>x.time),[1.5,2.5])
@@ -342,6 +347,7 @@ try {
     fields:[{kind:'replicate',signal:{kind:'ref',entity:'Lift',component:'x'},authority:{kind:'server'},policies:[]}]
   }
   await writeFile(join(root,'lift.json'),JSON.stringify(wire))
+  assert.deepEqual(inspect('lift.json','--failures').rules,[])
   const packet=inspect('lift.json','--peer=Ada','--at=1s')
   assert.equal(packet.value.tick,1000000)
   assert.deepEqual(packet.value.fields.map(f=>f.field),['Lift.x'])
@@ -364,6 +370,14 @@ root:
   action: {kind: perform, command: depart}
   fallback: {kind: perform, command: secure}
 `)
+  const liftPaths=inspect('platform.json','--failures','--rule=Lift#0')
+  assert.deepEqual(liftPaths.rules[0].unhandled,[{code:'door.open',kind:'rejection',path:['entities',0,'rules',0,'effects',0]}])
+  const staticGame={...platform.game,entities:[{...platform.game.entities[0],rules:[
+    {kind:'when',trigger:{kind:'at',time:0},effects:[{kind:'fail',code:'paused'}]}
+  ]}]}
+  await writeFile(join(root,'paused.json'),JSON.stringify(staticGame))
+  assert.equal(inspect('paused.json','--failures').rules[0].unhandled[0].code,'paused')
+  assert.equal(inspect(join(project,'..','worlds','01-boreal.json'),'--failures').kind,'game.failures')
   const pilot=inspect('platform.json','--behavior=driver.yaml','--at=500ms','--trace')
   assert.equal(pilot.value.receipt.command,'secure')
   assert.deepEqual(pilot.value.attempts.map(a=>a.command),['depart','secure'])

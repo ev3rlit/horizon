@@ -4,6 +4,7 @@ export * from './world.js'
 export * from './simulation.js'
 export type { Observation, ObservationPort } from './observation.js'
 export * from './verifier.js'
+export { failureReportSchema, type FailureReport, type FailureRoute } from './failure-paths.js'
 export { parallelReport, type ParallelReport } from './parallel.js'
 export {
   changes,

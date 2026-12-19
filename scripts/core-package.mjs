@@ -96,6 +96,7 @@ try {
     'query.schema.json',
     'scenario.schema.json',
     'error.schema.json',
+    'failures.schema.json',
     'changes.schema.json',
     'snapshot.schema.json',
     'task.schema.json',

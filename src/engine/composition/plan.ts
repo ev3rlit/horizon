@@ -106,6 +106,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const events = new Map<string, { all: Action[]; targets: Map<string, Action[]> }>()
   const timers: Schedule[] = []
   const reactions = new Map<string, Reaction>()
+  const derivedFailures = new Map<number, RuleInfo['failures']>()
   const rules: RuleInfo[] = []
   const transactions: Extract<Instruction, { kind: 'atomic' }>[] = []
   const layout: GameGraph['columns'] = []
@@ -404,6 +405,7 @@ export function linkGame(game: Game, registry: Algebra) {
       else {
         const compiler = scope(entity.id, paths.get(name)!)
         const compute = compiler.expression(c.value)
+        if (compiler.failures.length) derivedFailures.set(slot, compiler.failures)
         graph.set(name, [...compiler.reads])
         reactions.set(name, { kind: 'derive', slot, compute })
       }
@@ -522,6 +524,7 @@ export function linkGame(game: Game, registry: Algebra) {
     registry,
     actions,
     description,
+    derivedFailures,
     slots,
     names,
     initial,

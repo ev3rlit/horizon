@@ -50,6 +50,7 @@ import {
 import { checkSchedule, Scheduler } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
+import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
 export type Output = { time: number; rule: string; entity: string; name: string; value: number }
@@ -112,6 +113,7 @@ function sampleStream(x: number) {
 export interface GamePlan extends ReturnType<typeof observations> {
   readonly ir: Game
   readonly graph: GameGraph
+  failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
   accepts(event: string, entity?: string): boolean
   checkDuration(seconds: number): void
@@ -156,6 +158,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     ir,
     graph: freeze(layout.description),
     ...observations(layout),
+    failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
     accepts,
     checkDuration(seconds: number) {

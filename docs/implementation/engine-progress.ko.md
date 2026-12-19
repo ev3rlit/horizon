@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 실행 전 오류 전달과 복구 경로 분석
+
+- `62bd943`에 이어 `src/engine/composition/failure-paths.ts`와 `plan.failurePaths(rule?)`를 추가했다. 선언·수식 오류와 처리기를 원본 경로 및 종류로 연결하고, 쓰기에서 파생값과 즉시 반응으로 이어지는 경로는 `via`에 남긴다. 처리기 내부 오류는 바깥 경계로 전달하고, 불변식 위반은 복구에서 제외한다. 특정 입력의 도달 가능성은 판정하지 않는다. 단일 분기와 병행 실패의 경우가 함께 나올 수 있다. 외부 전달 실패와 시간 경과에 따른 보정 만료는 개별 게임 규칙의 분석 대상에서 제외했다.
+- `scripts/inspect-game.ts`의 `--failures [--rule=…]`와 `docs/failures.schema.json` 및 `docs/algebra.ko.md`로 공개했다. 과수원, 네트워크, 도메인, 월드와 시각 0에 실패하는 규칙을 설치한 검사기로 확인했다. 200개 규칙에서 각각 계기 500개로 전파되는 경우 전체 분석은 한도로 중지되고 특정 행 조회는 500개 경로를 반환한다. 별도 분석 요청 때만 계산한다.
+- `tests/composition-failure-paths.test.ts` 9건 통과. 최초 5건 실패 뒤 구현했고, 이후 압력을 0으로 바꿔 연쇄 실행을 일으킨 원자적 범위에서 대기열의 오류를 놓치는 사례를 추가 재현했다. 외곽 원자적 범위가 그 후속 단계까지 처리함을 확인하고 보완했다. `npm run check`, `npm run test:composition` 249건, `npm run build:core`, `npm run worlds:check` 11개, `npm run schema`, `npm run test:consumer` 통과. `artifacts/engine/failure-{routes-before,routes-atomic,analysis,bounded,consumer}.log` 참조. 기존 월드 스키마와 소비 테스트의 추가 월드 검사는 구분했다.
+- 다음으로 2026-12-19 기준 로드맵에서 달라진 항목을 날짜, 재현 명령, 검증 범위와 함께 별도 문서로 정리한다. 실제로 확인한 기능과 여전히 필요한 개발을 구분한 뒤 다음 의존성을 구현한다.
+
 ## 2026-12-20 KST · 공통 산술·조건식 상수 계산과 분모 검증
 
 - `src/engine/composition/{calculation,plan,observation}.ts`가 모든 피연산자를 아는 산술과 조건을 미리 계산하고 `graph.folded`와 관찰 계획의 `folded`에 수를 기록한다. 분모에 `6 + (-2 × 3)`을 넣으면 리터럴 0과 같은 원래 나눗셈 위치에서 `math.divideByZero`가 난다. 피연산자를 재배치하거나 등록한 연산을 미리 실행하지 않는다. 유한 범위 초과는 실제 그 분기가 실행될 때 실패한다. 원본 IR과 중첩 복구를 지켰다.

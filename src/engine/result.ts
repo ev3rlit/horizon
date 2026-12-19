@@ -76,7 +76,10 @@ export function pipe<A, B, C, D, E, F>(
 export function pipe(value: unknown, ...steps: ((v: never) => unknown)[]) {
   return steps.reduce<unknown>((v, step) => step(v as never), value)
 }
-export function matchError(error: EngineIssue, selector: string | ErrorSelector) {
+export function matchError<T extends Pick<EngineIssue, 'code' | 'kind'>>(
+  error: T,
+  selector: string | ErrorSelector,
+) {
   return typeof selector === 'string'
     ? error.code === selector
     : error.code === selector.code && (selector.kind === undefined || error.kind === selector.kind)

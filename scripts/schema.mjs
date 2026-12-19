@@ -6,6 +6,7 @@ import {
   changeSchema,
   snapshotSchema,
 } from 'everlight-engine/core'
+import { failureReportSchema } from 'everlight-engine/composition'
 import { domainSchema } from 'everlight-engine/domains'
 import { intentSchema, editSchema } from 'everlight-engine/intent'
 import { networkSchema, protocolSchema } from 'everlight-engine/network'
@@ -27,6 +28,7 @@ for (const [name, schema] of Object.entries({
   query: querySchema,
   scenario: scenarioSchema,
   error: errorSchema,
+  failures: failureReportSchema,
   changes: changeSchema,
   snapshot: snapshotSchema,
   task: taskSchema,
