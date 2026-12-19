@@ -20,6 +20,16 @@ export class CompositionError extends EngineFault {
     super(issue(code, { phase, path, message }))
   }
 }
+function checked(value: number, path: Path) {
+  if (!Number.isFinite(value))
+    throw new CompositionError(
+      path,
+      '계산값이 유한한 수의 범위를 벗어났습니다.',
+      'math.nonFinite',
+      'runtime',
+    )
+  return value
+}
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
 export const ticks = (seconds: number) => Math.round(seconds * 1e6)
 type Context = { values: Float64Array; time: number; payload: number }
@@ -202,16 +212,18 @@ export function linkGame(game: Game, registry: Algebra) {
         case 'sine': {
           reads.add(clock)
           const rate = (2 * Math.PI) / node.period
-          return (ctx) => Math.sin(ctx.time * rate + node.phase)
+          failures.push({ code: 'math.nonFinite', path })
+          return (ctx) => checked(Math.sin(ctx.time * rate + node.phase), path)
         }
         default: {
           const left = expression(node.left, [...path, 'left']),
             right = expression(node.right, [...path, 'right'])
+          if (node.kind !== 'min' && node.kind !== 'max') failures.push({ code: 'math.nonFinite', path })
           switch (node.kind) {
             case 'add':
-              return (ctx) => left(ctx) + right(ctx)
+              return (ctx) => checked(left(ctx) + right(ctx), path)
             case 'multiply':
-              return (ctx) => left(ctx) * right(ctx)
+              return (ctx) => checked(left(ctx) * right(ctx), path)
             case 'divide': {
               const code = 'math.divideByZero'
               failures.push({ code, path })
@@ -220,7 +232,7 @@ export function linkGame(game: Game, registry: Algebra) {
                 const denominator = right(ctx)
                 if (denominator === 0)
                   throw new CompositionError(path, '0으로 나눌 수 없습니다.', code, 'runtime')
-                return left(ctx) / denominator
+                return checked(left(ctx) / denominator, path)
               }
             }
             case 'min':

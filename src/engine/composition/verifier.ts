@@ -76,7 +76,9 @@ export function* replayFrames(
       const tick = ticks(sim.time)
       yield freeze({ tick, state: sim.inspect(), ...events, ...(!result.ok && { error: result.error }) })
       events = observations()
-      if (!result.ok && result.error.kind === 'invariant') return
+      // A failed clock sample rolls back time. With no new input a retry
+      // would hit the same expiry forever, so return after reporting it.
+      if (!result.ok && (result.error.kind === 'invariant' || tick < target)) return
       if (tick === end && (sim.nextTick ?? Infinity) > end) return
     }
     throw new EngineFault(issue('replay.limit', { context: { frames: 200000 } }))

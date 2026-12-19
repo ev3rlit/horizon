@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 반응형 단계의 확정과 재생
+
+`89798a8` 뒤 `tests/composition-stability.test.ts`로 일반 단계 안의 파생값 계산 실패를 재현했다. 속도가 0인데 도착 시간이 2로 남고 모터 소리가 전달됐다. `artifacts/engine/stability-before.log`, `stability-2-before.log`, `stability-pulse-before.log`에 연쇄 조건, 만료 순서, 범위 제한으로 가려진 넘침까지 남겼다. `composition/{simulation,plan,verifier}.ts`는 바뀐 슬롯, 조건, 효과와 합류 횟수만 역순으로 복구하고 안정화된 뒤에만 대기를 등록한다. 시각 진행 실패는 직전 시각에 머물며 재생은 실패 프레임에서 끝난다. 앞서 확정한 단계의 출력은 한 번만 전달한다. `docs/algebra.ko.md` 참조. 기존 월드와 CLI 변경은 제외했다.
+
+`npm run check`, `test:composition` 112건(새 검사 7건), `bench:composition`과 `worlds:check` 11개 통과. `stability-pulse.log` 참조. 첫 구현은 입력 지연이 커져 단일 변경의 버퍼와 빈 배열 초기화를 줄였다. `bench-stable.log`의 Apple M1 Max, Node 24, 엔티티별 입력 총 8,192건, 변경 전후 교차 실행 20회씩의 중앙값은 64개 4.035→1.770ms, 1,024개 4.259→2.072ms, 4,096개 5.561→2.722ms였다. 매번 전체 값도 비교했다. 이 수치는 한 가지 직접 입력 패턴에 한한다.
+
+다음은 `parallel`의 같은 시각에 여러 분기가 실패할 때 원인이 하나만 남는지 대조하고, 선언 순서와 복구 범위를 검증하는 것이다.
+
 ## 2026-12-20 KST · 7 · 메시지 채널과 연결 해제
 
 `0661250` 이후 `src/engine/network/channel.ts`가 열린 WebSocket과 RTCDataChannel을 공통 전송 함수에 연결한다. `ws`는 테스트 서버용 개발 의존성이다. `npm run dependencies`의 추가 항목을 대조했다. 기존 문서 편집은 유지했다. `npm run test:network:browser`에서 Chrome과 로컬 WebSocket 서버 및 브라우저 WebRTC 피어 사이에 241개 필드가 각각 세 조각으로 도착했다. 예측값 8은 서버값 5로 보정됐고 종료 후 대기 0건이었다. `artifacts/engine/channels-first/results.json` 참조. 실제 인터넷 회선, 인증과 WebTransport는 이 결과에 포함되지 않는다.

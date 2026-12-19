@@ -66,6 +66,15 @@ export type SimulationOptions = {
 export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
 type Listener = (value: number, previous: number) => void
 type Action = Layout['timers'][number]['action']
+type Before = {
+  slot: number
+  base: number
+  value: number
+  cause: string
+  previous: boolean
+  effects: boolean
+  list?: Modifier[]
+}
 type Stage = {
   action: Action
   body: Instruction[]
@@ -181,6 +190,13 @@ class Simulation {
   private readonly traces: Trace[] = []
   private readonly decisions: Decision[] = []
   private ready: Stage[] = []
+  // Reuse the high-water storage touched by a single propagation pass.
+  // Each entry is restored in reverse order, including repeated writes.
+  private readonly journal: Before[] = []
+  private touched = 0
+  private readonly changedEdges: number[] = []
+  private readonly completedJoins: Extract<Done, { kind: 'join' }>[] = []
+  private staging = false
   private readonly diagnostics: EngineIssue[] = []
   private earliest = Infinity
   private latest = -1
@@ -595,11 +611,14 @@ class Simulation {
       if (!this.dirty[i]) continue
       this.dirty[i] = 0
       const step = this.layout.steps[i]
-      if (step.kind === 'derive')
-        this.publish(step.slot, step.compute(this.ctx), this.layout.names[step.slot])
-      else {
+      if (step.kind === 'derive') {
+        const value = step.compute(this.ctx)
+        if (!initial && value !== this.ctx.values[step.slot]) this.remember(step.slot)
+        this.publish(step.slot, value, this.layout.names[step.slot])
+      } else {
         const enabled = Number(step.test(this.ctx))
         const rise = !initial && enabled && !this.edges[i]
+        if (!initial && enabled !== this.edges[i]) this.changedEdges.push(i)
         this.edges[i] = enabled
         if (rise) this.run(step.action, step.action.instructions, undefined, recovery)
       }
@@ -626,13 +645,23 @@ class Simulation {
         if (modifier.pulse) rule = modifier.rule
       }
       list.length = size
-      if (!size) this.modifiers.delete(slot)
+      // A rollback must retain the original iteration order until the stage commits.
+      if (!size && !this.staging) this.modifiers.delete(slot)
+    }
+    if (!Number.isFinite(value)) {
+      const target = this.layout.names[slot]
+      const path =
+        this.layout.actions.get(rule)?.path ??
+        this.layout.description.nodes.find((node) => node.id === target)?.path ??
+        []
+      throw new EngineFault(issue('math.nonFinite', { path, context: { target, rule } }))
     }
     this.publish(slot, constrain(this.layout, slot, value), rule)
   }
   private complete(done?: Done) {
     while (done) {
       if (done.kind === 'join') {
+        if (this.staging) this.completedJoins.push(done)
         if (--done.remaining) return
         done = done.next
       } else {
@@ -741,21 +770,27 @@ class Simulation {
       }
     }
   }
+  private assign(
+    action: Action,
+    op: Extract<Instruction, { kind: 'set' | 'increment' }>,
+    value: number,
+  ) {
+    const slot = op.slot
+    const next = op.kind === 'increment' ? this.base[slot] + value : value
+    if (!Number.isFinite(next))
+      throw new EngineFault(
+        issue('math.nonFinite', { path: op.path, context: { target: this.layout.names[slot] } }),
+      )
+    this.remember(slot)
+    this.base[slot] = constrain(this.layout, slot, next)
+    this.publish(slot, this.base[slot], action.id)
+  }
   private commit(action: Action) {
     if (!this.writes.length) return
     if (this.writes.length === 1) {
       const { op, value } = this.writes[0]
-      const slot = op.slot
-      if ((op.kind === 'set' || op.kind === 'increment') && !this.modifiers.has(slot)) {
-        const next = op.kind === 'increment' ? this.base[slot] + value : value
-        if (!Number.isFinite(next))
-          throw new EngineFault(
-            issue('math.nonFinite', { path: op.path, context: { target: this.layout.names[slot] } }),
-          )
-        this.base[slot] = constrain(this.layout, slot, next)
-        this.publish(slot, this.base[slot], action.id)
-        return
-      }
+      if ((op.kind === 'set' || op.kind === 'increment') && !this.modifiers.has(op.slot))
+        return this.assign(action, op, value)
     }
     const batch = prepareWrites(
       action,
@@ -770,47 +805,138 @@ class Simulation {
     )
     this.modifierCount = batch.count
     for (const [slot, { base, list }] of batch.pending) {
+      this.remember(slot, true)
       this.base[slot] = base
-      if (list.length) this.modifiers.set(slot, list)
-      else this.modifiers.delete(slot)
+      if (list.length || this.modifiers.has(slot)) this.modifiers.set(slot, list)
       this.refresh(slot, action.id)
     }
     if (batch.removed) this.findNext()
   }
+  private remember(slot: number, effects = false) {
+    const i = this.touched++
+    const row = (this.journal[i] ??= {
+      slot: 0,
+      base: 0,
+      value: 0,
+      cause: '',
+      previous: false,
+      effects: false,
+    })
+    row.slot = slot
+    row.base = this.base[slot]
+    row.value = this.ctx.values[slot]
+    row.cause = this.causes[slot]
+    row.previous = this.previous.size > 0 && this.previous.has(slot)
+    row.effects = effects
+    if (effects) row.list = this.modifiers.get(slot)
+  }
   private run(action: Action, body = action.instructions, done?: Done, recovery?: Recovery) {
-    // One rule reads a single snapshot. Commit in declared order, then
-    // propagate before evaluating the next rule. Boosts never edit the base.
-    const outputMark = this.outputs.length
-    const readyMark = this.ready.length
-    const effectMark = this.lifecycle.length
     try {
+      // A solitary scalar write needs no buffer or continuation to join.
+      const op = body[0]
+      if (
+        !done &&
+        body.length === 1 &&
+        (op.kind === 'increment' || op.kind === 'set') &&
+        !this.modifiers.has(op.slot)
+      )
+        return this.assign(action, op, finite(op.value(this.ctx), action.id))
       this.prepare(action, body, done, recovery)
       if (this.schedule.waiting + this.deferrals.length > 16384)
         throw new RangeError('동시 대기 한도를 초과했습니다.')
       this.commit(action)
     } catch (error) {
-      // These effects belong to an uncommitted stage. Earlier stages share
-      // the notification batch and must survive its failure.
-      this.outputs.length = outputMark
-      this.ready.length = readyMark
-      this.lifecycle.length = effectMark
-      this.deferrals.length = this.writes.length = 0
       const problem = asIssue(error)
-      throw new EngineFault(
-        issue(problem.code, {
-          ...problem,
-          path: problem.path.length ? problem.path : action.path,
-          context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.now },
-        }),
-      )
+      throw new EngineFault({
+        ...problem,
+        path: problem.path.length ? problem.path : action.path,
+        context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.now },
+      })
+    } finally {
+      if (this.writes.length) this.writes.length = 0
     }
-    this.writes.length = 0
-    for (const { time, resume } of this.deferrals) {
-      this.schedule.defer(time, resume)
-      this.due = Math.min(this.due, time)
-    }
-    this.deferrals.length = 0
   }
+  /** A stage is visible only when its derived values and rising edges have
+   * settled. Earlier sequence stages stay committed. Waits enter the heap
+   * after that boundary, so a failed wave cannot leave an orphaned resume. */
+  private stage(action?: Action, body?: Instruction[], done?: Done, recovery?: Recovery, at = this.now) {
+    const now = this.now,
+      count = this.modifierCount,
+      output = this.outputs.length,
+      ready = this.ready.length,
+      trace = this.traces.length,
+      effects = this.lifecycle.length
+    this.staging = true
+    try {
+      if (action) this.run(action, body, done, recovery)
+      else {
+        this.now = at
+        this.ctx.time = at / 1e6
+        this.mark(this.layout.temporal)
+        for (const [slot, list] of this.modifiers) {
+          this.remember(slot, true)
+          // An expiry compacts the array. Keep the original intact for undo.
+          if (list.some((layer) => layer.end <= at)) this.modifiers.set(slot, list.slice())
+          this.refresh(slot, '$time')
+        }
+      }
+      this.settle(false, recovery)
+      for (const { time, resume } of this.deferrals) {
+        this.schedule.defer(time, resume)
+        this.due = Math.min(this.due, time)
+      }
+    } catch (error) {
+      for (let i = this.touched - 1; i >= 0; i--) {
+        const entry = this.journal[i],
+          slot = entry.slot
+        this.base[slot] = entry.base
+        this.ctx.values[slot] = entry.value
+        this.causes[slot] = entry.cause
+        if (!entry.previous) this.previous.delete(slot)
+        if (entry.effects) {
+          if (entry.list) this.modifiers.set(slot, entry.list)
+          else this.modifiers.delete(slot)
+        }
+      }
+      for (const edge of this.changedEdges) this.edges[edge] ^= 1
+      for (const join of this.completedJoins) join.remaining++
+      this.modifierCount = count
+      this.outputs.length = output
+      this.ready.length = ready
+      this.traces.length = trace
+      this.lifecycle.length = effects
+      this.dirty.fill(0)
+      this.earliest = Infinity
+      this.latest = -1
+      this.now = now
+      this.ctx.time = now / 1e6
+      this.findNext()
+      const problem = asIssue(error)
+      if (problem.context.tick !== undefined) throw error
+      throw new EngineFault({
+        ...problem,
+        context: {
+          ...problem.context,
+          tick: at,
+          ...(action && { rule: action.id, entity: action.entity }),
+        },
+      })
+    } finally {
+      for (let i = 0; i < this.touched; i++) {
+        const entry = this.journal[i]
+        if (entry.effects) {
+          if (this.modifiers.get(entry.slot)?.length === 0) this.modifiers.delete(entry.slot)
+          entry.list = undefined
+        }
+      }
+      this.touched = 0
+      if (this.changedEdges.length) this.changedEdges.length = 0
+      if (this.completedJoins.length) this.completedJoins.length = 0
+      if (this.deferrals.length) this.deferrals.length = 0
+      this.staging = false
+    }
+  }
+
   /** Atomic declarations are synchronous. Only values reachable from their
    * compiled write set are journaled; unrelated ECS columns never get copied. */
   private transaction(task: Stage, block: Extract<Instruction, { kind: 'atomic' }>) {
@@ -829,8 +955,7 @@ class Simulation {
     const outer = this.ready
     this.ready = []
     try {
-      this.run(task.action, block.body)
-      this.settle()
+      this.stage(task.action, block.body)
       this.drain()
     } catch (error) {
       for (const entry of undo) {
@@ -887,10 +1012,7 @@ class Simulation {
       this.ctx.payload = payload
       try {
         if (transaction) this.transaction(task, transaction)
-        else {
-          this.run(action, body, done, recovery)
-          this.settle(false, recovery)
-        }
+        else this.stage(action, body, done, recovery)
       } catch (error) {
         this.recoverStage(error, recovery)
       }
@@ -988,14 +1110,13 @@ class Simulation {
   private end() {
     this.active = false
     this.direct = false
-    this.deferrals.length =
-      this.writes.length =
-      this.outputs.length =
-      this.traces.length =
-      this.decisions.length =
-        0
-    this.lifecycle.length = this.ready.length = this.diagnostics.length = 0
-    this.previous.clear()
+    if (this.outputs.length) this.outputs.length = 0
+    if (this.traces.length) this.traces.length = 0
+    if (this.decisions.length) this.decisions.length = 0
+    if (this.lifecycle.length) this.lifecycle.length = 0
+    if (this.ready.length) this.ready.length = 0
+    if (this.diagnostics.length) this.diagnostics.length = 0
+    if (this.previous.size) this.previous.clear()
   }
   private dispatch(name: string, value = 1, entity?: string) {
     const actions = this.layout.actionsFor(name, entity)
@@ -1003,9 +1124,8 @@ class Simulation {
       throw new Error('연결되지 않은 입력 이벤트 ' + name + (entity === undefined ? '' : ' · ' + entity))
     this.ctx.payload = finite(value, name)
     for (const action of actions) {
-      this.run(action)
-      this.settle()
-      this.drain()
+      this.stage(action)
+      if (this.ready.length) this.drain()
     }
   }
   trySend(name: string, value = 1, entity?: string | EntityHandle) {
@@ -1034,11 +1154,12 @@ class Simulation {
   }
   private sample(t: number) {
     if (t === this.now) return
-    this.now = t
-    this.ctx.time = t / 1e6
-    this.mark(this.layout.temporal)
-    for (const slot of this.modifiers.keys()) this.refresh(slot, '$time')
-    this.settle()
+    if (!this.layout.temporal.length && !this.modifiers.size) {
+      this.now = t
+      this.ctx.time = t / 1e6
+      return
+    }
+    this.stage(undefined, undefined, undefined, undefined, t)
     this.drain()
   }
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
@@ -1063,10 +1184,7 @@ class Simulation {
         while (this.schedule.due === t) {
           const next = this.schedule.take()
           if ('done' in next) this.complete(next.done)
-          else {
-            this.run(next)
-            this.settle()
-          }
+          else this.stage(next)
           this.drain()
         }
         this.due = Math.min(this.due, this.schedule.due)

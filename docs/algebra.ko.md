@@ -45,6 +45,12 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 
 `kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
 
+### 어느 시점에 값이 확정되나요?
+
+한 단계가 바꾼 값에서 파생값과 조건 진입 규칙까지 계산할 수 있어야 그 단계가 끝납니다. 예를 들어 `derive('eta', divide(10, ref('speed')))`가 있을 때 속도를 0으로 바꾸는 단계는 `math.divideByZero`로 실패합니다. 이때 이전 속도와 도착 예정 시간, 효과 목록을 유지하고 그 단계에서 예약한 소리와 대기를 폐기합니다. 앞 단계의 지불까지 함께 취소하려면 두 단계를 `atomic`에 넣으세요.
+
+효과 만료나 시간 함수 계산이 실패하면 시계도 직전에 확정한 시점에 머뭅니다. 실패를 일으킨 시각은 `error.context.tick`에서 마이크로초로 읽습니다. 값을 고친 뒤 같은 시각까지 다시 진행할 수 있습니다. 자동 재생은 추가 입력 없이 같은 실패를 반복하지 않도록 해당 프레임을 남기고 끝납니다. 산술식이 수의 범위를 넘으면 상한을 적용하기 전에 `math.nonFinite`와 해당 식의 경로를 보고합니다.
+
 ## 기본 연산을 등록하기
 
 `defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.
