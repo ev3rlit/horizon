@@ -71,7 +71,15 @@ export async function scenarioSources(env: Environment, args: Pick<Playback, 'da
   return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
 }
 export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
-  const main = await readSource(env, args)
+  return programSource(env, args, await readSource(env, args), kind)
+}
+
+export async function programSource(
+  env: Environment,
+  args: Playback,
+  main: Awaited<ReturnType<typeof readSource>>,
+  kind?: 'game' | 'scenario' | 'domain',
+) {
   const doc = main.value
   const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
   const isDomain = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain'

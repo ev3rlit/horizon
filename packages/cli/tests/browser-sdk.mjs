@@ -101,6 +101,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'plugins' },
       arguments: { file: selection },
     },
+    {
+      ...request,
+      requestId: 'failures',
+      verb: 'explain',
+      resource: { kind: 'failures', id: 'Harvest/Pear#0' },
+      arguments: { file: story, plugins: selection, locations: true },
+    },
   ]
   const commands = [request, earlier, invalid, denied, wrong, resources, ...language, ...selected]
   const expected = [
@@ -198,6 +205,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(actual[9].value.status.values, { trees: 6, seedlings: 4, fruit: 6 })
     assert.equal(actual[10].locations[0].file, story)
     assert.deepEqual(actual[11].value.plugins, actual[12].value)
+    assert.ok(actual[13].value.report.rules[0].unhandled.some((item) => item.code === 'grove.empty'))
+    assert.ok(
+      actual[13].value.locations.some((item) => item.match === 'generated' && item.file === story),
+    )
     return {
       version: browser.version(),
       responses: actual.length,

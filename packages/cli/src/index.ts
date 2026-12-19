@@ -6,6 +6,7 @@ import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { commands } from './requests.js'
 import { errors } from './diagnostics.js'
+import { failures } from './failures.js'
 import { shell } from './completion.js'
 import { discovery } from './discovery.js'
 import { declarations } from './declarations.js'
@@ -31,6 +32,7 @@ export function createRegistry(...extensions: Resource[]) {
     shell,
     commands,
     errors,
+    failures,
     entity,
     ...observations,
     routes,

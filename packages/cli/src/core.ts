@@ -94,6 +94,8 @@ export {
   verifyReplay,
   type Entity,
   type GamePlan,
+  failureReportSchema,
+  type FailureReport,
   type Output,
   type Trace,
   type Decision,

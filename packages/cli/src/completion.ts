@@ -4,7 +4,10 @@ import { checkCancelled } from './protocol.js'
 import { jsonSchema, operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
 
 const word = z.string().max(4096)
-const safe = z.string().regex(/^[A-Za-z0-9_./-]{1,256}$/)
+const safe = z
+  .string()
+  .max(256)
+  .regex(/^[A-Za-z0-9_./-]+(?:#[A-Za-z0-9_-]+)?$/)
 const names = (resource: Resource) => [resource.kind, ...(resource.aliases ?? [])]
 const values = (type: z.ZodType) => jsonSchema(type).enum?.map(String) ?? []
 

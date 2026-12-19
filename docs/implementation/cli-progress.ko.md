@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H25 · 규칙별 오류 전파와 복구 범위
+
+- `packages/cli/src/{core,failures,index,program,completion}.ts`, 명령 가이드와 `tests/{failures.test.ts,browser-sdk.mjs}`. 코어 `32d3d43`의 `plan.failurePaths`와 `failureReportSchema`를 사용한다. `explain failures 'Harvest/Pear#0' -f works/orchard.scenario.yaml --plugins works/orchard.plugins.yaml --locations`가 가능한 오류·처리기·간접 쓰기 경로와 원문 위치를 낸다. 게임·월드·네트워크·도메인·세션도 실행 전 분석할 수 있다.
+- 최초 실패 3건 이후 복구 경로 유니온의 타입을 고쳤다. A의 타입 검사와 전체 180건, `npm --prefix packages/cli run test:browser`에서 가이드 27블록과 Chrome 159 Worker 14건을 확인했다. 검사기의 스키마와 규칙별 결과, 지연된 병렬 실패에서 실제로 처리한 오류, 월드의 파생값 원문과 읽기 1회를 대조했다. `artifacts/cli/{phase-h25-before.log,phase-h25-focus.log,phase-h25.log,consumer.json}`.
+- 정적 결과는 경로의 도달이나 발생을 보장하지 않는다. `validate failures`는 보고서 구조만 확인한다. 다음은 수식·조건식과 카탈로그 질의의 원문 추적이다. 합성 조건의 내부 경로와 실제 파일 위치를 분리하고 실행 중단 시 첫 오류와 관찰 오류를 함께 보존해야 한다.
+
 ## 2026-12-20 KST · H24 · 선택된 기능의 탐색·조립과 조건부 권한
 
 - `packages/cli/src/{registry,service,argv,cli,discovery,packages,recipes,replication}.ts`, 두 가이드와 `tests/plugin-compose.test.ts`. `get/find/describe capability`, `get schema composition`, `create entity`와 게임·프로젝트·월드·네트워크 조립에서 선택한 구현을 사용한다. `argumentPermissions`에 선언한 권한은 인자가 있을 때만 기본 또는 미리보기 권한에 추가된다. 소스 선택이 없는 기능 목록은 파일 권한이 필요 없다.

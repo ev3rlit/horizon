@@ -176,6 +176,19 @@ everlight --request validate.command.json --read-only | everlight compile game -
 
 `--pass-through`는 명령을 저장할 때 넣는다. 실행 시에는 저장된 옵션을 사용한다. 성공한 경우 원래 명령과 동일하게 선언만 전달하고 실패 시 요청 ID를 포함한 오류를 반환한다. 스트림의 출력 형식은 실행할 때 선택한다.
 
+실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.
+
+```sh
+everlight explain failures -f "$game" --json
+everlight explain failures 'Harvest/Pear#0' -f "$story" --plugins "$orchard" --locations --json
+everlight explain failures -f orchard.ir.json --pass-through |
+  everlight validate failures --stdin --json
+```
+
+`handled`는 오류 종류와 코드에 맞는 처리기를, `unhandled`는 해당 범위를 벗어날 수 있는 경로를 나열한다. `via`는 파생값의 계산을 일으킨 쓰기 위치다. 예를 들어 과수원에서는 열매가 없을 때 `grove.empty`가 발생할 수 있다. 이 분석은 게임을 실행하지 않으며 실제로 오류가 발생하는 입력까지 찾아주지는 않는다.
+
+`--locations`는 원문이 있을 때 보고서와 경로별 위치를 함께 돌려준다. `generated`는 규칙을 만든 기능의 호출 위치를 가리킨다. 세션에서 분석하거나 `--pass-through`로 보고서만 전달할 때는 생략한다. `validate failures`는 저장한 보고서의 구조를 검사한다.
+
 아래 첫 명령은 일부러 없는 엔티티를 조회한다. 실패 응답에서 `error.code`, `phase`, `path`, `context`, 선택적인 `cause`를 검사한다. `explain error`는 원인과 병렬 분기 오류를 별도로 보여 준다.
 
 ```sh
