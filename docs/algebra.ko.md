@@ -153,3 +153,33 @@ everlight-inspect meridian --at=3 --snapshot > saved.json
 everlight-inspect saved.json --at=7 --trace
 everlight-inspect meridian --at=7 --verify
 ```
+
+## 외부 작업의 기한과 해제
+
+`everlight-engine/tasks`의 정책은 JSON으로 전달하고, 실제 읽기·쓰기 구현은 신뢰하는 호스트가 연결합니다. `timeout`은 첫 시도부터 지연과 재시도를 포함한 전체 작업에 적용됩니다. `retry(3, ...)`은 최초 시도를 합쳐 최대 세 번입니다. `failure` 중 나열한 코드만 다시 시도합니다. `using`은 획득한 자원을 시도마다 한 번씩 해제하고, `finalize`는 역순으로 뒷정리를 마칩니다.
+
+```js
+import assert from 'node:assert/strict'
+import {open} from 'node:fs/promises'
+import {task, runTask, timeout, retry, backoff, using} from 'everlight-engine/tasks'
+import {seconds, milliseconds} from 'everlight-engine/time'
+import {ok} from 'everlight-engine/result'
+
+const policy = task('world.read', timeout(seconds(5)), retry(2,'file.busy'), backoff(milliseconds(20)))
+const world = new URL(import.meta.resolve('everlight-engine/worlds/01-boreal.json'))
+const result = await runTask(policy, {
+  mode: 'read',
+  run: using(
+    () => open(world, 'r'),
+    async (file, {signal}) => ok(JSON.parse(await file.readFile({encoding:'utf8', signal})).name),
+    file => file.close()
+  )
+})
+assert.deepEqual(result, ok('Boreal Reach'))
+```
+
+호스트의 `mode: 'write'`는 자동 재시도를 거부합니다. 요청 ID로 중복 수행을 차단하는 수신자에만 `mode: 'idempotentWrite'`를 사용하세요. `request('save.slot.1')`의 동일한 ID가 모든 시도에 전달됩니다. ID를 기록하고 이미 끝난 작업의 결과를 반환하는 책임은 수신자에게 있습니다.
+
+`runTask`의 세 번째 인수 `{signal}`로 취소합니다. 실제 I/O에 작업 컨텍스트의 `signal`을 전달해야 기저 작업을 멈출 수 있습니다. 기한까지 획득하지 못했다면 호출자는 먼저 실패를 받고, 나중에 자원을 받더라도 본문을 실행하지 않고 즉시 해제합니다. 늦은 해제 실패는 `onLateError`로 받습니다. 일반 해제 실패는 `task.release`이고 선행 오류가 있으면 `cause`에 남습니다. 해제 함수가 끝날 때까지 기다리므로 반환 시간은 기한을 넘길 수 있습니다.
+
+`everlight-engine/authoring`의 `loadDeclaration(url, 'yaml', interpret, policy, {signal})`은 호스트가 지정한 주소에서 최대 4 MiB를 읽고, HTTP 408·502·503·504는 `http.unavailable`로 반환합니다. 문법과 참조 검사는 재시도 범위 밖에서 한 번 실행합니다. `npm run test:tasks`로 파일과 실제 루프백 서버의 검사를 실행할 수 있습니다.

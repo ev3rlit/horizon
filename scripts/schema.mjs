@@ -6,6 +6,7 @@ import {
   changeSchema,
   snapshotSchema,
 } from 'everlight-engine/core'
+import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
 import { bundleSchema, querySchema } from 'everlight-engine/game-data'
 import { scenarioSchema } from 'everlight-engine/scenario'
@@ -21,6 +22,7 @@ for (const [name, schema] of Object.entries({
   error: errorSchema,
   changes: changeSchema,
   snapshot: snapshotSchema,
+  task: taskSchema,
 }))
   await writeFile(
     'docs/' + name + '.schema.json',

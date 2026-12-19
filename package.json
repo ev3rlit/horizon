@@ -33,6 +33,7 @@
     "worlds:check": "npm run data:check && node --import tsx scripts/compose-worlds.ts",
     "test:game-data": "node scripts/game-data.mjs --test && node --import tsx --test tests/game-data/*.test.ts tests/game-data.test.ts && npm run worlds:check",
     "game:inspect": "node --import tsx scripts/inspect-game.ts",
+    "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
@@ -212,6 +213,10 @@
     "./scenario": {
       "types": "./dist/core/scenario.d.ts",
       "import": "./dist/core/scenario.js"
+    },
+    "./tasks": {
+      "types": "./dist/core/tasks.d.ts",
+      "import": "./dist/core/tasks.js"
     },
     "./result": {
       "types": "./dist/core/result.d.ts",

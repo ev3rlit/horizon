@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 4 · 비동기 작업과 첫 커밋
+
+로컬 커밋 `96c78a5`에 시나리오·합성 엔진·시간·Go 데이터 도구·검사기와 기반 월드 변경을 담았다. 시작 전에 섞여 있던 렌더러, 재질, 추가 대형 월드와 샘플 변경은 분리했다. Git 인덱스에서 꺼낸 246개 파일 대조 완료. 그 사본의 타입·스키마·합성 64개·시간 25개·게임 데이터 15개 및 Go 패키지·9월드·외부 패키지 검사가 통과했다. `artifacts/engine/partition-{core,gamedata,install}.log`. 전체 작업 트리 11월드와 구분한다. 푸시하지 않았다.
+
+`src/engine/{tasks,authoring}.ts`, `scripts/{schema,core-package}.mjs`, `scripts/inspect-game.ts`, `package.json`, `tests/{composition-tasks.test.ts,runtime-http.test.ts,consumer.mjs}`를 수정했다. 기한이 있는 재시도·취소·늦은 해제와 원인 전달을 구현했다. 로컬 HTTP에서 503·404·크기 초과·중단과 소켓 종료를, 파일 열기에서 성공·실패·취소·기한 및 동일 요청 ID의 중복 쓰기 방지를 검사했다. 샌드박스 수신 제한 때문에 루프백 검사는 외부에서 실행했다. `artifacts/engine/tasks-gate.log`에서 타입·스키마·합성 88건·11월드, `integration-runtime.log`에서 `npm run test:tasks` 5건과 `npm test` 475건 통과.
+
+다음은 5단계다. `docs/design/react-renderer.ko.md`에 따라 메모리에서 노드 이동과 구독 해제를 검증한 다음 Player의 실제 프레임에 연결한다. React 19.3.1과 호환되는 렌더러만 선택 경로에 고정한다.
+
 ## 2026-12-20 KST · 4 · 저장과 재생
 
 `src/engine/composition/{snapshot,simulation,verifier,index}.ts`와 `src/engine/declarations.ts`에서 정수 마이크로초 기반 스냅샷·복원·되감기와 두 독립 재생의 스트리밍 대조를 구현했다. 저장 시점의 공유 합류 노드, 복구 경로, 효과와 난수를 유지한다. `plan.prepare`로 시각 0 실패도 재현한다. CLI와 생성 스키마는 `scripts/{inspect-game.ts,schema.mjs,core-package.mjs}`에 반영했다. 두 재생이 같아도 실행 오류가 없다는 뜻은 아니다.

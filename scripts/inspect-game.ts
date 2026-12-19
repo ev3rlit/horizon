@@ -29,6 +29,7 @@ import { polarWalk } from '../src/level/composition'
 import { featuresFor, gameFeatures } from '../works/library'
 import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
+import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
 
 const source = declarationReader((document) => document)
@@ -71,7 +72,7 @@ async function inspect() {
         'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
         'everlight-inspect --catalog',
         'everlight-inspect --operations',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -92,6 +93,7 @@ async function inspect() {
         'error',
         'changes',
         'snapshot',
+        'task',
       ])
       .parse(values.schema)
     return {
@@ -105,6 +107,7 @@ async function inspect() {
       error: errorSchema,
       changes: changeSchema,
       snapshot: snapshotSchema,
+      task: taskSchema,
     }[schema].toJSONSchema({
       io: 'input',
     })

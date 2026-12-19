@@ -123,7 +123,7 @@ export function compareReplays(left: Iterable<ReplayFrame>, right: Iterable<Repl
       let frames = 0,
         outputs = 0,
         errors = 0,
-        interruptions=0,
+        interruptions = 0,
         decisions = 0
       try {
         for (;;) {
@@ -136,7 +136,7 @@ export function compareReplays(left: Iterable<ReplayFrame>, right: Iterable<Repl
           frames++
           outputs += one!.outputs.length
           errors += one!.diagnostics.length
-          if(one!.error)interruptions++
+          if (one!.error) interruptions++
           decisions += one!.decisions.length
         }
       } finally {
