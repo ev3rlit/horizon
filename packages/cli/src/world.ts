@@ -4,7 +4,6 @@ import {
   compileClock,
   compileGame,
   defineWorld,
-  EngineFault,
   evaluate,
   generateParts,
   geometryGraph,
@@ -27,9 +26,10 @@ import {
   expectRevision,
   preview,
 } from './documents.js'
-import { decode, readAuxiliary, readDocument, source } from './input.js'
+import { decode, auxiliarySource, readSource, source, located, type Diagnose } from './input.js'
+import { overlaidSource } from './locations.js'
 import { elapsed, observe, play } from './program.js'
-import { identifier, parse, reject, text } from './protocol.js'
+import { identifier, LocatedFailure, reject, text } from './protocol.js'
 import { runWorld } from './headless.js'
 import { testWorld } from './world-test.js'
 import { worldRecipes } from './recipes.js'
@@ -181,7 +181,7 @@ const feature: Resource = {
   identifier: featureId,
   async identifiers({ env, file, world }) {
     if (!file && !world) return []
-    const base = defineWorld(await readAuxiliary(env, worldPath({ file, world }), 'world'))
+    const base = (await auxiliarySource(env, worldPath({ file, world }), 'world')).interpret(defineWorld)
     return base.architecture.features.flatMap((f) => (f.id ? [f.id] : []))
   },
   summary: 'An architecture feature identified in a world',
@@ -258,7 +258,8 @@ const edits: Resource = {
       }),
       result: verb === 'plan' ? z.union([report, worldEditSchema]) : report,
       async run(call, args) {
-        return stage(call, parse(worldEditSchema, await readDocument(call.env, args)))
+        const input = await readSource(call.env, args)
+        return stage(call, input.interpret(worldEditSchema.parse))
       },
     }),
   ),
@@ -282,10 +283,10 @@ const world: Resource = {
         z.record(z.string(), z.json()),
       ]),
       async run({ env }, args) {
-        const doc = await readDocument(env, args)
-        const value = defineWorld(doc)
+        const input = await readSource(env, args)
+        const value = input.interpret(defineWorld)
         return args.passThrough
-          ? doc
+          ? input.value
           : { valid: true, name: value.name, features: value.architecture.features.length }
       },
     }),
@@ -296,7 +297,7 @@ const world: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: worldSchema,
       async run({ env }, args) {
-        return defineWorld(await readDocument(env, args))
+        return (await readSource(env, args)).interpret(defineWorld)
       },
     }),
     operation({
@@ -306,7 +307,7 @@ const world: Resource = {
       args: z.strictObject(source),
       result: z.strictObject({ geometry: z.json(), simulation: z.json().optional() }),
       async run({ env }, args) {
-        const world = defineWorld(await readDocument(env, args))
+        const world = (await readSource(env, args)).interpret(defineWorld)
         return {
           geometry: { inputs: geometryGraph, order: geometryOrder },
           ...(world.simulation && { simulation: compileGame(world.simulation.game).graph }),
@@ -326,33 +327,42 @@ const world: Resource = {
       }),
       result: z.record(z.string(), z.json()),
       async run({ env }, args) {
-        let world = defineWorld(await readDocument(env, args))
+        const input = await readSource(env, args)
+        let world = input.interpret(defineWorld)
         const clock = args.clock
-          ? compileClock(await readAuxiliary(env, args.clock, 'clock'))
+          ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
           : undefined
-        const inputs = args.replay
-          ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay'))
-          : undefined
+        const replay = args.replay ? await auxiliarySource(env, args.replay, 'replay') : undefined
+        const inputs = replay?.interpret(replaySchema.parse)
+        const combined = overlaidSource(input.diagnose, ['simulation', 'inputs'], replay?.diagnose)
+        const diagnose: Diagnose = (issue) =>
+          issue.path[0] === 'inputs' && replay ? replay.diagnose(issue) : combined(issue)
         if (inputs) {
           if (!world.simulation)
             reject('world.simulation', ['simulation'], '입력을 받을 게임이 없습니다.')
-          world = defineWorld({ ...world, simulation: { ...world.simulation, inputs } })
+          world = located(diagnose, () =>
+            defineWorld({ ...world, simulation: { ...world.simulation, inputs } }),
+          )
         }
         const at = args.at === undefined ? seconds(inputs?.at(-1)?.at ?? 0) : elapsed(args.at, clock)
         const { simulation: score, seed, name } = world
-        const playback = score && timeline(score, seed)
+        const playback = score && located(diagnose, () => timeline(score, seed))
         try {
-          const { t, pose, environment, render } = evaluate(world, at, undefined, playback)
-          const events = observe(args.trace)
+          const { t, pose, environment, render } = located(diagnose, () =>
+            evaluate(world, at, undefined, playback),
+          )
+          const events = observe(args.trace, undefined, diagnose)
           if (args.trace && score) {
-            const sim = compileGame(score.game).prepare({
-              seed,
-              inputs: score.inputs,
-              ...events.observers,
-            })
+            const sim = located(diagnose, () =>
+              compileGame(score.game).prepare({
+                seed,
+                inputs: score.inputs,
+                ...events.observers,
+              }),
+            )
             try {
               const result = sim.tryAdvanceTo(t)
-              if (!result.ok) throw new EngineFault(result.error)
+              if (!result.ok) throw new LocatedFailure(result.error, diagnose(result.error))
             } finally {
               sim.dispose()
             }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { errorCode, errorKind, errorPhase, type Diagnostic } from './core.js'
+import { errorCode, errorKind, errorPhase, issue, type Diagnostic, type SourcePath } from './core.js'
+import type { Diagnose } from './input.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))
 const position = z.strictObject({
@@ -24,3 +25,20 @@ export const locationSchema = z.strictObject({
   validator: z.string().optional(),
   file: z.string().optional(),
 }) satisfies z.ZodType<Diagnostic>
+
+/** A combined document keeps the engine path, but the supplied subtree
+ * belongs to a separate file. Resolve each schema issue independently. */
+export function overlaidSource(main: Diagnose, prefix: SourcePath, supplied?: Diagnose): Diagnose {
+  if (!supplied) return main
+  return (error) =>
+    main(error).map((item) => {
+      if (!prefix.every((key, i) => item.path[i] === key)) return item
+      const relative = issue(item.code, {
+        kind: item.kind,
+        phase: item.phase,
+        path: item.path.slice(prefix.length),
+      })
+      const { file, source, match, start, end } = supplied(relative)[0]
+      return { ...item, file, source, match, start, end }
+    })
+}

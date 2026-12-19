@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H7 · Studio 선택 범위와 월드 진단 대조
+
+- `packages/cli/src/{world,world-test,headless,locations}.ts`, `tests/{studio-parity.mjs,studio-locations.mjs,locations.test.ts}`, README. 코어의 월드 검증과 내장 시뮬레이션 오류를 해당 파일에 연결한다. `simulate world --replay`에서 별도 입력 오류가 월드의 `simulation` 전체를 가리키던 실패를 재현했다. 이제 원래 오류 경로 `simulation.inputs[i]`와 외부 파일의 실제 범위 `[i]`를 따로 보존한다.
+- `npm --prefix packages/cli run test:studio`와 같은 `node --import tsx packages/cli/tests/studio-parity.mjs` 통과. Chrome 159, WebGL 2 SW에서 Studio가 독립 검사한 네 문서의 오류 다섯 건을 직접 클릭해 CLI가 지정한 문자열·시작·끝·행·열과 대조했다. 런타임 원인 두 개, CRLF 합성 호출, BOM 포함 중복 키, 동쪽 첨탑 높이 -50을 확인했다. 기존 GUI·CLI 저장본도 7,950바이트 동일했다. `artifacts/cli/studio-oyFkwk/{report.json,selected.png}`.
+- 전용 타입 검사와 전체 115건 통과. `artifacts/cli/phase-h7{,-focus}.log`에 수정 결과와 원래 실패가 있다. Studio는 검사 창에서 사본을 열었으며 CLI가 직접 창을 제어하는 호스트 연결은 여전히 E4 요청이다. 다음은 동일한 세계에 대한 계획 합성과 버전을 지정한 역변경 검증이다. 같은 속성 중복, 버전 충돌, 오래된 되돌리기는 원본을 보존해야 한다.
+
 ## 2026-12-20 KST · H6 · 선언 및 실행 실패의 원문 위치
 
 - `packages/cli/src/{core,input,program,protocol,locations,diagnostics,documents,cli,declarations,behavior,domains,sessions}.ts`, `build.mjs`, `tests/{locations.test.ts,consumer.mjs}`, 사용 안내와 명령 가이드. 코어 `bbd7f1d`의 `declarationSource`, `expandGame`, `traceSource`를 사용한다. 문서별 추적기는 해당 호출 동안만 유지한다. `error`와 분리한 `locations`, `diagnosticLocations`에 UTF-16 범위와 원인·분기·합성 호출·카탈로그 행을 보존한다. `get schema source-location`과 `explain error`로 다시 읽을 수 있다. 세션에 최초 파일 원문을 복제하지 않는다.

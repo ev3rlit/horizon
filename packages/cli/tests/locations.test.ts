@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import type { Diagnostic } from '../../../src/engine/authoring.js'
 import {
+  at,
+  seconds,
   component,
   entity,
   event,
@@ -61,6 +63,46 @@ function reference(file: string, ...flags: string[]) {
 function relativeTo(files: Diagnostic[], dir: string) {
   return files.map((entry) => ({ ...entry, file: entry.file?.slice(dir.length + 1) }))
 }
+
+test('world validation, replay and test identify the right nested document without changing it', async (t) => {
+  const { dir, call } = await project(t)
+  const path = join(dir, 'world.json')
+  const base = JSON.parse(await readFile(root + 'worlds/01-boreal.json', 'utf8'))
+  const nested = game(entity('Radio', component('battery', 5), when(at(seconds(1)), fail('radio.dark'))))
+  const text = JSON.stringify({ ...base, simulation: { game: nested, bindings: [] } }, null, 2)
+  await writeFile(path, text)
+  for (const verb of ['simulate', 'test']) {
+    const result = call([verb, 'world', '-f', 'world.json', '--at', '1s'], 1)
+    assert.equal(result.error.code, 'radio.dark')
+    assert.deepEqual(result.locations[0].source.slice(0, 3), ['simulation', 'game', 'entities'])
+    assert.equal(JSON.parse(fragments(text, result.locations)[0]).code, 'radio.dark')
+  }
+  const replay = '[{"at":0,"event":"missing"},{"at":1,"event":"offline"}]'
+  await writeFile(join(dir, 'events.json'), replay)
+  const bad = call(['simulate', 'world', '-f', 'world.json', '--replay', 'events.json'], 1)
+  assert.equal(bad.locations[0].file, 'events.json', JSON.stringify(bad))
+  assert.deepEqual(bad.error.path, ['simulation', 'inputs', 0])
+  assert.deepEqual(
+    bad.locations.map((entry: Diagnostic) => [entry.path, entry.source, entry.match]),
+    [
+      [['simulation', 'inputs', 0], [0], 'exact'],
+      [['simulation', 'inputs', 1], [1], 'exact'],
+    ],
+  )
+  assert.deepEqual(
+    fragments(replay, bad.locations).map((text) => JSON.parse(text).event),
+    ['missing', 'offline'],
+  )
+  assert.equal(await readFile(path, 'utf8'), text)
+  base.architecture.features.find((f: { id: string }) => f.id === 'east-guard').height = -50
+  const original = JSON.stringify(base, null, 2)
+  await writeFile(path, original)
+  for (const verb of ['validate', 'compile', 'simulate', 'run', 'test']) {
+    const failed = call([verb, 'world', '-f', 'world.json'], 1)
+    assert.deepEqual(fragments(original, failed.locations), ['-50'])
+  }
+  assert.equal(await readFile(path, 'utf8'), original)
+})
 
 test('a catalog-generated conflict preserves the query and the zero-based row within that query', async (t) => {
   const { call, dir } = await project(t)

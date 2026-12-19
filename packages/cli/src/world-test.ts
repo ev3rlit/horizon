@@ -9,7 +9,7 @@ import {
 } from './core.js'
 import { runFile, verification } from './contracts.js'
 import { worldTime, type WorldSource } from './headless.js'
-import { readAuxiliary, readDocument, source } from './input.js'
+import { auxiliarySource, readSource, source, located } from './input.js'
 import { intentReport, tested } from './intents.js'
 import { author, play, scenarioSources } from './program.js'
 import { ObservedFailure, reject, text, unwrap } from './protocol.js'
@@ -29,7 +29,8 @@ export function testWorld(resolve: WorldSource) {
     }),
     result: report,
     async run({ env }, args) {
-      const world = resolve(await readDocument(env, args))
+      const input = await readSource(env, args)
+      const world = input.interpret(resolve)
       const score = world.simulation
       if (!score || score.enabled === false)
         reject('world.simulation', ['simulation'], '검사할 활성 게임이 없습니다.')
@@ -38,17 +39,18 @@ export function testWorld(resolve: WorldSource) {
         if (args.data) reject('input.conflict', ['arguments', 'data'], '비교할 의도를 지정하세요.')
         const through = worldTime(world, args.at)
         const recording = { ...actual, through }
-        const verification = unwrap(verifyReplay(score.game, recording))
+        const verification = located(input.diagnose, () => unwrap(verifyReplay(score.game, recording)))
         if (verification.interruptions || verification.errors) {
           for (const frame of replayFrames(score.game, recording)) {
             const issue = frame.error ?? frame.diagnostics[0]
-            if (issue) throw new ObservedFailure(issue, { through, verification, frame })
+            if (issue)
+              throw new ObservedFailure(issue, { through, verification, frame }, input.diagnose(issue))
           }
         }
         return { through, verification }
       }
       if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
-      const intent = intentSchema.parse(await readAuxiliary(env, args.against, 'against'))
+      const intent = (await auxiliarySource(env, args.against, 'against')).interpret(intentSchema.parse)
       const sources = await scenarioSources(env, args.data)
       const reference = tested(unwrap(evaluateIntent(intent, sources)))
       const expected = compileScenario(intent.source, sources)

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { sourceParity } from './studio-locations.mjs'
 import { studioHost } from './studio-host.mjs'
 import { cli, root } from './process.ts'
 
@@ -35,6 +36,8 @@ await studioHost(root, dir, false, async ({ page, origin, browser, button, selec
   assert.equal(await height.inputValue(), '470')
   await select.selectOption('east-guard')
   assert.equal(await height.inputValue(), '510')
+  const locations = await sourceParity({ page, button }, dir, saved)
+  assert.equal(await height.inputValue(), '510')
   assert.equal(await readFile(source, 'utf8'), original)
   const report = {
     browser: browser.version(),
@@ -43,6 +46,7 @@ await studioHost(root, dir, false, async ({ page, origin, browser, button, selec
     west: 470,
     bytes: Buffer.byteLength(saved),
     identical: true,
+    locations,
   }
   await writeFile(join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(dir, report)

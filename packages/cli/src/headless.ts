@@ -15,7 +15,7 @@ import {
 } from './core.js'
 import { runFile } from './contracts.js'
 import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
-import { decode, readDocument, source } from './input.js'
+import { decode, readSource, source } from './input.js'
 import { elapsed, eventFields, observe, play } from './program.js'
 import { checkCancelled, identifier, reject, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
@@ -119,7 +119,7 @@ export function runWorld(resolve: WorldSource, defaultResource = false) {
     args: z.strictObject({ ...source, at: play.at, relief }),
     result: frameReport,
     async run({ env }, args) {
-      const world = resolve(await readDocument(env, args))
+      const world = (await readSource(env, args)).interpret(resolve)
       const at = worldTime(world, args.at)
       const events = observe()
       let stats: z.output<typeof geometry> | undefined, drawn: Frame | undefined
@@ -201,7 +201,7 @@ export function buildProject(resolve: WorldSource) {
     }),
     result: buildReport,
     async run({ env, command }, args) {
-      const world = resolve(await readDocument(env, args))
+      const world = (await readSource(env, args)).interpret(resolve)
       const file = args.output
       const baseRevision = command.context.expectedRevision ?? null
       if (baseRevision) {
