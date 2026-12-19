@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H55 · 공개된 주문 필드로 방에서 구매하고 같은 영수증 확인
+
+- `packages/cli/src/room-delivery.ts`, `examples/shop.{domain,fields,grants}.yaml`, `tests/{order-delivery.test.ts,browser-sdk.mjs}`, README와 가이드. `run room --action`은 코어 `f749603`의 공개 전송 값 스키마를 따르며 `--field`는 숫자 하나만 받는다. 단가 7과 이벤트의 수량 한도 12는 호스트가 정하고 손님은 1~4개의 수량과 배송료만 입력한다.
+- 언어 모듈 변경 중의 로딩 오류는 H54에 기록했다. 이후 객체 값의 `option.number` 거부 2건과 테스트의 패킷 타입 오류를 확인했다. 매출 알림이 변경 전 0으로 나오던 예제는 `sequence`로 갱신 뒤 알림을 선언했다. `node --import tsx --test packages/cli/tests/order-delivery.test.ts`의 첫 3건과 예제 회귀 1건, A의 타입 검사·전체 297건, `npm --prefix packages/cli run test:browser`의 가이드 56블록과 Chrome Worker 39응답이 통과했다.
+- 호스트·피어 모두 매출 23.5, 처리 1회, 알림 1건이었다. 영수증을 3번 유실하고 재시작한 뒤 키 순서를 바꿔도 같은 영수증을 확인했다. 단가·누락·수량 범위·권한 오류는 파일을 바꾸지 않았다. `artifacts/cli/phase-h55{,-domain-red,-focus}.log`, `phase-h55-browser.json`. CLI에서 HTTP 서버나 외부 피어는 사용하지 않았다. 다음은 피어 조회와 값 스키마다. 공개 스냅샷에서 읽은 명령·완성 후보가 방의 피어와 같고 호스트 전용 기본값이 빠져야 한다.
+
 ## 2026-12-20 KST · H54 · 전체 입력이 성공할 때만 세션 버전을 한 번 발행
 
 - `packages/cli/src/{sessions,journal,batches,delivery}.ts`, `tests/batch-session.test.ts`와 명령 가이드. `send batch --session <이름>`에서 현재 시각의 사본으로 처리한다. 발행 전에 저장 문서·복원 결과·전송 결과를 검사한다. 성공하면 한 세대에 모든 기록을 남기고 빈 묶음은 세대와 커서를 유지한다. `--on-error continue`로 살펴본 실패 결과도 저장하지 않는다.

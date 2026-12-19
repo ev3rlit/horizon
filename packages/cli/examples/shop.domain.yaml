@@ -1,0 +1,48 @@
+kind: domain
+version: 1
+game:
+  version: 1
+  entities:
+    - kind: entity
+      id: Shop
+      components:
+        - { kind: component, id: sales, initial: 0 }
+      rules:
+        - kind: when
+          trigger:
+            kind: event
+            name: orderSigned
+            fields:
+              - { kind: field, id: quantity, input: { kind: integer, min: 1, max: 12 } }
+              - { kind: field, id: freight, input: { kind: number, min: 0, max: 8 } }
+              - { kind: field, id: unitCost, input: { kind: integer, min: 1, max: 100 } }
+          effects:
+            - kind: sequence
+              effects:
+                - kind: increment
+                  target: { kind: ref, component: sales }
+                  value:
+                    kind: add
+                    left:
+                      kind: multiply
+                      left: { kind: payload, field: quantity }
+                      right: { kind: payload, field: unitCost }
+                    right: { kind: payload, field: freight }
+                - kind: emit
+                  name: salesChanged
+                  value: { kind: ref, component: sales }
+  systems: []
+commands:
+  - kind: command
+    id: buy
+    event: orderSigned
+    entity: Shop
+    value: { quantity: 1, freight: 0, unitCost: 7 }
+    input:
+      kind: record
+      fields:
+        - { kind: field, id: quantity, input: { kind: integer, min: 1, max: 4 } }
+        - { kind: field, id: freight, input: { kind: number, min: 0, max: 8 } }
+bindings: []
+bodies: []
+routes: []

@@ -802,6 +802,42 @@ everlight watch events --session dock --filter behavior.selected --format ndjson
 - `validate actions`는 시간순, 명령 이름과 입력값을 실행 전에 확인한다. `replay domain`은 재생 시각에 도달한 명령을 실행한다. 실행 중 값이 거부되면 `domain.argument`와 선행 명령까지의 관찰 결과를 반환한다. 일정에는 기본값을 사용한 명령, 실수 −0.125 입력, 구체와 접촉해 3을 적재하는 동작이 있다.
 - AI도 같은 제약을 적용한다. 명령을 실행할 때의 인수는 `decision.attempts[].value`에 남고 세션에서는 `behavior.selected`의 `arguments`에 명시한 값과 시도 번호가 남는다. 경로 도착 명령에는 `compose behavior --otherwise <명령> --otherwise-value <수치>`를 쓸 수 있다.
 
+### 고객이 지정할 수 있는 주문 항목 확인하기
+
+상점은 단가를 7로 정하고 고객에게 수량·배송료만 공개한다. 판매 이벤트는 수량 12개까지 처리할 수 있지만 `buy` 명령으로는 1~4개만 받는다. 배송료는 0~8이다. `--value`를 생략하면 상점이 선언한 수량 1과 배송료 0을 쓴다. 값을 주면 공개 항목을 모두 채워야 한다. 빠진 필드나 추가한 단가는 저장 전에 거부된다.
+
+```sh
+shop=examples/shop
+order='{"quantity":3,"freight":2.5}'
+everlight simulate domain buy -f "$shop.domain.yaml" --value "$order" --json > shop.local.json
+everlight compose network -f "$shop.domain.yaml" --with "$shop.fields.yaml" \
+  --grants "$shop.grants.yaml" --pass-through > shop.network.json
+everlight create room grocery -f shop.network.json --json > shop.room.json
+base=$(node -p "require('./shop.room.json').value.revision")
+if everlight run room grocery --peer Ada --action buy --value "$order" --lost-replies 3 \
+    --expected-revision "$base" --json > shop.lost.json
+then
+  exit 1
+fi
+node -e "const a=require('node:assert/strict'), r=require('./shop.lost.json')
+  a.equal(r.error.code,'network.unavailable')
+  a.deepEqual([r.observed.applied,r.observed.deliveries,r.observed.room.receipts],[true,3,1])
+  const request=r.observed.request
+  console.log(JSON.stringify({...request,value:{freight:2.5,quantity:3}}))" |
+  everlight confirm room grocery --peer Ada --stdin --json > shop.receipt.json
+everlight inspect room grocery --peer Ada --json > shop.view.json
+everlight get outbox grocery --json > shop.outputs.json
+node -e "const a=require('node:assert/strict'), p=require('./shop.view.json').value, local=require('./shop.local.json').value
+  a.equal(require('./shop.receipt.json').value.result.ok,true)
+  a.doesNotMatch(JSON.stringify(p),/unitCost|orderSigned/)
+  a.deepEqual([p.processed,p.fields[0].value,local.state.values['Shop.sales']],[1,23.5,23.5])
+  a.deepEqual(require('./shop.outputs.json').value.outputs.map(x=>x.output),local.outputs)"
+```
+
+응답을 세 번 잃었어도 같은 요청에 대한 영수증과 매출 알림은 한 건씩이다. 같은 요청을 확인할 때 JSON 객체의 항목 순서는 달라도 된다. 같은 순번에 다른 수량을 보내면 `network.conflict`다. `--field`로 직접 값을 보내는 경로는 숫자 하나만 받는다.
+
+`simulate domain`, `run action`, AI의 `perform`은 같은 도메인 계약을 따른다. `send event`와 `send batch`는 전체 이벤트를 다룰 수 있는 로컬 게임 제어용이다. 고객에게는 `inspect room --peer`의 결과처럼 각 고객에게 공개한 정보만 전달한다. 프로젝트 파일이나 전체 제어 권한을 넘기지 않는다.
+
 ### 피어별 구매 권한과 유실된 응답 확인하기
 
 ```sh

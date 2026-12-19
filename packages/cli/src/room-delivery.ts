@@ -10,7 +10,7 @@ import { runFile } from './contracts.js'
 import { readSource, source } from './input.js'
 import { localReplica, lostReplies, signal } from './local-replica.js'
 import { entityId } from './program.js'
-import { ObservedFailure, reject, unwrap } from './protocol.js'
+import { ObservedFailure, parse, reject, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 import { change, changeRoom, control, dryRun, loadRoom, reopenRoom } from './room-storage.js'
 
@@ -35,7 +35,9 @@ export const runDelivery = operation({
     peer,
     action: networkActionSchema.shape.id.optional(),
     field: networkCommandSchema.shape.field.optional(),
-    value: z.number().optional(),
+    value: networkActionSchema.shape.value.describe(
+      'Granted action value (number or JSON object), or one number for a field',
+    ),
     lostReplies,
     dryRun,
   }),
@@ -48,6 +50,10 @@ export const runDelivery = operation({
       reject('input.required', ['arguments', 'action'], '행동 ID 또는 필드 경로를 지정하세요.')
     if (field && value === undefined)
       reject('input.required', ['arguments', 'value'], '필드에 보낼 값을 지정하세요.')
+    // Field commands stay numeric even if a granted action accepts a record.
+    const fieldValue = field
+      ? parse(networkCommandSchema.shape.value, value, ['arguments', 'value'])
+      : undefined
     const task = { signal: call.env.signal }
     const result = await changeRoom(call, args.dryRun, report, async (room) => {
       const local = localReplica(room, peer)
@@ -55,7 +61,7 @@ export const runDelivery = operation({
       unwrap(await link.join(task))
       const request = action
         ? unwrap(client.act(action, value))
-        : unwrap(client.command(signal(field!), value!))
+        : unwrap(client.command(signal(field!), fieldValue!))
       local.begin(args.lostReplies)
       const reply = await link.send(request, task)
       const { deliveries } = local

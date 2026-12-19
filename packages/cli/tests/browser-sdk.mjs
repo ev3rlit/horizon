@@ -369,6 +369,32 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, remaining), savedLoad)
   files.push([remaining, savedLoad])
+  const shopPath = builtins + 'shop.domain.yaml'
+  files.push([shopPath, await get(join(dir, shopPath))])
+  const shopNetwork = 'orders.network.json'
+  const clientActions = 'orders.actions.json'
+  const publicOrder = { quantity: 3, freight: 2.5 }
+  const online = cli([
+    'compose',
+    'network',
+    '-f',
+    shopPath,
+    '--with',
+    builtins + 'shop.fields.yaml',
+    '--grants',
+    builtins + 'shop.grants.yaml',
+  ]).value
+  const sendOrder = [
+    { kind: 'act', id: 'buy', value: publicOrder, at: 0, lostReplies: 3, onUnavailable: 'confirm' },
+  ]
+  for (const [path, data] of [
+    [shopNetwork, online],
+    [clientActions, sendOrder],
+  ]) {
+    const text = JSON.stringify(data)
+    await writeFile(join(dir, path), text)
+    files.push([path, text])
+  }
   const freight = [
     {
       ...request,
@@ -405,6 +431,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'resume',
       resource: { kind: 'batch' },
       arguments: { file: remaining },
+    },
+    {
+      ...request,
+      requestId: 'shop-local',
+      verb: 'simulate',
+      resource: { kind: 'domain', id: 'buy' },
+      arguments: { file: shopPath, value: publicOrder },
+    },
+    {
+      ...request,
+      requestId: 'shop-reconnect',
+      verb: 'replay',
+      resource: { kind: 'network' },
+      arguments: { file: shopNetwork, peer: 'Ada', actions: clientActions },
     },
   ]
   const commands = [
@@ -597,6 +637,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(adjusted.state.values['West.stock'], 3)
     assert.equal(adjusted.state.values['West.loaded'], -1.5)
     assert.equal(adjusted.state.waiting, 1)
+    const localSales = byId.get('shop-local').value
+    const customer = byId.get('shop-reconnect').value
+    assert.equal(localSales.outputs[0].value, 23.5)
+    assert.equal(customer.values['Shop.sales'], localSales.state.values['Shop.sales'])
+    assert.equal(customer.processed, 1)
+    assert.equal(customer.steps[0].deliveries, 3)
+    assert.doesNotMatch(JSON.stringify(customer), /unitCost|orderSigned/)
     return {
       version: browser.version(),
       responses: actual.length,

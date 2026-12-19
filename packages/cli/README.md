@@ -4,6 +4,7 @@ Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
 - [이벤트 조회와 입력 필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기)는 코어 `da16a1c`의 `GamePlan.fieldsFor`와 `eventValueSchema`를 사용한다.
+- [고객이 지정할 수 있는 주문 항목](guides/commands.ko.md#고객이-지정할-수-있는-주문-항목-확인하기)은 코어 `f749603`의 `recordInput`과 방의 영수증 확인을 사용한다.
 - [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기)과 [입력 묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기)은 코어 `17b3588`까지 공개된 `cue`, `batch`, `cues`를 쓴다.
 - [묶음 일부를 보내고 이어서 실행](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기)에서는 `Simulation.eventBuffer`와 스냅샷으로 성공·실패·미전송 입력을 구분한다.
 - [재생 명세와 프레임별 비교](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기)는 `d19c655`부터 공개된 `recordingSchema`와 `GamePlan.replay`를 사용한다.

@@ -1,0 +1,4 @@
+- kind: replicate
+  signal: { kind: ref, entity: Shop, component: sales }
+  authority: { kind: server }
+  policies: []
