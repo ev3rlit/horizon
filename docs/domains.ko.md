@@ -68,6 +68,47 @@ try {
 
 컴파일 시 범위와 기본값을 검사하고, `act`는 공간 질의와 게임 입력 전에 전달값을 검사한다. 범위를 벗어난 호출의 결과에는 `kind: 'rejection'`과 `context.committed: false`가 남는다. AI에 잘못된 값을 선언하면 해당 노드의 `value` 위치에서 `behavior.argument`로 진단한다.
 
+## 손님이 정할 수 있는 주문 항목
+
+손님은 수량과 배송료를 고른다. 상점은 단가를 정한다. `event`가 받는 세 필드 중 두 개만 `recordInput`으로 공개한다. 게임에서 수량을 12개까지 처리하더라도 한 번에 주문할 수 있는 수량은 4개로 좁힐 수 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { add, component, entity, event, field, increment, multiply, payload, ref, when }
+  from 'everlight-engine/composition'
+import { command, domain, integerInput, numberInput, recordInput } from 'everlight-engine/domains'
+import { compileNetwork, grant, network, replica, replicate, serverOnly } from 'everlight-engine/network'
+
+const sales = ref('Shop', 'sales')
+const shipping = field('freight', numberInput(0, 8))
+const signed = event('orderSigned',
+  field('quantity', integerInput(1, 12)), shipping, field('unitCost', integerInput(1, 100)))
+const bill = add(multiply(payload('quantity'), payload('unitCost')), payload('freight'))
+const options = recordInput(field('quantity', integerInput(1, 4)), shipping)
+const store = domain(
+  entity('Shop', component('sales', 0), when(signed, increment('sales', bill))),
+  command('buy', 'orderSigned', 'Shop', { quantity: 1, freight: 0, unitCost: 7 }, options),
+)
+const host = compileNetwork(network(store, grant('Ada', 'buy'), replicate(sales, serverOnly())))
+  .server('shop1')
+const customer = replica('Ada')
+try {
+  assert.ok(customer.accept(host.join('Ada').value).ok)
+  assert.deepEqual(customer.actions(), [{ id: 'buy', input: options }])
+  const order = { quantity: 3, freight: 2.5 }
+  assert.equal(customer.act('buy', { ...order, unitCost: 1 }).error.code, 'network.argument')
+  const request = customer.act('buy', order).value
+  const receipt = host.receive('Ada', request)
+  assert.ok(receipt.value.result.ok)
+  assert.deepEqual(host.receive('Ada', { ...request, value: { freight: 2.5, quantity: 3 } }), receipt)
+  assert.equal(host.read(sales), 23.5)
+} finally {
+  host.dispose()
+}
+```
+
+`act('buy')`는 세 기본값을 그대로 사용한다. 값을 주면 공개 필드를 모두 채워야 한다. 일부만 채우거나 단가를 추가하면 상태를 바꾸기 전에 거부한다. 컴파일러는 중복 필드, 빠진 기본값, 이벤트보다 넓은 범위와 정수 필드에 허용한 실수 범위를 각각 원래 선언 위치에 보고한다. `sweep`, [AI 행동](ai.ko.md), [스트리밍 구역](streaming.ko.md)도 같은 검사와 기본값을 사용한다.
+
 ## 출력 전달과 시간
 
 - 단발성 명령은 성공 결과의 `presentation`을 소비하면 된다. 각 항목은 확정된 `output`과 `route`를 갖는다. 코어가 장치를 열지 않는다.

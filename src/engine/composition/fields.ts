@@ -10,6 +10,16 @@ export type EventRoutes = {
   fieldsFor(event: string): Fields
 }
 
+export function indexFields(fields: readonly EventField[]) {
+  const byName = new Map<string, EventField['input']>()
+  for (const [index, { id, input }] of fields.entries()) {
+    if (byName.has(id)) return { index, key: 'id' as const, id }
+    if (input.min > input.max) return { index, key: 'input' as const, id }
+    byName.set(id, input)
+  }
+  return { byName }
+}
+
 /** A broadcast has one contract, even when it targets multiple components.
  * Match by field name so declaration order stays a presentation choice. */
 export function eventContracts() {
@@ -17,23 +27,16 @@ export function eventContracts() {
   return (trigger: Trigger, source: SourcePath) => {
     if (trigger.kind !== 'event') return
     const { name, fields } = trigger
-    const byName = fields && new Map<string, EventField['input']>()
-    if (fields && byName)
-      for (const [i, { id, input }] of fields.entries()) {
-        if (byName.has(id))
-          throw new CompositionError(
-            [...source, 'trigger', 'fields', i, 'id'],
-            '중복된 입력 필드 ' + id,
-            'input.duplicateField',
-          )
-        if (input.min > input.max)
-          throw new CompositionError(
-            [...source, 'trigger', 'fields', i, 'input'],
-            '입력 범위의 최솟값이 최댓값을 초과합니다. ' + id,
-            'input.range',
-          )
-        byName.set(id, input)
-      }
+    const checked = fields && indexFields(fields)
+    if (checked?.key) {
+      const repeated = checked.key === 'id'
+      throw new CompositionError(
+        [...source, 'trigger', 'fields', checked.index, checked.key],
+        (repeated ? '중복된 입력 필드 ' : '입력 범위의 최솟값이 최댓값을 초과합니다. ') + checked.id,
+        repeated ? 'input.duplicateField' : 'input.range',
+      )
+    }
+    const byName = checked?.byName
     if (!known.has(name)) {
       known.set(name, byName)
       return

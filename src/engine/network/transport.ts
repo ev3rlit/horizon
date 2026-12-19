@@ -118,7 +118,14 @@ export function remote(
       return ok(receipt)
     },
     async send(input: WriteRequest, options?: TaskOptions): Promise<Result<Receipt>> {
-      const parsed = attempt(() => freeze(messageSchema.parse(input)), 'validation', 'network.command')
+      const parsed = attempt(
+        () => {
+          checkTree(input)
+          return freeze(messageSchema.parse(input))
+        },
+        'validation',
+        'network.command',
+      )
       if (!parsed.ok) return parsed
       const cmd = parsed.value
       if (

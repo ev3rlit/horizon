@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { WebSocketServer } from 'ws'
 import { counter, cash, items } from './network-counter.ts'
+import { balance, shipments, shop, purchase } from './network-order.ts'
 import { browserTest } from './browser.mjs'
 import {
   component,
@@ -15,6 +16,7 @@ import {
 } from '../src/engine/composition/index.ts'
 import {
   network,
+  grant,
   replicate,
   serverOnly,
   clientInput,
@@ -28,6 +30,11 @@ const x = ref('Lift', 'x')
 const nodes = Array.from({ length: 240 }, (_, i) => entity('Marker' + i, component('y', i)))
 const source = network(
   counter(),
+  shop,
+  { ...purchase, id: 'ship' },
+  grant('Ada', 'ship'),
+  replicate(balance, serverOnly()),
+  replicate(shipments, serverOnly()),
   entity('Lift', component('x', 0), when(event('move'), increment('x', payload()))),
   replicate(x, clientInput('Ada', 'move')),
   nodes,
@@ -50,7 +57,7 @@ try {
         page.on('pageerror', (e) => faults.push(e.message))
         await page.goto(url + '/net-test')
         const results = await page.evaluate(
-          async ({ source, x, cash, items, port }) => {
+          async ({ source, x, cash, items, balance, shipments, port }) => {
             const { channelTransport, serveChannel, compileNetwork, replica, remote } =
               await import('/src/engine/network/index.ts')
             const once = (target, name) =>
@@ -84,6 +91,11 @@ try {
               const action = ok(client.act('buy', 2))
               const transaction = ok(await peer.send(action))
               ok(await peer.send(action))
+              const invalid = client.act('ship', { quantity: 3, freight: 2.5, unitCost: 1 })
+              const shipment = ok(client.act('ship', { quantity: 3, freight: 2.5 }))
+              const received = ok(await peer.send(shipment))
+              const reordered = { ...shipment, value: { freight: 2.5, quantity: 3 } }
+              ok(await peer.send(reordered))
               const update = ok(await peer.sync())
               const order = {
                 actions: client.actions().map((item) => item.id),
@@ -91,11 +103,17 @@ try {
                 balance: client.read(cash),
                 items: client.read(items),
                 processed: client.processed,
+                exposed: JSON.stringify(client.actions()).includes('unitCost'),
+                invalid: !invalid.ok && invalid.error.code,
+                shipped: received.result.ok,
+                balanceAfterShipping: client.read(balance),
+                shipments: client.read(shipments),
               }
               const value = client.read(x)
               ok(await peer.join())
               const verified = ok(await peer.confirm(action))
               order.confirmed = verified.result.ok && verified.epoch === 1 && client.epoch === 2
+              order.shipmentConfirmed = ok(await peer.confirm(reordered)).result.ok
               const joined = client.online
               ok(await peer.leave())
               connection.dispose()
@@ -156,24 +174,32 @@ try {
               items: reopened.read(items),
               cash: reopened.read(cash),
               x: reopened.read(x),
+              shipments: reopened.read(shipments),
+              balance: reopened.read(balance),
               pending: reopened.outbox().map((item) => item.output.name),
             }
             await reopened.close()
             offline.close()
             return { ws, rtc, remoteValue, stored }
           },
-          { source, x, cash, items, port: addr.port },
+          { source, x, cash, items, balance, shipments, port: addr.port },
         )
         for (const observation of [results.ws, results.rtc]) {
           assert.ok(observation.parts > 1)
           assert.equal(observation.delivery, true)
           assert.equal(observation.value, 5)
           assert.deepEqual(observation.order, {
-            actions: ['buy'],
+            actions: ['buy', 'ship'],
             accepted: true,
             balance: 12,
             items: 2,
-            processed: 2,
+            processed: 3,
+            exposed: false,
+            invalid: 'network.argument',
+            shipped: true,
+            balanceAfterShipping: 26.5,
+            shipments: 1,
+            shipmentConfirmed: true,
             confirmed: true,
           })
           assert.equal(observation.marker, 239)
@@ -186,8 +212,17 @@ try {
         assert.equal(host.read(x), 5)
         assert.equal(host.read(cash), 12)
         assert.equal(host.read(items), 2)
+        assert.equal(host.read(shipments), 1)
+        assert.equal(host.read(balance), 26.5)
         assert.equal(results.remoteValue, 5)
-        assert.deepEqual(results.stored, { items: 2, cash: 12, x: 5, pending: ['supplied'] })
+        assert.deepEqual(results.stored, {
+          items: 2,
+          cash: 12,
+          x: 5,
+          shipments: 1,
+          balance: 26.5,
+          pending: ['supplied', 'billed'],
+        })
         assert.deepEqual(faults, [])
         await writeFile(dir + '/results.json', JSON.stringify(results, null, 2))
         console.log('PASS WebSocket and local WebRTC data channel', results)

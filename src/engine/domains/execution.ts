@@ -1,12 +1,13 @@
 import { asIssue, EngineFault, issue, ok, err, type Result, type SourcePath } from '../result.js'
 import type { GamePlan, Output } from '../composition/simulation.js'
-import type { Ref } from '../composition/schema.js'
-import { acceptsArgument, type Domain, type Body, type Command, type Route } from './schema.js'
+import type { Ref, EventValue } from '../composition/schema.js'
+import { defaultFault, bindingFault, commandValue } from './parameters.js'
+import { type Domain, type Body, type Command, type Route } from './schema.js'
 import { sweepSphere, type Contact, type Point } from './physics.js'
 
 export interface GamePort {
   read(ref: Ref): number
-  trySend(event: string, value: number, entity?: string): Result<readonly Output[]>
+  trySend(event: string, value: EventValue, entity?: string): Result<readonly Output[]>
 }
 export type Hit = Contact & { entity: string }
 export type Presentation = Readonly<{ output: Output; route: Route }>
@@ -76,13 +77,9 @@ export function linkDomain(
   })
   ir.commands.forEach((op, i) => {
     if (commands.has(op.id)) problem('domain.duplicate', ['commands', i, 'id'], op.id)
-    if (op.input) {
-      if (op.input.min > op.input.max) problem('domain.inputRange', ['commands', i, 'input'], op.id)
-      if (!acceptsArgument(op.input, op.value))
-        problem('domain.argument', ['commands', i, 'value'], op.id)
-    }
+    const fault = defaultFault(op)
+    if (fault) problem(fault.code, ['commands', i, ...fault.path], op.id)
     commands.set(op.id, op)
-    if (game.fieldsFor(op.event)) problem('domain.payload', ['commands', i, 'event'], op.event)
     if (op.kind === 'sweep') {
       checkLocation(op.from, ['commands', i, 'from'])
       checkLocation(op.to, ['commands', i, 'to'])
@@ -93,6 +90,8 @@ export function linkDomain(
           problem('domain.event', ['commands', i, 'event'], body.entity + '.' + op.event)
     } else if (!game.accepts(op.event, op.entity))
       problem('domain.event', ['commands', i, 'event'], op.event)
+    const binding = bindingFault(op, game.fieldsFor(op.event))
+    if (binding) problem(binding.code, ['commands', i, ...binding.path], op.id)
   })
   ir.routes.forEach((route, i) => {
     if (!outputs.has(route.output)) problem('domain.output', ['routes', i, 'output'], route.output)
@@ -103,18 +102,18 @@ export function linkDomain(
   }
   function connect(port: GamePort) {
     return {
-      act(id: string, value?: number): Result<Receipt> {
+      act(id: string, value?: EventValue): Result<Receipt> {
         const op = commands.get(id)
         if (!op) return err(issue('domain.command', { kind: 'rejection', context: { id } }))
-        if (!acceptsArgument(op.input, value))
-          return err(issue('domain.argument', { kind: 'rejection', context: { id, committed: false } }))
         try {
+          const payload = commandValue(op, value)
+          if (!payload.ok) return payload
           const contact = op.kind === 'sweep' ? cast(port, op, layers.get(op.layer)!) : undefined
           if (op.kind === 'sweep' && !contact)
             return err(issue('physics.miss', { kind: 'rejection', context: { id, committed: false } }))
           const outcome = port.trySend(
             op.event,
-            value ?? op.value,
+            payload.value,
             op.kind === 'command' ? op.entity : contact!.entity,
           )
           if (!outcome.ok) return outcome

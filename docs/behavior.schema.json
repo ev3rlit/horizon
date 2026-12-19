@@ -123,7 +123,21 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
             },
             "value": {
-              "type": "number"
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              ]
             }
           },
           "required": [

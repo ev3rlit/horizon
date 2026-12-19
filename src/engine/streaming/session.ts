@@ -53,7 +53,7 @@ export interface ChunkView {
 export interface StreamSession {
   readonly active: readonly string[]
   probe(op: Sweep): Result<StreamHit | null>
-  act(op: Sweep, value?: number): Result<StreamHit>
+  act(op: Sweep, value?: EventValue): Result<StreamHit>
   get(id: string): Result<ChunkView>
   query(...components: string[]): { chunk: string; entity: string }[]
   focus(xMeters: number, zMeters: number, signal?: AbortSignal): Promise<Result<Transition>>

@@ -4,7 +4,7 @@ import { outputSchema } from '../composition/events.js'
 import { snapshotSchema } from '../composition/snapshot.js'
 import { ticks } from '../composition/plan.js'
 import type { GamePlan } from '../composition/simulation.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { networkSchema, receiptSchema, writeSchema, type Network } from './schema.js'
 import { windowSize, type Peer } from './server.js'
@@ -157,7 +157,7 @@ export function decodeRoom(plan: RoomPlan, slot: string, revision: number, text:
   const state = roomData(JSON.parse(text))
   if (state.slot !== slot) invalid(['slot'])
   if (state.revision !== revision) invalid(['revision'])
-  if (JSON.stringify(state.policy) !== JSON.stringify(roomPolicy(plan.ir))) invalid(['policy'])
+  if (!sameData(state.policy, roomPolicy(plan.ir))) invalid(['policy'])
   return { state, peers: validateHistory(plan, state) }
 }
 export function validateHistory(plan: RoomPlan, state: RoomState) {

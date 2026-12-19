@@ -1,8 +1,17 @@
 import { z } from 'zod'
-import { commandInputSchema, type CommandInput } from '../composition/argument.js'
-export * from '../composition/argument.js'
+import { commandInputSchema, type CommandInput } from './parameters.js'
+export { commandInputSchema, type CommandInput, recordInput, acceptsArgument } from './parameters.js'
+export { integerInput, numberInput } from '../composition/argument.js'
 import { checkTree } from '../declarations.js'
-import { gameSchema, id, referenceSchema, type Ref, type Seconds } from '../composition/schema.js'
+import {
+  gameSchema,
+  id,
+  referenceSchema,
+  eventValueSchema,
+  type Ref,
+  type Seconds,
+  type EventValue,
+} from '../composition/schema.js'
 import { bindingSchema, type Binding } from '../composition/frame.js'
 import { game, type GamePart, type Part } from '../composition/dsl.js'
 const measure = z.number().min(-1e12).max(1e12)
@@ -25,7 +34,7 @@ export const sweepSchema = z.strictObject({
   from: position,
   to: position,
   radius: measure.nonnegative(),
-  value: z.number(),
+  value: eventValueSchema,
   input: commandInputSchema.optional(),
 })
 const commandSchema = z.strictObject({
@@ -33,7 +42,7 @@ const commandSchema = z.strictObject({
   id,
   event: id,
   entity: id.optional(),
-  value: z.number(),
+  value: eventValueSchema,
   input: commandInputSchema.optional(),
 })
 const duration = z.number().min(0.001).max(10).brand<'Seconds'>()
@@ -87,7 +96,7 @@ export const sweep = (
     to: Position
     radius?: number
     layer?: string
-    value?: number
+    value?: EventValue
     input?: CommandInput
   },
 ): Sweep => ({
@@ -105,7 +114,7 @@ export const command = (
   id: string,
   event: string,
   entity?: string,
-  value = 1,
+  value: EventValue = 1,
   input?: CommandInput,
 ): Command => ({
   kind: 'command',

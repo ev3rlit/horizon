@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 명령별로 외부에 허용할 이벤트 필드 제한
+
+- `17b3588` 이후 `src/engine/domains/{parameters,schema,execution}.ts`와 `composition/fields.ts`에 `recordInput(...field)`을 추가했다. 명령의 기본값 전체와 사용자가 바꿀 수 있는 범위를 컴파일할 때 검사한다. 생략 시 기본값을 쓰고 일부만 쓰거나 임의로 고정 필드를 덧붙인 요청은 상태 변경 전에 거부한다. `ai`, `streaming`, `network`가 같은 검사와 공개 규격을 사용한다. `remote.send`에 전달한 접근자가 호출되던 문제를 재현하고 수정했다. 재전송·확인은 키 순서와 무관하게 같은 값을 식별한다.
+- `tests/network-order.ts`, `tests/composition-network-orders.test.ts`, `tests/network-order-http.test.ts`, `tests/network-browser.mjs`에서 상점 단가 7, 수량 3, 배송료 2.5를 적용했다. 로컬·AI·접촉·구역의 실행 스냅샷 일치. HTTP 응답 유실과 SQLite 재시작, Chrome의 WebSocket·WebRTC 재전송과 재접속, IndexedDB 재개 후에도 첫 주문의 잔액 26.5와 배송 1건을 확인했다. 허용한 거부 사유와 비공개 사유도 따로 검사했다.
+- `npm run schema`로 행동·도메인·네트워크·프로토콜·방 5종을 갱신했다. 기존 월드와 병행 중인 CLI 변경은 제외했다. `check`, `test:composition` 371건, `test:network` 42건, `test:network:browser`, `test:streaming` 14건 및 수명 검사, `test:streaming:browser`, `worlds:check` 11월드, `npm test` 777건, `test:consumer`의 설치 예제까지 통과했다. 별도 CLI 타입 검사의 수치 전용 타입 3곳은 병행 변경 `c88adb5`에서 해소됐다. `artifacts/engine/order-{transport-before,projected,full,consumer,final-browser,browser,cli-refresh}.log` 참조.
+- 다음은 편집기가 같은 이벤트의 수신 규칙과 명령을 찾아 필드의 이름·형식·범위를 제안하고 원래 정의로 이동하는지 JSON·YAML, 실제 표준 입출력 언어 서버와 설치 패키지에서 검사한다.
+
 ## 2026-12-20 KST · 선언한 이벤트 묶음을 같은 틱에서 순서대로 처리
 
 - `da16a1c` 이후 `src/engine/composition/{batch,buffer,event-pages,simulation,input,index}.ts`에 `batch(message(...), ...)`와 `cues(seconds(2), orders)`, `run.eventBuffer(capacity)`를 추가했다. `append`는 묶음 전체를 검사한 후 원래 순서를 유지하는 원형 큐와 이벤트별 1 KiB 숫자 열에 넣는다. 대상 세대를 확인하고 전체 전송은 실행 시점에 대상을 찾는다. 구조가 바뀌면 다시 연결한다. 대기 중인 행은 `pending`으로 별도 저장하며 롤백·폐기는 큐와 실행의 연결을 끊는다.

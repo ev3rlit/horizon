@@ -1,4 +1,4 @@
-import { freeze } from '../declarations.js'
+import { freeze, sameData } from '../declarations.js'
 import type { GamePlan } from '../composition/simulation.js'
 import { EngineFault, issue, ok, err, type Result, type SourcePath } from '../result.js'
 import { linkDomain } from '../domains/execution.js'
@@ -80,7 +80,7 @@ export type Actions = ReturnType<typeof bindActions>
 
 export function sameWrite(a: WriteRequest, b: WriteRequest) {
   return (
-    a.value === b.value &&
+    sameData(a.value, b.value) &&
     (a.kind === 'command'
       ? b.kind === 'command' && a.field === b.field
       : b.kind === 'act' && a.id === b.id)

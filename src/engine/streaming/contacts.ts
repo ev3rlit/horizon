@@ -1,6 +1,8 @@
 import type { GamePlan, Simulation } from '../composition/simulation.js'
 import { checkTree } from '../declarations.js'
-import { acceptsArgument, sweepSchema, type Body, type Sweep } from '../domains/schema.js'
+import type { EventValue } from '../composition/schema.js'
+import { defaultFault, bindingFault, commandValue } from '../domains/parameters.js'
+import { sweepSchema, type Body, type Sweep } from '../domains/schema.js'
 import { sweepSphere, type Contact, type Point } from '../domains/physics.js'
 import { segmentIndex } from '../domains/spatial.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
@@ -103,15 +105,16 @@ export function contacts(ir: Streaming) {
     active: ReadonlyMap<string, Active>,
     input: Sweep,
     dispatch: boolean,
-    value?: number,
+    value?: EventValue,
   ): StreamHit | null => {
     checkTree(input)
     const op = sweepSchema.parse(input)
     const from = point(op.from, 'from'),
       to = point(op.to, 'to')
-    if (op.input && (op.input.min > op.input.max || !acceptsArgument(op.input, op.value)))
-      reject('domain.inputRange', ['input'])
-    if (!acceptsArgument(op.input, value)) reject('domain.argument', ['value'])
+    const fault = defaultFault(op)
+    if (fault) reject(fault.code, fault.path)
+    const payload = commandValue(op, value)
+    if (!payload.ok) throw new EngineFault(payload.error)
     let chosen: Choice | undefined
     function consider(item: Candidate, first: number) {
       if (chosen && first > chosen.fraction) return
@@ -144,9 +147,9 @@ export function contacts(ir: Streaming) {
     if (dispatch) {
       if (!state.plan.accepts(op.event, entity))
         reject('domain.event', ['event'], { chunk, entity, event: op.event })
-      if (state.plan.fieldsFor(op.event))
-        reject('domain.payload', ['event'], { chunk, entity, event: op.event })
-      const result = state.run.trySend(op.event, value ?? op.value, entity)
+      const binding = bindingFault(op, state.plan.fieldsFor(op.event))
+      if (binding) reject(binding.code, binding.path, { chunk, entity, event: op.event })
+      const result = state.run.trySend(op.event, payload.value, entity)
       if (!result.ok)
         throw new EngineFault({ ...result.error, context: { ...result.error.context, chunk, entity } })
     }

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { gameSchema, id, referenceSchema, type Ref } from '../composition/schema.js'
+import { gameSchema, id, referenceSchema, eventValueSchema, type Ref } from '../composition/schema.js'
 import { game, type GamePart, type Part } from '../composition/dsl.js'
 import { errorCode, resultSchema } from '../result.js'
 import {
@@ -172,7 +172,7 @@ export const actionSchema = z.strictObject({
   kind: z.literal('act'),
   sequence: counter.positive(),
   id,
-  value: z.number().optional(),
+  value: eventValueSchema.optional(),
 })
 export const writeSchema = z.discriminatedUnion('kind', [commandSchema, actionSchema])
 export const receiptSchema = z.strictObject({

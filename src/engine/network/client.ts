@@ -1,8 +1,8 @@
 import { checkTree, freeze } from '../declarations.js'
 import { keyOf, ticks } from '../composition/plan.js'
-import { id, type Ref, type Seconds } from '../composition/schema.js'
+import { id, type Ref, type Seconds, type EventValue } from '../composition/schema.js'
 import { EngineFault, attempt, issue } from '../result.js'
-import { acceptsArgument } from '../domains/schema.js'
+import { acceptsArgument, parameterFault } from '../domains/parameters.js'
 import {
   packetSchema,
   commandSchema,
@@ -71,8 +71,7 @@ export function replica(peer: string) {
         const catalog = packet.kind === 'snapshot' ? new Map<string, GrantedAction>() : actions
         if (packet.kind === 'snapshot')
           for (const item of packet.actions ?? []) {
-            if (catalog.has(item.id) || (item.input && item.input.min > item.input.max))
-              reject('network.action')
+            if (catalog.has(item.id) || parameterFault(item.input)) reject('network.action')
             catalog.set(item.id, freeze(item))
           }
         // No observable state changes until every field and sequence guard passes.
@@ -106,7 +105,7 @@ export function replica(peer: string) {
     if (pending.size >= 64) reject('network.backpressure')
     return { ...identity(), sequence: processed + pending.size + 1 }
   }
-  function act(id: string, value?: number) {
+  function act(id: string, value?: EventValue) {
     return attempt(() => {
       const action = actions.get(id)
       if (!action) reject('network.authority')

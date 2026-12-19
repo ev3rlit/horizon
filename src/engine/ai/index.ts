@@ -12,7 +12,8 @@ import {
   type SourcePath,
 } from '../result.js'
 import type { DomainPlan, GamePort, Receipt } from '../domains/index.js'
-import { acceptsArgument } from '../domains/schema.js'
+import { invalidArgument } from '../domains/parameters.js'
+import type { EventValue } from '../composition/schema.js'
 import type { ObservationPort } from '../composition/observation.js'
 import { behaviorSchema, type DecisionNode } from './schema.js'
 import { linkNavigation, type Route } from './navigation.js'
@@ -27,7 +28,7 @@ export type Check = Readonly<{ path: SourcePath; matched: boolean }>
 export type Attempt = Readonly<{
   path: SourcePath
   command: string
-  value?: number
+  value?: EventValue
   error?: EngineIssue
 }>
 export type Decision = Readonly<{
@@ -41,7 +42,7 @@ type AgentPort = GamePort & ObservationPort
 type Context = {
   port: AgentPort
   at?: number
-  act: (id: string, value?: number) => Result<Receipt>
+  act: (id: string, value?: EventValue) => Result<Receipt>
   checks: Check[]
   routes: RouteCheck[]
   attempts: Attempt[]
@@ -65,7 +66,7 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
   const known = new Map(domain.ir.commands.map((command) => [command.id, command]))
   const reads = new Set<string>(),
     commands = new Set<string>()
-  function perform(ctx: Context, id: string, path: SourcePath, value?: number) {
+  function perform(ctx: Context, id: string, path: SourcePath, value?: EventValue) {
     const result = ctx.act(id, value)
     ctx.attempts.push({
       command: id,
@@ -81,8 +82,8 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
         const id = node.command
         const command = known.get(id)
         if (!command) invalid('behavior.command', [...path, 'command'], id)
-        if (!acceptsArgument(command.input, node.value))
-          invalid('behavior.argument', [...path, 'value'], id)
+        const bad = invalidArgument(command.input, node.value)
+        if (bad) invalid('behavior.argument', [...path, 'value', ...bad], id)
         commands.add(id)
         return (ctx) => perform(ctx, id, path, node.value)
       }
