@@ -44,6 +44,7 @@ export function located<T>(diagnose: Diagnose, interpret: () => T): T {
     if (error instanceof LocatedFailure && error.locations) throw error
     const problem = asIssue(error, 'validation', 'command.invalid')
     const locations = diagnose(problem)
+    if (!locations.length) throw error
     if (error instanceof ObservedFailure) throw new ObservedFailure(problem, error.observed, locations)
     throw new LocatedFailure(problem, locations)
   }
@@ -168,8 +169,10 @@ export function checkOperands(args: Source, paths: Record<string, string | undef
     taken = true
   }
 }
-export function readOperand(env: Environment, file: string, key: string) {
-  return file === '-' ? readSource(env, { stdin: true }) : auxiliarySource(env, file, key)
+export async function readOperand(env: Environment, file: string, key: string) {
+  return file === '-'
+    ? documentSource(await readText(env, file), file, undefined, key)
+    : auxiliarySource(env, file, key)
 }
 
 export async function readAuxiliary(env: Environment, file: string, key: string) {

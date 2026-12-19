@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H26 · 관찰식과 결합된 질의의 원문 추적
+
+- `packages/cli/src/{input,entities,observations,program,query}.ts`, 명령 가이드와 `tests/observation-locations.test.ts`. 외부 수식·조건식·카탈로그와 질의에 각각 원문을 연결했다. 결합된 조건의 코어 경로를 유지하고 `locations[].source`로 실제 파일 위치를 나타낸다. 중단된 프레임에서는 첫 실행 오류와 조회 중 오류 및 원문을 따로 보존한다.
+- 처음 4건 실패 후 누락된 위치를 고치고 잘못된 ID·옵션을 무관한 입력에 표시하지 않는 사례를 추가했다. 상수와 동적 0 나눗셈, 접힌 식 개수, 표준 입력과 세션 원본 보존도 검사했다. A의 타입 검사와 전체 185건, `npm --prefix packages/cli run test:consumer` 설치본과 가이드 27블록 통과. `artifacts/cli/{phase-h26-before.log,phase-h26-focus.log,phase-h26.log,consumer.json}`.
+- 코어가 세부 경로를 주지 않는 카탈로그 조회 오류는 해당 문서 전체에 연결한다. 다음은 저장한 명령의 합성이다. 등록소와 호스트 권한으로 전체 단계를 먼저 검사하고 통과한 결과만 다음 입력에 전달한다. 오류 뒤에는 호출이 없어야 하며 실제 셸 파이프와 실행 결과가 같아야 한다.
+
 ## 2026-12-20 KST · H25 · 규칙별 오류 전파와 복구 범위
 
 - `packages/cli/src/{core,failures,index,program,completion}.ts`, 명령 가이드와 `tests/{failures.test.ts,browser-sdk.mjs}`. 코어 `32d3d43`의 `plan.failurePaths`와 `failureReportSchema`를 사용한다. `explain failures 'Harvest/Pear#0' -f works/orchard.scenario.yaml --plugins works/orchard.plugins.yaml --locations`가 가능한 오류·처리기·간접 쓰기 경로와 원문 위치를 낸다. 게임·월드·네트워크·도메인·세션도 실행 전 분석할 수 있다.

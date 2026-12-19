@@ -27,7 +27,7 @@ import {
 import { readSource, auxiliarySource, source, located, type Diagnose } from './input.js'
 import { linkedPlugins, pluginFile } from './packages.js'
 import { locationSchema } from './locations.js'
-import { ObservedFailure, reject, text, type Environment } from './protocol.js'
+import { LocatedFailure, ObservedFailure, reject, text, type Environment } from './protocol.js'
 
 export const gameInput = { ...source, plugins: pluginFile }
 export const author = {
@@ -223,6 +223,8 @@ export function simulate<T>(
         partial = {
           state: run.inspect(),
           observationError: asIssue(error, 'runtime', 'observation.read'),
+          ...(error instanceof LocatedFailure &&
+            error.locations && { observationLocations: error.locations }),
         }
       }
       throw new ObservedFailure(result.error, { ...partial, ...events.report() }, diagnose(result.error))

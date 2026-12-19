@@ -6,7 +6,7 @@ import { reject } from './protocol.js'
 import { watchEntities } from './watch.js'
 import { entityRecipes } from './recipes.js'
 import { operation, type Resource } from './registry.js'
-import { entityQuery, queryOptions, page, selectEntities } from './query.js'
+import { entityQuery, queryOptions, page } from './query.js'
 
 export const entity: Resource = {
   kind: 'entity',
@@ -34,20 +34,15 @@ export const entity: Resource = {
       effect: 'read',
       async run({ env, command }, args) {
         assertSessionSource(command)
-        const query = await entityQuery(env, args)
+        const select = await entityQuery(env, args)
         if (command.context.session)
           return inspectSession(env, command.context.session, (run, doc, revision) => ({
-            ...selectEntities(run, query, doc.domain?.bodies),
+            ...select(run, doc.domain?.bodies),
             session: reference(doc, revision),
           }))
         const data = await program(env, args)
         return simulate(data, false, (run) => ({
-          page: selectEntities(
-            run,
-            query,
-            data.kind === 'domain' ? data.ir.bodies : undefined,
-            data.plan,
-          ),
+          page: select(run, data.kind === 'domain' ? data.ir.bodies : undefined, data.plan),
         })).page
       },
     }),

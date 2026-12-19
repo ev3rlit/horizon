@@ -10,7 +10,7 @@ import {
 import { folded, runFile } from './contracts.js'
 import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
 import { entity } from './entities.js'
-import { readDocument } from './input.js'
+import { located, readOperand, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
 import { author, entityId, play, program, simulate } from './program.js'
 import { reject, text, unwrap } from './protocol.js'
@@ -81,22 +81,24 @@ function resource(kind: Kind): Resource {
               ['arguments', 'expression'],
               '게임과 관찰식을 모두 표준 입력으로 읽을 수 없습니다.',
             )
-          const raw = await readDocument(env, { file: args.expression })
+          const input = await readOperand(env, args.expression, 'expression')
+          const diagnose: Diagnose = (error) =>
+            error.code === 'observation.reference' && error.path[0] === 'entity'
+              ? []
+              : input.diagnose(error)
+          function project(plan: GamePlan) {
+            const observation = located(diagnose, () => compile(kind, plan, id, input.value))
+            return (run?: Simulation) => located(diagnose, () => describe(kind, id, observation, run))
+          }
           if (command.context.session)
             return inspectSession(env, command.context.session, (run, doc, revision) => ({
-              ...describe(
-                kind,
-                id,
-                compile(kind, compileGame(run.ir), id, raw),
-                verb === 'query' ? run : undefined,
-              ),
+              ...project(compileGame(run.ir))(verb === 'query' ? run : undefined),
               session: reference(doc, revision),
             }))
           const data = await program(env, args)
-          const observation = compile(kind, data.plan, id, raw)
-          if (verb === 'explain') return describe(kind, id, observation)
-          return simulate(data, false, (run) => ({ observation: describe(kind, id, observation, run) }))
-            .observation
+          const observe = project(data.plan)
+          if (verb === 'explain') return observe()
+          return simulate(data, false, (run) => ({ observation: observe(run) })).observation
         },
       }),
     ),

@@ -12,6 +12,7 @@ import {
   conditionSchema,
   type Expression,
   type GamePlan,
+  type SourcePath,
   openCatalogs,
   querySchema,
   domainSchema,
@@ -20,7 +21,8 @@ import {
   type Simulation,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { readAuxiliary, readDocument, source } from './input.js'
+import { auxiliarySource, located, readSource, source, type Diagnose } from './input.js'
+import { overlaidSource, remapSource } from './locations.js'
 import { entityId } from './program.js'
 import { parse, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -103,6 +105,52 @@ function sphere(raw: string, layer?: string) {
 function components(value: string) {
   return value.split(',').map((item) => item.trim().replace(/^component:/, ''))
 }
+function fieldPath(query: Query, field: string): SourcePath {
+  const required = query.with?.indexOf(field) ?? -1
+  if (required >= 0) return ['with', required]
+  const comparison = query.where?.findIndex((p) => p.component === field) ?? -1
+  if (comparison >= 0) return ['where', comparison, 'component']
+  const column = query.select?.indexOf(field) ?? -1
+  if (column >= 0) return ['select', column]
+  return query.sort?.component === field ? ['sort', 'component'] : []
+}
+
+// Keep the engine path (including the implicit conjunction) in the issue.
+// Only its source range is projected onto the document the user supplied.
+function querySource(query: Query, input: Diagnose, embedded: boolean): Diagnose {
+  return (error) => {
+    if (error.path[0] === 'arguments' && !embedded) return []
+    return remapSource(input, input, (path) => {
+      if (path[0] === 'arguments') {
+        switch (path[1]) {
+          case 'query':
+            return fieldPath(query, String(error.context.component))
+          case 'relatedTo':
+            return ['related', 'entity']
+          case 'relation':
+            return ['related', 'relation']
+          case 'layer':
+            return ['within', 'layer']
+          default:
+            return path.slice(1)
+        }
+      }
+      const condition =
+        query.where && query.predicate && path[0] === 'conditions' && path[1] === 1
+          ? path.slice(2)
+          : path
+      return embedded && query.predicate ? ['predicate', ...condition] : condition
+    })(error)
+  }
+}
+function selector(query: Query, diagnose?: Diagnose, embedded = false) {
+  const locate = diagnose && querySource(query, diagnose, embedded)
+  return (run: Simulation, bodies?: readonly Body[], plan?: GamePlan) => {
+    const select = () => selectEntities(run, query, bodies, plan)
+    return locate ? located(locate, select) : select()
+  }
+}
+
 export async function entityQuery(env: Environment, args: Options) {
   if (args.query) {
     if (
@@ -115,20 +163,29 @@ export async function entityQuery(env: Environment, args: Options) {
         ['arguments', 'query'],
         '질의 파일과 개별 조건을 함께 지정할 수 없습니다.',
       )
-    return parse(entityQuerySchema, await readAuxiliary(env, args.query, 'query'), [
-      'arguments',
-      'query',
-    ])
+    const input = await auxiliarySource(env, args.query, 'query')
+    const prefix = ['arguments', 'query']
+    const query = located(overlaidSource(input.diagnose, prefix, input.diagnose), () =>
+      parse(entityQuerySchema, input.value, prefix),
+    )
+    return selector(query, input.diagnose, true)
   }
   if (args.layer && !args.within)
     reject('query.sphere', ['arguments', 'layer'], '레이어에는 공간 조건이 필요합니다.')
   if (!!args.relatedTo !== !!args.relation)
     reject('query.relation', ['arguments', 'relation'], '관계와 출발 엔티티를 모두 지정하세요.')
   const [component, ...order] = args.sort?.split(':') ?? []
-  return parse(
+  const input = args.predicate ? await auxiliarySource(env, args.predicate, 'predicate') : undefined
+  const prefix = ['arguments', 'predicate']
+  const condition =
+    input &&
+    located(overlaidSource(input.diagnose, prefix, input.diagnose), () =>
+      parse(conditionSchema, input.value, prefix),
+    )
+  const query = parse(
     entityQuerySchema,
     {
-      ...(args.predicate && { predicate: await readAuxiliary(env, args.predicate, 'predicate') }),
+      ...(input && { predicate: condition }),
       ...(args.within && { within: sphere(args.within, args.layer) }),
       ...(args.with && { with: components(args.with) }),
       ...(args.select && { select: components(args.select) }),
@@ -141,6 +198,7 @@ export async function entityQuery(env: Environment, args: Options) {
     },
     ['arguments'],
   )
+  return selector(query, input?.diagnose)
 }
 export const page = z.strictObject({
   time: z.number(),
@@ -150,12 +208,7 @@ export const page = z.strictObject({
 })
 /** Membership and relationship traversal use the actual ECS layout. Sorting,
  * filtering and projection apply only to observations, never to game state. */
-export function selectEntities(
-  run: Simulation,
-  query: Query,
-  bodies?: readonly Body[],
-  plan?: GamePlan,
-) {
+function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[], plan?: GamePlan) {
   const { where = [], sort, related, select } = query
   const required = new Set([...(query.with ?? []), ...where.map((p) => p.component), ...(select ?? [])])
   if (sort) required.add(sort.component)
@@ -249,9 +302,9 @@ export const catalog: Resource = {
         z.record(z.string(), z.json()),
       ]),
       async run({ env }, args) {
-        const input = await readDocument(env, args)
-        const store = openCatalogs(input)
-        if (args.passThrough) return input
+        const input = await readSource(env, args)
+        const store = input.interpret(openCatalogs)
+        if (args.passThrough) return input.value
         return {
           valid: true,
           schemaVersion: store.schemaVersion,
@@ -270,19 +323,22 @@ export const catalog: Resource = {
         items: z.array(z.record(z.string(), z.json())),
       }),
       async run({ env }, args) {
-        const query = querySchema.parse(await readDocument(env, args))
-        const store = openCatalogs(await readAuxiliary(env, args.data, 'data'))
-        try {
-          return { schemaVersion: store.schemaVersion, query, items: store.query(query) }
-        } catch (error) {
-          reject(
-            'catalog.query',
-            ['arguments', 'file'],
-            '카탈로그 질의를 확인하세요.',
-            {},
-            asIssue(error),
-          )
-        }
+        const input = await readSource(env, args)
+        const query = input.interpret(querySchema.parse)
+        const store = (await auxiliarySource(env, args.data, 'data')).interpret(openCatalogs)
+        return input.interpret(() => {
+          try {
+            return { schemaVersion: store.schemaVersion, query, items: store.query(query) }
+          } catch (error) {
+            reject(
+              'catalog.query',
+              ['arguments', 'file'],
+              '카탈로그 질의를 확인하세요.',
+              {},
+              asIssue(error),
+            )
+          }
+        })
       },
     }),
   ],
