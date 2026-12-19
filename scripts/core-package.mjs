@@ -18,7 +18,11 @@ try {
     license,
     private: true,
     type: 'module',
-    bin: { ...manifest.bin, 'everlight-inspect': './scripts/inspect-game.mjs' },
+    bin: {
+      ...manifest.bin,
+      'everlight-inspect': './scripts/inspect-game.mjs',
+      'everlight-lsp': './scripts/language-server.mjs',
+    },
     exports: {
       '.': entry,
       ...manifest.exports,
@@ -35,35 +39,39 @@ try {
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   for (const dir of ['dist/core', 'src/engine', 'worlds', 'examples'])
     await cp(dir, join(root, dir), { recursive: true })
-  // Bundle only the trusted example declarations and CLI. Resolve engine
-  // imports against the installed package so the host and inspector share
-  // the exact same compiler, parsers and time zone data.
+  // Both programs use the installed engine and trusted registrations.
+  // Only the language server imports the bundled protocol implementation.
   await build({
-    entryPoints: ['scripts/inspect-game.ts'],
-    outfile: join(root, 'scripts/inspect-game.mjs'),
+    entryPoints: ['scripts/inspect-game.ts', 'scripts/language-server.ts'],
+    outdir: join(root, 'scripts'),
+    outExtension: { '.js': '.mjs' },
     bundle: true,
     platform: 'node',
     format: 'esm',
     target: 'node24',
-    packages: 'external',
-    banner: { js: '#!/usr/bin/env node' },
+    external: Object.keys(pkg.dependencies),
+    banner: {
+      js: '#!/usr/bin/env node\nimport { createRequire as nodeRequire } from "node:module"; const require = nodeRequire(import.meta.url);',
+    },
     plugins: [
       {
         name: 'everlight-exports',
         setup(ctx) {
           const api = new Map([
             ['authoring', 'authoring'],
+            ['language', 'language'],
+            ['review', 'review'],
             ['composition', 'composition'],
             ['chrono', 'time'],
             ['game-data', 'game-data'],
             ['scenario', 'scenario'],
-            ['tasks','tasks'],
+            ['tasks', 'tasks'],
             ['domains', 'domains'],
             ['intent', 'intent'],
             ['network', 'network'],
             ['ai', 'ai'],
             ['persistence', 'persistence'],
-            ['ui','ui'],
+            ['ui', 'ui'],
             ['world', 'core'],
             ['compile', 'core'],
             ['time', 'core'],
@@ -103,6 +111,7 @@ try {
     'persistence.schema.json',
     'save.schema.json',
     'persistence.ko.md',
+    'language-server.ko.md',
     'ui.schema.json',
     'composition.ko.md',
     'algebra.ko.md',
@@ -135,7 +144,14 @@ try {
     await cp(file, join(root, file), { recursive: true })
   }
   await cp('desktop/files.cjs', join(root, 'desktop/files.cjs'))
-  await writeNotices(root, Object.keys(pkg.dependencies))
+  await writeNotices(root, [
+    ...Object.keys(pkg.dependencies),
+    'vscode-languageserver',
+    'vscode-languageserver-textdocument',
+    'vscode-languageserver-protocol',
+    'vscode-languageserver-types',
+    'vscode-jsonrpc',
+  ])
   const readme = await readFile('docs/core.ko.md', 'utf8')
   await writeFile(
     join(root, 'README.md'),

@@ -33,6 +33,8 @@
     "worlds:check": "npm run data:check && node --import tsx scripts/compose-worlds.ts",
     "test:game-data": "node scripts/game-data.mjs --test && node --import tsx --test tests/game-data/*.test.ts tests/game-data.test.ts && npm run worlds:check",
     "game:inspect": "node --import tsx scripts/inspect-game.ts",
+    "language-server": "node --import tsx scripts/language-server.ts",
+    "test:language": "node --import tsx --test tests/composition-language.test.ts tests/composition-review.test.ts tests/language-server.test.mjs",
     "test:ui:impact": "node --import tsx tests/impact-player.mjs",
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
@@ -204,6 +206,8 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "1.0.16",
     "ws": "^8.23.4"
   },
   "private": true,
@@ -219,6 +223,10 @@
     "./review": {
       "types": "./dist/core/review.d.ts",
       "import": "./dist/core/review.js"
+    },
+    "./language": {
+      "types": "./dist/core/language/index.d.ts",
+      "import": "./dist/core/language/index.js"
     },
     "./composition": {
       "types": "./dist/core/composition/index.d.ts",

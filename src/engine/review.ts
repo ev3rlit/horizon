@@ -27,15 +27,16 @@ type Linked = {
 export type Validation = ReviewFailure | Linked
 export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
 type Sources = Pick<ScenarioSources, 'features' | 'data'>
+type Source = ReturnType<typeof declarationSource>
+const read = ({ name, text, format }: DeclarationText) => declarationSource(text, format, name)
 
 /** Preview and static inspection share parsing, registration, linking, and
  * diagnostic origin tracking. Only preview dispatches scheduled game actions.
  * Each call owns its observers and releases the run on every return path. */
 export function reviewer({ features, data }: Sources = {}) {
-  function check(request: DeclarationText, execute: false): Validation
-  function check(request: ReviewRequest, execute: true): Review
-  function check({ name, format, text, through }: ReviewRequest, execute: boolean): Validation | Review {
-    const source = declarationSource(text, format, name)
+  function check(source: Source, execute: false): Validation
+  function check(source: Source, execute: true, through?: number): Review
+  function check(source: Source, execute: boolean, through?: number): Validation | Review {
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
       error,
@@ -135,7 +136,8 @@ export function reviewer({ features, data }: Sources = {}) {
     }
   }
   return Object.freeze({
-    validate: (request: DeclarationText) => check(request, false),
-    preview: (request: ReviewRequest) => check(request, true),
+    validate: (request: DeclarationText | Source) =>
+      check('read' in request ? request : read(request), false),
+    preview: (request: ReviewRequest) => check(read(request), true, request.through),
   })
 }

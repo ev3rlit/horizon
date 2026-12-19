@@ -48,6 +48,7 @@ const header = `# 외부 에셋과 의존성 · v${root.version}
 - [Studio 사진 156장](references/README.md)은 주제별로 분류한 참고용 자료입니다. Wikimedia Commons에서 받은 960px JPEG를 그대로 보존하며 [사진별 이용 조건](references/terrain.json)을 따릅니다. CC BY와 CC BY-SA는 해당 사진에 적용됩니다. 원본과 가공 표고 자료의 출처, 면책과 재전달 의무는 [자료 고지](../worlds/relief/NOTICE.txt)에 있습니다.
 - [잠금 파일](../package-lock.json)에 npm 아카이브 주소, 무결성 해시와 플랫폼별 선택 패키지가 있습니다. 아래는 설치 대상의 합집합입니다. 같은 이름과 버전은 한 줄로 합칩니다.
 - [Electron ${electron}](https://github.com/electron/electron/releases/tag/v${electron})의 공식 호스트용 바이너리, MIT 고지와 Chromium의 개별 라이선스 문서를 유지합니다. 독립 실행 폴더와 ASAR에는 [번들에 들어가는 패키지의 원문 고지](../scripts/notices.mjs)가 들어갑니다. 코어 tarball에는 표고 자료와 Zod, jsonc-parser의 고지를 넣습니다.
+- [언어 서버](language-server.ko.md)는 Microsoft의 vscode-languageserver와 문서·프로토콜 처리 모듈을 실행 파일에 묶습니다. 해당 패키지의 MIT 라이선스와 제3자 고지는 코어 tarball의 THIRD-PARTY-NOTICES.txt에 들어갑니다.
 - 기존 브라우저 테스트에는 [Chromium](https://chromium.googlesource.com/chromium/src/+/main/LICENSE) 156.0.8078.79를 사용했습니다. BSD 계열 라이선스와 구성요소별 고지가 적용됩니다.
 - 기존 카메라 검사에는 시스템에 설치된 [FFmpeg와 ffprobe](https://ffmpeg.org/legal.html) 7.1.5의 GPL 2.0 이상 빌드와 [libx264](https://www.videolan.org/developers/x264.html) 0.164.3108을 사용했습니다. 별도 테스트 브라우저와 영상 인코더를 엔진 패키지에 넣지 않습니다.
 - [고산 초지 검사](features/ta/alpine-guide.ko.md)에서는 기기에 설치된 Google Chrome 157.0.8103.81과 FFmpeg 및 ffprobe 8.0.1을 사용했습니다. [현장 사진 3장](references/alpine/README.md)은 별도 비교용이며 앱의 재질로 쓰이지 않습니다.

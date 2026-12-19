@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createProtocolConnection } from 'vscode-languageserver/node'
+
+export async function exerciseLanguageServer(command, args, cwd = process.cwd()) {
+  const server = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+  const closing = once(server, 'close')
+  let stderr = ''
+  server.stderr.on('data', (buffer) => {
+    stderr += buffer.toString()
+  })
+  const session = createProtocolConnection(server.stdout, server.stdin)
+  const deadline = setTimeout(() => server.kill(), 15000)
+  server.once('close', () => session.dispose())
+  const messages = []
+  let notify
+  session.onNotification('textDocument/publishDiagnostics', (report) => {
+    messages.push(report)
+    notify?.(report)
+  })
+  session.listen()
+  const next = async (method, params) => {
+    const received = new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(Error('No diagnostics after ' + method + ' ' + stderr)),
+        8000,
+      )
+      notify = (report) => {
+        clearTimeout(timer)
+        notify = undefined
+        resolve(report)
+      }
+    })
+    await session.sendNotification(method, params)
+    return received
+  }
+  const uri = 'file:///unopened/빙하.json'
+  const yaml = 'untitled:애버라이트.yaml'
+  const column = (character) => ({ line: 0, character })
+  const range = (a, b) => ({ start: column(a), end: column(b) })
+  const row = (line, character) => ({ line, character })
+  const replace = (text, needle, replacement) => {
+    const i = text.indexOf(needle)
+    assert.ok(i >= 0)
+    return { range: range(i, i + needle.length), text: replacement }
+  }
+  const open = (uri, languageId, text) =>
+    next('textDocument/didOpen', { textDocument: { uri, languageId, text, version: 1 } })
+  const change = (uri, version, ...contentChanges) =>
+    next('textDocument/didChange', { textDocument: { uri, version }, contentChanges })
+  const complete = (uri, position) =>
+    session.sendRequest('textDocument/completion', { textDocument: { uri }, position })
+  const close = (uri) => next('textDocument/didClose', { textDocument: { uri } })
+  try {
+    const initial = await session.sendRequest('initialize', {
+      processId: null,
+      rootUri: null,
+      capabilities: {
+        general: { positionEncodings: ['utf-16'] },
+        textDocument: { publishDiagnostics: { versionSupport: true, relatedInformation: true } },
+      },
+    })
+    assert.equal(initial.capabilities.positionEncoding, 'utf-16')
+    assert.equal(initial.capabilities.textDocumentSync.change, 2)
+    assert.equal(initial.capabilities.textDocumentSync.openClose, true)
+    assert.ok(initial.capabilities.completionProvider)
+    await session.sendNotification('initialized', {})
+    const text = JSON.stringify({
+      version: 1,
+      compose: [{ use: 'traveller', options: { id: '빙하🧊', heat: 102, pace: 4 } }],
+    })
+    const first = await open(uri, 'json', text)
+    assert.equal(first.uri, uri)
+    assert.equal(first.version, 1)
+    assert.deepEqual(
+      first.diagnostics.map((d) => d.code),
+      ['schema.invalid', 'schema.invalid'],
+    )
+    assert.deepEqual(
+      first.diagnostics.map((d) => text.slice(d.range.start.character, d.range.end.character)),
+      ['"빙하🧊"', '102'],
+    )
+    assert.deepEqual(first.diagnostics[1].data.source, ['compose', 0, 'options', 'heat'])
+    const fixed = await change(
+      uri,
+      2,
+      replace(text, '102', '77'),
+      replace(text, '"빙하🧊"', '"Glacier"'),
+    )
+    assert.deepEqual(fixed.diagnostics, [])
+    assert.equal(fixed.version, 2)
+    const body = 'version: 1\r\ncompose:\r\n  - use: tra\r\n    options: {id: A, heat: 80, pace: 3}\r\n'
+    const incomplete = await open(yaml, 'yaml', body)
+    assert.ok(incomplete.diagnostics.length > 0)
+    const choices = await complete(yaml, row(2, 12))
+    const item = choices.items.find((x) => x.label === 'traveller')
+    assert.equal(item.textEdit.newText, 'traveller')
+    assert.deepEqual(item.textEdit.range, { start: row(2, 9), end: row(2, 12) })
+    assert.match(item.documentation, /cold/)
+    const valid = await change(yaml, 2, { range: item.textEdit.range, text: item.textEdit.newText })
+    assert.deepEqual(valid.diagnostics, [])
+    const options = '    options: {id: A, heat: 80, pace: 3, sh: 1}'
+    const typo = await change(yaml, 3, {
+      text: body.replace('tra', 'traveller').split('    options:')[0] + options,
+    })
+    assert.ok(typo.diagnostics.length)
+    const key = (await complete(yaml, row(3, options.indexOf('sh:') + 2))).items.find(
+      (x) => x.label === 'shelterSeconds',
+    )
+    assert.equal(key.textEdit.newText, 'shelterSeconds')
+    assert.deepEqual(
+      (await change(yaml, 4, { range: key.textEdit.range, text: key.textEdit.newText })).diagnostics,
+      [],
+    )
+    // A delayed update must not roll back version 4 or publish stale errors.
+    await session.sendNotification('textDocument/didChange', {
+      textDocument: { uri: yaml, version: 3 },
+      contentChanges: [{ text: 'broken' }],
+    })
+    const after = await complete(yaml, row(2, 12))
+    assert.ok(after.items.some((x) => x.label === 'traveller'))
+    const bad = await change(uri, 3, { text: '{"version":1,"version":2}' })
+    assert.equal(bad.uri, uri)
+    assert.deepEqual(bad.diagnostics[0].range, range(13, 22))
+    const closed = await close(uri)
+    assert.equal(closed.uri, uri)
+    assert.deepEqual(closed.diagnostics, [])
+    assert.deepEqual((await complete(uri, row(0, 0))).items, [])
+    assert.deepEqual((await close(yaml)).diagnostics, [])
+    assert.deepEqual(
+      messages.filter((m) => m.uri === yaml).map((m) => m.version),
+      [1, 2, 3, 4, 4],
+    )
+    await session.sendRequest('shutdown')
+    await session.sendNotification('exit')
+    const [code] = await closing
+    assert.equal(code, 0, stderr)
+    assert.equal(stderr, '')
+    return {
+      versions: messages.length,
+      selection: first.diagnostics.map((d) => d.range),
+      suggested: [item.label, key.label],
+    }
+  } finally {
+    clearTimeout(deadline)
+    session.dispose()
+    if (server.exitCode === null) server.kill()
+  }
+}

@@ -324,6 +324,8 @@ node --import tsx --test tests/composition-{locations,inspect,plugin}.test.ts
 
 ## 편집 중 검사와 실행 미리보기
 
+[언어 서버](language-server.ko.md)는 문서가 바뀔 때 같은 검사를 실행하고 스키마에 등록된 이름과 옵션을 자동 완성합니다.
+
 `everlight-engine/review`의 `reviewer({features, data})`에 호스트의 기능 라이브러리와 카탈로그를 주입할 수 있습니다. 닫힌 게임 선언과 저장된 스냅샷은 `reviewer()`로 검사합니다. `validate`는 파싱, 참조 연결, 초기 수치 계산과 복원 일관성을 검사합니다. 입력과 타이머는 처리하지 않습니다. `preview`는 독립된 실행기를 지정한 시각까지 진행하고 출력과 복구 건수를 돌려줍니다. 두 경로 모두 실패하면 `error`와 원문 위치 `locations`를 함께 반환합니다.
 
 ```js

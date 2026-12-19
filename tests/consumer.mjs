@@ -3,6 +3,7 @@ import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
+import { exerciseLanguageServer } from './language-protocol.mjs'
 
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tarball = resolve('artifacts', name + '-' + version + '.tgz')
@@ -13,6 +14,11 @@ try {
     execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd: root, encoding: 'utf8' })
   npm('install', '--ignore-scripts', '--no-audit', '--no-fund', tarball)
   const tree = JSON.parse(npm('ls', '--json', '--all'))
+  const session=await exerciseLanguageServer(join(root, 'node_modules', '.bin', 'everlight-lsp'),['--stdio'],root)
+  assert.deepEqual(session.suggested,['traveller','shelterSeconds'])
+  const notices=await readFile(join(root,'node_modules',name,'THIRD-PARTY-NOTICES.txt'),'utf8')
+  for(const entry of ['vscode-jsonrpc','vscode-languageserver','vscode-languageserver-protocol','vscode-languageserver-types','vscode-languageserver-textdocument'])
+    assert.ok(notices.includes(entry+' '),entry)
   assert.deepEqual(Object.keys(tree.dependencies), [name])
   assert.deepEqual(Object.keys(tree.dependencies[name].dependencies).sort(), [
     'jsonc-parser',
@@ -253,6 +259,12 @@ try {
     run(script)
   }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
+  const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
+  for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
+    const script = 'language-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   for (const [i, block] of algebraGuide.split('```js\n').slice(1).entries()) {
     const script = 'algebra-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])

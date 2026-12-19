@@ -39,7 +39,8 @@ export async function writeNotices(root, dependencies, desktop = false) {
   for (const name of dependencies) {
     const path = join('node_modules', name)
     const meta = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'))
-    const file = (await readdir(path)).find((file) => /^licen[cs]e(\.md|\.txt)?$/i.test(file))
+    const files = await readdir(path)
+    const file = files.find((file) => /^licen[cs]e(\.md|\.txt)?$/i.test(file))
     if (!file) throw new Error('라이선스 누락 · ' + name)
     const source = 'https://www.npmjs.com/package/' + name + '/v/' + meta.version
     notices.push(
@@ -49,6 +50,8 @@ export async function writeNotices(root, dependencies, desktop = false) {
         await readFile(join(path, file), 'utf8'),
       ].join('\n'),
     )
+    const extra = files.find((file) => /^thirdpartynotices\.txt$/i.test(file))
+    if (extra) notices.push(await readFile(join(path, extra), 'utf8'))
   }
   await writeFile(join(root, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'))
 }

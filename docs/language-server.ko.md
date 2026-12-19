@@ -1,0 +1,47 @@
+# JSON과 YAML 언어 서버
+
+[검사와 미리보기](algebra.ko.md) · [저장 파일](persistence.ko.md) · [합성 예제](../works/expedition.compose.yaml)
+
+## 편집기에서 실행하기
+
+설치한 코어 패키지의 프로그램은 `everlight-lsp`입니다. 편집기에서 프로그램을 `node_modules/.bin/everlight-lsp`, 인수를 `["--stdio"]`로 설정합니다. 작업 트리에서는 `node --import tsx scripts/language-server.ts --stdio`를 쓸 수 있습니다. 전송은 표준 입출력으로 고정합니다. 문서 선택 범위를 프로젝트의 게임 선언 JSON과 YAML로 한정하세요. URI로 파일을 열지 않으므로 저장하기 전의 새 문서도 검사할 수 있습니다.
+
+```yaml
+version: 1
+compose:
+  - use: traveller
+    options: {id: Scout, heat: 80, pace: 4}
+  - use: crosswind
+    options: {interval: 2, cooling: 10}
+```
+
+`use: tra`에서 `traveller`를 고릅니다. `options`에서 이미 쓴 필드는 제외하며, `traveller`에는 `insulation`과 `shelterSeconds`를 제안합니다. `heat`를 102로 바꾸면 허용 구간 오류가 나타납니다. 80으로 되돌리면 오류가 사라집니다. 완성 대상은 스키마의 속성, 고정 값과 열거 값입니다. 편집 중인 임시 문서로 경로를 찾으며 검사는 실제 원문으로 수행합니다.
+
+[문서 변경](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/textDocument/didChange.md)은 전체 교체와 범위 수정을 지원합니다. 위치는 [UTF-16의 0부터 시작하는 행과 열](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/types/position.md)입니다. [진단](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/publishDiagnostics.md)에 현재 버전과 엔진 오류 코드를 포함하고, `data`에 원래 오류 경로와 원문 경로를 남깁니다. 이전 버전의 변경은 무시합니다. 문서를 닫을 때 진단을 지우고 내용을 해제합니다. 문서 하나는 4 MiB, 한 번에 보내는 진단은 200건으로 제한합니다.
+
+## 검사 범위
+
+게임과 기능 합성, 시나리오, 도메인, 네트워크, 월드, 스냅샷과 저장 파일은 Studio와 같은 연결 검사를 통과해야 합니다. 초기 수치와 참조를 확인하되 입력과 예약된 행동을 진행하지 않습니다. 시간 선언과 데이터 묶음은 컴파일하거나 카탈로그로 엽니다. 행동, 의도, 편집, 저장 정책, 작업, UI, 조회, 구조 변경과 리플레이 파일에서는 스키마를 검사합니다. 다른 파일에 정의된 도메인과 행동의 연결이나 실제 실행은 `everlight-inspect`로 확인하세요.
+
+실행 파일에는 동봉한 기능 라이브러리와 카탈로그가 들어 있습니다. 외부 플러그인이나 다른 데이터가 필요한 도구에서는 `everlight-engine/language`에 직접 주입하세요. 문서가 실행할 코드를 지정하지 않습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import { languageTools } from 'everlight-engine/language'
+import { library, defineFeature, entity, component } from 'everlight-engine/composition'
+
+const features = library({
+  lantern: defineFeature(z.strictObject({ lumens: z.number().positive() }),
+    light => entity('Lantern', component('power', light.lumens))),
+})
+const tools = languageTools({ features })
+const file = { name: 'cave.yaml', format: 'yaml', text: 'version: 1\ncompose:\n  - use: lan' }
+const result = tools.complete(file, file.text.length)
+assert.deepEqual(result.value.map(item => item.label), ['lantern'])
+const [edit] = result.value
+const text = file.text.slice(0, edit.start) + edit.text + '\n    options: {lumens: 40}'
+assert.deepEqual(tools.diagnostics({ ...file, text }), [])
+```
+
+`complete(file, offset)`는 UTF-16 오프셋을 받아 `Result`에 제안을 담습니다. 제안의 `start`부터 `end` 직전까지를 `text`로 바꾸세요. `diagnostics(file)`의 위치는 Studio와 같은 1부터 시작하는 행과 열, 0부터 시작하는 오프셋입니다. 표준 입출력 연동과 문서 변경 검사는 `npm run test:language`, 설치한 명령과 예제 검사는 `npm run test:consumer`로 실행합니다.

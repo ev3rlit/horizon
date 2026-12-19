@@ -1,0 +1,126 @@
+import {
+  createConnection,
+  CompletionItemKind,
+  DiagnosticSeverity,
+  PositionEncodingKind,
+  TextDocumentSyncKind,
+  type Diagnostic,
+  type CompletionList,
+} from 'vscode-languageserver/node'
+import { TextDocument } from 'vscode-languageserver-textdocument'
+import { languageTools } from '../src/engine/language'
+import { openCatalogs } from '../src/engine/game-data'
+import type { DeclarationText } from '../src/engine/review'
+import { gameFeatures } from '../works/library'
+import catalog from '../works/data/catalog.json' with { type: 'json' }
+
+// Use only the supplied document buffers. A URI identifies a buffer, never a
+// request for filesystem or network access. Only the CLI's bundled catalog
+// and trusted feature registrations participate in compilation.
+const connection = createConnection(process.stdin, process.stdout)
+const tools = languageTools({ features: gameFeatures, data: openCatalogs(catalog, 1) })
+const documents = new Map<string, TextDocument>()
+const limit = 4 * 1024 * 1024
+let related = false
+connection.onInitialize(({ capabilities }) => {
+  related = capabilities.textDocument?.publishDiagnostics?.relatedInformation === true
+  return {
+    capabilities: {
+      positionEncoding: PositionEncodingKind.UTF16,
+      textDocumentSync: { openClose: true, change: TextDocumentSyncKind.Incremental },
+      completionProvider: { triggerCharacters: ['"', "'", ':', '{', ',', ' '] },
+    },
+    serverInfo: { name: 'Everlight' },
+  }
+})
+function read(doc: TextDocument): DeclarationText {
+  const format = /ya?ml/i.test(doc.languageId) || /\.ya?ml$/i.test(doc.uri) ? 'yaml' : 'json'
+  return { name: doc.uri, format, text: doc.getText() }
+}
+function publish(doc: TextDocument) {
+  const input = read(doc)
+  const diagnostics: Diagnostic[] = []
+  if (Buffer.byteLength(input.text) > limit) {
+    const start = doc.positionAt(0)
+    diagnostics.push({
+      range: { start, end: start },
+      severity: DiagnosticSeverity.Error,
+      code: 'language.limit',
+      source: 'Everlight',
+      message: '문서 크기는 4 MiB 이하여야 합니다.',
+    })
+  } else {
+    const entries = tools.diagnostics(input)
+    for (const problem of entries.slice(0, 200)) {
+      const { start, end, code, message, path, source, phase, kind, match, origin, branch, parent } =
+        problem
+      const range = { start: doc.positionAt(start.offset), end: doc.positionAt(end.offset) }
+      const item: Diagnostic = {
+        range,
+        severity: DiagnosticSeverity.Error,
+        source: 'Everlight',
+        code,
+        message: message ?? code,
+        data: { phase, kind, path, source, match, origin, branch, parent },
+      }
+      if (related && parent !== undefined && diagnostics[parent]) {
+        const owner = diagnostics[parent]
+        ;(owner.relatedInformation ??= []).push({
+          location: { uri: doc.uri, range },
+          message: message ?? code,
+        })
+      }
+      diagnostics.push(item)
+    }
+  }
+  return connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics })
+}
+connection.onDidOpenTextDocument(({ textDocument: { uri, languageId, version, text } }) => {
+  const doc = TextDocument.create(uri, languageId, version, text)
+  documents.set(uri, doc)
+  return publish(doc)
+})
+connection.onDidChangeTextDocument(({ textDocument: { uri, version }, contentChanges }) => {
+  const previous = documents.get(uri)
+  if (!previous || version <= previous.version || !contentChanges.length) return
+  const updated = TextDocument.update(previous, contentChanges, version)
+  documents.set(uri, updated)
+  return publish(updated)
+})
+connection.onDidCloseTextDocument(({ textDocument: { uri } }) => {
+  const previous = documents.get(uri)
+  documents.delete(uri)
+  return connection.sendDiagnostics({ uri, version: previous?.version, diagnostics: [] })
+})
+connection.onCompletion(({ textDocument: { uri }, position }, token): CompletionList => {
+  const doc = documents.get(uri)
+  const empty = { isIncomplete: false, items: [] }
+  if (!doc || token.isCancellationRequested) return empty
+  const input = read(doc)
+  if (Buffer.byteLength(input.text) > limit) return empty
+  const result = tools.complete(input, doc.offsetAt(position))
+  if (!result.ok) return empty
+  return {
+    isIncomplete: true,
+    items: result.value.map((item) => ({
+      label: item.label,
+      detail: item.detail,
+      documentation: item.description,
+      kind:
+        item.kind === 'property'
+          ? CompletionItemKind.Property
+          : item.kind === 'feature'
+            ? CompletionItemKind.Function
+            : CompletionItemKind.EnumMember,
+      sortText: (item.required ? '0' : '1') + item.label,
+      textEdit: {
+        range: { start: doc.positionAt(item.start), end: doc.positionAt(item.end) },
+        newText: item.text,
+      },
+    })),
+  }
+})
+connection.onShutdown(() => {
+  documents.clear()
+})
+connection.listen()

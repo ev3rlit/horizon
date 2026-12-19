@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 언어 서버와 스키마 기반 자동 완성
+
+- `4fd3cbe`의 `reviewer`에 이어 `src/engine/language/{index,cursor,suggest}.ts`에서 `languageTools({features,data})`를 제공한다. 편집 중인 토큰을 임시로 표시해 스키마 경로를 찾고 등록된 옵션, 열거형, 중첩 효과를 제안한다. 실제 검사는 원문으로만 수행한다. `scripts/language-server.ts`는 표준 입출력, UTF-16 범위, 증분 편집, 문서 버전별 진단과 닫기를 지원한다. 파일 URI에서 코드를 가져오지 않는다. 배포본의 `everlight-lsp`는 동봉한 기능과 카탈로그를 사용한다. 별도 편집기 확장 설치와 원격 플러그인 검색은 포함하지 않는다.
+- `npm run test:language` 9건, `npm run check`, `npm run build:core`, `npm run test:composition` 223건, `npm run worlds:check` 11개 통과. `tests/language-protocol.mjs`가 두 문서에서 이모지·한글 뒤의 선택, 수정·해제, 늦은 변경을 별도 프로세스와 대조했다. 최초 단독 패키징은 캐시 권한으로 중단됐다. 캐시 접근을 허용한 `npm run test:consumer`에서 재빌드와 설치, 실행 파일, 원문 예제, MIT 고지와 런타임 의존성 4개 유지를 확인했다. `artifacts/engine/lsp-{combined,pack,consumer}.log` 참조. `docs/language-server.ko.md`에 사용법을 적고 기존 의존성 문서, 월드와 명령의 다른 변경은 보존했다.
+- 다음은 선택형 플러그인의 버전 및 의존성 해석이다. 시뮬레이션 기능만 요청한 숲과 여러 기능을 조합하는 장르를 준비한다. 빠진 기능, 버전 충돌과 순환을 원본 경로와 함께 보고하고, 성공한 구성을 언어 도구와 실행기에서 동일하게 사용한다.
+
 ## 2026-12-20 KST · 공통 문서 검사와 실행 미리보기 분리
 
 - `src/engine/review.ts`에서 `reviewer({features,data})`를 공개한다. `validate`는 초기 상태와 참조까지 확인하되 시각 0에 예약한 행동도 진행하지 않는다. `preview`만 지정한 시각까지 실행한다. Studio는 같은 엔진 API에 동봉한 라이브러리와 데이터만 주입한다. `docs/algebra.ko.md`에 설치 예제가 있다.
