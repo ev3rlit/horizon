@@ -12,31 +12,63 @@ import { readSave, type Save } from './persistence/index.js'
 import { compileScenario, type ScenarioSources } from './scenario.js'
 import { defineWorld } from './world.js'
 import { compileNetwork } from './network/index.js'
+import type { registry as createRegistry, PluginLock } from './plugins/index.js'
 import { compileDomain } from './domains/index.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
-export type ReviewRequest = DeclarationText & { through?: number }
-export type ReviewFailure = { ok: false; error: EngineIssue; locations: readonly Diagnostic[] }
+export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
+export type ReviewRequest = ReviewInput & { through?: number }
+export type ReviewFailure = {
+  ok: false
+  error: EngineIssue
+  locations: readonly Diagnostic[]
+  document?: 'plugins'
+}
 type Linked = {
   ok: true
   kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network' | 'snapshot' | 'save'
   entities: number
   rules: number
+  plugins?: PluginLock
   save?: Pick<Save, 'slot' | 'id' | 'revision' | 'gameVersion'>
 }
 export type Validation = ReviewFailure | Linked
 export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
-type Sources = Pick<ScenarioSources, 'features' | 'data'>
+type Sources = Pick<ScenarioSources, 'features' | 'data'> & {
+  registry?: ReturnType<typeof createRegistry>
+}
 type Source = ReturnType<typeof declarationSource>
 const read = ({ name, text, format }: DeclarationText) => declarationSource(text, format, name)
 
 /** Preview and static inspection share parsing, registration, linking, and
  * diagnostic origin tracking. Only preview dispatches scheduled game actions.
  * Each call owns its observers and releases the run on every return path. */
-export function reviewer({ features, data }: Sources = {}) {
-  function check(source: Source, execute: false): Validation
-  function check(source: Source, execute: true, through?: number): Review
-  function check(source: Source, execute: boolean, through?: number): Validation | Review {
+export function reviewer({ features: defaults, data, registry }: Sources = {}) {
+  function check(input: ReviewInput | Source, execute: false): Validation
+  function check(input: ReviewRequest, execute: true, through?: number): Review
+  function check(input: ReviewInput | Source, execute: boolean, through?: number): Validation | Review {
+    let features = defaults
+    let lock: PluginLock | undefined
+    if ('plugins' in input && input.plugins) {
+      const file = read(input.plugins)
+      const rejected = (error: EngineIssue): ReviewFailure => ({
+        ok: false,
+        error,
+        document: 'plugins',
+        locations: file.diagnose(error),
+      })
+      const selection = file.read()
+      if (!selection.ok) return rejected(selection.error)
+      if (!registry)
+        return rejected(
+          issue('review.registry', { phase: 'compile', message: '플러그인 목록이 필요합니다.' }),
+        )
+      const linked = registry.resolve(selection.value)
+      if (!linked.ok) return rejected(linked.error)
+      features = linked.value.features
+      lock = linked.value.lock
+    }
+    const source = 'read' in input ? input : read(input)
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
       error,
@@ -45,6 +77,13 @@ export function reviewer({ features, data }: Sources = {}) {
     const result = source.read()
     if (!result.ok) return failure(result.error)
     const doc = result.value
+    if (lock && !(doc && typeof doc === 'object' && 'compose' in doc))
+      return failure(
+        issue('review.target', {
+          phase: 'validation',
+          message: '선택한 플러그인을 사용하려면 compose가 있는 선언을 열어 주세요.',
+        }),
+      )
     if (
       execute &&
       through !== undefined &&
@@ -71,6 +110,7 @@ export function reviewer({ features, data }: Sources = {}) {
           kind,
           entities: run.ir.entities.length,
           rules: run.graph.rules.length,
+          ...(lock && { plugins: lock }),
           ...(save && {
             save: {
               id: save.id,
@@ -136,8 +176,7 @@ export function reviewer({ features, data }: Sources = {}) {
     }
   }
   return Object.freeze({
-    validate: (request: DeclarationText | Source) =>
-      check('read' in request ? request : read(request), false),
-    preview: (request: ReviewRequest) => check(read(request), true, request.through),
+    validate: (request: ReviewInput | Source) => check(request, false),
+    preview: (request: ReviewRequest) => check(request, true, request.through),
   })
 }

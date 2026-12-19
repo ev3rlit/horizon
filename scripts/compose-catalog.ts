@@ -78,7 +78,7 @@ async function build() {
       return declarationReader(interpret)[/\.json$/i.test(file) ? 'json' : 'yaml'](text)
     } catch (error) {
       const message = error instanceof z.ZodError ? z.prettifyError(error) : (error as Error).message
-      const context = error instanceof EngineFault ? ' ' + JSON.stringify(error.data.context) : ''
+      const context = error instanceof EngineFault ? ' ' + JSON.stringify(error.data) : ''
       throw new Error(file + ' · ' + message + context)
     }
   }

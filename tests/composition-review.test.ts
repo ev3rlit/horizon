@@ -59,3 +59,87 @@ test('Headless tools preserve original locations and plugin causes in a supplied
   assert.deepEqual(inner.source, ['compose', 0, 'options', 'stock'])
   assert.equal(invalid.text.slice(inner.start.offset, inner.end.offset), '-9')
 })
+
+test('Each source review can bind its own exact dependency set without changing the default library', async () => {
+  const { gamePlugins } = await import('../works/plugins')
+  const { readFileSync } = await import('node:fs')
+  const editor = reviewer({ registry: gamePlugins, features })
+  const source = (file: string) => ({
+    name: 'same.yaml',
+    format: 'yaml' as const,
+    text: readFileSync('works/' + file, 'utf8'),
+  })
+  const document = source('orchard.scenario.yaml')
+  const plugins = source('orchard.plugins.yaml')
+  const selected = { ...document, plugins }
+  const result = editor.validate(selected)
+  assert.equal(result.ok, true)
+  if (!result.ok) assert.fail()
+  assert.deepEqual(
+    result.plugins?.packages.map((p) => p.id),
+    ['simulation.forest', 'gameplay.harvest', 'genre.orchard'],
+  )
+  const preview = editor.preview({ ...selected, through: 3 })
+  assert.deepEqual(preview, { ...result, time: 3, outputs: 2, recovered: 0 })
+  assert.deepEqual(preview, reviewSource({ ...selected, through: 3 }))
+  const uninjected = tools.validate(selected)
+  if (uninjected.ok) assert.fail()
+  assert.equal(uninjected.error.code, 'review.registry')
+  assert.equal(uninjected.document, 'plugins')
+  const invalidTarget = editor.validate({ ...request(game(entity('Quay'))), plugins })
+  if (invalidTarget.ok) assert.fail()
+  assert.equal(invalidTarget.error.code, 'review.target')
+  const limited = editor.preview({ ...document, plugins: source('grove.plugins.yaml') })
+  if (limited.ok) assert.fail()
+  assert.equal(limited.error.code, 'schema.invalid')
+  assert.deepEqual(limited.locations[0].source, ['compose', 1, 'use'])
+  assert.equal(limited.document, undefined)
+  const removed = editor.preview(document)
+  if (removed.ok) assert.fail()
+  assert.deepEqual(removed.locations[0].source, ['compose', 0, 'use'])
+  assert.deepEqual(
+    editor.validate(request({ version: 1, compose: [features.use('stash', { stock: 3 })] })),
+    {
+      ok: true,
+      kind: 'features',
+      entities: 1,
+      rules: 0,
+    },
+  )
+})
+test('Selection failures precede the main parser and invalid provider options retain their cause and precise source', () => {
+  const doc = {
+    name: 'grove.yaml',
+    format: 'yaml' as const,
+    text: 'version: 1\ncompose:\n  - use: grove\n    options: {id: Pear, trees: 20, capacity: 2}\n',
+  }
+  const file = {
+    name: 'grove.yaml',
+    format: 'yaml' as const,
+    text: 'kind: plugins\r\nversion: 1\r\nrequires:\r\n  - {id: simulation.missing, version: 1}\r\n',
+  }
+  const missing = reviewSource({ ...doc, text: '{{', plugins: file })
+  if (missing.ok) assert.fail()
+  assert.equal(missing.error.code, 'plugin.missing')
+  assert.equal(missing.document, 'plugins')
+  const [where] = missing.locations
+  assert.equal(
+    file.text.slice(where.start.offset, where.end.offset),
+    '{id: simulation.missing, version: 1}',
+  )
+  const syntax = reviewSource({ ...doc, plugins: { ...file, text: '{' } })
+  if (syntax.ok) assert.fail()
+  assert.equal(syntax.document, 'plugins')
+  const failed = reviewSource({
+    ...doc,
+    plugins: { ...file, text: file.text.replace('missing', 'forest') },
+  })
+  if (failed.ok) assert.fail()
+  assert.equal(failed.document, undefined)
+  assert.equal(failed.error.code, 'feature.expand')
+  assert.equal(failed.error.cause?.code, 'grove.capacity')
+  assert.deepEqual(failed.error.cause?.context, { trees: 20, capacity: 2 })
+  const second = failed.locations[1]
+  assert.equal(doc.text.slice(second.start.offset, second.end.offset), '20')
+  assert.equal(second.parent, 0)
+})

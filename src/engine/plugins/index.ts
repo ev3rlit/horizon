@@ -15,8 +15,18 @@ export * from './schema.js'
 type Request = { root: number; chain: string[]; indices: number[] }
 type Linked = { plugin: Plugin; request: Request }
 const key = (r: Requirement) => r.id + '@' + r.version
+const reasons = {
+  'plugin.missing': '이 플러그인이 등록되어 있지 않습니다.',
+  'plugin.version': '요청한 버전이 등록되어 있지 않습니다.',
+  'plugin.conflict': '같은 플러그인의 두 버전을 함께 선택할 수 없습니다.',
+  'plugin.requested': '이 요청에서 사용 버전을 처음 지정했습니다.',
+  'plugin.cycle': '의존 경로가 다시 같은 플러그인으로 이어집니다.',
+  'plugin.ambiguous': '한 기능을 둘 이상의 플러그인이 제공합니다.',
+  'plugin.provider': '이 요청에서 같은 기능을 먼저 제공했습니다.',
+  'plugin.limit': '한 구성에 플러그인을 256개까지 선택할 수 있습니다.',
+}
 function diagnostic(
-  code: string,
+  code: keyof typeof reasons,
   request: Request,
   context: Record<string, string | number>,
   cause?: EngineIssue,
@@ -26,6 +36,7 @@ function diagnostic(
     phase: 'compile',
     path: ['requires', root],
     context: { ...context, chain, indices },
+    message: [reasons[code], context.use, chain.join(' → ')].filter(Boolean).join(' '),
     ...(cause && { cause }),
   })
 }
@@ -80,12 +91,16 @@ export function registry(...members: Part<Plugin>[]) {
       const previous = selected.get(id)
       if (previous) {
         const pin = previous.plugin.manifest.version
+        if (pin === version && !pending.has(id)) return
         const first = diagnostic('plugin.requested', previous.request, { id, version: pin })
-        if (pin !== version)
-          throw new EngineFault(diagnostic('plugin.conflict', request, { id, version }, first))
-        if (pending.has(id))
-          throw new EngineFault(diagnostic('plugin.cycle', request, { id, version }, first))
-        return
+        throw new EngineFault(
+          diagnostic(
+            pin !== version ? 'plugin.conflict' : 'plugin.cycle',
+            request,
+            { id, version },
+            first,
+          ),
+        )
       }
       const plugin = installed.get(key(requirement))
       if (!plugin)

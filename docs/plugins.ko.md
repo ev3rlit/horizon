@@ -31,6 +31,8 @@ requires:
 
 `npm run data:check`와 `npm run data:build`는 `works`의 선택 파일을 먼저 검사합니다. `orchard.plugins.yaml`은 같은 기본 이름의 `orchard.scenario.yaml`과 `orchard.compose.yaml`에 적용됩니다. 확장자는 JSON, YAML, YML 중 하나이며 중복 지정은 오류입니다. 선택 파일이 없으면 프로젝트의 기본 기능 목록을 사용합니다. 명령행 검사에서는 선택 파일을 `--plugins`로 명시합니다.
 
+[Studio의 선언 검사](algebra.ko.md#studio에서-같은-위치-확인하기)에서도 원문과 선택 파일을 함께 검사합니다. 호스트에서 `reviewer({registry})`를 사용할 때는 검사 요청의 `plugins`에 선택 파일의 원문, 이름과 형식을 담습니다. 선택이 실패하면 `document`가 `plugins`이고 위치 정보는 선택 파일을 가리킵니다. 선택은 그 요청에만 적용됩니다.
+
 ## 호스트에서 조립하기
 
 ```js
@@ -44,6 +46,7 @@ import {
   registry, plugin, provides, reads, writes, emits, needs, plugins,
 } from 'everlight-engine/plugins'
 import { languageTools } from 'everlight-engine/language'
+import { reviewer } from 'everlight-engine/review'
 
 const mill = defineFeature(
   z.strictObject({id: z.string(), flour: z.int().nonnegative()}),
@@ -65,6 +68,11 @@ const editor = languageTools({registry: host, features})
 assert.deepEqual(editor.diagnostics({
   name: 'mill.json', format: 'json', text: JSON.stringify(recipe),
 }), [])
+const preview = reviewer({registry: host}).preview({
+  name: 'mill.json', format:'json', text:JSON.stringify(recipe),
+  plugins: {name:'mill.plugins.json', format:'json', text:JSON.stringify(request)},
+})
+assert.deepEqual(preview.plugins, lock)
 const run = compileGame(expandGame(features, recipe)).create()
 assert.equal(run.send('grind')[0].name, 'ground')
 assert.equal(run.read(ref('Quay', 'flour')), 3)

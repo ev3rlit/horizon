@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio와 검사기에서 플러그인 선택·원인 위치 대조
+
+- `9905597`에 이어 `src/engine/review.ts`가 요청마다 별도 선택 파일을 검사한다. 파일명이 같아도 어느 원문이 문제인지 식별한다. `src/studio/SourceInspector.tsx`에 선택 파일 열기, 두 원문 동시 드롭, 탭 이동과 연결 해제를 추가했다. 기본 월드와 원본 파일은 보존한다. `works/plugins.ts`의 초기 나무 수 초과를 `grove.capacity` 거부 데이터로 표현했다. `docs/{plugins,algebra}.ko.md`에서 사용과 재검사 방법을 설명한다.
+- `artifacts/engine/review-plugin-before.log`에서 선택 없이 해석해 실패한 두 사례를 고정했다. `npm run check`, `npm run build:core`, `npm run test:composition` 235건, `npm run worlds:check` 11개, `npm run test:language` 13건, 별도 `node --import tsx --test tests/game-data/authoring.test.ts tests/composition-{inspect,review,plugins}.test.ts` 18건 통과. `npm run test:studio:source`로 3초에 출력 2개와 버전 3개, 연결을 끊은 뒤 호출 거부, 다른 탭의 5행 선택과 10행의 20 선택을 검사했다. 오류 1건과 원인 1건을 구분하여 센다. 390px에서 65px 넘치던 현상은 그리드의 최소 너비를 수정한 뒤 390·686·830px에서 사라졌다.
+- WebGPU, WebGL, `npm run package` 후 ASAR에서 각각 검사 워커 15개 생성 뒤 잔여 0개, CLI와 진단 범위 일치. 세 결과 파일도 동일하다. `npm run test:consumer`로 외부 설치본에서 새 `reviewer` 예제까지 통과했다(`studio-plugin-consumer.log`). `npm run test:composition:studio`, `npm run test:frame-pipeline`, ASAR `npm run test:player` 11개 통과. `artifacts/engine/studio-plugin-{narrow,fit,gl,packaged}.log`와 `studio-plugin-fit/{result.json,rejected.png,narrow.png}` 참조.
+- 다음은 공통 계산기가 상수로만 구성된 분모를 식별하도록 개선한다. IR·단락 평가·동적 실패의 복구 시점과 원본 경로를 지키고, 직접 작성한 표현식과 여러 형식의 선언을 대조한다. 변경 전 `npm run bench:composition`과 빌드는 `artifacts/engine/constant-before-bench.log`와 `pre-constant`에 보관했다.
+
 ## 2026-12-20 KST · 플러그인 계약, 선택 파일과 버전 해석
 
 - `src/engine/plugins`에서 등록한 구현의 입력·출력, 읽기·쓰기, 출력 이벤트와 명시적 오류를 검사한다. `resolve`는 버전을 고정하고 누락·충돌·순환을 확장 전에 원본 요청 및 의존 경로로 보고한다. 빈 동적 시스템과 복구 분기에 숨긴 접근도 거부한다. `works/plugins.ts`의 성장과 수확을 엔진 바깥에서 조립했다. 신뢰한 호스트 함수를 등록하며 코드 격리와 온라인 설치·배포는 범위 밖이다. `docs/plugins.ko.md`에 계약과 설치본 사용법을 적었다.

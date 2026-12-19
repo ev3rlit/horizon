@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownToLine,
+  Blocks,
   Braces,
   CheckCircle2,
   CircleAlert,
@@ -32,14 +33,30 @@ const labels = {
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
-type Draft = Omit<ReviewRequest, 'through'>
+type Draft = Omit<ReviewRequest, 'through' | 'plugins'>
+type Tab = 'main' | 'plugins'
+const isSelection = (item: File) => /\.plugins\.(json|ya?ml)$/i.test(item.name)
+async function draft(input: File): Promise<Draft> {
+  if (input.size > limit) throw Error('파일 하나의 크기는 4 MiB 이하여야 합니다.')
+  if (!/\.(json|ya?ml)$/i.test(input.name)) throw Error('JSON 또는 YAML 파일을 선택하세요.')
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+      await input.arrayBuffer(),
+    )
+    return { text, name: input.name, format: /\.json$/i.test(input.name) ? 'json' : 'yaml' }
+  } catch {
+    throw Error('UTF-8 원문을 읽지 못했습니다.')
+  }
+}
 type State = 'idle' | 'busy' | 'stopped' | Review | { message: string }
 function status(state: State) {
   if (state === 'idle') return '검사 대기'
   if (state === 'busy') return '검사 중'
   if (state === 'stopped') return '검사 중지됨'
   if ('message' in state) return '검사 중단'
-  return state.ok ? '검사 통과' : '문제 ' + state.locations.length + '건'
+  if (state.ok) return '검사 통과'
+  const causes = state.locations.filter((item) => item.parent !== undefined).length
+  return '문제 ' + (state.locations.length - causes) + '건' + (causes ? ' · 원인 ' + causes + '건' : '')
 }
 function pathOf(path: Diagnostic['source']) {
   return (
@@ -52,14 +69,19 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const panel = useRef<HTMLDialogElement>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
+  const pluginFile = useRef<HTMLInputElement>(null)
+  const focus = useRef<Diagnostic | null>(null)
   const clock = useRef<HTMLInputElement>(null)
   const active = useRef<AbortController | null>(null)
   const revision = useRef(0)
-  const [doc, edit] = useState<Draft>(() => ({
+  const [tab, show] = useState<Tab>('main')
+  const [plugins, choose] = useState<Draft>()
+  const [main, edit] = useState<Draft>(() => ({
     name: world.name + '.json',
     text: JSON.stringify(world, null, 2),
     format: 'json',
   }))
+  const doc = tab === 'plugins' && plugins ? plugins : main
   const [state, set] = useState<State>('idle')
   const [selected, select] = useState<number>()
   const [scroll, move] = useState(0)
@@ -77,7 +99,13 @@ export default function SourceInspector({ world, close }: { world: World; close:
       dialog.close()
     }
   }, [])
+  useLayoutEffect(() => {
+    if (!focus.current) return
+    reveal(focus.current)
+    focus.current = null
+  }, [tab])
   function reset(next: State = 'idle') {
+    focus.current = null
     revision.current++
     active.current?.abort()
     active.current = null
@@ -86,37 +114,45 @@ export default function SourceInspector({ world, close }: { world: World; close:
   }
   function change(next: Draft) {
     reset()
-    edit(next)
+    if (tab === 'plugins') choose(next)
+    else edit(next)
   }
-  async function open(input?: File) {
-    if (!input) return
+  function view(next: Tab) {
+    if (tab === next) return
+    select(undefined)
+    show(next)
+    move(0)
+  }
+  async function open(input?: File, selection?: File) {
+    if (!input && !selection) return
     reset()
     const request = revision.current
-    if (input.size > limit) return set({ message: '파일 크기는 4 MiB 이하여야 합니다.' })
-    if (!/\.(json|ya?ml)$/i.test(input.name))
-      return set({ message: 'JSON 또는 YAML 파일을 선택하세요.' })
     try {
-      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
-        await input.arrayBuffer(),
-      )
+      const [declaration, choice] = await Promise.all([
+        input && draft(input),
+        selection && draft(selection),
+      ])
       if (request !== revision.current) return
-      edit({ text, name: input.name, format: /\.json$/i.test(input.name) ? 'json' : 'yaml' })
+      if (declaration) edit(declaration)
+      if (choice) choose(choice)
+      show(declaration ? 'main' : 'plugins')
       if (editor.current) {
         editor.current.scrollTop = 0
         editor.current.scrollLeft = 0
       }
       move(0)
-    } catch {
-      if (request === revision.current) set({ message: 'UTF-8 원문을 읽지 못했습니다.' })
+    } catch (error) {
+      if (request === revision.current) set({ message: (error as Error).message })
     }
   }
   async function run() {
-    if (!doc.text.trim() || !clock.current?.reportValidity()) return
+    if (!main.text.trim() || !clock.current?.reportValidity()) return
     reset('busy')
-    if (new Blob([doc.text]).size > limit) return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
+    if ([main, plugins].some((entry) => entry && new Blob([entry.text]).size > limit))
+      return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
     const current = (active.current = new AbortController())
     const checked = await review(
-      { ...doc, through: through === '' ? undefined : Number(through) },
+      { ...main, plugins, through: through === '' ? undefined : Number(through) },
       current.signal,
     )
     if (active.current !== current || current.signal.aborted) return
@@ -133,6 +169,15 @@ export default function SourceInspector({ world, close }: { world: World; close:
     )
   }
   function go(item: Diagnostic, index: number) {
+    const target = result && !result.ok && result.document === 'plugins' ? 'plugins' : 'main'
+    if (tab === target) reveal(item)
+    else {
+      focus.current = item
+      show(target)
+    }
+    select(index)
+  }
+  function reveal(item: Diagnostic) {
     const input = editor.current!
     // Textareas normalize CRLF, source positions retain the original file.
     const offset = (n: number) => doc.text.slice(0, n).replace(/\r\n/g, '\n').length
@@ -141,7 +186,6 @@ export default function SourceInspector({ world, close }: { world: World; close:
     input.scrollTop = Math.max(0, (item.start.line - 1) * leading - input.clientHeight * 0.32)
     input.scrollLeft = Math.max(0, (item.start.column - 1) * 8 - input.clientWidth * 0.25)
     move(input.scrollTop)
-    select(index)
   }
   function save() {
     const name = doc.name.replace(/\.(json|ya?ml)$/i, '') + '.' + doc.format
@@ -173,36 +217,98 @@ export default function SourceInspector({ world, close }: { world: World; close:
       onDrop={(e) => {
         e.preventDefault()
         e.stopPropagation()
-        void open(e.dataTransfer.files[0])
+        const files = Array.from(e.dataTransfer.files)
+        const choices = files.filter(isSelection)
+        const declarations = files.filter((item) => !isSelection(item))
+        if (choices.length > 1 || declarations.length > 1)
+          return reset({ message: '게임 선언 하나와 .plugins 선택 파일 하나를 함께 놓을 수 있습니다.' })
+        void open(declarations[0], choices[0])
       }}
     >
-      <div className="source-top">
-        <FileCode2 />
-        <h2 id="source-title">선언 검사</h2>
-        <span className="source-file" title={doc.name}>
-          {doc.name}
-        </span>
-        <button onClick={() => file.current?.click()}>
-          <FileUp />
-          파일 열기
-        </button>
-        <input
-          type="file"
-          hidden
-          ref={file}
-          accept=".json,.yaml,.yml"
-          onChange={(e) => {
-            void open(e.currentTarget.files?.[0])
-            e.currentTarget.value = ''
-          }}
-        />
-        <button onClick={save} disabled={!doc.text}>
-          <ArrowDownToLine />
-          사본 저장
-        </button>
-        <button className="icon" aria-label="검사 닫기" onClick={close}>
-          <X />
-        </button>
+      <div>
+        <div className="source-top">
+          <FileCode2 />
+          <h2 id="source-title">선언 검사</h2>
+          <span className="source-file" title={doc.name}>
+            {doc.name}
+          </span>
+          <button onClick={() => file.current?.click()}>
+            <FileUp />
+            파일 열기
+          </button>
+          <input
+            type="file"
+            hidden
+            ref={file}
+            aria-label="검사할 선언 파일"
+            accept=".json,.yaml,.yml"
+            onChange={(e) => {
+              void open(e.currentTarget.files?.[0])
+              e.currentTarget.value = ''
+            }}
+          />
+          <button
+            className="source-add"
+            onClick={() => pluginFile.current?.click()}
+            title={plugins ? '플러그인 선택 파일 바꾸기' : '플러그인 선택 파일 열기'}
+            aria-label={plugins ? '플러그인 바꾸기' : '플러그인 연결'}
+          >
+            <Blocks />
+            <span>{plugins ? '플러그인 바꾸기' : '플러그인 연결'}</span>
+          </button>
+          <input
+            type="file"
+            hidden
+            ref={pluginFile}
+            aria-label="플러그인 선택 파일"
+            accept=".json,.yaml,.yml"
+            onChange={(e) => {
+              void open(undefined, e.currentTarget.files?.[0])
+              e.currentTarget.value = ''
+            }}
+          />
+          <button onClick={save} disabled={!doc.text}>
+            <ArrowDownToLine />
+            사본 저장
+          </button>
+          <button className="icon" aria-label="검사 닫기" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {plugins && (
+          <div className="source-tabs" role="group" aria-label="연결된 원문">
+            <button
+              aria-label="게임 원문"
+              aria-pressed={tab === 'main'}
+              title={main.name}
+              onClick={() => view('main')}
+            >
+              <FileCode2 />
+              <span>{main.name}</span>
+            </button>
+            <button
+              aria-label="플러그인 원문"
+              aria-pressed={tab === 'plugins'}
+              title={plugins.name}
+              onClick={() => view('plugins')}
+            >
+              <Blocks />
+              <span>{plugins.name}</span>
+            </button>
+            <button
+              className="icon"
+              aria-label="플러그인 연결 해제"
+              title="플러그인 연결 해제"
+              onClick={() => {
+                reset()
+                view('main')
+                choose(undefined)
+              }}
+            >
+              <X />
+            </button>
+          </div>
+        )}
       </div>
       <div className="source-body">
         <div className="source-doc">
@@ -245,7 +351,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
               <button
                 className="source-run"
                 onClick={() => void run()}
-                disabled={!doc.text.trim()}
+                disabled={!main.text.trim()}
                 title="Ctrl / ⌘ + Enter"
               >
                 <Play />
@@ -274,6 +380,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
               </div>
             </div>
             <textarea
+              key={tab}
               ref={editor}
               value={doc.text}
               onChange={(e) => change({ ...doc, text: e.target.value })}
@@ -328,6 +435,18 @@ export default function SourceInspector({ world, close }: { world: World; close:
               <dd>{result.outputs}</dd>
               <dt>복구한 오류</dt>
               <dd>{result.recovered}</dd>
+              {result.plugins && (
+                <>
+                  <dt className="source-packages">연결한 플러그인</dt>
+                  <dd className="source-packages">
+                    {result.plugins.packages.map((item) => (
+                      <span data-plugin key={item.id}>
+                        {item.id}@{item.version}
+                      </span>
+                    ))}
+                  </dd>
+                </>
+              )}
             </dl>
           )}
           {result && !result.ok && (
@@ -349,6 +468,11 @@ export default function SourceInspector({ world, close }: { world: World; close:
                     <span className="spacer" />
                     {entry.start.line}행 {entry.start.column}열
                   </span>
+                  {plugins && (
+                    <span className="source-origin">
+                      {result.document === 'plugins' ? plugins.name : main.name}
+                    </span>
+                  )}
                   <b>{entry.code}</b>
                   {entry.message && <span>{entry.message}</span>}
                   <code>{pathOf(entry.origin ?? entry.source)}</code>

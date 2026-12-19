@@ -5,6 +5,10 @@ import {
   atomic,
   component,
   defineFeature,
+  defineFeatureResult,
+  ok,
+  err,
+  issue,
   emit,
   ensure,
   entity,
@@ -25,30 +29,46 @@ import { emits, needs, plugin, provides, raises, reads, registry, writes } from 
 // One simulated growing season per second. Seedlings replace the previous
 // generation. Only mature trees produce new fruit and seedlings.
 const fields = ['trees', 'seedlings', 'fruit']
-const grove = defineFeature(
+const grove = defineFeatureResult(
   z
     .strictObject({
       id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/),
       trees: z.int().min(1).max(10000),
       capacity: z.int().min(1).max(10000).default(10000),
     })
-    .refine((x) => x.trees <= x.capacity, { path: ['trees'], message: 'Initial trees exceed capacity.' })
     .describe('Grow a grove from mature trees and seedlings once per season.'),
   ({ id, trees, capacity }) =>
-    entity(
-      id,
-      component('trees', trees),
-      component('seedlings', 0),
-      component('fruit', 0),
-      when(
-        every(seconds(1)),
-        parallel(
-          set('trees', minimum(capacity, add(ref('trees'), ref('seedlings')))),
-          set('seedlings', ref('trees')),
-          increment('fruit', ref('trees')),
+    trees > capacity
+      ? err(
+          issue('grove.capacity', {
+            kind: 'rejection',
+            phase: 'compile',
+            path: ['trees'],
+            context: { trees, capacity },
+            message:
+              '처음 심을 나무를 ' +
+              trees +
+              '그루로 지정했습니다. 이곳에는 최대 ' +
+              capacity +
+              '그루까지 심을 수 있습니다.',
+          }),
+        )
+      : ok(
+          entity(
+            id,
+            component('trees', trees),
+            component('seedlings', 0),
+            component('fruit', 0),
+            when(
+              every(seconds(1)),
+              parallel(
+                set('trees', minimum(capacity, add(ref('trees'), ref('seedlings')))),
+                set('seedlings', ref('trees')),
+                increment('fruit', ref('trees')),
+              ),
+            ),
+          ),
         ),
-      ),
-    ),
 )
 const harvest = defineFeature(z.strictObject({}).describe('Pick a fruit from each selected plot.'), () =>
   system(
@@ -64,7 +84,7 @@ const harvest = defineFeature(z.strictObject({}).describe('Pick a fruit from eac
 export const forest = plugin(
   'simulation.forest',
   1,
-  provides('grove', grove, reads(...fields), writes(...fields)),
+  provides('grove', grove, reads(...fields), writes(...fields), raises('grove.capacity')),
 )
 export const picking = plugin(
   'gameplay.harvest',

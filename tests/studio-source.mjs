@@ -76,6 +76,32 @@ const samples = [
   ['storage.yaml', stringify(shared), '--peer=Ada'],
   ['route.yaml', duplicate],
 ]
+const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
+const tooMany = orchard.replace('trees: 2,', 'trees: 20,')
+const selection = await readFile('works/orchard.plugins.yaml', 'utf8')
+const missing = selection.replace('genre.orchard', 'genre.unknown').replaceAll('\n', '\r\n')
+async function inspectPlugins(plugins, source, expected) {
+  const scenario = join(output, 'orchard.scenario.yaml')
+  const path = join(output, 'orchard.plugins.yaml')
+  await writeFile(scenario, source)
+  await writeFile(path, plugins)
+  const run = spawnSync(
+    process.execPath,
+    ['--import', 'tsx', 'scripts/inspect-game.ts', scenario, '--plugins=' + path, '--at=3s'],
+    { encoding: 'utf8' },
+  )
+  assert.equal(run.status, expected, run.stderr)
+  return JSON.parse(run.stdout)
+}
+const unlinked = await inspectPlugins(missing, orchard, 1)
+const failed = await inspectPlugins(selection, tooMany, 1)
+const linked = await inspectPlugins(selection, orchard, 0)
+assert.equal(unlinked.error.code, 'plugin.missing')
+assert.equal(failed.error.cause?.code, 'grove.capacity')
+assert.deepEqual(
+  linked.outputs.map((o) => o.time),
+  [1.5, 2.5],
+)
 const references = []
 for (const [name, text, ...args] of samples) {
   const file = join(output, name)
@@ -157,7 +183,8 @@ async function check(page, app) {
   await start.click()
   await report.filter({ hasText: '검사 통과' }).waitFor()
   await time.fill('')
-  await panel.locator('input[type=file]').setInputFiles(join(output, 'camp.json'))
+  const mainFile = panel.getByLabel('검사할 선언 파일')
+  await mainFile.setInputFiles(join(output, 'camp.json'))
   await page.waitForFunction(
     (text) => document.querySelector('dialog textarea')?.value === text,
     savedText,
@@ -181,7 +208,7 @@ async function check(page, app) {
   await time.fill('1')
   const selected = []
   for (const [i, [name]] of samples.entries()) {
-    await panel.locator('input[type=file]').setInputFiles(join(output, name))
+    await mainFile.setInputFiles(join(output, name))
     await page.waitForFunction(
       (text) => document.querySelector('dialog textarea')?.value === text,
       samples[i][1],
@@ -251,6 +278,94 @@ async function check(page, app) {
   await start.click()
   await report.filter({ hasText: '문제' }).waitFor()
   assert.equal(await select(0), 'speed')
+  const show = async (expected) =>
+    page.waitForFunction(
+      (text) => document.querySelector('dialog textarea')?.value === text,
+      expected.replaceAll('\r\n', '\n'),
+    )
+  const assertSource = async (result, text) => {
+    await report.filter({ hasText: '문제' }).waitFor()
+    const ranges = []
+    for (const [index, entry] of result.locations.entries()) {
+      const range = await select(index)
+      assert.equal(range, text.slice(entry.start.offset, entry.end.offset).replaceAll('\r\n', '\n'))
+      const row = panel.locator('[data-diagnostic]').nth(index)
+      assert.ok((await row.innerText()).includes(entry.code))
+      assert.ok((await row.innerText()).includes(entry.start.line + '행 ' + entry.start.column + '열'))
+      ranges.push(range)
+    }
+    return ranges
+  }
+  const mainTab = panel.getByRole('button', { name: '게임 원문' })
+  const selectionTab = panel.getByRole('button', { name: '플러그인 원문' })
+  await mainFile.setInputFiles(join(output, 'orchard.scenario.yaml'))
+  await show(orchard)
+  await time.fill('3')
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    button('플러그인 연결').click(),
+  ])
+  await chooser.setFiles({
+    name: 'orchard.plugins.yaml',
+    mimeType: 'text/yaml',
+    buffer: Buffer.from(missing),
+  })
+  await show(missing)
+  await mainTab.click()
+  await show(orchard)
+  await start.click()
+  const missingRanges = await assertSource(unlinked, missing)
+  assert.match(await panel.locator('.source-report').innerText(), /genre\.unknown@1/)
+  await show(missing)
+  assert.equal(await selectionTab.getAttribute('aria-pressed'), 'true')
+  await page.screenshot({ path: join(output, 'missing.png') })
+  await editor.fill(selection)
+  await mainTab.click()
+  await editor.fill(tooMany)
+  await selectionTab.click()
+  await start.click()
+  const rejected = await assertSource(failed, tooMany)
+  assert.equal(rejected[1], '20')
+  assert.equal(await report.innerText(), '문제 1건 · 원인 1건')
+  assert.match(await panel.locator('.source-report').innerText(), /최대 15그루/)
+  await show(tooMany)
+  assert.equal(await mainTab.getAttribute('aria-pressed'), 'true')
+  await page.screenshot({ path: join(output, 'rejected.png') })
+  await editor.fill(orchard)
+  await start.click()
+  await report.filter({ hasText: '검사 통과' }).waitFor()
+  const packages = await panel.locator('[data-plugin]').allTextContents()
+  assert.deepEqual(packages, ['simulation.forest@1', 'gameplay.harvest@1', 'genre.orchard@1'])
+  assert.match(await panel.innerText(), /출력\s*2/)
+  await page.screenshot({ path: join(output, 'orchard.png') })
+  if (!app) {
+    const previous = page.viewportSize()
+    for (const width of [830, 686, 390]) {
+      await page.setViewportSize({ width, height: 760 })
+      const overflow = await panel.evaluate((el) =>
+        [
+          el,
+          ...el.querySelectorAll(
+            '.source-controls,.source-tabs,.source-top,.source-report dl,.source-body',
+          ),
+        ]
+          .map((row) => [row.className, row.scrollWidth - row.clientWidth])
+          .filter(([, extra]) => extra > 1),
+      )
+      if (width === 390 || overflow.length) await page.screenshot({ path: join(output, 'narrow.png') })
+      assert.deepEqual(overflow, [], 'Viewport ' + width + ': ' + JSON.stringify(overflow))
+    }
+    await page.setViewportSize(previous)
+  }
+  await selectionTab.click()
+  await button('플러그인 연결 해제').click()
+  await show(orchard)
+  assert.equal(await panel.locator('[data-plugin]').count(), 0)
+  await start.click()
+  await report.filter({ hasText: '문제' }).waitFor()
+  assert.equal(await select(0), 'grove')
+  assert.equal(await selectionTab.count(), 0)
+  const plugins = { missingRanges, rejected, packages }
   await editor.fill(fixed)
   await page.evaluate(() => {
     const find = (text) =>
@@ -273,7 +388,11 @@ async function check(page, app) {
   assert.deepEqual(errors, [])
   await writeFile(
     join(output, 'result.json'),
-    JSON.stringify({ current, preview, selected, started, workers: workers.size, errors }, null, 2),
+    JSON.stringify(
+      { current, preview, selected, plugins, started, workers: workers.size, errors },
+      null,
+      2,
+    ),
   )
   console.log(
     'PASS Studio source selection and CLI parity',

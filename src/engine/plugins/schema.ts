@@ -46,6 +46,7 @@ export const pluginLockSchema = z.strictObject({
   version: z.literal(1),
   packages: z.array(requirement).min(1).max(256),
 })
+export type PluginLock = z.infer<typeof pluginLockSchema>
 type Permission = { kind: 'reads' | 'writes' | 'emits' | 'raises'; names: string[] }
 export const reads = (...names: string[]): Permission => ({ kind: 'reads', names })
 export const writes = (...names: string[]): Permission => ({ kind: 'writes', names })
