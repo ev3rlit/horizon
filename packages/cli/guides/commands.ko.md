@@ -180,6 +180,23 @@ everlight inspect entity Scout --session morning
 
 `validate persistence`는 호스트에 등록한 변환만 허용한다. 기본 CLI는 외부 변환 코드를 로드하지 않는다. `validate save`는 체크포인트 내부 참조를 복원해 확인한다. 특정 게임의 최신 버전으로 바꾸는 단계는 포함하지 않는다. 저장 시점보다 앞선 시각을 지정하면 `runtime.time`이 발생한다. 예를 들어 손상된 저장 파일의 `error.path`가 `["cursor"]`이면 `locations[].source`에서 실제 파일 경로 `["snapshot","cursor"]`를 찾는다. 바깥쪽의 저장 번호 오류는 `["revision"]`에 표시된다.
 
+### 자동 저장 시점 확인하기
+
+```sh
+triggers=examples/expedition.autosave.yaml
+times='["5s","5.25s","5.5s","6s","6s","7s"]'
+everlight simulate persistence dusk -f "$triggers" --session summit --steps "$times" --json
+everlight simulate persistence dusk -f "$triggers" --session summit --steps "$times" --pass-through |
+  everlight inspect save --stdin
+everlight simulate persistence dusk -f "$triggers" --session summit --at 7s
+```
+
+엔진이 `saveOnChange`를 세션 사본에 연결한다. 시각마다 변경을 처리한 뒤 메모리 저장이 끝나기를 기다린다. 원본 세션과 프로젝트 슬롯은 바뀌지 않는다.
+
+- 위의 시각 목록에서 보온 효과가 만료된 5.5초와 체온이 떨어진 6초에 저장한다. 번호는 0, 0, 1, 2, 2, 2다. 마지막 저장 시각 `savedAt`은 6초, 실행 종료 시각 `state.time`은 7초다.
+- 7초까지 한 번에 진행하면 엔진이 한 묶음의 변경을 7초에 한 번 저장한다. `--at` 또는 최대 256개 시각이 담긴 `--steps` 중 하나를 사용한다.
+- 저장이 없으면 번호는 0이고 `savedAt`은 `null`이다. `--pass-through`는 마지막으로 저장된 선언만 전달하며 저장이 없으면 `save.missing`으로 실패한다. 실제 슬롯은 다음 명령으로 별도 저장한다.
+
 ### 저장 슬롯 갱신하기
 
 ```sh

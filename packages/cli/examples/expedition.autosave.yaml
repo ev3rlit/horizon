@@ -1,0 +1,9 @@
+kind: persistence
+version: 1
+id: northern.expedition
+gameVersion: 1
+policies:
+  - kind: saveOnChange
+    refs:
+      - {kind: ref, entity: Scout, component: insulation}
+      - {kind: ref, entity: Scout, component: heat}

@@ -362,6 +362,24 @@ try {
     5.5,
   )
   const first = cli(['create', 'session', 'summit', ...params.slice(0, -1), '5s']).value
+  const auto = [
+    'simulate',
+    'persistence',
+    'dusk',
+    '-f',
+    examples + 'expedition.autosave.yaml',
+    '--session',
+    'summit',
+    '--steps',
+    '["5s","5.5s","6s","7s"]',
+  ]
+  const autoReport = cli(auto).value
+  assert.deepEqual(
+    autoReport.steps.map(({ revision }) => revision),
+    [0, 1, 2, 2],
+  )
+  assert.equal(autoReport.savedAt, 6)
+  assert.equal(cli([...auto, '--pass-through']).snapshot.tick, 6000000)
   const savePolicy = examples + 'expedition.persistence.yaml'
   const portable = cli([
     'create',

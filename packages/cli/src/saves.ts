@@ -9,6 +9,7 @@ import {
   type Save,
   type SaveStore,
 } from './core.js'
+import { simulateAutosaves } from './autosave.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { checkOperands, readSource, source, type Diagnose, type Source } from './input.js'
@@ -24,9 +25,11 @@ export async function policyFrom(env: Environment, args: Source, store: SaveStor
 
 const policies: Resource = {
   kind: 'persistence',
-  summary: 'Game versions and named migration policies',
+  identifier: saveSchema.shape.slot,
+  summary: 'Game versions, change subscriptions and named migration policies',
   schemas: { persistence: persistenceSchema },
   operations: [
+    simulateAutosaves,
     operation({
       ...readFile,
       verb: 'validate',

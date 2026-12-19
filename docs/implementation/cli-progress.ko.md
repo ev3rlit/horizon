@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H16 · 변경 시 자동 저장 정책 시뮬레이션
+
+- `packages/cli/src/{autosave,saves}.ts`, `examples/expedition.autosave.yaml`, 명령 가이드와 `tests/{autosave.test.ts,consumer.mjs}`. `simulate persistence dusk --session summit`은 검증된 세션 사본에 공개 `watch`를 연결한다. 시각별로 `flush`하고 마지막에 `close`한 뒤 실행기를 폐기한다. 정책 안의 참조 오류는 그 문서의 범위를 가리킨다. 관측 시각은 하나 또는 256개 이하의 목록으로 지정한다.
+- 처음 실패한 신규 검사 3건에서 직접 코어와 CLI의 번호·상태·파일을 대조했다. 5초에서 시작해 5.5초 보온 효과 만료, 6초 열 감소에 각각 저장했다. 7초까지 저장된 번호는 0, 0, 1, 2, 2, 2이고 저장본은 6초다. 한 번에 7초로 진행하면 마지막 시점에 한 번 저장한다. 미저장이나 일부 확정 후 실패 시 파이프로 성공 선언을 넘기지 않는다. A의 타입 검사와 141건, `npm --prefix packages/cli run test:consumer` 20블록 통과. `artifacts/cli/{phase-h16-before.log,phase-h16-focus.log,phase-h16.log,consumer.json}`.
+- 이 명령의 저장소는 메모리다. 상주 실행이나 다른 프로세스의 세션 감시는 시작하지 않는다. 다음은 `watch entity`다. 전체 이벤트와 순번·취소 계약을 공유하며 지정한 엔티티의 값과 확정된 구조 변경만 전달해야 한다.
+
 ## 2026-12-20 KST · H15 · 정적 원문 검사와 독립 실행 미리보기
 
 - `packages/cli/{build.mjs,src/{review,core,index,input}.ts,tests/{review.test.ts,completion.test.ts,consumer.mjs}}`, README와 명령 가이드. `validate source`와 `preview source`는 공개 `everlight-engine/review`에 파싱 전 원문을 준다. 명시한 카탈로그와 작품 라이브러리를 주입한다. 종류 판별과 연결, 요약, 실패 위치는 엔진에 맡긴다. 검증 후 입력 전달은 성공할 때만 한다. 실행 미리보기에는 실행과 미리보기 권한이 필요하다.
