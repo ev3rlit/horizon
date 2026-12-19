@@ -14,9 +14,9 @@ const permissions: readonly Permission[] = [
   'edit',
   'control',
 ]
-function checkSize(bytes: number) {
-  if (bytes > size)
-    reject('input.limit', ['arguments', 'file'], '입력은 4 MiB 이내여야 합니다.', { limit: size })
+function checkSize(bytes: number, limit = size) {
+  if (bytes > limit)
+    reject('input.limit', ['arguments', 'file'], '입력 크기가 한도를 초과했습니다.', { limit })
 }
 function within(root: string, file: string) {
   const path = relative(root, file)
@@ -27,7 +27,7 @@ const revision = (value: string) => 'sha256:' + createHash('sha256').update(valu
 function hasCode(error: unknown, code: string) {
   return error instanceof Error && 'code' in error && error.code === code
 }
-async function readFile(base: string, file: string, signal?: AbortSignal) {
+async function readBytes(base: string, file: string, limit: number, signal?: AbortSignal) {
   const path = resolve(base, file)
   within(base, path)
   const resolved = await realpath(path)
@@ -36,13 +36,18 @@ async function readFile(base: string, file: string, signal?: AbortSignal) {
   try {
     const stat = await handle.stat()
     if (!stat.isFile()) reject('input.file', ['arguments', 'file'], '일반 파일을 지정하세요.', { file })
-    checkSize(stat.size)
+    checkSize(stat.size, limit)
     const data = await handle.readFile({ signal })
-    checkSize(data.length)
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+    checkSize(data.length, limit)
+    return data
   } finally {
     await handle.close()
   }
+}
+
+async function readFile(base: string, file: string, signal?: AbortSignal) {
+  const data = await readBytes(base, file, size, signal)
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
 }
 
 /** Serialize cooperating CLI writers. Read again under the lock immediately before publication.
@@ -179,6 +184,7 @@ export function localEnvironment(
         reject('context.project', ['context', 'project'], '프로젝트 디렉터리를 지정하세요.', { project })
     },
     read: (file) => readFile(base, file, options.signal),
+    readBinary: (file) => readBytes(base, file, 16 * 1024 * 1024, options.signal),
     documents: {
       revision,
       async commit(file, expected, next) {

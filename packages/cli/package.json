@@ -39,6 +39,7 @@
     "check": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:consumer": "node build.mjs && node tests/consumer.mjs",
+    "test:worlds": "node tests/worlds.mjs",
     "test:studio": "node --import tsx tests/studio-parity.mjs"
   }
 }

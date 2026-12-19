@@ -3,6 +3,8 @@ import { serializeWorld, worldSchema, type World } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { document, documents, edit, encode, expectRevision } from './documents.js'
 import { decode, readDocument, source } from './input.js'
+import { runWorld, buildProject } from './headless.js'
+import { testWorld } from './world-test.js'
 import { entityId } from './program.js'
 import { identifier, name, reject, text, type Environment } from './protocol.js'
 import { additions, assemble, parts, projectSchema, template, type Project } from './recipes.js'
@@ -32,6 +34,7 @@ export function compileProject(input: unknown) {
   const world = assemble(project.base, project.parts, project.id)
   return { project, world, summary: describe(project, world) }
 }
+const projectWorld = (input: unknown) => compileProject(input).world
 const report = summary.extend({
   file: text,
   baseRevision: identifier.nullable(),
@@ -68,6 +71,9 @@ export const project: Resource = {
   summary: 'An ordered set of world and game declarations with portable inputs',
   schemas: { project: projectSchema },
   operations: [
+    buildProject(projectWorld),
+    runWorld(projectWorld, true),
+    testWorld(projectWorld),
     operation({
       ...edit,
       revision: false,

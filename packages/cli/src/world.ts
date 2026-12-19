@@ -22,6 +22,8 @@ import { document, documents, edit, encode, expectRevision, preview } from './do
 import { decode, readAuxiliary, readDocument, source } from './input.js'
 import { elapsed, observe, play } from './program.js'
 import { identifier, parse, reject, text } from './protocol.js'
+import { runWorld } from './headless.js'
+import { testWorld } from './world-test.js'
 import { worldRecipes } from './recipes.js'
 import { operation, type Resource, type Call } from './registry.js'
 
@@ -255,6 +257,8 @@ const world: Resource = {
   summary: 'A headless Everlight world',
   operations: [
     ...worldRecipes,
+    runWorld(defineWorld),
+    testWorld(defineWorld),
     operation({
       ...readFile,
       verb: 'validate',

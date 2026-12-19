@@ -78,5 +78,9 @@ export {
   geometryKeys,
   changedParts,
   generateParts,
+  compile,
+  type Geometry,
 } from '../../../src/engine/compile.js'
-export { evaluate } from '../../../src/engine/time.js'
+export { evaluate, type Frame } from '../../../src/engine/time.js'
+export { Runtime } from '../../../src/engine/runtime.js'
+export { decodeElevation } from '../../../src/engine/elevation.js'

@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · F3 · 빌드한 월드의 헤드리스 실행과 재생 대조
+
+- `packages/cli/src/{core,headless,world-test,node,project,protocol,world}.ts`, `tests/{headless.test.ts,consumer.mjs,worlds.mjs}`, `package.json`, `build.mjs`. `build project`는 컴파일한 지형을 검사하고 독립 월드 문서를 저장한다. 새 파일 전용이 기본이며 기존 월드를 갱신할 때는 **출력 파일**의 기준 버전이 필요하다. 표고 파일은 월드 밖에서 참조하므로 배포 시 별도로 제공한다. `run project|world`는 Runtime에서 그린 프레임, 지형 수치, 재생 기록과 실제 출력 구독을 반환한다. 기본 시각은 카메라 끝이다. 화면 픽셀·장치 검사는 포함하지 않는다.
+- `test project|world`는 두 번의 독립 재생에서 오류 및 차이를 검사한다. `--against`에 목표를 통과하는 intent를 주면 그 시나리오와 대상 게임의 프레임을 엔진으로 대조한다. `solve intent --pass-through` → `create project summit --with -` → `build project -f summit.project.json --output peak.json` → `run world -f peak.json --at 8s`을 소스와 임시 설치본에서 확인했다. 18,432개 지형 삼각형, 9개 재생 프레임, 열 40과 cold 1회다. 빌드본의 열을 수정하면 `replay.diverged`와 첫 경로가 나왔다.
+- A의 전용 타입 검사와 62건 통과. `artifacts/cli/phase-f3-red.log`, `phase-f3.log`, `consumer.json` 참조. `npm --prefix packages/cli run test:worlds` 최초 실행은 중첩 패키지의 자기 참조 실패였다. 루트 공개 export를 명시적으로 읽어 재실행한 결과 기존 11개 월드의 8초 프레임, 지형 수치와 활성 시뮬레이션 값이 예제 로더 및 코어 배포본과 일치했다. `artifacts/cli/worlds/report.json`. 압축 표고 바이너리에는 16 MiB, 선언에는 4 MiB 한도를 사용한다.
+- 다음은 F4다. 새 `everlight-engine/network`의 공개 선언·프로토콜과 로컬 서버, 복제본을 연결한다. 지정한 피어에 공개된 필드만 표출하고 쓰기 권한, 재접속과 보정을 실제 코어와 대조한다.
+
 ## 2026-12-20 KST · F2 · 엔티티·게임·월드 조각과 재개 가능한 프로젝트
 
 - `packages/cli/src/{project,recipes,core,declarations,entities,index,world}.ts`, `examples/starter.world.json`, `tests/project.test.ts`. `create`와 `compose`로 조각을 만들고 엔진의 entity, game, world로 합성한다. 프로젝트 v1은 기본 월드와 순서가 있는 입력을 담는다. 카탈로그 시나리오는 가져오는 시점에 자립형 시나리오 IR을 보관한다. 같은 시드가 필요한 게임 조각이 연결된 뒤 다른 시드를 암묵적으로 덮어쓰지 않는다. 저장하기 전에 출력 파일을 다시 해석해 월드를 비교한다.

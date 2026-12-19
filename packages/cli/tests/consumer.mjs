@@ -76,6 +76,29 @@ try {
   const solved = cli(['solve', 'intent', '-f', intentFile]).value
   assert.equal(solved.report.checks[0].actual, 65)
   assert.equal(solved.verification.outputs, 1)
+  const project = 'summit.project.json'
+  cli(['create', 'project', 'summit', '--with', '-'], 0, JSON.stringify(solved.ir))
+  const artifact = cli(['build', 'project', '-f', project, '--output', 'peak.json']).value
+  const frame = cli(['run', 'world', '-f', 'peak.json', '--at', '8s']).value
+  assert.deepEqual(cli(['run', '-f', project, '--at', '8s']).value, frame)
+  assert.equal(artifact.geometry.triangles, 18432)
+  assert.deepEqual(frame.outputs, solved.report.outputs)
+  assert.equal(frame.simulation.values['Scout.heat'], 40)
+  const goals = [
+    {
+      kind: 'value',
+      at: '3s',
+      signal: { kind: 'ref', entity: 'Scout', component: 'heat' },
+      expected: 65,
+    },
+    { kind: 'output', at: '8s', entity: 'Scout', name: 'cold', count: 1 },
+  ]
+  await writeFile(
+    join(dir, 'check.json'),
+    JSON.stringify({ version: 1, kind: 'intent', source: solved.source, goals, choices: [] }),
+  )
+  const verified = cli(['test', 'world', '-f', 'peak.json', '--against', 'check.json']).value
+  assert.deepEqual(verified.verification, solved.verification)
   assert.equal(cli(['find', 'capabilities', '--query', 'heat pace']).value[0].id, 'traveller')
   const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
   const replayed = cli([
@@ -235,6 +258,8 @@ try {
     scout: direct.value.status.values,
     studioRequired: false,
     intentCandidates: solved.tried,
+    geometry: artifact.geometry,
+    verifiedFrames: verified.verification.frames,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

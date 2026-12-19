@@ -21,6 +21,8 @@ const api = new Map([
   ['game-data', 'game-data'],
   ['world', 'core'],
   ['compile', 'core'],
+  ['runtime', 'core'],
+  ['elevation', 'core'],
   ['time', 'core'],
   ['tasks', 'tasks'],
   ['domains', 'domains'],

@@ -55,6 +55,7 @@ export type Environment = {
   readonly project: string
   readonly permissions: readonly Permission[]
   readonly read: (file: string) => Promise<string>
+  readonly readBinary?: (file: string) => Promise<Uint8Array<ArrayBuffer>>
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
   readonly timeoutMs?: number
