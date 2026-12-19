@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 서버 재시작을 견디는 명령 처리와 미전달 출력
+
+- `e496406` 이후 `src/engine/network/{room-state,room}.ts`와 서버·HTTP·채널에 `plan.rooms(store).create/resume`을 연결했다. 새 입력은 격리된 실행기에서 처리하고 저장소의 조건부 쓰기로 게임·권한·최근 처리 결과·출력을 확정한다. 부정확한 쓰기 응답과 경합은 더 이상 서비스하지 않고 재개 후 조회한다. `outbox`와 `acknowledge`로 외부 전달을 분리했다. 한 저장 번호의 출력 전체가 전달돼야 확인한다. 알림 대상은 슬롯·저장 번호·출력 순서로 중복을 구별해야 한다. 모든 입력마다 상태를 복제하므로 고빈도 위치 갱신의 성능은 보장하지 않는다.
+- `tests/composition-network-room.test.ts`, `tests/network-room-http.test.ts`, 채널과 브라우저 검사, `docs/{room.schema.json,network.ko.md}`, 생성·배포·검사 스크립트와 설치 검사를 추가했다. 첫 실행 6건 실패 뒤 구현했다. ES2023 호환 오류를 고쳤다. 초기 비동기 채널 검사가 종료되지 않아 해당 테스트 프로세스를 정리했다. 늦은 접속도 해제하고 3초 한도를 설정했다. 브라우저의 WebRTC 주문을 IndexedDB 재시작 후 대조했다. 별도 프로세스를 SQLite 확정 직후 종료하고 새 HTTP 서버에서 기존 응답과 잔액 12·수량 2를 찾아 DB 행과 대조했다. 출력 4096건을 넘는 요청은 새 번호나 상태를 소비하지 않았다.
+- `npm run check`, `build:core`, `schema`, `worlds:check`, `test:composition` 274건, `test:network` 35건, `test:network:browser`, `npm test` 679건과 `test:consumer` 통과. `artifacts/engine/room-{initial,linked,http-before,http,pressure,core,suite,integration,consumer}.log`와 `room-browser/results.json` 참조. `--schema=room` 출력 일치. 기존 월드 두 개의 소비자 검사와 월드 스키마는 커밋 대상에서 제외했다.
+- 다음으로 저장 파일을 데이터베이스에 쓰지 않고 검사한다. 처리 기록·대기 출력 개수와 향후 출력을 구분하고, 권한·손상된 영수증의 원본 위치를 Studio 및 설치한 검사기에서 확인한다.
+
 ## 2026-12-20 KST · 재접속 후 명령 재실행 없이 원래 처리 결과 조회
 
 - `d64b6b7` 다음으로 `src/engine/network/{server,client,schema,transport}.ts`에 `replica.confirm`과 `remote.confirm`을 추가했다. 최근 64개 요청의 응답을 상대별로 보관해 연결을 다시 열어도 조회한다. 외부 조회는 현재 세대, 안쪽 응답은 원본 세대와 번호를 검사한다. 미처리·다른 요청·만료·권한 오류를 구분한다. 이전 접속의 입력을 `send`로 실행하지 않는다.

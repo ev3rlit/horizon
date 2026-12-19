@@ -188,3 +188,58 @@ try {
 계약과 호스트의 쓰기 주체, 입력 이벤트, 공개 대상 집합이 일치해야 합니다. 지정한 전송 빈도, 양자화 간격, 선형 보간 설정도 지켜야 합니다. 계약에 없는 전송 옵션은 호스트가 선택할 수 있습니다. 같은 계약 ID를 한 프로그램에 두 번 설치할 수 없습니다. 버전은 작성자가 명시하고 컴파일 오류 맥락에 보존합니다. 이 과정은 패키지를 다운로드하거나 버전을 협상하지 않습니다.
 
 `network.contractScope`처럼 두 선언이 충돌하는 경우 `error.path`는 호스트의 설정을, `error.cause.path`는 플러그인이 선언한 조건을 가리킵니다. Studio의 **선언 검사**와 `everlight-inspect storage.yaml --peer=Ada` 모두 이 두 위치를 제공합니다. 복제 계약은 호스트의 선언에만 있고 전송 패킷에는 포함되지 않습니다.
+
+## 재시작할 수 있는 서버
+
+`plan.rooms(store)`는 [저장소](persistence.ko.md)의 조건부 쓰기를 사용한다. 각 요청의 게임 상태, 상대별 최근 64개 처리 결과, 미전달 출력을 [하나의 기록](room.schema.json)에 저장한다. 서버가 구매를 반영한 직후 끊겨도 새 연결에서 원래 결과를 조회할 수 있다. 아래 예제는 같은 메모리 저장소에서 서버를 교체한다. 프로세스를 재시작하려면 SQLite나 IndexedDB 같은 영속 저장소를 사용한다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, event, when, increment, emit, ref } from 'everlight-engine/composition'
+import { command } from 'everlight-engine/domains'
+import { memoryStore } from 'everlight-engine/persistence'
+import { network, replicate, serverOnly, grant, compileNetwork, remote, replica } from 'everlight-engine/network'
+
+const stock = ref('Store', 'stock')
+const plan = compileNetwork(network(
+  entity('Store', component('stock', 5),
+    when(event('dispatch'), increment('stock', -1), emit('parcel'))),
+  command('order', 'dispatch', 'Store'),
+  grant('Ada', 'order'),
+  replicate(stock, serverOnly()),
+))
+const rooms = plan.rooms(memoryStore())
+const first = (await rooms.create('north')).value
+const player = replica('Ada')
+const link = remote(player, m => first.exchange('Ada', m))
+assert.ok((await link.join()).ok)
+const request = player.act('order').value
+await first.exchange('Ada', request) // 응답을 잃었다고 가정한다.
+await first.close()
+
+const next = (await rooms.resume('north')).value
+try {
+  const client = replica('Ada')
+  const session = remote(client, m => next.exchange('Ada', m))
+  assert.ok((await session.join()).ok)
+  assert.equal(client.read(stock), 4)
+  const received = (await session.confirm(request)).value
+  assert.ok(received.result.ok)
+  assert.equal(received.session, first.session)
+  const pending = next.outbox()
+  assert.deepEqual(pending.map(p => p.output.name), ['parcel'])
+  // 해당 저장 번호까지 모든 출력을 처리한 다음 확인한다.
+  assert.ok((await next.acknowledge(pending[0].revision)).ok)
+  assert.equal(next.outbox().length, 0)
+} finally {
+  await next.close()
+}
+```
+
+- `create(slot, { seed, inputs })`는 새 슬롯에서만 성공한다. `resume(slot)`은 저장 기록과 같은 게임·권한 선언을 사용한다. 슬롯은 영문자로 시작하는 52자 이하의 식별자다. 열 때마다 저장 번호를 한 단계 올리고 해당 슬롯과 번호로 새 세션을 만든다. 이전 세션의 패킷을 실행할 수 없다. 새 `replica`로 접속해서 `confirm`으로 처리 결과를 확인한다.
+- `exchange`, `send`, `advanceTo`, `acknowledge`는 비동기로 순서대로 처리한다. `networkResponse`와 `serveChannel`은 같은 서버를 받는다. `read`와 `snapshot`은 마지막으로 확정된 게임을 반환한다. 한 번에 처리 중인 요청과 대기 중인 요청을 합해 최대 64건이다. `close`는 접수한 요청이 끝날 때까지 기다린다. 저장소 연결은 호출자가 닫는다.
+- 새 입력은 복제한 실행기에서 계산하고 저장에 성공한 뒤 공개한다. 기존 처리 결과 조회와 패킷 발행은 저장하지 않는다. 쓰기가 충돌하거나 결과가 불확실하면 해당 서버의 추가 처리를 멈춘다. 상대에게는 `network.storage`, 호스트의 `room.error`에는 원래 원인이 남는다. 다시 열어 이전 명령을 확인한다. 이전 서버는 다음 쓰기 때 충돌을 발견하므로 운영자는 동시에 여러 서버에서 같은 슬롯을 서비스하지 않도록 연결을 관리한다.
+- 호스트는 `outbox()`를 앞에서부터 처리하고 **한 저장 번호의 출력 전체를 전달한 뒤** `acknowledge(revision)`으로 그 번호까지 지운다. 외부 효과를 처리한 뒤 확인 전에 중단되면 같은 출력이 남는다. 전달 대상은 `(slot, revision, index)`로 중복을 제거할 수 있다. 출력이 4096건을 넘는 요청은 `network.outboxFull`로 거부하고 처리 번호도 소비하지 않는다. 클라이언트가 이 대기열을 읽거나 지울 수 없다.
+- 이 방식은 쓰기마다 전체 게임과 처리 기록을 복사하고 저장한다. 턴·거래처럼 저장 직후 결과가 필요한 경우에 적합하다. 고빈도 위치 갱신은 `plan.server`에서 별도로 측정한다. 저장소는 신뢰하는 호스트가 관리한다. 형식·참조와 공개 범위 검사는 저장 파일의 작성자를 증명하지 않는다.
+
+`npm run test:network`의 `network-room-http.test.ts`는 SQLite 확정 직후 HTTP 응답 전에 별도 프로세스를 종료한다. 이어서 새 서버로 동일 주문을 확인하고 데이터베이스의 수량과 출력 기록을 대조한다. `npm run test:network:browser`는 WebRTC로 주문한 다음 IndexedDB를 닫았다가 열어 확인한다.

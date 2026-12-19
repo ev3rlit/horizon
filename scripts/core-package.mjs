@@ -107,6 +107,7 @@ try {
     'intent.ko.md',
     'network.schema.json',
     'protocol.schema.json',
+    'room.schema.json',
     'network.ko.md',
     'behavior.schema.json',
     'ai.ko.md',

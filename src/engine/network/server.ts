@@ -16,7 +16,7 @@ import {
 } from './schema.js'
 
 type Delivery = { command: WriteRequest; receipt: Receipt }
-type Peer = {
+export type Peer = {
   epoch: number
   active: boolean
   cursor: number
@@ -25,7 +25,7 @@ type Peer = {
   history: Map<number, Delivery>
   last: Map<string, Declared>
 }
-const windowSize = 64
+export const windowSize = 64
 function encode(value: number, step: number | undefined) {
   if (!step) return value
   const units = value / step
@@ -44,10 +44,10 @@ export function createHost(
   session: string,
   options: SimulationOptions,
   saved?: { snapshot: unknown },
+  peers = new Map<string, Peer>(),
 ) {
   id.parse(session)
   const run = saved ? game.restore(saved.snapshot, options) : game.create(options)
-  const peers = new Map<string, Peer>()
   const execution = actions.connect?.(run)
   const readers = [...fields.values()].map((column) => ({
     column,

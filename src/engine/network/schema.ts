@@ -175,7 +175,7 @@ export const actionSchema = z.strictObject({
   value: z.number().optional(),
 })
 export const writeSchema = z.discriminatedUnion('kind', [commandSchema, actionSchema])
-const receipt = z.strictObject({
+export const receiptSchema = z.strictObject({
   ...destination,
   kind: z.literal('receipt'),
   sequence: counter.positive(),
@@ -193,8 +193,8 @@ export const messageSchema = z.discriminatedUnion('kind', [
 export const replySchema = z.discriminatedUnion('kind', [
   snapshotPacket,
   deltaPacket,
-  receipt,
-  z.strictObject({ ...destination, kind: z.literal('confirmation'), receipt }),
+  receiptSchema,
+  z.strictObject({ ...destination, kind: z.literal('confirmation'), receipt: receiptSchema }),
   z.strictObject({ ...destination, kind: z.literal('left') }),
 ])
 export const protocolSchema = z.union([messageSchema, resultSchema(replySchema)])
@@ -204,6 +204,6 @@ export type WriteRequest = Command | ActionRequest
 export type Sample = z.infer<typeof sample>
 export type Declared = z.infer<typeof declared>
 export type Packet = z.infer<typeof packetSchema>
-export type Receipt = z.infer<typeof receipt>
+export type Receipt = z.infer<typeof receiptSchema>
 export type Message = z.infer<typeof messageSchema>
 export type Reply = z.infer<typeof replySchema>

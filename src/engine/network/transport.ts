@@ -13,7 +13,11 @@ import {
   type Reply,
 } from './schema.js'
 import type { Replica } from './client.js'
-import type { NetworkHost } from './index.js'
+/** Both the in-memory server and transactional rooms satisfy this port. */
+export type NetworkEndpoint = {
+  readonly session: string
+  exchange(peer: string, message: unknown): Result<Reply> | Promise<Result<Reply>>
+}
 
 export type Transport = (message: Message, signal: AbortSignal) => Promise<Result<Reply>>
 export type LinkOptions = { attempts?: number; deadline?: Seconds }
@@ -168,7 +172,7 @@ async function readBody(input: Request | Response, limit: number) {
 /** Use this after the host has resolved a request to an authenticated peer.
  * The engine never gets authority from the submitted body. */
 export async function networkResponse(
-  host: NetworkHost,
+  host: NetworkEndpoint,
   peer: string,
   request: Request,
 ): Promise<Response> {
@@ -176,7 +180,9 @@ export async function networkResponse(
     return Response.json(err(issue('network.method', { kind: 'rejection' })), { status: 405 })
   try {
     const message = await readBody(request, 4096)
-    return Response.json(host.exchange(peer, message), { headers: { 'cache-control': 'no-store' } })
+    return Response.json(await host.exchange(peer, message), {
+      headers: { 'cache-control': 'no-store' },
+    })
   } catch {
     return Response.json(err(issue('network.format', { phase: 'validation', kind: 'rejection' })), {
       status: 400,

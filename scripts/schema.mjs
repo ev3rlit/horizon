@@ -9,7 +9,7 @@ import {
 import { failureReportSchema } from 'everlight-engine/composition'
 import { domainSchema } from 'everlight-engine/domains'
 import { intentSchema, editSchema } from 'everlight-engine/intent'
-import { networkSchema, protocolSchema } from 'everlight-engine/network'
+import { networkSchema, protocolSchema, roomSchema } from 'everlight-engine/network'
 import { behaviorSchema } from 'everlight-engine/ai'
 import { persistenceSchema, saveSchema } from 'everlight-engine/persistence'
 import { pluginSchema, pluginLockSchema } from 'everlight-engine/plugins'
@@ -37,6 +37,7 @@ for (const [name, schema] of Object.entries({
   edit: editSchema,
   network: networkSchema,
   protocol: protocolSchema,
+  room: roomSchema,
   behavior: behaviorSchema,
   persistence: persistenceSchema,
   save: saveSchema,

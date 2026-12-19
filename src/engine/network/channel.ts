@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { asIssue, err, issue, type EngineIssue, type Result } from '../result.js'
 import type { Seconds } from '../composition/schema.js'
 import type { Reply } from './schema.js'
-import { decodeReply, type Transport } from './transport.js'
-import type { NetworkHost } from './index.js'
+import { decodeReply, type Transport, type NetworkEndpoint } from './transport.js'
 
 /** Structural subset shared by WebSocket and RTCDataChannel. The host owns
  * the connection, including its opening, authentication and closing. */
@@ -142,13 +141,20 @@ export function channelTransport(channel: DataChannel, options: { timeout?: Seco
 }
 
 export function serveChannel(
-  host: NetworkHost,
+  host: NetworkEndpoint,
   peer: string,
   channel: DataChannel,
   onError?: (error: EngineIssue) => void,
 ) {
   let closed = false,
     epoch: number | undefined
+  function failed(error: unknown) {
+    onError?.(asIssue(error, 'effect', 'network.unavailable'))
+  }
+  function leave(epoch: number) {
+    const leaving = host.exchange(peer, { kind: 'leave', version: 1, session: host.session, epoch })
+    if (!('ok' in leaving)) void leaving.catch(failed)
+  }
   function receive(event: Event) {
     const parsed = request.safeParse(raw(event, 4096))
     if (!parsed.success) {
@@ -156,7 +162,16 @@ export function serveChannel(
       return
     }
     const { id, body } = parsed.data
-    const result = host.exchange(peer, body)
+    const response = host.exchange(peer, body)
+    if ('ok' in response) reply(id, response)
+    else void response.then((result) => reply(id, result), failed)
+  }
+  function reply(id: number, result: Result<Reply>) {
+    if (closed) {
+      // A join may commit after transport teardown. Release only that epoch.
+      if (result.ok && result.value.kind === 'snapshot') leave(result.value.epoch)
+      return
+    }
     if (result.ok) {
       if (result.value.kind === 'snapshot') epoch = result.value.epoch
       else if (result.value.kind === 'left') epoch = undefined
@@ -184,8 +199,7 @@ export function serveChannel(
     closed = true
     unsubscribe()
     // A stale channel may close after the same peer has already rejoined.
-    if (epoch !== undefined)
-      host.exchange(peer, { kind: 'leave', version: 1, session: host.session, epoch })
+    if (epoch !== undefined) leave(epoch)
   }
   const unsubscribe = subscribe(channel, receive, dispose)
   return Object.freeze({ dispose })

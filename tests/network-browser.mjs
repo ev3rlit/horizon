@@ -135,7 +135,10 @@ try {
               await describe(remotePeer, await remotePeer.createAnswer()),
             )
             const incoming = (await pending).channel
-            const internal = compileNetwork(source).server('rtc')
+            const { indexedDBStore } = await import('/src/engine/persistence/indexeddb.ts')
+            const storage = ok(await indexedDBStore('local-peer'))
+            const plan = compileNetwork(source)
+            const internal = ok(await plan.rooms(storage).create('rtc'))
             const receiver = serveChannel(internal, 'Ada', incoming)
             await opened
             const rtc = await use(channel)
@@ -145,8 +148,19 @@ try {
             channel.close()
             caller.close()
             remotePeer.close()
-            internal.dispose()
-            return { ws, rtc, remoteValue }
+            await internal.close()
+            storage.close()
+            const offline = ok(await indexedDBStore('local-peer'))
+            const reopened = ok(await plan.rooms(offline).resume('rtc'))
+            const stored = {
+              items: reopened.read(items),
+              cash: reopened.read(cash),
+              x: reopened.read(x),
+              pending: reopened.outbox().map((item) => item.output.name),
+            }
+            await reopened.close()
+            offline.close()
+            return { ws, rtc, remoteValue, stored }
           },
           { source, x, cash, items, port: addr.port },
         )
@@ -173,6 +187,7 @@ try {
         assert.equal(host.read(cash), 12)
         assert.equal(host.read(items), 2)
         assert.equal(results.remoteValue, 5)
+        assert.deepEqual(results.stored, { items: 2, cash: 12, x: 5, pending: ['supplied'] })
         assert.deepEqual(faults, [])
         await writeFile(dir + '/results.json', JSON.stringify(results, null, 2))
         console.log('PASS WebSocket and local WebRTC data channel', results)

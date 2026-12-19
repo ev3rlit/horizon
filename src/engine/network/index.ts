@@ -6,6 +6,10 @@ import { bindFields, problem } from './contracts.js'
 import { networkSchema, type Field } from './schema.js'
 import { bindActions } from './actions.js'
 import { createHost } from './server.js'
+import { rooms } from './room.js'
+import type { SaveStore } from '../persistence/store.js'
+export { roomSchema, type RoomState, type QueuedOutput } from './room-state.js'
+export type { Room } from './room.js'
 export * from './schema.js'
 export * from './client.js'
 
@@ -54,6 +58,7 @@ export function compileNetwork(document: unknown) {
   return Object.freeze({
     ir,
     graph: game.graph,
+    rooms: (store: SaveStore) => rooms({ ir, game, fields, actions }, store),
     game,
     server: (session: string, options: SimulationOptions = {}) =>
       createHost(game, fields, actions, session, options),

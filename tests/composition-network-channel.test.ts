@@ -125,3 +125,38 @@ test('Closing an old channel after a reconnect cannot end the new peer session',
   b.dispose()
   host.dispose()
 })
+
+test(
+  'An asynchronous join that finishes after the channel closes releases its new epoch and sends nothing',
+  { timeout: 3000 },
+  async () => {
+    const { a, b } = pair()
+    b.hold = true
+    const host = plan.server('waiting')
+    let finish!: () => void
+    const ready = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const endpoint = {
+      session: host.session,
+      async exchange(peer: string, body: unknown) {
+        await pending
+        const reply = host.exchange(peer, body)
+        if (reply.ok && reply.value.kind === 'left') finish()
+        return reply
+      },
+    }
+    const receiver = serveChannel(endpoint, 'Ada', b)
+    a.send(JSON.stringify({ id: 1, body: join }))
+    receiver.dispose()
+    release()
+    await ready
+    assert.deepEqual(b.queue, [])
+    assert.equal(host.frame('Ada').ok, false)
+    host.dispose()
+  },
+)

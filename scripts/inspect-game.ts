@@ -42,7 +42,7 @@ import {
   evaluateIntent,
   editScenario,
 } from '../src/engine/intent'
-import { networkSchema, protocolSchema, compileNetwork } from '../src/engine/network'
+import { networkSchema, protocolSchema, roomSchema, compileNetwork } from '../src/engine/network'
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
 import { uiSchema } from '../src/engine/ui'
@@ -148,7 +148,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|plugins|pluginLock|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -207,6 +207,7 @@ async function inspect() {
         'edit',
         'network',
         'protocol',
+        'room',
         'behavior',
         'persistence',
         'save',
@@ -233,6 +234,7 @@ async function inspect() {
       edit: editSchema,
       network: networkSchema,
       protocol: protocolSchema,
+      room: roomSchema,
       behavior: behaviorSchema,
       persistence: persistenceSchema,
       save: saveSchema,
