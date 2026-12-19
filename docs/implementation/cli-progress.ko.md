@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H35 · 스키마가 지정하는 표준 입력과 저장 파이프라인 연결
+
+- `packages/cli/src/{protocol,options,input,service,cli,pipeline}.ts`와 문서 입력을 받는 명령, `tests/operand-pipeline.test.ts`, SDK·명령 가이드. `inputFile`은 문서 경로 스키마에 `x-everlight-stdin`을 표시한다. 같은 메타데이터로 직접 명령·저장 명령·호스트 확장·파이프라인에서 입력 소유권을 확인한다. 이름·일반 문자열이나 편집 대상의 `-`는 스트림으로 간주하지 않는다.
+- 초기에 3건 실패. 가져오기 두 곳과 중복 검사 제거 중 남은 중괄호를 수정한 뒤 A의 타입 검사와 전체 219건, `npm --prefix packages/cli run test:browser` 설치본 가이드 36블록과 Chrome 159 Worker 19건 통과. `artifacts/cli/{phase-h35-before.log,phase-h35-link.log,phase-h35.log,consumer.json}`. `--domain -` 단계와 셸 파이프가 같은 첫 판단을 반환했다. 중복 소비자는 실행 전에 거부했고 중간 UI 선언의 중복 ID는 직전 단계가 보낸 JSON 위치에 표시됐다.
+- 완결된 선언을 직렬로 전달한다. 미완성 입력의 부분 적용은 지원하지 않는다. 다음은 `a640c9c`의 구역 전환이다. 구역 선택, 명시적으로 지정한 외부 문서의 지연 로드와 구역별 재방문을 공개 API와 대조하고 별도 구역에 머문 시간이 부두의 예약을 소모하지 않아야 한다.
+
 ## 2026-12-20 KST · H34 · 경로·행동·UI의 파일별 진단과 표준 입력
 
 - `packages/cli/src/{routes,behavior,ui}.ts`, `tests/operand-locations.test.ts`, 명령 가이드. 경로와 도메인, UI 트리와 패널·월드·입력 목록을 각자 자신의 원문에서 해석한다. `--navigation -`, `--domain -`, UI의 `--world -`·`--actions -`·`--with -`를 지원한다. 합성 후 중복된 ID는 합친 배열의 경로와 두 번째 문서 안의 위치를 모두 제공한다.

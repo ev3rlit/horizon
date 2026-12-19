@@ -1,3 +1,4 @@
+import { stdinArgument } from './options.js'
 import { readDocument, inputPath } from './input.js'
 import { preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
@@ -174,6 +175,12 @@ export async function runCli(
         const target = parseCommand(payload)
         const { resource, op } = registry.resolve(target.verb, target.resource.kind)
         checkFormat(invocation.format, op)
+        if (transportUsesStdin && stdinArgument(op, target.arguments))
+          reject(
+            'input.conflict',
+            ['arguments', 'stdin'],
+            '명령과 선언은 표준 입력을 공유할 수 없습니다.',
+          )
         target.resource.kind = resource.kind
         // Only presentation follows the saved operation. Permissions, project,
         // subscription and stdin ownership remain bound to the transport host.

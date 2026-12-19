@@ -30,7 +30,6 @@ import {
   decode,
   auxiliarySource,
   readOperand,
-  checkOperands,
   readSource,
   source,
   located,
@@ -38,7 +37,7 @@ import {
 } from './input.js'
 import { overlaidSource } from './locations.js'
 import { elapsed, observe, play } from './program.js'
-import { identifier, LocatedFailure, reject, text } from './protocol.js'
+import { inputFile, identifier, LocatedFailure, reject, text } from './protocol.js'
 import { runWorld } from './headless.js'
 import { testWorld } from './world-test.js'
 import { worldRecipes } from './recipes.js'
@@ -89,7 +88,7 @@ const report = z.strictObject({
   undo: pinnedEdit.optional(),
 })
 const location = {
-  file: source.file,
+  file: text.describe('World file within the project').optional(),
   world: text.describe('World path or ID under worlds/').optional(),
 }
 const dryRun = z.boolean().describe('Validate all changes without committing').optional()
@@ -284,12 +283,11 @@ const edits: Resource = {
       summary: 'Combine two compatible edits into one checked, revision-pinned declaration',
       args: z.strictObject({
         ...source,
-        with: text.describe('Second world edit path (- for stdin)'),
+        with: inputFile('Second world edit path (- for stdin)'),
         passThrough,
       }),
       result: pinnedEdit,
       async run(call, args) {
-        checkOperands(args, { with: args.with })
         const first = (await readSource(call.env, args)).interpret(worldEditSchema.parse)
         const next = await readOperand(call.env, args.with, 'with')
         const second = next.interpret(worldEditSchema.parse)

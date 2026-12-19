@@ -24,7 +24,7 @@ import {
 import { decode, readDocument, source } from './input.js'
 import { serializeJSON } from './json.js'
 import { author, eventFields, scenarioSources } from './program.js'
-import { identifier, ObservedFailure, reject, text, unwrap } from './protocol.js'
+import { inputFile, identifier, ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export const intentReport = z.strictObject({
@@ -143,7 +143,7 @@ export const scenarioEdits = (['plan', 'apply'] as const).map((verb) =>
         : 'Commit an engine-checked scenario edit at the expected revision',
     args: z.strictObject({
       file: text,
-      change: text.describe('Scenario edit or - for stdin'),
+      change: inputFile('Scenario edit or - for stdin'),
       data: author.data,
       plugins: author.plugins,
       ...(verb === 'apply' && { dryRun: z.boolean().optional() }),

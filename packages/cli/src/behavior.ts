@@ -3,9 +3,9 @@ import { behaviorSchema, compileBehavior, compileDomain, errorSchema } from './c
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { route, composeBehavior } from './routes.js'
 import { receipt } from './domains.js'
-import { checkOperands, readSource, readOperand, source } from './input.js'
+import { inputPath, readSource, readOperand, source } from './input.js'
 import { entityId, eventFields, observe, play, prepare, programSource } from './program.js'
-import { checkCancelled, ObservedFailure, reject, text } from './protocol.js'
+import { checkCancelled, ObservedFailure, reject, inputFile } from './protocol.js'
 import { operation, type Operation, type Resource } from './registry.js'
 
 const path = z.array(z.union([z.string(), z.number()]))
@@ -27,7 +27,7 @@ export const behaviorDecision = z.strictObject({
   receipt,
 })
 const linked = z.strictObject({ reads: z.array(z.string()), commands: z.array(entityId) })
-const domain = text.describe('Domain with state and commands available to this behavior (- for stdin)')
+const domain = inputFile('Domain with state and commands available to this behavior (- for stdin)')
 const input = z.strictObject({ ...source, domain, passThrough })
 const simulation = z.strictObject({ ...play, domain }).omit({ data: true, plugins: true })
 
@@ -56,7 +56,7 @@ export function behaviorResource(runBehavior: Operation): Resource {
               ? behaviorSchema
               : z.union([behaviorSchema, linked.extend({ valid: z.literal(true) })]),
           async run({ env }, args) {
-            checkOperands(args, { domain: args.domain })
+            inputPath(args)
             const target = (await readOperand(env, args.domain, 'domain')).interpret(compileDomain)
             const plan = (await readSource(env, args)).interpret((value) =>
               compileBehavior(value, target),
@@ -81,7 +81,7 @@ export function behaviorResource(runBehavior: Operation): Resource {
         }),
         async run({ env }, args) {
           const { domain, file, stdin, inputFormat, ...playback } = args
-          checkOperands(args, { domain })
+          inputPath(args)
           const document = await readOperand(env, domain, 'domain')
           const target = await programSource(env, playback, document, 'domain')
           if (target.kind !== 'domain')

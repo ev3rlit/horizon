@@ -13,12 +13,13 @@ import {
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { auxiliarySource, checkOperands, located, readOperand, readSource, source } from './input.js'
+import { auxiliarySource, located, readOperand, readSource, source } from './input.js'
 import { localReplica, lostReplies, signal } from './local-replica.js'
 import { overlaidSource } from './locations.js'
 import { composeNetwork, readNetwork, replicationResources } from './replication.js'
 import { elapsed, entityId, play } from './program.js'
 import {
+  inputFile,
   checkCancelled,
   ObservedFailure,
   parse,
@@ -67,7 +68,7 @@ const options = z.strictObject({
   at: play.at,
   clock: play.clock,
   seed: play.seed,
-  save: text.describe('Trusted portable save file (- for stdin)').optional(),
+  save: inputFile('Trusted portable save file (- for stdin)').optional(),
   serverId: entityId.describe('New server session ID, required when resuming a save').optional(),
 })
 const replayOptions = options.extend({
@@ -115,7 +116,6 @@ async function playback(env: Environment, args: Omit<z.output<typeof replayOptio
         reject('input.conflict', ['arguments', key], '저장 파일의 시드와 재생 입력을 사용하세요.')
     }
   }
-  checkOperands(args, { save: args.save })
   const plan = await readNetwork(env, args)
   const saved = args.save ? await readOperand(env, args.save, 'save') : undefined
   const snapshot = saved?.interpret(readSave).snapshot
@@ -293,7 +293,7 @@ async function replayPeer(
 }
 
 export const networkCapture = z.strictObject({
-  network: text.describe('Local network authority declaration (- for stdin)').optional(),
+  network: inputFile('Local network authority declaration (- for stdin)').optional(),
   ...replayOptions.pick({
     replay: true,
     clock: true,

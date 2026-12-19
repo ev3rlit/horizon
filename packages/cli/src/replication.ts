@@ -7,18 +7,10 @@ import {
   replicationContractSchema,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  checkOperands,
-  located,
-  readOperand,
-  readSource,
-  source,
-  type Diagnose,
-  type Source,
-} from './input.js'
+import { located, readOperand, readSource, source, type Diagnose, type Source } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { gameInput, programSource } from './program.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { reject, inputFile, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export async function readNetwork(env: Environment, args: Source) {
@@ -35,9 +27,9 @@ export const composeNetwork = operation({
   summary: 'Link a game or domain to fields, action grants and replication contracts',
   args: z.strictObject({
     ...gameInput,
-    with: text.describe('Explicit replication fields for a game (- for stdin)').optional(),
-    contract: text.describe('Plugin requirements, without adding fields (- for stdin)').optional(),
-    grants: text.describe('Explicit action grants for individual peers (- for stdin)').optional(),
+    with: inputFile('Explicit replication fields for a game (- for stdin)').optional(),
+    contract: inputFile('Plugin requirements, without adding fields (- for stdin)').optional(),
+    grants: inputFile('Explicit action grants for individual peers (- for stdin)').optional(),
     passThrough,
   }),
   result: networkSchema,
@@ -50,7 +42,6 @@ export const composeNetwork = operation({
         ['arguments', 'with'],
         '게임의 복제 필드 또는 네트워크에 추가할 계약이나 권한을 지정하세요.',
       )
-    checkOperands(args, { with: args.with, contract: args.contract, grants: args.grants })
     let base: z.output<typeof networkSchema>, diagnose: Diagnose
     if (args.with) {
       const input = await readSource(env, args)

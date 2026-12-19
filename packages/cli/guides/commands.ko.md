@@ -202,9 +202,25 @@ everlight run pipeline -f scout.pipeline.json --read-only --json |
 `compose pipeline`은 명령이나 기존 파이프라인 두 개를 순서대로 합친다. `get schema pipeline`에서 형식을 볼 수 있다. 각 단계는 서로 다른 요청 ID를 쓴다. 1~64개의 완결된 명령이 들어간다. 첫 단계도 표준 입력을 받을 수 있다. 그때는 파이프라인 자체를 파일로 지정한다.
 
 - `validate pipeline`은 전체 단계의 등록 상태, 인자 스키마, 권한과 연결을 점검한다. 각 단계가 읽는 실제 선언과 앞 단계가 만든 값은 실행할 때 검증한다.
-- 이전 단계는 `--pass-through`로 선언을 내보내고 다음 단계는 `--stdin` 또는 `-f -`로 받는다. 중간 전달은 각 4 MiB 이하의 JSON 한 건이다. 마지막 단계에도 전달을 지정한 경우 `run pipeline --pass-through`로 결과를 꺼내 별도 명령에 연결할 수 있다.
+- 이전 단계는 `--pass-through`로 선언을 내보낸다. 다음 단계는 `--stdin`이나 `-f -`, 또는 `--domain -`처럼 표준 입력을 지원하는 경로 인자 한 곳으로 받는다. 중간 전달은 각 4 MiB 이하의 JSON 한 건이다. 마지막 단계에도 전달을 지정한 경우 `run pipeline --pass-through`로 결과를 꺼내 별도 명령에 연결할 수 있다.
 - 조회·비공개 실행·미리보기만 허용한다. 문서 변경, 세션 변경, 구독, 파이프라인의 중첩 실행은 거부한다. 권한은 호스트에서 부여한 범위로 제한된다.
 - 실패하면 즉시 중단한다. `error`에 원래 오류를 유지하고 `observed.pipeline`에 실패한 단계의 인덱스와 요청 ID, 완료된 요청 ID 목록을 기록한다. 중간 입력의 `locations[].file`은 `-`다. 해당 위치는 직전 단계가 보낸 JSON을 기준으로 한다. 중단된 시뮬레이션의 부분 결과는 `observed.step`에서 확인한다.
+
+경로 파일은 그대로 두고 직전 단계의 도메인을 연결하려면 `--domain -`를 사용한다. 이 예제는 앞에서 만든 Scout 파이프라인과 같은 규칙으로 명령 세 개를 합친다.
+
+```sh
+everlight compile domain -f examples/depot.domain.yaml --pass-through \
+  --request-id depot --emit-command > domain.command.json
+everlight compose behavior Drone -f examples/home.navigate.yaml --domain - --otherwise land \
+  --pass-through --request-id navigate --emit-command > navigate.command.json
+everlight simulate behavior --stdin --domain examples/depot.domain.yaml \
+  --request-id fly --emit-command > fly.command.json
+everlight compose pipeline -f domain.command.json --with navigate.command.json --pass-through |
+  everlight compose pipeline --stdin --with fly.command.json --pass-through > pilot.pipeline.json
+everlight run pipeline -f pilot.pipeline.json --read-only --json |
+  node -e "const v=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value
+    require('node:assert/strict').deepEqual([v.completed,v.result.decision.receipt.command],[['depot','navigate','fly'],'bridge'])"
+```
 
 ### 규칙의 오류와 원문 확인하기
 

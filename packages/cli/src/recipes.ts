@@ -22,19 +22,11 @@ import {
   type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  located,
-  readAuxiliary,
-  readDocument,
-  readSource,
-  readOperand,
-  source,
-  type Source,
-} from './input.js'
+import { located, readAuxiliary, readDocument, readSource, readOperand, source } from './input.js'
 import { remapSource } from './locations.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { author, scenarioSources } from './program.js'
-import { name, reject, text, type Environment } from './protocol.js'
+import { inputFile, name, reject, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
 const entity = gameSchema.shape.entities.element
@@ -62,7 +54,7 @@ export const projectSchema = z.strictObject({
 export type Project = z.output<typeof projectSchema>
 type Part = Project['parts'][number]
 export const additions = {
-  with: text.describe('Entity, system, game, binding, scenario, domain, or - for stdin').optional(),
+  with: inputFile('Entity, system, game, binding, scenario, domain, or - for stdin').optional(),
   replay: text.describe('Ordered replay file to append').optional(),
   data: author.data,
   plugins: pluginFile,
@@ -160,11 +152,7 @@ export function assemble(base: World, parts: Part[], title = base.name): World {
   return composeWorld(title, { ...base, seed }, nodes)
 }
 
-const withPart = text.describe('Second declaration file, or - for stdin')
-function checkInputs(args: Source, other?: string) {
-  if ((args.file === '-' || args.stdin) && other === '-')
-    reject('input.conflict', ['arguments', 'with'], '표준 입력은 한 선언에만 사용하세요.')
-}
+const withPart = inputFile('Second declaration file, or - for stdin')
 export const entityRecipes = [
   operation({
     ...readFile,
@@ -223,7 +211,6 @@ export const entityRecipes = [
     args: z.strictObject({ ...source, with: withPart, passThrough }),
     result: entity,
     async run({ command, env }, args) {
-      checkInputs(args, args.with)
       return composeEntity(
         command.resource.id!,
         entity.parse(await readDocument(env, args)),
@@ -239,7 +226,6 @@ export const composeGameOperation = operation({
   args: z.strictObject({ ...source, with: withPart, plugins: pluginFile, passThrough }),
   result: gameSchema,
   async run({ env }, args) {
-    checkInputs(args, args.with)
     const left = await readSource(env, args),
       right = await readOperand(env, args.with, 'with')
     if (args.plugins && !composed(left.value) && !composed(right.value))
@@ -273,7 +259,6 @@ export const worldRecipes = [
     args: z.strictObject({ ...source, ...additions, passThrough }),
     result: worldSchema,
     async run({ env }, args) {
-      checkInputs(args, args.with)
       const base = defineWorld(await readDocument(env, args))
       return assemble(base, await parts(env, args))
     },

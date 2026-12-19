@@ -8,16 +8,16 @@ import {
   type Diagnostic,
 } from './core.js'
 import {
+  inputFile,
   checkCancelled,
   LocatedFailure,
   ObservedFailure,
   reject,
-  text,
   type Environment,
 } from './protocol.js'
 
 export const source = {
-  file: text.describe('JSON or YAML path, relative to the project (- for stdin)').optional(),
+  file: inputFile('JSON or YAML path, relative to the project (- for stdin)').optional(),
   stdin: z.boolean().describe('Read one complete declaration from stdin').optional(),
   inputFormat: z.enum(['json', 'yaml']).describe('Stdin syntax (otherwise inferred)').optional(),
 }
@@ -158,16 +158,6 @@ export async function auxiliarySource(env: Environment, file: string, key: strin
 }
 export async function auxiliaryText(env: Environment, file: string, key: string) {
   return declarationText(await auxiliaryContent(env, file, key), file, undefined, key, true)
-}
-/** Composition can bind one of several named operands to stdin. Check
- * them all before reading the first, even if a host allows repeated reads. */
-export function checkOperands(args: Source, paths: Record<string, string | undefined>) {
-  let taken = inputPath(args) === '-'
-  for (const [key, path] of Object.entries(paths)) {
-    if (path !== '-') continue
-    if (taken) reject('input.conflict', ['arguments', key], '표준 입력은 한 선언에만 사용하세요.')
-    taken = true
-  }
 }
 export async function readOperand(env: Environment, file: string, key: string) {
   return file === '-'

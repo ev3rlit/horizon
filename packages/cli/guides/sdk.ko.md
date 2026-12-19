@@ -37,6 +37,12 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 입력의 기본값은 생략할 수 있다. 결과 스키마는 기본값 적용 후의 객체를 기술한다. 스키마의 범위는 구조 검사다. 프로젝트와 권한, 인자 간 제약, 저장 버전, 실제 대상의 존재 여부는 해당 명령을 실행할 때 확인한다. `--pass-through`로 꺼낸 값에는 응답 전체를 위한 스키마를 적용하지 않는다.
 
+### 입력을 연결할 수 있는 인자
+
+`get schema command --verb compose --resource behavior`의 `properties.arguments.properties.domain`에 `x-everlight-stdin`이 참으로 표시된다. 이 문자열 인자에 `-`를 주면 전체 문서 하나를 표준 입력이나 앞선 단계에서 받는다. 명령당 한 곳만 지정할 수 있다. 등록과 실행, `validate command`와 `validate pipeline`은 같은 스키마를 사용한다.
+
+확장 명령의 파일 인자는 `inputFile('Description (- for stdin)')`으로 선언할 수 있다. 선택형은 `.optional()`을 붙인다. 핸들러가 `-`를 받으면 `env.stdin()`을 한 번 호출하고 다른 값이면 `env.read(path)`로 프로젝트 안의 문서를 읽는다. 일반 문자열은 값이 `-`여도 표준 입력을 요구하지 않는다. 표준 입력을 지원하지 않는 호스트에서는 파일을 지정한다.
+
 ### 요청의 데이터 형식
 
 `execute`에는 JSON으로 표현할 수 있는 일반 객체를 준다. 값이 없는 선택 속성은 생략한다. 열거할 수 있는 자체 속성, 일반 배열, 문자열, 유한한 수, 불리언과 `null`을 사용한다. 접근자·상속된 요청·빈 칸이 있는 배열·순환 참조·`__proto__` 키는 `command.data`로 거부한다. 같은 값을 여러 곳에서 참조하는 것은 허용한다.

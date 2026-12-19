@@ -16,6 +16,9 @@ export const text = z
   .min(1)
   .max(4096)
   .regex(/^[^\x00-\x1f\x7f]+$/)
+/** A dash means one complete stdin document only for an explicitly
+ * marked argument. Descriptions may be translated without changing parsing. */
+export const inputFile = (description: string) => text.meta({ description, 'x-everlight-stdin': true })
 export const name = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
 export const identifier = text.max(256)
 export const contextSchema = z.strictObject({

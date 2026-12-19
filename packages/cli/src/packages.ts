@@ -1,17 +1,9 @@
 import { z } from 'zod'
 import { gameFeatures, gamePlugins, needs, pluginLockSchema, pluginSchema, plugins } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  auxiliarySource,
-  checkOperands,
-  located,
-  readOperand,
-  readSource,
-  source,
-  type Source,
-} from './input.js'
+import { auxiliarySource, located, readOperand, readSource, source, type Source } from './input.js'
 import { remapSource } from './locations.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const pin = pluginSchema.shape.requires.element
@@ -120,12 +112,11 @@ export const packages: Resource = {
       summary: 'Combine two selections and check dependencies, versions and capability collisions',
       args: z.strictObject({
         ...source,
-        with: text.describe('Second selection file, or - for stdin'),
+        with: inputFile('Second selection file, or - for stdin'),
         passThrough,
       }),
       result: pluginSchema,
       async run({ env }, args) {
-        checkOperands(args, { with: args.with })
         const left = await readSource(env, args)
         const a = left.interpret(pluginSchema.parse)
         const right = await readOperand(env, args.with, 'with')
@@ -172,11 +163,10 @@ export const packages: Resource = {
       summary: 'Check a saved lock against the exact dependency order and releases',
       args: z.strictObject({
         ...source,
-        against: text.describe('Previously resolved plugin lock, or - for stdin'),
+        against: inputFile('Previously resolved plugin lock, or - for stdin'),
       }),
       result: z.strictObject({ valid: z.literal(true), lock: pluginLockSchema }),
       async run({ env }, args) {
-        checkOperands(args, { against: args.against })
         const { lock } = await selection(env, args)
         const file = await readOperand(env, args.against, 'against')
         file.interpret((raw) => compareLock(lock, pluginLockSchema.parse(raw)))

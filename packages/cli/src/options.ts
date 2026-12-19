@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { identifier, text } from './protocol.js'
+import { identifier, reject, text } from './protocol.js'
 import type { Operation } from './registry.js'
 
 export const options = {
@@ -35,6 +35,29 @@ export function checkArguments(op: Operation) {
     throw new Error('Invalid positional mapping for ' + op.verb)
   if (op.tail && z.toJSONSchema(op.args.shape[op.tail], { io: 'input' }).type !== 'array')
     throw new Error('A variadic argument must accept an array')
+}
+
+function acceptsStdin(schema: z.ZodType): boolean {
+  return (
+    schema.meta()?.['x-everlight-stdin'] === true ||
+    (schema instanceof z.ZodOptional && acceptsStdin(schema.unwrap() as z.ZodType))
+  )
+}
+
+/** Used by dispatch, saved commands and pipeline linking. Only the standard
+ * source flags and declared document operands can bind the input channel. */
+export function stdinArgument(op: Operation, args: Record<string, unknown>) {
+  const shape = op.args.shape
+  const stdin = Object.hasOwn(shape, 'stdin') && args.stdin === true
+  if (stdin && Object.hasOwn(shape, 'file') && args.file !== undefined)
+    reject('input.conflict', ['arguments', 'file'], '파일과 표준 입력 중 하나만 지정하세요.')
+  let target = stdin ? 'stdin' : undefined
+  for (const key of Object.keys(shape)) {
+    if (args[key] !== '-' || !acceptsStdin(shape[key])) continue
+    if (target) reject('input.conflict', ['arguments', key], '표준 입력은 한 선언에만 사용하세요.')
+    target = key
+  }
+  return target
 }
 
 export function fields(op?: Operation) {

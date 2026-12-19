@@ -3,11 +3,11 @@ import { defineWorld, evaluate, readUI, Screen, timeline, uiSchema } from './cor
 import { inspectSession, reference } from './checkpoints.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { worldTime } from './headless.js'
-import { checkOperands, readSource, readOperand, source, located } from './input.js'
+import { readSource, readOperand, source, located } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { sessionRef } from './journal.js'
 import { entityId, play } from './program.js'
-import { parse, reject, text, type Environment } from './protocol.js'
+import { inputFile, parse, reject, text, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const flag = z.boolean().optional()
@@ -42,7 +42,7 @@ const inputs = z
 const size = z.int().positive().max(32768).optional()
 const options = z.strictObject({
   ...source,
-  world: text.describe('Frame source, required for session values (- for stdin)').optional(),
+  world: inputFile('Frame source, required for session values (- for stdin)').optional(),
   at: play.at,
   width: size,
   height: size,
@@ -115,7 +115,6 @@ async function inspect(
   args: z.output<typeof options>,
   actions?: string,
 ) {
-  checkOperands(args, { world: args.world, actions })
   const tree = (await readSource(env, args)).interpret(readUI)
   const input = actions ? await readOperand(env, actions, 'actions') : undefined
   const sequence = input
@@ -187,12 +186,11 @@ export const ui: Resource = {
       summary: 'Combine two screen trees and check all IDs',
       args: z.strictObject({
         ...source,
-        with: text.describe('Second screen file (- for stdin)'),
+        with: inputFile('Second screen file (- for stdin)'),
         passThrough,
       }),
       result: uiSchema,
       async run({ env }, args) {
-        checkOperands(args, { with: args.with })
         const main = await readSource(env, args)
         const left = main.interpret(readUI)
         const next = await readOperand(env, args.with, 'with')
@@ -218,7 +216,7 @@ export const ui: Resource = {
       summary: 'Replay local input and observe button commands without dispatch',
       session: 'optional',
       args: options.extend({
-        actions: text.describe('UI key, pad and pointer input list (- for stdin)'),
+        actions: inputFile('UI key, pad and pointer input list (- for stdin)'),
       }),
       result: view,
       run: ({ env, command }, args) => inspect(env, command.context.session, args, args.actions),

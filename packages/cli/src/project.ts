@@ -6,7 +6,7 @@ import { decode, readDocument, source } from './input.js'
 import { runWorld, buildProject } from './headless.js'
 import { testWorld } from './world-test.js'
 import { entityId } from './program.js'
-import { identifier, name, reject, text, type Environment } from './protocol.js'
+import { inputFile, identifier, name, reject, text, type Environment } from './protocol.js'
 import { additions, assemble, parts, projectSchema, template, type Project } from './recipes.js'
 import { operation, type Resource } from './registry.js'
 
@@ -81,7 +81,7 @@ export const project: Resource = {
       id: 'required',
       summary: 'Start a new project from an optional template and game fragment',
       args: z.strictObject({
-        world: text.optional(),
+        world: inputFile('Project world template (- for stdin)').optional(),
         ...additions,
         output: text.describe('Defaults to <id>.project.json').optional(),
         dryRun,
@@ -89,12 +89,6 @@ export const project: Resource = {
       result: report,
       async run({ env, command }, args) {
         const id = command.resource.id!
-        if (args.world === '-' && args.with === '-')
-          reject(
-            'input.conflict',
-            ['arguments', 'with'],
-            '두 선언에 표준 입력을 함께 지정할 수 없습니다.',
-          )
         const base = await template(env, args.world)
         const list = await parts(env, args, false)
         return save(

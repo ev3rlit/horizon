@@ -10,10 +10,10 @@ import {
 import { folded, runFile } from './contracts.js'
 import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
 import { entity } from './entities.js'
-import { located, readOperand, type Diagnose } from './input.js'
+import { inputPath, located, readOperand, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
 import { author, entityId, play, program, simulate } from './program.js'
-import { reject, text, unwrap } from './protocol.js'
+import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const path = z.array(z.union([z.string(), z.number()]))
@@ -27,7 +27,7 @@ const metadata = z.strictObject({
   failures: z.array(z.strictObject({ code: z.string(), path })),
   session: sessionRef.optional(),
 })
-const expression = text.describe('Engine expression or condition file (- for stdin)')
+const expression = inputFile('Engine expression or condition file (- for stdin)')
 const inspect = z.strictObject({ ...play, expression }).omit({ trace: true })
 const explain = z.strictObject({ ...author, expression })
 type Kind = 'formula' | 'predicate'
@@ -75,12 +75,7 @@ function resource(kind: Kind): Resource {
         async run({ command, env }, args) {
           assertSessionSource(command)
           const id = command.resource.id!
-          if (args.expression === '-' && (args.stdin || args.file === '-'))
-            reject(
-              'input.conflict',
-              ['arguments', 'expression'],
-              '게임과 관찰식을 모두 표준 입력으로 읽을 수 없습니다.',
-            )
+          if (!command.context.session) inputPath(args)
           const input = await readOperand(env, args.expression, 'expression')
           const diagnose: Diagnose = (error) =>
             error.code === 'observation.reference' && error.path[0] === 'entity'

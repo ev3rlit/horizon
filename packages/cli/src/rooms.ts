@@ -8,9 +8,9 @@ import {
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { checkOperands, readOperand, readSource, source } from './input.js'
+import { inputPath, readOperand, readSource, source } from './input.js'
 import { elapsed, entityId, play } from './program.js'
-import { identifier, reject, unwrap, type Environment } from './protocol.js'
+import { identifier, inputFile, reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { confirmDelivery, runDelivery } from './room-delivery.js'
 import { readNetwork } from './replication.js'
@@ -27,7 +27,7 @@ import {
 } from './room-storage.js'
 
 const { slot, outbox, revision } = roomSchema.shape
-const time = { at: play.at, clock: play.clock }
+const time = { at: play.at, clock: inputFile('Clock declaration (- for stdin)').optional() }
 async function through(env: Environment, { at, clock }: { at?: string; clock?: string }) {
   if (!at && clock) reject('input.required', ['arguments', 'at'], '시계를 사용할 시각을 지정하세요.')
   const basis = clock ? (await readOperand(env, clock, 'clock')).interpret(compileClock) : undefined
@@ -83,7 +83,7 @@ const rooms: Resource = {
             ['arguments', 'file'],
             '저장된 방과 별도 문서를 함께 지정할 수 없습니다.',
           )
-        if (!id) checkOperands(args, { clock: args.clock })
+        if (!id) inputPath(args)
         const at = await through(env, args)
         const saved = id ? await loadRoom(env, id) : undefined
         const input = saved?.source ?? (await readSource(env, args))
@@ -98,10 +98,14 @@ const rooms: Resource = {
       ...control,
       verb: 'create',
       summary: 'Start a new private room from a network declaration',
-      args: z.strictObject({ ...source, seed: play.seed, replay: play.replay, dryRun }),
+      args: z.strictObject({
+        ...source,
+        seed: play.seed,
+        replay: inputFile('Replay input file (- for stdin)').optional(),
+        dryRun,
+      }),
       result: change,
       async run(call, args) {
-        checkOperands(args, { replay: args.replay })
         const plan = await readNetwork(call.env, args)
         const inputs = args.replay
           ? (await readOperand(call.env, args.replay, 'replay')).interpret(replaySchema.parse)

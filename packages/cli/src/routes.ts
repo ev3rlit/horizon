@@ -14,10 +14,10 @@ import { assertSessionSource, inspectSession, reference } from './checkpoints.js
 import { passThrough, readFile, runFile } from './contracts.js'
 import { argument } from './domains.js'
 import { entity } from './entities.js'
-import { checkOperands, located, readOperand, readSource, source, type Diagnose } from './input.js'
+import { inputPath, located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
 import { entityId, play, program, simulate } from './program.js'
-import { reject, text, unwrap } from './protocol.js'
+import { reject, inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export const route = z.strictObject({
@@ -33,9 +33,7 @@ const info = z.strictObject({
   commands: z.array(entityId),
   session: sessionRef.optional(),
 })
-const navigation = text.describe(
-  'Navigation declaration with a map, origin and destination (- for stdin)',
-)
+const navigation = inputFile('Navigation declaration with a map, origin and destination (- for stdin)')
 const query = z.strictObject({ ...play, navigation }).omit({ trace: true, data: true, plugins: true })
 const explain = z.strictObject({ ...source, navigation })
 
@@ -72,7 +70,7 @@ export const routes: Resource = {
       result: verb === 'query' ? info.extend({ time: z.number(), route }) : info,
       async run({ command, env }, args) {
         assertSessionSource(command)
-        if (!command.context.session) checkOperands(args, { navigation: args.navigation })
+        if (!command.context.session) inputPath(args)
         const id = command.resource.id!
         const navigation = await readOperand(env, args.navigation, 'navigation')
         const diagnose = routeLocations(navigation)
@@ -109,7 +107,7 @@ export const composeBehavior = operation({
   summary: 'Build a behavior from a route and an optional command on arrival',
   args: z.strictObject({
     ...source,
-    domain: text.describe('Domain with commands for this behavior (- for stdin)'),
+    domain: inputFile('Domain with commands for this behavior (- for stdin)'),
     otherwise: entityId.describe('Action when already at the destination').optional(),
     otherwiseValue: argument,
     passThrough,
@@ -119,7 +117,7 @@ export const composeBehavior = operation({
     const id = command.resource.id!
     if (args.otherwiseValue !== undefined && !args.otherwise)
       reject('input.required', ['arguments', 'otherwise'], '도착 명령을 지정하세요.')
-    checkOperands(args, { domain: args.domain })
+    inputPath(args)
     const domain = (await readOperand(env, args.domain, 'domain')).interpret(compileDomain)
     const input = await readSource(env, args)
     const { ir } = located(routeLocations(input), () => compileNavigation(input.value, domain, id))

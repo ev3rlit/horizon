@@ -8,6 +8,7 @@ import {
   type Environment,
   type Response,
 } from './protocol.js'
+import { stdinArgument } from './options.js'
 import { parseCommand, requestIdOf } from './wire.js'
 import type { Operation, Registry } from './registry.js'
 
@@ -78,6 +79,7 @@ async function resolve(raw: unknown, env: Environment, registry: Registry) {
     if (!env.permissions.includes(permission))
       reject('permission.denied', ['permissions'], '명령을 실행할 권한이 없습니다.', { permission })
   }
+  stdinArgument(op, command.arguments)
   await env.checkProject?.()
   checkCancelled(env.signal)
 

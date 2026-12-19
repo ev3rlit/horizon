@@ -12,7 +12,7 @@ import {
 import { simulateAutosaves } from './autosave.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
-import { checkOperands, readSource, source, type Diagnose, type Source } from './input.js'
+import { readSource, source, type Diagnose, type Source } from './input.js'
 import { captureNetwork, networkCapture } from './network.js'
 import { eventFields, play } from './program.js'
 import { reject, unwrap, type Environment } from './protocol.js'
@@ -90,7 +90,6 @@ const saves: Resource = {
         } else if (!args.network) {
           reject('context.session', ['context', 'session'], '원본 세션 또는 네트워크를 지정하세요.')
         }
-        checkOperands(args, { network: args.network })
         const policy = await policyFrom(env, args)
         const slot = command.resource.id!
         const snapshot = session

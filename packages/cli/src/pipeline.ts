@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { stdinArgument } from './options.js'
 import { asIssue } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { checkOperands, inputPath, readOperand, readSource, source, type Diagnose } from './input.js'
+import { inputPath, readOperand, readSource, source, type Diagnose } from './input.js'
 import { declarationJSON, serializeJSON } from './json.js'
 import { remapSource } from './locations.js'
 import {
@@ -12,7 +13,7 @@ import {
   ObservedFailure,
   pipelineSchema,
   reject,
-  text,
+  inputFile,
   type Command,
   type Permission,
   type Pipeline,
@@ -29,9 +30,6 @@ function stages(input: Input, allowSingle = false): Step[] {
     command,
     diagnose: remapSource(input.diagnose, input.diagnose, (path) => ['steps', index, ...path]),
   }))
-}
-function usesStdin({ arguments: args }: Command) {
-  return args.stdin === true || args.file === '-'
 }
 function outputRequired(command: Command) {
   if (command.arguments.passThrough !== true)
@@ -50,6 +48,7 @@ async function link({ env, registry }: Call, steps: Step[], forward = false) {
   const grants = new Set<Permission>()
   const commands: Command[] = []
   const operations = []
+  const channels: boolean[] = []
   if (steps.length > 64) reject('pipeline.limit', ['steps'], '64개까지 명령을 연결할 수 있습니다.')
   for (const [index, { command: raw, diagnose }] of steps.entries()) {
     try {
@@ -68,10 +67,14 @@ async function link({ env, registry }: Call, steps: Step[], forward = false) {
         reject('pipeline.duplicate', ['requestId'], '단계별 요청 ID가 달라야 합니다.')
       ids.add(command.requestId)
       const args = command.arguments
-      if (args.stdin === true && args.file !== undefined)
-        reject('input.conflict', ['arguments', 'file'], '파일과 표준 입력 중 하나만 지정하세요.')
-      if (index > 0 && !usesStdin(command))
-        reject('pipeline.input', ['arguments'], '이전 결과를 받으려면 --stdin 또는 -f -를 사용하세요.')
+      const channel = stdinArgument(op, args)
+      channels.push(channel !== undefined)
+      if (index > 0 && !channel)
+        reject(
+          'pipeline.input',
+          ['arguments'],
+          '이전 결과를 받으려면 --stdin 또는 입력 경로에 -를 지정하세요.',
+        )
       if (index > 0 && args.inputFormat && args.inputFormat !== 'json')
         reject('pipeline.input', ['arguments', 'inputFormat'], '단계 사이에는 JSON을 전달합니다.')
       if (index + 1 < steps.length || forward) outputRequired(command)
@@ -88,15 +91,15 @@ async function link({ env, registry }: Call, steps: Step[], forward = false) {
     }
   }
   const pipeline: Pipeline = { kind: 'everlight.pipeline', version: 1, steps: commands }
-  return { pipeline, operations, permissions: [...grants], host }
+  return { pipeline, operations, channels, permissions: [...grants], host }
 }
 
 // Use exactly the JSON bytes a shell pipe would carry. Do not pass live
 // objects or reuse the host's stdin for a downstream step.
 async function runPipeline(call: Call, input: Input, fromStdin: boolean, forward: boolean) {
   const { registry } = call
-  const { pipeline, operations, host } = await link(call, stages(input), forward)
-  if (fromStdin && usesStdin(pipeline.steps[0]))
+  const { pipeline, operations, channels, host } = await link(call, stages(input), forward)
+  if (fromStdin && channels[0])
     reject(
       'input.conflict',
       ['arguments', 'stdin'],
@@ -107,7 +110,7 @@ async function runPipeline(call: Call, input: Input, fromStdin: boolean, forward
   for (const [index, command] of pipeline.steps.entries()) {
     const trace = { index, requestId: command.requestId, completed }
     let consumed = false
-    const expects = usesStdin(command)
+    const expects = channels[index]
     try {
       if (registry.resolve(command.verb, command.resource.kind).op !== operations[index])
         reject('pipeline.changed', ['steps', index], '실행 중에 단계의 등록 정보가 바뀌었습니다.')
@@ -178,12 +181,11 @@ export const pipelines: Resource = {
       summary: 'Join two commands or pipelines in order and check their connections',
       args: z.strictObject({
         ...source,
-        with: text.describe('Command or pipeline to append (- for stdin)'),
+        with: inputFile('Command or pipeline to append (- for stdin)'),
         passThrough,
       }),
       result: pipelineSchema,
       async run(call, args) {
-        checkOperands(args, { with: args.with })
         const left = stages(await readSource(call.env, args), true)
         const right = stages(await readOperand(call.env, args.with, 'with'), true)
         return (await link(call, [...left, ...right])).pipeline
