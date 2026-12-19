@@ -236,6 +236,7 @@ fi
 - 표준 입력이나 파일을 해석하지 못하면 `error.code`는 `input.syntax`다. 현재 코어의 구문 오류 코드는 `error.cause.code`에 `declaration.invalid`로 보존한다. 이전 개발본은 같은 위치에 `syntax.invalid`를 사용했다. 실행 중 수집한 `diagnostics`의 위치는 같은 순서의 `diagnosticLocations`에 있다.
 - 수식·조건식의 `error.path`는 엔진이 컴파일한 식의 경로다. `--where`와 `--predicate`를 결합하면 엔진의 `conditions[1]`이 조건식 파일의 루트에 해당한다. `locations[].source`는 사용자가 입력한 파일 안의 경로다. `--query`로 지정한 파일에서는 `predicate` 아래를 가리킨다.
 - 게임이 중단된 프레임에서 조회도 실패하면 `error`와 `locations`에 실행 실패를, `observed.observationError`와 `observed.observationLocations`에 조회 실패를 담는다. 원문을 알 수 없는 오류에는 위치를 붙이지 않는다.
+- `--navigation`의 비용·명령 오류는 경로 파일을 가리킨다. UI 패널을 합칠 때 중복 ID의 `path`는 합친 트리의 인덱스이며 `source`는 원래 패널 파일의 인덱스다. UI 입력은 `actions` 아래의 경로와 원본 배열의 위치를 함께 보존한다.
 - 경로와 범위는 문서를 읽은 시점 기준이다. 실행 중인 세션의 저장 상태만으로 최초 선언 파일의 위치를 추측하지 않는다.
 
 ## Boreal 변경안 확정하기
@@ -396,6 +397,15 @@ everlight compose behavior Drone -f examples/home.navigate.yaml --domain example
 everlight simulate ui -f examples/summit.ui.yaml --world peak.json --at 5.5s --actions examples/summit.ui-actions.yaml
 everlight replay network -f examples/lift.network.yaml --peer Ada \
   --replay examples/lift.replay.json --actions examples/lift.peer.yaml
+```
+
+행동의 `--domain`, 경로의 `--navigation`, UI의 `--world`·`--actions`·`--with`는 경로 대신 `-`를 받아 표준 입력을 읽는다. 한 명령에 한 입력만 표준 입력을 사용할 수 있다.
+
+```sh
+everlight compile domain -f examples/depot.domain.yaml --pass-through |
+  everlight compose behavior Drone -f examples/home.navigate.yaml --domain - --otherwise land --pass-through |
+  everlight simulate behavior --stdin --domain examples/depot.domain.yaml
+everlight simulate ui -f examples/summit.ui.yaml --actions - < examples/summit.ui-actions.yaml
 ```
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.

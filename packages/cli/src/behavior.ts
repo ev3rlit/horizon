@@ -3,8 +3,8 @@ import { behaviorSchema, compileBehavior, compileDomain, errorSchema } from './c
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { route, composeBehavior } from './routes.js'
 import { receipt } from './domains.js'
-import { readSource, auxiliarySource, source } from './input.js'
-import { entityId, eventFields, observe, play, prepare, program } from './program.js'
+import { checkOperands, readSource, readOperand, source } from './input.js'
+import { entityId, eventFields, observe, play, prepare, programSource } from './program.js'
 import { checkCancelled, ObservedFailure, reject, text } from './protocol.js'
 import { operation, type Operation, type Resource } from './registry.js'
 
@@ -27,7 +27,7 @@ export const behaviorDecision = z.strictObject({
   receipt,
 })
 const linked = z.strictObject({ reads: z.array(z.string()), commands: z.array(entityId) })
-const domain = text.describe('Domain with state and commands available to this behavior')
+const domain = text.describe('Domain with state and commands available to this behavior (- for stdin)')
 const input = z.strictObject({ ...source, domain, passThrough })
 const simulation = z.strictObject({ ...play, domain }).omit({ data: true, plugins: true })
 
@@ -56,7 +56,8 @@ export function behaviorResource(runBehavior: Operation): Resource {
               ? behaviorSchema
               : z.union([behaviorSchema, linked.extend({ valid: z.literal(true) })]),
           async run({ env }, args) {
-            const target = (await auxiliarySource(env, args.domain, 'domain')).interpret(compileDomain)
+            checkOperands(args, { domain: args.domain })
+            const target = (await readOperand(env, args.domain, 'domain')).interpret(compileDomain)
             const plan = (await readSource(env, args)).interpret((value) =>
               compileBehavior(value, target),
             )
@@ -80,9 +81,9 @@ export function behaviorResource(runBehavior: Operation): Resource {
         }),
         async run({ env }, args) {
           const { domain, file, stdin, inputFormat, ...playback } = args
-          if (domain === '-')
-            reject('input.conflict', ['arguments', 'domain'], '도메인에는 파일 경로를 사용하세요.')
-          const target = await program(env, { file: domain, ...playback }, 'domain')
+          checkOperands(args, { domain })
+          const document = await readOperand(env, domain, 'domain')
+          const target = await programSource(env, playback, document, 'domain')
           if (target.kind !== 'domain')
             reject('input.kind', ['arguments', 'domain'], '도메인 선언이 필요합니다.')
           const policy = await readSource(env, { file, stdin, inputFormat })

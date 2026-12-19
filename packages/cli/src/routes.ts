@@ -14,7 +14,7 @@ import { assertSessionSource, inspectSession, reference } from './checkpoints.js
 import { passThrough, readFile, runFile } from './contracts.js'
 import { argument } from './domains.js'
 import { entity } from './entities.js'
-import { readAuxiliary, readDocument, source } from './input.js'
+import { checkOperands, located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
 import { entityId, play, program, simulate } from './program.js'
 import { reject, text, unwrap } from './protocol.js'
@@ -38,6 +38,12 @@ const navigation = text.describe(
 )
 const query = z.strictObject({ ...play, navigation }).omit({ trace: true, data: true, plugins: true })
 const explain = z.strictObject({ ...source, navigation })
+
+// The entity ID belongs to the command. A navigation file contains only
+// its map, origin and destination, so it cannot locate a missing entity.
+function routeLocations(input: { diagnose: Diagnose }): Diagnose {
+  return (error) => (error.code === 'behavior.entity' ? [] : input.diagnose(error))
+}
 
 function report(id: string, plan: ReturnType<typeof compileNavigation>, run?: Simulation) {
   const { ir, reads, commands } = plan
@@ -66,27 +72,31 @@ export const routes: Resource = {
       result: verb === 'query' ? info.extend({ time: z.number(), route }) : info,
       async run({ command, env }, args) {
         assertSessionSource(command)
-        if (args.navigation === '-' && (args.stdin || args.file === '-'))
-          reject(
-            'input.conflict',
-            ['arguments', 'navigation'],
-            '경로와 도메인에 표준 입력을 함께 지정할 수 없습니다.',
-          )
+        if (!command.context.session) checkOperands(args, { navigation: args.navigation })
         const id = command.resource.id!
-        const raw = await readDocument(env, { file: args.navigation })
+        const navigation = await readOperand(env, args.navigation, 'navigation')
+        const diagnose = routeLocations(navigation)
         if (command.context.session)
           return inspectSession(env, command.context.session, (run, doc, revision, domain) => {
             if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
             return {
-              ...report(id, compileNavigation(raw, domain, id), verb === 'query' ? run : undefined),
+              ...located(diagnose, () =>
+                report(
+                  id,
+                  compileNavigation(navigation.value, domain, id),
+                  verb === 'query' ? run : undefined,
+                ),
+              ),
               session: reference(doc, revision),
             }
           })
         const data = await program(env, args, 'domain')
         if (data.kind !== 'domain') reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
-        const plan = compileNavigation(raw, data.domain, id)
+        const plan = located(diagnose, () => compileNavigation(navigation.value, data.domain, id))
         if (verb === 'explain') return report(id, plan)
-        return simulate(data, false, (run) => ({ result: report(id, plan, run) })).result
+        return simulate(data, false, (run) => ({
+          result: located(diagnose, () => report(id, plan, run)),
+        })).result
       },
     }),
   ),
@@ -99,7 +109,7 @@ export const composeBehavior = operation({
   summary: 'Build a behavior from a route and an optional command on arrival',
   args: z.strictObject({
     ...source,
-    domain: text,
+    domain: text.describe('Domain with commands for this behavior (- for stdin)'),
     otherwise: entityId.describe('Action when already at the destination').optional(),
     otherwiseValue: argument,
     passThrough,
@@ -109,8 +119,10 @@ export const composeBehavior = operation({
     const id = command.resource.id!
     if (args.otherwiseValue !== undefined && !args.otherwise)
       reject('input.required', ['arguments', 'otherwise'], '도착 명령을 지정하세요.')
-    const domain = compileDomain(await readAuxiliary(env, args.domain, 'domain'))
-    const { ir } = compileNavigation(await readDocument(env, args), domain, id)
+    checkOperands(args, { domain: args.domain })
+    const domain = (await readOperand(env, args.domain, 'domain')).interpret(compileDomain)
+    const input = await readSource(env, args)
+    const { ir } = located(routeLocations(input), () => compileNavigation(input.value, domain, id))
     const tree = args.otherwise ? selector(ir, perform(args.otherwise, args.otherwiseValue)) : ir
     return compileBehavior(behavior(id, tree), domain).ir
   },

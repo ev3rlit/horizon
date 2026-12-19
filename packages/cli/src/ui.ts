@@ -3,7 +3,8 @@ import { defineWorld, evaluate, readUI, Screen, timeline, uiSchema } from './cor
 import { inspectSession, reference } from './checkpoints.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { worldTime } from './headless.js'
-import { readAuxiliary, readDocument, source } from './input.js'
+import { checkOperands, readSource, readOperand, source, located } from './input.js'
+import { overlaidSource, remapSource } from './locations.js'
 import { sessionRef } from './journal.js'
 import { entityId, play } from './program.js'
 import { parse, reject, text, type Environment } from './protocol.js'
@@ -41,7 +42,7 @@ const inputs = z
 const size = z.int().positive().max(32768).optional()
 const options = z.strictObject({
   ...source,
-  world: text.describe('Frame source, required for session values').optional(),
+  world: text.describe('Frame source, required for session values (- for stdin)').optional(),
   at: play.at,
   width: size,
   height: size,
@@ -83,7 +84,7 @@ async function present(
     if (args.at) reject('input.required', ['arguments', 'world'], '시각을 적용할 월드를 지정하세요.')
     return {}
   }
-  const world = defineWorld(await readAuxiliary(env, args.world, 'world'))
+  const world = (await readOperand(env, args.world, 'world')).interpret(defineWorld)
   if (session) {
     if (world.simulation)
       reject('context.session', ['arguments', 'world'], '게임이 없는 배경 월드를 지정하세요.')
@@ -114,9 +115,13 @@ async function inspect(
   args: z.output<typeof options>,
   actions?: string,
 ) {
-  const tree = readUI(await readDocument(env, args))
-  const sequence = actions
-    ? parse(inputs, await readAuxiliary(env, actions, 'actions'), ['actions'])
+  checkOperands(args, { world: args.world, actions })
+  const tree = (await readSource(env, args)).interpret(readUI)
+  const input = actions ? await readOperand(env, actions, 'actions') : undefined
+  const sequence = input
+    ? located(overlaidSource(input.diagnose, ['actions'], input.diagnose), () =>
+        parse(inputs, input.value, ['actions']),
+      )
     : []
   const commands: string[] = []
   const screen = new Screen({ command: (id) => commands.push(id) })
@@ -172,7 +177,7 @@ export const ui: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([uiSchema, z.strictObject({ valid: z.literal(true), panels: z.int() })]),
       async run({ env }, args) {
-        const tree = readUI(await readDocument(env, args))
+        const tree = (await readSource(env, args)).interpret(readUI)
         return args.passThrough ? tree : { valid: true, panels: tree.length }
       },
     }),
@@ -180,12 +185,22 @@ export const ui: Resource = {
       ...readFile,
       verb: 'compose',
       summary: 'Combine two screen trees and check all IDs',
-      args: z.strictObject({ ...source, with: text.describe('Second screen file'), passThrough }),
+      args: z.strictObject({
+        ...source,
+        with: text.describe('Second screen file (- for stdin)'),
+        passThrough,
+      }),
       result: uiSchema,
       async run({ env }, args) {
-        const left = readUI(await readDocument(env, args))
-        const right = readUI(await readAuxiliary(env, args.with, 'with'))
-        return readUI([...left, ...right])
+        checkOperands(args, { with: args.with })
+        const main = await readSource(env, args)
+        const left = main.interpret(readUI)
+        const next = await readOperand(env, args.with, 'with')
+        const right = next.interpret(readUI)
+        const diagnose = remapSource(main.diagnose, next.diagnose, ([index, ...path]) =>
+          typeof index === 'number' && index >= left.length ? [index - left.length, ...path] : undefined,
+        )
+        return located(diagnose, () => readUI([...left, ...right]))
       },
     }),
     operation({
@@ -202,7 +217,9 @@ export const ui: Resource = {
       verb: 'simulate',
       summary: 'Replay local input and observe button commands without dispatch',
       session: 'optional',
-      args: options.extend({ actions: text.describe('UI key, pad and pointer input list') }),
+      args: options.extend({
+        actions: text.describe('UI key, pad and pointer input list (- for stdin)'),
+      }),
       result: view,
       run: ({ env, command }, args) => inspect(env, command.context.session, args, args.actions),
     }),

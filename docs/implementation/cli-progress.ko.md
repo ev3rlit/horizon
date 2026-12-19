@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H34 · 경로·행동·UI의 파일별 진단과 표준 입력
+
+- `packages/cli/src/{routes,behavior,ui}.ts`, `tests/operand-locations.test.ts`, 명령 가이드. 경로와 도메인, UI 트리와 패널·월드·입력 목록을 각자 자신의 원문에서 해석한다. `--navigation -`, `--domain -`, UI의 `--world -`·`--actions -`·`--with -`를 지원한다. 합성 후 중복된 ID는 합친 배열의 경로와 두 번째 문서 안의 위치를 모두 제공한다.
+- 초기 3건 실패 후 A의 타입 검사와 전체 216건, `npm --prefix packages/cli run test:consumer` 설치본 가이드 35블록 통과. `artifacts/cli/{phase-h34-before.log,phase-h34-focus.log,phase-h34.log,consumer.json}`. CRLF·이모지가 있는 YAML의 잘못된 명령, 음수 비용, 두 중복 UI ID와 JSON 입력 버튼 이름을 실제 문자열로 잘라 확인했다. 두 경로가 표준 입력을 요구하면 읽기 0회였다. 셸에서 도메인 IR → 복귀 행동 → 첫 이동을 확인했다.
+- 현재 저장 파이프라인은 `--stdin`과 `-f -`만 이전 단계의 출력으로 인식한다. 다음은 입력 위치를 선언하는 스키마와 사전 검증이다. `--domain -` 연결을 SDK, 설치한 CLI와 셸에서 비교하고 관련 없는 문자열 `-`는 입력으로 오인하지 않아야 한다.
+
 ## 2026-12-20 KST · H33 · 프로세스 재시작 후 주문 확인과 영수증 보관 경계
 
 - `packages/cli/src/{core,network,local-replica,room-delivery,rooms}.ts`, `tests/{rooms.test.ts,room-delivery.test.ts,browser-sdk.mjs}`, README·명령 가이드. `run room`으로 허용된 행동 또는 필드 입력 하나를 조건부 저장하고 `confirm room`으로 원래 처리 결과를 조회한다. 전송은 `replay network`와 같은 `remote` 어댑터를 사용한다. 공개된 거부와 의도적인 응답 유실은 종료 1, 저장 여부는 `observed.applied`에 남긴다. 미리보기와 처리 전 오류는 파일을 바꾸지 않는다.
