@@ -9,7 +9,7 @@ const result = await runCli(
   randomUUID(),
   ({ command, timeout, readOnly }) =>
     localEnvironment(command.context.project, {
-      stdin: () => readStdin(process.stdin, timeout),
+      stdin: () => readStdin(timeout),
       ...(readOnly && { permissions: ['read', 'filesystem', 'execute', 'preview'] }),
     }),
 )

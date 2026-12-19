@@ -140,7 +140,8 @@ export function localEnvironment(
   }
 }
 
-export function readStdin(stream: NodeJS.ReadStream, timeout: number): Promise<string> {
+export function readStdin(timeout: number): Promise<string> {
+  const stream = process.stdin
   if (stream.isTTY)
     reject('input.stdin', ['arguments', 'stdin'], '파이프 또는 리다이렉션으로 입력하세요.')
   return new Promise((resolve, rejectInput) => {

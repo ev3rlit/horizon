@@ -12,7 +12,8 @@ import { cli, processRun, root, scout } from './process.js'
 const fixture = JSON.parse(
   readFileSync(root + 'docs/features/verb-first-cli/inspect-scout.command.json', 'utf8'),
 )
-const local = localEnvironment()
+// The sample command uses "." for the project containing works/, even under npm --prefix.
+const local = { ...localEnvironment(root), project: '.' }
 const registry = createRegistry()
 
 test('shared inspect declaration, service and command line agree, including the request ID', async () => {

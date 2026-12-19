@@ -322,30 +322,36 @@ const world: Resource = {
         const at = args.at === undefined ? seconds(inputs?.at(-1)?.at ?? 0) : elapsed(args.at, clock)
         const { simulation: score, seed, name } = world
         const playback = score && timeline(score, seed)
-        const { t, pose, environment, render } = evaluate(world, at, undefined, playback)
-        const events = observe(args.trace)
-        if (args.trace && score) {
-          const sim = compileGame(score.game).prepare({
-            seed,
-            inputs: score.inputs,
-            ...events.observers,
-          })
-          try {
-            const result = sim.tryAdvanceTo(t)
-            if (!result.ok) throw new EngineFault(result.error)
-          } finally {
-            sim.dispose()
+        try {
+          const { t, pose, environment, render } = evaluate(world, at, undefined, playback)
+          const events = observe(args.trace)
+          if (args.trace && score) {
+            const sim = compileGame(score.game).prepare({
+              seed,
+              inputs: score.inputs,
+              ...events.observers,
+            })
+            try {
+              const result = sim.tryAdvanceTo(t)
+              if (!result.ok) throw new EngineFault(result.error)
+            } finally {
+              sim.dispose()
+            }
           }
-        }
-        return {
-          kind: 'world',
-          name,
-          seed,
-          geometry: { inputs: geometryGraph, order: geometryOrder },
-          frame: { t, pose, environment, render },
-          ...(clock && { time: clock.timeAt(seconds(t)).toJSON() }),
-          ...(playback && { simulation: { enabled: score?.enabled !== false, ...playback.inspect(t) } }),
-          ...(args.trace && events.report()),
+          return {
+            kind: 'world',
+            name,
+            seed,
+            geometry: { inputs: geometryGraph, order: geometryOrder },
+            frame: { t, pose, environment, render },
+            ...(clock && { time: clock.timeAt(seconds(t)).toJSON() }),
+            ...(playback && {
+              simulation: { enabled: score?.enabled !== false, ...playback.inspect(t) },
+            }),
+            ...(args.trace && events.report()),
+          }
+        } finally {
+          playback?.dispose()
         }
       },
     }),

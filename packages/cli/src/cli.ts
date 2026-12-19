@@ -1,6 +1,7 @@
 import { stringify } from 'yaml'
 import { help, parseArgv, type Invocation } from './argv.js'
 import { execute, failure, type Environment, type Registry, type Response } from './index.js'
+export { help, parseArgv, type Invocation } from './argv.js'
 
 function textOutput(response: Response, options?: Invocation) {
   if (!response.ok) {

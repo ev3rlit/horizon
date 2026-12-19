@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · D · 독립 CLI 패키지와 소비 프로젝트
+
+- `packages/cli/{package.json,build.mjs,README.md,tests/consumer.mjs}`와 `src/{main,cli,node,world}.ts`, `tests/service.test.ts`. 빌드에서 신뢰된 작품만 묶고 코어는 `everlight-engine/{result,authoring,composition,scenario,time,game-data,core}` 공개 export로 바꾼다. 작업 도중 추가된 `timeline.dispose`도 정상·오류 경로에서 호출한다. 배포 파일은 `artifacts/cli/everlight-cli-0.1.0.tgz`다.
+- `npm --prefix packages/cli run check`, `npm --prefix packages/cli test` 및 A의 전용 명령 26건 통과. `npm --prefix`에서 프로젝트 기준 경로가 달라졌던 테스트를 수정했다. `npm --prefix packages/cli run test:consumer` 통과. npm 캐시 쓰기가 차단된 첫 실행 후 빌드 캐시는 실행별 임시 폴더로 옮기고 오프라인 설치는 승인된 권한으로 실행했다. 기존 코어 tarball과 CLI만 설치한 임시 프로젝트에서 실행 파일, SDK, 엄격한 TypeScript 검사, 재생, 복원, 월드 실행, 편집과 충돌이 통과했다. 설치된 8개 패키지에 GUI, tsx, 렌더러가 없다. `artifacts/cli/{build.json,consumer.json,phase-d-final.log}`.
+- 루트 인계는 Node 24에서 코어 패키지 작업 이후 CI에 `npm --prefix packages/cli run check`, `npm --prefix packages/cli test`, `npm --prefix packages/cli run test:consumer`를 추가하는 것이다. 독립 패키지의 `bin.everlight`는 `./dist/everlight.mjs`다. 루트에도 노출한다면 CLI 빌드 후 `bin.everlight`를 `./artifacts/cli/dist/everlight.mjs`에 연결하고, `scripts/core-package.mjs`에서 루트 bin을 복사할 때 이 항목을 제외해야 한다. 루트·CI·코어 패키지는 수정하지 않았다.
+- 다음은 E의 쿼리와 프로젝트·세션이다. 현재 코어에는 런타임 세션 서버가 없다. 엔진 체크포인트로 명시적 로컬 세션을 공유하고 두 프로세스의 동시 편집과 관측을 검증한다.
+
 ## 2026-12-20 KST · C · 기준 버전이 있는 월드 쓰기와 Studio 비교
 
 - `packages/cli/src/{documents,world,node,protocol,registry,service,core,discovery,index,argv,main}.ts`, `examples/boreal.edit.yaml`, `tests/{world.test.ts,studio-parity.mjs}`. `defineWorld`로 검증하고 `changedParts`가 선택한 부재를 생성한 뒤 저장본을 다시 검증한다. JSON은 Studio의 `serializeWorld`를 쓴다. 계획을 `--pass-through`로 전달하면 원문 UTF-8의 SHA-256 기준 버전이 붙는다. 교체할 때 같은 디렉터리의 임시 파일과 협력 잠금을 사용한다. 잠금을 쓰지 않는 외부 프로그램과의 최종 읽기·교체 사이에는 경쟁 가능성이 있다.

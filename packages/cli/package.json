@@ -1,0 +1,40 @@
+{
+  "name": "@everlight/cli",
+  "version": "0.1.0",
+  "description": "Verb-first commands and headless command service for Everlight Engine",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "everlight": "./dist/everlight.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./node": {
+      "types": "./types/node.d.ts",
+      "import": "./dist/node.mjs"
+    },
+    "./cli": {
+      "types": "./types/cli.d.ts",
+      "import": "./dist/cli.mjs"
+    }
+  },
+  "dependencies": {
+    "everlight-engine": "0.2.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:consumer": "node build.mjs && node tests/consumer.mjs",
+    "test:studio": "node --import tsx tests/studio-parity.mjs"
+  }
+}

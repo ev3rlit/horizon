@@ -1,0 +1,144 @@
+// Use the core session's existing tarball. Never package or rebuild the engine here.
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '../../..')
+const manifest = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'))
+const output = join(root, 'artifacts/cli')
+const { tarball } = JSON.parse(await readFile(join(output, 'build.json'), 'utf8'))
+const engine = join(
+  root,
+  'artifacts',
+  'everlight-engine-' + manifest.dependencies['everlight-engine'] + '.tgz',
+)
+const dir = await mkdtemp(join(tmpdir(), 'everlight-cli-consumer-'))
+const execute = (bin, args) =>
+  execFileSync(bin, args, {
+    cwd: dir,
+    encoding: 'utf8',
+    timeout: 60000,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+try {
+  await writeFile(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
+  execute('npm', [
+    'install',
+    '--offline',
+    '--ignore-scripts',
+    '--no-audit',
+    '--no-fund',
+    '--no-package-lock',
+    engine,
+    join(output, tarball),
+  ])
+  const tree = JSON.parse(execute('npm', ['ls', '--all', '--json']))
+  assert.deepEqual(Object.keys(tree.dependencies).sort(), [manifest.name, 'everlight-engine'])
+  const packages = new Set()
+  function inspect(branch) {
+    for (const [name, dep] of Object.entries(branch.dependencies ?? {})) {
+      packages.add(name)
+      inspect(dep)
+    }
+  }
+  inspect(tree)
+  for (const unwanted of ['react', 'react-dom', 'tsx', 'electron', 'three', 'vite', 'playwright'])
+    assert.ok(!packages.has(unwanted), unwanted)
+
+  const bin = join(dir, 'node_modules/.bin/everlight')
+  function cli(args, status = 0, input = '') {
+    const result = spawnSync(bin, [...args, '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 15000,
+      input,
+    })
+    assert.ifError(result.error)
+    assert.equal(result.status, status, result.stderr || result.stdout)
+    assert.equal(result.stderr, '')
+    return JSON.parse(result.stdout)
+  }
+  await mkdir(join(dir, 'works'))
+  for (const file of ['expedition.compose.yaml', 'expedition.replay.json', 'expedition.yaml'])
+    await copyFile(join(dir, 'node_modules/everlight-engine/works', file), join(dir, 'works', file))
+  const params = [
+    '-f',
+    'works/expedition.compose.yaml',
+    '--replay',
+    'works/expedition.replay.json',
+    '--at',
+    '5.5s',
+  ]
+  const scout = cli(['inspect', 'entity', 'Scout', ...params, '--request-id', 'inspect-scout-001'])
+  assert.equal(scout.value.status.values.speed, 3.2)
+  assert.deepEqual(
+    scout.value.outputs.map((o) => o.name),
+    ['cold'],
+  )
+  assert.equal(cli(['inspect', 'entity', 'Lost', ...params], 1).error.code, 'entity.missing')
+  assert.equal(
+    cli(['verify', 'replay', ...params, '--against', 'works/expedition.yaml']).value.outputs,
+    1,
+  )
+  assert.equal(
+    cli(
+      ['inspect', 'snapshot', '--stdin'],
+      0,
+      JSON.stringify(cli(['create', 'snapshot', ...params]).value),
+    ).value.state.time,
+    5.5,
+  )
+  await copyFile(
+    join(dir, 'node_modules/everlight-engine/worlds/01-boreal.json'),
+    join(dir, 'boreal.json'),
+  )
+  assert.equal(cli(['simulate', 'world', '-f', 'boreal.json', '--at', '4s']).value.frame.t, 4)
+  const file = 'node_modules/@everlight/cli/examples/boreal.edit.yaml'
+  const plan = cli(['plan', '-f', file, '--pass-through'])
+  assert.ok(cli(['apply', '--stdin'], 0, JSON.stringify(plan)).value.applied)
+  assert.equal(cli(['inspect', 'feature', 'east-guard', '-f', 'boreal.json']).value.spec.height, 510)
+  assert.equal(cli(['apply', '--stdin'], 1, JSON.stringify(plan)).error.code, 'revision.conflict')
+
+  // TypeScript checks the actual published service signatures in a project without the source tree.
+  await writeFile(
+    join(dir, 'consumer.mts'),
+    `
+    import { createRegistry, execute, type Command, type Environment } from '@everlight/cli'
+    import { localEnvironment } from '@everlight/cli/node'
+    import { parseArgv } from '@everlight/cli/cli'
+    const env: Environment = localEnvironment()
+    const registry = createRegistry()
+    const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
+    // @ts-expect-error Version 2 is not supported by this service.
+    const invalid: Command = {...request, protocolVersion:'2'}
+    const result=await execute(request,env,registry)
+    if (!result.ok) throw new Error(result.error.code)
+    console.log(JSON.stringify(result))
+  `,
+  )
+  execute(process.execPath, [
+    join(root, 'node_modules/typescript/bin/tsc'),
+    '--noEmit',
+    '--strict',
+    '--target',
+    'es2023',
+    '--module',
+    'NodeNext',
+    'consumer.mts',
+  ])
+  const direct = JSON.parse(execute(process.execPath, ['consumer.mts']))
+  assert.deepEqual(direct, scout)
+  const report = {
+    packages: [...packages].sort(),
+    tarball,
+    engine: tree.dependencies['everlight-engine'].version,
+    scout: direct.value.status.values,
+    studioRequired: false,
+  }
+  await writeFile(join(output, 'consumer.json'), JSON.stringify(report, null, 2) + '\n')
+  console.log(report)
+} finally {
+  await rm(dir, { recursive: true, force: true })
+}

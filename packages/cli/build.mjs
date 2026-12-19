@@ -1,0 +1,140 @@
+import { execFileSync } from 'node:child_process'
+import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { join, relative, resolve } from 'node:path'
+import { build } from 'esbuild'
+
+const here = import.meta.dirname
+const root = resolve(here, '../..')
+const output = join(root, 'artifacts/cli')
+await mkdir(output, { recursive: true })
+const temp = await mkdtemp(join(output, 'build-'))
+const pkg = join(temp, 'package')
+const manifest = JSON.parse(await readFile(join(here, 'package.json'), 'utf8'))
+const engine = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+const api = new Map([
+  ['authoring', 'authoring'],
+  ['result', 'result'],
+  ['composition', 'composition'],
+  ['clock', 'time'],
+  ['chrono', 'time'],
+  ['scenario', 'scenario'],
+  ['game-data', 'game-data'],
+  ['world', 'core'],
+  ['compile', 'core'],
+  ['time', 'core'],
+  ['tasks', 'tasks'],
+])
+function exportPath(path) {
+  const part = path.split('/engine/')[1].split('/')[0].replace(/\.js$/, '')
+  const entry = api.get(part)
+  if (!entry || !engine.exports['./' + entry]) throw Error('Missing public engine export for ' + path)
+  return engine.name + '/' + entry
+}
+try {
+  if (manifest.dependencies[engine.name] !== engine.version)
+    throw Error('Check the CLI engine dependency against ' + engine.version)
+  const response = await build({
+    absWorkingDir: root,
+    entryPoints: Object.fromEntries(
+      ['main', 'index', 'node', 'cli'].map((id) => [
+        id === 'main' ? 'everlight' : id,
+        join(here, 'src', id + '.ts'),
+      ]),
+    ),
+    outdir: join(pkg, 'dist'),
+    outExtension: { '.js': '.mjs' },
+    platform: 'node',
+    format: 'esm',
+    target: 'node24',
+    bundle: true,
+    splitting: true,
+    packages: 'external',
+    metafile: true,
+    plugins: [
+      {
+        name: 'public-engine',
+        setup(ctx) {
+          ctx.onResolve({ filter: /\/engine\// }, ({ path }) => ({
+            path: exportPath(path),
+            external: true,
+          }))
+        },
+      },
+    ],
+  })
+  for (const file of Object.keys(response.metafile.inputs)) {
+    if (/^(src\/(engine|studio|host|three)|node_modules)\//.test(file))
+      throw Error('Unexpected bundled dependency: ' + file)
+  }
+  for (const file of Object.values(response.metafile.outputs))
+    for (const dep of file.imports)
+      if (
+        dep.external &&
+        !dep.path.startsWith('node:') &&
+        !manifest.dependencies[dep.path.split('/')[0]]
+      )
+        throw Error('Undeclared dependency: ' + dep.path)
+  const bin = join(pkg, manifest.bin.everlight)
+  await writeFile(bin, '#!/usr/bin/env node\n' + (await readFile(bin, 'utf8')))
+  await chmod(bin, 0o755)
+
+  // Emit into a disposable tree so compiler inputs never write beside engine sources.
+  execFileSync(
+    process.execPath,
+    [
+      join(root, 'node_modules/typescript/bin/tsc'),
+      '-p',
+      join(here, 'tsconfig.json'),
+      '--declaration',
+      '--emitDeclarationOnly',
+      '--noEmit',
+      'false',
+      '--rootDir',
+      root,
+      '--outDir',
+      join(temp, 'types'),
+    ],
+    { cwd: root, stdio: 'inherit' },
+  )
+  const types = join(pkg, 'types')
+  const generated = join(temp, 'types', relative(root, here), 'src')
+  await mkdir(types)
+  for (const id of ['index', 'node', 'service', 'protocol', 'registry', 'cli', 'argv']) {
+    const file = id + '.d.ts'
+    await copyFile(join(generated, file), join(types, file))
+  }
+  await writeFile(join(types, 'core.d.ts'), "export * from 'everlight-engine/composition'\n")
+  const { scripts: _, ...distribution } = manifest
+  await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
+  await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
+  await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
+  const [packed] = JSON.parse(
+    execFileSync(
+      'npm',
+      [
+        'pack',
+        pkg,
+        '--pack-destination',
+        output,
+        '--cache',
+        join(temp, 'npm-cache'),
+        '--ignore-scripts',
+        '--offline',
+        '--json',
+      ],
+      { cwd: temp, encoding: 'utf8' },
+    ),
+  )
+  await cp(join(pkg, 'dist'), join(output, 'dist'), { recursive: true })
+  await writeFile(
+    join(output, 'build.json'),
+    JSON.stringify(
+      { tarball: packed.filename, bytes: packed.size, inputs: Object.keys(response.metafile.inputs) },
+      null,
+      2,
+    ) + '\n',
+  )
+  console.log(join(output, packed.filename))
+} finally {
+  await rm(temp, { recursive: true, force: true })
+}
