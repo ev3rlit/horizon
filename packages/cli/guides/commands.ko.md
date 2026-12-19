@@ -533,6 +533,27 @@ node -e "const a=require('node:assert/strict'), s=require('./receive.schema.json
 
 상자 수는 즉시 증가한다. 별도 프로세스가 1초로 진행할 때 같은 입력에서 상자당 무게를 읽어 7.5kg을 더한다. `input.field`가 발생하면 `error.path`로 필드를 찾는다. 거부된 입력은 파일에 반영되지 않는다. `replay streaming`의 `send` 단계도 같은 값 형식을 사용한다.
 
+### 세션에 묶음을 한 번에 반영하기
+
+앞에서 만든 `cargo.batch.json`의 두 입력을 새 세션에 보낸다. 먼저 미리보기에서 내용을 확인한 뒤 처음 읽은 버전으로 저장한다.
+
+```sh
+everlight create session pier -f "$cargo" --at 500ms --json > pier.json
+revision=$(node -p "require('./pier.json').value.revision")
+everlight send batch --session pier -f cargo.batch.json --expected-revision "$revision" \
+  --dry-run --read-only --json > pier.preview.json
+everlight send batch --session pier -f cargo.batch.json --expected-revision "$revision" \
+  --json > pier.sent.json
+everlight watch events --session pier --filter session.batched --format ndjson
+node -e "const a=require('node:assert/strict'), p=require('./pier.preview.json').value, r=require('./pier.sent.json').value
+  a.deepEqual(r,{...p,applied:true})
+  a.deepEqual([r.generation,r.state.time,r.delivery.items.length],[2,0.5,2])"
+```
+
+`send batch`는 세션의 현재 시각에서 순서대로 실행한다. 모두 성공해야 체크포인트와 기록을 한 번에 저장하고 `session.batched`에 처리 건수를 남긴다. 빈 묶음은 새 버전을 만들지 않는다. 세션은 자동으로 선택하지 않는다.
+
+오류가 나면 `observed.applied`가 `false`이고 파일에는 앞서 성공한 입력도 반영되지 않는다. `--on-error continue`로 살펴본 뒷부분도 같다. `observed.pending`은 임시 실행기에 남은 입력이다. 원래 세션에 다시 시도할 때는 전체 묶음을 고쳐서 보낸다. 일부만 보내고 이어서 살펴보려면 [`simulate batch`와 `resume batch`](#묶음-일부를-보내고-이어서-실행하기)를 쓴다.
+
 ### 엔티티 변경 구독하기
 
 ```sh

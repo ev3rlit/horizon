@@ -17,6 +17,7 @@ import { elapsed, play } from './program.js'
 import { reject, inputFile, text, unwrap, type Environment } from './protocol.js'
 import { recordingInput, recordingTarget } from './recordings.js'
 import { operation, type Resource } from './registry.js'
+import { sendBatch } from './sessions.js'
 
 const target = { game: recordingInput.game.optional(), plugins: recordingInput.plugins, passThrough }
 const options = z.strictObject(target)
@@ -78,6 +79,7 @@ const eventGroup: Resource = {
   operations: [
     simulateBatch,
     resumeBatch,
+    sendBatch,
     operation({
       effect: 'read',
       permissions: ['read'],

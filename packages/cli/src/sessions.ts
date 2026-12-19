@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import {
   changeSchema,
+  deliveryReportSchema,
+  eventBatchSchema,
+  type DeliveryReport,
   compileBehavior,
   type BehaviorDecision,
   compileClock,
@@ -28,6 +31,7 @@ import {
   validateHistory,
   type Session,
 } from './checkpoints.js'
+import { deliver, onError } from './delivery.js'
 import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
 import { receipt, argument, validateActions, actionIdentifiers, type ActionValue } from './domains.js'
@@ -66,6 +70,7 @@ const publication = statusSchema.extend({
   receipt: receipt.optional(),
   decision: behaviorDecision.optional(),
 })
+const batched = publication.extend({ delivery: deliveryReportSchema })
 function status(run: Simulation, doc: Session, revision: string) {
   return {
     ...reference(doc, revision),
@@ -99,6 +104,7 @@ type Candidate = {
   changes?: z.output<typeof changeSchema>
   receipt?: Receipt
   argument?: ActionValue
+  delivery?: DeliveryReport
   decision?: BehaviorDecision
   domain?: Session['domain']
 }
@@ -118,18 +124,23 @@ async function publish(env: Environment, candidate: Candidate) {
       ...(clock && { clock }),
       checkpoint: run.snapshot(),
       ...(candidate.domain && { domain: candidate.domain }),
-      ...log.finish(action, run.time, candidate.receipt?.command, candidate.argument),
+      ...log.finish(action, run.time, {
+        command: candidate.receipt?.command,
+        value: candidate.argument,
+        count: candidate.delivery?.items.length,
+      }),
     }),
   )
   const storage = documents(env)
   const content = serializeJSON(doc) + '\n'
   const reopened = validateHistory(sessionDocument.parse(JSON.parse(content)))
   const result = attached(reopened, (restored) =>
-    publication.parse({
+    (candidate.delivery ? batched : publication).parse({
       ...status(restored, reopened, storage.revision(content)),
       baseRevision,
       applied: !dryRun,
       ...(edit && { edit }),
+      ...(candidate.delivery && { delivery: candidate.delivery }),
       ...(candidate.receipt && { receipt: candidate.receipt }),
       ...(candidate.decision && { decision: candidate.decision }),
     }),
@@ -138,12 +149,13 @@ async function publish(env: Environment, candidate: Candidate) {
   await publishDocument(storage, sessionFile(id), baseRevision, content, !dryRun)
   return result
 }
-type Transform = (
-  run: Simulation,
-  accept: ReturnType<typeof acceptance>,
-  doc: Session,
-  domain?: DomainPlan,
-) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument'> | void
+type Transform = (draft: {
+  run: Simulation
+  accept: ReturnType<typeof acceptance>
+  doc: Session
+  domain?: DomainPlan
+  log: ReturnType<typeof journal>
+}) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument' | 'delivery'> | void
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -162,7 +174,15 @@ async function transition(
     ? domain.game.restore(value.checkpoint, log.observers)
     : restoreGame(value.checkpoint, log.observers)
   try {
-    const report = change(run, acceptance(run, log), value, domain)
+    const report = change({ run, accept: acceptance(run, log), doc: value, domain, log })
+    // An empty group is the identity. Do not mint a generation or event.
+    if (report?.delivery?.items.length === 0)
+      return batched.parse({
+        ...status(run, value, revision),
+        baseRevision: revision,
+        applied: false,
+        delivery: report.delivery,
+      })
     return await publish(env, {
       id,
       run,
@@ -282,7 +302,7 @@ const session: Resource = {
       args: z.strictObject({ at: text, dryRun }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'stepped', args.dryRun, async () => (run, accept, doc) => {
+        transition(call, 'stepped', args.dryRun, async () => ({ run, accept, doc }) => {
           const at = elapsed(args.at, doc.clock && compileClock(doc.clock))
           accept(run.tryAdvanceTo(at))
         }),
@@ -297,7 +317,7 @@ const session: Resource = {
       run: (call, args) =>
         transition(call, 'rolled-back', args.dryRun, async () => {
           const checkpoint = await readSource(call.env, args)
-          return (run, accept) => {
+          return ({ run, accept }) => {
             checkpoint.interpret((value) => accept(run.rollback(value)))
           }
         }),
@@ -327,12 +347,41 @@ const event: Resource = {
       }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'sent', args.dryRun, async () => (run, accept) => {
+        transition(call, 'sent', args.dryRun, async () => ({ run, accept }) => {
           accept(run.trySend(call.command.resource.id!, args.value, args.entity))
         }),
     }),
   ],
 }
+export const sendBatch = operation({
+  ...control,
+  verb: 'send',
+  session: 'required',
+  summary: 'Send all messages to one session and publish one revision only if they all succeed',
+  args: z.strictObject({ ...source, dryRun, onError }),
+  result: batched,
+  run: (call, args) =>
+    transition(call, 'batched', args.dryRun, async () => {
+      const doc = await readSource(call.env, args)
+      const value = doc.interpret(eventBatchSchema.parse)
+      return ({ run, accept, log }) => {
+        const { delivery } = deliver(
+          run,
+          { value, diagnose: doc.diagnose },
+          { signal: call.env.signal, onError: args.onError },
+          {
+            accept,
+            details: () => {
+              const { outputs: _, ...diagnostics } = log.pending()
+              return { applied: false, replayCursor: run.replayCursor, ...diagnostics }
+            },
+          },
+        )
+        return { delivery }
+      }
+    }),
+})
+
 const changes: Resource = {
   kind: 'change',
   aliases: ['changes'],
@@ -356,7 +405,7 @@ const changes: Resource = {
           const input = await readSource(call.env, args)
           const batch = input.interpret(changeSchema.parse)
           const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
-          return (run, accept) =>
+          return ({ run, accept }) =>
             located(diagnose, () => ({ edit: accept(run.edit(batch)), changes: batch }))
         }),
     }),
@@ -416,7 +465,7 @@ const action: Resource = {
       args: z.strictObject({ dryRun, value: argument }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'acted', args.dryRun, async () => (run, accept, _doc, domain) => {
+        transition(call, 'acted', args.dryRun, async () => ({ run, accept, domain }) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
           return {
             receipt: accept(domain.connect(run).act(call.command.resource.id!, args.value)),
@@ -437,7 +486,7 @@ const behavior = behaviorResource(
     run: (call, args) =>
       transition(call, 'decided', args.dryRun, async () => {
         const input = await readSource(call.env, args)
-        return (run, accept, _doc, domain) => {
+        return ({ run, accept, domain }) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
           const plan = input.interpret((value) => compileBehavior(value, domain))
           return { decision: accept(plan.connect(run).step()) }

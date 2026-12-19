@@ -15,7 +15,15 @@ export const sessionRef = z.strictObject({
 export type Entry = z.output<typeof entry>
 export type History = { latest: number; history: Entry[] }
 export type Action =
-  'created' | 'imported' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted' | 'decided'
+  | 'created'
+  | 'imported'
+  | 'stepped'
+  | 'sent'
+  | 'batched'
+  | 'edited'
+  | 'rolled-back'
+  | 'acted'
+  | 'decided'
 
 /** Observers only stage data here. Publication of history and checkpoint is one CAS.
  * Sequence numbers are independent of game time (which can go backwards). */
@@ -90,10 +98,15 @@ export function journal(generation: number, previous?: History, domain?: DomainP
         checks: decision.checks.map((c) => c.matched),
       })
     },
-    finish(action: Action, time: number, command?: string, value?: ActionValue): History {
+    finish(
+      action: Action,
+      time: number,
+      { command, value, count }: { command?: string; value?: ActionValue; count?: number },
+    ): History {
       append('session.' + action, {
         time,
         ...(command && { command }),
+        ...(count !== undefined && { count }),
         ...(value !== undefined && { value }),
       })
       return { latest, history: ordered() }

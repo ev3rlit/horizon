@@ -64,13 +64,15 @@ export function deliver(
   options: DrainOptions,
   failure: {
     details: () => object
+    accept?: typeof unwrap
     diagnose?: Diagnose
     continuation?: boolean
   },
 ) {
-  const buffer = unwrap(run.eventBuffer(Math.max(1, input.value.items.length)))
-  located(input.diagnose, () => unwrap(buffer.append(input.value)))
-  const delivery = unwrap(buffer.drain(options))
+  const accept = failure.accept ?? unwrap
+  const buffer = accept(run.eventBuffer(Math.max(1, input.value.items.length)))
+  located(input.diagnose, () => accept(buffer.append(input.value)))
+  const delivery = accept(buffer.drain(options))
   const failedIndex = delivery.items.findIndex((row) => row.error)
   const error = delivery.items[failedIndex]?.error ?? delivery.cancelled
   const pending = buffer.pending()
@@ -100,7 +102,7 @@ export function deliver(
       failure.diagnose?.(error),
     )
   }
-  return { delivery, pending: unwrap(pending) }
+  return { delivery, pending: accept(pending) }
 }
 
 function checkpoint(snapshot: z.output<typeof snapshotSchema>, pending: EventBatch) {

@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H54 · 전체 입력이 성공할 때만 세션 버전을 한 번 발행
+
+- `packages/cli/src/{sessions,journal,batches,delivery}.ts`, `tests/batch-session.test.ts`와 명령 가이드. `send batch --session <이름>`에서 현재 시각의 사본으로 처리한다. 발행 전에 저장 문서·복원 결과·전송 결과를 검사한다. 성공하면 한 세대에 모든 기록을 남기고 빈 묶음은 세대와 커서를 유지한다. `--on-error continue`로 살펴본 실패 결과도 저장하지 않는다.
+- 등록 전 3건 실패 후 `node --import tsx --test packages/cli/tests/batch-session.test.ts` 3건 통과. 직접 순차 전송과 동일한 체크포인트, 미리보기, 지연 효과와 구독, 입력 검증·처리 중 실패·취소 후 바이트 보존과 동시 저장 한 건만 승인되는 것을 확인했다. `artifacts/cli/phase-h54-{before,focus}.log`.
+- 언어 모듈 변경 중 `linkedNames` 누락으로 전체 23건 실패, 이어 `definitions` 중복으로 타입 검사가 중단됐다. 코어를 수정하지 않고 공개 진입점이 다시 연결된 뒤 A의 타입 검사와 전체 293건 통과. 가이드 47번째 블록에서 기존 `dock` 이름과 충돌해 새 예제를 `pier`로 분리했다. `npm --prefix packages/cli run test:consumer` 설치본 가이드 55블록 통과. `artifacts/cli/phase-h54{,-current}.log`, `phase-h54-consumer.json`.
+- 여러 저장소에 대한 원자성은 제공하지 않는다. 다음은 코어 `f749603`의 공개 입력을 방과 네트워크에 연결하는 작업이다. 단가를 보낼 수 없어야 하고, 응답 유실 후 수량과 배송료의 키 순서를 바꿔 확인해도 매출과 출력이 한 번만 남아야 한다.
+
 ## 2026-12-20 KST · H53 · 전송 결과와 미전송 입력을 보존하는 재개 파일
 
 - `packages/cli/src/{core,recordings,batches,delivery}.ts`, `examples/tickets.batch.yaml`, `tests/{batch-delivery.test.ts,browser-sdk.mjs}`, README와 가이드. `simulate batch`는 0초의 새 실행기에서 `eventBuffer.append/drain`으로 입력을 처리한다. `--limit`, `--on-error`, `--emit delivery|continuation`, `resume batch`를 지원한다. CLI의 `batch-continuation`은 코어 스냅샷과 `pending()`을 분리해 담는다. 실패 시 최초 오류·원인·규칙 위치와 거부된 입력 위치를 보존하고 출력은 항목별로 한 번만 싣는다.
