@@ -26,7 +26,15 @@ import {
   expectRevision,
   preview,
 } from './documents.js'
-import { decode, auxiliarySource, readSource, source, located, type Diagnose } from './input.js'
+import {
+  decode,
+  auxiliarySource,
+  inputPath,
+  readSource,
+  source,
+  located,
+  type Diagnose,
+} from './input.js'
 import { overlaidSource } from './locations.js'
 import { elapsed, observe, play } from './program.js'
 import { identifier, LocatedFailure, reject, text } from './protocol.js'
@@ -60,6 +68,7 @@ export const worldEditSchema = z.strictObject({
   expectedRevision: identifier.optional(),
   changes: z.array(change).min(1).max(256),
 })
+const pinnedEdit = worldEditSchema.required({ expectedRevision: true })
 type WorldEdit = z.infer<typeof worldEditSchema>
 const delta = z.strictObject({
   id: featureId,
@@ -76,6 +85,7 @@ const report = z.strictObject({
   applied: z.boolean(),
   changes: z.array(delta),
   recompile: z.array(z.string()),
+  undo: pinnedEdit.optional(),
 })
 const location = {
   file: source.file,
@@ -96,16 +106,23 @@ function find(world: World, id: string) {
   return { index, item: world.architecture.features[index] }
 }
 function quantity({ id, property, value }: z.infer<typeof change>, index: number) {
-  const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(m|deg)?$/.exec(value)
+  // An inverse may contain a small angle formatted in scientific notation.
+  const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(m|deg)?$/.exec(value)
   const unit = units[property]
-  if (!match || (match[2] ?? '') !== unit || !Number.isFinite(Number(match[1])))
+  const number = Number(match?.[1])
+  if (
+    !match ||
+    (match[2] ?? '') !== unit ||
+    !Number.isFinite(number) ||
+    (number === 0 && /[1-9]/.test(match[1].split(/[eE]/, 1)[0]))
+  )
     reject('unit.invalid', ['changes', index, 'value'], '속성의 단위를 확인하세요.', {
       id,
       property,
       unit,
       value,
     })
-  return Number(match[1])
+  return number
 }
 
 function candidate(original: World, changes: WorldEdit['changes']) {
@@ -159,16 +176,31 @@ async function stage({ env, command }: Call, spec: WorldEdit) {
   if (serializeWorld(reread) !== serializeWorld(world))
     reject('world.roundTrip', ['world'], '저장 후 월드가 일치하지 않습니다.')
   const store = documents(env)
+  const nextRevision = changes.length ? store.revision(output) : base.revision
   const result = report.parse({
     world: target,
     baseRevision: base.revision,
-    nextRevision: changes.length ? store.revision(output) : base.revision,
+    nextRevision,
+    ...(changes.length > 0 && {
+      undo: {
+        version: 1,
+        kind: 'world-edit',
+        world: target,
+        expectedRevision: nextRevision,
+        changes: changes.map(({ id, property, before }) => ({
+          id,
+          property,
+          value: String(before) + units[property],
+        })),
+      },
+    }),
     changes,
     recompile,
     applied: apply && changes.length > 0,
   })
   await publishDocument(store, target, base.revision, output, result.applied)
-  if (options.passThrough) return { ...spec, world: target, expectedRevision: base.revision }
+  if (options.passThrough || command.verb === 'compose')
+    return { ...spec, world: target, expectedRevision: base.revision }
   return result
 }
 
@@ -224,7 +256,7 @@ const feature: Resource = {
           ...assignment,
           ...(verb === 'plan' ? { passThrough } : verb === 'diff' ? {} : { dryRun }),
         }),
-        result: verb === 'plan' ? z.union([report, worldEditSchema]) : report,
+        result: verb === 'plan' ? z.union([report, pinnedEdit]) : report,
         run(call, args) {
           const { property, value } = args
           return stage(call, {
@@ -243,26 +275,70 @@ const edits: Resource = {
   kind: 'world-edit',
   aliases: ['world-edits'],
   summary: 'One atomic batch of world feature changes',
-  operations: (['plan', 'diff', 'apply'] as const).map((verb) =>
+  operations: [
     operation({
-      ...changePolicy(verb),
-      verb,
-      defaultResource: true,
-      summary:
-        verb === 'apply'
-          ? 'Commit a revision-pinned world edit'
-          : 'Validate a world edit and report the delta',
+      ...preview,
+      revision: true,
+      verb: 'compose',
+      summary: 'Combine two compatible edits into one checked, revision-pinned declaration',
       args: z.strictObject({
         ...source,
-        ...(verb === 'plan' ? { passThrough } : verb === 'apply' ? { dryRun } : {}),
+        with: text.describe('Second world edit path (- for stdin)'),
+        passThrough,
       }),
-      result: verb === 'plan' ? z.union([report, worldEditSchema]) : report,
+      result: pinnedEdit,
       async run(call, args) {
-        const input = await readSource(call.env, args)
-        return stage(call, input.interpret(worldEditSchema.parse))
+        if (inputPath(args) === '-' && args.with === '-')
+          reject(
+            'input.conflict',
+            ['arguments', 'with'],
+            '두 변경안을 같은 표준 입력에서 읽을 수 없습니다.',
+          )
+        const first = (await readSource(call.env, args)).interpret(worldEditSchema.parse)
+        const next =
+          args.with === '-'
+            ? await readSource(call.env, { stdin: true })
+            : await auxiliarySource(call.env, args.with, 'with')
+        const second = next.interpret(worldEditSchema.parse)
+        const world = worldPath({ world: first.world })
+        if (world !== worldPath({ world: second.world }))
+          reject('world.mismatch', ['arguments', 'with'], '같은 월드의 변경안만 합성할 수 있습니다.')
+        if (
+          first.expectedRevision &&
+          second.expectedRevision &&
+          first.expectedRevision !== second.expectedRevision
+        )
+          reject('revision.conflict', ['arguments', 'with'], '변경안의 기준 버전이 다릅니다.')
+        const combined = worldEditSchema.parse({
+          ...first,
+          world,
+          expectedRevision: first.expectedRevision ?? second.expectedRevision,
+          changes: [...first.changes, ...second.changes],
+        })
+        return stage(call, combined)
       },
     }),
-  ),
+    ...(['plan', 'diff', 'apply'] as const).map((verb) =>
+      operation({
+        ...changePolicy(verb),
+        verb,
+        defaultResource: true,
+        summary:
+          verb === 'apply'
+            ? 'Commit a revision-pinned world edit'
+            : 'Validate a world edit and report the delta',
+        args: z.strictObject({
+          ...source,
+          ...(verb === 'plan' ? { passThrough } : verb === 'apply' ? { dryRun } : {}),
+        }),
+        result: verb === 'plan' ? z.union([report, pinnedEdit]) : report,
+        async run(call, args) {
+          const input = await readSource(call.env, args)
+          return stage(call, input.interpret(worldEditSchema.parse))
+        },
+      }),
+    ),
+  ],
 }
 
 const world: Resource = {

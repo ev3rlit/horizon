@@ -85,6 +85,8 @@ test('invalid units, range, ID, input, version, busy state, write permission and
     [['set', ...target, ...flags, ...pin, '--session', 'other'], 'context.session'],
     [['set', ...target, ...flags, '--expected-revision', 'stale'], 'revision.conflict'],
     [['set', ...target.slice(0, 3), '2s', ...flags, ...pin], 'unit.invalid'],
+    [['set', 'feature', 'corona', 'yaw', '1e-999deg', ...flags, ...pin], 'unit.invalid'],
+    [['set', 'feature', 'corona', 'yaw', '1e999deg', ...flags, ...pin], 'unit.invalid'],
     [['set', ...target.slice(0, 3), '510', ...flags, ...pin], 'unit.invalid'],
     [['set', ...target.slice(0, 3), '50001m', ...flags, ...pin], 'schema.invalid'],
     [['set', 'feature', 'east-guard', 'radius', '213m', ...flags, ...pin], 'property.invalid'],
@@ -214,6 +216,7 @@ test('a YAML world supports multiple edits in one batch, including a no-op', asy
   }
   const result = cli(['apply', 'world-edit', '--stdin', ...project], 0, JSON.stringify(input))
   assert.equal(result.value.changes.length, 2)
+  assert.equal(result.value.undo.changes.length, 2)
   const saved = parse(await readFile(join(dir, 'boreal.yaml'), 'utf8'))
   assert.equal(saved.architecture.features[1].yaw, -10)
   assert.equal(saved.architecture.features[2].height, 510)
@@ -224,6 +227,114 @@ test('a YAML world supports multiple edits in one batch, including a no-op', asy
   )
   assert.equal(next.value.applied, false)
   assert.equal(next.value.nextRevision, result.value.nextRevision)
+  const restored = cli(['apply', '--stdin', ...project], 0, JSON.stringify(result.value.undo))
+  assert.equal(restored.value.applied, true)
+  assert.deepEqual(parse(await readFile(join(dir, 'boreal.yaml'), 'utf8')), parse(yaml))
+})
+function declaration(args: string[], input?: string) {
+  const result = processRun([...args, '--pass-through'], input)
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stderr, '')
+  return JSON.parse(result.stdout)
+}
+test('independent world plans compose into one checked edit and version-pinned undo and redo', async (t) => {
+  const { dir, path, flags, project, original } = await example(t)
+  const plan = (args: string[]) => declaration(['plan', 'feature', ...args, ...flags])
+  const east = plan(['east-guard', 'height', '510m'])
+  const halo = plan(['corona', 'yaw', '-21deg'])
+  const west = plan(['west-guard', 'height', '480m'])
+  for (const [name, op] of [
+    ['halo.json', halo],
+    ['west.json', west],
+  ])
+    await writeFile(join(dir, name), JSON.stringify(op))
+  const combine = (left: unknown, right: string) =>
+    declaration(
+      ['compose', 'world-edit', '--stdin', '--with', right, '--read-only', ...project],
+      JSON.stringify(left),
+    )
+  const batch = combine(combine(east, 'halo.json'), 'west.json')
+  const fromRight = cli(
+    ['compose', 'world-edit', ...project, '-f', 'halo.json', '--with', '-'],
+    0,
+    JSON.stringify({ ...east, expectedRevision: undefined }),
+  ).value
+  assert.deepEqual(fromRight, { ...halo, changes: [...halo.changes, ...east.changes] })
+  assert.deepEqual(batch, { ...east, changes: [...east.changes, ...halo.changes, ...west.changes] })
+  const apply = (spec: unknown, status = 0, ...args: string[]) =>
+    cli(['apply', '--stdin', ...project, ...args], status, JSON.stringify(spec))
+  const preview = apply(batch, 0, '--dry-run', '--read-only').value
+  assert.deepEqual(
+    preview.changes.map((item: { id: string }) => item.id),
+    ['east-guard', 'corona', 'west-guard'],
+  )
+  assert.equal(preview.undo.expectedRevision, preview.nextRevision)
+  assert.equal(apply(preview.undo, 1).error.code, 'revision.conflict')
+  assert.equal(await readFile(path, 'utf8'), original)
+  const updated = apply(batch).value
+  const changed = await readFile(path, 'utf8')
+  assert.deepEqual(updated, { ...preview, applied: true })
+  const restored = apply(updated.undo).value
+  assert.deepEqual(parseWorld(await readFile(path, 'utf8')), parseWorld(original))
+  assert.equal(apply(updated.undo, 1).error.code, 'revision.conflict')
+  assert.equal(apply(restored.undo).value.applied, true)
+  assert.equal(await readFile(path, 'utf8'), changed)
+  const other = cli([
+    'set',
+    'feature',
+    'west-guard',
+    'height',
+    '490m',
+    ...flags,
+    '--expected-revision',
+    updated.nextRevision,
+  ]).value
+  assert.notEqual(other.nextRevision, updated.nextRevision)
+  const external = await readFile(path, 'utf8')
+  assert.equal(apply(updated.undo, 1).error.code, 'revision.conflict')
+  assert.equal(await readFile(path, 'utf8'), external)
+})
+test('composition refuses incompatible targets and versions, duplicate assignments and oversized batches', async (t) => {
+  const { dir, path, flags, project, original } = await example(t)
+  const op = declaration(['plan', ...target, ...flags])
+  const entry = { id: 'west-guard', property: 'height', value: '490m' }
+  const args = ['compose', 'world-edit', '--stdin', '--with', 'right.json', ...project]
+  for (const [right, code] of [
+    [{ ...op, world: 'second.json', changes: [entry] }, 'world.mismatch'],
+    [{ ...op, expectedRevision: 'stale', changes: [entry] }, 'revision.conflict'],
+    [op, 'change.duplicate'],
+    [{ ...op, changes: [{ ...entry, value: '510s' }] }, 'unit.invalid'],
+    [{ ...op, changes: Array(256).fill(entry) }, 'schema.invalid'],
+  ]) {
+    await writeFile(join(dir, 'right.json'), JSON.stringify(right))
+    assert.equal(cli(args, 1, JSON.stringify(op)).error.code, code)
+  }
+  assert.equal(
+    cli(['compose', 'world-edit', '--stdin', '--with', '-', ...project], 1, JSON.stringify(op)).error
+      .code,
+    'input.conflict',
+  )
+  assert.equal(await readFile(path, 'utf8'), original)
+})
+test('undo reproduces a small non-zero angle and never publishes a no-op', async (t) => {
+  const { flags, path, original, project } = await example(t)
+  const base = parseWorld(original)
+  const spire = base.architecture.features.find((item) => item.id === 'east-guard')
+  assert.ok(spire?.kind === 'spire')
+  spire.yaw = 1e-7
+  await writeFile(path, serializeWorld(base))
+  const args = ['feature', 'east-guard', 'yaw', '1deg', ...flags]
+  const plan = cli(['plan', ...args]).value
+  const change = cli(['set', ...args, '--expected-revision', plan.baseRevision]).value
+  assert.equal(change.undo.changes[0].value, '1e-7deg')
+  const noop = cli(['set', ...args, '--expected-revision', change.nextRevision]).value
+  assert.equal(noop.applied, false)
+  assert.ok(!('undo' in noop))
+  assert.equal(
+    cli(['apply', '--stdin', ...project], 0, JSON.stringify(change.undo)).value.nextRevision,
+    plan.baseRevision,
+  )
+  assert.equal(await readFile(path, 'utf8'), serializeWorld(base))
 })
 test('headless world evaluation and IR agree with the inspector', () => {
   for (const [verb, options, reference] of [

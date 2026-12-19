@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H8 · 월드 변경안 합성과 되돌리기
+
+- `packages/cli/src/world.ts`, `tests/world.test.ts`, `guides/commands.ko.md`. `compose world-edit -f east.json --with west.json --pass-through`는 현재 버전에 묶인 하나의 변경안을 내놓는다. 결과도 다시 합성할 수 있다. 원래 편집과 같은 검증·생성 단계를 거치며 저장은 `apply`만 수행한다. 실제로 바뀐 속성은 결과의 `undo`로 되돌린다. 이 역변경도 일반적인 변경안이고 새 버전에만 적용된다. YAML 주석과 서식까지 복구하는 방식은 아니다.
+- 새 검사 4건의 최초 실패를 확인하고 세 계획의 합성·적용·복구·재적용, 타 작성자의 변경 뒤 역변경 거부, 서로 다른 월드·버전·중복 속성·두 stdin·256건 초과·잘못된 단위 거부, 1e-7도와 무변경을 검사했다. A의 타입 검사 및 전체 118건, `npm --prefix packages/cli run test:consumer` 설치본 예제 14블록 포함 통과했다. `artifacts/cli/{phase-h8-before.log,phase-h8-focus.log,phase-h8.log,consumer.json}`.
+- 새 코어 `b87dbea`에 복제 계약이 추가됐다. 다음은 계약을 기존 호스트에 붙여도 전송 필드가 늘지 않고, 충돌 시 호스트와 플러그인 원문 양쪽을 진단하며 타 피어에 비공개 상태가 나타나지 않음을 검증한다.
+
 ## 2026-12-20 KST · H7 · Studio 선택 범위와 월드 진단 대조
 
 - `packages/cli/src/{world,world-test,headless,locations}.ts`, `tests/{studio-parity.mjs,studio-locations.mjs,locations.test.ts}`, README. 코어의 월드 검증과 내장 시뮬레이션 오류를 해당 파일에 연결한다. `simulate world --replay`에서 별도 입력 오류가 월드의 `simulation` 전체를 가리키던 실패를 재현했다. 이제 원래 오류 경로 `simulation.inputs[i]`와 외부 파일의 실제 범위 `[i]`를 따로 보존한다.

@@ -109,6 +109,23 @@ everlight inspect feature west-guard -f boreal.json --json
 
 동쪽은 510 m, 서쪽은 470 m다. `apply`를 같은 변경안으로 반복하면 `revision.conflict`다. 새 계획을 받아 바뀐 부분을 다시 검토한다. `--world 01-boreal`은 `worlds/01-boreal.json`을 가리킨다. `-f boreal.json`과는 다른 파일이다. `set feature`로 바로 수정할 때도 `--expected-revision`이 필요하다. 길이는 `m`, 각도는 `deg`, 구획·구간 수는 단위 없는 정수를 사용한다.
 
+### 여러 속성을 함께 바꾸고 되돌리기
+
+```sh
+everlight plan feature east-guard height 550m -f boreal.json --pass-through > east.json
+everlight plan feature corona yaw -21deg -f boreal.json --pass-through |
+  everlight compose world-edit -f east.json --with - --pass-through > pair.json
+everlight diff -f pair.json
+everlight apply -f pair.json --json > changed.json
+node -p "JSON.stringify(require('./changed.json').value.undo)" |
+  everlight apply --stdin --json > restored.json
+everlight inspect feature east-guard -f boreal.json --json
+```
+
+`compose world-edit`는 두 변경안을 입력 순서대로 합치고 현재 버전을 고정한다. 같은 월드만 지정할 수 있고 기준 버전이 충돌하거나 같은 속성이 두 번 나오면 실패한다. 합성 결과를 다음 합성에 다시 사용할 수 있다. 한 번에 최대 256개 속성을 검증하고 한 파일에 저장한다.
+
+예제는 동쪽 첨탑을 550 m로 바꾸고 고리의 방향도 수정한 뒤 두 속성을 원래 값으로 돌린다. 마지막 조회는 다시 510 m다. `value.undo`는 직전 변경 결과의 버전에서만 적용된다. 되돌린 결과의 `undo`는 다시 실행할 때 쓴다. 값이 그대로인 속성은 생략하며 변경이 하나도 없으면 `undo`가 없다. 원본의 들여쓰기와 주석을 복구하지는 않는다.
+
 ## 세션과 이벤트
 
 세션은 명시적으로 요청한 시점까지만 진행한다. 새 세션의 기본 시각은 0초다. `step`의 시각은 누적된 절대 시각이다. 결과의 `revision`을 다음 변경의 기준으로 쓴다.
