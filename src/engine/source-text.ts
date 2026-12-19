@@ -1,9 +1,39 @@
-import { findNodeAtLocation, parseTree, visit, type Node, type ParseError } from 'jsonc-parser'
-import { isNode, parseDocument, visit as walk } from 'yaml'
+import {
+  findNodeAtLocation,
+  findNodeAtOffset,
+  getNodePath,
+  parseTree,
+  visit,
+  type Node,
+  type ParseError,
+} from 'jsonc-parser'
+import { isNode, isMap, isSeq, isScalar, parseDocument, visit as walk } from 'yaml'
 import type { SourcePath } from './result.js'
 
 export type Span = [start: number, end: number]
 type Format = 'json' | 'yaml'
+type Token = { key: boolean; path: SourcePath; label: string }
+
+// Keep the container path for a property and the full path for its value.
+// Comments, punctuation and numeric literals cannot name a declaration.
+function yamlToken(node: unknown, offset: number, path: SourcePath, key = false): Token | undefined {
+  if (!isNode(node) || !node.range || offset < node.range[0] || offset >= node.range[1]) return
+  if (isScalar(node) && typeof node.value === 'string') return { key, path, label: node.value }
+  if (isSeq(node)) {
+    for (const [i, item] of node.items.entries()) {
+      const found = yamlToken(item, offset, [...path, i])
+      if (found) return found
+    }
+  } else if (isMap(node)) {
+    for (const pair of node.items) {
+      const name = pair.key
+      if (!isScalar(name) || typeof name.value !== 'string') continue
+      const found =
+        yamlToken(name, offset, path, true) ?? yamlToken(pair.value, offset, [...path, name.value])
+      if (found) return found
+    }
+  }
+}
 
 /** Strict parsing stays in charge. The tolerant JSON tree is built only if
  * the author requests locations and never supplies a value to the compiler. */
@@ -62,19 +92,32 @@ export function sourceText(text: string, format: Format) {
       throw error
     }
   }
-  function range(path: SourcePath): Span | undefined {
-    if (format === 'yaml') {
-      const node = yaml?.getIn(path, true)
-      if (isNode(node) && node.range) return [node.range[0], node.range[1]]
-      return
-    }
+  function jsonTree() {
     if (!tree) {
       const problems: ParseError[] = []
       tree = parseTree(json, problems, { disallowComments: true })
       const first = problems[0]
       if (first) syntax ??= [bom + first.offset, bom + first.offset + first.length]
     }
-    const node = tree && findNodeAtLocation(tree, path)
+    return tree
+  }
+  function token(offset: number): Token | undefined {
+    if (format === 'yaml') return yamlToken(yaml?.contents, offset, [])
+    const root = jsonTree()
+    const node = root && findNodeAtOffset(root, offset - bom)
+    if (!node || node.type !== 'string') return
+    const key = node.parent?.type === 'property' && node.parent.children?.[0] === node
+    const path = getNodePath(node)
+    return { key, path: key ? path.slice(0, -1) : path, label: node.value }
+  }
+  function range(path: SourcePath): Span | undefined {
+    if (format === 'yaml') {
+      const node = yaml?.getIn(path, true)
+      if (isNode(node) && node.range) return [node.range[0], node.range[1]]
+      return
+    }
+    const root = jsonTree()
+    const node = root && findNodeAtLocation(root, path)
     if (node) return [node.offset + bom, node.offset + bom + node.length]
   }
   function invalid(): Span {
@@ -87,7 +130,7 @@ export function sourceText(text: string, format: Format) {
     }
     return syntax ?? [0, 0]
   }
-  return { read: format === 'json' ? readJSON : readYAML, range, invalid }
+  return { read: format === 'json' ? readJSON : readYAML, range, invalid, token }
 }
 
 /** Line and column are one based, offsets and columns use UTF-16 code units

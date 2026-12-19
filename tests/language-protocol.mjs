@@ -51,6 +51,8 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     next('textDocument/didChange', { textDocument: { uri, version }, contentChanges })
   const complete = (uri, position) =>
     session.sendRequest('textDocument/completion', { textDocument: { uri }, position })
+  const definitions = (uri, position) =>
+    session.sendRequest('textDocument/definition', { textDocument: { uri }, position })
   const close = (uri) => next('textDocument/didClose', { textDocument: { uri } })
   try {
     const ready = session.sendRequest('initialize', {
@@ -77,6 +79,7 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.equal(initial.capabilities.textDocumentSync.change, 2)
     assert.equal(initial.capabilities.textDocumentSync.openClose, true)
     assert.ok(initial.capabilities.completionProvider)
+    assert.equal(initial.capabilities.definitionProvider, true)
     await session.sendNotification('initialized', {})
     if (plugins) {
       const declaration = 'version: 1\ncompose:\n  - use: gr\n    options: {id: Pear, trees: 2}\n'
@@ -216,6 +219,10 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     )
     const { range: target, newText } = completions.items[0].textEdit
     assert.deepEqual((await change(uri, 6, { range: target, text: newText })).diagnostics, [])
+    const start = trial.indexOf('"wood"')
+    assert.deepEqual(await definitions(uri, column(target.start.character + 2)), [
+      { uri, range: range(start, start + 6) },
+    ])
     const chunks = JSON.stringify({
       kind: 'streaming',
       version: 1,
@@ -237,6 +244,43 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       'west',
     )
     assert.deepEqual((await change(uri, 8, replace(chunks, '"x":0', '"x":1'))).diagnostics, [])
+    // Only the current buffer has this definition. It is never read from disk.
+    const warehouse = [
+      '# 실시간 창고 📦',
+      'version: 1',
+      'entities:',
+      '  - kind: entity',
+      '    id: Dock',
+      '    components: []',
+      '    rules:',
+      '      - kind: when',
+      '        trigger:',
+      '          kind: event',
+      '          name: load',
+      '          fields: [{kind: field, id: quantity, input: {kind: integer, min: 1, max: 8}}]',
+      '        effects:',
+      '          - {kind: emit, name: loaded, value: {kind: payload, field: qua}}',
+      'systems: []',
+    ]
+    const tab = 'untitled:warehouse.yaml'
+    const missing = await open(tab, 'yaml', warehouse.join('\r\n'))
+    assert.equal(missing.diagnostics[0].code, 'input.unknownField')
+    const word = warehouse[13].indexOf('qua')
+    const proposed = (await complete(tab, row(13, word + 3))).items
+    assert.deepEqual(
+      proposed.map((x) => x.label),
+      ['quantity'],
+    )
+    assert.equal(proposed[0].detail, 'integer ≥ 1 ≤ 8')
+    const edit = proposed[0].textEdit
+    assert.deepEqual((await change(tab, 2, { range: edit.range, text: edit.newText })).diagnostics, [])
+    const index = warehouse[11].indexOf('quantity')
+    assert.deepEqual(await definitions(tab, row(13, word + 2)), [
+      { uri: tab, range: { start: row(11, index), end: row(11, index + 8) } },
+    ])
+    assert.equal(await definitions(tab, row(0, 3)), null)
+    await close(tab)
+    assert.equal(await definitions(tab, row(13, word + 1)), null)
     const closed = await close(uri)
     assert.equal(closed.uri, uri)
     assert.deepEqual(closed.diagnostics, [])

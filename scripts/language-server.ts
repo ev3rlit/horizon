@@ -44,6 +44,7 @@ connection.onInitialize(({ capabilities, initializationOptions }) => {
       positionEncoding: PositionEncodingKind.UTF16,
       textDocumentSync: { openClose: true, change: TextDocumentSyncKind.Incremental },
       completionProvider: { triggerCharacters: ['"', "'", ':', '{', ',', ' '] },
+      definitionProvider: true,
     },
     serverInfo: { name: 'Everlight' },
   }
@@ -147,6 +148,18 @@ connection.onCompletion(({ textDocument: { uri }, position }, token): Completion
       },
     })),
   }
+})
+connection.onDefinition(({ textDocument: { uri }, position }, token) => {
+  const doc = documents.get(uri)
+  if (!doc || token.isCancellationRequested) return null
+  const input = read(doc)
+  if (Buffer.byteLength(input.text) > limit) return null
+  const result = tools.definitions(input, doc.offsetAt(position))
+  if (!result.ok || !result.value.length) return null
+  return result.value.map(({ start, end }) => ({
+    uri,
+    range: { start: doc.positionAt(start), end: doc.positionAt(end) },
+  }))
 })
 connection.onShutdown(() => {
   documents.clear()

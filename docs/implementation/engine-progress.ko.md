@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 이벤트 필드와 명령의 자동 완성과 정의 이동
+
+- `f749603` 이후 `src/engine/language/{index,links}.ts`, `src/engine/source-text.ts`, `scripts/language-server.ts`에서 자동 완성과 정의 이동에 같은 선언 경로를 사용한다. `payload`가 속한 규칙, 명령의 공개 필드와 기본값, 게임을 포함한 입력 기록, 권한, 관측 신호를 찾는다. 시스템이 여러 대상에 적용돼도 원본은 한 번만 나타난다. 충돌 레이어에서 수신할 수 없는 두 이벤트를 제안하던 문제를 재현하여 모든 물체가 수신할 수 있는 이벤트만 남겼다.
+- `tests/composition-field-review.test.ts`, `tests/language-protocol.mjs`와 `docs/language-server.ko.md`에 BOM·CRLF·이스케이프·주석·같은 이름의 구역·닫힌 문서·실제 편집 후 이동 검사를 추가했다. 묶음·전달 결과·실패 경로 자료형도 검사한다. 완성은 임시 입력을 쓸 수 있고 정의 이동은 엄격하게 읽은 같은 문서 안에서만 작동한다. 원격 자료와 등록되지 않은 함수는 불러오지 않는다.
+- `npm run test:language` 33건, `check`, `test:composition` 377건, `build:core`, `worlds:check` 11월드, `npm test` 783건, `test:consumer`의 설치한 언어 서버와 예제 통과. `artifacts/engine/field-links-{red,batch-red,full,consumer}.log`, `field-sweep-{red,green}.log` 참조.
+- 다음은 `artifacts/engine/tick-before.log`에 재현한 주기 오차다. 기존 `every(seconds(1/60))`은 첫 1초에 59회 실행된다. 초당 횟수를 명시하면 정수 마이크로초로 처리하더라도 1초 경계에서 60회 실행되어야 한다. ECS 추가·제거, 중간 실패, 같은 시각의 입력 순서, 재생과 복원도 대조한다.
+
 ## 2026-12-20 KST · 명령별로 외부에 허용할 이벤트 필드 제한
 
 - `17b3588` 이후 `src/engine/domains/{parameters,schema,execution}.ts`와 `composition/fields.ts`에 `recordInput(...field)`을 추가했다. 명령의 기본값 전체와 사용자가 바꿀 수 있는 범위를 컴파일할 때 검사한다. 생략 시 기본값을 쓰고 일부만 쓰거나 임의로 고정 필드를 덧붙인 요청은 상태 변경 전에 거부한다. `ai`, `streaming`, `network`가 같은 검사와 공개 규격을 사용한다. `remote.send`에 전달한 접근자가 호출되던 문제를 재현하고 수정했다. 재전송·확인은 키 순서와 무관하게 같은 값을 식별한다.

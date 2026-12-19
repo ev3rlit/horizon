@@ -1,15 +1,19 @@
 import type { z } from 'zod'
 import { declarationSource, type Diagnostic } from '../authoring.js'
+import { sourceText } from '../source-text.js'
 import { checkTree } from '../declarations.js'
 import {
   gameSchema,
+  eventBatchSchema,
+  deliveryReportSchema,
+  failureReportSchema,
   replaySchema,
   recordingSchema,
   changeSchema,
   snapshotSchema,
   type GameLibrary,
 } from '../composition/index.js'
-import { asIssue, err, issue, ok, type Result } from '../result.js'
+import { asIssue, attempt, err, issue, ok, type SourcePath, type Result } from '../result.js'
 import { reviewer, type DeclarationText } from '../review.js'
 import { worldSchema } from '../world.js'
 import { networkSchema } from '../network/schema.js'
@@ -29,9 +33,10 @@ import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
 import { cursor } from './cursor.js'
-import { linkedNames } from './links.js'
+import { linkedSuggestions, links } from './links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 export type { Suggestion } from './suggest.js'
+export type Definition = { path: SourcePath; start: number; end: number }
 const linked = new Set<z.ZodType>([
   worldSchema,
   gameSchema,
@@ -46,6 +51,8 @@ const linked = new Set<z.ZodType>([
 ])
 
 const tagged = new Map<string, z.ZodType>([
+  ['batch', eventBatchSchema],
+  ['game.failures', failureReportSchema],
   ['network', networkSchema],
   ['everlight.room', roomSchema],
   ['domain', domainSchema],
@@ -75,6 +82,7 @@ function schemaOf(doc: unknown, name: string) {
     if ('kind' in doc && typeof doc.kind === 'string' && tagged.has(doc.kind))
       return tagged.get(doc.kind)!
     if ('terrain' in doc) return worldSchema
+    if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
     if ('origin' in doc) return clockSchema
     if ('format' in doc) return bundleSchema
     if ('select' in doc) return querySchema
@@ -90,7 +98,7 @@ type Sources = {
 }
 export function languageTools({ features, data, registry }: Sources = {}) {
   const tools = reviewer({ features, data })
-  const definitions = new Map<z.ZodType, object>()
+  const schemas = new Map<z.ZodType, object>()
   let library: object | undefined
   function diagnostics(doc: DeclarationText): readonly Diagnostic[] {
     const source = declarationSource(doc.text, doc.format, doc.name)
@@ -112,6 +120,29 @@ export function languageTools({ features, data, registry }: Sources = {}) {
     } catch (e) {
       return source.diagnose(asIssue(e, 'validation', 'language.invalid'))
     }
+  }
+  function definitions(doc: DeclarationText, offset: number): Result<Definition[]> {
+    if (!Number.isInteger(offset) || offset < 0 || offset > doc.text.length)
+      return err(issue('language.offset', { phase: 'validation', kind: 'rejection' }))
+    return attempt(
+      () => {
+        const source = sourceText(doc.text, doc.format)
+        const root = source.read()
+        checkTree(root)
+        const point = source.token(offset)
+        if (!point) return []
+        const references = links({ ...point, root })?.get(point.label)
+        if (!references) return []
+        const targets: Definition[] = []
+        for (const path of references.paths.values()) {
+          const span = source.range(path)
+          if (span) targets.push({ path, start: span[0], end: span[1] })
+        }
+        return targets
+      },
+      'validation',
+      'declaration.invalid',
+    )
   }
   function complete(doc: DeclarationText, offset: number): Result<Suggestion[]> {
     if (!Number.isInteger(offset) || offset < 0 || offset > doc.text.length)
@@ -140,8 +171,8 @@ export function languageTools({ features, data, registry }: Sources = {}) {
         )
       }
       const rule = schemaOf(point.root, doc.name)
-      const names = linkedNames(point)
-      if (names) return ok(suggest({ enum: names }, { ...point, path: [] }, doc.format === 'json'))
+      const named = linkedSuggestions(point, doc.format === 'json')
+      if (named) return ok(named)
       if (
         registry &&
         rule === pluginSchema &&
@@ -161,15 +192,15 @@ export function languageTools({ features, data, registry }: Sources = {}) {
         if (values.length)
           return ok(suggest({ enum: values }, { ...point, path: [] }, doc.format === 'json'))
       }
-      let schema = definitions.get(rule)
+      let schema = schemas.get(rule)
       if (!schema) {
         schema = rule.toJSONSchema({ io: 'input' })
-        definitions.set(rule, schema)
+        schemas.set(rule, schema)
       }
       return ok(suggest(schema, point, doc.format === 'json'))
     } catch (e) {
       return err(asIssue(e, 'validation', 'language.completion'))
     }
   }
-  return Object.freeze({ complete, diagnostics })
+  return Object.freeze({ complete, diagnostics, definitions })
 }

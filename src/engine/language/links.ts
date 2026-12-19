@@ -1,55 +1,209 @@
+import { fieldSchema, type EventField } from '../composition/schema.js'
 import { compileGameResult } from '../composition/simulation.js'
+import type { GameGraph } from '../composition/plan.js'
+import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
-import { descend } from './suggest.js'
+import { descend, suggest, type Suggestion } from './suggest.js'
 
-/** The marker is in a reference outside the game. Link only its independent
- * game subtree, never the incomplete recording, body, or external asset. */
-export function linkedNames({ key, path, root }: Cursor) {
-  if (key) return
-  const field = path.at(-1)
-  if (field !== 'entity' && field !== 'component' && field !== 'event') return
+type Focus = Pick<Cursor, 'key' | 'path' | 'root'>
+type Reference = {
+  paths: Map<string, SourcePath>
+  input?: EventField['input']
+}
+function references() {
+  const names = new Map<string, Reference>()
+  const add = (name: string, path: SourcePath, input?: EventField['input']) => {
+    const match = names.get(name) ?? { paths: new Map<string, SourcePath>(), input }
+    // The compiler expands each system per matching entity. The source
+    // contains one definition, regardless of how many rows match.
+    match.paths.set(JSON.stringify(path), path)
+    names.set(name, match)
+  }
+  const fields = (base: SourcePath, values: readonly EventField[], used?: Set<string>) => {
+    for (const [i, { id, input }] of values.entries())
+      if (!used?.has(id)) add(id, [...base, 'fields', i, 'id'], input)
+  }
+  return { names, add, fields }
+}
+
+function sourcePath(root: unknown, path: SourcePath): SourcePath {
   const kind = descend(root, ['kind'])
-  const signal = kind === 'trials' && path[0] === 'signals' && path.length === 3
-  const input =
+  if (kind === 'streaming' && path[0] === 'chunks') return ['chunks', path[1], 'source']
+  if (kind === 'everlight.room' || kind === 'everlight.save') return ['snapshot', 'game']
+  if (kind === 'trials' || kind === 'domain' || kind === 'network' || kind === 'everlight.snapshot')
+    return ['game']
+  if (path[0] === 'simulation') return ['simulation', 'game']
+  return []
+}
+
+/** Resolve the enclosing event directly. The effect being edited is incomplete,
+ * so it must not be sent to a compiler or a registered operation. */
+function localFields({ path, root }: Focus) {
+  const prefix = sourcePath(root, path)
+  const inside = path.slice(prefix.length)
+  if (
+    !prefix.every((v, i) => v === path[i]) ||
+    !['entities', 'systems'].includes(String(inside[0])) ||
+    inside[2] !== 'rules' ||
+    inside[4] !== 'effects' ||
+    inside.includes('options') ||
+    descend(root, [...path.slice(0, -1), 'kind']) !== 'payload'
+  )
+    return
+  const trigger = [...path.slice(0, prefix.length + 4), 'trigger']
+  if (descend(root, [...trigger, 'kind']) !== 'event') return
+  const fields = fieldSchema
+    .array()
+    .max(32)
+    .safeParse(descend(root, [...trigger, 'fields']))
+  if (!fields.success) return
+  const refs = references()
+  refs.fields(trigger, fields.data)
+  return refs.names
+}
+
+function grantTargets({ root, path }: Focus) {
+  const refs = references()
+  const peer = descend(root, ['grants', path[1], 'peer'])
+  const assigned = new Set<unknown>()
+  const grants = descend(root, ['grants'])
+  if (peer && Array.isArray(grants))
+    for (const [i, g] of grants.entries())
+      if (i !== path[1] && descend(g, ['peer']) === peer) assigned.add(descend(g, ['action']))
+  const commands = descend(root, ['commands'])
+  if (Array.isArray(commands))
+    for (const [i, op] of commands.entries()) {
+      const name = descend(op, ['id'])
+      if (typeof name === 'string' && !assigned.has(name)) refs.add(name, ['commands', i, 'id'])
+    }
+  return refs.names
+}
+
+// Every body on a sweep layer can be the first hit. Intersect their
+// routes in one pass, keeping each definition on that layer navigable.
+function sweepFilter(root: unknown, layer: unknown, graph: GameGraph) {
+  const bodies = descend(root, ['bodies'])
+  const targets = new Set<string>()
+  if (Array.isArray(bodies))
+    for (const body of bodies) {
+      const id = descend(body, ['entity'])
+      if (descend(body, ['layer']) === layer && typeof id === 'string') targets.add(id)
+    }
+  const receivers = new Map<string, Set<string>>()
+  for (const { trigger, entity } of graph.rules) {
+    if (trigger.kind !== 'event' || !targets.has(entity)) continue
+    const names = receivers.get(trigger.name) ?? new Set<string>()
+    names.add(entity)
+    receivers.set(trigger.name, names)
+  }
+  return (id: string, name: string) => targets.has(id) && receivers.get(name)?.size === targets.size
+}
+
+/** A single binding table serves completion and navigation. Outside an
+ * effect, link only the independent game subtree, never the unfinished
+ * event, command, recording, body or deferred asset. */
+export function links(focus: Focus) {
+  const { key, path, root } = focus
+  const kind = descend(root, ['kind'])
+  const field = path.at(-1)
+  if (!key && field === 'field') return localFields(focus)
+  const host = kind === 'domain' || kind === 'network'
+  if (!key && kind === 'network' && path[0] === 'grants' && path.length === 3 && field === 'action')
+    return grantTargets(focus)
+  const command = host && path[0] === 'commands'
+  const exposed =
+    !key && command && path.length === 6 && path[2] === 'input' && path[3] === 'fields' && field === 'id'
+  const base = path.slice(0, -1)
+  const recording =
     kind === 'trials' &&
-    path[0] === 'runs' &&
-    path[2] === 'recording' &&
-    path[3] === 'inputs' &&
-    path.length === 6
+    base[0] === 'runs' &&
+    base[2] === 'recording' &&
+    base[3] === 'inputs' &&
+    base.length === 5
+  const world = base[0] === 'simulation' && base[1] === 'inputs' && base.length === 3
+  const input = recording || world || (command && base.length === 2)
   const body =
-    kind === 'streaming' &&
-    path[0] === 'chunks' &&
-    path[2] === 'bodies' &&
-    path.length === 5 &&
-    field === 'entity'
-  if (!signal && !input && !body) return
-  const source = descend(root, body ? ['chunks', path[1], 'source'] : ['game'])
+    !key &&
+    field === 'entity' &&
+    ((kind === 'streaming' && path[0] === 'chunks' && path[2] === 'bodies' && path.length === 5) ||
+      (host && path[0] === 'bodies' && path.length === 3))
+  const signal =
+    !key &&
+    (field === 'entity' || field === 'component') &&
+    ((kind === 'trials' && path[0] === 'signals' && path.length === 3) ||
+      (host && path[0] === 'bindings' && path[2] === 'source' && path.length === 4) ||
+      (kind === 'network' && path[0] === 'fields' && path[2] === 'signal' && path.length === 4) ||
+      (path[0] === 'simulation' && path[1] === 'bindings' && path[3] === 'source' && path.length === 5))
+  const keys = input && key && field === 'value'
+  const route = input && !key && (field === 'event' || field === 'entity')
+  if (!body && !signal && !route && !keys && !exposed) return
+  const prefix = sourcePath(root, path)
+  const source = descend(root, prefix)
   if (!source || typeof source !== 'object' || 'kind' in source) return
   const game = compileGameResult(source)
   if (!game.ok) return
   const { ir, graph } = game.value
-  if (body) return ir.entities.map((x) => x.id)
-  const selected = (sibling: string) => descend(root, [...path.slice(0, -1), sibling])
-  const names = new Set<string>()
-  if (signal && field !== 'event') {
-    const entity = selected('entity'),
-      component = selected('component')
-    for (const column of graph.columns) {
-      if (field === 'entity' && (!component || component === column.component)) {
-        for (const id of column.entities) names.add(id)
+  const refs = references()
+  const sibling = (name: string) => descend(root, [...(exposed ? path.slice(0, 2) : base), name])
+  const entity = sibling('entity')
+  const component = sibling('component')
+  const ids = new Map<string, SourcePath>()
+  for (const [i, item] of ir.entities.entries()) {
+    const start = [...prefix, 'entities', i]
+    if (route && field === 'entity') ids.set(item.id, [...start, 'id'])
+    if (
+      body ||
+      (signal && field === 'entity' && (!component || item.components.some((x) => x.id === component)))
+    )
+      refs.add(item.id, [...start, 'id'])
+    if (signal && field === 'component' && (!entity || item.id === entity))
+      for (const [j, column] of item.components.entries())
+        refs.add(column.id, [...start, 'components', j, 'id'])
+  }
+  if (body || signal) return refs.names
+  const onLayer =
+    command && sibling('kind') === 'sweep' ? sweepFilter(root, sibling('layer'), graph) : undefined
+  const event = sibling('event')
+  const used = new Set<string>()
+  if (exposed) {
+    const publicFields = descend(root, path.slice(0, 4))
+    if (Array.isArray(publicFields))
+      for (const [i, item] of publicFields.entries()) {
+        const name = descend(item, ['id'])
+        if (i !== path[4] && typeof name === 'string') used.add(name)
       }
-      if (field === 'component' && (!entity || column.entities.some((id) => id === entity)))
-        names.add(column.component)
-    }
   }
-  if (input && field !== 'component') {
-    const entity = selected('entity'),
-      event = selected('event')
-    for (const rule of graph.rules) {
-      if (rule.trigger.kind !== 'event') continue
-      if (field === 'entity' && (!event || event === rule.trigger.name)) names.add(rule.entity)
-      if (field === 'event' && (!entity || entity === rule.entity)) names.add(rule.trigger.name)
-    }
+  for (const rule of graph.rules) {
+    if (rule.trigger.kind !== 'event') continue
+    if (onLayer && !onLayer(rule.entity, rule.trigger.name)) continue
+    const matchesTarget = !entity || entity === rule.entity
+    const matchesEvent = !event || event === rule.trigger.name
+    const trigger = [...prefix, ...rule.path, 'trigger']
+    if (route && field === 'entity' && matchesEvent) refs.add(rule.entity, ids.get(rule.entity)!)
+    if (route && field === 'event' && matchesTarget) refs.add(rule.trigger.name, [...trigger, 'name'])
+    if ((keys || exposed) && matchesTarget && event === rule.trigger.name && rule.trigger.fields)
+      refs.fields(trigger, rule.trigger.fields, used)
   }
-  return [...names]
+  return refs.names
+}
+
+export function linkedSuggestions(point: Cursor, json: boolean): Suggestion[] | undefined {
+  const names = links(point)
+  if (!names) return
+  const local = { ...point, path: [], root: descend(point.root, point.path) }
+  if (point.key) {
+    const properties = Object.fromEntries(
+      [...names].map(([name, { input }]) => [
+        name,
+        input ? { type: input.kind, minimum: input.min, maximum: input.max } : {},
+      ]),
+    )
+    return suggest({ properties, required: Object.keys(properties) }, local, json)
+  }
+  const items = suggest({ enum: [...names.keys()] }, local, json)
+  for (const item of items) {
+    const range = names.get(item.label)?.input
+    if (range) item.detail = range.kind + ' ≥ ' + range.min + ' ≤ ' + range.max
+  }
+  return items
 }

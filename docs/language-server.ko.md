@@ -21,7 +21,37 @@ compose:
 
 한도를 넘으면 첫 진단의 `data.total`에 전체 수와 `data.omitted`에 생략한 수를 기록합니다. 메시지에도 한 번만 안내합니다. 예를 들어 243개 항목이 잘못되면 앞 200건의 위치와 생략한 43건이 표시됩니다. 오류를 고친 다음 변경 내용으로 다시 검사하면 뒤쪽 진단도 확인할 수 있습니다.
 
+## 입력 필드에서 정의로 이동하기
+
+`payload`의 `field`를 쓰면 이 규칙을 시작한 이벤트에서 이름과 수치 범위를 가져옵니다. [도메인 명령](domains.ko.md#손님이-정할-수-있는-주문-항목)의 기본값이나 실험·월드의 입력에서는 이미 적은 필드를 빼고 제안합니다. 명령의 `input.fields`에서 값을 바꿀 수 있는 항목을 고를 때도 원래 이벤트의 범위를 확인할 수 있습니다. `sweep`은 선택한 레이어의 모든 물체가 받을 수 있는 이벤트만 제안합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { languageTools } from 'everlight-engine/language'
+import { game, entity, when, event, field, integerInput, payload, emit }
+  from 'everlight-engine/composition'
+
+const cargo = game(entity('Dock',
+  when(event('load', field('quantity', integerInput(1, 8))), emit('loaded', payload('qua')))))
+const tools = languageTools()
+const file = { name: 'dock.game.json', format: 'json', text: JSON.stringify(cargo) }
+const cursor = file.text.lastIndexOf('"qua"') + 4
+const [choice] = tools.complete(file, cursor).value
+assert.equal(choice.detail, 'integer ≥ 1 ≤ 8')
+const text = file.text.slice(0, choice.start) + choice.text + file.text.slice(choice.end)
+assert.deepEqual(tools.diagnostics({ ...file, text }), [])
+const [origin] = tools.definitions({ ...file, text }, cursor).value
+assert.deepEqual(origin.path, ['entities', 0, 'rules', 0, 'trigger', 'fields', 0, 'id'])
+assert.equal(text.slice(origin.start, origin.end), '"quantity"')
+```
+
+[정의로 이동](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/definition.md)은 열려 있는 같은 문서에서 수신 규칙의 이벤트와 필드, 연결된 관측 신호, 충돌체의 엔티티, `grant`가 허용한 명령을 찾습니다. 여러 규칙으로 보내는 입력에는 각 규칙의 위치를 반환합니다. 여러 엔티티에 적용되는 시스템의 같은 선언은 한 번만 표시합니다.
+
+`definitions(file, offset)`의 `start`와 `end`는 UTF-16 오프셋입니다. 주석이나 숫자를 선택하면 빈 목록을 받습니다. 문법이 잘못된 경우에는 `Result`가 실패합니다. 미완성인 글자를 임시로 대체하는 동작은 자동 완성에만 사용합니다. 기능이 생성한 내부 규칙과 다른 문서의 선언으로 이동하는 기능은 지원하지 않습니다.
+
 ## 검사 범위
+
+[이벤트 묶음과 전달 결과](algebra.ko.md#한-틱의-여러-명령을-처리하기), `game.failures` 보고서는 각자 스키마로 검사합니다. 묶음만 열면 필드의 수치 형식까지 검사합니다. 이름과 범위가 해당 이벤트와 맞는지는 게임을 담은 실험이나 실제 전송에서 확인합니다.
 
 [실험](trials.ko.md)에서는 게임 규칙을 실행하지 않고 관측값과 각 기록의 입력을 확인합니다. `signals`의 엔티티를 지정하면 해당 엔티티의 컴포넌트를, 입력 대상을 지정하면 해당 대상의 규칙과 시스템이 받는 이벤트를 제안합니다. 반대로 이벤트를 먼저 쓰면 입력을 받을 수 있는 엔티티를 제안합니다. 단일 `.recording.json`과 저장한 `.trialReport.json`은 각 스키마를 검사합니다.
 
