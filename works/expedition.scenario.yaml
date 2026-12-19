@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../docs/scenario.schema.json
+kind: scenario
+version: 1
+schemaVersion: 1
+seed: 13761
+clock:
+  version: 1
+  origin:
+    at: '2026-12-19T08:00:00+09:00'
+    steps: [{kind: zone, name: Asia/Seoul}]
+  rate: {game: 1h, elapsed: 1s}
+compose:
+  - use: traveller
+    from: {select: {kind: all, collection: travellers}, follow: []}
+  - use: crosswind
+    options: {interval: 2, cooling: 10}
+inputs:
+  - from: {select: {kind: all, collection: travellers}, follow: [Orders]}

@@ -1,0 +1,43 @@
+version: 1
+objects:
+  - name: item
+    collection: items
+    key: [id]
+    fields:
+      - name: id
+        type: {scalar: string}
+        required: true
+      - name: price
+        type: {scalar: int64}
+        required: true
+        rules: [{kind: Min, value: 0}]
+      - name: enabled
+        type: {scalar: bool}
+        default: true
+      - name: rarity
+        type:
+          enum:
+            name: YamlSample.Rarity
+            underlying: int32
+            members: {Common: "0", Rare: "10"}
+        required: true
+      - name: names
+        type: {shape: Map, element: {scalar: string}}
+        required: true
+        rules:
+          - {kind: RequiredKeys, value: [ko, en]}
+          - {kind: NonEmptyValues}
+    relations:
+      # 외래키 필드는 대상 키에서 유도된다. 별도의 parentId 필드 선언은 필요 없다.
+      - property: Parent
+        kind: ManyToOne
+        target: item
+        foreignKeys: [parentId]
+        targetKeys: [id]
+      - property: Children
+        kind: OneToMany
+        target: item
+        mappedBy: Parent
+    indexes:
+      - name: rarity
+        fields: [rarity]

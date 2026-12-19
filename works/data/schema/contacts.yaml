@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../tools/game-data/schemas/declaration.schema.json
+version: 1
+objects:
+  - name: brush
+    collection: brushes
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: width, type: {scalar: float64}, required: true}
+      - {name: length, type: {scalar: float64}, required: true}
+      - {name: dwell, type: {scalar: string}, required: true}
+      - {name: speed, type: {scalar: float64}, required: true}
+      - {name: stride, type: {scalar: float64}, required: true}
+      - {name: offset, type: {scalar: float64}, required: true}
+    relations:
+      - {property: Strokes, kind: OneToMany, target: stroke, mappedBy: Brush, orderBy: id}
+  - name: stroke
+    collection: strokes
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: x, type: {scalar: float64}, required: true}
+      - {name: z, type: {scalar: float64}, required: true}
+      - {name: yaw, type: {scalar: float64}, default: 0}
+      - {name: right, type: {scalar: bool}, default: false}
+      - {name: fromX, type: {scalar: float64, nullable: true}}
+      - {name: fromZ, type: {scalar: float64, nullable: true}}
+    relations:
+      - {property: Brush, kind: ManyToOne, target: brush, foreignKeys: [brushId], targetKeys: [id], required: true}

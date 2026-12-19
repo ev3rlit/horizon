@@ -1,5 +1,6 @@
 import type { World, Vec3, Pose } from './world.js'
 import { pigments } from './pigments.js'
+import { timeline, type Timeline } from './composition/frame.js'
 export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
 export const defaultCloudBase = 880
 export const defaultCurrent = Object.freeze({ heading: 270, speed: 1.24 })
@@ -38,9 +39,17 @@ export function cameraAt(keys: World['camera'], seconds: number): Pose {
     fov: clamp(sample(a.fov, b.fov, c.fov, d.fov), 10, 110),
   }
 }
-export function evaluate(world: World, seconds: number, manual?: Pose) {
+export function evaluate(world: World, seconds: number, manual?: Pose, playback?: Timeline) {
   const t = clamp(seconds, 0, world.camera.at(-1)!.at)
-  const e = world.environment,
+  const score = world.simulation
+  const active =
+    score && score.enabled !== false
+      ? (playback?.score === score && playback.seed === world.seed
+          ? playback
+          : timeline(score, world.seed)
+        ).sample(world, t)
+      : world
+  const e = active.environment,
     az = rad(e.azimuth),
     el = rad(e.elevation)
   const sun: Vec3 = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)]
@@ -66,9 +75,10 @@ export function evaluate(world: World, seconds: number, manual?: Pose) {
     extinction: world.water?.extinction ?? defaultWaterExtinction,
     sediment: world.water?.sediment?.density ?? 0,
     environment: e,
-    render: world.render,
+    render: active.render,
   }
 }
+
 export type Frame = ReturnType<typeof evaluate>
 
 export const fps = 24

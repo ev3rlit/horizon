@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everfense.dev/game-data/declaration.schema.json",
+  "title": "game-data 스키마 선언",
+  "description": "schema.declaration이 json 또는 yaml인 게임 데이터 스키마 파일의 문법. 키·참조·타입 일치 같은 교차 검사는 game-data schema validate가 수행한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["objects"],
+  "properties": {
+    "$schema": {"type": "string", "description": "편집기용 스키마 연결. 선언 내용에는 영향이 없다."},
+    "version": {"type": "integer", "minimum": 1, "default": 1, "description": "원본 데이터의 schemaVersion과 일치해야 한다."},
+    "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}, "description": "collection이 있으면 엔티티, 없으면 값 객체."}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "qualifiedName": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.+][A-Za-z_][A-Za-z0-9_]*)*$"},
+    "fieldPath": {"type": "string", "minLength": 1, "description": "원본 필드 경로. 중첩 값은 a.b"},
+    "integerScalar": {"enum": ["int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64", "System.SByte", "System.Byte", "System.Int16", "System.UInt16", "System.Int32", "System.UInt32", "System.Int64", "System.UInt64"]},
+    "scalar": {
+      "anyOf": [
+        {"enum": ["string", "bool", "char", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float32", "float64", "decimal", "System.String", "System.Boolean", "System.Char", "System.SByte", "System.Byte", "System.Int16", "System.UInt16", "System.Int32", "System.UInt32", "System.Int64", "System.UInt64", "System.Single", "System.Double", "System.Decimal"]},
+        {"$ref": "#/$defs/qualifiedName", "description": "enum 타입이면 enum.name과 같은 이름"}
+      ]
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields"],
+      "properties": {
+        "extends": {"$ref": "#/$defs/identifier"},
+        "embeds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "implements": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "abstract": {"type": "boolean", "default": false},
+        "interface": {"type": "boolean", "default": false},
+        "name": {"$ref": "#/$defs/identifier", "description": "내부 이름. 관계 target과 값 타입 value가 참조한다."},
+        "collection": {"type": "string", "minLength": 1, "description": "원본 루트 컬렉션 이름. 있으면 엔티티다."},
+        "outputType": {"$ref": "#/$defs/qualifiedName", "description": "C# 출력 타입 이름. 기본은 name의 PascalCase."},
+        "key": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fieldPath"}, "description": "기본 키. 복합 키는 순서대로 나열한다."},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+        "relations": {"type": "array", "items": {"$ref": "#/$defs/relation"}},
+        "indexes": {"type": "array", "items": {"$ref": "#/$defs/index"}},
+        "validation": {"type": "array", "items": {"$ref": "#/$defs/validation"}}
+      },
+      "if": {"required": ["collection"]},
+      "then": {"required": ["key"]}
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shape": {"enum": ["Scalar", "Object", "List", "Map"], "description": "생략하면 element→List, value→Object, 그 외 Scalar."},
+        "scalar": {"$ref": "#/$defs/scalar"},
+        "value": {"$ref": "#/$defs/identifier", "description": "값 객체 이름"},
+        "nullable": {"type": "boolean", "default": false},
+        "element": {"$ref": "#/$defs/type", "description": "List·Map 요소 타입"},
+        "enum": {"$ref": "#/$defs/enum"}
+      },
+      "allOf": [
+        {"if": {"required": ["shape"], "properties": {"shape": {"enum": ["List", "Map"]}}}, "then": {"required": ["element"]}},
+        {"if": {"required": ["shape"], "properties": {"shape": {"const": "Object"}}}, "then": {"required": ["value"]}}
+      ]
+    },
+    "enum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "members"],
+      "properties": {
+        "name": {"$ref": "#/$defs/qualifiedName", "description": "C# enum 전체 이름"},
+        "assembly": {"type": "string", "minLength": 1, "description": "기존 C# enum DLL. 스키마 파일 기준 경로. 없으면 enum 선언을 생성한다."},
+        "underlying": {"$ref": "#/$defs/integerScalar", "default": "int32"},
+        "members": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+          "additionalProperties": {"type": "string", "pattern": "^[-+]?[0-9]+$", "description": "정밀도를 보존하는 정수 문자열"}
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[^.]+$", "description": "원본 필드 이름"},
+        "property": {"$ref": "#/$defs/identifier", "description": "출력 프로퍼티 이름. 기본은 name의 PascalCase."},
+        "type": {"$ref": "#/$defs/type"},
+        "required": {"type": "boolean", "default": false, "description": "null·공백 문자열도 누락으로 본다. nullable과 함께 쓸 수 없다."},
+        "default": {"description": "필드가 누락됐을 때만 적용한다. null·false·0도 선언된 기본값이다."},
+        "converter": {"enum": ["duration-seconds"]},
+        "ignoreOutput": {"type": "boolean", "default": false},
+        "projection": {"enum": ["unity-assets"]},
+        "assetType": {"enum": ["UnityEngine.Sprite", "UnityEngine.GameObject", "UnityEngine.AnimationClip", "UnityEngine.AudioClip", "UnityEngine.Material"]},
+        "addressTarget": {"type": "string", "minLength": 1, "description": "Addressables 주소를 연결할 Prefab 필드 이름"},
+        "deprecated": {"type": ["string", "null"], "description": "대체 안내. 원본에 값이 있으면 경고한다."},
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property", "target", "kind"],
+      "properties": {
+        "property": {"$ref": "#/$defs/identifier", "description": "관계 프로퍼티 이름"},
+        "target": {"$ref": "#/$defs/identifier", "description": "대상 엔티티 name"},
+        "kind": {"enum": ["ManyToOne", "OneToMany", "ManyToMany"]},
+        "foreignKeys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fieldPath"}, "description": "소유 측 원본 필드 경로"},
+        "targetKeys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fieldPath"}, "description": "대상의 기본 키 또는 unique 인덱스 원본 필드 경로"},
+        "mappedBy": {"$ref": "#/$defs/identifier", "description": "역방향: 대상 엔티티의 소유 관계 property"},
+        "orderBy": {"$ref": "#/$defs/fieldPath", "description": "역방향 목록 정렬 필드"},
+        "required": {"type": "boolean", "default": false}
+      },
+      "oneOf": [
+        {"required": ["mappedBy"], "not": {"anyOf": [{"required": ["foreignKeys"]}, {"required": ["targetKeys"]}]}},
+        {"required": ["foreignKeys", "targetKeys"], "not": {"anyOf": [{"required": ["mappedBy"]}, {"required": ["orderBy"]}]}, "properties": {"kind": {"enum": ["ManyToOne", "ManyToMany"]}}}
+      ]
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fieldPath"}},
+        "unique": {"type": "boolean", "default": false},
+        "each": {"type": "boolean", "default": false, "description": "스칼라 목록 필드 하나의 요소별 인덱스. unique와 함께 쓸 수 없다."}
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["Required", "Null", "Min", "Max", "GreaterThan", "Equal", "LessThanField", "GreaterThanOrEqualToField", "EqualToField", "MinCount", "Distinct", "UniqueBy", "SumEquals", "Each", "AllExceptLast", "Last", "AllowedKeys", "RequiredKeys", "NonEmptyValues"]},
+        "value": {"description": "비교값, 개수, 합계 또는 키 목록"},
+        "field": {"$ref": "#/$defs/fieldPath", "description": "비교 필드 또는 목록 요소 필드"},
+        "offset": {"type": "number", "default": 0},
+        "tolerance": {"type": "number", "minimum": 0, "default": 0},
+        "definition": {"$ref": "#/$defs/validation", "description": "Each·AllExceptLast·Last 요소 정의"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["Min", "Max", "GreaterThan", "SumEquals"]}}}, "then": {"required": ["value"], "properties": {"value": {"type": "number"}}}},
+        {"if": {"properties": {"kind": {"const": "MinCount"}}}, "then": {"required": ["value"], "properties": {"value": {"type": "integer", "minimum": 0}}}},
+        {"if": {"properties": {"kind": {"const": "Equal"}}}, "then": {"required": ["value"]}},
+        {"if": {"properties": {"kind": {"enum": ["AllowedKeys", "RequiredKeys"]}}}, "then": {"required": ["value"], "properties": {"value": {"type": "array", "items": {"type": "string"}}}}},
+        {"if": {"properties": {"kind": {"enum": ["LessThanField", "GreaterThanOrEqualToField", "EqualToField", "UniqueBy", "SumEquals"]}}}, "then": {"required": ["field"]}},
+        {"if": {"properties": {"kind": {"enum": ["Each", "AllExceptLast", "Last"]}}}, "then": {"required": ["definition"]}}
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["object", "field", "when"]},
+        "field": {"$ref": "#/$defs/fieldPath"},
+        "condition": {"$ref": "#/$defs/condition"},
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/validation"}, "description": "when이면 then 정의 하나"},
+        "otherwise": {"$ref": "#/$defs/validation"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "field"}}}, "then": {"required": ["field"]}},
+        {"if": {"properties": {"kind": {"const": "when"}}}, "then": {"required": ["condition", "children"], "properties": {"children": {"minItems": 1, "maxItems": 1}}}}
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["equal", "exists", "all", "any", "not"]},
+        "field": {"$ref": "#/$defs/fieldPath"},
+        "value": {"description": "equal 비교값. enum은 멤버 이름"},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/condition"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["equal", "exists"]}}}, "then": {"required": ["field"]}},
+        {"if": {"properties": {"kind": {"enum": ["all", "any"]}}}, "then": {"required": ["children"], "properties": {"children": {"minItems": 1}}}},
+        {"if": {"properties": {"kind": {"const": "not"}}}, "then": {"required": ["children"], "properties": {"children": {"minItems": 1, "maxItems": 1}}}}
+      ]
+    }
+  }
+}

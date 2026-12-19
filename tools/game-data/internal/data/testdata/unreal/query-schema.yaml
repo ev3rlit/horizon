@@ -1,0 +1,39 @@
+version: 1
+objects:
+  - name: category
+    collection: categories
+    key: [code]
+    fields:
+      - {name: code, type: {scalar: string}, required: true}
+      - {name: label, type: {scalar: string}, required: true}
+    relations:
+      - {property: Items, kind: OneToMany, target: item, mappedBy: Category, orderBy: price}
+  - name: item
+    collection: items
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: brand, type: {scalar: string}, required: true}
+      - {name: sku, type: {scalar: int32}, required: true}
+      - {name: rarity, type: {scalar: string}, required: true}
+      - {name: price, type: {scalar: int32}, required: true}
+      - {name: discount, type: {scalar: int32, nullable: true}}
+      - {name: tags, type: {shape: List, element: {scalar: string}}, required: true}
+    indexes:
+      - {name: brandSku, fields: [brand, sku], unique: true}
+      - {name: rarityPrice, fields: [rarity, price]}
+      - {name: tags, fields: [tags], each: true}
+      - {name: discount, fields: [discount]}
+    relations:
+      - {property: Category, kind: ManyToOne, target: category, foreignKeys: [categoryCode], targetKeys: [code], required: true}
+      - {property: Parent, kind: ManyToOne, target: item, foreignKeys: [parentId], targetKeys: [id]}
+      - {property: Children, kind: OneToMany, target: item, mappedBy: Parent, orderBy: price}
+      - {property: Materials, kind: ManyToMany, target: item, foreignKeys: [materialIds], targetKeys: [id]}
+      - {property: UsedBy, kind: ManyToMany, target: item, mappedBy: Materials}
+  - name: buildingLevel
+    collection: buildingLevels
+    key: [building, level]
+    fields:
+      - {name: building, type: {scalar: string}, required: true}
+      - {name: level, type: {scalar: int32}, required: true}
+      - {name: cost, type: {scalar: decimal}, required: true}

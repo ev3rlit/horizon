@@ -1,0 +1,14 @@
+schema:
+  declaration: yaml
+  file: ./Farm.Schema/farm.schema.yaml
+input:
+  include: [./Assets/Game/Data/farm.yaml]
+output:
+  csharp: ./Assets/Game/Generated/Code
+  unity: ./Assets/Game/Generated/Definitions
+  namespace: FarmSample.Generated
+  catalog: FarmCatalog
+host:
+  kind: unity-editor
+  project: .
+  assetResolver: FarmSample.Editor.FarmAssetResolver

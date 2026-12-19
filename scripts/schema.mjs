@@ -1,6 +1,28 @@
-import { worldSchema } from 'everlight-engine/core'
+import {
+  worldSchema,
+  gameSchema,
+  replaySchema,
+  errorSchema,
+  changeSchema,
+  snapshotSchema,
+} from 'everlight-engine/core'
+import { clockSchema } from 'everlight-engine/time'
+import { bundleSchema, querySchema } from 'everlight-engine/game-data'
+import { scenarioSchema } from 'everlight-engine/scenario'
 import { writeFile } from 'node:fs/promises'
-await writeFile(
-  'docs/world.schema.json',
-  JSON.stringify(worldSchema.toJSONSchema({ io: 'input' }), null, 2) + '\n',
-)
+for (const [name, schema] of Object.entries({
+  world: worldSchema,
+  game: gameSchema,
+  replay: replaySchema,
+  clock: clockSchema,
+  bundle: bundleSchema,
+  query: querySchema,
+  scenario: scenarioSchema,
+  error: errorSchema,
+  changes: changeSchema,
+  snapshot: snapshotSchema,
+}))
+  await writeFile(
+    'docs/' + name + '.schema.json',
+    JSON.stringify(schema.toJSONSchema({ io: 'input' }), null, 2) + '\n',
+  )

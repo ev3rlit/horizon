@@ -1,0 +1,13 @@
+schema:
+  declaration: yaml
+  file: ./schema.yaml
+input:
+  include: [./items.yaml]
+output:
+  csharp: ./Generated
+  go: ./_go/shopdb  # _ 접두 디렉터리는 도구 모듈의 go ./...에서 제외된다
+  goBackend: gorm  # 생략해도 GORM이 기본값이다
+  namespace: YamlSample
+  catalog: ShopCatalog
+host:
+  kind: dotnet

@@ -1,0 +1,1162 @@
+objects:
+    - collection: abilities
+      fields:
+        - name: id
+          property: Id
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: name
+          property: Name
+          required: true
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: Map
+        - name: kind
+          property: Kind
+          required: true
+          type:
+            enum:
+                assembly: ../Farm.Enums/bin/Debug/netstandard2.1/Farm.Enums.dll
+                members:
+                    Collection: "0"
+                    Feeding: "2"
+                    Production: "1"
+                name: FarmSample.Game.AbilityKind
+                underlying: System.Int32
+            scalar: FarmSample.Game.AbilityKind
+            shape: Scalar
+        - converter: duration-seconds
+          name: cooldown
+          property: CooldownSeconds
+          required: true
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 3600
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: targeting
+          property: Targeting
+          required: true
+          type:
+            shape: Object
+            value: targeting
+        - name: effects
+          property: Effects
+          required: true
+          rules:
+            - kind: MinCount
+              value: 1
+          type:
+            element:
+                shape: Object
+                value: effect
+            shape: List
+      key:
+        - id
+      name: ability
+      outputType: Ability
+      relations:
+        - kind: ManyToMany
+          mappedBy: Abilities
+          property: Buildings
+          target: building
+      validation:
+        - field: name
+          kind: field
+          rules:
+            - kind: AllowedKeys
+              value:
+                - ko
+                - en
+            - kind: RequiredKeys
+              value:
+                - ko
+                - en
+            - kind: NonEmptyValues
+    - collection: buildings
+      fields:
+        - name: id
+          property: Id
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: code
+          property: Code
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: name
+          property: Name
+          required: true
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: Map
+        - name: kind
+          property: Kind
+          required: true
+          type:
+            enum:
+                assembly: ../Farm.Enums/bin/Debug/netstandard2.1/Farm.Enums.dll
+                members:
+                    Collector: "1"
+                    Coop: "0"
+                name: FarmSample.Game.BuildingKind
+                underlying: System.Int32
+            scalar: FarmSample.Game.BuildingKind
+            shape: Scalar
+        - name: capacity
+          property: Capacity
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: abilityIds
+          property: AbilityIds
+          required: true
+          rules:
+            - kind: Distinct
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: List
+        - name: footprint
+          property: Footprint
+          required: true
+          type:
+            shape: Object
+            value: footprint
+        - name: unlock
+          property: Unlock
+          required: true
+          type:
+            shape: Object
+            value: unlock
+      indexes:
+        - fields:
+            - code
+          name: code
+          unique: true
+      key:
+        - id
+      name: building
+      outputType: Building
+      relations:
+        - kind: OneToMany
+          mappedBy: HomeBuilding
+          property: Chickens
+          target: chicken
+        - kind: OneToMany
+          mappedBy: Building
+          orderBy: level
+          property: Levels
+          target: buildingLevel
+        - foreignKeys:
+            - abilityIds
+          kind: ManyToMany
+          property: Abilities
+          target: ability
+          targetKeys:
+            - id
+      validation:
+        - field: name
+          kind: field
+          rules:
+            - kind: AllowedKeys
+              value:
+                - ko
+                - en
+            - kind: RequiredKeys
+              value:
+                - ko
+                - en
+            - kind: NonEmptyValues
+    - collection: chickens
+      fields:
+        - name: id
+          property: Id
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: code
+          property: Code
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: name
+          property: Name
+          required: true
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: Map
+        - name: description
+          property: Description
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: rarity
+          property: Rarity
+          required: true
+          type:
+            enum:
+                assembly: ../Farm.Enums/bin/Debug/netstandard2.1/Farm.Enums.dll
+                members:
+                    Common: "0"
+                    Rare: "1"
+                name: FarmSample.Game.Rarity
+                underlying: System.Int32
+            scalar: FarmSample.Game.Rarity
+            shape: Scalar
+        - name: tags
+          property: Tags
+          required: true
+          rules:
+            - kind: Distinct
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: List
+        - name: homeBuildingId
+          property: HomeBuildingId
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: favoriteItemId
+          property: FavoriteItemId
+          type:
+            nullable: true
+            scalar: string
+            shape: Scalar
+        - default: true
+          name: enabled
+          property: Enabled
+          type:
+            scalar: bool
+            shape: Scalar
+        - default: 30
+          name: hatchSeconds
+          property: HatchSeconds
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 3600
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: stats
+          property: Stats
+          required: true
+          type:
+            shape: Object
+            value: stats
+        - name: production
+          property: Production
+          required: true
+          type:
+            shape: Object
+            value: production
+        - name: growthStages
+          property: GrowthStages
+          required: true
+          rules:
+            - kind: MinCount
+              value: 1
+          type:
+            element:
+                shape: Object
+                value: growthStage
+            shape: List
+        - name: assets
+          projection: unity-assets
+          property: Assets
+          required: true
+          type:
+            shape: Object
+            value: chickenAssets
+        - deprecated: production.eggDropTable
+          ignoreOutput: true
+          name: legacyGoldenChance
+          property: LegacyGoldenChance
+          type:
+            nullable: true
+            scalar: float32
+            shape: Scalar
+      indexes:
+        - fields:
+            - code
+          name: code
+          unique: true
+        - fields:
+            - rarity
+          name: rarity
+        - each: true
+          fields:
+            - tags
+          name: tags
+      key:
+        - id
+      name: chicken
+      outputType: Chicken
+      relations:
+        - foreignKeys:
+            - homeBuildingId
+          kind: ManyToOne
+          property: HomeBuilding
+          required: true
+          target: building
+          targetKeys:
+            - id
+        - foreignKeys:
+            - favoriteItemId
+          kind: ManyToOne
+          property: FavoriteItem
+          target: item
+          targetKeys:
+            - id
+      validation:
+        - children:
+            - field: growthStages
+              kind: field
+              rules:
+                - kind: MinCount
+                  value: 1
+                - field: name
+                  kind: UniqueBy
+                - definition:
+                    field: duration
+                    kind: field
+                    rules:
+                        - kind: GreaterThan
+                          value: 0
+                  kind: AllExceptLast
+                - definition:
+                    field: duration
+                    kind: field
+                    rules:
+                        - kind: Equal
+                          value: 0
+                  kind: Last
+          kind: object
+        - field: name
+          kind: field
+          rules:
+            - kind: AllowedKeys
+              value:
+                - ko
+                - en
+            - kind: RequiredKeys
+              value:
+                - ko
+                - en
+            - kind: NonEmptyValues
+    - collection: items
+      fields:
+        - name: id
+          property: Id
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: code
+          property: Code
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: name
+          property: Name
+          required: true
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: Map
+        - name: stackLimit
+          property: StackLimit
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 9999
+          type:
+            scalar: int32
+            shape: Scalar
+      indexes:
+        - fields:
+            - code
+          name: code
+          unique: true
+      key:
+        - id
+      name: item
+      outputType: Item
+      validation:
+        - field: name
+          kind: field
+          rules:
+            - kind: AllowedKeys
+              value:
+                - ko
+                - en
+            - kind: RequiredKeys
+              value:
+                - ko
+                - en
+            - kind: NonEmptyValues
+    - fields:
+        - name: maxHp
+          property: MaxHp
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100000
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: movement
+          property: Movement
+          required: true
+          type:
+            shape: Object
+            value: movement
+        - name: hunger
+          property: Hunger
+          required: true
+          type:
+            shape: Object
+            value: hunger
+      name: stats
+      outputType: Stats
+    - fields:
+        - name: speed
+          property: Speed
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: float32
+            shape: Scalar
+        - default: false
+          name: canFly
+          property: CanFly
+          type:
+            scalar: bool
+            shape: Scalar
+      name: movement
+      outputType: Movement
+    - fields:
+        - name: maximum
+          property: Maximum
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 10000
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: decayPerSecond
+          property: DecayPerSecond
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: float32
+            shape: Scalar
+      name: hunger
+      outputType: Hunger
+    - fields:
+        - converter: duration-seconds
+          name: interval
+          property: IntervalSeconds
+          required: true
+          rules:
+            - kind: Min
+              value: 0.10000000149011612
+            - kind: Max
+              value: 3600
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: batchSize
+          property: BatchSize
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: eggDropTable
+          property: EggDropTable
+          required: true
+          rules:
+            - kind: MinCount
+              value: 1
+          type:
+            element:
+                shape: Object
+                value: eggDrop
+            shape: List
+      name: production
+      outputType: Production
+      validation:
+        - children:
+            - field: eggDropTable
+              kind: field
+              rules:
+                - kind: MinCount
+                  value: 1
+                - field: eggId
+                  kind: UniqueBy
+                - field: probability
+                  kind: SumEquals
+                  tolerance: 1e-06
+                  value: 1
+          kind: object
+    - fields:
+        - name: eggId
+          property: EggId
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: probability
+          property: Probability
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 1
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: quantity
+          property: Quantity
+          required: true
+          type:
+            shape: Object
+            value: quantityRange
+      name: eggDrop
+      outputType: EggDrop
+      relations:
+        - foreignKeys:
+            - eggId
+          kind: ManyToOne
+          property: Egg
+          required: true
+          target: egg
+          targetKeys:
+            - id
+    - collection: eggs
+      fields:
+        - name: id
+          property: Id
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: code
+          property: Code
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: name
+          property: Name
+          required: true
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: Map
+        - name: rarity
+          property: Rarity
+          required: true
+          type:
+            enum:
+                assembly: ../Farm.Enums/bin/Debug/netstandard2.1/Farm.Enums.dll
+                members:
+                    Common: "0"
+                    Rare: "1"
+                name: FarmSample.Game.Rarity
+                underlying: System.Int32
+            scalar: FarmSample.Game.Rarity
+            shape: Scalar
+        - name: salePrice
+          property: SalePrice
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 1e+06
+          type:
+            scalar: int32
+            shape: Scalar
+        - default: true
+          name: tradable
+          property: Tradable
+          type:
+            scalar: bool
+            shape: Scalar
+      indexes:
+        - fields:
+            - code
+          name: code
+          unique: true
+      key:
+        - id
+      name: egg
+      outputType: Egg
+      validation:
+        - field: name
+          kind: field
+          rules:
+            - kind: AllowedKeys
+              value:
+                - ko
+                - en
+            - kind: RequiredKeys
+              value:
+                - ko
+                - en
+            - kind: NonEmptyValues
+    - fields:
+        - name: min
+          property: Min
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: max
+          property: Max
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+      name: quantityRange
+      outputType: QuantityRange
+      validation:
+        - children:
+            - field: max
+              kind: field
+              rules:
+                - field: min
+                  kind: GreaterThanOrEqualToField
+          kind: object
+    - fields:
+        - name: name
+          property: Name
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - converter: duration-seconds
+          name: duration
+          property: DurationSeconds
+          required: true
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 3600
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: productionMultiplier
+          property: ProductionMultiplier
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 10
+          type:
+            scalar: float32
+            shape: Scalar
+      name: growthStage
+      outputType: GrowthStage
+    - fields:
+        - assetType: UnityEngine.Sprite
+          name: sprite
+          property: Sprite
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - assetType: UnityEngine.GameObject
+          name: prefab
+          property: Prefab
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - assetType: UnityEngine.AnimationClip
+          name: animation
+          property: Animation
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - assetType: UnityEngine.AudioClip
+          name: audio
+          property: Audio
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - assetType: UnityEngine.Material
+          name: material
+          property: Material
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - addressTarget: prefab
+          name: address
+          property: Address
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+      name: chickenAssets
+      outputType: ChickenAssets
+    - collection: buildingLevels
+      fields:
+        - name: buildingId
+          property: BuildingId
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: level
+          property: Level
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: previous
+          property: Previous
+          type:
+            nullable: true
+            shape: Object
+            value: buildingLevelKey
+        - name: costs
+          property: Costs
+          required: true
+          type:
+            shape: Object
+            value: cost
+        - name: modifiers
+          property: Modifiers
+          required: true
+          type:
+            shape: Object
+            value: modifiers
+      key:
+        - buildingId
+        - level
+      name: buildingLevel
+      outputType: BuildingLevel
+      relations:
+        - foreignKeys:
+            - buildingId
+          kind: ManyToOne
+          property: Building
+          required: true
+          target: building
+          targetKeys:
+            - id
+        - foreignKeys:
+            - previous.buildingId
+            - previous.level
+          kind: ManyToOne
+          property: PreviousLevel
+          target: buildingLevel
+          targetKeys:
+            - buildingId
+            - level
+      validation:
+        - children:
+            - children:
+                - field: previous
+                  kind: field
+                  rules:
+                    - kind: "Null"
+              condition:
+                field: level
+                kind: equal
+                value: 1
+              kind: when
+              otherwise:
+                children:
+                    - field: previous
+                      kind: field
+                      rules:
+                        - kind: Required
+                    - field: previous.buildingId
+                      kind: field
+                      rules:
+                        - field: buildingId
+                          kind: EqualToField
+                    - field: previous.level
+                      kind: field
+                      rules:
+                        - field: level
+                          kind: EqualToField
+                          offset: -1
+                kind: object
+          kind: object
+    - fields:
+        - name: buildingId
+          property: BuildingId
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: level
+          property: Level
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+      name: buildingLevelKey
+      outputType: BuildingLevelKey
+    - fields:
+        - name: gold
+          property: Gold
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 1e+06
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: items
+          property: Items
+          required: true
+          type:
+            element:
+                shape: Object
+                value: itemCost
+            shape: List
+      name: cost
+      outputType: Cost
+      validation:
+        - children:
+            - field: items
+              kind: field
+              rules:
+                - field: itemId
+                  kind: UniqueBy
+          kind: object
+    - fields:
+        - name: itemId
+          property: ItemId
+          required: true
+          type:
+            scalar: string
+            shape: Scalar
+        - name: quantity
+          property: Quantity
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 9999
+          type:
+            scalar: int32
+            shape: Scalar
+      name: itemCost
+      outputType: ItemCost
+      relations:
+        - foreignKeys:
+            - itemId
+          kind: ManyToOne
+          property: Item
+          required: true
+          target: item
+          targetKeys:
+            - id
+    - fields:
+        - name: capacityBonus
+          property: CapacityBonus
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: productionMultiplier
+          property: ProductionMultiplier
+          rules:
+            - kind: Min
+              value: 0.10000000149011612
+            - kind: Max
+              value: 10
+          type:
+            scalar: float32
+            shape: Scalar
+      name: modifiers
+      outputType: Modifiers
+    - fields:
+        - name: size
+          property: Size
+          required: true
+          type:
+            shape: Object
+            value: gridPoint
+        - name: entrance
+          property: Entrance
+          required: true
+          type:
+            shape: Object
+            value: gridPoint
+      name: footprint
+      outputType: Footprint
+      validation:
+        - children:
+            - field: size.x
+              kind: field
+              rules:
+                - kind: GreaterThan
+                  value: 0
+            - field: size.y
+              kind: field
+              rules:
+                - kind: GreaterThan
+                  value: 0
+            - field: entrance.x
+              kind: field
+              rules:
+                - field: size.x
+                  kind: LessThanField
+            - field: entrance.y
+              kind: field
+              rules:
+                - field: size.y
+                  kind: LessThanField
+          kind: object
+    - fields:
+        - name: x
+          property: X
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: "y"
+          property: "Y"
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+      name: gridPoint
+      outputType: GridPoint
+    - fields:
+        - name: playerLevel
+          property: PlayerLevel
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: prerequisite
+          property: Prerequisite
+          type:
+            nullable: true
+            shape: Object
+            value: buildingLevelKey
+        - name: costs
+          property: Costs
+          required: true
+          type:
+            shape: Object
+            value: cost
+      name: unlock
+      outputType: Unlock
+      relations:
+        - foreignKeys:
+            - prerequisite.buildingId
+            - prerequisite.level
+          kind: ManyToOne
+          property: PrerequisiteLevel
+          target: buildingLevel
+          targetKeys:
+            - buildingId
+            - level
+    - fields:
+        - name: radius
+          property: Radius
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 100
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: maxTargets
+          property: MaxTargets
+          rules:
+            - kind: Min
+              value: 1
+            - kind: Max
+              value: 100
+          type:
+            scalar: int32
+            shape: Scalar
+        - name: requiredTags
+          property: RequiredTags
+          required: true
+          rules:
+            - kind: Distinct
+          type:
+            element:
+                scalar: string
+                shape: Scalar
+            shape: List
+      name: targeting
+      outputType: Targeting
+    - fields:
+        - name: kind
+          property: Kind
+          required: true
+          type:
+            enum:
+                assembly: ../Farm.Enums/bin/Debug/netstandard2.1/Farm.Enums.dll
+                members:
+                    Collect: "0"
+                    DropBonus: "1"
+                    RestoreHunger: "2"
+                name: FarmSample.Game.EffectKind
+                underlying: System.Int32
+            scalar: FarmSample.Game.EffectKind
+            shape: Scalar
+        - name: amount
+          property: Amount
+          rules:
+            - kind: Min
+              value: 0
+            - kind: Max
+              value: 10000
+          type:
+            scalar: float32
+            shape: Scalar
+        - name: eggId
+          property: EggId
+          type:
+            nullable: true
+            scalar: string
+            shape: Scalar
+        - name: itemId
+          property: ItemId
+          type:
+            nullable: true
+            scalar: string
+            shape: Scalar
+      name: effect
+      outputType: Effect
+      relations:
+        - foreignKeys:
+            - eggId
+          kind: ManyToOne
+          property: Egg
+          target: egg
+          targetKeys:
+            - id
+        - foreignKeys:
+            - itemId
+          kind: ManyToOne
+          property: Item
+          target: item
+          targetKeys:
+            - id
+      validation:
+        - children:
+            - children:
+                - children:
+                    - field: eggId
+                      kind: field
+                      rules:
+                        - kind: Required
+                    - field: amount
+                      kind: field
+                      rules:
+                        - kind: Max
+                          value: 1
+                  kind: object
+              condition:
+                field: kind
+                kind: equal
+                value: DropBonus
+              kind: when
+            - children:
+                - field: itemId
+                  kind: field
+                  rules:
+                    - kind: Required
+              condition:
+                field: kind
+                kind: equal
+                value: RestoreHunger
+              kind: when
+          kind: object
+version: 1

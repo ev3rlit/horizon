@@ -1,0 +1,12 @@
+id,arrival,duration,clouds,haze,bloom,exposure
+ValleyMist,1s,20s,0.12,0.18,-0.012,
+Corona,3s,15s,-0.17,,0.045,
+AmberDust,1s,18s,0.08,0.28,0.026,
+RiverLight,2s,16s,-0.21,-0.16,,0.055
+SeaFog,4s,18s,0.13,0.27,,-0.035
+Steam,3s,14s,0.075,0.29,0.015,
+DuneHaze,2s,19s,-0.09,0.38,0.024,
+SummitShade,1s,17s,0.14,0.18,,-0.055
+ValleyOpening,2s,16s,-0.24,-0.25,0.017,0.06
+GlacierLight,2s,20s,-0.17,-0.13,0.026,0.05
+SeaSpray,1s,15s,0.19,0.31,,-0.045

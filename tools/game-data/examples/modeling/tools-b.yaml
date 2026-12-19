@@ -1,0 +1,7 @@
+schemaVersion: 1
+tools:
+  - code: saw
+    label: Basic
+    rank: 2
+    power: 4
+    bundle: {costs: [{amount: 3}], alternatives: {wood: {amount: 6}}}

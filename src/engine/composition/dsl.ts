@@ -1,0 +1,289 @@
+import { checkTree } from '../declarations.js'
+import type { ErrorSelector } from '../result.js'
+import type { z } from 'zod'
+import {
+  entitySchema,
+  gameSchema,
+  probability,
+  type Component,
+  type Condition,
+  type Effect,
+  type Boost,
+  type EffectPolicy,
+  policySchema,
+  type Handler,
+  type Entity,
+  type Expression,
+  type Game,
+  type Probability,
+  type Ref,
+  type Rule,
+  type Seconds,
+  type System,
+  type Trigger,
+  type GameInput,
+  type Bounds,
+  type Relation,
+  type Location,
+} from './schema.js'
+
+export type Part<T> = T | readonly T[]
+type Member<T> = T extends readonly (infer U)[] ? U : T
+
+/** A group does not introduce scope. Flattening keeps order and identity. */
+export function compose<const T extends readonly unknown[]>(...parts: T): readonly Member<T[number]>[] {
+  return Object.freeze(parts.flat()) as readonly Member<T[number]>[]
+}
+export const empty = () => compose()
+
+/** Extensions expand to the same data as built-ins. The factory stays in the authoring process. */
+export function defineFeature<S extends z.ZodType, Output>(
+  schema: S,
+  expand: (config: z.output<S>) => Output,
+) {
+  const declaration = schema.transform(expand)
+  return Object.assign((options: z.input<S>) => declaration.parse(options), { schema, declaration })
+}
+
+export { seconds, minutes, hours, milliseconds, microseconds, duration } from '../chrono/units.js'
+export const P = (fraction: number) => probability.parse(fraction)
+export const percent = (value: number) => P(value / 100)
+export const ref = (id: string, component?: string): Ref =>
+  component === undefined ? { kind: 'ref', component: id } : { kind: 'ref', entity: id, component }
+export const relation = (id: string, to: string): Relation => ({ kind: 'relation', id, to })
+export const related = (relation: string, component: string): Location => ({
+  kind: 'related',
+  relation,
+  component,
+})
+const target = (value: Location | string) => (typeof value === 'string' ? ref(value) : value)
+export const payload = (): Expression => ({ kind: 'payload' })
+export const sine = (period: Seconds, phase = 0): Expression => ({ kind: 'sine', period, phase })
+function binary(kind: 'add' | 'multiply' | 'divide' | 'min' | 'max') {
+  return (left: Expression, right: Expression): Expression => ({ kind, left, right })
+}
+export const add = binary('add')
+export const multiply = binary('multiply')
+export const divide = binary('divide')
+export const minimum = binary('min')
+export const maximum = binary('max')
+
+function compare(kind: 'above' | 'below' | 'equals') {
+  return (left: Expression, right: Expression): Condition => ({ kind, left, right })
+}
+export const above = compare('above')
+export const below = compare('below')
+export const equals = compare('equals')
+export const and = (...conditions: Part<Condition>[]): Condition => ({
+  kind: 'and',
+  conditions: conditions.flat(),
+})
+export const or = (...conditions: Part<Condition>[]): Condition => ({
+  kind: 'or',
+  conditions: conditions.flat(),
+})
+export const not = (condition: Condition): Condition => ({ kind: 'not', condition })
+export const atLeast = (value: Expression, min: Expression) => not(below(value, min))
+export const between = (value: Expression, min: Expression, max: Expression) =>
+  and(atLeast(value, min), not(above(value, max)))
+export const event = (name: string, label?: string): Trigger =>
+  label === undefined ? { kind: 'event', name } : { kind: 'event', name, label }
+export function cue(at: Seconds, event: string, value = 1, entity?: string): GameInput {
+  return entity === undefined ? { at, event, value } : { at, event, value, entity }
+}
+export const at = (time: Seconds): Trigger => ({ kind: 'at', time })
+export const every = (period: Seconds): Trigger => ({ kind: 'every', period })
+export const when = (trigger: Trigger, ...effects: Part<Effect>[]): Rule => ({
+  kind: 'when',
+  trigger,
+  effects: effects.flat(),
+})
+export const chance = (probability: Probability, ...effects: Part<Effect>[]): Effect => ({
+  kind: 'chance',
+  probability,
+  effects: effects.flat(),
+})
+export const guard = (condition: Condition, ...effects: Part<Effect>[]): Effect => ({
+  kind: 'guard',
+  condition,
+  effects: effects.flat(),
+})
+export const wait = (duration: Seconds): Effect => ({ kind: 'wait', duration })
+export const ensure = (condition: Condition, code: string): Effect => ({
+  kind: 'ensure',
+  condition,
+  code,
+})
+export const reject = (code: string): Effect => ({ kind: 'reject', code })
+export const fail = (code: string): Effect => ({ kind: 'fail', code })
+export const atomic = (...effects: Part<Effect>[]): Effect => ({
+  kind: 'atomic',
+  effects: effects.flat(),
+})
+export const onError = (match: string | ErrorSelector, ...effects: Part<Effect>[]): Handler => ({
+  ...(typeof match === 'string' ? { code: match } : match),
+  effects: effects.flat(),
+})
+export const recover = (body: Part<Effect>, ...handlers: Part<Handler>[]): Effect => ({
+  kind: 'recover',
+  effects: [body].flat(),
+  handlers: handlers.flat(),
+})
+export const sequence = (...effects: Part<Effect>[]): Effect => ({
+  kind: 'sequence',
+  effects: effects.flat(),
+})
+export const parallel = (...effects: Part<Effect>[]): Effect => ({
+  kind: 'parallel',
+  effects: effects.flat(),
+})
+export const after = (duration: Seconds, ...effects: Part<Effect>[]): Effect =>
+  sequence(wait(duration), parallel(...effects))
+export const set = (id: string | Location, value: Expression): Effect => ({
+  kind: 'set',
+  target: target(id),
+  value,
+})
+export const increment = (id: string | Location, value: Expression): Effect => ({
+  kind: 'increment',
+  target: target(id),
+  value,
+})
+export const boost = (
+  id: string | Location,
+  value: Expression,
+  duration: Seconds,
+  curve: 'hold' | 'pulse' = 'hold',
+): Boost => ({ kind: 'boost', target: target(id), value, duration, curve })
+type PolicyPart = EffectPolicy['mode'] | { kind: 'owner'; owner: EffectPolicy['owner'] }
+export const stack = (limit: number) => ({ kind: 'stack' as const, limit })
+export const refresh = () => ({ kind: 'refresh' as const })
+export const replace = () => ({ kind: 'replace' as const })
+export const ownedBy = (owner: EffectPolicy['owner']) => ({ kind: 'owner' as const, owner })
+export function effect(id: string, base: Boost, ...options: Part<PolicyPart>[]): Boost {
+  const policy: EffectPolicy = {
+    id,
+    mode: base.policy?.mode ?? replace(),
+    owner: base.policy?.owner ?? 'source',
+  }
+  const seen = new Set<string>()
+  for (const option of options.flat()) {
+    const key = option.kind === 'owner' ? 'owner' : 'mode'
+    if (seen.has(key)) throw new Error('중복된 효과 정책 · ' + key)
+    seen.add(key)
+    if (option.kind === 'owner') policy.owner = option.owner
+    else policy.mode = option
+  }
+  return { ...base, policy: policySchema.parse(policy) }
+}
+export const immuneWhen = (condition: Condition, ...effects: Part<Effect>[]) =>
+  parallel(ensure(not(condition), 'effect.immune'), ...effects)
+export const cancel = (slot: string | Location, id: string): Effect => ({
+  kind: 'cancel',
+  target: target(slot),
+  id,
+})
+export const dispel = (slot: string | Location, id: string): Effect => ({
+  kind: 'dispel',
+  target: target(slot),
+  id,
+})
+/** Output to the host, never fed back into the event queue implicitly. */
+export const emit = (name: string, value: Expression = 1): Effect => ({ kind: 'emit', name, value })
+
+export const bounds = (min: number, max: number): Bounds => ({ min, max })
+export const component = (id: string, initial: number, bounds?: Bounds): Component => ({
+  kind: 'component',
+  id,
+  initial,
+  ...(bounds && { bounds }),
+})
+export const derive = (id: string, value: Expression): Component => ({ kind: 'derive', id, value })
+export const override = <T extends { id: string }>(item: T) => ({ kind: 'override' as const, item })
+/** A stable name lets a variant replace a rule without reordering effects or
+ * changing its random stream when another rule is inserted ahead of it. */
+export const rule = (id: string, body: Rule) => ({ ...body, id })
+type NamedRule = ReturnType<typeof rule>
+type EntityMember =
+  Component | Relation | Rule | ReturnType<typeof override<Component | Relation | NamedRule>>
+export type EntityPart = Entity | EntityMember
+
+function replaceById<T extends { id?: string }>(items: T[], item: T & { id: string }) {
+  const matches = (candidate: T) => candidate.id === item.id
+  const index = items.findIndex(matches)
+  if (index < 0) throw new Error(item.id + ' · 교체할 선언이 없습니다.')
+  if (items.findLastIndex(matches) !== index) throw new Error(item.id + ' · 중복 선언입니다.')
+  items[index] = item
+}
+
+export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
+  const components = new Map<string, Component>()
+  const relations = new Map<string, Relation>()
+  const rules: Rule[] = []
+  function add(part: EntityMember) {
+    if (part.kind === 'when') {
+      if (part.id && rules.some((rule) => rule.id === part.id))
+        throw Error(id + '#' + part.id + ' · 중복 규칙입니다.')
+      rules.push(part)
+    } else {
+      const replace = part.kind === 'override'
+      const item = replace ? part.item : part
+      if (item.kind === 'when') return replaceById(rules, item)
+      const items = item.kind === 'relation' ? relations : components
+      if (replace !== items.has(item.id))
+        throw new Error(
+          id +
+            '.' +
+            item.id +
+            (replace ? ' · 교체할 선언이 없습니다.' : ' · 중복 선언입니다. override를 사용하세요.'),
+        )
+      if (item.kind === 'relation') relations.set(item.id, item)
+      else components.set(item.id, item)
+    }
+  }
+  for (const part of parts.flat()) {
+    if (part.kind !== 'entity') add(part)
+    else {
+      checkTree(part)
+      const template = entitySchema.parse(part)
+      template.components.forEach(add)
+      template.relations?.forEach(add)
+      template.rules.forEach(add)
+    }
+  }
+  return {
+    kind: 'entity',
+    id,
+    components: [...components.values()],
+    rules,
+    ...(relations.size && { relations: [...relations.values()] }),
+  }
+}
+export const matching = (...components: string[]) => components
+export const system = (id: string, query: string[], ...rules: Part<Rule>[]): System => ({
+  kind: 'system',
+  id,
+  query,
+  rules: rules.flat(),
+})
+
+export type GamePart = Entity | System | Game | ReturnType<typeof override<Entity | System>>
+export function game(...parts: Part<GamePart>[]): Game {
+  const source: Game = { version: 1, entities: [], systems: [] }
+  for (const node of parts.flat()) {
+    if ('version' in node) {
+      checkTree(node)
+      const fragment = gameSchema.parse(node)
+      source.entities.push(...fragment.entities)
+      source.systems.push(...fragment.systems)
+    } else if (node.kind === 'override') {
+      if (node.item.kind === 'entity') replaceById(source.entities, node.item)
+      else if (node.item.kind === 'system') replaceById(source.systems, node.item)
+      else throw new TypeError('game에서는 엔티티나 시스템만 교체할 수 있습니다.')
+    } else if (node.kind === 'entity') source.entities.push(node)
+    else if (node.kind === 'system') source.systems.push(node)
+    else throw new TypeError('game에는 엔티티, 시스템, 게임 선언을 합성할 수 있습니다.')
+  }
+  checkTree(source)
+  return gameSchema.parse(source)
+}

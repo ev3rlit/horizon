@@ -3,6 +3,9 @@
   "version": "0.2.0",
   "description": "Everlight Engine · Photorealistic environments and cinematic lighting",
   "main": "desktop/main.cjs",
+  "bin": {
+    "everlight-data": "./scripts/game-data.mjs"
+  },
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
     "reference": "node --import tsx scripts/reference.ts",
@@ -22,6 +25,18 @@
     "sample": "npm run build:core && node examples/headless.mjs",
     "smoke:gpu": "node tests/smoke.mjs --browser",
     "schema": "npm run build:core && node scripts/schema.mjs",
+    "game-data": "node scripts/game-data.mjs",
+    "data:build": "node --import tsx scripts/compose-catalog.ts",
+    "data:go": "node scripts/game-data.mjs generate --target go --config works/data/game-data.yaml",
+    "data:check": "npm run data:build -- --check",
+    "worlds:compose": "npm run data:build && node --import tsx scripts/compose-worlds.ts --write",
+    "worlds:check": "npm run data:check && node --import tsx scripts/compose-worlds.ts",
+    "test:game-data": "node scripts/game-data.mjs --test && node --import tsx --test tests/game-data/*.test.ts tests/game-data.test.ts && npm run worlds:check",
+    "game:inspect": "node --import tsx scripts/inspect-game.ts",
+    "test:composition": "node --import tsx --test tests/composition*.test.ts",
+    "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
+    "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
+    "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
     "test:iteration": "node tests/iteration.mjs",
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",
@@ -157,7 +172,9 @@
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "temporal-polyfill": "1.0.8",
     "three": "^0.187.0",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -169,6 +186,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
+    "esbuild": "0.28.2",
     "meshoptimizer": "1.1.1",
     "playwright": "^1.66.0",
     "pngjs": "^7.0.0",
@@ -182,6 +200,37 @@
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
-    }
+    },
+    "./authoring": {
+      "types": "./dist/core/authoring.d.ts",
+      "import": "./dist/core/authoring.js"
+    },
+    "./composition": {
+      "types": "./dist/core/composition/index.d.ts",
+      "import": "./dist/core/composition/index.js"
+    },
+    "./scenario": {
+      "types": "./dist/core/scenario.d.ts",
+      "import": "./dist/core/scenario.js"
+    },
+    "./result": {
+      "types": "./dist/core/result.d.ts",
+      "import": "./dist/core/result.js"
+    },
+    "./time": {
+      "types": "./dist/core/chrono/index.d.ts",
+      "import": "./dist/core/chrono/index.js"
+    },
+    "./time/clock-driver": {
+      "types": "./dist/core/chrono/go/clock-driver.d.ts",
+      "import": "./dist/core/chrono/go/clock-driver.js"
+    },
+    "./game-data": {
+      "types": "./dist/core/game-data/index.d.ts",
+      "import": "./dist/core/game-data/index.js"
+    },
+    "./schemas/*.json": "./docs/*.schema.json",
+    "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
+    "./data/catalog.json": "./works/data/catalog.json"
   }
 }

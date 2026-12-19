@@ -1,0 +1,25 @@
+version: 1
+objects:
+  - name: tool
+    extends: ranked
+    embeds: [stats]
+    collection: tools
+    key: [code]
+    fields:
+      - {name: bundle, type: {value: bundle}, required: true}
+  - name: supply
+    extends: entry
+    implements: [named]
+    collection: supplies
+    key: [code]
+    fields:
+      - {name: quantity, type: {scalar: int32}, required: true}
+  - name: selection
+    collection: selections
+    key: [slot]
+    fields:
+      - {name: slot, type: {scalar: int32}, required: true}
+    relations:
+      - {property: Entry, kind: ManyToOne, target: entry, foreignKeys: [entryCode], targetKeys: [code], required: true}
+      - {property: Named, kind: ManyToOne, target: named, foreignKeys: [namedCode], targetKeys: [code], required: true}
+      - {property: Options, kind: ManyToMany, target: named, foreignKeys: [optionCodes], targetKeys: [code]}

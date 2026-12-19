@@ -1,0 +1,3 @@
+id,heat,pace,insulation,shelterSeconds
+Scout,60,4,20,3s
+Porter,72,3.5,15,2500ms

@@ -1,9 +1,14 @@
 # Everlight Engine Core · v0.2.0
 
-데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 런타임 의존성은 데이터 검증용 Zod와 오류 위치를 찾기 위한 jsonc-parser입니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
+게임 규칙과 시간축은 `everlight-engine/composition`에서 가져옵니다. [함수 합성 사용 가이드](composition.ko.md)의 첫 예제는 로컬 패키지만 설치해도 실행할 수 있습니다.
+
+데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 데이터 검증에 Zod, 오류 위치에 jsonc-parser, 달력 계산에 temporal-polyfill을 사용합니다. `everlight-engine/authoring`과 `everlight-inspect`에서만 YAML 파서를 사용합니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
+
+[시간과 게임 데이터](time-and-data.ko.md)에는 `everlight-engine/time`, `everlight-engine/game-data` 예제와 `everlight-data` CLI 사용법이 있습니다. 원본 데이터를 변환할 때만 Go 도구 체인이 필요합니다.
 
 ```sh
 npm install ./everlight-engine-0.2.0.tgz
+npm exec -- everlight-inspect --help
 ```
 
 Node.js 24에서 다음 코드를 `survey.mjs`로 저장하고 `node survey.mjs`로 실행할 수 있습니다.

@@ -1,0 +1,723 @@
+{
+  "format": "everlight.game-data/1",
+  "schemaVersion": 1,
+  "rows": [
+    {
+      "arrival": 1,
+      "bloom": -0.012,
+      "clouds": 0.12,
+      "duration": 20,
+      "exposure": null,
+      "haze": 0.18,
+      "id": "ValleyMist"
+    },
+    {
+      "arrival": 3,
+      "bloom": 0.045,
+      "clouds": -0.17,
+      "duration": 15,
+      "exposure": null,
+      "haze": null,
+      "id": "Corona"
+    },
+    {
+      "arrival": 1,
+      "bloom": 0.026,
+      "clouds": 0.08,
+      "duration": 18,
+      "exposure": null,
+      "haze": 0.28,
+      "id": "AmberDust"
+    },
+    {
+      "arrival": 2,
+      "bloom": null,
+      "clouds": -0.21,
+      "duration": 16,
+      "exposure": 0.055,
+      "haze": -0.16,
+      "id": "RiverLight"
+    },
+    {
+      "arrival": 4,
+      "bloom": null,
+      "clouds": 0.13,
+      "duration": 18,
+      "exposure": -0.035,
+      "haze": 0.27,
+      "id": "SeaFog"
+    },
+    {
+      "arrival": 3,
+      "bloom": 0.015,
+      "clouds": 0.075,
+      "duration": 14,
+      "exposure": null,
+      "haze": 0.29,
+      "id": "Steam"
+    },
+    {
+      "arrival": 2,
+      "bloom": 0.024,
+      "clouds": -0.09,
+      "duration": 19,
+      "exposure": null,
+      "haze": 0.38,
+      "id": "DuneHaze"
+    },
+    {
+      "arrival": 1,
+      "bloom": null,
+      "clouds": 0.14,
+      "duration": 17,
+      "exposure": -0.055,
+      "haze": 0.18,
+      "id": "SummitShade"
+    },
+    {
+      "arrival": 2,
+      "bloom": 0.017,
+      "clouds": -0.24,
+      "duration": 16,
+      "exposure": 0.06,
+      "haze": -0.25,
+      "id": "ValleyOpening"
+    },
+    {
+      "arrival": 2,
+      "bloom": 0.026,
+      "clouds": -0.17,
+      "duration": 20,
+      "exposure": 0.05,
+      "haze": -0.13,
+      "id": "GlacierLight"
+    },
+    {
+      "arrival": 1,
+      "bloom": null,
+      "clouds": 0.19,
+      "duration": 15,
+      "exposure": -0.045,
+      "haze": 0.31,
+      "id": "SeaSpray"
+    },
+    {
+      "clearing": "6s",
+      "followUp": "8s",
+      "id": "sunbreak",
+      "lightDelay": "1s500ms",
+      "lightDuration": "4.5s",
+      "probability": 0.65
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "ValleyMist",
+      "id": "00-rime"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "Corona",
+      "id": "01-boreal"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "AmberDust",
+      "id": "02-solace"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "RiverLight",
+      "id": "03-krossa"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "SeaFog",
+      "id": "04-stokksnes"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "Steam",
+      "id": "05-landmannalaugar"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "DuneHaze",
+      "id": "06-namib"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "SummitShade",
+      "id": "07-jungfrau"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "ValleyOpening",
+      "id": "08-romsdalen"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "GlacierLight",
+      "id": "09-matterhorn"
+    },
+    {
+      "cycleId": "sunbreak",
+      "frontId": "SeaSpray",
+      "id": "10-brimvik"
+    },
+    {
+      "dwell": "220ms",
+      "id": "boot",
+      "length": 0.306,
+      "offset": 0.1,
+      "speed": 0.88,
+      "stride": 0.35,
+      "width": 0.136
+    },
+    {
+      "dwell": "220ms",
+      "id": "tire",
+      "length": 0.238,
+      "offset": 0,
+      "speed": 0.88,
+      "stride": 0,
+      "width": 0.207
+    },
+    {
+      "dwell": "220ms",
+      "id": "ellipse",
+      "length": 0.173,
+      "offset": 0,
+      "speed": 0.88,
+      "stride": 0,
+      "width": 0.173
+    },
+    {
+      "brushId": "boot",
+      "fromX": null,
+      "fromZ": null,
+      "id": "boot-1",
+      "right": false,
+      "x": -0.118,
+      "yaw": -0.15,
+      "z": -0.383
+    },
+    {
+      "brushId": "boot",
+      "fromX": null,
+      "fromZ": null,
+      "id": "boot-2",
+      "right": false,
+      "x": -0.064,
+      "yaw": -0.12,
+      "z": 0.374
+    },
+    {
+      "brushId": "boot",
+      "fromX": null,
+      "fromZ": null,
+      "id": "boot-3",
+      "right": true,
+      "x": 0.108,
+      "yaw": 0.18,
+      "z": -0.012
+    },
+    {
+      "brushId": "tire",
+      "fromX": -0.136,
+      "fromZ": -0.72,
+      "id": "tire-1",
+      "right": false,
+      "x": 0.136,
+      "yaw": 0,
+      "z": 0.72
+    },
+    {
+      "brushId": "ellipse",
+      "fromX": null,
+      "fromZ": null,
+      "id": "ellipse-1",
+      "right": false,
+      "x": -0.076,
+      "yaw": 0,
+      "z": 0.225
+    },
+    {
+      "brushId": "ellipse",
+      "fromX": null,
+      "fromZ": null,
+      "id": "ellipse-2",
+      "right": false,
+      "x": 0.063,
+      "yaw": 0,
+      "z": -0.14
+    },
+    {
+      "heat": 60,
+      "id": "Scout",
+      "insulation": 20,
+      "pace": 4,
+      "shelterSeconds": 3
+    },
+    {
+      "heat": 72,
+      "id": "Porter",
+      "insulation": 15,
+      "pace": 3.5,
+      "shelterSeconds": 2.5
+    },
+    {
+      "at": "2026-12-19T10:30:00+09:00",
+      "entity": "Scout",
+      "event": "shelter",
+      "id": "high-pass",
+      "value": 1
+    },
+    {
+      "at": "4s500ms",
+      "entity": "Porter",
+      "event": "shelter",
+      "id": "ridge",
+      "value": 1
+    }
+  ],
+  "collections": {
+    "brushes": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        23,
+        24,
+        25
+      ],
+      "indexes": []
+    },
+    "cycles": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        11
+      ],
+      "indexes": []
+    },
+    "fronts": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "indexes": []
+    },
+    "strokes": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "indexes": []
+    },
+    "travelOrders": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        34,
+        35
+      ],
+      "indexes": []
+    },
+    "travellers": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        32,
+        33
+      ],
+      "indexes": []
+    },
+    "works": {
+      "key": [
+        "id"
+      ],
+      "rows": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "indexes": [
+        {
+          "name": "cycle",
+          "fields": [
+            "cycleId"
+          ]
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "from": 11,
+      "property": "Works",
+      "kind": "OneToMany",
+      "target": "works",
+      "to": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "from": 12,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        0
+      ]
+    },
+    {
+      "from": 12,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 13,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        1
+      ]
+    },
+    {
+      "from": 13,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 14,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        2
+      ]
+    },
+    {
+      "from": 14,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 15,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        3
+      ]
+    },
+    {
+      "from": 15,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 16,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        4
+      ]
+    },
+    {
+      "from": 16,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 17,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        5
+      ]
+    },
+    {
+      "from": 17,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 18,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        6
+      ]
+    },
+    {
+      "from": 18,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 19,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        7
+      ]
+    },
+    {
+      "from": 19,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 20,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        8
+      ]
+    },
+    {
+      "from": 20,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 21,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        9
+      ]
+    },
+    {
+      "from": 21,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 22,
+      "property": "Front",
+      "kind": "ManyToOne",
+      "target": "fronts",
+      "to": [
+        10
+      ]
+    },
+    {
+      "from": 22,
+      "property": "Cycle",
+      "kind": "ManyToOne",
+      "target": "cycles",
+      "to": [
+        11
+      ]
+    },
+    {
+      "from": 23,
+      "property": "Strokes",
+      "kind": "OneToMany",
+      "target": "strokes",
+      "to": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "from": 24,
+      "property": "Strokes",
+      "kind": "OneToMany",
+      "target": "strokes",
+      "to": [
+        29
+      ]
+    },
+    {
+      "from": 25,
+      "property": "Strokes",
+      "kind": "OneToMany",
+      "target": "strokes",
+      "to": [
+        30,
+        31
+      ]
+    },
+    {
+      "from": 26,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        23
+      ]
+    },
+    {
+      "from": 27,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        23
+      ]
+    },
+    {
+      "from": 28,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        23
+      ]
+    },
+    {
+      "from": 29,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        24
+      ]
+    },
+    {
+      "from": 30,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        25
+      ]
+    },
+    {
+      "from": 31,
+      "property": "Brush",
+      "kind": "ManyToOne",
+      "target": "brushes",
+      "to": [
+        25
+      ]
+    },
+    {
+      "from": 32,
+      "property": "Orders",
+      "kind": "OneToMany",
+      "target": "travelOrders",
+      "to": [
+        34
+      ]
+    },
+    {
+      "from": 33,
+      "property": "Orders",
+      "kind": "OneToMany",
+      "target": "travelOrders",
+      "to": [
+        35
+      ]
+    },
+    {
+      "from": 34,
+      "property": "Traveller",
+      "kind": "ManyToOne",
+      "target": "travellers",
+      "to": [
+        32
+      ]
+    },
+    {
+      "from": 35,
+      "property": "Traveller",
+      "kind": "ManyToOne",
+      "target": "travellers",
+      "to": [
+        33
+      ]
+    }
+  ]
+}

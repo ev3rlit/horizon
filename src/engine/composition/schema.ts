@@ -1,0 +1,206 @@
+import { z } from 'zod'
+import { errorCode, errorKind, type ErrorSelector } from '../result.js'
+
+export const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
+const scalar = z.number()
+export const timeUnit = scalar.min(0).max(86400).brand<'Seconds'>()
+export const probability = scalar.min(0).max(1).brand<'Probability'>()
+const interval = scalar.min(0.001).max(86400).brand<'Seconds'>()
+export type Seconds = z.infer<typeof timeUnit>
+export type Probability = z.infer<typeof probability>
+
+export const referenceSchema = z.strictObject({
+  kind: z.literal('ref'),
+  entity: id.optional(),
+  component: id,
+})
+export type Ref = z.infer<typeof referenceSchema>
+export const relationship = z.strictObject({ kind: z.literal('relation'), id, to: id })
+const relative = z.strictObject({ kind: z.literal('related'), relation: id, component: id })
+const location = z.discriminatedUnion('kind', [referenceSchema, relative])
+export type Relation = z.infer<typeof relationship>
+export type Location = z.infer<typeof location>
+export type Call = {
+  kind: 'call'
+  id: string
+  version: number
+  options: z.infer<ReturnType<typeof z.json>>
+  args: Expression[]
+}
+export type Expression =
+  | number
+  | Call
+  | Location
+  | { kind: 'payload' }
+  | { kind: 'sine'; period: Seconds; phase: number }
+  | { kind: 'add' | 'multiply' | 'divide' | 'min' | 'max'; left: Expression; right: Expression }
+const expression: z.ZodType<Expression> = z.lazy(() =>
+  z.union([
+    scalar,
+    z.discriminatedUnion('kind', [
+      referenceSchema,
+      relative,
+      z.strictObject({
+        kind: z.literal('call'),
+        id: errorCode,
+        version: z.int().positive(),
+        options: z.json(),
+        args: z.array(expression).max(32),
+      }),
+      z.strictObject({ kind: z.literal('payload') }),
+      z.strictObject({ kind: z.literal('sine'), period: interval, phase: scalar }),
+      z.strictObject({
+        kind: z.enum(['add', 'multiply', 'divide', 'min', 'max']),
+        left: expression,
+        right: expression,
+      }),
+    ]),
+  ]),
+)
+const comparison = z.strictObject({
+  kind: z.enum(['above', 'below', 'equals']),
+  left: expression,
+  right: expression,
+})
+export type Condition =
+  | z.infer<typeof comparison>
+  | { kind: 'and' | 'or'; conditions: Condition[] }
+  | { kind: 'not'; condition: Condition }
+const condition: z.ZodType<Condition> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    comparison,
+    z.strictObject({ kind: z.enum(['and', 'or']), conditions: z.array(condition).min(1).max(64) }),
+    z.strictObject({ kind: z.literal('not'), condition }),
+  ]),
+)
+export type Handler = ErrorSelector & { effects: Effect[] }
+export const policySchema = z.strictObject({
+  id,
+  owner: z.enum(['source', 'target']),
+  mode: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('stack'), limit: z.int().min(1).max(16384) }),
+    z.strictObject({ kind: z.enum(['replace', 'refresh']) }),
+  ]),
+})
+export type EffectPolicy = z.infer<typeof policySchema>
+export type Boost = {
+  kind: 'boost'
+  target: Location
+  value: Expression
+  duration: Seconds
+  curve: 'hold' | 'pulse'
+  policy?: EffectPolicy
+}
+export type Effect =
+  | { kind: 'ensure'; condition: Condition; code: string }
+  | { kind: 'reject' | 'fail'; code: string }
+  | { kind: 'atomic'; effects: Effect[] }
+  | { kind: 'recover'; effects: Effect[]; handlers: Handler[] }
+  | { kind: 'set' | 'increment'; target: Location; value: Expression }
+  | Boost
+  | { kind: 'dispel' | 'cancel'; target: Location; id: string }
+  | { kind: 'emit'; name: string; value: Expression }
+  | { kind: 'wait'; duration: Seconds }
+  | { kind: 'sequence'; effects: Effect[] }
+  | { kind: 'parallel'; effects: Effect[] }
+  | { kind: 'chance'; probability: Probability; effects: Effect[] }
+  | { kind: 'guard'; condition: Condition; effects: Effect[] }
+const effect: z.ZodType<Effect> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('ensure'), condition, code: errorCode }),
+    z.strictObject({ kind: z.enum(['reject', 'fail']), code: errorCode }),
+    z.strictObject({ kind: z.literal('atomic'), effects: effects() }),
+    z.strictObject({
+      kind: z.literal('recover'),
+      effects: effects(),
+      handlers: z
+        .array(z.strictObject({ code: errorCode, kind: errorKind.optional(), effects: effects() }))
+        .min(1)
+        .max(64),
+    }),
+    z.strictObject({ kind: z.enum(['set', 'increment']), target: location, value: expression }),
+    z.strictObject({ kind: z.enum(['dispel', 'cancel']), target: location, id }),
+    z.strictObject({
+      kind: z.literal('boost'),
+      target: location,
+      value: expression,
+      duration: interval,
+      curve: z.enum(['hold', 'pulse']),
+      policy: policySchema.optional(),
+    }),
+    z.strictObject({ kind: z.literal('emit'), name: id, value: expression }),
+    z.strictObject({ kind: z.literal('wait'), duration: interval }),
+    z.strictObject({ kind: z.literal('sequence'), effects: effects() }),
+    z.strictObject({ kind: z.literal('parallel'), effects: effects() }),
+    z.strictObject({ kind: z.literal('chance'), probability, effects: effects() }),
+    z.strictObject({ kind: z.literal('guard'), condition, effects: effects() }),
+  ]),
+)
+function effects() {
+  return z.array(effect).min(1).max(64)
+}
+const trigger = z.union([
+  z.discriminatedUnion('kind', [
+    z.strictObject({
+      kind: z.literal('event'),
+      name: id,
+      label: z.string().trim().min(1).max(48).optional(),
+    }),
+    z.strictObject({ kind: z.literal('at'), time: timeUnit }),
+    z.strictObject({ kind: z.literal('every'), period: interval }),
+  ]),
+  condition,
+])
+const rule = z.strictObject({
+  kind: z.literal('when'),
+  id: id.optional(),
+  trigger,
+  effects: effects(),
+})
+const boundsSchema = z.strictObject({ min: scalar, max: scalar })
+export type Bounds = z.infer<typeof boundsSchema>
+export const component = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('component'), id, initial: scalar, bounds: boundsSchema.optional() }),
+  z.strictObject({ kind: z.literal('derive'), id, value: expression }),
+])
+export const entitySchema = z.strictObject({
+  kind: z.literal('entity'),
+  id,
+  components: z.array(component).max(128),
+  relations: z.array(relationship).max(128).optional(),
+  rules: z.array(rule).max(128),
+})
+const system = z.strictObject({
+  kind: z.literal('system'),
+  id,
+  allowEmpty: z.boolean().optional(),
+  query: z.array(id).min(1).max(128),
+  rules: z.array(rule).min(1).max(128),
+})
+export const gameSchema = z.strictObject({
+  version: z.literal(1),
+  entities: z.array(entitySchema).max(8192),
+  systems: z.array(system).max(256),
+})
+export type Trigger = z.infer<typeof trigger>
+export type Rule = z.infer<typeof rule>
+export type Component = z.infer<typeof component>
+export type Entity = z.infer<typeof entitySchema>
+export type System = z.infer<typeof system>
+export type Game = z.infer<typeof gameSchema>
+
+export const inputSchema = z.strictObject({
+  at: scalar.min(0).max(86400),
+  event: id,
+  entity: id.optional(),
+  value: scalar.optional(),
+})
+export const replaySchema = z
+  .array(inputSchema)
+  .max(4096)
+  .superRefine((inputs, ctx) => {
+    for (let i = 1; i < inputs.length; i++)
+      if (inputs[i].at < inputs[i - 1].at)
+        ctx.addIssue({ code: 'custom', path: [i, 'at'], message: '입력을 시간 순서로 정렬하세요.' })
+  })
+export type GameInput = z.infer<typeof replaySchema>[number]

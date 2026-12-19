@@ -14,7 +14,12 @@ try {
   npm('install', '--ignore-scripts', '--no-audit', '--no-fund', tarball)
   const tree = JSON.parse(npm('ls', '--json', '--all'))
   assert.deepEqual(Object.keys(tree.dependencies), [name])
-  assert.deepEqual(Object.keys(tree.dependencies[name].dependencies).sort(), ['jsonc-parser', 'zod'])
+  assert.deepEqual(Object.keys(tree.dependencies[name].dependencies).sort(), [
+    'jsonc-parser',
+    'temporal-polyfill',
+    'yaml',
+    'zod',
+  ])
   const guide = await readFile('docs/core.ko.md', 'utf8')
   const sample = guide.split('```js\n')[1].split('```')[0]
   await writeFile(join(root, 'survey.mjs'), sample)
@@ -55,6 +60,224 @@ try {
   `,
   )
   run('start.mjs')
+  const compositionGuide = await readFile(
+    join(root, 'node_modules', name, 'docs/composition.ko.md'),
+    'utf8',
+  )
+  const blocks = compositionGuide.split('```js\n').slice(1)
+  const expected = ['4.5\n3', 'Early light', 'Scout']
+  assert.equal(blocks.length, expected.length)
+  for (const [i, block] of blocks.entries()) {
+    const file = 'composition-' + i + '.mjs'
+    await writeFile(join(root, file), block.split('```')[0])
+    assert.equal(run(file).trim(), expected[i])
+  }
+  await writeFile(
+    join(root, 'score.mts'),
+    `
+    import { component, compileGame, entity, game, boost, event, when, seconds, ref, chance } from 'everlight-engine/composition'
+    import { clock, compileClock, instant, rate, duration } from 'everlight-engine/time'
+    import { declarationReader } from 'everlight-engine/authoring'
+    import { compileScenario, scenario, cueAt } from 'everlight-engine/scenario'
+    import { primitive, algebra, magnitude, derive } from 'everlight-engine/composition'
+    import {z} from 'zod'
+    const square=primitive({ id:'units.square',version:1,parameters:['input'],options:z.null(),bind:()=>input=>input*input })
+    compileGame(game(entity('Cell',derive('area',square(null,magnitude(3,4))))),{algebra:algebra(square)})
+    // @ts-expect-error The declared operation has exactly one numeric expression.
+    square(null,3,4)
+    // @ts-expect-error The parameter schema is null.
+    square({factor:2},3)
+    import { openCatalogs, byKey, follow } from 'everlight-engine/game-data'
+    const parseGame = declarationReader(compileGame)
+    const parseData = declarationReader(openCatalogs)
+    const planned: ReturnType<typeof compileGame> = parseGame.yaml('')
+    const tables: readonly string[] = parseData.json('').collections
+    const day = compileClock(clock(instant('2026-12-19T00:00:00Z'), rate('1h')))
+    day.timeAt(duration('1s500ms'))
+    const spec = scenario({clock:day.ir},{use:'gauge',options:{id:'Snow'}},cueAt('20s','sample'))
+    const whenOpen: number = compileScenario(spec).elapsedAt('20s')
+    // @ts-expect-error Require a branded duration, a text duration or a declared instant.
+    cueAt(1, 'sample')
+    // @ts-expect-error A raw number is not a duration.
+    day.timeAt(1.5)
+    function front(source: unknown) {
+      return openCatalogs(source).one(follow(byKey('works','08-romsdalen'),'Front'))
+    }
+    const run = compileGame(game(entity('A',component('n',0),when(event('fire'),boost('n',4,seconds(2)))))).create()
+    const read: () => number = run.reader(ref('A','n'))
+    // @ts-expect-error A duration cannot be a probability, even across the tarball boundary.
+    chance(seconds(1), boost('n', 1, seconds(1)))
+  `,
+  )
+  execFileSync(
+    process.execPath,
+    [
+      resolve('node_modules/typescript/bin/tsc'),
+      '--noEmit',
+      '--strict',
+      '--module',
+      'NodeNext',
+      '--target',
+      'es2023',
+      '--skipLibCheck',
+      'score.mts',
+    ],
+    { cwd: root, stdio: 'inherit' },
+  )
+  await writeFile(
+    join(root, 'schemas.mjs'),
+    `
+    import assert from 'node:assert/strict'
+    import { readFile } from 'node:fs/promises'
+    import { worldSchema, gameSchema, replaySchema, changeSchema, snapshotSchema } from 'everlight-engine/core'
+    import { clockSchema } from 'everlight-engine/time'
+    import { bundleSchema, querySchema } from 'everlight-engine/game-data'
+    import { scenarioSchema } from 'everlight-engine/scenario'
+    import {errorSchema} from 'everlight-engine/result'
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema})) {
+      const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
+      assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
+    }
+  `,
+  )
+  run('schemas.mjs')
+  await writeFile(
+    join(root, 'errors.mjs'),
+    `
+    import assert from 'node:assert/strict'
+    import {writeFileSync} from 'node:fs'
+    import {errorSchema,matchError} from 'everlight-engine/result'
+    import {game,entity,when,event,rule,component,atomic,sequence,emit,increment,reject,fail,recover,onError,compileGame} from 'everlight-engine/composition'
+    const action=recover(atomic(sequence(increment('n',1),emit('first'),reject('cabinet.closed'))),onError('cabinet.closed',fail('key.missing')))
+    const ir=game(entity('Door',component('n',0),rule('unlock',when(event('open'),action))))
+    const sim=compileGame(ir).create()
+    sim.advanceTo(1)
+    const result=sim.trySend('open')
+    assert.equal(result.ok,false)
+    assert.ok(matchError(result.error.cause,{code:'cabinet.closed',kind:'rejection'}))
+    assert.equal(sim.inspect().values['Door.n'],0)
+    writeFileSync('closed.json',JSON.stringify(ir))
+    writeFileSync('open.json',JSON.stringify([{at:1,event:'open'}]))
+    console.log(JSON.stringify(errorSchema.parse(result.error)))
+  `,
+  )
+  const expectedFailure = JSON.parse(run('errors.mjs'))
+  const failed = spawnSync(
+    process.execPath,
+    [
+      process.env.npm_execpath,
+      'exec',
+      '--offline',
+      '--',
+      'everlight-inspect',
+      'closed.json',
+      '--replay=open.json',
+      '--at=2',
+      '--trace',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  )
+  assert.equal(failed.status, 1, failed.stderr)
+  const failure = JSON.parse(failed.stdout)
+  assert.deepEqual(failure.error, expectedFailure)
+  assert.deepEqual(failure.outputs, [])
+  assert.equal(failure.state.time, 1)
+  assert.equal(failure.state.values['Door.n'], 0)
+  const toolsGuide = await readFile(join(root, 'node_modules', name, 'docs/time-and-data.ko.md'), 'utf8')
+  for (const [i, block] of toolsGuide.split('```js\n').slice(1).entries()) {
+    const script = 'tools-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
+  const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
+  for (const [i, block] of algebraGuide.split('```js\n').slice(1).entries()) {
+    const script = 'algebra-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
+  const dataSource = join(root, 'node_modules', name, 'works/data')
+  const bundle = join(root, 'catalog.json')
+  const dataArgs = [
+    'bundle',
+    '--config',
+    join(dataSource, 'game-data.yaml'),
+    '--output',
+    bundle,
+    '--format',
+    'json',
+  ]
+  const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
+  const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
+  const project = join(root, 'node_modules', name, 'works')
+  assert.equal(inspect('--help').output, 'JSON')
+  assert.ok(inspect('--operations').some((op) => op.id === 'math.magnitude' && op.pure))
+  const doc = join(project, 'expedition.compose.yaml')
+  const clock = join(project, 'expedition.clock.yaml')
+  const replay = join(project, 'expedition.replay.json')
+  const runScore = inspect(doc, '--clock=' + clock, '--replay=' + replay, '--at=5.5', '--trace')
+  assert.equal(runScore.state.values['Scout.speed'], 3.2)
+  assert.deepEqual(
+    runScore.outputs.map((output) => output.name),
+    ['cold'],
+  )
+  assert.deepEqual(inspect(doc, '--ir'), inspect(join(project, 'expedition.yaml'), '--ir'))
+  assert.equal(inspect('meridian').kind, 'game')
+  assert.equal(inspect('polar-relay').kind, 'game')
+  const contacts = inspect(
+    join(project, 'deformation.compose.yaml'),
+    '--replay=' + join(project, 'deformation.replay.json'),
+  )
+  assert.deepEqual(
+    contacts.outputs.map(({ entity, value }) => [entity, value]),
+    [
+      ['boot', 450],
+      ['tire', 790],
+      ['ellipse', 790],
+    ],
+  )
+  assert.equal(contacts.state.values['tire.contactTime'], 0.5)
+  assert.equal(inspect(join(project, '../worlds/08-romsdalen.json'), '--at=8.25').frame.t, 8.25)
+  assert.equal(runData(...dataArgs).Change, 'written')
+  assert.equal(runData(...dataArgs, '--check').Change, 'unchanged')
+  assert.equal(await readFile(bundle, 'utf8'), await readFile(join(dataSource, 'catalog.json'), 'utf8'))
+  const story = join(project, 'expedition.scenario.yaml')
+  const exported = join(root, 'expedition.json')
+  const program = inspect(story, '--data=' + bundle, '--ir')
+  await writeFile(exported, JSON.stringify(program))
+  assert.equal(program.game.entities.length, 2)
+  const offline = inspect(exported, '--at=5.5', '--trace')
+  assert.deepEqual(
+    offline,
+    inspect(story, '--data=' + bundle, '--at=2026-12-19T13:30:00+09:00', '--trace'),
+  )
+  assert.equal(offline.state.values['Scout.speed'], 3.2)
+  const saved=inspect(exported,'--at=3','--snapshot')
+  assert.equal(saved.cursor,1)
+  const checkpoint=join(root,'saved.json')
+  await writeFile(checkpoint,JSON.stringify(saved))
+  const resumed=inspect(checkpoint,'--at=5.5','--trace')
+  assert.deepEqual(resumed.state,offline.state)
+  assert.deepEqual(resumed.outputs,offline.outputs.filter(o=>o.time>3))
+  const verified=inspect(exported,'--at=5.5','--verify')
+  assert.equal(verified.ok,true)
+  assert.ok(verified.value.frames>=4)
+  assert.deepEqual(failure.diagnostics.map(e=>e.code),['cabinet.closed','key.missing'])
+  const closed=inspect('closed.json','--replay=open.json','--verify')
+  assert.ok(closed.ok)
+  assert.equal(closed.value.errors,2)
+  assert.equal(closed.value.interruptions,1)
+  assert.deepEqual(
+    offline.inputs.map((input) => input.at),
+    [2.5, 4.5],
+  )
+  assert.equal(
+    inspect(bundle, '--query=' + join(dataSource, 'romsdalen.query.yaml')).rows[0].id,
+    'ValleyOpening',
+  )
+  assert.deepEqual(
+    runData('schema', 'json-schema'),
+    JSON.parse(await readFile('tools/game-data/schemas/declaration.schema.json', 'utf8')),
+  )
   const output = run('survey.mjs')
   assert.match(output, /Boreal Reach/)
   assert.match(output, /294912 3351/)
@@ -100,7 +323,11 @@ try {
   assert.equal(survey.path.submerged, null)
   assert.equal(survey.path.noDirection, null)
   assert.equal(survey.path.outside, null)
-  const terrainOnly = check('node_modules/everlight-engine/worlds/03-krossa.json', '--frame=192', '--json')
+  const terrainOnly = check(
+    'node_modules/everlight-engine/worlds/03-krossa.json',
+    '--frame=192',
+    '--json',
+  )
   assert.equal(terrainOnly.status, 0, terrainOnly.stderr)
   const scenery = JSON.parse(terrainOnly.stdout)
   assert.ok(scenery.plants > 0 && scenery.rocks > 0 && scenery.path.minimum.meters > 0)
@@ -123,9 +350,7 @@ try {
   const bad = check('잘못된 월드.json')
   assert.equal(bad.status, 1)
   assert.match(bad.stderr, /2행 .*열 · version/)
-  console.log(
-    'PASS isolated ESM consumer and headless runtime with only schema and JSON diagnostics dependencies',
-  )
+  console.log('PASS isolated ESM consumer with schema, JSON diagnostics and time support')
 } finally {
   await rm(root, { recursive: true, force: true })
 }

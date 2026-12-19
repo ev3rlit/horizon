@@ -1,0 +1,56 @@
+schemaVersion: 1
+typeContracts:
+  - id: 'A|한글<>"'
+    revision: 1
+    nulText: "A\u0000B"
+    nulChar: "\u0000"
+    character: 한
+    flag: true
+    signed8: -128
+    unsigned8: 255
+    signed16: -32768
+    unsigned16: 65535
+    signed32: -2147483648
+    unsigned32: 4294967295
+    signed64: -9223372036854775808
+    unsigned64: 18446744073709551615
+    singlePrecision: 1.17549435e-38
+    doublePrecision: 1.7976931348623157e308
+    exact: 79228162514264337593543950335
+    absent: null
+    zero: 0
+    position: {x: 1.5, y: -2.5}
+    grid: [[1, 2], [], [3]]
+    ordered: {z: [{x: 1, y: 2}, null], a: [], Z: [{x: 3, y: 4}], "z\u0000a": [{x: 5, y: 6}]}
+    optionalList: null
+    narrow: High
+    wide: Max
+    signedEnum: Min
+    alias: Alias
+  - id: 'a|한글<>"'
+    revision: 1
+    nulText: "A\u0000B"
+    nulChar: "\u0000"
+    character: 한
+    flag: true
+    signed8: -128
+    unsigned8: 255
+    signed16: -32768
+    unsigned16: 65535
+    signed32: -2147483648
+    unsigned32: 4294967295
+    signed64: -9223372036854775808
+    unsigned64: 18446744073709551615
+    singlePrecision: 1.17549435e-38
+    doublePrecision: 1.7976931348623157e308
+    exact: 79228162514264337593543950335
+    absent: null
+    zero: 0
+    position: {x: 1.5, y: -2.5}
+    grid: [[1, 2], [], [3]]
+    ordered: {z: [{x: 1, y: 2}, null], a: [], Z: [{x: 3, y: 4}], "z\u0000a": [{x: 5, y: 6}]}
+    optionalList: null
+    narrow: High
+    wide: Max
+    signedEnum: Min
+    alias: Alias

@@ -1,0 +1,46 @@
+version: 1
+objects:
+  - name: vector
+    outputType: ContractVector
+    fields:
+      - {name: x, type: {scalar: float64}, required: true}
+      - {name: y, type: {scalar: float64}, required: true}
+  - name: typeContract
+    collection: typeContracts
+    key: [id, revision]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: revision, type: {scalar: int32}, required: true}
+      - {name: nulText, type: {scalar: string}, required: true}
+      - {name: nulChar, type: {scalar: char}, required: true}
+      - {name: character, type: {scalar: char}, required: true}
+      - {name: flag, type: {scalar: bool}, required: true}
+      - {name: signed8, type: {scalar: int8}, required: true}
+      - {name: unsigned8, type: {scalar: uint8}, required: true}
+      - {name: signed16, type: {scalar: int16}, required: true}
+      - {name: unsigned16, type: {scalar: uint16}, required: true}
+      - {name: signed32, type: {scalar: int32}, required: true}
+      - {name: unsigned32, type: {scalar: uint32}, required: true}
+      - {name: signed64, type: {scalar: int64}, required: true}
+      - {name: unsigned64, type: {scalar: uint64}, required: true}
+      - {name: singlePrecision, type: {scalar: float32}, required: true}
+      - {name: doublePrecision, type: {scalar: float64}, required: true}
+      - {name: exact, type: {scalar: decimal}, required: true}
+      - {name: absent, type: {scalar: int32, nullable: true}}
+      - {name: zero, type: {scalar: int32, nullable: true}}
+      - {name: position, type: {value: vector}, required: true}
+      - {name: grid, type: {shape: List, element: {shape: List, element: {scalar: int32}}}, required: true}
+      - {name: ordered, type: {shape: Map, element: {shape: List, element: {value: vector, nullable: true}}}, required: true}
+      - {name: optionalList, type: {shape: List, nullable: true, element: {scalar: string}}}
+      - name: narrow
+        type: {enum: {name: Contract.Narrow, underlying: uint8, members: {Low: '0', High: '255'}}}
+        required: true
+      - name: wide
+        type: {enum: {name: Contract.Wide, underlying: uint64, members: {Min: '0', Max: '18446744073709551615'}}}
+        required: true
+      - name: signedEnum
+        type: {enum: {name: Contract.Signed, underlying: int64, members: {Min: '-9223372036854775808', Max: '9223372036854775807'}}}
+        required: true
+      - name: alias
+        type: {enum: {name: Contract.Aliased, underlying: int32, members: {Original: '10', Alias: '10'}}}
+        required: true

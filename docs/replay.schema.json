@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "maxItems": 4096,
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "at": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 86400
+      },
+      "event": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "entity": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "value": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "at",
+      "event"
+    ],
+    "additionalProperties": false
+  }
+}

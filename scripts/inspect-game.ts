@@ -1,0 +1,286 @@
+import { readFile } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
+import { declarationReader } from '../src/engine/authoring'
+import { z } from 'zod'
+import {
+  compileGame,
+  asIssue,
+  errorSchema,
+  changeSchema,
+  snapshotSchema,
+  restoreGame,
+  verifyReplay,
+  standardAlgebra,
+  type EffectChange,
+  type EngineIssue,
+  game,
+  gameSchema,
+  replaySchema,
+  timeline,
+  type Decision,
+  type Output,
+  type Trace,
+} from '../src/engine/composition'
+import { defineWorld, worldSchema } from '../src/engine/world'
+import { evaluate } from '../src/engine/time'
+import { geometryGraph, geometryOrder } from '../src/engine/compile'
+import { meridian } from '../src/meridian/composition'
+import { polarWalk } from '../src/level/composition'
+import { featuresFor, gameFeatures } from '../works/library'
+import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
+import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
+import { compileScenario, scenarioSchema } from '../src/engine/scenario'
+
+const source = declarationReader((document) => document)
+async function read(file: string): Promise<unknown> {
+  const text = await readFile(file, 'utf8')
+  if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error('입력은 4 MiB 이내여야 합니다.')
+  if (/\.json$/i.test(file)) return source.json(text)
+  if (!/\.ya?ml$/i.test(file)) throw Error('JSON 또는 YAML 파일을 지정하세요.')
+  return source.yaml(text)
+}
+
+// Only registered features are executable. No dynamic import of user input.
+async function inspect() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      at: { type: 'string' },
+      clock: { type: 'string' },
+      data: { type: 'string' },
+      query: { type: 'string' },
+      seed: { type: 'string' },
+      replay: { type: 'string' },
+      schema: { type: 'string' },
+      ir: { type: 'boolean' },
+      trace: { type: 'boolean' },
+      catalog: { type: 'boolean' },
+      operations: { type: 'boolean' },
+      snapshot: { type: 'boolean' },
+      verify: { type: 'boolean' },
+    },
+  })
+  if (values.help)
+    return {
+      usage: [
+        'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
+        'everlight-inspect <bundle> [--query=<file>]',
+        'everlight-inspect <scenario> [--data=<bundle>] [--at=<seconds|duration|RFC3339>] [--trace] [--ir]',
+        'everlight-inspect <game|scenario|world> [--replay=<file>] [--at=<seconds>] --verify',
+        'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
+        'everlight-inspect --catalog',
+        'everlight-inspect --operations',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot>',
+      ],
+      files: ['json', 'yaml', 'yml'],
+      output: 'JSON',
+      examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
+    }
+  if (values.catalog) return gameFeatures.catalog()
+  if (values.operations) return standardAlgebra.catalog()
+  if (values.schema) {
+    const schema = z
+      .enum([
+        'world',
+        'game',
+        'replay',
+        'clock',
+        'bundle',
+        'query',
+        'scenario',
+        'error',
+        'changes',
+        'snapshot',
+      ])
+      .parse(values.schema)
+    return {
+      world: worldSchema,
+      game: gameSchema,
+      replay: replaySchema,
+      clock: clockSchema,
+      bundle: bundleSchema,
+      query: querySchema,
+      scenario: scenarioSchema,
+      error: errorSchema,
+      changes: changeSchema,
+      snapshot: snapshotSchema,
+    }[schema].toJSONSchema({
+      io: 'input',
+    })
+  }
+  if (positionals.length !== 1)
+    throw Error('월드, 게임, 카탈로그 파일 하나 또는 meridian, polar-relay를 지정하세요.')
+  const [path] = positionals
+  const document =
+    path === 'meridian' ? meridian('sand') : path === 'polar-relay' ? polarWalk : await read(path)
+  const isScenario =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'scenario'
+  if (values.data && !isScenario) throw Error('--data는 시나리오에서만 사용할 수 있습니다.')
+  if (document && typeof document === 'object' && 'format' in document) {
+    const catalogs = openCatalogs(document)
+    const query = values.query ? querySchema.parse(await read(values.query)) : undefined
+    return {
+      ok: true,
+      kind: 'catalog',
+      schemaVersion: catalogs.schemaVersion,
+      collections: Object.fromEntries(
+        catalogs.collections.map((name) => [name, catalogs.collection(name).count]),
+      ),
+      query,
+      rows: query && catalogs.query(query),
+    }
+  }
+  if (values.query) throw Error('--query는 게임 데이터 카탈로그에서만 사용할 수 있습니다.')
+  if (isScenario && [values.clock, values.replay, values.seed].some((v) => v !== undefined))
+    throw Error('시나리오의 시계, 입력, 시드는 문서에서 지정합니다.')
+  const data = values.data ? openCatalogs(await read(values.data)) : undefined
+  const scenario = isScenario
+    ? compileScenario(document, {
+        features: data ? featuresFor(data) : gameFeatures,
+        data,
+      })
+    : undefined
+  const events =
+    scenario?.ir.inputs ?? (values.replay ? replaySchema.parse(await read(values.replay)) : [])
+  const clock = scenario?.clock ?? (values.clock ? compileClock(await read(values.clock)) : undefined)
+  function seek(value: string) {
+    if (/^\d{4}-/.test(value)) {
+      if (!clock) throw Error('달력 시각을 사용하려면 --clock을 지정하세요.')
+      return clock.elapsedAt(instant(value))
+    }
+    return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
+  }
+  const at = values.at === undefined ? seconds(events.at(-1)?.at ?? 0) : seek(values.at)
+  const outputs: Output[] = [],
+    diagnostics: EngineIssue[] = [],
+    effects: EffectChange[] = [],
+    changes: Trace[] = [],
+    decisions: Decision[] = []
+  let omitted = 0
+  function collect<T>(list: T[]) {
+    return (item: T) => {
+      if (list.length < 4096) list.push(item)
+      else omitted++
+    }
+  }
+  const observers = {
+    onEffect: values.trace ? collect(effects) : undefined,
+    onEmit: collect(outputs),
+    onError: collect(diagnostics),
+    onChange: values.trace ? collect(changes) : undefined,
+    onDecision: values.trace ? collect(decisions) : undefined,
+  }
+  if ([values.verify, values.ir, values.snapshot].filter(Boolean).length > 1)
+    throw Error('검증·스냅샷·IR 중 하나를 선택하세요.')
+  function verify(source: unknown, seed: number, inputs: typeof events) {
+    const result = verifyReplay(source, { seed, inputs, through: at })
+    if (!result.ok) process.exitCode = 1
+    return result
+  }
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    document.kind === 'everlight.snapshot'
+  ) {
+    if (values.seed !== undefined || values.replay || values.verify)
+      throw Error('저장된 실행에는 자체 입력과 시드가 있습니다.')
+    const run = restoreGame(document, observers)
+    if (values.ir) return run.ir
+    const result = run.tryAdvanceTo(values.at === undefined ? run.time : at)
+    if (!result.ok) process.exitCode = 1
+    if (values.snapshot && result.ok) return run.snapshot()
+    return {
+      ok: result.ok,
+      ...(!result.ok && { error: result.error }),
+      kind: 'snapshot',
+      state: run.inspect(),
+      outputs,
+      ...(values.trace ? { changes, decisions, diagnostics, effects } : {}),
+      omitted,
+    }
+  }
+  if (document && typeof document === 'object' && 'terrain' in document) {
+    if (values.seed) throw Error('월드의 시드는 월드 문서에서 지정합니다.')
+    let world = defineWorld(document)
+    if (values.replay) {
+      if (!world.simulation) throw Error('입력 이벤트를 받을 시뮬레이션이 없습니다.')
+      world = defineWorld({ ...world, simulation: { ...world.simulation, inputs: events } })
+    }
+    if (values.ir) return world
+    const score = world.simulation
+    if (values.verify || values.snapshot) {
+      if (!score) throw Error('월드에 시뮬레이션이 없습니다.')
+      if (values.verify) return verify(score.game, world.seed, score.inputs ?? [])
+      const run = compileGame(score.game).prepare({ seed: world.seed, inputs: score.inputs })
+      run.advanceTo(at)
+      return run.snapshot()
+    }
+    const frame = evaluate(world, at)
+    if (score && values.trace) {
+      const run = compileGame(score.game).create({
+        seed: world.seed,
+        inputs: score.inputs,
+        ...observers,
+      })
+      run.advanceTo(frame.t)
+    }
+    return {
+      ok: true,
+      kind: 'world',
+      time: clock?.timeAt(seconds(frame.t)),
+      name: world.name,
+      seed: world.seed,
+      geometry: { inputs: geometryGraph, order: geometryOrder },
+      frame: { t: frame.t, pose: frame.pose, environment: frame.environment, render: frame.render },
+      simulation: score && {
+        enabled: score.enabled !== false,
+        ...timeline(score, world.seed).inspect(frame.t),
+      },
+      ...(values.trace ? { changes, decisions, outputs, diagnostics, effects, omitted } : {}),
+    }
+  }
+  const plan =
+    scenario?.plan ??
+    compileGame(
+      document && typeof document === 'object' && 'compose' in document
+        ? game(gameFeatures.expand(document))
+        : document,
+    )
+  if (values.ir) return scenario?.ir ?? plan.ir
+  const seed =
+    scenario?.ir.seed ??
+    z
+      .int()
+      .min(0)
+      .max(0xffffffff)
+      .parse(Number(values.seed ?? (path === 'meridian' ? 13761 : 0)))
+  if (values.verify) return verify(plan.ir, seed, events)
+  const run = plan.prepare({ seed, inputs: events, ...observers })
+  const outcome = run.tryAdvanceTo(at)
+  if (!outcome.ok) process.exitCode = 1
+  else if (values.snapshot) return run.snapshot()
+  return {
+    ok: outcome.ok,
+    ...(!outcome.ok && { error: outcome.error, issues: [outcome.error] }),
+    kind: scenario ? 'scenario' : 'game',
+    ...(scenario && { inputs: scenario.ir.inputs }),
+    time: clock?.timeAt(seconds(run.time)),
+    seed,
+    graph: plan.graph,
+    state: run.inspect(),
+    outputs,
+    ...(values.trace ? { changes, decisions, diagnostics, effects } : {}),
+    omitted,
+  }
+}
+
+try {
+  console.log(JSON.stringify(await inspect(), null, 2))
+} catch (error) {
+  const problem = asIssue(error, 'validation', 'input.invalid')
+  const issues = error instanceof z.ZodError ? error.issues : [problem]
+  console.log(JSON.stringify({ ok: false, error: problem, issues }, null, 2))
+  process.exitCode = 1
+}

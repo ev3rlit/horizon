@@ -1,0 +1,6 @@
+version: 1
+compose:
+  - use: traveller
+    options: { id: Scout, heat: 60, pace: 4 }
+  - use: crosswind
+    options: { interval: 2, cooling: 10 }

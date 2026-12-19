@@ -1,0 +1,20 @@
+schema:
+  declaration: yaml
+  files: [schema/weather.yaml, schema/works.yaml, schema/contacts.yaml, schema/expedition.yaml]
+input:
+  include:
+    - source/fronts.csv
+    - source/works.yaml
+    - source/cycles.json
+    - source/brushes.tsv
+    - source/strokes.yaml
+    - source/travellers.csv
+    - source/orders.yaml
+  mappings:
+    - {files: source/fronts.csv, entity: front, schemaVersion: 1}
+    - {files: source/brushes.tsv, entity: brush, schemaVersion: 1}
+    - {files: source/travellers.csv, entity: traveller, schemaVersion: 1}
+output:
+  go: ../../artifacts/game-data/fieldbook
+  goBackend: catalog
+  catalog: FieldBook

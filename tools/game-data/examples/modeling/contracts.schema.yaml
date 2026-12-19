@@ -1,0 +1,42 @@
+version: 1
+objects:
+  - name: named
+    interface: true
+    collection: namedEntries
+    key: [code]
+    fields:
+      - {name: code, type: {scalar: string}, required: true}
+      - {name: label, type: {scalar: string}, required: true}
+    indexes:
+      - {name: label, fields: [label]}
+  - name: entry
+    abstract: true
+    collection: entries
+    key: [code]
+    fields:
+      - {name: code, type: {scalar: string}, required: true}
+      - {name: label, type: {scalar: string}, required: true}
+    indexes:
+      - {name: label, fields: [label]}
+    relations:
+      - {property: Selections, kind: OneToMany, target: selection, mappedBy: Entry, orderBy: slot}
+  - name: ranked
+    abstract: true
+    extends: entry
+    implements: [named]
+    fields:
+      - {name: rank, type: {scalar: int32}, required: true, rules: [{kind: Min, value: 1}]}
+  - name: stats
+    fields:
+      - {name: power, type: {scalar: int32}, required: true}
+    validation:
+      - {kind: field, field: power, rules: [{kind: Min, value: 0}]}
+  - name: cost
+    fields:
+      - {name: amount, type: {scalar: int32}, required: true}
+    relations:
+      - {property: Payment, kind: ManyToOne, target: named, foreignKeys: [paymentCode], targetKeys: [code]}
+  - name: bundle
+    fields:
+      - {name: costs, type: {shape: List, element: {value: cost}}, required: true}
+      - {name: alternatives, type: {shape: Map, element: {value: cost}}, required: true}

@@ -1,0 +1,12 @@
+schemaVersion: 1
+items:
+  - id: egg
+    price: 0
+    enabled: false
+    rarity: Common
+    names: {ko: 달걀, en: Egg}
+  - id: golden_egg
+    parentId: egg
+    price: 9007199254740993
+    rarity: Rare
+    names: {ko: 황금 달걀, en: Golden egg}

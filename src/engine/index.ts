@@ -1,4 +1,5 @@
 export * from './world.js'
+export * from './composition/index.js'
 export * from './runtime.js'
 export * from './compile.js'
 export * from './time.js'

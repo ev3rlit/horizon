@@ -2,6 +2,8 @@ import { limits, maxDetailSites, type Range } from './limits.js'
 import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
+import { checkPlayback, simulationSchema } from './composition/frame.js'
+import { checkTree } from './declarations.js'
 
 const n = z.number()
 const bounded = ({ whole, min, max }: Range) => (whole ? z.int() : n).min(min).max(max)
@@ -86,6 +88,7 @@ export const worldSchema = z
     version: z.literal(1),
     name: z.string().trim().min(1).max(60),
     seed: bounded(limits.seed),
+    simulation: simulationSchema.optional(),
     terrain: z.strictObject({
       profile: z.enum(['alpine', 'mesa', 'tundra', 'desert']),
       elevation: z
@@ -302,6 +305,21 @@ export const worldSchema = z
     }),
   })
   .superRefine((w, ctx) => {
+    if (w.simulation) {
+      const duration = w.camera.at(-1)?.at ?? 0
+      try {
+        checkPlayback(w.simulation, duration)
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', path: ['simulation', 'game'], message: (error as Error).message })
+      }
+      for (const [i, cue] of (w.simulation.inputs ?? []).entries())
+        if (cue.at > duration)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['simulation', 'inputs', i, 'at'],
+            message: '카메라 경로의 종료 시각을 초과했습니다.',
+          })
+    }
     const desert = w.terrain.profile === 'desert'
     const surveyed = desert || w.terrain.profile === 'tundra'
     if (surveyed && !w.terrain.elevation)
@@ -548,6 +566,7 @@ export function parseWorld(source: string): World {
   } catch {
     throw new SyntaxError('JSON ' + locate(source)() + '올바른 JSON 형식이 아닙니다.')
   }
+  if (document && typeof document === 'object' && 'simulation' in document) checkTree(document.simulation)
   const result = worldSchema.safeParse(document, { error: z.locales.ko().localeError })
   if (!result.success) {
     const where = locate(source)
@@ -558,12 +577,21 @@ export function parseWorld(source: string): World {
         .join('\n'),
     )
   }
+  return identify(result.data)
+}
+
+export function defineWorld(document: unknown): World {
+  if (document && typeof document === 'object' && 'simulation' in document) checkTree(document.simulation)
+  return identify(worldSchema.parse(document))
+}
+
+function identify(world: World) {
   // Keep reading v1 files created before object IDs were introduced. Saving
   // once persists these IDs so later edits and reordering keep identity.
-  result.data.architecture.features.forEach((f, i) => {
+  world.architecture.features.forEach((f, i) => {
     f.id = objectId(f, i)
   })
-  return result.data
+  return world
 }
 
 export function serializeWorld(world: World) {

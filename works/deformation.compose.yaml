@@ -1,0 +1,4 @@
+version: 1
+compose:
+  - use: deformationLab
+    options: { force: 450 }

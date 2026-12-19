@@ -1,0 +1,206 @@
+# 단일 파일 구성 예시. split/*.yaml은 동일 데이터의 대체 구성으로, 둘 중 하나만 입력한다.
+# 정상 입력 예시. 엔티티는 루트 컬렉션으로, 부모에게 종속되는 값은 중첩 문서로 작성한다.
+# 게임 밸런스 확정값이 아닌 전체 데이터 관리 기능의 설명용 데이터다.
+# 파일 전체를 하나의 도메인 문서로 파싱한 뒤 컬렉션별 스키마에 연결한다.
+schemaVersion: 1
+
+items:
+  - id: item.grain
+    code: GRAIN                       # ID와 별개인 유일성 제약
+    name: { ko: 곡물, en: Grain }      # Embedded + 문자열 Dictionary
+    stackLimit: 999
+  - id: item.premium-feed
+    code: PREMIUM_FEED
+    name: { ko: 고급 사료, en: Premium feed }
+    stackLimit: 99
+
+eggs:
+  - id: egg.normal
+    code: NORMAL_EGG
+    name: { ko: 일반 달걀, en: Normal egg }
+    rarity: Common                    # enum 문자열 매핑
+    salePrice: 5
+    # tradable 누락 → 기본값 true
+  - id: egg.golden
+    code: GOLDEN_EGG
+    name: { ko: 황금 달걀, en: Golden egg }
+    rarity: Rare
+    salePrice: 100
+    tradable: false                    # 명시적 false는 기본값으로 대체하지 않는다.
+
+abilities:
+  - id: ability.collect
+    name: { ko: 달걀 회수, en: Collect eggs }
+    kind: Collection
+    cooldown: 2s                      # 커스텀 변환: 시간 문자열 → 초(float)
+    targeting:
+      radius: 6
+      maxTargets: 8
+      requiredTags: [egg, collectible]
+    effects:
+      - kind: Collect
+        amount: 1
+        eggId: null                   # nullable 참조: 모든 달걀에 적용
+  - id: ability.golden-bonus
+    name: { ko: 황금 달걀 보너스, en: Golden egg bonus }
+    kind: Production
+    cooldown: 500ms
+    targeting:
+      radius: 4
+      maxTargets: 3
+      requiredTags: [chicken]
+    effects:
+      - kind: DropBonus
+        amount: 0.02
+        eggId: egg.golden             # 조건부 필수 참조
+  - id: ability.feed
+    name: { ko: 자동 급식, en: Automatic feeding }
+    kind: Feeding
+    cooldown: 5s
+    targeting:
+      radius: 5
+      maxTargets: 4
+      requiredTags: [chicken]
+    effects:
+      - kind: RestoreHunger
+        amount: 20
+        itemId: item.grain            # 다른 종류의 조건부 참조
+
+buildings:
+  - id: building.coop
+    code: BASIC_COOP
+    name: { ko: 기본 닭장, en: Basic coop }
+    kind: Coop
+    capacity: 8
+    abilityIds: [ability.feed, ability.golden-bonus] # 다대다; 입력 순서 보존
+    footprint:
+      size: { x: 3, y: 2 }
+      entrance: { x: 1, y: 0 }
+    unlock:
+      playerLevel: 1
+      prerequisite: null              # nullable 복합 외래키
+      costs:
+        gold: 100
+        items: [{ itemId: item.grain, quantity: 10 }]
+  - id: building.collector
+    code: AUTO_COLLECTOR
+    name: { ko: 자동 회수기, en: Auto collector }
+    kind: Collector
+    capacity: 0                       # 0도 명시적인 값이다.
+    abilityIds: [ability.collect, ability.golden-bonus]
+    footprint:
+      size: { x: 2, y: 2 }
+      entrance: { x: 0, y: 0 }
+    unlock:
+      playerLevel: 3
+      prerequisite: { buildingId: building.coop, level: 2 }
+      costs:
+        gold: 500
+        items: [{ itemId: item.premium-feed, quantity: 2 }]
+
+chickens:
+  - id: chicken.basic
+    code: BASIC_CHICKEN
+    name: { ko: 기본 닭, en: Basic chicken }
+    description: |
+      곡물을 먹으며 일반 달걀과 황금 달걀을 생산한다.
+      중첩 드롭 테이블의 항목은 이 닭에게만 종속된다.
+    rarity: Common
+    tags: [chicken, starter, ground]
+    homeBuildingId: building.coop      # 여러 닭 → 하나의 건물: Many-to-One
+    favoriteItemId: item.grain
+    # enabled 누락 → true, hatchSeconds 누락 → 30
+    stats:
+      maxHp: 100
+      movement: { speed: 1.5, canFly: false }
+      hunger: { maximum: 100, decayPerSecond: 0.25 }
+    production:
+      interval: 10s
+      batchSize: 1
+      eggDropTable:
+        - eggId: egg.normal
+          probability: 0.99
+          quantity: { min: 1, max: 2 }
+        - eggId: egg.golden
+          probability: 0.01
+          quantity: { min: 1, max: 1 }
+    growthStages:
+      - name: chick
+        duration: 30s
+        productionMultiplier: 0
+      - name: adult
+        duration: 0s                 # 마지막 단계는 무기한이라는 도메인 규칙
+        productionMultiplier: 1
+    assets:
+      sprite: sprite.chicken.basic
+      prefab: prefab.chicken.basic
+      animation: animation.chicken.idle
+      audio: audio.chicken.cluck
+      material: material.chicken
+      address: chickens/basic        # Addressables 키; 직접 에셋 참조와 구분
+  - id: chicken.golden
+    code: GOLDEN_CHICKEN
+    name: { ko: 황금 닭, en: Golden chicken }
+    description: 황금 달걀을 더 자주 생산한다.
+    rarity: Rare
+    tags: [chicken, premium, ground]
+    homeBuildingId: building.coop
+    favoriteItemId: null              # 참조 필드의 명시적 null 허용
+    enabled: false
+    hatchSeconds: 0
+    legacyGoldenChance: 0.15          # 폐기 필드: 경고 후 출력에서 제외
+    stats:
+      maxHp: 150
+      movement: { speed: 1.2, canFly: false }
+      hunger: { maximum: 120, decayPerSecond: 0.2 }
+    production:
+      interval: 8s
+      batchSize: 2
+      eggDropTable:
+        - eggId: egg.normal
+          probability: 0.85
+          quantity: { min: 1, max: 2 }
+        - eggId: egg.golden
+          probability: 0.15
+          quantity: { min: 1, max: 1 }
+    growthStages:
+      - name: chick
+        duration: 45s
+        productionMultiplier: 0
+      - name: adult
+        duration: 0s
+        productionMultiplier: 1.2
+    assets:
+      sprite: sprite.chicken.golden
+      prefab: prefab.chicken.golden
+      animation: animation.chicken.idle
+      audio: audio.chicken.cluck
+      material: material.chicken
+      address: chickens/golden
+
+# 건물별 레벨은 독립 행이며 (buildingId, level)이 복합 키다.
+buildingLevels:
+  - buildingId: building.coop
+    level: 1
+    previous: null
+    costs: { gold: 0, items: [] }
+    modifiers: { capacityBonus: 0, productionMultiplier: 1 }
+  - buildingId: building.coop
+    level: 2
+    previous: { buildingId: building.coop, level: 1 }
+    costs:
+      gold: 200
+      items: [{ itemId: item.grain, quantity: 20 }]
+    modifiers: { capacityBonus: 4, productionMultiplier: 1.1 }
+  - buildingId: building.collector
+    level: 1
+    previous: null
+    costs: { gold: 0, items: [] }
+    modifiers: { capacityBonus: 0, productionMultiplier: 1 }
+  - buildingId: building.collector
+    level: 2
+    previous: { buildingId: building.collector, level: 1 }
+    costs:
+      gold: 300
+      items: [{ itemId: item.premium-feed, quantity: 3 }]
+    modifiers: { capacityBonus: 0, productionMultiplier: 1.25 }

@@ -1,0 +1,4 @@
+schemaVersion: 1
+travelOrders:
+  - {id: high-pass, at: '2026-12-19T10:30:00+09:00', event: shelter, entity: Scout}
+  - {id: ridge, at: '4s500ms', event: shelter, entity: Porter}

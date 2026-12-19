@@ -1,0 +1,104 @@
+import { spawnSync } from 'node:child_process'
+import { copyFile, mkdtemp, readFile, readdir, rename, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { z } from 'zod'
+import { openCatalogs } from '../src/engine/game-data'
+import { front, cycle } from '../works/forecast'
+import { brushes, brushSchema, strokeSchema, strokes, contactLab } from '../works/contacts'
+import { compileGame } from '../src/engine/composition/simulation'
+import { declarationReader } from '../src/engine/authoring'
+import { compileScenario } from '../src/engine/scenario'
+import { featuresFor } from '../works/features'
+
+// The generic Go mapper owns source diagnostics and the transfer format.
+// Only this project knows which strings are game durations or which scene IDs must exist.
+const tool = fileURLToPath(new URL('./game-data.mjs', import.meta.url))
+const {
+  values: { check },
+} = parseArgs({ options: { check: { type: 'boolean' } } })
+const dir = 'works/data'
+const output = join(dir, 'catalog.json')
+const stage = check ? undefined : await mkdtemp(join(dir, '.candidate-'))
+const candidate = stage ? join(stage, 'catalog.json') : output
+
+async function build() {
+  if (stage) {
+    // The same protection for a handwritten output is enforced by the Go writer.
+    await copyFile(output, candidate).catch((err: NodeJS.ErrnoException) => {
+      if (err.code !== 'ENOENT') throw err
+    })
+  }
+  const result = spawnSync(
+    process.execPath,
+    [
+      tool,
+      'bundle',
+      '--config',
+      join(dir, 'game-data.yaml'),
+      '--output',
+      candidate,
+      '--format',
+      'json',
+      ...(check ? ['--check'] : []),
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
+  )
+  if (result.error) throw result.error
+  if (result.status !== 0) {
+    if (result.status === 3) console.error(output + ' · 원본과 다릅니다. npm run data:build')
+    else console.error(result.stdout)
+    process.exitCode = result.status ?? 2
+    return
+  }
+  const report = JSON.parse(result.stdout)
+  for (const issue of report.Diagnostics) console.warn(issue)
+  const data = openCatalogs(JSON.parse(await readFile(candidate, 'utf8')), 1)
+  for (const [name, schema] of [
+    ['fronts', front],
+    ['cycles', cycle],
+    ['brushes', brushSchema],
+    ['strokes', strokeSchema],
+  ] as const) {
+    for (const row of data.collection(name)) {
+      const parsed = schema.safeParse(row)
+      if (!parsed.success) throw new Error(name + '[' + row.id + '] · ' + z.prettifyError(parsed.error))
+    }
+  }
+  for (const brush of brushes) strokes(data, brush)
+  compileGame(contactLab(data))
+  const features = featuresFor(data)
+  const scenarios = declarationReader((source) => compileScenario(source, { features, data }))
+  const works = data.collection('works')
+  for (const file of await readdir('works')) {
+    if (/\.scenario\.(json|ya?ml)$/i.test(file)) {
+      const text = await readFile(join('works', file), 'utf8')
+      try {
+        if (/\.json$/i.test(file)) scenarios.json(text)
+        else scenarios.yaml(text)
+      } catch (error) {
+        throw new Error(
+          file +
+            ' · ' +
+            (error instanceof z.ZodError ? z.prettifyError(error) : (error as Error).message),
+        )
+      }
+    }
+    if (!/^\d\d-[a-z0-9-]+\.ts$/.test(file)) continue
+    const work = works.get(file.slice(0, -3))
+    for (const name of ['Front', 'Cycle'])
+      if (data.related(work, name).length !== 1) throw Error(file + ' · ' + name + ' 연결이 필요합니다.')
+  }
+  if (stage && report.Change === 'written') await rename(candidate, output)
+  console.log(report.Change + ' · ' + output + ' · ' + report.Rows + ' rows')
+}
+
+try {
+  await build()
+} catch (err) {
+  console.error((err as Error).message)
+  process.exitCode = 1
+} finally {
+  if (stage) await rm(stage, { force: true, recursive: true })
+}

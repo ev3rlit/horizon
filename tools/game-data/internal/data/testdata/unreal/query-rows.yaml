@@ -1,0 +1,13 @@
+schemaVersion: 1
+categories:
+  - {code: A, label: Upper}
+  - {code: a, label: Lower}
+items:
+  - {id: a, brand: X, sku: 1, rarity: Rare, price: 20, discount: null, tags: [x, x, X], categoryCode: A, parentId: null, materialIds: [c, b]}
+  - {id: b, brand: X, sku: 2, rarity: Rare, price: 10, discount: 0, tags: [x], categoryCode: A, parentId: a, materialIds: []}
+  - {id: c, brand: Y, sku: 1, rarity: Rare, price: 10, discount: 5, tags: [X], categoryCode: a, parentId: a, materialIds: [d]}
+  - {id: d, brand: Y, sku: 2, rarity: rare, price: 5, discount: null, tags: [], categoryCode: a, parentId: null, materialIds: [a]}
+buildingLevels:
+  - {building: farm, level: 1, cost: 1.25}
+  - {building: farm, level: 3, cost: 25}
+  - {building: 'farm|3', level: 1, cost: 100}

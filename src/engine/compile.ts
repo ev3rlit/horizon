@@ -6,6 +6,7 @@ import type { World } from './world.js'
 import { generate } from './architecture.js'
 import { terrainMesh, noiseTile } from './terrain.js'
 import { withSurround } from './surround.js'
+import { executionOrder } from './composition/graph.js'
 
 export interface Geometry {
   terrain: ReturnType<typeof terrainMesh>
@@ -14,6 +15,20 @@ export interface Geometry {
   sections: ReturnType<typeof generate>
   noise: ReturnType<typeof noiseTile>
 }
+
+// A partial job can satisfy a terrain dependency from the committed mesh.
+// The same plan runs in the worker, headless compiler and direct Studio edits.
+type Part = keyof Geometry
+export const geometryGraph: Readonly<Record<Part, readonly Part[]>> = Object.freeze({
+  rocks: Object.freeze(['terrain'] as const),
+  plants: Object.freeze(['terrain'] as const),
+  terrain: Object.freeze([]),
+  sections: Object.freeze([]),
+  noise: Object.freeze([]),
+})
+export const geometryOrder = Object.freeze(
+  executionOrder(new Map<Part, readonly Part[]>(Object.entries(geometryGraph) as [Part, readonly Part[]][])),
+)
 
 // Keep keys alongside the *committed* data. No process-wide cache. Changes
 // to the live document cannot alter these snapshots during a worker job.
@@ -74,23 +89,32 @@ export function generateParts(
   surround?: ElevationGrid,
 ) {
   const output: Partial<Geometry> = {}
-  if (changes.terrain) {
-    const patch = terrainMesh(world, cells, elevation)
-    output.terrain = world.terrain.elevation?.surround ? withSurround(world, patch, surround) : patch
+  const jobs: Record<Part, () => void> = {
+    terrain() {
+      const patch = terrainMesh(world, cells, elevation)
+      output.terrain = world.terrain.elevation?.surround ? withSurround(world, patch, surround) : patch
+    },
+    sections() {
+      output.sections = generate(world.architecture.features, world.seed)
+    },
+    noise() {
+      output.noise = noiseTile(world.seed)
+    },
+    rocks() {
+      const grid =
+        output.terrain ?? (positions ? { positions, indices, branches, shelter, runoff } : undefined)
+      if (world.rocks?.length && !grid)
+        throw new Error('바위 배치에 필요한 지형이 없습니다.')
+      output.rocks = grid ? scatter(world, grid) : []
+    },
+    plants() {
+      const grid =
+        output.terrain ?? (positions ? { positions, indices, branches, windShadow } : undefined)
+      if (world.meadows?.length && !grid) throw new Error('식생 배치에 필요한 지형이 없습니다.')
+      output.plants = grid ? plant(world, grid) : []
+    },
   }
-  if (changes.sections) output.sections = generate(world.architecture.features, world.seed)
-  if (changes.noise) output.noise = noiseTile(world.seed)
-  if (changes.rocks) {
-    const grid =
-      output.terrain ?? (positions ? { positions, indices, branches, shelter, runoff } : undefined)
-    if (world.rocks?.length && !grid) throw new Error('바위 배치에 필요한 지형이 없습니다.')
-    output.rocks = grid ? scatter(world, grid) : []
-  }
-  if (changes.plants) {
-    const grid = output.terrain ?? (positions ? { positions, indices, branches, windShadow } : undefined)
-    if (world.meadows?.length && !grid) throw new Error('식생 배치에 필요한 지형이 없습니다.')
-    output.plants = grid ? plant(world, grid) : []
-  }
+  for (const id of geometryOrder) if (changes[id]) jobs[id]()
   return output
 }
 

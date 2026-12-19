@@ -1,0 +1,155 @@
+# Game Algebra와 오류 처리
+
+[합성 사용법](composition.ko.md) · [오류 스키마](error.schema.json) · [게임 스키마](game.schema.json)
+
+## 같은 실패를 데이터로 처리하기
+
+`compileGameResult`, `compileScenarioResult`, `run.trySend`와 `run.tryAdvanceTo`는 `{ok:true, value}` 또는 `{ok:false, error}`를 반환합니다. 기존 `compileGame`, `send`, `advanceTo`의 호출 방식은 유지됩니다. 예외를 받는 호스트는 `asIssue(error)`로 같은 데이터를 읽습니다. 실행 도중 이미 확정된 출력까지 받아야 하면 `onEmit`을 사용하세요. 직접 보낸 입력의 즉시 출력과 `onEmit`을 같은 장치에 중복 연결하지 마세요.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, compileGame, rule, when, event, sequence, emit,
+  ref, payload, divide, atLeast, increment, set, ensure, atomic, recover, onError,
+} from 'everlight-engine/composition'
+
+const cast = atomic(sequence(
+  ensure(atLeast(ref('mana'), 3), 'combat.insufficientMana'),
+  increment('mana', -3),
+  emit('sound'),
+  set('damage', divide(10, payload())),
+))
+const action = recover(cast,
+  onError({kind:'rejection', code:'combat.insufficientMana'}, emit('hint')))
+const plan = compileGame(game(entity('Player',
+  component('mana', 5), component('damage', 0), rule('cast', when(event('cast'), action)))))
+const run = plan.create()
+const attempt = run.trySend('cast', 0)
+assert.equal(attempt.error.code, 'math.divideByZero')
+assert.equal(run.read(ref('Player','mana')), 5)
+assert.deepEqual(run.send('cast', 2).map(x => x.name), ['sound'])
+assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
+```
+
+| 표현 | 동작 |
+| --- | --- |
+| `guard(condition, ...body)` | 거짓이면 본문만 생략합니다. |
+| `ensure(condition, code)`, `reject(code)` | 조건이 거짓일 때 또는 명시적으로 게임 규칙이 행동을 거부합니다. |
+| `fail(code)` | 연산 실패를 알립니다. |
+| `sequence(a,b)` | 먼저 확정한 a는 b가 실패해도 남습니다. 실패 단계에서 아직 확정하지 않은 출력과 대기 예약은 버립니다. |
+| `atomic(sequence(a,b))` | 쓰기 대상과 연쇄 규칙이 바꿀 파생 값, 조건 진입 기록과 출력까지 한꺼번에 확정하거나 되돌립니다. |
+| `recover(body, onError(selector, ...effects))` | 첫 일치 처리기가 성공하면 다음 단계로 진행합니다. 처리기도 실패하면 최초 원인이 `cause`에 연결됩니다. |
+| `onError` 실행 관찰 옵션 | 처리된 오류와 전달된 오류를 관찰합니다. 선언의 복구 여부는 바꾸지 않습니다. |
+
+원자적 범위는 현재 틱의 수치 연산, 판정과 출력 요청을 지원합니다. `wait`, `chance`, `boost` 같은 예약 및 난수 사용은 간접 반응과 복구 경로까지 찾아 거부합니다. `emit`은 호스트 호출을 예약합니다. 호스트가 요청을 소비하는 시점은 확정 이후입니다. 구독자와 출력 수신기 중 하나가 실패해도 나머지 전달은 진행합니다. `delivery.failed`의 `context.committed`가 참이면 행동은 이미 확정되었습니다. 다시 시전하면 중복 처리됩니다.
+
+`kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
+
+## 기본 연산을 등록하기
+
+`defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import {
+  primitive, algebra, magnitude, compileGame, game, entity, derive, ref,
+} from 'everlight-engine/composition'
+
+const gain = primitive({
+  id: 'speaker.gain', version: 2, parameters: ['sample'],
+  options: z.strictObject({ db: z.number().min(-80).max(12) }),
+  bind: ({db}) => {
+    const scale = Math.pow(10, db / 20)
+    return sample => sample * scale
+  },
+})
+const effects = algebra(gain)
+const source = game(entity('Mixer', derive('volume', gain({db: -20}, magnitude(3,4)))))
+const plan = compileGame(JSON.parse(JSON.stringify(source)), {algebra: effects})
+assert.equal(plan.create().read(ref('Mixer', 'volume')), 0.5)
+assert.equal(effects.catalog()[0].version, 2)
+```
+
+`algebra(a, b)`는 여러 등록 묶음을 합칩니다. 기본 `math.magnitude`와 `math.interpolate`도 같은 규약입니다. `compileGame`과 `compileScenario`의 `algebra`에 **사용자가 추가한 묶음**을 넘깁니다. 동일한 이름은 두 번 등록할 수 없습니다. JSON에는 연산 이름, 버전, 옵션과 인수 식만 남습니다. 실행할 호스트는 같은 버전의 구현을 등록해야 합니다. 외부 문서에서 임의의 코드를 불러오지 않습니다. 구현은 호스트가 신뢰하는 순수 함수여야 하며, 호스트 구현 자체를 격리하는 기능은 제공하지 않습니다.
+
+호스트 함수는 유한한 수 또는 그 수를 담은 `Result`를 반환합니다. `failures`에 명시한 코드로 `err`을 반환하면 게임이 처리할 수 있습니다. 미등록 오류 코드, 예외와 유한하지 않은 값은 구현 계약 위반입니다. `plan.graph.operations`, `rules[].failures`, `rules[].handlers`에서 연산과 복구 경로를 찾을 수 있습니다.
+
+```sh
+npm run -s game:inspect -- --operations
+npm run -s game:inspect -- --schema=error
+npm run test:composition
+npm run test:consumer
+```
+
+## 엔티티 수명과 기간 효과
+
+`edit`은 합성된 변경을 한 번에 검사한 뒤 그래프를 재연결합니다. 변경 도중의 불완전한 그래프는 관찰되지 않습니다. 자주 변하는 수치는 기존 규칙에서 처리하고 생성·제거·컴포넌트·관계 변경은 `spawn`, `despawn`, `attach`, `detach`, `connect`, `disconnect`로 묶습니다. `dynamic(system(...))`은 첫 일치 행이 나중에 생길 수 있는 시스템입니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, component, event, when, boost, ref, seconds,
+  effect, stack, ownedBy, cancel, spawn, despawn
+} from 'everlight-engine/composition'
+
+const speed = ref('Cart', 'speed')
+const wheel = entity('Wheel',
+  when(event('mud'), effect('drag', boost(speed, -2, seconds(3)), stack(2), ownedBy('source'))),
+  when(event('clear'), cancel(speed, 'drag')))
+const events = []
+const sim = compileGame(game(entity('Cart', component('speed', 10))))
+  .create({onEffect: change => events.push(change.kind)})
+assert.ok(sim.edit(spawn(wheel)).ok)
+const previous = sim.handle('Wheel')
+for (let i = 0; i < 3; i++) sim.send('mud', 1, previous)
+assert.equal(sim.read(speed), 6)
+assert.ok(sim.edit(despawn('Wheel'), spawn(wheel)).ok)
+assert.equal(sim.read(speed), 10)
+assert.equal(sim.alive(previous), false)
+assert.deepEqual(events, ['apply','apply','evict','apply','ownerRemoved','ownerRemoved'])
+```
+
+효과 묶음은 대상 컴포넌트와 이름으로 구분합니다. `stack(n)`은 오래된 것부터 밀어내며 `refresh()`는 기존 세기와 소유자를 유지한 채 기간을 다시 시작합니다. `replace()`는 새 세기와 소유자를 적용합니다. 각 묶음의 정책은 일치해야 합니다. 기본 소유자는 발생시킨 엔티티이며 `ownedBy('target')`이면 대상이 사라질 때까지 원본 규칙과 독립해 유지됩니다. `cancel`은 현재 발생자와 세대가 같은 층만 취소하고 `dispel`은 해당 묶음 전체를 지웁니다. `immuneWhen`은 조건이 참일 때 `effect.immune`으로 거부하므로 `recover`로 처리할 수 있습니다.
+
+`onEffect`는 확정된 수명 이벤트를, `onChange`는 실제 수치 변화를 전달합니다. `everlight-inspect --trace`에서도 둘을 구분합니다. 수명 변경과 대기 예약은 현재 원자적 범위 밖에서 선언하세요. 구조 편집은 전체 그래프를 다시 검증하므로 매 프레임 호출하는 비용을 따로 고려해야 합니다.
+
+## 저장, 복원과 재생 비교
+
+`plan.prepare`는 시각 0의 예약과 입력을 처리하기 직전 준비를 끝냅니다. `plan.create`는 시각 0까지 실행합니다. `snapshot()`은 안정된 경계에서 동결된 JSON 데이터를 돌려줍니다. 시각과 예약은 정수 마이크로초 단위이고 게임 API의 `advanceTo`는 초 단위입니다. 원본 IR, 입력 커서, 세대, 기초 값, 효과, 난수 스트림, 타이머와 중단된 실행 경로가 남습니다. 콜백과 렌더러는 저장하지 않습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, event, when, sequence, wait, seconds, increment, emit,
+  compileGame, cue, verifyReplay, restoreGame, ref
+} from 'everlight-engine/composition'
+
+const source = game(entity('Bell', component('rings', 0),
+  when(event('pull'), sequence(wait(seconds(1)), increment('rings', 1), emit('ring')))))
+const inputs = [cue(seconds(0.2), 'pull')]
+const run = compileGame(source).create({seed: 9, inputs})
+run.advanceTo(0.5)
+const saved = JSON.parse(JSON.stringify(run.snapshot()))
+const heard = []
+const copy = restoreGame(saved, {onEmit: e => heard.push(e.name)})
+copy.advanceTo(1.2)
+assert.equal(copy.read(ref('Bell', 'rings')), 1)
+assert.deepEqual(heard, ['ring'])
+assert.equal(run.read(ref('Bell', 'rings')), 0)
+const replay = verifyReplay(source, {seed: 9, inputs, through: 2})
+assert.ok(replay.ok)
+assert.equal(replay.value.outputs, 1)
+copy.dispose()
+run.dispose()
+```
+
+`plan.tryRestore`와 `run.rollback`은 현재 선언과 일치하는 저장 데이터만 받아들입니다. `rollback` 성공 시 기존 읽기 핸들과 슬롯 구독은 해제됩니다. 생성 당시 지정한 관찰자는 앞으로 확정될 사건을 계속 받습니다. 구조가 바뀐 상태는 `restoreGameResult`로 별도 인스턴스에 복원하고 교체하세요. 직접 등록한 연산에는 이전과 동일한 구현을 세 번째 인수 `{algebra}`로 제공합니다. 저장 상태의 소유권·진위는 애플리케이션에서 확인해야 합니다.
+
+`verifyReplay`는 독립적으로 컴파일한 두 실행에서 각 예약 시각과 마지막 시각의 값·판정·출력·오류를 대조합니다. `step`을 주면 일정한 간격으로 추가 검사합니다. 동일한 거부도 재현에 성공한 것이므로 복구된 진단을 포함한 오류 개수는 `value.errors`에서, 실행이 중단된 횟수는 `value.interruptions`에서 봅니다. 다른 구현과의 비교에는 `compareReplays(replayFrames(a, spec), replayFrames(b, spec))`를 사용합니다. `replay.diverged`는 처음 다른 마이크로초 시각, 경로와 두 값을 알려줍니다. 일괄 검사 한도는 프레임 20만 개입니다.
+
+```sh
+everlight-inspect meridian --at=3 --snapshot > saved.json
+everlight-inspect saved.json --at=7 --trace
+everlight-inspect meridian --at=7 --verify
+```

@@ -1,0 +1,11 @@
+schema:
+  declaration: yaml
+  files: [contracts.schema.yaml, concrete.schema.yaml]
+input:
+  include: [tools-a.yaml, tools-b.yaml, supplies.yaml, selections.yaml]
+output:
+  csharp: ./_generated/csharp
+  go: ./_generated/catalog
+  goBackend: catalog
+  namespace: Modeling
+  catalog: DataCatalog

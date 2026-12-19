@@ -1,0 +1,134 @@
+import { z } from 'zod'
+import { checkTree } from '../declarations.js'
+import { EngineFault, issue, type SourcePath } from '../result.js'
+import { gameSchema, replaySchema } from './schema.js'
+import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
+import { modifierSchema, constrain, type Modifier } from './modifiers.js'
+import { ticks, type Layout } from './plan.js'
+
+const integer = z.int().nonnegative()
+const generation = z.uint32().positive()
+export const snapshotSchema = z.strictObject({
+  kind: z.literal('everlight.snapshot'),
+  version: z.literal(1),
+  game: gameSchema,
+  tick: integer.max(Number.MAX_SAFE_INTEGER - 86400e6),
+  seed: z.uint32(),
+  inputs: replaySchema,
+  cursor: integer,
+  revision: generation,
+  generations: z.array(generation).max(8192),
+  births: z.array(generation).max(250000),
+  base: z.array(z.number()).max(250000),
+  causes: z.array(z.string()).max(250000),
+  modifiers: z
+    .array(z.strictObject({ slot: integer, layers: z.array(modifierSchema).min(1).max(16384) }))
+    .max(16384),
+  streams: z.array(z.strictObject({ rule: z.string(), state: z.int32() })).max(250000),
+  timers: z.array(z.strictObject({ rule: z.string(), due: integer })).max(250000),
+  flow: flowSchema,
+})
+export type Snapshot = z.infer<typeof snapshotSchema>
+export function readSnapshot(input: unknown) {
+  // Include the validated program plus numeric columns and suspended work.
+  // Keep the original limit for the program itself.
+  checkTree(input, 4_000_000, 80)
+  const saved = snapshotSchema.parse(input)
+  checkTree(saved.game)
+  return saved
+}
+function invalid(path: SourcePath, code = 'snapshot.invalid'): never {
+  throw new EngineFault(issue(code, { path, phase: 'validation' }))
+}
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (
+    !a ||
+    !b ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  )
+    return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => Object.hasOwn(b, k) && sameData(Reflect.get(a, k), Reflect.get(b, k)))
+  )
+}
+
+/** Validate all references against the linked plan before publishing any state.
+ * Snapshots are persisted game data, not an authorization mechanism. */
+export function unpack(layout: Layout, s: Snapshot) {
+  if (!sameData(s.game, layout.ir)) invalid(['game'], 'snapshot.plan')
+  const now = s.tick
+  if (s.cursor > s.inputs.length) invalid(['cursor'])
+  for (const [i, item] of s.inputs.entries()) {
+    if (i < s.cursor ? ticks(item.at) > now : ticks(item.at) < now) invalid(['cursor'])
+    if (i >= s.cursor && !layout.actionsFor(item.event, item.entity)) invalid(['inputs', i])
+  }
+  const generations = new Map<string, number>()
+  if (s.generations.length !== s.game.entities.length) invalid(['generations'])
+  for (const [i, { id }] of s.game.entities.entries()) {
+    if (s.generations[i] > s.revision) invalid(['generations', i])
+    generations.set(id, s.generations[i])
+  }
+  for (const key of ['base', 'causes', 'births'] as const)
+    if (s[key].length !== layout.names.length) invalid([key])
+  const derived = new Set(layout.steps.flatMap((step) => (step.kind === 'derive' ? [step.slot] : [])))
+  for (const [i, value] of s.base.entries()) {
+    if (constrain(layout, i, value) !== value || (derived.has(i) && value !== layout.initial[i]))
+      invalid(['base', i])
+    const entity = layout.names[i].split('.')[0]
+    if (s.births[i] > s.revision || s.births[i] < generations.get(entity)!) invalid(['births', i])
+  }
+  const streams = new Map<string, number>()
+  for (const [i, { rule, state }] of s.streams.entries()) {
+    if (!layout.actions.has(rule) || streams.has(rule)) invalid(['streams', i, 'rule'])
+    streams.set(rule, state)
+  }
+  const modifiers = new Map<number, Modifier[]>()
+  let count = 0
+  for (const [i, { slot, layers }] of s.modifiers.entries()) {
+    if (derived.has(slot) || slot >= layout.names.length || modifiers.has(slot))
+      invalid(['modifiers', i, 'slot'])
+    count += layers.length
+    if (count > 16384) invalid(['modifiers'])
+    const target = layout.names[slot].split('.')[0]
+    for (const [j, m] of layers.entries()) {
+      if (
+        m.start > now ||
+        m.end <= now ||
+        m.end - m.start > 86400e6 ||
+        m.generation > s.revision ||
+        (m.targetOwned
+          ? m.owner !== target
+          : m.owner !== m.source ||
+            m.generation !== generations.get(m.source) ||
+            layout.actions.get(m.rule)?.entity !== m.source)
+      )
+        invalid(['modifiers', i, 'layers', j])
+    }
+    modifiers.set(slot, layers)
+  }
+  const due = new Map<string, number>()
+  for (const [i, timer] of s.timers.entries()) {
+    if (timer.due < now || due.has(timer.rule)) invalid(['timers', i])
+    due.set(timer.rule, timer.due)
+  }
+  const timers = layout.timers.flatMap((timer) => {
+    const key = timer.action.id,
+      first = due.get(key)
+    if (first === undefined) {
+      if (timer.period || timer.first > now) invalid(['timers'])
+      return []
+    }
+    if (first > now + (timer.period || timer.first)) invalid(['timers'])
+    due.delete(key)
+    return [{ ...timer, first }]
+  })
+  if (due.size) invalid(['timers'])
+  const pending = restoreFlow(layout, s.flow, now)
+  if (!sameData(saveFlow(pending), s.flow)) invalid(['flow'], 'runtime.continuation')
+  return { generations, streams, modifiers, count, pending, timers }
+}

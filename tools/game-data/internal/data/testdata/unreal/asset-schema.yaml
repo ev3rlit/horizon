@@ -1,0 +1,12 @@
+version: 1
+objects:
+  - name: item
+    collection: items
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: mesh, type: {scalar: string}, required: true}
+      - {name: actor, type: {scalar: string}, required: true}
+      - {name: optionalMesh, type: {scalar: string, nullable: true}}
+    indexes:
+      - {name: mesh, fields: [mesh]}

@@ -1,0 +1,4 @@
+[
+  {"Key":"mesh.cube","Paths":["/Engine/BasicShapes/Cube.Cube"]},
+  {"Key":"actor.mesh","Paths":["/Script/Engine.StaticMeshActor"]}
+]

@@ -1,0 +1,58 @@
+# Everlight 엔진 개발 기록
+
+## 2026-12-20 KST · 4 · 저장과 재생
+
+`src/engine/composition/{snapshot,simulation,verifier,index}.ts`와 `src/engine/declarations.ts`에서 정수 마이크로초 기반 스냅샷·복원·되감기와 두 독립 재생의 스트리밍 대조를 구현했다. 저장 시점의 공유 합류 노드, 복구 경로, 효과와 난수를 유지한다. `plan.prepare`로 시각 0 실패도 재현한다. CLI와 생성 스키마는 `scripts/{inspect-game.ts,schema.mjs,core-package.mjs}`에 반영했다. 두 재생이 같아도 실행 오류가 없다는 뜻은 아니다.
+
+`tests/composition-{snapshot,verifier}.test.ts`와 `tests/consumer.mjs`에서 0초 실패 후 후속 입력, 선언이 바뀐 첫 틱과 필드, 저장 데이터 손상, IR 일치 검사와 구독 해제를 확인했다. `artifacts/engine/snapshot-gate.log`에 `npm run check`, `schema`, `test:composition` 84건, `worlds:check` 통과. 외부 소비자에서 복구 진단과 중단을 구분해야 한다는 점을 발견해 `errors` 2와 `interruptions` 1을 별도로 검증했다. `snapshot-consumer2.log`의 `npm run test:consumer` 통과.
+
+다음은 실제 비동기 자원 처리다. 취소·실패·성공 시 한 번만 해제하며 일시적 오류만 기한 안에서 재시도하고, 중복 방지 없는 쓰기는 차단한다. 이후 5단계에서 동일 프레임의 UI와 실제 입력을 검증한다.
+
+## 2026-12-20 KST · 3 · 기간 효과와 확정 경계
+
+`src/engine/composition/{modifiers,dsl,schema,plan,simulation,index}.ts`에서 중첩·대체·갱신, 발생자별 취소와 전체 해제, 세대별 소유권, 면역 거부, 확정 후 `onEffect`를 연결했다. 같은 대상·이름에 다른 정책은 `effect.conflict`다. 여러 쓰기를 준비한 뒤 유한성 검사까지 끝나야 적용한다. `scripts/inspect-game.ts`, Studio 규칙 편집기, [가이드](../algebra.ko.md)와 생성한 스키마에 반영했다.
+
+`tests/composition-effects.test.ts` 6건 통과 후 타입 검사에서 `limit` 분기 오류를 찾아 해결했다. `artifacts/engine/effects-verify.log`에서 `npm run check`, `npm run schema`, `npm run test:composition` 76건, `npm run worlds:check` 11월드 통과. 패키지 소비자에 추가한 가이드 실행은 다음 통합에서 검증한다.
+
+다음은 4단계다. 합류 대기·복구 중인 작업, 타이머, 난수, 구조 세대와 기간 효과가 들어간 스냅샷을 다른 인스턴스에 복원한다. 입력 재실행 없이 원본과 결과를 비교하고 재생 차이 진단과 자원 정리를 연결한다.
+
+## 2026-12-20 KST · 2 · 동적 ECS
+
+`src/engine/composition/{structure,plan,schema,continuation,schedule,simulation}.ts`가 변경 묶음을 검증해 후보 그래프를 한 번 다시 연결한다. `sim.edit`은 생성·제거·컴포넌트·관계 변경을 합성하여 `Result`로 반환한다. 아키타입별 행 목록과 숫자 SoA를 사용한다. 개별 편집마다 완성된 그래프를 다시 연결하므로 대규모 변경은 일괄 적용한다. 새 엔티티의 타이머 원점은 생성 시각이며 이전 엔티티는 값·예약·난수·기존 구독을 유지한다. 대기 작업은 규칙 ID, 상대 경로, 공유 합류 카운터로 저장한다. `src/engine/composition/index.ts`, 생성 스키마와 CLI에도 반영했다.
+
+`tests/composition-ecs.test.ts`가 첫 구현에서 이름 충돌을 찾았다. 오류 처리기와 엔티티 핸들 조회의 내부 이름을 분리했다. `artifacts/engine/ecs-fixed.log`에서 5개 신규 검사, `npm run check`, `npm run schema`, `npm run test:composition` 70개, `npm run worlds:check` 통과. 외부 소비자는 다음 통합 때 다시 실행한다.
+
+다음은 3단계다. 같은 보정의 중첩과 갱신, 면역, 취소, 만료 및 소유자 제거 시점을 명시하고 재생과 실제 값으로 대조한다.
+
+## 2026-12-20 KST · 1 · Game Algebra 기본 연산과 오류
+
+`src/engine/result.ts`에 오류 종류·코드·단계·선언 경로·맥락·원인과 `Result` 합성을 추가했다. `src/engine/composition/{schema,dsl,plan,simulation,schedule,algebra}.ts`의 `ensure/reject/fail/atomic/recover/onError`는 일반 단계 확정과 원자적 범위를 분리한다. 컴파일러가 연쇄 의존성을 따라 복원할 값과 조건을 구하고 대기·난수·기간 보정을 원본 위치에서 거부한다. `primitive`, `algebra`는 순수 수치 연산과 버전·인수·실패 계약을 등록한다. `scripts/inspect-game.ts`, `scripts/{schema,core-package}.mjs`, Studio 규칙 편집기, [가이드](../algebra.ko.md)와 외부 소비자를 함께 수정했다.
+
+`tests/composition-{error,algebra,commit}.test.ts`에서 일반 실패 7/0 및 소리 한 번, 원자 실패 10/0 및 출력 없음, 원자 성공 7/5 및 소리 한 번을 확인했다. `npm run check`, `npm run schema`, `npm run test:composition` 65개, `npm run worlds:check`, `npm run test:consumer` 통과. `artifacts/engine/{errors-one,ops-gate}.log`. Studio 화면과 대규모 통합은 이후 검증한다. `bench:composition` 단일 회차 4,096행 중앙값이 6.14 ms에서 9.65 ms로 증가해 동조건 교차 재측정한다. 일반 실행 예외가 수치 쓰기 적용 중 발생하는 경우도 추가 점검한다.
+
+다음은 2단계 동적 ECS다. 구조 변경을 선언으로 묶어 완성된 계획이 유효할 때만 교체한다. 기존 행의 값, 난수와 타이머 위상, 지연 작업의 대상, 구독과 삭제 후 같은 이름을 재사용하는 경우를 대조한다.
+
+## 2026-12-20 KST · 시나리오 검증과 일반 순차 실행
+
+[시나리오 컴파일러](../../src/engine/scenario.ts)와 [시계](../../src/engine/chrono/composition.ts)는 다른 기간 표기까지 정규화한다. [패키지 소비자](../../tests/consumer.mjs)는 간접 조회를 포함한 원본과 내보낸 IR의 재생을 대조한다. [테스트](../../tests/composition-scenario.test.ts)와 [가이드](../time-and-data.ko.md)에 재현 방법이 있다. `npm run check`, `npm run schema`, `npm run worlds:check` 36행·11월드, `npm run test:composition` 50개, `npm run test:consumer` 통과. 근거는 `artifacts/engine/scenario-{check2,consumer}.log`.
+
+일반 실행은 [회귀 5건](../../tests/composition-commit.test.ts)이 모두 실패한 뒤 통과했다. `src/engine/composition/simulation.ts`에서 한 단계의 쓰기·출력·지연 예약을 구분하고 실패 후 다음 실행 시각을 복구한다. 전송 도중 구독자 하나가 실패해도 나머지를 전달한다. `artifacts/engine/commit-{red,first}.log`, `repro-after.log`에 `{ mana: 7, changes: [7], outputs: ['sound'] }`가 남았다.
+
+다음은 [오류 모델](../design/error-model.ko.md)의 `Result` 데이터와 원자적 실행·선택적 복구다. 같은 실패를 직접 입력과 기록에서 재현해 원본 경로, 원인, 구독자와 출력의 일치 여부를 확인한다. 이전 428개와 구분해 통합 후 전체 검사를 실행한다.
+
+## 2026-12-20 KST · 재개 위치
+
+시나리오 컴파일러의 최종 검증을 진행한다. 첫 결함은 순차 실행의 뒤 단계가 실패하면 앞서 반영한 값과 구독자가 받은 값이 달라지는 것이다. 실패한 단계 자체의 출력은 확정하지 않는다. 직접 입력, 정해진 입력의 재생, 지연 실행과 구독자 오류를 구분한다.
+
+다음은 `tests/composition-commit.test.ts`에서 재현하고 `src/engine/composition/simulation.ts`의 단계별 확정과 전달을 수정하는 일이다. `npm run test:composition`에서 마나 7, 알림 7 한 번과 sound 한 번을 확인한다. 시나리오 IR의 단독 재생과 패키지 소비를 검증하고 공통 오류 데이터와 원자적 복구로 확장한다.
+
+## 시작 상태
+
+- `AGENTS.md`, [개발 지침](../engine-development-prompt.ko.md), [헌법](../../rule/constitution.md), [오류 정책](../design/error-model.ko.md), [도메인](../roadmap/domains.ko.md), [단계](../roadmap/phases.ko.md), [합성](../composition.ko.md)을 확인했다. 진행 기록은 없었다.
+- HEAD `c9c1d0f`. `git status --short` 389줄, 추적 파일 98개 변경, 스테이징 0건. 원래 월드·렌더러·작품·문서와 앞선 합성/시계/게임 데이터 작업을 보존한다. 시작 시점의 파일 목록과 통계, 코어 일부 사본은 로컬 `artifacts/engine/{status.before,diff.before,index.before,start/}`에 있다. 커밋, 푸시, 배포, 자동화는 하지 않는다.
+- Node 24.18.0, macOS arm64, Apple M1 Max. `npm run test:composition` 42개 통과. `npm run bench:composition`의 대상 지정 입력 8,192개 중앙값은 관측소 64/1,024/4,096개에서 각 3.95/4.69/6.14 ms. `artifacts/engine/baseline.log`. 한 번의 계측이므로 성능 결론에 쓰지 않는다.
+- [오류 모델의 재현 명령](../design/error-model.ko.md#첫-구현-과제) 관측값은 `{ mana: 7, changes: [], outputs: [] }`. `artifacts/engine/repro-before.log`. 시나리오 소스와 IR의 기존 수동 재생은 `artifacts/composition/expedition{,-take}.json`. 이전 전체 428개 통과는 시나리오 추가 전 결과다.
+
+## 진행 순서
+
+시나리오 → Game Algebra와 오류 합성 → 동적 ECS → 효과 수명 → 스냅샷과 롤백 → 도메인 합성 및 선택형 React 게임 UI → AI 제작 도구 → 네트워크. 의존성이 먼저 필요한 경우 이유를 기록한다. 이후 [로드맵](../roadmap/README.md)을 따라 범용 엔진 기반을 우선한다.

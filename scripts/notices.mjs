@@ -30,6 +30,12 @@ export async function writeNotices(root, dependencies, desktop = false) {
           .join('\n'),
       )
   }
+  if (dependencies.includes('temporal-polyfill')) {
+    dependencies = [...dependencies, 'temporal-utils', 'temporal-spec']
+    notices.push(
+      'IANA tzdata 2025c · Public domain · Go 1.26.3 lib/time/zoneinfo.zip · https://www.iana.org/time-zones',
+    )
+  }
   for (const name of dependencies) {
     const path = join('node_modules', name)
     const meta = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'))

@@ -1,0 +1,6 @@
+version: 1
+origin:
+  at: '2026-12-19T08:00:00+09:00'
+  steps:
+    - { kind: zone, name: Asia/Seoul }
+rate: { game: 1h, elapsed: 1s }

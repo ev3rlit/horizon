@@ -1,0 +1,8 @@
+schemaVersion: 1
+strokes:
+  - {id: boot-1, brushId: boot, x: -0.118, z: -0.383, yaw: -0.15}
+  - {id: boot-2, brushId: boot, x: -0.064, z: 0.374, yaw: -0.12}
+  - {id: boot-3, brushId: boot, x: 0.108, z: -0.012, yaw: 0.18, right: true}
+  - {id: tire-1, brushId: tire, x: 0.136, z: 0.72, fromX: -0.136, fromZ: -0.72}
+  - {id: ellipse-1, brushId: ellipse, x: -0.076, z: 0.225}
+  - {id: ellipse-2, brushId: ellipse, x: 0.063, z: -0.14}

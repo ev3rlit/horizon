@@ -1,0 +1,6 @@
+[
+  { "at": 0, "event": "tap", "entity": "boot" },
+  { "at": 0.5, "event": "force", "value": 790 },
+  { "at": 1, "event": "drag", "entity": "tire", "value": 0.44 },
+  { "at": 1.25, "event": "hold", "entity": "ellipse", "value": 0.1 }
+]

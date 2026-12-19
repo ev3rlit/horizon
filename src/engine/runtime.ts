@@ -1,6 +1,7 @@
 import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
-import { parseWorld, type World } from './world.js'
+import { defineWorld, parseWorld, type World } from './world.js'
+import { timeline, type Timeline } from './composition/frame.js'
 import { Transport, FlyCamera, evaluate, type Frame } from './time.js'
 import { reference } from './policy.js'
 import { frameTime } from './shot.js'
@@ -72,6 +73,14 @@ export class Runtime {
   private stage?: Stage
   private committed?: CompiledWorld
   private currentSurface?: TerrainView
+  private playback?: Timeline
+  inspectSimulation() {
+    if (!this.playback || !this.world) return
+    return {
+      ...this.playback.inspect(this.clock.time),
+      preview: this.playback.sample(this.world, this.clock.time),
+    }
+  }
   get terrain() {
     return this.currentSurface
   }
@@ -85,12 +94,13 @@ export class Runtime {
     readonly renderer: Renderer,
     private compile: Compiler,
   ) {}
-  async load(source: string, mode: boolean | StartView = false) {
+  async load(source: string | World, mode: boolean | StartView = false) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     try {
-      const next = parseWorld(source)
+      const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
+      const playback = next.simulation && timeline(next.simulation, next.seed)
       const preserve = mode === true
       // Resolve an explicit start before allocating a candidate. The trial
       // draw is the requested view, even when it is far from frame zero.
@@ -149,7 +159,7 @@ export class Runtime {
         manual = aligned
       }
       try {
-        stage.draw(evaluate(next, clock.time, manual?.pose()))
+        stage.draw(evaluate(next, clock.time, manual?.pose(), playback))
       } catch (error) {
         edit?.rollback()
         if (stage !== this.stage) stage.dispose()
@@ -162,6 +172,7 @@ export class Runtime {
       const previous = this.stage
       this.stage = stage
       this.world = next
+      this.playback = playback
       this.clock = clock
       this.manual = manual
       if (previous !== stage) previous?.dispose()
@@ -173,11 +184,14 @@ export class Runtime {
   }
   // Coalesce interactive changes into the host's next animation frame.
   // Return false without mutating anything if this edit requires generation.
-  update(source: string) {
-    const next = parseWorld(source)
+  update(source: string | World) {
+    const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
     if (this.closed || !this.stage?.canReuse?.(next)) return false
+    const playback = next.simulation && timeline(next.simulation, next.seed)
+    playback?.sample(next, Math.min(this.clock.time, next.camera.at(-1)!.at))
     this.pending?.abort()
     this.world = next
+    this.playback = playback
     this.clock.duration = next.camera.at(-1)!.at
     this.clock.seek(this.clock.time)
     return true
@@ -230,7 +244,8 @@ export class Runtime {
     return this.renderer.capture(this.stage, at, restore, size)
   }
   draw(frame?: Frame) {
-    if (this.world) this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose()))
+    if (this.world)
+      this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose(), this.playback))
   }
   setTerrainFollow(active: boolean, clearance = 1.7) {
     if (!this.currentSurface || !this.world || this.closed) return false
@@ -266,6 +281,7 @@ export class Runtime {
     this.stage = undefined
     this.committed = undefined
     this.currentSurface = undefined
+    this.playback = undefined
     this.manual = undefined
     this.world = undefined
     this.clock.playing = false

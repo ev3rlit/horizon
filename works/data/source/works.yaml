@@ -1,0 +1,13 @@
+schemaVersion: 1
+works:
+  - {id: 00-rime, frontId: ValleyMist, cycleId: sunbreak}
+  - {id: 01-boreal, frontId: Corona, cycleId: sunbreak}
+  - {id: 02-solace, frontId: AmberDust, cycleId: sunbreak}
+  - {id: 03-krossa, frontId: RiverLight, cycleId: sunbreak}
+  - {id: 04-stokksnes, frontId: SeaFog, cycleId: sunbreak}
+  - {id: 05-landmannalaugar, frontId: Steam, cycleId: sunbreak}
+  - {id: 06-namib, frontId: DuneHaze, cycleId: sunbreak}
+  - {id: 07-jungfrau, frontId: SummitShade, cycleId: sunbreak}
+  - {id: 08-romsdalen, frontId: ValleyOpening, cycleId: sunbreak}
+  - {id: 09-matterhorn, frontId: GlacierLight, cycleId: sunbreak}
+  - {id: 10-brimvik, frontId: SeaSpray, cycleId: sunbreak}

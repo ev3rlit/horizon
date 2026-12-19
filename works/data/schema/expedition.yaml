@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../tools/game-data/schemas/declaration.schema.json
+version: 1
+objects:
+  - name: traveller
+    collection: travellers
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - name: heat
+        type: {scalar: float64}
+        required: true
+        rules: [{kind: Min, value: 0}, {kind: Max, value: 100}]
+      - {name: pace, type: {scalar: float64}, required: true}
+      - {name: insulation, type: {scalar: float64}, required: true}
+      - {name: shelterSeconds, type: {scalar: float64}, converter: duration-seconds, required: true}
+    relations:
+      - {property: Orders, kind: OneToMany, target: travelOrder, mappedBy: Traveller, orderBy: id}
+  - name: travelOrder
+    collection: travelOrders
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - {name: at, type: {scalar: string}, required: true}
+      - {name: event, type: {scalar: string}, required: true}
+      - {name: value, type: {scalar: float64}, default: 1}
+    relations:
+      - {property: Traveller, kind: ManyToOne, target: traveller, foreignKeys: [entity], targetKeys: [id], required: true}

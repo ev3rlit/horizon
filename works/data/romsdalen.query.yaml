@@ -1,0 +1,3 @@
+# yaml-language-server: $schema=../../docs/query.schema.json
+select: { kind: key, collection: works, key: [08-romsdalen] }
+follow: [Front]

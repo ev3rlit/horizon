@@ -1,0 +1,55 @@
+# A game can be authored entirely as data. The same nodes are built by game(), entity() and when().
+version: 1
+entities:
+  - kind: entity
+    id: Scout
+    components:
+      - { kind: component, id: heat, initial: 60, bounds: { min: 0, max: 100 } }
+      - { kind: component, id: insulation, initial: 0 }
+      - kind: derive
+        id: warmth
+        value:
+          kind: add
+          left: { kind: ref, component: heat }
+          right: { kind: ref, component: insulation }
+      - { kind: component, id: pace, initial: 4 }
+      - kind: derive
+        id: speed
+        value:
+          kind: multiply
+          left: { kind: ref, component: pace }
+          right:
+            kind: min
+            left: 1
+            right:
+              kind: multiply
+              left: { kind: ref, component: warmth }
+              right: 0.02
+    rules:
+      - kind: when
+        id: shelter
+        trigger: { kind: event, name: shelter }
+        effects:
+          - kind: boost
+            target: { kind: ref, component: insulation }
+            value: 20
+            duration: 3
+            curve: hold
+      - kind: when
+        trigger:
+          kind: below
+          left: { kind: ref, component: warmth }
+          right: 45
+        effects:
+          - { kind: emit, name: cold, value: { kind: ref, component: speed } }
+systems:
+  - kind: system
+    id: Crosswind
+    query: [heat]
+    rules:
+      - kind: when
+        trigger: { kind: every, period: 2 }
+        effects:
+          - kind: increment
+            target: { kind: ref, component: heat }
+            value: -10

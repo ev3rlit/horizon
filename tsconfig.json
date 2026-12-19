@@ -14,5 +14,16 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "tests", "scripts/reference.ts", "scripts/reference/**/*.ts", "vite.config.ts"]
+  "include": [
+    "src",
+    "works",
+    "tests",
+    "scripts/compose-worlds.ts",
+    "scripts/compose-catalog.ts",
+    "scripts/composition-gallery.ts",
+    "scripts/inspect-game.ts",
+    "scripts/reference.ts",
+    "scripts/reference/**/*.ts",
+    "vite.config.ts"
+  ]
 }

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../tools/game-data/schemas/declaration.schema.json
+version: 1
+objects:
+  - name: work
+    collection: works
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+    relations:
+      - {property: Front, kind: ManyToOne, target: front, foreignKeys: [frontId], targetKeys: [id], required: true}
+      - {property: Cycle, kind: ManyToOne, target: cycle, foreignKeys: [cycleId], targetKeys: [id], required: true}
+    indexes:
+      - {name: cycle, fields: [cycleId]}

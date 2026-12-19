@@ -1,0 +1,55 @@
+import {
+  rockField,
+  world,
+  shot,
+  seconds,
+  seed,
+  terrain,
+  water,
+  atmosphere,
+  architecture,
+  rockFields,
+  camera,
+  rendering,
+} from '../src/engine/composition'
+import { weatherFor } from './weather'
+
+export default world(
+  'Rime Valley',
+  seed(5637),
+  terrain({
+    profile: 'alpine',
+    relief: 2200,
+    frequency: 2200,
+    valley: 1520,
+    rock: '#42443d',
+    high: '#d9edff',
+    snowLine: 1160,
+  }),
+  water({ level: -6, color: '#0c464b' }),
+  atmosphere({
+    zenith: '#29425e',
+    horizon: '#afc3c9',
+    sun: '#ffda98',
+    azimuth: -8,
+    elevation: 15,
+    haze: 0.74,
+    clouds: 0.56,
+    wind: 11,
+  }),
+  architecture({ alloy: '#30373a', trim: '#566570', signal: '#ffeecc' }),
+  rockFields(
+    rockField('stones', { center: [-200, 1340], radius: 150, count: 870, size: [0.3, 6.2] }),
+    rockField('ridge', { center: [-195, 1420], radius: 66, count: 310, size: [0.14, 2.6] }),
+    rockField('scree', { center: [-242, 1290], radius: 520, count: 640, size: [1, 30] }),
+    rockField('bank', { center: [348, 1130], radius: 340, count: 500, size: [2, 60] }),
+  ),
+  camera(
+    shot(seconds(0), [-180, 19, 1460], [-135, 240, -2100], 53),
+    shot(seconds(8), [-66, 41, 1240], [76, 288, -2090], 53),
+    shot(seconds(18), [-145, 132, 506], [240, 261, -1490], 54),
+    shot(seconds(30), [185, 492, -1180], [-524, 368, -3440], 59),
+  ),
+  rendering({ bloom: 0.15, terrainCells: 384, exposure: 0.92, resolution: 1 }),
+  weatherFor('00-rime'),
+)

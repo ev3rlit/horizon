@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../../tools/game-data/schemas/declaration.schema.json
+version: 1
+objects:
+  - name: front
+    collection: fronts
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - name: arrival
+        type: {scalar: float64}
+        converter: duration-seconds
+        required: true
+        rules: [{kind: Min, value: 0}, {kind: Max, value: 86400}]
+      - name: duration
+        type: {scalar: float64}
+        converter: duration-seconds
+        required: true
+        rules: [{kind: Min, value: 0.001}, {kind: Max, value: 86400}]
+      - name: clouds
+        type: {scalar: float64}
+        required: true
+        rules: [{kind: Min, value: -1}, {kind: Max, value: 1}]
+      - {name: haze, type: {scalar: float64, nullable: true}}
+      - {name: bloom, type: {scalar: float64, nullable: true}}
+      - {name: exposure, type: {scalar: float64, nullable: true}}
+  - name: cycle
+    collection: cycles
+    key: [id]
+    fields:
+      - {name: id, type: {scalar: string}, required: true}
+      - name: probability
+        type: {scalar: float64}
+        required: true
+        rules: [{kind: Min, value: 0}, {kind: Max, value: 1}]
+      - {name: followUp, type: {scalar: string}, required: true}
+      - {name: clearing, type: {scalar: string}, required: true}
+      - {name: lightDelay, type: {scalar: string}, required: true}
+      - {name: lightDuration, type: {scalar: string}, required: true}
+    relations:
+      - {property: Works, kind: OneToMany, target: work, mappedBy: Cycle, orderBy: id}

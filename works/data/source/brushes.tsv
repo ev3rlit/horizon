@@ -1,0 +1,4 @@
+id	width	length	dwell	speed	stride	offset
+boot	0.136	0.306	220ms	0.88	0.35	0.1
+tire	0.207	0.238	220ms	0.88	0	0
+ellipse	0.173	0.173	220ms	0.88	0	0

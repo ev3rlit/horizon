@@ -1,0 +1,7 @@
+schemaVersion: 1
+tools:
+  - code: hammer
+    label: Basic
+    rank: 1
+    power: 3
+    bundle: {costs: [{amount: 2, paymentCode: wood}], alternatives: {wood: {amount: 5}}}

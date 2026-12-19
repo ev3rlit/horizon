@@ -190,5 +190,163 @@
       "height": 0.54,
       "windwardThinning": 0.97
     }
-  ]
+  ],
+  "simulation": {
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "DuneHaze",
+          "components": [
+            { "kind": "component", "id": "strength", "initial": 0 },
+            { "kind": "component", "id": "opening", "initial": 0 },
+            { "kind": "component", "id": "sunlight", "initial": 0 },
+            {
+              "kind": "derive",
+              "id": "cover",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": -0.09
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.09
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "veil",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.38
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.38
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "glow",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.024
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "sunlight" },
+                  "right": 0.024
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "id": "front",
+              "trigger": { "kind": "at", "time": 2 },
+              "effects": [
+                {
+                  "kind": "boost",
+                  "target": { "kind": "ref", "component": "strength" },
+                  "value": 1,
+                  "duration": 19,
+                  "curve": "pulse"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "followUp",
+              "trigger": { "kind": "every", "period": 21 },
+              "effects": [
+                {
+                  "kind": "chance",
+                  "probability": 0.65,
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "strength" },
+                      "value": 0.52,
+                      "duration": 8,
+                      "curve": "pulse"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "sunbreak",
+              "trigger": { "kind": "event", "name": "sunbreak", "label": "구름 걷기" },
+              "effects": [
+                {
+                  "kind": "parallel",
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "opening" },
+                      "value": 0.8,
+                      "duration": 6,
+                      "curve": "pulse"
+                    },
+                    {
+                      "kind": "sequence",
+                      "effects": [
+                        { "kind": "wait", "duration": 1.5 },
+                        {
+                          "kind": "parallel",
+                          "effects": [
+                            {
+                              "kind": "boost",
+                              "target": { "kind": "ref", "component": "sunlight" },
+                              "value": 0.8,
+                              "duration": 4.5,
+                              "curve": "pulse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [
+      {
+        "kind": "bind",
+        "channel": "environment.clouds",
+        "source": { "kind": "ref", "entity": "DuneHaze", "component": "cover" }
+      },
+      {
+        "kind": "bind",
+        "channel": "environment.haze",
+        "source": { "kind": "ref", "entity": "DuneHaze", "component": "veil" }
+      },
+      {
+        "kind": "bind",
+        "channel": "render.bloom",
+        "source": { "kind": "ref", "entity": "DuneHaze", "component": "glow" }
+      }
+    ]
+  }
 }

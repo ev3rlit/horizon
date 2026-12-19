@@ -1,4 +1,5 @@
 import { writeNotices } from './notices.mjs'
+import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -17,23 +18,106 @@ try {
     license,
     private: true,
     type: 'module',
+    bin: { ...manifest.bin, 'everlight-inspect': './scripts/inspect-game.mjs' },
     exports: {
       '.': entry,
-      './core': entry,
+      ...manifest.exports,
       './worlds/*.json': './worlds/*.json',
       './worlds/relief/*.r16.gz': './worlds/relief/*.r16.gz',
     },
     dependencies: {
       zod: manifest.dependencies.zod,
+      'temporal-polyfill': manifest.dependencies['temporal-polyfill'],
       'jsonc-parser': manifest.dependencies['jsonc-parser'],
+      yaml: manifest.dependencies.yaml,
     },
   }
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   for (const dir of ['dist/core', 'src/engine', 'worlds', 'examples'])
     await cp(dir, join(root, dir), { recursive: true })
+  // Bundle only the trusted example declarations and CLI. Resolve engine
+  // imports against the installed package so the host and inspector share
+  // the exact same compiler, parsers and time zone data.
+  await build({
+    entryPoints: ['scripts/inspect-game.ts'],
+    outfile: join(root, 'scripts/inspect-game.mjs'),
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node24',
+    packages: 'external',
+    banner: { js: '#!/usr/bin/env node' },
+    plugins: [
+      {
+        name: 'everlight-exports',
+        setup(ctx) {
+          const api = new Map([
+            ['authoring', 'authoring'],
+            ['composition', 'composition'],
+            ['chrono', 'time'],
+            ['game-data', 'game-data'],
+            ['scenario', 'scenario'],
+            ['world', 'core'],
+            ['compile', 'core'],
+            ['time', 'core'],
+          ])
+          ctx.onResolve({ filter: /^\.\.\/(src\/)?engine\// }, ({ path }) => {
+            const part = path.split('/engine/')[1].split('/')[0]
+            const entry = api.get(part)
+            if (!entry) throw Error('Inspector requires a public subpath for ' + path)
+            return { path: name + '/' + entry, external: true }
+          })
+        },
+      },
+    ],
+  })
+  for (const doc of [
+    'world.schema.json',
+    'game.schema.json',
+    'replay.schema.json',
+    'clock.schema.json',
+    'bundle.schema.json',
+    'query.schema.json',
+    'scenario.schema.json',
+    'error.schema.json',
+    'changes.schema.json',
+    'snapshot.schema.json',
+    'composition.ko.md',
+    'algebra.ko.md',
+    'time-and-data.ko.md',
+  ])
+    await cp('docs/' + doc, join(root, 'docs', doc))
+  // Ship the Go source with the CLI. No install hook, binary download or host
+  // dependency is needed to consume a compiled catalog.
+  for (const file of [
+    'scripts/game-data.mjs',
+    'tools/game-data/README.md',
+    'tools/game-data/go.mod',
+    'tools/game-data/go.sum',
+    'tools/game-data/cmd',
+    'tools/game-data/internal',
+    'tools/game-data/schemas',
+    'tools/game-data/src/gamedata-go',
+    'tools/game-data/examples',
+    'works/data',
+    'works/expedition.yaml',
+    'works/expedition.compose.yaml',
+    'works/expedition.scenario.yaml',
+    'works/expedition.clock.yaml',
+    'works/expedition.replay.json',
+    'works/sunbreak.replay.json',
+    'works/deformation.compose.yaml',
+    'works/deformation.replay.json',
+  ]) {
+    await cp(file, join(root, file), { recursive: true })
+  }
   await cp('desktop/files.cjs', join(root, 'desktop/files.cjs'))
   await writeNotices(root, Object.keys(pkg.dependencies))
-  await cp('docs/core.ko.md', join(root, 'README.md'))
+  const readme = await readFile('docs/core.ko.md', 'utf8')
+  await writeFile(
+    join(root, 'README.md'),
+    readme.replace(/\]\((composition|time-and-data)\.ko\.md\)/g, '](docs/$1.ko.md)'),
+  )
   execFileSync(
     process.execPath,
     [

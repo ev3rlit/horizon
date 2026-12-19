@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/declaration.schema.json",
+  "version": 1,
+  "objects": [
+    {
+      "name": "item",
+      "collection": "items",
+      "key": ["id"],
+      "fields": [
+        {"name": "id", "type": {"scalar": "string"}, "required": true},
+        {"name": "price", "type": {"scalar": "int64"}, "required": true, "rules": [{"kind": "Min", "value": 0}]},
+        {"name": "enabled", "type": {"scalar": "bool"}, "default": true},
+        {
+          "name": "rarity",
+          "type": {"enum": {"name": "JsonSample.Rarity", "underlying": "int32", "members": {"Common": "0", "Rare": "10"}}},
+          "required": true
+        },
+        {
+          "name": "names",
+          "type": {"shape": "Map", "element": {"scalar": "string"}},
+          "required": true,
+          "rules": [{"kind": "RequiredKeys", "value": ["ko", "en"]}, {"kind": "NonEmptyValues"}]
+        }
+      ],
+      "relations": [
+        {"property": "Parent", "kind": "ManyToOne", "target": "item", "foreignKeys": ["parentId"], "targetKeys": ["id"]},
+        {"property": "Children", "kind": "OneToMany", "target": "item", "mappedBy": "Parent"}
+      ],
+      "indexes": [{"name": "rarity", "fields": ["rarity"]}]
+    }
+  ]
+}

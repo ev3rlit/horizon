@@ -1,0 +1,188 @@
+import { z } from 'zod'
+import { EngineFault, issue, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
+import type { Action, Instruction, Layout } from './plan.js'
+
+export type Recovery = {
+  action: Action
+  payload: number
+  done?: Done
+  parent?: Recovery
+  trap?: Extract<Instruction, { kind: 'recover' }>
+  cause?: EngineIssue
+  failed?: boolean
+}
+export type Done =
+  | { kind: 'join'; remaining: number; next: Done }
+  | {
+      kind: 'next'
+      action: Action
+      sequence: Extract<Instruction, { kind: 'sequence' }>
+      index: number
+      payload: number
+      done?: Done
+      recovery?: Recovery
+    }
+export type Resume = { owner: string; done: Done; recovery?: Recovery }
+
+const index = z.int().nonnegative()
+const path = z
+  .array(z.union([index, z.string()]))
+  .min(1)
+  .max(64)
+const link = { action: z.string(), payload: z.number(), done: index.optional() }
+const saved = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('join'), remaining: z.int().positive().max(64), next: index }),
+  z.strictObject({
+    kind: z.literal('next'),
+    ...link,
+    path,
+    index: z.int().positive(),
+    recovery: index.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('catch'),
+    ...link,
+    path: path.optional(),
+    cause: errorSchema.optional(),
+    parent: index.optional(),
+  }),
+])
+export const flowSchema = z.strictObject({
+  nodes: z.array(saved).max(250000),
+  waits: z
+    .array(z.strictObject({ due: index, owner: z.string(), done: index, recovery: index.optional() }))
+    .max(16384),
+})
+type Flow = z.infer<typeof flowSchema>
+type Frame = Done | Recovery
+type Pending = { due: number; resume: Resume }
+
+/** Stable rule ID and the instruction path within that rule survive row
+ * relocation. Shared continuation IDs preserve parallel join counters. */
+export function saveFlow(pending: Pending[], keep?: (rule: string) => boolean): Flow {
+  const indices = new Map<Frame, number>()
+  const nodes: Flow['nodes'] = []
+  const waits: Flow['waits'] = []
+  const held = new Map<Frame, boolean>()
+  function retained(frame?: Frame): boolean {
+    if (!frame || !keep) return true
+    if (held.has(frame)) return held.get(frame)!
+    const alive =
+      'action' in frame
+        ? keep(frame.action.id) &&
+          retained(frame.done) &&
+          retained('kind' in frame ? frame.recovery : frame.parent)
+        : retained(frame.next)
+    held.set(frame, alive)
+    return alive
+  }
+  function encode(frame: Frame): number {
+    const existing = indices.get(frame)
+    if (existing !== undefined) return existing
+    let node: Flow['nodes'][number]
+    if ('action' in frame) {
+      const { action, payload, done } = frame
+      const common = { action: action.id, payload, ...(done && { done: encode(done) }) }
+      if ('kind' in frame) {
+        node = {
+          kind: 'next',
+          ...common,
+          index: frame.index,
+          path: frame.sequence.path.slice(action.path.length),
+          ...(frame.recovery && { recovery: encode(frame.recovery) }),
+        }
+      } else {
+        node = {
+          kind: 'catch',
+          ...common,
+          ...(frame.parent && { parent: encode(frame.parent) }),
+          ...(frame.trap && { path: frame.trap.path.slice(action.path.length) }),
+          ...(frame.cause && { cause: frame.cause }),
+        }
+      }
+    } else node = { kind: 'join', remaining: frame.remaining, next: encode(frame.next) }
+    const id = nodes.push(node) - 1
+    indices.set(frame, id)
+    return id
+  }
+  for (const { due, resume } of pending) {
+    const { owner, done, recovery } = resume
+    if (keep && (!keep(owner) || !retained(done) || !retained(recovery))) continue
+    waits.push({ due, owner, done: encode(done), ...(recovery && { recovery: encode(recovery) }) })
+  }
+  return { nodes, waits }
+}
+
+function invalid(): never {
+  throw new EngineFault(issue('runtime.continuation', { phase: 'validation', path: ['flow'] }))
+}
+function at(action: Action, path: SourcePath) {
+  const stack = [...action.instructions]
+  while (stack.length) {
+    const op = stack.pop()!
+    if (
+      op.path.length === action.path.length + path.length &&
+      path.every((value, i) => op.path[action.path.length + i] === value)
+    )
+      return op
+    if ('body' in op) stack.push(...op.body)
+    if (op.kind === 'recover') for (const branch of op.handlers) stack.push(...branch.body)
+    if (op.kind === 'sequence') for (const stage of op.stages) stack.push(...stage)
+  }
+  return invalid()
+}
+export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] {
+  const frames: Frame[] = []
+  const depths: number[] = []
+  let depth = 0
+  function previous(n: number) {
+    const item = frames[n] ?? invalid()
+    depth = Math.max(depth, depths[n] + 1)
+    if (depth > 128) invalid()
+    return item
+  }
+  function continuation(n: number): Done {
+    const item = previous(n)
+    return 'kind' in item ? item : invalid()
+  }
+  function scope(n?: number): Recovery | undefined {
+    if (n === undefined) return
+    const item = previous(n)
+    return 'kind' in item ? invalid() : item
+  }
+  for (const node of flow.nodes) {
+    depth = 0
+    if (node.kind === 'join')
+      frames.push({ kind: 'join', remaining: node.remaining, next: continuation(node.next) })
+    else {
+      const action = layout.actions.get(node.action) ?? invalid()
+      const done = node.done === undefined ? undefined : continuation(node.done)
+      const payload = node.payload
+      if (node.kind === 'next') {
+        const sequence = at(action, node.path)
+        if (sequence.kind !== 'sequence' || node.index >= sequence.stages.length) invalid()
+        frames.push({
+          kind: 'next',
+          action,
+          sequence,
+          index: node.index,
+          payload,
+          done,
+          recovery: scope(node.recovery),
+        })
+      } else {
+        const trap = node.path ? at(action, node.path) : undefined
+        if ((trap && trap.kind !== 'recover') || Boolean(node.cause) === Boolean(trap)) invalid()
+        frames.push({ action, payload, trap, done, parent: scope(node.parent), cause: node.cause })
+      }
+    }
+    depths.push(depth)
+  }
+  return flow.waits.map((row) => {
+    if (row.due < now || !layout.actions.has(row.owner)) invalid()
+    return {
+      due: row.due,
+      resume: { owner: row.owner, done: continuation(row.done), recovery: scope(row.recovery) },
+    }
+  })
+}

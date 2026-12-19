@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "cycles": [
+    {
+      "id": "sunbreak",
+      "probability": 0.65,
+      "followUp": "8s",
+      "clearing": "6s",
+      "lightDelay": "1s500ms",
+      "lightDuration": "4.5s"
+    }
+  ]
+}
