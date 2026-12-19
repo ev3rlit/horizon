@@ -1,8 +1,6 @@
 import { z } from 'zod'
 import {
   asIssue,
-  err,
-  issue,
   networkActionSchema,
   compileClock,
   microseconds,
@@ -10,15 +8,13 @@ import {
   networkCommandSchema,
   networkSchema,
   protocolSchema,
-  ref,
-  remote,
   replaySchema,
-  replica,
   seconds,
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { auxiliarySource, checkOperands, located, readOperand, readSource, source } from './input.js'
+import { localReplica, lostReplies, signal } from './local-replica.js'
 import { overlaidSource } from './locations.js'
 import { composeNetwork, readNetwork, replicationResources } from './replication.js'
 import { elapsed, entityId, play } from './program.js'
@@ -42,12 +38,7 @@ const delivery = {
     .describe('Reconnect and confirm the original request after exhausting retries')
     .optional(),
   repeat: z.int().min(1).max(3).describe('Re-send this same request, including its sequence').optional(),
-  lostReplies: z
-    .int()
-    .min(0)
-    .max(3)
-    .describe('Drop the first N receipts on this in-process link')
-    .optional(),
+  lostReplies,
 }
 const actions = z
   .array(
@@ -115,10 +106,6 @@ const replayResult = z.strictObject({
   corrections,
 })
 
-function signal(key: string) {
-  const [entity, component] = key.split('.')
-  return ref(entity, component)
-}
 async function playback(env: Environment, args: Omit<z.output<typeof replayOptions>, 'peer'>) {
   if (args.save) {
     if (!args.serverId)
@@ -177,31 +164,14 @@ async function replayPeer(
   peer: string,
   { host, at, sequence, diagnose }: Awaited<ReturnType<typeof playback>>,
 ) {
-  const client = replica(peer)
-  let names: string[] = []
-  let lost = 0,
-    deliveries = 0
+  const local = localReplica(host, peer)
+  const { client, link } = local
   let deniedReceipt: { epoch: number; tick: number; sequence: number } | undefined
   let unconfirmed: { kind: 'act' | 'command'; sequence: number; deliveries: number } | undefined
-  const link = remote(client, async (message, signal) => {
-    checkCancelled(signal)
-    const reply = host.exchange(peer, message)
-    // Loss happens after the host accepted the request. The core's remote
-    // transport owns retry policy and reuses the same detached request.
-    if (reply.ok && reply.value.kind === 'receipt') {
-      deliveries++
-      if (lost > 0) {
-        lost--
-        return err(issue('network.unavailable', { phase: 'effect' }))
-      }
-    }
-    if (reply.ok && reply.value.kind === 'snapshot') names = reply.value.fields.map((row) => row.field)
-    return reply
-  })
   const steps: z.output<typeof step>[] = []
   function report(corrections: z.output<typeof replayResult>['corrections'] = []) {
     const { tick, processed, epoch, cursor } = client
-    const values = Object.fromEntries(names.map((name) => [name, client.authoritative(signal(name))]))
+    const values = local.values()
     const actions = client.actions()
     return {
       peer,
@@ -229,11 +199,11 @@ async function replayPeer(
   }
   async function send(request: Write, options: z.output<z.ZodObject<typeof delivery>>) {
     requests.set(request.sequence, request)
-    lost = options.lostReplies ?? 0
-    deliveries = 0
+    local.begin(options.lostReplies)
     for (let n = 0; n < (options.repeat ?? 1); n++) {
       const result = await link.send(request, task)
       if (!result.ok && result.error.code === 'network.unavailable') {
+        const { deliveries } = local
         unconfirmed = { kind: request.kind, sequence: request.sequence, deliveries }
         if (options.onUnavailable === 'confirm') {
           unwrap(await link.join(task))
@@ -242,7 +212,7 @@ async function replayPeer(
       }
       unwrap(unwrap(result).result)
     }
-    return { deliveries }
+    return { deliveries: local.deliveries }
   }
   try {
     unwrap(await link.join(task))

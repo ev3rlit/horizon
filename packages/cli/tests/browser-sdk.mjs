@@ -157,7 +157,21 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     resource: { kind: 'network' },
     arguments: { file: 'kiosk.json', peer, actions: kiosk + 'recover.yaml' },
   }))
-  cli(['create', 'room', 'market', '-f', 'kiosk.json'])
+  const fresh = cli(['create', 'room', 'market', '-f', 'kiosk.json']).value
+  const paid = cli([
+    'run',
+    'room',
+    'market',
+    '--peer',
+    'Ada',
+    '--action',
+    'buy',
+    '--value',
+    '3',
+    '--expected-revision',
+    fresh.revision,
+  ]).value
+  assert.equal(paid.outcome, 'accepted')
   const archive = '.everlight.room.market.json'
   files.push([archive, await get(join(dir, archive))])
   const views = [
@@ -299,8 +313,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(actual[15].value.steps[0].confirmation, { epoch: 1, tick: 100000 })
     assert.equal(actual[16].error.code, 'network.authority')
     assert.doesNotMatch(JSON.stringify(actual[16].observed), /Ada|cash|items|buy|unitPrice/)
-    assert.equal(actual[17].value.room.revision, 1)
+    assert.equal(actual[17].value.room.revision, 3)
+    assert.equal(actual[17].value.room.pending, 1)
+    assert.equal(actual[17].value.room.receipts, 1)
     assert.equal(actual[17].value.time, 1)
+    assert.equal(actual[18].value.fields[0].value, 5)
     assert.deepEqual(
       actual[18].value.fields.map((x) => x.field),
       ['Counter.stock'],

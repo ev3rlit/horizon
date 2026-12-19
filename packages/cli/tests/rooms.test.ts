@@ -19,6 +19,7 @@ import {
   projectRoom,
   replicate,
   roomSchema,
+  type QueuedOutput,
   serverOnly,
 } from '../../../src/engine/network/index.js'
 import { parseArgv } from '../src/argv.js'
@@ -113,7 +114,7 @@ test('step and acknowledgment publish one guarded document and acknowledge whole
   assert.equal(next.time, 2)
   const pending = call(outbox).value
   assert.deepEqual(
-    pending.outputs.map((x: any) => [x.revision, x.index, x.output.name]),
+    pending.outputs.map((x: QueuedOutput) => [x.revision, x.index, x.output.name]),
     [
       [1, 0, 'depart'],
       [1, 1, 'bell'],

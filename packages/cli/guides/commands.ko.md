@@ -500,6 +500,36 @@ everlight get outbox tram --json
 - `step room`은 절대 시각까지 진행한다. `--expected-revision`은 `value.revision`에 있는 파일의 SHA-256이다. `value.room.revision`은 엔진의 정수 저장 번호다. 기존 방을 재개할 때와 변경할 때 각각 번호가 증가한다. 한 명령은 모든 검사를 마친 최종 기록만 파일에 한 번 저장한다.
 - `get outbox`는 호스트의 미전달 목록을 반환한다. 한 저장 번호의 출력을 모두 전달한 뒤 `acknowledge outbox tram --through <저장 번호> --expected-revision <파일 버전>`으로 해당 번호까지 확인한다. 호스트가 전달 대상을 관리한다. 중복 처리를 막을 키는 방·저장 번호·출력 인덱스다. 이 CLI는 외부로 출력을 보내지 않는다.
 
+### 원래 주문을 재실행하지 않고 확인하기
+
+앞에서 만든 `store.json`으로 방을 열고 피어 Ada가 물건 세 개를 구매한다. 호스트가 처리한 다음 응답 세 번을 버려 첫 명령의 종료 코드가 1이 되는 상황을 재현한다. 각 명령은 별도 프로세스에서 실행된다.
+
+```sh
+everlight create room market -f store.json --json > market.json
+base=$(node -p "require('./market.json').value.revision")
+code=0
+everlight run room market --peer Ada --action buy --value 3 --lost-replies 3 \
+  --expected-revision "$base" --json > lost.json || code=$?
+test "$code" -eq 1
+node -e "const x=require('./lost.json'), a=require('node:assert/strict')
+  a.equal(x.error.code,'network.unavailable')
+  a.deepEqual([x.observed.applied,x.observed.outcome,x.observed.deliveries],[true,'unconfirmed',3])
+  process.stdout.write(JSON.stringify(x.observed.request))" > order.json
+everlight confirm room market --peer Ada -f order.json --read-only --json > found.json
+everlight confirm room market --peer Ada --sequence 1 --json |
+  node -e "const v=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value
+    require('node:assert/strict').deepEqual(v,require('./found.json').value)
+    require('node:assert/strict').equal(v.result.ok,true)"
+everlight inspect room market --peer Ada --json
+everlight get outbox market --json > pending.json
+node -e "const rows=require('./pending.json').value.outputs
+  require('node:assert/strict').deepEqual(rows.map(r=>[r.output.name,r.output.value]),[['supplied',3]])"
+```
+
+- `run room`은 한 번에 한 명령을 요청한다. `--action buy --value 3` 또는 피어가 쓸 수 있는 `--field Lift.count --value 1`처럼 지정한다. `--lost-replies`는 이 로컬 실험에서만 응답을 버린다. 주문은 한 번만 반영되어 잔액 8, 보유 수량 3, 재고 5가 된다.
+- 종료 코드 1이면 `error.code`와 `observed`를 확인한다. 잘못된 인수, 권한 부족, 파일 경합은 저장하지 않는다. 처리된 거부는 기록을 남기며 `observed.outcome`이 `rejected`다. 세 번 모두 응답을 잃으면 `unconfirmed`다. `observed.applied`가 참이면 새 처리 기록이 저장됐다. `--dry-run`은 저장하지 않는다.
+- `confirm room`은 원래 처리 결과를 조회한다. 거부된 주문도 조회에 성공하면 종료 코드 0이며 `value.result.ok`가 거짓이다. 최근 64개는 피어별 `--sequence`로 찾을 수 있다. 같은 번호의 다른 주문과 구별하려면 `value.request` 또는 `observed.request`를 그대로 `-f`나 `--stdin`으로 전달한다. 보관 기간이 지난 입력은 `network.expired`다. 이 경우 주문 결과를 단정하지 않는다.
+
 ### 플러그인의 복제 계약 검사
 
 ```sh

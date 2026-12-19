@@ -12,6 +12,7 @@ import { checkOperands, readOperand, readSource, source } from './input.js'
 import { elapsed, entityId, play } from './program.js'
 import { identifier, reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { confirmDelivery, runDelivery } from './room-delivery.js'
 import { readNetwork } from './replication.js'
 import {
   change,
@@ -123,6 +124,8 @@ const rooms: Resource = {
         })
       },
     }),
+    runDelivery,
+    confirmDelivery,
   ],
 }
 const queue: Resource = {

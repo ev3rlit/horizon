@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H33 · 프로세스 재시작 후 주문 확인과 영수증 보관 경계
+
+- `packages/cli/src/{core,network,local-replica,room-delivery,rooms}.ts`, `tests/{rooms.test.ts,room-delivery.test.ts,browser-sdk.mjs}`, README·명령 가이드. `run room`으로 허용된 행동 또는 필드 입력 하나를 조건부 저장하고 `confirm room`으로 원래 처리 결과를 조회한다. 전송은 `replay network`와 같은 `remote` 어댑터를 사용한다. 공개된 거부와 의도적인 응답 유실은 종료 1, 저장 여부는 `observed.applied`에 남긴다. 미리보기와 처리 전 오류는 파일을 바꾸지 않는다.
+- 초기 3건 실패 후 보관 경계까지 4건 통과. A의 타입 검사와 전체 213건, `npm --prefix packages/cli run test:browser` 설치본 가이드 34블록과 Chrome 159 Worker 19건 통과. `artifacts/cli/{phase-h33-before.log,phase-h33-focus.log,phase-h33-window.log,phase-h33.log,consumer.json}`. 별도 프로세스에서 응답 3회 유실 뒤 잔액 8, 물품 3, 재고 5와 출력 1건을 확인했다. 두 피어와 호스트를 기존 검사기와 대조했다. 동시에 같은 버전을 주문하면 한 쪽만 성공했다. 65회 처리 후 첫 요청 만료와 2번·65번 확인, 변조한 번호 259의 원문 위치를 검증했다.
+- 응답 유실은 로컬 실험이다. 외부 호스트, 브라우저 영속 저장과 실제 물품 전달은 사용하지 않는다. 다음은 합성 입력 진단이다. 별도 경로 선언·두 번째 UI·입력 목록의 오류가 해당 파일의 실제 문자열을 선택하고, 표준 입력이 두 번 지정되면 호스트 읽기 전에 거부해야 한다.
+
 ## 2026-12-20 KST · H32 · 로컬 네트워크 방과 전달 대기 목록
 
 - `packages/cli/src/{room-storage,rooms,review,core,index}.ts`, `tests/{rooms.test.ts,browser-sdk.mjs}`, 패키지 README와 명령 가이드. 코어 `5d10f97`, `a756fcc`의 `rooms`, `inspectRoom`, `projectRoom`과 원문 검사기를 사용한다. `create/get/inspect/validate/step room`, `get/acknowledge outbox`를 연결했다. 방 재개가 쓰기인 점을 반영해 조회는 파일 사본에서 수행한다. 저장은 재개와 변경을 한 명령의 메모리 안에서 처리한 뒤 최종 문서만 SHA-256 조건부 쓰기로 공개한다.
