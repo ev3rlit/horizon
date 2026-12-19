@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 12월 19일 로드맵과 후속 검증 비교
+
+- `32d3d43`까지 [엔진 로드맵 검증 기록](../roadmap/verified-engine.ko.md)에 0–5단계의 변경 근거와 미검증 경계를 적었다. 본문 상대 링크 26개를 파일과 대조했다. 기존 조사표와 사용자가 편집 중인 로드맵 원문은 유지했다.
+- `artifacts/engine/roadmap-engine.log`에 `npm run check`와 `test:composition` 249건, `test:ui` 32건, `test:language` 13건, `test:time` 19건과 6건, `test:game-data` 통과를 남겼다. `roadmap-net.log`에서 `npm run test:network` 17건과 `npm test` 652건이 통과했다. 실제 Chrome `test:network:browser`, `test:persistence:browser`와 `test:time:browser`도 통과했다. `roadmap-channels.log` 참조.
+- 다음으로 `src/engine/network`에서 서버 전용 필드에 대한 행동 요청을 선언한다. 현재 `clientInput`으로는 규칙이 쓰는 모든 값을 같은 상대에게 위임해야 한다. 서버만 정하는 가격을 클라이언트에 보내지 않고 구매를 요청하며, 잘못된 수량과 권한은 차감 없이 거부하고 실제 HTTP 응답 유실 후 같은 명령을 재시도해도 잔액과 수량이 한 번만 바뀌는지 검증한다.
+
 ## 2026-12-20 KST · 실행 전 오류 전달과 복구 경로 분석
 
 - `62bd943`에 이어 `src/engine/composition/failure-paths.ts`와 `plan.failurePaths(rule?)`를 추가했다. 선언·수식 오류와 처리기를 원본 경로 및 종류로 연결하고, 쓰기에서 파생값과 즉시 반응으로 이어지는 경로는 `via`에 남긴다. 처리기 내부 오류는 바깥 경계로 전달하고, 불변식 위반은 복구에서 제외한다. 특정 입력의 도달 가능성은 판정하지 않는다. 단일 분기와 병행 실패의 경우가 함께 나올 수 있다. 외부 전달 실패와 시간 경과에 따른 보정 만료는 개별 게임 규칙의 분석 대상에서 제외했다.
