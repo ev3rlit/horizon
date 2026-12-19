@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G3 · 실패 프레임의 상태와 병렬 진단
+
+- `packages/cli/src/{diagnostics,cli,core,index}.ts`, `tests/{diagnostics.test.ts,consumer.mjs}`. 코어 `d3ab447`·`4cc13f1`의 복구와 병렬 보고서를 사용한다. `explain error --stdin`은 엔진 오류, 실패 Result 또는 실패한 CLI 응답을 읽는다. `parallelReport`가 해석한 선언 순서와 분기 번호, 인과 관계를 구별해 부모 인덱스가 있는 목록으로 변환한다. 기본 오류 출력에는 최대 32건, 설명에는 최대 4,096건을 표시한다. 원본 JSON 응답에 이 표시 제한을 적용하지 않는다.
+- `node --import tsx --test packages/cli/tests/diagnostics.test.ts`에서 파생값 계산 실패 시 직전 단계의 turns=1과 check만 관측했다. 실패한 단계의 rate 변경과 moving 출력·대기는 남지 않았다. 파일 세션의 실제·미리보기 명령 실패에서 바이트와 이벤트 순번이 유지됐다. 중첩 병렬 실패와 두 단계 원인 추적은 최초 2건 실패 후 통과했다. A 검사 81건과 독립 소비 검사 통과. `artifacts/cli/phase-g3{,-red}.log`, `consumer.json`.
+- 다음은 G4의 선택형 도구 생성과 도킹이다. 월드 사본 하나에서 시작해 템플릿 복사 없이 CLI로 Boreal 작업 공간과 같은 문서를 만들고 저장·복원 및 되돌리기를 대조한다. 실제 Studio의 작업 공간 수신은 E4의 호스트 계약 대기다.
+
 ## 2026-12-20 KST · G2 · 실행 등록소에서 읽는 셸 자동 완성
 
 - `packages/cli/completions/everlight.{bash,zsh}`, `src/{completion,options,argv,cli,registry,index,discovery,entities,declarations,sessions,world}.ts`, `tests/{completion.test.ts,consumer.mjs}`, `build.mjs`. `complete --` 뒤의 단어는 완성 중인 입력이다. 등록된 연산·별칭·인자·열거값과 리소스의 식별자 조회를 사용한다. 쓰기 핸들러는 호출하지 않는다. 셸로 돌아갈 문자열은 안전한 단어로 제한하고 인용된 단어 경계를 유지한다. 파일 내용과 체크포인트는 명시적 경로 또는 세션에서만 읽는다. 다른 프로젝트는 완성 명령 자체에 `--project`를 지정한다.

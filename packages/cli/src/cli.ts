@@ -1,3 +1,4 @@
+import { diagnostics } from './diagnostics.js'
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
 import { help, parseArgv, type Invocation } from './argv.js'
@@ -14,8 +15,24 @@ export { help, parseArgv, type Invocation } from './argv.js'
 
 function textOutput(response: Response, options?: Invocation) {
   if (!response.ok) {
-    const { code, phase, path, message } = response.error
-    return [code, phase, path.join('.'), message].filter(Boolean).join(' · ')
+    const report = diagnostics(response.error, 32)
+    const lines = report.diagnostics.map(
+      ({ origin, parent, branch, index, code, phase, path, message }) => {
+        const relation =
+          origin === 'root'
+            ? ''
+            : origin === 'cause'
+              ? '  cause of #' + parent
+              : '  branch ' + branch + ' of #' + parent
+        const label = report.diagnostics.length > 1 ? '#' + index : ''
+        return [relation, label, code, phase, path.join('.'), message]
+          .filter(Boolean)
+          .join(' · ')
+          .replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
+      },
+    )
+    if (report.truncated) lines.push('  …  Use --json to inspect the full failure.')
+    return lines.join('\n')
   }
   if (options?.command.verb === 'complete' && options.command.resource.kind === 'shell')
     return (response.value as string[]).join('\n')

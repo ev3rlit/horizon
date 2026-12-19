@@ -91,6 +91,13 @@ try {
     '--at',
     '5.5s',
   ]
+  const malformed = cli(['validate', 'game', '--stdin'], 1, '{"version":')
+  const diagnostic = cli(['explain', 'error', '--stdin'], 0, JSON.stringify(malformed)).value
+  assert.equal(diagnostic.requestId, malformed.requestId)
+  assert.deepEqual(
+    diagnostic.diagnostics.map((item) => item.code),
+    ['input.syntax', 'syntax.invalid'],
+  )
   const intentFile = 'node_modules/everlight-engine/works/scout.intent.yaml'
   assert.equal(cli(['test', 'intent', '-f', intentFile], 1).observed.checks[0].actual, 71)
   const solved = cli(['solve', 'intent', '-f', intentFile]).value
