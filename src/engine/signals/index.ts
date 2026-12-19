@@ -1,0 +1,117 @@
+import { checkTree, freeze, sameData } from '../declarations.js'
+import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
+import { compileGame } from '../composition/simulation.js'
+import type { CompileOptions } from '../composition/algebra.js'
+import type { Component, Effect } from '../composition/schema.js'
+import { EngineFault, asIssue, attempt, type SourcePath } from '../result.js'
+import type { Range } from '../units/range.js'
+import { signalsSchema, type Address, type Binding, type Cadence } from './schema.js'
+import { fits, invalid, lower } from './transform.js'
+export * from './schema.js'
+
+type Group = { clock: Cadence; effects: Effect[]; bindings: number[] }
+export type SignalLink = Readonly<{
+  index: number
+  rule: string
+  source: string
+  target: string
+  output: Range
+}>
+
+/** Every cadence is one simultaneous ECS rule. A controller with no
+ * components runs before the original timers and matches no ECS query. */
+export function compileSignals(input: unknown, options: CompileOptions = {}) {
+  checkTree(input)
+  const ir = freeze(signalsSchema.parse(input))
+  const columns = new Map<string, Component>()
+  for (const row of ir.game.entities) {
+    if (row.id === ir.id) invalid('signal.duplicate', ['id'], { entity: row.id })
+    for (const part of row.components) columns.set(row.id + '.' + part.id, part)
+  }
+  const references = new Map<string, Binding['signal']['source']>()
+  const cadences = new Map<string, Cadence>()
+  const writers = new Set<string>()
+  const groups = new Map<string, Group>()
+  const links: SignalLink[] = []
+  function resolve(ref: Address, path: SourcePath) {
+    const name = ref.entity + '.' + ref.component
+    const part = columns.get(name)
+    if (!part) invalid('signal.reference', [...path, 'ref'], { ref })
+    return { name, part }
+  }
+  function declare(name: string, port: Binding['signal']['source'], path: SourcePath) {
+    const { clock } = port
+    if (typeof clock !== 'string') {
+      const expected = cadences.get(clock.id)
+      if (expected && !sameData(clock, expected))
+        invalid('signal.clock', [...path, 'clock'], { actual: clock, expected })
+      cadences.set(clock.id, clock)
+    }
+    const previous = references.get(name)
+    if (previous) {
+      for (const field of ['range', 'space', 'clock'] as const)
+        if (!sameData(previous[field], port[field]))
+          invalid('signal.contract', [...path, field], { component: name })
+    } else references.set(name, port)
+  }
+
+  for (const [index, binding] of ir.bindings.entries()) {
+    const {
+      signal: { source },
+      target,
+    } = binding
+    const origin = ['bindings', index, 'signal', 'source']
+    const destination = ['bindings', index, 'target']
+    const from = resolve(source.ref, origin),
+      to = resolve(target.ref, destination)
+    if (writers.has(to.name)) invalid('signal.writer', [...destination, 'ref'], { component: to.name })
+    if (to.part.kind !== 'component')
+      invalid('signal.readOnly', [...destination, 'ref'], { component: to.name })
+    const { value, output } = lower(binding, index)
+    if (to.part.bounds) fits(target.range, to.part.bounds, [...destination, 'range'], 'signal.bounds')
+    declare(from.name, source, origin)
+    declare(to.name, target, destination)
+    writers.add(to.name)
+    const { clock } = target
+    let group = groups.get(clock.id)
+    if (!group) {
+      group = { clock, effects: [], bindings: [] }
+      groups.set(clock.id, group)
+    }
+    if (group.bindings.length >= 32 || groups.size > 128)
+      invalid('signal.capacity', destination, { clock: clock.id })
+    group.bindings.push(index)
+    group.effects.push(
+      ensure(between(source.ref, source.range.min, source.range.max), 'signal.outOfRange'),
+      set(target.ref, value),
+    )
+    links.push({ index, rule: ir.id + '#' + clock.id, source: from.name, target: to.name, output })
+  }
+  const ordered = [...groups.values()]
+  const origins = ordered.map((group) => group.bindings)
+  const controller = entity(
+    ir.id,
+    ordered.map(({ clock, effects }) => rule(clock.id, when(clock.trigger, effects))),
+  )
+  function sourcePath(path: SourcePath): SourcePath {
+    if (path[0] !== 'entities' || typeof path[1] !== 'number') return ['game', ...path]
+    if (path[1] > 0) return ['game', 'entities', path[1] - 1, ...path.slice(2)]
+    const group = path[2] === 'rules' && typeof path[3] === 'number' ? origins[path[3]] : undefined
+    if (!group) return ['id']
+    const effect = path[4] === 'effects' && typeof path[5] === 'number' ? path[5] : undefined
+    if (effect === undefined) return ['bindings', group[0], 'target', 'clock']
+    const index = group[Math.floor(effect / 2)]
+    if (index === undefined) return ['bindings']
+    return effect % 2 === 0 ? ['bindings', index, 'signal', 'source'] : ['bindings', index, 'target']
+  }
+  try {
+    const game = compileGame({ ...ir.game, entities: [controller, ...ir.game.entities] }, options)
+    return Object.freeze({ ir, game, links: freeze(links) as readonly SignalLink[], sourcePath })
+  } catch (error) {
+    const cause = asIssue(error, 'compile', 'signal.game')
+    throw new EngineFault({ ...cause, path: sourcePath(cause.path) })
+  }
+}
+export const compileSignalsResult = (input: unknown, options?: CompileOptions) =>
+  attempt(() => compileSignals(input, options), 'compile', 'signal.invalid')
+export type SignalPlan = ReturnType<typeof compileSignals>

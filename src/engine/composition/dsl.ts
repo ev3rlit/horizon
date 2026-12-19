@@ -55,8 +55,13 @@ export function defineFeature<S extends z.ZodType, Output>(
 export { seconds, minutes, hours, milliseconds, microseconds, duration } from '../chrono/units.js'
 export const P = (fraction: number) => probability.parse(fraction)
 export const percent = (value: number) => P(value / 100)
-export const ref = (id: string, component?: string): Ref =>
-  component === undefined ? { kind: 'ref', component: id } : { kind: 'ref', entity: id, component }
+export function ref(id: string, component: string): Ref & { entity: string }
+export function ref(id: string, component?: string): Ref
+export function ref(id: string, component?: string): Ref {
+  return component === undefined
+    ? { kind: 'ref', component: id }
+    : { kind: 'ref', entity: id, component }
+}
 export const relation = (id: string, to: string): Relation => ({ kind: 'relation', id, to })
 export const related = (relation: string, component: string): Location => ({
   kind: 'related',

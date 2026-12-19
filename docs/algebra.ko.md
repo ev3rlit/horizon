@@ -333,6 +333,10 @@ run.dispose()
 
 `npm run bench:composition`은 대상별 이벤트 처리를 검사합니다. 코어 빌드 후 `node tests/composition-fold-bench.mjs`는 설정값과 수량으로 출하 대금을 계산합니다. 준비 실행 두 번과 측정 일곱 번 모두 최종 잔액을 대조합니다.
 
+## 경계가 있는 수치 변환
+
+`mapRange(input, bounds(0, 1), bounds(2, 20))`은 입력값을 선형 변환하는 순수 연산 `math.remap`이다. 두 구간은 양의 유한한 폭을 가져야 한다. 구간 밖의 값은 `math.outOfRange` 오류를 반환하며 원인에 값과 구간을 담는다. 물리량과 좌표계, 서로 다른 갱신 주기를 함께 검사하려면 [신호 연결](signals.ko.md)을 쓴다.
+
 ## 기본 연산을 등록하기
 
 `defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.

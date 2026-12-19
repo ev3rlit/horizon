@@ -42,7 +42,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
   }
   let position: ReturnType<typeof lineIndex> | undefined
 
-  function locate(path: SourcePath, base: SourcePath) {
+  function locate(path: SourcePath, base: SourcePath, project?: (path: SourcePath) => SourcePath) {
     position ??= lineIndex(text)
     if (!document.ok) {
       const [start, end] = parser.invalid()
@@ -66,7 +66,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     )
       source = ['snapshot', ...path]
     if (!base.length && (group === 'entities' || group === 'systems') && typeof index === 'number') {
-      origin = calls[group][index]
+      origin = project?.([...path]) ?? calls[group][index]
       if (origin) source = [...origin]
       else if (!parser.range([group])) {
         for (const prefix of [['game'], ['simulation', 'game'], ['snapshot', 'game']]) {
@@ -88,7 +88,12 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     return { match, source, ...(origin && { origin }), start: position(start), end: position(end) }
   }
 
-  function diagnose(value: EngineIssue): readonly Diagnostic[] {
+  /** Optionally project linked ECS paths to their authoring declarations.
+   * Keep the executable path intact for replay and machine diagnostics. */
+  function collect(
+    value: EngineIssue,
+    project?: (path: SourcePath) => SourcePath,
+  ): readonly Diagnostic[] {
     const out: Diagnostic[] = []
     function visit(problem: EngineIssue, base: SourcePath, parent?: number, branch?: number) {
       const { code, kind, phase, path, message, cause } = problem
@@ -105,7 +110,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           kind,
           phase,
           path,
-          ...locate(path, base),
+          ...locate(path, base, project),
           ...(message !== undefined && { message }),
           ...(validator && { validator }),
           ...(file !== undefined && { file }),
@@ -146,5 +151,9 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     return freeze(out)
   }
 
-  return Object.freeze({ read: () => document, trace, diagnose })
+  // Both lookups are unary even when passed directly to Array.map.
+  const diagnose = (error: EngineIssue) => collect(error)
+  const diagnoseWith = (project: (path: SourcePath) => SourcePath) => (error: EngineIssue) =>
+    collect(error, project)
+  return Object.freeze({ read: () => document, trace, diagnose, diagnoseWith })
 }

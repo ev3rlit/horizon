@@ -46,6 +46,7 @@ export {
   standardAlgebra,
   magnitude,
   interpolate,
+  mapRange,
   type Algebra,
   type Primitive,
   type CompileOptions,

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import {
   EngineFault,
+  err,
   issue,
   errorCode,
   asIssue,
@@ -9,7 +10,8 @@ import {
   type Result,
   type SourcePath,
 } from '../result.js'
-import type { Call, Expression } from './schema.js'
+import { finiteSpan, interpolateRange } from '../interval.js'
+import type { Bounds, Call, Expression } from './schema.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
 type Evaluation = number | Result<number>
@@ -124,7 +126,24 @@ const mix = primitive({
 export const magnitude = (x: Expression, y: Expression) => length2(null, x, y)
 export const interpolate = (from: Expression, to: Expression, amount: Expression) =>
   mix(null, from, to, amount)
-export const standardAlgebra = algebra(length2, mix)
+const interval = z.strictObject({ min: z.number(), max: z.number() }).refine(finiteSpan)
+const transfer = primitive({
+  id: 'math.remap',
+  version: 1,
+  parameters: ['value'],
+  options: z.strictObject({ from: interval, to: interval }),
+  failures: ['math.outOfRange'],
+  bind:
+    ({ from, to }) =>
+    (value) =>
+      value < from.min || value > from.max
+        ? err(issue('math.outOfRange', { context: { value, ...from } }))
+        : interpolateRange(value, from, to),
+})
+const endpoints = ({ min, max }: Bounds) => ({ min, max })
+export const mapRange = (value: Expression, from: Bounds, to: Bounds) =>
+  transfer({ from: endpoints(from), to: endpoints(to) }, value)
+export const standardAlgebra = algebra(length2, mix, transfer)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string

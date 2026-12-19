@@ -65,7 +65,8 @@ import {
   until,
 } from '../src/engine/trials'
 import { nodeWorkers } from '../src/engine/trials/node'
-import { measureSchema, measureResult } from '../src/engine/units'
+import { measureSchema, measureKindSchema, measureResult } from '../src/engine/units'
+import { signalsSchema, compileSignals, type SignalPlan } from '../src/engine/signals'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -73,6 +74,7 @@ import { compileScenario, scenarioSchema } from '../src/engine/scenario'
 type DocumentSource = ReturnType<typeof declarationSource>
 const sources: Partial<Record<'main' | 'replay' | 'behavior', DocumentSource>> = {}
 let reading: DocumentSource | undefined
+let project: SignalPlan['sourcePath'] | undefined
 
 async function read<T>(
   file: string,
@@ -98,6 +100,7 @@ function locations(error: EngineIssue) {
     reading ??
     (key === 'inputs' ? sources.replay : key === 'root' ? sources.behavior : undefined) ??
     sources.main
+  if (source && source === sources.main && project) return source.diagnoseWith(project)(error)
   return source?.diagnose(error)
 }
 
@@ -160,6 +163,7 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
+        'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
@@ -173,12 +177,12 @@ async function inspect() {
         'everlight-inspect --plugins=<selection> --lock',
         'everlight-inspect <compose|scenario|intent> --plugins=<selection> [--at=<duration>] [--ir]',
         'everlight-inspect --catalog [--plugins=<selection>]',
-        'everlight-inspect <game|scenario|world|network|domain> --failures [--rule=<id>] [--plugins=<selection>] [--data=<bundle>]',
+        'everlight-inspect <game|scenario|world|network|domain|signals> --failures [--rule=<id>] [--plugins=<selection>] [--data=<bundle>]',
         'everlight-inspect --operations',
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -259,6 +263,7 @@ async function inspect() {
         'trials',
         'trialReport',
         'measure',
+        'signals',
         'ui',
       ])
       .parse(values.schema)
@@ -293,6 +298,7 @@ async function inspect() {
       trials: trialsSchema,
       trialReport: trialReportSchema,
       measure: measureSchema,
+      signals: signalsSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -311,8 +317,7 @@ async function inspect() {
     document &&
     typeof document === 'object' &&
     'kind' in document &&
-    typeof document.kind === 'string' &&
-    ['quantity', 'sum', 'difference', 'times', 'per', 'convert', 'remap'].includes(document.kind)
+    measureKindSchema.safeParse(document.kind).success
   ) {
     const option = Object.keys(values).find((key) => key !== 'ir')
     if (option) throw new EngineFault(issue('unit.option', { phase: 'validation', context: { option } }))
@@ -620,7 +625,13 @@ async function inspect() {
       ...(values.trace ? { changes, decisions, outputs, diagnostics, effects, omitted } : {}),
     }
   }
+  const wiring =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'signals'
+      ? compileSignals(document)
+      : undefined
+  project = wiring?.sourcePath
   const plan =
+    wiring?.game ??
     scenario?.plan ??
     compileGame(
       document && typeof document === 'object' && 'compose' in document
@@ -644,7 +655,8 @@ async function inspect() {
   return {
     ok: outcome.ok,
     ...(!outcome.ok && { error: outcome.error, issues: [outcome.error] }),
-    kind: scenario ? 'scenario' : 'game',
+    kind: wiring ? 'signals' : scenario ? 'scenario' : 'game',
+    ...(wiring && { links: wiring.links }),
     ...(scenario && { inputs: scenario.ir.inputs }),
     time: clock?.timeAt(seconds(run.time)),
     seed,

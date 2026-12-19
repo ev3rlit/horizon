@@ -12,15 +12,8 @@ import {
   type Output,
   type Right,
 } from './catalog.js'
-import {
-  checkRange,
-  checkedValue,
-  checkUnit,
-  checkWithin,
-  interpolate,
-  rangeSchema,
-  type Range,
-} from './range.js'
+import { checkRange, checkedValue, checkUnit, checkWithin, rangeSchema, type Range } from './range.js'
+import { interpolateRange } from '../interval.js'
 import type { Meters } from './meters.js'
 export { meters, type Meters } from './meters.js'
 export { unitSchema, type Unit, type Convertible } from './catalog.js'
@@ -43,11 +36,13 @@ type Node = Quantity | Operation
 declare const evaluated: unique symbol
 export type Measure<U extends Unit = Unit> =
   Quantity<U> | (Readonly<Operation> & { readonly [evaluated]: U })
+const binaryKinds = z.enum(['sum', 'difference', 'times', 'per'])
+export const measureKindSchema = z.enum(['quantity', ...binaryKinds.options, 'convert', 'remap'])
 export const measureSchema: z.ZodType<Node> = z.lazy(() =>
   z.discriminatedUnion('kind', [
     quantitySchema,
     z.strictObject({
-      kind: z.enum(['sum', 'difference', 'times', 'per']),
+      kind: binaryKinds,
       left: measureSchema,
       right: measureSchema,
     }),
@@ -108,7 +103,7 @@ function reduce(node: Node, path: SourcePath): Quantity {
     checkRange(node.to, [...path, 'to'])
     checkUnit(node.from.unit, input.unit, [...path, 'from', 'unit'])
     checkWithin(input.value, node.from, [...path, 'source'])
-    return quantity(node.to.unit, interpolate(input.value, node.from, node.to))
+    return quantity(node.to.unit, interpolateRange(input.value, node.from, node.to))
   }
   const left = reduce(node.left, [...path, 'left'])
   const rightPath = [...path, 'right']

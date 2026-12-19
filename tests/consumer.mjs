@@ -3,6 +3,7 @@ import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
+import { parse as parseYaml } from 'yaml'
 import { exerciseLanguageServer } from './language-protocol.mjs'
 
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -104,6 +105,18 @@ try {
     const cruise = per(distance(meters(100)), elapsed(duration('5s')))
     const calculated: Result<Quantity<'m/s'>> = measureResult(cruise)
     grid(meters(20))
+    import {bind, signal, inlet, cadence, atTick, remap, signals, compileSignals, type Signal, type Normalized} from 'everlight-engine/signals'
+    import {normalized, accelerationRange} from 'everlight-engine/units'
+    const physics = cadence('physics',frequency(60))
+    const level = signal(ref('Audio','amplitude'),normalized(),'audio')
+    const gravity = inlet(ref('Body','gravity'),accelerationRange(0,20),physics)
+    const gravityFrom = (x:Signal<Normalized>) => remap(atTick(physics,x),normalized(),accelerationRange(2,20))
+    const wired = signals('Link',game(entity('Audio',component('amplitude',.5)),entity('Body',component('gravity',0))),bind(gravity,gravityFrom(level)))
+    compileSignals(wired).game.create().advanceTo(1)
+    // @ts-expect-error The normalized signal still has the wrong unit even after clock alignment.
+    bind(gravity,atTick(physics,level))
+    // @ts-expect-error The audio clock is not the physics clock.
+    bind(gravity,remap(level,normalized(),accelerationRange(2,20)))
     // @ts-expect-error A distance cannot be added to a duration.
     sum(distance(meters(1)), elapsed(seconds(1)))
     const meter = entityResult('Dock',component('ticks',0))
@@ -205,6 +218,7 @@ try {
     import {streamingSchema} from 'everlight-engine/streaming'
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
+    import {signalsSchema} from 'everlight-engine/signals'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -215,7 +229,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -330,6 +344,13 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const signalsGuide = await readFile(join(root, 'node_modules', name, 'docs/signals.ko.md'), 'utf8')
+  for (const [i, block] of signalsGuide.split('```js\n').slice(1).entries()) {
+    const script = 'signals-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    const text = run(script)
+    if (i === 0) await writeFile(join(root,'gravity.signals.yaml'),text)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
@@ -376,6 +397,23 @@ try {
   assert.equal(zeroTime.error.code,'math.divideByZero')
   assert.deepEqual(zeroTime.error.path,['right'])
   assert.equal(zeroTime.locations[0].start.line,3)
+  const gravityPreview=inspect('gravity.signals.yaml','--at=1s')
+  assert.equal(gravityPreview.kind,'signals')
+  assert.equal(gravityPreview.state.values['Body.gravity'],11)
+  assert.equal(gravityPreview.links[0].output.unit,'m/s2')
+  assert.ok(inspect('gravity.signals.yaml','--verify','--at=1s').ok)
+  assert.ok(inspect('gravity.signals.yaml','--failures','--rule=Link#physics').rules[0].unhandled.some(item=>item.code==='signal.outOfRange'))
+  await writeFile(join(root,'gravity.game.json'), JSON.stringify(inspect('gravity.signals.yaml','--ir')))
+  assert.deepEqual(inspect('gravity.game.json','--at=1s').state,gravityPreview.state)
+  const rawLink=parseYaml(await readFile(join(root,'gravity.signals.yaml'),'utf8'))
+  rawLink.game.entities[0].components[0].initial=2
+  await writeFile(join(root,'unbounded.signals.json'), JSON.stringify(rawLink))
+  const rejectedLink=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','unbounded.signals.json','--at=1s','--trace'],{cwd:root,encoding:'utf8'})
+  assert.equal(rejectedLink.status,1,rejectedLink.stderr)
+  const badLevel = JSON.parse(rejectedLink.stdout)
+  assert.equal(badLevel.error.code,'signal.outOfRange')
+  assert.deepEqual(badLevel.locations[0].source,['bindings',0,'signal','source'])
+  assert.deepEqual(badLevel.diagnosticLocations[0][0].source,badLevel.locations[0].source)
   const harborReport = inspect('harbor.trials.json')
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])

@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 단위·시계·좌표를 검사하는 신호를 기존 ECS 규칙으로 컴파일
+
+- `e4019ee` 이후 헌법 3.8의 진폭 또는 긴장도 → 물리 틱 → 중력 가속도 크기 연결을 `src/engine/signals/{schema,transform,index}.ts`, `src/engine/{interval,diagnostics}.ts`, `composition/{dsl,algebra,index}.ts`, `units/{index,range}.ts`로 구현했다. 신호 1개당 16단계, 한 주기당 연결 32개, 최대 128개 주기이며 좌표 변환은 단일 축이다. 동일 주기 연결은 쓰기 전 값을 함께 읽는다. 선언과 별도 보관하는 `sourcePath`와 `diagnoseWith`로 실행 오류를 원본에 연결한다. `diagnose`는 배열의 콜백 인덱스를 받지 않도록 단항으로 유지했다.
+- `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, `package.json`, `tests/{composition-signals.test.ts,consumer.mjs}`, `docs/{signals.ko.md,signals.schema.json,algebra.ko.md}` 갱신. 별도 CLI·월드 작업은 보존했다. `artifacts/engine/signal-{red,initial,cadence,clock-red}.log`에 모듈 부재, 외부 파일 대신 공유 객체를 수정했던 테스트, YAML 별칭, 같은 시계 이름의 상충하는 주기 사례를 기록했다. `gravity.signals.yaml`과 `gravity-cli.json`의 60개 출력, `level-diagnostic.json`의 실행·원문 경로를 대조했다.
+- 초당 7개 입력에 대한 60 Hz 1,200틱 대조와 `node artifacts/engine/transfer-oracle.mjs`의 32개 연결·131,104회 계산 비교, 100회 저장 복원 통과. `schema`, `build:core`, `check`, `test:composition` 424건, `worlds:check` 11개, `npm test` 832건, `test:consumer` 통과. 마지막 단항 분리 뒤에는 분리본의 스키마 일치, 타입·CLI 타입, 9개 월드, 단위·신호·위치 26건을 확인했다. `artifacts/engine/signal-{corrected,oracle,consumer,full,unary}.log` 참조.
+- 다음은 `tests/composition-signal-authoring.test.ts`의 제작 파일 검사·자동 완성과 Studio 검사 결과를 연결하고 패키지 설치와 전체 테스트를 재검증하는 것이다. 이후 실제 음원 샘플과 낙하 운동을 연결한다.
+
 ## 2026-12-20 KST · 단위 있는 식, 명시적 변환과 제작 파일 진단
 
 - `50466c3` 이후 `src/engine/units/{catalog,index,meters,range}.ts`에 같은 단위의 덧셈·뺄셈, 단위별 곱셈·나눗셈, 변환·구간 매핑과 `measureResult`를 추가했다. `streaming/schema.ts`와 양의 거리 타입을 공유한다. `scripts/{core-package.mjs,schema.mjs,inspect-game.ts}`, `package.json`, `tests/{composition-units.test.ts,consumer.mjs}`, `docs/{units.ko.md,time-and-data.ko.md,measure.schema.json}` 갱신. 별도 CLI·월드 작업은 보존했다.
