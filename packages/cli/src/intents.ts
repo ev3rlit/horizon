@@ -12,7 +12,15 @@ import {
   sourceSchema,
 } from './core.js'
 import { passThrough, runFile, verification, readFile } from './contracts.js'
-import { document, documents, edit, encode, expectRevision, preview } from './documents.js'
+import {
+  document,
+  documents,
+  publishDocument,
+  edit,
+  encode,
+  expectRevision,
+  preview,
+} from './documents.js'
 import { decode, readDocument, source } from './input.js'
 import { serializeJSON } from './json.js'
 import { author, eventFields, scenarioSources } from './program.js'
@@ -161,7 +169,7 @@ export const scenarioEdits = (['plan', 'apply'] as const).map((verb) =>
         change,
         source: next,
       })
-      if (result.applied) await store.commit(args.file, base.revision, output)
+      await publishDocument(store, args.file, base.revision, output, result.applied)
       return result
     },
   }),

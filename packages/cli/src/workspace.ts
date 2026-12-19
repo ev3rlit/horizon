@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { serializeJSON } from './json.js'
 import { defineWorld, type World } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { document, documents, encode, expectRevision, preview } from './documents.js'
+import { document, documents, publishDocument, encode, expectRevision, preview } from './documents.js'
 import { decode, readAuxiliary, readDocument, source } from './input.js'
 import {
   changeWorkspace,
@@ -130,7 +130,7 @@ async function save(
         },
       }),
   })
-  if (result.applied) await store.commit(path, result.baseRevision, output)
+  await publishDocument(store, path, result.baseRevision, output, result.applied)
   return result
 }
 async function stage(call: Call, edit: WorkspaceEdit, kind?: 'viewport' | 'inspector') {

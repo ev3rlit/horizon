@@ -50,13 +50,25 @@ async function readFile(base: string, file: string, signal?: AbortSignal) {
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
 }
 
-/** Serialize cooperating CLI writers. Read again under the lock immediately before publication.
- * An uncooperative external writer does not participate in this protocol. */
-async function commit(
+async function entryAt(path: string) {
+  return lstat(path).catch((error) => {
+    if (hasCode(error, 'ENOENT')) return undefined
+    throw error
+  })
+}
+
+function busy(file: string): never {
+  return reject('revision.busy', ['context', 'expectedRevision'], '다른 쓰기가 진행 중입니다.', { file })
+}
+
+/** Both previews and commits verify the projected bytes and destination.
+ * A preview holds no lock. A writer always repeats the check under its own lock. */
+async function save(
   base: string,
   file: string,
   expected: string | null,
   next: string,
+  apply: boolean,
   signal?: AbortSignal,
 ) {
   checkCancelled(signal)
@@ -70,18 +82,9 @@ async function commit(
   if ((await realpath(dir)) !== dir)
     reject('file.link', ['arguments', 'file'], '링크를 통한 쓰기는 허용하지 않습니다.', { file })
   const lockPath = join(dir, '.' + basename(path) + '.everlight.lock')
-  const lock = await open(lockPath, 'wx', 0o600).catch((error) => {
-    if (hasCode(error, 'EEXIST'))
-      reject('revision.busy', ['context', 'expectedRevision'], '다른 쓰기가 진행 중입니다.', { file })
-    throw error
-  })
-  const temp = join(dir, '.everlight-' + randomUUID() + '.tmp')
-  let staged = false
-  try {
-    const stat = await lstat(path).catch((error) => {
-      if (hasCode(error, 'ENOENT')) return undefined
-      throw error
-    })
+
+  async function validateDestination() {
+    const stat = await entryAt(path)
     if (stat && !stat.isFile())
       reject('file.link', ['arguments', 'file'], '일반 파일만 변경할 수 있습니다.', { file })
     if (!!stat !== (expected !== null))
@@ -91,6 +94,34 @@ async function commit(
         '파일의 존재 여부가 변경되었습니다.',
         { file },
       )
+
+    return stat
+  }
+  async function validateRevision() {
+    if (expected !== null) {
+      const current = revision(await readFile(root, path, signal))
+      if (current !== expected)
+        reject('revision.conflict', ['context', 'expectedRevision'], '파일이 변경되었습니다.', {
+          file,
+          expected,
+          current,
+        })
+    }
+    checkCancelled(signal)
+  }
+  if (!apply) {
+    if (await entryAt(lockPath)) busy(file)
+    await validateDestination()
+    return validateRevision()
+  }
+  const lock = await open(lockPath, 'wx', 0o600).catch((error) => {
+    if (hasCode(error, 'EEXIST')) busy(file)
+    throw error
+  })
+  const temp = join(dir, '.everlight-' + randomUUID() + '.tmp')
+  let staged = false
+  try {
+    const stat = await validateDestination()
     const handle = await open(temp, 'wx', 0o600)
     staged = true
     try {
@@ -100,20 +131,19 @@ async function commit(
     } finally {
       await handle.close()
     }
+
+    await validateRevision()
     if (expected !== null) {
-      const current = revision(await readFile(root, path, signal))
-      if (current !== expected)
-        reject('revision.conflict', ['context', 'expectedRevision'], '파일이 변경되었습니다.', {
-          file,
-          expected,
-          current,
-        })
-      checkCancelled(signal)
       await rename(temp, path)
       staged = false
     } else {
-      checkCancelled(signal)
-      await link(temp, path)
+      await link(temp, path).catch((error) => {
+        if (hasCode(error, 'EEXIST'))
+          reject('revision.conflict', ['context', 'expectedRevision'], '저장 대상이 이미 존재합니다.', {
+            file,
+          })
+        throw error
+      })
     }
   } finally {
     if (staged) await unlink(temp).catch(() => {})
@@ -161,6 +191,22 @@ export function localEnvironment(
   options: Partial<Pick<Environment, 'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent'>> = {},
 ): Environment {
   const base = resolve(project)
+  const writer = (apply: boolean) => async (file: string, expected: string | null, next: string) => {
+    try {
+      await save(base, file, expected, next, apply, options.signal)
+    } catch (error) {
+      if (error instanceof EngineFault) throw error
+      checkCancelled(options.signal)
+      throw new EngineFault(
+        issue('file.write', {
+          phase: 'effect',
+          path: ['arguments', 'file'],
+          context: { file },
+          cause: asIssue(error, 'effect', 'file.io'),
+        }),
+      )
+    }
+  }
   return {
     project,
     permissions,
@@ -187,22 +233,8 @@ export function localEnvironment(
     readBinary: (file) => readBytes(base, file, 16 * 1024 * 1024, options.signal),
     documents: {
       revision,
-      async commit(file, expected, next) {
-        try {
-          await commit(base, file, expected, next, options.signal)
-        } catch (error) {
-          if (error instanceof EngineFault) throw error
-          checkCancelled(options.signal)
-          throw new EngineFault(
-            issue('file.write', {
-              phase: 'effect',
-              path: ['arguments', 'file'],
-              context: { file },
-              cause: asIssue(error, 'effect', 'file.io'),
-            }),
-          )
-        }
-      },
+      check: writer(false),
+      commit: writer(true),
     },
   }
 }

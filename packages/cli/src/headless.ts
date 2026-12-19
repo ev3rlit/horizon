@@ -14,7 +14,7 @@ import {
   type World,
 } from './core.js'
 import { runFile } from './contracts.js'
-import { document, documents, edit, encode, expectRevision } from './documents.js'
+import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
 import { decode, readDocument, source } from './input.js'
 import { elapsed, eventFields, observe, play } from './program.js'
 import { checkCancelled, identifier, reject, text, type Environment } from './protocol.js'
@@ -223,7 +223,7 @@ export function buildProject(resolve: WorldSource) {
         nextRevision,
         applied: !args.dryRun && nextRevision !== baseRevision,
       })
-      if (report.applied) await store.commit(file, baseRevision, output)
+      await publishDocument(store, file, baseRevision, output, report.applied)
       return report
     },
   })

@@ -40,6 +40,8 @@ export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' 
 /** Hosts implement a single-document compare-and-swap, never a blind overwrite. */
 export type Documents = {
   revision(content: string): string
+  /** Verify the same path, size and version constraints without creating files. */
+  check(file: string, expected: string | null, next: string): Promise<void>
   commit(file: string, expected: string | null, next: string): Promise<void>
 }
 export const streamedEvent = z.strictObject({

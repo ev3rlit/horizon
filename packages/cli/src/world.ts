@@ -18,7 +18,15 @@ import {
   type World,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { document, documents, edit, encode, expectRevision, preview } from './documents.js'
+import {
+  document,
+  documents,
+  publishDocument,
+  edit,
+  encode,
+  expectRevision,
+  preview,
+} from './documents.js'
 import { decode, readAuxiliary, readDocument, source } from './input.js'
 import { elapsed, observe, play } from './program.js'
 import { identifier, parse, reject, text } from './protocol.js'
@@ -150,7 +158,6 @@ async function stage({ env, command }: Call, spec: WorldEdit) {
   const reread = defineWorld(decode(output, target))
   if (serializeWorld(reread) !== serializeWorld(world))
     reject('world.roundTrip', ['world'], '저장 후 월드가 일치하지 않습니다.')
-  if (options.passThrough) return { ...spec, world: target, expectedRevision: base.revision }
   const store = documents(env)
   const result = report.parse({
     world: target,
@@ -160,7 +167,8 @@ async function stage({ env, command }: Call, spec: WorldEdit) {
     recompile,
     applied: apply && changes.length > 0,
   })
-  if (result.applied) await store.commit(target, base.revision, output)
+  await publishDocument(store, target, base.revision, output, result.applied)
+  if (options.passThrough) return { ...spec, world: target, expectedRevision: base.revision }
   return result
 }
 

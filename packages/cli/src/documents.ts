@@ -1,13 +1,23 @@
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
 import { decode, readText } from './input.js'
-import { reject, type Environment } from './protocol.js'
+import { reject, type Documents, type Environment } from './protocol.js'
 
 export function documents(env: Environment) {
   return (
     env.documents ??
     reject('storage.unavailable', ['context', 'project'], '버전 관리 저장소가 연결되지 않았습니다.')
   )
+}
+
+export function publishDocument(
+  store: Documents,
+  file: string,
+  expected: string | null,
+  next: string,
+  apply: boolean,
+) {
+  return apply ? store.commit(file, expected, next) : store.check(file, expected, next)
 }
 
 export function expectRevision(expected: string | undefined, current: string, required: boolean) {

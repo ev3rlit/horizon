@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G7 · 미리보기와 저장의 대상 검사 일치
+
+- `packages/cli/src/{protocol,documents,node,world,project,headless,sessions,intents,workspace}.ts`, `tests/preview.test.ts`. SDK에서 저장소를 제공할 때 `Documents.check(file, expected, next)`로 잠금·임시 파일 없이 버전, 새 파일의 존재 여부, 경로와 바이트 크기를 확인한다. 미리보기 결과는 예약이 아니다. 저장 때는 동일한 조건을 잠금 아래에서 다시 검사하며 신규 파일 생성 경합도 `revision.conflict`로 변환한다. 세션은 실제 직렬화한 문자열을 다시 읽어 복원한다.
+- `node --import tsx --test packages/cli/tests/preview.test.ts` 초기 3건 실패. 중복된 생성·빌드·작업 공간·세션, 프로젝트 밖 경로, 심볼릭 링크, 잠금, 부모 디렉터리 누락, 초과 크기, 준비 중 수정에 대한 원본과 디렉터리 보존을 검증했다. 오류 전체를 일부 필드만 있는 객체와 비교한 테스트도 코드·한도·기준 버전 검증으로 수정했다. A 전용 검사 `artifacts/cli/phase-g7.log` 94건 및 설치본 통과. 디스크 여유·OS 쓰기 권한의 최종 확인은 실제 쓰기 시점에 이뤄지며 C에 기록한 외부 작성자 경합 제한은 남는다.
+- 다음은 G8의 등록소 계약이다. 확장이 등록하는 인자와 전역 옵션이 서로 가리거나 등록 이후 권한 목록이 원본 참조를 통해 바뀌지 않도록 한다. 기존 명령의 도움말·완성·실행 일치와 SDK의 동적 등록 해제를 함께 확인한다.
+
 ## 2026-12-20 KST · G6 · 스냅샷 검증과 독립 세션 가져오기
 
 - `packages/cli/src/{declarations,sessions,journal}.ts`, `tests/{checkpoint.test.ts,session.test.ts,consumer.mjs}`. `export snapshot --session summit --pass-through | validate snapshot --stdin --pass-through | import session rescue --stdin`의 각 단계는 별도 CLI 호출이다. 복원은 코어 `restoreGame`으로 검사한다. 가져오기는 게임 스냅샷만 받아 새 세션과 새 관측 이력을 만든다. 원래 세션에 포함된 도메인 부가 선언·달력·이력은 엔진 스냅샷의 일부가 아니다. 생성과 가져오기에 `--dry-run`을 추가했다.

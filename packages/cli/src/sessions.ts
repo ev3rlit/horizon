@@ -25,7 +25,7 @@ import {
 } from './checkpoints.js'
 import { readFile, runFile, state } from './contracts.js'
 import { receipt } from './domains.js'
-import { documents, expectRevision } from './documents.js'
+import { documents, publishDocument, expectRevision } from './documents.js'
 import { readDocument, source } from './input.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
@@ -101,9 +101,10 @@ async function publish(env: Environment, candidate: Candidate) {
   )
   const storage = documents(env)
   const content = serializeJSON(doc) + '\n'
-  const result = attached(doc, (restored) =>
+  const reopened = validateHistory(sessionDocument.parse(JSON.parse(content)))
+  const result = attached(reopened, (restored) =>
     publication.parse({
-      ...status(restored, doc, storage.revision(content)),
+      ...status(restored, reopened, storage.revision(content)),
       baseRevision,
       applied: !dryRun,
       ...(edit && { edit }),
@@ -111,7 +112,7 @@ async function publish(env: Environment, candidate: Candidate) {
     }),
   )
   checkCancelled(env.signal)
-  if (!dryRun) await storage.commit(sessionFile(id), baseRevision, content)
+  await publishDocument(storage, sessionFile(id), baseRevision, content, !dryRun)
   return result
 }
 type Transform = (

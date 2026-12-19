@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { serializeWorld, worldSchema, type World } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { document, documents, edit, encode, expectRevision } from './documents.js'
+import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
 import { decode, readDocument, source } from './input.js'
 import { runWorld, buildProject } from './headless.js'
 import { testWorld } from './world-test.js'
@@ -61,7 +61,7 @@ async function save(
     nextRevision: store.revision(output),
     applied: !dryRun,
   })
-  if (result.applied) await store.commit(file, baseRevision, output)
+  await publishDocument(store, file, baseRevision, output, result.applied)
   return result
 }
 export const project: Resource = {
