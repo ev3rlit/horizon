@@ -71,7 +71,38 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     resource: { kind: 'source' },
     arguments: { file: name },
   }))
-  const commands = [request, earlier, invalid, denied, wrong, resources, ...language]
+  const story = 'node_modules/everlight-engine/works/orchard.scenario.yaml'
+  const selection = 'node_modules/everlight-engine/works/orchard.plugins.yaml'
+  for (const key of [story, selection]) files.push([key, await get(join(dir, key))])
+  const selected = [
+    {
+      ...request,
+      requestId: 'orchard',
+      resource: { kind: 'entity', id: 'Pear' },
+      arguments: { file: story, plugins: selection, at: '3s' },
+    },
+    {
+      ...request,
+      requestId: 'unselected',
+      resource: { kind: 'entity', id: 'Pear' },
+      arguments: { file: story, at: '3s' },
+    },
+    {
+      ...request,
+      requestId: 'selected',
+      verb: 'validate',
+      resource: { kind: 'source' },
+      arguments: { file: story, plugins: selection },
+    },
+    {
+      ...request,
+      requestId: 'lock',
+      verb: 'resolve',
+      resource: { kind: 'plugins' },
+      arguments: { file: selection },
+    },
+  ]
+  const commands = [request, earlier, invalid, denied, wrong, resources, ...language, ...selected]
   const expected = [
     scout,
     cli(['inspect', 'entity', 'Scout', ...params.slice(0, -1), '5s', '--request-id', 'early']),
@@ -83,6 +114,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       cli(
         ['--request', '-', '--read-only'],
         command.verb === 'validate' ? 1 : 0,
+        JSON.stringify(command),
+      ),
+    ),
+    ...selected.map((command) =>
+      cli(
+        ['--request', '-', '--read-only'],
+        command.requestId === 'unselected' ? 1 : 0,
         JSON.stringify(command),
       ),
     ),
@@ -157,6 +195,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(actual[6].value[0].end, raw.length)
     assert.equal(actual[7].value.valid, false)
     assert.deepEqual(actual[7].value.diagnostics, actual[8].locations)
+    assert.deepEqual(actual[9].value.status.values, { trees: 6, seedlings: 4, fruit: 6 })
+    assert.equal(actual[10].locations[0].file, story)
+    assert.deepEqual(actual[11].value.plugins, actual[12].value)
     return {
       version: browser.version(),
       responses: actual.length,

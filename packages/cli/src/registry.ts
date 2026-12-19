@@ -70,6 +70,7 @@ export type IdentifierQuery = {
   file?: string
   world?: string
   data?: string
+  plugins?: string
   session?: string
 }
 export type Resource = {

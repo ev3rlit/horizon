@@ -16,7 +16,7 @@ import {
   worldSchema,
   type World,
 } from './core.js'
-import { passThrough, readFile, runFile } from './contracts.js'
+import { graph, passThrough, readFile, runFile } from './contracts.js'
 import {
   document,
   documents,
@@ -374,7 +374,7 @@ const world: Resource = {
       verb: 'explain',
       summary: 'Inspect geometry and simulation dependencies',
       args: z.strictObject(source),
-      result: z.strictObject({ geometry: z.json(), simulation: z.json().optional() }),
+      result: z.strictObject({ geometry: z.json(), simulation: graph.optional() }),
       async run({ env }, args) {
         const world = (await readSource(env, args)).interpret(defineWorld)
         return {

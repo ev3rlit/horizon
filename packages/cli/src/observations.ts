@@ -7,7 +7,7 @@ import {
   type Observation,
   type Simulation,
 } from './core.js'
-import { runFile } from './contracts.js'
+import { folded, runFile } from './contracts.js'
 import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
 import { entity } from './entities.js'
 import { readDocument } from './input.js'
@@ -19,6 +19,7 @@ import { operation, type Resource } from './registry.js'
 const path = z.array(z.union([z.string(), z.number()]))
 const metadata = z.strictObject({
   entity: entityId,
+  folded,
   reads: z.array(z.string()),
   operations: z.array(
     z.strictObject({ id: z.string(), version: z.int(), path, parameters: z.array(z.string()) }),

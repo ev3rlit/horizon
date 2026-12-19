@@ -14,14 +14,23 @@ import {
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { readSource, source } from './input.js'
-import { author, elapsed, entityId, eventFields, play, prepare, program, simulate } from './program.js'
+import {
+  author,
+  elapsed,
+  entityId,
+  eventFields,
+  gameInput,
+  play,
+  prepare,
+  program,
+  simulate,
+} from './program.js'
 import { LocatedFailure, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-import { readFile, runFile, state, passThrough, verification } from './contracts.js'
+import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { composeGameOperation } from './recipes.js'
 import { intent, scenarioEdits } from './intents.js'
-const graph = z.record(z.string(), z.array(z.json()))
 const execution = z.strictObject({
   kind: z.enum(['game', 'scenario']),
   seed: z.uint32(),
@@ -33,12 +42,12 @@ const execution = z.strictObject({
 })
 
 function executable(kind: 'game' | 'scenario'): Resource {
-  const inputs = kind === 'scenario' ? author : source
+  const inputs = kind === 'scenario' ? author : gameInput
   const playback =
     kind === 'scenario'
       ? { ...author, at: play.at, trace: play.trace }
       : {
-          ...source,
+          ...gameInput,
           at: play.at,
           trace: play.trace,
           seed: play.seed,
@@ -127,8 +136,8 @@ function executable(kind: 'game' | 'scenario'): Resource {
 
 const system: Resource = {
   kind: 'system',
-  async identifiers({ env, file, data }) {
-    return file ? (await program(env, { file, data })).plan.ir.systems.map((s) => s.id) : []
+  async identifiers({ env, file, data, plugins }) {
+    return file ? (await program(env, { file, data, plugins })).plan.ir.systems.map((s) => s.id) : []
   },
   aliases: ['systems'],
   identifier: entityId,
@@ -170,9 +179,9 @@ const system: Resource = {
 
 const component: Resource = {
   kind: 'component',
-  async identifiers({ env, file, data }) {
+  async identifiers({ env, file, data, plugins }) {
     if (!file) return []
-    const { plan } = await program(env, { file, data })
+    const { plan } = await program(env, { file, data, plugins })
     return plan.ir.entities.flatMap((entity) => entity.components.map((c) => entity.id + '.' + c.id))
   },
   aliases: ['components'],
@@ -233,10 +242,13 @@ const replay: Resource = {
         seed: play.seed,
         clock: play.clock,
         against: text.optional(),
+        againstPlugins: text.describe('Separate package selection for the comparison file').optional(),
         step: text.optional(),
       }),
       result: verification,
       async run({ env }, args) {
+        if (args.againstPlugins && !args.against)
+          reject('input.conflict', ['arguments', 'againstPlugins'], '비교할 선언을 함께 지정하세요.')
         const left = await program(env, args)
         const spec = {
           through: left.at,
@@ -254,6 +266,7 @@ const replay: Resource = {
                 await program(env, {
                   ...args,
                   file: args.against,
+                  plugins: args.againstPlugins,
                   stdin: false,
                   inputFormat: undefined,
                 }),

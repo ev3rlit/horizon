@@ -61,21 +61,22 @@ async function suggest({ env, registry }: Call, words: string[]) {
     const file = supplied.get('file'),
       world = supplied.get('world'),
       session = supplied.get('session'),
+      plugins = supplied.get('plugins'),
       data = supplied.get('data')
     if (
       supplied.has('stdin') ||
-      [file, world, data].includes('-') ||
-      (session && (file || data || world))
+      [file, world, data, plugins].includes('-') ||
+      (session && (file || data || world || plugins))
     )
       return []
     if (
-      (file || world || data || session || target.kind === 'session') &&
+      (file || world || data || plugins || session || target.kind === 'session') &&
       !env.permissions.includes('filesystem')
     )
       return []
     const project = supplied.get('project') ?? supplied.get('context')
     if (project && env.project !== project) return []
-    const query: IdentifierQuery = { registry, env, file, world, data, session }
+    const query: IdentifierQuery = { registry, env, file, world, data, plugins, session }
     try {
       return filter(await target.identifiers(query))
     } catch {

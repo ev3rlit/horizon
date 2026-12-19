@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { compileDomain, domainSchema, seconds, sweepSphere, type Receipt } from './core.js'
-import { passThrough, readFile, runFile, state } from './contracts.js'
+import { graph, passThrough, readFile, runFile, state } from './contracts.js'
 import { auxiliarySource, readSource, source } from './input.js'
 import {
   elapsed,
@@ -46,7 +46,7 @@ const execution = z.strictObject({
   ...eventFields,
 })
 const schedule = text.describe('Ordered JSON or YAML records with at and command')
-const options = z.strictObject(play).omit({ data: true })
+const options = z.strictObject(play).omit({ data: true, plugins: true })
 
 async function runDomain(env: Environment, args: Playback & { actions?: string }, id?: string) {
   const data = await program(env, args, 'domain')
@@ -150,9 +150,7 @@ const domain: Resource = {
       verb: 'explain',
       summary: 'Inspect runtime links, commands and the game graph',
       args: z.strictObject(source),
-      result: domainSchema
-        .omit({ game: true })
-        .extend({ graph: z.record(z.string(), z.array(z.json())) }),
+      result: domainSchema.omit({ game: true }).extend({ graph }),
       async run({ env }, args) {
         const plan = (await readSource(env, args)).interpret(compileDomain)
         const { game: _, ...spec } = plan.ir

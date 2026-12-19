@@ -35,7 +35,7 @@ const info = z.strictObject({
 const navigation = text.describe(
   'Navigation declaration with a map, origin and destination (- for stdin)',
 )
-const query = z.strictObject({ ...play, navigation }).omit({ trace: true, data: true })
+const query = z.strictObject({ ...play, navigation }).omit({ trace: true, data: true, plugins: true })
 const explain = z.strictObject({ ...source, navigation })
 
 function report(id: string, plan: ReturnType<typeof compileNavigation>, run?: Simulation) {

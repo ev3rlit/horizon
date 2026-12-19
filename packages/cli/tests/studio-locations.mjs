@@ -75,28 +75,30 @@ export async function sourceParity({ page, button }, dir, boreal) {
   await button('선언 검사').click()
   const panel = page.getByRole('dialog', { name: '선언 검사' })
   const editor = panel.getByRole('textbox', { name: '선언 원문' })
-  const field = panel.locator('input[type=file]')
+  const field = panel.getByLabel('검사할 선언 파일', { exact: true })
+  const selection = panel.getByLabel('플러그인 선택 파일', { exact: true })
   const rows = panel.locator('[data-diagnostic]')
   await panel.getByRole('spinbutton', { name: '검사 시각 (초)' }).fill('1')
   const checked = []
   const normalized = (text) => text.replace(/\r\n/g, '\n')
-  for (const [name, text, args, count] of cases) {
+  async function open(control, name, text) {
     const path = join(dir, name)
     await writeFile(path, text)
-    const result = cli([...args, '--project', dir, '-f', name], 1)
-    assert.equal(result.locations?.length, count, name)
-    await field.setInputFiles(path)
+    await control.setInputFiles(path)
     await page.waitForFunction(
       (value) => document.querySelector('dialog textarea')?.value === value,
       normalized(text),
     )
+  }
+  async function compare(result, text, linked = false) {
     await button('검사 실행').click()
     await rows.first().waitFor()
-    assert.equal(await rows.count(), count)
+    assert.equal(await rows.count(), result.locations.length)
     for (const [i, { code, start, end, match, file }] of result.locations.entries()) {
       const row = rows.nth(i)
       const label = await row.innerText()
       assert.ok(label.includes(code), label)
+      if (linked) assert.ok(label.includes(file), label)
       assert.ok(label.includes(start.line + '행 ' + start.column + '열'), label)
       await row.click()
       const actual = await editor.evaluate((e) => ({
@@ -111,9 +113,64 @@ export async function sourceParity({ page, button }, dir, boreal) {
       })
       checked.push({ file, code, match, line: start.line, column: start.column, selection: actual.text })
     }
-    assert.equal(await readFile(path, 'utf8'), text)
+  }
+  for (const [name, text, args, count] of cases) {
+    await open(field, name, text)
+    const result = cli([...args, '--project', dir, '-f', name], 1)
+    assert.equal(result.locations?.length, count, name)
+    await compare(result, text)
+    assert.equal(await readFile(join(dir, name), 'utf8'), text)
   }
   await page.screenshot({ path: join(dir, 'selected.png') })
+  const file = 'orchard.scenario.yaml',
+    plugins = 'orchard.plugins.yaml'
+  const main = await readFile(join(root, 'works', file), 'utf8')
+  const pins = await readFile(join(root, 'works', plugins), 'utf8')
+  const args = ['preview', 'source', '--project', dir, '-f', file, '--at', '3s']
+  const selected = [...args, '--plugins', plugins]
+  await open(field, file, main)
+  await open(selection, plugins, pins)
+  await panel.getByRole('spinbutton', { name: '검사 시각 (초)' }).fill('3')
+  const { value } = cli(selected)
+  await button('검사 실행').click()
+  const packages = panel.locator('[data-plugin]')
+  await packages.first().waitFor()
+  assert.deepEqual(
+    await packages.allTextContents(),
+    value.plugins.packages.map((p) => p.id + '@' + p.version),
+  )
+  for (const [label, key] of [
+    ['엔티티', 'entities'],
+    ['규칙', 'rules'],
+    ['출력', 'outputs'],
+    ['복구한 오류', 'recovered'],
+  ]) {
+    const next = await panel
+      .getByText(label, { exact: true })
+      .evaluate((el) => el.nextElementSibling.textContent)
+    assert.equal(next, String(value[key]))
+  }
+  assert.equal(value.outputs, 2)
+  await page.screenshot({ path: join(dir, 'orchard.png') })
+  const unavailable = pins.replace('orchard, version: 1', 'orchard, version: 2')
+  await open(selection, plugins, unavailable)
+  await button('게임 원문').click()
+  const badSelection = cli(selected, 1)
+  assert.equal(badSelection.error.code, 'plugin.version')
+  await compare(badSelection, unavailable, true)
+  const over = main.replace('trees: 2', 'trees: 20')
+  await open(field, file, over)
+  await open(selection, plugins, pins)
+  const badSource = cli(selected, 1)
+  assert.equal(badSource.error.cause.code, 'grove.capacity')
+  await compare(badSource, over, true)
+  await page.screenshot({ path: join(dir, 'orchard-error.png') })
+  await open(field, file, main)
+  await button('플러그인 연결 해제').click()
+  await compare(cli(args, 1), main)
+  assert.equal(await packages.count(), 0)
+  assert.equal(await readFile(join(dir, file), 'utf8'), main)
+  assert.equal(await readFile(join(dir, plugins), 'utf8'), pins)
   await button('검사 닫기').click()
   return checked
 }

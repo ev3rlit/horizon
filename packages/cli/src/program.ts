@@ -25,11 +25,13 @@ import {
   type SimulationOptions,
 } from './core.js'
 import { readSource, auxiliarySource, source, located, type Diagnose } from './input.js'
+import { linkedPlugins, pluginFile } from './packages.js'
 import { locationSchema } from './locations.js'
 import { ObservedFailure, reject, text, type Environment } from './protocol.js'
 
+export const gameInput = { ...source, plugins: pluginFile }
 export const author = {
-  ...source,
+  ...gameInput,
   data: text.describe('Catalog bundle for a scenario').optional(),
 }
 export const play = {
@@ -61,9 +63,12 @@ export function elapsed(value: string, clock?: Clock, path: SourcePath = ['argum
   }
 }
 
-export async function scenarioSources(env: Environment, file?: string) {
-  const data = file ? (await auxiliarySource(env, file, 'data')).interpret(openCatalogs) : undefined
-  return { data, features: data ? featuresFor(data) : gameFeatures }
+export async function scenarioSources(env: Environment, args: Pick<Playback, 'data' | 'plugins'>) {
+  const data = args.data
+    ? (await auxiliarySource(env, args.data, 'data')).interpret(openCatalogs)
+    : undefined
+  const linked = args.plugins ? await linkedPlugins(env, args.plugins) : undefined
+  return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
 }
 export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
   const main = await readSource(env, args)
@@ -72,11 +77,17 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
   const isDomain = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain'
   if (kind && kind !== (isScenario ? 'scenario' : isDomain ? 'domain' : 'game'))
     reject('input.kind', ['kind'], '명령에 맞는 선언을 지정하세요.', { expected: kind })
+  if (args.plugins && !(doc && typeof doc === 'object' && 'compose' in doc))
+    reject(
+      'input.conflict',
+      ['arguments', 'plugins'],
+      '플러그인 선택에는 compose가 있는 선언이 필요합니다.',
+    )
   if (isScenario) {
     for (const key of ['clock', 'replay', 'seed'] as const)
       if (args[key] !== undefined)
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
-    const sources = await scenarioSources(env, args.data)
+    const sources = await scenarioSources(env, args)
     const { ir, plan, clock } = main.interpret((value) =>
       compileScenario(value, { ...sources, traceSource: main.trace }),
     )
@@ -118,10 +129,11 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
       at,
     }
   }
+  const { features } = await scenarioSources(env, args)
   const plan = main.interpret((value) =>
     compileGame(
       value && typeof value === 'object' && 'compose' in value
-        ? expandGame(gameFeatures, value, main.trace)
+        ? expandGame(features, value, main.trace)
         : value,
     ),
   )

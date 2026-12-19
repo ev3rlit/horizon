@@ -2,15 +2,17 @@ import { z } from 'zod'
 import {
   declarationSource,
   languageTools,
+  pluginLockSchema,
   reviewer,
   type ReviewFailure,
   type Suggestion,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { readDeclarationText } from './input.js'
+import { auxiliaryText, readDeclarationText } from './input.js'
+import { installed } from './packages.js'
 import { locationSchema } from './locations.js'
-import { author, elapsed, scenarioSources } from './program.js'
-import { checkCancelled, LocatedFailure, text, unwrap } from './protocol.js'
+import { author, elapsed, scenarioSources, type Playback } from './program.js'
+import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { saveInfo } from './saves.js'
 
@@ -29,11 +31,29 @@ const linked = z.strictObject({
   entities: z.int().nonnegative(),
   rules: z.int().nonnegative(),
   save: saveInfo.optional(),
+  plugins: pluginLockSchema.optional(),
 })
 function result<T extends { ok: true }>(value: T | ReviewFailure) {
   if (!value.ok) throw new LocatedFailure(value.error, value.locations)
   const { ok: _, ...report } = value
   return report
+}
+
+async function language(env: Environment, args: Playback) {
+  return languageTools({ ...(await scenarioSources(env, args)), registry: installed(env) })
+}
+
+async function review(env: Environment, args: Playback) {
+  const input = await readDeclarationText(env, args)
+  const plugins = args.plugins ? await auxiliaryText(env, args.plugins, 'plugins') : undefined
+  // The reviewer links the original two texts so each diagnostic retains
+  // the correct document. Never share a linked library across invocations.
+  const tools = reviewer({
+    ...(await scenarioSources(env, { data: args.data })),
+    registry: installed(env),
+  })
+  checkCancelled(env.signal)
+  return { tools, input: { ...input, plugins } }
 }
 
 /** Supply unparsed text, preserving BOMs, duplicate keys, CRLF, and the exact
@@ -58,7 +78,7 @@ export const sourceReview: Resource = {
       result: z.array(suggestion),
       async run({ env }, args) {
         const input = await readDeclarationText(env, args, { editing: true })
-        const tools = languageTools(await scenarioSources(env, args.data))
+        const tools = await language(env, args)
         checkCancelled(env.signal)
         return unwrap(tools.complete(input, args.offset ?? input.text.length))
       },
@@ -71,7 +91,7 @@ export const sourceReview: Resource = {
       result: z.strictObject({ valid: z.boolean(), diagnostics: z.array(locationSchema) }),
       async run({ env }, args) {
         const input = await readDeclarationText(env, args, { editing: true })
-        const tools = languageTools(await scenarioSources(env, args.data))
+        const tools = await language(env, args)
         checkCancelled(env.signal)
         const diagnostics = tools.diagnostics(input)
         return { valid: diagnostics.length === 0, diagnostics }
@@ -84,12 +104,11 @@ export const sourceReview: Resource = {
       args: z.strictObject({ ...author, passThrough }),
       result: z.union([linked.extend({ valid: z.literal(true) }), z.record(z.string(), z.json())]),
       async run({ env }, args) {
-        const input = await readDeclarationText(env, args)
-        const tools = reviewer(await scenarioSources(env, args.data))
-        checkCancelled(env.signal)
-        const doc = declarationSource(input.text, input.format, input.name)
-        const report = result(tools.validate(doc))
-        return args.passThrough ? unwrap(doc.read()) : { valid: true, ...report }
+        const { tools, input } = await review(env, args)
+        const report = result(tools.validate(input))
+        return args.passThrough
+          ? unwrap(declarationSource(input.text, input.format, input.name).read())
+          : { valid: true, ...report }
       },
     }),
     operation({
@@ -108,9 +127,7 @@ export const sourceReview: Resource = {
       }),
       async run({ env }, args) {
         const through = args.at === undefined ? undefined : elapsed(args.at)
-        const input = await readDeclarationText(env, args)
-        const tools = reviewer(await scenarioSources(env, args.data))
-        checkCancelled(env.signal)
+        const { tools, input } = await review(env, args)
         return result(tools.preview({ ...input, through }))
       },
     }),

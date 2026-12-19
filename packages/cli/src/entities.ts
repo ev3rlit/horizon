@@ -12,11 +12,11 @@ export const entity: Resource = {
   kind: 'entity',
   aliases: ['entities', 'ent'],
   identifier: entityId,
-  async identifiers({ env, file, session, data }) {
+  async identifiers({ env, file, session, data, plugins }) {
     const game = session
       ? (await readSession(env, session)).value.checkpoint.game
       : file
-        ? (await program(env, { file, data })).plan.ir
+        ? (await program(env, { file, data, plugins })).plan.ir
         : undefined
     return game?.entities.map((item) => item.id) ?? []
   },

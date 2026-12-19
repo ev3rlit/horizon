@@ -26,6 +26,7 @@ export function testWorld(resolve: WorldSource) {
       at: play.at,
       against: text.describe('Intent with the expected scenario and goals').optional(),
       data: author.data,
+      plugins: author.plugins,
     }),
     result: report,
     async run({ env }, args) {
@@ -36,6 +37,7 @@ export function testWorld(resolve: WorldSource) {
         reject('world.simulation', ['simulation'], '검사할 활성 게임이 없습니다.')
       const actual = { seed: world.seed, inputs: score.inputs }
       if (!args.against) {
+        if (args.plugins) reject('input.conflict', ['arguments', 'plugins'], '비교할 의도를 지정하세요.')
         if (args.data) reject('input.conflict', ['arguments', 'data'], '비교할 의도를 지정하세요.')
         const through = worldTime(world, args.at)
         const recording = { ...actual, through }
@@ -51,7 +53,7 @@ export function testWorld(resolve: WorldSource) {
       }
       if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
       const intent = (await auxiliarySource(env, args.against, 'against')).interpret(intentSchema.parse)
-      const sources = await scenarioSources(env, args.data)
+      const sources = await scenarioSources(env, args)
       const reference = tested(unwrap(evaluateIntent(intent, sources)))
       const expected = compileScenario(intent.source, sources)
       const samples = intent.goals.map((goal) => expected.elapsedAt(goal.at))

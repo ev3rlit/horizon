@@ -55,6 +55,25 @@ everlight verify plugins -f works/orchard.plugins.yaml --against orchard.lock.js
 
 `resolve`가 출력하는 잠금 파일에는 의존 항목이 먼저 나오고 같은 항목은 한 번만 들어간다. 위 과수원 예제의 순서는 `simulation.forest`, `gameplay.harvest`, `genre.orchard`다. `verify`는 저장한 순서와 버전을 비교한다. 같은 버전의 구현이 바뀌었는지는 확인할 수 없다. 재현에 필요한 규칙과 입력은 컴파일된 시나리오로 보관한다.
 
+### 선택 파일로 게임과 시나리오 실행하기
+
+```sh
+forest=works/grove.plugins.yaml
+orchard=works/orchard.plugins.yaml
+story=works/orchard.scenario.yaml
+everlight inspect entity Pear -f works/grove.compose.yaml --plugins "$forest" --at 3s --json
+everlight preview source -f "$story" --plugins "$orchard" --at 3s --json
+everlight inspect entity Pear -f "$story" --plugins "$orchard" --at 3s --json
+everlight compile scenario -f "$story" --plugins "$orchard" --pass-through > orchard.ir.json
+everlight verify replay -f "$story" --plugins "$orchard" --against orchard.ir.json --at 3s
+everlight replay scenario -f orchard.ir.json --at 3s --trace --json
+printf 'version: 1\\ncompose:\\n  - use: ha' | everlight complete source --stdin --plugins "$orchard" --json
+```
+
+3초에 성목 6그루, 묘목 4그루가 있다. 숲의 열매는 8개다. 과수원은 1.5초와 2.5초에 하나씩 따서 6개가 남는다. `--plugins`는 현재 요청의 `compose`에 사용할 기능 목록을 선택한다. 다른 명령이나 세션에 선택 설정이 남지 않는다. 파일 경로를 명시하고, 선택 파일 자체를 표준 입력으로 검증할 때는 `validate plugins --stdin`을 사용한다.
+
+시나리오 편집과 의도 검사에 같은 파일을 지정할 수 있다. 별도의 합성 선언과 재생을 대조할 때는 `verify replay`에 비교 대상의 `--against-plugins`를 추가한다. 컴파일된 시나리오와 저장한 세션은 원본 선택 파일 없이 재생할 수 있다.
+
 ## 선언 종류를 모를 때
 
 ```sh

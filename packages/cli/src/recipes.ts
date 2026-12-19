@@ -62,7 +62,7 @@ export async function template(env: Environment, file?: string) {
 async function fragment(env: Environment, path: string, data?: string) {
   const value = await readDocument(env, { file: path })
   if (value && typeof value === 'object' && 'kind' in value && value.kind === 'scenario')
-    return compileScenario(value, await scenarioSources(env, data)).ir
+    return compileScenario(value, await scenarioSources(env, { data })).ir
   if (data)
     reject(
       'input.conflict',

@@ -95,7 +95,7 @@ export const intent: Resource = {
       async run({ env }, args) {
         const spec = await readDocument(env, args)
         return tested(
-          unwrap(evaluateIntent(spec, await scenarioSources(env, args.data), { frames: args.frames })),
+          unwrap(evaluateIntent(spec, await scenarioSources(env, args), { frames: args.frames })),
         )
       },
     }),
@@ -114,7 +114,7 @@ export const intent: Resource = {
       async run({ env }, args) {
         const spec = await readDocument(env, args)
         const result = unwrap(
-          solveIntent(spec, await scenarioSources(env, args.data), {
+          solveIntent(spec, await scenarioSources(env, args), {
             candidates: args.candidates,
             frames: args.frames,
           }),
@@ -145,6 +145,7 @@ export const scenarioEdits = (['plan', 'apply'] as const).map((verb) =>
       file: text,
       change: text.describe('Scenario edit or - for stdin'),
       data: author.data,
+      plugins: author.plugins,
       ...(verb === 'apply' && { dryRun: z.boolean().optional() }),
     }),
     result: editReport,
@@ -154,7 +155,7 @@ export const scenarioEdits = (['plan', 'apply'] as const).map((verb) =>
       expectRevision(command.context.expectedRevision, base.revision, apply)
       const change = editSchema.parse(await readDocument(env, { file: args.change }))
       const next = unwrap(editScenario(base.value, change))
-      const sources = await scenarioSources(env, args.data)
+      const sources = await scenarioSources(env, args)
       const compiled = compileScenario(next, sources)
       const output = encode(args.file, next)
       const reloaded = compileScenario(decode(output, args.file), sources)

@@ -11,6 +11,23 @@ export const state = z.strictObject({
   boosts: z.array(z.json()),
 })
 
+// Older installed engine archives omit the compiler counts. Preserve their
+// absence instead of inventing totals or dropping the new graph field.
+export const folded = z
+  .strictObject({ expressions: z.int().nonnegative(), predicates: z.int().nonnegative() })
+  .optional()
+const entries = z.array(z.json())
+export const graph = z.strictObject({
+  folded,
+  archetypes: entries,
+  operations: entries,
+  columns: entries,
+  relations: entries,
+  order: z.array(z.string()),
+  nodes: entries,
+  rules: entries,
+})
+
 export const verification = z.strictObject({
   frames: z.int(),
   outputs: z.int(),

@@ -22,7 +22,7 @@ export const behaviorDecision = z.strictObject({
 const linked = z.strictObject({ reads: z.array(z.string()), commands: z.array(entityId) })
 const domain = text.describe('Domain with state and commands available to this behavior')
 const input = z.strictObject({ ...source, domain, passThrough })
-const simulation = z.strictObject({ ...play, domain }).omit({ data: true })
+const simulation = z.strictObject({ ...play, domain }).omit({ data: true, plugins: true })
 
 /** The engine owns matching, retries and effects. A detached simulation takes
  * exactly one decision after the replay has reached the requested instant. */

@@ -143,14 +143,20 @@ export async function readSource(env: Environment, args: Source) {
 export async function readDocument(env: Environment, args: Source) {
   return (await readSource(env, args)).value
 }
-export async function auxiliarySource(env: Environment, file: string, key: string) {
+async function auxiliaryContent(env: Environment, file: string, key: string) {
   if (file === '-') reject('input.conflict', ['arguments', key], '보조 입력에는 파일 경로를 사용하세요.')
   try {
-    return documentSource(await readText(env, file), file, undefined, key)
+    return await readText(env, file)
   } catch (error) {
     if (!(error instanceof EngineFault) || error instanceof LocatedFailure) throw error
     throw new EngineFault({ ...error.data, path: ['arguments', key] })
   }
+}
+export async function auxiliarySource(env: Environment, file: string, key: string) {
+  return documentSource(await auxiliaryContent(env, file, key), file, undefined, key)
+}
+export async function auxiliaryText(env: Environment, file: string, key: string) {
+  return declarationText(await auxiliaryContent(env, file, key), file, undefined, key, true)
 }
 /** Composition can bind one of several named operands to stdin. Check
  * them all before reading the first, even if a host allows repeated reads. */

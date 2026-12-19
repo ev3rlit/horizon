@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H23 · 요청별 플러그인과 Studio 두 원문 비교
+
+- `packages/cli/src/{program,packages,review,input,declarations,intents,world-test,entities,completion,contracts,…}.ts`, 명령 가이드와 `tests/{plugin-play.test.ts,browser-sdk.mjs,studio-locations.mjs}`. `--plugins`로 선택한 기능은 한 요청의 게임·시나리오·의도·세션 생성·편집 도구에만 적용한다. 비교 원본에는 `--against-plugins`를 따로 지정한다. `15efcd2`의 리뷰어에 선택 원문과 본문을 전달한다. IR과 저장 세션은 두 원문 없이도 재생된다.
+- 초기 실패 5건 이후 병렬 코어 `62bd943`에서 `graph.folded`가 추가돼 결과 검사 2건이 실패했다. 그래프와 관찰 계약에 실제 계산 횟수를 보존하고 이전 설치본에서 없는 값은 생략했다. 목표 선택의 테스트에서 소스 조합의 유니온 타입도 바로잡았다. A의 타입 검사와 전체 171건 통과. 숲·과수원 3초 열매 8·6, 목표 10을 위한 초기 나무 3그루와 편집 전후를 확인했다. 시작 시 검사기 3개를 재실행해 모두 `graph.folded`만 추가되고 상태·출력은 같았다.
+- `npm --prefix packages/cli run test:browser`에서 설치본 가이드 25블록과 오프라인 Chrome 159 Worker 13건이 통과했다. `node --import tsx packages/cli/tests/studio-parity.mjs`에서 실제 Studio WebGL 2 SW와 7,950바이트 동일, 양쪽 원문과 연결 해제를 포함해 선택 영역 18곳이 일치했다. `artifacts/cli/{phase-h23-before.log,phase-h23-graph-before.log,phase-h23.log,phase-h23-baseline/comparison.json,studio-nTUmbw/report.json,consumer.json}`.
+- 선택은 등록된 코드에 한정된다. 다음은 개별 기능과 생성·합성 경로에서의 선택이다. 파일 읽기가 필요한 경우에만 호스트 권한을 요구하고, 구성한 프로젝트를 선택 파일 없이 다시 열어야 한다.
+
 ## 2026-12-20 KST · H22 · 등록 패키지 탐색·선택·합성과 잠금 비교
 
 - `packages/cli/src/{packages,core,protocol,index,locations}.ts`, 빌드·가이드와 `tests/{packages.test.ts,consumer.mjs}`. 코어 `9905597`의 `everlight-engine/plugins`에 연결했다. `get/find/describe/select/compose/validate/resolve/verify/explain package`와 별칭 `plugins`가 호스트별 등록소를 사용한다. `select`와 `compose`의 결과는 다시 합성할 수 있다. 두 파일에서 비롯된 충돌은 합친 요청 경로와 각 파일의 실제 위치를 보존한다.
