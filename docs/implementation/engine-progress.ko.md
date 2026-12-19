@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 6 · 목표로부터 선언 생성과 수정
+
+`3c89530` 다음에 `src/engine/intent`, `composition/{library,verifier}.ts`, `scenario.ts`, `scripts/inspect-game.ts`와 공개 패키지를 연결했다. 등록한 기능의 이름, 설명, 옵션에서 검색한다. `intent`가 상태, 출력, 중단의 기대값을 모은다. `solveIntent`는 원본과 변경 필드가 적은 순으로 후보를 실행하고 처음 성공한 시나리오, 역편집, 독립 재생 대조를 반환한다. 명시한 선택지의 스칼라 옵션만 바꾼다. 임의 코드, 외부 모델 호출과 파일 저장은 포함하지 않는다.
+
+`tests/composition-intent.test.ts`에서 외부 회복 기능의 0.999999초 50, 1초 55, 3초 65 및 출력, 동일 틱 오류 2건, 잘못된 타입 교정, 한도 초과와 역편집 충돌을 대조했다. `npm run game:inspect -- works/scout.intent.yaml`은 목표 65에 실제 71로 종료 코드 1, `--solve`는 네 번째 후보에서 65와 8초 추위 신호 1건으로 종료 코드 0이었다. `artifacts/engine/intent-{original,solved}.json`과 `intent-{core,consumer}.log` 참조. `npm run check`, `test:composition` 95건, `schema`, `worlds:check` 11개 월드, `test:consumer`의 설치된 예제·CLI·역편집 통과. 별도 `packages/cli` 변경은 건드리지 않았다.
+
+다음은 7번이다. 게임 규칙 없이 서버만 쓸 수 있는 위치를 두 헤드리스 클라이언트에 복제하고 지연·중복·손실, 재접속과 권한 검사를 모의 전송, 실제 통신으로 나눠 검증한다.
+
 ## 2026-12-20 KST · 5 · 재질 변경과 타임라인 수명
 
 `fd68f40` 이후 `tests/runtime.test.ts`에서 노출만 편집한 뒤 1이 0으로 초기화되는 문제를 재현했다. `src/engine/runtime.ts`에서 같은 시드와 같은 실행 선언의 보존 모드에 활성 타임라인을 재사용한다. 실패한 시험 그리기는 기존 타임라인을 해제하지 않는다. 시나리오가 바뀌면 새 세대를 알린다.

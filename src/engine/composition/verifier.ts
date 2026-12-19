@@ -18,12 +18,14 @@ export type Recording = {
   seed?: number
   through: number
   step?: number
+  samples?: readonly number[]
 }
 const recording = z.strictObject({
   seed: z.uint32().default(0),
   inputs: replaySchema.default([]),
   through: z.number().min(0).max(86400),
   step: z.number().min(0.000001).max(86400).optional(),
+  samples: z.array(z.number().min(0).max(86400)).max(4096).default([]),
 })
 function observations() {
   return {
@@ -47,7 +49,8 @@ export function* replayFrames(
   spec: Recording,
   options: CompileOptions = {},
 ): Generator<ReplayFrame> {
-  const { seed, inputs, through, step } = recording.parse(spec)
+  const { seed, inputs, through, step, samples } = recording.parse(spec)
+  const instants = [...new Set(samples.map(ticks))].sort((a, b) => a - b)
   const end = ticks(through),
     interval = step === undefined ? Infinity : ticks(step)
   const plan = compileGame(source, options)
@@ -63,11 +66,13 @@ export function* replayFrames(
     onError: (e) => events.diagnostics.push(e),
   })
   try {
-    let grid = 0
+    let grid = 0,
+      point = 0
     for (let n = 0; n < 200000; n++) {
-      const target = Math.min(grid, end, sim.nextTick ?? Infinity)
+      const target = Math.min(grid, end, sim.nextTick ?? Infinity, instants[point] ?? Infinity)
       const result = sim.tryAdvanceTo(target / 1e6)
       if (target === grid) grid += interval
+      if (target === instants[point]) point++
       const tick = ticks(sim.time)
       yield freeze({ tick, state: sim.inspect(), ...events, ...(!result.ok && { error: result.error }) })
       events = observations()

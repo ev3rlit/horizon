@@ -30,6 +30,13 @@ import { featuresFor, gameFeatures } from '../works/library'
 import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
 import { domainSchema } from '../src/engine/domains'
+import {
+  intentSchema,
+  editSchema,
+  solveIntent,
+  evaluateIntent,
+  editScenario,
+} from '../src/engine/intent'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -59,6 +66,9 @@ async function inspect() {
       ir: { type: 'boolean' },
       trace: { type: 'boolean' },
       catalog: { type: 'boolean' },
+      search: { type: 'string' },
+      solve: { type: 'boolean' },
+      edit: { type: 'string' },
       operations: { type: 'boolean' },
       snapshot: { type: 'boolean' },
       verify: { type: 'boolean' },
@@ -74,12 +84,16 @@ async function inspect() {
         'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
         'everlight-inspect --catalog',
         'everlight-inspect --operations',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|ui>',
+        'everlight-inspect --search=<terms>',
+        'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
+        'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.search !== undefined) return gameFeatures.search(values.search)
   if (values.catalog) return gameFeatures.catalog()
   if (values.operations) return standardAlgebra.catalog()
   if (values.schema) {
@@ -97,6 +111,8 @@ async function inspect() {
         'snapshot',
         'task',
         'domain',
+        'intent',
+        'edit',
         'ui',
       ])
       .parse(values.schema)
@@ -113,6 +129,8 @@ async function inspect() {
       snapshot: snapshotSchema,
       task: taskSchema,
       domain: domainSchema,
+      intent: intentSchema,
+      edit: editSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -125,6 +143,43 @@ async function inspect() {
     path === 'meridian' ? meridian('sand') : path === 'polar-relay' ? polarWalk : await read(path)
   const isScenario =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'scenario'
+  const isIntent =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'intent'
+  if (values.solve && !isIntent) throw Error('--solve에는 의도 선언이 필요합니다.')
+  if (values.edit && !isScenario) throw Error('--edit에는 원본 시나리오가 필요합니다.')
+  if (isIntent || values.edit) {
+    if (
+      values.query ||
+      values.clock ||
+      values.seed ||
+      values.replay ||
+      values.at ||
+      values.trace ||
+      values.verify ||
+      values.snapshot
+    )
+      throw Error('시뮬레이션 조건은 원본 시나리오와 목표에 지정합니다.')
+    const data = values.data ? openCatalogs(await read(values.data)) : undefined
+    const env = { data, features: data ? featuresFor(data) : gameFeatures }
+    if (values.edit) {
+      const edited = editScenario(document, await read(values.edit))
+      if (!edited.ok) {
+        process.exitCode = 1
+        return edited
+      }
+      const compiled = compileScenario(edited.value, env)
+      return values.ir ? compiled.ir : edited.value
+    }
+    if (values.ir && !values.solve) throw Error('의도 선언에서 --ir는 --solve와 함께 사용하세요.')
+    if (values.solve) {
+      const solution = solveIntent(document, env)
+      if (!solution.ok) process.exitCode = 1
+      return solution.ok && values.ir ? solution.value.ir : solution
+    }
+    const report = evaluateIntent(document, env)
+    if (!report.ok || !report.value.passed) process.exitCode = 1
+    return report
+  }
   if (values.data && !isScenario) throw Error('--data는 시나리오에서만 사용할 수 있습니다.')
   if (document && typeof document === 'object' && 'format' in document) {
     const catalogs = openCatalogs(document)

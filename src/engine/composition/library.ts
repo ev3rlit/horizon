@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkTree } from '../declarations.js'
+import { checkTree, freeze } from '../declarations.js'
 import type { Query } from '../game-data/schema.js'
 
 type Feature = { readonly declaration: z.ZodType }
@@ -24,7 +24,23 @@ export function library<const Features extends Record<string, Feature>>(features
       .min(1)
       .max(1024),
   })
+  const describe = () =>
+    entries.map(([use, feature]) => ({
+      use,
+      input: feature.declaration.toJSONSchema({ io: 'input' }),
+    }))
+  let documents: ReturnType<typeof describe> | undefined
   return {
+    search(text = '') {
+      const terms = text.toLowerCase().trim().split(/\s+/)
+      documents ??= freeze(describe())
+      return documents.filter(({ use, input }) => {
+        const fields = [use, input.description, ...Object.keys(input.properties ?? {})]
+          .join(' ')
+          .toLowerCase()
+        return terms.every((term) => fields.includes(term))
+      })
+    },
     catalog: () => schema.toJSONSchema({ io: 'input' }),
     /** Keep feature names and their authoring types together until expansion. */
     use<K extends keyof Features & string>(use: K, options: z.input<Features[K]['declaration']>) {

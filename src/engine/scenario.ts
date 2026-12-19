@@ -41,7 +41,7 @@ const scheduled = inputSchema.extend({
 })
 const orders = z.strictObject({ from: querySchema })
 const orderRow = scheduled.extend({ id: z.union([z.string(), z.number()]).optional() })
-const sourceSchema = z.strictObject({
+export const sourceSchema = z.strictObject({
   ...header,
   schemaVersion: z.int().positive().optional(),
   compose: z.array(feature).min(1).max(1024),

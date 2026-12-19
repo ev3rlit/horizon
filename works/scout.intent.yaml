@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../docs/intent.schema.json
+kind: intent
+version: 1
+source:
+  kind: scenario
+  version: 1
+  clock:
+    version: 1
+    origin: {at: '2026-12-19T00:00:00Z', steps: []}
+    rate: {game: 1s, elapsed: 1s}
+  seed: 271
+  compose:
+    - use: traveller
+      options: {id: Scout, heat: 80, pace: 4}
+    - use: crosswind
+      options: {interval: 1, cooling: 3}
+goals:
+  - kind: value
+    at: 3s
+    signal: {kind: ref, entity: Scout, component: heat}
+    expected: 65
+  - kind: output
+    at: 8s
+    entity: Scout
+    name: cold
+    count: 1
+choices:
+  - kind: vary
+    call: 1
+    option: cooling
+    values: [2, 4, 5, 7, 9]

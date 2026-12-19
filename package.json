@@ -223,6 +223,10 @@
       "types": "./dist/core/domains/index.d.ts",
       "import": "./dist/core/domains/index.js"
     },
+    "./intent": {
+      "types": "./dist/core/intent/index.d.ts",
+      "import": "./dist/core/intent/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

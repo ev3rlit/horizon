@@ -133,6 +133,7 @@ try {
     import { clockSchema } from 'everlight-engine/time'
     import { bundleSchema, querySchema } from 'everlight-engine/game-data'
     import {domainSchema} from 'everlight-engine/domains'
+    import {intentSchema,editSchema} from 'everlight-engine/intent'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -143,7 +144,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -204,6 +205,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const intentGuide = await readFile(join(root, 'node_modules', name, 'docs/intent.ko.md'), 'utf8')
+  for (const [i, block] of intentGuide.split('```js\n').slice(1).entries()) {
+    const script = 'intent-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   for (const [i, block] of algebraGuide.split('```js\n').slice(1).entries()) {
     const script = 'algebra-' + i + '.mjs'
@@ -229,6 +236,17 @@ try {
   const doc = join(project, 'expedition.compose.yaml')
   const clock = join(project, 'expedition.clock.yaml')
   const replay = join(project, 'expedition.replay.json')
+  const goal = join(project,'scout.intent.yaml')
+  assert.equal(inspect('--search=cooling')[0].use,'crosswind')
+  const planned = inspect(goal,'--solve')
+  assert.ok(planned.ok)
+  assert.equal(planned.value.source.compose[1].options.cooling,5)
+  assert.equal(planned.value.report.outputs[0].time,8)
+  assert.equal(planned.value.verification.outputs,1)
+  await writeFile(join(root,'planned.json'),JSON.stringify(planned.value.source))
+  await writeFile(join(root,'undo.json'),JSON.stringify(planned.value.undo))
+  assert.equal(inspect('planned.json','--edit=undo.json').compose[1].options.cooling,3)
+  assert.deepEqual(inspect(goal,'--solve','--ir'),planned.value.ir)
   const runScore = inspect(doc, '--clock=' + clock, '--replay=' + replay, '--at=5.5', '--trace')
   assert.equal(runScore.state.values['Scout.speed'], 3.2)
   assert.deepEqual(
