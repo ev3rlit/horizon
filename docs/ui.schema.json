@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "maxItems": 32,
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "const": "panel"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "space": {
+        "type": "string",
+        "const": "screen"
+      },
+      "anchor": {
+        "type": "string",
+        "enum": [
+          "top-right",
+          "top-left",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      "width": {
+        "type": "number",
+        "minimum": 120,
+        "maximum": 720
+      },
+      "gap": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "padding": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "children": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "required": [
+      "kind",
+      "id",
+      "children"
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "__schema0": {
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "stack"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "vertical",
+                  "horizontal"
+                ]
+              },
+              "gap": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "padding": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "children": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "required": [
+              "kind",
+              "children"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "button"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "command": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "expanded": {
+                "type": "boolean"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "warning"
+                ]
+              },
+              "children": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "label",
+              "children"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "text"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "frame"
+                          },
+                          "path": {
+                            "type": "string",
+                            "enum": [
+                              "environment.haze",
+                              "environment.clouds",
+                              "environment.azimuth",
+                              "environment.elevation",
+                              "render.bloom",
+                              "render.exposure"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "path"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "state"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "component": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "entity",
+                          "component"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "percent",
+                  "number"
+                ]
+              },
+              "align": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end",
+                  "center"
+                ]
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "warning"
+                ]
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "bold"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^[Mm][MmLlHhVvCcSsQqTtAaZz0-9 ,.\\n-]+$"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "warning"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "progress"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "frame"
+                          },
+                          "path": {
+                            "type": "string",
+                            "enum": [
+                              "environment.haze",
+                              "environment.clouds",
+                              "environment.azimuth",
+                              "environment.elevation",
+                              "render.bloom",
+                              "render.exposure"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "path"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "state"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "component": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "entity",
+                          "component"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "max": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "warning"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

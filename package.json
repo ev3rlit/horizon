@@ -7,7 +7,7 @@
     "everlight-data": "./scripts/game-data.mjs"
   },
   "scripts": {
-    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs",
     "reference": "node --import tsx scripts/reference.ts",
     "reference:sample": "node --import tsx scripts/reference/sweep.ts",
     "reference:compare": "node --import tsx scripts/reference/compare.ts",
@@ -33,6 +33,7 @@
     "worlds:check": "npm run data:check && node --import tsx scripts/compose-worlds.ts",
     "test:game-data": "node scripts/game-data.mjs --test && node --import tsx --test tests/game-data/*.test.ts tests/game-data.test.ts && npm run worlds:check",
     "game:inspect": "node --import tsx scripts/inspect-game.ts",
+    "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
@@ -171,8 +172,9 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "jsonc-parser": "^3.3.1",
     "lucide-react": "^1.91.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-reconciler": "0.34.0",
     "temporal-polyfill": "1.0.8",
     "three": "^0.187.0",
     "yaml": "^2.9.1",
@@ -184,6 +186,7 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/react-reconciler": "0.34.1",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
@@ -213,6 +216,10 @@
     "./scenario": {
       "types": "./dist/core/scenario.d.ts",
       "import": "./dist/core/scenario.js"
+    },
+    "./ui": {
+      "types": "./dist/core/ui/index.d.ts",
+      "import": "./dist/core/ui/index.js"
     },
     "./tasks": {
       "types": "./dist/core/tasks.d.ts",

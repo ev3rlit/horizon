@@ -680,3 +680,42 @@ test('Alpine stone-only edits replace the walking envelope atomically without ch
   eye(1.7)
   await engine.dispose()
 })
+
+test('Only successfully drawn frames reach UI, including the first frame. Replacement failure keeps the prior world', async () => {
+  const { engine, frames } = setup()
+  const shown: Frame[] = []
+  const generations: number[] = []
+  const errors: string[] = []
+  engine.subscribeFrame(
+    () => {
+      throw Error('broken HUD')
+    },
+    (error) => errors.push(error.code),
+  )
+  const stop = engine.subscribeFrame(({ frame, generation }) => {
+    shown.push(frame)
+    generations.push(generation)
+  })
+  assert.equal(await engine.load(a), true)
+  assert.equal(shown[0], frames[0])
+  const epoch = generations[0]
+  engine.clock.seek(5)
+  engine.draw()
+  assert.equal(shown.at(-1), frames.at(-1))
+  assert.equal(generations.at(-1), epoch)
+  const first = engine.world
+  await assert.rejects(engine.load({ ...first!, name: 'Fail' }), /draw error/)
+  assert.equal(engine.world, first)
+  assert.ok(generations.every((g) => g === epoch))
+  assert.equal(await engine.load(b), true)
+  assert.equal(generations.at(-1), epoch + 1)
+  assert.equal(errors.length, shown.length)
+  assert.ok(errors.every((code) => code === 'delivery.frame'))
+  stop()
+  const n = shown.length
+  engine.draw()
+  assert.equal(shown.length, n)
+  await engine.dispose()
+  assert.equal(engine.displayed, undefined)
+  assert.throws(() => engine.subscribeFrame(() => {}))
+})

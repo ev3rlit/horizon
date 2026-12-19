@@ -37,7 +37,7 @@ const channels = {
   'render.exposure': setting('render', 'exposure'),
 }
 export type Channel = keyof typeof channels
-const channel = z.enum(Object.keys(channels) as Channel[])
+export const channel = z.enum(Object.keys(channels) as Channel[])
 export function channelValue(frame: Settings, key: Channel) {
   return channels[key].read(frame)
 }
@@ -116,13 +116,23 @@ export function timeline(score: Score, seed: number) {
     return { run, targets }
   }
   let state = start()
+  let disposed = false
   function seek(t: number) {
-    if (ticks(t) < ticks(state.run.time)) state = start()
+    if (disposed) throw Error('해제된 타임라인입니다.')
+    if (ticks(t) < ticks(state.run.time)) {
+      const previous = state
+      state = start()
+      previous.run.dispose()
+    }
     state.run.advanceTo(t)
   }
   return {
     score,
     seed,
+    dispose() {
+      disposed = true
+      state.run.dispose()
+    },
     sample(world: World, t: number) {
       seek(t)
       const result = { environment: { ...world.environment }, render: { ...world.render } }

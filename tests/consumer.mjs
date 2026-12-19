@@ -132,10 +132,17 @@ try {
     import { worldSchema, gameSchema, replaySchema, changeSchema, snapshotSchema } from 'everlight-engine/core'
     import { clockSchema } from 'everlight-engine/time'
     import { bundleSchema, querySchema } from 'everlight-engine/game-data'
+    import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
+    const screen=new Screen()
+    screen.commit([{kind:'panel',id:'check',children:[{kind:'text',value:'ok',id:'greeting'}]}])
+    assert.equal(screen.item('greeting').text,'ok')
+    assert.equal(typeof document,'undefined')
+    assert.throws(()=>import.meta.resolve('react'))
+    assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }

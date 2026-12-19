@@ -1,0 +1,34 @@
+# 화면 노드와 React TSX
+
+`everlight-engine/ui`는 게임 엔진의 메모리 화면입니다. 헤드리스에서도 배치·값 참조·버튼 탐색과 명령을 검사할 수 있습니다. TSX 연결부는 저장소의 [별도 어댑터](../src/game-ui/react.tsx)에 있습니다. 엔진 코어를 설치할 때 React를 가져오지 않습니다.
+
+```tsx
+import { useState } from 'react'
+import { Screen, frameValue } from 'everlight-engine/ui'
+import { gameRoot, Panel, Button, Text, Progress } from './src/game-ui/react'
+
+function Weather() {
+  const [open, toggle] = useState(false)
+  return <Panel id="forecast" anchor="top-right">
+    <Button id="details" label="날씨" expanded={open} onPress={() => toggle(v => !v)}>
+      <Text value={open ? '날씨 접기' : '날씨 보기'} />
+    </Button>
+    {open && <Progress id="clouds" label="구름량" value={frameValue('environment.clouds')} />}
+  </Panel>
+}
+
+const screen = new Screen()
+const root = gameRoot(screen)
+root.render(<Weather />)
+const stop = runtime.subscribeFrame(({ frame }) => screen.present(frame))
+screen.press('details')
+// 화면이 끝날 때
+stop()
+root.dispose()
+```
+
+`Runtime.subscribeFrame`은 드로우에 성공한 바로 그 프레임을 건넵니다. 추가 구독 시 보이는 프레임이 있으면 즉시 전달합니다. `generation`이 바뀔 때 화면을 교체하고, 실패한 교체 도중에는 기존 화면을 유지합니다. 프레임은 읽기 전용으로 사용합니다. 전달 실패는 두 번째 인수로 받은 오류 처리기에서 `delivery.frame`으로 처리합니다. 게임 동작과 렌더링을 다시 실행하지 않습니다.
+
+`screen.tree`는 JSON으로 저장할 수 있습니다. `screen.commit(data)`은 동일한 UI 스키마를 사용합니다. `onPress`는 해당 마운트에만 유효합니다. 재생 가능한 입력은 `command` 식별자를 선언하고 `new Screen({command})`에서 처리하세요. `stateValue(ref('Visitor', 'hp'))`는 `present(frame, values)`의 성분 값에 연결됩니다. React 상태와 콜백, 캔버스는 저장하지 않습니다.
+
+`react-reconciler`는 [React 공식 안내](https://github.com/facebook/react/blob/main/packages/react-reconciler/README.md)에서 실험적 API로 분류됩니다. 설치한 React와 React DOM은 19.3.1, 렌더러는 0.34.0, 타입은 0.34.1입니다. 변경할 때 `npm run test:ui`로 키 재배열·구독 해제·포커스·오류 경계와 메모리 프레임을 확인하세요. 이 경로는 화면 좌표의 패널과 스택, 버튼, 텍스트, 진행 막대와 벡터 아이콘을 지원합니다. 월드 공간과 DOM·CSS 호환, 포털 및 Suspense는 지원 범위 밖입니다.

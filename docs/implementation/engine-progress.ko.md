@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 5 · React TSX 화면과 프레임 전달
+
+직전 `969a6b3`에서 비동기 처리까지 커밋했다. `artifacts/engine/tasks-consumer.log`에서 설치된 코어의 파일 읽기 예제 및 스키마 대조도 통과했다. [렌더러 설계](../design/react-renderer.ko.md)를 읽고 React 19.3.1, react-reconciler 0.34.0을 고정했다. `src/engine/ui`의 노드·배치·입력은 DOM 없이 사용한다. `src/game-ui/{react,weather}.tsx`에서 어댑터와 HUD를 구현했다. `Runtime.subscribeFrame`은 커밋한 드로우와 동일한 객체를 발행한다. 월드 교체 실패 시 이전 세대를 유지한다. `src/engine/composition/frame.ts`는 되감기에서 이전 시뮬레이션을 정리한다.
+
+`tests/ui-renderer.test.tsx`와 `tests/runtime.test.ts`에서 키 이동·버튼 상태·Context·구독 수·해제·오류 격리·키보드와 패드 입력 및 5초 → 0초 → 5초 표시 재현을 검사했다. `artifacts/engine/ui-core-gate.log`에서 `npm run test:ui` 27건, 타입·스키마·합성 88건·11월드 통과. UI 스키마와 패키지 내보내기, [사용 예](../game-ui.ko.md)를 추가했다.
+
+다음은 선택형 Player 화면이다. 같은 Boreal 및 sunbreak 입력에서 실제 캔버스 픽셀과 프레임을 5초와 8초에 비교하고 월드 교체, 일시 정지 중 버튼 및 해제를 확인한다.
+
 ## 2026-12-20 KST · 4 · 비동기 작업과 첫 커밋
 
 로컬 커밋 `96c78a5`에 시나리오·합성 엔진·시간·Go 데이터 도구·검사기와 기반 월드 변경을 담았다. 시작 전에 섞여 있던 렌더러, 재질, 추가 대형 월드와 샘플 변경은 분리했다. Git 인덱스에서 꺼낸 246개 파일 대조 완료. 그 사본의 타입·스키마·합성 64개·시간 25개·게임 데이터 15개 및 Go 패키지·9월드·외부 패키지 검사가 통과했다. `artifacts/engine/partition-{core,gamedata,install}.log`. 전체 작업 트리 11월드와 구분한다. 푸시하지 않았다.

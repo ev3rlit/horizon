@@ -1,0 +1,224 @@
+import type { Frame } from '../time.js'
+import { channelValue } from '../composition/frame.js'
+import { asIssue, type EngineIssue } from '../result.js'
+import { readUI, type UI, type ValueBinding } from './schema.js'
+import { arrange, contains, type DisplayItem } from './layout.js'
+export * from './schema.js'
+export type { DisplayItem, Rect } from './layout.js'
+export type Pad = { next?: boolean; previous?: boolean; accept?: boolean; back?: boolean }
+export type ScreenOptions = {
+  command?: (command: string) => void
+  onError?: (error: EngineIssue) => void
+  paint?: (items: readonly DisplayItem[]) => void
+}
+export type LocalInput = ReadonlyMap<string, () => void>
+
+/** Serializable tree and a separate, mount-scoped input table. The frame
+ * binding pass touches only existing widgets. It never runs React or a clock. */
+export class Screen {
+  private data: UI = []
+  private commands: DisplayItem[] = []
+  private byId = new Map<string, DisplayItem>()
+  private buttons: DisplayItem[] = []
+  private bindings: DisplayItem[] = []
+  private local: LocalInput = new Map()
+  private width = 1280
+  private height = 720
+  private scale = 1
+  private frame?: Frame
+  private values: Readonly<Record<string, number>> = {}
+  private focusId?: string
+  private hoverId?: string
+  private capture?: { id: string; pointer: number }
+  private gamepad: Pad = {}
+  constructor(private readonly options: ScreenOptions = {}) {}
+  get tree(): readonly UI[number][] {
+    return this.data
+  }
+  get items(): readonly DisplayItem[] {
+    return this.commands
+  }
+  get focused() {
+    return this.focusId
+  }
+  item(id: string) {
+    return this.byId.get(id)
+  }
+  private paint() {
+    for (const item of this.buttons) {
+      const id = item.node.id
+      item.focused = id === this.focusId
+      item.hovered = id === this.hoverId
+      item.pressed = id === this.capture?.id
+    }
+    this.options.paint?.(this.commands)
+  }
+  private active(id: string) {
+    const node = this.byId.get(id)?.node
+    return node?.kind === 'button' && !node.disabled
+  }
+  private layout() {
+    this.commands = arrange(this.data, this.width, this.height, this.scale)
+    this.byId.clear()
+    this.buttons = []
+    this.bindings = []
+    for (const item of this.commands) {
+      const { node } = item
+      if (node.id) this.byId.set(node.id, item)
+      if (node.kind === 'button' && !node.disabled) this.buttons.push(item)
+      if (node.kind === 'text' || node.kind === 'progress') this.bindings.push(item)
+    }
+    if (this.focusId && !this.active(this.focusId)) this.focusId = undefined
+    if (this.hoverId && !this.active(this.hoverId)) this.hoverId = undefined
+    if (this.capture && !this.active(this.capture.id)) this.capture = undefined
+    this.resolve()
+    this.paint()
+  }
+  private value(source: ValueBinding) {
+    if (source.kind === 'frame') return this.frame && channelValue(this.frame, source.path)
+    return this.values[source.entity + '.' + source.component]
+  }
+  private resolve() {
+    let dirty = false
+    for (const item of this.bindings) {
+      const { node } = item
+      if (node.kind === 'text') {
+        const value = typeof node.value === 'string' ? node.value : this.value(node.value)
+        const next =
+          typeof value === 'string'
+            ? value
+            : value === undefined || !Number.isFinite(value)
+              ? '—'
+              : node.format === 'percent'
+                ? Math.round(100 * value) + '%'
+                : String(Math.round(value * 100) / 100)
+        if (item.text !== next) {
+          item.text = next
+          dirty = true
+        }
+      } else if (node.kind === 'progress') {
+        const value = typeof node.value === 'number' ? node.value : this.value(node.value)
+        const next =
+          value === undefined || !Number.isFinite(value)
+            ? undefined
+            : Math.max(0, Math.min(1, value / (node.max ?? 1)))
+        if (item.ratio !== next) {
+          item.ratio = next
+          dirty = true
+        }
+      }
+    }
+    return dirty
+  }
+  commit(source: unknown, handlers: LocalInput = new Map()) {
+    const data = readUI(source)
+    this.data = data
+    this.local = new Map(handlers)
+    this.layout()
+  }
+  resize(width: number, height: number, scale = Math.min(1.5, Math.max(1, height / 1000))) {
+    if (![width, height, scale].every((n) => Number.isFinite(n) && n > 0))
+      throw RangeError('잘못된 화면 크기입니다.')
+    if (this.width === width && this.height === height && this.scale === scale) return
+    this.width = width
+    this.height = height
+    this.scale = scale
+    this.layout()
+  }
+  present(frame: Frame, values: Readonly<Record<string, number>> = {}) {
+    this.frame = frame
+    this.values = values
+    if (this.resolve()) this.paint()
+  }
+  invalidate() {
+    this.paint()
+  }
+  press(id: string) {
+    const node = this.byId.get(id)?.node
+    if (!node || node.kind !== 'button' || node.disabled) return false
+    try {
+      const handler = this.local.get(id)
+      if (handler) handler()
+      else if (node.command) this.options.command?.(node.command)
+    } catch (error) {
+      this.options.onError?.(asIssue(error, 'effect', 'ui.command'))
+    }
+    return true
+  }
+  focus(id?: string) {
+    if (id !== undefined && !this.active(id)) return false
+    if (this.focusId !== id) {
+      this.focusId = id
+      this.paint()
+    }
+    return true
+  }
+  hit(x: number, y: number) {
+    for (let i = this.buttons.length - 1; i >= 0; i--) {
+      const item = this.buttons[i]
+      if (contains(item.rect, x, y)) return item.node.id
+    }
+  }
+  pointer(kind: 'down' | 'up' | 'move' | 'cancel', x: number, y: number, pointer = 0): boolean {
+    const id = this.hit(x, y)
+    if (kind === 'down') {
+      if (!id) {
+        this.focus()
+        return false
+      }
+      if (this.capture) return true
+      this.capture = { id, pointer }
+      this.focusId = id
+      this.hoverId = id
+      this.paint()
+      return true
+    }
+    if (kind === 'move') {
+      if (id !== this.hoverId) {
+        this.hoverId = id
+        this.paint()
+      }
+      return !!id || this.capture?.pointer === pointer
+    }
+    if (this.capture?.pointer !== pointer) return false
+    const prev = this.capture.id
+    this.capture = undefined
+    this.hoverId = kind === 'up' ? id : undefined
+    this.paint()
+    if (kind === 'up' && prev === id) this.press(id)
+    return true
+  }
+  key(code: string, reverse = false): boolean {
+    if (!this.buttons.length) return false
+    const i = this.buttons.findIndex((item) => item.node.id === this.focusId)
+    if (code === 'Escape') return i >= 0 && this.focus()
+    if (code === 'Enter' || code === 'Space') return i >= 0 && this.press(this.focusId!)
+    if (code !== 'Tab' && !['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(code))
+      return false
+    if (code !== 'Tab' && i < 0) return false
+    const step = reverse || code === 'ArrowUp' || code === 'ArrowLeft' ? -1 : 1
+    const next =
+      i < 0
+        ? step > 0
+          ? 0
+          : this.buttons.length - 1
+        : (i + step + this.buttons.length) % this.buttons.length
+    return this.focus(this.buttons[next].node.id)
+  }
+  pad(current: Pad) {
+    const before = this.gamepad
+    this.gamepad = { ...current }
+    if (current.back && !before.back) return this.key('Escape')
+    if (current.next && !before.next) return this.key('Tab')
+    if (current.previous && !before.previous) return this.key('Tab', true)
+    if (current.accept && !before.accept) return this.key('Enter')
+    return false
+  }
+  clear() {
+    this.frame = undefined
+    this.values = {}
+    this.gamepad = {}
+    this.focusId = this.hoverId = this.capture = undefined
+    this.commit([])
+  }
+}

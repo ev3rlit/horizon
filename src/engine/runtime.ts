@@ -1,3 +1,4 @@
+import { asIssue, issue, EngineFault, type EngineIssue } from './result.js'
 import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { defineWorld, parseWorld, type World } from './world.js'
@@ -68,7 +69,50 @@ function resolveStart(world: World, view: StartView) {
   return { time: frameTime(mark.frame), camera: new FlyCamera(mark) }
 }
 
+export type PresentedFrame = Readonly<{ frame: Frame; world: World; generation: number }>
+type FrameObserver = { notify: (frame: PresentedFrame) => void; fail?: (error: EngineIssue) => void }
 export class Runtime {
+  private observers = new Set<FrameObserver>()
+  private presented?: PresentedFrame
+  private generation = 0
+  get displayed() {
+    return this.presented
+  }
+  /** The exact frame used for the drawing, after a successful stage commit.
+   * UI failures cannot roll back a world or run the frame a second time. */
+  subscribeFrame(notify: FrameObserver['notify'], fail?: FrameObserver['fail']) {
+    if (this.closed) throw new EngineFault(issue('runtime.disposed', { kind: 'cancelled' }))
+    const observer = { notify, fail }
+    this.observers.add(observer)
+    if (this.presented) this.deliver(observer, this.presented)
+    return () => {
+      this.observers.delete(observer)
+    }
+  }
+  private deliver(observer: FrameObserver, frame: PresentedFrame) {
+    try {
+      observer.notify(frame)
+    } catch (error) {
+      try {
+        observer.fail?.(
+          issue('delivery.frame', {
+            phase: 'effect',
+            context: { committed: true, time: frame.frame.t },
+            cause: asIssue(error, 'effect', 'ui.render'),
+          }),
+        )
+      } catch {
+        /* The presentation is already committed. */
+      }
+    }
+  }
+  private present(frame: Frame) {
+    this.presented = { frame, world: this.world!, generation: this.generation }
+    if (this.observers.size)
+      for (const observer of [...this.observers]) {
+        if (this.observers.has(observer)) this.deliver(observer, this.presented)
+      }
+  }
   private pending?: AbortController
   private stage?: Stage
   private committed?: CompiledWorld
@@ -98,9 +142,10 @@ export class Runtime {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
+    let playback: Timeline | undefined
     try {
       const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
-      const playback = next.simulation && timeline(next.simulation, next.seed)
+      playback = next.simulation && timeline(next.simulation, next.seed)
       const preserve = mode === true
       // Resolve an explicit start before allocating a candidate. The trial
       // draw is the requested view, even when it is far from frame zero.
@@ -158,8 +203,10 @@ export class Runtime {
         aligned.follow(surface.walking, manual.clearance)
         manual = aligned
       }
+      let frame: Frame
       try {
-        stage.draw(evaluate(next, clock.time, manual?.pose(), playback))
+        frame = evaluate(next, clock.time, manual?.pose(), playback)
+        stage.draw(frame)
       } catch (error) {
         edit?.rollback()
         if (stage !== this.stage) stage.dispose()
@@ -172,14 +219,19 @@ export class Runtime {
       const previous = this.stage
       this.stage = stage
       this.world = next
+      this.playback?.dispose()
       this.playback = playback
+      if (!preserve || !this.generation) this.generation++
       this.clock = clock
       this.manual = manual
       if (previous !== stage) previous?.dispose()
+      this.present(frame)
       return true
     } catch (e) {
       if (pending.signal.aborted) return false
       throw e
+    } finally {
+      if (playback !== this.playback) playback?.dispose()
     }
   }
   // Coalesce interactive changes into the host's next animation frame.
@@ -191,6 +243,7 @@ export class Runtime {
     playback?.sample(next, Math.min(this.clock.time, next.camera.at(-1)!.at))
     this.pending?.abort()
     this.world = next
+    this.playback?.dispose()
     this.playback = playback
     this.clock.duration = next.camera.at(-1)!.at
     this.clock.seek(this.clock.time)
@@ -244,8 +297,10 @@ export class Runtime {
     return this.renderer.capture(this.stage, at, restore, size)
   }
   draw(frame?: Frame) {
-    if (this.world)
-      this.stage?.draw(frame ?? evaluate(this.world, this.clock.time, this.manual?.pose(), this.playback))
+    if (!this.world || !this.stage) return
+    const current = frame ?? evaluate(this.world, this.clock.time, this.manual?.pose(), this.playback)
+    this.stage.draw(current)
+    this.present(current)
   }
   setTerrainFollow(active: boolean, clearance = 1.7) {
     if (!this.currentSurface || !this.world || this.closed) return false
@@ -281,7 +336,10 @@ export class Runtime {
     this.stage = undefined
     this.committed = undefined
     this.currentSurface = undefined
+    this.playback?.dispose()
     this.playback = undefined
+    this.observers.clear()
+    this.presented = undefined
     this.manual = undefined
     this.world = undefined
     this.clock.playing = false
