@@ -7,6 +7,7 @@ import {
   packetSchema,
   commandSchema,
   actionSchema,
+  writeSchema,
   type WriteRequest,
   type GrantedAction,
   type Declared,
@@ -158,6 +159,11 @@ export function replica(peer: string) {
       return session
     },
     pending: () => [...pending.values()].map((item) => item.command),
+    confirm: (request: WriteRequest) => {
+      const stamp = identity()
+      checkTree(request)
+      return freeze({ ...stamp, kind: 'confirm' as const, request: writeSchema.parse(request) })
+    },
     poll: (full = false): Message => ({ ...identity(), kind: 'poll', ...(!full && { after: cursor }) }),
     leave: (): Message => ({ ...identity(), kind: 'leave' }),
     authoritative: (signal: Ref) => values.get(keyOf(signal))?.value,

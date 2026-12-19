@@ -95,6 +95,12 @@ try {
   assert.ok((await link.sync()).ok)
   assert.equal(ada.read(cash), 8)
   assert.equal(ada.read(items), 3)
+  assert.ok((await link.join()).ok)
+  assert.equal((await link.send(order)).error.code, 'network.epoch')
+  const original = (await link.confirm(order)).value
+  assert.ok(original.result.ok)
+  assert.equal(original.epoch, 1)
+  assert.equal(ada.epoch, 2)
 } finally {
   host.dispose()
 }
@@ -104,6 +110,20 @@ try {
 - `grant(peer, action, ...rejections)`를 생략하면 명령이 공개되지 않는다. 전체 상태 패킷은 허용된 명령 ID와 선택적인 수치 범위만 싣는다. `clientInput`이 같은 대상과 이벤트를 열면 `network.actionConflict`를 보고한다.
 - `act`와 필드 입력은 번호와 최근 64개 응답 기록을 공유한다. 전송이 실패하면 원래 요청 객체를 재사용한다. `act`를 다시 호출하면 새 요청이 된다. 값 예측은 필드 입력에만 적용한다. 행동으로 변한 서버 전용 필드도 `hz`가 지정되면 그 시각에 맞춰 발행한다.
 - `receipt.result`는 명시한 거부 코드만 보존한다. 그 밖의 거부는 `network.actionRejected`, 다른 실행 오류는 `network.actionFailed`다. 오류 종류·발생 단계와 알려진 확정 여부는 보존한다. 원인·메시지·게임 내부 경로는 전달하지 않는다. 확정 후 출력 실패에 새 번호로 같은 행동을 요청하면 중복될 수 있다.
+
+## 응답을 잃은 뒤 결과 확인
+
+구매 버튼을 누른 시점에 `ada.act('buy', 3)`으로 만든 원래 요청 객체를 보관한다. 응답을 받지 못한 채 재접속하면 `await link.confirm(order)`로 같은 상대의 처리 기록을 조회한다. 조회는 명령, 소리, 구독 알림을 실행하지 않고 현재 패킷 커서도 바꾸지 않는다. 서버 상태는 `sync`로 받는다.
+
+| 조회 결과 | 의미 |
+| --- | --- |
+| `ok: true` | 원래 `receipt`를 찾았다. `receipt.result`에서 성공과 규칙의 거부·실패를 확인한다. |
+| `network.unprocessed` | 이 서버의 마지막 처리 번호보다 크다. 아직 도착하지 않은 요청이 뒤늦게 실행될 수도 있다. |
+| `network.expired` | 처리 번호는 지났고 해당 결과는 최근 64건 밖에 있다. |
+| `network.conflict` | 같은 번호에 기록된 원래 세션·접속 세대·종류·대상·값 중 다른 부분이 있다. |
+| `network.authority` | 접속 주체에게 허용되지 않은 요청이다. |
+
+`send`는 현재 연결에서만 허용한다. `confirm`은 현재 연결에서 과거 요청을 조회하며, 응답의 원래 세션·세대·번호·수신자가 일치해야 한다. 게임만 저장하는 `host.snapshot()`과 `plan.resume`에는 처리 기록이 들어 있지 않다. 새 서버에서 결과를 찾지 못한 것만으로 이전 구매가 실패했다고 판단하면 안 된다.
 
 ## 전송과 확인
 

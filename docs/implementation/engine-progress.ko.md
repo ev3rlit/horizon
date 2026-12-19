@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 재접속 후 명령 재실행 없이 원래 처리 결과 조회
+
+- `d64b6b7` 다음으로 `src/engine/network/{server,client,schema,transport}.ts`에 `replica.confirm`과 `remote.confirm`을 추가했다. 최근 64개 요청의 응답을 상대별로 보관해 연결을 다시 열어도 조회한다. 외부 조회는 현재 세대, 안쪽 응답은 원본 세대와 번호를 검사한다. 미처리·다른 요청·만료·권한 오류를 구분한다. 이전 접속의 입력을 `send`로 실행하지 않는다.
+- `tests/composition-network-confirm.test.ts` 3건을 먼저 실패시켰다. 테스트에서 입력 배열의 타입 추론 오류를 해결하고 `check`, `schema`와 `build:core`, `worlds:check`, `test:composition` 266건, `test:network` 26건, `test:network:browser` 및 새 가이드의 `test:consumer` 통과. 실제 HTTP에서 앞서 처리한 입력이 전송 제한 후 조회됐고 Chrome WebSocket과 WebRTC에서 접속 세대 2가 1의 결과를 확인했다. `artifacts/engine/confirm-{before,matched,check,final,http,consumer}.log` 및 `confirm-browser/results.json` 참조. 프로토콜 스키마와 `docs/network.ko.md`를 갱신했다.
+- 새 서버에 게임만 넘기는 `plan.resume`은 종전대로 입력 기록을 복원하지 않는다. 다음으로 저장소에 게임·처리 기록·미전달 출력을 한 번에 기록하는 선택형 서버를 구현한다. 응답을 잃은 시점에 종료해도 주문을 추가로 실행하지 않고 원래 결과를 조회하며 경합과 저장 실패 시 임시 상태가 공개되지 않아야 한다.
+
 ## 2026-12-20 KST · 함수 합성으로 공유한 값을 다시 읽을 수 있는 선언 출력
 
 - `5afe283` 검증에서 가격 수식 재사용 시 일반 YAML 출력이 별칭을 만들어 엄격한 읽기가 실패했다. `src/engine/writing.ts`의 `declarationWriter(format)`을 `everlight-engine/authoring`에 공개했다. `flatMap`에 연결하고 동일 객체의 여러 위치를 독립적으로 진단할 수 있다. 순환과 실행 가능한 속성, 빈 배열 원소, 크기·깊이 오류를 경로와 함께 반환한다. `docs/composition.ko.md`의 패키지 예제를 갱신했다.

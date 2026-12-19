@@ -185,6 +185,7 @@ const receipt = z.strictObject({
 export const messageSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('join'), version: z.literal(1) }),
   z.strictObject({ ...header, kind: z.literal('poll'), after: counter.optional() }),
+  z.strictObject({ ...header, kind: z.literal('confirm'), request: writeSchema }),
   z.strictObject({ ...header, kind: z.literal('leave') }),
   commandSchema,
   actionSchema,
@@ -193,6 +194,7 @@ export const replySchema = z.discriminatedUnion('kind', [
   snapshotPacket,
   deltaPacket,
   receipt,
+  z.strictObject({ ...destination, kind: z.literal('confirmation'), receipt }),
   z.strictObject({ ...destination, kind: z.literal('left') }),
 ])
 export const protocolSchema = z.union([messageSchema, resultSchema(replySchema)])

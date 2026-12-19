@@ -129,7 +129,7 @@ export function createHost(
       cursor: 0,
       processed: prior?.processed ?? 0,
       ack: 0,
-      history: new Map(),
+      history: prior?.history ?? new Map(),
       last: new Map(),
     }
     const initial = publish(peer, state)
@@ -138,7 +138,6 @@ export function createHost(
   }
   function disconnect(p: Peer) {
     p.active = false
-    p.history.clear()
     p.last.clear()
   }
   function fieldInput(peer: string, name: string) {
@@ -147,19 +146,25 @@ export function createHost(
       return deny('network.authority')
     return { event: binding.authority.event, entity: binding.signal.entity }
   }
+  function authorize(peer: string, command: WriteRequest) {
+    return command.kind === 'act'
+      ? { kind: 'act' as const, id: command.id, codes: actions.authorize(peer, command) }
+      : { kind: 'command' as const, ...fieldInput(peer, command.field) }
+  }
+  function past(p: Peer, command: WriteRequest, sending: boolean) {
+    if (command.sequence > p.processed) return deny('network.unprocessed')
+    const previous = p.history.get(command.sequence)
+    if (!previous) return deny('network.expired')
+    if (previous.command.session !== command.session || previous.command.epoch !== command.epoch)
+      deny(sending ? 'network.expired' : 'network.conflict')
+    if (!sameWrite(previous.command, command)) deny('network.conflict')
+    return previous.receipt
+  }
   function apply(peer: string, command: WriteRequest): Receipt {
     const p = connected(peer, command)
-    const route =
-      command.kind === 'act'
-        ? { kind: 'act' as const, id: command.id, codes: actions.authorize(peer, command) }
-        : { kind: 'command' as const, ...fieldInput(peer, command.field) }
+    const route = authorize(peer, command)
     const { sequence } = command
-    if (sequence <= p.processed) {
-      const previous = p.history.get(sequence)
-      if (!previous) return deny('network.expired')
-      if (!sameWrite(previous.command, command)) deny('network.conflict')
-      return previous.receipt
-    }
+    if (sequence <= p.processed) return past(p, command, true)
     if (sequence !== p.processed + 1) deny('network.order')
     writing = true
     try {
@@ -194,6 +199,20 @@ export function createHost(
         if (message.kind === 'command' || message.kind === 'act') return apply(peer, message)
         const p = connected(peer, message)
         if (message.kind === 'poll') return publish(peer, p, message.after)
+        if (message.kind === 'confirm') {
+          // The envelope belongs to the current connection. The receipt
+          // belongs to the exact write in its original connection.
+          authorize(peer, message.request)
+          const receipt = past(p, message.request, false)
+          return freeze({
+            kind: 'confirmation' as const,
+            version: 1 as const,
+            peer,
+            session,
+            epoch: p.epoch,
+            receipt,
+          })
+        }
         disconnect(p)
         return freeze({ kind: 'left' as const, version: 1 as const, session, epoch: p.epoch, peer })
       },

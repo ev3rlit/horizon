@@ -39,8 +39,11 @@ export function remote(
   const retryPolicy = attempts > 1 ? [retry(attempts, 'network.unavailable')] : []
   const once = task('network.session', duration)
   const poll = task('network.poll', duration, ...retryPolicy)
+  const confirm = task('network.confirm', duration, ...retryPolicy)
+  const reads = { poll, confirm }
   function invoke(message: Message, options?: TaskOptions) {
     const write = message.kind === 'command' || message.kind === 'act'
+    const read = message.kind === 'poll' || message.kind === 'confirm'
     const specification = write
       ? task(
           'network.write',
@@ -48,13 +51,13 @@ export function remote(
           request(message.session + '.' + message.epoch + '.' + message.sequence),
           ...retryPolicy,
         )
-      : message.kind === 'poll'
-        ? poll
+      : read
+        ? reads[message.kind]
         : once
     return runTask<Reply>(
       specification,
       {
-        mode: write ? 'idempotentWrite' : message.kind === 'poll' ? 'read' : 'write',
+        mode: write ? 'idempotentWrite' : read ? 'read' : 'write',
         run: async ({ signal }) => {
           const response = decodeReply(await transport(message, signal))
           if (!response.ok) return response
@@ -90,6 +93,26 @@ export function remote(
   return Object.freeze({
     join: (options?: TaskOptions) => synchronize(true, options),
     sync: (options?: TaskOptions) => synchronize(false, options),
+    async confirm(input: WriteRequest, options?: TaskOptions): Promise<Result<Receipt>> {
+      const parsed = attempt(() => client.confirm(input), 'validation', 'network.confirm')
+      if (!parsed.ok) return parsed
+      const query = parsed.value
+      const response = await invoke(query, options)
+      if (!response.ok) return response
+      if (!client.online || query.epoch !== client.epoch || query.session !== client.session)
+        return err(issue('network.epoch', { kind: 'rejection' }))
+      if (response.value.kind !== 'confirmation') return invalid()
+      const { receipt } = response.value
+      const { request } = query
+      if (
+        receipt.peer !== client.id ||
+        receipt.session !== request.session ||
+        receipt.epoch !== request.epoch ||
+        receipt.sequence !== request.sequence
+      )
+        return invalid()
+      return ok(receipt)
+    },
     async send(input: WriteRequest, options?: TaskOptions): Promise<Result<Receipt>> {
       const parsed = attempt(() => freeze(messageSchema.parse(input)), 'validation', 'network.command')
       if (!parsed.ok) return parsed

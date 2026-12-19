@@ -93,6 +93,9 @@ try {
                 processed: client.processed,
               }
               const value = client.read(x)
+              ok(await peer.join())
+              const verified = ok(await peer.confirm(action))
+              order.confirmed = verified.result.ok && verified.epoch === 1 && client.epoch === 2
               const joined = client.online
               ok(await peer.leave())
               connection.dispose()
@@ -157,6 +160,7 @@ try {
             balance: 12,
             items: 2,
             processed: 2,
+            confirmed: true,
           })
           assert.equal(observation.marker, 239)
           assert.equal(observation.joined, true)
