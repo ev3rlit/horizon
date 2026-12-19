@@ -26,14 +26,14 @@ export function acceptsArgument(input: CommandInput | undefined, value: number |
     value <= input.max
   )
 }
-const sphereSchema = z.strictObject({
+export const sphereSchema = z.strictObject({
   kind: z.literal('sphere'),
   entity: id,
   layer,
   center: position,
   radius: measure.positive(),
 })
-const sweepSchema = z.strictObject({
+export const sweepSchema = z.strictObject({
   kind: z.literal('sweep'),
   id,
   event: id,
@@ -78,6 +78,7 @@ export const domainSchema = z.strictObject({
 export type Domain = z.infer<typeof domainSchema>
 export type Body = Domain['bodies'][number]
 export type Command = Domain['commands'][number]
+export type Sweep = z.infer<typeof sweepSchema>
 export type Route = Domain['routes'][number]
 export type DomainPart = Domain | GamePart | Binding | Body | Command | Route
 export const sphere = (entity: string, center: Position, radius: number, layer = 'default'): Body => ({
@@ -105,7 +106,7 @@ export const sweep = (
     value?: number
     input?: CommandInput
   },
-): Command => ({
+): Sweep => ({
   kind: 'sweep',
   id,
   event,

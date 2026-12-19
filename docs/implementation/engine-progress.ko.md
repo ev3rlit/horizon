@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 구역 경계의 첫 접촉과 동적 위치의 공간 인덱스
+
+- `a640c9c` 이후 도메인의 `sphere`와 `sweep`을 `src/engine/streaming/{schema,index,contacts,session}.ts`의 `probe`와 `act`로 연결했다. 구역 좌표에서 월드 좌표로 옮기고 `src/engine/domains/spatial.ts`로 레이어별 후보를 좁힌다. 비활성 구역의 물체가 앞설 수 있으면 `stream.unloaded`로 거부한다. 활성 구역의 실시간 신호를 읽고 한 대상에만 입력한다. 동적 수평 위치는 영역 내의 상·하한이 필요하고, 물체 자체의 이동 궤적은 계산하지 않는다. `docs/streaming.ko.md`의 예제를 설치 검사에서 실행했다.
+- `tests/composition-streaming-contacts.test.ts` 5건 실패 후 독립적인 이차방정식 전수 계산 2,400경로와 대조했다. `src/engine/domains/physics.ts`의 작은 거리에서 제곱값이 0이 되거나 역수가 발산하던 문제도 재현했다. `tests/composition-domain.test.ts`는 최솟값까지 동일한 접촉 비율 0.5를 확인한다. `tests/streaming-browser.mjs`에서 Chrome 요청의 1/3 지점에 경계를 넘어 만난 부두가 재시작 후 한 번만 응답했다.
+- `npm run bench:streaming`은 Apple M1 Max, Node 24.18.0, 4,096개 물체와 25개 활성 구역, 높이 신호를 사용하는 고정 경로 512건이다. 전체 경계 폭과 중심 분포를 기준으로 공간을 나누는 두 방식을 번갈아 각각 16회 측정해 중앙값 49.029ms와 1.935ms를 얻었다. 전수 검색과 모두 335건의 접촉 정보가 일치했다. 특정 입력의 질의 시간이며 로딩과 컴파일은 제외했다.
+- `npm run check`, `schema`, `worlds:check`, `test:streaming` 14건과 수명 검사, `test:streaming:browser`, `bench:composition`, `test:composition` 293건, `test:ui` 32건, `test:network` 35건, `npm test` 698건, `test:consumer` 통과. `artifacts/engine/{sweep-scale-before,sweep-scale,stream-contacts-red,stream-abba,stream-contact-regression,stream-contact-consumer,stream-integration}.log`와 `stream-contact-browser/results.json` 참조. 이전 월드 스키마와 다른 스크립트는 보존했다.
+- 다음은 오류 경계다. `onError` 관찰자가 받은 미처리 실패가 `world.drain()`에서 복구된 오류로 표시되지 않게 구분하고, 알려지지 않은 이벤트·시드·시간·재진입의 안정적인 오류 코드와 확정 여부를 검증한다.
+
 ## 2026-12-20 KST · 월드 구역 선택과 엔티티의 해제·재방문
 
 - `58a3982` 이후 `src/engine/streaming/{schema,index,session}.ts`에서 `streaming`, `grid(meters(64), 1)`, `chunk`, `asset`을 `everlight-engine/streaming`으로 공개했다. 선택한 구역만 로드하고 방문 중의 로컬 시계·규칙·효과·난수·대기 상태를 구역 단위로 보관한다. `src/engine/persistence/index.ts`의 `find`는 슬롯 부재와 저장소 오류를 구분한다. 새 구역에 실패하면 이전 실행기를 보존하고 대기 중인 새 출력을 폐기한다. 이미 확정한 쓰기는 `context.saved`에 남는다. 각 구역의 게임은 독립적이며 시간은 호스트가 진행한다. `docs/{streaming,persistence}.ko.md`에 예제와 한계를 기록했다.

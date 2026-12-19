@@ -45,6 +45,7 @@
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
+    "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
     "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",

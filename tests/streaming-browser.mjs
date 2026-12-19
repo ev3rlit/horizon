@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { stringify } from 'yaml'
+import { sphere } from '../src/engine/domains/index.ts'
 import { browserTest } from './browser.mjs'
 import {
   game,
@@ -30,7 +31,7 @@ const market = game(entity('Shop', component('goods', 3)))
 const manifest = streaming(
   'Coast',
   grid(meters(16)),
-  chunk('dock', -1, 0, asset('harbor')),
+  chunk('dock', -1, 0, asset('harbor'), sphere('Pier', [15.75, 0, 3], 0.75)),
   chunk('square', 0, 0, asset('market')),
   chunk('dunes', 1, 0, asset('absent')),
 )
@@ -116,7 +117,9 @@ await browserTest(
               return loadDeclaration('/coast-fixture/' + path, format, (doc) => doc, policy, { signal })
             },
           })
-          window.trip = { store, world, value, boats: ref('Pier', 'boats') }
+          const { sweep } = await import('/src/engine/domains/schema.ts')
+          const call = sweep('ferry', 'call', { from: [1.75, 0, 3], to: [-1.25, 0, 3], radius: 0.25 })
+          window.trip = { store, world, value, boats: ref('Pier', 'boats'), call }
         }, manifest)
         return page
       }
@@ -125,14 +128,23 @@ await browserTest(
         const { world, value } = window.trip
         value(await world.focus(-1, 0))
         const dock = value(world.get('dock'))
-        value(dock.send('call'))
+        const contact = value(world.act(window.trip.call))
         value(dock.advanceTo(0.75))
         const controller = new AbortController()
         window.trip.controller = controller
         window.trip.moving = world.focus(0, 0, controller.signal)
-        return world.drain().map((e) => e.output.name)
+        return { contact, events: world.drain().map((e) => e.output.name) }
       })
-      assert.deepEqual(initial, ['open'])
+      assert.deepEqual(initial, {
+        contact: {
+          chunk: 'dock',
+          entity: 'Pier',
+          fraction: 1 / 3,
+          point: [0.5, 0, 3],
+          normal: [1, 0, 0],
+        },
+        events: ['open'],
+      })
       await within(started)
       const interrupted = await first.evaluate(async () => {
         const { controller, moving, world, value, boats } = window.trip
@@ -155,13 +167,16 @@ await browserTest(
         boats: 0,
         pending: [],
       })
-      await first.evaluate(async () => {
+      const dormant = await first.evaluate(async () => {
         const { world, store, value } = window.trip
         value(await world.focus(0, 0))
+        const dormant = world.act(window.trip.call)
         value(value(world.get('square')).advanceTo(30))
         value(await world.suspend())
         store.close()
+        return dormant.error?.code
       })
+      assert.equal(dormant, 'stream.unloaded')
       await first.close()
       const second = await open()
       const resumed = await second.evaluate(async () => {
@@ -191,7 +206,7 @@ await browserTest(
       assert.deepEqual(errors, [])
       await writeFile(
         dir + '/results.json',
-        JSON.stringify({ initial, interrupted, resumed, hits, errors }, null, 2),
+        JSON.stringify({ initial, interrupted, dormant, resumed, hits, errors }, null, 2),
       )
       console.log(
         'PASS cancelled fetch, 503 retry, 404 rejection, tab close and timed arrival after IndexedDB restore',

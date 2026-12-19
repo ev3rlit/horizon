@@ -62,3 +62,39 @@ value(await world.suspend())
 새 구역을 모두 준비하고 떠날 구역을 하나씩 조건부 저장합니다. 새 구역의 첫 출력은 교체가 확정된 뒤에만 공개합니다. 로드·저장·취소가 실패해도 이전 구역에서 계속 플레이할 수 있습니다. 새 구역의 첫 실행이 실패하면 `error.context.committed`는 `false`입니다. 외부 선언이나 저장 파일 내부 위치는 `error.context.detailPath`에서 찾을 수 있습니다. 이미 저장한 구역은 `error.context.saved`에서 확인합니다. 저장소는 구역마다 쓰기를 확정하므로 앞선 쓰기를 되돌리지 않습니다. 저장 성공 여부가 불명확하면 저장소를 먼저 확인하세요. 오래된 번호로 다시 덮어쓰면 `save.conflict`가 반환됩니다.
 
 전환 중의 추가 전환이나 변경은 `stream.busy`로 거부합니다. `suspend()`는 모든 활성 구역을 저장하고 내립니다. `discard()`는 호스트가 현재 메모리 상태를 명시적으로 포기할 때만 사용합니다. 이미 저장한 기록은 삭제하지 않습니다.
+
+## 구역 경계에서 첫 접촉 찾기
+
+`chunk`에는 게임 뒤에 [도메인의 구](domains.ko.md)를 여러 개 붙일 수 있습니다. 구의 중심은 **구역 기준 미터 좌표**입니다. x와 z의 원점은 칸 번호에 변 길이를 곱한 위치이고 y의 원점은 월드와 같습니다. 중심이 경계에 있거나 반지름이 다음 칸까지 뻗어도 됩니다. `sweep`의 시작과 끝은 **월드 기준 미터 좌표**로 지정합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { bounds, component, entity, game, increment, payload, ref, when, event }
+  from 'everlight-engine/composition'
+import { sphere, sweep, integerInput } from 'everlight-engine/domains'
+import { memoryStore } from 'everlight-engine/persistence'
+import { streaming, grid, meters, chunk, compileStreaming } from 'everlight-engine/streaming'
+
+const post = game(entity('Gate', component('x', 0.5, bounds(0, 10)), component('passes', 0),
+  when(event('enter'), increment('passes', payload()))))
+const plan = compileStreaming(streaming('Pass', grid(meters(10), 1),
+  chunk('road', -1, 0, game()),
+  chunk('east', 0, 0, post, sphere('Gate', [ref('Gate', 'x'), 0, 3], 0.75))))
+const world = plan.open(memoryStore())
+assert.ok((await world.focus(-1, 0)).ok)
+const arrival = sweep('visit', 'enter', {
+  from: [-2, 0, 3], to: [5, 0, 3], radius: 0.25, input: integerInput(1, 3),
+})
+const seen = world.probe(arrival)
+assert.deepEqual(seen.value.point, [-0.25, 0, 3])
+const gate = world.get('east').value
+assert.equal(gate.read(ref('Gate', 'passes')).value, 0)
+assert.deepEqual(world.act(arrival, 2), seen)
+assert.equal(gate.read(ref('Gate', 'passes')).value, 2)
+assert.ok((await world.suspend()).ok)
+```
+
+- `world.probe(sweep)`은 상태를 읽고 첫 접촉 또는 `null`을 돌려줍니다. `world.act(sweep, value?)`는 현재 위치에서 다시 판정해 딱 한 대상에 이벤트를 보냅니다. 빗나간 동작은 `physics.miss`로 거부합니다. 입력으로 보낼 수 있는 동작은 호스트가 선택해야 합니다. 이 API로 원격 사용자의 권한을 확인하지 않습니다.
+- 충돌 시점이 같으면 구역 ID, 엔티티 ID, 같은 엔티티 안의 선언 순서로 결정합니다. `fraction`은 시작부터 끝까지의 비율입니다. 표면의 점과 법선은 월드 기준입니다.
+- x와 z를 신호로 연결하려면 0부터 구역의 변 길이 안에 드는 `bounds`를 선언합니다. y와 마찬가지로 명시적인 엔티티 참조가 필요합니다. 후보를 좁힐 때 구역이 비활성이어도 보장되는 범위만 사용합니다. 실행기가 있는 구역은 실제 신호를 읽고 접촉을 검사합니다.
+- 먼저 닿을 가능성이 있는 구역의 상태가 없으면 `stream.unloaded`와 `context.chunk`을 돌려줍니다. 정적 구는 실제 교차한 경우에만 해당합니다. 움직일 수 있는 구는 저장된 위치를 확인하지 못했으므로 보수적으로 거부할 수 있습니다. 해당 구역과 시작 지점이 함께 활성화되도록 시야를 조정하고 다시 판정하세요. `probe`와 `act`는 임의로 파일을 읽거나 구역을 바꾸지 않습니다.

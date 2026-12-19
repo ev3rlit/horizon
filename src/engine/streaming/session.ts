@@ -17,8 +17,10 @@ import {
   type Result,
 } from '../result.js'
 import type { Chunk } from './schema.js'
+import { bindBodies, type StreamHit, type contacts } from './contacts.js'
+import type { Sweep } from '../domains/schema.js'
 
-export type Cell = { index: number; chunk: Chunk; plan?: GamePlan }
+export type Cell = { index: number; chunk: Chunk; size: number; plan?: GamePlan }
 
 export type StreamOptions = {
   seed?: number
@@ -44,6 +46,8 @@ export interface ChunkView {
 }
 export interface StreamSession {
   readonly active: readonly string[]
+  probe(op: Sweep): Result<StreamHit | null>
+  act(op: Sweep, value?: number): Result<StreamHit>
   get(id: string): Result<ChunkView>
   query(...components: string[]): { chunk: string; entity: string }[]
   focus(xMeters: number, zMeters: number, signal?: AbortSignal): Promise<Result<Transition>>
@@ -54,6 +58,7 @@ export interface StreamSession {
 }
 type Resident = {
   cell: Cell
+  plan: GamePlan
   run: Simulation
   revision: number
   visit: symbol
@@ -92,6 +97,7 @@ export function session(
   store: SaveStore,
   { seed, load }: StreamOptions,
   options: CompileOptions,
+  collide: ReturnType<typeof contacts>,
 ): StreamSession {
   const saves = compilePersistence(persistence('stream.' + id, 1), store)
   let active = new Map<string, Resident>()
@@ -134,7 +140,7 @@ export function session(
     const resumed: string[] = []
     let pending: StreamEvent[] | undefined = []
     let cell: Cell | undefined
-    let step: 'source' | 'load' | 'start' | 'save' = 'source'
+    let step: 'source' | 'load' | 'start' | 'save' | 'body' = 'source'
     try {
       check(signal)
       for (const current of target) {
@@ -148,6 +154,10 @@ export function session(
         step = 'source'
         const plan = await link(current, load, options, signal)
         check(signal)
+        if (!current.plan) {
+          step = 'body'
+          bindBodies(current.chunk, current.size, plan)
+        }
         step = 'load'
         const checkpoint = unwrap(await saves.find(id, signal))
         check(signal)
@@ -160,7 +170,13 @@ export function session(
         const run = checkpoint
           ? unwrap(plan.tryRestore(checkpoint.snapshot, observers))
           : plan.prepare({ ...observers, seed })
-        const resident = { cell: current, run, revision: checkpoint?.revision ?? 0, visit: Symbol(id) }
+        const resident = {
+          cell: current,
+          plan,
+          run,
+          revision: checkpoint?.revision ?? 0,
+          visit: Symbol(id),
+        }
         staged.push(resident)
         if (checkpoint) resumed.push(id)
         else run.advanceTo(0)
@@ -192,6 +208,12 @@ export function session(
     } catch (e) {
       for (const state of staged) state.run.dispose()
       const cause = asIssue(e, step === 'start' ? 'runtime' : 'effect', 'stream.' + step)
+      if (step === 'body' && cell)
+        return err({
+          ...cause,
+          path: ['chunks', cell.index, ...cause.path],
+          context: { ...cause.context, committed: false, saved },
+        })
       const fromGame = step === 'source' || step === 'start'
       const path = cell ? ['chunks', cell.index] : []
       const inline = cell && !('kind' in cell.chunk.source)
@@ -217,6 +239,16 @@ export function session(
   return Object.freeze<StreamSession>({
     get active() {
       return [...active.keys()]
+    },
+    probe: (op) => attempt(() => collide(active, op, false), 'runtime', 'stream.contact'),
+    act(op, value) {
+      if (locked) return busy()
+      locked = true
+      try {
+        return attempt(() => collide(active, op, true, value)!, 'runtime', 'stream.contact')
+      } finally {
+        locked = false
+      }
     },
     get(id) {
       const state = active.get(id)

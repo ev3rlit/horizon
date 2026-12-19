@@ -5,6 +5,8 @@ import type { SaveStore } from '../persistence/store.js'
 import { asIssue, attempt, EngineFault, issue } from '../result.js'
 import { streamingSchema } from './schema.js'
 import { session, type Cell, type StreamOptions } from './session.js'
+import { bindBodies, contacts } from './contacts.js'
+export type { StreamHit } from './contacts.js'
 export * from './schema.js'
 export type { ChunkView, StreamEvent, StreamOptions, Transition, StreamSession } from './session.js'
 
@@ -35,7 +37,7 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
           context: { x: chunk.x, z: chunk.z },
         }),
       )
-    const cell: Cell = { index, chunk }
+    const cell: Cell = { index, chunk, size }
     if (!('kind' in chunk.source)) {
       try {
         cell.plan = compileGame(chunk.source, options)
@@ -48,9 +50,18 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
         })
       }
     }
+    if (cell.plan) {
+      try {
+        bindBodies(chunk, size, cell.plan)
+      } catch (error) {
+        const cause = asIssue(error, 'compile', 'stream.body')
+        throw new EngineFault({ ...cause, path: ['chunks', index, ...cause.path] })
+      }
+    }
     row.set(chunk.x, cell)
     rows.set(chunk.z, row)
   }
+  const collide = contacts(ir)
   function select(xMeters: number, zMeters: number) {
     const x = Math.floor(xMeters / size),
       z = Math.floor(zMeters / size)
@@ -72,7 +83,7 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
     select: (xMeters: number, zMeters: number) =>
       attempt(() => select(xMeters, zMeters).map((c) => c.chunk.id)),
     open: (store: SaveStore, settings: StreamOptions = {}) =>
-      session(ir.id, select, store, settings, options),
+      session(ir.id, select, store, settings, options, collide),
   })
 }
 export const compileStreamingResult = (source: unknown, options?: CompileOptions) =>

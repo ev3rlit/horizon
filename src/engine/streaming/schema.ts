@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
+import { sphereSchema, type Body } from '../domains/schema.js'
 import type { Part } from '../composition/dsl.js'
 import { gameSchema, id } from '../composition/schema.js'
 
@@ -18,6 +19,7 @@ const chunkSchema = z.strictObject({
   x: z.int32(),
   z: z.int32(),
   source: z.union([gameSchema, assetSchema]),
+  bodies: z.array(sphereSchema).min(1).max(8192).optional(),
 })
 export const streamingSchema = z.strictObject({
   kind: z.literal('streaming'),
@@ -33,13 +35,16 @@ export type Grid = z.infer<typeof gridSchema>
 /** Size is measured in metres. Radius counts neighbouring cells in each axis. */
 export const grid = (size: Meters, radius = 0): Grid => ({ kind: 'grid', size, radius })
 export const asset = (id: string): z.infer<typeof assetSchema> => ({ kind: 'asset', id })
-export const chunk = (id: string, x: number, z: number, source: Chunk['source']): Chunk => ({
-  kind: 'chunk',
-  id,
-  x,
-  z,
-  source,
-})
+export function chunk(
+  id: string,
+  x: number,
+  z: number,
+  source: Chunk['source'],
+  ...parts: Part<Body>[]
+): Chunk {
+  const bodies = parts.flat()
+  return { kind: 'chunk', id, x, z, source, ...(bodies.length && { bodies }) }
+}
 export function streaming(id: string, grid: Grid, ...parts: Part<Chunk>[]): Streaming {
   const ir = { kind: 'streaming', version: 1, id, grid, chunks: parts.flat() }
   checkTree(ir)

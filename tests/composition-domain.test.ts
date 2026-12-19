@@ -129,3 +129,22 @@ test('Broken links are path-addressed before a command can reach the host', () =
     assert.equal(result.error.phase, 'compile')
   }
 })
+
+test('Scaling a swept contact down preserves its time, finite normal and misses', () => {
+  for (const s of [1, 1e-120, 1e-162, 1e-180, 1e-309, Number.MIN_VALUE]) {
+    const hit = sweepSphere([0, 0, 0], [4 * s, 0, 0], 0, [3 * s, 0, 0], s)
+    assert.ok(hit, String(s))
+    assert.ok(Math.abs(hit.fraction - 0.5) < 1e-14, String(s))
+    assert.deepEqual(hit.normal, [-1, 0, 0])
+    assert.deepEqual(hit.point, [3 * s - s, 0, 0])
+    assert.equal(sweepSphere([0, 0, 0], [s, 0, 0], 0, [3 * s, 0, 0], s), undefined)
+    assert.equal(
+      sweepSphere([0, 0, 0], [s, 0, 0], 0, [1, 0, 0], 0.1)?.fraction,
+      s === 1 ? 0.9 : undefined,
+    )
+    const center = sweepSphere([0, 0, 0], [s, s, 0], 0, [0, 0, 0], 1)
+    assert.ok(center)
+    assert.ok(Math.abs(Math.hypot(...center.normal) - 1) < 1e-14)
+    assert.ok(Math.abs(center.normal[0] + Math.SQRT1_2) < 1e-14)
+  }
+})
