@@ -2,6 +2,8 @@ import { z } from 'zod'
 import {
   asIssue,
   compileClock,
+  microseconds,
+  readSave,
   networkCommandSchema,
   networkSchema,
   protocolSchema,
@@ -13,7 +15,7 @@ import {
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { auxiliarySource, located, readSource, source } from './input.js'
+import { auxiliarySource, checkOperands, located, readOperand, readSource, source } from './input.js'
 import { overlaidSource } from './locations.js'
 import { composeNetwork, readNetwork, replicationResources } from './replication.js'
 import { elapsed, entityId, play } from './program.js'
@@ -55,6 +57,8 @@ const options = z.strictObject({
   at: play.at,
   clock: play.clock,
   seed: play.seed,
+  save: text.describe('Trusted portable save file (- for stdin)').optional(),
+  serverId: entityId.describe('New server session ID, required when resuming a save').optional(),
 })
 const replayOptions = options.extend({
   actions: text.describe('Ordered steps for this replica').optional(),
@@ -81,8 +85,20 @@ function signal(key: string) {
   const [entity, component] = key.split('.')
   return ref(entity, component)
 }
-async function playback(env: Environment, args: z.output<typeof replayOptions>) {
+async function playback(env: Environment, args: Omit<z.output<typeof replayOptions>, 'peer'>) {
+  if (args.save) {
+    if (!args.serverId)
+      reject('input.required', ['arguments', 'serverId'], '저장 파일을 복원할 새 서버 ID를 지정하세요.')
+    for (const key of ['seed', 'replay'] as const) {
+      if (args[key] !== undefined)
+        reject('input.conflict', ['arguments', key], '저장 파일의 시드와 재생 입력을 사용하세요.')
+    }
+  }
+  checkOperands(args, { save: args.save })
   const plan = await readNetwork(env, args)
+  const saved = args.save ? await readOperand(env, args.save, 'save') : undefined
+  const snapshot = saved?.interpret(readSave).snapshot
+  const start = snapshot ? microseconds(snapshot.tick) : seconds(0)
   const clock = args.clock
     ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
     : undefined
@@ -91,23 +107,33 @@ async function playback(env: Environment, args: z.output<typeof replayOptions>) 
     : []
   const list = args.actions ? await auxiliarySource(env, args.actions, 'actions') : undefined
   const diagnose = list && overlaidSource(list.diagnose, ['actions'], list.diagnose)
-  const instructions =
-    list && diagnose ? located(diagnose, () => parse(actions, list.value, ['actions'])) : []
-  const sequence = instructions.map((item, i) => {
-    const at = elapsed(String(item.at), clock, ['actions', i, 'at'])
-    return item.kind === 'sample'
-      ? { ...item, at, time: elapsed(String(item.time), clock, ['actions', i, 'time']) }
-      : { ...item, at }
-  })
-  for (const [i, item] of sequence.entries()) {
-    if (i && sequence[i - 1].at > item.at)
-      reject('actions.order', ['actions', i, 'at'], '시간 순서대로 입력하세요.')
-  }
+  const sequence =
+    list && diagnose
+      ? located(diagnose, () => {
+          const steps = parse(actions, list.value, ['actions']).map((item, i) => {
+            const path = ['actions', i, 'at']
+            const at = elapsed(String(item.at), clock, path)
+            return item.kind === 'sample'
+              ? { ...item, at, time: elapsed(String(item.time), clock, ['actions', i, 'time']) }
+              : { ...item, at }
+          })
+          for (const [i, item] of steps.entries()) {
+            if (i && steps[i - 1].at > item.at)
+              reject('actions.order', ['actions', i, 'at'], '시간 순서대로 입력하세요.')
+          }
+          return steps
+        })
+      : []
   const at = args.at
     ? elapsed(args.at, clock)
-    : seconds(Math.max(inputs.at(-1)?.at ?? 0, sequence.at(-1)?.at ?? 0))
+    : seconds(Math.max(start, inputs.at(-1)?.at ?? 0, sequence.at(-1)?.at ?? 0))
   checkCancelled(env.signal)
-  return { at, sequence, diagnose, host: plan.server('inspector', { inputs, seed: args.seed ?? 0 }) }
+  const server = args.serverId ?? 'inspector'
+  const host =
+    snapshot && saved
+      ? located(saved.diagnose, () => unwrap(plan.resume(server, snapshot)))
+      : plan.server(server, { inputs, seed: args.seed ?? 0 })
+  return { at, sequence, diagnose, host }
 }
 
 /** A fresh, private engine server and replica per invocation. Only a published
@@ -170,7 +196,8 @@ async function replayPeer(
         }
       } catch (error) {
         const detail = asIssue(error)
-        const problem = { ...detail, path: ['actions', i, ...detail.path] }
+        const suffix = detail.code === 'runtime.time' && detail.path.length === 0 ? ['at'] : detail.path
+        const problem = { ...detail, path: ['actions', i, ...suffix] }
         throw new ObservedFailure(problem, report(), diagnose?.(problem))
       }
     }
@@ -179,6 +206,36 @@ async function replayPeer(
     return report(corrections)
   } finally {
     if (client.online) await link.leave()
+  }
+}
+
+export const networkCapture = z.strictObject({
+  network: text.describe('Local network authority declaration (- for stdin)').optional(),
+  ...replayOptions.pick({
+    replay: true,
+    clock: true,
+    at: true,
+    seed: true,
+    serverId: true,
+    actions: true,
+  }).shape,
+  peer: entityId.describe('Peer delivering the requested actions').optional(),
+})
+
+/** Capturing a trusted authority is distinct from asking a replica for a
+ * projection. Save bytes include the full game and must stay with the host. */
+export async function captureNetwork(env: Environment, args: z.output<typeof networkCapture>) {
+  const { network, peer, actions, replay, clock, at, seed, serverId } = args
+  if (!network) reject('input.required', ['arguments', 'network'], '네트워크 선언을 지정하세요.')
+  if (!!peer !== !!actions)
+    reject('input.required', ['arguments', peer ? 'actions' : 'peer'], '피어와 입력을 함께 지정하세요.')
+  const data = await playback(env, { file: network, actions, replay, clock, at, seed, serverId })
+  try {
+    if (peer) await replayPeer(env, peer, data)
+    else unwrap(data.host.advanceTo(data.at))
+    return data.host.snapshot()
+  } finally {
+    data.host.dispose()
   }
 }
 
@@ -237,8 +294,12 @@ const resource: Resource = {
       args: replayOptions,
       result: replayResult,
       async run({ env }, args) {
-        if (!args.replay && !args.actions)
-          reject('input.required', ['arguments', 'replay'], '재생 파일이나 피어 입력을 지정하세요.')
+        if (!args.replay && !args.actions && !args.save)
+          reject(
+            'input.required',
+            ['arguments', 'replay'],
+            '재생 파일, 저장 파일 또는 피어 입력을 지정하세요.',
+          )
         const data = await playback(env, args)
         try {
           return await replayPeer(env, args.peer, data)

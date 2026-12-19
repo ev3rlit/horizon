@@ -11,9 +11,10 @@ import {
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
-import { readSource, source, type Source } from './input.js'
+import { checkOperands, readSource, source, type Source } from './input.js'
+import { captureNetwork, networkCapture } from './network.js'
 import { eventFields, observe, play } from './program.js'
-import { unwrap, type Environment } from './protocol.js'
+import { reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export async function policyFrom(env: Environment, args: Source, store: SaveStore = memoryStore()) {
@@ -69,14 +70,30 @@ const saves: Resource = {
       ...runFile,
       verb: 'create',
       id: 'required',
-      session: 'required',
-      summary: 'Return a new portable save from a session without publishing a slot',
-      args: z.strictObject({ ...source, passThrough }),
+      session: 'optional',
+      summary: 'Create a portable save from a session or a local network authority',
+      args: z.strictObject({ ...source, ...networkCapture.shape, passThrough }),
       result: saveSchema,
       async run({ command, env }, args) {
+        const { session } = command.context
+        if (session) {
+          for (const key of networkCapture.keyof().options) {
+            if (args[key] !== undefined)
+              reject(
+                'input.conflict',
+                ['arguments', key],
+                '세션과 새 네트워크 입력을 함께 지정할 수 없습니다.',
+              )
+          }
+        } else if (!args.network) {
+          reject('context.session', ['context', 'session'], '원본 세션 또는 네트워크를 지정하세요.')
+        }
+        checkOperands(args, { network: args.network })
         const policy = await policyFrom(env, args)
         const slot = command.resource.id!
-        const snapshot = await inspectSession(env, command.context.session!, (run) => run.snapshot())
+        const snapshot = session
+          ? await inspectSession(env, session, (run) => run.snapshot())
+          : await captureNetwork(env, args)
         unwrap(await policy.save(slot, { snapshot: () => snapshot }, 0, env.signal))
         return unwrap(await policy.load(slot, env.signal))
       },

@@ -244,6 +244,48 @@ try {
   assert.deepEqual(owner.values, { 'Lift.x': 10.01, 'Lift.count': 1 })
   assert.equal(owner.epoch, 2)
   assert.equal(owner.processed, 1)
+  const authoritySave = cli([
+    'create',
+    'save',
+    'base',
+    '-f',
+    lift + 'persistence.yaml',
+    '--network',
+    lift + 'network.yaml',
+    '--replay',
+    lift + 'replay.json',
+    '--peer',
+    'Ada',
+    '--actions',
+    lift + 'peer.yaml',
+    '--at',
+    '51ms',
+    '--pass-through',
+  ])
+  const hostArgs = [
+    'inspect',
+    'network',
+    '-f',
+    lift + 'network.yaml',
+    '--server-id',
+    'dayTwo',
+    '--at',
+    '100ms',
+    '--save',
+    '-',
+    '--peer',
+  ]
+  const resumedHost = cli([...hostArgs, 'Ada'], 0, JSON.stringify(authoritySave)).value
+  assert.equal(resumedHost.session, 'dayTwo')
+  assert.equal(resumedHost.processed, 0)
+  assert.deepEqual(
+    resumedHost.fields.map(({ value }) => value),
+    [10.01, 1],
+  )
+  assert.deepEqual(
+    cli([...hostArgs, 'Bo'], 0, JSON.stringify(authoritySave)).value.fields,
+    visitor.fields,
+  )
   const depot = examples + 'depot.domain.yaml',
     navigation = examples + 'home.navigate.yaml'
   const route = cli(['query', 'route', 'Drone', '-f', depot, '--navigation', navigation]).value.route

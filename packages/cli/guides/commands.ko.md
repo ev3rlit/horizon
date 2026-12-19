@@ -221,6 +221,24 @@ everlight replay network -f examples/lift.network.yaml --peer Ada \
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 서버의 게임을 저장하고 새 ID로 재개하기
+
+```sh
+everlight create save base -f examples/lift.persistence.yaml \
+  --network examples/lift.network.yaml --server-id stageOne \
+  --replay examples/lift.replay.json --peer Ada --actions examples/lift.peer.yaml \
+  --at 51ms --pass-through > base.json
+everlight inspect network -f examples/lift.network.yaml --peer Ada \
+  --save base.json --server-id stageTwo --at 100ms --json
+everlight validate save -f base.json --pass-through |
+  everlight replay network -f examples/lift.network.yaml --peer Bo \
+    --save - --server-id stageThree --at 100ms --json
+```
+
+51ms에 이미 반영된 스위치 명령은 복원 이후 다시 처리되지 않는다. 100ms에 Ada는 위치 10.01과 횟수 1을 보고 Bo는 위치만 본다. 저장 파일에는 서버의 전체 게임과 비공개 값이 포함된다. 신뢰하는 호스트에서만 읽는다. `--peer`와 `--actions`는 저장 직전 재생할 입력을 정하며 생략할 때는 둘 다 뺀다.
+
+`--save`를 읽으면 게임 선언이 현재 네트워크와 일치해야 한다. 시드와 재생 입력은 저장 파일에서 복구한다. 시각을 생략하면 저장 시점 또는 마지막 피어 입력까지 진행한다. 기존 서버의 피어와 전달 기록은 복원되지 않는다. 파일에 과거 서버 이름이 없으므로 호출자가 새 `--server-id`를 지정해야 한다.
+
 ### 플러그인의 복제 계약 검사
 
 ```sh

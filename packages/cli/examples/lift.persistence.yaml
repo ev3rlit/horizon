@@ -1,0 +1,5 @@
+kind: persistence
+version: 1
+id: lift.access
+gameVersion: 1
+policies: []

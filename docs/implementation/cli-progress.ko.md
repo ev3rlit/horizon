@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H13 · 네트워크 서버 저장과 피어 복원
+
+- `packages/cli/src/{network,saves,core}.ts`, `examples/lift.persistence.yaml`, 명령 가이드와 `tests/{network-resume.test.ts,consumer.mjs}`. `create save --network`가 호스트의 게임을 저장한다. `inspect network`와 `replay network`에서 `--save`와 `--server-id`를 주면 현재 네트워크 계획의 `resume`으로 복원한다. 저장 파일의 시드와 입력을 유지하며 이전 피어의 전송 번호·접속 이력은 재사용하지 않는다. 저장 파일을 피어로 보내면 안 된다.
+- 신규 4건 실패를 확인하고 구현한 뒤 변경된 코어 `664e4d4`의 `runtime.time` 및 원문 진단을 적용했다. 51ms 저장본에서 100ms로 진행해 Ada는 위치 10.01과 횟수 1, Bo는 위치만 받았다. 2초 지연 효과, 중복 전달, 다른 게임, 이전 시각, 입력·시드 재지정, 두 표준 입력을 검사했다. A의 타입 검사와 132건, `npm --prefix packages/cli run test:consumer` 18개 예제 블록 포함 통과. `artifacts/cli/{phase-h13-before.log,phase-h13-focus.log,phase-h13-core.log,phase-h13.log,consumer.json}`.
+- 과거 서버 ID는 저장 데이터에 없다. 새 ID를 배정하는 책임은 호출자에게 있다. 네트워크 전송은 프로세스 내부다. 다음은 저장 선언과 스냅샷의 진단 범위다. 시간 역행과 지연 실패, 외부 저장 번호와 내부 입력 커서 오류가 Studio와 일치해야 한다.
+
 ## 2026-12-20 KST · H12 · 프로젝트 저장 슬롯과 조건부 쓰기
 
 - `packages/cli/src/{slots,index}.ts`, `tests/{slots.test.ts,consumer.mjs}`, README와 명령 가이드. `get slots`, `save slot`, `inspect slot`, `export slot`은 게임 ID와 슬롯으로 격리한 `SaveStore`를 사용한다. 원본 세션 해시, 슬롯의 정수 번호와 실제 읽은 파일 해시를 구분한다. 쓰기는 한 문서씩, 생성은 부재할 때만 가능하다. 미리보기·버전 이행·조회는 파일을 변경하지 않는다.

@@ -104,6 +104,7 @@ export {
   duration,
   instant,
   milliseconds,
+  microseconds,
   seconds,
 } from '../../../src/engine/chrono/index.js'
 export {
