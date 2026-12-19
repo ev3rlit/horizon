@@ -107,6 +107,13 @@ everlight validate command -f scout.command.json --format yaml --pass-through |
 
 명령 자체를 검증하면 예상 효과와 권한을 알 수 있다. 대상 데이터와 버전은 실행하거나 미리 볼 때 확인한다. `--request`는 저장된 요청 ID를 보존한다. 프로젝트 문자열도 호스트의 명시적 선택과 일치해야 한다. 명령을 파일에서 읽으면 실제 입력을 표준 입력으로 전달할 수 있다. 명령을 표준 입력에서 읽은 경우 같은 스트림을 다시 사용하지 않는다.
 
+```sh
+everlight validate game -f "$game" --pass-through --emit-command > validate.command.json
+everlight --request validate.command.json --read-only | everlight compile game --stdin --json
+```
+
+`--pass-through`는 명령을 저장할 때 넣는다. 실행 시에는 저장된 옵션을 사용한다. 성공한 경우 원래 명령과 동일하게 선언만 전달하고 실패 시 요청 ID를 포함한 오류를 반환한다. 스트림의 출력 형식은 실행할 때 선택한다.
+
 아래 첫 명령은 일부러 없는 엔티티를 조회한다. 실패 응답에서 `error.code`, `phase`, `path`, `context`, 선택적인 `cause`를 검사한다. `explain error`는 원인과 병렬 분기 오류를 별도로 보여 준다.
 
 ```sh
@@ -181,6 +188,8 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 
 ```sh
 everlight watch entity Scout --session summit --filter 'output.*' --format ndjson
+everlight watch entity Scout --session summit --filter 'output.*' --emit-command > events.command.json
+everlight --request events.command.json --format ndjson
 everlight inspect session rescue --json > before-party.json
 base=$(node -p "require('./before-party.json').value.revision")
 cursor=$(node -p "require('./before-party.json').value.latest")

@@ -3,7 +3,8 @@ import { preflight } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
-import { help, parseArgv, type Invocation } from './argv.js'
+import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
+import { parseCommand, requestIdOf } from './wire.js'
 import {
   bindEnvironment,
   execute,
@@ -131,9 +132,11 @@ export async function runCli(
   const hints = responseHints(boundary < 0 ? argv : argv.slice(0, boundary), requestId)
   const lines: string[] = []
   let invocation: Invocation | undefined, response: Response
+  let correlation: string | null = hints.id
   try {
     invocation = parseArgv(argv, registry, requestId)
     const { command } = invocation
+    correlation = command.requestId
     if (invocation.help)
       response = {
         ok: true,
@@ -166,8 +169,16 @@ export async function runCli(
         await preflight(command, env, registry)
         const payload = await readDocument(env, command.arguments)
         const transportUsesStdin = inputPath(command.arguments) === '-'
+        correlation = requestIdOf(payload)
+        const target = parseCommand(payload)
+        const { resource, op } = registry.resolve(target.verb, target.resource.kind)
+        checkFormat(invocation.format, op)
+        target.resource.kind = resource.kind
+        // Only presentation follows the saved operation. Permissions, project,
+        // subscription and stdin ownership remain bound to the transport host.
+        invocation = { ...invocation, command: target }
         response = await execute(
-          payload,
+          target,
           transportUsesStdin
             ? {
                 ...env,
@@ -184,7 +195,7 @@ export async function runCli(
       } else response = await execute(command, env, registry)
     }
   } catch (error) {
-    response = failure(error, invocation?.command.requestId ?? hints.id)
+    response = failure(error, correlation)
   }
   const format = invocation?.format ?? hints.format
   const isJson = format === 'json'

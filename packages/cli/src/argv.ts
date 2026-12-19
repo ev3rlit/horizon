@@ -17,6 +17,11 @@ export type Invocation = {
   fromRequest?: boolean
 }
 
+export function checkFormat(format: Format | undefined, op: Operation) {
+  if (format === 'ndjson' && !op.stream)
+    reject('format.unsupported', ['format'], '이 명령은 이벤트 스트림을 지원하지 않습니다.')
+}
+
 export function usage(kind: string, op: Operation) {
   const id = op.id === 'required' ? ' <id>' : op.id ? ' [id]' : ''
   const positional = (op.positional ?? []).map((key) => ' <' + key + '>').join('')
@@ -168,8 +173,8 @@ export function parseArgv(
     )
   if (g.json && g.format)
     reject('option.duplicate', ['format'], '--json과 --format 중 하나만 지정하세요.')
-  if (g.format === 'ndjson' && !op.stream)
-    reject('format.unsupported', ['format'], '이 명령은 이벤트 스트림을 지원하지 않습니다.')
+  // For --request, only the operation in the supplied envelope knows whether it streams.
+  if (!fromRequest) checkFormat(g.format, op)
   if (g.context && g.project)
     reject('option.duplicate', ['context', 'project'], '프로젝트를 한 번만 지정하세요.')
   const command = parseCommand({

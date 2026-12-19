@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H20 · 저장된 명령의 출력과 스트림 의미 보존
+
+- `packages/cli/src/{argv,cli}.ts`, 명령 가이드와 `tests/{request-output.test.ts,consumer.mjs}`. `--request`는 불러온 동작의 스트림 지원 여부를 실행 전에 검사하고, 결과를 표현할 때 원래 명령의 별칭과 전달 옵션을 적용한다. 권한·프로젝트·표준 입력의 소유권은 바깥 호출이 선택한 호스트에 남는다.
+- 실패 테스트 3건을 먼저 실행했다. 직접 실행과 저장 명령으로 전달한 JSON·YAML·텍스트, 후속 컴파일, NDJSON과 오류 응답·요청 ID가 같았다. 대기 시간 초과와 스트림 미지원 쓰기 거부, 파일 부재를 검사했다. A의 타입 검사와 154건, `npm --prefix packages/cli run test:consumer`에서 명령 가이드 23블록 포함 통과. `artifacts/cli/{phase-h20-before.log,phase-h20-focus.log,phase-h20.log,consumer.json}`.
+- 스트림 출력 형식은 실행 시 지정한다. 다음은 선택한 명령의 요청과 응답에 대한 동적 JSON Schema다. 실제 Scout 선언, 성공·오류 응답, 세션 제약과 임시로 등록한 확장의 추가·제거가 일치해야 한다.
+
 ## 2026-12-20 KST · H19 · SDK와 파일 요청의 JSON 데이터 검사
 
 - `packages/cli/src/{wire,service,argv}.ts`, SDK 가이드와 `tests/{command-data.test.ts,consumer.mjs}`. 재귀 스키마 적용 전 명령의 데이터 속성과 크기를 확인한다. 일반 선언과 같은 깊이 64, 노드 250,000개를 적용한다. ID 복구도 자체 데이터 속성을 확인하며 실패 시 처리되지 않은 예외를 내보내지 않는다.

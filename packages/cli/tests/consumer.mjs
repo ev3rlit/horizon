@@ -151,6 +151,11 @@ try {
   const request = cli(['inspect', 'ent', 'Scout', ...params, '--request-id', 'saved', '--emit-command'])
   assert.deepEqual(request.resource, { kind: 'entity', id: 'Scout' })
   const saved = JSON.stringify(request)
+  const relay = ['validate', 'game', '-f', 'works/expedition.compose.yaml', '--pass-through']
+  assert.deepEqual(
+    cli(['--request', '-'], 0, JSON.stringify(cli([...relay, '--emit-command']))),
+    cli(relay),
+  )
   const nonData = { ...request, arguments: { ...request.arguments, ['__proto__']: { ignored: 1 } } }
   assert.equal(cli(['--request', '-'], 1, JSON.stringify(nonData)).error.code, 'command.data')
   assert.deepEqual(cli(['validate', 'command', '--stdin'], 0, saved).value.command, request)
@@ -450,6 +455,8 @@ try {
     scout.value.outputs,
   )
   assert.deepEqual(JSON.parse(execute(bin, [...watch, '--format', 'ndjson'])), cold[0])
+  await writeFile(join(dir, 'watch.json'), JSON.stringify(cli([...watch, '--emit-command'])))
+  assert.deepEqual(JSON.parse(execute(bin, ['--request', 'watch.json', '--format', 'ndjson'])), cold[0])
   const changes = [
     'changes',
     ...session,
