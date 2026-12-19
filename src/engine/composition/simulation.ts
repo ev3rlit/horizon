@@ -1193,10 +1193,13 @@ class Simulation {
     for (const list of this.modifiers.values())
       for (const modifier of list) this.due = Math.min(this.due, modifier.end)
   }
-  private begin() {
+  private checkIdle() {
     this.usable()
     if (this.stopped) throw new EngineFault(this.stopped)
     if (this.active) throw new Error('반응 처리 중 재진입할 수 없습니다.')
+  }
+  private begin() {
+    this.checkIdle()
     this.active = true
   }
   private end() {
@@ -1257,7 +1260,7 @@ class Simulation {
   }
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
   advanceTo(seconds: number) {
-    this.usable()
+    this.checkIdle()
     const target = ticks(seconds)
     if (
       !Number.isSafeInteger(target) ||
@@ -1267,7 +1270,7 @@ class Simulation {
     )
       throw new RangeError('실행 시각은 현재 시각 이상의 유한한 초 값이어야 합니다.')
     if (target === this.now && this.due > target) return
-    this.begin()
+    this.active = true
     try {
       if (this.schedule.due <= target) this.schedule.check(target)
       while (this.due <= target) {

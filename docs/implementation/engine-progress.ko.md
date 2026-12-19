@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 저장된 실행 경로의 검증
+
+`c0b4424` 이후 `tests/composition-integrity.test.ts`가 저장 문서의 잘못된 연결 18개가 승인되는 것을 재현했다. `composition/{plan,continuation,snapshot}.ts`는 원본 명령에서 경로, 대기 소유자·시간·합류 수, 효과 정책, 타이머 주기와 난수 사용을 검사한다. 초기 그래프 이후 새로 추가된 타이머의 시작 오프셋과 대상이 유지하는 효과에는 원래 규칙이 사라질 수 있다. 이 검사는 과거 입력의 진위를 보장하지 않는다. `simulation.ts`에서 불변식 위반 뒤 시각을 그대로 요청해도 중단 오류를 보존한다.
+
+`artifacts/engine/integrity-before.log`, `integrity-flow.log`, `integrity-invariant-before.log` 참조. `tests/composition-generative.test.ts`의 고정 시드 41847로 1,200개 선언을 만들어 3,304개 중간 저장을 검증했다. `flow-fuzz-1.log`와 `integrity-final.log`에서 연속 실행과 복원 후의 상태, 출력, 오류와 판정이 같았다. `npm run check`, `test:composition` 146건, `build:core`, `worlds:check` 11개, `test:consumer` 통과. `docs/algebra.ko.md`에 검사 범위를 설명했다. 기존 샘플과 별도 CLI 변경은 유지했다.
+
+다음은 Phase 2–3의 동일 거부 처리다. 헤드리스 AI가 Player와 같은 명령의 거부를 관찰하여 대체 행동을 고르고, 실패나 확정된 쓰기에서는 재시도하지 않는지 검증한다.
+
 ## 2026-12-20 KST · 같은 틱의 합류와 복구 범위
 
 `4cc13f1` 뒤 `tests/composition-parallel-time.test.ts`의 1초 공기 잠금장치 실험에서 실패 둘이 다른 프레임이 되거나 하나가 사라졌다. `composition/{plan,simulation,continuation,parallel,schedule}.ts`에 분기와 합류의 공유 참조를 보존했다. 같은 틱에 깨어나는 형제 분기는 선언 순서로 실패를 모은다. 다른 입력은 소비하지 않는다. 앞선 성공과 뒤에 실행할 분기는 보존하고 일치하는 복구가 대체한 작업은 정리한다. 별도 조건 진입 규칙의 지연 작업은 호출자의 완료 뒤에 그 복구를 재사용하지 않는다. `docs/algebra.ko.md`와 추가된 `docs/snapshot.schema.json`의 두 노드 형식 참조. 기존 저장 형태도 읽는다.

@@ -59,6 +59,16 @@ export type Instruction = { path: Path } & (
   | { kind: 'chance'; probability: number; body: Instruction[] }
   | { kind: 'guard'; test: Predicate; body: Instruction[] }
 )
+/** Walk compiled instructions without evaluating expressions or host code. */
+export function* instructionsIn(body: readonly Instruction[]): Generator<Instruction> {
+  for (const op of body) {
+    yield op
+    if ('body' in op) yield* instructionsIn(op.body)
+    if (op.kind === 'recover') for (const handler of op.handlers) yield* instructionsIn(handler.body)
+    if (op.kind === 'sequence') for (const stage of op.stages) yield* instructionsIn(stage)
+  }
+}
+
 function staged(op: Instruction): boolean {
   switch (op.kind) {
     case 'wait':

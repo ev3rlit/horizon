@@ -4,7 +4,7 @@ import { EngineFault, issue, type SourcePath } from '../result.js'
 import { gameSchema, replaySchema } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
 import { modifierSchema, constrain, type Modifier } from './modifiers.js'
-import { ticks, type Layout } from './plan.js'
+import { ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
 
 const integer = z.int().nonnegative()
 const generation = z.uint32().positive()
@@ -57,6 +57,46 @@ function sameData(a: unknown, b: unknown): boolean {
   )
 }
 
+/** Only inspect the linked rules that claim to have consumed randomness
+ * or supplied a live modifier. Do not invoke primitive implementations. */
+function provenance(layout: Layout) {
+  type Boost = Extract<Instruction, { kind: 'boost' }>
+  type Source = { random: boolean; layers: Map<string, Boost> }
+  const sources = new Map<string, Source>()
+  function key(slot: number, id: string | undefined, pulse: boolean, duration: number | string) {
+    return [slot, id ?? '', pulse, duration].join(':')
+  }
+  function source(rule: string) {
+    const program = layout.actions.get(rule)
+    if (!program) return
+    let origin = sources.get(rule)
+    if (!origin) {
+      origin = { random: false, layers: new Map() }
+      for (const op of instructionsIn(program.instructions)) {
+        if (op.kind === 'chance') origin.random = true
+        if (op.kind === 'boost') {
+          const duration = op.policy?.mode.kind === 'refresh' ? 'refresh' : op.duration
+          origin.layers.set(key(op.slot, op.policy?.id, op.pulse, duration), op)
+        }
+      }
+      sources.set(rule, origin)
+    }
+    return origin
+  }
+  return {
+    random: (rule: string) => source(rule)?.random,
+    layer(slot: number, m: Modifier) {
+      const layers = source(m.rule)?.layers
+      // Refresh retains the initial source and curve. A second rule may
+      // have renewed it for a different duration and since been removed.
+      return (
+        layers?.get(key(slot, m.id, m.pulse, m.end - m.start)) ??
+        layers?.get(key(slot, m.id, m.pulse, 'refresh'))
+      )
+    },
+  }
+}
+
 /** Validate all references against the linked plan before publishing any state.
  * Snapshots are persisted game data, not an authorization mechanism. */
 export function unpack(layout: Layout, s: Snapshot) {
@@ -82,9 +122,10 @@ export function unpack(layout: Layout, s: Snapshot) {
     const entity = layout.names[i].split('.')[0]
     if (s.births[i] > s.revision || s.births[i] < generations.get(entity)!) invalid(['births', i])
   }
+  const origin = provenance(layout)
   const streams = new Map<string, number>()
   for (const [i, { rule, state }] of s.streams.entries()) {
-    if (!layout.actions.has(rule) || streams.has(rule)) invalid(['streams', i, 'rule'])
+    if (!origin.random(rule) || streams.has(rule)) invalid(['streams', i, 'rule'])
     streams.set(rule, state)
   }
   const modifiers = new Map<number, Modifier[]>()
@@ -95,19 +136,27 @@ export function unpack(layout: Layout, s: Snapshot) {
     count += layers.length
     if (count > 16384) invalid(['modifiers'])
     const target = layout.names[slot].split('.')[0]
+    const stacked = new Map<string, number>()
     for (const [j, m] of layers.entries()) {
-      if (
-        m.start > now ||
-        m.end <= now ||
-        m.end - m.start > 86400e6 ||
-        m.generation > s.revision ||
-        (m.targetOwned
-          ? m.owner !== target
-          : m.owner !== m.source ||
-            m.generation !== generations.get(m.source) ||
-            layout.actions.get(m.rule)?.entity !== m.source)
-      )
-        invalid(['modifiers', i, 'layers', j])
+      const path = ['modifiers', i, 'layers', j]
+      if (m.start > now || m.end <= now || m.end - m.start > 86400e6 || m.generation > s.revision)
+        invalid(path)
+      if (m.owner !== (m.targetOwned ? target : m.source) || (m.targetOwned && !m.id))
+        invalid([...path, 'owner'])
+      if (m.rule.split('#')[0].split('/').at(-1) !== m.source) invalid([...path, 'rule'])
+      const op = origin.layer(slot, m)
+      const current =
+        m.generation === generations.get(m.source) && layout.actions.get(m.rule)?.entity === m.source
+      // An older, target-owned layer may survive a despawn or relation edit.
+      if (m.targetOwned && m.generation < s.revision && (!current || !op)) continue
+      if (!current || !op || (op.policy?.owner === 'target') !== m.targetOwned)
+        invalid([...path, 'rule'])
+      if (m.id && op.policy) {
+        const mode = op.policy.mode
+        const size = (stacked.get(m.id) ?? 0) + 1
+        if (size > (mode.kind === 'stack' ? mode.limit : 1)) invalid([...path, 'id'])
+        stacked.set(m.id, size)
+      }
     }
     modifiers.set(slot, layers)
   }
@@ -123,7 +172,13 @@ export function unpack(layout: Layout, s: Snapshot) {
       if (timer.period || timer.first > now) invalid(['timers'])
       return []
     }
-    if (first > now + (timer.period || timer.first)) invalid(['timers'])
+    if (first < timer.first || first > now + (timer.period || timer.first)) invalid(['timers'])
+    // A newly attached timer uses its own activation time as its origin.
+    if (
+      s.revision === 1 &&
+      (timer.period ? (first - timer.first) % timer.period !== 0 : first !== timer.first)
+    )
+      invalid(['timers'])
     due.delete(key)
     return [{ ...timer, first }]
   })

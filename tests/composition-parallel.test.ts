@@ -190,6 +190,7 @@ test('A broken host operation stops the whole run even when a sibling rejection 
     ['failed', 'failed', 'skipped'],
   )
   assert.deepEqual(run.trySend('reset'), outcome)
+  assert.deepEqual(run.tryAdvanceTo(run.time), outcome)
 })
 
 test('Immunity excludes the protected body before random choice or an independent failure', () => {
