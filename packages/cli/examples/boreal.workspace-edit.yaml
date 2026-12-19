@@ -1,0 +1,16 @@
+version: 1
+kind: workspace-edit
+workspace: comparison.json
+changes:
+  - kind: place
+    id: view
+    position: [-64, 32]
+  - kind: resize
+    id: view
+    size: [1024, 720]
+  - kind: duplicate
+    id: pinned
+    as: west
+  - kind: target
+    id: west
+    target: {kind: feature, id: west-guard}

@@ -20,6 +20,10 @@
       "types": "./types/node.d.ts",
       "import": "./dist/node.mjs"
     },
+    "./workspace": {
+      "types": "./types/workspace.d.ts",
+      "import": "./dist/workspace.mjs"
+    },
     "./cli": {
       "types": "./types/cli.d.ts",
       "import": "./dist/cli.mjs"

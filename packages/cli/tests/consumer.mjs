@@ -1,7 +1,7 @@
 // Use the core session's existing tarball. Never package or rebuild the engine here.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -71,6 +71,9 @@ try {
     '--at',
     '5.5s',
   ]
+  const optionalModule = join(dir, 'node_modules/@everlight/cli/dist/workspace.mjs')
+  await rename(optionalModule, join(dir, 'disabled.mjs'))
+  assert.equal(cli(['get', 'schemas']).value.includes('workspace'), false)
   const scout = cli(['inspect', 'entity', 'Scout', ...params, '--request-id', 'inspect-scout-001'])
   assert.equal(scout.value.status.values.speed, 3.2)
   assert.deepEqual(
@@ -141,6 +144,38 @@ try {
   assert.equal(cli(['inspect', 'feature', 'east-guard', '-f', 'boreal.json']).value.spec.height, 510)
   assert.equal(cli(['apply', '--stdin'], 1, JSON.stringify(plan)).error.code, 'revision.conflict')
 
+  await rename(join(dir, 'disabled.mjs'), optionalModule)
+  await mkdir(join(dir, 'worlds'))
+  await copyFile(join(dir, 'boreal.json'), join(dir, 'worlds/01-boreal.json'))
+  const template = 'node_modules/@everlight/cli/examples/boreal.workspace.json'
+  cli(['create', 'workspace', '--workspace', '-f', template, '--output', 'comparison.json'])
+  const resolved = cli([
+    'inspect',
+    'workspace',
+    '--workspace',
+    '-f',
+    'comparison.json',
+    '--selection',
+    'scene=west-guard',
+  ]).value
+  assert.deepEqual(
+    resolved.tools.slice(1).map((tool) => [tool.target, tool.feature.height]),
+    [
+      ['east-guard', 510],
+      ['west-guard', 470],
+    ],
+  )
+  const layout = cli([
+    'apply',
+    'workspace',
+    '--workspace',
+    '-f',
+    'node_modules/@everlight/cli/examples/boreal.workspace-edit.yaml',
+    '--expected-revision',
+    resolved.revision,
+  ]).value
+  assert.equal(layout.applied, true)
+  assert.deepEqual(layout.after.layout.children[0].position, [-64, 32])
   // TypeScript checks the actual published service signatures in a project without the source tree.
   await writeFile(
     join(dir, 'consumer.mts'),
@@ -148,6 +183,9 @@ try {
     import { createRegistry, execute, type Command, type Environment } from '@everlight/cli'
     import { localEnvironment } from '@everlight/cli/node'
     import { parseArgv } from '@everlight/cli/cli'
+    import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
+    const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
+    if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
     const env: Environment = localEnvironment()
     const registry = createRegistry()
     const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
@@ -177,6 +215,7 @@ try {
     scout: direct.value.status.values,
     studioRequired: false,
     sessionGeneration: preview.generation,
+    workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,
   }
   await writeFile(join(output, 'consumer.json'), JSON.stringify(report, null, 2) + '\n')

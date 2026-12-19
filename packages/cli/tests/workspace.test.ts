@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict'
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test, { type TestContext } from 'node:test'
+import { parse, stringify } from 'yaml'
+import { parseArgv } from '../src/argv.js'
+import { createRegistry, execute } from '../src/index.js'
+import { localEnvironment } from '../src/node.js'
+import {
+  changeWorkspace,
+  defineWorkspace,
+  workspaceResources,
+  type Layout,
+  type WorkspaceChange,
+} from '../src/workspace.js'
+import { cli, processRun, root } from './process.js'
+import { pin } from './sessions.js'
+
+const example = 'docs/features/spatial-editor/boreal.workspace.json'
+const template = JSON.parse(readFileSync(root + example, 'utf8'))
+const doc = defineWorkspace(template)
+const edition = readFileSync(root + 'packages/cli/examples/boreal.workspace-edit.yaml', 'utf8')
+const world = 'worlds/01-boreal.json'
+const workspace = 'comparison.json'
+async function fixture(t: TestContext) {
+  const dir = await mkdtemp(join(tmpdir(), 'everlight-layout-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  await mkdir(join(dir, 'worlds'))
+  await copyFile(root + world, join(dir, world))
+  await copyFile(root + example, join(dir, workspace))
+  const flags = ['--workspace', '--project', dir]
+  const call = (args: string[], status = 0, stdin?: string) => cli([...args, ...flags], status, stdin)
+  const read = (path: string) => readFile(join(dir, path), 'utf8')
+  return { dir, call, flags, read }
+}
+
+test('the workspace, schemas, operations and help are opt-in and removable together', () => {
+  const registry = createRegistry()
+  const enable = workspaceResources.map((r) => registry.register(r))
+  assert.ok(registry.schemas().has('workspace'))
+  assert.throws(
+    () => registry.register({ ...workspaceResources[0], kind: 'other', aliases: [] }),
+    /Schema name collision/,
+  )
+  for (const remove of enable) remove()
+  assert.ok(!registry.schemas().has('workspace'))
+  assert.throws(() => registry.resource('workspace'))
+  assert.equal(cli(['inspect', 'workspace', '-f', example], 1).error.code, 'resource.unknown')
+  assert.equal(cli(['get', 'schema', 'workspace'], 1).error.code, 'schema.unknown')
+  assert.equal(cli(['get', 'schema', 'workspace', '--workspace']).value.properties.id.type, 'string')
+  const help = processRun(['place', 'viewport', '--workspace', '--help'])
+  assert.equal(help.status, 0)
+  assert.match(help.stdout, /--x/)
+  assert.doesNotMatch(processRun(['--help']).stdout, /place viewport/)
+})
+test('equivalent TS, JSON and YAML preserve stable tool identities and resolve selection independently', async (t) => {
+  const { call, dir, flags, read } = await fixture(t)
+  assert.deepEqual(
+    call(['validate', 'workspace', '-f', workspace]).value,
+    call(['validate', 'workspace', '--stdin'], 0, stringify(template)).value,
+  )
+  const params = ['inspect', 'workspace', doc.id, '-f', workspace, '--selection', 'scene=west-guard']
+  const result = call([...params, '--request-id', 'ws'])
+  assert.deepEqual(result.value.workspace, doc)
+  assert.deepEqual(
+    result.value.tools.map((item: { id: string; target: string }) => [item.id, item.target]),
+    [
+      ['view', undefined],
+      ['pinned', 'east-guard'],
+      ['following', 'west-guard'],
+    ],
+  )
+  const registry = createRegistry(...workspaceResources)
+  const { command } = parseArgv([...params, ...flags], registry, 'ws')
+  assert.deepEqual(await execute(command, localEnvironment(dir), registry), result)
+  const source = await read(world)
+  const saved = call(['create', 'workspace', 'second', '-f', workspace, '--output', 'second.yaml']).value
+  assert.equal(saved.after.id, 'second')
+  assert.deepEqual(parse(await read('second.yaml')), { ...doc, id: 'second' })
+  assert.equal(
+    call(['create', 'workspace', '-f', workspace, '--output', 'second.yaml'], 1).error.code,
+    'revision.conflict',
+  )
+  const raw = processRun([
+    'export',
+    'workspace',
+    '-f',
+    'second.yaml',
+    '--pass-through',
+    '--format=yaml',
+    ...flags,
+  ])
+  assert.equal(raw.status, 0)
+  assert.deepEqual(parse(raw.stdout), saved.after)
+  assert.equal(await read(world), source)
+})
+test('plan and commit a batch, reopen it, undo and redo it with no edits to the referenced world', async (t) => {
+  const { call, flags, read } = await fixture(t)
+  const before = await read(workspace),
+    game = await read(world)
+  const plan = call(['plan', 'workspace', '--stdin'], 0, edition).value
+  assert.equal(plan.applied, false)
+  assert.deepEqual(
+    call(['apply', 'workspace', '--stdin', '--dry-run', '--read-only'], 0, edition).value,
+    plan,
+  )
+  const prepared = processRun(['plan', 'workspace', '--stdin', '--pass-through', ...flags], edition)
+  assert.equal(prepared.status, 0)
+  assert.equal(JSON.parse(prepared.stdout).expectedRevision, plan.baseRevision)
+  assert.equal(await read(workspace), before)
+  const applied = call(['apply', 'workspace', '--stdin'], 0, prepared.stdout).value
+  assert.deepEqual(applied, { ...plan, applied: true })
+  assert.equal(
+    call(['apply', 'workspace', '--stdin'], 1, prepared.stdout).error.code,
+    'revision.conflict',
+  )
+  const reopened = call(['inspect', 'workspace', '-f', workspace]).value
+  assert.deepEqual(reopened.workspace, applied.after)
+  assert.equal(reopened.revision, plan.nextRevision)
+  assert.deepEqual(reopened.workspace.layout.children[0], {
+    content: { ref: 'view' },
+    position: [-64, 32],
+    size: [1024, 720],
+  })
+  assert.equal(reopened.workspace.layout.children[1].content.children[0].active, 1)
+  assert.deepEqual(
+    reopened.tools.map((tool: { target?: string }) => tool.target),
+    [undefined, 'east-guard', undefined, 'west-guard'],
+  )
+  const undo = call(['apply', 'workspace', '--stdin'], 0, JSON.stringify(applied.undo)).value
+  assert.deepEqual(undo.after, doc)
+  const redo = call(['apply', 'workspace', '--stdin'], 0, JSON.stringify(undo.undo)).value
+  assert.deepEqual(redo.after, applied.after)
+  assert.equal(await read(world), game)
+})
+test('layout-only permissions cannot edit a game or silently move the parent of a nested inspector', async (t) => {
+  const { call, flags, read, dir } = await fixture(t)
+  const original = await read(world)
+  const inspect = call(['inspect', 'workspace', '-f', workspace]).value
+  const registry = createRegistry(...workspaceResources)
+  const env = localEnvironment(dir, { permissions: ['read', 'filesystem', 'workspace'] })
+  const invoke = (args: string[]) =>
+    execute(parseArgv([...args, ...flags], registry, 'restricted').command, env, registry)
+  const attack = await invoke([
+    'set',
+    'feature',
+    'east-guard',
+    'height',
+    '510m',
+    '-f',
+    world,
+    ...pin(env.documents!.revision(original)),
+  ])
+  assert.ok(!attack.ok)
+  assert.equal(attack.error.code, 'permission.denied')
+  const move = [
+    'place',
+    'viewport',
+    'view',
+    '--x',
+    '-10',
+    '--y',
+    '5',
+    '-f',
+    workspace,
+    ...pin(inspect.revision),
+  ]
+  assert.equal(call([...move, '--read-only'], 1).error.code, 'permission.denied')
+  const nested = [
+    'resize',
+    'inspector',
+    'pinned',
+    '--width',
+    '100',
+    '--height',
+    '90',
+    '-f',
+    workspace,
+    ...pin(inspect.revision),
+  ]
+  assert.equal(call(nested, 1).error.code, 'workspace.canvas')
+  assert.equal(
+    call(['create', 'workspace', '-f', workspace, '--output', world], 1).error.code,
+    'revision.conflict',
+  )
+  assert.ok((await invoke(move)).ok)
+  assert.deepEqual(
+    call(['inspect', 'workspace', '-f', workspace]).value.workspace.layout.children[0].position,
+    [-10, 5],
+  )
+  assert.equal(await read(world), original)
+})
+test('broken tool targets are visible and never retargeted, malformed composition stays isolated', async (t) => {
+  const { call, read, dir } = await fixture(t)
+  const worldBefore = await read(world)
+  const missing = structuredClone(template)
+  missing.objects[1].target.id = 'lost'
+  await writeFile(join(dir, workspace), JSON.stringify(missing))
+  const pinned = call(['inspect', 'workspace', '-f', workspace, '--selection', 'scene=west-guard']).value
+    .tools[1]
+  assert.equal(pinned.status, 'missing')
+  assert.equal(pinned.target, 'lost')
+  assert.equal(pinned.feature, undefined)
+  assert.equal(call(['validate', 'workspace', '-f', workspace], 1).error.code, 'workspace.target')
+  const original = await read(workspace)
+  const manifest = parse(edition)
+  manifest.changes.push({ kind: 'duplicate', id: 'view', as: 'west' })
+  assert.equal(
+    call(
+      ['apply', 'workspace', '--stdin', ...pin(localEnvironment(dir).documents!.revision(original))],
+      1,
+      JSON.stringify(manifest),
+    ).error.code,
+    'workspace.duplicate',
+  )
+  assert.equal(await read(workspace), original)
+  assert.equal(await read(world), worldBefore)
+})
+test('recursive layouts reject cycles, duplicate tools, invalid scopes, sizes and tabs, and preserve the source', () => {
+  const broken = [
+    (data: typeof template) => data.objects.push(data.objects[0]),
+    (data: typeof template) => (data.objects[2].target.scope = 'missing'),
+    (data: typeof template) => (data.objects[0].document = 'other'),
+    (data: typeof template) => (data.layout.children[0].size[0] = 0),
+    (data: typeof template) => (data.layout.children[1].content.ratio = 1),
+    (data: typeof template) => (data.layout.children[1].content.children[1].ref = 'pinned'),
+    (data: typeof template) => (data.layout.children[1].content.children[1].ref = 'missing'),
+    (data: typeof template) => data.layout.children[1].content.children.pop(),
+    (data: typeof template) => (data.layout.children[0].content = data.layout),
+    (data: typeof template) =>
+      (data.layout.children[0].content = { kind: 'tabs', active: 1, children: [{ ref: 'view' }] }),
+  ]
+  for (const mutate of broken) {
+    const input = structuredClone(template)
+    mutate(input)
+    assert.throws(() => defineWorkspace(input))
+  }
+  const tabs: Layout = {
+    kind: 'tabs',
+    active: 1,
+    children: [
+      { ref: 'pinned' },
+      {
+        kind: 'split',
+        axis: 'horizontal',
+        ratio: 0.4,
+        children: [{ ref: 'view' }, { ref: 'following' }],
+      },
+    ],
+  }
+  const moved = changeWorkspace(doc, [{ kind: 'layout', layout: tabs }])
+  assert.deepEqual(moved.objects, doc.objects)
+  assert.deepEqual(changeWorkspace(moved, [{ kind: 'layout', layout: doc.layout }]), doc)
+  const twice: WorkspaceChange[] = [
+    { kind: 'duplicate', id: 'pinned', as: 'copy' },
+    { kind: 'close', id: 'copy' },
+  ]
+  assert.deepEqual(changeWorkspace(doc, twice), doc)
+  assert.throws(() => changeWorkspace(doc, [{ kind: 'close', id: 'view' }]))
+  assert.deepEqual(doc, template)
+})

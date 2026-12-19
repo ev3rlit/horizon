@@ -61,7 +61,9 @@ export function operation<A extends z.ZodObject, R extends z.ZodType>(
   })
 }
 
+export type DeclarationSchema = z.ZodType | (() => unknown)
 export type Resource = {
+  schemas?: Readonly<Record<string, DeclarationSchema>>
   kind: string
   aliases?: readonly string[]
   summary: string
@@ -95,6 +97,10 @@ export class Registry {
     const names = [resource.kind, ...(resource.aliases ?? [])]
     if (new Set(names).size !== names.length || names.some((key) => this.kinds.has(name.parse(key))))
       throw new Error('Resource name collision: ' + names.join(', '))
+    const existing = this.schemas()
+    for (const id of Object.keys(resource.schemas ?? {})) {
+      if (existing.has(name.parse(id))) throw new Error('Schema name collision: ' + id)
+    }
     const verbs = resource.operations.map((op) => name.parse(op.verb))
     for (const op of resource.operations) {
       if (op.defaultResource && this.defaultKind(op.verb))
@@ -110,6 +116,7 @@ export class Registry {
       ...resource,
       aliases: Object.freeze(names.slice(1)),
       operations: Object.freeze([...resource.operations]),
+      schemas: Object.freeze({ ...resource.schemas }),
     })
     for (const key of names) this.kinds.set(key, entry)
     return () => {
@@ -118,6 +125,9 @@ export class Registry {
   }
   list() {
     return [...new Set(this.kinds.values())].sort((a, b) => (a.kind < b.kind ? -1 : 1))
+  }
+  schemas() {
+    return new Map(this.list().flatMap((r) => Object.entries(r.schemas ?? {})))
   }
   defaultKind(verb: string) {
     return this.list().find((r) => r.operations.some((op) => op.verb === verb && op.defaultResource))

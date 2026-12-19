@@ -24,8 +24,8 @@ import { elapsed, observe, play } from './program.js'
 import { identifier, parse, reject, text } from './protocol.js'
 import { operation, type Resource, type Call } from './registry.js'
 
-const featureSchema = worldSchema.shape.architecture.shape.features.element
-const featureId = featureSchema.options[0].shape.id.unwrap()
+export const featureSchema = worldSchema.shape.architecture.shape.features.element
+export const featureId = featureSchema.options[0].shape.id.unwrap()
 const units = {
   height: 'm',
   width: 'm',

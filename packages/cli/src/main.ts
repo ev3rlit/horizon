@@ -19,15 +19,22 @@ function writeLine(line: string) {
   })
 }
 try {
+  const argv = process.argv.slice(2)
+  const withWorkspace = argv.includes('--workspace')
+  const registry = withWorkspace
+    ? createRegistry(...(await import('./workspace.js')).workspaceResources)
+    : createRegistry()
   const result = await runCli(
-    process.argv.slice(2),
-    createRegistry(),
+    argv,
+    registry,
     randomUUID(),
-    ({ command, timeout }) =>
-      localEnvironment(command.context.project, {
+    ({ command, timeout }) => {
+      const host = localEnvironment(command.context.project, {
         signal: controller.signal,
         stdin: () => readStdin(timeout, controller.signal),
-      }),
+      })
+      return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
+    },
     writeLine,
   )
   if (result.stdout) process.stdout.write(result.stdout)

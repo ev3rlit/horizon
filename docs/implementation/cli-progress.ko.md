@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E4 · 선택형 작업 공간과 독립 배치 이력
+
+- `packages/cli/src/{layout,workspace,main,argv,discovery,registry,world}.ts`, `tests/{workspace.test.ts,consumer.mjs}`, `examples/boreal.workspace-edit.yaml`, `build.mjs`, `package.json`. `--workspace` 또는 SDK의 별도 `@everlight/cli/workspace`로만 작업 공간 명령과 스키마를 등록한다. 문서와 도구, 캔버스·탭·분할의 재귀 배치를 분리했다. 작업 공간 예시의 도구 ID와 대상, 배치를 검사하며 게임 문서는 `defineWorld`로 읽기만 한다. 변경안은 기존 작업 공간의 도구와 배치만 다룬다. 확정 뒤 역변경에도 기준 버전을 넣는다.
+- A의 타입 검사와 46건 통과. `artifacts/cli/phase-e4.log`. 문서 사이 중복 선택 범위의 오인 방지 추가 후 `node --import tsx --test packages/cli/tests/workspace.test.ts` 6건 재통과. `npm --prefix packages/cli run build`와 오프라인 소비자 재검증 통과. 임시 프로젝트의 선택 모듈을 잠시 분리한 상태에서 기본 명령이 동작했다. 선택 후 동쪽 510 m와 서쪽 470 m를 확인하고 인스펙터를 복제해 도구 4개를 저장했다. `artifacts/cli/consumer.json`.
+- 재현은 `node --import tsx packages/cli/src/main.ts inspect workspace --workspace -f docs/features/spatial-editor/boreal.workspace.json --selection scene=west-guard --json`이다. 원본은 고정·선택 각 470 m다. `open workspace boreal-comparison --workspace -f docs/features/spatial-editor/boreal.workspace.json --json`은 현재 `command.unsupported`다. Studio에 이 배치 문서를 읽고 도구 ID·대상·좌표·구독을 복원하는 공개 호스트 계약이 필요하다. CLI의 파일 재열기와 C의 생성기 비교를 Studio 작업 공간 검증으로 계산하지 않았다.
+- 다음은 병렬 개발 중 추가된 `everlight-engine/domains` 연동이다. 공개 컴파일러와 실제 공간 질의·입력을 실행해 접촉, 확정된 출력 경로, 거부와 실패를 직접 API와 대조한다.
+
 ## 2026-12-20 KST · E3 · 커서 기반 이벤트 구독과 취소
 
 - `packages/cli/src/{watch,journal,sessions,core,main,node,cli,argv,protocol,registry}.ts`, `tests/{events.test.ts,consumer.mjs}`. `watch events --session summit --after 0 --filter 'output.*' --format ndjson`은 확정된 이벤트만 한 줄씩 쓴다. `--follow --limit 1 --timeout 5000`으로 다음 일치까지 기다릴 수 있다. `runTask`와 `using`으로 기한과 구독을 관리한다. 커서는 전달을 마친 순번이며 오래된 커서와 미래 커서는 별도 오류다. 스트림 오류는 stderr의 한 JSON 응답이다. `--json`에서는 성공·실패 모두 stdout에 한 응답만 쓴다.

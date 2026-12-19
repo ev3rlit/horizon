@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import { build } from 'esbuild'
 
@@ -36,7 +36,7 @@ try {
   const response = await build({
     absWorkingDir: root,
     entryPoints: Object.fromEntries(
-      ['main', 'index', 'node', 'cli'].map((id) => [
+      ['main', 'index', 'node', 'cli', 'workspace'].map((id) => [
         id === 'main' ? 'everlight' : id,
         join(here, 'src', id + '.ts'),
       ]),
@@ -99,7 +99,17 @@ try {
   const types = join(pkg, 'types')
   const generated = join(temp, 'types', relative(root, here), 'src')
   await mkdir(types)
-  for (const id of ['index', 'node', 'service', 'protocol', 'registry', 'cli', 'argv']) {
+  for (const id of [
+    'index',
+    'node',
+    'service',
+    'protocol',
+    'registry',
+    'cli',
+    'argv',
+    'layout',
+    'workspace',
+  ]) {
     const file = id + '.d.ts'
     await copyFile(join(generated, file), join(types, file))
   }
@@ -108,6 +118,10 @@ try {
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
+  await copyFile(
+    join(root, 'docs/features/spatial-editor/boreal.workspace.json'),
+    join(pkg, 'examples/boreal.workspace.json'),
+  )
   const [packed] = JSON.parse(
     execFileSync(
       'npm',
@@ -125,11 +139,23 @@ try {
       { cwd: temp, encoding: 'utf8' },
     ),
   )
-  await cp(join(pkg, 'dist'), join(output, 'dist'), { recursive: true })
+  const generatedFiles = await readdir(join(pkg, 'dist'))
+  const target = join(output, 'dist')
+  await cp(join(pkg, 'dist'), target, { recursive: true })
+  // Discard obsolete esbuild chunks from previous builds in our private output only.
+  for (const file of await readdir(target)) {
+    if (/^chunk-[A-Z0-9]{8}\.mjs$/.test(file) && !generatedFiles.includes(file))
+      await rm(join(target, file))
+  }
   await writeFile(
     join(output, 'build.json'),
     JSON.stringify(
-      { tarball: packed.filename, bytes: packed.size, inputs: Object.keys(response.metafile.inputs) },
+      {
+        tarball: packed.filename,
+        bytes: packed.size,
+        inputs: Object.keys(response.metafile.inputs),
+        files: generatedFiles,
+      },
       null,
       2,
     ) + '\n',

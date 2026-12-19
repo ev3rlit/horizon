@@ -218,6 +218,7 @@ export const discovery: Resource[] = [
     kind: 'schema',
     aliases: ['schemas'],
     summary: 'Input schemas',
+    schemas: { ...schemas, composition: () => gameFeatures.catalog() },
     operations: [
       operation({
         ...read,
@@ -226,13 +227,14 @@ export const discovery: Resource[] = [
         summary: 'List or show the public declaration schemas',
         args: empty,
         result: z.union([z.record(z.string(), z.json()), z.array(z.string())]),
-        run({ command }) {
-          const id = command.resource.id
-          if (!id) return [...Object.keys(schemas), 'composition'].sort()
-          if (id === 'composition') return gameFeatures.catalog()
-          if (!Object.hasOwn(schemas, id))
+        run({ command, registry }) {
+          const id = command.resource.id,
+            available = registry.schemas()
+          if (!id) return [...available.keys()].sort()
+          const schema = available.get(id)
+          if (!schema)
             reject('schema.unknown', ['resource', 'id'], '등록되지 않은 스키마입니다.', { id })
-          return jsonSchema(schemas[id])
+          return typeof schema === 'function' ? schema() : jsonSchema(schema)
         },
       }),
     ],

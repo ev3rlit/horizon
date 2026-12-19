@@ -13,6 +13,7 @@ const options = {
   timeout: z.int().min(1).max(600000),
   nonInteractive: z.boolean(),
   readOnly: z.boolean(),
+  workspace: z.boolean(),
 }
 const flags = { f: 'file', h: 'help' } as const
 export const flagName = (key: string) => '--' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
