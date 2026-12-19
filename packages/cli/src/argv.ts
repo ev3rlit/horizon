@@ -12,11 +12,18 @@ const options = {
   format: z.enum(['text', 'json', 'yaml']),
   timeout: z.int().min(1).max(600000),
   nonInteractive: z.boolean(),
+  readOnly: z.boolean(),
 }
 const flags = { f: 'file', h: 'help' } as const
 export const flagName = (key: string) => '--' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
 type Format = z.infer<typeof options.format>
-export type Invocation = { command: Command; format: Format; timeout: number; help?: string[] }
+export type Invocation = {
+  command: Command
+  format: Format
+  timeout: number
+  help?: string[]
+  readOnly?: boolean
+}
 
 function fields(op?: Operation) {
   const all = new Map<string, { key: string; type: unknown; schema: z.ZodType }>()
@@ -80,6 +87,10 @@ export function parseArgv(
     while (tokens.length && !tokens[0].startsWith('-')) helpTarget.push(tokens.shift()!)
     if (helpTarget.length > 2) reject('help.target', ['resource'], '동사와 리소스까지만 지정하세요.')
     tokens.unshift('get', 'resources')
+  }
+  if (!tokens[1] || tokens[1].startsWith('-')) {
+    const fallback = registry.defaultKind(tokens[0])
+    if (fallback) tokens.splice(1, 0, fallback)
   }
   const [verb, kind, ...rest] = tokens
   if (!verb || !kind) reject('command.missing', ['resource'], '동사와 리소스를 지정하세요.')
@@ -145,6 +156,7 @@ export function parseArgv(
     command,
     format: g.json ? 'json' : (g.format ?? 'text'),
     timeout: g.timeout ?? 10000,
+    readOnly: g.readOnly,
     help: helpTarget,
   }
 }

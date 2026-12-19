@@ -37,12 +37,18 @@ export class ObservedFailure extends EngineFault {
   }
 }
 export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace'
+/** Hosts implement a single-document compare-and-swap, never a blind overwrite. */
+export type Documents = {
+  revision(content: string): string
+  commit(file: string, expected: string | null, next: string): Promise<void>
+}
 export type Environment = {
   readonly project: string
   readonly permissions: readonly Permission[]
   readonly read: (file: string) => Promise<string>
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
+  readonly documents?: Documents
 }
 
 export function reject(

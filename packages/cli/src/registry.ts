@@ -22,6 +22,8 @@ type Policy = {
   id?: 'required' | 'optional'
   positional?: readonly string[]
   permissions: readonly Permission[]
+  previewPermissions?: readonly Permission[]
+  defaultResource?: boolean
   effect: Effect
   session?: 'optional' | 'required'
   revision?: boolean
@@ -93,6 +95,10 @@ export class Registry {
     if (new Set(names).size !== names.length || names.some((key) => this.kinds.has(name.parse(key))))
       throw new Error('Resource name collision: ' + names.join(', '))
     const verbs = resource.operations.map((op) => name.parse(op.verb))
+    for (const op of resource.operations) {
+      if (op.defaultResource && this.defaultKind(op.verb))
+        throw new Error('Ambiguous default resource for ' + op.verb)
+    }
     if (
       !verbs.length ||
       new Set(verbs).size !== verbs.length ||
@@ -111,6 +117,10 @@ export class Registry {
   }
   list() {
     return [...new Set(this.kinds.values())].sort((a, b) => (a.kind < b.kind ? -1 : 1))
+  }
+  defaultKind(verb: string) {
+    return this.list().find((r) => r.operations.some((op) => op.verb === verb && op.defaultResource))
+      ?.kind
   }
   resource(kind: string) {
     return (

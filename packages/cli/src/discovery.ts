@@ -11,7 +11,9 @@ import {
   scenarioSchema,
   snapshotSchema,
   standardAlgebra,
+  worldSchema,
 } from './core.js'
+import { worldEditSchema } from './world.js'
 import { commandSchema, name, reject } from './protocol.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
 
@@ -19,6 +21,8 @@ const read = { effect: 'read', permissions: ['read'] } as const
 const empty = z.strictObject({})
 const schemas: Record<string, z.ZodType> = {
   command: commandSchema,
+  world: worldSchema,
+  'world-edit': worldEditSchema,
   game: gameSchema,
   scenario: scenarioSchema,
   replay: replaySchema,

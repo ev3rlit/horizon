@@ -1,0 +1,5 @@
+version: 1
+kind: world-edit
+world: boreal.json
+changes:
+  - { id: east-guard, property: height, value: 510m }

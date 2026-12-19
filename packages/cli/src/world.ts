@@ -1,0 +1,354 @@
+import { z } from 'zod'
+import {
+  changedParts,
+  compileClock,
+  compileGame,
+  defineWorld,
+  EngineFault,
+  evaluate,
+  generateParts,
+  geometryGraph,
+  geometryKeys,
+  geometryOrder,
+  replaySchema,
+  seconds,
+  serializeWorld,
+  timeline,
+  worldSchema,
+  type World,
+} from './core.js'
+import { passThrough, readFile, runFile } from './declarations.js'
+import { document, documents, edit, encode, expectRevision, preview } from './documents.js'
+import { decode, readAuxiliary, readDocument, source } from './input.js'
+import { elapsed, observe, play } from './program.js'
+import { identifier, parse, reject, text } from './protocol.js'
+import { operation, type Resource, type Call } from './registry.js'
+
+const featureSchema = worldSchema.shape.architecture.shape.features.element
+const featureId = featureSchema.options[0].shape.id.unwrap()
+const units = {
+  height: 'm',
+  width: 'm',
+  radius: 'm',
+  pylon: 'm',
+  yaw: 'deg',
+  tilt: 'deg',
+  segments: '',
+  spans: '',
+} as const
+const property = z.enum(Object.keys(units) as [keyof typeof units, ...(keyof typeof units)[]])
+const assignment = {
+  property: property.describe('Lengths in m, angles in deg, spans and segments as counts'),
+  value: text.describe('A unit-bearing value such as 510m, 15deg or a count'),
+}
+const change = z.strictObject({ id: featureId, ...assignment })
+export const worldEditSchema = z.strictObject({
+  version: z.literal(1),
+  kind: z.literal('world-edit'),
+  world: text,
+  expectedRevision: identifier.optional(),
+  changes: z.array(change).min(1).max(256),
+})
+type WorldEdit = z.infer<typeof worldEditSchema>
+const delta = z.strictObject({
+  id: featureId,
+  property,
+  unit: z.string(),
+  before: z.number(),
+  after: z.number(),
+  path: z.array(z.union([z.string(), z.int()])),
+})
+const report = z.strictObject({
+  world: text,
+  baseRevision: identifier,
+  nextRevision: identifier,
+  applied: z.boolean(),
+  changes: z.array(delta),
+  recompile: z.array(z.string()),
+})
+const location = {
+  file: source.file,
+  world: text.describe('World path or ID under worlds/').optional(),
+}
+const dryRun = z.boolean().describe('Validate all changes without committing').optional()
+function worldPath({ file, world }: { file?: string; world?: string }) {
+  if (file && world)
+    reject('input.conflict', ['arguments', 'world'], '--file과 --world 중 하나만 지정하세요.')
+  if (file) return file
+  if (!world) reject('input.required', ['arguments', 'file'], '월드 파일을 지정하세요.')
+  return /^[a-zA-Z0-9_-]+$/.test(world) ? 'worlds/' + world + '.json' : world
+}
+function find(world: World, id: string) {
+  const index = world.architecture.features.findIndex((item) => item.id === id)
+  if (index < 0)
+    reject('feature.missing', ['resource', 'id'], '월드에 지정한 구조물이 없습니다.', { id })
+  return { index, item: world.architecture.features[index] }
+}
+function quantity({ id, property, value }: z.infer<typeof change>, index: number) {
+  const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(m|deg)?$/.exec(value)
+  const unit = units[property]
+  if (!match || (match[2] ?? '') !== unit || !Number.isFinite(Number(match[1])))
+    reject('unit.invalid', ['changes', index, 'value'], '속성의 단위를 확인하세요.', {
+      id,
+      property,
+      unit,
+      value,
+    })
+  return Number(match[1])
+}
+
+function candidate(original: World, changes: WorldEdit['changes']) {
+  const next = structuredClone(original)
+  const seen = new Set<string>()
+  const deltas: z.infer<typeof delta>[] = []
+  for (const [n, op] of changes.entries()) {
+    const { id, property } = op
+    const key = id + '.' + property
+    if (seen.has(key))
+      reject('change.duplicate', ['changes', n], '같은 속성을 두 번 지정했습니다.', { key })
+    seen.add(key)
+    const { index, item } = find(next, id)
+    const before: unknown = Reflect.get(item, property)
+    if (!Object.hasOwn(item, property) || typeof before !== 'number')
+      reject('property.invalid', ['changes', n, 'property'], '이 구조물에 없는 속성입니다.', {
+        id,
+        property,
+      })
+    const after = quantity(op, n)
+    if (after === before) continue
+    Reflect.set(item, property, after)
+    deltas.push({
+      id,
+      property,
+      unit: units[property],
+      before,
+      after,
+      path: ['architecture', 'features', index, property],
+    })
+  }
+  const world = defineWorld(next)
+  const parts = changedParts(geometryKeys(world), geometryKeys(original))
+  // An otherwise valid declaration may still fail the engine's generation limits.
+  if (parts.sections) generateParts({ world, changes: parts })
+  return { world, changes: deltas, recompile: geometryOrder.filter((key) => parts[key]) }
+}
+
+async function stage({ env, command }: Call, spec: WorldEdit) {
+  const options = command.arguments
+  const target = worldPath({ world: spec.world })
+  const base = await document(env, target, defineWorld)
+  const apply = ['set', 'apply'].includes(command.verb) && !options.dryRun
+  const expected = command.context.expectedRevision
+  if (spec.expectedRevision && expected && spec.expectedRevision !== expected)
+    reject('revision.conflict', ['expectedRevision'], '명령과 변경안의 기준 버전이 다릅니다.')
+  expectRevision(expected ?? spec.expectedRevision, base.revision, apply)
+  const { world, changes, recompile } = candidate(base.value, spec.changes)
+  const output = /\.json$/i.test(target) ? serializeWorld(world) : encode(target, world)
+  const reread = defineWorld(decode(output, target))
+  if (serializeWorld(reread) !== serializeWorld(world))
+    reject('world.roundTrip', ['world'], '저장 후 월드가 일치하지 않습니다.')
+  if (options.passThrough) return { ...spec, world: target, expectedRevision: base.revision }
+  const store = documents(env)
+  const result = report.parse({
+    world: target,
+    baseRevision: base.revision,
+    nextRevision: changes.length ? store.revision(output) : base.revision,
+    changes,
+    recompile,
+    applied: apply && changes.length > 0,
+  })
+  if (result.applied) await store.commit(target, base.revision, output)
+  return result
+}
+
+function changePolicy(verb: 'plan' | 'diff' | 'apply' | 'set') {
+  return verb === 'apply' || verb === 'set' ? edit : { ...preview, revision: true }
+}
+const feature: Resource = {
+  kind: 'feature',
+  aliases: ['features'],
+  identifier: featureId,
+  summary: 'An architecture feature identified in a world',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'get',
+      summary: 'List architecture features and document revision',
+      args: z.strictObject(location),
+      result: z.strictObject({ revision: identifier, features: z.array(featureSchema) }),
+      async run({ env }, args) {
+        const { revision, value } = await document(env, worldPath(args), defineWorld)
+        return { revision, features: value.architecture.features }
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'inspect',
+      id: 'required',
+      summary: 'Read a feature by stable ID',
+      args: z.strictObject(location),
+      result: z.strictObject({ revision: identifier, spec: featureSchema }),
+      async run({ env, command }, args) {
+        const { revision, value } = await document(env, worldPath(args), defineWorld)
+        return { revision, spec: find(value, command.resource.id!).item }
+      },
+    }),
+    ...(['plan', 'diff', 'set', 'apply'] as const).map((verb) =>
+      operation({
+        ...changePolicy(verb),
+        verb,
+        id: 'required',
+        positional: ['property', 'value'],
+        summary:
+          verb === 'plan' || verb === 'diff'
+            ? 'Preview the world delta and affected geometry'
+            : 'Commit one validated property with --expected-revision',
+        args: z.strictObject({
+          ...location,
+          ...assignment,
+          ...(verb === 'plan' ? { passThrough } : verb === 'diff' ? {} : { dryRun }),
+        }),
+        result: verb === 'plan' ? z.union([report, worldEditSchema]) : report,
+        run(call, args) {
+          const { property, value } = args
+          return stage(call, {
+            version: 1,
+            kind: 'world-edit',
+            world: worldPath(args),
+            changes: [{ id: call.command.resource.id!, property, value }],
+          })
+        },
+      }),
+    ),
+  ],
+}
+
+const edits: Resource = {
+  kind: 'world-edit',
+  aliases: ['world-edits'],
+  summary: 'One atomic batch of world feature changes',
+  operations: (['plan', 'diff', 'apply'] as const).map((verb) =>
+    operation({
+      ...changePolicy(verb),
+      verb,
+      defaultResource: true,
+      summary:
+        verb === 'apply'
+          ? 'Commit a revision-pinned world edit'
+          : 'Validate a world edit and report the delta',
+      args: z.strictObject({
+        ...source,
+        ...(verb === 'plan' ? { passThrough } : verb === 'apply' ? { dryRun } : {}),
+      }),
+      result: verb === 'plan' ? z.union([report, worldEditSchema]) : report,
+      async run(call, args) {
+        return stage(call, parse(worldEditSchema, await readDocument(call.env, args)))
+      },
+    }),
+  ),
+}
+
+const world: Resource = {
+  kind: 'world',
+  aliases: ['worlds'],
+  summary: 'A headless Everlight world',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'validate',
+      summary: 'Validate world structure and simulation bindings',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([
+        z.strictObject({ valid: z.literal(true), name: z.string(), features: z.int() }),
+        z.record(z.string(), z.json()),
+      ]),
+      async run({ env }, args) {
+        const doc = await readDocument(env, args)
+        const value = defineWorld(doc)
+        return args.passThrough
+          ? doc
+          : { valid: true, name: value.name, features: value.architecture.features.length }
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'compile',
+      summary: 'Normalize the declaration to the engine world IR',
+      args: z.strictObject({ ...source, passThrough }),
+      result: worldSchema,
+      async run({ env }, args) {
+        return defineWorld(await readDocument(env, args))
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'explain',
+      summary: 'Inspect geometry and simulation dependencies',
+      args: z.strictObject(source),
+      result: z.strictObject({ geometry: z.json(), simulation: z.json().optional() }),
+      async run({ env }, args) {
+        const world = defineWorld(await readDocument(env, args))
+        return {
+          geometry: { inputs: geometryGraph, order: geometryOrder },
+          ...(world.simulation && { simulation: compileGame(world.simulation.game).graph }),
+        }
+      },
+    }),
+    operation({
+      ...runFile,
+      verb: 'simulate',
+      summary: 'Evaluate a camera frame and simulation without rendering',
+      args: z.strictObject({
+        ...source,
+        at: play.at,
+        clock: play.clock,
+        replay: play.replay,
+        trace: play.trace,
+      }),
+      result: z.record(z.string(), z.json()),
+      async run({ env }, args) {
+        let world = defineWorld(await readDocument(env, args))
+        const clock = args.clock
+          ? compileClock(await readAuxiliary(env, args.clock, 'clock'))
+          : undefined
+        const inputs = args.replay
+          ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay'))
+          : undefined
+        if (inputs) {
+          if (!world.simulation)
+            reject('world.simulation', ['simulation'], '입력을 받을 게임이 없습니다.')
+          world = defineWorld({ ...world, simulation: { ...world.simulation, inputs } })
+        }
+        const at = args.at === undefined ? seconds(inputs?.at(-1)?.at ?? 0) : elapsed(args.at, clock)
+        const { simulation: score, seed, name } = world
+        const playback = score && timeline(score, seed)
+        const { t, pose, environment, render } = evaluate(world, at, undefined, playback)
+        const events = observe(args.trace)
+        if (args.trace && score) {
+          const sim = compileGame(score.game).prepare({
+            seed,
+            inputs: score.inputs,
+            ...events.observers,
+          })
+          try {
+            const result = sim.tryAdvanceTo(t)
+            if (!result.ok) throw new EngineFault(result.error)
+          } finally {
+            sim.dispose()
+          }
+        }
+        return {
+          kind: 'world',
+          name,
+          seed,
+          geometry: { inputs: geometryGraph, order: geometryOrder },
+          frame: { t, pose, environment, render },
+          ...(clock && { time: clock.timeAt(seconds(t)).toJSON() }),
+          ...(playback && { simulation: { enabled: score?.enabled !== false, ...playback.inspect(t) } }),
+          ...(args.trace && events.report()),
+        }
+      },
+    }),
+  ],
+}
+export const worldResources = [feature, edits, world]

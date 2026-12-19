@@ -36,7 +36,9 @@ export async function execute(raw: unknown, env: Environment, registry: Registry
       reject('identifier.unexpected', ['resource', 'id'], '식별자가 필요 없는 명령입니다.')
     if (op.id === 'required' || target.id !== undefined)
       parse(resource.identifier ?? identifier, target.id, ['resource', 'id'])
-    for (const permission of op.permissions) {
+    const permissions =
+      command.arguments.dryRun === true && op.previewPermissions ? op.previewPermissions : op.permissions
+    for (const permission of permissions) {
       if (!env.permissions.includes(permission))
         reject('permission.denied', ['permissions'], '명령을 실행할 권한이 없습니다.', { permission })
     }

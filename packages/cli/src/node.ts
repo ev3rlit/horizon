@@ -1,7 +1,9 @@
 import { constants } from 'node:fs'
-import { open, realpath } from 'node:fs/promises'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
-import { reject, type Environment, type Permission } from './protocol.js'
+import { createHash, randomUUID } from 'node:crypto'
+import { link, lstat, open, realpath, rename, unlink } from 'node:fs/promises'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { asIssue, EngineFault, issue } from './core.js'
+import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
 
 const size = 4 * 1024 * 1024
 const permissions: readonly Permission[] = ['read', 'filesystem', 'execute', 'preview', 'edit']
@@ -14,6 +16,98 @@ function within(root: string, file: string) {
   if (isAbsolute(path) || path === '..' || path.startsWith('..' + sep))
     reject('file.scope', ['arguments', 'file'], '프로젝트 밖의 경로입니다.', { file })
 }
+const revision = (value: string) => 'sha256:' + createHash('sha256').update(value, 'utf8').digest('hex')
+function hasCode(error: unknown, code: string) {
+  return error instanceof Error && 'code' in error && error.code === code
+}
+async function readFile(base: string, file: string, signal?: AbortSignal) {
+  const path = resolve(base, file)
+  within(base, path)
+  const resolved = await realpath(path)
+  within(await realpath(base), resolved)
+  const handle = await open(resolved, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW)
+  try {
+    const stat = await handle.stat()
+    if (!stat.isFile()) reject('input.file', ['arguments', 'file'], '일반 파일을 지정하세요.', { file })
+    checkSize(stat.size)
+    const data = await handle.readFile({ signal })
+    checkSize(data.length)
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+  } finally {
+    await handle.close()
+  }
+}
+
+/** Serialize cooperating CLI writers. Read again under the lock immediately before publication.
+ * An uncooperative external writer does not participate in this protocol. */
+async function commit(
+  base: string,
+  file: string,
+  expected: string | null,
+  next: string,
+  signal?: AbortSignal,
+) {
+  checkCancelled(signal)
+  checkSize(Buffer.byteLength(next))
+  const absolute = resolve(base, file)
+  within(base, absolute)
+  const root = await realpath(base)
+  const path = resolve(root, relative(base, absolute))
+  const dir = dirname(path)
+  within(root, dir)
+  if ((await realpath(dir)) !== dir)
+    reject('file.link', ['arguments', 'file'], '링크를 통한 쓰기는 허용하지 않습니다.', { file })
+  const lockPath = join(dir, '.' + basename(path) + '.everlight.lock')
+  const lock = await open(lockPath, 'wx', 0o600).catch((error) => {
+    if (hasCode(error, 'EEXIST'))
+      reject('revision.busy', ['context', 'expectedRevision'], '다른 쓰기가 진행 중입니다.', { file })
+    throw error
+  })
+  const temp = join(dir, '.everlight-' + randomUUID() + '.tmp')
+  let staged = false
+  try {
+    const stat = await lstat(path).catch((error) => {
+      if (hasCode(error, 'ENOENT')) return undefined
+      throw error
+    })
+    if (stat && !stat.isFile())
+      reject('file.link', ['arguments', 'file'], '일반 파일만 변경할 수 있습니다.', { file })
+    if (!!stat !== (expected !== null))
+      reject(
+        'revision.conflict',
+        ['context', 'expectedRevision'],
+        '파일의 존재 여부가 변경되었습니다.',
+        { file },
+      )
+    const handle = await open(temp, 'wx', 0o600)
+    staged = true
+    try {
+      await handle.writeFile(next, { signal })
+      if (stat) await handle.chmod(stat.mode & 0o777)
+      await handle.sync()
+    } finally {
+      await handle.close()
+    }
+    if (expected !== null) {
+      const current = revision(await readFile(root, path, signal))
+      if (current !== expected)
+        reject('revision.conflict', ['context', 'expectedRevision'], '파일이 변경되었습니다.', {
+          file,
+          expected,
+          current,
+        })
+      checkCancelled(signal)
+      await rename(temp, path)
+      staged = false
+    } else {
+      checkCancelled(signal)
+      await link(temp, path)
+    }
+  } finally {
+    if (staged) await unlink(temp).catch(() => {})
+    await lock.close().finally(() => unlink(lockPath))
+  }
+}
 export function localEnvironment(
   project = '.',
   options: Partial<Pick<Environment, 'permissions' | 'stdin' | 'signal'>> = {},
@@ -23,26 +117,25 @@ export function localEnvironment(
     project,
     permissions,
     ...options,
-    async read(file) {
-      const path = resolve(base, file)
-      within(base, path)
-      const resolved = await realpath(path)
-      within(await realpath(base), resolved)
-      const handle = await open(
-        resolved,
-        constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW,
-      )
-      try {
-        const stat = await handle.stat()
-        if (!stat.isFile())
-          reject('input.file', ['arguments', 'file'], '일반 파일을 지정하세요.', { file })
-        checkSize(stat.size)
-        const data = await handle.readFile({ signal: options.signal })
-        checkSize(data.length)
-        return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
-      } finally {
-        await handle.close()
-      }
+    read: (file) => readFile(base, file, options.signal),
+    documents: {
+      revision,
+      async commit(file, expected, next) {
+        try {
+          await commit(base, file, expected, next, options.signal)
+        } catch (error) {
+          if (error instanceof EngineFault) throw error
+          checkCancelled(options.signal)
+          throw new EngineFault(
+            issue('file.write', {
+              phase: 'effect',
+              path: ['arguments', 'file'],
+              context: { file },
+              cause: asIssue(error, 'effect', 'file.io'),
+            }),
+          )
+        }
+      },
     },
   }
 }

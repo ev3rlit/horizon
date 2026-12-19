@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · C · 기준 버전이 있는 월드 쓰기와 Studio 비교
+
+- `packages/cli/src/{documents,world,node,protocol,registry,service,core,discovery,index,argv,main}.ts`, `examples/boreal.edit.yaml`, `tests/{world.test.ts,studio-parity.mjs}`. `defineWorld`로 검증하고 `changedParts`가 선택한 부재를 생성한 뒤 저장본을 다시 검증한다. JSON은 Studio의 `serializeWorld`를 쓴다. 계획을 `--pass-through`로 전달하면 원문 UTF-8의 SHA-256 기준 버전이 붙는다. 교체할 때 같은 디렉터리의 임시 파일과 협력 잠금을 사용한다. 잠금을 쓰지 않는 외부 프로그램과의 최종 읽기·교체 사이에는 경쟁 가능성이 있다.
+- A의 전용 타입 검사와 26건 통과. `artifacts/cli/phase-c.log`. 계획·diff·dry run과 충돌·권한·범위·단위·잘린 입력·동시 저장을 사본으로 검증했다. 두 프로세스 중 한 번만 확정됐다. 헌법 14장에 맞춰 외부 쓰기와 미리보기의 권한 및 효과를 분리했다.
+- `node --import tsx packages/cli/tests/studio-parity.mjs` 통과. 최초 실행은 로컬 포트가 차단되어 권한을 받아 다시 실행했다. 헤드리스 Chrome 159, WebGL 2 SW에서 현재 Studio 생성기 입력과 CLI 편집을 각각 저장했다. 동쪽 510 m, 서쪽 470 m, 저장한 JSON 7,950바이트가 동일했다. `artifacts/cli/studio-2oCtsO/{report,studio,cli}.json`. 핀 고정 인스펙터는 현 Studio에 없어 기존 생성기만 비교했다.
+- 다음은 D의 패키지 빌드와 격리 소비다. 코어를 재패키징하지 않고 기존 `artifacts/everlight-engine-0.2.0.tgz`의 공개 export를 사용해 임시 프로젝트에서 성공과 오류를 대조한다.
+
 ## 2026-12-20 KST · B · 선언 검사, 실행, 관측과 재현
 
 - `packages/cli/src/{declarations,program,core,discovery,protocol,cli,argv,index}.ts`와 `tests/{declarations,input}.test.ts`. 게임과 시나리오의 검증, IR 컴파일, 의존 그래프·시스템·컴포넌트 설명, 헤드리스 실행과 재생, 스냅샷 생성·복원, 재생 비교, 스키마·연산·기능 탐색을 연결했다. 코어가 작업 중 추가한 `prepare`, `restoreGame`, `verifyReplay`, `compareReplays`를 사용한다.

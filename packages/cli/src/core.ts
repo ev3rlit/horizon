@@ -20,6 +20,7 @@ export {
   restoreGame,
   snapshotSchema,
   standardAlgebra,
+  timeline,
   verifyReplay,
   type Entity,
   type GamePlan,
@@ -40,3 +41,18 @@ export {
 export { compileScenario, scenarioSchema } from '../../../src/engine/scenario.js'
 export { bundleSchema, openCatalogs, querySchema } from '../../../src/engine/game-data/index.js'
 export { featuresFor, gameFeatures } from '../../../works/library.js'
+export {
+  defineWorld,
+  serializeWorld,
+  worldSchema,
+  type World,
+  type Feature,
+} from '../../../src/engine/world.js'
+export {
+  geometryGraph,
+  geometryOrder,
+  geometryKeys,
+  changedParts,
+  generateParts,
+} from '../../../src/engine/compile.js'
+export { evaluate } from '../../../src/engine/time.js'

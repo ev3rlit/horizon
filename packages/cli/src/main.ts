@@ -7,8 +7,11 @@ const result = await runCli(
   process.argv.slice(2),
   createRegistry(),
   randomUUID(),
-  ({ command, timeout }) =>
-    localEnvironment(command.context.project, { stdin: () => readStdin(process.stdin, timeout) }),
+  ({ command, timeout, readOnly }) =>
+    localEnvironment(command.context.project, {
+      stdin: () => readStdin(process.stdin, timeout),
+      ...(readOnly && { permissions: ['read', 'filesystem', 'execute', 'preview'] }),
+    }),
 )
 if (result.stdout) process.stdout.write(result.stdout)
 if (result.stderr) process.stderr.write(result.stderr)
