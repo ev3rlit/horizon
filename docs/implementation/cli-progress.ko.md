@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H44 · 여러 시드로 실행하기와 실패한 행의 관찰값 보존
+
+- `packages/cli/src/{core,index,recordings,trials}.ts`, `build.mjs`, `tests/{trials.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `70542c4`의 `everlight-engine/trials`와 연결해 `create/compose/validate/compile/run trials`, `validate trial-report`와 `inspect trial`을 추가했다. `seeds`에 공통 대형 배열을 넣기 전에 ID와 시드를 전개해 `trials`가 확장 한도를 검사할 때까지 배열을 공유한다. 새 입력의 오류는 보조 문서에 연결하고 인자에서 만든 이름과 관측값은 문서 위치로 표시하지 않는다.
+- 최초 4건 실패 후 SDK·프로세스·검사기에서 3개 행과 두 스키마, 순서, 재고 5→4→3과 입력 위치 0→3→4가 일치했다. 한 행의 `trial.captureLimit`에서 종료 코드 1과 첫 오류, 다른 행의 성공을 포함한 `observed.runs`를 확인했다. 4,096개 관찰 시각과 2,048개 시드를 섞으면 `declaration.limit`이다. 저장 보고서 조회와 이름 완성도 검사했다.
+- 코어가 작업자 기능을 구현하는 동안 `dispatch.ts`에서 TS6133·TS7053이 발생했다. 코어 측 수정 후 A의 타입 검사와 전체 253건 및 `npm --prefix packages/cli run test:browser`의 설치본 가이드 44블록과 Chrome 159 Worker 27건 통과. `artifacts/cli/{phase-h44-before.log,phase-h44-runtime.log,phase-h44.log,phase-h44-browser.json}`.
+- 현재 실험은 각 호스트에서 순차 실행한다. 다음은 코어의 `TrialPlan.dispatch`와 호스트가 선택하는 `TrialPool`이다. 실제 작업자 수를 바꿔도 전체 결과가 같고, 취소·시간 초과·작업자 손실이 발생해도 부분 결과와 남은 작업자가 없어야 한다.
+
 ## 2026-12-20 KST · H43 · 관찰 시각과 입력을 함께 넘기고 같은 틱의 중단을 구분하기
 
 - `packages/cli/src/{recordings,core,index,declarations,input}.ts`, `tests/{recordings.test.ts,playback-inputs.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `d19c655`의 `withInputs`, `replay`, `recordingSchema` 및 `compareReplays`를 사용한다. `create/validate/replay/verify recording`과 `compile scenario --emit game`으로 시나리오의 시계와 입력을 초 단위 명세로 분리한다. 첫 페이지의 기본 크기는 32프레임, 최대 128개다. 이후 호출은 같은 문서를 처음부터 재생한다.

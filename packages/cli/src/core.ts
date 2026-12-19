@@ -79,6 +79,17 @@ export {
   type StreamSession,
   type StreamEvent,
 } from '../../../src/engine/streaming/index.js'
+export {
+  compileTrials,
+  readTrials,
+  trials,
+  trial,
+  seeds,
+  trialsSchema,
+  trialReportSchema,
+  type TrialReport,
+  type Trials,
+} from '../../../src/engine/trials/index.js'
 export { languageTools, type Suggestion } from '../../../src/engine/language/index.js'
 export { reviewer, type ReviewFailure } from '../../../src/engine/review.js'
 export {

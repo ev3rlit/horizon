@@ -15,7 +15,7 @@ import { checkCancelled, inputFile, reject, text, unwrap, type Environment } fro
 import { operation, type Resource } from './registry.js'
 
 const game = inputFile('Game or domain to receive the recorded inputs (- for stdin)')
-const playback = { ...source, game, plugins: pluginFile }
+export const recordingInput = { ...source, game, plugins: pluginFile }
 const create = z
   .strictObject(play)
   .omit({ trace: true })
@@ -40,7 +40,7 @@ const frame = z.strictObject({
 })
 const position = z.int().min(0).max(200000)
 
-async function target(env: Environment, file: string, plugins?: string, key = 'game') {
+export async function recordingTarget(env: Environment, file: string, plugins?: string, key = 'game') {
   const doc = await readOperand(env, file, key)
   if (doc.value && typeof doc.value === 'object' && 'kind' in doc.value && doc.value.kind === 'scenario')
     reject(
@@ -50,7 +50,10 @@ async function target(env: Environment, file: string, plugins?: string, key = 'g
     )
   return (await programSource(env, { file, plugins }, doc)).plan
 }
-function bind(doc: Awaited<ReturnType<typeof readSource>>, plan: Awaited<ReturnType<typeof target>>) {
+function bind(
+  doc: Awaited<ReturnType<typeof readSource>>,
+  plan: Awaited<ReturnType<typeof recordingTarget>>,
+) {
   return doc.interpret((value) => unwrap(plan.replay(value)))
 }
 
@@ -101,7 +104,7 @@ export const recording: Resource = {
       ...readFile,
       verb: 'validate',
       summary: 'Check recording structure and optionally bind to a game',
-      args: z.strictObject({ ...playback, game: game.optional(), passThrough }),
+      args: z.strictObject({ ...recordingInput, game: game.optional(), passThrough }),
       result: z.union([
         recordingSchema,
         z.strictObject({
@@ -116,7 +119,7 @@ export const recording: Resource = {
           reject('input.conflict', ['arguments', 'plugins'], '플러그인 선택을 적용할 게임을 지정하세요.')
         const doc = await readSource(env, args)
         const ir = args.game
-          ? bind(doc, await target(env, args.game, args.plugins)).ir
+          ? bind(doc, await recordingTarget(env, args.game, args.plugins)).ir
           : doc.interpret(recordingSchema.parse)
         return args.passThrough
           ? ir
@@ -128,7 +131,7 @@ export const recording: Resource = {
       verb: 'replay',
       summary: 'Read a bounded page of engine frames including interruptions',
       args: z.strictObject({
-        ...playback,
+        ...recordingInput,
         offset: position.describe('Zero-based frame index').optional(),
         limit: z.int().min(1).max(128).optional(),
       }),
@@ -139,7 +142,7 @@ export const recording: Resource = {
       }),
       async run({ env }, args) {
         const doc = await readSource(env, args)
-        const plan = bind(doc, await target(env, args.game, args.plugins))
+        const plan = bind(doc, await recordingTarget(env, args.game, args.plugins))
         return page(plan, args.offset ?? 0, args.limit ?? 32, env.signal)
       },
     }),
@@ -148,7 +151,7 @@ export const recording: Resource = {
       verb: 'verify',
       summary: 'Compare the complete recording with an independent run or another game',
       args: z.strictObject({
-        ...playback,
+        ...recordingInput,
         against: inputFile('Second game or domain (- for stdin)').optional(),
         againstPlugins: pluginFile,
       }),
@@ -158,10 +161,10 @@ export const recording: Resource = {
           reject('input.conflict', ['arguments', 'againstPlugins'], '비교할 선언을 함께 지정하세요.')
         const shared = args.against ? comparisonInputs(env) : env
         const doc = await readSource(shared, args)
-        const first = await target(shared, args.game, args.plugins)
+        const first = await recordingTarget(shared, args.game, args.plugins)
         const left = bind(doc, first)
         const right = args.against
-          ? bind(doc, await target(shared, args.against, args.againstPlugins, 'against'))
+          ? bind(doc, await recordingTarget(shared, args.against, args.againstPlugins, 'against'))
           : replayFrames(first.ir, left.ir)
         return unwrap(compareReplays(checked(left, env.signal), checked(right, env.signal)))
       },

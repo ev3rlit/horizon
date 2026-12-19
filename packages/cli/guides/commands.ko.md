@@ -265,6 +265,32 @@ everlight create recording -f "$story" --plugins "$orchard" --at 3s --step 500ms
   everlight verify recording --stdin --game pear.game.json --json
 ```
 
+### 여러 시드로 실행하고 필요한 값만 모으기
+
+같은 출항 기록을 시드 7과 3으로 실행하고, 한 번도 판매하지 않은 오후를 추가한다. 앞에서 만든 `ferry.recording.json`과 게임에 같은 매표소가 있어야 한다.
+
+```sh
+everlight create trials morning --game "$ferry" -f ferry.recording.json \
+  --signals '["Counter.stock"]' --seeds '[7,3]' --pass-through > morning.trials.json
+printf '%s\n' '{"through":0,"seed":15}' |
+  everlight compose trials afternoon -f morning.trials.json --with - --pass-through > day.trials.json
+everlight validate trials -f day.trials.json --json
+everlight compile trials -f day.trials.json --pass-through |
+  everlight run trials --stdin --pass-through > tickets.report.json
+everlight validate trial-report -f tickets.report.json --json
+everlight inspect trial morning-7 -f tickets.report.json --json |
+  node -e "const t=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.result.value
+    const a=require('node:assert/strict')
+    a.deepEqual(t.ticks,[0,1000000,1000000])
+    a.deepEqual(t.cursors,[0,3,4])
+    a.deepEqual(t.values['Counter.stock'],[5,4,3])"
+```
+
+- `create trials`은 게임과 재생 명세를 묶는다. `--signals`는 읽을 `엔티티.컴포넌트` 이름의 배열이다. `--seeds`가 있으면 명세의 시드를 지정한 값들로 바꾸고 이름에 붙인다. 생략하면 명세의 시드와 지정한 이름으로 한 번 실행한다. `compose trials`로 실행을 추가하거나 관측값을 늘릴 수 있다. 기존 실행에도 추가 관측값을 적용한다.
+- `run trials`의 결과는 선언 순서대로 `morning-7`, `morning-3`, `afternoon`이다. `ticks`는 마이크로초, `cursors`는 각 시점에 소비한 입력 수다. `events`에 판정·출력·효과·오류가 담긴다. 중단 뒤에도 끝까지 처리한 행은 `complete`가 참이다. 실행에 실패하거나 끝까지 가지 못한 행이 있으면 종료 코드 1과 첫 오류를 돌려준다. 다른 실행을 포함한 결과는 `--json` 응답의 `observed.runs`에서 읽는다.
+- 코어는 최대 128개 관측값과 2,048개 실행을 허용한다. 행마다 JSON 값 250,000개, 전체 4,000,000개까지 수집한다. `trial.captureLimit`은 한 행의 수집이 실패한 경우다. `trial.reportLimit`이면 전체 결과를 내보낼 수 없다. `--pass-through`로 다른 명령에 넘길 때는 선언의 노드 제한과 4 MiB 제한도 적용된다. 큰 실험은 관측 대상을 줄이거나 시드 묶음을 나누어 저장한다.
+- `validate trial-report`는 저장한 결과의 구조를 검사한다. `inspect trial`은 다시 실행하지 않고 이름 하나로 결과를 찾는다. 일치하는 이름이 여러 개면 조회가 실패한다.
+
 ### 규칙의 오류와 원문 확인하기
 
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.

@@ -14,6 +14,7 @@ import { shell } from './completion.js'
 import { discovery } from './discovery.js'
 import { declarations } from './declarations.js'
 import { recording } from './recordings.js'
+import { trialResources } from './trials.js'
 import { entity } from './entities.js'
 import { domainResources } from './domains.js'
 import { ui } from './ui.js'
@@ -45,6 +46,7 @@ export function createRegistry(...extensions: Resource[]) {
     catalog,
     ...declarations,
     recording,
+    ...trialResources,
     sourceReview,
     ...worldResources,
     ...domainResources,

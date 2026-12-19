@@ -35,6 +35,7 @@ const api = new Map([
   ['ai', 'ai'],
   ['network', 'network'],
   ['streaming', 'streaming'],
+  ['trials', 'trials'],
 ])
 function exportPath(path) {
   const part = path.split('/engine/')[1].split('/')[0].replace(/\.js$/, '')

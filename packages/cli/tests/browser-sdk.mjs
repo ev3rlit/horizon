@@ -228,6 +228,23 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const specification = cli(['create', 'recording', '-f', ferry, '--replay', tickets]).value
   await writeFile(join(dir, booking), JSON.stringify(specification))
   for (const key of [ferry, tickets, booking]) files.push([key, await get(join(dir, key))])
+  const survey = 'ferry.trials.json'
+  const surveyArgs = { file: booking, game: ferry, signals: ['Counter.stock'], seeds: [7, 3] }
+  const manifest = cli([
+    'create',
+    'trials',
+    'morning',
+    '-f',
+    booking,
+    '--game',
+    ferry,
+    '--seeds',
+    '[7,3]',
+    '--signals',
+    '["Counter.stock"]',
+  ]).value
+  await writeFile(join(dir, survey), JSON.stringify(manifest))
+  files.push([survey, JSON.stringify(manifest)])
   const views = [
     {
       ...request,
@@ -278,6 +295,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'verify',
       resource: { kind: 'recording' },
       arguments: { file: booking, game: ferry },
+    },
+    {
+      ...request,
+      requestId: 'group',
+      verb: 'create',
+      resource: { kind: 'trials', id: 'morning' },
+      arguments: surveyArgs,
+    },
+    {
+      ...request,
+      requestId: 'selected-signals',
+      verb: 'run',
+      resource: { kind: 'trials' },
+      arguments: { file: survey },
     },
   ]
   const commands = [
@@ -438,6 +469,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(actual[24].value.interruptions, 1)
+    assert.deepEqual(actual[25].value, manifest)
+    assert.deepEqual(
+      actual[26].value.map((row) => row.id),
+      ['morning-7', 'morning-3'],
+    )
+    assert.deepEqual(actual[26].value[0].result.value.cursors, [0, 3, 4])
     return {
       version: browser.version(),
       responses: actual.length,
