@@ -103,7 +103,7 @@ everlight validate source -f works/expedition.compose.yaml --pass-through |
   everlight preview source --stdin --at 5s --read-only
 ```
 
-`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷과 저장 파일을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
+`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷, 저장 파일과 방 기록을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
 
 - `validate source`는 참조와 초기 상태를 확인한다. 0초에 실행 예정인 규칙도 진행하지 않는다. 성공하면 종류와 엔티티·규칙 수를 알려 준다. `--pass-through`는 검증된 원래 선언을 다음 단계에 전달한다.
 - `preview source`는 사본을 실행해 시각, 출력 횟수와 복구된 오류 수를 보여 준다. `--at`은 경과 초 또는 기간이다. 생략하면 저장 지점이나 선언의 마지막 입력 시점이 기본값이다. 원문 위치와 원인은 실패 응답의 `locations`와 `error`에 남는다.
@@ -119,7 +119,7 @@ everlight diagnose source -f examples/expedition.autosave.yaml --json
 
 `complete source`는 파일을 수정하지 않고 후보와 교체할 범위를 준다. `--offset`을 생략하면 입력 끝에 커서를 놓는다. `start`와 `end`는 원문의 0부터 세는 UTF-16 위치다. `start` 이상 `end` 미만 구간만 `text`로 교체한다. 예제 첫 입력의 후보는 `traveller`다. 셸 명령어 자동완성은 기존 `everlight complete --`를 사용한다.
 
-`diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위 여덟 종류의 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
+`diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위 아홉 종류의 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
 
 ## 게임 검증부터 재생까지
 
@@ -477,6 +477,28 @@ everlight validate save -f base.json --pass-through |
 51ms에 이미 반영된 스위치 명령은 복원 이후 다시 처리되지 않는다. 100ms에 Ada는 위치 10.01과 횟수 1을 보고 Bo는 위치만 본다. 저장 파일에는 서버의 전체 게임과 비공개 값이 포함된다. 신뢰하는 호스트에서만 읽는다. `--peer`와 `--actions`는 저장 직전 재생할 입력을 정하며 생략할 때는 둘 다 뺀다.
 
 `--save`를 읽으면 게임 선언이 현재 네트워크와 일치해야 한다. 시드와 재생 입력은 저장 파일에서 복구한다. 시각을 생략하면 저장 시점 또는 마지막 피어 입력까지 진행한다. 기존 서버의 피어와 전달 기록은 복원되지 않는다. 파일에 과거 서버 이름이 없으므로 호출자가 새 `--server-id`를 지정해야 한다.
+
+### 방을 저장하고 조회하기
+
+```sh
+everlight create room tram -f examples/lift.network.yaml --replay examples/lift.replay.json --json > tram.json
+everlight get rooms
+everlight inspect room tram --peer Bo --at 100ms --read-only --json
+everlight step room tram --at 100ms --dry-run --read-only
+base=$(node -p "require('./tram.json').value.revision")
+everlight step room tram --at 100ms --expected-revision "$base" --json > advanced.json
+everlight validate room -f .everlight.room.tram.json --pass-through |
+  everlight inspect room --stdin --peer Bo --json |
+  node -e "const v=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value
+    require('node:assert/strict').deepEqual(v.fields.map(x=>[x.field,x.value]),[['Lift.x',10.01]])"
+everlight get outbox tram --json
+```
+
+`create room`은 네트워크 선언과 선택한 시드·재생 입력으로 새 방을 만든다. 프로젝트의 `.everlight.room.<이름>.json`에 권한, 전체 게임, 상대별 최근 처리 결과와 미전달 출력이 들어 있다. 호스트 전용 파일이다. `validate room --pass-through`도 전체 기록을 출력하므로 신뢰하는 로컬 처리에만 쓴다. 파일은 CLI의 4 MiB 제한을 받는다.
+
+- `inspect room tram`은 저장 파일을 요약한다. `--peer Bo`를 주면 Bo에게 보이는 패킷만 반환한다. `--at`으로 미래를 조회해도 저장하지 않는다. `room.pending`은 저장된 미전달 출력 수이고 `outputs`는 조회 중 새로 발생한 출력 수다. `-f` 또는 `--stdin`으로 받은 별도 파일도 검증·조회할 수 있다.
+- `step room`은 절대 시각까지 진행한다. `--expected-revision`은 `value.revision`에 있는 파일의 SHA-256이다. `value.room.revision`은 엔진의 정수 저장 번호다. 기존 방을 재개할 때와 변경할 때 각각 번호가 증가한다. 한 명령은 모든 검사를 마친 최종 기록만 파일에 한 번 저장한다.
+- `get outbox`는 호스트의 미전달 목록을 반환한다. 한 저장 번호의 출력을 모두 전달한 뒤 `acknowledge outbox tram --through <저장 번호> --expected-revision <파일 버전>`으로 해당 번호까지 확인한다. 호스트가 전달 대상을 관리한다. 중복 처리를 막을 키는 방·저장 번호·출력 인덱스다. 이 CLI는 외부로 출력을 보내지 않는다.
 
 ### 플러그인의 복제 계약 검사
 

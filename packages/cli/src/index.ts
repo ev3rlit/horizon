@@ -1,5 +1,6 @@
 import { packages } from './packages.js'
 import { sourceReview } from './review.js'
+import { roomResources } from './rooms.js'
 import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
@@ -45,6 +46,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...worldResources,
     ...domainResources,
     ...networkResources,
+    ...roomResources,
     ui,
     ...sessionResources,
     ...saveResources,

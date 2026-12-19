@@ -14,6 +14,7 @@ import { locationSchema } from './locations.js'
 import { author, elapsed, scenarioSources, type Playback } from './program.js'
 import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { roomSummary } from './room-storage.js'
 import { saveInfo } from './saves.js'
 
 const suggestion = z.strictObject({
@@ -27,10 +28,21 @@ const suggestion = z.strictObject({
   description: z.string().optional(),
 }) satisfies z.ZodType<Suggestion>
 const linked = z.strictObject({
-  kind: z.enum(['world', 'game', 'scenario', 'domain', 'features', 'network', 'snapshot', 'save']),
+  kind: z.enum([
+    'world',
+    'game',
+    'scenario',
+    'domain',
+    'features',
+    'network',
+    'snapshot',
+    'save',
+    'room',
+  ]),
   entities: z.int().nonnegative(),
   rules: z.int().nonnegative(),
   save: saveInfo.optional(),
+  room: roomSummary.optional(),
   plugins: pluginLockSchema.optional(),
 })
 function result<T extends { ok: true }>(value: T | ReviewFailure) {
@@ -61,7 +73,7 @@ async function review(env: Environment, args: Playback) {
 export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
-  summary: 'Review game, composition, scenario, world, domain, network, snapshot or save text',
+  summary: 'Review game, composition, scenario, world, domain, network, snapshot, save or room text',
   operations: [
     operation({
       ...readFile,

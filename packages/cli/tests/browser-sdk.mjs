@@ -157,6 +157,25 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     resource: { kind: 'network' },
     arguments: { file: 'kiosk.json', peer, actions: kiosk + 'recover.yaml' },
   }))
+  cli(['create', 'room', 'market', '-f', 'kiosk.json'])
+  const archive = '.everlight.room.market.json'
+  files.push([archive, await get(join(dir, archive))])
+  const views = [
+    {
+      ...request,
+      requestId: 'summary',
+      verb: 'inspect',
+      resource: { kind: 'room' },
+      arguments: { file: archive, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'inventory',
+      verb: 'inspect',
+      resource: { kind: 'room' },
+      arguments: { file: archive, peer: 'Bo' },
+    },
+  ]
   const commands = [
     request,
     earlier,
@@ -168,6 +187,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     ...selected,
     run,
     ...network,
+    ...views,
   ]
   const expected = [
     scout,
@@ -192,6 +212,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     ),
     cli(['--request', '-', '--read-only'], 0, JSON.stringify(run)),
     ...network.map((cmd, i) => cli(['--request', '-', '--read-only'], i, JSON.stringify(cmd))),
+    ...views.map((cmd) => cli(['--request', '-', '--read-only'], 0, JSON.stringify(cmd))),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -278,6 +299,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(actual[15].value.steps[0].confirmation, { epoch: 1, tick: 100000 })
     assert.equal(actual[16].error.code, 'network.authority')
     assert.doesNotMatch(JSON.stringify(actual[16].observed), /Ada|cash|items|buy|unitPrice/)
+    assert.equal(actual[17].value.room.revision, 1)
+    assert.equal(actual[17].value.time, 1)
+    assert.deepEqual(
+      actual[18].value.fields.map((x) => x.field),
+      ['Counter.stock'],
+    )
+    assert.doesNotMatch(JSON.stringify(actual[18].value), /Ada|cash|items|buy|unitPrice|history|outbox/)
     return {
       version: browser.version(),
       responses: actual.length,

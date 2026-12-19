@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H32 · 로컬 네트워크 방과 전달 대기 목록
+
+- `packages/cli/src/{room-storage,rooms,review,core,index}.ts`, `tests/{rooms.test.ts,browser-sdk.mjs}`, 패키지 README와 명령 가이드. 코어 `5d10f97`, `a756fcc`의 `rooms`, `inspectRoom`, `projectRoom`과 원문 검사기를 사용한다. `create/get/inspect/validate/step room`, `get/acknowledge outbox`를 연결했다. 방 재개가 쓰기인 점을 반영해 조회는 파일 사본에서 수행한다. 저장은 재개와 변경을 한 명령의 메모리 안에서 처리한 뒤 최종 문서만 SHA-256 조건부 쓰기로 공개한다.
+- 초기 3건 실패 뒤 A의 타입 검사와 전체 209건 통과. 0초의 출력 2건을 보존하고 2초 조회에서만 새로운 출력 1건을 확인했다. 저장 번호별 확인, 중복 확인, 시간 역행, 미리보기, 손상된 인덱스, 커밋 직전 바이트 경합을 검사했다. `npm --prefix packages/cli run test:browser`는 Worker에 없는 preview 권한으로 실패했다. 권한은 유지하고 `inspect room --at`으로 대조해 설치본 예제 33블록과 Chrome 159 Worker 19건 통과. `artifacts/cli/{phase-h32-before.log,phase-h32-focus.log,phase-h32.log,consumer.json}`.
+- 방 기록에는 권한과 비공개 정보가 들어 있다. 시험은 신뢰하는 로컬 프로젝트에서 수행했으며 외부 전송과 인증은 포함하지 않는다. 다음은 방에 대한 피어 명령이다. 주문 응답 3회를 모두 잃은 후 새 프로세스에서 재실행 없이 원래 처리 결과를 찾고, 잔액·처리 번호·미전달 출력이 각각 한 번만 바뀌어야 한다.
+
 ## 2026-12-20 KST · H31 · 기지 복귀 행동의 공개 API와 저장 명령 대조
 
 - `packages/cli/examples/{flight.mjs,flight.command.json}`, `tests/{authoring.test.ts,authoring-bench.mjs,timing.mjs,bench.mjs,consumer.mjs}`, 패키지 설정·README·명령 가이드. 같은 창고와 경로로 직접 작성한 공개 API와 CLI에서 내보낸 명령의 행동 IR을 대조한다. 직행·다리 통과 후 폐쇄·이미 도착한 세 경우의 선택 순서와 도착 출력 1회를 확인한다. 착륙 대신 다리를 고르는 잘못된 행동도 검사가 거부했다.
