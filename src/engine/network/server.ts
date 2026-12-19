@@ -2,19 +2,20 @@ import { checkTree, freeze } from '../declarations.js'
 import { ticks } from '../composition/plan.js'
 import type { GamePlan, SimulationOptions } from '../composition/simulation.js'
 import { id, type Ref } from '../composition/schema.js'
-import { EngineFault, attempt, issue, ok, err, type Result } from '../result.js'
+import { EngineFault, attempt, issue, type Result } from '../result.js'
+import { deny, sameWrite, publicOutcome, type Actions } from './actions.js'
 import type { Column } from './index.js'
 import {
-  commandSchema,
+  writeSchema,
   messageSchema,
   type Receipt,
-  type Command,
+  type WriteRequest,
   type Packet,
   type Reply,
   type Declared,
 } from './schema.js'
 
-type Delivery = { command: Command; receipt: Receipt }
+type Delivery = { command: WriteRequest; receipt: Receipt }
 type Peer = {
   epoch: number
   active: boolean
@@ -23,9 +24,6 @@ type Peer = {
   ack: number
   history: Map<number, Delivery>
   last: Map<string, Declared>
-}
-const deny = (code: string): never => {
-  throw new EngineFault(issue(code, { kind: 'rejection' }))
 }
 const windowSize = 64
 function encode(value: number, step: number | undefined) {
@@ -42,6 +40,7 @@ function encode(value: number, step: number | undefined) {
 export function createHost(
   game: GamePlan,
   fields: ReadonlyMap<string, Column>,
+  actions: Actions,
   session: string,
   options: SimulationOptions,
   saved?: { snapshot: unknown },
@@ -49,6 +48,7 @@ export function createHost(
   id.parse(session)
   const run = saved ? game.restore(saved.snapshot, options) : game.create(options)
   const peers = new Map<string, Peer>()
+  const execution = actions.connect?.(run)
   const readers = [...fields.values()].map((column) => ({
     column,
     read: run.reader(column.field.signal),
@@ -104,6 +104,7 @@ export function createHost(
       next.set(name, row)
       if (!delta || !last || last.value !== row.value) updates.push(row)
     }
+    const catalog = delta ? undefined : actions.list(peer)
     const packet: Packet = delta
       ? {
           ...header,
@@ -111,7 +112,7 @@ export function createHost(
           base: after,
           fields: updates.map(({ field, value, tick }) => ({ field, value, tick })),
         }
-      : { ...header, kind: 'snapshot', fields: updates }
+      : { ...header, kind: 'snapshot', fields: updates, ...(catalog && { actions: catalog }) }
     p.last = next
     p.cursor = cursor
     p.ack = p.processed
@@ -140,25 +141,32 @@ export function createHost(
     p.history.clear()
     p.last.clear()
   }
-  function apply(peer: string, command: Command): Receipt {
-    const p = connected(peer, command)
-    const binding = fields.get(command.field)?.field
+  function fieldInput(peer: string, name: string) {
+    const binding = fields.get(name)?.field
     if (!binding || binding.authority.kind !== 'client' || binding.authority.peer !== peer)
       return deny('network.authority')
+    return { event: binding.authority.event, entity: binding.signal.entity }
+  }
+  function apply(peer: string, command: WriteRequest): Receipt {
+    const p = connected(peer, command)
+    const route =
+      command.kind === 'act'
+        ? { kind: 'act' as const, id: command.id, codes: actions.authorize(peer, command) }
+        : { kind: 'command' as const, ...fieldInput(peer, command.field) }
     const { sequence } = command
     if (sequence <= p.processed) {
       const previous = p.history.get(sequence)
       if (!previous) return deny('network.expired')
-      if (previous.command.field !== command.field || previous.command.value !== command.value)
-        deny('network.conflict')
+      if (!sameWrite(previous.command, command)) deny('network.conflict')
       return previous.receipt
     }
     if (sequence !== p.processed + 1) deny('network.order')
     writing = true
     try {
-      const result = run.trySend(binding.authority.event, command.value, binding.signal.entity)
-      // Keep rule messages, source locations and hidden component values on
-      // the server. A client branches only on the public error identity.
+      const result =
+        route.kind === 'act'
+          ? publicOutcome(execution!.act(route.id, command.value), route.codes)
+          : publicOutcome(run.trySend(route.event, command.value, route.entity))
       const receipt: Receipt = freeze({
         kind: 'receipt',
         version: 1,
@@ -167,15 +175,7 @@ export function createHost(
         session,
         sequence,
         tick: ticks(run.time),
-        result: result.ok
-          ? ok(true as const)
-          : err(
-              issue(result.error.code, {
-                kind: result.error.kind,
-                phase: result.error.phase,
-                context: result.error.context.committed === true ? { committed: true } : {},
-              }),
-            ),
+        result,
       })
       p.processed = sequence
       p.history.set(sequence, { command, receipt })
@@ -191,7 +191,7 @@ export function createHost(
         checkTree(input)
         const message = messageSchema.parse(input)
         if (message.kind === 'join') return open(peer)
-        if (message.kind === 'command') return apply(peer, message)
+        if (message.kind === 'command' || message.kind === 'act') return apply(peer, message)
         const p = connected(peer, message)
         if (message.kind === 'poll') return publish(peer, p, message.after)
         disconnect(p)
@@ -234,7 +234,7 @@ export function createHost(
     receive: (peer: string, input: unknown) =>
       attempt(() => {
         checkTree(input)
-        return apply(peer, commandSchema.parse(input))
+        return apply(peer, writeSchema.parse(input))
       }),
     dispose() {
       if (closed) return

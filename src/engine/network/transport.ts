@@ -7,7 +7,7 @@ import type { Seconds } from '../composition/schema.js'
 import {
   replySchema,
   messageSchema,
-  type Command,
+  type WriteRequest,
   type Receipt,
   type Message,
   type Reply,
@@ -40,7 +40,7 @@ export function remote(
   const once = task('network.session', duration)
   const poll = task('network.poll', duration, ...retryPolicy)
   function invoke(message: Message, options?: TaskOptions) {
-    const write = message.kind === 'command'
+    const write = message.kind === 'command' || message.kind === 'act'
     const specification = write
       ? task(
           'network.write',
@@ -90,12 +90,12 @@ export function remote(
   return Object.freeze({
     join: (options?: TaskOptions) => synchronize(true, options),
     sync: (options?: TaskOptions) => synchronize(false, options),
-    async send(input: Command, options?: TaskOptions): Promise<Result<Receipt>> {
+    async send(input: WriteRequest, options?: TaskOptions): Promise<Result<Receipt>> {
       const parsed = attempt(() => freeze(messageSchema.parse(input)), 'validation', 'network.command')
       if (!parsed.ok) return parsed
       const cmd = parsed.value
       if (
-        cmd.kind !== 'command' ||
+        (cmd.kind !== 'command' && cmd.kind !== 'act') ||
         !client.online ||
         cmd.session !== client.session ||
         cmd.epoch !== client.epoch

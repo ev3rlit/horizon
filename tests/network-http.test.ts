@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
+import { counter, items, stock, cash } from './network-counter'
 import {
   component,
   entity,
@@ -194,4 +195,66 @@ test('Protocol errors are data, untrusted bodies never select the peer', async (
   assert.equal(valid.value.peer, 'B')
   assert.doesNotMatch(JSON.stringify(valid), /Platform.count/)
   host.dispose()
+})
+
+test('Two lost HTTP responses retry an identical granted action and debit server-owned funds only once', async (t) => {
+  const delivered: number[] = [],
+    bodies: string[] = [],
+    replies: string[] = []
+  const host = compileNetwork(counter()).server('order', { onEmit: (o) => delivered.push(o.value) })
+  const server = createServer(async (req, res) => {
+    let body = ''
+    for await (const chunk of req) body += chunk
+    const request = new Request('http://localhost/order', { method: 'POST', body })
+    const response = await networkResponse(host, 'Ada', request)
+    const text = await response.text()
+    if (JSON.parse(body).kind === 'act') {
+      bodies.push(body)
+      replies.push(text)
+      if (bodies.length < 3) {
+        res.destroy()
+        return
+      }
+    }
+    res.writeHead(response.status, { 'Content-Type': 'application/json' })
+    res.end(text)
+  })
+  t.after(async () => {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
+    host.dispose()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const addr = server.address()
+  assert.ok(addr && typeof addr === 'object')
+  const ada = replica('Ada')
+  const session = remote(ada, httpTransport('http://127.0.0.1:' + addr.port + '/order'), { attempts: 3 })
+  unwrap(await session.join())
+  const cmd = unwrap(ada.act('buy', 3))
+  const paid = unwrap(await session.send(cmd))
+  assert.deepEqual(paid.result, { ok: true, value: true })
+  assert.equal(bodies.length, 3)
+  assert.equal(new Set(bodies).size, 1)
+  assert.equal(new Set(replies).size, 1)
+  assert.doesNotMatch(
+    [...bodies, ...replies].join(''),
+    /Counter|unitPrice|purchaseItem|supplied|internal/,
+  )
+  const order = unwrap(ada.act('buy', 3))
+  const rejected = unwrap(await session.send(order))
+  assert.equal(!rejected.result.ok && rejected.result.error.code, 'supply.insufficient')
+  assert.deepEqual(unwrap(await session.send(order)), rejected)
+  unwrap(await session.sync())
+  assert.deepEqual(delivered, [3])
+  assert.equal(ada.processed, 2)
+  for (const [key, value] of [
+    [stock, 5],
+    [cash, 8],
+    [items, 3],
+  ] as const) {
+    assert.equal(ada.read(key), value)
+    assert.equal(host.read(key), value)
+  }
+  unwrap(await session.leave())
 })

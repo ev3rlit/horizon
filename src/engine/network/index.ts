@@ -4,6 +4,7 @@ import { keyOf } from '../composition/plan.js'
 import { attempt, EngineFault } from '../result.js'
 import { bindFields, problem } from './contracts.js'
 import { networkSchema, type Field } from './schema.js'
+import { bindActions } from './actions.js'
 import { createHost } from './server.js'
 export * from './schema.js'
 export * from './client.js'
@@ -16,9 +17,8 @@ export type Column = {
   interval: number
   step?: number
 }
-/** Only trusted rules run on the server. Remote callers can provide a
- * numeric payload to a named event on a single declared entity. They can
- * never supply a rule, a new entity or arbitrary component assignments. */
+/** Peers can submit a bound field input or a granted domain command.
+ * Events, targets, collision geometry and rules stay on the host. */
 export function compileNetwork(document: unknown) {
   checkTree(document)
   const ir = freeze(networkSchema.parse(document))
@@ -26,6 +26,7 @@ export function compileNetwork(document: unknown) {
   if (!compiled.ok) throw new EngineFault({ ...compiled.error, path: ['game', ...compiled.error.path] })
   const game = compiled.value
   const fields = bindFields(game, ir)
+  const actions = bindActions(game, ir)
   ir.fields.forEach(({ signal, authority }, i) => {
     if (authority.kind === 'server') return
     const path = ['fields', i, 'authority'],
@@ -55,12 +56,12 @@ export function compileNetwork(document: unknown) {
     graph: game.graph,
     game,
     server: (session: string, options: SimulationOptions = {}) =>
-      createHost(game, fields, session, options),
+      createHost(game, fields, actions, session, options),
     // Only the game is durable. A new session owns fresh peer epochs,
     // delivery windows and outgoing packet cursors.
     resume: (session: string, snapshot: unknown, observers: Observers = {}) =>
       attempt(
-        () => createHost(game, fields, session, observers, { snapshot }),
+        () => createHost(game, fields, actions, session, observers, { snapshot }),
         'validation',
         'network.resume',
       ),

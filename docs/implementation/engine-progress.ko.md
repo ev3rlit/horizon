@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 서버 전용 상태에 허용한 도메인 명령 연결
+
+- `907f4b5`의 범위 검사를 `src/engine/network`에 연결했다. `domains/execution.ts`로 명령과 충돌 실행을 분리해 로컬·서버가 같은 게임 계획을 쓴다. `grant`, `replica.actions`, `replica.act`는 권한을 명령별로 정하고 원격 상대에게 입력 범위와 허용한 거부 코드만 보낸다. 필드와 행동이 같은 번호로 두 번 실행되지 않는다. 필드 입력과 명령이 같은 이벤트를 열면 `network.actionConflict`로 거부한다. `docs/network.ko.md`와 network·protocol 스키마를 갱신했다.
+- `action-schema-only.log`에서 5건 실패 후 `npm run check`, `npm run schema`와 코어 빌드, `worlds:check`, `test:composition` 258건, `test:network` 23건, `test:network:browser`, `test:consumer` 통과. `artifacts/engine/action-{clients,http,consumer}.log`와 `action-browser/results.json` 참조. HTTP 앞 두 응답을 끊고 동일 본문을 3회 전송해 20 → 8과 물품 3개·출력 1회 확인. Chrome WebSocket과 WebRTC에서 2개 주문 중복 전송 뒤 각각 12와 2로 확인했다. 기존 무플러그인 위치 보정도 유지했다.
+- `scripts/inspect-game.ts --peer`에서 `orders.yaml`은 공통 가격 수식을 YAML 별칭으로 바꿔 읽기가 거부됐다. 별칭 없이 출력한 `orders-tree.yaml`에서 Ada에게만 권한과 잔액이 보였다. `action-{ok-,}{Ada,Bo}.json` 확인. 다음에 `everlight-engine/authoring`의 JSON·YAML 쓰기 함수를 추가해 공유 수식을 내보내고 두 원문 경로를 다시 읽도록 한다. 이후 저장 도중 응답을 잃고 서버를 재시작한 경우 명령의 기존 결과를 조회하는 동작을 구현한다.
+
 ## 2026-12-20 KST · 도메인과 AI가 공유하는 명령 인수
 
 - `b50d1c4`에 이어 `src/engine/{domains,ai}/{schema,index}.ts`에 `integerInput`·`numberInput`, `act(id, value?)`, `perform(id, value?)`를 연결했다. 기본값과 닫힌 범위를 컴파일 시 확인하고, 고정 명령 값 재지정과 범위 밖 수치는 충돌 검사와 상태 변경 전에 거부한다. AI 판단 기록에 명시한 값을 보존했다. `docs/{domains,ai}.ko.md`와 도메인·행동 스키마를 갱신했다.

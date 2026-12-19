@@ -2,7 +2,14 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, id, referenceSchema, type Ref } from '../composition/schema.js'
 import { game, type GamePart, type Part } from '../composition/dsl.js'
-import { resultSchema } from '../result.js'
+import { errorCode, resultSchema } from '../result.js'
+import {
+  commandInputSchema,
+  domainSchema,
+  type Domain,
+  type Body,
+  type Command as DomainCommand,
+} from '../domains/schema.js'
 
 const authority = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('server') }),
@@ -47,18 +54,35 @@ export function replicationContract(
 export const replicatedFields = (contract: ReplicationContract): readonly Field[] =>
   Object.freeze(contract.fields.filter((field) => field.kind === 'replicate'))
 
+const permission = z.strictObject({
+  kind: z.literal('grant'),
+  peer: id,
+  action: id,
+  rejections: z.array(errorCode).max(128),
+})
+export type Grant = z.infer<typeof permission>
+export const grant = (peer: string, action: string, ...rejections: Part<string>[]): Grant => ({
+  kind: 'grant',
+  peer,
+  action,
+  rejections: rejections.flat(),
+})
 export const networkSchema = z.strictObject({
   kind: z.literal('network'),
   version: z.literal(1),
   game: gameSchema,
   fields: z.array(field).min(1).max(8192),
   contracts: z.array(replicationContractSchema).min(1).max(1024).optional(),
+  bodies: domainSchema.shape.bodies.min(1).optional(),
+  commands: domainSchema.shape.commands.min(1).optional(),
+  grants: z.array(permission).min(1).max(8192).optional(),
 })
 export type Network = z.infer<typeof networkSchema>
 export type Field = z.infer<typeof field>
 export type Policy = z.infer<typeof policy>
 export type Authority = z.infer<typeof authority>
-export type NetworkPart = Network | GamePart | Field | ReplicationContract
+export type NetworkPart =
+  Network | GamePart | Field | ReplicationContract | Domain | DomainCommand | Body | Grant
 export const serverOnly = (): Authority => ({ kind: 'server' })
 export const clientInput = (peer: string, event: string): Authority => ({ kind: 'client', peer, event })
 export const visibleTo = (...peers: string[]): Policy => ({ kind: 'visible', peers })
@@ -74,16 +98,30 @@ export const replicate = (signal: Ref, authority: Authority, ...policies: Part<P
 export function network(...parts: Part<NetworkPart>[]): Network {
   const games: GamePart[] = [],
     contracts: ReplicationContract[] = [],
+    bodies: Body[] = [],
+    commands: DomainCommand[] = [],
+    grants: Grant[] = [],
     fields: Field[] = []
   for (const p of parts.flat()) {
-    if ('kind' in p && p.kind === 'network') {
+    if (!('kind' in p)) games.push(p)
+    else if (p.kind === 'network' || p.kind === 'domain') {
       checkTree(p)
-      const data = networkSchema.parse(p)
+      // The headless host evaluates gameplay and contact queries. Routes and
+      // graphics bindings belong to the presentation consuming these rules.
+      const data = p.kind === 'network' ? networkSchema.parse(p) : domainSchema.parse(p)
       games.push(data.game)
-      fields.push(...data.fields)
-      if (data.contracts) contracts.push(...data.contracts)
-    } else if ('kind' in p && p.kind === 'replicate') fields.push(p)
-    else if ('kind' in p && p.kind === 'replicationContract') contracts.push(p)
+      if (data.commands) commands.push(...data.commands)
+      if (data.bodies) bodies.push(...data.bodies)
+      if (data.kind === 'network') {
+        fields.push(...data.fields)
+        if (data.contracts) contracts.push(...data.contracts)
+        if (data.grants) grants.push(...data.grants)
+      }
+    } else if (p.kind === 'replicate') fields.push(p)
+    else if (p.kind === 'replicationContract') contracts.push(p)
+    else if (p.kind === 'grant') grants.push(p)
+    else if (p.kind === 'sphere') bodies.push(p)
+    else if (p.kind === 'command' || p.kind === 'sweep') commands.push(p)
     else games.push(p)
   }
   const doc = {
@@ -92,6 +130,9 @@ export function network(...parts: Part<NetworkPart>[]): Network {
     game: game(games),
     fields,
     ...(contracts.length && { contracts }),
+    ...(bodies.length && { bodies }),
+    ...(commands.length && { commands }),
+    ...(grants.length && { grants }),
   }
   checkTree(doc)
   return networkSchema.parse(doc)
@@ -104,10 +145,13 @@ const destination = { ...header, peer: id }
 const stamp = { ...destination, cursor: counter.positive(), tick: counter, processed: counter }
 const sample = z.strictObject({ field: key, value: z.number(), tick: counter })
 const declared = sample.extend({ writable: z.boolean(), linear: z.boolean() })
+const action = z.strictObject({ id, input: commandInputSchema.optional() })
+export type GrantedAction = z.infer<typeof action>
 export const snapshotPacket = z.strictObject({
   ...stamp,
   kind: z.literal('snapshot'),
   fields: z.array(declared).max(8192),
+  actions: z.array(action).min(1).max(1024).optional(),
 })
 export const deltaPacket = z.strictObject({
   ...stamp,
@@ -123,6 +167,14 @@ export const commandSchema = z.strictObject({
   field: key,
   value: z.number(),
 })
+export const actionSchema = z.strictObject({
+  ...header,
+  kind: z.literal('act'),
+  sequence: counter.positive(),
+  id,
+  value: z.number().optional(),
+})
+export const writeSchema = z.discriminatedUnion('kind', [commandSchema, actionSchema])
 const receipt = z.strictObject({
   ...destination,
   kind: z.literal('receipt'),
@@ -135,6 +187,7 @@ export const messageSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...header, kind: z.literal('poll'), after: counter.optional() }),
   z.strictObject({ ...header, kind: z.literal('leave') }),
   commandSchema,
+  actionSchema,
 ])
 export const replySchema = z.discriminatedUnion('kind', [
   snapshotPacket,
@@ -144,6 +197,8 @@ export const replySchema = z.discriminatedUnion('kind', [
 ])
 export const protocolSchema = z.union([messageSchema, resultSchema(replySchema)])
 export type Command = z.infer<typeof commandSchema>
+export type ActionRequest = z.infer<typeof actionSchema>
+export type WriteRequest = Command | ActionRequest
 export type Sample = z.infer<typeof sample>
 export type Declared = z.infer<typeof declared>
 export type Packet = z.infer<typeof packetSchema>

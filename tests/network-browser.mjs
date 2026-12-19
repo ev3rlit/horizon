@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { WebSocketServer } from 'ws'
+import { counter, cash, items } from './network-counter.ts'
 import { browserTest } from './browser.mjs'
 import {
   component,
@@ -26,6 +27,7 @@ await mkdir(dir, { recursive: true })
 const x = ref('Lift', 'x')
 const nodes = Array.from({ length: 240 }, (_, i) => entity('Marker' + i, component('y', i)))
 const source = network(
+  counter(),
   entity('Lift', component('x', 0), when(event('move'), increment('x', payload()))),
   replicate(x, clientInput('Ada', 'move')),
   nodes,
@@ -48,7 +50,7 @@ try {
         page.on('pageerror', (e) => faults.push(e.message))
         await page.goto(url + '/net-test')
         const results = await page.evaluate(
-          async ({ source, x, port }) => {
+          async ({ source, x, cash, items, port }) => {
             const { channelTransport, serveChannel, compileNetwork, replica, remote } =
               await import('/src/engine/network/index.ts')
             const once = (target, name) =>
@@ -79,7 +81,17 @@ try {
               const first = ok(client.command(x, 5, 8))
               const delivery = ok(await peer.send(first))
               ok(await peer.send(first))
+              const action = ok(client.act('buy', 2))
+              const transaction = ok(await peer.send(action))
+              ok(await peer.send(action))
               const update = ok(await peer.sync())
+              const order = {
+                actions: client.actions().map((item) => item.id),
+                accepted: transaction.result.ok,
+                balance: client.read(cash),
+                items: client.read(items),
+                processed: client.processed,
+              }
               const value = client.read(x)
               const joined = client.online
               ok(await peer.leave())
@@ -91,6 +103,7 @@ try {
               return {
                 parts,
                 marker,
+                order,
                 delivery: delivery.result.ok,
                 corrections: update.corrections,
                 value,
@@ -132,12 +145,19 @@ try {
             internal.dispose()
             return { ws, rtc, remoteValue }
           },
-          { source, x, port: addr.port },
+          { source, x, cash, items, port: addr.port },
         )
         for (const observation of [results.ws, results.rtc]) {
           assert.ok(observation.parts > 1)
           assert.equal(observation.delivery, true)
           assert.equal(observation.value, 5)
+          assert.deepEqual(observation.order, {
+            actions: ['buy'],
+            accepted: true,
+            balance: 12,
+            items: 2,
+            processed: 2,
+          })
           assert.equal(observation.marker, 239)
           assert.equal(observation.joined, true)
           assert.equal(observation.left, true)
@@ -146,6 +166,8 @@ try {
           assert.deepEqual(observation.corrections, [{ field: 'Lift.x', predicted: 8, actual: 5 }])
         }
         assert.equal(host.read(x), 5)
+        assert.equal(host.read(cash), 12)
+        assert.equal(host.read(items), 2)
         assert.equal(results.remoteValue, 5)
         assert.deepEqual(faults, [])
         await writeFile(dir + '/results.json', JSON.stringify(results, null, 2))

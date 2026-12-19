@@ -2,10 +2,19 @@ import { checkTree, freeze } from '../declarations.js'
 import { keyOf, ticks } from '../composition/plan.js'
 import { id, type Ref, type Seconds } from '../composition/schema.js'
 import { EngineFault, attempt, issue } from '../result.js'
-import { packetSchema, commandSchema, type Command, type Declared, type Message } from './schema.js'
+import { acceptsArgument } from '../domains/schema.js'
+import {
+  packetSchema,
+  commandSchema,
+  actionSchema,
+  type WriteRequest,
+  type GrantedAction,
+  type Declared,
+  type Message,
+} from './schema.js'
 
 export type Correction = { field: string; predicted: number; actual: number }
-type Pending = { command: Command; prediction?: number }
+type Pending = { command: WriteRequest; prediction?: number }
 type Point = { tick: number; value: number }
 type Field = Declared & { previous?: Point }
 function reject(code: string): never {
@@ -22,6 +31,7 @@ export function replica(peer: string) {
     tick = 0,
     processed = 0
   let values = new Map<string, Field>()
+  let actions = new Map<string, GrantedAction>()
   const pending = new Map<number, Pending>()
   const identity = () => {
     if (!online || !session) reject('network.disconnected')
@@ -57,11 +67,19 @@ export function replica(peer: string) {
           if (last && field.tick > last.tick) item.previous = { tick: last.tick, value: last.value }
           next.set(field.field, item)
         }
+        const catalog = packet.kind === 'snapshot' ? new Map<string, GrantedAction>() : actions
+        if (packet.kind === 'snapshot')
+          for (const item of packet.actions ?? []) {
+            if (catalog.has(item.id) || (item.input && item.input.min > item.input.max))
+              reject('network.action')
+            catalog.set(item.id, freeze(item))
+          }
         // No observable state changes until every field and sequence guard passes.
         const predictions = new Map<string, number>()
         for (const [sequence, { command, prediction }] of pending) {
           if (!joining && sequence > packet.processed) continue
-          if (prediction !== undefined) predictions.set(command.field, prediction)
+          if (command.kind === 'command' && prediction !== undefined)
+            predictions.set(command.field, prediction)
           pending.delete(sequence)
         }
         for (const [field, predicted] of predictions) {
@@ -70,6 +88,7 @@ export function replica(peer: string) {
             corrections.push({ field, predicted, actual })
         }
         values = next
+        actions = catalog
         online = true
         session = packet.session
         epoch = packet.epoch
@@ -82,17 +101,29 @@ export function replica(peer: string) {
       'network.packet',
     )
   }
+  function header() {
+    if (pending.size >= 64) reject('network.backpressure')
+    return { ...identity(), sequence: processed + pending.size + 1 }
+  }
+  function act(id: string, value?: number) {
+    return attempt(() => {
+      const action = actions.get(id)
+      if (!action) reject('network.authority')
+      if (!acceptsArgument(action.input, value)) reject('network.argument')
+      const request = freeze(
+        actionSchema.parse({ ...header(), kind: 'act', id, ...(value !== undefined && { value }) }),
+      )
+      pending.set(request.sequence, { command: request })
+      return request
+    })
+  }
   function command(signal: Ref, value: number, prediction?: number) {
     return attempt(() => {
       const field = keyOf(signal)
       if (!values.get(field)?.writable) reject('network.authority')
-      if (pending.size >= 64) reject('network.backpressure')
       if (prediction !== undefined && !Number.isFinite(prediction)) reject('network.prediction')
-      const sequence = processed + pending.size + 1
-      const request = freeze(
-        commandSchema.parse({ ...identity(), kind: 'command', field, value, sequence }),
-      )
-      pending.set(sequence, { command: request, prediction })
+      const request = freeze(commandSchema.parse({ ...header(), kind: 'command', field, value }))
+      pending.set(request.sequence, { command: request, prediction })
       return request
     })
   }
@@ -100,12 +131,15 @@ export function replica(peer: string) {
     id: peer,
     accept,
     command,
+    act,
+    actions: () => Object.freeze([...actions.values()]),
     get online() {
       return online
     },
     disconnect() {
       online = false
       values.clear()
+      actions.clear()
       pending.clear()
     },
     get epoch() {
@@ -131,7 +165,11 @@ export function replica(peer: string) {
       const field = keyOf(signal)
       let value = values.get(field)?.value
       for (const pendingItem of pending.values())
-        if (pendingItem.command.field === field && pendingItem.prediction !== undefined)
+        if (
+          pendingItem.command.kind === 'command' &&
+          pendingItem.command.field === field &&
+          pendingItem.prediction !== undefined
+        )
           value = pendingItem.prediction
       return value
     },

@@ -51,6 +51,60 @@ host.dispose()
 - 최근에 발행한 커서를 요청하면 차이를, 커서가 맞지 않으면 전체를 보낸다. 이전 프레임은 무시한다. 잘못된 메시지는 전체 적용 전에 거부한다. 최초 접속과 재접속에는 전체 상태를 받고 이전 세대 패킷을 거부한다.
 - `command`는 사용자가 예측할 값을 세 번째 인수로 받는다. `send`의 바깥 결과는 요청 처리 여부, 안쪽 `receipt.result`는 규칙 실행 여부다. `sync`로 확정 상태와 보정 목록을 받는다. 응답을 잃으면 같은 명령을 전송한다. 같은 번호로 다른 값을 보내거나 중간 번호를 건너뛰면 거부한다. 서버는 상대별 최근 64개 결과를 캐시하고 그보다 오래된 요청은 재실행하지 않는다. 연결이 끊겨도 처리한 마지막 번호를 같은 서버 세션에 보존한다. 클라이언트의 미확정 입력도 64개까지다.
 
+## 서버가 실행하는 행동
+
+`grant`는 특정 상대가 요청할 수 있는 [도메인 명령](domains.ko.md)을 지정한다. 이 예제에서 Ada는 한 번에 1~3개를 살 수 있다. 서버가 비공개 단가를 읽고, 잔액을 확인하고, 차감과 지급을 함께 확정한다. 상대는 잔액이나 소유 수량에 직접 쓸 수 없다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, event, when, payload, ref, atLeast, ensure, atomic, sequence,
+  increment, multiply } from 'everlight-engine/composition'
+import { domain, command, integerInput } from 'everlight-engine/domains'
+import { network, grant, replicate, visibleTo, serverOnly, compileNetwork, replica, remote }
+  from 'everlight-engine/network'
+
+const cash = ref('Counter', 'cash'), items = ref('Counter', 'items')
+const cost = multiply(payload(), ref('price'))
+const market = domain(
+  entity('Counter', component('cash', 20), component('items', 0), component('price', 4),
+    when(event('purchase'), atomic(sequence(
+      ensure(atLeast(ref('cash'), cost), 'supply.insufficient'),
+      increment('cash', multiply(-1, cost)),
+      increment('items', payload()),
+    )))),
+  command('buy', 'purchase', 'Counter', 1, integerInput(1, 3)),
+)
+const plan = compileNetwork(network(market,
+  grant('Ada', 'buy', 'supply.insufficient'),
+  replicate(cash, serverOnly(), visibleTo('Ada')),
+  replicate(items, serverOnly(), visibleTo('Ada')),
+))
+const host = plan.server('shop1')
+const ada = replica('Ada')
+const link = remote(ada, async message => host.exchange('Ada', message))
+try {
+  assert.ok((await link.join()).ok)
+  assert.deepEqual(ada.actions().map(a => a.id), ['buy'])
+  assert.equal(ada.command(cash, 100).error.code, 'network.authority')
+  assert.equal(ada.act('buy', 3.5).error.code, 'network.argument')
+  const order = ada.act('buy', 3).value
+  assert.ok((await link.send(order)).value.result.ok)
+  assert.ok((await link.send(order)).value.result.ok)
+  const refused = await link.send(ada.act('buy', 3).value)
+  assert.equal(refused.value.result.error.code, 'supply.insufficient')
+  assert.ok((await link.sync()).ok)
+  assert.equal(ada.read(cash), 8)
+  assert.equal(ada.read(items), 3)
+} finally {
+  host.dispose()
+}
+```
+
+- `network`는 도메인에서 게임, 충돌체, 명령을 가져온다. 바인딩과 연출 경로는 로컬 도메인에 남는다. `sweep`의 충돌 대상은 서버가 현재 위치로 판단한다. 고정 명령의 값과 대상, 이벤트, 규칙을 원격 요청에서 지정할 수 없다.
+- `grant(peer, action, ...rejections)`를 생략하면 명령이 공개되지 않는다. 전체 상태 패킷은 허용된 명령 ID와 선택적인 수치 범위만 싣는다. `clientInput`이 같은 대상과 이벤트를 열면 `network.actionConflict`를 보고한다.
+- `act`와 필드 입력은 번호와 최근 64개 응답 기록을 공유한다. 전송이 실패하면 원래 요청 객체를 재사용한다. `act`를 다시 호출하면 새 요청이 된다. 값 예측은 필드 입력에만 적용한다. 행동으로 변한 서버 전용 필드도 `hz`가 지정되면 그 시각에 맞춰 발행한다.
+- `receipt.result`는 명시한 거부 코드만 보존한다. 그 밖의 거부는 `network.actionRejected`, 다른 실행 오류는 `network.actionFailed`다. 오류 종류·발생 단계와 알려진 확정 여부는 보존한다. 원인·메시지·게임 내부 경로는 전달하지 않는다. 확정 후 출력 실패에 새 번호로 같은 행동을 요청하면 중복될 수 있다.
+
 ## 전송과 확인
 
 `remote(client, transport)`의 전송 함수는 메시지와 `AbortSignal`을 받아 `Result<Reply>`를 비동기로 반환한다. 위 예제는 같은 프로세스에서 메시지를 주고받는다. 실제 HTTP는 `httpTransport(url, headers)`를 사용한다. 서버의 HTTP 처리기가 접속 주체를 확인한 뒤 `networkResponse(host, peer, request)`를 호출한다. 인증은 호스트의 책임이다. 요청 본문의 이름을 접속 주체로 사용하지 않는다. `remote`는 기본적으로 5초 내에 네트워크 연결 실패에 한해 같은 명령과 조회를 최대 3회 시도한다. 세션 생성과 종료는 자동 재시도하지 않는다.
