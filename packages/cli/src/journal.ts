@@ -1,0 +1,71 @@
+import { z } from 'zod'
+import type { SimulationOptions } from './core.js'
+import { name } from './protocol.js'
+
+export const capacity = 512
+export const position = z.int().nonnegative()
+export const entry = z.strictObject({
+  sequence: z.int().positive(),
+  generation: z.int().positive(),
+  event: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]*$/),
+  data: z.record(z.string(), z.json()),
+})
+export const sessionRef = z.strictObject({
+  id: name,
+  revision: z.string(),
+  generation: z.int().positive(),
+  latest: position,
+})
+type Entry = z.output<typeof entry>
+export type History = { latest: number; history: Entry[] }
+export type Action = 'created' | 'stepped' | 'sent' | 'edited' | 'rolled-back'
+
+/** Observers only stage data here. Publication of history and checkpoint is one CAS.
+ * Sequence numbers are independent of game time (which can go backwards). */
+export function journal(generation: number, previous?: History) {
+  const ring = previous?.history.slice() ?? []
+  let cursor = 0,
+    latest = previous?.latest ?? 0
+  function append(event: string, data: Entry['data']) {
+    const item = { sequence: ++latest, generation, event, data }
+    if (ring.length < capacity) ring.push(item)
+    else {
+      ring[cursor] = item
+      cursor = (cursor + 1) % capacity
+    }
+  }
+  const observers: SimulationOptions = {
+    onEmit: (output) => append('output.' + output.name, output),
+    onEffect: (effect) => append('effect.' + effect.kind, effect),
+    onChange: (trace) => append('change.' + trace.target, trace),
+    onDecision: (decision) => append('decision.' + decision.kind, decision),
+    onError: (diagnostic) => append('diagnostic.' + diagnostic.code, diagnostic),
+  }
+  return {
+    observers,
+    finish(action: Action, time: number): History {
+      append('session.' + action, { time })
+      return { latest, history: ring.slice(cursor).concat(ring.slice(0, cursor)) }
+    },
+  }
+}
+
+/** Point-in-time reads expose observations retained for the most recent commit.
+ * Consumers needing an exact cursor across commands should use watch events. */
+export function lastObservations(doc: History & { generation: number }, id: string, trace?: boolean) {
+  const events = doc.history.filter((item) => item.generation === doc.generation)
+  const select = (kind: string) =>
+    events.filter((item) => item.event.startsWith(kind + '.')).map((item) => item.data)
+  const affects = (event: Entry['data']) =>
+    typeof event.target === 'string' && event.target.startsWith(id + '.')
+  return {
+    outputs: select('output').filter((output) => output.entity === id),
+    diagnostics: select('diagnostic'),
+    omitted: doc.latest - doc.history.length,
+    ...(trace && {
+      changes: select('change').filter(affects),
+      effects: select('effect').filter(affects),
+      decisions: select('decision'),
+    }),
+  }
+}

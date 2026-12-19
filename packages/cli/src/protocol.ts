@@ -11,7 +11,7 @@ export const identifier = text.max(256)
 export const contextSchema = z.strictObject({
   project: text,
   mode: z.literal('headless'),
-  session: identifier.optional(),
+  session: name.optional(),
   expectedRevision: identifier.optional(),
 })
 export const commandSchema = z.strictObject({
@@ -36,7 +36,7 @@ export class ObservedFailure extends EngineFault {
     super(error)
   }
 }
-export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace'
+export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
 /** Hosts implement a single-document compare-and-swap, never a blind overwrite. */
 export type Documents = {
   revision(content: string): string
@@ -49,6 +49,7 @@ export type Environment = {
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
   readonly documents?: Documents
+  readonly listFiles?: () => Promise<readonly string[]>
   readonly checkProject?: () => Promise<void>
 }
 

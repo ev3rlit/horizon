@@ -12,6 +12,7 @@ import {
   verifyReplay,
   type Simulation,
 } from './core.js'
+import { inspectSession } from './checkpoints.js'
 import { readDocument, source } from './input.js'
 import { author, elapsed, entityId, eventFields, observe, play, program, simulate } from './program.js'
 import { ObservedFailure, reject, text } from './protocol.js'
@@ -20,7 +21,7 @@ import { operation, type Resource } from './registry.js'
 export const readFile = { effect: 'read', permissions: ['read', 'filesystem'] } as const
 export const runFile = { effect: 'execute', permissions: ['read', 'filesystem', 'execute'] } as const
 export const passThrough = z.boolean().describe('On success, forward the declaration alone').optional()
-const state = z.strictObject({
+export const state = z.strictObject({
   time: z.number(),
   waiting: z.int(),
   next: z.number().nullable(),
@@ -288,6 +289,15 @@ const snapshot: Resource = {
   aliases: ['snapshots'],
   summary: 'A detached engine checkpoint',
   operations: [
+    operation({
+      ...runFile,
+      verb: 'export',
+      session: 'required',
+      summary: 'Export an engine checkpoint from a saved session',
+      args: z.strictObject({ passThrough }),
+      result: snapshotSchema,
+      run: ({ env, command }) => inspectSession(env, command.context.session!, (run) => run.snapshot()),
+    }),
     operation({
       ...runFile,
       verb: 'create',

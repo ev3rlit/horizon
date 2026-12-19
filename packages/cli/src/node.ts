@@ -1,12 +1,19 @@
 import { constants } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
-import { link, lstat, open, realpath, rename, stat, unlink } from 'node:fs/promises'
+import { link, lstat, open, readdir, realpath, rename, stat, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { asIssue, EngineFault, issue } from './core.js'
 import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
 
 const size = 4 * 1024 * 1024
-const permissions: readonly Permission[] = ['read', 'filesystem', 'execute', 'preview', 'edit']
+const permissions: readonly Permission[] = [
+  'read',
+  'filesystem',
+  'execute',
+  'preview',
+  'edit',
+  'control',
+]
 function checkSize(bytes: number) {
   if (bytes > size)
     reject('input.limit', ['arguments', 'file'], '입력은 4 MiB 이내여야 합니다.', { limit: size })
@@ -117,6 +124,10 @@ export function localEnvironment(
     project,
     permissions,
     ...options,
+    async listFiles() {
+      const entries = await readdir(base, { withFileTypes: true })
+      return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)
+    },
     async checkProject() {
       const dir = await stat(base).catch((error) =>
         reject(

@@ -1,0 +1,9 @@
+- kind: spawn
+  entity:
+    kind: entity
+    id: Guide
+    components: [{ kind: component, id: pace, initial: 7 }]
+    rules: []
+- kind: connect
+  id: Scout
+  relation: { kind: relation, id: follows, to: Guide }

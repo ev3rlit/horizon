@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E2 · 명시적 로컬 세션과 구조 변경
+
+- `packages/cli/src/{sessions,checkpoints,journal,entities,declarations,discovery,index,protocol,node,registry}.ts`, `tests/{sessions,session.test}.ts`, `examples/party.changes.yaml`. 프로젝트의 `.everlight.session.<id>.json`에 체크포인트, 선택한 시계, 세대와 최근 512건의 관측을 함께 저장한다. `create session`은 기본 0초, `inspect session`과 `export snapshot`은 읽기 전용이다. 시간 이동, 입력, 되감기와 ECS 변경은 기준 버전을 확인하고 엔진이 다시 연 후보만 게시한다. 기본 세션이 없으며 세션과 파일을 한 조회에 섞을 수 없다.
+- A의 두 전용 명령 통과. CLI 35건. `artifacts/cli/phase-e2-red.log`에서 새 테스트 실패를 확인하고 `artifacts/cli/phase-e2-final.log`에서 성공을 확인했다. SDK와 두 프로세스의 재연결, 동일 버전 경쟁, 미리보기, 유효하지 않은 변경의 바이트 보존, 구조 편집 후 기존 효과 만료, 달력 시각·입력·시드의 독립 복원을 검증했다. 세션은 요청 사이에 시간이 자동으로 흐르지 않는다.
+- 코어 연동 요청. 개발 진입점에 `inspect runtime main --json`을 주면 현재 `resource.unknown`이다. 실행 중인 Player·Studio 인스턴스의 세대와 확정 상태를 얻으려면 인증된 호스트의 세션 탐색, 명시적 연결, 조건부 명령 제출과 관측 커서가 필요하다. `get entities -f works/expedition.yaml --tag traveller --json`과 `--within sphere:0,0,0,100m`은 각각 `option.unknown`이다. ECS에 태그·공간 좌표의 의미와 공개 필터가 생기면 해당 집합을 반환한다. 원격 호스트와 실행 중인 Player는 검증 범위 밖이다.
+- 다음은 E3의 `watch events`다. 게시된 이벤트만 순번대로 읽고, JSON 한 건과 NDJSON 스트림의 의미가 같으며 재연결·느린 소비·취소·대기 제한에서 중복과 자원 누수가 없어야 한다.
+
 ## 2026-12-20 KST · E1 · 엔티티와 카탈로그 질의, 로컬 컨텍스트
 
 - `packages/cli/src/{query,entities,program,discovery,protocol,node,service,index}.ts`, `tests/query.test.ts`, `examples/cold-party.query.yaml`. `query`, `related`, `read`로 ECS를 조회한다. CLI의 비교 조건과 정렬, 투영, 개수 제한은 읽은 값에만 적용한다. 카탈로그의 키·색인·링크는 `openCatalogs().query`에 전달한다. `get contexts`는 호스트가 지정한 프로젝트와 권한만 보고한다.

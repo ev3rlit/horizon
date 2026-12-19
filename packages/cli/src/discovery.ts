@@ -13,6 +13,7 @@ import {
   standardAlgebra,
   worldSchema,
 } from './core.js'
+import { sessionDocument } from './checkpoints.js'
 import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
 import { commandSchema, name, reject } from './protocol.js'
@@ -29,6 +30,7 @@ const schemas: Record<string, z.ZodType> = {
   replay: replaySchema,
   changes: changeSchema,
   snapshot: snapshotSchema,
+  session: sessionDocument,
   bundle: bundleSchema,
   query: querySchema,
   'entity-query': entityQuerySchema,

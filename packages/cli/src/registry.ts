@@ -15,7 +15,7 @@ export type Call = {
   env: Environment
   registry: Registry
 }
-type Effect = 'read' | 'execute' | 'preview' | 'edit' | 'workspace'
+type Effect = 'read' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
 type Policy = {
   verb: string
   summary: string

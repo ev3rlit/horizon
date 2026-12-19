@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { entityId, entityResult, inspectEntity, play, program, simulate } from './program.js'
+import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
+import { lastObservations, sessionRef } from './journal.js'
 import { reject } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { entityQuery, queryOptions, page, selectEntities } from './query.js'
@@ -14,11 +16,18 @@ export const entity: Resource = {
       verb: 'get',
       summary: 'Query a game by component, predicate or relation',
       args: z.strictObject({ ...play, ...queryOptions }).omit({ trace: true }),
-      result: page,
+      session: 'optional',
+      result: page.extend({ session: sessionRef.optional() }),
       permissions: ['read', 'filesystem', 'execute'],
       effect: 'read',
-      async run({ env }, args) {
+      async run({ env, command }, args) {
+        assertSessionSource(command)
         const query = await entityQuery(env, args)
+        if (command.context.session)
+          return inspectSession(env, command.context.session, (run, doc, revision) => ({
+            ...selectEntities(run, query),
+            session: reference(doc, revision),
+          }))
         const data = await program(env, args)
         return simulate(data, false, (run) => ({ page: selectEntities(run, query) })).page
       },
@@ -28,11 +37,19 @@ export const entity: Resource = {
       summary: 'Replay and inspect one entity and its outputs',
       id: 'required',
       args: z.strictObject(play),
-      result: entityResult,
+      session: 'optional',
+      result: entityResult.extend({ session: sessionRef.optional() }),
       permissions: ['read', 'filesystem', 'execute'],
       effect: 'read',
       async run({ command, env }, args) {
         const id = command.resource.id!
+        assertSessionSource(command)
+        if (command.context.session)
+          return inspectSession(env, command.context.session, (run, doc, revision) => ({
+            ...inspectEntity(run, id),
+            ...lastObservations(doc, id, args.trace),
+            session: reference(doc, revision),
+          }))
         const data = await program(env, args)
         if (!data.plan.ir.entities.some((entity) => entity.id === id))
           reject('entity.missing', ['resource', 'id'], '게임에 이 엔티티가 없습니다.', { id })
