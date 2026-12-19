@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { behaviorSchema, compileBehavior, compileDomain, errorSchema } from './core.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
+import { route, composeBehavior } from './routes.js'
 import { receipt } from './domains.js'
 import { readDocument, readAuxiliary, source } from './input.js'
 import { entityId, eventFields, observe, play, program } from './program.js'
@@ -8,12 +9,6 @@ import { checkCancelled, ObservedFailure, reject, text } from './protocol.js'
 import { operation, type Operation, type Resource } from './registry.js'
 
 const path = z.array(z.union([z.string(), z.number()]))
-export const route = z.strictObject({
-  cost: z.number(),
-  waypoints: z.array(z.uint32()),
-  passages: z.array(z.uint32()),
-  commands: z.array(entityId),
-})
 export const behaviorDecision = z.strictObject({
   // Earlier 0.2.0 builds published decisions before routing was added.
   routes: z
@@ -37,7 +32,9 @@ export function behaviorResource(runBehavior: Operation): Resource {
     aliases: ['behaviors'],
     summary: 'A condition tree that selects a domain command',
     schemas: { behavior: behaviorSchema },
+    identifier: entityId,
     operations: [
+      composeBehavior,
       ...(['validate', 'compile'] as const).map((verb) =>
         operation({
           ...readFile,

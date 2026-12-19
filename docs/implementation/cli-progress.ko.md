@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H4 · 경로를 조회하고 행동으로 합성
+
+- `packages/cli/src/{routes,behavior,checkpoints,core,index}.ts`, `examples/{depot.domain,home.navigate}.yaml`, `tests/{routes.test.ts,consumer.mjs}`. `query route Drone -f packages/cli/examples/depot.domain.yaml --navigation packages/cli/examples/home.navigate.yaml`는 `compileNavigation`과 `find`를 사용한다. `explain route`로 의존성과 명령, `get schema navigate`로 전체 경로 입력 형식을 확인한다. `compose behavior Drone -f <경로> --domain <도메인> --otherwise land --pass-through`는 도착 시 수행할 명령을 연결해 다시 실행 가능한 행동 선언을 반환한다.
+- `node --import tsx --test packages/cli/tests/routes.test.ts` 처음 3건 실패와 타입 검사의 비교 대상 순서 오류 후 3건 통과. 0→1→3 비용 2에서 첫 통로를 지나 문을 닫으면 1→2→3 비용 3으로 전환했다. 한 번에 한 통로씩 이동하고 도착 후 land 한 번, 잘못된 지점·비용·명령, 도달 불가, 조회의 세션 보존을 검증했다. A 전용 검사 `artifacts/cli/phase-h4.log` 108건, 독립 소비 검사 통과. 코어 `52b060a` 이후의 `everlight-engine/ai` 공개 export가 필요하다. 패키지 버전 문자열만 같은 이전 개발본은 대상에서 제외한다. 지형에서 통로를 자동 생성하지 않는다.
+- 다음은 H5의 사용 가이드다. 최초 설치부터 Scout·미리보기·세션·저장 요청·독립 실행까지 사본에서 재현하고 패키지에 포함한 예제를 실제 설치본으로 실행한다.
+
 ## 2026-12-20 KST · H3 · CLI 저장부터 Studio 화면 반영과 편집 충돌까지
 
 - `packages/cli/tests/studio-{host,parity,live}.mjs`, `package.json`. 선택형 `npm --prefix packages/cli run test:studio`에서 원래 Boreal의 GUI와 CLI 동쪽 510 m, 서쪽 470 m 저장본 7,950바이트가 같았다. `artifacts/cli/studio-IsPAD3/report.json`. 이 동등성 측정은 대상으로 정한 첨탑 높이 편집 한 종류 중 한 종류이며 전체 편집 기능에 대한 비율은 알 수 없다.

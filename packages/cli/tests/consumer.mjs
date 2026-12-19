@@ -177,6 +177,29 @@ try {
   assert.deepEqual(owner.values, { 'Lift.x': 10.01, 'Lift.count': 1 })
   assert.equal(owner.epoch, 2)
   assert.equal(owner.processed, 1)
+  const depot = examples + 'depot.domain.yaml',
+    navigation = examples + 'home.navigate.yaml'
+  const route = cli(['query', 'route', 'Drone', '-f', depot, '--navigation', navigation]).value.route
+  assert.deepEqual(route.waypoints, [0, 1, 3])
+  const flight = cli([
+    'compose',
+    'behavior',
+    'Drone',
+    '-f',
+    navigation,
+    '--domain',
+    depot,
+    '--otherwise',
+    'land',
+    '--pass-through',
+  ])
+  const pilot = cli(
+    ['simulate', 'behavior', '--domain', depot, '--stdin'],
+    0,
+    JSON.stringify(flight),
+  ).value
+  assert.deepEqual(pilot.decision.routes[0].route, route)
+  assert.equal(pilot.state.values['Drone.at'], 1)
   const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
   const policy = examples + 'beacon.behavior.yaml'
   const action = cli(['simulate', 'behavior', '-f', policy, '--domain', domain, '--at', '500ms']).value
@@ -380,6 +403,7 @@ try {
     replica: owner.values,
     uiCommands: screen.commands,
     behavior: [one.decision.receipt.command, two.decision.receipt.command],
+    route: route.waypoints,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

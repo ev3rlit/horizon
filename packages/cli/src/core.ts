@@ -12,6 +12,11 @@ export {
 } from '../../../src/engine/result.js'
 export {
   compileBehavior,
+  compileNavigation,
+  navigateSchema,
+  behavior,
+  selector,
+  perform,
   behaviorSchema,
   type Decision as BehaviorDecision,
 } from '../../../src/engine/ai/index.js'

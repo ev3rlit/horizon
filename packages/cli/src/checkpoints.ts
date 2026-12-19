@@ -8,6 +8,7 @@ import {
   restoreGame,
   snapshotSchema,
   type Simulation,
+  type DomainPlan,
 } from './core.js'
 import { document } from './documents.js'
 import { capacity, entry, position } from './journal.js'
@@ -90,12 +91,12 @@ export function reference({ id, generation, latest }: Session, revision: string)
 export function sessionDomain(doc: Session) {
   if (doc.domain) return compileDomain({ ...doc.domain, game: doc.checkpoint.game })
 }
-export function attached<T>(doc: Session, project: (run: Simulation) => T) {
+export function attached<T>(doc: Session, project: (run: Simulation, domain?: DomainPlan) => T) {
   if (doc.clock) compileClock(doc.clock)
   const domain = sessionDomain(doc)
   const run = domain ? domain.game.restore(doc.checkpoint) : restoreGame(doc.checkpoint)
   try {
-    return project(run)
+    return project(run, domain)
   } finally {
     run.dispose()
   }
@@ -103,8 +104,8 @@ export function attached<T>(doc: Session, project: (run: Simulation) => T) {
 export async function inspectSession<T>(
   env: Environment,
   id: string,
-  project: (run: Simulation, doc: Session, revision: string) => T,
+  project: (run: Simulation, doc: Session, revision: string, domain?: DomainPlan) => T,
 ) {
   const { value, revision } = await readSession(env, id)
-  return attached(value, (run) => project(run, value, revision))
+  return attached(value, (run, domain) => project(run, value, revision, domain))
 }

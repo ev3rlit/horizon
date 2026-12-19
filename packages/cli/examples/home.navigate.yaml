@@ -1,0 +1,37 @@
+kind: navigate
+map:
+  kind: navigation
+  version: 1
+  passages:
+    - kind: passage
+      from: 0
+      to: 1
+      command: bridge
+      cost: 1
+    - kind: passage
+      from: 1
+      to: 3
+      command: base
+      cost: 1
+      open:
+        kind: above
+        left:
+          kind: ref
+          component: gate
+        right: 0
+    - kind: passage
+      from: 1
+      to: 2
+      command: bypass
+      cost:
+        kind: ref
+        component: slope
+    - kind: passage
+      from: 2
+      to: 3
+      command: base
+      cost: 1
+from:
+  kind: ref
+  component: at
+to: 3

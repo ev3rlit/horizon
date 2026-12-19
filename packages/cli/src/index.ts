@@ -1,3 +1,4 @@
+import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { commands } from './requests.js'
 import { errors } from './diagnostics.js'
@@ -26,6 +27,7 @@ export function createRegistry(...extensions: Resource[]) {
     errors,
     entity,
     ...observations,
+    routes,
     project,
     catalog,
     ...declarations,
