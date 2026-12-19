@@ -33,6 +33,7 @@ import { operation, type Resource } from './registry.js'
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { composeGameOperation } from './recipes.js'
 import { intent, scenarioEdits } from './intents.js'
+import { replayAuthoring } from './replay-authoring.js'
 
 const execution = z.strictObject({
   kind: z.enum(['game', 'scenario']),
@@ -232,17 +233,7 @@ const replay: Resource = {
   aliases: ['replays'],
   summary: 'A recording of ordered game inputs',
   operations: [
-    operation({
-      ...readFile,
-      verb: 'validate',
-      summary: 'Check replay order and event structure',
-      args: z.strictObject({ ...source, passThrough }),
-      result: z.union([z.strictObject({ valid: z.literal(true), inputs: z.int() }), replaySchema]),
-      async run({ env }, args) {
-        const inputs = (await readSource(env, args)).interpret(replaySchema.parse)
-        return args.passThrough ? inputs : { valid: true, inputs: inputs.length }
-      },
-    }),
+    ...replayAuthoring,
     operation({
       ...runFile,
       verb: 'verify',

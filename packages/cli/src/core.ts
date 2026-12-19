@@ -119,6 +119,7 @@ export {
   type StructuralChange,
   compareReplays,
   compileGame,
+  cue,
   game,
   expandGame,
   entity as composeEntity,

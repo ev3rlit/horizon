@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H51 · 시간순 재생 입력 작성과 게임 연결 검사
+
+- `packages/cli/src/{core,replay-authoring,declarations,completion}.ts`, `tests/replay-authoring.test.ts`와 명령 가이드. `create replay`와 `compose replay`는 `cue`로 입력을 만들고 `GamePlan.withInputs`로 전체를 검증한다. `validate replay`의 `--game`은 선택이다. 게임이 없으면 종전 구조 검사와 보고 형식을 유지한다. 추가 인자가 유효하지 않으면 기존 파일에서 위치를 추측하지 않는다.
+- 미구현 3건과 빈 완성 결과의 줄바꿈 단언 1건을 확인했다. `node --import tsx --test packages/cli/tests/replay-authoring.test.ts` 4건, A의 타입 검사와 전체 279건 통과. 같은 500ms에서 객체와 숫자 입력을 합쳐 파일·표준 입력·SDK 파이프라인에서 2초 뒤 서쪽 6kg을 확인했다. 잘못된 필드·대상 게임·시간 역전·4,096개 초과를 거부했다. 추가 SDK 확인에서도 자동 완성은 지정한 파일만 한 번 읽고 표준 입력을 소비하지 않았다.
+- `npm --prefix packages/cli run test:consumer` 설치본 가이드 51블록 통과. `artifacts/cli/phase-h51{,-before,-completion}.log`, `phase-h51-consumer.json`. 브라우저에서의 입력 작성은 미검증이다. 다음은 `batch`와 `delivery`다. 공개 합성 함수로 두 묶음을 다시 합쳐도 순서가 보존되고, 검사기와 스키마가 일치하며, 연결 오류가 실제 조각과 입력을 가리켜야 한다.
+
 ## 2026-12-20 KST · H50 · 입력 이벤트의 실제 대상과 필드별 값 스키마
 
 - `packages/cli/src/{core,plan-source,failures,event-fields,sessions,streaming}.ts`, `examples/cargo.game.yaml`, `tests/{event-fields.test.ts,browser-sdk.mjs}`와 README·명령 가이드. 코어 `da16a1c`의 `plan.graph.rules`와 `fieldsFor`에서 수신 엔티티, 규칙, 필드명과 범위를 읽는다. `get events`와 `describe event`는 실제 입력을 보내지 않는다. `--emit schema`는 해당 값의 JSON Schema다. 일반 `send event`와 구역 `send`는 엔진의 입력 타입을 공유한다.

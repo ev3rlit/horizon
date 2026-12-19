@@ -237,6 +237,28 @@ everlight run pipeline -f pilot.pipeline.json --read-only --json |
     require('node:assert/strict').deepEqual([v.completed,v.result.decision.receipt.command],[['depot','navigate','fly'],'bridge'])"
 ```
 
+### 입력을 한 건씩 만들고 합치기
+
+다음 명령은 서쪽 부두에 500ms 시점의 화물 접수와 무게 보정을 차례로 예약한다. 접수된 7.5kg은 1초 뒤 반영된다. 먼저 적용된 −1.5kg 보정까지 합쳐 최종 무게는 6kg이다.
+
+```sh
+cargo=examples/cargo.game.yaml
+everlight create replay --game "$cargo" --at 500ms --event receive --entity West \
+  --value '{"crates":3,"kg":2.5}' --pass-through |
+  everlight compose replay --stdin --game "$cargo" --at 0.5 --event adjust --entity West \
+    --value -1.5 --pass-through > cargo.replay.json
+everlight validate replay -f cargo.replay.json --game "$cargo" --json
+everlight validate replay -f cargo.replay.json --game "$cargo" --pass-through |
+  everlight simulate game -f "$cargo" --replay - --at 2s --json > cargo.result.json
+node -e "const a=require('node:assert/strict'), r=require('./cargo.replay.json'), game=require('./cargo.result.json').value
+  a.deepEqual(r.map(x=>x.event),['receive','adjust'])
+  a.equal(game.state.values['West.loaded'],6)"
+```
+
+- `--at`은 경과 초 또는 기간이다. 같은 시각에는 입력 순서가 유지된다. 끝보다 이른 시각에 추가하면 엔진이 거부한다. `--event`와 `--entity`의 자동 완성은 `--game`에 지정한 파일에서 읽는다.
+- `create replay`와 `compose replay`에는 `--game`으로 게임이나 도메인을 지정한다. 기능 조합에는 `--plugins`도 쓸 수 있다. `validate replay`만 쓸 때는 게임을 생략해 구조와 순서만 검사할 수 있다. 게임을 연결하면 `linked`가 참이고 이벤트, 대상, 입력값 범위까지 검사한다. 이 세 명령은 게임을 진행하지 않는다.
+- 잘못된 기존 입력은 `locations`에서 찾는다. 추가하려던 입력이 거부되면 응답의 `error.path`는 합친 배열에서 그 입력이 차지할 자리다. 기존 입력 파일에는 해당 행이 없다.
+
 ### 입력과 관찰 시각을 한 문서로 넘기기
 
 `replay` 문서는 시간순 입력 배열이다. `recording`에는 그 입력과 시드, 끝 시각, 관찰할 시각이 들어간다. 게임은 별도로 제공하므로 같은 명세를 서로 다른 게임에 적용할 수 있다.

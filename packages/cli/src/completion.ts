@@ -67,7 +67,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
       plugins = supplied.get('plugins'),
       data = supplied.get('data')
     if (
-      supplied.has('stdin') ||
+      (supplied.has('stdin') && path !== 'game') ||
       [file, world, data, plugins].includes('-') ||
       (session && (file || data || world || plugins))
     )
@@ -105,6 +105,13 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
     if (waiting === 'resource') return filter(resources.flatMap(names))
     if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
+    if (resource.kind === 'replay' && (waiting === 'event' || waiting === 'entity'))
+      return lookup(
+        resources.find((r) => r.kind === waiting),
+        'game',
+      )
+    if (resource.kind === 'event' && waiting === 'entity')
+      return lookup(resources.find((r) => r.kind === 'entity'))
     if (waiting === 'otherwise' && verb === 'compose' && resource.kind === 'behavior')
       return lookup(
         resources.find((r) => r.kind === 'action'),
