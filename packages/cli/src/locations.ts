@@ -30,13 +30,24 @@ export const locationSchema = z.strictObject({
  * belongs to a separate file. Resolve each schema issue independently. */
 export function overlaidSource(main: Diagnose, prefix: SourcePath, supplied?: Diagnose): Diagnose {
   if (!supplied) return main
+  return remapSource(main, supplied, (path) =>
+    prefix.every((key, i) => path[i] === key) ? path.slice(prefix.length) : undefined,
+  )
+}
+
+export function remapSource(
+  main: Diagnose,
+  supplied: Diagnose,
+  project: (path: SourcePath) => SourcePath | undefined,
+): Diagnose {
   return (error) =>
     main(error).map((item) => {
-      if (!prefix.every((key, i) => item.path[i] === key)) return item
+      const path = project(item.path)
+      if (!path) return item
       const relative = issue(item.code, {
         kind: item.kind,
         phase: item.phase,
-        path: item.path.slice(prefix.length),
+        path,
       })
       const { file, source, match, start, end } = supplied(relative)[0]
       return { ...item, file, source, match, start, end }

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H22 · 등록 패키지 탐색·선택·합성과 잠금 비교
+
+- `packages/cli/src/{packages,core,protocol,index,locations}.ts`, 빌드·가이드와 `tests/{packages.test.ts,consumer.mjs}`. 코어 `9905597`의 `everlight-engine/plugins`에 연결했다. `get/find/describe/select/compose/validate/resolve/verify/explain package`와 별칭 `plugins`가 호스트별 등록소를 사용한다. `select`와 `compose`의 결과는 다시 합성할 수 있다. 두 파일에서 비롯된 충돌은 합친 요청 경로와 각 파일의 실제 위치를 보존한다.
+- 최초 실패 4건과 잠금 비교 실패를 재현했다. 검사기와 카탈로그·검색·두 스키마·의존 순서 일치, 누락·중복 기능·순환·버전 충돌과 잠금의 순서·누락·추가·변경을 확인했다. A의 타입 검사와 전체 165건 및 `npm --prefix packages/cli run test:consumer` 통과. 설치본에서 재정의한 빈 등록소와 과수원 잠금, 가이드 24블록을 확인했다. `artifacts/cli/{phase-h22-before.log,phase-h22-verify-before.log,phase-h22.log,consumer.json}`.
+- 버전 목록으로 구현 바이트까지 확인할 수 없다. 선택 파일은 코드를 설치하거나 격리하지 않는다. 다음은 게임·시나리오와 편집 도구에 같은 선택을 연결하는 일이다. 3초의 숲과 과수원 결과, 선택 오류의 파일과 컴파일 이후 독립 재생을 검사한다.
+
 ## 2026-12-20 KST · H21 · 명령별 요청·응답 스키마와 구독 이벤트
 
 - `packages/cli/src/{command-schema,completion,discovery,index}.ts`, 빌드·가이드와 `tests/{command-schema.test.ts,consumer.mjs}`. `get schema command --verb inspect --resource entity --pass-through`와 `get schema response`가 등록 항목의 별칭·식별자·컨텍스트와 실제 입력·출력 형식을 반영한다. SDK의 `operationSchema`도 같은 함수를 쓴다. NDJSON 한 줄은 `get schema session-event`로 기술한다.

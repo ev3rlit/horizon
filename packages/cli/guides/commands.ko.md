@@ -37,6 +37,24 @@ everlight help set feature
 
 요청을 생성하는 도구에는 `command` 스키마를, 일반 JSON 응답을 읽는 도구에는 `response` 스키마를 제공한다. 두 선택자를 생략하면 공통 형식만 받는다. `--verb`와 `--resource`를 함께 지정하면 해당 동작의 식별자·인자·세션 조건과 성공 결과가 반영된다. 실패 응답에는 코어 오류와 선택적인 원문 위치·관찰 결과가 들어간다. NDJSON으로 구독할 때는 줄마다 `session-event`를 사용한다.
 
+## 등록한 패키지를 골라 의존성 확인하기
+
+```sh
+everlight get packages --json
+everlight find packages --query grove.empty
+everlight describe package gameplay.harvest
+everlight select package gameplay.harvest --release 1 --pass-through |
+  everlight compose plugins -f works/grove.plugins.yaml --with - --pass-through |
+  everlight validate plugins --stdin --pass-through > picking.plugins.json
+everlight explain plugins -f picking.plugins.json --json
+everlight resolve plugins -f works/orchard.plugins.yaml --pass-through > orchard.lock.json
+everlight verify plugins -f works/orchard.plugins.yaml --against orchard.lock.json --json
+```
+
+`package`와 `plugin`은 같은 리소스다. `select`에는 정수 버전을 명시한다. 선택 파일에는 요구하는 패키지만 기록한다. `compose`는 두 파일의 요청을 순서대로 합치고, 의존성·버전·기능 이름 충돌을 검사한다. 합성한 선택 파일을 다시 입력으로 쓸 수 있다.
+
+`resolve`가 출력하는 잠금 파일에는 의존 항목이 먼저 나오고 같은 항목은 한 번만 들어간다. 위 과수원 예제의 순서는 `simulation.forest`, `gameplay.harvest`, `genre.orchard`다. `verify`는 저장한 순서와 버전을 비교한다. 같은 버전의 구현이 바뀌었는지는 확인할 수 없다. 재현에 필요한 규칙과 입력은 컴파일된 시나리오로 보관한다.
+
 ## 선언 종류를 모를 때
 
 ```sh

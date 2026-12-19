@@ -15,6 +15,7 @@ const api = new Map([
   ['authoring', 'authoring'],
   ['review', 'review'],
   ['language', 'language'],
+  ['plugins', 'plugins'],
   ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],
@@ -160,7 +161,7 @@ try {
   }
   await writeFile(
     join(types, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
   const { scripts: _, ...distribution } = manifest
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')

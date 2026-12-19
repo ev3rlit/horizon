@@ -1,3 +1,4 @@
+import { packages } from './packages.js'
 import { sourceReview } from './review.js'
 import { slots } from './slots.js'
 import { saveResources } from './saves.js'
@@ -26,6 +27,7 @@ export { execute } from './service.js'
 export function createRegistry(...extensions: Resource[]) {
   return new Registry(
     ...discovery,
+    packages,
     shell,
     commands,
     errors,

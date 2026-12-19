@@ -188,6 +188,16 @@ try {
   assert.deepEqual(diagnostic.locations, malformed.locations)
   assert.equal(diagnostic.locations[0].code, malformed.error.cause.code)
   assert.equal(diagnostic.locations[0].match, 'syntax')
+  const orchardPath = 'node_modules/everlight-engine/works/orchard.plugins.yaml'
+  const pins = cli(['resolve', 'plugins', '-f', orchardPath, '--pass-through'])
+  assert.deepEqual(
+    pins.packages.map((p) => p.id),
+    ['simulation.forest', 'gameplay.harvest', 'genre.orchard'],
+  )
+  assert.deepEqual(
+    cli(['verify', 'packages', '-f', orchardPath, '--against', '-'], 0, JSON.stringify(pins)).value,
+    { valid: true, lock: pins },
+  )
   const intentFile = 'node_modules/everlight-engine/works/scout.intent.yaml'
   assert.equal(cli(['test', 'intent', '-f', intentFile], 1).observed.checks[0].actual, 71)
   const solved = cli(['solve', 'intent', '-f', intentFile]).value
@@ -553,11 +563,14 @@ try {
     import { createRegistry, execute, operationSchema, responseSchema, type Command, type Environment } from '@everlight/cli'
     import { localEnvironment } from '@everlight/cli/node'
     import { parseArgv } from '@everlight/cli/cli'
+    import { registry as pluginRegistry } from 'everlight-engine/plugins'
     import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
     const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
     if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
-    const env: Environment = localEnvironment()
+    const env: Environment = { ...localEnvironment(), plugins:pluginRegistry() }
     const registry = createRegistry()
+    const catalog = await execute(parseArgv(['get','packages'],registry,'empty').command,env,registry)
+    if (!catalog.ok || (catalog.value as {packages: unknown[]}).packages.length) throw Error('Unexpected plugins')
     const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
     // @ts-expect-error Version 2 is not supported by this service.
     const invalid: Command = {...request, protocolVersion:'2'}
@@ -595,6 +608,7 @@ try {
     engine: tree.dependencies['everlight-engine'].version,
     scout: direct.value.status.values,
     studioRequired: false,
+    pluginPins: pins.packages,
     intentCandidates: solved.tried,
     geometry: artifact.geometry,
     verifiedFrames: verified.verification.frames,
