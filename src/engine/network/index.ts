@@ -1,5 +1,5 @@
 import { checkTree, freeze } from '../declarations.js'
-import { compileGameResult, type SimulationOptions } from '../composition/simulation.js'
+import { compileGameResult, type SimulationOptions, type Observers } from '../composition/simulation.js'
 import { keyOf } from '../composition/plan.js'
 import { attempt, EngineFault } from '../result.js'
 import { bindFields, problem } from './contracts.js'
@@ -56,6 +56,14 @@ export function compileNetwork(document: unknown) {
     game,
     server: (session: string, options: SimulationOptions = {}) =>
       createHost(game, fields, session, options),
+    // Only the game is durable. A new session owns fresh peer epochs,
+    // delivery windows and outgoing packet cursors.
+    resume: (session: string, snapshot: unknown, observers: Observers = {}) =>
+      attempt(
+        () => createHost(game, fields, session, observers, { snapshot }),
+        'validation',
+        'network.resume',
+      ),
   })
 }
 export const compileNetworkResult = (source: unknown) =>

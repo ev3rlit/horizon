@@ -40,6 +40,7 @@ import {
 } from '../src/engine/intent'
 import { networkSchema, protocolSchema, compileNetwork } from '../src/engine/network'
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
+import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -134,7 +135,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -163,6 +164,8 @@ async function inspect() {
         'network',
         'protocol',
         'behavior',
+        'persistence',
+        'save',
         'ui',
       ])
       .parse(values.schema)
@@ -184,6 +187,8 @@ async function inspect() {
       network: networkSchema,
       protocol: protocolSchema,
       behavior: behaviorSchema,
+      persistence: persistenceSchema,
+      save: saveSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -354,23 +359,34 @@ async function inspect() {
     document &&
     typeof document === 'object' &&
     'kind' in document &&
-    document.kind === 'everlight.snapshot'
+    (document.kind === 'everlight.snapshot' || document.kind === 'everlight.save')
   ) {
     if (values.seed !== undefined || values.replay || values.verify)
       throw Error('저장된 실행에는 자체 입력과 시드가 있습니다.')
-    const run = restoreGame(document, observers)
-    if (values.ir) return run.ir
-    const result = run.tryAdvanceTo(values.at === undefined ? run.time : at)
-    if (!result.ok) process.exitCode = 1
-    if (values.snapshot && result.ok) return run.snapshot()
-    return {
-      ok: result.ok,
-      ...(!result.ok && { error: result.error }),
-      kind: 'snapshot',
-      state: run.inspect(),
-      outputs,
-      ...(values.trace ? { changes, decisions, diagnostics, effects } : {}),
-      omitted,
+    const save = document.kind === 'everlight.save' ? readSave(document) : undefined
+    const run = restoreGame(save?.snapshot ?? document, observers)
+    try {
+      if (values.ir) return run.ir
+      const result = run.tryAdvanceTo(values.at === undefined ? run.time : at)
+      if (!result.ok) process.exitCode = 1
+      if (values.snapshot && result.ok) return run.snapshot()
+      return {
+        ok: result.ok,
+        ...(!result.ok && { error: result.error }),
+        kind: save ? 'save' : 'snapshot',
+        ...(save && {
+          id: save.id,
+          slot: save.slot,
+          revision: save.revision,
+          gameVersion: save.gameVersion,
+        }),
+        state: run.inspect(),
+        outputs,
+        ...(values.trace ? { changes, decisions, diagnostics, effects } : {}),
+        omitted,
+      }
+    } finally {
+      run.dispose()
     }
   }
   if (document && typeof document === 'object' && 'terrain' in document) {

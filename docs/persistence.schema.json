@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "persistence"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+    },
+    "gameVersion": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 4294967295
+    },
+    "policies": {
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "migrate"
+          },
+          "from": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 4294967295
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+          }
+        },
+        "required": [
+          "kind",
+          "from",
+          "operation"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "id",
+    "gameVersion",
+    "policies"
+  ],
+  "additionalProperties": false
+}

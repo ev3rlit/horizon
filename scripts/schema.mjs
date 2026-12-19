@@ -10,6 +10,7 @@ import { domainSchema } from 'everlight-engine/domains'
 import { intentSchema, editSchema } from 'everlight-engine/intent'
 import { networkSchema, protocolSchema } from 'everlight-engine/network'
 import { behaviorSchema } from 'everlight-engine/ai'
+import { persistenceSchema, saveSchema } from 'everlight-engine/persistence'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
@@ -34,6 +35,8 @@ for (const [name, schema] of Object.entries({
   network: networkSchema,
   protocol: protocolSchema,
   behavior: behaviorSchema,
+  persistence: persistenceSchema,
+  save: saveSchema,
   ui: uiSchema,
 }))
   await writeFile(

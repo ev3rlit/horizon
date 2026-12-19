@@ -239,6 +239,14 @@
       "types": "./dist/core/ai/index.d.ts",
       "import": "./dist/core/ai/index.js"
     },
+    "./persistence": {
+      "types": "./dist/core/persistence/index.d.ts",
+      "import": "./dist/core/persistence/index.js"
+    },
+    "./persistence/sqlite": {
+      "types": "./dist/core/persistence/sqlite.d.ts",
+      "import": "./dist/core/persistence/sqlite.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

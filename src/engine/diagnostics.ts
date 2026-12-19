@@ -54,7 +54,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       origin = calls[group][index]
       if (origin) source = [...origin]
       else if (!parser.range([group])) {
-        for (const prefix of [['game'], ['simulation', 'game']]) {
+        for (const prefix of [['game'], ['simulation', 'game'], ['snapshot', 'game']]) {
           if (parser.range([...prefix, group])) {
             source = [...prefix, ...path]
             break

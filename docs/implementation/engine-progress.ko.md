@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 게임 저장, 버전 변환과 서버 재시작
+
+- `src/engine/persistence`의 `persistence`, `migrate`로 버전과 변환 단계를 선언한다. `save`는 슬롯별 저장 번호가 일치할 때만 쓰며 `load`는 원본을 유지한 채 변환한다. `resume`은 실행 내부 참조까지 검사한다. `network`의 호스트는 연결과 응답 이력을 제외한 상태를 저장하고 새 세션 ID로 복원한다. `scripts/inspect-game.ts`, 두 스키마 및 `docs/persistence.ko.md`에 설치 예제를 연결했다. 재시작 전후 외부 거래의 중복 제거는 호스트 책임이다.
+- `tests/composition-persistence.test.ts` 9건에서 한 슬롯에 쓴 6개 독립 프로세스 중 한 건만 성공했다. SQLite 외부 트랜잭션에서 미확정 저장을 성공으로 보고한 사례를 재현해 `save.transaction`으로 거부한다. 트리거로 쓰기를 중단한 뒤 원본을 확인했다. 다른 프로세스에서 1초 상태를 복원해 3초까지 진행하면 예정된 보충 출력 하나만 발행한다. `artifacts/engine/save-{race-before,race}.log` 참조.
+- `npm run check`, `npm run build:core`, `npm run schema`, `npm run worlds:check` 11개, `npm run test:composition` 202건, `npm test` 602건 통과. 첫 소비자 검사에서 중복 변수 선언을 고친 뒤 `npm run test:consumer` 통과. `artifacts/engine/save-{all,integration,consumer-2}.log` 참조. `package.json`의 기존 명령과 소비자 검사의 추가 월드 두 개는 이번 커밋에서 제외했다.
+- 다음은 `saveOnChange`다. 일반 순차 실패 전 확정한 값은 저장하고 원자적 실패는 건너뛴다. 동시 저장을 직렬화하고 롤백 또는 컴포넌트 교체 직후 이전 구독이 새 분기를 덮지 않아야 한다.
+
 ## 2026-12-20 KST · 네트워크 플러그인의 복제 요구사항
 
 - `src/engine/network/{schema,contracts,index}.ts`에 `replicationContract`, `localOnly`, `replicatedFields`를 추가했다. 계약을 붙여도 전송 필드는 자동 등록되지 않는다. 컴파일 시 공개 범위와 쓰기 권한 및 요청 정책을 검사한다. 충돌 시 호스트의 원문 위치를 `path`에, 원인이 된 계약을 `cause`에 남긴다. Studio와 CLI가 동일한 위치를 보고한다. `docs/network.ko.md`, `docs/network.schema.json`과 `docs/algebra.ko.md` 참조.

@@ -44,9 +44,10 @@ export function createHost(
   fields: ReadonlyMap<string, Column>,
   session: string,
   options: SimulationOptions,
+  saved?: { snapshot: unknown },
 ) {
   id.parse(session)
-  const run = game.create(options)
+  const run = saved ? game.restore(saved.snapshot, options) : game.create(options)
   const peers = new Map<string, Peer>()
   const readers = [...fields.values()].map((column) => ({
     column,
@@ -203,6 +204,10 @@ export function createHost(
   return Object.freeze({
     session,
     exchange,
+    snapshot() {
+      available()
+      return run.snapshot()
+    },
     get tick() {
       return ticks(run.time)
     },

@@ -136,6 +136,7 @@ try {
     import {intentSchema,editSchema} from 'everlight-engine/intent'
     import {networkSchema,protocolSchema} from 'everlight-engine/network'
     import {behaviorSchema} from 'everlight-engine/ai'
+    import {persistenceSchema,saveSchema} from 'everlight-engine/persistence'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -146,7 +147,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -232,6 +233,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/persistence.ko.md'), 'utf8')
+  for (const [i, block] of persistenceGuide.split('```js\n').slice(1).entries()) {
+    const script = 'persistence-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   for (const [i, block] of algebraGuide.split('```js\n').slice(1).entries()) {
     const script = 'algebra-' + i + '.mjs'
@@ -252,6 +259,24 @@ try {
   const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
   const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
   const project = join(root, 'node_modules', name, 'works')
+  await writeFile(join(root,'save.mjs'),`
+    import {game,entity,component,compileGame,when,event,after,seconds,emit} from 'everlight-engine/composition'
+    import {persistence,compilePersistence,memoryStore} from 'everlight-engine/persistence'
+    import {writeFileSync}from 'node:fs'
+    const saves=compilePersistence(persistence('ridge',1),memoryStore())
+    const run=compileGame(game(entity('Pack',component('n',1),when(event('buy'),after(seconds(2),emit('receipt')))))).create()
+    run.send('buy')
+    run.advanceTo(1)
+    await saves.save('camp',run)
+    writeFileSync('camp.json',JSON.stringify((await saves.load('camp')).value))
+    run.dispose()
+  `)
+  run('save.mjs')
+  const resumedSave = inspect('camp.json','--at=3s','--trace')
+  assert.equal(resumedSave.slot,'camp')
+  assert.equal(resumedSave.revision,1)
+  assert.equal(resumedSave.state.time,3)
+  assert.deepEqual(resumedSave.outputs.map(o=>o.name),['receipt'])
   assert.equal(inspect('--help').output, 'JSON')
   assert.ok(inspect('--operations').some((op) => op.id === 'math.magnitude' && op.pure))
   const doc = join(project, 'expedition.compose.yaml')
