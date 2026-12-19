@@ -100,6 +100,33 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
+  const pier = execute(process.execPath, [
+    '--input-type=module',
+    '-e',
+    `
+    import {grid,meters,streaming,chunk} from 'everlight-engine/streaming'
+    import {game,entity,when,event,sequence,emit,fail} from 'everlight-engine/composition'
+    const boat = game(entity('Boat',when(event('cancel'),sequence(emit('signal'),fail('boat.sunk')))))
+    console.log(JSON.stringify(streaming('Coast',grid(meters(10)),chunk('pier',0,0,boat))))
+  `,
+  ])
+  await writeFile(
+    join(dir, 'stopped.json'),
+    JSON.stringify([
+      { kind: 'focus', x: 0, z: 0 },
+      { kind: 'send', chunk: 'pier', entity: 'Boat', event: 'cancel' },
+    ]),
+  )
+  const stopped = cli(['replay', 'streaming', '--stdin', '--actions', 'stopped.json'], 1, pier)
+  assert.equal(stopped.error.code, 'boat.sunk')
+  assert.equal(stopped.error.context.committed, true)
+  assert.deepEqual(
+    stopped.observed.events.map((e) => e.kind),
+    ['output', 'unhandled'],
+  )
+  assert.equal(stopped.observed.events[0].output.name, 'signal')
+  assert.deepEqual(stopped.observed.events[1].error, stopped.error)
+  assert.deepEqual(stopped.locations[0].source, ['chunks', 0, 'source', ...stopped.error.path])
   await mkdir(join(dir, 'works'))
   for (const file of ['expedition.compose.yaml', 'expedition.replay.json', 'expedition.yaml'])
     await copyFile(join(dir, 'node_modules/everlight-engine/works', file), join(dir, 'works', file))
@@ -615,6 +642,7 @@ try {
     engine: tree.dependencies['everlight-engine'].version,
     scout: direct.value.status.values,
     studioRequired: false,
+    streamedFailure: stopped.observed.events.map((e) => e.kind),
     pluginPins: pins.packages,
     intentCandidates: solved.tried,
     geometry: artifact.geometry,

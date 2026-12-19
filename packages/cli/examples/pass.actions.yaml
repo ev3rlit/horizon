@@ -1,0 +1,60 @@
+- "kind": "focus"
+  "x": -1
+  "z": 0
+- "kind": "probe"
+  "sweep":
+    "kind": "sweep"
+    "id": "visit"
+    "event": "enter"
+    "from":
+      - -2
+      - 0
+      - 3
+    "to":
+      - 5
+      - 0
+      - 3
+    "radius": 0.25
+    "layer": "default"
+    "value": 1
+    "input":
+      "kind": "integer"
+      "min": 1
+      "max": 3
+- "kind": "read"
+  "chunk": "east"
+  "entity": "Gate"
+  "component": "passes"
+- "kind": "act"
+  "sweep":
+    "kind": "sweep"
+    "id": "visit"
+    "event": "enter"
+    "from":
+      - -2
+      - 0
+      - 3
+    "to":
+      - 5
+      - 0
+      - 3
+    "radius": 0.25
+    "layer": "default"
+    "value": 1
+    "input":
+      "kind": "integer"
+      "min": 1
+      "max": 3
+  "value": 2
+- "kind": "read"
+  "chunk": "east"
+  "entity": "Gate"
+  "component": "passes"
+- "kind": "suspend"
+- "kind": "focus"
+  "x": -1
+  "z": 0
+- "kind": "read"
+  "chunk": "east"
+  "entity": "Gate"
+  "component": "passes"

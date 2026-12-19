@@ -33,6 +33,7 @@ export {
   commandInputSchema,
   domainSchema,
   sweepSphere,
+  sweepSchema,
   type DomainPlan,
   type Body,
   type Receipt,

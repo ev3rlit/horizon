@@ -1,0 +1,59 @@
+"kind": "streaming"
+"version": 1
+"id": "Pass"
+"grid":
+  "kind": "grid"
+  "size": 10
+  "radius": 1
+"chunks":
+  - "kind": "chunk"
+    "id": "road"
+    "x": -1
+    "z": 0
+    "source":
+      "version": 1
+      "entities": []
+      "systems": []
+  - "kind": "chunk"
+    "id": "east"
+    "x": 0
+    "z": 0
+    "source":
+      "version": 1
+      "entities":
+        - "kind": "entity"
+          "id": "Gate"
+          "components":
+            - "kind": "component"
+              "id": "x"
+              "initial": 0.5
+              "bounds":
+                "min": 0
+                "max": 10
+            - "kind": "component"
+              "id": "passes"
+              "initial": 0
+          "rules":
+            - "kind": "when"
+              "trigger":
+                "kind": "event"
+                "name": "enter"
+              "effects":
+                - "kind": "increment"
+                  "target":
+                    "kind": "ref"
+                    "component": "passes"
+                  "value":
+                    "kind": "payload"
+      "systems": []
+    "bodies":
+      - "kind": "sphere"
+        "entity": "Gate"
+        "layer": "default"
+        "center":
+          - "kind": "ref"
+            "entity": "Gate"
+            "component": "x"
+          - 0
+          - 3
+        "radius": 0.75

@@ -43,7 +43,7 @@ const actions = z
   .array(z.strictObject({ command: entityId, at: z.union([text, z.number()]), value: argument }))
   .min(1)
   .max(4096)
-const hit = contact.extend({ entity: entityId })
+export const hit = contact.extend({ entity: entityId })
 export const receipt = z.strictObject({
   command: entityId,
   contact: hit.optional(),

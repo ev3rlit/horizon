@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H37 · 경계를 넘는 접촉과 미처리 오류의 위치
+
+- `packages/cli/src/{core,domains,streaming}.ts`, `tests/{stream-contacts.test.ts,stream-errors.test.ts,consumer.mjs}`, `examples/pass.{actions,streaming}.yaml`, README와 명령 가이드. `87fa940`의 `probe`와 `act`에 같은 `sweepSchema`를 전달한다. `0e47d3c`의 `recovered`·`unhandled`와 `context.committed`를 보존하고, 방문마다 실제로 읽은 외부 게임 또는 인라인 선언의 진단을 구역을 떠날 때까지 유지한다.
+- 초기 접촉 2건과 오류 위치 1건이 실패했다. 수정 후 A의 타입 검사와 전체 226건, `npm --prefix packages/cli run test:consumer` 가이드 38블록 통과. 독립 설치본에 오류 검사를 추가하고 `node packages/cli/tests/consumer.mjs`로 재검증했다. `artifacts/cli/{phase-h37-before.log,phase-h37-errors-before.log,phase-h37-focus.log,phase-h37-errors.log,phase-h37.log,consumer.json}`. 첫 접촉은 월드 x −0.25 m, 조회·실행·재방문의 통행 수는 0→2→2다. 미적재·빗나감·인자·잘못된 이벤트, 실패 직전 `signal`과 미처리된 `boat.sunk` 관찰, 실제 `fail` 선언의 범위를 확인했다.
+- 이번 검증은 한 프로세스 안의 재방문까지다. 다음은 엔진 `Save` 목록을 다른 프로세스로 넘기는 작업이다. 750000틱에 멈춘 서쪽의 예약만 2초에 한 번 실행되고 동쪽 저장본은 동일해야 한다.
+
 ## 2026-12-20 KST · H36 · 독립 구역의 선택과 지연 로드, 시계·예약 복원
 
 - `packages/cli/src/{core,index,streaming}.ts`, `build.mjs`, `tests/{streaming.test.ts,browser-sdk.mjs}`, `examples/{coast.*,harbor.game.yaml}`, README와 명령 가이드. 코어 `a640c9c`의 `everlight-engine/streaming`에 연결했다. `validate/compile streaming`, `select chunks`와 `replay streaming`에서 이동·진행·이벤트·조회·일시 중단을 재현한다. 외부 게임은 명시적으로 지정한 프로젝트 내부 매핑에서 방문할 때만 읽는다.

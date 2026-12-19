@@ -421,7 +421,23 @@ node -e "const v=require('./visit.json').value, a=require('node:assert/strict')
 - `select chunks`는 미터 단위의 x·z를 엔진에 전달해 선언 순서의 구역 ID를 받는다. 예제에서 x가 −64 이상 0 미만이면 서쪽이다. `validate streaming`과 `compile streaming`은 포함된 게임과 격자를 검사한다. 외부 게임은 ID만 확인한다.
 - `--assets`의 키는 외부 게임 ID이고 값은 프로젝트 기준의 게임 파일 경로다. 해당 구역에 진입할 때만 파일을 연다. URL이나 경로를 구역 선언에 직접 넣지 않는다. 파일이 없거나 손상되면 `observed.active`와 `observed.failedStep`에서 유지된 구역과 실패한 단계 번호를 확인한다.
 - `--actions`는 순서가 있는 1~1024개 입력이다. `focus`로 구역을 선택하고 `send`로 이벤트를 보내며 `step`은 명시한 구역만 절대 시각까지 진행한다. `read`로 값을 관찰하고 `query`로 활성 구역에서 컴포넌트를 모두 갖춘 엔티티를 찾는다. `suspend`는 활성 구역을 저장하고 모두 내린다.
-- 이 재생의 저장소는 프로세스 안에만 있다. `events`는 단계 번호(0부터)와 구역별 출력·복구 오류를 발생 순서대로 최대 4,096개 기록한다. 생략한 건수는 `omitted`다. `get schema streaming-actions`로 입력 형식을 확인할 수 있다.
+- 이 재생의 저장소는 프로세스 안에만 있다. `events`는 단계 번호(0부터)와 구역별 출력·복구된 오류·미처리 오류를 발생 순서대로 최대 4,096개 기록한다. 생략한 건수는 `omitted`다. `get schema streaming-actions`로 입력 형식을 확인할 수 있다.
+
+### 구역 경계를 넘는 첫 접촉
+
+```sh
+everlight replay streaming -f examples/pass.streaming.yaml \
+  --actions examples/pass.actions.yaml --json |
+  node -e "const v=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value, a=require('node:assert/strict')
+    a.deepEqual(v.steps[1].hit.point,[-0.25,0,3])
+    a.deepEqual(v.steps[1].hit,v.steps[3].hit)
+    a.deepEqual([v.steps[2].value,v.steps[4].value,v.steps[7].value],[0,2,2])"
+```
+
+구의 중심은 구역 안의 좌표다. 구를 쓸고 지나가는 `sweep`의 시작과 끝은 월드 기준 미터 좌표다. `probe`는 첫 접촉을 읽고, `act`는 다시 판정해 첫 대상에만 이벤트를 전달한다. 위 예제에서 통행 두 건을 한 번 전달하고 구역을 떠났다가 돌아와도 여전히 두 건이다.
+
+- 빗나가면 `probe`는 `hit: null`, `act`는 `physics.miss`를 돌려준다. 먼저 닿을 수 있는 구역이 비활성이면 `stream.unloaded`가 그 구역을 가리킨다. 이때 `focus`로 활성 범위를 바꾼 다음 다시 시도한다.
+- `observed.failedStep`은 실패한 단계의 인덱스다. `error.context.committed`가 참인 경우 중단 전의 확정 출력이 남을 수 있다. `events`의 `recovered`와 `unhandled`는 코어가 분류한 값이다. 게임 규칙의 오류는 재방문 시점에 읽어 둔 외부 파일이나 해당 구역 안의 선언을 선택한다.
 
 ## 도메인, 경로, 입력과 네트워크
 

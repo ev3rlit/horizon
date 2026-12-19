@@ -7,12 +7,14 @@ import {
   ok,
   ref,
   streamingSchema,
+  sweepSchema,
   type Diagnostic,
   type EngineIssue,
   type StreamEvent,
   type StreamOptions,
   type StreamSession,
 } from './core.js'
+import { argument, hit } from './domains.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import {
   auxiliarySource,
@@ -23,7 +25,7 @@ import {
   type Diagnose,
   type Source,
 } from './input.js'
-import { overlaidSource } from './locations.js'
+import { overlaidSource, remapSource } from './locations.js'
 import { elapsed, entityId, eventFields, play } from './program.js'
 import {
   checkCancelled,
@@ -60,6 +62,8 @@ const actions = z
         entity: entityId.optional(),
       }),
       z.strictObject({ kind: z.literal('read'), ...refFields }),
+      z.strictObject({ kind: z.literal('probe'), sweep: sweepSchema }),
+      z.strictObject({ kind: z.literal('act'), sweep: sweepSchema, value: argument }),
       z.strictObject({ kind: z.literal('query'), components: z.array(entityId).max(256) }),
     ]),
   )
@@ -67,6 +71,7 @@ const actions = z
   .max(1024)
 const ids = z.array(id)
 const tick = z.int().nonnegative()
+const streamHit = hit.extend(target)
 const step = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.enum(['focus', 'suspend']),
@@ -77,6 +82,8 @@ const step = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('step'), ...target, tick }),
   z.strictObject({ kind: z.literal('send'), ...target, event: entityId }),
+  z.strictObject({ kind: z.literal('probe'), hit: streamHit.nullable() }),
+  z.strictObject({ kind: z.literal('act'), hit: streamHit }),
   z.strictObject({ kind: z.literal('read'), ...refFields, tick, value: z.number() }),
   z.strictObject({
     kind: z.literal('query'),
@@ -91,7 +98,7 @@ const report = z.strictObject({
   events: z.array(
     z.discriminatedUnion('kind', [
       z.strictObject({ ...event, kind: z.literal('output'), output: eventFields.outputs.element }),
-      z.strictObject({ ...event, kind: z.literal('recovered'), error: errorSchema }),
+      z.strictObject({ ...event, kind: z.enum(['recovered', 'unhandled']), error: errorSchema }),
     ]),
   ),
   omitted: z.int().nonnegative(),
@@ -112,15 +119,15 @@ async function compiled(env: Environment, args: Source) {
 async function bindings(env: Environment, file?: string) {
   const input = file ? await readOperand(env, file, 'assets') : undefined
   const paths = input?.interpret(assets.parse)
-  let latest: { id: string; diagnose: Diagnose } | undefined
+  const loaded = new Map<string, Awaited<ReturnType<typeof auxiliarySource>>>()
   let syntax: readonly Diagnostic[] | undefined
   const load: StreamOptions['load'] = async (id, signal) => {
     checkCancelled(signal)
     if (!paths || !Object.hasOwn(paths, id))
       reject('asset.missing', ['arguments', 'assets'], '구역의 외부 게임 파일을 지정하세요.', { id })
     try {
-      const document = await auxiliarySource(env, paths[id], 'assets')
-      latest = { id, diagnose: document.diagnose }
+      const document = loaded.get(id) ?? (await auxiliarySource(env, paths[id], 'assets'))
+      loaded.set(id, document)
       return ok(document.value)
     } catch (error) {
       if (error instanceof LocatedFailure) syntax = error.locations
@@ -130,14 +137,18 @@ async function bindings(env: Environment, file?: string) {
   return {
     load: paths ? load : undefined,
     reset() {
-      latest = undefined
+      loaded.clear()
       syntax = undefined
+    },
+    diagnostics(id: string) {
+      return loaded.get(id)?.diagnose
     },
     locations(id: string, error: EngineIssue) {
       if (syntax) return syntax
       if (error.code === 'asset.missing' || error.code === 'input.read')
         return input?.diagnose({ ...error, path: [id] })
-      if (latest?.id === id) {
+      const latest = loaded.get(id)
+      if (latest) {
         const detail = z.array(z.union([z.string(), z.number()])).safeParse(error.context.detailPath)
         return latest.diagnose({ ...error, path: detail.success ? detail.data : [] })
       }
@@ -156,6 +167,10 @@ async function perform(world: StreamSession, action: ReturnType<typeof prepare>,
       return { kind: action.kind, ...unwrap(await world.focus(action.x, action.z, signal)) }
     case 'suspend':
       return { kind: action.kind, ...unwrap(await world.suspend(signal)) }
+    case 'probe':
+      return { kind: action.kind, hit: unwrap(world.probe(action.sweep)) }
+    case 'act':
+      return { kind: action.kind, hit: unwrap(world.act(action.sweep, action.value)) }
     case 'query':
       return { kind: action.kind, entities: world.query(...action.components) }
     case 'step': {
@@ -178,12 +193,41 @@ async function perform(world: StreamSession, action: ReturnType<typeof prepare>,
   }
 }
 
+function inputLocation(action: Action, index: number, error: EngineIssue) {
+  if (error.code === 'stream.inactive') return [index, 'chunk']
+  if (error.code === 'runtime.time') return [index, 'at']
+  if (action.kind === 'send' && error.path.length && Object.hasOwn(action, error.path[0]))
+    return [index, ...error.path]
+  if (action.kind === 'probe' || action.kind === 'act') {
+    if (error.code === 'domain.argument') return [index, 'value']
+    if (['domain.event', 'domain.inputRange', 'stream.worldPoint', 'physics.miss'].includes(error.code))
+      return [index, 'sweep', ...error.path]
+  }
+  return [index]
+}
+
 async function replay(env: Environment, args: z.output<typeof options>) {
   const { plan, diagnose } = await compiled(env, args)
   const file = await readOperand(env, args.actions, 'actions')
   const actionLocations = overlaidSource(file.diagnose, ['actions'], file.diagnose)
   const list = located(actionLocations, () => parse(actions, file.value, ['actions']).map(prepare))
   const external = await bindings(env, args.assets)
+  const chunks = new Map(plan.ir.chunks.map((chunk, index) => [chunk.id, { chunk, index }]))
+  const resident = new Map<string, Diagnose>()
+  // A view keeps the text from its own visit. Remove the reference as soon
+  // as the engine confirms departure, even when an asset is reused later.
+  function changed(transition: z.output<typeof step>) {
+    if (!('entered' in transition)) return
+    for (const id of transition.left) resident.delete(id)
+    for (const id of transition.entered) {
+      const { chunk, index } = chunks.get(id)!
+      const locate =
+        'kind' in chunk.source
+          ? external.diagnostics(chunk.source.id)
+          : remapSource(diagnose, diagnose, (path) => ['chunks', index, 'source', ...path])
+      if (locate) resident.set(id, locate)
+    }
+  }
   const world = plan.open(memoryStore(), { seed: args.seed ?? 0, load: external.load })
   const steps: z.output<typeof step>[] = []
   const events: (StreamEvent & { step: number })[] = []
@@ -200,7 +244,9 @@ async function replay(env: Environment, args: z.output<typeof options>) {
       external.reset()
       try {
         checkCancelled(env.signal)
-        steps.push(step.parse(await perform(world, action, env.signal)))
+        const performed = step.parse(await perform(world, action, env.signal))
+        changed(performed)
+        steps.push(performed)
         drain(index)
       } catch (error) {
         drain(index)
@@ -214,13 +260,15 @@ async function replay(env: Environment, args: z.output<typeof options>) {
               : undefined
           locations = [...diagnose(problem), ...(related ?? [])]
         } else {
-          const key =
-            problem.code === 'stream.inactive'
-              ? 'chunk'
-              : problem.code === 'runtime.time'
-                ? 'at'
-                : undefined
-          locations = file.diagnose({ ...problem, path: key ? [index, key] : [index] })
+          const current = 'chunk' in action ? action.chunk : problem.context.chunk
+          const game =
+            typeof current === 'string' &&
+            ['entities', 'systems', 'relations'].includes(String(problem.path[0]))
+              ? resident.get(current)
+              : undefined
+          locations = game
+            ? game(problem)
+            : file.diagnose({ ...problem, path: inputLocation(action, index, problem) })
         }
         throw new ObservedFailure(problem, { ...result(), failedStep: index }, locations)
       }
@@ -234,7 +282,12 @@ async function replay(env: Environment, args: z.output<typeof options>) {
 const streaming: Resource = {
   kind: 'streaming',
   summary: 'Independent game chunks with local clocks and deferred game loading',
-  schemas: { streaming: streamingSchema, 'streaming-assets': assets, 'streaming-actions': actions },
+  schemas: {
+    streaming: streamingSchema,
+    'streaming-assets': assets,
+    'streaming-actions': actions,
+    sweep: sweepSchema,
+  },
   operations: [
     operation({
       ...readFile,
