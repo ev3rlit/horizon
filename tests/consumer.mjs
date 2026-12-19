@@ -95,6 +95,16 @@ try {
     import {z} from 'zod'
     import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
     import {batch,message,cues,type EventBuffer} from 'everlight-engine/composition'
+    import { entityResult, systemResult, gameResult, composeResult, matching, frequency, increment, ok,
+      type Game, type Result } from 'everlight-engine/composition'
+    import {domainResult} from 'everlight-engine/domains'
+    import {networkResult,replicate,serverOnly} from 'everlight-engine/network'
+    const meter = entityResult('Dock',component('ticks',0))
+    const counter = systemResult('Pulse',matching('ticks'),when(frequency(60),increment('ticks',1)))
+    const harbor: Result<Game> = gameResult(composeResult(meter,counter))
+    networkResult(domainResult(harbor),replicate(ref('Dock','ticks'),serverOnly()))
+    // @ts-expect-error A component is only a fragment of an entity.
+    gameResult(ok(component('ticks',0)))
     const amount = field('quantity', integerInput(1,80)), price = field('price', numberInput(0,100))
     const cargo: EventValue = {quantity:2,price:3}
     const shipment = compileGame(game(entity('Shop',when(event('receive', amount, price),emit('receipt',multiply(payload(amount),payload(price)))))))

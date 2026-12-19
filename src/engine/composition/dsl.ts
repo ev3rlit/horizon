@@ -1,4 +1,5 @@
-import { assembleGame, replaceById } from './assembly.js'
+import { assembleGame, conflict, replaceById } from './assembly.js'
+import { withParts, type ResultPart } from './parts.js'
 import { seconds } from '../chrono/units.js'
 import { checkTree } from '../declarations.js'
 import type { CommandInput } from './argument.js'
@@ -6,6 +7,7 @@ import type { ErrorSelector } from '../result.js'
 import type { z } from 'zod'
 import {
   entitySchema,
+  gameSchema,
   probability,
   type Component,
   type Condition,
@@ -237,35 +239,37 @@ export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
   const components = new Map<string, Component>()
   const relations = new Map<string, Relation>()
   const rules: Rule[] = []
-  function add(part: EntityMember) {
+  function add(part: EntityMember, index: number, nested?: (string | number)[]) {
     if (part.kind === 'when') {
       if (part.id && rules.some((rule) => rule.id === part.id))
-        throw Error(id + '#' + part.id + ' · 중복 규칙입니다.')
+        conflict('duplicate', 'rules', part.id, index, id, nested)
       rules.push(part)
     } else {
       const replace = part.kind === 'override'
       const item = replace ? part.item : part
-      if (item.kind === 'when') return replaceById(rules, item)
+      if (item.kind === 'when') return replaceById(rules, item, 'rules', index, id)
       const items = item.kind === 'relation' ? relations : components
       if (replace !== items.has(item.id))
-        throw new Error(
-          id +
-            '.' +
-            item.id +
-            (replace ? ' · 교체할 선언이 없습니다.' : ' · 중복 선언입니다. override를 사용하세요.'),
+        conflict(
+          replace ? 'missing' : 'duplicate',
+          item.kind === 'relation' ? 'relations' : 'components',
+          item.id,
+          index,
+          id,
+          nested,
         )
       if (item.kind === 'relation') relations.set(item.id, item)
       else components.set(item.id, item)
     }
   }
-  for (const part of parts.flat()) {
-    if (part.kind !== 'entity') add(part)
+  for (const [index, part] of parts.flat().entries()) {
+    if (part.kind !== 'entity') add(part, index)
     else {
       checkTree(part)
       const template = entitySchema.parse(part)
-      template.components.forEach(add)
-      template.relations?.forEach(add)
-      template.rules.forEach(add)
+      template.components.forEach((item, i) => add(item, index, ['components', i]))
+      template.relations?.forEach((item, i) => add(item, index, ['relations', i]))
+      template.rules.forEach((item, i) => add(item, index, ['rules', i]))
     }
   }
   return {
@@ -288,3 +292,11 @@ export type GamePart = Entity | System | Game | ReturnType<typeof override<Entit
 export function game(...parts: Part<GamePart>[]): Game {
   return assembleGame(parts.flat())
 }
+export const entityResult = (id: string, ...parts: ResultPart<EntityPart>[]) =>
+  withParts(parts, (items) => entitySchema.parse(entity(id, items)))
+export const systemResult = (id: string, query: string[], ...parts: ResultPart<Rule>[]) =>
+  withParts(parts, (items) => {
+    checkTree(query)
+    return gameSchema.shape.systems.element.parse(system(id, query, items))
+  })
+export const gameResult = (...parts: ResultPart<GamePart>[]) => withParts(parts, assembleGame)

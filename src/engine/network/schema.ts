@@ -1,7 +1,9 @@
 import { z } from 'zod'
+import { withParts, type ResultPart } from '../composition/parts.js'
 import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, id, referenceSchema, eventValueSchema, type Ref } from '../composition/schema.js'
-import { game, type GamePart, type Part } from '../composition/dsl.js'
+import type { GamePart, Part } from '../composition/dsl.js'
+import { gameFragments } from '../composition/assembly.js'
 import { errorCode, resultSchema } from '../result.js'
 import {
   commandInputSchema,
@@ -83,6 +85,8 @@ export type Policy = z.infer<typeof policy>
 export type Authority = z.infer<typeof authority>
 export type NetworkPart =
   Network | GamePart | Field | ReplicationContract | Domain | DomainCommand | Body | Grant
+export const networkResult = (...parts: ResultPart<NetworkPart>[]) =>
+  withParts(parts, (items) => network(items))
 export const serverOnly = (): Authority => ({ kind: 'server' })
 export const clientInput = (peer: string, event: string): Authority => ({ kind: 'client', peer, event })
 export const visibleTo = (...peers: string[]): Policy => ({ kind: 'visible', peers })
@@ -96,20 +100,20 @@ export const replicate = (signal: Ref, authority: Authority, ...policies: Part<P
   policies: policies.flat(),
 })
 export function network(...parts: Part<NetworkPart>[]): Network {
-  const games: GamePart[] = [],
+  const games = gameFragments(),
     contracts: ReplicationContract[] = [],
     bodies: Body[] = [],
     commands: DomainCommand[] = [],
     grants: Grant[] = [],
     fields: Field[] = []
-  for (const p of parts.flat()) {
-    if (!('kind' in p)) games.push(p)
+  for (const [index, p] of parts.flat().entries()) {
+    if (!('kind' in p)) games.add(index, p)
     else if (p.kind === 'network' || p.kind === 'domain') {
       checkTree(p)
       // The headless host evaluates gameplay and contact queries. Routes and
       // graphics bindings belong to the presentation consuming these rules.
       const data = p.kind === 'network' ? networkSchema.parse(p) : domainSchema.parse(p)
-      games.push(data.game)
+      games.add(index, data.game)
       if (data.commands) commands.push(...data.commands)
       if (data.bodies) bodies.push(...data.bodies)
       if (data.kind === 'network') {
@@ -122,12 +126,12 @@ export function network(...parts: Part<NetworkPart>[]): Network {
     else if (p.kind === 'grant') grants.push(p)
     else if (p.kind === 'sphere') bodies.push(p)
     else if (p.kind === 'command' || p.kind === 'sweep') commands.push(p)
-    else games.push(p)
+    else games.add(index, p)
   }
   const doc = {
     kind: 'network',
     version: 1,
-    game: game(games),
+    game: games.build(),
     fields,
     ...(contracts.length && { contracts }),
     ...(bodies.length && { bodies }),

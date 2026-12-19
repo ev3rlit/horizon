@@ -165,7 +165,10 @@ export function compileScenario(
           }),
       )
     } catch (error) {
-      if (error instanceof EngineFault && error.data.code === 'feature.expand') {
+      if (
+        error instanceof EngineFault &&
+        (error.data.code === 'feature.expand' || error.data.code === 'feature.assemble')
+      ) {
         const [group, index, key, ...tail] = error.data.path
         if (group === 'compose' && typeof index === 'number' && paths[index] && key === 'options')
           throw new EngineFault({ ...error.data, path: [...paths[index], ...tail] })

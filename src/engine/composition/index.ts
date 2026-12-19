@@ -1,5 +1,14 @@
 export * from './dsl.js'
-export { batch, cues, message, eventBatchSchema, type EventMessage, type EventBatch } from './batch.js'
+export { composeResult, type ResultPart } from './parts.js'
+export {
+  batch,
+  batchResult,
+  cues,
+  message,
+  eventBatchSchema,
+  type EventMessage,
+  type EventBatch,
+} from './batch.js'
 export {
   deliveryReportSchema,
   type EventBuffer,

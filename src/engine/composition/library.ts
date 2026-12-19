@@ -12,15 +12,33 @@ export type TraceSource = (group: 'entities' | 'systems', index: number, origin:
 
 /** An optional observer keeps source locations in the authoring process only. */
 export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {
-  if (!trace) return assembleGame(features.expand(document))
   const calls: number[] = []
   const parts = features.expand(document, (call, part) => {
     calls[part] = call
   })
-  return assembleGame(parts, (group, index, part) => {
-    const call = calls[part]
-    if (call !== undefined) trace(group, index, ['compose', call, 'options'])
-  })
+  try {
+    return assembleGame(
+      parts,
+      trace &&
+        ((group, index, part) => {
+          const call = calls[part]
+          if (call !== undefined) trace(group, index, ['compose', call, 'options'])
+        }),
+    )
+  } catch (error) {
+    if (!(error instanceof EngineFault)) throw error
+    const [root, index] = error.data.path
+    if (root !== 'parts' || typeof index !== 'number' || calls[index] === undefined) throw error
+    throw new EngineFault(
+      issue('feature.assemble', {
+        kind: error.data.kind,
+        phase: 'compile',
+        path: ['compose', calls[index], 'options'],
+        context: { part: index },
+        cause: error.data,
+      }),
+    )
+  }
 }
 
 type Feature = { readonly declaration: z.ZodType }

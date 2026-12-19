@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 부품 조립에서 호스트까지 실패를 데이터로 전달하기
+
+- `aa76cee` 이후 `src/engine/composition/{parts,assembly,dsl,index,batch,world}.ts`와 `domains`, `network`의 선언 조립에 `composeResult`, `entityResult`, `systemResult`, `gameResult`, `batchResult`, `worldResult`, `domainResult`, `networkResult`를 추가했다. `declarations.ts`에서 데이터 검사에 성공한 부품 순서대로 결과를 풀어 첫 번째 실패를 전달한다. 이후 접근자나 잘못된 선언이 앞선 오류를 가리지 않으며, 성공한 선언에는 결과 포장이 남지 않는다. 이미 인수 평가에서 던지는 호출은 `attempt` 경계가 필요하다.
+- `composition/library.ts`, `scenario.ts`, `diagnostics.ts`가 잘못된 교체의 원인과 원래 조회 행을 함께 보존한다. `tests/composition-{assembly,locations}.test.ts`로 첫 실패, 잘못된 결과 형식, 조립 순서, 도메인과 네트워크에 섞인 부품 순번, JSON·YAML 행을 대조했다. `docs/algebra.ko.md`와 설치 소비자 타입 검사에 실사용 예제를 추가했다. `tests/consumer.mjs`의 별도 두 월드 검사는 커밋에서 분리했다.
+- `npm run check`, `build:core`, `test:composition` 394건, `test:language` 33건, `worlds:check`, `schema` 전후 전체 파일 해시 일치, `test:network` 42건, `npm test` 800건, `test:consumer` 통과. 커밋 대상만 추출해 코어 빌드·타입·월드 검사와 조립 및 위치 18건도 통과했다. `artifacts/engine/assembly-{short-red,parts-red,map,wide,isolated,schema,network,full,consumer}.log` 참조.
+- 다음은 `step-before.log`의 재생 관측 오차다. 60Hz 타이머와 `step: 1/60`을 합치면 반올림한 간격과 타이머의 절대 시각이 어긋나 1초간 119프레임이 생긴다. 숫자 간격을 보존하면서 `step: frequency(60)`에서 0초 포함 61프레임으로 맞추고 작업자 응답도 같은 기준으로 검사한다.
+
 ## 2026-12-20 KST · 정해진 구간에서 정확한 횟수로 실행하기
 
 - `a9db9f7` 이후 `src/engine/composition/{frequency,dsl,schema,plan,schedule,simulation,snapshot}.ts`와 `plugins/access.ts`에 `when(frequency(60), ...)`, `frequency(60000, duration('1001s'))`를 추가했다. `every`는 기존의 정수 간격을 유지한다. 컴파일 시 구간과 횟수를 검사하고 실행 중 정수 나머지를 누적한다. 처음 활성화된 시각, 다음 예약 시각으로 복원 시 위상을 다시 계산한다. 정수 마이크로초로 표현할 수 없는 구간·실행 한도 초과·손상된 저장의 위치까지 검사한다. 횟수에 소수를 썼을 때 `trigger`로 뭉쳐지던 오류는 `trigger.count`를 가리킨다.

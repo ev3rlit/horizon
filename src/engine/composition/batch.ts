@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import type { Part } from './dsl.js'
+import { withParts, type ResultPart } from './parts.js'
 import { inputSchema, timeUnit, type EventValue, type GameInput, type Seconds } from './schema.js'
 
 export const maxBatch = 4096
@@ -42,6 +43,9 @@ export function cues(at: Seconds, ...parts: BatchPart[]): GameInput[] {
   timeUnit.parse(at)
   return batch(...parts).items.map((input) => ({ ...input, at }))
 }
+
+export const batchResult = (...parts: ResultPart<EventMessage | EventBatch>[]) =>
+  withParts(parts, (items) => batch(items))
 
 export function readBatch(source: unknown) {
   if (verified.has(source as EventBatch)) return source as EventBatch

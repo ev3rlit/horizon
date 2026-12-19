@@ -122,6 +122,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       if (cause) {
         const local =
           code === 'feature.expand' ||
+          code === 'feature.assemble' ||
           (code === 'stream.unhandled' &&
             path[0] === 'chunks' &&
             path[2] === 'source' &&

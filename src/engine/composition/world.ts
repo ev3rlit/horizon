@@ -1,7 +1,9 @@
 import type { z } from 'zod'
+import { conflict, gameFragments } from './assembly.js'
+import { withParts, type ResultPart } from './parts.js'
 import { defineWorld, type World, type worldSchema } from '../world.js'
 import { fps } from '../shot.js'
-import { game, type Part, type GamePart } from './dsl.js'
+import type { Part, GamePart } from './dsl.js'
 import type { Binding, Score } from './frame.js'
 import type { Seconds, GameInput } from './schema.js'
 
@@ -82,37 +84,34 @@ export const bookmarks = (...views: Part<Bookmark>[]) => section('bookmarks')(vi
 /** Lower a typed composition into the same strict, editable document as a v1 JSON world. */
 export function world(name: string, ...parts: Part<WorldPart>[]): World {
   const sections = new Map<string, unknown>()
-  const nodes: GamePart[] = []
+  const nodes = gameFragments()
   const bindings: Binding[] = []
   let inputs: GameInput[] | undefined
-  function put(id: string, value: unknown, replace = false) {
-    if (replace !== sections.has(id))
-      throw new Error(
-        id + (replace ? ' · 교체할 선언이 없습니다.' : ' · 중복 선언입니다. override를 사용하세요.'),
-      )
+  function put(id: string, value: unknown, index: number, replace = false) {
+    if (replace !== sections.has(id)) conflict(replace ? 'missing' : 'duplicate', 'sections', id, index)
     sections.set(id, value)
   }
-  for (const part of parts.flat()) {
+  for (const [index, part] of parts.flat().entries()) {
     if ('version' in part && 'terrain' in part) {
       // Reopen the same concrete sections and game nodes. Only the name
       // is supplied by the enclosing work. Explicit refs retain their IDs.
       const template = defineWorld(part)
       for (const [id, value] of Object.entries(template))
-        if (id !== 'version' && id !== 'name' && id !== 'simulation') put(id, value)
+        if (id !== 'version' && id !== 'name' && id !== 'simulation') put(id, value, index)
       if (template.simulation) {
         const { game, bindings: outputs, inputs: replay, ...options } = template.simulation
-        put('simulation', options)
-        nodes.push(game)
+        put('simulation', options, index)
+        nodes.add(index, game)
         bindings.push(...outputs)
         if (replay) (inputs ??= []).push(...replay)
       }
-    } else if ('version' in part) nodes.push(part)
+    } else if ('version' in part) nodes.add(index, part)
     else if (!('kind' in part)) (inputs ??= []).push(part)
     else if (part.kind === 'bind') bindings.push(part)
-    else if (part.kind === 'entity' || part.kind === 'system') nodes.push(part)
-    else if (part.kind === 'section') put(part.id, part.value)
-    else if (part.item.kind === 'section') put(part.item.id, part.item.value, true)
-    else nodes.push({ kind: 'override', item: part.item })
+    else if (part.kind === 'entity' || part.kind === 'system') nodes.add(index, part)
+    else if (part.kind === 'section') put(part.id, part.value, index)
+    else if (part.item.kind === 'section') put(part.item.id, part.item.value, index, true)
+    else nodes.add(index, { kind: 'override', item: part.item })
   }
   const options = sections.get('simulation') as Playback['value'] | undefined
   sections.delete('simulation')
@@ -121,7 +120,9 @@ export function world(name: string, ...parts: Part<WorldPart>[]): World {
     name,
     ...Object.fromEntries(sections),
     ...(nodes.length || bindings.length || inputs || options
-      ? { simulation: { ...options, game: game(nodes), bindings, ...(inputs && { inputs }) } }
+      ? { simulation: { ...options, game: nodes.build(), bindings, ...(inputs && { inputs }) } }
       : {}),
   })
 }
+export const worldResult = (name: string, ...parts: ResultPart<WorldPart>[]) =>
+  withParts(parts, (items) => world(name, items))

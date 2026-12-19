@@ -49,6 +49,9 @@ export function walkData(
     // A numeric schema can collect all non-finite fields in one report.
     numbers?: 'schema'
     visitor?: Visitor
+    // Invoked only after this property and all of its children passed the
+    // data checks. A consumer can stop before inspecting the next sibling.
+    checked?: (value: unknown, path: readonly (string | number)[]) => void
   } = {},
 ) {
   const path = options.prefix?.slice() ?? []
@@ -102,6 +105,7 @@ export function walkData(
         remaining = nodes
         maxDepth = depth
       } else visit(property.value)
+      options.checked?.(property.value, path)
       path.pop()
     }
     if (array && count !== value.length) invalid('declaration.value', [...path, count])

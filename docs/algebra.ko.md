@@ -45,6 +45,40 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 
 `kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
 
+### 조립하는 동안 생기는 오류
+
+`entityResult`와 `systemResult`는 선언을 조립하고 각 스키마로 검사합니다. 성공과 실패를 담은 결과를 그대로 `gameResult`에 넘기세요. 게임 안의 참조 관계와 실행 순서는 조립 후 `flatMap(compileGameResult)`에서 검사합니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  entityResult, systemResult, gameResult, composeResult, component, when,
+  matching, frequency, increment, ref, pipe, flatMap, compileGameResult,
+} from 'everlight-engine/composition'
+
+const meter = entityResult('Dock', component('ticks', 0))
+const pulse = systemResult('Pulse', matching('ticks'),
+  when(frequency(60), increment('ticks', 1)))
+const harbor = gameResult(composeResult(meter, pulse))
+const compiled = pipe(harbor, flatMap(compileGameResult))
+assert.ok(compiled.ok)
+const run = compiled.value.create()
+run.advanceTo(1)
+assert.equal(run.read(ref('Dock', 'ticks')), 60)
+run.dispose()
+
+const duplicate = entityResult('Dock', meter, component('ticks', 1))
+const rejected = gameResult(duplicate, pulse)
+assert.equal(rejected.error.code, 'composition.duplicate')
+assert.deepEqual(rejected.error.path, ['parts', 1, 'id'])
+```
+
+`composeResult`는 부품과 결과, 한 단계의 배열을 입력 순서대로 묶습니다. `batchResult`, `worldResult`, 도메인의 `domainResult`와 네트워크의 `networkResult`도 같은 규칙을 따릅니다. 실패한 부품을 만나면 뒤의 부품을 검사하기 전에 그 오류를 전달합니다. 성공한 부품의 값만 최종 선언에 들어갑니다. `options` 안의 `ok` 같은 게임 데이터는 해석하지 않습니다.
+
+조립 중 중복, 교체 대상 누락, 대상이 여럿인 경우는 각각 `composition.duplicate`, `composition.missing`, `composition.ambiguous`입니다. `parts` 다음 숫자는 배열을 펼친 뒤 0부터 센 순번입니다. 스키마 오류는 조립된 선언의 필드를 가리킵니다. 시나리오가 표에서 만든 부품을 교체하다 실패하면 `compose`의 조회 행과 함께 `cause`에 조립 오류가 남습니다.
+
+함수의 인수는 호출 전에 평가됩니다. 예외를 던지는 기존 생성자나 외부 코드를 함께 쓸 때는 `attempt(() => buildPart(), 'validation')`으로 감싼 결과를 넘기세요.
+
 ### 원인을 연결할 때의 한도
 
 `causedBy(outer, cause)`는 첫 오류의 기존 원인 뒤에 두 번째 원인 체인을 붙입니다. JSON에서 읽은 입력도 검사한 뒤 분리된 데이터를 돌려주므로 호출자가 보유한 객체는 편집할 수 있습니다. 순환 참조나 잘못된 오류는 `engine.invalidCause`의 `context.side`로 어느 쪽에서 왔는지 알려 줍니다. 연결 후 56개를 넘으면 `engine.causeDepth`에 실제 개수를, 전체 데이터 한도를 넘으면 `engine.causeLimit`에 두 코드만 남깁니다. 모두 `invariant`로 분류합니다.

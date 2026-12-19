@@ -280,3 +280,42 @@ test('References in world simulation steps, game documents and snapshots retain 
     assert.equal(JSON.parse(span(text, found)).code, 'bridge.up')
   }
 })
+
+test('A missing override in an expanded row identifies the original query, its row and the generated fragment without rerunning the feature', () => {
+  for (const format of ['yaml', 'json'] as const) {
+    const calls: string[] = []
+    const features = library({
+      load: defineFeature(z.object({ id: z.string() }), ({ id }) => {
+        calls.push(id)
+        return id === 'Porter' ? [entity('Spare'), override(entity('Ghost'))] : [entity(id)]
+      }),
+    })
+    const route = scenario(
+      { clock: clock(instant('2026-12-19T00:00:00Z')), schemaVersion: 1 },
+      features.from('load', rows('travellers')),
+    )
+    const text = format === 'json' ? JSON.stringify(route) : stringify(route)
+    const source = declarationSource(text, format)
+    const failure = error(
+      compileScenarioResult(route, { features, data: openCatalogs(catalog), traceSource: source.trace }),
+    )
+    assert.equal(failure.code, 'feature.assemble')
+    assert.deepEqual(failure.path, ['compose', 0, 'from', 1])
+    assert.equal(failure.cause?.code, 'composition.missing')
+    assert.deepEqual(failure.cause?.path, ['parts', 2, 'item', 'id'])
+    const diagnostics = source.diagnose(failure)
+    assert.deepEqual(
+      diagnostics.map((d) => d.source),
+      [
+        ['compose', 0, 'from'],
+        ['compose', 0, 'from'],
+      ],
+    )
+    assert.ok(diagnostics.every((d) => span(text, d).includes('travellers')))
+    assert.equal(calls.filter((x) => x === 'Porter').length, 1)
+    assert.deepEqual(
+      error(compileScenarioResult(route, { features, data: openCatalogs(catalog) })),
+      failure,
+    )
+  }
+})

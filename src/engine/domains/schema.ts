@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { withParts, type ResultPart } from '../composition/parts.js'
 import { commandInputSchema, type CommandInput } from './parameters.js'
 export { commandInputSchema, type CommandInput, recordInput, acceptsArgument } from './parameters.js'
 export { integerInput, numberInput } from '../composition/argument.js'
@@ -13,7 +14,8 @@ import {
   type EventValue,
 } from '../composition/schema.js'
 import { bindingSchema, type Binding } from '../composition/frame.js'
-import { game, type GamePart, type Part } from '../composition/dsl.js'
+import type { GamePart, Part } from '../composition/dsl.js'
+import { gameFragments } from '../composition/assembly.js'
 const measure = z.number().min(-1e12).max(1e12)
 const coordinate = z.union([measure, referenceSchema])
 const position = z.tuple([coordinate, coordinate, coordinate])
@@ -74,6 +76,8 @@ export type Command = Domain['commands'][number]
 export type Sweep = z.infer<typeof sweepSchema>
 export type Route = Domain['routes'][number]
 export type DomainPart = Domain | GamePart | Binding | Body | Command | Route
+export const domainResult = (...parts: ResultPart<DomainPart>[]) =>
+  withParts(parts, (items) => domain(items))
 export const sphere = (entity: string, center: Position, radius: number, layer = 'default'): Body => ({
   kind: 'sphere',
   entity,
@@ -137,19 +141,19 @@ export const flash = (output: string, options: { color: string; duration: Second
 /** Compose the same serializable fragments at any nesting depth. Linking
  * happens after assembly so a body may refer to a sibling's coordinates. */
 export function domain(...parts: Part<DomainPart>[]): Domain {
-  const games: GamePart[] = [],
+  const games = gameFragments(),
     bindings: Binding[] = [],
     bodies: Body[] = [],
     commands: Command[] = [],
     routes: Route[] = []
-  for (const p of parts.flat()) {
-    if (!('kind' in p)) games.push(p)
+  for (const [index, p] of parts.flat().entries()) {
+    if (!('kind' in p)) games.add(index, p)
     else
       switch (p.kind) {
         case 'domain': {
           checkTree(p)
           const data = domainSchema.parse(p)
-          games.push(data.game)
+          games.add(index, data.game)
           bindings.push(...data.bindings)
           bodies.push(...data.bodies)
           commands.push(...data.commands)
@@ -171,10 +175,10 @@ export function domain(...parts: Part<DomainPart>[]): Domain {
           routes.push(p)
           break
         default:
-          games.push(p)
+          games.add(index, p)
       }
   }
-  const data = { kind: 'domain', version: 1, game: game(games), bindings, bodies, commands, routes }
+  const data = { kind: 'domain', version: 1, game: games.build(), bindings, bodies, commands, routes }
   checkTree(data)
   return domainSchema.parse(data)
 }
