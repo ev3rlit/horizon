@@ -4,12 +4,13 @@ import {
   languageTools,
   pluginLockSchema,
   reviewer,
+  type Definition,
   type ReviewFailure,
   type StreamSummary,
   type Suggestion,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { readOperandText, readDeclarationText } from './input.js'
+import { readOperandText, readDeclarationText, documentSource, source } from './input.js'
 import { installed } from './packages.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, scenarioSources, type Playback } from './program.js'
@@ -18,6 +19,11 @@ import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
 import { saveInfo } from './saves.js'
 
+const definition = z.strictObject({
+  path: locationSchema.shape.path,
+  start: z.int().nonnegative(),
+  end: z.int().nonnegative(),
+}) satisfies z.ZodType<Definition>
 const suggestion = z.strictObject({
   label: z.string(),
   kind: z.enum(['property', 'feature', 'value']),
@@ -105,6 +111,26 @@ export const sourceReview: Resource = {
         const tools = await language(env, args)
         checkCancelled(env.signal)
         return unwrap(tools.complete(input, args.offset ?? input.text.length))
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'resolve',
+      summary: 'Find declarations referenced at a UTF-16 offset in this source',
+      args: z.strictObject({
+        ...source,
+        passThrough,
+        offset: z.int().describe('Zero-based UTF-16 offset of a reference'),
+      }),
+      result: z.array(definition),
+      async run({ env }, args) {
+        const input = await readDeclarationText(env, args)
+        const found = languageTools().definitions(input, args.offset)
+        // Only parse again on failure to attach the original syntax range.
+        // Completion may repair partial tokens, but resolution never does.
+        if (!found.ok && found.error.code !== 'language.offset')
+          documentSource(input.text, input.name, input.format)
+        return unwrap(found)
       },
     }),
     operation({

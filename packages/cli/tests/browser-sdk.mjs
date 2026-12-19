@@ -370,7 +370,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, remaining), savedLoad)
   files.push([remaining, savedLoad])
   const shopPath = builtins + 'shop.domain.yaml'
-  files.push([shopPath, await get(join(dir, shopPath))])
+  const sourceText = await get(join(dir, shopPath))
+  files.push([shopPath, sourceText])
   const shopNetwork = 'orders.network.json'
   const clientActions = 'orders.actions.json'
   const publicOrder = { quantity: 3, freight: 2.5 }
@@ -431,6 +432,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'resume',
       resource: { kind: 'batch' },
       arguments: { file: remaining },
+    },
+    {
+      ...request,
+      requestId: 'shop-definition',
+      verb: 'resolve',
+      resource: { kind: 'source' },
+      arguments: { file: shopPath, offset: sourceText.lastIndexOf('quantity') + 2 },
     },
     {
       ...request,
@@ -644,6 +652,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(adjusted.state.values['West.stock'], 3)
     assert.equal(adjusted.state.values['West.loaded'], -1.5)
     assert.equal(adjusted.state.waiting, 1)
+    const [definition] = byId.get('shop-definition').value
+    assert.deepEqual(definition.path, ['game', 'entities', 0, 'rules', 0, 'trigger', 'fields', 0, 'id'])
+    assert.equal(sourceText.slice(definition.start, definition.end), 'quantity')
     const grant = byId.get('shop-grant').value
     assert.deepEqual(grant.required, ['quantity', 'freight'])
     assert.equal(grant.properties.quantity.maximum, 4)

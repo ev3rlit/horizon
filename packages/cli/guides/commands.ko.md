@@ -121,6 +121,22 @@ everlight diagnose source -f examples/expedition.autosave.yaml --json
 
 `diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위에서 열거한 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
 
+### 입력을 선언한 위치 찾기
+
+`resolve source`는 선택한 필드나 이벤트를 정의한 같은 문서의 위치를 찾는다. `--offset`은 필수다. 예제는 `buy`가 허용하는 마지막 `quantity` 참조에서 원래 이벤트의 수량 선언으로 이동한다.
+
+```sh
+document=examples/shop.domain.yaml
+cursor=$(node -p "require('node:fs').readFileSync('$document','utf8').lastIndexOf('quantity')+2")
+everlight resolve source -f "$document" --offset "$cursor" --pass-through > definitions.json
+node -e "const a=require('node:assert/strict'), text=require('node:fs').readFileSync('$document','utf8')
+  const [d]=require('./definitions.json')
+  a.equal(text.slice(d.start,d.end),'quantity')
+  a.deepEqual(d.path,['game','entities',0,'rules',0,'trigger','fields',0,'id'])"
+```
+
+결과 배열의 `path`는 선언 경로다. `start`와 `end`는 `complete source`와 같은 UTF-16 단위다. 한 입력에 여러 수신 규칙이 있으면 여러 위치가 반환된다. 주석·숫자와 다른 문서를 읽어야 하는 참조에는 빈 배열을 받는다. 구문이 끊긴 입력은 오류다. 커서 주변의 임시 보정은 자동 완성에서만 수행한다.
+
 ## 게임 검증부터 재생까지
 
 ```sh

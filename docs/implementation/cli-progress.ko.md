@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H57 · 문서 안의 참조에서 원래 선언 위치로 이동
+
+- `packages/cli/src/{core,review}.ts`, `tests/{source-definitions.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `resolve source --offset N`은 공개 `languageTools().definitions`로 같은 문서의 정의 경로와 UTF-16 범위를 찾는다. 파일·표준 입력·선언 전달과 빈 결과를 지원한다.
+- 구현 전 4건 실패 뒤 `node --import tsx --test packages/cli/tests/source-definitions.test.ts` 4건, A의 전용 타입 검사와 전체 305건, `npm --prefix packages/cli run test:browser`에서 설치본 예제 58개와 Chrome Worker 응답 41개 통과. 실제 stdio 언어 서버의 범위와 비교했다. BOM·이모지·CRLF·JSON 이스케이프·복수 수신자·완성 후 이동·잘린 문서와 잘못된 오프셋 포함.
+- `artifacts/cli/phase-h57{,-before,-focus}.log`, `phase-h57-browser.json`. 공개 API는 같은 문서에서 발견되는 선언만 반환한다. 다른 파일과 생성 결과의 원본 추적은 미지원이다. 다음은 `validate command`와 `--request`에 선택형 오류 위치를 연결해 문서와 실행 대상의 진단이 섞이지 않는지 확인한다.
+
 ## 2026-12-20 KST · H56 · 피어별 명령 탐색과 입력 스키마
 
 - `packages/cli/src/{action-discovery,event-fields,registry,completion,sessions,network,rooms}.ts`, `tests/{action-discovery.test.ts,browser-sdk.mjs}`, 명령 가이드. `get actions`와 `describe action`은 명시한 네트워크·방의 피어 또는 전달받은 스냅샷을 읽는다. `host.join`, `projectRoom`, `replica.accept`의 결과만 공개한다. `--emit schema`는 숫자·레코드 입력 범위를 JSON Schema로 보이고 고정 명령의 명시적인 값은 허용하지 않는다. `inspect network|room --pass-through`와 셸 자동 완성도 지원한다.
