@@ -151,6 +151,8 @@ try {
   const request = cli(['inspect', 'ent', 'Scout', ...params, '--request-id', 'saved', '--emit-command'])
   assert.deepEqual(request.resource, { kind: 'entity', id: 'Scout' })
   const saved = JSON.stringify(request)
+  const nonData = { ...request, arguments: { ...request.arguments, ['__proto__']: { ignored: 1 } } }
+  assert.equal(cli(['--request', '-'], 1, JSON.stringify(nonData)).error.code, 'command.data')
   assert.deepEqual(cli(['validate', 'command', '--stdin'], 0, saved).value.command, request)
   assert.deepEqual(
     cli(['--request', '-', '--read-only'], 0, saved),

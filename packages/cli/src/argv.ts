@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { structuredArgument } from './input.js'
-import { commandSchema, reject, type Command } from './protocol.js'
+import { reject, type Command } from './protocol.js'
+import { parseCommand } from './wire.js'
 import { jsonSchema, type Operation, type Registry } from './registry.js'
 
 import { fields, flagName, options, flags } from './options.js'
@@ -171,7 +172,7 @@ export function parseArgv(
     reject('format.unsupported', ['format'], '이 명령은 이벤트 스트림을 지원하지 않습니다.')
   if (g.context && g.project)
     reject('option.duplicate', ['context', 'project'], '프로젝트를 한 번만 지정하세요.')
-  const command = commandSchema.parse({
+  const command = parseCommand({
     protocolVersion: '1',
     requestId: g.requestId ?? requestId,
     verb,

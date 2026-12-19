@@ -31,6 +31,12 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 프로젝트를 선택할 때는 `parseArgv`의 네 번째 인자와 `env.project`에 같은 문자열을 넣는다. 입력을 선언으로 이미 받았다면 `execute(raw, env, registry)`에 바로 전달한다. `runCli(argv, registry, requestId, environment, writeLine?)`는 터미널용 변환과 표현까지 수행하고 `code`, `stdout`, `stderr`를 반환한다. `writeLine`은 NDJSON 전송 한 건을 마쳤을 때 완료되는 함수다.
 
+### 요청의 데이터 형식
+
+`execute`에는 JSON으로 표현할 수 있는 일반 객체를 준다. 값이 없는 선택 속성은 생략한다. 열거할 수 있는 자체 속성, 일반 배열, 문자열, 유한한 수, 불리언과 `null`을 사용한다. 접근자·상속된 요청·빈 칸이 있는 배열·순환 참조·`__proto__` 키는 `command.data`로 거부한다. 같은 값을 여러 곳에서 참조하는 것은 허용한다.
+
+CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 확인한다. 루트의 깊이는 0이고 한도는 깊이 64와 250,000개 노드다. 한도를 넘으면 `command.limit`으로 실패한다. 문서 파일에는 별도의 호스트 제한을 적용한다. JavaScript 객체를 격리하지 않으므로 신뢰할 수 없는 송신자에게서 받은 메시지는 JSON 같은 데이터 형식으로 해석한 뒤 전달한다.
+
 ## Web Worker에서 호출하기
 
 [Worker 예제](../examples/worker.mjs)를 소비 프로젝트의 브라우저 번들러가 처리하는 모듈로 추가한다. Worker에 보낼 메시지는 `{command, files}`다. `command`는 `--emit-command`로 내보낸 요청이다. `files`에는 `[[이름, UTF-8로 해석한 문자열], …]`을 전달한다. 예를 들어 Scout를 검사할 때는 명령의 `file`과 `replay`에 대응하는 두 항목을 전달한다.

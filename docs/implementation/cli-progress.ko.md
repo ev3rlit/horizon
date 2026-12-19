@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H19 · SDK와 파일 요청의 JSON 데이터 검사
+
+- `packages/cli/src/{wire,service,argv}.ts`, SDK 가이드와 `tests/{command-data.test.ts,consumer.mjs}`. 재귀 스키마 적용 전 명령의 데이터 속성과 크기를 확인한다. 일반 선언과 같은 깊이 64, 노드 250,000개를 적용한다. ID 복구도 자체 데이터 속성을 확인하며 실패 시 처리되지 않은 예외를 내보내지 않는다.
+- 4건의 최초 실패를 확인했다. 중첩 접근자를 실행하지 않으며 상속된 요청, 비어 있는 배열 원소, 순환 참조, 비유한 수, `__proto__`를 거부한다. 일반 객체와 프로토타입 없는 객체, 동결된 입력과 재사용된 값은 허용한다. A의 타입 검사와 전체 151건, `npm --prefix packages/cli run test:consumer` 통과. `artifacts/cli/{phase-h19-before.log,phase-h19-focus.log,phase-h19.log,consumer.json}`.
+- 신뢰하지 않는 JavaScript 객체를 격리하는 기능은 제공하지 않는다. 다음은 저장된 명령의 출력 경로다. `validate game --pass-through`를 저장하면 현재 응답 봉투가 다시 씌워지고, 저장된 `watch events`에 NDJSON을 지정하면 `format.unsupported`가 난다. 직접 실행과 응답 형식, 종료 상태, 스트림이 같아야 한다.
+
 ## 2026-12-20 KST · H18 · 편집 중 JSON·YAML의 진단과 완성 후보
 
 - `packages/cli/{build.mjs,src/{core,input,review}.ts,tests/{language.test.ts,browser-sdk.mjs,consumer.mjs}}`, README와 명령 가이드. 코어 `16adead`의 `languageTools`로 `complete source`와 `diagnose source`를 연결했다. 완성 후보와 교체 구간만 반환하고 쓰거나 실행하지 않는다. `validate source --pass-through`는 한 번 읽고 검증한 코어 문서를 그대로 전달한다. 명령 단어용 `complete --`는 따로 유지한다.

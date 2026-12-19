@@ -1,6 +1,5 @@
 import {
   bindEnvironment,
-  commandSchema,
   failure,
   identifier,
   parse,
@@ -9,6 +8,7 @@ import {
   type Environment,
   type Response,
 } from './protocol.js'
+import { parseCommand, requestIdOf } from './wire.js'
 import type { Operation, Registry } from './registry.js'
 
 /** A handler receives the host's granted capabilities. A read or preview can
@@ -44,7 +44,7 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
 
 async function resolve(raw: unknown, env: Environment, registry: Registry) {
   checkCancelled(env.signal)
-  const command = commandSchema.parse(raw)
+  const command = parseCommand(raw)
   const { context, resource: target } = command
   const { resource, op } = registry.resolve(command.verb, target.kind)
   target.kind = resource.kind
@@ -81,15 +81,14 @@ export async function preflight(raw: unknown, env: Environment, registry: Regist
 }
 
 export async function execute(raw: unknown, env: Environment, registry: Registry): Promise<Response> {
-  const id = identifier.safeParse(
-    raw && typeof raw === 'object' && 'requestId' in raw ? raw.requestId : null,
-  )
+  let id: string | null = null
   try {
+    id = requestIdOf(raw)
     const { command, op } = await resolve(raw, env, registry)
     const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true)
     const value = await op.invoke({ command, env: scoped, registry })
     return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
   } catch (error) {
-    return failure(error, id.success ? id.data : null)
+    return failure(error, id)
   }
 }
