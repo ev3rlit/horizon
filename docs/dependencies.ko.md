@@ -72,6 +72,7 @@
 | [@types/node](https://www.npmjs.com/package/@types/node/v/24.19.5) | 24.19.5 | 개발·빌드 | MIT |
 | [@types/node](https://www.npmjs.com/package/@types/node/v/26.6.12) | 26.6.12 | 개발·빌드 | MIT |
 | [@types/react-dom](https://www.npmjs.com/package/@types/react-dom/v/19.3.0) | 19.3.0 | 개발·빌드 | MIT |
+| [@types/react-reconciler](https://www.npmjs.com/package/@types/react-reconciler/v/0.34.1) | 0.34.1 | 개발·빌드 | MIT |
 | [@types/react](https://www.npmjs.com/package/@types/react/v/19.3.3) | 19.3.3 | 개발·빌드 | MIT |
 | [@types/stats.js](https://www.npmjs.com/package/@types/stats.js/v/0.17.4) | 0.17.4 | 간접 개발 | MIT |
 | [@types/three](https://www.npmjs.com/package/@types/three/v/0.187.0) | 0.187.0 | 개발·빌드 | MIT |
@@ -141,6 +142,7 @@
 | [prettier](https://www.npmjs.com/package/prettier/v/3.10.2) | 3.10.2 | 개발·빌드 | MIT |
 | [progress](https://www.npmjs.com/package/progress/v/2.0.3) | 2.0.3 | 간접 개발 | MIT |
 | [react-dom](https://www.npmjs.com/package/react-dom/v/19.3.1) | 19.3.1 | 런타임 | MIT |
+| [react-reconciler](https://www.npmjs.com/package/react-reconciler/v/0.34.0) | 0.34.0 | 런타임 | MIT |
 | [react](https://www.npmjs.com/package/react/v/19.3.1) | 19.3.1 | 런타임 | MIT |
 | [rolldown](https://www.npmjs.com/package/rolldown/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
 | [scheduler](https://www.npmjs.com/package/scheduler/v/0.28.0) | 0.28.0 | 간접 | MIT |
@@ -155,4 +157,5 @@
 | [undici-types](https://www.npmjs.com/package/undici-types/v/8.9.0) | 8.9.0 | 간접 개발 | MIT |
 | [undici](https://www.npmjs.com/package/undici/v/7.30.5) | 7.30.5 | 간접 개발 | MIT |
 | [vite](https://www.npmjs.com/package/vite/v/8.4.2) | 8.4.2 | 개발·빌드 | MIT |
+| [ws](https://www.npmjs.com/package/ws/v/8.23.4) | 8.23.4 | 개발·빌드 | MIT |
 | [zod](https://www.npmjs.com/package/zod/v/4.6.7) | 4.6.7 | 런타임 | MIT |

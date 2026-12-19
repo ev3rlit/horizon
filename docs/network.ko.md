@@ -56,3 +56,22 @@ host.dispose()
 `remote(client, transport)`의 전송 함수는 메시지와 `AbortSignal`을 받아 `Result<Reply>`를 비동기로 반환한다. 위 예제는 같은 프로세스에서 메시지를 주고받는다. 실제 HTTP는 `httpTransport(url, headers)`를 사용한다. 서버의 HTTP 처리기가 접속 주체를 확인한 뒤 `networkResponse(host, peer, request)`를 호출한다. 인증은 호스트의 책임이다. 요청 본문의 이름을 접속 주체로 사용하지 않는다. `remote`는 기본적으로 5초 내에 네트워크 연결 실패에 한해 같은 명령과 조회를 최대 3회 시도한다. 세션 생성과 종료는 자동 재시도하지 않는다.
 
 `npm run test:network`에서 `composition-network.test.ts`는 시뮬레이션한 유실·재정렬·중복과 권한을 검증한다. `network-http.test.ts`는 실제 루프백 서버를 열어 두 클라이언트의 지연, 응답 연결 종료, 재전송과 재접속을 확인한다. 테스트 전용 헤더는 연결 신원 대역이다. 공개망 접속과 실제 계정 인증은 검사하지 않는다. `everlight-inspect network.json --peer=Ada --at=1s`는 연결 없이 해당 상대가 받는 상태만 출력한다. `--schema=network`는 선언, `--schema=protocol`은 요청과 응답을 설명한다.
+
+## WebSocket과 WebRTC 데이터 채널
+
+`channelTransport(channel)`과 `serveChannel(host, peer, channel)`은 이미 열린 연결을 받는다. [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)과 [RTCDataChannel](https://developer.mozilla.org/en-US/docs/Web/API/RTCDataChannel)의 메시지 이벤트, 전송 대기량과 연결 상태를 이용한다. WebRTC는 [데이터 채널 협상](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/createDataChannel)을 마친 양 끝을 사용한다. 연결 생성과 인증, 소켓 닫기는 호스트가 맡는다.
+
+```ts
+const receiver = serveChannel(host, 'Ada', serverChannel)
+const sender = channelTransport(clientChannel, {timeout: seconds(1)})
+const session = remote(replica('Ada'), sender.transport)
+try {
+  const joined = await session.join()
+  if (joined.ok) await session.sync()
+} finally {
+  sender.dispose()
+  receiver.dispose()
+}
+```
+
+각 요청의 응답을 같은 번호로 모은다. 전송 단위는 최대 8192문자, 응답 하나는 최대 512조각이다. 순서가 바뀌거나 같은 조각이 여러 번 도착해도 모두 받아야 적용한다. 제한 시간 초과와 취소는 해당 요청의 조각과 대기를 해제한다. 같은 연결에서 대기 중인 요청은 64개까지다. `npm run test:network:browser`는 실제 Chrome에서 [ws](https://github.com/websockets/ws) 로컬 테스트 서버와 브라우저 안의 WebRTC 피어 두 개에 같은 검사를 수행한다. 외부 신호 서버나 장거리 회선은 사용하지 않는다.

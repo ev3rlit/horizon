@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 7 · 메시지 채널과 연결 해제
+
+`0661250` 이후 `src/engine/network/channel.ts`가 열린 WebSocket과 RTCDataChannel을 공통 전송 함수에 연결한다. `ws`는 테스트 서버용 개발 의존성이다. `npm run dependencies`의 추가 항목을 대조했다. 기존 문서 편집은 유지했다. `npm run test:network:browser`에서 Chrome과 로컬 WebSocket 서버 및 브라우저 WebRTC 피어 사이에 241개 필드가 각각 세 조각으로 도착했다. 예측값 8은 서버값 5로 보정됐고 종료 후 대기 0건이었다. `artifacts/engine/channels-first/results.json` 참조. 실제 인터넷 회선, 인증과 WebTransport는 이 결과에 포함되지 않는다.
+
+`tests/composition-network-channel.test.ts`에서 역순·중복·손실, 취소와 타임아웃, 64건 동시 해제와 이전 연결이 늦게 닫히는 경우를 검사했다. `channels-suite.log`에서 타입 검사, 네트워크 12건, 합성 105건, 코어 빌드와 월드 11개가 통과했다. 다음은 오류 데이터의 확정 경계로 돌아가 파생값 계산 도중 일반 단계가 깨질 때 쓰기와 출력을 어떻게 관측하는지 회귀 검사한다.
+
 ## 2026-12-20 KST · 7 · 권한과 복제, 로컬 실제 통신
 
 `044b6cd` 다음으로 `src/engine/network`와 `docs/network.ko.md`에 서버·클라이언트·프로토콜을 추가했다. `replicate`가 쓰기 경로, 공개 대상, 전송 빈도, 양자화와 보간을 선언한다. 인증 주체는 호스트가 별도로 공급한다. 접속 전에는 연결을 열지 않는다. 서버는 게임플레이 없이도 위치를 복제하고 수신자별로 필드를 선별한다. 커서가 일치할 때 차이만 보내고 재접속 때 이전 세대 패킷을 거부한다.

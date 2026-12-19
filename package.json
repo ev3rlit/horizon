@@ -36,6 +36,7 @@
     "test:ui:impact": "node --import tsx tests/impact-player.mjs",
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
+    "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
@@ -200,7 +201,8 @@
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "ws": "^8.23.4"
   },
   "private": true,
   "exports": {

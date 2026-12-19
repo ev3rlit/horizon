@@ -100,3 +100,5 @@ export type NetworkPlan = ReturnType<typeof compileNetwork>
 export type NetworkHost = ReturnType<NetworkPlan['server']>
 
 export * from './transport.js'
+
+export * from './channel.js'
