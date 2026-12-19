@@ -1,0 +1,470 @@
+{
+  "pass": true,
+  "sceneHash": "867ab9264d4eeb6f8662b30fc88d685739b0c2719ff2180235db26a9b48cf09e",
+  "size": {
+    "width": 320,
+    "height": 180
+  },
+  "quadrature": {
+    "coarse": 0.2047191782917201,
+    "expected": 0.20471320511529992,
+    "measured": 0.20471213554231676,
+    "relativeError": 0.0000052247385924353296,
+    "shadowMax": 0,
+    "pass": true
+  },
+  "convergence": [
+    {
+      "spp": 16,
+      "rmse": [
+        0.057226914668808075,
+        0.06133844121750249,
+        0.06179881732442952,
+        0.06383538845660279,
+        0.06242867910551134,
+        0.06055390362101739,
+        0.059285802195607785,
+        0.06139009135235876
+      ],
+      "mean": 0.060982254742729766
+    },
+    {
+      "spp": 64,
+      "rmse": [
+        0.03010155571824794,
+        0.030074111945725485,
+        0.030172572929390597,
+        0.029026099981902836,
+        0.0291412582792536,
+        0.029165131521846136,
+        0.028456323915681227,
+        0.030603656723258293
+      ],
+      "mean": 0.029592588876913264
+    },
+    {
+      "spp": 256,
+      "rmse": [
+        0.015545377274007764,
+        0.014076118670278321,
+        0.014767165863458132,
+        0.014281239527682475,
+        0.015405448906959626,
+        0.015723354120702023,
+        0.014154730537195062,
+        0.01463365259358246
+      ],
+      "mean": 0.014823385936733232
+    },
+    {
+      "spp": 1024,
+      "rmse": [
+        0.007698319851351748,
+        0.007870530578441656,
+        0.0067440366015561705,
+        0.0063522548826973465,
+        0.00784724247963128,
+        0.007409829873479917,
+        0.007773599937790045,
+        0.0073265065362620955
+      ],
+      "mean": 0.007377790092651282
+    }
+  ],
+  "ratio": 0.24307703936611919,
+  "patches": [
+    {
+      "name": "floor",
+      "rect": [
+        140,
+        135,
+        50,
+        28
+      ],
+      "everlight": {
+        "samples": [
+          0.21836499874906978,
+          0.21818150568784486,
+          0.2181810833861672,
+          0.21841314107868406,
+          0.21818686784597657,
+          0.21829624903219955,
+          0.2182561022256653,
+          0.2182357802561148
+        ],
+        "mean": 0.21826446603271527,
+        "half95": 0.00007340859846586591,
+        "relativeHalf95": 0.0003363286741088805
+      },
+      "cycles": {
+        "samples": [
+          0.2183261660201785,
+          0.21819689223097896,
+          0.21831396557779664,
+          0.21829987529763065,
+          0.2182084191492449,
+          0.2182734456472962,
+          0.21826719767022784,
+          0.2183392917158018
+        ],
+        "mean": 0.2182781566636444,
+        "half95": 0.00004401846927073846,
+        "relativeHalf95": 0.00020166227323684384
+      },
+      "relativeError": 0.00006272103053454734,
+      "pass": true
+    },
+    {
+      "name": "wall",
+      "rect": [
+        22,
+        58,
+        35,
+        30
+      ],
+      "everlight": {
+        "samples": [
+          0.0637688074063365,
+          0.06377124280813298,
+          0.06366234153010376,
+          0.06371902920019802,
+          0.06378888862501084,
+          0.06381413747226773,
+          0.06373372468474003,
+          0.06374204594102684
+        ],
+        "mean": 0.06375002720847708,
+        "half95": 0.00003921573520476574,
+        "relativeHalf95": 0.0006151485249805678
+      },
+      "cycles": {
+        "samples": [
+          0.06373831226669535,
+          0.06374175049786099,
+          0.06376966998865455,
+          0.06371625918010054,
+          0.06375005367989807,
+          0.06373566188551,
+          0.06374485378201192,
+          0.06374169936336578
+        ],
+        "mean": 0.06374228258051215,
+        "half95": 0.000012458470237369603,
+        "relativeHalf95": 0.00019545064489388895
+      },
+      "relativeError": 0.00012149906861512017,
+      "pass": true
+    },
+    {
+      "name": "indirect",
+      "rect": [
+        42,
+        127,
+        24,
+        12
+      ],
+      "everlight": {
+        "samples": [
+          0.022358639828355658,
+          0.022185180201650834,
+          0.02254903850958279,
+          0.02226741477790898,
+          0.022154353737745096,
+          0.02229002516415333,
+          0.022274033409847294,
+          0.0223151664020885
+        ],
+        "mean": 0.02229923150391656,
+        "half95": 0.00010087637895921011,
+        "relativeHalf95": 0.004523760334139431
+      },
+      "cycles": {
+        "samples": [
+          0.022263045855839856,
+          0.022300538317982066,
+          0.02230031828691331,
+          0.022282128884999045,
+          0.022328629857535812,
+          0.022332236675627063,
+          0.022308208818869506,
+          0.02229515910745379
+        ],
+        "mean": 0.022301283225652557,
+        "half95": 0.000019016737285846208,
+        "relativeHalf95": 0.00085271941948039
+      },
+      "relativeError": 0.00009200016497870213,
+      "pass": true
+    }
+  ],
+  "meanImageRmse": 0.002730850138197027,
+  "cycles": {
+    "blender": "5.2.4 LTS",
+    "build": "cd5dc428cce1",
+    "source": "ddb9cd4bb49c664be0e3c6ed170ad95c40e540a172e208ebd46cf3791bb3da9f",
+    "width": 320,
+    "height": 180,
+    "settings": {
+      "samples": 1024,
+      "device": "CPU",
+      "pixel_filter_type": "BOX",
+      "filter_width": 1,
+      "max_bounces": 64,
+      "diffuse_bounces": 64,
+      "min_light_bounces": 3,
+      "use_denoising": false,
+      "use_adaptive_sampling": false,
+      "sample_clamp_direct": 0,
+      "sample_clamp_indirect": 0,
+      "light_sampling_threshold": 0,
+      "sampling_pattern": "AUTOMATIC"
+    },
+    "meshes": {
+      "Floor": 2,
+      "Left": 2,
+      "End": 2,
+      "Emitter": 2,
+      "Shelf": 8,
+      "Near post": 8,
+      "Far post": 8,
+      "Handrail": 12,
+      "Crossbar": 8
+    },
+    "runs": [
+      {
+        "seed": 107,
+        "file": "walkway-107.exr",
+        "seconds": 29.51476154057309,
+        "sha256": "0082f8e3bfe8d752082d225885e4eb9e3afd60a0d55697744d762c01f8e1d8d7"
+      },
+      {
+        "seed": 211,
+        "file": "walkway-211.exr",
+        "seconds": 31.23880900023505,
+        "sha256": "1c7deac611c26ae436b5fef01b8ec4c84e165e1b16349ebc084ed5f1a83bf76f"
+      },
+      {
+        "seed": 317,
+        "file": "walkway-317.exr",
+        "seconds": 34.48053108388558,
+        "sha256": "4dc485554b3d6dcc3f7f6f49b986146be3288bb227450279899f1ead84222042"
+      },
+      {
+        "seed": 421,
+        "file": "walkway-421.exr",
+        "seconds": 36.6394796250388,
+        "sha256": "e7cb04638ca1aca5a0156ff8085814237772bb9aa2e399d17e84d3e1d6cfab52"
+      },
+      {
+        "seed": 523,
+        "file": "walkway-523.exr",
+        "seconds": 42.838102207984775,
+        "sha256": "f661b8d66bfeac39934c78349268b2c86d3ae3df9d2a277415c1dc39c7f88464"
+      },
+      {
+        "seed": 631,
+        "file": "walkway-631.exr",
+        "seconds": 39.65752087486908,
+        "sha256": "80d0303f0eeaf307c2898db7bc6a4de4f8bd4c3b1f03261f3fde7a21e338c272"
+      },
+      {
+        "seed": 733,
+        "file": "walkway-733.exr",
+        "seconds": 40.87436733394861,
+        "sha256": "f20ca271700af8f01b51eb72d2551b2582d510a0d7f07dec35885c9770d55a3a"
+      },
+      {
+        "seed": 839,
+        "file": "walkway-839.exr",
+        "seconds": 43.827367041725665,
+        "sha256": "cb4288c50c409b101dc6dc6417357d9f187d95afdafba3d3d5bb7b59ac9243be"
+      }
+    ]
+  },
+  "everlight": [
+    {
+      "seed": 7,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727168.8386659999,
+      "peakRssKiB": 163456,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59066033,
+        "bounce": 64244379,
+        "maxScatter": 15,
+        "rouletteTerminations": 8494864
+      },
+      "nonFinite": 0,
+      "maxPassError": 9.769962616701378e-15,
+      "maxStoredPassError": 4.6868808567523956e-7,
+      "sha256": "3ca8b063f1c204321fe1ea33d5bfbe9f02bac6504ab7c8144267aab234e386f0"
+    },
+    {
+      "seed": 19,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727035.95071,
+      "peakRssKiB": 157936,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59052505,
+        "bounce": 64236902,
+        "maxScatter": 14,
+        "rouletteTerminations": 8489221
+      },
+      "nonFinite": 0,
+      "maxPassError": 1.2434497875801753e-14,
+      "maxStoredPassError": 4.684552550315857e-7,
+      "sha256": "8d34a79a7cb58ea58d127bf033698f2b1287e8740ca3ec08de69a977f1c71b78"
+    },
+    {
+      "seed": 37,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727314.3740000001,
+      "peakRssKiB": 164048,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59070241,
+        "bounce": 64249199,
+        "maxScatter": 16,
+        "rouletteTerminations": 8497756
+      },
+      "nonFinite": 0,
+      "maxPassError": 8.881784197001252e-15,
+      "maxStoredPassError": 4.707835614681244e-7,
+      "sha256": "6430d393c0008dfc8bd61b6655720a93def1ce84f7f69864412073f535a3336c"
+    },
+    {
+      "seed": 53,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 726856.0837500001,
+      "peakRssKiB": 161216,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59059108,
+        "bounce": 64240290,
+        "maxScatter": 17,
+        "rouletteTerminations": 8486983
+      },
+      "nonFinite": 0,
+      "maxPassError": 1.4210854715202004e-14,
+      "maxStoredPassError": 4.800967872142792e-7,
+      "sha256": "543e13081f6e8636dca31229df9f83d3b5df8e02387c006e968ddbdd7c7e864a"
+    },
+    {
+      "seed": 71,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727479.939374,
+      "peakRssKiB": 164064,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59065173,
+        "bounce": 64249391,
+        "maxScatter": 15,
+        "rouletteTerminations": 8492420
+      },
+      "nonFinite": 0,
+      "maxPassError": 1.2434497875801753e-14,
+      "maxStoredPassError": 4.6635977923870087e-7,
+      "sha256": "3b10067a8779a9e84222aea4c9449cb86a28bb34737f486c634e3b43e1bf638e"
+    },
+    {
+      "seed": 89,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 722998.3322079999,
+      "peakRssKiB": 156960,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59072037,
+        "bounce": 64258072,
+        "maxScatter": 16,
+        "rouletteTerminations": 8492902
+      },
+      "nonFinite": 0,
+      "maxPassError": 7.993605777301127e-15,
+      "maxStoredPassError": 4.653411451727152e-7,
+      "sha256": "54dbd78405a984f2ca94900b174a7c1745af52071834a90fc0a0eb97de9d9490"
+    },
+    {
+      "seed": 103,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727527.399042,
+      "peakRssKiB": 158416,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59065796,
+        "bounce": 64248321,
+        "maxScatter": 15,
+        "rouletteTerminations": 8493966
+      },
+      "nonFinite": 0,
+      "maxPassError": 1.2434497875801753e-14,
+      "maxStoredPassError": 4.745088517665863e-7,
+      "sha256": "402427aa4c12f6561dade407044efa2a1a799f81cbba99e8923d2896e1106833"
+    },
+    {
+      "seed": 127,
+      "code": {
+        "commit": "2bc501e24aa95b8ed39d3694c3ce9c884f6d23f0",
+        "dirty": true,
+        "source": "de5afb2b864126a3fa848b0445f2968a58f142b7c86eef5db1d364ba555ad45d"
+      },
+      "cpu": "Apple M1 Max",
+      "node": "v24.18.0",
+      "renderMs": 727373.8827480001,
+      "peakRssKiB": 158160,
+      "rays": {
+        "camera": 58982400,
+        "shadow": 59067674,
+        "bounce": 64245650,
+        "maxScatter": 16,
+        "rouletteTerminations": 8489358
+      },
+      "nonFinite": 0,
+      "maxPassError": 1.2434497875801753e-14,
+      "maxStoredPassError": 4.731118679046631e-7,
+      "sha256": "2b01fd8611382829d20b8d3f52d99d16f367429af2da9df5dc78148b95513895"
+    }
+  ]
+}

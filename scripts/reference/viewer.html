@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  />
+  <title>Everlight Engine · 통로 조명 검증</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #f3f1eb;
+      --muted: #aeb5bd;
+      --rule: #383b3f;
+      --gold: #ffcf92;
+    }
+    body {
+      margin: 0;
+      background: #131517;
+      color: var(--ink);
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1144px;
+      margin: 0 auto;
+      padding: clamp(16px, 4vw, 52px);
+    }
+    header,
+    .controls,
+    .probe,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .controls,
+    .probe {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 14px;
+    }
+    strong {
+      letter-spacing: 0.14em;
+      font-size: 13px;
+      color: var(--gold);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 26px 0 4px;
+      letter-spacing: -0.04em;
+    }
+    p {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+    nav {
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: #c7cdd3;
+      background: none;
+      border: 0;
+      border-radius: 4px;
+      padding: 8px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover {
+      background: #292c30;
+    }
+    button[aria-pressed='true'] {
+      background: var(--gold);
+      color: #17120c;
+    }
+    button:focus-visible,
+    canvas:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(315px, 1fr);
+      gap: clamp(24px, 3vw, 42px);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      outline: 1px solid var(--rule);
+      touch-action: pan-y;
+    }
+    .controls {
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+    }
+    input {
+      accent-color: var(--gold);
+    }
+    input[type='range'] {
+      width: clamp(100px, 18vw, 180px);
+    }
+    .probe,
+    td,
+    output,
+    #status {
+      font:
+        14px/1.6 ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .probe {
+      border-block: 1px solid var(--rule);
+      padding: 10px 0;
+      color: var(--gold);
+    }
+    h2 {
+      font-size: 17px;
+      margin: 4px 0 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 10px;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 8px 0;
+      text-align: right;
+      border-bottom: 1px solid var(--rule);
+    }
+    th {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    td:first-child {
+      font-family: system-ui, sans-serif;
+    }
+    .note {
+      font-size: 13px;
+      margin: 10px 0 22px;
+      color: var(--muted);
+    }
+    .bar {
+      display: block;
+      height: 6px;
+      background: var(--gold);
+    }
+    td:nth-child(2).track {
+      width: 48%;
+      padding-inline: 12px;
+    }
+    #status {
+      color: var(--gold);
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      main {
+        max-width: 704px;
+      }
+      td,
+      th {
+        padding: 8px 0;
+      }
+    }
+    @media (max-width: 420px) {
+      button {
+        padding: 6px 8px;
+        font-size: 14px;
+      }
+      td,
+      .probe {
+        font-size: 12px;
+      }
+      th {
+        font-size: 11px;
+      }
+      .controls {
+        gap: 0;
+      }
+    }
+    @media (max-width: 365px) {
+      strong {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+      }
+      #status {
+        font-size: 12px;
+      }
+      button {
+        padding-inline: 5px;
+        font-size: 13px;
+      }
+      .probe {
+        gap: 3px;
+        font-size: 11px;
+      }
+    }
+  </style>
+  <main>
+    <header><strong>EVERLIGHT / REFERENCE</strong><span id="status"></span></header>
+    <h1>통로의 빛은 어디에서 올까?</h1>
+    <p>
+      직접광과 전체 경로를 번갈아 보세요. 작업등이 비추지 못한 선반 아래 벽이 바닥에서 반사된 빛으로
+      밝아집니다.
+    </p>
+    <div class="grid">
+      <section>
+        <nav aria-label="비교할 영상">
+          <button data-id="direct">직접광</button><button data-id="path">전체 경로</button
+          ><button data-id="indirect">간접광</button><button data-id="cycles">Cycles</button
+          ><button data-id="difference">차이 ×16</button>
+        </nav>
+        <canvas
+          width="640"
+          height="360"
+          tabindex="0"
+          aria-label="통로 렌더. 화살표 키 또는 포인터로 픽셀 선택"
+        ></canvas>
+        <div class="controls">
+          <label
+            >노출 <input id="ev" type="range" min="-5" max="5" step=".5" value="0" /><output
+              id="gain"
+            ></output
+          ></label>
+          <label><input id="boxes" type="checkbox" checked />측정 영역</label>
+        </div>
+        <div class="probe"><span id="pos"></span><span id="sample"></span><span id="target"></span></div>
+        <p class="note">
+          영상을 누르거나 방향키로 픽셀을 옮겨 두 렌더러의 선형 휘도 Y를 비교하세요. 노출은 화면에만
+          적용됩니다. 직접광 보기에는 카메라에 보이는 작업등도 포함됩니다.
+        </p>
+      </section>
+      <section>
+        <h2>영역별 평균 휘도</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>영역</th>
+              <th>Everlight</th>
+              <th>Cycles</th>
+              <th>상대 오차</th>
+            </tr>
+          </thead>
+          <tbody id="patches"></tbody>
+        </table>
+        <p id="confidence" class="note"></p>
+        <h2>표본 수에 따른 오차</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>spp</th>
+              <th></th>
+              <th>평균 RMSE</th>
+            </tr>
+          </thead>
+          <tbody id="errors"></tbody>
+        </table>
+        <p class="note" id="summary"></p>
+      </section>
+    </div>
+  </main>
+  <script type="application/json" id="data">
+    __PAYLOAD__
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const { pass, images, patches, convergence, ratio, quadrature } = JSON.parse($('data').textContent)
+    const percent = (n) => (n * 100).toFixed(3) + '%'
+    const titles = { floor: '바닥', wall: '벽', indirect: '선반 아래' }
+    $('status').textContent = 'R3 / ' + (pass ? '검증 통과' : '검토 필요')
+    for (const p of patches) {
+      const row = $('patches').insertRow()
+      for (const t of [
+        titles[p.name],
+        p.everlight.mean.toFixed(5),
+        p.cycles.mean.toFixed(5),
+        percent(p.relativeError),
+      ])
+        row.insertCell().textContent = t
+    }
+    const ci = Math.max(...patches.flatMap((p) => [p.everlight.relativeHalf95, p.cycles.relativeHalf95]))
+    $('confidence').textContent =
+      '각각 8개 시드 × 1,024 spp · 320 × 180. 두 렌더러의 95% 신뢰구간 반폭은 평균의 최대 ' +
+      percent(ci) +
+      '입니다.'
+    for (const c of convergence) {
+      const row = $('errors').insertRow()
+      row.insertCell().textContent = c.spp
+      const track = row.insertCell()
+      track.className = 'track'
+      const bar = track.appendChild(document.createElement('span'))
+      bar.className = 'bar'
+      bar.style.width = (100 * c.mean) / convergence[0].mean + '%'
+      row.insertCell().textContent = c.mean.toFixed(6)
+    }
+    $('summary').textContent =
+      '256 spp 오차는 16 spp의 ' +
+      (100 * ratio).toFixed(1) +
+      '%입니다. 바닥 직접광의 별도 수치 적분 대비 오차는 ' +
+      percent(quadrature.relativeError) +
+      '입니다.'
+    const rgb = {}
+    for (const [name, raw] of Object.entries(images)) {
+      const bytes = new DataView(Uint8Array.from(atob(raw), (ch) => ch.charCodeAt(0)).buffer)
+      rgb[name] = Float32Array.from({ length: bytes.byteLength / 4 }, (_, i) =>
+        bytes.getFloat32(i * 4, true),
+      )
+    }
+    const canvas = document.querySelector('canvas'),
+      ctx = canvas.getContext('2d')
+    const off = document.createElement('canvas')
+    off.width = 320
+    off.height = 180
+    const draw = off.getContext('2d'),
+      frame = draw.createImageData(320, 180)
+    let x = 54,
+      y = 133
+    function show(id) {
+      for (const b of document.querySelectorAll('button'))
+        b.setAttribute('aria-pressed', String(b.dataset.id === id))
+      const ev = Number($('ev').value)
+      $('gain').textContent = ev.toFixed(1) + ' EV'
+      for (let k = 0; k < 320 * 180; k++) {
+        for (let c = 0; c < 3; c++) {
+          const i = k * 3 + c
+          const v =
+            (id === 'difference' ? 16 * Math.abs(rgb.path[i] - rgb.cycles[i]) : rgb[id][i]) * 2 ** ev
+          frame.data[4 * k + c] = 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
+        }
+        frame.data[k * 4 + 3] = 255
+      }
+      draw.putImageData(frame, 0, 0)
+      probe()
+    }
+    function probe() {
+      ctx.lineWidth = canvas.clientWidth < 500 ? 2 : 1
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(off, 0, 0, 640, 360)
+      if ($('boxes').checked)
+        for (const {
+          rect: [a, b, w, h],
+        } of patches) {
+          ctx.strokeStyle = '#ffcf92'
+          ctx.strokeRect(a * 2 + 0.5, b * 2 + 0.5, w * 2, h * 2)
+        }
+      ctx.strokeStyle = '#fff'
+      ctx.strokeRect(x * 2 - 3.5, y * 2 - 3.5, 9, 9)
+      const i = (320 * y + x) * 3
+      const Y = (a) => (0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]).toFixed(5)
+      $('pos').textContent = '(' + x + ', ' + y + ')'
+      $('sample').textContent = 'Everlight ' + Y(rgb.path)
+      $('target').textContent = 'Cycles ' + Y(rgb.cycles)
+    }
+    function move(a, b) {
+      x = Math.min(319, Math.max(0, a))
+      y = Math.min(179, Math.max(0, b))
+      probe()
+    }
+    canvas.onpointerdown = (e) => {
+      const r = canvas.getBoundingClientRect()
+      move(
+        Math.floor(((e.clientX - r.left) * 320) / r.width),
+        Math.floor(((e.clientY - r.top) * 180) / r.height),
+      )
+    }
+    canvas.onkeydown = (e) => {
+      const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key]
+      if (d) {
+        e.preventDefault()
+        move(x + d[0], y + d[1])
+      }
+    }
+    for (const button of document.querySelectorAll('button'))
+      button.onclick = () => show(button.dataset.id)
+    window.addEventListener('resize', probe)
+    $('boxes').onchange = probe
+    $('ev').oninput = () => show(document.querySelector('[aria-pressed=true]').dataset.id)
+    show('path')
+  </script>
+</html>

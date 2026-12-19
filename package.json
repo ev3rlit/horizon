@@ -5,6 +5,11 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "reference": "node --import tsx scripts/reference.ts",
+    "reference:sample": "node --import tsx scripts/reference/sweep.ts",
+    "reference:compare": "node --import tsx scripts/reference/compare.ts",
+    "test:reference-report": "node tests/reference-report.mjs",
+    "test:reference": "node --import tsx --test tests/reference-*.test.ts",
     "dev": "node desktop/dev.mjs",
     "start": "electron .",
     "studio": "vite --host 127.0.0.1",
@@ -158,6 +163,7 @@
   "devDependencies": {
     "@electron/asar": "^4.3.4",
     "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

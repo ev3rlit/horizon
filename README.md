@@ -18,26 +18,46 @@
 
 | 경로 | 용도 | 현재 상태 |
 | --- | --- | --- |
-| **Reference** | 카메라와 시간을 고정하고 광선 경로를 누적해 재질과 조명을 검증 | 최우선 개발 대상. CPU 정지화상부터 시작 |
+| **Reference** | 카메라와 시간을 고정하고 광선 경로를 누적해 재질과 조명을 검증 | [CPU 패스 트레이서](docs/reference.ko.md)로 독립 통로 장면 촬영 가능 |
 | **Realtime** | Studio에서 월드를 편집하고 Player로 걷거나 촬영 | WebGPU와 WebGL 2 기반으로 실행 가능 |
 | **Cinematic** | 기준 화면에 가까운 빛을 유지하며 안정적인 영상과 공간음을 출력 | 향후 개발. 현재는 기존 실시간 경로로 시퀀스 촬영 가능 |
 
 월드, 카메라, 시각, 광원과 재질의 의미를 세 경로가 공유하는 것이 목표입니다. Reference에서 작업등을 끈 뒤 눈 위에 남는 빛을 측정하면, 실시간 간접광이 같은 조건에서 얼마나 밝거나 어두운지 판단할 수 있습니다. [첫 구현과 합격 기준](TODO.md#첫-마일스톤)을 정리했습니다.
 
-## 지금 실행할 수 있는 장면
+## 작업등 하나로 검증한 간접광
+
+| 직접광만 | 다중 반사 |
+| --- | --- |
+| ![직접광만 켜 선반 아래가 검게 보이는 통로](docs/stills/reference/direct.png) | ![반사광으로 선반 아래가 밝아진 통로](docs/stills/reference/path.png) |
+
+*Everlight Reference · 320 × 180 · 픽셀당 1,024표본 × 8개 시드의 선형 평균 · 동일 노출*
+
+작업등을 가린 선반 아래에 주목하세요. 전체 경로를 추적하면 벽이 밝아집니다. 64표본 대조 실험에서 바닥만 검게 바꾸자 그 부분의 평균 휘도가 **98.8%** 줄었습니다. [간접 반사 횟수별 비교와 Cycles 검증](docs/reference.ko.md)에 장면 구성과 측정 방법을 기록했습니다.
+
+## 실시간으로 탐색할 수 있는 장면
 
 ![현재 실시간 렌더러로 촬영한 롬스달렌의 여울과 암석](docs/stills/cinematic-run.jpg)
 
 *Romsdalen · 기존 실시간 렌더링 결과 · [월드 JSON](worlds/08-romsdalen.json) · [촬영 조건](GUIDE.md#다섯-기능을-함께-켠-롬스달렌)*
 
-지금은 실제 표고 기반 지형, 스캔 암석, 식생, 강물, 대기와 시간에 따른 카메라 경로를 다룰 수 있습니다. 롬스달렌은 앞으로 젖은 바위와 물의 반사·굴절, 대규모 지형을 검증할 두 번째 장면입니다. Polar Relay 월드와 패스 트레이서는 아직 구현 전입니다.
+지금은 실제 표고 기반 지형, 스캔 암석, 식생, 강물, 대기와 시간에 따른 카메라 경로를 다룰 수 있습니다. 롬스달렌은 앞으로 젖은 바위와 물의 반사·굴절, 대규모 지형을 검증할 두 번째 장면입니다. Polar Relay 월드 제작과 기존 월드를 Reference로 불러오는 작업은 R4와 R5에서 진행합니다.
 
 ## 실행
 
-Node.js 24와 npm, 그래픽 디스플레이, WebGPU 또는 WebGL 2가 필요합니다. 저장소 루트에서 실행하세요.
+Node.js 24와 npm을 준비하고 저장소 루트에서 실행하세요. Reference는 그래픽 디스플레이나 GPU 없이 실행할 수 있습니다.
 
 ```sh
 npm ci
+npm run test:reference
+npm run reference -- --scene=walkway --mode=direct
+npm run reference -- --scene=walkway --mode=path
+```
+
+렌더가 끝나면 터미널에 출력 경로가 표시됩니다. `preview.png`로 구도를 보고, `radiance.pfm`으로 선형 광량을 측정하세요. Blender는 외부 교차 검증에서만 사용합니다.
+
+Studio와 Player는 그래픽 디스플레이와 WebGPU 또는 WebGL 2가 필요합니다.
+
+```sh
 npm run build
 npm run play:romsdalen -- --bookmark=stones --paused --gate
 ```
