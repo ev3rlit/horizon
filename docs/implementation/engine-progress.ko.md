@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 구독 해제 후 실행기와 리스너 수명
+
+- `a756fcc` 이후 구역을 떠나도 해제 함수를 보관하면 콜백 128개와 실행기가 남는 문제를 재현했다. 이전 해제 함수를 다시 호출하면 동일 함수의 새 구독까지 제거했다. `src/engine/composition/simulation.ts`에서 구독별로 한 번만 동작하는 해제 함수를 공유하고, 슬롯 삭제·롤백·폐기에서도 연결을 끊는다. 유효한 구조 편집으로 옮겨 간 구독은 유지한다. `docs/algebra.ko.md`에 동작을 기록했다.
+- `tests/composition-ecs.test.ts`에서 재등록 후 알림을 기대한 [7,17] 대신 [7]만 받던 실패를 고쳤다. `npm run build:core && node --expose-gc tests/subscription-lifetime.mjs`로 이전 코드의 롤백 후 참조 잔존과 수정 후 롤백·삭제·폐기·직접 해제 네 경로의 콜백 및 실행기 회수를 대조했다. `npm run check`, 구역 변경을 포함한 `test:composition` 287건, `test:ui` 32건 통과. `npm run bench:composition`과 전후 교차 측정에서 표본별 증감 방향이 달랐다. 일반 이벤트 처리의 속도 차이는 결론 내리지 않는다. `artifacts/engine/{subscribers-before,pre-subscription,subscribers-abba,subscribers-ui,stream-lifetime}.log` 참조.
+- 진행 중인 구역 API와 설치 소비자 검사를 다음 커밋으로 분리한다. `npm run test:streaming`, `npm run test:consumer`에서 재방문과 문서 예제를 확인한다.
+
 ## 2026-12-20 KST · 서버 저장 파일의 읽기 전용 진단과 공개 상태 확인
 
 - `5d10f97` 이후 `src/engine/network/{room,room-state,link,room-inspect,index}.ts`, `review.ts`, 언어 도구·진단, `scripts/inspect-game.ts`, `src/studio/SourceInspector.tsx`를 연결했다. 호스트 전용 `archive()`, `inspectRoom`, `projectRoom`을 추가했다. 분리된 실행기에서 검증하고 조회한 시점까지 진행한다. 저장된 미전달 출력과 새 출력은 구분하고 외부 전달과 저장은 수행하지 않는다. 원본은 권한과 비공개 상태가 포함된 운영 자료다. `docs/network.ko.md`에 경계를 기록했다.

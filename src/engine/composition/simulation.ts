@@ -76,6 +76,17 @@ export type SimulationOptions = {
 }
 export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
 type Listener = (value: number, previous: number) => void
+type Subscriptions = Map<Listener, () => void>
+
+// An application may keep the returned function long after an entity leaves.
+// Sever its only reference to the listener and the simulation on either end.
+function releaseOnce(release: (() => void) | undefined) {
+  return () => {
+    const current = release
+    release = undefined
+    current?.()
+  }
+}
 type Action = Layout['timers'][number]['action']
 type Before = {
   slot: number
@@ -194,7 +205,7 @@ class Simulation {
   private causes: string[]
   private streams = new Map<string, number>()
   private modifiers = new Map<number, Modifier[]>()
-  private listeners = new Map<number, Set<Listener>>()
+  private listeners = new Map<number, Subscriptions>()
   private readonly previous = new Map<number, number>()
   private outputs: Output[] = []
   private direct = false
@@ -329,7 +340,7 @@ class Simulation {
   }
   private detachListeners() {
     this.branch++
-    for (const set of this.listeners.values()) set.clear()
+    for (const group of this.listeners.values()) for (const stop of group.values()) stop()
     this.listeners.clear()
   }
   dispose() {
@@ -428,17 +439,21 @@ class Simulation {
   }
   subscribe(ref: Ref, listener: Listener) {
     const slot = this.slot(ref)
-    const list = this.listeners.get(slot) ?? new Set()
-    list.add(listener)
+    const list = this.listeners.get(slot) ?? new Map<Listener, () => void>()
+    const subscribed = list.get(listener)
+    if (subscribed) return subscribed
     const name = keyOf(ref)
-    this.listeners.set(slot, list)
-    return () => {
+    const stop = releaseOnce(() => {
       list.delete(listener)
       const current = this.layout.slots.get(name)
       if (!list.size && current !== undefined && this.listeners.get(current) === list)
         this.listeners.delete(current)
-    }
+    })
+    list.set(listener, stop)
+    this.listeners.set(slot, list)
+    return stop
   }
+
   inspect() {
     const { names } = this.layout
     return {
@@ -560,6 +575,9 @@ class Simulation {
             }
             for (const e of lives) this.lifecycle.push(e)
           }
+          // No registrations are released until the entire candidate is valid.
+          for (const [slot, group] of this.listeners)
+            if (!retained(this.layout.names[slot])) for (const stop of group.values()) stop()
           this.adopt(next)
           this.outputs = outputs
           this.decisions.push(...decisions)
@@ -1149,7 +1167,7 @@ class Simulation {
       const value = this.ctx.values[slot]
       const listeners = this.listeners.get(slot)
       if (before !== value && listeners)
-        for (const fn of [...listeners]) {
+        for (const fn of [...listeners.keys()]) {
           try {
             fn(value, before)
           } catch (error) {

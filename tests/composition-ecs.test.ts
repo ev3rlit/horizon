@@ -212,3 +212,28 @@ test('Changing another entity preserves independent random streams and component
   }
   assert.deepEqual(play(true), play(false))
 })
+
+test('An old subscription handle cannot remove the same callback after a new registration', () => {
+  const sim = plan.create()
+  const received: number[] = []
+  const listener = (value: number) => received.push(value)
+  const other = sim.subscribe(charge, () => {})
+  const old = sim.subscribe(charge, listener)
+  const duplicate = sim.subscribe(charge, listener)
+  sim.send('supply')
+  old()
+  sim.send('supply')
+  const next = sim.subscribe(charge, listener)
+  duplicate()
+  old()
+  sim.send('supply')
+  assert.deepEqual(received, [7, 17])
+  assert.equal(sim.edit(despawn('North')).ok, true)
+  sim.send('supply')
+  assert.deepEqual(received, [7, 17, 22])
+  next()
+  other()
+  sim.send('supply')
+  assert.deepEqual(received, [7, 17, 22])
+  sim.dispose()
+})
