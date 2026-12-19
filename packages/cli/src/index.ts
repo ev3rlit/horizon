@@ -1,0 +1,11 @@
+import { discovery } from './discovery.js'
+import { entity } from './program.js'
+import { Registry, type Resource } from './registry.js'
+
+export * from './protocol.js'
+export * from './registry.js'
+export { execute } from './service.js'
+
+export function createRegistry(...extensions: Resource[]) {
+  return new Registry(...discovery, entity, ...extensions)
+}

@@ -1,0 +1,75 @@
+import { z } from 'zod'
+import { asIssue, EngineFault, issue, type EngineIssue, type Result, type SourcePath } from './core.js'
+
+export const text = z
+  .string()
+  .min(1)
+  .max(4096)
+  .regex(/^[^\x00-\x1f\x7f]+$/)
+export const name = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
+export const identifier = text.max(256)
+export const contextSchema = z.strictObject({
+  project: text,
+  mode: z.literal('headless'),
+  session: identifier.optional(),
+  expectedRevision: identifier.optional(),
+})
+export const commandSchema = z.strictObject({
+  protocolVersion: z.literal('1'),
+  requestId: identifier,
+  verb: name,
+  resource: z.strictObject({ kind: name, id: identifier.optional() }),
+  arguments: z.record(z.string(), z.json()),
+  context: contextSchema,
+})
+export type Command = z.infer<typeof commandSchema>
+export type Response<T = unknown> = { protocolVersion: '1'; requestId: string | null } & Result<T>
+export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace'
+export type Environment = {
+  readonly project: string
+  readonly permissions: readonly Permission[]
+  readonly read: (file: string) => Promise<string>
+  readonly stdin?: () => Promise<string>
+  readonly signal?: AbortSignal
+}
+
+export function reject(
+  code: string,
+  path: SourcePath,
+  message: string,
+  context: EngineIssue['context'] = {},
+  cause?: EngineIssue,
+): never {
+  throw new EngineFault(
+    issue(code, {
+      kind: 'rejection',
+      phase: 'validation',
+      path,
+      message,
+      context,
+      ...(cause && { cause }),
+    }),
+  )
+}
+
+export function parse<S extends z.ZodType>(schema: S, raw: unknown, path: SourcePath = []): z.output<S> {
+  const result = schema.safeParse(raw)
+  if (result.success) return result.data
+  throw new z.ZodError(result.error.issues.map((e) => ({ ...e, path: [...path, ...e.path] })))
+}
+
+export function failure(error: unknown, requestId: string | null): Response<never> {
+  return {
+    protocolVersion: '1',
+    requestId,
+    ok: false,
+    error: asIssue(error, 'validation', 'command.invalid'),
+  }
+}
+
+export function checkCancelled(signal?: AbortSignal) {
+  if (signal?.aborted)
+    throw new EngineFault(
+      issue('command.cancelled', { kind: 'cancelled', message: '요청이 취소되었습니다.' }),
+    )
+}

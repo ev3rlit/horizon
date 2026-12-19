@@ -1,0 +1,127 @@
+import { z } from 'zod'
+import { asIssue, EngineFault, issue } from './core.js'
+import {
+  identifier,
+  name,
+  parse,
+  reject,
+  type Command,
+  type Environment,
+  type Permission,
+} from './protocol.js'
+
+export type Call = {
+  command: Command
+  env: Environment
+  registry: Registry
+}
+type Effect = 'read' | 'execute' | 'preview' | 'edit' | 'workspace'
+type Policy = {
+  verb: string
+  summary: string
+  id?: 'required' | 'optional'
+  positional?: readonly string[]
+  permissions: readonly Permission[]
+  effect: Effect
+  session?: 'optional' | 'required'
+  revision?: boolean
+}
+export type Operation = Policy & {
+  args: z.ZodObject
+  result: z.ZodType
+  invoke: (call: Call) => Promise<unknown>
+}
+
+export function operation<A extends z.ZodObject, R extends z.ZodType>(
+  spec: Policy & { args: A; result: R; run: (call: Call, args: z.output<A>) => unknown },
+): Operation {
+  const { run, args, result, ...policy } = spec
+  if (typeof run !== 'function') throw new Error('Missing handler for ' + policy.verb)
+  return Object.freeze({
+    ...policy,
+    args,
+    result,
+    async invoke(call: Call) {
+      const input = parse(args, call.command.arguments, ['arguments'])
+      const output = await run(call, input)
+      const checked = result.safeParse(output)
+      if (!checked.success)
+        throw new EngineFault(
+          issue('command.result', {
+            kind: 'invariant',
+            cause: asIssue(checked.error),
+            message: '결과가 등록된 스키마와 다릅니다.',
+          }),
+        )
+      return checked.data
+    },
+  })
+}
+
+export type Resource = {
+  kind: string
+  aliases?: readonly string[]
+  summary: string
+  identifier?: z.ZodString
+  operations: readonly Operation[]
+}
+export function jsonSchema(schema: z.ZodType) {
+  return z.toJSONSchema(schema, { io: 'input' })
+}
+export function describeOperation(op: Operation) {
+  const { args, result, invoke: _, ...policy } = op
+  return { ...policy, arguments: jsonSchema(args), result: jsonSchema(result) }
+}
+export function describeResource(resource: Resource) {
+  return {
+    kind: resource.kind,
+    aliases: resource.aliases ?? [],
+    summary: resource.summary,
+    identifier: jsonSchema(resource.identifier ?? identifier),
+    operations: resource.operations.map(describeOperation),
+  }
+}
+
+export class Registry {
+  private readonly kinds = new Map<string, Resource>()
+
+  constructor(...resources: Resource[]) {
+    for (const resource of resources) this.register(resource)
+  }
+  register(resource: Resource) {
+    const names = [resource.kind, ...(resource.aliases ?? [])]
+    if (new Set(names).size !== names.length || names.some((key) => this.kinds.has(name.parse(key))))
+      throw new Error('Resource name collision: ' + names.join(', '))
+    const verbs = resource.operations.map((op) => name.parse(op.verb))
+    if (
+      !verbs.length ||
+      new Set(verbs).size !== verbs.length ||
+      resource.operations.some((op) => typeof op.invoke !== 'function' || !op.permissions.length)
+    )
+      throw new Error('Expected distinct, executable operations with permissions')
+    const entry = Object.freeze({
+      ...resource,
+      aliases: Object.freeze(names.slice(1)),
+      operations: Object.freeze([...resource.operations]),
+    })
+    for (const key of names) this.kinds.set(key, entry)
+    return () => {
+      for (const key of names) if (this.kinds.get(key) === entry) this.kinds.delete(key)
+    }
+  }
+  list() {
+    return [...new Set(this.kinds.values())].sort((a, b) => (a.kind < b.kind ? -1 : 1))
+  }
+  resource(kind: string) {
+    return (
+      this.kinds.get(kind) ??
+      reject('resource.unknown', ['resource', 'kind'], '등록되지 않은 리소스입니다.', { kind })
+    )
+  }
+  resolve(verb: string, kind: string) {
+    const resource = this.resource(kind)
+    const op = resource.operations.find((op) => op.verb === verb)
+    if (!op) reject('command.unsupported', ['verb'], '지원하지 않는 명령 조합입니다.', { verb, kind })
+    return { resource, op }
+  }
+}
