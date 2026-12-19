@@ -347,6 +347,28 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   ])
   await writeFile(join(dir, inbound), shipment)
   files.push([inbound, shipment])
+  const dispatch = { event: 'receive', entity: 'West', value: { crates: 3, kg: 2.5 } }
+  const freightFile = 'freight.batch.json'
+  const remaining = 'freight.remaining.json'
+  const manifestData = JSON.stringify({
+    kind: 'batch',
+    version: 1,
+    items: [dispatch, { event: 'adjust', entity: 'West', value: -1.5 }],
+  })
+  await writeFile(join(dir, freightFile), manifestData)
+  files.push([freightFile, manifestData])
+  const prefix = {
+    ...request,
+    requestId: 'partial-load',
+    verb: 'simulate',
+    resource: { kind: 'batch' },
+    arguments: { file: freightFile, game: cargo, limit: 1, emit: 'continuation' },
+  }
+  const savedLoad = JSON.stringify(
+    cli(['--request', '-', '--read-only'], 0, JSON.stringify(prefix)).value,
+  )
+  await writeFile(join(dir, remaining), savedLoad)
+  files.push([remaining, savedLoad])
   const freight = [
     {
       ...request,
@@ -361,6 +383,28 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'simulate',
       resource: { kind: 'game' },
       arguments: { file: cargo, replay: inbound, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'schedule-load',
+      verb: 'create',
+      resource: { kind: 'replay' },
+      arguments: { ...dispatch, at: '0s', game: cargo },
+    },
+    {
+      ...request,
+      requestId: 'load-order',
+      verb: 'create',
+      resource: { kind: 'batch' },
+      arguments: { ...dispatch, game: cargo },
+    },
+    prefix,
+    {
+      ...request,
+      requestId: 'adjust-load',
+      verb: 'resume',
+      resource: { kind: 'batch' },
+      arguments: { file: remaining },
     },
   ]
   const commands = [
@@ -545,6 +589,14 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('event-contract').value.valueSchema.required, ['crates', 'kg'])
     assert.equal(byId.get('unload').value.state.values['West.loaded'], 7.5)
     assert.equal(byId.get('unload').value.state.values['East.loaded'], 0)
+    assert.deepEqual(byId.get('schedule-load').value, JSON.parse(shipment))
+    assert.deepEqual(byId.get('load-order').value.items, [dispatch])
+    assert.deepEqual(byId.get('partial-load').value, JSON.parse(savedLoad))
+    const adjusted = byId.get('adjust-load').value
+    assert.deepEqual(adjusted.pending.items, [])
+    assert.equal(adjusted.state.values['West.stock'], 3)
+    assert.equal(adjusted.state.values['West.loaded'], -1.5)
+    assert.equal(adjusted.state.waiting, 1)
     return {
       version: browser.version(),
       responses: actual.length,

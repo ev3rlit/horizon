@@ -277,6 +277,40 @@ everlight compile batch --game "$cargo" -f cargo.batch.json --at 4s --replay sch
 
 `--game`은 만들기·합성·검사에서는 선택이고, 재생 입력으로 컴파일할 때는 필수다. `--replay`를 함께 주면 원래 입력 뒤에 묶음을 추가한다. 두 시각이 같으면 원래 입력이 먼저 실행된다. 묶음과 재생 배열은 각각 최대 4,096건이다. `get schema batch`와 `get schema delivery`에서 입력 묶음과 처리 결과의 형식을 확인할 수 있다.
 
+### 묶음 일부를 보내고 이어서 실행하기
+
+`simulate batch`는 새 게임의 0초 시점에 묶음을 한 건씩 보낸다. 먼저 전부 연결할 수 있는지 확인하므로 잘못된 인자가 하나라도 있으면 한 건도 보내지 않는다. 연결 후에는 입력마다 처리 결과가 따로 남는다. `--limit`으로 한 번에 시도할 건수를 정한다.
+
+```sh
+everlight simulate batch -f cargo.batch.json --game "$cargo" --limit 1 --emit continuation \
+  --pass-through > cargo.pending.json
+everlight resume batch -f cargo.pending.json --emit delivery --pass-through |
+  everlight validate delivery --stdin --json > cargo.delivery.json
+node -e "const a=require('node:assert/strict'), r=require('./cargo.delivery.json').value
+  a.deepEqual([r.items,r.remaining,r.errors],[1,0,0])"
+```
+
+기본 결과의 `delivery.items`에 입력별 출력과 오류가 들어 있다. `pending`에는 아직 시도하지 않은 입력만 들어 있다. `--emit delivery`는 코어 보고서를 꺼내고, `--emit continuation`은 코어 스냅샷과 `pending`을 함께 저장할 수 있게 한다. `get schema batch-continuation`으로 CLI의 재개 파일 형식을 조회할 수 있다. 재개할 때 파일의 게임과 남은 입력을 다시 검사한다. 세션 파일은 읽거나 바꾸지 않는다.
+
+```sh
+if everlight simulate batch -f examples/tickets.batch.yaml --game examples/ferry.game.yaml \
+    --emit continuation --json > split-tickets.json
+then
+  exit 1
+fi
+node -e "const a=require('node:assert/strict'), r=require('./split-tickets.json')
+  a.equal(r.error.code,'route.none')
+  a.equal(r.observed.failedIndex,2)
+  a.deepEqual([r.observed.delivery.items.length,r.observed.pending.items.length],[3,1])
+  console.log(JSON.stringify(r.observed.continuation))" |
+  everlight resume batch --stdin --json > final-ticket.json
+node -e "const a=require('node:assert/strict'), r=require('./final-ticket.json').value
+  a.equal(r.state.values['Counter.stock'],3)
+  a.deepEqual(r.delivery.items.map(x=>x.event),['sell'])"
+```
+
+첫 미처리 오류에서 기본적으로 멈추고 종료 코드 1을 돌려준다. `locations`는 실패한 규칙, `observed.inputLocations`는 그 입력의 원문을 가리킨다. 시도한 입력은 실패해도 소비된다. `--on-error continue`를 주면 엔진이 허용하는 한 다음 입력도 보내고, 첫 오류와 전체 처리 내역을 보고한다. 실행기가 중단되어 남은 입력이나 스냅샷을 얻을 수 없으면 `pendingError` 또는 `continuationError`에 사유가 남는다. 오류 후 이어서 실행하려면 위 예제처럼 `observed.continuation`이 있는지 먼저 확인한다.
+
 ### 입력과 관찰 시각을 한 문서로 넘기기
 
 `replay` 문서는 시간순 입력 배열이다. `recording`에는 그 입력과 시드, 끝 시각, 관찰할 시각이 들어간다. 게임은 별도로 제공하므로 같은 명세를 서로 다른 게임에 적용할 수 있다.

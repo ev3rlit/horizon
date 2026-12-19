@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H53 · 전송 결과와 미전송 입력을 보존하는 재개 파일
+
+- `packages/cli/src/{core,recordings,batches,delivery}.ts`, `examples/tickets.batch.yaml`, `tests/{batch-delivery.test.ts,browser-sdk.mjs}`, README와 가이드. `simulate batch`는 0초의 새 실행기에서 `eventBuffer.append/drain`으로 입력을 처리한다. `--limit`, `--on-error`, `--emit delivery|continuation`, `resume batch`를 지원한다. CLI의 `batch-continuation`은 코어 스냅샷과 `pending()`을 분리해 담는다. 실패 시 최초 오류·원인·규칙 위치와 거부된 입력 위치를 보존하고 출력은 항목별로 한 번만 싣는다.
+- 미구현 4건을 확인하고 `node --import tsx --test packages/cli/tests/batch-delivery.test.ts` 4건, A의 타입 검사와 전체 290건 통과. 1건 처리 후 재개한 결과를 한 번에 보낸 상태·스냅샷과 대조했다. 1초 뒤 화물 6kg, 매표 중단 때 재고 4장, 한 건만 재개해 3장이다. 잘못된 재개 버전·커서·남은 필드와 권한·취소도 검사했다.
+- 설치본 검사 중 브라우저 파일의 변수 이름 충돌을 구문 검사로 발견해 수정했다. `npm --prefix packages/cli run test:browser`에서 가이드 54블록, Chrome 159 Worker 37응답이 통과했다. `artifacts/cli/phase-h53{,-before,-focus}.log`, `phase-h53-browser.json`. 실행 중 외부 신호를 동기 버퍼의 특정 순번에 주입하는 과정은 CLI에서 미검증이다. 다음은 `send batch`다. 성공 시 한 세대만 발행하고 중간 실패·경합 때 파일과 구독 내역에 일부만 반영되면 안 된다.
+
 ## 2026-12-20 KST · H52a · 도메인과 AI의 구조화된 명령 값 추적
 
 - 코어의 진행 중인 `domains`, `ai` 공개 계약을 따라 `packages/cli/src/{domains,sessions,journal,behavior}.ts`와 `tests/action-records.test.ts`를 수정했다. `domainSchema`에서 입력 타입을 가져와 실행·세션 기록·AI 시도 내역에 전달한다. `replay domain`이 보고하는 `value` 아래 오류까지 실제 일정으로 연결한다.

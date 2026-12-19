@@ -1,0 +1,7 @@
+kind: batch
+version: 1
+items:
+  - event: sell
+  - event: route
+  - event: fallback
+  - event: sell

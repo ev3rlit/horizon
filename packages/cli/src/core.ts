@@ -126,6 +126,8 @@ export {
   eventBatchSchema,
   deliveryReportSchema,
   type EventBatch,
+  type DeliveryReport,
+  type DrainOptions,
   game,
   expandGame,
   entity as composeEntity,

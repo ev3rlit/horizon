@@ -11,6 +11,7 @@ import {
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
+import { batchContinuation, resumeBatch, simulateBatch } from './delivery.js'
 import { mapSources } from './locations.js'
 import { elapsed, play } from './program.js'
 import { reject, inputFile, text, unwrap, type Environment } from './protocol.js'
@@ -73,8 +74,10 @@ const eventGroup: Resource = {
   kind: 'batch',
   aliases: ['batches'],
   summary: 'An ordered group of untimed event messages',
-  schemas: { batch: eventBatchSchema },
+  schemas: { batch: eventBatchSchema, 'batch-continuation': batchContinuation },
   operations: [
+    simulateBatch,
+    resumeBatch,
     operation({
       effect: 'read',
       permissions: ['read'],

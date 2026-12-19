@@ -40,7 +40,7 @@ const frame = z.strictObject({
 })
 const position = z.int().min(0).max(200000)
 
-export async function recordingTarget(env: Environment, file: string, plugins?: string, key = 'game') {
+export async function recordingGame(env: Environment, file: string, plugins?: string, key = 'game') {
   const doc = await readOperand(env, file, key)
   if (doc.value && typeof doc.value === 'object' && 'kind' in doc.value && doc.value.kind === 'scenario')
     reject(
@@ -48,7 +48,10 @@ export async function recordingTarget(env: Environment, file: string, plugins?: 
       ['arguments', key],
       '시나리오는 compile scenario --emit game으로 게임을 꺼내 지정하세요.',
     )
-  return (await programSource(env, { file, plugins }, doc)).plan
+  return programSource(env, { file, plugins }, doc)
+}
+export async function recordingTarget(env: Environment, file: string, plugins?: string, key = 'game') {
+  return (await recordingGame(env, file, plugins, key)).plan
 }
 function bind(
   doc: Awaited<ReturnType<typeof readSource>>,
