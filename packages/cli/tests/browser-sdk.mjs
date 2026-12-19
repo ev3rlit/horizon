@@ -310,7 +310,35 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'trials' },
       arguments: { file: survey },
     },
+    {
+      ...request,
+      requestId: 'preview-recordings',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: survey, at: '500ms' },
+    },
+    {
+      ...request,
+      requestId: 'validate-grid',
+      verb: 'validate',
+      resource: { kind: 'source' },
+      arguments: { file: coast },
+    },
+    {
+      ...request,
+      requestId: 'bounded-observation',
+      verb: 'compile',
+      resource: { kind: 'trials' },
+      arguments: { file: survey, at: '500ms' },
+    },
   ]
+  const interrupted = {
+    ...request,
+    requestId: 'interrupted-recordings',
+    verb: 'preview',
+    resource: { kind: 'source' },
+    arguments: { file: survey, at: '1s' },
+  }
   const commands = [
     request,
     earlier,
@@ -323,6 +351,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     run,
     ...network,
     ...views,
+    interrupted,
   ]
   const expected = [
     scout,
@@ -348,6 +377,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     cli(['--request', '-', '--read-only'], 0, JSON.stringify(run)),
     ...network.map((cmd, i) => cli(['--request', '-', '--read-only'], i, JSON.stringify(cmd))),
     ...views.map((cmd) => cli(['--request', '-', '--read-only'], 0, JSON.stringify(cmd))),
+    cli(['--request', '-', '--read-only'], 1, JSON.stringify(interrupted)),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -405,7 +435,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       { code: bundle.text, files, commands },
     )
     const actual = JSON.parse(received)
-    assert.deepEqual(actual, expected)
+    assert.equal(actual.length, expected.length)
+    for (const [i, response] of actual.entries()) assert.deepEqual(response, expected[i])
     assert.deepEqual(
       actual.slice(0, 2).map((x) => x.value.status.values.speed),
       [3.2, 4],
@@ -475,6 +506,15 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['morning-7', 'morning-3'],
     )
     assert.deepEqual(actual[26].value[0].result.value.cursors, [0, 3, 4])
+    assert.deepEqual(actual[27].value.trials, { runs: 2, signals: 1 })
+    assert.equal(actual[27].value.time, 0.5)
+    assert.deepEqual(actual[28].value.streaming.deferred, [{ chunk: 'west', asset: 'harbor' }])
+    assert.deepEqual(
+      actual[29].value.runs.map((row) => row.recording.through),
+      [0.5, 0.5],
+    )
+    assert.equal(actual[30].error.code, 'trial.unhandled')
+    assert.deepEqual(actual[30].locations[0].source, ['runs', 0, 'recording', 'inputs', 2])
     return {
       version: browser.version(),
       responses: actual.length,

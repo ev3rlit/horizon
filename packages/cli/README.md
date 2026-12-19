@@ -4,7 +4,7 @@ Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
 - [재생 명세와 프레임별 비교](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기)는 `d19c655`부터 공개된 `recordingSchema`와 `GamePlan.replay`를 사용한다.
-- [여러 시드와 관찰값을 묶어 실행](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기)하려면 `70542c4`의 `everlight-engine/trials`가 포함된 패키지를 설치한다.
+- [여러 시드와 관찰값을 묶어 실행](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기)에서는 `everlight-engine/trials`를 쓴다. [관찰 시각 제한과 구역·실험 미리보기](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기)에는 코어 `06d228a`의 `until`과 `reviewer`가 필요하다.
 - [Node 작업자와 재시도 정책](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기)은 `TrialPlan.dispatch`와 `everlight-engine/trials/node`를 사용한다.
 - [브라우저의 모듈 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기)는 코어 `2f71414`의 `everlight-engine/trials/web`을 쓴다.
 - [구역 전환과 재방문](guides/commands.ko.md#구역을-떠났다가-돌아오기)은 `everlight-engine/streaming`의 `compileStreaming`을 사용한다. 경계를 넘는 접촉에는 `87fa940`의 `probe`와 `act`, 처리·미처리 오류 구분에는 `0e47d3c`의 `StreamEvent`가 필요하다.

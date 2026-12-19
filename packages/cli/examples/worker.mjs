@@ -9,7 +9,7 @@ self.onmessage = async ({ data: { command, files } }) => {
     command,
     {
       project: '.',
-      permissions: ['read', 'execute', 'filesystem'],
+      permissions: ['read', 'execute', 'preview', 'filesystem'],
       async read(name) {
         const content = documents.get(name)
         if (typeof content !== 'string') throw new Error('Unknown document')

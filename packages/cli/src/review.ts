@@ -5,6 +5,7 @@ import {
   pluginLockSchema,
   reviewer,
   type ReviewFailure,
+  type StreamSummary,
   type Suggestion,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
@@ -27,6 +28,12 @@ const suggestion = z.strictObject({
   detail: z.string().optional(),
   description: z.string().optional(),
 }) satisfies z.ZodType<Suggestion>
+const streaming = z.strictObject({
+  chunks: z.int().nonnegative(),
+  inline: z.int().nonnegative(),
+  bodies: z.int().nonnegative(),
+  deferred: z.array(z.strictObject({ chunk: text, asset: text })),
+}) satisfies z.ZodType<StreamSummary>
 const linked = z.strictObject({
   kind: z.enum([
     'world',
@@ -38,11 +45,15 @@ const linked = z.strictObject({
     'snapshot',
     'save',
     'room',
+    'streaming',
+    'trials',
   ]),
   entities: z.int().nonnegative(),
   rules: z.int().nonnegative(),
   save: saveInfo.optional(),
   room: roomSummary.optional(),
+  streaming: streaming.optional(),
+  trials: z.strictObject({ runs: z.int().positive(), signals: z.int().positive() }).optional(),
   plugins: pluginLockSchema.optional(),
 })
 function result<T extends { ok: true }>(value: T | ReviewFailure) {
@@ -73,7 +84,8 @@ async function review(env: Environment, args: Playback) {
 export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
-  summary: 'Review game, composition, scenario, world, domain, network, snapshot, save or room text',
+  summary:
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming or trials text',
   operations: [
     operation({
       ...readFile,

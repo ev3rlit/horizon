@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   compileTrials,
+  until,
+  maxTrialWorkers,
   milliseconds,
   task,
   taskSchema,
@@ -20,6 +22,7 @@ import {
 import { passThrough, readFile, runFile } from './contracts.js'
 import { located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { remapSource } from './locations.js'
+import { elapsed } from './program.js'
 import { recordingInput, recordingTarget } from './recordings.js'
 import { inputFile, ObservedFailure, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -29,6 +32,16 @@ const signals = z.array(text).min(1).max(128).describe('JSON array of entity.com
 const series = {
   seeds: z.array(z.uint32()).min(1).max(2048).describe('Seed overrides in declaration order').optional(),
   passThrough,
+}
+
+const observation = {
+  ...source,
+  passThrough,
+  at: text.describe('Limit each recording to elapsed seconds or a duration').optional(),
+}
+function observedPlan(doc: Awaited<ReturnType<typeof readSource>>, at?: string) {
+  const limit = at === undefined ? undefined : until(elapsed(at))
+  return doc.interpret((value) => compileTrials(limit ? limit(value) : value))
 }
 
 type Recording = z.infer<typeof recordingSchema>
@@ -166,10 +179,10 @@ const group: Resource = {
       ...readFile,
       verb: 'compile',
       summary: 'Produce a standalone trial group with the game and all recordings',
-      args: z.strictObject({ ...source, passThrough }),
+      args: z.strictObject(observation),
       result: trialsSchema,
       async run({ env }, args) {
-        return (await readSource(env, args)).interpret(compileTrials).ir
+        return observedPlan(await readSource(env, args), args.at).ir
       },
     }),
     operation({
@@ -177,12 +190,11 @@ const group: Resource = {
       verb: 'run',
       summary: 'Collect one result per recording in declaration order',
       args: z.strictObject({
-        ...source,
-        passThrough,
+        ...observation,
         workers: z
           .int()
           .min(1)
-          .max(16)
+          .max(maxTrialWorkers)
           .describe('Use this many host workers instead of a sequential run')
           .optional(),
         task: inputFile('Task policies for worker execution (- for stdin)').optional(),
@@ -198,7 +210,7 @@ const group: Resource = {
             '이 호스트가 제공하는 작업자 풀이 없습니다.',
           )
         const main = await readSource(env, args)
-        const plan = main.interpret(compileTrials)
+        const plan = observedPlan(main, args.at)
         if (!args.workers) return complete(unwrap(plan.run()), main.diagnose)
         const policy = await workerTask(env, args.task)
         const result = await plan.dispatch(env.trialPool!(args.workers), {

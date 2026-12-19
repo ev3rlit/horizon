@@ -103,7 +103,7 @@ everlight validate source -f works/expedition.compose.yaml --pass-through |
   everlight preview source --stdin --at 5s --read-only
 ```
 
-`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷, 저장 파일과 방 기록을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
+`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷, 저장 파일, 방 기록, 구역 선언과 실험 묶음을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
 
 - `validate source`는 참조와 초기 상태를 확인한다. 0초에 실행 예정인 규칙도 진행하지 않는다. 성공하면 종류와 엔티티·규칙 수를 알려 준다. `--pass-through`는 검증된 원래 선언을 다음 단계에 전달한다.
 - `preview source`는 사본을 실행해 시각, 출력 횟수와 복구된 오류 수를 보여 준다. `--at`은 경과 초 또는 기간이다. 생략하면 저장 지점이나 선언의 마지막 입력 시점이 기본값이다. 원문 위치와 원인은 실패 응답의 `locations`와 `error`에 남는다.
@@ -119,7 +119,7 @@ everlight diagnose source -f examples/expedition.autosave.yaml --json
 
 `complete source`는 파일을 수정하지 않고 후보와 교체할 범위를 준다. `--offset`을 생략하면 입력 끝에 커서를 놓는다. `start`와 `end`는 원문의 0부터 세는 UTF-16 위치다. `start` 이상 `end` 미만 구간만 `text`로 교체한다. 예제 첫 입력의 후보는 `traveller`다. 셸 명령어 자동완성은 기존 `everlight complete --`를 사용한다.
 
-`diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위 아홉 종류의 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
+`diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위에서 열거한 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
 
 ## 게임 검증부터 재생까지
 
@@ -303,6 +303,27 @@ cmp tickets.report.json workers.report.json
 기본 실행은 현재 프로세스에서 순서대로 처리한다. `--workers`에 1~16을 주면 호스트가 제공한 작업자로 분할한다. 실제 작업자 수는 실행 수를 넘지 않는다. `--workers 1`도 별도 작업자를 만든다. 결과와 실패한 행의 인덱스는 원래 선언 순서를 따른다.
 
 `--task`는 작업자를 지정했을 때 사용할 선언이다. 예제는 전체 8초 안에 `trial.worker`가 발생할 때만 20밀리초 뒤 한 번 더 시도한다. `--timeout`은 밀리초 단위 상한이다. 정책의 시간 제한과 이 상한 중 짧은 쪽을 사용한다. 표준 입력을 읽는 동안 상한을 넘기면 `input.timeout`, 분할 실행 중이면 `task.timeout`이다. 취소·시간 초과·작업자 통신 실패로 실행이 끝나면 개별 작업자의 부분 결과는 내보내지 않는다.
+
+### 실험을 원하는 시각까지만 관찰하기
+
+`compile trials --at`과 `run trials --at`은 각 실행의 끝 시각에 상한을 둔다. 예를 들어 500ms를 지정하면 250ms에 끝나는 실행은 그대로 유지하고 1초에 끝나는 실행은 500ms까지만 진행한다. 뒷부분의 입력도 선언에 남으며 유효성 검사를 받는다. 상한을 적용한 결과에 더 긴 시간을 다시 지정해도 늘어나지 않는다. 전체를 다시 실행할 때는 원래 선언을 사용한다.
+
+```sh
+everlight compile trials -f day.trials.json --at 500ms --pass-through |
+  everlight run trials --stdin --workers 2 --pass-through > early.report.json
+everlight run trials -f day.trials.json --at 500ms --pass-through | cmp early.report.json -
+everlight validate source -f examples/coast.streaming.yaml --json
+everlight preview source -f day.trials.json --at 750ms --json
+if everlight preview source -f day.trials.json --at 1s --json > service-failure.json
+then
+  exit 1
+fi
+node -e "const a=require('node:assert/strict'), p=require('./service-failure.json')
+  a.equal(p.error.code,'trial.unhandled')
+  a.deepEqual(p.locations[0].source,['runs',0,'recording','inputs',2])"
+```
+
+`run trials`로는 미처리 오류 뒤에 실행이 이어진 경우도 보고서에서 확인할 수 있다. `preview source`는 Studio와 같이 첫 미처리 오류를 실패로 보고한다. 이 예제에서는 1초에 들어온 세 번째 입력과 이어진 두 규칙의 위치가 `locations`에 담긴다. 구역 선언은 내장 게임만 검사하고 외부 게임은 `streaming.deferred`에 목록으로 표시한다. 실제로 구역을 활성화하고 저장하려면 [구역 전환 예제](#구역을-떠났다가-돌아오기)를 따른다.
 
 ### 규칙의 오류와 원문 확인하기
 

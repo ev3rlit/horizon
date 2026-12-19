@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H48 · 실험 묶음과 구역을 Studio와 같은 시점에서 검사하기
+
+- `packages/cli/src/{core,review,trials}.ts`, `tests/{batch-review.test.ts,browser-sdk.mjs,studio-locations.mjs}`, `examples/worker.mjs`와 두 가이드·README. 코어 `06d228a`의 `reviewer`와 `until`을 연결했다. `validate/preview source`가 실험 수·관측값 수와 내장·외부 구역 목록을 표시한다. `compile/run trials --at`은 각 기록을 원래 끝 시각 안에서 제한한다. 향후 입력이 남고 원본 선언은 바뀌지 않는다.
+- 최초 4건 중 3건 실패, `node --import tsx --test packages/cli/tests/batch-review.test.ts` 4건과 A의 타입 검사·전체 266건 통과. 두 번째 기록의 세 번째 입력과 관련 규칙 2곳, 외부 자산을 열지 않는 구역 검사, 250ms·1초를 500ms로 제한한 순차·병렬 일치와 완성 후보를 검증했다. `node --import tsx packages/cli/tests/studio-parity.mjs`에서 Chrome 159 WebGL 2 SW의 선택 224곳이 일치했고 동쪽 510m·서쪽 470m인 Boreal 사본이 7,950바이트로 같았다.
+- 최초 브라우저는 호스트에 `preview`가 없어 미리보기를 거부했다. 예제에 읽기 전용 미리보기를 명시했다. 코어가 `EventValue`를 도입하던 중 `trySend`와 타입이 달라 빌드가 잠시 막혔다. 직전 합성·도메인 소스를 사용한 임시 사본과 새 타입이 연결된 체크아웃에서 `npm --prefix packages/cli run test:browser`를 각각 통과했다. 기존 코어 tarball을 설치해 두 번 모두 Worker 31응답, 실험 작업자 5개 시작·종료와 가이드 48블록을 확인했다. `artifacts/cli/phase-h48{,-before,-focus}.log`, `phase-h48-{installed,browser}.json`, `studio-7ZiJ31/report.json`.
+- 필드가 있는 이벤트의 패키지 연동은 미검증이다. 다음은 프로젝트 조각의 합성 오류다. 같은 엔진 오류 내에서 재생 입력과 바인딩이 각각 원본을 가리키고 거부된 두 경우 모두 기준 파일이 보존되어야 한다.
+
 ## 2026-12-20 KST · H47 · 의도 목표와 시나리오 변경안의 원문 구간
 
 - `packages/cli/src/{documents,intents,locations,world-test}.ts`, `tests/{intent-locations.test.ts,headless.test.ts,consumer.mjs}`와 명령 가이드. 한 번 읽은 본문으로 기준 버전과 진단 위치를 구한다. `test intent`와 `test world --against`의 실패가 엔진의 원래 경로와 관측값을 유지하며 선언에 대응한다. `plan/apply scenario`는 수정된 값과 유지된 값을 각각 변경안과 원본에서 찾는다.

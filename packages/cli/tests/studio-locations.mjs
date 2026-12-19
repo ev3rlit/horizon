@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   game,
+  ref,
   compileGame,
   entity,
   component,
@@ -14,6 +15,7 @@ import {
   onError,
   fail,
 } from '../../../src/engine/composition/index.ts'
+import { trials, trial } from '../../../src/engine/trials/index.ts'
 import { parse, stringify } from 'yaml'
 import { compilePersistence, memoryStore, persistence } from '../../../src/engine/persistence/index.ts'
 import { cli, root } from './process.ts'
@@ -51,6 +53,17 @@ export async function sourceParity({ page, button }, dir, boreal) {
   const record = await policy.load('am')
   assert.ok(record.ok)
   const saved = record.value
+  const fixture = async (name) => readFile(join(root, 'packages/cli/examples', name), 'utf8')
+  const ferry = parse(await fixture('ferry.game.yaml'))
+  const inputs = JSON.parse(await fixture('ferry.replay.json'))
+  const survey = trials(
+    ferry,
+    ref('Counter', 'stock'),
+    trial('closed', { through: 0.25, inputs }),
+    trial('crossing', { through: 1, inputs }),
+  )
+  const cells = parse(await fixture('coast.streaming.yaml'))
+  cells.chunks[1].source = scenario
   const cases = [
     [
       'checkpoint.json',
@@ -71,6 +84,8 @@ export async function sourceParity({ page, button }, dir, boreal) {
     ['crew.yaml', twins, ['validate', 'game'], 1],
     ['broken.json', '\uFEFF{"version":1, "entities": [], "version":2}', ['compile', 'game'], 1],
     ['spires.json', JSON.stringify(world, null, 2), ['validate', 'world'], 1],
+    ['survey.json', JSON.stringify(survey, null, 2), ['preview', 'source', '--at', '1s'], 3],
+    ['cells.yaml', stringify(cells), ['preview', 'source', '--at', '1s'], 3],
   ]
   await button('선언 검사').click()
   const panel = page.getByRole('dialog', { name: '선언 검사' })

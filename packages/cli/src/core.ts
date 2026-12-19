@@ -75,12 +75,15 @@ export {
 export {
   compileStreaming,
   streamingSchema,
+  type StreamSummary,
   type StreamOptions,
   type StreamSession,
   type StreamEvent,
 } from '../../../src/engine/streaming/index.js'
 export {
   compileTrials,
+  until,
+  maxTrialWorkers,
   readTrials,
   trials,
   trial,
