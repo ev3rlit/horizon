@@ -178,3 +178,42 @@ test('A batch of replays reports the exact command in the original trial, includ
   assert.deepEqual(locations[0].source, ['runs', 1, 'recording', 'inputs', 0])
   assert.deepEqual(JSON.parse(selected[0]), { at: 1, event: 'dock', entity: 'Unknown' })
 })
+
+test('CLI starts Node workers, preserves original row numbers, and rejects invalid worker options', () => {
+  const doc = JSON.stringify({
+    version: 1,
+    kind: 'trials',
+    game: game(entity('Ship', component('cargo', 1))),
+    signals: [{ kind: 'ref', entity: 'Ship', component: 'cargo' }],
+    runs: ['first', 'second', 'dense', 'fourth'].map((id) => ({
+      kind: 'trial',
+      id,
+      recording: { through: 1, ...(id === 'dense' && { step: 0.000001 }) },
+    })),
+  })
+  const files = { 'boats.json': doc }
+  const parallel = inspect(files, '--workers=2')
+  assert.equal(parallel.report.error.code, 'trial.captureLimit')
+  assert.deepEqual(parallel.report.runs, inspect(files).report.runs)
+  assert.equal(JSON.parse(parallel.selected[0]).id, 'dense')
+  function invalid(...options: string[]) {
+    const result = spawnSync(
+      process.execPath,
+      ['--import', 'tsx', 'scripts/inspect-game.ts', 'missing.json', ...options],
+      { encoding: 'utf8' },
+    )
+    assert.equal(result.status, 1)
+    assert.equal(result.stderr, '')
+    const report = JSON.parse(result.stdout)
+    assert.equal(report.locations, undefined)
+    return report.error.code
+  }
+  for (const size of ['0', '0x1', '1.5', '17', '1e0'])
+    assert.equal(invalid('--workers=' + size), 'trial.size')
+  assert.equal(invalid('--workers=2', '--ir'), 'trial.option')
+  assert.equal(
+    inspect({ 'ship.json': JSON.stringify(game(entity('Ship', component('cargo', 1)))) }, '--workers=2')
+      .report.error.code,
+    'trial.option',
+  )
+})

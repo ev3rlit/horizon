@@ -41,3 +41,49 @@ assert.equal(first.value.events[0].output.value, 7)
 ## 파일에서 실행하기
 
 JSON과 YAML은 동일한 스키마를 사용합니다. `everlight-inspect harbor.trials.yaml --ir`은 검증한 선언, `everlight-inspect harbor.trials.yaml`은 `runs` 배열이 있는 결과를 출력합니다. 실행 자체가 실패했거나 끝까지 진행되지 않으면 종료 코드 1과 함께 나머지 실행 결과도 돌려줍니다. `--schema=trials`와 `--schema=trialReport`로 두 스키마를 읽을 수 있습니다.
+
+## 독립 실행을 여러 코어에 나누기
+
+`plan.run()`은 순차 실행입니다. 충분히 큰 실험에서 `plan.dispatch(nodeWorkers(4))` 또는 `plan.dispatch(webWorkers(4))`로 분할할 수 있습니다. 파일을 읽을 때는 `everlight-inspect harbor.trials.yaml --workers=4`를 사용합니다. `--ir`은 실행하지 않으므로 두 옵션은 따로 씁니다. 작업자 수는 정수 1~16개이고 실제 시작하는 수는 실행 개수를 넘지 않습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, game, ref, seconds } from 'everlight-engine/composition'
+import { compileTrials, trials, seeds } from 'everlight-engine/trials'
+import { nodeWorkers } from 'everlight-engine/trials/node'
+import { task, retry, timeout } from 'everlight-engine/tasks'
+
+const test = trials(game(entity('Port', component('stock', 7))),
+  ref('Port', 'stock'), seeds('evening', { through: 1 }, 31, 3, 7, 2, 9))
+const plan = compileTrials(test)
+const controller = new AbortController()
+const parallel = await plan.dispatch(nodeWorkers(2), {
+  signal: controller.signal,
+  task: task('count', timeout(seconds(12)), retry(2, 'trial.worker')),
+})
+assert.deepEqual(parallel, plan.run())
+```
+
+브라우저에서도 같은 계획과 옵션을 사용합니다. 아래 두 줄은 Vite 애플리케이션에서 위 계획을 실행하는 예입니다.
+
+```ts
+import { webWorkers } from 'everlight-engine/trials/web'
+const report = await plan.dispatch(webWorkers(2))
+```
+
+작업자 코드는 엔진 패키지에 있습니다. 실험 데이터에는 파일 경로나 실행 함수를 넣지 않습니다. 브라우저 어댑터는 [모듈 기준의 Worker URL](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)을 사용합니다. 배포할 때 번들러가 생성한 작업자 파일도 함께 제공하세요. `npm run test:trials:browser`는 Vite 배포 빌드로 이 경로를 검사합니다.
+
+각 작업자는 배정받은 모든 기록에 하나의 게임 계획을 재사용합니다. 두 작업자와 다섯 실행이라면 첫 작업자는 0·2·4번, 두 번째는 1·3번을 맡습니다. 한 실행의 게임 시간, 예약 순서와 난수는 한 작업자가 담당합니다. 응답이 도착하면 원래 실행 ID, 관측 열, 시각, 입력 위치, 이벤트 순서를 검사한 뒤 선언 순서로 모읍니다. 작업자별 완료 순서와 관계없이 `trial.captureLimit`은 원래 실행 번호를 가리킵니다.
+
+| 관측 결과 | 호출자에게 전달되는 값 |
+| --- | --- |
+| 개별 게임의 거부, 복구, 규칙 오류 | 해당 실행의 `events`와 `complete` |
+| 잘못된 크기, 손상된 응답 | `trial.size` 또는 `trial.response`와 작업자 번호 |
+| 작업자 로딩 또는 실행 실패 | `trial.worker`와 `cause`. 명시적으로 재시도할 때만 새 작업자에서 전체를 다시 실행 |
+| 외부 취소, 기한 초과, 전체 한도 초과 | `task.cancelled`, `task.timeout`, `trial.reportLimit` 중 하나. 남은 작업을 중단하고 결과 일부를 게시하지 않음 |
+
+기본 기한은 30초입니다. 작업 정책을 지정하면 `runTask`가 재시도를 합쳐 하나의 기한을 사용합니다. 시도별로 [Node 작업자 종료](https://nodejs.org/docs/latest-v24.x/api/worker_threads.html#workerterminate)를 기다리고 브라우저에서는 [Worker.terminate()](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate)를 호출합니다. 외부 실행기를 연결할 때는 `TrialPool.run(partition, context, slot)`에 검증된 부분 선언을 받아 `executeTrials(partition)`의 결과를 반환하세요. `context.defer`에 해제 작업을 등록하고 `context.signal`이 취소된 뒤 새 작업을 시작하지 마세요. 구조 검사는 작업자가 계산한 수치 자체를 증명하지 않습니다. 같은 입력의 순차 실행과 대조할 수 있는 신뢰된 실행기를 연결하세요.
+
+## 실행 비용 확인하기
+
+`npm run bench:trials`는 같은 선언에서 순차 실행과 작업자 4개 실행을 ABBA 순서로 세 번 반복합니다. 시간에 작업자 시작·게임 재컴파일·데이터 복사·검사·종료를 포함합니다. 매회 입항 횟수로 계산한 독립적인 기대값과 전체 보고서를 대조합니다. [최대 상주 메모리](https://nodejs.org/docs/latest-v24.x/api/process.html#processresourceusage)는 각 모드를 별도 프로세스에서 한 번 실행해 측정합니다. 짧은 실행은 작업자 시작 비용이 커서 기본 순차 실행을 권합니다.

@@ -7,6 +7,11 @@ import type { TrialEvent, TrialTrace, TrialReport } from './schema.js'
 
 export const captureNodes = 250000
 export const reportNodes = 4000000
+export function reportLimit(): never {
+  throw new EngineFault(
+    issue('trial.reportLimit', { kind: 'rejection', context: { limit: reportNodes } }),
+  )
+}
 
 /** Project only the requested numeric slots. The same clock walker also
  * drives replayFrames, including repeated ticks after interrupted commands. */
@@ -86,9 +91,7 @@ export function collect(rows: Iterable<TrialReport[number]>): TrialReport {
     try {
       remaining = walkData(row, { nodes: remaining, depth: 82 })
     } catch {
-      throw new EngineFault(
-        issue('trial.reportLimit', { kind: 'rejection', context: { limit: reportNodes } }),
-      )
+      reportLimit()
     }
     list.push(row)
   }

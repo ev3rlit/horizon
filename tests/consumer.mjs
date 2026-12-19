@@ -321,6 +321,7 @@ try {
   const harborReport = inspect('harbor.trials.json')
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])
+  assert.deepEqual(inspect('harbor.trials.json', '--workers=2'), harborReport)
   assert.equal(inspect('harbor.trials.json', '--ir').runs[0].id, 'rest')
   const project = join(root, 'node_modules', name, 'works')
   await writeFile(join(root,'save.mjs'),`

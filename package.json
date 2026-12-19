@@ -41,11 +41,14 @@
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
+    "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs",
+    "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
     "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",
+    "bench:trials": "npm run build:core && node tests/trials-bench.mjs",
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
     "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
@@ -278,6 +281,14 @@
     "./trials": {
       "types": "./dist/core/trials/index.d.ts",
       "import": "./dist/core/trials/index.js"
+    },
+    "./trials/node": {
+      "types": "./dist/core/trials/node.d.ts",
+      "import": "./dist/core/trials/node.js"
+    },
+    "./trials/web": {
+      "types": "./dist/core/trials/web.d.ts",
+      "import": "./dist/core/trials/web.js"
     },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",

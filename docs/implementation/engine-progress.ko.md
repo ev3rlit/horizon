@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 같은 실험을 Node와 브라우저의 여러 작업자에서 실행
+
+- `70542c4`의 순차 계획에 `plan.dispatch(nodeWorkers(4))`와 `webWorkers(4)`를 연결했다. `src/engine/trials/{index,dispatch,capture,node,node-worker,web,web-worker}.ts`에서 독립 기록을 1~16개 작업자에 나누며 각 작업자가 한 게임 계획을 재사용한다. 작업 정책으로 기한·재시도·취소·해제를 적용하고, 응답을 원본 ID·시간표·커서·열·사건에 맞춰 확인한 뒤 선언 순서로 게시한다. 개별 한도 오류의 실행 번호도 원본으로 돌린다. 한 게임 안의 명령 간 병렬 처리는 범위 밖이다. `scripts/{inspect-game.ts,core-package.mjs}`의 `--workers`와 `docs/trials.ko.md`, `package.json`, `tests/consumer.mjs`의 관련 부분만 반영했다. 별도 `packages/cli` 작업은 수정하지 않았다.
+- `tests/composition-{trial-workers,inspect}.test.ts`, `tests/trials-{fixture,node,browser,bench}.mjs`를 추가·갱신했다. 첫 미구현과 재현 로그는 `artifacts/engine/trial-{jobs-red,node-before,web-before,cli-before,overflow-before}.log`다. 표준 입력의 `--input-type` 상속에 의한 파일 작업자 실패를 고쳤다. 27개 고밀도 기록에서 먼저 온 두 작업자의 400만 값 초과를 늦은 실패가 덮던 문제를 재현하고 즉시 `trial.reportLimit`으로 종료하는지 검사했다.
+- `npm run test:trials`에서 Node 작업자 23개·최대 동시 4개, 취소·기한·강제 종료와 재실행 후 잔존 0개다. `npm run test:trials:browser` Vite 배포 빌드와 Chrome에서 로딩 중 취소·503·응답 손상 후 재실행을 확인했다. 최종 `node tests/trials-browser.mjs`에서도 관측한 작업자 11개 모두 종료됐다. `npm run check`, `worlds:check`, `test:composition` 332건, 별도 CLI의 trials·recordings 10건, `test:consumer`의 임시 설치 후 스레드 실행·IR·문서 예제가 통과했다. `node artifacts/engine/trial-jobs-fuzz.mjs`로 1,200게임·3,600실행·35,422프레임의 순차/분할 보고서와 일반 재생 열을 대조했다. `artifacts/engine/trial-{overflow-done,jobs-core,jobs-consumer,web-final,jobs-fuzz}.log` 참조.
+- `npm run bench:trials`와 수정 후 `node tests/trials-bench.mjs` 각 ABBA 3회, M1 Max·Node 24.18.0에서 작업자 4개 시작·해제 포함. 최종 1,024회 갱신은 순차 0.51ms, 병렬 83.31ms, 8,388,608회는 순차 756.00ms, 병렬 404.25ms가 중앙값이었다. 큰 입력을 새 프로세스로 각각 1회 실행했을 때 최대 상주 메모리 134,720KiB와 366,864KiB. 총 할당 바이트는 측정하지 않았다. `artifacts/engine/trial-bench-{first,final}.log`에 원표본을 남겼다. 자동 분할은 하지 않는다.
+- 다음은 선언 검사와 언어 서버에서 실험과 구역 선언을 연결한다. 규칙을 실행하지 않는 검증과 실제 미리보기를 구분하고, 두 번째 실행 또는 구역에서 난 오류와 원인을 정확한 원문에 대응시킨다.
+
 ## 2026-12-20 KST · 여러 재생의 선택 열과 사건 기록
 
 - `d19c655`에서 이어 `src/engine/trials/{index,schema,capture}.ts`에 `trials(game, ref(...), seeds(...), trial(...))`과 `compileTrialsResult`를 추가했다. 각 시드와 입력은 독립적인 실행기를 가지며 `ticks`, 다음 입력 위치, 선택한 열에 대응하는 판정·출력·효과·처리 여부가 있는 오류를 순서대로 보존한다. `src/engine/composition/{recording,events,simulation,modifiers}.ts`와 `src/engine/network/room-state.ts`가 동일한 시간 순회와 사건 스키마를 공유한다. `src/engine/declarations.ts`의 순회 잔량으로 실행당 25만 값, 전체 400만 값의 한도를 검사한다. 한 실행의 초과는 해당 행의 `trial.captureLimit`으로 남겨 뒤 실행을 계속한다.

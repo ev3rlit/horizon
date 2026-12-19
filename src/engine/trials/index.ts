@@ -3,6 +3,9 @@ import { compileGameResult } from '../composition/simulation.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { readTrials, type TrialReport } from './schema.js'
 import { capture, collect } from './capture.js'
+import { dispatchTrials, type TrialPool, type DispatchOptions } from './dispatch.js'
+export type { TrialPool, DispatchOptions } from './dispatch.js'
+export { maxTrialWorkers } from './dispatch.js'
 export * from './schema.js'
 
 function unwrap<T>(result: Result<T>, base: SourcePath): T {
@@ -36,8 +39,14 @@ export function compileTrials(source: unknown) {
   return Object.freeze({
     ir,
     run: (): Result<TrialReport> => attempt(() => collect(observe()), 'runtime', 'trial.failed'),
+    dispatch: (pool: TrialPool, options?: DispatchOptions) => dispatchTrials(ir, plans, pool, options),
   })
 }
 export const compileTrialsResult = (source: unknown) =>
   attempt(() => compileTrials(source), 'compile', 'trial.invalid')
 export type TrialPlan = ReturnType<typeof compileTrials>
+
+export function executeTrials(source: unknown): Result<TrialReport> {
+  const plan = compileTrialsResult(source)
+  return plan.ok ? plan.value.run() : plan
+}

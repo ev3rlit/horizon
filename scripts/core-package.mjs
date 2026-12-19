@@ -74,14 +74,15 @@ try {
             ['plugins', 'plugins'],
             ['streaming', 'streaming'],
             ['trials', 'trials'],
+            ['trials/node', 'trials/node'],
             ['ui', 'ui'],
             ['world', 'core'],
             ['compile', 'core'],
             ['time', 'core'],
           ])
           ctx.onResolve({ filter: /^\.\.\/(src\/)?engine\// }, ({ path }) => {
-            const part = path.split('/engine/')[1].split('/')[0]
-            const entry = api.get(part)
+            const module = path.split('/engine/')[1]
+            const entry = api.get(module) ?? api.get(module.split('/')[0])
             if (!entry) throw Error('Inspector requires a public subpath for ' + path)
             return { path: name + '/' + entry, external: true }
           })

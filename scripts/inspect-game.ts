@@ -55,7 +55,8 @@ import {
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
 import { streamingSchema } from '../src/engine/streaming'
-import { trialsSchema, trialReportSchema, compileTrials } from '../src/engine/trials'
+import { trialsSchema, trialReportSchema, compileTrials, maxTrialWorkers } from '../src/engine/trials'
+import { nodeWorkers } from '../src/engine/trials/node'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -123,6 +124,7 @@ async function inspect() {
       behavior: { type: 'string' },
       seed: { type: 'string' },
       replay: { type: 'string' },
+      workers: { type: 'string' },
       schema: { type: 'string' },
       ir: { type: 'boolean' },
       trace: { type: 'boolean' },
@@ -145,7 +147,7 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
-        'everlight-inspect <trials> [--ir]',
+        'everlight-inspect <trials> [--ir|--workers=<1..16>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
         'everlight-inspect <network> --peer=<id> [--at=<seconds>] [--replay=<file>] [--seed=<uint32>]',
         'everlight-inspect <room> [--peer=<id>] [--at=<seconds>]',
@@ -167,6 +169,15 @@ async function inspect() {
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.workers !== undefined) {
+    const option = Object.keys(values).find((key) => key !== 'workers')
+    if (option)
+      throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option } }))
+    if (!/^[1-9]\d*$/.test(values.workers) || Number(values.workers) > maxTrialWorkers)
+      throw new EngineFault(
+        issue('trial.size', { phase: 'validation', kind: 'rejection', path: ['size'] }),
+      )
+  }
   if (values.rule !== undefined && !values.failures)
     throw Error('--rule은 --failures와 함께 지정하세요.')
   if (
@@ -276,12 +287,15 @@ async function inspect() {
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'trials') {
-    const option = Object.keys(values).find((key) => key !== 'ir')
+    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'workers')
     if (option)
       throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option } }))
     const plan = compileTrials(document)
     if (values.ir) return plan.ir
-    const result = plan.run()
+    const result =
+      values.workers === undefined
+        ? plan.run()
+        : await plan.dispatch(nodeWorkers(Number(values.workers)))
     if (!result.ok) throw new EngineFault(result.error)
     const runs = result.value
     const failed = runs.findIndex((row) => !row.result.ok || !row.result.value.complete)
@@ -293,6 +307,8 @@ async function inspect() {
     }
     return { ok: true, kind: 'trials', runs }
   }
+  if (values.workers !== undefined)
+    throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option: 'workers' } }))
   const isDomain =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'domain'
   if (values.behavior !== undefined && !isDomain) throw Error('--behavior에는 도메인 선언이 필요합니다.')
