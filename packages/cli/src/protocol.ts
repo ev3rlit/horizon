@@ -33,6 +33,12 @@ export const commandSchema = z.strictObject({
   context: contextSchema,
 })
 export type Command = z.infer<typeof commandSchema>
+export const pipelineSchema = z.strictObject({
+  kind: z.literal('everlight.pipeline'),
+  version: z.literal(1),
+  steps: z.array(commandSchema).min(1).max(64),
+})
+export type Pipeline = z.infer<typeof pipelineSchema>
 export type Response<T = unknown> = {
   protocolVersion: '1'
   requestId: string | null

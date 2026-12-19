@@ -11,6 +11,12 @@ import {
 import { parseCommand, requestIdOf } from './wire.js'
 import type { Operation, Registry } from './registry.js'
 
+export function readOnlyPermissions(env: Environment) {
+  return env.permissions.filter((permission) =>
+    ['read', 'filesystem', 'execute', 'preview'].includes(permission),
+  )
+}
+
 /** A handler receives the host's granted capabilities. A read or preview can
  * use document hashes and checks but can never publish through the command port. */
 function scopedEnvironment(host: Environment, op: Operation, preview: boolean): Environment {

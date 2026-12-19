@@ -176,6 +176,28 @@ everlight --request validate.command.json --read-only | everlight compile game -
 
 `--pass-through`는 명령을 저장할 때 넣는다. 실행 시에는 저장된 옵션을 사용한다. 성공한 경우 원래 명령과 동일하게 선언만 전달하고 실패 시 요청 ID를 포함한 오류를 반환한다. 스트림의 출력 형식은 실행할 때 선택한다.
 
+### 저장한 명령으로 파이프라인 만들기
+
+```sh
+everlight compile game --stdin --pass-through --request-id lower --emit-command > lower.json
+everlight inspect entity Scout --stdin --replay "$inputs" --at 5.5s \
+  --request-id read --emit-command > read.json
+everlight compose pipeline -f validate.command.json --with lower.json --pass-through |
+  everlight compose pipeline --stdin --with read.json --pass-through > scout.pipeline.json
+everlight validate pipeline -f scout.pipeline.json --json
+everlight run pipeline -f scout.pipeline.json --read-only --json |
+  node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.result.status.values.speed,3.2)"
+```
+
+`compose pipeline`은 명령이나 기존 파이프라인 두 개를 순서대로 합친다. `get schema pipeline`에서 형식을 볼 수 있다. 각 단계는 서로 다른 요청 ID를 쓴다. 1~64개의 완결된 명령이 들어간다. 첫 단계도 표준 입력을 받을 수 있다. 그때는 파이프라인 자체를 파일로 지정한다.
+
+- `validate pipeline`은 전체 단계의 등록 상태, 인자 스키마, 권한과 연결을 점검한다. 각 단계가 읽는 실제 선언과 앞 단계가 만든 값은 실행할 때 검증한다.
+- 이전 단계는 `--pass-through`로 선언을 내보내고 다음 단계는 `--stdin` 또는 `-f -`로 받는다. 중간 전달은 각 4 MiB 이하의 JSON 한 건이다. 마지막 단계에도 전달을 지정한 경우 `run pipeline --pass-through`로 결과를 꺼내 별도 명령에 연결할 수 있다.
+- 조회·비공개 실행·미리보기만 허용한다. 문서 변경, 세션 변경, 구독, 파이프라인의 중첩 실행은 거부한다. 권한은 호스트에서 부여한 범위로 제한된다.
+- 실패하면 즉시 중단한다. `error`에 원래 오류를 유지하고 `observed.pipeline`에 실패한 단계의 인덱스와 요청 ID, 완료된 요청 ID 목록을 기록한다. 중간 입력의 `locations[].file`은 `-`다. 해당 위치는 직전 단계가 보낸 JSON을 기준으로 한다. 중단된 시뮬레이션의 부분 결과는 `observed.step`에서 확인한다.
+
+### 규칙의 오류와 원문 확인하기
+
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.
 
 ```sh

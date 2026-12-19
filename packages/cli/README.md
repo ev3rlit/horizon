@@ -74,7 +74,7 @@ Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를
 | `--json` 또는 `--format json` | stdout에 JSON 응답 한 건을 쓴다. `protocolVersion`, `requestId`, `ok`와 `value` 또는 `error`가 있다. 실패 시 `observed`에 관측한 부분 결과가 들어갈 수 있다. |
 | `--format yaml` | 같은 응답을 YAML 한 문서로 쓴다. |
 | `--pass-through` | 지원 명령에서 성공한 선언만 전달한다. 기본 형식은 JSON이다. 실패는 일반 오류 계약을 따른다. 파이프에서는 `set -o pipefail`을 권장한다. |
-| `--emit-command` | 대상 명령을 실행하지 않고 정규 명령 선언 한 건을 내보낸다. |
+| `--emit-command` | 대상 명령을 실행하지 않고 정규 명령 선언 한 건을 내보낸다. [여러 명령을 하나로 합성](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기)할 수 있다. |
 | `watch events --format ndjson` | 확정된 이벤트를 줄마다 한 건씩 전달한다. 중간에 실패하면 stderr에 오류 응답 한 건을 쓰고 1로 종료한다. |
 
 파일은 `-f` 또는 `--file`로 지정한다. `--stdin`과 `-f -`는 표준 입력으로 완결된 문서 하나를 읽는다. `.json`, `.yaml`, `.yml`을 지원한다. 표준 입력이 `{` 또는 `[`로 시작하면 JSON으로 해석한다. 중괄호를 쓴 YAML은 `--input-format yaml`로 명시한다. 중복 키, YAML 별칭, 잘린 문서, 보조 입력과의 표준 입력 중복을 거부한다. 명령은 비대화형이다. `--timeout`은 표준 입력 및 이벤트 구독의 밀리초 대기 한도다. 기본은 10,000이고 범위는 1~600,000이다. 동기 컴파일의 CPU 시간은 제한하지 않는다.

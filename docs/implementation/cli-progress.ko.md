@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H27 · 명령 선언과 파이프라인의 합성
+
+- `packages/cli/src/{index,protocol,pipeline,cli,service}.ts`, README, 명령 가이드, `tests/{pipeline.test.ts,browser-sdk.mjs}`. `compose/validate/run pipeline`에서 명령 파일과 명령 묶음을 순서대로 연결한다. 전체 단계를 미리 검사하고 단일 입력, 요청 ID, 권한, 최대 64단계와 중간 전달 4 MiB를 확인한다. 읽기·실행·미리보기만 가능하며 변경 명령과 이벤트 구독은 별도로 실행한다.
+- 최초 5건 실패 및 미사용 타입 오류를 수정했다. 명령별 오류와 중단된 게임 상태를 보존하고 등록 변경·취소·권한 위반·큰 입력에서 후속 호출이 없었다. 실제 Bash 파이프, 명령 묶음, SDK와 설치본 Chrome 159 Worker의 마지막 Scout 결과가 같았다. A의 타입 검사와 전체 192건, `npm --prefix packages/cli run test:browser` 가이드 28블록 및 Worker 15건 통과. `artifacts/cli/{phase-h27-before.log,phase-h27-contracts.log,phase-h27.log,consumer.json}`.
+- 전달될 실제 값은 각 명령이 실행 시 검사한다. 부분 JSON을 적용하거나 여러 파일에 쓰지 않는다. 다음은 코어 `907f4b5`의 도메인 명령 인수다. 수동·예약·AI가 같은 범위와 기본값을 따르고 거부나 미리보기에서 세션을 변경하지 않아야 한다.
+
 ## 2026-12-20 KST · H26 · 관찰식과 결합된 질의의 원문 추적
 
 - `packages/cli/src/{input,entities,observations,program,query}.ts`, 명령 가이드와 `tests/observation-locations.test.ts`. 외부 수식·조건식·카탈로그와 질의에 각각 원문을 연결했다. 결합된 조건의 코어 경로를 유지하고 `locations[].source`로 실제 파일 위치를 나타낸다. 중단된 프레임에서는 첫 실행 오류와 조회 중 오류 및 원문을 따로 보존한다.

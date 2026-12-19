@@ -1,5 +1,5 @@
 import { readDocument, inputPath } from './input.js'
-import { preflight } from './service.js'
+import { preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
@@ -150,9 +150,7 @@ export async function runCli(
       const env: Environment = {
         ...bindEnvironment(host),
         timeoutMs: Math.min(invocation.timeout, host.timeoutMs ?? Infinity),
-        permissions: invocation.readOnly
-          ? host.permissions.filter((p) => ['read', 'filesystem', 'execute', 'preview'].includes(p))
-          : host.permissions,
+        permissions: invocation.readOnly ? readOnlyPermissions(host) : host.permissions,
         ...(invocation.format === 'ndjson' && {
           async onEvent(event, signal) {
             if (host.onEvent) await host.onEvent(event, signal)

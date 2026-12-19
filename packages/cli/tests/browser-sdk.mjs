@@ -109,7 +109,32 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       arguments: { file: story, plugins: selection, locations: true },
     },
   ]
-  const commands = [request, earlier, invalid, denied, wrong, resources, ...language, ...selected]
+  const pipelinePath = 'scout.pipeline.json'
+  const { file, ...playback } = request.arguments
+  const pipeline = JSON.stringify({
+    kind: 'everlight.pipeline',
+    version: 1,
+    steps: [
+      {
+        ...request,
+        requestId: 'compile',
+        verb: 'compile',
+        resource: { kind: 'game' },
+        arguments: { file, passThrough: true },
+      },
+      { ...request, arguments: { ...playback, stdin: true } },
+    ],
+  })
+  await writeFile(join(dir, pipelinePath), pipeline)
+  files.push([pipelinePath, pipeline])
+  const run = {
+    ...request,
+    requestId: 'pipe',
+    verb: 'run',
+    resource: { kind: 'pipeline' },
+    arguments: { file: pipelinePath },
+  }
+  const commands = [request, earlier, invalid, denied, wrong, resources, ...language, ...selected, run]
   const expected = [
     scout,
     cli(['inspect', 'entity', 'Scout', ...params.slice(0, -1), '5s', '--request-id', 'early']),
@@ -131,6 +156,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
         JSON.stringify(command),
       ),
     ),
+    cli(['--request', '-', '--read-only'], 0, JSON.stringify(run)),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -209,6 +235,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.ok(
       actual[13].value.locations.some((item) => item.match === 'generated' && item.file === story),
     )
+    assert.deepEqual(actual[14].value, {
+      completed: ['compile', request.requestId],
+      result: scout.value,
+    })
     return {
       version: browser.version(),
       responses: actual.length,
