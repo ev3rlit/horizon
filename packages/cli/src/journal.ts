@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { BehaviorDecision, DomainPlan, SimulationOptions, StructuralChange } from './core.js'
+import type { ActionValue } from './domains.js'
 import { name, streamedEvent } from './protocol.js'
 
 export const capacity = 512
@@ -89,7 +90,7 @@ export function journal(generation: number, previous?: History, domain?: DomainP
         checks: decision.checks.map((c) => c.matched),
       })
     },
-    finish(action: Action, time: number, command?: string, value?: number): History {
+    finish(action: Action, time: number, command?: string, value?: ActionValue): History {
       append('session.' + action, {
         time,
         ...(command && { command }),

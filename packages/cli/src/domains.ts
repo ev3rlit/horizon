@@ -44,8 +44,9 @@ const geometry = z.strictObject({
   bodyRadius: domainSchema.shape.bodies.element.shape.radius,
 })
 export const argument = domainSchema.shape.commands.element.options[0].shape.value
-  .describe('Override a command default within its declared range')
+  .describe('Supply a number or all declared public fields as a JSON object')
   .optional()
+export type ActionValue = z.output<typeof argument>
 const actions = z
   .array(z.strictObject({ command: entityId, at: z.union([text, z.number()]), value: argument }))
   .min(1)
@@ -131,7 +132,7 @@ export const validateActions = operation({
 
 async function runDomain(
   env: Environment,
-  args: Playback & { actions?: string; value?: number },
+  args: Playback & { actions?: string; value?: ActionValue },
   id?: string,
 ) {
   if (args.value !== undefined && !id)
@@ -148,7 +149,7 @@ async function runDomain(
   const events = observe(args.trace, undefined, data.diagnose)
   const run = prepare(data, events.observers)
   const port = domain.connect(run)
-  const completed: (Pick<Receipt, 'command' | 'contact'> & { time: number; value?: number })[] = []
+  const completed: (Pick<Receipt, 'command' | 'contact'> & { time: number; value?: ActionValue })[] = []
   function report() {
     const observed = events.report()
     return {
@@ -183,10 +184,11 @@ async function runDomain(
           error.code === 'domain.command'
         const locations = invalid
           ? input &&
-            remapSource(input.diagnose, input.diagnose, () => [
-              index,
-              error.code === 'domain.argument' ? 'value' : 'command',
-            ])(error)
+            remapSource(input.diagnose, input.diagnose, (path) =>
+              error.code === 'domain.argument'
+                ? [index, ...(path[0] === 'value' ? path : ['value'])]
+                : [index, 'command'],
+            )(error)
           : data.diagnose(error)
         throw new ObservedFailure(error, { ...report(), replayCursor: run.replayCursor }, locations)
       }

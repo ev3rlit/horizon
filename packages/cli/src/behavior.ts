@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { behaviorSchema, compileBehavior, compileDomain, errorSchema } from './core.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { route, composeBehavior } from './routes.js'
-import { receipt } from './domains.js'
+import { argument, receipt } from './domains.js'
 import { inputPath, readSource, readOperand, source } from './input.js'
 import { entityId, eventFields, observe, play, prepare, programSource } from './program.js'
 import { checkCancelled, ObservedFailure, reject, inputFile } from './protocol.js'
@@ -20,7 +20,7 @@ export const behaviorDecision = z.strictObject({
     z.strictObject({
       path,
       command: entityId,
-      value: z.number().optional(),
+      value: argument,
       error: errorSchema.optional(),
     }),
   ),

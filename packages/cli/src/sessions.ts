@@ -30,7 +30,7 @@ import {
 } from './checkpoints.js'
 import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
-import { receipt, argument, validateActions, actionIdentifiers } from './domains.js'
+import { receipt, argument, validateActions, actionIdentifiers, type ActionValue } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
 import { located, readSource, source, type Source } from './input.js'
 import { overlaidSource } from './locations.js'
@@ -98,7 +98,7 @@ type Candidate = {
   edit?: z.output<typeof editReport>
   changes?: z.output<typeof changeSchema>
   receipt?: Receipt
-  argument?: number
+  argument?: ActionValue
   decision?: BehaviorDecision
   domain?: Session['domain']
 }

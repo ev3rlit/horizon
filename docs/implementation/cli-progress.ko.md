@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H52a · 도메인과 AI의 구조화된 명령 값 추적
+
+- 코어의 진행 중인 `domains`, `ai` 공개 계약을 따라 `packages/cli/src/{domains,sessions,journal,behavior}.ts`와 `tests/action-records.test.ts`를 수정했다. `domainSchema`에서 입력 타입을 가져와 실행·세션 기록·AI 시도 내역에 전달한다. `replay domain`이 보고하는 `value` 아래 오류까지 실제 일정으로 연결한다.
+- 코어 변경으로 타입 오류 3건, AI 결과 스키마와 실제 필드 위치의 불일치 2건을 재현했다. A의 타입 검사와 `node --import tsx --test packages/cli/tests/action-*.test.ts` 6건 통과. 상자 수만 허용한 두 요청이 1초 후 합계 15kg을 만들었다. 무게 덮어쓰기·범위 초과·소수·잘못된 형식에서 기존 세션 바이트는 같았다. `artifacts/cli/phase-h53-core-change.log`, `phase-h52a-{before,focus}.log`.
+- 이 시점에서는 새 도메인 형식의 설치본·통신을 검증하지 않았다. `acceptsArgument`가 불리언만 반환하므로 실행 전 검사에서는 잘못된 값 전체를, 실제 거부 시에는 코어가 지정한 필드를 표시한다. 다음은 H53의 재개 파일과 남은 입력을 실제 CLI와 설치한 Worker에서 대조하는 일이다.
+
 ## 2026-12-20 KST · H52 · 입력 묶음 합성과 예약, 전송 보고서 검사
 
 - `packages/cli/src/{core,index,completion,batches}.ts`, `tests/batch-authoring.test.ts`, README와 명령 가이드. 코어 `17b3588`의 `batch`, `message`, `cues`와 `GamePlan.withInputs`로 `create/compose/validate/compile batch`를 연결했다. `validate delivery`는 전송하지 않고 보고서를 읽는다. 게임을 지정하면 전체 입력을 연결하고 이전 재생 또는 좌우 조각의 실제 잘못된 필드를 표시한다.
