@@ -168,6 +168,22 @@ export class Runtime {
     readonly renderer: Renderer,
     private compile: Compiler,
   ) {}
+  private selectPlayback(next: World, preserve: boolean) {
+    if (!next.simulation) return
+    const current = this.playback
+    // Parsed declarations are detached. Compare only during authoring edits,
+    // never in the frame loop. A new document load always owns a new cursor.
+    if (
+      preserve &&
+      current &&
+      next.seed === current.seed &&
+      JSON.stringify(next.simulation) === JSON.stringify(current.score)
+    ) {
+      next.simulation = current.score
+      return current
+    }
+    return timeline(next.simulation, next.seed)
+  }
   async load(source: string | World, mode: boolean | StartView = false) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.pending?.abort()
@@ -175,8 +191,8 @@ export class Runtime {
     let playback: Timeline | undefined
     try {
       const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
-      playback = next.simulation && timeline(next.simulation, next.seed)
       const preserve = mode === true
+      playback = this.selectPlayback(next, preserve)
       // Resolve an explicit start before allocating a candidate. The trial
       // draw is the requested view, even when it is far from frame zero.
       const view = typeof mode === 'boolean' ? undefined : resolveStart(next, mode)
@@ -249,9 +265,9 @@ export class Runtime {
       const previous = this.stage
       this.stage = stage
       this.world = next
-      this.playback?.dispose()
+      if (!preserve || !this.generation || this.playback !== playback) this.generation++
+      if (this.playback !== playback) this.playback?.dispose()
       this.playback = playback
-      if (!preserve || !this.generation) this.generation++
       this.clock = clock
       this.manual = manual
       if (previous !== stage) previous?.dispose()
@@ -269,12 +285,20 @@ export class Runtime {
   update(source: string | World) {
     const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
     if (this.closed || !this.stage?.canReuse?.(next)) return false
-    const playback = next.simulation && timeline(next.simulation, next.seed)
-    playback?.sample(next, Math.min(this.clock.time, next.camera.at(-1)!.at))
+    const playback = this.selectPlayback(next, true)
+    if (this.playback !== playback) {
+      try {
+        playback?.sample(next, Math.min(this.clock.time, next.camera.at(-1)!.at))
+      } catch (error) {
+        playback?.dispose()
+        throw error
+      }
+      this.generation++
+      this.playback?.dispose()
+      this.playback = playback
+    }
     this.pending?.abort()
     this.world = next
-    this.playback?.dispose()
-    this.playback = playback
     this.clock.duration = next.camera.at(-1)!.at
     this.clock.seek(this.clock.time)
     return true

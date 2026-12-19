@@ -853,3 +853,49 @@ test('Committed live and delayed outputs reach scoped receivers once, silent see
   end()
   await engine.dispose()
 })
+
+test('Hot material edits preserve the active cursor and receivers until simulation inputs actually change', async () => {
+  const { game, entity, component, when, event, increment, emit, ref } =
+    await import('../src/engine/composition')
+  const lamp = ref('lamp', 'on')
+  const document = JSON.parse(a)
+  document.simulation = {
+    game: game(
+      entity('lamp', component('on', 0), when(event('switch'), increment('on', 1), emit('prompt'))),
+    ),
+    bindings: [],
+  }
+  const { engine } = setup()
+  const prepare = engine.renderer.prepare
+  engine.renderer.prepare = (...args) => ({
+    ...prepare(...args),
+    canReuse: (world) => world.name !== 'Fail',
+  })
+  await engine.load(document)
+  const epoch = engine.displayed!.generation
+  const messages: string[] = []
+  engine.subscribeOutput((out) => messages.push(out.name))
+  assert.ok(engine.trySend('switch').ok)
+  document.render.exposure = 1.2
+  await engine.load(JSON.stringify(document), true)
+  assert.equal(engine.read(lamp), 1)
+  assert.equal(engine.recording().length, 1)
+  assert.ok(engine.trySend('switch').ok)
+  await assert.rejects(engine.load({ ...document, name: 'Fail' }, true), /draw error/)
+  document.render.bloom = 0.05
+  assert.ok(engine.update(document))
+  engine.draw()
+  assert.equal(engine.read(lamp), 2)
+  assert.equal(engine.displayed!.generation, epoch)
+  assert.ok(engine.trySend('switch').ok)
+  assert.deepEqual(messages, ['prompt', 'prompt', 'prompt'])
+  document.simulation.inputs = [{ at: 0, event: 'switch' }]
+  assert.ok(engine.update(document))
+  engine.draw()
+  assert.equal(engine.displayed!.generation, epoch + 1)
+  assert.equal(engine.read(lamp), 1)
+  assert.equal(engine.recording().length, 1)
+  assert.ok(engine.trySend('switch').ok)
+  assert.equal(messages.length, 3)
+  await engine.dispose()
+})

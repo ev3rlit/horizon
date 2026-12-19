@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 5 · 재질 변경과 타임라인 수명
+
+`fd68f40` 이후 `tests/runtime.test.ts`에서 노출만 편집한 뒤 1이 0으로 초기화되는 문제를 재현했다. `src/engine/runtime.ts`에서 같은 시드와 같은 실행 선언의 보존 모드에 활성 타임라인을 재사용한다. 실패한 시험 그리기는 기존 타임라인을 해제하지 않는다. 시나리오가 바뀌면 새 세대를 알린다.
+
+`artifacts/engine/hot-live-before.log` 실패 후 `hot-live.log`의 런타임 25건, 합성 91건, 타입 검사와 `hot-live-studio.log`의 `npm run test:composition:studio`, `test:frame-pipeline`, `GL=1 npm run test:ui:impact`를 통과했다. 기존 해안 변경은 유지했다.
+
+다음은 6번이다. 등록한 기능을 탐색하고 기대 상태와 이벤트를 충족하는 옵션을 찾은 뒤 독립적인 두 실행과 역편집으로 검증한다.
+
 ## 2026-12-20 KST · 5 · 선택형 피격 규칙과 실제 장치 경계
 
 `b0874a9` 위에 `src/plugins/impact.ts`, `src/game-ui/{impact,impact-hud,presentation,canvas}`, `src/player/main.ts`의 분기와 접근성 상태 표시를 추가했다. `tests/ui-impact.test.tsx`, `tests/impact-player.mjs`는 방어막 거부, 고장 중 원자적 복원, 소진, 재시작과 교체 뒤 해제를 다룬다. 사격장은 로컬 좌표의 구형 표적을 쓴다. 기존 월드의 지형 자체에 탄도 판정을 넣지는 않았다.
