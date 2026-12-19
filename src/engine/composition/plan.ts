@@ -55,10 +55,26 @@ export type Instruction = { path: Path } & (
   | { kind: 'emit'; name: string; value: Compute }
   | { kind: 'wait'; duration: number }
   | { kind: 'sequence'; stages: Instruction[][] }
-  | { kind: 'parallel'; body: Instruction[] }
+  | { kind: 'parallel'; body: Instruction[]; staged: boolean }
   | { kind: 'chance'; probability: number; body: Instruction[] }
   | { kind: 'guard'; test: Predicate; body: Instruction[] }
 )
+function staged(op: Instruction): boolean {
+  switch (op.kind) {
+    case 'wait':
+    case 'sequence':
+    case 'recover':
+    case 'atomic':
+      return true
+    case 'parallel':
+      return op.staged
+    case 'guard':
+    case 'chance':
+      return op.body.some(staged)
+    default:
+      return false
+  }
+}
 export type Action = { id: string; entity: string; path: Path; instructions: Instruction[] }
 export type Reaction =
   { kind: 'derive'; slot: number; compute: Compute } | { kind: 'edge'; test: Predicate; action: Action }
@@ -336,7 +352,7 @@ export function linkGame(game: Game, registry: Algebra) {
             return childOp
           })
           if (fallible > 1) failures.push({ code: 'parallel.failed', path })
-          return { kind: 'parallel', body, path }
+          return { kind: 'parallel', body, path, staged: body.some(staged) }
         }
         case 'guard':
           return {

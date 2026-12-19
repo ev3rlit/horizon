@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 같은 틱의 합류와 복구 범위
+
+`4cc13f1` 뒤 `tests/composition-parallel-time.test.ts`의 1초 공기 잠금장치 실험에서 실패 둘이 다른 프레임이 되거나 하나가 사라졌다. `composition/{plan,simulation,continuation,parallel,schedule}.ts`에 분기와 합류의 공유 참조를 보존했다. 같은 틱에 깨어나는 형제 분기는 선언 순서로 실패를 모은다. 다른 입력은 소비하지 않는다. 앞선 성공과 뒤에 실행할 분기는 보존하고 일치하는 복구가 대체한 작업은 정리한다. 별도 조건 진입 규칙의 지연 작업은 호출자의 완료 뒤에 그 복구를 재사용하지 않는다. `docs/algebra.ko.md`와 추가된 `docs/snapshot.schema.json`의 두 노드 형식 참조. 기존 저장 형태도 읽는다.
+
+`artifacts/engine/parallel-time-before.log` 4건과 `parallel-time-edge-before.log` 2건의 재현 실패를 수정했다. `parallel-oracle.log`에서 성공·거부·실패가 발생하는 27가지 조합을 틱마다 JSON으로 왕복 후 별도 기대값과 대조했다. `npm run check`, `test:composition` 126건, `schema`, `worlds:check` 11개, `npm test` 525건 통과. `test:consumer`의 독립 설치도 통과했다. `parallel-time-final.log`, `parallel-aggregate-full.log`, `parallel-time-consumer.log` 참조. 월드 스키마는 작업 직전 파일과 바이트 단위로 동일했고 커밋 범위에서 제외한다.
+
+다음은 저장된 분기와 대기 연결이 원본 선언과 다른 경우를 주입한다. 잘못된 복원이 라이브 상태나 구독을 교체하지 않아야 한다.
+
 ## 2026-12-20 KST · 병행 준비 단계의 독립 오류
 
 `d3ab447`의 독립 설치 검증은 `artifacts/engine/stability-consumer.log`에서 통과했다. 이어 `tests/composition-parallel.test.ts`에서 첫 분기의 거부가 뒤의 실패와 잘못된 호스트 연산을 가리는 현상을 재현했다. `parallel-before.log`의 5건 중 4건이 실패했다. `composition/{parallel,simulation,plan,index,dsl}.ts`에서 여러 분기가 동시에 준비에 실패하면 `parallel.failed`와 선언 순서의 `parallelReport`를 돌려준다. 하나만 실패하면 그 코드와 경로가 유지된다. 불변식 위반 이후 분기는 실행하지 않는다. 면역 검사는 본문보다 먼저 실행한다.

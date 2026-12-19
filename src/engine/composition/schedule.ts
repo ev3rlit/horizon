@@ -83,6 +83,21 @@ export class Scheduler<T> {
     this.heap[index] = entry
   }
 
+  /** Only the failing group's siblings are resumed here. Unrelated work at
+   * the same tick retains its place, even across a second advanceTo call. */
+  collect(due: number, matches: (resume: T) => boolean) {
+    if (this.due !== due || !this.pending) return []
+    const dueNow = this.heap
+      .filter((e) => 'resume' in e && e.due === due && matches(e.resume))
+      .sort((a, b) => a.rank - b.rank)
+    const resumes = dueNow.flatMap((e) => ('resume' in e ? [e.resume] : []))
+    if (resumes.length) {
+      const selected = new Set(resumes)
+      this.cancel((item) => selected.has(item))
+    }
+    return resumes
+  }
+
   cancel(matches: (resume: T) => boolean) {
     if (!this.pending) return
     let size = 0

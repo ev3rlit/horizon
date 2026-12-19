@@ -27,7 +27,15 @@ export type { EffectChange } from './modifiers.js'
 import { readSnapshot, unpack, type Snapshot } from './snapshot.js'
 export { snapshotSchema, type Snapshot } from './snapshot.js'
 import type { Part } from './dsl.js'
-import { saveFlow, restoreFlow, type Done, type Recovery, type Resume } from './continuation.js'
+import {
+  saveFlow,
+  restoreFlow,
+  type Done,
+  type Recovery,
+  type Resume,
+  type Group,
+  type Branch,
+} from './continuation.js'
 import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, replaySchema, type GameInput, type Game, type Ref } from './schema.js'
 import {
@@ -40,7 +48,7 @@ import {
   type Layout,
 } from './plan.js'
 import { checkSchedule, Scheduler } from './schedule.js'
-import { parallelFailure, type BranchState } from './parallel.js'
+import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
 export type Output = { time: number; rule: string; entity: string; name: string; value: number }
@@ -196,7 +204,8 @@ class Simulation {
   private readonly journal: Before[] = []
   private touched = 0
   private readonly changedEdges: number[] = []
-  private readonly completedJoins: Extract<Done, { kind: 'join' }>[] = []
+  private readonly completedJoins: Extract<Done, { kind: 'join' | 'branch' }>[] = []
+  private failures = new ParallelFailures()
   private staging = false
   private readonly diagnostics: EngineIssue[] = []
   private earliest = Infinity
@@ -605,7 +614,7 @@ class Simulation {
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
     this.mark(this.layout.dependents[slot])
   }
-  private settle(initial = false, recovery?: Recovery) {
+  private settle(initial = false) {
     // Downstream reactions always have a higher rank. A diamond therefore
     // observes both updated inputs and executes once per change set.
     for (let i = this.earliest; i <= this.latest; i++) {
@@ -621,7 +630,9 @@ class Simulation {
         const rise = !initial && enabled && !this.edges[i]
         if (!initial && enabled !== this.edges[i]) this.changedEdges.push(i)
         this.edges[i] = enabled
-        if (rise) this.run(step.action, step.action.instructions, undefined, recovery)
+        // Synchronous errors still reject this wave. A later continuation
+        // belongs to the triggered rule, not to its already completed caller.
+        if (rise) this.run(step.action)
       }
     }
     this.earliest = Infinity
@@ -665,6 +676,12 @@ class Simulation {
         if (this.staging) this.completedJoins.push(done)
         if (--done.remaining) return
         done = done.next
+      } else if (done.kind === 'branch') {
+        if (this.staging) this.completedJoins.push(done)
+        const { group, index } = done
+        group.states[index] = 'completed'
+        if (group.states.some((s) => s !== 'completed')) return
+        done = group.done
       } else {
         const { action, sequence, index, payload, recovery } = done
         const stages = sequence.stages
@@ -691,14 +708,29 @@ class Simulation {
   ) {
     const { body, path } = group
     if (body.length === 1) return this.prepareOne(action, body[0], done, recovery)
-    const join: Done | undefined = done && { kind: 'join', remaining: body.length, next: done }
+    const track: Group | undefined = group.staged
+      ? {
+          kind: 'parallel',
+          op: group,
+          action,
+          payload: this.ctx.payload,
+          done,
+          recovery,
+          states: new Array(body.length).fill('pending'),
+        }
+      : undefined
+    const join: Done | undefined =
+      !track && done ? { kind: 'join', remaining: body.length, next: done } : undefined
     const states: BranchState[] = []
     let failed = false
     for (const op of body) {
       const deferred = this.deferrals.length,
         ready = this.ready.length
       try {
-        this.prepareOne(action, op, join, recovery)
+        if (track) {
+          const branch: Branch = { kind: 'branch', group: track, index: states.length, parent: recovery }
+          this.prepareOne(action, op, branch, branch)
+        } else this.prepareOne(action, op, join, recovery)
         states.push(
           this.deferrals.length !== deferred || this.ready.length !== ready || op.kind === 'wait'
             ? 'pending'
@@ -916,7 +948,7 @@ class Simulation {
           this.refresh(slot, '$time')
         }
       }
-      this.settle(false, recovery)
+      this.settle()
       for (const { time, resume } of this.deferrals) {
         this.schedule.defer(time, resume)
         this.due = Math.min(this.due, time)
@@ -935,7 +967,10 @@ class Simulation {
         }
       }
       for (const edge of this.changedEdges) this.edges[edge] ^= 1
-      for (const join of this.completedJoins) join.remaining++
+      for (const join of this.completedJoins) {
+        if (join.kind === 'branch') join.group.states[join.index] = 'pending'
+        else join.remaining++
+      }
       this.modifierCount = count
       this.outputs.length = output
       this.ready.length = ready
@@ -988,8 +1023,10 @@ class Simulation {
     const output = this.outputs.length,
       trace = this.traces.length,
       decision = this.decisions.length
-    const outer = this.ready
+    const outer = this.ready,
+      failures = this.failures
     this.ready = []
+    this.failures = new ParallelFailures()
     try {
       this.stage(task.action, block.body)
       this.drain()
@@ -1010,6 +1047,7 @@ class Simulation {
       throw error
     } finally {
       this.ready = outer
+      this.failures = failures
       this.ctx.payload = task.payload
     }
     this.complete(task.done)
@@ -1019,16 +1057,25 @@ class Simulation {
     for (let frame = scope; frame; frame = frame.parent) if (frame.failed) return true
     return false
   }
+  private abandon(frame: Recovery) {
+    frame.failed = true
+    this.schedule.cancel((resume) => this.abandoned(resume.recovery))
+    this.findNext()
+  }
   private recoverStage(error: unknown, scope?: Recovery) {
     let problem = asIssue(error)
     for (let frame = scope; frame; frame = frame.parent) {
-      frame.failed = true
-      this.schedule.cancel((resume) => this.abandoned(resume.recovery))
-      this.findNext()
+      if ('kind' in frame) {
+        if (problem.kind === 'invariant') continue
+        this.abandon(frame)
+        this.failures.record(frame, problem)
+        return
+      }
       if (frame.cause) problem = causedBy(problem, frame.cause)
       if (problem.kind === 'invariant') continue
       const branch = frame.trap?.handlers.find((item) => matchError(problem, item))
       if (!branch) continue
+      this.abandon(frame)
       const { action, payload, done, parent } = frame
       if (this.options.onError) this.diagnostics.push(problem)
       // A handler gets the outer continuation. Its own failure crosses the
@@ -1041,19 +1088,28 @@ class Simulation {
   }
 
   private drain() {
-    for (let i = 0; i < this.ready.length; i++) {
-      const task = this.ready[i]
-      const { action, body, payload, done, recovery, transaction } = task
-      if (this.abandoned(recovery)) continue
-      this.ctx.payload = payload
-      try {
-        if (transaction) this.transaction(task, transaction)
-        else this.stage(action, body, done, recovery)
-      } catch (error) {
-        this.recoverStage(error, recovery)
+    for (;;) {
+      for (let i = 0; i < this.ready.length; i++) {
+        const task = this.ready[i]
+        const { action, body, payload, done, recovery, transaction } = task
+        if (this.abandoned(recovery)) continue
+        this.ctx.payload = payload
+        try {
+          if (transaction) this.transaction(task, transaction)
+          else this.stage(action, body, done, recovery)
+        } catch (error) {
+          this.recoverStage(error, recovery)
+        }
       }
+      this.ready.length = 0
+      if (!this.failures.size) return
+      const group = this.failures.innermost()
+      const related = this.schedule.collect(this.now, (r) => belongsTo(group, r.recovery))
+      if (related.length) {
+        for (const resume of related) this.complete(resume.done)
+        this.findNext()
+      } else this.recoverStage(this.failures.finish(group, this.now), group.recovery)
     }
-    this.ready.length = 0
   }
   private flush() {
     if (
@@ -1151,6 +1207,7 @@ class Simulation {
     if (this.decisions.length) this.decisions.length = 0
     if (this.lifecycle.length) this.lifecycle.length = 0
     if (this.ready.length) this.ready.length = 0
+    if (this.failures.size) this.failures.clear()
     if (this.diagnostics.length) this.diagnostics.length = 0
     if (this.previous.size) this.previous.clear()
   }

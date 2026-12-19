@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Branch, Group, Recovery } from './continuation.js'
 import { EngineFault, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
 import { freeze } from '../declarations.js'
 
@@ -7,7 +8,9 @@ const report = z.strictObject({
   branches: z
     .array(
       z.discriminatedUnion('status', [
-        z.strictObject({ status: z.enum(['ready', 'pending', 'completed', 'skipped']) }),
+        z.strictObject({
+          status: z.enum(['ready', 'pending', 'completed', 'skipped', 'previousFailure']),
+        }),
         z.strictObject({ status: z.literal('failed'), error: errorSchema }),
       ]),
     )
@@ -15,7 +18,7 @@ const report = z.strictObject({
     .max(64),
 })
 export type ParallelReport = z.infer<typeof report>
-export type BranchState = 'ready' | 'pending' | 'completed' | 'skipped' | EngineIssue
+export type BranchState = 'ready' | 'pending' | 'completed' | 'skipped' | 'previousFailure' | EngineIssue
 
 // A legal declaration can be nearly 32 groups deep. Storing a full report
 // inside each child error would exceed the JSON depth budget for snapshots.
@@ -86,4 +89,55 @@ export function parallelFailure(path: SourcePath, states: BranchState[]): Engine
     path,
     context: { parallel },
   })
+}
+
+/** Keep transient errors outside checkpoints. Finish the innermost group
+ * first, then let its parent handle a single decision for that group. */
+export class ParallelFailures {
+  private readonly pending = new Map<Group, Map<number, EngineIssue>>()
+  get size() {
+    return this.pending.size
+  }
+  clear() {
+    this.pending.clear()
+  }
+
+  record(branch: Branch, error: EngineIssue) {
+    const { group, index } = branch
+    const problems = this.pending.get(group) ?? new Map<number, EngineIssue>()
+    problems.set(index, error)
+    this.pending.set(group, problems)
+  }
+
+  innermost() {
+    let best: Group | undefined
+    let depth = -1
+    for (const group of this.pending.keys()) {
+      let n = 0
+      for (let r = group.recovery; r; r = r.parent) n++
+      if (n > depth) {
+        depth = n
+        best = group
+      }
+    }
+    return best!
+  }
+
+  finish(group: Group, tick: number) {
+    const errors = this.pending.get(group)!
+    this.pending.delete(group)
+    const states = group.states.map((state, i) => errors.get(i) ?? state)
+    for (const i of errors.keys()) group.states[i] = 'previousFailure'
+    const problem = parallelFailure(group.op.path, states).data
+    return new EngineFault({
+      ...problem,
+      context: { ...problem.context, rule: group.action.id, entity: group.action.entity, tick },
+    })
+  }
+}
+
+export function belongsTo(group: Group, scope?: Recovery) {
+  for (let frame = scope; frame; frame = frame.parent)
+    if ('kind' in frame && frame.group === group) return true
+  return false
 }

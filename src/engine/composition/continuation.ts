@@ -2,16 +2,32 @@ import { z } from 'zod'
 import { EngineFault, issue, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
 import type { Action, Instruction, Layout } from './plan.js'
 
-export type Recovery = {
+const branchState = z.enum(['completed', 'pending', 'previousFailure'])
+export type Group = {
+  kind: 'parallel'
   action: Action
   payload: number
+  op: Extract<Instruction, { kind: 'parallel' }>
+  states: z.infer<typeof branchState>[]
+  recovery?: Recovery
   done?: Done
-  parent?: Recovery
-  trap?: Extract<Instruction, { kind: 'recover' }>
-  cause?: EngineIssue
-  failed?: boolean
 }
+/** Branches are both completion targets and error boundaries. Both links
+ * must point at the same group after a checkpoint or row relocation. */
+export type Branch = { kind: 'branch'; group: Group; index: number; parent?: Recovery; failed?: boolean }
+export type Recovery =
+  | Branch
+  | {
+      action: Action
+      payload: number
+      done?: Done
+      parent?: Recovery
+      trap?: Extract<Instruction, { kind: 'recover' }>
+      cause?: EngineIssue
+      failed?: boolean
+    }
 export type Done =
+  | Branch
   | { kind: 'join'; remaining: number; next: Done }
   | {
       kind: 'next'
@@ -31,6 +47,14 @@ const path = z
   .max(64)
 const link = { action: z.string(), payload: z.number(), done: index.optional() }
 const saved = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('parallel'),
+    ...link,
+    path,
+    states: z.array(branchState).min(2).max(64),
+    recovery: index.optional(),
+  }),
+  z.strictObject({ kind: z.literal('branch'), group: index, index: index.max(63) }),
   z.strictObject({ kind: z.literal('join'), remaining: z.int().positive().max(64), next: index }),
   z.strictObject({
     kind: z.literal('next'),
@@ -54,7 +78,7 @@ export const flowSchema = z.strictObject({
     .max(16384),
 })
 type Flow = z.infer<typeof flowSchema>
-type Frame = Done | Recovery
+type Frame = Done | Recovery | Group
 type Pending = { due: number; resume: Resume }
 
 /** Stable rule ID and the instruction path within that rule survive row
@@ -72,7 +96,7 @@ export function saveFlow(pending: Pending[], keep?: (rule: string) => boolean): 
         ? keep(frame.action.id) &&
           retained(frame.done) &&
           retained('kind' in frame ? frame.recovery : frame.parent)
-        : retained(frame.next)
+        : retained(frame.kind === 'branch' ? frame.group : frame.next)
     held.set(frame, alive)
     return alive
   }
@@ -83,7 +107,15 @@ export function saveFlow(pending: Pending[], keep?: (rule: string) => boolean): 
     if ('action' in frame) {
       const { action, payload, done } = frame
       const common = { action: action.id, payload, ...(done && { done: encode(done) }) }
-      if ('kind' in frame) {
+      if ('kind' in frame && frame.kind === 'parallel') {
+        node = {
+          kind: 'parallel',
+          ...common,
+          path: frame.op.path.slice(action.path.length),
+          states: [...frame.states],
+          ...(frame.recovery && { recovery: encode(frame.recovery) }),
+        }
+      } else if ('kind' in frame) {
         node = {
           kind: 'next',
           ...common,
@@ -100,7 +132,9 @@ export function saveFlow(pending: Pending[], keep?: (rule: string) => boolean): 
           ...(frame.cause && { cause: frame.cause }),
         }
       }
-    } else node = { kind: 'join', remaining: frame.remaining, next: encode(frame.next) }
+    } else if (frame.kind === 'branch')
+      node = { kind: 'branch', group: encode(frame.group), index: frame.index }
+    else node = { kind: 'join', remaining: frame.remaining, next: encode(frame.next) }
     const id = nodes.push(node) - 1
     indices.set(frame, id)
     return id
@@ -143,22 +177,42 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
   }
   function continuation(n: number): Done {
     const item = previous(n)
-    return 'kind' in item ? item : invalid()
+    return 'kind' in item && item.kind !== 'parallel' ? item : invalid()
   }
   function scope(n?: number): Recovery | undefined {
     if (n === undefined) return
     const item = previous(n)
-    return 'kind' in item ? invalid() : item
+    return 'kind' in item && item.kind !== 'branch' ? invalid() : item
   }
+  const unresolved = new Map<Group, Set<number>>()
   for (const node of flow.nodes) {
     depth = 0
     if (node.kind === 'join')
       frames.push({ kind: 'join', remaining: node.remaining, next: continuation(node.next) })
-    else {
+    else if (node.kind === 'branch') {
+      const group = previous(node.group)
+      if (!('kind' in group) || group.kind !== 'parallel' || !unresolved.get(group)?.delete(node.index))
+        invalid()
+      frames.push({ kind: 'branch', group, index: node.index, parent: group.recovery })
+    } else {
       const action = layout.actions.get(node.action) ?? invalid()
       const done = node.done === undefined ? undefined : continuation(node.done)
       const payload = node.payload
-      if (node.kind === 'next') {
+      if (node.kind === 'parallel') {
+        const op = at(action, node.path)
+        if (op.kind !== 'parallel' || op.body.length !== node.states.length) invalid()
+        const group: Group = {
+          kind: 'parallel',
+          op,
+          action,
+          payload,
+          done,
+          states: node.states.slice(),
+          recovery: scope(node.recovery),
+        }
+        unresolved.set(group, new Set(node.states.flatMap((s, i) => (s === 'pending' ? [i] : []))))
+        frames.push(group)
+      } else if (node.kind === 'next') {
         const sequence = at(action, node.path)
         if (sequence.kind !== 'sequence' || node.index >= sequence.stages.length) invalid()
         frames.push({
@@ -178,6 +232,7 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
     }
     depths.push(depth)
   }
+  for (const missing of unresolved.values()) if (missing.size) invalid()
   return flow.waits.map((row) => {
     if (row.due < now || !layout.actions.has(row.owner)) invalid()
     return {
