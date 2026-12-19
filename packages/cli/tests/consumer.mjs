@@ -100,6 +100,17 @@ try {
   const verified = cli(['test', 'world', '-f', 'peak.json', '--against', 'check.json']).value
   assert.deepEqual(verified.verification, solved.verification)
   assert.equal(cli(['find', 'capabilities', '--query', 'heat pace']).value[0].id, 'traveller')
+  const lift = 'node_modules/@everlight/cli/examples/lift.'
+  const simulation = ['network', '-f', lift + 'network.yaml', '--replay', lift + 'replay.json']
+  const visitor = cli(['inspect', ...simulation, '--peer', 'Bo']).value
+  assert.deepEqual(
+    visitor.fields.map(({ field }) => field),
+    ['Lift.x'],
+  )
+  const owner = cli(['replay', ...simulation, '--peer', 'Ada', '--actions', lift + 'peer.yaml']).value
+  assert.deepEqual(owner.values, { 'Lift.x': 10.01, 'Lift.count': 1 })
+  assert.equal(owner.epoch, 2)
+  assert.equal(owner.processed, 1)
   const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
   const replayed = cli([
     'replay',
@@ -260,6 +271,7 @@ try {
     intentCandidates: solved.tried,
     geometry: artifact.geometry,
     verifiedFrames: verified.verification.frames,
+    replica: owner.values,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · F4 · 네트워크 선언과 피어별 로컬 재생
+
+- `packages/cli/src/{network,core,index,protocol,intents,world-test}.ts`, `examples/lift.{network.yaml,peer.yaml,replay.json}`, `tests/{network.test.ts,consumer.mjs}`, `build.mjs`. `compose network`는 엔진에 게임·복제 정책을 전달한다. `validate protocol`은 요청이나 응답을 전송 없이 검사한다. `inspect network`는 새 로컬 서버의 첫 스냅샷만 출력한다. `replay network`는 엔진의 replica와 remote에 메모리 내 전송을 주입한다. `--peer`는 로컬 예제에서 확인할 시점과 관점만 선택하며 인증을 부여하지 않는다.
+- `node --import tsx packages/cli/src/main.ts replay network -f packages/cli/examples/lift.network.yaml --peer Ada --replay packages/cli/examples/lift.replay.json --actions packages/cli/examples/lift.peer.yaml --json`. 25 ms 보간값 2.5, 중복 전송한 입력 번호 1, 예측 2에서 1로 보정, 재접속 세대 2, 100 ms 위치 10.01을 확인했다. Bo에게는 위치만 보였으며 쓰기는 `network.authority`로 거부됐다. `inspect network`를 기존 검사기와 대조했다. 초기 미등록 4건 실패 후 A의 타입 검사와 66건, `npm --prefix packages/cli run test:consumer` 통과. `artifacts/cli/phase-f4{,-red}.log`와 `consumer.json`.
+- 외부 전송, 실제 계정과 실행 중인 Player 제어는 포함하지 않는다. 코어의 게임 복제 프로토콜은 E2에서 요청한 명령 호스트의 세션 탐색과 문서 변경 계약을 제공하지 않는다. 다음은 F5의 UI와 작업 정책 선언이다. 기기 없이 UI 배치·값·입력을 실제 Screen으로 확인하고 코어 공개 스키마에 빠진 항목이 없어야 한다.
+
 ## 2026-12-20 KST · F3 · 빌드한 월드의 헤드리스 실행과 재생 대조
 
 - `packages/cli/src/{core,headless,world-test,node,project,protocol,world}.ts`, `tests/{headless.test.ts,consumer.mjs,worlds.mjs}`, `package.json`, `build.mjs`. `build project`는 컴파일한 지형을 검사하고 독립 월드 문서를 저장한다. 새 파일 전용이 기본이며 기존 월드를 갱신할 때는 **출력 파일**의 기준 버전이 필요하다. 표고 파일은 월드 밖에서 참조하므로 배포 시 별도로 제공한다. `run project|world`는 Runtime에서 그린 프레임, 지형 수치, 재생 기록과 실제 출력 구독을 반환한다. 기본 시각은 카메라 끝이다. 화면 픽셀·장치 검사는 포함하지 않는다.

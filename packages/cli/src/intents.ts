@@ -3,7 +3,6 @@ import {
   compileScenario,
   editScenario,
   editSchema,
-  EngineFault,
   errorSchema,
   evaluateIntent,
   intentSchema,
@@ -11,14 +10,13 @@ import {
   scenarioSchema,
   solveIntent,
   sourceSchema,
-  type Result,
 } from './core.js'
 import { passThrough, runFile, verification, readFile } from './contracts.js'
 import { document, documents, edit, encode, expectRevision, preview } from './documents.js'
 import { decode, readDocument, source } from './input.js'
 import { serializeJSON } from './json.js'
 import { author, eventFields, scenarioSources } from './program.js'
-import { identifier, ObservedFailure, reject, text } from './protocol.js'
+import { identifier, ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export const intentReport = z.strictObject({
@@ -43,10 +41,6 @@ const solution = z.strictObject({
   tried: z.int(),
   observed: z.int(),
 })
-function unwrap<T>(result: Result<T>) {
-  if (!result.ok) throw new EngineFault(result.error)
-  return result.value
-}
 export function tested(report: z.output<typeof intentReport>) {
   if (report.passed) return report
   const i = report.checks.findIndex((item) => !item.passed)

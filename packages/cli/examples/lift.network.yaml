@@ -1,0 +1,34 @@
+kind: network
+version: 1
+game:
+  version: 1
+  entities:
+    - kind: entity
+      id: Lift
+      components:
+        - {kind: component, id: x, initial: 0}
+        - {kind: component, id: count, initial: 0}
+        - {kind: component, id: fuel, initial: 47}
+      rules:
+        - kind: when
+          trigger: {kind: event, name: move}
+          effects:
+            - kind: set
+              target: {kind: ref, component: x}
+              value: {kind: payload}
+        - kind: when
+          trigger: {kind: event, name: switch}
+          effects:
+            - kind: increment
+              target: {kind: ref, component: count}
+              value: 1
+  systems: []
+fields:
+  - kind: replicate
+    signal: {kind: ref, entity: Lift, component: x}
+    authority: {kind: server}
+    policies: [{kind: rate, hz: 20}, {kind: linear}, {kind: quantize, step: 0.01}]
+  - kind: replicate
+    signal: {kind: ref, entity: Lift, component: count}
+    authority: {kind: client, peer: Ada, event: switch}
+    policies: [{kind: visible, peers: [Ada]}]

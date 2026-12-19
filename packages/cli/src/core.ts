@@ -19,6 +19,16 @@ export {
   type Body,
   type Receipt,
 } from '../../../src/engine/domains/index.js'
+export {
+  compileNetworkResult,
+  network,
+  networkSchema,
+  protocolSchema,
+  snapshotPacket,
+  commandSchema as networkCommandSchema,
+  replica,
+  remote,
+} from '../../../src/engine/network/index.js'
 export { declarationReader } from '../../../src/engine/authoring.js'
 export {
   changeSchema,
@@ -31,6 +41,7 @@ export {
   type GamePart,
   type WorldPart,
   gameSchema,
+  ref,
   replayFrames,
   replaySchema,
   restoreGame,

@@ -101,6 +101,11 @@ export function failure(error: unknown, requestId: string | null): Response<neve
   }
 }
 
+export function unwrap<T>(result: Result<T>) {
+  if (!result.ok) throw new EngineFault(result.error)
+  return result.value
+}
+
 export function checkCancelled(signal?: AbortSignal) {
   if (signal?.aborted)
     throw new EngineFault(

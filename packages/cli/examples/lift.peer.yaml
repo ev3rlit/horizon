@@ -1,0 +1,5 @@
+- {kind: sync, at: 50ms}
+- {kind: sample, at: 50ms, field: Lift.x, time: 25ms}
+- {kind: send, at: 50ms, field: Lift.count, value: 1, prediction: 2, repeat: 2}
+- {kind: sync, at: 51ms}
+- {kind: reconnect, at: 100ms}

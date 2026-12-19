@@ -2,25 +2,19 @@ import { z } from 'zod'
 import {
   compareReplays,
   compileScenario,
-  EngineFault,
   evaluateIntent,
   intentSchema,
   replayFrames,
   verifyReplay,
-  type Result,
 } from './core.js'
 import { runFile, verification } from './contracts.js'
 import { worldTime, type WorldSource } from './headless.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { intentReport, tested } from './intents.js'
 import { author, play, scenarioSources } from './program.js'
-import { ObservedFailure, reject, text } from './protocol.js'
+import { ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
-function value<T>(result: Result<T>) {
-  if (!result.ok) throw new EngineFault(result.error)
-  return result.value
-}
 const report = z.strictObject({ through: z.number(), verification, intent: intentReport.optional() })
 export function testWorld(resolve: WorldSource) {
   return operation({
@@ -44,7 +38,7 @@ export function testWorld(resolve: WorldSource) {
         if (args.data) reject('input.conflict', ['arguments', 'data'], '비교할 의도를 지정하세요.')
         const through = worldTime(world, args.at)
         const recording = { ...actual, through }
-        const verification = value(verifyReplay(score.game, recording))
+        const verification = unwrap(verifyReplay(score.game, recording))
         if (verification.interruptions || verification.errors) {
           for (const frame of replayFrames(score.game, recording)) {
             const issue = frame.error ?? frame.diagnostics[0]
@@ -56,7 +50,7 @@ export function testWorld(resolve: WorldSource) {
       if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
       const intent = intentSchema.parse(await readAuxiliary(env, args.against, 'against'))
       const sources = await scenarioSources(env, args.data)
-      const reference = tested(value(evaluateIntent(intent, sources)))
+      const reference = tested(unwrap(evaluateIntent(intent, sources)))
       const expected = compileScenario(intent.source, sources)
       const samples = intent.goals.map((goal) => expected.elapsedAt(goal.at))
       const through = Math.max(...samples)
@@ -71,7 +65,7 @@ export function testWorld(resolve: WorldSource) {
         replayFrames(game, { samples, through, seed, inputs }),
         replayFrames(score.game, { samples, through, ...actual }),
       )
-      return { through, verification: value(comparison), intent: reference }
+      return { through, verification: unwrap(comparison), intent: reference }
     },
   })
 }

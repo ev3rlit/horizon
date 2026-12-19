@@ -1,0 +1,4 @@
+[
+  { "at": 0.05, "event": "move", "value": 5.002, "entity": "Lift" },
+  { "at": 0.1, "event": "move", "value": 10.006, "entity": "Lift" }
+]
