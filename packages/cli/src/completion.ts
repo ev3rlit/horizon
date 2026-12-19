@@ -85,6 +85,20 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
   }
   if (waiting) {
+    if (resource.kind === 'schema' && (waiting === 'verb' || waiting === 'resource')) {
+      if (positionals.length && !['command', 'response'].includes(positionals[0])) return []
+      const selected = supplied.get('resource'),
+        action = supplied.get('verb')
+      if (waiting === 'verb')
+        return filter(
+          resources
+            .filter((r) => !selected || names(r).includes(selected))
+            .flatMap((r) => r.operations.map((o) => o.verb)),
+        )
+      return filter(
+        resources.filter((r) => !action || r.operations.some((o) => o.verb === action)).flatMap(names),
+      )
+    }
     if (waiting === 'resource') return filter(resources.flatMap(names))
     if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
     if (waiting === 'with' && verb === 'create' && resource.kind === 'entity')

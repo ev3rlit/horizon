@@ -17,13 +17,16 @@ import {
 import { sessionDocument } from './checkpoints.js'
 import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
-import { commandSchema, name, reject, text } from './protocol.js'
+import { commandSchema, name, reject, streamedEvent, text } from './protocol.js'
+import { operationSchema, responseSchema } from './command-schema.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
 
 const read = { effect: 'read', permissions: ['read'] } as const
 const empty = z.strictObject({})
 const schemas: Record<string, z.ZodType> = {
   command: commandSchema,
+  response: responseSchema,
+  'session-event': streamedEvent,
   world: worldSchema,
   'world-edit': worldEditSchema,
   game: gameSchema,
@@ -244,19 +247,34 @@ export const discovery: Resource[] = [
     kind: 'schema',
     identifiers: ({ registry }) => [...registry.schemas().keys()],
     aliases: ['schemas'],
-    summary: 'Input schemas',
+    summary: 'Declaration and command schemas',
     schemas: { ...schemas, composition: () => gameFeatures.catalog() },
     operations: [
       operation({
         ...read,
         verb: 'get',
         id: 'optional',
-        summary: 'List or show the public declaration schemas',
-        args: empty,
+        summary: 'List schemas or scope a command or response to one registered operation',
+        args: z.strictObject({
+          verb: name
+            .describe('Operation verb, paired with --resource for command or response')
+            .optional(),
+          resource: name.describe('Resource name or alias, paired with --verb').optional(),
+          passThrough: z.boolean().describe('Print just the schema or the list of names').optional(),
+        }),
         result: z.union([z.record(z.string(), z.json()), z.array(z.string())]),
-        run({ command, registry }) {
-          const id = command.resource.id,
-            available = registry.schemas()
+        run({ command, registry }, { verb, resource }) {
+          const id = command.resource.id
+          if (verb || resource) {
+            if (!verb || !resource || (id !== 'command' && id !== 'response'))
+              reject(
+                'input.conflict',
+                ['arguments'],
+                'command 또는 response 스키마와 함께 동사와 리소스를 모두 지정하세요.',
+              )
+            return operationSchema(registry, verb, resource, id)
+          }
+          const available = registry.schemas()
           if (!id) return [...available.keys()].sort()
           const schema = available.get(id)
           if (!schema)

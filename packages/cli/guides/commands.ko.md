@@ -27,10 +27,15 @@ everlight describe capability traveller --json
 everlight get operations --json
 everlight get schemas --json
 everlight get schema entity-query --json
+everlight get schema command --verb inspect --resource entity --pass-through > inspect.command.schema.json
+everlight get schema response --verb inspect --resource entity --pass-through > inspect.response.schema.json
+everlight get schema session-event --pass-through > event.schema.json
 everlight help set feature
 ```
 
 리소스는 명령의 대상이다. `ent`·`entities`는 정규 이름 `entity`로 해석된다. `capability`는 게임 조각을 만드는 등록 기능이고 `operation`은 수식에서 사용할 수 있는 수치 연산이다. `get contexts`는 선택한 프로젝트와 호스트 권한을 표시한다.
+
+요청을 생성하는 도구에는 `command` 스키마를, 일반 JSON 응답을 읽는 도구에는 `response` 스키마를 제공한다. 두 선택자를 생략하면 공통 형식만 받는다. `--verb`와 `--resource`를 함께 지정하면 해당 동작의 식별자·인자·세션 조건과 성공 결과가 반영된다. 실패 응답에는 코어 오류와 선택적인 원문 위치·관찰 결과가 들어간다. NDJSON으로 구독할 때는 줄마다 `session-event`를 사용한다.
 
 ## 선언 종류를 모를 때
 

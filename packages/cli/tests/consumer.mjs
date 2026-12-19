@@ -550,7 +550,7 @@ try {
   await writeFile(
     join(dir, 'consumer.mts'),
     `
-    import { createRegistry, execute, type Command, type Environment } from '@everlight/cli'
+    import { createRegistry, execute, operationSchema, responseSchema, type Command, type Environment } from '@everlight/cli'
     import { localEnvironment } from '@everlight/cli/node'
     import { parseArgv } from '@everlight/cli/cli'
     import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
@@ -563,7 +563,8 @@ try {
     const invalid: Command = {...request, protocolVersion:'2'}
     const result=await execute(request,env,registry)
     if (!result.ok) throw new Error(result.error.code)
-    console.log(JSON.stringify(result))
+    if (!responseSchema.safeParse(result).success) throw Error('Response schema')
+    console.log(JSON.stringify({result, schema:operationSchema(registry,'inspect','entities')}))
   `,
   )
   execute(process.execPath, [
@@ -576,7 +577,11 @@ try {
     'NodeNext',
     'consumer.mts',
   ])
-  const direct = JSON.parse(execute(process.execPath, ['consumer.mts']))
+  const { result: direct, schema } = JSON.parse(execute(process.execPath, ['consumer.mts']))
+  assert.deepEqual(
+    schema,
+    cli(['get', 'schema', 'command', '--resource', 'ent', '--verb', 'inspect', '--pass-through']),
+  )
   assert.deepEqual(direct, scout)
   const worker = await bundleWorker(dir)
   const browser = process.argv.includes('--browser')

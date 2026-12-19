@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H21 · 명령별 요청·응답 스키마와 구독 이벤트
+
+- `packages/cli/src/{command-schema,completion,discovery,index}.ts`, 빌드·가이드와 `tests/{command-schema.test.ts,consumer.mjs}`. `get schema command --verb inspect --resource entity --pass-through`와 `get schema response`가 등록 항목의 별칭·식별자·컨텍스트와 실제 입력·출력 형식을 반영한다. SDK의 `operationSchema`도 같은 함수를 쓴다. NDJSON 한 줄은 `get schema session-event`로 기술한다.
+- 초기 SDK 내보내기 누락을 재현한 뒤 Zod 역변환이 필수 속성에도 기본값을 채우는 것을 확인했다. 이 항목은 JSON Schema의 `required`를 직접 검사한다. 모든 동작의 내부 참조, Scout 예시, 성공·진단·원인, 잘못된 입력 및 확장 해제를 확인했다. A의 타입 검사와 전체 160건, `npm --prefix packages/cli run test:browser`에서 설치한 SDK 타입·가이드 23블록·Chrome 159 Worker 9건 통과. `artifacts/cli/{phase-h21-before.log,phase-h21.log,consumer.json}`.
+- 외부 검증기 호환성 전체와 호스트 실행 권한을 스키마로 보장하지 않는다. 다음은 코어 `9905597`의 플러그인 탐색과 선택 합성이다. 선택한 패키지의 의존 순서와 오류 위치를 공개 검사기와 대조한다.
+
 ## 2026-12-20 KST · H20 · 저장된 명령의 출력과 스트림 의미 보존
 
 - `packages/cli/src/{argv,cli}.ts`, 명령 가이드와 `tests/{request-output.test.ts,consumer.mjs}`. `--request`는 불러온 동작의 스트림 지원 여부를 실행 전에 검사하고, 결과를 표현할 때 원래 명령의 별칭과 전달 옵션을 적용한다. 권한·프로젝트·표준 입력의 소유권은 바깥 호출이 선택한 호스트에 남는다.

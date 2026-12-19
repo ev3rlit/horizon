@@ -31,6 +31,12 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 프로젝트를 선택할 때는 `parseArgv`의 네 번째 인자와 `env.project`에 같은 문자열을 넣는다. 입력을 선언으로 이미 받았다면 `execute(raw, env, registry)`에 바로 전달한다. `runCli(argv, registry, requestId, environment, writeLine?)`는 터미널용 변환과 표현까지 수행하고 `code`, `stdout`, `stderr`를 반환한다. `writeLine`은 NDJSON 전송 한 건을 마쳤을 때 완료되는 함수다.
 
+### 등록된 동작의 스키마 얻기
+
+`@everlight/cli`의 `operationSchema(registry, 'inspect', 'entity')`는 요청용 JSON Schema 2020-12를 반환한다. 네 번째 인자를 `'response'`로 두면 일반 성공·실패 응답용 스키마를 반환한다. `responseSchema.safeParse(result)`로 공통 응답 구조도 검사할 수 있다. 등록 항목이 바뀌면 스키마를 다시 가져온다.
+
+입력의 기본값은 생략할 수 있다. 결과 스키마는 기본값 적용 후의 객체를 기술한다. 스키마의 범위는 구조 검사다. 프로젝트와 권한, 인자 간 제약, 저장 버전, 실제 대상의 존재 여부는 해당 명령을 실행할 때 확인한다. `--pass-through`로 꺼낸 값에는 응답 전체를 위한 스키마를 적용하지 않는다.
+
 ### 요청의 데이터 형식
 
 `execute`에는 JSON으로 표현할 수 있는 일반 객체를 준다. 값이 없는 선택 속성은 생략한다. 열거할 수 있는 자체 속성, 일반 배열, 문자열, 유한한 수, 불리언과 `null`을 사용한다. 접근자·상속된 요청·빈 칸이 있는 배열·순환 참조·`__proto__` 키는 `command.data`로 거부한다. 같은 값을 여러 곳에서 참조하는 것은 허용한다.

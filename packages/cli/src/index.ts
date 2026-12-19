@@ -19,6 +19,7 @@ import { worldResources } from './world.js'
 import { Registry, type Resource } from './registry.js'
 
 export * from './protocol.js'
+export { operationSchema, responseSchema } from './command-schema.js'
 export * from './registry.js'
 export { execute } from './service.js'
 

@@ -14,7 +14,7 @@ const engine = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 const api = new Map([
   ['authoring', 'authoring'],
   ['review', 'review'],
-  ['language','language'],
+  ['language', 'language'],
   ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],
@@ -147,6 +147,7 @@ try {
     'node',
     'service',
     'protocol',
+    'command-schema',
     'registry',
     'cli',
     'argv',
