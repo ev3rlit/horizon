@@ -418,6 +418,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const freight = [
     {
       ...request,
+      requestId: 'walker-game',
+      verb: 'create',
+      resource: { kind: 'game' },
+      arguments: { file: walker },
+    },
+    {
+      ...request,
+      requestId: 'idle-game',
+      verb: 'override',
+      resource: { kind: 'game' },
+      arguments: { file: walker, with: idle },
+    },
+    {
+      ...request,
       requestId: 'compose-walker',
       verb: 'compose',
       resource: { kind: 'entity', id: 'Walker' },
@@ -706,6 +720,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.deepEqual(byId.get('walker-game').value.entities, [JSON.parse(walkBody)])
+    assert.deepEqual(byId.get('idle-game').value.entities, [JSON.parse(idleBody)])
     assert.deepEqual(byId.get('compose-walker').value, JSON.parse(walkBody))
     assert.equal(byId.get('override-runner').value.rules[0].trigger.count, 2)
     const [requestRange] = byId.get('command-location').locations

@@ -2,7 +2,6 @@ import { z } from 'zod'
 import starter from '../examples/starter.world.json' with { type: 'json' }
 import {
   compileDomain,
-  compileGame,
   compileScenario,
   composeWorld,
   defineWorld,
@@ -18,7 +17,6 @@ import {
   worldSchema,
   type World,
   type WorldPart,
-  type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { located, readSource, readOperand, source, type SourceDocument } from './input.js'
@@ -112,21 +110,6 @@ export async function parts(env: Environment, args: Additions, required = true) 
     reject('input.required', ['arguments', 'with'], '합성할 조각이나 재생 입력을 지정하세요.')
   return { list: result, added }
 }
-function gamePart(
-  item: Part,
-  features: Awaited<ReturnType<typeof selectedFeatures>> = gameFeatures,
-): GamePart | readonly GamePart[] {
-  if (!Array.isArray(item)) {
-    if ('compose' in item) return features.expand(item)
-    if ('entities' in item || item.kind === 'entity' || item.kind === 'system') return item
-  }
-  return reject(
-    'composition.kind',
-    ['arguments', 'with'],
-    '게임에는 게임, 합성 선언, 엔티티 또는 시스템 조각이 필요합니다.',
-  )
-}
-
 /** Preserve authored fragments until lowering. A resolved scenario carries its own
  * seeded recording. Mixing two independent seeds would not preserve its meaning. */
 export function assemble(base: World, parts: Part[], title = base.name, files: RecipeFiles = {}) {
@@ -180,24 +163,6 @@ export function assemble(base: World, parts: Part[], title = base.name, files: R
   }
 }
 
-const withPart = inputFile('Second declaration file, or - for stdin')
-export const composeGameOperation = operation({
-  ...readFile,
-  verb: 'compose',
-  summary: 'Compose two game fragments and link the resulting game',
-  args: z.strictObject({ ...source, with: withPart, plugins: pluginFile, passThrough }),
-  result: gameSchema,
-  async run({ env }, args) {
-    const left = await readSource(env, args),
-      right = await readOperand(env, args.with, 'with')
-    if (args.plugins && !composed(left.value) && !composed(right.value))
-      reject('input.conflict', ['arguments', 'plugins'], '한 조각 이상에 compose가 필요합니다.')
-    const features = await selectedFeatures(env, args.plugins)
-    const a = left.interpret((value) => gamePart(part.parse(value), features))
-    const b = right.interpret((value) => gamePart(part.parse(value), features))
-    return compileGame(game(a, b)).ir
-  },
-})
 export const worldRecipes = [
   operation({
     ...readFile,

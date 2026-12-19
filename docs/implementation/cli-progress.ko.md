@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H61 · 게임 조각 합성, 교체와 원본 추적
+
+- `packages/cli/src/{core,declarations,recipes,game-authoring}.ts`와 `tests/{game-authoring.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 공개 `fragmentSchema`, `gameResult`와 `compileGameResult`로 `create game`, `compose game`, `override game`을 연결했다. 빈 게임, 조각·배열, 호출에서 여러 부품이 나온 경우와 조립 결과를 다시 입력할 수 있다. 원본은 쓰지 않는다. 컴파일 오류가 나면 이미 펼친 데이터에 한해 `expandGame`의 위치 추적을 사용한다. 기능과 파일 읽기를 반복하지 않는다.
+- `node --import tsx --test packages/cli/tests/game-authoring.test.ts` 첫 4건과 기존 `composition.kind` 회귀 1건의 실패를 확인한 뒤 수정했다. 문서 사이 교체, 배열 안 게임, 미지정·중복 ID, 플러그인 호출 옵션과 BOM·한글·CRLF 범위를 검사했다. A의 전용 타입 검사·전체 324건, `npm --prefix packages/cli run test:browser` 설치본 예제 63개·Chrome 응답 48개 및 실제 워커 검증 통과. `artifacts/cli/phase-h61{-before,-focus,-kinds,}.log`, `phase-h61-browser.json`.
+- 시스템이 참조하는 다른 조각은 합친 게임에서 검증한다. 선택한 패키지의 실행 코드는 신뢰하는 호스트가 공급한다. 다음은 `1061b75`의 관찰 주기로 60Hz 게임의 기록·재생과 시드별 워커 결과가 공개 코어와 일치하는지 확인한다.
+
 ## 2026-12-20 KST · H60a · 표시된 월드와 엄격한 실행 검사의 오류 처리
 
 - `packages/cli/src/{headless,world}.ts`, `tests/world-playback.test.ts`와 명령 가이드. 코어 `50466c3`이 이미 소비한 작업 다음으로 진행하면 `run world`·`run project`는 표시된 프레임, 최근 진단과 그 원문 범위를 보여 준다. `simulate world`는 `--trace` 유무와 관계없이 첫 미처리 오류를 반환한다. 최근 기록에서 일부가 밀려나면 추적과 같은 비공개 실행으로 확인한다.

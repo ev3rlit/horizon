@@ -116,6 +116,24 @@ node -e "const a=require('node:assert/strict'), values=require('./race.json').va
 - `override`는 기존 컴포넌트·관계·이름 있는 규칙을 제자리에서 교체한다. 대상이 없으면 `composition.missing`이다. 이름 없는 규칙은 교체할 수 없다.
 - 전체 템플릿과 두 명령의 부품 형식은 각각 `get schema entity`, `get schema entity-part`, `get schema entity-replacement`로 확인한다. `validate entity`는 템플릿 안의 형식과 이름 충돌을 확인한다. 다른 엔티티와의 연결이나 실행 가능 여부는 게임을 조립한 뒤 검사한다.
 
+### 여러 선언으로 게임 조립하기
+
+앞에서 만든 `walker.json`과 `runner.json`으로 팀을 구성한다. 두 선수의 순서는 유지하면서 Walker의 이동 방식만 바꾼다.
+
+```sh
+everlight create game -f walker.json --pass-through > solo.game.json
+everlight compose game -f solo.game.json --with runner.json --pass-through > team.game.json
+everlight override entity Walker -f walker.json --with examples/runner.replacements.yaml --pass-through |
+  everlight override game -f team.game.json --with - --pass-through |
+  everlight simulate game --stdin --at 2s --json > fast.json
+node -e "const a=require('node:assert/strict'), v=require('./fast.json').value.state.values
+  a.deepEqual([v['Walker.distance'],v['Runner.distance']],[12,12])"
+```
+
+- `create game`은 입력을 생략하면 빈 게임을 만든다. `-f`와 `--stdin`으로 엔티티, 시스템, 게임 전체, 명시적인 `{kind: override, item: …}` 조각 또는 그 배열을 읽는다. `compose game`은 첫 문서에 `--with` 문서를 순서대로 합친 뒤 연결을 검증한다. 조각의 입력 규격은 `get schema game-fragment`로 조회한다.
+- 기능을 호출하는 `compose` 문서도 한 파일로 사용할 수 있다. `--plugins`는 이러한 문서에 적용한다. 기능이 여러 조각을 생성해도 각 호출은 한 번만 평가한다. 실패한 조각의 `locations`는 해당 호출의 `options`를 가리킨다.
+- `override game`의 `--with`는 기존 ID의 엔티티나 시스템 하나 또는 배열이다. `get schema game-replacement`로 규격을 확인한다. ID가 없거나 여러 후보를 가리키면 교체할 수 없다. `create`·`compose`·`override`는 모두 게임 선언을 반환한다.
+
 ## 선언 종류를 모를 때
 
 ```sh

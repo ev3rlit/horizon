@@ -31,7 +31,7 @@ import { inputFile, ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
-import { composeGameOperation } from './recipes.js'
+import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
@@ -66,8 +66,9 @@ function executable(kind: 'game' | 'scenario'): Resource {
       kind === 'game'
         ? 'A game declaration or composition'
         : 'A game with clock, seed and scheduled inputs',
+    ...(kind === 'game' && { schemas: gamePartSchemas }),
     operations: [
-      ...(kind === 'scenario' ? scenarioEdits : [composeGameOperation]),
+      ...(kind === 'scenario' ? scenarioEdits : gameRecipes),
       operation({
         ...readFile,
         verb: 'validate',

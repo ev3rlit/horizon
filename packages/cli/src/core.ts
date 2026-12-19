@@ -119,6 +119,9 @@ export {
   type StructuralChange,
   compareReplays,
   compileGame,
+  compileGameResult,
+  gameResult,
+  type GameLibrary,
   cue,
   batch,
   message,
@@ -183,7 +186,13 @@ export { compileScenario, scenarioSchema, sourceSchema } from '../../../src/engi
 export { bundleSchema, openCatalogs, querySchema } from '../../../src/engine/game-data/index.js'
 export { featuresFor, gameFeatures } from '../../../works/library.js'
 export { gamePlugins } from '../../../works/plugins.js'
-export { pluginSchema, pluginLockSchema, needs, plugins } from '../../../src/engine/plugins/index.js'
+export {
+  pluginSchema,
+  pluginLockSchema,
+  fragmentSchema,
+  needs,
+  plugins,
+} from '../../../src/engine/plugins/index.js'
 export type PluginRegistry = ReturnType<typeof import('../../../src/engine/plugins/index.js').registry>
 export {
   defineWorld,
