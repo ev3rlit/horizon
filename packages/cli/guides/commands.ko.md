@@ -259,6 +259,24 @@ node -e "const a=require('node:assert/strict'), r=require('./cargo.replay.json')
 - `create replay`와 `compose replay`에는 `--game`으로 게임이나 도메인을 지정한다. 기능 조합에는 `--plugins`도 쓸 수 있다. `validate replay`만 쓸 때는 게임을 생략해 구조와 순서만 검사할 수 있다. 게임을 연결하면 `linked`가 참이고 이벤트, 대상, 입력값 범위까지 검사한다. 이 세 명령은 게임을 진행하지 않는다.
 - 잘못된 기존 입력은 `locations`에서 찾는다. 추가하려던 입력이 거부되면 응답의 `error.path`는 합친 배열에서 그 입력이 차지할 자리다. 기존 입력 파일에는 해당 행이 없다.
 
+### 여러 입력을 한 시각에 예약하기
+
+`batch`는 시각이 없는 입력들을 나열한다. `create batch`로 한 건을 만들고 `compose batch`로 두 묶음을 앞에서부터 이어 붙인다. 중첩된 묶음도 같은 방식으로 합칠 수 있다. `compile batch`는 모든 항목을 `--at` 한 시각에 예약해 재생 입력 배열을 반환한다.
+
+```sh
+everlight create batch --event receive --entity West --value '{"crates":3,"kg":2.5}' \
+  --pass-through > receive.batch.json
+everlight create batch --event adjust --entity West --value -1.5 --pass-through |
+  everlight compose batch -f receive.batch.json --with - --game "$cargo" --pass-through > cargo.batch.json
+everlight validate batch --game "$cargo" -f cargo.batch.json --json
+everlight compile batch --game "$cargo" -f cargo.batch.json --at 500ms --pass-through > scheduled.json
+node -e "require('node:assert/strict').deepEqual(require('./scheduled.json'),require('./cargo.replay.json'))"
+everlight compile batch --game "$cargo" -f cargo.batch.json --at 4s --replay scheduled.json --pass-through |
+  everlight validate replay --game "$cargo" --stdin --json
+```
+
+`--game`은 만들기·합성·검사에서는 선택이고, 재생 입력으로 컴파일할 때는 필수다. `--replay`를 함께 주면 원래 입력 뒤에 묶음을 추가한다. 두 시각이 같으면 원래 입력이 먼저 실행된다. 묶음과 재생 배열은 각각 최대 4,096건이다. `get schema batch`와 `get schema delivery`에서 입력 묶음과 처리 결과의 형식을 확인할 수 있다.
+
 ### 입력과 관찰 시각을 한 문서로 넘기기
 
 `replay` 문서는 시간순 입력 배열이다. `recording`에는 그 입력과 시드, 끝 시각, 관찰할 시각이 들어간다. 게임은 별도로 제공하므로 같은 명세를 서로 다른 게임에 적용할 수 있다.

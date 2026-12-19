@@ -105,7 +105,10 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
     if (waiting === 'resource') return filter(resources.flatMap(names))
     if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
-    if (resource.kind === 'replay' && (waiting === 'event' || waiting === 'entity'))
+    if (
+      (resource.kind === 'replay' || resource.kind === 'batch') &&
+      (waiting === 'event' || waiting === 'entity')
+    )
       return lookup(
         resources.find((r) => r.kind === waiting),
         'game',

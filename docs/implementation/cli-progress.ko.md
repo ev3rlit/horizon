@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H52 · 입력 묶음 합성과 예약, 전송 보고서 검사
+
+- `packages/cli/src/{core,index,completion,batches}.ts`, `tests/batch-authoring.test.ts`, README와 명령 가이드. 코어 `17b3588`의 `batch`, `message`, `cues`와 `GamePlan.withInputs`로 `create/compose/validate/compile batch`를 연결했다. `validate delivery`는 전송하지 않고 보고서를 읽는다. 게임을 지정하면 전체 입력을 연결하고 이전 재생 또는 좌우 조각의 실제 잘못된 필드를 표시한다.
+- 등록 전 실패와 파일 없는 SDK 호출의 불필요한 권한 거부를 재현했다. `node --import tsx --test packages/cli/tests/batch-authoring.test.ts` 5건, A의 타입 검사와 전체 284건, `npm --prefix packages/cli run test:consumer` 설치본 가이드 52블록 통과. 두 스키마를 검사기와 대조했고 같은 시각의 순서, 합계 4,096건 한도, 시간 역전과 표준 입력 중복 거부를 확인했다. `artifacts/cli/phase-h52{,-before,-focus,-grant-before,-grants}.log`, `phase-h52-consumer.json`.
+- 실제 버퍼를 쓰는 CLI와 브라우저의 입력 묶음은 아직 검증하지 않았다. 다음은 `simulate batch`와 `resume batch`다. 중단 시 성공·거부된 입력의 결과를 보존하고 코어 스냅샷과 미전송 입력으로 재개하면 한 번에 전송한 결과와 같아야 한다.
+
 ## 2026-12-20 KST · H51 · 시간순 재생 입력 작성과 게임 연결 검사
 
 - `packages/cli/src/{core,replay-authoring,declarations,completion}.ts`, `tests/replay-authoring.test.ts`와 명령 가이드. `create replay`와 `compose replay`는 `cue`로 입력을 만들고 `GamePlan.withInputs`로 전체를 검증한다. `validate replay`의 `--game`은 선택이다. 게임이 없으면 종전 구조 검사와 보고 형식을 유지한다. 추가 인자가 유효하지 않으면 기존 파일에서 위치를 추측하지 않는다.
