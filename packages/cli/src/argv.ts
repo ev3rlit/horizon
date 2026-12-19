@@ -47,7 +47,7 @@ export function help(registry: Registry, [verb, kind]: string[]) {
           .map(([flag, f]) => ({
             flag,
             type: f.type,
-            description: f.schema.description ?? '',
+            description: f.schema.description ?? jsonSchema(f.schema).description ?? '',
             required: !f.schema.safeParse(undefined).success,
           })),
         permissions: op.permissions,

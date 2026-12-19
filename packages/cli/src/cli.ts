@@ -55,11 +55,14 @@ export async function runCli(
     argv.includes('--json') ||
     argv.includes('--format=json') ||
     argv.some((v, i) => v === '--format' && argv[i + 1] === 'json')
-  const out = isJson
-    ? JSON.stringify(response)
-    : invocation?.format === 'yaml'
-      ? stringify(response).trimEnd()
-      : textOutput(response, invocation)
+  const pass = response.ok && invocation?.command.arguments.passThrough === true
+  const data = pass && response.ok ? response.value : response
+  const out =
+    isJson || (pass && invocation?.format !== 'yaml')
+      ? JSON.stringify(data)
+      : invocation?.format === 'yaml'
+        ? stringify(data).trimEnd()
+        : textOutput(response, invocation)
   const errorText = !response.ok && !isJson && invocation?.format !== 'yaml'
   return {
     code: response.ok ? 0 : 1,

@@ -23,7 +23,19 @@ export const commandSchema = z.strictObject({
   context: contextSchema,
 })
 export type Command = z.infer<typeof commandSchema>
-export type Response<T = unknown> = { protocolVersion: '1'; requestId: string | null } & Result<T>
+export type Response<T = unknown> = {
+  protocolVersion: '1'
+  requestId: string | null
+  observed?: unknown
+} & Result<T>
+export class ObservedFailure extends EngineFault {
+  constructor(
+    error: EngineIssue,
+    readonly observed: unknown,
+  ) {
+    super(error)
+  }
+}
 export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace'
 export type Environment = {
   readonly project: string
@@ -64,6 +76,7 @@ export function failure(error: unknown, requestId: string | null): Response<neve
     requestId,
     ok: false,
     error: asIssue(error, 'validation', 'command.invalid'),
+    ...(error instanceof ObservedFailure && { observed: error.observed }),
   }
 }
 

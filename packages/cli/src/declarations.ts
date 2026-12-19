@@ -1,0 +1,336 @@
+import { z } from 'zod'
+import {
+  compareReplays,
+  EngineFault,
+  gameSchema,
+  replayFrames,
+  replaySchema,
+  restoreGame,
+  scenarioSchema,
+  seconds,
+  snapshotSchema,
+  verifyReplay,
+  type Simulation,
+} from './core.js'
+import { readDocument, source } from './input.js'
+import { author, elapsed, entityId, eventFields, observe, play, program, simulate } from './program.js'
+import { ObservedFailure, reject, text } from './protocol.js'
+import { operation, type Resource } from './registry.js'
+
+export const readFile = { effect: 'read', permissions: ['read', 'filesystem'] } as const
+export const runFile = { effect: 'execute', permissions: ['read', 'filesystem', 'execute'] } as const
+export const passThrough = z.boolean().describe('On success, forward the declaration alone').optional()
+const state = z.strictObject({
+  time: z.number(),
+  waiting: z.int(),
+  next: z.number().nullable(),
+  values: z.record(z.string(), z.number()),
+  causes: z.record(z.string(), z.string()),
+  boosts: z.array(z.json()),
+})
+const graph = z.record(z.string(), z.array(z.json()))
+const execution = z.strictObject({
+  kind: z.enum(['game', 'scenario']),
+  seed: z.uint32(),
+  time: z.string().optional(),
+  inputs: replaySchema.optional(),
+  state,
+  graph,
+  ...eventFields,
+})
+
+function executable(kind: 'game' | 'scenario'): Resource {
+  const inputs = kind === 'scenario' ? author : source
+  const playback =
+    kind === 'scenario'
+      ? { ...author, at: play.at, trace: play.trace }
+      : {
+          ...source,
+          at: play.at,
+          trace: play.trace,
+          seed: play.seed,
+          clock: play.clock,
+          replay: play.replay,
+        }
+  const ir = kind === 'scenario' ? scenarioSchema : gameSchema
+  return {
+    kind,
+    aliases: [kind + 's'],
+    summary:
+      kind === 'game'
+        ? 'A game declaration or composition'
+        : 'A game with clock, seed and scheduled inputs',
+    operations: [
+      operation({
+        ...readFile,
+        verb: 'validate',
+        summary: 'Check schema, references and compilation',
+        args: z.strictObject({ ...inputs, passThrough }),
+        result: z.union([
+          z.strictObject({
+            valid: z.literal(true),
+            kind: z.literal(kind),
+            entities: z.int(),
+            systems: z.int(),
+          }),
+          z.record(z.string(), z.json()),
+        ]),
+        async run({ env }, args) {
+          const { plan, doc } = await program(env, args, kind)
+          if (args.passThrough) return doc
+          return {
+            valid: true,
+            kind,
+            entities: plan.ir.entities.length,
+            systems: plan.ir.systems.length,
+          }
+        },
+      }),
+      operation({
+        ...readFile,
+        verb: 'compile',
+        summary: 'Produce self-contained, replayable IR',
+        args: z.strictObject({ ...inputs, passThrough }),
+        result: ir,
+        run: async ({ env }, args) => (await program(env, args, kind)).ir,
+      }),
+      operation({
+        ...readFile,
+        verb: 'explain',
+        summary: 'Show the compiler dependency graph and execution order',
+        args: z.strictObject(inputs),
+        result: graph,
+        run: async ({ env }, args) => (await program(env, args, kind)).plan.graph,
+      }),
+      ...(['simulate', 'replay'] as const).map((verb) =>
+        operation({
+          ...runFile,
+          verb,
+          summary:
+            verb === 'simulate'
+              ? 'Run in a private headless simulation'
+              : 'Run recorded inputs through the engine',
+          args: z.strictObject(
+            verb === 'replay' && kind === 'game' ? { ...playback, replay: text } : playback,
+          ),
+          result: execution,
+          async run({ env }, args) {
+            const data = await program(env, args, kind)
+            return simulate(data, args.trace, (run) => ({
+              kind: data.kind,
+              seed: data.seed,
+              graph: data.plan.graph,
+              state: run.inspect(),
+              ...(data.kind === 'scenario' && { inputs: data.inputs }),
+              ...(data.clock && { time: data.clock.timeAt(seconds(run.time)).toJSON() }),
+            }))
+          },
+        }),
+      ),
+    ],
+  }
+}
+
+const system: Resource = {
+  kind: 'system',
+  aliases: ['systems'],
+  identifier: entityId,
+  summary: 'A game system bound by the compiler',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'explain',
+      id: 'required',
+      summary: 'Show the system rules, component reads and writes',
+      args: z.strictObject(author),
+      result: z.strictObject({
+        id: entityId,
+        query: z.array(entityId),
+        rules: z.array(z.json()),
+        reads: z.array(z.string()),
+        writes: z.array(z.string()),
+      }),
+      async run({ env, command }, args) {
+        const { plan } = await program(env, args)
+        const id = command.resource.id!
+        const index = plan.ir.systems.findIndex((system) => system.id === id)
+        if (index < 0) reject('system.missing', ['resource', 'id'], '시스템을 찾을 수 없습니다.', { id })
+        const rules = plan.graph.rules.filter(
+          (rule) => rule.path[0] === 'systems' && rule.path[1] === index,
+        )
+        const targets = (key: 'reads' | 'writes') => [...new Set(rules.flatMap((rule) => rule[key]))]
+        return {
+          id,
+          query: plan.ir.systems[index].query,
+          rules,
+          reads: targets('reads'),
+          writes: targets('writes'),
+        }
+      },
+    }),
+  ],
+}
+
+const component: Resource = {
+  kind: 'component',
+  aliases: ['components'],
+  summary: 'A qualified component (entity.component)',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'explain',
+      id: 'required',
+      summary: 'Follow transitive data dependencies in compiler order',
+      args: z.strictObject(author),
+      result: z.strictObject({
+        id: z.string(),
+        dependencies: z.array(z.json()),
+        writers: z.array(z.json()),
+      }),
+      async run({ env, command }, args) {
+        const { plan } = await program(env, args)
+        const id = command.resource.id!
+        const [entity, component, ...extra] = id.split('.')
+        if (!entity || !component || extra.length || !plan.has({ kind: 'ref', entity, component }))
+          reject('component.missing', ['resource', 'id'], 'entity.component를 확인하세요.', { id })
+        const nodes = new Map(plan.graph.nodes.map((n) => [n.id, n]))
+        const required = new Set([id])
+        for (const key of required) for (const input of nodes.get(key)?.inputs ?? []) required.add(input)
+        const dependencies = plan.graph.nodes.filter((node) => required.has(node.id))
+        const writers = plan.graph.rules.filter((rule) => rule.writes.some((key) => required.has(key)))
+        return { id, dependencies, writers }
+      },
+    }),
+  ],
+}
+
+const replay: Resource = {
+  kind: 'replay',
+  aliases: ['replays'],
+  summary: 'A recording of ordered game inputs',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'validate',
+      summary: 'Check replay order and event structure',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([z.strictObject({ valid: z.literal(true), inputs: z.int() }), replaySchema]),
+      async run({ env }, args) {
+        const inputs = replaySchema.parse(await readDocument(env, args))
+        return args.passThrough ? inputs : { valid: true, inputs: inputs.length }
+      },
+    }),
+    operation({
+      ...runFile,
+      verb: 'verify',
+      summary: 'Compare two independent replays, optionally against another source',
+      args: z.strictObject({
+        ...author,
+        replay: play.replay,
+        at: play.at,
+        seed: play.seed,
+        clock: play.clock,
+        against: text.optional(),
+        step: text.optional(),
+      }),
+      result: z.object({
+        frames: z.int(),
+        outputs: z.int(),
+        errors: z.int(),
+        decisions: z.int(),
+        interruptions: z.int().optional(),
+      }),
+      async run({ env }, args) {
+        const left = await program(env, args)
+        const spec = {
+          through: left.at,
+          seed: left.seed,
+          inputs: left.inputs,
+          step: args.step ? elapsed(args.step) : undefined,
+        }
+        function frames(data: typeof left) {
+          return replayFrames(data.plan.ir, { ...spec, seed: data.seed, inputs: data.inputs })
+        }
+        const result = args.against
+          ? compareReplays(
+              frames(left),
+              frames(
+                await program(env, {
+                  ...args,
+                  file: args.against,
+                  stdin: false,
+                  inputFormat: undefined,
+                }),
+              ),
+            )
+          : verifyReplay(left.plan.ir, spec)
+        if (!result.ok) throw new EngineFault(result.error)
+        return result.value
+      },
+    }),
+  ],
+}
+
+function resume(run: Simulation, events: ReturnType<typeof observe>, at?: string) {
+  try {
+    if (at !== undefined) {
+      const result = run.tryAdvanceTo(elapsed(at))
+      if (!result.ok)
+        throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
+    }
+    return { kind: 'snapshot', state: run.inspect(), ...events.report() }
+  } finally {
+    run.dispose()
+  }
+}
+const snapshot: Resource = {
+  kind: 'snapshot',
+  aliases: ['snapshots'],
+  summary: 'A detached engine checkpoint',
+  operations: [
+    operation({
+      ...runFile,
+      verb: 'create',
+      summary: 'Save a private simulation including timers and effects',
+      args: z.strictObject({
+        ...author,
+        replay: play.replay,
+        at: play.at,
+        seed: play.seed,
+        clock: play.clock,
+        passThrough,
+      }),
+      result: snapshotSchema,
+      async run({ env }, args) {
+        const { plan, seed, inputs, at } = await program(env, args)
+        const run = plan.prepare({ seed, inputs })
+        try {
+          const result = run.tryAdvanceTo(at)
+          if (!result.ok) throw new EngineFault(result.error)
+          return run.snapshot()
+        } finally {
+          run.dispose()
+        }
+      },
+    }),
+    operation({
+      ...runFile,
+      verb: 'inspect',
+      summary: 'Restore a snapshot and optionally advance it to a later time',
+      args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
+      result: z.strictObject({ kind: z.literal('snapshot'), state, ...eventFields }),
+      async run({ env }, args) {
+        const events = observe(args.trace)
+        return resume(restoreGame(await readDocument(env, args), events.observers), events, args.at)
+      },
+    }),
+  ],
+}
+export const declarations = [
+  executable('game'),
+  executable('scenario'),
+  system,
+  component,
+  replay,
+  snapshot,
+]

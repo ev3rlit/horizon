@@ -3,12 +3,15 @@ import {
   asIssue,
   compileClock,
   compileGame,
+  compileScenario,
   duration,
-  EngineFault,
+  errorSchema,
+  featuresFor,
   game,
   gameFeatures,
   gameSchema,
   instant,
+  openCatalogs,
   replaySchema,
   seconds,
   type Decision,
@@ -20,11 +23,15 @@ import {
   type SimulationOptions,
 } from './core.js'
 import { readDocument, readAuxiliary, source } from './input.js'
-import { reject, text, type Environment } from './protocol.js'
+import { ObservedFailure, reject, text, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-export const play = {
+export const author = {
   ...source,
+  data: text.describe('Catalog bundle for a scenario').optional(),
+}
+export const play = {
+  ...author,
   replay: text.describe('Replay input file').optional(),
   at: text.describe('Elapsed seconds, Go duration or RFC3339 with a clock').optional(),
   clock: text.describe('Clock declaration file').optional(),
@@ -52,15 +59,32 @@ export function elapsed(value: string, clock?: Clock) {
   }
 }
 
-export async function program(env: Environment, args: Playback) {
+export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario') {
   const doc = await readDocument(env, args)
+  const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
+  if (kind && isScenario !== (kind === 'scenario'))
+    reject('input.kind', ['kind'], '명령에 맞는 선언을 지정하세요.', { expected: kind })
+  if (isScenario) {
+    for (const key of ['clock', 'replay', 'seed'] as const)
+      if (args[key] !== undefined)
+        reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
+    const data = args.data ? openCatalogs(await readAuxiliary(env, args.data, 'data')) : undefined
+    const { ir, plan, clock } = compileScenario(doc, {
+      data,
+      features: data ? featuresFor(data) : gameFeatures,
+    })
+    const at = args.at === undefined ? seconds(ir.inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
+    return { kind: 'scenario' as const, doc, ir, plan, inputs: ir.inputs, clock, seed: ir.seed, at }
+  }
+  if (args.data)
+    reject('input.conflict', ['arguments', 'data'], '시나리오에만 데이터 번들을 지정할 수 있습니다.')
   const inputs = args.replay ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')) : []
   const clock = args.clock ? compileClock(await readAuxiliary(env, args.clock, 'clock')) : undefined
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
   const plan = compileGame(
     doc && typeof doc === 'object' && 'compose' in doc ? game(gameFeatures.expand(doc)) : doc,
   )
-  return { plan, inputs, clock, seed: args.seed ?? 0, at }
+  return { kind: 'game' as const, doc, ir: plan.ir, plan, inputs, clock, seed: args.seed ?? 0, at }
 }
 
 export function observe(trace = false, entity?: string) {
@@ -104,10 +128,10 @@ export function simulate<T>(
 ) {
   const { plan, inputs, seed, at } = data
   const events = observe(trace, id)
-  const run = plan.create({ seed, inputs, ...events.observers })
+  const run = plan.prepare({ seed, inputs, ...events.observers })
   try {
     const result = run.tryAdvanceTo(at)
-    if (!result.ok) throw new EngineFault(result.error)
+    if (!result.ok) throw new ObservedFailure(result.error, { ...project(run), ...events.report() })
     return { ...project(run), ...events.report() }
   } finally {
     run.dispose()
@@ -124,7 +148,7 @@ export const eventFields = {
       value: z.number(),
     }),
   ),
-  diagnostics: z.array(z.json()),
+  diagnostics: z.array(errorSchema),
   omitted: z.int().nonnegative(),
   changes: z.array(z.json()).optional(),
   effects: z.array(z.json()).optional(),

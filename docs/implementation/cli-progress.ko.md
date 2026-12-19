@@ -1,5 +1,17 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · B · 선언 검사, 실행, 관측과 재현
+
+- `packages/cli/src/{declarations,program,core,discovery,protocol,cli,argv,index}.ts`와 `tests/{declarations,input}.test.ts`. 게임과 시나리오의 검증, IR 컴파일, 의존 그래프·시스템·컴포넌트 설명, 헤드리스 실행과 재생, 스냅샷 생성·복원, 재생 비교, 스키마·연산·기능 탐색을 연결했다. 코어가 작업 중 추가한 `prepare`, `restoreGame`, `verifyReplay`, `compareReplays`를 사용한다.
+- A의 타입 검사와 전체 테스트 명령으로 19건 통과. `artifacts/cli/phase-b.log`. 잘못된 참조의 경로를 효과까지 예상한 테스트가 한 번 실패했다. 실제 코어는 해당 규칙 경로를 주므로 `compileGameResult`의 오류 전체와 대조한다. 지연·미완성·중복 입력, 대기 제한, 실행 실패 시 확정된 값과 출력, 달력 시각, IR의 단독 재생과 복원 후 cold 1회를 확인했다. `--pass-through`는 성공한 선언만 전달하고 기본값은 보고서다.
+
+```sh
+node --import tsx packages/cli/src/main.ts validate game -f works/expedition.compose.yaml --pass-through | node --import tsx packages/cli/src/main.ts compile game --stdin --pass-through | node --import tsx packages/cli/src/main.ts replay game --stdin --replay works/expedition.replay.json --at 5.5s --trace --json
+node --import tsx packages/cli/src/main.ts verify replay -f works/expedition.compose.yaml --against works/expedition.yaml --replay works/expedition.replay.json --at 5.5s --json
+```
+
+- 다음은 Boreal 사본의 계획과 기준 버전이 지정된 쓰기다. 동쪽 첨탑만 바뀌며 충돌과 오류에서 원본을 보존해야 한다. 실제 Studio 저장 비교와 독립 배포는 아직 검증하지 않았다.
+
 ## 2026-12-20 KST · A · 엔티티 조회와 명령 서비스
 
 - `packages/cli/src/{protocol,registry,service,discovery,argv,cli,main,node,input,core,program,index}.ts`와 `tests/service.test.ts`를 추가했다. `src/core.ts`에서 저장소의 공개 진입점과 신뢰된 작품 라이브러리만 가져온다. 입력에서 코드를 실행하지 않는다. 권한과 프로젝트 검증은 서비스가 맡으며 로컬 호스트가 4 MiB와 표준 입력 대기 한도를 적용한다.

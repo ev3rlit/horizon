@@ -1,9 +1,50 @@
 import { z } from 'zod'
+import {
+  bundleSchema,
+  changeSchema,
+  clockSchema,
+  errorSchema,
+  gameFeatures,
+  gameSchema,
+  querySchema,
+  replaySchema,
+  scenarioSchema,
+  snapshotSchema,
+  standardAlgebra,
+} from './core.js'
 import { commandSchema, name, reject } from './protocol.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
 
 const read = { effect: 'read', permissions: ['read'] } as const
 const empty = z.strictObject({})
+const schemas: Record<string, z.ZodType> = {
+  command: commandSchema,
+  game: gameSchema,
+  scenario: scenarioSchema,
+  replay: replaySchema,
+  changes: changeSchema,
+  snapshot: snapshotSchema,
+  bundle: bundleSchema,
+  query: querySchema,
+  clock: clockSchema,
+  error: errorSchema,
+}
+function capabilities() {
+  const option = z.object({
+    properties: z.object({
+      use: z.object({ const: z.string() }),
+      options: z.record(z.string(), z.json()),
+    }),
+  })
+  const schema = z.object({
+    properties: z.object({ compose: z.object({ items: z.object({ oneOf: z.array(option) }) }) }),
+  })
+  return schema.parse(gameFeatures.catalog()).properties.compose.items.oneOf.map(({ properties }) => ({
+    id: properties.use.const,
+    options: properties.options,
+  }))
+}
+const capability = z.strictObject({ id: z.string(), options: z.record(z.string(), z.json()) })
 const descriptor = z.object({
   kind: name,
   aliases: z.array(name),
@@ -94,6 +135,47 @@ export const discovery: Resource[] = [
     ],
   },
   {
+    kind: 'capability',
+    aliases: ['capabilities'],
+    summary: 'Trusted composition features',
+    operations: [
+      operation({
+        ...read,
+        verb: 'get',
+        args: empty,
+        result: z.array(z.string()),
+        summary: 'List registered game features',
+        run: () => capabilities().map((feature) => feature.id),
+      }),
+      operation({
+        ...read,
+        verb: 'describe',
+        id: 'required',
+        args: empty,
+        result: capability,
+        summary: 'Show a feature option schema',
+        run: ({ command }) =>
+          capabilities().find((feature) => feature.id === command.resource.id) ??
+          reject('capability.missing', ['resource', 'id'], '기능을 찾을 수 없습니다.'),
+      }),
+    ],
+  },
+  {
+    kind: 'operation',
+    aliases: ['operations'],
+    summary: 'Game Algebra operations',
+    operations: [
+      operation({
+        ...read,
+        verb: 'get',
+        args: empty,
+        result: z.array(z.json()),
+        summary: 'List numeric operations and versions',
+        run: () => standardAlgebra.catalog(),
+      }),
+    ],
+  },
+  {
     kind: 'schema',
     aliases: ['schemas'],
     summary: 'Input schemas',
@@ -101,14 +183,18 @@ export const discovery: Resource[] = [
       operation({
         ...read,
         verb: 'get',
-        id: 'required',
-        summary: 'Show the command declaration schema',
+        id: 'optional',
+        summary: 'List or show the public declaration schemas',
         args: empty,
-        result: z.record(z.string(), z.json()),
-        run: ({ command }) =>
-          command.resource.id === 'command'
-            ? jsonSchema(commandSchema)
-            : reject('schema.unknown', ['resource', 'id'], '등록되지 않은 스키마입니다.'),
+        result: z.union([z.record(z.string(), z.json()), z.array(z.string())]),
+        run({ command }) {
+          const id = command.resource.id
+          if (!id) return [...Object.keys(schemas), 'composition'].sort()
+          if (id === 'composition') return gameFeatures.catalog()
+          if (!Object.hasOwn(schemas, id))
+            reject('schema.unknown', ['resource', 'id'], '등록되지 않은 스키마입니다.', { id })
+          return jsonSchema(schemas[id])
+        },
       }),
     ],
   },
