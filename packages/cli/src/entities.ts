@@ -3,6 +3,7 @@ import { entityId, entityResult, inspectEntity, play, program, simulate } from '
 import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
 import { lastObservations, sessionRef } from './journal.js'
 import { reject } from './protocol.js'
+import { entityRecipes } from './recipes.js'
 import { operation, type Resource } from './registry.js'
 import { entityQuery, queryOptions, page, selectEntities } from './query.js'
 
@@ -12,6 +13,7 @@ export const entity: Resource = {
   identifier: entityId,
   summary: 'An entity in a private game simulation',
   operations: [
+    ...entityRecipes,
     operation({
       verb: 'get',
       summary: 'Query a game by component, predicate or relation',

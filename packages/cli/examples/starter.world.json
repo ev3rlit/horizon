@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "name": "North Pass",
+  "seed": 271,
+  "terrain": {
+    "profile": "alpine",
+    "relief": 1700,
+    "frequency": 2400,
+    "valley": 1400,
+    "rock": "#32424c",
+    "high": "#cfdce1",
+    "snowLine": 980
+  },
+  "water": { "level": 28, "color": "#0d484c" },
+  "environment": {
+    "zenith": "#1a4464",
+    "horizon": "#a7bfc7",
+    "sun": "#ffe0ae",
+    "azimuth": -30,
+    "elevation": 14,
+    "haze": 0.65,
+    "clouds": 0.25,
+    "wind": 8
+  },
+  "architecture": {
+    "alloy": "#33444b",
+    "trim": "#6a818a",
+    "signal": "#f9c177",
+    "features": []
+  },
+  "camera": [
+    { "at": 0, "eye": [160, 400, 1840], "target": [0, 140, -1200], "fov": 49 },
+    { "at": 30, "eye": [-245, 340, 480], "target": [90, 220, -1850], "fov": 54 }
+  ],
+  "render": { "terrainCells": 96, "bloom": 0.12, "exposure": 1, "resolution": 1 }
+}

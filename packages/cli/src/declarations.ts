@@ -19,6 +19,7 @@ import { ObservedFailure, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { readFile, runFile, state, passThrough, verification } from './contracts.js'
+import { composeGameOperation } from './recipes.js'
 import { intent, scenarioEdits } from './intents.js'
 const graph = z.record(z.string(), z.array(z.json()))
 const execution = z.strictObject({
@@ -53,7 +54,7 @@ function executable(kind: 'game' | 'scenario'): Resource {
         ? 'A game declaration or composition'
         : 'A game with clock, seed and scheduled inputs',
     operations: [
-      ...(kind === 'scenario' ? scenarioEdits : []),
+      ...(kind === 'scenario' ? scenarioEdits : [composeGameOperation]),
       operation({
         ...readFile,
         verb: 'validate',

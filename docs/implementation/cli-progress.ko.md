@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · F2 · 엔티티·게임·월드 조각과 재개 가능한 프로젝트
+
+- `packages/cli/src/{project,recipes,core,declarations,entities,index,world}.ts`, `examples/starter.world.json`, `tests/project.test.ts`. `create`와 `compose`로 조각을 만들고 엔진의 entity, game, world로 합성한다. 프로젝트 v1은 기본 월드와 순서가 있는 입력을 담는다. 카탈로그 시나리오는 가져오는 시점에 자립형 시나리오 IR을 보관한다. 같은 시드가 필요한 게임 조각이 연결된 뒤 다른 시드를 암묵적으로 덮어쓰지 않는다. 저장하기 전에 출력 파일을 다시 해석해 월드를 비교한다.
+- `node --import tsx packages/cli/src/main.ts create project trip --with works/expedition.compose.yaml --replay works/expedition.replay.json --dry-run --json`으로 확인한다. 최초 미구현 3건 실패 후 A의 전용 검사와 59건 통과. `artifacts/cli/phase-f2-red.log`, `phase-f2.log`. 임시 경로에서 새 파일 독점 생성, 원본과 잘린 파일, 시드·권한·버전 충돌, JSON·YAML, 외부 원본이 사라진 뒤 직접 엔진 합성과 일치함을 확인했다. 공개 코어에 별도 프로젝트 파일 규격이 없어 이 컨테이너는 CLI 전용이고 `compile project --pass-through`의 결과가 엔진 월드다.
+- 다음은 F3다. 같은 프로젝트를 별도 월드로 빌드하고 엔진 Runtime에 두 입력을 각각 올려 지형, 프레임과 시뮬레이션을 비교한다. 실제 독립 패키지는 F3까지 묶어 재검증한다.
+
 ## 2026-12-20 KST · F1 · 의도 검증과 제약된 시나리오 옵션 편집
 
 - `packages/cli/src/{contracts,intents,program,core,declarations,discovery,domains,query,sessions,workspace,world}.ts`, `tests/{intent.test.ts,consumer.mjs}`, `build.mjs`. 병렬 세션이 `044b6cd`에서 제공한 `library.search`, `evaluateIntent`, `solveIntent`, `editScenario`와 공개 스키마를 연결했다. `find capabilities --query 'heat pace'`로 스키마를 찾는다. `solve intent`는 파일을 바꾸지 않는다. `--pass-through`로 자립형 시나리오 IR, `--emit change`와 `--emit undo`로 수정·역수정 선언을 전달한다. 실제 `apply scenario`는 파일 버전, 이전 옵션, 재컴파일 결과를 모두 검사한다.

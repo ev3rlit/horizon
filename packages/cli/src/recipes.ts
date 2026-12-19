@@ -1,0 +1,229 @@
+import { z } from 'zod'
+import starter from '../examples/starter.world.json' with { type: 'json' }
+import {
+  compileDomain,
+  compileGame,
+  compileScenario,
+  composeEntity,
+  composeWorld,
+  defineWorld,
+  domainSchema,
+  game,
+  gameFeatures,
+  gameSchema,
+  replaySchema,
+  scenarioSchema,
+  simulationSchema,
+  sourceSchema,
+  worldSchema,
+  type World,
+  type WorldPart,
+  type GamePart,
+} from './core.js'
+import { passThrough, readFile } from './contracts.js'
+import { readAuxiliary, readDocument, source, type Source } from './input.js'
+import { author, scenarioSources } from './program.js'
+import { name, parse, reject, text, type Environment } from './protocol.js'
+import { operation } from './registry.js'
+
+const entity = gameSchema.shape.entities.element
+const system = gameSchema.shape.systems.element
+const composition = sourceSchema.pick({ version: true, compose: true })
+const binding = simulationSchema.shape.bindings.element
+const program = scenarioSchema.options[1]
+const part = z.union([
+  entity,
+  system,
+  composition,
+  gameSchema,
+  binding,
+  program,
+  domainSchema,
+  replaySchema,
+])
+export const projectSchema = z.strictObject({
+  kind: z.literal('everlight.cli-project'),
+  version: z.literal(1),
+  id: name,
+  base: worldSchema,
+  parts: z.array(part).max(256),
+})
+export type Project = z.output<typeof projectSchema>
+type Part = Project['parts'][number]
+export const additions = {
+  with: text.describe('Entity, system, game, binding, scenario, domain, or - for stdin').optional(),
+  replay: text.describe('Ordered replay file to append').optional(),
+  data: author.data,
+}
+type Additions = z.output<z.ZodObject<typeof additions>>
+export async function template(env: Environment, file?: string) {
+  return defineWorld(file ? await readDocument(env, { file }) : starter)
+}
+async function fragment(env: Environment, path: string, data?: string) {
+  const value = await readDocument(env, { file: path })
+  if (value && typeof value === 'object' && 'kind' in value && value.kind === 'scenario')
+    return compileScenario(value, await scenarioSources(env, data)).ir
+  if (data)
+    reject(
+      'input.conflict',
+      ['arguments', 'data'],
+      '데이터 번들은 시나리오 조각에만 사용할 수 있습니다.',
+    )
+  return parse(part, value, ['arguments', 'with'])
+}
+export async function parts(env: Environment, args: Additions, required = true): Promise<Part[]> {
+  if (!args.with && args.data)
+    reject('input.required', ['arguments', 'with'], '번들을 사용할 시나리오를 지정하세요.')
+  const result: Part[] = []
+  if (args.with) result.push(await fragment(env, args.with, args.data))
+  if (args.replay) result.push(replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')))
+  if (required && !result.length)
+    reject('input.required', ['arguments', 'with'], '합성할 조각이나 재생 입력을 지정하세요.')
+  return result
+}
+function gamePart(item: Part): GamePart | readonly GamePart[] {
+  if (!Array.isArray(item)) {
+    if ('compose' in item) return gameFeatures.expand(item)
+    if ('entities' in item || item.kind === 'entity' || item.kind === 'system') return item
+  }
+  return reject(
+    'composition.kind',
+    ['arguments', 'with'],
+    '게임에는 게임, 합성 선언, 엔티티 또는 시스템 조각이 필요합니다.',
+  )
+}
+
+/** Preserve authored fragments until lowering. A resolved scenario carries its own
+ * seeded recording. Mixing two independent seeds would not preserve its meaning. */
+export function assemble(base: World, parts: Part[], title = base.name): World {
+  const nodes: WorldPart[] = []
+  let seed = base.seed,
+    fixed = !!base.simulation
+  for (const [index, item] of parts.entries()) {
+    if (Array.isArray(item)) nodes.push(...item)
+    else if ('kind' in item && item.kind === 'scenario') {
+      if (fixed && seed !== item.seed)
+        reject(
+          'project.seed',
+          ['parts', index, 'seed'],
+          '이미 연결한 게임과 시나리오의 시드가 다릅니다.',
+          { seed, scenario: item.seed },
+        )
+      fixed = true
+      seed = item.seed
+      const { ir } = compileScenario(item)
+      nodes.push(ir.game, ...ir.inputs)
+    } else if ('kind' in item && item.kind === 'domain') {
+      const plan = compileDomain(item)
+      fixed = true
+      nodes.push(plan.ir.game, ...plan.ir.bindings)
+    } else if ('kind' in item && item.kind === 'bind') nodes.push(item)
+    else {
+      nodes.push(game(gamePart(item)))
+      fixed = true
+    }
+  }
+  return composeWorld(title, { ...base, seed }, nodes)
+}
+
+const withPart = text.describe('Second declaration file, or - for stdin')
+function checkInputs(args: Source, other?: string) {
+  if ((args.file === '-' || args.stdin) && other === '-')
+    reject('input.conflict', ['arguments', 'with'], '표준 입력은 한 선언에만 사용하세요.')
+}
+export const entityRecipes = [
+  operation({
+    ...readFile,
+    verb: 'create',
+    id: 'required',
+    summary: 'Declare an empty entity or expand a registered feature from its options',
+    args: z.strictObject({ ...source, with: text.optional(), passThrough }),
+    result: entity,
+    async run({ env, command }, args) {
+      const id = command.resource.id!
+      const supplied = args.file || args.stdin || args.inputFormat
+      if (!args.with) {
+        if (supplied)
+          reject('input.conflict', ['arguments', 'with'], '옵션을 사용할 기능 이름을 지정하세요.')
+        return composeEntity(id)
+      }
+      const options = supplied ? z.record(z.string(), z.json()).parse(await readDocument(env, args)) : {}
+      if (Object.hasOwn(options, 'id') && options.id !== id)
+        reject('entity.identity', ['id'], '옵션과 엔티티 ID가 서로 다릅니다.')
+      const items = gameFeatures.expand({
+        version: 1,
+        compose: [{ use: args.with, options: { ...options, id } }],
+      })
+      if (
+        items.length !== 1 ||
+        !('kind' in items[0]) ||
+        items[0].kind !== 'entity' ||
+        items[0].id !== id
+      )
+        reject(
+          'entity.expansion',
+          ['arguments', 'with'],
+          '이 기능은 요청한 엔티티 하나를 생성하지 않습니다.',
+        )
+      return items[0]
+    },
+  }),
+  operation({
+    ...readFile,
+    verb: 'compose',
+    id: 'required',
+    summary: 'Combine two entity templates as a reusable declaration',
+    args: z.strictObject({ ...source, with: withPart, passThrough }),
+    result: entity,
+    async run({ command, env }, args) {
+      checkInputs(args, args.with)
+      return composeEntity(
+        command.resource.id!,
+        entity.parse(await readDocument(env, args)),
+        entity.parse(await readDocument(env, { file: args.with })),
+      )
+    },
+  }),
+]
+export const composeGameOperation = operation({
+  ...readFile,
+  verb: 'compose',
+  summary: 'Compose two game fragments and link the resulting game',
+  args: z.strictObject({ ...source, with: withPart, passThrough }),
+  result: gameSchema,
+  async run({ env }, args) {
+    checkInputs(args, args.with)
+    const left = gamePart(part.parse(await readDocument(env, args)))
+    const right = gamePart(await fragment(env, args.with))
+    return compileGame(game(left, right)).ir
+  },
+})
+export const worldRecipes = [
+  operation({
+    ...readFile,
+    verb: 'create',
+    id: 'required',
+    summary: 'Declare a named world from the built-in template or a supplied world',
+    args: z.strictObject({ ...source, passThrough }),
+    result: worldSchema,
+    async run({ env, command }, args) {
+      const base =
+        args.file || args.stdin || args.inputFormat
+          ? defineWorld(await readDocument(env, args))
+          : defineWorld(starter)
+      return assemble(base, [], command.resource.id!)
+    },
+  }),
+  operation({
+    ...readFile,
+    verb: 'compose',
+    summary: 'Link a world, game declarations, bindings and replay inputs',
+    args: z.strictObject({ ...source, ...additions, passThrough }),
+    result: worldSchema,
+    async run({ env }, args) {
+      checkInputs(args, args.with)
+      const base = defineWorld(await readDocument(env, args))
+      return assemble(base, await parts(env, args))
+    },
+  }),
+]
