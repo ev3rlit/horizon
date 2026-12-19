@@ -1,0 +1,117 @@
+import { z } from 'zod'
+import {
+  compilePersistence,
+  memoryStore,
+  persistenceSchema,
+  readSave,
+  restoreGame,
+  saveSchema,
+  type Save,
+  type SaveStore,
+} from './core.js'
+import { inspectSession, resume } from './checkpoints.js'
+import { passThrough, readFile, runFile, state } from './contracts.js'
+import { readSource, source, type Source } from './input.js'
+import { eventFields, observe, play } from './program.js'
+import { unwrap, type Environment } from './protocol.js'
+import { operation, type Resource } from './registry.js'
+
+export async function policyFrom(env: Environment, args: Source, store: SaveStore = memoryStore()) {
+  const input = await readSource(env, args)
+  return input.interpret((raw) => compilePersistence(raw, store, env.migrations))
+}
+
+const policies: Resource = {
+  kind: 'persistence',
+  summary: 'Game versions and named migration policies',
+  schemas: { persistence: persistenceSchema },
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'validate',
+      summary: 'Compile a persistence policy with registered host migrations',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([
+        persistenceSchema,
+        persistenceSchema
+          .pick({ id: true, gameVersion: true })
+          .extend({ valid: z.literal(true), policies: z.int() }),
+      ]),
+      async run({ env }, args) {
+        const { ir } = await policyFrom(env, args)
+        return args.passThrough
+          ? ir
+          : { valid: true, id: ir.id, gameVersion: ir.gameVersion, policies: ir.policies.length }
+      },
+    }),
+  ],
+}
+
+export const saveInfo = saveSchema.pick({ id: true, gameVersion: true, revision: true, slot: true })
+export const inspection = saveInfo.extend({ kind: z.literal('save'), state, ...eventFields })
+export function inspectSave(
+  { snapshot, id, slot, gameVersion, revision }: Save,
+  args: { at?: string; trace?: boolean },
+) {
+  const events = observe(args.trace)
+  const run = restoreGame(snapshot, events.observers)
+  return { kind: 'save', id, slot, gameVersion, revision, ...resume(run, events, args.at) }
+}
+
+const saves: Resource = {
+  kind: 'save',
+  aliases: ['saves'],
+  summary: 'A portable versioned game save',
+  schemas: { save: saveSchema },
+  identifier: saveSchema.shape.slot,
+  operations: [
+    operation({
+      ...runFile,
+      verb: 'create',
+      id: 'required',
+      session: 'required',
+      summary: 'Return a new portable save from a session without publishing a slot',
+      args: z.strictObject({ ...source, passThrough }),
+      result: saveSchema,
+      async run({ command, env }, args) {
+        const policy = await policyFrom(env, args)
+        const slot = command.resource.id!
+        const snapshot = await inspectSession(env, command.context.session!, (run) => run.snapshot())
+        unwrap(await policy.save(slot, { snapshot: () => snapshot }, 0, env.signal))
+        return unwrap(await policy.load(slot, env.signal))
+      },
+    }),
+    operation({
+      ...runFile,
+      verb: 'validate',
+      summary: 'Validate a save and restore all checkpoint references',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([saveSchema, saveInfo.extend({ valid: z.literal(true), state })]),
+      async run({ env }, args) {
+        const input = await readSource(env, args)
+        const value = input.interpret(readSave)
+        const run = restoreGame(value.snapshot)
+        try {
+          const { slot, id, revision, gameVersion } = value
+          return args.passThrough
+            ? value
+            : { valid: true, slot, id, revision, gameVersion, state: run.inspect() }
+        } finally {
+          run.dispose()
+        }
+      },
+    }),
+    operation({
+      ...runFile,
+      verb: 'inspect',
+      summary: 'Replay a detached save without modifying its slot',
+      args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
+      result: inspection,
+      async run({ env }, args) {
+        const value = (await readSource(env, args)).interpret(readSave)
+        return inspectSave(value, args)
+      },
+    }),
+  ],
+}
+export const saveResources = [policies, saves]

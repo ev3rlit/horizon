@@ -5,6 +5,7 @@ import {
   issue,
   type Diagnostic,
   type EngineIssue,
+  type Migrations,
   type Result,
   type SourcePath,
 } from './core.js'
@@ -84,6 +85,8 @@ export type Environment = {
   readonly onEvent?: (event: SessionEvent, signal: AbortSignal) => void | Promise<void>
   readonly subscribeFile?: (file: string) => Subscription | Promise<Subscription>
   readonly documents?: Documents
+  /** Explicit trusted converters. A declaration only contains names. */
+  readonly migrations?: Migrations
   readonly listFiles?: () => Promise<readonly string[]>
   readonly checkProject?: () => Promise<void>
 }
@@ -102,6 +105,7 @@ export function bindEnvironment(host: Environment): Environment {
     onEvent: host.onEvent?.bind(host),
     subscribeFile: host.subscribeFile?.bind(host),
     documents: host.documents,
+    migrations: host.migrations,
     listFiles: host.listFiles?.bind(host),
     checkProject: host.checkProject?.bind(host),
   }

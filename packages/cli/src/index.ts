@@ -1,3 +1,4 @@
+import { saveResources } from './saves.js'
 import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { commands } from './requests.js'
@@ -36,6 +37,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...networkResources,
     ui,
     ...sessionResources,
+    ...saveResources,
     ...extensions,
   )
 }

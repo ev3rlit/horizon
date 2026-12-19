@@ -313,7 +313,24 @@ try {
     5.5,
   )
   const first = cli(['create', 'session', 'summit', ...params.slice(0, -1), '5s']).value
+  const savePolicy = examples + 'expedition.persistence.yaml'
+  const portable = cli([
+    'create',
+    'save',
+    'night',
+    '-f',
+    savePolicy,
+    '--session',
+    'summit',
+    '--pass-through',
+  ])
+  assert.equal(portable.kind, 'everlight.save')
+  assert.equal(portable.revision, 1)
+  const resumed = cli(['inspect', 'save', '--stdin', '--at', '5.5s'], 0, JSON.stringify(portable)).value
+  assert.equal(resumed.state.values['Scout.speed'], 3.2)
+  assert.deepEqual(resumed.outputs, scout.value.outputs)
   const snapshot = JSON.stringify(cli(['export', 'snapshot', '--session', 'summit']).value)
+  assert.deepEqual(portable.snapshot, JSON.parse(snapshot))
   assert.deepEqual(cli(['validate', 'snapshot', '--stdin'], 0, snapshot).value.state, first.state)
   const imported = cli(['import', 'session', 'branch', '--stdin'], 0, snapshot).value
   assert.deepEqual(imported.state, first.state)

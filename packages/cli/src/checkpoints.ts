@@ -12,8 +12,21 @@ import {
 } from './core.js'
 import { document } from './documents.js'
 import { capacity, entry, position } from './journal.js'
-import { name, reject, type Command, type Environment } from './protocol.js'
-import { play } from './program.js'
+import { name, ObservedFailure, reject, type Command, type Environment } from './protocol.js'
+import { play, elapsed, observe } from './program.js'
+
+export function resume(run: Simulation, events: ReturnType<typeof observe>, at?: string) {
+  try {
+    if (at !== undefined) {
+      const result = run.tryAdvanceTo(elapsed(at))
+      if (!result.ok)
+        throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
+    }
+    return { state: run.inspect(), ...events.report() }
+  } finally {
+    run.dispose()
+  }
+}
 
 const prefix = '.everlight.session.',
   suffix = '.json'

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H11 · 저장 정책과 이동 가능한 저장 파일
+
+- `packages/cli/src/{saves,core,checkpoints,declarations,index,node,protocol,sessions}.ts`, 빌드·저장 예제·사용 안내·가이드·`tests/{saves.test.ts,ui.test.ts,consumer.mjs}`. 공개 `compilePersistence`와 `memoryStore`로 저장 정책을 검증하고 세션에서 `create save`로 파일을 만든다. `validate save`, `inspect save`, `import session`은 코어의 `readSave`와 복원 API를 쓴다. 호스트가 명시한 이행 함수만 정책에 연결한다. 신뢰할 수 있는 파일만 재개한다.
+- 새 검사 3건의 최초 실패를 확인한 뒤 A의 타입 검사와 전체 124건 통과. 1초 시점 Station의 대기 작업을 2→3→4초에 걸쳐 재개해 도착이 한 번만 전달되고 출발이 반복되지 않음을 확인했다. 잘못된 메타데이터와 체크포인트도 거부한다. 설치본의 테스트 변수 중복 선언을 수정하고 `node --check packages/cli/tests/consumer.mjs`와 `node packages/cli/tests/consumer.mjs`를 다시 실행해 설치 명령과 가이드 16블록이 통과했다. `artifacts/cli/{phase-h11-before.log,phase-h11-focus.log,phase-h11.log,consumer.json}`.
+- 여기서는 저장 파일을 반환한다. 다음은 정책 ID별 프로젝트 저장 슬롯이다. 같은 저장 번호를 제시한 동시 쓰기는 하나만 성공하고 미리보기와 읽기 중 이행은 디스크에 반영되지 않아야 한다.
+
 ## 2026-12-20 KST · H10 · 명령 서비스의 브라우저 Worker 실행
 
 - `packages/cli/{build.mjs,package.json,examples/worker.mjs,tests/{browser-sdk,consumer}.mjs,README.md,guides/sdk.ko.md}`. 빌드에서 공유 청크의 정적 의존성을 추적한다. SDK·CLI 표현·선택 모듈이 Node 내장 모듈을 당기거나 기본 진입점이 작업 공간을 포함하면 실패한다. 설치본은 파일명과 텍스트 쌍만 전달받는 Worker 예제를 제공한다. 일반 소비 검사는 이 예제의 브라우저 번들까지 확인한다.

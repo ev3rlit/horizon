@@ -129,6 +129,8 @@ test('task policies and engine schemas match the inspector including UI, network
     'error',
     'changes',
     'snapshot',
+    'save',
+    'persistence',
     'task',
     'domain',
     'behavior',

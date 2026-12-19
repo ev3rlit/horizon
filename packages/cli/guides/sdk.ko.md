@@ -45,6 +45,7 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 | `read`, `readBinary`, `stdin` | 파일·바이너리·단일 문서 입력 경로를 연결한다. 저장소 범위와 용량, 취소·기한을 호스트에서 검사한다. |
 | `documents.revision`, `check`, `commit` | 동일한 바이트에는 동일한 버전을 반환한다. `check`는 파일을 만들지 않는다. `commit`은 기준 버전이 현재 버전과 맞을 때만 교체한다. `null`은 신규 생성이다. |
 | `listFiles`, `subscribeFile`, `onEvent` | 목록과 파일 변경 알림, 성공적으로 전달한 이벤트를 처리한다. 알림을 합쳐도 이력의 순번을 기준으로 읽는다. `close`는 구독을 해제한다. |
+| `migrations` | 호스트가 신뢰하는 게임 데이터 변환 함수를 이름으로 제공한다. 저장 정책에는 이름과 시작 버전만 둔다. |
 | `signal`, `timeoutMs` | 취소와 이벤트 대기 한도를 전달한다. 비동기 수신자는 신호에 반응하고 대기 중인 전송을 해제한다. |
 
 ## 등록소의 경계

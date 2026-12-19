@@ -13,6 +13,7 @@ const manifest = JSON.parse(await readFile(join(here, 'package.json'), 'utf8'))
 const engine = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 const api = new Map([
   ['authoring', 'authoring'],
+  ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],
   ['clock', 'time'],
@@ -156,7 +157,7 @@ try {
   }
   await writeFile(
     join(types, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\n",
   )
   const { scripts: _, ...distribution } = manifest
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')

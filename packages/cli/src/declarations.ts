@@ -11,9 +11,8 @@ import {
   snapshotSchema,
   taskSchema,
   verifyReplay,
-  type Simulation,
 } from './core.js'
-import { inspectSession } from './checkpoints.js'
+import { inspectSession, resume } from './checkpoints.js'
 import { readSource, source } from './input.js'
 import {
   author,
@@ -26,7 +25,7 @@ import {
   program,
   simulate,
 } from './program.js'
-import { LocatedFailure, ObservedFailure, reject, text } from './protocol.js'
+import { LocatedFailure, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { readFile, runFile, state, passThrough, verification } from './contracts.js'
@@ -278,18 +277,6 @@ const replay: Resource = {
   ],
 }
 
-function resume(run: Simulation, events: ReturnType<typeof observe>, at?: string) {
-  try {
-    if (at !== undefined) {
-      const result = run.tryAdvanceTo(elapsed(at))
-      if (!result.ok)
-        throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
-    }
-    return { kind: 'snapshot', state: run.inspect(), ...events.report() }
-  } finally {
-    run.dispose()
-  }
-}
 const snapshot: Resource = {
   kind: 'snapshot',
   aliases: ['snapshots'],
@@ -355,7 +342,7 @@ const snapshot: Resource = {
         const run = (await readSource(env, args)).interpret((value) =>
           restoreGame(value, events.observers),
         )
-        return resume(run, events, args.at)
+        return { kind: 'snapshot', ...resume(run, events, args.at) }
       },
     }),
   ],

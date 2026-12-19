@@ -7,6 +7,7 @@ import {
   domainSchema,
   type DomainPlan,
   type Receipt,
+  readSave,
   replaySchema,
   restoreGame,
   seconds,
@@ -192,12 +193,18 @@ const session: Resource = {
       revision: false,
       verb: 'import',
       id: 'required',
-      summary: 'Start a new game session from an engine snapshot with a fresh event history',
+      summary: 'Restore a snapshot or portable save as a session with a fresh event history',
       args: z.strictObject({ ...source, dryRun }),
       result: publication,
       async run({ env, command }, args) {
         const log = journal(1)
-        const run = restoreGame(await readDocument(env, args), log.observers)
+        const run = (await readSource(env, args)).interpret((value) => {
+          const snapshot =
+            value && typeof value === 'object' && 'kind' in value && value.kind === 'everlight.save'
+              ? readSave(value).snapshot
+              : value
+          return restoreGame(snapshot, log.observers)
+        })
         try {
           return await publish(env, {
             id: command.resource.id!,

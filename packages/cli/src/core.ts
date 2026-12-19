@@ -46,6 +46,16 @@ export {
   replica,
   remote,
 } from '../../../src/engine/network/index.js'
+export {
+  compilePersistence,
+  memoryStore,
+  readSave,
+  persistenceSchema,
+  saveSchema,
+  type Migrations,
+  type Save,
+  type SaveStore,
+} from '../../../src/engine/persistence/index.js'
 export { declarationReader, declarationSource, type Diagnostic } from '../../../src/engine/authoring.js'
 export {
   above,

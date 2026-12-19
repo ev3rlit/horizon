@@ -188,7 +188,9 @@ function subscribe(base: string, file: string) {
 
 export function localEnvironment(
   project = '.',
-  options: Partial<Pick<Environment, 'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent'>> = {},
+  options: Partial<
+    Pick<Environment, 'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent' | 'migrations'>
+  > = {},
 ): Environment {
   const base = resolve(project)
   const writer = (apply: boolean) => async (file: string, expected: string | null, next: string) => {
