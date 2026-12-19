@@ -52,6 +52,7 @@ import { keyOf, linkGame, ticks, type GameGraph, type Instruction, type Layout }
 import { checkSchedule, Scheduler, maxWaits, tooManyWaits } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
+import { recordings } from './recording.js'
 import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
@@ -128,17 +129,43 @@ function sampleStream(x: number) {
   return ((y ^ (y >>> 14)) >>> 0) / 4294967296
 }
 
-export interface GamePlan extends ReturnType<typeof observations> {
+export interface SimulationFactory<Options> {
+  tryPrepare(options?: Options): Result<Simulation>
+  tryCreate(options?: Options): Result<Simulation>
+  prepare(options?: Options): Simulation
+  create(options?: Options): Simulation
+}
+
+function factory<Options>(prepare: (options?: Options) => Simulation): SimulationFactory<Options> {
+  function create(options?: Options) {
+    const run = prepare(options)
+    try {
+      run.advanceTo(0)
+      return run
+    } catch (error) {
+      run.dispose()
+      throw error
+    }
+  }
+  return {
+    prepare,
+    create,
+    tryPrepare: (options) => attempt(() => prepare(options)),
+    tryCreate: (options) => attempt(() => create(options)),
+  }
+}
+
+export interface GamePlan
+  extends
+    ReturnType<typeof observations>,
+    ReturnType<typeof recordings>,
+    SimulationFactory<SimulationOptions> {
   readonly ir: Game
   readonly graph: GameGraph
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
   accepts(event: string, entity?: string): boolean
   checkDuration(seconds: number): void
-  tryPrepare(options?: SimulationOptions): Result<Simulation>
-  tryCreate(options?: SimulationOptions): Result<Simulation>
-  prepare(options?: SimulationOptions): Simulation
-  create(options?: SimulationOptions): Simulation
   restore(snapshot: unknown, observers?: Observers): Simulation
   tryRestore(snapshot: unknown, observers?: Observers): ReturnType<typeof restoreGameResult>
 }
@@ -170,15 +197,18 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
   function prepare(options: SimulationOptions = {}) {
     return new Simulation(layout, options, prepareInputs(options.inputs, accepts))
   }
-  function create(options?: SimulationOptions) {
-    const run = prepare(options)
-    try {
-      run.advanceTo(0)
-      return run
-    } catch (error) {
-      run.dispose()
-      throw error
-    }
+  function checkDuration(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0 || !Number.isSafeInteger(ticks(seconds)))
+      throw new EngineFault(
+        issue('runtime.duration', {
+          kind: 'rejection',
+          phase: 'validation',
+          path: ['duration'],
+          message: '잘못된 재생 길이입니다.',
+          context: { committed: false },
+        }),
+      )
+    checkSchedule(layout.timers, ticks(seconds))
   }
   return Object.freeze({
     ir,
@@ -187,19 +217,10 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
     accepts,
-    checkDuration(seconds: number) {
-      if (!Number.isFinite(seconds) || seconds < 0 || !Number.isSafeInteger(ticks(seconds)))
-        throw new EngineFault(
-          issue('runtime.duration', {
-            kind: 'rejection',
-            phase: 'validation',
-            path: ['duration'],
-            message: '잘못된 재생 길이입니다.',
-            context: { committed: false },
-          }),
-        )
-      checkSchedule(layout.timers, ticks(seconds))
-    },
+    checkDuration,
+    ...recordings(accepts, checkDuration, (seed, inputs) =>
+      factory<Observers>((observers) => new Simulation(layout, { ...observers, seed }, inputs)),
+    ),
     restore(data: unknown, observers: Observers = {}) {
       return Simulation.from(layout, readSnapshot(data), observers)
     },
@@ -210,10 +231,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
         'snapshot.invalid',
       )
     },
-    prepare,
-    create,
-    tryPrepare: (options?: SimulationOptions) => attempt(() => prepare(options)),
-    tryCreate: (options?: SimulationOptions) => attempt(() => create(options)),
+    ...factory(prepare),
   })
 }
 

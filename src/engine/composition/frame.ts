@@ -114,6 +114,9 @@ export function checkPlayback(score: Score, duration: number) {
 
 export function timeline(score: Score, seed: number) {
   const plan = planFor(score)
+  const bound = plan.withInputs({ seed, inputs: score.inputs })
+  if (!bound.ok) throw new EngineFault(bound.error)
+  const authored = bound.value
   const listeners = new Set<(output: Output) => void>()
   let active = false
   function emit(output: Output) {
@@ -138,7 +141,7 @@ export function timeline(score: Score, seed: number) {
     }
   }
   function start() {
-    const run = plan.create({ seed, inputs: score.inputs, onEmit: emit })
+    const run = authored.create({ onEmit: emit })
     const targets = score.bindings.map(({ channel, source }) => ({
       channel,
       source: keyOf(source),
@@ -203,7 +206,7 @@ export function timeline(score: Score, seed: number) {
     },
     recording(): GameInput[] {
       // Authored cues precede live commands at the same microsecond.
-      return [...(score.inputs ?? []), ...live]
+      return [...authored.ir.inputs, ...live]
         .map((input) => ({ ...input, at: ticks(input.at) / 1e6 }))
         .sort((a, b) => a.at - b.at)
     },
@@ -221,7 +224,7 @@ export function timeline(score: Score, seed: number) {
             issue('input.unbound', { kind: 'rejection', path: ['event'], context: { event } }),
           )
         seek(t)
-        if (cursor + (score.inputs?.length ?? 0) >= 4096)
+        if (cursor + authored.ir.inputs.length >= 4096)
           throw new EngineFault(issue('replay.limit', { kind: 'rejection', context: { inputs: 4096 } }))
         live.length = cursor
         live.push(input)

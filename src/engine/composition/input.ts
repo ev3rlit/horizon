@@ -38,9 +38,15 @@ export function prepareInputs(
       context: { ...error.context, committed: false },
     })
   }
-  for (const [i, input] of parsed.data.entries())
-    if (!accepts(input.event, input.entity)) unknownEvent(input.event, input.entity, i)
+  checkInputs(parsed.data, accepts)
   return parsed.data
+}
+export function checkInputs(
+  inputs: readonly GameInput[],
+  accepts: (event: string, entity?: string) => boolean,
+) {
+  for (const [i, input] of inputs.entries())
+    if (!accepts(input.event, input.entity)) unknownEvent(input.event, input.entity, i)
 }
 export function invalidSeed(): never {
   throw new EngineFault(

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "seed": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "inputs": {
+      "default": [],
+      "maxItems": 4096,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "entity": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "event"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "through": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "step": {
+      "type": "number",
+      "minimum": 0.000001,
+      "maximum": 86400
+    },
+    "samples": {
+      "default": [],
+      "maxItems": 4096,
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 86400
+      }
+    }
+  },
+  "required": [
+    "through"
+  ],
+  "additionalProperties": false
+}

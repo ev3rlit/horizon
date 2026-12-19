@@ -19,7 +19,7 @@ import {
   type GameInput,
   type Seconds,
 } from './composition/schema.js'
-import { compileGame, type SimulationOptions } from './composition/simulation.js'
+import { compileGame } from './composition/simulation.js'
 import { querySchema, type Query } from './game-data/schema.js'
 import type { Catalogs } from './game-data/catalog.js'
 import { checkTree, freeze } from './declarations.js'
@@ -214,13 +214,7 @@ export function compileScenario(
     inputs,
   })
   checkTree(ir)
-  return Object.freeze({
-    ir,
-    clock,
-    plan,
-    elapsedAt,
-    create(observers: Omit<SimulationOptions, 'seed' | 'inputs'> = {}) {
-      return plan.create({ ...observers, seed: ir.seed, inputs: ir.inputs })
-    },
-  })
+  const bound = plan.withInputs({ seed: ir.seed, inputs: ir.inputs })
+  if (!bound.ok) throw new EngineFault(bound.error)
+  return Object.freeze({ ...bound.value, ir, clock, plan, elapsedAt })
 }

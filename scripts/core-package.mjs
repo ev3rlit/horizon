@@ -92,6 +92,7 @@ try {
     'world.schema.json',
     'game.schema.json',
     'replay.schema.json',
+    'recording.schema.json',
     'clock.schema.json',
     'bundle.schema.json',
     'query.schema.json',

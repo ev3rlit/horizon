@@ -3,7 +3,7 @@ import { compileScenarioResult, type ScenarioSources, type Scenario } from '../s
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type EngineIssue, type SourcePath } from '../result.js'
 import { keyOf, ticks } from '../composition/plan.js'
-import { replayFrames, verifyReplay } from '../composition/verifier.js'
+import { verifyReplay } from '../composition/verifier.js'
 import type { Trace, Output } from '../composition/simulation.js'
 import { changes, inverse, editScenario } from './edit.js'
 import { intentSchema, type Intent } from './schema.js'
@@ -118,7 +118,9 @@ function evaluate(
     report.omitted += Math.max(0, values.length - room)
   }
   const seen = new Set<number>()
-  for (const frame of replayFrames(ir.game, recording, env)) {
+  const playback = program.replay({ samples, through: recording.through })
+  if (!playback.ok) throw new EngineFault(playback.error)
+  for (const frame of playback.value) {
     limit.frame()
     report.frames++
     collect(report.outputs, frame.outputs)

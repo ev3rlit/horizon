@@ -313,6 +313,37 @@ copy.dispose()
 run.dispose()
 ```
 
+### 같은 기록을 여러 번 실행하기
+
+`plan.withInputs({seed, inputs})`는 입력과 시드를 한 번 검사해 보관합니다. 여기에 `replay({through, step, samples})`를 합성하면 관측 시각이 정해집니다. 한 번에 지정할 때는 `plan.replay({seed, inputs, through, step, samples})`를 사용합니다. 두 방식 모두 `Result`를 반환합니다. `through`는 프레임 반복의 종료 시각입니다. 직접 만든 실행기의 수명은 호출자가 관리합니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, compareReplays, component, cue, entity, event, game, increment,
+  payload, seconds, when,
+} from 'everlight-engine/composition'
+
+const depot = compileGame(game(entity('Depot', component('stock', 3),
+  when(event('deliver'), increment('stock', payload())))))
+const inputs = [cue(seconds(0.25), 'deliver', 4)]
+const orders = depot.withInputs({ seed: 9, inputs })
+if (!orders.ok) assert.fail(orders.error.code)
+const shift = orders.value.replay({ through: 1, step: 0.5 })
+if (!shift.ok) assert.fail(shift.error.code)
+inputs[0].value = 40
+assert.deepEqual([...shift.value].map(f => f.state.values['Depot.stock']), [3, 7, 7, 7])
+const restored = depot.replay(JSON.parse(JSON.stringify(shift.value.ir)))
+if (!restored.ok) assert.fail(restored.error.code)
+assert.ok(compareReplays(shift.value, restored.value).ok)
+```
+
+각 반복자는 별도의 시계와 커서, 난수, 대기 작업을 갖습니다. `prepare`와 `tryPrepare`는 첫 입력 직전에, `create`와 `tryCreate`는 0초 처리 후에 실행기를 돌려줍니다. `step`과 `samples`가 예약 시각에 겹치면 한 번 관측합니다. 오류로 중단됐다가 같은 시각에 다음 명령을 처리하면 프레임이 나뉩니다. 시간에 의존하는 판정은 관측 간격의 영향을 받을 수 있으므로 결과 대조에는 같은 간격을 사용하세요.
+
+`shift.value.ir`은 [기록 스키마](recording.schema.json)를 따릅니다. 게임은 별도로 제공해야 합니다. `everlight-inspect --schema=recording`과 `everlight-engine/schemas/recording.json`에서 구조를 읽을 수 있습니다. `--replay`에는 기존처럼 [입력 배열](replay.schema.json)을 전달합니다. 준비 비용은 `npm run build:core` 후 `node tests/composition-recording-bench.mjs`로 대조할 수 있습니다.
+
+### 구독과 복원
+
 `run.subscribe(ref, listener)`는 해제 함수를 돌려줍니다. 같은 슬롯에 같은 함수를 중복 등록하면 한 번만 호출합니다. 해제 함수를 여러 번 호출해도 이후에 새로 등록한 구독에는 영향이 없습니다. 구독을 해제하거나 슬롯을 제거하거나 실행기를 폐기하면 해제 함수를 보관해도 이전 리스너와 실행기를 붙잡지 않습니다.
 
 `plan.tryRestore`와 `run.rollback`은 현재 선언과 일치하는 저장 데이터만 받아들입니다. `rollback` 성공 시 기존 읽기 핸들과 슬롯 구독은 해제됩니다. 생성 당시 지정한 관찰자는 앞으로 확정될 사건을 계속 받습니다. 구조가 바뀐 상태는 `restoreGameResult`로 별도 인스턴스에 복원하고 교체하세요. 직접 등록한 연산에는 이전과 동일한 구현을 세 번째 인수 `{algebra}`로 제공합니다. 저장 상태의 소유권·진위는 애플리케이션에서 확인해야 합니다.

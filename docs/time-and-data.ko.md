@@ -155,7 +155,13 @@ const offline = compileScenario(JSON.parse(JSON.stringify(built.ir)))
 const run = offline.create()
 run.advanceTo(offline.elapsedAt('2s500ms'))
 assert.equal(run.read(ref('North', 'depth')), 3)
+run.dispose()
+const shift = offline.replay({ through: offline.elapsedAt('3s'), step: 1 })
+if (!shift.ok) assert.fail(shift.error.code)
+assert.deepEqual([...shift.value].map(f => f.tick), [0, 1000000, 2000000, 2500000, 3000000])
 ```
+
+컴파일한 시나리오는 확정된 입력 기록을 재사용합니다. `offline.replay`에는 경과 초로 표현한 관측 설정만 넘깁니다. `offline.tryPrepare()`로 0초의 첫 명령을 처리하기 전 상태에서 시작할 수도 있습니다. [재생과 비교](algebra.ko.md#같은-기록을-여러-번-실행하기)에 사용 예가 있습니다.
 
 카탈로그 조회에는 `scenario({clock, schemaVersion: 1}, features.from('station', rows('stations')), cuesFrom(follow(rows('stations'), 'Orders')))`처럼 선언하고 `compileScenario(source, {features, data})`에 연 카탈로그를 전달합니다. `features.from`은 행 전체를 옵션 스키마로 검증합니다. `cuesFrom`의 행은 `at`, `event`와 선택적인 `entity`, `value`, `id`를 받습니다. 시각은 경과 초, Go 기간 문자열, RFC 3339 또는 `instant` 선언입니다. 마이크로초 단위로 맞춘 뒤 같은 시각에서는 선언과 조회 순서를 유지합니다.
 

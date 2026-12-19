@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 재사용 가능한 입력 기록과 독립 재생
+
+- `742d46b` 이후 `src/engine/composition/{recording,verifier,input,simulation,frame}.ts`, `src/engine/{scenario,intent/index}.ts`에서 `plan.withInputs({seed, inputs})` 다음에 `replay({through, step, samples})`를 합성하거나 `plan.replay(spec)`로 함께 검사할 수 있다. 시나리오와 Player의 되감기는 검증된 명령을 재사용한다. 각 실행은 상태·커서·관찰자·난수·예약을 공유하지 않는다. AI 의도 평가는 연결한 계획을 재사용하고 `verifyReplay`는 여전히 독립적으로 두 번 컴파일한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, `docs/{algebra.ko.md,time-and-data.ko.md,recording.schema.json}`, `tests/consumer.mjs`의 관련 부분만 반영했다.
+- `tests/composition-recording.test.ts`의 최초 4건 및 후속 3건 실패에서 재생 중 getter 2회 호출과 편집기 변경으로 실행 중 기록 3이 35로 바뀌는 문제를 확인했다. 55건, 타입 검사, `npm run schema`와 CLI 출력 대조, 11월드, 합성 321건, CLI 관련 18건 통과. 이전 빌드와 새 전체·부분 합성 양쪽을 `node artifacts/engine/old-new-recording.mjs`로 대조했다. 생성한 1,200개 게임의 15,145프레임에서 오류 3,181건·출력 4,027건·동일 시각의 추가 프레임 577개를 포함해 일치했다.
+- `node tests/composition-recording-bench.mjs`는 M1 Max, 4,096개 엔티티와 개별 입력 4,096개, ABBA 순서 각 16회에 매번 모든 결과를 검사한다. 1회 연결 11.99ms. 같은 새 빌드에서 매번 검증하는 준비 3.60ms와 재사용 0.25ms가 중앙값이다. `npm run bench:composition`, `package`, `test:consumer`, `test:composition:studio`와 `test:frame-pipeline` 통과. Chrome HUD 15건, ASAR 11월드 및 HUD 7건·피격 12입력 통과. `artifacts/engine/record-{before,first,bind-before,linked,core,baseline,measure,player,studio,consumer,cli}.log`와 `record-measure.json` 참조.
+- 다음은 [병렬 실행 검증](../roadmap/execution.ko.md#검증-예시)이다. 서로 독립인 재생 작업을 명시적으로 선언하고, 실행 환경에 따라 같은 순차 계획과 실제 여러 작업자의 결과를 선언 순서로 비교한다. 작업 취소나 일부 실패에서 자원 반환과 다른 결과의 일관성을 검증한다.
+
 ## 2026-12-20 KST · 선언·재생·원인 데이터를 검사하는 공통 순회
 
 - `d7eee94` 이후 `src/engine/{declarations,writing,result,composition/input,chrono/composition,game-data/catalog,world}.ts`의 객체 입력을 검사했다. 접근자와 숨겨진 값, 비어 있는 배열 위치, 순환과 한도를 데이터 경로로 보고한다. 공유 객체는 펼쳐진 횟수만큼 세고 독립된 카탈로그 행과 시뮬레이션은 별도 한도를 갖는다. 오류 원인은 분리한 뒤 결합하고 동결한다. `docs/{algebra,time-and-data}.ko.md` 갱신. `world.ts`는 `defineWorld` 검사와 import 두 줄만 커밋하며 그래픽·해안·다른 작업자의 CLI 변경은 보존한다.

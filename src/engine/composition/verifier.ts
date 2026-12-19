@@ -1,90 +1,28 @@
-import { z } from 'zod'
-import { freeze } from '../declarations.js'
-import { attempt, EngineFault, issue, type EngineIssue, type SourcePath } from '../result.js'
-import {
-  compileGame,
-  type Simulation,
-  type Output,
-  type Trace,
-  type Decision,
-  type EffectChange,
-} from './simulation.js'
-import { ticks } from './plan.js'
-import { replaySchema, type GameInput } from './schema.js'
+import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
+import { compileGame } from './simulation.js'
 import type { CompileOptions } from './algebra.js'
+import type { Recording, ReplayFrame } from './recording.js'
+export {
+  recordingSchema,
+  type Recording,
+  type ReplayFrame,
+  type ReplayPlan,
+  type PlaybackInputs,
+  type InputPlan,
+  type Sampling,
+} from './recording.js'
 
-export type Recording = {
-  inputs?: readonly GameInput[]
-  seed?: number
-  through: number
-  step?: number
-  samples?: readonly number[]
-}
-const recording = z.strictObject({
-  seed: z.uint32().default(0),
-  inputs: replaySchema.default([]),
-  through: z.number().min(0).max(86400),
-  step: z.number().min(0.000001).max(86400).optional(),
-  samples: z.array(z.number().min(0).max(86400)).max(4096).default([]),
-})
-function observations() {
-  return {
-    changes: [] as Trace[],
-    decisions: [] as Decision[],
-    outputs: [] as Output[],
-    effects: [] as EffectChange[],
-    diagnostics: [] as EngineIssue[],
-  }
-}
-export type ReplayFrame = ReturnType<typeof observations> & {
-  tick: number
-  state: ReturnType<Simulation['inspect']>
-  error?: EngineIssue
-}
-
-/** Yield the original clock boundaries, plus optional regular samples.
- * Interrupted inputs at the same tick remain distinct frames. */
+/** Each call compiles an independent game. GamePlan.replay can share a
+ * verified recording between iterations when independence of the compiler
+ * itself is not what is being tested. */
 export function* replayFrames(
   source: unknown,
   spec: Recording,
   options: CompileOptions = {},
 ): Generator<ReplayFrame> {
-  const { seed, inputs, through, step, samples } = recording.parse(spec)
-  const instants = [...new Set(samples.map(ticks))].sort((a, b) => a - b)
-  const end = ticks(through),
-    interval = step === undefined ? Infinity : ticks(step)
-  const plan = compileGame(source, options)
-  plan.checkDuration(through)
-  let events = observations()
-  const sim = plan.prepare({
-    seed,
-    inputs,
-    onEmit: (o) => events.outputs.push(o),
-    onDecision: (d) => events.decisions.push(d),
-    onChange: (e) => events.changes.push(e),
-    onEffect: (e) => events.effects.push(e),
-    onError: (e) => events.diagnostics.push(e),
-  })
-  try {
-    let grid = 0,
-      point = 0
-    for (let n = 0; n < 200000; n++) {
-      const target = Math.min(grid, end, sim.nextTick ?? Infinity, instants[point] ?? Infinity)
-      const result = sim.tryAdvanceTo(target / 1e6)
-      if (target === grid) grid += interval
-      if (target === instants[point]) point++
-      const tick = ticks(sim.time)
-      yield freeze({ tick, state: sim.inspect(), ...events, ...(!result.ok && { error: result.error }) })
-      events = observations()
-      // A failed clock sample rolls back time. With no new input a retry
-      // would hit the same expiry forever, so return after reporting it.
-      if (!result.ok && (result.error.kind === 'invariant' || tick < target)) return
-      if (tick === end && (sim.nextTick ?? Infinity) > end) return
-    }
-    throw new EngineFault(issue('replay.limit', { context: { frames: 200000 } }))
-  } finally {
-    sim.dispose()
-  }
+  const linked = compileGame(source, options).replay(spec)
+  if (!linked.ok) throw new EngineFault(linked.error)
+  yield* linked.value
 }
 
 function describe(value: unknown) {
