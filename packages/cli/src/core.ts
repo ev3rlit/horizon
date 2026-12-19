@@ -146,6 +146,7 @@ export {
   ref,
   parallelReport,
   recordingSchema,
+  frequency,
   type ReplayFrame,
   type ReplayPlan,
   replayFrames,

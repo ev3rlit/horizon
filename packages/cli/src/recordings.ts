@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   compareReplays,
   errorSchema,
+  frequency,
   recordingSchema,
   replayFrames,
   type ReplayFrame,
@@ -21,13 +22,34 @@ const create = z
   .omit({ trace: true })
   .extend({
     passThrough,
-    step: text.describe('Regular sampling interval').optional(),
+    step: text.describe('Fixed sampling interval (exclusive with --frequency)').optional(),
+    frequency: recordingSchema.shape.step
+      .unwrap()
+      .options[1].shape.count.describe('Number of observations per window (exclusive with --step)')
+      .optional(),
+    window: text.describe('Duration of a --frequency window (default 1s)').optional(),
     samples: z
       .array(z.union([text, z.number()]))
       .max(4096)
       .describe('JSON array of elapsed times or clock instants')
       .optional(),
   })
+function samplingStep({ step, frequency: count, window }: z.output<typeof create>) {
+  if (step !== undefined && count !== undefined)
+    reject('input.conflict', ['arguments', 'step'], '--step과 --frequency 중 하나만 지정하세요.')
+  if (window !== undefined && count === undefined)
+    reject(
+      'input.required',
+      ['arguments', 'frequency'],
+      '--window를 사용하려면 --frequency를 지정하세요.',
+    )
+  if (count !== undefined)
+    return frequency(
+      count,
+      window === undefined ? undefined : elapsed(window, undefined, ['arguments', 'window']),
+    )
+  return step === undefined ? undefined : elapsed(step, undefined, ['arguments', 'step'])
+}
 const frame = z.strictObject({
   tick: z.int().nonnegative(),
   state,
@@ -93,9 +115,8 @@ export const recording: Resource = {
       args: create,
       result: recordingSchema,
       async run({ env }, args) {
+        const step = samplingStep(args)
         const { plan, inputs, seed, at, clock, diagnose } = await program(env, args)
-        const step =
-          args.step === undefined ? undefined : elapsed(args.step, undefined, ['arguments', 'step'])
         const samples = args.samples?.map((time, i) =>
           elapsed(String(time), clock, ['arguments', 'samples', i]),
         )

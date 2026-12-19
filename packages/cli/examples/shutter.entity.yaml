@@ -1,0 +1,9 @@
+kind: entity
+id: Camera
+components:
+  - { kind: component, id: frames, initial: 0 }
+rules:
+  - kind: when
+    trigger: { kind: frequency, count: 60, window: 1 }
+    effects:
+      - { kind: increment, target: { kind: ref, component: frames }, value: 1 }

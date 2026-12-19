@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H62 · 기록과 시드별 실험에 구간당 관찰 횟수 지정
+
+- `packages/cli/src/{core,recordings}.ts`, `tests/{recording-frequency.test.ts,browser-trials.mjs}`, `examples/shutter.entity.yaml`, README와 명령 가이드. `create recording --frequency 60`과 `--frequency 60000 --window 1001s`가 코어 `1061b75`의 `frequency`를 사용한다. 횟수는 기록의 공개 스키마, 시각은 엔진의 기간·시간 변환과 재생 스케줄러로 검사한다. `--step`과 함께 지정하거나 횟수 없이 구간만 지정하면 원본 파일을 열기 전에 거절한다.
+- `node --import tsx --test packages/cli/tests/recording-frequency.test.ts` 구현 전 실패 4건에서 모두 통과, A의 타입 검사와 전체 328건 통과. 1초간 60Hz 타이머와 같은 관찰 주기는 61프레임, 고정 간격 `1/60`초는 119프레임이다. 반복 관찰·잘린 페이지·서로 다른 시드 2개에 대해 공개 재생 계획, 순차 실행과 Node 워커 2개를 대조했다. 잘못된 관찰 횟수와 구간은 기록과 실험 행의 원문을 가리킨다.
+- `npm --prefix packages/cli run test:browser` 설치본 예제 64개·Chrome 응답 48개, 60,000회/1,001초 명세의 Web Worker 실행·취소·시간 초과·재실행을 확인했다. `artifacts/cli/phase-h62{-before,-focus,}.log`, `phase-h62-browser.json`. 구간당 횟수가 모든 중단·입력을 포함한 프레임 수를 뜻하지는 않는다. 다음은 `systemResult`로 시스템을 조립해 빈 조회 결과의 정책과 세션 합류 시각을 검사한다.
+
 ## 2026-12-20 KST · H61 · 게임 조각 합성, 교체와 원본 추적
 
 - `packages/cli/src/{core,declarations,recipes,game-authoring}.ts`와 `tests/{game-authoring.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 공개 `fragmentSchema`, `gameResult`와 `compileGameResult`로 `create game`, `compose game`, `override game`을 연결했다. 빈 게임, 조각·배열, 호출에서 여러 부품이 나온 경우와 조립 결과를 다시 입력할 수 있다. 원본은 쓰지 않는다. 컴파일 오류가 나면 이미 펼친 데이터에 한해 `expandGame`의 위치 추적을 사용한다. 기능과 파일 읽기를 반복하지 않는다.

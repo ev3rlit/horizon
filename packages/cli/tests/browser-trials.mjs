@@ -40,7 +40,12 @@ export async function verifyBrowserTrials(dir, cli) {
     base + 'game.yaml',
     '--replay',
     base + 'replay.json',
+    '--frequency',
+    '60000',
+    '--window',
+    '1001s',
   ]).value
+  assert.deepEqual(booking.step, { kind: 'frequency', count: 60000, window: 1001 })
   const manifest = cli(
     [
       'create',

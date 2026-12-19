@@ -431,6 +431,26 @@ everlight create recording -f "$story" --plugins "$orchard" --at 3s --step 500ms
   everlight verify recording --stdin --game pear.game.json --json
 ```
 
+### 촬영 시각에 맞춰 관찰하기
+
+초당 60장씩 촬영하는 카메라에서 규칙과 관찰 시각을 일치시킨다. 첫 프레임은 촬영 전 상태다. 1초까지 총 61프레임이 기록된다.
+
+```sh
+everlight create game -f examples/shutter.entity.yaml --pass-through > camera.game.json
+everlight create recording -f camera.game.json --frequency 60 --at 1s --pass-through > frames.json
+everlight replay recording -f frames.json --game camera.game.json --limit 64 --json > shots.json
+node -e "const a=require('node:assert/strict'), p=require('./shots.json').value
+  a.equal(p.next,null)
+  a.equal(p.frames.length,61)
+  a.deepEqual(p.frames.slice(0,4).map(f=>f.tick),[0,16667,33333,50000])
+  a.equal(p.frames.at(-1).state.values['Camera.frames'],60)"
+everlight verify recording -f frames.json --game camera.game.json --json
+```
+
+`--frequency 60`은 한 구간에 60회 관찰하며 기본 구간은 1초다. `--frequency 60000 --window 1001s`는 1,001초에 60,000회 관찰한다. 엔진이 매 관찰 시각을 시작점과 순번으로 정한다. 구간은 정수 마이크로초로 표현할 수 있어야 하고 이웃한 두 관찰 사이에 최소 1ms가 필요하다.
+
+고정 간격인 `--step 0.016666666666666666`은 16,667µs를 반복해 더하므로 두 번째 관찰이 33,334µs에 온다. 촬영 시각과 어긋나 위 게임에서 1초까지 119프레임이 생긴다. `--frequency`와 `--step`은 같이 지정할 수 없다. 두 방식 모두 `--samples`로 원하는 시각을 추가할 수 있다. 엔진이 같은 시각의 관찰 요청을 합친다. 입력 처리 중단으로 생긴 프레임은 별도로 남는다.
+
 ### 여러 시드로 실행하고 필요한 값만 모으기
 
 같은 출항 기록을 시드 7과 3으로 실행하고, 한 번도 판매하지 않은 오후를 추가한다. 앞에서 만든 `ferry.recording.json`과 게임에 같은 매표소가 있어야 한다.
