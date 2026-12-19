@@ -104,7 +104,11 @@ export function behaviorResource(runBehavior: Operation): Resource {
             }
             if (!result.ok) {
               const diagnose = result.error.path[0] === 'root' ? policy.diagnose : target.diagnose
-              throw new ObservedFailure(result.error, report, diagnose(result.error))
+              throw new ObservedFailure(
+                result.error,
+                { ...report, replayCursor: run.replayCursor },
+                diagnose(result.error),
+              )
             }
             return { ...report, decision: result.value }
           } finally {

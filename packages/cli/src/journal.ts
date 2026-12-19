@@ -22,8 +22,9 @@ export function journal(generation: number, previous?: History, domain?: DomainP
   const ring = previous?.history.slice() ?? []
   let cursor = 0,
     latest = previous?.latest ?? 0
-  function append(event: string, data: Entry['data']) {
-    const item = { sequence: ++latest, generation, event, data }
+  const ordered = () => ring.slice(cursor).concat(ring.slice(0, cursor))
+  function append(event: string, data: Entry['data'], handling?: Entry['handling']) {
+    const item = { sequence: ++latest, generation, event, data, ...(handling && { handling }) }
     if (ring.length < capacity) ring.push(item)
     else {
       ring[cursor] = item
@@ -39,10 +40,19 @@ export function journal(generation: number, previous?: History, domain?: DomainP
     onEffect: (effect) => append('effect.' + effect.kind, effect),
     onChange: (trace) => append('change.' + trace.target, trace),
     onDecision: (decision) => append('decision.' + decision.kind, decision),
-    onError: (diagnostic) => append('diagnostic.' + diagnostic.code, diagnostic),
+    onError: (diagnostic, handling) => append('diagnostic.' + diagnostic.code, diagnostic, handling),
   }
   return {
     observers,
+    /** No permanent sequence numbers are exposed for an aborted candidate. */
+    pending() {
+      const events = ordered().filter((item) => item.generation === generation)
+      return {
+        ...diagnostics(events),
+        outputs: events.filter((item) => item.event.startsWith('output.')).map((item) => item.data),
+        omitted: latest - (previous?.latest ?? 0) - events.length,
+      }
+    },
     /** Record the accepted operation order, without copying component definitions
      * or representing intermediate states as independently visible snapshots. */
     edited(batch: readonly StructuralChange[], time: number) {
@@ -85,8 +95,18 @@ export function journal(generation: number, previous?: History, domain?: DomainP
         ...(command && { command }),
         ...(value !== undefined && { value }),
       })
-      return { latest, history: ring.slice(cursor).concat(ring.slice(0, cursor)) }
+      return { latest, history: ordered() }
     },
+  }
+}
+
+function diagnostics(events: Entry[]) {
+  const entries = events.filter((item) => item.event.startsWith('diagnostic.'))
+  const outcomes = entries.flatMap((item) => (item.handling ? [item.handling] : []))
+  return {
+    diagnostics: entries.map((item) => item.data),
+    // Older v1 sessions did not store the observer's second argument.
+    ...(outcomes.length > 0 && outcomes.length === entries.length && { diagnosticHandling: outcomes }),
   }
 }
 
@@ -100,7 +120,7 @@ export function lastObservations(doc: History & { generation: number }, id: stri
     typeof event.target === 'string' && event.target.startsWith(id + '.')
   return {
     outputs: select('output').filter((output) => output.entity === id),
-    diagnostics: select('diagnostic'),
+    ...diagnostics(events),
     omitted: doc.latest - doc.history.length,
     ...(trace && {
       changes: select('change').filter(affects),

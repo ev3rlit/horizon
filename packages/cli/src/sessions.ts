@@ -72,9 +72,17 @@ function status(run: Simulation, doc: Session, revision: string) {
     ...(doc.clock && { worldTime: compileClock(doc.clock).timeAt(seconds(run.time)).toJSON() }),
   }
 }
-function accepted<T>(run: Simulation, result: Result<T>) {
-  if (!result.ok) throw new ObservedFailure(result.error, { applied: false, state: run.inspect() })
-  return result.value
+function acceptance(run: Simulation, log: ReturnType<typeof journal>) {
+  return <T>(result: Result<T>) => {
+    if (!result.ok)
+      throw new ObservedFailure(result.error, {
+        applied: false,
+        state: run.inspect(),
+        replayCursor: run.replayCursor,
+        ...log.pending(),
+      })
+    return result.value
+  }
 }
 
 type Candidate = {
@@ -131,6 +139,7 @@ async function publish(env: Environment, candidate: Candidate) {
 }
 type Transform = (
   run: Simulation,
+  accept: ReturnType<typeof acceptance>,
   doc: Session,
   domain?: DomainPlan,
 ) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument'> | void
@@ -152,7 +161,7 @@ async function transition(
     ? domain.game.restore(value.checkpoint, log.observers)
     : restoreGame(value.checkpoint, log.observers)
   try {
-    const report = change(run, value, domain)
+    const report = change(run, acceptance(run, log), value, domain)
     return await publish(env, {
       id,
       run,
@@ -247,7 +256,7 @@ const session: Resource = {
         const log = journal(1, undefined, domain)
         const run = prepare(data, log.observers)
         try {
-          located(data.diagnose, () => accepted(run, run.tryAdvanceTo(data.at)))
+          located(data.diagnose, () => acceptance(run, log)(run.tryAdvanceTo(data.at)))
           return await publish(env, {
             id,
             run,
@@ -272,9 +281,9 @@ const session: Resource = {
       args: z.strictObject({ at: text, dryRun }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'stepped', args.dryRun, async () => (run, doc) => {
+        transition(call, 'stepped', args.dryRun, async () => (run, accept, doc) => {
           const at = elapsed(args.at, doc.clock && compileClock(doc.clock))
-          accepted(run, run.tryAdvanceTo(at))
+          accept(run.tryAdvanceTo(at))
         }),
     }),
     operation({
@@ -287,8 +296,8 @@ const session: Resource = {
       run: (call, args) =>
         transition(call, 'rolled-back', args.dryRun, async () => {
           const checkpoint = await readSource(call.env, args)
-          return (run) => {
-            checkpoint.interpret((value) => accepted(run, run.rollback(value)))
+          return (run, accept) => {
+            checkpoint.interpret((value) => accept(run.rollback(value)))
           }
         }),
     }),
@@ -314,8 +323,8 @@ const event: Resource = {
       }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'sent', args.dryRun, async () => (run) => {
-          accepted(run, run.trySend(call.command.resource.id!, args.value, args.entity))
+        transition(call, 'sent', args.dryRun, async () => (run, accept) => {
+          accept(run.trySend(call.command.resource.id!, args.value, args.entity))
         }),
     }),
   ],
@@ -343,8 +352,8 @@ const changes: Resource = {
           const input = await readSource(call.env, args)
           const batch = input.interpret(changeSchema.parse)
           const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
-          return (run) =>
-            located(diagnose, () => ({ edit: accepted(run, run.edit(batch)), changes: batch }))
+          return (run, accept) =>
+            located(diagnose, () => ({ edit: accept(run.edit(batch)), changes: batch }))
         }),
     }),
   ),
@@ -403,10 +412,10 @@ const action: Resource = {
       args: z.strictObject({ dryRun, value: argument }),
       result: publication,
       run: (call, args) =>
-        transition(call, 'acted', args.dryRun, async () => (run, _doc, domain) => {
+        transition(call, 'acted', args.dryRun, async () => (run, accept, _doc, domain) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
           return {
-            receipt: accepted(run, domain.connect(run).act(call.command.resource.id!, args.value)),
+            receipt: accept(domain.connect(run).act(call.command.resource.id!, args.value)),
             argument: args.value,
           }
         }),
@@ -424,10 +433,10 @@ const behavior = behaviorResource(
     run: (call, args) =>
       transition(call, 'decided', args.dryRun, async () => {
         const input = await readSource(call.env, args)
-        return (run, _doc, domain) => {
+        return (run, accept, _doc, domain) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
           const plan = input.interpret((value) => compileBehavior(value, domain))
-          return { decision: accepted(run, plan.connect(run).step()) }
+          return { decision: accept(plan.connect(run).step()) }
         }
       }),
   }),

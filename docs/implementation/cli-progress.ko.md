@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H39 · 처리기 선택과 재생 입력 소비 위치
+
+- `packages/cli/src/{program,protocol,journal,sessions,checkpoints,declarations,domains,behavior,autosave}.ts`, `tests/error-handling.test.ts`, `examples/ferry.*`, README와 명령 가이드. 코어 `0e47d3c`의 `tryPrepare`·`trySnapshot`과 `onError(error, handling)`를 사용한다. 진단과 같은 순서의 `diagnosticHandling`, 실패 당시의 `observed.replayCursor`, 세션 진단 이벤트의 `handling`을 추가했다. 이전 기록에는 분류를 추정하지 않는다.
+- 초기 두 건 실패. 521개 입력을 한 시각과 서로 다른 시각에 처리해 코어가 출력과 진단을 전달하는 순서 차이를 확인했다. 두 경우 모두 후보의 마지막 512건을 유지하고 530건을 생략했다. 공유 파일 갱신 시 `checkTree` export가 잠시 없어 수식 검사 한 건이 실패했으나 단독·전체 재검증을 통과했다. A의 타입 검사와 전체 233건 및 `npm --prefix packages/cli run test:consumer` 설치본 가이드 40블록 통과. `artifacts/cli/{phase-h39-before.log,phase-h39-repro.log,phase-h39.log,phase-h39-limit.log,phase-h39-fixed.log,consumer.json}`.
+- 매표소의 세 번째 입력이 실패했을 때 소비 위치는 3, 남은 표는 4였다. 처리기와 원인이 있는 오류 객체를 코어에서 직접 받은 값과 대조했다. 파일과 NDJSON에 실패한 후보가 게시되지 않았다. 다음은 `d7eee94`의 대량 오류다. 검증 상세 200건과 생략 수를 SDK·CLI·Studio에서 대조한다. 지금은 240개 오류에서 `diagnose source`가 `command.result`를 반환한다.
+
 ## 2026-12-20 KST · H38 · 저장한 구역을 새 프로세스에서 이어 가기
 
 - `packages/cli/src/{core,streaming,stream-saves}.ts`, `tests/{stream-saves.test.ts,browser-sdk.mjs}`, `examples/coast.{depart,return}.yaml`, README와 명령 가이드. `replay streaming --pass-through`와 `--emit saves`는 활성 구역까지 일시 중단하고 구역 선언 순서대로 `Save` 배열을 전달한다. `--saves <파일|->`는 명령 전용 `SaveStore`에 연결한다. `compilePersistence`로 버전과 ID를, `restoreGame`으로 각 스냅샷을 검증한다. 외부 게임과의 일치는 방문할 때 검사한다.

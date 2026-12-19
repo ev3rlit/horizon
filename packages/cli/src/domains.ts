@@ -149,7 +149,12 @@ async function runDomain(
   function advance(at: number) {
     checkCancelled(env.signal)
     const result = run.tryAdvanceTo(at)
-    if (!result.ok) throw new ObservedFailure(result.error, report(), data.diagnose(result.error))
+    if (!result.ok)
+      throw new ObservedFailure(
+        result.error,
+        { ...report(), replayCursor: run.replayCursor },
+        data.diagnose(result.error),
+      )
   }
   try {
     for (const [index, { at, command, value }] of steps.entries()) {
@@ -169,7 +174,7 @@ async function runDomain(
               error.code === 'domain.argument' ? 'value' : 'command',
             ])(error)
           : data.diagnose(error)
-        throw new ObservedFailure(error, report(), locations)
+        throw new ObservedFailure(error, { ...report(), replayCursor: run.replayCursor }, locations)
       }
       const { contact } = result.value
       completed.push({

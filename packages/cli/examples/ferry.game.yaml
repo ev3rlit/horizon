@@ -1,0 +1,49 @@
+"version": 1
+"entities":
+  - "kind": "entity"
+    "id": "Counter"
+    "components":
+      - "kind": "component"
+        "id": "stock"
+        "initial": 5
+    "rules":
+      - "kind": "when"
+        "trigger":
+          "kind": "event"
+          "name": "sell"
+        "effects":
+          - "kind": "increment"
+            "target":
+              "kind": "ref"
+              "component": "stock"
+            "value": -1
+      - "kind": "when"
+        "trigger":
+          "kind": "event"
+          "name": "route"
+        "effects":
+          - "kind": "recover"
+            "effects":
+              - "kind": "reject"
+                "code": "shop.closed"
+            "handlers":
+              - "code": "shop.closed"
+                "effects":
+                  - "kind": "emit"
+                    "name": "redirect"
+                    "value": 1
+      - "kind": "when"
+        "trigger":
+          "kind": "event"
+          "name": "fallback"
+        "effects":
+          - "kind": "recover"
+            "effects":
+              - "kind": "reject"
+                "code": "dock.closed"
+            "handlers":
+              - "code": "dock.closed"
+                "effects":
+                  - "kind": "fail"
+                    "code": "route.none"
+"systems": []

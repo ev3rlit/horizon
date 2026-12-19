@@ -27,7 +27,15 @@ import {
 import { readSource, auxiliarySource, source, located, type Diagnose } from './input.js'
 import { linkedPlugins, pluginFile } from './packages.js'
 import { locationSchema } from './locations.js'
-import { LocatedFailure, ObservedFailure, reject, text, type Environment } from './protocol.js'
+import {
+  errorHandling,
+  LocatedFailure,
+  ObservedFailure,
+  reject,
+  text,
+  unwrap,
+  type Environment,
+} from './protocol.js'
 
 export const gameInput = { ...source, plugins: pluginFile }
 export const author = {
@@ -160,26 +168,33 @@ export async function programSource(
 
 type Program = Awaited<ReturnType<typeof program>>
 export function prepare({ plan, inputs, seed, diagnose }: Program, observers?: SimulationOptions) {
-  return located(diagnose, () => plan.prepare({ seed, inputs, ...observers }))
+  return located(diagnose, () => unwrap(plan.tryPrepare({ seed, inputs, ...observers })))
 }
 
 export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
   const outputs: Output[] = [],
     diagnostics: EngineIssue[] = [],
+    handling: z.output<typeof errorHandling>[] = [],
     effects: EffectChange[] = [],
     changes: Trace[] = [],
     decisions: Decision[] = []
   let omitted = 0
   function add<T>(list: T[], value: T) {
-    if (list.length < 4096) list.push(value)
-    else omitted++
+    if (list.length < 4096) {
+      list.push(value)
+      return true
+    }
+    omitted++
+    return false
   }
   const matches = (target: string) => !entity || target.startsWith(entity + '.')
   const observers: SimulationOptions = {
     onEmit: (event) => {
       if (!entity || event.entity === entity) add(outputs, event)
     },
-    onError: (error) => add(diagnostics, error),
+    onError: (error, outcome) => {
+      if (add(diagnostics, error) && outcome) handling.push(outcome)
+    },
     ...(trace && {
       onEffect: (event) => {
         if (matches(event.target)) add(effects, event)
@@ -195,6 +210,8 @@ export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
     report: () => ({
       outputs,
       diagnostics,
+      ...(handling.length > 0 &&
+        handling.length === diagnostics.length && { diagnosticHandling: handling }),
       omitted,
       ...(diagnose && diagnostics.length > 0 && { diagnosticLocations: diagnostics.map(diagnose) }),
       ...(trace && { changes, effects, decisions }),
@@ -227,7 +244,11 @@ export function simulate<T>(
             error.locations && { observationLocations: error.locations }),
         }
       }
-      throw new ObservedFailure(result.error, { ...partial, ...events.report() }, diagnose(result.error))
+      throw new ObservedFailure(
+        result.error,
+        { ...partial, ...events.report(), replayCursor: run.replayCursor },
+        diagnose(result.error),
+      )
     }
     return { ...project(run), ...events.report() }
   } finally {
@@ -246,6 +267,7 @@ export const eventFields = {
     }),
   ),
   diagnostics: z.array(errorSchema),
+  diagnosticHandling: z.array(errorHandling).optional(),
   diagnosticLocations: z.array(z.array(locationSchema)).optional(),
   omitted: z.int().nonnegative(),
   changes: z.array(z.json()).optional(),

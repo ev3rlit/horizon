@@ -237,6 +237,26 @@ everlight explain failures -f orchard.ir.json --pass-through |
 
 `--locations`는 원문이 있을 때 보고서와 경로별 위치를 함께 돌려준다. `generated`는 규칙을 만든 기능의 호출 위치를 가리킨다. 세션에서 분석하거나 `--pass-through`로 보고서만 전달할 때는 생략한다. `validate failures`는 저장한 보고서의 구조를 검사한다.
 
+실행 중 처리기가 다시 실패할 수도 있다. 매표소에서 같은 시각에 네 입력을 보낸다. 두 번째 입력의 가게 폐쇄는 우회 안내로 처리한다. 세 번째 입력의 부두 폐쇄는 처리기를 찾지만 대체 경로가 없어 실행이 멈춘다.
+
+```sh
+if everlight replay game -f examples/ferry.game.yaml \
+    --replay examples/ferry.replay.json --json > stopped.json
+then
+  exit 1
+fi
+node -e "const r=require('./stopped.json'), a=require('node:assert/strict')
+  a.equal(r.error.code,'route.none')
+  a.equal(r.error.cause.code,'dock.closed')
+  a.deepEqual(r.observed.diagnosticHandling,['handled','handled','unhandled'])
+  a.equal(r.observed.replayCursor,3)
+  a.equal(r.observed.state.values['Counter.stock'],4)"
+```
+
+- `diagnosticHandling`은 `diagnostics`와 같은 순서다. `handled`는 처리기가 선택됐다는 뜻이다. `unhandled`는 처리되지 않은 오류다. 처리기를 찾은 뒤 다른 오류가 발생해도 앞의 진단을 바꾸지 않는다.
+- 실패 응답의 `observed.replayCursor`는 중단된 실행기가 이미 소비한 재생 입력 수다. 위 사례에서는 세 번째 입력이 포함되고 네 번째 입력은 실행되지 않았다. 타이머·연속 작업은 `error.context.source`와 `consumed`를 확인한다.
+- 세션 명령은 후보에서 오류가 났을 때 `observed.applied`가 거짓이다. 이 경우에 관찰한 출력과 진단은 세션에 게시되지 않는다. 후보 이력의 마지막 512개 이벤트에서 출력과 진단을 읽으며 그보다 앞서 밀려난 이벤트 수는 `omitted`로 표시한다. 게시된 진단의 처리 여부는 `watch events --filter 'diagnostic.*'`의 `handling`에 있다. 해당 값이 없는 이전 세션의 처리 여부는 추정하지 않는다.
+
 아래 첫 명령은 일부러 없는 엔티티를 조회한다. 실패 응답에서 `error.code`, `phase`, `path`, `context`, 선택적인 `cause`를 검사한다. `explain error`는 원인과 병렬 분기 오류를 별도로 보여 준다.
 
 ```sh

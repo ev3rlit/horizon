@@ -19,13 +19,17 @@ import { play, elapsed, observe } from './program.js'
 export function resume(snapshot: unknown, args: { at?: string; trace?: boolean }, diagnose?: Diagnose) {
   const at = args.at === undefined ? undefined : elapsed(args.at)
   function playSaved() {
-    const events = observe(args.trace)
+    const events = observe(args.trace, undefined, diagnose)
     const run = restoreGame(snapshot, events.observers)
     try {
       if (at !== undefined) {
         const result = run.tryAdvanceTo(at)
         if (!result.ok)
-          throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
+          throw new ObservedFailure(result.error, {
+            state: run.inspect(),
+            replayCursor: run.replayCursor,
+            ...events.report(),
+          })
       }
       return { state: run.inspect(), ...events.report() }
     } finally {

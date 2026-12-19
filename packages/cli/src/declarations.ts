@@ -20,12 +20,13 @@ import {
   entityId,
   eventFields,
   gameInput,
+  observe,
   play,
   prepare,
   program,
   simulate,
 } from './program.js'
-import { LocatedFailure, reject, text } from './protocol.js'
+import { ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
@@ -324,11 +325,17 @@ const snapshot: Resource = {
       result: snapshotSchema,
       async run({ env }, args) {
         const data = await program(env, args)
-        const run = prepare(data)
+        const events = observe(false, undefined, data.diagnose)
+        const run = prepare(data, events.observers)
         try {
           const result = run.tryAdvanceTo(data.at)
-          if (!result.ok) throw new LocatedFailure(result.error, data.diagnose(result.error))
-          return run.snapshot()
+          if (!result.ok)
+            throw new ObservedFailure(
+              result.error,
+              { state: run.inspect(), replayCursor: run.replayCursor, ...events.report() },
+              data.diagnose(result.error),
+            )
+          return unwrap(run.trySnapshot())
         } finally {
           run.dispose()
         }

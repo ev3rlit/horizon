@@ -79,7 +79,12 @@ export const simulateAutosaves = operation({
           const progress = run.tryAdvanceTo(time)
           const saved = await watch.flush()
           if (!progress.ok)
-            throw new ObservedFailure(progress.error, { applied: false, state: run.inspect(), steps })
+            throw new ObservedFailure(progress.error, {
+              applied: false,
+              state: run.inspect(),
+              replayCursor: run.replayCursor,
+              steps,
+            })
           steps.push({ time: run.time, revision: unwrap(saved) })
         }
       } finally {
