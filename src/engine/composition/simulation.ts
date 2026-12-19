@@ -40,6 +40,7 @@ import {
   type Layout,
 } from './plan.js'
 import { checkSchedule, Scheduler } from './schedule.js'
+import { parallelFailure, type BranchState } from './parallel.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
 export type Output = { time: number; rule: string; entity: string; name: string; value: number }
@@ -679,95 +680,130 @@ class Simulation {
       done && instructions.length > 1
         ? { kind: 'join', remaining: instructions.length, next: done }
         : done
-    for (const op of instructions) {
-      if (op.kind === 'wait') {
-        if (complete)
-          this.deferrals.push({
-            time: this.now + op.duration,
-            resume: { owner: action.id, done: complete, recovery },
-          })
-      } else if (op.kind === 'sequence') {
-        const next: Done | undefined =
-          op.stages.length > 1
-            ? {
-                kind: 'next',
-                action,
-                sequence: op,
-                index: 1,
-                done: complete,
-                payload: this.ctx.payload,
-                recovery,
-              }
-            : complete
-        this.prepare(action, op.stages[0], next, recovery)
-      } else if (op.kind === 'parallel') this.prepare(action, op.body, complete, recovery)
-      else if (op.kind === 'atomic') {
-        this.ready.push({
-          action,
-          body: op.body,
-          payload: this.ctx.payload,
-          done: complete,
-          transaction: op,
-          recovery,
-        })
-      } else if (op.kind === 'recover') {
-        const payload = this.ctx.payload
-        const boundary: Recovery = {
-          action,
-          payload,
-          done: complete,
-          parent: recovery,
-          trap: op,
+    for (const op of instructions) this.prepareOne(action, op, complete, recovery)
+  }
+
+  private parallel(
+    action: Action,
+    group: Extract<Instruction, { kind: 'parallel' }>,
+    done?: Done,
+    recovery?: Recovery,
+  ) {
+    const { body, path } = group
+    if (body.length === 1) return this.prepareOne(action, body[0], done, recovery)
+    const join: Done | undefined = done && { kind: 'join', remaining: body.length, next: done }
+    const states: BranchState[] = []
+    let failed = false
+    for (const op of body) {
+      const deferred = this.deferrals.length,
+        ready = this.ready.length
+      try {
+        this.prepareOne(action, op, join, recovery)
+        states.push(
+          this.deferrals.length !== deferred || this.ready.length !== ready || op.kind === 'wait'
+            ? 'pending'
+            : 'ready',
+        )
+      } catch (error) {
+        failed = true
+        const problem = asIssue(error)
+        states.push(problem)
+        if (problem.kind === 'invariant') {
+          while (states.length < body.length) states.push('skipped')
+          break
         }
-        this.ready.push({ action, body: op.body, payload, done: complete, recovery: boundary })
-      } else if ('code' in op) {
-        if (op.kind === 'ensure' && op.test(this.ctx)) this.complete(complete)
-        else
-          throw new EngineFault(
-            issue(op.code, { path: op.path, kind: op.kind === 'fail' ? 'failure' : 'rejection' }),
-          )
-      } else if (op.kind === 'guard') {
-        const accepted = op.test(this.ctx)
-        if (this.options.onDecision)
-          this.decisions.push({ time: this.time, rule: action.id, kind: op.kind, accepted })
-        if (accepted) this.prepare(action, op.body, complete, recovery)
-        else this.complete(complete)
-      } else if (op.kind === 'chance') {
-        const state =
-          ((this.streams.get(action.id) ?? startStream(this.seed, action.id)) + 0x6d2b79f5) | 0
-        this.streams.set(action.id, state)
-        const roll = sampleStream(state)
-        const accepted = roll < op.probability
-        if (this.options.onDecision)
-          this.decisions.push({
-            time: this.time,
-            rule: action.id,
-            kind: op.kind,
-            probability: op.probability,
-            sample: roll,
-            accepted,
-          })
-        if (accepted) this.prepare(action, op.body, complete, recovery)
-        else this.complete(complete)
-      } else if ('id' in op) {
-        this.writes.push({ op, value: 0 })
-        this.complete(complete)
-      } else {
-        const value = finite(op.value(this.ctx), action.id)
-        if (op.kind === 'emit') {
-          if (this.options.onEmit || this.direct)
-            this.outputs.push(
-              Object.freeze({
-                time: this.time,
-                rule: action.id,
-                entity: action.entity,
-                name: op.name,
-                value,
-              }),
-            )
-        } else this.writes.push({ op, value })
-        this.complete(complete)
       }
+    }
+    if (failed) throw parallelFailure(path, states)
+  }
+
+  private prepareOne(action: Action, op: Instruction, complete?: Done, recovery?: Recovery): void {
+    if (op.kind === 'wait') {
+      if (complete)
+        this.deferrals.push({
+          time: this.now + op.duration,
+          resume: { owner: action.id, done: complete, recovery },
+        })
+    } else if (op.kind === 'sequence') {
+      const next: Done | undefined =
+        op.stages.length > 1
+          ? {
+              kind: 'next',
+              action,
+              sequence: op,
+              index: 1,
+              done: complete,
+              payload: this.ctx.payload,
+              recovery,
+            }
+          : complete
+      this.prepare(action, op.stages[0], next, recovery)
+    } else if (op.kind === 'parallel') this.parallel(action, op, complete, recovery)
+    else if (op.kind === 'atomic') {
+      this.ready.push({
+        action,
+        body: op.body,
+        payload: this.ctx.payload,
+        done: complete,
+        transaction: op,
+        recovery,
+      })
+    } else if (op.kind === 'recover') {
+      const payload = this.ctx.payload
+      const boundary: Recovery = {
+        action,
+        payload,
+        done: complete,
+        parent: recovery,
+        trap: op,
+      }
+      this.ready.push({ action, body: op.body, payload, done: complete, recovery: boundary })
+    } else if ('code' in op) {
+      if (op.kind === 'ensure' && op.test(this.ctx)) this.complete(complete)
+      else
+        throw new EngineFault(
+          issue(op.code, { path: op.path, kind: op.kind === 'fail' ? 'failure' : 'rejection' }),
+        )
+    } else if (op.kind === 'guard') {
+      const accepted = op.test(this.ctx)
+      if (this.options.onDecision)
+        this.decisions.push({ time: this.time, rule: action.id, kind: op.kind, accepted })
+      if (accepted) this.prepare(action, op.body, complete, recovery)
+      else this.complete(complete)
+    } else if (op.kind === 'chance') {
+      const state = ((this.streams.get(action.id) ?? startStream(this.seed, action.id)) + 0x6d2b79f5) | 0
+      this.streams.set(action.id, state)
+      const roll = sampleStream(state)
+      const accepted = roll < op.probability
+      if (this.options.onDecision)
+        this.decisions.push({
+          time: this.time,
+          rule: action.id,
+          kind: op.kind,
+          probability: op.probability,
+          sample: roll,
+          accepted,
+        })
+      if (accepted) this.prepare(action, op.body, complete, recovery)
+      else this.complete(complete)
+    } else if ('id' in op) {
+      this.writes.push({ op, value: 0 })
+      this.complete(complete)
+    } else {
+      const value = finite(op.value(this.ctx), action.id)
+      if (op.kind === 'emit') {
+        if (this.options.onEmit || this.direct)
+          this.outputs.push(
+            Object.freeze({
+              time: this.time,
+              rule: action.id,
+              entity: action.entity,
+              name: op.name,
+              value,
+            }),
+          )
+      } else this.writes.push({ op, value })
+      this.complete(complete)
     }
   }
   private assign(

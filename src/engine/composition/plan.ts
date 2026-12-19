@@ -327,8 +327,17 @@ export function linkGame(game: Game, registry: Algebra) {
             stages: instructions(node.effects, path).map((item) => [item]),
             path,
           }
-        case 'parallel':
-          return { kind: 'parallel', body: instructions(node.effects, path), path }
+        case 'parallel': {
+          let fallible = 0
+          const body = node.effects.map((child, i) => {
+            const before = failures.length
+            const childOp = instruction(child, [...path, 'effects', i])
+            if (failures.length > before) fallible++
+            return childOp
+          })
+          if (fallible > 1) failures.push({ code: 'parallel.failed', path })
+          return { kind: 'parallel', body, path }
+        }
         case 'guard':
           return {
             kind: 'guard',

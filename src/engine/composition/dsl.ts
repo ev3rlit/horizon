@@ -177,7 +177,7 @@ export function effect(id: string, base: Boost, ...options: Part<PolicyPart>[]):
   return { ...base, policy: policySchema.parse(policy) }
 }
 export const immuneWhen = (condition: Condition, ...effects: Part<Effect>[]) =>
-  parallel(ensure(not(condition), 'effect.immune'), ...effects)
+  sequence(ensure(not(condition), 'effect.immune'), parallel(...effects))
 export const cancel = (slot: string | Location, id: string): Effect => ({
   kind: 'cancel',
   target: target(slot),

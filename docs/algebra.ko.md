@@ -51,6 +51,32 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 
 효과 만료나 시간 함수 계산이 실패하면 시계도 직전에 확정한 시점에 머뭅니다. 실패를 일으킨 시각은 `error.context.tick`에서 마이크로초로 읽습니다. 값을 고친 뒤 같은 시각까지 다시 진행할 수 있습니다. 자동 재생은 추가 입력 없이 같은 실패를 반복하지 않도록 해당 프레임을 남기고 끝납니다. 산술식이 수의 범위를 넘으면 상한을 적용하기 전에 `math.nonFinite`와 해당 식의 경로를 보고합니다.
 
+### 병행 분기의 실패 확인하기
+
+`parallel`의 분기는 같은 단계의 값을 읽습니다. 여러 분기에서 준비 중 실패하면 `parallel.failed`를 보고합니다. 모두 게임 규칙의 거부라면 묶음의 종류도 `rejection`입니다. 한 분기에서만 실패하면 원래 코드와 경로를 유지하므로 기존 처리기가 동작합니다. 엔진 불변식 위반은 즉시 실행을 중단합니다.
+
+`parallelReport`는 선언 순서대로 분기 결과를 반환합니다. `ready`는 계산을 마쳤지만 아직 확정되지 않은 분기, `pending`은 대기 또는 후속 단계가 필요한 분기, `failed`는 오류가 있는 분기, `skipped`는 실행하지 않은 분기입니다. 독립적인 원인은 각각 `branch.error`에 있고 복구 도중 일어난 실패는 그 오류의 `cause`로 이어집니다. 중첩된 분기는 `parallelReport(branch.error)`로 읽습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, when, event, parallel, parallelReport,
+  reject, fail, emit, after, seconds,
+} from 'everlight-engine/composition'
+
+const cycle = parallel(
+  reject('suit.missing'), after(seconds(1), emit('open')), fail('pump.offline'),
+)
+const run = compileGame(game(entity('Airlock', when(event('cycle'), cycle)))).create()
+const result = run.trySend('cycle')
+assert.equal(result.error.code, 'parallel.failed')
+const report = parallelReport(JSON.parse(JSON.stringify(result.error)))
+assert.deepEqual(report.branches.map(b => b.status), ['failed', 'pending', 'failed'])
+assert.deepEqual(report.branches.filter(b => b.status === 'failed').map(b => b.error.code),
+  ['suit.missing', 'pump.offline'])
+assert.equal(run.inspect().waiting, 0)
+```
+
 ## 기본 연산을 등록하기
 
 `defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.

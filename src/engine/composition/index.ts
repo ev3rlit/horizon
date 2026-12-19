@@ -3,6 +3,7 @@ export * from './library.js'
 export * from './world.js'
 export * from './simulation.js'
 export * from './verifier.js'
+export { parallelReport, type ParallelReport } from './parallel.js'
 export {
   changes,
   changeSchema,

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 병행 준비 단계의 독립 오류
+
+`d3ab447`의 독립 설치 검증은 `artifacts/engine/stability-consumer.log`에서 통과했다. 이어 `tests/composition-parallel.test.ts`에서 첫 분기의 거부가 뒤의 실패와 잘못된 호스트 연산을 가리는 현상을 재현했다. `parallel-before.log`의 5건 중 4건이 실패했다. `composition/{parallel,simulation,plan,index,dsl}.ts`에서 여러 분기가 동시에 준비에 실패하면 `parallel.failed`와 선언 순서의 `parallelReport`를 돌려준다. 하나만 실패하면 그 코드와 경로가 유지된다. 불변식 위반 이후 분기는 실행하지 않는다. 면역 검사는 본문보다 먼저 실행한다.
+
+`parallel-deep-before.log`에서 13겹부터 진단이 허용 깊이를 초과했다. 중첩 보고서를 평탄화한 후 20겹 선언의 복구를 기다리는 동안 저장·복원해 원인을 추적했다. `npm run check`, `test:composition` 119건, `build:core`, `worlds:check` 11개, `test:consumer`에서 설치한 `docs/algebra.ko.md`의 코드 예제 통과. `parallel-deep.log`, `parallel-consumer.log` 참조. CLI 등 별도 변경은 제외했다.
+
+다음은 서로 다른 대기에서 같은 틱에 재개한 분기의 실패 결과를 저장 전후 대조한다. 한 번 확정한 성공과 실패 처리기의 횟수, 뒤에 예약된 독립 분기의 수명까지 검사한다.
+
 ## 2026-12-20 KST · 반응형 단계의 확정과 재생
 
 `89798a8` 뒤 `tests/composition-stability.test.ts`로 일반 단계 안의 파생값 계산 실패를 재현했다. 속도가 0인데 도착 시간이 2로 남고 모터 소리가 전달됐다. `artifacts/engine/stability-before.log`, `stability-2-before.log`, `stability-pulse-before.log`에 연쇄 조건, 만료 순서, 범위 제한으로 가려진 넘침까지 남겼다. `composition/{simulation,plan,verifier}.ts`는 바뀐 슬롯, 조건, 효과와 합류 횟수만 역순으로 복구하고 안정화된 뒤에만 대기를 등록한다. 시각 진행 실패는 직전 시각에 머물며 재생은 실패 프레임에서 끝난다. 앞서 확정한 단계의 출력은 한 번만 전달한다. `docs/algebra.ko.md` 참조. 기존 월드와 CLI 변경은 제외했다.
