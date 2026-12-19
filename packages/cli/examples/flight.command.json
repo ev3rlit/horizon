@@ -1,0 +1,1 @@
+{"protocolVersion":"1","requestId":"return-home","verb":"compose","resource":{"kind":"behavior","id":"Drone"},"arguments":{"file":"home.navigate.yaml","domain":"depot.domain.yaml","otherwise":"land","passThrough":true},"context":{"project":".","mode":"headless"}}

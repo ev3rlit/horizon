@@ -329,6 +329,13 @@ try {
     'land',
     '--pass-through',
   ])
+  const flightOptions = { cwd: join(dir, examples), encoding: 'utf8', timeout: 15000 }
+  const fromCode = JSON.parse(execFileSync(process.execPath, ['flight.mjs'], flightOptions))
+  const fromDecision = JSON.parse(
+    execFileSync(bin, ['--request', 'flight.command.json', '--read-only', '--json'], flightOptions),
+  )
+  assert.deepEqual(fromCode, flight)
+  assert.deepEqual(fromDecision, flight)
   const pilot = cli(
     ['simulate', 'behavior', '--domain', depot, '--stdin'],
     0,

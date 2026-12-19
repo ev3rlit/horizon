@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H31 · 기지 복귀 행동의 공개 API와 저장 명령 대조
+
+- `packages/cli/examples/{flight.mjs,flight.command.json}`, `tests/{authoring.test.ts,authoring-bench.mjs,timing.mjs,bench.mjs,consumer.mjs}`, 패키지 설정·README·명령 가이드. 같은 창고와 경로로 직접 작성한 공개 API와 CLI에서 내보낸 명령의 행동 IR을 대조한다. 직행·다리 통과 후 폐쇄·이미 도착한 세 경우의 선택 순서와 도착 출력 1회를 확인한다. 착륙 대신 다리를 고르는 잘못된 행동도 검사가 거부했다.
+- 입력이 없던 초기 실패 뒤 A의 타입 검사와 전체 206건, `npm --prefix packages/cli run test:consumer` 설치본과 가이드 32블록, `npm --prefix packages/cli run bench`, `npm --prefix packages/cli run bench:authoring` 통과. `artifacts/cli/{phase-h31-before.log,phase-h31.log,phase-h31-authoring.log,phase-h31-measure.log,authoring.json,bench.json,consumer.json}`.
+- Apple M1 Max·Node 24.18.0에서 각각 2회 준비 후 순서를 번갈아 새 프로세스 20회씩 실행했다. 부모가 실행을 시작해 IR을 받고 검증기의 첫 판단까지 중앙값(p95)은 코드 677바이트 109.25(111.28)ms, 명령 264바이트 181.68(189.78)ms다. 각각 60개 시나리오 검사를 통과했다. 준비된 입력만 측정했다. 외부 모델 생성·토큰·과금·수정 횟수는 미측정이다.
+- 다음은 코어 `5d10f97`이 추가한 로컬 방이다. 실제 방을 만들고 읽기·미리보기·경합 시 파일을 보존하며 게임과 처리 기록, 미전달 출력을 한 문서로 검증해야 한다.
+
 ## 2026-12-20 KST · H30 · 두 형식으로 다시 읽을 수 있는 선언 출력
 
 - `packages/cli/src/{core,cli,documents,json,pipeline}.ts`, README와 명령 가이드, `tests/writer.test.ts`. 코어 `d64b6b7`의 `declarationWriter`로 문서 저장과 명령 전달, 단계 간 전달을 검사한다. YAML에서 공유한 수식을 매번 펼치고 JSON 전달 시 검증한 결과만 한 줄로 출력한다. 잘못된 값과 순환 참조, 크기 한도를 구조화된 오류로 보존한다.

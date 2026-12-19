@@ -99,6 +99,11 @@ node --import tsx --test packages/cli/tests/*.test.ts
 npm --prefix packages/cli run test:consumer
 npm --prefix packages/cli run test:worlds
 npm --prefix packages/cli run bench
+npm --prefix packages/cli run bench:authoring
 ```
+
+`bench:authoring`은 같은 드론의 복귀 행동을 [공개 API 코드](examples/flight.mjs)와 [명령 JSON](examples/flight.command.json)으로 만든다. 각 2회 준비 후 순서를 바꾸며 새 프로세스를 20회씩 실행한다. 두 결과의 IR, 직행·우회·도착 상태의 경로와 착륙 출력 1회를 확인한다. 잘못된 도착 행동도 검사가 잡는지 먼저 확인한다. `artifacts/cli/authoring.json`에 두 입력의 바이트 수와 줄 수, 프로세스 시작부터 결과 수신·공통 검사기의 첫 판단·모든 시나리오 검증까지의 시간을 따로 기록한다. 지도와 도메인은 양쪽이 공유한다.
+
+이 비교의 입력은 미리 작성한 파일이다. 코드 예제에는 파일 읽기와 출력 코드가 들어 있고 명령 예제는 공통 CLI가 처리한다. 바이트 수는 토큰 수와 다르다. 모델을 호출하지 않으므로 모델 생성 시간, 사용 토큰, 비용과 편집 횟수는 `null`로 둔다.
 
 `test:worlds`는 기존 배포 코어와 예제 로더를 사용해 월드별 지형·프레임·게임 상태를 비교한다. `bench`는 새 프로세스, 로드된 서비스, 엔진, 세션, 파이프라인을 구분하고 표본을 `artifacts/cli/bench.json`에 쓴다. 선택 검사 `test:studio`와 `test:studio-live`는 로컬 Vite, Playwright와 Chrome을 사용한다. 전자는 GUI 저장본과 선언 검사 창에서 실제로 선택되는 오류 위치를 CLI와 대조한다. 후자는 임시 사본에서 실제 파일 갱신과 화면 변화, 미저장 편집 충돌을 검사한다. `npm --prefix packages/cli run test:browser`는 설치본에서 [SDK Worker](examples/worker.mjs)를 번들로 만들고 오프라인 Chrome에서 실행해 CLI와 응답을 대조한다. 브라우저를 사용하는 검사에서는 `CHROMIUM_PATH`로 Chrome 실행 파일을 지정할 수 있다.

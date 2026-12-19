@@ -400,6 +400,19 @@ everlight replay network -f examples/lift.network.yaml --peer Ada \
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 공개 API와 저장된 명령으로 같은 행동 만들기
+
+```sh
+(
+  cd examples
+  everlight --request flight.command.json --read-only --json > ../flight.ir.json
+)
+everlight simulate behavior -f flight.ir.json --domain examples/depot.domain.yaml --json |
+  node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.decision.receipt.command,'bridge')"
+```
+
+예제 명령의 프로젝트는 현재 디렉터리 `.`이고 지도와 도메인은 이 디렉터리에서 읽는다. 같은 행동을 직접 선언한 [flight.mjs](../examples/flight.mjs)는 `everlight-engine`을 설치한 소비 프로젝트의 `node_modules/@everlight/cli/examples`에서 `node flight.mjs`로 실행할 수 있다. 한 번 판단할 때마다 경로를 다시 확인한다. 첫 번째 다리를 건넌 뒤 통로가 닫히면 우회하고, 기지에 도착하면 착륙한다.
+
 ### 명령의 입력 범위와 예약 실행
 
 ```sh

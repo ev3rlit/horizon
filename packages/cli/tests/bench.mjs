@@ -7,6 +7,7 @@ import { arch, cpus, platform, release, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { performance } from 'node:perf_hooks'
+import { stats } from './timing.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const output = join(root, 'artifacts/cli')
@@ -37,20 +38,6 @@ const validateScout = (value) => {
   assert.equal(value.outputs[0].name, 'cold')
 }
 const verifySpeed = (value) => assert.equal(value, 3.2)
-const stats = (values) => {
-  const sorted = [...values].sort((a, b) => a - b)
-  const median =
-    (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2
-  const ms = (n) => Number(n.toFixed(6))
-  return {
-    count: sorted.length,
-    medianMs: ms(median),
-    p95Ms: ms(sorted[Math.ceil(sorted.length * 0.95) - 1]),
-    minMs: ms(sorted[0]),
-    maxMs: ms(sorted.at(-1)),
-    samplesMs: values.map(ms),
-  }
-}
 // Rotate the start of each round. Verify after timing so a response that
 // arrived quickly because of a missing export cannot improve the figures.
 async function measure(cases, warmup, count) {
