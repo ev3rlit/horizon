@@ -36,6 +36,7 @@ import { located, readSource, source, type Source } from './input.js'
 import { overlaidSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
+import { eventDiscovery, eventIdentifiers, eventSchemas } from './event-fields.js'
 import { journal, sessionRef, type Action } from './journal.js'
 import { elapsed, play, prepare, program } from './program.js'
 import { checkCancelled, name, ObservedFailure, reject, text, type Environment } from './protocol.js'
@@ -307,8 +308,11 @@ const event: Resource = {
   kind: 'event',
   aliases: ['events'],
   identifier: replaySchema.element.shape.event,
-  summary: 'Inputs and committed observations for a named session',
+  summary: 'Discover game input events, send to a named session or watch committed observations',
+  schemas: eventSchemas,
+  identifiers: eventIdentifiers,
   operations: [
+    ...eventDiscovery,
     watchEvents,
     operation({
       ...control,

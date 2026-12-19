@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H50 · 입력 이벤트의 실제 대상과 필드별 값 스키마
+
+- `packages/cli/src/{core,plan-source,failures,event-fields,sessions,streaming}.ts`, `examples/cargo.game.yaml`, `tests/{event-fields.test.ts,browser-sdk.mjs}`와 README·명령 가이드. 코어 `da16a1c`의 `plan.graph.rules`와 `fieldsFor`에서 수신 엔티티, 규칙, 필드명과 범위를 읽는다. `get events`와 `describe event`는 실제 입력을 보내지 않는다. `--emit schema`는 해당 값의 JSON Schema다. 일반 `send event`와 구역 `send`는 엔진의 입력 타입을 공유한다.
+- 최초 4건 실패. `node --import tsx --test packages/cli/tests/event-fields.test.ts` 4건, A 타입 검사와 전체 275건 통과. 13가지 값에 대해 필드 이벤트와 숫자 이벤트 각각의 스키마를 엔진 `withInputs` 수락 여부와 비교했다. 서쪽 부두에 상자 3개·개당 2.5kg을 보내면 재개 시 서쪽에만 7.5kg이 추가되고 알림이 한 건 발생했다. 누락·범위·추가 필드 거부 후 세션 원본 보존, 구역의 잘못된 값 41의 정확한 위치, 자동 완성을 검증했다.
+- `npm --prefix packages/cli run test:browser`에서 설치본과 Chrome 159의 Worker 33응답, 웹 작업자 5개의 시작·종료, 명령 예제 48블록·SDK 2블록 통과. `artifacts/cli/phase-h50{,-before,-focus}.log`, `phase-h50-browser.json`. 현재 도메인 명령과 네트워크의 숫자 전용 경로에는 필드 객체를 전송하지 않는다.
+- 다음은 `create replay`와 `compose replay`다. 같은 틱의 객체·숫자 입력이 순서대로 재사용되고, 기존 입력 오류만 기존 파일에 연결되며, CLI와 SDK 파이프라인의 실제 상태가 같아야 한다.
+
 ## 2026-12-20 KST · H49 · 월드로 합친 뒤에도 오류마다 원래 프로젝트와 입력 파일 찾기
 
 - `packages/cli/src/{recipe-locations,recipes,locations,input,project,headless,world,world-test}.ts`, `tests/{project-locations.test.ts,project.test.ts,consumer.mjs}`, 명령 가이드. 공개 `expandGame`의 호출 추적과 각 조각의 구간을 읽기 동안만 보관한다. 검사·빌드·실행·테스트에 같은 원본을 쓰며 저장한 프로젝트, 월드, 오류 객체에는 위치 정보를 넣지 않는다. 한 오류의 상세 항목이 새 재생 배열과 바인딩을 각각 가리킨다.

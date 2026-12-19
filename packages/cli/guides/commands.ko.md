@@ -434,6 +434,31 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 입력 이벤트와 값의 범위 확인하기
+
+`get events`는 현재 게임에서 보낼 수 있는 입력 이벤트를 나열한다. `watch events`는 세션에서 이미 발생한 알림을 읽는다. 파일과 세션 중 하나를 선택한다. `--entity West`를 덧붙이면 서쪽 부두에 연결된 규칙만 표시한다. 조회는 이벤트를 보내거나 시간을 진행하지 않는다.
+
+```sh
+cargo=examples/cargo.game.yaml
+everlight get events -f "$cargo" --json
+everlight describe event receive -f "$cargo" --entity West --emit schema --pass-through > receive.schema.json
+everlight create session freight -f "$cargo" --json > ready.json
+everlight describe event receive --session freight --json
+revision=$(node -p "require('./ready.json').value.revision")
+everlight send event receive --entity West --session freight --value '{"crates":3,"kg":2.5}' \
+  --expected-revision "$revision" --json > waiting.json
+revision=$(node -p "require('./waiting.json').value.revision")
+everlight step session freight --at 1s --expected-revision "$revision" --json > unloaded.json
+everlight watch events --session freight --filter output.weighed --format ndjson
+node -e "const a=require('node:assert/strict'), s=require('./receive.schema.json'), w=require('./waiting.json').value.state, v=require('./unloaded.json').value.state.values
+  a.deepEqual(s.required,['crates','kg'])
+  a.deepEqual([w.values['West.stock'],w.waiting,v['West.loaded'],v['East.loaded']],[3,1,7.5,0])"
+```
+
+`describe event`의 `handlers`는 연결된 규칙과 엔티티, `fields`는 각 입력 항목의 이름과 수치 제약이다. `valueRequired`와 `valueSchema`는 `--value`에 필요한 JSON을 설명한다. `--emit schema`는 값의 JSON Schema만 돌려준다. `receive`에는 1~24의 정수 `crates`와 0.25~40 사이 무게 `kg`가 모두 필요하다. `adjust`는 숫자 하나를 받고 생략하면 1을 쓴다.
+
+상자 수는 즉시 증가한다. 별도 프로세스가 1초로 진행할 때 같은 입력에서 상자당 무게를 읽어 7.5kg을 더한다. `input.field`가 발생하면 `error.path`로 필드를 찾는다. 거부된 입력은 파일에 반영되지 않는다. `replay streaming`의 `send` 단계도 같은 값 형식을 사용한다.
+
 ### 엔티티 변경 구독하기
 
 ```sh

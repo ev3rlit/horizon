@@ -1,0 +1,88 @@
+version: 1
+entities:
+  - kind: entity
+    id: West
+    components:
+      - kind: component
+        id: stock
+        initial: 0
+      - kind: component
+        id: loaded
+        initial: 0
+    rules: []
+  - kind: entity
+    id: East
+    components:
+      - kind: component
+        id: stock
+        initial: 0
+      - kind: component
+        id: loaded
+        initial: 0
+    rules: []
+systems:
+  - kind: system
+    id: Loading
+    query:
+      - stock
+      - loaded
+    rules:
+      - kind: when
+        trigger:
+          kind: event
+          name: receive
+          label: 화물 접수
+          fields:
+            - kind: field
+              id: crates
+              input:
+                kind: integer
+                min: 1
+                max: 24
+            - kind: field
+              id: kg
+              input:
+                kind: number
+                min: 0.25
+                max: 40
+        effects:
+          - kind: sequence
+            effects:
+              - kind: increment
+                target:
+                  kind: ref
+                  component: stock
+                value:
+                  kind: payload
+                  field: crates
+              - kind: wait
+                duration: 1
+              - kind: increment
+                target:
+                  kind: ref
+                  component: loaded
+                value:
+                  kind: multiply
+                  left:
+                    kind: payload
+                    field: crates
+                  right:
+                    kind: payload
+                    field: kg
+              - kind: emit
+                name: weighed
+                value:
+                  kind: ref
+                  component: loaded
+      - kind: when
+        trigger:
+          kind: event
+          name: adjust
+          label: 중량 보정
+        effects:
+          - kind: increment
+            target:
+              kind: ref
+              component: loaded
+            value:
+              kind: payload

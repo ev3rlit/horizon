@@ -3,6 +3,7 @@
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
+- [이벤트 조회와 입력 필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기)는 코어 `da16a1c`의 `GamePlan.fieldsFor`와 `eventValueSchema`를 사용한다.
 - [재생 명세와 프레임별 비교](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기)는 `d19c655`부터 공개된 `recordingSchema`와 `GamePlan.replay`를 사용한다.
 - [여러 시드와 관찰값을 묶어 실행](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기)에서는 `everlight-engine/trials`를 쓴다. [관찰 시각 제한과 구역·실험 미리보기](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기)에는 코어 `06d228a`의 `until`과 `reviewer`가 필요하다.
 - [Node 작업자와 재시도 정책](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기)은 `TrialPlan.dispatch`와 `everlight-engine/trials/node`를 사용한다.
