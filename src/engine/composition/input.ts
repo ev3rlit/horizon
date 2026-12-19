@@ -1,4 +1,4 @@
-import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
+import { schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { replaySchema, type GameInput } from './schema.js'
 
 export type ErrorHandling = 'handled' | 'unhandled'
@@ -25,10 +25,9 @@ export function prepareInputs(
   if (source === undefined) return []
   const parsed = replaySchema.safeParse(source)
   if (!parsed.success) {
-    const error = asIssue(parsed.error)
+    const error = schemaIssue(parsed.error, ['inputs'])
     throw new EngineFault({
       ...error,
-      path: ['inputs', ...error.path],
       context: { ...error.context, committed: false },
     })
   }

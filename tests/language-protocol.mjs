@@ -170,6 +170,24 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     const bad = await change(uri, 3, { text: '{"version":1,"version":2}' })
     assert.equal(bad.uri, uri)
     assert.deepEqual(bad.diagnostics[0].range, range(13, 22))
+    const many = JSON.stringify({
+      version: 1,
+      systems: [],
+      entities: Array.from({ length: 3 }, (_, i) => ({
+        kind: 'entity',
+        id: 'Group' + i,
+        components: Array.from({ length: 81 }, (_, j) => i * 81 + j),
+        rules: [],
+      })),
+    })
+    const diagnostics = (await change(uri, 4, { text: many })).diagnostics
+    assert.equal(diagnostics.length, 200)
+    assert.equal(diagnostics[0].data.total, 243)
+    assert.equal(diagnostics[0].data.omitted, 43)
+    assert.match(diagnostics[0].message, /43건 생략/)
+    assert.equal(diagnostics[1].data.omitted, undefined)
+    const last = diagnostics.at(-1).range
+    assert.equal(many.slice(last.start.character, last.end.character), '199')
     const closed = await close(uri)
     assert.equal(closed.uri, uri)
     assert.deepEqual(closed.diagnostics, [])

@@ -137,3 +137,24 @@ test('The selected library rejects calls outside the chosen packages at the orig
   assert.match(locations[0].file!, /grove\.yaml$/)
   assert.deepEqual(selected, ['harvest'])
 })
+
+test('CLI reports truncated detail counts once and keeps the last displayed source range', () => {
+  const doc = JSON.stringify({
+    version: 1,
+    systems: [],
+    entities: Array.from({ length: 3 }, (_, i) => ({
+      kind: 'entity',
+      id: 'Group' + i,
+      components: Array.from({ length: 81 }, (_, j) => i * 81 + j),
+      rules: [],
+    })),
+  })
+  const { report, locations, selected } = inspect({ 'crowded.json': doc })
+  assert.equal(report.error.context.totalIssues, 243)
+  assert.equal(report.error.context.omittedIssues, 43)
+  assert.equal(report.issues.length, 200)
+  assert.equal(locations.length, 200)
+  assert.equal(locations[0].omitted, 43)
+  assert.equal(locations[1].omitted, undefined)
+  assert.equal(selected[199], '199')
+})

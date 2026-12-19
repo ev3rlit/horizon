@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 대량 스키마 오류와 선언 검사 작업의 수명
+
+- `0e47d3c` 이후 `src/engine/{result,diagnostics,diagnostic-page,authoring,composition/input}.ts`에서 검증별 오류 상세를 첫 200건으로 제한하고 생략 수를 첫 항목에 보존한다. 재생의 각 빨간 표시가 `inputs` 아래 원본을 가리킨다. `scripts/{inspect-game,language-server}.ts`, `src/studio/SourceInspector.tsx`와 `docs/{algebra,language-server}.ko.md`에 반영했다. 호스트가 던진 엔진 오류 흉내 객체에서 getter를 실행하거나 예외를 재발생시키지 않는다.
+- `tests/composition-{diagnostic-limits,inspect}.test.ts`, `tests/language-protocol.mjs`, `tests/studio-source.mjs`에서 36,000건, 경계값, 중첩 원인 수, 243건 중 200건과 마지막 원문 `199`를 검증했다. WebGL2에서 중지 검사 중 작업이 먼저 완료되는 경합 및 같은 버튼 재사용을 재현했다. 실행·중지 DOM 요소를 구분하고 같은 이벤트 턴에서 실제 작업을 취소한다. SwiftShader 재현은 창 열기 중 시간 초과했다. 실제 Chrome 기본 경로와 `GL=1` 및 ASAR에서 검사 작업자 17개를 각각 관찰했고 닫은 뒤 모두 0개였다.
+- `npm run check`, `test:language` 13건, `test:composition` 305건, `worlds:check`, `package`, `test:consumer`, `test:studio:source`, `test:composition:studio`, `test:frame-pipeline`(두 경로), `test:player`(11월드), `npm test` 710건 통과. `artifacts/engine/error-{size-post,host-before,host-green,size-asar,size-consumer}.log`와 `errors-{studio,studio-race,studio-actions,studio-fixed,full}.log` 참조.
+- 다음 작업은 컴파일·출력·입력에 같은 데이터 경계를 적용하는 것이다. `tests/composition-declaration-boundaries.test.ts` 별도 4건 실패. 컴파일과 재생에서 getter 호출 2회·1회, 순환 원인 연결의 무한 반복과 호출자 객체의 동결을 `data-tree-{before,base}.log`로 확인했다. 이 테스트는 앞의 710건 이후에 추가했다.
+
 ## 2026-12-20 KST · 오류 관찰 결과와 예약 작업 소비 여부
 
 - `87fa940` 이후 `src/engine/composition/{input,simulation,schedule}.ts`, `src/engine/{streaming/session,persistence/watch}.ts`, `docs/{algebra,streaming}.ko.md`에 처리된 오류와 미처리 오류를 구분했다. `onError(error, handling)`의 두 번째 값은 `handled` 또는 `unhandled`다. `tryPrepare`, `tryCreate`, `tryRead`, `trySnapshot`을 추가했다. 입력·수명·자원 제한의 오류 코드, 작업별 `committed`, 타이머·대기 작업의 `consumed`와 재생 위치 `replayCursor`를 제공한다.

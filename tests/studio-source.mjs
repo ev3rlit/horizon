@@ -288,6 +288,28 @@ async function check(page, app) {
     }
     await page.screenshot({ path: join(output, name + '.png') })
   }
+  const crowded = JSON.stringify(
+    {
+      version: 1,
+      systems: [],
+      entities: Array.from({ length: 3 }, (_, i) => ({
+        kind: 'entity',
+        id: 'Group' + i,
+        components: Array.from({ length: 81 }, (_, j) => i * 81 + j),
+        rules: [],
+      })),
+    },
+    null,
+    2,
+  )
+  await editor.fill(crowded)
+  await start.click()
+  await report.filter({ hasText: '문제 243건' }).waitFor()
+  const omitted = await panel.locator('[data-omitted]').innerText()
+  assert.match(omitted, /200건.*43건/)
+  assert.equal(await panel.locator('[data-diagnostic]').count(), 200)
+  await page.screenshot({ path: join(output, 'truncation.png') })
+  assert.equal(await select(199), '199')
   // Editing discards stale locations. Ctrl/Cmd+Enter checks a fresh worker.
   const fixed = duplicate.replace('Scout, heat: 65', 'Porter, heat: 65')
   await editor.fill(fixed)
@@ -413,12 +435,17 @@ async function check(page, app) {
   assert.equal(await selectionTab.count(), 0)
   const plugins = { missingRanges, rejected, packages }
   await editor.fill(fixed)
-  await page.evaluate(() => {
-    const find = (text) =>
-      [...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === text)
-    find('검사 실행').click()
+  // The worker can finish before a second Playwright round trip on a busy GPU.
+  // Cancel in the same task, after React's discrete update and before delivery.
+  const stopping = await start.evaluate(async (run) => {
+    run.click()
+    await Promise.resolve()
+    const stop = document.querySelector('dialog .source-run')
+    const action = stop?.textContent.trim()
+    stop?.click()
+    return { action, replaced: run !== stop }
   })
-  await button('검사 중지').click({ timeout: 2000 })
+  assert.deepEqual(stopping, { action: '검사 중지', replaced: true })
   await report.filter({ hasText: '중지' }).waitFor()
   await page.keyboard.press('Escape')
   await panel.waitFor({ state: 'hidden' })
@@ -435,7 +462,17 @@ async function check(page, app) {
   await writeFile(
     join(output, 'result.json'),
     JSON.stringify(
-      { current, preview, roomPreview, selected, plugins, started, workers: workers.size, errors },
+      {
+        current,
+        preview,
+        roomPreview,
+        selected,
+        plugins,
+        started,
+        workers: workers.size,
+        omitted,
+        errors,
+      },
       null,
       2,
     ),

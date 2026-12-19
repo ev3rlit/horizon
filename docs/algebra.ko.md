@@ -389,6 +389,10 @@ assert.deepEqual(error.cause.path, ['load'])
 
 ## 원본 선언에서 오류 위치 찾기
 
+잘못된 항목이 많아도 `schema.invalid` 오류 하나에 담기는 상세 진단은 처음 200건입니다. 나머지가 있으면 `context.totalIssues`와 `context.omittedIssues`를 함께 반환합니다. `context.issues`의 각 경로는 검증한 문서를 기준으로 합니다. `plan.tryPrepare({inputs})`의 경우 배열 번호 앞에 `inputs`가 붙습니다.
+
+`declarationSource(...).diagnose(error)`의 첫 항목에는 생략한 건수 `omitted`가 있습니다. 원인이나 분기가 여러 개인 경우 `everlight-engine/authoring`의 `diagnosticPage(locations)`가 그룹별 생략 수와 최종 표시 한도를 합산합니다. `entries`는 표시할 진단, `total`은 원인까지 포함한 전체 수, `causes`는 그중 원인 수, `omitted`는 표시되지 않은 수입니다.
+
 `everlight-engine/authoring`의 `declarationSource`로 파일마다 하나의 원문을 엽니다. `read()` 결과의 값을 컴파일하고 `diagnose(error)`로 위치를 찾습니다. 편집할 때마다 원문을 다시 여세요.
 
 ```js

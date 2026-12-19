@@ -19,6 +19,8 @@ compose:
 
 [문서 변경](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/textDocument/didChange.md)은 전체 교체와 범위 수정을 지원합니다. 위치는 [UTF-16의 0부터 시작하는 행과 열](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/types/position.md)입니다. [진단](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/publishDiagnostics.md)에 현재 버전과 엔진 오류 코드를 포함하고, `data`에 원래 오류 경로와 원문 경로를 남깁니다. 이전 버전의 변경은 무시합니다. 문서를 닫을 때 진단을 지우고 내용을 해제합니다. 문서 하나는 4 MiB, 한 번에 보내는 진단은 200건으로 제한합니다.
 
+한도를 넘으면 첫 진단의 `data.total`에 전체 수와 `data.omitted`에 생략한 수를 기록합니다. 메시지에도 한 번만 안내합니다. 예를 들어 243개 항목이 잘못되면 앞 200건의 위치와 생략한 43건이 표시됩니다. 오류를 고친 다음 변경 내용으로 다시 검사하면 뒤쪽 진단도 확인할 수 있습니다.
+
 ## 검사 범위
 
 게임과 기능 합성, 시나리오, 도메인, 네트워크, 월드, 스냅샷과 저장 파일은 Studio와 같은 연결 검사를 통과해야 합니다. 초기 수치와 참조를 확인하되 입력과 예약된 행동을 진행하지 않습니다. 시간 선언과 데이터 묶음은 컴파일하거나 카탈로그로 엽니다. 행동, 의도, 편집, 저장 정책, 작업, UI, 조회, 구조 변경과 리플레이 파일에서는 스키마를 검사합니다. 다른 파일에 정의된 도메인과 행동의 연결이나 실제 실행은 `everlight-inspect`로 확인하세요.

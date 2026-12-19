@@ -16,6 +16,8 @@ export type Diagnostic = Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message'
   parent?: number
   branch?: number
   validator?: string
+  /** Further schema issues beyond the detail limit, on the first entry only. */
+  omitted?: number
   file?: string
 }
 
@@ -92,7 +94,13 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       const { code, kind, phase, path, message, cause } = problem
       const at = out.length
       const add = (path: SourcePath, message?: string, validator?: string) => {
+        const omitted = problem.context.omittedIssues
         out.push({
+          ...(at === out.length &&
+            code === 'schema.invalid' &&
+            typeof omitted === 'number' &&
+            omitted > 0 &&
+            Number.isSafeInteger(omitted) && { omitted }),
           code,
           kind,
           phase,

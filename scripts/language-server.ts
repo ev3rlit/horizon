@@ -10,6 +10,7 @@ import {
   type CompletionList,
 } from 'vscode-languageserver/node'
 import { TextDocument } from 'vscode-languageserver-textdocument'
+import { diagnosticPage } from '../src/engine/authoring'
 import { languageTools } from '../src/engine/language'
 import { openCatalogs } from '../src/engine/game-data'
 import type { DeclarationText } from '../src/engine/review'
@@ -64,8 +65,9 @@ function publish(doc: TextDocument) {
       message: '문서 크기는 4 MiB 이하여야 합니다.',
     })
   } else {
-    const entries = tools.diagnostics(input)
-    for (const problem of entries.slice(0, 200)) {
+    const { entries, omitted, total } = diagnosticPage(tools.diagnostics(input))
+    for (const problem of entries) {
+      const truncated = omitted > 0 && diagnostics.length === 0
       const { start, end, code, message, path, source, phase, kind, match, origin, branch, parent } =
         problem
       const range = { start: doc.positionAt(start.offset), end: doc.positionAt(end.offset) }
@@ -74,8 +76,20 @@ function publish(doc: TextDocument) {
         severity: DiagnosticSeverity.Error,
         source: 'Everlight',
         code,
-        message: message ?? code,
-        data: { phase, kind, path, source, match, origin, branch, parent },
+        message: truncated
+          ? (message ?? code) + ' (전체 ' + total + '건 중 ' + omitted + '건 생략)'
+          : (message ?? code),
+        data: {
+          phase,
+          kind,
+          path,
+          source,
+          match,
+          origin,
+          branch,
+          parent,
+          ...(truncated && { omitted, total }),
+        },
       }
       if (related && parent !== undefined && diagnostics[parent]) {
         const owner = diagnostics[parent]

@@ -13,6 +13,7 @@ import {
   Square,
   X,
 } from 'lucide-react'
+import { diagnosticPage } from '../engine/diagnostic-page'
 import { download } from '../host/download'
 import type { Diagnostic } from '../engine/authoring'
 import type { World } from '../engine/world'
@@ -50,14 +51,13 @@ async function draft(input: File): Promise<Draft> {
   }
 }
 type State = 'idle' | 'busy' | 'stopped' | Review | { message: string }
-function status(state: State) {
+function status(state: State, { total, causes }: ReturnType<typeof diagnosticPage<Diagnostic>>) {
   if (state === 'idle') return '검사 대기'
   if (state === 'busy') return '검사 중'
   if (state === 'stopped') return '검사 중지됨'
   if ('message' in state) return '검사 중단'
   if (state.ok) return '검사 통과'
-  const causes = state.locations.filter((item) => item.parent !== undefined).length
-  return '문제 ' + (state.locations.length - causes) + '건' + (causes ? ' · 원인 ' + causes + '건' : '')
+  return '문제 ' + (total - causes) + '건' + (causes ? ' · 원인 ' + causes + '건' : '')
 }
 function pathOf(path: Diagnostic['source']) {
   return (
@@ -91,6 +91,10 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const first = Math.floor(scroll / leading)
   const busy = state === 'busy'
   const result = typeof state === 'object' && 'ok' in state ? state : undefined
+  const diagnostics = useMemo(
+    () => diagnosticPage(result && !result.ok ? result.locations : []),
+    [result],
+  )
   useEffect(() => {
     const dialog = panel.current!
     dialog.showModal()
@@ -343,13 +347,15 @@ export default function SourceInspector({ world, close }: { world: World; close:
               />
               초
             </label>
+            {/* A pointer held on Stop must not start a second worker if the first finishes. */}
             {busy ? (
-              <button className="source-run" onClick={() => reset('stopped')}>
+              <button key="stop" className="source-run" onClick={() => reset('stopped')}>
                 <Square />
                 검사 중지
               </button>
             ) : (
               <button
+                key="run"
                 className="source-run"
                 onClick={() => void run()}
                 disabled={!main.text.trim()}
@@ -400,7 +406,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
             role="status"
           >
             {result?.ok ? <CheckCircle2 /> : result ? <CircleAlert /> : <LocateFixed />}
-            {status(state)}
+            {status(state, diagnostics)}
           </div>
           {typeof state === 'object' && 'message' in state && <p>{state.message}</p>}
           {typeof state === 'string' && (
@@ -466,7 +472,13 @@ export default function SourceInspector({ world, close }: { world: World; close:
           )}
           {result && !result.ok && (
             <div className="source-issues">
-              {result.locations.slice(0, 200).map((entry, i) => (
+              {diagnostics.omitted > 0 && (
+                <p data-omitted={diagnostics.omitted}>
+                  처음 {diagnostics.entries.length}건을 표시합니다. {diagnostics.omitted}건은
+                  생략했습니다.
+                </p>
+              )}
+              {diagnostics.entries.map((entry, i) => (
                 <button
                   key={i}
                   data-diagnostic={i}
@@ -493,9 +505,6 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <code>{pathOf(entry.origin ?? entry.source)}</code>
                 </button>
               ))}
-              {result.locations.length > 200 && (
-                <p>앞 200건을 표시합니다. 전체 위치는 CLI에서 확인할 수 있습니다.</p>
-              )}
             </div>
           )}
         </section>

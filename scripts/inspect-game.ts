@@ -572,7 +572,10 @@ try {
   console.log(JSON.stringify(publish(await inspect()), null, 2))
 } catch (error) {
   const problem = asIssue(error, 'validation', 'input.invalid')
-  const issues = error instanceof z.ZodError ? error.issues : [problem]
+  const issues =
+    problem.code === 'schema.invalid' && Array.isArray(problem.context.issues)
+      ? problem.context.issues
+      : [problem]
   console.log(JSON.stringify(publish({ ok: false, error: problem, issues }), null, 2))
   process.exitCode = 1
 }

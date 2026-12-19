@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { diagnosticLimit } from './diagnostic-page.js'
 import { checkTree, freeze } from './declarations.js'
 
 export const errorCode = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$/)
@@ -85,14 +86,23 @@ export function matchError<T extends Pick<EngineIssue, 'code' | 'kind'>>(
     : error.code === selector.code && (selector.kind === undefined || error.kind === selector.kind)
 }
 
+// Recognise instances constructed here without following a thrown object's
+// prototype chain or reading a user-defined "data" getter.
+const faults = new WeakMap<object, EngineIssue>()
+
 /** Exceptions are a compatibility boundary for existing throwing consumers.
  * New code can use Result and the same error data, without inspecting text. */
 export class EngineFault extends Error {
   readonly data: EngineIssue
   constructor(data: EngineIssue) {
-    super((data.path.length ? data.path.join('.') + ' · ' : '') + (data.message ?? data.code))
+    const detached = readIssue(data)
+    super(
+      (detached.path.length ? detached.path.join('.') + ' · ' : '') +
+        (detached.message ?? detached.code),
+    )
     this.name = 'EngineFault'
-    this.data = readIssue(data)
+    this.data = detached
+    faults.set(this, detached)
   }
   get path() {
     return this.data.path
@@ -102,29 +112,50 @@ export class EngineFault extends Error {
   }
 }
 
+/** A valid-size declaration may produce many more diagnostic nodes than the
+ * JSON tree budget. Do not construct a second unbounded error document. */
+export function schemaIssue(error: z.ZodError, prefix: SourcePath = []): EngineIssue {
+  const totalIssues = error.issues.length
+  const issues = error.issues.slice(0, diagnosticLimit).map((item) => ({
+    path: [
+      ...prefix,
+      ...item.path.map((k) =>
+        typeof k === 'number' && Number.isSafeInteger(k) && k >= 0 ? k : String(k),
+      ),
+    ],
+    code: item.code,
+    message: item.message,
+  }))
+  const first = issues[0]
+  const omittedIssues = totalIssues - issues.length
+  return issue('schema.invalid', {
+    phase: 'validation',
+    path: first?.path ?? prefix,
+    ...(first && { message: first.message }),
+    context: { issues, ...(omittedIssues > 0 && { totalIssues, omittedIssues }) },
+  })
+}
 export function asIssue(
   error: unknown,
   phase: ErrorPhase = 'runtime',
   code = 'engine.failed',
 ): EngineIssue {
-  if (error instanceof EngineFault) return error.data
-  if (error instanceof z.ZodError) {
-    const first = error.issues[0]
-    return issue('schema.invalid', {
-      phase: 'validation',
-      path: first.path.map((k) => (typeof k === 'number' ? k : String(k))),
-      message: first.message,
-      context: {
-        issues: error.issues.map((item) => ({
-          path: item.path.map((k) => (typeof k === 'number' ? k : String(k))),
-          code: item.code,
-          message: item.message,
-        })),
-      },
-    })
+  // Even a thrown object can define a failing message getter. Host objects
+  // and their accessors are never used as public error data.
+  try {
+    const data = typeof error === 'object' && error !== null && faults.get(error)
+    if (data) return data
+    if (error instanceof z.ZodError) return schemaIssue(error)
+    if (typeof error === 'string') return issue(code, { phase, message: error })
+    if (error instanceof Error) {
+      const own = Object.getOwnPropertyDescriptor(error, 'message')
+      if (own && 'value' in own && typeof own.value === 'string')
+        return issue(code, { phase, message: own.value })
+    }
+  } catch {
+    // A malformed exception (including a revoked proxy) has no safe details.
   }
-  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : code
-  return issue(code, { phase, message })
+  return issue(code, { phase, message: code })
 }
 export function attempt<T>(
   run: () => T,
