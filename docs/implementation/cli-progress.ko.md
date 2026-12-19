@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H63 · 시스템 규칙 합성과 나중에 합류하는 엔티티
+
+- `packages/cli/src/{core,declarations,system-authoring}.ts`, `tests/{system-authoring.test.ts,browser-sdk.mjs}`, `examples/{sprint,lap}.rule.yaml`, README와 명령 가이드. `create system Pace --query '["distance","stride"]' -f examples/sprint.rule.yaml`로 규칙을 만들고 `compose system`으로 추가한다. `matching`, `systemResult`, `dynamic`과 게임의 실제 스키마를 쓴다. `validate system`은 선언, `compose game`은 시스템과 엔티티의 연결을 확인한다.
+- `node --import tsx --test packages/cli/tests/system-authoring.test.ts` 첫 3건 실패 후 3건, A의 전용 타입 검사와 전체 331건, `npm --prefix packages/cli run test:browser`의 설치본 예제 65개·Chrome 응답 50개·워커 검사 통과. `--allow-empty`로 만든 시스템에 125ms에 합류한 선수의 2Hz 타이머는 625ms부터 시작한다. 실제 `Simulation.edit`과 세션 체크포인트가 일치했다.
+- `artifacts/cli/phase-h63{-before,-focus,}.log`와 `phase-h63-browser.json`. 합계 128개를 넘는 규칙의 오류에는 한 파일만 원인으로 표시하지 않는다. 다음은 코어 `e4019ee`의 `measureResult`로 단위 있는 식을 합성하고, 검사기와 값·스키마·실패 지점을 대조한다.
+
 ## 2026-12-20 KST · H62 · 기록과 시드별 실험에 구간당 관찰 횟수 지정
 
 - `packages/cli/src/{core,recordings}.ts`, `tests/{recording-frequency.test.ts,browser-trials.mjs}`, `examples/shutter.entity.yaml`, README와 명령 가이드. `create recording --frequency 60`과 `--frequency 60000 --window 1001s`가 코어 `1061b75`의 `frequency`를 사용한다. 횟수는 기록의 공개 스키마, 시각은 엔진의 기간·시간 변환과 재생 스케줄러로 검사한다. `--step`과 함께 지정하거나 횟수 없이 구간만 지정하면 원본 파일을 열기 전에 거절한다.

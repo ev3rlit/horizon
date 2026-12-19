@@ -32,6 +32,7 @@ import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
+import { systemRecipes, systemSchemas } from './system-authoring.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
@@ -156,7 +157,9 @@ const system: Resource = {
   aliases: ['systems'],
   identifier: entityId,
   summary: 'A game system bound by the compiler',
+  schemas: systemSchemas,
   operations: [
+    ...systemRecipes,
     operation({
       ...readFile,
       verb: 'explain',

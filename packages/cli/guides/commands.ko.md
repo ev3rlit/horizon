@@ -134,6 +134,25 @@ node -e "const a=require('node:assert/strict'), v=require('./fast.json').value.s
 - 기능을 호출하는 `compose` 문서도 한 파일로 사용할 수 있다. `--plugins`는 이러한 문서에 적용한다. 기능이 여러 조각을 생성해도 각 호출은 한 번만 평가한다. 실패한 조각의 `locations`는 해당 호출의 `options`를 가리킨다.
 - `override game`의 `--with`는 기존 ID의 엔티티나 시스템 하나 또는 배열이다. `get schema game-replacement`로 규격을 확인한다. ID가 없거나 여러 후보를 가리키면 교체할 수 없다. `create`·`compose`·`override`는 모두 게임 선언을 반환한다.
 
+### 같은 규칙을 여러 엔티티에 적용하기
+
+`distance`와 `stride`가 모두 있는 선수에게만 추가 이동을 적용한다. `Pace`는 1초에 두 번 한 칸씩 이동하고, `Finish`는 여기에 `lap`을 수신하면 세 칸을 더 가는 규칙을 덧붙인다. 위의 `team.game.json`에서 입력 없이 1초를 진행한다.
+
+```sh
+everlight create system Pace --query '["distance","stride"]' -f examples/sprint.rule.yaml --pass-through |
+  everlight compose system Finish --stdin --with examples/lap.rule.yaml --pass-through |
+  everlight validate system --stdin --pass-through > finish.system.json
+everlight compose game -f team.game.json --with finish.system.json --pass-through > relay.game.json
+everlight explain system Finish -f relay.game.json --json
+everlight simulate game -f relay.game.json --at 1s --json > relay.json
+node -e "const a=require('node:assert/strict'), v=require('./relay.json').value.state.values
+  a.deepEqual([v['Walker.distance'],v['Runner.distance']],[4,8])"
+```
+
+`create system`은 규칙 한 개 또는 배열을 받는다. `compose system`은 기존 시스템의 조회 조건과 빈 결과 허용 여부를 유지하며 `--with`에 담긴 규칙을 순서대로 뒤에 붙인다. `get schema rule`과 `get schema system`으로 각각의 형식을 확인한다.
+
+`validate system`은 선언 자체를 검사한다. 어떤 엔티티가 일치하는지, 규칙이 무엇을 읽고 쓰는지는 게임으로 연결할 때 결정한다. 일치하는 엔티티가 나중에 합류할 수 있다면 만들 때 `--allow-empty`를 지정한다. 합류한 엔티티의 주기 타이머는 그 시각에 시작한다.
+
 ## 선언 종류를 모를 때
 
 ```sh

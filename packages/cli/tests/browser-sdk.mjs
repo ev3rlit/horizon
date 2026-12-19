@@ -404,7 +404,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([lens, await get(join(dir, lens))])
   const walkParts = builtins + 'walker.parts.yaml'
   const runParts = builtins + 'runner.replacements.yaml'
-  for (const file of [walkParts, runParts]) files.push([file, await get(join(dir, file))])
+  const sprintRule = builtins + 'sprint.rule.yaml'
+  const lapRule = builtins + 'lap.rule.yaml'
+  for (const file of [walkParts, runParts, sprintRule, lapRule])
+    files.push([file, await get(join(dir, file))])
   const idle = 'idle.entity.json'
   const walker = 'walker.entity.json'
   const idleBody = JSON.stringify(cli(['create', 'entity', 'Walker']).value)
@@ -415,7 +418,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, walker), walkBody)
   files.push([walker, walkBody])
+  const pace = 'pace.system.json'
+  const paceBody = JSON.stringify(
+    cli(['create', 'system', 'Pace', '--query', '["distance","stride"]', '-f', sprintRule]).value,
+  )
+  await writeFile(join(dir, pace), paceBody)
+  files.push([pace, paceBody])
   const freight = [
+    {
+      ...request,
+      requestId: 'pace-system',
+      verb: 'create',
+      resource: { kind: 'system', id: 'Pace' },
+      arguments: { query: ['distance', 'stride'], file: sprintRule },
+    },
+    {
+      ...request,
+      requestId: 'finish-system',
+      verb: 'compose',
+      resource: { kind: 'system', id: 'Finish' },
+      arguments: { file: pace, with: lapRule },
+    },
     {
       ...request,
       requestId: 'walker-game',
@@ -720,6 +743,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.deepEqual(byId.get('pace-system').value, JSON.parse(paceBody))
+    assert.deepEqual(
+      byId.get('finish-system').value.rules.map((r) => r.id),
+      ['sprint', 'bonus'],
+    )
     assert.deepEqual(byId.get('walker-game').value.entities, [JSON.parse(walkBody)])
     assert.deepEqual(byId.get('idle-game').value.entities, [JSON.parse(idleBody)])
     assert.deepEqual(byId.get('compose-walker').value, JSON.parse(walkBody))

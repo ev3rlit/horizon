@@ -1,0 +1,5 @@
+kind: when
+id: bonus
+trigger: { kind: event, name: lap }
+effects:
+  - { kind: increment, target: { kind: ref, component: distance }, value: 3 }

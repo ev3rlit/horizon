@@ -1,0 +1,5 @@
+kind: when
+id: sprint
+trigger: { kind: frequency, count: 2, window: 1 }
+effects:
+  - { kind: increment, target: { kind: ref, component: distance }, value: 1 }
