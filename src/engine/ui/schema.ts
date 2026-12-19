@@ -49,6 +49,7 @@ const text = z.strictObject({
   ...base,
   value: z.union([z.string().max(512), binding]),
   format: z.enum(['percent', 'number']).optional(),
+  announce: z.enum(['polite', 'assertive']).optional(),
   align: z.enum(['start', 'end', 'center']).optional(),
   tone: tone.optional(),
   weight: z.enum(['regular', 'bold']).optional(),

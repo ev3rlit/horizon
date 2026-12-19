@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 5 · 선택형 피격 규칙과 실제 장치 경계
+
+`b0874a9` 위에 `src/plugins/impact.ts`, `src/game-ui/{impact,impact-hud,presentation,canvas}`, `src/player/main.ts`의 분기와 접근성 상태 표시를 추가했다. `tests/ui-impact.test.tsx`, `tests/impact-player.mjs`는 방어막 거부, 고장 중 원자적 복원, 소진, 재시작과 교체 뒤 해제를 다룬다. 사격장은 로컬 좌표의 구형 표적을 쓴다. 기존 월드의 지형 자체에 탄도 판정을 넣지는 않았다.
+
+`npm run test:ui` 30건, `npm run test:composition` 91건, `npm test` 487건, `npm run check`, `schema`, `package` 통과. `npm run test:ui:impact`는 Chrome과 ASAR 각각 12입력에서 헤드리스 체력과 열, 막대 픽셀, 출력 횟수와 220Hz 발진기의 신호를 대조했다. `artifacts/engine/impact-live/play.json`과 `impact-v8/play.json` 참조. Chrome에서 체력 50일 때 고장 전후 모두 125/250픽셀, 소리 2회였다. 장면 밝기는 초기 150.3, 파괴 133.6, 재시작 150.3이었다. `impact-v8.log`에는 날씨 7프레임과 기본 Player 11월드 검사도 포함한다. V8 모듈 기록에서 규칙은 훈련을 켠 경우에만 로드된다.
+
+다음은 재질만 고친 같은 월드에서 입력 기록과 장치 구독이 사라지는지 재현한다. 이어서 6번의 등록 기능 탐색, 선언 생성, 검증과 수정으로 진행한다.
+
 ## 2026-12-20 KST · 5 · 도메인 합성과 실시간 입력
 
 `src/engine/domains`, `composition/frame.ts`, `runtime.ts`와 `docs/domains.ko.md`를 연결했다. 구의 연속 충돌 질의는 게임을 불러오지 않고도 계산한다. 좌표는 상수나 ECS 신호다. `domain` 조각의 참조, 레이어, 입력과 출력은 컴파일 때 검사한다. 동일 시각에는 월드 큐를 먼저 처리한다. 유효한 실시간 입력은 거부와 실패까지 저장하며 되감은 뒤 새 명령을 보내면 실시간 미래 기록만 교체한다. 과거 미리보기에서는 장치 출력을 다시 내지 않는다.

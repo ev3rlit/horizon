@@ -107,7 +107,9 @@ class Player extends Viewport {
       options,
     )
     if (launch.has('ui')) {
-      const { attachUI } = await import('../game-ui/game-hud')
+      const { attachUI } = launch.get('ui') === 'impact'
+        ? await import('../game-ui/impact')
+        : await import('../game-ui/game-hud')
       if (options.signal.aborted) return
       const ui = (this.gameUI = attachUI(this.canvas, this.engine, launch, (issue) => {
         this.error = issue.message ?? issue.cause?.message ?? issue.code

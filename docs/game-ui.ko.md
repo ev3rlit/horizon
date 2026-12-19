@@ -43,3 +43,16 @@ npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunb
 오른쪽 위 날씨 버튼을 누르고 J 키로 프레임 120을 입력하면 5초의 구름량을 볼 수 있습니다. 입력 기록을 빼면 약 44%, 적용하면 약 31%입니다. 192프레임에서는 두 경우 모두 약 34%입니다. Tab으로 버튼을 선택하고 Enter나 Space로 누릅니다. Escape로 초점을 해제하면 기존 카메라와 재생 키를 사용합니다. 키보드와 패드 입력은 같은 명령을 사용합니다. 게임패드 탐색은 메모리에서 검사했고 실제 컨트롤러는 확인하지 않았습니다.
 
 `npm run test:ui:player`는 브라우저에서 입력·되감기·창 크기 변경·실패한 월드 교체와 실제 픽셀 비율을 검사합니다. `npm run package` 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:player`로 Electron 코드를 검사할 수 있습니다. 기본 Player에서는 `--ui` 옵션을 생략하면 커스텀 렌더러와 React를 불러오지 않습니다.
+
+## 피격을 화면과 소리로 확인하기
+
+```sh
+npm run build
+npm start -- --player --paused --world=01-boreal.json --ui=impact
+```
+
+기존 월드에 [사격 훈련 규칙](../src/plugins/impact.ts)을 합성합니다. 별도 좌표계의 구형 표적을 사용하며 산악 지형에 대한 사격 판정은 포함하지 않습니다. 방어막을 켠 상태에서 발사하면 `target.shielded`로 거부됩니다. 방어막을 해제하고 두 번 맞히면 50이 됩니다. 세 번째에는 발사기 오류 `emitter.fault`가 발생해 체력과 열이 함께 복원됩니다. 냉각한 뒤 두 번 더 맞히면 훈련을 마칠 수 있습니다. 다시 시작하면 체력, 열, 방어막, 입력 기록과 음원이 초기화됩니다.
+
+체력은 `stateValue`로 표시하고 장면의 노출은 [도메인 합성](domains.ko.md)의 `bind`로 연결합니다. 확정된 피격만 `runtime.subscribeOutput`을 통해 소리와 짧은 화면 효과를 냅니다. 동작 줄이기가 켜져 있으면 순간 효과를 생략합니다. `Text`에 `id`와 `announce="polite"`를 함께 주면 상태 변경을 접근성 트리에도 표시합니다.
+
+`npm run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 Electron을 검사합니다.

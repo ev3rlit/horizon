@@ -221,6 +221,13 @@
                   "number"
                 ]
               },
+              "announce": {
+                "type": "string",
+                "enum": [
+                  "polite",
+                  "assertive"
+                ]
+              },
               "align": {
                 "type": "string",
                 "enum": [

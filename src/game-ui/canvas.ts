@@ -98,8 +98,12 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
     if (!ctx) return
     const panels = commands.filter((i) => i.node.kind === 'panel')
     for (const [id, control] of controls) {
-      const kind = ui.item(id)?.node.kind
-      if (kind !== 'button' && kind !== 'progress') {
+      const node = ui.item(id)?.node
+      if (
+        node?.kind !== 'button' &&
+        node?.kind !== 'progress' &&
+        !(node?.kind === 'text' && node.announce)
+      ) {
         control.remove()
         controls.delete(id)
       }
@@ -131,6 +135,22 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
     draw(ctx, commands)
     for (const item of commands) {
       const { node, rect } = item
+      if (node.kind === 'text' && node.announce && node.id) {
+        let live = controls.get(node.id)
+        if (!live || live.dataset.kind !== 'text') {
+          live?.remove()
+          live = document.createElement('span')
+          live.dataset.kind = node.kind
+          live.dataset.widget = node.id
+          live.setAttribute('role', 'status')
+          live.setAttribute('aria-atomic', 'true')
+          controls.set(node.id, live)
+          mirror.appendChild(live)
+        }
+        live.setAttribute('aria-live', node.announce)
+        if (live.textContent !== item.text) live.textContent = item.text ?? ''
+        continue
+      }
       if (node.kind !== 'button' && node.kind !== 'progress') continue
       let el = controls.get(node.id)
       if (!el || el.dataset.kind !== node.kind) {

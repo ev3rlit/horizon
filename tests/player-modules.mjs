@@ -14,8 +14,9 @@ export async function checkPlayerModules(page, withHud) {
     const loaded = (name) => list.some((file) => file.startsWith(name + '-'))
     assert.ok(loaded('player'), list.join(', '))
     assert.equal(loaded('studio'), false)
-    assert.equal(loaded('game-hud'), withHud, list.join(', '))
-    assert.equal(loaded('jsx-runtime'), withHud, list.join(', '))
+    assert.equal(loaded('game-hud'), withHud === true, list.join(', '))
+    assert.equal(loaded('impact'), withHud === 'impact', list.join(', '))
+    assert.equal(loaded('jsx-runtime'), !!withHud, list.join(', '))
     return list
   } finally {
     await debug.detach()
