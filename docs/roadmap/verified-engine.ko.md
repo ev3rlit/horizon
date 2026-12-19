@@ -1,5 +1,23 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 추가로 확인한 범위
+
+`32d3d43` 이후 `a9db9f7`까지의 검증이다. 아래 범위는 그 시점의 원래 조사표에 추가한다. 각 행은 개별 사용 사례를 가리킨다.
+
+| 목표 | 실행 근거 | 검증 경계 |
+| --- | --- | --- |
+| 0–1 · 오류와 재생 | [입력 기록](../../tests/composition-recording.test.ts)을 떼어 보관하고 분기와 되감기를 대조했다. [오류 관찰](../algebra.ko.md)에서 규칙의 확정 여부와 예약된 작업의 소비 여부를 분리했다. | 실패한 외부 장치의 작업을 시뮬레이션이 되돌리지는 않는다. |
+| 1 · 타입별 이벤트 버퍼 | [수치 필드](../../tests/composition-fields.test.ts), [묶음](../../tests/composition-buffer.test.ts), [직접 전송 대조](../../tests/event-buffer-mix.mjs)에서 64개 시드, 24,164개 입력과 2,048개 중간 시점이 일치했다. | 유한한 수치와 이름이 있는 수치 필드가 대상이다. 큐의 대기 항목은 게임 저장과 별도다. |
+| 1 · 작업 분할과 수명 | [독립 실행](../trials.ko.md)을 Node와 Chrome 작업자에 분배했다. 중단·시간 초과·응답 유실 후 종료를 관찰했다. [구독 해제](../../tests/subscription-lifetime.mjs)와 [버퍼 해제](../../tests/event-buffer-lifetime.mjs)를 검사했다. | 한 게임 안의 시스템은 정해진 순서로 실행한다. 하드웨어에 따른 속도 향상은 별도 측정 대상이다. |
+| 3 · 명령과 물리 | [주문](../../tests/composition-network-orders.test.ts)의 단가가 로컬·AI·접촉·구역에서 유지됐다. [첫 접촉](../../tests/composition-streaming-contacts.test.ts)은 구역 경계와 이동하는 신호를 고려한다. | 구체와 선분을 이용한 질의다. 일반 강체 해석은 포함하지 않는다. |
+| 4 · 지속되는 서버 방 | [HTTP 응답 유실과 SQLite 재시작](../../tests/network-order-http.test.ts), [WebSocket·WebRTC 및 IndexedDB 재개](../../tests/network-browser.mjs) 후 잔액과 단일 배송을 확인했다. | 로컬 호스트와 로컬 피어를 사용했다. 보관 기한을 지난 명령의 영수증과 외부 결제 서비스까지의 중복 방지는 범위 밖이다. |
+| 4 · 구역 스트리밍 | [구역 이동](../../tests/composition-streaming-route.test.ts)과 [Chrome의 중단·재시도·저장소 재개](../../tests/streaming-browser.mjs)를 확인했다. | 독립적인 게임 구역이 대상이다. 경계를 넘어 엔티티를 이관하는 검사는 남았다. |
+| 5 · 원문과 편집 | [이벤트 필드와 명령](../../tests/composition-field-review.test.ts)을 자동 완성하고 같은 문서의 정의로 이동했다. [설치한 표준 입출력 서버](../../tests/language-protocol.mjs)에서 수정과 닫기를 보냈다. | 여러 파일을 함께 바꾸는 이름 변경과 함수가 생성한 내부 규칙 탐색은 미검증이다. |
+
+재실행은 `npm run test:buffer`, `test:trials`, `test:trials:browser`, `test:streaming`, `test:streaming:browser`, `test:network`, `test:network:browser`, `test:language`를 사용한다. `a9db9f7`의 작업 트리에서 `npm run check`, 합성 377건, 언어 33건, 전체 783건, 11월드와 설치 소비자를 확인했다. 각각의 실행 조건과 로그는 [작업 기록](../implementation/engine-progress.ko.md)에 있다.
+
+## 2026-12-20 KST · 초기 검증
+
 2026-12-20 KST · `32d3d43`까지의 엔진과 당시 작업 트리에서 확인한 내용이다. 12월 19일 `phases.ko.md`의 42개 목표 중 새 근거가 생긴 항목을 아래에 적었다. 원래 조사표와 집계는 유지한다. 각 단계는 서로 다른 규모의 작업을 포함한다. 596개 후보의 구현률은 계산하지 않는다.
 
 ## 어떤 동작을 확인했나
