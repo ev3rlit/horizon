@@ -176,6 +176,16 @@ everlight --request validate.command.json --read-only | everlight compile game -
 
 `--pass-through`는 명령을 저장할 때 넣는다. 실행 시에는 저장된 옵션을 사용한다. 성공한 경우 원래 명령과 동일하게 선언만 전달하고 실패 시 요청 ID를 포함한 오류를 반환한다. 스트림의 출력 형식은 실행할 때 선택한다.
 
+### YAML과 JSON으로 선언 다시 읽기
+
+```sh
+everlight compile game -f "$game" --format yaml --pass-through > scout.ir.yaml
+everlight validate game -f scout.ir.yaml --format json --pass-through |
+  everlight inspect entity Scout --stdin --input-format json --replay "$inputs" --at 5.5s --json
+```
+
+`--pass-through`와 `--emit-command`로 내보낸 YAML은 같은 객체를 여러 곳에서 사용해도 별칭이 생기지 않는다. 원문이 서로 다른 두 위치에서 같은 부분을 참조하면 각각의 값으로 기록한다. 유한한 수와 문자열 등 완결된 선언만 전달한다. 출력기 한도를 초과하면 `declaration.limit` 오류로 종료한다.
+
 ### 저장한 명령으로 파이프라인 만들기
 
 ```sh

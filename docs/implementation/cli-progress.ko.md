@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H30 · 두 형식으로 다시 읽을 수 있는 선언 출력
+
+- `packages/cli/src/{core,cli,documents,json,pipeline}.ts`, README와 명령 가이드, `tests/writer.test.ts`. 코어 `d64b6b7`의 `declarationWriter`로 문서 저장과 명령 전달, 단계 간 전달을 검사한다. YAML에서 공유한 수식을 매번 펼치고 JSON 전달 시 검증한 결과만 한 줄로 출력한다. 잘못된 값과 순환 참조, 크기 한도를 구조화된 오류로 보존한다.
+- 기존 출력에 YAML 별칭과 실행 가능한 직렬화 훅이 남는 사례 등 처음 3건 실패 후 모두 수정했다. 재사용 값·음수 0·문자열 첫 U+FEFF·CRLF·숫자처럼 보이는 키를 왕복했다. A의 타입 검사와 전체 205건, `npm --prefix packages/cli run test:browser` 설치본 가이드 31블록과 Chrome 159 Worker 17건 통과. `artifacts/cli/{phase-h30-before.log,phase-h30-focus.log,phase-h30.log,consumer.json}`.
+- 출력기의 4 MiB는 들여쓰기와 공유된 값의 확장을 포함한다. 다음은 6단계 제작 과제의 로컬 대조다. 공개 API 코드와 명령 합성이 같은 행동 IR을 내고 기지 복귀·우회·착륙 결과가 같아야 한다. 준비된 입력에서 실행까지의 시간과 모델 자체의 생성·과금 지표를 구별한다.
+
 ## 2026-12-20 KST · H29 · 피어별 행동과 재접속 후 원래 응답 조회
 
 - `packages/cli/src/{core,network,replication}.ts`, README·명령 가이드, `examples/counter.*.yaml`, `tests/{network-actions.test.ts,browser-sdk.mjs}`. 코어 `5afe283`의 도메인 합성·허가와 `e496406`의 `remote.confirm`을 사용한다. `compose network --grants`로 허가 목록을 추가한다. `replay network`에서 `act`, `lostReplies`, `onUnavailable: confirm`과 명시적 `confirm` 단계를 재현한다. 상점 사본은 코어 테스트의 같은 선언을 `declarationWriter`로 출력했다.

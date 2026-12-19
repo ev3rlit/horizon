@@ -1,7 +1,8 @@
 import { readDocument, inputPath } from './input.js'
 import { preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
-import { serializeJSON } from './json.js'
+import { declarationJSON, serializeJSON } from './json.js'
+import { declarationWriter } from './core.js'
 import { stringify } from 'yaml'
 import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
 import { parseCommand, requestIdOf } from './wire.js'
@@ -11,6 +12,7 @@ import {
   failure,
   identifier,
   reject,
+  unwrap,
   type Environment,
   type Registry,
   type Response,
@@ -214,15 +216,22 @@ export async function runCli(
           }) + '\n',
     }
   }
-  const pass =
-    response.ok && (invocation?.emitCommand || invocation?.command.arguments.passThrough === true)
-  const data = pass && response.ok ? response.value : response
-  const out =
-    isJson || (pass && format !== 'yaml')
-      ? serializeJSON(data)
-      : format === 'yaml'
-        ? stringify(data).trimEnd()
-        : textOutput(response, invocation)
+  if (response.ok && (invocation?.emitCommand || invocation?.command.arguments.passThrough === true)) {
+    try {
+      const stdout =
+        format === 'yaml'
+          ? unwrap(declarationWriter('yaml')(response.value))
+          : declarationJSON(response.value) + '\n'
+      return { code: 0, stdout, stderr: '' }
+    } catch (error) {
+      response = failure(error, response.requestId)
+    }
+  }
+  const out = isJson
+    ? serializeJSON(response)
+    : format === 'yaml'
+      ? stringify(response, { aliasDuplicateObjects: false }).trimEnd()
+      : textOutput(response, invocation)
   const errorText = !response.ok && !isJson && format !== 'yaml'
   return {
     code: response.ok ? 0 : 1,

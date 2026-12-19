@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { asIssue } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { checkOperands, inputPath, readOperand, readSource, source, type Diagnose } from './input.js'
-import { serializeJSON } from './json.js'
+import { declarationJSON, serializeJSON } from './json.js'
 import { remapSource } from './locations.js'
 import {
   bindEnvironment,
@@ -140,11 +140,23 @@ async function runPipeline(call: Call, input: Input, fromStdin: boolean, forward
         )
       if (expects && !consumed)
         reject('pipeline.unused', ['steps', index], '단계가 선언한 입력을 읽지 않았습니다.')
-      wire = serializeJSON(response.value)
+      const intermediate = index + 1 < pipeline.steps.length
+      try {
+        wire = intermediate || forward ? declarationJSON(response.value) : serializeJSON(response.value)
+      } catch (error) {
+        const problem = asIssue(error)
+        if (intermediate && problem.code === 'declaration.limit')
+          reject(
+            'input.limit',
+            ['steps', index],
+            '단계 간 전달할 선언의 크기 또는 깊이 한도를 초과했습니다.',
+            {},
+            problem,
+          )
+        throw error
+      }
       if (typeof wire !== 'string')
         reject('pipeline.output', ['steps', index], '단계 결과는 JSON이어야 합니다.')
-      if (index + 1 < pipeline.steps.length && new TextEncoder().encode(wire).length > 4 * 1024 * 1024)
-        reject('input.limit', ['steps', index], '단계 간 전달 크기는 4 MiB 이하입니다.')
       completed.push(command.requestId)
     } catch (error) {
       if (error instanceof ObservedFailure) throw error
