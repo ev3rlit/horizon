@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H12 · 프로젝트 저장 슬롯과 조건부 쓰기
+
+- `packages/cli/src/{slots,index}.ts`, `tests/{slots.test.ts,consumer.mjs}`, README와 명령 가이드. `get slots`, `save slot`, `inspect slot`, `export slot`은 게임 ID와 슬롯으로 격리한 `SaveStore`를 사용한다. 원본 세션 해시, 슬롯의 정수 번호와 실제 읽은 파일 해시를 구분한다. 쓰기는 한 문서씩, 생성은 부재할 때만 가능하다. 미리보기·버전 이행·조회는 파일을 변경하지 않는다.
+- 신규 검사 4건의 최초 실패와 성공을 기록했다. 생성·갱신에서 각각 두 프로세스 중 하나만 성공했다. 숫자가 그대로인 채 바이트가 바뀌어도 기존 파일을 보존한다. 버전 역행, 끊긴 이행, 다른 게임·다른 슬롯, 잘린 JSON, 손상된 UTF-8을 거부한다. 설치 검사와 가이드 17블록이 통과했다. 전체 검사 중 한 프로세스가 편집 중인 코어의 `simulation.js`에서 `compileGame`을 가져오지 못했다. 실제 export를 확인하고 코드 변경 없이 `node --import tsx --test packages/cli/tests/network.test.ts` 4건, A의 타입 검사 및 전체 128건을 재실행해 통과했다. `artifacts/cli/{phase-h12-before.log,phase-h12-focus.log,phase-h12.log,phase-h12-network.log,phase-h12-repeat.log,consumer.json}`.
+- 정책이 특정 게임 선언의 지문을 보장하지 않아 호스트가 두 입력의 대응을 정한다. 다음은 로컬 네트워크 서버의 체크포인트 복원이다. 새 서버 ID로 재개하고 지연 효과는 한 번만 나타나며 공개한 필드만 복제되어야 한다.
+
 ## 2026-12-20 KST · H11 · 저장 정책과 이동 가능한 저장 파일
 
 - `packages/cli/src/{saves,core,checkpoints,declarations,index,node,protocol,sessions}.ts`, 빌드·저장 예제·사용 안내·가이드·`tests/{saves.test.ts,ui.test.ts,consumer.mjs}`. 공개 `compilePersistence`와 `memoryStore`로 저장 정책을 검증하고 세션에서 `create save`로 파일을 만든다. `validate save`, `inspect save`, `import session`은 코어의 `readSave`와 복원 API를 쓴다. 호스트가 명시한 이행 함수만 정책에 연결한다. 신뢰할 수 있는 파일만 재개한다.

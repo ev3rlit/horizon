@@ -1,3 +1,4 @@
+import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
 import { observations } from './observations.js'
@@ -38,6 +39,7 @@ export function createRegistry(...extensions: Resource[]) {
     ui,
     ...sessionResources,
     ...saveResources,
+    slots,
     ...extensions,
   )
 }

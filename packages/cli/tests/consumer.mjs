@@ -324,6 +324,12 @@ try {
     'summit',
     '--pass-through',
   ])
+  const targetSlot = ['slot', 'night', '-f', savePolicy]
+  const saveNight = ['save', ...targetSlot, '--session', 'summit']
+  assert.equal(cli([...saveNight, '--dry-run']).value.applied, false)
+  assert.equal(cli(saveNight).value.source.revision, first.revision)
+  assert.equal(cli(saveNight, 1).error.code, 'save.conflict')
+  assert.deepEqual(cli(['export', ...targetSlot, '--pass-through']), portable)
   assert.equal(portable.kind, 'everlight.save')
   assert.equal(portable.revision, 1)
   const resumed = cli(['inspect', 'save', '--stdin', '--at', '5.5s'], 0, JSON.stringify(portable)).value

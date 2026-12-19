@@ -165,6 +165,25 @@ everlight inspect entity Scout --session morning
 
 `validate persistence`는 호스트에 등록한 변환만 허용한다. 기본 CLI는 외부 변환 코드를 로드하지 않는다. `validate save`는 체크포인트 내부 참조를 복원해 확인한다. 특정 게임의 최신 버전으로 바꾸는 단계는 포함하지 않는다.
 
+### 저장 슬롯 갱신하기
+
+```sh
+everlight save slot ridge -f "$policy" --session summit --dry-run --read-only
+everlight save slot ridge -f "$policy" --session summit --json > saved.json
+everlight get slots -f "$policy"
+everlight inspect slot ridge -f "$policy" --at 5.5s --trace
+number=$(node -p "require('./saved.json').value.revision")
+origin=$(node -p "require('./saved.json').value.source.revision")
+everlight save slot ridge -f "$policy" --session summit --expected-revision "$number" --session-revision "$origin"
+everlight export slot ridge -f "$policy" --pass-through | everlight import session outpost --stdin
+```
+
+`save slot`은 프로젝트에 `.everlight.save.<게임 ID>.<슬롯>.json`을 쓴다. 정책 ID는 사용자가 선택한다. 정책에 게임 선언의 지문이 없으므로 호스트가 게임과 정책의 대응을 확인한다. 파일 시스템이 대소문자를 구별하지 않으면 대소문자만 다른 ID는 함께 저장할 수 없다.
+
+- 첫 저장은 `--expected-revision`을 생략하거나 0을 준다. 다음에는 **대상 슬롯의 정수 저장 번호**가 필요하다. 충돌 시 새 버전을 검토한 뒤 다시 요청한다. 자동 재시도는 없다.
+- `--session-revision`은 캡처할 원본 세션의 버전이다. 지정하지 않으면 읽어 온 세션을 사용한다. 저장된 사본의 출처는 응답의 `source`에서 확인한다. 두 파일을 함께 잠그지 않는다.
+- `get slots`는 이름만 열거한다. `inspect slot`과 `export slot`은 정책에 등록된 변환을 메모리에서만 적용한다. 높은 게임 버전이나 변환이 누락된 이전 버전은 거부한다. 변환 결과를 보관하려면 새 세션으로 가져온 뒤 슬롯의 기존 번호를 지정해 저장한다.
+
 ## 합성, 빌드와 목표 검사
 
 ```sh
