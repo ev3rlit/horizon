@@ -16,7 +16,10 @@ const step = ['step', 'session', 'summit', '--at', '5.5s']
 const scout = ['inspect', 'entity', 'Scout', '--session', 'summit']
 test('session reconnect, preview, step, input and rollback restore real checkpoints in other processes', async (t) => {
   const { dir, call, create, flags, session, content } = await project(t)
+  const projected = call([...create, '--read-only', '--dry-run']).value
+  assert.deepEqual(call(['get', 'sessions']).value.sessions, [])
   const first = call(create).value
+  assert.deepEqual(first, { ...projected, applied: true })
   assert.equal(first.state.time, 5)
   assert.equal(first.state.values['Scout.insulation'], 20)
   assert.equal(first.generation, 1)

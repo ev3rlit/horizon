@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G6 · 스냅샷 검증과 독립 세션 가져오기
+
+- `packages/cli/src/{declarations,sessions,journal}.ts`, `tests/{checkpoint.test.ts,session.test.ts,consumer.mjs}`. `export snapshot --session summit --pass-through | validate snapshot --stdin --pass-through | import session rescue --stdin`의 각 단계는 별도 CLI 호출이다. 복원은 코어 `restoreGame`으로 검사한다. 가져오기는 게임 스냅샷만 받아 새 세션과 새 관측 이력을 만든다. 원래 세션에 포함된 도메인 부가 선언·달력·이력은 엔진 스냅샷의 일부가 아니다. 생성과 가져오기에 `--dry-run`을 추가했다.
+- `node --import tsx --test packages/cli/tests/checkpoint.test.ts`에서 코어 `c0b4424`·`170a350`의 지연된 실패·완료·대기, 중간 복원과 복구, 잘못된 소유자의 가져오기·롤백 거부를 확인했다. 복원하지 않은 코어 실행과 매번 다른 프로세스에서 2.1초·2.25초·4초에 다시 연 스냅샷과 출력이 같았다. 초기 실패 2건 후 A 전용 검사 90건과 독립 소비 검사 통과. `b30966c`의 입력별 확정 여부까지 추가해 단독 4건 통과. `error.context.committed`가 참인 실패도 보존된 세션의 `observed.applied`는 거짓이며 이벤트와 파일은 바뀌지 않았다. `artifacts/cli/phase-g6{,-red,-receipts}.log`.
+- 다음은 G7의 미리보기 저장 조건이다. 현재 신규 경로의 중복·프로젝트 이탈은 실제 저장 때만 검사한다. 같은 조건에서 계획과 실행 모두 거부하고 잠금이나 임시 파일도 만들지 않아야 한다.
+
 ## 2026-12-20 KST · G5 · 명령 선언 내보내기·검증·실행
 
 - `packages/cli/src/{requests,argv,options,cli,service,index}.ts`, `tests/{requests.test.ts,consumer.mjs}`. `--emit-command`로 정규 명령을 내보낸다. `validate command -f <문서>`는 요청 스키마, 등록된 연산·인자·ID와 호스트 권한을 확인한다. 대상 파일 읽기, 버전 대조와 업무 규칙 검사는 연산 실행 또는 미리보기에서 진행한다. `--request <문서|->`는 프로젝트와 권한을 외부 호스트에 고정하고 SDK와 같은 서비스를 한 번만 호출한다. 명령과 그 입력에 표준 입력을 중복 지정할 수 없다.

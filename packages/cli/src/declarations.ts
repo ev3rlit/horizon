@@ -287,6 +287,21 @@ const snapshot: Resource = {
   operations: [
     operation({
       ...runFile,
+      verb: 'validate',
+      summary: 'Verify the engine can restore the game, owners and suspended work',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([snapshotSchema, z.strictObject({ valid: z.literal(true), state })]),
+      async run({ env }, args) {
+        const run = restoreGame(await readDocument(env, args))
+        try {
+          return args.passThrough ? run.snapshot() : { valid: true, state: run.inspect() }
+        } finally {
+          run.dispose()
+        }
+      },
+    }),
+    operation({
+      ...runFile,
       verb: 'export',
       session: 'required',
       summary: 'Export an engine checkpoint from a saved session',

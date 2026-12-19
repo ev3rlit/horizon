@@ -199,6 +199,11 @@ try {
     5.5,
   )
   const first = cli(['create', 'session', 'summit', ...params.slice(0, -1), '5s']).value
+  const snapshot = JSON.stringify(cli(['export', 'snapshot', '--session', 'summit']).value)
+  assert.deepEqual(cli(['validate', 'snapshot', '--stdin'], 0, snapshot).value.state, first.state)
+  const imported = cli(['import', 'session', 'branch', '--stdin'], 0, snapshot).value
+  assert.deepEqual(imported.state, first.state)
+  assert.equal(imported.latest, 1)
   const stepped = cli([
     'step',
     'session',

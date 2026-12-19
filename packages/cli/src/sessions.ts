@@ -180,14 +180,41 @@ const session: Resource = {
       run: ({ command, env }) => inspectSession(env, command.resource.id!, status),
     }),
     operation({
+      ...control,
+      revision: false,
+      verb: 'import',
+      id: 'required',
+      summary: 'Start a new game session from an engine snapshot with a fresh event history',
+      args: z.strictObject({ ...source, dryRun }),
+      result: publication,
+      async run({ env, command }, args) {
+        const log = journal(1)
+        const run = restoreGame(await readDocument(env, args), log.observers)
+        try {
+          return await publish(env, {
+            id: command.resource.id!,
+            run,
+            log,
+            generation: 1,
+            action: 'imported',
+            baseRevision: null,
+            dryRun: args.dryRun,
+          })
+        } finally {
+          run.dispose()
+        }
+      },
+    }),
+    operation({
+      ...control,
+      revision: false,
       verb: 'create',
       id: 'required',
-      effect: 'control',
-      permissions: control.permissions,
       summary: 'Create a checkpoint from a game, scenario or domain at zero or --at',
       args: z
         .strictObject({
           ...play,
+          dryRun,
           at: text.describe('Initial elapsed or calendar time, default 0s').optional(),
         })
         .omit({ trace: true }),
@@ -209,6 +236,7 @@ const session: Resource = {
             domain: domain && domainSchema.omit({ game: true }).strip().parse(domain.ir),
             action: 'created',
             baseRevision: null,
+            dryRun: args.dryRun,
           })
         } finally {
           run.dispose()

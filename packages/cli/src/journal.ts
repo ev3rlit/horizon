@@ -13,7 +13,7 @@ export const sessionRef = z.strictObject({
 })
 type Entry = z.output<typeof entry>
 export type History = { latest: number; history: Entry[] }
-export type Action = 'created' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted'
+export type Action = 'created' | 'imported' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted'
 
 /** Observers only stage data here. Publication of history and checkpoint is one CAS.
  * Sequence numbers are independent of game time (which can go backwards). */
