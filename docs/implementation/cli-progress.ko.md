@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H17 · 엔티티별 관측과 확정된 구조 편집 기록
+
+- `packages/cli/src/{core,entities,journal,sessions,watch}.ts`, 명령 가이드와 `tests/{entity-watch.test.ts,consumer.mjs}`. `watch entities` 또는 `watch entity Scout`는 기존 `watch events`의 순번·필터·취소·대기·전송 처리를 공유한다. 값과 효과의 대상, 출력·행동 주체, 편집 소유자로 필터링한다. 원문은 저장하지 않고 공개 `StructuralChange`가 수락된 순서와 ID만 이력에 남긴다. 오류 경로 `changes[0].entity`는 별도 입력의 첫 항목을 가리킨다.
+- 신규 검사 3건 실패 후 SDK·실행 파일·NDJSON에서 같은 순번을 확인했다. 생성 전부터 기다리던 구독이 다른 프로세스의 생성 한 건만 받고 닫혔다. 삭제한 ID의 과거 이력, 다른 ID와의 구분, 미리보기·충돌·거부 시 이력과 파일 보존을 확인했다. A의 타입 검사와 전체 144건, `npm --prefix packages/cli run test:consumer` 가이드 21블록 포함 통과했다. `artifacts/cli/{phase-h17-before.log,phase-h17-focus.log,phase-h17.log,consumer.json}`.
+- 구독은 보존된 이력만 제공하며 이전 형식의 세션에 구조 변경을 소급 생성하지 않는다. 다음은 코어 `16adead`의 공개 언어 API로 편집 중 선언의 후보와 진단을 제공하는 작업이다. 원문을 변경하지 않고 UTF-16 위치를 보존하며 불완전한 입력은 적용되지 않아야 한다.
+
 ## 2026-12-20 KST · H16 · 변경 시 자동 저장 정책 시뮬레이션
 
 - `packages/cli/src/{autosave,saves}.ts`, `examples/expedition.autosave.yaml`, 명령 가이드와 `tests/{autosave.test.ts,consumer.mjs}`. `simulate persistence dusk --session summit`은 검증된 세션 사본에 공개 `watch`를 연결한다. 시각별로 `flush`하고 마지막에 `close`한 뒤 실행기를 폐기한다. 정책 안의 참조 오류는 그 문서의 범위를 가리킨다. 관측 시각은 하나 또는 256개 이하의 목록으로 지정한다.

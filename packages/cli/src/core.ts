@@ -71,6 +71,7 @@ export {
   type Expression,
   type Observation,
   changeSchema,
+  type StructuralChange,
   compareReplays,
   compileGame,
   game,

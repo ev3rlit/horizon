@@ -165,6 +165,23 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 엔티티 변경 구독하기
+
+```sh
+everlight watch entity Scout --session summit --filter 'output.*' --format ndjson
+everlight inspect session rescue --json > before-party.json
+base=$(node -p "require('./before-party.json').value.revision")
+cursor=$(node -p "require('./before-party.json').value.latest")
+everlight apply changes --session rescue -f examples/party.changes.yaml --expected-revision "$base"
+everlight watch entities --session rescue --after "$cursor" --filter 'entity.*'
+everlight watch entity Guide --session rescue --after "$cursor" --format ndjson
+```
+
+`watch entity`는 동일한 세션 이력에서 값과 효과의 대상, 출력과 행동의 주체, 구조 편집의 소유자를 기준으로 고른다. 이름은 정확히 일치해야 한다. `Guide`가 나중에 등장하거나 이미 사라진 경우에도 같은 이름의 이력을 받을 수 있다. 이름을 생략하면 모든 엔티티를 본다.
+
+- `entity.spawn`, `entity.despawn`, `entity.attach`, `entity.detach`, `entity.connect`, `entity.disconnect`는 확정된 변경 묶음의 연산이다. 공통 `generation`과 0부터 시작하는 `data.index`로 묶음과 순서를 식별한다. 연결은 관계를 소유한 엔티티에 기록한다. 각 연산의 중간 상태를 별도로 확정하지 않는다.
+- `--after`, `--limit`, `--follow`와 취소는 `watch events`와 같다. 일치하지 않은 행도 읽은 커서에 반영하므로 순번에 빈 구간이 생길 수 있다. 이력에 보존된 변경만 전달한다. 롤백 알림과 오류를 포함한 전체 경과는 `watch events`에서 확인한다.
+
 ### 다른 프로젝트로 옮길 저장 파일 만들기
 
 ```sh

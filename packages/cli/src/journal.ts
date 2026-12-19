@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { BehaviorDecision, DomainPlan, SimulationOptions } from './core.js'
+import type { BehaviorDecision, DomainPlan, SimulationOptions, StructuralChange } from './core.js'
 import { name, streamedEvent } from './protocol.js'
 
 export const capacity = 512
@@ -11,7 +11,7 @@ export const sessionRef = z.strictObject({
   generation: z.int().positive(),
   latest: position,
 })
-type Entry = z.output<typeof entry>
+export type Entry = z.output<typeof entry>
 export type History = { latest: number; history: Entry[] }
 export type Action =
   'created' | 'imported' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted' | 'decided'
@@ -43,6 +43,30 @@ export function journal(generation: number, previous?: History, domain?: DomainP
   }
   return {
     observers,
+    /** Record the accepted operation order, without copying component definitions
+     * or representing intermediate states as independently visible snapshots. */
+    edited(batch: readonly StructuralChange[], time: number) {
+      for (const [index, change] of batch.entries()) {
+        const entity = change.kind === 'spawn' ? change.entity.id : change.id
+        const data: Entry['data'] = { entity, time, index, count: batch.length }
+        switch (change.kind) {
+          case 'attach':
+            data.component = change.component.id
+            break
+          case 'detach':
+            data.component = change.component
+            break
+          case 'connect':
+            data.relation = change.relation.id
+            data.to = change.relation.to
+            break
+          case 'disconnect':
+            data.relation = change.relation
+            break
+        }
+        append('entity.' + change.kind, data)
+      }
+    },
     selected(decision: BehaviorDecision) {
       append('behavior.selected', {
         entity: decision.entity,

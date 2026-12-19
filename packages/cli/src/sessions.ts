@@ -30,7 +30,8 @@ import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
 import { receipt } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
-import { located, readDocument, readSource, source } from './input.js'
+import { located, readSource, source } from './input.js'
+import { overlaidSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
 import { journal, sessionRef, type Action } from './journal.js'
@@ -84,6 +85,7 @@ type Candidate = {
   baseRevision: string | null
   dryRun?: boolean
   edit?: z.output<typeof editReport>
+  changes?: z.output<typeof changeSchema>
   receipt?: Receipt
   decision?: BehaviorDecision
   domain?: Session['domain']
@@ -94,6 +96,7 @@ async function publish(env: Environment, candidate: Candidate) {
   const { id, run, generation, clock, action, baseRevision, dryRun, log, edit } = candidate
   checkCancelled(env.signal)
   if (candidate.decision) log.selected(candidate.decision)
+  if (candidate.changes) log.edited(candidate.changes, run.time)
   const doc = validateHistory(
     sessionDocument.parse({
       kind: 'everlight.cli-session',
@@ -127,7 +130,7 @@ type Transform = (
   run: Simulation,
   doc: Session,
   domain?: DomainPlan,
-) => Pick<Candidate, 'edit' | 'receipt' | 'decision'> | void
+) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision'> | void
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -334,8 +337,11 @@ const changes: Resource = {
       result: publication,
       run: (call, args) =>
         transition(call, 'edited', verb === 'plan' || args.dryRun === true, async () => {
-          const batch = changeSchema.parse(await readDocument(call.env, args))
-          return (run) => ({ edit: accepted(run, run.edit(batch)) })
+          const input = await readSource(call.env, args)
+          const batch = input.interpret(changeSchema.parse)
+          const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
+          return (run) =>
+            located(diagnose, () => ({ edit: accepted(run, run.edit(batch)), changes: batch }))
         }),
     }),
   ),

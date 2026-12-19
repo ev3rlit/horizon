@@ -457,6 +457,14 @@ try {
     ...preview,
     applied: true,
   })
+  const tracked = cli(['watch', 'entities', ...session, '--filter', 'entity.*']).value
+  assert.deepEqual(
+    tracked.events.map(({ event }) => event),
+    ['entity.spawn', 'entity.connect'],
+  )
+  const guideEvent = cli(['watch', 'entity', 'Guide', ...session, '--filter', 'entity.*']).value
+  assert.deepEqual(guideEvent.events, [tracked.events[0]])
+  assert.equal(guideEvent.cursor, tracked.cursor)
   await copyFile(
     join(dir, 'node_modules/everlight-engine/worlds/01-boreal.json'),
     join(dir, 'boreal.json'),
