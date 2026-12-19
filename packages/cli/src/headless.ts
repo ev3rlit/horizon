@@ -101,6 +101,7 @@ const frameReport = z.strictObject({
   recording: replaySchema,
   outputs: eventFields.outputs,
   omitted: eventFields.omitted,
+  diagnosticLocations: eventFields.diagnosticLocations,
 })
 export function worldTime(world: World, at?: string) {
   const duration = world.camera.at(-1)!.at
@@ -123,7 +124,7 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
     args: z.strictObject({ ...source, at: play.at, relief }),
     result: frameReport,
     async run({ env }, args) {
-      const { world } = resolve(await readSource(env, args))
+      const { world, diagnose } = resolve(await readSource(env, args))
       const at = worldTime(world, args.at)
       const events = observe()
       let stats: z.output<typeof geometry> | undefined, drawn: Frame | undefined
@@ -163,6 +164,7 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
         const { t, pose, sun, environment, render } = presented.frame
         const { outputs, omitted } = events.report()
         const simulation = detach && runtime.inspectSimulation()
+        const entries = simulation?.diagnostics?.entries
         return {
           name: world.name,
           seed: world.seed,
@@ -170,6 +172,7 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
           geometry: stats,
           frame: { t, pose, sun, environment, render },
           ...(simulation && { simulation }),
+          ...(entries?.length && { diagnosticLocations: entries.map(({ error }) => diagnose(error)) }),
           recording: runtime.recording(),
           outputs,
           omitted,

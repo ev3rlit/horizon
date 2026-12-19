@@ -418,8 +418,13 @@ const world: Resource = {
           const { t, pose, environment, render } = located(diagnose, () =>
             evaluate(world, at, undefined, playback),
           )
+          const simulation = playback && located(diagnose, () => playback.inspect(t))
+          const history = simulation?.diagnostics
           const events = observe(args.trace, undefined, diagnose)
-          if (args.trace && score) {
+          // A display timeline may continue past a consumed failure. Simulation
+          // remains strict. If the timeline dropped old entries, obtain the
+          // first error from the same private run used to collect traces.
+          if ((args.trace || history?.omitted) && score) {
             const sim = located(diagnose, () =>
               compileGame(score.game).prepare({
                 seed,
@@ -434,6 +439,8 @@ const world: Resource = {
               sim.dispose()
             }
           }
+          const unhandled = history?.entries.find((entry) => entry.handling === 'unhandled')
+          if (unhandled) throw new LocatedFailure(unhandled.error, diagnose(unhandled.error))
           return {
             kind: 'world',
             name,
@@ -441,9 +448,7 @@ const world: Resource = {
             geometry: { inputs: geometryGraph, order: geometryOrder },
             frame: { t, pose, environment, render },
             ...(clock && { time: clock.timeAt(seconds(t)).toJSON() }),
-            ...(playback && {
-              simulation: { enabled: score?.enabled !== false, ...playback.inspect(t) },
-            }),
+            ...(simulation && { simulation: { enabled: score?.enabled !== false, ...simulation } }),
             ...(args.trace && events.report()),
           }
         } finally {

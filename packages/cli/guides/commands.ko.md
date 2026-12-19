@@ -736,6 +736,27 @@ node -e "const a=require('node:assert/strict'), d=require('./duplicate-traveller
 
 조각을 저장한 뒤 프로젝트만 검사하면 위치는 `parts` 안을 가리킨다. 새 시나리오를 붙일 때는 예약된 입력이 시간순으로 정렬되거나 카탈로그 한 행에서 여러 입력이 생길 수 있다. 코어에서 원래 입력의 행 번호를 받지 못할 때는 `match: "ancestor"`와 함께 원본 `inputs` 목록을 표시한다.
 
+### 오류가 난 월드에서 후속 입력 확인하기
+
+`run world`와 `run project`는 실제 런타임이 표시한 상태를 반환한다. 엔진이 소비한 입력이나 예약을 거부한 뒤 같은 시각의 다음 작업을 처리할 수 있다. 다음은 매표소가 대체 경로를 찾지 못한 직후 판매 한 건이 반영되는 예다.
+
+```sh
+printf '%s' '[{"at":1,"event":"fallback","value":1},{"at":1,"event":"sell","value":1}]' > boarding.json
+everlight compose world -f examples/starter.world.json --with examples/ferry.game.yaml \
+  --replay boarding.json --pass-through > pier.world.json
+everlight run world -f pier.world.json --at 1s --json > pier.run.json
+if everlight simulate world -f pier.world.json --at 1s --json > pier.error.json; then exit 1; fi
+node -e "const a=require('node:assert/strict'), view=require('./pier.run.json').value
+  const errors=view.simulation.diagnostics.entries
+  a.deepEqual(errors.map(e=>[e.tick,e.handling,e.error.code]),
+    [[1000000,'handled','dock.closed'],[1000000,'unhandled','route.none']])
+  a.equal(view.simulation.values['Counter.stock'],4)
+  a.equal(view.diagnosticLocations[1][0].file,'pier.world.json')
+  a.equal(require('./pier.error.json').error.code,'route.none')"
+```
+
+`simulation.diagnostics`에는 최근 항목 `entries`, 전체 건수 `total`과 생략 건수 `omitted`가 있다. `diagnosticLocations`의 각 배열은 그 순서에 맞는 원문 위치다. `simulate world`는 검사용으로 첫 미처리 오류에서 실패하며 `--trace` 유무에 따라 성공 여부가 달라지지 않는다. 타임라인이 이전 오류를 생략했다면 별도의 비공개 시뮬레이션으로 최초 오류를 확인한다.
+
 `test world`는 독립 재생의 일치 여부와 오류를 검사한다. `--against`를 지정하면 목표를 통과한 intent의 재생과 비교한다. `test intent -f works/scout.intent.yaml`은 원본의 3초 열 71이 목표 65와 달라 실패한다. `solve intent`는 선언된 후보에서 해를 찾아 검증한다. `--emit change --pass-through`로 받은 변경을 `plan scenario -f <시나리오> --change <변경>`으로 확인한다. `apply scenario`도 기존 시나리오의 기준 버전이 필요하다.
 
 목표가 빗나간 지점은 원문과 관찰 결과를 함께 본다. 아래 예제는 `goals[0]`의 실제 텍스트와 3초에 기록된 열을 출력한다.

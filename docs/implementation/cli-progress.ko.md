@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H60a · 표시된 월드와 엄격한 실행 검사의 오류 처리
+
+- `packages/cli/src/{headless,world}.ts`, `tests/world-playback.test.ts`와 명령 가이드. 코어 `50466c3`이 이미 소비한 작업 다음으로 진행하면 `run world`·`run project`는 표시된 프레임, 최근 진단과 그 원문 범위를 보여 준다. `simulate world`는 `--trace` 유무와 관계없이 첫 미처리 오류를 반환한다. 최근 기록에서 일부가 밀려나면 추적과 같은 비공개 실행으로 확인한다.
+- H60의 1건과 추가한 3건 실패 뒤 `node --import tsx --test packages/cli/tests/world-playback.test.ts` 3건, A의 전용 타입 검사와 전체 320건 통과. 0초와 1초의 거부 직후 한 건씩 적용, 처리한 오류와 처리하지 못한 오류, 601건 중 첫 실패 보존, 프로젝트 원문과 월드 원문을 검사했다. `npm --prefix packages/cli run test:worlds` 11개와 `npm --prefix packages/cli run test:browser` 설치본 예제 62개·Chrome 응답 46개도 통과했다.
+- `artifacts/cli/phase-h60{-world-before,-world-focus,-current,-worlds}.log`, `phase-h60-world-browser.json`. 타임라인의 이력 한도는 코어가 관리한다. 다음은 `create game`·`compose game`·`override game`에서 입력 순서와 교체 위치의 보존, 실패한 게임 부품의 파일과 실제 선언 경로를 확인한다.
+
 ## 2026-12-20 KST · H60 · 빈 엔티티의 부품 조립과 이름 있는 멤버 교체
 
 - `packages/cli/src/{core,entities,entity-authoring,recipes}.ts`, `examples/{walker.parts,runner.replacements}.yaml`, `tests/{entity-authoring.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `7332141`의 `entityResult`와 `override`를 사용해 `validate entity`, `compose entity`의 배열 입력과 `override entity`를 추가했다. 템플릿 자체를 먼저 검증한다. 게임 연결 전에 외부 참조를 유지하고, 실패한 멤버의 실제 파일과 목록 위치를 반환한다. 세 스키마를 등록했다.
