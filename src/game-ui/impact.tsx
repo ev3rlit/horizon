@@ -5,13 +5,8 @@ import { impact, health, heat, shield } from '../plugins/impact'
 import { overlay } from './canvas'
 import { presentationHost } from './presentation'
 import { gameRoot, Panel, Text, UIBoundary } from './react'
-import { ImpactHud } from './impact-hud'
+import { ImpactHud, impactMessage } from './impact-hud'
 
-const titles = new Map([
-  ['target.shielded', '방어막이 막았습니다'],
-  ['target.depleted', '표적이 파괴되었습니다'],
-  ['emitter.fault', '발사기 고장 · 냉각 필요'],
-])
 const initial = '표적 준비 · 방어막 켜짐'
 
 export function attachUI(
@@ -39,8 +34,9 @@ export function attachUI(
     const outcome = id === 'restart' ? engine.restartSimulation() : link.act(id)
     warning = !outcome.ok
     if (!outcome.ok) {
-      message = titles.get(outcome.error.code) ?? outcome.error.code
-      if (!titles.has(outcome.error.code)) onError(outcome.error)
+      const title = impactMessage(outcome.error.code)
+      message = title ?? outcome.error.code
+      if (title === undefined) onError(outcome.error)
     } else if (id === 'restart') {
       resetDevices()
       message = initial

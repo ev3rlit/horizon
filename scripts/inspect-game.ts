@@ -29,7 +29,7 @@ import { polarWalk } from '../src/level/composition'
 import { featuresFor, gameFeatures } from '../works/library'
 import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
-import { domainSchema } from '../src/engine/domains'
+import { compileDomain, domainSchema } from '../src/engine/domains'
 import {
   intentSchema,
   editSchema,
@@ -38,6 +38,7 @@ import {
   editScenario,
 } from '../src/engine/intent'
 import { networkSchema, protocolSchema, compileNetwork } from '../src/engine/network'
+import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -62,6 +63,7 @@ async function inspect() {
       data: { type: 'string' },
       query: { type: 'string' },
       peer: { type: 'string' },
+      behavior: { type: 'string' },
       seed: { type: 'string' },
       replay: { type: 'string' },
       schema: { type: 'string' },
@@ -81,6 +83,7 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
+        'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
         'everlight-inspect <network> --peer=<id> [--at=<seconds>] [--replay=<file>] [--seed=<uint32>]',
         'everlight-inspect <scenario> [--data=<bundle>] [--at=<seconds|duration|RFC3339>] [--trace] [--ir]',
         'everlight-inspect <game|scenario|world> [--replay=<file>] [--at=<seconds>] --verify',
@@ -90,7 +93,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -118,6 +121,7 @@ async function inspect() {
         'edit',
         'network',
         'protocol',
+        'behavior',
         'ui',
       ])
       .parse(values.schema)
@@ -138,6 +142,7 @@ async function inspect() {
       edit: editSchema,
       network: networkSchema,
       protocol: protocolSchema,
+      behavior: behaviorSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -148,6 +153,9 @@ async function inspect() {
   const [path] = positionals
   const document =
     path === 'meridian' ? meridian('sand') : path === 'polar-relay' ? polarWalk : await read(path)
+  const isDomain =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'domain'
+  if (values.behavior !== undefined && !isDomain) throw Error('--behavior에는 도메인 선언이 필요합니다.')
   const isNetwork =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'network'
   if (values.peer !== undefined && !isNetwork) throw Error('--peer에는 네트워크 선언이 필요합니다.')
@@ -264,6 +272,33 @@ async function inspect() {
   }
   if ([values.verify, values.ir, values.snapshot].filter(Boolean).length > 1)
     throw Error('검증·스냅샷·IR 중 하나를 선택하세요.')
+  if (isDomain) {
+    if (!values.behavior || values.verify || values.snapshot)
+      throw Error('도메인의 행동 선택에는 --behavior를 지정하세요.')
+    const domain = compileDomain(document)
+    const plan = compileBehavior(await read(values.behavior), domain)
+    if (values.ir) return plan.ir
+    const seed = z.uint32().parse(Number(values.seed ?? 0))
+    const run = domain.game.prepare({ ...observers, inputs: events, seed })
+    try {
+      const advanced = run.tryAdvanceTo(at)
+      const outcome = advanced.ok ? plan.connect(run).step() : advanced
+      if (!outcome.ok) process.exitCode = 1
+      return {
+        ...outcome,
+        kind: 'behavior',
+        seed,
+        reads: plan.reads,
+        commands: plan.commands,
+        state: run.inspect(),
+        outputs,
+        omitted,
+        ...(values.trace && { changes, decisions, diagnostics, effects }),
+      }
+    } finally {
+      run.dispose()
+    }
+  }
   function verify(source: unknown, seed: number, inputs: typeof events) {
     const result = verifyReplay(source, { seed, inputs, through: at })
     if (!result.ok) process.exitCode = 1

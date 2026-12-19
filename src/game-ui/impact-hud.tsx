@@ -2,6 +2,12 @@ import { stateValue } from '../engine/ui'
 import { health, heat } from '../plugins/impact'
 import { Panel, Button, Text, Stack, Icon, Progress } from './react'
 
+const messages = new Map([
+  ['target.shielded', '방어막이 막았습니다'],
+  ['target.depleted', '표적이 파괴되었습니다'],
+  ['emitter.fault', '발사기 고장 · 냉각 필요'],
+])
+export const impactMessage = (code: string) => messages.get(code)
 const crosshair =
   'M12 2V6M12 18V22M2 12H6M18 12H22M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12ZM13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z'
 const reset = 'M4 10A8 8 0 1 1 5 17M4 4V10H10'

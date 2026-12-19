@@ -234,6 +234,10 @@
       "types": "./dist/core/network/index.d.ts",
       "import": "./dist/core/network/index.js"
     },
+    "./ai": {
+      "types": "./dist/core/ai/index.d.ts",
+      "import": "./dist/core/ai/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

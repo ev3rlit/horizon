@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Phase 2–3 · UI와 게임 AI가 같은 거부를 처리
+
+`0c6be3e` 이후 `src/engine/ai`가 `behavior`, `selector`, `consider`, `perform`, `onRejection`을 선언으로 컴파일한다. 도메인의 명령과 관찰식만 사용한다. 조건이 거짓이면 다음 후보를 검사하고, 확정된 작업이 없는 일치한 거부만 대체한다. 실패한 대체 행동은 원래 거부를 원인으로 남긴다. `docs/ai.ko.md`, `docs/behavior.schema.json` 및 `everlight-inspect <domain> --behavior=driver.yaml --trace` 참조.
+
+`tests/composition-behavior.test.ts`의 TS·JSON·YAML과 직접 조작 기록은 1·2·4·5초에 체력 75·50·25·0으로 같은 출력과 스냅샷을 남겼다. `tests/ui-impact.test.tsx`에서 동일한 `target.shielded` 오류에 실제 HUD의 안내 문자열을 표시하고 AI는 방어막을 내렸다. `src/game-ui/impact*.tsx`의 메시지 연결을 공유했다. Chrome의 `test:ui:impact`는 플레이어 입력 12건을 헤드리스 상태, 픽셀과 Web Audio에 대조했다. 자동 선택기는 메모리와 헤드리스에서 검증했다. `artifacts/engine/behavior-ui-browser/play.json` 참조.
+
+`behavior-hud.log`의 `npm run check`, `test:composition` 163건, `test:ui` 32건, `schema`, `worlds:check` 11개, `behavior-consumer.log`의 `test:consumer` 설치 가이드와 CLI 승강기 예제 통과. 기존 지형 스크립트와 다른 월드용 소비자 검사, 별도 CLI 패키지 변경은 제외했다. 다음은 같은 선택기로 드론과 경비병을 운용한다. 열려 있는 통로와 이동 비용을 읽고 바뀐 상태에서 다시 길을 찾는지 독립적인 최단 거리와 대조한다.
+
 ## 2026-12-20 KST · 관찰용 식과 게임 계산식의 공통 컴파일러
 
 `b30966c` 다음에 `composition/{calculation,plan,observation,schema,index,simulation}.ts`에서 산술식과 조건식의 컴파일러를 공유했다. `plan.formula`와 `plan.predicate`는 현재 실행이나 호스트의 `read`만 사용한다. 시간은 명시한 초 또는 같은 실행의 시계에서 온다. 상대 참조가 달라진 그래프는 `observation.stale`로 재연결을 요구한다. 게임의 작업량 한도와 관찰식의 선언 검사를 유지했다. `docs/algebra.ko.md` 예제 참조.

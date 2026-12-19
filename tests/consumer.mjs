@@ -135,6 +135,7 @@ try {
     import {domainSchema} from 'everlight-engine/domains'
     import {intentSchema,editSchema} from 'everlight-engine/intent'
     import {networkSchema,protocolSchema} from 'everlight-engine/network'
+    import {behaviorSchema} from 'everlight-engine/ai'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -145,7 +146,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -218,6 +219,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const behaviorGuide = await readFile(join(root, 'node_modules', name, 'docs/ai.ko.md'), 'utf8')
+  for (const [i, block] of behaviorGuide.split('```js\n').slice(1).entries()) {
+    const script = 'behavior-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   for (const [i, block] of algebraGuide.split('```js\n').slice(1).entries()) {
     const script = 'algebra-' + i + '.mjs'
@@ -255,6 +262,29 @@ try {
   assert.equal(packet.value.tick,1000000)
   assert.deepEqual(packet.value.fields.map(f=>f.field),['Lift.x'])
   assert.doesNotMatch(JSON.stringify(packet),/privateValue/)
+  const platform={
+    version:1,kind:'domain',bindings:[],bodies:[],routes:[],
+    game:{version:1,entities:[{...wire.game.entities[0],rules:[
+      {kind:'when',trigger:{kind:'event',name:'depart'},effects:[{kind:'reject',code:'door.open'}]},
+      {kind:'when',trigger:{kind:'event',name:'secure'},effects:[{kind:'emit',name:'closed',value:1}]}
+    ]}],systems:[]},
+    commands:['depart','secure'].map(id=>({kind:'command',entity:'Lift',event:id,id,value:1})),
+  }
+  await writeFile(join(root,'platform.json'),JSON.stringify(platform))
+  await writeFile(join(root,'driver.yaml'),`kind: behavior
+version: 1
+entity: Lift
+root:
+  kind: onRejection
+  code: door.open
+  action: {kind: perform, command: depart}
+  fallback: {kind: perform, command: secure}
+`)
+  const pilot=inspect('platform.json','--behavior=driver.yaml','--at=500ms','--trace')
+  assert.equal(pilot.value.receipt.command,'secure')
+  assert.deepEqual(pilot.value.attempts.map(a=>a.command),['depart','secure'])
+  assert.deepEqual(pilot.outputs.map(o=>[o.name,o.time]),[['closed',.5]])
+  assert.equal(pilot.diagnostics[0].context.committed,false)
   const goal = join(project,'scout.intent.yaml')
   assert.equal(inspect('--search=cooling')[0].use,'crosswind')
   const planned = inspect(goal,'--solve')
