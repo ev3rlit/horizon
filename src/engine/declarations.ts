@@ -109,6 +109,7 @@ export function walkData(
     ancestors.delete(value)
   }
   visit(root)
+  return remaining
 }
 
 export function checkTree(root: unknown, remaining = defaultNodes, maxDepth = defaultDepth) {

@@ -16,25 +16,8 @@ export const modifierSchema = z.strictObject({
   pulse: z.boolean(),
 })
 export type Modifier = z.infer<typeof modifierSchema>
-export type EffectChange = Readonly<{
-  kind:
-    | 'apply'
-    | 'evict'
-    | 'refresh'
-    | 'replace'
-    | 'expire'
-    | 'cancel'
-    | 'dispel'
-    | 'ownerRemoved'
-    | 'targetRemoved'
-  time: number
-  target: string
-  amount: number
-  rule: string
-  owner: string
-  source: string
-  id?: string
-}>
+import type { EffectChange } from './events.js'
+export type { EffectChange } from './events.js'
 export type Write = { op: Extract<Instruction, { slot: number }>; value: number }
 
 export function notify(

@@ -275,6 +275,10 @@
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"
     },
+    "./trials": {
+      "types": "./dist/core/trials/index.d.ts",
+      "import": "./dist/core/trials/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

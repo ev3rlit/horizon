@@ -56,7 +56,8 @@ import { recordings } from './recording.js'
 import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
-export type Output = { time: number; rule: string; entity: string; name: string; value: number }
+import type { Output, Decision } from './events.js'
+export type { Output, Decision } from './events.js'
 const noOutputs: readonly Output[] = Object.freeze([])
 export type Trace = {
   time: number
@@ -65,9 +66,6 @@ export type Trace = {
   before: number
   after: number
 }
-export type Decision = { time: number; rule: string; accepted: boolean } & (
-  { kind: 'guard' } | { kind: 'chance'; probability: number; sample: number }
-)
 export type SimulationOptions = {
   seed?: number
   inputs?: readonly GameInput[]

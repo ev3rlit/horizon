@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 여러 재생의 선택 열과 사건 기록
+
+- `d19c655`에서 이어 `src/engine/trials/{index,schema,capture}.ts`에 `trials(game, ref(...), seeds(...), trial(...))`과 `compileTrialsResult`를 추가했다. 각 시드와 입력은 독립적인 실행기를 가지며 `ticks`, 다음 입력 위치, 선택한 열에 대응하는 판정·출력·효과·처리 여부가 있는 오류를 순서대로 보존한다. `src/engine/composition/{recording,events,simulation,modifiers}.ts`와 `src/engine/network/room-state.ts`가 동일한 시간 순회와 사건 스키마를 공유한다. `src/engine/declarations.ts`의 순회 잔량으로 실행당 25만 값, 전체 400만 값의 한도를 검사한다. 한 실행의 초과는 해당 행의 `trial.captureLimit`으로 남겨 뒤 실행을 계속한다.
+- `scripts/{schema.mjs,inspect-game.ts,core-package.mjs}`, `docs/{trials.ko.md,trials.schema.json,trialReport.schema.json}`, `tests/composition-{trials,inspect}.test.ts`와 패키지·소비자 검사의 관련 부분만 포함했다. 기존 별도 CLI 작업, 지형·월드 변경은 유지했다. 최초 미구현 실행계획과 이후 검사 증거는 `artifacts/engine/trials-{no-plan,first,schema,consumer,full,equivalence}.log`에 있다.
+- 관련 11건, `npm run check`, `schema`와 기존 월드 스키마 바이트 비교, `worlds:check` 11월드, `test:composition` 326건, `test:network` 35건, `npm test` 731건 통과. `test:consumer`가 코어 빌드·임시 설치 후 문서 예제와 `everlight-inspect`의 파일 실행·IR·스키마를 대조했다. `node artifacts/engine/old-new-recording.mjs`의 1,200게임·15,145프레임에서 재생 차이 없음. `node tests/composition-recording-bench.mjs`와 `npm run bench:composition` 완료.
+- 다음은 `tests/composition-trial-workers.test.ts`에 먼저 정의한 역순 완료, 취소, 재시도, 응답 손상 시나리오를 실제 Node와 브라우저 작업자까지 연결한다. 동일 선언으로 순차 보고서와 매 행을 대조하고 종료 후 잔존 작업자가 없는지 검사한다.
+
 ## 2026-12-20 KST · 재사용 가능한 입력 기록과 독립 재생
 
 - `742d46b` 이후 `src/engine/composition/{recording,verifier,input,simulation,frame}.ts`, `src/engine/{scenario,intent/index}.ts`에서 `plan.withInputs({seed, inputs})` 다음에 `replay({through, step, samples})`를 합성하거나 `plan.replay(spec)`로 함께 검사할 수 있다. 시나리오와 Player의 되감기는 검증된 명령을 재사용한다. 각 실행은 상태·커서·관찰자·난수·예약을 공유하지 않는다. AI 의도 평가는 연결한 계획을 재사용하고 `verifyReplay`는 여전히 독립적으로 두 번 컴파일한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, `docs/{algebra.ko.md,time-and-data.ko.md,recording.schema.json}`, `tests/consumer.mjs`의 관련 부분만 반영했다.

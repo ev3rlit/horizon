@@ -158,3 +158,23 @@ test('CLI reports truncated detail counts once and keeps the last displayed sour
   assert.equal(locations[1].omitted, undefined)
   assert.equal(selected[199], '199')
 })
+
+test('A batch of replays reports the exact command in the original trial, including a second run with the same event', () => {
+  const doc = JSON.stringify({
+    version: 1,
+    kind: 'trials',
+    game: game(
+      entity('Ship', component('cargo', 0), rule('move', when(event('dock'), reject('at.capacity')))),
+    ),
+    signals: [{ kind: 'ref', entity: 'Ship', component: 'cargo' }],
+    runs: ['Ship', 'Unknown'].map((entity, i) => ({
+      kind: 'trial',
+      id: 'dock' + i,
+      recording: { through: 2, inputs: [{ at: 1, event: 'dock', entity }] },
+    })),
+  })
+  const { report, locations, selected } = inspect({ 'docks.json': doc })
+  assert.equal(report.error.code, 'input.event')
+  assert.deepEqual(locations[0].source, ['runs', 1, 'recording', 'inputs', 0])
+  assert.deepEqual(JSON.parse(selected[0]), { at: 1, event: 'dock', entity: 'Unknown' })
+})

@@ -1,0 +1,43 @@
+import { keyOf } from '../composition/plan.js'
+import { compileGameResult } from '../composition/simulation.js'
+import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
+import { readTrials, type TrialReport } from './schema.js'
+import { capture, collect } from './capture.js'
+export * from './schema.js'
+
+function unwrap<T>(result: Result<T>, base: SourcePath): T {
+  if (result.ok) return result.value
+  throw new EngineFault({ ...result.error, path: [...base, ...result.error.path] })
+}
+function invalid(code: string, path: SourcePath): never {
+  throw new EngineFault(issue(code, { phase: 'compile', path }))
+}
+
+export function compileTrials(source: unknown) {
+  const ir = readTrials(source)
+  const game = unwrap(compileGameResult(ir.game), ['game'])
+  const names = new Set<string>()
+  for (const [i, signal] of ir.signals.entries()) {
+    if (!signal.entity || !game.has(signal)) invalid('trial.signal', ['signals', i])
+    if (names.has(keyOf(signal))) invalid('trial.duplicateSignal', ['signals', i])
+    names.add(keyOf(signal))
+  }
+  const ids = new Set<string>()
+  const plans = ir.runs.map(({ id, recording }, i) => {
+    if (ids.has(id)) invalid('trial.duplicate', ['runs', i, 'id'])
+    ids.add(id)
+    return unwrap(game.replay(recording), ['runs', i, 'recording'])
+  })
+  function* observe() {
+    for (const [index, plan] of plans.entries()) {
+      yield { id: ir.runs[index].id, result: capture(plan, ir.signals, index) }
+    }
+  }
+  return Object.freeze({
+    ir,
+    run: (): Result<TrialReport> => attempt(() => collect(observe()), 'runtime', 'trial.failed'),
+  })
+}
+export const compileTrialsResult = (source: unknown) =>
+  attempt(() => compileTrials(source), 'compile', 'trial.invalid')
+export type TrialPlan = ReturnType<typeof compileTrials>

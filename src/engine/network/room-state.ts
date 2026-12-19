@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { id } from '../composition/schema.js'
+import { outputSchema } from '../composition/events.js'
 import { snapshotSchema } from '../composition/snapshot.js'
 import { ticks } from '../composition/plan.js'
 import type { GamePlan } from '../composition/simulation.js'
@@ -28,13 +29,7 @@ const peerHistory = z.strictObject({
 const output = z.strictObject({
   revision,
   index: z.int().nonnegative(),
-  output: z.strictObject({
-    time: z.number().nonnegative(),
-    rule: z.string(),
-    entity: id,
-    name: id,
-    value: z.number(),
-  }),
+  output: outputSchema,
 })
 const policy = networkSchema.omit({ game: true })
 export const roomSchema = z.strictObject({

@@ -51,6 +51,11 @@ export interface InputPlan extends SimulationFactory<Observers> {
 }
 export interface ReplayPlan extends SimulationFactory<Observers>, Iterable<ReplayFrame> {
   readonly ir: Commands & Readonly<{ through: number; step?: number; samples: readonly number[] }>
+  readonly schedule: Readonly<{
+    endTick: number
+    stepTicks: number | null
+    sampleTicks: readonly number[]
+  }>
   frames(): Generator<ReplayFrame>
 }
 
@@ -87,11 +92,13 @@ export function recordings(
   }
   function sample(ir: Validated, factory: SimulationFactory<Observers>): ReplayPlan {
     checkDuration(ir.through)
-    const instants = [...new Set(ir.samples.map(ticks))].sort((a, b) => a - b)
-    const end = ticks(ir.through),
-      interval = ir.step === undefined ? Infinity : ticks(ir.step)
-    const frames = () => play(factory.prepare, end, interval, instants)
-    return Object.freeze({ ir, ...factory, frames, [Symbol.iterator]: frames })
+    const schedule = freeze({
+      endTick: ticks(ir.through),
+      stepTicks: ir.step === undefined ? null : ticks(ir.step),
+      sampleTicks: [...new Set(ir.samples.map(ticks))].sort((a, b) => a - b),
+    })
+    const frames = () => play(factory.prepare, schedule)
+    return Object.freeze({ ir, schedule, ...factory, frames, [Symbol.iterator]: frames })
   }
   function withInputs(source: PlaybackInputs = {}): Result<InputPlan> {
     return attempt(
@@ -129,11 +136,29 @@ export function recordings(
 
 /** Yield the original clock boundaries plus the optional regular grid.
  * Interrupted inputs at the same tick remain distinct frames. */
+export function* advanceReplay(sim: Simulation, schedule: ReplayPlan['schedule']) {
+  const { endTick: end, stepTicks, sampleTicks: instants } = schedule
+  const interval = stepTicks ?? Infinity
+  let grid = 0,
+    point = 0
+  for (let n = 0; n < 200000; n++) {
+    const target = Math.min(grid, end, sim.nextTick ?? Infinity, instants[point] ?? Infinity)
+    const result = sim.tryAdvanceTo(target / 1e6)
+    if (target === grid) grid += interval
+    if (target === instants[point]) point++
+    const tick = ticks(sim.time)
+    yield { tick, ...(!result.ok && { error: result.error }) }
+    // A failed clock sample rolls back time. With no new input a retry
+    // would hit the same expiry forever, so return after reporting it.
+    if (!result.ok && (result.error.kind === 'invariant' || tick < target)) return
+    if (tick === end && (sim.nextTick ?? Infinity) > end) return
+  }
+  throw new EngineFault(issue('replay.limit', { context: { frames: 200000 } }))
+}
+
 function* play(
   start: (observers: Observers) => Simulation,
-  end: number,
-  interval: number,
-  instants: readonly number[],
+  schedule: ReplayPlan['schedule'],
 ): Generator<ReplayFrame> {
   let events = observations()
   const sim = start({
@@ -144,22 +169,10 @@ function* play(
     onError: (e) => events.diagnostics.push(e),
   })
   try {
-    let grid = 0,
-      point = 0
-    for (let n = 0; n < 200000; n++) {
-      const target = Math.min(grid, end, sim.nextTick ?? Infinity, instants[point] ?? Infinity)
-      const result = sim.tryAdvanceTo(target / 1e6)
-      if (target === grid) grid += interval
-      if (target === instants[point]) point++
-      const tick = ticks(sim.time)
-      yield freeze({ tick, state: sim.inspect(), ...events, ...(!result.ok && { error: result.error }) })
+    for (const { tick, error } of advanceReplay(sim, schedule)) {
+      yield freeze({ tick, state: sim.inspect(), ...events, ...(error && { error }) })
       events = observations()
-      // A failed clock sample rolls back time. With no new input a retry
-      // would hit the same expiry forever, so return after reporting it.
-      if (!result.ok && (result.error.kind === 'invariant' || tick < target)) return
-      if (tick === end && (sim.nextTick ?? Infinity) > end) return
     }
-    throw new EngineFault(issue('replay.limit', { context: { frames: 200000 } }))
   } finally {
     sim.dispose()
   }

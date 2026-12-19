@@ -164,6 +164,7 @@ try {
     import {failureReportSchema} from 'everlight-engine/composition'
     import {pluginSchema,pluginLockSchema} from 'everlight-engine/plugins'
     import {streamingSchema} from 'everlight-engine/streaming'
+    import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -174,7 +175,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -277,6 +278,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const trialsGuide = await readFile(join(root, 'node_modules', name, 'docs/trials.ko.md'), 'utf8')
+  for (const [i, block] of trialsGuide.split('```js\n').slice(1).entries()) {
+    const script = 'trials-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
@@ -302,6 +309,19 @@ try {
   ]
   const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
   const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
+  await writeFile(join(root, 'harbor.mjs'), `
+    import { game, entity, component, ref } from 'everlight-engine/composition'
+    import { trial, trials } from 'everlight-engine/trials'
+    import { writeFileSync } from 'node:fs'
+    const source = trials(game(entity('Harbor', component('stock', 4))),
+      ref('Harbor', 'stock'), trial('rest', { through: 2, step: 1 }))
+    writeFileSync('harbor.trials.json', JSON.stringify(source))
+  `)
+  run('harbor.mjs')
+  const harborReport = inspect('harbor.trials.json')
+  assert.equal(harborReport.ok, true)
+  assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])
+  assert.equal(inspect('harbor.trials.json', '--ir').runs[0].id, 'rest')
   const project = join(root, 'node_modules', name, 'works')
   await writeFile(join(root,'save.mjs'),`
     import {game,entity,component,compileGame,when,event,after,seconds,emit} from 'everlight-engine/composition'
