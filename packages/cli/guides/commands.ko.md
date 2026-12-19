@@ -67,12 +67,32 @@ everlight inspect entity Pear -f "$story" --plugins "$orchard" --at 3s --json
 everlight compile scenario -f "$story" --plugins "$orchard" --pass-through > orchard.ir.json
 everlight verify replay -f "$story" --plugins "$orchard" --against orchard.ir.json --at 3s
 everlight replay scenario -f orchard.ir.json --at 3s --trace --json
-printf 'version: 1\\ncompose:\\n  - use: ha' | everlight complete source --stdin --plugins "$orchard" --json
+printf 'version: 1\ncompose:\n  - use: ha' |
+  everlight complete source --stdin --plugins "$orchard" --json |
+  node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0, 'utf8')).value[0].label, 'harvest')"
 ```
 
 3초에 성목 6그루, 묘목 4그루가 있다. 숲의 열매는 8개다. 과수원은 1.5초와 2.5초에 하나씩 따서 6개가 남는다. `--plugins`는 현재 요청의 `compose`에 사용할 기능 목록을 선택한다. 다른 명령이나 세션에 선택 설정이 남지 않는다. 파일 경로를 명시하고, 선택 파일 자체를 표준 입력으로 검증할 때는 `validate plugins --stdin`을 사용한다.
 
 시나리오 편집과 의도 검사에 같은 파일을 지정할 수 있다. 별도의 합성 선언과 재생을 대조할 때는 `verify replay`에 비교 대상의 `--against-plugins`를 추가한다. 컴파일된 시나리오와 저장한 세션은 원본 선택 파일 없이 재생할 수 있다.
+
+### 선택한 기능으로 엔티티와 프로젝트 조립하기
+
+```sh
+everlight get capabilities --plugins "$forest" --json
+everlight find capabilities --query trees --plugins "$orchard" --json
+everlight describe capability grove --plugins "$forest"
+everlight get schema composition --plugins "$orchard" --pass-through > orchard.schema.json
+printf '%s' '{"trees": 2, "capacity": 15}' |
+  everlight create entity Apple --with grove --plugins "$forest" --stdin --pass-through > apple.json
+everlight compose game -f works/grove.compose.yaml --with apple.json --plugins "$forest" --pass-through |
+  everlight simulate game --stdin --at 3s --json
+everlight create project garden --with works/grove.compose.yaml --plugins "$forest"
+everlight compile project -f garden.project.json --pass-through |
+  everlight simulate world --stdin --at 3s --json
+```
+
+`compose game`은 합성할 두 조각에 한 선택을 적용한다. 서로 다른 선택이 필요하면 각 게임을 먼저 컴파일한 후 합친다. `create project`와 `compose project`는 선택 파일로 해석한 조각을 프로젝트에 넣는다. 저장 후에는 원본 패키지 구현을 불러오지 않는다. `compose network`에서도 게임을 해석할 때 선택을 사용할 수 있다. 전송할 필드는 `--with`로 따로 지정한다.
 
 ## 선언 종류를 모를 때
 

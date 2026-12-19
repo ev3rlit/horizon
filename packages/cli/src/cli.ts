@@ -89,6 +89,7 @@ function textOutput(response: Response, options?: Invocation) {
                   o.flag +
                   (o.type === 'boolean' ? '' : ' <' + (o.choices?.join('|') ?? o.type) + '>') +
                   (o.required ? ' (required)' : '') +
+                  (o.permissions ? ' (requires ' + o.permissions.join(', ') + ')' : '') +
                   (o.description ? '  ' + o.description : ''),
               ),
             ]

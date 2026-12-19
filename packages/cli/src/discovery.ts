@@ -17,7 +17,8 @@ import {
 import { sessionDocument } from './checkpoints.js'
 import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
-import { commandSchema, name, reject, streamedEvent, text } from './protocol.js'
+import { pluginFile, selectedFeatures } from './packages.js'
+import { commandSchema, name, reject, streamedEvent, text, type Environment } from './protocol.js'
 import { operationSchema, responseSchema } from './command-schema.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
 
@@ -41,8 +42,10 @@ const schemas: Record<string, z.ZodType> = {
   clock: clockSchema,
   error: errorSchema,
 }
-function capabilities(query?: string) {
-  return gameFeatures.search(query).map(({ use, input }) => ({ id: use, options: input }))
+const selectedRead = { ...read, argumentPermissions: { plugins: ['filesystem'] } } as const
+async function capabilities(env: Environment, plugins?: string, query?: string) {
+  const features = await selectedFeatures(env, plugins)
+  return features.search(query).map(({ use, input }) => ({ id: use, options: input }))
 }
 const capability = z.strictObject({ id: z.string(), options: z.record(z.string(), z.json()) })
 const descriptor = z.object({
@@ -195,36 +198,38 @@ export const discovery: Resource[] = [
   },
   {
     kind: 'capability',
-    identifiers: () => capabilities().map((c) => c.id),
+    identifiers: async ({ env, plugins }) => (await capabilities(env, plugins)).map((c) => c.id),
     aliases: ['capabilities'],
     summary: 'Trusted composition features',
     operations: [
       operation({
-        ...read,
+        ...selectedRead,
         verb: 'find',
         summary: 'Search feature names, descriptions and option fields',
-        args: z.strictObject({ query: text }),
+        args: z.strictObject({ query: text, plugins: pluginFile }),
         result: z.array(capability),
-        run: (_, args) => capabilities(args.query),
+        run: ({ env }, args) => capabilities(env, args.plugins, args.query),
       }),
       operation({
-        ...read,
+        ...selectedRead,
         verb: 'get',
-        args: empty,
+        args: z.strictObject({ plugins: pluginFile }),
         result: z.array(z.string()),
         summary: 'List registered game features',
-        run: () => capabilities().map((feature) => feature.id),
+        run: async ({ env }, args) =>
+          (await capabilities(env, args.plugins)).map((feature) => feature.id),
       }),
       operation({
-        ...read,
+        ...selectedRead,
         verb: 'describe',
         id: 'required',
-        args: empty,
+        args: z.strictObject({ plugins: pluginFile }),
         result: capability,
         summary: 'Show a feature option schema',
-        run: ({ command }) =>
-          capabilities().find((feature) => feature.id === command.resource.id) ??
-          reject('capability.missing', ['resource', 'id'], '기능을 찾을 수 없습니다.'),
+        run: async ({ command, env }, args) =>
+          (await capabilities(env, args.plugins)).find(
+            (feature) => feature.id === command.resource.id,
+          ) ?? reject('capability.missing', ['resource', 'id'], '기능을 찾을 수 없습니다.'),
       }),
     ],
   },
@@ -251,11 +256,12 @@ export const discovery: Resource[] = [
     schemas: { ...schemas, composition: () => gameFeatures.catalog() },
     operations: [
       operation({
-        ...read,
+        ...selectedRead,
         verb: 'get',
         id: 'optional',
         summary: 'List schemas or scope a command or response to one registered operation',
         args: z.strictObject({
+          plugins: pluginFile,
           verb: name
             .describe('Operation verb, paired with --resource for command or response')
             .optional(),
@@ -263,8 +269,17 @@ export const discovery: Resource[] = [
           passThrough: z.boolean().describe('Print just the schema or the list of names').optional(),
         }),
         result: z.union([z.record(z.string(), z.json()), z.array(z.string())]),
-        run({ command, registry }, { verb, resource }) {
+        async run({ command, registry, env }, { verb, resource, plugins }) {
           const id = command.resource.id
+          if (plugins) {
+            if (id !== 'composition' || verb || resource)
+              reject(
+                'input.conflict',
+                ['arguments', 'plugins'],
+                '플러그인 선택은 composition 스키마에 사용하세요.',
+              )
+            return (await selectedFeatures(env, plugins)).catalog()
+          }
           if (verb || resource) {
             if (!verb || !resource || (id !== 'command' && id !== 'response'))
               reject(

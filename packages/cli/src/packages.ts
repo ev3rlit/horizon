@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { gamePlugins, needs, pluginLockSchema, pluginSchema, plugins } from './core.js'
+import { gameFeatures, gamePlugins, needs, pluginLockSchema, pluginSchema, plugins } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import {
   auxiliarySource,
@@ -29,6 +29,10 @@ function resolve(env: Environment, value: unknown) {
 export const pluginFile = text.describe('Selection of trusted packages for this composition').optional()
 export async function linkedPlugins(env: Environment, file: string) {
   return (await auxiliarySource(env, file, 'plugins')).interpret((raw) => resolve(env, raw))
+}
+
+export async function selectedFeatures(env: Environment, file?: string) {
+  return file ? (await linkedPlugins(env, file)).features : gameFeatures
 }
 
 async function selection(env: Environment, args: Source) {

@@ -46,6 +46,7 @@ export function help(registry: Registry, [verb, kind]: string[]) {
           .filter(([, f]) => Object.hasOwn(op.args.shape, f.key))
           .map(([flag, f]) => ({
             flag,
+            permissions: op.argumentPermissions?.[f.key],
             type: f.type,
             choices: jsonSchema(f.schema).enum,
             description: f.schema.description ?? jsonSchema(f.schema).description ?? '',
@@ -53,6 +54,7 @@ export function help(registry: Registry, [verb, kind]: string[]) {
           })),
         permissions: op.permissions,
         previewPermissions: op.previewPermissions,
+        argumentPermissions: op.argumentPermissions,
         session: op.session,
         revision: op.revision,
         effect: op.effect,

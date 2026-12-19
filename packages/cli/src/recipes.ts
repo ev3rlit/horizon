@@ -8,6 +8,7 @@ import {
   composeWorld,
   defineWorld,
   domainSchema,
+  expandGame,
   game,
   gameFeatures,
   gameSchema,
@@ -21,9 +22,19 @@ import {
   type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { readAuxiliary, readDocument, source, type Source } from './input.js'
+import {
+  located,
+  readAuxiliary,
+  readDocument,
+  readSource,
+  readOperand,
+  source,
+  type Source,
+} from './input.js'
+import { remapSource } from './locations.js'
+import { pluginFile, selectedFeatures } from './packages.js'
 import { author, scenarioSources } from './program.js'
-import { name, parse, reject, text, type Environment } from './protocol.js'
+import { name, reject, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
 const entity = gameSchema.shape.entities.element
@@ -54,36 +65,59 @@ export const additions = {
   with: text.describe('Entity, system, game, binding, scenario, domain, or - for stdin').optional(),
   replay: text.describe('Ordered replay file to append').optional(),
   data: author.data,
+  plugins: pluginFile,
 }
 type Additions = z.output<z.ZodObject<typeof additions>>
 export async function template(env: Environment, file?: string) {
   return defineWorld(file ? await readDocument(env, { file }) : starter)
 }
-async function fragment(env: Environment, path: string, data?: string) {
-  const value = await readDocument(env, { file: path })
-  if (value && typeof value === 'object' && 'kind' in value && value.kind === 'scenario')
-    return compileScenario(value, await scenarioSources(env, { data })).ir
-  if (data)
+function composed(value: unknown) {
+  return !!value && typeof value === 'object' && 'compose' in value
+}
+
+async function fragment(env: Environment, path: string, args: Additions) {
+  const input = await readOperand(env, path, 'with')
+  const value = input.value
+  if (args.plugins && !composed(value))
+    reject(
+      'input.conflict',
+      ['arguments', 'plugins'],
+      '플러그인 선택에는 compose가 있는 조각이 필요합니다.',
+    )
+  if (value && typeof value === 'object' && 'kind' in value && value.kind === 'scenario') {
+    const sources = await scenarioSources(env, args)
+    return input.interpret((doc) => compileScenario(doc, { ...sources, traceSource: input.trace }).ir)
+  }
+  if (args.data)
     reject(
       'input.conflict',
       ['arguments', 'data'],
       '데이터 번들은 시나리오 조각에만 사용할 수 있습니다.',
     )
-  return parse(part, value, ['arguments', 'with'])
+  // Resolve only the new selected fragment. Reopening the project must not
+  // require the implementation registry or the original selection file.
+  if (args.plugins) {
+    const features = await selectedFeatures(env, args.plugins)
+    return input.interpret((doc) => expandGame(features, doc, input.trace))
+  }
+  return input.interpret(part.parse)
 }
 export async function parts(env: Environment, args: Additions, required = true): Promise<Part[]> {
-  if (!args.with && args.data)
-    reject('input.required', ['arguments', 'with'], '번들을 사용할 시나리오를 지정하세요.')
+  if (!args.with && (args.data || args.plugins))
+    reject('input.required', ['arguments', 'with'], '선택한 기능이나 번들을 사용할 조각을 지정하세요.')
   const result: Part[] = []
-  if (args.with) result.push(await fragment(env, args.with, args.data))
+  if (args.with) result.push(await fragment(env, args.with, args))
   if (args.replay) result.push(replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')))
   if (required && !result.length)
     reject('input.required', ['arguments', 'with'], '합성할 조각이나 재생 입력을 지정하세요.')
   return result
 }
-function gamePart(item: Part): GamePart | readonly GamePart[] {
+function gamePart(
+  item: Part,
+  features: Awaited<ReturnType<typeof selectedFeatures>> = gameFeatures,
+): GamePart | readonly GamePart[] {
   if (!Array.isArray(item)) {
-    if ('compose' in item) return gameFeatures.expand(item)
+    if ('compose' in item) return features.expand(item)
     if ('entities' in item || item.kind === 'entity' || item.kind === 'system') return item
   }
   return reject(
@@ -137,23 +171,36 @@ export const entityRecipes = [
     verb: 'create',
     id: 'required',
     summary: 'Declare an empty entity or expand a registered feature from its options',
-    args: z.strictObject({ ...source, with: text.optional(), passThrough }),
+    args: z.strictObject({ ...source, with: text.optional(), plugins: pluginFile, passThrough }),
     result: entity,
     async run({ env, command }, args) {
       const id = command.resource.id!
       const supplied = args.file || args.stdin || args.inputFormat
       if (!args.with) {
-        if (supplied)
+        if (supplied || args.plugins)
           reject('input.conflict', ['arguments', 'with'], '옵션을 사용할 기능 이름을 지정하세요.')
         return composeEntity(id)
       }
-      const options = supplied ? z.record(z.string(), z.json()).parse(await readDocument(env, args)) : {}
+      const features = await selectedFeatures(env, args.plugins)
+      const input = supplied ? await readSource(env, args) : undefined
+      const options = input ? input.interpret(z.record(z.string(), z.json()).parse) : {}
       if (Object.hasOwn(options, 'id') && options.id !== id)
         reject('entity.identity', ['id'], '옵션과 엔티티 ID가 서로 다릅니다.')
-      const items = gameFeatures.expand({
-        version: 1,
-        compose: [{ use: args.with, options: { ...options, id } }],
-      })
+      const expand = () =>
+        features.expand({
+          version: 1,
+          compose: [{ use: args.with, options: { ...options, id } }],
+        })
+      // Only the options come from this input. Engine paths name the full call,
+      // while errors raised by the feature itself are relative to the options.
+      const items = input
+        ? located(
+            remapSource(input.diagnose, input.diagnose, (path) =>
+              path[0] === 'compose' ? path.slice(3) : path,
+            ),
+            expand,
+          )
+        : expand()
       if (
         items.length !== 1 ||
         !('kind' in items[0]) ||
@@ -189,13 +236,18 @@ export const composeGameOperation = operation({
   ...readFile,
   verb: 'compose',
   summary: 'Compose two game fragments and link the resulting game',
-  args: z.strictObject({ ...source, with: withPart, passThrough }),
+  args: z.strictObject({ ...source, with: withPart, plugins: pluginFile, passThrough }),
   result: gameSchema,
   async run({ env }, args) {
     checkInputs(args, args.with)
-    const left = gamePart(part.parse(await readDocument(env, args)))
-    const right = gamePart(await fragment(env, args.with))
-    return compileGame(game(left, right)).ir
+    const left = await readSource(env, args),
+      right = await readOperand(env, args.with, 'with')
+    if (args.plugins && !composed(left.value) && !composed(right.value))
+      reject('input.conflict', ['arguments', 'plugins'], '한 조각 이상에 compose가 필요합니다.')
+    const features = await selectedFeatures(env, args.plugins)
+    const a = left.interpret((value) => gamePart(part.parse(value), features))
+    const b = right.interpret((value) => gamePart(part.parse(value), features))
+    return compileGame(game(a, b)).ir
   },
 })
 export const worldRecipes = [

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H24 · 선택된 기능의 탐색·조립과 조건부 권한
+
+- `packages/cli/src/{registry,service,argv,cli,discovery,packages,recipes,replication}.ts`, 두 가이드와 `tests/plugin-compose.test.ts`. `get/find/describe capability`, `get schema composition`, `create entity`와 게임·프로젝트·월드·네트워크 조립에서 선택한 구현을 사용한다. `argumentPermissions`에 선언한 권한은 인자가 있을 때만 기본 또는 미리보기 권한에 추가된다. 소스 선택이 없는 기능 목록은 파일 권한이 필요 없다.
+- 최초 5건 실패, 병렬 코어가 파일을 추가하는 순간의 타입 검사 실패와 테스트용 YAML 줄바꿈 오류를 확인했다. 새 파일 생성 후 재검사하고 사용 예제까지 실제 추천값을 검사하도록 수정했다. 등록소 조회로는 확장이 실행되지 않고 두 조각을 합칠 때 각각 한 번씩 실행된다. 원본과 선택을 제거한 후 배나무와 사과나무 각각 열매 8개를 확인했다. A의 타입 검사와 전체 177건, `npm --prefix packages/cli run test:consumer`의 설치본과 가이드 26블록 통과. `artifacts/cli/{phase-h24-before.log,phase-h24-counter.log,phase-h24-retry.log,consumer.json}`.
+- 선택 기능을 담은 프로젝트 조각은 해석된 선언을 저장한다. 플러그인 구현이나 등록소를 직렬화하지 않는다. 다음은 코어의 `failurePaths`가 보고하는 복구 범위다. 규칙 단위의 결과와 원본 위치를 검사기와 대조하고 실제 실패와 복구에서도 같은 경로인지 확인한다.
+
 ## 2026-12-20 KST · H23 · 요청별 플러그인과 Studio 두 원문 비교
 
 - `packages/cli/src/{program,packages,review,input,declarations,intents,world-test,entities,completion,contracts,…}.ts`, 명령 가이드와 `tests/{plugin-play.test.ts,browser-sdk.mjs,studio-locations.mjs}`. `--plugins`로 선택한 기능은 한 요청의 게임·시나리오·의도·세션 생성·편집 도구에만 적용한다. 비교 원본에는 `--against-plugins`를 따로 지정한다. `15efcd2`의 리뷰어에 선택 원문과 본문을 전달한다. IR과 저장 세션은 두 원문 없이도 재생된다.

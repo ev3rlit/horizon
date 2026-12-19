@@ -17,7 +17,7 @@ import {
   type Source,
 } from './input.js'
 import { overlaidSource } from './locations.js'
-import { program } from './program.js'
+import { gameInput, program } from './program.js'
 import { reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -34,13 +34,15 @@ export const composeNetwork = operation({
   verb: 'compose',
   summary: 'Combine a game and fields, or attach a replication contract to a network',
   args: z.strictObject({
-    ...source,
+    ...gameInput,
     with: text.describe('Explicit replication fields for a game (- for stdin)').optional(),
     contract: text.describe('Plugin requirements, without adding fields (- for stdin)').optional(),
     passThrough,
   }),
   result: networkSchema,
   async run({ env }, args) {
+    if (args.plugins && !args.with)
+      reject('input.conflict', ['arguments', 'plugins'], '합성할 게임에 복제 필드를 지정하세요.')
     if (!args.with && !args.contract)
       reject(
         'input.required',

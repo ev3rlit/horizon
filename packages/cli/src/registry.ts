@@ -25,6 +25,8 @@ type Policy = {
   tail?: string
   permissions: readonly Permission[]
   previewPermissions?: readonly Permission[]
+  /** Extra permissions for explicitly supplied arguments, in preview and normal execution. */
+  argumentPermissions?: Readonly<Record<string, readonly Permission[]>>
   defaultResource?: boolean
   effect: Effect
   session?: 'optional' | 'required'
@@ -110,9 +112,20 @@ function registeredOperation(op: Operation): Operation {
   )
     throw new Error('Preview permissions require preview and an explicit dryRun option')
   checkArguments(op)
+  const conditional = Object.entries(op.argumentPermissions ?? {}).map(([key, permissions]) => {
+    if (!Object.hasOwn(op.args.shape, key) || !permissions.length)
+      throw new Error('Expected a declared argument and nonempty permissions for ' + key)
+    const absent = op.args.shape[key].safeParse(undefined)
+    if (absent.success && absent.data !== undefined)
+      throw new Error('An argument with conditional permissions cannot have a default: ' + key)
+    return [key, Object.freeze([...permissions])] as const
+  })
   return Object.freeze({
     ...op,
     permissions: Object.freeze([...op.permissions]),
+    ...(op.argumentPermissions && {
+      argumentPermissions: Object.freeze(Object.fromEntries(conditional)),
+    }),
     ...(op.previewPermissions && { previewPermissions: Object.freeze([...op.previewPermissions]) }),
     ...(op.positional && { positional: Object.freeze([...op.positional]) }),
   })
