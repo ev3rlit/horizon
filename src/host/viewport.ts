@@ -266,8 +266,10 @@ export class Viewport {
     }
     this.refresh()
   }
+  protected pollInput?: () => void
   private tick = (now: number) => {
     if (this.renderer.lost.aborted) return
+    this.pollInput?.()
     const dt = Math.max(0, (now - this.last) / 1000)
     this.last = Math.max(now, this.last)
     const { clock } = this.engine

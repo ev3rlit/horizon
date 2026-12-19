@@ -1,0 +1,283 @@
+import { Screen, type DisplayItem, type ScreenOptions, type Rect } from '../engine/ui'
+
+const palette = { primary: '#f3f9fb', secondary: '#bcced4', accent: '#8de2d1', warning: '#ffc390' }
+const symbols = new Map<string, Path2D>()
+function shape(path: string) {
+  if (!symbols.has(path)) {
+    if (symbols.size >= 128) symbols.clear()
+    symbols.set(path, new Path2D(path))
+  }
+  return symbols.get(path)!
+}
+function rounded(ctx: CanvasRenderingContext2D, r: Rect, radius: number, color: string) {
+  ctx.beginPath()
+  ctx.roundRect(r.x, r.y, r.width, r.height, radius)
+  ctx.fillStyle = color
+  ctx.fill()
+}
+function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[]) {
+  for (const { node, rect, focused, hovered, pressed, text, ratio } of items) {
+    const { x, y, width: w, height: h } = rect
+    ctx.save()
+    if (node.kind === 'panel') {
+      const field = ctx.createLinearGradient(x, y, x + w, y + h)
+      field.addColorStop(0, 'rgba(25,44,50,0.96)')
+      field.addColorStop(1, 'rgba(10,23,30,0.94)')
+      ctx.shadowColor = '#030b1066'
+      ctx.shadowBlur = 14
+      ctx.shadowOffsetY = 5
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, 16)
+      ctx.fillStyle = field
+      ctx.fill()
+      ctx.shadowBlur = ctx.shadowOffsetY = 0
+      ctx.strokeStyle = '#d3fff137'
+      ctx.lineWidth = 1
+      ctx.stroke()
+    } else if (node.kind === 'button') {
+      const base = node.tone === 'warning' ? '#653d28' : node.tone === 'accent' ? '#1d5251' : '#e2faff0d'
+      rounded(ctx, rect, 10, pressed ? '#172d34' : hovered ? '#407071' : base)
+      if (focused) {
+        ctx.lineWidth = 2
+        ctx.strokeStyle = '#a1f4df'
+        ctx.stroke()
+      }
+    } else if (node.kind === 'icon') {
+      const unit = Math.min(w, h) / 24
+      ctx.translate(x + (w - 24 * unit) / 2, y + (h - 24 * unit) / 2)
+      ctx.scale(unit, unit)
+      ctx.strokeStyle = palette[node.tone ?? 'primary']
+      ctx.lineWidth = 2
+      ctx.lineJoin = 'round'
+      ctx.lineCap = 'round'
+      ctx.stroke(shape(node.path))
+    } else if (node.kind === 'text') {
+      ctx.fillStyle = palette[node.tone ?? 'primary']
+      const font = Math.round(h * (node.weight === 'bold' ? 0.74 : 0.68))
+      ctx.font =
+        (node.weight === 'bold' ? 650 : 500) + ' ' + font + 'px system-ui, -apple-system, sans-serif'
+      ctx.textAlign = node.align ?? 'start'
+      ctx.textBaseline = 'middle'
+      ctx.shadowColor = '#061015ae'
+      ctx.shadowBlur = 3
+      ctx.shadowOffsetY = 1
+      const left = x + (node.align === 'end' ? w : node.align === 'center' ? w / 2 : 0)
+      ctx.fillText(text ?? '', left, y + h / 2 + 0.5, w)
+    } else if (node.kind === 'progress') {
+      rounded(ctx, rect, h / 2, '#496168')
+      if (ratio) {
+        ctx.clip()
+        ctx.fillStyle = palette[node.tone ?? 'accent']
+        ctx.fillRect(x, y, w * ratio, h)
+      }
+    }
+    ctx.restore()
+  }
+}
+
+/** The canvas only covers the visible panels. Native elements mirror focus,
+ * names and values for assistive technology. Engine rectangles own all hits. */
+export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions, 'paint'> = {}) {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw Error('Canvas 2D를 사용할 수 없습니다.')
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.className = 'game-ui'
+  canvas.style.cssText = 'position:fixed;z-index:2;pointer-events:none;display:block'
+  const mirror = document.createElement('section')
+  mirror.setAttribute('aria-label', '게임 화면')
+  mirror.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;z-index:2'
+  document.body.append(canvas, mirror)
+  const controls = new Map<string, HTMLElement>()
+  const abort = new AbortController()
+  const { signal } = abort
+  let bounds = surface.getBoundingClientRect()
+  let dpr = window.devicePixelRatio || 1
+  const ui = new Screen({ ...options, paint })
+  function paint(commands: readonly DisplayItem[]) {
+    if (!ctx) return
+    const panels = commands.filter((i) => i.node.kind === 'panel')
+    for (const [id, control] of controls) {
+      const kind = ui.item(id)?.node.kind
+      if (kind !== 'button' && kind !== 'progress') {
+        control.remove()
+        controls.delete(id)
+      }
+    }
+    if (!panels.length) {
+      canvas.style.display = 'none'
+      canvas.width = canvas.height = 1
+      return
+    }
+    const left = Math.floor(Math.min(...panels.map((i) => i.rect.x))) - 20
+    const top = Math.floor(Math.min(...panels.map((i) => i.rect.y))) - 20
+    const width = Math.ceil(Math.max(...panels.map((i) => i.rect.x + i.rect.width))) - left + 20
+    const height = Math.ceil(Math.max(...panels.map((i) => i.rect.y + i.rect.height))) - top + 20
+    const w = Math.ceil(width * dpr),
+      h = Math.ceil(height * dpr)
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w
+      canvas.height = h
+    }
+    Object.assign(canvas.style, {
+      left: bounds.left + left + 'px',
+      top: bounds.top + top + 'px',
+      width: width + 'px',
+      height: height + 'px',
+      display: 'block',
+    })
+    ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr)
+    ctx.clearRect(left, top, width, height)
+    draw(ctx, commands)
+    for (const item of commands) {
+      const { node, rect } = item
+      if (node.kind !== 'button' && node.kind !== 'progress') continue
+      let el = controls.get(node.id)
+      if (!el || el.dataset.kind !== node.kind) {
+        el?.remove()
+        el = document.createElement(node.kind === 'button' ? 'button' : 'span')
+        controls.set(node.id, el)
+        el.dataset.kind = node.kind
+        el.dataset.widget = node.id
+        el.tabIndex = -1
+        if (node.kind === 'button') {
+          const id = node.id
+          el.addEventListener('focus', () => ui.focus(id))
+          el.addEventListener('click', () => ui.press(id))
+        } else {
+          el.setAttribute('role', 'progressbar')
+          el.setAttribute('aria-valuemin', '0')
+          el.setAttribute('aria-valuemax', '1')
+        }
+        mirror.appendChild(el)
+      }
+      el.setAttribute('aria-label', node.label)
+      if (node.kind === 'progress') {
+        if (item.ratio === undefined) el.removeAttribute('aria-valuenow')
+        else el.setAttribute('aria-valuenow', String(item.ratio))
+      } else {
+        ;(el as HTMLButtonElement).disabled = !!node.disabled
+        if (node.expanded === undefined) el.removeAttribute('aria-expanded')
+        else el.setAttribute('aria-expanded', String(node.expanded))
+      }
+      Object.assign(el.style, {
+        position: 'absolute',
+        margin: '0',
+        padding: '0',
+        border: '0',
+        left: bounds.left + rect.x + 'px',
+        top: bounds.top + rect.y + 'px',
+        height: rect.height + 'px',
+        width: rect.width + 'px',
+      })
+    }
+  }
+  function resize() {
+    bounds = surface.getBoundingClientRect()
+    dpr = window.devicePixelRatio || 1
+    if (bounds.width && bounds.height) ui.resize(bounds.width, bounds.height)
+    ui.invalidate()
+  }
+  const observer = new ResizeObserver(resize)
+  observer.observe(surface)
+  window.addEventListener('resize', resize, { signal })
+  resize()
+  const pointer = (ev: PointerEvent) => {
+    if (ev.target !== surface && !surface.hasPointerCapture(ev.pointerId)) return
+    if (ev.type === 'pointerdown' && ev.button !== 0) return
+    const x = ev.clientX - bounds.left,
+      y = ev.clientY - bounds.top
+    const kind =
+      ev.type === 'pointerdown'
+        ? 'down'
+        : ev.type === 'pointermove'
+          ? 'move'
+          : ev.type === 'pointerup'
+            ? 'up'
+            : 'cancel'
+    const consumed = ui.pointer(kind, x, y, ev.pointerId)
+    if (kind === 'move') surface.style.cursor = ui.hit(x, y) ? 'pointer' : ''
+    if (!consumed) return
+    if (kind === 'down') {
+      surface.setPointerCapture(ev.pointerId)
+      surface.focus({ preventScroll: true })
+    }
+    if ((kind === 'up' || kind === 'cancel') && surface.hasPointerCapture(ev.pointerId))
+      surface.releasePointerCapture(ev.pointerId)
+    ev.preventDefault()
+    ev.stopImmediatePropagation()
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const)
+    window.addEventListener(type, pointer, { signal, capture: true })
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement
+      )
+        return
+      const active =
+        e.repeat && (e.code === 'Enter' || e.code === 'Space')
+          ? !!ui.focused
+          : ui.key(e.code, e.shiftKey)
+      if (active) {
+        evict(e)
+        if (ui.focused) controls.get(ui.focused)?.focus({ preventScroll: true })
+        else surface.focus({ preventScroll: true })
+      }
+    },
+    { capture: true, signal },
+  )
+  function evict(event: Event) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  let pollPads = false
+  window.addEventListener(
+    'gamepadconnected',
+    () => {
+      pollPads = true
+    },
+    { signal },
+  )
+  window.addEventListener(
+    'blur',
+    () => {
+      ui.focus()
+      ui.pad({})
+    },
+    { signal },
+  )
+  return {
+    ui,
+    poll() {
+      if (!pollPads || !document.hasFocus()) return
+      const gamepad = navigator.getGamepads().find(Boolean)
+      if (!gamepad) {
+        ui.pad({})
+        pollPads = false
+        return
+      }
+      const down = (i: number) => gamepad.buttons[i]?.pressed
+      ui.pad({
+        accept: down(0),
+        back: down(1),
+        next: down(13) || down(15),
+        previous: down(12) || down(14),
+      })
+    },
+    dispose() {
+      abort.abort()
+      observer.disconnect()
+      surface.style.cursor = ''
+      ui.clear()
+      controls.clear()
+      mirror.remove()
+      canvas.remove()
+    },
+  }
+}

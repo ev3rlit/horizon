@@ -1,3 +1,4 @@
+import { checkPlayerModules } from './player-modules.mjs'
 import { launch } from './launch.mjs'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -53,6 +54,9 @@ try {
   })
   assert.equal(entry.node, 'undefined')
   assert.ok(!entry.loaded.some((x) => /\/studio-|react(-dom)?\./.test(x)))
+  assert.ok(!entry.loaded.some((x) => /\/(?:game-hud|jsx-runtime|react-reconciler)-/.test(x)))
+  assert.equal(await page.locator('canvas.game-ui').count(), 0)
+  await writeFile(output + '/modules.json', JSON.stringify(await checkPlayerModules(page, false), null, 2))
   assert.equal(await page.locator('aside,footer,header').count(), 0)
   await page.keyboard.press('i')
   const hud = page.locator('#hud')

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 5 · Player의 실제 게임 UI
+
+`4de4353`의 메모리 UI 위에 `src/game-ui/{canvas.ts,game-hud.tsx}`, `src/player/main.ts`, `desktop/main.cjs`, `src/host/viewport.ts` 연결을 추가했다. 선택한 경우에만 커스텀 렌더러를 불러오고 확정된 프레임으로 패널 영역을 그린다. 입력은 기존 카메라보다 먼저 판정한다. `tests/ui-player.mjs`에서 5초에 기본 83/188픽셀, sunbreak 57/188픽셀을 측정했다. 8초에는 둘 다 구름량 0.3425였다. 일시 정지, 되감기, 창 크기, 교체 실패·성공, 반복 입력과 해제도 검사했다.
+
+`artifacts/engine/hud-first/measurements.json`은 Chrome 15건, `hud-with/measurements.json`은 ASAR 7건이다. `npm run package`, `test:composition:studio`, `test:frame-pipeline`의 WebGPU·WebGL, `test:player`의 11월드, `test:ui:player`와 독립 코어 소비자가 통과했다. `hud-bundles.log`에서 file URL 리소스 목록이 실제 로드를 놓쳤다. `tests/player-modules.mjs`로 V8의 실제 모듈을 대조했다. `artifacts/engine/{hud-with,hud-v8}/modules.json` 중 UI를 켠 경우에만 game-hud와 jsx-runtime이 있다.
+
+다음은 같은 타임라인으로 물리 접촉·반응·체력·출력·재시작을 묶고 헤드리스와 플레이 기록을 대조하는 것이다. 전투 선언과 호스트 연출을 공통 런타임에서 분리한다.
+
 ## 2026-12-20 KST · 5 · React TSX 화면과 프레임 전달
 
 직전 `969a6b3`에서 비동기 처리까지 커밋했다. `artifacts/engine/tasks-consumer.log`에서 설치된 코어의 파일 읽기 예제 및 스키마 대조도 통과했다. [렌더러 설계](../design/react-renderer.ko.md)를 읽고 React 19.3.1, react-reconciler 0.34.0을 고정했다. `src/engine/ui`의 노드·배치·입력은 DOM 없이 사용한다. `src/game-ui/{react,weather}.tsx`에서 어댑터와 HUD를 구현했다. `Runtime.subscribeFrame`은 커밋한 드로우와 동일한 객체를 발행한다. 월드 교체 실패 시 이전 세대를 유지한다. `src/engine/composition/frame.ts`는 되감기에서 이전 시뮬레이션을 정리한다.

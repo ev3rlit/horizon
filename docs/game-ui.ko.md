@@ -32,3 +32,14 @@ root.dispose()
 `screen.tree`는 JSON으로 저장할 수 있습니다. `screen.commit(data)`은 동일한 UI 스키마를 사용합니다. `onPress`는 해당 마운트에만 유효합니다. 재생 가능한 입력은 `command` 식별자를 선언하고 `new Screen({command})`에서 처리하세요. `stateValue(ref('Visitor', 'hp'))`는 `present(frame, values)`의 성분 값에 연결됩니다. React 상태와 콜백, 캔버스는 저장하지 않습니다.
 
 `react-reconciler`는 [React 공식 안내](https://github.com/facebook/react/blob/main/packages/react-reconciler/README.md)에서 실험적 API로 분류됩니다. 설치한 React와 React DOM은 19.3.1, 렌더러는 0.34.0, 타입은 0.34.1입니다. 변경할 때 `npm run test:ui`로 키 재배열·구독 해제·포커스·오류 경계와 메모리 프레임을 확인하세요. 이 경로는 화면 좌표의 패널과 스택, 버튼, 텍스트, 진행 막대와 벡터 아이콘을 지원합니다. 월드 공간과 DOM·CSS 호환, 포털 및 Suspense는 지원 범위 밖입니다.
+
+## 실제 Player에서 날씨 확인하기
+
+```sh
+npm run build
+npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunbreak
+```
+
+오른쪽 위 날씨 버튼을 누르고 J 키로 프레임 120을 입력하면 5초의 구름량을 볼 수 있습니다. 입력 기록을 빼면 약 44%, 적용하면 약 31%입니다. 192프레임에서는 두 경우 모두 약 34%입니다. Tab으로 버튼을 선택하고 Enter나 Space로 누릅니다. Escape로 초점을 해제하면 기존 카메라와 재생 키를 사용합니다. 키보드와 패드 입력은 같은 명령을 사용합니다. 게임패드 탐색은 메모리에서 검사했고 실제 컨트롤러는 확인하지 않았습니다.
+
+`npm run test:ui:player`는 브라우저에서 입력·되감기·창 크기 변경·실패한 월드 교체와 실제 픽셀 비율을 검사합니다. `npm run package` 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:player`로 Electron 코드를 검사할 수 있습니다. 기본 Player에서는 `--ui` 옵션을 생략하면 커스텀 렌더러와 React를 불러오지 않습니다.

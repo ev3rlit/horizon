@@ -59,6 +59,7 @@ class Player extends Viewport {
   get vegetationLabel() {
     return this.original ? (this.layer?.label ?? '월드 원본') : ''
   }
+  private gameUI?: ReturnType<typeof import('../game-ui/game-hud').attachUI>
   private files = new Map(Object.entries(catalog))
   async start() {
     const options = { signal: this.abort.signal }
@@ -105,6 +106,20 @@ class Player extends Viewport {
       },
       options,
     )
+    if (launch.has('ui')) {
+      const { attachUI } = await import('../game-ui/game-hud')
+      if (options.signal.aborted) return
+      const ui = (this.gameUI = attachUI(this.canvas, this.engine, launch, (issue) => {
+        this.error = issue.message ?? issue.cause?.message ?? issue.code
+        this.refresh()
+      }))
+      this.pollInput = ui.poll
+      options.signal.addEventListener('abort', () => {
+        this.pollInput = undefined
+        ui.dispose()
+        this.gameUI = undefined
+      }, { once: true })
+    }
     const source = await desktop?.startupWorld()
     const id = launch.get('world') ?? this.files.keys().next().value
     if (!source && !id) throw new Error('월드 JSON을 끌어 놓으세요.')
@@ -146,6 +161,7 @@ class Player extends Viewport {
         }
         source = JSON.stringify(demo)
       }
+      if (this.gameUI) source = this.gameUI.prepare(source, startup)
       const view = startup ? initialView() : undefined
       if (await this.engine.load(source, view)) {
         this.entered(start)
