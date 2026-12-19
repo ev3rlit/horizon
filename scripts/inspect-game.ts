@@ -4,6 +4,7 @@ import { declarationSource } from '../src/engine/authoring'
 import { z } from 'zod'
 import {
   compileGame,
+  game,
   asIssue,
   issue,
   errorSchema,
@@ -38,7 +39,14 @@ import { pluginSchema, pluginLockSchema } from '../src/engine/plugins'
 import { featuresFor, gameFeatures } from '../works/library'
 import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
-import { compileDomain, domainSchema } from '../src/engine/domains'
+import {
+  compileDomain,
+  compileMeter,
+  compileMotion,
+  domainSchema,
+  meterSchema,
+  motionSchema,
+} from '../src/engine/domains'
 import {
   intentSchema,
   editSchema,
@@ -165,6 +173,7 @@ async function inspect() {
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
+        'everlight-inspect <meter|motion> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
@@ -182,7 +191,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -249,6 +258,8 @@ async function inspect() {
         'snapshot',
         'task',
         'domain',
+        'meter',
+        'motion',
         'intent',
         'edit',
         'network',
@@ -284,6 +295,8 @@ async function inspect() {
       snapshot: snapshotSchema,
       task: taskSchema,
       domain: domainSchema,
+      meter: meterSchema,
+      motion: motionSchema,
       intent: intentSchema,
       edit: editSchema,
       network: networkSchema,
@@ -625,13 +638,18 @@ async function inspect() {
       ...(values.trace ? { changes, decisions, outputs, diagnostics, effects, omitted } : {}),
     }
   }
-  const wiring =
-    document && typeof document === 'object' && 'kind' in document && document.kind === 'signals'
-      ? compileSignals(document)
-      : undefined
+  const tag = document && typeof document === 'object' && 'kind' in document ? document.kind : undefined
+  const wiring = tag === 'signals' ? compileSignals(document) : undefined
+  const part =
+    tag === 'meter'
+      ? compileMeter(document)
+      : tag === 'verticalBody'
+        ? compileMotion(document)
+        : undefined
   project = wiring?.sourcePath
   const plan =
     wiring?.game ??
+    (part && compileGame(game(part.entity))) ??
     scenario?.plan ??
     compileGame(
       document && typeof document === 'object' && 'compose' in document
@@ -655,7 +673,7 @@ async function inspect() {
   return {
     ok: outcome.ok,
     ...(!outcome.ok && { error: outcome.error, issues: [outcome.error] }),
-    kind: wiring ? 'signals' : scenario ? 'scenario' : 'game',
+    kind: part?.ir.kind ?? (wiring ? 'signals' : scenario ? 'scenario' : 'game'),
     ...(wiring && { links: wiring.links }),
     ...(scenario && { inputs: scenario.ir.inputs }),
     time: clock?.timeAt(seconds(run.time)),

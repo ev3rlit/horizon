@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "verticalBody"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "cadence"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "trigger": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "frequency"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "window": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "kind",
+            "count",
+            "window"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "trigger"
+      ],
+      "additionalProperties": false
+    },
+    "height": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "velocity": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "gravity": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "accepts": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "normalized",
+            "ratio",
+            "m",
+            "cm",
+            "km",
+            "s",
+            "ms",
+            "kg",
+            "g",
+            "m/s",
+            "km/h",
+            "m/s2",
+            "N",
+            "Hz",
+            "rad",
+            "deg"
+          ]
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "unit",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "id",
+    "clock",
+    "height",
+    "velocity",
+    "gravity",
+    "accepts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "quantity"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "normalized",
+                "ratio",
+                "m",
+                "cm",
+                "km",
+                "s",
+                "ms",
+                "kg",
+                "g",
+                "m/s",
+                "km/h",
+                "m/s2",
+                "N",
+                "Hz",
+                "rad",
+                "deg"
+              ]
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "unit",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "sum",
+                "difference",
+                "times",
+                "per"
+              ]
+            },
+            "left": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "right": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "convert"
+            },
+            "source": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "to": {
+              "type": "string",
+              "enum": [
+                "normalized",
+                "ratio",
+                "m",
+                "cm",
+                "km",
+                "s",
+                "ms",
+                "kg",
+                "g",
+                "m/s",
+                "km/h",
+                "m/s2",
+                "N",
+                "Hz",
+                "rad",
+                "deg"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "remap"
+            },
+            "source": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "from": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "normalized",
+                    "ratio",
+                    "m",
+                    "cm",
+                    "km",
+                    "s",
+                    "ms",
+                    "kg",
+                    "g",
+                    "m/s",
+                    "km/h",
+                    "m/s2",
+                    "N",
+                    "Hz",
+                    "rad",
+                    "deg"
+                  ]
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "unit",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "to": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "normalized",
+                    "ratio",
+                    "m",
+                    "cm",
+                    "km",
+                    "s",
+                    "ms",
+                    "kg",
+                    "g",
+                    "m/s",
+                    "km/h",
+                    "m/s2",
+                    "N",
+                    "Hz",
+                    "rad",
+                    "deg"
+                  ]
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "unit",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

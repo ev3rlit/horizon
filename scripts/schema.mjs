@@ -8,7 +8,7 @@ import {
   snapshotSchema,
 } from 'everlight-engine/core'
 import { failureReportSchema, eventBatchSchema, deliveryReportSchema } from 'everlight-engine/composition'
-import { domainSchema } from 'everlight-engine/domains'
+import { domainSchema, meterSchema, motionSchema } from 'everlight-engine/domains'
 import { intentSchema, editSchema } from 'everlight-engine/intent'
 import { networkSchema, protocolSchema, roomSchema } from 'everlight-engine/network'
 import { behaviorSchema } from 'everlight-engine/ai'
@@ -41,6 +41,8 @@ for (const [name, schema] of Object.entries({
   snapshot: snapshotSchema,
   task: taskSchema,
   domain: domainSchema,
+  meter: meterSchema,
+  motion: motionSchema,
   intent: intentSchema,
   edit: editSchema,
   network: networkSchema,

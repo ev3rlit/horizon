@@ -7,6 +7,8 @@ import { domainSchema } from './schema.js'
 import { linkDomain } from './execution.js'
 export type { GamePort, Hit, Presentation, Receipt } from './execution.js'
 export * from './physics.js'
+export * from './audio.js'
+export * from './motion.js'
 export * from './schema.js'
 
 export function compileDomain(source: unknown) {

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · PCM 진폭과 수직 운동을 신호로 연결하고 실제 녹음으로 대조
+
+- `0c7a70e` 이후 `src/engine/domains/{audio,motion,index}.ts`에 `audioMeter`와 `verticalBody`를 추가했다. RMS 또는 피크로 1~32채널의 정규화 PCM을 분석하고 ECS 입력으로 기록한다. 잘못된 블록은 스트림 상태에 반영하지 않는다. 한 물리 단계에서 높이와 속도가 같은 초기값을 읽는다. 자유 낙하만 다루며 지면 접촉과 공기 저항은 포함하지 않는다. 원음과 처리 중인 구간은 호스트가 소유한다.
+- `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, `package.json`, `docs/{domains.ko.md,meter.schema.json,motion.schema.json}`, `tests/{consumer.mjs,composition-meter.test.ts,composition-motion.test.ts,audio-motion.mjs}` 갱신. 관련 없는 지형 작업과 별도 CLI 커밋은 보존했다. `artifacts/engine/{meter-red,motion-red}.log`에서 새 공개 함수 부재를 확인한 뒤 반대 위상·잘못된 입력·주기·분할·복원·산술 실패를 테스트했다.
+- `OUT=artifacts/engine/recordings npm run test:domains:audio`로 저장소의 48 kHz 스테레오 물소리 40초와 바람 55초를 처리했다. `recordings/comparison.json`의 950개 진폭은 FFmpeg astats의 표시값과 최대 0.0000005 dB 이내, 5,700개 틱의 최종 높이는 별도 음량값으로 계산한 결과와 0.000001 m 이내였다. 비정규 블록 4,464개, 중간 저장·복원과 CLI 재생은 한 번에 처리한 결과와 일치했다.
+- `check`, `build:core`, `schema`, `test:composition` 438건, `worlds:check` 11개, `npm test` 846건, `test:consumer` 통과. 분리본에서 스키마 일치, 타입 검사, 9개 월드, 회귀 19건과 실제 음원 검사 통과. `artifacts/engine/{motion-initial,meter-audio,motion-schema,motion-full,motion-consumer,motion-isolated}.log` 참조.
+- 다음은 시나리오의 기능 조합에 신호 연결을 추가하는 것이다. 작성 시점에 컴포넌트·단위·주기 오타를 원문에 대응시키고 배포 시점에는 원래의 게임·시계·입력만으로 같은 결과를 실행할 수 있어야 한다.
+
 ## 2026-12-20 KST · Studio와 언어 서버에서 단위 계산 및 신호 연결 검사
 
 - `effb3a9` 이후 `src/engine/{review.ts,language/index.ts,language/links.ts,language/suggest.ts}`와 `src/studio/SourceInspector.tsx`에 제작 파일의 단위·연결 검증과 미리보기를 추가했다. 입력은 파생값을 포함하고 출력은 쓸 수 있는 값만 제안한다. 구간 판단과 실행은 같은 컴파일러를 사용한다. Studio는 현재 수신값을 처음 8개까지 보여 준다.

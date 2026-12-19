@@ -109,6 +109,8 @@ try {
     'snapshot.schema.json',
     'task.schema.json',
     'domain.schema.json',
+    'meter.schema.json',
+    'motion.schema.json',
     'domains.ko.md',
     'intent.schema.json',
     'edit.schema.json',

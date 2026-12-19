@@ -118,3 +118,50 @@ try {
 - `runtime.subscribeSimulationError((error, handling) => …)`는 게임 진행과 실시간 명령에서 발생한 오류를 받는다. `runtime.inspectSimulation()?.diagnostics`는 초기화와 탐색까지 포함한 [현재 재생 이력](algebra.ko.md#거부된-입력이-포함된-월드-재생)을 돌려준다. 이 구독은 출력과 함께 실행 선언을 교체할 때 해제된다. 전달 중에 월드를 교체하거나 종료하면 `timeline.reentrant`가 발생한다. 장치 호출이 끝난 뒤 교체한다.
 
 `runtime.load(source, true)`와 `runtime.update(source)`에서 시드와 시뮬레이션 선언이 같으면 재질을 바꿔도 실시간 기록과 출력 구독이 이어진다. 입력, 규칙, 바인딩 등 실행 선언을 변경하면 새 타임라인을 시작한다. `subscribeFrame`의 `generation`이 바뀌는 시점에 새 출력 경로를 연결한다.
+
+## 녹음의 진폭으로 중력 바꾸기
+
+음성이나 음악에서 얻은 PCM은 호스트에 남기고 게임에는 구간이 끝날 때 측정한 값만 전달한다. 아래 코드는 처음 0.5초에 양쪽 위상이 반대인 소리를 입력한다. 첫 구간의 실효값은 0.5다. 다음 물리 틱에서 이를 중력 11 m/s²로 읽는다. 이후 구간은 무음이다. 시간 기준을 연결하는 자세한 방법은 [신호 연결](signals.ko.md)을 참고한다.
+
+```js
+import assert from 'node:assert/strict'
+import { frequency, game, ref } from 'everlight-engine/composition'
+import { audioMeter, rms, compileMeter, verticalBody, compileMotion } from 'everlight-engine/domains'
+import { quantity, normalized, accelerationRange, per } from 'everlight-engine/units'
+import { cadence, atTick, remap, bind, signals, compileSignals } from 'everlight-engine/signals'
+
+const music = compileMeter(audioMeter('Music', cadence('audio', frequency(2)), rms()))
+const physics = cadence('physics', frequency(60))
+const stone = compileMotion(verticalBody('Stone', physics, {
+  height: quantity('m', 100),
+  gravity: per(quantity('N', 12), quantity('kg', 3)),
+  accepts: accelerationRange(0, 20),
+}))
+const gravityFrom = level =>
+  remap(atTick(physics, level), normalized(), accelerationRange(2, 20))
+const linked = compileSignals(signals('Link', game(music.entity, stone.entity),
+  bind(stone.gravity, gravityFrom(music.amplitude))))
+
+const left = Float32Array.of(0.5, -0.5, 0, 0)
+const right = Float32Array.of(-0.5, 0.5, 0, 0)
+const recording = music.read(4, left, right)
+assert.ok(recording.ok)
+const run = linked.game.create({ inputs: recording.value.inputs })
+run.advanceTo(0.5)
+assert.equal(run.read(ref('Stone', 'gravity')), 2)
+run.advanceTo(1)
+assert.equal(run.read(ref('Stone', 'gravity')), 11)
+assert.ok(Math.abs(run.read(ref('Stone', 'height')) - 97.875) < 1e-9)
+run.advanceTo(1.1)
+assert.equal(run.read(ref('Stone', 'gravity')), 2)
+run.dispose()
+```
+
+- `compileMeterResult`와 `compileMotionResult`는 실패를 데이터로 받는다. [음량계](meter.schema.json)와 [수직 운동](motion.schema.json) 선언은 JSON·YAML로 보관할 수 있다. `everlight-inspect --schema=meter`와 `--schema=motion`으로 같은 스키마를 얻는다. 각각의 선언에 `--ir`을 붙이면 독립적인 게임을 출력한다. 음량계는 `--replay`로 측정값을 재생할 수 있다.
+- `rms()`는 모든 채널과 프레임의 제곱 평균에 제곱근을 취한다. `peak()`는 절댓값의 최댓값을 구한다. 입력은 초당 프레임 수와 같은 길이의 `Float32Array` 채널 1~32개다. 각 값은 −1 이상 1 이하의 유한수여야 한다. 출력은 0~1이다. 구간마다 최소 한 프레임이 있어야 한다.
+- `music.read(rate, ...channels)`는 한 번에 처리한다. 여러 묶음이라면 `music.stream(rate, channelCount)`의 성공값에서 `push(...channels)`를 호출한다. 반환값의 `frames`는 지금까지 읽은 프레임 수, `pending`은 다음 구간으로 넘길 프레임 수다. `inputs`는 이번에 끝난 구간에 대한 입력만 포함한다. 새 묶음이 실패하면 그 묶음을 읽기 전 상태가 유지된다. 잘못된 샘플은 `audio.sample`, 채널과 묶음 안의 위치는 `path`, 전체 프레임 번호는 `context.frame`으로 확인한다.
+- 구간의 프레임 번호와 입력 시각은 같은 시작점에서 각각 가장 가까운 프레임과 마이크로초로 반올림한다. 중간 구간에 무음을 덧붙이지 않는다. 게임 시간은 24시간까지이며 묶음 하나와 게임 입력 기록 하나에 각각 최대 4,096개 이벤트를 넣을 수 있다. 저장 파일에는 게임 입력과 진행 상태가 들어간다. 처리 중인 원음과 끝나지 않은 구간의 합계는 음량계 스트림의 수명에 속한다.
+- `verticalBody`의 위쪽이 양수다. 각 단계의 중력 크기 `g`는 0 이상이고 `accepts` 범위 안에 있어야 한다. 스텝 `dt`는 주기 구간을 횟수로 나눈 값이다. 한 단계 동안 가속도가 일정하다고 보고 `높이 + 속도 × dt − g × dt² / 2`, `속도 − g × dt`를 함께 반영한다. 지면 충돌과 공기 저항은 이 자유 낙하 식의 범위 밖이다.
+- 동시각에는 신호를 읽고 물리 스텝을 처리한 뒤 녹화 입력을 받는다. 첫 측정 전의 진폭은 0이다. 신호가 연결되면 첫 틱에서 중력의 초기값이 변환값으로 갱신된다. 위의 예제는 0.5초씩 차례로 2와 11 m/s²를 적용한다.
+
+저장소에서 FFmpeg와 FFprobe가 있는 환경으로 `npm run test:domains:audio`를 실행하면 기존 `assets/field-audio/water.ogg`와 `wind.ogg`를 사용한다. 0.1초별 실효값을 FFmpeg `astats`와 대조하고, 60 Hz 자유 낙하의 최종 위치와 속도, 임의 크기 입력, 중간 복원 및 CLI 재생을 비교한다. `artifacts/audio-motion`에 신호 선언, 두 입력 기록과 비교 결과를 남긴다.

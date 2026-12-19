@@ -119,6 +119,15 @@ try {
     bind(gravity,remap(level,normalized(),accelerationRange(2,20)))
     // @ts-expect-error A distance cannot be added to a duration.
     sum(distance(meters(1)), elapsed(seconds(1)))
+    import {audioMeter,compileMeter,compileMotion,verticalBody,rms} from 'everlight-engine/domains'
+    import {quantity} from 'everlight-engine/units'
+    const monitor = compileMeter(audioMeter('Radio',cadence('analysis',frequency(10)),rms()))
+    const body = compileMotion(verticalBody('Body',physics,{height:distance(meters(100)),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)}))
+    const recording=monitor.read(48000,new Float32Array(48000))
+    const entered=signals('Wire',game(monitor.entity,body.entity),bind(body.gravity,gravityFrom(monitor.amplitude)))
+    if(recording.ok)compileSignals(entered).game.create({inputs:recording.value.inputs}).advanceTo(1)
+    // @ts-expect-error Velocity must be a speed.
+    verticalBody('Drop',physics,{height:distance(meters(100)),velocity:quantity('m',1),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)})
     const meter = entityResult('Dock',component('ticks',0))
     const counter = systemResult('Pulse',matching('ticks'),when(frequency(60),increment('ticks',1)))
     const harbor: Result<Game> = gameResult(composeResult(meter,counter))
@@ -206,7 +215,7 @@ try {
     import { worldSchema, gameSchema, replaySchema, recordingSchema, changeSchema, snapshotSchema } from 'everlight-engine/core'
     import { clockSchema } from 'everlight-engine/time'
     import { bundleSchema, querySchema } from 'everlight-engine/game-data'
-    import {domainSchema} from 'everlight-engine/domains'
+    import {domainSchema,meterSchema,motionSchema} from 'everlight-engine/domains'
     import {intentSchema,editSchema} from 'everlight-engine/intent'
     import {networkSchema,protocolSchema,roomSchema} from 'everlight-engine/network'
     import {behaviorSchema} from 'everlight-engine/ai'
@@ -229,7 +238,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -414,6 +423,19 @@ try {
   assert.equal(badLevel.error.code,'signal.outOfRange')
   assert.deepEqual(badLevel.locations[0].source,['bindings',0,'signal','source'])
   assert.deepEqual(badLevel.diagnosticLocations[0][0].source,badLevel.locations[0].source)
+  const physicsClock={kind:'cadence',id:'physics',trigger:{kind:'frequency',count:60,window:1}}
+  const instrument={kind:'meter',version:1,id:'Air',clock:physicsClock,analysis:{kind:'rms'}}
+  await writeFile(join(root,'air.meter.json'),JSON.stringify(instrument))
+  await writeFile(join(root,'level.json'),JSON.stringify([{at:.5,event:'amplitudeSample',entity:'Air',value:{level:.75}}]))
+  assert.equal(inspect('air.meter.json','--replay=level.json','--at=1s').state.values['Air.amplitude'],.75)
+  const amount=(unit,value)=>({kind:'quantity',unit,value})
+  const fall={kind:'verticalBody',version:1,id:'Cargo',clock:physicsClock,height:amount('m',100),velocity:amount('m/s',0),
+    gravity:{kind:'per',left:amount('N',12),right:amount('kg',3)},accepts:{unit:'m/s2',min:0,max:20}}
+  await writeFile(join(root,'fall.motion.json'),JSON.stringify(fall))
+  const drop=inspect('fall.motion.json','--at=2s')
+  assert.equal(drop.kind,'verticalBody')
+  assert.ok(Math.abs(drop.state.values['Cargo.height']-92)<1e-9)
+  assert.deepEqual(inspect('fall.motion.json','--ir').entities.map(item=>item.id),['Cargo'])
   const harborReport = inspect('harbor.trials.json')
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])
