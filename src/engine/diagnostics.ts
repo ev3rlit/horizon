@@ -1,0 +1,120 @@
+import { z } from 'zod'
+import { sourceText, lineIndex } from './source-text.js'
+import { attempt, readIssue, type EngineIssue, type SourcePath } from './result.js'
+import type { TraceSource } from './composition/library.js'
+import { parallelReport } from './composition/parallel.js'
+import { freeze } from './declarations.js'
+
+export type SourcePosition = { line: number; column: number; offset: number }
+export type Diagnostic = Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
+  /** Path actually present in the source, plus an expanded row if applicable. */
+  source: SourcePath
+  origin?: SourcePath
+  match: 'exact' | 'ancestor' | 'generated' | 'syntax'
+  start: SourcePosition
+  end: SourcePosition
+  parent?: number
+  branch?: number
+  validator?: string
+  file?: string
+}
+
+const details = z.array(
+  z.object({
+    code: z.string(),
+    message: z.string(),
+    path: z.array(z.union([z.string(), z.int().nonnegative()])),
+  }),
+)
+const samePath = (a: SourcePath, b: SourcePath) =>
+  a.length === b.length && a.every((value, i) => value === b[i])
+
+/** Use a separate source for each compilation. The interpreter receives only
+ * the parsed document, the runtime and its snapshots never retain source text. */
+export function declarationSource(text: string, format: 'json' | 'yaml', file?: string) {
+  const parser = sourceText(text, format)
+  const document = attempt(parser.read, 'validation', 'declaration.invalid')
+  const calls: { entities: SourcePath[]; systems: SourcePath[] } = { entities: [], systems: [] }
+  const trace: TraceSource = (group, index, origin) => {
+    calls[group][index] = [...origin]
+  }
+  let position: ReturnType<typeof lineIndex> | undefined
+
+  function locate(path: SourcePath, base: SourcePath) {
+    position ??= lineIndex(text)
+    if (!document.ok) {
+      const [start, end] = parser.invalid()
+      return { match: 'syntax' as const, source: [], start: position(start), end: position(end) }
+    }
+    const [group, index] = path
+    let origin: SourcePath | undefined
+    let source = [...base, ...path]
+    if (!base.length && group === 'inputs' && Array.isArray(document.value)) source = path.slice(1)
+    if (!base.length && (group === 'entities' || group === 'systems') && typeof index === 'number') {
+      origin = calls[group][index]
+      if (origin) source = [...origin]
+      else if (!parser.range([group])) {
+        for (const prefix of [['game'], ['simulation', 'game']]) {
+          if (parser.range([...prefix, group])) {
+            source = [...prefix, ...path]
+            break
+          }
+        }
+      }
+    }
+    let match: Diagnostic['match'] = origin ? 'generated' : 'exact'
+    let range = parser.range(source)
+    while (!range && source.length) {
+      if (!origin) match = 'ancestor'
+      source.pop()
+      range = parser.range(source)
+    }
+    const [start, end] = range ?? [0, 0]
+    return { match, source, ...(origin && { origin }), start: position(start), end: position(end) }
+  }
+
+  function diagnose(value: EngineIssue): readonly Diagnostic[] {
+    const out: Diagnostic[] = []
+    function visit(problem: EngineIssue, base: SourcePath, parent?: number, branch?: number) {
+      const { code, kind, phase, path, message, cause } = problem
+      const at = out.length
+      const add = (path: SourcePath, message?: string, validator?: string) => {
+        out.push({
+          code,
+          kind,
+          phase,
+          path,
+          ...locate(path, base),
+          ...(message !== undefined && { message }),
+          ...(validator && { validator }),
+          ...(file !== undefined && { file }),
+          ...(parent !== undefined && { parent }),
+          ...(branch !== undefined && { branch }),
+        })
+      }
+      const meta = code === 'schema.invalid' ? details.safeParse(problem.context.issues) : undefined
+      if (meta?.success && meta.data.length)
+        for (const entry of meta.data) add(entry.path, entry.message, entry.code)
+      else add(path, message)
+      // Only a plugin's diagnostic paths are relative to its options. Other
+      // handlers and their causes already carry complete game paths.
+      if (cause) visit(cause, code === 'feature.expand' ? [...base, ...path] : base, at)
+      function branches(group: EngineIssue) {
+        const report = parallelReport(group)
+        if (!report) return
+        for (const [i, child] of report.branches.entries()) {
+          if (child.status !== 'failed') continue
+          // A group with one failed branch promotes the child's code and path.
+          // Its nested report still contains independent diagnostic locations.
+          if (child.error.code === code && samePath(child.error.path, path)) branches(child.error)
+          else visit(child.error, base, at, i)
+        }
+      }
+      branches(problem)
+    }
+    visit(readIssue(value), [])
+    return freeze(out)
+  }
+
+  return Object.freeze({ read: () => document, trace, diagnose })
+}

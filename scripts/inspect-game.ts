@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationSource } from '../src/engine/authoring'
 import { z } from 'zod'
 import {
   compileGame,
@@ -13,7 +13,8 @@ import {
   standardAlgebra,
   type EffectChange,
   type EngineIssue,
-  game,
+  expandGame,
+  EngineFault,
   gameSchema,
   replaySchema,
   timeline,
@@ -43,13 +44,53 @@ import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
 
-const source = declarationReader((document) => document)
-async function read(file: string): Promise<unknown> {
+type DocumentSource = ReturnType<typeof declarationSource>
+const sources: Partial<Record<'main' | 'replay' | 'behavior', DocumentSource>> = {}
+let reading: DocumentSource | undefined
+
+async function read<T>(
+  file: string,
+  interpret: (input: unknown) => T,
+  role?: keyof typeof sources,
+): Promise<T> {
   const text = await readFile(file, 'utf8')
   if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error('입력은 4 MiB 이내여야 합니다.')
-  if (/\.json$/i.test(file)) return source.json(text)
-  if (!/\.ya?ml$/i.test(file)) throw Error('JSON 또는 YAML 파일을 지정하세요.')
-  return source.yaml(text)
+  if (!/\.(json|ya?ml)$/i.test(file)) throw Error('JSON 또는 YAML 파일을 지정하세요.')
+  const source = declarationSource(text, /\.json$/i.test(file) ? 'json' : 'yaml', file)
+  reading = source
+  if (role) sources[role] = source
+  const doc = source.read()
+  if (!doc.ok) throw new EngineFault(doc.error)
+  const value = interpret(doc.value)
+  reading = undefined
+  return value
+}
+
+function locations(error: EngineIssue) {
+  const key = error.path[0]
+  const source =
+    reading ??
+    (key === 'inputs' ? sources.replay : key === 'root' ? sources.behavior : undefined) ??
+    sources.main
+  return source?.diagnose(error)
+}
+
+// Source positions describe files on this machine. Keep the actual issue
+// identical to the data returned to headless hosts and replay verification.
+function publish(value: unknown) {
+  if (!value || typeof value !== 'object') return value
+  const failure =
+    'ok' in value && value.ok === false && 'error' in value
+      ? errorSchema.safeParse(value.error)
+      : undefined
+  const trace =
+    'diagnostics' in value && Array.isArray(value.diagnostics) ? value.diagnostics : undefined
+  if (!failure?.success && !trace?.length) return value
+  return {
+    ...value,
+    ...(failure?.success && { locations: locations(failure.data) }),
+    ...(trace?.length && { diagnosticLocations: trace.map(locations) }),
+  }
 }
 
 // Only registered features are executable. No dynamic import of user input.
@@ -152,7 +193,11 @@ async function inspect() {
     throw Error('월드, 게임, 카탈로그 파일 하나 또는 meridian, polar-relay를 지정하세요.')
   const [path] = positionals
   const document =
-    path === 'meridian' ? meridian('sand') : path === 'polar-relay' ? polarWalk : await read(path)
+    path === 'meridian'
+      ? meridian('sand')
+      : path === 'polar-relay'
+        ? polarWalk
+        : await read(path, (raw) => raw, 'main')
   const isDomain =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'domain'
   if (values.behavior !== undefined && !isDomain) throw Error('--behavior에는 도메인 선언이 필요합니다.')
@@ -177,10 +222,10 @@ async function inspect() {
       values.snapshot
     )
       throw Error('시뮬레이션 조건은 원본 시나리오와 목표에 지정합니다.')
-    const data = values.data ? openCatalogs(await read(values.data)) : undefined
+    const data = values.data ? await read(values.data, openCatalogs) : undefined
     const env = { data, features: data ? featuresFor(data) : gameFeatures }
     if (values.edit) {
-      const edited = editScenario(document, await read(values.edit))
+      const edited = await read(values.edit, (edit) => editScenario(document, edit))
       if (!edited.ok) {
         process.exitCode = 1
         return edited
@@ -201,7 +246,7 @@ async function inspect() {
   if (values.data && !isScenario) throw Error('--data는 시나리오에서만 사용할 수 있습니다.')
   if (document && typeof document === 'object' && 'format' in document) {
     const catalogs = openCatalogs(document)
-    const query = values.query ? querySchema.parse(await read(values.query)) : undefined
+    const query = values.query ? await read(values.query, querySchema.parse) : undefined
     return {
       ok: true,
       kind: 'catalog',
@@ -216,16 +261,17 @@ async function inspect() {
   if (values.query) throw Error('--query는 게임 데이터 카탈로그에서만 사용할 수 있습니다.')
   if (isScenario && [values.clock, values.replay, values.seed].some((v) => v !== undefined))
     throw Error('시나리오의 시계, 입력, 시드는 문서에서 지정합니다.')
-  const data = values.data ? openCatalogs(await read(values.data)) : undefined
+  const data = values.data ? await read(values.data, openCatalogs) : undefined
   const scenario = isScenario
     ? compileScenario(document, {
         features: data ? featuresFor(data) : gameFeatures,
         data,
+        traceSource: sources.main?.trace,
       })
     : undefined
   const events =
-    scenario?.ir.inputs ?? (values.replay ? replaySchema.parse(await read(values.replay)) : [])
-  const clock = scenario?.clock ?? (values.clock ? compileClock(await read(values.clock)) : undefined)
+    scenario?.ir.inputs ?? (values.replay ? await read(values.replay, replaySchema.parse, 'replay') : [])
+  const clock = scenario?.clock ?? (values.clock ? await read(values.clock, compileClock) : undefined)
   function seek(value: string) {
     if (/^\d{4}-/.test(value)) {
       if (!clock) throw Error('달력 시각을 사용하려면 --clock을 지정하세요.')
@@ -276,7 +322,7 @@ async function inspect() {
     if (!values.behavior || values.verify || values.snapshot)
       throw Error('도메인의 행동 선택에는 --behavior를 지정하세요.')
     const domain = compileDomain(document)
-    const plan = compileBehavior(await read(values.behavior), domain)
+    const plan = await read(values.behavior, (doc) => compileBehavior(doc, domain), 'behavior')
     if (values.ir) return plan.ir
     const seed = z.uint32().parse(Number(values.seed ?? 0))
     const run = domain.game.prepare({ ...observers, inputs: events, seed })
@@ -371,7 +417,7 @@ async function inspect() {
     scenario?.plan ??
     compileGame(
       document && typeof document === 'object' && 'compose' in document
-        ? game(gameFeatures.expand(document))
+        ? expandGame(gameFeatures, document, sources.main?.trace)
         : document,
     )
   if (values.ir) return scenario?.ir ?? plan.ir
@@ -403,10 +449,10 @@ async function inspect() {
 }
 
 try {
-  console.log(JSON.stringify(await inspect(), null, 2))
+  console.log(JSON.stringify(publish(await inspect()), null, 2))
 } catch (error) {
   const problem = asIssue(error, 'validation', 'input.invalid')
   const issues = error instanceof z.ZodError ? error.issues : [problem]
-  console.log(JSON.stringify({ ok: false, error: problem, issues }, null, 2))
+  console.log(JSON.stringify(publish({ ok: false, error: problem, issues }), null, 2))
   process.exitCode = 1
 }

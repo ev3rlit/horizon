@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 원문 위치와 CLI 오류 대조
+
+- `src/engine/{authoring,source-text,diagnostics}.ts`에 `declarationSource`를 추가했다. `trace`가 게임 조립 과정에서 여러 엔티티·시스템, 교체, 카탈로그 행을 작성 위치와 연결한다. `diagnose`는 원래 오류를 그대로 두고 UTF-16 범위, 원인과 병행 분기별 위치를 돌려준다. `scripts/inspect-game.ts`의 `locations`는 원문, 리플레이와 행동 파일을 구분한다. `docs/algebra.ko.md`에 공개 예제를 실었다.
+- `tests/composition-{locations,inspect,plugin}.test.ts` 17건 통과. 중첩 병행에서 실패한 분기가 하나일 때 바깥쪽에 승격된 코드와 일치하는 하위 오류까지 빠지던 사례를 `artifacts/engine/locations-proxy-before.log`로 재현하고 고쳤다. `npm run check`, `npm run build:core`, `npm run test:composition` 185건, `npm run worlds:check` 11개, `npm run test:consumer` 통과. `tests/consumer.mjs`의 기존 월드 2개 관련 변경은 보존했다. 로그는 `artifacts/engine/{locations-pass,inspect-types,locations-consumer}.log`.
+- 다음은 Studio에서 같은 검사를 실행한다. 원인 항목을 선택하면 CLI 범위와 같은 실제 문자열이 선택되고, 검사나 취소가 열려 있는 월드에 영향을 주지 않아야 한다.
+
 ## 2026-12-20 KST · 플러그인의 Result 계약과 원인 보존
 
 - `src/engine/composition/library.ts`의 `defineFeatureResult`와 `expandResult`는 등록한 기능이 직접 실패를 반환할 수 있게 한다. `feature.expand`에 기능 이름과 호출 경로, `cause`에 원래 오류를 담는다. 스택, 순환 참조, 잘못된 형태는 `feature.invalidResult`로 차단한다. `src/engine/scenario.ts`에서 쿼리로 펼친 호출을 다시 원본 호출과 행 번호로 연결한다. 예제는 `docs/algebra.ko.md`를 참고한다.

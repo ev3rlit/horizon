@@ -9,7 +9,8 @@ import {
   type ClockSpec,
   type InstantSpec,
 } from './chrono/index.js'
-import { game, type GamePart, type Part } from './composition/dsl.js'
+import type { Part } from './composition/dsl.js'
+import { expandGame, type GameLibrary, type TraceSource } from './composition/library.js'
 import { CompositionError, ticks } from './composition/plan.js'
 import {
   gameSchema,
@@ -79,7 +80,8 @@ export function scenario(base: Config | Scenario, ...parts: Part<ScenarioPart>[]
 
 export type ScenarioSources = CompileOptions & {
   data?: Catalogs
-  features?: { expand(document: unknown): readonly GamePart[] }
+  features?: GameLibrary
+  traceSource?: TraceSource
 }
 export const compileScenarioResult = (document: unknown, sources?: ScenarioSources) =>
   attempt(() => compileScenario(document, sources), 'compile', 'scenario.invalid')
@@ -97,7 +99,10 @@ function atPath<T>(path: Path, read: () => T): T {
 
 /** Resolve all external reads before publishing the self-contained game and replay.
  * An exported program can be opened without a library, a catalog or a filesystem. */
-export function compileScenario(document: unknown, { data, features, algebra }: ScenarioSources = {}) {
+export function compileScenario(
+  document: unknown,
+  { data, features, algebra, traceSource }: ScenarioSources = {},
+) {
   checkTree(document)
   // Select one exact schema so authoring diagnostics keep their original paths.
   const doc =
@@ -148,7 +153,15 @@ export function compileScenario(document: unknown, { data, features, algebra }: 
       }
     }
     try {
-      return game(features.expand({ version: 1, compose: calls }))
+      return expandGame(
+        features,
+        { version: 1, compose: calls },
+        traceSource &&
+          ((group, index, path) => {
+            const call = path[1]
+            if (typeof call === 'number' && paths[call]) traceSource(group, index, paths[call])
+          }),
+      )
     } catch (error) {
       if (error instanceof EngineFault && error.data.code === 'feature.expand') {
         const [group, index, key, ...tail] = error.data.path

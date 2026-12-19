@@ -192,6 +192,13 @@ try {
   assert.equal(failed.status, 1, failed.stderr)
   const failure = JSON.parse(failed.stdout)
   assert.deepEqual(failure.error, expectedFailure)
+  const original = await readFile(join(root, 'closed.json'), 'utf8')
+  assert.deepEqual(
+    failure.locations.map(({ file, start, end }) => [
+      file, JSON.parse(original.slice(start.offset, end.offset)).code,
+    ]),
+    [['closed.json', 'key.missing'], ['closed.json', 'cabinet.closed']],
+  )
   assert.deepEqual(failure.outputs, [])
   assert.equal(failure.state.time, 1)
   assert.equal(failure.state.values['Door.n'], 0)

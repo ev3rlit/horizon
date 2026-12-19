@@ -1,9 +1,9 @@
+import { assembleGame, replaceById } from './assembly.js'
 import { checkTree } from '../declarations.js'
 import type { ErrorSelector } from '../result.js'
 import type { z } from 'zod'
 import {
   entitySchema,
-  gameSchema,
   probability,
   type Component,
   type Condition,
@@ -208,14 +208,6 @@ type EntityMember =
   Component | Relation | Rule | ReturnType<typeof override<Component | Relation | NamedRule>>
 export type EntityPart = Entity | EntityMember
 
-function replaceById<T extends { id?: string }>(items: T[], item: T & { id: string }) {
-  const matches = (candidate: T) => candidate.id === item.id
-  const index = items.findIndex(matches)
-  if (index < 0) throw new Error(item.id + ' · 교체할 선언이 없습니다.')
-  if (items.findLastIndex(matches) !== index) throw new Error(item.id + ' · 중복 선언입니다.')
-  items[index] = item
-}
-
 export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
   const components = new Map<string, Component>()
   const relations = new Map<string, Relation>()
@@ -269,21 +261,5 @@ export const system = (id: string, query: string[], ...rules: Part<Rule>[]): Sys
 
 export type GamePart = Entity | System | Game | ReturnType<typeof override<Entity | System>>
 export function game(...parts: Part<GamePart>[]): Game {
-  const source: Game = { version: 1, entities: [], systems: [] }
-  for (const node of parts.flat()) {
-    if ('version' in node) {
-      checkTree(node)
-      const fragment = gameSchema.parse(node)
-      source.entities.push(...fragment.entities)
-      source.systems.push(...fragment.systems)
-    } else if (node.kind === 'override') {
-      if (node.item.kind === 'entity') replaceById(source.entities, node.item)
-      else if (node.item.kind === 'system') replaceById(source.systems, node.item)
-      else throw new TypeError('game에서는 엔티티나 시스템만 교체할 수 있습니다.')
-    } else if (node.kind === 'entity') source.entities.push(node)
-    else if (node.kind === 'system') source.systems.push(node)
-    else throw new TypeError('game에는 엔티티, 시스템, 게임 선언을 합성할 수 있습니다.')
-  }
-  checkTree(source)
-  return gameSchema.parse(source)
+  return assembleGame(parts.flat())
 }

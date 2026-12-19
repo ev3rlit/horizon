@@ -285,3 +285,39 @@ assert.deepEqual(error.cause.path, ['load'])
 직접 `pack(options)`를 호출하면 플러그인의 결과를 그대로 받습니다. 라이브러리는 `feature.expand`에 호출 위치와 기능 이름을 담고 원래 오류와 그 하위 원인을 `cause`에 보존합니다. 원인의 경로는 옵션을 기준으로 읽습니다. 카탈로그 쿼리에서 펼쳐졌다면 `compose, 호출 번호, from, 행 번호` 순서로 추적할 수 있습니다. 행 번호는 0부터 시작하는 **조회 결과 내 순서**입니다.
 
 등록한 함수가 예외를 던져도 같은 경계에서 변환합니다. 입력 검증에서 발견한 여러 스키마 문제는 `schema.invalid`의 `context.issues`에 남습니다. 호출 번호를 얻기 위해 플러그인을 다시 실행하지 않습니다.
+
+## 원본 선언에서 오류 위치 찾기
+
+`everlight-engine/authoring`의 `declarationSource`로 파일마다 하나의 원문을 엽니다. `read()` 결과의 값을 컴파일하고 `diagnose(error)`로 위치를 찾습니다. 편집할 때마다 원문을 다시 여세요.
+
+```js
+import assert from 'node:assert/strict'
+import { declarationSource } from 'everlight-engine/authoring'
+import { compileGameResult } from 'everlight-engine/composition'
+
+const text = '{"version":1,"entities":[{"kind":"entity","id":"?","components":[],"rules":[]}],"systems":[]}'
+const source = declarationSource(text, 'json', 'camp.json')
+const doc = source.read()
+const result = doc.ok ? compileGameResult(doc.value) : doc
+assert.equal(result.ok, false)
+const [diagnostic] = source.diagnose(result.error)
+assert.equal(diagnostic.file, 'camp.json')
+assert.equal(text.slice(diagnostic.start.offset, diagnostic.end.offset), '"?"')
+```
+
+일반 게임은 `compileGameResult`를 사용합니다. 기능을 합성한 문서는 `expandGame(features, doc.value, source.trace)`로 펼칩니다. 시나리오에서는 `compileScenarioResult(doc.value, { features, data, traceSource: source.trace })`로 작성 위치를 기록합니다. 이 정보는 저작 도구만 보관합니다. 원본 문서, 중간 표현, 스냅샷, 오류 자체에는 추가되지 않습니다.
+
+`everlight-inspect`는 실패 시 `error`와 함께 `locations`를 내보냅니다. `--trace`로 진단을 수집하면 `diagnosticLocations`가 각 `diagnostics` 항목의 위치를 같은 순서로 제공합니다.
+
+| 필드 | 의미 |
+| --- | --- |
+| `path` | 엔진 또는 플러그인에서 보고한 원래 경로 |
+| `source` | 실제 원문에서 선택할 수 있는 경로. 키에 마침표가 있어도 분리하지 않습니다. |
+| `origin` | 기능이 생성한 엔티티나 시스템의 호출 위치. 쿼리 결과의 행 번호를 포함할 수 있습니다. |
+| `match` | `exact`는 값, `ancestor`는 누락된 필드의 가장 가까운 상위 선언, `generated`는 생성한 호출, `syntax`는 잘못된 토큰입니다. |
+| `start`, `end` | 행과 열은 1부터, UTF-16 오프셋은 0부터 셉니다. 끝 위치는 선택 범위에서 제외합니다. |
+| `parent`, `branch` | 원인이 붙은 상위 진단의 배열 인덱스와 병행 분기의 선언 인덱스입니다. 둘 다 0부터 셉니다. |
+
+```sh
+node --import tsx --test tests/composition-{locations,inspect,plugin}.test.ts
+```

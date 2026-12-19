@@ -2,7 +2,26 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import type { Query } from '../game-data/schema.js'
 import { asIssue, attempt, EngineFault, issue, resultSchema, type Result } from '../result.js'
-import { defineFeature } from './dsl.js'
+import { defineFeature, type GamePart } from './dsl.js'
+import { assembleGame } from './assembly.js'
+import type { SourcePath } from '../result.js'
+
+type ExpandedPart = (call: number, part: number) => void
+export type GameLibrary = { expand(document: unknown, record?: ExpandedPart): readonly GamePart[] }
+export type TraceSource = (group: 'entities' | 'systems', index: number, origin: SourcePath) => void
+
+/** An optional observer keeps source locations in the authoring process only. */
+export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {
+  if (!trace) return assembleGame(features.expand(document))
+  const calls: number[] = []
+  const parts = features.expand(document, (call, part) => {
+    calls[part] = call
+  })
+  return assembleGame(parts, (group, index, part) => {
+    const call = calls[part]
+    if (call !== undefined) trace(group, index, ['compose', call, 'options'])
+  })
+}
 
 type Feature = { readonly declaration: z.ZodType }
 type Member<T> = T extends readonly (infer U)[] ? U : T
@@ -50,7 +69,7 @@ export function library<const Features extends Record<string, Feature>>(features
     compose: z.array(call).min(1).max(1024),
   })
   const envelope = schema.extend({ compose: z.array(z.unknown()).min(1).max(1024) })
-  function expand(document: unknown): readonly Output[] {
+  function expand(document: unknown, record?: ExpandedPart): readonly Output[] {
     checkTree(document)
     const calls = envelope.parse(document).compose
     const problems: z.core.$ZodIssue[] = []
@@ -67,8 +86,10 @@ export function library<const Features extends Record<string, Feature>>(features
         }
         const parts: unknown = parsed.data.options
         checkTree(parts)
+        const start = values.length
         if (Array.isArray(parts)) for (const part of parts) values.push(part)
         else values.push(parts as Output)
+        if (record) for (let part = start; part < values.length; part++) record(index, part)
       } catch (error) {
         const cause = asIssue(error, 'compile', 'feature.failed')
         const use =

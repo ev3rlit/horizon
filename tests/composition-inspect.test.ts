@@ -1,0 +1,114 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { type Diagnostic } from '../src/engine/authoring'
+import {
+  game,
+  entity,
+  component,
+  rule,
+  when,
+  event,
+  fail,
+  onError,
+  recover,
+  reject,
+  compileGame,
+} from '../src/engine/composition'
+
+function inspect(files: Record<string, string>, ...args: string[]) {
+  const root = mkdtempSync(join(tmpdir(), 'everlight-source-'))
+  try {
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(root, name), text)
+    const file = join(root, Object.keys(files)[0])
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--import',
+        'tsx',
+        'scripts/inspect-game.ts',
+        file,
+        ...args.map((arg) => arg.replace('@', root + '/')),
+      ],
+      { encoding: 'utf8' },
+    )
+    assert.equal(result.status, 1, result.stderr)
+    assert.equal(result.stderr, '')
+    const report = JSON.parse(result.stdout)
+    const locations = report.locations as Diagnostic[]
+    assert.ok(Array.isArray(locations), result.stdout.slice(0, 300))
+    return {
+      file,
+      report,
+      locations,
+      selected: locations.map((x) =>
+        files[x.file!.slice(root.length + 1)].slice(x.start.offset, x.end.offset),
+      ),
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+test('CLI maps nested causes into the main game even when the replay was read last', () => {
+  const declaration = game(
+    entity(
+      'Cabin',
+      component('logs', 1),
+      rule(
+        'light',
+        when(
+          event('light'),
+          recover(reject('logs.wet'), onError('logs.wet', fail('briquette.missing'))),
+        ),
+      ),
+    ),
+  )
+  const data = JSON.stringify(declaration, null, 2)
+  const { file, locations, selected, report } = inspect(
+    { 'cabin.json': data, 'night.json': '[{"at":1,"event":"light"}]' },
+    '--replay=@night.json',
+    '--trace',
+  )
+  const run = compileGame(declaration).create()
+  run.advanceTo(1)
+  const expected = run.trySend('light')
+  if (expected.ok) assert.fail()
+  assert.deepEqual(report.error, expected.error)
+  assert.deepEqual(
+    locations.map((x) => x.file),
+    [file, file],
+  )
+  assert.deepEqual(
+    selected.map((s) => JSON.parse(s).code),
+    ['briquette.missing', 'logs.wet'],
+  )
+  assert.equal(locations[1].parent, 0)
+})
+test('CLI selects the conflicting feature call in a generated game and validation paths in YAML', () => {
+  const text =
+    'version: 1\ncompose:\n  - use: traveller\n    options: {id: Ada, heat: 50, pace: 2}\n  - use: traveller\n    options: {id: Ada, heat: 60, pace: 4}\n'
+  const result = inspect({ 'hike.yaml': text })
+  assert.equal(result.locations[0].match, 'generated')
+  assert.equal(result.locations[0].start.line, 6)
+  assert.deepEqual(result.selected, ['{id: Ada, heat: 60, pace: 4}'])
+  const validation = inspect({ 'hike.yaml': text.replace('heat: 60, pace: 4', 'heat: 130, pace: -4') })
+  assert.deepEqual(validation.selected, ['130', '-4'])
+})
+test('A malformed or unbound replay has its own file and selection, never a span in the game', () => {
+  const gameText = JSON.stringify(game(entity('Cabin', component('logs', 1))))
+  for (const [file, expected] of [
+    ['[{"at": 0, "event": }]', '}'],
+    ['[{"at": -7, "event": "light"}]', '-7'],
+    ['[{"at": 0, "event": "light"}]', '{"at": 0, "event": "light"}'],
+  ]) {
+    const { locations, selected } = inspect(
+      { 'game.json': gameText, 'events.json': file },
+      '--replay=@events.json',
+    )
+    assert.ok(locations[0].file!.endsWith('/events.json'))
+    assert.deepEqual(selected, [expected])
+  }
+})
