@@ -3,13 +3,12 @@ import { checkTree, freeze } from '../declarations.js'
 import { sphereSchema, type Body } from '../domains/schema.js'
 import type { Part } from '../composition/dsl.js'
 import { gameSchema, id } from '../composition/schema.js'
+import { meterSchema, type Meters } from '../units/meters.js'
+export { meters, type Meters } from '../units/meters.js'
 
-const length = z.number().positive().brand<'Meters'>()
-export type Meters = z.infer<typeof length>
-export const meters = (value: number) => length.parse(value)
 const gridSchema = z.strictObject({
   kind: z.literal('grid'),
-  size: length,
+  size: meterSchema,
   radius: z.int().min(0).max(8),
 })
 const assetSchema = z.strictObject({ kind: z.literal('asset'), id })

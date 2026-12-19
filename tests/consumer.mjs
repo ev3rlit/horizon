@@ -99,6 +99,13 @@ try {
       type Game, type Result } from 'everlight-engine/composition'
     import {domainResult} from 'everlight-engine/domains'
     import {networkResult,replicate,serverOnly} from 'everlight-engine/network'
+    import {meters, distance, elapsed, per, sum, measureResult, type Quantity} from 'everlight-engine/units'
+    import {grid} from 'everlight-engine/streaming'
+    const cruise = per(distance(meters(100)), elapsed(duration('5s')))
+    const calculated: Result<Quantity<'m/s'>> = measureResult(cruise)
+    grid(meters(20))
+    // @ts-expect-error A distance cannot be added to a duration.
+    sum(distance(meters(1)), elapsed(seconds(1)))
     const meter = entityResult('Dock',component('ticks',0))
     const counter = systemResult('Pulse',matching('ticks'),when(frequency(60),increment('ticks',1)))
     const harbor: Result<Game> = gameResult(composeResult(meter,counter))
@@ -197,6 +204,7 @@ try {
     import {pluginSchema,pluginLockSchema} from 'everlight-engine/plugins'
     import {streamingSchema} from 'everlight-engine/streaming'
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
+    import {measureSchema} from 'everlight-engine/units'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -207,7 +215,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -316,6 +324,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const measureGuide = await readFile(join(root, 'node_modules', name, 'docs/units.ko.md'), 'utf8')
+  for (const [i, block] of measureGuide.split('```js\n').slice(1).entries()) {
+    const script = 'measure-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
@@ -350,6 +364,18 @@ try {
     writeFileSync('harbor.trials.json', JSON.stringify(source))
   `)
   run('harbor.mjs')
+  await writeFile(join(root, 'cruise.yaml'),
+    'kind: per\nleft: {kind: quantity, unit: m, value: 100}\nright: {kind: quantity, unit: s, value: 5}\n')
+  assert.deepEqual(inspect('cruise.yaml'), {ok:true,kind:'measure',value:{kind:'quantity',unit:'m/s',value:20}})
+  assert.equal(inspect('cruise.yaml','--ir').left.unit,'m')
+  assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/measure.schema.json','utf8')))
+  await writeFile(join(root,'stopped.yaml'), (await readFile(join(root,'cruise.yaml'),'utf8')).replace('value: 5','value: 0'))
+  const stopped = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','stopped.yaml','--ir'],{cwd:root,encoding:'utf8'})
+  assert.equal(stopped.status,1,stopped.stderr)
+  const zeroTime = JSON.parse(stopped.stdout)
+  assert.equal(zeroTime.error.code,'math.divideByZero')
+  assert.deepEqual(zeroTime.error.path,['right'])
+  assert.equal(zeroTime.locations[0].start.line,3)
   const harborReport = inspect('harbor.trials.json')
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])

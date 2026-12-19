@@ -1,0 +1,62 @@
+# 단위가 있는 계산
+
+`everlight-engine/units`에서 거리와 시간으로 속도를 계산한다. `per`가 만든 식은 JSON으로 보관하거나 다음 연산의 입력으로 쓸 수 있다. `measureResult`가 선언 전체를 검사하고 단위가 붙은 값 또는 오류를 돌려준다.
+
+```js
+import assert from 'node:assert/strict'
+import { meters, grid } from 'everlight-engine/streaming'
+import { duration } from 'everlight-engine/time'
+import { distance, elapsed, per, times, convert, quantity, measureResult } from 'everlight-engine/units'
+
+const speed = per(distance(meters(100)), elapsed(duration('5s')))
+const copy = JSON.parse(JSON.stringify(speed))
+assert.deepEqual(measureResult(copy).value, quantity('m/s', 20))
+assert.deepEqual(measureResult(convert(speed, 'km/h')).value, quantity('km/h', 72))
+
+const length = measureResult(times(speed, elapsed(duration('4s'))))
+assert.ok(length.ok)
+assert.equal(grid(meters(length.value.value)).size, 80)
+
+const gravity = per(quantity('N', 12), convert(quantity('g', 3000), 'kg'))
+assert.deepEqual(measureResult(gravity).value, quantity('m/s2', 4))
+```
+
+`distance`는 격자에서 쓰던 양의 `Meters`, `elapsed`는 게임 시간의 `Seconds`를 받는다. 부호가 있는 변위나 음의 속도는 `quantity('m', -2)`, `quantity('m/s', -3)`으로 표현한다. 시간은 기간으로 계산한다. 날짜와 시간대가 필요한 경우 [게임 시계](time-and-data.ko.md)를 이용한다.
+
+## 연산과 변환
+
+- `sum`과 `difference`의 두 입력은 단위까지 일치해야 한다. 미터에 센티미터를 더하려면 `sum(distance(meters(1)), convert(quantity('cm', 50), 'm'))`로 선언한다.
+- `convert`는 같은 물리량 사이에서만 허용된다. 길이 `m·cm·km`, 시간 `s·ms`, 질량 `kg·g`, 속도 `m/s·km/h`, 각도 `rad·deg`를 지원한다.
+- `times`와 `per`는 아래 식의 양쪽 곱셈 순서와 역방향 나눗셈을 지원한다. `m/s2`는 m/s²이다. 예를 들어 거리를 속도로 나누면 시간이다. 표의 단위로 먼저 변환한다.
+
+| 첫째 인수 | 둘째 인수 | 곱 |
+| --- | --- | --- |
+| `m/s` | `s` | `m` |
+| `m/s2` | `s` | `m/s` |
+| `m/s2` | `kg` | `N` |
+| `Hz` | `s` | `ratio` |
+
+같은 단위끼리 나누면 `ratio`이다. 모든 단위에 `ratio`를 곱하거나 나눌 수 있다. `normalized`는 중간값을 포함해 0 이상 1 이하라는 보장이 필요할 때 쓴다. `remap`은 입력과 출력의 의미를 함께 지정하는 선형 변환이다. 두 구간의 폭이 양의 유한수여야 하며 입력이 범위를 벗어나면 거부한다. 시작과 끝은 출력 구간의 양 끝값으로 정확히 옮긴다.
+
+```js
+import assert from 'node:assert/strict'
+import { quantity, range, accelerationRange, remap, measureResult } from 'everlight-engine/units'
+
+const gravity = x => remap(quantity('normalized', x), range(0, 1), accelerationRange(2, 20))
+assert.deepEqual(measureResult(gravity(0.5)).value, quantity('m/s2', 11))
+const invalid = measureResult(gravity(1.5))
+assert.equal(invalid.error.code, 'unit.normalized')
+assert.deepEqual(invalid.error.path, ['source', 'value'])
+```
+
+## 제작 파일 검사
+
+다음을 `cruise.yaml`로 저장해 `everlight-inspect cruise.yaml`을 실행하면 `value`에 `{ "kind": "quantity", "unit": "m/s", "value": 20 }`이 들어간다. `--ir`은 검증한 원식을 출력한다.
+
+```yaml
+kind: per
+left: {kind: quantity, unit: m, value: 100}
+right: {kind: quantity, unit: s, value: 5}
+```
+
+[JSON Schema](measure.schema.json)와 `everlight-inspect --schema=measure`는 문서 구조를 설명한다. `measureResult`와 검사기는 피연산자 간의 관계도 검사한다. 잘못된 단위 합산은 `unit.mismatch`, 다른 물리량으로의 변환은 `unit.conversion`, 지원하지 않는 곱셈이나 나눗셈은 `unit.operation`이다. 분모가 0이면 `math.divideByZero`가 `right`를 가리킨다. 계산은 JavaScript 유한수로 진행하고, 산술 결과가 무한대로 넘치면 `math.nonFinite`를 반환한다. 부호 있는 0은 직렬화 전후를 맞추기 위해 0으로 통일한다.

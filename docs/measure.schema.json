@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "quantity"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "normalized",
+            "ratio",
+            "m",
+            "cm",
+            "km",
+            "s",
+            "ms",
+            "kg",
+            "g",
+            "m/s",
+            "km/h",
+            "m/s2",
+            "N",
+            "Hz",
+            "rad",
+            "deg"
+          ]
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "unit",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "sum",
+            "difference",
+            "times",
+            "per"
+          ]
+        },
+        "left": {
+          "$ref": "#"
+        },
+        "right": {
+          "$ref": "#"
+        }
+      },
+      "required": [
+        "kind",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "convert"
+        },
+        "source": {
+          "$ref": "#"
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "normalized",
+            "ratio",
+            "m",
+            "cm",
+            "km",
+            "s",
+            "ms",
+            "kg",
+            "g",
+            "m/s",
+            "km/h",
+            "m/s2",
+            "N",
+            "Hz",
+            "rad",
+            "deg"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "remap"
+        },
+        "source": {
+          "$ref": "#"
+        },
+        "from": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "enum": [
+                "normalized",
+                "ratio",
+                "m",
+                "cm",
+                "km",
+                "s",
+                "ms",
+                "kg",
+                "g",
+                "m/s",
+                "km/h",
+                "m/s2",
+                "N",
+                "Hz",
+                "rad",
+                "deg"
+              ]
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "unit",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "to": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "enum": [
+                "normalized",
+                "ratio",
+                "m",
+                "cm",
+                "km",
+                "s",
+                "ms",
+                "kg",
+                "g",
+                "m/s",
+                "km/h",
+                "m/s2",
+                "N",
+                "Hz",
+                "rad",
+                "deg"
+              ]
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "unit",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

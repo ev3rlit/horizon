@@ -292,6 +292,10 @@
       "types": "./dist/core/trials/web.d.ts",
       "import": "./dist/core/trials/web.js"
     },
+    "./units": {
+      "types": "./dist/core/units/index.d.ts",
+      "import": "./dist/core/units/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

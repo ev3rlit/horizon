@@ -1,0 +1,138 @@
+import { z } from 'zod'
+import { freeze, walkData } from '../declarations.js'
+import { attempt, type Result, type SourcePath } from '../result.js'
+import type { Seconds } from '../composition/schema.js'
+import {
+  conversionFactor,
+  resultUnit,
+  unitFault,
+  unitSchema,
+  type Unit,
+  type Convertible,
+  type Output,
+  type Right,
+} from './catalog.js'
+import {
+  checkRange,
+  checkedValue,
+  checkUnit,
+  checkWithin,
+  interpolate,
+  rangeSchema,
+  type Range,
+} from './range.js'
+import type { Meters } from './meters.js'
+export { meters, type Meters } from './meters.js'
+export { unitSchema, type Unit, type Convertible } from './catalog.js'
+export { range, normalized, accelerationRange, rangeSchema, type Range } from './range.js'
+
+export const quantitySchema = z.strictObject({
+  kind: z.literal('quantity'),
+  unit: unitSchema,
+  value: z.number(),
+})
+export type Quantity<U extends Unit = Unit> = Readonly<{ kind: 'quantity'; unit: U; value: number }>
+type Operation =
+  | { kind: 'sum' | 'difference' | 'times' | 'per'; left: Node; right: Node }
+  | { kind: 'convert'; source: Node; to: Unit }
+  | { kind: 'remap'; source: Node; from: Range; to: Range }
+type Node = Quantity | Operation
+
+/** The inferred unit never enters the declaration. Recompute it from
+ * validated operands when a document crosses a process boundary. */
+declare const evaluated: unique symbol
+export type Measure<U extends Unit = Unit> =
+  Quantity<U> | (Readonly<Operation> & { readonly [evaluated]: U })
+export const measureSchema: z.ZodType<Node> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    quantitySchema,
+    z.strictObject({
+      kind: z.enum(['sum', 'difference', 'times', 'per']),
+      left: measureSchema,
+      right: measureSchema,
+    }),
+    z.strictObject({ kind: z.literal('convert'), source: measureSchema, to: unitSchema }),
+    z.strictObject({
+      kind: z.literal('remap'),
+      source: measureSchema,
+      from: rangeSchema,
+      to: rangeSchema,
+    }),
+  ]),
+)
+
+export const quantity = <U extends Unit>(unit: U, value: number): Quantity<U> => ({
+  kind: 'quantity',
+  unit,
+  value,
+})
+export const distance = (value: Meters) => quantity('m', value)
+export const elapsed = (value: Seconds) => quantity('s', value)
+
+function operation<U extends Unit>(node: Operation): Measure<U> {
+  return node as Readonly<Operation> & { readonly [evaluated]: U }
+}
+
+export const sum = <U extends Unit>(left: Measure<U>, right: Measure<NoInfer<U>>) =>
+  operation<U>({ kind: 'sum', left, right })
+export const difference = <U extends Unit>(left: Measure<U>, right: Measure<NoInfer<U>>) =>
+  operation<U>({ kind: 'difference', left, right })
+export const times = <L extends Unit, R extends Right<'times', NoInfer<L>>>(
+  left: Measure<L>,
+  right: Measure<R>,
+) => operation<Output<'times', L, R>>({ kind: 'times', left, right })
+export const per = <L extends Unit, R extends Right<'per', NoInfer<L>>>(
+  left: Measure<L>,
+  right: Measure<R>,
+) => operation<Output<'per', L, R>>({ kind: 'per', left, right })
+export const convert = <U extends Unit, V extends Convertible<NoInfer<U>>>(source: Measure<U>, to: V) =>
+  operation<V>({ kind: 'convert', source, to })
+export const remap = <U extends Unit, V extends Unit>(
+  source: Measure<U>,
+  from: Range<NoInfer<U>>,
+  to: Range<V>,
+) => operation<V>({ kind: 'remap', source, from, to })
+
+function reduce(node: Node, path: SourcePath): Quantity {
+  if (node.kind === 'quantity') {
+    return quantity(node.unit, checkedValue(node.unit, node.value, [...path, 'value']))
+  }
+  if (node.kind === 'convert') {
+    const input = reduce(node.source, [...path, 'source'])
+    const n = input.value * conversionFactor(input.unit, node.to, [...path, 'to'])
+    return quantity(node.to, checkedValue(node.to, n, path))
+  }
+  if (node.kind === 'remap') {
+    const input = reduce(node.source, [...path, 'source'])
+    checkRange(node.from, [...path, 'from'])
+    checkRange(node.to, [...path, 'to'])
+    checkUnit(node.from.unit, input.unit, [...path, 'from', 'unit'])
+    checkWithin(input.value, node.from, [...path, 'source'])
+    return quantity(node.to.unit, interpolate(input.value, node.from, node.to))
+  }
+  const left = reduce(node.left, [...path, 'left'])
+  const rightPath = [...path, 'right']
+  const right = reduce(node.right, rightPath)
+  if (node.kind === 'sum' || node.kind === 'difference') {
+    checkUnit(right.unit, left.unit, rightPath)
+    const n = node.kind === 'sum' ? left.value + right.value : left.value - right.value
+    return quantity(left.unit, checkedValue(left.unit, n, path))
+  }
+  const unit = resultUnit(node.kind, left.unit, right.unit, rightPath)
+  if (node.kind === 'per' && right.value === 0) unitFault('math.divideByZero', rightPath)
+  const n = node.kind === 'per' ? left.value / right.value : left.value * right.value
+  return quantity(unit, checkedValue(unit, n, path))
+}
+
+export function measureResult<U extends Unit>(input: Measure<U>): Result<Quantity<U>>
+export function measureResult(input: unknown): Result<Quantity>
+export function measureResult(input: unknown): Result<Quantity> {
+  return attempt(
+    () => {
+      walkData(input, { numbers: 'schema' })
+      return freeze(reduce(measureSchema.parse(input), []))
+    },
+    'compile',
+    'unit.invalid',
+  )
+}

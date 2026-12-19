@@ -1,0 +1,188 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { parse, stringify } from 'yaml'
+import { seconds, duration, pipe, flatMap, type Result } from '../src/engine/composition'
+import { meters, grid } from '../src/engine/streaming'
+import {
+  quantity,
+  range,
+  normalized,
+  accelerationRange,
+  distance,
+  elapsed,
+  convert,
+  per,
+  times,
+  sum,
+  difference,
+  remap,
+  measureResult,
+  measureSchema,
+  type Quantity,
+  type Measure,
+  type Unit,
+} from '../src/engine/units'
+
+function value<T>(r: Result<T>) {
+  if (!r.ok) assert.fail(JSON.stringify(r.error))
+  return r.value
+}
+function failure(input: unknown, code: string, path: (string | number)[]) {
+  const r = measureResult(input)
+  if (r.ok) assert.fail('expected ' + code)
+  assert.equal(r.error.code, code, JSON.stringify(r.error))
+  assert.deepEqual(r.error.path, path)
+  assert.deepEqual(JSON.parse(JSON.stringify(r.error)), r.error)
+  return r.error
+}
+const speed = per(distance(meters(100)), elapsed(seconds(5)))
+test('100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units', () => {
+  const typed: Result<Quantity<'m/s'>> = measureResult(speed)
+  assert.deepEqual(value(typed), quantity('m/s', 20))
+  const velocity = per(distance(meters(100)), elapsed(duration('2s', '3s')))
+  assert.deepEqual(speed, velocity)
+  for (const data of [speed, JSON.parse(JSON.stringify(speed)), parse(stringify(speed))]) {
+    assert.deepEqual(measureSchema.parse(data), speed)
+    assert.deepEqual(value(measureResult(data)), quantity('m/s', 20))
+    assert.ok(Object.isFrozen(value(measureResult(data))))
+  }
+  const length = times(speed, elapsed(seconds(4)))
+  const cell = grid(meters(value(measureResult(length)).value))
+  assert.equal(cell.size, 80)
+  assert.equal(value(measureResult(convert(speed, 'km/h'))).value, 72)
+  assert.equal(
+    value(
+      pipe(
+        typed,
+        flatMap((v) => measureResult(convert(v, 'km/h'))),
+      ),
+    ).value,
+    72,
+  )
+  assert.equal(
+    value(measureResult(difference(quantity('m', 10), convert(quantity('cm', 70), 'm')))).value,
+    9.3,
+  )
+  if (false) {
+    // @ts-expect-error Times and distances cannot be added.
+    sum(distance(meters(100)), elapsed(seconds(5)))
+    // @ts-expect-error Mixed units require an explicit conversion even within one dimension.
+    sum(quantity('m', 4), quantity('cm', 5))
+    // @ts-expect-error No conversion between acceleration and velocity.
+    convert(speed, 'm/s2')
+    // @ts-expect-error Only a duration can be lifted via elapsed.
+    elapsed(meters(1))
+    // @ts-expect-error Time divided by acceleration is not a defined relation.
+    per(elapsed(seconds(3)), quantity('m/s2', 2))
+    // @ts-expect-error A speed does not represent a duration.
+    const wrong: Measure<'s'> = speed
+    void wrong
+    // @ts-expect-error Only normalized values enter this remapping.
+    remap(speed, normalized(), accelerationRange(2, 20))
+    // @ts-expect-error Force times distance is outside this unit vocabulary.
+    times(quantity('N', 10), quantity('m', 12))
+  }
+})
+test('SI relations and explicit scales compose, including signed quantities and dimensionless ratios', () => {
+  assert.deepEqual(value(measureResult(quantity('s', -0))), quantity('s', 0))
+  assert.deepEqual(
+    value(measureResult(times(quantity('m', 0), quantity('ratio', -2)))),
+    quantity('m', 0),
+  )
+  const force = quantity('N', 12),
+    mass = convert(quantity('g', 3000), 'kg')
+  const acceleration: Measure<'m/s2'> = per(force, mass)
+  const t = elapsed(seconds(2))
+  const velocity: Measure<'m/s'> = times(t, acceleration)
+  const position: Measure<'m'> = times(velocity, t)
+  assert.deepEqual(value(measureResult(position)), quantity('m', 16))
+  assert.deepEqual(value(measureResult(per(force, acceleration))), quantity('kg', 3))
+  assert.deepEqual(value(measureResult(times(mass, acceleration))), force)
+  assert.deepEqual(value(measureResult(times(acceleration, mass))), force)
+  assert.deepEqual(value(measureResult(per(velocity, t))), quantity('m/s2', 4))
+  assert.deepEqual(value(measureResult(per(position, velocity))), quantity('s', 2))
+  assert.deepEqual(
+    value(measureResult(per(quantity('m', 1), quantity('m', 4)))),
+    quantity('ratio', 0.25),
+  )
+  assert.deepEqual(value(measureResult(times(quantity('ratio', 0.5), position))), quantity('m', 8))
+  assert.deepEqual(value(measureResult(times(quantity('Hz', 60), t))), quantity('ratio', 120))
+  assert.deepEqual(value(measureResult(convert(quantity('ms', 1500), 's'))), quantity('s', 1.5))
+  assert.deepEqual(value(measureResult(convert(quantity('deg', 180), 'rad'))), quantity('rad', Math.PI))
+  assert.deepEqual(value(measureResult(sum(quantity('m', -2), quantity('m', 3)))), quantity('m', 1))
+})
+test('Linear mappings declare their accepted range and their result semantics and retain exact endpoints', () => {
+  const from = (x: number) => remap(quantity('normalized', x), range(0, 1), accelerationRange(2, 20))
+  for (const x of [0, 0.125, 0.5, 0.625, 1]) {
+    const measured: Quantity<'m/s2'> = value(measureResult(from(x)))
+    assert.deepEqual(measured, quantity('m/s2', 2 + 18 * x))
+  }
+  const slow = remap(quantity('m/s', 2), range('m/s', 0, 8), normalized())
+  assert.deepEqual(
+    value(measureResult(remap(slow, normalized(), accelerationRange(2, 20)))),
+    quantity('m/s2', 6.5),
+  )
+  const exact = remap(quantity('m', 3), range('m', -2, 3), range('s', -0.1, 0.2))
+  assert.equal(value(measureResult(exact)).value, 0.2)
+})
+test('Hand-authored mismatches, unsupported dimensions and overflows are data at the offending member', () => {
+  failure({ kind: 'sum', left: quantity('m', 10), right: quantity('s', 5) }, 'unit.mismatch', ['right'])
+  failure({ kind: 'difference', left: quantity('m', 10), right: quantity('cm', 5) }, 'unit.mismatch', [
+    'right',
+  ])
+  failure({ kind: 'convert', source: speed, to: 's' }, 'unit.conversion', ['to'])
+  failure({ kind: 'per', left: quantity('m', 4), right: quantity('kg', 10) }, 'unit.operation', [
+    'right',
+  ])
+  failure({ kind: 'times', left: quantity('s', 4), right: quantity('m', 10) }, 'unit.operation', [
+    'right',
+  ])
+  failure(per(distance(meters(1)), elapsed(seconds(0))), 'math.divideByZero', ['right'])
+  failure(sum(quantity('m', Number.MAX_VALUE), quantity('m', Number.MAX_VALUE)), 'math.nonFinite', [])
+  failure(convert(quantity('km', Number.MAX_VALUE), 'm'), 'math.nonFinite', [])
+  failure(remap(quantity('m', 4), range('m', 0, 3), normalized()), 'unit.outOfRange', ['source'])
+  failure(remap(quantity('m', 4), range('m', 3, 3), normalized()), 'unit.range', ['from', 'max'])
+  failure(remap(quantity('m', 4), range('m', 2, 5), range(0, 3)), 'unit.normalized', ['to', 'max'])
+  failure(quantity('normalized', 1.001), 'unit.normalized', ['value'])
+  failure({ kind: 'convert', source: quantity('cm', 4), to: 'unknown' }, 'schema.invalid', ['to'])
+  const nested = times(velocity(), elapsed(seconds(2)))
+  function velocity() {
+    return per(distance(meters(5)), elapsed(seconds(0)))
+  }
+  failure(nested, 'math.divideByZero', ['left', 'right'])
+  let reads = 0
+  failure(
+    {
+      kind: 'quantity',
+      unit: 'm',
+      get value() {
+        reads++
+        return 1
+      },
+    },
+    'declaration.value',
+    ['value'],
+  )
+  assert.equal(reads, 0)
+  const cycle: Record<string, unknown> = { kind: 'convert', to: 'm' }
+  cycle.source = cycle
+  failure(cycle, 'declaration.cycle', ['source'])
+})
+test('Scale conversion round-trips across families and never silently relabels a different quantity', () => {
+  const cases: [Unit, Unit, number][] = [
+    ['m', 'cm', 100],
+    ['km', 'm', 1000],
+    ['s', 'ms', 1000],
+    ['kg', 'g', 1000],
+    ['m/s', 'km/h', 3.6],
+    ['deg', 'rad', Math.PI / 180],
+  ]
+  for (const [first, second, scale] of cases)
+    for (let i = -80; i <= 80; i++) {
+      const n = (i * 17) / 13
+      const q = value(measureResult({ kind: 'convert', source: quantity(first, n), to: second }))
+      assert.ok(Math.abs(q.value - n * scale) < 1e-9)
+      const back = value(measureResult({ kind: 'convert', source: q, to: first }))
+      assert.ok(Math.abs(back.value - n) < 1e-10)
+    }
+})

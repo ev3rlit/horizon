@@ -16,6 +16,7 @@ import { persistenceSchema, saveSchema } from 'everlight-engine/persistence'
 import { pluginSchema, pluginLockSchema } from 'everlight-engine/plugins'
 import { streamingSchema } from 'everlight-engine/streaming'
 import { trialsSchema, trialReportSchema } from 'everlight-engine/trials'
+import { measureSchema } from 'everlight-engine/units'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
@@ -52,6 +53,7 @@ for (const [name, schema] of Object.entries({
   streaming: streamingSchema,
   trials: trialsSchema,
   trialReport: trialReportSchema,
+  measure: measureSchema,
   ui: uiSchema,
 }))
   await writeFile(

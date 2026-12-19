@@ -65,6 +65,7 @@ import {
   until,
 } from '../src/engine/trials'
 import { nodeWorkers } from '../src/engine/trials/node'
+import { measureSchema, measureResult } from '../src/engine/units'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -159,6 +160,7 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
+        'everlight-inspect <measure> [--ir]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
@@ -176,7 +178,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -256,6 +258,7 @@ async function inspect() {
         'streaming',
         'trials',
         'trialReport',
+        'measure',
         'ui',
       ])
       .parse(values.schema)
@@ -289,6 +292,7 @@ async function inspect() {
       streaming: streamingSchema,
       trials: trialsSchema,
       trialReport: trialReportSchema,
+      measure: measureSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -303,6 +307,19 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    typeof document.kind === 'string' &&
+    ['quantity', 'sum', 'difference', 'times', 'per', 'convert', 'remap'].includes(document.kind)
+  ) {
+    const option = Object.keys(values).find((key) => key !== 'ir')
+    if (option) throw new EngineFault(issue('unit.option', { phase: 'validation', context: { option } }))
+    const result = measureResult(document)
+    if (!result.ok) throw new EngineFault(result.error)
+    return values.ir ? document : { ok: true, kind: 'measure', value: result.value }
+  }
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'trials') {
     const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'workers' && key !== 'at')
     if (option)

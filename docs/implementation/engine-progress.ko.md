@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 단위 있는 식, 명시적 변환과 제작 파일 진단
+
+- `50466c3` 이후 `src/engine/units/{catalog,index,meters,range}.ts`에 같은 단위의 덧셈·뺄셈, 단위별 곱셈·나눗셈, 변환·구간 매핑과 `measureResult`를 추가했다. `streaming/schema.ts`와 양의 거리 타입을 공유한다. `scripts/{core-package.mjs,schema.mjs,inspect-game.ts}`, `package.json`, `tests/{composition-units.test.ts,consumer.mjs}`, `docs/{units.ko.md,time-and-data.ko.md,measure.schema.json}` 갱신. 별도 CLI·월드 작업은 보존했다.
+- `artifacts/engine/measure-red.log`에서 모듈 부재, `measure-ts.log`에서 연산 구성의 타입 오류를 확인하고 검증된 조합에서만 결과 단위를 부여했다. TS·JSON·YAML에서 100 m ÷ 5 s = 20 m/s와 966개 변환 왕복, 부호 있는 0과 잘못된 단위·0 나눗셈을 확인했다. 패키지 설치 후 `everlight-inspect`도 `zero.yaml`의 분모를 3행 8열로 보고한다. 곱셈·나눗셈은 문서에 명시한 관계로 한정한다.
+- `schema`, `build:core`, `check`, `test:composition` 413건, `test:streaming` 14건과 수명 검사, `worlds:check` 11개, `npm --prefix packages/cli run check`, `npm test` 821건, `test:consumer` 통과. 분리본에서 스키마 재생성 일치와 타입, 월드 9개, 단위 테스트 5건 확인. `artifacts/engine/measure-{check,full,isolated,consumer}.log` 참조.
+- 다음은 `tests/composition-signals.test.ts`를 기준으로 신호의 단위·도달 범위·축·시간 기준을 검증하고 ECS로 컴파일하는 것이다. 같은 틱의 연결은 모두 이전 값을 읽고 함께 적용하며, 잘못된 입력은 원본 경로로 진단하고 다음 틱에 회복해야 한다.
+
 ## 2026-12-20 KST · 월드 재생 시 이미 소비한 거부와 실패 이후의 입력 보존
 
 - `1061b75` 이후 `src/engine/composition/{frame,playback,input,simulation,index}.ts`, `src/engine/{runtime,subscription}.ts`에서 0초 로드와 재생 중 소비한 입력·예약·이어진 작업의 실패 뒤로 진행한다. 진행 불가·불변식·장치 전달 실패·취소는 자동 반복하지 않는다. `timeline.tryPlayTo`, `subscribeError`, `Runtime.subscribeSimulationError`와 `inspectSimulation().diagnostics`에서 처리 여부와 현재 이력의 최근 200건을 읽는다. 과거 탐색은 조용히 다시 계산하고 앞으로 재생하면 실시간 기록의 출력도 전달한다. 시각과 수신기 재진입은 월드·입력·시계를 바꾸기 전에 검사한다. `runtime.ts`의 별도 해안선 변경은 분리했다.

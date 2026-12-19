@@ -41,6 +41,8 @@ assert.equal(run.read(ref('Sky', 'opening')), 0)
 - 호스트에서 실제 시간과 대기가 필요하면 `Now`, `Parse`, `ParseInLocation`, `Date`, `Unix`, `LoadLocation`, `ParseDuration`, `Sleep`, `After`, `NewTimer`, `NewTicker`, `ScaledClock`을 사용합니다. `everlight-engine/time/clock-driver`에 `NewClockDriver`와 `RateAccumulator`도 있습니다. 타이머를 끝낼 때 `Stop()`을 호출하세요. 재현이 필요한 게임 규칙에는 시뮬레이션의 `wait`와 `after`를 사용합니다.
 - 원본은 Everfense `packages/time`의 TypeScript 구현입니다. `Time`은 Temporal 범위의 시점, `Duration`은 부호 있는 64비트 나노초입니다. 정수 나노초 API는 `bigint`를 반환합니다. 시간대는 Go 1.26.3의 `zoneinfo.zip`에서 가져온 IANA tzdata 2025c를 사용합니다. `everlight-engine/composition`의 기간 연산은 시간대 표를 불러오지 않습니다.
 
+시간과 거리를 함께 계산할 때는 [단위가 있는 계산](units.ko.md)의 `elapsed(duration('5s'))`와 `distance(meters(100))`를 사용한다. `per`로 두 값을 합성하면 초당 미터 단위의 속도를 얻는다.
+
 ### 구간에 맞춰 일정한 횟수로 실행하기
 
 `when(frequency(60), ...)`은 초마다 60번 실행합니다. 매번 1초를 60으로 나눠 정수 마이크로초에 가장 가까운 시각을 선택합니다. 첫 세 번은 16,667µs, 33,333µs, 50,000µs입니다. 두 시각에서 같은 거리라면 뒤쪽을 선택합니다. `frequency(60000, duration('1001s'))`처럼 기준 구간을 설정할 수도 있습니다.
