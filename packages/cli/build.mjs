@@ -37,6 +37,38 @@ function exportPath(path) {
   if (!entry || !engine.exports['./' + entry]) throw Error('Missing public engine export for ' + path)
   return engine.name + '/' + entry
 }
+// Follow esbuild's real output graph. Shared chunks, including circular
+// imports, must obey the same boundaries as the public entry using them.
+function checkEntrypoints({ outputs }) {
+  const entries = {}
+  for (const [path, file] of Object.entries(outputs)) {
+    if (!file.entryPoint) continue
+    const name = file.entryPoint.split('/').at(-1).replace(/\.ts$/, '')
+    const visited = new Set(),
+      hostModules = new Set()
+    function inspect(key) {
+      if (visited.has(key)) return
+      visited.add(key)
+      const chunk = outputs[key]
+      if (!chunk) throw Error('Missing output ' + key)
+      if (
+        name !== 'workspace' &&
+        Object.keys(chunk.inputs).some((src) => /packages\/cli\/src\/(workspace|layout)\.ts$/.test(src))
+      )
+        throw Error('Workspace reached from ' + name)
+      for (const dep of chunk.imports) {
+        if (dep.external) {
+          if (dep.path.startsWith('node:')) hostModules.add(dep.path)
+        } else if (dep.kind !== 'dynamic-import') inspect(dep.path)
+      }
+    }
+    inspect(path)
+    if (name !== 'main' && name !== 'node' && hostModules.size)
+      throw Error(name + ' imports Node modules ' + [...hostModules].join(', '))
+    entries[name] = { chunks: visited.size, node: [...hostModules].sort() }
+  }
+  return entries
+}
 try {
   if (manifest.dependencies[engine.name] !== engine.version)
     throw Error('Check the CLI engine dependency against ' + engine.version)
@@ -81,6 +113,7 @@ try {
         !manifest.dependencies[dep.path.split('/')[0]]
       )
         throw Error('Undeclared dependency: ' + dep.path)
+  const entries = checkEntrypoints(response.metafile)
   const bin = join(pkg, manifest.bin.everlight)
   await writeFile(bin, '#!/usr/bin/env node\n' + (await readFile(bin, 'utf8')))
   await chmod(bin, 0o755)
@@ -166,6 +199,7 @@ try {
       {
         tarball: packed.filename,
         bytes: packed.size,
+        entries,
         inputs: Object.keys(response.metafile.inputs),
         files: generatedFiles,
       },

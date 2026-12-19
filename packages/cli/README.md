@@ -41,7 +41,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 
 ## 실행 파일과 독립 설치
 
-개발 진입점은 저장소 코어 소스를 사용한다. 전용 빌드는 기존 엔진의 공개 export를 사용하며 CLI 산출물을 `artifacts/cli/`에 둔다. 코어 패키지를 빌드하거나 저장소 루트 설정을 변경하지 않는다.
+개발 진입점은 저장소 코어 소스를 사용한다. 전용 빌드는 기존 엔진의 공개 export를 사용한다. SDK와 표현 계층이 Node 내장 모듈을 참조하거나 기본 명령이 작업 공간을 정적으로 포함하면 빌드가 실패한다. CLI 산출물을 `artifacts/cli/`에 둔다. 코어 패키지를 빌드하거나 저장소 루트 설정을 변경하지 않는다.
 
 ```sh
 npm --prefix packages/cli run build
@@ -99,4 +99,4 @@ npm --prefix packages/cli run test:worlds
 npm --prefix packages/cli run bench
 ```
 
-`test:worlds`는 기존 배포 코어와 예제 로더를 사용해 월드별 지형·프레임·게임 상태를 비교한다. `bench`는 새 프로세스, 로드된 서비스, 엔진, 세션, 파이프라인을 구분하고 표본을 `artifacts/cli/bench.json`에 쓴다. 선택 검사 `test:studio`와 `test:studio-live`는 로컬 Vite, Playwright와 Chrome을 사용한다. 전자는 GUI 저장본과 선언 검사 창에서 실제로 선택되는 오류 위치를 CLI와 대조한다. 후자는 임시 사본에서 실제 파일 갱신과 화면 변화, 미저장 편집 충돌을 검사한다. 기본 브라우저 대신 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있다.
+`test:worlds`는 기존 배포 코어와 예제 로더를 사용해 월드별 지형·프레임·게임 상태를 비교한다. `bench`는 새 프로세스, 로드된 서비스, 엔진, 세션, 파이프라인을 구분하고 표본을 `artifacts/cli/bench.json`에 쓴다. 선택 검사 `test:studio`와 `test:studio-live`는 로컬 Vite, Playwright와 Chrome을 사용한다. 전자는 GUI 저장본과 선언 검사 창에서 실제로 선택되는 오류 위치를 CLI와 대조한다. 후자는 임시 사본에서 실제 파일 갱신과 화면 변화, 미저장 편집 충돌을 검사한다. `npm --prefix packages/cli run test:browser`는 설치본에서 [SDK Worker](examples/worker.mjs)를 번들로 만들고 오프라인 Chrome에서 실행해 CLI와 응답을 대조한다. 브라우저를 사용하는 검사에서는 `CHROMIUM_PATH`로 Chrome 실행 파일을 지정할 수 있다.

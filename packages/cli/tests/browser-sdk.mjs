@@ -1,0 +1,146 @@
+// Use the installed SDK and example in a real browser worker. There is no
+// Studio frontend, Node compatibility layer, display service or HTTP server.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { build } from 'esbuild'
+
+export async function bundleWorker(dir) {
+  const built = await build({
+    absWorkingDir: dir,
+    entryPoints: ['node_modules/@everlight/cli/examples/worker.mjs'],
+    platform: 'browser',
+    format: 'esm',
+    target: 'es2023',
+    bundle: true,
+    metafile: true,
+    write: false,
+  })
+  const inputs = Object.keys(built.metafile.inputs)
+  assert.ok(inputs.includes('node_modules/@everlight/cli/dist/index.mjs'))
+  assert.ok(inputs.includes('node_modules/everlight-engine/dist/core/authoring.js'))
+  for (const path of inputs) {
+    assert.ok(path.startsWith('node_modules/'), path)
+    assert.doesNotMatch(
+      path,
+      /\/(@everlight\/cli\/dist\/(?:node|workspace|cli|everlight)\.mjs|studio|react|three|electron|playwright|tsx|vite)(\/|$)/,
+    )
+  }
+  assert.equal(built.outputFiles.length, 1)
+  for (const file of Object.values(built.metafile.outputs)) assert.deepEqual(file.imports, [])
+  return built.outputFiles[0]
+}
+
+export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
+  const { chromium } = await import('playwright')
+  const get = (path) => readFile(path, 'utf8')
+  const request = JSON.parse(
+    await get(join(root, 'docs/features/verb-first-cli/inspect-scout.command.json')),
+  )
+  const files = await Promise.all(
+    [request.arguments.file, request.arguments.replay].map(async (name) => [
+      name,
+      await get(join(dir, name)),
+    ]),
+  )
+  const earlier = { ...request, requestId: 'early', arguments: { ...request.arguments, at: '5s' } }
+  const invalid = { ...request, requestId: 'missing', resource: { kind: 'entity', id: 'Lost' } }
+  const denied = {
+    ...request,
+    requestId: 'denied',
+    verb: 'create',
+    resource: { kind: 'session', id: 'readonly' },
+    arguments: { file: request.arguments.file },
+  }
+  const wrong = { ...request, requestId: 'other', context: { ...request.context, project: '..' } }
+  const resources = {
+    ...request,
+    requestId: 'discover',
+    verb: 'get',
+    resource: { kind: 'resources' },
+    arguments: {},
+  }
+  const commands = [request, earlier, invalid, denied, wrong, resources]
+  const expected = [
+    scout,
+    cli(['inspect', 'entity', 'Scout', ...params.slice(0, -1), '5s', '--request-id', 'early']),
+    cli(['inspect', 'entity', 'Lost', ...params, '--request-id', 'missing'], 1),
+    cli(['--request', '-', '--read-only'], 1, JSON.stringify(denied)),
+    cli(['--request', '-', '--read-only'], 1, JSON.stringify(wrong)),
+    cli(['--request', '-', '--read-only'], 0, JSON.stringify(resources)),
+  ]
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM_PATH
+      ? { executablePath: process.env.CHROMIUM_PATH }
+      : { channel: 'chrome' }),
+    headless: true,
+    chromiumSandbox: true,
+    args: ['--disable-background-networking'],
+  })
+  try {
+    const page = await browser.newPage()
+    // An about:blank page has an opaque origin. Give blob modules a real
+    // origin without a listener or external request, then stay fully offline.
+    const origin = 'http://127.0.0.1/worker-host'
+    await page.route('**/*', (route) =>
+      route.request().url() === origin
+        ? route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
+        : route.abort(),
+    )
+    await page.goto(origin)
+    await page.context().setOffline(true)
+    const received = await page.evaluate(
+      async ({ code, files, commands }) => {
+        const url = URL.createObjectURL(
+          new Blob(
+            [
+              'if ("document" in globalThis || "process" in globalThis) throw Error("Unexpected host");\n',
+              code,
+            ],
+            { type: 'text/javascript' },
+          ),
+        )
+        const worker = new Worker(url, { type: 'module' })
+        let timer
+        try {
+          return await new Promise((resolve, reject) => {
+            const answers = new Map()
+            worker.onerror = (e) => reject(new Error(e.message || 'Worker failed'))
+            worker.onmessageerror = () => reject(new Error('Unserializable response'))
+            worker.onmessage = ({ data }) => {
+              if (answers.has(data.requestId)) return reject(new Error('Duplicate response'))
+              answers.set(data.requestId, data)
+              if (answers.size === commands.length)
+                resolve(JSON.stringify(commands.map((c) => answers.get(c.requestId))))
+            }
+            timer = setTimeout(() => reject(new Error('Worker timeout')), 15000)
+            for (const command of commands) worker.postMessage({ command, files })
+          })
+        } finally {
+          clearTimeout(timer)
+          worker.terminate()
+          URL.revokeObjectURL(url)
+        }
+      },
+      { code: bundle.text, files, commands },
+    )
+    const actual = JSON.parse(received)
+    assert.deepEqual(actual, expected)
+    assert.deepEqual(
+      actual.slice(0, 2).map((x) => x.value.status.values.speed),
+      [3.2, 4],
+    )
+    assert.deepEqual(
+      actual.slice(2, 5).map((x) => x.error.code),
+      ['entity.missing', 'permission.denied', 'context.project'],
+    )
+    assert.ok(!actual[5].value.resources.some((item) => item.kind === 'workspace'))
+    return {
+      version: browser.version(),
+      responses: actual.length,
+      speeds: actual.slice(0, 2).map((x) => x.value.status.values.speed),
+    }
+  } finally {
+    await browser.close()
+  }
+}

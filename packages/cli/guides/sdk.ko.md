@@ -31,6 +31,12 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 프로젝트를 선택할 때는 `parseArgv`의 네 번째 인자와 `env.project`에 같은 문자열을 넣는다. 입력을 선언으로 이미 받았다면 `execute(raw, env, registry)`에 바로 전달한다. `runCli(argv, registry, requestId, environment, writeLine?)`는 터미널용 변환과 표현까지 수행하고 `code`, `stdout`, `stderr`를 반환한다. `writeLine`은 NDJSON 전송 한 건을 마쳤을 때 완료되는 함수다.
 
+## Web Worker에서 호출하기
+
+[Worker 예제](../examples/worker.mjs)를 소비 프로젝트의 브라우저 번들러가 처리하는 모듈로 추가한다. Worker에 보낼 메시지는 `{command, files}`다. `command`는 `--emit-command`로 내보낸 요청이다. `files`에는 `[[이름, UTF-8로 해석한 문자열], …]`을 전달한다. 예를 들어 Scout를 검사할 때는 명령의 `file`과 `replay`에 대응하는 두 항목을 전달한다.
+
+이 호스트의 프로젝트는 `.`이고 전달받은 문서만 읽는다. 누락된 파일을 네트워크나 로컬 디스크에서 찾지 않는다. 편집, 세션 제어와 작업 공간 권한은 없다. 응답은 `worker.onmessage`에서 `event.data.requestId`로 원래 요청과 연결한다. 요청마다 고유한 ID를 사용하고 작업이 끝나면 `worker.terminate()`로 정리한다.
+
 ## 호스트가 보장할 조건
 
 | 주입 항목 | 계약 |

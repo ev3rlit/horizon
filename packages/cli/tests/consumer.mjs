@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { bundleWorker, verifyWorker } from './browser-sdk.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const manifest = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'))
@@ -457,7 +458,13 @@ try {
   ])
   const direct = JSON.parse(execute(process.execPath, ['consumer.mts']))
   assert.deepEqual(direct, scout)
+  const worker = await bundleWorker(dir)
+  const browser = process.argv.includes('--browser')
+    ? await verifyWorker(worker, { dir, root, cli, params, scout })
+    : undefined
   const report = {
+    workerBytes: worker.contents.length,
+    browser,
     packages: [...packages].sort(),
     tarball,
     engine: tree.dependencies['everlight-engine'].version,

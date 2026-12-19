@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H10 · 명령 서비스의 브라우저 Worker 실행
+
+- `packages/cli/{build.mjs,package.json,examples/worker.mjs,tests/{browser-sdk,consumer}.mjs,README.md,guides/sdk.ko.md}`. 빌드에서 공유 청크의 정적 의존성을 추적한다. SDK·CLI 표현·선택 모듈이 Node 내장 모듈을 당기거나 기본 진입점이 작업 공간을 포함하면 실패한다. 설치본은 파일명과 텍스트 쌍만 전달받는 Worker 예제를 제공한다. 일반 소비 검사는 이 예제의 브라우저 번들까지 확인한다.
+- `npm --prefix packages/cli run test:browser` 통과. 첫 시도는 출처가 없는 빈 페이지에서 최소 Blob Worker 자체가 로드되지 않았다. 테스트에서만 로컬 주소 응답을 합성해 출처를 정했다. 두 번째 시도는 번들 내부의 `document` 함수를 DOM으로 오인하여 전역 객체 검사를 고쳤다. 오프라인 Chrome 159의 모듈 Worker에서 두 시각의 Scout·없는 엔티티·쓰기 권한 거부·다른 프로젝트 거부·리소스 탐색 응답 6개가 실행 파일과 일치한다. 설치 패키지에 브라우저 의존성을 추가하지 않았다. 기록은 `artifacts/cli/{phase-h10-browser.json,build.json}`에 있다. 이번 변경은 제품 TypeScript 소스를 바꾸지 않아 설치 소비자와 빌드 검사만 다시 실행했다.
+- `8b6759c`에서 저장 API와 코어 tarball이 공개됐다. 다음은 정책·저장 파일의 검증과 독립 재개다. 기존 검사기와 같은 상태 및 출력이 나와야 하며 저장된 시점 이전의 이벤트가 다시 전달되면 안 된다.
+
 ## 2026-12-20 KST · H9 · 복제 계약과 명시적 필드 선택
 
 - `packages/cli/src/{core,input,network,replication,world}.ts`, `examples/lift.contract.yaml`, `tests/{network.test.ts,replication.test.ts,consumer.mjs,studio-locations.mjs}`, 사용 안내와 명령 가이드. 코어 `b87dbea`의 `replicationContractSchema`, `replicatedFields`, `network`, `compileNetworkResult`를 연결했다. `validate replication-contract`는 구조, `get replication-fields`는 복제 요청만, `compose network --contract`는 호스트 전체의 정책을 검사한다. 선언 입력을 한 스트림에서 중복 소비하지 않는다. 계약과 호스트 파일이 다르면 각자의 원문에서 충돌 위치를 얻는다.
