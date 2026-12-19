@@ -49,6 +49,7 @@ import {
 } from './plan.js'
 import { checkSchedule, Scheduler } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
+import { observations } from './observation.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
 export type Output = { time: number; rule: string; entity: string; name: string; value: number }
@@ -108,7 +109,7 @@ function sampleStream(x: number) {
   return ((y ^ (y >>> 14)) >>> 0) / 4294967296
 }
 
-export interface GamePlan {
+export interface GamePlan extends ReturnType<typeof observations> {
   readonly ir: Game
   readonly graph: GameGraph
   has(ref: Ref): boolean
@@ -154,6 +155,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
   return Object.freeze({
     ir,
     graph: freeze(layout.description),
+    ...observations(layout),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
     accepts,
     checkDuration(seconds: number) {

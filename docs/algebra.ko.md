@@ -83,6 +83,32 @@ assert.equal(run.inspect().waiting, 0)
 
 묶음에 적용한 `recover`가 일치하면 해당 범위에 남은 대기를 정리하고 대체 행동을 한 번 실행합니다. 처리기가 일치하지 않으면 실패를 상위로 전달합니다. 조건 진입으로 시작한 다른 규칙의 대기는 그 규칙의 수명을 따릅니다. `snapshot()`은 분기별 완료 여부와 합류 지점을 함께 저장합니다.
 
+## 게임 상태를 읽는 식
+
+`plan.formula`와 `plan.predicate`는 엔티티 하나를 기준으로 수치식과 조건식을 컴파일합니다. 파생값과 같은 기본 연산, 관계, 단락 평가를 따릅니다. 성공한 계획의 `reads`, `operations`, `failures`로 사용 중인 의존성을 검사할 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, component, relation, related, ref, magnitude, below,
+} from 'everlight-engine/composition'
+
+const plan = compileGame(game(
+  entity('Drone', component('x', 3), relation('beacon', 'Tower')),
+  entity('Tower', component('y', 4)),
+))
+const range = magnitude(ref('x'), related('beacon', 'y'))
+const nearby = plan.predicate('Drone', below(range, 6))
+assert.ok(nearby.ok)
+assert.deepEqual(nearby.value.reads, ['Drone.x', 'Tower.y'])
+const run = plan.create()
+const before = run.snapshot()
+assert.deepEqual(nearby.value.evaluate(run), { ok: true, value: true })
+assert.deepEqual(run.snapshot(), before)
+```
+
+`evaluate`는 `read(ref)`가 있는 호스트에서도 동작합니다. 시간식은 실행의 `time` 또는 두 번째 인수로 제공한 시각(초)을 읽습니다. 시간 정보가 없으면 `observation.clock`입니다. 관찰식에서는 입력 전용 `payload()`를 사용할 수 없습니다. 구조 편집으로 대상 관계가 바뀐 실행에서 `observation.stale`이 오면 현재 `run.ir`과 사용하던 연산 등록소로 계획을 다시 만드세요. 그래프를 제공하지 않는 호스트는 연결된 선언이 그대로인지 직접 확인해야 합니다.
+
 ## 기본 연산을 등록하기
 
 `defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.

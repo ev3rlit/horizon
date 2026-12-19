@@ -204,3 +204,5 @@ export const replaySchema = z
         ctx.addIssue({ code: 'custom', path: [i, 'at'], message: '입력을 시간 순서로 정렬하세요.' })
   })
 export type GameInput = z.infer<typeof replaySchema>[number]
+
+export { expression as expressionSchema, condition as conditionSchema }

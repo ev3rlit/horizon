@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 관찰용 식과 게임 계산식의 공통 컴파일러
+
+`b30966c` 다음에 `composition/{calculation,plan,observation,schema,index,simulation}.ts`에서 산술식과 조건식의 컴파일러를 공유했다. `plan.formula`와 `plan.predicate`는 현재 실행이나 호스트의 `read`만 사용한다. 시간은 명시한 초 또는 같은 실행의 시계에서 온다. 상대 참조가 달라진 그래프는 `observation.stale`로 재연결을 요구한다. 게임의 작업량 한도와 관찰식의 선언 검사를 유지했다. `docs/algebra.ko.md` 예제 참조.
+
+`tests/composition-observation.test.ts`에서 등록한 거리 연산, 두 실행의 독립성, 단락 평가, 손상된 관계와 시각을 검사했다. `artifacts/engine/observation-{1,check}.log`에서 `npm run check`, `test:composition` 159건, `bench:composition`과 `worlds:check` 11개 통과. `observation-consumer.log`에서 `test:consumer`의 설치 예제도 통과했다. 짧은 벤치가 실행별로 흔들려 65,536건, 준비 4회, 40표본씩 교차 실행했다. 같은 장비의 `bench-observations-v2.log`에서 64개 8.188→8.057ms, 1,024개 14.450→14.558ms, 4,096개 25.350→22.522ms였다. 별도 CLI 작업은 유지했다.
+
+다음은 `selector`, 조건 분기와 명시적 거부 처리를 도메인 명령에 연결한다. UI가 방어막 안내를 표시하는 것과 동일한 거부를 AI가 읽고, 지불이 남은 입력·취소·수신기 실패는 반복하지 않아야 한다.
+
 ## 2026-12-20 KST · 입력별 확정 여부와 대체 행동의 조건
 
 `170a350` 뒤 AI나 플레이어가 대체 행동을 선택하기 전 기존 입력의 영향이 남았는지 알 수 없었다. `composition/simulation.ts`가 여러 수신자의 쓰기, 출력, 대기, 난수 소비를 같은 입력 범위에서 기록한다. 바깥 단계의 확정과 안쪽 원자적 롤백을 구분한다. `domains/index.ts`에서 공간 질의가 빗나간 경우도 명시적으로 `committed: false`를 보고한다. `docs/algebra.ko.md` 참조.

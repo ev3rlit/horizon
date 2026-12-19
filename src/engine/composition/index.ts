@@ -2,6 +2,7 @@ export * from './dsl.js'
 export * from './library.js'
 export * from './world.js'
 export * from './simulation.js'
+export type { Observation, ObservationPort } from './observation.js'
 export * from './verifier.js'
 export { parallelReport, type ParallelReport } from './parallel.js'
 export {
@@ -44,6 +45,8 @@ export {
 } from './frame.js'
 export {
   gameSchema,
+  conditionSchema,
+  expressionSchema,
   replaySchema,
   type GameInput,
   type Game,

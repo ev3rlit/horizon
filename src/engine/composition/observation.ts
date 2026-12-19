@@ -1,0 +1,126 @@
+import { freeze, checkTree } from '../declarations.js'
+import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
+import { calculation, clock, checked } from './calculation.js'
+import { keyOf, ticks, type GameGraph, type Layout } from './plan.js'
+import {
+  expressionSchema,
+  conditionSchema,
+  type Ref,
+  type Expression,
+  type Condition,
+} from './schema.js'
+import type { OperationSite } from './algebra.js'
+
+export interface ObservationPort {
+  read(ref: Ref): number
+  readonly time?: number
+  readonly graph?: GameGraph
+}
+type Context = { port: ObservationPort; time: number; payload: number }
+export type Observation<T extends boolean | number> = Readonly<{
+  ir: T extends boolean ? Condition : Expression
+  reads: readonly string[]
+  operations: readonly OperationSite[]
+  failures: readonly { code: string; path: SourcePath }[]
+  evaluate(port: ObservationPort, at?: number): Result<T>
+}>
+function missing(path: SourcePath, subject: string): never {
+  throw new EngineFault(issue('observation.reference', { phase: 'compile', path, context: { subject } }))
+}
+export function observations(layout: Layout) {
+  function scope(entity: string) {
+    if (!layout.ir.entities.some((row) => row.id === entity)) missing(['entity'], entity)
+    const reads = new Set<string>(),
+      operations: OperationSite[] = [],
+      failures: { code: string; path: SourcePath }[] = []
+    const compiler = calculation<Context>({
+      source: [],
+      input: false,
+      reads,
+      operations,
+      failures,
+      registry: layout.registry,
+      read(node, path) {
+        const relation = node.kind === 'related' ? node.relation : undefined
+        const owner =
+          node.kind === 'related'
+            ? layout.links.get(entity + '.' + node.relation)
+            : (node.entity ?? entity)
+        if (!owner) missing(path, entity + '.' + relation)
+        const ref: Ref = Object.freeze({ kind: 'ref', entity: owner, component: node.component })
+        const name = keyOf(ref)
+        if (!layout.slots.has(name)) missing(path, name)
+        reads.add(name)
+        return ({ port }) => {
+          if (
+            relation &&
+            port.graph &&
+            port.graph !== layout.description &&
+            !port.graph.relations.some(
+              (r) => r.from === entity && r.relation === relation && r.to === owner,
+            )
+          )
+            throw new EngineFault(
+              issue('observation.stale', { kind: 'rejection', path, context: { entity, relation } }),
+            )
+          return checked(port.read(ref), path)
+        }
+      },
+    })
+    function observation<T extends number | boolean>(
+      ir: Observation<T>['ir'],
+      compute: (ctx: Context) => T,
+    ): Observation<T> {
+      return freeze({
+        ir,
+        reads: [...reads],
+        operations,
+        failures,
+        evaluate(port: ObservationPort, at?: number) {
+          return attempt(
+            () =>
+              compute({
+                port,
+                payload: 0,
+                get time() {
+                  const time = at ?? port.time
+                  if (time === undefined || time < 0 || !Number.isSafeInteger(ticks(time)))
+                    throw new EngineFault(issue('observation.clock', { context: { source: clock } }))
+                  return ticks(time) / 1e6
+                },
+              }),
+            'runtime',
+            'observation.read',
+          )
+        },
+      })
+    }
+    return { compiler, observation }
+  }
+  return {
+    predicate(entity: string, source: unknown): Result<Observation<boolean>> {
+      return attempt(
+        () => {
+          checkTree(source)
+          const ir = conditionSchema.parse(source)
+          const { compiler, observation } = scope(entity)
+          return observation<boolean>(ir, compiler.condition(ir, []))
+        },
+        'compile',
+        'observation.invalid',
+      )
+    },
+    formula(entity: string, source: unknown): Result<Observation<number>> {
+      return attempt(
+        () => {
+          checkTree(source)
+          const ir = expressionSchema.parse(source)
+          const { compiler, observation } = scope(entity)
+          return observation<number>(ir, compiler.expression(ir, []))
+        },
+        'compile',
+        'observation.invalid',
+      )
+    },
+  }
+}
