@@ -11,9 +11,9 @@ import {
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
-import { checkOperands, readSource, source, type Source } from './input.js'
+import { checkOperands, readSource, source, type Diagnose, type Source } from './input.js'
 import { captureNetwork, networkCapture } from './network.js'
-import { eventFields, observe, play } from './program.js'
+import { eventFields, play } from './program.js'
 import { reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -53,10 +53,9 @@ export const inspection = saveInfo.extend({ kind: z.literal('save'), state, ...e
 export function inspectSave(
   { snapshot, id, slot, gameVersion, revision }: Save,
   args: { at?: string; trace?: boolean },
+  diagnose?: Diagnose,
 ) {
-  const events = observe(args.trace)
-  const run = restoreGame(snapshot, events.observers)
-  return { kind: 'save', id, slot, gameVersion, revision, ...resume(run, events, args.at) }
+  return { kind: 'save', id, slot, gameVersion, revision, ...resume(snapshot, args, diagnose) }
 }
 
 const saves: Resource = {
@@ -107,7 +106,7 @@ const saves: Resource = {
       async run({ env }, args) {
         const input = await readSource(env, args)
         const value = input.interpret(readSave)
-        const run = restoreGame(value.snapshot)
+        const run = input.interpret(() => restoreGame(value.snapshot))
         try {
           const { slot, id, revision, gameVersion } = value
           return args.passThrough
@@ -125,8 +124,8 @@ const saves: Resource = {
       args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
       result: inspection,
       async run({ env }, args) {
-        const value = (await readSource(env, args)).interpret(readSave)
-        return inspectSave(value, args)
+        const input = await readSource(env, args)
+        return inspectSave(input.interpret(readSave), args, input.diagnose)
       },
     }),
   ],

@@ -11,21 +11,28 @@ import {
   type DomainPlan,
 } from './core.js'
 import { document } from './documents.js'
+import { located, type Diagnose } from './input.js'
 import { capacity, entry, position } from './journal.js'
 import { name, ObservedFailure, reject, type Command, type Environment } from './protocol.js'
 import { play, elapsed, observe } from './program.js'
 
-export function resume(run: Simulation, events: ReturnType<typeof observe>, at?: string) {
-  try {
-    if (at !== undefined) {
-      const result = run.tryAdvanceTo(elapsed(at))
-      if (!result.ok)
-        throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
+export function resume(snapshot: unknown, args: { at?: string; trace?: boolean }, diagnose?: Diagnose) {
+  const at = args.at === undefined ? undefined : elapsed(args.at)
+  function playSaved() {
+    const events = observe(args.trace)
+    const run = restoreGame(snapshot, events.observers)
+    try {
+      if (at !== undefined) {
+        const result = run.tryAdvanceTo(at)
+        if (!result.ok)
+          throw new ObservedFailure(result.error, { state: run.inspect(), ...events.report() })
+      }
+      return { state: run.inspect(), ...events.report() }
+    } finally {
+      run.dispose()
     }
-    return { state: run.inspect(), ...events.report() }
-  } finally {
-    run.dispose()
   }
+  return diagnose ? located(diagnose, playSaved) : playSaved()
 }
 
 const prefix = '.everlight.session.',

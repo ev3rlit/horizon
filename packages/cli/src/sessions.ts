@@ -280,9 +280,9 @@ const session: Resource = {
       result: publication,
       run: (call, args) =>
         transition(call, 'rolled-back', args.dryRun, async () => {
-          const checkpoint = await readDocument(call.env, args)
+          const checkpoint = await readSource(call.env, args)
           return (run) => {
-            accepted(run, run.rollback(checkpoint))
+            checkpoint.interpret((value) => accepted(run, run.rollback(value)))
           }
         }),
     }),

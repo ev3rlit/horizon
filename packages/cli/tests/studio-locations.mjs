@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   game,
+  compileGame,
   entity,
   component,
   when,
@@ -13,7 +14,8 @@ import {
   onError,
   fail,
 } from '../../../src/engine/composition/index.ts'
-import { parse } from 'yaml'
+import { parse, stringify } from 'yaml'
+import { compilePersistence, memoryStore, persistence } from '../../../src/engine/persistence/index.ts'
 import { cli, root } from './process.ts'
 
 /** Compare the actual text selected by Studio against this CLI's UTF-16 ranges.
@@ -37,7 +39,33 @@ export async function sourceParity({ page, button }, dir, boreal) {
   const contract = parse(await readFile(join(root, 'packages/cli/examples/lift.contract.yaml'), 'utf8'))
   host.fields[1].policies[0].peers.push('Bo')
   host.contracts = [contract]
+  const plan = compileGame(scenario)
+  const run = plan.create()
+  const policy = compilePersistence(persistence('weather', 1), memoryStore())
+  try {
+    run.advanceTo(0.5)
+    assert.ok((await policy.save('am', run)).ok)
+  } finally {
+    run.dispose()
+  }
+  const record = await policy.load('am')
+  assert.ok(record.ok)
+  const saved = record.value
   const cases = [
+    [
+      'checkpoint.json',
+      JSON.stringify(saved.snapshot, null, 2),
+      ['inspect', 'snapshot', '--at', '1s'],
+      2,
+    ],
+    ['station.json', JSON.stringify(saved, null, 2), ['inspect', 'save', '--at', '1s'], 2],
+    [
+      'cursor.yaml',
+      stringify({ ...saved, snapshot: { ...saved.snapshot, cursor: 77 } }),
+      ['validate', 'save'],
+      1,
+    ],
+    ['version.json', JSON.stringify({ ...saved, revision: 0 }, null, 2), ['inspect', 'save'], 1],
     ['lift.json', JSON.stringify(host, null, 2), ['validate', 'network'], 2],
     ['summit.json', JSON.stringify(scenario, null, 2), ['simulate', 'game', '--at', '1s'], 2],
     ['crew.yaml', twins, ['validate', 'game'], 1],

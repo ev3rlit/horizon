@@ -14,17 +14,7 @@ import {
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { readSource, source } from './input.js'
-import {
-  author,
-  elapsed,
-  entityId,
-  eventFields,
-  observe,
-  play,
-  prepare,
-  program,
-  simulate,
-} from './program.js'
+import { author, elapsed, entityId, eventFields, play, prepare, program, simulate } from './program.js'
 import { LocatedFailure, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -338,11 +328,8 @@ const snapshot: Resource = {
       args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
       result: z.strictObject({ kind: z.literal('snapshot'), state, ...eventFields }),
       async run({ env }, args) {
-        const events = observe(args.trace)
-        const run = (await readSource(env, args)).interpret((value) =>
-          restoreGame(value, events.observers),
-        )
-        return { kind: 'snapshot', ...resume(run, events, args.at) }
+        const input = await readSource(env, args)
+        return { kind: 'snapshot', ...resume(input.value, args, input.diagnose) }
       },
     }),
   ],

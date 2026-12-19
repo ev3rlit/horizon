@@ -377,6 +377,16 @@ try {
   const resumed = cli(['inspect', 'save', '--stdin', '--at', '5.5s'], 0, JSON.stringify(portable)).value
   assert.equal(resumed.state.values['Scout.speed'], 3.2)
   assert.deepEqual(resumed.outputs, scout.value.outputs)
+  const reversed = cli(['inspect', 'save', '--stdin', '--at', '4s'], 1, JSON.stringify(portable))
+  assert.equal(reversed.error.code, 'runtime.time')
+  assert.equal(reversed.error.context.currentTick, 5000000)
+  const damaged = cli(
+    ['validate', 'save', '--stdin'],
+    1,
+    JSON.stringify({ ...portable, snapshot: { ...portable.snapshot, cursor: 77 } }),
+  )
+  assert.deepEqual(damaged.error.path, ['cursor'])
+  assert.deepEqual(damaged.locations[0].source, ['snapshot', 'cursor'])
   const snapshot = JSON.stringify(cli(['export', 'snapshot', '--session', 'summit']).value)
   assert.deepEqual(portable.snapshot, JSON.parse(snapshot))
   assert.deepEqual(cli(['validate', 'snapshot', '--stdin'], 0, snapshot).value.state, first.state)

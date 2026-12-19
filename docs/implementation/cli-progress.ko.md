@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H14 · 복원 오류의 경로와 Studio에서 선택한 원문
+
+- `packages/cli/src/{checkpoints,declarations,saves,sessions}.ts`, `tests/{resume-locations.test.ts,studio-locations.mjs,consumer.mjs}`, 사용 안내와 명령 가이드. 스냅샷과 저장 파일의 참조 검사·실행 실패·롤백에 코어의 진단을 유지한다. 원문과 위치는 실행 상태나 새 저장 파일에 들어가지 않는다. CLI 시각 인자 오류는 원문과 분리했다.
+- 새 테스트 2건에서 사라진 위치를 재현했다. A의 타입 검사와 전체 134건, `npm --prefix packages/cli run test:consumer`와 `node --import tsx packages/cli/tests/studio-parity.mjs` 통과. 원문 검사기와 시간 역행, 확정된 출력과 오류 원인이 일치했다. Chrome 159의 Studio에서 13개 위치를 직접 선택해 결과를 대조했다. 저장 파일 44행 실패와 35행 원인, YAML 38행의 77, 외부 저장 번호 0을 서로 구분했다. Boreal의 7,950바이트도 일치했다. `artifacts/cli/{phase-h14-before.log,phase-h14-focus.log,phase-h14.log,studio-e4SRpD/report.json,consumer.json}`.
+- 코어 `4fd3cbe`에서 `everlight-engine/review`를 공개했다. 다음은 선언 종류를 자동으로 식별하는 공통 검사와 미리보기다. 시각 0의 실패 규칙이 정적 검사에서 실행되지 않고, 실행 미리보기에서는 Studio와 같은 원인을 반환해야 한다.
+
 ## 2026-12-20 KST · H13 · 네트워크 서버 저장과 피어 복원
 
 - `packages/cli/src/{network,saves,core}.ts`, `examples/lift.persistence.yaml`, 명령 가이드와 `tests/{network-resume.test.ts,consumer.mjs}`. `create save --network`가 호스트의 게임을 저장한다. `inspect network`와 `replay network`에서 `--save`와 `--server-id`를 주면 현재 네트워크 계획의 `resume`으로 복원한다. 저장 파일의 시드와 입력을 유지하며 이전 피어의 전송 번호·접속 이력은 재사용하지 않는다. 저장 파일을 피어로 보내면 안 된다.

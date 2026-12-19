@@ -163,7 +163,7 @@ everlight inspect entity Scout --session morning
 
 `create save`는 지정한 세션에서 이동 가능한 저장 선언 하나를 만든다. 예제에서는 리디렉션으로 새 파일에 보관한다. 게임 ID와 슬롯 이름, 게임 데이터 버전, 저장 번호 1과 엔진 체크포인트가 포함된다. `inspect save`는 사본을 진행하므로 이 예제의 조회 시점은 5.5초이고 가져온 세션은 5초에서 시작한다. 이전 출력은 재발행하지 않는다. `import session`은 신뢰할 수 있는 저장 파일이나 스냅샷을 새 이름에 복원한다. 저장 파일에는 공개하지 않은 상태도 있다.
 
-`validate persistence`는 호스트에 등록한 변환만 허용한다. 기본 CLI는 외부 변환 코드를 로드하지 않는다. `validate save`는 체크포인트 내부 참조를 복원해 확인한다. 특정 게임의 최신 버전으로 바꾸는 단계는 포함하지 않는다.
+`validate persistence`는 호스트에 등록한 변환만 허용한다. 기본 CLI는 외부 변환 코드를 로드하지 않는다. `validate save`는 체크포인트 내부 참조를 복원해 확인한다. 특정 게임의 최신 버전으로 바꾸는 단계는 포함하지 않는다. 저장 시점보다 앞선 시각을 지정하면 `runtime.time`이 발생한다. 예를 들어 손상된 저장 파일의 `error.path`가 `["cursor"]`이면 `locations[].source`에서 실제 파일 경로 `["snapshot","cursor"]`를 찾는다. 바깥쪽의 저장 번호 오류는 `["revision"]`에 표시된다.
 
 ### 저장 슬롯 갱신하기
 
