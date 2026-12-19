@@ -1,9 +1,17 @@
 import { z } from 'zod'
 import { limits } from '../limits.js'
 import type { World } from '../world.js'
-import { gameSchema, referenceSchema, replaySchema, type Ref } from './schema.js'
+import { attempt, EngineFault, issue } from '../result.js'
+import {
+  gameSchema,
+  referenceSchema,
+  inputSchema,
+  replaySchema,
+  type GameInput,
+  type Ref,
+} from './schema.js'
 import { CompositionError, keyOf, ticks } from './plan.js'
-import { compileGame, type GamePlan } from './simulation.js'
+import { compileGame, type GamePlan, type Output } from './simulation.js'
 
 // Only draw-time uniforms are writable here. Bindings are offsets to the
 // artist's current base, so Studio sliders and a score can coexist.
@@ -41,18 +49,18 @@ export const channel = z.enum(Object.keys(channels) as Channel[])
 export function channelValue(frame: Settings, key: Channel) {
   return channels[key].read(frame)
 }
-const binding = z.strictObject({
+export const bindingSchema = z.strictObject({
   kind: z.literal('bind'),
   channel,
   source: referenceSchema,
 })
-export type Binding = z.infer<typeof binding>
+export type Binding = z.infer<typeof bindingSchema>
 export const bind = (channel: Channel, source: Ref): Binding => ({ kind: 'bind', channel, source })
 const score = z.strictObject({
   enabled: z.boolean().optional(),
   intensity: z.number().min(0).max(2).optional(),
   game: gameSchema,
-  bindings: z.array(binding).max(channel.options.length),
+  bindings: z.array(bindingSchema).max(channel.options.length),
   inputs: replaySchema.optional(),
 })
 export type Score = z.infer<typeof score>
@@ -106,8 +114,31 @@ export function checkPlayback(score: Score, duration: number) {
 
 export function timeline(score: Score, seed: number) {
   const plan = planFor(score)
+  const listeners = new Set<(output: Output) => void>()
+  let active = false
+  function emit(output: Output) {
+    if (!active || !listeners.size) return
+    let failure: unknown[] | undefined
+    for (const listener of [...listeners]) {
+      if (!listeners.has(listener)) continue
+      try {
+        listener(output)
+      } catch (error) {
+        ;(failure ??= []).push(error)
+      }
+    }
+    if (failure) throw failure[0]
+  }
+  function deliver<T>(action: () => T) {
+    active = true
+    try {
+      return action()
+    } finally {
+      active = false
+    }
+  }
   function start() {
-    const run = plan.create({ seed, inputs: score.inputs })
+    const run = plan.create({ seed, inputs: score.inputs, onEmit: emit })
     const targets = score.bindings.map(({ channel, source }) => ({
       channel,
       source: keyOf(source),
@@ -117,21 +148,86 @@ export function timeline(score: Score, seed: number) {
   }
   let state = start()
   let disposed = false
-  function seek(t: number) {
-    if (disposed) throw Error('해제된 타임라인입니다.')
+  const live: GameInput[] = []
+  let cursor = 0
+  function reset() {
+    if (disposed) throw new EngineFault(issue('timeline.disposed'))
+    const before = state
+    state = start()
+    cursor = 0
+    before.run.dispose()
+  }
+  function seek(t: number, play = false) {
+    if (disposed) throw new EngineFault(issue('timeline.disposed'))
     if (ticks(t) < ticks(state.run.time)) {
-      const previous = state
-      state = start()
-      previous.run.dispose()
+      reset()
+      play = false
     }
-    state.run.advanceTo(t)
+    while (cursor < live.length && ticks(live[cursor].at) <= ticks(t)) {
+      const input = live[cursor]
+      state.run.advanceTo(input.at)
+      cursor++
+      const replayed = state.run.trySend(input.event, input.value, input.entity)
+      // Replaying a rejected input must not suspend the rest of the recording.
+      if (!replayed.ok && replayed.error.kind === 'invariant') throw new EngineFault(replayed.error)
+    }
+    if (play) deliver(() => state.run.advanceTo(t))
+    else state.run.advanceTo(t)
   }
   return {
     score,
     seed,
+    subscribeOutput(listener: (output: Output) => void) {
+      if (disposed) throw new EngineFault(issue('timeline.disposed'))
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    playTo(t: number) {
+      if (listeners.size) seek(t, true)
+    },
     dispose() {
+      listeners.clear()
       disposed = true
       state.run.dispose()
+      live.length = 0
+    },
+    restart() {
+      reset()
+      live.length = 0
+    },
+    read(t: number, ref: Ref) {
+      seek(t)
+      return state.run.read(ref)
+    },
+    recording(): GameInput[] {
+      // Authored cues precede live commands at the same microsecond.
+      return [...(score.inputs ?? []), ...live]
+        .map((input) => ({ ...input, at: ticks(input.at) / 1e6 }))
+        .sort((a, b) => a.at - b.at)
+    },
+    trySend(t: number, event: string, value = 1, entity?: string) {
+      return attempt(() => {
+        if (active) throw new EngineFault(issue('timeline.reentrant', { kind: 'rejection' }))
+        const input = inputSchema.parse({
+          at: ticks(t) / 1e6,
+          event,
+          value,
+          ...(entity !== undefined && { entity }),
+        })
+        if (!plan.accepts(event, entity))
+          throw new EngineFault(
+            issue('input.unbound', { kind: 'rejection', path: ['event'], context: { event } }),
+          )
+        seek(t)
+        if (cursor + (score.inputs?.length ?? 0) >= 4096)
+          throw new EngineFault(issue('replay.limit', { kind: 'rejection', context: { inputs: 4096 } }))
+        live.length = cursor
+        live.push(input)
+        cursor++
+        return deliver(() => state.run.send(event, value, entity))
+      })
     },
     sample(world: World, t: number) {
       seek(t)

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 5 · 도메인 합성과 실시간 입력
+
+`src/engine/domains`, `composition/frame.ts`, `runtime.ts`와 `docs/domains.ko.md`를 연결했다. 구의 연속 충돌 질의는 게임을 불러오지 않고도 계산한다. 좌표는 상수나 ECS 신호다. `domain` 조각의 참조, 레이어, 입력과 출력은 컴파일 때 검사한다. 동일 시각에는 월드 큐를 먼저 처리한다. 유효한 실시간 입력은 거부와 실패까지 저장하며 되감은 뒤 새 명령을 보내면 실시간 미래 기록만 교체한다. 과거 미리보기에서는 장치 출력을 다시 내지 않는다.
+
+`artifacts/engine/live-before.log`, `live-output-before.log`, `domain-before.log`는 구현 전 누락 경로다. `tests/runtime.test.ts` 24건과 `npm run test:composition` 91건, `npm run check`, `npm run schema`, `npm run worlds:check` 11개 월드, `npm run test:consumer` 설치 후 예제와 스키마가 통과했다. `domain-core.log`, `domain-consumer.log`와 `live-output.log` 참조. 기존 해안 지형 변경과 별도 CLI 작업은 유지했다.
+
+다음은 `--ui=impact`의 피격, 체력, 출력, 거부, 실패, 재시작을 헤드리스 결과와 Player의 클릭, 픽셀, 오디오 신호로 대조하는 것이다.
+
 ## 2026-12-20 KST · 5 · Player의 실제 게임 UI
 
 `4de4353`의 메모리 UI 위에 `src/game-ui/{canvas.ts,game-hud.tsx}`, `src/player/main.ts`, `desktop/main.cjs`, `src/host/viewport.ts` 연결을 추가했다. 선택한 경우에만 커스텀 렌더러를 불러오고 확정된 프레임으로 패널 영역을 그린다. 입력은 기존 카메라보다 먼저 판정한다. `tests/ui-player.mjs`에서 5초에 기본 83/188픽셀, sunbreak 57/188픽셀을 측정했다. 8초에는 둘 다 구름량 0.3425였다. 일시 정지, 되감기, 창 크기, 교체 실패·성공, 반복 입력과 해제도 검사했다.

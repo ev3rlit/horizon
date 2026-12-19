@@ -1,0 +1,48 @@
+# 하나의 실행에 충돌, 상태, 화면, 소리 연결하기
+
+`everlight-engine/domains`의 `domain`은 게임, 공간 질의, 명령, 출력 경로와 프레임 바인딩을 묶는다. 조각을 다시 합성한 뒤 `compileDomainResult`로 연결을 검사한다. 아래 전등은 정면 센서가 닿을 때 한 번 켜진다.
+
+```js
+import assert from 'node:assert/strict'
+import {entity, component, when, event, atomic, sequence, ensure, equals, ref, set, emit, seconds, bind} from 'everlight-engine/composition'
+import {domain, sphere, sweep, tone, flash, compileDomainResult} from 'everlight-engine/domains'
+
+const light = ref('Lamp', 'glow')
+const lamp = domain(
+  entity('Lamp', component('glow', 0),
+    when(event('light'), atomic(sequence(
+      ensure(equals(light, 0), 'lamp.alreadyOn'),
+      set(light, 0.25),
+      emit('click'),
+    )))),
+  sphere('Lamp', [0, 0, 6], 1),
+)
+const source = domain(
+  lamp,
+  sweep('touch', 'light', {from: [0,0,0], to: [0,0,10]}),
+  bind('render.exposure', light),
+  tone('click', {frequency: 440, gain: 0.06, duration: seconds(0.08)}),
+  flash('click', {color: '#eecc88', duration: seconds(0.15)}),
+)
+const result = compileDomainResult(JSON.parse(JSON.stringify(source)))
+assert.ok(result.ok)
+const {run, act} = result.value.create()
+const first = act('touch')
+assert.ok(first.ok)
+assert.equal(first.value.contact.fraction, 0.5)
+assert.deepEqual(first.value.presentation.map(p => p.route.kind), ['tone', 'flash'])
+assert.equal(run.read(light), 0.25)
+assert.equal(act('touch').error.code, 'lamp.alreadyOn')
+run.dispose()
+```
+
+`sweepSphere(from, to, radius, center, bodyRadius)`만으로도 게임 없이 이동 구와 정지 구의 첫 접촉을 구할 수 있다. 길이 단위는 호출자가 통일한다. 접촉은 닫힌 구간의 비율, 정지 구 표면의 점, 바깥쪽 단위 법선을 반환한다. 시작부터 겹치면 0, 중심도 일치하면 이동 반대 방향, 정지 중 중심이 일치하면 +X를 사용한다. 선언 질의는 같은 레이어에서 가장 이른 접촉을 고른다. 같은 거리에서는 엔티티 ID의 코드 순서를 따른다. 좌표 자리에 `ref('Lamp', 'x')`처럼 현재 신호를 연결할 수 있다. 동시 이동이나 반발력을 계산하지 않는다.
+
+`plan.attach(world)`는 기존 입력과 재생 설정을 보존하면서 월드 선언을 합성한다. `plan.connect(runtime).act('touch')`가 물리 질의와 입력을 처리한다. `command(id, event, entity, value)`는 공간 검사 없이 입력을 연결한다. 중복 채널, 끊어진 신호, 이벤트, 출력 경로를 검사한다. `domain.schema.json`은 직렬화 형식이며 연결 검사는 컴파일러가 맡는다.
+
+## 출력 전달과 시간
+
+- 단발성 명령은 성공 결과의 `presentation`을 소비하면 된다. 각 항목은 확정된 `output`과 `route`를 갖는다. 코어가 장치를 열지 않는다.
+- 지연 출력과 일반 순차 실행의 중간 확정까지 관측하려면 `run`의 `onEmit` 또는 Player의 `runtime.subscribeOutput`에서 `plan.present([output])`을 소비한다. 이 방식과 단발 결과를 함께 재생하면 같은 소리를 두 번 내므로 한 경로만 선택한다. 전달 실패의 `context.committed`를 확인하고 게임 입력을 재시도하지 않는다.
+- `runtime.recording()`은 기존 큐와 승인된 형식의 실시간 입력을 마이크로초 순으로 합친다. 같은 시각이면 월드에 작성한 입력이 먼저다. 게임 규칙이 거부한 입력도 기록한다. 되감은 뒤 새 입력을 보내면 미래의 실시간 입력만 교체한다. 입력은 월드 입력을 포함해 4096개까지다.
+- `runtime.frameAt`과 정지 상태의 탐색은 과거 소리를 재생하지 않는다. `runtime.restartSimulation()`은 실시간 기록과 시뮬레이션을 초기화한다. 일시 정지 중에는 입력 후 `runtime.draw()`로 다음 화면을 그린다. 월드를 교체하면 이전 출력 구독이 해제된다.

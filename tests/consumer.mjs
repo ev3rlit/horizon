@@ -132,6 +132,7 @@ try {
     import { worldSchema, gameSchema, replaySchema, changeSchema, snapshotSchema } from 'everlight-engine/core'
     import { clockSchema } from 'everlight-engine/time'
     import { bundleSchema, querySchema } from 'everlight-engine/game-data'
+    import {domainSchema} from 'everlight-engine/domains'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -142,7 +143,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -194,6 +195,12 @@ try {
   const toolsGuide = await readFile(join(root, 'node_modules', name, 'docs/time-and-data.ko.md'), 'utf8')
   for (const [i, block] of toolsGuide.split('```js\n').slice(1).entries()) {
     const script = 'tools-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
+  const domainGuide = await readFile(join(root, 'node_modules', name, 'docs/domains.ko.md'), 'utf8')
+  for (const [i, block] of domainGuide.split('```js\n').slice(1).entries()) {
+    const script = 'domain-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }

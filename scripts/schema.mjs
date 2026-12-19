@@ -6,6 +6,7 @@ import {
   changeSchema,
   snapshotSchema,
 } from 'everlight-engine/core'
+import { domainSchema } from 'everlight-engine/domains'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
@@ -24,6 +25,7 @@ for (const [name, schema] of Object.entries({
   changes: changeSchema,
   snapshot: snapshotSchema,
   task: taskSchema,
+  domain: domainSchema,
   ui: uiSchema,
 }))
   await writeFile(

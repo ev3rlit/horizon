@@ -719,3 +719,137 @@ test('Only successfully drawn frames reach UI, including the first frame. Replac
   assert.equal(engine.displayed, undefined)
   assert.throws(() => engine.subscribeFrame(() => {}))
 })
+
+test('Live inputs, denials and branches share the rendered cursor and export replayable data', async () => {
+  const { bind, component, entity, when, event, ref, emit, reject, increment, game, replayFrames } =
+    await import('../src/engine/composition/index')
+  const { engine, frames } = setup()
+  const source = JSON.parse(a)
+  const signal = ref('lamp', 'light')
+  source.simulation = {
+    game: game(
+      entity(
+        'lamp',
+        component('light', 0),
+        when(event('raise'), increment('light', 0.125), emit('lit')),
+        when(event('blocked'), reject('door.closed')),
+      ),
+    ),
+    bindings: [bind('render.exposure', signal)],
+    inputs: [{ at: 1, event: 'raise' }],
+  }
+  const before = engine.trySend('raise')
+  assert.equal(!before.ok && before.error.code, 'runtime.unavailable')
+  await engine.load(source)
+  const initial = frames.at(-1)!.render.exposure
+  engine.seekFrame(24)
+  assert.equal(engine.read(signal), 0.125)
+  assert.equal(engine.trySend('raise', 2, 'lamp').ok, true)
+  const blocked = engine.trySend('blocked')
+  assert.equal(!blocked.ok && blocked.error.kind, 'rejection')
+  assert.equal(engine.trySend('raise', NaN).ok, false)
+  assert.equal(engine.trySend('missing').ok, false)
+  engine.seekFrame(48)
+  assert.equal(engine.trySend('raise').ok, true)
+  engine.draw()
+  assert.equal(frames.at(-1)!.render.exposure, initial + 0.375)
+  assert.equal(engine.frameAt(24).render.exposure, initial + 0.25)
+  assert.equal(engine.read(signal), 0.375)
+  const inputs = engine.recording()
+  assert.deepEqual(
+    inputs.map((r) => r.event),
+    ['raise', 'raise', 'blocked', 'raise'],
+  )
+  const history = [...replayFrames(source.simulation.game, { inputs, through: 2 })]
+  assert.deepEqual(
+    history.flatMap((x) => x.outputs).map((o) => o.name),
+    ['lit', 'lit', 'lit'],
+  )
+  assert.equal(history.find((r) => r.error)?.error?.code, 'door.closed')
+  engine.seekFrame(0)
+  engine.draw()
+  assert.equal(engine.read(signal), 0)
+  engine.seekFrame(48)
+  assert.equal(engine.read(signal), 0.375)
+  engine.seekFrame(24)
+  assert.equal(engine.trySend('blocked').ok, false)
+  engine.seekFrame(48)
+  assert.equal(engine.read(signal), 0.25)
+  assert.equal(engine.recording().at(-1)?.event, 'blocked')
+  assert.equal(engine.restartSimulation().ok, true)
+  assert.equal(engine.clock.time, 0)
+  assert.equal(engine.read(signal), 0)
+  assert.deepEqual(engine.recording(), source.simulation.inputs)
+  await engine.load({ ...source, simulation: { ...source.simulation, enabled: false } })
+  const disabled = engine.trySend('raise')
+  assert.equal(!disabled.ok && disabled.error.code, 'runtime.unavailable')
+  await engine.dispose()
+  assert.deepEqual(engine.recording(), [])
+})
+
+test('Committed live and delayed outputs reach scoped receivers once, silent seeks never replay a device action', async () => {
+  const {
+    component,
+    entity,
+    when,
+    event,
+    increment,
+    emit,
+    sequence,
+    wait,
+    game,
+    seconds,
+    fail,
+    ref,
+    atomic,
+  } = await import('../src/engine/composition')
+  const { engine } = setup()
+  const source = JSON.parse(a)
+  source.simulation = {
+    game: game(
+      entity(
+        'gong',
+        component('count', 0),
+        when(
+          event('ring'),
+          sequence(increment('count', 1), emit('sound'), wait(seconds(1)), emit('tail')),
+        ),
+        when(event('break'), sequence(emit('committed'), fail('bell.broken'))),
+        when(event('cancel'), atomic(sequence(emit('discarded'), fail('bell.broken')))),
+      ),
+    ),
+    bindings: [],
+  }
+  await engine.load(source)
+  const log: string[] = []
+  const end = engine.subscribeOutput((out) => log.push(out.name))
+  assert.equal(engine.trySend('ring').ok, true)
+  assert.equal(engine.trySend('break').ok, false)
+  assert.equal(engine.trySend('cancel').ok, false)
+  engine.frameAt(30)
+  assert.deepEqual(log, ['sound', 'committed'])
+  engine.clock.play()
+  engine.clock.advance(1.1)
+  engine.draw()
+  engine.draw()
+  assert.deepEqual(log, ['sound', 'committed', 'tail'])
+  engine.seekFrame(0)
+  engine.draw()
+  engine.seekFrame(40)
+  engine.draw()
+  assert.deepEqual(log, ['sound', 'committed', 'tail'])
+  const stop = engine.subscribeOutput(() => {
+    throw Error('device unavailable')
+  })
+  const failed = engine.trySend('ring')
+  assert.equal(!failed.ok && failed.error.code, 'delivery.failed')
+  assert.equal(!failed.ok && failed.error.context.committed, true)
+  assert.equal(engine.read(ref('gong', 'count')), 2)
+  stop()
+  assert.deepEqual(log, ['sound', 'committed', 'tail', 'sound'])
+  await engine.load(source)
+  assert.ok(engine.trySend('ring').ok)
+  assert.equal(log.length, 4)
+  end()
+  await engine.dispose()
+})

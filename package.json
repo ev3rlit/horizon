@@ -218,6 +218,10 @@
       "types": "./dist/core/scenario.d.ts",
       "import": "./dist/core/scenario.js"
     },
+    "./domains": {
+      "types": "./dist/core/domains/index.d.ts",
+      "import": "./dist/core/domains/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

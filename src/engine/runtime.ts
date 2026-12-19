@@ -1,4 +1,6 @@
-import { asIssue, issue, EngineFault, type EngineIssue } from './result.js'
+import type { Output } from './composition/simulation.js'
+import type { Ref } from './composition/schema.js'
+import { asIssue, issue, attempt, err, EngineFault, type EngineIssue } from './result.js'
 import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { defineWorld, parseWorld, type World } from './world.js'
@@ -118,6 +120,34 @@ export class Runtime {
   private committed?: CompiledWorld
   private currentSurface?: TerrainView
   private playback?: Timeline
+  read(ref: Ref) {
+    if (!this.playback || this.playback.score.enabled === false)
+      throw new EngineFault(issue('runtime.unavailable'))
+    return this.playback.read(this.clock.time, ref)
+  }
+  trySend(event: string, value = 1, entity?: string) {
+    if (!this.playback || this.playback.score.enabled === false)
+      return err(issue('runtime.unavailable', { kind: 'rejection' }))
+    return this.playback.trySend(this.clock.time, event, value, entity)
+  }
+  /** Receivers are scoped to this playback and discarded when it is replaced. */
+  subscribeOutput(listener: (output: Output) => void) {
+    if (!this.playback || this.playback.score.enabled === false)
+      throw new EngineFault(issue('runtime.unavailable', { kind: 'rejection' }))
+    return this.playback.subscribeOutput(listener)
+  }
+  recording() {
+    return this.playback?.recording() ?? []
+  }
+  restartSimulation() {
+    return attempt(() => {
+      if (!this.playback || this.playback.score.enabled === false)
+        throw new EngineFault(issue('runtime.unavailable', { kind: 'rejection' }))
+      this.playback.restart()
+      this.clock.seek(0)
+      return this.clock.time
+    })
+  }
   inspectSimulation() {
     if (!this.playback || !this.world) return
     return {
@@ -269,7 +299,12 @@ export class Runtime {
   }
   frameAt(index: number, rate?: number) {
     if (!this.world || this.closed) throw new Error('열려 있는 월드가 없습니다.')
-    return evaluate(this.world, frameTime(index, rate))
+    try {
+      return evaluate(this.world, frameTime(index, rate), undefined, this.playback)
+    } finally {
+      if (this.playback && this.playback.score.enabled !== false)
+        this.playback.sample(this.world, this.clock.time)
+    }
   }
   async capture({
     frame,
@@ -293,11 +328,12 @@ export class Runtime {
     // or manual camera differences must survive readback, so compare exact
     // simulation time and camera source, never just the HUD frame number.
     const current = !size && at.t === this.clock.time && (!fly || manual)
-    const restore = current ? at : evaluate(this.world, this.clock.time, fly)
+    const restore = current ? at : evaluate(this.world, this.clock.time, fly, this.playback)
     return this.renderer.capture(this.stage, at, restore, size)
   }
   draw(frame?: Frame) {
     if (!this.world || !this.stage) return
+    if (!frame && this.clock.playing) this.playback?.playTo(this.clock.time)
     const current = frame ?? evaluate(this.world, this.clock.time, this.manual?.pose(), this.playback)
     this.stage.draw(current)
     this.present(current)
