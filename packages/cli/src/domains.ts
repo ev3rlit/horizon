@@ -1,8 +1,17 @@
 import { z } from 'zod'
 import { compileDomain, domainSchema, seconds, sweepSphere, type Receipt } from './core.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
-import { readAuxiliary, readDocument, source } from './input.js'
-import { elapsed, entityId, eventFields, observe, play, program, type Playback } from './program.js'
+import { auxiliarySource, readSource, source } from './input.js'
+import {
+  elapsed,
+  entityId,
+  eventFields,
+  observe,
+  play,
+  prepare,
+  program,
+  type Playback,
+} from './program.js'
 import { checkCancelled, ObservedFailure, reject, text, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -42,8 +51,10 @@ const options = z.strictObject(play).omit({ data: true })
 async function runDomain(env: Environment, args: Playback & { actions?: string }, id?: string) {
   const data = await program(env, args, 'domain')
   if (data.kind !== 'domain') return reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
-  const { domain, inputs, seed, clock } = data
-  const sequence = args.actions ? actions.parse(await readAuxiliary(env, args.actions, 'actions')) : []
+  const { domain, seed, clock } = data
+  const sequence = args.actions
+    ? (await auxiliarySource(env, args.actions, 'actions')).interpret(actions.parse)
+    : []
   const steps = sequence.map(({ at, command }, i) => ({
     command,
     at: elapsed(String(at), clock, ['actions', i, 'at']),
@@ -58,8 +69,8 @@ async function runDomain(env: Environment, args: Playback & { actions?: string }
   }
   const until = args.at ? data.at : seconds(Math.max(data.at, steps.at(-1)?.at ?? 0))
   if (id) steps.push({ at: until, command: id })
-  const events = observe(args.trace)
-  const run = domain.game.prepare({ seed, inputs, ...events.observers })
+  const events = observe(args.trace, undefined, data.diagnose)
+  const run = prepare(data, events.observers)
   const port = domain.connect(run)
   const completed: (Pick<Receipt, 'command' | 'contact'> & { time: number })[] = []
   function report() {
@@ -76,14 +87,14 @@ async function runDomain(env: Environment, args: Playback & { actions?: string }
   function advance(at: number) {
     checkCancelled(env.signal)
     const result = run.tryAdvanceTo(at)
-    if (!result.ok) throw new ObservedFailure(result.error, report())
+    if (!result.ok) throw new ObservedFailure(result.error, report(), data.diagnose(result.error))
   }
   try {
     for (const { at, command } of steps) {
       if (at > until) break
       advance(at)
       const result = port.act(command)
-      if (!result.ok) throw new ObservedFailure(result.error, report())
+      if (!result.ok) throw new ObservedFailure(result.error, report(), data.diagnose(result.error))
       const { contact } = result.value
       completed.push({ command, time: run.time, ...(contact && { contact }) })
     }
@@ -116,7 +127,7 @@ const domain: Resource = {
         domainSchema,
       ]),
       async run({ env }, args) {
-        const { ir } = compileDomain(await readDocument(env, args))
+        const { ir } = (await readSource(env, args)).interpret(compileDomain)
         if (args.passThrough) return ir
         return {
           valid: true,
@@ -132,7 +143,7 @@ const domain: Resource = {
       summary: 'Compile a self-contained domain',
       args: z.strictObject({ ...source, passThrough }),
       result: domainSchema,
-      run: async ({ env }, args) => compileDomain(await readDocument(env, args)).ir,
+      run: async ({ env }, args) => (await readSource(env, args)).interpret(compileDomain).ir,
     }),
     operation({
       ...readFile,
@@ -143,7 +154,7 @@ const domain: Resource = {
         .omit({ game: true })
         .extend({ graph: z.record(z.string(), z.array(z.json())) }),
       async run({ env }, args) {
-        const plan = compileDomain(await readDocument(env, args))
+        const plan = (await readSource(env, args)).interpret(compileDomain)
         const { game: _, ...spec } = plan.ir
         return { ...spec, graph: plan.game.graph }
       },
@@ -180,7 +191,9 @@ const contacts: Resource = {
       args: z.strictObject(source),
       result: z.strictObject({ contact: contact.nullable() }),
       async run({ env }, args) {
-        const { from, to, radius, center, bodyRadius } = geometry.parse(await readDocument(env, args))
+        const { from, to, radius, center, bodyRadius } = (await readSource(env, args)).interpret(
+          geometry.parse,
+        )
         return { contact: sweepSphere(from, to, radius, center, bodyRadius) ?? null }
       },
     }),

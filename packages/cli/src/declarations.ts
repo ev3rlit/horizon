@@ -14,9 +14,19 @@ import {
   type Simulation,
 } from './core.js'
 import { inspectSession } from './checkpoints.js'
-import { readDocument, source } from './input.js'
-import { author, elapsed, entityId, eventFields, observe, play, program, simulate } from './program.js'
-import { ObservedFailure, reject, text } from './protocol.js'
+import { readSource, source } from './input.js'
+import {
+  author,
+  elapsed,
+  entityId,
+  eventFields,
+  observe,
+  play,
+  prepare,
+  program,
+  simulate,
+} from './program.js'
+import { LocatedFailure, ObservedFailure, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { readFile, runFile, state, passThrough, verification } from './contracts.js'
@@ -219,7 +229,7 @@ const replay: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([z.strictObject({ valid: z.literal(true), inputs: z.int() }), replaySchema]),
       async run({ env }, args) {
-        const inputs = replaySchema.parse(await readDocument(env, args))
+        const inputs = (await readSource(env, args)).interpret(replaySchema.parse)
         return args.passThrough ? inputs : { valid: true, inputs: inputs.length }
       },
     }),
@@ -292,7 +302,7 @@ const snapshot: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([snapshotSchema, z.strictObject({ valid: z.literal(true), state })]),
       async run({ env }, args) {
-        const run = restoreGame(await readDocument(env, args))
+        const run = (await readSource(env, args)).interpret((value) => restoreGame(value))
         try {
           return args.passThrough ? run.snapshot() : { valid: true, state: run.inspect() }
         } finally {
@@ -323,11 +333,11 @@ const snapshot: Resource = {
       }),
       result: snapshotSchema,
       async run({ env }, args) {
-        const { plan, seed, inputs, at } = await program(env, args)
-        const run = plan.prepare({ seed, inputs })
+        const data = await program(env, args)
+        const run = prepare(data)
         try {
-          const result = run.tryAdvanceTo(at)
-          if (!result.ok) throw new EngineFault(result.error)
+          const result = run.tryAdvanceTo(data.at)
+          if (!result.ok) throw new LocatedFailure(result.error, data.diagnose(result.error))
           return run.snapshot()
         } finally {
           run.dispose()
@@ -342,7 +352,10 @@ const snapshot: Resource = {
       result: z.strictObject({ kind: z.literal('snapshot'), state, ...eventFields }),
       async run({ env }, args) {
         const events = observe(args.trace)
-        return resume(restoreGame(await readDocument(env, args), events.observers), events, args.at)
+        const run = (await readSource(env, args)).interpret((value) =>
+          restoreGame(value, events.observers),
+        )
+        return resume(run, events, args.at)
       },
     }),
   ],
@@ -363,7 +376,7 @@ const task: Resource = {
         z.strictObject({ valid: z.literal(true), id: text, policies: z.int() }),
       ]),
       async run({ env }, args) {
-        const spec = taskSchema.parse(await readDocument(env, args))
+        const spec = (await readSource(env, args)).interpret(taskSchema.parse)
         return args.passThrough ? spec : { valid: true, id: spec.id, policies: spec.policies.length }
       },
     }),

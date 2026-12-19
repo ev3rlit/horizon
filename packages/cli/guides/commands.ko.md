@@ -89,6 +89,12 @@ then
 fi
 ```
 
+게임·시나리오·리플레이 등을 읽고 원문과 연결할 수 있으면 오류 응답에 `locations`가 있다. 각 항목의 `file`은 프로젝트 기준 파일명이고 `-`는 표준 입력이다. 줄과 열은 1부터, UTF-16 단위의 `offset`은 0부터 센다. 원문에서 `text.slice(start.offset, end.offset)`을 선택하면 해당 범위를 확인할 수 있다. `get schema source-location`으로 필드 정의를 얻는다.
+
+- `exact`는 오류 지점, `ancestor`는 가장 가까운 상위 선언, `generated`는 합성 호출, `syntax`는 구문 오류를 가리킨다. 카탈로그로 생성한 경우 `origin`에는 원본 질의와 결과 행 번호가 함께 남는다.
+- 표준 입력이나 파일을 해석하지 못하면 `error.code`는 `input.syntax`다. 현재 코어의 구문 오류 코드는 `error.cause.code`에 `declaration.invalid`로 보존한다. 이전 개발본은 같은 위치에 `syntax.invalid`를 사용했다. 실행 중 수집한 `diagnostics`의 위치는 같은 순서의 `diagnosticLocations`에 있다.
+- 경로와 범위는 문서를 읽은 시점 기준이다. 실행 중인 세션의 저장 상태만으로 최초 선언 파일의 위치를 추측하지 않는다.
+
 ## Boreal 변경안 확정하기
 
 ```sh

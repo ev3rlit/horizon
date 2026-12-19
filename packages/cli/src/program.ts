@@ -8,7 +8,7 @@ import {
   duration,
   errorSchema,
   featuresFor,
-  game,
+  expandGame,
   gameFeatures,
   gameSchema,
   instant,
@@ -24,7 +24,8 @@ import {
   type Simulation,
   type SimulationOptions,
 } from './core.js'
-import { readDocument, readAuxiliary, source } from './input.js'
+import { readSource, auxiliarySource, source, located, type Diagnose } from './input.js'
+import { locationSchema } from './locations.js'
 import { ObservedFailure, reject, text, type Environment } from './protocol.js'
 
 export const author = {
@@ -61,11 +62,12 @@ export function elapsed(value: string, clock?: Clock, path: SourcePath = ['argum
 }
 
 export async function scenarioSources(env: Environment, file?: string) {
-  const data = file ? openCatalogs(await readAuxiliary(env, file, 'data')) : undefined
+  const data = file ? (await auxiliarySource(env, file, 'data')).interpret(openCatalogs) : undefined
   return { data, features: data ? featuresFor(data) : gameFeatures }
 }
 export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
-  const doc = await readDocument(env, args)
+  const main = await readSource(env, args)
+  const doc = main.value
   const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
   const isDomain = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain'
   if (kind && kind !== (isScenario ? 'scenario' : isDomain ? 'domain' : 'game'))
@@ -74,20 +76,39 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
     for (const key of ['clock', 'replay', 'seed'] as const)
       if (args[key] !== undefined)
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
-    const { ir, plan, clock } = compileScenario(doc, await scenarioSources(env, args.data))
+    const sources = await scenarioSources(env, args.data)
+    const { ir, plan, clock } = main.interpret((value) =>
+      compileScenario(value, { ...sources, traceSource: main.trace }),
+    )
     const at = args.at === undefined ? seconds(ir.inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
-    return { kind: 'scenario' as const, doc, ir, plan, inputs: ir.inputs, clock, seed: ir.seed, at }
+    return {
+      kind: 'scenario' as const,
+      doc,
+      ir,
+      plan,
+      inputs: ir.inputs,
+      clock,
+      seed: ir.seed,
+      at,
+      diagnose: main.diagnose,
+    }
   }
   if (args.data)
     reject('input.conflict', ['arguments', 'data'], '시나리오에만 데이터 번들을 지정할 수 있습니다.')
-  const inputs = args.replay ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')) : []
-  const clock = args.clock ? compileClock(await readAuxiliary(env, args.clock, 'clock')) : undefined
+  const replay = args.replay ? await auxiliarySource(env, args.replay, 'replay') : undefined
+  const inputs = replay ? replay.interpret(replaySchema.parse) : []
+  const clock = args.clock
+    ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+    : undefined
+  const diagnose: Diagnose = (error) =>
+    (error.path[0] === 'inputs' && replay ? replay : main).diagnose(error)
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
   if (isDomain) {
-    const domain = compileDomain(doc)
+    const domain = main.interpret(compileDomain)
     return {
       kind: 'domain' as const,
       domain,
+      diagnose,
       doc,
       ir: domain.ir,
       plan: domain.game,
@@ -97,13 +118,32 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
       at,
     }
   }
-  const plan = compileGame(
-    doc && typeof doc === 'object' && 'compose' in doc ? game(gameFeatures.expand(doc)) : doc,
+  const plan = main.interpret((value) =>
+    compileGame(
+      value && typeof value === 'object' && 'compose' in value
+        ? expandGame(gameFeatures, value, main.trace)
+        : value,
+    ),
   )
-  return { kind: 'game' as const, doc, ir: plan.ir, plan, inputs, clock, seed: args.seed ?? 0, at }
+  return {
+    kind: 'game' as const,
+    doc,
+    ir: plan.ir,
+    plan,
+    inputs,
+    clock,
+    seed: args.seed ?? 0,
+    at,
+    diagnose,
+  }
 }
 
-export function observe(trace = false, entity?: string) {
+type Program = Awaited<ReturnType<typeof program>>
+export function prepare({ plan, inputs, seed, diagnose }: Program, observers?: SimulationOptions) {
+  return located(diagnose, () => plan.prepare({ seed, inputs, ...observers }))
+}
+
+export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
   const outputs: Output[] = [],
     diagnostics: EngineIssue[] = [],
     effects: EffectChange[] = [],
@@ -132,19 +172,25 @@ export function observe(trace = false, entity?: string) {
   }
   return {
     observers,
-    report: () => ({ outputs, diagnostics, omitted, ...(trace && { changes, effects, decisions }) }),
+    report: () => ({
+      outputs,
+      diagnostics,
+      omitted,
+      ...(diagnose && diagnostics.length > 0 && { diagnosticLocations: diagnostics.map(diagnose) }),
+      ...(trace && { changes, effects, decisions }),
+    }),
   }
 }
 
 export function simulate<T>(
-  data: Awaited<ReturnType<typeof program>>,
+  data: Program,
   trace: boolean | undefined,
   project: (sim: Simulation) => T,
   id?: string,
 ) {
-  const { plan, inputs, seed, at } = data
-  const events = observe(trace, id)
-  const run = plan.prepare({ seed, inputs, ...events.observers })
+  const { at, diagnose } = data
+  const events = observe(trace, id, diagnose)
+  const run = prepare(data, events.observers)
   try {
     const result = run.tryAdvanceTo(at)
     if (!result.ok) {
@@ -159,7 +205,7 @@ export function simulate<T>(
           observationError: asIssue(error, 'runtime', 'observation.read'),
         }
       }
-      throw new ObservedFailure(result.error, { ...partial, ...events.report() })
+      throw new ObservedFailure(result.error, { ...partial, ...events.report() }, diagnose(result.error))
     }
     return { ...project(run), ...events.report() }
   } finally {
@@ -178,6 +224,7 @@ export const eventFields = {
     }),
   ),
   diagnostics: z.array(errorSchema),
+  diagnosticLocations: z.array(z.array(locationSchema)).optional(),
   omitted: z.int().nonnegative(),
   changes: z.array(z.json()).optional(),
   effects: z.array(z.json()).optional(),

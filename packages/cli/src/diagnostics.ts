@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { errorSchema, parallelReport, readIssue, type EngineIssue } from './core.js'
 import { readFile, passThrough } from './contracts.js'
 import { readDocument, source } from './input.js'
+import { locationSchema } from './locations.js'
 import { identifier } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -10,12 +11,13 @@ const envelope = failure.extend({
   protocolVersion: z.literal('1'),
   requestId: identifier.nullable(),
   observed: z.json().optional(),
+  locations: z.array(locationSchema).optional(),
 })
 function problem(input: unknown) {
   if (input && typeof input === 'object' && 'ok' in input) {
     if ('protocolVersion' in input) {
-      const { requestId, error } = envelope.parse(input)
-      return { requestId, error: readIssue(error) }
+      const { requestId, error, locations } = envelope.parse(input)
+      return { requestId, error: readIssue(error), ...(locations && { locations }) }
     }
     return { error: readIssue(failure.parse(input).error) }
   }
@@ -75,6 +77,7 @@ export const errors: Resource = {
   kind: 'error',
   aliases: ['errors'],
   summary: 'Engine issues and failed command responses',
+  schemas: { 'source-location': locationSchema },
   operations: [
     operation({
       ...readFile,
@@ -95,6 +98,7 @@ export const errors: Resource = {
       result: z.strictObject({
         requestId: identifier.nullable().optional(),
         diagnostics: z.array(entry),
+        locations: z.array(locationSchema).optional(),
         truncated: z.boolean(),
       }),
       async run({ env }, args) {

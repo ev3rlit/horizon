@@ -1,6 +1,6 @@
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
-import { decode, readText } from './input.js'
+import { documentSource, readText } from './input.js'
 import { reject, type Documents, type Environment } from './protocol.js'
 
 export function documents(env: Environment) {
@@ -36,7 +36,11 @@ export function expectRevision(expected: string | undefined, current: string, re
 export async function document<T>(env: Environment, file: string, parse: (input: unknown) => T) {
   if (file === '-') reject('input.file', ['arguments', 'file'], '변경 대상은 일반 파일이어야 합니다.')
   const content = await readText(env, file)
-  return { file, revision: documents(env).revision(content), value: parse(decode(content, file)) }
+  return {
+    file,
+    revision: documents(env).revision(content),
+    value: documentSource(content, file).interpret(parse),
+  }
 }
 export function encode(file: string, value: unknown) {
   if (/\.ya?ml$/i.test(file)) return stringify(value, { aliasDuplicateObjects: false, lineWidth: 100 })

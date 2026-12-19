@@ -29,11 +29,11 @@ import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
 import { receipt } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
-import { readDocument, source } from './input.js'
+import { located, readDocument, readSource, source } from './input.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
 import { journal, sessionRef, type Action } from './journal.js'
-import { elapsed, play, program } from './program.js'
+import { elapsed, play, prepare, program } from './program.js'
 import { checkCancelled, name, ObservedFailure, reject, text, type Environment } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
@@ -232,9 +232,9 @@ const session: Resource = {
         const data = await program(env, { ...args, at: args.at ?? '0s' })
         const domain = data.kind === 'domain' ? data.domain : undefined
         const log = journal(1, undefined, domain)
-        const run = data.plan.prepare({ seed: data.seed, inputs: data.inputs, ...log.observers })
+        const run = prepare(data, log.observers)
         try {
-          accepted(run, run.tryAdvanceTo(data.at))
+          located(data.diagnose, () => accepted(run, run.tryAdvanceTo(data.at)))
           return await publish(env, {
             id,
             run,
@@ -381,10 +381,10 @@ const behavior = behaviorResource(
     result: publication.extend({ decision: behaviorDecision }),
     run: (call, args) =>
       transition(call, 'decided', args.dryRun, async () => {
-        const input = await readDocument(call.env, args)
+        const input = await readSource(call.env, args)
         return (run, _doc, domain) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
-          const plan = compileBehavior(input, domain)
+          const plan = input.interpret((value) => compileBehavior(value, domain))
           return { decision: accepted(run, plan.connect(run).step()) }
         }
       }),

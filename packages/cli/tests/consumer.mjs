@@ -103,6 +103,13 @@ try {
   for (const file of ['expedition.compose.yaml', 'expedition.replay.json', 'expedition.yaml'])
     await copyFile(join(dir, 'node_modules/everlight-engine/works', file), join(dir, 'works', file))
   assert.equal(cli(['version']).value.version, manifest.version)
+  const crew =
+    'version: 1\ncompose:\n' +
+    '  - use: traveller\n    options: {id: Jun, heat: 40, pace: 5}\n'.repeat(2)
+  const duplicate = cli(['validate', 'game', '--stdin'], 1, crew)
+  assert.equal(duplicate.locations[0].match, 'generated')
+  assert.equal(duplicate.locations[0].start.line, 6)
+  assert.equal(duplicate.locations[0].file, '-')
   for (const shell of ['bash', 'zsh']) {
     const script = await readFile(
       join(dir, 'node_modules/@everlight/cli/completions/everlight.' + shell),
@@ -158,8 +165,11 @@ try {
   assert.equal(diagnostic.requestId, malformed.requestId)
   assert.deepEqual(
     diagnostic.diagnostics.map((item) => item.code),
-    ['input.syntax', 'syntax.invalid'],
+    ['input.syntax', 'declaration.invalid'],
   )
+  assert.deepEqual(diagnostic.locations, malformed.locations)
+  assert.equal(diagnostic.locations[0].code, malformed.error.cause.code)
+  assert.equal(diagnostic.locations[0].match, 'syntax')
   const intentFile = 'node_modules/everlight-engine/works/scout.intent.yaml'
   assert.equal(cli(['test', 'intent', '-f', intentFile], 1).observed.checks[0].actual, 71)
   const solved = cli(['solve', 'intent', '-f', intentFile]).value

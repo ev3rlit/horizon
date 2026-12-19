@@ -1,8 +1,21 @@
 import { z } from 'zod'
-import { asIssue, declarationReader, EngineFault, issue } from './core.js'
-import { checkCancelled, reject, text, type Environment } from './protocol.js'
+import {
+  asIssue,
+  declarationSource,
+  EngineFault,
+  issue,
+  type EngineIssue,
+  type Diagnostic,
+} from './core.js'
+import {
+  checkCancelled,
+  LocatedFailure,
+  ObservedFailure,
+  reject,
+  text,
+  type Environment,
+} from './protocol.js'
 
-const reader = declarationReader((value) => value)
 export const source = {
   file: text.describe('JSON or YAML path, relative to the project (- for stdin)').optional(),
   stdin: z.boolean().describe('Read one complete declaration from stdin').optional(),
@@ -20,7 +33,28 @@ export function inputPath(args: Source) {
   return path
 }
 
-export function decode(content: string, file: string, format?: Source['inputFormat']) {
+export type Diagnose = (error: EngineIssue) => readonly Diagnostic[]
+
+/** Restrict attribution to the synchronous interpreter of this document.
+ * Commands may read more than one source and may run concurrently. */
+export function located<T>(diagnose: Diagnose, interpret: () => T): T {
+  try {
+    return interpret()
+  } catch (error) {
+    if (error instanceof LocatedFailure && error.locations) throw error
+    const problem = asIssue(error, 'validation', 'command.invalid')
+    const locations = diagnose(problem)
+    if (error instanceof ObservedFailure) throw new ObservedFailure(problem, error.observed, locations)
+    throw new LocatedFailure(problem, locations)
+  }
+}
+
+export function documentSource(
+  content: string,
+  file: string,
+  format?: Source['inputFormat'],
+  key = 'file',
+) {
   const syntax =
     file === '-'
       ? (format ?? (/^[\s\uFEFF]*[\[{]/.test(content) ? 'json' : 'yaml'))
@@ -29,29 +63,36 @@ export function decode(content: string, file: string, format?: Source['inputForm
         : /\.ya?ml$/i.test(file)
           ? 'yaml'
           : undefined
-  if (!syntax)
-    reject('input.format', ['arguments', 'file'], 'JSON 또는 YAML 문서가 필요합니다.', { file })
-  if (!content.trim()) reject('input.empty', ['arguments', 'file'], '입력이 비어 있습니다.', { file })
-  try {
-    return reader[syntax](content)
-  } catch (error) {
-    reject(
-      'input.syntax',
-      ['arguments', 'file'],
-      '완전한 JSON 또는 YAML 문서가 필요합니다.',
-      { file, syntax },
-      asIssue(error, 'validation', 'syntax.invalid'),
+  if (!syntax) reject('input.format', ['arguments', key], 'JSON 또는 YAML 문서가 필요합니다.', { file })
+  if (!content.trim()) reject('input.empty', ['arguments', key], '입력이 비어 있습니다.', { file })
+  const source = declarationSource(content, syntax, file)
+  const doc = source.read()
+  if (!doc.ok)
+    throw new LocatedFailure(
+      issue('input.syntax', {
+        kind: 'rejection',
+        phase: 'validation',
+        path: ['arguments', key],
+        message: '완전한 JSON 또는 YAML 문서가 필요합니다.',
+        context: { file, syntax },
+        cause: doc.error,
+      }),
+      source.diagnose(doc.error),
     )
+  return {
+    value: doc.value,
+    trace: source.trace,
+    diagnose: source.diagnose,
+    interpret: <T>(read: (value: unknown) => T) => located(source.diagnose, () => read(doc.value)),
   }
 }
 
+export function decode(content: string, file: string, format?: Source['inputFormat']) {
+  return documentSource(content, file, format).value
+}
+
 export function structuredArgument(raw: string, key: string) {
-  try {
-    return decode(raw, '-', 'json')
-  } catch (error) {
-    if (!(error instanceof EngineFault)) throw error
-    throw new EngineFault({ ...error.data, path: ['arguments', key] })
-  }
+  return documentSource(raw, '-', 'json', key).value
 }
 
 export async function readText(env: Environment, file: string) {
@@ -76,16 +117,22 @@ export async function readText(env: Environment, file: string) {
     )
   }
 }
-export async function readDocument(env: Environment, args: Source) {
+export async function readSource(env: Environment, args: Source) {
   const file = inputPath(args)
-  return decode(await readText(env, file), file, args.inputFormat)
+  return documentSource(await readText(env, file), file, args.inputFormat)
 }
-export async function readAuxiliary(env: Environment, file: string, key: string) {
+export async function readDocument(env: Environment, args: Source) {
+  return (await readSource(env, args)).value
+}
+export async function auxiliarySource(env: Environment, file: string, key: string) {
   if (file === '-') reject('input.conflict', ['arguments', key], '보조 입력에는 파일 경로를 사용하세요.')
   try {
-    return decode(await readText(env, file), file)
+    return documentSource(await readText(env, file), file, undefined, key)
   } catch (error) {
-    if (!(error instanceof EngineFault)) throw error
+    if (!(error instanceof EngineFault) || error instanceof LocatedFailure) throw error
     throw new EngineFault({ ...error.data, path: ['arguments', key] })
   }
+}
+export async function readAuxiliary(env: Environment, file: string, key: string) {
+  return (await auxiliarySource(env, file, key)).value
 }

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H6 · 선언 및 실행 실패의 원문 위치
+
+- `packages/cli/src/{core,input,program,protocol,locations,diagnostics,documents,cli,declarations,behavior,domains,sessions}.ts`, `build.mjs`, `tests/{locations.test.ts,consumer.mjs}`, 사용 안내와 명령 가이드. 코어 `bbd7f1d`의 `declarationSource`, `expandGame`, `traceSource`를 사용한다. 문서별 추적기는 해당 호출 동안만 유지한다. `error`와 분리한 `locations`, `diagnosticLocations`에 UTF-16 범위와 원인·분기·합성 호출·카탈로그 행을 보존한다. `get schema source-location`과 `explain error`로 다시 읽을 수 있다. 세션에 최초 파일 원문을 복제하지 않는다.
+- `node --import tsx --test packages/cli/tests/locations.test.ts` 최초 3건 실패, 현재 5건 통과. CRLF, 한글, BOM, 이모지, 중복 키, SDK 동시 실행, 보조 입력의 문법·검증·바인딩, 시나리오 질의 및 런타임 원인 위치를 검사기와 대조했다. A의 전용 타입 검사 및 전체 114건 통과. 로그는 `artifacts/cli/{phase-h6-before,phase-h6-locations,phase-h6-final}.log`.
+- `npm --prefix packages/cli run test:consumer`에서 이전 로더의 `syntax.invalid`와 다른 새 코어 원인 `declaration.invalid`를 확인했다. 바깥 `input.syntax`를 유지하고 원인은 코어 반환값을 보존하도록 소비 계약과 문서를 갱신한 뒤 통과했다. 다음은 `3e2bb87`에 추가된 Studio 선언 검사에서 CLI 위치와 실제 선택 범위를 대조하며 월드 오류도 연결한다.
+
 ## 2026-12-20 KST · H5 · 설치본에서 실행하는 명령과 SDK 가이드
 
 - `packages/cli/{README.md,guides/*.ko.md,examples/walkthrough.sh,examples/sdk.mjs,build.mjs,tests/{consumer.mjs,walkthrough.test.ts}}`를 갱신했다. 개발 진입점과 오프라인 설치, 출력과 권한, 세션 시계, 파일 버전, 셸 완성 및 호스트 연동을 구분했다. 예제는 원본을 복사한 임시 프로젝트에서 Scout, Boreal, 이벤트 구독, 빌드와 검증을 거친다. SDK는 같은 요청을 실행하고 관측소 조회를 등록·해제한다.

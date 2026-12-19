@@ -3,8 +3,8 @@ import { behaviorSchema, compileBehavior, compileDomain, errorSchema } from './c
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { route, composeBehavior } from './routes.js'
 import { receipt } from './domains.js'
-import { readDocument, readAuxiliary, source } from './input.js'
-import { entityId, eventFields, observe, play, program } from './program.js'
+import { readSource, auxiliarySource, source } from './input.js'
+import { entityId, eventFields, observe, play, prepare, program } from './program.js'
 import { checkCancelled, ObservedFailure, reject, text } from './protocol.js'
 import { operation, type Operation, type Resource } from './registry.js'
 
@@ -49,8 +49,10 @@ export function behaviorResource(runBehavior: Operation): Resource {
               ? behaviorSchema
               : z.union([behaviorSchema, linked.extend({ valid: z.literal(true) })]),
           async run({ env }, args) {
-            const target = compileDomain(await readAuxiliary(env, args.domain, 'domain'))
-            const plan = compileBehavior(await readDocument(env, args), target)
+            const target = (await auxiliarySource(env, args.domain, 'domain')).interpret(compileDomain)
+            const plan = (await readSource(env, args)).interpret((value) =>
+              compileBehavior(value, target),
+            )
             return verb === 'compile' || args.passThrough
               ? plan.ir
               : { valid: true, reads: plan.reads, commands: plan.commands }
@@ -76,26 +78,26 @@ export function behaviorResource(runBehavior: Operation): Resource {
           const target = await program(env, { file: domain, ...playback }, 'domain')
           if (target.kind !== 'domain')
             reject('input.kind', ['arguments', 'domain'], '도메인 선언이 필요합니다.')
-          const plan = compileBehavior(
-            await readDocument(env, { file, stdin, inputFormat }),
-            target.domain,
-          )
-          const events = observe(args.trace)
-          const { seed, inputs } = target
-          const run = target.plan.prepare({ seed, inputs, ...events.observers })
+          const policy = await readSource(env, { file, stdin, inputFormat })
+          const plan = policy.interpret((value) => compileBehavior(value, target.domain))
+          const events = observe(args.trace, undefined, target.diagnose)
+          const run = prepare(target, events.observers)
           try {
             checkCancelled(env.signal)
             const advanced = run.tryAdvanceTo(target.at)
             const result = advanced.ok ? plan.connect(run).step() : advanced
             const report = {
               kind: 'behavior',
-              seed,
+              seed: target.seed,
               reads: plan.reads,
               commands: plan.commands,
               state: run.inspect(),
               ...events.report(),
             }
-            if (!result.ok) throw new ObservedFailure(result.error, report)
+            if (!result.ok) {
+              const diagnose = result.error.path[0] === 'root' ? policy.diagnose : target.diagnose
+              throw new ObservedFailure(result.error, report, diagnose(result.error))
+            }
             return { ...report, decision: result.value }
           } finally {
             run.dispose()

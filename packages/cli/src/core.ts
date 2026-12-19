@@ -4,6 +4,9 @@ export {
   EngineFault,
   issue,
   errorSchema,
+  errorPhase,
+  errorKind,
+  errorCode,
   readIssue,
   type EngineIssue,
   type SourcePath,
@@ -41,7 +44,7 @@ export {
   replica,
   remote,
 } from '../../../src/engine/network/index.js'
-export { declarationReader } from '../../../src/engine/authoring.js'
+export { declarationReader, declarationSource, type Diagnostic } from '../../../src/engine/authoring.js'
 export {
   above,
   below,
@@ -58,6 +61,7 @@ export {
   compareReplays,
   compileGame,
   game,
+  expandGame,
   entity as composeEntity,
   world as composeWorld,
   simulationSchema,

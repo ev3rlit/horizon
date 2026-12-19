@@ -34,7 +34,13 @@ function textOutput(response: Response, options?: Invocation) {
           .replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
       },
     )
-    if (report.truncated) lines.push('  …  Use --json to inspect the full failure.')
+    for (const item of response.locations?.slice(0, 32) ?? []) {
+      const file = (item.file ?? '-').replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
+      const at = [file, item.start.line, item.start.column].join(':')
+      lines.push('  ' + [at, item.match, item.code].join(' · '))
+    }
+    if (report.truncated || (response.locations?.length ?? 0) > 32)
+      lines.push('  …  Use --json to inspect the full failure.')
     return lines.join('\n')
   }
   if (options?.command.verb === 'complete' && options.command.resource.kind === 'shell')

@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { asIssue, EngineFault, issue, type EngineIssue, type Result, type SourcePath } from './core.js'
+import {
+  asIssue,
+  EngineFault,
+  issue,
+  type Diagnostic,
+  type EngineIssue,
+  type Result,
+  type SourcePath,
+} from './core.js'
 
 export const text = z
   .string()
@@ -27,13 +35,25 @@ export type Response<T = unknown> = {
   protocolVersion: '1'
   requestId: string | null
   observed?: unknown
+  locations?: readonly Diagnostic[]
 } & Result<T>
-export class ObservedFailure extends EngineFault {
+
+/** Source ranges belong to this read only. They never enter EngineIssue, IR or snapshots. */
+export class LocatedFailure extends EngineFault {
+  constructor(
+    error: EngineIssue,
+    readonly locations?: readonly Diagnostic[],
+  ) {
+    super(error)
+  }
+}
+export class ObservedFailure extends LocatedFailure {
   constructor(
     error: EngineIssue,
     readonly observed: unknown,
+    locations?: readonly Diagnostic[],
   ) {
-    super(error)
+    super(error, locations)
   }
 }
 export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
@@ -117,6 +137,7 @@ export function failure(error: unknown, requestId: string | null): Response<neve
     requestId,
     ok: false,
     error: asIssue(error, 'validation', 'command.invalid'),
+    ...(error instanceof LocatedFailure && error.locations && { locations: error.locations }),
     ...(error instanceof ObservedFailure && { observed: error.observed }),
   }
 }

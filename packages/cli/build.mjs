@@ -121,7 +121,10 @@ try {
     const file = id + '.d.ts'
     await copyFile(join(generated, file), join(types, file))
   }
-  await writeFile(join(types, 'core.d.ts'), "export * from 'everlight-engine/composition'\n")
+  await writeFile(
+    join(types, 'core.d.ts'),
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\n",
+  )
   const { scripts: _, ...distribution } = manifest
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
