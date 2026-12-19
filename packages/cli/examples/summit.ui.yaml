@@ -1,0 +1,24 @@
+- kind: panel
+  id: conditions
+  anchor: top-left
+  width: 240
+  children:
+    - {kind: text, value: Expedition, weight: bold}
+    - kind: progress
+      id: warmth
+      label: Warmth
+      value: {kind: state, entity: Scout, component: warmth}
+      max: 100
+    - kind: text
+      id: speed
+      value: {kind: state, entity: Scout, component: speed}
+    - kind: text
+      id: haze
+      value: {kind: frame, path: environment.haze}
+      format: percent
+    - kind: button
+      id: rest
+      label: Find shelter
+      command: camp.shelter
+      children: [{kind: text, value: Find shelter}]
+    - {kind: button, id: map, label: Map, command: camp.map, children: []}

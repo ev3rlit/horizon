@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · F5 · 화면 선언·값·논리 입력과 작업 정책
+
+- `packages/cli/src/{ui,core,declarations,index,intents}.ts`, `examples/summit.ui{,-actions}.yaml`, `tests/{ui.test.ts,consumer.mjs}`, `build.mjs`. 엔진 `Screen`으로 UI 선언을 합성·검사하고 배치, 미해결 바인딩, 포커스와 버튼 명령을 읽는다. 게임 상태는 월드의 타임라인이나 명시한 세션과 게임이 없는 배경 월드에서 가져온다. 명령은 관찰만 한다. `validate task`는 엔진 작업 정책을 검증하고 호스트 작업을 호출하지 않는다.
+- `node --import tsx packages/cli/src/main.ts simulate ui -f packages/cli/examples/summit.ui.yaml --actions packages/cli/examples/summit.ui-actions.yaml --json`에서 두 번 누른 패드의 상승 에지가 하나로 처리돼 camp.shelter, camp.map이 각 한 번 기록됐다. 월드를 연결한 테스트에서 5초·5.5초 온기 비율 0.6·0.4와 속도 문자 4·3.2를 Screen과 대조했다. 장치 렌더링이나 Studio 배치를 이 결과로 판정하지 않는다.
+- A의 타입 검사와 70건, `npm --prefix packages/cli run test:consumer` 통과. `artifacts/cli/phase-f5-red.log` 첫 미등록 4건 실패, `phase-f5.log`, `consumer.json`. 검사기의 17개 공개 입력 스키마를 CLI 조회와 각각 대조했다. 별도 코어 요청 없음.
+- 다음은 G1의 도움말·인자 오류·호스트 계약이다. 실행 파일 이름과 옵션·권한·결과 스키마가 실제 명령과 일치하고, 잘못된 요청도 ID와 지정한 응답 형식을 유지해야 한다.
+
 ## 2026-12-20 KST · F4 · 네트워크 선언과 피어별 로컬 재생
 
 - `packages/cli/src/{network,core,index,protocol,intents,world-test}.ts`, `examples/lift.{network.yaml,peer.yaml,replay.json}`, `tests/{network.test.ts,consumer.mjs}`, `build.mjs`. `compose network`는 엔진에 게임·복제 정책을 전달한다. `validate protocol`은 요청이나 응답을 전송 없이 검사한다. `inspect network`는 새 로컬 서버의 첫 스냅샷만 출력한다. `replay network`는 엔진의 replica와 remote에 메모리 내 전송을 주입한다. `--peer`는 로컬 예제에서 확인할 시점과 관점만 선택하며 인증을 부여하지 않는다.

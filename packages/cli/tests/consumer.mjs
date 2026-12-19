@@ -100,6 +100,22 @@ try {
   const verified = cli(['test', 'world', '-f', 'peak.json', '--against', 'check.json']).value
   assert.deepEqual(verified.verification, solved.verification)
   assert.equal(cli(['find', 'capabilities', '--query', 'heat pace']).value[0].id, 'traveller')
+  const screenPath = 'node_modules/@everlight/cli/examples/summit.'
+  const screen = cli([
+    'simulate',
+    'ui',
+    '-f',
+    screenPath + 'ui.yaml',
+    '--actions',
+    screenPath + 'ui-actions.yaml',
+    '--world',
+    'peak.json',
+    '--at',
+    '8s',
+  ]).value
+  assert.deepEqual(screen.commands, ['camp.shelter', 'camp.map'])
+  assert.deepEqual(screen.unbound, [])
+  assert.equal(screen.items.find((item) => item.id === 'speed').text, '3.2')
   const lift = 'node_modules/@everlight/cli/examples/lift.'
   const simulation = ['network', '-f', lift + 'network.yaml', '--replay', lift + 'replay.json']
   const visitor = cli(['inspect', ...simulation, '--peer', 'Bo']).value
@@ -272,6 +288,7 @@ try {
     geometry: artifact.geometry,
     verifiedFrames: verified.verification.frames,
     replica: owner.values,
+    uiCommands: screen.commands,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

@@ -60,7 +60,7 @@ export const intent: Resource = {
   kind: 'intent',
   aliases: ['intents'],
   summary: 'Engine-checked scenario goals and permitted option choices',
-  schemas: { intent: intentSchema, 'scenario-edit': editSchema },
+  schemas: { intent: intentSchema, 'scenario-edit': editSchema, edit: editSchema },
   operations: [
     operation({
       ...readFile,

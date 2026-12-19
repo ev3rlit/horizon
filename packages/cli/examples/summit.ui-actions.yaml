@@ -1,0 +1,5 @@
+- {kind: key, code: Tab}
+- {kind: key, code: Enter}
+- {kind: pad, next: true}
+- {kind: pad, accept: true}
+- {kind: pad, accept: true}

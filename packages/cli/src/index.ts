@@ -2,6 +2,7 @@ import { discovery } from './discovery.js'
 import { declarations } from './declarations.js'
 import { entity } from './entities.js'
 import { domainResources } from './domains.js'
+import { ui } from './ui.js'
 import { networkResources } from './network.js'
 import { project } from './project.js'
 import { catalog } from './query.js'
@@ -23,6 +24,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...worldResources,
     ...domainResources,
     ...networkResources,
+    ui,
     ...sessionResources,
     ...extensions,
   )

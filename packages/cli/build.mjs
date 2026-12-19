@@ -25,6 +25,7 @@ const api = new Map([
   ['elevation', 'core'],
   ['time', 'core'],
   ['tasks', 'tasks'],
+  ['ui','ui'],
   ['domains', 'domains'],
   ['intent', 'intent'],
   ['network', 'network'],

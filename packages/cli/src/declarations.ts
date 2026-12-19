@@ -9,6 +9,7 @@ import {
   scenarioSchema,
   seconds,
   snapshotSchema,
+  taskSchema,
   verifyReplay,
   type Simulation,
 } from './core.js'
@@ -323,7 +324,31 @@ const snapshot: Resource = {
     }),
   ],
 }
+const task: Resource = {
+  kind: 'task',
+  aliases: ['tasks'],
+  summary: 'Engine execution policies',
+  schemas: { task: taskSchema },
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'validate',
+      summary: 'Check a task policy without executing a host action',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([
+        taskSchema,
+        z.strictObject({ valid: z.literal(true), id: text, policies: z.int() }),
+      ]),
+      async run({ env }, args) {
+        const spec = taskSchema.parse(await readDocument(env, args))
+        return args.passThrough ? spec : { valid: true, id: spec.id, policies: spec.policies.length }
+      },
+    }),
+  ],
+}
+
 export const declarations = [
+  task,
   intent,
   executable('game'),
   executable('scenario'),
