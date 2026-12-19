@@ -88,7 +88,9 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
     }
   }
 
-  async function load(slot: string, signal?: AbortSignal): Promise<Result<Save>> {
+  /** Absence is a normal result when opening a slot for the first time.
+   * An adapter error, even one named save.missing, must not imply absence. */
+  async function find(slot: string, signal?: AbortSignal): Promise<Result<Save | null>> {
     if (signal?.aborted) return cancelled()
     let data
     try {
@@ -97,8 +99,7 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
       checkTree(response)
       const result = readResult.parse(response)
       if (!result.ok) return err(result.error)
-      if (result.value === null)
-        return err(issue('save.missing', { kind: 'rejection', phase: 'effect', context: { id, slot } }))
+      if (result.value === null) return ok(null)
       data = result.value
     } catch (e) {
       return err(asIssue(e, 'effect', 'save.read'))
@@ -150,6 +151,14 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
     }
     return ok(freeze({ ...record, gameVersion, snapshot }))
   }
+  async function load(slot: string, signal?: AbortSignal): Promise<Result<Save>> {
+    const result = await find(slot, signal)
+    if (!result.ok) return result
+    if (result.value === null)
+      return err(issue('save.missing', { kind: 'rejection', phase: 'effect', context: { id, slot } }))
+    return ok(result.value)
+  }
+
   async function resume(slot: string, plan: GamePlan, observers: Observers = {}, signal?: AbortSignal) {
     const saved = await load(slot, signal)
     if (!saved.ok) return saved
@@ -176,7 +185,7 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
       'save.watch',
     )
   }
-  return Object.freeze({ ir, save, load, resume, watch })
+  return Object.freeze({ ir, save, find, load, resume, watch })
 }
 export const compilePersistenceResult = (source: unknown, store: SaveStore, migrations?: Migrations) =>
   attempt(() => compilePersistence(source, store, migrations), 'compile', 'save.invalidPolicy')

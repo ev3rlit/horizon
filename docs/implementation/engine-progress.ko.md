@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 월드 구역 선택과 엔티티의 해제·재방문
+
+- `58a3982` 이후 `src/engine/streaming/{schema,index,session}.ts`에서 `streaming`, `grid(meters(64), 1)`, `chunk`, `asset`을 `everlight-engine/streaming`으로 공개했다. 선택한 구역만 로드하고 방문 중의 로컬 시계·규칙·효과·난수·대기 상태를 구역 단위로 보관한다. `src/engine/persistence/index.ts`의 `find`는 슬롯 부재와 저장소 오류를 구분한다. 새 구역에 실패하면 이전 실행기를 보존하고 대기 중인 새 출력을 폐기한다. 이미 확정한 쓰기는 `context.saved`에 남는다. 각 구역의 게임은 독립적이며 시간은 호스트가 진행한다. `docs/{streaming,persistence}.ko.md`에 예제와 한계를 기록했다.
+- `tests/composition-streaming*.test.ts`는 모듈 미구현과 첫 실행 실패의 확정 여부 누락을 먼저 재현했다. ES2023 타입 검사에 맞게 테스트의 비동기 도구와 배열 유형을 정리했다. SQLite 파일을 세 번 닫았다 열어 50개 구역을 125회 이동하며 전수 검색과 별도 거래·시간 장부를 대조했다. `tests/streaming-lifetime.mjs`에서 128회 방문 중 활성 리스너 한 개, 정지 후 0개. `tests/streaming-browser.mjs`는 HTTP 취소·503 재시도·404와 탭 재시작을 검사했다. IndexedDB에서 750000틱에 재개한 배가 2초에 한 번 도착했다.
+- `npm run test:streaming` 9건과 수명 검사, `test:streaming:browser`, `check`, `schema`, `worlds:check`, `test:composition` 287건, `test:consumer` 통과. `scripts/{core-package.mjs,schema.mjs,inspect-game.ts}`와 설치 검사에 스키마를 포함했다. `--schema=streaming`이 생성 파일과 일치한다. 기존 월드 스키마, 두 월드 이름 검사와 다른 실행 스크립트는 커밋에서 제외했다. `artifacts/engine/stream-{initial,first,routes,core,publish-before,final,consumer,browser}.log`와 `stream-browser/results.json` 참조.
+- 다음으로 구역을 건너는 연속 충돌 질의를 기존 물리 연산과 연결한다. 미방문 구역을 통과로 오인하지 않고 같은 경로를 전부 불러온 상태와 대조한다.
+
 ## 2026-12-20 KST · 구독 해제 후 실행기와 리스너 수명
 
 - `a756fcc` 이후 구역을 떠나도 해제 함수를 보관하면 콜백 128개와 실행기가 남는 문제를 재현했다. 이전 해제 함수를 다시 호출하면 동일 함수의 새 구독까지 제거했다. `src/engine/composition/simulation.ts`에서 구독별로 한 번만 동작하는 해제 함수를 공유하고, 슬롯 삭제·롤백·폐기에서도 연결을 끊는다. 유효한 구조 편집으로 옮겨 간 구독은 유지한다. `docs/algebra.ko.md`에 동작을 기록했다.

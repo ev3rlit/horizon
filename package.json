@@ -40,6 +40,8 @@
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
+    "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
+    "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
@@ -267,6 +269,10 @@
     "./plugins": {
       "types": "./dist/core/plugins/index.d.ts",
       "import": "./dist/core/plugins/index.js"
+    },
+    "./streaming": {
+      "types": "./dist/core/streaming/index.d.ts",
+      "import": "./dist/core/streaming/index.js"
     },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",

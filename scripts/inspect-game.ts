@@ -52,6 +52,7 @@ import {
 } from '../src/engine/network'
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
+import { streamingSchema } from '../src/engine/streaming'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -156,7 +157,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|failures|changes|snapshot|task|domain|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -221,6 +222,7 @@ async function inspect() {
         'save',
         'plugins',
         'pluginLock',
+        'streaming',
         'ui',
       ])
       .parse(values.schema)
@@ -248,6 +250,7 @@ async function inspect() {
       save: saveSchema,
       plugins: pluginSchema,
       pluginLock: pluginLockSchema,
+      streaming: streamingSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',

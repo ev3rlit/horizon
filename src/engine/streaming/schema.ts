@@ -1,0 +1,47 @@
+import { z } from 'zod'
+import { checkTree, freeze } from '../declarations.js'
+import type { Part } from '../composition/dsl.js'
+import { gameSchema, id } from '../composition/schema.js'
+
+const length = z.number().positive().brand<'Meters'>()
+export type Meters = z.infer<typeof length>
+export const meters = (value: number) => length.parse(value)
+const gridSchema = z.strictObject({
+  kind: z.literal('grid'),
+  size: length,
+  radius: z.int().min(0).max(8),
+})
+const assetSchema = z.strictObject({ kind: z.literal('asset'), id })
+const chunkSchema = z.strictObject({
+  kind: z.literal('chunk'),
+  id,
+  x: z.int32(),
+  z: z.int32(),
+  source: z.union([gameSchema, assetSchema]),
+})
+export const streamingSchema = z.strictObject({
+  kind: z.literal('streaming'),
+  version: z.literal(1),
+  id,
+  grid: gridSchema,
+  chunks: z.array(chunkSchema).min(1).max(16384),
+})
+export type Streaming = z.infer<typeof streamingSchema>
+export type Chunk = z.infer<typeof chunkSchema>
+export type Grid = z.infer<typeof gridSchema>
+
+/** Size is measured in metres. Radius counts neighbouring cells in each axis. */
+export const grid = (size: Meters, radius = 0): Grid => ({ kind: 'grid', size, radius })
+export const asset = (id: string): z.infer<typeof assetSchema> => ({ kind: 'asset', id })
+export const chunk = (id: string, x: number, z: number, source: Chunk['source']): Chunk => ({
+  kind: 'chunk',
+  id,
+  x,
+  z,
+  source,
+})
+export function streaming(id: string, grid: Grid, ...parts: Part<Chunk>[]): Streaming {
+  const ir = { kind: 'streaming', version: 1, id, grid, chunks: parts.flat() }
+  checkTree(ir)
+  return freeze(streamingSchema.parse(ir))
+}

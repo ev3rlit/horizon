@@ -36,6 +36,8 @@ next.dispose()
 
 `save(slot, run, expectedRevision = 0, signal?)`은 저장소로 제어를 넘기기 전에 상태를 복사합니다. 0은 새 슬롯만 허용합니다. 다음 저장에는 이전에 읽거나 저장한 번호를 전달하세요. 충돌 시 다른 세션의 상태가 남습니다. 현재 슬롯을 다시 읽고 어떤 분기를 이어 갈지는 게임이 판단합니다. 저장은 자동으로 재시도하지 않습니다.
 
+`find(slot, signal?)`은 슬롯이 없으면 `ok(null)`을 돌려줍니다. 어댑터가 보고한 오류는 코드가 `save.missing`과 같아도 실패로 유지합니다. [구역 스트리밍](streaming.ko.md)에서 새 게임을 생성해도 되는지 판단할 때 이 차이를 사용합니다.
+
 `load(slot, signal?)`은 파일의 구조와 ID를 검사하고 필요한 버전 변환을 메모리에서 수행합니다. `resume(slot, plan, observers?, signal?)`은 실행 계획과 스냅샷 내부 참조까지 검사한 다음 독립된 실행기를 돌려줍니다. 동적으로 구조가 달라진 게임은 `load` 후 `restoreGameResult(saved.snapshot)`으로 복원할 수 있습니다. 이 경로에서 실행할 게임의 출처는 호스트가 확인하세요.
 
 ## 확정된 변경에 반응하기
