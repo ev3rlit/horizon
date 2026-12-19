@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 입력별 확정 여부와 대체 행동의 조건
+
+`170a350` 뒤 AI나 플레이어가 대체 행동을 선택하기 전 기존 입력의 영향이 남았는지 알 수 없었다. `composition/simulation.ts`가 여러 수신자의 쓰기, 출력, 대기, 난수 소비를 같은 입력 범위에서 기록한다. 바깥 단계의 확정과 안쪽 원자적 롤백을 구분한다. `domains/index.ts`에서 공간 질의가 빗나간 경우도 명시적으로 `committed: false`를 보고한다. `docs/algebra.ko.md` 참조.
+
+`tests/composition-receipts.test.ts`의 10건은 관찰자 유무와 리플레이 여부를 교차한다. `artifacts/engine/commit-status-before.log`에서는 전부 실패했다. 새 파일명과 겹쳤던 기존 `composition-commit.test.ts`는 원본과 동일함을 `git diff --exit-code`로 확인했다. `commit-status-both.log`에서 두 파일을 포함해 관련 34건, `npm run check`, `test:composition` 156건이 통과했다. `commit-status-1.log`에서 코어 빌드와 벤치, 월드 11개도 통과했다. 다음은 게임 조건식을 동일한 의미의 읽기 전용 관찰로 컴파일해 AI의 선택기와 연결하는 것이다.
+
 ## 2026-12-20 KST · 저장된 실행 경로의 검증
 
 `c0b4424` 이후 `tests/composition-integrity.test.ts`가 저장 문서의 잘못된 연결 18개가 승인되는 것을 재현했다. `composition/{plan,continuation,snapshot}.ts`는 원본 명령에서 경로, 대기 소유자·시간·합류 수, 효과 정책, 타이머 주기와 난수 사용을 검사한다. 초기 그래프 이후 새로 추가된 타이머의 시작 오프셋과 대상이 유지하는 효과에는 원래 규칙이 사라질 수 있다. 이 검사는 과거 입력의 진위를 보장하지 않는다. `simulation.ts`에서 불변식 위반 뒤 시각을 그대로 요청해도 중단 오류를 보존한다.

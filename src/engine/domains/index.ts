@@ -117,7 +117,7 @@ export function compileDomain(source: unknown) {
         try {
           const contact = op.kind === 'sweep' ? cast(port, op, layers.get(op.layer)!) : undefined
           if (op.kind === 'sweep' && !contact)
-            return err(issue('physics.miss', { kind: 'rejection', context: { id } }))
+            return err(issue('physics.miss', { kind: 'rejection', context: { id, committed: false } }))
           const outcome = port.trySend(
             op.event,
             op.value,

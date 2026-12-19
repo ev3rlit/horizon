@@ -193,6 +193,10 @@ class Simulation {
   private readonly previous = new Map<number, number>()
   private outputs: Output[] = []
   private direct = false
+  // Per input, including every broadcast target. Output visibility cannot
+  // depend on whether a headless host installed an observer.
+  private committed = false
+  private emitted = false
   private readonly lifecycle: EffectChange[] = []
   private readonly writes: Write[] = []
   private readonly deferrals: { time: number; resume: Resume }[] = []
@@ -805,6 +809,7 @@ class Simulation {
     } else if (op.kind === 'chance') {
       const state = ((this.streams.get(action.id) ?? startStream(this.seed, action.id)) + 0x6d2b79f5) | 0
       this.streams.set(action.id, state)
+      this.committed = true
       const roll = sampleStream(state)
       const accepted = roll < op.probability
       if (this.options.onDecision)
@@ -824,6 +829,7 @@ class Simulation {
     } else {
       const value = finite(op.value(this.ctx), action.id)
       if (op.kind === 'emit') {
+        this.emitted = true
         if (this.options.onEmit || this.direct)
           this.outputs.push(
             Object.freeze({
@@ -949,6 +955,8 @@ class Simulation {
         }
       }
       this.settle()
+      if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
+        this.committed = true
       for (const { time, resume } of this.deferrals) {
         this.schedule.defer(time, resume)
         this.due = Math.min(this.due, time)
@@ -1004,6 +1012,7 @@ class Simulation {
       if (this.changedEdges.length) this.changedEdges.length = 0
       if (this.completedJoins.length) this.completedJoins.length = 0
       if (this.deferrals.length) this.deferrals.length = 0
+      this.emitted = false
       this.staging = false
     }
   }
@@ -1023,6 +1032,7 @@ class Simulation {
     const output = this.outputs.length,
       trace = this.traces.length,
       decision = this.decisions.length
+    const committed = this.committed
     const outer = this.ready,
       failures = this.failures
     this.ready = []
@@ -1040,6 +1050,7 @@ class Simulation {
       for (const [i, index] of edges.entries()) this.edges[index] = latches[i]
       this.outputs.length = output
       this.traces.length = trace
+      this.committed = committed
       this.decisions.length = decision
       this.dirty.fill(0)
       this.earliest = Infinity
@@ -1219,9 +1230,18 @@ class Simulation {
     if (!actions)
       throw new Error('연결되지 않은 입력 이벤트 ' + name + (entity === undefined ? '' : ' · ' + entity))
     this.ctx.payload = finite(value, name)
-    for (const action of actions) {
-      this.stage(action)
-      if (this.ready.length) this.drain()
+    this.committed = false
+    try {
+      for (const action of actions) {
+        this.stage(action)
+        if (this.ready.length) this.drain()
+      }
+    } catch (error) {
+      const problem = asIssue(error)
+      throw new EngineFault({
+        ...problem,
+        context: { ...problem.context, committed: this.committed || problem.context.committed === true },
+      })
     }
   }
   trySend(name: string, value = 1, entity?: string | EntityHandle) {
