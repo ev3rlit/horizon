@@ -1,9 +1,36 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import type { Query } from '../game-data/schema.js'
+import { asIssue, attempt, EngineFault, issue, resultSchema, type Result } from '../result.js'
+import { defineFeature } from './dsl.js'
 
 type Feature = { readonly declaration: z.ZodType }
 type Member<T> = T extends readonly (infer U)[] ? U : T
+const response = resultSchema(z.unknown())
+
+/** The options and output are data, even for a host-supplied feature. A
+ * malformed result is a contract violation, never a game rejection. */
+export function defineFeatureResult<S extends z.ZodType, T>(
+  schema: S,
+  expand: (config: z.output<S>) => Result<T>,
+) {
+  const feature = defineFeature(schema, (options) => {
+    const value = expand(options)
+    let parsed
+    try {
+      checkTree(value)
+      parsed = response.parse(value)
+    } catch {
+      throw new EngineFault(issue('feature.invalidResult', { kind: 'invariant', phase: 'compile' }))
+    }
+    if (!parsed.ok) throw new EngineFault(parsed.error)
+    return parsed.value as T
+  })
+  return Object.assign(
+    (input: z.input<S>) => attempt(() => feature(input), 'compile', 'feature.failed'),
+    { schema, declaration: feature.declaration },
+  )
+}
 
 /** The host provides trusted expansions. A document only supplies their
  * registered names and data. Each option schema parses and expands once. */
@@ -17,13 +44,52 @@ export function library<const Features extends Record<string, Feature>>(features
       options: feature.declaration,
     }),
   )
+  const call = z.discriminatedUnion('use', [first, ...rest])
   const schema = z.strictObject({
     version: z.literal(1),
-    compose: z
-      .array(z.discriminatedUnion('use', [first, ...rest]))
-      .min(1)
-      .max(1024),
+    compose: z.array(call).min(1).max(1024),
   })
+  const envelope = schema.extend({ compose: z.array(z.unknown()).min(1).max(1024) })
+  function expand(document: unknown): readonly Output[] {
+    checkTree(document)
+    const calls = envelope.parse(document).compose
+    const problems: z.core.$ZodIssue[] = []
+    const values: Output[] = []
+    // Isolate each transform so thrown faults keep the call site. Parsing the
+    // entire declaration again to discover the index would replay expansions.
+    for (const [index, input] of calls.entries()) {
+      try {
+        const parsed = call.safeParse(input)
+        if (!parsed.success) {
+          for (const item of parsed.error.issues)
+            problems.push({ ...item, path: ['compose', index, ...item.path] })
+          continue
+        }
+        const parts: unknown = parsed.data.options
+        checkTree(parts)
+        if (Array.isArray(parts)) for (const part of parts) values.push(part)
+        else values.push(parts as Output)
+      } catch (error) {
+        const cause = asIssue(error, 'compile', 'feature.failed')
+        const use =
+          input && typeof input === 'object' && 'use' in input && typeof input.use === 'string'
+            ? input.use
+            : ''
+        throw new EngineFault(
+          issue('feature.expand', {
+            kind: cause.kind,
+            phase: 'compile',
+            path: ['compose', index, 'options'],
+            context: { use },
+            cause,
+          }),
+        )
+      }
+    }
+    if (problems.length) throw new z.ZodError(problems)
+    checkTree(values)
+    return Object.freeze(values)
+  }
   const describe = () =>
     entries.map(([use, feature]) => ({
       use,
@@ -49,12 +115,9 @@ export function library<const Features extends Record<string, Feature>>(features
     from<K extends keyof Features & string>(use: K, from: Query) {
       return { use, from }
     },
-    expand(document: unknown): readonly Output[] {
-      checkTree(document)
-      const calls = schema.parse(document).compose
-      const declarations = calls.flatMap((call) => call.options) as Output[]
-      checkTree(declarations)
-      return Object.freeze(declarations)
+    expand,
+    expandResult(document: unknown) {
+      return attempt(() => expand(document), 'compile', 'feature.invalid')
     },
   }
 }

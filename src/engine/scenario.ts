@@ -22,7 +22,7 @@ import { compileGame, type SimulationOptions } from './composition/simulation.js
 import { querySchema, type Query } from './game-data/schema.js'
 import type { Catalogs } from './game-data/catalog.js'
 import { checkTree, freeze } from './declarations.js'
-import { attempt } from './result.js'
+import { attempt, EngineFault } from './result.js'
 import type { CompileOptions } from './composition/algebra.js'
 
 const header = {
@@ -150,6 +150,11 @@ export function compileScenario(document: unknown, { data, features, algebra }: 
     try {
       return game(features.expand({ version: 1, compose: calls }))
     } catch (error) {
+      if (error instanceof EngineFault && error.data.code === 'feature.expand') {
+        const [group, index, key, ...tail] = error.data.path
+        if (group === 'compose' && typeof index === 'number' && paths[index] && key === 'options')
+          throw new EngineFault({ ...error.data, path: [...paths[index], ...tail] })
+      }
       if (!(error instanceof z.ZodError)) throw error
       // A query may have expanded to several features. Preserve the authoring
       // index and row offset in the diagnostic, not the flattened call index.

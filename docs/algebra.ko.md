@@ -249,3 +249,39 @@ assert.deepEqual(result, ok('Boreal Reach'))
 `runTask`의 세 번째 인수 `{signal}`로 취소합니다. 실제 I/O에 작업 컨텍스트의 `signal`을 전달해야 기저 작업을 멈출 수 있습니다. 기한까지 획득하지 못했다면 호출자는 먼저 실패를 받고, 나중에 자원을 받더라도 본문을 실행하지 않고 즉시 해제합니다. 늦은 해제 실패는 `onLateError`로 받습니다. 일반 해제 실패는 `task.release`이고 선행 오류가 있으면 `cause`에 남습니다. 해제 함수가 끝날 때까지 기다리므로 반환 시간은 기한을 넘길 수 있습니다.
 
 `everlight-engine/authoring`의 `loadDeclaration(url, 'yaml', interpret, policy, {signal})`은 호스트가 지정한 주소에서 최대 4 MiB를 읽고, HTTP 408·502·503·504는 `http.unavailable`로 반환합니다. 문법과 참조 검사는 재시도 범위 밖에서 한 번 실행합니다. `npm run test:tasks`로 파일과 실제 루프백 서버의 검사를 실행할 수 있습니다.
+
+## 플러그인이 반환한 실패와 호출 위치
+
+장비 가방처럼 여러 게임에 끼워 쓰는 기능에 선언만으로 판단할 수 있는 거부 규칙이 있다면 `defineFeatureResult`로 작성합니다. 옵션은 등록한 스키마로 읽고 결과는 엔진의 `Result` 계약으로 검사합니다. 안전하게 처리할 수 없는 결과는 `feature.invalidResult` 불변식 오류입니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import {
+  defineFeatureResult, library, ok, err, issue, entity, component, errorSchema,
+} from 'everlight-engine/composition'
+
+const pack = defineFeatureResult(z.strictObject({
+  id: z.string(), load: z.number().nonnegative(), capacity: z.number().positive(),
+}), ({ id, load, capacity }) =>
+  load > capacity
+    ? err(issue('pack.overweight', {
+        kind: 'rejection', phase: 'compile', path: ['load'], context: { load, capacity },
+      }))
+    : ok(entity(id, component('carried', load))))
+const gear = library({ pack })
+const result = gear.expandResult({ version: 1, compose: [
+  gear.use('pack', { id: 'Scout', load: 5, capacity: 10 }),
+  gear.use('pack', { id: 'Guide', load: 12, capacity: 10 }),
+] })
+assert.equal(result.ok, false)
+const error = errorSchema.parse(JSON.parse(JSON.stringify(result.error)))
+assert.deepEqual(error.path, ['compose', 1, 'options'])
+assert.equal(error.context.use, 'pack')
+assert.equal(error.cause.code, 'pack.overweight')
+assert.deepEqual(error.cause.path, ['load'])
+```
+
+직접 `pack(options)`를 호출하면 플러그인의 결과를 그대로 받습니다. 라이브러리는 `feature.expand`에 호출 위치와 기능 이름을 담고 원래 오류와 그 하위 원인을 `cause`에 보존합니다. 원인의 경로는 옵션을 기준으로 읽습니다. 카탈로그 쿼리에서 펼쳐졌다면 `compose, 호출 번호, from, 행 번호` 순서로 추적할 수 있습니다. 행 번호는 0부터 시작하는 **조회 결과 내 순서**입니다.
+
+등록한 함수가 예외를 던져도 같은 경계에서 변환합니다. 입력 검증에서 발견한 여러 스키마 문제는 `schema.invalid`의 `context.issues`에 남습니다. 호출 번호를 얻기 위해 플러그인을 다시 실행하지 않습니다.

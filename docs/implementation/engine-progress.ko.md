@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 플러그인의 Result 계약과 원인 보존
+
+- `src/engine/composition/library.ts`의 `defineFeatureResult`와 `expandResult`는 등록한 기능이 직접 실패를 반환할 수 있게 한다. `feature.expand`에 기능 이름과 호출 경로, `cause`에 원래 오류를 담는다. 스택, 순환 참조, 잘못된 형태는 `feature.invalidResult`로 차단한다. `src/engine/scenario.ts`에서 쿼리로 펼친 호출을 다시 원본 호출과 행 번호로 연결한다. 예제는 `docs/algebra.ko.md`를 참고한다.
+- `tests/composition-plugin.test.ts` 5건을 추가했다. 에러를 반환하는 선언, 구식 예외, 쿼리 두 번째 행의 거부, 유효하지 않은 결과, 여러 옵션 오류와 호출 횟수를 검사했다. `npm run check`, `npm run test:composition` 173건, `npm run worlds:check` 11개, `npm run build:core`, `npm run test:consumer` 모두 통과했다. 근거는 `artifacts/engine/plugin-{before,core,cross,consumer}.log`.
+- 다음은 함수로 생성된 엔티티와 시스템에서 런타임 오류가 발생해도 원본 호출까지 돌아갈 위치 정보를 저작 단계에서 수집하고, 원본 JSON과 YAML에서 일치하는 범위를 찾는 일이다.
+
 ## 2026-12-20 KST · AI 경로 탐색과 행동 선택
 
 - `src/engine/ai/{schema,navigation,path,index}.ts`에 방향이 있는 통로, 동적 비용과 개방 조건, 재탐색을 추가했다. `compileNavigation`은 경로와 총비용, `navigate`는 현재 시점의 첫 명령을 제공한다. 도달 불가는 거부로 처리하며 잘못된 위치와 비용은 원본 경로가 있는 오류로 보존한다. 게임에서 노드와 통로를 선언한다. 지형 자동 분석은 범위 밖이다.
