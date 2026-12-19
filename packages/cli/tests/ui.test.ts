@@ -131,6 +131,7 @@ test('task policies and engine schemas match the inspector including UI, network
     'snapshot',
     'task',
     'domain',
+    'behavior',
     'intent',
     'edit',
     'network',

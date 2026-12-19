@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H2 · 도메인 행동 선택과 부분 성공 처리
+
+- `packages/cli/src/{behavior,core,journal,sessions}.ts`, `build.mjs`, `tests/{behavior.test.ts,ui.test.ts,consumer.mjs}`, `examples/beacon.behavior.yaml`. 코어 `78a3e55`의 `everlight-engine/ai`에서 선택 규칙을 연결한다. `simulate behavior -f packages/cli/examples/beacon.behavior.yaml --domain packages/cli/examples/beacon.domain.yaml --at 500ms --trace`는 재생 뒤 한 번 판단한다. `run behavior -f driver.yaml --session summit --expected-revision <버전>`은 세션 시각에서 한 번 판단해 성공한 결과와 `behavior.selected`를 함께 게시한다.
+- 최초 새 검사 3건 실패. 구현 중 코어 작업 트리에 경로 결과가 추가돼 엄격한 결과 검사가 2건을 거부했다. `routes`가 있는 새 결과 및 해당 필드가 없는 이전 공개 배포본을 모두 검증한다. 기존 검사기와 SDK, 직접 실행과 실제 파일 세션에서 비교했다. touch → shift → behavior.idle, 시도·원인·표현, 숨은 후보의 연결 오류, 일부 상태가 남은 입력의 대체 명령 미실행과 세션 보존을 검증했다. `artifacts/cli/phase-h2{,-red,-focus,-routes}.log`, A 전용 검사 105건과 독립 설치 검사 통과. 공개 입력 스키마 대조 18종.
+- 다음은 H3의 Studio 반영 검사다. 분리한 소스와 월드 사본에서만 CLI를 실행한다. 새로고침 없이 스스로 읽어들인 화면에 변경이 나타나는지 측정하고, 편집하지 않은 값과 원본이 유지되어야 한다. 읽기 전용 경로 검색은 코어 공개 범위를 확인한 후 별도 연동한다.
+
 ## 2026-12-20 KST · H1 · 프로세스와 명령·세션·엔진 측정
 
 - `packages/cli/package.json`, `tests/bench.mjs`. `npm --prefix packages/cli run bench`는 CLI를 빌드해 프로세스 4종과 로딩된 SDK·엔진·파이프라인 8종을 순서를 바꿔 반복한다. 실제 결과와 수신한 이벤트를 매번 검증한다. 초기에는 파이프라인 요청이 호스트의 임시 프로젝트와 달라 거부됐다. 외부 프로젝트를 명시하고 다시 실행했다. 표본은 `artifacts/cli/bench.json`, 초기 출력은 `phase-h1{,-fixed}.log`에 있다.

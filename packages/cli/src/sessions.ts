@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   changeSchema,
+  compileBehavior,
+  type BehaviorDecision,
   compileClock,
   domainSchema,
   type DomainPlan,
@@ -24,6 +26,7 @@ import {
   type Session,
 } from './checkpoints.js'
 import { readFile, runFile, state } from './contracts.js'
+import { behaviorResource, behaviorDecision } from './behavior.js'
 import { receipt } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
 import { readDocument, source } from './input.js'
@@ -56,6 +59,7 @@ const publication = statusSchema.extend({
   applied: z.boolean(),
   edit: editReport.optional(),
   receipt: receipt.optional(),
+  decision: behaviorDecision.optional(),
 })
 function status(run: Simulation, doc: Session, revision: string) {
   return {
@@ -80,6 +84,7 @@ type Candidate = {
   dryRun?: boolean
   edit?: z.output<typeof editReport>
   receipt?: Receipt
+  decision?: BehaviorDecision
   domain?: Session['domain']
 }
 /** Seal and reopen the candidate before exposing the new state. Never publish on
@@ -87,6 +92,7 @@ type Candidate = {
 async function publish(env: Environment, candidate: Candidate) {
   const { id, run, generation, clock, action, baseRevision, dryRun, log, edit } = candidate
   checkCancelled(env.signal)
+  if (candidate.decision) log.selected(candidate.decision)
   const doc = validateHistory(
     sessionDocument.parse({
       kind: 'everlight.cli-session',
@@ -109,6 +115,7 @@ async function publish(env: Environment, candidate: Candidate) {
       applied: !dryRun,
       ...(edit && { edit }),
       ...(candidate.receipt && { receipt: candidate.receipt }),
+      ...(candidate.decision && { decision: candidate.decision }),
     }),
   )
   checkCancelled(env.signal)
@@ -119,7 +126,7 @@ type Transform = (
   run: Simulation,
   doc: Session,
   domain?: DomainPlan,
-) => Pick<Candidate, 'edit' | 'receipt'> | void
+) => Pick<Candidate, 'edit' | 'receipt' | 'decision'> | void
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -364,4 +371,23 @@ const action: Resource = {
     }),
   ],
 }
-export const sessionResources = [session, event, changes, action]
+const behavior = behaviorResource(
+  operation({
+    ...control,
+    verb: 'run',
+    session: 'required',
+    summary: 'Choose one domain action at the current session time and publish the outcome',
+    args: z.strictObject({ ...source, dryRun }),
+    result: publication.extend({ decision: behaviorDecision }),
+    run: (call, args) =>
+      transition(call, 'decided', args.dryRun, async () => {
+        const input = await readDocument(call.env, args)
+        return (run, _doc, domain) => {
+          if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
+          const plan = compileBehavior(input, domain)
+          return { decision: accepted(run, plan.connect(run).step()) }
+        }
+      }),
+  }),
+)
+export const sessionResources = [session, event, changes, action, behavior]

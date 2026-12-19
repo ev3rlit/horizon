@@ -178,6 +178,15 @@ try {
   assert.equal(owner.epoch, 2)
   assert.equal(owner.processed, 1)
   const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
+  const policy = examples + 'beacon.behavior.yaml'
+  const action = cli(['simulate', 'behavior', '-f', policy, '--domain', domain, '--at', '500ms']).value
+  assert.equal(action.decision.receipt.command, 'touch')
+  const light = cli(['create', 'session', 'beacon', '-f', domain]).value
+  const decide = ['run', 'behavior', '-f', policy, '--session', 'beacon', '--expected-revision']
+  const one = cli([...decide, light.revision]).value
+  const two = cli([...decide, one.revision]).value
+  assert.equal(two.decision.receipt.command, 'shift')
+  assert.equal(cli([...decide, two.revision], 1).error.code, 'behavior.idle')
   const replayed = cli([
     'replay',
     'domain',
@@ -370,6 +379,7 @@ try {
     verifiedFrames: verified.verification.frames,
     replica: owner.values,
     uiCommands: screen.commands,
+    behavior: [one.decision.receipt.command, two.decision.receipt.command],
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

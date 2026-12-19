@@ -10,6 +10,11 @@ export {
   type Result,
   ok,
 } from '../../../src/engine/result.js'
+export {
+  compileBehavior,
+  behaviorSchema,
+  type Decision as BehaviorDecision,
+} from '../../../src/engine/ai/index.js'
 export { Screen, readUI, uiSchema } from '../../../src/engine/ui/index.js'
 export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/tasks.js'
 export {

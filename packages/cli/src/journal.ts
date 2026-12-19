@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DomainPlan, SimulationOptions } from './core.js'
+import type { BehaviorDecision, DomainPlan, SimulationOptions } from './core.js'
 import { name, streamedEvent } from './protocol.js'
 
 export const capacity = 512
@@ -13,7 +13,8 @@ export const sessionRef = z.strictObject({
 })
 type Entry = z.output<typeof entry>
 export type History = { latest: number; history: Entry[] }
-export type Action = 'created' | 'imported' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted'
+export type Action =
+  'created' | 'imported' | 'stepped' | 'sent' | 'edited' | 'rolled-back' | 'acted' | 'decided'
 
 /** Observers only stage data here. Publication of history and checkpoint is one CAS.
  * Sequence numbers are independent of game time (which can go backwards). */
@@ -42,6 +43,14 @@ export function journal(generation: number, previous?: History, domain?: DomainP
   }
   return {
     observers,
+    selected(decision: BehaviorDecision) {
+      append('behavior.selected', {
+        entity: decision.entity,
+        command: decision.receipt.command,
+        attempts: decision.attempts.map((a) => a.command),
+        checks: decision.checks.map((c) => c.matched),
+      })
+    },
     finish(action: Action, time: number): History {
       append('session.' + action, { time })
       return { latest, history: ring.slice(cursor).concat(ring.slice(0, cursor)) }

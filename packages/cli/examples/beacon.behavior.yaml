@@ -1,0 +1,16 @@
+kind: behavior
+version: 1
+entity: Beacon
+root:
+  kind: selector
+  choices:
+    - kind: consider
+      condition:
+        kind: below
+        left: {kind: ref, component: z}
+        right: 10
+      action:
+        kind: onRejection
+        code: beacon.lit
+        action: {kind: perform, command: touch}
+        fallback: {kind: perform, command: shift}
