@@ -63,6 +63,7 @@ export {
 } from '../../../src/engine/network/index.js'
 export {
   compilePersistence,
+  persistence,
   memoryStore,
   readSave,
   persistenceSchema,

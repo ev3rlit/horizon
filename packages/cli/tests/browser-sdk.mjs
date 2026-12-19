@@ -180,7 +180,35 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     harbor = builtins + 'harbor.game.yaml'
   const assets = 'assets.json'
   await writeFile(join(dir, assets), JSON.stringify({ harbor }))
-  for (const key of [coast, route, harbor, assets]) files.push([key, await get(join(dir, key))])
+  const depart = builtins + 'coast.depart.yaml'
+  const arrive = builtins + 'coast.return.yaml'
+  const voyage = 'voyage.pipeline.json'
+  const stream = {
+    ...request,
+    verb: 'replay',
+    resource: { kind: 'streaming' },
+  }
+  await writeFile(
+    join(dir, voyage),
+    JSON.stringify({
+      kind: 'everlight.pipeline',
+      version: 1,
+      steps: [
+        {
+          ...stream,
+          requestId: 'depart',
+          arguments: { file: coast, actions: depart, assets, seed: 7, passThrough: true },
+        },
+        {
+          ...stream,
+          requestId: 'arrive',
+          arguments: { file: coast, actions: arrive, assets, saves: '-' },
+        },
+      ],
+    }),
+  )
+  for (const key of [coast, route, harbor, assets, depart, arrive, voyage])
+    files.push([key, await get(join(dir, key))])
   const views = [
     {
       ...request,
@@ -203,6 +231,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'streaming' },
       arguments: { file: coast, actions: route, assets, seed: 7 },
     },
+    { ...run, requestId: 'voyage', arguments: { file: voyage } },
   ]
   const commands = [
     request,
@@ -341,6 +370,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(
       actual[19].value.events.map((item) => item.output.name),
       ['arrival'],
+    )
+    const visit = actual[20].value
+    assert.deepEqual(visit.completed, ['depart', 'arrive'])
+    assert.equal(visit.result.steps[1].tick, 750000)
+    assert.deepEqual(
+      visit.result.events.map((e) => e.output),
+      actual[19].value.events.map((e) => e.output),
     )
     return {
       version: browser.version(),

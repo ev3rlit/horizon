@@ -1,0 +1,5 @@
+- {kind: focus, x: -1, z: 2}
+- {kind: send, chunk: west, event: call, entity: Pier}
+- {kind: step, chunk: west, at: 750ms}
+- {kind: focus, x: 0, z: 2}
+- {kind: step, chunk: east, at: 20s}

@@ -39,6 +39,7 @@ import {
   type Environment,
 } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { streamSaves, streamStorage } from './stream-saves.js'
 
 const id = streamingSchema.shape.id
 const coordinate = {
@@ -108,6 +109,9 @@ const options = z.strictObject({
   actions: inputFile('Ordered focus, local time and observation steps (- for stdin)'),
   assets: inputFile('Project-local mapping from asset IDs to files (- for stdin)').optional(),
   seed: play.seed,
+  saves: inputFile('Resume a set of stream saves (- for stdin)').optional(),
+  emit: z.literal('saves').describe('Suspend all active chunks and return the set of saves').optional(),
+  passThrough,
 })
 async function compiled(env: Environment, args: Source) {
   const input = await readSource(env, args)
@@ -228,7 +232,12 @@ async function replay(env: Environment, args: z.output<typeof options>) {
       if (locate) resident.set(id, locate)
     }
   }
-  const world = plan.open(memoryStore(), { seed: args.seed ?? 0, load: external.load })
+  const exporting = args.emit === 'saves' || args.passThrough
+  const storage =
+    args.saves || exporting
+      ? await streamStorage(env, plan.ir.id, new Set(chunks.keys()), args.saves)
+      : undefined
+  const world = plan.open(storage?.store ?? memoryStore(), { seed: args.seed ?? 0, load: external.load })
   const steps: z.output<typeof step>[] = []
   const events: (StreamEvent & { step: number })[] = []
   let omitted = 0
@@ -240,6 +249,7 @@ async function replay(env: Environment, args: z.output<typeof options>) {
   }
   const result = () => ({ id: plan.ir.id, active: world.active, steps, events, omitted })
   try {
+    if (exporting && list.at(-1)?.kind !== 'suspend') list.push({ kind: 'suspend' })
     for (const [index, action] of list.entries()) {
       external.reset()
       try {
@@ -258,7 +268,7 @@ async function replay(env: Environment, args: z.output<typeof options>) {
             source && 'kind' in source && problem.path[2] === 'source'
               ? external.locations(source.id, problem)
               : undefined
-          locations = [...diagnose(problem), ...(related ?? [])]
+          locations = [...diagnose(problem), ...(related ?? []), ...(storage?.locations(problem) ?? [])]
         } else {
           const current = 'chunk' in action ? action.chunk : problem.context.chunk
           const game =
@@ -273,7 +283,7 @@ async function replay(env: Environment, args: z.output<typeof options>) {
         throw new ObservedFailure(problem, { ...result(), failedStep: index }, locations)
       }
     }
-    return result()
+    return exporting && storage ? storage.exportRecords() : result()
   } finally {
     world.discard()
   }
@@ -286,6 +296,7 @@ const streaming: Resource = {
     streaming: streamingSchema,
     'streaming-assets': assets,
     'streaming-actions': actions,
+    'streaming-saves': streamSaves,
     sweep: sweepSchema,
   },
   operations: [
@@ -325,7 +336,7 @@ const streaming: Resource = {
       verb: 'replay',
       summary: 'Visit chunks and resume local clocks in an isolated in-memory store',
       args: options,
-      result: report,
+      result: z.union([report, streamSaves]),
       run: ({ env }, args) => replay(env, args),
     }),
   ],

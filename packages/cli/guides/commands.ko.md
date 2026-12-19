@@ -423,6 +423,25 @@ node -e "const v=require('./visit.json').value, a=require('node:assert/strict')
 - `--actions`는 순서가 있는 1~1024개 입력이다. `focus`로 구역을 선택하고 `send`로 이벤트를 보내며 `step`은 명시한 구역만 절대 시각까지 진행한다. `read`로 값을 관찰하고 `query`로 활성 구역에서 컴포넌트를 모두 갖춘 엔티티를 찾는다. `suspend`는 활성 구역을 저장하고 모두 내린다.
 - 이 재생의 저장소는 프로세스 안에만 있다. `events`는 단계 번호(0부터)와 구역별 출력·복구된 오류·미처리 오류를 발생 순서대로 최대 4,096개 기록한다. 생략한 건수는 `omitted`다. `get schema streaming-actions`로 입력 형식을 확인할 수 있다.
 
+### 다른 프로세스에서 부두로 돌아오기
+
+```sh
+everlight replay streaming -f "$coast" --assets examples/coast.assets.yaml \
+  --actions examples/coast.depart.yaml --seed 7 --pass-through > departure.json
+everlight replay streaming -f "$coast" --assets examples/coast.assets.yaml \
+  --actions examples/coast.return.yaml --saves departure.json --json > arrival.json
+node -e "const a=require('node:assert/strict'), trip=require('./arrival.json').value
+  a.deepEqual(require('./departure.json').map(s=>[s.slot,s.revision,s.snapshot.tick]),
+    [['west',1,750000],['east',1,20000000]])
+  a.deepEqual(trip.steps[0].resumed,['west'])
+  a.equal(trip.steps[1].tick,750000)
+  a.deepEqual(trip.events.map(e=>e.output.name),['arrival'])"
+```
+
+- `--emit saves`로 마지막 활성 구역까지 일시 중단하고 선언 순서대로 엔진의 `Save` 배열을 받는다. `--pass-through`만 지정하면 이 배열을 바로 전달한다. `--saves -`는 셸 파이프와 저장한 파이프라인 양쪽에서 받을 수 있다.
+- `--saves`는 기존 저장본을 읽어 전용 메모리에 올린다. 입력 파일을 갱신하지 않는다. 새 결과는 별도 경로에 저장한다. 방문하지 않은 구역의 상태와 저장 번호는 유지된다. 새 구역에만 `--seed`를 사용한다. 외부 게임 경로와 현재 시야는 저장되지 않으므로 매번 `--assets`와 `focus`를 지정한다.
+- `get schema streaming-saves`로 형식을 확인한다. 월드 ID, 구역, 중복, 저장 버전과 각 스냅샷을 검사한다. 방문할 때 연결된 게임이 저장본과 다르면 `snapshot.plan`과 함께 구역과 저장본의 위치를 제공한다. 배열 전체가 한 문서의 크기 제한을 따른다.
+
 ### 구역 경계를 넘는 첫 접촉
 
 ```sh

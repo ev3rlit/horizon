@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H38 · 저장한 구역을 새 프로세스에서 이어 가기
+
+- `packages/cli/src/{core,streaming,stream-saves}.ts`, `tests/{stream-saves.test.ts,browser-sdk.mjs}`, `examples/coast.{depart,return}.yaml`, README와 명령 가이드. `replay streaming --pass-through`와 `--emit saves`는 활성 구역까지 일시 중단하고 구역 선언 순서대로 `Save` 배열을 전달한다. `--saves <파일|->`는 명령 전용 `SaveStore`에 연결한다. `compilePersistence`로 버전과 ID를, `restoreGame`으로 각 스냅샷을 검증한다. 외부 게임과의 일치는 방문할 때 검사한다.
+- 초기 3건 실패, 추가한 미방문 검사에서 매핑 자체가 없는 경우를 `asset.missing`으로 잘못 기대했다. 실제 `stream.loader`와 빈 매핑의 `asset.missing`을 따로 검사했다. A의 타입 검사와 전체 230건 및 `npm --prefix packages/cli run test:browser`에서 설치본 가이드 39블록·Chrome 159 오프라인 Worker 21건 통과. `artifacts/cli/{phase-h38-before.log,phase-h38-focus.log,phase-h38.log,phase-h38-loader.log,phase-h38-fixed.log,consumer.json}`. 엔진이 직접 저장한 두 레코드가 일치했고 다른 프로세스와 파이프라인에서 서쪽만 750000틱부터 이어져 2초에 한 번 도착했다. 멈춘 동쪽은 20000000틱·저장 번호 1을 유지했다. 중복·새 버전·손상된 커서·다른 게임은 거부했다.
+- 프로젝트 저장 슬롯이나 외부 DB를 갱신하지 않는다. 다음은 일반 재생과 세션에서 `0e47d3c`의 처리 여부·입력 소비 위치를 관찰하는 작업이다. 오류 객체는 그대로이고, 실패한 세션 후보의 출력과 진단은 파일이나 구독에 남지 않아야 한다.
+
 ## 2026-12-20 KST · H37 · 경계를 넘는 접촉과 미처리 오류의 위치
 
 - `packages/cli/src/{core,domains,streaming}.ts`, `tests/{stream-contacts.test.ts,stream-errors.test.ts,consumer.mjs}`, `examples/pass.{actions,streaming}.yaml`, README와 명령 가이드. `87fa940`의 `probe`와 `act`에 같은 `sweepSchema`를 전달한다. `0e47d3c`의 `recovered`·`unhandled`와 `context.committed`를 보존하고, 방문마다 실제로 읽은 외부 게임 또는 인라인 선언의 진단을 구역을 떠날 때까지 유지한다.
