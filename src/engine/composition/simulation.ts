@@ -6,6 +6,7 @@ import {
   issue,
   matchError,
   type EngineIssue,
+  type Result,
 } from '../result.js'
 import {
   changes,
@@ -37,17 +38,18 @@ import {
   type Branch,
 } from './continuation.js'
 import { checkTree, freeze } from '../declarations.js'
-import { gameSchema, replaySchema, type GameInput, type Game, type Ref } from './schema.js'
+import { gameSchema, type GameInput, type Game, type Ref } from './schema.js'
 import {
-  CompositionError,
-  keyOf,
-  linkGame,
-  ticks,
-  type GameGraph,
-  type Instruction,
-  type Layout,
-} from './plan.js'
-import { checkSchedule, Scheduler } from './schedule.js'
+  busy,
+  invalidSeed,
+  prepareInputs,
+  unknownEvent,
+  type TriggerSource,
+  type ErrorHandling,
+} from './input.js'
+export type { ErrorHandling, TriggerSource } from './input.js'
+import { keyOf, linkGame, ticks, type GameGraph, type Instruction, type Layout } from './plan.js'
+import { checkSchedule, Scheduler, maxWaits, tooManyWaits } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
 import { failurePaths } from './failure-paths.js'
@@ -72,7 +74,9 @@ export type SimulationOptions = {
   onEmit?: (output: Output) => void
   onChange?: (trace: Trace) => void
   onDecision?: (decision: Decision) => void
-  onError?: (error: EngineIssue) => void
+  /** Handled means a recovery branch accepted the issue. That branch
+   * can itself fail now or when a continuation resumes. */
+  onError?: (error: EngineIssue, handling: ErrorHandling) => void
 }
 export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
 type Listener = (value: number, previous: number) => void
@@ -107,7 +111,10 @@ type Stage = {
 }
 
 function finite(value: number, name: string) {
-  if (!Number.isFinite(value)) throw new RangeError('유한한 숫자가 필요합니다. ' + name)
+  if (!Number.isFinite(value))
+    throw new EngineFault(
+      issue('math.nonFinite', { context: { name }, message: '유한한 숫자가 필요합니다. ' + name }),
+    )
   return value
 }
 function startStream(seed: number, id: string) {
@@ -128,6 +135,8 @@ export interface GamePlan extends ReturnType<typeof observations> {
   has(ref: Ref): boolean
   accepts(event: string, entity?: string): boolean
   checkDuration(seconds: number): void
+  tryPrepare(options?: SimulationOptions): Result<Simulation>
+  tryCreate(options?: SimulationOptions): Result<Simulation>
   prepare(options?: SimulationOptions): Simulation
   create(options?: SimulationOptions): Simulation
   restore(snapshot: unknown, observers?: Observers): Simulation
@@ -159,11 +168,17 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
   )
   const accepts = (event: string, entity?: string) => layout.actionsFor(event, entity) !== undefined
   function prepare(options: SimulationOptions = {}) {
-    const inputs = options.inputs ? replaySchema.parse(options.inputs) : []
-    for (const [index, command] of inputs.entries())
-      if (!accepts(command.event, command.entity))
-        throw new CompositionError(['inputs', index], '연결되지 않은 입력 이벤트 ' + command.event)
-    return new Simulation(layout, options, inputs)
+    return new Simulation(layout, options, prepareInputs(options.inputs, accepts))
+  }
+  function create(options?: SimulationOptions) {
+    const run = prepare(options)
+    try {
+      run.advanceTo(0)
+      return run
+    } catch (error) {
+      run.dispose()
+      throw error
+    }
   }
   return Object.freeze({
     ir,
@@ -173,7 +188,16 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
     accepts,
     checkDuration(seconds: number) {
-      if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('잘못된 재생 길이입니다.')
+      if (!Number.isFinite(seconds) || seconds < 0 || !Number.isSafeInteger(ticks(seconds)))
+        throw new EngineFault(
+          issue('runtime.duration', {
+            kind: 'rejection',
+            phase: 'validation',
+            path: ['duration'],
+            message: '잘못된 재생 길이입니다.',
+            context: { committed: false },
+          }),
+        )
       checkSchedule(layout.timers, ticks(seconds))
     },
     restore(data: unknown, observers: Observers = {}) {
@@ -187,11 +211,9 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
       )
     },
     prepare,
-    create(options?: SimulationOptions) {
-      const run = prepare(options)
-      run.advanceTo(0)
-      return run
-    },
+    create,
+    tryPrepare: (options?: SimulationOptions) => attempt(() => prepare(options)),
+    tryCreate: (options?: SimulationOptions) => attempt(() => create(options)),
   })
 }
 
@@ -250,8 +272,7 @@ class Simulation {
     restoring = false,
   ) {
     this.seed = options.seed ?? 0
-    if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff)
-      throw new RangeError('시드는 부호 없는 32비트 정수여야 합니다.')
+    if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff) invalidSeed()
     this.base = layout.initial.slice()
     this.ctx = { values: layout.initial.slice(), time: 0, payload: 0 }
     this.schedule = new Scheduler(layout.timers)
@@ -289,6 +310,9 @@ class Simulation {
   }
   /** A checkpoint is a detached, transportable value. Original input callbacks
    * and all external resources stay in their current branch. */
+  trySnapshot() {
+    return attempt(() => this.snapshot())
+  }
   snapshot(): Snapshot {
     this.begin()
     try {
@@ -345,7 +369,7 @@ class Simulation {
   }
   dispose() {
     if (this.disposed) return
-    if (this.active) throw new EngineFault(issue('runtime.busy', { kind: 'rejection' }))
+    if (this.active) busy()
     this.disposed = true
     this.detachListeners()
     this.options = {}
@@ -356,7 +380,10 @@ class Simulation {
     this.due = Infinity
   }
   private usable() {
-    if (this.disposed) throw new EngineFault(issue('runtime.disposed', { kind: 'cancelled' }))
+    if (this.disposed)
+      throw new EngineFault(
+        issue('runtime.disposed', { kind: 'cancelled', context: { committed: false } }),
+      )
   }
   private initialize() {
     this.dirty.fill(1)
@@ -390,9 +417,14 @@ class Simulation {
       issue('ecs.stale', {
         kind: 'rejection',
         message: '참조의 수명이 만료되었습니다. ' + name,
-        context: { name },
+        context: { name, committed: false },
       }),
     )
+  }
+  /** Index of the next recorded input. Refusals still consume their entry.
+   * Kept outside the issue so equivalent live and replay inputs agree. */
+  get replayCursor() {
+    return this.cursor
   }
   get nextTick() {
     return Number.isFinite(this.due) ? this.due : null
@@ -403,8 +435,19 @@ class Simulation {
   private slot(ref: Ref) {
     this.usable()
     const slot = this.layout.slots.get(keyOf(ref))
-    if (slot === undefined) throw new Error('알 수 없는 컴포넌트 ' + keyOf(ref))
+    if (slot === undefined)
+      throw new EngineFault(
+        issue('ecs.component', {
+          kind: 'rejection',
+          path: ['component'],
+          context: { name: keyOf(ref), committed: false },
+          message: '알 수 없는 컴포넌트 ' + keyOf(ref),
+        }),
+      )
     return slot
+  }
+  tryRead(ref: Ref) {
+    return attempt(() => this.read(ref))
   }
   read(ref: Ref) {
     return this.ctx.values[this.slot(ref)]
@@ -939,8 +982,7 @@ class Simulation {
       )
         return this.assign(action, op, finite(op.value(this.ctx), action.id))
       this.prepare(action, body, done, recovery)
-      if (this.schedule.waiting + this.deferrals.length > 16384)
-        throw new RangeError('동시 대기 한도를 초과했습니다.')
+      if (this.schedule.waiting + this.deferrals.length > maxWaits) tooManyWaits()
       this.commit(action)
     } catch (error) {
       const problem = asIssue(error)
@@ -1145,14 +1187,15 @@ class Simulation {
       } else this.recoverStage(this.failures.finish(group, this.now), group.recovery)
     }
   }
-  private flush() {
+  private flush(interruption?: EngineIssue) {
     if (
       !this.lifecycle.length &&
       !this.previous.size &&
       !this.outputs.length &&
       !this.traces.length &&
       !this.decisions.length &&
-      !this.diagnostics.length
+      !this.diagnostics.length &&
+      !interruption
     )
       return noOutputs
     let failures: unknown[] | undefined
@@ -1183,8 +1226,11 @@ class Simulation {
     for (const change of this.lifecycle) deliver(this.options.onEffect!, change)
     this.lifecycle.length = 0
     if (this.options.onEmit) for (const output of this.outputs) deliver(this.options.onEmit, output)
-    if (this.options.onError)
-      for (const diagnostic of this.diagnostics) deliver(this.options.onError, diagnostic)
+    const report = this.options.onError
+    if (report) {
+      for (const diagnostic of this.diagnostics) deliver((e) => report(e, 'handled'), diagnostic)
+      if (interruption) deliver((e) => report(e, 'unhandled'), interruption)
+    }
     this.diagnostics.length = 0
     if (failures) {
       this.outputs.length = 0
@@ -1205,18 +1251,28 @@ class Simulation {
     this.outputs.length = 0
     return noOutputs
   }
-  private interrupted(error: unknown): never {
+  private interrupted(error: unknown, source: TriggerSource): never {
     this.findNext()
     if (error instanceof EngineFault && error.data.phase === 'effect') throw error
-    const problem = asIssue(error)
+    const failure = asIssue(error)
+    // A replay cursor or timer can have advanced even when no gameplay
+    // change survived. Never infer that a failure is safe to retry.
+    const problem = issue(failure.code, {
+      ...failure,
+      context: {
+        ...failure.context,
+        source,
+        ...(source !== 'input' && { consumed: source === 'timer' || source === 'continuation' }),
+        committed: this.committed || failure.context.committed === true,
+      },
+    })
     if (problem.kind === 'invariant') this.stopped = problem
-    if (this.options.onError) this.diagnostics.push(problem)
     try {
-      this.flush()
+      this.flush(problem)
     } catch (delivery) {
       throw new EngineFault(causedBy(asIssue(delivery), problem))
     }
-    throw error
+    throw new EngineFault(problem)
   }
   private findNext() {
     // A failed input was consumed. Rebuild the wake-up point so a second
@@ -1230,7 +1286,7 @@ class Simulation {
   private checkIdle() {
     this.usable()
     if (this.stopped) throw new EngineFault(this.stopped)
-    if (this.active) throw new Error('반응 처리 중 재진입할 수 없습니다.')
+    if (this.active) busy()
   }
   private begin() {
     this.checkIdle()
@@ -1249,22 +1305,22 @@ class Simulation {
     if (this.previous.size) this.previous.clear()
   }
   private dispatch(name: string, value = 1, entity?: string) {
-    const actions = this.layout.actionsFor(name, entity)
-    if (!actions)
-      throw new Error('연결되지 않은 입력 이벤트 ' + name + (entity === undefined ? '' : ' · ' + entity))
-    this.ctx.payload = finite(value, name)
     this.committed = false
-    try {
-      for (const action of actions) {
-        this.stage(action)
-        if (this.ready.length) this.drain()
-      }
-    } catch (error) {
-      const problem = asIssue(error)
-      throw new EngineFault({
-        ...problem,
-        context: { ...problem.context, committed: this.committed || problem.context.committed === true },
-      })
+    const actions = this.layout.actionsFor(name, entity)
+    if (!actions) unknownEvent(name, entity)
+    if (!Number.isFinite(value))
+      throw new EngineFault(
+        issue('input.value', {
+          kind: 'rejection',
+          path: ['value'],
+          context: { event: name, ...(entity !== undefined && { entity }) },
+          message: '유한한 숫자가 필요합니다. ' + name,
+        }),
+      )
+    this.ctx.payload = value
+    for (const action of actions) {
+      this.stage(action)
+      if (this.ready.length) this.drain()
     }
   }
   trySend(name: string, value = 1, entity?: string | EntityHandle) {
@@ -1281,12 +1337,13 @@ class Simulation {
   send(name: string, value = 1, entity?: string | EntityHandle): readonly Output[] {
     this.begin()
     this.direct = true
+    this.committed = false
     try {
       if (entity && typeof entity !== 'string' && !this.alive(entity)) this.stale(entity.id)
       this.dispatch(name, value, typeof entity === 'string' ? entity : entity?.id)
       return this.flush()
     } catch (error) {
-      this.interrupted(error)
+      this.interrupted(error, 'input')
     } finally {
       this.end()
     }
@@ -1324,14 +1381,20 @@ class Simulation {
       )
     if (target === this.now && this.due > target) return
     this.active = true
+    let source: TriggerSource = 'clock'
+    this.committed = false
     try {
       if (this.schedule.due <= target) this.schedule.check(target)
       while (this.due <= target) {
         const t = this.due
         this.due = Infinity
+        source = 'clock'
+        this.committed = false
         this.sample(t)
         while (this.schedule.due === t) {
           const next = this.schedule.take()
+          source = 'done' in next ? 'continuation' : 'timer'
+          this.committed = false
           if ('done' in next) this.complete(next.done)
           else this.stage(next)
           this.drain()
@@ -1344,14 +1407,17 @@ class Simulation {
             break
           }
           this.cursor++
+          source = 'input'
           this.dispatch(input.event, input.value, input.entity)
         }
         this.flush()
       }
+      source = 'clock'
+      this.committed = false
       this.sample(target)
       this.flush()
     } catch (error) {
-      this.interrupted(error)
+      this.interrupted(error, source)
     } finally {
       this.end()
     }

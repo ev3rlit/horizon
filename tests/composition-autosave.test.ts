@@ -223,6 +223,8 @@ test('Unrelated ECS edits preserve subscriptions and bad bindings report their p
   const invalid = compilePersistence(missing, memoryStore())
   const failed = problem(invalid.watch('dusk', run))
   assert.equal(failed.code, 'save.unknownReference')
+  assert.equal(failed.cause?.code, 'ecs.component')
+  assert.equal(failed.cause?.context.name, 'Wind.gust')
   assert.deepEqual(failed.path, ['policies', 0, 'refs', 1])
   const duplicate = persistence('tundra', 1, saveOnChange([supplies, fuel]), saveOnChange(fuel))
   assert.deepEqual(problem(compilePersistenceResult(duplicate, memoryStore())).path, [

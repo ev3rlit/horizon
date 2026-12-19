@@ -1,14 +1,37 @@
 import type { Schedule } from './plan.js'
+import { EngineFault, issue } from '../result.js'
+
+const maxTimers = 100000
+export const maxWaits = 16384
+function tooManyTimers(through: number, phase: 'compile' | 'runtime'): never {
+  throw new EngineFault(
+    issue('schedule.limit', {
+      kind: 'rejection',
+      phase,
+      context: { limit: maxTimers, through, committed: false },
+      message: '한 번에 처리할 수 있는 타이머 한도를 초과했습니다.',
+    }),
+  )
+}
+export function tooManyWaits(): never {
+  throw new EngineFault(
+    issue('schedule.waitLimit', {
+      kind: 'rejection',
+      context: { limit: maxWaits },
+      message: '동시 대기 한도를 초과했습니다.',
+    }),
+  )
+}
 
 /** Count a whole seek before changing state. Replaying the same clock range
  * in smaller increments is legal for a long-running interactive simulation. */
 export function checkSchedule(timers: Schedule[], through: number, after = -1) {
-  let remaining = 100000
+  let remaining = maxTimers
   for (const { first, period } of timers) {
     if (first > through) continue
     if (!period) remaining -= Number(first > after)
     else remaining -= Math.floor(through / period) - Math.floor(Math.max(0, after) / period)
-    if (remaining < 0) throw new RangeError('한 번에 처리할 수 있는 타이머 한도를 초과했습니다.')
+    if (remaining < 0) tooManyTimers(through, 'compile')
   }
 }
 
@@ -48,11 +71,11 @@ export class Scheduler<T> {
       .map(({ due, resume }) => ({ due, resume }))
   }
   check(through: number) {
-    let limit = 100000
+    let limit = maxTimers
     for (const entry of this.heap) {
       if (!('timer' in entry) || entry.due > through) continue
       limit -= 1 + (entry.timer.period ? Math.floor((through - entry.due) / entry.timer.period) : 0)
-      if (limit < 0) throw new RangeError('한 번에 처리할 수 있는 타이머 한도를 초과했습니다.')
+      if (limit < 0) tooManyTimers(through, 'runtime')
     }
   }
 
@@ -70,7 +93,7 @@ export class Scheduler<T> {
   }
 
   defer(due: number, resume: T) {
-    if (this.pending >= 16384) throw new RangeError('동시 대기 한도를 초과했습니다.')
+    if (this.pending >= maxWaits) tooManyWaits()
     this.pending++
     const entry = { due, rank: this.rank++, resume }
     let index = this.heap.length

@@ -2,7 +2,13 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import type { Ref } from '../composition/schema.js'
 import type { CompileOptions } from '../composition/algebra.js'
-import { compileGame, type GamePlan, type Output, type Simulation } from '../composition/simulation.js'
+import {
+  compileGame,
+  type GamePlan,
+  type Output,
+  type Simulation,
+  type ErrorHandling,
+} from '../composition/simulation.js'
 import type { Snapshot } from '../composition/snapshot.js'
 import { compilePersistence, persistence, type SaveStore } from '../persistence/index.js'
 import {
@@ -27,7 +33,7 @@ export type StreamOptions = {
   load?: (asset: string, signal?: AbortSignal) => Result<unknown> | Promise<Result<unknown>>
 }
 export type StreamEvent = { chunk: string } & (
-  { kind: 'output'; output: Output } | { kind: 'recovered'; error: EngineIssue }
+  { kind: 'output'; output: Output } | { kind: 'recovered' | 'unhandled'; error: EngineIssue }
 )
 export interface Transition {
   readonly active: readonly string[]
@@ -163,8 +169,12 @@ export function session(
         check(signal)
         const observers = {
           onEmit: (output: Output) => (pending ?? notices).push({ chunk: id, kind: 'output', output }),
-          onError: (error: EngineIssue) =>
-            (pending ?? notices).push({ chunk: id, kind: 'recovered', error }),
+          onError: (error: EngineIssue, handling: ErrorHandling) =>
+            (pending ?? notices).push({
+              chunk: id,
+              kind: handling === 'handled' ? 'recovered' : 'unhandled',
+              error,
+            }),
         }
         if (!checkpoint) step = 'start'
         const run = checkpoint

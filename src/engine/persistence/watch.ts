@@ -38,9 +38,14 @@ export function watchChanges(
     try {
       return run.reader(ref)
     } catch (e) {
-      if (e instanceof EngineFault) throw e
+      if (e instanceof EngineFault && e.data.code !== 'ecs.component') throw e
       throw new EngineFault(
-        issue('save.unknownReference', { phase: 'compile', path, context: { ...ref } }),
+        issue('save.unknownReference', {
+          phase: 'compile',
+          path,
+          context: { ...ref },
+          cause: asIssue(e),
+        }),
       )
     }
   })

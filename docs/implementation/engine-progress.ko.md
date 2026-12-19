@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 오류 관찰 결과와 예약 작업 소비 여부
+
+- `87fa940` 이후 `src/engine/composition/{input,simulation,schedule}.ts`, `src/engine/{streaming/session,persistence/watch}.ts`, `docs/{algebra,streaming}.ko.md`에 처리된 오류와 미처리 오류를 구분했다. `onError(error, handling)`의 두 번째 값은 `handled` 또는 `unhandled`다. `tryPrepare`, `tryCreate`, `tryRead`, `trySnapshot`을 추가했다. 입력·수명·자원 제한의 오류 코드, 작업별 `committed`, 타이머·대기 작업의 `consumed`와 재생 위치 `replayCursor`를 제공한다.
+- `tests/composition-error-boundaries.test.ts` 첫 5건 실패. 실시간과 재생 여부를 오류에 넣었더니 같은 행동의 진단이 달라져 기존 2건이 실패했다. 입력 종류는 동일하게 유지하고 소비 위치는 실행기에서 분리했다. 오류가 생긴 재생 명령 전체를 선택하고, 저장 정책의 잘못된 참조에서 `save.unknownReference`와 원인 `ecs.component`를 함께 보존했다. `tests/composition-autosave.test.ts`에 원인 검사를 추가했다.
+- 관련 21건, `npm run check`, `test:composition` 298건, `worlds:check`, `bench:composition`, `test:consumer` 통과. `artifacts/engine/error-boundaries-{red,first,check,green}.log`, `errors-consumer.log` 참조.
+- 다음으로 진단 개수가 큰 입력을 처리한다. `tests/composition-diagnostic-limits.test.ts` 첫 4건 실패. 36,000개 형식 오류를 담으려다 `compileGameResult`가 예외를 던지는 문제를 `artifacts/engine/error-size-{repro,before}.log`에 재현했다. 상세 진단을 200건으로 제한하고 생략 수와 세부 입력 경로를 보존한다.
+
 ## 2026-12-20 KST · 구역 경계의 첫 접촉과 동적 위치의 공간 인덱스
 
 - `a640c9c` 이후 도메인의 `sphere`와 `sweep`을 `src/engine/streaming/{schema,index,contacts,session}.ts`의 `probe`와 `act`로 연결했다. 구역 좌표에서 월드 좌표로 옮기고 `src/engine/domains/spatial.ts`로 레이어별 후보를 좁힌다. 비활성 구역의 물체가 앞설 수 있으면 `stream.unloaded`로 거부한다. 활성 구역의 실시간 신호를 읽고 한 대상에만 입력한다. 동적 수평 위치는 영역 내의 상·하한이 필요하고, 물체 자체의 이동 궤적은 계산하지 않는다. `docs/streaming.ko.md`의 예제를 설치 검사에서 실행했다.

@@ -39,15 +39,48 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 | `sequence(a,b)` | 먼저 확정한 a는 b가 실패해도 남습니다. 실패 단계에서 아직 확정하지 않은 출력과 대기 예약은 버립니다. |
 | `atomic(sequence(a,b))` | 쓰기 대상과 연쇄 규칙이 바꿀 파생 값, 조건 진입 기록과 출력까지 한꺼번에 확정하거나 되돌립니다. |
 | `recover(body, onError(selector, ...effects))` | 첫 일치 처리기가 성공하면 다음 단계로 진행합니다. 처리기도 실패하면 최초 원인이 `cause`에 연결됩니다. |
-| `onError` 실행 관찰 옵션 | 처리된 오류와 전달된 오류를 관찰합니다. 선언의 복구 여부는 바꾸지 않습니다. |
+| `onError(error, handling)` 실행 관찰 옵션 | 처리기가 선택되면 `handled`, 호출자로 전파되면 `unhandled`를 받습니다. 선택한 처리기 자체가 실패할 수 있습니다. |
 
 원자적 범위는 현재 틱의 수치 연산, 판정과 출력 요청을 지원합니다. `wait`, `chance`, `boost` 같은 예약 및 난수 사용은 간접 반응과 복구 경로까지 찾아 거부합니다. `emit`은 호스트 호출을 예약합니다. 호스트가 요청을 소비하는 시점은 확정 이후입니다. 구독자와 출력 수신기 중 하나가 실패해도 나머지 전달은 진행합니다. `delivery.failed`의 `context.committed`가 참이면 행동은 이미 확정되었습니다. 다시 시전하면 중복 처리됩니다.
 
 `kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
 
+### 실행 경계에서 오류를 어떻게 읽나요?
+
+`plan.tryPrepare()`는 입력을 검사하고 아직 0초의 규칙을 실행하지 않은 실행기를 돌려줍니다. `plan.tryCreate()`는 0초까지 실행합니다. `run.tryRead(ref)`와 `run.trySnapshot()`도 결과를 반환합니다. 기존 예외 방식의 `prepare`, `create`, `read`, `snapshot`은 계속 사용할 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileGame, game, entity, when, event, recover, onError, fail, cue, seconds }
+  from 'everlight-engine/composition'
+
+const shop = compileGame(game(entity('Counter', when(event('ship'),
+  recover(fail('store.closed'), onError('store.closed', fail('route.lost')))))))
+const errors = []
+const prepared = shop.tryPrepare({
+  inputs: [cue(seconds(2), 'ship')],
+  onError: (error, handling) => errors.push([error.code, handling]),
+})
+assert.ok(prepared.ok)
+const run = prepared.value
+const result = run.tryAdvanceTo(2)
+assert.equal(result.error.code, 'route.lost')
+assert.equal(result.error.cause.code, 'store.closed')
+assert.equal(result.error.context.committed, false)
+assert.equal(run.replayCursor, 1)
+assert.deepEqual(errors, [['store.closed', 'handled'], ['route.lost', 'unhandled']])
+assert.ok(run.tryAdvanceTo(2).ok)
+assert.equal(errors.length, 2)
+run.dispose()
+```
+
+`runtime.seed`는 시드, `input.event`는 연결되지 않은 입력, `input.value`는 유한하지 않은 입력값, `ecs.component`는 찾을 수 없는 슬롯을 가리킵니다. 전달 중에 실행기를 다시 변경하면 `runtime.busy`가 반환됩니다. `schedule.limit`는 한 번의 진행으로 처리할 타이머 수가 한도를 초과했다는 의미입니다. 진행 폭을 줄일 수 있습니다. `schedule.waitLimit`는 동시에 대기 가능한 작업 수를 초과한 경우입니다.
+
 ### 어느 시점에 값이 확정되나요?
 
 입력 처리 중의 오류는 `context.committed`로 이전 단계나 앞선 수신자가 확정한 쓰기·출력·대기·난수 소비가 있는지 알려줍니다. `false`이면 이 입력에서 남은 변경이 없습니다. `true`이면 앞서 확정한 행동이 있으므로 자동으로 대체 행동을 실행하지 마세요. 원자적 범위 안의 쓰기는 되돌린 후에 판정합니다. 이 필드가 없는 외부 응답의 경우 확정 여부를 추측하지 않습니다.
+
+`context.source`는 중단된 작업을 구분합니다. `input`은 실시간 입력과 재생 입력에 동일합니다. `run.replayCursor`는 다음 재생 입력의 번호이며 거부된 입력도 소비합니다. `timer`와 `continuation`에서 `context.consumed`가 참이면 예약 작업은 큐에서 꺼낸 상태입니다. 상태 변경이 전혀 남지 않아도 예약을 자동 재시도하지 않습니다. `clock`은 시간 갱신이나 처리 한도 검사에서 중단된 경우입니다. 한 번의 `advanceTo`로 진행한 이전 작업은 그대로 남습니다.
 
 한 단계가 바꾼 값에서 파생값과 조건 진입 규칙까지 계산할 수 있어야 그 단계가 끝납니다. 예를 들어 `derive('eta', divide(10, ref('speed')))`가 있을 때 속도를 0으로 바꾸는 단계는 `math.divideByZero`로 실패합니다. 이때 이전 속도와 도착 예정 시간, 효과 목록을 유지하고 그 단계에서 예약한 소리와 대기를 폐기합니다. 앞 단계의 지불까지 함께 취소하려면 두 단계를 `atomic`에 넣으세요.
 
