@@ -108,6 +108,12 @@ test('file-backed schedules, queries and package selections accept a pipeline re
       replay,
     ],
     [
+      ['validate', 'replay', '-f', replay],
+      ['replay', 'game', '-f', game, '--replay', '-', '--at', '5.5s'],
+      '--replay',
+      replay,
+    ],
+    [
       ['validate', 'actions', '--domain', domain, '-f', actions],
       ['replay', 'domain', '-f', domain, '--actions', '-'],
       '--actions',

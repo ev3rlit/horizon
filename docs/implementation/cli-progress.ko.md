@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H43 · 관찰 시각과 입력을 함께 넘기고 같은 틱의 중단을 구분하기
+
+- `packages/cli/src/{recordings,core,index,declarations,input}.ts`, `tests/{recordings.test.ts,playback-inputs.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `d19c655`의 `withInputs`, `replay`, `recordingSchema` 및 `compareReplays`를 사용한다. `create/validate/replay/verify recording`과 `compile scenario --emit game`으로 시나리오의 시계와 입력을 초 단위 명세로 분리한다. 첫 페이지의 기본 크기는 32프레임, 최대 128개다. 이후 호출은 같은 문서를 처음부터 재생한다.
+- 최초 4건 실패 후 A의 타입 검사와 전체 248건, `npm --prefix packages/cli run test:browser`의 설치본 명령 가이드 43블록과 Chrome 159 Worker 25건 통과. `artifacts/cli/{phase-h43-before.log,phase-h43-extended.log,phase-h43.log,phase-h43-browser.json}`. 검사기의 명세 스키마, 시간대·관찰 격자, 시나리오 분리, 다른 게임과의 최초 차이, 파이프라인을 대조했다. 같은 1초의 4개와 3개를 서로 다른 프레임으로 조회했다. `replay game`이 표준 입력을 두 번 읽어 10초 후 `input.timeout`을 내던 문제는 필수 경로의 메타데이터를 보존해 읽기 전 `input.conflict`로 수정했다.
+- `verify recording`은 중단 횟수를 포함한 일치 여부를 검사한다. 오류 없는 완료를 보증하지 않는다. 다음은 새 `everlight-engine/trials`로 명세와 여러 시드를 합성하는 작업이다. 코어 검사기와 선언 순서·관찰값이 같고, 한 실행의 수집 한도를 넘겨도 다른 실행의 값이 남아야 한다.
+
 ## 2026-12-20 KST · H42 · 확장 리소스 일괄 등록과 설치본의 조건부 수정
 
 - `packages/cli/src/registry.ts`, `tests/{registry-batch.test.ts,consumer.mjs}`, `examples/market.mjs`, README와 SDK 가이드. `registerAll`은 확장의 별칭, 스키마, 동사, 권한 검사를 끝낸 뒤 함께 공개한다. 기존 연결은 그대로이며 해제를 반복해도 재등록한 항목이 남는다. 확장 모듈은 호스트가 주입한다.

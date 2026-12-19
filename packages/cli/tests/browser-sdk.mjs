@@ -222,6 +222,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   })
   await writeFile(join(dir, large), incorrect)
   files.push([large, incorrect])
+  const ferry = 'node_modules/@everlight/cli/examples/ferry.game.yaml'
+  const tickets = 'node_modules/@everlight/cli/examples/ferry.replay.json'
+  const booking = 'ferry.recording.json'
+  const specification = cli(['create', 'recording', '-f', ferry, '--replay', tickets]).value
+  await writeFile(join(dir, booking), JSON.stringify(specification))
+  for (const key of [ferry, tickets, booking]) files.push([key, await get(join(dir, key))])
   const views = [
     {
       ...request,
@@ -251,6 +257,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'diagnose',
       resource: { kind: 'source' },
       arguments: { file: large },
+    },
+    {
+      ...request,
+      requestId: 'booking',
+      verb: 'create',
+      resource: { kind: 'recording' },
+      arguments: { file: ferry, replay: tickets },
+    },
+    {
+      ...request,
+      requestId: 'departures',
+      verb: 'replay',
+      resource: { kind: 'recording' },
+      arguments: { file: booking, game: ferry, offset: 1 },
+    },
+    {
+      ...request,
+      requestId: 'checked',
+      verb: 'verify',
+      resource: { kind: 'recording' },
+      arguments: { file: booking, game: ferry },
     },
   ]
   const commands = [
@@ -402,6 +429,15 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(bulk.locationSummary, { total: 243, omitted: 43, causes: 0 })
     const last = bulk.diagnostics.at(-1)
     assert.equal(incorrect.slice(last.start.offset, last.end.offset), '199')
+    assert.deepEqual(actual[22].value, specification)
+    assert.deepEqual(
+      actual[23].value.frames.map((f) => [f.tick, f.state.values['Counter.stock'], f.error?.code]),
+      [
+        [1000000, 4, 'route.none'],
+        [1000000, 3, undefined],
+      ],
+    )
+    assert.equal(actual[24].value.interruptions, 1)
     return {
       version: browser.version(),
       responses: actual.length,

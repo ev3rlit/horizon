@@ -8,6 +8,7 @@ import {
   type Diagnostic,
 } from './core.js'
 import {
+  bindEnvironment,
   inputFile,
   checkCancelled,
   LocatedFailure,
@@ -15,6 +16,24 @@ import {
   reject,
   type Environment,
 } from './protocol.js'
+
+/** Compare independently linked games against the same bytes, including
+ * a shared replay, clock or catalog. The cache never spans requests. */
+export function comparisonInputs(host: Environment): Environment {
+  const env = bindEnvironment(host)
+  const files = new Map<string, Promise<string>>()
+  let input: Promise<string> | undefined
+  const stdin = env.stdin
+  return {
+    ...env,
+    stdin: stdin ? () => (input ??= stdin()) : undefined,
+    read(file) {
+      const pending = files.get(file) ?? env.read(file)
+      files.set(file, pending)
+      return pending
+    },
+  }
+}
 
 export const source = {
   file: inputFile('JSON or YAML path, relative to the project (- for stdin)').optional(),

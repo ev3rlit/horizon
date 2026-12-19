@@ -3,6 +3,7 @@
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
+- [재생 명세와 프레임별 비교](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기)는 `d19c655`부터 공개된 `recordingSchema`와 `GamePlan.replay`를 사용한다.
 - [구역 전환과 재방문](guides/commands.ko.md#구역을-떠났다가-돌아오기)은 `everlight-engine/streaming`의 `compileStreaming`을 사용한다. 경계를 넘는 접촉에는 `87fa940`의 `probe`와 `act`, 처리·미처리 오류 구분에는 `0e47d3c`의 `StreamEvent`가 필요하다.
 - [다른 프로세스에서 구역 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기)는 `replay streaming --pass-through`의 저장본을 `--saves`로 다시 읽는다.
 - [SDK 사용과 리소스 등록](guides/sdk.ko.md)

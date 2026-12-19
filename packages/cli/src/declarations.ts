@@ -13,7 +13,7 @@ import {
   verifyReplay,
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
-import { readSource, readOperand, source } from './input.js'
+import { comparisonInputs, readSource, readOperand, source } from './input.js'
 import {
   author,
   elapsed,
@@ -27,38 +27,12 @@ import {
   programSource,
   simulate,
 } from './program.js'
-import {
-  bindEnvironment,
-  inputFile,
-  ObservedFailure,
-  reject,
-  text,
-  unwrap,
-  type Environment,
-} from './protocol.js'
+import { inputFile, ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { composeGameOperation } from './recipes.js'
 import { intent, scenarioEdits } from './intents.js'
-
-/** Compare independently linked games against the same bytes, including
- * a shared replay, clock or catalog. The cache never spans requests. */
-function comparisonInputs(host: Environment): Environment {
-  const env = bindEnvironment(host)
-  const files = new Map<string, Promise<string>>()
-  let input: Promise<string> | undefined
-  const stdin = env.stdin
-  return {
-    ...env,
-    stdin: stdin ? () => (input ??= stdin()) : undefined,
-    read(file) {
-      const pending = files.get(file) ?? env.read(file)
-      files.set(file, pending)
-      return pending
-    },
-  }
-}
 
 const execution = z.strictObject({
   kind: z.enum(['game', 'scenario']),
@@ -122,9 +96,16 @@ function executable(kind: 'game' | 'scenario'): Resource {
         ...readFile,
         verb: 'compile',
         summary: 'Produce self-contained, replayable IR',
-        args: z.strictObject({ ...inputs, passThrough }),
-        result: ir,
-        run: async ({ env }, args) => (await program(env, args, kind)).ir,
+        args: z.strictObject({
+          ...inputs,
+          passThrough,
+          ...(kind === 'scenario' && { emit: z.enum(['scenario', 'game']).optional() }),
+        }),
+        result: kind === 'scenario' ? z.union([ir, gameSchema]) : ir,
+        async run({ env }, args) {
+          const data = await program(env, args, kind)
+          return args.emit === 'game' ? data.plan.ir : data.ir
+        },
       }),
       operation({
         ...readFile,
@@ -143,7 +124,9 @@ function executable(kind: 'game' | 'scenario'): Resource {
               ? 'Run in a private headless simulation'
               : 'Run recorded inputs through the engine',
           args: z.strictObject(
-            verb === 'replay' && kind === 'game' ? { ...playback, replay: text } : playback,
+            verb === 'replay' && kind === 'game'
+              ? { ...playback, replay: play.replay.unwrap() }
+              : playback,
           ),
           result: execution,
           async run({ env }, args) {

@@ -237,6 +237,34 @@ everlight run pipeline -f pilot.pipeline.json --read-only --json |
     require('node:assert/strict').deepEqual([v.completed,v.result.decision.receipt.command],[['depot','navigate','fly'],'bridge'])"
 ```
 
+### 입력과 관찰 시각을 한 문서로 넘기기
+
+`replay` 문서는 시간순 입력 배열이다. `recording`에는 그 입력과 시드, 끝 시각, 관찰할 시각이 들어간다. 게임은 별도로 제공하므로 같은 명세를 서로 다른 게임에 적용할 수 있다.
+
+```sh
+ferry=examples/ferry.game.yaml
+everlight create recording -f "$ferry" --replay examples/ferry.replay.json --pass-through |
+  everlight validate recording --stdin --game "$ferry" --pass-through > ferry.recording.json
+everlight replay recording -f ferry.recording.json --game "$ferry" --offset 1 --limit 1 --json > interrupted.json
+everlight replay recording -f ferry.recording.json --game "$ferry" --offset 2 --limit 1 --json > resumed.json
+node -e "const a=require('node:assert/strict'), p=require('./interrupted.json').value, q=require('./resumed.json').value
+  a.deepEqual([p.next,q.next],[2,null])
+  a.deepEqual([p,q].map(x=>[x.frames[0].tick,x.frames[0].state.values['Counter.stock']]),[[1000000,4],[1000000,3]])
+  a.equal(p.frames[0].error.code,'route.none')"
+everlight verify recording -f ferry.recording.json --game "$ferry" --json
+```
+
+- `create recording`은 게임·도메인의 입력이나 시나리오에 담긴 일정을 검증한다. `--at`을 생략하면 마지막 입력 시각까지, 입력이 없으면 0초까지 기록한다. `--step`은 추가 관찰 주기다. `--samples`에 초, 기간 문자열, 시계가 있는 경우 달력 시각을 JSON 배열로 지정할 수 있다. 명세의 `through`, `step`, `samples`는 초 단위다. 관찰 시각은 실행 시 틱 단위로 정렬·중복 제거된다.
+- `validate recording`은 문서만 주면 구조와 입력 순서를 확인한다. `--game`을 함께 주면 실제 게임에서 각 이벤트를 받을 수 있는지 검사하고 `linked`를 참으로 표시한다. 시나리오에서 게임만 꺼낼 때는 `compile scenario --emit game`을 쓴다.
+- `replay recording`은 코어가 내보낸 프레임을 읽는다. 처리 중단은 해당 프레임의 `error`에 남고 코어가 계속할 수 있는 입력은 후속 프레임에 나타난다. 문서·연결 오류는 명령 자체가 실패한다. `--offset`은 0부터 세는 프레임 번호, `--limit`은 한 번에 읽는 수다. 기본 32개, 최대 128개다. `next`가 `null`이면 끝이다. 각 호출이 처음부터 재생하므로 페이지를 넘길 때 게임과 명세를 그대로 유지한다.
+- `verify recording`은 두 실행의 모든 프레임을 대조한다. `--against`로 다른 게임도 비교할 수 있다. 일치한 중단 수는 `interruptions`, 최초 차이는 `replay.diverged`의 `path`와 `context.tick`에서 확인한다.
+
+```sh
+everlight compile scenario -f "$story" --plugins "$orchard" --emit game --pass-through > pear.game.json
+everlight create recording -f "$story" --plugins "$orchard" --at 3s --step 500ms --samples '["250ms","1.25s"]' --pass-through |
+  everlight verify recording --stdin --game pear.game.json --json
+```
+
 ### 규칙의 오류와 원문 확인하기
 
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.
