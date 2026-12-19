@@ -199,6 +199,49 @@ assert.equal([...replay.value].at(-1).outputs[0].value, 7.5)
 
 `wait`, `parallel`, `recover`는 최초 입력을 저장과 복원 이후에도 유지합니다. 시간과 신호 변화로 시작된 독립 규칙은 이 값을 이어받지 않습니다. 시나리오의 `cueAt`, 월드 타임라인, 활성 구역과 네트워크 방 호스트의 `send`도 같은 형식을 받습니다. 클라이언트의 단일 신호 쓰기와 숫자 명령은 여러 필드가 필요한 이벤트에 연결할 수 없습니다.
 
+## 한 틱의 여러 명령을 처리하기
+
+`message`로 입력을 하나 만들고 `batch`로 묶습니다. 중첩한 묶음은 앞에서부터 펼쳐집니다. `cues(seconds(2), orders)`로 같은 시각의 녹화 입력으로 만들거나, 현재 실행의 `eventBuffer`에 넣어 처리할 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, component, when, event, increment, payload, ref,
+  reject, message, batch, cues, seconds, deliveryReportSchema,
+} from 'everlight-engine/composition'
+
+const plan = compileGame(game(entity('Pier',
+  component('stock', 0),
+  when(event('unload'), increment('stock', payload())),
+  when(event('sail'), reject('port.closed')),
+)))
+const orders = batch(
+  message('unload', 4),
+  batch(message('sail'), message('unload', 3)),
+)
+const run = plan.create()
+const queue = run.eventBuffer(32).value
+assert.equal(queue.append(orders).value, 3)
+const first = deliveryReportSchema.parse(queue.drain().value)
+assert.equal(first.items[1].error.code, 'port.closed')
+assert.equal(first.remaining, 1)
+assert.equal(run.read(ref('Pier', 'stock')), 4)
+assert.deepEqual(queue.pending().value, batch(message('unload', 3)))
+assert.equal(queue.drain().value.remaining, 0)
+assert.equal(run.read(ref('Pier', 'stock')), 7)
+
+const replay = plan.replay({ through: 2, inputs: cues(seconds(2), orders) })
+assert.equal([...replay.value].at(-1).state.values['Pier.stock'], 7)
+```
+
+- `eventBuffer(capacity)`의 기본 용량은 256건이고 1~4,096건을 지원합니다. `push(event, value, entity)`와 `append(batch)`는 성공하면 대기 건수를 돌려줍니다. `append`는 모든 대상을 확인하고 전부 넣습니다. 빈자리가 모자라면 `buffer.full`이 반환되고 기존 내용은 유지됩니다.
+- `drain()`은 호출한 시각에 입력을 한 건씩 실행합니다. 각 입력마다 구독과 확정된 출력이 전달됩니다. `items[i].outputs`에는 뒤 단계에서 실패해도 살아남은 출력이 들어갑니다. 이미 `onEmit`에서 재생한 소리를 보고서로 다시 재생하지 마세요. 녹화 입력 `cues`의 구독 알림은 기존 재생 규칙에 따라 같은 틱 단위로 합쳐집니다.
+- `drain`의 바깥 `Result`는 처리 시작 여부입니다. 시작했다면 각 명령의 `error`를 확인하세요. 기본은 첫 미처리 오류에서 중단합니다. 실패한 입력도 소비하므로 다시 `drain`하면 다음 명령에서 시작합니다. `{onError:'continue'}`는 실행기가 중단되지 않은 한 계속합니다. `atomic`의 경계는 각 규칙에 지정합니다.
+- `maxItems`로 프레임당 처리 건수를 지정할 수 있습니다. `signal`로 취소하면 시작 전에는 `buffer.cancelled`가, 처리 도중에는 이미 끝난 항목과 함께 `cancelled`가 반환됩니다. 처리 중 재진입하면 `runtime.busy`입니다. `clear()`는 대기 중인 건만 버립니다.
+- 대상 지정은 입력 당시 엔티티의 세대를 기억합니다. 같은 이름으로 다시 생성된 대상은 `ecs.stale`로 거부합니다. 전체 전송은 실행 시점의 수신자를 사용합니다. 구조가 바뀌면 연결을 다시 검사합니다. `rollback`과 `dispose`는 기존 버퍼를 분리합니다. 아직 보내지 않은 명령은 시뮬레이션 체크포인트에 들어가지 않으므로 저장할 때는 `pending()`으로 별도 보관하세요.
+
+숫자는 이벤트별 1 KiB 페이지의 필드 열에 저장하고, 원래 순서는 별도 배열에 기록합니다. `stats().reservedBytes`는 재사용 대기 중인 페이지를 포함한 숫자 저장 공간만 셉니다. `npm run test:buffer`는 직접 전송과 상태·알림·실패를 대조하고 참조 해제를 검사합니다. `npm run bench:buffer`는 직접 호출, 한 건씩 추가, 같은 불변 묶음 재사용 비용을 구분합니다. [입력 스키마](batch.schema.json)와 [처리 보고서](delivery.schema.json)는 `everlight-inspect --schema=batch`와 `--schema=delivery`로도 확인할 수 있습니다.
+
 ## 게임 상태를 읽는 식
 
 `plan.formula`와 `plan.predicate`는 엔티티 하나를 기준으로 수치식과 조건식을 컴파일합니다. 파생값과 같은 기본 연산, 관계, 단락 평가를 따릅니다. 성공한 계획의 `reads`, `operations`, `failures`로 사용 중인 의존성을 검사할 수 있습니다.

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 선언한 이벤트 묶음을 같은 틱에서 순서대로 처리
+
+- `da16a1c` 이후 `src/engine/composition/{batch,buffer,event-pages,simulation,input,index}.ts`에 `batch(message(...), ...)`와 `cues(seconds(2), orders)`, `run.eventBuffer(capacity)`를 추가했다. `append`는 묶음 전체를 검사한 후 원래 순서를 유지하는 원형 큐와 이벤트별 1 KiB 숫자 열에 넣는다. 대상 세대를 확인하고 전체 전송은 실행 시점에 대상을 찾는다. 구조가 바뀌면 다시 연결한다. 대기 중인 행은 `pending`으로 별도 저장하며 롤백·폐기는 큐와 실행의 연결을 끊는다.
+- `drain`은 한 건씩 확정하고 이전 단계의 출력과 오류를 함께 반환한다. 기본 중단과 `onError:'continue'`, `maxItems`, 취소를 지원한다. 처리 중 재진입을 거절한다. 불변식 위반에 진단 콜백 실패가 겹치면 남은 1건을 소비하던 현상을 재현해 실행기의 중단 상태로 판단하도록 고쳤다. `tests/composition-buffer.test.ts`, `tests/event-buffer-{mix,lifetime,bench}.mjs`, `docs/algebra.ko.md`와 `batch`·`delivery` 스키마, 생성·검사·패키지 스크립트와 설치 소비자를 갱신했다. 공용 파일에서 기존 월드와 그래픽 스크립트 변경을 제외했다.
+- `npm run test:buffer` 22건, 64개 시드·24,164명령·6,986오류·2,048시점의 직접 전송 대조, 256개 버퍼를 보관한 GC 검사 384대상 잔존 0개. `schema`, 두 `everlight-inspect --schema` 파일 대조, `check`, `test:composition` 365건, `worlds:check` 11월드, `npm test` 770건, `test:consumer` 통과. `artifacts/engine/buffer-{declared,corners,budget-before,budget,regression,full,consumer,mix-final}.log` 참조.
+- `bench:buffer`의 같은 불변 묶음 4,096건을 M1 Max / Node 24.18.0에서 교대로 64회씩 측정했다. 중간 구현 대비 반복 `append`와 소비 중앙값 6.611→1.112ms, 직접 전송 1.874ms, 개별 `push`와 소비 2.716ms. 숫자 페이지 57,344바이트 재사용. 이동 가능한 JSON은 매번 읽는다. `bench:composition`의 숫자 입력은 별도 프로세스에서 편차가 커서 같은 프로세스에서 시나리오별 전후 80쌍을 재검사했다. `artifacts/engine/buffer-{repeat-abba,abba,numeric-paired}.log` 참조.
+- 다음은 도메인 명령에서 여러 필드의 기본값과 외부 입력 허용 범위를 분리하는 작업이다. 사용자가 수량을 바꿔도 호스트의 지정 단가를 바꿀 수 없는지 로컬과 실제 통신에서 대조하고, 재전송·확인·방 복원 때 같은 영수증만 관측하는지 검증한다.
+
 ## 2026-12-20 KST · 여러 수치 필드를 갖는 이벤트와 입력 기록의 보존
 
 - `06d228a` 이후 `src/engine/composition/{argument,fields,dsl,schema,calculation,plan,input,recording,simulation,frame,continuation,snapshot,index}.ts`와 `src/engine/{declarations,scenario,runtime}.ts`를 갱신했다. `event('receive', field('quantity', integerInput(1,80)), field('price', numberInput(0,100)))`을 `payload('quantity')` 등으로 읽는다. 같은 이벤트의 수신자가 이름과 범위에 동의하는지 연결할 때 검사한다. 순서는 무관하다. 숫자 한 개는 기존 기본값 1을 유지한다. 시나리오는 시간순 정렬 전에 조회 행과 필드 경로를 보존한다. 대기 중인 입력과 병렬 합류·복구는 기록을 분리하고 부모와 내용까지 대조한다.

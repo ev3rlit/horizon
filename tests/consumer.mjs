@@ -94,9 +94,18 @@ try {
     import { primitive, algebra, magnitude, derive } from 'everlight-engine/composition'
     import {z} from 'zod'
     import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
+    import {batch,message,cues,type EventBuffer} from 'everlight-engine/composition'
     const amount = field('quantity', integerInput(1,80)), price = field('price', numberInput(0,100))
     const cargo: EventValue = {quantity:2,price:3}
     const shipment = compileGame(game(entity('Shop',when(event('receive', amount, price),emit('receipt',multiply(payload(amount),payload(price)))))))
+    const deliveries=batch(message('receive',cargo))
+    const pending = shipment.create().eventBuffer(64)
+    if (pending.ok) {
+      const buffer:EventBuffer=pending.value
+      buffer.append(deliveries)
+      buffer.drain({onError:'continue'})
+    }
+    shipment.create({inputs:cues(seconds(2),deliveries)})
     shipment.create().trySend('receive', cargo)
     shipment.withInputs({inputs:[cue(seconds(1),'receive',cargo)]})
     // @ts-expect-error Text is not a numeric event field.
@@ -169,7 +178,7 @@ try {
     import {persistenceSchema,saveSchema} from 'everlight-engine/persistence'
     import {indexedDBStore} from 'everlight-engine/persistence/indexeddb'
     if(!globalThis.indexedDB)assert.equal((await indexedDBStore('browser')).error.code,'save.unavailable')
-    import {failureReportSchema} from 'everlight-engine/composition'
+    import {failureReportSchema,eventBatchSchema,deliveryReportSchema} from 'everlight-engine/composition'
     import {pluginSchema,pluginLockSchema} from 'everlight-engine/plugins'
     import {streamingSchema} from 'everlight-engine/streaming'
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
@@ -183,7 +192,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }

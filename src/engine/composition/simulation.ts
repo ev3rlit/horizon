@@ -40,6 +40,7 @@ import {
 import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, type GameInput, type Game, type Ref, type EventValue } from './schema.js'
 import { captureValue, invalidValue, type EventRoutes } from './fields.js'
+import { eventBuffer, type BufferOwner, type EventBuffer, type Sent } from './buffer.js'
 import {
   busy,
   invalidSeed,
@@ -251,6 +252,7 @@ class Simulation {
   private readonly previous = new Map<number, number>()
   private outputs: Output[] = []
   private direct = false
+  private buffers?: BufferOwner
   // Per input, including every broadcast target. Output visibility cannot
   // depend on whether a headless host installed an observer.
   private committed = false
@@ -384,6 +386,10 @@ class Simulation {
   }
   private detachListeners() {
     this.branch++
+    if (this.buffers) {
+      this.buffers.current = undefined
+      this.buffers = undefined
+    }
     for (const group of this.listeners.values()) for (const stop of group.values()) stop()
     this.listeners.clear()
   }
@@ -1216,7 +1222,7 @@ class Simulation {
       } else this.recoverStage(this.failures.finish(group, this.now), group.recovery)
     }
   }
-  private flush(interruption?: EngineIssue) {
+  private flush(interruption?: EngineIssue, capture?: Sent) {
     if (
       !this.lifecycle.length &&
       !this.previous.size &&
@@ -1261,6 +1267,8 @@ class Simulation {
       if (interruption) deliver((e) => report(e, 'unhandled'), interruption)
     }
     this.diagnostics.length = 0
+    if (capture && this.outputs.length && (failures || interruption))
+      capture.outputs = Object.freeze(this.outputs.slice())
     if (failures) {
       this.outputs.length = 0
       throw new EngineFault(
@@ -1280,7 +1288,7 @@ class Simulation {
     this.outputs.length = 0
     return noOutputs
   }
-  private interrupted(error: unknown, source: TriggerSource): never {
+  private interrupted(error: unknown, source: TriggerSource, capture?: Sent): never {
     this.findNext()
     if (error instanceof EngineFault && error.data.phase === 'effect') throw error
     const failure = asIssue(error)
@@ -1297,7 +1305,7 @@ class Simulation {
     })
     if (problem.kind === 'invariant') this.stopped = problem
     try {
-      this.flush(problem)
+      this.flush(problem, capture)
     } catch (delivery) {
       throw new EngineFault(causedBy(asIssue(delivery), problem))
     }
@@ -1334,12 +1342,16 @@ class Simulation {
     if (this.diagnostics.length) this.diagnostics.length = 0
     if (this.previous.size) this.previous.clear()
   }
-  private dispatch(name: string, value: EventValue = 1, entity?: string) {
+  private dispatch(name: string, value: EventValue = 1, entity?: string, prepared?: Sent) {
     this.committed = false
     const actions = this.layout.actionsFor(name, entity)
     if (!actions) unknownEvent(name, entity)
     // Replay and restore already validated and detached every pending input.
-    if (this.direct && (actions[0].fields || !Number.isFinite(value)))
+    if (
+      this.direct &&
+      prepared?.revision !== this.revision &&
+      (actions[0].fields || !Number.isFinite(value))
+    )
       value = captureValue(actions[0].fields, value, name, entity)
     for (const action of actions) {
       this.ctx.payload = value
@@ -1350,6 +1362,29 @@ class Simulation {
   trySend(name: string, value: EventValue = 1, entity?: string | EntityHandle) {
     return attempt(() => this.send(name, value, entity))
   }
+  eventBuffer(capacity = 256): Result<EventBuffer> {
+    return attempt(() => {
+      this.checkIdle()
+      this.buffers ??= {
+        current: {
+          halted: () => this.stopped !== undefined,
+          idle: () => {
+            this.checkIdle()
+            return this.revision
+          },
+          resolve: (event, entity, path) => {
+            if (entity && typeof entity !== 'string' && !this.alive(entity)) this.stale(entity.id)
+            const id = typeof entity === 'string' ? entity : entity?.id
+            const actions = this.layout.actionsFor(event, id)
+            if (!actions) unknownEvent(event, id, path)
+            return { fields: actions[0].fields, ...(id !== undefined && { target: this.handle(id) }) }
+          },
+          send: (event, value, target, capture) => this.sendInput(event, value, target, capture),
+        },
+      }
+      return eventBuffer(this.buffers, capacity)
+    })
+  }
   tryAdvanceTo(time: number) {
     return attempt(() => {
       this.advanceTo(time)
@@ -1359,15 +1394,18 @@ class Simulation {
   /** Returns only effects emitted during this input. Deferred effects are
    * observed at their scheduled time by onEmit, never by a later input. */
   send(name: string, value: EventValue = 1, entity?: string | EntityHandle): readonly Output[] {
+    return this.sendInput(name, value, entity)
+  }
+  private sendInput(name: string, value: EventValue, entity?: string | EntityHandle, capture?: Sent) {
     this.begin()
     this.direct = true
     this.committed = false
     try {
       if (entity && typeof entity !== 'string' && !this.alive(entity)) this.stale(entity.id)
-      this.dispatch(name, value, typeof entity === 'string' ? entity : entity?.id)
-      return this.flush()
+      this.dispatch(name, value, typeof entity === 'string' ? entity : entity?.id, capture)
+      return this.flush(undefined, capture)
     } catch (error) {
-      this.interrupted(error, 'input')
+      this.interrupted(error, 'input', capture)
     } finally {
       this.end()
     }

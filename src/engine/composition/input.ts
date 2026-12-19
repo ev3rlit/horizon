@@ -6,14 +6,14 @@ import { checkValue, type EventRoutes } from './fields.js'
 export type ErrorHandling = 'handled' | 'unhandled'
 export type TriggerSource = 'input' | 'timer' | 'continuation' | 'clock'
 
-export function unknownEvent(event: string, entity?: string, index?: number): never {
+export function unknownEvent(event: string, entity?: string, source?: SourcePath): never {
   // A replay binds the event and target together. Point at the entire
   // command because either field may be responsible for a missing route.
-  const path: SourcePath = index === undefined ? ['event'] : ['inputs', index]
+  const path: SourcePath = source ?? ['event']
   throw new EngineFault(
     issue('input.event', {
       kind: 'rejection',
-      phase: index === undefined ? 'runtime' : 'compile',
+      phase: source === undefined ? 'runtime' : 'compile',
       path,
       context: { event, ...(entity !== undefined && { entity }), committed: false },
       message: '연결되지 않은 입력 이벤트 ' + event + (entity === undefined ? '' : ' · ' + entity),
@@ -41,7 +41,7 @@ export function prepareInputs(source: readonly GameInput[] | undefined, routes: 
 }
 export function checkInputs(inputs: readonly GameInput[], routes: EventRoutes) {
   for (const [i, { event, entity, value }] of inputs.entries()) {
-    if (!routes.accepts(event, entity)) unknownEvent(event, entity, i)
+    if (!routes.accepts(event, entity)) unknownEvent(event, entity, ['inputs', i])
     checkValue(routes.fieldsFor(event), value, event, entity, ['inputs', i])
   }
 }

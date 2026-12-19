@@ -1,4 +1,12 @@
 export * from './dsl.js'
+export { batch, cues, message, eventBatchSchema, type EventMessage, type EventBatch } from './batch.js'
+export {
+  deliveryReportSchema,
+  type EventBuffer,
+  type DrainOptions,
+  type Delivery,
+  type DeliveryReport,
+} from './buffer.js'
 export { integerInput, numberInput, type CommandInput } from './argument.js'
 export * from './library.js'
 export * from './world.js'

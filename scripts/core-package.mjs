@@ -95,6 +95,8 @@ try {
     'game.schema.json',
     'replay.schema.json',
     'recording.schema.json',
+    'batch.schema.json',
+    'delivery.schema.json',
     'clock.schema.json',
     'bundle.schema.json',
     'query.schema.json',

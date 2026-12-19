@@ -7,7 +7,7 @@ import {
   changeSchema,
   snapshotSchema,
 } from 'everlight-engine/core'
-import { failureReportSchema } from 'everlight-engine/composition'
+import { failureReportSchema, eventBatchSchema, deliveryReportSchema } from 'everlight-engine/composition'
 import { domainSchema } from 'everlight-engine/domains'
 import { intentSchema, editSchema } from 'everlight-engine/intent'
 import { networkSchema, protocolSchema, roomSchema } from 'everlight-engine/network'
@@ -27,6 +27,8 @@ for (const [name, schema] of Object.entries({
   game: gameSchema,
   replay: replaySchema,
   recording: recordingSchema,
+  batch: eventBatchSchema,
+  delivery: deliveryReportSchema,
   clock: clockSchema,
   bundle: bundleSchema,
   query: querySchema,
