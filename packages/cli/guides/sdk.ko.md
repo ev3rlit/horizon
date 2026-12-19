@@ -74,3 +74,27 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 - 정규 이름과 별칭은 모든 리소스에서 유일해야 한다. 전역 플래그와 겹치는 인자, 현재 효과를 허용하지 않는 권한, 중복된 위치 인자는 등록할 수 없다. 선택적 `identifiers`는 셸 자동 완성용이며 조회만 해야 한다.
 - 등록 함수는 해제 함수를 반환한다. 새 별칭, 도움말, 자동 완성, 스키마 조회와 실행은 같은 등록 항목을 읽는다. 작업 공간을 쓰려면 `createRegistry(...workspaceResources)`와 함께 호스트 권한에도 `workspace`를 명시한다. 게임 문서 수정에는 별도로 `edit`가 필요하다.
 - 등록 코드는 호스트가 신뢰하는 모듈에서만 주입한다. 데이터 파일에서 임의의 모듈을 로드하지 않는다. 권한 검사는 명령 서비스와 주입된 포트의 경계다. 신뢰하지 않는 JavaScript를 격리해 실행하는 기능은 없다.
+
+### 매표소 명령을 한 번에 등록하기
+
+[확장 호스트](../examples/market.mjs)는 `registry.registerAll(...marketResources)`로 두 리소스를 등록한다. 마지막 선언까지 이름·별칭·스키마·기본 동사와 권한을 검증한 후 함께 공개한다. 하나라도 충돌하면 기존 등록소가 유지된다. 반환된 해제 함수는 해당 등록만 지우며 여러 번 호출해도 된다. 기본 실행 파일은 이 확장을 자동으로 읽지 않는다.
+
+두 패키지를 설치한 프로젝트 루트에서 실행한다. `get counters`는 선언에 적힌 초기 재고와 원문 리비전을 읽는다. `set stock`은 사본을 다시 컴파일해 미리보기와 저장에 같은 JSON을 쓴다. 아래 예제는 임시 폴더에서 초기 재고를 5에서 7로 바꾸고 기본 CLI로 다시 읽는다. 진행 중인 게임의 재고에는 영향을 주지 않는다.
+
+```sh
+export PATH="$PWD/node_modules/.bin:$PATH"
+market="$PWD/node_modules/@everlight/cli/examples/market.mjs"
+game="$PWD/node_modules/@everlight/cli/examples/ferry.game.yaml"
+(
+  cd "$(mktemp -d)"
+  cp "$game" ferry.game.yaml
+  everlight compile game -f ferry.game.yaml --pass-through > tickets.json
+  node "$market" get counters -f tickets.json --json > inventory.json
+  rev=$(node -p "require('./inventory.json').value.revision")
+  node "$market" set stock Counter -f tickets.json --count 7 --dry-run --read-only --json
+  node "$market" set stock Counter -f tickets.json --count 7 --expected-revision "$rev" --json
+  everlight inspect entity Counter -f tickets.json --json
+)
+```
+
+수정 전에 파일이 바뀌면 `revision.conflict`로 중단한다. 최신 사본과 미리보기 결과를 다시 확인한 뒤 그 리비전으로 저장한다.

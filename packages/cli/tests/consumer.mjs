@@ -70,6 +70,24 @@ try {
     timeout: 90000,
     stdio: ['ignore', 'ignore', 'inherit'],
   })
+  const extensions = (await snippets('sdk.ko.md', 'sh')).filter((code) =>
+    code.includes('examples/market.mjs'),
+  )
+  assert.equal(extensions.length, 1)
+  await writeFile(join(dir, 'extension.sh'), extensions[0])
+  const extension = execFileSync('bash', ['-euo', 'pipefail', 'extension.sh'], {
+    cwd: dir,
+    encoding: 'utf8',
+    timeout: 30000,
+    env: { ...process.env, TMPDIR: dir },
+  })
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line).value)
+  assert.deepEqual(
+    extension.map((value) => value.applied ?? value.status.values.stock),
+    [false, true, 7],
+  )
   const sessionCode = await snippets('sdk.ko.md', 'js')
   assert.equal(sessionCode.length, 1)
   await writeFile(join(dir, 'read-session.mjs'), sessionCode[0])
@@ -100,6 +118,49 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
+  // The host installs a pair of resources as one extension. The normal
+  // binary never discovers or loads code from the game document.
+  const marketPath = 'node_modules/@everlight/cli/examples/market.mjs'
+  const counterGame = 'tickets.json'
+  const before = execute(bin, [
+    'compile',
+    'game',
+    '-f',
+    'node_modules/@everlight/cli/examples/ferry.game.yaml',
+    '--pass-through',
+  ])
+  await writeFile(join(dir, counterGame), before)
+  const market = (argv, status = 0) => {
+    const result = spawnSync(process.execPath, [marketPath, ...argv, '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 15000,
+    })
+    assert.ifError(result.error)
+    assert.equal(result.status, status, result.stdout || result.stderr)
+    assert.equal(result.stderr, '')
+    return JSON.parse(result.stdout)
+  }
+  assert.equal(cli(['get', 'counters', '-f', counterGame], 1).error.code, 'resource.unknown')
+  const counters = ['get', 'counters', '-f', counterGame]
+  const stock = market(counters).value
+  assert.deepEqual(stock.items, [{ entity: 'Counter', stock: 5 }])
+  const editStock = ['set', 'stock', 'Counter', '-f', counterGame, '--count', '7']
+  const pinStock = ['--expected-revision', stock.revision]
+  const estimate = market([...editStock, '--dry-run', '--read-only']).value
+  assert.equal(estimate.applied, false)
+  assert.equal(market(editStock, 1).error.code, 'revision.required')
+  assert.equal(market([...editStock, ...pinStock, '--read-only'], 1).error.code, 'permission.denied')
+  assert.equal(await readFile(join(dir, counterGame), 'utf8'), before)
+  const sold = market([...editStock, ...pinStock]).value
+  assert.deepEqual(sold, { ...estimate, applied: true })
+  assert.equal(market([...editStock, ...pinStock], 1).error.code, 'revision.conflict')
+  const opened = market(counters).value
+  assert.deepEqual(opened, { revision: sold.nextRevision, items: [{ entity: 'Counter', stock: 7 }] })
+  assert.equal(cli(['inspect', 'entity', 'Counter', '-f', counterGame]).value.status.values.stock, 7)
+  const next = JSON.parse(before)
+  next.entities[0].components[0].initial = 7
+  assert.deepEqual(JSON.parse(await readFile(join(dir, counterGame), 'utf8')), next)
   const pier = execute(process.execPath, [
     '--input-type=module',
     '-e',
@@ -603,6 +664,9 @@ try {
     if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
     const env: Environment = { ...localEnvironment(), plugins:pluginRegistry() }
     const registry = createRegistry()
+    const remove: () => void = registry.registerAll(...workspaceResources)
+    remove()
+    if (registry.schemas().has('workspace')) throw Error('Extension still installed')
     const catalog = await execute(parseArgv(['get','packages'],registry,'empty').command,env,registry)
     if (!catalog.ok || (catalog.value as {packages: unknown[]}).packages.length) throw Error('Unexpected plugins')
     const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
@@ -643,6 +707,7 @@ try {
     scout: direct.value.status.values,
     studioRequired: false,
     streamedFailure: stopped.observed.events.map((e) => e.kind),
+    extensionStock: [sold.before, sold.after],
     pluginPins: pins.packages,
     intentCandidates: solved.tried,
     geometry: artifact.geometry,

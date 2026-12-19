@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H42 · 확장 리소스 일괄 등록과 설치본의 조건부 수정
+
+- `packages/cli/src/registry.ts`, `tests/{registry-batch.test.ts,consumer.mjs}`, `examples/market.mjs`, README와 SDK 가이드. `registerAll`은 확장의 별칭, 스키마, 동사, 권한 검사를 끝낸 뒤 함께 공개한다. 기존 연결은 그대로이며 해제를 반복해도 재등록한 항목이 남는다. 확장 모듈은 호스트가 주입한다.
+- 초기 2건 실패 후 A의 타입 검사와 전체 243건 통과. `npm --prefix packages/cli run test:consumer`에서 기존 SDK 실행 블록을 확장 예제로 함께 센 오류를 수정했다. 같은 빌드로 `node packages/cli/tests/consumer.mjs`에 설치본, 공개 타입, 명령 가이드 41블록과 매표소 예제가 통과했다. `artifacts/cli/{phase-h42-before.log,phase-h42-focus.log,phase-h42.log,consumer.json}`. 초기 재고 5를 읽고 미리보기·버전 누락·권한 거부에서 원문이 그대로였다. 리비전을 지정해 7로 저장하고 같은 버전 재시도 거부와 기본 CLI 재조회를 확인했다.
+- 세션의 실시간 재고 수정은 이 예제 범위 밖이다. 다음은 `d19c655`의 재생 명세를 생성·검증하고 프레임별로 읽는 작업이다. 1초의 중단과 다음 입력을 구분하고, 두 입력 경로가 표준 입력을 함께 점유할 때 `replay game --stdin --replay -`가 `input.timeout`에 앞서 거부되어야 한다.
+
 ## 2026-12-20 KST · H41 · 재생 비교와 보조 문서의 단일 입력
 
 - `packages/cli/src/{program,input,declarations,domains,network,packages,query,recipes,review,world,world-test}.ts`, `tests/{playback-inputs,plugin-play}.test.ts`와 명령 가이드. `--replay`·`--clock`·`--data`·`--plugins`·`--against`·`--against-plugins`·`--actions`·`--query`·`--predicate` 등 문서 인자에 단일 표준 입력 계약을 적용했다. `verify replay`가 별도 선언과 비교할 때 같은 파일 경로와 표준 입력의 원문을 요청 안에서만 공유한다. 실행기는 각각 연결한다. 편집 대상과 월드가 참조하는 파일은 계속 파일 경로로 한정한다.

@@ -135,36 +135,61 @@ export class Registry {
   private readonly kinds = new Map<string, Resource>()
 
   constructor(...resources: Resource[]) {
-    for (const resource of resources) this.register(resource)
+    if (resources.length) this.registerAll(...resources)
   }
+
   register(resource: Resource) {
-    const names = [resource.kind, ...(resource.aliases ?? [])]
-    if (new Set(names).size !== names.length || names.some((key) => this.kinds.has(name.parse(key))))
-      throw new Error('Resource name collision: ' + names.join(', '))
-    const existing = this.schemas()
-    for (const id of Object.keys(resource.schemas ?? {})) {
-      if (existing.has(name.parse(id))) throw new Error('Schema name collision: ' + id)
-    }
-    const verbs = resource.operations.map((op) => name.parse(op.verb))
-    for (const op of resource.operations) {
-      if (op.defaultResource && this.defaultKind(op.verb))
-        throw new Error('Ambiguous default resource for ' + op.verb)
-    }
-    if (
-      !verbs.length ||
-      new Set(verbs).size !== verbs.length ||
-      resource.operations.some((op) => typeof op.invoke !== 'function' || !op.permissions.length)
+    return this.registerAll(resource)
+  }
+
+  /** Keep a whole extension private until its last operation is ready.
+   * Already linked operations keep their identity for in-flight pipelines. */
+  registerAll(...resources: Resource[]) {
+    if (!resources.length) throw new Error('Expected a nonempty group of resources')
+    const additions = new Map<string, Resource>()
+    const schemas = this.schemas()
+    const defaults = new Set(
+      this.list().flatMap((item) =>
+        item.operations.filter((op) => op.defaultResource).map((op) => op.verb),
+      ),
     )
-      throw new Error('Expected distinct, executable operations with permissions')
-    const entry = Object.freeze({
-      ...resource,
-      aliases: Object.freeze(names.slice(1)),
-      operations: Object.freeze(resource.operations.map(registeredOperation)),
-      schemas: Object.freeze({ ...resource.schemas }),
-    })
-    for (const key of names) this.kinds.set(key, entry)
+    for (const resource of resources) {
+      const { operations, aliases, schemas: declared, ...rest } = resource
+      const names = [rest.kind, ...(aliases ?? [])]
+      for (const key of names) {
+        name.parse(key)
+        if (this.kinds.has(key) || additions.has(key)) throw new Error('Resource name collision: ' + key)
+      }
+      if (new Set(names).size !== names.length)
+        throw new Error('Resource name collision: ' + names.join(', '))
+      const owned = Object.freeze({ ...declared })
+      for (const [key, schema] of Object.entries(owned)) {
+        if (schemas.has(name.parse(key))) throw new Error('Schema name collision: ' + key)
+        schemas.set(key, schema)
+      }
+      const verbs = operations.map((op) => name.parse(op.verb))
+      if (
+        !verbs.length ||
+        new Set(verbs).size !== verbs.length ||
+        operations.some((op) => typeof op.invoke !== 'function' || !op.permissions.length)
+      )
+        throw new Error('Expected distinct, executable operations with permissions')
+      for (const op of operations) {
+        if (!op.defaultResource) continue
+        if (defaults.has(op.verb)) throw new Error('Ambiguous default resource for ' + op.verb)
+        defaults.add(op.verb)
+      }
+      const entry = Object.freeze({
+        ...rest,
+        aliases: Object.freeze(names.slice(1)),
+        operations: Object.freeze(operations.map(registeredOperation)),
+        schemas: owned,
+      })
+      for (const key of names) additions.set(key, entry)
+    }
+    for (const [key, entry] of additions) this.kinds.set(key, entry)
     return () => {
-      for (const key of names) if (this.kinds.get(key) === entry) this.kinds.delete(key)
+      for (const [key, entry] of additions) if (this.kinds.get(key) === entry) this.kinds.delete(key)
     }
   }
   list() {

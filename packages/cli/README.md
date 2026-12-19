@@ -6,6 +6,7 @@ Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하
 - [구역 전환과 재방문](guides/commands.ko.md#구역을-떠났다가-돌아오기)은 `everlight-engine/streaming`의 `compileStreaming`을 사용한다. 경계를 넘는 접촉에는 `87fa940`의 `probe`와 `act`, 처리·미처리 오류 구분에는 `0e47d3c`의 `StreamEvent`가 필요하다.
 - [다른 프로세스에서 구역 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기)는 `replay streaming --pass-through`의 저장본을 `--saves`로 다시 읽는다.
 - [SDK 사용과 리소스 등록](guides/sdk.ko.md)
+- [매표소 조회와 조건부 수정 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기)
 - [사본에서 실행하는 전체 예제](examples/walkthrough.sh)
 
 ## 첫 조회
