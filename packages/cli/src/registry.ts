@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkArguments } from './options.js'
 import { asIssue, EngineFault, issue } from './core.js'
 import {
   identifier,
@@ -98,6 +99,24 @@ export function describeResource(resource: Resource) {
   }
 }
 
+function registeredOperation(op: Operation): Operation {
+  if (op.verb === 'help') throw new Error('Reserved verb: help')
+  if (!op.permissions.includes(op.effect))
+    throw new Error('Operation lacks permission for its declared effect: ' + op.verb)
+  if (
+    op.previewPermissions &&
+    (!op.previewPermissions.includes('preview') || !Object.hasOwn(op.args.shape, 'dryRun'))
+  )
+    throw new Error('Preview permissions require preview and an explicit dryRun option')
+  checkArguments(op)
+  return Object.freeze({
+    ...op,
+    permissions: Object.freeze([...op.permissions]),
+    ...(op.previewPermissions && { previewPermissions: Object.freeze([...op.previewPermissions]) }),
+    ...(op.positional && { positional: Object.freeze([...op.positional]) }),
+  })
+}
+
 export class Registry {
   private readonly kinds = new Map<string, Resource>()
 
@@ -126,7 +145,7 @@ export class Registry {
     const entry = Object.freeze({
       ...resource,
       aliases: Object.freeze(names.slice(1)),
-      operations: Object.freeze([...resource.operations]),
+      operations: Object.freeze(resource.operations.map(registeredOperation)),
       schemas: Object.freeze({ ...resource.schemas }),
     })
     for (const key of names) this.kinds.set(key, entry)

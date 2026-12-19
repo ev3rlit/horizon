@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G8 · 확장의 등록 불변식과 호스트 권한
+
+- `packages/cli/src/{registry,options,argv,input,service,sessions}.ts`, `tests/registry.test.ts`. 중복된 전역·로컬 플래그, 존재하지 않는 위치 인자, 효과에 필요한 권한 또는 미리보기 인자가 없는 연산을 등록 전에 거부한다. 위치와 권한 배열은 복사·고정한다. 구조화된 옵션은 엔진 JSON 로더로 해석한다. 읽기 및 미리보기의 저장 포트로는 커밋할 수 없고 파일시스템 권한 없는 호스트의 파일 읽기도 차단된다. 신뢰된 등록 함수의 호스트 계약이며 임의의 외부 플러그인을 실행하는 샌드박스 기능은 제공하지 않는다.
+- `node --import tsx --test packages/cli/tests/registry.test.ts` 최초 4건 실패 후 전부 통과. 오염된 등록이 남지 않음, 원래 배열 변경, 잘못된 확장 핸들러가 시도한 저장과 권한 없는 읽기의 실제 호출 횟수 0회, 구조화된 인자와 중복 키를 검사했다. A 전용 검사 `artifacts/cli/phase-g8.log` 98건 및 설치본 통과.
+- 다음은 G9의 읽기 전용 수식이다. 새 코어 `0c6be3e`의 `plan.formula`·`plan.predicate`로 입력을 해석하고 값·의존성·오류를 직접 호출과 대조한다. 세션에서 질의해도 시간과 관측 이력이 유지돼야 한다.
+
 ## 2026-12-20 KST · G7 · 미리보기와 저장의 대상 검사 일치
 
 - `packages/cli/src/{protocol,documents,node,world,project,headless,sessions,intents,workspace}.ts`, `tests/preview.test.ts`. SDK에서 저장소를 제공할 때 `Documents.check(file, expected, next)`로 잠금·임시 파일 없이 버전, 새 파일의 존재 여부, 경로와 바이트 크기를 확인한다. 미리보기 결과는 예약이 아니다. 저장 때는 동일한 조건을 잠금 아래에서 다시 검사하며 신규 파일 생성 경합도 `revision.conflict`로 변환한다. 세션은 실제 직렬화한 문자열을 다시 읽어 복원한다.

@@ -310,6 +310,7 @@ const changes: Resource = {
       verb,
       session: 'required',
       effect: verb === 'plan' ? 'preview' : 'edit',
+      previewPermissions: verb === 'plan' ? undefined : control.previewPermissions,
       permissions: verb === 'plan' ? control.previewPermissions : [...control.permissions, 'edit'],
       summary:
         verb === 'plan'

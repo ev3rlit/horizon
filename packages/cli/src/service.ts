@@ -1,4 +1,5 @@
 import {
+  bindEnvironment,
   commandSchema,
   failure,
   identifier,
@@ -8,7 +9,38 @@ import {
   type Environment,
   type Response,
 } from './protocol.js'
-import type { Registry } from './registry.js'
+import type { Operation, Registry } from './registry.js'
+
+/** A handler receives the host's granted capabilities. A read or preview can
+ * use document hashes and checks but can never publish through the command port. */
+function scopedEnvironment(host: Environment, op: Operation, preview: boolean): Environment {
+  const env = bindEnvironment(host)
+  function denied(permission: string): never {
+    reject('permission.denied', ['permissions'], '명령에서 사용할 수 없는 호스트 기능입니다.', {
+      permission,
+    })
+  }
+  if (!host.permissions.includes('filesystem')) {
+    return {
+      ...env,
+      read: async () => denied('filesystem'),
+      readBinary: undefined,
+      listFiles: undefined,
+      subscribeFile: undefined,
+      documents: undefined,
+    }
+  }
+  if (!host.documents || (!preview && ['edit', 'control', 'workspace'].includes(op.effect))) return env
+  const storage = host.documents
+  return {
+    ...env,
+    documents: {
+      revision: storage.revision.bind(storage),
+      check: storage.check.bind(storage),
+      commit: async () => denied('edit'),
+    },
+  }
+}
 
 async function resolve(raw: unknown, env: Environment, registry: Registry) {
   checkCancelled(env.signal)
@@ -54,7 +86,8 @@ export async function execute(raw: unknown, env: Environment, registry: Registry
   )
   try {
     const { command, op } = await resolve(raw, env, registry)
-    const value = await op.invoke({ command, env, registry })
+    const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true)
+    const value = await op.invoke({ command, env: scoped, registry })
     return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
   } catch (error) {
     return failure(error, id.success ? id.data : null)

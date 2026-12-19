@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { structuredArgument } from './input.js'
 import { commandSchema, reject, type Command } from './protocol.js'
 import { jsonSchema, type Operation, type Registry } from './registry.js'
 
@@ -134,7 +135,9 @@ export function parseArgv(
         if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(Number(raw)))
           reject('option.number', ['arguments', key], '유한한 십진수를 입력하세요.', { flag })
         value = Number(raw)
-      } else value = raw
+      } else if (type === 'object' || type === 'array' || type === 'json')
+        value = structuredArgument(raw, key)
+      else value = raw
     }
     assign(key, value)
   }

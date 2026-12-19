@@ -45,6 +45,15 @@ export function decode(content: string, file: string, format?: Source['inputForm
   }
 }
 
+export function structuredArgument(raw: string, key: string) {
+  try {
+    return decode(raw, '-', 'json')
+  } catch (error) {
+    if (!(error instanceof EngineFault)) throw error
+    throw new EngineFault({ ...error.data, path: ['arguments', key] })
+  }
+}
+
 export async function readText(env: Environment, file: string) {
   checkCancelled(env.signal)
   try {
