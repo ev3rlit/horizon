@@ -1,0 +1,8 @@
+- { kind: component, id: stride, initial: 3 }
+- kind: when
+  id: move
+  trigger: { kind: frequency, count: 2, window: 1 }
+  effects:
+    - kind: increment
+      target: { kind: ref, component: distance }
+      value: { kind: ref, component: stride }

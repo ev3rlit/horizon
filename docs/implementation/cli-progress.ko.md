@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H60 · 빈 엔티티의 부품 조립과 이름 있는 멤버 교체
+
+- `packages/cli/src/{core,entities,entity-authoring,recipes}.ts`, `examples/{walker.parts,runner.replacements}.yaml`, `tests/{entity-authoring.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `7332141`의 `entityResult`와 `override`를 사용해 `validate entity`, `compose entity`의 배열 입력과 `override entity`를 추가했다. 템플릿 자체를 먼저 검증한다. 게임 연결 전에 외부 참조를 유지하고, 실패한 멤버의 실제 파일과 목록 위치를 반환한다. 세 스키마를 등록했다.
+- 구현 전 4건 실패, 선택형 규칙 ID에 대한 테스트 타입을 수정한 다음 `node --import tsx --test packages/cli/tests/entity-authoring.test.ts` 4건과 전용 타입 검사를 통과했다. `npm --prefix packages/cli run test:browser`에서 설치본 가이드 61개·Chrome 응답 46개 통과. 보행자와 달리기 선수는 2초 뒤 각각 4칸, 12칸 이동한다.
+- `artifacts/cli/phase-h60{,-before,-focus}.log`, `phase-h60-browser.json`. 첫 전체 검사 316/317. 새 코어 타임라인이 오류를 소비하고 재개하면서 기존 `simulate world`의 실패 검사가 깨졌다. 다음은 실행과 검사용 동작을 구분하고 양쪽에서 원문 위치를 검증한 뒤 전체를 다시 검사한다.
+
 ## 2026-12-20 KST · H59 · 게임·스냅샷·세션의 타이머와 재개 지점
 
 - `packages/cli/src/{timers,index,program,checkpoints}.ts`, `examples/survey.game.yaml`, `tests/{timers.test.ts,request-locations.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `get timers`·`inspect timer`가 공개 규칙 그래프와 `trySnapshot`의 마이크로초 위치를 사용한다. 엔티티·페이지 선택, 같은 시각의 선언 순서, 이미 소비한 1회 규칙, 중단한 지점과 도중에 참여한 시스템의 `origin`을 확인한다. 시간이나 주기를 재계산하지 않는다.

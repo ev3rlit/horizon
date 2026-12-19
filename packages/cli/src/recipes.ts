@@ -4,7 +4,6 @@ import {
   compileDomain,
   compileGame,
   compileScenario,
-  composeEntity,
   composeWorld,
   defineWorld,
   domainSchema,
@@ -22,12 +21,11 @@ import {
   type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { located, readDocument, readSource, readOperand, source, type SourceDocument } from './input.js'
+import { located, readSource, readOperand, source, type SourceDocument } from './input.js'
 import { recipeLocations, within, type RecipeFiles } from './recipe-locations.js'
-import { remapSource } from './locations.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { author, scenarioSources } from './program.js'
-import { inputFile, name, reject, text, type Environment } from './protocol.js'
+import { inputFile, name, reject, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
 const entity = gameSchema.shape.entities.element
@@ -183,72 +181,6 @@ export function assemble(base: World, parts: Part[], title = base.name, files: R
 }
 
 const withPart = inputFile('Second declaration file, or - for stdin')
-export const entityRecipes = [
-  operation({
-    ...readFile,
-    verb: 'create',
-    id: 'required',
-    summary: 'Declare an empty entity or expand a registered feature from its options',
-    args: z.strictObject({ ...source, with: text.optional(), plugins: pluginFile, passThrough }),
-    result: entity,
-    async run({ env, command }, args) {
-      const id = command.resource.id!
-      const supplied = args.file || args.stdin || args.inputFormat
-      if (!args.with) {
-        if (supplied || args.plugins)
-          reject('input.conflict', ['arguments', 'with'], '옵션을 사용할 기능 이름을 지정하세요.')
-        return composeEntity(id)
-      }
-      const features = await selectedFeatures(env, args.plugins)
-      const input = supplied ? await readSource(env, args) : undefined
-      const options = input ? input.interpret(z.record(z.string(), z.json()).parse) : {}
-      if (Object.hasOwn(options, 'id') && options.id !== id)
-        reject('entity.identity', ['id'], '옵션과 엔티티 ID가 서로 다릅니다.')
-      const expand = () =>
-        features.expand({
-          version: 1,
-          compose: [{ use: args.with, options: { ...options, id } }],
-        })
-      // Only the options come from this input. Engine paths name the full call,
-      // while errors raised by the feature itself are relative to the options.
-      const items = input
-        ? located(
-            remapSource(input.diagnose, input.diagnose, (path) =>
-              path[0] === 'compose' ? path.slice(3) : path,
-            ),
-            expand,
-          )
-        : expand()
-      if (
-        items.length !== 1 ||
-        !('kind' in items[0]) ||
-        items[0].kind !== 'entity' ||
-        items[0].id !== id
-      )
-        reject(
-          'entity.expansion',
-          ['arguments', 'with'],
-          '이 기능은 요청한 엔티티 하나를 생성하지 않습니다.',
-        )
-      return items[0]
-    },
-  }),
-  operation({
-    ...readFile,
-    verb: 'compose',
-    id: 'required',
-    summary: 'Combine two entity templates as a reusable declaration',
-    args: z.strictObject({ ...source, with: withPart, passThrough }),
-    result: entity,
-    async run({ command, env }, args) {
-      return composeEntity(
-        command.resource.id!,
-        entity.parse(await readDocument(env, args)),
-        entity.parse(await readDocument(env, { file: args.with })),
-      )
-    },
-  }),
-]
 export const composeGameOperation = operation({
   ...readFile,
   verb: 'compose',

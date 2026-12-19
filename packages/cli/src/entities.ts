@@ -4,7 +4,7 @@ import { assertSessionSource, readSession, inspectSession, reference } from './c
 import { lastObservations, sessionRef } from './journal.js'
 import { reject } from './protocol.js'
 import { watchEntities } from './watch.js'
-import { entityRecipes } from './recipes.js'
+import { entityRecipes, entitySchemas } from './entity-authoring.js'
 import { operation, type Resource } from './registry.js'
 import { entityQuery, queryOptions, page } from './query.js'
 
@@ -12,6 +12,7 @@ export const entity: Resource = {
   kind: 'entity',
   aliases: ['entities', 'ent'],
   identifier: entityId,
+  schemas: entitySchemas,
   async identifiers({ env, file, session, data, plugins }) {
     const game = session
       ? (await readSession(env, session)).value.checkpoint.game

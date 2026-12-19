@@ -402,7 +402,34 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([malformedRequest, malformedText])
   const lens = builtins + 'survey.game.yaml'
   files.push([lens, await get(join(dir, lens))])
+  const walkParts = builtins + 'walker.parts.yaml'
+  const runParts = builtins + 'runner.replacements.yaml'
+  for (const file of [walkParts, runParts]) files.push([file, await get(join(dir, file))])
+  const idle = 'idle.entity.json'
+  const walker = 'walker.entity.json'
+  const idleBody = JSON.stringify(cli(['create', 'entity', 'Walker']).value)
+  await writeFile(join(dir, idle), idleBody)
+  files.push([idle, idleBody])
+  const walkBody = JSON.stringify(
+    cli(['compose', 'entity', 'Walker', '-f', idle, '--with', walkParts]).value,
+  )
+  await writeFile(join(dir, walker), walkBody)
+  files.push([walker, walkBody])
   const freight = [
+    {
+      ...request,
+      requestId: 'compose-walker',
+      verb: 'compose',
+      resource: { kind: 'entity', id: 'Walker' },
+      arguments: { file: idle, with: walkParts },
+    },
+    {
+      ...request,
+      requestId: 'override-runner',
+      verb: 'override',
+      resource: { kind: 'entity', id: 'Runner' },
+      arguments: { file: walker, with: runParts },
+    },
     {
       ...request,
       requestId: 'survey-timers',
@@ -679,6 +706,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.deepEqual(byId.get('compose-walker').value, JSON.parse(walkBody))
+    assert.equal(byId.get('override-runner').value.rules[0].trigger.count, 2)
     const [requestRange] = byId.get('command-location').locations
     assert.deepEqual(requestRange.source, ['arguments', 'at'])
     assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')

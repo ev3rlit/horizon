@@ -94,6 +94,28 @@ everlight compile project -f garden.project.json --pass-through |
 
 `compose game`은 합성할 두 조각에 한 선택을 적용한다. 서로 다른 선택이 필요하면 각 게임을 먼저 컴파일한 후 합친다. `create project`와 `compose project`는 선택 파일로 해석한 조각을 프로젝트에 넣는다. 저장 후에는 원본 패키지 구현을 불러오지 않는다. `compose network`에서도 게임을 해석할 때 선택을 사용할 수 있다. 전송할 필드는 `--with`로 따로 지정한다.
 
+### 빈 엔티티로 시작해 움직임 만들기
+
+보행자는 초마다 두 칸씩 이동한다. 달리기 선수는 보행자와 같은 거리 필드를 쓰고, 보폭과 이동 규칙만 바꿔 초마다 세 칸씩 두 번 움직인다. 두 선언을 합친 게임을 2초간 실행해 각각 네 칸과 열두 칸을 걸었는지 검사한다.
+
+```sh
+everlight create entity Walker --pass-through |
+  everlight compose entity Walker --stdin --with examples/walker.parts.yaml --pass-through |
+  everlight validate entity --stdin --pass-through > walker.json
+everlight override entity Runner -f walker.json --with examples/runner.replacements.yaml \
+  --pass-through > runner.json
+everlight compose game -f walker.json --with runner.json --pass-through |
+  everlight simulate game --stdin --at 2s --json > race.json
+node -e "const a=require('node:assert/strict'), values=require('./race.json').value.state.values
+  a.deepEqual([values['Walker.distance'],values['Runner.distance']],[4,12])"
+```
+
+`compose entity`와 `override entity`의 ID는 결과 이름이다. 두 명령 모두 원본을 그대로 두고 새 선언을 반환한다. `--with`에는 한 부품이나 배열, 표준 입력은 `-`를 지정한다. 빈 배열은 원래 멤버를 그대로 둔다.
+
+- `compose`는 템플릿·컴포넌트·관계·규칙을 추가한다. 같은 그룹에 중복된 이름을 넣으면 `composition.duplicate`가 발생한다.
+- `override`는 기존 컴포넌트·관계·이름 있는 규칙을 제자리에서 교체한다. 대상이 없으면 `composition.missing`이다. 이름 없는 규칙은 교체할 수 없다.
+- 전체 템플릿과 두 명령의 부품 형식은 각각 `get schema entity`, `get schema entity-part`, `get schema entity-replacement`로 확인한다. `validate entity`는 템플릿 안의 형식과 이름 충돌을 확인한다. 다른 엔티티와의 연결이나 실행 가능 여부는 게임을 조립한 뒤 검사한다.
+
 ## 선언 종류를 모를 때
 
 ```sh
