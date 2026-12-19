@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { hash, trackShots } from './motion/tracks.mjs'
 
 const root = process.env.INPUT ?? 'artifacts'
@@ -13,7 +13,7 @@ const read = (path) => readFile(path, 'utf8')
 const { version } = JSON.parse(await read('package.json'))
 const source = join(root, 'terrain-reel')
 const reel = JSON.parse(await read(join(source, 'results.json')))
-const movie = await readFile(join(root, 'astra-engine-' + version + '-terrain-check.mp4'))
+const movie = await readFile(join(root, 'everlight-engine-' + version + '-terrain-check.mp4'))
 assert.equal(reel.sha256, hash(movie))
 assert.equal(reel.version, version)
 const tracks = await trackShots()
@@ -86,7 +86,7 @@ const html = (await readPart('index.html'))
   .replace('/*DATA*/', () => JSON.stringify({ ...tracks, version, worlds }).replaceAll('<', '\\u003c'))
   .replace('/*MOVIE*/', () => movie.toString('base64'))
 await mkdir(out, { recursive: true })
-await writeFile(join(out, 'astra-motion.ko.html'), html)
+await writeFile(join(out, 'everlight-motion.ko.html'), html)
 await writeFile(
   join(out, 'results.json'),
   JSON.stringify(

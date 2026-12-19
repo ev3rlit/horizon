@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseWorld, serializeWorld } from 'astra-engine/core'
+import { parseWorld, serializeWorld } from 'everlight-engine/core'
 import { sha, number } from '../sequence/store.mjs'
 
 const read = (path) => readFile(path, 'utf8')
@@ -17,7 +17,7 @@ export async function highlands({ version, put, files, movie }) {
   const edges = await report(surround)
   const route = await report(study, movie ? 'results.json' : 'pairs.json')
   const section = await report(sections)
-  const article = movie ? 'astra-crossing.ko.html' : 'astra-crossing-pairs.ko.html'
+  const article = movie ? 'everlight-crossing.ko.html' : 'everlight-crossing-pairs.ko.html'
   assert.equal(Boolean(route.movie), movie)
   assert.equal(version, route.version)
   assert.equal(version, section.version)
@@ -30,7 +30,7 @@ export async function highlands({ version, put, files, movie }) {
     await put(to, bytes)
     return bytes
   }
-  await verified('pages/astra-sections.ko.html', join(sections, 'astra-sections.ko.html'), section.html)
+  await verified('pages/everlight-sections.ko.html', join(sections, 'everlight-sections.ko.html'), section.html)
   await verified('pages/' + article, join(study, article), route.html)
   for (const [i, id] of ['crossing', 'crossing-detail'].entries()) {
     const file = id + '.json'
@@ -77,7 +77,7 @@ export async function highlands({ version, put, files, movie }) {
       ),
     guide,
     notes: [
-      'pages/astra-sections.ko.html        24개 시선에서 측정한 지형 단면과 실제 거리',
+      'pages/everlight-sections.ko.html        24개 시선에서 측정한 지형 단면과 실제 거리',
       'pages/' + article + '    21.12 km의 비행 경로와 같은 구도의 지형 비교 61쌍',
       'surround-로 시작하는 월드 세 개는 원경을 켠 예입니다. outer 북마크를 선택하세요.',
       'crossing-detail.json의 카메라는 120초 동안 설산을 넘습니다. 두 월드가 같은 경로를 사용합니다.',

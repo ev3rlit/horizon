@@ -2,10 +2,10 @@
 
 ![왼쪽에 이끼 용암대 사진, 오른쪽에 Krossá의 비구름 아래 산책길이 있는 구도 검색 화면](stills/finder-1440.jpg)
 
-[현장 사진](references/README.md)에서 눈길을 끈 구도를 실제로 걸어 다닐 수 있는 지형에서 찾는다. 오프라인 자료의 `astra-finder.ko.html`을 데스크톱 브라우저에서 연다. `Astra-Finder` 묶음을 내려받았으면 압축을 풀고 `index.html`을 연다.
+[현장 사진](references/README.md)에서 눈길을 끈 구도를 실제로 걸어 다닐 수 있는 지형에서 찾는다. 오프라인 자료의 `everlight-finder.ko.html`을 데스크톱 브라우저에서 연다. `Everlight-Finder` 묶음을 내려받았으면 압축을 풀고 `index.html`을 연다.
 
 1. **검은 모래 해안**의 다섯 번째 사진을 고른다. SHORE-05의 왼쪽을 보면 검은 절벽이 오른쪽 수평선을 향해 낮아진다. 시점 종류를 **전망**으로 좁혀 본다.
-2. 오른쪽 화면을 눌러 겹쳐 본다. 경계선을 마우스나 방향키로 움직인다. 산의 높이는 가깝지만 Astra에서는 수로가 전경 왼쪽으로 들어온다.
+2. 오른쪽 화면을 눌러 겹쳐 본다. 경계선을 마우스나 방향키로 움직인다. 산의 높이는 가깝지만 Everlight에서는 수로가 전경 왼쪽으로 들어온다.
 3. 사진 아래에서 볼 범위를 위아래로 옮긴다. 색 비중을 0%로 낮추면 밝고 어두운 곳의 배치로만 찾는다. 후보 옆 화살표를 누르면 다른 위치도 볼 수 있다.
 4. **월드 JSON 저장**을 누른다. **실행 방법**에 현재 파일 이름에 맞춘 명령이 나온다. 실행 중인 Studio에서 열 때는 **카메라** 목록의 맨 위 북마크를 선택한다. **참고 사진**에서 연결된 사진을 확인한 다음 [스포이트](pigments.ko.md)로 색을 입혀 본다.
 
@@ -55,7 +55,7 @@ npm run player -- --open=./docs/references/worlds/finder/glacier-04.json --bookm
 
 ## 재현과 검사
 
-전망만 쓰는 가장 작은 구성이다. 새 환경에서는 [실행 환경](../README.md#실행)을 먼저 준비한다. 로컬 FFmpeg와 Chromium이 필요하다. 실제 GPU가 없는 Linux에서는 [소프트웨어 검사](../README.md#gpu-없는-linux-개발-환경)의 환경 변수를 사용한다.
+전망만 쓰는 가장 작은 구성이다. 새 환경에서는 [실행 환경](../README.md#실행)을 먼저 준비한다. 로컬 FFmpeg와 Chromium이 필요하다. 실제 GPU가 없는 Linux에서는 [소프트웨어 검사](../GUIDE.md#gpu-없는-linux-개발-환경)의 환경 변수를 사용한다.
 
 ```sh
 npm run package:desktop
@@ -82,7 +82,7 @@ node tests/finder.mjs
 node tests/finder-desktop.mjs
 ```
 
-`artifacts/finder/astra-finder.ko.html`을 연다. [표본 검사](../tests/finder-samples.mjs)는 외부 사진 번호가 없는 경우까지 포함해 `110 × (156 + 1) = 17,270`개 월드 조합을 읽었다. 추가 북마크 하나를 제거하자 각 월드가 입력과 일치했다.
+`artifacts/finder/everlight-finder.ko.html`을 연다. [표본 검사](../tests/finder-samples.mjs)는 외부 사진 번호가 없는 경우까지 포함해 `110 × (156 + 1) = 17,270`개 월드 조합을 읽었다. 추가 북마크 하나를 제거하자 각 월드가 입력과 일치했다.
 
 [알고 있는 원본을 다시 찾는 실험](measurements/v0.2.0/finder/samples.json)에서는 원본 PNG로 만든 자료와 960×400 JPEG의 수치를 비교했다. 각 변형은 JPEG에서 독립적으로 만들었다. 이 표는 첫 다섯 곳을 분산하기 전 **거리순**이다.
 

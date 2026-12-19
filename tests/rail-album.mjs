@@ -2,10 +2,10 @@ import { chromium } from 'playwright'
 import { join, resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sha, number } from '../scripts/sequence/store.mjs'
 
-const base = resolve(process.env.OUT ?? 'artifacts/Astra-Ground')
+const base = resolve(process.env.OUT ?? 'artifacts/Everlight-Ground')
 const read = (p) => readFile(join(base, p))
 const json = async (p) => JSON.parse((await read(p)).toString('utf8'))
 const manifest = (await read('SHA256SUMS.txt')).toString('utf8').trim().split('\n')

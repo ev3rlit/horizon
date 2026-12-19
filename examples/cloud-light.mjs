@@ -10,7 +10,7 @@ import {
   rad,
   smooth,
   surfaceAt,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { compileExample } from './compile.mjs'
 
 export function lightMeter(tile) {

@@ -10,7 +10,7 @@ import {
   parseWorld,
   surfaceAt,
   terrainMesh,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { camera, terrainRay } from './geometry.mjs'
 
 // The reference pixels belong to the first image of each four-second

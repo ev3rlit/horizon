@@ -43,7 +43,7 @@ const html = (await text('scripts/locations/index.html'))
   .replace('/*CSS*/', () => css)
   .replace('/*APP*/', () => app)
   .replace('/*DATA*/', () => JSON.stringify(doc).replaceAll('<', '\\u003c'))
-await writeFile(join(out, 'astra-locations.ko.html'), html)
+await writeFile(join(out, 'everlight-locations.ko.html'), html)
 console.log(
   'Saved',
   entries.length,

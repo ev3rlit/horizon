@@ -12,7 +12,7 @@ import {
   serializeWorld,
   surfaceAt,
   terrainMesh,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { fit, safePath, highland, evaluateFit, samples } from '../scripts/fit/sites.mjs'
 import { crossSection } from '../scripts/sections/terrain.mjs'
 import { sha } from '../scripts/sequence/store.mjs'

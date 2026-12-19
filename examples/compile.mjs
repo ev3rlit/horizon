@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { compile, decodeElevation } from 'astra-engine/core'
+import { compile, decodeElevation } from 'everlight-engine/core'
 
 export async function compileExample(world) {
   const id = world.terrain.elevation?.id

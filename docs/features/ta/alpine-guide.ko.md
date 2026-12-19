@@ -263,7 +263,7 @@ GL=1 WIDTH=1152 HEIGHT=480 npm run test:alpine-views
 
 ```sh
 npm run package:desktop
-export ASTRA_EXECUTABLE="$PWD/artifacts/astra-engine-0.2.0-darwin-arm64/Astra Engine.app/Contents/MacOS/Astra Engine"
+export EVERLIGHT_EXECUTABLE="$PWD/artifacts/everlight-engine-0.2.0-darwin-arm64/Everlight Engine.app/Contents/MacOS/Everlight Engine"
 npm run test:alpine-studio
 npm run test:alpine-player
 npm run test:alpine-sound
@@ -282,7 +282,7 @@ npm run test:alpine-screen
 
 Mac용 명령이다. 다른 플랫폼에서는 실행 경로를 바꾸고 `.command` 바로가기 전용 검사는 생략한다. 녹화와 영상 도구에는 FFmpeg와 ffprobe가 필요하다. 프레임별 촬영은 압축 전 PNG를 모두 남겨 두므로 수십 GB의 여유 공간을 준비한다. [세 바로가기의 검사](../../measurements/ta/alpine/launchers.json)와 [Player의 표현 전환](../../measurements/ta/alpine/player.json)에서는 배포 ZIP에서 꺼낸 앱의 동일한 ASAR를 확인했다.
 
-`artifacts/Astra-Alpine/index.html`에서 영상과 사진을 오프라인으로 본다. 함께 있는 폴더도 유지한다. 두 번째 영상의 아홉 버튼은 이 경로에서 계산한 여덟 경계와 상승 끝이다. 누르면 해당 높이를 처음 넘거나 같은 프레임에 멈춘다. 버튼에는 경계값, 좌측 상단에는 실제 지상고를 표시한다. `−1 프레임`과 `+1 프레임`으로 앞뒤를 확인한다. 사진을 열고 다시 누르면 원본 크기다. 좌우 방향키로 사진을 넘긴다. [오프라인 상영실 검사](../../measurements/ta/alpine/screen.json)는 화면 폭 320~1440px, 영상 다섯 편의 재생 시작, 이동·원본 저장 경로, 사진 열두 장과 45개 파일의 무결성을 검사했다.
+`artifacts/Everlight-Alpine/index.html`에서 영상과 사진을 오프라인으로 본다. 함께 있는 폴더도 유지한다. 두 번째 영상의 아홉 버튼은 이 경로에서 계산한 여덟 경계와 상승 끝이다. 누르면 해당 높이를 처음 넘거나 같은 프레임에 멈춘다. 버튼에는 경계값, 좌측 상단에는 실제 지상고를 표시한다. `−1 프레임`과 `+1 프레임`으로 앞뒤를 확인한다. 사진을 열고 다시 누르면 원본 크기다. 좌우 방향키로 사진을 넘긴다. [오프라인 상영실 검사](../../measurements/ta/alpine/screen.json)는 화면 폭 320~1440px, 영상 다섯 편의 재생 시작, 이동·원본 저장 경로, 사진 열두 장과 45개 파일의 무결성을 검사했다.
 
 ### 영상이 보여 주는 것
 

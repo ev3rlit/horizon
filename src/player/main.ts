@@ -276,7 +276,7 @@ function refresh() {
   const p = player
   if (!p) return
   const w = p.engine.world
-  document.title = 'Astra Player' + (w ? ' · ' + w.name : '')
+  document.title = 'Everlight Player' + (w ? ' · ' + w.name : '')
   hud.hidden = !p.perf
   if (p.perf)
     hud.textContent = [

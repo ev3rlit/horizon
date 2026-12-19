@@ -3,7 +3,7 @@ import { resolve, join } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { parseWorld, FlyCamera } from 'astra-engine/core'
+import { parseWorld, FlyCamera } from 'everlight-engine/core'
 import { compare } from './pixels.mjs'
 
 const out = resolve(process.env.OUT ?? 'artifacts/panorama')
@@ -63,7 +63,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.screenshot({ path: join(out, name + '.png'), fullPage: true })
   }
-  const html = await readFile(join(out, 'astra-panorama.ko.html'), 'utf8')
+  const html = await readFile(join(out, 'everlight-panorama.ko.html'), 'utf8')
   await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 })
   assert.deepEqual(errors, [])
   await ready()
@@ -79,7 +79,7 @@ try {
     const png = await canvas()
     const delta = compare(await readFile(join(out, number + '-view.png')), png)
     await snapshot('panorama-' + number)
-    const jpeg = await download('jpeg', 'Astra-360-' + number + '.jpg')
+    const jpeg = await download('jpeg', 'Everlight-360-' + number + '.jpg')
     assert.equal(digest(jpeg), results[i].panorama)
     assert.ok(jpeg.includes('GPano:ProjectionType="equirectangular"'))
     const start = new FlyCamera(mark)
@@ -103,7 +103,7 @@ try {
     assert.notEqual(digest(rotated), digest(png))
     await writeFile(join(saved, number + '-rotated.png'), rotated)
     if (world.bookmarks.length < 64) {
-      const file = 'Astra-panorama-' + number + '.json'
+      const file = 'Everlight-panorama-' + number + '.json'
       const bytes = await download('save', file)
       const doc = parseWorld(bytes.toString('utf8'))
       const added = doc.bookmarks.pop()

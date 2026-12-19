@@ -16,7 +16,7 @@ let studio: Studio | undefined
 let failure = ''
 function refresh() {
   main.className = studio?.focus ? 'focus' : studio?.inspector && studio.engine.world ? 'inspect' : ''
-  if (studio?.engine.world) document.title = 'Astra Studio · ' + studio.engine.world.name
+  if (studio?.engine.world) document.title = 'Everlight Studio · ' + studio.engine.world.name
   root.render(<App s={studio} failure={failure} />)
 }
 refresh()

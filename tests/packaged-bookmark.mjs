@@ -19,7 +19,7 @@ export async function packagedBookmark({ world, path, sequence, stop, original, 
     page.setDefaultTimeout(90000)
     await size(width, height + 100)
     await page.waitForFunction(
-      (name) => document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+      (name) => document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
       world.name,
     )
     assert.equal(await page.locator('#error').innerText(), '')

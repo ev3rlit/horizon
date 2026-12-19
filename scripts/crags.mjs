@@ -14,7 +14,7 @@ async function source(id, extension) {
   if (cache) raw = await readFile(cache + '/' + id + '.' + extension)
   else {
     const request = await fetch(url, {
-      headers: { 'User-Agent': 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
+      headers: { 'User-Agent': 'EverlightTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
     })
     assert.ok(request.ok, url)
     raw = Buffer.from(await request.arrayBuffer())

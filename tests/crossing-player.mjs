@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
 import { number, sha, json } from '../scripts/sequence/store.mjs'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { packagedBookmark } from './packaged-bookmark.mjs'
 const input = process.env.INPUT ?? 'artifacts/flight'
 const arrival = process.env.ARRIVAL ?? 'artifacts/arrival'
@@ -23,7 +23,7 @@ assert.equal(sequence.settings.end, final.settings.start)
 assert.equal(final.count, 1)
 const { width, height, end } = sequence.settings
 const report = { world: sha(file), width, height, checks: [] }
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 await mkdir(dir, { recursive: true })
 for (const stop of world.bookmarks) {
   const { frame } = stop

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { cameraAt, fps, parseWorld, rad, serializeWorld, surveyCamera } from 'astra-engine/core'
+import { cameraAt, fps, parseWorld, rad, serializeWorld, surveyCamera } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { scoutWorld } from './viewpoints.mjs'
 import { crossSection } from './sections/terrain.mjs'

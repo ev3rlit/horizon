@@ -8,7 +8,7 @@ import { PNG } from 'pngjs'
 import { checkTools, encode } from '../scripts/sequence/encode.mjs'
 import { exclusive, inspect, number, openJob, sha } from '../scripts/sequence/store.mjs'
 
-const root = await mkdtemp(join(tmpdir(), 'astra-sequence-'))
+const root = await mkdtemp(join(tmpdir(), 'everlight-sequence-'))
 const dir = join(root, '구름 사이')
 const world = await readFile('worlds/00-rime.json', 'utf8')
 const host = { device: { name: 'fixture' }, chromium: 'test' }

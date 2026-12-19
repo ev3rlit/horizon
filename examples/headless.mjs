@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { compileExample } from './compile.mjs'
-import { Runtime } from 'astra-engine/core'
+import { Runtime } from 'everlight-engine/core'
 
 // A renderer can consume world data without a GPU, DOM or Electron.
 const recorder = {

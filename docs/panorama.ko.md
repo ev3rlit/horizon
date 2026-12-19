@@ -14,7 +14,7 @@ npm run test:panorama
 ```
 
 - 별도 경로가 없으면 Krossá의 강둑과 높은 안개, Stokksnes의 석호, Landmannalaugar의 유문암 능선과 잔설까지 다섯 곳에서 찍는다. `--size`는 정육면체 한 면의 픽셀 수로 기본 1,536이다. 256~2,048에서 16의 배수를 선택한다. 2,048일 때 구면 JPG는 8,192×4,096이다. 처음에는 `--size=512`로 구도를 살펴봐도 좋다.
-- 결과물은 `artifacts/panorama/astra-panorama.ko.html`과 순서대로 번호를 붙인 JPG다. 폴더에 각 촬영의 원본 PNG와 측정 JSON도 남는다. 같은 설정의 경로로 다시 촬영하면 해당 산출물을 갱신한다. 다른 폴더를 쓰려면 `OUT` 환경 변수로 지정한다.
+- 결과물은 `artifacts/panorama/everlight-panorama.ko.html`과 순서대로 번호를 붙인 JPG다. 폴더에 각 촬영의 원본 PNG와 측정 JSON도 남는다. 같은 설정의 경로로 다시 촬영하면 해당 산출물을 갱신한다. 다른 폴더를 쓰려면 `OUT` 환경 변수로 지정한다.
 - 월드 경로를 주면 그 문서의 첫 북마크를 사용한다. `--bookmark`로 한 곳 이상을 지정할 수 있다. 여러 문서에 공통으로 적용하며 합계 12개까지 받는다. 입력 파일은 바꾸지 않는다.
 
 ```sh
@@ -41,8 +41,8 @@ npm run panorama -- highlands.json --bookmark=vista-1
 
 ```sh
 npm run build
-npm run player -- --open=./Astra-panorama-01.json --bookmark=pano-1 --gate
-npm start -- --open=./Astra-panorama-01.json --bookmark=pano-1 --gate
+npm run player -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
+npm start -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 ```
 
 시점 저장은 **카메라의 눈 위치·주시점·수직 화각·24 Hz 프레임·참고 사진 ID**를 기록한다. [저장 코드](../scripts/panorama/bookmark.mjs)는 엔진의 `FlyCamera`로 주시점을 구한다. 원래 시선 길이를 유지하되 주시점이 ±50 km 문서 범위를 벗어날 때만 길이를 줄인다. [카메라를 움직여 다시 렌더링](../src/engine/time.ts)하면 진짜 시차와 새 반사를 얻는다. JPG를 월드에 넣거나 배경으로 렌더링하지 않는다.

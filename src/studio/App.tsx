@@ -72,7 +72,7 @@ function Logo() {
         <path d="m18 20 3.1 8.1L18 35l-3.1-6.9z" fill="var(--accent)" />
       </svg>
       <span>
-        ASTRA <b>ENGINE</b>
+        EVERLIGHT <b>ENGINE</b>
       </span>
     </div>
   )

@@ -89,7 +89,7 @@ const inSource = ([x, y]) => [x * windowRect.scale + windowRect.x, y * windowRec
 const visible = () => pins.map(inGate).filter(onScreen)
 const reserved = () => testPins.map(inGate).filter(onScreen)
 const byRegion = () => stations.filter((item) => !$('site').value || item.site === $('site').value)
-const matchName = () => 'astra-ridge-' + (current?.serial ?? 'local') + '.json'
+const matchName = () => 'everlight-ridge-' + (current?.serial ?? 'local') + '.json'
 const world = () => makeRidgeWorld(regions.get(active.item.site).world, active, current?.serial)
 
 function compareMode(on) {
@@ -98,7 +98,7 @@ function compareMode(on) {
   $('canvas').style.pointerEvents = on ? 'none' : ''
   $('compare').setAttribute('aria-pressed', on)
   info('compare', on ? '비교 닫기' : '엔진 화면과 비교')
-  info('rightLabel', on ? 'ASTRA · PLAYER' : '')
+  info('rightLabel', on ? 'EVERLIGHT · PLAYER' : '')
   $('wipe').oninput()
 }
 $('wipe').oninput = () => {

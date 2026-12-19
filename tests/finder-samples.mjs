@@ -4,12 +4,12 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sha, json } from '../scripts/sequence/store.mjs'
 import { signature, descriptor, rank, distinct, addView, windowRect } from '../scripts/finder/image.mjs'
 
 const root = process.env.OUT ?? 'artifacts/finder'
-const html = await readFile(join(root, 'astra-finder.ko.html'), 'utf8')
+const html = await readFile(join(root, 'everlight-finder.ko.html'), 'utf8')
 const record = JSON.parse(await readFile(join(root, 'results.json'), 'utf8'))
 assert.equal(sha(html), record.html)
 const { photos, views, worlds } = JSON.parse(html.split('id="catalog">')[1].split('</script>')[0])

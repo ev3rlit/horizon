@@ -64,5 +64,5 @@ const html = (await text('scripts/study/index.html'))
 async function source(name) {
   return text('scripts/study/' + name)
 }
-await writeFile(out + '/astra-terrain-study.ko.html', html)
+await writeFile(out + '/everlight-terrain-study.ko.html', html)
 console.log('Built', entries.length, 'studies in', Buffer.byteLength(html), 'bytes')

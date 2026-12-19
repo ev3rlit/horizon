@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { desktop, shortcut } from './desktop.mjs'
 import { compare, measureRGB } from './pixels.mjs'
-import { parseWorld, terrainProbe } from 'astra-engine/core'
+import { parseWorld, terrainProbe } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { worlds } from './landscape-host.mjs'
 

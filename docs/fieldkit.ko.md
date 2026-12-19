@@ -52,16 +52,16 @@
 
 ## 엔진에서 열기
 
-실습 폴더는 엔진 실행 파일과 별도로 제공된다. 저장소에서 빌드했다면 저장소 루트 아래에 `Astra-Terrain` 폴더를 두고 다음처럼 연다.
+실습 폴더는 엔진 실행 파일과 별도로 제공된다. 저장소에서 빌드했다면 저장소 루트 아래에 `Everlight-Terrain` 폴더를 두고 다음처럼 연다.
 
 ```sh
-npm run player -- --open=./Astra-Terrain/worlds/03-krossa.json --frame=0 --gate
-npm start -- --open=./Astra-Terrain/worlds/rainline.json --bookmark=field --gate
-npm run player -- --open=./Astra-Terrain/worlds/cottongrass.json --bookmark=wind --gate
-npm start -- --open=./Astra-Terrain/worlds/04-stokksnes-detail.json --bookmark=vista-3 --gate
-npm start -- --open=./Astra-Terrain/worlds/riverbank-autumn.json --bookmark=view-1 --gate
-npm start -- --open=./Astra-Terrain/worlds/surround-krossa.json --bookmark=outer --gate
-npm run player -- --open=./Astra-Terrain/worlds/crossing-detail.json --frame=1056 --gate
+npm run player -- --open=./Everlight-Terrain/worlds/03-krossa.json --frame=0 --gate
+npm start -- --open=./Everlight-Terrain/worlds/rainline.json --bookmark=field --gate
+npm run player -- --open=./Everlight-Terrain/worlds/cottongrass.json --bookmark=wind --gate
+npm start -- --open=./Everlight-Terrain/worlds/04-stokksnes-detail.json --bookmark=vista-3 --gate
+npm start -- --open=./Everlight-Terrain/worlds/riverbank-autumn.json --bookmark=view-1 --gate
+npm start -- --open=./Everlight-Terrain/worlds/surround-krossa.json --bookmark=outer --gate
+npm run player -- --open=./Everlight-Terrain/worlds/crossing-detail.json --frame=1056 --gate
 ```
 
 독립 앱을 쓰면 Studio 창에 월드 JSON을 끌어 놓아도 된다. 강둑에서 조명과 안개를 바꾼 `riverbank-light.json`과 모래 해안에서 물가의 전이 깊이와 지형의 세부 중심을 바꾼 `black-sand.json`을 함께 넣었다. Player에서 **B**를 누르면 저장된 시점을 순회한다. Studio의 같은 단축키는 새 북마크를 추가한다. `SHA256SUMS.txt`에는 기본판 45개 또는 확장판 61개 파일의 해시가 있다. 확장판에서 월드는 15개에서 20개로 늘어난다.
@@ -107,8 +107,8 @@ node tests/fieldkit.mjs
 - 이 저장소에서 기록한 [검증 환경](terrain-verification.ko.md)은 Linux x64다. GPU가 없는 Linux에서는 X 서버를 준비하고 위의 `npm run verify:mac`과 `export NATIVE_GPU=1` 두 줄을 차례로 `export SOFTWARE_GPU=1 GL=1`, `npm run verify:software`로 바꾼다.
 - H.264 디코더가 없는 Chromium 빌드에서는 시차 관찰실 재생 검사가 실패한다. 해당 코덱이 있는 Chrome을 설치했다면 macOS에서 `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`처럼 실행 파일 경로를 지정할 수 있다. 브라우저 버전이 바뀌면 측정 조건에도 기록한다.
 - `verify` 단계에서 이미 단독 앱, 사진 자료집, 세 월드의 기준 캡처와 편집 결과를 만든다. 다른 앱을 켜서 시험 중인 파일을 함께 변경하지 않는다. 측정 중인 월드와 렌더링 경로를 동일하게 유지한다.
-- [빌드 스크립트](../scripts/fieldkit.mjs)는 각 단계의 결과에서 월드 해시, 북마크와 경로를 확인하고 `artifacts/Astra-Terrain`을 만든다. [오프라인 검사](../tests/fieldkit.mjs)는 파일을 로컬 출처로 공급하고 다른 출처의 네트워크 요청을 차단한다. 세 지역에서 다섯 문서를 차례로 열고 뒤로 돌아와 지역 선택이 복구되는지 검사한다.
-- `artifacts/Astra-Terrain` 폴더에서 macOS의 `shasum -a 256 -c SHA256SUMS.txt` 또는 Linux의 `sha256sum -c SHA256SUMS.txt`로 폴더 안의 파일을 대조한다. 브라우저와 GPU가 다른 컴퓨터에서 다시 렌더하면 새 해시가 생긴다.
+- [빌드 스크립트](../scripts/fieldkit.mjs)는 각 단계의 결과에서 월드 해시, 북마크와 경로를 확인하고 `artifacts/Everlight-Terrain`을 만든다. [오프라인 검사](../tests/fieldkit.mjs)는 파일을 로컬 출처로 공급하고 다른 출처의 네트워크 요청을 차단한다. 세 지역에서 다섯 문서를 차례로 열고 뒤로 돌아와 지역 선택이 복구되는지 검사한다.
+- `artifacts/Everlight-Terrain` 폴더에서 macOS의 `shasum -a 256 -c SHA256SUMS.txt` 또는 Linux의 `sha256sum -c SHA256SUMS.txt`로 폴더 안의 파일을 대조한다. 브라우저와 GPU가 다른 컴퓨터에서 다시 렌더하면 새 해시가 생긴다.
 
 ### 현장 실습에 지형 단면과 설산 횡단 추가
 

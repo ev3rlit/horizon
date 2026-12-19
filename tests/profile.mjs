@@ -25,7 +25,7 @@ const variants = (
   'base,half,air-off,shadows-off,instances-half,contact-off,reflection-off,bloom-off,cells-192'
 ).split(',')
 const ids = (env.WORLDS ?? '00-rime,01-boreal').split(',')
-let revision = env.ASTRA_REVISION
+let revision = env.EVERLIGHT_REVISION
 if (!revision) {
   try {
     revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {

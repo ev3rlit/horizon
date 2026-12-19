@@ -59,7 +59,7 @@ export function microRocks(
   invalidate: () => void,
 ) {
   const group = new T.Group()
-  group.name = 'Astra · adaptive rock displacement'
+  group.name = 'Everlight · adaptive rock displacement'
   const cache = new Map<number, Entry>(),
     desired = new Set<number>()
   let active = new Map<Boulder, Draw>()
@@ -238,7 +238,7 @@ export function microRocks(
             stats.transitions++
           } else changed = true
           mesh = new MicroMesh(geometry, material)
-          mesh.name = 'Astra micropolygon · ' + rock.input.id
+          mesh.name = 'Everlight micropolygon · ' + rock.input.id
           mesh.userData.generator = rock.source
           mesh.matrixAutoUpdate = false
           mesh.layers.enable(rockLayer)

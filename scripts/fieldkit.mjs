@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import { parseArgs } from 'node:util'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { changes } from './fieldkit/changes.mjs'
 import { highlands } from './fieldkit/highlands.mjs'
 import { fingerprint } from './sequence/store.mjs'
@@ -25,7 +25,7 @@ const motion = process.env.MOTION ?? join(root, 'motion')
 const field = process.env.PHOTO_WORLDS ?? join(root, 'photo-worlds')
 const light = process.env.LIGHT_DESKTOP ?? join(root, 'light-desktop')
 const captures = process.env.FIELD_REFERENCE ?? join(root, 'field-reference')
-const out = process.env.OUT ?? 'artifacts/Astra-Terrain'
+const out = process.env.OUT ?? 'artifacts/Everlight-Terrain'
 const text = (path) => readFile(path, 'utf8')
 const { version } = JSON.parse(await text('package.json'))
 const hash = (data) => createHash('sha256').update(data).digest('hex')
@@ -57,7 +57,7 @@ for (const [i, id] of ['03-krossa', '04-stokksnes', '05-landmannalaugar'].entrie
   const original = await readFile('worlds/' + id + '.json')
   assert.equal(hash(original), views.shots.find((s) => s.id === id).sha256)
   const world = parseWorld(original.toString('utf8'))
-  const file = join(root, 'locations/downloads/Astra-field-0' + (i + 1) + '.json')
+  const file = join(root, 'locations/downloads/Everlight-field-0' + (i + 1) + '.json')
   const detail = await readFile(file)
   const plus = parseWorld(detail.toString('utf8'))
   assert.equal(plus.bookmarks.length, world.bookmarks.length + 6)
@@ -160,13 +160,13 @@ for (const [name, dir] of Object.entries({
   panorama: join(root, 'panorama'),
   motion,
 })) {
-  const file = 'astra-' + name + '.ko.html'
+  const file = 'everlight-' + name + '.ko.html'
   const bytes = await readFile(join(dir, file))
   if (name === 'motion') assert.equal(hash(bytes), views.html)
   await put('pages/' + file, bytes)
 }
-const finder = 'astra-finder.ko.html'
-const ridge = 'astra-ridge.ko.html'
+const finder = 'everlight-finder.ko.html'
+const ridge = 'everlight-ridge.ko.html'
 const buttons = []
 if (values.finder) {
   const folder = process.env.FINDER ?? join(root, 'finder')
@@ -220,27 +220,27 @@ await put(
 await put(
   'README.ko.txt',
   [
-    'Astra Engine ' + version + ' · 아이슬란드 지형 실습',
+    'Everlight Engine ' + version + ' · 아이슬란드 지형 실습',
     '',
     '모든 파일을 같은 폴더에 풀고 index.html을 데스크톱 브라우저로 여세요.',
     'HTML과 이미지, 영상은 오프라인에서 볼 수 있습니다. 출처 페이지에는 네트워크가 필요합니다.',
     '실제 지표 고도에 절차적 변형을 가한 가상의 지형입니다. 지도로 쓰지 마세요.',
-    '엔진은 별도입니다. worlds의 JSON을 Astra Studio 창에 끌어 놓아 여세요.',
+    '엔진은 별도입니다. worlds의 JSON을 Everlight Studio 창에 끌어 놓아 여세요.',
     'rainline.json과 cottongrass.json은 사진에서 색을 옮겨 만든 예입니다. 첫 북마크는 field입니다.',
     '두 월드의 이름에 -before를 붙이면 이끼색을 바꾸기 전 월드입니다. index.html에서 전후 차이를 확인하세요.',
     'cloudbreak.json과 cloudbreak-side.json에서 달라지는 값은 태양의 방위각과 고도입니다.',
     '',
-    'pages/astra-terrain-atlas.ko.html    현장 사진 156장과 출처',
+    'pages/everlight-terrain-atlas.ko.html    현장 사진 156장과 출처',
     ...(values.finder
       ? ['pages/' + finder + '           현장 사진이나 내 사진과 비슷한 구도를 찾아 월드로 저장']
       : []),
     ...(values.ridge
       ? ['pages/' + ridge + '            봉우리와 고개로 카메라 위치와 화각을 찾아 월드로 저장']
       : []),
-    'pages/astra-terrain-study.ko.html    8가지 지형 실험과 월드 16개 내보내기',
-    'pages/astra-locations.ko.html        촬영 구도 31개와 지도',
-    'pages/astra-panorama.ko.html         8,192×4,096 구면 사진 5장과 시점 저장',
-    'pages/astra-motion.ko.html           16초 카메라 이동과 지형 시차 검사, MP4와 시점 저장',
+    'pages/everlight-terrain-study.ko.html    8가지 지형 실험과 월드 16개 내보내기',
+    'pages/everlight-locations.ko.html        촬영 구도 31개와 지도',
+    'pages/everlight-panorama.ko.html         8,192×4,096 구면 사진 5장과 시점 저장',
+    'pages/everlight-motion.ko.html           16초 카메라 이동과 지형 시차 검사, MP4와 시점 저장',
     ...extra.notes,
     '',
     '참고 사진의 저자 및 라이선스는 CREDITS.txt에, 표고와 표면의 출처는 NOTICE.txt에 있습니다.',

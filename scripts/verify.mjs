@@ -55,7 +55,7 @@ const run = async (script, env = {}) => {
     await save()
   }
 }
-for (const key of ['ASTRA_EXECUTABLE', 'OUT']) delete process.env[key]
+for (const key of ['EVERLIGHT_EXECUTABLE', 'OUT']) delete process.env[key]
 for (const step of [
   'test',
   'test:consumer',
@@ -66,11 +66,11 @@ for (const step of [
 ])
   await run(step)
 const { binary } = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
-await run('test:roundtrip', { ASTRA_EXECUTABLE: binary })
-await run('test:generation-edits', { ASTRA_EXECUTABLE: binary })
-await run('test:field', { ASTRA_EXECUTABLE: binary })
-await run('test:swatch', { ASTRA_EXECUTABLE: binary })
-await run('test:map', { ASTRA_EXECUTABLE: binary })
+await run('test:roundtrip', { EVERLIGHT_EXECUTABLE: binary })
+await run('test:generation-edits', { EVERLIGHT_EXECUTABLE: binary })
+await run('test:field', { EVERLIGHT_EXECUTABLE: binary })
+await run('test:swatch', { EVERLIGHT_EXECUTABLE: binary })
+await run('test:map', { EVERLIGHT_EXECUTABLE: binary })
 if (native || software) {
   if (native) await run('smoke:gpu')
   if (software) await run('test:loss')

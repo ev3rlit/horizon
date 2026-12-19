@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { build } from 'vite'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 
 const out = process.env.OUT ?? 'artifacts/panorama'
 const dir = 'scripts/panorama/'
@@ -68,7 +68,7 @@ const built = await build({
   build: {
     target: 'es2022',
     write: false,
-    lib: { entry: dir + 'viewer.mjs', name: 'Astra', formats: ['iife'] },
+    lib: { entry: dir + 'viewer.mjs', name: 'Everlight', formats: ['iife'] },
   },
 })
 const chunks = built.flatMap((b) => b.output)
@@ -80,7 +80,7 @@ const html = (await read(dir + 'index.html'))
   .replace('/*CSS*/', () => css)
   .replace('/*APP*/', () => js)
   .replace('/*DATA*/', () => JSON.stringify(assets).replaceAll('<', '\\u003c'))
-await writeFile(join(out, 'astra-panorama.ko.html'), html)
+await writeFile(join(out, 'everlight-panorama.ko.html'), html)
 console.log(
   'Saved',
   stops.length,

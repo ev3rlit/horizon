@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
-const root = await mkdtemp(join(tmpdir(), 'astra-'))
-const out = 'artifacts/astra-engine-' + pkg.version + '.asar'
+const root = await mkdtemp(join(tmpdir(), 'everlight-'))
+const out = 'artifacts/everlight-engine-' + pkg.version + '.asar'
 try {
   await mkdir('artifacts', { recursive: true })
   const { name, version, main } = pkg

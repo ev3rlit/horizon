@@ -22,7 +22,7 @@ assert.equal(motion.count, 288)
 const jobs = [
   {
     name: 'Alpine',
-    file: join(root, 'astra-engine-' + original.version + '-alpine.mp4'),
+    file: join(root, 'everlight-engine-' + original.version + '-alpine.mp4'),
     sha: original.sha256,
     fps: original.fps,
     count: original.count,
@@ -209,7 +209,7 @@ await browserTest(async (browser, url) => {
         '-movflags',
         '+faststart',
         '-metadata',
-        'comment=Ambient field recordings by J. Job, National Park Service, Rocky Mountain National Park. Rendered with Astra Engine.',
+        'comment=Ambient field recordings by J. Job, National Park Service, Rocky Mountain National Park. Rendered with Everlight Engine.',
         target,
       ],
       { input: pcm },

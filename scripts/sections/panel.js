@@ -235,7 +235,7 @@ function select(row, fromList = false) {
   el('scene').alt = info.label + ' · Player 렌더링 결과'
   el('name').textContent = info.label
   el('location').textContent = places[info.place] + '   /   #' + info.frame
-  document.title = info.label + ' · Astra 지형 단면'
+  document.title = info.label + ' · Everlight 지형 단면'
   el('lens').textContent =
     '지표와의 간격 ' + m(clearance, 2) + '  ·  수직 화각 ' + n(info.pose.fov, 1) + '°'
   el('sun').textContent = '태양 방위각 ' + env.azimuth + '°  ·  고도 ' + env.elevation + '°'
@@ -368,6 +368,6 @@ window.onhashchange = () => {
   showList()
 }
 el('notice').textContent = model.notice
-el('signature').textContent = 'Astra Engine ' + model.version + ' · 24 Hz'
+el('signature').textContent = 'Everlight Engine ' + model.version + ' · 24 Hz'
 showList()
 new ResizeObserver(() => draw()).observe(el('plot'))

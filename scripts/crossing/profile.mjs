@@ -2,7 +2,7 @@
 // the two runtime meshes, including water, never from a decoded frame.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { cameraAt, fps, parseWorld, surfaceAt, terrainMesh } from 'astra-engine/core'
+import { cameraAt, fps, parseWorld, surfaceAt, terrainMesh } from 'everlight-engine/core'
 import { highland, samples } from '../fit/sites.mjs'
 import { sha } from '../sequence/store.mjs'
 

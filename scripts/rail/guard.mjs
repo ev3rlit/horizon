@@ -1,4 +1,4 @@
-import { cameraAt, fps, surfaceAt } from 'astra-engine/core'
+import { cameraAt, fps, surfaceAt } from 'everlight-engine/core'
 
 const rate = 4 * fps
 const length = (v) => Math.hypot(...v)

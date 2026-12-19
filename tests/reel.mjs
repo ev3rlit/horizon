@@ -24,7 +24,7 @@ const dir = join(
 )
 const file = join(
   root,
-  'astra-engine-' +
+  'everlight-engine-' +
     version +
     (alpine
       ? '-alpine.mp4'

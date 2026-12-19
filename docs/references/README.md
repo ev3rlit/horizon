@@ -18,7 +18,7 @@ npx playwright install chromium
 npm run test:atlas
 ~~~
 
-- `artifacts/astra-terrain-atlas.ko.html`은 사진이 내장된 단일 HTML입니다. 다운로드한 뒤 브라우저에서 열면 인터넷 연결 없이 검색, 사진 확대, 두 장 비교와 개별 JPEG 저장을 할 수 있습니다.
+- `artifacts/everlight-terrain-atlas.ko.html`은 사진이 내장된 단일 HTML입니다. 다운로드한 뒤 브라우저에서 열면 인터넷 연결 없이 검색, 사진 확대, 두 장 비교와 개별 JPEG 저장을 할 수 있습니다.
 - `artifacts/terrain-atlas/index.html`은 같은 폴더의 `photos/`를 씁니다. `CREDITS.txt`가 출처 목록입니다. 원격 복구가 필요할 때만 `npm run atlas -- --fetch`를 실행합니다. 파일을 다시 받아도 원본 폴더의 자료를 바꾸지 않습니다.
 - Wikimedia Commons에서 받은 폭 960px JPEG 파일을 수정하지 않고 담았습니다. 그리드에서 화면에 맞춰 보이는 사진은 클릭해서 전체 구도를 봅니다. 파일명과 저자, 요청된 출처 표기, 라이선스 이름과 링크, 원본 페이지와 섬네일 주소, SHA-256을 보관합니다. 사진을 다른 곳에 넣을 때에는 개별 저자와 라이선스, 출처를 유지하고 변경 여부를 표시하세요. BY-SA 사진을 각색하면 해당 동일조건변경허락 조항도 확인하세요.
 - 파일 해시가 바뀌면 내려받기를 중단합니다. 같은 URL에서 다른 파일을 받는 경우의 출처와 사용 권한을 자동으로 가정하지 않습니다. [오프라인 테스트](../../tests/atlas.mjs)는 156장 디코딩과 네트워크 요청 부재, 주제 이동·검색·비교 및 출처 링크를 검사합니다.
@@ -48,7 +48,7 @@ npm run study
 npm run test:study
 ```
 
-[관찰 항목](../../scripts/studies.mjs) 하나당 월드의 한 항목만 다르게 만든 두 문서를 [같은 런타임](../../tests/study.mjs)에서 렌더링합니다. 개발용 Chromium과 GPU가 필요합니다. 독립된 소프트웨어 검사에서는 `SOFTWARE_GPU=1 GL=1 npm run study`를 사용합니다. 결과는 `artifacts/study/astra-terrain-study.ko.html`입니다. 인터넷 없이 브라우저에서 열어 좌우로 끌거나 **A**, **D**, **B**로 비교합니다.
+[관찰 항목](../../scripts/studies.mjs) 하나당 월드의 한 항목만 다르게 만든 두 문서를 [같은 런타임](../../tests/study.mjs)에서 렌더링합니다. 개발용 Chromium과 GPU가 필요합니다. 독립된 소프트웨어 검사에서는 `SOFTWARE_GPU=1 GL=1 npm run study`를 사용합니다. 결과는 `artifacts/study/everlight-terrain-study.ko.html`입니다. 인터넷 없이 브라우저에서 열어 좌우로 끌거나 **A**, **D**, **B**로 비교합니다.
 
 | 키 | 비교 조건 | 참고 사진 | 고정한 시점 |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Studio에서 스포이트를 누르고 이끼나 광물층을 고릅니다. **�
 
 ### 문서에 보이는 사진
 
-위 비교 화면과 [Studio 화면](../../README.md#첫-촬영), [스포이트 실습](../pigments.ko.md)에 보이는 사진은 Wikimedia Commons에서 가져왔습니다. 크게 보이는 사진은 LAVA-01입니다. 아래는 Studio의 작은 미리보기를 왼쪽부터 나열한 목록입니다. 화면 크기에 맞게 축소하고 일부 미리보기는 가장자리를 잘라 표시했습니다. 스포이트 화면에는 선택 위치를 나타내는 원이 겹쳐 있습니다. [사진 파일](../../assets/references)은 내려받은 960px JPEG를 그대로 유지했습니다.
+위 비교 화면과 [Studio 화면](../../GUIDE.md#첫-촬영), [스포이트 실습](../pigments.ko.md)에 보이는 사진은 Wikimedia Commons에서 가져왔습니다. 크게 보이는 사진은 LAVA-01입니다. 아래는 Studio의 작은 미리보기를 왼쪽부터 나열한 목록입니다. 화면 크기에 맞게 축소하고 일부 미리보기는 가장자리를 잘라 표시했습니다. 스포이트 화면에는 선택 위치를 나타내는 원이 겹쳐 있습니다. [사진 파일](../../assets/references)은 내려받은 960px JPEG를 그대로 유지했습니다.
 
 | ID | 저자 | 원본 페이지 | 라이선스 |
 |---|---|---|---|

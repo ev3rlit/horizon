@@ -8,7 +8,7 @@ import { measureRGB } from './pixels.mjs'
 
 const dir = process.env.OUT ?? 'artifacts/sections'
 const open = (path) => readFile(join(dir, path))
-const html = (await open('astra-sections.ko.html')).toString('utf8')
+const html = (await open('everlight-sections.ko.html')).toString('utf8')
 const meta = JSON.parse(await open('results.json'))
 const run = JSON.parse(await open('desktop.json'))
 assert.equal(meta.html, hash(html))

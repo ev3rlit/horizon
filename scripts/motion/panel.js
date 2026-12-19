@@ -45,7 +45,7 @@ function file(at) {
   const shot = shots[Math.floor(at / count)],
     local = at % count,
     frame = shot.first + local
-  const name = 'Astra-' + shot.id + '-' + pad(frame, 3) + '.json'
+  const name = 'Everlight-' + shot.id + '-' + pad(frame, 3) + '.json'
   const id = shot.frames[local].mark.id
   return { shot, local, frame, name, id }
 }

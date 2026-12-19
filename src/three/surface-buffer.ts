@@ -68,7 +68,7 @@ export function surfaceTarget(history?: CameraHistory) {
   return target
 }
 
-// Astra uses fragmentNode to keep custom lighting out of depth-only shaders.
+// Everlight uses fragmentNode to keep custom lighting out of depth-only shaders.
 // In r187 this bypasses the standard MRT hook. Add attachments here only for
 // our opaque target. Shadows, RTT skies and mirrors keep their own outputs.
 export class SurfaceMaterial extends T.MeshBasicNodeMaterial {

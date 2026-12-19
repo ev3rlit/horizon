@@ -14,7 +14,7 @@ await browserTest(async (browser, url) => {
   await page.goto(url + '/tests/bench.html?world=empty')
   const output = await page.evaluate(async () => {
     let saved
-    window.astra = {
+    window.everlight = {
       platform: 'test',
       startupWorld: async () => null,
       saveWorld: async (_, json) => {

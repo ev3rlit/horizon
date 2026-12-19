@@ -12,7 +12,7 @@ import {
   geometryKeys,
   parseWorld,
   terrainMesh,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { height, width, hash } from '../scripts/sections/views.mjs'
 
 export function section(mesh, eye, forward) {

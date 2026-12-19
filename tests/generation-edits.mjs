@@ -5,7 +5,7 @@ import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { desktop, shortcut } from './desktop.mjs'
 
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const root = resolve(process.env.OUT ?? 'artifacts/generation-edits')
 await mkdir(root, { recursive: true })
 const source = JSON.parse(await readFile('worlds/02-solace.json', 'utf8'))

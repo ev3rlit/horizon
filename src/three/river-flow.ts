@@ -45,7 +45,7 @@ export function riverFlow(world: World) {
   const axis = vec2(dx, dz),
     right = vec2(-dz, dx)
   const map = new T.DataTexture(null, width, height, T.RGBAFormat)
-  map.name = 'Astra river · velocity and wake'
+  map.name = 'Everlight river · velocity and wake'
   map.magFilter = map.minFilter = T.LinearFilter
   let closed = false,
     worker: Worker | undefined,

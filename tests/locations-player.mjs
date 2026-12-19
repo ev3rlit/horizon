@@ -6,7 +6,7 @@ import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const root = resolve(process.env.OUT ?? 'artifacts/locations')
 const out = join(root, 'player')
 await mkdir(out, { recursive: true })
@@ -16,7 +16,7 @@ const results = []
 const bindings = []
 const serial = (i) => String(i + 1).padStart(2, '0')
 for (const [i, entry] of entries.entries()) {
-  const filename = 'Astra-field-' + serial(i) + '.json'
+  const filename = 'Everlight-field-' + serial(i) + '.json'
   const file = join(root, 'downloads', filename)
   const shots = entry.shots
   const first = Math.max(
@@ -31,7 +31,7 @@ for (const [i, entry] of entries.entries()) {
     page.setDefaultTimeout(90000)
     await size(1440, 800)
     await page.waitForFunction(
-      (name) => document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+      (name) => document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
       entry.name,
     )
     const error = page.locator('#error')

@@ -1,7 +1,7 @@
 // Project the highest foreground sample along each azimuth. The eye is
 // tied to the high-resolution function, not either candidate mesh. This
 // keeps the error due to moving the camera out of the shape comparison.
-import { heightAt, surfaceAt } from 'astra-engine/core'
+import { heightAt, surfaceAt } from 'everlight-engine/core'
 
 export function foreground(world, grid, mesh, marks, clearance = 28) {
   const level = world.water?.level ?? -Infinity

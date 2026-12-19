@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { cameraAt, parseWorld, serializeWorld, surveyCamera, surfaceAt, fps } from 'astra-engine/core'
+import { cameraAt, parseWorld, serializeWorld, surveyCamera, surfaceAt, fps } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { sha, json } from '../scripts/sequence/store.mjs'
 import { altitudeFit, resample } from '../scripts/rail/fit.mjs'

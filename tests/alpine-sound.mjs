@@ -6,7 +6,7 @@ import { desktop, packagedHash } from './desktop.mjs'
 import { attachAudioProbe, enableAmbience } from './player-sound-probe.mjs'
 import { sites } from './alpine-cases.mjs'
 const out = process.env.OUT ?? 'artifacts/alpine-sound'
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 await mkdir(out, { recursive: true })
 const report = {}
 for (const [i, id] of sites.entries()) {

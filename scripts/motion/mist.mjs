@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { cameraAt, fps, parseWorld } from 'astra-engine/core'
+import { cameraAt, fps, parseWorld } from 'everlight-engine/core'
 import { compileExample } from '../../examples/compile.mjs'
 import { camera, terrainRay } from './geometry.mjs'
 

@@ -27,7 +27,7 @@ export async function build(data) {
     views: views.map(({ image, lab, ...info }) => ({ ...info, lab: sha(json(lab)) })),
   }
   await mkdir(out, { recursive: true })
-  await writeFile(join(out, 'astra-finder.ko.html'), html)
+  await writeFile(join(out, 'everlight-finder.ko.html'), html)
   await writeFile(join(out, 'results.json'), json(report))
   console.log(
     'Offline view finder',

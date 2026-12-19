@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 
 const root = 'assets/alpine/'
 const manifest = JSON.parse(await readFile(root + 'heath.json', 'utf8'))
-const work = await mkdtemp(join(tmpdir(), 'astra-heath-'))
+const work = await mkdtemp(join(tmpdir(), 'everlight-heath-'))
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const byte = (x) => Math.round(255 * clamp(x))
 const options = { maxBuffer: 70 * 1024 * 1024 }
@@ -25,7 +25,7 @@ async function get(file, entry) {
     if (process.env.HEATH_CACHE) buf = await readFile(join(process.env.HEATH_CACHE, file))
     else {
       const res = await fetch(url, {
-        headers: { 'User-Agent': 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
+        headers: { 'User-Agent': 'EverlightTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
       })
       assert.ok(res.ok, url)
       buf = Buffer.from(await res.arrayBuffer())

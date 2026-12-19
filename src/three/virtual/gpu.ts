@@ -176,7 +176,7 @@ export function gpuPages(
     })
   })()
     .compute(n + 2)
-    .setName('Astra DAG reset')
+    .setName('Everlight DAG reset')
   const selectLevel = Fn(() => {
     const obj = instanceIndex.div(width).toVar()
     const info = instances.element(obj).toVar()
@@ -212,7 +212,7 @@ export function gpuPages(
     marks.element(slot).assign(active)
   })()
     .compute(1)
-    .setName('Astra DAG traversal')
+    .setName('Everlight DAG traversal')
   // Compact in (instance, directory page, local cluster) order. Atomic
   // reservations scramble coplanar primitives between identical submissions.
   // Dispatch entire workgroups so padding lanes also reach every barrier.
@@ -250,7 +250,7 @@ export function gpuPages(
     })
   })()
     .computeKernel([groupSize])
-    .setName('Astra DAG masks')
+    .setName('Everlight DAG masks')
   // One count per 128 pages. The largest survey model has 31 counts.
   const bases = Fn(() => {
     const total = uint(0).toVar()
@@ -265,7 +265,7 @@ export function gpuPages(
     atomicStore(demand.element(n), total)
   })()
     .compute(1, [1])
-    .setName('Astra DAG offsets')
+    .setName('Everlight DAG offsets')
   const emit = Fn(() => {
     const range = ranges.element(instanceIndex).toVar()
     const mask = range.bitAnd(65535).toVar()
@@ -299,7 +299,7 @@ export function gpuPages(
     atomicMax(indirect.element(0), largest.mul(3))
   })()
     .compute(1)
-    .setName('Astra DAG emit')
+    .setName('Everlight DAG emit')
   const draw = storage(results, 'uvec4', capacity * clusterLimit)
     .toReadOnly()
     .element(instanceIndex)
@@ -345,7 +345,7 @@ export function gpuPages(
   mesh.frustumCulled = false
   mesh.receiveShadow = true
   mesh.raycast = () => {}
-  mesh.name = 'Astra streamed clusters'
+  mesh.name = 'Everlight streamed clusters'
   let version = -1,
     closed = false
   const used = [heap, table, spheres, matrices, objects, slots, state, spans, feedback, args, results]

@@ -19,8 +19,8 @@ await access(archive)
 assert.equal((await readFile(join(dist, 'version'), 'utf8')).trim(), electronVersion)
 assert.equal(JSON.parse(extractFile(archive, 'package.json')).version, version)
 const mac = platform === 'darwin'
-const product = 'Astra Engine'
-const executable = platform === 'win32' ? 'AstraEngine.exe' : 'astra-engine'
+const product = 'Everlight Engine'
+const executable = platform === 'win32' ? 'EverlightEngine.exe' : 'everlight-engine'
 const bundle = join(desktop, product + '.app')
 const resources = mac ? join(bundle, 'Contents', 'Resources') : join(desktop, 'resources')
 const app = join(resources, 'app.asar')
@@ -46,7 +46,7 @@ if (mac) {
   const info = join(bundle, 'Contents', 'Info.plist')
   for (const [key, value] of Object.entries({
     CFBundleExecutable: product,
-    CFBundleIdentifier: 'dev.ev3rlit.astra-engine',
+    CFBundleIdentifier: 'dev.ev3rlit.everlight-engine',
     CFBundleName: product,
     CFBundleDisplayName: product,
     CFBundleShortVersionString: version,
@@ -68,7 +68,7 @@ if (mac) {
     const launcher = join(desktop, title + '.command')
     await writeFile(
       launcher,
-      '#!/bin/zsh\nexec "${0:A:h}/Astra Engine.app/Contents/MacOS/Astra Engine" --player --world=' +
+      '#!/bin/zsh\nexec "${0:A:h}/Everlight Engine.app/Contents/MacOS/Everlight Engine" --player --world=' +
         world +
         '.json --gate' +
         (bookmark ? ' --bookmark=' + bookmark : '') +

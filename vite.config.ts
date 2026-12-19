@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'astra-dev-policy',
+      name: 'everlight-dev-policy',
       apply: 'serve',
       transformIndexHtml(html) {
         return html

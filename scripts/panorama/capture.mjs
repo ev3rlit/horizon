@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { readWorld } from '../../desktop/files.cjs'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { browserTest } from '../../tests/browser.mjs'
 import { facePose, axes, lens } from './sphere.mjs'
 

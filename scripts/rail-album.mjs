@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { parseWorld, cameraAt, fps } from 'astra-engine/core'
+import { parseWorld, cameraAt, fps } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { sha, number, fingerprint } from './sequence/store.mjs'
 import { floor } from './rail/guard.mjs'
@@ -13,7 +13,7 @@ import { places } from './rail/notes.mjs'
 const input = process.env.RAIL ?? 'artifacts/rail'
 const pilot = process.env.PILOTS ?? 'artifacts/rail-pilot'
 const player = process.env.RAIL_PLAYER ?? 'artifacts/rail-player'
-const out = process.env.OUT ?? 'artifacts/Astra-Ground'
+const out = process.env.OUT ?? 'artifacts/Everlight-Ground'
 const text = (path) => readFile(path, 'utf8')
 const html = (str) =>
   String(str)
@@ -47,7 +47,7 @@ await put('checks/rails.json', measurements)
 await put('checks/player.json', proof)
 const { photos } = JSON.parse(await text('docs/references/terrain.json'))
 const credits = [
-  'Astra Engine · 눈높이 실습',
+  'Everlight Engine · 눈높이 실습',
   'Wikimedia Commons에서 받은 960 px JPEG를 변경 없이 수록했습니다. 사진별 원본, 저작자와 사용 조건은 아래와 같습니다.',
   '',
 ]
@@ -183,15 +183,15 @@ await put(
 await put(
   'README.ko.txt',
   [
-    'Astra Engine · 사람의 눈높이에서',
+    'Everlight Engine · 사람의 눈높이에서',
     '폴더를 통째로 풀고 index.html을 브라우저에서 엽니다. 각 그림을 누르면 원래 파일을 볼 수 있습니다.',
-    'worlds 폴더의 JSON을 Astra Studio로 끌어 놓습니다. 세 북마크마다 참고 사진을 연결했습니다.',
+    'worlds 폴더의 JSON을 Everlight Studio로 끌어 놓습니다. 세 북마크마다 참고 사진을 연결했습니다.',
     '각 월드에서 첫 시각은 0, 중간은 96, 마지막은 192 프레임입니다. Player에서 B로 옮길 수 있습니다.',
-    'Astra-Ground 폴더를 빌드한 엔진 저장소 루트에 두었다면 아래 명령으로 중간에서 열 수 있습니다.',
+    'Everlight-Ground 폴더를 빌드한 엔진 저장소 루트에 두었다면 아래 명령으로 중간에서 열 수 있습니다.',
     '',
     ...results.map(
       (r) =>
-        'npm run player -- --open=./Astra-Ground/worlds/' + r.name + '.json --bookmark=middle --gate',
+        'npm run player -- --open=./Everlight-Ground/worlds/' + r.name + '.json --bookmark=middle --gate',
     ),
     '',
     'checks/rails.json은 경로 구성과 검사 결과이고 checks/player.json은 독립 앱에서 같은 시각을 다시 그린 결과입니다.',
@@ -207,4 +207,4 @@ const sums =
     .map((name) => files.get(name) + '  ' + name)
     .join('\n') + '\n'
 await writeFile(join(out, 'SHA256SUMS.txt'), sums)
-console.log('Astra Ground', files.size, 'records', files.get('index.html'))
+console.log('Everlight Ground', files.size, 'records', files.get('index.html'))

@@ -54,7 +54,7 @@
     return button
   })
   function command(side) {
-    const file = 'Astra-' + active.id + '-' + side + '.json'
+    const file = 'Everlight-' + active.id + '-' + side + '.json'
     const camera = active.bookmark ? '--bookmark=' + active.bookmark : '--frame=' + active.frame
     write('command', 'npm run player -- --open=./' + file + ' ' + camera + ' --gate')
     return file

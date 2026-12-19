@@ -9,7 +9,7 @@ import { PNG } from 'pngjs'
 // Read the public artifact with a PNG decoder, without importing the baker.
 // A D8 receiver and its full upstream count must survive a file boundary.
 async function inspect(world) {
-  const dir = await mkdtemp(join(tmpdir(), 'astra-tiles-'))
+  const dir = await mkdtemp(join(tmpdir(), 'everlight-tiles-'))
   try {
     const side = 384,
       n = 3,

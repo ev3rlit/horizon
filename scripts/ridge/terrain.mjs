@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { parseWorld, surfaceAt } from 'astra-engine/core'
+import { parseWorld, surfaceAt } from 'everlight-engine/core'
 import { compileExample } from '../../examples/compile.mjs'
 import { bins, skyline } from './profile.mjs'
 import { sha } from '../sequence/store.mjs'

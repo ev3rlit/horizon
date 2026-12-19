@@ -8,11 +8,11 @@ import { measureRGB } from './pixels.mjs'
 import { hash, width, height, views } from '../scripts/sections/views.mjs'
 
 const root = process.env.INPUT ?? 'artifacts'
-const kit = process.env.KIT ?? 'artifacts/Astra-Terrain'
+const kit = process.env.KIT ?? 'artifacts/Everlight-Terrain'
 const movie = process.env.MOTION ?? 'artifacts/motion'
 const out = process.env.OUT ?? 'artifacts/sections'
 await mkdir(out, { recursive: true })
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const shots = await views(root, kit, movie)
 const report = { width, height, shots: [] }
 assert.equal(shots.length, 24)
@@ -32,7 +32,7 @@ for (const { source: doc, world, info } of shots) {
     page.setDefaultTimeout(90000)
     await size(width, 720)
     await page.waitForFunction(
-      (name) => document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+      (name) => document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
       world.name,
     )
     assert.equal(await page.locator('#error').innerText(), '')

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
-import { parseWorld, serializeWorld, cameraAt, surveyCamera, fps } from 'astra-engine/core'
+import { parseWorld, serializeWorld, cameraAt, surveyCamera, fps } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { desktop, packagedHash, shortcut } from './desktop.mjs'
 import { compare, measureRGB } from './pixels.mjs'
@@ -16,7 +16,7 @@ const digest = (b) => createHash('sha256').update(b).digest('hex')
 const coreOnly = process.argv.includes('--core')
 const high = process.argv.includes('--reference')
 if (!coreOnly)
-  process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+  process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const report = []
 await mkdir(out, { recursive: true })
 
@@ -203,7 +203,7 @@ for (const [stem, point] of Object.entries({
       await size(1152, 720)
       await page.waitForFunction(
         (name) =>
-          document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+          document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
         world.name,
       )
       assert.equal(await page.locator('#error').innerText(), '')

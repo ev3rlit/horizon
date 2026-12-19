@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sha, json } from '../scripts/sequence/store.mjs'
 
 const dir = resolve(process.env.OUT ?? 'artifacts/finder')
@@ -12,7 +12,7 @@ const out = join(dir, 'downloads')
 const report = JSON.parse(await readFile(join(dir, 'results.json'), 'utf8'))
 const { photos } = JSON.parse(await readFile('docs/references/terrain.json', 'utf8'))
 const extended = report.views.some((v) => v.type === 'flight')
-const input = join(dir, 'astra-finder.ko.html')
+const input = join(dir, 'everlight-finder.ko.html')
 await mkdir(out, { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -150,7 +150,7 @@ try {
     const scene = report.views.find((v) => v.key === key)
     assert.ok(scene)
     assert.equal(await $('scene').textContent(), scene.label)
-    const name = 'Astra-' + (serial ?? 'photo') + '-' + scene.key + '.json'
+    const name = 'Everlight-' + (serial ?? 'photo') + '-' + scene.key + '.json'
     const take = page.waitForEvent('download')
     if (reason === 'dialog') {
       await $('run').click()

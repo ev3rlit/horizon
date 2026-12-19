@@ -13,7 +13,7 @@ const { downloads } = await read(join(out, 'checks.json'))
 const { shots, device, width, height } = await read(join(input, 'terrain-reel/results.json'))
 const dir = join(out, 'player')
 await mkdir(dir, { recursive: true })
-process.env.ASTRA_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
 assert.equal(shots.length, downloads.length)
 const report = []
 let count = 0
@@ -23,7 +23,7 @@ for (const [i, { id, file, frame, bookmark, sha256 }] of downloads.entries()) {
   assert.equal(id, shot.id)
   assert.equal(frame, shot.last)
   assert.match(bookmark, new RegExp('^motion-' + frame + '(?:-[0-9]+)?$'))
-  assert.equal(file, 'Astra-' + id + '-' + String(frame).padStart(3, '0') + '.json')
+  assert.equal(file, 'Everlight-' + id + '-' + String(frame).padStart(3, '0') + '.json')
   const path = join(out, 'downloads', file)
   assert.equal(hash(await readFile(path)), sha256)
   count += shot.last - shot.first + 1
@@ -37,7 +37,7 @@ for (const [i, { id, file, frame, bookmark, sha256 }] of downloads.entries()) {
     page.setDefaultTimeout(90000)
     await size(width, height + 100)
     await page.waitForFunction(
-      () => document.title.startsWith('Astra Player · ') || !document.querySelector('#error').hidden,
+      () => document.title.startsWith('Everlight Player · ') || !document.querySelector('#error').hidden,
     )
     assert.equal(await page.locator('#error').innerText(), '')
     await page.keyboard.press('i')

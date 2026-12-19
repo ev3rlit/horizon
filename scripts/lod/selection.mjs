@@ -1,4 +1,4 @@
-// Experimental, renderer-independent index selection for Astra's fixed RTIN.
+// Experimental, renderer-independent index selection for Everlight's fixed RTIN.
 // Positions, normals, material attributes, collision and water remain immutable.
 // A selection is valid anywhere inside a sphere, with arbitrary camera rotation.
 export function lens(width, height, low, high = low) {

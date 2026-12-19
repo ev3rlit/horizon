@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
-import { lineFromTrack, parseWorld, serializeWorld } from 'astra-engine/core'
+import { lineFromTrack, parseWorld, serializeWorld } from 'everlight-engine/core'
 import { sha, json, number } from '../scripts/sequence/store.mjs'
 import { compare, measureRGB } from './pixels.mjs'
 import { desktop, packagedHash, shortcut } from './desktop.mjs'
@@ -26,7 +26,7 @@ const report = { before: sha(await readFile(start)), world: sha(file), frame }
 const pilot = JSON.parse(await readFile(join(reference, 'results.json'), 'utf8'))
 assert.equal(pilot.world, report.world)
 const { width, height } = pilot.settings
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const flags = ['--bookmark=' + id, '--gate']
 if (pilot.host.device.api === 'WebGL 2') flags.push('--webgl')
 const canvas = ([w, h]) => {
@@ -123,7 +123,7 @@ await desktop(['--player', '--open=' + end, ...flags], async ({ app, page, size,
   page.setDefaultTimeout(90000)
   await size(width, 720)
   await page.waitForFunction(
-    (name) => document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+    (name) => document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
     goal.name,
   )
   assert.equal(await page.locator('#error').innerText(), '')

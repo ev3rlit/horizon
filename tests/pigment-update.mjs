@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { browserTest } from './browser.mjs'
 import { compare, measureRGB } from './pixels.mjs'
-import { parseWorld, setPigment } from 'astra-engine/core'
+import { parseWorld, setPigment } from 'everlight-engine/core'
 const out = process.env.OUT ?? 'artifacts/pigment-update'
 const cases = [
   ['03-krossa', 0, { rock: '#814128', high: '#408754', water: '#317997', sediment: '#b5764a' }],

@@ -8,7 +8,7 @@ import {
   parseWorld,
   sampleTerrainGrid,
   surfaceAt,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { readWorld } from '../desktop/files.cjs'
 import { compileExample } from '../examples/compile.mjs'
 import { maskImages, maskLayout } from './mask-png.mjs'

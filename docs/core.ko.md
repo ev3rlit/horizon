@@ -1,18 +1,18 @@
-# Astra Engine Core · v0.2.0
+# Everlight Engine Core · v0.2.0
 
 데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 빌드한 tarball을 로컬 프로젝트에 설치합니다. 런타임 의존성은 데이터 검증용 Zod와 오류 위치를 찾기 위한 jsonc-parser입니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.
 
 ```sh
-npm install ./astra-engine-0.2.0.tgz
+npm install ./everlight-engine-0.2.0.tgz
 ```
 
 Node.js 24에서 다음 코드를 `survey.mjs`로 저장하고 `node survey.mjs`로 실행할 수 있습니다.
 
 ```js
 import { readFileSync } from 'node:fs'
-import { parseWorld, compile, evaluate } from 'astra-engine/core'
+import { parseWorld, compile, evaluate } from 'everlight-engine/core'
 
-const path = import.meta.resolve('astra-engine/worlds/01-boreal.json')
+const path = import.meta.resolve('everlight-engine/worlds/01-boreal.json')
 const world = parseWorld(readFileSync(new URL(path), 'utf8'))
 const geometry = compile(world)
 const frame = evaluate(world, 9)
@@ -39,9 +39,9 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 ```js
 import { readFile } from 'node:fs/promises'
-import { parseWorld, compile, decodeElevation, surveyCamera, terrainProbe } from 'astra-engine/core'
+import { parseWorld, compile, decodeElevation, surveyCamera, terrainProbe } from 'everlight-engine/core'
 
-const asset = (file) => new URL(import.meta.resolve('astra-engine/worlds/' + file))
+const asset = (file) => new URL(import.meta.resolve('everlight-engine/worlds/' + file))
 const w = parseWorld(await readFile(asset('05-landmannalaugar.json'), 'utf8'))
 const id = w.terrain.elevation.id
 const bytes = await readFile(asset('relief/' + id + '.r16.gz'))
@@ -67,9 +67,9 @@ console.log(terrainProbe(terrain, x, z))
 
 ```js
 import { readFileSync } from 'node:fs'
-import { lineFromTrack, parseWorld, serializeWorld } from 'astra-engine/core'
+import { lineFromTrack, parseWorld, serializeWorld } from 'everlight-engine/core'
 
-const path = new URL(import.meta.resolve('astra-engine/worlds/03-krossa.json'))
+const path = new URL(import.meta.resolve('everlight-engine/worlds/03-krossa.json'))
 const world = parseWorld(readFileSync(path, 'utf8'))
 const line = lineFromTrack(world.camera)
 if (line && world.terrain.elevation?.sampling === 'adaptive') {
@@ -86,9 +86,9 @@ if (line && world.terrain.elevation?.sampling === 'adaptive') {
 
 ```js
 import { readFile } from 'node:fs/promises'
-import { compile, decodeElevation, parseWorld } from 'astra-engine/core'
+import { compile, decodeElevation, parseWorld } from 'everlight-engine/core'
 
-const asset = (file) => new URL(import.meta.resolve('astra-engine/worlds/' + file))
+const asset = (file) => new URL(import.meta.resolve('everlight-engine/worlds/' + file))
 const world = parseWorld(await readFile(asset('03-krossa.json'), 'utf8'))
 const field = world.terrain.elevation
 field.surround = true
@@ -109,8 +109,8 @@ console.log('추가 정점', (draw.positions.length - terrain.positions.length) 
 배포한 코어의 `examples/cloud-light.mjs`로 GPU 없이 지표에 도달할 직사광의 비율을 추정할 수 있습니다. 아래 두 번째 명령은 터미널의 현재 경로에서 월드를 열고 두 번째 인자로 북마크를 찾습니다.
 
 ```sh
-node node_modules/astra-engine/examples/cloud-light.mjs
-node node_modules/astra-engine/examples/cloud-light.mjs node_modules/astra-engine/worlds/03-krossa.json braids
+node node_modules/everlight-engine/examples/cloud-light.mjs
+node node_modules/everlight-engine/examples/cloud-light.mjs node_modules/everlight-engine/worlds/03-krossa.json braids
 ```
 
 기본 파일은 패키지에 포함된 Krossá입니다. 첫 북마크 전경·중경·원경에서 구름을 통과하는 직사광 비율은 0.815, 0.993, 0.703으로 추정됩니다. 구름 그림자를 먼 쪽으로 옮기려고 방위각 102°와 고도 19°를 사용하면 각각 0.818, 0.463, 0.232입니다. 지형의 그림자와 법선, 시선 방향은 최종 렌더에서 확인하세요. `lightMeter(noise)`는 예제에서 내보내는 함수입니다. `compile`이 만든 `noise`를 전달하고 반환된 함수에 월드 절대 좌표와 `evaluate` 결과를 줍니다.
@@ -126,7 +126,7 @@ node node_modules/astra-engine/examples/cloud-light.mjs node_modules/astra-engin
 `Renderer` 구현에는 장면을 만드는 `prepare`, 크기를 결정하는 `resize`, 장치를 정리하는 `dispose`가 필요합니다. 장면은 `Stage.draw`와 `Stage.dispose`를 제공합니다. PNG가 필요할 때만 `Renderer.capture`를 구현합니다. TypeScript 선언도 tarball에 들어갑니다.
 
 ```ts
-import { Runtime, compile, type Renderer } from 'astra-engine/core'
+import { Runtime, compile, type Renderer } from 'everlight-engine/core'
 
 async function still(renderer: Renderer, source: string) {
   const runtime = new Runtime(renderer, async world => compile(world))
@@ -160,7 +160,7 @@ async function still(renderer: Renderer, source: string) {
 ## GPU 없이 경로 검사하기
 
 ```sh
-node node_modules/astra-engine/examples/check-world.mjs ./edited.json --frame=240 --json
+node node_modules/everlight-engine/examples/check-world.mjs ./edited.json --frame=240 --json
 ```
 
 이 예제는 파일과 지정 프레임을 검증하고, `surveyCamera(world, geometry.terrain)`로 편집기에서 선택 가능한 프레임을 순회합니다. 반환값의 `minimum`은 최소 수직 간격과 프레임 번호, 표면 종류입니다. 지형 밖에만 머문 경로에서는 null입니다. `outside`, `submerged`, `noDirection`에는 각각 지형 범위 밖, 지형 또는 수면과 접촉하거나 그 아래에 있는 시점, 1cm 미만의 시선 길이를 관측한 첫 프레임과 횟수를 기록합니다. 해당 표본이 없으면 null입니다. 건물이나 바위와의 충돌 및 프레임 사이의 경로는 검사 대상에 포함하지 않습니다.

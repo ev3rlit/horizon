@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { hash, width, height, views } from './sections/views.mjs'
 import { survey, steps } from './sections/terrain.mjs'
 const base = process.env.INPUT ?? 'artifacts'
-const kit = process.env.KIT ?? 'artifacts/Astra-Terrain'
+const kit = process.env.KIT ?? 'artifacts/Everlight-Terrain'
 const movie = process.env.MOTION ?? 'artifacts/motion'
 const out = process.env.OUT ?? 'artifacts/sections'
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -76,7 +76,7 @@ const html = template
     JSON.stringify({ version, width, height, steps, rows, notice }).replaceAll('<', '\\u003c'),
   )
 results.html = hash(html)
-const filename = 'astra-sections.ko.html'
+const filename = 'everlight-sections.ko.html'
 await writeFile(join(out, filename), html)
 await writeFile(join(out, 'results.json'), JSON.stringify(results, null, 2) + '\n')
 console.log(filename, Buffer.byteLength(html), 'bytes ·', rows.length, 'terrain sections')

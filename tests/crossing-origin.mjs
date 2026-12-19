@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { cameraAt, fps, originAxis, parseWorld } from 'astra-engine/core'
+import { cameraAt, fps, originAxis, parseWorld } from 'everlight-engine/core'
 import { sha, number } from '../scripts/sequence/store.mjs'
 import { browserTest } from './browser.mjs'
 import { measureRGB } from './pixels.mjs'

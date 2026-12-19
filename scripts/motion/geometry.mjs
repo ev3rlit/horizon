@@ -1,7 +1,7 @@
 // Offline camera check. Use the actual RTIN triangle indices, never the
 // elevation raster or an interpolated camera track baked into the player.
 import { Box3, Ray, Vector3 } from 'three'
-import { clipping } from 'astra-engine/core'
+import { clipping } from 'everlight-engine/core'
 
 const V = (a) => new Vector3().fromArray(a)
 

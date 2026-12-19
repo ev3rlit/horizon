@@ -1,7 +1,7 @@
 // Horizontal distances along the camera's bearing. The ground and the
 // visibility predicate use the actual selected triangles, not the DSM.
 import { Vector3 } from 'three'
-import { geometryKeys, surfaceAt } from 'astra-engine/core'
+import { geometryKeys, surfaceAt } from 'everlight-engine/core'
 import { compileExample } from '../../examples/compile.mjs'
 import { camera, terrainRay } from '../motion/geometry.mjs'
 import { width, height } from './views.mjs'

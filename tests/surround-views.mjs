@@ -3,7 +3,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { parseWorld, serializeWorld, terrainProbe, surveyCamera } from 'astra-engine/core'
+import { parseWorld, serializeWorld, terrainProbe, surveyCamera } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { json, sha } from '../scripts/sequence/store.mjs'
 import { browserTest } from './browser.mjs'

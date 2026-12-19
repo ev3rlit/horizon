@@ -8,7 +8,7 @@ import {
   surfaceAt,
   decodeElevation,
   surveyCamera,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import os from 'node:os'
 const worlds =
   process.argv.length > 2

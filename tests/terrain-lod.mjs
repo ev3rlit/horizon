@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { cameraAt, parseWorld } from 'astra-engine/core'
+import { cameraAt, parseWorld } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { lens, makeSelector } from '../scripts/lod/selection.mjs'
 import { segment } from '../scripts/lod/route.mjs'

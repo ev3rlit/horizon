@@ -12,7 +12,7 @@ const output = process.env.OUT ?? 'artifacts/latency'
 const count = Number(process.env.SAVES ?? 8)
 assert.ok(Number.isInteger(count) && count >= 1 && count <= 100)
 await mkdir(output, { recursive: true })
-const root = await mkdtemp(join(os.tmpdir(), 'astra-iteration-'))
+const root = await mkdtemp(join(os.tmpdir(), 'everlight-iteration-'))
 const viewport = { width: 1240, height: 720 }
 const result = {
   os: os.type() + ' ' + os.release() + ' ' + os.arch(),
@@ -131,7 +131,7 @@ try {
         ui: async (i) =>
           writeFile(
             ui,
-            uiSource.replace('ASTRA <b>ENGINE', i % 2 ? 'ASTRA <b>STUDIO' : 'ASTRA <b>EDITOR'),
+            uiSource.replace('EVERLIGHT <b>ENGINE', i % 2 ? 'EVERLIGHT <b>STUDIO' : 'EVERLIGHT <b>EDITOR'),
           ),
         shader: async (i) =>
           writeFile(

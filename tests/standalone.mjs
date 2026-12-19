@@ -6,7 +6,7 @@ import { compare } from './pixels.mjs'
 import assert from 'node:assert/strict'
 import os from 'node:os'
 const info = JSON.parse(await readFile('artifacts/desktop.json', 'utf8'))
-process.env.ASTRA_EXECUTABLE = info.binary
+process.env.EVERLIGHT_EXECUTABLE = info.binary
 const output = process.env.OUT ?? 'artifacts/standalone'
 await mkdir(output, { recursive: true })
 assert.deepEqual(await readFile(info.archive), await readFile(asar))
@@ -19,7 +19,7 @@ async function diskSize(dir) {
   }
   return bytes
 }
-const root = resolve('artifacts', 'astra-engine-' + info.version + '-' + info.platform + '-' + info.arch)
+const root = resolve('artifacts', 'everlight-engine-' + info.version + '-' + info.platform + '-' + info.arch)
 const memory = async (app) =>
   app.evaluate(async ({ app }) => {
     const list = app.getAppMetrics().map(({ type, memory }) => ({ type, kib: memory.workingSetSize }))

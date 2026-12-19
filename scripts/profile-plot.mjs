@@ -82,7 +82,7 @@ const tooltip = (r, i) =>
   )
 const software = device.software || device.fallback || system.emulated
 text(30, 38, heading, ink, 22, 'start', 650)
-text(1088, 36, 'ASTRA ENGINE   /   ' + system.version, shade, 14, 'end', 600)
+text(1088, 36, 'EVERLIGHT ENGINE   /   ' + system.version, shade, 14, 'end', 600)
 text(
   30,
   68,

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { desktop, shortcut } from './desktop.mjs'
 import { compare, measureRGB } from './pixels.mjs'
-import { parseWorld, plant } from 'astra-engine/core'
+import { parseWorld, plant } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { verifyExport } from './analysis-export.mjs'
 

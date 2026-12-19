@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 // No renderer-chosen filesystem paths, generic channels, or Node APIs.
-contextBridge.exposeInMainWorld('astra', {
+contextBridge.exposeInMainWorld('everlight', {
   platform: process.platform,
   versions: { electron: process.versions.electron, chrome: process.versions.chrome },
   startupWorld: () => ipcRenderer.invoke('world:startup'),

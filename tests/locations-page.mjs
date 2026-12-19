@@ -3,10 +3,10 @@ import { resolve, join } from 'node:path'
 import { readFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 
 const out = resolve(process.env.OUT ?? 'artifacts/locations')
-const html = await readFile(join(out, 'astra-locations.ko.html'), 'utf8')
+const html = await readFile(join(out, 'everlight-locations.ko.html'), 'utf8')
 const { entries } = JSON.parse(await readFile(join(out, 'results.json'), 'utf8'))
 const { photos, groups } = JSON.parse(await readFile('docs/references/terrain.json', 'utf8'))
 const saved = join(out, 'downloads')
@@ -62,7 +62,7 @@ try {
   assert.equal(await nav.count(), entries.length)
   let total = 0
   for (const [i, entry] of entries.entries()) {
-    const name = 'Astra-field-' + serial(i) + '.json'
+    const name = 'Everlight-field-' + serial(i) + '.json'
     const world = parseWorld(entry.text)
     assert.equal(world.name, entry.name)
     await nav.nth(i).click()
@@ -182,7 +182,7 @@ try {
       await el('apply').click()
       assert.ok(await el('changes').isVisible())
     }
-    const linkedName = 'Astra-field-' + serial(i) + '-linked.json'
+    const linkedName = 'Everlight-field-' + serial(i) + '-linked.json'
     assert.ok((await el('command').innerText()).includes(linkedName))
     const [edited] = await Promise.all([page.waitForEvent('download'), el('save').click()])
     assert.equal(edited.suggestedFilename(), linkedName)

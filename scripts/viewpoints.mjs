@@ -1,4 +1,4 @@
-import { frameIndex, parseWorld, serializeWorld, surfaceAt, maxDetailSites } from 'astra-engine/core'
+import { frameIndex, parseWorld, serializeWorld, surfaceAt, maxDetailSites } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { appendViews, scout, alignViews } from './skyline.mjs'
 

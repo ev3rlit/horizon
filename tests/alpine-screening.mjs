@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { hash } from '../scripts/alpine-audit.mjs'
-const root = resolve(process.env.SCREEN ?? 'artifacts/Astra-Alpine')
+const root = resolve(process.env.SCREEN ?? 'artifacts/Everlight-Alpine')
 const out = resolve(process.env.OUT ?? 'artifacts/alpine-screen')
 await mkdir(out, { recursive: true })
 const manifest = (await readFile(join(root, 'SHA256SUMS'), 'utf8')).trimEnd().split('\n')

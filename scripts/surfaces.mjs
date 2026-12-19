@@ -13,7 +13,7 @@ const ffmpeg = (input, args) =>
   })
 const manifest = JSON.parse(await readFile(root + 'sources.json', 'utf8'))
 const cache = process.env.SURFACE_CACHE
-const userAgent = 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)'
+const userAgent = 'EverlightTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)'
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const convert = (input, args) => execFileSync('magick', args, { input, maxBuffer: 12 * 1024 * 1024 })
 async function source({ id, side, files }, channel) {
@@ -45,7 +45,7 @@ async function source({ id, side, files }, channel) {
   return convert(bytes, ['jpg:-', '-strip', '-resize', side + 'x' + side, '-depth', '8', 'RGB:-'])
 }
 const credits = [
-  desert ? 'Astra Engine · 사막 표면 자료' : 'Astra Engine · 툰드라 표면 자료',
+  desert ? 'Everlight Engine · 사막 표면 자료' : 'Everlight Engine · 툰드라 표면 자료',
   'Poly Haven · CC0 1.0 · https://polyhaven.com/license',
   'https://creativecommons.org/publicdomain/zero/1.0/',
   'Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.',

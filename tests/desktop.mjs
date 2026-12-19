@@ -23,7 +23,7 @@ export async function packagedHash(app) {
 }
 
 export async function desktop(args, run) {
-  const binary = process.env.ASTRA_EXECUTABLE
+  const binary = process.env.EVERLIGHT_EXECUTABLE
   const start = performance.now()
   const app = await launch([...(binary ? [] : [asar]), ...args], binary)
   try {

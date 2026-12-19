@@ -18,11 +18,11 @@ for (const [title, key] of [
   ['Romsdalen', '08-romsdalen'],
   ['Underleaf', '07-jungfrau'],
 ]) {
-  process.env.ASTRA_EXECUTABLE = join(root, title + '.command')
+  process.env.EVERLIGHT_EXECUTABLE = join(root, title + '.command')
   const w = JSON.parse(await readFile('worlds/' + key + '.json', 'utf8'))
   shots[title] = await desktop([], async ({ app, page, size, capture }) => {
     await size(1152, 590)
-    await page.waitForFunction((n) => document.title === 'Astra Player · ' + n, w.name)
+    await page.waitForFunction((n) => document.title === 'Everlight Player · ' + n, w.name)
     await page.waitForFunction(() => document.querySelector('canvas').width === 1152)
     await page.keyboard.press('i')
     const hud = page.locator('#hud')

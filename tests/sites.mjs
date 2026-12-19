@@ -14,7 +14,7 @@ import {
   terrainProbe,
   surfaceAt,
   surveyCamera,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { scoutWorld } from '../scripts/viewpoints.mjs'
 import { foreground } from './site-profile.mjs'
 const out = process.env.OUT ?? 'artifacts/detail-sites'

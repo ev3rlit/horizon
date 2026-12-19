@@ -12,7 +12,7 @@ import {
   frameTime,
   clipping,
   surveyCamera,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 
 const path = 'worlds/00-rime.json'
 const world = parseWorld(await readFile(path, 'utf8'))

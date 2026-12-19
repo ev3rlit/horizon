@@ -239,7 +239,7 @@ export function virtualTerrain(
         pool = terrainPool(source, data.pages, settings, reflect ? water : undefined)
         pool.stats.buildMs = performance.now() - start
         const view = new T.Mesh(pool.geometry, land.material)
-        view.name = 'Astra terrain · resident pages'
+        view.name = 'Everlight terrain · resident pages'
         view.receiveShadow = true
         view.frustumCulled = false
         view.onBeforeRender = land.onBeforeRender
@@ -253,7 +253,7 @@ export function virtualTerrain(
         shadowMaterial.shadowSide = T.DoubleSide
         const shadow = new T.Mesh(caster, shadowMaterial)
         shadow.layers.set(terrainShadowLayer)
-        shadow.name = 'Astra terrain · fixed caster'
+        shadow.name = 'Everlight terrain · fixed caster'
         shadow.castShadow = true
         land.layers.disableAll()
         land.castShadow = false

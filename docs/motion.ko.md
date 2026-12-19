@@ -2,18 +2,18 @@
 
 강둑을 걸으면 앞쪽 자갈이 화면을 빠르게 지나가고 먼 봉우리는 거의 같은 위치에 남는다. 그런데 지형이 있는 공간에서는 멀리 있는 산이 더 많이 움직이는 구도도 나온다. **카메라의 위치, 방향과 화각을 나누어 측정**하면 이유를 알 수 있다.
 
-![Astra의 카메라 경로에서 전경과 중경, 원경에 고정한 지표의 이동량](stills/motion.jpg)
+![Everlight의 카메라 경로에서 전경과 중경, 원경에 고정한 지표의 이동량](stills/motion.jpg)
 
 ## 시차 관찰실 사용법
 
-1. `astra-motion.ko.html`을 H.264를 재생할 수 있는 데스크톱 브라우저로 연다. 네 구간 중 하나를 1~4로 선택한다. 각 구간은 24 Hz로 평가한 연속 96프레임이다. 영상 전체는 16초다.
+1. `everlight-motion.ko.html`을 H.264를 재생할 수 있는 데스크톱 브라우저로 연다. 네 구간 중 하나를 1~4로 선택한다. 각 구간은 24 Hz로 평가한 연속 96프레임이다. 영상 전체는 16초다.
 2. **M**으로 표식을 껐다 켠다. **Space**는 재생과 정지, **←**와 **→**는 한 프레임씩 이동한다. Shift와 함께 누르면 24프레임씩 이동한다. 0.25배속에서 지면과 먼 능선의 이동을 비교하기 쉽다.
 3. **이 구도로 월드 저장**을 선택한다. 내려받은 파일에 해당 월드의 24 Hz 프레임 번호와 눈 위치, 주시점, 수직 화각이 북마크로 추가된다. 파일을 Studio에 끌어 놓고 **시차 관찰** 북마크를 선택한다. 경로의 움직임도 이어서 확인할 수 있다.
 4. 프로그램으로 다시 그리려면 파일을 빌드한 저장소 루트에 둔다. 예를 들어 첫 구간의 마지막 화면은 아래와 같이 연다.
 
 ```sh
-npm run player -- --open=./Astra-03-krossa-095.json --bookmark=motion-95 --gate
-npm start -- --open=./Astra-03-krossa-095.json --bookmark=motion-95 --gate
+npm run player -- --open=./Everlight-03-krossa-095.json --bookmark=motion-95 --gate
+npm start -- --open=./Everlight-03-krossa-095.json --bookmark=motion-95 --gate
 ```
 
 월드의 시간과 영상 안의 프레임은 구분한다. 두 번째 구간의 첫 화면은 영상의 4초 지점이며 Krossá의 420프레임, 즉 월드 안에서 17.5초인 시점이다. 95프레임은 한 구간의 시작에서 95/24초가 지난 표본이다.
@@ -65,7 +65,7 @@ node tests/motion.mjs
 node tests/motion-player.mjs
 ```
 
-[촬영 검사](../tests/reel.mjs)는 같은 캔버스와 런타임으로 네 구간을 그린다. 구간마다 한 프레임은 `Runtime.capture`와 비교한다. [관찰실 빌드](../scripts/motion.mjs)는 원본 PNG마다 SHA-256을 계산하고 순서대로 합친 해시와 MP4 해시, 구간별 시작과 끝의 눈 위치, 시드와 프레임 범위를 확인한다. 결과는 `artifacts/motion/astra-motion.ko.html`이다.
+[촬영 검사](../tests/reel.mjs)는 같은 캔버스와 런타임으로 네 구간을 그린다. 구간마다 한 프레임은 `Runtime.capture`와 비교한다. [관찰실 빌드](../scripts/motion.mjs)는 원본 PNG마다 SHA-256을 계산하고 순서대로 합친 해시와 MP4 해시, 구간별 시작과 끝의 눈 위치, 시드와 프레임 범위를 확인한다. 결과는 `artifacts/motion/everlight-motion.ko.html`이다.
 
 [브라우저 검사](../tests/motion.mjs)는 H.264에서 12프레임을 읽어 원본 PNG와 비교하고 네 개의 새 북마크를 검증한다. [독립 Player 검사](../tests/motion-player.mjs)는 각 구간의 마지막 시점을 월드 JSON에서 복원하고 1,920×800으로 다시 캡처한다. 이때 비교 기준은 인코딩 전 PNG다. 1,920×900의 콘텐츠 영역을 만들 수 있는 디스플레이와 동일한 내부 렌더 해상도가 필요하다.
 

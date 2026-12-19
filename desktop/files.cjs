@@ -50,7 +50,7 @@ async function saveWorld(file, source) {
   }
   // A sibling temporary file keeps rename on the target volume. Only
   // publish a complete, flushed document. Keep the old copy on failure.
-  const temp = path.join(path.dirname(file), '.astra-' + randomUUID() + '.tmp')
+  const temp = path.join(path.dirname(file), '.everlight-' + randomUUID() + '.tmp')
   const handle = await fs.open(temp, 'wx', 0o600)
   try {
     try {

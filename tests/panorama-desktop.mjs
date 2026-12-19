@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { desktop } from './desktop.mjs'
 import { compare, measureRGB } from './pixels.mjs'
 
@@ -14,12 +14,12 @@ const read = (path) => readFile(join(out, path), 'utf8').then(JSON.parse)
 const hash = (b) => createHash('sha256').update(b).digest('hex')
 const { report } = await read('checks.json')
 const { device } = await read('results.json')
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 await mkdir(dest, { recursive: true })
 const results = []
 for (const { number, file, id, frame, sha256, preview } of report) {
   assert.match(number, /^\d\d$/)
-  assert.equal(file, 'Astra-panorama-' + number + '.json')
+  assert.equal(file, 'Everlight-panorama-' + number + '.json')
   const path = join(out, 'downloads', file)
   const source = await readFile(path)
   const photo = await readFile(join(out, 'downloads', number + '-rotated.png'))
@@ -39,7 +39,7 @@ for (const { number, file, id, frame, sha256, preview } of report) {
       if (player) {
         await page.waitForFunction(
           (name) =>
-            document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+            document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
           doc.name,
         )
         assert.equal(await page.locator('#error').innerText(), '')

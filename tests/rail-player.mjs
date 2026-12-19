@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { number, sha, json, fingerprint } from '../scripts/sequence/store.mjs'
 import { packagedBookmark } from './packaged-bookmark.mjs'
 
@@ -15,7 +15,7 @@ const read = (path) => readFile(path, 'utf8').then(JSON.parse)
 const { results } = await read(join(inputs, 'results.json'))
 const engine = await fingerprint()
 assert.equal(results.length, 6)
-process.env.ASTRA_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
 const views = []
 let archive
 for (const { name, world: hash, source, input, photos } of results) {

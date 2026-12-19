@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { parseArgs } from 'node:util'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { readWorld } from '../desktop/files.cjs'
 import { compileExample } from '../examples/compile.mjs'
 import { groundPath } from './rail/path.mjs'

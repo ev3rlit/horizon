@@ -19,7 +19,7 @@ const replaceOnce = (input, anchor, value) => {
   assert.equal(input.split(anchor).length, 2, 'HMR 시험 대상이 유일하지 않습니다. ' + anchor)
   return input.replace(anchor, value)
 }
-const iteration = replaceOnce(await readFile(ui, 'utf8'), 'ASTRA <b>ENGINE', 'ASTRA <b>ITERATION')
+const iteration = replaceOnce(await readFile(ui, 'utf8'), 'EVERLIGHT <b>ENGINE', 'EVERLIGHT <b>ITERATION')
 const code = await readFile(shader, 'utf8')
 const brokenMaterial = replaceOnce(
   code,
@@ -32,9 +32,9 @@ const outputs = code.match(/^ +mat\.fragmentNode = .+$/gm)
 assert.equal(outputs?.length, 1, '기본 표면의 fragmentNode 대입 위치를 확인하세요.')
 const brokenProgram = replaceOnce(code, '  cameraPosition,', '  expression, cameraPosition,').replace(
   outputs[0],
-  "    mat.fragmentNode = expression('astraShaderError','vec4')",
+  "    mat.fragmentNode = expression('everlightShaderError','vec4')",
 )
-assert.ok(brokenProgram.includes('astraShaderError'))
+assert.ok(brokenProgram.includes('everlightShaderError'))
 async function draft(path) {
   const w = JSON.parse(await readFile(path, 'utf8'))
   Object.assign(w.render, { bloom: 0, resolution: 0.5, terrainCells: 192 })
@@ -203,7 +203,7 @@ await browserTest(
     failShader = false
     badSource = true
     server.watcher.emit('change', shader)
-    await error.filter({ hasText: 'astraShaderError' }).waitFor()
+    await error.filter({ hasText: 'everlightShaderError' }).waitFor()
     await page.locator('.loading').waitFor({ state: 'hidden' })
     assert.match(await error.innerText(), /셰이더 컴파일 오류/)
     console.log((await error.innerText()).split('\n')[0])

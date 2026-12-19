@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
-import { parseWorld, serializeWorld } from 'astra-engine/core'
+import { parseWorld, serializeWorld } from 'everlight-engine/core'
 import { compare, measureRGB } from './pixels.mjs'
 import { desktop, packagedHash, shortcut } from './desktop.mjs'
 import { sha, json } from '../scripts/sequence/store.mjs'
@@ -12,7 +12,7 @@ const out = resolve(process.env.OUT ?? join(input, 'desktop'))
 const expected = JSON.parse(await readFile(join(input, 'results.json'), 'utf8'))
 const { width, height } = expected
 await mkdir(out, { recursive: true })
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const flags = ['--gate', '--bookmark=outer']
 if (expected.device.api === 'WebGL 2') flags.push('--webgl')
 const report = { width, height, views: [] }

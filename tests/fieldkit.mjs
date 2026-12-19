@@ -4,12 +4,12 @@ import { access, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
-const root = resolve(process.env.OUT ?? 'artifacts/Astra-Terrain')
+const root = resolve(process.env.OUT ?? 'artifacts/Everlight-Terrain')
 const records = (await readFile(resolve(root, 'SHA256SUMS.txt'), 'utf8')).trim().split('\n')
-const highlands = records.some((row) => row.endsWith('  pages/astra-sections.ko.html'))
-const video = records.some((row) => row.endsWith('  pages/astra-crossing.ko.html'))
-const finder = records.some((row) => row.endsWith('  pages/astra-finder.ko.html'))
-const ridge = records.some((row) => row.endsWith('  pages/astra-ridge.ko.html'))
+const highlands = records.some((row) => row.endsWith('  pages/everlight-sections.ko.html'))
+const video = records.some((row) => row.endsWith('  pages/everlight-crossing.ko.html'))
+const finder = records.some((row) => row.endsWith('  pages/everlight-finder.ko.html'))
+const ridge = records.some((row) => row.endsWith('  pages/everlight-ridge.ko.html'))
 assert.equal(records.length, (highlands ? 61 : 45) + Number(finder) + Number(ridge))
 assert.equal(records.filter((row) => row.endsWith('.json')).length, highlands ? 20 : 15)
 assert.equal(new Set(records.map((line) => line.split('  ')[1])).size, records.length)
@@ -62,7 +62,7 @@ try {
     assert.ok((await page.locator('#world').getAttribute('href')).includes(id))
     assert.equal(
       await page.locator('#pano').getAttribute('href'),
-      'pages/astra-panorama.ko.html#0' + [1, 3, 4][i],
+      'pages/everlight-panorama.ko.html#0' + [1, 3, 4][i],
     )
     assert.equal(await page.locator('#detail').getAttribute('href'), 'worlds/' + id + '-detail.json')
     assert.ok(page.url().endsWith('#' + id))
@@ -104,11 +104,11 @@ try {
       const mark = world.bookmarks.find((b) => b.id === 'outer')
       assert.equal(
         await page.locator('#outerPhoto').getAttribute('href'),
-        'pages/astra-terrain-atlas.ko.html#' + mark.reference,
+        'pages/everlight-terrain-atlas.ko.html#' + mark.reference,
       )
       assert.equal(
         await page.locator('#outerSection').getAttribute('href'),
-        'pages/astra-sections.ko.html#' + id + '-detail',
+        'pages/everlight-sections.ko.html#' + id + '-detail',
       )
       if (i === 1) await range.screenshot({ path: 'artifacts/fieldkit-horizon.png' })
     }
@@ -137,7 +137,7 @@ try {
     assert.equal(await row.locator('.pigment').textContent(), world.terrain.high)
     assert.equal(
       await row.locator('.original').getAttribute('href'),
-      'pages/astra-terrain-atlas.ko.html#' + world.bookmarks[0].reference,
+      'pages/everlight-terrain-atlas.ko.html#' + world.bookmarks[0].reference,
     )
     const dimensions = await row.locator('a.view img').evaluateAll(async (list) =>
       Promise.all(
@@ -283,7 +283,7 @@ try {
   if (ridge) {
     await page.goto(host + '/index.html#03-krossa')
     const b = page.locator('#ridge')
-    assert.equal(await b.getAttribute('href'), 'pages/astra-ridge.ko.html')
+    assert.equal(await b.getAttribute('href'), 'pages/everlight-ridge.ko.html')
     assert.match(await b.textContent(), /113개 지점/)
     await b.click({ timeout: 60000 })
     await page
@@ -296,7 +296,7 @@ try {
     await page.goto(host + '/index.html#03-krossa')
     const button = page.locator('#finder')
     const total = (await button.textContent()).match(/(\d+)개 시점/)[1]
-    assert.equal(await button.getAttribute('href'), 'pages/astra-finder.ko.html')
+    assert.equal(await button.getAttribute('href'), 'pages/everlight-finder.ko.html')
     await button.click({ timeout: 60000 })
     await page.locator('#hits button[aria-pressed=true]').waitFor({ state: 'attached', timeout: 90000 })
     assert.equal(await page.locator('#found').textContent(), '1–5 / ' + total)
@@ -321,7 +321,7 @@ try {
       const link = route.locator('.path a').nth(i)
       assert.equal(
         await link.getAttribute('href'),
-        'pages/astra-crossing' + (video ? '' : '-pairs') + '.ko.html#frame=' + frame,
+        'pages/everlight-crossing' + (video ? '' : '-pairs') + '.ko.html#frame=' + frame,
       )
       await jump(link, '#frame:not(:empty)', '#' + frame)
     }

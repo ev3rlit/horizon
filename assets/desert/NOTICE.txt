@@ -1,4 +1,4 @@
-Astra Engine · 사막 표면 자료
+Everlight Engine · 사막 표면 자료
 Poly Haven · CC0 1.0 · https://polyhaven.com/license
 https://creativecommons.org/publicdomain/zero/1.0/
 Diffuse, OpenGL Normal, ARM 원본 1k JPEG를 가공했습니다.

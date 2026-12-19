@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { fps } from 'astra-engine/core'
+import { fps } from 'everlight-engine/core'
 import { profile, last, stride, gate } from './crossing/profile.mjs'
 import { sha, number, json, fingerprint } from './sequence/store.mjs'
 import { checkTools, encode } from './sequence/encode.mjs'
@@ -160,7 +160,7 @@ const page = template
   .replace('/*DATA*/', () => JSON.stringify(data).replaceAll('<', '\\u003c'))
   .replace('/*MOVIE*/', () => encoded)
 report.html = sha(page)
-const file = values.movie ? 'astra-crossing.ko.html' : 'astra-crossing-pairs.ko.html'
+const file = values.movie ? 'everlight-crossing.ko.html' : 'everlight-crossing-pairs.ko.html'
 await writeFile(join(out, file), page)
 await writeFile(join(out, values.movie ? 'results.json' : 'pairs.json'), json(report))
 console.log(file, Buffer.byteLength(page), report.html)

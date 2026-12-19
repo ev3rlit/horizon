@@ -14,7 +14,7 @@ import {
   surveyCamera,
   terrainMesh,
   terrainProbe,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { camera, terrainRay } from '../motion/geometry.mjs'

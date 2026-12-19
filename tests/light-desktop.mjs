@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { parseWorld, surveyCamera } from 'astra-engine/core'
+import { parseWorld, surveyCamera } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { lightMeter, suggest, transect } from '../examples/cloud-light.mjs'
 import { desktop, packagedHash, shortcut } from './desktop.mjs'
@@ -29,8 +29,8 @@ const output = structuredClone(world)
 Object.assign(output.environment, { azimuth: side.azimuth, elevation: side.elevation })
 assert.notDeepEqual(output, world)
 const flags = ['--gate', '--bookmark=' + mark.id, ...(process.env.GL === '1' ? ['--webgl'] : [])]
-if (!process.env.ASTRA_EXECUTABLE)
-  process.env.ASTRA_EXECUTABLE = JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+if (!process.env.EVERLIGHT_EXECUTABLE)
+  process.env.EVERLIGHT_EXECUTABLE = JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 await mkdir(out, { recursive: true })
 const result = { frame: mark.frame, reference: mark.reference, sight, initial, side, files: [] }
 console.log(initial, side)
@@ -81,7 +81,7 @@ for (const [i, name] of ['cloudbreak', 'cloudbreak-side'].entries()) {
     page.setDefaultTimeout(90000)
     await size(1152, 720)
     await page.waitForFunction(
-      (name) => document.title === 'Astra Player · ' + name || !document.querySelector('#error').hidden,
+      (name) => document.title === 'Everlight Player · ' + name || !document.querySelector('#error').hidden,
       world.name,
     )
     assert.equal(await page.locator('#error').innerText(), '')

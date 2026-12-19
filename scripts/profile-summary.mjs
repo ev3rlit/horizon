@@ -20,7 +20,7 @@ const summaries = {
   'cells-192': '지형 192칸',
 }
 const rows = [
-  '# Astra Engine ' + system.version + ' · ' + device.api + ' 프로파일',
+  '# Everlight Engine ' + system.version + ' · ' + device.api + ' 프로파일',
   '',
   (system.revision ? system.revision + ' · ' : '') +
     system.os +

@@ -22,7 +22,7 @@
   const large = get('large'),
     notice = get('notice')
   const bindings = entries.map(() => new Map())
-  const filename = (i) => 'Astra-field-' + serial(i) + (bindings[i].size ? '-linked' : '') + '.json'
+  const filename = (i) => 'Everlight-field-' + serial(i) + (bindings[i].size ? '-linked' : '') + '.json'
   const current = (button, yes) => button.setAttribute('aria-current', String(yes))
   let world = -1,
     view = -1,

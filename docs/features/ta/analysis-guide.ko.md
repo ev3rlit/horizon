@@ -79,7 +79,7 @@ npm run test:mask-tiles
 `npm run build:core` 후 저장소 루트의 ESM 스크립트에서 실행할 수 있다. 아래 예시는 동쪽으로 올라가는 45° 평면이다.
 
 ```js
-import { analysisRegion, sampleTerrainGrid, analyzeTerrain } from 'astra-engine/core'
+import { analysisRegion, sampleTerrainGrid, analyzeTerrain } from 'everlight-engine/core'
 
 const region = analysisRegion(0, 0, 3)
 const grid = sampleTerrainGrid((x, z) => x, region, 3)

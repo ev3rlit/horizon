@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { parseWorld, surveyCamera } from 'astra-engine/core'
+import { parseWorld, surveyCamera } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { desktop, packagedHash } from './desktop.mjs'
 import { compare } from './pixels.mjs'
@@ -26,7 +26,7 @@ const proof = {
   terrain: (terrain.surround ?? terrain).indices.length / 3,
   views: [],
 }
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json')).binary
 const stops =
   process.argv.length > 3 ? process.argv.slice(3) : [world.bookmarks[0].id, world.bookmarks.at(-1).id]
 for (const id of stops) {

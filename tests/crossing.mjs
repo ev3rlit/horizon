@@ -14,7 +14,7 @@ import {
   surfaceAt,
   surveyCamera,
   terrainProbe,
-} from 'astra-engine/core'
+} from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { scoutWorld } from '../scripts/viewpoints.mjs'
 import { section } from './section-geometry.mjs'

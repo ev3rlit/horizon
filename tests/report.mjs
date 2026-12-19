@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
 const version = '0.1.1'
-const html = await readFile('artifacts/astra-engine-' + version + '-lab.ko.html', 'utf8')
+const html = await readFile('artifacts/everlight-engine-' + version + '-lab.ko.html', 'utf8')
 const browser = await chromium.launch({
   chromiumSandbox: true,
   ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],

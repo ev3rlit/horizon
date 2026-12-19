@@ -1,7 +1,7 @@
 import { compileExample } from './compile.mjs'
 import { parseArgs } from 'node:util'
 import { readWorld } from '../desktop/files.cjs'
-import { parseWorld, evaluate, frameIndex, frameTime, surveyCamera, fps } from 'astra-engine/core'
+import { parseWorld, evaluate, frameIndex, frameTime, surveyCamera, fps } from 'everlight-engine/core'
 
 const usage = '사용법  node examples/check-world.mjs <월드.json> [--frame=240] [--json]'
 async function inspect() {

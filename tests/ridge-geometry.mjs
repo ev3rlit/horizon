@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { bins, skyline } from '../scripts/ridge/profile.mjs'
 import { sites } from '../scripts/ridge/terrain.mjs'

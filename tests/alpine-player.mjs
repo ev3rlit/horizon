@@ -10,7 +10,7 @@ import { sites } from './alpine-cases.mjs'
 
 const out = process.env.OUT ?? 'artifacts/alpine-player'
 await mkdir(out, { recursive: true })
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const results = {}
 const labels = ['기존 인스턴스 초지', '피복 0', '표면 피복', '이끼 둔덕', '9겹 셸', '이끼층만']
 const original = '월드 원본'

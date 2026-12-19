@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tarball = resolve('artifacts', name + '-' + version + '.tgz')
-const root = await mkdtemp(join(tmpdir(), 'astra-consumer-'))
+const root = await mkdtemp(join(tmpdir(), 'everlight-consumer-'))
 try {
   await writeFile(join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   const npm = (...args) =>
@@ -32,9 +32,9 @@ try {
     `
     import assert from 'node:assert/strict'
     import { readFile } from 'node:fs/promises'
-    import { Runtime, analysisRegion, sampleTerrainGrid, analyzeTerrain } from 'astra-engine/core'
-    import { compileExample } from './node_modules/astra-engine/examples/compile.mjs'
-    const path = import.meta.resolve('astra-engine/worlds/03-krossa.json')
+    import { Runtime, analysisRegion, sampleTerrainGrid, analyzeTerrain } from 'everlight-engine/core'
+    import { compileExample } from './node_modules/everlight-engine/examples/compile.mjs'
+    const path = import.meta.resolve('everlight-engine/worlds/03-krossa.json')
     const source = await readFile(new URL(path),'utf8')
     const frames = []
     const host = {
@@ -71,7 +71,7 @@ try {
   const wide = guide.split('```js\n')[4].split('```')[0]
   await writeFile(join(root, 'wide.mjs'), wide)
   assert.match(run('wide.mjs'), /추가 정점 38512/)
-  const both = run('node_modules/astra-engine/examples/headless.mjs')
+  const both = run('node_modules/everlight-engine/examples/headless.mjs')
   assert.match(both, /Boreal Reach/)
   assert.match(both, /Solace Basin/)
   assert.match(both, /Krossá Highlands/)
@@ -80,16 +80,16 @@ try {
   assert.match(both, /Namib Sand Sea/)
   assert.match(both, /Jungfrau/)
   assert.match(both, /Romsdalen/)
-  const sky = run('node_modules/astra-engine/examples/cloud-light.mjs')
+  const sky = run('node_modules/everlight-engine/examples/cloud-light.mjs')
   assert.match(sky, /Krossá Highlands/)
   assert.match(sky, /0\.815.*0\.993.*0\.703/)
   assert.match(sky, /102.*19.*0\.818.*0\.463.*0\.232/)
   const check = (...args) =>
-    spawnSync(process.execPath, ['node_modules/astra-engine/examples/check-world.mjs', ...args], {
+    spawnSync(process.execPath, ['node_modules/everlight-engine/examples/check-world.mjs', ...args], {
       cwd: root,
       encoding: 'utf8',
     })
-  const boreal = 'node_modules/astra-engine/worlds/01-boreal.json'
+  const boreal = 'node_modules/everlight-engine/worlds/01-boreal.json'
   const good = check(boreal, '--frame=216', '--json')
   assert.equal(good.status, 0, good.stderr)
   const survey = JSON.parse(good.stdout)
@@ -100,18 +100,18 @@ try {
   assert.equal(survey.path.submerged, null)
   assert.equal(survey.path.noDirection, null)
   assert.equal(survey.path.outside, null)
-  const terrainOnly = check('node_modules/astra-engine/worlds/03-krossa.json', '--frame=192', '--json')
+  const terrainOnly = check('node_modules/everlight-engine/worlds/03-krossa.json', '--frame=192', '--json')
   assert.equal(terrainOnly.status, 0, terrainOnly.stderr)
   const scenery = JSON.parse(terrainOnly.stdout)
   assert.ok(scenery.plants > 0 && scenery.rocks > 0 && scenery.path.minimum.meters > 0)
   for (const id of ['04-stokksnes', '05-landmannalaugar']) {
-    const trial = check('node_modules/astra-engine/worlds/' + id + '.json', '--frame=156', '--json')
+    const trial = check('node_modules/everlight-engine/worlds/' + id + '.json', '--frame=156', '--json')
     assert.equal(trial.status, 0, trial.stderr)
     const { path, rocks } = JSON.parse(trial.stdout)
     assert.ok(rocks > 0 && path.minimum.meters > 3)
     assert.equal(path.submerged, null)
   }
-  const desert = check('node_modules/astra-engine/worlds/06-namib.json', '--frame=360', '--json')
+  const desert = check('node_modules/everlight-engine/worlds/06-namib.json', '--frame=360', '--json')
   assert.equal(desert.status, 0, desert.stderr)
   const namib = JSON.parse(desert.stdout)
   assert.ok(namib.plants > 0 && namib.path.minimum.meters >= 3)

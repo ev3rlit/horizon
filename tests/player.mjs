@@ -47,7 +47,7 @@ try {
     window.initial = document.querySelector('canvas')
     return {
       node: typeof window.require,
-      methods: Object.keys(window.astra),
+      methods: Object.keys(window.everlight),
       loaded: performance.getEntriesByType('resource').map((r) => r.name),
     }
   })

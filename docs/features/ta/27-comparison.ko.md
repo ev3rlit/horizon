@@ -6,7 +6,7 @@
 
 ## 관찰 대상
 
-| 레퍼런스 | 관찰할 특징 | Astra에서 비교할 장면 |
+| 레퍼런스 | 관찰할 특징 | Everlight에서 비교할 장면 |
 |---|---|---|
 | Battlefield 1 — Sinai Desert | 사막의 규모, 모래 재질, 모래바람 | [나미브](../../../worlds/06-namib.json)의 `sea`, `ripples`, `clay`를 [해안 사구](../../../worlds/04-stokksnes.json)와 비교한다. |
 | Star Wars Battlefront — Tatooine | 사암, 모래, 지형과 자연물의 일체감 | Stokksnes의 `dawn`과 `strata`에서 접점과 입도를 본다. |
@@ -46,6 +46,6 @@
 
 [사막·산맥 실측](landscape-guide.ko.md)에 같은 카메라에서 그린 대조 설정과 현재 월드를 나란히 두었다.
 
-1. 게임 화면에서 관찰한 특징, [실제 현장 사진](../../references/README.md)에서 관찰한 특징과 Astra의 목표를 따로 쓴다. 지형은 독자적으로 구성한다.
+1. 게임 화면에서 관찰한 특징, [실제 현장 사진](../../references/README.md)에서 관찰한 특징과 Everlight의 목표를 따로 쓴다. 지형은 독자적으로 구성한다.
 2. 사구는 낮은 사광과 역광, 산맥은 계곡 입구와 능선 위에서 비교한다. 렌즈와 카메라 높이 차이를 기록한다.
 3. [검증 절차](26-validation.ko.md)를 따라 같은 월드에서 한 변수만 바꾼다. 채택 여부는 관찰과 비용 측정 후 정한다.

@@ -1,7 +1,7 @@
 // A smoothing fit in the *same* cardinal Hermite basis that Player uses.
 // Elevation is a linear combination of at most four key heights. Building
 // each unit response through cameraAt keeps endpoint conventions identical.
-import { cameraAt, fps } from 'astra-engine/core'
+import { cameraAt, fps } from 'everlight-engine/core'
 
 const zeros = (n) => new Float64Array(n)
 

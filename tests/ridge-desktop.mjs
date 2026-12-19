@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sha, json, fingerprint } from '../scripts/sequence/store.mjs'
 import { desktop, packagedHash } from './desktop.mjs'
 import { compare } from './pixels.mjs'
@@ -13,8 +13,8 @@ const { guides, engine, html } = await read('results.json')
 assert.equal(engine, await fingerprint())
 const tested = await read('checks.json')
 assert.equal(tested.html, html)
-assert.equal(sha(await readFile(join(home, 'astra-ridge.ko.html'))), html)
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json')).binary
+assert.equal(sha(await readFile(join(home, 'everlight-ridge.ko.html'))), html)
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json')).binary
 const report = { engine, html, views: [] }
 for (const g of [...guides, { ref: 'local' }]) {
   const { ref } = g

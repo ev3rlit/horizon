@@ -9,7 +9,7 @@ import { PNG } from 'pngjs'
 // Independently read the CLI output without using the engine or Studio's
 // formatters. The two cameras sit at the centre of their requested regions.
 export async function verifyExport(name, span, heading, fields, route) {
-  const temp = await mkdtemp(join(tmpdir(), 'astra-masks-'))
+  const temp = await mkdtemp(join(tmpdir(), 'everlight-masks-'))
   try {
     const input = 'worlds/' + name + '.json'
     const folder = join(temp, 'bake')

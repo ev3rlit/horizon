@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sites, captureSite } from './ridge/terrain.mjs'
 import { unpackRidge, findRidges, scoreRidge, makeRidgeWorld, gate } from './ridge/fit.mjs'
 import { sha, json, fingerprint } from './sequence/store.mjs'
@@ -129,6 +129,6 @@ const html = (await load('page.html'))
   .replace('/*DATA*/', () => JSON.stringify(data).replaceAll('<', '\\u003c'))
 report.html = sha(html)
 report.bytes = Buffer.byteLength(html)
-await writeFile(join(home, 'astra-ridge.ko.html'), html)
+await writeFile(join(home, 'everlight-ridge.ko.html'), html)
 await writeFile(join(home, 'results.json'), json(report))
 console.log('Local skyline fitter', report.html, report.bytes)

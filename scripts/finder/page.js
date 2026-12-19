@@ -16,7 +16,7 @@ let active = null,
   first = 0,
   localURL,
   loading = 0
-const sourceId = (scene) => 'Astra-' + (active?.serial || 'photo') + '-' + scene.key + '.json'
+const sourceId = (scene) => 'Everlight-' + (active?.serial || 'photo') + '-' + scene.key + '.json'
 const sceneName = (scene) => scene.region + '  /  ' + scene.label
 const kind = (t) => types[t]
 function link(url, title) {
@@ -329,7 +329,7 @@ $('local').onchange = () => {
 }
 note('notices', notices)
 note('count', photos.length + '장')
-note('version', 'Astra Engine  /  ' + version)
+note('version', 'Everlight Engine  /  ' + version)
 for (const [t, name] of Object.entries(types)) {
   if (t === 'all' || views.some((v) => v.type === t)) $('type').add(new Option(name, t))
 }

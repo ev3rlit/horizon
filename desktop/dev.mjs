@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 const server = await createServer({ server: { host: '127.0.0.1', strictPort: true, port: 5173 } })
 await server.listen()
 server.printUrls()
-const child = spawn(electron, ['.', '--astra-dev', ...process.argv.slice(2)], { stdio: 'inherit' })
+const child = spawn(electron, ['.', '--everlight-dev', ...process.argv.slice(2)], { stdio: 'inherit' })
 child.on('error', async (error) => {
   console.error(error.message)
   await server.close()

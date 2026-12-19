@@ -149,7 +149,7 @@ export class ThreeRenderer implements Renderer {
       }
     }
     this.timer = new GpuTimer(gpu, this.device.timestamp, this.lost)
-    console.info('Astra GPU', this.device)
+    console.info('Everlight GPU', this.device)
   }
   static async create(
     canvas: HTMLCanvasElement,

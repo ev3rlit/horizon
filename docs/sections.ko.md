@@ -1,6 +1,6 @@
 # 카메라에서 지형까지의 거리 재기
 
-`astra-sections.ko.html`을 데스크톱 브라우저에서 연다. 오른쪽에서 **설산 너머의 골짜기**를 고른 뒤 **가장 먼 점**을 누른다. 카메라는 지표에서 28 m 위에 있고, 주황색 원은 수평 거리로 **21,123 m** 앞에 있다. 이 사이에 몇 겹의 봉우리가 있을까.
+`everlight-sections.ko.html`을 데스크톱 브라우저에서 연다. 오른쪽에서 **설산 너머의 골짜기**를 고른 뒤 **가장 먼 점**을 누른다. 카메라는 지표에서 28 m 위에 있고, 주황색 원은 수평 거리로 **21,123 m** 앞에 있다. 이 사이에 몇 겹의 봉우리가 있을까.
 
 ![설산 너머의 골짜기에서 카메라로부터 가장 먼 중앙선의 지표 교점](stills/section-distant.jpg)
 
@@ -62,15 +62,15 @@ f = 240 / tan(θ / 2)
 
 ## 월드 가져오기
 
-**엔진에서 열기**를 누르면 현재의 월드 파일과 실행 명령이 나온다. `astra-sections.ko.html` 한 파일에 플레이어 렌더, 단면, 시점별 JSON이 모두 있다. `Astra-Sections-0.2.0.zip`에는 같은 문서, `worlds` 폴더, 검사 결과와 출처 표기도 들어 있다. [지형 실습](fieldkit.ko.md) 파일 15개, [구면 카메라](panorama.ko.md)에서 저장한 다섯 파일, [시차 관찰실](motion.ko.md)에서 각 구간의 마지막 구도를 저장한 네 파일을 사용했다. 지표는 세 지역을 공유한다. 같은 위치와 렌즈에서 조명이나 재질만 다른 파일도 있다.
+**엔진에서 열기**를 누르면 현재의 월드 파일과 실행 명령이 나온다. `everlight-sections.ko.html` 한 파일에 플레이어 렌더, 단면, 시점별 JSON이 모두 있다. `Everlight-Sections-0.2.0.zip`에는 같은 문서, `worlds` 폴더, 검사 결과와 출처 표기도 들어 있다. [지형 실습](fieldkit.ko.md) 파일 15개, [구면 카메라](panorama.ko.md)에서 저장한 다섯 파일, [시차 관찰실](motion.ko.md)에서 각 구간의 마지막 구도를 저장한 네 파일을 사용했다. 지표는 세 지역을 공유한다. 같은 위치와 렌즈에서 조명이나 재질만 다른 파일도 있다.
 
 압축을 저장소 루트에 풀었다면 다음 명령으로 두 구도를 각각 열 수 있다. 앱 하나를 닫은 후 이어서 다음 명령을 실행한다.
 
 ```sh
 npm ci
 npm run build
-npm start -- --open=./Astra-Sections/worlds/03-krossa-detail.json --bookmark=vista-6 --gate
-npm run player -- --open=./Astra-Sections/worlds/cottongrass.json --bookmark=field --gate
+npm start -- --open=./Everlight-Sections/worlds/03-krossa-detail.json --bookmark=vista-6 --gate
+npm run player -- --open=./Everlight-Sections/worlds/cottongrass.json --bookmark=field --gate
 ```
 
 ## 다시 만들기
@@ -84,5 +84,5 @@ node tests/sections.mjs
 ```
 
 1. [Player 검사](../tests/section-player.mjs)가 외부 월드마다 새 창을 열고 프레임과 내부 해상도를 확인한 다음 1,152×480의 PNG를 저장한다. 패키지와 월드, PNG의 SHA-256을 남긴다.
-2. [빌드](../scripts/sections.mjs)는 JSON과 PNG를 다시 확인한 뒤 기하 결과와 JPEG를 묶어 `artifacts/sections/astra-sections.ko.html`을 쓴다. JPEG는 크기를 줄인 손실 압축 결과다. 이미지에서 깊이를 추정하는 과정은 없다.
+2. [빌드](../scripts/sections.mjs)는 JSON과 PNG를 다시 확인한 뒤 기하 결과와 JPEG를 묶어 `artifacts/sections/everlight-sections.ko.html`을 쓴다. JPEG는 크기를 줄인 손실 압축 결과다. 이미지에서 깊이를 추정하는 과정은 없다.
 3. [문서 검사](../tests/sections.mjs)는 단면을 독립적으로 계산하고 외부 통신을 막은 상태에서 화면과 다운로드를 확인한다. [구도별 실행 인자](../scripts/sections/views.mjs)는 일반 실행 명령과 동일하게 프레임 번호나 북마크 ID를 쓴다.

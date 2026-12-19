@@ -12,7 +12,7 @@ export async function auditGeometry(runtime) {
     largest = 0
   try {
     NodeBuilder.prototype.build = function (...args) {
-      if (this.object?.name?.startsWith('Astra micropolygon')) microBuilds++
+      if (this.object?.name?.startsWith('Everlight micropolygon')) microBuilds++
       return build.apply(this, args)
     }
     GPUQueue.prototype.writeBuffer = function (buffer, offset, data, start = 0, size) {

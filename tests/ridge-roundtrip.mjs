@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { sha, json } from '../scripts/sequence/store.mjs'
 import {
   unpackRidge,
@@ -13,7 +13,7 @@ import {
   alternateLens,
 } from '../scripts/ridge/fit.mjs'
 const out = process.env.OUT ?? 'artifacts/ridge'
-const html = await readFile(join(out, 'astra-ridge.ko.html'), 'utf8')
+const html = await readFile(join(out, 'everlight-ridge.ko.html'), 'utf8')
 const tag = '<script id="data" type="application/json">'
 const start = html.indexOf(tag)
 assert.notEqual(start, -1)

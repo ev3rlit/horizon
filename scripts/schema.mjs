@@ -1,4 +1,4 @@
-import { worldSchema } from 'astra-engine/core'
+import { worldSchema } from 'everlight-engine/core'
 import { writeFile } from 'node:fs/promises'
 await writeFile(
   'docs/world.schema.json',

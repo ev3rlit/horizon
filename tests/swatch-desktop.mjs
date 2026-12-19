@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { desktop, shortcut } from './desktop.mjs'
 import { compare, measureRGB } from './pixels.mjs'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 
 const out = process.env.OUT ?? 'artifacts/swatch'
 await mkdir(out, { recursive: true })
@@ -14,7 +14,7 @@ const digest = (b) => createHash('sha256').update(b).digest('hex')
 const original = parseWorld(await readFile('worlds/03-krossa.json', 'utf8'))
 const saved = resolve(out, '가을 강둑.json')
 await rm(saved, { force: true })
-process.env.ASTRA_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
+process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const args = ['--gate', ...(process.env.GL === '1' ? ['--webgl'] : [])]
 const studio = await desktop(
   ['--world=03-krossa.json', '--frame=0', ...args],

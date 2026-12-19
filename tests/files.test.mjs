@@ -17,7 +17,7 @@ import assert from 'node:assert/strict'
 import { readWorld, saveWorld } from '../desktop/files.cjs'
 
 async function workspace(t) {
-  const root = await mkdtemp(join(tmpdir(), 'astra-files-'))
+  const root = await mkdtemp(join(tmpdir(), 'everlight-files-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   return root
 }

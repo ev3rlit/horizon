@@ -1,7 +1,7 @@
 {
-  "name": "astra-engine",
+  "name": "everlight-engine",
   "version": "0.2.0",
-  "description": "Data-driven cinematic desktop engine",
+  "description": "Everlight Engine · Photorealistic environments and cinematic lighting",
   "main": "desktop/main.cjs",
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",

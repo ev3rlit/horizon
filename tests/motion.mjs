@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { join } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { parseWorld, cameraAt } from 'astra-engine/core'
+import { parseWorld, cameraAt } from 'everlight-engine/core'
 import { hash } from '../scripts/motion/tracks.mjs'
 import { measureRGB } from './pixels.mjs'
 
@@ -11,7 +11,7 @@ const root = process.env.INPUT ?? 'artifacts',
 const dir = join(out, 'downloads')
 await mkdir(dir, { recursive: true })
 const read = (path) => readFile(path, 'utf8')
-const html = await read(join(out, 'astra-motion.ko.html'))
+const html = await read(join(out, 'everlight-motion.ko.html'))
 const meta = JSON.parse(await read(join(out, 'results.json')))
 const reel = JSON.parse(await read(join(root, 'terrain-reel/results.json')))
 const { fps, count, countPerShot, shots } = meta
@@ -138,7 +138,7 @@ try {
     }
     const frame = first + countPerShot - 1
     await snap('motion-0' + (k + 1))
-    const file = 'Astra-' + id + '-' + pad(frame) + '.json'
+    const file = 'Everlight-' + id + '-' + pad(frame) + '.json'
     const bytes = await download('world', file)
     const doc = parseWorld(bytes.toString('utf8'))
     const mark = doc.bookmarks.pop()
@@ -179,7 +179,7 @@ try {
     await page.setViewportSize({ width, height: 850 })
     await snap('width-' + width)
   }
-  assert.equal(hash(await download('save', 'Astra-terrain.mp4')), meta.mp4)
+  assert.equal(hash(await download('save', 'Everlight-terrain.mp4')), meta.mp4)
   assert.deepEqual(errors, [])
   await writeFile(
     join(out, 'checks.json'),

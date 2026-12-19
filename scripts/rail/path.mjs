@@ -1,4 +1,4 @@
-import { cameraAt, fps, parseWorld, serializeWorld } from 'astra-engine/core'
+import { cameraAt, fps, parseWorld, serializeWorld } from 'everlight-engine/core'
 import { altitudeFit, heightKeys, resample } from './fit.mjs'
 import { floor, inspect, surveyBounds, trackBox } from './guard.mjs'
 

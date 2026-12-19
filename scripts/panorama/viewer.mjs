@@ -216,13 +216,13 @@ function download(filename, url) {
   a.download = filename
   a.click()
 }
-el('jpeg').onclick = () => download('Astra-360-' + stops[index].number + '.jpg', stops[index].sphere)
+el('jpeg').onclick = () => download('Everlight-360-' + stops[index].number + '.jpg', stops[index].sphere)
 el('save').onclick = () => {
   const { world, mark, number } = stops[index]
   el('command').textContent = ''
   try {
     const { text, id } = newView(world, mark, camera)
-    const filename = 'Astra-panorama-' + number + '.json'
+    const filename = 'Everlight-panorama-' + number + '.json'
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     download(filename, url)
     setTimeout(() => URL.revokeObjectURL(url), 60000)

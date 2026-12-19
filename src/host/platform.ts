@@ -3,7 +3,7 @@ import type { StartView } from '../engine/runtime'
 export type SourceFile = { name: string; text: string }
 declare global {
   interface Window {
-    astra?: {
+    everlight?: {
       platform: string
       versions: { electron: string; chrome: string }
       openWorld(): Promise<SourceFile | null>
@@ -12,7 +12,7 @@ declare global {
     }
   }
 }
-export const desktop = window.astra
+export const desktop = window.everlight
 export const launch = new URLSearchParams(location.search)
 export const shortcut = desktop?.platform === 'darwin' ? '⌘' : 'Ctrl+'
 export function initialView(): StartView | undefined {

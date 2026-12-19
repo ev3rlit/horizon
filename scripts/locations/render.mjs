@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { browserTest } from '../../tests/browser.mjs'
 import { readWorld } from '../../desktop/files.cjs'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { scoutingOptions, scoutWorld } from '../viewpoints.mjs'
 
 // Resolve project files in the host only. Neither names nor IDs from the

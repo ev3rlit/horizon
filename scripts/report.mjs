@@ -76,6 +76,6 @@ const html = (await load('scripts/report/index.html'))
   .replace('COARSE_IMG', await image('terrain-192'))
   .replace('FINE_IMG', await image('terrain-384'))
 await mkdir('artifacts', { recursive: true })
-const file = 'artifacts/astra-engine-' + version + '-lab.ko.html'
+const file = 'artifacts/everlight-engine-' + version + '-lab.ko.html'
 await writeFile(file, html)
 console.log(file)

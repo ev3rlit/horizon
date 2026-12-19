@@ -3,7 +3,7 @@
 import { join, resolve } from 'node:path'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { parseWorld, cameraAt, fps } from 'astra-engine/core'
+import { parseWorld, cameraAt, fps } from 'everlight-engine/core'
 import { sha, number, json, fingerprint } from '../scripts/sequence/store.mjs'
 import { desktop, packagedHash } from './desktop.mjs'
 import { packagedBookmark } from './packaged-bookmark.mjs'
@@ -17,8 +17,8 @@ const { samples, html: tested } = await read(join(home, 'checks.json'))
 const locations = process.env.LOCATIONS ?? 'artifacts/locations'
 assert.equal(engine, await fingerprint())
 assert.equal(html, tested)
-assert.equal(sha(await readFile(join(home, 'astra-finder.ko.html'))), html)
-process.env.ASTRA_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
+assert.equal(sha(await readFile(join(home, 'everlight-finder.ko.html'))), html)
+process.env.EVERLIGHT_EXECUTABLE ??= (await read('artifacts/desktop.json')).binary
 const result = { html, engine, checks: [] }
 for (const item of samples) {
   if (item.reason === 'alternate') continue

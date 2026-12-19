@@ -7,7 +7,7 @@ const args = process.argv.slice(1)
 const flag = (name) => args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3)
 app.enableSandbox()
 if (args.includes('--software')) app.commandLine.appendSwitch('use-angle', 'swiftshader')
-const dev = !app.isPackaged && args.includes('--astra-dev')
+const dev = !app.isPackaged && args.includes('--everlight-dev')
 const player = args.includes('--player')
 const page = player ? 'player.html' : 'index.html'
 const location = dev
@@ -24,7 +24,7 @@ if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')
 if (args.includes('--standard-depth')) location.searchParams.set('standardDepth', '1')
-const filters = [{ name: 'Astra 월드', extensions: ['json'] }]
+const filters = [{ name: 'Everlight 월드', extensions: ['json'] }]
 function trusted(event) {
   const win = BrowserWindow.fromWebContents(event.sender)
   if (!win || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== location.href)
@@ -58,7 +58,7 @@ function registerFiles() {
 }
 function openWindow() {
   const win = new BrowserWindow({
-    title: player ? 'Astra Player' : 'Astra Engine',
+    title: player ? 'Everlight Player' : 'Everlight Engine',
     width: 1512,
     height: player ? 700 : 940,
     minWidth: 900,

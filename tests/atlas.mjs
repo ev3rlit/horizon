@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-const html = await readFile('artifacts/astra-terrain-atlas.ko.html', 'utf8')
+const html = await readFile('artifacts/everlight-terrain-atlas.ko.html', 'utf8')
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   chromiumSandbox: true,

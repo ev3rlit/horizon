@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { hash } from './alpine-audit.mjs'
 
 const base = resolve(process.env.EXPEDITION ?? 'artifacts')
-const root = resolve(process.env.OUT ?? 'artifacts/Astra-Alpine')
+const root = resolve(process.env.OUT ?? 'artifacts/Everlight-Alpine')
 const cinema = resolve(process.env.CINEMA ?? join(base, 'alpine-sound'))
 const live = resolve(process.env.LIVE ?? join(base, 'alpine-paced'))
 const photos = join(base, 'alpine-stills')
@@ -202,10 +202,10 @@ const data = {
   }),
 }
 const html = await readFile(new URL('./alpine-screening.html', import.meta.url), 'utf8')
-assert.ok(html.includes('__ASTRA_ALPINE__'))
+assert.ok(html.includes('__EVERLIGHT_ALPINE__'))
 await emit(
   'index.html',
-  html.replace('__ASTRA_ALPINE__', () => JSON.stringify(data).replaceAll('<', '\\u003c')),
+  html.replace('__EVERLIGHT_ALPINE__', () => JSON.stringify(data).replaceAll('<', '\\u003c')),
 )
 await writeFile(
   target('SHA256SUMS'),

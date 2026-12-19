@@ -12,7 +12,7 @@ const library = flags.has('--fetch') ? dir : 'assets/references'
 const hash = (bytes, format = 'hex') => createHash('sha256').update(bytes).digest(format)
 const records = new Set()
 const credits = [
-  'Astra Engine · 지형 레퍼런스',
+  'Everlight Engine · 지형 레퍼런스',
   '',
   'Wikimedia Commons가 제공한 960px 미리보기를 받은 그대로 수록합니다. 각 사진에는 아래의 개별 라이선스와 출처 표시가 적용됩니다. 사진의 이용 허락은 엔진 소스에 적용되지 않습니다. 저자나 Wikimedia의 공식 후원을 받지 않았습니다.',
   '',
@@ -38,7 +38,7 @@ for (const photo of data.photos) {
     // Use the Commons-generated thumbnail unchanged. Fetch once and
     // serially, stop on quota or changed bytes instead of replacing a credit.
     const response = await fetch(thumb, {
-      headers: { 'User-Agent': 'AstraTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
+      headers: { 'User-Agent': 'EverlightTerrainStudy/0.1 (https://github.com/ev3rlit/horizon)' },
       signal: AbortSignal.timeout(30000),
     })
     if (!response.ok) throw new Error(name + ' · Wikimedia Commons HTTP ' + response.status)
@@ -71,5 +71,5 @@ function build() {
 await writeFile(join(output, 'index.html'), build())
 for (const row of data.photos)
   row.src = 'data:image/jpeg;base64,' + (await readFile(join(output, row.src))).toString('base64')
-await writeFile('artifacts/astra-terrain-atlas.ko.html', build())
+await writeFile('artifacts/everlight-terrain-atlas.ko.html', build())
 console.log('오프라인 지형 자료집', data.groups.length, '주제', records.size, '장')

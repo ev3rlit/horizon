@@ -127,7 +127,7 @@ node scripts/crossing-study.mjs
 node tests/crossing-study.mjs
 ```
 
-`artifacts/crossing/study/astra-crossing-pairs.ko.html`에서 **능선을 넘어**를 골라 본다. 44초에 분할선을 좌우로 움직이면 풀이 덮인 암벽과 수평선이 보인다. 아래 그래프에서 7.18 km 근처다. 왼쪽은 전망 여섯 곳을 보고 만든 지형이고 오른쪽은 비행 경로 아래까지 삼각형을 더 넣은 지형이다. 양쪽 모두 같은 빛과 렌즈를 쓴다. 돌과 풀도 각 삼각형 위에 놓이므로 지면과 함께 이동할 수 있다.
+`artifacts/crossing/study/everlight-crossing-pairs.ko.html`에서 **능선을 넘어**를 골라 본다. 44초에 분할선을 좌우로 움직이면 풀이 덮인 암벽과 수평선이 보인다. 아래 그래프에서 7.18 km 근처다. 왼쪽은 전망 여섯 곳을 보고 만든 지형이고 오른쪽은 비행 경로 아래까지 삼각형을 더 넣은 지형이다. 양쪽 모두 같은 빛과 렌즈를 쓴다. 돌과 풀도 각 삼각형 위에 놓이므로 지면과 함께 이동할 수 있다.
 
 - 단면의 가로축은 수평 거리다. 화면 아래 그래프를 누르면 [표본](../scripts/crossing/profile.mjs) 중 수평 위치가 가장 가까운 프레임을 찾는다. 재생 막대의 가로축은 시간이다. 가속하는 동안 두 막대의 위치가 다르다.
 - 그래프에 초점을 두고 좌우 방향키로 비교 시각을 옮긴다. **Home**, **End**로 양 끝을 확인한다. 참고 사진을 누르면 크게 열리고, 사진 위 시각을 누르면 그 사진에 연결된 북마크로 간다.
@@ -136,7 +136,7 @@ node tests/crossing-study.mjs
 
 ### 연속 재생과 시각 대조
 
-위의 `artifacts/flight`가 완성되면 아래 두 명령으로 연속 영상을 포함한 `astra-crossing.ko.html`을 같은 폴더에 만든다. 검토 영상은 원래 PNG에서 1,152×480으로 낮춰 다시 압축한다. 정지 비교는 별도로 렌더한 위의 61쌍을 그대로 쓴다.
+위의 `artifacts/flight`가 완성되면 아래 두 명령으로 연속 영상을 포함한 `everlight-crossing.ko.html`을 같은 폴더에 만든다. 검토 영상은 원래 PNG에서 1,152×480으로 낮춰 다시 압축한다. 정지 비교는 별도로 렌더한 위의 61쌍을 그대로 쓴다.
 
 ```sh
 node scripts/crossing-study.mjs --movie

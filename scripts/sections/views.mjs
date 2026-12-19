@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { cameraAt, fps, parseWorld } from 'astra-engine/core'
+import { cameraAt, fps, parseWorld } from 'everlight-engine/core'
 
 export const width = 1152,
   height = 480
@@ -38,13 +38,13 @@ export async function views(base, kit, movie) {
     ...locations.map(([id, at, label]) => [join(kit, 'worlds'), id, at, label]),
     ...spheres.map((label, i) => [
       join(base, 'panorama/downloads'),
-      'Astra-panorama-0' + (i + 1),
+      'Everlight-panorama-0' + (i + 1),
       'pano-1',
       label,
     ]),
     ...motion.map(([id, frame, label]) => [
       join(movie, 'downloads'),
-      'Astra-' + id + '-' + String(frame).padStart(3, '0'),
+      'Everlight-' + id + '-' + String(frame).padStart(3, '0'),
       'motion-' + frame,
       label,
     ]),

@@ -2,12 +2,12 @@ import { chromium } from 'playwright'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 import { json, sha } from '../scripts/sequence/store.mjs'
 
 const out = resolve(process.env.OUT ?? 'artifacts/ridge')
 const dest = join(out, 'downloads')
-const input = join(out, 'astra-ridge.ko.html')
+const input = join(out, 'everlight-ridge.ko.html')
 const report = JSON.parse(await readFile(join(out, 'results.json')))
 assert.equal(sha(await readFile(input)), report.html)
 await mkdir(dest, { recursive: true })
@@ -44,7 +44,7 @@ try {
   }
   async function download(tag, serial) {
     const [file] = await Promise.all([page.waitForEvent('download'), $('save').click()])
-    assert.equal(file.suggestedFilename(), 'astra-ridge-' + (serial ?? 'local') + '.json')
+    assert.equal(file.suggestedFilename(), 'everlight-ridge-' + (serial ?? 'local') + '.json')
     const path = join(dest, tag + '.json')
     await file.saveAs(path)
     const text = await readFile(path, 'utf8')

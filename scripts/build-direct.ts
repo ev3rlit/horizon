@@ -99,7 +99,7 @@ async function readSource(id: string, kind: string, file: SourceFile) {
   const raw = await readFile(path).catch(async (e) => {
     if (e.code !== 'ENOENT') throw e
     const res = await fetch(file.url, {
-      headers: { 'User-Agent': 'AstraTerrainStudy/0.2 (https://github.com/ev3rlit/horizon)' },
+      headers: { 'User-Agent': 'EverlightTerrainStudy/0.2 (https://github.com/ev3rlit/horizon)' },
     })
     assert.ok(res.ok, file.url)
     const bytes = Buffer.from(await res.arrayBuffer())

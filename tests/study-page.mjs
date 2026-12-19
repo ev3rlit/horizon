@@ -3,10 +3,10 @@ import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { studies, variants } from '../scripts/studies.mjs'
-import { parseWorld } from 'astra-engine/core'
+import { parseWorld } from 'everlight-engine/core'
 
 const out = resolve(process.env.OUT ?? 'artifacts/study')
-const html = await readFile(out + '/astra-terrain-study.ko.html', 'utf8')
+const html = await readFile(out + '/everlight-terrain-study.ko.html', 'utf8')
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   chromiumSandbox: true,
@@ -76,7 +76,7 @@ try {
       ['b', b],
     ]) {
       const [dl] = await Promise.all([page.waitForEvent('download'), el('save-' + side).click()])
-      const name = 'Astra-' + study.id + '-' + side + '.json'
+      const name = 'Everlight-' + study.id + '-' + side + '.json'
       assert.equal(dl.suggestedFilename(), name)
       const json = await readFile(await dl.path(), 'utf8')
       assert.deepEqual(JSON.parse(json), doc)

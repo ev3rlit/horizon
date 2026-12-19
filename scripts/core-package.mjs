@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
 const { name, version, license } = manifest
 const entry = manifest.exports['./core']
-const root = await mkdtemp(join(tmpdir(), 'astra-core-'))
+const root = await mkdtemp(join(tmpdir(), 'everlight-core-'))
 try {
   await mkdir('artifacts', { recursive: true })
   const pkg = {
