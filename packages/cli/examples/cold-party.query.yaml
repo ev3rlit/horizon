@@ -1,0 +1,7 @@
+with: [heat]
+where:
+  - { component: speed, op: '<', value: 4 }
+  - { component: warmth, op: '<=', value: 40 }
+select: [speed, warmth]
+sort: { component: speed, order: asc }
+limit: 10

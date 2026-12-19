@@ -13,6 +13,7 @@ import {
   standardAlgebra,
   worldSchema,
 } from './core.js'
+import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
 import { commandSchema, name, reject } from './protocol.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
@@ -30,6 +31,7 @@ const schemas: Record<string, z.ZodType> = {
   snapshot: snapshotSchema,
   bundle: bundleSchema,
   query: querySchema,
+  'entity-query': entityQuerySchema,
   clock: clockSchema,
   error: errorSchema,
 }
@@ -57,6 +59,37 @@ const descriptor = z.object({
   operations: z.array(z.json()),
 })
 export const discovery: Resource[] = [
+  {
+    kind: 'context',
+    aliases: ['contexts'],
+    summary: 'The project selected by the current host',
+    operations: [
+      operation({
+        ...read,
+        verb: 'get',
+        summary: 'Report the explicit project and granted permissions',
+        args: empty,
+        result: z.strictObject({
+          contexts: z.array(
+            z.strictObject({
+              project: z.string(),
+              mode: z.literal('headless'),
+              permissions: z.array(name),
+            }),
+          ),
+        }),
+        run: ({ env, command }) => ({
+          contexts: [
+            {
+              project: env.project,
+              mode: command.context.mode,
+              permissions: [...new Set(env.permissions)].sort(),
+            },
+          ],
+        }),
+      }),
+    ],
+  },
   {
     kind: 'resource',
     aliases: ['resources'],

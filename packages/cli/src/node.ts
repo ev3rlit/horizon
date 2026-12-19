@@ -1,6 +1,6 @@
 import { constants } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
-import { link, lstat, open, realpath, rename, unlink } from 'node:fs/promises'
+import { link, lstat, open, realpath, rename, stat, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { asIssue, EngineFault, issue } from './core.js'
 import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
@@ -117,6 +117,19 @@ export function localEnvironment(
     project,
     permissions,
     ...options,
+    async checkProject() {
+      const dir = await stat(base).catch((error) =>
+        reject(
+          'context.project',
+          ['context', 'project'],
+          '프로젝트 경로를 열 수 없습니다.',
+          { project },
+          asIssue(error),
+        ),
+      )
+      if (!dir.isDirectory())
+        reject('context.project', ['context', 'project'], '프로젝트 디렉터리를 지정하세요.', { project })
+    },
     read: (file) => readFile(base, file, options.signal),
     documents: {
       revision,

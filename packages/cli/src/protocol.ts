@@ -49,6 +49,7 @@ export type Environment = {
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
   readonly documents?: Documents
+  readonly checkProject?: () => Promise<void>
 }
 
 export function reject(

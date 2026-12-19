@@ -42,6 +42,8 @@ export async function execute(raw: unknown, env: Environment, registry: Registry
       if (!env.permissions.includes(permission))
         reject('permission.denied', ['permissions'], '명령을 실행할 권한이 없습니다.', { permission })
     }
+    await env.checkProject?.()
+    checkCancelled(env.signal)
     const value = await op.invoke({ command, env, registry })
     return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
   } catch (error) {

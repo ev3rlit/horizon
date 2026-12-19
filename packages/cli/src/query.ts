@@ -1,0 +1,197 @@
+import { z } from 'zod'
+import { asIssue, openCatalogs, querySchema, type Simulation } from './core.js'
+import { passThrough, readFile } from './declarations.js'
+import { readAuxiliary, readDocument, source } from './input.js'
+import { entityId } from './program.js'
+import { parse, reject, text, type Environment } from './protocol.js'
+import { operation, type Resource } from './registry.js'
+
+const comparisons = {
+  '<': (a: number, b: number) => a < b,
+  '>': (a: number, b: number) => a > b,
+  '==': (a: number, b: number) => a === b,
+  '!=': (a: number, b: number) => a !== b,
+  '<=': (a: number, b: number) => a <= b,
+  '>=': (a: number, b: number) => a >= b,
+}
+const predicate = z.strictObject({
+  component: entityId,
+  op: z.enum(['<', '>', '==', '!=', '<=', '>=']),
+  value: z.number(),
+})
+const limit = z.int().min(1).max(10000)
+const fields = z.array(entityId).min(1).max(128)
+export const entityQuerySchema = z.strictObject({
+  with: fields.optional(),
+  where: z.array(predicate).min(1).max(64).optional(),
+  related: z.strictObject({ entity: entityId, relation: entityId }).optional(),
+  sort: z.strictObject({ component: entityId, order: z.enum(['asc', 'desc']) }).optional(),
+  select: fields.optional(),
+  limit: limit.optional(),
+})
+type Query = z.output<typeof entityQuerySchema>
+export const queryOptions = {
+  query: text.describe('Entity query in a JSON or YAML file').optional(),
+  with: text.describe('Required components, comma separated').optional(),
+  where: text.describe('One numeric comparison, e.g. speed < 4').optional(),
+  select: text.describe('Components to include, comma separated').optional(),
+  sort: text.describe('Component name, optionally followed by :desc or :asc').optional(),
+  relatedTo: text.describe('Follow a link from entity/<id>').optional(),
+  relation: entityId.describe('Outgoing relation name').optional(),
+  limit: limit.optional(),
+}
+type Options = z.infer<z.ZodObject<typeof queryOptions>>
+function comparison(raw: string) {
+  const match =
+    /^\s*([^\s<>=!]+)\s*(<=|>=|==|!=|<|>)\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)\s*$/.exec(raw)
+  if (!match || !Number.isFinite(Number(match[3])))
+    reject('query.predicate', ['arguments', 'where'], '컴포넌트, 비교 연산자, 유한한 숫자를 지정하세요.')
+  return { component: match[1], op: match[2], value: Number(match[3]) }
+}
+function components(value: string) {
+  return value.split(',').map((item) => item.trim().replace(/^component:/, ''))
+}
+export async function entityQuery(env: Environment, args: Options) {
+  if (args.query) {
+    if (
+      Object.keys(queryOptions).some(
+        (key) => key !== 'query' && args[key as keyof Options] !== undefined,
+      )
+    )
+      reject(
+        'query.conflict',
+        ['arguments', 'query'],
+        '질의 파일과 개별 조건을 함께 지정할 수 없습니다.',
+      )
+    return parse(entityQuerySchema, await readAuxiliary(env, args.query, 'query'), [
+      'arguments',
+      'query',
+    ])
+  }
+  if (!!args.relatedTo !== !!args.relation)
+    reject('query.relation', ['arguments', 'relation'], '관계와 출발 엔티티를 모두 지정하세요.')
+  const [component, ...order] = args.sort?.split(':') ?? []
+  return parse(
+    entityQuerySchema,
+    {
+      ...(args.with && { with: components(args.with) }),
+      ...(args.select && { select: components(args.select) }),
+      ...(args.where && { where: [comparison(args.where)] }),
+      ...(args.sort && { sort: { component, order: order.length ? order.join(':') : 'asc' } }),
+      ...(args.relatedTo && {
+        related: { entity: args.relatedTo.replace(/^entity\//, ''), relation: args.relation },
+      }),
+      ...(args.limit !== undefined && { limit: args.limit }),
+    },
+    ['arguments'],
+  )
+}
+export const page = z.strictObject({
+  time: z.number(),
+  query: entityQuerySchema,
+  matched: z.int().nonnegative(),
+  items: z.array(z.strictObject({ id: entityId, values: z.record(z.string(), z.number()) })),
+})
+/** Membership and relationship traversal use the actual ECS layout. Sorting,
+ * filtering and projection apply only to observations, never to game state. */
+export function selectEntities(run: Simulation, query: Query) {
+  const { where = [], sort, related, select } = query
+  const required = new Set([...(query.with ?? []), ...where.map((p) => p.component), ...(select ?? [])])
+  if (sort) required.add(sort.component)
+  const columns = new Set(run.graph.columns.map((c) => c.component))
+  for (const component of required)
+    if (!columns.has(component))
+      reject('query.component', ['arguments', 'query'], '게임에 해당 컴포넌트가 없습니다.', {
+        component,
+      })
+  const entities = new Map(run.ir.entities.map((e) => [e.id, e]))
+  let ids = required.size ? run.query(...required) : [...entities.keys()]
+  if (related) {
+    if (!entities.has(related.entity))
+      reject('entity.missing', ['arguments', 'relatedTo'], '출발 엔티티가 없습니다.', {
+        id: related.entity,
+      })
+    const target = run.related(related.entity, related.relation)
+    if (!target)
+      reject('query.relation', ['arguments', 'relation'], '출발 엔티티에 이 관계가 없습니다.', related)
+    ids = ids.filter((id) => id === target)
+  }
+  const read = (entity: string, component: string) => run.read({ kind: 'ref', entity, component })
+  const matches = ids.filter((id) =>
+    where.every(({ component, op, value }) => comparisons[op](read(id, component), value)),
+  )
+  if (sort) {
+    const direction = sort.order === 'desc' ? -1 : 1
+    matches.sort(
+      (a, b) =>
+        direction * (read(a, sort.component) - read(b, sort.component)) || (a < b ? -1 : a > b ? 1 : 0),
+    )
+  }
+  return {
+    time: run.time,
+    query,
+    matched: matches.length,
+    items: matches.slice(0, query.limit).map((id) => {
+      const keys = select ?? entities.get(id)!.components.map((c) => c.id)
+      return { id, values: Object.fromEntries(keys.map((key) => [key, read(id, key)])) }
+    }),
+  }
+}
+
+export const catalog: Resource = {
+  kind: 'catalog',
+  aliases: ['catalogs'],
+  summary: 'Indexed game data and declared relationships',
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'validate',
+      summary: 'Validate the bundle, indexes, keys and links',
+      args: z.strictObject({ ...source, passThrough }),
+      result: z.union([
+        z.strictObject({
+          valid: z.literal(true),
+          schemaVersion: z.int(),
+          collections: z.array(z.strictObject({ id: z.string(), count: z.int() })),
+        }),
+        z.record(z.string(), z.json()),
+      ]),
+      async run({ env }, args) {
+        const input = await readDocument(env, args)
+        const store = openCatalogs(input)
+        if (args.passThrough) return input
+        return {
+          valid: true,
+          schemaVersion: store.schemaVersion,
+          collections: store.collections.map((id) => ({ id, count: store.collection(id).count })),
+        }
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'query',
+      summary: 'Run a typed select and follow declaration against a catalog',
+      args: z.strictObject({ ...source, data: text.describe('Catalog bundle file') }),
+      result: z.strictObject({
+        schemaVersion: z.int(),
+        query: querySchema,
+        items: z.array(z.record(z.string(), z.json())),
+      }),
+      async run({ env }, args) {
+        const query = querySchema.parse(await readDocument(env, args))
+        const store = openCatalogs(await readAuxiliary(env, args.data, 'data'))
+        try {
+          return { schemaVersion: store.schemaVersion, query, items: store.query(query) }
+        } catch (error) {
+          reject(
+            'catalog.query',
+            ['arguments', 'file'],
+            '카탈로그 질의를 확인하세요.',
+            {},
+            asIssue(error),
+          )
+        }
+      },
+    }),
+  ],
+}

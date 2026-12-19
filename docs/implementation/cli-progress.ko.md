@@ -1,5 +1,17 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E1 · 엔티티와 카탈로그 질의, 로컬 컨텍스트
+
+- `packages/cli/src/{query,entities,program,discovery,protocol,node,service,index}.ts`, `tests/query.test.ts`, `examples/cold-party.query.yaml`. `query`, `related`, `read`로 ECS를 조회한다. CLI의 비교 조건과 정렬, 투영, 개수 제한은 읽은 값에만 적용한다. 카탈로그의 키·색인·링크는 `openCatalogs().query`에 전달한다. `get contexts`는 호스트가 지정한 프로젝트와 권한만 보고한다.
+- A의 타입 검사와 CLI 전체 30건 통과. 새 테스트 4건이 먼저 실패한 기록과 통과 기록은 `artifacts/cli/phase-e1-red.log`, `artifacts/cli/phase-e1.log`다. SDK·프로세스·코어 결과, 같은 값의 정렬 순서, 링크 방향, 코드 형태의 조건과 없는 프로젝트의 거부를 검증했다. 별도 원격 연결, 태그와 공간 쿼리는 미검증이다. 현재 공개 ECS에는 숫자 컴포넌트와 명시적 관계가 있다. 태그와 공간 질의 등록은 해당 인덱스와 공개 질의 API가 필요하다.
+
+```sh
+node --import tsx packages/cli/src/main.ts get entities -f works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --query packages/cli/examples/cold-party.query.yaml --json
+node --import tsx packages/cli/src/main.ts query catalog --data works/data/catalog.json -f works/data/romsdalen.query.yaml --json
+```
+
+- 다음은 E2의 엔진 체크포인트 기반 세션이다. 프로세스를 바꿔도 세션이 이어지고, 명시적 ID와 버전이 일치할 때만 변경을 게시할 수 있어야 한다.
+
 ## 2026-12-20 KST · D · 독립 CLI 패키지와 소비 프로젝트
 
 - `packages/cli/{package.json,build.mjs,README.md,tests/consumer.mjs}`와 `src/{main,cli,node,world}.ts`, `tests/service.test.ts`. 빌드에서 신뢰된 작품만 묶고 코어는 `everlight-engine/{result,authoring,composition,scenario,time,game-data,core}` 공개 export로 바꾼다. 작업 도중 추가된 `timeline.dispose`도 정상·오류 경로에서 호출한다. 배포 파일은 `artifacts/cli/everlight-cli-0.1.0.tgz`다.

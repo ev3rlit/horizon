@@ -24,7 +24,6 @@ import {
 } from './core.js'
 import { readDocument, readAuxiliary, source } from './input.js'
 import { ObservedFailure, reject, text, type Environment } from './protocol.js'
-import { operation, type Resource } from './registry.js'
 
 export const author = {
   ...source,
@@ -186,29 +185,4 @@ export function inspectEntity(run: Simulation, id: string) {
       boosts: state.boosts.filter((b) => b.target.startsWith(id + '.')),
     },
   }
-}
-
-export const entity: Resource = {
-  kind: 'entity',
-  aliases: ['entities', 'ent'],
-  identifier: entityId,
-  summary: 'An entity in a private game simulation',
-  operations: [
-    operation({
-      verb: 'inspect',
-      summary: 'Replay and inspect one entity and its outputs',
-      id: 'required',
-      args: z.strictObject(play),
-      result: entityResult,
-      permissions: ['read', 'filesystem', 'execute'],
-      effect: 'read',
-      async run({ command, env }, args) {
-        const id = command.resource.id!
-        const data = await program(env, args)
-        if (!data.plan.ir.entities.some((entity) => entity.id === id))
-          reject('entity.missing', ['resource', 'id'], '게임에 이 엔티티가 없습니다.', { id })
-        return simulate(data, args.trace, (run) => inspectEntity(run, id), id)
-      },
-    }),
-  ],
 }
