@@ -23,7 +23,7 @@ import {
   validateHistory,
   type Session,
 } from './checkpoints.js'
-import { readFile, runFile, state } from './declarations.js'
+import { readFile, runFile, state } from './contracts.js'
 import { receipt } from './domains.js'
 import { documents, expectRevision } from './documents.js'
 import { readDocument, source } from './input.js'

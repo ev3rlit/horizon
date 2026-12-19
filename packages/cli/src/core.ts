@@ -50,7 +50,14 @@ export {
   milliseconds,
   seconds,
 } from '../../../src/engine/chrono/index.js'
-export { compileScenario, scenarioSchema } from '../../../src/engine/scenario.js'
+export {
+  intentSchema,
+  editSchema,
+  editScenario,
+  solveIntent,
+  evaluateIntent,
+} from '../../../src/engine/intent/index.js'
+export { compileScenario, scenarioSchema, sourceSchema } from '../../../src/engine/scenario.js'
 export { bundleSchema, openCatalogs, querySchema } from '../../../src/engine/game-data/index.js'
 export { featuresFor, gameFeatures } from '../../../works/library.js'
 export {

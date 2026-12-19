@@ -71,6 +71,12 @@ try {
     '--at',
     '5.5s',
   ]
+  const intentFile = 'node_modules/everlight-engine/works/scout.intent.yaml'
+  assert.equal(cli(['test', 'intent', '-f', intentFile], 1).observed.checks[0].actual, 71)
+  const solved = cli(['solve', 'intent', '-f', intentFile]).value
+  assert.equal(solved.report.checks[0].actual, 65)
+  assert.equal(solved.verification.outputs, 1)
+  assert.equal(cli(['find', 'capabilities', '--query', 'heat pace']).value[0].id, 'traveller')
   const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
   const replayed = cli([
     'replay',
@@ -228,6 +234,7 @@ try {
     engine: tree.dependencies['everlight-engine'].version,
     scout: direct.value.status.values,
     studioRequired: false,
+    intentCandidates: solved.tried,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

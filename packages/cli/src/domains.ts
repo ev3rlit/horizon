@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { compileDomain, domainSchema, seconds, sweepSphere, type Receipt } from './core.js'
-import { passThrough, readFile, runFile, state } from './declarations.js'
+import { passThrough, readFile, runFile, state } from './contracts.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { elapsed, entityId, eventFields, observe, play, program, type Playback } from './program.js'
 import { checkCancelled, ObservedFailure, reject, text, type Environment } from './protocol.js'

@@ -16,7 +16,7 @@ import {
 import { sessionDocument } from './checkpoints.js'
 import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
-import { commandSchema, name, reject } from './protocol.js'
+import { commandSchema, name, reject, text } from './protocol.js'
 import { describeOperation, describeResource, jsonSchema, operation, type Resource } from './registry.js'
 
 const read = { effect: 'read', permissions: ['read'] } as const
@@ -37,20 +37,8 @@ const schemas: Record<string, z.ZodType> = {
   clock: clockSchema,
   error: errorSchema,
 }
-function capabilities() {
-  const option = z.object({
-    properties: z.object({
-      use: z.object({ const: z.string() }),
-      options: z.record(z.string(), z.json()),
-    }),
-  })
-  const schema = z.object({
-    properties: z.object({ compose: z.object({ items: z.object({ oneOf: z.array(option) }) }) }),
-  })
-  return schema.parse(gameFeatures.catalog()).properties.compose.items.oneOf.map(({ properties }) => ({
-    id: properties.use.const,
-    options: properties.options,
-  }))
+function capabilities(query?: string) {
+  return gameFeatures.search(query).map(({ use, input }) => ({ id: use, options: input }))
 }
 const capability = z.strictObject({ id: z.string(), options: z.record(z.string(), z.json()) })
 const descriptor = z.object({
@@ -178,6 +166,14 @@ export const discovery: Resource[] = [
     aliases: ['capabilities'],
     summary: 'Trusted composition features',
     operations: [
+      operation({
+        ...read,
+        verb: 'find',
+        summary: 'Search feature names, descriptions and option fields',
+        args: z.strictObject({ query: text }),
+        result: z.array(capability),
+        run: (_, args) => capabilities(args.query),
+      }),
       operation({
         ...read,
         verb: 'get',

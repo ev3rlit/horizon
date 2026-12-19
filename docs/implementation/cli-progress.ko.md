@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · F1 · 의도 검증과 제약된 시나리오 옵션 편집
+
+- `packages/cli/src/{contracts,intents,program,core,declarations,discovery,domains,query,sessions,workspace,world}.ts`, `tests/{intent.test.ts,consumer.mjs}`, `build.mjs`. 병렬 세션이 `044b6cd`에서 제공한 `library.search`, `evaluateIntent`, `solveIntent`, `editScenario`와 공개 스키마를 연결했다. `find capabilities --query 'heat pace'`로 스키마를 찾는다. `solve intent`는 파일을 바꾸지 않는다. `--pass-through`로 자립형 시나리오 IR, `--emit change`와 `--emit undo`로 수정·역수정 선언을 전달한다. 실제 `apply scenario`는 파일 버전, 이전 옵션, 재컴파일 결과를 모두 검사한다.
+- A의 전용 검사와 55건 통과. `artifacts/cli/phase-f1-red.log`의 초기 4건 실패 후 `phase-f1.log`, 독립 패키지 검사 `consumer.json` 통과. `node --import tsx packages/cli/src/main.ts test intent -f works/scout.intent.yaml --json`은 의도대로 종료 코드 1과 3초 열 71을 보고한다. `solve intent`는 네 번째 후보에서 65와 8초 cold 1회를 충족했다. 기존 검사기, 코어 API, SDK, CLI와 설치된 실행 파일을 대조했다. 후보·프레임 한도, 미충족과 역편집 충돌도 검사했다. 외부 모델과 통신하지 않는다.
+- 다음은 F2의 재사용 가능한 프로젝트 선언이다. 빈 프로젝트에서 엔티티·작품 조각·입력을 합성할 때 원본 조각을 남기고, 같은 순서의 직접 코어 합성과 컴파일 결과가 일치해야 한다.
+
 ## 2026-12-20 KST · E5 · 새 코어의 도메인 명령과 공간 질의
 
 - `packages/cli/src/{domains,program,query,entities,checkpoints,sessions,journal,core,index,json,cli,documents,workspace}.ts`, `tests/{domain.test.ts,consumer.mjs}`, `build.mjs`, `examples/beacon.{domain,actions}.yaml`. 병렬 세션의 `b0874a9`에서 공개된 `everlight-engine/domains`에 연결했다. 도메인 IR과 그래프, 연속 구 접촉, 시각순 명령 및 확정된 출력 경로를 읽는다. 세션에서도 도메인 명령과 구조 변경 후 참조를 재검증한다.

@@ -8,7 +8,7 @@ import {
   type Body,
   type Simulation,
 } from './core.js'
-import { passThrough, readFile } from './declarations.js'
+import { passThrough, readFile } from './contracts.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { entityId } from './program.js'
 import { parse, reject, text, type Environment } from './protocol.js'

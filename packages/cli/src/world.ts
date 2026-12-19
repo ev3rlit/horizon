@@ -17,7 +17,7 @@ import {
   worldSchema,
   type World,
 } from './core.js'
-import { passThrough, readFile, runFile } from './declarations.js'
+import { passThrough, readFile, runFile } from './contracts.js'
 import { document, documents, edit, encode, expectRevision, preview } from './documents.js'
 import { decode, readAuxiliary, readDocument, source } from './input.js'
 import { elapsed, observe, play } from './program.js'

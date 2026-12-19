@@ -60,6 +60,10 @@ export function elapsed(value: string, clock?: Clock, path: SourcePath = ['argum
   }
 }
 
+export async function scenarioSources(env: Environment, file?: string) {
+  const data = file ? openCatalogs(await readAuxiliary(env, file, 'data')) : undefined
+  return { data, features: data ? featuresFor(data) : gameFeatures }
+}
 export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
   const doc = await readDocument(env, args)
   const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
@@ -70,11 +74,7 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
     for (const key of ['clock', 'replay', 'seed'] as const)
       if (args[key] !== undefined)
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
-    const data = args.data ? openCatalogs(await readAuxiliary(env, args.data, 'data')) : undefined
-    const { ir, plan, clock } = compileScenario(doc, {
-      data,
-      features: data ? featuresFor(data) : gameFeatures,
-    })
+    const { ir, plan, clock } = compileScenario(doc, await scenarioSources(env, args.data))
     const at = args.at === undefined ? seconds(ir.inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
     return { kind: 'scenario' as const, doc, ir, plan, inputs: ir.inputs, clock, seed: ir.seed, at }
   }

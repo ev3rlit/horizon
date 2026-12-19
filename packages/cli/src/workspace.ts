@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { serializeJSON } from './json.js'
 import { defineWorld, type World } from './core.js'
-import { passThrough, readFile } from './declarations.js'
+import { passThrough, readFile } from './contracts.js'
 import { document, documents, encode, expectRevision, preview } from './documents.js'
 import { decode, readAuxiliary, readDocument, source } from './input.js'
 import {
