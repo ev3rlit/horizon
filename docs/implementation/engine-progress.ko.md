@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 여러 수치 필드를 갖는 이벤트와 입력 기록의 보존
+
+- `06d228a` 이후 `src/engine/composition/{argument,fields,dsl,schema,calculation,plan,input,recording,simulation,frame,continuation,snapshot,index}.ts`와 `src/engine/{declarations,scenario,runtime}.ts`를 갱신했다. `event('receive', field('quantity', integerInput(1,80)), field('price', numberInput(0,100)))`을 `payload('quantity')` 등으로 읽는다. 같은 이벤트의 수신자가 이름과 범위에 동의하는지 연결할 때 검사한다. 순서는 무관하다. 숫자 한 개는 기존 기본값 1을 유지한다. 시나리오는 시간순 정렬 전에 조회 행과 필드 경로를 보존한다. 대기 중인 입력과 병렬 합류·복구는 기록을 분리하고 부모와 내용까지 대조한다.
+- `src/engine/{network/{link,room,server},streaming/{contacts,session},domains/{schema,execution}}.ts`가 호스트 입력을 받고 단일 숫자 전용 전송 경로의 오연결을 거부한다. `tests/composition-fields.test.ts`에서 초기 5개 실패와 비동기 방에서 수량 3, 단가 2.5가 전송 직후 변경된 단가 33을 읽어 금액이 99가 되는 현상을 재현했다. 입장 전에 값을 복사하도록 고친 후 7.5로 복원되고 잘못된 새 명령이 저장 버전을 올리지 않는다. 순환 신호와 누락된 카탈로그 버전은 테스트 설정을 수정했다. `tests/composition-integrity.test.ts`는 기존 변조 전에 숫자임을 단언한다. `docs/algebra.ko.md`의 예제와 `tests/consumer.mjs` 타입 검사, 생성 스키마 15개를 갱신했다. 지형 변경과 추가 월드 검사는 분리했다.
+- `npm run check`, `schema`, `test:composition` 353건, `worlds:check` 11월드, `test:trials` 9건과 작업자 종료, `test:network` 35건, `npm test` 758건, `test:consumer` 통과. 별도 인덱스 복사본에서 `schema`를 다시 만들고 타입·9월드·새 검사 10건 통과. `node artifacts/engine/old-new-recording.mjs`의 숫자 입력 1,200게임 15,145프레임이 이전과 일치했다. M1 Max · Node 24.18.0에서 `bench:composition`과 같은 8,192회 입력을 교대 측정했다. 4,096개 엔티티 중앙값은 전후 4.554/3.573ms로 나왔으나 병행 부하가 있어 속도 향상으로 해석하지 않는다. `artifacts/engine/typed-{declared,wide-red,regression,network,full,consumer,isolated,numeric-oracle,abba}.log` 참조.
+- 다음은 현재 틱에서 서로 다른 형식의 명령을 순서대로 소비하는 [이벤트 버퍼](../roadmap/execution.ko.md#runtime)다. 일반 호출과 상태·알림·오류를 대조하고, 중간 실패 또는 중단 후 이미 소비한 입력을 반복하지 않는지 검사한다.
+
 ## 2026-12-20 KST · 실험과 구역을 원문에서 검사하고 게임에 연결된 이름 제안
 
 - `2f71414` 이후 `src/engine/{review,diagnostics,language/index,language/links,streaming/index,streaming/inspection,trials/index,trials/schema}.ts`에서 실험과 구역을 일반 게임으로 잘못 읽던 문제를 고쳤다. `until(seconds(0.5))`은 각 기록의 끝만 제한해 미래 명령의 연결 검사를 유지한다. `reviewer().validate`는 규칙을 실행하지 않는다. 미리보기의 미처리 오류는 실제 입력이나 실행과 원인 규칙을 연결한다. `plan.inspect()`는 구역을 연결하고 `plan.inspect(1)`은 인라인 게임만 독립적으로 진행한다. 저장소와 로더는 열지 않는다. 구역별 병행 분기와 원인은 같은 게임 안에서 찾는다.

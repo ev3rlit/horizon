@@ -1,6 +1,6 @@
 import { EngineFault, issue, type ErrorPhase, type SourcePath as Path } from '../result.js'
 import { bindCall, type Algebra, type OperationSite } from './algebra.js'
-import type { Location, Condition, Expression } from './schema.js'
+import type { Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
 export class CompositionError extends EngineFault {
@@ -39,7 +39,7 @@ type Bindings<T> = {
   folded: FoldCounts
   registry: Algebra
   source: Path
-  input: boolean
+  input: boolean | readonly EventField[]
   reads: Set<string>
   operations: OperationSite[]
   failures: { code: string; path: Path }[]
@@ -48,7 +48,7 @@ type Bindings<T> = {
 }
 /** Game instructions read prelinked slots. Read-only observations bind the
  * same algebra and predicates to a host-supplied port instead. */
-export function calculation<T extends { time: number; payload: number }>({
+export function calculation<T extends { time: number; payload: EventValue }>({
   registry,
   folded,
   source,
@@ -87,9 +87,18 @@ export function calculation<T extends { time: number; payload: number }>({
       case 'related':
       case 'ref':
         return read(node, path)
-      case 'payload':
+      case 'payload': {
         if (!input) throw new CompositionError(source, 'payload는 입력 이벤트에서만 읽을 수 있습니다.')
-        return (ctx) => ctx.payload
+        const field = node.field
+        if (input === true && field === undefined) return (ctx) => ctx.payload as number
+        if (input !== true && field !== undefined && input.some((part) => part.id === field))
+          return (ctx) => (ctx.payload as Record<string, number>)[field]
+        throw new CompositionError(
+          field === undefined ? path : [...path, 'field'],
+          '이벤트에 선언한 입력 필드를 지정하세요.',
+          'input.unknownField',
+        )
+      }
       case 'sine': {
         reads.add(clock)
         const rate = (2 * Math.PI) / node.period

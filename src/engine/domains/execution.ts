@@ -82,6 +82,7 @@ export function linkDomain(
         problem('domain.argument', ['commands', i, 'value'], op.id)
     }
     commands.set(op.id, op)
+    if (game.fieldsFor(op.event)) problem('domain.payload', ['commands', i, 'event'], op.event)
     if (op.kind === 'sweep') {
       checkLocation(op.from, ['commands', i, 'from'])
       checkLocation(op.to, ['commands', i, 'to'])

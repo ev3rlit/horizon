@@ -3,12 +3,24 @@ import { calculation, clock, CompositionError, type FoldCounts } from './calcula
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
 import type { Algebra, OperationSite } from './algebra.js'
-import type { Bounds, Effect, EffectPolicy, Game, Location, Ref, Rule, Trigger } from './schema.js'
+import type {
+  Bounds,
+  Effect,
+  EffectPolicy,
+  Game,
+  Location,
+  Ref,
+  Rule,
+  Trigger,
+  EventValue,
+  EventField,
+} from './schema.js'
+import { eventContracts } from './fields.js'
 
 type Path = (string | number)[]
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
 export const ticks = (seconds: number) => Math.round(seconds * 1e6)
-type Context = { values: Float64Array; time: number; payload: number }
+type Context = { values: Float64Array; time: number; payload: EventValue }
 type Compute = (context: Context) => number
 type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }
@@ -61,7 +73,13 @@ function staged(op: Instruction): boolean {
       return false
   }
 }
-export type Action = { id: string; entity: string; path: Path; instructions: Instruction[] }
+export type Action = {
+  id: string
+  entity: string
+  path: Path
+  instructions: Instruction[]
+  fields?: readonly EventField[]
+}
 export type Reaction =
   { kind: 'derive'; slot: number; compute: Compute } | { kind: 'edge'; test: Predicate; action: Action }
 export type Schedule = { first: number; period: number; action: Action }
@@ -176,7 +194,7 @@ export function linkGame(game: Game, registry: Algebra) {
     return slot
   }
 
-  function scope(entity: string, source: Path, input = false) {
+  function scope(entity: string, source: Path, input: boolean | readonly EventField[] = false) {
     const reads = new Set<string>()
     const writes = new Set<string>()
     const emits = new Set<string>()
@@ -345,14 +363,16 @@ export function linkGame(game: Game, registry: Algebra) {
   }
 
   const namedRules = new Set<string>()
+  const declare = eventContracts()
   function register(entity: string, id: string, path: Path, rule: Rule) {
     if (rule.id) {
       if (namedRules.has(id)) throw new CompositionError([...path, 'id'], '중복 규칙 ' + id)
       namedRules.add(id)
     }
     const { trigger } = rule
-    const compiler = scope(entity, path, trigger.kind === 'event')
-    const action = { id, entity, path, instructions: compiler.instructions(rule.effects) }
+    const fields = trigger.kind === 'event' ? trigger.fields : undefined
+    const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
+    const action = { id, entity, path, fields, instructions: compiler.instructions(rule.effects) }
     actions.set(id, action)
     switch (trigger.kind) {
       case 'event': {
@@ -410,15 +430,18 @@ export function linkGame(game: Game, registry: Algebra) {
         reactions.set(name, { kind: 'derive', slot, compute })
       }
     }
-    entity.rules.forEach((rule, j) =>
-      register(entity.id, entity.id + '#' + (rule.id ?? j), ['entities', i, 'rules', j], rule),
-    )
+    entity.rules.forEach((rule, j) => {
+      const path = ['entities', i, 'rules', j]
+      declare(rule.trigger, path)
+      register(entity.id, entity.id + '#' + (rule.id ?? j), path, rule)
+    })
   }
   const systems = new Set<string>()
   for (const [i, system] of game.systems.entries()) {
     const path = ['systems', i]
     if (systems.has(system.id)) throw new CompositionError([...path, 'id'], '중복 시스템 ' + system.id)
     systems.add(system.id)
+    system.rules.forEach((rule, j) => declare(rule.trigger, [...path, 'rules', j]))
     const rows = columns.get(system.query[0]) ?? []
     let found = false
     for (const entity of rows) {

@@ -1,4 +1,5 @@
 export * from './dsl.js'
+export { integerInput, numberInput, type CommandInput } from './argument.js'
 export * from './library.js'
 export * from './world.js'
 export * from './simulation.js'
@@ -49,6 +50,10 @@ export {
   conditionSchema,
   expressionSchema,
   replaySchema,
+  fieldSchema,
+  eventValueSchema,
+  type EventField,
+  type EventValue,
   type GameInput,
   type Game,
   type Entity,

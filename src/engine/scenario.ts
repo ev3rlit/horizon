@@ -12,11 +12,13 @@ import {
 import type { Part } from './composition/dsl.js'
 import { expandGame, type GameLibrary, type TraceSource } from './composition/library.js'
 import { CompositionError, ticks } from './composition/plan.js'
+import { checkValue } from './composition/fields.js'
 import {
   gameSchema,
   inputSchema,
   replaySchema,
   type GameInput,
+  type EventValue,
   type Seconds,
 } from './composition/schema.js'
 import { compileGame } from './composition/simulation.js'
@@ -62,7 +64,7 @@ export type Moment = Seconds | InstantSpec | string
 export type ScenarioPart = Call | z.infer<typeof scheduled> | z.infer<typeof orders>
 
 /** Calendar and catalog references are resolved during authoring, never on the hot path. */
-export const cueAt = (at: Moment, event: string, value = 1, entity?: string) =>
+export const cueAt = (at: Moment, event: string, value: EventValue = 1, entity?: string) =>
   entity === undefined ? { at, event, value } : { at, event, value, entity }
 export const cuesFrom = (from: Query) => ({ from })
 
@@ -190,6 +192,7 @@ export function compileScenario(
     if (inputs.length >= 4096) throw new CompositionError(path, '입력은 4,096개까지 사용할 수 있습니다.')
     if (!plan.accepts(input.event, input.entity))
       throw new CompositionError([...path, 'event'], '연결되지 않은 입력 이벤트 ' + input.event)
+    checkValue(plan.fieldsFor(input.event), input.value, input.event, input.entity, path)
     const time = atPath([...path, 'at'], () => elapsedAt(at))
     inputs.push({ ...input, at: ticks(time) / 1e6 })
   }

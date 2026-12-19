@@ -14,7 +14,8 @@ import {
 import { entrySchema, type SaveStore } from '../persistence/store.js'
 import type { Output, SimulationOptions } from '../composition/simulation.js'
 import type { Snapshot } from '../composition/snapshot.js'
-import type { Ref } from '../composition/schema.js'
+import type { Ref, EventValue } from '../composition/schema.js'
+import { captureValue } from '../composition/fields.js'
 import { createHost, type Peer } from './server.js'
 import { messageSchema, type Reply } from './schema.js'
 import {
@@ -43,7 +44,7 @@ export interface Room {
   outbox(): readonly QueuedOutput[]
   acknowledge(through: number): Promise<Result<number>>
   advanceTo(time: number): Promise<Result<number>>
-  send(event: string, value?: number, entity?: string): Promise<Result<readonly Output[]>>
+  send(event: string, value?: EventValue, entity?: string): Promise<Result<readonly Output[]>>
   close(): Promise<void>
 }
 
@@ -235,8 +236,13 @@ export function rooms(plan: RoomPlan, store: SaveStore) {
         })
       },
       advanceTo: (time: number) => enqueue(() => change((host) => host.advanceTo(time))),
-      send: (event: string, value = 1, entity?: string) =>
-        enqueue(() => change((host) => host.send(event, value, entity))),
+      send(event: string, value: EventValue = 1, entity?: string) {
+        // Freeze the message before waiting behind any asynchronous store write.
+        if (!accepting) return Promise.resolve(closed())
+        const captured = attempt(() => captureValue(game.fieldsFor(event), value, event, entity))
+        if (!captured.ok) return Promise.resolve(captured)
+        return enqueue(() => change((host) => host.send(event, captured.value, entity)))
+      },
       async close() {
         accepting = false
         await tail

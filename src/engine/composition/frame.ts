@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { limits } from '../limits.js'
+import { captureValue, invalidValue } from './fields.js'
 import type { World } from '../world.js'
 import { attempt, EngineFault, issue } from '../result.js'
 import {
@@ -8,6 +9,7 @@ import {
   inputSchema,
   replaySchema,
   type GameInput,
+  type EventValue,
   type Ref,
 } from './schema.js'
 import { CompositionError, keyOf, ticks } from './plan.js'
@@ -79,13 +81,23 @@ export const simulationSchema = score.superRefine((data, ctx) => {
     return
   }
   const seen = new Set<Channel>()
-  for (const [i, { event, entity }] of (data.inputs ?? []).entries())
+  for (const [i, { event, entity, value }] of (data.inputs ?? []).entries()) {
     if (!plan.accepts(event, entity))
       ctx.addIssue({
         code: 'custom',
         path: ['inputs', i],
         message: '연결되지 않은 입력 이벤트 ' + event,
       })
+    else {
+      const bad = invalidValue(plan.fieldsFor(event), value)
+      if (bad !== undefined)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['inputs', i, 'value', ...bad],
+          message: '입력 필드와 범위를 확인하세요. ' + event,
+        })
+    }
+  }
   for (const [i, { channel, source }] of data.bindings.entries()) {
     if (!source.entity || !plan.has(source))
       ctx.addIssue({
@@ -207,16 +219,20 @@ export function timeline(score: Score, seed: number) {
     recording(): GameInput[] {
       // Authored cues precede live commands at the same microsecond.
       return [...authored.ir.inputs, ...live]
-        .map((input) => ({ ...input, at: ticks(input.at) / 1e6 }))
+        .map((input) => ({
+          ...input,
+          at: ticks(input.at) / 1e6,
+          ...(typeof input.value === 'object' && { value: { ...input.value } }),
+        }))
         .sort((a, b) => a.at - b.at)
     },
-    trySend(t: number, event: string, value = 1, entity?: string) {
+    trySend(t: number, event: string, value: EventValue = 1, entity?: string) {
       return attempt(() => {
         if (active) throw new EngineFault(issue('timeline.reentrant', { kind: 'rejection' }))
         const input = inputSchema.parse({
           at: ticks(t) / 1e6,
           event,
-          value,
+          value: captureValue(plan.fieldsFor(event), value, event, entity),
           ...(entity !== undefined && { entity }),
         })
         if (!plan.accepts(event, entity))
@@ -229,7 +245,7 @@ export function timeline(score: Score, seed: number) {
         live.length = cursor
         live.push(input)
         cursor++
-        return deliver(() => state.run.send(event, value, entity))
+        return deliver(() => state.run.send(event, input.value, entity))
       })
     },
     sample(world: World, t: number) {

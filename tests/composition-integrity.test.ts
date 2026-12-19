@@ -73,7 +73,10 @@ const corrupt: Mutation[] = [
     'suspended payload changed inside the same call',
     (s) =>
       s.flow.nodes.forEach((n) => {
-        if (n.kind === 'parallel') n.payload++
+        if (n.kind === 'parallel') {
+          assert.ok(typeof n.payload === 'number')
+          n.payload++
+        }
       }),
     'flow',
   ],

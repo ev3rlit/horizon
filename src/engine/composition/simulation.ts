@@ -38,7 +38,8 @@ import {
   type Branch,
 } from './continuation.js'
 import { checkTree, freeze } from '../declarations.js'
-import { gameSchema, type GameInput, type Game, type Ref } from './schema.js'
+import { gameSchema, type GameInput, type Game, type Ref, type EventValue } from './schema.js'
+import { captureValue, invalidValue, type EventRoutes } from './fields.js'
 import {
   busy,
   invalidSeed,
@@ -103,7 +104,7 @@ type Before = {
 type Stage = {
   action: Action
   body: Instruction[]
-  payload: number
+  payload: EventValue
   done?: Done
   recovery?: Recovery
   transaction?: Extract<Instruction, { kind: 'atomic' }>
@@ -157,12 +158,12 @@ export interface GamePlan
   extends
     ReturnType<typeof observations>,
     ReturnType<typeof recordings>,
+    EventRoutes,
     SimulationFactory<SimulationOptions> {
   readonly ir: Game
   readonly graph: GameGraph
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
-  accepts(event: string, entity?: string): boolean
   checkDuration(seconds: number): void
   restore(snapshot: unknown, observers?: Observers): Simulation
   tryRestore(snapshot: unknown, observers?: Observers): ReturnType<typeof restoreGameResult>
@@ -191,9 +192,12 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     ir,
     options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra,
   )
-  const accepts = (event: string, entity?: string) => layout.actionsFor(event, entity) !== undefined
+  const routes: EventRoutes = {
+    accepts: (event, entity) => layout.actionsFor(event, entity) !== undefined,
+    fieldsFor: (event) => layout.actionsFor(event)?.[0].fields,
+  }
   function prepare(options: SimulationOptions = {}) {
-    return new Simulation(layout, options, prepareInputs(options.inputs, accepts))
+    return new Simulation(layout, options, prepareInputs(options.inputs, routes))
   }
   function checkDuration(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0 || !Number.isSafeInteger(ticks(seconds)))
@@ -214,9 +218,9 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     ...observations(layout),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
-    accepts,
+    ...routes,
     checkDuration,
-    ...recordings(accepts, checkDuration, (seed, inputs) =>
+    ...recordings(routes, checkDuration, (seed, inputs) =>
       factory<Observers>((observers) => new Simulation(layout, { ...observers, seed }, inputs)),
     ),
     restore(data: unknown, observers: Observers = {}) {
@@ -236,7 +240,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
   private base: Float64Array
-  private readonly ctx: { values: Float64Array; time: number; payload: number }
+  private readonly ctx: { values: Float64Array; time: number; payload: EventValue }
   private schedule: Scheduler<Resume>
   private dirty: Uint8Array
   private edges: Uint8Array
@@ -549,8 +553,13 @@ class Simulation {
             changes(...parts),
           )
           for (let i = this.cursor; i < this.inputs.length; i++) {
-            const { event, entity } = this.inputs[i]
-            if ((entity && despawned.has(entity)) || !layout.actionsFor(event, entity))
+            const { event, entity, value } = this.inputs[i]
+            const actions = layout.actionsFor(event, entity)
+            if (
+              (entity && despawned.has(entity)) ||
+              !actions ||
+              invalidValue(actions[0].fields, value) !== undefined
+            )
               throw new EngineFault(
                 issue('ecs.replayTarget', { kind: 'rejection', path: ['inputs', i] }),
               )
@@ -718,7 +727,11 @@ class Simulation {
         this.edges[i] = enabled
         // Synchronous errors still reject this wave. A later continuation
         // belongs to the triggered rule, not to its already completed caller.
-        if (rise) this.run(step.action)
+        if (rise) {
+          // This is a new trigger. It cannot inherit the sender's record.
+          this.ctx.payload = 0
+          this.run(step.action)
+        }
       }
     }
     this.earliest = Infinity
@@ -1309,6 +1322,7 @@ class Simulation {
     this.active = true
   }
   private end() {
+    this.ctx.payload = 0
     this.active = false
     this.direct = false
     if (this.outputs.length) this.outputs.length = 0
@@ -1320,26 +1334,20 @@ class Simulation {
     if (this.diagnostics.length) this.diagnostics.length = 0
     if (this.previous.size) this.previous.clear()
   }
-  private dispatch(name: string, value = 1, entity?: string) {
+  private dispatch(name: string, value: EventValue = 1, entity?: string) {
     this.committed = false
     const actions = this.layout.actionsFor(name, entity)
     if (!actions) unknownEvent(name, entity)
-    if (!Number.isFinite(value))
-      throw new EngineFault(
-        issue('input.value', {
-          kind: 'rejection',
-          path: ['value'],
-          context: { event: name, ...(entity !== undefined && { entity }) },
-          message: '유한한 숫자가 필요합니다. ' + name,
-        }),
-      )
-    this.ctx.payload = value
+    // Replay and restore already validated and detached every pending input.
+    if (this.direct && (actions[0].fields || !Number.isFinite(value)))
+      value = captureValue(actions[0].fields, value, name, entity)
     for (const action of actions) {
+      this.ctx.payload = value
       this.stage(action)
       if (this.ready.length) this.drain()
     }
   }
-  trySend(name: string, value = 1, entity?: string | EntityHandle) {
+  trySend(name: string, value: EventValue = 1, entity?: string | EntityHandle) {
     return attempt(() => this.send(name, value, entity))
   }
   tryAdvanceTo(time: number) {
@@ -1350,7 +1358,7 @@ class Simulation {
   }
   /** Returns only effects emitted during this input. Deferred effects are
    * observed at their scheduled time by onEmit, never by a later input. */
-  send(name: string, value = 1, entity?: string | EntityHandle): readonly Output[] {
+  send(name: string, value: EventValue = 1, entity?: string | EntityHandle): readonly Output[] {
     this.begin()
     this.direct = true
     this.committed = false
@@ -1412,7 +1420,10 @@ class Simulation {
           source = 'done' in next ? 'continuation' : 'timer'
           this.committed = false
           if ('done' in next) this.complete(next.done)
-          else this.stage(next)
+          else {
+            this.ctx.payload = 0
+            this.stage(next)
+          }
           this.drain()
         }
         this.due = Math.min(this.due, this.schedule.due)

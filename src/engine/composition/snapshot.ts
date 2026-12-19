@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { checkTree } from '../declarations.js'
+import { invalidValue } from './fields.js'
+import { checkTree, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { gameSchema, replaySchema } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
@@ -39,22 +40,6 @@ export function readSnapshot(input: unknown) {
 }
 function invalid(path: SourcePath, code = 'snapshot.invalid'): never {
   throw new EngineFault(issue(code, { path, phase: 'validation' }))
-}
-function sameData(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (
-    !a ||
-    !b ||
-    typeof a !== 'object' ||
-    typeof b !== 'object' ||
-    Array.isArray(a) !== Array.isArray(b)
-  )
-    return false
-  const keys = Object.keys(a)
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every((k) => Object.hasOwn(b, k) && sameData(Reflect.get(a, k), Reflect.get(b, k)))
-  )
 }
 
 /** Only inspect the linked rules that claim to have consumed randomness
@@ -105,7 +90,12 @@ export function unpack(layout: Layout, s: Snapshot) {
   if (s.cursor > s.inputs.length) invalid(['cursor'])
   for (const [i, item] of s.inputs.entries()) {
     if (i < s.cursor ? ticks(item.at) > now : ticks(item.at) < now) invalid(['cursor'])
-    if (i >= s.cursor && !layout.actionsFor(item.event, item.entity)) invalid(['inputs', i])
+    if (i >= s.cursor) {
+      const actions = layout.actionsFor(item.event, item.entity)
+      if (!actions) invalid(['inputs', i])
+      const bad = invalidValue(actions[0].fields, item.value)
+      if (bad !== undefined) invalid(['inputs', i, 'value', ...bad])
+    }
   }
   const generations = new Map<string, number>()
   if (s.generations.length !== s.game.entities.length) invalid(['generations'])

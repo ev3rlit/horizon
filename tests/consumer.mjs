@@ -93,6 +93,14 @@ try {
     import { compilePersistence, persistence, saveOnChange } from 'everlight-engine/persistence'
     import { primitive, algebra, magnitude, derive } from 'everlight-engine/composition'
     import {z} from 'zod'
+    import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
+    const amount = field('quantity', integerInput(1,80)), price = field('price', numberInput(0,100))
+    const cargo: EventValue = {quantity:2,price:3}
+    const shipment = compileGame(game(entity('Shop',when(event('receive', amount, price),emit('receipt',multiply(payload(amount),payload(price)))))))
+    shipment.create().trySend('receive', cargo)
+    shipment.withInputs({inputs:[cue(seconds(1),'receive',cargo)]})
+    // @ts-expect-error Text is not a numeric event field.
+    shipment.create().send('receive',{quantity:'2',price:3})
     const square=primitive({ id:'units.square',version:1,parameters:['input'],options:z.null(),bind:()=>input=>input*input })
     compileGame(game(entity('Cell',derive('area',square(null,magnitude(3,4))))),{algebra:algebra(square)})
     // @ts-expect-error The declared operation has exactly one numeric expression.

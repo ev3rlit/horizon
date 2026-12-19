@@ -297,6 +297,10 @@
                 "kind": {
                   "type": "string",
                   "const": "payload"
+                },
+                "field": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                 }
               },
               "required": [

@@ -1,7 +1,7 @@
 import { checkTree, freeze } from '../declarations.js'
 import { ticks } from '../composition/plan.js'
 import type { GamePlan, SimulationOptions } from '../composition/simulation.js'
-import { id, type Ref } from '../composition/schema.js'
+import { id, type Ref, type EventValue } from '../composition/schema.js'
 import { EngineFault, attempt, issue, type Result } from '../result.js'
 import { deny, sameWrite, publicOutcome, type Actions } from './actions.js'
 import type { Column } from './index.js'
@@ -240,7 +240,7 @@ export function createHost(
       if (closed) deny('network.closed')
       return run.read(signal)
     },
-    send(event: string, value = 1, entity?: string) {
+    send(event: string, value: EventValue = 1, entity?: string) {
       return mutate(() => run.send(event, value, entity))
     },
     join: (peer: string) => attempt(() => open(peer)),

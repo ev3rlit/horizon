@@ -159,6 +159,46 @@ everlight-inspect --schema=failures
 
 분석은 요청할 때만 수행합니다. 동일한 공유 값에 수백 개 규칙과 파생값이 연결되어 전체 보고서가 분석 한도에 이르면 `analysis.limit`를 반환합니다. `--rule`로 하나를 지정해 다시 검사할 수 있습니다. 실행 계획에 없는 규칙은 `analysis.rule`로 거부합니다.
 
+## 한 이벤트에서 여러 값 읽기
+
+수량과 단가를 함께 받아야 하는 입고 규칙입니다. `field`로 이름과 허용 범위를 정하고 `payload`로 값을 읽습니다. 같은 필드 선언을 여러 규칙에서 재사용할 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, compileGame, when, event, field, integerInput, numberInput,
+  payload, ref, atomic, sequence, increment, multiply, emit, cue, seconds,
+} from 'everlight-engine/composition'
+
+const quantity = field('quantity', integerInput(1, 80))
+const price = field('price', numberInput(0, 100))
+const received = event('receive', '입고', quantity, price)
+const plan = compileGame(game(entity('Shop',
+  component('stock', 0), component('paid', 0),
+  when(received, atomic(sequence(
+    increment('stock', payload(quantity)),
+    increment('paid', multiply(payload('quantity'), payload(price))),
+    emit('receipt', ref('paid')),
+  ))),
+)))
+const order = { quantity: 3, price: 2.5 }
+const run = plan.create()
+assert.equal(run.send('receive', order)[0].value, 7.5)
+const refused = run.trySend('receive', { ...order, quantity: 1.5 })
+assert.equal(refused.error.code, 'input.field')
+assert.deepEqual(refused.error.path, ['value', 'quantity'])
+assert.equal(run.read(ref('Shop', 'stock')), 3)
+
+const replay = plan.replay({ inputs: [cue(seconds(1), 'receive', order)], through: 1 })
+assert.equal([...replay.value].at(-1).outputs[0].value, 7.5)
+```
+
+필드는 이벤트마다 1~32개이며 모두 필수입니다. `integerInput`은 안전한 정수, `numberInput`은 유한한 숫자를 받고 양 끝값을 포함합니다. 필드를 생략한 `event('refund')`는 기존처럼 `payload()`로 숫자 하나를 읽습니다. 값을 보내지 않으면 1입니다. `plan.accepts(name, entity)`로 대상을 확인한 후 `plan.fieldsFor(name)`으로 필드 배열을 얻습니다. 숫자 하나를 받는 이벤트는 `undefined`를 반환합니다.
+
+같은 이름으로 전체에 전송할 수 있으므로 모든 수신자의 필드 이름·종류·범위가 일치해야 합니다. 순서는 자유입니다. 규칙의 필드 참조가 잘못되면 `input.unknownField`, 수신자 선언이 다르면 `input.contract`로 컴파일에 실패합니다. 선언과 다른 형태의 입력은 `input.value`, 누락·추가·범위 오류는 `input.field`로 거부합니다. 검증은 첫 규칙 전에 끝납니다. 예약된 입력의 오류 경로에는 `inputs`의 위치가, `cuesFrom`으로 가져온 행에는 원래 쿼리 안의 순번도 들어갑니다.
+
+`wait`, `parallel`, `recover`는 최초 입력을 저장과 복원 이후에도 유지합니다. 시간과 신호 변화로 시작된 독립 규칙은 이 값을 이어받지 않습니다. 시나리오의 `cueAt`, 월드 타임라인, 활성 구역과 네트워크 방 호스트의 `send`도 같은 형식을 받습니다. 클라이언트의 단일 신호 쓰기와 숫자 명령은 여러 필드가 필요한 이벤트에 연결할 수 없습니다.
+
 ## 게임 상태를 읽는 식
 
 `plan.formula`와 `plan.predicate`는 엔티티 하나를 기준으로 수치식과 조건식을 컴파일합니다. 파생값과 같은 기본 연산, 관계, 단락 평가를 따릅니다. 성공한 계획의 `reads`, `operations`, `failures`로 사용 중인 의존성을 검사할 수 있습니다.

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, type ErrorSelector } from '../result.js'
 
 export const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
@@ -8,6 +9,10 @@ export const probability = scalar.min(0).max(1).brand<'Probability'>()
 const interval = scalar.min(0.001).max(86400).brand<'Seconds'>()
 export type Seconds = z.infer<typeof timeUnit>
 export type Probability = z.infer<typeof probability>
+export const fieldSchema = z.strictObject({ kind: z.literal('field'), id, input: commandInputSchema })
+export type EventField = z.infer<typeof fieldSchema>
+export const eventValueSchema = z.union([scalar, z.record(id, scalar)])
+export type EventValue = z.infer<typeof eventValueSchema>
 
 export const referenceSchema = z.strictObject({
   kind: z.literal('ref'),
@@ -31,7 +36,7 @@ export type Expression =
   | number
   | Call
   | Location
-  | { kind: 'payload' }
+  | { kind: 'payload'; field?: string }
   | { kind: 'sine'; period: Seconds; phase: number }
   | { kind: 'add' | 'multiply' | 'divide' | 'min' | 'max'; left: Expression; right: Expression }
 const expression: z.ZodType<Expression> = z.lazy(() =>
@@ -47,7 +52,7 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
         options: z.json(),
         args: z.array(expression).max(32),
       }),
-      z.strictObject({ kind: z.literal('payload') }),
+      z.strictObject({ kind: z.literal('payload'), field: id.optional() }),
       z.strictObject({ kind: z.literal('sine'), period: interval, phase: scalar }),
       z.strictObject({
         kind: z.enum(['add', 'multiply', 'divide', 'min', 'max']),
@@ -145,6 +150,7 @@ const trigger = z.union([
       kind: z.literal('event'),
       name: id,
       label: z.string().trim().min(1).max(48).optional(),
+      fields: z.array(fieldSchema).min(1).max(32).optional(),
     }),
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),
     z.strictObject({ kind: z.literal('every'), period: interval }),
@@ -193,7 +199,7 @@ export const inputSchema = z.strictObject({
   at: scalar.min(0).max(86400),
   event: id,
   entity: id.optional(),
-  value: scalar.optional(),
+  value: eventValueSchema.optional(),
 })
 export const replaySchema = z
   .array(inputSchema)

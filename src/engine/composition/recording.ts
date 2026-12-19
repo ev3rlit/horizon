@@ -13,6 +13,7 @@ import type {
 import { ticks } from './plan.js'
 import { replaySchema, type GameInput } from './schema.js'
 import { checkInputs } from './input.js'
+import type { EventRoutes } from './fields.js'
 
 export type PlaybackInputs = { inputs?: readonly GameInput[]; seed?: number }
 export type Sampling = { through: number; step?: number; samples?: readonly number[] }
@@ -82,12 +83,12 @@ function read<S extends z.ZodType>(schema: S, source: unknown): z.output<S> {
 /** Bind commands and sample times together or in two independent steps.
  * Every iterator and prepared run gets its own live state. */
 export function recordings(
-  accepts: (event: string, entity?: string) => boolean,
+  routes: EventRoutes,
   checkDuration: (seconds: number) => void,
   setup: (seed: number, inputs: GameInput[]) => SimulationFactory<Observers>,
 ) {
   function attach(ir: z.infer<typeof commands>) {
-    checkInputs(ir.inputs, accepts)
+    checkInputs(ir.inputs, routes)
     return setup(ir.seed, ir.inputs)
   }
   function sample(ir: Validated, factory: SimulationFactory<Observers>): ReplayPlan {

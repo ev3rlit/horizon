@@ -1,5 +1,6 @@
 import { assembleGame, replaceById } from './assembly.js'
 import { checkTree } from '../declarations.js'
+import type { CommandInput } from './argument.js'
 import type { ErrorSelector } from '../result.js'
 import type { z } from 'zod'
 import {
@@ -22,6 +23,8 @@ import {
   type System,
   type Trigger,
   type GameInput,
+  type EventField,
+  type EventValue,
   type Bounds,
   type Relation,
   type Location,
@@ -57,7 +60,10 @@ export const related = (relation: string, component: string): Location => ({
   component,
 })
 const target = (value: Location | string) => (typeof value === 'string' ? ref(value) : value)
-export const payload = (): Expression => ({ kind: 'payload' })
+export const payload = (field?: string | EventField): Expression =>
+  field === undefined
+    ? { kind: 'payload' }
+    : { kind: 'payload', field: typeof field === 'string' ? field : field.id }
 export const sine = (period: Seconds, phase = 0): Expression => ({ kind: 'sine', period, phase })
 function binary(kind: 'add' | 'multiply' | 'divide' | 'min' | 'max') {
   return (left: Expression, right: Expression): Expression => ({ kind, left, right })
@@ -86,9 +92,21 @@ export const not = (condition: Condition): Condition => ({ kind: 'not', conditio
 export const atLeast = (value: Expression, min: Expression) => not(below(value, min))
 export const between = (value: Expression, min: Expression, max: Expression) =>
   and(atLeast(value, min), not(above(value, max)))
-export const event = (name: string, label?: string): Trigger =>
-  label === undefined ? { kind: 'event', name } : { kind: 'event', name, label }
-export function cue(at: Seconds, event: string, value = 1, entity?: string): GameInput {
+export const field = (id: string, input: CommandInput): EventField => ({ kind: 'field', id, input })
+export function event(
+  name: string,
+  label?: string | Part<EventField>,
+  ...more: Part<EventField>[]
+): Extract<Trigger, { kind: 'event' }> {
+  const fields = (label === undefined || typeof label === 'string' ? more : [label, ...more]).flat()
+  return {
+    kind: 'event',
+    name,
+    ...(typeof label === 'string' && { label }),
+    ...(fields.length && { fields }),
+  }
+}
+export function cue(at: Seconds, event: string, value: EventValue = 1, entity?: string): GameInput {
   return entity === undefined ? { at, event, value } : { at, event, value, entity }
 }
 export const at = (time: Seconds): Trigger => ({ kind: 'at', time })

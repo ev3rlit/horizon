@@ -124,3 +124,21 @@ export function freeze<T>(value: T): T {
   }
   return value
 }
+
+/** Both values have passed plain-data validation. Key order is immaterial. */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (
+    !a ||
+    !b ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  )
+    return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((k) => Object.hasOwn(b, k) && sameData(Reflect.get(a, k), Reflect.get(b, k)))
+  )
+}

@@ -1,5 +1,5 @@
 import type { Output } from './composition/simulation.js'
-import type { Ref } from './composition/schema.js'
+import type { Ref, EventValue } from './composition/schema.js'
 import { asIssue, issue, attempt, err, EngineFault, type EngineIssue } from './result.js'
 import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
@@ -125,7 +125,7 @@ export class Runtime {
       throw new EngineFault(issue('runtime.unavailable'))
     return this.playback.read(this.clock.time, ref)
   }
-  trySend(event: string, value = 1, entity?: string) {
+  trySend(event: string, value: EventValue = 1, entity?: string) {
     if (!this.playback || this.playback.score.enabled === false)
       return err(issue('runtime.unavailable', { kind: 'rejection' }))
     return this.playback.trySend(this.clock.time, event, value, entity)

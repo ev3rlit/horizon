@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import type { Ref } from '../composition/schema.js'
+import type { Ref, EventValue } from '../composition/schema.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import {
   compileGame,
@@ -46,7 +46,7 @@ export interface ChunkView {
   read(ref: Ref): Result<number>
   snapshot(): Result<Snapshot>
   subscribe(ref: Ref, listener: (value: number, previous: number) => void): Result<() => void>
-  send(event: string, value?: number, entity?: string): Result<void>
+  send(event: string, value?: EventValue, entity?: string): Result<void>
   /** Absolute local time. Dormant cells consume no time. */
   advanceTo(time: number): Result<void>
 }

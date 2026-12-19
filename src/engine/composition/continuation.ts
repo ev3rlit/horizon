@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { sameData } from '../declarations.js'
+import { invalidValue } from './fields.js'
+import { eventValueSchema, type EventValue } from './schema.js'
 import { EngineFault, issue, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
 import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
 
@@ -6,7 +9,7 @@ const branchState = z.enum(['completed', 'pending', 'previousFailure'])
 export type Group = {
   kind: 'parallel'
   action: Action
-  payload: number
+  payload: EventValue
   op: Extract<Instruction, { kind: 'parallel' }>
   states: z.infer<typeof branchState>[]
   recovery?: Recovery
@@ -19,7 +22,7 @@ export type Recovery =
   | Branch
   | {
       action: Action
-      payload: number
+      payload: EventValue
       done?: Done
       parent?: Recovery
       trap?: Extract<Instruction, { kind: 'recover' }>
@@ -34,7 +37,7 @@ export type Done =
       action: Action
       sequence: Extract<Instruction, { kind: 'sequence' }>
       index: number
-      payload: number
+      payload: EventValue
       done?: Done
       recovery?: Recovery
     }
@@ -45,7 +48,7 @@ const path = z
   .array(z.union([index, z.string()]))
   .min(1)
   .max(64)
-const link = { action: z.string(), payload: z.number(), done: index.optional() }
+const link = { action: z.string(), payload: eventValueSchema, done: index.optional() }
 const saved = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('parallel'),
@@ -211,6 +214,8 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
       const action = layout.actions.get(node.action) ?? invalid()
       const done = node.done === undefined ? undefined : continuation(node.done)
       const payload = node.payload
+      const bad = invalidValue(action.fields, payload)
+      if (bad !== undefined) invalid(['nodes', frames.length, 'payload', ...bad])
       if (node.kind === 'parallel') {
         const op = at(action, node.path)
         if (op.kind !== 'parallel' || !op.staged || op.body.length !== node.states.length) invalid()
@@ -264,7 +269,7 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
       const parent = sourceOf(frame.done)
       if (
         parent.action !== frame.action ||
-        parent.payload !== frame.payload ||
+        !sameData(parent.payload, frame.payload) ||
         (op && !under(op.path, parent.op.path))
       )
         invalid([...field, 'done'])
@@ -276,7 +281,7 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
       const parent = 'kind' in outer ? sourceOf(outer) : { ...outer, op: outer.trap }
       if (
         parent.action !== frame.action ||
-        parent.payload !== frame.payload ||
+        !sameData(parent.payload, frame.payload) ||
         (parent.op && op && !under(op.path, parent.op.path))
       )
         invalid([...field, 'kind' in frame ? 'recovery' : 'parent'])

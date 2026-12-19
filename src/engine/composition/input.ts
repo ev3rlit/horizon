@@ -1,6 +1,7 @@
 import { walkData } from '../declarations.js'
 import { asIssue, schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { replaySchema, type GameInput } from './schema.js'
+import { checkValue, type EventRoutes } from './fields.js'
 
 export type ErrorHandling = 'handled' | 'unhandled'
 export type TriggerSource = 'input' | 'timer' | 'continuation' | 'clock'
@@ -19,10 +20,7 @@ export function unknownEvent(event: string, entity?: string, index?: number): ne
     }),
   )
 }
-export function prepareInputs(
-  source: readonly GameInput[] | undefined,
-  accepts: (event: string, entity?: string) => boolean,
-) {
+export function prepareInputs(source: readonly GameInput[] | undefined, routes: EventRoutes) {
   if (source === undefined) return []
   try {
     walkData(source, { prefix: ['inputs'], numbers: 'schema' })
@@ -38,15 +36,14 @@ export function prepareInputs(
       context: { ...error.context, committed: false },
     })
   }
-  checkInputs(parsed.data, accepts)
+  checkInputs(parsed.data, routes)
   return parsed.data
 }
-export function checkInputs(
-  inputs: readonly GameInput[],
-  accepts: (event: string, entity?: string) => boolean,
-) {
-  for (const [i, input] of inputs.entries())
-    if (!accepts(input.event, input.entity)) unknownEvent(input.event, input.entity, i)
+export function checkInputs(inputs: readonly GameInput[], routes: EventRoutes) {
+  for (const [i, { event, entity, value }] of inputs.entries()) {
+    if (!routes.accepts(event, entity)) unknownEvent(event, entity, i)
+    checkValue(routes.fieldsFor(event), value, event, entity, ['inputs', i])
+  }
 }
 export function invalidSeed(): never {
   throw new EngineFault(

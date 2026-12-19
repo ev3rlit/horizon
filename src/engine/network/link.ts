@@ -25,6 +25,7 @@ export function linkNetwork(document: unknown): RoomPlan {
         rule.trigger.name === authority.event,
     )
     if (!rules.length) problem('network.event', [...path, 'event'], name)
+    if (game.fieldsFor(authority.event)) problem('network.payload', [...path, 'event'], name)
     const writes = new Set(rules.flatMap((rule) => rule.writes))
     if (!writes.has(name)) problem('network.write', path, name)
     for (const target of writes) {

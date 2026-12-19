@@ -144,6 +144,8 @@ export function contacts(ir: Streaming) {
     if (dispatch) {
       if (!state.plan.accepts(op.event, entity))
         reject('domain.event', ['event'], { chunk, entity, event: op.event })
+      if (state.plan.fieldsFor(op.event))
+        reject('domain.payload', ['event'], { chunk, entity, event: op.event })
       const result = state.run.trySend(op.event, value ?? op.value, entity)
       if (!result.ok)
         throw new EngineFault({ ...result.error, context: { ...result.error.context, chunk, entity } })
