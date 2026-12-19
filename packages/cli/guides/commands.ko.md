@@ -503,6 +503,22 @@ everlight solve intent -f works/scout.intent.yaml --pass-through |
 
 `test world`는 독립 재생의 일치 여부와 오류를 검사한다. `--against`를 지정하면 목표를 통과한 intent의 재생과 비교한다. `test intent -f works/scout.intent.yaml`은 원본의 3초 열 71이 목표 65와 달라 실패한다. `solve intent`는 선언된 후보에서 해를 찾아 검증한다. `--emit change --pass-through`로 받은 변경을 `plan scenario -f <시나리오> --change <변경>`으로 확인한다. `apply scenario`도 기존 시나리오의 기준 버전이 필요하다.
 
+목표가 빗나간 지점은 원문과 관찰 결과를 함께 본다. 아래 예제는 `goals[0]`의 실제 텍스트와 3초에 기록된 열을 출력한다.
+
+```sh
+if everlight test intent -f works/scout.intent.yaml --json > missed.json
+then
+  exit 1
+fi
+node -e "const r=require('./missed.json'), p=r.locations[0], a=require('node:assert/strict')
+  a.deepEqual(p.source,['goals',0])
+  a.equal(r.observed.checks[0].actual,71)
+  console.log(require('node:fs').readFileSync(p.file,'utf8').slice(p.start.offset,p.end.offset))
+  console.log(r.observed.checks[0])"
+```
+
+`plan scenario`와 `apply scenario`는 수정한 값이 잘못됐으면 `--change` 문서의 `edits[i].to.value`를 가리킨다. 원래 옵션의 오류는 시나리오에 표시한다. 한 번에 여러 값이 실패할 수 있으므로 각 `locations` 항목의 `file`을 따로 확인한다.
+
 ## 구역을 떠났다가 돌아오기
 
 게임마다 별도 시계를 쓰는 부두와 마을이다. 서쪽 부두에서 배를 부른 뒤 0.75초에 떠나고 동쪽 마을에서 20초를 보낸다. 돌아온 부두는 0.75초부터 이어져 부두 시각 2초에 배가 도착한다.

@@ -13,7 +13,7 @@ import {
 } from './core.js'
 import { passThrough, runFile, verification, readFile } from './contracts.js'
 import {
-  document,
+  revisionedSource,
   documents,
   publishDocument,
   edit,
@@ -21,11 +21,41 @@ import {
   expectRevision,
   preview,
 } from './documents.js'
-import { decode, readDocument, source } from './input.js'
+import { decode, located, readOperand, readSource, source, type Diagnose } from './input.js'
+import { remapSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { author, eventFields, scenarioSources } from './program.js'
 import { inputFile, identifier, ObservedFailure, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+
+type SourceDocument = Awaited<ReturnType<typeof readSource>>
+
+/** The intent reader prefixes compilation errors with "source". Nested
+ * schema details still belong to the scenario, and expansion traces point
+ * back through the same prefix. Keep the engine error itself unchanged. */
+export function intentInput(input: SourceDocument) {
+  const traceSource: SourceDocument['trace'] = (kind, index, path) =>
+    input.trace(kind, index, ['source', ...path])
+  const diagnose: Diagnose = (error) => {
+    const entries = input.diagnose(error)
+    const nested =
+      error.code === 'schema.invalid' && error.path[0] === 'source' && entries[0]?.path[0] !== 'source'
+    return remapSource(
+      () => entries,
+      input.diagnose,
+      (path) => {
+        if (nested) return ['source', ...path]
+        if (path[0] === 'source' && (path[1] === 'entities' || path[1] === 'systems'))
+          return path.slice(1)
+        return undefined
+      },
+    )(error)
+  }
+  return {
+    traceSource,
+    interpret: <T>(read: (value: unknown) => T) => located(diagnose, () => read(input.value)),
+  }
+}
 
 export const intentReport = z.strictObject({
   passed: z.boolean(),
@@ -80,7 +110,7 @@ export const intent: Resource = {
         z.strictObject({ valid: z.literal(true), goals: z.int(), choices: z.int() }),
       ]),
       async run({ env }, args) {
-        const spec = intentSchema.parse(await readDocument(env, args))
+        const spec = (await readSource(env, args)).interpret(intentSchema.parse)
         return args.passThrough
           ? spec
           : { valid: true, goals: spec.goals.length, choices: spec.choices.length }
@@ -93,9 +123,10 @@ export const intent: Resource = {
       args: z.strictObject({ ...author, frames }),
       result: intentReport,
       async run({ env }, args) {
-        const spec = await readDocument(env, args)
-        return tested(
-          unwrap(evaluateIntent(spec, await scenarioSources(env, args), { frames: args.frames })),
+        const doc = intentInput(await readSource(env, args))
+        const sources = { ...(await scenarioSources(env, args)), traceSource: doc.traceSource }
+        return doc.interpret((spec) =>
+          tested(unwrap(evaluateIntent(spec, sources, { frames: args.frames }))),
         )
       },
     }),
@@ -112,12 +143,15 @@ export const intent: Resource = {
       }),
       result: z.union([solution, scenarioSchema, editSchema]),
       async run({ env }, args) {
-        const spec = await readDocument(env, args)
-        const result = unwrap(
-          solveIntent(spec, await scenarioSources(env, args), {
-            candidates: args.candidates,
-            frames: args.frames,
-          }),
+        const doc = intentInput(await readSource(env, args))
+        const sources = { ...(await scenarioSources(env, args)), traceSource: doc.traceSource }
+        const result = doc.interpret((spec) =>
+          unwrap(
+            solveIntent(spec, sources, {
+              candidates: args.candidates,
+              frames: args.frames,
+            }),
+          ),
         )
         return args.emit ? result[args.emit] : args.passThrough ? result.ir : result
       },
@@ -150,18 +184,34 @@ export const scenarioEdits = (['plan', 'apply'] as const).map((verb) =>
     }),
     result: editReport,
     async run({ env, command }, args) {
-      const base = await document(env, args.file, sourceSchema.parse)
+      const base = await revisionedSource(env, args.file)
+      const current = base.interpret(sourceSchema.parse)
       const apply = verb === 'apply' && !args.dryRun
       expectRevision(command.context.expectedRevision, base.revision, apply)
-      const change = editSchema.parse(await readDocument(env, { file: args.change }))
-      const next = unwrap(editScenario(base.value, change))
+      const patch = await readOperand(env, args.change, 'change')
+      const change = patch.interpret(editSchema.parse)
+      const next = located(patch.diagnose, () => unwrap(editScenario(current, change)))
       const sources = await scenarioSources(env, args)
-      const compiled = compileScenario(next, sources)
+      const diagnose = remapSource(
+        base.diagnose,
+        patch.diagnose,
+        ([key, index, options, name, ...tail]) => {
+          if (key !== 'compose' || options !== 'options') return undefined
+          const editIndex = change.edits.findIndex((e) => e.call === index && e.option === name)
+          if (editIndex < 0) return undefined
+          return change.edits[editIndex].to.exists
+            ? ['edits', editIndex, 'to', 'value', ...tail]
+            : ['edits', editIndex, 'to']
+        },
+      )
+      const compiled = located(diagnose, () =>
+        compileScenario(next, { ...sources, traceSource: base.trace }),
+      )
       const output = encode(args.file, next)
       const reloaded = compileScenario(decode(output, args.file), sources)
       if (serializeJSON(compiled.ir) !== serializeJSON(reloaded.ir))
         reject('scenario.roundTrip', ['source'], '저장할 시나리오의 IR이 달라졌습니다.')
-      const changed = serializeJSON(next) !== serializeJSON(base.value)
+      const changed = serializeJSON(next) !== serializeJSON(current)
       const store = documents(env)
       const result = editReport.parse({
         baseRevision: base.revision,

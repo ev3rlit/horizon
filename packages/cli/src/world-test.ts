@@ -10,7 +10,7 @@ import {
 import { runFile, verification } from './contracts.js'
 import { worldTime, type WorldSource } from './headless.js'
 import { readOperand, readSource, source, located } from './input.js'
-import { intentReport, tested } from './intents.js'
+import { intentInput, intentReport, tested } from './intents.js'
 import { author, play, scenarioSources } from './program.js'
 import { ObservedFailure, reject, inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
@@ -52,9 +52,10 @@ export function testWorld(resolve: WorldSource) {
         return { through, verification }
       }
       if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
-      const intent = (await readOperand(env, args.against, 'against')).interpret(intentSchema.parse)
-      const sources = await scenarioSources(env, args)
-      const reference = tested(unwrap(evaluateIntent(intent, sources)))
+      const doc = intentInput(await readOperand(env, args.against, 'against'))
+      const intent = doc.interpret(intentSchema.parse)
+      const sources = { ...(await scenarioSources(env, args)), traceSource: doc.traceSource }
+      const reference = doc.interpret(() => tested(unwrap(evaluateIntent(intent, sources))))
       const expected = compileScenario(intent.source, sources)
       const samples = intent.goals.map((goal) => expected.elapsedAt(goal.at))
       const through = Math.max(...samples)

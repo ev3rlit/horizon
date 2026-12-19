@@ -68,7 +68,7 @@ export function remapSource(
         phase: item.phase,
         path,
       })
-      const { file, source, match, start, end } = supplied(relative)[0]
-      return { ...item, file, source, match, start, end }
+      const { file, source, match, start, end, origin } = supplied(relative)[0]
+      return { ...item, file, source, match, start, end, ...(origin && { origin }) }
     })
 }

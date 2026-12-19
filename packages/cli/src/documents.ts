@@ -32,14 +32,14 @@ export function expectRevision(expected: string | undefined, current: string, re
       { expected, current },
     )
 }
-export async function document<T>(env: Environment, file: string, parse: (input: unknown) => T) {
+export async function revisionedSource(env: Environment, file: string) {
   if (file === '-') reject('input.file', ['arguments', 'file'], '변경 대상은 일반 파일이어야 합니다.')
   const content = await readText(env, file)
-  return {
-    file,
-    revision: documents(env).revision(content),
-    value: documentSource(content, file).interpret(parse),
-  }
+  return { ...documentSource(content, file), revision: documents(env).revision(content) }
+}
+export async function document<T>(env: Environment, file: string, parse: (input: unknown) => T) {
+  const input = await revisionedSource(env, file)
+  return { file, revision: input.revision, value: input.interpret(parse) }
 }
 export function encode(file: string, value: unknown) {
   if (/\.ya?ml$/i.test(file)) return unwrap(declarationWriter('yaml')(value))

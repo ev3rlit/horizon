@@ -52,6 +52,11 @@ test('solve → create → build → run → test ties the delivered world to a 
   const registry = createRegistry()
   const cmd = parseArgv(['run', ...built, ...at], registry, 'flight', dir).command
   assert.deepEqual(await execute(cmd, localEnvironment(dir), registry), published)
+  const rejected = call(['test', ...built, '--against', '-'], 1, stringify(spec))
+  assert.equal(rejected.error.code, 'intent.unsatisfied')
+  assert.equal(rejected.locations[0].file, '-')
+  assert.deepEqual(rejected.locations[0].source, ['goals', 0])
+  assert.equal(rejected.observed.checks[0].actual, 71)
   const oracle = ['--against', 'check.yaml']
   await writeFile(join(dir, 'check.yaml'), stringify({ ...spec, source: solved.source }))
   const verified = call(['test', ...source, ...oracle]).value

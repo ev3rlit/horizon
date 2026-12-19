@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H47 · 의도 목표와 시나리오 변경안의 원문 구간
+
+- `packages/cli/src/{documents,intents,locations,world-test}.ts`, `tests/{intent-locations.test.ts,headless.test.ts,consumer.mjs}`와 명령 가이드. 한 번 읽은 본문으로 기준 버전과 진단 위치를 구한다. `test intent`와 `test world --against`의 실패가 엔진의 원래 경로와 관측값을 유지하며 선언에 대응한다. `plan/apply scenario`는 수정된 값과 유지된 값을 각각 변경안과 원본에서 찾는다.
+- 최초 3건 실패 후 `node --import tsx --test packages/cli/tests/intent-locations.test.ts` 3건 통과. CLI·SDK·`explain error`에서 `intent.unsatisfied` 목표 0, 3초 기대 65와 관측 71이 일치했다. 생성된 엔티티의 유래, CRLF와 이모지가 있는 문서, 변경값 -53과 원본 간격 0의 위치, 거부 후 두 파일 보존과 `--against -`를 확인했다. A의 타입 검사와 전체 262건, `npm --prefix packages/cli run test:consumer` 설치본의 가이드 47블록 통과. `artifacts/cli/phase-h47{,-before,-focus}.log`와 `phase-h47-consumer.json`.
+- 의도 편집을 Studio 화면에서 직접 선택하는 동작은 확인하지 않았다. 다음은 코어 검사기에 추가된 실험 묶음과 구역 선언이다. `preview source`가 실패한 두 번째 실험의 입력과 관련 규칙을 가리키고 `--at` 관측 시점까지 순차와 병렬 보고서가 같아야 한다.
+
 ## 2026-12-20 KST · H46 · 설치한 브라우저 명령 서비스에서 모듈 작업자 실행
 
 - `packages/cli/examples/web-trials.mjs`, `tests/{browser-trials,consumer}.mjs`, README와 SDK 가이드. 별도 소비 프로젝트에 설치한 예제를 Vite로 빌드하고 로컬 산출물만 Playwright에 공급했다. 코어 `2f71414`의 `everlight-engine/trials/web`과 `run trials`를 사용한다. CLI 빌드와 SDK에는 Vite, 브라우저와 DOM 의존성이 추가되지 않는다.

@@ -317,6 +317,21 @@ try {
   )
   const verified = cli(['test', 'world', '-f', 'peak.json', '--against', 'check.json']).value
   assert.deepEqual(verified.verification, solved.verification)
+  const failedGoal = cli(
+    ['test', 'world', '-f', 'peak.json', '--against', '-'],
+    1,
+    JSON.stringify({
+      version: 1,
+      kind: 'intent',
+      source: solved.source,
+      goals: [{ ...goals[0], expected: -2 }],
+      choices: [],
+    }),
+  )
+  assert.equal(failedGoal.error.code, 'intent.unsatisfied')
+  assert.equal(failedGoal.locations[0].file, '-')
+  assert.deepEqual(failedGoal.locations[0].source, ['goals', 0])
+  assert.equal(failedGoal.observed.checks[0].actual, 65)
   assert.equal(cli(['find', 'capabilities', '--query', 'heat pace']).value[0].id, 'traveller')
   const screenPath = 'node_modules/@everlight/cli/examples/summit.'
   const screen = cli([
