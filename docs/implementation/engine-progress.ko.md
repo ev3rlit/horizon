@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 도메인과 AI가 공유하는 명령 인수
+
+- `b50d1c4`에 이어 `src/engine/{domains,ai}/{schema,index}.ts`에 `integerInput`·`numberInput`, `act(id, value?)`, `perform(id, value?)`를 연결했다. 기본값과 닫힌 범위를 컴파일 시 확인하고, 고정 명령 값 재지정과 범위 밖 수치는 충돌 검사와 상태 변경 전에 거부한다. AI 판단 기록에 명시한 값을 보존했다. `docs/{domains,ai}.ko.md`와 도메인·행동 스키마를 갱신했다.
+- `tests/composition-command-input.test.ts` 4건은 선언만 넣었을 때 모두 실패했다. 이후 관련 검사 16건, `npm run check`, `npm run schema`와 내부 `build:core`, `npm run worlds:check`, `npm run test:composition` 253건, `npm run test:consumer`를 통과했다. `artifacts/engine/command-{schema-only,linked,core,consumer}.log` 참조. 기존 월드 스키마 변경은 이전 사본과 일치했다.
+- 다음으로 `tests/composition-network-actions.test.ts`와 `tests/network-counter.ts`의 구매·이동·충돌을 `network`에 연결한다. `action-before.log`에서 `grant` 공개 전 실패를 확인했다. 명령과 허용한 거부 코드만 공개하고, 같은 요청 번호가 중복 실행되지 않아야 한다.
+
 ## 2026-12-20 KST · 12월 19일 로드맵과 후속 검증 비교
 
 - `32d3d43`까지 [엔진 로드맵 검증 기록](../roadmap/verified-engine.ko.md)에 0–5단계의 변경 근거와 미검증 경계를 적었다. 본문 상대 링크 26개를 파일과 대조했다. 기존 조사표와 사용자가 편집 중인 로드맵 원문은 유지했다.

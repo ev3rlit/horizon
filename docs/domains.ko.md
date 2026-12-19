@@ -40,6 +40,34 @@ run.dispose()
 
 `plan.attach(world)`는 기존 입력과 재생 설정을 보존하면서 월드 선언을 합성한다. `plan.connect(runtime).act('touch')`가 물리 질의와 입력을 처리한다. `command(id, event, entity, value)`는 공간 검사 없이 입력을 연결한다. 중복 채널, 끊어진 신호, 이벤트, 출력 경로를 검사한다. `domain.schema.json`은 직렬화 형식이며 연결 검사는 컴파일러가 맡는다.
 
+## 명령에 값을 전달하기
+
+`command`의 네 번째 인수는 값을 생략했을 때 사용하는 기본값이다. 다섯 번째 인수로 `integerInput(min, max)` 또는 `numberInput(min, max)`을 선언하면 호출할 때 값을 지정할 수 있다. 양 끝을 포함하고 정수는 안전한 정수만 허용한다. `sweep`에서는 같은 선언을 `input`에 넣는다. 기존의 고정 명령에는 값 재지정을 허용하지 않는다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, event, increment, payload, ref, when } from 'everlight-engine/composition'
+import { command, compileDomain, domain, integerInput } from 'everlight-engine/domains'
+import { behavior, compileBehavior, perform } from 'everlight-engine/ai'
+
+const store = compileDomain(domain(
+  entity('Crate', component('amount', 0), when(event('load'), increment('amount', payload()))),
+  command('pack', 'load', 'Crate', 1, integerInput(1, 3)),
+))
+const { run, act } = store.create()
+try {
+  assert.equal(act('pack', 1.5).error.code, 'domain.argument')
+  assert.ok(act('pack').ok)
+  const bot = compileBehavior(behavior('Crate', perform('pack', 3)), store)
+  assert.ok(bot.connect(run).step().ok)
+  assert.equal(run.read(ref('Crate', 'amount')), 4)
+} finally {
+  run.dispose()
+}
+```
+
+컴파일 시 범위와 기본값을 검사하고, `act`는 공간 질의와 게임 입력 전에 전달값을 검사한다. 범위를 벗어난 호출의 결과에는 `kind: 'rejection'`과 `context.committed: false`가 남는다. AI에 잘못된 값을 선언하면 해당 노드의 `value` 위치에서 `behavior.argument`로 진단한다.
+
 ## 출력 전달과 시간
 
 - 단발성 명령은 성공 결과의 `presentation`을 소비하면 된다. 각 항목은 확정된 `output`과 `route`를 갖는다. 코어가 장치를 열지 않는다.

@@ -8,6 +8,24 @@ const coordinate = z.union([measure, referenceSchema])
 const position = z.tuple([coordinate, coordinate, coordinate])
 type Position = readonly [number | Ref, number | Ref, number | Ref]
 const layer = id
+export const commandInputSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('integer'), min: z.int(), max: z.int() }),
+  z.strictObject({ kind: z.literal('number'), min: z.number(), max: z.number() }),
+])
+export type CommandInput = z.infer<typeof commandInputSchema>
+export const integerInput = (min: number, max: number): CommandInput => ({ kind: 'integer', min, max })
+export const numberInput = (min: number, max: number): CommandInput => ({ kind: 'number', min, max })
+/** Omission selects the command's checked default. Fixed commands accept no override. */
+export function acceptsArgument(input: CommandInput | undefined, value: number | undefined) {
+  if (value === undefined) return true
+  return (
+    !!input &&
+    Number.isFinite(value) &&
+    (input.kind !== 'integer' || Number.isSafeInteger(value)) &&
+    value >= input.min &&
+    value <= input.max
+  )
+}
 const sphereSchema = z.strictObject({
   kind: z.literal('sphere'),
   entity: id,
@@ -24,6 +42,7 @@ const sweepSchema = z.strictObject({
   to: position,
   radius: measure.nonnegative(),
   value: z.number(),
+  input: commandInputSchema.optional(),
 })
 const commandSchema = z.strictObject({
   kind: z.literal('command'),
@@ -31,6 +50,7 @@ const commandSchema = z.strictObject({
   event: id,
   entity: id.optional(),
   value: z.number(),
+  input: commandInputSchema.optional(),
 })
 const duration = z.number().min(0.001).max(10).brand<'Seconds'>()
 const toneSchema = z.strictObject({
@@ -76,20 +96,39 @@ export const sweep = (
     radius = 0,
     layer = 'default',
     value = 1,
+    input,
   }: {
     from: Position
     to: Position
     radius?: number
     layer?: string
     value?: number
+    input?: CommandInput
   },
-): Command => ({ kind: 'sweep', id, event, from: [...from], to: [...to], radius, layer, value })
-export const command = (id: string, event: string, entity?: string, value = 1): Command => ({
+): Command => ({
+  kind: 'sweep',
+  id,
+  event,
+  from: [...from],
+  to: [...to],
+  radius,
+  layer,
+  value,
+  ...(input !== undefined && { input }),
+})
+export const command = (
+  id: string,
+  event: string,
+  entity?: string,
+  value = 1,
+  input?: CommandInput,
+): Command => ({
   kind: 'command',
   id,
   event,
   ...(entity !== undefined && { entity }),
   value,
+  ...(input !== undefined && { input }),
 })
 export const tone = (
   output: string,

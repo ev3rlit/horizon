@@ -12,6 +12,7 @@ import {
   type SourcePath,
 } from '../result.js'
 import type { DomainPlan, GamePort, Receipt } from '../domains/index.js'
+import { acceptsArgument } from '../domains/schema.js'
 import type { ObservationPort } from '../composition/observation.js'
 import { behaviorSchema, type DecisionNode } from './schema.js'
 import { linkNavigation, type Route } from './navigation.js'
@@ -23,7 +24,12 @@ export type RouteCheck = Readonly<
 >
 
 export type Check = Readonly<{ path: SourcePath; matched: boolean }>
-export type Attempt = Readonly<{ path: SourcePath; command: string; error?: EngineIssue }>
+export type Attempt = Readonly<{
+  path: SourcePath
+  command: string
+  value?: number
+  error?: EngineIssue
+}>
 export type Decision = Readonly<{
   entity: string
   receipt: Receipt
@@ -35,7 +41,7 @@ type AgentPort = GamePort & ObservationPort
 type Context = {
   port: AgentPort
   at?: number
-  act: (id: string) => Result<Receipt>
+  act: (id: string, value?: number) => Result<Receipt>
   checks: Check[]
   routes: RouteCheck[]
   attempts: Attempt[]
@@ -56,21 +62,29 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
   const { entity } = ir
   if (!domain.game.ir.entities.some((row) => row.id === entity))
     invalid('behavior.entity', ['entity'], entity)
-  const known = new Set(domain.ir.commands.map((command) => command.id))
+  const known = new Map(domain.ir.commands.map((command) => [command.id, command]))
   const reads = new Set<string>(),
     commands = new Set<string>()
-  function perform(ctx: Context, id: string, path: SourcePath) {
-    const result = ctx.act(id)
-    ctx.attempts.push({ command: id, path, ...(!result.ok && { error: result.error }) })
+  function perform(ctx: Context, id: string, path: SourcePath, value?: number) {
+    const result = ctx.act(id, value)
+    ctx.attempts.push({
+      command: id,
+      path,
+      ...(value !== undefined && { value }),
+      ...(!result.ok && { error: result.error }),
+    })
     return result
   }
   function link(node: DecisionNode, path: SourcePath): Choose {
     switch (node.kind) {
       case 'perform': {
         const id = node.command
-        if (!known.has(id)) invalid('behavior.command', [...path, 'command'], id)
+        const command = known.get(id)
+        if (!command) invalid('behavior.command', [...path, 'command'], id)
+        if (!acceptsArgument(command.input, node.value))
+          invalid('behavior.argument', [...path, 'value'], id)
         commands.add(id)
-        return (ctx) => perform(ctx, id, path)
+        return (ctx) => perform(ctx, id, path, node.value)
       }
       case 'navigate': {
         const plan = linkNavigation(node, domain, entity, path)
@@ -168,7 +182,11 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
                   behavior: {
                     entity,
                     checks: ctx.checks,
-                    attempts: ctx.attempts.map((a) => ({ command: a.command, path: a.path })),
+                    attempts: ctx.attempts.map(({ command, path, value }) => ({
+                      command,
+                      path,
+                      ...(value !== undefined && { value }),
+                    })),
                   },
                 },
               })

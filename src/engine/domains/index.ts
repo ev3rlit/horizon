@@ -13,7 +13,7 @@ import { world } from '../composition/world.js'
 import { compileGameResult, type Output, type SimulationOptions } from '../composition/simulation.js'
 import type { Ref } from '../composition/schema.js'
 import type { World } from '../world.js'
-import { domainSchema, type Body, type Command, type Route } from './schema.js'
+import { acceptsArgument, domainSchema, type Body, type Command, type Route } from './schema.js'
 import { sweepSphere, type Contact, type Point } from './physics.js'
 export * from './physics.js'
 export * from './schema.js'
@@ -90,6 +90,11 @@ export function compileDomain(source: unknown) {
   })
   ir.commands.forEach((op, i) => {
     if (commands.has(op.id)) problem('domain.duplicate', ['commands', i, 'id'], op.id)
+    if (op.input) {
+      if (op.input.min > op.input.max) problem('domain.inputRange', ['commands', i, 'input'], op.id)
+      if (!acceptsArgument(op.input, op.value))
+        problem('domain.argument', ['commands', i, 'value'], op.id)
+    }
     commands.set(op.id, op)
     if (op.kind === 'sweep') {
       checkLocation(op.from, ['commands', i, 'from'])
@@ -111,16 +116,18 @@ export function compileDomain(source: unknown) {
   }
   function connect(port: GamePort) {
     return {
-      act(id: string): Result<Receipt> {
+      act(id: string, value?: number): Result<Receipt> {
         const op = commands.get(id)
         if (!op) return err(issue('domain.command', { kind: 'rejection', context: { id } }))
+        if (!acceptsArgument(op.input, value))
+          return err(issue('domain.argument', { kind: 'rejection', context: { id, committed: false } }))
         try {
           const contact = op.kind === 'sweep' ? cast(port, op, layers.get(op.layer)!) : undefined
           if (op.kind === 'sweep' && !contact)
             return err(issue('physics.miss', { kind: 'rejection', context: { id, committed: false } }))
           const outcome = port.trySend(
             op.event,
-            op.value,
+            value ?? op.value,
             op.kind === 'command' ? op.entity : contact!.entity,
           )
           if (!outcome.ok) return outcome
