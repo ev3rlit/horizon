@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H9 · 복제 계약과 명시적 필드 선택
+
+- `packages/cli/src/{core,input,network,replication,world}.ts`, `examples/lift.contract.yaml`, `tests/{network.test.ts,replication.test.ts,consumer.mjs,studio-locations.mjs}`, 사용 안내와 명령 가이드. 코어 `b87dbea`의 `replicationContractSchema`, `replicatedFields`, `network`, `compileNetworkResult`를 연결했다. `validate replication-contract`는 구조, `get replication-fields`는 복제 요청만, `compose network --contract`는 호스트 전체의 정책을 검사한다. 선언 입력을 한 스트림에서 중복 소비하지 않는다. 계약과 호스트 파일이 다르면 각자의 원문에서 충돌 위치를 얻는다.
+- 세 신규 검사의 최초 실패를 확인했다. A의 타입 검사 및 전체 121건, `npm --prefix packages/cli run test:consumer` 15개 예제 블록 포함 통과. 미등록 필드, 중복 계약, 공개 대상 불일치와 로컬 전용 복제는 거부됐다. 재접속한 Ada의 카운트는 1, Bo에게는 해당 필드가 없다. 어느 복제본에도 연료나 계약이 없었다. `node --import tsx packages/cli/tests/studio-parity.mjs`에서 호스트 107행과 계약 160행을 포함한 7개 선택 범위가 일치했다. `artifacts/cli/{phase-h9-before.log,phase-h9-focus.log,phase-h9.log,consumer.json,studio-zapP5F/report.json}`.
+- 실제 외부 피어 연결·인증은 제공하지 않는다. 작업 중 추가된 `everlight-engine/persistence`에서 `compilePersistence`, `saveSchema`, `readSave` 등 공개 export 8개를 확인했다. 저장·복원·동시 수정은 배포 tarball도 대조해 연결할 예정이다. 다음은 CLI SDK의 분리 검증이다. 설치본을 브라우저 Worker로 묶고 Node·DOM·Studio 없이 동일한 Scout 명령을 실행해 프로세스와 응답을 대조한다.
+
 ## 2026-12-20 KST · H8 · 월드 변경안 합성과 되돌리기
 
 - `packages/cli/src/world.ts`, `tests/world.test.ts`, `guides/commands.ko.md`. `compose world-edit -f east.json --with west.json --pass-through`는 현재 버전에 묶인 하나의 변경안을 내놓는다. 결과도 다시 합성할 수 있다. 원래 편집과 같은 검증·생성 단계를 거치며 저장은 `apply`만 수행한다. 실제로 바뀐 속성은 결과의 `undo`로 되돌린다. 이 역변경도 일반적인 변경안이고 새 버전에만 적용된다. YAML 주석과 서식까지 복구하는 방식은 아니다.

@@ -217,6 +217,23 @@ try {
   assert.equal(screen.items.find((item) => item.id === 'speed').text, '3.2')
   const lift = 'node_modules/@everlight/cli/examples/lift.'
   const simulation = ['network', '-f', lift + 'network.yaml', '--replay', lift + 'replay.json']
+  const agreed = cli([
+    'compose',
+    'network',
+    '-f',
+    lift + 'network.yaml',
+    '--contract',
+    lift + 'contract.yaml',
+    '--pass-through',
+  ])
+  assert.equal(agreed.contracts[0].id, 'gondola.telemetry')
+  assert.equal(agreed.fields.length, 2)
+  const scoped = cli(['inspect', 'network', '--stdin', '--peer', 'Bo'], 0, JSON.stringify(agreed)).value
+  assert.deepEqual(
+    scoped.fields.map((f) => f.field),
+    ['Lift.x'],
+  )
+  assert.doesNotMatch(JSON.stringify(scoped), /fuel|gondola|count/)
   const visitor = cli(['inspect', ...simulation, '--peer', 'Bo']).value
   assert.deepEqual(
     visitor.fields.map(({ field }) => field),

@@ -133,6 +133,20 @@ export async function auxiliarySource(env: Environment, file: string, key: strin
     throw new EngineFault({ ...error.data, path: ['arguments', key] })
   }
 }
+/** Composition can bind one of several named operands to stdin. Check
+ * them all before reading the first, even if a host allows repeated reads. */
+export function checkOperands(args: Source, paths: Record<string, string | undefined>) {
+  let taken = inputPath(args) === '-'
+  for (const [key, path] of Object.entries(paths)) {
+    if (path !== '-') continue
+    if (taken) reject('input.conflict', ['arguments', key], '표준 입력은 한 선언에만 사용하세요.')
+    taken = true
+  }
+}
+export function readOperand(env: Environment, file: string, key: string) {
+  return file === '-' ? readSource(env, { stdin: true }) : auxiliarySource(env, file, key)
+}
+
 export async function readAuxiliary(env: Environment, file: string, key: string) {
   return (await auxiliarySource(env, file, key)).value
 }

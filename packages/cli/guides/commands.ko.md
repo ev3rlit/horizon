@@ -187,6 +187,21 @@ everlight replay network -f examples/lift.network.yaml --peer Ada \
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 플러그인의 복제 계약 검사
+
+```sh
+everlight validate replication-contract -f examples/lift.contract.yaml
+everlight get replication-fields -f examples/lift.contract.yaml --pass-through > requested.json
+everlight compose network -f examples/lift.network.yaml --contract examples/lift.contract.yaml \
+  --pass-through > linked.json
+everlight inspect network -f linked.json --peer Ada --json
+everlight inspect network -f linked.json --peer Bo --json
+```
+
+`validate replication-contract`는 선언의 구조와 요구사항 수를 확인한다. 예제의 `requested.json`에는 복제를 요청한 두 필드만 있다. 호스트가 보낼 필드는 호스트 선언에서 명시한다. `--contract`는 일치 여부만 검사하고 전송 대상을 추가하지 않는다. 기존 게임과 필드 목록에서 시작할 때는 `compose network -f game.json --with fields.json --contract contract.yaml`로 함께 연결할 수 있다.
+
+`Lift.x`는 두 관점에 보인다. `Lift.count`는 Ada에게만 보이고 `Lift.fuel`은 어느 쪽에도 전달되지 않는다. 호스트 IR인 `linked.json`에는 비공개 상태와 계약도 있으므로 클라이언트용 결과로 공유하지 않는다. 계약과 다른 공개 대상을 설정하면 `network.contractScope`가 호스트의 정책을, `network.contract`가 원인이 된 계약 조항을 가리킨다.
+
 ## 작업 공간을 별도로 편집하기
 
 ```sh

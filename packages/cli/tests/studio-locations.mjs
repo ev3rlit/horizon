@@ -13,7 +13,8 @@ import {
   onError,
   fail,
 } from '../../../src/engine/composition/index.ts'
-import { cli } from './process.ts'
+import { parse } from 'yaml'
+import { cli, root } from './process.ts'
 
 /** Compare the actual text selected by Studio against this CLI's UTF-16 ranges.
  * The inspector and CLI read the same copies and never share a compiler instance. */
@@ -32,7 +33,12 @@ export async function sourceParity({ page, button }, dir, boreal) {
     '# 팀 ⛰️\r\nversion: 1\r\ncompose:\r\n  - use: traveller\r\n    options: {id: Jun, heat: 40, pace: 5}\r\n  - use: traveller\r\n    options: {id: Jun, heat: 50, pace: 6}\r\n'
   const world = JSON.parse(boreal)
   world.architecture.features.find((item) => item.id === 'east-guard').height = -50
+  const host = parse(await readFile(join(root, 'packages/cli/examples/lift.network.yaml'), 'utf8'))
+  const contract = parse(await readFile(join(root, 'packages/cli/examples/lift.contract.yaml'), 'utf8'))
+  host.fields[1].policies[0].peers.push('Bo')
+  host.contracts = [contract]
   const cases = [
+    ['lift.json', JSON.stringify(host, null, 2), ['validate', 'network'], 2],
     ['summit.json', JSON.stringify(scenario, null, 2), ['simulate', 'game', '--at', '1s'], 2],
     ['crew.yaml', twins, ['validate', 'game'], 1],
     ['broken.json', '\uFEFF{"version":1, "entities": [], "version":2}', ['compile', 'game'], 1],

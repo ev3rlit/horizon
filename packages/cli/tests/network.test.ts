@@ -93,6 +93,10 @@ test('offline replica replay reconciles prediction, interpolation, redelivery an
   const denied = cli(['replay', 'network', ...params, '--peer', 'Bo', '--actions', actions], 1)
   assert.equal(denied.error.code, 'network.authority')
   assert.deepEqual(denied.error.path, ['actions', 2])
+  assert.equal(denied.locations[0].file, actions)
+  assert.deepEqual(denied.locations[0].source, [2])
+  const { start, end } = denied.locations[0]
+  assert.equal(parse(readFileSync(root + actions, 'utf8').slice(start.offset, end.offset)).kind, 'send')
   assert.deepEqual(denied.observed.values, { 'Lift.x': 5 })
 })
 test('untrusted action streams cannot bypass peer policy, ordering or the in-process transport', async (t) => {

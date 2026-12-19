@@ -1,0 +1,14 @@
+kind: replicationContract
+id: gondola.telemetry
+version: 1
+fields:
+  - kind: replicate
+    signal: {kind: ref, entity: Lift, component: x}
+    authority: {kind: server}
+    policies: [{kind: rate, hz: 20}, {kind: linear}, {kind: quantize, step: 0.01}]
+  - kind: replicate
+    signal: {kind: ref, entity: Lift, component: count}
+    authority: {kind: client, peer: Ada, event: switch}
+    policies: [{kind: visible, peers: [Ada]}]
+  - kind: localOnly
+    signal: {kind: ref, entity: Lift, component: fuel}

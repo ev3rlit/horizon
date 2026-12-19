@@ -38,6 +38,8 @@ export {
   compileNetworkResult,
   network,
   networkSchema,
+  replicatedFields,
+  replicationContractSchema,
   protocolSchema,
   snapshotPacket,
   commandSchema as networkCommandSchema,

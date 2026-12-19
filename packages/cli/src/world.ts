@@ -29,7 +29,8 @@ import {
 import {
   decode,
   auxiliarySource,
-  inputPath,
+  readOperand,
+  checkOperands,
   readSource,
   source,
   located,
@@ -288,17 +289,9 @@ const edits: Resource = {
       }),
       result: pinnedEdit,
       async run(call, args) {
-        if (inputPath(args) === '-' && args.with === '-')
-          reject(
-            'input.conflict',
-            ['arguments', 'with'],
-            '두 변경안을 같은 표준 입력에서 읽을 수 없습니다.',
-          )
+        checkOperands(args, { with: args.with })
         const first = (await readSource(call.env, args)).interpret(worldEditSchema.parse)
-        const next =
-          args.with === '-'
-            ? await readSource(call.env, { stdin: true })
-            : await auxiliarySource(call.env, args.with, 'with')
+        const next = await readOperand(call.env, args.with, 'with')
         const second = next.interpret(worldEditSchema.parse)
         const world = worldPath({ world: first.world })
         if (world !== worldPath({ world: second.world }))

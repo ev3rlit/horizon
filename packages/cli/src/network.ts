@@ -2,8 +2,6 @@ import { z } from 'zod'
 import {
   asIssue,
   compileClock,
-  compileNetworkResult,
-  network,
   networkCommandSchema,
   networkSchema,
   protocolSchema,
@@ -15,8 +13,10 @@ import {
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { readAuxiliary, readDocument, source } from './input.js'
-import { elapsed, entityId, play, program } from './program.js'
+import { auxiliarySource, located, readSource, source } from './input.js'
+import { overlaidSource } from './locations.js'
+import { composeNetwork, readNetwork, replicationResources } from './replication.js'
+import { elapsed, entityId, play } from './program.js'
 import {
   checkCancelled,
   ObservedFailure,
@@ -82,12 +82,17 @@ function signal(key: string) {
   return ref(entity, component)
 }
 async function playback(env: Environment, args: z.output<typeof replayOptions>) {
-  const plan = unwrap(compileNetworkResult(await readDocument(env, args)))
-  const clock = args.clock ? compileClock(await readAuxiliary(env, args.clock, 'clock')) : undefined
-  const inputs = args.replay ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')) : []
-  const instructions = args.actions
-    ? parse(actions, await readAuxiliary(env, args.actions, 'actions'), ['actions'])
+  const plan = await readNetwork(env, args)
+  const clock = args.clock
+    ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+    : undefined
+  const inputs = args.replay
+    ? (await auxiliarySource(env, args.replay, 'replay')).interpret(replaySchema.parse)
     : []
+  const list = args.actions ? await auxiliarySource(env, args.actions, 'actions') : undefined
+  const diagnose = list && overlaidSource(list.diagnose, ['actions'], list.diagnose)
+  const instructions =
+    list && diagnose ? located(diagnose, () => parse(actions, list.value, ['actions'])) : []
   const sequence = instructions.map((item, i) => {
     const at = elapsed(String(item.at), clock, ['actions', i, 'at'])
     return item.kind === 'sample'
@@ -102,7 +107,7 @@ async function playback(env: Environment, args: z.output<typeof replayOptions>) 
     ? elapsed(args.at, clock)
     : seconds(Math.max(inputs.at(-1)?.at ?? 0, sequence.at(-1)?.at ?? 0))
   checkCancelled(env.signal)
-  return { at, sequence, host: plan.server('inspector', { inputs, seed: args.seed ?? 0 }) }
+  return { at, sequence, diagnose, host: plan.server('inspector', { inputs, seed: args.seed ?? 0 }) }
 }
 
 /** A fresh, private engine server and replica per invocation. Only a published
@@ -110,7 +115,7 @@ async function playback(env: Environment, args: z.output<typeof replayOptions>) 
 async function replayPeer(
   env: Environment,
   peer: string,
-  { host, at, sequence }: Awaited<ReturnType<typeof playback>>,
+  { host, at, sequence, diagnose }: Awaited<ReturnType<typeof playback>>,
 ) {
   const client = replica(peer)
   let names: string[] = []
@@ -165,7 +170,8 @@ async function replayPeer(
         }
       } catch (error) {
         const detail = asIssue(error)
-        throw new ObservedFailure({ ...detail, path: ['actions', i, ...detail.path] }, report())
+        const problem = { ...detail, path: ['actions', i, ...detail.path] }
+        throw new ObservedFailure(problem, report(), diagnose?.(problem))
       }
     }
     unwrap(host.advanceTo(at))
@@ -193,7 +199,7 @@ const resource: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([networkSchema, z.strictObject({ valid: z.literal(true), fields: z.int() })]),
       async run({ env }, args) {
-        const { ir } = unwrap(compileNetworkResult(await readDocument(env, args)))
+        const { ir } = await readNetwork(env, args)
         return args.passThrough ? ir : { valid: true, fields: ir.fields.length }
       },
     }),
@@ -204,21 +210,10 @@ const resource: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: networkSchema,
       async run({ env }, args) {
-        return unwrap(compileNetworkResult(await readDocument(env, args))).ir
+        return (await readNetwork(env, args)).ir
       },
     }),
-    operation({
-      ...readFile,
-      verb: 'compose',
-      summary: 'Attach replication policies to a game',
-      args: z.strictObject({ ...source, with: text.describe('Replication fields file'), passThrough }),
-      result: networkSchema,
-      async run({ env }, args) {
-        const game = await program(env, args, 'game')
-        const fields = networkSchema.shape.fields.parse(await readAuxiliary(env, args.with, 'with'))
-        return unwrap(compileNetworkResult(network(game.plan.ir, fields))).ir
-      },
-    }),
+    composeNetwork,
     operation({
       ...runFile,
       verb: 'inspect',
@@ -266,11 +261,11 @@ const protocol: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([protocolSchema, z.strictObject({ valid: z.literal(true), kind: z.string() })]),
       async run({ env }, args) {
-        const packet = protocolSchema.parse(await readDocument(env, args))
+        const packet = (await readSource(env, args)).interpret(protocolSchema.parse)
         const kind = 'kind' in packet ? packet.kind : packet.ok ? packet.value.kind : 'error'
         return args.passThrough ? packet : { valid: true, kind }
       },
     }),
   ],
 }
-export const networkResources = [resource, protocol]
+export const networkResources = [resource, protocol, ...replicationResources]
