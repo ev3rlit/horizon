@@ -35,6 +35,22 @@ try {
     engine,
     join(output, tarball),
   ])
+  const bin = join(dir, 'node_modules/.bin/everlight')
+  function cli(args, status = 0, input = '') {
+    const result = spawnSync(bin, [...args, '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 15000,
+      input,
+    })
+    assert.ifError(result.error)
+    assert.equal(result.status, status, result.stderr || result.stdout)
+    assert.equal(result.stderr, '')
+    return JSON.parse(result.stdout)
+  }
+  const webTrials = process.argv.includes('--browser')
+    ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
+    : undefined
   const guide = JSON.parse(
     execFileSync('bash', ['node_modules/@everlight/cli/examples/walkthrough.sh'], {
       cwd: dir,
@@ -105,19 +121,6 @@ try {
   for (const unwanted of ['react', 'react-dom', 'tsx', 'electron', 'three', 'vite', 'playwright'])
     assert.ok(!packages.has(unwanted), unwanted)
 
-  const bin = join(dir, 'node_modules/.bin/everlight')
-  function cli(args, status = 0, input = '') {
-    const result = spawnSync(bin, [...args, '--json'], {
-      cwd: dir,
-      encoding: 'utf8',
-      timeout: 15000,
-      input,
-    })
-    assert.ifError(result.error)
-    assert.equal(result.status, status, result.stderr || result.stdout)
-    assert.equal(result.stderr, '')
-    return JSON.parse(result.stdout)
-  }
   // The host installs a pair of resources as one extension. The normal
   // binary never discovers or loads code from the game document.
   const marketPath = 'node_modules/@everlight/cli/examples/market.mjs'
@@ -700,6 +703,7 @@ try {
     ? await verifyWorker(worker, { dir, root, cli, params, scout })
     : undefined
   const report = {
+    webTrials,
     workerBytes: worker.contents.length,
     browser,
     packages: [...packages].sort(),
@@ -718,7 +722,8 @@ try {
     behavior: [one.decision.receipt.command, two.decision.receipt.command],
     route: route.waypoints,
     guide: guide.event,
-    guideSnippets: commands.length + sessionCode.length,
+    guideSnippets: commands.length + sessionCode.length + extensions.length,
+    guideBlocks: { commands: commands.length, sdk: sessionCode.length + extensions.length },
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

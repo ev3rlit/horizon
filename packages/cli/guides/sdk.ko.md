@@ -55,6 +55,14 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 
 이 호스트의 프로젝트는 `.`이고 전달받은 문서만 읽는다. 누락된 파일을 네트워크나 로컬 디스크에서 찾지 않는다. 편집, 세션 제어와 작업 공간 권한은 없다. 응답은 `worker.onmessage`에서 `event.data.requestId`로 원래 요청과 연결한다. 요청마다 고유한 ID를 사용하고 작업이 끝나면 `worker.terminate()`로 정리한다.
 
+### 브라우저에서 실험을 여러 작업자로 나누기
+
+[Vite에서 쓰는 예제](../examples/web-trials.mjs)의 `runTrials`는 [명령 가이드](commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기)에서 만든 `day.trials.json` 같은 문서의 전체 문자열을 받는다. 설치한 두 패키지가 보이는 앱 소스에 예제 모듈을 복사해 사용한다. Vite는 `everlight-engine/trials/web`이 참조하는 모듈 작업자도 별도 파일로 만든다. 배포할 때 그 파일을 포함한다.
+
+`runTrials(source, {requestId: 'departures', workers: 3, signal: controller.signal})`의 반환값은 명령 서비스의 응답으로 완료되는 Promise다. `controller`는 호출자가 만든 `AbortController`다. 요청을 취소하려면 `controller.abort()`를 호출한다. 재시작할 때 새 컨트롤러를 쓴다. `workers`를 생략하면 현재 스레드에서 순차 실행되므로 실행 중 사용자 입력에 반응해야 할 때는 별도 작업자를 지정한다.
+
+명세는 작업자 코드나 경로를 지정할 수 없다. 위 예제에는 문서 파일이나 네트워크에 접근할 수 있는 읽기 함수가 없다. `npm --prefix packages/cli run test:browser`는 설치한 예제를 번들링하고 Chrome에서 순차 실행, 다른 작업자 수, 취소와 시간 초과, 이어서 새 요청을 처리한 결과를 검사한다.
+
 ## 호스트가 보장할 조건
 
 | 주입 항목 | 계약 |

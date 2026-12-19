@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H46 · 설치한 브라우저 명령 서비스에서 모듈 작업자 실행
+
+- `packages/cli/examples/web-trials.mjs`, `tests/{browser-trials,consumer}.mjs`, README와 SDK 가이드. 별도 소비 프로젝트에 설치한 예제를 Vite로 빌드하고 로컬 산출물만 Playwright에 공급했다. 코어 `2f71414`의 `everlight-engine/trials/web`과 `run trials`를 사용한다. CLI 빌드와 SDK에는 Vite, 브라우저와 DOM 의존성이 추가되지 않는다.
+- 예제가 없던 패키지에서 Vite가 import를 거부했다. `npm --prefix packages/cli run test:browser`에서 Chrome 159의 순차 실행과 작업자 3개·2개 실행, Node의 순차·작업자 2개 실행에서 5개 행 모두 일치했다. 로딩 중 취소는 `task.cancelled`, 시간 초과는 `task.timeout`이었고 부분 결과 없이 재실행에 성공했다. Chrome이 보고한 시작·종료가 5개씩이며 잔존 0개다. 로딩 중 취소된 요청은 실제 시작 수에 포함하지 않았다. 별도 오프라인 Worker 27건, 설치본 명령 44블록과 SDK 2블록 통과. `artifacts/cli/{phase-h46-before.log,phase-h46-browser.json}`.
+- 다른 브라우저는 확인하지 않았다. 다음은 `test intent -f works/scout.intent.yaml --json`의 실패와 시나리오 편집 거부를 원문에 대응시키는 작업이다. 목표 0과 후보의 수정값, 변경되지 않은 원래 옵션이 각각 해당 파일 안의 구간을 가리키고 실패한 쓰기는 원본을 보존해야 한다.
+
 ## 2026-12-20 KST · H45 · 명시한 작업자 수와 취소·재시도 정책
 
 - `packages/cli/src/{core,core-node,node,protocol,service,trials}.ts`, `build.mjs`, `tests/{trial-workers.test.ts,registry.test.ts,consumer.mjs}`, `examples/ferry.task.yaml`, README와 두 가이드. 코어의 `TrialPlan.dispatch`와 `everlight-engine/trials/node`를 호스트에 연결했다. `run trials --workers N`에서만 별도 작업자를 시작한다. `--task`에서 받은 정책은 호스트의 실행 기한을 늘릴 수 없다. 실행 효과와 권한이 없는 핸들러에는 풀이 전달되지 않는다.
