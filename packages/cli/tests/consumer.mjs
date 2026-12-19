@@ -246,6 +246,32 @@ try {
   await copyFile(join(dir, 'boreal.json'), join(dir, 'worlds/01-boreal.json'))
   const template = 'node_modules/@everlight/cli/examples/boreal.workspace.json'
   cli(['create', 'workspace', '--workspace', '-f', template, '--output', 'comparison.json'])
+  const workspacePath = 'fresh.yaml'
+  let assembled = cli([
+    'create',
+    'workspace',
+    'boreal-comparison',
+    '--workspace',
+    '--world',
+    '01-boreal',
+    '--output',
+    workspacePath,
+  ]).value
+  for (const args of [
+    ['create', 'inspector', 'pinned', '--target', 'feature/east-guard', '--x', '984', '--y', '0'],
+    ['create', 'inspector', 'following', '--target', 'selection/scene', '--x', '1368', '--y', '0'],
+    ['dock', 'inspector', 'following', '--to', 'pinned', '--side', 'bottom'],
+  ]) {
+    assembled = cli([
+      ...args,
+      '--workspace',
+      '-f',
+      workspacePath,
+      '--expected-revision',
+      assembled.nextRevision,
+    ]).value
+  }
+  assert.deepEqual(assembled.after, JSON.parse(await readFile(join(dir, template), 'utf8')))
   const resolved = cli([
     'inspect',
     'workspace',

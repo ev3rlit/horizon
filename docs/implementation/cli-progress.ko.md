@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G4 · 작업 공간을 도구 단위로 생성·배치
+
+- `packages/cli/src/{layout,workspace,world}.ts`, `tests/{workspace.test.ts,consumer.mjs}`. 선택 모듈에 `create workspace <id> --world 01-boreal --output fresh.yaml`과 뷰포트·인스펙터의 생성·조회·도킹·분리·활성화·복제·닫기, 인스펙터의 대상 변경을 연결했다. `--workspace`로 활성화한다. 새 월드 참조로 시작하면 view 뷰포트에 scene 범위를 둔다. 캔버스에 타일을 추가할 때 좌표는 명시하고 기본 크기는 뷰포트 960×640, 인스펙터 360×640으로 정했다. 비율은 분할의 첫 자식에 적용한다.
+- 임시 월드 사본으로 고정·선택 인스펙터를 추가하고 `dock inspector following --to pinned --side bottom`을 적용했다. 기존 Boreal 작업 공간 예시와 정규화한 결과가 동일했다. YAML 저장, 되돌리기와 다시 적용, 자동 완성, 탭과 고정 대상의 독립성, 닫을 수 없는 뷰포트, 자기 자신으로 도킹, 잘못된 ID를 대조했다. `artifacts/cli/phase-g4-red.log` 2건 실패 후 `phase-g4-focus.log` 8건과 `phase-g4.log` A 전용 검사 83건, 설치본 `consumer.json` 통과. 원본 월드에 작업 공간을 기록하지 않는다.
+- Studio 직접 복원 요청은 E4와 같다. 다음은 G5의 명령 선언 왕복이다. 명령 예시를 argv로 내보내고 검증·실행해 같은 JSON 결과를 얻는다. 파일로 받은 선언은 호스트 권한이나 선택된 프로젝트를 확대할 수 없어야 한다.
+
 ## 2026-12-20 KST · G3 · 실패 프레임의 상태와 병렬 진단
 
 - `packages/cli/src/{diagnostics,cli,core,index}.ts`, `tests/{diagnostics.test.ts,consumer.mjs}`. 코어 `d3ab447`·`4cc13f1`의 복구와 병렬 보고서를 사용한다. `explain error --stdin`은 엔진 오류, 실패 Result 또는 실패한 CLI 응답을 읽는다. `parallelReport`가 해석한 선언 순서와 분기 번호, 인과 관계를 구별해 부모 인덱스가 있는 목록으로 변환한다. 기본 오류 출력에는 최대 32건, 설명에는 최대 4,096건을 표시한다. 원본 JSON 응답에 이 표시 제한을 적용하지 않는다.

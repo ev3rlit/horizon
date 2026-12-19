@@ -74,7 +74,7 @@ const location = {
   world: text.describe('World path or ID under worlds/').optional(),
 }
 const dryRun = z.boolean().describe('Validate all changes without committing').optional()
-function worldPath({ file, world }: { file?: string; world?: string }) {
+export function worldPath({ file, world }: { file?: string; world?: string }) {
   if (file && world)
     reject('input.conflict', ['arguments', 'world'], '--file과 --world 중 하나만 지정하세요.')
   if (file) return file

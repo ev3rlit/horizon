@@ -52,7 +52,13 @@ export const workspaceSchema = z.strictObject({
 })
 export type Workspace = z.output<typeof workspaceSchema>
 export type Tool = z.output<typeof tool>
+export const side = z.enum(['left', 'right', 'top', 'bottom', 'tab'])
+export const ratio = z.number().gt(0).lt(1)
 const change = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('add'), tool, position, size }),
+  z.strictObject({ kind: z.literal('dock'), id: name, to: name, side, ratio: ratio.optional() }),
+  z.strictObject({ kind: z.literal('float'), id: name, position, size }),
+  z.strictObject({ kind: z.literal('activate'), id: name }),
   z.strictObject({ kind: z.literal('place'), id: name, position }),
   z.strictObject({ kind: z.literal('resize'), id: name, size }),
   z.strictObject({ kind: z.literal('duplicate'), id: name, as: name }),
@@ -215,6 +221,45 @@ function place(root: Layout, action: ChangePlacement): Layout {
   return next
 }
 
+type Dock = Extract<WorkspaceChange, { kind: 'dock' }>
+function attach(root: Layout, target: string, dock?: Dock): Layout {
+  const visit = (node: Layout): { layout: Layout; found: boolean } => {
+    if ('ref' in node) {
+      if (node.ref !== target) return { layout: node, found: false }
+      if (!dock) return { layout: node, found: true }
+      const added = { ref: dock.id }
+      if (dock.side === 'tab')
+        return { layout: { kind: 'tabs', active: 1, children: [node, added] }, found: true }
+      const layout: Layout = {
+        kind: 'split',
+        axis: dock.side === 'top' || dock.side === 'bottom' ? 'vertical' : 'horizontal',
+        ratio: dock.ratio ?? 0.5,
+        children: dock.side === 'left' || dock.side === 'top' ? [added, node] : [node, added],
+      }
+      return { layout, found: true }
+    }
+    // The workspace is a detached, validated copy. Only change the path to
+    // the target and select each tab containing it.
+    for (let i = 0; i < node.children.length; i++) {
+      const child = visit(node.kind === 'canvas' ? node.children[i].content : node.children[i])
+      if (!child.found) continue
+      if (node.kind === 'canvas') node.children[i].content = child.layout
+      else node.children[i] = child.layout
+      if (node.kind === 'tabs') node.active = i
+      return { layout: node, found: true }
+    }
+    return { layout: node, found: false }
+  }
+  const result = visit(root)
+  if (!result.found) reject('workspace.dock', ['layout'], '배치할 기준 도구가 없습니다.', { target })
+  return result.layout
+}
+function append(root: Layout, id: string, position: Pair, size: Pair) {
+  if (!('kind' in root) || root.kind !== 'canvas')
+    reject('workspace.canvas', ['layout'], '루트 캔버스에 도구를 추가할 수 있습니다.')
+  root.children.push({ position, size, content: { ref: id } })
+}
+
 /** Revalidate each algebraic step. All intermediates are detached, and only
  * the resulting composition may be committed by a host. */
 export function changeWorkspace(source: unknown, changes: readonly WorkspaceChange[]): Workspace {
@@ -223,11 +268,28 @@ export function changeWorkspace(source: unknown, changes: readonly WorkspaceChan
   for (const [i, action] of batch.parse(changes).entries()) {
     if (action.kind === 'replace') next = { ...next, layout: action.layout, objects: action.objects }
     else if (action.kind === 'layout') next = { ...next, layout: action.layout }
-    else {
+    else if (action.kind === 'add') {
+      next.objects.push(action.tool)
+      append(next.layout, action.tool.id, action.position, action.size)
+    } else {
       const current = next.objects.find((item) => item.id === action.id)
       if (!current)
         reject('workspace.tool', ['changes', i, 'id'], '지정한 도구가 없습니다.', { id: action.id })
-      if (action.kind === 'target') {
+      if (action.kind === 'dock') {
+        if (action.id === action.to || !next.objects.some((t) => t.id === action.to))
+          reject('workspace.dock', ['changes', i, 'to'], '서로 다른 두 도구가 필요합니다.')
+        if (action.side === 'tab' && action.ratio !== undefined)
+          reject('workspace.ratio', ['changes', i, 'ratio'], '분할 비율은 탭에 사용할 수 없습니다.')
+        const remaining = place(next.layout, { kind: 'close', id: action.id })
+        next.layout = attach(remaining, action.to, action)
+      } else if (action.kind === 'activate') next.layout = attach(next.layout, action.id)
+      else if (action.kind === 'float') {
+        next.layout =
+          next.objects.length === 1
+            ? { kind: 'canvas', children: [] }
+            : place(next.layout, { kind: 'close', id: action.id })
+        append(next.layout, action.id, action.position, action.size)
+      } else if (action.kind === 'target') {
         if (current.kind !== 'inspector')
           reject('workspace.target', ['changes', i, 'id'], '인스펙터만 대상을 지정할 수 있습니다.')
         current.target = action.target

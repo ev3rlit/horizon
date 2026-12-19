@@ -261,3 +261,148 @@ test('recursive layouts reject cycles, duplicate tools, invalid scopes, sizes an
   assert.throws(() => changeWorkspace(doc, [{ kind: 'close', id: 'view' }]))
   assert.deepEqual(doc, template)
 })
+
+test('a world and CLI-only tools reproduce the reference Boreal workspace exactly', async (t) => {
+  const { call, dir, read } = await fixture(t)
+  const path = 'fresh.yaml',
+    file = ['-f', path]
+  const before = await read(world)
+  const create = ['create', 'workspace', 'boreal-comparison', '--world', '01-boreal', '--output', path]
+  const planned = call([...create, '--dry-run', '--read-only']).value
+  await assert.rejects(read(path), { code: 'ENOENT' })
+  const first = call(create).value
+  assert.deepEqual(first, { ...planned, applied: true })
+  assert.deepEqual(
+    first.after.layout.children[0],
+    'kind' in doc.layout && doc.layout.kind === 'canvas' && doc.layout.children[0],
+  )
+  const add = [
+    'create',
+    'inspector',
+    'pinned',
+    '--target',
+    'feature/east-guard',
+    '--x',
+    '984',
+    '--y',
+    '0',
+    ...file,
+  ]
+  assert.equal(call(add, 1).error.code, 'revision.required')
+  const next = call([...add, ...pin(first.nextRevision)]).value
+  const both = call([
+    'create',
+    'inspector',
+    'following',
+    '--target',
+    'selection/scene',
+    '--x',
+    '1368',
+    '--y',
+    '0',
+    ...file,
+    ...pin(next.nextRevision),
+  ]).value
+  const dock = [
+    'dock',
+    'inspector',
+    'following',
+    '--to',
+    'pinned',
+    '--side',
+    'bottom',
+    ...file,
+    ...pin(both.nextRevision),
+  ]
+  const plan = call([...dock, '--dry-run']).value
+  assert.deepEqual(plan.after, doc)
+  const saved = call(dock).value
+  assert.deepEqual(saved, { ...plan, applied: true })
+  assert.deepEqual(defineWorkspace(parse(await read(path))), doc)
+  const inspected = call(['inspect', 'ws', ...file, '--selection', 'scene=west-guard']).value
+  assert.deepEqual(inspected.workspace, doc)
+  assert.deepEqual(
+    inspected.tools.map((x: { target?: string }) => x.target),
+    [undefined, 'east-guard', 'west-guard'],
+  )
+  assert.deepEqual(call(['inspect', 'inspector', 'pinned', ...file]).value.tool, inspected.tools[1])
+  const options = processRun([
+    'complete',
+    '--workspace',
+    '--project',
+    dir,
+    '--',
+    'dock',
+    'inspector',
+    ...file,
+    'p',
+  ])
+  assert.equal(options.stdout.trim(), 'pinned')
+  const undo = call(['apply', 'workspace', '--stdin'], 0, JSON.stringify(saved.undo)).value
+  assert.deepEqual(undo.after, both.after)
+  const redo = call(['apply', 'workspace', '--stdin'], 0, JSON.stringify(undo.undo)).value
+  assert.deepEqual(redo.after, doc)
+  assert.equal(await read(world), before)
+})
+test('tool-specific commands preserve sibling identities, active tabs and version guards', async (t) => {
+  const { call, read } = await fixture(t)
+  const original = await read(world)
+  const file = ['-f', workspace]
+  let revision = call(['inspect', 'workspace', ...file]).value.revision
+  function edit(...args: string[]) {
+    const result = call([...args, ...file, ...pin(revision)]).value
+    revision = result.nextRevision
+    return result.after
+  }
+  const panel = edit('create', 'viewport', 'overview', '--scope', 'nearby', '--x', '-1350', '--y', '30')
+  assert.equal(panel.objects[3].document, 'world')
+  edit('duplicate', 'inspector', 'pinned', '--as', 'other')
+  const changed = edit('target', 'inspector', 'other', '--target', 'feature/west-guard')
+  assert.equal(changed.objects.find((x: { id: string }) => x.id === 'pinned').target.id, 'east-guard')
+  assert.equal(changed.objects.at(-1).target.id, 'west-guard')
+  const floated = edit(
+    'float',
+    'inspector',
+    'other',
+    '--x',
+    '25',
+    '--y',
+    '16',
+    '--width',
+    '320',
+    '--height',
+    '480',
+  )
+  assert.deepEqual(floated.layout.children.at(-1), {
+    position: [25, 16],
+    size: [320, 480],
+    content: { ref: 'other' },
+  })
+  const tabs = edit('dock', 'viewport', 'overview', '--to', 'view', '--side', 'tab')
+  assert.equal(tabs.layout.children[0].content.active, 1)
+  const focused = edit('activate', 'viewport', 'view')
+  assert.equal(focused.layout.children[0].content.active, 0)
+  edit('close', 'viewport', 'overview')
+  assert.deepEqual(edit('close', 'inspector', 'other'), doc)
+  assert.equal(await read(world), original)
+  const content = await read(workspace)
+  for (const [args, code] of [
+    [['close', 'viewport', 'view'], 'workspace.scope'],
+    [['dock', 'inspector', 'following', '--to', 'following', '--side', 'right'], 'workspace.dock'],
+    [['dock', 'viewport', 'view', '--to', 'missing', '--side', 'top'], 'workspace.dock'],
+    [
+      ['dock', 'viewport', 'view', '--to', 'pinned', '--side', 'tab', '--ratio', '0.2'],
+      'workspace.ratio',
+    ],
+    [
+      ['create', 'inspector', 'view', '--target', 'feature/east-guard', '--x', '0', '--y', '0'],
+      'workspace.duplicate',
+    ],
+    [['target', 'inspector', 'pinned', '--target', 'feature/missing'], 'workspace.target'],
+    [['target', 'inspector', 'pinned', '--target', 'selection/missing'], 'workspace.scope'],
+  ] as const) {
+    assert.equal(call([...args, ...file, ...pin(revision)], 1).error.code, code)
+    assert.equal(await read(workspace), content)
+    assert.equal(await read(world), original)
+  }
+})
