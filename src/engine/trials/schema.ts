@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import type { Part } from '../composition/dsl.js'
-import { gameSchema, id, referenceSchema, type Game, type Ref } from '../composition/schema.js'
+import {
+  gameSchema,
+  id,
+  referenceSchema,
+  timeUnit,
+  type Seconds,
+  type Game,
+  type Ref,
+} from '../composition/schema.js'
 import { recordingSchema, type Recording } from '../composition/recording.js'
 import { outputSchema, effectChangeSchema, decisionSchema } from '../composition/events.js'
 import { errorSchema, resultSchema } from '../result.js'
@@ -41,6 +49,23 @@ export function trials(base: Game | Trials, ...parts: Part<Trial | Ref>[]): Tria
 export function readTrials(source: unknown): Trials {
   walkData(source, { independent: (path) => path.length === 1 && path[0] === 'game' })
   return freeze(trialsSchema.parse(source))
+}
+
+/** Clamp observation time without dropping future commands, changing the
+ * source, or extending a shorter recording. Can be reapplied before dispatch. */
+export function until(through: Seconds) {
+  const limit = timeUnit.parse(through)
+  return (source: unknown): Trials => {
+    const ir = readTrials(source)
+    return freeze({
+      ...ir,
+      runs: ir.runs.map((row) =>
+        row.recording.through <= limit
+          ? row
+          : { ...row, recording: { ...row.recording, through: limit } },
+      ),
+    })
+  }
 }
 
 const frame = z.int().nonnegative()

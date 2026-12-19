@@ -1,5 +1,5 @@
 import { declarationSource, type Diagnostic } from './authoring.js'
-import { asIssue, issue, type EngineIssue } from './result.js'
+import { asIssue, causedBy, issue, type EngineIssue } from './result.js'
 import {
   compileGame,
   expandGame,
@@ -14,6 +14,9 @@ import { defineWorld } from './world.js'
 import { compileNetwork, inspectRoom, type RoomSummary } from './network/index.js'
 import type { registry as createRegistry, PluginLock } from './plugins/index.js'
 import { compileDomain } from './domains/index.js'
+import { compileStreaming, type StreamSummary } from './streaming/index.js'
+import { compileTrials, until } from './trials/index.js'
+import { seconds } from './chrono/units.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
@@ -26,12 +29,25 @@ export type ReviewFailure = {
 }
 type Linked = {
   ok: true
-  kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network' | 'snapshot' | 'save' | 'room'
+  kind:
+    | 'world'
+    | 'game'
+    | 'scenario'
+    | 'domain'
+    | 'features'
+    | 'network'
+    | 'snapshot'
+    | 'save'
+    | 'room'
+    | 'streaming'
+    | 'trials'
   entities: number
   rules: number
   plugins?: PluginLock
   save?: Pick<Save, 'slot' | 'id' | 'revision' | 'gameVersion'>
   room?: RoomSummary
+  streaming?: StreamSummary
+  trials?: { runs: number; signals: number }
 }
 export type Validation = ReviewFailure | Linked
 export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
@@ -132,6 +148,59 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'streaming') {
+        const report = compileStreaming(doc).inspect(execute ? (through ?? 0) : undefined)
+        if (!report.ok) return failure(report.error)
+        const { streaming, entities, rules } = report.value
+        return execute
+          ? { ok: true, kind: 'streaming', ...report.value }
+          : { ok: true, kind: 'streaming', streaming, entities, rules }
+      }
+      if (tag === 'trials') {
+        const plan = compileTrials(through === undefined ? doc : until(seconds(through))(doc))
+        const linked: Linked = {
+          ok: true,
+          kind: 'trials',
+          entities: plan.game.ir.entities.length,
+          rules: plan.game.graph.rules.length,
+          trials: { runs: plan.ir.runs.length, signals: plan.ir.signals.length },
+        }
+        if (!execute) return linked
+        const report = plan.run()
+        if (!report.ok) return failure(report.error)
+        let time = 0
+        for (const [i, { id, result }] of report.value.entries()) {
+          if (!result.ok) return failure(result.error)
+          const row = result.value
+          time = Math.max(time, row.ticks.at(-1)! / 1e6)
+          for (const event of row.events) {
+            if (event.kind === 'output') outputs++
+            if (event.kind !== 'error') continue
+            if (event.handling === 'handled') {
+              recovered++
+              continue
+            }
+            const { error, frame } = event
+            const path: (string | number)[] = ['runs', i]
+            if (error.context.source === 'input' && row.cursors[frame] > 0)
+              path.push('recording', 'inputs', row.cursors[frame] - 1)
+            return failure(
+              causedBy(
+                issue('trial.unhandled', {
+                  phase: error.phase,
+                  kind: error.kind,
+                  path,
+                  context: { trial: id, frame, tick: row.ticks[frame] },
+                  message: '실험 ' + id + '에서 처리되지 않은 오류가 발생했습니다.',
+                }),
+                error,
+              ),
+            )
+          }
+          if (!row.complete) return failure(issue('trial.stopped', { path: ['runs', i] }))
+        }
+        return { ...linked, time, outputs, recovered }
+      }
       if (tag === 'everlight.room') {
         const report = inspectRoom(doc, execute ? through : undefined)
         if (!report.ok) return failure(report.error)

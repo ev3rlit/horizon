@@ -188,6 +188,55 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.equal(diagnostics[1].data.omitted, undefined)
     const last = diagnostics.at(-1).range
     assert.equal(many.slice(last.start.character, last.end.character), '199')
+    const trial = JSON.stringify({
+      kind: 'trials',
+      version: 1,
+      game: {
+        version: 1,
+        entities: [
+          {
+            kind: 'entity',
+            id: 'Camp',
+            components: [{ kind: 'component', id: 'wood', initial: 7 }],
+            rules: [],
+          },
+        ],
+        systems: [],
+      },
+      signals: [{ kind: 'ref', entity: 'Camp', component: 'wo' }],
+      runs: [{ kind: 'trial', id: 'early', recording: { through: 2 } }],
+    })
+    const signal = (await change(uri, 5, { text: trial })).diagnostics
+    assert.equal(signal[0].code, 'trial.signal')
+    assert.deepEqual(signal[0].data.source, ['signals', 0])
+    const completions = await complete(uri, column(trial.lastIndexOf('"wo"') + 3))
+    assert.deepEqual(
+      completions.items.map((x) => x.label),
+      ['wood'],
+    )
+    const { range: target, newText } = completions.items[0].textEdit
+    assert.deepEqual((await change(uri, 6, { range: target, text: newText })).diagnostics, [])
+    const chunks = JSON.stringify({
+      kind: 'streaming',
+      version: 1,
+      id: 'Islands',
+      grid: { kind: 'grid', size: 8, radius: 1 },
+      chunks: ['north', 'west'].map((id) => ({
+        kind: 'chunk',
+        id,
+        x: 0,
+        z: 1,
+        source: { kind: 'asset', id },
+      })),
+    })
+    const occupied = (await change(uri, 7, { text: chunks })).diagnostics[0]
+    assert.equal(occupied.code, 'stream.occupied')
+    assert.deepEqual(occupied.data.source, ['chunks', 1])
+    assert.equal(
+      JSON.parse(chunks.slice(occupied.range.start.character, occupied.range.end.character)).id,
+      'west',
+    )
+    assert.deepEqual((await change(uri, 8, replace(chunks, '"x":0', '"x":1'))).diagnostics, [])
     const closed = await close(uri)
     assert.equal(closed.uri, uri)
     assert.deepEqual(closed.diagnostics, [])

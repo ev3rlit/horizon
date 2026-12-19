@@ -322,6 +322,18 @@ try {
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])
   assert.deepEqual(inspect('harbor.trials.json', '--workers=2'), harborReport)
+  assert.deepEqual(
+    inspect('harbor.trials.json', '--at=750ms', '--workers=2').runs[0].result.value.ticks,
+    [0, 750000],
+  )
+  await writeFile(join(root, 'route.streaming.json'),JSON.stringify({
+    kind:'streaming',version:1,id:'Route',grid:{kind:'grid',size:64,radius:1},
+    chunks:[{kind:'chunk',id:'north',x:0,z:1,source:{kind:'asset',id:'boats'}}],
+  }))
+  const routePreview=inspect('route.streaming.json', '--at=1s')
+  assert.deepEqual(routePreview.streaming.deferred,[{chunk:'north',asset:'boats'}])
+  assert.equal(routePreview.time,0)
+  assert.equal(inspect('route.streaming.json','--ir').id,'Route')
   assert.equal(inspect('harbor.trials.json', '--ir').runs[0].id, 'rest')
   const project = join(root, 'node_modules', name, 'works')
   await writeFile(join(root,'save.mjs'),`

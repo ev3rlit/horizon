@@ -9,13 +9,17 @@ import assert from 'node:assert/strict'
 import {
   component, cue, emit, entity, event, game, increment, payload, ref, seconds, sequence, when,
 } from 'everlight-engine/composition'
-import { compileTrialsResult, seeds, trial, trials } from 'everlight-engine/trials'
+import { compileTrialsResult, seeds, trial, trials, until } from 'everlight-engine/trials'
 
 const harbor = game(entity('Harbor', component('stock', 4),
   when(event('deliver'), sequence(increment('stock', payload()), emit('receipt', ref('stock'))))))
 const orders = { through: 1, inputs: [cue(seconds(0.5), 'deliver', 3)] }
 const weekday = trials(harbor, ref('Harbor', 'stock'), seeds('morning', orders, 11, 17))
 const survey = trials(weekday, trial('rest', { through: 1 }))
+const early = until(seconds(0.25))(survey)
+assert.equal(early.runs[0].recording.through, 0.25)
+assert.equal(early.runs[0].recording.inputs.length, 1)
+assert.equal(survey.runs[0].recording.through, 1)
 const plan = compileTrialsResult(JSON.parse(JSON.stringify(survey)))
 if (!plan.ok) assert.fail(plan.error.code)
 const report = plan.value.run()
@@ -41,6 +45,10 @@ assert.equal(first.value.events[0].output.value, 7)
 ## 파일에서 실행하기
 
 JSON과 YAML은 동일한 스키마를 사용합니다. `everlight-inspect harbor.trials.yaml --ir`은 검증한 선언, `everlight-inspect harbor.trials.yaml`은 `runs` 배열이 있는 결과를 출력합니다. 실행 자체가 실패했거나 끝까지 진행되지 않으면 종료 코드 1과 함께 나머지 실행 결과도 돌려줍니다. `--schema=trials`와 `--schema=trialReport`로 두 스키마를 읽을 수 있습니다.
+
+`until(seconds(0.25))`은 각 기록의 종료 시각을 최대 0.25초로 제한하는 함수를 만듭니다. 더 짧은 기록은 원래 시각에 끝납니다. 이후에 들어오는 명령도 선언에 남아 연결 검사 대상이 됩니다. `everlight-inspect harbor.trials.yaml --at=250ms --workers=2`로 같은 조건을 두 작업자에서 실행할 수 있습니다. `--at=250ms --ir`로 저장한 선언은 이미 종료 시각이 짧아져 있습니다.
+
+Studio의 **선언 검사**에서 검사 시각을 비우면 각 기록의 끝까지 실행합니다. 성공 화면의 시각은 실제 관찰한 마지막 시각 중 최댓값입니다. 전체 보고서는 처리되지 않은 거부 뒤에도 처리가 가능한 명령을 계속 기록합니다. Studio에서는 가장 먼저 선언된 문제 실행의 첫 미처리 오류를 `trial.unhandled`로 표시합니다. 그 입력, 복구 규칙과 최초 실패를 차례로 누르면 각각의 원문이 선택됩니다. 예약이나 시간 진행 중 오류라면 해당 실행 자체를 가리킵니다. `reviewer().validate`와 언어 서버는 규칙을 실행하지 않고 선언만 검사합니다.
 
 ## 독립 실행을 여러 코어에 나누기
 

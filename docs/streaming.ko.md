@@ -24,6 +24,8 @@ const coast = streaming('Coast', grid(meters(64)),
   chunk('west', -1, 0, asset('harbor')),
   chunk('east', 0, 0, game(entity('Village', component('houses', 4)))))
 const plan = compileStreaming(JSON.parse(JSON.stringify(coast)))
+assert.deepEqual(value(plan.inspect()).streaming.deferred, [{chunk: 'west', asset: 'harbor'}])
+assert.equal(value(plan.inspect(1)).entities, 1)
 const store = memoryStore()
 const world = plan.open(store, { seed: 7, load: async name => {
   assert.equal(name, 'harbor')
@@ -49,6 +51,10 @@ value(await world.suspend())
 ```
 
 ## 선언과 실행
+
+Studio의 **선언 검사**에서 `coast.streaming.yaml`을 열면 파일 안에 선언한 게임을 구역마다 독립적으로 실행합니다. `plan.inspect()`로는 연결 정보만 읽습니다. `plan.inspect(1)`과 `everlight-inspect coast.streaming.yaml --at=1s`는 각 게임의 시작부터 1초까지 검사합니다. 검사기의 시각 기본값은 0초이고 `--ir`은 검증한 선언을 돌려줍니다.
+
+검사는 플레이어 위치를 바꾸거나 저장소를 열지 않습니다. `streaming.deferred`에는 불러오지 않은 외부 에셋과 구역 이름이 남습니다. 해당 에셋의 게임과 물체 연결은 실제로 방문할 때 검증합니다. 인라인 게임의 오류는 `stream.unhandled`와 원인으로 이어지며, 다른 구역과 규칙 이름이 같아도 문제가 난 구역 안의 선언을 가리킵니다.
 
 - `grid(meters(64), 1)`의 첫 값은 한 변의 길이입니다. 두 번째 값은 x·z 각 축에 추가할 칸 수입니다. 0이면 현재 칸, 1이면 주변까지 최대 9칸입니다. `plan.select(x, z)`는 미터 좌표를 변 길이로 나누고 내림해 선언 순으로 ID를 반환합니다. 예를 들어 x가 −64 이상 0 미만이면 −1번 열입니다. 빈 영역으로 이동하면 모든 구역을 내립니다.
 - `chunk(id, x, z, game(...))`은 연결 시 게임을 검사하고 실행 계획을 보관합니다. `asset(id)`는 방문할 때만 호스트의 `load(id, signal)`에서 선언을 받아 검사합니다. 선언에는 경로, URL, 콜백을 넣지 않습니다. 같은 칸에 여러 구역을 놓거나 ID를 재사용하면 컴파일이 실패합니다. 배열과 `compose`로 구역을 묶을 수 있습니다.

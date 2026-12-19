@@ -32,6 +32,8 @@ const labels = {
   snapshot: '실행 스냅샷',
   save: '게임 저장 파일',
   room: '서버 저장 파일',
+  trials: '반복 실험',
+  streaming: '구역 선언',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
@@ -446,7 +448,33 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <dd>{result.room.pending}</dd>
                 </>
               )}
-              <dt>실행 시각</dt>
+              {result.trials && (
+                <>
+                  <dt>실행 수</dt>
+                  <dd>{result.trials.runs}</dd>
+                  <dt>관측 항목</dt>
+                  <dd>{result.trials.signals}</dd>
+                </>
+              )}
+              {result.streaming && (
+                <>
+                  <dt>전체 구역</dt>
+                  <dd>{result.streaming.chunks}</dd>
+                  <dt>실행한 구역</dt>
+                  <dd>{result.streaming.inline}</dd>
+                  <dt>외부 에셋 대기</dt>
+                  <dd>{result.streaming.deferred.length}</dd>
+                  {result.streaming.deferred.slice(0, 8).map(({ chunk, asset }) => (
+                    <dd className="source-packages" key={chunk}>
+                      {chunk} · {asset}
+                    </dd>
+                  ))}
+                  {result.streaming.deferred.length > 8 && (
+                    <dd className="source-packages">외 {result.streaming.deferred.length - 8}개</dd>
+                  )}
+                </>
+              )}
+              <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
               <dd>{result.time}초</dd>
               <dt>엔티티</dt>
               <dd>{result.entities}</dd>

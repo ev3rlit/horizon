@@ -4,6 +4,7 @@ import { checkTree } from '../declarations.js'
 import {
   gameSchema,
   replaySchema,
+  recordingSchema,
   changeSchema,
   snapshotSchema,
   type GameLibrary,
@@ -23,8 +24,12 @@ import type { registry as createRegistry } from '../plugins/index.js'
 import { uiSchema } from '../ui/schema.js'
 import { clockSchema, compileClock } from '../chrono/composition.js'
 import { taskSchema } from '../tasks.js'
+import { streamingSchema } from '../streaming/schema.js'
+import { trialsSchema, trialReportSchema } from '../trials/schema.js'
+import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
 import { cursor } from './cursor.js'
+import { linkedNames } from './links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 export type { Suggestion } from './suggest.js'
 const linked = new Set<z.ZodType>([
@@ -36,6 +41,8 @@ const linked = new Set<z.ZodType>([
   scenarioSchema,
   saveSchema,
   snapshotSchema,
+  streamingSchema,
+  trialsSchema,
 ])
 
 const tagged = new Map<string, z.ZodType>([
@@ -52,10 +59,14 @@ const tagged = new Map<string, z.ZodType>([
   ['plugins', pluginSchema],
   ['plugin.lock', pluginLockSchema],
   ['task', taskSchema],
+  ['streaming', streamingSchema],
+  ['trials', trialsSchema],
 ])
 function schemaOf(doc: unknown, name: string) {
   if (Array.isArray(doc)) {
     const first = doc[0]?.kind
+    if ((doc[0] && typeof doc[0] === 'object' && 'result' in doc[0]) || /\.trialReport\./.test(name))
+      return trialReportSchema
     if (first === 'panel' || /\.ui\./.test(name)) return uiSchema
     if (first || /\.changes\./.test(name)) return changeSchema
     return replaySchema
@@ -67,6 +78,7 @@ function schemaOf(doc: unknown, name: string) {
     if ('origin' in doc) return clockSchema
     if ('format' in doc) return bundleSchema
     if ('select' in doc) return querySchema
+    if ('through' in doc || /\.recording\./.test(name)) return recordingSchema
   }
   return gameSchema
 }
@@ -90,7 +102,8 @@ export function languageTools({ features, data, registry }: Sources = {}) {
       return report.ok ? [] : report.locations
     }
     try {
-      checkTree(result.value)
+      if (schema === trialReportSchema) checkTree(result.value, reportNodes, 84)
+      else checkTree(result.value)
       if (schema === clockSchema) compileClock(result.value)
       else if (schema === pluginSchema && registry) registry.link(result.value)
       else if (schema === bundleSchema) openCatalogs(result.value)
@@ -127,6 +140,8 @@ export function languageTools({ features, data, registry }: Sources = {}) {
         )
       }
       const rule = schemaOf(point.root, doc.name)
+      const names = linkedNames(point)
+      if (names) return ok(suggest({ enum: names }, { ...point, path: [] }, doc.format === 'json'))
       if (
         registry &&
         rule === pluginSchema &&

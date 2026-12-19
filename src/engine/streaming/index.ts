@@ -6,6 +6,8 @@ import { asIssue, attempt, EngineFault, issue } from '../result.js'
 import { streamingSchema } from './schema.js'
 import { session, type Cell, type StreamOptions } from './session.js'
 import { bindBodies, contacts } from './contacts.js'
+import { inspectCells } from './inspection.js'
+export type { StreamSummary } from './inspection.js'
 export type { StreamHit } from './contacts.js'
 export * from './schema.js'
 export type { ChunkView, StreamEvent, StreamOptions, Transition, StreamSession } from './session.js'
@@ -17,6 +19,7 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
   const ir = freeze(streamingSchema.parse(source))
   const { size, radius } = ir.grid
   const rows = new Map<number, Map<number, Cell>>()
+  const cells: Cell[] = []
   const ids = new Set<string>()
   for (const [index, chunk] of ir.chunks.entries()) {
     if (ids.has(chunk.id))
@@ -59,6 +62,7 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
       }
     }
     row.set(chunk.x, cell)
+    cells.push(cell)
     rows.set(chunk.z, row)
   }
   const collide = contacts(ir)
@@ -80,6 +84,7 @@ export function compileStreaming(source: unknown, options: CompileOptions = {}) 
   }
   return Object.freeze({
     ir,
+    inspect: (through?: number) => inspectCells(cells, through),
     select: (xMeters: number, zMeters: number) =>
       attempt(() => select(xMeters, zMeters).map((c) => c.chunk.id)),
     open: (store: SaveStore, settings: StreamOptions = {}) =>

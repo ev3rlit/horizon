@@ -38,6 +38,7 @@ export function compileTrials(source: unknown) {
   }
   return Object.freeze({
     ir,
+    game,
     run: (): Result<TrialReport> => attempt(() => collect(observe()), 'runtime', 'trial.failed'),
     dispatch: (pool: TrialPool, options?: DispatchOptions) => dispatchTrials(ir, plans, pool, options),
   })

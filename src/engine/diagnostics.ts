@@ -117,9 +117,17 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       if (meta?.success && meta.data.length)
         for (const entry of meta.data) add(entry.path, entry.message, entry.code)
       else add(path, message)
-      // Only a plugin's diagnostic paths are relative to its options. Other
-      // handlers and their causes already carry complete game paths.
-      if (cause) visit(cause, code === 'feature.expand' ? [...base, ...path] : base, at)
+      // A plugin's options or a chunk's inline game supply a local root.
+      // Handlers and sibling parallel branches share that same root.
+      if (cause) {
+        const local =
+          code === 'feature.expand' ||
+          (code === 'stream.unhandled' &&
+            path[0] === 'chunks' &&
+            path[2] === 'source' &&
+            path.length === 3)
+        visit(cause, local ? [...base, ...path] : base, at)
+      }
       function branches(group: EngineIssue) {
         const report = parallelReport(group)
         if (!report) return

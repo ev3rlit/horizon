@@ -54,8 +54,14 @@ import {
 } from '../src/engine/network'
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
-import { streamingSchema } from '../src/engine/streaming'
-import { trialsSchema, trialReportSchema, compileTrials, maxTrialWorkers } from '../src/engine/trials'
+import { streamingSchema, compileStreaming } from '../src/engine/streaming'
+import {
+  trialsSchema,
+  trialReportSchema,
+  compileTrials,
+  maxTrialWorkers,
+  until,
+} from '../src/engine/trials'
 import { nodeWorkers } from '../src/engine/trials/node'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
@@ -110,6 +116,10 @@ function publish(value: unknown) {
   }
 }
 
+function elapsed(value: string) {
+  return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
+}
+
 // Only registered features are executable. No dynamic import of user input.
 async function inspect() {
   const { positionals, values } = parseArgs({
@@ -147,7 +157,8 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
-        'everlight-inspect <trials> [--ir|--workers=<1..16>]',
+        'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
+        'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
         'everlight-inspect <network> --peer=<id> [--at=<seconds>] [--replay=<file>] [--seed=<uint32>]',
         'everlight-inspect <room> [--peer=<id>] [--at=<seconds>]',
@@ -170,7 +181,7 @@ async function inspect() {
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
   if (values.workers !== undefined) {
-    const option = Object.keys(values).find((key) => key !== 'workers')
+    const option = Object.keys(values).find((key) => key !== 'workers' && key !== 'at')
     if (option)
       throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option } }))
     if (!/^[1-9]\d*$/.test(values.workers) || Number(values.workers) > maxTrialWorkers)
@@ -287,10 +298,10 @@ async function inspect() {
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'trials') {
-    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'workers')
+    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'workers' && key !== 'at')
     if (option)
       throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option } }))
-    const plan = compileTrials(document)
+    const plan = compileTrials(values.at === undefined ? document : until(elapsed(values.at))(document))
     if (values.ir) return plan.ir
     const result =
       values.workers === undefined
@@ -309,6 +320,16 @@ async function inspect() {
   }
   if (values.workers !== undefined)
     throw new EngineFault(issue('trial.option', { phase: 'validation', context: { option: 'workers' } }))
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'streaming') {
+    const option = Object.keys(values).find((key) => key !== 'ir' && (key !== 'at' || values.ir))
+    if (option)
+      throw new EngineFault(issue('stream.option', { phase: 'validation', context: { option } }))
+    const plan = compileStreaming(document)
+    if (values.ir) return plan.ir
+    const result = plan.inspect(values.at === undefined ? 0 : elapsed(values.at))
+    if (!result.ok) throw new EngineFault(result.error)
+    return { ok: true, kind: 'streaming', ...result.value }
+  }
   const isDomain =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'domain'
   if (values.behavior !== undefined && !isDomain) throw Error('--behavior에는 도메인 선언이 필요합니다.')
@@ -403,7 +424,7 @@ async function inspect() {
       if (!clock) throw Error('달력 시각을 사용하려면 --clock을 지정하세요.')
       return clock.elapsedAt(instant(value))
     }
-    return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
+    return elapsed(value)
   }
   const at = values.at === undefined ? seconds(events.at(-1)?.at ?? 0) : seek(values.at)
   if (isRoom) {

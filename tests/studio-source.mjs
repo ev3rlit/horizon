@@ -6,6 +6,8 @@ import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
 import { stringify } from 'yaml'
 import { memoryStore } from '../src/engine/persistence/index.ts'
+import { trials, trial } from '../src/engine/trials/index.ts'
+import { streaming, meters, grid, asset, chunk } from '../src/engine/streaming/index.ts'
 import { counter } from './network-counter.ts'
 import {
   network,
@@ -23,6 +25,9 @@ import {
   compileGame,
   ref,
   rule,
+  cue,
+  event,
+  emit,
   when,
   at,
   seconds,
@@ -87,7 +92,33 @@ await writeFile(roomFile, roomText)
 await server.close()
 const invalid = structuredClone(room)
 invalid.history[0].deliveries[0].receipt.sequence = 259
+const harbor = game(
+  entity(
+    'Harbor',
+    component('stock', 3),
+    when(at(seconds(0)), emit('ready')),
+    when(event('dock'), recover(reject('dock.closed'), onError('dock.closed', fail('key.missing')))),
+  ),
+)
+const study = trials(
+  harbor,
+  ref('Harbor', 'stock'),
+  trial('calm', { through: 0.25 }),
+  trial('storm', { through: 2, inputs: [cue(seconds(1), 'dock', 7)] }),
+)
+const studyFile = join(output, 'harbor.trials.json')
+const studyText = JSON.stringify(study, null, 2)
+await writeFile(studyFile, studyText)
+const coast = streaming(
+  'Route',
+  grid(meters(32)),
+  chunk('east', 0, 0, harbor),
+  chunk('far', 2, 1, asset('mountain')),
+  chunk('west', -1, 0, JSON.parse(gameText)),
+)
+const coastText = stringify(coast)
 const samples = [
+  ['coast.streaming.yaml', coastText],
   ['gate.json', gameText],
   ['camp.json', savedText],
   ['damaged.yaml', stringify({ ...camp, snapshot: { ...snapshot, cursor: 77 } })],
@@ -251,7 +282,39 @@ async function check(page, app) {
     '0',
   ])
   await page.screenshot({ path: join(output, 'room.png') })
+  await time.fill('0.5')
+  async function summary(path, text) {
+    await mainFile.setInputFiles(path)
+    await page.waitForFunction((text) => document.querySelector('dialog textarea')?.value === text, text)
+    await start.click()
+    await report.filter({ hasText: '검사 통과' }).waitFor()
+    return panel.locator('.source-report dd').allTextContents()
+  }
+  const coastPreview = await summary(join(output, 'coast.streaming.yaml'), coastText)
+  assert.deepEqual(coastPreview, [
+    '구역 선언',
+    '3',
+    '2',
+    '1',
+    'far · mountain',
+    '0.5초',
+    '2',
+    '3',
+    '1',
+    '0',
+  ])
+  await page.screenshot({ path: join(output, 'coast.png') })
+  const studyPreview = await summary(studyFile, studyText)
+  assert.deepEqual(studyPreview, ['반복 실험', '2', '1', '0.5초', '1', '2', '2', '0'])
+  await page.screenshot({ path: join(output, 'trials.png') })
   await time.fill('1')
+  await start.click()
+  await panel.locator('[data-diagnostic]').first().waitFor()
+  assert.deepEqual(JSON.parse(await select(0)), study.runs[1].recording.inputs[0])
+  assert.match(await panel.innerText(), /trial.unhandled/)
+  assert.equal(JSON.parse(await select(1)).code, 'key.missing')
+  assert.equal(JSON.parse(await select(2)).code, 'dock.closed')
+  await page.screenshot({ path: join(output, 'trial-cause.png') })
   const selected = []
   for (const [i, [name]] of samples.entries()) {
     await mainFile.setInputFiles(join(output, name))
@@ -466,6 +529,8 @@ async function check(page, app) {
         current,
         preview,
         roomPreview,
+        coastPreview,
+        studyPreview,
         selected,
         plugins,
         started,

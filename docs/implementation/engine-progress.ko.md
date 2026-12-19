@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 실험과 구역을 원문에서 검사하고 게임에 연결된 이름 제안
+
+- `2f71414` 이후 `src/engine/{review,diagnostics,language/index,language/links,streaming/index,streaming/inspection,trials/index,trials/schema}.ts`에서 실험과 구역을 일반 게임으로 잘못 읽던 문제를 고쳤다. `until(seconds(0.5))`은 각 기록의 끝만 제한해 미래 명령의 연결 검사를 유지한다. `reviewer().validate`는 규칙을 실행하지 않는다. 미리보기의 미처리 오류는 실제 입력이나 실행과 원인 규칙을 연결한다. `plan.inspect()`는 구역을 연결하고 `plan.inspect(1)`은 인라인 게임만 독립적으로 진행한다. 저장소와 로더는 열지 않는다. 구역별 병행 분기와 원인은 같은 게임 안에서 찾는다.
+- `src/studio/SourceInspector.tsx`, `scripts/inspect-game.ts`, `docs/{language-server,streaming,trials}.ko.md`와 `tests/{composition-batch-review.test.ts,language-protocol.mjs,studio-source.mjs}`를 갱신했다. `package.json`과 `tests/consumer.mjs`는 관련 경로만 포함했다. CLI 패키지와 지형의 기존 변경을 보존했다. 언어 서버의 값 제안은 실험이나 물체의 바깥 참조를 편집할 때 완성된 게임만 연결하고 실제 컴포넌트·대상 규칙·시스템 열을 사용한다.
+- 첫 7개 실패, 별도 자동 완성 실패 2개, 구역 CLI의 `schema.invalid`를 재현했다. YAML 중복 객체를 별칭 없이 쓰고 실패한 병행 그룹을 바깥 복구 규칙으로 받는 사례로 검사했다. `npm run test:language` 27건, `check`, `test:composition` 343건, `worlds:check` 11월드, `npm test` 748건 통과. `test:consumer`는 임시 설치 후 LSP 수정·완성, 시간 제한을 둔 두 작업자 실행과 외부 구역 검사, 문서 예제를 확인했다.
+- Chrome과 `npm run package` 후 Electron 양쪽의 `test:studio:source`가 실험 0.5초 성공 → 1초 오류 입력·복구·거부 선택, 구역 3개 중 실행 2개와 외부 에셋 1개, 원문 이동과 작업자 21개 해제 후 잔존 0개를 확인했다. `test:composition:studio`와 `test:frame-pipeline`의 WebGPU·WebGL 2, ASAR `test:player` 11월드 통과. `artifacts/engine/batch-{review-first,route-before,inspect-before,review-more,review-scenes,review-desktop,review-consumer,review-full}.log`와 `batch-review-web/{coast,trial-cause}.png` 참조.
+- 다음은 [런타임의 타입별 이벤트 일괄 처리](../roadmap/execution.ko.md#runtime)다. 한 시각의 여러 입력과 앞서 확정한 출력, 중간 거부, 원자적 실패를 일반 실행과 대조한다. 타입별로 보관하되 시간순·선언순을 보존하고 버퍼 재사용·한도·재진입 시의 상태를 확인한다.
+
 ## 2026-12-20 KST · 같은 실험을 Node와 브라우저의 여러 작업자에서 실행
 
 - `70542c4`의 순차 계획에 `plan.dispatch(nodeWorkers(4))`와 `webWorkers(4)`를 연결했다. `src/engine/trials/{index,dispatch,capture,node,node-worker,web,web-worker}.ts`에서 독립 기록을 1~16개 작업자에 나누며 각 작업자가 한 게임 계획을 재사용한다. 작업 정책으로 기한·재시도·취소·해제를 적용하고, 응답을 원본 ID·시간표·커서·열·사건에 맞춰 확인한 뒤 선언 순서로 게시한다. 개별 한도 오류의 실행 번호도 원본으로 돌린다. 한 게임 안의 명령 간 병렬 처리는 범위 밖이다. `scripts/{inspect-game.ts,core-package.mjs}`의 `--workers`와 `docs/trials.ko.md`, `package.json`, `tests/consumer.mjs`의 관련 부분만 반영했다. 별도 `packages/cli` 작업은 수정하지 않았다.
