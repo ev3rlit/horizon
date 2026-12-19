@@ -1,15 +1,10 @@
 import { z } from 'zod'
 import type { SimulationOptions } from './core.js'
-import { name } from './protocol.js'
+import { name, streamedEvent } from './protocol.js'
 
 export const capacity = 512
 export const position = z.int().nonnegative()
-export const entry = z.strictObject({
-  sequence: z.int().positive(),
-  generation: z.int().positive(),
-  event: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]*$/),
-  data: z.record(z.string(), z.json()),
-})
+export const entry = streamedEvent.omit({ session: true })
 export const sessionRef = z.strictObject({
   id: name,
   revision: z.string(),

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E3 · 커서 기반 이벤트 구독과 취소
+
+- `packages/cli/src/{watch,journal,sessions,core,main,node,cli,argv,protocol,registry}.ts`, `tests/{events.test.ts,consumer.mjs}`. `watch events --session summit --after 0 --filter 'output.*' --format ndjson`은 확정된 이벤트만 한 줄씩 쓴다. `--follow --limit 1 --timeout 5000`으로 다음 일치까지 기다릴 수 있다. `runTask`와 `using`으로 기한과 구독을 관리한다. 커서는 전달을 마친 순번이며 오래된 커서와 미래 커서는 별도 오류다. 스트림 오류는 stderr의 한 JSON 응답이다. `--json`에서는 성공·실패 모두 stdout에 한 응답만 쓴다.
+- A의 전용 타입 검사와 40건 통과. `artifacts/cli/phase-e3-red.log`와 `phase-e3.log`. 실제 두 프로세스, SIGINT, 기한, 느린 수신자, 전송 실패, 순번 재개와 512건 초과를 검사했다. `npm --prefix packages/cli run build`와 `node packages/cli/tests/consumer.mjs` 통과. `artifacts/cli/consumer.json`에서 설치된 SDK와 CLI의 상태, 세션 3세대, `output.cold`를 확인했다. 코어의 `everlight-engine/tasks`도 공개 export로 사용한다.
+- 파일을 바꾸는 호스트는 변경 알림을 합쳐도 순번을 보존해야 한다. 원격 구독은 E2에 기록한 연결 계약 대기다. 다음은 E4의 선택형 작업 공간이다. 기본 등록소에 노출되지 않고, 선택했을 때 Boreal의 도구 ID·대상·배치를 검사하고 기준 버전으로 편집하며 월드가 보존되어야 한다.
+
 ## 2026-12-20 KST · E2 · 명시적 로컬 세션과 구조 변경
 
 - `packages/cli/src/{sessions,checkpoints,journal,entities,declarations,discovery,index,protocol,node,registry}.ts`, `tests/{sessions,session.test}.ts`, `examples/party.changes.yaml`. 프로젝트의 `.everlight.session.<id>.json`에 체크포인트, 선택한 시계, 세대와 최근 512건의 관측을 함께 저장한다. `create session`은 기본 0초, `inspect session`과 `export snapshot`은 읽기 전용이다. 시간 이동, 입력, 되감기와 ECS 변경은 기준 버전을 확인하고 엔진이 다시 연 후보만 게시한다. 기본 세션이 없으며 세션과 파일을 한 조회에 섞을 수 없다.

@@ -7,7 +7,9 @@ export {
   type EngineIssue,
   type SourcePath,
   type Result,
+  ok,
 } from '../../../src/engine/result.js'
+export { task, timeout, runTask, using } from '../../../src/engine/tasks.js'
 export { declarationReader } from '../../../src/engine/authoring.js'
 export {
   changeSchema,
@@ -36,6 +38,7 @@ export {
   compileClock,
   duration,
   instant,
+  milliseconds,
   seconds,
 } from '../../../src/engine/chrono/index.js'
 export { compileScenario, scenarioSchema } from '../../../src/engine/scenario.js'

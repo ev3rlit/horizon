@@ -9,7 +9,7 @@ const options = {
   expectedRevision: identifier,
   requestId: identifier,
   json: z.boolean(),
-  format: z.enum(['text', 'json', 'yaml']),
+  format: z.enum(['text', 'json', 'yaml', 'ndjson']),
   timeout: z.int().min(1).max(600000),
   nonInteractive: z.boolean(),
   readOnly: z.boolean(),
@@ -137,6 +137,8 @@ export function parseArgv(
   const g = z.strictObject(options).partial().parse(global)
   if (g.json && g.format)
     reject('option.duplicate', ['format'], '--json과 --format 중 하나만 지정하세요.')
+  if (g.format === 'ndjson' && !op.stream)
+    reject('format.unsupported', ['format'], '이 명령은 이벤트 스트림을 지원하지 않습니다.')
   if (g.context && g.project)
     reject('option.duplicate', ['context', 'project'], '프로젝트를 한 번만 지정하세요.')
   const command = commandSchema.parse({

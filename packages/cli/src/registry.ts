@@ -27,6 +27,7 @@ type Policy = {
   effect: Effect
   session?: 'optional' | 'required'
   revision?: boolean
+  stream?: boolean
 }
 export type Operation = Policy & {
   args: z.ZodObject

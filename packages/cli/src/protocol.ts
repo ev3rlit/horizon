@@ -42,12 +42,24 @@ export type Documents = {
   revision(content: string): string
   commit(file: string, expected: string | null, next: string): Promise<void>
 }
+export const streamedEvent = z.strictObject({
+  session: name,
+  sequence: z.int().positive(),
+  generation: z.int().positive(),
+  event: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]*$/),
+  data: z.record(z.string(), z.json()),
+})
+export type SessionEvent = z.output<typeof streamedEvent>
+export type Subscription = { next(): Promise<void>; close(): void | Promise<void> }
 export type Environment = {
   readonly project: string
   readonly permissions: readonly Permission[]
   readonly read: (file: string) => Promise<string>
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
+  readonly timeoutMs?: number
+  readonly onEvent?: (event: SessionEvent, signal: AbortSignal) => void | Promise<void>
+  readonly subscribeFile?: (file: string) => Subscription | Promise<Subscription>
   readonly documents?: Documents
   readonly listFiles?: () => Promise<readonly string[]>
   readonly checkProject?: () => Promise<void>

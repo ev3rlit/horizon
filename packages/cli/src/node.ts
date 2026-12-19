@@ -1,4 +1,4 @@
-import { constants } from 'node:fs'
+import { constants, watchFile, unwatchFile } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, open, readdir, realpath, rename, stat, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -115,15 +115,52 @@ async function commit(
     await lock.close().finally(() => unlink(lockPath))
   }
 }
+/** Watch the name across atomic renames. Coalesce wake-ups while a receiver is busy.
+ * The cursor in the document, rather than OS notification counts, determines delivery. */
+function subscribe(base: string, file: string) {
+  const path = resolve(base, file)
+  within(base, path)
+  if (dirname(path) !== base) reject('file.scope', ['context', 'session'], '세션 경로를 확인하세요.')
+  let dirty = false,
+    closed = false,
+    wake: (() => void) | undefined
+  function change() {
+    if (wake) {
+      const notify = wake
+      wake = undefined
+      notify()
+    } else dirty = true
+  }
+  watchFile(path, { interval: 50 }, change)
+  return {
+    async next() {
+      if (dirty || closed) {
+        dirty = false
+        return
+      }
+      await new Promise<void>((resolve) => {
+        wake = resolve
+      })
+    },
+    close() {
+      if (closed) return
+      closed = true
+      unwatchFile(path, change)
+      change()
+    },
+  }
+}
+
 export function localEnvironment(
   project = '.',
-  options: Partial<Pick<Environment, 'permissions' | 'stdin' | 'signal'>> = {},
+  options: Partial<Pick<Environment, 'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent'>> = {},
 ): Environment {
   const base = resolve(project)
   return {
     project,
     permissions,
     ...options,
+    subscribeFile: (file) => subscribe(base, file),
     async listFiles() {
       const entries = await readdir(base, { withFileTypes: true })
       return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)
@@ -164,7 +201,8 @@ export function localEnvironment(
   }
 }
 
-export function readStdin(timeout: number): Promise<string> {
+export function readStdin(timeout: number, signal?: AbortSignal): Promise<string> {
+  checkCancelled(signal)
   const stream = process.stdin
   if (stream.isTTY)
     reject('input.stdin', ['arguments', 'stdin'], '파이프 또는 리다이렉션으로 입력하세요.')
@@ -179,7 +217,16 @@ export function readStdin(timeout: number): Promise<string> {
         rejectInput(error)
       }
     }, timeout)
+    function cancelled() {
+      try {
+        checkCancelled(signal)
+      } catch (error) {
+        onError(error)
+      }
+    }
+    signal?.addEventListener('abort', cancelled, { once: true })
     function cleanup() {
+      signal?.removeEventListener('abort', cancelled)
       clearTimeout(timer)
       stream.off('data', onData).off('error', onError).off('end', onEnd)
       stream.pause()

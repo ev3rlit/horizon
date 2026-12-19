@@ -22,6 +22,7 @@ import {
 import { readFile, runFile, state } from './declarations.js'
 import { documents, expectRevision } from './documents.js'
 import { readDocument, source } from './input.js'
+import { watchEvents } from './watch.js'
 import { journal, sessionRef, type Action } from './journal.js'
 import { elapsed, play, program } from './program.js'
 import { checkCancelled, name, ObservedFailure, text, type Environment } from './protocol.js'
@@ -228,6 +229,7 @@ const event: Resource = {
   identifier: replaySchema.element.shape.event,
   summary: 'Inputs and committed observations for a named session',
   operations: [
+    watchEvents,
     operation({
       ...control,
       verb: 'send',

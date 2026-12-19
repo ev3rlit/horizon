@@ -90,6 +90,46 @@ try {
     ).value.state.time,
     5.5,
   )
+  const first = cli(['create', 'session', 'summit', ...params.slice(0, -1), '5s']).value
+  const stepped = cli([
+    'step',
+    'session',
+    'summit',
+    '--at',
+    '5.5s',
+    '--expected-revision',
+    first.revision,
+  ]).value
+  const session = ['--session', 'summit']
+  assert.equal(stepped.state.values['Scout.speed'], 3.2)
+  assert.deepEqual(cli(['inspect', 'entity', 'Scout', ...session]).value.status, scout.value.status)
+  const page = cli([
+    'get',
+    'entities',
+    ...session,
+    '--query',
+    'node_modules/@everlight/cli/examples/cold-party.query.yaml',
+  ]).value
+  assert.deepEqual(page.items, [{ id: 'Scout', values: { speed: 3.2, warmth: 40 } }])
+  const watch = ['watch', 'events', ...session, '--after', String(first.latest), '--filter', 'output.*']
+  const cold = cli(watch).value.events
+  assert.deepEqual(
+    cold.map((e) => e.data),
+    scout.value.outputs,
+  )
+  assert.deepEqual(JSON.parse(execute(bin, [...watch, '--format', 'ndjson'])), cold[0])
+  const changes = [
+    'changes',
+    ...session,
+    '-f',
+    'node_modules/@everlight/cli/examples/party.changes.yaml',
+  ]
+  const preview = cli(['plan', ...changes]).value
+  assert.deepEqual(preview.edit.spawned, ['Guide'])
+  assert.deepEqual(cli(['apply', ...changes, '--expected-revision', stepped.revision]).value, {
+    ...preview,
+    applied: true,
+  })
   await copyFile(
     join(dir, 'node_modules/everlight-engine/worlds/01-boreal.json'),
     join(dir, 'boreal.json'),
@@ -136,6 +176,8 @@ try {
     engine: tree.dependencies['everlight-engine'].version,
     scout: direct.value.status.values,
     studioRequired: false,
+    sessionGeneration: preview.generation,
+    event: cold[0].event,
   }
   await writeFile(join(output, 'consumer.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(report)
