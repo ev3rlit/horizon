@@ -91,6 +91,14 @@ try {
     '--at',
     '5.5s',
   ]
+  const request = cli(['inspect', 'ent', 'Scout', ...params, '--request-id', 'saved', '--emit-command'])
+  assert.deepEqual(request.resource, { kind: 'entity', id: 'Scout' })
+  const saved = JSON.stringify(request)
+  assert.deepEqual(cli(['validate', 'command', '--stdin'], 0, saved).value.command, request)
+  assert.deepEqual(
+    cli(['--request', '-', '--read-only'], 0, saved),
+    cli(['inspect', 'entity', 'Scout', ...params, '--request-id', 'saved']),
+  )
   const malformed = cli(['validate', 'game', '--stdin'], 1, '{"version":')
   const diagnostic = cli(['explain', 'error', '--stdin'], 0, JSON.stringify(malformed)).value
   assert.equal(diagnostic.requestId, malformed.requestId)

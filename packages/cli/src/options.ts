@@ -8,6 +8,7 @@ export const options = {
   session: identifier,
   expectedRevision: identifier,
   requestId: identifier,
+  emitCommand: z.boolean(),
   json: z.boolean(),
   format: z.enum(['text', 'json', 'yaml', 'ndjson']),
   timeout: z.int().min(1).max(600000),

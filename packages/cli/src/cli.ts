@@ -1,3 +1,5 @@
+import { readDocument, inputPath } from './input.js'
+import { preflight } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
@@ -7,6 +9,7 @@ import {
   execute,
   failure,
   identifier,
+  reject,
   type Environment,
   type Registry,
   type Response,
@@ -53,6 +56,8 @@ function textOutput(response: Response, options?: Invocation) {
         '',
         'Use everlight help <verb> [resource] for options, aliases and permissions.',
         'Use --workspace to include optional workspace commands.',
+        'Use --emit-command to export a command without executing it.',
+        'Use everlight --request <file|-> to execute one saved command.',
         '',
         'Options  ' + global.join(' '),
       ].join('\n')
@@ -148,7 +153,29 @@ export async function runCli(
           },
         }),
       }
-      response = await execute(command, env, registry)
+      if (invocation.emitCommand) {
+        const { command: canonical } = await preflight(command, env, registry)
+        response = { ok: true, protocolVersion: '1', requestId: canonical.requestId, value: canonical }
+      } else if (invocation.fromRequest) {
+        await preflight(command, env, registry)
+        const payload = await readDocument(env, command.arguments)
+        const transportUsesStdin = inputPath(command.arguments) === '-'
+        response = await execute(
+          payload,
+          transportUsesStdin
+            ? {
+                ...env,
+                stdin: async () =>
+                  reject(
+                    'input.conflict',
+                    ['arguments', 'stdin'],
+                    '명령과 선언은 표준 입력을 공유할 수 없습니다.',
+                  ),
+              }
+            : env,
+          registry,
+        )
+      } else response = await execute(command, env, registry)
     }
   } catch (error) {
     response = failure(error, invocation?.command.requestId ?? hints.id)
@@ -171,7 +198,8 @@ export async function runCli(
           }) + '\n',
     }
   }
-  const pass = response.ok && invocation?.command.arguments.passThrough === true
+  const pass =
+    response.ok && (invocation?.emitCommand || invocation?.command.arguments.passThrough === true)
   const data = pass && response.ok ? response.value : response
   const out =
     isJson || (pass && format !== 'yaml')

@@ -11,6 +11,8 @@ export type Invocation = {
   timeout: number
   help?: string[]
   readOnly?: boolean
+  emitCommand?: boolean
+  fromRequest?: boolean
 }
 
 export function usage(kind: string, op: Operation) {
@@ -70,6 +72,13 @@ export function parseArgv(
   const boundary = argv.indexOf('--')
   const tail = boundary < 0 ? undefined : argv.slice(boundary + 1)
   const tokens = boundary < 0 ? [...argv] : argv.slice(0, boundary)
+  const fromRequest = tokens[0] === '--request' || tokens[0]?.startsWith('--request=')
+  // --request is a transport, never a dispatchable operation. Reuse the
+  // validate command input contract to select the project and read one file.
+  if (fromRequest) {
+    const first = tokens.shift()!
+    tokens.unshift('validate', 'command', '--file' + first.slice('--request'.length))
+  }
   if (tokens[0] === '--version' || tokens[0] === '-V') tokens[0] = 'version'
   const helpCount =
     Number(tokens[0] === 'help') + tokens.filter((t) => t === '--help' || t === '-h').length
@@ -141,6 +150,18 @@ export function parseArgv(
   const global: Record<string, unknown> = Object.create(null)
   for (const [key, value] of values) (Object.hasOwn(options, key) ? global : args)[key] = value
   const g = z.strictObject(options).partial().parse(global)
+  if (fromRequest && (g.requestId || g.emitCommand || showHelp || args.passThrough || args.stdin))
+    reject(
+      'option.conflict',
+      ['arguments'],
+      '--request는 별도 명령 ID나 중복된 입력·출력 옵션을 받지 않습니다.',
+    )
+  if (g.emitCommand && (showHelp || g.format === 'ndjson'))
+    reject(
+      'option.conflict',
+      ['arguments', 'emitCommand'],
+      '명령 선언에는 도움말 또는 스트림 출력을 지정할 수 없습니다.',
+    )
   if (g.json && g.format)
     reject('option.duplicate', ['format'], '--json과 --format 중 하나만 지정하세요.')
   if (g.format === 'ndjson' && !op.stream)
@@ -165,6 +186,8 @@ export function parseArgv(
     format: g.json ? 'json' : (g.format ?? 'text'),
     timeout: g.timeout ?? 10000,
     readOnly: g.readOnly,
+    emitCommand: g.emitCommand,
+    fromRequest,
     help: helpTarget,
   }
 }

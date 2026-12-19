@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G5 · 명령 선언 내보내기·검증·실행
+
+- `packages/cli/src/{requests,argv,options,cli,service,index}.ts`, `tests/{requests.test.ts,consumer.mjs}`. `--emit-command`로 정규 명령을 내보낸다. `validate command -f <문서>`는 요청 스키마, 등록된 연산·인자·ID와 호스트 권한을 확인한다. 대상 파일 읽기, 버전 대조와 업무 규칙 검사는 연산 실행 또는 미리보기에서 진행한다. `--request <문서|->`는 프로젝트와 권한을 외부 호스트에 고정하고 SDK와 같은 서비스를 한 번만 호출한다. 명령과 그 입력에 표준 입력을 중복 지정할 수 없다.
+- `node --import tsx packages/cli/src/main.ts --request docs/features/verb-first-cli/inspect-scout.command.json --read-only --json`. JSON 파일·YAML 표준 입력·SDK에서 ID와 결과가 같았다. 별칭 정규화, 쓰기 검증 시 비실행, 읽기 전용 거부, 선택한 프로젝트 이탈과 추가 권한 거부, 잘린 요청과 단일 입력 검증. 최초 4건 실패 후 `artifacts/cli/phase-g5-focus.log` 4건, A 전용 검사 `phase-g5.log` 87건과 독립 소비 검사 통과.
+- 다음은 G6의 지연된 병렬 작업이다. 진행 중인 분기를 저장한 후 별도 프로세스에서 복구한다. 코어 `c0b4424`·`170a350`의 시간별 합류, 오류, 복구와 잘못된 소유자 거부를 원본 유지와 함께 대조한다.
+
 ## 2026-12-20 KST · G4 · 작업 공간을 도구 단위로 생성·배치
 
 - `packages/cli/src/{layout,workspace,world}.ts`, `tests/{workspace.test.ts,consumer.mjs}`. 선택 모듈에 `create workspace <id> --world 01-boreal --output fresh.yaml`과 뷰포트·인스펙터의 생성·조회·도킹·분리·활성화·복제·닫기, 인스펙터의 대상 변경을 연결했다. `--workspace`로 활성화한다. 새 월드 참조로 시작하면 view 뷰포트에 scene 범위를 둔다. 캔버스에 타일을 추가할 때 좌표는 명시하고 기본 크기는 뷰포트 960×640, 인스펙터 360×640으로 정했다. 비율은 분할의 첫 자식에 적용한다.
