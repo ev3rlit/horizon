@@ -7,6 +7,7 @@ import {
   readSave,
   networkCommandSchema,
   networkSchema,
+  type NetworkPlan,
   protocolSchema,
   replaySchema,
   seconds,
@@ -107,7 +108,11 @@ const replayResult = z.strictObject({
   corrections,
 })
 
-async function playback(env: Environment, args: Omit<z.output<typeof replayOptions>, 'peer'>) {
+async function playback(
+  env: Environment,
+  args: Omit<z.output<typeof replayOptions>, 'peer'>,
+  compiled?: NetworkPlan,
+) {
   if (args.save) {
     if (!args.serverId)
       reject('input.required', ['arguments', 'serverId'], '저장 파일을 복원할 새 서버 ID를 지정하세요.')
@@ -116,7 +121,7 @@ async function playback(env: Environment, args: Omit<z.output<typeof replayOptio
         reject('input.conflict', ['arguments', key], '저장 파일의 시드와 재생 입력을 사용하세요.')
     }
   }
-  const plan = await readNetwork(env, args)
+  const plan = compiled ?? (await readNetwork(env, args))
   const saved = args.save ? await readOperand(env, args.save, 'save') : undefined
   const snapshot = saved?.interpret(readSave).snapshot
   const start = snapshot ? microseconds(snapshot.tick) : seconds(0)
@@ -322,6 +327,19 @@ export async function captureNetwork(env: Environment, args: z.output<typeof net
   }
 }
 
+export async function networkView(
+  env: Environment,
+  args: z.output<typeof options>,
+  compiled?: NetworkPlan,
+) {
+  const { at, host } = await playback(env, args, compiled)
+  try {
+    unwrap(host.advanceTo(at))
+    return unwrap(host.join(args.peer))
+  } finally {
+    host.dispose()
+  }
+}
 const resource: Resource = {
   kind: 'network',
   aliases: ['networks'],
@@ -359,17 +377,9 @@ const resource: Resource = {
       ...runFile,
       verb: 'inspect',
       summary: 'Inspect only the fields and actions published to one local peer',
-      args: options,
+      args: options.extend({ passThrough }),
       result: snapshotPacket,
-      async run({ env }, args) {
-        const { at, host } = await playback(env, args)
-        try {
-          unwrap(host.advanceTo(at))
-          return unwrap(host.join(args.peer))
-        } finally {
-          host.dispose()
-        }
-      },
+      run: ({ env }, args) => networkView(env, args),
     }),
     operation({
       ...runFile,

@@ -434,6 +434,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'shop-grant',
+      verb: 'describe',
+      resource: { kind: 'action', id: 'buy' },
+      arguments: { file: shopNetwork, peer: 'Ada', emit: 'schema' },
+    },
+    {
+      ...request,
       requestId: 'shop-local',
       verb: 'simulate',
       resource: { kind: 'domain', id: 'buy' },
@@ -637,6 +644,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(adjusted.state.values['West.stock'], 3)
     assert.equal(adjusted.state.values['West.loaded'], -1.5)
     assert.equal(adjusted.state.waiting, 1)
+    const grant = byId.get('shop-grant').value
+    assert.deepEqual(grant.required, ['quantity', 'freight'])
+    assert.equal(grant.properties.quantity.maximum, 4)
+    assert.equal(grant.additionalProperties, false)
+    assert.doesNotMatch(JSON.stringify(grant), /unitCost|orderSigned/)
     const localSales = byId.get('shop-local').value
     const customer = byId.get('shop-reconnect').value
     assert.equal(localSales.outputs[0].value, 23.5)

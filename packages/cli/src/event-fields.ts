@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { eventValueSchema, fieldSchema, replaySchema, type EventField, type GamePlan } from './core.js'
+import {
+  commandInputSchema,
+  eventValueSchema,
+  fieldSchema,
+  replaySchema,
+  type EventField,
+  type GamePlan,
+} from './core.js'
 import { assertSessionSource } from './checkpoints.js'
 import { passThrough, readFile } from './contracts.js'
 import { inspectPlan } from './plan-source.js'
@@ -42,19 +49,21 @@ function routes(plan: GamePlan, entity?: string) {
   return events
 }
 
+function range(input: EventField['input']) {
+  return (input.kind === 'integer' ? z.int() : z.number()).min(input.min).max(input.max)
+}
+
+export function actionValueSchema(input?: z.output<typeof commandInputSchema>) {
+  if (!input) return jsonSchema(z.never())
+  return input.kind === 'record' ? valueSchema(input.fields) : jsonSchema(range(input))
+}
+
 // Project the actual game-specific contract for callers creating inputs.
 // Acceptance still belongs to the engine, including live dispatch.
 function valueSchema(fields?: readonly EventField[]) {
   if (!fields) return jsonSchema(eventValueSchema.options[0])
   return jsonSchema(
-    z.strictObject(
-      Object.fromEntries(
-        fields.map(({ id, input }) => [
-          id,
-          (input.kind === 'integer' ? z.int() : z.number()).min(input.min).max(input.max),
-        ]),
-      ),
-    ),
+    z.strictObject(Object.fromEntries(fields.map(({ id, input }) => [id, range(input)]))),
   )
 }
 

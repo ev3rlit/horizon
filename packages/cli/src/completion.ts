@@ -64,22 +64,34 @@ async function suggest({ env, registry }: Call, words: string[]) {
     const file = supplied.get(path),
       world = supplied.get('world'),
       session = supplied.get('session'),
+      room =
+        supplied.get('room') ??
+        (resource.kind === 'room' && target.kind === 'action' ? positionals[0] : undefined),
+      peer = supplied.get('peer'),
       plugins = supplied.get('plugins'),
       data = supplied.get('data')
     if (
       (supplied.has('stdin') && path !== 'game') ||
       [file, world, data, plugins].includes('-') ||
-      (session && (file || data || world || plugins))
+      (session && (file || data || world || plugins || room || peer)) ||
+      (room && file)
     )
       return []
     if (
-      (file || world || data || plugins || session || target.kind === 'session') &&
+      (file ||
+        world ||
+        data ||
+        plugins ||
+        session ||
+        room ||
+        target.kind === 'session' ||
+        target.kind === 'room') &&
       !env.permissions.includes('filesystem')
     )
       return []
     const project = supplied.get('project') ?? supplied.get('context')
     if (project && env.project !== project) return []
-    const query: IdentifierQuery = { registry, env, file, world, data, plugins, session }
+    const query: IdentifierQuery = { registry, env, file, world, data, plugins, session, room, peer }
     try {
       return filter(await target.identifiers(query))
     } catch {
@@ -105,6 +117,9 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
     if (waiting === 'resource') return filter(resources.flatMap(names))
     if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
+    if (waiting === 'room') return lookup(resources.find((r) => r.kind === 'room'))
+    if (verb === 'run' && resource.kind === 'room' && waiting === 'action')
+      return lookup(resources.find((r) => r.kind === 'action'))
     if (
       (resource.kind === 'replay' || resource.kind === 'batch') &&
       (waiting === 'event' || waiting === 'entity')

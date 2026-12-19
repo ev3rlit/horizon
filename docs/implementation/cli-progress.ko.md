@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H56 · 피어별 명령 탐색과 입력 스키마
+
+- `packages/cli/src/{action-discovery,event-fields,registry,completion,sessions,network,rooms}.ts`, `tests/{action-discovery.test.ts,browser-sdk.mjs}`, 명령 가이드. `get actions`와 `describe action`은 명시한 네트워크·방의 피어 또는 전달받은 스냅샷을 읽는다. `host.join`, `projectRoom`, `replica.accept`의 결과만 공개한다. `--emit schema`는 숫자·레코드 입력 범위를 JSON Schema로 보이고 고정 명령의 명시적인 값은 허용하지 않는다. `inspect network|room --pass-through`와 셸 자동 완성도 지원한다.
+- 구현 전 4건 실패와 이동한 함수의 미사용 import를 수정했다. `node --import tsx --test packages/cli/tests/action-discovery.test.ts` 4건, A의 타입 검사와 전체 301건 통과. 첫 전체 검사에서 코어 트리거의 `anyOf`→`oneOf` 전환 중 스키마가 달랐고 `linkGame`을 내보내지 않은 순간 Boreal 프로세스가 로드에 실패했다. 같은 네트워크 검사와 전체를 모두 재실행했다. `npm --prefix packages/cli run test:browser`는 가이드 57블록과 Chrome Worker 40응답이 일치했다.
+- `artifacts/cli/phase-h56{,-before,-focus,-network,-current}.log`, `phase-h56-browser.json`. 로컬 피어 선택과 패킷 수신자 검사는 인증을 대신하지 않는다. 다음은 `resolve source`다. JSON·YAML의 참조에서 같은 문서의 정의를 찾고 BOM·CRLF·이스케이프를 포함해 실제 언어 서버와 같은 범위여야 한다.
+
 ## 2026-12-20 KST · H55 · 공개된 주문 필드로 방에서 구매하고 같은 영수증 확인
 
 - `packages/cli/src/room-delivery.ts`, `examples/shop.{domain,fields,grants}.yaml`, `tests/{order-delivery.test.ts,browser-sdk.mjs}`, README와 가이드. `run room --action`은 코어 `f749603`의 공개 전송 값 스키마를 따르며 `--field`는 숫자 하나만 받는다. 단가 7과 이벤트의 수량 한도 12는 호스트가 정하고 손님은 1~4개의 수량과 배송료만 입력한다.

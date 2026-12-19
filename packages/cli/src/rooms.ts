@@ -72,6 +72,7 @@ const rooms: Resource = {
       args: z.strictObject({
         ...source,
         ...time,
+        passThrough,
         peer: entityId.describe('Return only the packet visible to this peer').optional(),
       }),
       result: z.union([snapshotPacket, inspection.extend({ revision: identifier.optional() })]),

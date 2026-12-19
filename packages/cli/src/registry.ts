@@ -74,6 +74,8 @@ export type IdentifierQuery = {
   data?: string
   plugins?: string
   session?: string
+  room?: string
+  peer?: string
 }
 export type Resource = {
   schemas?: Readonly<Record<string, DeclarationSchema>>

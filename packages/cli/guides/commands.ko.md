@@ -838,6 +838,28 @@ node -e "const a=require('node:assert/strict'), p=require('./shop.view.json').va
 
 `simulate domain`, `run action`, AI의 `perform`은 같은 도메인 계약을 따른다. `send event`와 `send batch`는 전체 이벤트를 다룰 수 있는 로컬 게임 제어용이다. 고객에게는 `inspect room --peer`의 결과처럼 각 고객에게 공개한 정보만 전달한다. 프로젝트 파일이나 전체 제어 권한을 넘기지 않는다.
 
+### 피어에게 공개된 명령과 입력 스키마만 전달하기
+
+네트워크나 로컬 방에서는 `--peer`로 누구에게 공개된 명령인지 지정한다. 다른 프로세스로 보낼 때는 `inspect network` 또는 `inspect room`이 만든 피어 스냅샷을 전달한다. 받은 쪽은 원래 게임이나 방 파일 없이도 명령 목록과 입력 범위를 확인할 수 있다.
+
+```sh
+everlight get actions -f shop.network.json --peer Ada --json
+everlight get actions --room grocery --peer Bo --json
+everlight describe action buy --room grocery --peer Ada --emit schema --pass-through > buy.schema.json
+everlight inspect room grocery --peer Ada --pass-through > ada.packet.json
+everlight describe action buy -f ada.packet.json --peer Ada --emit schema --pass-through > customer.schema.json
+node -e "const a=require('node:assert/strict'), s=require('./customer.schema.json')
+  a.deepEqual(s,require('./buy.schema.json'))
+  a.deepEqual(s.required,['quantity','freight'])
+  a.equal(s.properties.quantity.maximum,4)
+  a.equal(s.additionalProperties,false)
+  a.doesNotMatch(JSON.stringify(s),/unitCost|orderSigned/)"
+everlight inspect network -f shop.network.json --peer Ada --pass-through |
+  everlight get actions --stdin --peer Ada --json
+```
+
+`--emit schema`는 명시적으로 지정할 `--value`의 JSON Schema를 반환한다. 값 자체를 생략하면 기본값이 적용된다. 고정 명령의 스키마 `{"not":{}}`는 어떤 명시적 값도 받지 않는다는 의미다. 피어 스냅샷을 읽을 때 `--peer`를 지정하면 수신자도 검사한다. 이 검사는 사용자 인증을 제공하지 않는다. 도메인 파일이나 도메인 세션을 직접 조회하면 호스트의 기본값을 포함한 전체 명령이 나온다.
+
 ### 피어별 구매 권한과 유실된 응답 확인하기
 
 ```sh

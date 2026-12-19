@@ -7,7 +7,6 @@ import {
   compileBehavior,
   type BehaviorDecision,
   compileClock,
-  compileDomain,
   domainSchema,
   type DomainPlan,
   type Receipt,
@@ -20,7 +19,6 @@ import {
 } from './core.js'
 import {
   attached,
-  assertSessionSource,
   inspectSession,
   readSession,
   reference,
@@ -31,12 +29,13 @@ import {
   validateHistory,
   type Session,
 } from './checkpoints.js'
+import { actionDiscovery, visibleActions } from './action-discovery.js'
 import { deliver, onError } from './delivery.js'
 import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
-import { receipt, argument, validateActions, actionIdentifiers, type ActionValue } from './domains.js'
+import { receipt, argument, validateActions, type ActionValue } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
-import { located, readSource, source, type Source } from './input.js'
+import { located, readSource, source } from './input.js'
 import { overlaidSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
@@ -411,51 +410,15 @@ const changes: Resource = {
     }),
   ),
 }
-async function actionList({ command, env }: Pick<Call, 'command' | 'env'>, args: Source) {
-  assertSessionSource(command)
-  if (command.context.session)
-    return inspectSession(
-      env,
-      command.context.session,
-      (_, doc) =>
-        doc.domain?.commands ??
-        reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.'),
-    )
-  return (await readSource(env, args)).interpret(compileDomain).ir.commands
-}
 const action: Resource = {
   kind: 'action',
   aliases: ['actions'],
   identifier: replaySchema.element.shape.event,
-  summary: 'A command declared by a domain or session',
-  identifiers: actionIdentifiers,
+  summary: 'A command declared by a domain or published to a peer',
+  identifiers: visibleActions,
   operations: [
     validateActions,
-    operation({
-      ...runFile,
-      verb: 'get',
-      session: 'optional',
-      summary: 'List connected domain commands',
-      args: z.strictObject(source),
-      result: domainSchema.shape.commands,
-      run: actionList,
-    }),
-    operation({
-      ...runFile,
-      verb: 'describe',
-      session: 'optional',
-      id: 'required',
-      summary: 'Inspect one command, its target, default and optional input range',
-      args: z.strictObject(source),
-      result: domainSchema.shape.commands.element,
-      async run(call, args) {
-        const id = call.command.resource.id!
-        return (
-          (await actionList(call, args)).find((op) => op.id === id) ??
-          reject('domain.command', ['resource', 'id'], '등록되지 않은 도메인 명령입니다.', { id })
-        )
-      },
-    }),
+    ...actionDiscovery,
     operation({
       ...control,
       verb: 'run',
