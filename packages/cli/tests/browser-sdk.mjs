@@ -1,7 +1,7 @@
 // Use the installed SDK and example in a real browser worker. There is no
 // Studio frontend, Node compatibility layer, display service or HTTP server.
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build } from 'esbuild'
 
@@ -60,7 +60,18 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     resource: { kind: 'resources' },
     arguments: {},
   }
-  const commands = [request, earlier, invalid, denied, wrong, resources]
+  const name = 'partial.yaml'
+  const raw = '# 북쪽 🏔️\r\nversion: 1\r\ncompose:\r\n  - use: tra'
+  await writeFile(join(dir, name), raw)
+  files.push([name, raw])
+  const language = ['complete', 'diagnose', 'validate'].map((verb) => ({
+    ...request,
+    requestId: verb,
+    verb,
+    resource: { kind: 'source' },
+    arguments: { file: name },
+  }))
+  const commands = [request, earlier, invalid, denied, wrong, resources, ...language]
   const expected = [
     scout,
     cli(['inspect', 'entity', 'Scout', ...params.slice(0, -1), '5s', '--request-id', 'early']),
@@ -68,6 +79,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     cli(['--request', '-', '--read-only'], 1, JSON.stringify(denied)),
     cli(['--request', '-', '--read-only'], 1, JSON.stringify(wrong)),
     cli(['--request', '-', '--read-only'], 0, JSON.stringify(resources)),
+    ...language.map((command) =>
+      cli(
+        ['--request', '-', '--read-only'],
+        command.verb === 'validate' ? 1 : 0,
+        JSON.stringify(command),
+      ),
+    ),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -135,6 +153,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['entity.missing', 'permission.denied', 'context.project'],
     )
     assert.ok(!actual[5].value.resources.some((item) => item.kind === 'workspace'))
+    assert.equal(actual[6].value[0].label, 'traveller')
+    assert.equal(actual[6].value[0].end, raw.length)
+    assert.equal(actual[7].value.valid, false)
+    assert.deepEqual(actual[7].value.diagnostics, actual[8].locations)
     return {
       version: browser.version(),
       responses: actual.length,

@@ -49,7 +49,7 @@ node artifacts/cli/dist/everlight.mjs get resources --json
 npm --prefix packages/cli run test:consumer
 ```
 
-`test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI와 SDK, TypeScript 공개 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. 이 검사는 현행 코어 tarball, Node.js 24, 전이 의존성이 들어 있는 로컬 npm 캐시, Bash가 필요하다. 현재 개발 패키지 두 개는 함께 갱신해야 한다. 코어 0.2.0 개발본 중 `everlight-engine/ai`의 `compileNavigation`, `everlight-engine/authoring`의 `declarationSource`, `everlight-engine/composition`의 `expandGame`, `everlight-engine/network`의 `replicationContractSchema`와 `replicatedFields`, `everlight-engine/persistence`의 저장 API와 `everlight-engine/review`의 `reviewer`를 내보내는 빌드가 필요하다. 저장 파일의 원문 위치와 시간 역행 진단은 코어 `664e4d4` 이후의 `declarationSource`와 `runtime.time`을 사용한다.
+`test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI와 SDK, TypeScript 공개 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. 이 검사는 현행 코어 tarball, Node.js 24, 전이 의존성이 들어 있는 로컬 npm 캐시, Bash가 필요하다. 현재 개발 패키지 두 개는 함께 갱신해야 한다. 코어 0.2.0 개발본 중 `everlight-engine/ai`의 `compileNavigation`, `everlight-engine/authoring`의 `declarationSource`, `everlight-engine/composition`의 `expandGame`, `everlight-engine/network`의 `replicationContractSchema`와 `replicatedFields`, `everlight-engine/persistence`의 저장 API와 `everlight-engine/review`의 `reviewer`, `everlight-engine/language`의 `languageTools`를 내보내는 빌드가 필요하다. 저장 파일의 원문 위치와 시간 역행 진단은 코어 `664e4d4` 이후의 `declarationSource`와 `runtime.time`을 사용한다.
 
 직접 설치하려면 두 tarball을 **별도 소비 프로젝트**에 복사하고 그 디렉터리에서 실행한다. 레지스트리에 배포한 패키지를 전제하지 않는다.
 

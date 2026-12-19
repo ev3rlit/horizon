@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H18 · 편집 중 JSON·YAML의 진단과 완성 후보
+
+- `packages/cli/{build.mjs,src/{core,input,review}.ts,tests/{language.test.ts,browser-sdk.mjs,consumer.mjs}}`, README와 명령 가이드. 코어 `16adead`의 `languageTools`로 `complete source`와 `diagnose source`를 연결했다. 완성 후보와 교체 구간만 반환하고 쓰거나 실행하지 않는다. `validate source --pass-through`는 한 번 읽고 검증한 코어 문서를 그대로 전달한다. 명령 단어용 `complete --`는 따로 유지한다.
+- 신규 검사 3건 실패 후 A의 타입 검사와 전체 147건, `npm --prefix packages/cli run test:browser` 가이드 22블록과 Chrome 159 Worker 9개 응답 통과. 한글·이모지·CRLF와 인용부호가 있는 입력의 UTF-16 일부만 교체한 후 실제 검사기에 넣었다. 완성 도중인 선언은 진단할 수 있지만 적용 시 거부되고 활성 세션이 보존됐다. `artifacts/cli/{phase-h18-before.log,phase-h18-focus.log,phase-h18.log,phase-h18-browser.json}`.
+- 현재 코어에 포함된 언어 서버 프로세스와 별개로 공개 API를 호출한다. 다음은 SDK 원시 요청의 JSON 데이터 경계다. `execute(Object.create(request), ...)`에서 상속된 요청이 실행되고 `requestId` 접근자가 던진 예외가 응답 밖으로 나가는 현상을 재현했다. 데이터가 아닌 요청은 핸들러 호출 전에 구조화된 실패가 되어야 한다.
+
 ## 2026-12-20 KST · H17 · 엔티티별 관측과 확정된 구조 편집 기록
 
 - `packages/cli/src/{core,entities,journal,sessions,watch}.ts`, 명령 가이드와 `tests/{entity-watch.test.ts,consumer.mjs}`. `watch entities` 또는 `watch entity Scout`는 기존 `watch events`의 순번·필터·취소·대기·전송 처리를 공유한다. 값과 효과의 대상, 출력·행동 주체, 편집 소유자로 필터링한다. 원문은 저장하지 않고 공개 `StructuralChange`가 수락된 순서와 ID만 이력에 남긴다. 오류 경로 `changes[0].entity`는 별도 입력의 첫 항목을 가리킨다.

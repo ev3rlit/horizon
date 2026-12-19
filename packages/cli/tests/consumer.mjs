@@ -112,6 +112,9 @@ try {
   assert.equal(duplicate.locations[0].start.line, 6)
   assert.equal(duplicate.locations[0].file, '-')
   assert.deepEqual(cli(['validate', 'source', '--stdin'], 1, crew).locations, duplicate.locations)
+  const draft = '{"version":1,"compose":[{"use":"tra'
+  assert.equal(cli(['complete', 'source', '--stdin'], 0, draft).value[0].label, 'traveller')
+  assert.equal(cli(['diagnose', 'source', '--stdin'], 0, draft).value.valid, false)
   const reviewed = cli(['validate', 'source', '-f', 'works/expedition.compose.yaml']).value
   assert.equal(reviewed.kind, 'features')
   assert.equal(reviewed.valid, true)

@@ -56,6 +56,7 @@ export {
   type Save,
   type SaveStore,
 } from '../../../src/engine/persistence/index.js'
+export { languageTools, type Suggestion } from '../../../src/engine/language/index.js'
 export { reviewer, type ReviewFailure } from '../../../src/engine/review.js'
 export { declarationReader, declarationSource, type Diagnostic } from '../../../src/engine/authoring.js'
 export {

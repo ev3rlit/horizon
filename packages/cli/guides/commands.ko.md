@@ -47,6 +47,18 @@ everlight validate source -f works/expedition.compose.yaml --pass-through |
 - `preview source`는 사본을 실행해 시각, 출력 횟수와 복구된 오류 수를 보여 준다. `--at`은 경과 초 또는 기간이다. 생략하면 저장 지점이나 선언의 마지막 입력 시점이 기본값이다. 원문 위치와 원인은 실패 응답의 `locations`와 `error`에 남는다.
 - 개별 엔티티 상태와 상세 이력이 필요하면 아래의 `inspect`나 `replay`를 사용한다.
 
+### 작성 중인 원문 확인하기
+
+```sh
+printf 'version: 1\ncompose:\n  - use: tra' | everlight complete source --stdin --json
+printf '%s' '{"version":1,"compose":[{"use":"tra' | everlight diagnose source --stdin --json
+everlight diagnose source -f examples/expedition.autosave.yaml --json
+```
+
+`complete source`는 파일을 수정하지 않고 후보와 교체할 범위를 준다. `--offset`을 생략하면 입력 끝에 커서를 놓는다. `start`와 `end`는 원문의 0부터 세는 UTF-16 위치다. `start` 이상 `end` 미만 구간만 `text`로 교체한다. 예제 첫 입력의 후보는 `traveller`다. 셸 명령어 자동완성은 기존 `everlight complete --`를 사용한다.
+
+`diagnose source`는 편집기용 진단 목록을 조회한다. 목록을 얻으면 종료 코드는 0이고 문제가 있으면 `value.valid`가 거짓이다. 언어 서버처럼 실행하지 않고 진단한다. 위 여덟 종류의 게임 선언에는 연결 검사도 수행하며, 행동·저장 정책·리플레이 등의 문서는 구조를 확인한다. 마이그레이션 함수와 참조는 `validate persistence`와 `simulate persistence`로 확인한다. 빌드 파이프라인을 중단하려면 해당 종류의 `validate`를 쓴다. 작성 중인 입력을 자동 적용하지 않는다.
+
 ## 게임 검증부터 재생까지
 
 ```sh
