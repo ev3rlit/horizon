@@ -3,6 +3,21 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { browserTest } from './browser.mjs'
 import { parseWorld, defineWorld } from '../src/engine/world.ts'
 import { evaluate } from '../src/engine/time.ts'
+import {
+  atomic,
+  bind,
+  component,
+  cue,
+  entity,
+  event,
+  game,
+  increment,
+  ref,
+  reject,
+  seconds,
+  sequence,
+  when,
+} from '../src/engine/composition/index.ts'
 import { checkPlayerModules } from './player-modules.mjs'
 import { launch } from './launch.mjs'
 
@@ -10,6 +25,22 @@ const dir = process.env.OUT ?? 'artifacts/engine/hud'
 const source = parseWorld(await readFile('worlds/01-boreal.json', 'utf8'))
 const replay = JSON.parse(await readFile('works/sunbreak.replay.json', 'utf8'))
 const recorded = defineWorld({ ...source, simulation: { ...source.simulation, inputs: replay } })
+const interrupted = defineWorld({
+  ...source,
+  name: 'Harbor Forecast',
+  simulation: {
+    game: game(
+      entity(
+        'Harbor',
+        component('cover', 0),
+        when(event('storm'), atomic(sequence(increment('cover', 0.5), reject('pier.closed')))),
+        when(event('report'), increment('cover', 0.125)),
+      ),
+    ),
+    bindings: [bind('environment.clouds', ref('Harbor', 'cover'))],
+    inputs: [0, 1].flatMap((t) => [cue(seconds(t), 'storm'), cue(seconds(t), 'report')]),
+  },
+})
 const reports = []
 await mkdir(dir, { recursive: true })
 
@@ -42,8 +73,7 @@ async function probe(page, name, world, visit) {
     await page.locator('form').waitFor({ state: 'hidden' })
     await settle()
   }
-  async function read(t, index) {
-    const expected = evaluate(world, t).environment.clouds
+  async function read(t, index, expected = evaluate(world, t).environment.clouds) {
     const observed = await bar.evaluate((el) => {
       const surface = document.querySelector('canvas.game-ui')
       const bar = el.getBoundingClientRect()
@@ -114,6 +144,24 @@ async function probe(page, name, world, visit) {
     await page.waitForFunction(() => document.title.includes('Boreal'), undefined, { timeout: 90000 })
     assert.equal(await bar.count(), 0)
     assert.equal(await page.locator('canvas.game-ui').count(), 1)
+    if (name !== 'baseline') {
+      await page.locator('#open').setInputFiles({
+        name: 'harbor.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(interrupted)),
+      })
+      await page.waitForFunction(() => document.title.includes('Harbor Forecast'), undefined, {
+        timeout: 90000,
+      })
+      await settle()
+      await press()
+      // Compute expected cover directly, independently of the timeline.
+      for (const [i, time] of [0, 1, 0, 1].entries()) {
+        await seek(time)
+        await read(time, 'denied-' + i, source.environment.clouds + 0.125 * (time + 1))
+      }
+      assert.equal(await page.locator('#error').isVisible(), false)
+    }
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
     assert.equal(await button.count(), 0)
     assert.equal(await page.locator('canvas.game-ui').count(), 0)

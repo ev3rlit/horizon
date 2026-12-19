@@ -472,6 +472,38 @@ assert.equal(frames[15].state.values['Depot.stock'], 7)
 
 `shift.value.ir`은 [기록 스키마](recording.schema.json)를 따릅니다. 게임은 별도로 제공해야 합니다. `everlight-inspect --schema=recording`과 `everlight-engine/schemas/recording.json`에서 구조를 읽을 수 있습니다. `--replay`에는 기존처럼 [입력 배열](replay.schema.json)을 전달합니다. 준비 비용은 `npm run build:core` 후 `node tests/composition-recording-bench.mjs`로 대조할 수 있습니다.
 
+### 거부된 입력이 포함된 월드 재생
+
+`timeline`은 0초부터 입력을 순서대로 처리합니다. 이미 처리한 입력이나 타이머, 대기 후 이어진 작업이 거부되거나 실패하면 그 오류를 기록하고 다음 작업으로 진행합니다. 같은 시각의 명령도 원래 순서를 지킵니다. `tryPlayTo`는 요청한 시각까지 진행했는지 알려 줍니다. 특정 입력의 성공 여부는 `subscribeError`와 `inspect(t).diagnostics`에서 확인하세요.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, event, when, reject, increment, seconds, cue, ref, timeline,
+} from 'everlight-engine/composition'
+
+const harbor = game(entity('Dock', component('stock', 0),
+  when(event('closed'), reject('pier.closed')),
+  when(event('unload'), increment('stock', 1))))
+const inputs = [cue(seconds(1), 'closed'), cue(seconds(1), 'unload')]
+const player = timeline({ game: harbor, inputs, bindings: [] }, 7)
+const seen = []
+const stop = player.subscribeError((error, handling) => seen.push([error.code, handling]))
+assert.ok(player.tryPlayTo(1).ok)
+assert.equal(player.read(1, ref('Dock', 'stock')), 1)
+assert.deepEqual(seen, [['pier.closed', 'unhandled']])
+assert.equal(player.inspect(1).diagnostics.entries[0].tick, 1000000)
+assert.equal(player.inspect(0).diagnostics.total, 0)
+assert.equal(player.inspect(1).diagnostics.total, 1)
+assert.equal(seen.length, 1)
+stop()
+player.dispose()
+```
+
+각 진단에는 시각을 마이크로초로 적은 `tick`, 처리 여부 `handling`과 오류 데이터 `error`가 있습니다. 현재 재생 이력의 최근 200건이 `entries`에 남고 `total`과 `omitted`가 전체 수와 빠진 수를 표시합니다. 0초 초기화와 수동 탐색은 구독자에게 소리나 알림을 보내지 않습니다. 뒤로 이동하면 이력을 다시 계산합니다. 이후 앞으로 재생할 때는 재생한 구간의 출력을 다시 전달합니다.
+
+진행하지 못한 시계, 취소, 엔진 불변식 위반과 외부 전달 실패는 멈춘 위치에서 `tryPlayTo`가 실패를 반환합니다. 장치 전달이 실패했을 때는 `context.committed`와 `cause`를 확인하세요. 이미 소비한 명령을 다시 보내면 중복 적용될 수 있습니다.
+
 ### 구독과 복원
 
 `run.subscribe(ref, listener)`는 해제 함수를 돌려줍니다. 같은 슬롯에 같은 함수를 중복 등록하면 한 번만 호출합니다. 해제 함수를 여러 번 호출해도 이후에 새로 등록한 구독에는 영향이 없습니다. 구독을 해제하거나 슬롯을 제거하거나 실행기를 폐기하면 해제 함수를 보관해도 이전 리스너와 실행기를 붙잡지 않습니다.

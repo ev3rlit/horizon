@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 월드 재생 시 이미 소비한 거부와 실패 이후의 입력 보존
+
+- `1061b75` 이후 `src/engine/composition/{frame,playback,input,simulation,index}.ts`, `src/engine/{runtime,subscription}.ts`에서 0초 로드와 재생 중 소비한 입력·예약·이어진 작업의 실패 뒤로 진행한다. 진행 불가·불변식·장치 전달 실패·취소는 자동 반복하지 않는다. `timeline.tryPlayTo`, `subscribeError`, `Runtime.subscribeSimulationError`와 `inspectSimulation().diagnostics`에서 처리 여부와 현재 이력의 최근 200건을 읽는다. 과거 탐색은 조용히 다시 계산하고 앞으로 재생하면 실시간 기록의 출력도 전달한다. 시각과 수신기 재진입은 월드·입력·시계를 바꾸기 전에 검사한다. `runtime.ts`의 별도 해안선 변경은 분리했다.
+- `tests/composition-playback.test.ts`, `tests/{runtime.test.ts,subscription-lifetime.mjs,ui-player.mjs}`, `docs/{algebra,game-ui,domains}.ko.md` 갱신. `artifacts/engine/transport-{before,red,rewind-red,dispose-red}.log`로 문제를 재현했다. `transport-fuzz.mjs`의 1,200개 게임에서 재생과 헤드리스 15,145프레임·오류 3,181개·출력 4,027개가 일치했다. `transport-weak.mjs`로 해제 함수를 잡고 수거한 결과 프레임 수신기·런타임과 출력 수신기 각각 128/128 생존에서 모두 0/128로 바뀌었다. `transport-weak-{before,mid,after}.log` 참조.
+- `check`, `build:core`, `worlds:check`, `test:streaming` 14건과 수명 검사, `test:composition` 408건, `test:ui` 34건, `npm test` 816건, `test:consumer`, 커밋 대상 분리 검사 모두 통과. `test:composition:studio`, `test:frame-pipeline` WebGPU·WebGL, `package`와 `test:player` 11개 월드, Chrome과 Electron ASAR의 `test:ui:impact` 각각 12개 입력, `test:ui:player` 각각 19개와 11개 픽셀 비교 통과. 오류 뒤 정상 입력의 구름량은 되감아도 59.5%→72%였다. `transport-{final,isolated,studio,full,package,asar,consumer}.log`와 `transport-{ui,asar}/measurements.json` 참조.
+- 다음은 헌법 3.8과 14장에 맞게 신호의 단위·범위·시간 기준·좌표를 검사하는 교차 도메인 합성이다. 음악 진폭과 긴장도에 같은 변환을 적용해 물리 틱에 중력 가속도를 공급하고, 잘못 연결한 값은 위치와 원인을 갖는 데이터로 거부한다.
+
 ## 2026-12-20 KST · 게임 규칙과 재생 관측의 주기 맞추기
 
 - `7332141` 이후 `src/engine/composition/{schema,dsl,index,plan,frequency,schedule,recording}.ts`에서 `step: frequency(60)`과 구간당 횟수를 표현할 수 있다. 게임 타이머와 관측이 같은 정수 나머지 계산을 쓰고 `trials/dispatch.ts`는 독립 커서로 작업자 응답에서 필수 시각 누락을 확인한다. 숫자 간격의 119프레임은 기존대로, 같은 원점의 60Hz 빈도는 1초당 0초 포함 61프레임이다. `result.ts`는 스칼라와 레코드 중 레코드만 맞을 때 상세 경로를 돌려주고 여럿이 가능하면 부모 위치를 유지한다.

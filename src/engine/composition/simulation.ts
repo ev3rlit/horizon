@@ -8,6 +8,7 @@ import {
   type EngineIssue,
   type Result,
 } from '../result.js'
+import { releaseOnce } from '../subscription.js'
 import {
   changes,
   restructure,
@@ -45,6 +46,7 @@ import {
   busy,
   invalidSeed,
   prepareInputs,
+  requestedTick,
   unknownEvent,
   type TriggerSource,
   type ErrorHandling,
@@ -83,15 +85,6 @@ export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
 type Listener = (value: number, previous: number) => void
 type Subscriptions = Map<Listener, () => void>
 
-// An application may keep the returned function long after an entity leaves.
-// Sever its only reference to the listener and the simulation on either end.
-function releaseOnce(release: (() => void) | undefined) {
-  return () => {
-    const current = release
-    release = undefined
-    current?.()
-  }
-}
 type Action = Layout['timers'][number]['action']
 type Before = {
   slot: number
@@ -1428,24 +1421,7 @@ class Simulation {
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
   advanceTo(seconds: number) {
     this.checkIdle()
-    const target = ticks(seconds)
-    if (
-      !Number.isSafeInteger(target) ||
-      target < this.now ||
-      seconds < 0 ||
-      target > Number.MAX_SAFE_INTEGER - 86400e6
-    )
-      throw new EngineFault(
-        issue('runtime.time', {
-          kind: 'rejection',
-          message: '실행 시각은 현재 시각 이상의 유한한 초 값이어야 합니다.',
-          context: {
-            currentTick: this.now,
-            committed: false,
-            ...(Number.isFinite(seconds) && { requested: seconds }),
-          },
-        }),
-      )
+    const target = requestedTick(seconds, this.now)
     if (target === this.now && this.due > target) return
     this.active = true
     let source: TriggerSource = 'clock'

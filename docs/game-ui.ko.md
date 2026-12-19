@@ -44,6 +44,8 @@ npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunb
 
 `npm run test:ui:player`는 브라우저에서 입력·되감기·창 크기 변경·실패한 월드 교체와 실제 픽셀 비율을 검사합니다. `npm run package` 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:player`로 Electron 코드를 검사할 수 있습니다. 기본 Player에서는 `--ui` 옵션을 생략하면 커스텀 렌더러와 React를 불러오지 않습니다.
 
+날씨 검사는 0초와 1초마다 거부되는 원자적 변경 직후 정상 입력이 오는 월드도 엽니다. 기준 구름량 47%에서 매번 12.5%p만 증가합니다. 되감은 뒤에도 59.5%, 72% 순으로 변하는지 표시값과 실제 진행 막대의 픽셀 수를 비교합니다. 화면에서 오류 원인을 읽는 방법은 [월드 재생 진단](algebra.ko.md#거부된-입력이-포함된-월드-재생)에 있습니다.
+
 ## 피격을 화면과 소리로 확인하기
 
 ```sh

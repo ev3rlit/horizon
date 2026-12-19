@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { limits } from '../limits.js'
 import { captureValue, invalidValue } from './fields.js'
 import type { World } from '../world.js'
-import { attempt, EngineFault, issue } from '../result.js'
+import { attempt, EngineFault, issue, type EngineIssue } from '../result.js'
+import { receivers } from '../subscription.js'
+import { advancePlayback, playbackHistory } from './playback.js'
+import { requestedTick } from './input.js'
 import {
   gameSchema,
   referenceSchema,
@@ -13,7 +16,7 @@ import {
   type Ref,
 } from './schema.js'
 import { CompositionError, keyOf, ticks } from './plan.js'
-import { compileGame, type GamePlan, type Output } from './simulation.js'
+import { compileGame, type ErrorHandling, type GamePlan, type Output } from './simulation.js'
 
 // Only draw-time uniforms are writable here. Bindings are offsets to the
 // artist's current base, so Studio sliders and a score can coexist.
@@ -129,20 +132,11 @@ export function timeline(score: Score, seed: number) {
   const bound = plan.withInputs({ seed, inputs: score.inputs })
   if (!bound.ok) throw new EngineFault(bound.error)
   const authored = bound.value
-  const listeners = new Set<(output: Output) => void>()
+  const outputs = receivers<[output: Output]>()
+  const errors = receivers<[error: EngineIssue, handling: ErrorHandling]>()
   let active = false
   function emit(output: Output) {
-    if (!active || !listeners.size) return
-    let failure: unknown[] | undefined
-    for (const listener of [...listeners]) {
-      if (!listeners.has(listener)) continue
-      try {
-        listener(output)
-      } catch (error) {
-        ;(failure ??= []).push(error)
-      }
-    }
-    if (failure) throw failure[0]
+    if (active) outputs.deliver(output)
   }
   function deliver<T>(action: () => T) {
     active = true
@@ -153,59 +147,100 @@ export function timeline(score: Score, seed: number) {
     }
   }
   function start() {
-    const run = authored.create({ onEmit: emit })
-    const targets = score.bindings.map(({ channel, source }) => ({
-      channel,
-      source: keyOf(source),
-      read: run.reader(source),
-    }))
-    return { run, targets }
+    const history = playbackHistory()
+    const run = authored.prepare({
+      onEmit: emit,
+      onError(error, handling) {
+        history.record(ticks(run.time), error, handling)
+        if (active) errors.deliver(error, handling)
+      },
+    })
+    try {
+      advancePlayback(run, 0)
+      const targets = score.bindings.map(({ channel, source }) => ({
+        channel,
+        source: keyOf(source),
+        read: run.reader(source),
+      }))
+      return { run, targets, history }
+    } catch (error) {
+      run.dispose()
+      throw error
+    }
   }
   let state = start()
   let disposed = false
   const live: GameInput[] = []
   let cursor = 0
-  function reset() {
+  function idle() {
     if (disposed) throw new EngineFault(issue('timeline.disposed'))
+    if (active) throw new EngineFault(issue('timeline.reentrant', { kind: 'rejection' }))
+  }
+  function reset() {
+    idle()
     const before = state
     state = start()
     cursor = 0
     before.run.dispose()
   }
   function seek(t: number, play = false) {
-    if (disposed) throw new EngineFault(issue('timeline.disposed'))
-    if (ticks(t) < ticks(state.run.time)) {
+    idle()
+    const now = ticks(state.run.time)
+    const target = requestedTick(t, now, true)
+    if (target < now) {
       reset()
       play = false
     }
-    while (cursor < live.length && ticks(live[cursor].at) <= ticks(t)) {
+    if (play) deliver(() => advance(t, target))
+    else advance(t, target)
+  }
+  function advance(t: number, target: number) {
+    while (cursor < live.length && ticks(live[cursor].at) <= target) {
       const input = live[cursor]
-      state.run.advanceTo(input.at)
+      advancePlayback(state.run, input.at)
       cursor++
       const replayed = state.run.trySend(input.event, input.value, input.entity)
-      // Replaying a rejected input must not suspend the rest of the recording.
-      if (!replayed.ok && replayed.error.kind === 'invariant') throw new EngineFault(replayed.error)
+      if (
+        !replayed.ok &&
+        (replayed.error.phase !== 'runtime' ||
+          replayed.error.kind === 'invariant' ||
+          replayed.error.kind === 'cancelled')
+      )
+        throw new EngineFault(replayed.error)
     }
-    if (play) deliver(() => state.run.advanceTo(t))
-    else state.run.advanceTo(t)
+    advancePlayback(state.run, t)
   }
   return {
     score,
     seed,
+    // A host replacing several resources needs to check the timeline
+    // before it commits a new stage or releases the currently visible one.
+    assertIdle: idle,
     subscribeOutput(listener: (output: Output) => void) {
       if (disposed) throw new EngineFault(issue('timeline.disposed'))
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
+      return outputs.subscribe(listener)
+    },
+    subscribeError(listener: (error: EngineIssue, handling: ErrorHandling) => void) {
+      if (disposed) throw new EngineFault(issue('timeline.disposed'))
+      return errors.subscribe(listener)
     },
     playTo(t: number) {
-      if (listeners.size) seek(t, true)
+      seek(t, true)
+    },
+    tryPlayTo(t: number) {
+      return attempt(() => {
+        seek(t, true)
+        return state.run.time
+      })
     },
     dispose() {
-      listeners.clear()
+      if (disposed) return
+      idle()
+      outputs.clear()
+      errors.clear()
       disposed = true
       state.run.dispose()
+      state.history.clear()
       live.length = 0
     },
     restart() {
@@ -228,9 +263,9 @@ export function timeline(score: Score, seed: number) {
     },
     trySend(t: number, event: string, value: EventValue = 1, entity?: string) {
       return attempt(() => {
-        if (active) throw new EngineFault(issue('timeline.reentrant', { kind: 'rejection' }))
+        idle()
         const input = inputSchema.parse({
-          at: ticks(t) / 1e6,
+          at: requestedTick(t, ticks(state.run.time), true) / 1e6,
           event,
           value: captureValue(plan.fieldsFor(event), value, event, entity),
           ...(entity !== undefined && { entity }),
@@ -260,6 +295,7 @@ export function timeline(score: Score, seed: number) {
       return {
         graph: plan.graph,
         ...state.run.inspect(),
+        diagnostics: state.history.inspect(),
         bindings: state.targets.map(({ channel, source, read }) => ({
           channel,
           source,

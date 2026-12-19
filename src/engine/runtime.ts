@@ -1,6 +1,7 @@
-import type { Output } from './composition/simulation.js'
+import type { ErrorHandling, Output } from './composition/simulation.js'
 import type { Ref, EventValue } from './composition/schema.js'
 import { asIssue, issue, attempt, err, EngineFault, type EngineIssue } from './result.js'
+import { receivers } from './subscription.js'
 import { walkingSurface } from './walking.js'
 import { surfaceAt, terrainProbe } from './rocks.js'
 import { defineWorld, parseWorld, type World } from './world.js'
@@ -74,7 +75,7 @@ function resolveStart(world: World, view: StartView) {
 export type PresentedFrame = Readonly<{ frame: Frame; world: World; generation: number }>
 type FrameObserver = { notify: (frame: PresentedFrame) => void; fail?: (error: EngineIssue) => void }
 export class Runtime {
-  private observers = new Set<FrameObserver>()
+  private observers = receivers<[PresentedFrame]>()
   private presented?: PresentedFrame
   private generation = 0
   get displayed() {
@@ -85,11 +86,9 @@ export class Runtime {
   subscribeFrame(notify: FrameObserver['notify'], fail?: FrameObserver['fail']) {
     if (this.closed) throw new EngineFault(issue('runtime.disposed', { kind: 'cancelled' }))
     const observer = { notify, fail }
-    this.observers.add(observer)
+    const stop = this.observers.subscribe((frame) => this.deliver(observer, frame))
     if (this.presented) this.deliver(observer, this.presented)
-    return () => {
-      this.observers.delete(observer)
-    }
+    return stop
   }
   private deliver(observer: FrameObserver, frame: PresentedFrame) {
     try {
@@ -110,10 +109,7 @@ export class Runtime {
   }
   private present(frame: Frame) {
     this.presented = { frame, world: this.world!, generation: this.generation }
-    if (this.observers.size)
-      for (const observer of [...this.observers]) {
-        if (this.observers.has(observer)) this.deliver(observer, this.presented)
-      }
+    this.observers.deliver(this.presented)
   }
   private pending?: AbortController
   private stage?: Stage
@@ -135,6 +131,11 @@ export class Runtime {
     if (!this.playback || this.playback.score.enabled === false)
       throw new EngineFault(issue('runtime.unavailable', { kind: 'rejection' }))
     return this.playback.subscribeOutput(listener)
+  }
+  subscribeSimulationError(listener: (error: EngineIssue, handling: ErrorHandling) => void) {
+    if (!this.playback || this.playback.score.enabled === false)
+      throw new EngineFault(issue('runtime.unavailable', { kind: 'rejection' }))
+    return this.playback.subscribeError(listener)
   }
   recording() {
     return this.playback?.recording() ?? []
@@ -186,6 +187,7 @@ export class Runtime {
   }
   async load(source: string | World, mode: boolean | StartView = false) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
+    this.playback?.assertIdle()
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     let playback: Timeline | undefined
@@ -283,6 +285,7 @@ export class Runtime {
   // Coalesce interactive changes into the host's next animation frame.
   // Return false without mutating anything if this edit requires generation.
   update(source: string | World) {
+    this.playback?.assertIdle()
     const next = typeof source === 'string' ? parseWorld(source) : defineWorld(source)
     if (this.closed || !this.stage?.canReuse?.(next)) return false
     const playback = this.selectPlayback(next, true)
@@ -357,7 +360,8 @@ export class Runtime {
   }
   draw(frame?: Frame) {
     if (!this.world || !this.stage) return
-    if (!frame && this.clock.playing) this.playback?.playTo(this.clock.time)
+    if (!frame && this.clock.playing && this.playback?.score.enabled !== false)
+      this.playback?.playTo(this.clock.time)
     const current = frame ?? evaluate(this.world, this.clock.time, this.manual?.pose(), this.playback)
     this.stage.draw(current)
     this.present(current)
@@ -390,6 +394,7 @@ export class Runtime {
   }
   dispose() {
     if (this.closed) return this.closing ?? Promise.resolve()
+    this.playback?.assertIdle()
     this.closed = true
     this.pending?.abort()
     this.stage?.dispose()

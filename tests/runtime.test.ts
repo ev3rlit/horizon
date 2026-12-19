@@ -899,3 +899,83 @@ test('Hot material edits preserve the active cursor and receivers until simulati
   assert.equal(messages.length, 3)
   await engine.dispose()
 })
+
+test('Authored denials reach the frame, gameplay diagnostics and rendered exposure without cancelling a world load', async () => {
+  const { bind, entity, component, when, event, increment, game, reject, emit, ref, cue, seconds } =
+    await import('../src/engine/composition')
+  const { engine, frames } = setup()
+  const source = JSON.parse(a)
+  const lamp = ref('Lamp', 'light')
+  source.simulation = {
+    game: game(
+      entity(
+        'Lamp',
+        component('light', 0),
+        when(event('off'), reject('lamp.off')),
+        when(event('raise'), increment('light', 0.125), emit('lit')),
+      ),
+    ),
+    bindings: [bind('render.exposure', lamp)],
+    inputs: [
+      cue(seconds(0), 'off'),
+      cue(seconds(0), 'raise'),
+      cue(seconds(1), 'off'),
+      cue(seconds(1), 'raise'),
+    ],
+  }
+  await engine.load(source)
+  const initial = source.render.exposure
+  assert.equal(frames.at(-1)!.render.exposure, initial + 0.125)
+  assert.equal(engine.inspectSimulation()!.diagnostics.total, 1)
+  const seen: string[] = []
+  const stop = engine.subscribeSimulationError((e, handled) => seen.push(handled + '.' + e.code))
+  engine.subscribeOutput((o) => seen.push(o.name))
+  engine.clock.play()
+  engine.clock.advance(1)
+  engine.draw()
+  assert.deepEqual(seen, ['unhandled.lamp.off', 'lit'])
+  const report = engine.inspectSimulation()!.diagnostics
+  assert.equal(report.total, 2)
+  assert.equal(frames.at(-1)!.render.exposure, initial + 0.25)
+  assert.equal(engine.frameAt(0).render.exposure, initial + 0.125)
+  assert.deepEqual(engine.inspectSimulation()!.diagnostics, report)
+  assert.equal(engine.read(lamp), 0.25)
+  assert.equal(seen.length, 2)
+  await engine.load(source)
+  engine.clock.play()
+  engine.clock.advance(1)
+  engine.draw()
+  assert.equal(seen.length, 2)
+  stop()
+  stop()
+  await engine.dispose()
+  assert.throws(() => engine.subscribeSimulationError(() => {}))
+})
+
+test('Disposing or replacing a live world from a simulation receiver cannot tear down part of the running frame', async () => {
+  const { game, entity, when, event, emit, asIssue } = await import('../src/engine/composition')
+  const { engine, events } = setup()
+  const source = JSON.parse(a)
+  source.simulation = { game: game(entity('Radio', when(event('ping'), emit('ring')))), bindings: [] }
+  await engine.load(source)
+  const shown = engine.displayed!
+  const failures: string[] = []
+  const stop = engine.subscribeOutput(() => {
+    for (const task of [() => engine.dispose(), () => engine.update(source)]) {
+      try {
+        task()
+      } catch (e) {
+        failures.push(asIssue(e).code)
+      }
+    }
+  })
+  assert.ok(engine.trySend('ping').ok)
+  assert.deepEqual(failures, ['timeline.reentrant', 'timeline.reentrant'])
+  assert.equal(engine.displayed, shown)
+  assert.deepEqual(events, ['prepare Boreal Reach', 'draw Boreal Reach'])
+  stop()
+  assert.ok(engine.trySend('ping').ok)
+  engine.draw()
+  await engine.dispose()
+  assert.deepEqual(events.slice(-3), ['draw Boreal Reach', 'free Boreal Reach', 'closed'])
+})

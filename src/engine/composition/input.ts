@@ -2,9 +2,36 @@ import { walkData } from '../declarations.js'
 import { asIssue, schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { replaySchema, type GameInput } from './schema.js'
 import { checkValue, type EventRoutes } from './fields.js'
+import { ticks } from './plan.js'
 
 export type ErrorHandling = 'handled' | 'unhandled'
 export type TriggerSource = 'input' | 'timer' | 'continuation' | 'clock'
+
+/** Validate before replaying any intervening inputs or rewinding a world.
+ * Leave enough space for a full duration after the requested instant. */
+export function requestedTick(seconds: number, currentTick: number, rewind = false) {
+  const target = Number.isFinite(seconds) ? ticks(seconds) : NaN
+  if (
+    !Number.isSafeInteger(target) ||
+    seconds < 0 ||
+    (!rewind && target < currentTick) ||
+    target > Number.MAX_SAFE_INTEGER - 86400e6
+  )
+    throw new EngineFault(
+      issue('runtime.time', {
+        kind: 'rejection',
+        message: rewind
+          ? '재생 시각은 0 이상의 유한한 초 값이어야 합니다.'
+          : '실행 시각은 현재 시각 이상의 유한한 초 값이어야 합니다.',
+        context: {
+          currentTick,
+          committed: false,
+          ...(Number.isFinite(seconds) && { requested: seconds }),
+        },
+      }),
+    )
+  return target
+}
 
 export function unknownEvent(event: string, entity?: string, source?: SourcePath): never {
   // A replay binds the event and target together. Point at the entire
