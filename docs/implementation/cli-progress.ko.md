@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H3 · CLI 저장부터 Studio 화면 반영과 편집 충돌까지
+
+- `packages/cli/tests/studio-{host,parity,live}.mjs`, `package.json`. 선택형 `npm --prefix packages/cli run test:studio`에서 원래 Boreal의 GUI와 CLI 동쪽 510 m, 서쪽 470 m 저장본 7,950바이트가 같았다. `artifacts/cli/studio-IsPAD3/report.json`. 이 동등성 측정은 대상으로 정한 첨탑 높이 편집 한 종류 중 한 종류이며 전체 편집 기능에 대한 비율은 알 수 없다.
+- `npm --prefix packages/cli run test:studio-live`는 빌드한 CLI와 임시 소스 사본의 Vite·Chrome을 사용한다. 원본 월드를 그대로 두고 사본의 지형 셀 192, 해상도 0.5, 블룸 0, 고정 프레임 216과 소프트웨어 WebGL 2로 확인했다. Chrome 159.0.8154.108에서 CLI 호출부터 인스펙터 갱신과 캔버스 캡처가 끝날 때까지 510→470→510 m 각각 631.4, 617.7, 526.3 ms. 브라우저 자동화와 캡처가 포함된 관측 상한이다. 모니터 출력 지연이나 일반 GPU 성능 수치로 해석하지 않는다. 캔버스와 페이지가 유지됐고 기준 흔들림 0픽셀, 편집마다 602픽셀 변화, 같은 높이로 되돌리면 화면도 복원됐다.
+- 미저장 서쪽 490 m와 CLI의 동쪽 540 m가 병합됐다. 같은 속성의 충돌에서는 Studio가 경로를 알리고 동쪽 560 m를 유지했으며 디스크는 530 m였다. `artifacts/cli/live-OryvLV/{report.json,before.png,edit-1.png,merged.json,conflict.json}`. 두 검사와 포맷 검사 통과. 작업 공간 자체를 여는 공개 Studio 계약은 여전히 E4의 요청 사항이다.
+- 다음은 H4의 경로 탐색이다. 코어 `52b060a`의 선언과 길 찾기를 사용해 통로가 닫혔을 때 다른 길을 조회하고, 행동 선언으로 합성해 한 단계씩 이동한다. 조회는 세션을 바꾸지 않아야 한다.
+
 ## 2026-12-20 KST · H2 · 도메인 행동 선택과 부분 성공 처리
 
 - `packages/cli/src/{behavior,core,journal,sessions}.ts`, `build.mjs`, `tests/{behavior.test.ts,ui.test.ts,consumer.mjs}`, `examples/beacon.behavior.yaml`. 코어 `78a3e55`의 `everlight-engine/ai`에서 선택 규칙을 연결한다. `simulate behavior -f packages/cli/examples/beacon.behavior.yaml --domain packages/cli/examples/beacon.domain.yaml --at 500ms --trace`는 재생 뒤 한 번 판단한다. `run behavior -f driver.yaml --session summit --expected-revision <버전>`은 세션 시각에서 한 번 판단해 성공한 결과와 `behavior.selected`를 함께 게시한다.
