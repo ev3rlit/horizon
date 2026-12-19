@@ -13,3 +13,22 @@ test(
     ])
   },
 )
+
+for (const id of ['simulation.forest', 'simulation.missing']) {
+  test(
+    'LSP initializes from a pinned selection or returns the typed error for ' + id,
+    { timeout: 20000 },
+    async () => {
+      await exerciseLanguageServer(
+        process.execPath,
+        ['--import', 'tsx', 'scripts/language-server.ts', '--stdio'],
+        process.cwd(),
+        {
+          kind: 'plugins',
+          version: 1,
+          requires: [{ id, version: 1 }],
+        },
+      )
+    },
+  )
+}

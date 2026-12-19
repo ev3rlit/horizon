@@ -264,6 +264,10 @@
       "types": "./dist/core/persistence/indexeddb.d.ts",
       "import": "./dist/core/persistence/indexeddb.js"
     },
+    "./plugins": {
+      "types": "./dist/core/plugins/index.d.ts",
+      "import": "./dist/core/plugins/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

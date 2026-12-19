@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../docs/plugins.schema.json
+kind: plugins
+version: 1
+requires:
+  - { id: simulation.forest, version: 1 }

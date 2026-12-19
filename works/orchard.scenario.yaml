@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../docs/scenario.schema.json
+kind: scenario
+version: 1
+clock:
+  version: 1
+  origin: {at: '2026-12-19T08:00:00+09:00', steps: []}
+  rate: {game: 1h, elapsed: 1s}
+compose:
+  - use: grove
+    options: {id: Pear, trees: 2, capacity: 15}
+  - use: harvest
+    options: {}
+inputs:
+  - {at: 1500ms, event: pick, entity: Pear}
+  - {at: 2500ms, event: pick, entity: Pear}

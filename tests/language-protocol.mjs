@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createProtocolConnection } from 'vscode-languageserver/node'
 
-export async function exerciseLanguageServer(command, args, cwd = process.cwd()) {
+export async function exerciseLanguageServer(command, args, cwd = process.cwd(), plugins) {
   const server = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
   const closing = once(server, 'close')
   let stderr = ''
@@ -53,7 +53,8 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd())
     session.sendRequest('textDocument/completion', { textDocument: { uri }, position })
   const close = (uri) => next('textDocument/didClose', { textDocument: { uri } })
   try {
-    const initial = await session.sendRequest('initialize', {
+    const ready = session.sendRequest('initialize', {
+      ...(plugins && { initializationOptions: { plugins } }),
       processId: null,
       rootUri: null,
       capabilities: {
@@ -61,11 +62,57 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd())
         textDocument: { publishDiagnostics: { versionSupport: true, relatedInformation: true } },
       },
     })
+    if (plugins?.requires[0].id === 'simulation.missing') {
+      await assert.rejects(ready, (e) => {
+        assert.equal(e.code, -32602)
+        assert.equal(e.data.retry, false)
+        assert.equal(e.data.issue.code, 'plugin.missing')
+        assert.deepEqual(e.data.issue.path, ['requires', 0])
+        return true
+      })
+      return
+    }
+    const initial = await ready
     assert.equal(initial.capabilities.positionEncoding, 'utf-16')
     assert.equal(initial.capabilities.textDocumentSync.change, 2)
     assert.equal(initial.capabilities.textDocumentSync.openClose, true)
     assert.ok(initial.capabilities.completionProvider)
     await session.sendNotification('initialized', {})
+    if (plugins) {
+      const declaration = 'version: 1\ncompose:\n  - use: gr\n    options: {id: Pear, trees: 2}\n'
+      const diagnostic = await open(yaml, 'yaml', declaration)
+      assert.equal(diagnostic.diagnostics[0].code, 'schema.invalid')
+      const choices = await complete(yaml, row(2, 11))
+      assert.deepEqual(
+        choices.items.map((x) => x.label),
+        ['grove'],
+      )
+      const edit = choices.items[0].textEdit
+      assert.deepEqual(
+        (await change(yaml, 2, { range: edit.range, text: edit.newText })).diagnostics,
+        [],
+      )
+      const hidden = await change(yaml, 3, { text: declaration.replace('gr', 'harvest') })
+      assert.equal(hidden.diagnostics[0].code, 'schema.invalid')
+      assert.deepEqual((await complete(yaml, row(2, 11))).items, [])
+      const packages = JSON.stringify({
+        ...plugins,
+        requires: [{ id: 'simulation.broken', version: 1 }],
+      })
+      const absent = await open(uri, 'json', packages)
+      assert.equal(absent.diagnostics[0].code, 'plugin.missing')
+      const available = await complete(uri, column(packages.indexOf('simulation.') + 11))
+      assert.deepEqual(
+        available.items.map((x) => x.label),
+        ['simulation.forest'],
+      )
+      await session.sendRequest('shutdown')
+      await session.sendNotification('exit')
+      const [code] = await closing
+      assert.equal(code, 0, stderr)
+      assert.equal(stderr, '')
+      return { suggested: choices.items.map((x) => x.label) }
+    }
     const text = JSON.stringify({
       version: 1,
       compose: [{ use: 'traveller', options: { id: '빙하🧊', heat: 102, pace: 4 } }],

@@ -1,0 +1,4 @@
+version: 1
+compose:
+  - use: grove
+    options: { id: Pear, trees: 2, capacity: 15 }

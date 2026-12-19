@@ -16,6 +16,10 @@ try {
   const tree = JSON.parse(npm('ls', '--json', '--all'))
   const session=await exerciseLanguageServer(join(root, 'node_modules', '.bin', 'everlight-lsp'),['--stdio'],root)
   assert.deepEqual(session.suggested,['traveller','shelterSeconds'])
+  const chosen=await exerciseLanguageServer(join(root,'node_modules','.bin','everlight-lsp'),['--stdio'],root,{
+    kind:'plugins',version:1,requires:[{id:'simulation.forest',version:1}]
+  })
+  assert.deepEqual(chosen.suggested,['grove'])
   const notices=await readFile(join(root,'node_modules',name,'THIRD-PARTY-NOTICES.txt'),'utf8')
   for(const entry of ['vscode-jsonrpc','vscode-languageserver','vscode-languageserver-protocol','vscode-languageserver-types','vscode-languageserver-textdocument'])
     assert.ok(notices.includes(entry+' '),entry)
@@ -157,6 +161,7 @@ try {
     import {persistenceSchema,saveSchema} from 'everlight-engine/persistence'
     import {indexedDBStore} from 'everlight-engine/persistence/indexeddb'
     if(!globalThis.indexedDB)assert.equal((await indexedDBStore('browser')).error.code,'save.unavailable')
+    import {pluginSchema,pluginLockSchema} from 'everlight-engine/plugins'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -167,7 +172,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -258,6 +263,12 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
+  const pluginGuide = await readFile(join(root, 'node_modules', name, 'docs/plugins.ko.md'), 'utf8')
+  for (const [i, block] of pluginGuide.split('```js\n').slice(1).entries()) {
+    const script = 'plugins-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
@@ -304,6 +315,22 @@ try {
   assert.deepEqual(resumedSave.outputs.map(o=>o.name),['receipt'])
   assert.equal(inspect('--help').output, 'JSON')
   assert.ok(inspect('--operations').some((op) => op.id === 'math.magnitude' && op.pure))
+  const grove='--plugins='+join(project,'grove.plugins.yaml')
+  const orchard='--plugins='+join(project,'orchard.plugins.yaml')
+  const season=join(project,'orchard.scenario.yaml')
+  assert.deepEqual(inspect('--packages','--search=grove.empty').map(x=>x.id),['gameplay.harvest'])
+  assert.deepEqual(inspect(orchard,'--lock').packages.map(x=>x.id),['simulation.forest','gameplay.harvest','genre.orchard'])
+  assert.equal(inspect(grove,'--search=harvest').length,0)
+  assert.deepEqual(inspect(grove,'--search=grove').map(x=>x.use),['grove'])
+  assert.deepEqual(inspect(join(project,'grove.compose.yaml'),grove,'--at=3s').state.values,
+    {'Pear.trees':6,'Pear.seedlings':4,'Pear.fruit':8})
+  const picked=inspect(season,orchard,'--at=3s')
+  assert.equal(picked.state.values['Pear.fruit'],6)
+  assert.deepEqual(picked.outputs.map(x=>x.time),[1.5,2.5])
+  const detached=inspect(season,orchard,'--ir')
+  await writeFile(join(root,'fruit.json'),JSON.stringify(detached))
+  assert.deepEqual(inspect('fruit.json','--at=3s'),picked)
+  assert.equal(inspect('fruit.json','--verify','--at=3s').ok,true)
   const doc = join(project, 'expedition.compose.yaml')
   const clock = join(project, 'expedition.clock.yaml')
   const replay = join(project, 'expedition.replay.json')

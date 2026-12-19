@@ -17,6 +17,8 @@ import { scenarioSchema } from '../scenario.js'
 import { saveSchema, persistenceSchema } from '../persistence/schema.js'
 import { intentSchema, editSchema } from '../intent/schema.js'
 import { behaviorSchema } from '../ai/schema.js'
+import { pluginSchema, pluginLockSchema } from '../plugins/schema.js'
+import type { registry as createRegistry } from '../plugins/index.js'
 import { uiSchema } from '../ui/schema.js'
 import { clockSchema, compileClock } from '../chrono/composition.js'
 import { taskSchema } from '../tasks.js'
@@ -44,6 +46,8 @@ const tagged = new Map<string, z.ZodType>([
   ['scenario.edit', editSchema],
   ['behavior', behaviorSchema],
   ['persistence', persistenceSchema],
+  ['plugins', pluginSchema],
+  ['plugin.lock', pluginLockSchema],
   ['task', taskSchema],
 ])
 function schemaOf(doc: unknown, name: string) {
@@ -64,8 +68,12 @@ function schemaOf(doc: unknown, name: string) {
   return gameSchema
 }
 
-type Sources = { features?: GameLibrary & { catalog(): object }; data?: Catalogs }
-export function languageTools({ features, data }: Sources = {}) {
+type Sources = {
+  features?: GameLibrary & { catalog(): object }
+  data?: Catalogs
+  registry?: ReturnType<typeof createRegistry>
+}
+export function languageTools({ features, data, registry }: Sources = {}) {
   const tools = reviewer({ features, data })
   const definitions = new Map<z.ZodType, object>()
   let library: object | undefined
@@ -81,6 +89,7 @@ export function languageTools({ features, data }: Sources = {}) {
     try {
       checkTree(result.value)
       if (schema === clockSchema) compileClock(result.value)
+      else if (schema === pluginSchema && registry) registry.link(result.value)
       else if (schema === bundleSchema) openCatalogs(result.value)
       else schema.parse(result.value)
       return []
@@ -115,6 +124,25 @@ export function languageTools({ features, data }: Sources = {}) {
         )
       }
       const rule = schemaOf(point.root, doc.name)
+      if (
+        registry &&
+        rule === pluginSchema &&
+        !point.key &&
+        point.path[0] === 'requires' &&
+        point.path.length === 3
+      ) {
+        const field = point.path[2]
+        const selected = descend(point.root, [...point.path.slice(0, 2), 'id'])
+        const matches = registry.search()
+        const values =
+          field === 'id'
+            ? matches.map((x) => x.id)
+            : field === 'version'
+              ? matches.filter((x) => x.id === selected).map((x) => x.version)
+              : []
+        if (values.length)
+          return ok(suggest({ enum: values }, { ...point, path: [] }, doc.format === 'json'))
+      }
       let schema = definitions.get(rule)
       if (!schema) {
         schema = rule.toJSONSchema({ io: 'input' })

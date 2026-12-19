@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 플러그인 계약, 선택 파일과 버전 해석
+
+- `src/engine/plugins`에서 등록한 구현의 입력·출력, 읽기·쓰기, 출력 이벤트와 명시적 오류를 검사한다. `resolve`는 버전을 고정하고 누락·충돌·순환을 확장 전에 원본 요청 및 의존 경로로 보고한다. 빈 동적 시스템과 복구 분기에 숨긴 접근도 거부한다. `works/plugins.ts`의 성장과 수확을 엔진 바깥에서 조립했다. 신뢰한 호스트 함수를 등록하며 코드 격리와 온라인 설치·배포는 범위 밖이다. `docs/plugins.ko.md`에 계약과 설치본 사용법을 적었다.
+- `scripts/inspect-game.ts`, `language-server.ts`와 `src/engine/language`에서 선택한 기능 목록으로 실행하고 자동 완성한다. `npm run worlds:check`가 과수원의 기능을 찾지 못해 `scripts/compose-catalog.ts`의 발행 전 검사에 같은 이름의 선택 파일을 연결했다. `tests/game-data/authoring.test.ts`가 선택 파일 삭제·중복, 누락된 의존성, 잘못된 기능 사용 시 기존 카탈로그의 바이트 보존을 확인했다. 선택 없이 쓰는 월드는 기존대로 동작한다.
+- `tests/composition-plugins.test.ts`의 개체별 나이 모형과 성장만 있는 숲, 두 번 수확한 과수원, 등록 없이 재생한 IR을 48계절 대조했다. 3초에 성목 6, 묘목 4, 열매 8과 6을 각각 관측했다. `npm run schema`, `npm run check`, `npm run test:composition` 233건, `npm run test:language` 11건, `npm run worlds:check` 11개와 데이터 36행, `npm test` 636건, `npm run test:consumer`에서 설치한 검사기·언어 서버와 문서 예제 통과. `artifacts/engine/plugin-{contract-before,link-before,live,catalog,import,full,consumer}.log`, `orchard.json` 참조. 월드 스키마는 기존 파일과 일치했다. 스테이징한 25개 코드·예제·문서의 별도 사본에서도 타입 검사, 9개 월드와 24건, 패키지 생성 통과(`artifacts/engine/plugin-only.log`). 공유 명령과 두 월드의 개별 변경은 제외했다.
+- 다음은 같은 선택 선언을 Studio의 선언 검사에 적용하는 일이다. 두 문서 중 잘못된 원본을 선택해 원인까지 이동하고, 선택 해제 후 이전 기능이 남지 않는지 브라우저와 패키지에서 확인한다.
+
 ## 2026-12-20 KST · 언어 서버와 스키마 기반 자동 완성
 
 - `4fd3cbe`의 `reviewer`에 이어 `src/engine/language/{index,cursor,suggest}.ts`에서 `languageTools({features,data})`를 제공한다. 편집 중인 토큰을 임시로 표시해 스키마 경로를 찾고 등록된 옵션, 열거형, 중첩 효과를 제안한다. 실제 검사는 원문으로만 수행한다. `scripts/language-server.ts`는 표준 입출력, UTF-16 범위, 증분 편집, 문서 버전별 진단과 닫기를 지원한다. 파일 URI에서 코드를 가져오지 않는다. 배포본의 `everlight-lsp`는 동봉한 기능과 카탈로그를 사용한다. 별도 편집기 확장 설치와 원격 플러그인 검색은 포함하지 않는다.

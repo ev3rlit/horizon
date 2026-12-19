@@ -1,5 +1,7 @@
 import {
   createConnection,
+  ErrorCodes,
+  ResponseError,
   CompletionItemKind,
   DiagnosticSeverity,
   PositionEncodingKind,
@@ -11,6 +13,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument'
 import { languageTools } from '../src/engine/language'
 import { openCatalogs } from '../src/engine/game-data'
 import type { DeclarationText } from '../src/engine/review'
+import { gamePlugins } from '../works/plugins'
 import { gameFeatures } from '../works/library'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 
@@ -18,11 +21,22 @@ import catalog from '../works/data/catalog.json' with { type: 'json' }
 // request for filesystem or network access. Only the CLI's bundled catalog
 // and trusted feature registrations participate in compilation.
 const connection = createConnection(process.stdin, process.stdout)
-const tools = languageTools({ features: gameFeatures, data: openCatalogs(catalog, 1) })
+const sources = { registry: gamePlugins, data: openCatalogs(catalog, 1) }
+let tools = languageTools({ features: gameFeatures, ...sources })
 const documents = new Map<string, TextDocument>()
 const limit = 4 * 1024 * 1024
 let related = false
-connection.onInitialize(({ capabilities }) => {
+connection.onInitialize(({ capabilities, initializationOptions }) => {
+  const selection: unknown = initializationOptions?.plugins
+  if (selection !== undefined) {
+    const linked = gamePlugins.resolve(selection)
+    if (!linked.ok)
+      return new ResponseError(ErrorCodes.InvalidParams, linked.error.code, {
+        retry: false,
+        issue: linked.error,
+      })
+    tools = languageTools({ features: linked.value.features, ...sources })
+  }
   related = capabilities.textDocument?.publishDiagnostics?.relatedInformation === true
   return {
     capabilities: {

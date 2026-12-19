@@ -27,6 +27,8 @@ import { evaluate } from '../src/engine/time'
 import { geometryGraph, geometryOrder } from '../src/engine/compile'
 import { meridian } from '../src/meridian/composition'
 import { polarWalk } from '../src/level/composition'
+import { gamePlugins } from '../works/plugins'
+import { pluginSchema, pluginLockSchema } from '../src/engine/plugins'
 import { featuresFor, gameFeatures } from '../works/library'
 import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
@@ -112,6 +114,9 @@ async function inspect() {
       ir: { type: 'boolean' },
       trace: { type: 'boolean' },
       catalog: { type: 'boolean' },
+      plugins: { type: 'string' },
+      packages: { type: 'boolean' },
+      lock: { type: 'boolean' },
       search: { type: 'string' },
       solve: { type: 'boolean' },
       edit: { type: 'string' },
@@ -130,19 +135,40 @@ async function inspect() {
         'everlight-inspect <scenario> [--data=<bundle>] [--at=<seconds|duration|RFC3339>] [--trace] [--ir]',
         'everlight-inspect <game|scenario|world> [--replay=<file>] [--at=<seconds>] --verify',
         'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
-        'everlight-inspect --catalog',
+        'everlight-inspect --packages [--search=<terms>]',
+        'everlight-inspect --plugins=<selection> --lock',
+        'everlight-inspect <compose|scenario|intent> --plugins=<selection> [--at=<duration>] [--ir]',
+        'everlight-inspect --catalog [--plugins=<selection>]',
         'everlight-inspect --operations',
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|behavior|persistence|save|plugins|pluginLock|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
-  if (values.search !== undefined) return gameFeatures.search(values.search)
-  if (values.catalog) return gameFeatures.catalog()
+  if (values.packages) {
+    if (positionals.length || Object.keys(values).some((key) => !['packages', 'search'].includes(key)))
+      throw Error('--packages에는 --search만 함께 지정할 수 있습니다.')
+    return values.search === undefined ? gamePlugins.catalog() : gamePlugins.search(values.search)
+  }
+  if (
+    values.lock &&
+    (values.plugins === undefined ||
+      positionals.length ||
+      Object.keys(values).some((key) => !['plugins', 'lock'].includes(key)))
+  )
+    throw Error('--lock에는 --plugins로 선택 파일 하나를 지정하세요.')
+  if (values.plugins !== undefined && (values.operations || values.schema !== undefined))
+    throw Error('--plugins는 게임 조합, 시나리오, 의도와 선택한 기능의 조회에 사용합니다.')
+  const selected =
+    values.plugins !== undefined ? await read(values.plugins, gamePlugins.link) : undefined
+  if (values.lock) return selected!.lock
+  const features = selected?.features ?? gameFeatures
+  if (values.search !== undefined) return features.search(values.search)
+  if (values.catalog) return features.catalog()
   if (values.operations) return standardAlgebra.catalog()
   if (values.schema) {
     const schema = z
@@ -166,6 +192,8 @@ async function inspect() {
         'behavior',
         'persistence',
         'save',
+        'plugins',
+        'pluginLock',
         'ui',
       ])
       .parse(values.schema)
@@ -189,6 +217,8 @@ async function inspect() {
       behavior: behaviorSchema,
       persistence: persistenceSchema,
       save: saveSchema,
+      plugins: pluginSchema,
+      pluginLock: pluginLockSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -213,6 +243,8 @@ async function inspect() {
     document && typeof document === 'object' && 'kind' in document && document.kind === 'scenario'
   const isIntent =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'intent'
+  if (selected && !isIntent && !(document && typeof document === 'object' && 'compose' in document))
+    throw Error('--plugins로 선택한 기능에는 compose가 있는 선언이 필요합니다.')
   if (values.solve && !isIntent) throw Error('--solve에는 의도 선언이 필요합니다.')
   if (values.edit && !isScenario) throw Error('--edit에는 원본 시나리오가 필요합니다.')
   if (isIntent || values.edit) {
@@ -228,7 +260,7 @@ async function inspect() {
     )
       throw Error('시뮬레이션 조건은 원본 시나리오와 목표에 지정합니다.')
     const data = values.data ? await read(values.data, openCatalogs) : undefined
-    const env = { data, features: data ? featuresFor(data) : gameFeatures }
+    const env = { data, features: selected?.features ?? (data ? featuresFor(data) : gameFeatures) }
     if (values.edit) {
       const edited = await read(values.edit, (edit) => editScenario(document, edit))
       if (!edited.ok) {
@@ -269,7 +301,7 @@ async function inspect() {
   const data = values.data ? await read(values.data, openCatalogs) : undefined
   const scenario = isScenario
     ? compileScenario(document, {
-        features: data ? featuresFor(data) : gameFeatures,
+        features: selected?.features ?? (data ? featuresFor(data) : gameFeatures),
         data,
         traceSource: sources.main?.trace,
       })
@@ -433,7 +465,7 @@ async function inspect() {
     scenario?.plan ??
     compileGame(
       document && typeof document === 'object' && 'compose' in document
-        ? expandGame(gameFeatures, document, sources.main?.trace)
+        ? expandGame(features, document, sources.main?.trace)
         : document,
     )
   if (values.ir) return scenario?.ir ?? plan.ir

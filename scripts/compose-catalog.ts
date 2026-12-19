@@ -7,7 +7,8 @@ import { z } from 'zod'
 import { openCatalogs } from '../src/engine/game-data'
 import { front, cycle } from '../works/forecast'
 import { brushes, brushSchema, strokeSchema, strokes, contactLab } from '../works/contacts'
-import { compileGame } from '../src/engine/composition/simulation'
+import { compileGame, expandGame, EngineFault } from '../src/engine/composition'
+import { gamePlugins } from '../works/plugins'
 import { declarationReader } from '../src/engine/authoring'
 import { compileScenario } from '../src/engine/scenario'
 import { featuresFor } from '../works/features'
@@ -68,22 +69,40 @@ async function build() {
   }
   for (const brush of brushes) strokes(data, brush)
   compileGame(contactLab(data))
-  const features = featuresFor(data)
-  const scenarios = declarationReader((source) => compileScenario(source, { features, data }))
+  const defaults = featuresFor(data)
   const works = data.collection('works')
-  for (const file of await readdir('works')) {
-    if (/\.scenario\.(json|ya?ml)$/i.test(file)) {
-      const text = await readFile(join('works', file), 'utf8')
-      try {
-        if (/\.json$/i.test(file)) scenarios.json(text)
-        else scenarios.yaml(text)
-      } catch (error) {
-        throw new Error(
-          file +
-            ' · ' +
-            (error instanceof z.ZodError ? z.prettifyError(error) : (error as Error).message),
-        )
-      }
+  const files = (await readdir('works')).sort()
+  async function read<T>(file: string, interpret: (input: unknown) => T) {
+    const text = await readFile(join('works', file), 'utf8')
+    try {
+      return declarationReader(interpret)[/\.json$/i.test(file) ? 'json' : 'yaml'](text)
+    } catch (error) {
+      const message = error instanceof z.ZodError ? z.prettifyError(error) : (error as Error).message
+      const context = error instanceof EngineFault ? ' ' + JSON.stringify(error.data.context) : ''
+      throw new Error(file + ' · ' + message + context)
+    }
+  }
+  const selections = new Map<
+    string,
+    { file: string; features: ReturnType<typeof gamePlugins.link>['features'] }
+  >()
+  for (const file of files) {
+    const name = file.match(/^(.+)\.plugins\.(?:json|ya?ml)$/i)?.[1]
+    if (!name) continue
+    const previous = selections.get(name)
+    if (previous) throw new Error(previous.file + ' · ' + file + ' 두 파일에서 플러그인을 선택했습니다.')
+    const { features } = await read(file, gamePlugins.link)
+    selections.set(name, { file, features })
+  }
+  for (const file of files) {
+    const declaration = file.match(/^(.+)\.(scenario|compose)\.(?:json|ya?ml)$/i)
+    if (declaration) {
+      const features = selections.get(declaration[1])?.features ?? defaults
+      await read(file, (source) =>
+        declaration[2].toLowerCase() === 'scenario'
+          ? compileScenario(source, { features, data })
+          : compileGame(expandGame(features, source)),
+      )
     }
     if (!/^\d\d-[a-z0-9-]+\.ts$/.test(file)) continue
     const work = works.get(file.slice(0, -3))

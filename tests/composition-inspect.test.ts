@@ -112,3 +112,28 @@ test('A malformed or unbound replay has its own file and selection, never a span
     assert.deepEqual(selected, [expected])
   }
 })
+
+test('A missing plug-in is diagnosed in the selection before reading the game', () => {
+  const files = {
+    'unread.json': '{',
+    'modules.yaml':
+      'kind: plugins\nversion: 1\nrequires:\n  - {id: genre.orchard, version: 1}\n  - {id: simulation.drought, version: 4}\n',
+  }
+  const { locations, selected, report } = inspect(files, '--plugins=@modules.yaml')
+  assert.equal(report.error.code, 'plugin.missing')
+  assert.deepEqual(report.error.path, ['requires', 1])
+  assert.match(locations[0].file!, /modules\.yaml$/)
+  assert.deepEqual(selected, ['{id: simulation.drought, version: 4}'])
+})
+test('The selected library rejects calls outside the chosen packages at the original use', () => {
+  const { locations, report, selected } = inspect(
+    {
+      'grove.yaml': 'version: 1\ncompose:\n  - use: harvest\n    options: {}\n',
+      'modules.yaml': 'kind: plugins\nversion: 1\nrequires: [{id: simulation.forest, version: 1}]\n',
+    },
+    '--plugins=@modules.yaml',
+  )
+  assert.equal(report.error.code, 'schema.invalid')
+  assert.match(locations[0].file!, /grove\.yaml$/)
+  assert.deepEqual(selected, ['harvest'])
+})
