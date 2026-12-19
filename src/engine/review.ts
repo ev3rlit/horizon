@@ -1,0 +1,141 @@
+import { declarationSource, type Diagnostic } from './authoring.js'
+import { asIssue, issue, type EngineIssue } from './result.js'
+import {
+  compileGame,
+  expandGame,
+  restoreGame,
+  type GamePlan,
+  type GameInput,
+  type Simulation,
+} from './composition/index.js'
+import { readSave, type Save } from './persistence/index.js'
+import { compileScenario, type ScenarioSources } from './scenario.js'
+import { defineWorld } from './world.js'
+import { compileNetwork } from './network/index.js'
+import { compileDomain } from './domains/index.js'
+
+export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
+export type ReviewRequest = DeclarationText & { through?: number }
+export type ReviewFailure = { ok: false; error: EngineIssue; locations: readonly Diagnostic[] }
+type Linked = {
+  ok: true
+  kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network' | 'snapshot' | 'save'
+  entities: number
+  rules: number
+  save?: Pick<Save, 'slot' | 'id' | 'revision' | 'gameVersion'>
+}
+export type Validation = ReviewFailure | Linked
+export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
+type Sources = Pick<ScenarioSources, 'features' | 'data'>
+
+/** Preview and static inspection share parsing, registration, linking, and
+ * diagnostic origin tracking. Only preview dispatches scheduled game actions.
+ * Each call owns its observers and releases the run on every return path. */
+export function reviewer({ features, data }: Sources = {}) {
+  function check(request: DeclarationText, execute: false): Validation
+  function check(request: ReviewRequest, execute: true): Review
+  function check({ name, format, text, through }: ReviewRequest, execute: boolean): Validation | Review {
+    const source = declarationSource(text, format, name)
+    const failure = (error: EngineIssue): ReviewFailure => ({
+      ok: false,
+      error,
+      locations: source.diagnose(error),
+    })
+    const result = source.read()
+    if (!result.ok) return failure(result.error)
+    const doc = result.value
+    if (
+      execute &&
+      through !== undefined &&
+      (!Number.isFinite(through) || through < 0 || through > 86400)
+    )
+      return failure(
+        issue('review.time', {
+          phase: 'validation',
+          message: '검사 시각은 0초에서 86,400초 사이로 지정하세요.',
+        }),
+      )
+    let outputs = 0,
+      recovered = 0
+    const observers = { onEmit: () => outputs++, onError: () => recovered++ }
+    function inspect(
+      run: Simulation,
+      kind: Linked['kind'],
+      time: number,
+      save?: Save,
+    ): Validation | Review {
+      try {
+        const linked: Linked = {
+          ok: true,
+          kind,
+          entities: run.ir.entities.length,
+          rules: run.graph.rules.length,
+          ...(save && {
+            save: {
+              id: save.id,
+              slot: save.slot,
+              gameVersion: save.gameVersion,
+              revision: save.revision,
+            },
+          }),
+        }
+        if (!execute) return linked
+        const step = run.tryAdvanceTo(time)
+        if (!step.ok) return failure(step.error)
+        return { ...linked, time: run.time, outputs, recovered }
+      } finally {
+        run.dispose()
+      }
+    }
+    try {
+      const object = doc && typeof doc === 'object' ? doc : undefined
+      const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'everlight.save' || tag === 'everlight.snapshot') {
+        const saved = tag === 'everlight.save' ? readSave(doc) : undefined
+        const run = restoreGame(saved?.snapshot ?? doc, observers)
+        return inspect(run, saved ? 'save' : 'snapshot', through ?? run.time, saved)
+      }
+      let plan: GamePlan,
+        kind: Linked['kind'] = 'game',
+        seed = 0
+      let inputs: GameInput[] = []
+      if (tag === 'scenario') {
+        kind = 'scenario'
+        const compiled = compileScenario(doc, { features, data, traceSource: source.trace })
+        plan = compiled.plan
+        seed = compiled.ir.seed
+        inputs = compiled.ir.inputs
+      } else if (object && 'terrain' in object) {
+        kind = 'world'
+        const world = defineWorld(doc)
+        seed = world.seed
+        const score = world.simulation
+        if (!score || score.enabled === false) {
+          const idle: Linked = { ok: true, kind, entities: 0, rules: 0 }
+          return execute ? { ...idle, time: 0, outputs: 0, recovered: 0 } : idle
+        }
+        plan = compileGame(score.game)
+        inputs = score.inputs ?? []
+      } else if (tag === 'domain') {
+        kind = 'domain'
+        plan = compileDomain(doc).game
+      } else if (tag === 'network') {
+        kind = 'network'
+        plan = compileNetwork(doc).game
+      } else if (object && 'compose' in object) {
+        kind = 'features'
+        if (!features) return failure(issue('review.features', { phase: 'compile', path: ['compose'] }))
+        plan = compileGame(expandGame(features, doc, source.trace))
+      } else plan = compileGame(doc)
+      const time = through ?? inputs.at(-1)?.at ?? 0
+      if (execute) plan.checkDuration(time)
+      return inspect(plan.prepare({ inputs, seed, ...observers }), kind, time)
+    } catch (e) {
+      return failure(asIssue(e, 'compile', 'review.invalid'))
+    }
+  }
+  return Object.freeze({
+    validate: (request: DeclarationText) => check(request, false),
+    preview: (request: ReviewRequest) => check(request, true),
+  })
+}

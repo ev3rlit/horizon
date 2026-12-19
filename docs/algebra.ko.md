@@ -322,6 +322,25 @@ assert.equal(text.slice(diagnostic.start.offset, diagnostic.end.offset), '"?"')
 node --import tsx --test tests/composition-{locations,inspect,plugin}.test.ts
 ```
 
+## 편집 중 검사와 실행 미리보기
+
+`everlight-engine/review`의 `reviewer({features, data})`에 호스트의 기능 라이브러리와 카탈로그를 주입할 수 있습니다. 닫힌 게임 선언과 저장된 스냅샷은 `reviewer()`로 검사합니다. `validate`는 파싱, 참조 연결, 초기 수치 계산과 복원 일관성을 검사합니다. 입력과 타이머는 처리하지 않습니다. `preview`는 독립된 실행기를 지정한 시각까지 진행하고 출력과 복구 건수를 돌려줍니다. 두 경로 모두 실패하면 `error`와 원문 위치 `locations`를 함께 반환합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { reviewer } from 'everlight-engine/review'
+import { game, entity, at, when, seconds, fail } from 'everlight-engine/composition'
+
+const bridge = game(entity('Bridge', when(at(seconds(0)), fail('bridge.closed'))))
+const file = {name: 'bridge.json', format: 'json', text: JSON.stringify(bridge)}
+const tools = reviewer()
+assert.equal(tools.validate(file).ok, true)
+const result = tools.preview(file)
+assert.equal(result.error.code, 'bridge.closed')
+const {start, end} = result.locations[0]
+assert.equal(JSON.parse(file.text.slice(start.offset, end.offset)).code, 'bridge.closed')
+```
+
 ## Studio에서 같은 위치 확인하기
 
 상단의 파일 모양 **선언 검사**를 열면 현재 편집 중인 월드를 복사합니다. **파일 열기**로 JSON이나 YAML을 선택하거나 원문을 붙여넣고 형식을 고릅니다. 시각을 비우면 마지막 입력 시각까지 실행합니다. 입력이 없으면 0초까지만 실행합니다. 예를 들어 `works/expedition.scenario.yaml`을 열고 5.5초를 입력한 후 **검사 실행**을 누르면 엔티티 2개, 규칙 6개와 출력 1건이 표시됩니다.

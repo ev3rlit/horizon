@@ -216,6 +216,10 @@
       "types": "./dist/core/authoring.d.ts",
       "import": "./dist/core/authoring.js"
     },
+    "./review": {
+      "types": "./dist/core/review.d.ts",
+      "import": "./dist/core/review.js"
+    },
     "./composition": {
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"

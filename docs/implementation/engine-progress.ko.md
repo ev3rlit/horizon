@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 공통 문서 검사와 실행 미리보기 분리
+
+- `src/engine/review.ts`에서 `reviewer({features,data})`를 공개한다. `validate`는 초기 상태와 참조까지 확인하되 시각 0에 예약한 행동도 진행하지 않는다. `preview`만 지정한 시각까지 실행한다. Studio는 같은 엔진 API에 동봉한 라이브러리와 데이터만 주입한다. `docs/algebra.ko.md`에 설치 예제가 있다.
+- `tests/composition-review.test.ts`의 0초 규칙은 검사 시 정상이고 실행 시 `lift.stopped`가 된다. 호스트가 등록한 플러그인이 거부한 값 -9의 원문 선택과 원인을 확인했다. `npm run build:core`, `npm run check`, `npm run test:composition` 217건, `npm run worlds:check` 11개, `npm run test:consumer`, `npm run test:studio:source` 통과. `artifacts/engine/review-api-screen/result.json`이 `review-save-screen/result.json`과 동일하다. `review-api-{test,all,screen,consumer}.log` 참조.
+- 다음은 이 검사기를 사용하는 stdio 언어 서버다. 개발 의존성 `vscode-languageserver`와 `vscode-languageserver-textdocument`를 추가했으며 잠금 파일은 임시 폴더에서 생성한 예상치와 일치한다. 해당 변경은 언어 서버와 함께 별도로 커밋한다.
+
 ## 2026-12-20 KST · Studio에서 저장 지점과 원본 오류 확인
 
 - `886fc38` 이후 `src/studio/{source-review.ts,SourceInspector.tsx,source-inspector.css}`가 원시 스냅샷과 저장 파일을 구분하고 게임 ID, 버전, 슬롯과 저장 번호를 표시한다. 검사 시각이 비어 있으면 저장된 시각을 사용한다. `src/engine/diagnostics.ts`가 내부 오류를 원문에 연결하고 `composition/simulation.ts`는 잘못된 시각을 `runtime.time`과 `context.currentTick`으로 반환한다. 기존 예외 방식의 `advanceTo`도 이 경우 `EngineFault`를 던진다. `docs/{algebra,persistence}.ko.md` 참조.
