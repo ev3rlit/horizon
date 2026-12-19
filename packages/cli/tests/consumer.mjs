@@ -34,6 +34,45 @@ try {
     engine,
     join(output, tarball),
   ])
+  const guide = JSON.parse(
+    execFileSync('bash', ['node_modules/@everlight/cli/examples/walkthrough.sh'], {
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: 90000,
+      env: { ...process.env, TMPDIR: dir },
+    }),
+  )
+  assert.deepEqual([guide.speed, guide.east, guide.west, guide.event], [3.2, 510, 470, 'output.cold'])
+  const sdkDemo = JSON.parse(
+    execute(process.execPath, ['node_modules/@everlight/cli/examples/sdk.mjs', guide.directory]),
+  )
+  assert.deepEqual(sdkDemo, {
+    requestId: 'inspect-scout',
+    speed: 3.2,
+    stations: [{ id: 'summit', label: 'Summit Camp' }],
+  })
+  // Execute the checked-in examples in order. The docs rely on files and
+  // revisions produced by earlier snippets, and only use disposable copies.
+  async function snippets(file, language) {
+    const source = await readFile(join(root, 'packages/cli/guides', file), 'utf8')
+    assert.equal(await readFile(join(dir, 'node_modules/@everlight/cli/guides', file), 'utf8'), source)
+    return [...source.matchAll(/^```(\w+)\n([\s\S]*?)^```$/gm)]
+      .filter(([, lang]) => lang === language)
+      .map(([, , body]) => body)
+  }
+  const commands = await snippets('commands.ko.md', 'sh')
+  assert.ok(commands.length > 0)
+  await writeFile(join(dir, 'guide.sh'), commands.join('\n'))
+  execFileSync('bash', ['-euo', 'pipefail', 'guide.sh'], {
+    cwd: dir,
+    env: { ...process.env, TMPDIR: dir },
+    timeout: 90000,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  })
+  const sessionCode = await snippets('sdk.ko.md', 'js')
+  assert.equal(sessionCode.length, 1)
+  await writeFile(join(dir, 'read-session.mjs'), sessionCode[0])
+  assert.match(execute(process.execPath, ['read-session.mjs', guide.directory]), /speed: 3\.2\b/)
   const tree = JSON.parse(execute('npm', ['ls', '--all', '--json']))
   assert.deepEqual(Object.keys(tree.dependencies).sort(), [manifest.name, 'everlight-engine'])
   const packages = new Set()
@@ -404,6 +443,8 @@ try {
     uiCommands: screen.commands,
     behavior: [one.decision.receipt.command, two.decision.receipt.command],
     route: route.waypoints,
+    guide: guide.event,
+    guideSnippets: commands.length + sessionCode.length,
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,

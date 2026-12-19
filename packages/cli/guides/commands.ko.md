@@ -1,0 +1,179 @@
+# 사본에서 실행하는 명령 예제
+
+[설치 안내](../README.md)대로 두 패키지를 설치한 프로젝트 루트에서 Bash로 실행한다. 아래 준비 단계는 `everlight`가 들어 있는 디렉터리를 PATH에 추가하고 새 폴더로 이동한다. 이후 예제는 그 안의 사본만 사용한다. 모든 파일 경로는 선택한 프로젝트 기준이다. 현재 디렉터리를 유지하고 싶으면 [자동 예제](../examples/walkthrough.sh)를 사용한다.
+
+```sh
+set -o pipefail
+export PATH="$PWD/node_modules/.bin:$PATH"
+demo=$(mktemp -d)
+cp -R node_modules/everlight-engine/works "$demo/works"
+cp -R node_modules/@everlight/cli/examples "$demo/examples"
+mkdir "$demo/worlds"
+cp node_modules/everlight-engine/worlds/01-boreal.json "$demo/worlds/"
+cd "$demo"
+pwd
+```
+
+## 먼저 실행할 수 있는 기능 찾기
+
+```sh
+everlight get contexts --json
+everlight get resources --json
+everlight get verbs --resource entity --json
+everlight describe resource entity --json
+everlight describe verb query --json
+everlight find capabilities --query 'heat pace'
+everlight describe capability traveller --json
+everlight get operations --json
+everlight get schemas --json
+everlight get schema entity-query --json
+everlight help set feature
+```
+
+리소스는 명령의 대상이다. `ent`·`entities`는 정규 이름 `entity`로 해석된다. `capability`는 게임 조각을 만드는 등록 기능이고 `operation`은 수식에서 사용할 수 있는 수치 연산이다. `get contexts`는 선택한 프로젝트와 호스트 권한을 표시한다.
+
+## 게임 검증부터 재생까지
+
+```sh
+game=works/expedition.compose.yaml
+inputs=works/expedition.replay.json
+everlight validate game -f "$game" --json
+everlight validate game -f "$game" --pass-through |
+  everlight compile game --stdin --pass-through |
+  everlight replay game --stdin --replay "$inputs" --at 5.5s --trace --json
+everlight verify replay -f "$game" --against works/expedition.yaml --replay "$inputs" --at 5.5s --json
+everlight explain component Scout.speed -f "$game"
+everlight explain system Crosswind -f "$game"
+everlight simulate game -f "$game" --replay "$inputs" --at 5s --json
+```
+
+`validate`는 입력 구조와 연결을 검사한다. `--pass-through`는 검증된 입력을 다음 단계로 보낸다. `compile`은 다시 실행할 수 있는 중간 표현(IR)을 만든다. `verify replay`는 두 게임을 같은 입력으로 대조한다. 시나리오는 자체 시계·시드·입력을 포함한다. 외부 카탈로그를 쓰면 `--data works/data/catalog.json`을 지정한다.
+
+```sh
+everlight query catalog --data works/data/catalog.json -f works/data/romsdalen.query.yaml
+everlight replay scenario -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
+```
+
+## 엔티티 질의와 관찰식
+
+```sh
+everlight get entities -f "$game" --replay "$inputs" --at 5.5s \
+  --with component:heat --where 'speed < 4' --select speed,warmth --sort speed:asc --limit 10
+everlight get entities -f "$game" --replay "$inputs" --at 5.5s --query examples/cold-party.query.yaml
+everlight get entities -f "$game" --replay "$inputs" --at 5.5s --predicate examples/cold.predicate.yaml
+everlight explain formula Scout -f "$game" --expression examples/scout.formula.yaml
+everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expression examples/scout.formula.yaml
+```
+
+`--where`는 컴포넌트와 숫자의 단일 비교다. 지원 기호는 `<`, `<=`, `==`, `!=`, `>=`, `>`다. 복합 조건은 `--predicate` 또는 질의 파일의 `predicate`에 엔진 조건식을 넣는다. `--query`와 개별 질의 옵션은 동시에 지정하지 않는다. `matched`는 개수 제한 전 결과다. 관계를 따라가려면 `--related-to entity/Scout --relation follows`처럼 출발점과 관계를 함께 지정한다. 수식과 조건식은 명시적인 참조와 등록 연산으로 작성한다. `query formula`의 예제 결과는 `warmth / speed`의 값 12.5다.
+
+## 명령 파일과 오류
+
+```sh
+everlight inspect ent Scout -f "$game" --replay "$inputs" --at 5.5s \
+  --request-id scout-01 --emit-command > scout.command.json
+everlight validate command -f scout.command.json --json
+everlight --request scout.command.json --read-only --json
+everlight validate command -f scout.command.json --format yaml --pass-through |
+  everlight --request - --input-format yaml --read-only --json
+```
+
+명령 자체를 검증하면 예상 효과와 권한을 알 수 있다. 대상 데이터와 버전은 실행하거나 미리 볼 때 확인한다. `--request`는 저장된 요청 ID를 보존한다. 프로젝트 문자열도 호스트의 명시적 선택과 일치해야 한다. 명령을 파일에서 읽으면 실제 입력을 표준 입력으로 전달할 수 있다. 명령을 표준 입력에서 읽은 경우 같은 스트림을 다시 사용하지 않는다.
+
+아래 첫 명령은 일부러 없는 엔티티를 조회한다. 실패 응답에서 `error.code`, `phase`, `path`, `context`, 선택적인 `cause`를 검사한다. `explain error`는 원인과 병렬 분기 오류를 별도로 보여 준다.
+
+```sh
+if ! everlight inspect entity Missing -f "$game" --json > failure.json
+then
+  everlight explain error -f failure.json
+fi
+```
+
+## Boreal 변경안 확정하기
+
+```sh
+cp worlds/01-boreal.json boreal.json
+everlight diff feature east-guard height 510m -f boreal.json
+everlight plan -f examples/boreal.edit.yaml --pass-through > spire.plan.json
+everlight apply -f spire.plan.json --dry-run --read-only --json
+everlight apply -f spire.plan.json --json
+everlight inspect feature east-guard -f boreal.json --json
+everlight inspect feature west-guard -f boreal.json --json
+```
+
+동쪽은 510 m, 서쪽은 470 m다. `apply`를 같은 변경안으로 반복하면 `revision.conflict`다. 새 계획을 받아 바뀐 부분을 다시 검토한다. `--world 01-boreal`은 `worlds/01-boreal.json`을 가리킨다. `-f boreal.json`과는 다른 파일이다. `set feature`로 바로 수정할 때도 `--expected-revision`이 필요하다. 길이는 `m`, 각도는 `deg`, 구획·구간 수는 단위 없는 정수를 사용한다.
+
+## 세션과 이벤트
+
+세션은 명시적으로 요청한 시점까지만 진행한다. 새 세션의 기본 시각은 0초다. `step`의 시각은 누적된 절대 시각이다. 결과의 `revision`을 다음 변경의 기준으로 쓴다.
+
+```sh
+everlight create session summit -f "$game" --replay "$inputs" --at 5s --json > first.json
+everlight get sessions
+everlight export snapshot --session summit --pass-through > five.json
+revision=$(node -p "require('./first.json').value.revision")
+everlight step session summit --at 5.5s --expected-revision "$revision" --json > second.json
+everlight inspect entity Scout --session summit --trace
+everlight watch events --session summit --filter 'output.*' --format ndjson
+everlight validate snapshot -f five.json --pass-through | everlight import session rescue --stdin
+everlight plan changes --session summit -f examples/party.changes.yaml
+revision=$(node -p "require('./second.json').value.revision")
+everlight rollback session summit -f five.json --expected-revision "$revision"
+```
+
+- `send event shelter --entity Scout --session summit`과 `apply changes --session summit -f examples/party.changes.yaml`도 현재 버전이 필요하다. `--dry-run`은 게시하지 않는다.
+- `.everlight.session.summit.json`은 체크포인트와 세대, 최근 512건의 이벤트를 함께 보관한다. `import session`은 게임 스냅샷을 새 이름으로 복원한다. 원래 세션의 달력, 도메인 부가 선언과 이력은 옮기지 않는다.
+- `watch events --json`에서 받은 `value.cursor`를 다음 `--after`에 넣는다. NDJSON은 마지막으로 처리한 행의 `sequence`를 쓴다. 순번은 게임 시간을 되돌려도 증가한다. `cursor.expired`가 나오면 현재 상태를 다시 읽고 보존된 범위에서 시작한다.
+- `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
+- 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
+
+## 합성, 빌드와 목표 검사
+
+```sh
+printf '%s\n' '{"heat":75,"pace":6}' |
+  everlight create entity Guide --with traveller --stdin --pass-through |
+  everlight compose game -f "$game" --with - --pass-through > party.json
+everlight get entities -f party.json --select heat,pace
+everlight create project trip --with "$game" --replay "$inputs"
+everlight inspect project -f trip.project.json
+everlight build -f trip.project.json --output peak.json
+everlight run world -f peak.json --at 5.5s --json
+everlight test world -f peak.json --json
+everlight solve intent -f works/scout.intent.yaml --pass-through |
+  everlight replay scenario --stdin --at 8s
+```
+
+`create project`는 월드 기초 선언과 순서가 있는 조각을 CLI 전용 파일에 넣는다. 기본 월드는 [starter.world.json](../examples/starter.world.json)이다. `compose project --with`로 추가할 때는 프로젝트의 현재 버전이 필요하다. `build`로 만든 파일은 엔진 월드다. 기존 출력 파일을 갱신할 때는 **출력 월드**의 버전을 지정한다. 외부 표고 데이터는 `--relief`로 디렉터리를 지정하고 배포 시 별도로 제공한다. `run`은 렌더링 장치 없이 프레임과 지형 통계를 계산한다.
+
+`test world`는 독립 재생의 일치 여부와 오류를 검사한다. `--against`를 지정하면 목표를 통과한 intent의 재생과 비교한다. `test intent -f works/scout.intent.yaml`은 원본의 3초 열 71이 목표 65와 달라 실패한다. `solve intent`는 선언된 후보에서 해를 찾아 검증한다. `--emit change --pass-through`로 받은 변경을 `plan scenario -f <시나리오> --change <변경>`으로 확인한다. `apply scenario`도 기존 시나리오의 기준 버전이 필요하다.
+
+## 도메인, 경로, 입력과 네트워크
+
+```sh
+everlight get entities -f examples/beacon.domain.yaml --within sphere:0,0,0,5m --layer default
+everlight replay domain -f examples/beacon.domain.yaml --actions examples/beacon.actions.yaml
+everlight simulate behavior -f examples/beacon.behavior.yaml --domain examples/beacon.domain.yaml --at 500ms
+everlight query route Drone -f examples/depot.domain.yaml --navigation examples/home.navigate.yaml
+everlight compose behavior Drone -f examples/home.navigate.yaml --domain examples/depot.domain.yaml \
+  --otherwise land --pass-through |
+  everlight simulate behavior --stdin --domain examples/depot.domain.yaml
+everlight simulate ui -f examples/summit.ui.yaml --world peak.json --at 5.5s --actions examples/summit.ui-actions.yaml
+everlight replay network -f examples/lift.network.yaml --peer Ada \
+  --replay examples/lift.replay.json --actions examples/lift.peer.yaml
+```
+
+공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
+
+## 작업 공간을 별도로 편집하기
+
+```sh
+everlight create workspace -f examples/boreal.workspace.json --workspace --output comparison.json --json > layout.json
+everlight inspect workspace -f comparison.json --workspace --selection scene=west-guard
+everlight plan workspace --workspace -f examples/boreal.workspace-edit.yaml
+base=$(node -p "require('./layout.json').value.nextRevision")
+everlight apply workspace --workspace -f examples/boreal.workspace-edit.yaml --expected-revision "$base"
+```
+
+템플릿 없이 시작하려면 `create workspace summit --world 01-boreal --workspace --output summit.yaml`을 사용한다. `create inspector`에 `--target feature/east-guard` 또는 `--target selection/scene`과 캔버스의 `--x`, `--y` 좌표를 지정한다. `dock inspector`, `float viewport`, `activate inspector` 등은 작업 공간 파일과 기준 버전이 필요하다. `value.undo`는 현재 저장본을 되돌릴 수 있는 변경안이다. 월드 파일은 수정하지 않는다.
+
+CLI는 작업 공간을 파일로 검사하고 다시 연다. 실행 중인 Studio에 도구 배치를 직접 복원하는 호스트 연결은 아직 제공되지 않는다. Studio에서 파일이 갱신되는 검사는 월드 선언에 한정된다.

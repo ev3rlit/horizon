@@ -1,28 +1,102 @@
-# Everlight Verb-First CLI
+# @everlight/cli
 
-Node.js 24에서 Studio와 데몬 없이 게임 선언을 검사하고 재생한다. 저장소 루트의 개발 진입점은 `node --import tsx packages/cli/src/main.ts`다. 배포 패키지의 실행 파일 이름은 `everlight`다.
+Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
+
+- [명령 예제와 입력 형식](guides/commands.ko.md)
+- [SDK 사용과 리소스 등록](guides/sdk.ko.md)
+- [사본에서 실행하는 전체 예제](examples/walkthrough.sh)
+
+## 첫 조회
+
+저장소 루트에서 설치된 Node.js 24와 개발 의존성을 사용한다.
 
 ```sh
-node --import tsx packages/cli/src/main.ts get resources --json
-node --import tsx packages/cli/src/main.ts get verbs --resource entity --json
-node --import tsx packages/cli/src/main.ts describe resource entity --json
 node --import tsx packages/cli/src/main.ts inspect entity Scout --file works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --json
 ```
 
-`value.status.values.speed`는 3.2이고 `value.outputs`에 cold 한 건이 있다. `value.spec`은 선언, `value.status`는 실행 결과다. `explain component Scout.speed -f works/expedition.compose.yaml`로 의존하는 값과 쓰기 규칙을 확인한다.
+`value.spec`은 엔티티 선언이다. `value.status`에는 관측 시각·값·원인·지속 효과가 들어간다. `value.outputs`는 해당 엔티티가 내보낸 출력이다. 같은 명령의 `--at`을 바꿔 보거나 `works/expedition.yaml`을 입력해 비교할 수 있다.
 
-## 명령 형식
+| 시각 | heat | insulation | warmth | speed | cold |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 5s | 40 | 20 | 60 | 4 | 없음 |
+| 5.5s | 40 | 0 | 40 | 3.2 | 값 3.2 한 번 |
 
-`everlight <verb> <resource> [id] [arguments] [options]`로 호출한다. `--help`, `inspect --help`, `inspect entity --help`에서 실제 등록된 명령을 확인할 수 있다. JSON 단일 응답은 `protocolVersion`, `requestId`, `ok`와 `value` 또는 `error`를 포함한다. 실패 종료 코드는 1이다. 기본 텍스트 출력에서 오류는 stderr에 기록한다.
+2.5초의 대피로 얻은 보온 효과가 3초 뒤 만료된다. `explain component Scout.speed -f works/expedition.compose.yaml`은 값에 영향을 주는 규칙과 의존성을 보여 준다. `inspect entity`에 `--trace`를 더하면 변화 과정도 볼 수 있다.
 
-## 빌드와 소비
+## 사본으로 전체 흐름 실행하기
 
 ```sh
-npm --prefix packages/cli run check
-npm --prefix packages/cli test
-npm --prefix packages/cli run build
-node artifacts/cli/dist/everlight.mjs get resources --json
-node packages/cli/tests/consumer.mjs
+DEMO=$(bash packages/cli/examples/walkthrough.sh |
+  node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).directory")
+printf '%s\n' "$DEMO"
 ```
 
-빌드는 `artifacts/cli/`에만 출력한다. 저장소 안에서 빌드된 실행 파일은 기존 `dist/core`의 공개 export를 사용한다. 독립 검사는 로컬 엔진과 CLI tarball을 빈 임시 디렉터리에 오프라인 설치한다. 코어 소스, CLI 소스, tsx, React와 렌더러가 소비자 프로젝트에 필요하지 않다.
+Bash 예제는 새 임시 폴더에만 쓴다. 끝에 출력하는 JSON의 `directory`에 명령 파일, 검증·재생 결과, 수정한 Boreal, 세션, 이벤트, 합성 프로젝트와 빌드한 월드가 남는다. 정상 결과는 `speed=3.2`, `east=510`, `west=470`, `event=output.cold`다. 같은 폴더에서 이어가려면 `--project`에 출력된 절대 경로를 그대로 지정한다.
+
+```sh
+node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit --project "$DEMO" --json
+```
+
+위 명령의 `DEMO`는 예제 결과의 `directory`다. 아래처럼 별도 소비 프로젝트에서 설치했다면 예제 경로는 `node_modules/@everlight/cli/examples/walkthrough.sh`다.
+
+## 실행 파일과 독립 설치
+
+개발 진입점은 저장소 코어 소스를 사용한다. 전용 빌드는 기존 엔진의 공개 export를 사용하며 CLI 산출물을 `artifacts/cli/`에 둔다. 코어 패키지를 빌드하거나 저장소 루트 설정을 변경하지 않는다.
+
+```sh
+npm --prefix packages/cli run build
+node artifacts/cli/dist/everlight.mjs get resources --json
+npm --prefix packages/cli run test:consumer
+```
+
+`test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI와 SDK, TypeScript 공개 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. 이 검사는 현행 코어 tarball, Node.js 24, 전이 의존성이 들어 있는 로컬 npm 캐시, Bash가 필요하다. 현재 개발 패키지 두 개는 함께 갱신해야 한다. 같은 0.2.0 버전이라도 `everlight-engine/ai`의 `compileNavigation` 등이 없는 오래된 개발본은 지원하지 않는다.
+
+직접 설치하려면 두 tarball을 **별도 소비 프로젝트**에 복사하고 그 디렉터리에서 실행한다. 레지스트리에 배포한 패키지를 전제하지 않는다.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./everlight-engine-0.2.0.tgz ./everlight-cli-0.1.0.tgz
+export PATH="$PWD/node_modules/.bin:$PATH"
+everlight version
+everlight get verbs --resource entity --json
+everlight help inspect entity
+bash node_modules/@everlight/cli/examples/walkthrough.sh
+```
+
+Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를 사용한다. Zsh에서는 `compinit` 실행 후 `source node_modules/@everlight/cli/completions/everlight.zsh`를 사용한다. 셸 설정은 자동 변경하지 않는다.
+
+## 실행 규약
+
+`everlight <verb> <resource> [id] [options]`가 기본 문법이다. `help`, `get resources`, `describe resource entity`와 `get schema command`로 현재 등록된 기능을 확인한다. `--workspace`를 지정하면 작업 공간 스키마와 명령이 추가된다.
+
+| 선택 | 출력과 실패 처리 |
+| --- | --- |
+| 기본 텍스트 | 성공 결과는 stdout, 오류는 stderr에 쓴다. 성공 코드는 0, 실패 코드는 1이다. |
+| `--json` 또는 `--format json` | stdout에 JSON 응답 한 건을 쓴다. `protocolVersion`, `requestId`, `ok`와 `value` 또는 `error`가 있다. 실패 시 `observed`에 관측한 부분 결과가 들어갈 수 있다. |
+| `--format yaml` | 같은 응답을 YAML 한 문서로 쓴다. |
+| `--pass-through` | 지원 명령에서 성공한 선언만 전달한다. 기본 형식은 JSON이다. 실패는 일반 오류 계약을 따른다. 파이프에서는 `set -o pipefail`을 권장한다. |
+| `--emit-command` | 대상 명령을 실행하지 않고 정규 명령 선언 한 건을 내보낸다. |
+| `watch events --format ndjson` | 확정된 이벤트를 줄마다 한 건씩 전달한다. 중간에 실패하면 stderr에 오류 응답 한 건을 쓰고 1로 종료한다. |
+
+파일은 `-f` 또는 `--file`로 지정한다. `--stdin`과 `-f -`는 표준 입력으로 완결된 문서 하나를 읽는다. `.json`, `.yaml`, `.yml`을 지원한다. 표준 입력이 `{` 또는 `[`로 시작하면 JSON으로 해석한다. 중괄호를 쓴 YAML은 `--input-format yaml`로 명시한다. 중복 키, YAML 별칭, 잘린 문서, 보조 입력과의 표준 입력 중복을 거부한다. 명령은 비대화형이다. `--timeout`은 표준 입력 및 이벤트 구독의 밀리초 대기 한도다. 기본은 10,000이고 범위는 1~600,000이다. 동기 컴파일의 CPU 시간은 제한하지 않는다.
+
+## 쓰기와 권한
+
+- `--project` 또는 `--context`로 기존 로컬 디렉터리를 선택한다. 기본값은 현재 디렉터리 `.`다. 파일과 세션은 그 범위를 사용한다. UTF-8 문서는 4 MiB, 표고 바이너리는 16 MiB까지 읽는다.
+- `--read-only`는 조회, 비공개 실행, 계획과 지원되는 `--dry-run`만 허용한다. 저장한 명령은 호스트의 프로젝트와 권한을 변경할 수 없다. `--request`에 제공한 명령은 현재 권한으로 실행되므로 출처를 확인한다.
+- 수정 시 `--expected-revision`에 원본을 읽을 때 받은 버전을 넣는다. 생성은 새 파일 전용이다. 변경안에 이미 버전이 있으면 명령에 반복하지 않아도 된다. 보통 `baseRevision`은 현재 파일, `nextRevision`은 저장 후보를 가리킨다. 세션에서는 `revision`이 결과의 버전이다.
+- 미리보기는 쓰기 대상을 예약하지 않는다. 로컬 저장소는 SHA-256으로 바이트를 비교하고 같은 디렉터리에서 잠금과 임시 파일로 한 문서씩 저장한다. 여러 파일을 한 번에 확정하는 트랜잭션은 제공하지 않는다. 잠금을 사용하지 않는 외부 프로그램이 마지막 확인과 파일 교체 사이에 쓴 값까지 보호하지는 못한다.
+- 강제 종료 후 `.<파일명>.everlight.lock`이 남으면 다른 작성자가 사용 중인지 먼저 확인한다. CLI는 잠금을 임의로 해제하지 않는다. 선언을 다시 직렬화하므로 YAML 주석과 원본 서식은 유지되지 않을 수 있다.
+
+## 개발 검사
+
+저장소 루트에서 실행한다. 루트의 `npm run check`와 범위가 다르다.
+
+```sh
+./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json
+node --import tsx --test packages/cli/tests/*.test.ts
+npm --prefix packages/cli run test:consumer
+npm --prefix packages/cli run test:worlds
+npm --prefix packages/cli run bench
+```
+
+`test:worlds`는 기존 배포 코어와 예제 로더를 사용해 월드별 지형·프레임·게임 상태를 비교한다. `bench`는 새 프로세스, 로드된 서비스, 엔진, 세션, 파이프라인을 구분하고 표본을 `artifacts/cli/bench.json`에 쓴다. 선택 검사 `test:studio`와 `test:studio-live`는 로컬 Vite, Playwright와 Chrome을 사용한다. 전자는 GUI 저장본을 비교한다. 후자는 임시 사본에서 실제 파일 갱신과 화면 변화, 미저장 편집 충돌을 검사한다. 기본 브라우저 대신 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있다.

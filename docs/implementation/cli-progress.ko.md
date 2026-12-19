@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H5 · 설치본에서 실행하는 명령과 SDK 가이드
+
+- `packages/cli/{README.md,guides/*.ko.md,examples/walkthrough.sh,examples/sdk.mjs,build.mjs,tests/{consumer.mjs,walkthrough.test.ts}}`를 갱신했다. 개발 진입점과 오프라인 설치, 출력과 권한, 세션 시계, 파일 버전, 셸 완성 및 호스트 연동을 구분했다. 예제는 원본을 복사한 임시 프로젝트에서 Scout, Boreal, 이벤트 구독, 빌드와 검증을 거친다. SDK는 같은 요청을 실행하고 관측소 조회를 등록·해제한다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/*.test.ts` 109건 통과. 공백이 있는 경로를 포함한다. 명령 가이드를 설치본에 대조하다 여러 동작을 `simulate domain`에 전달한 오류를 재현해 `replay domain`으로 수정했다. `npm --prefix packages/cli run test:consumer`에서 가이드의 셸 12블록과 SDK 코드 1블록까지 연속 실행해 통과했다. 기록은 `artifacts/cli/{phase-h5.log,consumer.json}`에 있다.
+- 새 코어 `bbd7f1d`가 공개한 `declarationSource`와 `expandGame`은 아직 CLI에 미연결이다. 다음은 검사기의 원문 위치와 대조해 합성·리플레이·런타임 실패가 원래 오류를 유지하고 같은 파일과 범위를 가리키는지 확인한다.
+
 ## 2026-12-20 KST · H4 · 경로를 조회하고 행동으로 합성
 
 - `packages/cli/src/{routes,behavior,checkpoints,core,index}.ts`, `examples/{depot.domain,home.navigate}.yaml`, `tests/{routes.test.ts,consumer.mjs}`. `query route Drone -f packages/cli/examples/depot.domain.yaml --navigation packages/cli/examples/home.navigate.yaml`는 `compileNavigation`과 `find`를 사용한다. `explain route`로 의존성과 명령, `get schema navigate`로 전체 경로 입력 형식을 확인한다. `compose behavior Drone -f <경로> --domain <도메인> --otherwise land --pass-through`는 도착 시 수행할 명령을 연결해 다시 실행 가능한 행동 선언을 반환한다.
