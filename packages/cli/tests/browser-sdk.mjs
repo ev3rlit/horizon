@@ -396,7 +396,18 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     await writeFile(join(dir, path), text)
     files.push([path, text])
   }
+  const malformedRequest = 'mistyped.command.json'
+  const malformedText = JSON.stringify({ ...request, arguments: { ...request.arguments, at: 5 } })
+  await writeFile(join(dir, malformedRequest), malformedText)
+  files.push([malformedRequest, malformedText])
   const freight = [
+    {
+      ...request,
+      requestId: 'command-location',
+      verb: 'validate',
+      resource: { kind: 'command' },
+      arguments: { file: malformedRequest, locations: true },
+    },
     {
       ...request,
       requestId: 'event-contract',
@@ -502,7 +513,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     ...network.map((cmd, i) => cli(['--request', '-', '--read-only'], i, JSON.stringify(cmd))),
     ...views.map((cmd) => cli(['--request', '-', '--read-only'], 0, JSON.stringify(cmd))),
     cli(['--request', '-', '--read-only'], 1, JSON.stringify(interrupted)),
-    ...freight.map((cmd) => cli(['--request', '-', '--read-only'], 0, JSON.stringify(cmd))),
+    ...freight.map((cmd) =>
+      cli(
+        ['--request', '-', '--read-only'],
+        cmd.requestId === 'command-location' ? 1 : 0,
+        JSON.stringify(cmd),
+      ),
+    ),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -641,6 +658,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(actual[30].error.code, 'trial.unhandled')
     assert.deepEqual(actual[30].locations[0].source, ['runs', 0, 'recording', 'inputs', 2])
     const byId = new Map(actual.map((response) => [response.requestId, response]))
+    const [requestRange] = byId.get('command-location').locations
+    assert.deepEqual(requestRange.source, ['arguments', 'at'])
+    assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')
     assert.deepEqual(byId.get('event-contract').value.valueSchema.required, ['crates', 'kg'])
     assert.equal(byId.get('unload').value.state.values['West.loaded'], 7.5)
     assert.equal(byId.get('unload').value.state.values['East.loaded'], 0)

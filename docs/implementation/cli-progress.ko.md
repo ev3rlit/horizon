@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H58 · 저장된 명령의 입력 위치와 실행 대상의 진단 분리
+
+- `packages/cli/src/{requests,service,cli}.ts`, `tests/{request-locations.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `validate command --locations`와 `--request 파일 --locations`가 원본 명령 필드를 표시한다. 호스트 권한·표현 옵션에 위치를 붙이지 않는다. 중첩한 검증과 실행 대상의 오류는 그 입력에만 귀속한다. 표준 입력을 재사용하면 충돌한 실제 인자 경로를 준다.
+- 구현 전 3건 실패. 코어 `schemaIssue`의 `invalid_union`은 선택지 중 임의의 하위 키를 특정할 수 없어 실제 `arguments.value` 범위를 단언한다. `node --import tsx --test packages/cli/tests/request-locations.test.ts` 3건, A의 타입 검사와 전체 308건, `npm --prefix packages/cli run test:browser` 설치본 예제 59개·Chrome Worker 응답 42개 통과. 옵션이 없을 때는 SDK 원본 응답과 같고 검증으로 실행 파일을 열지 않음을 확인했다.
+- `artifacts/cli/phase-h58{,-before,-focus,-scoped}.log`, `phase-h58-browser.json`. 분기별 상세 오류는 엔진이 제공하는 경로만 사용한다. 다음은 코어 `aa76cee`의 빈도 타이머다. 서로 다른 활성 시각과 다음 예약을 조회하고 저장·복원과 세션 편집 뒤 실행 결과를 실제 시뮬레이션과 비교한다.
+
 ## 2026-12-20 KST · H57 · 문서 안의 참조에서 원래 선언 위치로 이동
 
 - `packages/cli/src/{core,review}.ts`, `tests/{source-definitions.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `resolve source --offset N`은 공개 `languageTools().definitions`로 같은 문서의 정의 경로와 UTF-16 범위를 찾는다. 파일·표준 입력·선언 전달과 빈 결과를 지원한다.

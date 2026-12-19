@@ -200,6 +200,20 @@ everlight validate command -f scout.command.json --format yaml --pass-through |
 
 명령 자체를 검증하면 예상 효과와 권한을 알 수 있다. 대상 데이터와 버전은 실행하거나 미리 볼 때 확인한다. `--request`는 저장된 요청 ID를 보존한다. 프로젝트 문자열도 호스트의 명시적 선택과 일치해야 한다. 명령을 파일에서 읽으면 실제 입력을 표준 입력으로 전달할 수 있다. 명령을 표준 입력에서 읽은 경우 같은 스트림을 다시 사용하지 않는다.
 
+`validate command --locations`나 `--request 파일 --locations`로 명령 원문에서 오류 위치를 찾는다. 가령 시간 단위를 포함하는 문자열 대신 숫자를 주면 다음처럼 잘못된 값을 선택할 수 있다.
+
+```sh
+node -e "const r=require('./scout.command.json')
+  r.arguments.at=5
+  console.log(JSON.stringify(r))" > invalid.command.json
+if everlight --request invalid.command.json --locations --json > invalid.response.json; then exit 1; fi
+node -e "const a=require('node:assert/strict'), r=require('./invalid.response.json')
+  a.equal(r.error.code,'schema.invalid')
+  a.deepEqual(r.locations[0].source,['arguments','at'])"
+```
+
+프로젝트·동사·리소스·인자 오류는 요청의 필드를 가리킨다. 호스트 권한에는 문서 위치가 없다. 실행 대상에 이미 진단이 있으면 그 문서의 위치를 유지한다. 저장한 `validate command`의 입력까지 표시하려면 저장할 때도 `--locations`를 지정한다.
+
 ```sh
 everlight validate game -f "$game" --pass-through --emit-command > validate.command.json
 everlight --request validate.command.json --read-only | everlight compile game --stdin --json

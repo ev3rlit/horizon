@@ -98,14 +98,20 @@ export async function preflight(raw: unknown, env: Environment, registry: Regist
   return { valid: true, command, effect: op.effect, permissions }
 }
 
+// Both adapters dispatch through this boundary. A transport that owns the
+// original text can attach ranges before an exception becomes a wire result.
+export async function dispatch(raw: unknown, env: Environment, registry: Registry): Promise<Response> {
+  const { command, op } = await resolve(raw, env, registry)
+  const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true)
+  const value = await op.invoke({ command, env: scoped, registry })
+  return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
+}
+
 export async function execute(raw: unknown, env: Environment, registry: Registry): Promise<Response> {
   let id: string | null = null
   try {
     id = requestIdOf(raw)
-    const { command, op } = await resolve(raw, env, registry)
-    const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true)
-    const value = await op.invoke({ command, env: scoped, registry })
-    return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
+    return await dispatch(raw, env, registry)
   } catch (error) {
     return failure(error, id)
   }

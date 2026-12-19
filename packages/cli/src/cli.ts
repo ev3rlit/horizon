@@ -1,12 +1,14 @@
 import { stdinArgument } from './options.js'
-import { readDocument, inputPath } from './input.js'
-import { preflight, readOnlyPermissions } from './service.js'
+import { readSource, inputPath, type SourceDocument } from './input.js'
+import { requestLocations } from './requests.js'
+import { dispatch, preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { declarationJSON, serializeJSON } from './json.js'
 import { declarationWriter, diagnosticPage } from './core.js'
 import { stringify } from 'yaml'
 import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
 import { parseCommand, requestIdOf } from './wire.js'
+import { LocatedFailure } from './protocol.js'
 import {
   bindEnvironment,
   execute,
@@ -142,6 +144,7 @@ export async function runCli(
   const hints = responseHints(boundary < 0 ? argv : argv.slice(0, boundary), requestId)
   const lines: string[] = []
   let invocation: Invocation | undefined, response: Response
+  let requestSource: SourceDocument | undefined
   let correlation: string | null = hints.id
   try {
     invocation = parseArgv(argv, registry, requestId)
@@ -175,23 +178,26 @@ export async function runCli(
         response = { ok: true, protocolVersion: '1', requestId: canonical.requestId, value: canonical }
       } else if (invocation.fromRequest) {
         await preflight(command, env, registry)
-        const payload = await readDocument(env, command.arguments)
+        const input = await readSource(env, command.arguments)
+        if (command.arguments.locations === true) requestSource = input
+        const payload = input.value
         const transportUsesStdin = inputPath(command.arguments) === '-'
         correlation = requestIdOf(payload)
-        const target = parseCommand(payload)
+        const target = requestSource ? input.interpret(parseCommand) : parseCommand(payload)
         const { resource, op } = registry.resolve(target.verb, target.resource.kind)
         checkFormat(invocation.format, op)
-        if (transportUsesStdin && stdinArgument(op, target.arguments))
+        const channel = transportUsesStdin && stdinArgument(op, target.arguments)
+        if (channel)
           reject(
             'input.conflict',
-            ['arguments', 'stdin'],
+            ['arguments', channel],
             '명령과 선언은 표준 입력을 공유할 수 없습니다.',
           )
         target.resource.kind = resource.kind
         // Only presentation follows the saved operation. Permissions, project,
         // subscription and stdin ownership remain bound to the transport host.
         invocation = { ...invocation, command: target }
-        response = await execute(
+        response = await dispatch(
           target,
           transportUsesStdin
             ? {
@@ -210,6 +216,10 @@ export async function runCli(
     }
   } catch (error) {
     response = failure(error, correlation)
+    if (requestSource && !(error instanceof LocatedFailure) && !response.ok) {
+      const locations = requestLocations(requestSource, response.error)
+      if (locations.length) response = { ...response, locations }
+    }
   }
   const format = invocation?.format ?? hints.format
   const isJson = format === 'json'
