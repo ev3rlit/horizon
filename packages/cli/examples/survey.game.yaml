@@ -1,0 +1,35 @@
+version: 1
+entities:
+  - kind: entity
+    id: West
+    components:
+      - { kind: component, id: frames, initial: 0 }
+      - { kind: component, id: ready, initial: 1 }
+      - { kind: component, id: samples, initial: 0 }
+      - { kind: component, id: marked, initial: 0 }
+    rules:
+      - kind: when
+        id: mark
+        trigger: { kind: at, time: 0.05 }
+        effects:
+          - { kind: increment, target: { kind: ref, component: marked }, value: 1 }
+      - kind: when
+        id: sample
+        trigger: { kind: every, period: 0.016666666666666666 }
+        effects:
+          - { kind: increment, target: { kind: ref, component: samples }, value: 1 }
+  - kind: entity
+    id: East
+    components:
+      - { kind: component, id: frames, initial: 0 }
+    rules: []
+systems:
+  - kind: system
+    id: Shutter
+    query: [frames, ready]
+    rules:
+      - kind: when
+        id: shoot
+        trigger: { kind: frequency, count: 60, window: 1 }
+        effects:
+          - { kind: increment, target: { kind: ref, component: frames }, value: 1 }

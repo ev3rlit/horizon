@@ -81,10 +81,18 @@ test('resolve unknown resources, unsupported verbs, argument unions and a second
   }
   const failure = cli(validate, 1, JSON.stringify(bad))
   assert.equal(failure.error.code, 'schema.invalid')
-  // schemaIssue reports one invalid_union at the value itself. A rejected
-  // alternative does not identify a unique field inside the object.
-  assert.equal(failure.locations[0].validator, 'invalid_union')
-  assert.deepEqual(failure.locations[0].source, ['arguments', 'value'])
+  // A record is the only possible outer type. With no matching outer type,
+  // the validator instead retains the union's own path.
+  assert.equal(failure.locations[0].validator, 'invalid_type')
+  assert.deepEqual(failure.locations[0].source, ['arguments', 'value', 'amount'])
+  assert.deepEqual(cli(dispatch, 1, JSON.stringify(bad)).locations, failure.locations)
+  const neither = cli(
+    validate,
+    1,
+    JSON.stringify({ ...bad, arguments: { ...bad.arguments, value: [] } }),
+  )
+  assert.equal(neither.locations[0].validator, 'invalid_union')
+  assert.deepEqual(neither.locations[0].source, ['arguments', 'value'])
   const extra = JSON.stringify({ ...scout, permissions: ['edit'] })
   const root = cli(dispatch, 1, extra)
   assert.deepEqual(root.locations, cli(validate, 1, extra).locations)

@@ -228,10 +228,21 @@ export function simulate<T>(
 ) {
   const { at, diagnose } = data
   const events = observe(trace, id, diagnose)
-  const run = prepare(data, events.observers)
+  return projectRun(prepare(data, events.observers), at, events, project, diagnose)
+}
+
+/** Both new and restored simulations are private. Return a bounded projection
+ * of the interrupted state even when the engine stopped between peers. */
+export function projectRun<T>(
+  run: Simulation,
+  at: Program['at'] | undefined,
+  events: ReturnType<typeof observe>,
+  project: (sim: Simulation) => T,
+  diagnose?: Diagnose,
+) {
   try {
-    const result = run.tryAdvanceTo(at)
-    if (!result.ok) {
+    const result = at === undefined ? undefined : run.tryAdvanceTo(at)
+    if (result && !result.ok) {
       // The inspection itself can fail (for example a user formula at the
       // stopped frame). The first error still belongs to the simulation.
       let partial
@@ -248,7 +259,7 @@ export function simulate<T>(
       throw new ObservedFailure(
         result.error,
         { ...partial, ...events.report(), replayCursor: run.replayCursor },
-        diagnose(result.error),
+        diagnose?.(result.error),
       )
     }
     return { ...project(run), ...events.report() }

@@ -13,30 +13,24 @@ import {
 import { document } from './documents.js'
 import { located, type Diagnose } from './input.js'
 import { capacity, entry, position } from './journal.js'
-import { name, ObservedFailure, reject, type Command, type Environment } from './protocol.js'
-import { play, elapsed, observe } from './program.js'
+import { name, reject, type Command, type Environment } from './protocol.js'
+import { play, elapsed, observe, projectRun } from './program.js'
 
 export function resume(snapshot: unknown, args: { at?: string; trace?: boolean }, diagnose?: Diagnose) {
+  return projectSnapshot(snapshot, args, diagnose, (run) => ({ state: run.inspect() }))
+}
+
+export function projectSnapshot<T>(
+  snapshot: unknown,
+  args: { at?: string; trace?: boolean },
+  diagnose: Diagnose | undefined,
+  project: (run: Simulation) => T,
+) {
   const at = args.at === undefined ? undefined : elapsed(args.at)
-  function playSaved() {
-    const events = observe(args.trace, undefined, diagnose)
-    const run = restoreGame(snapshot, events.observers)
-    try {
-      if (at !== undefined) {
-        const result = run.tryAdvanceTo(at)
-        if (!result.ok)
-          throw new ObservedFailure(result.error, {
-            state: run.inspect(),
-            replayCursor: run.replayCursor,
-            ...events.report(),
-          })
-      }
-      return { state: run.inspect(), ...events.report() }
-    } finally {
-      run.dispose()
-    }
-  }
-  return diagnose ? located(diagnose, playSaved) : playSaved()
+  const events = observe(args.trace, undefined, diagnose)
+  const restore = () => restoreGame(snapshot, events.observers)
+  const run = diagnose ? located(diagnose, restore) : restore()
+  return projectRun(run, at, events, project, diagnose)
 }
 
 const prefix = '.everlight.session.',

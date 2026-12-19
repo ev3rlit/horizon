@@ -159,6 +159,28 @@ everlight query catalog --data works/data/catalog.json -f works/data/romsdalen.q
 everlight replay scenario -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
 ```
 
+### 타이머가 다시 실행될 시각 확인하기
+
+서쪽 카메라는 1초에 60장을 촬영하고 매 1/60초마다 센서값을 따로 읽는다. `frequency`는 구간마다 횟수를 맞춘다. `every`는 1/60초를 마이크로초 단위로 반올림한 16,667µs 간격을 유지한다. 1초 시점에는 촬영 60회, 센서 읽기 59회다.
+
+```sh
+survey=examples/survey.game.yaml
+everlight get timers -f "$survey" --entity West --at 1s --json > pending.json
+everlight simulate game -f "$survey" --at 1s --json > survey.json
+everlight create snapshot -f "$survey" --at 16667us --pass-through |
+  everlight inspect timer 'Shutter/West#shoot' --stdin --json > shot.json
+node -e "const a=require('node:assert/strict'), p=require('./pending.json').value
+  const s=require('./survey.json').value.state.values
+  a.deepEqual([s['West.frames'],s['West.samples']],[60,59])
+  a.deepEqual(p.items.map(t=>[t.rule,t.due]),[['West#sample',1000020],['Shutter/West#shoot',1016667]])
+  const t=require('./shot.json').value
+  a.deepEqual([t.tick,t.origin,t.due],[16667,0,33333])"
+```
+
+- `tick`은 조회 시각, `due`는 다음 실행 시각, `origin`은 빈도 규칙이 그 엔티티에 처음 적용된 시각이다. 세 수치는 마이크로초다. `trigger`는 원래 선언을 유지하므로 `time`·`period`·`window`는 초 단위다. `path`는 컴파일한 게임 안의 규칙 경로다.
+- `get timers`는 현재 예약된 규칙을 시각 순으로 표시한다. 같은 시각에는 선언 순서를 따른다. 대기 중인 효과와 리플레이 입력은 포함하지 않는다. `matched`는 전체 건수다. `--offset`으로 앞부분을 건너뛰고 `--limit`으로 최대 10,000건까지 지정할 수 있다. 기본값은 100건이다.
+- `inspect timer 'West#mark'`로 1회 규칙을 조회하면 실행 후 `due`가 `null`이다. 등록되지 않은 ID는 `timer.missing`이다. 게임·도메인·시나리오·스냅샷을 입력할 수 있다. `--session 이름`으로 조회하면 저장된 시점을 사용하고 변경하지 않는다. 실행이 중단되면 `observed.timers`에서 같은 시각에 남은 규칙을 확인할 수 있다.
+
 ### 보조 입력으로 연결하기
 
 ```sh

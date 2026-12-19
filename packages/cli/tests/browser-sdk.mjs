@@ -400,7 +400,23 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const malformedText = JSON.stringify({ ...request, arguments: { ...request.arguments, at: 5 } })
   await writeFile(join(dir, malformedRequest), malformedText)
   files.push([malformedRequest, malformedText])
+  const lens = builtins + 'survey.game.yaml'
+  files.push([lens, await get(join(dir, lens))])
   const freight = [
+    {
+      ...request,
+      requestId: 'survey-timers',
+      verb: 'get',
+      resource: { kind: 'timer' },
+      arguments: { file: lens, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'first-shot',
+      verb: 'inspect',
+      resource: { kind: 'timer', id: 'Shutter/West#shoot' },
+      arguments: { file: lens, at: '16667us' },
+    },
     {
       ...request,
       requestId: 'command-location',
@@ -658,6 +674,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(actual[30].error.code, 'trial.unhandled')
     assert.deepEqual(actual[30].locations[0].source, ['runs', 0, 'recording', 'inputs', 2])
     const byId = new Map(actual.map((response) => [response.requestId, response]))
+    assert.deepEqual(
+      byId.get('survey-timers').value.items.map(({ due }) => due),
+      [1000020, 1016667],
+    )
+    assert.equal(byId.get('first-shot').value.due, 33333)
     const [requestRange] = byId.get('command-location').locations
     assert.deepEqual(requestRange.source, ['arguments', 'at'])
     assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')

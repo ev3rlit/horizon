@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H59 · 게임·스냅샷·세션의 타이머와 재개 지점
+
+- `packages/cli/src/{timers,index,program,checkpoints}.ts`, `examples/survey.game.yaml`, `tests/{timers.test.ts,request-locations.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `get timers`·`inspect timer`가 공개 규칙 그래프와 `trySnapshot`의 마이크로초 위치를 사용한다. 엔티티·페이지 선택, 같은 시각의 선언 순서, 이미 소비한 1회 규칙, 중단한 지점과 도중에 참여한 시스템의 `origin`을 확인한다. 시간이나 주기를 재계산하지 않는다.
+- 구현 전 4건과 중단 페이지 1건 실패. 첫 검사에서 테스트 타입 축소와 입력마다 다른 실제 원문 범위를 수정했다. 전체 312/313 때 코어 `1061b75`의 객체 필드 진단 개선이 들어왔다. H58에서 상위 경로였던 `amount`가 이제 직접 선택된다. 잘못된 배열일 때만 `invalid_union`이 유지된다. 두 경로 모두 재검사했다. `node --import tsx --test packages/cli/tests/timers.test.ts` 5건, A의 전용 타입 검사와 최신 전체 313건, `npm --prefix packages/cli run test:browser`에서 설치본 가이드 60개와 Chrome 응답 44개 통과.
+- `artifacts/cli/phase-h59{-before,-failed-before,-scope,-final,,-rerun,-current}.log`, `phase-h59-browser.json`. 설치본의 빈도 타이머는 검증했고 새 `step` 빈도 입력은 별도 작업이다. 다음은 `7332141`의 `entityResult`로 부분 조립·교체를 연결해 두 파일의 이름 충돌이 실제 부품 위치를 가리키며 원본이 보존되는지 확인한다.
+
 ## 2026-12-20 KST · H58 · 저장된 명령의 입력 위치와 실행 대상의 진단 분리
 
 - `packages/cli/src/{requests,service,cli}.ts`, `tests/{request-locations.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `validate command --locations`와 `--request 파일 --locations`가 원본 명령 필드를 표시한다. 호스트 권한·표현 옵션에 위치를 붙이지 않는다. 중첩한 검증과 실행 대상의 오류는 그 입력에만 귀속한다. 표준 입력을 재사용하면 충돌한 실제 인자 경로를 준다.
