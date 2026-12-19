@@ -12,6 +12,7 @@ export {
   type SourcePath,
   type Result,
   ok,
+  err,
 } from '../../../src/engine/result.js'
 export {
   compileBehavior,
@@ -45,6 +46,7 @@ export {
   protocolSchema,
   snapshotPacket,
   commandSchema as networkCommandSchema,
+  actionSchema as networkActionSchema,
   replica,
   remote,
 } from '../../../src/engine/network/index.js'

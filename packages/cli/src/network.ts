@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import {
   asIssue,
+  err,
+  issue,
+  networkActionSchema,
   compileClock,
   microseconds,
   readSave,
@@ -32,6 +35,20 @@ import { operation, type Resource } from './registry.js'
 
 const field = networkCommandSchema.shape.field
 const at = z.union([text, z.number()])
+const sequenceNumber = networkActionSchema.shape.sequence
+const delivery = {
+  onUnavailable: z
+    .literal('confirm')
+    .describe('Reconnect and confirm the original request after exhausting retries')
+    .optional(),
+  repeat: z.int().min(1).max(3).describe('Re-send this same request, including its sequence').optional(),
+  lostReplies: z
+    .int()
+    .min(0)
+    .max(3)
+    .describe('Drop the first N receipts on this in-process link')
+    .optional(),
+}
 const actions = z
   .array(
     z.discriminatedUnion('kind', [
@@ -41,8 +58,10 @@ const actions = z
         field,
         value: z.number(),
         prediction: z.number().optional(),
-        repeat: z.int().min(1).max(3).optional(),
+        ...delivery,
       }),
+      networkActionSchema.pick({ kind: true, id: true, value: true }).extend({ at, ...delivery }),
+      z.strictObject({ kind: z.literal('confirm'), at, sequence: sequenceNumber }),
       z.strictObject({ kind: z.literal('sync'), at }),
       z.strictObject({ kind: z.literal('sample'), at, field, time: at }),
       z.strictObject({ kind: z.literal('reconnect'), at }),
@@ -64,8 +83,22 @@ const replayOptions = options.extend({
   actions: text.describe('Ordered steps for this replica').optional(),
 })
 const corrections = z.array(z.strictObject({ field, predicted: z.number(), actual: z.number() }))
+const confirmation = z.strictObject({
+  epoch: networkActionSchema.shape.epoch,
+  tick: snapshotPacket.shape.tick,
+})
 const step = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('send'), sequence: z.int(), predicted: z.number() }),
+  z.strictObject({
+    kind: z.literal('send'),
+    sequence: z.int(),
+    predicted: z.number(),
+    deliveries: z.int().positive().optional(),
+    confirmation: confirmation.optional(),
+  }),
+  networkActionSchema
+    .pick({ kind: true, id: true, value: true, sequence: true })
+    .extend({ deliveries: z.int().positive(), confirmation: confirmation.optional() }),
+  confirmation.extend({ kind: z.literal('confirm'), sequence: sequenceNumber }),
   z.strictObject({ kind: z.literal('sync'), corrections }),
   z.strictObject({ kind: z.literal('reconnect'), corrections }),
   z.strictObject({ kind: z.literal('sample'), value: z.number() }),
@@ -77,6 +110,7 @@ const replayResult = z.strictObject({
   epoch: z.int(),
   cursor: z.int(),
   values: z.record(field, z.number()),
+  actions: snapshotPacket.shape.actions,
   steps: z.array(step),
   corrections,
 })
@@ -145,9 +179,22 @@ async function replayPeer(
 ) {
   const client = replica(peer)
   let names: string[] = []
+  let lost = 0,
+    deliveries = 0
+  let deniedReceipt: { epoch: number; tick: number; sequence: number } | undefined
+  let unconfirmed: { kind: 'act' | 'command'; sequence: number; deliveries: number } | undefined
   const link = remote(client, async (message, signal) => {
     checkCancelled(signal)
     const reply = host.exchange(peer, message)
+    // Loss happens after the host accepted the request. The core's remote
+    // transport owns retry policy and reuses the same detached request.
+    if (reply.ok && reply.value.kind === 'receipt') {
+      deliveries++
+      if (lost > 0) {
+        lost--
+        return err(issue('network.unavailable', { phase: 'effect' }))
+      }
+    }
     if (reply.ok && reply.value.kind === 'snapshot') names = reply.value.fields.map((row) => row.field)
     return reply
   })
@@ -155,9 +202,48 @@ async function replayPeer(
   function report(corrections: z.output<typeof replayResult>['corrections'] = []) {
     const { tick, processed, epoch, cursor } = client
     const values = Object.fromEntries(names.map((name) => [name, client.authoritative(signal(name))]))
-    return { peer, tick, processed, epoch, cursor, values, steps, corrections }
+    const actions = client.actions()
+    return {
+      peer,
+      tick,
+      processed,
+      epoch,
+      cursor,
+      values,
+      steps,
+      corrections,
+      ...(actions.length && { actions }),
+      ...(unconfirmed && { unconfirmed }),
+      ...(deniedReceipt && { confirmation: deniedReceipt }),
+    }
   }
   const task = { signal: env.signal }
+  type Write = Parameters<typeof link.send>[0]
+  const requests = new Map<number, Write>()
+  async function confirm(request: Write) {
+    const { result, epoch, tick, sequence } = unwrap(await link.confirm(request, task))
+    unconfirmed = undefined
+    if (!result.ok) deniedReceipt = { epoch, tick, sequence }
+    unwrap(result)
+    return { epoch, tick }
+  }
+  async function send(request: Write, options: z.output<z.ZodObject<typeof delivery>>) {
+    requests.set(request.sequence, request)
+    lost = options.lostReplies ?? 0
+    deliveries = 0
+    for (let n = 0; n < (options.repeat ?? 1); n++) {
+      const result = await link.send(request, task)
+      if (!result.ok && result.error.code === 'network.unavailable') {
+        unconfirmed = { kind: request.kind, sequence: request.sequence, deliveries }
+        if (options.onUnavailable === 'confirm') {
+          unwrap(await link.join(task))
+          return { deliveries, confirmation: await confirm(request) }
+        }
+      }
+      unwrap(unwrap(result).result)
+    }
+    return { deliveries }
+  }
   try {
     unwrap(await link.join(task))
     for (const [i, action] of sequence.entries()) {
@@ -176,6 +262,13 @@ async function replayPeer(
             steps.push({ kind: action.kind, corrections })
             break
           }
+          case 'confirm': {
+            const request = requests.get(action.sequence)
+            if (!request)
+              reject('actions.request', ['sequence'], '이 재생에서 전송한 요청 번호를 지정하세요.')
+            steps.push({ kind: 'confirm', sequence: action.sequence, ...(await confirm(request)) })
+            break
+          }
           case 'sample': {
             const value = client.sample(signal(action.field), action.time)
             if (value === undefined) reject('network.hidden', ['field'], '복제본에 이 필드가 없습니다.')
@@ -186,17 +279,37 @@ async function replayPeer(
             const target = signal(action.field)
             const request = unwrap(client.command(target, action.value, action.prediction))
             const predicted = client.read(target)!
-            for (let n = 0; n < (action.repeat ?? 1); n++) {
-              const receipt = unwrap(await link.send(request, task))
-              unwrap(receipt.result)
-            }
-            steps.push({ kind: action.kind, sequence: request.sequence, predicted })
+            const delivery = await send(request, action)
+            steps.push({
+              kind: action.kind,
+              sequence: request.sequence,
+              predicted,
+              ...(action.lostReplies !== undefined && delivery),
+            })
+            break
+          }
+          case 'act': {
+            const request = unwrap(client.act(action.id, action.value))
+            const delivery = await send(request, action)
+            steps.push({
+              kind: action.kind,
+              id: request.id,
+              ...(request.value !== undefined && { value: request.value }),
+              sequence: request.sequence,
+              ...delivery,
+            })
             break
           }
         }
       } catch (error) {
         const detail = asIssue(error)
-        const suffix = detail.code === 'runtime.time' && detail.path.length === 0 ? ['at'] : detail.path
+        let suffix = detail.path
+        if (!suffix.length) {
+          if (detail.code === 'runtime.time') suffix = ['at']
+          if (action.kind === 'confirm') suffix = ['sequence']
+          if (action.kind === 'act' && detail.code === 'network.argument') suffix = ['value']
+          if (action.kind === 'act' && detail.code === 'network.authority') suffix = ['id']
+        }
         const problem = { ...detail, path: ['actions', i, ...suffix] }
         throw new ObservedFailure(problem, report(), diagnose?.(problem))
       }
@@ -246,6 +359,7 @@ const resource: Resource = {
   schemas: {
     network: networkSchema,
     'network-actions': actions,
+    'network-grants': networkSchema.shape.grants.unwrap(),
     'replication-fields': networkSchema.shape.fields,
   },
   operations: [
@@ -274,7 +388,7 @@ const resource: Resource = {
     operation({
       ...runFile,
       verb: 'inspect',
-      summary: 'Inspect only the fields published to one local peer',
+      summary: 'Inspect only the fields and actions published to one local peer',
       args: options,
       result: snapshotPacket,
       async run({ env }, args) {

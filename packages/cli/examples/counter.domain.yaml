@@ -1,0 +1,124 @@
+"kind": "domain"
+"version": 1
+"game":
+  "version": 1
+  "entities":
+    - "kind": "entity"
+      "id": "Counter"
+      "components":
+        - "kind": "component"
+          "id": "stock"
+          "initial": 8
+        - "kind": "component"
+          "id": "cash"
+          "initial": 20
+        - "kind": "component"
+          "id": "items"
+          "initial": 0
+        - "kind": "component"
+          "id": "unitPrice"
+          "initial": 4
+      "rules":
+        - "kind": "when"
+          "trigger":
+            "kind": "event"
+            "name": "purchaseItem"
+          "effects":
+            - "kind": "atomic"
+              "effects":
+                - "kind": "sequence"
+                  "effects":
+                    - "kind": "ensure"
+                      "condition":
+                        "kind": "not"
+                        "condition":
+                          "kind": "below"
+                          "left":
+                            "kind": "ref"
+                            "component": "cash"
+                          "right":
+                            "kind": "multiply"
+                            "left":
+                              "kind": "ref"
+                              "component": "unitPrice"
+                            "right":
+                              "kind": "payload"
+                      "code": "supply.insufficient"
+                    - "kind": "ensure"
+                      "condition":
+                        "kind": "not"
+                        "condition":
+                          "kind": "below"
+                          "left":
+                            "kind": "ref"
+                            "component": "stock"
+                          "right":
+                            "kind": "payload"
+                      "code": "internal.inventory"
+                    - "kind": "increment"
+                      "target":
+                        "kind": "ref"
+                        "component": "cash"
+                      "value":
+                        "kind": "multiply"
+                        "left": -1
+                        "right":
+                          "kind": "multiply"
+                          "left":
+                            "kind": "ref"
+                            "component": "unitPrice"
+                          "right":
+                            "kind": "payload"
+                    - "kind": "increment"
+                      "target":
+                        "kind": "ref"
+                        "component": "stock"
+                      "value":
+                        "kind": "multiply"
+                        "left": -1
+                        "right":
+                          "kind": "payload"
+                    - "kind": "increment"
+                      "target":
+                        "kind": "ref"
+                        "component": "items"
+                      "value":
+                        "kind": "payload"
+                    - "kind": "emit"
+                      "name": "supplied"
+                      "value":
+                        "kind": "payload"
+        - "kind": "when"
+          "trigger":
+            "kind": "event"
+            "name": "emptyStock"
+          "effects":
+            - "kind": "increment"
+              "target":
+                "kind": "ref"
+                "component": "stock"
+              "value": -8
+  "systems": []
+"bindings": []
+"bodies": []
+"commands":
+  - "kind": "command"
+    "id": "buy"
+    "event": "purchaseItem"
+    "entity": "Counter"
+    "value": 1
+    "input":
+      "kind": "integer"
+      "min": 1
+      "max": 3
+  - "kind": "command"
+    "id": "remove"
+    "event": "emptyStock"
+    "entity": "Counter"
+    "value": 1
+"routes":
+  - "kind": "tone"
+    "output": "supplied"
+    "frequency": 420
+    "duration": 0.2
+    "gain": 0.1

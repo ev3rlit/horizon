@@ -415,6 +415,28 @@ everlight watch events --session dock --filter behavior.selected --format ndjson
 - `validate actions`는 시간순, 명령 이름과 입력값을 실행 전에 확인한다. `replay domain`은 재생 시각에 도달한 명령을 실행한다. 실행 중 값이 거부되면 `domain.argument`와 선행 명령까지의 관찰 결과를 반환한다. 일정에는 기본값을 사용한 명령, 실수 −0.125 입력, 구체와 접촉해 3을 적재하는 동작이 있다.
 - AI도 같은 제약을 적용한다. 명령을 실행할 때의 인수는 `decision.attempts[].value`에 남고 세션에서는 `behavior.selected`의 `arguments`에 명시한 값과 시도 번호가 남는다. 경로 도착 명령에는 `compose behavior --otherwise <명령> --otherwise-value <수치>`를 쓸 수 있다.
 
+### 피어별 구매 권한과 유실된 응답 확인하기
+
+```sh
+store=examples/counter
+everlight compose network -f "$store.domain.yaml" --with "$store.fields.yaml" \
+  --contract "$store.contract.yaml" --grants "$store.grants.yaml" --pass-through > store.json
+everlight inspect network -f store.json --peer Bo --json
+everlight inspect network -f store.json --peer Ada --json
+everlight replay network -f store.json --peer Ada --actions "$store.orders.yaml" --json
+everlight replay network -f store.json --peer Ada --actions "$store.recover.yaml" --json |
+  node -e "const v=JSON.parse(require('node:fs').readFileSync(0,'utf8')).value
+    require('node:assert/strict').deepEqual([v.epoch,v.processed,v.values['Counter.cash'],v.values['Counter.items'],v.steps[0].confirmation.epoch],[2,1,8,3,1])"
+```
+
+게임 또는 도메인과 `--with`의 복제 필드를 합친다. `--grants`는 피어별로 실행할 수 있는 행동과 공개 가능한 거부 코드를 추가한다. `--contract`는 필드 정책을 검사한다. 도메인의 화면·음향 경로는 서버에 포함하지 않는다. 이 예제에서 Bo는 재고만 본다. Ada는 잔액과 보유 수량도 보고 `buy`로 1~3개를 구매할 수 있다. 가격은 서버에만 있다. 서버 선언 `store.json`은 비공개 정보를 담는다.
+
+각 재생은 독립적인 프로세스 내부 서버로 시작한다. `act`는 행동 ID와 선택적인 `value`를 보내고 `send`는 쓰기 권한이 있는 필드에 입력을 전달한다. 두 경우 모두 다음 설정을 사용할 수 있다.
+
+- `repeat`로 같은 요청을 1~3회 전송한다. `lostReplies`는 서버 처리 후 앞선 응답 0~3개를 버리는 로컬 실험이다. 첫 예제는 같은 주문을 네 번 전달하고 한 번 차감한다.
+- 모든 응답을 잃은 경우 기본 동작은 실패다. `observed.unconfirmed`에는 요청 번호와 전달 횟수가 남는다. `observed.values`는 마지막으로 동기화한 값이므로 이 값만 보고 미처리로 판단할 수 없다.
+- `onUnavailable: confirm`은 재접속해 원래 응답을 조회한다. `confirm` 단계에 이번 재생에서 전송한 `sequence`를 지정할 수도 있다. 코어가 보관하는 최근 64개 안에서 원래 세대와 시각을 돌려준다. 주문을 다시 실행하지 않는다. 허용한 거부 사유만 알 수 있다.
+
 ### 서버의 게임을 저장하고 새 ID로 재개하기
 
 ```sh

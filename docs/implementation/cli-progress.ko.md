@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H29 · 피어별 행동과 재접속 후 원래 응답 조회
+
+- `packages/cli/src/{core,network,replication}.ts`, README·명령 가이드, `examples/counter.*.yaml`, `tests/{network-actions.test.ts,browser-sdk.mjs}`. 코어 `5afe283`의 도메인 합성·허가와 `e496406`의 `remote.confirm`을 사용한다. `compose network --grants`로 허가 목록을 추가한다. `replay network`에서 `act`, `lostReplies`, `onUnavailable: confirm`과 명시적 `confirm` 단계를 재현한다. 상점 사본은 코어 테스트의 같은 선언을 `declarationWriter`로 출력했다.
+- 초기에 4건 실패, 스냅샷 타입 오류 및 별도의 확인 요청 실패를 바로잡았다. A의 타입 검사와 전체 202건, `npm --prefix packages/cli run test:browser` 설치본 가이드 30블록과 Chrome 159 Worker 17건 통과. `artifacts/cli/{phase-h29-before.log,phase-h29-confirm-before.log,phase-h29-confirm.log,phase-h29.log,consumer.json}`. 두 응답 유실과 반복 전송으로 네 번 전달해도 잔액 20 → 8, 보유 물품 3, 한 번의 출력이었다. 거부 코드와 피어별 비공개 값, 세 응답 유실 후 원래 세대의 영수증, 65건 후 첫 번째만 만료됨을 확인했다.
+- 유실은 실제 엔진의 프로세스 내부 전송에서 응답을 폐기한 실험이다. 실제 원격 호스트에 접속하지 않는다. `plan.resume`의 게임 저장은 서버의 영수증 기록을 포함하지 않는다. 다음은 `d64b6b7`의 선언 출력기 연결이다. 재사용한 값을 YAML 별칭 없이 전달하고 단일 JSON 응답을 유지하며 비데이터 값을 암묵적으로 바꾸지 않아야 한다.
+
 ## 2026-12-20 KST · H28 · 도메인과 AI의 명령 입력값
 
 - `packages/cli/src/{core,behavior,completion,domains,journal,routes,sessions}.ts`, README와 가이드, `examples/crate.*.yaml`, `tests/action-values.test.ts`. 코어 `907f4b5`의 `acceptsArgument`, `act`, `perform`을 사용한다. 파일·세션에서 `get actions`, `describe action`과 자동완성으로 가능한 명령을 찾는다. `validate actions`는 모든 값과 시각을 실행 전에 검사한다. 실제 실행은 `simulate domain … --value`, `run action … --value`, 행동 및 재생 파일에서 가능하다.

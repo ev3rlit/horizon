@@ -1,0 +1,9 @@
+"kind": "replicationContract"
+"id": "supply.preview"
+"version": 1
+"fields":
+  - "kind": "localOnly"
+    "signal":
+      "kind": "ref"
+      "entity": "Counter"
+      "component": "unitPrice"

@@ -16,8 +16,8 @@ import {
   type Diagnose,
   type Source,
 } from './input.js'
-import { overlaidSource } from './locations.js'
-import { gameInput, program } from './program.js'
+import { overlaidSource, remapSource } from './locations.js'
+import { gameInput, programSource } from './program.js'
 import { reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -32,35 +32,51 @@ export async function readNetwork(env: Environment, args: Source) {
 export const composeNetwork = operation({
   ...readFile,
   verb: 'compose',
-  summary: 'Combine a game and fields, or attach a replication contract to a network',
+  summary: 'Link a game or domain to fields, action grants and replication contracts',
   args: z.strictObject({
     ...gameInput,
     with: text.describe('Explicit replication fields for a game (- for stdin)').optional(),
     contract: text.describe('Plugin requirements, without adding fields (- for stdin)').optional(),
+    grants: text.describe('Explicit action grants for individual peers (- for stdin)').optional(),
     passThrough,
   }),
   result: networkSchema,
   async run({ env }, args) {
     if (args.plugins && !args.with)
       reject('input.conflict', ['arguments', 'plugins'], '합성할 게임에 복제 필드를 지정하세요.')
-    if (!args.with && !args.contract)
+    if (!args.with && !args.contract && !args.grants)
       reject(
         'input.required',
         ['arguments', 'with'],
-        '게임의 복제 필드 또는 네트워크에 추가할 계약을 지정하세요.',
+        '게임의 복제 필드 또는 네트워크에 추가할 계약이나 권한을 지정하세요.',
       )
-    checkOperands(args, { with: args.with, contract: args.contract })
+    checkOperands(args, { with: args.with, contract: args.contract, grants: args.grants })
     let base: z.output<typeof networkSchema>, diagnose: Diagnose
     if (args.with) {
-      const game = await program(env, args, 'game')
+      const input = await readSource(env, args)
+      const raw = input.value
+      const kind =
+        raw && typeof raw === 'object' && 'kind' in raw && raw.kind === 'domain' ? 'domain' : 'game'
+      const game = await programSource(env, args, input, kind)
       const mapped = await readOperand(env, args.with, 'with')
       const fields = mapped.interpret(networkSchema.shape.fields.parse)
       diagnose = overlaidSource(game.diagnose, ['fields'], mapped.diagnose)
-      base = located(diagnose, () => network(game.plan.ir, fields))
+      base = located(diagnose, () => network(game.kind === 'domain' ? game.ir : game.plan.ir, fields))
     } else {
       const host = await readSource(env, args)
       base = host.interpret(networkSchema.parse)
       diagnose = host.diagnose
+    }
+    if (args.grants) {
+      const input = await readOperand(env, args.grants, 'grants')
+      const grants = input.interpret(networkSchema.shape.grants.unwrap().parse)
+      const offset = base.grants?.length ?? 0
+      diagnose = remapSource(diagnose, input.diagnose, ([key, index, ...path]) =>
+        key === 'grants' && typeof index === 'number' && index >= offset
+          ? [index - offset, ...path]
+          : undefined,
+      )
+      base = located(diagnose, () => network(base, grants))
     }
     if (args.contract) {
       const requirements = await readOperand(env, args.contract, 'contract')

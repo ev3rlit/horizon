@@ -134,7 +134,41 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     resource: { kind: 'pipeline' },
     arguments: { file: pipelinePath },
   }
-  const commands = [request, earlier, invalid, denied, wrong, resources, ...language, ...selected, run]
+  const kiosk = 'node_modules/@everlight/cli/examples/counter.'
+  const authority = cli([
+    'compose',
+    'network',
+    '-f',
+    kiosk + 'domain.yaml',
+    '--with',
+    kiosk + 'fields.yaml',
+    '--contract',
+    kiosk + 'contract.yaml',
+    '--grants',
+    kiosk + 'grants.yaml',
+    '--pass-through',
+  ])
+  await writeFile(join(dir, 'kiosk.json'), JSON.stringify(authority))
+  for (const key of ['kiosk.json', kiosk + 'recover.yaml']) files.push([key, await get(join(dir, key))])
+  const network = ['Ada', 'Bo'].map((peer) => ({
+    ...request,
+    requestId: 'orders-' + peer,
+    verb: 'replay',
+    resource: { kind: 'network' },
+    arguments: { file: 'kiosk.json', peer, actions: kiosk + 'recover.yaml' },
+  }))
+  const commands = [
+    request,
+    earlier,
+    invalid,
+    denied,
+    wrong,
+    resources,
+    ...language,
+    ...selected,
+    run,
+    ...network,
+  ]
   const expected = [
     scout,
     cli(['inspect', 'entity', 'Scout', ...params.slice(0, -1), '5s', '--request-id', 'early']),
@@ -157,6 +191,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ),
     ),
     cli(['--request', '-', '--read-only'], 0, JSON.stringify(run)),
+    ...network.map((cmd, i) => cli(['--request', '-', '--read-only'], i, JSON.stringify(cmd))),
   ]
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH
@@ -239,6 +274,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       completed: ['compile', request.requestId],
       result: scout.value,
     })
+    assert.equal(actual[15].value.values['Counter.cash'], 8)
+    assert.deepEqual(actual[15].value.steps[0].confirmation, { epoch: 1, tick: 100000 })
+    assert.equal(actual[16].error.code, 'network.authority')
+    assert.doesNotMatch(JSON.stringify(actual[16].observed), /Ada|cash|items|buy|unitPrice/)
     return {
       version: browser.version(),
       responses: actual.length,

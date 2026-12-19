@@ -1,0 +1,10 @@
+- "at": 0
+  "kind": "act"
+  "id": "buy"
+  "value": 3
+  "lostReplies": 2
+  "repeat": 2
+- "at": "10ms"
+  "kind": "sync"
+- "at": "20ms"
+  "kind": "reconnect"

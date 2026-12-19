@@ -1,0 +1,7 @@
+- kind: act
+  at: 100ms
+  id: buy
+  value: 3
+  lostReplies: 3
+  onUnavailable: confirm
+- {kind: confirm, at: 250ms, sequence: 1}

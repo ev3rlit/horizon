@@ -1,0 +1,30 @@
+- "kind": "replicate"
+  "signal":
+    "kind": "ref"
+    "entity": "Counter"
+    "component": "stock"
+  "authority":
+    "kind": "server"
+  "policies": []
+- "kind": "replicate"
+  "signal":
+    "kind": "ref"
+    "entity": "Counter"
+    "component": "cash"
+  "authority":
+    "kind": "server"
+  "policies":
+    - "kind": "visible"
+      "peers":
+        - "Ada"
+- "kind": "replicate"
+  "signal":
+    "kind": "ref"
+    "entity": "Counter"
+    "component": "items"
+  "authority":
+    "kind": "server"
+  "policies":
+    - "kind": "visible"
+      "peers":
+        - "Ada"
