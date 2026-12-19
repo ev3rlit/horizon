@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H45 · 명시한 작업자 수와 취소·재시도 정책
+
+- `packages/cli/src/{core,core-node,node,protocol,service,trials}.ts`, `build.mjs`, `tests/{trial-workers.test.ts,registry.test.ts,consumer.mjs}`, `examples/ferry.task.yaml`, README와 두 가이드. 코어의 `TrialPlan.dispatch`와 `everlight-engine/trials/node`를 호스트에 연결했다. `run trials --workers N`에서만 별도 작업자를 시작한다. `--task`에서 받은 정책은 호스트의 실행 기한을 늘릴 수 없다. 실행 효과와 권한이 없는 핸들러에는 풀이 전달되지 않는다.
+- 최초 3건 실패. `tsx`가 준비한 내부 스레드는 실제 이름으로 확인해 집계에서 제외했다. 1밀리초 기한을 표준 입력에도 적용해 `input.timeout`이 먼저 발생한 사례는 정책 파일로 분리해 `task.timeout`을 따로 검증했다. 실제 작업자 1·2·3개, 진행 중 취소, 손실과 재시도, 밀집한 6번째 행의 오류 경로, `SIGINT` 후 단일 JSON, 종료 후 잔여 작업자 0개를 검사했다. A의 타입 검사와 전체 259건 통과.
+- `npm --prefix packages/cli run build` 후 시드 5개의 순차·3개 작업자 보고서는 `cmp`로 각각 6,098바이트 일치했다. 코어 패키지의 `trials/node` 공개 후 `node packages/cli/tests/consumer.mjs`에서 실제 설치본, 엄격한 타입, 가이드 45블록 통과. `artifacts/cli/{phase-h45-before.log,phase-h45-threads.log,phase-h45-signal.log,phase-h45.log,phase-h45-consumer.json,h45-serial.json,h45-workers.json}`. 속도 향상은 비교하지 않았다.
+- 다음은 `everlight-engine/trials/web`로 브라우저가 작업자를 직접 여는 경우다. 실제 설치본의 브라우저 예제를 번들링하고 순차·병렬·Node의 결과, 취소 후 재실행과 잔여 작업자 0개를 확인한다.
+
 ## 2026-12-20 KST · H44 · 여러 시드로 실행하기와 실패한 행의 관찰값 보존
 
 - `packages/cli/src/{core,index,recordings,trials}.ts`, `build.mjs`, `tests/{trials.test.ts,browser-sdk.mjs}`, README와 명령 가이드. 코어 `70542c4`의 `everlight-engine/trials`와 연결해 `create/compose/validate/compile/run trials`, `validate trial-report`와 `inspect trial`을 추가했다. `seeds`에 공통 대형 배열을 넣기 전에 ID와 시드를 전개해 `trials`가 확장 한도를 검사할 때까지 배열을 공유한다. 새 입력의 오류는 보조 문서에 연결하고 인자에서 만든 이름과 관측값은 문서 위치로 표시하지 않는다.

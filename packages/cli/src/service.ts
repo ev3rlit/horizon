@@ -21,7 +21,11 @@ export function readOnlyPermissions(env: Environment) {
 /** A handler receives the host's granted capabilities. A read or preview can
  * use document hashes and checks but can never publish through the command port. */
 function scopedEnvironment(host: Environment, op: Operation, preview: boolean): Environment {
-  const env = bindEnvironment(host)
+  const bound = bindEnvironment(host)
+  const env =
+    op.effect === 'execute' && !preview && host.permissions.includes('execute')
+      ? bound
+      : { ...bound, trialPool: undefined }
   function denied(permission: string): never {
     reject('permission.denied', ['permissions'], '명령에서 사용할 수 없는 호스트 기능입니다.', {
       permission,

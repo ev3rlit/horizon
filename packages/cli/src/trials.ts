@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import {
   compileTrials,
+  milliseconds,
+  task,
+  taskSchema,
+  timeout,
   readTrials,
   trials,
   trial,
@@ -17,7 +21,7 @@ import { passThrough, readFile, runFile } from './contracts.js'
 import { located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { remapSource } from './locations.js'
 import { recordingInput, recordingTarget } from './recordings.js'
-import { inputFile, ObservedFailure, reject, text, unwrap } from './protocol.js'
+import { inputFile, ObservedFailure, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const identifier = trialsSchema.shape.runs.element.shape.id
@@ -86,6 +90,16 @@ function complete(runs: TrialReport, diagnose: Diagnose) {
   const error = result.ok ? issue('trial.stopped', { path: ['runs', failed] }) : result.error
   throw new ObservedFailure(error, { runs }, diagnose(error))
 }
+async function workerTask(env: Environment, file?: string) {
+  const spec = file ? (await readOperand(env, file, 'task')).interpret(taskSchema.parse) : undefined
+  const policies = spec?.policies ?? []
+  const declared = policies.find((p) => p.kind === 'timeout')?.duration
+  // The task may shorten the host's deadline but cannot extend it.
+  const maximum = milliseconds(env.timeoutMs ?? 30000)
+  const deadline = declared !== undefined && declared < maximum ? declared : maximum
+  return task(spec?.id ?? 'trials', ...policies.filter((p) => p.kind !== 'timeout'), timeout(deadline))
+}
+
 const group: Resource = {
   kind: 'trials',
   identifier,
@@ -162,12 +176,36 @@ const group: Resource = {
       ...runFile,
       verb: 'run',
       summary: 'Collect one result per recording in declaration order',
-      args: z.strictObject({ ...source, passThrough }),
+      args: z.strictObject({
+        ...source,
+        passThrough,
+        workers: z
+          .int()
+          .min(1)
+          .max(16)
+          .describe('Use this many host workers instead of a sequential run')
+          .optional(),
+        task: inputFile('Task policies for worker execution (- for stdin)').optional(),
+      }),
       result: trialReportSchema,
       async run({ env }, args) {
+        if (args.task && !args.workers)
+          reject('input.conflict', ['arguments', 'task'], '작업자 실행에는 --workers를 함께 지정하세요.')
+        if (args.workers && !env.trialPool)
+          reject(
+            'trial.unavailable',
+            ['arguments', 'workers'],
+            '이 호스트가 제공하는 작업자 풀이 없습니다.',
+          )
         const main = await readSource(env, args)
         const plan = main.interpret(compileTrials)
-        return complete(unwrap(plan.run()), main.diagnose)
+        if (!args.workers) return complete(unwrap(plan.run()), main.diagnose)
+        const policy = await workerTask(env, args.task)
+        const result = await plan.dispatch(env.trialPool!(args.workers), {
+          signal: env.signal,
+          task: policy,
+        })
+        return complete(unwrap(result), main.diagnose)
       },
     }),
   ],

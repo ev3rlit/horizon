@@ -1,4 +1,4 @@
-// The only repository imports. build.mjs resolves these to the installed public exports.
+// Host-neutral repository imports. build.mjs links these and core-node.ts to public exports.
 export {
   asIssue,
   EngineFault,
@@ -87,6 +87,7 @@ export {
   seeds,
   trialsSchema,
   trialReportSchema,
+  type TrialPool,
   type TrialReport,
   type Trials,
 } from '../../../src/engine/trials/index.js'

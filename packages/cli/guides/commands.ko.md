@@ -291,6 +291,19 @@ everlight inspect trial morning-7 -f tickets.report.json --json |
 - 코어는 최대 128개 관측값과 2,048개 실행을 허용한다. 행마다 JSON 값 250,000개, 전체 4,000,000개까지 수집한다. `trial.captureLimit`은 한 행의 수집이 실패한 경우다. `trial.reportLimit`이면 전체 결과를 내보낼 수 없다. `--pass-through`로 다른 명령에 넘길 때는 선언의 노드 제한과 4 MiB 제한도 적용된다. 큰 실험은 관측 대상을 줄이거나 시드 묶음을 나누어 저장한다.
 - `validate trial-report`는 저장한 결과의 구조를 검사한다. `inspect trial`은 다시 실행하지 않고 이름 하나로 결과를 찾는다. 일치하는 이름이 여러 개면 조회가 실패한다.
 
+### 작업자를 지정해 같은 결과 얻기
+
+```sh
+everlight validate task -f examples/ferry.task.yaml --json
+everlight run trials -f day.trials.json --workers 2 --task examples/ferry.task.yaml \
+  --timeout 10000 --pass-through > workers.report.json
+cmp tickets.report.json workers.report.json
+```
+
+기본 실행은 현재 프로세스에서 순서대로 처리한다. `--workers`에 1~16을 주면 호스트가 제공한 작업자로 분할한다. 실제 작업자 수는 실행 수를 넘지 않는다. `--workers 1`도 별도 작업자를 만든다. 결과와 실패한 행의 인덱스는 원래 선언 순서를 따른다.
+
+`--task`는 작업자를 지정했을 때 사용할 선언이다. 예제는 전체 8초 안에 `trial.worker`가 발생할 때만 20밀리초 뒤 한 번 더 시도한다. `--timeout`은 밀리초 단위 상한이다. 정책의 시간 제한과 이 상한 중 짧은 쪽을 사용한다. 표준 입력을 읽는 동안 상한을 넘기면 `input.timeout`, 분할 실행 중이면 `task.timeout`이다. 취소·시간 초과·작업자 통신 실패로 실행이 끝나면 개별 작업자의 부분 결과는 내보내지 않는다.
+
 ### 규칙의 오류와 원문 확인하기
 
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.

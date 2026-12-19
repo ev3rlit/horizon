@@ -9,6 +9,7 @@ import {
   type PluginRegistry,
   type Result,
   type SourcePath,
+  type TrialPool,
 } from './core.js'
 
 export const text = z
@@ -94,6 +95,8 @@ export type Environment = {
   readonly stdin?: () => Promise<string>
   readonly signal?: AbortSignal
   readonly timeoutMs?: number
+  /** Only a trusted host selects worker code. Each dispatch owns its workers. */
+  readonly trialPool?: (size: number) => TrialPool
   readonly onEvent?: (event: SessionEvent, signal: AbortSignal) => void | Promise<void>
   readonly subscribeFile?: (file: string) => Subscription | Promise<Subscription>
   readonly documents?: Documents
@@ -116,6 +119,7 @@ export function bindEnvironment(host: Environment): Environment {
     stdin: host.stdin?.bind(host),
     signal: host.signal,
     timeoutMs: host.timeoutMs,
+    trialPool: host.trialPool?.bind(host),
     onEvent: host.onEvent?.bind(host),
     subscribeFile: host.subscribeFile?.bind(host),
     documents: host.documents,

@@ -65,6 +65,7 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 | `listFiles`, `subscribeFile`, `onEvent` | 목록과 파일 변경 알림, 성공적으로 전달한 이벤트를 처리한다. 알림을 합쳐도 이력의 순번을 기준으로 읽는다. `close`는 구독을 해제한다. |
 | `plugins` | `everlight-engine/plugins`의 `registry(...)`로 만든 신뢰하는 구현 목록이다. 지정하면 예제 패키지 목록을 대체한다. 빈 등록소도 허용한다. 선택 파일에서 코드 경로나 설치 URL을 읽지 않는다. |
 | `migrations` | 호스트가 신뢰하는 게임 데이터 변환 함수를 이름으로 제공한다. 저장 정책에는 이름과 시작 버전만 둔다. |
+| `trialPool` | `run trials --workers N`에서 `TrialPool`을 만드는 호스트 함수다. Node 호스트의 기본값은 `everlight-engine/trials/node`의 `nodeWorkers`다. 실행 권한과 실행 효과가 있는 핸들러에만 노출된다. 주입되지 않은 호스트에 작업자를 요청하면 `trial.unavailable`로 실패한다. |
 | `signal`, `timeoutMs` | 취소와 이벤트 대기 한도를 전달한다. 비동기 수신자는 신호에 반응하고 대기 중인 전송을 해제한다. |
 
 ## 등록소의 경계

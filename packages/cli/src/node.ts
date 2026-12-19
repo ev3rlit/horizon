@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, open, readdir, realpath, rename, stat, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { asIssue, EngineFault, issue } from './core.js'
+import { nodeWorkers } from './core-node.js'
 import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
 
 const size = 4 * 1024 * 1024
@@ -189,7 +190,10 @@ function subscribe(base: string, file: string) {
 export function localEnvironment(
   project = '.',
   options: Partial<
-    Pick<Environment, 'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent' | 'migrations'>
+    Pick<
+      Environment,
+      'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent' | 'migrations' | 'trialPool'
+    >
   > = {},
 ): Environment {
   const base = resolve(project)
@@ -212,6 +216,7 @@ export function localEnvironment(
   return {
     project,
     permissions,
+    trialPool: nodeWorkers,
     ...options,
     subscribeFile: (file) => subscribe(base, file),
     async listFiles() {

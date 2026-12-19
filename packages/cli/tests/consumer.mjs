@@ -663,6 +663,7 @@ try {
     const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
     if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
     const env: Environment = { ...localEnvironment(), plugins:pluginRegistry() }
+    if (env.trialPool?.(2).size !== 2) throw Error('Worker pool factory')
     const registry = createRegistry()
     const remove: () => void = registry.registerAll(...workspaceResources)
     remove()

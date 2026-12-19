@@ -36,10 +36,11 @@ const api = new Map([
   ['network', 'network'],
   ['streaming', 'streaming'],
   ['trials', 'trials'],
+  ['trials/node', 'trials/node'],
 ])
 function exportPath(path) {
-  const part = path.split('/engine/')[1].split('/')[0].replace(/\.js$/, '')
-  const entry = api.get(part)
+  const part = path.split('/engine/')[1].replace(/\.js$/, '')
+  const entry = api.get(part) ?? api.get(part.split('/')[0])
   if (!entry || !engine.exports['./' + entry]) throw Error('Missing public engine export for ' + path)
   return engine.name + '/' + entry
 }
@@ -64,7 +65,8 @@ function checkEntrypoints({ outputs }) {
         throw Error('Workspace reached from ' + name)
       for (const dep of chunk.imports) {
         if (dep.external) {
-          if (dep.path.startsWith('node:')) hostModules.add(dep.path)
+          if (dep.path.startsWith('node:') || dep.path === engine.name + '/trials/node')
+            hostModules.add(dep.path)
         } else if (dep.kind !== 'dynamic-import') inspect(dep.path)
       }
     }
@@ -163,7 +165,7 @@ try {
   }
   await writeFile(
     join(types, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
   const { scripts: _, ...distribution } = manifest
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')

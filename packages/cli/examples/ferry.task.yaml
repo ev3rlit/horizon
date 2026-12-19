@@ -1,0 +1,12 @@
+kind: task
+version: 1
+id: ferry.crossings
+policies:
+  - kind: timeout
+    duration: 8
+  - kind: retry
+    attempts: 2
+    codes: [trial.worker]
+  - kind: backoff
+    delay: 0.02
+    factor: 1

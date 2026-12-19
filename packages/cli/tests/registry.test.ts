@@ -148,6 +148,44 @@ test('preview and read handlers cannot accidentally publish through a host docum
   assert.equal(writes, 1)
 })
 
+test('only execution handlers can acquire the host worker pool and the factory retains its receiver', async () => {
+  class Project {
+    readonly project = '.'
+    readonly permissions = ['read', 'execute'] as const
+    #calls = 0
+    get count() {
+      return this.#calls
+    }
+    async read() {
+      return ''
+    }
+    trialPool(size: number) {
+      this.#calls++
+      return { size, run: async () => assert.fail('this test only acquires the pool') }
+    }
+  }
+  const host = new Project()
+  for (const effect of ['read', 'execute'] as const) {
+    const registry = createRegistry(
+      moduleFor(
+        operation({
+          verb: 'report',
+          effect,
+          summary: 'Inspect worker capacity',
+          permissions: [effect],
+          args: z.strictObject({}),
+          result: z.int(),
+          run: ({ env }) => env.trialPool?.(2).size ?? 0,
+        }),
+      ),
+    )
+    const answer = await runCli(['report', 'wx', '--json'], registry, 'pool', () => host)
+    assert.equal(answer.code, 0, answer.stdout)
+    assert.equal(JSON.parse(answer.stdout).value, effect === 'execute' ? 2 : 0)
+  }
+  assert.equal(host.count, 1)
+})
+
 test('structured option values use the engine JSON reader, with duplicate and incomplete values rejected', async () => {
   const registry = createRegistry(
     moduleFor(
