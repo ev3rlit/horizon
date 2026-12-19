@@ -321,3 +321,19 @@ assert.equal(text.slice(diagnostic.start.offset, diagnostic.end.offset), '"?"')
 ```sh
 node --import tsx --test tests/composition-{locations,inspect,plugin}.test.ts
 ```
+
+## Studio에서 같은 위치 확인하기
+
+상단의 파일 모양 **선언 검사**를 열면 현재 편집 중인 월드를 복사합니다. **파일 열기**로 JSON이나 YAML을 선택하거나 원문을 붙여넣고 형식을 고릅니다. 시각을 비우면 마지막 입력 시각까지 실행합니다. 입력이 없으면 0초까지만 실행합니다. 예를 들어 `works/expedition.scenario.yaml`을 열고 5.5초를 입력한 후 **검사 실행**을 누르면 엔티티 2개, 규칙 6개와 출력 1건이 표시됩니다.
+
+- 게임, 기능 합성, 월드, 시나리오와 도메인을 검사합니다. 시나리오에는 동봉한 `works/data/catalog.json`을 사용합니다. 다른 카탈로그는 CLI의 `--data`로 지정하세요.
+- 오른쪽 목록의 오류나 원인을 누르면 편집기에서 그 위치가 선택됩니다. 시뮬레이션은 별도 작업에서 실행하고 출력을 개수로만 집계합니다. 열린 월드와 실행 취소 기록은 유지됩니다.
+- 원문이나 검사 시각을 바꾸면 기존 결과를 지웁니다. `Ctrl / ⌘ + Enter`로 다시 검사하고, **사본 저장**으로 수정한 파일을 내려받습니다. 창을 닫으면 저장하지 않은 사본은 사라집니다.
+- Studio의 입력 한도는 4 MiB이고 한 번의 검사는 12초 뒤 취소됩니다. 처음 200건의 진단을 화면에 표시합니다. **검사 중지**나 창 닫기에서도 작업을 해제합니다.
+
+```sh
+npm run test:studio:source
+GL=1 npm run test:studio:source
+npm run package
+ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:studio:source
+```

@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio 원문 검사와 사본 저장
+
+- `bbd7f1d`의 저작 위치 API를 `src/studio/App.tsx`, `SourceInspector.tsx`와 `source-review.ts`에 연결했다. 현재 월드의 사본 또는 JSON/YAML 파일을 별도 Worker에서 검사하고 성공하면 규칙·엔티티·복구·출력 수를 표시한다. 원인 선택 시 원문을 선택하고 행 번호를 맞춘다. `review-task.ts`의 `using`과 `timeout`으로 중단·실패·성공 모두 자원을 정리한다. `docs/algebra.ko.md`에 사용법과 한도를 적었다. Studio는 동봉 카탈로그를 사용한다.
+- `tests/studio-source.mjs`로 선택 문자열, 행·열과 줄 번호의 화면 위치, 편집 후 저장, 빠른 취소와 월드 보존을 검사했다. 최초 검사에서 로딩 전 이름을 읽고, 스크롤 직후 이전 행 번호가 남는 문제를 확인해 수정했다. Chrome WebGPU, WebGL 2, ASAR 모두 통과했다. `artifacts/engine/source-studio-{align,webgl,asar}/result.json`과 `gate.json.png`가 근거다. `npm run test:composition:studio`, `npm run test:frame-pipeline`, `npm run package` 후 `npm run test:player` 11개 월드, `npm run check`, `npm run test:composition` 188건 통과. 기존 편집기·패키지의 다른 변경은 보존했다.
+- 다음은 네트워크 확장이다. 플러그인이 외부에 보낼 필드와 요구 권한을 선언하고, 호스트에서 복제 설정을 빠뜨린 경우 원본 위치를 보고하며 소유자만 볼 수 있는 상태는 다른 클라이언트로 나가지 않도록 검증한다.
+
 ## 2026-12-20 KST · 원문 위치와 CLI 오류 대조
 
 - `src/engine/{authoring,source-text,diagnostics}.ts`에 `declarationSource`를 추가했다. `trace`가 게임 조립 과정에서 여러 엔티티·시스템, 교체, 카탈로그 행을 작성 위치와 연결한다. `diagnose`는 원래 오류를 그대로 두고 UTF-16 범위, 원인과 병행 분기별 위치를 돌려준다. `scripts/inspect-game.ts`의 `locations`는 원문, 리플레이와 행동 파일을 구분한다. `docs/algebra.ko.md`에 공개 예제를 실었다.

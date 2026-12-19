@@ -1,0 +1,354 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ArrowDownToLine,
+  Braces,
+  CheckCircle2,
+  CircleAlert,
+  CornerDownRight,
+  FileCode2,
+  FileUp,
+  LocateFixed,
+  Play,
+  Square,
+  X,
+} from 'lucide-react'
+import { download } from '../host/download'
+import type { Diagnostic } from '../engine/authoring'
+import type { World } from '../engine/world'
+import { review } from './review-task'
+import type { Review, ReviewRequest } from './source-review'
+import './source-inspector.css'
+
+const limit = 4 * 1024 * 1024
+const labels = {
+  game: '게임',
+  features: '기능 합성',
+  world: '월드',
+  scenario: '시나리오',
+  domain: '도메인',
+}
+const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
+const leading = 22
+type Draft = Omit<ReviewRequest, 'through'>
+type State = 'idle' | 'busy' | 'stopped' | Review | { message: string }
+function status(state: State) {
+  if (state === 'idle') return '검사 대기'
+  if (state === 'busy') return '검사 중'
+  if (state === 'stopped') return '검사 중지됨'
+  if ('message' in state) return '검사 중단'
+  return state.ok ? '검사 통과' : '문제 ' + state.locations.length + '건'
+}
+function pathOf(path: Diagnostic['source']) {
+  return (
+    path.map((key, i) => (typeof key === 'number' ? '[' + key + ']' : (i ? '.' : '') + key)).join('') ||
+    '문서 전체'
+  )
+}
+
+export default function SourceInspector({ world, close }: { world: World; close: () => void }) {
+  const panel = useRef<HTMLDialogElement>(null)
+  const editor = useRef<HTMLTextAreaElement>(null)
+  const file = useRef<HTMLInputElement>(null)
+  const clock = useRef<HTMLInputElement>(null)
+  const active = useRef<AbortController | null>(null)
+  const revision = useRef(0)
+  const [doc, edit] = useState<Draft>(() => ({
+    name: world.name + '.json',
+    text: JSON.stringify(world, null, 2),
+    format: 'json',
+  }))
+  const [state, set] = useState<State>('idle')
+  const [selected, select] = useState<number>()
+  const [scroll, move] = useState(0)
+  const [through, seek] = useState('')
+  const count = useMemo(() => 1 + (doc.text.match(/\r\n?|\n/g)?.length ?? 0), [doc.text])
+  const first = Math.floor(scroll / leading)
+  const busy = state === 'busy'
+  const result = typeof state === 'object' && 'ok' in state ? state : undefined
+  useEffect(() => {
+    const dialog = panel.current!
+    dialog.showModal()
+    return () => {
+      revision.current++
+      active.current?.abort()
+      dialog.close()
+    }
+  }, [])
+  function reset(next: State = 'idle') {
+    revision.current++
+    active.current?.abort()
+    active.current = null
+    select(undefined)
+    set(next)
+  }
+  function change(next: Draft) {
+    reset()
+    edit(next)
+  }
+  async function open(input?: File) {
+    if (!input) return
+    reset()
+    const request = revision.current
+    if (input.size > limit) return set({ message: '파일 크기는 4 MiB 이하여야 합니다.' })
+    if (!/\.(json|ya?ml)$/i.test(input.name))
+      return set({ message: 'JSON 또는 YAML 파일을 선택하세요.' })
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+        await input.arrayBuffer(),
+      )
+      if (request !== revision.current) return
+      edit({ text, name: input.name, format: /\.json$/i.test(input.name) ? 'json' : 'yaml' })
+      if (editor.current) {
+        editor.current.scrollTop = 0
+        editor.current.scrollLeft = 0
+      }
+      move(0)
+    } catch {
+      if (request === revision.current) set({ message: 'UTF-8 원문을 읽지 못했습니다.' })
+    }
+  }
+  async function run() {
+    if (!doc.text.trim() || !clock.current?.reportValidity()) return
+    reset('busy')
+    if (new Blob([doc.text]).size > limit) return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
+    const current = (active.current = new AbortController())
+    const checked = await review(
+      { ...doc, through: through === '' ? undefined : Number(through) },
+      current.signal,
+    )
+    if (active.current !== current || current.signal.aborted) return
+    active.current = null
+    set(
+      checked.ok
+        ? checked.value
+        : {
+            message:
+              checked.error.code === 'task.timeout'
+                ? '12초 안에 끝나지 않아 중지했습니다. 검사 시각을 앞당겨 보세요.'
+                : checked.error.message || checked.error.code,
+          },
+    )
+  }
+  function go(item: Diagnostic, index: number) {
+    const input = editor.current!
+    // Textareas normalize CRLF, source positions retain the original file.
+    const offset = (n: number) => doc.text.slice(0, n).replace(/\r\n/g, '\n').length
+    input.focus({ preventScroll: true })
+    input.setSelectionRange(offset(item.start.offset), offset(item.end.offset))
+    input.scrollTop = Math.max(0, (item.start.line - 1) * leading - input.clientHeight * 0.32)
+    input.scrollLeft = Math.max(0, (item.start.column - 1) * 8 - input.clientWidth * 0.25)
+    move(input.scrollTop)
+    select(index)
+  }
+  function save() {
+    const name = doc.name.replace(/\.(json|ya?ml)$/i, '') + '.' + doc.format
+    download(new Blob([doc.text], { type: 'text/plain;charset=utf-8' }), name)
+  }
+  return (
+    <dialog
+      ref={panel}
+      className="source-inspector"
+      aria-labelledby="source-title"
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (!(e.ctrlKey || e.metaKey)) return
+        if (e.key === 'Enter' || e.code === 'KeyS' || e.code === 'KeyO') {
+          e.preventDefault()
+          if (e.key === 'Enter') void run()
+          else if (e.code === 'KeyS') save()
+          else file.current?.click()
+        }
+      }}
+      onDragOver={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        void open(e.dataTransfer.files[0])
+      }}
+    >
+      <div className="source-top">
+        <FileCode2 />
+        <h2 id="source-title">선언 검사</h2>
+        <span className="source-file" title={doc.name}>
+          {doc.name}
+        </span>
+        <button onClick={() => file.current?.click()}>
+          <FileUp />
+          파일 열기
+        </button>
+        <input
+          type="file"
+          hidden
+          ref={file}
+          accept=".json,.yaml,.yml"
+          onChange={(e) => {
+            void open(e.currentTarget.files?.[0])
+            e.currentTarget.value = ''
+          }}
+        />
+        <button onClick={save} disabled={!doc.text}>
+          <ArrowDownToLine />
+          사본 저장
+        </button>
+        <button className="icon" aria-label="검사 닫기" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="source-body">
+        <div className="source-doc">
+          <div className="source-controls">
+            <Braces />
+            <select
+              aria-label="선언 형식"
+              value={doc.format}
+              onChange={(e) => change({ ...doc, format: e.target.value as Draft['format'] })}
+            >
+              <option value="json">JSON</option>
+              <option value="yaml">YAML</option>
+            </select>
+            <span>{count.toLocaleString()}행</span>
+            <div className="spacer" />
+            <label>
+              검사 시각{' '}
+              <input
+                ref={clock}
+                type="number"
+                min="0"
+                max="86400"
+                step="0.000001"
+                placeholder="자동"
+                value={through}
+                aria-label="검사 시각 (초)"
+                onChange={(e) => {
+                  reset()
+                  seek(e.target.value)
+                }}
+              />
+              초
+            </label>
+            {busy ? (
+              <button className="source-run" onClick={() => reset('stopped')}>
+                <Square />
+                검사 중지
+              </button>
+            ) : (
+              <button
+                className="source-run"
+                onClick={() => void run()}
+                disabled={!doc.text.trim()}
+                title="Ctrl / ⌘ + Enter"
+              >
+                <Play />
+                검사 실행
+              </button>
+            )}
+          </div>
+          <div className="source-code">
+            <div aria-hidden className="line-numbers">
+              <div style={{ transform: 'translateY(-' + (scroll % leading) + 'px)' }}>
+                {Array.from({ length: Math.max(0, Math.min(100, count - first)) }, (_, i) => (
+                  <div
+                    key={first + i}
+                    className={
+                      result &&
+                      !result.ok &&
+                      selected !== undefined &&
+                      result.locations[selected]?.start.line === first + i + 1
+                        ? 'marked'
+                        : ''
+                    }
+                  >
+                    {first + i + 1}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <textarea
+              ref={editor}
+              value={doc.text}
+              onChange={(e) => change({ ...doc, text: e.target.value })}
+              onScroll={(e) => move(e.currentTarget.scrollTop)}
+              wrap="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="선언 원문"
+            />
+          </div>
+        </div>
+        <section className="source-report" aria-label="검사 결과">
+          <div
+            className={'report-head ' + (result?.ok ? 'passed' : result ? 'failed' : '')}
+            role="status"
+          >
+            {result?.ok ? <CheckCircle2 /> : result ? <CircleAlert /> : <LocateFixed />}
+            {status(state)}
+          </div>
+          {typeof state === 'object' && 'message' in state && <p>{state.message}</p>}
+          {typeof state === 'string' && (
+            <p>
+              {busy
+                ? '선언과 실행 결과를 확인하고 있습니다.'
+                : 'JSON 또는 YAML로 작성한 게임, 월드, 시나리오와 도메인을 검사합니다. 오류를 선택하면 원문에서 해당 위치로 이동합니다.'}
+            </p>
+          )}
+          {result?.ok && (
+            <dl>
+              <dt>선언</dt>
+              <dd>{labels[result.kind]}</dd>
+              <dt>실행 시각</dt>
+              <dd>{result.time}초</dd>
+              <dt>엔티티</dt>
+              <dd>{result.entities}</dd>
+              <dt>규칙</dt>
+              <dd>{result.rules}</dd>
+              <dt>출력</dt>
+              <dd>{result.outputs}</dd>
+              <dt>복구한 오류</dt>
+              <dd>{result.recovered}</dd>
+            </dl>
+          )}
+          {result && !result.ok && (
+            <div className="source-issues">
+              {result.locations.slice(0, 200).map((entry, i) => (
+                <button
+                  key={i}
+                  data-diagnostic={i}
+                  aria-pressed={selected === i}
+                  onClick={() => go(entry, i)}
+                >
+                  <span className="issue-line">
+                    {entry.parent !== undefined && <CornerDownRight />}
+                    {entry.branch !== undefined
+                      ? '분기 ' + (entry.branch + 1)
+                      : entry.parent !== undefined
+                        ? '원인'
+                        : matches[entry.match]}
+                    <span className="spacer" />
+                    {entry.start.line}행 {entry.start.column}열
+                  </span>
+                  <b>{entry.code}</b>
+                  {entry.message && <span>{entry.message}</span>}
+                  <code>{pathOf(entry.origin ?? entry.source)}</code>
+                </button>
+              ))}
+              {result.locations.length > 200 && (
+                <p>앞 200건을 표시합니다. 전체 위치는 CLI에서 확인할 수 있습니다.</p>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+      <div className="source-note">
+        열린 월드는 그대로 유지됩니다. 수정한 원문은 사본으로 저장하세요.<span>Ctrl / ⌘ + Enter</span>
+      </div>
+    </dialog>
+  )
+}

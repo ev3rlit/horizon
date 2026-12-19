@@ -43,6 +43,7 @@
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
     "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
+    "test:studio:source": "node --import tsx tests/studio-source.mjs",
     "test:iteration": "node tests/iteration.mjs",
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",

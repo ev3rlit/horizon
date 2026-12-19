@@ -12,6 +12,7 @@ import {
   CircleHelp,
   DiamondPlus,
   Download,
+  FileCode2,
   Film,
   Globe2,
   Keyboard,
@@ -38,6 +39,7 @@ import { timecode } from '../engine/shot'
 
 const ReliefMap = lazy(() => import('./ReliefMap'))
 const FieldGuide = lazy(() => import('./FieldGuide'))
+const SourceInspector = lazy(() => import('./SourceInspector'))
 
 function IconButton({
   label,
@@ -207,6 +209,7 @@ function Help({ close }: { close: () => void }) {
 function Workspace({ s }: { s: Studio }) {
   const guide = s.tool === 'guide'
   const [menu, showMenu] = useState(false),
+    [checking, showInspector] = useState(false),
     [help, showHelp] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const { world, manual } = s.engine
@@ -350,6 +353,9 @@ function Workspace({ s }: { s: Studio }) {
           <Activity />
         </button>
         <div className="divider" />
+        <IconButton label="선언 검사" disabled={s.loading || !world} onClick={() => showInspector(true)}>
+          <FileCode2 />
+        </IconButton>
         <IconButton label="단축키" onClick={() => showHelp(true)}>
           <CircleHelp />
         </IconButton>
@@ -461,6 +467,11 @@ function Workspace({ s }: { s: Studio }) {
       </div>
       {s.inspector && world && <Inspector s={s} />}
       <Timeline s={s} />
+      {checking && s.document && (
+        <Suspense fallback={null}>
+          <SourceInspector world={s.document} close={() => showInspector(false)} />
+        </Suspense>
+      )}
       {help && <Help close={() => showHelp(false)} />}
     </>
   )
