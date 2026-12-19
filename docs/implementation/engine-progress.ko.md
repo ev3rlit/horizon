@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · AI 경로 탐색과 행동 선택
+
+- `src/engine/ai/{schema,navigation,path,index}.ts`에 방향이 있는 통로, 동적 비용과 개방 조건, 재탐색을 추가했다. `compileNavigation`은 경로와 총비용, `navigate`는 현재 시점의 첫 명령을 제공한다. 도달 불가는 거부로 처리하며 잘못된 위치와 비용은 원본 경로가 있는 오류로 보존한다. 게임에서 노드와 통로를 선언한다. 지형 자동 분석은 범위 밖이다.
+- `tests/composition-navigation.test.ts`에서 새 API 부재를 먼저 재현했다. 센서와 관계 변화, 복원, 두 대상의 행동, 64개 그래프 4,096쌍의 별도 Floyd–Warshall 계산과 대조까지 5건 통과했다. `npm run check`, `npm run test:composition` 168건, `npm run schema`, `npm run worlds:check` 11개, `npm run test:consumer` 통과. `docs/ai.ko.md`와 `docs/behavior.schema.json`을 갱신했고 월드 스키마는 작업 전 사본과 일치한다. 근거는 `artifacts/engine/navigation-{before,oracle,consumer}.log`에 있다.
+- 이어서 선언 원문을 보존해 Studio와 CLI에서 오류 데이터의 원인과 선언 위치를 동일하게 안내하는지 검사한다.
+
 ## 2026-12-20 KST · Phase 2–3 · UI와 게임 AI가 같은 거부를 처리
 
 `0c6be3e` 이후 `src/engine/ai`가 `behavior`, `selector`, `consider`, `perform`, `onRejection`을 선언으로 컴파일한다. 도메인의 명령과 관찰식만 사용한다. 조건이 거짓이면 다음 후보를 검사하고, 확정된 작업이 없는 일치한 거부만 대체한다. 실패한 대체 행동은 원래 거부를 원인으로 남긴다. `docs/ai.ko.md`, `docs/behavior.schema.json` 및 `everlight-inspect <domain> --behavior=driver.yaml --trace` 참조.

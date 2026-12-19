@@ -33,6 +33,89 @@
           "properties": {
             "kind": {
               "type": "string",
+              "const": "navigate"
+            },
+            "map": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "navigation"
+                },
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "passages": {
+                  "minItems": 1,
+                  "maxItems": 8192,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "passage"
+                      },
+                      "from": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      "to": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      "command": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "cost": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "open": {
+                        "$ref": "#/$defs/__schema3"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "from",
+                      "to",
+                      "command",
+                      "cost"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "version",
+                "passages"
+              ],
+              "additionalProperties": false
+            },
+            "from": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "to": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "required": [
+            "kind",
+            "map",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
               "const": "perform"
             },
             "command": {
@@ -54,7 +137,7 @@
               "const": "consider"
             },
             "condition": {
-              "$ref": "#/$defs/__schema1"
+              "$ref": "#/$defs/__schema3"
             },
             "action": {
               "$ref": "#/$defs/__schema0"
@@ -118,77 +201,6 @@
       ]
     },
     "__schema1": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "enum": [
-                "above",
-                "below",
-                "equals"
-              ]
-            },
-            "left": {
-              "$ref": "#/$defs/__schema2"
-            },
-            "right": {
-              "$ref": "#/$defs/__schema2"
-            }
-          },
-          "required": [
-            "kind",
-            "left",
-            "right"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "enum": [
-                "and",
-                "or"
-              ]
-            },
-            "conditions": {
-              "minItems": 1,
-              "maxItems": 64,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema1"
-              }
-            }
-          },
-          "required": [
-            "kind",
-            "conditions"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "not"
-            },
-            "condition": {
-              "$ref": "#/$defs/__schema1"
-            }
-          },
-          "required": [
-            "kind",
-            "condition"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "__schema2": {
       "anyOf": [
         {
           "type": "number"
@@ -257,13 +269,13 @@
                   "maximum": 9007199254740991
                 },
                 "options": {
-                  "$ref": "#/$defs/__schema3"
+                  "$ref": "#/$defs/__schema2"
                 },
                 "args": {
                   "maxItems": 32,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema2"
+                    "$ref": "#/$defs/__schema1"
                   }
                 }
               },
@@ -326,10 +338,10 @@
                   ]
                 },
                 "left": {
-                  "$ref": "#/$defs/__schema2"
+                  "$ref": "#/$defs/__schema1"
                 },
                 "right": {
-                  "$ref": "#/$defs/__schema2"
+                  "$ref": "#/$defs/__schema1"
                 }
               },
               "required": [
@@ -343,7 +355,7 @@
         }
       ]
     },
-    "__schema3": {
+    "__schema2": {
       "anyOf": [
         {
           "type": "string"
@@ -360,7 +372,7 @@
         {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema3"
+            "$ref": "#/$defs/__schema2"
           }
         },
         {
@@ -369,8 +381,79 @@
             "type": "string"
           },
           "additionalProperties": {
-            "$ref": "#/$defs/__schema3"
+            "$ref": "#/$defs/__schema2"
           }
+        }
+      ]
+    },
+    "__schema3": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "above",
+                "below",
+                "equals"
+              ]
+            },
+            "left": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "right": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "conditions": {
+              "minItems": 1,
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema3"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "conditions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "not"
+            },
+            "condition": {
+              "$ref": "#/$defs/__schema3"
+            }
+          },
+          "required": [
+            "kind",
+            "condition"
+          ],
+          "additionalProperties": false
         }
       ]
     }

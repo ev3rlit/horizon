@@ -14,7 +14,13 @@ import {
 import type { DomainPlan, GamePort, Receipt } from '../domains/index.js'
 import type { ObservationPort } from '../composition/observation.js'
 import { behaviorSchema, type DecisionNode } from './schema.js'
+import { linkNavigation, type Route } from './navigation.js'
 export * from './schema.js'
+export { compileNavigation, compileNavigationResult, type Route } from './navigation.js'
+export type RouteCheck = Readonly<
+  | { path: SourcePath; route: Route; error?: never }
+  | { path: SourcePath; error: EngineIssue; route?: never }
+>
 
 export type Check = Readonly<{ path: SourcePath; matched: boolean }>
 export type Attempt = Readonly<{ path: SourcePath; command: string; error?: EngineIssue }>
@@ -23,6 +29,7 @@ export type Decision = Readonly<{
   receipt: Receipt
   attempts: readonly Attempt[]
   checks: readonly Check[]
+  routes: readonly RouteCheck[]
 }>
 type AgentPort = GamePort & ObservationPort
 type Context = {
@@ -30,6 +37,7 @@ type Context = {
   at?: number
   act: (id: string) => Result<Receipt>
   checks: Check[]
+  routes: RouteCheck[]
   attempts: Attempt[]
 }
 type Outcome = Result<Receipt> | undefined
@@ -51,16 +59,33 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
   const known = new Set(domain.ir.commands.map((command) => command.id))
   const reads = new Set<string>(),
     commands = new Set<string>()
+  function perform(ctx: Context, id: string, path: SourcePath) {
+    const result = ctx.act(id)
+    ctx.attempts.push({ command: id, path, ...(!result.ok && { error: result.error }) })
+    return result
+  }
   function link(node: DecisionNode, path: SourcePath): Choose {
     switch (node.kind) {
       case 'perform': {
         const id = node.command
         if (!known.has(id)) invalid('behavior.command', [...path, 'command'], id)
         commands.add(id)
+        return (ctx) => perform(ctx, id, path)
+      }
+      case 'navigate': {
+        const plan = linkNavigation(node, domain, entity, path)
+        for (const key of plan.reads) reads.add(key)
+        for (const id of plan.commands) commands.add(id)
         return (ctx) => {
-          const result = ctx.act(id)
-          ctx.attempts.push({ command: id, path, ...(!result.ok && { error: result.error }) })
-          return result
+          const result = plan.find(ctx.port, ctx.at)
+          if (!result.ok) {
+            ctx.routes.push({ path, error: result.error })
+            return result
+          }
+          const route = result.value
+          ctx.routes.push({ path, route })
+          if (!route.commands.length) return undefined
+          return perform(ctx, route.commands[0], [...path, 'map', 'passages', route.passages[0]])
         }
       }
       case 'selector': {
@@ -91,9 +116,9 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
         const primary = link(node.action, [...path, 'action']),
           alternative = link(node.fallback, [...path, 'fallback'])
         return (ctx) => {
-          const before = ctx.attempts.length
+          const before = ctx.attempts.length + ctx.routes.length
           const result = primary(ctx)
-          if (!result || result.ok || ctx.attempts.length === before) return result
+          if (!result || result.ok || ctx.attempts.length + ctx.routes.length === before) return result
           const { error } = result
           // A missing commit flag is ambiguous. A selector never turns
           // arbitrary command failures or partially committed work into retries.
@@ -123,7 +148,7 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
         step(at?: number): Result<Decision> {
           if (active) return err(issue('behavior.reentrant', { kind: 'rejection', context: { entity } }))
           active = true
-          const ctx: Context = { port, at, act, checks: [], attempts: [] }
+          const ctx: Context = { port, at, act, checks: [], attempts: [], routes: [] }
           try {
             const result = choose(ctx)
             if (!result)
@@ -149,7 +174,13 @@ export function compileBehavior(source: unknown, domain: DomainPlan) {
               })
             }
             return ok(
-              freeze({ entity, receipt: result.value, attempts: ctx.attempts, checks: ctx.checks }),
+              freeze({
+                entity,
+                receipt: result.value,
+                attempts: ctx.attempts,
+                checks: ctx.checks,
+                routes: ctx.routes,
+              }),
             )
           } catch (error) {
             return err(asIssue(error, 'runtime', 'behavior.failed'))
