@@ -106,6 +106,31 @@ try {
 
 예제의 `:memory:` 자리에 데이터베이스 파일 경로를 사용하면 프로세스를 종료한 뒤에도 불러올 수 있습니다. DB 연결과 저장 경로는 정책 문서에 직렬화하지 않습니다.
 
+## 브라우저 저장과 탭 간 충돌
+
+브라우저에서는 `everlight-engine/persistence/indexeddb`를 선택합니다. 전용 데이터베이스 이름으로 연결을 열고 종료 시 닫으세요. 아래는 위 예제에서 만든 `run`을 브라우저의 새 슬롯에 넣는 함수입니다.
+
+```ts
+import { compilePersistence, persistence } from 'everlight-engine/persistence'
+import { indexedDBStore } from 'everlight-engine/persistence/indexeddb'
+import type { Simulation } from 'everlight-engine/composition'
+
+export async function saveCamp(run: Simulation, revision = 0, signal?: AbortSignal) {
+  const opened = await indexedDBStore('crossing-saves', { signal })
+  if (!opened.ok) return opened
+  try {
+    const saves = compilePersistence(persistence('camp', 1), opened.value)
+    return await saves.save('dawn', run, revision, signal)
+  } finally {
+    opened.value.close()
+  }
+}
+```
+
+번호 확인과 쓰기는 같은 [읽기·쓰기 트랜잭션](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction)에서 처리합니다. 성공은 [트랜잭션 완료](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction/complete_event)까지 기다린 후 반환합니다. 두 탭이 같은 번호에서 시작하면 한 탭에만 새 번호가 주어집니다. 취소가 늦어 [중단이 불가능한 경우](https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction/abort) 실제 완료 결과를 반환합니다.
+
+다른 탭에서 데이터베이스를 삭제하거나 [버전을 변경할 때](https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event) 이전 연결이 닫힙니다. 닫힌 연결은 `save.closed`를 반환합니다. IndexedDB를 제공하지 않는 호스트는 `save.unavailable`을 반환하며 모듈을 가져올 때는 브라우저에 접근하지 않습니다. 저장소는 브라우저의 사이트별 데이터 정책을 따릅니다. 오프라인 동작은 `npm run test:persistence:browser`로 확인합니다.
+
 ## 게임 데이터 버전 변환
 
 `migrate(1, 'pack.capacity')`는 1에서 2로 가는 한 단계입니다. 변환 이름은 호스트가 등록한 함수에서만 찾습니다. 같은 출발 버전의 중복과 등록되지 않은 연산은 컴파일 오류입니다. 필요한 단계가 없거나 저장 파일이 더 최신이면 복원을 중단합니다. 변환이 실패하면 `save.migration`에 정책 경로, `cause`에 변환 오류를 보존합니다.

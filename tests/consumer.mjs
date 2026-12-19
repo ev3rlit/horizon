@@ -79,6 +79,8 @@ try {
     import { clock, compileClock, instant, rate, duration } from 'everlight-engine/time'
     import { declarationReader } from 'everlight-engine/authoring'
     import { compileScenario, scenario, cueAt } from 'everlight-engine/scenario'
+    import { indexedDBStore } from 'everlight-engine/persistence/indexeddb'
+    import { compilePersistence, persistence, saveOnChange } from 'everlight-engine/persistence'
     import { primitive, algebra, magnitude, derive } from 'everlight-engine/composition'
     import {z} from 'zod'
     const square=primitive({ id:'units.square',version:1,parameters:['input'],options:z.null(),bind:()=>input=>input*input })
@@ -105,10 +107,19 @@ try {
     }
     const run = compileGame(game(entity('A',component('n',0),when(event('fire'),boost('n',4,seconds(2)))))).create()
     const read: () => number = run.reader(ref('A','n'))
+    const db = await indexedDBStore('demo',{factory:indexedDB})
+    if(db.ok){
+      const saves = compilePersistence(persistence('lake',1,saveOnChange(ref('A','n'))),db.value)
+      const autosave = saves.watch('north',run)
+      if(autosave.ok)await autosave.value.close()
+      db.value.close()
+    }
     // @ts-expect-error A duration cannot be a probability, even across the tarball boundary.
     chance(seconds(1), boost('n', 1, seconds(1)))
   `,
   )
+  const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/persistence.ko.md'), 'utf8')
+  await writeFile(join(root, 'persistence.mts'), persistenceGuide.split('```ts\n')[1].split('```')[0])
   execFileSync(
     process.execPath,
     [
@@ -121,6 +132,7 @@ try {
       'es2023',
       '--skipLibCheck',
       'score.mts',
+      'persistence.mts',
     ],
     { cwd: root, stdio: 'inherit' },
   )
@@ -137,6 +149,8 @@ try {
     import {networkSchema,protocolSchema} from 'everlight-engine/network'
     import {behaviorSchema} from 'everlight-engine/ai'
     import {persistenceSchema,saveSchema} from 'everlight-engine/persistence'
+    import {indexedDBStore} from 'everlight-engine/persistence/indexeddb'
+    if(!globalThis.indexedDB)assert.equal((await indexedDBStore('browser')).error.code,'save.unavailable')
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -233,7 +247,6 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/persistence.ko.md'), 'utf8')
   for (const [i, block] of persistenceGuide.split('```js\n').slice(1).entries()) {
     const script = 'persistence-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])

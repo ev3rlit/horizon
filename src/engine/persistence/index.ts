@@ -5,7 +5,7 @@ import { readSnapshot, type Snapshot } from '../composition/snapshot.js'
 import type { GamePlan, Observers, Simulation } from '../composition/simulation.js'
 import { asIssue, attempt, EngineFault, err, issue, ok, resultSchema, type Result } from '../result.js'
 import { persistenceSchema, readSave, type Save } from './schema.js'
-import { cancelled, type SaveStore } from './store.js'
+import { cancelled, entrySchema, type SaveStore } from './store.js'
 import { watchChanges, type Binding, type WatchOptions } from './watch.js'
 export type { WatchOptions, SaveWatcher } from './watch.js'
 export { memoryStore, type Entry, type SaveStore } from './store.js'
@@ -14,9 +14,7 @@ export * from './schema.js'
 export type Migration = (snapshot: Snapshot) => Result<Snapshot>
 export type Migrations = Readonly<Record<string, Migration>>
 const convertedResult = resultSchema(z.unknown())
-const readResult = resultSchema(
-  z.strictObject({ revision: z.int().positive(), text: z.string() }).nullable(),
-)
+const readResult = resultSchema(entrySchema.nullable())
 const writeResult = resultSchema(z.int().positive())
 const expectedRevision = z
   .int()

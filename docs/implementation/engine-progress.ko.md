@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 브라우저의 오프라인 저장과 독립된 탭 간 쓰기
+
+- `src/engine/persistence/indexeddb.ts`의 `indexedDBStore`로 전용 DB를 연다. 저장 번호 조회와 쓰기를 같은 트랜잭션에서 처리하고 완료 이벤트 이후에만 성공으로 반환한다. 스키마는 `store.ts`에서 공유한다. `get`으로 읽으면 손상된 `undefined` 행을 비어 있다고 판단해 덮어썼던 문제는 커서로 구분했다. `docs/persistence.ko.md`의 브라우저 TypeScript 예제와 새 하위 경로를 `tests/consumer.mjs`에서 컴파일한다. 외부 의존성은 추가하지 않았다.
+- `npm run test:persistence:browser`로 Chrome 159에서 두 탭을 오프라인으로 전환해 같은 슬롯에 쓰고 한 건만 성공함을 확인했다. 요청 성공 뒤 트랜잭션을 중단해도 1초 저장본이 유지된다. 두 탭을 닫고 세 번째 탭에서 6초까지 실행하자 2초의 도착 이벤트만 받았고 연속 실행과 전체 스냅샷이 같았다. 잘못된 레이아웃, 여는 중 취소, 버전 변경, 손상된 행도 검사했다. `artifacts/engine/idb-corrupt-before.log`와 `idb-offline/results.json` 참조. 사이트 데이터 삭제 후 복구나 전원 차단 시 내구성은 검증 범위 밖이다.
+- `npm run build:core`, `npm run check`, `npm run test:composition` 213건, `npm run worlds:check` 11개와 `npm run test:consumer` 통과. `artifacts/engine/idb-{verify,consumer}.log`가 근거다. 기존 명령과 추가 월드 검사 변경은 보존했다.
+- 다음은 저장 파일과 스냅샷을 Studio에서 검증한다. 기본 시각은 저장 시각으로 두고 이후에 발생한 출력만 관찰한다. 손상된 입력 커서와 재개 중 실패가 난 규칙의 원문을 각각 CLI와 같은 범위로 선택해야 한다.
+
 ## 2026-12-20 KST · 확정된 수치 변경을 구독해 자동 저장
 
 - `8b6759c`에 이어 `src/engine/persistence/{schema,index,watch}.ts`의 `saveOnChange`와 `watch`가 지정된 구성 요소의 확정 알림을 모은다. 변경이 없으면 쓰지 않는다. 진행 중인 쓰기가 끝날 때까지 대기하고 `close` 시점의 스냅샷을 보존한다. 롤백·폐기·재생성 뒤 아직 캡처하지 않은 변경은 `save.detached`로 종료한다. 쓰기를 시작한 스냅샷은 완료될 수 있다. 어댑터와 버전 변환 결과도 공통 Result 스키마로 검사한다.

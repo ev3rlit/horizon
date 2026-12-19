@@ -1,7 +1,9 @@
+import { z } from 'zod'
 import { err, ok, issue, type Result } from '../result.js'
 
 type MaybeAsync<T> = T | Promise<T>
-export type Entry = Readonly<{ revision: number; text: string }>
+export const entrySchema = z.strictObject({ revision: z.int().positive(), text: z.string() })
+export type Entry = Readonly<z.infer<typeof entrySchema>>
 /** Compare the slot revision and replace the entire value in a single
  * transaction. Revision zero denotes absence. No adapter retries a write. */
 export interface SaveStore {
