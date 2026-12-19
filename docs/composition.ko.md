@@ -160,13 +160,20 @@ npm exec -- everlight-inspect node_modules/everlight-engine/works/expedition.com
 `declarationReader`에 해석 함수를 넘기면 같은 코드를 JSON과 YAML에 적용합니다. `compileGame`, `compileClock`, `openCatalogs`, `defineWorld` 또는 직접 만든 라이브러리의 `expand`를 쓸 수 있습니다. 두 형식 모두 중복 키를 거부합니다. YAML에서는 별칭과 사용자 태그도 허용하지 않습니다.
 
 ```js
-import { declarationReader } from 'everlight-engine/authoring'
+import { declarationReader, declarationWriter } from 'everlight-engine/authoring'
 import { compileGame } from 'everlight-engine/composition'
 const read = declarationReader(compileGame)
 const plan = read.yaml('version: 1\nentities: [{kind: entity, id: Scout, components: [], rules: []}]\nsystems: []')
-const copy = read.json(JSON.stringify(plan.ir))
+const encode = declarationWriter('yaml')
+const encoded = encode(plan.ir)
+if (!encoded.ok) throw Error(encoded.error.code)
+const copy = read.yaml(encoded.value)
 console.log(copy.ir.entities[0].id)
 ```
+
+`declarationWriter('json')`과 `declarationWriter('yaml')`은 선언을 받아 `Result<string>`을 반환하는 함수입니다. `flatMap(encode)`로 앞 단계의 실패를 보존할 수 있습니다. 같은 수식 객체를 여러 곳에 써도 각 위치에 내용을 풀어 씁니다. 따라서 별칭을 허용하지 않는 읽기 함수로 다시 열고 각 위치를 따로 진단할 수 있습니다. 출력할 때 서식과 주석은 보존하지 않습니다.
+
+깊이 64, 펼친 값 25만 개, UTF-8 출력 4 MiB 안에서 사용하세요. 순환 참조는 `declaration.cycle`, 중간이 비어 있는 배열과 함수·접근자·유한하지 않은 수 등은 `declaration.value`, 한도 초과는 `declaration.limit`으로 위치를 알려 줍니다. 선언 자체의 의미는 `compileGameResult` 등 해당 도메인 컴파일러로 검사하세요.
 
 다음 선언은 두 가지 함수를 이름으로 선택합니다.
 

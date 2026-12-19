@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 함수 합성으로 공유한 값을 다시 읽을 수 있는 선언 출력
+
+- `5afe283` 검증에서 가격 수식 재사용 시 일반 YAML 출력이 별칭을 만들어 엄격한 읽기가 실패했다. `src/engine/writing.ts`의 `declarationWriter(format)`을 `everlight-engine/authoring`에 공개했다. `flatMap`에 연결하고 동일 객체의 여러 위치를 독립적으로 진단할 수 있다. 순환과 실행 가능한 속성, 빈 배열 원소, 크기·깊이 오류를 경로와 함께 반환한다. `docs/composition.ko.md`의 패키지 예제를 갱신했다.
+- `tests/composition-writing.test.ts`가 새 함수 도입 전 실패했다. 최초 구현 뒤 YAML의 첫 U+FEFF가 사라져 문자열을 따옴표로 감쌌다. `constructor` 키를 가진 서로 다른 테스트 객체 간 타입 추론 충돌을 수정했다. `artifacts/engine/writer-{before,first,quotes,typed,consumer}.log`에 기록했다. 관련 검사 16건과 `npm run check`, `build:core`, `worlds:check`, `test:composition` 263건, `test:consumer` 통과. 27개 월드·작품·데이터 파일을 두 형식으로 왕복해 54회 일치했다. 출력기로 다시 만든 `orders-tree.yaml`의 `--peer=Ada`와 `--peer=Bo` 투영도 일치했다.
+- 다음 단계는 재접속 후 원래 승인·거부 결과를 명령 재실행 없이 확인하는 `remote.confirm`이다. `tests/composition-network-confirm.test.ts`에서 응답을 3회 잃은 주문·거부된 주문과 65건의 재접속을 검사한다.
+
 ## 2026-12-20 KST · 서버 전용 상태에 허용한 도메인 명령 연결
 
 - `907f4b5`의 범위 검사를 `src/engine/network`에 연결했다. `domains/execution.ts`로 명령과 충돌 실행을 분리해 로컬·서버가 같은 게임 계획을 쓴다. `grant`, `replica.actions`, `replica.act`는 권한을 명령별로 정하고 원격 상대에게 입력 범위와 허용한 거부 코드만 보낸다. 필드와 행동이 같은 번호로 두 번 실행되지 않는다. 필드 입력과 명령이 같은 이벤트를 열면 `network.actionConflict`로 거부한다. `docs/network.ko.md`와 network·protocol 스키마를 갱신했다.
