@@ -3,6 +3,7 @@ import { asIssue, issue, type EngineIssue } from '../engine/result'
 import { compileGame, expandGame, type GamePlan, type GameInput } from '../engine/composition'
 import { compileScenario } from '../engine/scenario'
 import { defineWorld } from '../engine/world'
+import { compileNetwork } from '../engine/network'
 import { compileDomain } from '../engine/domains'
 import { openCatalogs } from '../engine/game-data'
 import { gameFeatures } from '../../works/library'
@@ -13,7 +14,7 @@ export type Review =
   | { ok: false; error: EngineIssue; locations: readonly Diagnostic[] }
   | {
       ok: true
-      kind: 'world' | 'game' | 'scenario' | 'domain' | 'features'
+      kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network'
       time: number
       entities: number
       rules: number
@@ -60,6 +61,9 @@ export function reviewSource({ name, format, text, through }: ReviewRequest): Re
     } else if (doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain') {
       kind = 'domain'
       plan = compileDomain(doc).game
+    } else if (doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'network') {
+      kind = 'network'
+      plan = compileNetwork(doc).game
     } else if (doc && typeof doc === 'object' && 'compose' in doc) {
       kind = 'features'
       plan = compileGame(expandGame(gameFeatures, doc, source.trace))

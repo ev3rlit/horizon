@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 네트워크 플러그인의 복제 요구사항
+
+- `src/engine/network/{schema,contracts,index}.ts`에 `replicationContract`, `localOnly`, `replicatedFields`를 추가했다. 계약을 붙여도 전송 필드는 자동 등록되지 않는다. 컴파일 시 공개 범위와 쓰기 권한 및 요청 정책을 검사한다. 충돌 시 호스트의 원문 위치를 `path`에, 원인이 된 계약을 `cause`에 남긴다. Studio와 CLI가 동일한 위치를 보고한다. `docs/network.ko.md`, `docs/network.schema.json`과 `docs/algebra.ko.md` 참조.
+- `npm run test:network` 17건 통과. `tests/composition-network-contract.test.ts`의 누락, 충돌, 비공개, 재접속과 플러그인 제거를 검사했다. `tests/network-http.test.ts`의 실제 루프백 응답에서 상대방에게 수량이 없고, 양쪽 모두 일련번호와 계약 정보를 받지 않음을 확인했다. `npm run test:network:browser`의 WebSocket 및 로컬 WebRTC, `npm run test:studio:source` Chrome과 ASAR의 호스트·계약 위치 선택(22행과 36행), `npm run schema`, `npm run worlds:check` 11개, `npm run package`, `npm run test:composition` 193건, `npm run test:consumer` 통과. `artifacts/engine/contract-{loopback,view,package,consumer,asar}.log`와 `contract-view/result.json`이 근거다.
+- 다음은 저장과 재시작이다. 같은 저장 슬롯에 동시 쓰기가 발생할 때 이전 진행을 덮어쓰지 않고, 다른 프로세스에서 실행을 복원해 재접속하면 기존 상태와 예정된 작업을 한 번씩만 관찰할 수 있어야 한다.
+
 ## 2026-12-20 KST · Studio 원문 검사와 사본 저장
 
 - `bbd7f1d`의 저작 위치 API를 `src/studio/App.tsx`, `SourceInspector.tsx`와 `source-review.ts`에 연결했다. 현재 월드의 사본 또는 JSON/YAML 파일을 별도 Worker에서 검사하고 성공하면 규칙·엔티티·복구·출력 수를 표시한다. 원인 선택 시 원문을 선택하고 행 번호를 맞춘다. `review-task.ts`의 `using`과 `timeout`으로 중단·실패·성공 모두 자원을 정리한다. `docs/algebra.ko.md`에 사용법과 한도를 적었다. Studio는 동봉 카탈로그를 사용한다.

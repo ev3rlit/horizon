@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkTree } from '../declarations.js'
+import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, id, referenceSchema, type Ref } from '../composition/schema.js'
 import { game, type GamePart, type Part } from '../composition/dsl.js'
 import { resultSchema } from '../result.js'
@@ -20,17 +20,45 @@ const field = z.strictObject({
   authority,
   policies: z.array(policy).max(4),
 })
+const local = z.strictObject({ kind: z.literal('localOnly'), signal: referenceSchema })
+export const replicationContractSchema = z.strictObject({
+  kind: z.literal('replicationContract'),
+  id: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$/),
+  version: z.int().positive(),
+  fields: z
+    .array(z.discriminatedUnion('kind', [field, local]))
+    .min(1)
+    .max(8192),
+})
+export type ReplicationContract = z.infer<typeof replicationContractSchema>
+export type ReplicationRequirement = ReplicationContract['fields'][number]
+export const localOnly = (signal: Ref): z.infer<typeof local> => ({ kind: 'localOnly', signal })
+export function replicationContract(
+  id: string,
+  version: number,
+  ...requirements: Part<ReplicationRequirement>[]
+): ReplicationContract {
+  const doc = { kind: 'replicationContract', id, version, fields: requirements.flat() }
+  checkTree(doc)
+  return freeze(replicationContractSchema.parse(doc))
+}
+/** Explicitly opt into the fields a feature asks to publish. Passing just
+ * the contract to network() never changes who receives a state value. */
+export const replicatedFields = (contract: ReplicationContract): readonly Field[] =>
+  Object.freeze(contract.fields.filter((field) => field.kind === 'replicate'))
+
 export const networkSchema = z.strictObject({
   kind: z.literal('network'),
   version: z.literal(1),
   game: gameSchema,
   fields: z.array(field).min(1).max(8192),
+  contracts: z.array(replicationContractSchema).min(1).max(1024).optional(),
 })
 export type Network = z.infer<typeof networkSchema>
 export type Field = z.infer<typeof field>
 export type Policy = z.infer<typeof policy>
 export type Authority = z.infer<typeof authority>
-export type NetworkPart = Network | GamePart | Field
+export type NetworkPart = Network | GamePart | Field | ReplicationContract
 export const serverOnly = (): Authority => ({ kind: 'server' })
 export const clientInput = (peer: string, event: string): Authority => ({ kind: 'client', peer, event })
 export const visibleTo = (...peers: string[]): Policy => ({ kind: 'visible', peers })
@@ -45,6 +73,7 @@ export const replicate = (signal: Ref, authority: Authority, ...policies: Part<P
 })
 export function network(...parts: Part<NetworkPart>[]): Network {
   const games: GamePart[] = [],
+    contracts: ReplicationContract[] = [],
     fields: Field[] = []
   for (const p of parts.flat()) {
     if ('kind' in p && p.kind === 'network') {
@@ -52,10 +81,18 @@ export function network(...parts: Part<NetworkPart>[]): Network {
       const data = networkSchema.parse(p)
       games.push(data.game)
       fields.push(...data.fields)
+      if (data.contracts) contracts.push(...data.contracts)
     } else if ('kind' in p && p.kind === 'replicate') fields.push(p)
+    else if ('kind' in p && p.kind === 'replicationContract') contracts.push(p)
     else games.push(p)
   }
-  const doc = { kind: 'network', version: 1, game: game(games), fields }
+  const doc = {
+    kind: 'network',
+    version: 1,
+    game: game(games),
+    fields,
+    ...(contracts.length && { contracts }),
+  }
   checkTree(doc)
   return networkSchema.parse(doc)
 }

@@ -75,3 +75,42 @@ try {
 ```
 
 각 요청의 응답을 같은 번호로 모은다. 전송 단위는 최대 8192문자, 응답 하나는 최대 512조각이다. 순서가 바뀌거나 같은 조각이 여러 번 도착해도 모두 받아야 적용한다. 제한 시간 초과와 취소는 해당 요청의 조각과 대기를 해제한다. 같은 연결에서 대기 중인 요청은 64개까지다. `npm run test:network:browser`는 실제 Chrome에서 [ws](https://github.com/websockets/ws) 로컬 테스트 서버와 브라우저 안의 WebRTC 피어 두 개에 같은 검사를 수행한다. 외부 신호 서버나 장거리 회선은 사용하지 않는다.
+
+## 플러그인의 복제 조건
+
+플러그인 작성자는 `replicationContract`로 상태를 공개할 때 필요한 조건을 명시합니다. 호스트는 계약을 검사에 넣고 전송할 필드를 따로 선택합니다. `replicatedFields`는 기본 정책으로 공개할 수 있는 필드만 꺼냅니다. `localOnly` 필드는 어떤 클라이언트에게도 보낼 수 없습니다. `serverOnly`는 쓰기 권한을 나타내므로 다른 조건 없이 복제하면 모든 클라이언트가 읽을 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, ref, when, event, increment } from 'everlight-engine/composition'
+import {
+  network, replicate, visibleTo, serverOnly, replicationContract, replicatedFields,
+  localOnly, compileNetwork, compileNetworkResult,
+} from 'everlight-engine/network'
+
+const count = ref('Pack', 'rations')
+const inventory = entity('Pack', component('rations', 4), component('serial', 75),
+  when(event('eat'), increment('rations', -1)))
+const contract = replicationContract('expedition.pack', 1,
+  replicate(count, serverOnly(), visibleTo('Ada')),
+  localOnly(ref('Pack', 'serial')))
+const base = network(entity('Sled', component('x', 0)),
+  replicate(ref('Sled', 'x'), serverOnly()))
+
+const incomplete = compileNetworkResult(network(base, inventory, contract))
+assert.equal(incomplete.error.code, 'network.missingReplication')
+assert.deepEqual(incomplete.error.path, ['contracts', 0, 'fields', 0, 'signal'])
+
+const run = compileNetwork(network(base, inventory, contract, replicatedFields(contract))).server('camp')
+try {
+  const names = peer => run.join(peer).value.fields.map(row => row.field)
+  assert.deepEqual(names('Bo'), ['Sled.x'])
+  assert.deepEqual(names('Ada'), ['Sled.x', 'Pack.rations'])
+} finally {
+  run.dispose()
+}
+```
+
+계약과 호스트의 쓰기 주체, 입력 이벤트, 공개 대상 집합이 일치해야 합니다. 지정한 전송 빈도, 양자화 간격, 선형 보간 설정도 지켜야 합니다. 계약에 없는 전송 옵션은 호스트가 선택할 수 있습니다. 같은 계약 ID를 한 프로그램에 두 번 설치할 수 없습니다. 버전은 작성자가 명시하고 컴파일 오류 맥락에 보존합니다. 이 과정은 패키지를 다운로드하거나 버전을 협상하지 않습니다.
+
+`network.contractScope`처럼 두 선언이 충돌하는 경우 `error.path`는 호스트의 설정을, `error.cause.path`는 플러그인이 선언한 조건을 가리킵니다. Studio의 **선언 검사**와 `everlight-inspect storage.yaml --peer=Ada` 모두 이 두 위치를 제공합니다. 복제 계약은 호스트의 선언에만 있고 전송 패킷에는 포함되지 않습니다.

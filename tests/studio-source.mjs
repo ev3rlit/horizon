@@ -4,10 +4,19 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
+import { stringify } from 'yaml'
+import {
+  network,
+  replicate,
+  serverOnly,
+  visibleTo,
+  replicationContract,
+} from '../src/engine/network/index.ts'
 import {
   game,
   entity,
   component,
+  ref,
   rule,
   when,
   at,
@@ -39,21 +48,33 @@ const gameText = JSON.stringify(
 )
 const duplicate =
   'version: 1\ncompose:\n  - use: traveller\n    options: { id: Scout, heat: 90, pace: 3 }\n  - use: traveller\n    options: { id: Scout, heat: 65, pace: 3 }\n'
+const count = ref('Pack', 'count')
+const shared = network(
+  entity('Pack', component('count', 2)),
+  replicate(count, serverOnly()),
+  replicationContract('carry.pack', 2, replicate(count, serverOnly(), visibleTo('Ada'))),
+)
 const samples = [
   ['gate.json', gameText],
+  ['storage.yaml', stringify(shared), '--peer=Ada'],
   ['route.yaml', duplicate],
 ]
 const references = []
-for (const [name, text] of samples) {
+for (const [name, text, ...args] of samples) {
   const file = join(output, name)
   await writeFile(file, text)
   const run = spawnSync(
     process.execPath,
-    ['--import', 'tsx', 'scripts/inspect-game.ts', file, '--at=1s'],
+    ['--import', 'tsx', 'scripts/inspect-game.ts', file, '--at=1s', ...args],
     { encoding: 'utf8' },
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'storage.yaml')
+    assert.deepEqual(
+      result.locations.map((l) => l.code),
+      ['network.contractScope', 'network.contract'],
+    )
   references.push(
     result.locations.map((x) => ({
       code: x.code,

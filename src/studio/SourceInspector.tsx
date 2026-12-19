@@ -26,6 +26,7 @@ const labels = {
   world: '월드',
   scenario: '시나리오',
   domain: '도메인',
+  network: '네트워크',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
@@ -296,7 +297,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <p>
               {busy
                 ? '선언과 실행 결과를 확인하고 있습니다.'
-                : 'JSON 또는 YAML로 작성한 게임, 월드, 시나리오와 도메인을 검사합니다. 오류를 선택하면 원문에서 해당 위치로 이동합니다.'}
+                : 'JSON 또는 YAML로 작성한 게임, 월드, 시나리오, 도메인과 네트워크를 검사합니다. 오류를 선택하면 원문에서 해당 위치로 이동합니다.'}
             </p>
           )}
           {result?.ok && (

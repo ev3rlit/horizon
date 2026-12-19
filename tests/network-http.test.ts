@@ -17,6 +17,8 @@ import {
 } from '../src/engine/composition'
 import {
   network,
+  replicationContract,
+  localOnly,
   replicate,
   clientInput,
   visibleTo,
@@ -40,17 +42,25 @@ const spec = network(
     'Platform',
     component('x', 0),
     component('count', 0),
+    component('serial', 739118),
     when(event('move'), set('x', payload())),
     when(event('add'), increment('count', payload()), emit('accepted')),
   ),
   replicate(pos, serverOnly()),
   replicate(count, clientInput('A', 'add'), visibleTo('A')),
+  replicationContract(
+    'cargo',
+    1,
+    replicate(count, clientInput('A', 'add'), visibleTo('A')),
+    localOnly(ref('Platform', 'serial')),
+  ),
 )
 test('Loopback TCP: two headless peers, delayed delivery, real dropped responses, retry bounds, cancellation, disconnect and resynchronization', async (t) => {
   const calls: string[] = [],
     outputs: string[] = []
   const host = compileNetwork(spec).server('match1', { onEmit: (o) => outputs.push(o.name) })
   const server = createServer()
+  const traffic = new Map<string, string[]>()
   let losses = 0,
     delay = false
   let release!: () => void, seen!: () => void
@@ -79,7 +89,10 @@ test('Loopback TCP: two headless peers, delayed delivery, real dropped responses
       return
     }
     res.writeHead(response.status, { 'Content-Type': 'application/json' })
-    res.end(await response.text())
+    const text = await response.text()
+    if (!traffic.has(peer)) traffic.set(peer, [])
+    traffic.get(peer)!.push(text)
+    res.end(text)
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -162,6 +175,10 @@ test('Loopback TCP: two headless peers, delayed delivery, real dropped responses
   assert.ok(!(await first.sync()).ok)
   unwrap(await second.leave())
   assert.deepEqual(outputs, ['accepted', 'accepted'])
+  assert.match(traffic.get('A')!.join(''), /Platform\.count/)
+  assert.doesNotMatch(traffic.get('B')!.join(''), /Platform\.count/)
+  for (const packets of traffic.values())
+    assert.doesNotMatch(packets.join(''), /contracts|serial|739118|cargo/)
 })
 test('Protocol errors are data, untrusted bodies never select the peer', async () => {
   const host = compileNetwork(spec).server('local')
