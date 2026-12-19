@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 정해진 구간에서 정확한 횟수로 실행하기
+
+- `a9db9f7` 이후 `src/engine/composition/{frequency,dsl,schema,plan,schedule,simulation,snapshot}.ts`와 `plugins/access.ts`에 `when(frequency(60), ...)`, `frequency(60000, duration('1001s'))`를 추가했다. `every`는 기존의 정수 간격을 유지한다. 컴파일 시 구간과 횟수를 검사하고 실행 중 정수 나머지를 누적한다. 처음 활성화된 시각, 다음 예약 시각으로 복원 시 위상을 다시 계산한다. 정수 마이크로초로 표현할 수 없는 구간·실행 한도 초과·손상된 저장의 위치까지 검사한다. 횟수에 소수를 썼을 때 `trigger`로 뭉쳐지던 오류는 `trigger.count`를 가리킨다.
+- `tests/composition-frequency.test.ts`에서 80가지 횟수와 구간의 정수 산술, 장기 저장 시각 129회, 같은 시각 순서, 중간 실패와 재개, ECS 참여 변경, 10만 회 제한을 비교했다. `tests/chrono-browser.mjs`, `tests/trials-fixture.mjs`, `docs/{algebra,time-and-data}.ko.md`와 11개 스키마 갱신. `docs/world.schema.json`은 별도 추출한 커밋 대상에서 생성해 해안 변경을 분리했다. 작업 트리의 별도 CLI·Studio 편집기 변경은 보존했다.
+- `npm run check`와 CLI 검사, `schema`, `test:composition` 385건, `test:time` 19+6건, `test:trials` 9건과 실제 작업자, Chrome `test:time:browser` 3개 시간대와 `test:trials:browser` 11개 작업자 해제, `worlds:check` 현 트리 11개와 분리한 트리 9개, `npm test` 791건, `test:consumer` 통과. `artifacts/engine/ticks-{location-red,final,long,workers,browser,isolated,full,consumer}.log` 참조.
+- `tick-{before,after}.log`에서 5분 동안 240Hz가 71,994회에서 72,000회로 맞았다. M1 Max / Node 24.18.0에서 6만 회 타이머를 순서를 바꿔가며 각각 36회 측정한 중앙값은 이전 고정 간격 5.006ms, 변경 후 고정 간격 5.204ms, 새 빈도 5.527ms였다. `bench:composition`과 별도 실행한 `ticks-pair.log`의 편차 때문에 같은 프로세스에서 재검사했다. 4,096개 엔티티·8,192개 입력 80쌍의 변경 후/전 비율 중앙값 1.013, 단축 40쌍. `ticks-{base,measure,numeric-paired}.log` 참조.
+- 다음은 잘못된 횟수로 `game(...)`을 구성할 때 `compileGameResult`를 부르기 전에 예외가 나오는 경로다. 엔티티·게임 조립의 실패도 함수 합성에 바로 연결하고 중복·교체·선언 오류의 코드와 원래 위치를 유지한다.
+
 ## 2026-12-20 KST · 이벤트 필드와 명령의 자동 완성과 정의 이동
 
 - `f749603` 이후 `src/engine/language/{index,links}.ts`, `src/engine/source-text.ts`, `scripts/language-server.ts`에서 자동 완성과 정의 이동에 같은 선언 경로를 사용한다. `payload`가 속한 규칙, 명령의 공개 필드와 기본값, 게임을 포함한 입력 기록, 권한, 관측 신호를 찾는다. 시스템이 여러 대상에 적용돼도 원본은 한 번만 나타난다. 충돌 레이어에서 수신할 수 없는 두 이벤트를 제안하던 문제를 재현하여 모든 물체가 수신할 수 있는 이벤트만 남겼다.

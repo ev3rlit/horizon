@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { invalidValue } from './fields.js'
+import { occurrences } from './frequency.js'
 import { checkTree, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { gameSchema, replaySchema } from './schema.js'
@@ -26,7 +27,9 @@ export const snapshotSchema = z.strictObject({
     .array(z.strictObject({ slot: integer, layers: z.array(modifierSchema).min(1).max(16384) }))
     .max(16384),
   streams: z.array(z.strictObject({ rule: z.string(), state: z.int32() })).max(250000),
-  timers: z.array(z.strictObject({ rule: z.string(), due: integer })).max(250000),
+  timers: z
+    .array(z.strictObject({ rule: z.string(), due: integer, origin: integer.optional() }))
+    .max(250000),
   flow: flowSchema,
 })
 export type Snapshot = z.infer<typeof snapshotSchema>
@@ -150,26 +153,41 @@ export function unpack(layout: Layout, s: Snapshot) {
     }
     modifiers.set(slot, layers)
   }
-  const due = new Map<string, number>()
+  const due = new Map<string, Snapshot['timers'][number]>()
   for (const [i, timer] of s.timers.entries()) {
     if (timer.due < now || due.has(timer.rule)) invalid(['timers', i])
-    due.set(timer.rule, timer.due)
+    due.set(timer.rule, timer)
   }
   const timers = layout.timers.flatMap((timer) => {
     const key = timer.action.id,
-      first = due.get(key)
-    if (first === undefined) {
+      entry = due.get(key)
+    if (!entry) {
       if (timer.period || timer.first > now) invalid(['timers'])
       return []
     }
-    if (first < timer.first || first > now + (timer.period || timer.first)) invalid(['timers'])
+    due.delete(key)
+    const { due: first, origin } = entry
+    if (timer.frequency) {
+      if (origin === undefined || origin > now || (s.revision === 1 && origin !== 0)) invalid(['timers'])
+      const at = first - origin
+      // When an earlier timer failed, an unconsumed sibling can still
+      // be due now. In all other cases this must be the very next beat.
+      const before = occurrences(timer.frequency, at - 1)
+      if (
+        occurrences(timer.frequency, at) !== before + 1 ||
+        (first > now && occurrences(timer.frequency, now - origin) !== before)
+      )
+        invalid(['timers'])
+      return [{ ...timer, first, origin }]
+    }
+    if (origin !== undefined || first < timer.first || first > now + (timer.period || timer.first))
+      invalid(['timers'])
     // A newly attached timer uses its own activation time as its origin.
     if (
       s.revision === 1 &&
       (timer.period ? (first - timer.first) % timer.period !== 0 : first !== timer.first)
     )
       invalid(['timers'])
-    due.delete(key)
     return [{ ...timer, first }]
   })
   if (due.size) invalid(['timers'])

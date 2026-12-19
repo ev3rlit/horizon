@@ -45,6 +45,7 @@ export function enforce(
       case 'sine':
       case 'at':
       case 'every':
+      case 'frequency':
       case 'event':
       case 'wait':
         return

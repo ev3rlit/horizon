@@ -356,8 +356,8 @@ class Simulation {
           layers: layers.map((m) => ({ ...m })),
         })),
         streams: Array.from(this.streams, ([rule, state]) => ({ rule, state })),
-        timers: Array.from(this.schedule.timers(), ([rule, due]) => ({ rule, due })).sort((a, b) =>
-          a.rule < b.rule ? -1 : a.rule > b.rule ? 1 : 0,
+        timers: Array.from(this.schedule.timers(), ([rule, position]) => ({ rule, ...position })).sort(
+          (a, b) => (a.rule < b.rule ? -1 : a.rule > b.rule ? 1 : 0),
         ),
         flow: saveFlow(this.schedule.waits()),
       })
@@ -615,8 +615,13 @@ class Simulation {
           next.schedule = new Scheduler<Resume>(
             layout.timers.flatMap((timer) => {
               const id = timer.action.id
-              const first = rules.has(id) ? timers.get(id) : this.now + timer.first
-              return first === undefined ? [] : [{ ...timer, first }]
+              const position = rules.has(id)
+                ? timers.get(id)
+                : { due: this.now + timer.first, origin: this.now }
+              if (!position) return []
+              return [
+                { ...timer, first: position.due, ...(timer.frequency && { origin: position.origin }) },
+              ]
             }),
           )
           const flow = saveFlow(this.schedule.waits(), (id) => rules.has(id))

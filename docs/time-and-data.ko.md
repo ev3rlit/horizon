@@ -4,7 +4,7 @@
 
 ## 1. 규칙에 시각 넣기
 
-다음 예제는 서울 오전 8시를 게임의 시작으로 삼습니다. 현실에서 1초가 지날 때 게임에서는 한 시간이 지납니다. 오전 10시 30분에 하늘이 열리고 1.5초 뒤 원래 상태로 돌아옵니다. 두 예제 모두 Core 패키지를 설치한 Node.js 24에서 실행할 수 있습니다.
+다음 예제는 서울 오전 8시를 게임의 시작으로 삼습니다. 현실에서 1초가 지날 때 게임에서는 한 시간이 지납니다. 오전 10시 30분에 하늘이 열리고 1.5초 뒤 원래 상태로 돌아옵니다. 아래 예제는 모두 Core 패키지를 설치한 Node.js 24에서 실행할 수 있습니다.
 
 ```js
 import assert from 'node:assert/strict'
@@ -40,6 +40,34 @@ assert.equal(run.read(ref('Sky', 'opening')), 0)
 - `rate('8765h49m12s')`는 1초에 그레고리력 평균 1년이 흐르는 고정 배율입니다. 400초는 정확히 146,097일입니다. 특정 날짜의 1년 뒤를 구할 때는 `calendar({ years: 1 })`을 씁니다. 배율 시계는 수백 년도 이동할 수 있습니다. `difference`는 Go의 `Time.Sub`처럼 약 292년을 넘는 차이를 부호 있는 64비트 기간의 최댓값 또는 최솟값으로 제한합니다.
 - 호스트에서 실제 시간과 대기가 필요하면 `Now`, `Parse`, `ParseInLocation`, `Date`, `Unix`, `LoadLocation`, `ParseDuration`, `Sleep`, `After`, `NewTimer`, `NewTicker`, `ScaledClock`을 사용합니다. `everlight-engine/time/clock-driver`에 `NewClockDriver`와 `RateAccumulator`도 있습니다. 타이머를 끝낼 때 `Stop()`을 호출하세요. 재현이 필요한 게임 규칙에는 시뮬레이션의 `wait`와 `after`를 사용합니다.
 - 원본은 Everfense `packages/time`의 TypeScript 구현입니다. `Time`은 Temporal 범위의 시점, `Duration`은 부호 있는 64비트 나노초입니다. 정수 나노초 API는 `bigint`를 반환합니다. 시간대는 Go 1.26.3의 `zoneinfo.zip`에서 가져온 IANA tzdata 2025c를 사용합니다. `everlight-engine/composition`의 기간 연산은 시간대 표를 불러오지 않습니다.
+
+### 구간에 맞춰 일정한 횟수로 실행하기
+
+`when(frequency(60), ...)`은 초마다 60번 실행합니다. 매번 1초를 60으로 나눠 정수 마이크로초에 가장 가까운 시각을 선택합니다. 첫 세 번은 16,667µs, 33,333µs, 50,000µs입니다. 두 시각에서 같은 거리라면 뒤쪽을 선택합니다. `frequency(60000, duration('1001s'))`처럼 기준 구간을 설정할 수도 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileGame, component, duration, entity, frequency, game, increment, ref, restoreGame, when }
+  from 'everlight-engine/composition'
+
+const samples = ref('Lens', 'samples')
+const shutter = frequency(60000, duration('1001s'))
+const plan = compileGame(game(entity('Lens', component('samples', 0),
+  when(shutter, increment('samples', 1)))))
+const run = plan.create()
+run.advanceTo(403.015)
+const resumed = restoreGame(JSON.parse(JSON.stringify(run.snapshot())))
+run.dispose()
+resumed.advanceTo(1000.999999)
+assert.equal(resumed.read(samples), 59999)
+resumed.advanceTo(1001)
+assert.equal(resumed.read(samples), 60000)
+resumed.dispose()
+```
+
+- `every(duration('10ms'))`은 실행 간격을 고정합니다. `every(seconds(1/60))`의 간격은 16,667µs이므로 처음 1초에 59회 실행됩니다. 초당 횟수를 맞춰야 할 때는 `frequency(60)`을 씁니다.
+- `frequency`의 구간은 정수 마이크로초로 표현할 수 있어야 합니다. 더 작은 단위가 남으면 `schedule.window`, 평균 간격이 1ms보다 짧으면 `schedule.frequency`를 반환합니다. 한 번의 `advanceTo`에서 10만 건을 초과하면 `schedule.limit`으로 거부하므로 여러 번으로 나누어 진행하세요.
+- 타이머는 대상이 규칙에 참여하기 시작한 시각을 기준으로 셉니다. 다른 엔티티를 편집하거나 저장을 복원해도 기준은 유지됩니다. 조건을 벗어났다가 다시 참여하면 새로 시작합니다. 같은 시각에는 선언 순서대로 타이머가 실행되고, 대기한 규칙 재개와 예약한 입력이 뒤따릅니다. 중간에 실패한 타이머의 실행은 이미 소비된 것으로 기록됩니다.
 
 ## 2. 데이터 조회도 합성하기
 

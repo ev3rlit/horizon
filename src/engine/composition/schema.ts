@@ -71,13 +71,12 @@ export type Condition =
   | z.infer<typeof comparison>
   | { kind: 'and' | 'or'; conditions: Condition[] }
   | { kind: 'not'; condition: Condition }
-const condition: z.ZodType<Condition> = z.lazy(() =>
-  z.discriminatedUnion('kind', [
-    comparison,
-    z.strictObject({ kind: z.enum(['and', 'or']), conditions: z.array(condition).min(1).max(64) }),
-    z.strictObject({ kind: z.literal('not'), condition }),
-  ]),
-)
+const condition: z.ZodType<Condition> = z.lazy(() => conditions)
+const conditions = z.discriminatedUnion('kind', [
+  comparison,
+  z.strictObject({ kind: z.enum(['and', 'or']), conditions: z.array(condition).min(1).max(64) }),
+  z.strictObject({ kind: z.literal('not'), condition }),
+])
 export type Handler = ErrorSelector & { effects: Effect[] }
 export const policySchema = z.strictObject({
   id,
@@ -144,7 +143,7 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
 function effects() {
   return z.array(effect).min(1).max(64)
 }
-const trigger = z.union([
+const trigger = z.discriminatedUnion('kind', [
   z.discriminatedUnion('kind', [
     z.strictObject({
       kind: z.literal('event'),
@@ -154,8 +153,13 @@ const trigger = z.union([
     }),
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),
     z.strictObject({ kind: z.literal('every'), period: interval }),
+    z.strictObject({
+      kind: z.literal('frequency'),
+      count: z.int().min(1).max(86400000),
+      window: interval,
+    }),
   ]),
-  condition,
+  conditions,
 ])
 const rule = z.strictObject({
   kind: z.literal('when'),

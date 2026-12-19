@@ -1,4 +1,5 @@
 import type { Schedule } from './plan.js'
+import { occurrences, phaseAt } from './frequency.js'
 import { EngineFault, issue } from '../result.js'
 
 const maxTimers = 100000
@@ -27,15 +28,17 @@ export function tooManyWaits(): never {
  * in smaller increments is legal for a long-running interactive simulation. */
 export function checkSchedule(timers: Schedule[], through: number, after = -1) {
   let remaining = maxTimers
-  for (const { first, period } of timers) {
+  for (const { first, period, frequency } of timers) {
     if (first > through) continue
-    if (!period) remaining -= Number(first > after)
+    if (frequency) remaining -= occurrences(frequency, through) - occurrences(frequency, after)
+    else if (!period) remaining -= Number(first > after)
     else remaining -= Math.floor(through / period) - Math.floor(Math.max(0, after) / period)
     if (remaining < 0) tooManyTimers(through, 'compile')
   }
 }
 
-type Entry<T> = { due: number; rank: number } & ({ timer: Schedule } | { resume: T })
+type Entry<T> = { due: number; rank: number } & ({ timer: Schedule; phase: number } | { resume: T })
+type TimerPosition = { due: number; origin?: number }
 function precedes(a: Entry<unknown>, b: Entry<unknown>) {
   return a.due < b.due || (a.due === b.due && a.rank < b.rank)
 }
@@ -48,7 +51,12 @@ export class Scheduler<T> {
   private pending = 0
 
   constructor(timers: Schedule[]) {
-    this.heap = timers.map((timer, rank) => ({ timer, due: timer.first, rank }))
+    this.heap = timers.map((timer, rank) => ({
+      timer,
+      due: timer.first,
+      rank,
+      phase: timer.frequency ? phaseAt(timer.frequency, timer.first - timer.origin!) : 0,
+    }))
     this.rank = timers.length
     for (let i = (timers.length >> 1) - 1; i >= 0; i--) this.sift(i)
   }
@@ -60,8 +68,13 @@ export class Scheduler<T> {
     return this.pending
   }
   timers() {
-    const due = new Map<string, number>()
-    for (const entry of this.heap) if ('timer' in entry) due.set(entry.timer.action.id, entry.due)
+    const due = new Map<string, TimerPosition>()
+    for (const entry of this.heap)
+      if ('timer' in entry)
+        due.set(entry.timer.action.id, {
+          due: entry.due,
+          ...(entry.timer.frequency && { origin: entry.timer.origin }),
+        })
     return due
   }
   waits() {
@@ -74,7 +87,11 @@ export class Scheduler<T> {
     let limit = maxTimers
     for (const entry of this.heap) {
       if (!('timer' in entry) || entry.due > through) continue
-      limit -= 1 + (entry.timer.period ? Math.floor((through - entry.due) / entry.timer.period) : 0)
+      const { frequency, origin, period } = entry.timer
+      if (frequency)
+        limit -=
+          occurrences(frequency, through - origin!) - occurrences(frequency, entry.due - origin! - 1)
+      else limit -= 1 + (period ? Math.floor((through - entry.due) / period) : 0)
       if (limit < 0) tooManyTimers(through, 'runtime')
     }
   }
@@ -137,6 +154,14 @@ export class Scheduler<T> {
     const first = this.heap[0]
     if ('timer' in first && first.timer.period) {
       first.due += first.timer.period
+      const rate = first.timer.frequency
+      if (rate) {
+        first.phase += rate.remainder
+        if (first.phase >= rate.count) {
+          first.phase -= rate.count
+          first.due++
+        }
+      }
       this.sift(0)
     } else {
       const last = this.heap.pop()!

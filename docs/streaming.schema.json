@@ -196,7 +196,7 @@
                                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               },
                               "trigger": {
-                                "anyOf": [
+                                "oneOf": [
                                   {
                                     "oneOf": [
                                       {
@@ -331,6 +331,31 @@
                                         "required": [
                                           "kind",
                                           "period"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "frequency"
+                                          },
+                                          "count": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 86400000
+                                          },
+                                          "window": {
+                                            "type": "number",
+                                            "minimum": 0.001,
+                                            "maximum": 86400
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "count",
+                                          "window"
                                         ],
                                         "additionalProperties": false
                                       }
@@ -410,7 +435,7 @@
                                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               },
                               "trigger": {
-                                "anyOf": [
+                                "oneOf": [
                                   {
                                     "oneOf": [
                                       {
@@ -545,6 +570,31 @@
                                         "required": [
                                           "kind",
                                           "period"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "frequency"
+                                          },
+                                          "count": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 86400000
+                                          },
+                                          "window": {
+                                            "type": "number",
+                                            "minimum": 0.001,
+                                            "maximum": 86400
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "count",
+                                          "window"
                                         ],
                                         "additionalProperties": false
                                       }

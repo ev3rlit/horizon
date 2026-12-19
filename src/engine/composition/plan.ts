@@ -16,6 +16,7 @@ import type {
   EventField,
 } from './schema.js'
 import { eventContracts } from './fields.js'
+import { frequencyOf, type Frequency } from './frequency.js'
 
 type Path = (string | number)[]
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
@@ -82,7 +83,13 @@ export type Action = {
 }
 export type Reaction =
   { kind: 'derive'; slot: number; compute: Compute } | { kind: 'edge'; test: Predicate; action: Action }
-export type Schedule = { first: number; period: number; action: Action }
+export type Schedule = {
+  first: number
+  period: number
+  action: Action
+  frequency?: Frequency
+  origin?: number
+}
 type RuleInfo = {
   id: string
   entity: string
@@ -363,7 +370,12 @@ export function linkGame(game: Game, registry: Algebra) {
   }
 
   const namedRules = new Set<string>()
-  const declare = eventContracts()
+  const declareEvent = eventContracts()
+  const rates = new Map<Trigger, Frequency>()
+  function declare(trigger: Trigger, path: Path) {
+    if (trigger.kind === 'frequency') rates.set(trigger, frequencyOf(trigger, path))
+    else declareEvent(trigger, path)
+  }
   function register(entity: string, id: string, path: Path, rule: Rule) {
     if (rule.id) {
       if (namedRules.has(id)) throw new CompositionError([...path, 'id'], '중복 규칙 ' + id)
@@ -395,6 +407,18 @@ export function linkGame(game: Game, registry: Algebra) {
       case 'every': {
         const period = ticks(trigger.period)
         timers.push({ first: period, period, action })
+        break
+      }
+      case 'frequency': {
+        const frequency = rates.get(trigger)!
+        const { period, count, remainder, bias } = frequency
+        timers.push({
+          first: period + Number(remainder + bias >= count),
+          period,
+          frequency,
+          origin: 0,
+          action,
+        })
         break
       }
       default: {

@@ -32,7 +32,7 @@ const bundle = await compile(`
   import { declarationReader } from 'everlight-engine/authoring'
   import { querySchema, openCatalogs } from 'everlight-engine/game-data'
   import data from 'everlight-engine/data/catalog.json'
-  import { compileGame, game, entity, component, when, at, boost, ref } from 'everlight-engine/composition'
+  import { compileGame, game, entity, component, when, at, boost, ref, frequency, increment, restoreGame } from 'everlight-engine/composition'
 
   const midday=instant('2025-03-08T17:00:00Z',inZone('America/New_York'))
   const tomorrow=instant(midday, calendar({days:1}))
@@ -49,7 +49,18 @@ const bundle = await compile(`
      when(at(dawn),boost('cover',front.clouds,duration('1s500ms')))))).create()
   const cover=run.reader(ref('Sky','cover'))
   const snapshots=[0,2,3.5].map(t=>{run.advanceTo(t);return cover()})
+  const pulses=compileGame(game(entity('Lens',component('samples',0),
+     when(frequency(60000,duration('1001s')),increment('samples',1))))).create()
+  pulses.advanceTo(403.015)
+  const resumed=restoreGame(JSON.parse(JSON.stringify(pulses.snapshot())))
+  const samples=[1000.999999,1001].map(t=>{
+    resumed.advanceTo(t)
+    return resumed.read(ref('Lens','samples'))
+  })
+  resumed.dispose()
+  pulses.dispose()
   globalThis.fixture={
+    samples,
     hour:plan.timeAt(dawn).Format('15:04:05 MST'),
     cycle:cycle.Format('2006-01-02 15:04:05.000000000 MST'),
     exact:format(exact), next:format(tomorrow), elapsed:difference(tomorrow,midday).Hours(),
@@ -78,8 +89,13 @@ try {
       front: 'ValleyOpening',
       frozen: true,
       snapshots: [0.5, 0.26, 0.5],
+      samples: [59999, 60000],
     })
-    console.log('PASS offline browser ·', timezoneId, '· catalog, clock, DST and ECS')
+    console.log(
+      'PASS offline browser ·',
+      timezoneId,
+      '· catalog, clock, DST, ECS and 60000/1001 Hz restore',
+    )
     await ctx.close()
   }
 } finally {

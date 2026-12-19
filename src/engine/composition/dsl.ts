@@ -1,4 +1,5 @@
 import { assembleGame, replaceById } from './assembly.js'
+import { seconds } from '../chrono/units.js'
 import { checkTree } from '../declarations.js'
 import type { CommandInput } from './argument.js'
 import type { ErrorSelector } from '../result.js'
@@ -111,6 +112,12 @@ export function cue(at: Seconds, event: string, value: EventValue = 1, entity?: 
 }
 export const at = (time: Seconds): Trigger => ({ kind: 'at', time })
 export const every = (period: Seconds): Trigger => ({ kind: 'every', period })
+/** Evenly space the occurrences inside each window, including its end. */
+export const frequency = (count: number, window: Seconds = seconds(1)): Trigger => ({
+  kind: 'frequency',
+  count,
+  window,
+})
 export const when = (trigger: Trigger, ...effects: Part<Effect>[]): Rule => ({
   kind: 'when',
   trigger,
