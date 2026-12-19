@@ -28,6 +28,8 @@ export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/t
 export {
   compileDomain,
   compileDomainResult,
+  acceptsArgument,
+  commandInputSchema,
   domainSchema,
   sweepSphere,
   type DomainPlan,

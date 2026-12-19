@@ -390,6 +390,31 @@ everlight replay network -f examples/lift.network.yaml --peer Ada \
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 명령의 입력 범위와 예약 실행
+
+```sh
+crate=examples/crate.domain.yaml
+everlight get actions -f "$crate"
+everlight describe action pack -f "$crate" --json
+everlight get schema command-input --pass-through
+everlight simulate domain pack -f "$crate" --value 3
+everlight validate actions -f examples/crate.actions.yaml --domain "$crate" --pass-through > loads.json
+everlight replay domain -f "$crate" --actions loads.json --json |
+  node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.state.values['Crate.amount'],3.875)"
+everlight create session dock -f "$crate" --json > dock.json
+base=$(node -p "require('./dock.json').value.revision")
+everlight run action pack --value 3 --session dock --expected-revision "$base" --dry-run --read-only
+everlight run action pack --value 3 --session dock --expected-revision "$base" --json > packed.json
+base=$(node -p "require('./packed.json').value.revision")
+everlight run behavior -f examples/crate.behavior.yaml --session dock --expected-revision "$base" --json |
+  node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.state.values['Crate.amount'],6)"
+everlight watch events --session dock --filter behavior.selected --format ndjson
+```
+
+- `pack`은 1부터 3까지의 정수를 받고, `balance`는 −0.5부터 0.5까지의 실수를 받는다. 끝값을 포함한다. 값을 생략하면 선언한 기본값을 쓴다. `input`이 없는 `restock`은 고정 명령으로 값을 직접 지정할 수 없다.
+- `validate actions`는 시간순, 명령 이름과 입력값을 실행 전에 확인한다. `replay domain`은 재생 시각에 도달한 명령을 실행한다. 실행 중 값이 거부되면 `domain.argument`와 선행 명령까지의 관찰 결과를 반환한다. 일정에는 기본값을 사용한 명령, 실수 −0.125 입력, 구체와 접촉해 3을 적재하는 동작이 있다.
+- AI도 같은 제약을 적용한다. 명령을 실행할 때의 인수는 `decision.attempts[].value`에 남고 세션에서는 `behavior.selected`의 `arguments`에 명시한 값과 시도 번호가 남는다. 경로 도착 명령에는 `compose behavior --otherwise <명령> --otherwise-value <수치>`를 쓸 수 있다.
+
 ### 서버의 게임을 저장하고 새 ID로 재개하기
 
 ```sh

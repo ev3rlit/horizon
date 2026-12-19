@@ -1,0 +1,8 @@
+- at: 0s
+  command: pack
+- at: 500ms
+  command: balance
+  value: -0.125
+- at: 1s
+  command: tag
+  value: 3

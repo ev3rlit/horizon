@@ -12,6 +12,7 @@ import {
 } from './core.js'
 import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
 import { passThrough, readFile, runFile } from './contracts.js'
+import { argument } from './domains.js'
 import { entity } from './entities.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { sessionRef } from './journal.js'
@@ -100,14 +101,17 @@ export const composeBehavior = operation({
     ...source,
     domain: text,
     otherwise: entityId.describe('Action when already at the destination').optional(),
+    otherwiseValue: argument,
     passThrough,
   }),
   result: behaviorSchema,
   async run({ command, env }, args) {
     const id = command.resource.id!
+    if (args.otherwiseValue !== undefined && !args.otherwise)
+      reject('input.required', ['arguments', 'otherwise'], '도착 명령을 지정하세요.')
     const domain = compileDomain(await readAuxiliary(env, args.domain, 'domain'))
     const { ir } = compileNavigation(await readDocument(env, args), domain, id)
-    const tree = args.otherwise ? selector(ir, perform(args.otherwise)) : ir
+    const tree = args.otherwise ? selector(ir, perform(args.otherwise, args.otherwiseValue)) : ir
     return compileBehavior(behavior(id, tree), domain).ir
   },
 })

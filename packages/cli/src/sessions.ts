@@ -4,6 +4,7 @@ import {
   compileBehavior,
   type BehaviorDecision,
   compileClock,
+  compileDomain,
   domainSchema,
   type DomainPlan,
   type Receipt,
@@ -16,6 +17,7 @@ import {
 } from './core.js'
 import {
   attached,
+  assertSessionSource,
   inspectSession,
   readSession,
   reference,
@@ -28,9 +30,9 @@ import {
 } from './checkpoints.js'
 import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
-import { receipt } from './domains.js'
+import { receipt, argument, validateActions, actionIdentifiers } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
-import { located, readSource, source } from './input.js'
+import { located, readSource, source, type Source } from './input.js'
 import { overlaidSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
@@ -87,6 +89,7 @@ type Candidate = {
   edit?: z.output<typeof editReport>
   changes?: z.output<typeof changeSchema>
   receipt?: Receipt
+  argument?: number
   decision?: BehaviorDecision
   domain?: Session['domain']
 }
@@ -106,7 +109,7 @@ async function publish(env: Environment, candidate: Candidate) {
       ...(clock && { clock }),
       checkpoint: run.snapshot(),
       ...(candidate.domain && { domain: candidate.domain }),
-      ...log.finish(action, run.time),
+      ...log.finish(action, run.time, candidate.receipt?.command, candidate.argument),
     }),
   )
   const storage = documents(env)
@@ -130,7 +133,7 @@ type Transform = (
   run: Simulation,
   doc: Session,
   domain?: DomainPlan,
-) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision'> | void
+) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument'> | void
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -346,27 +349,50 @@ const changes: Resource = {
     }),
   ),
 }
+async function actionList({ command, env }: Pick<Call, 'command' | 'env'>, args: Source) {
+  assertSessionSource(command)
+  if (command.context.session)
+    return inspectSession(
+      env,
+      command.context.session,
+      (_, doc) =>
+        doc.domain?.commands ??
+        reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.'),
+    )
+  return (await readSource(env, args)).interpret(compileDomain).ir.commands
+}
 const action: Resource = {
   kind: 'action',
   aliases: ['actions'],
   identifier: replaySchema.element.shape.event,
-  summary: 'A command declared by the current domain',
+  summary: 'A command declared by a domain or session',
+  identifiers: actionIdentifiers,
   operations: [
+    validateActions,
     operation({
       ...runFile,
       verb: 'get',
-      session: 'required',
+      session: 'optional',
       summary: 'List connected domain commands',
-      args: z.strictObject({}),
+      args: z.strictObject(source),
       result: domainSchema.shape.commands,
-      run: ({ env, command }) =>
-        inspectSession(
-          env,
-          command.context.session!,
-          (_, doc) =>
-            doc.domain?.commands ??
-            reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.'),
-        ),
+      run: actionList,
+    }),
+    operation({
+      ...runFile,
+      verb: 'describe',
+      session: 'optional',
+      id: 'required',
+      summary: 'Inspect one command, its target, default and optional input range',
+      args: z.strictObject(source),
+      result: domainSchema.shape.commands.element,
+      async run(call, args) {
+        const id = call.command.resource.id!
+        return (
+          (await actionList(call, args)).find((op) => op.id === id) ??
+          reject('domain.command', ['resource', 'id'], '등록되지 않은 도메인 명령입니다.', { id })
+        )
+      },
     }),
     operation({
       ...control,
@@ -374,12 +400,15 @@ const action: Resource = {
       session: 'required',
       id: 'required',
       summary: 'Dispatch one domain command without opening presentation devices',
-      args: z.strictObject({ dryRun }),
+      args: z.strictObject({ dryRun, value: argument }),
       result: publication,
       run: (call, args) =>
         transition(call, 'acted', args.dryRun, async () => (run, _doc, domain) => {
           if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
-          return { receipt: accepted(run, domain.connect(run).act(call.command.resource.id!)) }
+          return {
+            receipt: accepted(run, domain.connect(run).act(call.command.resource.id!, args.value)),
+            argument: args.value,
+          }
         }),
     }),
   ],

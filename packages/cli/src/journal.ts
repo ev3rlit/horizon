@@ -68,15 +68,23 @@ export function journal(generation: number, previous?: History, domain?: DomainP
       }
     },
     selected(decision: BehaviorDecision) {
+      const values = decision.attempts.flatMap(({ value }, index) =>
+        value === undefined ? [] : [{ index, value }],
+      )
       append('behavior.selected', {
+        ...(values.length > 0 && { arguments: values }),
         entity: decision.entity,
         command: decision.receipt.command,
         attempts: decision.attempts.map((a) => a.command),
         checks: decision.checks.map((c) => c.matched),
       })
     },
-    finish(action: Action, time: number): History {
-      append('session.' + action, { time })
+    finish(action: Action, time: number, command?: string, value?: number): History {
+      append('session.' + action, {
+        time,
+        ...(command && { command }),
+        ...(value !== undefined && { value }),
+      })
       return { latest, history: ring.slice(cursor).concat(ring.slice(0, cursor)) }
     },
   }

@@ -16,7 +16,14 @@ export const behaviorDecision = z.strictObject({
     .optional(),
   entity: entityId,
   checks: z.array(z.strictObject({ path, matched: z.boolean() })),
-  attempts: z.array(z.strictObject({ path, command: entityId, error: errorSchema.optional() })),
+  attempts: z.array(
+    z.strictObject({
+      path,
+      command: entityId,
+      value: z.number().optional(),
+      error: errorSchema.optional(),
+    }),
+  ),
   receipt,
 })
 const linked = z.strictObject({ reads: z.array(z.string()), commands: z.array(entityId) })

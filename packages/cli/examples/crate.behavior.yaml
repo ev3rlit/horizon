@@ -1,0 +1,7 @@
+kind: behavior
+version: 1
+entity: Crate
+root:
+  kind: perform
+  command: pack
+  value: 3

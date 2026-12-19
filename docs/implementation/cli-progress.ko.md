@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H28 · 도메인과 AI의 명령 입력값
+
+- `packages/cli/src/{core,behavior,completion,domains,journal,routes,sessions}.ts`, README와 가이드, `examples/crate.*.yaml`, `tests/action-values.test.ts`. 코어 `907f4b5`의 `acceptsArgument`, `act`, `perform`을 사용한다. 파일·세션에서 `get actions`, `describe action`과 자동완성으로 가능한 명령을 찾는다. `validate actions`는 모든 값과 시각을 실행 전에 검사한다. 실제 실행은 `simulate domain … --value`, `run action … --value`, 행동 및 재생 파일에서 가능하다.
+- 최초 4건 실패 후 응답 타입을 좁히는 비교 순서를 고쳤다. A의 타입 검사와 전체 196건, `npm --prefix packages/cli run test:consumer` 가이드 29블록 통과. `artifacts/cli/{phase-h28-before.log,phase-h28-focus.log,phase-h28.log,consumer.json}`. 경곗값·0·고정 명령·생략값·접촉 명령을 코어와 대조했다. 수동과 AI의 같은 명령은 동일 상태, 거부와 미리보기는 세션 바이트 보존, 예약 재생은 수량 3.875를 확인했다.
+- `replay domain`은 실제 재생한 시점에서 인수를 검사하므로 뒤의 잘못된 인수를 미리 검출할 때는 `validate actions`를 사용한다. 다음은 코어 `5afe283`의 피어별 행동 허가다. 서버 전용 값을 유지하면서 공개한 행동만 요청하고 응답을 잃거나 재전송한 경우에도 차감은 한 번이어야 한다.
+
 ## 2026-12-20 KST · H27 · 명령 선언과 파이프라인의 합성
 
 - `packages/cli/src/{index,protocol,pipeline,cli,service}.ts`, README, 명령 가이드, `tests/{pipeline.test.ts,browser-sdk.mjs}`. `compose/validate/run pipeline`에서 명령 파일과 명령 묶음을 순서대로 연결한다. 전체 단계를 미리 검사하고 단일 입력, 요청 ID, 권한, 최대 64단계와 중간 전달 4 MiB를 확인한다. 읽기·실행·미리보기만 가능하며 변경 명령과 이벤트 구독은 별도로 실행한다.

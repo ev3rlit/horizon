@@ -1,0 +1,82 @@
+kind: domain
+version: 1
+game:
+  version: 1
+  entities:
+    - kind: entity
+      id: Crate
+      components:
+        - kind: component
+          id: amount
+          initial: 0
+      rules:
+        - kind: when
+          trigger:
+            kind: event
+            name: load
+          effects:
+            - kind: increment
+              target:
+                kind: ref
+                component: amount
+              value:
+                kind: payload
+            - kind: emit
+              name: loaded
+              value:
+                kind: ref
+                component: amount
+  systems: []
+bindings: []
+bodies:
+  - kind: sphere
+    entity: Crate
+    layer: default
+    center:
+      - 0
+      - 0
+      - 4
+    radius: 1
+commands:
+  - kind: command
+    id: pack
+    event: load
+    entity: Crate
+    value: 1
+    input:
+      kind: integer
+      min: 1
+      max: 3
+  - kind: command
+    id: balance
+    event: load
+    entity: Crate
+    value: 0
+    input:
+      kind: number
+      min: -0.5
+      max: 0.5
+  - kind: command
+    id: restock
+    event: load
+    entity: Crate
+    value: 4
+  - kind: sweep
+    id: tag
+    event: load
+    layer: default
+    from:
+      - 0
+      - 0
+      - 0
+    to:
+      - 0
+      - 0
+      - 5
+    radius: 0
+    value: 1
+    input:
+      kind: integer
+      min: 1
+      max: 3
+routes: []

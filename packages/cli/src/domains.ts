@@ -1,7 +1,19 @@
 import { z } from 'zod'
-import { compileDomain, domainSchema, seconds, sweepSphere, type Receipt } from './core.js'
+import {
+  acceptsArgument,
+  commandInputSchema,
+  compileClock,
+  compileDomain,
+  domainSchema,
+  seconds,
+  sweepSphere,
+  type DomainPlan,
+  type Receipt,
+} from './core.js'
+import { readSession } from './checkpoints.js'
 import { graph, passThrough, readFile, runFile, state } from './contracts.js'
-import { auxiliarySource, readSource, source } from './input.js'
+import { auxiliarySource, located, readSource, source } from './input.js'
+import { overlaidSource, remapSource } from './locations.js'
 import {
   elapsed,
   entityId,
@@ -13,7 +25,7 @@ import {
   type Playback,
 } from './program.js'
 import { checkCancelled, ObservedFailure, reject, text, type Environment } from './protocol.js'
-import { operation, type Resource } from './registry.js'
+import { operation, type Resource, type IdentifierQuery } from './registry.js'
 
 const point = z.tuple([z.number(), z.number(), z.number()])
 const contact = z.strictObject({ fraction: z.number(), normal: point, point })
@@ -24,8 +36,11 @@ const geometry = z.strictObject({
   center: point,
   bodyRadius: domainSchema.shape.bodies.element.shape.radius,
 })
+export const argument = domainSchema.shape.commands.element.options[0].shape.value
+  .describe('Override a command default within its declared range')
+  .optional()
 const actions = z
-  .array(z.strictObject({ command: entityId, at: z.union([text, z.number()]) }))
+  .array(z.strictObject({ command: entityId, at: z.union([text, z.number()]), value: argument }))
   .min(1)
   .max(4096)
 const hit = contact.extend({ entity: entityId })
@@ -41,38 +56,85 @@ const execution = z.strictObject({
   kind: z.literal('domain'),
   state,
   seed: z.uint32(),
-  actions: z.array(receipt.pick({ command: true, contact: true }).extend({ time: z.number() })),
+  actions: z.array(
+    receipt.pick({ command: true, contact: true }).extend({ time: z.number(), value: argument }),
+  ),
   presentation: receipt.shape.presentation,
   ...eventFields,
 })
-const schedule = text.describe('Ordered JSON or YAML records with at and command')
+const schedule = text.describe('Ordered JSON or YAML records with at, command and an optional value')
 const options = z.strictObject(play).omit({ data: true, plugins: true })
 
-async function runDomain(env: Environment, args: Playback & { actions?: string }, id?: string) {
+function scheduleSteps(
+  input: Awaited<ReturnType<typeof readSource>>,
+  domain: DomainPlan,
+  clock?: ReturnType<typeof compileClock>,
+  checkValues = false,
+) {
+  const sequence = input.interpret(actions.parse)
+  const diagnose = overlaidSource(input.diagnose, ['actions'], input.diagnose)
+  const commands = new Map(domain.ir.commands.map((op) => [op.id, op]))
+  return located(diagnose, () => {
+    const steps = sequence.map(({ at, ...rest }, i) => ({
+      ...rest,
+      at: elapsed(String(at), clock, ['actions', i, 'at']),
+    }))
+    for (const [i, item] of steps.entries()) {
+      if (i && steps[i - 1].at > item.at)
+        reject('actions.order', ['actions', i, 'at'], '시간 순서대로 명령을 지정하세요.')
+      const op = commands.get(item.command)
+      if (!op)
+        reject('domain.command', ['actions', i, 'command'], '등록되지 않은 도메인 명령입니다.', {
+          id: item.command,
+        })
+      if (checkValues && !acceptsArgument(op.input, item.value))
+        reject('domain.argument', ['actions', i, 'value'], '이 명령에 허용한 값이 아닙니다.', {
+          id: op.id,
+          committed: false,
+        })
+    }
+    return { steps, sequence }
+  })
+}
+export const validateActions = operation({
+  ...readFile,
+  verb: 'validate',
+  summary: 'Check a domain schedule, including every argument, without dispatching',
+  args: z.strictObject({ ...source, domain: text, clock: play.clock, passThrough }),
+  result: z.union([
+    actions,
+    z.strictObject({ valid: z.literal(true), actions: z.int(), until: z.number() }),
+  ]),
+  async run({ env }, args) {
+    const target = (await auxiliarySource(env, args.domain, 'domain')).interpret(compileDomain)
+    const clock = args.clock
+      ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+      : undefined
+    const { steps, sequence } = scheduleSteps(await readSource(env, args), target, clock, true)
+    return args.passThrough ? sequence : { valid: true, actions: steps.length, until: steps.at(-1)!.at }
+  },
+})
+
+async function runDomain(
+  env: Environment,
+  args: Playback & { actions?: string; value?: number },
+  id?: string,
+) {
+  if (args.value !== undefined && !id)
+    reject('identifier.required', ['resource', 'id'], '값을 적용할 명령을 지정하세요.')
   const data = await program(env, args, 'domain')
   if (data.kind !== 'domain') return reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
   const { domain, seed, clock } = data
-  const sequence = args.actions
-    ? (await auxiliarySource(env, args.actions, 'actions')).interpret(actions.parse)
-    : []
-  const steps = sequence.map(({ at, command }, i) => ({
-    command,
-    at: elapsed(String(at), clock, ['actions', i, 'at']),
-  }))
-  for (const [i, item] of steps.entries()) {
-    if (i && steps[i - 1].at > item.at)
-      reject('actions.order', ['actions', i, 'at'], '시간 순서대로 명령을 지정하세요.')
-    if (!domain.ir.commands.some((op) => op.id === item.command))
-      reject('domain.command', ['actions', i, 'command'], '등록되지 않은 도메인 명령입니다.', {
-        id: item.command,
-      })
-  }
+  const input = args.actions ? await auxiliarySource(env, args.actions, 'actions') : undefined
+  // Replay delegates values to act at their actual dispatch time so a rejected
+  // action keeps the previously observed state and does not run future steps.
+  const steps = input ? scheduleSteps(input, domain, clock).steps : []
   const until = args.at ? data.at : seconds(Math.max(data.at, steps.at(-1)?.at ?? 0))
-  if (id) steps.push({ at: until, command: id })
+  if (id) steps.push({ at: until, command: id, value: args.value })
   const events = observe(args.trace, undefined, data.diagnose)
   const run = prepare(data, events.observers)
   const port = domain.connect(run)
-  const completed: (Pick<Receipt, 'command' | 'contact'> & { time: number })[] = []
+  const completed: (Pick<Receipt, 'command' | 'contact'> & { time: number; value?: number })[] = []
   function report() {
     const observed = events.report()
     return {
@@ -90,13 +152,32 @@ async function runDomain(env: Environment, args: Playback & { actions?: string }
     if (!result.ok) throw new ObservedFailure(result.error, report(), data.diagnose(result.error))
   }
   try {
-    for (const { at, command } of steps) {
+    for (const [index, { at, command, value }] of steps.entries()) {
       if (at > until) break
       advance(at)
-      const result = port.act(command)
-      if (!result.ok) throw new ObservedFailure(result.error, report(), data.diagnose(result.error))
+      const result = port.act(command, value)
+      if (!result.ok) {
+        const error = result.error
+        const invalid =
+          error.code === 'domain.argument' ||
+          error.code === 'physics.miss' ||
+          error.code === 'domain.command'
+        const locations = invalid
+          ? input &&
+            remapSource(input.diagnose, input.diagnose, () => [
+              index,
+              error.code === 'domain.argument' ? 'value' : 'command',
+            ])(error)
+          : data.diagnose(error)
+        throw new ObservedFailure(error, report(), locations)
+      }
       const { contact } = result.value
-      completed.push({ command, time: run.time, ...(contact && { contact }) })
+      completed.push({
+        command,
+        time: run.time,
+        ...(value !== undefined && { value }),
+        ...(contact && { contact }),
+      })
     }
     advance(until)
     return report()
@@ -105,12 +186,18 @@ async function runDomain(env: Environment, args: Playback & { actions?: string }
   }
 }
 
+export async function actionIdentifiers({ env, session, file }: IdentifierQuery) {
+  if (session) return (await readSession(env, session)).value.domain?.commands.map((c) => c.id) ?? []
+  if (!file) return []
+  return (await readSource(env, { file })).interpret(compileDomain).ir.commands.map((c) => c.id)
+}
 const domain: Resource = {
   kind: 'domain',
   aliases: ['domains'],
+  identifiers: actionIdentifiers,
   identifier: entityId,
   summary: 'A game with spatial commands, bindings and presentation routes',
-  schemas: { domain: domainSchema, actions },
+  schemas: { domain: domainSchema, actions, 'command-input': commandInputSchema },
   operations: [
     operation({
       ...readFile,
@@ -162,7 +249,7 @@ const domain: Resource = {
       verb: 'simulate',
       id: 'optional',
       summary: 'Simulate to --at, then optionally dispatch one domain command',
-      args: options,
+      args: options.extend({ value: argument }),
       result: execution,
       run: ({ env, command }, args) => runDomain(env, args, command.resource.id),
     }),

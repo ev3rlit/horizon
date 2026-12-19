@@ -59,9 +59,9 @@ async function suggest({ env, registry }: Call, words: string[]) {
     else if (option.type === 'boolean') supplied.set(option.key, 'true')
     else waiting = option.key
   }
-  const lookup = async (target?: Resource) => {
+  const lookup = async (target?: Resource, path = 'file') => {
     if (!target?.identifiers) return []
-    const file = supplied.get('file'),
+    const file = supplied.get(path),
       world = supplied.get('world'),
       session = supplied.get('session'),
       plugins = supplied.get('plugins'),
@@ -105,6 +105,11 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
     if (waiting === 'resource') return filter(resources.flatMap(names))
     if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
+    if (waiting === 'otherwise' && verb === 'compose' && resource.kind === 'behavior')
+      return lookup(
+        resources.find((r) => r.kind === 'action'),
+        'domain',
+      )
     if (waiting === 'with' && verb === 'create' && resource.kind === 'entity')
       return lookup(resources.find((r) => r.kind === 'capability'))
     const field = flags.get(flagName(waiting))!
