@@ -50,6 +50,19 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     let origin: SourcePath | undefined
     let source = [...base, ...path]
     if (!base.length && group === 'inputs' && Array.isArray(document.value)) source = path.slice(1)
+    // Snapshot consistency checks report paths relative to the snapshot.
+    // Keep envelope fields and already-qualified schema paths at the root.
+    if (
+      !base.length &&
+      typeof group === 'string' &&
+      document.value &&
+      typeof document.value === 'object' &&
+      'kind' in document.value &&
+      document.value.kind === 'everlight.save' &&
+      !parser.range([group]) &&
+      parser.range(['snapshot', group])
+    )
+      source = ['snapshot', ...path]
     if (!base.length && (group === 'entities' || group === 'systems') && typeof index === 'number') {
       origin = calls[group][index]
       if (origin) source = [...origin]

@@ -16,6 +16,7 @@ import {
   game,
   entity,
   component,
+  compileGame,
   ref,
   rule,
   when,
@@ -54,8 +55,24 @@ const shared = network(
   replicate(count, serverOnly()),
   replicationContract('carry.pack', 2, replicate(count, serverOnly(), visibleTo('Ada'))),
 )
+const paused = compileGame(JSON.parse(gameText)).create()
+paused.advanceTo(0.5)
+const snapshot = paused.snapshot()
+paused.dispose()
+const camp = {
+  kind: 'everlight.save',
+  version: 1,
+  id: 'freezingPass',
+  slot: 'west',
+  revision: 9,
+  gameVersion: 3,
+  snapshot,
+}
+const savedText = JSON.stringify(camp, null, 2)
 const samples = [
   ['gate.json', gameText],
+  ['camp.json', savedText],
+  ['damaged.yaml', stringify({ ...camp, snapshot: { ...snapshot, cursor: 77 } })],
   ['storage.yaml', stringify(shared), '--peer=Ada'],
   ['route.yaml', duplicate],
 ]
@@ -70,6 +87,17 @@ for (const [name, text, ...args] of samples) {
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'camp.json') {
+    assert.deepEqual(
+      result.locations.map((x) => x.code),
+      ['key.missing', 'gate.locked'],
+    )
+    assert.deepEqual(result.locations[0].source.slice(0, 3), ['snapshot', 'game', 'entities'])
+  }
+  if (name === 'damaged.yaml') {
+    assert.deepEqual(result.locations[0].source, ['snapshot', 'cursor'])
+    assert.equal(result.locations[0].code, 'snapshot.invalid')
+  }
   if (name === 'storage.yaml')
     assert.deepEqual(
       result.locations.map((l) => l.code),
@@ -128,6 +156,29 @@ async function check(page, app) {
   await time.fill('1')
   await start.click()
   await report.filter({ hasText: '검사 통과' }).waitFor()
+  await time.fill('')
+  await panel.locator('input[type=file]').setInputFiles(join(output, 'camp.json'))
+  await page.waitForFunction(
+    (text) => document.querySelector('dialog textarea')?.value === text,
+    savedText,
+  )
+  await start.click()
+  await report.filter({ hasText: '검사 통과' }).waitFor()
+  const preview = await panel.locator('.source-report dd').allTextContents()
+  assert.deepEqual(preview, [
+    '게임 저장 파일',
+    'freezingPass',
+    '3',
+    'west',
+    '9',
+    '0.5초',
+    '1',
+    '1',
+    '0',
+    '0',
+  ])
+  await page.screenshot({ path: join(output, 'saved.png') })
+  await time.fill('1')
   const selected = []
   for (const [i, [name]] of samples.entries()) {
     await panel.locator('input[type=file]').setInputFiles(join(output, name))
@@ -222,7 +273,7 @@ async function check(page, app) {
   assert.deepEqual(errors, [])
   await writeFile(
     join(output, 'result.json'),
-    JSON.stringify({ current, selected, started, workers: workers.size, errors }, null, 2),
+    JSON.stringify({ current, preview, selected, started, workers: workers.size, errors }, null, 2),
   )
   console.log(
     'PASS Studio source selection and CLI parity',

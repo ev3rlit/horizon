@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio에서 저장 지점과 원본 오류 확인
+
+- `886fc38` 이후 `src/studio/{source-review.ts,SourceInspector.tsx,source-inspector.css}`가 원시 스냅샷과 저장 파일을 구분하고 게임 ID, 버전, 슬롯과 저장 번호를 표시한다. 검사 시각이 비어 있으면 저장된 시각을 사용한다. `src/engine/diagnostics.ts`가 내부 오류를 원문에 연결하고 `composition/simulation.ts`는 잘못된 시각을 `runtime.time`과 `context.currentTick`으로 반환한다. 기존 예외 방식의 `advanceTo`도 이 경우 `EngineFault`를 던진다. `docs/{algebra,persistence}.ko.md` 참조.
+- 최초 두 실패는 `artifacts/engine/review-save-before.log`에 남겼다. `tests/composition-studio-source.test.ts`와 `tests/studio-source.mjs`로 0.5초 저장본을 1초까지 진행해 45행 실패와 36행 원인을 선택하고 별도 YAML의 39행 커서 값 77을 선택했다. Chrome WebGPU·WebGL 2 및 Electron ASAR에서 CLI 문자열과 같고 워커 11개 모두 종료했다. `artifacts/engine/review-save-{screen,gl,asar}/result.json`과 `saved.png` 참조.
+- `npm run check`, `npm run test:composition` 215건, `npm run worlds:check` 11개, `npm run test:composition:studio`, `npm run test:frame-pipeline`, `npm run package`, `npm run test:player` 11개, `npm run test:consumer` 통과. `artifacts/engine/review-save-{check,gl,package,asar,consumer}.log` 참조.
+- 다음은 언어 서버다. 게임을 실행하지 않고 JSON·YAML 변경 후 같은 오류의 UTF-16 위치를 게시한다. 새 문서 버전에서 오류가 고쳐지면 지우고, 등록된 기능과 입력 옵션을 편집 중에도 자동 완성할 수 있게 한다.
+
 ## 2026-12-20 KST · 브라우저의 오프라인 저장과 독립된 탭 간 쓰기
 
 - `src/engine/persistence/indexeddb.ts`의 `indexedDBStore`로 전용 DB를 연다. 저장 번호 조회와 쓰기를 같은 트랜잭션에서 처리하고 완료 이벤트 이후에만 성공으로 반환한다. 스키마는 `store.ts`에서 공유한다. `get`으로 읽으면 손상된 `undefined` 행을 비어 있다고 판단해 덮어썼던 문제는 커서로 구분했다. `docs/persistence.ko.md`의 브라우저 TypeScript 예제와 새 하위 경로를 `tests/consumer.mjs`에서 컴파일한다. 외부 의존성은 추가하지 않았다.

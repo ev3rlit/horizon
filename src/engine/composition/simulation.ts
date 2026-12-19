@@ -1290,7 +1290,17 @@ class Simulation {
       seconds < 0 ||
       target > Number.MAX_SAFE_INTEGER - 86400e6
     )
-      throw new RangeError('실행 시각은 현재 시각 이상의 유한한 초 값이어야 합니다.')
+      throw new EngineFault(
+        issue('runtime.time', {
+          kind: 'rejection',
+          message: '실행 시각은 현재 시각 이상의 유한한 초 값이어야 합니다.',
+          context: {
+            currentTick: this.now,
+            committed: false,
+            ...(Number.isFinite(seconds) && { requested: seconds }),
+          },
+        }),
+      )
     if (target === this.now && this.due > target) return
     this.active = true
     try {

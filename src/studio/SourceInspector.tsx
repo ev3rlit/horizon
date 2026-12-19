@@ -27,6 +27,8 @@ const labels = {
   scenario: '시나리오',
   domain: '도메인',
   network: '네트워크',
+  snapshot: '실행 스냅샷',
+  save: '게임 저장 파일',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
@@ -297,13 +299,25 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <p>
               {busy
                 ? '선언과 실행 결과를 확인하고 있습니다.'
-                : 'JSON 또는 YAML로 작성한 게임, 월드, 시나리오, 도메인과 네트워크를 검사합니다. 오류를 선택하면 원문에서 해당 위치로 이동합니다.'}
+                : 'JSON 또는 YAML 선언과 저장 파일을 검사합니다. 저장 파일은 저장된 시각부터 이어서 실행합니다. 오류를 선택하면 해당 원문으로 이동합니다.'}
             </p>
           )}
           {result?.ok && (
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.save && (
+                <>
+                  <dt>게임</dt>
+                  <dd>{result.save.id}</dd>
+                  <dt>데이터 버전</dt>
+                  <dd>{result.save.gameVersion}</dd>
+                  <dt>슬롯</dt>
+                  <dd>{result.save.slot}</dd>
+                  <dt>저장 번호</dt>
+                  <dd>{result.save.revision}</dd>
+                </>
+              )}
               <dt>실행 시각</dt>
               <dd>{result.time}초</dd>
               <dt>엔티티</dt>

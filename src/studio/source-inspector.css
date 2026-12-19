@@ -187,6 +187,7 @@
 }
 .source-report dd {
   margin: 0;
+  overflow-wrap: anywhere;
   font: 500 14px var(--mono);
   text-align: right;
 }

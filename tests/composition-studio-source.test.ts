@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { stringify } from 'yaml'
 import { reviewSource } from '../src/studio/source-review'
 import {
   game,
+  compileGame,
   entity,
   at,
   when,
@@ -13,9 +15,82 @@ import {
   recover,
   onError,
   fail,
+  after,
 } from '../src/engine/composition'
+import type { Save } from '../src/engine/persistence'
 const scene = (text: string, through?: number) =>
   reviewSource({ name: 'camp.json', format: 'json', text, through })
+
+function camp(): Save {
+  const run = compileGame(
+    game(
+      entity(
+        'Bell',
+        when(at(seconds(0.5)), emit('first'), after(seconds(1), emit('next'))),
+        when(at(seconds(2)), fail('bell.broken')),
+      ),
+    ),
+  ).create()
+  run.advanceTo(1)
+  const snapshot = run.snapshot()
+  run.dispose()
+  return {
+    kind: 'everlight.save',
+    version: 1,
+    id: 'bell',
+    gameVersion: 3,
+    revision: 9,
+    slot: 'west',
+    snapshot,
+  }
+}
+test('Saved games and raw snapshots start at their tick and count only future outputs', () => {
+  const saved = camp()
+  const text = JSON.stringify(saved)
+  assert.deepEqual(scene(text), {
+    ok: true,
+    kind: 'save',
+    time: 1,
+    entities: 1,
+    rules: 2,
+    outputs: 0,
+    recovered: 0,
+    save: { id: 'bell', gameVersion: 3, slot: 'west', revision: 9 },
+  })
+  assert.deepEqual(scene(JSON.stringify(saved.snapshot), 1.5), {
+    ok: true,
+    kind: 'snapshot',
+    time: 1.5,
+    entities: 1,
+    rules: 2,
+    outputs: 1,
+    recovered: 0,
+  })
+  const error = scene(text, 2)
+  if (error.ok) assert.fail()
+  const [location] = error.locations
+  assert.equal(location.code, 'bell.broken')
+  assert.deepEqual(location.source.slice(0, 3), ['snapshot', 'game', 'entities'])
+  assert.equal(JSON.parse(text.slice(location.start.offset, location.end.offset)).code, 'bell.broken')
+  const earlier = scene(text, 0.5)
+  if (earlier.ok) assert.fail()
+  assert.equal(earlier.error.code, 'runtime.time')
+  assert.equal(earlier.error.context.currentTick, 1_000_000)
+})
+test('A corrupt cursor selects the saved value, while an envelope failure selects the outer revision', () => {
+  const saved = camp()
+  const yaml = stringify({ ...saved, snapshot: { ...saved.snapshot, cursor: 77 } })
+  const report = reviewSource({ name: 'camp.yml', format: 'yaml', text: yaml })
+  if (report.ok) assert.fail()
+  const [location] = report.locations
+  assert.equal(report.error.code, 'snapshot.invalid')
+  assert.deepEqual(report.error.path, ['cursor'])
+  assert.deepEqual(location.source, ['snapshot', 'cursor'])
+  assert.equal(yaml.slice(location.start.offset, location.end.offset), '77')
+  const outer = scene(JSON.stringify({ ...saved, revision: 0 }))
+  if (outer.ok) assert.fail()
+  assert.deepEqual(outer.locations[0].source, ['revision'])
+})
 
 test('Studio inspects the original scenario with the packaged catalog and timestamp', () => {
   const name = 'works/expedition.scenario.yaml'
