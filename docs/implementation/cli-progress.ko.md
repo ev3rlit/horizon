@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H63a · 진단 콜백의 위치 변환 인자 분리
+
+- `packages/cli/src/program.ts`와 `tests/error-handling.test.ts`. 병렬 작업 중 `declarationSource.diagnose`에 선택적 경로 변환 함수가 추가되자 `Array.map`의 두 번째 인자였던 배열 순번이 호출되어 스냅샷의 원래 오류가 가려졌다. CLI는 진단기마다 오류 한 건만 전달한다.
+- H64 전체 실행 중 2건 실패. `node --import tsx --test --test-name-pattern='a failed handler retains' packages/cli/tests/error-handling.test.ts`에서 `route.none` 대신 `command.invalid`와 `project is not a function`을 재현했다. 인자 수 회귀 테스트도 3개 전달을 확인했다. 수정 후 전용 타입 검사와 `node --import tsx --test` 뒤에 `packages/cli/tests/error-handling.test.ts`, `packages/cli/tests/resume-locations.test.ts`를 각각 지정해 4건·2건 통과. 원래 오류와 원인, 소비 위치와 Studio 선택이 보존된다.
+- `artifacts/cli/phase-h64-{handler,arity-before,handler-after,resume-after}.log`. 다음은 H64 변경과 함께 전체 검사 및 최신 코어 설치본을 다시 검증한다.
+
 ## 2026-12-20 KST · H63 · 시스템 규칙 합성과 나중에 합류하는 엔티티
 
 - `packages/cli/src/{core,declarations,system-authoring}.ts`, `tests/{system-authoring.test.ts,browser-sdk.mjs}`, `examples/{sprint,lap}.rule.yaml`, README와 명령 가이드. `create system Pace --query '["distance","stride"]' -f examples/sprint.rule.yaml`로 규칙을 만들고 `compose system`으로 추가한다. `matching`, `systemResult`, `dynamic`과 게임의 실제 스키마를 쓴다. `validate system`은 선언, `compose game`은 시스템과 엔티티의 연결을 확인한다.

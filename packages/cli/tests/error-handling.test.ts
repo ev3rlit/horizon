@@ -20,6 +20,7 @@ import {
   type EngineIssue,
 } from '../../../src/engine/composition/index.js'
 import { parse } from 'yaml'
+import { observe } from '../src/program.js'
 import { processRun, root } from './process.js'
 import { project, pin } from './sessions.js'
 
@@ -34,6 +35,26 @@ const shop = game(
 )
 const time = seconds(1)
 const inputs = ['sell', 'route', 'fallback', 'sell'].map((id) => cue(time, id))
+test('observation sends exactly one issue to each source lookup, never a row index or the other errors', () => {
+  const arities: number[] = []
+  const trace = observe(false, undefined, (...args) => {
+    arities.push(args.length)
+    return []
+  })
+  const run = compileGame(shop).create({ ...trace.observers, inputs })
+  try {
+    assert.equal(run.tryAdvanceTo(time).ok, false)
+    const report = trace.report()
+    assert.deepEqual(
+      report.diagnostics.map((e) => e.code),
+      ['shop.closed', 'dock.closed', 'route.none'],
+    )
+    assert.deepEqual(arities, [1, 1, 1])
+  } finally {
+    run.dispose()
+  }
+})
+
 test('a failed handler retains both engine classifications and the consumed replay position without changing the issue', async (t) => {
   const { call, dir } = await project(t)
   assert.deepEqual(

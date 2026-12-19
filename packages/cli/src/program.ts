@@ -214,7 +214,8 @@ export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
       ...(handling.length > 0 &&
         handling.length === diagnostics.length && { diagnosticHandling: handling }),
       omitted,
-      ...(diagnose && diagnostics.length > 0 && { diagnosticLocations: diagnostics.map(diagnose) }),
+      ...(diagnose &&
+        diagnostics.length > 0 && { diagnosticLocations: diagnostics.map((error) => diagnose(error)) }),
       ...(trace && { changes, effects, decisions }),
     }),
   }
