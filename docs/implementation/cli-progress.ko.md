@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H15 · 정적 원문 검사와 독립 실행 미리보기
+
+- `packages/cli/{build.mjs,src/{review,core,index,input}.ts,tests/{review.test.ts,completion.test.ts,consumer.mjs}}`, README와 명령 가이드. `validate source`와 `preview source`는 공개 `everlight-engine/review`에 파싱 전 원문을 준다. 명시한 카탈로그와 작품 라이브러리를 주입한다. 종류 판별과 연결, 요약, 실패 위치는 엔진에 맡긴다. 검증 후 입력 전달은 성공할 때만 한다. 실행 미리보기에는 실행과 미리보기 권한이 필요하다.
+- 처음 실패한 4건에서 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷과 저장 파일을 Studio·직접 코어와 비교했다. 0초의 `tower.frozen`이 실행에만 나타났다. 전체 검사 첫 실행은 137/138로 `pre` 자동완성에 새 `preview`가 나타나 기존 기대값을 수정했다. 확장 동사 해제 시 기본 동사가 남는지 포함해 자동완성 4건과 A의 타입 검사 및 전체 138건 통과. `npm --prefix packages/cli run test:consumer`와 가이드 19블록 통과. `artifacts/cli/{phase-h15-before.log,phase-h15-focus.log,phase-h15.log,phase-h15-completion.log,phase-h15-repeat.log,consumer.json}`.
+- 공통 검사 대상 밖의 선언에는 기존 전용 명령을 사용한다. 다음은 `saveOnChange` 정책 시뮬레이션이다. 원본 세션을 유지하면서 여러 관측 시점의 저장 번호와 저장 파일이 공용 `watch`·`flush`·`close` 결과와 일치해야 한다.
+
 ## 2026-12-20 KST · H14 · 복원 오류의 경로와 Studio에서 선택한 원문
 
 - `packages/cli/src/{checkpoints,declarations,saves,sessions}.ts`, `tests/{resume-locations.test.ts,studio-locations.mjs,consumer.mjs}`, 사용 안내와 명령 가이드. 스냅샷과 저장 파일의 참조 검사·실행 실패·롤백에 코어의 진단을 유지한다. 원문과 위치는 실행 상태나 새 저장 파일에 들어가지 않는다. CLI 시각 인자 오류는 원문과 분리했다.

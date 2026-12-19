@@ -13,6 +13,7 @@ const manifest = JSON.parse(await readFile(join(here, 'package.json'), 'utf8'))
 const engine = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 const api = new Map([
   ['authoring', 'authoring'],
+  ['review', 'review'],
   ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],

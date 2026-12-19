@@ -49,7 +49,8 @@ test('completion follows the executable registry and never runs extensions', asy
     assert.ok(result.ok, JSON.stringify(result))
     return result.value
   }
-  assert.deepEqual(await direct('pre'), ['predict'])
+  assert.deepEqual(await direct('pre'), ['predict', 'preview'])
+  assert.deepEqual(await direct('preview', ''), ['declaration', 'source'])
   assert.deepEqual(await direct('predict', ''), ['forecast', 'forecasts'])
   assert.deepEqual(await direct('predict', 'forecasts', ''), ['Snow', 'Sun'])
   assert.deepEqual(await direct('predict', 'forecast', 'S', '--pe'), ['--period'])
@@ -57,7 +58,7 @@ test('completion follows the executable registry and never runs extensions', asy
   assert.equal(called, false)
   remove()
   assert.deepEqual(await direct('predict', ''), [])
-  assert.deepEqual(await direct('pre'), [])
+  assert.deepEqual(await direct('pre'), ['preview'])
 })
 test('the command being completed stays opaque, including help, format and file flags', () => {
   assert.deepEqual(complete('ins'), ['inspect'])

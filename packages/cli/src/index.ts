@@ -1,3 +1,4 @@
+import { sourceReview } from './review.js'
 import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
@@ -33,6 +34,7 @@ export function createRegistry(...extensions: Resource[]) {
     project,
     catalog,
     ...declarations,
+    sourceReview,
     ...worldResources,
     ...domainResources,
     ...networkResources,

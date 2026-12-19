@@ -32,6 +32,21 @@ everlight help set feature
 
 리소스는 명령의 대상이다. `ent`·`entities`는 정규 이름 `entity`로 해석된다. `capability`는 게임 조각을 만드는 등록 기능이고 `operation`은 수식에서 사용할 수 있는 수치 연산이다. `get contexts`는 선택한 프로젝트와 호스트 권한을 표시한다.
 
+## 선언 종류를 모를 때
+
+```sh
+everlight validate source -f worlds/01-boreal.json
+everlight preview source -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
+everlight validate source -f works/expedition.compose.yaml --pass-through |
+  everlight preview source --stdin --at 5s --read-only
+```
+
+`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷과 저장 파일을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
+
+- `validate source`는 참조와 초기 상태를 확인한다. 0초에 실행 예정인 규칙도 진행하지 않는다. 성공하면 종류와 엔티티·규칙 수를 알려 준다. `--pass-through`는 검증된 원래 선언을 다음 단계에 전달한다.
+- `preview source`는 사본을 실행해 시각, 출력 횟수와 복구된 오류 수를 보여 준다. `--at`은 경과 초 또는 기간이다. 생략하면 저장 지점이나 선언의 마지막 입력 시점이 기본값이다. 원문 위치와 원인은 실패 응답의 `locations`와 `error`에 남는다.
+- 개별 엔티티 상태와 상세 이력이 필요하면 아래의 `inspect`나 `replay`를 사용한다.
+
 ## 게임 검증부터 재생까지
 
 ```sh

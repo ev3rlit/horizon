@@ -111,6 +111,13 @@ try {
   assert.equal(duplicate.locations[0].match, 'generated')
   assert.equal(duplicate.locations[0].start.line, 6)
   assert.equal(duplicate.locations[0].file, '-')
+  assert.deepEqual(cli(['validate', 'source', '--stdin'], 1, crew).locations, duplicate.locations)
+  const reviewed = cli(['validate', 'source', '-f', 'works/expedition.compose.yaml']).value
+  assert.equal(reviewed.kind, 'features')
+  assert.equal(reviewed.valid, true)
+  const checked = cli(['preview', 'source', '-f', 'works/expedition.compose.yaml', '--at', '5s']).value
+  assert.equal(checked.time, 5)
+  assert.equal(checked.rules, reviewed.rules)
   for (const shell of ['bash', 'zsh']) {
     const script = await readFile(
       join(dir, 'node_modules/@everlight/cli/completions/everlight.' + shell),

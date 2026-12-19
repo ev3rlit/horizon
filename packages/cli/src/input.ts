@@ -49,12 +49,7 @@ export function located<T>(diagnose: Diagnose, interpret: () => T): T {
   }
 }
 
-export function documentSource(
-  content: string,
-  file: string,
-  format?: Source['inputFormat'],
-  key = 'file',
-) {
+function declarationText(content: string, file: string, format?: Source['inputFormat'], key = 'file') {
   const syntax =
     file === '-'
       ? (format ?? (/^[\s\uFEFF]*[\[{]/.test(content) ? 'json' : 'yaml'))
@@ -65,6 +60,19 @@ export function documentSource(
           : undefined
   if (!syntax) reject('input.format', ['arguments', key], 'JSON 또는 YAML 문서가 필요합니다.', { file })
   if (!content.trim()) reject('input.empty', ['arguments', key], '입력이 비어 있습니다.', { file })
+  return { name: file, format: syntax, text: content }
+}
+export async function readDeclarationText(env: Environment, args: Source) {
+  const file = inputPath(args)
+  return declarationText(await readText(env, file), file, args.inputFormat)
+}
+export function documentSource(
+  content: string,
+  file: string,
+  format?: Source['inputFormat'],
+  key = 'file',
+) {
+  const { format: syntax } = declarationText(content, file, format, key)
   const source = declarationSource(content, syntax, file)
   const doc = source.read()
   if (!doc.ok)
