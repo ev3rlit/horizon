@@ -109,6 +109,33 @@ assert.deepEqual(run.snapshot(), before)
 
 `evaluate`는 `read(ref)`가 있는 호스트에서도 동작합니다. 시간식은 실행의 `time` 또는 두 번째 인수로 제공한 시각(초)을 읽습니다. 시간 정보가 없으면 `observation.clock`입니다. 관찰식에서는 입력 전용 `payload()`를 사용할 수 없습니다. 구조 편집으로 대상 관계가 바뀐 실행에서 `observation.stale`이 오면 현재 `run.ir`과 사용하던 연산 등록소로 계획을 다시 만드세요. 그래프를 제공하지 않는 호스트는 연결된 선언이 그대로인지 직접 확인해야 합니다.
 
+## 상수 계산과 오류 시점
+
+기본 사칙 연산, 최솟값·최댓값과 조건식에서 모든 피연산자가 고정되어 있으면 컴파일할 때 유한한 결과를 계산합니다. `plan.graph.folded`에서 전체 계획을, `plan.formula`와 `plan.predicate`의 성공 결과에서 각 식의 `folded`를 확인합니다. `expressions`와 `predicates`는 연결된 식과 조건 중 미리 계산한 연산 수입니다. 원문과 `plan.ir`, 복구 경로, 시드와 입력은 그대로 유지됩니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  add, multiply, divide, payload, emit, event, when, entity, game, compileGameResult,
+} from 'everlight-engine/composition'
+const weigh = units => compileGameResult(game(entity('Mill',
+  when(event('weigh'), emit('crates', divide(payload(), units))),
+)))
+const invalid = weigh(add(6, multiply(-2, 3)))
+assert.equal(invalid.error.code, 'math.divideByZero')
+assert.equal(invalid.error.phase, 'compile')
+assert.deepEqual(invalid.error.path, ['entities', 0, 'rules', 0, 'effects', 0, 'value'])
+const plan = weigh(add(6, multiply(2, 3))).value
+assert.equal(plan.graph.folded.expressions, 2)
+const run = plan.create()
+assert.equal(run.send('weigh', 48)[0].value, 4)
+run.dispose()
+```
+
+분모가 확정된 0이면 원래 나눗셈 위치에서 컴파일이 실패합니다. 입력·관계·시각이나 등록된 함수에 의존하면 실행 중 검사합니다. 곱하는 수가 0이어도 다른 식이 실패할 수 있으므로 생략하지 않습니다. 계산 결과가 유한하지 않은 경우 `math.nonFinite`는 해당 분기를 실제로 실행하는 시점에 발생합니다. 이렇게 해야 조건의 단락 평가와 `recover`가 유지됩니다.
+
+`npm run bench:composition`은 대상별 이벤트 처리를 검사합니다. 코어 빌드 후 `node tests/composition-fold-bench.mjs`는 설정값과 수량으로 출하 대금을 계산합니다. 준비 실행 두 번과 측정 일곱 번 모두 최종 잔액을 대조합니다.
+
 ## 기본 연산을 등록하기
 
 `defineFeature`는 여러 선언을 조합할 때 사용합니다. 새 수치 계산이 필요하면 `primitive`에 이름, 버전, 인수 순서, 옵션 스키마, 실패 가능 코드와 순수한 구현을 등록합니다. `bind`는 호출 위치별로 컴파일할 때 실행됩니다. 실행 시 함수에는 수치만 전달합니다.

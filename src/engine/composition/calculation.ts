@@ -19,7 +19,24 @@ export function checked(value: number, path: Path) {
   return value
 }
 
+export type FoldCounts = { expressions: number; predicates: number }
+type Binary = Extract<Expression, { left: Expression }>
+function constant(kind: Binary['kind'], a: number, b: number) {
+  switch (kind) {
+    case 'add':
+      return a + b
+    case 'multiply':
+      return a * b
+    case 'divide':
+      return a / b
+    case 'min':
+      return Math.min(a, b)
+    case 'max':
+      return Math.max(a, b)
+  }
+}
 type Bindings<T> = {
+  folded: FoldCounts
   registry: Algebra
   source: Path
   input: boolean
@@ -33,6 +50,7 @@ type Bindings<T> = {
  * same algebra and predicates to a host-supplied port instead. */
 export function calculation<T extends { time: number; payload: number }>({
   registry,
+  folded,
   source,
   input,
   reads,
@@ -43,9 +61,17 @@ export function calculation<T extends { time: number; payload: number }>({
 }: Bindings<T>) {
   type Compute = (context: T) => number
   type Predicate = (context: T) => boolean
+  const compute = (value: number | Compute): Compute => (typeof value === 'number' ? () => value : value)
+  const test = (value: boolean | Predicate): Predicate =>
+    typeof value === 'boolean' ? () => value : value
   function expression(node: Expression, path: Path = [...source, 'value']): Compute {
+    return compute(operand(node, path))
+  }
+  // Specialize only arithmetic with two known operands. Never reorder reads,
+  // short-circuit a multiply by zero, or run a registered operation here.
+  function operand(node: Expression, path: Path): number | Compute {
     charge?.(source)
-    if (typeof node === 'number') return () => node
+    if (typeof node === 'number') return node
     switch (node.kind) {
       case 'call': {
         const op = bindCall(registry, node, path)
@@ -71,8 +97,23 @@ export function calculation<T extends { time: number; payload: number }>({
         return (ctx) => checked(Math.sin(ctx.time * rate + node.phase), path)
       }
       default: {
-        const left = expression(node.left, [...path, 'left']),
-          right = expression(node.right, [...path, 'right'])
+        const a = operand(node.left, [...path, 'left'])
+        const b = operand(node.right, [...path, 'right'])
+        if (node.kind === 'divide' && b === 0)
+          throw new CompositionError(path, '0으로 나눌 수 없습니다.', 'math.divideByZero')
+        if (typeof a === 'number' && typeof b === 'number') {
+          const value = constant(node.kind, a, b)
+          if (Number.isFinite(value)) {
+            folded.expressions++
+            return value
+          }
+          // A finite-input overflow can be guarded, skipped, or recovered.
+          // Keep the fault at its original evaluation point and source.
+          failures.push({ code: 'math.nonFinite', path })
+          return () => checked(value, path)
+        }
+        const left = compute(a),
+          right = compute(b)
         if (node.kind !== 'min' && node.kind !== 'max') failures.push({ code: 'math.nonFinite', path })
         switch (node.kind) {
           case 'add':
@@ -80,9 +121,9 @@ export function calculation<T extends { time: number; payload: number }>({
           case 'multiply':
             return (ctx) => checked(left(ctx) * right(ctx), path)
           case 'divide': {
+            if (typeof b === 'number') return (ctx) => checked(left(ctx) / b, path)
             const code = 'math.divideByZero'
             failures.push({ code, path })
-            if (node.right === 0) throw new CompositionError(path, '0으로 나눌 수 없습니다.', code)
             return (ctx) => {
               const denominator = right(ctx)
               if (denominator === 0)
@@ -99,19 +140,34 @@ export function calculation<T extends { time: number; payload: number }>({
     }
   }
   function condition(node: Condition, path: Path = [...source, 'trigger']): Predicate {
+    return test(predicate(node, path))
+  }
+  function foldedTest(value: boolean) {
+    folded.predicates++
+    return value
+  }
+  function predicate(node: Condition, path: Path): boolean | Predicate {
     charge?.(source)
     if (node.kind === 'not') {
-      const test = condition(node.condition, [...path, 'condition'])
-      return (ctx) => !test(ctx)
+      const child = predicate(node.condition, [...path, 'condition'])
+      return typeof child === 'boolean' ? foldedTest(!child) : (ctx) => !child(ctx)
     }
     if ('conditions' in node) {
-      const terms = node.conditions.map((term, i) => condition(term, [...path, 'conditions', i]))
+      // Still link every branch to check references and count compiler work.
+      const children = node.conditions.map((term, i) => predicate(term, [...path, 'conditions', i]))
+      if (children.every((child) => typeof child === 'boolean'))
+        return foldedTest(node.kind === 'and' ? children.every(Boolean) : children.some(Boolean))
+      const terms = children.map(test)
       return node.kind === 'and'
-        ? (ctx) => terms.every((test) => test(ctx))
-        : (ctx) => terms.some((test) => test(ctx))
+        ? (ctx) => terms.every((term) => term(ctx))
+        : (ctx) => terms.some((term) => term(ctx))
     }
-    const left = expression(node.left, [...path, 'left']),
-      right = expression(node.right, [...path, 'right'])
+    const a = operand(node.left, [...path, 'left']),
+      b = operand(node.right, [...path, 'right'])
+    if (typeof a === 'number' && typeof b === 'number')
+      return foldedTest(node.kind === 'above' ? a > b : node.kind === 'below' ? a < b : a === b)
+    const left = compute(a),
+      right = compute(b)
     switch (node.kind) {
       case 'above':
         return (ctx) => left(ctx) > right(ctx)

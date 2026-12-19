@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 공통 산술·조건식 상수 계산과 분모 검증
+
+- `src/engine/composition/{calculation,plan,observation}.ts`가 모든 피연산자를 아는 산술과 조건을 미리 계산하고 `graph.folded`와 관찰 계획의 `folded`에 수를 기록한다. 분모에 `6 + (-2 × 3)`을 넣으면 리터럴 0과 같은 원래 나눗셈 위치에서 `math.divideByZero`가 난다. 피연산자를 재배치하거나 등록한 연산을 미리 실행하지 않는다. 유한 범위 초과는 실제 그 분기가 실행될 때 실패한다. 원본 IR과 중첩 복구를 지켰다.
+- `tests/composition-fold.test.ts`에서 수정 전 두 건 실패, 수정 후 다섯 건 통과. 512개 산술 트리와 뒤따르는 조건을 직접 계산 및 모든 값을 슬롯으로 읽는 비교군과 대조했다. `npm run check`, `npm run build:core`, `npm run test:composition` 239건(생성 검사 추가 전), `npm run worlds:check` 11개, `npm test` 643건과 `npm run test:consumer`의 외부 설치 예제까지 통과(`constant-consumer.log`). `artifacts/engine/constant-{red,green,generated,full}.log` 참조. `docs/algebra.ko.md`에 사용법과 범위를 적었다.
+- M1 Max, Node 24.18.0, 동일 입력과 변경 전 `pre-constant/core`. `npm run bench:composition`과 별도 `node tests/composition-fold-bench.mjs`에서 모든 실행의 계산 결과 검증. 주문 65,536건의 상수식 24개와 조건 4개를 미리 계산했을 때 ABBA 두 번 각 28표본 중앙값 20.083 → 9.183ms. 기존 이벤트 8,192건은 측정 변동이 있어 두 측정군을 합쳐 각 40표본으로 봤다. 64·1,024·4,096개에서 1.583 → 1.443, 2.188 → 1.986, 3.334 → 3.300ms. 일반화하지 않는다. `artifacts/engine/{constant-before-bench,constant-after-bench,fold-bench,constant-events,constant-events-repeat}.log` 참조.
+- 다음은 컴파일러의 오류 경로 분석이다. 지금은 실패 코드와 처리기가 각각 나열되어 어느 범위의 처리기가 어떤 오류를 받는지 알기 어렵다. 같은 코드의 거부와 실행 실패, 처리기 내부 실패, 비동기 분기의 실제 실행 결과와 정적 분석을 대조한다.
+
 ## 2026-12-20 KST · Studio와 검사기에서 플러그인 선택·원인 위치 대조
 
 - `9905597`에 이어 `src/engine/review.ts`가 요청마다 별도 선택 파일을 검사한다. 파일명이 같아도 어느 원문이 문제인지 식별한다. `src/studio/SourceInspector.tsx`에 선택 파일 열기, 두 원문 동시 드롭, 탭 이동과 연결 해제를 추가했다. 기본 월드와 원본 파일은 보존한다. `works/plugins.ts`의 초기 나무 수 초과를 `grove.capacity` 거부 데이터로 표현했다. `docs/{plugins,algebra}.ko.md`에서 사용과 재검사 방법을 설명한다.

@@ -1,5 +1,5 @@
 import type { ErrorSelector } from '../result.js'
-import { calculation, clock, CompositionError } from './calculation.js'
+import { calculation, clock, CompositionError, type FoldCounts } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
 import type { Algebra, OperationSite } from './algebra.js'
@@ -77,6 +77,7 @@ type RuleInfo = {
   handlers: (ErrorSelector & { path: Path })[]
 }
 export type GameGraph = {
+  folded: Readonly<FoldCounts>
   archetypes: { components: string[]; relations: string[]; entities: string[] }[]
   operations: OperationSite[]
   columns: { component: string; offset: number; entities: string[] }[]
@@ -93,6 +94,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const policies = new Map<string, EffectPolicy>()
   const shapes = new Map<string, GameGraph['archetypes'][number]>()
   const operations: OperationSite[] = []
+  const folded = { expressions: 0, predicates: 0 }
   const columns = new Map<string, string[]>()
   const entities = new Set<string>()
   const relations: GameGraph['relations'] = []
@@ -186,6 +188,7 @@ export function linkGame(game: Game, registry: Algebra) {
       return target + '.' + node.component
     }
     const { expression, condition } = calculation<Context>({
+      folded,
       registry,
       input,
       source,
@@ -500,6 +503,7 @@ export function linkGame(game: Game, registry: Algebra) {
     transaction.save.slots = [...touched]
   }
   const description: GameGraph = {
+    folded,
     archetypes: [...shapes.values()],
     operations,
     columns: layout,

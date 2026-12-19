@@ -1,6 +1,6 @@
 import { freeze, checkTree } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
-import { calculation, clock, checked } from './calculation.js'
+import { calculation, clock, checked, type FoldCounts } from './calculation.js'
 import { keyOf, ticks, type GameGraph, type Layout } from './plan.js'
 import {
   expressionSchema,
@@ -21,6 +21,7 @@ export type Observation<T extends boolean | number> = Readonly<{
   ir: T extends boolean ? Condition : Expression
   reads: readonly string[]
   operations: readonly OperationSite[]
+  folded: Readonly<FoldCounts>
   failures: readonly { code: string; path: SourcePath }[]
   evaluate(port: ObservationPort, at?: number): Result<T>
 }>
@@ -33,7 +34,9 @@ export function observations(layout: Layout) {
     const reads = new Set<string>(),
       operations: OperationSite[] = [],
       failures: { code: string; path: SourcePath }[] = []
+    const folded = { expressions: 0, predicates: 0 }
     const compiler = calculation<Context>({
+      folded,
       source: [],
       input: false,
       reads,
@@ -74,6 +77,7 @@ export function observations(layout: Layout) {
       return freeze({
         ir,
         reads: [...reads],
+        folded,
         operations,
         failures,
         evaluate(port: ObservationPort, at?: number) {
