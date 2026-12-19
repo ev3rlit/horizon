@@ -1,0 +1,30 @@
+"kind": "streaming"
+"version": 1
+"id": "Coast"
+"grid":
+  "kind": "grid"
+  "size": 64
+  "radius": 0
+"chunks":
+  - "kind": "chunk"
+    "id": "west"
+    "x": -1
+    "z": 0
+    "source":
+      "kind": "asset"
+      "id": "harbor"
+  - "kind": "chunk"
+    "id": "east"
+    "x": 0
+    "z": 0
+    "source":
+      "version": 1
+      "entities":
+        - "kind": "entity"
+          "id": "Village"
+          "components":
+            - "kind": "component"
+              "id": "houses"
+              "initial": 4
+          "rules": []
+      "systems": []

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H36 · 독립 구역의 선택과 지연 로드, 시계·예약 복원
+
+- `packages/cli/src/{core,index,streaming}.ts`, `build.mjs`, `tests/{streaming.test.ts,browser-sdk.mjs}`, `examples/{coast.*,harbor.game.yaml}`, README와 명령 가이드. 코어 `a640c9c`의 `everlight-engine/streaming`에 연결했다. `validate/compile streaming`, `select chunks`와 `replay streaming`에서 이동·진행·이벤트·조회·일시 중단을 재현한다. 외부 게임은 명시적으로 지정한 프로젝트 내부 매핑에서 방문할 때만 읽는다.
+- 초기 4건 실패 후 A의 타입 검사와 전체 223건, `npm --prefix packages/cli run test:browser` 설치본 가이드 37블록과 Chrome 159 Worker 20건 통과. `artifacts/cli/{phase-h36-before.log,phase-h36-focus.log,phase-h36.log,consumer.json}`. 부두에서 예약한 배가 다른 구역에서 보낸 20초 동안 정지하고 재방문 시 750000틱부터 이어져 2초에 한 번만 도착했다. 공개 API·CLI·SDK·Worker를 대조했다. 좌표 경계, 시간 역행, 접근하지 않은 외부 게임 읽기 0회, 잘못된 게임을 로드할 때 이전 구역과 외부 진단을 확인했다.
+- 현재 재생에는 메모리 저장소를 사용한다. 다음은 `87fa940`의 구역 간 접촉이다. 조회와 실행의 월드 기준 접촉점이 같고 비활성 구역이 판정에 필요하면 외부 파일을 임의로 읽지 않고 원래 구역을 보존해야 한다.
+
 ## 2026-12-20 KST · H35 · 스키마가 지정하는 표준 입력과 저장 파이프라인 연결
 
 - `packages/cli/src/{protocol,options,input,service,cli,pipeline}.ts`와 문서 입력을 받는 명령, `tests/operand-pipeline.test.ts`, SDK·명령 가이드. `inputFile`은 문서 경로 스키마에 `x-everlight-stdin`을 표시한다. 같은 메타데이터로 직접 명령·저장 명령·호스트 확장·파이프라인에서 입력 소유권을 확인한다. 이름·일반 문자열이나 편집 대상의 `-`는 스트림으로 간주하지 않는다.

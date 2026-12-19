@@ -400,6 +400,29 @@ everlight solve intent -f works/scout.intent.yaml --pass-through |
 
 `test world`는 독립 재생의 일치 여부와 오류를 검사한다. `--against`를 지정하면 목표를 통과한 intent의 재생과 비교한다. `test intent -f works/scout.intent.yaml`은 원본의 3초 열 71이 목표 65와 달라 실패한다. `solve intent`는 선언된 후보에서 해를 찾아 검증한다. `--emit change --pass-through`로 받은 변경을 `plan scenario -f <시나리오> --change <변경>`으로 확인한다. `apply scenario`도 기존 시나리오의 기준 버전이 필요하다.
 
+## 구역을 떠났다가 돌아오기
+
+게임마다 별도 시계를 쓰는 부두와 마을이다. 서쪽 부두에서 배를 부른 뒤 0.75초에 떠나고 동쪽 마을에서 20초를 보낸다. 돌아온 부두는 0.75초부터 이어져 부두 시각 2초에 배가 도착한다.
+
+```sh
+coast=examples/coast.streaming.yaml
+everlight validate streaming -f "$coast"
+everlight select chunks -f "$coast" --x -1 --z 2 --json
+everlight compile streaming -f "$coast" --pass-through |
+  everlight replay streaming --stdin --seed 7 --assets examples/coast.assets.yaml \
+    --actions examples/coast.actions.yaml --read-only --json > visit.json
+node -e "const v=require('./visit.json').value, a=require('node:assert/strict')
+  a.deepEqual(v.steps[5].resumed,['west'])
+  a.equal(v.steps[6].tick,750000)
+  a.deepEqual(v.events.map(e=>[e.chunk,e.output.time,e.output.name]),[['west',2,'arrival']])
+  a.equal(v.steps[12].value,1)"
+```
+
+- `select chunks`는 미터 단위의 x·z를 엔진에 전달해 선언 순서의 구역 ID를 받는다. 예제에서 x가 −64 이상 0 미만이면 서쪽이다. `validate streaming`과 `compile streaming`은 포함된 게임과 격자를 검사한다. 외부 게임은 ID만 확인한다.
+- `--assets`의 키는 외부 게임 ID이고 값은 프로젝트 기준의 게임 파일 경로다. 해당 구역에 진입할 때만 파일을 연다. URL이나 경로를 구역 선언에 직접 넣지 않는다. 파일이 없거나 손상되면 `observed.active`와 `observed.failedStep`에서 유지된 구역과 실패한 단계 번호를 확인한다.
+- `--actions`는 순서가 있는 1~1024개 입력이다. `focus`로 구역을 선택하고 `send`로 이벤트를 보내며 `step`은 명시한 구역만 절대 시각까지 진행한다. `read`로 값을 관찰하고 `query`로 활성 구역에서 컴포넌트를 모두 갖춘 엔티티를 찾는다. `suspend`는 활성 구역을 저장하고 모두 내린다.
+- 이 재생의 저장소는 프로세스 안에만 있다. `events`는 단계 번호(0부터)와 구역별 출력·복구 오류를 발생 순서대로 최대 4,096개 기록한다. 생략한 건수는 `omitted`다. `get schema streaming-actions`로 입력 형식을 확인할 수 있다.
+
 ## 도메인, 경로, 입력과 네트워크
 
 ```sh

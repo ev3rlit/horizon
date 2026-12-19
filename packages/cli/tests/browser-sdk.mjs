@@ -174,6 +174,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   assert.equal(paid.outcome, 'accepted')
   const archive = '.everlight.room.market.json'
   files.push([archive, await get(join(dir, archive))])
+  const builtins = 'node_modules/@everlight/cli/examples/'
+  const coast = builtins + 'coast.streaming.yaml',
+    route = builtins + 'coast.actions.yaml',
+    harbor = builtins + 'harbor.game.yaml'
+  const assets = 'assets.json'
+  await writeFile(join(dir, assets), JSON.stringify({ harbor }))
+  for (const key of [coast, route, harbor, assets]) files.push([key, await get(join(dir, key))])
   const views = [
     {
       ...request,
@@ -188,6 +195,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'room' },
       arguments: { file: archive, peer: 'Bo' },
+    },
+    {
+      ...request,
+      requestId: 'coast',
+      verb: 'replay',
+      resource: { kind: 'streaming' },
+      arguments: { file: coast, actions: route, assets, seed: 7 },
     },
   ]
   const commands = [
@@ -323,6 +337,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['Counter.stock'],
     )
     assert.doesNotMatch(JSON.stringify(actual[18].value), /Ada|cash|items|buy|unitPrice|history|outbox/)
+    assert.equal(actual[19].value.steps[6].tick, 750000)
+    assert.deepEqual(
+      actual[19].value.events.map((item) => item.output.name),
+      ['arrival'],
+    )
     return {
       version: browser.version(),
       responses: actual.length,

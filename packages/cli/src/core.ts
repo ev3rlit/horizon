@@ -70,6 +70,13 @@ export {
   type Save,
   type SaveStore,
 } from '../../../src/engine/persistence/index.js'
+export {
+  compileStreaming,
+  streamingSchema,
+  type StreamOptions,
+  type StreamSession,
+  type StreamEvent,
+} from '../../../src/engine/streaming/index.js'
 export { languageTools, type Suggestion } from '../../../src/engine/language/index.js'
 export { reviewer, type ReviewFailure } from '../../../src/engine/review.js'
 export {

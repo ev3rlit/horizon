@@ -1,0 +1,29 @@
+"version": 1
+"entities":
+  - "kind": "entity"
+    "id": "Pier"
+    "components":
+      - "kind": "component"
+        "id": "boats"
+        "initial": 0
+    "rules":
+      - "kind": "when"
+        "trigger":
+          "kind": "event"
+          "name": "call"
+        "effects":
+          - "kind": "sequence"
+            "effects":
+              - "kind": "wait"
+                "duration": 2
+              - "kind": "parallel"
+                "effects":
+                  - "kind": "increment"
+                    "target":
+                      "kind": "ref"
+                      "component": "boats"
+                    "value": 1
+                  - "kind": "emit"
+                    "name": "arrival"
+                    "value": 1
+"systems": []

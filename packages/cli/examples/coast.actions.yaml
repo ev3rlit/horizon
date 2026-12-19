@@ -1,0 +1,13 @@
+- {kind: focus, x: -1, z: 2}
+- {kind: send, chunk: west, event: call, entity: Pier}
+- {kind: step, chunk: west, at: 750ms}
+- {kind: focus, x: 0, z: 2}
+- {kind: step, chunk: east, at: 20s}
+- {kind: focus, x: -1, z: 2}
+- {kind: read, chunk: west, entity: Pier, component: boats}
+- {kind: step, chunk: west, at: 2s}
+- {kind: read, chunk: west, entity: Pier, component: boats}
+- {kind: query, components: [boats]}
+- {kind: suspend}
+- {kind: focus, x: -1, z: 2}
+- {kind: read, chunk: west, entity: Pier, component: boats}

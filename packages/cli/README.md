@@ -3,6 +3,7 @@
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
 - [명령 예제와 입력 형식](guides/commands.ko.md)
+- [구역 전환과 재방문](guides/commands.ko.md#구역을-떠났다가-돌아오기)은 `everlight-engine/streaming`의 `compileStreaming`을 사용한다.
 - [SDK 사용과 리소스 등록](guides/sdk.ko.md)
 - [사본에서 실행하는 전체 예제](examples/walkthrough.sh)
 
