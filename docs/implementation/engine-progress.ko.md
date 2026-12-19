@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 확정된 수치 변경을 구독해 자동 저장
+
+- `8b6759c`에 이어 `src/engine/persistence/{schema,index,watch}.ts`의 `saveOnChange`와 `watch`가 지정된 구성 요소의 확정 알림을 모은다. 변경이 없으면 쓰지 않는다. 진행 중인 쓰기가 끝날 때까지 대기하고 `close` 시점의 스냅샷을 보존한다. 롤백·폐기·재생성 뒤 아직 캡처하지 않은 변경은 `save.detached`로 종료한다. 쓰기를 시작한 스냅샷은 완료될 수 있다. 어댑터와 버전 변환 결과도 공통 Result 스키마로 검사한다.
+- `tests/composition-autosave.test.ts`로 한 번의 실패 알림에서 재시도가 2회 쓰기로 이어진 사례를 재현했다. 알림 처리 중에는 현재 시도의 결과를 돌려준다. `artifacts/engine/watch-reentrant-before.log` 참조. `node --import tsx --test tests/composition-{autosave,persistence}.test.ts` 20건, `npm run check`, `npm run schema`, `npm run test:composition` 213건, `npm run worlds:check` 11개, `npm run test:consumer`의 설치 예제 통과. `artifacts/engine/watch-{core,consumer}.log` 참조. 기존 월드 스키마 변경은 생성 전과 동일하다.
+- 다음은 IndexedDB다. 오프라인의 두 탭이 같은 슬롯에 쓰면 한 탭만 성공해야 한다. 요청이 성공해도 트랜잭션이 중단된 쓰기는 실패로 보고하고 새 탭에서 원래 저장 내용을 복원한다.
+
 ## 2026-12-20 KST · 게임 저장, 버전 변환과 서버 재시작
 
 - `src/engine/persistence`의 `persistence`, `migrate`로 버전과 변환 단계를 선언한다. `save`는 슬롯별 저장 번호가 일치할 때만 쓰며 `load`는 원본을 유지한 채 변환한다. `resume`은 실행 내부 참조까지 검사한다. `network`의 호스트는 연결과 응답 이력을 제외한 상태를 저장하고 새 세션 ID로 복원한다. `scripts/inspect-game.ts`, 두 스키마 및 `docs/persistence.ko.md`에 설치 예제를 연결했다. 재시작 전후 외부 거래의 중복 제거는 호스트 책임이다.

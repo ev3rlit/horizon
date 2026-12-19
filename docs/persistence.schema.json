@@ -23,28 +23,74 @@
       "maxItems": 128,
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "migrate"
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "migrate"
+              },
+              "from": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295
+              },
+              "operation": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+              }
+            },
+            "required": [
+              "kind",
+              "from",
+              "operation"
+            ],
+            "additionalProperties": false
           },
-          "from": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 4294967295
-          },
-          "operation": {
-            "type": "string",
-            "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "saveOnChange"
+              },
+              "refs": {
+                "minItems": 1,
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "ref"
+                    },
+                    "entity": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "component": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "entity",
+                    "component"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "refs"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "kind",
-          "from",
-          "operation"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },

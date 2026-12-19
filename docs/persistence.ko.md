@@ -38,6 +38,47 @@ next.dispose()
 
 `load(slot, signal?)`은 파일의 구조와 ID를 검사하고 필요한 버전 변환을 메모리에서 수행합니다. `resume(slot, plan, observers?, signal?)`은 실행 계획과 스냅샷 내부 참조까지 검사한 다음 독립된 실행기를 돌려줍니다. 동적으로 구조가 달라진 게임은 `load` 후 `restoreGameResult(saved.snapshot)`으로 복원할 수 있습니다. 이 경로에서 실행할 게임의 출처는 호스트가 확인하세요.
 
+## 확정된 변경에 반응하기
+
+`saveOnChange`에 엔티티 이름을 포함한 참조를 지정합니다. 여러 정책과 배열을 조합할 수 있습니다. 참조는 저장을 시작하는 조건입니다. 이어 하기에 필요한 전체 스냅샷이 하나의 슬롯에 들어갑니다. 정책만 선언하면 구독은 생기지 않습니다. 호스트가 `watch`로 실행기에 연결합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { game, entity, component, when, event, increment, ref, atomic, reject, compileGame }
+  from 'everlight-engine/composition'
+import { persistence, saveOnChange, compilePersistence, memoryStore }
+  from 'everlight-engine/persistence'
+
+const policy = persistence('camp', 1, saveOnChange(ref('Camp', 'fuel'), ref('Camp', 'water')))
+const saves = compilePersistence(policy, memoryStore())
+const plan = compileGame(game(entity('Camp', component('fuel', 5), component('water', 0),
+  when(event('boil'), increment('fuel', -1), increment('water', 1)),
+  when(event('refuse'), atomic(increment('fuel', -2), reject('camp.closed'))))))
+const run = plan.create()
+const bound = saves.watch('dawn', run)
+assert.ok(bound.ok)
+const watcher = bound.value
+run.trySend('refuse')
+assert.equal((await watcher.flush()).value, 0)
+run.send('boil')
+run.send('boil')
+assert.equal((await watcher.close()).value, 1)
+run.dispose()
+const {run: next, revision} = (await saves.resume('dawn', plan)).value
+assert.equal(next.read(ref('Camp', 'water')), 2)
+const again = saves.watch('dawn', next, {revision}).value
+next.send('boil')
+assert.equal((await again.close()).value, 2)
+next.dispose()
+```
+
+같은 동기 실행에서 여러 값이 바뀌면 다음 마이크로태스크에서 한 번 기록합니다. 원자적 규칙이 거부되면 구독 알림이 없으므로 쓰지 않습니다. 순차 실행에서 실패 전에 확정된 변경은 남습니다. 한 번에 한 건씩 쓰며 기다리는 동안 생긴 변경은 모아서 그 다음 번호로 기록합니다.
+
+- `flush()`는 진행 중인 쓰기와 대기 중인 변경이 끝나면 저장 번호 또는 오류를 반환합니다. 구독은 유지합니다.
+- `close()`는 구독을 풀고 마지막 변경을 즉시 캡처한 후 쓰기가 끝날 때까지 기다립니다. 실행기를 폐기하기 전에 호출하세요. 여러 번 닫아도 추가 저장은 발생하지 않습니다.
+- `watch(slot, run, {revision, onError})`의 `onError`는 실패할 때 동기적으로 호출됩니다. 실패 후 자동 쓰기는 멈춥니다. 원인을 처리한 뒤 `retry()`로 최신 상태를 같은 번호 조건으로 다시 보낼 수 있습니다. 오류를 알리는 도중 호출한 `retry()`는 현재 시도의 결과를 받습니다. 알림이 예외를 던지면 `save.notification`의 `cause`에 원래 실패가 남습니다.
+- `save.conflict`가 발생하면 구독이 종료됩니다. 다른 세션의 결과를 읽고 새로 연결하세요. 롤백·삭제·동일 이름으로 재생성한 직후 캡처를 시도하면 `save.detached`가 반환됩니다. 이전에 캡처해 이미 저장소로 전달한 쓰기는 완료될 수 있습니다.
+
 ## SQLite
 
 Node 호스트에서 [DatabaseSync](https://nodejs.org/download/release/v24.4.0/docs/api/sqlite.html) 연결을 열고 닫습니다. 어댑터는 `everlight_saves` 테이블을 준비합니다. 최초 저장은 [중복 행을 덮어쓰지 않는 삽입](https://sqlite.org/lang_upsert.html)을, 다음 저장은 이전 번호를 조건으로 둔 갱신을 한 문장으로 수행합니다. 연결에 완료하지 않은 트랜잭션이 있으면 `save.transaction`을 반환합니다. 동기식 연결이므로 긴 입출력을 처리하는 서버에서는 저장 작업을 별도 작업자로 분리하세요.

@@ -3,14 +3,21 @@ import { checkTree, freeze } from '../declarations.js'
 import { id as slotSchema } from '../composition/schema.js'
 import { readSnapshot, type Snapshot } from '../composition/snapshot.js'
 import type { GamePlan, Observers, Simulation } from '../composition/simulation.js'
-import { asIssue, attempt, EngineFault, err, issue, ok, type Result } from '../result.js'
+import { asIssue, attempt, EngineFault, err, issue, ok, resultSchema, type Result } from '../result.js'
 import { persistenceSchema, readSave, type Save } from './schema.js'
 import { cancelled, type SaveStore } from './store.js'
+import { watchChanges, type Binding, type WatchOptions } from './watch.js'
+export type { WatchOptions, SaveWatcher } from './watch.js'
 export { memoryStore, type Entry, type SaveStore } from './store.js'
 export * from './schema.js'
 
 export type Migration = (snapshot: Snapshot) => Result<Snapshot>
 export type Migrations = Readonly<Record<string, Migration>>
+const convertedResult = resultSchema(z.unknown())
+const readResult = resultSchema(
+  z.strictObject({ revision: z.int().positive(), text: z.string() }).nullable(),
+)
+const writeResult = resultSchema(z.int().positive())
 const expectedRevision = z
   .int()
   .nonnegative()
@@ -30,7 +37,17 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
   const ir = freeze(persistenceSchema.parse(source))
   const { id, gameVersion } = ir
   const steps = new Map<number, { convert: Migration; index: number }>()
+  const bindings = new Map<string, Binding>()
   for (const [index, step] of ir.policies.entries()) {
+    if (step.kind === 'saveOnChange') {
+      for (const [offset, ref] of step.refs.entries()) {
+        const name = ref.entity + '.' + ref.component
+        const path = ['policies', index, 'refs', offset]
+        if (bindings.has(name)) fail('save.duplicateReference', path, { name })
+        bindings.set(name, { ref, path })
+      }
+      continue
+    }
     const { from, operation } = step
     if (from >= gameVersion || steps.has(from))
       fail('save.migrationVersion', ['policies', index, 'from'], { from })
@@ -61,7 +78,9 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
         revision,
         snapshot: source.snapshot(),
       })
-      const result = await store.write(name, expected, JSON.stringify(entry), signal)
+      const receipt = await store.write(name, expected, JSON.stringify(entry), signal)
+      checkTree(receipt)
+      const result = writeResult.parse(receipt)
       if (!result.ok) return err(result.error)
       if (result.value !== revision)
         return err(issue('save.receipt', { phase: 'effect', kind: 'invariant' }))
@@ -75,8 +94,10 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
     if (signal?.aborted) return cancelled()
     let data
     try {
-      const result = await store.read(key(slot), signal)
+      const response = await store.read(key(slot), signal)
       if (signal?.aborted) return cancelled()
+      checkTree(response)
+      const result = readResult.parse(response)
       if (!result.ok) return err(result.error)
       if (result.value === null)
         return err(issue('save.missing', { kind: 'rejection', phase: 'effect', context: { id, slot } }))
@@ -108,7 +129,9 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
         )
       const converted = attempt(
         () => {
-          const next = step.convert(snapshot)
+          const output = step.convert(snapshot)
+          checkTree(output, 4_000_016, 81)
+          const next = convertedResult.parse(output)
           if (!next.ok) throw new EngineFault(next.error)
           return freeze(readSnapshot(next.value))
         },
@@ -137,7 +160,25 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
     const restored = plan.tryRestore(snapshot, observers)
     return restored.ok ? ok({ run: restored.value, revision }) : restored
   }
-  return Object.freeze({ ir, save, load, resume })
+  function watch(slot: string, run: Simulation, options: WatchOptions = {}) {
+    return attempt(
+      () => {
+        key(slot)
+        const revision = expectedRevision.parse(options.revision ?? 0)
+        if (!bindings.size) fail('save.noTriggers', ['policies'])
+        return watchChanges(
+          run,
+          [...bindings.values()],
+          revision,
+          (snapshot, expected) => save(slot, { snapshot: () => snapshot }, expected),
+          options.onError,
+        )
+      },
+      'compile',
+      'save.watch',
+    )
+  }
+  return Object.freeze({ ir, save, load, resume, watch })
 }
 export const compilePersistenceResult = (source: unknown, store: SaveStore, migrations?: Migrations) =>
   attempt(() => compilePersistence(source, store, migrations), 'compile', 'save.invalidPolicy')
