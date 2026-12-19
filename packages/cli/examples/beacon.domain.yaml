@@ -1,0 +1,60 @@
+kind: domain
+version: 1
+game:
+  version: 1
+  entities:
+    - kind: entity
+      id: Beacon
+      components:
+        - {kind: component, id: glow, initial: 0}
+        - {kind: component, id: z, initial: 6}
+      rules:
+        - kind: when
+          trigger: {kind: event, name: ignite}
+          effects:
+            - kind: atomic
+              effects:
+                - kind: sequence
+                  effects:
+                    - kind: ensure
+                      condition:
+                        kind: equals
+                        left: {kind: ref, entity: Beacon, component: glow}
+                        right: 0
+                      code: beacon.lit
+                    - kind: set
+                      target: {kind: ref, entity: Beacon, component: glow}
+                      value: 0.25
+                    - kind: emit
+                      name: click
+                      value: {kind: ref, entity: Beacon, component: glow}
+        - kind: when
+          trigger: {kind: event, name: move}
+          effects:
+            - kind: increment
+              target: {kind: ref, component: z}
+              value: 12
+  systems: []
+bindings:
+  - kind: bind
+    channel: render.exposure
+    source: {kind: ref, entity: Beacon, component: glow}
+bodies:
+  - kind: sphere
+    entity: Beacon
+    layer: default
+    center: [0, 0, {kind: ref, entity: Beacon, component: z}]
+    radius: 1
+commands:
+  - kind: sweep
+    id: touch
+    event: ignite
+    layer: default
+    from: [0, 0, 0]
+    to: [0, 0, 10]
+    radius: 0
+    value: 1
+  - {kind: command, id: shift, event: move, entity: Beacon, value: 1}
+routes:
+  - {kind: tone, output: click, frequency: 440, duration: 0.08, gain: 0.06}
+  - {kind: flash, output: click, color: "#eecc88", duration: 0.15}

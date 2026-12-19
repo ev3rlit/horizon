@@ -25,11 +25,13 @@ export const entity: Resource = {
         const query = await entityQuery(env, args)
         if (command.context.session)
           return inspectSession(env, command.context.session, (run, doc, revision) => ({
-            ...selectEntities(run, query),
+            ...selectEntities(run, query, doc.domain?.bodies),
             session: reference(doc, revision),
           }))
         const data = await program(env, args)
-        return simulate(data, false, (run) => ({ page: selectEntities(run, query) })).page
+        return simulate(data, false, (run) => ({
+          page: selectEntities(run, query, data.kind === 'domain' ? data.ir.bodies : undefined),
+        })).page
       },
     }),
     operation({

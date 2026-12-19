@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E5 · 새 코어의 도메인 명령과 공간 질의
+
+- `packages/cli/src/{domains,program,query,entities,checkpoints,sessions,journal,core,index,json,cli,documents,workspace}.ts`, `tests/{domain.test.ts,consumer.mjs}`, `build.mjs`, `examples/beacon.{domain,actions}.yaml`. 병렬 세션의 `b0874a9`에서 공개된 `everlight-engine/domains`에 연결했다. 도메인 IR과 그래프, 연속 구 접촉, 시각순 명령 및 확정된 출력 경로를 읽는다. 세션에서도 도메인 명령과 구조 변경 후 참조를 재검증한다.
+- `node --import tsx packages/cli/src/main.ts replay domain -f packages/cli/examples/beacon.domain.yaml --actions packages/cli/examples/beacon.actions.yaml --json`에서 첫 접촉 비율 0.5, 음향·섬광 경로 각 1건을 직접 API와 대조했다. 장치 출력은 실행하지 않는다. E2에서 대기하던 구 질의는 도메인의 구형 물체에 대해 `get entities -f packages/cli/examples/beacon.domain.yaml --within sphere:0,0,0,5m`으로 가능하다. 좌표와 반경은 같은 단위다. 일반 게임에 공간 좌표나 태그를 추정하지 않는다.
+- A의 타입 검사와 51건 통과. `artifacts/cli/phase-e5.log`의 1건 실패는 접촉 법선의 음수 0이 기본 JSON 직렬화에서 양수 0으로 바뀐 문제였다. Node 24의 고정 숫자 토큰으로 부호를 보존한 뒤 `phase-e5-sign.log`, `phase-e5-final.log` 통과. `npm --prefix packages/cli run build`, `node packages/cli/tests/consumer.mjs`도 통과했다. 도메인 출력과 실제 장치, 태그 인덱스는 검증 범위 밖이다.
+- 다음은 제안서 41장 A의 헤드리스 제작 흐름이다. 빈 임시 프로젝트에서 선언을 합성하고 실행 가능한 월드 산출물을 만든 뒤, 원본과 빌드본의 기대 상태·이벤트·재생을 대조한다.
+
 ## 2026-12-20 KST · E4 · 선택형 작업 공간과 독립 배치 이력
 
 - `packages/cli/src/{layout,workspace,main,argv,discovery,registry,world}.ts`, `tests/{workspace.test.ts,consumer.mjs}`, `examples/boreal.workspace-edit.yaml`, `build.mjs`, `package.json`. `--workspace` 또는 SDK의 별도 `@everlight/cli/workspace`로만 작업 공간 명령과 스키마를 등록한다. 문서와 도구, 캔버스·탭·분할의 재귀 배치를 분리했다. 작업 공간 예시의 도구 ID와 대상, 배치를 검사하며 게임 문서는 `defineWorld`로 읽기만 한다. 변경안은 기존 작업 공간의 도구와 배치만 다룬다. 확정 뒤 역변경에도 기준 버전을 넣는다.

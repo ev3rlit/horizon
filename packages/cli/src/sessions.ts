@@ -2,6 +2,9 @@ import { z } from 'zod'
 import {
   changeSchema,
   compileClock,
+  domainSchema,
+  type DomainPlan,
+  type Receipt,
   replaySchema,
   restoreGame,
   seconds,
@@ -15,17 +18,20 @@ import {
   reference,
   sessionDocument,
   sessionFile,
+  sessionDomain,
   sessionIds,
   validateHistory,
   type Session,
 } from './checkpoints.js'
 import { readFile, runFile, state } from './declarations.js'
+import { receipt } from './domains.js'
 import { documents, expectRevision } from './documents.js'
 import { readDocument, source } from './input.js'
+import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
 import { journal, sessionRef, type Action } from './journal.js'
 import { elapsed, play, program } from './program.js'
-import { checkCancelled, name, ObservedFailure, text, type Environment } from './protocol.js'
+import { checkCancelled, name, ObservedFailure, reject, text, type Environment } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
 const dryRun = z.boolean().describe('Validate and preview without publishing a session').optional()
@@ -49,6 +55,7 @@ const publication = statusSchema.extend({
   baseRevision: z.string().nullable(),
   applied: z.boolean(),
   edit: editReport.optional(),
+  receipt: receipt.optional(),
 })
 function status(run: Simulation, doc: Session, revision: string) {
   return {
@@ -72,6 +79,8 @@ type Candidate = {
   baseRevision: string | null
   dryRun?: boolean
   edit?: z.output<typeof editReport>
+  receipt?: Receipt
+  domain?: Session['domain']
 }
 /** Seal and reopen the candidate before exposing the new state. Never publish on
  * an engine failure, a stale base, a cancelled command or a failed round-trip. */
@@ -86,24 +95,30 @@ async function publish(env: Environment, candidate: Candidate) {
       generation,
       ...(clock && { clock }),
       checkpoint: run.snapshot(),
+      ...(candidate.domain && { domain: candidate.domain }),
       ...log.finish(action, run.time),
     }),
   )
   const storage = documents(env)
-  const content = JSON.stringify(doc) + '\n'
+  const content = serializeJSON(doc) + '\n'
   const result = attached(doc, (restored) =>
     publication.parse({
       ...status(restored, doc, storage.revision(content)),
       baseRevision,
       applied: !dryRun,
       ...(edit && { edit }),
+      ...(candidate.receipt && { receipt: candidate.receipt }),
     }),
   )
   checkCancelled(env.signal)
   if (!dryRun) await storage.commit(sessionFile(id), baseRevision, content)
   return result
 }
-type Transform = (run: Simulation, doc: Session) => z.output<typeof editReport> | void
+type Transform = (
+  run: Simulation,
+  doc: Session,
+  domain?: DomainPlan,
+) => Pick<Candidate, 'edit' | 'receipt'> | void
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -115,11 +130,14 @@ async function transition(
   expectRevision(command.context.expectedRevision, revision, !dryRun)
   const change = await prepare()
   checkCancelled(env.signal)
+  const domain = sessionDomain(value)
   const generation = value.generation + 1,
-    log = journal(generation, value)
-  const run = restoreGame(value.checkpoint, log.observers)
+    log = journal(generation, value, domain)
+  const run = domain
+    ? domain.game.restore(value.checkpoint, log.observers)
+    : restoreGame(value.checkpoint, log.observers)
   try {
-    const edit = change(run, value)
+    const report = change(run, value, domain)
     return await publish(env, {
       id,
       run,
@@ -129,7 +147,8 @@ async function transition(
       action,
       baseRevision: revision,
       dryRun,
-      ...(edit && { edit }),
+      domain: value.domain,
+      ...report,
     })
   } finally {
     run.dispose()
@@ -164,7 +183,7 @@ const session: Resource = {
       id: 'required',
       effect: 'control',
       permissions: control.permissions,
-      summary: 'Create a checkpoint from a game or scenario at time zero or --at',
+      summary: 'Create a checkpoint from a game, scenario or domain at zero or --at',
       args: z
         .strictObject({
           ...play,
@@ -175,7 +194,8 @@ const session: Resource = {
       async run({ env, command }, args) {
         const id = command.resource.id!
         const data = await program(env, { ...args, at: args.at ?? '0s' })
-        const log = journal(1)
+        const domain = data.kind === 'domain' ? data.domain : undefined
+        const log = journal(1, undefined, domain)
         const run = data.plan.prepare({ seed: data.seed, inputs: data.inputs, ...log.observers })
         try {
           accepted(run, run.tryAdvanceTo(data.at))
@@ -185,6 +205,7 @@ const session: Resource = {
             log,
             generation: 1,
             clock: data.clock?.ir,
+            domain: domain && domainSchema.omit({ game: true }).strip().parse(domain.ir),
             action: 'created',
             baseRevision: null,
           })
@@ -269,9 +290,47 @@ const changes: Resource = {
       run: (call, args) =>
         transition(call, 'edited', verb === 'plan' || args.dryRun === true, async () => {
           const batch = changeSchema.parse(await readDocument(call.env, args))
-          return (run) => accepted(run, run.edit(batch))
+          return (run) => ({ edit: accepted(run, run.edit(batch)) })
         }),
     }),
   ),
 }
-export const sessionResources = [session, event, changes]
+const action: Resource = {
+  kind: 'action',
+  aliases: ['actions'],
+  identifier: replaySchema.element.shape.event,
+  summary: 'A command declared by the current domain',
+  operations: [
+    operation({
+      ...runFile,
+      verb: 'get',
+      session: 'required',
+      summary: 'List connected domain commands',
+      args: z.strictObject({}),
+      result: domainSchema.shape.commands,
+      run: ({ env, command }) =>
+        inspectSession(
+          env,
+          command.context.session!,
+          (_, doc) =>
+            doc.domain?.commands ??
+            reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.'),
+        ),
+    }),
+    operation({
+      ...control,
+      verb: 'run',
+      session: 'required',
+      id: 'required',
+      summary: 'Dispatch one domain command without opening presentation devices',
+      args: z.strictObject({ dryRun }),
+      result: publication,
+      run: (call, args) =>
+        transition(call, 'acted', args.dryRun, async () => (run, _doc, domain) => {
+          if (!domain) reject('session.domain', ['context', 'session'], '도메인 세션이 필요합니다.')
+          return { receipt: accepted(run, domain.connect(run).act(call.command.resource.id!)) }
+        }),
+    }),
+  ],
+}
+export const sessionResources = [session, event, changes, action]

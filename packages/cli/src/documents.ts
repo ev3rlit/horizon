@@ -1,3 +1,4 @@
+import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
 import { decode, readText } from './input.js'
 import { reject, type Environment } from './protocol.js'
@@ -29,7 +30,7 @@ export async function document<T>(env: Environment, file: string, parse: (input:
 }
 export function encode(file: string, value: unknown) {
   if (/\.ya?ml$/i.test(file)) return stringify(value, { aliasDuplicateObjects: false, lineWidth: 100 })
-  if (/\.json$/i.test(file)) return JSON.stringify(value, null, 2) + '\n'
+  if (/\.json$/i.test(file)) return serializeJSON(value, 2) + '\n'
   return reject('input.format', ['arguments', 'file'], 'JSON 또는 YAML 파일을 지정하세요.', { file })
 }
 export const preview = { effect: 'preview', permissions: ['read', 'filesystem', 'preview'] } as const

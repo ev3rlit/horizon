@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { serializeJSON } from './json.js'
 import { defineWorld, type World } from './core.js'
 import { passThrough, readFile } from './declarations.js'
 import { document, documents, encode, expectRevision, preview } from './documents.js'
@@ -104,10 +105,10 @@ async function save(
   await resolveTools(call.env, next)
   const output = encode(path, next)
   const roundTrip = defineWorkspace(decode(output, path))
-  if (JSON.stringify(roundTrip) !== JSON.stringify(next))
+  if (serializeJSON(roundTrip) !== serializeJSON(next))
     reject('workspace.roundTrip', ['layout'], '저장할 배치를 다시 읽은 결과가 다릅니다.')
   const store = documents(call.env)
-  const changed = !base || JSON.stringify(base.value) !== JSON.stringify(next)
+  const changed = !base || serializeJSON(base.value) !== serializeJSON(next)
   const nextRevision = changed ? store.revision(output) : base.revision
   const result = report.parse({
     workspace: path,

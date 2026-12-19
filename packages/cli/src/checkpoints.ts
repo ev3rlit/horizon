@@ -2,6 +2,8 @@ import { z } from 'zod'
 import {
   clockSchema,
   compileClock,
+  compileDomain,
+  domainSchema,
   EngineFault,
   restoreGame,
   snapshotSchema,
@@ -22,6 +24,7 @@ export const sessionDocument = z.strictObject({
   generation: z.int().positive(),
   clock: clockSchema.optional(),
   checkpoint: snapshotSchema,
+  domain: domainSchema.omit({ game: true }).optional(),
   latest: position,
   history: z.array(entry).min(1).max(capacity),
 })
@@ -84,9 +87,13 @@ export async function readSession(env: Environment, id: string) {
 export function reference({ id, generation, latest }: Session, revision: string) {
   return { id, generation, latest, revision }
 }
+export function sessionDomain(doc: Session) {
+  if (doc.domain) return compileDomain({ ...doc.domain, game: doc.checkpoint.game })
+}
 export function attached<T>(doc: Session, project: (run: Simulation) => T) {
   if (doc.clock) compileClock(doc.clock)
-  const run = restoreGame(doc.checkpoint)
+  const domain = sessionDomain(doc)
+  const run = domain ? domain.game.restore(doc.checkpoint) : restoreGame(doc.checkpoint)
   try {
     return project(run)
   } finally {

@@ -3,6 +3,7 @@ import {
   asIssue,
   compileClock,
   compileGame,
+  compileDomain,
   compileScenario,
   duration,
   errorSchema,
@@ -17,6 +18,7 @@ import {
   type Decision,
   type EffectChange,
   type EngineIssue,
+  type SourcePath,
   type Output,
   type Trace,
   type Simulation,
@@ -40,7 +42,7 @@ export const play = {
 export type Playback = z.infer<z.ZodObject<typeof play>>
 type Clock = ReturnType<typeof compileClock>
 
-export function elapsed(value: string, clock?: Clock) {
+export function elapsed(value: string, clock?: Clock, path: SourcePath = ['arguments', 'at']) {
   try {
     if (/^\d{4}-/.test(value)) {
       if (!clock) throw new Error('달력 시각에는 시계가 필요합니다.')
@@ -50,7 +52,7 @@ export function elapsed(value: string, clock?: Clock) {
   } catch (error) {
     reject(
       'time.invalid',
-      ['arguments', 'at'],
+      path,
       '유효한 시각을 지정하세요.',
       { value },
       asIssue(error, 'validation', 'duration.invalid'),
@@ -58,10 +60,11 @@ export function elapsed(value: string, clock?: Clock) {
   }
 }
 
-export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario') {
+export async function program(env: Environment, args: Playback, kind?: 'game' | 'scenario' | 'domain') {
   const doc = await readDocument(env, args)
   const isScenario = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'scenario'
-  if (kind && isScenario !== (kind === 'scenario'))
+  const isDomain = !!doc && typeof doc === 'object' && 'kind' in doc && doc.kind === 'domain'
+  if (kind && kind !== (isScenario ? 'scenario' : isDomain ? 'domain' : 'game'))
     reject('input.kind', ['kind'], '명령에 맞는 선언을 지정하세요.', { expected: kind })
   if (isScenario) {
     for (const key of ['clock', 'replay', 'seed'] as const)
@@ -80,6 +83,20 @@ export async function program(env: Environment, args: Playback, kind?: 'game' | 
   const inputs = args.replay ? replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')) : []
   const clock = args.clock ? compileClock(await readAuxiliary(env, args.clock, 'clock')) : undefined
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
+  if (isDomain) {
+    const domain = compileDomain(doc)
+    return {
+      kind: 'domain' as const,
+      domain,
+      doc,
+      ir: domain.ir,
+      plan: domain.game,
+      inputs,
+      clock,
+      seed: args.seed ?? 0,
+      at,
+    }
+  }
   const plan = compileGame(
     doc && typeof doc === 'object' && 'compose' in doc ? game(gameFeatures.expand(doc)) : doc,
   )

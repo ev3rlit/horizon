@@ -23,6 +23,7 @@ const api = new Map([
   ['compile', 'core'],
   ['time', 'core'],
   ['tasks', 'tasks'],
+  ['domains', 'domains'],
 ])
 function exportPath(path) {
   const part = path.split('/engine/')[1].split('/')[0].replace(/\.js$/, '')

@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { asIssue, openCatalogs, querySchema, type Simulation } from './core.js'
+import {
+  asIssue,
+  openCatalogs,
+  querySchema,
+  domainSchema,
+  sweepSphere,
+  type Body,
+  type Simulation,
+} from './core.js'
 import { passThrough, readFile } from './declarations.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { entityId } from './program.js'
@@ -23,6 +31,14 @@ const limit = z.int().min(1).max(10000)
 const fields = z.array(entityId).min(1).max(128)
 export const entityQuerySchema = z.strictObject({
   with: fields.optional(),
+  within: z
+    .strictObject({
+      kind: z.literal('sphere'),
+      center: z.tuple([z.number(), z.number(), z.number()]),
+      radius: domainSchema.shape.commands.element.options[1].shape.radius,
+      layer: entityId.optional(),
+    })
+    .optional(),
   where: z.array(predicate).min(1).max(64).optional(),
   related: z.strictObject({ entity: entityId, relation: entityId }).optional(),
   sort: z.strictObject({ component: entityId, order: z.enum(['asc', 'desc']) }).optional(),
@@ -34,6 +50,10 @@ export const queryOptions = {
   query: text.describe('Entity query in a JSON or YAML file').optional(),
   with: text.describe('Required components, comma separated').optional(),
   where: text.describe('One numeric comparison, e.g. speed < 4').optional(),
+  within: text
+    .describe('Intersect domain bodies with sphere:x,y,z,r in the domain coordinate unit')
+    .optional(),
+  layer: entityId.describe('Body layer used by --within').optional(),
   select: text.describe('Components to include, comma separated').optional(),
   sort: text.describe('Component name, optionally followed by :desc or :asc').optional(),
   relatedTo: text.describe('Follow a link from entity/<id>').optional(),
@@ -47,6 +67,23 @@ function comparison(raw: string) {
   if (!match || !Number.isFinite(Number(match[3])))
     reject('query.predicate', ['arguments', 'where'], '컴포넌트, 비교 연산자, 유한한 숫자를 지정하세요.')
   return { component: match[1], op: match[2], value: Number(match[3]) }
+}
+function sphere(raw: string, layer?: string) {
+  const parts = raw.slice('sphere:'.length).split(',')
+  if (
+    !raw.startsWith('sphere:') ||
+    parts.length !== 4 ||
+    !parts.every((item, i) =>
+      /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(i === 3 ? item.replace(/m$/, '') : item),
+    )
+  )
+    reject('query.sphere', ['arguments', 'within'], 'sphere:x,y,z,r 형식의 구를 지정하세요.')
+  return {
+    kind: 'sphere',
+    center: parts.slice(0, 3).map(Number),
+    radius: Number(parts[3].replace(/m$/, '')),
+    ...(layer && { layer }),
+  }
 }
 function components(value: string) {
   return value.split(',').map((item) => item.trim().replace(/^component:/, ''))
@@ -68,12 +105,15 @@ export async function entityQuery(env: Environment, args: Options) {
       'query',
     ])
   }
+  if (args.layer && !args.within)
+    reject('query.sphere', ['arguments', 'layer'], '레이어에는 공간 조건이 필요합니다.')
   if (!!args.relatedTo !== !!args.relation)
     reject('query.relation', ['arguments', 'relation'], '관계와 출발 엔티티를 모두 지정하세요.')
   const [component, ...order] = args.sort?.split(':') ?? []
   return parse(
     entityQuerySchema,
     {
+      ...(args.within && { within: sphere(args.within, args.layer) }),
       ...(args.with && { with: components(args.with) }),
       ...(args.select && { select: components(args.select) }),
       ...(args.where && { where: [comparison(args.where)] }),
@@ -94,7 +134,7 @@ export const page = z.strictObject({
 })
 /** Membership and relationship traversal use the actual ECS layout. Sorting,
  * filtering and projection apply only to observations, never to game state. */
-export function selectEntities(run: Simulation, query: Query) {
+export function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[]) {
   const { where = [], sort, related, select } = query
   const required = new Set([...(query.with ?? []), ...where.map((p) => p.component), ...(select ?? [])])
   if (sort) required.add(sort.component)
@@ -115,6 +155,31 @@ export function selectEntities(run: Simulation, query: Query) {
     if (!target)
       reject('query.relation', ['arguments', 'relation'], '출발 엔티티에 이 관계가 없습니다.', related)
     ids = ids.filter((id) => id === target)
+  }
+  const within = query.within
+  if (within) {
+    if (!bodies)
+      reject(
+        'query.spatialDomain',
+        ['arguments', 'within'],
+        '공간 질의에는 도메인 선언 또는 도메인 세션이 필요합니다.',
+      )
+    if (within.layer && !bodies.some((body) => body.layer === within.layer))
+      reject('query.layer', ['arguments', 'layer'], '도메인에 이 레이어가 없습니다.', {
+        layer: within.layer,
+      })
+    const intersected = new Set<string>()
+    for (const body of bodies) {
+      if (within.layer && within.layer !== body.layer) continue
+      const center = body.center.map((x) => (typeof x === 'number' ? x : run.read(x))) as [
+        number,
+        number,
+        number,
+      ]
+      if (sweepSphere(within.center, within.center, within.radius, center, body.radius))
+        intersected.add(body.entity)
+    }
+    ids = ids.filter((id) => intersected.has(id))
   }
   const read = (entity: string, component: string) => run.read({ kind: 'ref', entity, component })
   const matches = ids.filter((id) =>

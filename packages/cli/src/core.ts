@@ -10,6 +10,15 @@ export {
   ok,
 } from '../../../src/engine/result.js'
 export { task, timeout, runTask, using } from '../../../src/engine/tasks.js'
+export {
+  compileDomain,
+  compileDomainResult,
+  domainSchema,
+  sweepSphere,
+  type DomainPlan,
+  type Body,
+  type Receipt,
+} from '../../../src/engine/domains/index.js'
 export { declarationReader } from '../../../src/engine/authoring.js'
 export {
   changeSchema,

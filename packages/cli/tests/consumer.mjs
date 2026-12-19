@@ -71,6 +71,20 @@ try {
     '--at',
     '5.5s',
   ]
+  const domain = 'node_modules/@everlight/cli/examples/beacon.domain.yaml'
+  const replayed = cli([
+    'replay',
+    'domain',
+    '-f',
+    domain,
+    '--actions',
+    'node_modules/@everlight/cli/examples/beacon.actions.yaml',
+  ]).value
+  assert.equal(replayed.actions[0].contact.fraction, 0.5)
+  assert.deepEqual(
+    replayed.presentation.map((item) => item.route.kind),
+    ['tone', 'flash'],
+  )
   const optionalModule = join(dir, 'node_modules/@everlight/cli/dist/workspace.mjs')
   await rename(optionalModule, join(dir, 'disabled.mjs'))
   assert.equal(cli(['get', 'schemas']).value.includes('workspace'), false)

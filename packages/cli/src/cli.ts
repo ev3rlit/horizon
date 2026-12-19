@@ -1,3 +1,4 @@
+import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
 import { help, parseArgv, type Invocation } from './argv.js'
 import { execute, failure, type Environment, type Registry, type Response } from './index.js'
@@ -61,7 +62,7 @@ export async function runCli(
           async onEvent(event, signal) {
             if (host.onEvent) await host.onEvent(event, signal)
             signal.throwIfAborted()
-            const line = JSON.stringify(event) + '\n'
+            const line = serializeJSON(event) + '\n'
             if (writeLine) await writeLine(line)
             else lines.push(line)
           },
@@ -87,7 +88,7 @@ export async function runCli(
       stdout: lines.join(''),
       stderr: response.ok
         ? ''
-        : JSON.stringify({
+        : serializeJSON({
             ...response,
             observed:
               response.observed && typeof response.observed === 'object'
@@ -100,7 +101,7 @@ export async function runCli(
   const data = pass && response.ok ? response.value : response
   const out =
     isJson || (pass && invocation?.format !== 'yaml')
-      ? JSON.stringify(data)
+      ? serializeJSON(data)
       : invocation?.format === 'yaml'
         ? stringify(data).trimEnd()
         : textOutput(response, invocation)
