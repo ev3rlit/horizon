@@ -21,6 +21,7 @@ type Policy = {
   summary: string
   id?: 'required' | 'optional'
   positional?: readonly string[]
+  tail?: string
   permissions: readonly Permission[]
   previewPermissions?: readonly Permission[]
   defaultResource?: boolean
@@ -62,12 +63,21 @@ export function operation<A extends z.ZodObject, R extends z.ZodType>(
 }
 
 export type DeclarationSchema = z.ZodType | (() => unknown)
+export type IdentifierQuery = {
+  registry: Registry
+  env: Environment
+  file?: string
+  world?: string
+  data?: string
+  session?: string
+}
 export type Resource = {
   schemas?: Readonly<Record<string, DeclarationSchema>>
   kind: string
   aliases?: readonly string[]
   summary: string
   identifier?: z.ZodString
+  identifiers?: (query: IdentifierQuery) => readonly string[] | Promise<readonly string[]>
   operations: readonly Operation[]
 }
 export function jsonSchema(schema: z.ZodType) {
@@ -83,6 +93,7 @@ export function describeResource(resource: Resource) {
     aliases: resource.aliases ?? [],
     summary: resource.summary,
     identifier: jsonSchema(resource.identifier ?? identifier),
+    enumerable: !!resource.identifiers,
     operations: resource.operations.map(describeOperation),
   }
 }

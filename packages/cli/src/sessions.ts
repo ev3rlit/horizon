@@ -157,6 +157,7 @@ async function transition(
 
 const session: Resource = {
   kind: 'session',
+  identifiers: ({ env }) => sessionIds(env),
   aliases: ['sessions'],
   identifier: name,
   summary: 'A named project-local game checkpoint with retained observations',

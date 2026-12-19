@@ -171,6 +171,11 @@ const feature: Resource = {
   kind: 'feature',
   aliases: ['features'],
   identifier: featureId,
+  async identifiers({ env, file, world }) {
+    if (!file && !world) return []
+    const base = defineWorld(await readAuxiliary(env, worldPath({ file, world }), 'world'))
+    return base.architecture.features.flatMap((f) => (f.id ? [f.id] : []))
+  },
   summary: 'An architecture feature identified in a world',
   operations: [
     operation({

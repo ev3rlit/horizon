@@ -113,6 +113,7 @@ try {
     'registry',
     'cli',
     'argv',
+    'options',
     'layout',
     'workspace',
   ]) {
@@ -124,6 +125,7 @@ try {
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
+  await cp(join(here, 'completions'), join(pkg, 'completions'), {recursive:true})
   await copyFile(
     join(root, 'docs/features/spatial-editor/boreal.workspace.json'),
     join(pkg, 'examples/boreal.workspace.json'),

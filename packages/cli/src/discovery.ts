@@ -47,6 +47,7 @@ const descriptor = z.object({
   aliases: z.array(name),
   summary: z.string(),
   identifier: z.json(),
+  enumerable: z.boolean(),
   operations: z.array(z.json()),
 })
 export const discovery: Resource[] = [
@@ -108,6 +109,7 @@ export const discovery: Resource[] = [
   },
   {
     kind: 'resource',
+    identifiers: ({ registry }) => registry.list().map((r) => r.kind),
     aliases: ['resources'],
     summary: 'Registered resource types',
     operations: [
@@ -148,6 +150,7 @@ export const discovery: Resource[] = [
   },
   {
     kind: 'verb',
+    identifiers: ({ registry }) => registry.list().flatMap((r) => r.operations.map((o) => o.verb)),
     aliases: ['verbs'],
     summary: 'Supported verbs',
     operations: [
@@ -189,6 +192,7 @@ export const discovery: Resource[] = [
   },
   {
     kind: 'capability',
+    identifiers: () => capabilities().map((c) => c.id),
     aliases: ['capabilities'],
     summary: 'Trusted composition features',
     operations: [
@@ -238,6 +242,7 @@ export const discovery: Resource[] = [
   },
   {
     kind: 'schema',
+    identifiers: ({ registry }) => [...registry.schemas().keys()],
     aliases: ['schemas'],
     summary: 'Input schemas',
     schemas: { ...schemas, composition: () => gameFeatures.catalog() },

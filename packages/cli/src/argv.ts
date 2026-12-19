@@ -1,22 +1,9 @@
 import { z } from 'zod'
-import { commandSchema, identifier, reject, text, type Command } from './protocol.js'
+import { commandSchema, reject, type Command } from './protocol.js'
 import { jsonSchema, type Operation, type Registry } from './registry.js'
 
-const options = {
-  project: text,
-  context: text,
-  session: identifier,
-  expectedRevision: identifier,
-  requestId: identifier,
-  json: z.boolean(),
-  format: z.enum(['text', 'json', 'yaml', 'ndjson']),
-  timeout: z.int().min(1).max(600000),
-  nonInteractive: z.boolean(),
-  readOnly: z.boolean(),
-  workspace: z.boolean(),
-}
-const flags = { f: 'file', h: 'help' } as const
-export const flagName = (key: string) => '--' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
+import { fields, flagName, options, flags } from './options.js'
+export { flagName } from './options.js'
 type Format = z.infer<typeof options.format>
 export type Invocation = {
   command: Command
@@ -26,20 +13,13 @@ export type Invocation = {
   readOnly?: boolean
 }
 
-export function fields(op?: Operation) {
-  const all = new Map<string, { key: string; type: unknown; schema: z.ZodType }>()
-  for (const [key, schema] of Object.entries<z.ZodType>({ ...options, ...op?.args.shape })) {
-    const type = jsonSchema(schema).type
-    all.set(flagName(key), { key, type, schema })
-  }
-  return all
-}
-
 export function usage(kind: string, op: Operation) {
   const id = op.id === 'required' ? ' <id>' : op.id ? ' [id]' : ''
   const positional = (op.positional ?? []).map((key) => ' <' + key + '>').join('')
   const resource = op.defaultResource ? ' [' + kind + ']' : ' ' + kind
-  return 'everlight ' + op.verb + resource + id + positional
+  return (
+    'everlight ' + op.verb + resource + id + positional + (op.tail ? ' -- <' + op.tail + '...>' : '')
+  )
 }
 export function help(registry: Registry, [verb, kind]: string[]) {
   if (verb && kind) registry.resolve(verb, kind)
@@ -87,7 +67,9 @@ export function parseArgv(
   requestId: string,
   project = '.',
 ): Invocation {
-  const tokens = [...argv]
+  const boundary = argv.indexOf('--')
+  const tail = boundary < 0 ? undefined : argv.slice(boundary + 1)
+  const tokens = boundary < 0 ? [...argv] : argv.slice(0, boundary)
   if (tokens[0] === '--version' || tokens[0] === '-V') tokens[0] = 'version'
   const helpCount =
     Number(tokens[0] === 'help') + tokens.filter((t) => t === '--help' || t === '-h').length
@@ -146,6 +128,10 @@ export function parseArgv(
       } else value = raw
     }
     assign(key, value)
+  }
+  if (tail) {
+    if (op.tail) assign(op.tail, tail)
+    else positional.push(...tail)
   }
   const id = op.id ? positional.shift() : undefined
   for (const key of op.positional ?? []) if (positional.length) assign(key, positional.shift())

@@ -63,6 +63,26 @@ try {
   await mkdir(join(dir, 'works'))
   for (const file of ['expedition.compose.yaml', 'expedition.replay.json', 'expedition.yaml'])
     await copyFile(join(dir, 'node_modules/everlight-engine/works', file), join(dir, 'works', file))
+  assert.equal(cli(['version']).value.version, manifest.version)
+  for (const shell of ['bash', 'zsh']) {
+    const script = await readFile(
+      join(dir, 'node_modules/@everlight/cli/completions/everlight.' + shell),
+      'utf8',
+    )
+    assert.match(script, /everlight complete --/)
+  }
+  assert.equal(
+    execute(bin, [
+      'complete',
+      '--',
+      'inspect',
+      'entity',
+      '-f',
+      'works/expedition.compose.yaml',
+      'Sc',
+    ]).trim(),
+    'Scout',
+  )
   const params = [
     '-f',
     'works/expedition.compose.yaml',

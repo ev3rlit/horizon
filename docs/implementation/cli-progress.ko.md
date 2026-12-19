@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G2 · 실행 등록소에서 읽는 셸 자동 완성
+
+- `packages/cli/completions/everlight.{bash,zsh}`, `src/{completion,options,argv,cli,registry,index,discovery,entities,declarations,sessions,world}.ts`, `tests/{completion.test.ts,consumer.mjs}`, `build.mjs`. `complete --` 뒤의 단어는 완성 중인 입력이다. 등록된 연산·별칭·인자·열거값과 리소스의 식별자 조회를 사용한다. 쓰기 핸들러는 호출하지 않는다. 셸로 돌아갈 문자열은 안전한 단어로 제한하고 인용된 단어 경계를 유지한다. 파일 내용과 체크포인트는 명시적 경로 또는 세션에서만 읽는다. 다른 프로젝트는 완성 명령 자체에 `--project`를 지정한다.
+- 재현은 `node --import tsx packages/cli/src/main.ts complete -- inspect entity -f works/expedition.compose.yaml Sc`다. 미구현 4건 실패 후 Bash·Zsh에서 실제 프로세스를 호출해 동일한 후보와 입력의 비실행을 검증했다. 등록 해제, 옵션 중복 제외, 표준 입력 비소비, 없는 파일, 세션 보존과 독립 설치본의 Scout 완성을 대조했다. A 전용 검사 78건, `npm --prefix packages/cli run test:consumer` 통과. `artifacts/cli/phase-g2{,-red}.log`, `consumer.json`. 셸 설정 파일이나 전역 설치는 변경하지 않았다.
+- 다음은 G3의 진단이다. 병렬 코어의 파생값 안정화 실패와 여러 독립 분기의 실패를 실제 연산으로 발생시킨다. 원인과 분기 경로를 보존하고 실패한 쓰기에서 이전 세션과 이벤트 이력이 동일해야 한다.
+
 ## 2026-12-20 KST · G1 · 도움말과 어댑터의 요청·응답 계약
 
 - `packages/cli/src/{argv,cli,registry,discovery,protocol,watch}.ts`와 `tests/{adapter,service}.test.ts`. 실행 파일 `everlight`와 `version`·`--version`·`-V`를 연결했다. `--help`는 동사별 지원 대상, `help set feature`는 별칭·권한·세션·기준 버전·옵션을 보여 준다. 출력 JSON Schema는 Zod가 처리한 결과를 기준으로 한다. 명령을 해석할 수 없어도 유일하고 유효한 요청 ID와 출력 형식을 유지한다. 객체의 메서드를 구현한 SDK 호스트도 수신자를 유지한다.

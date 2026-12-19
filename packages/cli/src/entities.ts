@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { entityId, entityResult, inspectEntity, play, program, simulate } from './program.js'
-import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
+import { assertSessionSource, readSession, inspectSession, reference } from './checkpoints.js'
 import { lastObservations, sessionRef } from './journal.js'
 import { reject } from './protocol.js'
 import { entityRecipes } from './recipes.js'
@@ -11,6 +11,14 @@ export const entity: Resource = {
   kind: 'entity',
   aliases: ['entities', 'ent'],
   identifier: entityId,
+  async identifiers({ env, file, session, data }) {
+    const game = session
+      ? (await readSession(env, session)).value.checkpoint.game
+      : file
+        ? (await program(env, { file, data })).plan.ir
+        : undefined
+    return game?.entities.map((item) => item.id) ?? []
+  },
   summary: 'An entity in a private game simulation',
   operations: [
     ...entityRecipes,

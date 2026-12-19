@@ -1,0 +1,131 @@
+import { z } from 'zod'
+import { fields, flagName } from './options.js'
+import { checkCancelled } from './protocol.js'
+import { jsonSchema, operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
+
+const word = z.string().max(4096)
+const safe = z.string().regex(/^[A-Za-z0-9_./-]{1,256}$/)
+const names = (resource: Resource) => [resource.kind, ...(resource.aliases ?? [])]
+const values = (type: z.ZodType) => jsonSchema(type).enum?.map(String) ?? []
+
+/** Treat the unfinished line as data. A lookup may enumerate explicit inputs
+ * but never dispatch the command being completed or consume its stdin. */
+async function suggest({ env, registry }: Call, words: string[]) {
+  const prefix = words.at(-1) ?? ''
+  const before = words.slice(0, -1)
+  if (before[0] === 'help') before.shift()
+  const filter = (choices: readonly string[]) =>
+    [...new Set(choices)]
+      .filter((item) => item.startsWith(prefix) && safe.safeParse(item).success)
+      .sort()
+      .slice(0, 512)
+  const resources = registry.list()
+  const [verb, kind] = before
+  if (!verb) return filter(['help', ...resources.flatMap((r) => r.operations.map((op) => op.verb))])
+  const active = resources.filter((r) => r.operations.some((o) => o.verb === verb))
+  if (!kind && !prefix.startsWith('-')) return filter(active.flatMap(names))
+  const implicit = !kind || kind.startsWith('-')
+  const resource = active.find((r) =>
+    implicit ? r.kind === registry.defaultKind(verb) : names(r).includes(kind),
+  )
+  if (!resource) return []
+  const op = resource.operations.find((o) => o.verb === verb)!
+  const flags = fields(op)
+  if (!op.revision) flags.delete('--expected-revision')
+  if (!op.session) flags.delete('--session')
+  const supplied = new Map<string, string>()
+  const positionals: string[] = []
+  let waiting: string | undefined
+  for (const token of before.slice(implicit ? 1 : 2)) {
+    if (waiting) {
+      supplied.set(waiting, token)
+      waiting = undefined
+      continue
+    }
+    if (token === '--') return []
+    if (token === '--help' || token === '-h') continue
+    if (!token.startsWith('-') || token === '-' || /^-\d/.test(token)) {
+      positionals.push(token)
+      continue
+    }
+    const split = token.indexOf('=')
+    const name = split < 0 ? token : token.slice(0, split)
+    const option = flags.get(name === '-f' ? '--file' : name)
+    if (!option) return []
+    if (split >= 0) supplied.set(option.key, token.slice(split + 1))
+    else if (option.type === 'boolean') supplied.set(option.key, 'true')
+    else waiting = option.key
+  }
+  const lookup = async (target?: Resource) => {
+    if (!target?.identifiers) return []
+    const file = supplied.get('file'),
+      world = supplied.get('world'),
+      session = supplied.get('session'),
+      data = supplied.get('data')
+    if (
+      supplied.has('stdin') ||
+      [file, world, data].includes('-') ||
+      (session && (file || data || world))
+    )
+      return []
+    if (
+      (file || world || data || session || target.kind === 'session') &&
+      !env.permissions.includes('filesystem')
+    )
+      return []
+    const project = supplied.get('project') ?? supplied.get('context')
+    if (project && env.project !== project) return []
+    const query: IdentifierQuery = { registry, env, file, world, data, session }
+    try {
+      return filter(await target.identifiers(query))
+    } catch {
+      checkCancelled(env.signal)
+      // An incomplete path or unavailable source offers no identifiers.
+      return []
+    }
+  }
+  if (waiting) {
+    if (waiting === 'resource') return filter(resources.flatMap(names))
+    if (waiting === 'session') return lookup(resources.find((r) => r.kind === 'session'))
+    if (waiting === 'with' && verb === 'create' && resource.kind === 'entity')
+      return lookup(resources.find((r) => r.kind === 'capability'))
+    const field = flags.get(flagName(waiting))!
+    return filter(values(field.schema).filter((v) => v !== 'ndjson' || op.stream))
+  }
+  if (prefix.startsWith('-')) {
+    for (const [a, b] of [
+      ['file', 'stdin'],
+      ['format', 'json'],
+      ['project', 'context'],
+    ]) {
+      if (supplied.has(a)) flags.delete(flagName(b))
+      if (supplied.has(b)) flags.delete(flagName(a))
+    }
+    const candidates = [...flags].filter(([, f]) => !supplied.has(f.key)).map(([flag]) => flag)
+    return filter([...candidates, '--help'])
+  }
+  if (op.id && !positionals.length && verb !== 'create') return lookup(resource)
+  const argument = op.positional?.[positionals.length - (op.id ? 1 : 0)]
+  if (argument) return filter(values(op.args.shape[argument]))
+  return []
+}
+
+export const shell: Resource = {
+  kind: 'shell',
+  summary: 'Shell completion from the current registry',
+  operations: [
+    operation({
+      verb: 'complete',
+      defaultResource: true,
+      permissions: ['read'],
+      effect: 'read',
+      tail: 'words',
+      summary: 'Suggest candidates for shell words after --',
+      args: z.strictObject({
+        words: z.array(word).max(256).default([]).describe('Words before and including the cursor'),
+      }),
+      result: z.array(safe),
+      run: (call, args) => suggest(call, args.words),
+    }),
+  ],
+}

@@ -1,3 +1,4 @@
+import { shell } from './completion.js'
 import { discovery } from './discovery.js'
 import { declarations } from './declarations.js'
 import { entity } from './entities.js'
@@ -17,6 +18,7 @@ export { execute } from './service.js'
 export function createRegistry(...extensions: Resource[]) {
   return new Registry(
     ...discovery,
+    shell,
     entity,
     project,
     catalog,

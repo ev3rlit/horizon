@@ -128,6 +128,9 @@ function executable(kind: 'game' | 'scenario'): Resource {
 
 const system: Resource = {
   kind: 'system',
+  async identifiers({ env, file, data }) {
+    return file ? (await program(env, { file, data })).plan.ir.systems.map((s) => s.id) : []
+  },
   aliases: ['systems'],
   identifier: entityId,
   summary: 'A game system bound by the compiler',
@@ -168,6 +171,11 @@ const system: Resource = {
 
 const component: Resource = {
   kind: 'component',
+  async identifiers({ env, file, data }) {
+    if (!file) return []
+    const { plan } = await program(env, { file, data })
+    return plan.ir.entities.flatMap((entity) => entity.components.map((c) => entity.id + '.' + c.id))
+  },
   aliases: ['components'],
   summary: 'A qualified component (entity.component)',
   operations: [

@@ -17,6 +17,8 @@ function textOutput(response: Response, options?: Invocation) {
     const { code, phase, path, message } = response.error
     return [code, phase, path.join('.'), message].filter(Boolean).join(' · ')
   }
+  if (options?.command.verb === 'complete' && options.command.resource.kind === 'shell')
+    return (response.value as string[]).join('\n')
   if (options?.command.verb === 'version' && options.command.resource.kind === 'cli')
     return 'everlight ' + (response.value as { version: string }).version
   if (options?.help) {
@@ -97,7 +99,8 @@ export async function runCli(
   environment: (invocation: Invocation) => Environment,
   writeLine?: (line: string) => Promise<void>,
 ) {
-  const hints = responseHints(argv, requestId)
+  const boundary = argv.indexOf('--')
+  const hints = responseHints(boundary < 0 ? argv : argv.slice(0, boundary), requestId)
   const lines: string[] = []
   let invocation: Invocation | undefined, response: Response
   try {
