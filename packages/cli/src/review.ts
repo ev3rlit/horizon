@@ -8,7 +8,7 @@ import {
   type Suggestion,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { auxiliaryText, readDeclarationText } from './input.js'
+import { readOperandText, readDeclarationText } from './input.js'
 import { installed } from './packages.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, scenarioSources, type Playback } from './program.js'
@@ -57,7 +57,7 @@ async function language(env: Environment, args: Playback) {
 
 async function review(env: Environment, args: Playback) {
   const input = await readDeclarationText(env, args)
-  const plugins = args.plugins ? await auxiliaryText(env, args.plugins, 'plugins') : undefined
+  const plugins = args.plugins ? await readOperandText(env, args.plugins, 'plugins') : undefined
   // The reviewer links the original two texts so each diagnostic retains
   // the correct document. Never share a linked library across invocations.
   const tools = reviewer({

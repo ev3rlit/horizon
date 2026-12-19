@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H41 · 재생 비교와 보조 문서의 단일 입력
+
+- `packages/cli/src/{program,input,declarations,domains,network,packages,query,recipes,review,world,world-test}.ts`, `tests/{playback-inputs,plugin-play}.test.ts`와 명령 가이드. `--replay`·`--clock`·`--data`·`--plugins`·`--against`·`--against-plugins`·`--actions`·`--query`·`--predicate` 등 문서 인자에 단일 표준 입력 계약을 적용했다. `verify replay`가 별도 선언과 비교할 때 같은 파일 경로와 표준 입력의 원문을 요청 안에서만 공유한다. 실행기는 각각 연결한다. 편집 대상과 월드가 참조하는 파일은 계속 파일 경로로 한정한다.
+- 최초 4건 실패 후 인자 메타데이터와 입력 처리를 연결했다. 미리보기 권한 누락과 스키마 테스트의 타입 좁히기를 고쳤다. 두 선언에 공유한 입력은 요청당 한 번만 읽었다. 중복된 입력은 파일과 표준 입력을 열기 전에 거부했다. 사본의 저장 명령·SDK·셸·파이프라인에서 동일한 결과를 얻었다. `npm --prefix packages/cli run test:consumer`에서 가이드 41블록 통과.
+- 코어가 재생 계획을 연결하는 중 첫 빌드에 `SimulationFactory`·`GamePlan.replay`가 없었고 이후 `bindRecording`의 교체 중 32건이 로드 단계에서 실패했다. 현재 코어의 `recordings` 연결을 확인한 뒤 A의 타입 검사와 전체 241건 통과. `artifacts/cli/{phase-h41-before.log,phase-h41-focus.log,phase-h41-verified.log,phase-h41.log,phase-h41-relinked.log,consumer.json}`. 새로운 녹화 명세 `recordingSchema`는 별도 작업이다.
+- 다음은 제안서 41장 D의 패키지 단위 리소스 등록이다. 마지막 리소스가 충돌하면 앞선 명령과 스키마도 노출되지 않아야 한다. 설치된 공개 SDK만으로 두 리소스를 함께 등록하고 조회·미리보기·버전이 지정된 편집·해제를 검증한다.
+
 ## 2026-12-20 KST · H40 · 대량 진단의 생략 수와 원문 위치
 
 - `packages/cli/src/{core,locations,review,diagnostics,cli}.ts`, `tests/{diagnostic-limit.test.ts,browser-sdk.mjs,studio-locations.mjs,studio-parity.mjs}`, README와 명령 가이드. 코어 `d7eee94`의 `diagnosticPage`를 연결해 `omitted`를 수신하고 편집기용 진단과 오류 해설에서 상세가 생략됐을 때 `locationSummary`를 제공한다. 기본 오류 출력은 터미널 표시 수와 생략 수를 구분한다.

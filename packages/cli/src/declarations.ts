@@ -13,7 +13,7 @@ import {
   verifyReplay,
 } from './core.js'
 import { inspectSession, resume } from './checkpoints.js'
-import { readSource, source } from './input.js'
+import { readSource, readOperand, source } from './input.js'
 import {
   author,
   elapsed,
@@ -24,14 +24,42 @@ import {
   play,
   prepare,
   program,
+  programSource,
   simulate,
 } from './program.js'
-import { ObservedFailure, reject, text, unwrap } from './protocol.js'
+import {
+  bindEnvironment,
+  inputFile,
+  ObservedFailure,
+  reject,
+  text,
+  unwrap,
+  type Environment,
+} from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { composeGameOperation } from './recipes.js'
 import { intent, scenarioEdits } from './intents.js'
+
+/** Compare independently linked games against the same bytes, including
+ * a shared replay, clock or catalog. The cache never spans requests. */
+function comparisonInputs(host: Environment): Environment {
+  const env = bindEnvironment(host)
+  const files = new Map<string, Promise<string>>()
+  let input: Promise<string> | undefined
+  const stdin = env.stdin
+  return {
+    ...env,
+    stdin: stdin ? () => (input ??= stdin()) : undefined,
+    read(file) {
+      const pending = files.get(file) ?? env.read(file)
+      files.set(file, pending)
+      return pending
+    },
+  }
+}
+
 const execution = z.strictObject({
   kind: z.enum(['game', 'scenario']),
   seed: z.uint32(),
@@ -242,15 +270,18 @@ const replay: Resource = {
         at: play.at,
         seed: play.seed,
         clock: play.clock,
-        against: text.optional(),
-        againstPlugins: text.describe('Separate package selection for the comparison file').optional(),
+        against: inputFile('Second game or scenario (- for stdin)').optional(),
+        againstPlugins: inputFile(
+          'Separate package selection for the comparison file (- for stdin)',
+        ).optional(),
         step: text.optional(),
       }),
       result: verification,
       async run({ env }, args) {
         if (args.againstPlugins && !args.against)
           reject('input.conflict', ['arguments', 'againstPlugins'], '비교할 선언을 함께 지정하세요.')
-        const left = await program(env, args)
+        const shared = args.against ? comparisonInputs(env) : env
+        const left = await program(shared, args)
         const spec = {
           through: left.at,
           seed: left.seed,
@@ -264,13 +295,17 @@ const replay: Resource = {
           ? compareReplays(
               frames(left),
               frames(
-                await program(env, {
-                  ...args,
-                  file: args.against,
-                  plugins: args.againstPlugins,
-                  stdin: false,
-                  inputFormat: undefined,
-                }),
+                await programSource(
+                  shared,
+                  {
+                    ...args,
+                    file: args.against,
+                    plugins: args.againstPlugins,
+                    stdin: false,
+                    inputFormat: undefined,
+                  },
+                  await readOperand(shared, args.against, 'against'),
+                ),
               ),
             )
           : verifyReplay(left.plan.ir, spec)

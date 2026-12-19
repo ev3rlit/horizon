@@ -397,9 +397,9 @@ const world: Resource = {
         const input = await readSource(env, args)
         let world = input.interpret(defineWorld)
         const clock = args.clock
-          ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+          ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
           : undefined
-        const replay = args.replay ? await auxiliarySource(env, args.replay, 'replay') : undefined
+        const replay = args.replay ? await readOperand(env, args.replay, 'replay') : undefined
         const inputs = replay?.interpret(replaySchema.parse)
         const combined = overlaidSource(input.diagnose, ['simulation', 'inputs'], replay?.diagnose)
         const diagnose: Diagnose = (issue) =>

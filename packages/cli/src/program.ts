@@ -24,11 +24,12 @@ import {
   type Simulation,
   type SimulationOptions,
 } from './core.js'
-import { readSource, auxiliarySource, source, located, type Diagnose } from './input.js'
+import { readSource, readOperand, source, located, type Diagnose } from './input.js'
 import { linkedPlugins, pluginFile } from './packages.js'
 import { locationSchema } from './locations.js'
 import {
   errorHandling,
+  inputFile,
   LocatedFailure,
   ObservedFailure,
   reject,
@@ -40,13 +41,13 @@ import {
 export const gameInput = { ...source, plugins: pluginFile }
 export const author = {
   ...gameInput,
-  data: text.describe('Catalog bundle for a scenario').optional(),
+  data: inputFile('Catalog bundle for a scenario (- for stdin)').optional(),
 }
 export const play = {
   ...author,
-  replay: text.describe('Replay input file').optional(),
+  replay: inputFile('Replay input file (- for stdin)').optional(),
   at: text.describe('Elapsed seconds, Go duration or RFC3339 with a clock').optional(),
-  clock: text.describe('Clock declaration file').optional(),
+  clock: inputFile('Clock declaration file (- for stdin)').optional(),
   seed: z.uint32().optional(),
   trace: z.boolean().describe('Include changes, effects and decisions').optional(),
 }
@@ -73,7 +74,7 @@ export function elapsed(value: string, clock?: Clock, path: SourcePath = ['argum
 
 export async function scenarioSources(env: Environment, args: Pick<Playback, 'data' | 'plugins'>) {
   const data = args.data
-    ? (await auxiliarySource(env, args.data, 'data')).interpret(openCatalogs)
+    ? (await readOperand(env, args.data, 'data')).interpret(openCatalogs)
     : undefined
   const linked = args.plugins ? await linkedPlugins(env, args.plugins) : undefined
   return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
@@ -122,10 +123,10 @@ export async function programSource(
   }
   if (args.data)
     reject('input.conflict', ['arguments', 'data'], '시나리오에만 데이터 번들을 지정할 수 있습니다.')
-  const replay = args.replay ? await auxiliarySource(env, args.replay, 'replay') : undefined
+  const replay = args.replay ? await readOperand(env, args.replay, 'replay') : undefined
   const inputs = replay ? replay.interpret(replaySchema.parse) : []
   const clock = args.clock
-    ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+    ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
     : undefined
   const diagnose: Diagnose = (error) =>
     (error.path[0] === 'inputs' && replay ? replay : main).diagnose(error)

@@ -9,10 +9,10 @@ import {
 } from './core.js'
 import { runFile, verification } from './contracts.js'
 import { worldTime, type WorldSource } from './headless.js'
-import { auxiliarySource, readSource, source, located } from './input.js'
+import { readOperand, readSource, source, located } from './input.js'
 import { intentReport, tested } from './intents.js'
 import { author, play, scenarioSources } from './program.js'
-import { ObservedFailure, reject, text, unwrap } from './protocol.js'
+import { ObservedFailure, reject, inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
 const report = z.strictObject({ through: z.number(), verification, intent: intentReport.optional() })
@@ -24,7 +24,7 @@ export function testWorld(resolve: WorldSource) {
     args: z.strictObject({
       ...source,
       at: play.at,
-      against: text.describe('Intent with the expected scenario and goals').optional(),
+      against: inputFile('Intent with the expected scenario and goals (- for stdin)').optional(),
       data: author.data,
       plugins: author.plugins,
     }),
@@ -52,7 +52,7 @@ export function testWorld(resolve: WorldSource) {
         return { through, verification }
       }
       if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
-      const intent = (await auxiliarySource(env, args.against, 'against')).interpret(intentSchema.parse)
+      const intent = (await readOperand(env, args.against, 'against')).interpret(intentSchema.parse)
       const sources = await scenarioSources(env, args)
       const reference = tested(unwrap(evaluateIntent(intent, sources)))
       const expected = compileScenario(intent.source, sources)

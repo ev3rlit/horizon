@@ -156,8 +156,9 @@ async function auxiliaryContent(env: Environment, file: string, key: string) {
 export async function auxiliarySource(env: Environment, file: string, key: string) {
   return documentSource(await auxiliaryContent(env, file, key), file, undefined, key)
 }
-export async function auxiliaryText(env: Environment, file: string, key: string) {
-  return declarationText(await auxiliaryContent(env, file, key), file, undefined, key, true)
+export async function readOperandText(env: Environment, file: string, key: string) {
+  const content = file === '-' ? await readText(env, file) : await auxiliaryContent(env, file, key)
+  return declarationText(content, file, undefined, key, true)
 }
 export async function readOperand(env: Environment, file: string, key: string) {
   return file === '-'

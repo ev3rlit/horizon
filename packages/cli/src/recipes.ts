@@ -22,7 +22,7 @@ import {
   type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { located, readAuxiliary, readDocument, readSource, readOperand, source } from './input.js'
+import { located, readDocument, readSource, readOperand, source } from './input.js'
 import { remapSource } from './locations.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { author, scenarioSources } from './program.js'
@@ -55,7 +55,7 @@ export type Project = z.output<typeof projectSchema>
 type Part = Project['parts'][number]
 export const additions = {
   with: inputFile('Entity, system, game, binding, scenario, domain, or - for stdin').optional(),
-  replay: text.describe('Ordered replay file to append').optional(),
+  replay: inputFile('Ordered replay file to append (- for stdin)').optional(),
   data: author.data,
   plugins: pluginFile,
 }
@@ -99,7 +99,8 @@ export async function parts(env: Environment, args: Additions, required = true):
     reject('input.required', ['arguments', 'with'], '선택한 기능이나 번들을 사용할 조각을 지정하세요.')
   const result: Part[] = []
   if (args.with) result.push(await fragment(env, args.with, args))
-  if (args.replay) result.push(replaySchema.parse(await readAuxiliary(env, args.replay, 'replay')))
+  if (args.replay)
+    result.push((await readOperand(env, args.replay, 'replay')).interpret(replaySchema.parse))
   if (required && !result.length)
     reject('input.required', ['arguments', 'with'], '합성할 조각이나 재생 입력을 지정하세요.')
   return result

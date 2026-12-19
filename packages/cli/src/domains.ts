@@ -12,7 +12,7 @@ import {
 } from './core.js'
 import { readSession } from './checkpoints.js'
 import { graph, passThrough, readFile, runFile, state } from './contracts.js'
-import { auxiliarySource, located, readSource, source } from './input.js'
+import { readOperand, located, readSource, source } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import {
   elapsed,
@@ -24,7 +24,14 @@ import {
   program,
   type Playback,
 } from './program.js'
-import { checkCancelled, ObservedFailure, reject, text, type Environment } from './protocol.js'
+import {
+  checkCancelled,
+  inputFile,
+  ObservedFailure,
+  reject,
+  text,
+  type Environment,
+} from './protocol.js'
 import { operation, type Resource, type IdentifierQuery } from './registry.js'
 
 const point = z.tuple([z.number(), z.number(), z.number()])
@@ -62,7 +69,9 @@ const execution = z.strictObject({
   presentation: receipt.shape.presentation,
   ...eventFields,
 })
-const schedule = text.describe('Ordered JSON or YAML records with at, command and an optional value')
+const schedule = inputFile(
+  'Ordered JSON or YAML records with at, command and an optional value (- for stdin)',
+)
 const options = z.strictObject(play).omit({ data: true, plugins: true })
 
 function scheduleSteps(
@@ -100,15 +109,20 @@ export const validateActions = operation({
   ...readFile,
   verb: 'validate',
   summary: 'Check a domain schedule, including every argument, without dispatching',
-  args: z.strictObject({ ...source, domain: text, clock: play.clock, passThrough }),
+  args: z.strictObject({
+    ...source,
+    domain: inputFile('Domain declaration (- for stdin)'),
+    clock: play.clock,
+    passThrough,
+  }),
   result: z.union([
     actions,
     z.strictObject({ valid: z.literal(true), actions: z.int(), until: z.number() }),
   ]),
   async run({ env }, args) {
-    const target = (await auxiliarySource(env, args.domain, 'domain')).interpret(compileDomain)
+    const target = (await readOperand(env, args.domain, 'domain')).interpret(compileDomain)
     const clock = args.clock
-      ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+      ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
       : undefined
     const { steps, sequence } = scheduleSteps(await readSource(env, args), target, clock, true)
     return args.passThrough ? sequence : { valid: true, actions: steps.length, until: steps.at(-1)!.at }
@@ -125,7 +139,7 @@ async function runDomain(
   const data = await program(env, args, 'domain')
   if (data.kind !== 'domain') return reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
   const { domain, seed, clock } = data
-  const input = args.actions ? await auxiliarySource(env, args.actions, 'actions') : undefined
+  const input = args.actions ? await readOperand(env, args.actions, 'actions') : undefined
   // Replay delegates values to act at their actual dispatch time so a rejected
   // action keeps the previously observed state and does not run future steps.
   const steps = input ? scheduleSteps(input, domain, clock).steps : []

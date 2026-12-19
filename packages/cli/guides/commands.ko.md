@@ -72,7 +72,7 @@ printf 'version: 1\ncompose:\n  - use: ha' |
   node -e "require('node:assert/strict').equal(JSON.parse(require('node:fs').readFileSync(0, 'utf8')).value[0].label, 'harvest')"
 ```
 
-3초에 성목 6그루, 묘목 4그루가 있다. 숲의 열매는 8개다. 과수원은 1.5초와 2.5초에 하나씩 따서 6개가 남는다. `--plugins`는 현재 요청의 `compose`에 사용할 기능 목록을 선택한다. 다른 명령이나 세션에 선택 설정이 남지 않는다. 파일 경로를 명시하고, 선택 파일 자체를 표준 입력으로 검증할 때는 `validate plugins --stdin`을 사용한다.
+3초에 성목 6그루, 묘목 4그루가 있다. 숲의 열매는 8개다. 과수원은 1.5초와 2.5초에 하나씩 따서 6개가 남는다. `--plugins`는 현재 요청의 `compose`에 사용할 기능 목록을 선택한다. 다른 명령이나 세션에 선택 설정이 남지 않는다. 파일 경로를 주거나 `--plugins -`로 검증한 선택을 전달한다. 선택 자체를 표준 입력으로 검증할 때는 `validate plugins --stdin`을 사용한다.
 
 시나리오 편집과 의도 검사에 같은 파일을 지정할 수 있다. 별도의 합성 선언과 재생을 대조할 때는 `verify replay`에 비교 대상의 `--against-plugins`를 추가한다. 컴파일된 시나리오와 저장한 세션은 원본 선택 파일 없이 재생할 수 있다.
 
@@ -142,6 +142,21 @@ everlight simulate game -f "$game" --replay "$inputs" --at 5s --json
 everlight query catalog --data works/data/catalog.json -f works/data/romsdalen.query.yaml
 everlight replay scenario -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
 ```
+
+### 보조 입력으로 연결하기
+
+```sh
+everlight validate replay -f "$inputs" --pass-through |
+  everlight verify replay -f "$game" --against works/expedition.yaml --replay - --at 5.5s --json
+everlight validate plugins -f "$orchard" --pass-through |
+  everlight inspect entity Pear -f "$story" --plugins - --at 3s --json |
+  node -e "const r=JSON.parse(require('node:fs').readFileSync(0,'utf8'))
+    require('node:assert/strict').equal(r.value.status.values.fruit,6)"
+everlight validate actions --domain examples/beacon.domain.yaml -f examples/beacon.actions.yaml --pass-through |
+  everlight replay domain -f examples/beacon.domain.yaml --actions - --json
+```
+
+`--replay`, `--clock`, `--data`, `--plugins`, `--actions`, `--predicate`와 `--query` 등 문서 입력은 명령 스키마에서 `x-everlight-stdin`이 참일 때 `-`를 받을 수 있다. `--stdin`과 합해 한 곳만 지정한다. 확인할 두 게임에서 재생 입력이나 시계를 공유하면 `verify replay`가 요청당 한 번 읽은 같은 원문으로 두 실행을 준비한다. 다음 요청은 원문을 다시 읽는다.
 
 ## 엔티티 질의와 관찰식
 

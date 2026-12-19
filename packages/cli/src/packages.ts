@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { gameFeatures, gamePlugins, needs, pluginLockSchema, pluginSchema, plugins } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { auxiliarySource, located, readOperand, readSource, source, type Source } from './input.js'
+import { located, readOperand, readSource, source, type Source } from './input.js'
 import { remapSource } from './locations.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -18,9 +18,11 @@ export function installed(env: Environment) {
 function resolve(env: Environment, value: unknown) {
   return unwrap(installed(env).resolve(value))
 }
-export const pluginFile = text.describe('Selection of trusted packages for this composition').optional()
+export const pluginFile = inputFile(
+  'Selection of trusted packages for this composition (- for stdin)',
+).optional()
 export async function linkedPlugins(env: Environment, file: string) {
-  return (await auxiliarySource(env, file, 'plugins')).interpret((raw) => resolve(env, raw))
+  return (await readOperand(env, file, 'plugins')).interpret((raw) => resolve(env, raw))
 }
 
 export async function selectedFeatures(env: Environment, file?: string) {

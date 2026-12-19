@@ -13,7 +13,7 @@ import {
   snapshotPacket,
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { auxiliarySource, located, readOperand, readSource, source } from './input.js'
+import { located, readOperand, readSource, source } from './input.js'
 import { localReplica, lostReplies, signal } from './local-replica.js'
 import { overlaidSource } from './locations.js'
 import { composeNetwork, readNetwork, replicationResources } from './replication.js'
@@ -72,7 +72,7 @@ const options = z.strictObject({
   serverId: entityId.describe('New server session ID, required when resuming a save').optional(),
 })
 const replayOptions = options.extend({
-  actions: text.describe('Ordered steps for this replica').optional(),
+  actions: inputFile('Ordered steps for this replica (- for stdin)').optional(),
 })
 const corrections = z.array(z.strictObject({ field, predicted: z.number(), actual: z.number() }))
 const confirmation = z.strictObject({
@@ -121,12 +121,12 @@ async function playback(env: Environment, args: Omit<z.output<typeof replayOptio
   const snapshot = saved?.interpret(readSave).snapshot
   const start = snapshot ? microseconds(snapshot.tick) : seconds(0)
   const clock = args.clock
-    ? (await auxiliarySource(env, args.clock, 'clock')).interpret(compileClock)
+    ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
     : undefined
   const inputs = args.replay
-    ? (await auxiliarySource(env, args.replay, 'replay')).interpret(replaySchema.parse)
+    ? (await readOperand(env, args.replay, 'replay')).interpret(replaySchema.parse)
     : []
-  const list = args.actions ? await auxiliarySource(env, args.actions, 'actions') : undefined
+  const list = args.actions ? await readOperand(env, args.actions, 'actions') : undefined
   const diagnose = list && overlaidSource(list.diagnose, ['actions'], list.diagnose)
   const sequence =
     list && diagnose

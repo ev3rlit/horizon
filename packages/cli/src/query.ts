@@ -21,10 +21,10 @@ import {
   type Simulation,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { auxiliarySource, located, readSource, source, type Diagnose } from './input.js'
+import { readOperand, located, readSource, source, type Diagnose } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { entityId } from './program.js'
-import { parse, reject, text, unwrap, type Environment } from './protocol.js'
+import { parse, reject, inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const comparisons = {
@@ -61,10 +61,10 @@ export const entityQuerySchema = z.strictObject({
 })
 type Query = z.output<typeof entityQuerySchema>
 export const queryOptions = {
-  query: text.describe('Entity query in a JSON or YAML file').optional(),
-  predicate: text
-    .describe('Engine condition file evaluated relative to each matching entity')
-    .optional(),
+  query: inputFile('Entity query in a JSON or YAML file (- for stdin)').optional(),
+  predicate: inputFile(
+    'Engine condition file evaluated relative to each matching entity (- for stdin)',
+  ).optional(),
   with: text.describe('Required components, comma separated').optional(),
   where: text.describe('One numeric comparison, e.g. speed < 4').optional(),
   within: text
@@ -163,7 +163,7 @@ export async function entityQuery(env: Environment, args: Options) {
         ['arguments', 'query'],
         '질의 파일과 개별 조건을 함께 지정할 수 없습니다.',
       )
-    const input = await auxiliarySource(env, args.query, 'query')
+    const input = await readOperand(env, args.query, 'query')
     const prefix = ['arguments', 'query']
     const query = located(overlaidSource(input.diagnose, prefix, input.diagnose), () =>
       parse(entityQuerySchema, input.value, prefix),
@@ -175,7 +175,7 @@ export async function entityQuery(env: Environment, args: Options) {
   if (!!args.relatedTo !== !!args.relation)
     reject('query.relation', ['arguments', 'relation'], '관계와 출발 엔티티를 모두 지정하세요.')
   const [component, ...order] = args.sort?.split(':') ?? []
-  const input = args.predicate ? await auxiliarySource(env, args.predicate, 'predicate') : undefined
+  const input = args.predicate ? await readOperand(env, args.predicate, 'predicate') : undefined
   const prefix = ['arguments', 'predicate']
   const condition =
     input &&
@@ -316,7 +316,7 @@ export const catalog: Resource = {
       ...readFile,
       verb: 'query',
       summary: 'Run a typed select and follow declaration against a catalog',
-      args: z.strictObject({ ...source, data: text.describe('Catalog bundle file') }),
+      args: z.strictObject({ ...source, data: inputFile('Catalog bundle file (- for stdin)') }),
       result: z.strictObject({
         schemaVersion: z.int(),
         query: querySchema,
@@ -325,7 +325,7 @@ export const catalog: Resource = {
       async run({ env }, args) {
         const input = await readSource(env, args)
         const query = input.interpret(querySchema.parse)
-        const store = (await auxiliarySource(env, args.data, 'data')).interpret(openCatalogs)
+        const store = (await readOperand(env, args.data, 'data')).interpret(openCatalogs)
         return input.interpret(() => {
           try {
             return { schemaVersion: store.schemaVersion, query, items: store.query(query) }

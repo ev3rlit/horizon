@@ -107,8 +107,12 @@ test('a selected library belongs to one request and fails closed for unrelated d
     'input.conflict',
   )
   assert.equal(
-    cli(['validate', 'scenario', '-f', scenario, '--plugins', '-'], 1).error.code,
+    cli(['validate', 'scenario', '--stdin', '--plugins', '-'], 1).error.code,
     'input.conflict',
+  )
+  assert.deepEqual(
+    cli(['validate', 'scenario', '-f', scenario, '--plugins', '-'], 0, await read(orchard)).value,
+    cli(['validate', 'scenario', '-f', scenario, '--plugins', orchard]).value,
   )
   assert.equal(
     cli(['inspect', 'entity', 'Pear', '--session', 'summit', '--plugins', forest], 1).error.code,
