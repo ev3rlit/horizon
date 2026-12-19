@@ -22,7 +22,8 @@ import {
   type GamePart,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { located, readDocument, readSource, readOperand, source } from './input.js'
+import { located, readDocument, readSource, readOperand, source, type SourceDocument } from './input.js'
+import { recipeLocations, within, type RecipeFiles } from './recipe-locations.js'
 import { remapSource } from './locations.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { author, scenarioSources } from './program.js'
@@ -61,14 +62,14 @@ export const additions = {
 }
 type Additions = z.output<z.ZodObject<typeof additions>>
 export async function template(env: Environment, file?: string) {
-  return defineWorld(file ? await readDocument(env, { file }) : starter)
+  const input = file ? await readOperand(env, file, 'world') : undefined
+  return { input, world: input ? input.interpret(defineWorld) : defineWorld(starter) }
 }
 function composed(value: unknown) {
   return !!value && typeof value === 'object' && 'compose' in value
 }
 
-async function fragment(env: Environment, path: string, args: Additions) {
-  const input = await readOperand(env, path, 'with')
+async function fragment(env: Environment, input: SourceDocument, args: Additions) {
   const value = input.value
   if (args.plugins && !composed(value))
     reject(
@@ -94,16 +95,24 @@ async function fragment(env: Environment, path: string, args: Additions) {
   }
   return input.interpret(part.parse)
 }
-export async function parts(env: Environment, args: Additions, required = true): Promise<Part[]> {
+export async function parts(env: Environment, args: Additions, required = true) {
   if (!args.with && (args.data || args.plugins))
     reject('input.required', ['arguments', 'with'], '선택한 기능이나 번들을 사용할 조각을 지정하세요.')
   const result: Part[] = []
-  if (args.with) result.push(await fragment(env, args.with, args))
-  if (args.replay)
-    result.push((await readOperand(env, args.replay, 'replay')).interpret(replaySchema.parse))
+  const added: SourceDocument[] = []
+  if (args.with) {
+    const input = await readOperand(env, args.with, 'with')
+    result.push(await fragment(env, input, args))
+    added.push(input)
+  }
+  if (args.replay) {
+    const input = await readOperand(env, args.replay, 'replay')
+    result.push(input.interpret(replaySchema.parse))
+    added.push(input)
+  }
   if (required && !result.length)
     reject('input.required', ['arguments', 'with'], '합성할 조각이나 재생 입력을 지정하세요.')
-  return result
+  return { list: result, added }
 }
 function gamePart(
   item: Part,
@@ -122,35 +131,55 @@ function gamePart(
 
 /** Preserve authored fragments until lowering. A resolved scenario carries its own
  * seeded recording. Mixing two independent seeds would not preserve its meaning. */
-export function assemble(base: World, parts: Part[], title = base.name): World {
+export function assemble(base: World, parts: Part[], title = base.name, files: RecipeFiles = {}) {
+  const sources = recipeLocations(parts.length, files)
+  sources.template(base.simulation)
   const nodes: WorldPart[] = []
   let seed = base.seed,
     fixed = !!base.simulation
   for (const [index, item] of parts.entries()) {
-    if (Array.isArray(item)) nodes.push(...item)
-    else if ('kind' in item && item.kind === 'scenario') {
+    const site = sources.part(index)
+    if (Array.isArray(item)) {
+      sources.replay(site, item)
+      nodes.push(...item)
+    } else if ('kind' in item && item.kind === 'scenario') {
       if (fixed && seed !== item.seed)
-        reject(
-          'project.seed',
-          ['parts', index, 'seed'],
-          '이미 연결한 게임과 시나리오의 시드가 다릅니다.',
-          { seed, scenario: item.seed },
+        located(sources.diagnose, () =>
+          reject(
+            'project.seed',
+            ['parts', index, 'seed'],
+            '이미 연결한 게임과 시나리오의 시드가 다릅니다.',
+            { seed, scenario: item.seed },
+          ),
         )
       fixed = true
       seed = item.seed
-      const { ir } = compileScenario(item)
+      const { ir } = within(site, () => compileScenario(item))
+      sources.scenario(site, ir)
       nodes.push(ir.game, ...ir.inputs)
     } else if ('kind' in item && item.kind === 'domain') {
-      const plan = compileDomain(item)
+      const plan = within(site, () => compileDomain(item))
       fixed = true
+      sources.domain(site, plan.ir)
       nodes.push(plan.ir.game, ...plan.ir.bindings)
-    } else if ('kind' in item && item.kind === 'bind') nodes.push(item)
-    else {
-      nodes.push(game(gamePart(item)))
+    } else if ('kind' in item && item.kind === 'bind') {
+      sources.binding(site)
+      nodes.push(item)
+    } else {
+      if ('compose' in item) {
+        nodes.push(within(site, () => expandGame(gameFeatures, item, sources.trace(site))))
+      } else {
+        if ('entities' in item) sources.game(item, site)
+        else sources.single(site, item.kind === 'entity' ? 'entities' : 'systems')
+        nodes.push(within(site, () => game(item)))
+      }
       fixed = true
     }
   }
-  return composeWorld(title, { ...base, seed }, nodes)
+  return {
+    world: located(sources.diagnose, () => composeWorld(title, { ...base, seed }, nodes)),
+    diagnose: sources.diagnose,
+  }
 }
 
 const withPart = inputFile('Second declaration file, or - for stdin')
@@ -248,9 +277,9 @@ export const worldRecipes = [
     async run({ env, command }, args) {
       const base =
         args.file || args.stdin || args.inputFormat
-          ? defineWorld(await readDocument(env, args))
+          ? (await readSource(env, args)).interpret(defineWorld)
           : defineWorld(starter)
-      return assemble(base, [], command.resource.id!)
+      return assemble(base, [], command.resource.id!).world
     },
   }),
   operation({
@@ -260,8 +289,10 @@ export const worldRecipes = [
     args: z.strictObject({ ...source, ...additions, passThrough }),
     result: worldSchema,
     async run({ env }, args) {
-      const base = defineWorld(await readDocument(env, args))
-      return assemble(base, await parts(env, args))
+      const base = await readSource(env, args)
+      const world = base.interpret(defineWorld)
+      const { list, added } = await parts(env, args)
+      return assemble(world, list, world.name, { base, added }).world
     },
   }),
 ]

@@ -153,6 +153,8 @@ test('input conflicts, truncated changes and competing scenario seeds preserve t
   const mismatch = call(append, 1, JSON.stringify(story))
   assert.equal(mismatch.error.code, 'project.seed')
   assert.deepEqual(mismatch.error.path, ['parts', 1, 'seed'])
+  assert.deepEqual(mismatch.locations[0].source, ['seed'])
+  assert.equal(mismatch.locations[0].file, '-')
   assert.equal(call(append, 1, '{"kind":').error.code, 'input.syntax')
   assert.equal(await read(), original)
   assert.deepEqual(call(['compile', 'project', '-f', file]).value.simulation.game, game(guide))

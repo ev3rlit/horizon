@@ -59,16 +59,31 @@ export function remapSource(
   supplied: Diagnose,
   project: (path: SourcePath) => SourcePath | undefined,
 ): Diagnose {
+  return mapSources(main, (path) => {
+    const target = project(path)
+    return target && { diagnose: supplied, path: target }
+  })
+}
+
+/** The rows of a single engine issue can belong to different input files.
+ * Preserve issue paths, validators and cause/branch ordering. */
+export function mapSources(
+  main: Diagnose,
+  locate: (path: SourcePath) => { diagnose: Diagnose; path: SourcePath; ancestor?: boolean } | undefined,
+): Diagnose {
   return (error) =>
     main(error).map((item) => {
-      const path = project(item.path)
-      if (!path) return item
+      const target = locate(item.path)
+      if (!target) return item
+      const { path, diagnose } = target
       const relative = issue(item.code, {
         kind: item.kind,
         phase: item.phase,
         path,
       })
-      const { file, source, match, start, end, origin } = supplied(relative)[0]
-      return { ...item, file, source, match, start, end, ...(origin && { origin }) }
+      const { file, source, match: found, start, end, origin } = diagnose(relative)[0]
+      const match = target.ancestor && found === 'exact' ? ('ancestor' as const) : found
+      const { origin: _, ...original } = item
+      return { ...original, file, source, match, start, end, ...(origin && { origin }) }
     })
 }

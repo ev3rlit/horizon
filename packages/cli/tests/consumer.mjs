@@ -79,13 +79,24 @@ try {
   }
   const commands = await snippets('commands.ko.md', 'sh')
   assert.ok(commands.length > 0)
-  await writeFile(join(dir, 'guide.sh'), commands.join('\n'))
-  execFileSync('bash', ['-euo', 'pipefail', 'guide.sh'], {
-    cwd: dir,
-    env: { ...process.env, TMPDIR: dir },
-    timeout: 90000,
-    stdio: ['ignore', 'ignore', 'inherit'],
-  })
+  // One shell preserves exported variables and the working directory.
+  // Mark each block so a slow or broken command reports its source.
+  const steps = commands.map((code, i) => 'echo ' + (i + 1) + ' > "$TMPDIR/guide-block"\n' + code)
+  await writeFile(join(dir, 'guide.sh'), steps.join('\n'))
+  const started = performance.now()
+  try {
+    execFileSync('bash', ['-euo', 'pipefail', 'guide.sh'], {
+      cwd: dir,
+      env: { ...process.env, TMPDIR: dir },
+      timeout: Math.max(90000, commands.length * 5000),
+      stdio: ['ignore', 'ignore', 'inherit'],
+    })
+  } catch (cause) {
+    const block = await readFile(join(dir, 'guide-block'), 'utf8').catch(() => '0')
+    const first = commands[Number(block) - 1]?.split('\n')[0] ?? 'start'
+    throw new Error('commands.ko.md shell block ' + block.trim() + ' (' + first + ')', { cause })
+  }
+  const guideMs = Math.round(performance.now() - started)
   const extensions = (await snippets('sdk.ko.md', 'sh')).filter((code) =>
     code.includes('examples/market.mjs'),
   )
@@ -737,6 +748,7 @@ try {
     behavior: [one.decision.receipt.command, two.decision.receipt.command],
     route: route.waypoints,
     guide: guide.event,
+    guideMs,
     guideSnippets: commands.length + sessionCode.length + extensions.length,
     guideBlocks: { commands: commands.length, sdk: sessionCode.length + extensions.length },
     sessionGeneration: preview.generation,

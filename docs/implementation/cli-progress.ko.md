@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H49 · 월드로 합친 뒤에도 오류마다 원래 프로젝트와 입력 파일 찾기
+
+- `packages/cli/src/{recipe-locations,recipes,locations,input,project,headless,world,world-test}.ts`, `tests/{project-locations.test.ts,project.test.ts,consumer.mjs}`, 명령 가이드. 공개 `expandGame`의 호출 추적과 각 조각의 구간을 읽기 동안만 보관한다. 검사·빌드·실행·테스트에 같은 원본을 쓰며 저장한 프로젝트, 월드, 오류 객체에는 위치 정보를 넣지 않는다. 한 오류의 상세 항목이 새 재생 배열과 바인딩을 각각 가리킨다.
+- 최초 4건과 정렬된 일정의 추가 사례가 실패했다. `node --import tsx --test packages/cli/tests/project-locations.test.ts` 5건, A 타입 검사와 전체 271건 통과. CRLF·생성된 항목·템플릿 오프셋·시드 거부, 입력 및 바인딩 오류 후 원본 보존, 실행 중 `route.none`과 `dock.closed` 위치를 확인했다. 설치본 병렬 검증 중 가이드 90초 상한에 걸려 블록별 진행 위치, 블록 수에 따른 제한과 실측을 추가했다. `npm --prefix packages/cli run build` 후 `node packages/cli/tests/consumer.mjs` 재실행에서 명령 47블록 43,665ms와 SDK 2블록 통과. `artifacts/cli/phase-h49{,-before,-focus,-schedule-before}.log`, `phase-h49-consumer.json`.
+- 코어 연동 요청. `node --import tsx --test --test-name-pattern='reordered scenario' packages/cli/tests/project-locations.test.ts`에서 새 시나리오의 44초, 3초 순서 입력을 30초짜리 월드에 넣는다. 실제 `error.path`는 `simulation.inputs[1].at`이며 원문은 `inputs[0].at`다. 현재 `compileScenario`의 `traceSource`는 엔티티와 시스템만 대응시킨다. 정렬·카탈로그 확장 후 각 입력의 원래 경로와 행 번호도 추적할 수 있기를 요청한다. 그전에는 이 경우 원본 `inputs` 전체와 `ancestor`를 반환한다.
+- 다음은 `get events`와 `describe event`에서 공개 계획의 입력 필드를 읽는 작업이다. 객체 입력의 필수 키와 범위가 엔진의 수락 여부와 일치하고, 일시 중단된 이벤트를 다른 프로세스에서 복원해 한 번만 끝내야 한다.
+
 ## 2026-12-20 KST · H48 · 실험 묶음과 구역을 Studio와 같은 시점에서 검사하기
 
 - `packages/cli/src/{core,review,trials}.ts`, `tests/{batch-review.test.ts,browser-sdk.mjs,studio-locations.mjs}`, `examples/worker.mjs`와 두 가이드·README. 코어 `06d228a`의 `reviewer`와 `until`을 연결했다. `validate/preview source`가 실험 수·관측값 수와 내장·외부 구역 목록을 표시한다. `compile/run trials --at`은 각 기록을 원래 끝 시각 안에서 제한한다. 향후 입력이 남고 원본 선언은 바뀌지 않는다.

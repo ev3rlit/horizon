@@ -338,8 +338,8 @@ const world: Resource = {
   summary: 'A headless Everlight world',
   operations: [
     ...worldRecipes,
-    runWorld(defineWorld),
-    testWorld(defineWorld),
+    runWorld(),
+    testWorld(),
     operation({
       ...readFile,
       verb: 'validate',

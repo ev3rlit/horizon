@@ -522,6 +522,26 @@ everlight solve intent -f works/scout.intent.yaml --pass-through |
 
 `create project`는 월드 기초 선언과 순서가 있는 조각을 CLI 전용 파일에 넣는다. 기본 월드는 [starter.world.json](../examples/starter.world.json)이다. `compose project --with`로 추가할 때는 프로젝트의 현재 버전이 필요하다. `build`로 만든 파일은 엔진 월드다. 기존 출력 파일을 갱신할 때는 **출력 월드**의 버전을 지정한다. 외부 표고 데이터는 `--relief`로 디렉터리를 지정하고 배포 시 별도로 제공한다. `run`은 렌더링 장치 없이 프레임과 지형 통계를 계산한다.
 
+조각을 추가할 때 합성한 월드의 `error.path`와 원문의 `locations[].source`는 다를 수 있다. 다음 예제에서 두 번째 Scout를 만든 기능은 추가 파일의 첫 호출이다. 변경은 거부되고 기존 프로젝트의 바이트는 그대로 유지된다.
+
+```sh
+cp trip.project.json original.project.json
+rev=$(everlight inspect project -f trip.project.json --json | node -p "JSON.parse(require('node:fs').readFileSync(0,'utf8')).value.revision")
+if everlight compose project -f trip.project.json --with "$game" --expected-revision "$rev" \
+  --json > duplicate-traveller.json
+then
+  exit 1
+fi
+cmp original.project.json trip.project.json
+node -e "const a=require('node:assert/strict'), d=require('./duplicate-traveller.json').locations[0]
+  a.deepEqual(d.path,['simulation','game','entities',1,'id'])
+  a.deepEqual(d.source,['compose',0,'options'])
+  a.equal(d.file,process.argv[1])
+  a.equal(d.match,'generated')" "$game"
+```
+
+조각을 저장한 뒤 프로젝트만 검사하면 위치는 `parts` 안을 가리킨다. 새 시나리오를 붙일 때는 예약된 입력이 시간순으로 정렬되거나 카탈로그 한 행에서 여러 입력이 생길 수 있다. 코어에서 원래 입력의 행 번호를 받지 못할 때는 `match: "ancestor"`와 함께 원본 `inputs` 목록을 표시한다.
+
 `test world`는 독립 재생의 일치 여부와 오류를 검사한다. `--against`를 지정하면 목표를 통과한 intent의 재생과 비교한다. `test intent -f works/scout.intent.yaml`은 원본의 3초 열 71이 목표 65와 달라 실패한다. `solve intent`는 선언된 후보에서 해를 찾아 검증한다. `--emit change --pass-through`로 받은 변경을 `plan scenario -f <시나리오> --change <변경>`으로 확인한다. `apply scenario`도 기존 시나리오의 기준 버전이 필요하다.
 
 목표가 빗나간 지점은 원문과 관찰 결과를 함께 본다. 아래 예제는 `goals[0]`의 실제 텍스트와 3초에 기록된 열을 출력한다.

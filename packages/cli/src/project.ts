@@ -1,8 +1,16 @@
 import { z } from 'zod'
 import { serializeWorld, worldSchema, type World } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
-import { decode, readDocument, source } from './input.js'
+import {
+  revisionedSource,
+  documents,
+  publishDocument,
+  edit,
+  encode,
+  expectRevision,
+} from './documents.js'
+import { decode, readSource, source, type SourceDocument } from './input.js'
+import type { RecipeFiles } from './recipe-locations.js'
 import { runWorld, buildProject } from './headless.js'
 import { testWorld } from './world-test.js'
 import { entityId } from './program.js'
@@ -29,12 +37,13 @@ function describe(project: Project, world: World) {
     parts: project.parts.length,
   }
 }
-export function compileProject(input: unknown) {
+export function compileProject(input: unknown, files: RecipeFiles = {}) {
   const project = projectSchema.parse(input)
-  const world = assemble(project.base, project.parts, project.id)
-  return { project, world, summary: describe(project, world) }
+  const { world, diagnose } = assemble(project.base, project.parts, project.id, files)
+  return { project, world, diagnose, summary: describe(project, world) }
 }
-const projectWorld = (input: unknown) => compileProject(input).world
+const projectWorld = (input: SourceDocument) =>
+  input.interpret((value) => compileProject(value, { project: input }))
 const report = summary.extend({
   file: text,
   baseRevision: identifier.nullable(),
@@ -46,9 +55,10 @@ async function save(
   file: string,
   input: unknown,
   baseRevision: string | null,
+  files: RecipeFiles,
   dryRun?: boolean,
 ) {
-  const { project, summary, world } = compileProject(input)
+  const { project, summary, world } = compileProject(input, files)
   const output = encode(file, project)
   const opened = compileProject(decode(output, file))
   if (serializeWorld(opened.world) !== serializeWorld(world))
@@ -89,13 +99,14 @@ export const project: Resource = {
       result: report,
       async run({ env, command }, args) {
         const id = command.resource.id!
-        const base = await template(env, args.world)
-        const list = await parts(env, args, false)
+        const { world: base, input } = await template(env, args.world)
+        const { list, added } = await parts(env, args, false)
         return save(
           env,
           args.output ?? id + '.project.json',
           { version: 1, kind: 'everlight.cli-project', id, base, parts: list },
           null,
+          { base: input, added },
           args.dryRun,
         )
       },
@@ -107,8 +118,9 @@ export const project: Resource = {
       args: z.strictObject({ file }),
       result: summary.extend({ revision: identifier, project: projectSchema }),
       async run({ env }, args) {
-        const { value, revision } = await document(env, args.file, compileProject)
-        return { ...value.summary, revision, project: value.project }
+        const input = await revisionedSource(env, args.file)
+        const value = projectWorld(input)
+        return { ...value.summary, revision: input.revision, project: value.project }
       },
     }),
     operation({
@@ -118,10 +130,12 @@ export const project: Resource = {
       args: z.strictObject({ file, ...additions, dryRun }),
       result: report,
       async run({ env, command }, args) {
-        const { value, revision } = await document(env, args.file, projectSchema.parse)
-        expectRevision(command.context.expectedRevision, revision, !args.dryRun)
-        value.parts.push(...(await parts(env, args)))
-        return save(env, args.file, value, revision, args.dryRun)
+        const input = await revisionedSource(env, args.file)
+        const value = input.interpret(projectSchema.parse)
+        expectRevision(command.context.expectedRevision, input.revision, !args.dryRun)
+        const { list, added } = await parts(env, args)
+        value.parts.push(...list)
+        return save(env, args.file, value, input.revision, { project: input, added }, args.dryRun)
       },
     }),
     operation({
@@ -131,7 +145,7 @@ export const project: Resource = {
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([summary.extend({ valid: z.literal(true) }), projectSchema]),
       async run({ env }, args) {
-        const data = compileProject(await readDocument(env, args))
+        const data = projectWorld(await readSource(env, args))
         return args.passThrough ? data.project : { ...data.summary, valid: true }
       },
     }),
@@ -141,7 +155,7 @@ export const project: Resource = {
       summary: 'Lower project fragments into a standalone engine world',
       args: z.strictObject({ ...source, passThrough }),
       result: worldSchema,
-      run: async ({ env }, args) => compileProject(await readDocument(env, args)).world,
+      run: async ({ env }, args) => projectWorld(await readSource(env, args)).world,
     }),
   ],
 }

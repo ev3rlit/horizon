@@ -126,6 +126,8 @@ export function documentSource(
   }
 }
 
+export type SourceDocument = ReturnType<typeof documentSource>
+
 export function decode(content: string, file: string, format?: Source['inputFormat']) {
   return documentSource(content, file, format).value
 }

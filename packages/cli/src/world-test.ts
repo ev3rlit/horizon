@@ -8,7 +8,7 @@ import {
   verifyReplay,
 } from './core.js'
 import { runFile, verification } from './contracts.js'
-import { worldTime, type WorldSource } from './headless.js'
+import { worldDocument, worldTime, type WorldSource } from './headless.js'
 import { readOperand, readSource, source, located } from './input.js'
 import { intentInput, intentReport, tested } from './intents.js'
 import { author, play, scenarioSources } from './program.js'
@@ -16,7 +16,7 @@ import { ObservedFailure, reject, inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
 const report = z.strictObject({ through: z.number(), verification, intent: intentReport.optional() })
-export function testWorld(resolve: WorldSource) {
+export function testWorld(resolve: WorldSource = worldDocument) {
   return operation({
     ...runFile,
     verb: 'test',
@@ -31,7 +31,7 @@ export function testWorld(resolve: WorldSource) {
     result: report,
     async run({ env }, args) {
       const input = await readSource(env, args)
-      const world = input.interpret(resolve)
+      const { world, diagnose } = resolve(input)
       const score = world.simulation
       if (!score || score.enabled === false)
         reject('world.simulation', ['simulation'], '검사할 활성 게임이 없습니다.')
@@ -41,12 +41,12 @@ export function testWorld(resolve: WorldSource) {
         if (args.data) reject('input.conflict', ['arguments', 'data'], '비교할 의도를 지정하세요.')
         const through = worldTime(world, args.at)
         const recording = { ...actual, through }
-        const verification = located(input.diagnose, () => unwrap(verifyReplay(score.game, recording)))
+        const verification = located(diagnose, () => unwrap(verifyReplay(score.game, recording)))
         if (verification.interruptions || verification.errors) {
           for (const frame of replayFrames(score.game, recording)) {
             const issue = frame.error ?? frame.diagnostics[0]
             if (issue)
-              throw new ObservedFailure(issue, { through, verification, frame }, input.diagnose(issue))
+              throw new ObservedFailure(issue, { through, verification, frame }, diagnose(issue))
           }
         }
         return { through, verification }
