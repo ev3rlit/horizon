@@ -424,7 +424,23 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, pace), paceBody)
   files.push([pace, paceBody])
+  const cruiseFile = builtins + 'cruise.measure.yaml'
+  files.push([cruiseFile, await get(join(dir, cruiseFile))])
   const freight = [
+    {
+      ...request,
+      requestId: 'cruise-speed',
+      verb: 'query',
+      resource: { kind: 'measure' },
+      arguments: { file: cruiseFile },
+    },
+    {
+      ...request,
+      requestId: 'cruise-mismatch',
+      verb: 'compose',
+      resource: { kind: 'measure' },
+      arguments: { file: cruiseFile, op: 'convert', to: 'kg' },
+    },
     {
       ...request,
       requestId: 'pace-system',
@@ -596,7 +612,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     ...freight.map((cmd) =>
       cli(
         ['--request', '-', '--read-only'],
-        cmd.requestId === 'command-location' ? 1 : 0,
+        ['command-location', 'cruise-mismatch'].includes(cmd.requestId) ? 1 : 0,
         JSON.stringify(cmd),
       ),
     ),
@@ -743,6 +759,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.deepEqual(byId.get('cruise-speed').value, { kind: 'quantity', unit: 'm/s', value: 20 })
+    assert.equal(byId.get('cruise-mismatch').error.code, 'unit.conversion')
     assert.deepEqual(byId.get('pace-system').value, JSON.parse(paceBody))
     assert.deepEqual(
       byId.get('finish-system').value.rules.map((r) => r.id),

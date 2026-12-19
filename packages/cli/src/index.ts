@@ -6,6 +6,7 @@ import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
 import { observations } from './observations.js'
+import { measure } from './measures.js'
 import { commands } from './requests.js'
 import { pipelines } from './pipeline.js'
 import { errors } from './diagnostics.js'
@@ -44,6 +45,7 @@ export function createRegistry(...extensions: Resource[]) {
     entity,
     timers,
     ...observations,
+    measure,
     routes,
     project,
     catalog,

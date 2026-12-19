@@ -1,0 +1,2 @@
+from: { unit: normalized, min: 0, max: 1 }
+to: { unit: m/s2, min: 2, max: 20 }

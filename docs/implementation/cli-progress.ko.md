@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H64 · 단위 있는 계산식의 조립과 실제 결과 조회
+
+- `packages/cli/src/{core,index,measures}.ts`, `build.mjs`, `tests/{measures.test.ts,browser-sdk.mjs}`, `examples/{cruise.measure,gravity.ranges}.yaml`, README와 명령 가이드. 공개 `everlight-engine/units`의 `quantity`, `measureResult`와 스키마를 사용한다. `create measure`로 값을 만들고 `compose measure`로 더하기·빼기·곱하기·나누기·단위 변환·구간 변환 식을 보존한다. `validate measure --pass-through`는 식을, `query measure`는 값을 전달한다. 계산 오류의 경로는 합성된 식, 진단 위치는 피연산자 파일 기준이다.
+- `node --import tsx --test packages/cli/tests/measures.test.ts` 초기 실패 4건 후 4건 통과. 100m ÷ 5s = 20m/s = 72km/h, 정규화 0.5 → 11m/s², 부호 있는 0, 0 나눗셈·단위 오류·범위 초과와 양쪽 파일 원문을 검사했다. `scripts/inspect-game.ts`와 구조 스키마·IR·계산값 일치. 브라우저 비교에서 의도한 잘못된 변환의 종료 코드를 1로 지정한 뒤 `npm --prefix packages/cli run test:browser` 설치본 예제 66개, Chrome 응답 52개와 실제 워커 통과.
+- 첫 전체 검사 2건 실패는 H63a에서 수정했다. 다시 실행 중 `src/engine/language/index.ts`가 작업 중인 `reviewer`를 한 차례 불러오지 못했다. 원본에서 내보내기를 확인한 뒤 변경 없이 해당 테스트와 A의 타입 검사·전체 336건 통과. `artifacts/cli/phase-h64{-before,-focus,,-current,-request,-retry}.log`, `phase-h64-browser.json`. 다음은 `effb3a9`의 신호를 독립 게임으로 컴파일하고 `preview source`의 단위·연결 결과를 코어와 대조한다.
+
 ## 2026-12-20 KST · H63a · 진단 콜백의 위치 변환 인자 분리
 
 - `packages/cli/src/program.ts`와 `tests/error-handling.test.ts`. 병렬 작업 중 `declarationSource.diagnose`에 선택적 경로 변환 함수가 추가되자 `Array.map`의 두 번째 인자였던 배열 순번이 호출되어 스냅샷의 원래 오류가 가려졌다. CLI는 진단기마다 오류 한 건만 전달한다.

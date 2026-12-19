@@ -268,6 +268,32 @@ everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expressi
 
 `--where`는 컴포넌트와 숫자의 단일 비교다. 지원 기호는 `<`, `<=`, `==`, `!=`, `>=`, `>`다. 복합 조건은 `--predicate` 또는 질의 파일의 `predicate`에 엔진 조건식을 넣는다. `--query`와 개별 질의 옵션은 동시에 지정하지 않는다. `matched`는 개수 제한 전 결과다. 관계를 따라가려면 `--related-to entity/Scout --relation follows`처럼 출발점과 관계를 함께 지정한다. 수식과 조건식은 명시적인 참조와 등록 연산으로 작성한다. `query formula`의 예제 결과는 `warmth / speed`의 값 12.5다.
 
+## 단위가 있는 식 계산하기
+
+100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.
+
+```sh
+everlight create measure --unit s --value 5 --pass-through > travel-time.json
+everlight create measure --unit m --value 100 --pass-through |
+  everlight compose measure per --stdin --with travel-time.json --pass-through |
+  everlight compose measure convert --stdin --to km/h --pass-through |
+  everlight validate measure --stdin --pass-through > speed.measure.json
+everlight query measure -f speed.measure.json --pass-through > speed.quantity.json
+everlight query measure -f examples/cruise.measure.yaml --pass-through > cruise.quantity.json
+everlight create measure --unit normalized --value 0.5 --pass-through |
+  everlight compose measure remap --stdin --with examples/gravity.ranges.yaml --pass-through |
+  everlight query measure --stdin --pass-through > gravity.quantity.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./speed.measure.json').source.kind,'per')
+  a.deepEqual(require('./cruise.quantity.json'),{kind:'quantity',unit:'m/s',value:20})
+  a.deepEqual(require('./speed.quantity.json'),{kind:'quantity',unit:'km/h',value:72})
+  a.deepEqual(require('./gravity.quantity.json'),{kind:'quantity',unit:'m/s2',value:11})"
+```
+
+- `get schema unit`, `get schema quantity`, `get schema measure`, `get schema measure-ranges`에서 단위, 값, 식과 구간 쌍의 형식을 확인한다. 서로 다른 단위의 관계와 수치 범위는 엔진이 검사한다.
+- `sum`과 `difference`는 두 단위가 같아야 한다. `times`와 `per`는 엔진에 정의된 곱셈·나눗셈 관계를 사용한다. `--with`로 오른쪽 피연산자를 지정하고 같은 물리량의 단위는 `convert --to`로 명시적으로 변환한다.
+- `remap`의 `--with`에는 `from`과 `to` 두 구간을 지정한다. 위 예제는 0~1을 가속도 2~20m/s²로 선형 변환한다. `m/s2`가 가속도의 단위 이름이다. 구간을 벗어난 입력이나 분모가 0인 식은 실패한다. 오류 경로는 합친 식의 경로이고 `locations`는 해당 피연산자를 읽은 파일의 위치다.
+
 ## 명령 파일과 오류
 
 ```sh

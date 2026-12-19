@@ -24,6 +24,14 @@ export {
   behaviorSchema,
   type Decision as BehaviorDecision,
 } from '../../../src/engine/ai/index.js'
+export {
+  measureResult,
+  measureSchema,
+  quantity,
+  quantitySchema,
+  rangeSchema,
+  unitSchema,
+} from '../../../src/engine/units/index.js'
 export { Screen, readUI, uiSchema } from '../../../src/engine/ui/index.js'
 export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/tasks.js'
 export {
