@@ -12,6 +12,7 @@ import { asIssue, err, issue, ok, type Result } from '../result.js'
 import { reviewer, type DeclarationText } from '../review.js'
 import { worldSchema } from '../world.js'
 import { networkSchema } from '../network/schema.js'
+import { roomSchema } from '../network/room-state.js'
 import { domainSchema } from '../domains/schema.js'
 import { scenarioSchema } from '../scenario.js'
 import { saveSchema, persistenceSchema } from '../persistence/schema.js'
@@ -30,6 +31,7 @@ const linked = new Set<z.ZodType>([
   worldSchema,
   gameSchema,
   networkSchema,
+  roomSchema,
   domainSchema,
   scenarioSchema,
   saveSchema,
@@ -38,6 +40,7 @@ const linked = new Set<z.ZodType>([
 
 const tagged = new Map<string, z.ZodType>([
   ['network', networkSchema],
+  ['everlight.room', roomSchema],
   ['domain', domainSchema],
   ['scenario', scenarioSchema],
   ['everlight.save', saveSchema],

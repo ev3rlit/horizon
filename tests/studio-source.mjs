@@ -5,8 +5,12 @@ import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
 import { stringify } from 'yaml'
+import { memoryStore } from '../src/engine/persistence/index.ts'
+import { counter } from './network-counter.ts'
 import {
   network,
+  compileNetwork,
+  replica,
   replicate,
   serverOnly,
   visibleTo,
@@ -69,11 +73,26 @@ const camp = {
   snapshot,
 }
 const savedText = JSON.stringify(camp, null, 2)
+const orders = await compileNetwork(counter()).rooms(memoryStore()).create('market')
+assert.ok(orders.ok)
+const server = orders.value
+const ada = replica('Ada')
+assert.ok(ada.accept((await server.exchange('Ada', { kind: 'join', version: 1 })).value).ok)
+const bought = await server.exchange('Ada', ada.act('buy', 2).value)
+assert.ok(bought.value.result.ok)
+const room = server.archive()
+const roomFile = join(output, 'market.json')
+const roomText = JSON.stringify(room, null, 2)
+await writeFile(roomFile, roomText)
+await server.close()
+const invalid = structuredClone(room)
+invalid.history[0].deliveries[0].receipt.sequence = 259
 const samples = [
   ['gate.json', gameText],
   ['camp.json', savedText],
   ['damaged.yaml', stringify({ ...camp, snapshot: { ...snapshot, cursor: 77 } })],
   ['storage.yaml', stringify(shared), '--peer=Ada'],
+  ['broken-order.json', JSON.stringify(invalid, null, 2)],
   ['route.yaml', duplicate],
 ]
 const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
@@ -123,6 +142,11 @@ for (const [name, text, ...args] of samples) {
   if (name === 'damaged.yaml') {
     assert.deepEqual(result.locations[0].source, ['snapshot', 'cursor'])
     assert.equal(result.locations[0].code, 'snapshot.invalid')
+  }
+  if (name === 'broken-order.json') {
+    assert.deepEqual(result.error.path, ['history', 0, 'deliveries', 0, 'receipt', 'sequence'])
+    assert.equal(result.locations[0].code, 'network.invalidRoom')
+    assert.equal(text.slice(result.locations[0].start.offset, result.locations[0].end.offset), '259')
   }
   if (name === 'storage.yaml')
     assert.deepEqual(
@@ -205,6 +229,28 @@ async function check(page, app) {
     '0',
   ])
   await page.screenshot({ path: join(output, 'saved.png') })
+  await mainFile.setInputFiles(roomFile)
+  await page.waitForFunction(
+    (text) => document.querySelector('dialog textarea')?.value === text,
+    roomText,
+  )
+  await start.click()
+  await report.filter({ hasText: '검사 통과' }).waitFor()
+  const roomPreview = await panel.locator('.source-report dd').allTextContents()
+  assert.deepEqual(roomPreview, [
+    '서버 저장 파일',
+    'market',
+    '2',
+    '1',
+    '1',
+    '1',
+    '0초',
+    '1',
+    '2',
+    '0',
+    '0',
+  ])
+  await page.screenshot({ path: join(output, 'room.png') })
   await time.fill('1')
   const selected = []
   for (const [i, [name]] of samples.entries()) {
@@ -389,7 +435,7 @@ async function check(page, app) {
   await writeFile(
     join(output, 'result.json'),
     JSON.stringify(
-      { current, preview, selected, plugins, started, workers: workers.size, errors },
+      { current, preview, roomPreview, selected, plugins, started, workers: workers.size, errors },
       null,
       2,
     ),

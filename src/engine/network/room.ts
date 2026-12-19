@@ -38,6 +38,8 @@ export interface Room {
   exchange(peer: string, input: unknown): Promise<Result<Reply>>
   read(signal: Ref): number
   snapshot(): Snapshot
+  /** Host-only archive. Never send this data to a replica. */
+  archive(): RoomState
   outbox(): readonly QueuedOutput[]
   acknowledge(through: number): Promise<Result<number>>
   advanceTo(time: number): Promise<Result<number>>
@@ -222,6 +224,7 @@ export function rooms(plan: RoomPlan, store: SaveStore) {
       },
       read: (signal: Ref) => current.host.read(signal),
       snapshot: () => current.host.snapshot(),
+      archive: () => state,
       outbox: (): readonly QueuedOutput[] => state.outbox,
       acknowledge(through: number): Promise<Result<number>> {
         if (!Number.isSafeInteger(through) || through <= 0 || through > state.revision)

@@ -352,6 +352,18 @@ try {
   assert.equal(packet.value.tick,1000000)
   assert.deepEqual(packet.value.fields.map(f=>f.field),['Lift.x'])
   assert.doesNotMatch(JSON.stringify(packet),/privateValue/)
+  await writeFile(join(root,'lift-game.json'),JSON.stringify(wire.game))
+  const {game:baseGame,...policy}=wire
+  const lobby={kind:'everlight.room',version:1,slot:'relay',revision:1,policy,
+    snapshot:inspect('lift-game.json','--snapshot'),history:[],outbox:[]}
+  await writeFile(join(root,'lobby.json'),JSON.stringify(lobby))
+  const summary=inspect('lobby.json')
+  assert.deepEqual(summary.room,{slot:'relay',revision:1,peers:0,receipts:0,pending:0})
+  assert.equal(summary.entities,baseGame.entities.length)
+  assert.doesNotMatch(JSON.stringify(summary),/Lift|privateValue/)
+  const projection=inspect('lobby.json','--peer=Ada')
+  assert.deepEqual(projection.value.fields.map(f=>f.field),['Lift.x'])
+  assert.doesNotMatch(JSON.stringify(projection),/privateValue|outbox|history/)
   const platform={
     version:1,kind:'domain',bindings:[],bodies:[],routes:[],
     game:{version:1,entities:[{...wire.game.entities[0],rules:[

@@ -89,15 +89,12 @@ function checkHistory(plan: RoomPlan, state: RoomState) {
         invalid([...at, 'command', 'session'])
       if (generation === previous && command.epoch < epoch) invalid([...at, 'command', 'epoch'])
       if (command.sequence !== sequence) invalid([...at, 'command', 'sequence'])
-      if (
-        receipt.sequence !== sequence ||
-        receipt.peer !== peer ||
-        receipt.session !== command.session ||
-        receipt.epoch !== command.epoch ||
-        receipt.tick < lastTick ||
-        receipt.tick > state.snapshot.tick
-      )
-        invalid([...at, 'receipt'])
+      if (receipt.sequence !== sequence) invalid([...at, 'receipt', 'sequence'])
+      if (receipt.peer !== peer) invalid([...at, 'receipt', 'peer'])
+      if (receipt.session !== command.session) invalid([...at, 'receipt', 'session'])
+      if (receipt.epoch !== command.epoch) invalid([...at, 'receipt', 'epoch'])
+      if (receipt.tick < lastTick || receipt.tick > state.snapshot.tick)
+        invalid([...at, 'receipt', 'tick'])
       let codes: ReadonlySet<string> | undefined
       if (command.kind === 'act') {
         try {
@@ -141,8 +138,9 @@ function checkOutputs(plan: RoomPlan, state: RoomState) {
     if (previous !== revision) offset = 0
     if (index !== offset++) invalid([...path, 'index'])
     const rule = rules.get(output.rule)
-    if (!rule || rule.entity !== output.entity || !rule.emits.includes(output.name))
-      invalid([...path, 'output'])
+    if (!rule) invalid([...path, 'output', 'rule'])
+    if (rule.entity !== output.entity) invalid([...path, 'output', 'entity'])
+    if (!rule.emits.includes(output.name)) invalid([...path, 'output', 'name'])
     if (
       output.time < lastTime ||
       output.time > state.snapshot.tick / 1e6 ||
@@ -165,7 +163,10 @@ export function decodeRoom(plan: RoomPlan, slot: string, revision: number, text:
   if (state.slot !== slot) invalid(['slot'])
   if (state.revision !== revision) invalid(['revision'])
   if (JSON.stringify(state.policy) !== JSON.stringify(roomPolicy(plan.ir))) invalid(['policy'])
+  return { state, peers: validateHistory(plan, state) }
+}
+export function validateHistory(plan: RoomPlan, state: RoomState) {
   const peers = checkHistory(plan, state)
   checkOutputs(plan, state)
-  return { state, peers }
+  return peers
 }

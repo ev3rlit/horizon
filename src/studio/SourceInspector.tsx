@@ -30,6 +30,7 @@ const labels = {
   network: '네트워크',
   snapshot: '실행 스냅샷',
   save: '게임 저장 파일',
+  room: '서버 저장 파일',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
@@ -425,13 +426,27 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <dd>{result.save.revision}</dd>
                 </>
               )}
+              {result.room && (
+                <>
+                  <dt>슬롯</dt>
+                  <dd>{result.room.slot}</dd>
+                  <dt>저장 번호</dt>
+                  <dd>{result.room.revision}</dd>
+                  <dt>기록된 상대</dt>
+                  <dd>{result.room.peers}</dd>
+                  <dt>처리 기록</dt>
+                  <dd>{result.room.receipts}</dd>
+                  <dt>미전달 출력</dt>
+                  <dd>{result.room.pending}</dd>
+                </>
+              )}
               <dt>실행 시각</dt>
               <dd>{result.time}초</dd>
               <dt>엔티티</dt>
               <dd>{result.entities}</dd>
               <dt>규칙</dt>
               <dd>{result.rules}</dd>
-              <dt>출력</dt>
+              <dt>{result.room ? '새 출력' : '출력'}</dt>
               <dd>{result.outputs}</dd>
               <dt>복구한 오류</dt>
               <dd>{result.recovered}</dd>

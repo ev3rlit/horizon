@@ -58,7 +58,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       document.value &&
       typeof document.value === 'object' &&
       'kind' in document.value &&
-      document.value.kind === 'everlight.save' &&
+      (document.value.kind === 'everlight.save' || document.value.kind === 'everlight.room') &&
       !parser.range([group]) &&
       parser.range(['snapshot', group])
     )

@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 서버 저장 파일의 읽기 전용 진단과 공개 상태 확인
+
+- `5d10f97` 이후 `src/engine/network/{room,room-state,link,room-inspect,index}.ts`, `review.ts`, 언어 도구·진단, `scripts/inspect-game.ts`, `src/studio/SourceInspector.tsx`를 연결했다. 호스트 전용 `archive()`, `inspectRoom`, `projectRoom`을 추가했다. 분리된 실행기에서 검증하고 조회한 시점까지 진행한다. 저장된 미전달 출력과 새 출력은 구분하고 외부 전달과 저장은 수행하지 않는다. 원본은 권한과 비공개 상태가 포함된 운영 자료다. `docs/network.ko.md`에 경계를 기록했다.
+- `tests/composition-room-review.test.ts`는 공개 함수가 없어 실패한 뒤 3건 통과. `tests/studio-source.mjs`로 WebGPU·WebGL·패키징한 Studio에서 market 저장의 미전달 1건, 새 출력 0건을 확인했다. 손상된 번호 259는 331행 25열로 이동한다. `tests/consumer.mjs`의 설치한 도구도 검증했다. 기존 두 월드 이름의 단언은 커밋에서 제외했다.
+- `npm run check`, `test:language` 13건, `test:composition` 277건, `worlds:check`, `test:studio:source`, `test:composition:studio`, `test:frame-pipeline`, `package`, `test:player` 11개 월드, `test:consumer` 통과. `artifacts/engine/room-{review-before,review-core,studio,asar,review-consumer}.log`와 `room-{studio,gl,asar}/result.json` 참조.
+- 다음으로 엔티티가 있는 구역을 불러오고 해제한 뒤 돌아와 재개한다. 시간·효과·대기 작업·난수와 저장 실패 시 기존 구역 보존을 연속 실행과 대조한다.
+
 ## 2026-12-20 KST · 서버 재시작을 견디는 명령 처리와 미전달 출력
 
 - `e496406` 이후 `src/engine/network/{room-state,room}.ts`와 서버·HTTP·채널에 `plan.rooms(store).create/resume`을 연결했다. 새 입력은 격리된 실행기에서 처리하고 저장소의 조건부 쓰기로 게임·권한·최근 처리 결과·출력을 확정한다. 부정확한 쓰기 응답과 경합은 더 이상 서비스하지 않고 재개 후 조회한다. `outbox`와 `acknowledge`로 외부 전달을 분리했다. 한 저장 번호의 출력 전체가 전달돼야 확인한다. 알림 대상은 슬롯·저장 번호·출력 순서로 중복을 구별해야 한다. 모든 입력마다 상태를 복제하므로 고빈도 위치 갱신의 성능은 보장하지 않는다.

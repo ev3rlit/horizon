@@ -42,7 +42,14 @@ import {
   evaluateIntent,
   editScenario,
 } from '../src/engine/intent'
-import { networkSchema, protocolSchema, roomSchema, compileNetwork } from '../src/engine/network'
+import {
+  networkSchema,
+  protocolSchema,
+  roomSchema,
+  compileNetwork,
+  inspectRoom,
+  projectRoom,
+} from '../src/engine/network'
 import { compileBehavior, behaviorSchema } from '../src/engine/ai'
 import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
 import { uiSchema } from '../src/engine/ui'
@@ -136,6 +143,7 @@ async function inspect() {
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
         'everlight-inspect <network> --peer=<id> [--at=<seconds>] [--replay=<file>] [--seed=<uint32>]',
+        'everlight-inspect <room> [--peer=<id>] [--at=<seconds>]',
         'everlight-inspect <scenario> [--data=<bundle>] [--at=<seconds|duration|RFC3339>] [--trace] [--ir]',
         'everlight-inspect <game|scenario|world> [--replay=<file>] [--at=<seconds>] --verify',
         'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
@@ -259,7 +267,10 @@ async function inspect() {
   if (values.behavior !== undefined && !isDomain) throw Error('--behavior에는 도메인 선언이 필요합니다.')
   const isNetwork =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'network'
-  if (values.peer !== undefined && !isNetwork) throw Error('--peer에는 네트워크 선언이 필요합니다.')
+  const isRoom =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'everlight.room'
+  if (values.peer !== undefined && !isNetwork && !isRoom)
+    throw Error('--peer에는 네트워크 선언이나 서버 저장 파일이 필요합니다.')
   const isScenario =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'scenario'
   const isIntent =
@@ -348,6 +359,29 @@ async function inspect() {
     return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
   }
   const at = values.at === undefined ? seconds(events.at(-1)?.at ?? 0) : seek(values.at)
+  if (isRoom) {
+    if (
+      values.replay ||
+      values.seed !== undefined ||
+      values.ir ||
+      values.trace ||
+      values.snapshot ||
+      values.failures ||
+      values.verify
+    )
+      throw Error('서버 저장 파일에는 --at과 --peer로 검사 시각과 조회할 상대를 지정하세요.')
+    const through = values.at === undefined ? undefined : at
+    const report =
+      values.peer === undefined
+        ? inspectRoom(document, through)
+        : projectRoom(document, values.peer, through)
+    if (!report.ok) {
+      process.exitCode = 1
+      return report
+    }
+    if ('room' in report.value) return { ok: true, kind: 'room', ...report.value }
+    return report
+  }
   if (isNetwork) {
     if (values.failures) return report(compileNetwork(document).game)
     if (!values.peer || values.ir || values.trace || values.snapshot || values.verify)

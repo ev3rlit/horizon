@@ -11,7 +11,7 @@ import {
 import { readSave, type Save } from './persistence/index.js'
 import { compileScenario, type ScenarioSources } from './scenario.js'
 import { defineWorld } from './world.js'
-import { compileNetwork } from './network/index.js'
+import { compileNetwork, inspectRoom, type RoomSummary } from './network/index.js'
 import type { registry as createRegistry, PluginLock } from './plugins/index.js'
 import { compileDomain } from './domains/index.js'
 
@@ -26,11 +26,12 @@ export type ReviewFailure = {
 }
 type Linked = {
   ok: true
-  kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network' | 'snapshot' | 'save'
+  kind: 'world' | 'game' | 'scenario' | 'domain' | 'features' | 'network' | 'snapshot' | 'save' | 'room'
   entities: number
   rules: number
   plugins?: PluginLock
   save?: Pick<Save, 'slot' | 'id' | 'revision' | 'gameVersion'>
+  room?: RoomSummary
 }
 export type Validation = ReviewFailure | Linked
 export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
@@ -131,6 +132,14 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'everlight.room') {
+        const report = inspectRoom(doc, execute ? through : undefined)
+        if (!report.ok) return failure(report.error)
+        const { room, entities, rules } = report.value
+        return execute
+          ? { ok: true, kind: 'room', ...report.value }
+          : { ok: true, kind: 'room', room, entities, rules }
+      }
       if (tag === 'everlight.save' || tag === 'everlight.snapshot') {
         const saved = tag === 'everlight.save' ? readSave(doc) : undefined
         const run = restoreGame(saved?.snapshot ?? doc, observers)

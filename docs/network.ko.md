@@ -198,7 +198,8 @@ import assert from 'node:assert/strict'
 import { component, entity, event, when, increment, emit, ref } from 'everlight-engine/composition'
 import { command } from 'everlight-engine/domains'
 import { memoryStore } from 'everlight-engine/persistence'
-import { network, replicate, serverOnly, grant, compileNetwork, remote, replica } from 'everlight-engine/network'
+import { network, replicate, serverOnly, grant, compileNetwork, remote, replica,
+  inspectRoom, projectRoom } from 'everlight-engine/network'
 
 const stock = ref('Store', 'stock')
 const plan = compileNetwork(network(
@@ -226,6 +227,11 @@ try {
   const received = (await session.confirm(request)).value
   assert.ok(received.result.ok)
   assert.equal(received.session, first.session)
+  const archive = next.archive()
+  const summary = inspectRoom(archive).value
+  assert.equal(summary.room.pending, 1)
+  assert.equal(summary.outputs, 0)
+  assert.equal(projectRoom(archive, 'Ada').value.processed, 1)
   const pending = next.outbox()
   assert.deepEqual(pending.map(p => p.output.name), ['parcel'])
   // 해당 저장 번호까지 모든 출력을 처리한 다음 확인한다.
@@ -243,3 +249,15 @@ try {
 - 이 방식은 쓰기마다 전체 게임과 처리 기록을 복사하고 저장한다. 턴·거래처럼 저장 직후 결과가 필요한 경우에 적합하다. 고빈도 위치 갱신은 `plan.server`에서 별도로 측정한다. 저장소는 신뢰하는 호스트가 관리한다. 형식·참조와 공개 범위 검사는 저장 파일의 작성자를 증명하지 않는다.
 
 `npm run test:network`의 `network-room-http.test.ts`는 SQLite 확정 직후 HTTP 응답 전에 별도 프로세스를 종료한다. 이어서 새 서버로 동일 주문을 확인하고 데이터베이스의 수량과 출력 기록을 대조한다. `npm run test:network:browser`는 WebRTC로 주문한 다음 IndexedDB를 닫았다가 열어 확인한다.
+
+## 저장 파일을 다시 실행하기 전에 검사하기
+
+`room.archive()`에는 비공개 상태와 처리 기록이 들어 있다. 호스트가 보관할 파일이며 클라이언트로 보내면 안 된다. `inspectRoom(archive, through?)`은 저장소에 접근하지 않고 기록된 상대, 처리 결과, 미전달 출력 개수를 확인한다. `through`는 절대 시각(초)이다. `outputs`에는 저장된 시각 이후 **새로** 실행된 출력만 센다. `projectRoom(archive, peer, through?)`은 같은 원본에서 지정한 상대의 전체 패킷을 만든다. 두 함수는 입력을 수정하거나 실제 방을 열지 않는다.
+
+```sh
+everlight-inspect market.json
+everlight-inspect market.json --at=2s
+everlight-inspect market.json --peer=Ada
+```
+
+Studio **선언 검사**에서 같은 JSON 또는 YAML 파일을 연다. 영수증의 번호·수신자·시각이 잘못됐으면 해당 필드로 이동한다. 플러그인의 공개 범위와 충돌한 정책은 `policy` 안의 두 원문 위치를 제공한다. 저장소 자체의 기록 번호와 슬롯 일치는 `resume`에서 추가로 확인한다.
