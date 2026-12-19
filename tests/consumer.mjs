@@ -118,6 +118,11 @@ try {
     shipment.create({inputs:cues(seconds(2),deliveries)})
     shipment.create().trySend('receive', cargo)
     shipment.withInputs({inputs:[cue(seconds(1),'receive',cargo)]})
+    import type {Sampling} from 'everlight-engine/composition'
+    const samples: Sampling = {through:1, step:frequency(60000,duration('1001s'))}
+    shipment.replay(samples)
+    // @ts-expect-error An event is not a regular sampling interval.
+    const invalidTiming: Sampling = {through:1, step:event('receive')}
     // @ts-expect-error Text is not a numeric event field.
     shipment.create().send('receive',{quantity:'2',price:3})
     const square=primitive({ id:'units.square',version:1,parameters:['input'],options:z.null(),bind:()=>input=>input*input })

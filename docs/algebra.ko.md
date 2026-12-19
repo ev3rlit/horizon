@@ -441,7 +441,7 @@ run.dispose()
 ```js
 import assert from 'node:assert/strict'
 import {
-  compileGame, compareReplays, component, cue, entity, event, game, increment,
+  compileGame, compareReplays, component, cue, entity, event, frequency, game, increment,
   payload, seconds, when,
 } from 'everlight-engine/composition'
 
@@ -457,7 +457,16 @@ assert.deepEqual([...shift.value].map(f => f.state.values['Depot.stock']), [3, 7
 const restored = depot.replay(JSON.parse(JSON.stringify(shift.value.ir)))
 if (!restored.ok) assert.fail(restored.error.code)
 assert.ok(compareReplays(shift.value, restored.value).ok)
+
+const measured = orders.value.replay({ through: 1, step: frequency(60) })
+if (!measured.ok) assert.fail(measured.error.code)
+const frames = [...measured.value]
+assert.equal(frames.length, 61)
+assert.equal(frames[2].tick, 33333)
+assert.equal(frames[15].state.values['Depot.stock'], 7)
 ```
+
+`step`에 숫자를 넣으면 초 단위 간격을 마이크로초로 한 번 반올림해 더합니다. `1/60`은 16,667µs 간격이므로 두 번째 관측은 33,334µs입니다. `step: frequency(60)`은 매 시각을 구간 내 순번에 맞춰 16,667µs, 33,333µs, 50,000µs로 정합니다. `when(frequency(60), …)`과 같은 원점에서 시작하면 두 시각이 일치합니다. `frequency(60000, duration('1001s'))`처럼 구간을 지정해도 됩니다. 구간은 정수 마이크로초로 표현 가능해야 하고 평균 간격은 1ms 이상입니다. 숫자 간격에는 기존 1µs 하한을 적용합니다.
 
 각 반복자는 별도의 시계와 커서, 난수, 대기 작업을 갖습니다. `prepare`와 `tryPrepare`는 첫 입력 직전에, `create`와 `tryCreate`는 0초 처리 후에 실행기를 돌려줍니다. `step`과 `samples`가 예약 시각에 겹치면 한 번 관측합니다. 오류로 중단됐다가 같은 시각에 다음 명령을 처리하면 프레임이 나뉩니다. 시간에 의존하는 판정은 관측 간격의 영향을 받을 수 있으므로 결과 대조에는 같은 간격을 사용하세요.
 

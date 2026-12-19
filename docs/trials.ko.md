@@ -7,7 +7,7 @@
 ```js
 import assert from 'node:assert/strict'
 import {
-  component, cue, emit, entity, event, game, increment, payload, ref, seconds, sequence, when,
+  component, cue, emit, entity, event, frequency, game, increment, payload, ref, seconds, sequence, when,
 } from 'everlight-engine/composition'
 import { compileTrialsResult, seeds, trial, trials, until } from 'everlight-engine/trials'
 
@@ -15,7 +15,7 @@ const harbor = game(entity('Harbor', component('stock', 4),
   when(event('deliver'), sequence(increment('stock', payload()), emit('receipt', ref('stock'))))))
 const orders = { through: 1, inputs: [cue(seconds(0.5), 'deliver', 3)] }
 const weekday = trials(harbor, ref('Harbor', 'stock'), seeds('morning', orders, 11, 17))
-const survey = trials(weekday, trial('rest', { through: 1 }))
+const survey = trials(weekday, trial('rest', { through: 1, step: frequency(60) }))
 const early = until(seconds(0.25))(survey)
 assert.equal(early.runs[0].recording.through, 0.25)
 assert.equal(early.runs[0].recording.inputs.length, 1)
@@ -31,7 +31,10 @@ assert.deepEqual(first.value.ticks, [0, 500000, 1000000])
 assert.deepEqual(first.value.values['Harbor.stock'], [4, 7, 7])
 assert.deepEqual(first.value.cursors, [0, 1, 1])
 assert.equal(first.value.events[0].output.value, 7)
+assert.equal(report.value[2].result.value.ticks.length, 61)
 ```
+
+`step: frequency(60)`은 0초부터 1초까지 양쪽 끝을 포함해 61곳에서 재고를 읽습니다. 각 실험은 독립적으로 관측 시각을 계산하고, 작업자가 돌려준 결과에서 필수 시각이 빠지면 `trial.response`로 거절합니다. `until`로 구간을 자르면 마지막 관측 시각은 지정한 종료 시각입니다.
 
 ## 결과를 읽는 순서
 

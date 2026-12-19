@@ -25,6 +25,7 @@ import {
   type Seconds,
   type System,
   type Trigger,
+  type FrequencyTrigger,
   type GameInput,
   type EventField,
   type EventValue,
@@ -115,7 +116,7 @@ export function cue(at: Seconds, event: string, value: EventValue = 1, entity?: 
 export const at = (time: Seconds): Trigger => ({ kind: 'at', time })
 export const every = (period: Seconds): Trigger => ({ kind: 'every', period })
 /** Evenly space the occurrences inside each window, including its end. */
-export const frequency = (count: number, window: Seconds = seconds(1)): Trigger => ({
+export const frequency = (count: number, window: Seconds = seconds(1)): FrequencyTrigger => ({
   kind: 'frequency',
   count,
   window,

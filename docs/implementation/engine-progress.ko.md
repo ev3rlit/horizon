@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 게임 규칙과 재생 관측의 주기 맞추기
+
+- `7332141` 이후 `src/engine/composition/{schema,dsl,index,plan,frequency,schedule,recording}.ts`에서 `step: frequency(60)`과 구간당 횟수를 표현할 수 있다. 게임 타이머와 관측이 같은 정수 나머지 계산을 쓰고 `trials/dispatch.ts`는 독립 커서로 작업자 응답에서 필수 시각 누락을 확인한다. 숫자 간격의 119프레임은 기존대로, 같은 원점의 60Hz 빈도는 1초당 0초 포함 61프레임이다. `result.ts`는 스칼라와 레코드 중 레코드만 맞을 때 상세 경로를 돌려주고 여럿이 가능하면 부모 위치를 유지한다.
+- `tests/composition-{observation-rate,diagnostic-limits}.test.ts`, `tests/trials-{fixture,node}.mjs`, `tests/consumer.mjs`와 `docs/{algebra,trials}.ko.md`, 기록 및 실험 스키마 갱신. `npm run schema`, `check`와 CLI 검사, `test:composition` 400건, `test:language` 33건, `worlds:check`, `test:trials` 9건과 Node 작업자 23개 전부 종료, `test:trials:browser` Chrome 11개 전부 종료, `npm test` 806건, `test:consumer` 통과. 별도 추출 트리에서 36건·타입·기존 월드·스키마 해시도 통과했다. `artifacts/engine/step-{before,red,path-red,verify,isolated,full,consumer,browser}.log` 참조.
+- `step-oracle.mjs`로 1,500가지 구간·횟수의 79,178시각을 독립 BigInt 산술과 대조하고 `step-legacy.mjs`로 1,200개 게임의 15,145프레임과 오류 3,181개·출력 4,027개를 변경 전과 비교했다. 모두 일치했다. M1 Max / Node 24.18.0에서 6만 회 빈도 타이머를 36쌍 측정한 중앙값은 5.397→5.400ms다. `bench:composition`과 후속 실행은 편차가 컸다. 같은 프로세스 안에서 4,096개 엔티티와 8,192개 입력 80쌍의 변경 후/전 비율 중앙값 1.038, 단축 39쌍. `step-{base,measure,pair,numeric-paired}.log`, `step-paired.json` 참조.
+- 다음은 `transport-before.log`에서 재현한 월드 실행 중단이다. 같은 시각의 `closed`, `load`를 헤드리스에서는 거부 후 계속 처리하지만 화면 타임라인은 0초 초기화 또는 1초 탐색에서 멈춘다. 소비한 명령과 예약은 한 번만 적용하고 처리 결과를 관측하게 한다. 진행하지 못한 시계와 외부 전달 실패를 자동으로 반복하지 않는다.
+
 ## 2026-12-20 KST · 부품 조립에서 호스트까지 실패를 데이터로 전달하기
 
 - `aa76cee` 이후 `src/engine/composition/{parts,assembly,dsl,index,batch,world}.ts`와 `domains`, `network`의 선언 조립에 `composeResult`, `entityResult`, `systemResult`, `gameResult`, `batchResult`, `worldResult`, `domainResult`, `networkResult`를 추가했다. `declarations.ts`에서 데이터 검사에 성공한 부품 순서대로 결과를 풀어 첫 번째 실패를 전달한다. 이후 접근자나 잘못된 선언이 앞선 오류를 가리지 않으며, 성공한 선언에는 결과 포장이 남지 않는다. 이미 인수 평가에서 던지는 호출은 `attempt` 경계가 필요하다.

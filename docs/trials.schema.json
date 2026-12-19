@@ -687,9 +687,38 @@
                 "maximum": 86400
               },
               "step": {
-                "type": "number",
-                "minimum": 0.000001,
-                "maximum": 86400
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.000001,
+                    "maximum": 86400
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "frequency"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 86400000
+                      },
+                      "window": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 86400
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "count",
+                      "window"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "samples": {
                 "default": [],

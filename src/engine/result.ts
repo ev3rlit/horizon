@@ -122,20 +122,44 @@ export class EngineFault extends Error {
   }
 }
 
+// A union of a scalar and a record may fail at a field of the record.
+// Use that branch only if every other alternative rejected the value's
+// outer type. Never guess among multiple plausible shapes.
+function memberIssues(item: z.core.$ZodIssue) {
+  if (item.code !== 'invalid_union') return
+  let selected: z.core.$ZodIssue[] | undefined
+  for (const branch of item.errors) {
+    if (branch.length === 1 && branch[0].code === 'invalid_type' && !branch[0].path.length) continue
+    if (selected || !branch[0]?.path.length) return
+    selected = branch
+  }
+  return selected
+}
+
 /** A valid-size declaration may produce many more diagnostic nodes than the
  * JSON tree budget. Do not construct a second unbounded error document. */
 export function schemaIssue(error: z.ZodError, prefix: SourcePath = []): EngineIssue {
-  const totalIssues = error.issues.length
-  const issues = error.issues.slice(0, diagnosticLimit).map((item) => ({
-    path: [
-      ...prefix,
-      ...item.path.map((k) =>
-        typeof k === 'number' && Number.isSafeInteger(k) && k >= 0 ? k : String(k),
-      ),
-    ],
-    code: item.code,
-    message: item.message,
-  }))
+  let totalIssues = 0
+  const issues: { path: SourcePath; code: string; message: string }[] = []
+  for (const item of error.issues) {
+    const members = memberIssues(item)
+    const count = members?.length ?? 1
+    totalIssues += count
+    for (let i = 0; i < count && issues.length < diagnosticLimit; i++) {
+      const detail = members?.[i] ?? item
+      const path = members ? [...item.path, ...detail.path] : item.path
+      issues.push({
+        path: [
+          ...prefix,
+          ...path.map((k) =>
+            typeof k === 'number' && Number.isSafeInteger(k) && k >= 0 ? k : String(k),
+          ),
+        ],
+        code: detail.code,
+        message: detail.message,
+      })
+    }
+  }
   const first = issues[0]
   const omittedIssues = totalIssues - issues.length
   return issue('schema.invalid', {

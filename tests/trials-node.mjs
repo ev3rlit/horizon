@@ -32,6 +32,16 @@ process.on('worker', observe)
 try {
   const expected = plan.run()
   assert.ok(expected.ok)
+  const meter = expected.value[7].result.value
+  assert.deepEqual(
+    meter.ticks,
+    Array.from({ length: 61 }, (_, i) => Math.round((i * 1e6) / 60)),
+  )
+  assert.deepEqual(
+    meter.values['Port.pulses'],
+    Array.from({ length: 61 }, (_, i) => i),
+  )
+  assert.ok(expected.value[0].result.value.ticks.includes(142857))
   assert.equal(expected.value[8].result.error.code, 'trial.captureLimit')
   assert.equal(expected.value[8].result.error.path[1], 8)
   const pool = nodeWorkers(4)

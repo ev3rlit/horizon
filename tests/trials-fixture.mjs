@@ -54,7 +54,7 @@ const station = game(
 )
 const route = {
   through: 1,
-  step: 0.25,
+  step: frequency(7),
   samples: [0.95, 0.7, 0.7],
   inputs: [
     cue(seconds(0), 'closed'),
@@ -69,7 +69,7 @@ export const manifest = trials(
   ref('Port', 'fuel'),
   ref('Port', 'pulses'),
   seeds('morning', route, 11, 7, 0, 3, 1, 200, 4294967295),
-  trial('quiet', { through: 1 }),
+  trial('quiet', { through: 1, step: frequency(60) }),
   trial('dense', { through: 0.1, step: 0.000001 }),
   trial('after', { through: 0 }),
 )

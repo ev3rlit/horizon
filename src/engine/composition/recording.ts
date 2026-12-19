@@ -11,12 +11,13 @@ import type {
   SimulationFactory,
 } from './simulation.js'
 import { ticks } from './plan.js'
-import { replaySchema, type GameInput } from './schema.js'
+import { frequencySchema, replaySchema, type FrequencyTrigger, type GameInput } from './schema.js'
+import { advanceFrequency, frequencyOf, type Frequency } from './frequency.js'
 import { checkInputs } from './input.js'
 import type { EventRoutes } from './fields.js'
 
 export type PlaybackInputs = { inputs?: readonly GameInput[]; seed?: number }
-export type Sampling = { through: number; step?: number; samples?: readonly number[] }
+export type Sampling = { through: number; step?: number | FrequencyTrigger; samples?: readonly number[] }
 export type Recording = PlaybackInputs & Sampling
 const commands = z.strictObject({
   seed: z.uint32().default(0),
@@ -24,7 +25,7 @@ const commands = z.strictObject({
 })
 const timing = z.strictObject({
   through: z.number().min(0).max(86400),
-  step: z.number().min(0.000001).max(86400).optional(),
+  step: z.union([z.number().min(0.000001).max(86400), frequencySchema]).optional(),
   samples: z.array(z.number().min(0).max(86400)).max(4096).default([]),
 })
 export const recordingSchema = commands.extend(timing.shape)
@@ -51,10 +52,12 @@ export interface InputPlan extends SimulationFactory<Observers> {
   replay(timing: Sampling): Result<ReplayPlan>
 }
 export interface ReplayPlan extends SimulationFactory<Observers>, Iterable<ReplayFrame> {
-  readonly ir: Commands & Readonly<{ through: number; step?: number; samples: readonly number[] }>
+  readonly ir: Commands &
+    Readonly<{ through: number; step?: number | Readonly<FrequencyTrigger>; samples: readonly number[] }>
   readonly schedule: Readonly<{
     endTick: number
     stepTicks: number | null
+    frequency?: Readonly<Frequency>
     sampleTicks: readonly number[]
   }>
   frames(): Generator<ReplayFrame>
@@ -95,7 +98,8 @@ export function recordings(
     checkDuration(ir.through)
     const schedule = freeze({
       endTick: ticks(ir.through),
-      stepTicks: ir.step === undefined ? null : ticks(ir.step),
+      stepTicks: typeof ir.step === 'number' ? ticks(ir.step) : null,
+      ...(typeof ir.step === 'object' && { frequency: frequencyOf(ir.step, ['step']) }),
       sampleTicks: [...new Set(ir.samples.map(ticks))].sort((a, b) => a - b),
     })
     const frames = () => play(factory.prepare, schedule)
@@ -135,18 +139,33 @@ export function recordings(
   return { withInputs, replay }
 }
 
+/** A private cursor per traversal. Emit zero, regular samples and requested
+ * instants in order, merging ties. The verifier uses the same obligations
+ * as playback without running the game or preallocating a frame list. */
+export function samplingCursor({ stepTicks, frequency, sampleTicks }: ReplayPlan['schedule']) {
+  const grid = { due: 0, phase: frequency?.bias ?? 0 }
+  let index = 0
+  return () => {
+    const due = Math.min(grid.due, sampleTicks[index] ?? Infinity)
+    if (due === grid.due) {
+      if (frequency) advanceFrequency(grid, frequency)
+      else grid.due += stepTicks ?? Infinity
+    }
+    if (due === sampleTicks[index]) index++
+    return due
+  }
+}
+
 /** Yield the original clock boundaries plus the optional regular grid.
  * Interrupted inputs at the same tick remain distinct frames. */
 export function* advanceReplay(sim: Simulation, schedule: ReplayPlan['schedule']) {
-  const { endTick: end, stepTicks, sampleTicks: instants } = schedule
-  const interval = stepTicks ?? Infinity
-  let grid = 0,
-    point = 0
+  const end = schedule.endTick
+  const nextSample = samplingCursor(schedule)
+  let sample = nextSample()
   for (let n = 0; n < 200000; n++) {
-    const target = Math.min(grid, end, sim.nextTick ?? Infinity, instants[point] ?? Infinity)
+    const target = Math.min(sample, end, sim.nextTick ?? Infinity)
     const result = sim.tryAdvanceTo(target / 1e6)
-    if (target === grid) grid += interval
-    if (target === instants[point]) point++
+    if (target === sample) sample = nextSample()
     const tick = ticks(sim.time)
     yield { tick, ...(!result.ok && { error: result.error }) }
     // A failed clock sample rolls back time. With no new input a retry

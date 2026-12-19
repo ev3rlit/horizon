@@ -1,5 +1,5 @@
 import type { Schedule } from './plan.js'
-import { occurrences, phaseAt } from './frequency.js'
+import { advanceFrequency, occurrences, phaseAt } from './frequency.js'
 import { EngineFault, issue } from '../result.js'
 
 const maxTimers = 100000
@@ -153,15 +153,9 @@ export class Scheduler<T> {
   take() {
     const first = this.heap[0]
     if ('timer' in first && first.timer.period) {
-      first.due += first.timer.period
       const rate = first.timer.frequency
-      if (rate) {
-        first.phase += rate.remainder
-        if (first.phase >= rate.count) {
-          first.phase -= rate.count
-          first.due++
-        }
-      }
+      if (rate) advanceFrequency(first, rate)
+      else first.due += first.timer.period
       this.sift(0)
     } else {
       const last = this.heap.pop()!

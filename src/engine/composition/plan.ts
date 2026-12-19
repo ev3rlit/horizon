@@ -373,7 +373,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const declareEvent = eventContracts()
   const rates = new Map<Trigger, Frequency>()
   function declare(trigger: Trigger, path: Path) {
-    if (trigger.kind === 'frequency') rates.set(trigger, frequencyOf(trigger, path))
+    if (trigger.kind === 'frequency') rates.set(trigger, frequencyOf(trigger, [...path, 'trigger']))
     else declareEvent(trigger, path)
   }
   function register(entity: string, id: string, path: Path, rule: Rule) {

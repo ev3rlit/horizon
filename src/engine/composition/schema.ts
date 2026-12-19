@@ -143,6 +143,12 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
 function effects() {
   return z.array(effect).min(1).max(64)
 }
+export const frequencySchema = z.strictObject({
+  kind: z.literal('frequency'),
+  count: z.int().min(1).max(86400000),
+  window: interval,
+})
+export type FrequencyTrigger = z.infer<typeof frequencySchema>
 const trigger = z.discriminatedUnion('kind', [
   z.discriminatedUnion('kind', [
     z.strictObject({
@@ -153,11 +159,7 @@ const trigger = z.discriminatedUnion('kind', [
     }),
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),
     z.strictObject({ kind: z.literal('every'), period: interval }),
-    z.strictObject({
-      kind: z.literal('frequency'),
-      count: z.int().min(1).max(86400000),
-      window: interval,
-    }),
+    frequencySchema,
   ]),
   conditions,
 ])

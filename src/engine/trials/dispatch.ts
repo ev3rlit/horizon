@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { seconds } from '../chrono/units.js'
 import { keyOf, ticks } from '../composition/plan.js'
-import type { ReplayPlan } from '../composition/recording.js'
+import { samplingCursor, type ReplayPlan } from '../composition/recording.js'
 import { freeze, walkData } from '../declarations.js'
 import { asIssue, EngineFault, err, issue, ok, resultSchema } from '../result.js'
 import { runTask, task, timeout, type TaskContext, type TaskOptions, type TaskSpec } from '../tasks.js'
@@ -34,7 +34,8 @@ function invalid(slot: number, index?: number): never {
 // schedule. Verify cursors and mandatory instants in one forward pass.
 function matches(trace: TrialTrace, plan: ReplayPlan, names: string[]) {
   const length = trace.ticks.length
-  const { endTick, stepTicks, sampleTicks } = plan.schedule
+  const { endTick } = plan.schedule
+  const nextSample = samplingCursor(plan.schedule)
   const { inputs } = plan.ir
   if (
     trace.ticks[0] !== 0 ||
@@ -43,15 +44,12 @@ function matches(trace: TrialTrace, plan: ReplayPlan, names: string[]) {
     names.some((name) => trace.values[name]?.length !== length)
   )
     return false
-  let grid = 0,
-    sample = 0,
+  let sample = nextSample(),
     cursor = 0,
     prior = 0
   for (const [i, tick] of trace.ticks.entries()) {
-    if (tick < prior || tick > endTick || tick > grid || tick > (sampleTicks[sample] ?? Infinity))
-      return false
-    if (tick === grid) grid += stepTicks ?? Infinity
-    if (tick === sampleTicks[sample]) sample++
+    if (tick < prior || tick > endTick || tick > sample) return false
+    if (tick === sample) sample = nextSample()
     const next = trace.cursors[i]
     if (next < cursor || next > inputs.length) return false
     while (cursor < next) if (ticks(inputs[cursor++].at) !== tick) return false

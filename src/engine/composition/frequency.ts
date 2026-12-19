@@ -1,6 +1,6 @@
 import type { SourcePath } from '../result.js'
 import { CompositionError } from './calculation.js'
-import type { Trigger } from './schema.js'
+import type { FrequencyTrigger } from './schema.js'
 
 /** count evenly spaced occurrences per window, rounded to the nearest
  * microsecond. A half tick belongs to the later tick, like cue() and at(). */
@@ -11,22 +11,19 @@ export type Frequency = {
   remainder: number
   bias: number
 }
-export function frequencyOf(
-  trigger: Extract<Trigger, { kind: 'frequency' }>,
-  path: SourcePath,
-): Frequency {
+export function frequencyOf(trigger: FrequencyTrigger, path: SourcePath): Frequency {
   const count = trigger.count
   const micros = trigger.window * 1e6
   const window = Math.round(micros)
   if (Math.abs(micros - window) > Number.EPSILON * micros)
     throw new CompositionError(
-      [...path, 'trigger', 'window'],
+      [...path, 'window'],
       '반복 구간은 정수 마이크로초로 표현할 수 있어야 합니다.',
       'schedule.window',
     )
   if (count * 1000 > window)
     throw new CompositionError(
-      [...path, 'trigger', 'count'],
+      [...path, 'count'],
       '두 실행 사이에는 최소 1밀리초가 필요합니다.',
       'schedule.frequency',
     )
@@ -36,6 +33,17 @@ export function frequencyOf(
     period: Math.floor(window / count),
     remainder: window % count,
     bias: Math.floor(count / 2),
+  }
+}
+
+/** Advance one rounded instant without multiplying a potentially large
+ * absolute tick. Game timers and independent replay grids use this rule. */
+export function advanceFrequency(cursor: { due: number; phase: number }, rate: Frequency) {
+  cursor.due += rate.period
+  cursor.phase += rate.remainder
+  if (cursor.phase >= rate.count) {
+    cursor.phase -= rate.count
+    cursor.due++
   }
 }
 
