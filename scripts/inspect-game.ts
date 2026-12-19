@@ -37,6 +37,7 @@ import {
   evaluateIntent,
   editScenario,
 } from '../src/engine/intent'
+import { networkSchema, protocolSchema, compileNetwork } from '../src/engine/network'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -60,6 +61,7 @@ async function inspect() {
       clock: { type: 'string' },
       data: { type: 'string' },
       query: { type: 'string' },
+      peer: { type: 'string' },
       seed: { type: 'string' },
       replay: { type: 'string' },
       schema: { type: 'string' },
@@ -79,6 +81,7 @@ async function inspect() {
       usage: [
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
+        'everlight-inspect <network> --peer=<id> [--at=<seconds>] [--replay=<file>] [--seed=<uint32>]',
         'everlight-inspect <scenario> [--data=<bundle>] [--at=<seconds|duration|RFC3339>] [--trace] [--ir]',
         'everlight-inspect <game|scenario|world> [--replay=<file>] [--at=<seconds>] --verify',
         'everlight-inspect <game|scenario|world|snapshot> [--at=<seconds>] --snapshot',
@@ -87,7 +90,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|bundle|query|scenario|error|changes|snapshot|task|domain|intent|edit|network|protocol|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -113,6 +116,8 @@ async function inspect() {
         'domain',
         'intent',
         'edit',
+        'network',
+        'protocol',
         'ui',
       ])
       .parse(values.schema)
@@ -131,6 +136,8 @@ async function inspect() {
       domain: domainSchema,
       intent: intentSchema,
       edit: editSchema,
+      network: networkSchema,
+      protocol: protocolSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -141,6 +148,9 @@ async function inspect() {
   const [path] = positionals
   const document =
     path === 'meridian' ? meridian('sand') : path === 'polar-relay' ? polarWalk : await read(path)
+  const isNetwork =
+    document && typeof document === 'object' && 'kind' in document && document.kind === 'network'
+  if (values.peer !== undefined && !isNetwork) throw Error('--peer에는 네트워크 선언이 필요합니다.')
   const isScenario =
     document && typeof document === 'object' && 'kind' in document && document.kind === 'scenario'
   const isIntent =
@@ -216,6 +226,23 @@ async function inspect() {
     return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
   }
   const at = values.at === undefined ? seconds(events.at(-1)?.at ?? 0) : seek(values.at)
+  if (isNetwork) {
+    if (!values.peer || values.ir || values.trace || values.snapshot || values.verify)
+      throw Error('네트워크 투영에는 --peer를 지정하세요.')
+    const plan = compileNetwork(document)
+    const run = plan.server('inspector', {
+      inputs: events,
+      seed: z.uint32().parse(Number(values.seed ?? 0)),
+    })
+    try {
+      const step = run.advanceTo(at)
+      const result = step.ok ? run.join(values.peer) : step
+      if (!result.ok) process.exitCode = 1
+      return result
+    } finally {
+      run.dispose()
+    }
+  }
   const outputs: Output[] = [],
     diagnostics: EngineIssue[] = [],
     effects: EffectChange[] = [],

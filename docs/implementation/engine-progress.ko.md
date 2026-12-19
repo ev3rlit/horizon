@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 7 · 권한과 복제, 로컬 실제 통신
+
+`044b6cd` 다음으로 `src/engine/network`와 `docs/network.ko.md`에 서버·클라이언트·프로토콜을 추가했다. `replicate`가 쓰기 경로, 공개 대상, 전송 빈도, 양자화와 보간을 선언한다. 인증 주체는 호스트가 별도로 공급한다. 접속 전에는 연결을 열지 않는다. 서버는 게임플레이 없이도 위치를 복제하고 수신자별로 필드를 선별한다. 커서가 일치할 때 차이만 보내고 재접속 때 이전 세대 패킷을 거부한다.
+
+모의 전송인 `tests/composition-network.test.ts`에서 20 Hz 발행, 지연·손실·재정렬 뒤 틱 100000에 두 복제본이 10.01, 서버는 10.006이었다. `network-window.log`에서 타이머 콜백이 입력을 소비하던 결함을 고쳤다. `tests/network-http.test.ts`는 실제 TCP 루프백이다. 서버 적용 직후 응답을 끊어 재전송해도 한 번만 반영했다. 3회 한도 후 재접속으로 예측 12를 5로 보정했다. 64개 이전 요청은 재실행하지 않는다. 공개망·계정 인증은 범위 밖이다.
+
+`artifacts/engine/network-suite.log`의 `npm run test:network` 9건과 `check`, `test:composition` 102건, `net-build.log`의 `schema`와 `worlds:check`, `network-consumer.log`의 `test:consumer` 통과. `--peer`는 게임 IR을 노출하지 않고 대상 상태만 출력한다. CLI 패키지의 별도 작업은 유지했다. 다음은 WebSocket과 WebRTC 데이터 채널에서 요청 상관관계, 취소, 유실 복구와 정리를 비교하는 것이다.
+
 ## 2026-12-20 KST · 6 · 목표로부터 선언 생성과 수정
 
 `3c89530` 다음에 `src/engine/intent`, `composition/{library,verifier}.ts`, `scenario.ts`, `scripts/inspect-game.ts`와 공개 패키지를 연결했다. 등록한 기능의 이름, 설명, 옵션에서 검색한다. `intent`가 상태, 출력, 중단의 기대값을 모은다. `solveIntent`는 원본과 변경 필드가 적은 순으로 후보를 실행하고 처음 성공한 시나리오, 역편집, 독립 재생 대조를 반환한다. 명시한 선택지의 스칼라 옵션만 바꾼다. 임의 코드, 외부 모델 호출과 파일 저장은 포함하지 않는다.
