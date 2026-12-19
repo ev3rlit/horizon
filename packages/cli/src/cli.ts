@@ -1,7 +1,15 @@
 import { serializeJSON } from './json.js'
 import { stringify } from 'yaml'
 import { help, parseArgv, type Invocation } from './argv.js'
-import { execute, failure, type Environment, type Registry, type Response } from './index.js'
+import {
+  bindEnvironment,
+  execute,
+  failure,
+  identifier,
+  type Environment,
+  type Registry,
+  type Response,
+} from './index.js'
 export { help, parseArgv, type Invocation } from './argv.js'
 
 function textOutput(response: Response, options?: Invocation) {
@@ -9,27 +17,78 @@ function textOutput(response: Response, options?: Invocation) {
     const { code, phase, path, message } = response.error
     return [code, phase, path.join('.'), message].filter(Boolean).join(' · ')
   }
+  if (options?.command.verb === 'version' && options.command.resource.kind === 'cli')
+    return 'everlight ' + (response.value as { version: string }).version
   if (options?.help) {
-    const result = response.value as ReturnType<typeof help>
+    const { usage, commands, global } = response.value as ReturnType<typeof help>
+    if (!options.help.length) {
+      const verbs = new Map<string, string[]>()
+      for (const { verb, kind } of commands) {
+        if (!verbs.has(verb)) verbs.set(verb, [])
+        verbs.get(verb)!.push(kind)
+      }
+      return [
+        usage,
+        '',
+        ...[...verbs.keys()].sort().map((verb) => '  ' + verb.padEnd(14) + verbs.get(verb)!.join('  ')),
+        '',
+        'Use everlight help <verb> [resource] for options, aliases and permissions.',
+        'Use --workspace to include optional workspace commands.',
+        '',
+        'Options  ' + global.join(' '),
+      ].join('\n')
+    }
+    const detailed = options.help.length === 2 || commands.length === 1
     return [
-      result.usage,
-      '',
-      ...result.commands.flatMap((c) => [
+      ...commands.flatMap((c) => [
         c.usage + '  —  ' + c.summary,
-        ...c.options.map(
-          (o) =>
-            '    ' +
-            o.flag +
-            (o.type === 'boolean' ? '' : ' <' + o.type + '>') +
-            (o.required ? ' (required)' : '') +
-            (o.description ? '  ' + o.description : ''),
-        ),
+        ...(detailed
+          ? [
+              ...(c.aliases.length ? ['  Aliases  ' + c.aliases.join(', ')] : []),
+              '  Effect  ' + c.effect + '    Permissions  ' + c.permissions.join(', '),
+              ...(c.previewPermissions ? ['  Dry run  ' + c.previewPermissions.join(', ')] : []),
+              ...(c.session ? ['  --session <id> (' + c.session + ')'] : []),
+              ...(c.revision
+                ? ['  --expected-revision <revision>  Use the base revision from the preview.']
+                : []),
+              ...c.options.map(
+                (o) =>
+                  '  ' +
+                  (o.flag === '--file' ? '-f, ' : '') +
+                  o.flag +
+                  (o.type === 'boolean' ? '' : ' <' + (o.choices?.join('|') ?? o.type) + '>') +
+                  (o.required ? ' (required)' : '') +
+                  (o.description ? '  ' + o.description : ''),
+              ),
+            ]
+          : []),
       ]),
       '',
-      'Options  ' + result.global.join(' '),
+      'Options  ' + global.join(' '),
     ].join('\n')
   }
   return stringify(response.value, { lineWidth: 100 }).trimEnd()
+}
+// Even a malformed invocation may have a valid correlation ID and output format.
+function responseHints(argv: readonly string[], fallback: string) {
+  const values = (flag: string) =>
+    argv.flatMap((token, i) => {
+      if (token.startsWith(flag + '=')) return [token.slice(flag.length + 1)]
+      if (token === flag) return [argv[i + 1]?.startsWith('-') ? undefined : argv[i + 1]]
+      return []
+    })
+  const ids = values('--request-id')
+  const id = identifier.safeParse(ids.length === 1 ? ids[0] : null)
+  const formats = values('--format')
+  const format =
+    argv.includes('--json') || formats.includes('json')
+      ? 'json'
+      : formats.includes('ndjson')
+        ? 'ndjson'
+        : formats.includes('yaml')
+          ? 'yaml'
+          : 'text'
+  return { id: id.success ? id.data : fallback, format }
 }
 export async function runCli(
   argv: readonly string[],
@@ -38,6 +97,7 @@ export async function runCli(
   environment: (invocation: Invocation) => Environment,
   writeLine?: (line: string) => Promise<void>,
 ) {
+  const hints = responseHints(argv, requestId)
   const lines: string[] = []
   let invocation: Invocation | undefined, response: Response
   try {
@@ -53,7 +113,7 @@ export async function runCli(
     else {
       const host = environment(invocation)
       const env: Environment = {
-        ...host,
+        ...bindEnvironment(host),
         timeoutMs: Math.min(invocation.timeout, host.timeoutMs ?? Infinity),
         permissions: invocation.readOnly
           ? host.permissions.filter((p) => ['read', 'filesystem', 'execute', 'preview'].includes(p))
@@ -71,18 +131,12 @@ export async function runCli(
       response = await execute(command, env, registry)
     }
   } catch (error) {
-    response = failure(error, invocation?.command.requestId ?? requestId)
+    response = failure(error, invocation?.command.requestId ?? hints.id)
   }
-  const isJson =
-    invocation?.format === 'json' ||
-    argv.includes('--json') ||
-    argv.includes('--format=json') ||
-    argv.some((v, i) => v === '--format' && argv[i + 1] === 'json')
-  const ndjson =
-    invocation?.format === 'ndjson' ||
-    argv.includes('--format=ndjson') ||
-    argv.some((v, i) => v === '--format' && argv[i + 1] === 'ndjson')
-  if (ndjson && !isJson) {
+  const format = invocation?.format ?? hints.format
+  const isJson = format === 'json'
+  const ndjson = format === 'ndjson'
+  if (ndjson) {
     return {
       code: response.ok ? 0 : 1,
       stdout: lines.join(''),
@@ -100,12 +154,12 @@ export async function runCli(
   const pass = response.ok && invocation?.command.arguments.passThrough === true
   const data = pass && response.ok ? response.value : response
   const out =
-    isJson || (pass && invocation?.format !== 'yaml')
+    isJson || (pass && format !== 'yaml')
       ? serializeJSON(data)
-      : invocation?.format === 'yaml'
+      : format === 'yaml'
         ? stringify(data).trimEnd()
         : textOutput(response, invocation)
-  const errorText = !response.ok && !isJson && invocation?.format !== 'yaml'
+  const errorText = !response.ok && !isJson && format !== 'yaml'
   return {
     code: response.ok ? 0 : 1,
     stdout: errorText ? '' : out + '\n',

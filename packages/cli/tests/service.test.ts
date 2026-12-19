@@ -42,7 +42,7 @@ test('discovery and dynamic help use the registered argument and output schemas'
   const result = processRun(['inspect', 'entity', '--help'])
   assert.equal(result.status, 0)
   assert.equal(result.stderr, '')
-  assert.match(result.stdout, /engine inspect entity <id>/)
+  assert.match(result.stdout, /everlight inspect entity <id>/)
   assert.match(result.stdout, /--replay/)
 })
 

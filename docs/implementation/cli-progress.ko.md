@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G1 · 도움말과 어댑터의 요청·응답 계약
+
+- `packages/cli/src/{argv,cli,registry,discovery,protocol,watch}.ts`와 `tests/{adapter,service}.test.ts`. 실행 파일 `everlight`와 `version`·`--version`·`-V`를 연결했다. `--help`는 동사별 지원 대상, `help set feature`는 별칭·권한·세션·기준 버전·옵션을 보여 준다. 출력 JSON Schema는 Zod가 처리한 결과를 기준으로 한다. 명령을 해석할 수 없어도 유일하고 유효한 요청 ID와 출력 형식을 유지한다. 객체의 메서드를 구현한 SDK 호스트도 수신자를 유지한다.
+- 최초 새 테스트 4건 실패를 고쳐 `artifacts/cli/phase-g1-focus.log`, `phase-g1.log`의 A 전용 검사와 74건 통과. 정수·실수는 유한한 JSON 십진수만 받아들인다. 모든 등록 연산의 도움말과 입출력 스키마, 별칭, 잘못된 요청의 JSON·YAML·NDJSON, 비공개 필드를 사용하는 호스트를 대조했다. `npm --prefix packages/cli run build`, `node artifacts/cli/dist/everlight.mjs --version --json` 통과. 표시되는 engine은 매니페스트에서 요구하는 버전이다.
+- 코어 `d3ab447` 이후에도 이전 테스트가 통과했다. 추가 복구 사례는 G3에서 직접 검증한다. 다음은 G2의 Bash와 Zsh 자동 완성이다. 등록·해제에 따라 동사·리소스·옵션·식별자를 갱신하고 완성 중에 쓰기, 임의 코드 실행, 암묵적인 세션 선택이 없어야 한다.
+
 ## 2026-12-20 KST · F5 · 화면 선언·값·논리 입력과 작업 정책
 
 - `packages/cli/src/{ui,core,declarations,index,intents}.ts`, `examples/summit.ui{,-actions}.yaml`, `tests/{ui.test.ts,consumer.mjs}`, `build.mjs`. 엔진 `Screen`으로 UI 선언을 합성·검사하고 배치, 미해결 바인딩, 포커스와 버튼 명령을 읽는다. 게임 상태는 월드의 타임라인이나 명시한 세션과 게임이 없는 배경 월드에서 가져온다. 명령은 관찰만 한다. `validate task`는 엔진 작업 정책을 검증하고 호스트 작업을 호출하지 않는다.

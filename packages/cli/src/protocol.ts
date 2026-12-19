@@ -66,6 +66,24 @@ export type Environment = {
   readonly checkProject?: () => Promise<void>
 }
 
+/** Project host callbacks may rely on class-private state. Preserve their
+ * receiver when scoping a command or replacing its cancellation signal. */
+export function bindEnvironment(host: Environment): Environment {
+  return {
+    project: host.project,
+    permissions: host.permissions,
+    read: host.read.bind(host),
+    readBinary: host.readBinary?.bind(host),
+    stdin: host.stdin?.bind(host),
+    signal: host.signal,
+    timeoutMs: host.timeoutMs,
+    onEvent: host.onEvent?.bind(host),
+    subscribeFile: host.subscribeFile?.bind(host),
+    documents: host.documents,
+    listFiles: host.listFiles?.bind(host),
+    checkProject: host.checkProject?.bind(host),
+  }
+}
 export function reject(
   code: string,
   path: SourcePath,

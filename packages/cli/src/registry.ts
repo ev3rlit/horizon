@@ -75,7 +75,7 @@ export function jsonSchema(schema: z.ZodType) {
 }
 export function describeOperation(op: Operation) {
   const { args, result, invoke: _, ...policy } = op
-  return { ...policy, arguments: jsonSchema(args), result: jsonSchema(result) }
+  return { ...policy, arguments: jsonSchema(args), result: z.toJSONSchema(result, { io: 'output' }) }
 }
 export function describeResource(resource: Resource) {
   return {

@@ -3,6 +3,7 @@ import { asIssue, EngineFault, milliseconds, ok, runTask, task, timeout, using }
 import { readSession, sessionFile } from './checkpoints.js'
 import { capacity, position } from './journal.js'
 import {
+  bindEnvironment,
   name,
   ObservedFailure,
   reject,
@@ -64,7 +65,7 @@ export const watchEvents = operation({
           async (subscription, { signal }) => {
             do {
               signal.throwIfAborted()
-              const { value } = await readSession({ ...env, signal }, session)
+              const { value } = await readSession({ ...bindEnvironment(env), signal }, session)
               signal.throwIfAborted()
               latest = value.latest
               earliest = value.history[0].sequence

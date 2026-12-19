@@ -26,7 +26,7 @@ export type Invocation = {
   readOnly?: boolean
 }
 
-function fields(op?: Operation) {
+export function fields(op?: Operation) {
   const all = new Map<string, { key: string; type: unknown; schema: z.ZodType }>()
   for (const [key, schema] of Object.entries<z.ZodType>({ ...options, ...op?.args.shape })) {
     const type = jsonSchema(schema).type
@@ -38,7 +38,8 @@ function fields(op?: Operation) {
 export function usage(kind: string, op: Operation) {
   const id = op.id === 'required' ? ' <id>' : op.id ? ' [id]' : ''
   const positional = (op.positional ?? []).map((key) => ' <' + key + '>').join('')
-  return 'engine ' + op.verb + ' ' + kind + id + positional
+  const resource = op.defaultResource ? ' [' + kind + ']' : ' ' + kind
+  return 'everlight ' + op.verb + resource + id + positional
 }
 export function help(registry: Registry, [verb, kind]: string[]) {
   if (verb && kind) registry.resolve(verb, kind)
@@ -47,6 +48,8 @@ export function help(registry: Registry, [verb, kind]: string[]) {
     r.operations
       .filter((op) => !verb || verb === op.verb)
       .map((op) => ({
+        verb: op.verb,
+        kind: r.kind,
         usage: usage(r.kind, op),
         summary: op.summary,
         aliases: r.aliases ?? [],
@@ -55,18 +58,26 @@ export function help(registry: Registry, [verb, kind]: string[]) {
           .map(([flag, f]) => ({
             flag,
             type: f.type,
+            choices: jsonSchema(f.schema).enum,
             description: f.schema.description ?? jsonSchema(f.schema).description ?? '',
             required: !f.schema.safeParse(undefined).success,
           })),
         permissions: op.permissions,
+        previewPermissions: op.previewPermissions,
+        session: op.session,
+        revision: op.revision,
         effect: op.effect,
       })),
   )
   if (!commands.length) reject('verb.unknown', ['verb'], '등록되지 않은 동사입니다.')
   return {
-    usage: 'engine <verb> <resource> [id] [options]',
+    usage: 'everlight <verb> <resource> [id] [options]',
     commands,
-    global: [...fields().keys(), '--help'],
+    global: [...fields().keys(), '--help'].filter(
+      (flag) =>
+        (flag !== '--session' || commands.some((c) => c.session)) &&
+        (flag !== '--expected-revision' || commands.some((c) => c.revision)),
+    ),
   }
 }
 
@@ -77,8 +88,11 @@ export function parseArgv(
   project = '.',
 ): Invocation {
   const tokens = [...argv]
-  const showHelp =
-    !tokens.length || tokens[0] === 'help' || tokens.includes('--help') || tokens.includes('-h')
+  if (tokens[0] === '--version' || tokens[0] === '-V') tokens[0] = 'version'
+  const helpCount =
+    Number(tokens[0] === 'help') + tokens.filter((t) => t === '--help' || t === '-h').length
+  if (helpCount > 1) reject('option.duplicate', ['arguments', 'help'], '도움말을 한 번만 지정하세요.')
+  const showHelp = !tokens.length || helpCount === 1
   let helpTarget: string[] | undefined
   if (showHelp) {
     if (tokens[0] === 'help') tokens.shift()
@@ -94,7 +108,8 @@ export function parseArgv(
     if (fallback) tokens.splice(1, 0, fallback)
   }
   const [verb, kind, ...rest] = tokens
-  if (!verb || !kind) reject('command.missing', ['resource'], '동사와 리소스를 지정하세요.')
+  if (!verb || !kind || kind.startsWith('-'))
+    reject('command.missing', ['resource'], '동사와 리소스를 지정하세요.')
   const { resource, op } = registry.resolve(verb, kind)
   const specs = fields(op)
   const values = new Map<string, unknown>()
@@ -124,7 +139,11 @@ export function parseArgv(
       const raw = split < 0 ? rest[++i] : token.slice(split + 1)
       if (!raw || (split < 0 && /^--|^-[a-zA-Z]/.test(raw)))
         reject('option.value', ['arguments', key], '옵션 값이 필요합니다.', { flag })
-      value = type === 'integer' || type === 'number' ? Number(raw) : raw
+      if (type === 'integer' || type === 'number') {
+        if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(Number(raw)))
+          reject('option.number', ['arguments', key], '유한한 십진수를 입력하세요.', { flag })
+        value = Number(raw)
+      } else value = raw
     }
     assign(key, value)
   }
@@ -146,7 +165,7 @@ export function parseArgv(
     protocolVersion: '1',
     requestId: g.requestId ?? requestId,
     verb,
-    resource: { kind: resource.kind, ...(id && { id }) },
+    resource: { kind: resource.kind, ...(id !== undefined && { id }) },
     arguments: args,
     context: {
       project: g.project ?? g.context ?? project,

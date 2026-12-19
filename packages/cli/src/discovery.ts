@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import manifest from '../package.json' with { type: 'json' }
 import {
   bundleSchema,
   changeSchema,
@@ -49,6 +50,31 @@ const descriptor = z.object({
   operations: z.array(z.json()),
 })
 export const discovery: Resource[] = [
+  {
+    kind: 'cli',
+    summary: 'Everlight command line and protocol',
+    operations: [
+      operation({
+        ...read,
+        verb: 'version',
+        defaultResource: true,
+        summary: 'Show CLI version and required engine version',
+        args: empty,
+        result: z.strictObject({
+          name: text,
+          version: text,
+          protocolVersion: z.literal('1'),
+          engine: text,
+        }),
+        run: () => ({
+          name: manifest.name,
+          version: manifest.version,
+          protocolVersion: '1',
+          engine: manifest.dependencies['everlight-engine'],
+        }),
+      }),
+    ],
+  },
   {
     kind: 'context',
     aliases: ['contexts'],
