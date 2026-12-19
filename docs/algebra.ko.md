@@ -45,6 +45,10 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 
 `kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
 
+### 원인을 연결할 때의 한도
+
+`causedBy(outer, cause)`는 첫 오류의 기존 원인 뒤에 두 번째 원인 체인을 붙입니다. JSON에서 읽은 입력도 검사한 뒤 분리된 데이터를 돌려주므로 호출자가 보유한 객체는 편집할 수 있습니다. 순환 참조나 잘못된 오류는 `engine.invalidCause`의 `context.side`로 어느 쪽에서 왔는지 알려 줍니다. 연결 후 56개를 넘으면 `engine.causeDepth`에 실제 개수를, 전체 데이터 한도를 넘으면 `engine.causeLimit`에 두 코드만 남깁니다. 모두 `invariant`로 분류합니다.
+
 ### 실행 경계에서 오류를 어떻게 읽나요?
 
 `plan.tryPrepare()`는 입력을 검사하고 아직 0초의 규칙을 실행하지 않은 실행기를 돌려줍니다. `plan.tryCreate()`는 0초까지 실행합니다. `run.tryRead(ref)`와 `run.trySnapshot()`도 결과를 반환합니다. 기존 예외 방식의 `prepare`, `create`, `read`, `snapshot`은 계속 사용할 수 있습니다.
@@ -388,6 +392,10 @@ assert.deepEqual(error.cause.path, ['load'])
 등록한 함수가 예외를 던져도 같은 경계에서 변환합니다. 입력 검증에서 발견한 여러 스키마 문제는 `schema.invalid`의 `context.issues`에 남습니다. 호출 번호를 얻기 위해 플러그인을 다시 실행하지 않습니다.
 
 ## 원본 선언에서 오류 위치 찾기
+
+일반 객체, 빈칸 없는 배열, 문자열, 유한한 수, 불리언, `null`을 조합하세요. `compileGameResult`로 직접 전달해도 `declarationWriter`와 같은 순회 규칙을 적용합니다. 접근자·숨김 속성·심벌·추가 배열 속성은 `declaration.value`, 순환 참조는 `declaration.cycle`로 거부합니다. 단일 게임에서 루트까지 합쳐 250,000개 값을 허용하고 루트 아래 깊이는 64로 제한합니다. 초과하면 `declaration.limit`입니다. 같은 객체를 여러 위치에서 참조하면 JSON으로 펼쳤을 때처럼 각 위치에서 한 번씩 셉니다.
+
+예를 들어 재생 입력 세 번째 항목의 `event`에 getter를 넣으면 `tryPrepare`는 함수를 호출하기 전에 `path: ['inputs', 2, 'event']`와 `committed: false`를 반환합니다. 검사는 일반 데이터 객체를 위한 것입니다. 외부 프로그램의 Proxy나 실행 코드를 격리하는 기능은 제공하지 않습니다.
 
 잘못된 항목이 많아도 `schema.invalid` 오류 하나에 담기는 상세 진단은 처음 200건입니다. 나머지가 있으면 `context.totalIssues`와 `context.omittedIssues`를 함께 반환합니다. `context.issues`의 각 경로는 검증한 문서를 기준으로 합니다. `plan.tryPrepare({inputs})`의 경우 배열 번호 앞에 `inputs`가 붙습니다.
 

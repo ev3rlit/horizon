@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { diagnosticLimit } from './diagnostic-page.js'
-import { checkTree, freeze } from './declarations.js'
+import { checkTree, freeze, treeViolation } from './declarations.js'
 
 export const errorCode = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$/)
 export const errorKind = z.enum(['rejection', 'failure', 'cancelled', 'invariant'])
@@ -40,14 +40,24 @@ export type Failure = Readonly<{ ok: false; error: EngineIssue }>
 export type Result<T> = Success<T> | Failure
 type Details = Partial<Omit<EngineIssue, 'code'>>
 
+const verified = new WeakSet<EngineIssue>()
+
 /** Parse detached, finite JSON before following cause links. Device handles,
  * cyclic causes and host exception objects never enter public diagnostics. */
 export function readIssue(input: unknown): EngineIssue {
+  if (input && typeof input === 'object' && verified.has(input as EngineIssue))
+    return input as EngineIssue
   checkTree(input)
-  return freeze(errorSchema.parse(input))
+  const data = freeze(errorSchema.parse(input))
+  verified.add(data)
+  return data
 }
 export function issue(code: string, details: Details = {}): EngineIssue {
-  return readIssue({ kind: 'failure', phase: 'runtime', path: [], context: {}, ...details, code })
+  const fields = Object.getOwnPropertyDescriptors(details)
+  Reflect.deleteProperty(fields, 'code')
+  return readIssue(
+    Object.defineProperties({ kind: 'failure', phase: 'runtime', path: [], context: {}, code }, fields),
+  )
 }
 export const ok = <T>(value: T): Success<T> => Object.freeze({ ok: true, value })
 export const err = (error: EngineIssue): Failure => Object.freeze({ ok: false, error: readIssue(error) })
@@ -145,7 +155,22 @@ export function asIssue(
   try {
     const data = typeof error === 'object' && error !== null && faults.get(error)
     if (data) return data
-    if (error instanceof z.ZodError) return schemaIssue(error)
+    const violation = treeViolation(error)
+    if (violation)
+      return issue(violation.code, {
+        phase: 'validation',
+        path: violation.path,
+        message: violation.message,
+      })
+    // Validator instance checks may themselves consult properties of a
+    // thrown value. Only try that protocol for an own data array of issues.
+    if (
+      error &&
+      typeof error === 'object' &&
+      Array.isArray(Object.getOwnPropertyDescriptor(error, 'issues')?.value) &&
+      error instanceof z.ZodError
+    )
+      return schemaIssue(error)
     if (typeof error === 'string') return issue(code, { phase, message: error })
     if (error instanceof Error) {
       const own = Object.getOwnPropertyDescriptor(error, 'message')
@@ -172,11 +197,32 @@ export function attempt<T>(
 /** A handler can fail with a cause of its own. Attach the original rejection
  * at the end of the chain, rather than losing either of the two failures. */
 export function causedBy(outer: EngineIssue, cause: EngineIssue): EngineIssue {
+  // This public boundary also accepts detached JSON. Validate both inputs
+  // before walking cause links or freezing any caller-owned references.
+  let side = 'outer'
+  try {
+    outer = readIssue(outer)
+    side = 'cause'
+    cause = readIssue(cause)
+  } catch {
+    return issue('engine.invalidCause', { kind: 'invariant', phase: 'validation', context: { side } })
+  }
   const chain: EngineIssue[] = []
   for (let part: EngineIssue | undefined = outer; part; part = part.cause) chain.push(part)
   let count = chain.length
   for (let part: EngineIssue | undefined = cause; part; part = part.cause) count++
   if (count > 56)
     return issue('engine.causeDepth', { kind: 'invariant', context: { code: outer.code, depth: count } })
-  return freeze(chain.reduceRight((inner, item) => ({ ...item, cause: inner }), cause))
+  const joined = chain.reduceRight((inner, item) => ({ ...item, cause: inner }), cause)
+  // Two individually valid envelopes can exceed the shared JSON budget.
+  try {
+    checkTree(joined)
+  } catch {
+    return issue('engine.causeLimit', {
+      kind: 'invariant',
+      context: { code: outer.code, cause: cause.code },
+    })
+  }
+  verified.add(joined)
+  return freeze(joined)
 }

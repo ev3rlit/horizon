@@ -1,4 +1,4 @@
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, walkData } from '../declarations.js'
 import type { z } from 'zod'
 import { bundleSchema, querySchema, type Bundle, type KeyPart, type Query, type Row } from './schema.js'
 
@@ -84,11 +84,12 @@ export type DataTable = ReturnType<typeof table>
 export function openCatalogs(source: unknown, expectedVersion?: number) {
   // Bound each recursive row independently, including cyclic host values.
   // A large table can still hold more values than a single game declaration.
-  if (source && typeof source === 'object') {
-    if ('collections' in source && source.collections && Object.hasOwn(source.collections, '__proto__'))
-      throw new TypeError('컬렉션에서 __proto__ 키를 사용할 수 없습니다.')
-    if ('rows' in source && Array.isArray(source.rows)) for (const row of source.rows) checkTree(row)
-  }
+  walkData(source, {
+    nodes: Number.MAX_SAFE_INTEGER,
+    // collections.<name>.indexes[n].fields[m] is the deepest metadata field.
+    depth: 6,
+    independent: (path) => path.length === 2 && path[0] === 'rows' && typeof path[1] === 'number',
+  })
   const doc = bundleSchema.parse(source)
   if (expectedVersion !== undefined && expectedVersion !== doc.schemaVersion)
     throw Error('Expected game data schema version ' + expectedVersion)
@@ -136,6 +137,7 @@ export function openCatalogs(source: unknown, expectedVersion?: number) {
     return linked
   }
   function query(input: Query): readonly Row[] {
+    checkTree(input)
     const { select, follow } = querySchema.parse(input)
     const data = collection(select.collection)
     let result: readonly Row[]

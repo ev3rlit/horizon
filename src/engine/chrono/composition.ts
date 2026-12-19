@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkTree } from '../declarations.js'
 import { LoadLocation, ParseInLocation, RFC3339Nano, UTC, Unix } from './go/index.js'
 import { seconds, span, type Span } from './units.js'
 import type { Seconds } from '../composition/schema.js'
@@ -114,6 +115,7 @@ export const clock = (origin: InstantSpec, speed = rate('1s')) =>
 
 /** Seek by absolute elapsed time, with no host timers or mutable clock in the IR. */
 export function compileClock(document: unknown) {
+  checkTree(document)
   const spec = clockSchema.parse(document)
   // Normalize authoring spellings such as "1h" and "3600s" in the IR.
   // Calendar adjustments remain ordered; an elapsed day is not a calendar day.

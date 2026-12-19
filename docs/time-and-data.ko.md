@@ -43,6 +43,8 @@ assert.equal(run.read(ref('Sky', 'opening')), 0)
 
 ## 2. 데이터 조회도 합성하기
 
+`compileClock`의 원본 선언과 `openCatalogs`의 표, 조회 요청에도 [일반 데이터 검사](algebra.ko.md#원본-선언에서-오류-위치-찾기)를 적용합니다. 카탈로그에서는 각 행이 250,000개 값, 깊이 64의 한도를 별도로 가집니다. 예를 들어 두 번째 행의 `list`가 너무 길면 `attempt(() => openCatalogs(data))`의 오류는 `declaration.limit`이며 `path`는 `['rows', 1, 'list']`입니다. `attempt`는 `everlight-engine/result`에서 가져옵니다.
+
 ```js
 import assert from 'node:assert/strict'
 import data from 'everlight-engine/data/catalog.json' with { type: 'json' }

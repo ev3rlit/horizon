@@ -3,7 +3,7 @@ import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
 import { checkPlayback, simulationSchema } from './composition/frame.js'
-import { checkTree } from './declarations.js'
+import { checkTree, walkData } from './declarations.js'
 
 const n = z.number()
 const bounded = ({ whole, min, max }: Range) => (whole ? z.int() : n).min(min).max(max)
@@ -581,7 +581,7 @@ export function parseWorld(source: string): World {
 }
 
 export function defineWorld(document: unknown): World {
-  if (document && typeof document === 'object' && 'simulation' in document) checkTree(document.simulation)
+  walkData(document, { independent: (path) => path.length === 1 && path[0] === 'simulation' })
   return identify(worldSchema.parse(document))
 }
 

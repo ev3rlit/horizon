@@ -1,4 +1,5 @@
-import { schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
+import { walkData } from '../declarations.js'
+import { asIssue, schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { replaySchema, type GameInput } from './schema.js'
 
 export type ErrorHandling = 'handled' | 'unhandled'
@@ -23,6 +24,12 @@ export function prepareInputs(
   accepts: (event: string, entity?: string) => boolean,
 ) {
   if (source === undefined) return []
+  try {
+    walkData(source, { prefix: ['inputs'], numbers: 'schema' })
+  } catch (failure) {
+    const error = asIssue(failure, 'validation', 'input.invalid')
+    throw new EngineFault({ ...error, context: { ...error.context, committed: false } })
+  }
   const parsed = replaySchema.safeParse(source)
   if (!parsed.success) {
     const error = schemaIssue(parsed.error, ['inputs'])

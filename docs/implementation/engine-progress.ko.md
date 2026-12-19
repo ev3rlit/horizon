@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 선언·재생·원인 데이터를 검사하는 공통 순회
+
+- `d7eee94` 이후 `src/engine/{declarations,writing,result,composition/input,chrono/composition,game-data/catalog,world}.ts`의 객체 입력을 검사했다. 접근자와 숨겨진 값, 비어 있는 배열 위치, 순환과 한도를 데이터 경로로 보고한다. 공유 객체는 펼쳐진 횟수만큼 세고 독립된 카탈로그 행과 시뮬레이션은 별도 한도를 갖는다. 오류 원인은 분리한 뒤 결합하고 동결한다. `docs/{algebra,time-and-data}.ko.md` 갱신. `world.ts`는 `defineWorld` 검사와 import 두 줄만 커밋하며 그래픽·해안·다른 작업자의 CLI 변경은 보존한다.
+- `tests/composition-declaration-boundaries.test.ts`로 기존 4건과 추가 3건 실패를 확인했다. 순환 오류의 기존 `RangeError`와 깊이 안내를 지켜야 한다는 회귀 1건을 수정했다. 56/57단계의 원인, 합친 오류 한도, 126,000개 값이 담긴 독립된 두 행, 4,294,967,295칸을 주장하는 희소 배열을 검증했다. `artifacts/engine/data-tree-{base,before,first,compat,wider-before,wider}.log` 참조.
+- `npm run check`, 관련 63건, `test:composition` 314건, `test:game-data` Go·SDK 및 15건, 11개 월드, `test:time` 19건과 6건, `test:network` 35건, `npm test` 719건, `test:consumer` 통과. `data-tree-net-full.log`와 `data-tree-consumer.log` 참조.
+- `npm run bench:composition`과 별도 재측정 `node --expose-gc artifacts/engine/measure-declarations.mjs`에서 양쪽 상태를 검사했다. M1 Max, 4,096개 엔티티, ABBA 순서 각 16회 중앙값. 원시 객체 컴파일 123.01 → 150.81ms, 입력 4,096개 준비 2.77 → 5.38ms, 입력 8,192회 전달 15.20 → 15.98ms. `data-tree-metrics.json`은 같은 프로세스에서 GC를 요청하고 검사를 포함한 비교다. `data-tree-abba.log`의 별도 프로세스 결과와 절대 시간을 섞지 않는다.
+- 다음은 `GamePlan`에서 한 번 검사한 입력과 시간 격자를 독립된 재생에 공유하는 것이다. 재생 명세의 접근자부터 차단하고, 동시·교차 실행과 기존 `replayFrames`에서 오류·결정·출력·상태 순서가 같은지 검사한 뒤 준비 비용을 재측정한다.
+
 ## 2026-12-20 KST · 대량 스키마 오류와 선언 검사 작업의 수명
 
 - `0e47d3c` 이후 `src/engine/{result,diagnostics,diagnostic-page,authoring,composition/input}.ts`에서 검증별 오류 상세를 첫 200건으로 제한하고 생략 수를 첫 항목에 보존한다. 재생의 각 빨간 표시가 `inputs` 아래 원본을 가리킨다. `scripts/{inspect-game,language-server}.ts`, `src/studio/SourceInspector.tsx`와 `docs/{algebra,language-server}.ko.md`에 반영했다. 호스트가 던진 엔진 오류 흉내 객체에서 getter를 실행하거나 예외를 재발생시키지 않는다.
