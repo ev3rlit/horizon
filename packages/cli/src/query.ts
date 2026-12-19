@@ -1,6 +1,17 @@
 import { z } from 'zod'
 import {
   asIssue,
+  above,
+  below,
+  equals,
+  not,
+  and,
+  atLeast,
+  ref,
+  compileGame,
+  conditionSchema,
+  type Expression,
+  type GamePlan,
   openCatalogs,
   querySchema,
   domainSchema,
@@ -11,16 +22,16 @@ import {
 import { passThrough, readFile } from './contracts.js'
 import { readAuxiliary, readDocument, source } from './input.js'
 import { entityId } from './program.js'
-import { parse, reject, text, type Environment } from './protocol.js'
+import { parse, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const comparisons = {
-  '<': (a: number, b: number) => a < b,
-  '>': (a: number, b: number) => a > b,
-  '==': (a: number, b: number) => a === b,
-  '!=': (a: number, b: number) => a !== b,
-  '<=': (a: number, b: number) => a <= b,
-  '>=': (a: number, b: number) => a >= b,
+  '<': below,
+  '>': above,
+  '==': equals,
+  '!=': (a: Expression, b: Expression) => not(equals(a, b)),
+  '<=': (a: Expression, b: Expression) => not(above(a, b)),
+  '>=': atLeast,
 }
 const predicate = z.strictObject({
   component: entityId,
@@ -39,6 +50,7 @@ export const entityQuerySchema = z.strictObject({
       layer: entityId.optional(),
     })
     .optional(),
+  predicate: conditionSchema.optional(),
   where: z.array(predicate).min(1).max(64).optional(),
   related: z.strictObject({ entity: entityId, relation: entityId }).optional(),
   sort: z.strictObject({ component: entityId, order: z.enum(['asc', 'desc']) }).optional(),
@@ -48,6 +60,9 @@ export const entityQuerySchema = z.strictObject({
 type Query = z.output<typeof entityQuerySchema>
 export const queryOptions = {
   query: text.describe('Entity query in a JSON or YAML file').optional(),
+  predicate: text
+    .describe('Engine condition file evaluated relative to each matching entity')
+    .optional(),
   with: text.describe('Required components, comma separated').optional(),
   where: text.describe('One numeric comparison, e.g. speed < 4').optional(),
   within: text
@@ -113,6 +128,7 @@ export async function entityQuery(env: Environment, args: Options) {
   return parse(
     entityQuerySchema,
     {
+      ...(args.predicate && { predicate: await readAuxiliary(env, args.predicate, 'predicate') }),
       ...(args.within && { within: sphere(args.within, args.layer) }),
       ...(args.with && { with: components(args.with) }),
       ...(args.select && { select: components(args.select) }),
@@ -134,7 +150,12 @@ export const page = z.strictObject({
 })
 /** Membership and relationship traversal use the actual ECS layout. Sorting,
  * filtering and projection apply only to observations, never to game state. */
-export function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[]) {
+export function selectEntities(
+  run: Simulation,
+  query: Query,
+  bodies?: readonly Body[],
+  plan?: GamePlan,
+) {
   const { where = [], sort, related, select } = query
   const required = new Set([...(query.with ?? []), ...where.map((p) => p.component), ...(select ?? [])])
   if (sort) required.add(sort.component)
@@ -182,9 +203,15 @@ export function selectEntities(run: Simulation, query: Query, bodies?: readonly 
     ids = ids.filter((id) => intersected.has(id))
   }
   const read = (entity: string, component: string) => run.read({ kind: 'ref', entity, component })
-  const matches = ids.filter((id) =>
-    where.every(({ component, op, value }) => comparisons[op](read(id, component), value)),
-  )
+  const terms = where.map(({ component, op, value }) => comparisons[op](ref(component), value))
+  const simple = terms.length ? and(...terms) : undefined
+  const condition =
+    simple && query.predicate ? and(simple, query.predicate) : (simple ?? query.predicate)
+  let matches = ids
+  if (condition) {
+    const current = plan ?? compileGame(run.ir)
+    matches = ids.filter((id) => unwrap(unwrap(current.predicate(id, condition)).evaluate(run)))
+  }
   if (sort) {
     const direction = sort.order === 'desc' ? -1 : 1
     matches.sort(

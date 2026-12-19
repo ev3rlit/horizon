@@ -40,7 +40,12 @@ export const entity: Resource = {
           }))
         const data = await program(env, args)
         return simulate(data, false, (run) => ({
-          page: selectEntities(run, query, data.kind === 'domain' ? data.ir.bodies : undefined),
+          page: selectEntities(
+            run,
+            query,
+            data.kind === 'domain' ? data.ir.bodies : undefined,
+            data.plan,
+          ),
         })).page
       },
     }),

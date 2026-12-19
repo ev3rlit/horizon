@@ -1,0 +1,8 @@
+kind: and
+conditions:
+  - kind: below
+    left: {kind: ref, component: speed}
+    right: {kind: ref, component: pace}
+  - kind: equals
+    left: {kind: ref, component: insulation}
+    right: 0

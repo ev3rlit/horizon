@@ -33,6 +33,17 @@ export {
 } from '../../../src/engine/network/index.js'
 export { declarationReader } from '../../../src/engine/authoring.js'
 export {
+  above,
+  below,
+  equals,
+  not,
+  and,
+  atLeast,
+  expressionSchema,
+  conditionSchema,
+  type Condition,
+  type Expression,
+  type Observation,
   changeSchema,
   compareReplays,
   compileGame,

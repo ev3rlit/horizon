@@ -99,6 +99,21 @@ try {
     cli(['--request', '-', '--read-only'], 0, saved),
     cli(['inspect', 'entity', 'Scout', ...params, '--request-id', 'saved']),
   )
+  const examples = 'node_modules/@everlight/cli/examples/'
+  const measured = cli([
+    'query',
+    'formula',
+    'Scout',
+    ...params,
+    '--expression',
+    examples + 'scout.formula.yaml',
+  ]).value
+  assert.equal(measured.value, 12.5)
+  assert.deepEqual(measured.reads, ['Scout.warmth', 'Scout.speed'])
+  assert.equal(
+    cli(['get', 'entities', ...params, '--predicate', examples + 'cold.predicate.yaml']).value.matched,
+    1,
+  )
   const malformed = cli(['validate', 'game', '--stdin'], 1, '{"version":')
   const diagnostic = cli(['explain', 'error', '--stdin'], 0, JSON.stringify(malformed)).value
   assert.equal(diagnostic.requestId, malformed.requestId)

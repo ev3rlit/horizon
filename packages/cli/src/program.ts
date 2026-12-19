@@ -147,7 +147,20 @@ export function simulate<T>(
   const run = plan.prepare({ seed, inputs, ...events.observers })
   try {
     const result = run.tryAdvanceTo(at)
-    if (!result.ok) throw new ObservedFailure(result.error, { ...project(run), ...events.report() })
+    if (!result.ok) {
+      // The inspection itself can fail (for example a user formula at the
+      // stopped frame). The first error still belongs to the simulation.
+      let partial
+      try {
+        partial = project(run)
+      } catch (error) {
+        partial = {
+          state: run.inspect(),
+          observationError: asIssue(error, 'runtime', 'observation.read'),
+        }
+      }
+      throw new ObservedFailure(result.error, { ...partial, ...events.report() })
+    }
     return { ...project(run), ...events.report() }
   } finally {
     run.dispose()

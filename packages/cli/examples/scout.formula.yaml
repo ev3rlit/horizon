@@ -1,0 +1,3 @@
+kind: divide
+left: {kind: ref, component: warmth}
+right: {kind: ref, component: speed}

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · G9 · 게임과 동일한 읽기 전용 관찰식
+
+- `packages/cli/src/{observations,core,entities,index,program,query}.ts`, `examples/{cold.predicate,scout.formula}.yaml`, `tests/{observations.test.ts,consumer.mjs}`. 코어 `0c6be3e`의 수식·조건식 스키마와 컴파일러를 공개 어댑터에 연결했다. `query formula|predicate <엔티티>`, `explain`과 `get entities --predicate`가 게임·시나리오·도메인·저장 세션에 동작한다. `--where`의 비교도 코어 DSL로 조합한다. 조건 파일은 엔티티별로 바인딩하며 없는 참조를 값 0으로 간주하지 않는다.
+- `node --import tsx packages/cli/src/main.ts query formula Scout -f works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --expression packages/cli/examples/scout.formula.yaml --json`. 5초 15, 5.5초 12.5, 감속 조건 거짓→참. 관계·시각·등록된 연산과 단락 평가, 임의 코드 거부, 세션 바이트 보존을 SDK 및 엔진과 대조했다. 정지한 게임의 조회식도 실패할 때 주 오류가 바뀌던 문제는 별도의 `observed.observationError`로 해결했다. 최초 3건 및 오류 우선순위 1건 실패 뒤 A 전용 검사 `artifacts/cli/phase-g9.log` 102건, 설치본 통과.
+- 다음은 H1의 재현 가능한 측정이다. 새 프로세스와 이미 로드된 서비스, 엔진 처리, 기존 세션 복원, 탐색·스키마 조회의 검증된 작업을 분리해 표본 수와 중앙값, 상위 지연을 기록한다. 화면 첫 변화는 별도 Studio 검사로 다룬다.
+
 ## 2026-12-20 KST · G8 · 확장의 등록 불변식과 호스트 권한
 
 - `packages/cli/src/{registry,options,argv,input,service,sessions}.ts`, `tests/registry.test.ts`. 중복된 전역·로컬 플래그, 존재하지 않는 위치 인자, 효과에 필요한 권한 또는 미리보기 인자가 없는 연산을 등록 전에 거부한다. 위치와 권한 배열은 복사·고정한다. 구조화된 옵션은 엔진 JSON 로더로 해석한다. 읽기 및 미리보기의 저장 포트로는 커밋할 수 없고 파일시스템 권한 없는 호스트의 파일 읽기도 차단된다. 신뢰된 등록 함수의 호스트 계약이며 임의의 외부 플러그인을 실행하는 샌드박스 기능은 제공하지 않는다.
