@@ -5,6 +5,8 @@ import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
 import { stringify } from 'yaml'
+import { bind, atTick, signal, inlet, cadence, remap, signals } from '../src/engine/signals/index.ts'
+import { quantity, per, normalized, accelerationRange } from '../src/engine/units/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
 import { streaming, meters, grid, asset, chunk } from '../src/engine/streaming/index.ts'
@@ -20,6 +22,7 @@ import {
 } from '../src/engine/network/index.ts'
 import {
   game,
+  frequency,
   entity,
   component,
   compileGame,
@@ -109,6 +112,24 @@ const study = trials(
 const studyFile = join(output, 'harbor.trials.json')
 const studyText = JSON.stringify(study, null, 2)
 await writeFile(studyFile, studyText)
+const pulse = cadence('physics', frequency(60))
+const amplitude = signal(ref('Audio', 'level'), normalized(), 'audio')
+const gravity = inlet(ref('Body', 'gravity'), accelerationRange(2, 20), pulse)
+const connected = (level) =>
+  signals(
+    'Link',
+    game(
+      entity('Audio', component('level', level)),
+      entity('Body', component('gravity', 2), when(pulse.trigger, emit('gravity', ref('gravity')))),
+    ),
+    bind(gravity, remap(atTick(pulse, amplitude), normalized(), accelerationRange(2, 20))),
+  )
+const wiringText = JSON.stringify(connected(0.5), null, 2)
+const wiringFile = join(output, 'gravity.signals.json')
+await writeFile(wiringFile, wiringText)
+const measureText = stringify(per(quantity('m', 100), quantity('s', 5)))
+const measureFile = join(output, 'speed.measure.yaml')
+await writeFile(measureFile, measureText)
 const coast = streaming(
   'Route',
   grid(meters(32)),
@@ -125,6 +146,8 @@ const samples = [
   ['storage.yaml', stringify(shared), '--peer=Ada'],
   ['broken-order.json', JSON.stringify(invalid, null, 2)],
   ['route.yaml', duplicate],
+  ['bad-level.signals.json', JSON.stringify(connected(2), null, 2)],
+  ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
 ]
 const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
 const tooMany = orchard.replace('trees: 2,', 'trees: 20,')
@@ -158,7 +181,14 @@ for (const [name, text, ...args] of samples) {
   await writeFile(file, text)
   const run = spawnSync(
     process.execPath,
-    ['--import', 'tsx', 'scripts/inspect-game.ts', file, '--at=1s', ...args],
+    [
+      '--import',
+      'tsx',
+      'scripts/inspect-game.ts',
+      file,
+      ...(name.endsWith('.measure.yaml') ? [] : ['--at=1s']),
+      ...args,
+    ],
     { encoding: 'utf8' },
   )
   assert.equal(run.status, 1, run.stderr)
@@ -290,6 +320,22 @@ async function check(page, app) {
     await report.filter({ hasText: '검사 통과' }).waitFor()
     return panel.locator('.source-report dd').allTextContents()
   }
+  const calculated = await summary(measureFile, measureText)
+  assert.deepEqual(calculated, ['단위 계산', '20 m/s'])
+  await page.screenshot({ path: join(output, 'speed.png') })
+  const signalPreview = await summary(wiringFile, wiringText)
+  assert.deepEqual(signalPreview, [
+    '신호 연결',
+    '1',
+    '1',
+    '0.5초',
+    '3',
+    '2',
+    '30',
+    '0',
+    'Body.gravity · 11 m/s²',
+  ])
+  await page.screenshot({ path: join(output, 'gravity.png') })
   const coastPreview = await summary(join(output, 'coast.streaming.yaml'), coastText)
   assert.deepEqual(coastPreview, [
     '구역 선언',
@@ -532,6 +578,8 @@ async function check(page, app) {
         coastPreview,
         studyPreview,
         selected,
+        calculated,
+        signalPreview,
         plugins,
         started,
         workers: workers.size,

@@ -30,7 +30,13 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
   const kind = descend(root, ['kind'])
   if (kind === 'streaming' && path[0] === 'chunks') return ['chunks', path[1], 'source']
   if (kind === 'everlight.room' || kind === 'everlight.save') return ['snapshot', 'game']
-  if (kind === 'trials' || kind === 'domain' || kind === 'network' || kind === 'everlight.snapshot')
+  if (
+    kind === 'signals' ||
+    kind === 'trials' ||
+    kind === 'domain' ||
+    kind === 'network' ||
+    kind === 'everlight.snapshot'
+  )
     return ['game']
   if (path[0] === 'simulation') return ['simulation', 'game']
   return []
@@ -127,10 +133,16 @@ export function links(focus: Focus) {
     field === 'entity' &&
     ((kind === 'streaming' && path[0] === 'chunks' && path[2] === 'bodies' && path.length === 5) ||
       (host && path[0] === 'bodies' && path.length === 3))
+  const binding = kind === 'signals' && path[0] === 'bindings'
+  const inlet = binding && path[2] === 'target' && path[3] === 'ref' && path.length === 5
+  const outlet =
+    binding && path[2] === 'signal' && path[3] === 'source' && path[4] === 'ref' && path.length === 6
   const signal =
     !key &&
     (field === 'entity' || field === 'component') &&
-    ((kind === 'trials' && path[0] === 'signals' && path.length === 3) ||
+    (inlet ||
+      outlet ||
+      (kind === 'trials' && path[0] === 'signals' && path.length === 3) ||
       (host && path[0] === 'bindings' && path[2] === 'source' && path.length === 4) ||
       (kind === 'network' && path[0] === 'fields' && path[2] === 'signal' && path.length === 4) ||
       (path[0] === 'simulation' && path[1] === 'bindings' && path[3] === 'source' && path.length === 5))
@@ -148,17 +160,20 @@ export function links(focus: Focus) {
   const entity = sibling('entity')
   const component = sibling('component')
   const ids = new Map<string, SourcePath>()
+  const eligible = (column: { kind: string }) => !inlet || column.kind === 'component'
   for (const [i, item] of ir.entities.entries()) {
     const start = [...prefix, 'entities', i]
     if (route && field === 'entity') ids.set(item.id, [...start, 'id'])
     if (
       body ||
-      (signal && field === 'entity' && (!component || item.components.some((x) => x.id === component)))
+      (signal &&
+        field === 'entity' &&
+        item.components.some((x) => eligible(x) && (!component || x.id === component)))
     )
       refs.add(item.id, [...start, 'id'])
     if (signal && field === 'component' && (!entity || item.id === entity))
       for (const [j, column] of item.components.entries())
-        refs.add(column.id, [...start, 'components', j, 'id'])
+        if (eligible(column)) refs.add(column.id, [...start, 'components', j, 'id'])
   }
   if (body || signal) return refs.names
   const onLayer =

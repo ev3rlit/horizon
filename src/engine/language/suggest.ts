@@ -51,6 +51,7 @@ function accepts(rule: Schema, value: unknown, marker: string) {
 
 function branches(root: Schema, rule: Schema, value: unknown, marker: string, depth = 0): Schema[] {
   if (depth > 16) return []
+  if (rule.$ref === '#') return branches(root, root, value, marker, depth + 1)
   const name = rule.$ref?.match(/^#\/\$defs\/([^/]+)$/)?.[1]
   if (name && root.$defs && Object.hasOwn(root.$defs, name))
     return branches(root, root.$defs[name], value, marker, depth + 1)

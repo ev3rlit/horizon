@@ -281,6 +281,59 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.equal(await definitions(tab, row(0, 3)), null)
     await close(tab)
     assert.equal(await definitions(tab, row(13, word + 1)), null)
+    const measure = 'untitled:cruise.measure.yaml'
+    const duration = 'right: {kind: quantity, unit: kg, value: 5}'
+    const speed = ['kind: per', 'left: {kind: quantity, unit: m, value: 100}', duration].join('\n')
+    const dimension = (await open(measure, 'yaml', speed)).diagnostics[0]
+    assert.equal(dimension.code, 'unit.operation')
+    assert.deepEqual(dimension.data.source, ['right'])
+    const kg = duration.indexOf('kg')
+    const units = (await complete(measure, row(2, kg))).items
+    const seconds = units.find((item) => item.label === 's')
+    assert.ok(seconds)
+    const proposal = seconds.textEdit
+    assert.deepEqual(
+      (await change(measure, 2, { range: proposal.range, text: proposal.newText })).diagnostics,
+      [],
+    )
+    await close(measure)
+    const wireUri = 'untitled:gravity.signals.json'
+    const tick = { kind: 'cadence', id: 'physics', trigger: { kind: 'frequency', count: 60, window: 1 } }
+    const port = (entity, component) => ({
+      ref: { kind: 'ref', entity, component },
+      clock: tick,
+      space: 'scalar',
+      range: { min: 0, max: 1, unit: 'normalized' },
+    })
+    const cell = (id, name) => ({
+      kind: 'entity',
+      id,
+      rules: [],
+      components: [{ kind: 'component', id: name, initial: 0 }],
+    })
+    const content = JSON.stringify({
+      version: 1,
+      kind: 'signals',
+      id: 'Link',
+      game: { version: 1, entities: [cell('Water', 'level'), cell('Display', 'meter')], systems: [] },
+      bindings: [
+        {
+          kind: 'bind',
+          target: { kind: 'inlet', ...port('Display', 'meter') },
+          signal: { kind: 'signal', source: port('Water', 'level'), steps: [] },
+        },
+      ],
+    })
+    assert.deepEqual((await open(wireUri, 'json', content)).diagnostics, [])
+    const sourceName = content.indexOf('"level"')
+    assert.deepEqual(await definitions(wireUri, column(content.lastIndexOf('"level"') + 2)), [
+      { uri: wireUri, range: range(sourceName, sourceName + 7) },
+    ])
+    const atTarget = replace(content, '"scalar"', '"local"')
+    const wrongAxis = (await change(wireUri, 2, atTarget)).diagnostics[0]
+    assert.equal(wrongAxis.code, 'signal.space')
+    assert.deepEqual(wrongAxis.data.source, ['bindings', 0, 'target', 'space'])
+    await close(wireUri)
     const closed = await close(uri)
     assert.equal(closed.uri, uri)
     assert.deepEqual(closed.diagnostics, [])

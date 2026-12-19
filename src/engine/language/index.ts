@@ -29,6 +29,8 @@ import { uiSchema } from '../ui/schema.js'
 import { clockSchema, compileClock } from '../chrono/composition.js'
 import { taskSchema } from '../tasks.js'
 import { streamingSchema } from '../streaming/schema.js'
+import { signalsSchema } from '../signals/schema.js'
+import { measureSchema, measureKindSchema } from '../units/index.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
@@ -48,6 +50,8 @@ const linked = new Set<z.ZodType>([
   snapshotSchema,
   streamingSchema,
   trialsSchema,
+  signalsSchema,
+  measureSchema,
 ])
 
 const tagged = new Map<string, z.ZodType>([
@@ -68,6 +72,8 @@ const tagged = new Map<string, z.ZodType>([
   ['task', taskSchema],
   ['streaming', streamingSchema],
   ['trials', trialsSchema],
+  ['signals', signalsSchema],
+  ...measureKindSchema.options.map((id): [string, z.ZodType] => [id, measureSchema]),
 ])
 function schemaOf(doc: unknown, name: string) {
   if (Array.isArray(doc)) {
@@ -81,6 +87,8 @@ function schemaOf(doc: unknown, name: string) {
   if (doc && typeof doc === 'object') {
     if ('kind' in doc && typeof doc.kind === 'string' && tagged.has(doc.kind))
       return tagged.get(doc.kind)!
+    if (/\.signals\./.test(name)) return signalsSchema
+    if (/\.measure\./.test(name)) return measureSchema
     if ('terrain' in doc) return worldSchema
     if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
     if ('origin' in doc) return clockSchema

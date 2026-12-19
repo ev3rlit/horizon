@@ -33,6 +33,8 @@ const labels = {
   save: '게임 저장 파일',
   room: '서버 저장 파일',
   trials: '반복 실험',
+  measure: '단위 계산',
+  signals: '신호 연결',
   streaming: '구역 선언',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
@@ -422,6 +424,22 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.measure && (
+                <>
+                  <dt>계산 결과</dt>
+                  <dd>
+                    {result.measure.value} {result.measure.unit}
+                  </dd>
+                </>
+              )}
+              {result.signals && (
+                <>
+                  <dt>연결 수</dt>
+                  <dd>{result.signals.bindings}</dd>
+                  <dt>갱신 주기 수</dt>
+                  <dd>{result.signals.clocks}</dd>
+                </>
+              )}
               {result.save && (
                 <>
                   <dt>게임</dt>
@@ -474,16 +492,35 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
-              <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
-              <dd>{result.time}초</dd>
-              <dt>엔티티</dt>
-              <dd>{result.entities}</dd>
-              <dt>규칙</dt>
-              <dd>{result.rules}</dd>
-              <dt>{result.room ? '새 출력' : '출력'}</dt>
-              <dd>{result.outputs}</dd>
-              <dt>복구한 오류</dt>
-              <dd>{result.recovered}</dd>
+              {!result.measure && (
+                <>
+                  <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
+                  <dd>{result.time}초</dd>
+                  <dt>엔티티</dt>
+                  <dd>{result.entities}</dd>
+                  <dt>규칙</dt>
+                  <dd>{result.rules}</dd>
+                  <dt>{result.room ? '새 출력' : '출력'}</dt>
+                  <dd>{result.outputs}</dd>
+                  <dt>복구한 오류</dt>
+                  <dd>{result.recovered}</dd>
+                </>
+              )}
+              {result.signals?.values && (
+                <>
+                  <dt className="source-packages">검사 시각의 값</dt>
+                  <dd className="source-packages">
+                    {result.signals.values.map(({ target, value, unit }) => (
+                      <span key={target} data-signal>
+                        {target} · {value} {unit === 'm/s2' ? 'm/s²' : unit}
+                      </span>
+                    ))}
+                    {result.signals.bindings > result.signals.values.length && (
+                      <span>외 {result.signals.bindings - result.signals.values.length}개</span>
+                    )}
+                  </dd>
+                </>
+              )}
               {result.plugins && (
                 <>
                   <dt className="source-packages">연결한 플러그인</dt>

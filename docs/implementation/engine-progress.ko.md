@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio와 언어 서버에서 단위 계산 및 신호 연결 검사
+
+- `effb3a9` 이후 `src/engine/{review.ts,language/index.ts,language/links.ts,language/suggest.ts}`와 `src/studio/SourceInspector.tsx`에 제작 파일의 단위·연결 검증과 미리보기를 추가했다. 입력은 파생값을 포함하고 출력은 쓸 수 있는 값만 제안한다. 구간 판단과 실행은 같은 컴파일러를 사용한다. Studio는 현재 수신값을 처음 8개까지 보여 준다.
+- `tests/{composition-signal-authoring.test.ts,language-protocol.mjs,studio-source.mjs}`, `docs/{language-server,algebra}.ko.md` 갱신. `artifacts/engine/signal-editor-red.log`의 편집기 6개 실패를 수정했고, `signal-lsp.log`의 테스트 지역 변수 충돌은 `signal-lsp2.log`에서 해결을 확인했다. 실제 언어 서버를 stdio로 열어 분모의 kg→s 교체로 진단이 사라지는지, 신호 원문 이동과 좌표 오류를 확인했다.
+- `npm run check`, `build:core`, `test:composition` 430건, `worlds:check` 11개, CLI 타입과 오류 4건, `npm test` 838건, `test:consumer`, 분리 검사 26건 통과. `test:studio:source`는 Chrome WebGPU·WebGL 및 `npm run package` 결과인 Electron ASAR에서 모두 단위 20 m/s와 0.5초 기준 30회 출력·중력 11 m/s², 오류 선택 일치와 워커 0개를 확인했다. `test:composition:studio`, `test:frame-pipeline` 두 그래픽 경로, `test:player` 11개 월드 통과. `artifacts/engine/signal-{editor-all,editor-isolated,editor-full,editor-consumer,studio,studio-asar,studio-gl,player}.log`와 `signal-studio/gravity.png` 참조.
+- 다음은 48 kHz 스테레오 원본 `assets/field-audio/{water,wind}.ogg`에서 구간별 진폭을 계산해 60 Hz 수직 운동의 중력에 공급한다. 입력을 여러 크기로 잘라 보내도 같은 결과가 나고, 스냅샷 복원과 독립 거리 계산이 일치하도록 검증한다.
+
 ## 2026-12-20 KST · 단위·시계·좌표를 검사하는 신호를 기존 ECS 규칙으로 컴파일
 
 - `e4019ee` 이후 헌법 3.8의 진폭 또는 긴장도 → 물리 틱 → 중력 가속도 크기 연결을 `src/engine/signals/{schema,transform,index}.ts`, `src/engine/{interval,diagnostics}.ts`, `composition/{dsl,algebra,index}.ts`, `units/{index,range}.ts`로 구현했다. 신호 1개당 16단계, 한 주기당 연결 32개, 최대 128개 주기이며 좌표 변환은 단일 축이다. 동일 주기 연결은 쓰기 전 값을 함께 읽는다. 선언과 별도 보관하는 `sourcePath`와 `diagnoseWith`로 실행 오류를 원본에 연결한다. `diagnose`는 배열의 콜백 인덱스를 받지 않도록 단항으로 유지했다.

@@ -15,6 +15,8 @@ import { compileNetwork, inspectRoom, type RoomSummary } from './network/index.j
 import type { registry as createRegistry, PluginLock } from './plugins/index.js'
 import { compileDomain } from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
+import { measureKindSchema, measureResult, type Quantity } from './units/index.js'
+import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
 
@@ -41,6 +43,8 @@ type Linked = {
     | 'room'
     | 'streaming'
     | 'trials'
+    | 'measure'
+    | 'signals'
   entities: number
   rules: number
   plugins?: PluginLock
@@ -48,6 +52,12 @@ type Linked = {
   room?: RoomSummary
   streaming?: StreamSummary
   trials?: { runs: number; signals: number }
+  measure?: Quantity
+  signals?: {
+    bindings: number
+    clocks: number
+    values?: (Pick<Quantity, 'unit' | 'value'> & { target: string })[]
+  }
 }
 export type Validation = ReviewFailure | Linked
 export type Review = ReviewFailure | (Linked & { time: number; outputs: number; recovered: number })
@@ -86,10 +96,11 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
       lock = linked.value.lock
     }
     const source = 'read' in input ? input : read(input)
+    let wiring: SignalPlan | undefined
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
       error,
-      locations: source.diagnose(error),
+      locations: wiring ? source.diagnoseWith(wiring.sourcePath)(error) : source.diagnose(error),
     })
     const result = source.read()
     if (!result.ok) return failure(result.error)
@@ -128,6 +139,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           entities: run.ir.entities.length,
           rules: run.graph.rules.length,
           ...(lock && { plugins: lock }),
+          ...(wiring && {
+            signals: {
+              bindings: wiring.links.length,
+              clocks: new Set(wiring.links.map((x) => x.rule)).size,
+            },
+          }),
           ...(save && {
             save: {
               id: save.id,
@@ -140,6 +157,14 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!execute) return linked
         const step = run.tryAdvanceTo(time)
         if (!step.ok) return failure(step.error)
+        if (wiring && linked.signals) {
+          const { ir, links } = wiring
+          linked.signals.values = links.slice(0, 8).map(({ index, target, output }) => ({
+            target,
+            value: run.read(ir.bindings[index].target.ref),
+            unit: output.unit,
+          }))
+        }
         return { ...linked, time: run.time, outputs, recovered }
       } finally {
         run.dispose()
@@ -148,6 +173,18 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (measureKindSchema.safeParse(tag).success) {
+        const result = measureResult(doc)
+        if (!result.ok) return failure(result.error)
+        const linked: Linked = {
+          ok: true,
+          kind: 'measure',
+          entities: 0,
+          rules: 0,
+          measure: result.value,
+        }
+        return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
+      }
       if (tag === 'streaming') {
         const report = compileStreaming(doc).inspect(execute ? (through ?? 0) : undefined)
         if (!report.ok) return failure(report.error)
@@ -235,6 +272,10 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         }
         plan = compileGame(score.game)
         inputs = score.inputs ?? []
+      } else if (tag === 'signals') {
+        kind = 'signals'
+        wiring = compileSignals(doc)
+        plan = wiring.game
       } else if (tag === 'domain') {
         kind = 'domain'
         plan = compileDomain(doc).game
