@@ -49,5 +49,5 @@ await studioHost(root, dir, false, async ({ page, origin, browser, button, selec
     locations,
   }
   await writeFile(join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n')
-  console.log(dir, report)
+  console.log(dir, { ...report, locations: locations.length })
 })

@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H40 · 대량 진단의 생략 수와 원문 위치
+
+- `packages/cli/src/{core,locations,review,diagnostics,cli}.ts`, `tests/{diagnostic-limit.test.ts,browser-sdk.mjs,studio-locations.mjs,studio-parity.mjs}`, README와 명령 가이드. 코어 `d7eee94`의 `diagnosticPage`를 연결해 `omitted`를 수신하고 편집기용 진단과 오류 해설에서 상세가 생략됐을 때 `locationSummary`를 제공한다. 기본 오류 출력은 터미널 표시 수와 생략 수를 구분한다.
+- 최초 3건 실패 후 중첩된 원인 검사를 포함한 4건, A의 타입 검사와 전체 237건, `npm --prefix packages/cli run test:browser` 가이드 40블록 및 Chrome 159 Worker 22건 통과. 36,000건의 스키마 오류가 한 응답으로 전달됐고 검사기·SDK·CLI에서 상세 200건과 생략 35,800건이 일치했다. 부모 하나와 원인 241건의 총계는 242, 표시 생략은 42였다. `artifacts/cli/{phase-h40-before.log,phase-h40-focus.log,phase-h40.log,consumer.json}`.
+- `node --import tsx packages/cli/tests/studio-parity.mjs`에서 실제 Studio가 선택한 218개 위치가 일치했다. 대량 입력은 마지막 선택이 `199`, 생략은 43건이었다. Boreal 사본 동쪽 510 m·서쪽 470 m와 7,950바이트 일치. `artifacts/cli/studio-51I6zY/{report.json,limits.png}`. WebGL 2 소프트웨어 백엔드만 확인했다.
+- 다음은 비교 재생·질의·시계·플러그인·행동의 표준 입력 연결이다. 재생을 두 선언과 비교할 때 공유하는 입력을 한 번만 읽고 여러 피연산자가 동시에 `-`를 지정하면 첫 파일을 열기 전에 거부해야 한다.
+
 ## 2026-12-20 KST · H39 · 처리기 선택과 재생 입력 소비 위치
 
 - `packages/cli/src/{program,protocol,journal,sessions,checkpoints,declarations,domains,behavior,autosave}.ts`, `tests/error-handling.test.ts`, `examples/ferry.*`, README와 명령 가이드. 코어 `0e47d3c`의 `tryPrepare`·`trySnapshot`과 `onError(error, handling)`를 사용한다. 진단과 같은 순서의 `diagnosticHandling`, 실패 당시의 `observed.replayCursor`, 세션 진단 이벤트의 `handling`을 추가했다. 이전 기록에는 분류를 추정하지 않는다.

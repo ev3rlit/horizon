@@ -122,6 +122,30 @@ export async function sourceParity({ page, button }, dir, boreal) {
     assert.equal(await readFile(join(dir, name), 'utf8'), text)
   }
   await page.screenshot({ path: join(dir, 'selected.png') })
+  // Exhaust the validator's detail budget. Check the visible count as well
+  // as the spans Studio actually selects, including the final retained item.
+  const many = JSON.stringify(
+    {
+      version: 1,
+      systems: [],
+      entities: [0, 1, 2].map((i) => ({
+        kind: 'entity',
+        id: 'Post' + i,
+        rules: [],
+        components: Array.from({ length: i === 2 ? 3 : 120 }, (_, n) => 120 * i + n),
+      })),
+    },
+    null,
+    2,
+  )
+  const name = 'large.json'
+  await open(field, name, many)
+  const large = cli(['diagnose', 'source', '--project', dir, '-f', name]).value
+  assert.deepEqual(large.locationSummary, { total: 243, omitted: 43, causes: 0 })
+  await compare({ locations: large.diagnostics }, many)
+  assert.equal(checked.at(-1).selection, '199')
+  assert.equal(await panel.locator('[data-omitted]').getAttribute('data-omitted'), '43')
+  await page.screenshot({ path: join(dir, 'limits.png') })
   const file = 'orchard.scenario.yaml',
     plugins = 'orchard.plugins.yaml'
   const main = await readFile(join(root, 'works', file), 'utf8')

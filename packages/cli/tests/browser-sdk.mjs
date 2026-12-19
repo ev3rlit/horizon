@@ -209,6 +209,19 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   for (const key of [coast, route, harbor, assets, depart, arrive, voyage])
     files.push([key, await get(join(dir, key))])
+  const large = 'invalid-posts.json'
+  const incorrect = JSON.stringify({
+    version: 1,
+    systems: [],
+    entities: [0, 1, 2].map((i) => ({
+      kind: 'entity',
+      id: 'Post' + i,
+      rules: [],
+      components: Array.from({ length: i === 2 ? 3 : 120 }, (_, n) => 120 * i + n),
+    })),
+  })
+  await writeFile(join(dir, large), incorrect)
+  files.push([large, incorrect])
   const views = [
     {
       ...request,
@@ -232,6 +245,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       arguments: { file: coast, actions: route, assets, seed: 7 },
     },
     { ...run, requestId: 'voyage', arguments: { file: voyage } },
+    {
+      ...request,
+      requestId: 'many-errors',
+      verb: 'diagnose',
+      resource: { kind: 'source' },
+      arguments: { file: large },
+    },
   ]
   const commands = [
     request,
@@ -378,6 +398,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       visit.result.events.map((e) => e.output),
       actual[19].value.events.map((e) => e.output),
     )
+    const bulk = actual[21].value
+    assert.deepEqual(bulk.locationSummary, { total: 243, omitted: 43, causes: 0 })
+    const last = bulk.diagnostics.at(-1)
+    assert.equal(incorrect.slice(last.start.offset, last.end.offset), '199')
     return {
       version: browser.version(),
       responses: actual.length,

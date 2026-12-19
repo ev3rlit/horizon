@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { errorCode, errorKind, errorPhase, issue, type Diagnostic, type SourcePath } from './core.js'
+import {
+  diagnosticPage,
+  errorCode,
+  errorKind,
+  errorPhase,
+  issue,
+  type Diagnostic,
+  type SourcePath,
+} from './core.js'
 import type { Diagnose } from './input.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))
@@ -23,8 +31,19 @@ export const locationSchema = z.strictObject({
   parent: z.int().nonnegative().optional(),
   branch: z.int().nonnegative().optional(),
   validator: z.string().optional(),
+  omitted: z.int().positive().optional(),
   file: z.string().optional(),
 }) satisfies z.ZodType<Diagnostic>
+
+export const locationSummary = z.strictObject({
+  total: z.int().positive(),
+  causes: z.int().nonnegative(),
+  omitted: z.int().positive(),
+})
+export function displayLocations(locations: readonly Diagnostic[]) {
+  const { entries, total, causes, omitted } = diagnosticPage(locations)
+  return { entries, ...(omitted > 0 && { locationSummary: { total, causes, omitted } }) }
+}
 
 /** A combined document keeps the engine path, but the supplied subtree
  * belongs to a separate file. Resolve each schema issue independently. */

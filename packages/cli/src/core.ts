@@ -85,6 +85,7 @@ export {
   declarationReader,
   declarationSource,
   declarationWriter,
+  diagnosticPage,
   type Diagnostic,
 } from '../../../src/engine/authoring.js'
 export {

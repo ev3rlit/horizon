@@ -270,6 +270,7 @@ fi
 
 - `exact`는 오류 지점, `ancestor`는 가장 가까운 상위 선언, `generated`는 합성 호출, `syntax`는 구문 오류를 가리킨다. 카탈로그로 생성한 경우 `origin`에는 원본 질의와 결과 행 번호가 함께 남는다.
 - 표준 입력이나 파일을 해석하지 못하면 `error.code`는 `input.syntax`다. 현재 코어의 구문 오류 코드는 `error.cause.code`에 `declaration.invalid`로 보존한다. 이전 개발본은 같은 위치에 `syntax.invalid`를 사용했다. 실행 중 수집한 `diagnostics`의 위치는 같은 순서의 `diagnosticLocations`에 있다.
+- 검증기 하나가 상세 200건을 넘기면 첫 위치의 `omitted`와 `error.context.omittedIssues`에 생략 수가 들어간다. `diagnose source`와 `explain error`는 하위 원인까지 합해 처음 200건을 보여 준다. 생략된 위치가 있으면 `locationSummary`에 전체 건수 `total`, 그중 원인에 속한 건수 `causes`, 상세에서 빠진 건수 `omitted`가 들어간다. `explain error`의 `truncated`도 참이다. 터미널의 기본 오류 표시는 이 중 32개 위치까지다.
 - 수식·조건식의 `error.path`는 엔진이 컴파일한 식의 경로다. `--where`와 `--predicate`를 결합하면 엔진의 `conditions[1]`이 조건식 파일의 루트에 해당한다. `locations[].source`는 사용자가 입력한 파일 안의 경로다. `--query`로 지정한 파일에서는 `predicate` 아래를 가리킨다.
 - 게임이 중단된 프레임에서 조회도 실패하면 `error`와 `locations`에 실행 실패를, `observed.observationError`와 `observed.observationLocations`에 조회 실패를 담는다. 원문을 알 수 없는 오류에는 위치를 붙이지 않는다.
 - `--navigation`의 비용·명령 오류는 경로 파일을 가리킨다. UI 패널을 합칠 때 중복 ID의 `path`는 합친 트리의 인덱스이며 `source`는 원래 패널 파일의 인덱스다. UI 입력은 `actions` 아래의 경로와 원본 배열의 위치를 함께 보존한다.

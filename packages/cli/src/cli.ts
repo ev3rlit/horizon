@@ -3,7 +3,7 @@ import { readDocument, inputPath } from './input.js'
 import { preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { declarationJSON, serializeJSON } from './json.js'
-import { declarationWriter } from './core.js'
+import { declarationWriter, diagnosticPage } from './core.js'
 import { stringify } from 'yaml'
 import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
 import { parseCommand, requestIdOf } from './wire.js'
@@ -38,13 +38,19 @@ function textOutput(response: Response, options?: Invocation) {
           .replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
       },
     )
-    for (const item of response.locations?.slice(0, 32) ?? []) {
+    const page = diagnosticPage(response.locations ?? [])
+    const visible = page.entries.slice(0, 32)
+    for (const item of visible) {
       const file = (item.file ?? '-').replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
       const at = [file, item.start.line, item.start.column].join(':')
       lines.push('  ' + [at, item.match, item.code].join(' · '))
     }
-    if (report.truncated || (response.locations?.length ?? 0) > 32)
-      lines.push('  …  Use --json to inspect the full failure.')
+    if (page.total > visible.length)
+      lines.push('  …  ' + visible.length + ' of ' + page.total + ' locations shown.')
+    if (page.omitted)
+      lines.push('  ' + page.entries.length + ' details retained · ' + page.omitted + ' omitted.')
+    if (report.truncated || page.total > visible.length)
+      lines.push('  Use --json to inspect the recorded failure.')
     return lines.join('\n')
   }
   if (options?.command.verb === 'complete' && options.command.resource.kind === 'shell')

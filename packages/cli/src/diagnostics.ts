@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { errorSchema, parallelReport, readIssue, type EngineIssue } from './core.js'
 import { readFile, passThrough } from './contracts.js'
 import { readDocument, source } from './input.js'
-import { locationSchema } from './locations.js'
+import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { identifier } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -100,10 +100,20 @@ export const errors: Resource = {
         diagnostics: z.array(entry),
         locations: z.array(locationSchema).optional(),
         truncated: z.boolean(),
+        locationSummary: locationSummary.optional(),
       }),
       async run({ env }, args) {
         const { error, ...meta } = problem(await readDocument(env, args))
-        return { ...meta, ...diagnostics(error) }
+        const report = diagnostics(error)
+        if (!('locations' in meta) || !meta.locations) return { ...meta, ...report }
+        const { entries, ...summary } = displayLocations(meta.locations)
+        return {
+          ...meta,
+          ...report,
+          locations: entries,
+          ...summary,
+          truncated: report.truncated || !!summary.locationSummary,
+        }
       },
     }),
   ],

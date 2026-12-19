@@ -10,7 +10,7 @@ import {
 import { passThrough, readFile } from './contracts.js'
 import { auxiliaryText, readDeclarationText } from './input.js'
 import { installed } from './packages.js'
-import { locationSchema } from './locations.js'
+import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, scenarioSources, type Playback } from './program.js'
 import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -100,13 +100,17 @@ export const sourceReview: Resource = {
       verb: 'diagnose',
       summary: 'Return editor diagnostics for an in-progress declaration without running it',
       args: z.strictObject(author),
-      result: z.strictObject({ valid: z.boolean(), diagnostics: z.array(locationSchema) }),
+      result: z.strictObject({
+        valid: z.boolean(),
+        diagnostics: z.array(locationSchema),
+        locationSummary: locationSummary.optional(),
+      }),
       async run({ env }, args) {
         const input = await readDeclarationText(env, args, { editing: true })
         const tools = await language(env, args)
         checkCancelled(env.signal)
-        const diagnostics = tools.diagnostics(input)
-        return { valid: diagnostics.length === 0, diagnostics }
+        const { entries: diagnostics, ...summary } = displayLocations(tools.diagnostics(input))
+        return { valid: diagnostics.length === 0, diagnostics, ...summary }
       },
     }),
     operation({
