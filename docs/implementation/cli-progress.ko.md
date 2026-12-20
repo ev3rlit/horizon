@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H70 · 채널별 PCM 측정과 단위 식으로 물체 만들기
+
+- `packages/cli/src/{core,declarations,physical-authoring,pcm}.ts`, `tests/{pcm.test.ts,browser-sdk.mjs}`, `examples/chorus.pcm.yaml`, README와 명령 가이드. `create meter`는 공개 주기와 RMS·피크를 사용한다. `create motion`은 높이·중력·선택 속도·허용 범위의 원문을 따로 추적하고 코어 `motionOptions`의 기본값을 적용한다. `query meter --pcm <경로>`는 원본 숫자 범위를 검사한 뒤 Float32 채널을 `MeterPlan.read`에 넘긴다.
+- `node --import tsx --test packages/cli/tests/pcm.test.ts` 4건이 구현 전 실패하고 이후 통과했다. 반대 위상 스테레오에서 진폭 0.5와 0을 얻고 끝의 불완전 프레임은 `pending`에만 남았다. 500ms 구간에 3번 측정한 피크, 표준 입력 충돌, 범위 초과·채널 길이·4,097건 거부와 나눗셈 오류의 원문을 확인했다. 첫 타입 검사에서 테스트의 이벤트 타입을 좁게 가정한 문제를 수정했다. 코어 `signals/ports.ts`의 시간 타입 불일치는 코어 변경 후 해소됐다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/*.test.ts` 361건, `npm --prefix packages/cli run test:browser` 예제 73블록·Chrome 66응답 통과. `artifacts/cli/phase-h70{,-focus,-before}.log`, `phase-h70-browser.json` 참조. 미완성 구간의 누적량은 명령 사이에 이어지지 않는다. 다음은 변경된 이력에 맞게 설치 안내에서 커밋 해시 의존을 없애고 설치한 패키지의 모든 문서 링크를 확인하는 일이다.
+
 ## 2026-12-20 KST · H69 · 음량계와 수직 운동의 독립 실행과 포트 추출
 
 - `packages/cli/src/{core,program,declarations}.ts`, `examples/{music.meter,stone.motion}.yaml`, `tests/{audio-motion.test.ts,pipeline.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `validate/compile/explain/simulate/replay meter|motion`은 `compileMeterResult`, `compileMotionResult`와 `compileGame(game(part.entity))`를 호출한다. `compile --emit entity|amplitude|gravity`로 도메인 선언의 엔티티 또는 포트를 재사용한다. 입력 기록의 위치를 유지하고 생성된 규칙에 원문 위치를 붙이지 않는다.

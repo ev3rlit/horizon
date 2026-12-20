@@ -26,6 +26,7 @@ export {
 } from '../../../src/engine/ai/index.js'
 export {
   compileSignalsResult,
+  cadence,
   signalsSchema,
   signalSchema,
   signals,
@@ -44,6 +45,10 @@ export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/t
 export {
   compileDomain,
   compileDomainResult,
+  audioMeter,
+  peak,
+  rms,
+  motionOptions,
   compileMeterResult,
   compileMotionResult,
   meterSchema,

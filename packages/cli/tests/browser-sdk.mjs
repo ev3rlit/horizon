@@ -458,7 +458,23 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
   for (const input of [music, stone]) files.push([input, await get(join(dir, input))])
+  const chorus = builtins + 'chorus.pcm.yaml'
+  files.push([chorus, await get(join(dir, chorus))])
   const freight = [
+    {
+      ...request,
+      requestId: 'new-music',
+      verb: 'create',
+      resource: { kind: 'meter', id: 'Music' },
+      arguments: { cadence: 'audio', frequency: 2 },
+    },
+    {
+      ...request,
+      requestId: 'measure-chorus',
+      verb: 'query',
+      resource: { kind: 'meter' },
+      arguments: { file: music, pcm: chorus },
+    },
     {
       ...request,
       requestId: 'music-port',
@@ -873,6 +889,14 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.equal(byId.get('new-music').value.analysis.kind, 'rms')
+    assert.deepEqual(
+      byId.get('measure-chorus').value.inputs.map(({ at, value }) => [at, value.level]),
+      [
+        [0.5, 0.5],
+        [1, 0],
+      ],
+    )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
     assert.ok(Math.abs(byId.get('free-fall').value.state.values['Stone.height'] - 98) < 1e-10)
     assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')

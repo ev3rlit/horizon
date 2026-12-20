@@ -38,6 +38,8 @@ import { graph, readFile, runFile, state, passThrough, verification } from './co
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
 import { signalRecipes } from './signal-authoring.js'
+import { createMeter, createMotion } from './physical-authoring.js'
+import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
@@ -79,15 +81,19 @@ const executables = {
     aliases: ['meters', 'audio-meter'],
     summary: 'An audio envelope receiver driven by timestamped input',
     input: source,
-    schemas: { meter: meterSchema },
-    recipes: [],
+    schemas: { meter: meterSchema, pcm: pcmSchema, cadence: meterSchema.shape.clock },
+    recipes: [createMeter, queryMeter],
   },
   motion: {
     aliases: ['motions', 'vertical-body'],
     summary: 'A fixed-step vertical body with height, velocity and gravity',
     input: source,
-    schemas: { motion: motionSchema, inlet: signalsSchema.shape.bindings.element.shape.target },
-    recipes: [],
+    schemas: {
+      motion: motionSchema,
+      inlet: signalsSchema.shape.bindings.element.shape.target,
+      range: rangeSchema,
+    },
+    recipes: [createMotion],
   },
   signals: {
     aliases: ['signal'],
@@ -138,6 +144,7 @@ function executable(kind: keyof typeof executables): Resource {
     kind,
     aliases,
     summary,
+    ...(kind === 'motion' || kind === 'meter' ? { identifier: meterSchema.shape.id } : {}),
     schemas,
     operations: [
       ...recipes,

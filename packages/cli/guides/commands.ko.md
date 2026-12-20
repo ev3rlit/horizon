@@ -359,6 +359,41 @@ node -e "const a=require('node:assert/strict'), v=require('./fall.result.json').
 - 기본 `compile` 결과는 독립 실행할 게임이다. `--emit entity`는 엔티티, `--emit amplitude`는 음량계의 출력 신호, `--emit gravity`는 물체의 입력 포트를 반환한다. 각 포트에는 단위, 허용 구간과 갱신 주기가 있다.
 - `replay meter`와 `replay motion`에는 `--replay`를 지정한다. `inspect entity`, `get timers`, `create snapshot`, `create session`에서도 두 원문을 사용할 수 있다. 물체는 초당 60번 높이와 속도를 갱신한다. 이 모델에는 지면 충돌과 공기 저항이 없다.
 
+### PCM을 측정해 입력 기록 만들기
+
+`create meter`에서 `--frequency`는 `--window` 동안의 측정 횟수다. 기본 구간은 1초, 기본 분석법은 `rms`(실효값)다. 각 구간의 최대 절댓값을 원하면 `--analysis peak`를 사용한다. `--cadence`는 신호를 연결할 때 비교할 시계 이름이다.
+
+```sh
+everlight create meter Music --cadence audio --frequency 2 --pass-through > music.meter.json
+everlight query meter -f music.meter.json --pcm examples/chorus.pcm.yaml --json > chorus.reading.json
+everlight query meter -f music.meter.json --pcm - --emit replay --pass-through \
+  < examples/chorus.pcm.yaml > chorus.replay.json
+everlight replay meter -f music.meter.json --replay chorus.replay.json --at 500ms --json
+node -e "const a=require('node:assert/strict'), page=require('./chorus.reading.json').value
+  a.deepEqual([page.frames,page.pending],[4,0])
+  a.deepEqual(page.inputs.map(e=>[e.at,e.value.level]),[[0.5,0.5],[1,0]])
+  a.deepEqual(page.inputs,require('./chorus.replay.json'))"
+```
+
+`get schema pcm`에서 입력 형태를 확인할 수 있다. `sampleRate`는 초당 프레임 수다. `channels`는 길이가 같은 채널 1~32개로 이뤄진 배열이다. 각 값은 −1~1 범위의 유한수여야 한다. `examples/chorus.pcm.yaml`의 두 채널은 위상이 반대지만 첫 두 프레임의 실효값은 0.5다.
+
+`frames`는 읽은 전체 프레임 수, `pending`은 아직 측정 구간을 채우지 못한 프레임 수다. 엔진은 마지막 구간에 무음을 덧붙이지 않는다. `--emit replay`로는 완성된 구간의 입력만 최대 4,096건 내보낸다. 다음 명령이 미완성 구간까지 이어서 측정하지는 않는다.
+
+### 단위가 있는 값으로 물체 만들기
+
+```sh
+everlight create measure --unit m --value 100 --pass-through > drop.height.json
+everlight create measure --unit kg --value 3 --pass-through > drop.mass.json
+printf '%s\n' '{"unit":"m/s2","min":0,"max":20}' > gravity.range.json
+everlight create measure --unit N --value 12 --pass-through |
+  everlight compose measure per --stdin --with drop.mass.json --pass-through |
+  everlight create motion Stone --cadence physics --frequency 60 --height drop.height.json \
+    --gravity - --accepts gravity.range.json --pass-through > stone.motion.json
+everlight simulate motion -f stone.motion.json --at 1s --json
+```
+
+`--height`에는 m, `--gravity`에는 m/s², 선택 항목인 `--velocity`에는 m/s로 평가되는 단위 식을 지정한다. 초기 속도의 기본값은 0이다. `--accepts`는 `get schema range` 형식으로 허용할 중력 범위를 지정한다. 단위·범위 오류의 위치는 해당 식이나 구간을 제공한 입력에 표시된다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.
