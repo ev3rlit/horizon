@@ -652,6 +652,30 @@ try {
     const invalid = structuredClone(definition)
     invalid.value[0].start = -1
     sample(key('resolve', 'source', 'response'), 'negative definition offset', invalid, false)
+    const plugins = ['--plugins', examples + 'archery.plugins.yaml']
+    const all = (await success(['export', 'calls', '-f', file])).value
+    const arrow = (await success(['export', 'call', '3', '-f', file])).value
+    const host = (raw) => ({ ...env, stdin: async () => JSON.stringify(raw) })
+    const built = await success(['create', 'call', 'strike', '--stdin', ...plugins], host(arrow.options))
+    assert.deepEqual(built.value, arrow)
+    const combined = await success(['compose', 'calls', '-f', 'first.json', '--with', '-', ...plugins], {
+      ...host(all.slice(1)),
+      read: async (path) => (path === 'first.json' ? JSON.stringify(all[0]) : env.read(path)),
+    })
+    assert.deepEqual(combined.value, all)
+    const compile = ['compile', 'calls', '--stdin', ...plugins]
+    const group = await success(compile, host(all))
+    const gameParts = await success([...compile, '--emit', 'fragments'], host(all))
+    assert.equal(gameParts.value[3].kind, 'system')
+    const badGroup = structuredClone(group)
+    badGroup.value.compose = []
+    sample(key('compile', 'call', 'response'), 'empty composition', badGroup, false)
+    sample(
+      key('export', 'call', 'command'),
+      'non-index selector',
+      request(['export', 'call', 'Ranger', '-f', file]),
+      false,
+    )
   }
   {
     const against = ['--game', examples + 'cargo.game.yaml']

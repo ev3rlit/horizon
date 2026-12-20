@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H131b · 호출을 조립해 게임과 시나리오에 재사용
+
+- `src/feature-calls.ts`, `src/declarations.ts`와 `src/completion.ts`에 `create call <기능>`, `compose calls`, `compile calls [--emit fragments]`, `export call [번호]`를 등록했다. 형식은 `sourceSchema`와 `fragmentSchema`, 옵션 검사는 선택된 기능의 `expand`를 사용한다. 조립 시 원래 옵션과 순서를 유지하고 참조 연결은 최종 게임·시나리오에 맡긴다. `export`는 기능을 실행하지 않는다. `src/locations.ts`와 `src/scenario-authoring.ts`에 호출별 원문 경로 처리를 공유했다.
+- `tests/feature-calls.test.ts` 초기 4건 실패 후 기능 이름 자동완성 누락을 수정했다. `tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{feature-calls,scenario-authoring,plugin-compose,completion,completion-conditions}.test.ts` 25/25, 추가 한도 및 카탈로그 조회 검사 2/2 통과. 한 파일을 두 번 합칠 때 읽기 1회·기능 호출 2회, 한도를 초과한 1,025개 묶음은 추가 실행 0회, 합성 결합 순서와 옵션 안의 `1ns` 진단을 확인했다.
+- `tests/schema-contracts.mjs`에서 `npm --prefix packages/cli run test:schemas` 1,023개, 허용 1,524건·거부 1,480건. `README.md`와 `guides/commands.ko.md`의 훈련장 파이프라인(표적 체력 4·사수 에너지 5) 및 링크 135개 통과. `tests/browser-sdk.mjs`에 조각 변환을 추가했다.
+- H130c `d8d64b1`의 별도 설치본과 엔진 `d5cfcaf` 묶음(`4e022d05…`)으로 `npm --prefix packages/cli run test:browser` 통과. Chrome 159 응답 263건, 안내서 170개, 링크 133개다. `2a6fcde` 전체 회귀는 진행 중이다. 다음은 입력 옵션을 참조하는 원문 변환기를 재조립할 때 마커와 제어 참조가 어긋나지 않는지 확인하고, `cad66c6`의 거부 시점 값을 전달하는 것이다.
+
 ## 2026-12-20 KST · H131a · 플러그인이 선언한 사수를 자동완성하고 정의로 이동
 
 - 코어 `d15abc9`의 `gameplay.abilities`, `d5cfcaf`의 선택 기능 심벌로 `examples/archery.{plugins,scenario}.yaml`을 작성했다. `complete source`가 Ranger를 제안하는 동안 `resolve source --plugins`만 `option.unknown`이었다. `src/review.ts`에서 같은 언어 도구와 요청별 선택을 쓰게 연결했다. 정의 탐색은 계속 완전한 선언을 요구한다.

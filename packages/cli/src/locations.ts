@@ -10,7 +10,28 @@ import {
   type Diagnostic,
   type SourcePath,
 } from './core.js'
-import type { Diagnose } from './input.js'
+import type { Diagnose, SourceDocument } from './input.js'
+
+export function featureOrigins(
+  base: SourceDocument,
+  original: (path: SourcePath) => { doc: SourceDocument; path: SourcePath } | undefined,
+): Diagnose {
+  const entries = mapSources(base.diagnose, (path) => {
+    const site = original(path)
+    if (site) return { diagnose: site.doc.diagnose, path: site.path }
+  })
+  return (error) => {
+    const site = original(error.path)
+    if (!site) return []
+    // Feature causes use paths relative to the invocation's options. Let the
+    // engine locate the entire tree at once, keeping each executable path.
+    if (error.code === 'feature.expand' || error.code === 'feature.assemble')
+      return site.doc
+        .diagnose({ ...error, path: site.path })
+        .map((item, i) => (i === 0 ? { ...item, path: error.path } : item))
+    return entries(error)
+  }
+}
 
 const path = sourceSpanSchema.shape.source
 /** Portable shape for reading a saved response, checked against the public authoring API. */

@@ -19,9 +19,8 @@ import {
   readSource,
   relocateProjection,
   type SourceDocument,
-  type Diagnose,
 } from './input.js'
-import { mapSources } from './locations.js'
+import { featureOrigins } from './locations.js'
 import { author, elapsed, scenarioSources } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -146,22 +145,7 @@ function locations(
     )
     generated.set(key + '.' + i, (path) => (binding ? original(binding(path)) : { doc: site.doc, path }))
   }
-  const entries = mapSources(base.diagnose, (path) => {
-    const site = original(path)
-    if (site) return { diagnose: site.doc.diagnose, path: site.path }
-  })
-  const diagnose: Diagnose = (error) => {
-    const site = original(error.path)
-    if (!site) return []
-    // Feature causes use paths relative to the invocation's options. Let the
-    // engine locate the entire tree at once, keeping each executable path.
-    if (error.code === 'feature.expand' || error.code === 'feature.assemble')
-      return site.doc
-        .diagnose({ ...error, path: site.path })
-        .map((item, i) => (i === 0 ? { ...item, path: error.path } : item))
-    return entries(error)
-  }
-  return { traceSource, diagnose }
+  return { traceSource, diagnose: featureOrigins(base, original) }
 }
 
 const options = { ...author, passThrough }

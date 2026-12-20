@@ -388,6 +388,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   }
   const rangeStory = await get(join(dir, archery.file))
   files.push([archery.file, rangeStory], [archery.plugins, await get(join(dir, archery.plugins))])
+  const drill = 'archery.calls.json'
+  const declared = parseYaml(rangeStory).compose
+  await writeFile(join(dir, drill), JSON.stringify(declared))
+  files.push([drill, JSON.stringify(declared)])
   const cargo = builtins + 'cargo.game.yaml'
   files.push([cargo, await get(join(dir, cargo))])
   const inbound = 'cargo-inputs.json'
@@ -1860,6 +1864,20 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'fourth-call',
+      verb: 'export',
+      resource: { kind: 'call', id: '3' },
+      arguments: { file: archery.file },
+    },
+    {
+      ...request,
+      requestId: 'drill-fragments',
+      verb: 'compile',
+      resource: { kind: 'call' },
+      arguments: { file: drill, plugins: archery.plugins, emit: 'fragments' },
+    },
+    {
+      ...request,
       requestId: 'ranger-definition',
       verb: 'resolve',
       resource: { kind: 'source' },
@@ -2502,6 +2520,11 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     const [requestRange] = byId.get('command-location').locations
     assert.deepEqual(requestRange.source, ['arguments', 'at'])
     assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')
+    assert.deepEqual(byId.get('fourth-call').value, declared[3])
+    assert.deepEqual(
+      byId.get('drill-fragments').value.map((part) => part.id),
+      ['Ranger', 'East', 'West', 'arrow', 'spark'],
+    )
     const [archer] = byId.get('ranger-definition').value
     assert.deepEqual(archer.path, ['compose', 0, 'options', 'id'])
     assert.equal(rangeStory.slice(archer.start, archer.end), 'Ranger')

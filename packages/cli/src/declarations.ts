@@ -57,6 +57,7 @@ import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 import { calendarClock } from './clock.js'
+import { featureCalls } from './feature-calls.js'
 import { cueResource, storyRecipes, storySchemas } from './scenario-authoring.js'
 
 const execution = z.strictObject({
@@ -546,6 +547,7 @@ export const declarations = [
   wiringResource,
   calendarClock,
   cueResource,
+  featureCalls,
   replay,
   snapshot,
 ]

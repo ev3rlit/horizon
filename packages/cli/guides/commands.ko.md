@@ -367,6 +367,33 @@ node -e "const a=require('node:assert/strict'), text=require('node:fs').readFile
 
 결과 배열의 `path`는 선언 경로다. `start`와 `end`는 `complete source`와 같은 UTF-16 단위다. 한 입력에 여러 수신 규칙이 있으면 여러 위치가 반환된다. 주석·숫자와 다른 문서를 읽어야 하는 참조에는 빈 배열을 받는다. 구문이 끊긴 입력은 오류다. 커서 주변의 임시 보정은 자동 완성에서만 수행한다.
 
+### 기능 호출을 조립해 게임과 시나리오에 쓰기
+
+`create call`은 옵션을 선택한 기능에 넣어 검사한 뒤 원래 옵션이 든 `{use, options}`를 돌려준다. `compose calls`의 양쪽에는 호출 하나나 배열을 넣는다. 합친 호출은 다시 합치거나 `create scenario`의 입력으로 쓸 수 있다.
+
+```sh
+features=examples/archery.plugins.yaml
+storyFile=examples/archery.scenario.yaml
+everlight export call 0 -f "$storyFile" --pass-through > ranger.call.json
+printf '%s' '{"id":"Tower","health":10}' |
+  everlight create call combatant --plugins "$features" --stdin --pass-through |
+  everlight compose calls -f ranger.call.json --with - --plugins "$features" --pass-through > field.calls.json
+everlight export call 3 -f "$storyFile" --pass-through |
+  everlight compose calls -f field.calls.json --with - --plugins "$features" --pass-through > drill.calls.json
+everlight compile calls -f drill.calls.json --plugins "$features" --pass-through > drill.compose.json
+everlight compile calls -f drill.calls.json --plugins "$features" --emit fragments --pass-through |
+  everlight create game --stdin --pass-through > drill.game.json
+everlight create replay --game drill.game.json --event arrow --entity Tower --at 0s --pass-through |
+  everlight simulate game -f drill.game.json --replay - --at 250ms --json > drill.shot.json
+node -e "const a=require('node:assert/strict'), s=require('./drill.shot.json').value.state.values
+  a.deepEqual(require('./drill.compose.json').compose,require('./drill.calls.json'))
+  a.deepEqual([s['Tower.health'],s['Ranger.energy']],[4,5])"
+```
+
+- `export call 3`은 0부터 세어 네 번째 호출을 꺼낸다. `export calls`는 번호를 생략해 전체 목록을 꺼낸다. 원문을 읽을 때는 플러그인을 실행하지 않는다.
+- `compile calls`는 게임의 합성 선언을 만든다. `--emit fragments`는 등록한 기능을 펼친 게임 조각을 돌려준다. 다른 개체와의 참조는 `create game`, `compile game` 또는 `create scenario`에서 전체를 연결할 때 검사한다.
+- `get schema feature-calls`는 직접 지정한 호출 하나나 목록의 형식이다. 옵션의 실제 제약은 `get schema composition --plugins`로 확인한다. `from`으로 자료를 조회하는 호출은 `export call`로 꺼내 `create scenario --data` 또는 `compose scenario --data`에 넘긴다.
+
 ### 훈련장 시나리오에서 사수의 정의와 재사용 시각 확인하기
 
 `examples/archery.plugins.yaml`은 `gameplay.abilities` 1판을 선택한다. 사수 Ranger가 쓰는 두 기술은 같은 에너지 8과 재사용 시각을 공유한다. East의 방패를 내린 뒤 East, West, East 순서로 조준한다.

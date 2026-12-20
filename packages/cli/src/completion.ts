@@ -75,9 +75,13 @@ async function suggest({ env, registry }: Call, words: string[]) {
           (key !== 'format' || v !== 'ndjson' || (op.stream && !supplied.has('emitCommand'))),
       ),
     )
-  const lookup = async (target?: Resource, path = 'file', identify = target?.identifiers) => {
+  const lookup = async (
+    target?: Resource,
+    path: string | null = 'file',
+    identify = target?.identifiers,
+  ) => {
     if (!target || !identify) return []
-    const file = supplied.get(path),
+    const file = path === null ? undefined : supplied.get(path),
       world = supplied.get('world'),
       session = supplied.get('session'),
       room =
@@ -87,7 +91,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
       plugins = supplied.get('plugins'),
       data = supplied.get('data')
     if (
-      (supplied.has('stdin') && path !== 'game') ||
+      (supplied.has('stdin') && path === 'file') ||
       [file, world, data, plugins].includes('-') ||
       (session && (file || data || world || plugins || room || peer)) ||
       (room && file)
@@ -167,7 +171,10 @@ async function suggest({ env, registry }: Call, words: string[]) {
         'domain',
       )
     if (waiting === 'with' && verb === 'create' && resource.kind === 'entity')
-      return lookup(resources.find((r) => r.kind === 'capability'))
+      return lookup(
+        resources.find((r) => r.kind === 'capability'),
+        null,
+      )
     const field = flags.get(flagName(waiting))!
     return choices(waiting, field.schema)
   }
@@ -192,6 +199,12 @@ async function suggest({ env, registry }: Call, words: string[]) {
       .map(([flag]) => flag)
     return filter([...candidates, '--help'])
   }
+  // A call selects an existing feature, even when its options come from stdin.
+  if (verb === 'create' && resource.kind === 'call' && !positionals.length)
+    return lookup(
+      resources.find((r) => r.kind === 'capability'),
+      null,
+    )
   if (op.id && !positionals.length && verb !== 'create') return lookup(resource)
   const argument = op.positional?.[assigned.length]
   if (argument && !supplied.has(argument)) return choices(argument, op.args.shape[argument])
