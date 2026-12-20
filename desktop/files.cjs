@@ -50,7 +50,7 @@ async function saveWorld(file, source) {
   }
   await replaceFile(file, source, existing)
 }
-async function replaceFile(file, source, existing, beforePublish, io = fs) {
+async function replaceFile(file, source, existing, beforePublish, io = fs, exclusive = false) {
   // A sibling temporary file keeps rename on the target volume. Only
   // publish a complete, flushed document. Keep the old copy on failure.
   const temp = path.join(path.dirname(file), '.everlight-' + randomUUID() + '.tmp')
@@ -82,7 +82,12 @@ async function replaceFile(file, source, existing, beforePublish, io = fs) {
       await beforePublish()
     }
     stage = 'replace'
-    await io.rename(temp, file)
+    if (exclusive) {
+      // Publishing a previously absent library must fail if another window
+      // created the destination after the last identity check.
+      await io.link(temp, file)
+      await io.unlink(temp)
+    } else await io.rename(temp, file)
     return identity
   } catch (error) {
     if (handle) await io.rm(temp, { force: true }).catch(() => {})

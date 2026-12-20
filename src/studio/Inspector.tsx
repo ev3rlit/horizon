@@ -1,5 +1,7 @@
 import { debugViews, type DebugView } from '../three/debug-pipeline'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { Numeric } from './Numeric'
+export { Numeric } from './Numeric'
 import {
   Aperture,
   Bookmark,
@@ -20,10 +22,17 @@ import type { World } from '../engine/world'
 import { limits, type Range } from '../engine/limits'
 import { qualityMode } from '../engine/policy'
 import { timecode } from '../engine/shot'
-import { defaultMist, defaultCloudBase, defaultCurrent, defaultWaterExtinction } from '../engine/time'
+import {
+  defaultLayers,
+  defaultMist,
+  defaultCloudBase,
+  defaultCurrent,
+  defaultWaterExtinction,
+} from '../engine/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 import { romsdalenScans } from '../host/geology'
+import { CompositionPanel } from './CompositionPanel'
 
 function Slider({
   name,
@@ -57,61 +66,24 @@ function Slider({
   )
 }
 
-export function Numeric({
-  name,
-  value,
-  range,
-  set,
-  unit = '',
-  id,
-}: {
-  name: string
-  value: number
-  range: Range
-  set: (v: number) => void
-  unit?: string
-  id?: string
-}) {
-  const [text, edit] = useState<string>()
-  const { min, max, whole } = range
-  return (
-    <label className="numeric">
-      <span>{name}</span>
-      <input
-        id={id}
-        type="number"
-        required
-        aria-label={name}
-        {...{ min, max }}
-        step={whole ? 1 : 'any'}
-        value={text ?? Number(value.toFixed(5))}
-        onChange={(e) => edit(e.target.value)}
-        onFocus={(e) => e.target.select()}
-        onBlur={(e) => {
-          const node = e.target
-          if (text !== undefined && node.validity.valid) set(node.valueAsNumber)
-          edit(undefined)
-        }}
-        onKeyDown={(e) => {
-          if (e.code === 'Enter' || e.code === 'NumpadEnter') {
-            e.preventDefault()
-            if (e.currentTarget.reportValidity()) e.currentTarget.blur()
-          } else if (e.code === 'Escape') {
-            e.currentTarget.value = String(value)
-            e.currentTarget.blur()
-          }
-        }}
-      />
-      {unit && <small>{unit}</small>}
-    </label>
-  )
-}
-
 function Passes({ s }: { s: Studio }) {
   const w = s.document!
   const passes = w.render.passes
   type Pass = keyof NonNullable<World['render']['passes']>
-  const optIn: Pass[] = ['terrainCulling', 'waterRefraction', 'riverFlow', 'rockBRDF']
+  const optIn: Pass[] = [
+    'terrainCulling',
+    'waterRefraction',
+    'riverFlow',
+    'rockBRDF',
+    'layeredMaterials',
+    'gravelRelief',
+    'compactAlpine',
+    'rockFissures',
+    'cloudDetail',
+    'grassColonies',
+    'cloudOcclusion',
+    'alpineClay',
+  ]
   const row = (key: Pass, name: string, disabled = false) => (
     <label className="pass">
       {name}
@@ -136,6 +108,15 @@ function Passes({ s }: { s: Studio }) {
         {w.terrain.elevation?.sampling === 'adaptive' &&
           row('terrainCulling', '시야 밖 지형 제외 · 실험')}
         {w.terrain.elevation && row('volume', '입체 구름과 구름 그림자')}
+        {w.terrain.elevation?.alpine && (
+          <>
+            {row('cloudDetail', '산악 구름 세부 묘사', passes?.volume === false)}
+            {row('cloudOcclusion', '구름 두께에 따른 그림자', passes?.volume === false)}
+            {row('rockFissures', '암벽의 절리와 너덜')}
+            {row('compactAlpine', '고산 표면 맵 512px')}
+            {row('alpineClay', '지형과 바위 · 무채색 무광')}
+          </>
+        )}
         {row('atmosphere', '고도와 거리 안개')}
         {w.terrain.elevation &&
           row(
@@ -145,6 +126,8 @@ function Passes({ s }: { s: Studio }) {
           )}
         {row('shadows', '태양 그림자')}
         {!!w.rocks?.length && row('contactShadows', '바위 근접 그림자', passes?.shadows === false)}
+        {w.terrain.elevation?.alpine && row('layeredMaterials', '다층 PBR 지표')}
+        {w.terrain.elevation?.alpine && row('gravelRelief', '근접 자갈 변위', !passes?.layeredMaterials)}
         {w.terrain.elevation?.alpine && !!w.rocks?.length && row('rockBRDF', '바위 · 젖음과 GGX 반사')}
         {w.terrain.elevation?.alpine && !!w.rocks?.length && (
           <label className="pass">
@@ -321,6 +304,15 @@ function Passes({ s }: { s: Studio }) {
                   'turfShoots',
                   '이끼 · 접사 미세 지형',
                   passes?.turfFibres === false || passes?.turfTrace === false,
+                )}
+                {row('grassColonies', '초지 · 포기 번식과 밑풀', passes?.grassBlades === false)}
+                {passes?.grassColonies && passes.grassBlades !== false && (
+                  <>
+                    {row('grassFolds', '초지 · 잎의 접힘', passes.grassCurves === false)}
+                    {row('grassTransmission', '초지 · 잎과 군락의 빛 투과')}
+                    {row('grassDry', '초지 · 마른 잎', passes.grassCurves === false)}
+                    {row('grassLitter', '초지 · 쓰러진 잎', passes.grassCurves === false)}
+                  </>
                 )}
                 {row('grassCurves', '초지 · 잎의 근접 곡률', passes?.grassBlades === false)}
                 {row('turfCompute', '초지 · 포기별 생육 계산 공유 (WebGPU)')}
@@ -535,6 +527,48 @@ function Environment({ s }: { s: Studio }) {
               ? '바람받이와 낮은 골의 모래 색 차이를 조절합니다.'
               : '능선의 암반과 집수 지점의 잔설·피복 차이를 조절합니다.'}
           </p>
+        </section>
+      )}
+      {w.render.passes?.layeredMaterials && (
+        <section>
+          <h3>
+            <Mountain /> 지표 재질 레이어
+          </h3>
+          {(
+            [
+              ['rock', '암반 밝기'],
+              ['gravel', '자갈 피복'],
+              ['sand', '모래 피복'],
+              ['lichen', '지의류 피복'],
+              ['detail', '미세 법선'],
+              ['height', '자갈 변위 범위'],
+            ] as const
+          ).map(([key, label]) =>
+            key === 'height' && !w.render.passes?.gravelRelief ? null : (
+              <Slider
+                key={key}
+                name={label}
+                value={w.terrain.materialLayers?.[key] ?? defaultLayers[key]}
+                range={key === 'height' ? limits.gravelHeight : limits.layerStrength}
+                unit={key === 'height' ? 'mm' : ''}
+                set={(v) =>
+                  s.change((next) => {
+                    ;(next.terrain.materialLayers ??= {})[key] = v
+                  }, 'terrain.materialLayers.' + key)
+                }
+              />
+            ),
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              s.change((next) => {
+                delete next.terrain.materialLayers
+              })
+            }
+          >
+            재질 기본값 복원
+          </button>
         </section>
       )}
       {w.terrain.profile === 'tundra' && (
@@ -1205,7 +1239,7 @@ export function Inspector({ s }: { s: Studio }) {
           </button>
         </div>
         <div className="tabs">
-          {(['environment', 'generation', 'camera'] as const).map((id, i) => (
+          {(['environment', 'generation', 'camera', 'composition'] as const).map((id, i) => (
             <button
               aria-pressed={s.panel === id}
               disabled={s.loading}
@@ -1216,7 +1250,7 @@ export function Inspector({ s }: { s: Studio }) {
                 s.refresh()
               }}
             >
-              {['환경', '생성', '카메라'][i]}
+              {['환경', '생성', '카메라', '합성'][i]}
             </button>
           ))}
         </div>
@@ -1225,6 +1259,8 @@ export function Inspector({ s }: { s: Studio }) {
         <Environment s={s} />
       ) : s.panel === 'generation' ? (
         <Generation s={s} />
+      ) : s.panel === 'composition' ? (
+        <CompositionPanel s={s} />
       ) : (
         <CameraPanel s={s} />
       )}

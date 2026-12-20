@@ -1,3 +1,5 @@
+export type { Edge } from './relations.js'
+export { componentsOf, type FieldSource, type FieldDescription } from './model.js'
 export * from './dsl.js'
 export { composeResult, type ResultPart } from './parts.js'
 export {
@@ -25,17 +27,27 @@ export type { PlaybackDiagnostic } from './playback.js'
 export type { Observation, ObservationPort } from './observation.js'
 export * from './verifier.js'
 export { failureReportSchema, type FailureReport, type FailureRoute } from './failure-paths.js'
-export { referenceReport, type ReferenceReport, type ReferenceSite } from './reference-report.js'
+export {
+  referenceReport,
+  referenceReportSchema,
+  referenceSiteSchema,
+  type ReferenceReport,
+  type ReferenceSite,
+} from './reference-report.js'
 export { parallelReport, type ParallelReport } from './parallel.js'
 export {
   changes,
+  atRevision,
+  requireLink,
   changeSchema,
   spawn,
+  store,
   despawn,
   attach,
   detach,
   connect,
   disconnect,
+  updateLink,
   dynamic,
   type StructuralChange,
   type EntityHandle,
@@ -74,6 +86,10 @@ export {
 } from './frame.js'
 export {
   gameSchema,
+  initialChangeSchema,
+  referenceSchema,
+  signalKeySchema,
+  type InitialChange,
   conditionSchema,
   expressionSchema,
   errorDetailSchema,
@@ -89,9 +105,20 @@ export {
   type Game,
   type Entity,
   type Component,
+  type ValueType,
+  type DataValue,
+  type StoredType,
+  type RelationType,
+  relationTypeSchema,
+  type Values,
+  valueTypeSchema,
+  valuesSchema,
   type System,
+  type Query,
+  querySchema,
   type Rule,
   type Expression,
+  type Count,
   type Local,
   type Call,
   type Effect,
@@ -109,3 +136,4 @@ export {
   type Location,
   type Bounds,
 } from './schema.js'
+export { numeric, property, constraint, struct } from './properties.js'

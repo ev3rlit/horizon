@@ -45,6 +45,7 @@ import { frameTool } from './model/docking'
 import { useDocking } from './ui/Docking'
 import { QuickOpen } from './ui/QuickOpen'
 import { splitCommand, type Jump } from './model/palette'
+import { CanvasDialog } from './ui/CanvasLibrary'
 import { CanvasGroups, focusSheet } from './ui/CanvasGroups'
 import {
   allGroups,
@@ -167,6 +168,7 @@ export function App({
   const [quick, setQuick] = useState<string>()
   const [candidate, relink] = useState<Candidate>()
   const [project, setProject] = useState(false)
+  const [library, setLibrary] = useState(false)
   const [adding, setAdding] = useState(false)
   const [explore, browse] = useState(false)
   const [full, setFull] = useState<string>()
@@ -408,8 +410,10 @@ export function App({
     if (id) editor.focusTab(id)
   }
   const docking = useDocking(editor, transform, snap, !single, frameAdded)
-  const add = (name: Kind, tab: boolean) => {
-    const result = tab ? editor.openToolTab(name) : editor.addTool(name)
+  const add = (name: Kind, tab: boolean, version?: number) => {
+    const result = tab
+      ? editor.openToolTab(name, version)
+      : editor.addTool(name, undefined, undefined, version)
     setAdding(false)
     if (!result.ok) return
     if (tab) freshPage(editor.activeTab.id)
@@ -428,7 +432,7 @@ export function App({
         const command = splitCommand(editor, id, 'right')
         if (editor.tab(command).ok && command.kind === 'new') freshPage(editor.activeTab.id)
       } else editor.tab({ kind: 'select', id: action.id })
-    } else if (action.kind === 'open') add(action.tool, true)
+    } else if (action.kind === 'open') add(action.tool, true, action.version)
     else
       switch (action.task) {
         case 'new':
@@ -580,6 +584,13 @@ export function App({
                 }}
               />
               <Button
+                label="캔버스 라이브러리"
+                className="canvas-library-trigger"
+                icon={PanelsTopLeft}
+                text="캔버스"
+                onClick={() => setLibrary(true)}
+              />
+              <Button
                 label="도구 추가"
                 className="add-tool"
                 icon={Plus}
@@ -648,6 +659,7 @@ export function App({
             .map((tool) =>
               createPortal(
                 <ToolPanel
+                  reveal={reveal}
                   sessions={sessions}
                   editor={editor}
                   scene={scene}
@@ -822,7 +834,19 @@ export function App({
           }}
         />
       )}
-      {adding && <AddTool add={add} close={() => setAdding(false)} />}
+      {library && (
+        <CanvasDialog
+          editor={editor}
+          close={() => setLibrary(false)}
+          opened={(id) => {
+            freshPage(id)
+            setFull(undefined)
+            setCompactTool(undefined)
+            setLibrary(false)
+          }}
+        />
+      )}
+      {adding && <AddTool editor={editor} add={add} close={() => setAdding(false)} />}
       {explore && <Navigator {...navigation} close={() => browse(false)} />}
       {selectedMenu && (
         <ToolMenu

@@ -5,9 +5,8 @@ import { requestLocations } from './requests.js'
 import { dispatch, preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
 import { captured } from './core-rules.js'
-import { references } from './core-references.js'
 import { declarationJSON, serializeJSON } from './json.js'
-import { declarationWriter, diagnosticPage } from './core.js'
+import { declarationWriter, diagnosticPage, referenceSiteSchema } from './core.js'
 import { stringify } from 'yaml'
 import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
 import { parseCommand, requestIdOf } from './wire.js'
@@ -57,7 +56,7 @@ function textOutput(response: Response, options?: Invocation) {
     for (const item of visible) {
       const file = (item.file ?? '-').replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')
       const at = [file, item.start.line, item.start.column].join(':')
-      const site = item.reference && references?.site.safeParse(item.reference)
+      const site = item.reference && referenceSiteSchema.safeParse(item.reference)
       const fields = [at, item.match, item.code]
       if (site?.success) {
         const { access, affected, examples } = site.data

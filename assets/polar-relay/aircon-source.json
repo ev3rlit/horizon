@@ -1,0 +1,125 @@
+{
+  "name": "Exterior Aircon Unit",
+  "author": "Monsta3D",
+  "asset": "https://polyhaven.com/a/exterior_aircon_unit",
+  "license": "CC0-1.0",
+  "terms": "https://polyhaven.com/license",
+  "source": "https://api.polyhaven.com/files/exterior_aircon_unit",
+  "version": "blend/2k",
+  "files": [
+    {
+      "path": "exterior_aircon_unit_2k.blend",
+      "bytes": 393834,
+      "sha256": "0b7604f133e45153d3169140adffdb66927503640ca6f9fa28d4a65952e3eeec",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/exterior_aircon_unit/exterior_aircon_unit_2k.blend"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_01_diff_2k.png",
+      "bytes": 2504533,
+      "sha256": "21e8cd0254916d2fdcb8de9522df201cbc21327d687f48f87c2118173dabcf79",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_01_diff_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_01_metal_2k.png",
+      "bytes": 65678,
+      "sha256": "62cab2a8e678daf5b8132e8ffacf0851cc146d2cf11922913f17a1448608ca26",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_01_metal_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_01_nor_gl_2k.png",
+      "bytes": 3114526,
+      "sha256": "830afc01d67bd00a6df339aaa3364ce7d798380877ee1381c259c6f1695b72a4",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_01_nor_gl_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_01_opacity_2k.png",
+      "bytes": 424520,
+      "sha256": "9cbfb8cb1781a8842f713350f3c5d725ce6ae2e63f6cb0452d8d4101f291c751",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_01_opacity_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_01_rough_2k.png",
+      "bytes": 1718580,
+      "sha256": "b12cee10f18ad4a1cfb8d7e6527813445b8d350d44b02b65e4f32de1135c2941",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_01_rough_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_02_diff_2k.png",
+      "bytes": 2651128,
+      "sha256": "7af2c79bc73cb87c3ff172608c7b57576eb75b8378967a9a8a4451f27b1e8f82",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_02_diff_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_02_metal_2k.png",
+      "bytes": 837953,
+      "sha256": "c5ef388fad9869185b57bd99dc7ef2abeb2572cf32412759676d23c487f21a34",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_02_metal_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_02_nor_gl_2k.png",
+      "bytes": 4266686,
+      "sha256": "02f35aeb1cd191ba11a832d6e4f91f296f5c220712ac6d317432cc94e20c2bfa",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_02_nor_gl_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_02_rough_2k.png",
+      "bytes": 1268637,
+      "sha256": "30cdbff083f893196ff1fa1e07d8f44adaaa43be28e551bd50a6ca668d5e03bf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_02_rough_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_01_diff_2k.png",
+      "bytes": 3472269,
+      "sha256": "4e1642730b07d935201e7221647bd7cc77eb2ab5607713c36fe5e9e665028e62",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_diff_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_01_metal_2k.png",
+      "bytes": 138925,
+      "sha256": "650c6ff1aae64dbdaa2b86fd2505f7762eb6787f882e162c17f17514bf79e812",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_metal_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_01_nor_gl_2k.png",
+      "bytes": 3712970,
+      "sha256": "5af7bbed70125bfd87e32becd14ea12f355e469d172a6e98a85cd136ddc5290f",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_nor_gl_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_01_rough_2k.png",
+      "bytes": 1729452,
+      "sha256": "63dca0cc4e0a9d31047a8473d9d221e91535552809006daab0cce4bfe07478fa",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_rough_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_02_diff_2k.png",
+      "bytes": 3355641,
+      "sha256": "4f0137ed50cbcc788b92a944af294b747512fac2197a0f80ca0e530d0dcc1e80",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_diff_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_02_metal_2k.png",
+      "bytes": 838091,
+      "sha256": "7863bb16d0fa79ff0f0bb955589ed80b876a898e2c994de42e0a1bb4682c5aa2",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_metal_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_02_nor_gl_2k.png",
+      "bytes": 4622221,
+      "sha256": "36c92c05a627c74c3b254c81d7978059e95cd0840cf7e2089a67a7208c4d9001",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_nor_gl_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_02_opacity_2k.png",
+      "bytes": 485809,
+      "sha256": "c902f6dc8a9de7202f3b912126f8630ba3b16a81b0e4fb07d164edda731fac75",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_opacity_2k.png"
+    },
+    {
+      "path": "textures/exterior_aircon_unit_rusted_02_rough_2k.png",
+      "bytes": 1660169,
+      "sha256": "f92b19594d030d3efcf8abf5c58f139f290401f24f0137f2e9df15900f57e9cb",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_rough_2k.png"
+    }
+  ]
+}

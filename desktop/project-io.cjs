@@ -5,6 +5,7 @@ const { parseDocument, visit, isAlias } = require('yaml')
 const { replaceFile } = require('./files.cjs')
 
 const manifest = 'everlight.project.json'
+const libraryName = 'everlight.authoring.json'
 const limit = 4 * 1024 * 1024
 const hash = (bytes) => 'sha256:' + createHash('sha256').update(bytes).digest('hex')
 const identity = (stat) => [stat.dev, stat.ino, stat.birthtimeNs].join(':')
@@ -69,6 +70,7 @@ async function listFolder(io, project, parent) {
   const folder = await resolveInside(io, project, parent)
   for (const item of await io.readdir(folder, { withFileTypes: true })) {
     if (excluded(item.name) || item.isSymbolicLink() || /[\\:\x00-\x1f\x7f]/.test(item.name)) continue
+    if (!parent && item.name === libraryName) continue
     const relative = parent ? parent + '/' + item.name : item.name
     if (item.isDirectory()) {
       entries.push({ kind: 'folder', path: relative })
@@ -230,6 +232,7 @@ async function write(io, project, request, active) {
   await resolveInside(io, project, file)
   if (
     file === manifest ||
+    file === libraryName ||
     typeof documentId !== 'string' ||
     project.documents.get(file)?.documentId !== documentId ||
     !Number.isSafeInteger(revision) ||
@@ -280,7 +283,98 @@ async function saveCopy(io, project, command, select, active) {
   }
   return path.basename(target)
 }
+// The renderer never names the destination. A library contains plain
+// declarations and logical document keys, never file-system capabilities.
+async function readLibrary(io, project) {
+  await resolveInside(io, project)
+  try {
+    return (await snapshot(io, project, libraryName)).value
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    await resolveInside(io, project)
+    return null
+  }
+}
+function libraryDocument(text, projectId) {
+  if (typeof text !== 'string' || Buffer.byteLength(text) > limit)
+    fail('limit', '패널 파일은 4 MiB 이하여야 합니다.')
+  let value
+  try {
+    value = JSON.parse(text.replace(/^\uFEFF/, ''))
+  } catch {}
+  const kit = value?.library
+  if (
+    value?.kind !== 'everlight.authoring' ||
+    value.version !== 1 ||
+    value.project !== projectId ||
+    !Array.isArray(value.documents) ||
+    kit?.kind !== 'everlight.library' ||
+    kit.version !== 1 ||
+    !Array.isArray(kit.panels) ||
+    !Array.isArray(kit.canvases) ||
+    !kit.panels.every((p) => p?.renderer === 'controls' && p.base === 'inspector') ||
+    !kit.canvases.every((c) => c?.kind === 'everlight.canvas') ||
+    Object.keys(value).some((k) => !['kind', 'version', 'project', 'documents', 'library'].includes(k))
+  )
+    fail('library', '이 프로젝트의 패널과 캔버스 선언을 확인하세요.')
+  for (const doc of value.documents) checkPath(doc?.world)
+}
+async function publishLibrary(io, project, cmd, active) {
+  const { documentId, text, expected } = cmd
+  if (
+    Object.keys(cmd).some((k) => !['kind', 'session', 'documentId', 'text', 'expected'].includes(k)) ||
+    typeof documentId !== 'string' ||
+    ![...project.documents.entries()].some(
+      ([key, d]) => key !== manifest && key !== libraryName && d.documentId === documentId,
+    )
+  )
+    fail('document', '열어 둔 프로젝트의 패널 파일만 저장할 수 있습니다.')
+  libraryDocument(text, project.projectId)
+  const check = async () => {
+    const config = await snapshot(io, project, manifest)
+    if (
+      config.value.hash !== project.manifest.hash ||
+      config.value.identity !== project.manifest.identity
+    )
+      fail('changed', '프로젝트 설정이 변경되었습니다. 폴더를 다시 선택하세요.')
+    const current = await readLibrary(io, project)
+    if (
+      current
+        ? current.hash !== expected?.hash || current.identity !== expected?.identity
+        : expected !== null
+    )
+      fail('conflict', '다른 곳에서 패널 파일을 변경했습니다. 초안을 내보내고 폴더를 다시 여세요.')
+    let old
+    if (current) {
+      if (current.readOnly) fail('readonly', '패널 파일이 읽기 전용입니다. 쓰기 권한을 확인하세요.')
+      libraryDocument(current.text, project.projectId)
+      const target = await resolveInside(io, project, libraryName)
+      await io.access(target, constants.W_OK)
+      old = await io.lstat(target, { bigint: true })
+      if (identity(old) !== current.identity || old.nlink !== 1n || !old.isFile()) refuseScope()
+    }
+    const root = await resolveInside(io, project)
+    if (((await io.lstat(root, { bigint: true })).mode & 0o222n) === 0n)
+      fail('readonly', '프로젝트 폴더가 읽기 전용입니다.')
+    await io.access(root, constants.W_OK | constants.X_OK)
+    active()
+    return old
+  }
+  const old = await check()
+  const stored = await replaceFile(
+    path.join(project.root, libraryName),
+    text,
+    old && { mode: Number(old.mode) },
+    check,
+    io,
+    !old,
+  )
+  return { hash: hash(text), identity: identity(stored) }
+}
+
 module.exports = {
+  readLibrary,
+  publishLibrary,
   checkPath,
   relink,
   manifest,

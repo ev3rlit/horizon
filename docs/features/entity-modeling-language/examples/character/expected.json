@@ -1,0 +1,17 @@
+{
+  "initial": {
+    "Rowan": { "current": 120, "maximum": 150, "ratio": 0.8 },
+    "Mira": { "current": 150, "maximum": 150, "ratio": 1 },
+    "Gate": { "current": 100, "maximum": 100, "ratio": 1 },
+    "Stone": { "Mass": 10 }
+  },
+  "steps": [
+    { "target": "Rowan", "amount": 20, "result": "accepted", "remaining": 100 },
+    { "target": "Gate", "amount": 110, "result": "accepted", "remaining": 0 },
+    { "target": "Gate", "amount": 1, "result": "rejected", "reason": "depleted" },
+    { "target": "Stone", "amount": 20, "result": "rejected", "reason": "missing Health" },
+    { "target": "Mira", "amount": -1, "result": "rejected", "reason": "invalid amount" }
+  ],
+  "events": [["Rowan", "Damaged", 100], ["Gate", "Damaged", 0]],
+  "living": ["Mira", "Rowan"]
+}

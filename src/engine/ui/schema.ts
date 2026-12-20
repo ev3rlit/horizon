@@ -4,18 +4,18 @@ import { attempt, EngineFault, errorCode, issue } from '../result.js'
 import { signalSchema, type Signal } from '../signals/schema.js'
 import { quantitySchema, type Quantity } from '../units/index.js'
 import { channel, type Channel } from '../composition/frame.js'
-import { id, type Ref } from '../composition/schema.js'
+import { id, referenceSchema, type Ref } from '../composition/schema.js'
 
 const binding = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('frame'), path: channel }),
-  z.strictObject({ kind: z.literal('state'), entity: id, component: id }),
+  referenceSchema.required({ entity: true }).extend({ kind: z.literal('state') }),
 ])
 export type ValueBinding = z.infer<typeof binding>
 export const frameValue = (path: Channel): ValueBinding => ({ kind: 'frame', path })
 export function stateValue(target: Ref): ValueBinding {
   if (!target.entity)
     throw new EngineFault(issue('ui.entity', { phase: 'validation', path: ['entity'] }))
-  return { kind: 'state', entity: target.entity, component: target.component }
+  return { ...target, kind: 'state', entity: target.entity }
 }
 const tone = z.enum(['primary', 'secondary', 'accent', 'warning'])
 const label = z.string().trim().min(1).max(120)

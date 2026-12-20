@@ -1,20 +1,36 @@
+import { linkRelations, type Edge } from './relations.js'
+import { openCatalogs } from '../game-data/catalog.js'
+import { checkedData, checkType } from './data.js'
+import { descend } from '../declarations.js'
 import { EngineFault, errorDetails, issue, type EngineIssue, type ErrorSelector } from '../result.js'
 import { matchesRow, resolveSlot, referenceError } from './references.js'
 import { accessWalker } from './access.js'
 import { bindReason, type BoundReason } from './reason.js'
-import { calculation, clock, CompositionError, unbound, type FoldCounts } from './calculation.js'
+import { checkUnit, checkWithin } from '../units/range.js'
+import {
+  calculation,
+  dimensions,
+  clock,
+  CompositionError,
+  unbound,
+  type FoldCounts,
+} from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
 import type { Algebra, OperationSite } from './algebra.js'
 import type {
   Bounds,
+  Expression,
+  Condition,
+  NumericType,
+  DataValue,
+  StoredType,
   Effect,
   EffectPolicy,
   Reason,
   Game,
   Location,
   PortContract,
-  Ref,
   Rule,
   Trigger,
   ChangeTrigger,
@@ -27,7 +43,17 @@ import { ticks } from '../chrono/ticks.js'
 import { frequencyOf, type Frequency } from './frequency.js'
 
 type Path = (string | number)[]
-export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
+import {
+  columnOf,
+  fieldAt,
+  isNumeric,
+  keyOf,
+  placementOf,
+  templatesOf,
+  validNumber,
+  type FieldDescription,
+} from './model.js'
+export { keyOf }
 export { ticks }
 export type LocalValue = { readonly value: number; readonly outer?: LocalValue }
 export type Context = {
@@ -117,6 +143,7 @@ type RuleInfo = {
   path: Path
   trigger: Trigger
   reads: string[]
+  relationReads?: string[]
   /** Observed at the point of failure, without scheduling new work. */
   detailReads?: string[]
   /** Lexical sources of numeric metadata. These do not watch any live ECS column. */
@@ -135,7 +162,8 @@ export type GameGraph = {
   archetypes: { components: string[]; relations: string[]; entities: string[] }[]
   operations: OperationSite[]
   columns: { component: string; offset: number; entities: string[] }[]
-  relations: { from: string; relation: string; to: string; path: Path }[]
+  stored?: { component: string; entities: string[] }[]
+  relations: Edge[]
   order: string[]
   nodes: { id: string; inputs: string[]; path: Path; bounds?: Bounds }[]
   rules: RuleInfo[]
@@ -154,7 +182,31 @@ export function linkGame(game: Game, registry: Algebra) {
   const shapes = new Map<string, GameGraph['archetypes'][number]>()
   const operations: OperationSite[] = []
   const folded = { expressions: 0, predicates: 0 }
+  const templates = templatesOf(game)
+  const catalog = game.catalog && openCatalogs(game.catalog)
+  const stored = new Map<string, { type: StoredType; value?: DataValue }>()
+  const sources = new Map<string, FieldDescription>()
+  const types = new Map<string, NumericType>()
+  const invariants: { entity: string; condition: Condition; path: Path }[] = []
   const columns = new Map<string, string[]>()
+  const members = new Set<string>()
+  const cells = new Map<string, { entity: string; initial?: number; computed?: Expression }>()
+  const storage = new Map<string, string[]>()
+  function allocate(
+    entity: string,
+    column: string,
+    path: Path,
+    initial?: number,
+    computed?: Expression,
+  ) {
+    const name = entity + '.' + column
+    cells.set(name, { entity, initial, computed })
+    paths.set(name, path)
+    graph.set(name, [])
+    const rows = storage.get(column) ?? []
+    rows.push(entity)
+    storage.set(column, rows)
+  }
   const entities = new Set<string>()
   const relations: GameGraph['relations'] = []
   const links = new Map<string, string>()
@@ -184,7 +236,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const names: string[] = []
   const limit = 250000
   let work = limit
-  const bindings = { entities, links, writable, slots, columns }
+  const bindings = { entities, links, writable, slots, columns, members, definitions: game.types }
   function charge(path: Path) {
     if (--work < 0) throw new CompositionError(path, '실행 계획의 크기 한도를 초과했습니다.')
   }
@@ -192,8 +244,9 @@ export function linkGame(game: Game, registry: Algebra) {
     const path = ['entities', i]
     if (entities.has(entity.id)) throw new CompositionError([...path, 'id'], '중복 엔티티 ' + entity.id)
     entities.add(entity.id)
-    const components = entity.components.map((c) => c.id).sort()
-    const relationIds = (entity.relations ?? []).map((r) => r.id).sort()
+    const { components: parts, fieldsOf } = placementOf(templates, entity, i)
+    const components = parts.map((c) => c.id).sort()
+    const relationIds = [...new Set((entity.relations ?? []).map((r) => r.id))].sort()
     const shapeKey = components.join(',') + '|' + relationIds.join(',')
     const shape = shapes.get(shapeKey) ?? {
       components,
@@ -202,19 +255,63 @@ export function linkGame(game: Game, registry: Algebra) {
     }
     shape.entities.push(entity.id)
     shapes.set(shapeKey, shape)
-    for (const [j, c] of entity.components.entries()) {
+    for (const [j, c] of parts.entries()) {
       const name = entity.id + '.' + c.id
       const source = [...path, 'components', j]
-      if (paths.has(name)) throw new CompositionError([...source, 'id'], '중복 컴포넌트 ' + name)
+      if (members.has(name)) throw new CompositionError([...source, 'id'], '중복 컴포넌트 ' + name)
+      members.add(name)
+      const list = columns.get(c.id) ?? []
+      list.push(entity.id)
+      columns.set(c.id, list)
+      if (c.kind === 'data') {
+        const schema = game.types && Object.hasOwn(game.types, c.id) ? game.types[c.id] : undefined
+        if (!schema) throw new CompositionError([...source, 'id'], '알 수 없는 컴포넌트 타입 ' + c.id)
+        const resolved = fieldsOf(c.id, schema)
+        if (c.port) {
+          if (schema.type !== 'number' && schema.type !== 'integer')
+            throw new CompositionError([...source, 'port'], '수치 포트에는 단일 숫자 타입이 필요합니다.')
+          checkPort({ ...c, schema }, source, registerClock)
+          if (schema.unit) checkUnit(schema.unit, c.port.range.unit, [...source, 'port', 'range'])
+          const value = resolved.fields[0].initial
+          if (value !== undefined) checkWithin(value, c.port.range, source)
+          published.set(name, c.port)
+        }
+        for (const { type, value, ...origin } of resolved.stored) {
+          charge(origin.definition)
+          const key = keyOf(origin.ref)
+          sources.set(key, { ...origin, schema: type })
+          stored.set(key, { type, value })
+        }
+        for (const check of resolved.checks) invariants.push({ ...check, entity: entity.id })
+        for (const { type, initial, ...origin } of resolved.fields) {
+          charge(origin.definition)
+          const key = keyOf(origin.ref)
+          sources.set(key, { ...origin, schema: type, ...(initial !== undefined && { initial }) })
+          types.set(key, type)
+          allocate(entity.id, columnOf(origin.ref), origin.definition, initial, type.computed)
+          if (type.computed === undefined && !type.immutable) writable.add(key)
+        }
+        continue
+      }
       if (c.port) {
         checkPort(c, source, registerClock)
         published.set(name, c.port)
       }
-      paths.set(name, source)
-      graph.set(name, [])
-      const list = columns.get(c.id) ?? []
-      list.push(entity.id)
-      columns.set(c.id, list)
+      if (c.kind === 'derive') allocate(entity.id, c.id, source, undefined, c.value)
+      else allocate(entity.id, c.id, source, c.initial)
+      sources.set(name, {
+        ref: { kind: 'ref', entity: entity.id, component: c.id },
+        definition: source,
+        placement: path,
+        inputs: c.kind === 'component' ? [[...source, 'initial']] : [],
+        bases: [entity.id],
+        schema: {
+          type: 'number',
+          ...(c.kind === 'derive' ? { computed: c.value } : c.bounds),
+          ...(c.port && { unit: c.port.range.unit }),
+        },
+        ...(c.kind === 'component' && { initial: c.initial }),
+      })
       if (c.kind === 'component') {
         writable.add(name)
         if (c.bounds) {
@@ -226,15 +323,30 @@ export function linkGame(game: Game, registry: Algebra) {
         }
       }
     }
-    for (const [j, { id, to }] of (entity.relations ?? []).entries()) {
-      const key = entity.id + '.' + id
-      const source = [...path, 'relations', j]
-      if (links.has(key)) throw new CompositionError([...source, 'id'], '중복 관계 ' + key)
-      links.set(key, to)
-      relations.push({ from: entity.id, relation: id, to, path: source })
-    }
+    for (const [j, { id, to, fields }] of (entity.relations ?? []).entries())
+      relations.push({
+        from: entity.id,
+        relation: id,
+        to,
+        ...(fields && { fields }),
+        path: [...path, 'relations', j],
+      })
   }
-  for (const [component, ids] of columns) {
+  const dataScope = { entities, members, catalog }
+  for (const [id, type] of Object.entries(game.types ?? {})) checkType(dataScope, type, ['types', id])
+  for (const [key, field] of stored) {
+    const origin = sources.get(key)!
+    for (const path of origin.inputs.slice(0, -1))
+      checkedData(dataScope, field.type, descend(game, path) as DataValue, path)
+    field.value = checkedData(
+      dataScope,
+      field.type,
+      field.value,
+      origin.inputs.at(-1) ?? origin.definition,
+    )
+    if (field.value !== undefined) origin.initial = field.value
+  }
+  for (const [component, ids] of storage) {
     layout.push({ component, offset: names.length, entities: ids })
     for (const id of ids) {
       const name = id + '.' + component
@@ -243,13 +355,22 @@ export function linkGame(game: Game, registry: Algebra) {
     }
   }
   for (const { from, to, path } of relations)
-    if (!entities.has(to))
+    if (!entities.has(to)) {
+      // During the source survey, report a dangling endpoint once at its
+      // declaration, even when several effects refer to the same edge.
+      for (const edge of relations) links.set(edge.from + '.' + edge.relation, edge.to)
       throw referenceError(game, bindings, from, path, 'relation', { member: 'to', subject: to }, limit)
+    }
+  const relationships = linkRelations(game, dataScope, relations, links, stored)
   const initial = new Float64Array(slots.size)
+  const dimensional = [...types.values()].some((t) => t.unit)
+  const checks: ((ctx: Context) => void)[] = []
   const bounds = names.map((name) => constraints.get(name))
   function scope(entity: string, source: Path, input: boolean | readonly EventField[] = false) {
     const reads = new Set<string>()
     const writes = new Set<string>()
+    const previousReads = new Set<string>()
+    const relationReads = new Set<string>()
     const emits = new Set<string>()
     const failures: RuleInfo['failures'] = []
     const handlers: RuleInfo['handlers'] = []
@@ -258,6 +379,7 @@ export function linkGame(game: Game, registry: Algebra) {
     const lexical: typeof declarations = []
     let activeHandler: Path | undefined
     function locate(node: Location, path: Path, write = false) {
+      if (node.kind === 'related') relationReads.add(node.relation)
       const slot = resolveSlot(bindings, entity, node, write)
       if (typeof slot !== 'number')
         throw referenceError(
@@ -272,8 +394,9 @@ export function linkGame(game: Game, registry: Algebra) {
       if (write) writes.add(names[slot])
       return slot
     }
+    const units = dimensional && dimensions((ref, path) => types.get(names[locate(ref, path)])?.unit)
     function calculate(reads: Set<string>) {
-      return calculation<Context>({
+      const calculationPlan = calculation<Context>({
         folded,
         registry,
         input,
@@ -307,14 +430,44 @@ export function linkGame(game: Game, registry: Algebra) {
             return values && Object.hasOwn(values, id) ? values[id] : undefined
           }
         },
+        count(node, path) {
+          const size = relationships.aggregate(node, entity, path)
+          relationReads.add(node.relation)
+          return () => size
+        },
         read(node, path) {
           const slot = locate(node, path)
           reads.add(names[slot])
           return (ctx) => ctx.values[slot]
         },
       })
+      function checkDimension(node: Expression, path: Path, name?: string) {
+        if (units) {
+          const actual = units.infer(node, path)
+          const expected = name && types.get(name)?.unit
+          if (actual && expected) checkUnit(actual, expected, path)
+        }
+      }
+      function expression(node: Expression, path: Path = [...source, 'value'], target?: string) {
+        const compute = calculationPlan.expression(node, path)
+        checkDimension(node, path, target)
+        return compute
+      }
+      function assignment(node: { value: Expression; target: Location }, path: Path) {
+        const at = [...path, 'value']
+        const value = calculationPlan.expression(node.value, at)
+        const slot = locate(node.target, path, true)
+        checkDimension(node.value, at, names[slot])
+        return { value, slot }
+      }
+      function condition(node: Condition, path: Path = [...source, 'trigger']) {
+        const test = calculationPlan.condition(node, path)
+        if (units) units.predicate(node, path)
+        return test
+      }
+      return { expression, condition, assignment }
     }
-    const { expression, condition } = calculate(reads)
+    const { expression, condition, assignment } = calculate(reads)
     let observations: { reads: Set<string>; expression: typeof expression } | undefined
     function explain({ code, details }: Reason, path: Path) {
       if (!details) return { code }
@@ -439,9 +592,9 @@ export function linkGame(game: Game, registry: Algebra) {
           return { kind: node.kind, id: node.id, slot, path }
         }
         default: {
-          const value = expression(node.value, [...path, 'value'])
-          const slot = locate(node.target, path, true)
+          const { slot, value } = assignment(node, path)
           const name = names[slot]
+          if (node.kind === 'increment') previousReads.add(name)
           if (node.kind === 'boost') {
             const pulse = node.curve === 'pulse'
             if (pulse) graph.get(name)!.push(clock)
@@ -472,6 +625,8 @@ export function linkGame(game: Game, registry: Algebra) {
     }
     return {
       reads,
+      previousReads,
+      relationReads,
       get detailReads() {
         return observations?.reads
       },
@@ -482,6 +637,7 @@ export function linkGame(game: Game, registry: Algebra) {
       reported,
       declarations,
       expression,
+      condition,
       calculate,
       instructions,
       locate,
@@ -582,10 +738,41 @@ export function linkGame(game: Game, registry: Algebra) {
         for (const name of compiler.writes) graph.get(name)!.push(id)
       }
     }
-    // Diagnostic observability must not change topological ordering. Include
-    // these reads in port checks, structural edits and inspection only.
+    // A read-modify-write consumes the previous value. It is a read for
+    // access control, but does not add a self-edge to the reactive graph.
+    for (const name of compiler.previousReads) compiler.reads.add(name)
     const detailReads = compiler.detailReads
     if (detailReads) for (const name of detailReads) compiler.reads.add(name)
+    if (rule.access) {
+      const declared = rule.access
+      for (const key of compiler.relationReads)
+        if (!declared.relations?.includes(key))
+          throw new CompositionError(
+            [...path, 'access', 'relations'],
+            '선언하지 않은 관계 접근 ' + key,
+            'rule.access',
+            'compile',
+            { entity, access: 'relations', key },
+          )
+      for (const access of ['reads', 'writes', 'emits'] as const) {
+        const allowed = new Set(
+          access === 'emits'
+            ? declared.emits
+            : declared[access].map(
+                (ref, i) => names[compiler.locate(ref, [...path, 'access', access, i])],
+              ),
+        )
+        for (const key of compiler[access])
+          if (!allowed.has(key))
+            throw new CompositionError(
+              [...path, 'access', access],
+              '선언하지 않은 접근 ' + key,
+              'rule.access',
+              'compile',
+              { entity, access, key },
+            )
+      }
+    }
     if (rule.ports) {
       for (const [i, use] of rule.ports.entries()) {
         charge(path)
@@ -607,6 +794,7 @@ export function linkGame(game: Game, registry: Algebra) {
       path,
       trigger,
       reads: [...compiler.reads],
+      ...(compiler.relationReads.size && { relationReads: [...compiler.relationReads] }),
       ...(detailReads?.size && { detailReads: [...detailReads] }),
       ...(watches && { watches }),
       writes: [...compiler.writes],
@@ -617,19 +805,90 @@ export function linkGame(game: Game, registry: Algebra) {
       ...(compiler.declarations.length && { bindings: compiler.declarations }),
     })
   }
-  for (const [i, entity] of game.entities.entries()) {
-    for (const c of entity.components) {
-      const name = entity.id + '.' + c.id
-      const slot = slots.get(name)!
-      if (c.kind === 'component') initial[slot] = c.initial
-      else {
-        const compiler = scope(entity.id, paths.get(name)!)
-        const compute = compiler.expression(c.value)
-        if (compiler.failures.length) derivedFailures.set(slot, compiler.failures)
-        graph.set(name, [...compiler.reads])
-        reactions.set(name, { kind: 'derive', slot, compute })
+  const initialize = new Map<string, Compute>()
+  const dependencies = new Map<string, string[]>()
+  for (const [name, cell] of cells) {
+    const slot = slots.get(name)!
+    const type = types.get(name)
+    if (type) {
+      const path = paths.get(name)!
+      if (type.initialize !== undefined) {
+        const compiler = scope(cell.entity, path)
+        const compute = compiler.expression(type.initialize, [...path, 'initialize'], name)
+        const inputs = [...compiler.reads]
+        if (inputs.some((key) => key === clock || cells.get(key)?.computed !== undefined))
+          throw new CompositionError(
+            [...path, 'initialize'],
+            '초기화는 다른 저장 필드만 참조할 수 있습니다.',
+          )
+        if (cell.initial === undefined) {
+          dependencies.set(name, inputs)
+          initialize.set(name, compute)
+        }
       }
+      checks.push((ctx) => {
+        if (!validNumber(type, ctx.values[slot]))
+          throw new EngineFault(
+            issue('field.range', {
+              kind: 'rejection',
+              path,
+              context: { target: name, actual: ctx.values[slot] },
+            }),
+          )
+      })
     }
+    if (cell.computed === undefined) initial[slot] = cell.initial ?? 0
+    else {
+      const path = paths.get(name)!
+      const compiler = scope(cell.entity, path)
+      const compute = compiler.expression(cell.computed, [...path, type ? 'computed' : 'value'], name)
+      if (compiler.failures.length) derivedFailures.set(slot, compiler.failures)
+      graph.set(name, [...compiler.reads])
+      reactions.set(name, { kind: 'derive', slot, compute })
+    }
+  }
+  for (const [name, reads] of dependencies)
+    dependencies.set(
+      name,
+      reads.filter((key) => initialize.has(key)),
+    )
+  let initializers: { name: string; slot: number; compute: Compute }[]
+  try {
+    initializers = executionOrder(dependencies).map((name) => ({
+      name,
+      slot: slots.get(name)!,
+      compute: initialize.get(name)!,
+    }))
+  } catch (error) {
+    if (error instanceof DependencyCycle)
+      throw new CompositionError(paths.get(error.cycle[0])!, error.message, 'field.cycle')
+    throw error
+  }
+  for (const { entity, condition, path } of invariants) {
+    const compiler = scope(entity, path)
+    const start = operations.length
+    const test = compiler.condition(condition, path)
+    const reads = [...compiler.reads]
+    const context = { entity, reads, sources: reads.flatMap((name) => sources.get(name)?.inputs ?? []) }
+    if (
+      !compiler.relationReads.size &&
+      operations.length === start &&
+      reads.every((key) => cells.get(key)?.initial !== undefined) &&
+      !test({ tick: 0, values: initial, payload: 0 })
+    )
+      throw new CompositionError(
+        path,
+        '초기값이 제약을 위반합니다. ' + entity,
+        'component.constraint',
+        'compile',
+        context,
+      )
+    checks.push((ctx) => {
+      if (!test(ctx))
+        throw new EngineFault(issue('component.constraint', { kind: 'rejection', path, context }))
+    })
+  }
+  for (const [i, entity] of game.entities.entries()) {
     entity.rules.forEach((rule, j) => {
       const path = ['entities', i, 'rules', j]
       declare(rule.trigger, path)
@@ -664,6 +923,105 @@ export function linkGame(game: Game, registry: Algebra) {
     }
   }
 
+  const queries = new Map<string, (ctx: Context) => string[]>()
+  for (const [i, query] of (game.queries ?? []).entries()) {
+    const path = ['queries', i]
+    if (queries.has(query.id)) throw new CompositionError([...path, 'id'], '중복 질의 ' + query.id)
+    for (const [j, role] of (query.include ?? []).entries())
+      if (!relationships.types.has(role) && !relationships.inverse.has(role))
+        throw new CompositionError([...path, 'include', j], '알 수 없는 관계입니다.', 'query.reference')
+    const network =
+      query.traverse && new Set(relationships.traverse(query.traverse.start, query.traverse.relation))
+    const rows = (columns.get(query.requires[0]) ?? []).filter(
+      (id) => (!network || network.has(id)) && matchesRow(bindings, id, query.requires),
+    )
+    const { within } = query
+    function checkAxis(type: NumericType | undefined, at: Path) {
+      if (!within) return
+      if (type?.space !== within.space)
+        throw new CompositionError(at, '좌표계가 다릅니다.', 'query.space')
+      if (!type.unit) throw new CompositionError(at, '좌표 단위가 필요합니다.', 'unit.missing')
+      checkUnit(type.unit, within.unit, at)
+    }
+    if (within && within.center.length !== within.coordinates.length)
+      throw new CompositionError(
+        [...path, 'within', 'center'],
+        '좌표의 차원이 다릅니다.',
+        'query.dimension',
+      )
+    if (!rows.length) {
+      // Named queries can temporarily have no matching entities. Validate
+      // static type references without inventing an instance to evaluate.
+      const syntax = accessWalker({
+        read(ref, at) {
+          if (ref.kind === 'related') return
+          if (ref.entity && !slots.has(keyOf(ref)))
+            throw new CompositionError(at, '알 수 없는 질의 대상입니다.', 'query.reference')
+          if (!Object.hasOwn(game.types ?? {}, ref.component)) {
+            if (columns.has(ref.component) && !ref.path) return
+            throw new CompositionError(
+              [...at, 'component'],
+              '알 수 없는 컴포넌트입니다.',
+              'query.reference',
+            )
+          }
+          const { type, token } = fieldAt(game.types![ref.component], ref.path)
+          if (!type || !isNumeric(type))
+            throw new CompositionError(
+              token < 0 ? [...at, 'component'] : [...at, 'path', token],
+              '질의에 필요한 숫자 필드가 없습니다.',
+              'query.field',
+            )
+        },
+        write() {},
+        unbound,
+        relation: relationships.filter,
+      })
+      if (query.where) syntax.inspect(query.where, [...path, 'where'])
+      query.orderBy?.forEach(({ value }, j) => syntax.inspect(value, [...path, 'orderBy', j, 'value']))
+      within?.coordinates.forEach((ref, j) => {
+        const at = [...path, 'within', 'coordinates', j]
+        syntax.inspect(ref, at)
+        const { type } = fieldAt(game.types?.[ref.component], ref.path)
+        checkAxis(type && isNumeric(type) ? type : undefined, at)
+      })
+    }
+    const candidates = rows.map((id) => {
+      charge(path)
+      const compiler = scope(id, path)
+      const test = query.where && compiler.condition(query.where, [...path, 'where'])
+      const keys = query.orderBy?.map(({ value }, j) =>
+        compiler.expression(value, [...path, 'orderBy', j, 'value']),
+      )
+      if (!within) return { id, test, keys }
+      const axes = within.coordinates.map((ref, j) => {
+        const at = [...path, 'within', 'coordinates', j]
+        const slot = compiler.locate(ref, at)
+        checkAxis(types.get(names[slot]), at)
+        return slot
+      })
+      return {
+        id,
+        keys,
+        test: (ctx: Context) =>
+          (!test || test(ctx)) &&
+          Math.hypot(...axes.map((slot, j) => ctx.values[slot] - within.center[j])) <= within.radius,
+      }
+    })
+    queries.set(query.id, (ctx) =>
+      candidates
+        .filter((row) => !row.test || row.test(ctx))
+        .map((row) => ({ id: row.id, values: row.keys?.map((key) => key(ctx)) ?? [] }))
+        .sort((a, b) => {
+          for (const [j, value] of a.values.entries())
+            if (value !== b.values[j])
+              return (value - b.values[j]) * (query.orderBy![j].direction === 'asc' ? 1 : -1)
+          return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+        })
+        .slice(0, query.limit)
+        .map((row) => row.id),
+    )
+  }
   let order: string[]
   try {
     order = executionOrder(graph)
@@ -745,11 +1103,28 @@ export function linkGame(game: Game, registry: Algebra) {
     }
     transaction.save.slots = [...touched]
   }
+  const fieldTable = new Map<string, FieldDescription[]>()
+  const storedOwners = new Map<string, string[]>()
+  for (const [name, field] of sources) {
+    const owner = field.ref.entity!
+    const fields = fieldTable.get(owner) ?? []
+    fields.push(field)
+    fieldTable.set(owner, fields)
+    if (stored.has(name)) {
+      const column = columnOf(field.ref)
+      const owners = storedOwners.get(column) ?? []
+      owners.push(owner)
+      storedOwners.set(column, owners)
+    }
+  }
   const description: GameGraph = {
     folded,
     archetypes: [...shapes.values()],
     operations,
     columns: layout,
+    ...(storedOwners.size && {
+      stored: Array.from(storedOwners, ([component, entities]) => ({ component, entities })),
+    }),
     relations,
     order,
     nodes: order.map((id) => ({
@@ -763,6 +1138,24 @@ export function linkGame(game: Game, registry: Algebra) {
   contracts.set(game, published)
   return {
     ir: game,
+    members,
+    columns,
+    sources,
+    fieldTable,
+    initializers,
+    queries,
+    stored,
+    dataScope,
+    relationships,
+    missingComponents(event: string, target: string) {
+      if (!entities.has(target)) return []
+      return game.systems
+        .filter((s) => s.rules.some((r) => r.trigger.kind === 'event' && r.trigger.name === event))
+        .flatMap((system) => system.query.filter((id) => !members.has(target + '.' + id)))
+    },
+    validate(ctx: Context) {
+      for (const check of checks) check(ctx)
+    },
     registry,
     actions,
     description,

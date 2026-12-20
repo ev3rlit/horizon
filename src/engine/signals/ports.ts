@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { withParts, type ResultPart } from '../composition/parts.js'
+import { keyOf } from '../composition/model.js'
 import { entitySchema, ruleSchema, type Entity, type PortUse, type Rule } from '../composition/schema.js'
 import { checkPort, invalid, matchPort, portClocks } from '../composition/ports.js'
 import type { Part } from '../composition/dsl.js'
@@ -27,7 +28,13 @@ export function expose(base: Entity, ...parts: Part<Terminal>[]): Entity {
     const path = ['ports', i]
     const { ref, range, space, clock, direction: access } = contract(item, i)
     const part = columns.get(ref.component)
-    if (!part || ref.entity !== entity.id) invalid('signal.reference', [...path, 'ref'], { ref })
+    if (
+      !part ||
+      (part.kind === 'data' && part.schema?.type !== 'number' && part.schema?.type !== 'integer') ||
+      ref.path ||
+      ref.entity !== entity.id
+    )
+      invalid('signal.reference', [...path, 'ref'], { ref })
     if (part.kind === 'derive' && item.kind === 'inlet')
       invalid('signal.readOnly', [...path, 'ref'], { ref })
     if (part.port) matchPort(part.port, { range, space, clock }, path)
@@ -45,7 +52,7 @@ export function usingPorts(rule: Rule, ports: readonly PortUse[]): Rule {
   if (ports.length === 0) return rule
   const unique = new Map<string, PortUse>()
   for (const [i, port] of [...(rule.ports ?? []), ...ports].entries()) {
-    const key = port.direction + ':' + port.ref.entity + '.' + port.ref.component
+    const key = port.direction + ':' + keyOf(port.ref)
     const earlier = unique.get(key)
     if (earlier) matchPort(earlier, port, ['ports', i])
     else unique.set(key, port)

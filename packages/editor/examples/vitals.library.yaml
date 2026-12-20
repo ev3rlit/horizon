@@ -1,0 +1,210 @@
+"kind": "everlight.library"
+"version": 1
+"panels":
+  - "id": "vitals"
+    "version": 1
+    "parts":
+      - "kind": "add"
+        "row":
+          "id": "number-1"
+          "label": "초기 체력"
+          "kind": "number"
+          "min": 0
+          "max": 200
+          "binding":
+            "source": "initial"
+            "component": "Health"
+            "path": ["current"]
+            "input": "target"
+      - "kind": "add"
+        "row":
+          "id": "value-1"
+          "label": "현재 체력"
+          "kind": "value"
+          "binding":
+            "source": "runtime"
+            "component": "Health"
+            "path": ["current"]
+            "input": "target"
+      - "kind": "add"
+        "row":
+          "id": "progress-1"
+          "label": "남은 체력"
+          "kind": "progress"
+          "min": 0
+          "max": 1
+          "binding":
+            "source": "runtime"
+            "component": "Health"
+            "path": ["ratio"]
+            "input": "target"
+      - "kind": "add"
+        "row":
+          "id": "button-1"
+          "label": "피해"
+          "kind": "button"
+          "width": 6
+          "binding":
+            "source": "event"
+            "field": "hit"
+            "input": "target"
+            "payload": { "amount": 20 }
+      - "kind": "add"
+        "row":
+          "id": "button-2"
+          "label": "재시작"
+          "kind": "button"
+          "width": 6
+          "binding":
+            "source": "restart"
+    "title": "체력 실험실"
+    "renderer": "controls"
+    "documents":
+      - "world"
+    "targets":
+      - "entity"
+      - "selection"
+    "base": "inspector"
+    "size":
+      - 368
+      - 496
+    "commands":
+      - "close"
+      - "dock"
+      - "duplicate"
+      - "initial"
+      - "runtime"
+      - "event"
+      - "restart"
+    "capabilities":
+      - "read"
+      - "edit"
+      - "run"
+    "properties":
+      - "id": "target"
+        "type": "text"
+      - "id": "scope"
+        "type": "text"
+        "options":
+          - "canvas"
+          - "workspace"
+          - "tool"
+    "inputs":
+      - "id": "target"
+        "type": "entity"
+        "clock": "selection"
+        "required": true
+    "outputs": []
+    "dependencies": []
+"canvases":
+  - "id": "field-kit"
+    "version": 1
+    "kind": "everlight.canvas"
+    "title": "실험실 화면"
+    "document": "world"
+    "base":
+      "id": "gameplay"
+      "version": 1
+    "changes":
+      - "kind": "add"
+        "member":
+          "id": "vitals-1"
+          "panel":
+            "id": "vitals"
+            "version": 1
+          "pins":
+            "target": "vitals-1-target"
+      - "kind": "add"
+        "member":
+          "id": "vitals-2"
+          "panel":
+            "id": "vitals"
+            "version": 1
+          "pins":
+            "target": "vitals-2-target"
+      - "kind": "arrange"
+        "layout":
+          "kind": "canvas"
+          "children":
+            - "position":
+                - 0
+                - 0
+              "size":
+                - 274
+                - 676
+              "content":
+                "ref": "tree"
+            - "position":
+                - 288
+                - 0
+              "size":
+                - 552
+                - 676
+              "content":
+                "kind": "split"
+                "axis": "vertical"
+                "ratio": 0.56
+                "children":
+                  - "ref": "view"
+                  - "kind": "tabs"
+                    "active": 0
+                    "children":
+                      - "ref": "live"
+                      - "ref": "console"
+                      - "ref": "issues"
+            - "position":
+                - 854
+                - 0
+              "size":
+                - 382
+                - 676
+              "content":
+                "kind": "tabs"
+                "active": 1
+                "children":
+                  - "ref": "props"
+                  - "ref": "rules"
+            - "position":
+                - 1260
+                - 0
+              "size":
+                - 368
+                - 496
+              "content":
+                "ref": "vitals-1"
+            - "position":
+                - 1652
+                - 0
+              "size":
+                - 368
+                - 496
+              "content":
+                "ref": "vitals-2"
+"requires":
+  "panels":
+    - "id": "game-hierarchy"
+      "version": 1
+    - "id": "viewport"
+      "version": 1
+    - "id": "entity-inspector"
+      "version": 1
+    - "id": "rule-editor"
+      "version": 1
+    - "id": "runtime-inspector"
+      "version": 1
+    - "id": "console"
+      "version": 1
+    - "id": "problems"
+      "version": 1
+    - "id": "vitals"
+      "version": 1
+  "canvases":
+    - "id": "gameplay"
+      "version": 1
+"inputs":
+  - "canvas":
+      "id": "field-kit"
+      "version": 1
+    "ports":
+      "vitals-1-target": "entity"
+      "vitals-2-target": "entity"

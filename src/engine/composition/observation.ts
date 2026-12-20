@@ -54,6 +54,14 @@ export function observations(layout: Layout) {
       operations,
       failures,
       registry: layout.registry,
+      count(node, path) {
+        const value = layout.relationships.aggregate(node, entity, path)
+        return ({ port }) => {
+          if (port.graph !== layout.description)
+            throw new EngineFault(issue('observation.stale', { kind: 'rejection', path }))
+          return value
+        }
+      },
       read(node, path) {
         const relation = node.kind === 'related' ? node.relation : undefined
         const owner =
@@ -61,7 +69,12 @@ export function observations(layout: Layout) {
             ? layout.links.get(entity + '.' + node.relation)
             : (node.entity ?? entity)
         if (!owner) missing(path, entity + '.' + relation)
-        const ref: Ref = Object.freeze({ kind: 'ref', entity: owner, component: node.component })
+        const ref: Ref = Object.freeze({
+          kind: 'ref',
+          entity: owner,
+          component: node.component,
+          ...(node.path && { path: node.path }),
+        })
         const name = keyOf(ref)
         if (!layout.slots.has(name)) missing(path, name)
         reads.add(name)

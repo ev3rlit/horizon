@@ -72,18 +72,34 @@ export function footprints(data: Fields, focus: Center, span = 128) {
   }
   return image
 }
-export function localOcclusion(focus: Center, p: T.Node<'vec3'>, span = 128) {
-  const map = new T.DataTexture(null, size, size, T.RedFormat, T.UnsignedByteType)
+export function localOcclusion(
+  focus: Center,
+  p: T.Node<'vec3'>,
+  span = 128,
+  detail?: { focus: Center; span: number },
+) {
+  const map = new T.DataTexture(null, size, size, detail ? T.RGFormat : T.RedFormat, T.UnsignedByteType)
   map.generateMipmaps = true
   map.magFilter = T.LinearFilter
   map.minFilter = T.LinearMipmapLinearFilter
-  const q = p.xz.sub(vec2(...focus)).div(span)
-  const edge = (at: T.Node<'vec2'>) => smoothstep(0.37, 0.5, at.x.abs().max(at.y.abs()))
-  const sample = (at: T.Node<'vec2'>) => mix(texture(map, at.add(0.5)).r, float(0), edge(at))
-  const ao = sample(q)
+  // Different spatial scales, one binding. The two linear occlusion fields
+  // use the same sampler and mip policy and are uploaded together.
+  const projection = (center: Center, range: number, channel: 'r' | 'g') => {
+    const q = p.xz.sub(vec2(...center)).div(range)
+    const edge = (at: T.Node<'vec2'>) => smoothstep(0.37, 0.5, at.x.abs().max(at.y.abs()))
+    const sample = (at: T.Node<'vec2'>) => mix(texture(map, at.add(0.5))[channel], float(0), edge(at))
+    return {
+      q,
+      edge,
+      ao: sample(q),
+      offset: (meters: T.Node<'vec2'>) => sample(q.add(meters.div(range))),
+    }
+  }
+  const { q, edge, ao, offset } = projection(focus, span, 'r')
   return {
     ao,
-    offset: (meters: T.Node<'vec2'>) => sample(q.add(meters.div(span))),
+    offset,
+    detail: detail ? projection(detail.focus, detail.span, 'g') : undefined,
     // On flat pans a short trail opposite the sun anchors the sparse tufts.
     // Only evaluate this approximation where the local footprint map exists.
     trail(sun: T.Node<'vec3'>) {
@@ -98,7 +114,16 @@ export function localOcclusion(focus: Center, p: T.Node<'vec3'>, span = 128) {
     },
     dispose: () => map.dispose(),
     set(data: Fields) {
-      map.image.data = footprints(data, focus, span)
+      const wide = footprints(data, focus, span)
+      if (detail) {
+        const fine = footprints(data, detail.focus, detail.span)
+        const pixels = new Uint8Array(wide.length * 2)
+        for (let i = 0; i < wide.length; i++) {
+          pixels[2 * i] = wide[i]
+          pixels[2 * i + 1] = fine[i]
+        }
+        map.image.data = pixels
+      } else map.image.data = wide
       map.needsUpdate = true
     },
   }

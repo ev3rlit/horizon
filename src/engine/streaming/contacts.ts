@@ -1,6 +1,7 @@
 import type { GamePlan, Simulation } from '../composition/simulation.js'
 import { checkTree } from '../declarations.js'
-import type { EventValue } from '../composition/schema.js'
+import type { EventValue, NumericType } from '../composition/schema.js'
+import { isNumeric, keyOf } from '../composition/model.js'
 import { defaultFault, bindingFault, commandValue } from '../domains/parameters.js'
 import { sweepSchema, type Body, type Sweep } from '../domains/schema.js'
 import { sweepSphere, type Contact, type Point } from '../domains/physics.js'
@@ -29,16 +30,21 @@ function invalid(code: string, chunk: string, path: SourcePath): never {
 export function bindBodies(chunk: Chunk, size: number, plan: GamePlan) {
   if (!chunk.bodies) return
   const ids = new Set(plan.ir.entities.map((e) => e.id))
-  const nodes = new Map(plan.graph.nodes.map((n) => [n.id, n]))
+  const fields = new Map<string, NumericType>()
+  for (const id of ids)
+    for (const { ref, schema } of plan.fields(id)) if (isNumeric(schema)) fields.set(keyOf(ref), schema)
   for (const [index, body] of chunk.bodies.entries()) {
     const source = ['bodies', index]
     if (!ids.has(body.entity)) invalid('domain.entity', chunk.id, [...source, 'entity'])
     body.center.forEach((component, axis) => {
       if (typeof component === 'number') return
       const path = [...source, 'center', axis]
-      const node = nodes.get(component.entity + '.' + component.component)
-      if (!node) invalid('domain.reference', chunk.id, path)
-      if (axis !== 1 && (!node.bounds || node.bounds.min < 0 || node.bounds.max > size))
+      const type = fields.get(keyOf(component))
+      if (!type) invalid('domain.reference', chunk.id, path)
+      if (
+        axis !== 1 &&
+        (type.min === undefined || type.min < 0 || type.max === undefined || type.max > size)
+      )
         invalid('stream.unbounded', chunk.id, path)
     })
   }

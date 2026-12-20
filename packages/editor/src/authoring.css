@@ -1,0 +1,426 @@
+.author-panel {
+  container-type: inline-size;
+  font-size: 12.5px;
+  gap: 14px;
+}
+.author-panel :is(select, .line-edit),
+.author-field :is(select, .line-edit) {
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding-inline: 8px;
+  font-size: 12.5px;
+}
+.author-panel input[type='number'],
+.author-field input[type='number'] {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.author-panel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.author-panel code,
+.author-origin p,
+.author-preview p {
+  font: 11.5px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.author-panel small,
+.author-field small,
+.author-origin {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.author-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 11px 6px;
+  min-width: 0;
+}
+.author-grid .author-grid {
+  padding-block: 2px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.author-grid > :is(strong, nav) {
+  grid-column: 1 / -1;
+}
+.author-grid > strong {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+}
+.author-grid > [data-control] {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.author-grid > [data-control] > button {
+  justify-content: center;
+  background: #283635;
+  color: var(--accent);
+  min-height: 34px;
+  flex: 1;
+}
+.author-grid > [data-control] > button:hover:enabled {
+  background: #334945;
+}
+.author-field,
+.author-value,
+.author-progress span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+}
+.author-field > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.author-field small {
+  margin-left: 5px;
+}
+.author-field :is(input, select) {
+  width: 55%;
+  min-width: 0;
+}
+.author-field input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+}
+.author-field input[type='range'],
+.author-progress progress {
+  accent-color: var(--accent);
+}
+.author-field output,
+.author-progress b {
+  font: 12px var(--mono);
+  color: var(--accent);
+}
+.author-field input[type='range'] {
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.author-value output {
+  font: 500 22px var(--mono);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.author-progress {
+  display: grid;
+  gap: 5px;
+}
+.author-progress progress {
+  display: block;
+  width: 100%;
+  height: 11px;
+}
+.author-origin {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.author-origin summary {
+  cursor: pointer;
+}
+.author-origin p {
+  padding: 4px 0;
+}
+.author-preview {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  background: #302c25;
+  border-radius: 6px;
+  color: var(--warm);
+}
+.author-preview .actions {
+  justify-content: flex-end;
+}
+.author-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 3px;
+  background: #13161b;
+  border-radius: 7px;
+}
+.author-tabs button {
+  flex: 1;
+  padding: 6px 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.author-tabs button[aria-pressed='true'] {
+  background: #30373c;
+  color: white;
+}
+@container (max-width:245px) {
+  .author-field {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .author-field :is(input:not([type='checkbox']), select) {
+    width: 100%;
+  }
+}
+
+.author-panel summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 22px;
+}
+.author-panel summary:hover {
+  color: var(--accent);
+}
+.author-panel details[open] > summary {
+  margin-bottom: 7px;
+}
+.author-panel pre,
+.author-source textarea {
+  user-select: text;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  max-height: 230px;
+  font: 12px/1.65 var(--mono);
+  color: #ccded9;
+  background: #13161a;
+  border-radius: 6px;
+  padding: 10px;
+  border: 1px solid var(--edge);
+}
+.author-source {
+  display: grid;
+  gap: 7px;
+}
+.author-source textarea {
+  width: 100%;
+  height: 190px;
+  resize: vertical;
+}
+.author-form,
+.author-target {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.author-target {
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+}
+.author-target small svg {
+  width: 13px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.author-target button,
+.author-events button {
+  color: var(--accent);
+  padding: 4px 9px;
+  background: #253833;
+}
+.author-events {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.author-target details[open] .author-field {
+  margin-bottom: 6px;
+}
+.author-field select {
+  padding-block: 2px;
+}
+.author-form .caption-row {
+  color: var(--accent);
+}
+.author-panel .actions {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.author-form > .button {
+  justify-self: start;
+}
+.author-form .actions {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  justify-content: flex-end;
+}
+.author-panel .author-empty {
+  padding: 10px 0;
+  line-height: 1.7;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.game-tree,
+.author-list {
+  display: grid;
+  gap: 4px;
+}
+.game-tree button,
+.author-item,
+.author-list > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.game-tree button,
+.author-item {
+  padding: 9px 6px;
+  flex: 1;
+  text-align: left;
+}
+.game-tree span,
+.author-item span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-tree button[aria-pressed='true'] {
+  background: #223833;
+  color: var(--accent);
+}
+.author-item small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.author-list > div {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.author-item output {
+  font: 14px var(--mono);
+  color: var(--accent);
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.author-item svg,
+.game-tree svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.game-tree button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.author-panel .caption-row strong {
+  overflow-wrap: anywhere;
+}
+.author-panel .issue-box {
+  user-select: text;
+  line-height: 1.6;
+}
+.author-panel :is(button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.author-panel > .line-edit {
+  flex: 0 0 32px;
+}
+.author-list > div,
+.game-tree > button {
+  max-width: 100%;
+}
+.game-tree,
+.author-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.play-controls {
+  display: grid;
+  gap: 8px;
+}
+.play-controls .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.play-controls .button {
+  padding-inline: 8px;
+}
+.play-controls small {
+  line-height: 1.55;
+}
+.runtime-entity {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.runtime-entity > strong {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.runtime-entity .author-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+}
+.runtime-entity output {
+  font-size: 18px;
+}
+.run-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+.run-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+}
+.run-reply {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+}
+.run-reply svg,
+.problem-row svg {
+  width: 15px;
+  height: 15px;
+}
+.problem-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: #382623;
+}
+.problem-row span {
+  color: var(--danger);
+}
+.problem-row code {
+  color: var(--warm);
+}
+
+.author-embedded {
+  display: grid;
+  gap: 12px;
+}
+.author-embedded > strong {
+  overflow-wrap: anywhere;
+}
+.author-grid .author-grid {
+  min-width: 0;
+}
+.author-value > span,
+.author-progress > span {
+  overflow-wrap: anywhere;
+}

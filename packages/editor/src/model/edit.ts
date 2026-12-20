@@ -1,3 +1,4 @@
+import { gameEdit, applyGame } from '../panels/game'
 import { z } from 'zod'
 import { attempt, EngineFault, issue, type SourcePath } from '../../../../src/engine/result'
 import { defineWorld, worldSchema, type World } from '../../../../src/engine/world'
@@ -45,6 +46,7 @@ export type Field = z.infer<typeof fieldSchema>
 export const worldCommand = z.discriminatedUnion('kind', [
   fieldSchema,
   parameterSchema,
+  z.strictObject({ kind: z.literal('game'), ...base, change: gameEdit }),
   z.strictObject({
     kind: z.literal('keyframe'),
     ...base,
@@ -95,17 +97,19 @@ export function planWorld(base: DocumentState, changes: readonly WorldCommand[])
         const path =
           'id' in edit
             ? ['architecture', 'features', edit.id, ...(edit.kind === 'field' ? [edit.property] : [])]
-            : edit.kind === 'parameter'
-              ? edit.path.split('.')
-              : edit.kind === 'append'
-                ? ['architecture', 'features']
-                : edit.kind === 'rule'
-                  ? ['simulation', 'game', 'entities', edit.owner, 'rules', edit.rule]
-                  : edit.kind === 'simulation'
-                    ? ['simulation']
-                    : 'at' in edit
-                      ? ['camera', edit.at]
-                      : ['world']
+            : edit.kind === 'game'
+              ? ['simulation', 'game', 'entities']
+              : edit.kind === 'parameter'
+                ? edit.path.split('.')
+                : edit.kind === 'append'
+                  ? ['architecture', 'features']
+                  : edit.kind === 'rule'
+                    ? ['simulation', 'game', 'entities', edit.owner, 'rules', edit.rule]
+                    : edit.kind === 'simulation'
+                      ? ['simulation']
+                      : 'at' in edit
+                        ? ['camera', edit.at]
+                        : ['world']
         const items = world.architecture.features
         if (edit.document !== base.id)
           reject('document.mismatch', path, '편집을 시작한 문서가 다릅니다.')
@@ -115,6 +119,10 @@ export function planWorld(base: DocumentState, changes: readonly WorldCommand[])
         if (edit.kind === 'translate') path.push(anchorName(items[index]))
         if (edit.revision !== base.revision)
           reject('revision.conflict', path, '문서가 변경되었습니다. 현재 값과 초안을 비교하세요.')
+        if (edit.kind === 'game') {
+          applyGame(world, edit.change)
+          continue
+        }
         if (edit.kind === 'keyframe' || edit.kind === 'removeKey') {
           const track = world.camera
           if (edit.kind === 'keyframe') {
@@ -146,7 +154,7 @@ export function planWorld(base: DocumentState, changes: readonly WorldCommand[])
           continue
         }
         if (edit.kind === 'replace') {
-          world = defineWorld(edit.world)
+          world = structuredClone(defineWorld(edit.world))
           continue
         }
         if (edit.kind === 'parameter') {

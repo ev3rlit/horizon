@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { declarationSource, type Diagnostic } from '../authoring.js'
 import { sourceText } from '../source-text.js'
-import { checkTree } from '../declarations.js'
+import { checkTree, descend } from '../declarations.js'
 import {
   gameSchema,
   deliveryReportSchema,
@@ -14,6 +14,7 @@ import {
 import { asIssue, attempt, err, issue, ok, type SourcePath, type Result } from '../result.js'
 import { reviewer, type DeclarationText } from '../review.js'
 import { worldSchema } from '../world.js'
+import { modelSchema } from '../modeling/schema.js'
 import { networkSchema } from '../network/schema.js'
 import { roomSchema } from '../network/room-state.js'
 import { domainSchema } from '../domains/schema.js'
@@ -47,7 +48,7 @@ import { schemaSetSchema, standardSchemas, type SchemaPlan } from '../schemas/in
 import { cursor } from './cursor.js'
 import { featureLookup } from './feature-links.js'
 import { linkedSuggestions, links } from './links.js'
-import { descend, suggest, type Suggestion } from './suggest.js'
+import { suggest, type Suggestion } from './suggest.js'
 export type { Suggestion } from './suggest.js'
 export type Definition = { path: SourcePath; start: number; end: number }
 // Validate references, ordering and units without playing a single frame.
@@ -122,7 +123,19 @@ export function languageTools({
   function schemaOf(doc: unknown, name: string): z.ZodType {
     const tag = doc && typeof doc === 'object' && 'kind' in doc ? doc.kind : undefined
     const selected = catalog.match(tag, name)
-    return selected ? catalog.validator(selected.id)! : infer(doc)
+    const schema = selected ? catalog.validator(selected.id)! : infer(doc)
+    // Both entity games and 3D models use .model.{json,yaml}. Keep invalid
+    // game fields in the game validator so diagnostics target the right token.
+    if (
+      schema === modelSchema &&
+      doc &&
+      typeof doc === 'object' &&
+      !('kind' in doc) &&
+      'entities' in doc &&
+      'systems' in doc
+    )
+      return gameSchema
+    return schema
   }
   const tools = reviewer({ features, data })
   const schemas = new Map<z.ZodType, object>()
@@ -167,7 +180,7 @@ export function languageTools({
         if (!references) return []
         const targets: Definition[] = []
         for (const path of references.paths.values()) {
-          const span = source.range(path)
+          const span = source.range(path, references.key)
           if (span) targets.push({ path, start: span[0], end: span[1] })
         }
         return targets

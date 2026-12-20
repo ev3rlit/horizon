@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "name": "Matterhorn · 빙하호의 아침",
+  "seed": 6284,
+  "terrain": {
+    "profile": "tundra",
+    "elevation": {
+      "id": "matterhorn",
+      "focus": [4610, -1910],
+      "surround": true,
+      "sampling": "adaptive",
+      "datum": 2032,
+      "grade": [0, 0],
+      "channelOffset": 0,
+      "channelDepth": 0,
+      "ridgeDetail": 0.56,
+      "incision": 31,
+      "gullyDepth": 7.5,
+      "alpine": {
+        "fracture": 0.34,
+        "grassHeight": 0.19,
+        "turfDepth": 0.13,
+        "bench": {
+          "radius": 218,
+          "level": 2.4,
+          "slope": [0.114, 0.058]
+        },
+        "moraines": [
+          {
+            "from": [4400, 51, -1370],
+            "to": [3980, -4, -1640],
+            "width": 167
+          },
+          {
+            "from": [4390, 33, -1575],
+            "to": [4250, -5, -1820],
+            "width": 110
+          },
+          {
+            "from": [3650, 185, 50],
+            "to": [2710, 0, -459],
+            "width": 413
+          },
+          {
+            "from": [2070, 192, -1580],
+            "to": [2932, -3, -799],
+            "width": 343
+          },
+          {
+            "from": [2330, 98, -1850],
+            "to": [3020, -7, -1080],
+            "width": 223
+          },
+          {
+            "from": [4440, 27, -1660],
+            "to": [4487, -4, -1872],
+            "width": 60
+          },
+          {
+            "from": [2990, 56, -346],
+            "to": [2665, -4, -90],
+            "width": 139
+          },
+          {
+            "from": [2710, 31, -855],
+            "to": [3060, -5, -1050],
+            "width": 124
+          },
+          {
+            "from": [4237, 19, -1608],
+            "to": [4110, -6, -1768],
+            "width": 72
+          }
+        ],
+        "woodland": {
+          "timberline": 705,
+          "glades": [
+            {
+              "center": [4610, -1910],
+              "radius": 128
+            },
+            {
+              "center": [4760, -1620],
+              "radius": 151
+            }
+          ]
+        },
+        "trail": {
+          "width": 1.56,
+          "points": [
+            [4792, 171.5, -1596],
+            [4783, 174.1, -1586],
+            [4778, 176.3, -1581],
+            [4774, 178.8, -1575],
+            [4770, 181.2, -1570],
+            [4766, 181.14, -1568.4],
+            [4761, 180.16, -1567.5],
+            [4757, 179.7, -1565.6],
+            [4755, 179.45, -1562],
+            [4754.1, 179.61, -1556.6],
+            [4752.5, 180.64, -1551.7],
+            [4748.8, 181.15, -1547],
+            [4743.6, 181.22, -1543.3],
+            [4738, 180.99, -1542.1],
+            [4731, 180.12, -1537.6],
+            [4725, 178.6, -1530.4],
+            [4719, 175, -1523.4],
+            [4711, 173.1, -1516.3]
+          ]
+        }
+      },
+      "detailLine": {
+        "from": [-4100, 2580],
+        "to": [-1960, 2010],
+        "radius": 402
+      },
+      "detailSites": [
+        [-3230, 2610],
+        [4770, -1570],
+        [4754, -1562],
+        [4740, -1543]
+      ]
+    },
+    "cover": 0.98,
+    "wetness": 0.54,
+    "weathering": 0.92,
+    "relief": 1820,
+    "frequency": 390,
+    "valley": 500,
+    "rock": "#383f45",
+    "high": "#738141",
+    "snowLine": 1080,
+    "snowDrift": 0.82,
+    "strata": {
+      "tuff": "#596067",
+      "oxide": "#463b33",
+      "heading": 113,
+      "dip": -17,
+      "period": 112,
+      "strength": 0.46
+    }
+  },
+  "water": {
+    "level": 0,
+    "color": "#006f79",
+    "windFetch": 1370,
+    "ripples": 0.87,
+    "shoreDepth": 0.09,
+    "extinction": [1.2, 0.46, 0.38],
+    "current": {
+      "heading": 341,
+      "speed": 0.24
+    }
+  },
+  "environment": {
+    "zenith": "#005c9a",
+    "horizon": "#acc8e6",
+    "sun": "#fff0da",
+    "azimuth": 105,
+    "elevation": 36,
+    "haze": 0.42,
+    "mist": {
+      "height": 380,
+      "radius": 95,
+      "density": 1.87
+    },
+    "clouds": 0.63,
+    "cloudBase": 950,
+    "wind": 6
+  },
+  "architecture": {
+    "alloy": "#464548",
+    "trim": "#776a58",
+    "signal": "#ffc65f",
+    "features": []
+  },
+  "camera": [
+    {
+      "at": 0,
+      "eye": [4616, 5.422, -1903],
+      "target": [3682.42, 103.473, -1544.632],
+      "fov": 35
+    },
+    {
+      "at": 4,
+      "eye": [4613.1, 4.538, -1906.1],
+      "target": [3692.595, 93.786, -1515.369],
+      "fov": 34
+    },
+    {
+      "at": 8.25,
+      "eye": [4610, 3.986, -1910],
+      "target": [3703.692, 91.475, -1487.382],
+      "fov": 32
+    },
+    {
+      "at": 12.5,
+      "eye": [4607, 3.285, -1914],
+      "target": [3715.993, 81.987, -1460.01],
+      "fov": 32
+    },
+    {
+      "at": 16.5,
+      "eye": [4603.7, 2.966, -1917],
+      "target": [3737.675, 79.912, -1417],
+      "fov": 32
+    },
+    {
+      "at": 20,
+      "eye": [4599.9, 2.514, -1918.5],
+      "target": [3751.852, 82.972, -1388.581],
+      "fov": 33
+    },
+    {
+      "at": 24,
+      "eye": [4596.5, 2.184, -1917.9],
+      "target": [3739.333, 72.111, -1402.862],
+      "fov": 34
+    },
+    {
+      "at": 27,
+      "eye": [4593.8, 2.133, -1916.3],
+      "target": [3710.852, 61.544, -1446.828],
+      "fov": 35
+    },
+    {
+      "at": 30,
+      "eye": [4591.1, 2.209, -1914],
+      "target": [3684.792, 56.367, -1491.382],
+      "fov": 36
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "bank",
+      "label": "빙하호 물가",
+      "frame": 198,
+      "eye": [4610, 3.986, -1910],
+      "target": [3703.692, 91.475, -1487.382],
+      "fov": 32
+    },
+    {
+      "id": "overlook",
+      "label": "빙퇴석 고갯길",
+      "frame": 198,
+      "eye": [4767, 182.934, -1568.9],
+      "target": [3853.455, 200.389, -1162.163],
+      "fov": 36
+    },
+    {
+      "id": "bay",
+      "label": "호숫가 자갈밭",
+      "frame": 198,
+      "eye": [4599, 2.393, -1916],
+      "target": [3750.952, 82.851, -1386.081],
+      "fov": 33
+    },
+    {
+      "id": "crown",
+      "label": "동벽과 북벽",
+      "frame": 198,
+      "eye": [4610, 3.966, -1910],
+      "target": [3743.975, 180.293, -1410],
+      "fov": 16.5
+    },
+    {
+      "id": "bend",
+      "label": "바위 곶",
+      "frame": 198,
+      "eye": [4605, 3.051, -1921],
+      "target": [3795.983, 90.54, -1333.215],
+      "fov": 33
+    },
+    {
+      "id": "pass",
+      "label": "풀밭 오솔길",
+      "frame": 198,
+      "eye": [4767, 182.934, -1568.9],
+      "target": [3853.455, 130.526, -1162.163],
+      "fov": 47
+    },
+    {
+      "id": "glacier",
+      "label": "빙식 계곡",
+      "frame": 198,
+      "eye": [4593, 2.032, -1916],
+      "target": [3726.975, 124.817, -2416],
+      "fov": 34
+    },
+    {
+      "id": "north",
+      "label": "북쪽 물안개",
+      "frame": 198,
+      "eye": [4610, 3.866, -1910],
+      "target": [4505.472, 108.971, -2904.522],
+      "fov": 38
+    },
+    {
+      "id": "saddle",
+      "label": "고갯마루",
+      "frame": 198,
+      "eye": [4767, 182.934, -1568.9],
+      "target": [5296.919, 182.934, -2416.948],
+      "fov": 44
+    },
+    {
+      "id": "sound",
+      "label": "호수의 끝",
+      "frame": 198,
+      "eye": [4767, 182.934, -1568.9],
+      "target": [4801.899, 148.013, -2568.291],
+      "fov": 34
+    },
+    {
+      "id": "cushion",
+      "label": "호숫가 잔디 군락 · 72cm",
+      "frame": 198,
+      "eye": [4610, 2.88645228, -1910],
+      "target": [4607.7, 2.04645228, -1909.034],
+      "fov": 58
+    },
+    {
+      "id": "underleaf",
+      "label": "풀잎과 이끼 · 30cm",
+      "frame": 198,
+      "eye": [4610, 2.46645228, -1910],
+      "target": [4609, 1.84645228, -1909.58],
+      "fov": 58
+    }
+  ],
+  "render": {
+    "bloom": 0.044,
+    "terrainCells": 832,
+    "exposure": 0.99,
+    "resolution": 1,
+    "rockPixelError": 1.4,
+    "passes": {
+      "mistCulling": true,
+      "terrainCulling": true,
+      "waterRefraction": true,
+      "rockBRDF": true,
+      "compactAlpine": true,
+      "cloudOcclusion": true,
+      "cloudDetail": true,
+      "rockFissures": true,
+      "grassColonies": true,
+      "grassReflection": false
+    }
+  },
+  "rocks": [
+    {
+      "id": "strand",
+      "center": [4591, -1915],
+      "radius": 16,
+      "count": 2400,
+      "size": [0.11, 0.53],
+      "shoreBias": 0.85
+    },
+    {
+      "id": "lip",
+      "center": [4594, -1902],
+      "radius": 10,
+      "count": 62,
+      "size": [0.2, 2.9],
+      "shoreBias": 0.3
+    },
+    {
+      "id": "pocket",
+      "center": [4608, -1943],
+      "radius": 21.5,
+      "count": 1480,
+      "size": [0.12, 2.65],
+      "shoreBias": 0.97,
+      "talusBias": 0.27
+    },
+    {
+      "id": "erratic",
+      "center": [4566, -1896],
+      "radius": 28,
+      "count": 62,
+      "size": [0.37, 5.7],
+      "talusBias": 0.57
+    },
+    {
+      "id": "moraine",
+      "center": [4485, -1816],
+      "radius": 143,
+      "count": 525,
+      "size": [0.5, 5.66],
+      "talusBias": 0.8
+    },
+    {
+      "id": "slate",
+      "center": [4760, -1566],
+      "radius": 19,
+      "count": 3450,
+      "size": [0.1, 0.46],
+      "talusBias": 0.43
+    },
+    {
+      "id": "shingle",
+      "center": [4595, -1918],
+      "radius": 8.5,
+      "count": 3750,
+      "size": [0.1, 0.23],
+      "shoreBias": 0.87
+    },
+    {
+      "id": "breakers",
+      "center": [4484, -1868],
+      "radius": 94,
+      "count": 1747,
+      "size": [0.24, 4.4],
+      "shoreBias": 0.83
+    }
+  ],
+  "meadows": [
+    {
+      "id": "shore",
+      "family": "sedge",
+      "center": [4601, -1916],
+      "radius": 18,
+      "count": 1250,
+      "height": 0.191
+    },
+    {
+      "id": "cotton",
+      "family": "cotton",
+      "center": [4608, -1918],
+      "radius": 22,
+      "count": 438,
+      "height": 0.346
+    },
+    {
+      "id": "trail",
+      "family": "sedge",
+      "center": [4758, -1564],
+      "radius": 23,
+      "count": 2667,
+      "height": 0.217
+    },
+    {
+      "id": "aster",
+      "family": "cotton",
+      "center": [4760, -1565],
+      "radius": 18,
+      "count": 681,
+      "height": 0.295
+    }
+  ],
+  "simulation": {
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "GlacierLight",
+          "components": [
+            { "kind": "component", "id": "strength", "initial": 0 },
+            { "kind": "component", "id": "opening", "initial": 0 },
+            { "kind": "component", "id": "sunlight", "initial": 0 },
+            {
+              "kind": "derive",
+              "id": "cover",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": -0.17
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.17
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "veil",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": -0.13
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.13
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "glow",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.026
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "sunlight" },
+                  "right": 0.026
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "light",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.05
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "sunlight" },
+                  "right": 0.05
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "id": "front",
+              "trigger": { "kind": "at", "time": 2 },
+              "effects": [
+                {
+                  "kind": "boost",
+                  "target": { "kind": "ref", "component": "strength" },
+                  "value": 1,
+                  "duration": 20,
+                  "curve": "pulse"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "followUp",
+              "trigger": { "kind": "every", "period": 22 },
+              "effects": [
+                {
+                  "kind": "chance",
+                  "probability": 0.65,
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "strength" },
+                      "value": 0.52,
+                      "duration": 8,
+                      "curve": "pulse"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "sunbreak",
+              "trigger": { "kind": "event", "name": "sunbreak", "label": "구름 걷기" },
+              "effects": [
+                {
+                  "kind": "parallel",
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "opening" },
+                      "value": 0.8,
+                      "duration": 6,
+                      "curve": "pulse"
+                    },
+                    {
+                      "kind": "sequence",
+                      "effects": [
+                        { "kind": "wait", "duration": 1.5 },
+                        {
+                          "kind": "parallel",
+                          "effects": [
+                            {
+                              "kind": "boost",
+                              "target": { "kind": "ref", "component": "sunlight" },
+                              "value": 0.8,
+                              "duration": 4.5,
+                              "curve": "pulse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [
+      {
+        "kind": "bind",
+        "channel": "environment.clouds",
+        "source": { "kind": "ref", "entity": "GlacierLight", "component": "cover" }
+      },
+      {
+        "kind": "bind",
+        "channel": "environment.haze",
+        "source": { "kind": "ref", "entity": "GlacierLight", "component": "veil" }
+      },
+      {
+        "kind": "bind",
+        "channel": "render.bloom",
+        "source": { "kind": "ref", "entity": "GlacierLight", "component": "glow" }
+      },
+      {
+        "kind": "bind",
+        "channel": "render.exposure",
+        "source": { "kind": "ref", "entity": "GlacierLight", "component": "light" }
+      }
+    ]
+  }
+}

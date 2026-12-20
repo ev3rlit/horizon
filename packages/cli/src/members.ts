@@ -1,6 +1,14 @@
 import { z } from 'zod'
-import { componentsOf, errorCode, errorKind, gameSchema, type GamePlan } from './core.js'
-import { inspectComponent, fieldNames } from './component-inspection.js'
+import {
+  componentsOf,
+  errorCode,
+  errorKind,
+  gameSchema,
+  signalKeySchema,
+  type GamePlan,
+} from './core.js'
+import { inspectComponent, fieldNames, fieldSource } from './component-inspection.js'
+import { fieldRef } from './field-address.js'
 import { declaredEntity, declaredColumn } from './linked-entity.js'
 import { portUseSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
@@ -202,6 +210,7 @@ const ruleResource: Resource = {
         emits: ids,
         failures: z.array(failure),
         handlers: z.array(failure.extend({ kind: errorKind.optional() })),
+        relationReads: ids.optional(),
         detailReads: ids.optional(),
         reported: z.array(report).optional(),
         bindings: z.array(binding).optional(),
@@ -371,25 +380,29 @@ const componentResource: Resource = {
       verb: 'explain',
       id: 'required',
       summary: 'Follow transitive data dependencies in compiler order',
+      identifier: signalKeySchema,
       args: z.strictObject(author),
       result: z.strictObject({
         ...context,
         id: z.string(),
         dependencies: z.array(z.json()),
         writers: z.array(z.json()),
+        source: fieldSource,
       }),
       async run(call, args) {
         const { plan, ...ref } = await inspect(call, args)
         const id = call.command.resource.id!
-        const [entity, component, ...extra] = id.split('.')
-        if (!entity || !component || extra.length || !plan.has({ kind: 'ref', entity, component }))
-          reject('component.missing', ['resource', 'id'], 'entity.component를 확인하세요.', { id })
+        const source = plan.sourceOf(fieldRef(id))
+        if (!source)
+          reject('component.missing', ['resource', 'id'], 'entity.component와 필드 경로를 확인하세요.', {
+            id,
+          })
         const nodes = new Map(plan.graph.nodes.map((n) => [n.id, n]))
         const required = new Set([id])
         for (const key of required) for (const input of nodes.get(key)?.inputs ?? []) required.add(input)
         const dependencies = plan.graph.nodes.filter((node) => required.has(node.id))
         const writers = plan.graph.rules.filter((rule) => rule.writes.some((key) => required.has(key)))
-        return { id, dependencies, writers, ...ref }
+        return { id, dependencies, writers, source, ...ref }
       },
     }),
   ],

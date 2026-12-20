@@ -1,0 +1,367 @@
+{
+  "fields": {
+    "size": 512,
+    "count": 10,
+    "layers": [
+      {
+        "asset": "snow_02",
+        "name": "snow_02",
+        "rgb": "snow_02/Diffuse.jpg",
+        "normal": "snow_02/nor_gl.jpg",
+        "arm": "snow_02/arm.jpg",
+        "metal": 1,
+        "displacement": "snow_02/Displacement.jpg",
+        "layer": 0
+      },
+      {
+        "asset": "snow_01",
+        "name": "snow_01",
+        "rgb": "snow_01/Diffuse.jpg",
+        "normal": "snow_01/nor_gl.jpg",
+        "arm": "snow_01/arm.jpg",
+        "metal": 1,
+        "displacement": "snow_01/Displacement.jpg",
+        "layer": 1
+      },
+      {
+        "asset": "snow_floor",
+        "name": "snow_floor",
+        "rgb": "snow_floor/Diffuse.jpg",
+        "normal": "snow_floor/nor_gl.jpg",
+        "arm": "snow_floor/arm.jpg",
+        "metal": 1,
+        "displacement": "snow_floor/Displacement.jpg",
+        "layer": 2
+      },
+      {
+        "asset": "blue_metal_plate",
+        "name": "blue_metal_plate",
+        "rgb": "blue_metal_plate/Diffuse.jpg",
+        "normal": "blue_metal_plate/nor_gl.jpg",
+        "arm": "blue_metal_plate/arm.jpg",
+        "metal": 1,
+        "displacement": "blue_metal_plate/Displacement.jpg",
+        "layer": 3
+      },
+      {
+        "asset": "green_metal_rust",
+        "name": "green_metal_rust",
+        "rgb": "green_metal_rust/Diffuse.jpg",
+        "normal": "green_metal_rust/nor_gl.jpg",
+        "arm": "green_metal_rust/arm.jpg",
+        "metal": 1,
+        "displacement": "green_metal_rust/Displacement.jpg",
+        "layer": 4
+      },
+      {
+        "asset": "metal_plate",
+        "name": "metal_plate",
+        "rgb": "metal_plate/Diffuse.jpg",
+        "normal": "metal_plate/nor_gl.jpg",
+        "arm": "metal_plate/arm.jpg",
+        "metal": 1,
+        "displacement": "metal_plate/Displacement.jpg",
+        "layer": 5
+      },
+      {
+        "asset": "rusty_metal_sheet",
+        "name": "rusty_metal_sheet",
+        "rgb": "rusty_metal_sheet/Diffuse.jpg",
+        "normal": "rusty_metal_sheet/nor_gl.jpg",
+        "arm": "rusty_metal_sheet/arm.jpg",
+        "metal": 1,
+        "displacement": "rusty_metal_sheet/Displacement.jpg",
+        "layer": 6
+      },
+      {
+        "asset": "box_profile_metal_sheet",
+        "name": "box_profile_metal_sheet",
+        "rgb": "box_profile_metal_sheet/Diffuse.jpg",
+        "normal": "box_profile_metal_sheet/nor_gl.jpg",
+        "arm": "box_profile_metal_sheet/arm.jpg",
+        "metal": 1,
+        "displacement": "box_profile_metal_sheet/Displacement.jpg",
+        "layer": 7
+      },
+      {
+        "asset": "metal_plate_02",
+        "name": "metal_plate_02",
+        "rgb": "metal_plate_02/Diffuse.jpg",
+        "normal": "metal_plate_02/nor_gl.jpg",
+        "arm": "metal_plate_02/arm.jpg",
+        "metal": 1,
+        "displacement": "metal_plate_02/Displacement.jpg",
+        "layer": 8
+      },
+      {
+        "asset": "rubber_tiles",
+        "name": "rubber_tiles",
+        "rgb": "rubber_tiles/Diffuse.jpg",
+        "normal": "rubber_tiles/nor_gl.jpg",
+        "arm": "rubber_tiles/arm.jpg",
+        "metal": 1,
+        "displacement": "rubber_tiles/Displacement.jpg",
+        "layer": 9
+      }
+    ]
+  },
+  "finishes": {
+    "size": 256,
+    "count": 22,
+    "layers": [
+      {
+        "asset": "modular_fire_escape",
+        "name": "modular_fire_escape_01",
+        "rgb": "modular_fire_escape/textures/modular_fire_escape_01_diff_2k.jpg",
+        "arm": "modular_fire_escape/textures/modular_fire_escape_01_arm_2k.jpg",
+        "normal": "modular_fire_escape/textures/modular_fire_escape_01_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 0
+      },
+      {
+        "asset": "modular_fire_escape",
+        "name": "modular_fire_escape_02",
+        "rgb": "modular_fire_escape/textures/modular_fire_escape_02_diff_2k.jpg",
+        "arm": "modular_fire_escape/textures/modular_fire_escape_02_arm_2k.jpg",
+        "normal": "modular_fire_escape/textures/modular_fire_escape_02_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 1
+      },
+      {
+        "asset": "modular_industrial_pipes_01",
+        "name": "modular_industrial_pipes_01_group01",
+        "rgb": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_diff_2k.jpg",
+        "arm": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_arm_2k.jpg",
+        "normal": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group01_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 2
+      },
+      {
+        "asset": "modular_industrial_pipes_01",
+        "name": "modular_industrial_pipes_01_group02",
+        "rgb": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_diff_2k.jpg",
+        "arm": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_arm_2k.jpg",
+        "normal": "modular_industrial_pipes_01/textures/modular_industrial_pipes_01_group02_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 3
+      },
+      {
+        "asset": "modular_electric_cables",
+        "name": "modular_electric_cables_boxes",
+        "rgb": "modular_electric_cables/textures/modular_electric_cables_boxes_diff_2k.jpg",
+        "arm": "modular_electric_cables/textures/modular_electric_cables_boxes_arm_2k.jpg",
+        "normal": "modular_electric_cables/textures/modular_electric_cables_boxes_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 4
+      },
+      {
+        "asset": "modular_airduct_rectangular_01",
+        "name": "modular_airduct_rectangular_01_parts02",
+        "rgb": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts02_diff_2k.jpg",
+        "arm": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts02_arm_2k.jpg",
+        "normal": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts02_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 5
+      },
+      {
+        "asset": "modular_airduct_rectangular_01",
+        "name": "modular_airduct_rectangular_01_parts01",
+        "rgb": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_diff_2k.jpg",
+        "arm": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_arm_2k.jpg",
+        "normal": "modular_airduct_rectangular_01/textures/modular_airduct_rectangular_01_parts01_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 6
+      },
+      {
+        "asset": "industrial_wall_lamp",
+        "name": "industrial_wall_lamp",
+        "rgb": "industrial_wall_lamp/textures/industrial_wall_lamp_diff_2k.jpg",
+        "arm": "industrial_wall_lamp/textures/industrial_wall_lamp_arm_2k.jpg",
+        "normal": "industrial_wall_lamp/textures/industrial_wall_lamp_nor_gl_2k.jpg",
+        "metal": 0,
+        "glass": false,
+        "emission": "industrial_wall_lamp/textures/industrial_wall_lamp_emissive_2k.jpg",
+        "layer": 7
+      },
+      {
+        "asset": "industrial_wall_lamp",
+        "name": "industrial_wall_lamp_glass",
+        "rgb": "industrial_wall_lamp/textures/industrial_wall_lamp_glass_diff_2k.jpg",
+        "arm": "industrial_wall_lamp/textures/industrial_wall_lamp_glass_arm_2k.jpg",
+        "normal": "industrial_wall_lamp/textures/industrial_wall_lamp_glass_nor_gl_2k.jpg",
+        "metal": 0,
+        "glass": true,
+        "layer": 8
+      },
+      {
+        "asset": "utility_box_01",
+        "name": "utility_box_01",
+        "rgb": "utility_box_01/textures/utility_box_01_diff_2k.jpg",
+        "arm": "utility_box_01/textures/utility_box_01_arm_2k.jpg",
+        "normal": "utility_box_01/textures/utility_box_01_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 9
+      },
+      {
+        "asset": "power_box_01",
+        "name": "power_box_01",
+        "rgb": "power_box_01/textures/power_box_01_diff_2k.jpg",
+        "arm": "power_box_01/textures/power_box_01_arm_2k.jpg",
+        "normal": "power_box_01/textures/power_box_01_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 10
+      },
+      {
+        "asset": "overhead_crane",
+        "name": "overhead_crane_trim",
+        "rgb": "overhead_crane/textures/overhead_crane_trim_diff_2k.jpg",
+        "arm": "overhead_crane/textures/overhead_crane_trim_arm_2k.jpg",
+        "normal": "overhead_crane/textures/overhead_crane_trim_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 11
+      },
+      {
+        "asset": "overhead_crane",
+        "name": "overhead_crane",
+        "rgb": "overhead_crane/textures/overhead_crane_diff_2k.jpg",
+        "arm": "overhead_crane/textures/overhead_crane_arm_2k.jpg",
+        "normal": "overhead_crane/textures/overhead_crane_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 12
+      },
+      {
+        "asset": "Barrel_01",
+        "name": "Barrel_01",
+        "rgb": "Barrel_01/textures/Barrel_01_explosive_diff_2k.jpg",
+        "arm": "Barrel_01/textures/Barrel_01_explosive_arm_2k.jpg",
+        "normal": "Barrel_01/textures/Barrel_01_explosive_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 13
+      },
+      {
+        "asset": "metal_toolbox",
+        "name": "metal_toolbox",
+        "rgb": "metal_toolbox/textures/metal_toolbox_diff_2k.jpg",
+        "arm": "metal_toolbox/textures/metal_toolbox_arm_2k.jpg",
+        "normal": "metal_toolbox/textures/metal_toolbox_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 14
+      },
+      {
+        "asset": "modular_factory_facade",
+        "name": "modular_factory_facade_brick_doors",
+        "rgb": "modular_factory_facade/textures/modular_factory_facade_doors_diff_2k.jpg",
+        "arm": "modular_factory_facade/textures/modular_factory_facade_doors_arm_2k.jpg",
+        "normal": "modular_factory_facade/textures/modular_factory_facade_doors_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 15
+      },
+      {
+        "asset": "modular_factory_facade",
+        "name": "modular_factory_facade_windows",
+        "rgb": "modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg",
+        "arm": "modular_factory_facade/textures/modular_factory_facade_windows_arm_2k.jpg",
+        "normal": "modular_factory_facade/textures/modular_factory_facade_windows_nor_gl_2k.jpg",
+        "metal": 0,
+        "glass": false,
+        "layer": 16
+      },
+      {
+        "asset": "modular_factory_facade",
+        "name": "modular_factory_facade_windows_glass",
+        "rgb": "modular_factory_facade/textures/modular_factory_facade_windows_diff_2k.jpg",
+        "arm": "modular_factory_facade/textures/modular_factory_facade_windows_arm_2k.jpg",
+        "normal": "modular_factory_facade/textures/modular_factory_facade_windows_nor_gl_2k.jpg",
+        "metal": 0,
+        "glass": true,
+        "layer": 16
+      },
+      {
+        "asset": "security_camera_02",
+        "name": "security_camera_02",
+        "rgb": "security_camera_02/textures/security_camera_02_diff_2k.jpg",
+        "arm": "security_camera_02/textures/security_camera_02_arm_2k.jpg",
+        "normal": "security_camera_02/textures/security_camera_02_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 17
+      },
+      {
+        "asset": "security_camera_02",
+        "name": "security_camera_02_glass",
+        "rgb": "security_camera_02/textures/security_camera_02_diff_2k.jpg",
+        "arm": "security_camera_02/textures/security_camera_02_arm_2k.jpg",
+        "normal": "security_camera_02/textures/security_camera_02_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": true,
+        "layer": 17
+      },
+      {
+        "asset": "modular_electricity_poles",
+        "name": "modular_electricity_poles_pieces",
+        "rgb": "modular_electricity_poles/textures/modular_electricity_poles_pieces_diff_2k.jpg",
+        "arm": "modular_electricity_poles/textures/modular_electricity_poles_pieces_arm_2k.jpg",
+        "normal": "modular_electricity_poles/textures/modular_electricity_poles_pieces_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 18
+      },
+      {
+        "asset": "portable_generator",
+        "name": "portable_generator",
+        "rgb": "portable_generator/textures/portable_generator_diff_2k.jpg",
+        "arm": "portable_generator/textures/portable_generator_arm_2k.jpg",
+        "normal": "portable_generator/textures/portable_generator_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": false,
+        "layer": 19
+      },
+      {
+        "asset": "portable_generator",
+        "name": "portable_generator_glass",
+        "rgb": "portable_generator/textures/portable_generator_diff_2k.jpg",
+        "arm": "portable_generator/textures/portable_generator_arm_2k.jpg",
+        "normal": "portable_generator/textures/portable_generator_nor_gl_2k.jpg",
+        "metal": 1,
+        "glass": true,
+        "layer": 19
+      },
+      {
+        "asset": "exterior_aircon_unit",
+        "name": "exterior_aircon_unit_rusted_02",
+        "rgb": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_diff_2k.png",
+        "normal": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_nor_gl_2k.png",
+        "roughness": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_rough_2k.png",
+        "metalness": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_metal_2k.png",
+        "metal": 1,
+        "glass": false,
+        "layer": 20
+      },
+      {
+        "asset": "exterior_aircon_unit",
+        "name": "exterior_aircon_unit_rusted_01",
+        "rgb": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_diff_2k.png",
+        "normal": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_nor_gl_2k.png",
+        "roughness": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_rough_2k.png",
+        "metalness": "exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_metal_2k.png",
+        "metal": 1,
+        "glass": false,
+        "layer": 21
+      }
+    ]
+  }
+}

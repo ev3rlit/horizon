@@ -226,3 +226,30 @@ test('A state binding reads the component and clamps only its visible fill', () 
   assert.equal(ui.item('hp')!.ratio, 1)
   root.dispose()
 })
+
+test('state bindings preserve the full path for two numeric leaves on one component', () => {
+  const ui = new Screen()
+  const root = gameRoot(ui)
+  root.render(
+    <Panel id="readings">
+      <Progress
+        id="current"
+        label="Health"
+        value={stateValue(ref('Rowan', 'Health', 'current'))}
+        max={150}
+      />
+      <Progress id="ratio" label="Ratio" value={stateValue(ref('Rowan', 'Health', 'ratio'))} max={1} />
+    </Panel>,
+  )
+  const reads: string[][] = []
+  ui.present(evaluate(boreal, 0), {
+    read({ path }) {
+      reads.push(path ?? [])
+      return path?.[0] === 'current' ? 100 : 100 / 150
+    },
+  })
+  assert.deepEqual(reads, [['current'], ['ratio']])
+  assert.equal(ui.item('current')!.ratio, 100 / 150)
+  assert.equal(ui.item('ratio')!.ratio, 100 / 150)
+  root.dispose()
+})

@@ -27,6 +27,7 @@ import { measureSchema, measureKindSchema } from '../units/index.js'
 import { signalsSchema } from '../signals/schema.js'
 import { musicSchema, soundtrackSchema } from '../audio/schema.js'
 import { controllerSchema } from '../physics/schema.js'
+import { modelSchema } from '../modeling/schema.js'
 import { audioGraphSchema } from '../audio/routing.js'
 import { vfxSchema, emissionSchema } from '../vfx/schema.js'
 import { vfxSequenceSchema } from '../vfx/sequence.js'
@@ -83,6 +84,7 @@ const declarations = {
   measure: type(measureSchema, ...measureKindSchema.options),
   signals: type(signalsSchema, 'signals'),
   controller: type(controllerSchema, 'controller'),
+  model: type(modelSchema, 'model3d'),
   audioGraph: type(audioGraphSchema, 'audioGraph'),
   music: type(musicSchema, 'music'),
   soundtrack: type(soundtrackSchema, 'soundtrack'),

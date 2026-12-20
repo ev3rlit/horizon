@@ -1,0 +1,50 @@
+{
+  "source": "polar-relay.png",
+  "sha256": "0be7e5cf30ffdac6c5b63f769fbed710af4f486f7fdffef63dc059649efedf98",
+  "width": 1620,
+  "height": 929,
+  "origin": "top left, pixels",
+  "centres": {
+    "roof-west": [201, 124],
+    "roof-east": [290, 110],
+    "port-marker": [119, 194],
+    "control-window": [188, 210],
+    "lower-window": [57, 597],
+    "hatch": [369, 472],
+    "stair-lamp": [265, 489],
+    "work-lamp": [569, 427],
+    "gate-lamp": [573, 549],
+    "far-lamp": [678, 478],
+    "centre-beacon": [821, 58],
+    "dish-high": [850, 137],
+    "dish-west": [799, 212],
+    "dish-east": [870, 245],
+    "centre-repeater": [879, 403],
+    "centre-door": [812, 518],
+    "east-beacon": [1184, 206],
+    "east-repeater": [1217, 380],
+    "east-window": [1313, 545],
+    "bridge-window": [1134, 560],
+    "bridge-marker": [1206, 547],
+    "drum": [795, 603]
+  },
+  "topEdges": {
+    "quarters": [[48, 172], [364, 161], [545, 231], [615, 319], [683, 407]],
+    "centre-module": [[815, 452], [899, 454]],
+    "east-module": [[1146, 461], [1252, 452], [1344, 457]],
+    "bridge": [[966, 523], [1050, 523], [1116, 523]],
+    "port-rail": [[60, 682], [276, 628], [452, 591]]
+  },
+  "bottomEdges": {
+    "bridge": [[984, 576], [1060, 579], [1140, 585]],
+    "east-module": [[1336, 583]]
+  },
+  "rightEdges": {
+    "starboard-rail": [[883, 620], [924, 660], [978, 700], [1090, 800], [1204, 900]],
+    "centre-module": [[947, 486], [948, 510]],
+    "east-module": [[1360, 471], [1365, 557]],
+    "east-foundation": [[1300, 606], [1317, 753]]
+  },
+  "vanishingPoint": [766, 523],
+  "deckOutline": [[0, 762], [300, 670], [532, 598], [714, 561], [787, 555], [852, 667], [938, 833], [995, 929], [0, 929]]
+}

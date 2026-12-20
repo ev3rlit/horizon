@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   compileGameResult,
+  compileGame,
+  initialChangeSchema,
   domainSchema,
   replaySchema,
   scenarioSchema,
@@ -31,6 +33,7 @@ const worldOnly = z.union([
   replaySchema,
 ])
 export const gamePartSchemas = {
+  'initial-change': initialChangeSchema,
   'game-fragment': fragmentSchema,
   'game-replacement': z.union([named, replacements]),
 }
@@ -125,6 +128,34 @@ const primary = {
   passThrough,
 }
 export const gameRecipes = [
+  operation({
+    ...readFile,
+    verb: 'edit',
+    summary:
+      'Apply initial values to selected placements or their shared bases and return the linked game',
+    args: z.strictObject({
+      ...source,
+      with: inputFile('Initial field change or list (- for stdin)'),
+      passThrough,
+    }),
+    result: gameSchema,
+    async run({ env }, args) {
+      const doc = await readSource(env, args)
+      const plan = doc.interpret((value) => compileGame(value))
+      const edits = await readOperand(env, args.with, 'with')
+      const changes = edits.interpret((value) =>
+        Array.isArray(value)
+          ? initialChangeSchema.array().min(1).parse(value)
+          : [initialChangeSchema.parse(value)],
+      )
+      const diagnose = mapSources(doc.diagnose, ([group, index, ...rest]) =>
+        group === 'changes'
+          ? { diagnose: edits.diagnose, path: Array.isArray(edits.value) ? [index, ...rest] : rest }
+          : undefined,
+      )
+      return located(diagnose, () => plan.withInitial(changes).ir)
+    },
+  }),
   operation({
     ...optionalCompositionInput,
     verb: 'create',

@@ -5,12 +5,14 @@ import {
   derive,
   expressionSchema,
   gameSchema,
+  signalKeySchema,
   ref,
   valueTypeSchema,
   values,
   valuesSchema,
 } from './core.js'
 import { related } from './core-rules.js'
+import { fieldRef } from './field-address.js'
 import { passThrough, readFile } from './contracts.js'
 import { readOperand, readSource, source } from './input.js'
 import { inputFile, parse, reject } from './protocol.js'
@@ -30,14 +32,14 @@ export function componentLocation(value: string, via?: string, path = ['argument
     const name = parse(stored.id, value, path)
     return via ? related(via, name) : ref(name)
   }
-  const [owner, name] = parse(qualifiedComponent, value, path).split('.')
+  const target = fieldRef(parse(signalKeySchema, value, path))
   if (via)
     reject(
       'input.conflict',
       ['arguments', 'via'],
       '관계 이름과 엔티티 이름을 동시에 지정할 수 없습니다.',
     )
-  return ref(owner, name)
+  return target
 }
 
 export const createComponent = operation({

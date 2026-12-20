@@ -6,6 +6,8 @@ const {
   inspectRoot,
   resolveInside,
   list,
+  readLibrary,
+  publishLibrary,
   read,
   write,
   saveCopy,
@@ -81,8 +83,15 @@ function createProjectHost({ select, copy, notify, profile, io = fs.promises, wa
         next.recent = { path: saved.state.path, documentId: saved.documentId }
       }
       next.manifest = file
+      const library = await readLibrary(io, next).catch((error) => ({ error: problem(error) }))
+      if (closed) fail('expired', '닫힌 창입니다.')
       candidate = next
-      return { session: next.session, manifest: file?.text, ...(saved && { state: saved.state }) }
+      return {
+        session: next.session,
+        manifest: file?.text,
+        ...(saved && { state: saved.state }),
+        ...(library && { library }),
+      }
     } finally {
       choosing = false
     }
@@ -146,8 +155,10 @@ function createProjectHost({ select, copy, notify, profile, io = fs.promises, wa
       case 'relink':
         await writes
         return relink(io, requireSession(id), command, () => requireSession(id))
+      case 'publish-library':
       case 'write': {
-        const job = writes.then(() => write(io, requireSession(id), command, () => requireSession(id)))
+        const save = command.kind === 'publish-library' ? publishLibrary : write
+        const job = writes.then(() => save(io, requireSession(id), command, () => requireSession(id)))
         writes = job.catch(() => {})
         return job
       }

@@ -1,8 +1,8 @@
+import { descend } from '../declarations.js'
 import { symbolSchema, type OptionSymbol } from '../composition/symbols.js'
 import { id } from '../identifier.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
-import { descend } from './suggest.js'
 
 type FeatureInfo = { kind?: string; fields: Map<string, OptionSymbol[]> }
 export type FeatureLookup = (use: unknown) => FeatureInfo | undefined

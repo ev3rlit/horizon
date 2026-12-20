@@ -3,10 +3,19 @@ import { hash } from '../engine/terrain'
 
 // A stand of fescue, a low rosette and a single five-petal flower share
 // an anchor. The shader selects their individual growth using the cushion
-// under this point. UV.x carries the species and tone, UV.y the leaf age.
+// under this point. UV.x carries the species and tone, UV.y the root-to-tip fraction.
 export const leafCurveDistance = 4.25
 
-export function alpineHerbs(flower = false, curves = false) {
+export function alpineHerbs(
+  flower = false,
+  curves = false,
+  colonies = false,
+  folds = false,
+  drying = false,
+) {
+  const ridge = folds && colonies && curves
+  const ages: number[] = []
+  let maturity = 0
   type Sample = (t: number, side: number) => [number, number, number]
   const samples: { t: number; side: number; profile: Sample }[] = []
   function blade(t: number, side: number, profile: Sample, tone: number) {
@@ -17,6 +26,7 @@ export function alpineHerbs(flower = false, curves = false) {
     tex: number[] = [],
     faces: number[] = []
   function put(x: number, y: number, z: number, t: number, s: number, edge = 0) {
+    ages.push(maturity)
     xyz.push(x, y, z)
     tex.push(t, s, edge)
     return xyz.length / 3 - 1
@@ -25,15 +35,16 @@ export function alpineHerbs(flower = false, curves = false) {
     faces.push(a, a + 1, b, b, a + 1, b + 1)
   }
   if (!flower) {
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < (colonies ? 16 : 14); i++) {
       const rng = (k: number) => hash(i, k, 8831)
+      maturity = rng(9)
       const angle = i * 2.399963 + 0.56 * rng(0)
       const xx = Math.cos(angle),
         zz = Math.sin(angle)
-      const radius = 0.032 + 0.283 * Math.sqrt(rng(1))
+      const radius = 0.032 + (colonies ? 0.208 : 0.283) * Math.sqrt(rng(1))
       const len = (1.125 - radius) * (0.47 + 0.83 * rng(2))
-      const bow = 0.136 + 0.526 * rng(3)
-      const width = 0.0067 + 0.0106 * rng(4)
+      const bow = colonies ? 0.07 + 0.37 * rng(3) + radius * 0.44 : 0.136 + 0.526 * rng(3)
+      const width = colonies ? 0.006 + 0.009 * rng(4) : 0.0067 + 0.0106 * rng(4)
       const tone = 0.072 + 0.77 * rng(5)
       const curl = rng(6) * 2.7
       const fold = rng(7) * 0.59 + 0.43
@@ -45,7 +56,15 @@ export function alpineHerbs(flower = false, curves = false) {
         const y = len * (t * (1.24 - v * 0.21) - v * v * v * bow * fold)
         const taper = Math.min(1, Math.sqrt(Math.max(0, 1 - v) / 0.295))
         const w = width * (1 - 0.47 * v) * side * taper
-        return [x + Math.cos(angle + curl + t) * w, y, z + Math.sin(angle + curl + t) * w]
+        const twist = angle + curl + t
+        // Every cross-edge and diagonal midpoint along the centreline
+        // becomes a keel. The original edge and tip vertices stay fixed.
+        const keel = ridge && side === 0 ? width * taper * (0.72 - 0.49 * v) : 0
+        return [
+          x + Math.cos(twist) * w - Math.sin(twist) * keel,
+          y,
+          z + Math.sin(twist) * w + Math.cos(twist) * keel,
+        ]
       }
       let last = -1
       for (const t of [-0.243, 0.32, 0.705, 1]) {
@@ -59,9 +78,10 @@ export function alpineHerbs(flower = false, curves = false) {
         last = row
       }
     }
+    maturity = 0
     // Broad leaves have a shallow channel along their midrib. Their bases
     // are buried in the same cushion rather than converging on a visible star.
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < (colonies ? 2 : 6); i++) {
       const rnd = (k: number) => hash(i, k, 5774)
       const a = i * 2.399963 + 0.49 * rnd(3)
       const dx = Math.cos(a),
@@ -203,6 +223,7 @@ export function alpineHerbs(flower = false, curves = false) {
         tex.push((tex[i * 3 + k] + tex[j * 3 + k]) * 0.5)
         delta.push(target[k] - p)
       }
+      ages.push(ages[i])
       delta.push((gust(i) + gust(j)) * 0.5)
       split.set(id, v)
       return v
@@ -213,19 +234,79 @@ export function alpineHerbs(flower = false, curves = false) {
       const ab = midpoint(a, b),
         bc = midpoint(b, c),
         ca = midpoint(c, a)
-      faces.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca)
+      if (ridge && samples[c].t === 1 && samples[a].side === -1 && samples[b].side === 1) {
+        // Run the crease to the very tip. Without this extra row the
+        // last triangle closes flat halfway up the curled end.
+        const mid = xyz.length / 3
+        const target = samples[a].profile((samples[a].t + 1) / 2, 0)
+        for (let j = 0; j < 3; j++) {
+          const p = (xyz[3 * bc + j] + xyz[3 * ca + j]) / 2
+          xyz.push(p)
+          delta.push(target[j] - p)
+          tex.push((tex[3 * bc + j] + tex[3 * ca + j]) / 2)
+        }
+        ages.push(ages[a])
+        delta.push((delta[4 * bc + 3] + delta[4 * ca + 3]) / 2)
+        faces.push(a, ab, ca, ab, b, bc, ca, ab, mid, mid, ab, bc, ca, mid, c, mid, bc, c)
+      } else faces.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca)
+    }
+    if (colonies) {
+      // Lower tier of younger tillers. Collapse onto the buried crown as
+      // curvature fades, keeping the coarse draw free of subpixel leaves.
+      for (let i = 0; i < 26; i++) {
+        const rnd = (k: number) => hash(i, k, 1901)
+        maturity = rnd(6)
+        const angle = 2.399963 * i + rnd(0) * 0.62,
+          x = Math.cos(angle),
+          z = Math.sin(angle)
+        const radius = 0.066 + rnd(1) * 0.64,
+          sweep = 0.08 + rnd(2) * 0.32
+        const h = (0.38 + rnd(3) * 0.57) * (1 - radius * 0.67)
+        const w = 0.005 + rnd(4) * 0.009,
+          tone = 0.05 + 0.78 * rnd(5)
+        function row(t: number, side: number) {
+          const id = put(0, -0.12, 0, tone + 0.08 * t, Math.max(t, 0), side)
+          const keel = ridge && side === 0 && t < 1 ? w * (0.58 - 0.31 * t) : 0
+          const r = radius + sweep * Math.max(t, 0) ** 2 + keel
+          const y = h * t * (1.39 - 0.39 * t)
+          delta.push(x * r - z * side * w, 0.12 + y, z * r + x * side * w, 0)
+          return id
+        }
+        let previous = -1
+        for (const [t, half] of [
+          [-0.24, 1],
+          [0.32, 0.84],
+          [0.69, 0.55],
+        ]) {
+          const first = row(t, -half)
+          if (ridge) row(t, 0)
+          row(t, half)
+          if (previous >= 0) {
+            strip(previous, first)
+            if (ridge) strip(previous + 1, first + 1)
+          }
+          previous = first
+        }
+        const tip = row(1, 0)
+        faces.push(previous, previous + 1, tip)
+        if (ridge) faces.push(previous + 1, previous + 2, tip)
+      }
     }
   }
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   // Leaf coordinates share a single GPU vertex buffer. The remaining
   // bindings fit WebGPU's minimum eight, including both growth attributes.
-  const packed = delta.length ? new Float32Array((xyz.length / 3) * 7) : new Float32Array(tex)
+  const weathered = drying && colonies && delta.length > 0
+  const stride = delta.length ? (weathered ? 8 : 7) : 3
+  const packed = delta.length ? new Float32Array((xyz.length / 3) * stride) : new Float32Array(tex)
   if (delta.length)
     for (let i = 0; i < xyz.length / 3; i++) {
-      for (let k = 0; k < 3; k++) packed[i * 7 + k] = tex[3 * i + k]
-      for (let k = 0; k < 4; k++) packed[i * 7 + 3 + k] = delta[4 * i + k]
+      for (let k = 0; k < 3; k++) packed[i * stride + k] = tex[3 * i + k]
+      for (let k = 0; k < 4; k++) packed[i * stride + 3 + k] = delta[4 * i + k]
+      if (weathered) packed[i * stride + 7] = ages[i]
     }
-  const coordinates = new T.InterleavedBuffer(packed, delta.length ? 7 : 3)
+  const coordinates = new T.InterleavedBuffer(packed, stride)
+  if (weathered) g.setAttribute('leafAge', new T.InterleavedBufferAttribute(coordinates, 1, 7))
   if (delta.length) g.setAttribute('leafCurve', new T.InterleavedBufferAttribute(coordinates, 4, 3))
   g.setAttribute('uv', new T.InterleavedBufferAttribute(coordinates, 2, 0))
   g.setAttribute('leafEdge', new T.InterleavedBufferAttribute(coordinates, 1, 2))

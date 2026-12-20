@@ -40,8 +40,7 @@ export function bindings(tree: UI, game?: GamePlan) {
         if (!channels.has(key)) channels.set(key, [...path, 'value'])
         return
       }
-      const { entity, component } = node.value
-      const ref: Ref = Object.freeze({ kind: 'ref', entity, component })
+      const ref: Ref = Object.freeze({ ...node.value, kind: 'ref' })
       const name = keyOf(ref)
       if (!states.has(name)) states.set(name, { ref, path: [...path, 'value'] })
     }

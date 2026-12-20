@@ -1,20 +1,23 @@
+import { descend } from '../declarations.js'
 import { fieldSchema, type Component, type EventField } from '../composition/schema.js'
 import { changeFields } from '../composition/fields.js'
 import { id } from '../identifier.js'
 import { allowsPort } from '../composition/ports.js'
 import { compileGameResult } from '../composition/simulation.js'
+import { componentsOf } from '../composition/model.js'
 import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
 import { optionLinks, type FeatureLookup } from './feature-links.js'
 import { recoveryLinks } from './recovery-links.js'
 import { partLinks } from './part-links.js'
-import { descend, suggest, type Suggestion } from './suggest.js'
+import { suggest, type Suggestion } from './suggest.js'
 
 type Focus = Pick<Cursor, 'key' | 'path' | 'root'>
 type Reference = {
   paths: Map<string, SourcePath>
   input?: EventField['input']
+  key?: boolean
 }
 function references() {
   const names = new Map<string, Reference>()
@@ -46,6 +49,81 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
     return ['game']
   if (path[0] === 'simulation') return ['simulation', 'game']
   return []
+}
+
+/** Resolve dictionary keys directly in the authored tree. A partially typed
+ * path must not force an expansion or execution of its enclosing rule. */
+function modelLinks({ root, path, key }: Focus) {
+  const prefix = sourcePath(root, path)
+  const field = path.at(-1)
+  const parent = path.at(-2)
+  const local = path.slice(prefix.length)
+  const inGame = prefix.every((token, i) => path[i] === token)
+  const types = [...prefix, 'types']
+  const refs = references()
+  function keys(at: SourcePath) {
+    const group = descend(root, at)
+    if (!group || Array.isArray(group) || typeof group !== 'object') return
+    for (const name of Object.keys(group)) {
+      if (!id.safeParse(name).success) continue
+      refs.add(name, [...at, name])
+      refs.names.get(name)!.key = true
+    }
+    return refs.names
+  }
+  function fields(component: unknown, parts: SourcePath) {
+    if (typeof component !== 'string') return
+    const schema = [...types, component]
+    for (const name of parts) schema.push('fields', name)
+    return keys([...schema, 'fields'])
+  }
+  if (inGame && (local[0] === 'entities' || local[0] === 'templates')) {
+    if (!key && parent === 'bases' && local.length === 4) return keys([...prefix, 'templates'])
+    if (key && local[2] === 'values')
+      return local.length === 3 ? keys(types) : fields(local[3], local.slice(4))
+    if (!key && field === 'to' && local[2] === 'relations') {
+      const entities = descend(root, [...prefix, 'entities'])
+      if (Array.isArray(entities))
+        for (const [i, e] of entities.entries()) {
+          const name = descend(e, ['id'])
+          if (typeof name === 'string') refs.add(name, [...prefix, 'entities', i, 'id'])
+        }
+      return refs.names
+    }
+  }
+  if (key || path.includes('options')) return
+  if (
+    inGame &&
+    ((local[0] === 'templates' && parent === 'components') ||
+      (local[0] === 'systems' && parent === 'query') ||
+      (local[0] === 'queries' && parent === 'requires') ||
+      (local[0] === 'relationTypes' && (parent === 'from' || parent === 'to')))
+  )
+    return keys(types)
+  const base = path.slice(0, parent === 'path' ? -2 : -1)
+  const kind = descend(root, [...base, 'kind'])
+  if (
+    inGame &&
+    ((kind === 'relation' && field === 'id') || field === 'relation' || parent === 'include')
+  ) {
+    const groups = descend(root, [...prefix, 'relationTypes'])
+    if (Array.isArray(groups)) {
+      for (const [i, item] of groups.entries()) {
+        for (const end of ['id', 'inverse']) {
+          const name = descend(item, [end])
+          if (typeof name === 'string') refs.add(name, [...prefix, 'relationTypes', i, end])
+        }
+      }
+      return refs.names
+    }
+  }
+  if (kind !== 'ref' && kind !== 'related') return
+  if (field === 'component' && inGame) return keys(types)
+  if (parent === 'path' && typeof field === 'number') {
+    const tokens = descend(root, [...base, 'path'])
+    if (Array.isArray(tokens))
+      return fields(descend(root, [...base, 'component']), tokens.slice(0, field))
+  }
 }
 
 function inRule(path: SourcePath, game: SourcePath) {
@@ -355,6 +433,8 @@ export function links(focus: Focus, lookup?: FeatureLookup) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
+  const model = modelLinks(focus)
+  if (model) return model
   const origins =
     (lookup && optionLinks(focus, lookup)) ??
     (!key && (field === 'id' || field === 'code') ? effectOrigins(root, path) : undefined)
@@ -419,21 +499,27 @@ export function links(focus: Focus, lookup?: FeatureLookup) {
   const component = sibling('component')
   const ids = new Map<string, SourcePath>()
   const eligible = (column: Component) =>
-    (!inlet || (column.kind === 'component' && allowsPort(column.port, 'input'))) &&
+    (!inlet || (column.kind !== 'derive' && allowsPort(column.port, 'input'))) &&
     (!outlet || allowsPort(column.port, 'output'))
   for (const [i, item] of ir.entities.entries()) {
     const start = [...prefix, 'entities', i]
+    const components = signal ? componentsOf(ir, item) : item.components
     if (route && field === 'entity') ids.set(item.id, [...start, 'id'])
     if (
       body ||
       (signal &&
         field === 'entity' &&
-        item.components.some((x) => eligible(x) && (!component || x.id === component)))
+        components.some((x) => eligible(x) && (!component || x.id === component)))
     )
       refs.add(item.id, [...start, 'id'])
     if (signal && field === 'component' && (!entity || item.id === entity))
-      for (const [j, column] of item.components.entries())
-        if (eligible(column)) refs.add(column.id, [...start, 'components', j, 'id'])
+      for (const [j, column] of components.entries()) {
+        if (!eligible(column)) continue
+        if (column.kind === 'data') {
+          refs.add(column.id, [...prefix, 'types', column.id])
+          refs.names.get(column.id)!.key = true
+        } else refs.add(column.id, [...start, 'components', j, 'id'])
+      }
   }
   if (body || signal) return refs.names
   const onLayer =

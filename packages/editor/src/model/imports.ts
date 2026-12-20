@@ -5,6 +5,8 @@ import { reject } from './edit'
 import { openPackage, validateNotes, type Desk } from './package'
 import { defineWorkspace, type Layout, type Workspace, type Canvas } from './workspace'
 import { allSheets, deckOf, composeDesk } from './canvases'
+import { registryFor } from './registry'
+import { featurePort } from '../panels/definition'
 import { canvasBounds } from './spatial'
 import type { State } from './commands'
 
@@ -41,8 +43,8 @@ function singleWorld(desk: Desk) {
 // A CLI inspector slot may host a document-level tool. Its placeholder
 // feature is not a request to bind that tool to a game object.
 function subject(notes: Desk['notes'], id: string) {
-  const role = notes.tools.find((tool) => tool.id === id)?.kind ?? 'inspector'
-  return role === 'inspector' || role === 'hierarchy'
+  const t = notes.tools.find((tool) => tool.id === id)
+  return !!featurePort(registryFor(notes).get(t?.kind ?? 'inspector', t?.version))
 }
 export function worldFilename(reference: string) {
   const file = reference.split(/[\\/]/).at(-1) ?? ''
@@ -99,6 +101,22 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
       const { workspace, notes } = openPackage(data)
       singleWorld({ workspace, notes })
       const merge = mode === 'merge'
+      if (
+        merge &&
+        (target.notes.definitions ||
+          notes.definitions ||
+          notes.bindings ||
+          target.notes.bindings ||
+          target.notes.recipes ||
+          target.notes.origins ||
+          notes.recipes ||
+          notes.origins)
+      )
+        reject(
+          'package.merge',
+          ['notes', 'definitions'],
+          '사용자 정의가 있습니다. 원본을 유지하려면 패널 가져오기로 먼저 검토하세요.',
+        )
       const names = new Set(target.game.world.architecture.features.map((t) => t.id))
       const existing = new Set(merge ? target.workspace.objects.map((t) => t.id) : [])
       const scopes = new Set(
@@ -141,6 +159,11 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
       }
       renameLayout(workspace.layout, rename)
       for (const tool of notes.tools) tool.id = rename(tool.id)
+      for (const w of notes.bindings ?? []) {
+        w.from.tool = rename(w.from.tool)
+        w.to.tool = rename(w.to.tool)
+      }
+      for (const origin of notes.origins ?? []) for (const t of origin.tools) t.id = rename(t.id)
       for (const link of notes.links) {
         link.from = rename(link.from)
         link.to = rename(link.to)

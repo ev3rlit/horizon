@@ -9,6 +9,7 @@ import {
   atomicStore,
   context,
   distance,
+  dot,
   float,
   instanceIndex,
   localId,
@@ -32,8 +33,9 @@ import {
   workgroupId,
 } from 'three/tsl'
 import { maxPageClusters } from './archive'
-import { absent, type Layout } from './packed'
+import { absent, clusterBounds, type Layout, type Occluded } from './packed'
 import { PackedStream } from './stream'
+import { PageSlots } from './slots'
 import type { ReadRange } from './residency'
 
 export type Placement = { variant: number; matrix: T.Matrix4; diameter: number }
@@ -62,7 +64,12 @@ function pagePrefix(count: T.Node<'uint'>) {
   }
   return sum
 }
-const floatBits = (x: number) => new Uint32Array(new Float32Array([x]).buffer)[0]
+const bitValue = new Float32Array(1)
+const bitPattern = new Uint32Array(bitValue.buffer)
+function floatBits(x: number) {
+  bitValue[0] = x
+  return bitPattern[0]
+}
 
 // Each rank is one dispatch. A group reads all prerequisite decisions
 // from earlier dispatches, never from another workgroup in the same pass.
@@ -121,22 +128,54 @@ export function gpuPages(
   material: T.NodeMaterial,
   debug: boolean,
   invalidate: () => void,
+  clip?: T.Vector4[],
 ) {
   const { bounds, record, stride, steps, clusterLimit } = traversalPlan(layout)
   const n = layout.pages.length
   const limit = Math.min(budget, n - layout.roots.length)
-  const heap = gpuStorage(new Uint32Array((limit + layout.roots.length) * layout.slotWords))
+  // A single immobile scan has thousands of differently sized pages.
+  // The small instanced crags retain their constant-stride cache.
+  const pool = capacity === 1 && layout.variants.length === 1 ? new PageSlots(layout, limit) : undefined
+  const heap = gpuStorage(
+    new Uint32Array(pool?.words ?? (limit + layout.roots.length) * layout.slotWords),
+  )
+  // Tight bounds are in object space. Multiple placements of the same
+  // scan can share them, but only an immobile scan can exclude a page
+  // globally against terrain.
+  if (clip && layout.variants.length !== 1)
+    throw Error('Cluster visibility requires a single scan variant')
+  const tight = clip ? gpuStorage(new Float32Array(clusterLimit * 4), 4) : undefined
+  const clusters = tight ? storage(tight, 'vec4', clusterLimit).toReadOnly() : undefined
+  let hidden: Occluded | undefined
+  function recordBounds(id: number, words: Uint32Array) {
+    if (!tight) return
+    const page = layout.pages[id]
+    clusterBounds(page, words, tight.array as Float32Array, hidden)
+    tight.addUpdateRange(4 * page.start, 4 * page.children.length)
+    tight.needsUpdate = true
+  }
   const stream = new PackedStream(
     layout,
     read,
     limit,
     concurrency,
-    (at, words) => {
+    (at, words, id) => {
+      recordBounds(id, words)
       heap.array.set(words, at)
       heap.addUpdateRange(at, words.length)
       heap.needsUpdate = true
     },
     invalidate,
+    pool
+      ? {
+          slots: pool,
+          move(from, to, size) {
+            heap.array.copyWithin(to, from, from + size)
+            heap.addUpdateRange(to, size)
+            heap.needsUpdate = true
+          },
+        }
+      : undefined,
   )
   const table = gpuStorage(record),
     spheres = gpuStorage(bounds, 4)
@@ -165,6 +204,19 @@ export function gpuPages(
   const indirect = storage(args, 'uint', 4).toAtomic()
   const visible = storage(results, 'uvec4', capacity * clusterLimit)
   const lens = uniform(new T.Vector4())
+  const planes = clip?.map((plane) => uniform(plane))
+  // Test both the main and reflection frusta in the same rebased space.
+  function inView(center: T.Node<'vec3'>, radius: T.Node<'float'>) {
+    const point = vec4(center, 1)
+    const inside = (start: number) => {
+      let keep = dot(planes![start], point).greaterThanEqual(radius.negate())
+      for (let k = 1; k < 6; k++)
+        keep = keep.and(dot(planes![start + k], point).greaterThanEqual(radius.negate()))
+      return keep
+    }
+    const primary = inside(0)
+    return planes!.length === 12 ? primary.or(inside(6)) : primary
+  }
   const width = uniform(1, 'uint'),
     offset = uniform(0, 'uint')
   const words = storage(heap, 'uint', stream.maxWords).toReadOnly()
@@ -194,8 +246,19 @@ export function gpuPages(
       const d = uintBitsToFloat(info.w) as unknown as T.Node<'float'>
       const near = max(0.001, distance(c, lens.xyz).sub(b.w.mul(d)))
       const error = uintBitsToFloat(meta.element(h.add(4))) as unknown as T.Node<'float'>
-      const ratio = error.mul(d).mul(lens.w).div(near).toVar()
-      If(ratio.greaterThan(1), () => {
+      const ratio = select(lens.w.equal(0), float(1e5), error.mul(d).mul(lens.w).div(near)).toVar()
+      let refine = ratio.greaterThan(1)
+      if (planes) {
+        // The offline builder encloses the entire child subtree in each
+        // page sphere. Outside both views retain the parent, never a hole.
+        // Inflate for normalized u16 packing and rebased float precision.
+        const radius = b.w
+          .add(2 / 65535)
+          .mul(d)
+          .add(0.003)
+        refine = refine.and(inView(c, radius))
+      }
+      If(refine, () => {
         atomicMax(demand.element(page), uint(min(1000000000, ratio.mul(4096))))
         If(addresses.element(page).equal(uint(absent)), () => {
           active.assign(uint(0))
@@ -236,6 +299,20 @@ export function gpuPages(
           If(child.notEqual(uint(absent)), () => {
             draw.assign(uint(1).sub(marks.element(obj.mul(stride).add(child.sub(info.y)))))
           })
+          if (clusters) {
+            // Cull only after choosing a complete DAG cut. A hidden
+            // cluster must never break dependencies on its neighbours.
+            If(draw.notEqual(0), () => {
+              const b = clusters.element(meta.element(h.add(3)).add(i)).toVar()
+              const c = world.element(obj).mul(vec4(b.xyz, 1)).xyz
+              const d = uintBitsToFloat(info.w) as unknown as T.Node<'float'>
+              const r = b.w
+                .add(2 / 65535)
+                .mul(d)
+                .add(0.003)
+              draw.assign(select(b.w.greaterThanEqual(0).and(inView(c, r)), uint(1), uint(0)))
+            })
+          }
           mask.assign(mask.bitOr(draw.shiftLeft(i)))
           size.addAssign(draw)
         })
@@ -349,6 +426,7 @@ export function gpuPages(
   let version = -1,
     closed = false
   const used = [heap, table, spheres, matrices, objects, slots, state, spans, feedback, args, results]
+  if (tight) used.push(tight)
   const stats = {
     drawn: 0,
     triangles: 0,
@@ -367,7 +445,10 @@ export function gpuPages(
       m[i * 16 + 12] = matrix.elements[12] - origin.x
       m[i * 16 + 13] = matrix.elements[13] - origin.y
       m[i * 16 + 14] = matrix.elements[14] - origin.z
-      o.set([variant, v.first, v.length, floatBits(diameter)], i * 4)
+      o[i * 4] = variant
+      o[i * 4 + 1] = v.first
+      o[i * 4 + 2] = v.length
+      o[i * 4 + 3] = floatBits(diameter)
     }
     if (rows.length) {
       matrices.addUpdateRange(0, rows.length * 16)
@@ -411,6 +492,18 @@ export function gpuPages(
     readDemand,
     stats,
     capacity,
+    exclude(test: Occluded) {
+      if (!tight || capacity !== 1) throw Error('Static cluster visibility is disabled')
+      const pages: number[] = []
+      for (let i = 0; i < n; i++)
+        if (layout.parents[i].length && test(...layout.pages[i].sphere)) pages.push(i)
+      stream.exclude(pages)
+      hidden = test
+      // The initial upload precedes the terrain fit. Its addresses are pinned.
+      for (const id of layout.roots)
+        recordBounds(id, (heap.array as Uint32Array).subarray(stream.addresses[id]))
+      return pages.length
+    },
     // The shadow and picking proxy uses only permanently pinned pages.
     // This is the already validated upload source, never a GPU readback.
     roots() {

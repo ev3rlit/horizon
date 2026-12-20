@@ -1,0 +1,7 @@
+Poly Haven · CC0 1.0 · https://polyhaven.com/license
+Source maps, authors and SHA-256 in assets/tundra/sources.json. See scripts/bake-materials.mjs.
+RGB diffuse (sRGB), OpenGL normal, linear properties (AO, roughness, displacement).
+stone · 2 m · Dimitrios Savva · https://polyhaven.com/a/rock_face_04
+shingle · 2 m · Amal Kumar · https://polyhaven.com/a/gravel_stones
+sand · 1.87 m · Dimitrios Savva · https://polyhaven.com/a/damp_beach_sand_02
+lichen · 3 m · Rob Tuytel · https://polyhaven.com/a/mossy_rock

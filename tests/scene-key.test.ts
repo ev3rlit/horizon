@@ -54,6 +54,28 @@ test('river RGB extinction varies per frame without replacing the geometry or st
   ])
     assert.throws(() => withRGB(invalid), /extinction/)
 })
+test('switching weather integration replaces only the stage, while weather edits remain live', () => {
+  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const withCache = (weatherCache: unknown) =>
+    parseWorld(
+      JSON.stringify({
+        ...world,
+        render: { ...world.render, passes: { ...world.render.passes, weatherCache } },
+      }),
+    )
+  const on = withCache(true)
+  const off = withCache(false)
+  assert.deepEqual(geometryKeys(on), geometryKeys(off))
+  assert.notEqual(sceneKey(on), sceneKey(off))
+  assert.notEqual(materialKey(on), materialKey(off))
+  assert.throws(() => withCache('false'), /weatherCache/)
+  const live = structuredClone(on)
+  live.environment.mist = { height: 45, radius: 15, density: 3 }
+  live.environment.cloudBase = 610
+  live.environment.wind = 0
+  assert.equal(materialKey(on), materialKey(live))
+  assert.equal(sceneKey(on), sceneKey(live))
+})
 test('the rock BRDF uses scanned alpine surfaces and shares existing geometry', () => {
   const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
   const pass = (w: World, enabled: boolean) =>

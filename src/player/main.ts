@@ -1,5 +1,6 @@
 import { Viewport } from '../host/viewport'
 import { romsdalenScans, surveyViews } from '../host/geology'
+import { matterhornPass, matterhornScans } from '../host/matterhorn-rocks'
 import { catalog } from '../host/catalog'
 import { desktop, initialView, launch, readFile, shortcut, type SourceFile } from '../host/platform'
 import { metrics } from '../host/metrics'
@@ -18,6 +19,9 @@ const error = document.querySelector<HTMLElement>('#error')!
 const form = document.querySelector('form')!
 const frame = form.querySelector('input')!
 const file = document.querySelector<HTMLInputElement>('#open')!
+
+const scanModes = ['virtual', 'full', 'indexed', 'clusters'] as const
+const scanNames = { virtual: '가상화', full: '최상세 고정', indexed: '일반 메시', clusters: '클러스터' }
 
 class Player extends Viewport {
   private mark = -1
@@ -62,6 +66,49 @@ class Player extends Viewport {
   private lastLayer: Layer = strata[strata.length - 1]
   get vegetationLabel() {
     return this.original ? (this.layer?.label ?? '월드 원본') : ''
+  }
+  private get scanMode() {
+    const current=this.engine.world
+    if(current?.terrain.profile==='coast' && current.render.virtualGeometry && current.render.coast?.outcrops!==false){
+      if(current.render.virtualGeometry.debug)return 'clusters'
+      if(current.render.coast?.geometry==='fixed')return 'indexed'
+      if(current.render.coast?.geometry==='full')return 'full'
+      return 'virtual'
+    }
+    const vg = this.original?.render.virtualGeometry
+    if (this.active !== '09-matterhorn.json' || !vg?.scans) return
+    if (vg.scans.indexed) return 'indexed'
+    if (vg.debug) return 'clusters'
+    return vg.scans.pixelError === 0 ? 'full' : 'virtual'
+  }
+  get scanLabel() {
+    if (!this.scanMode) return ''
+    if(this.engine.world?.terrain.profile==='coast' && this.renderer.coastStats?.scans.some(s=>s.mode==='proxy'))
+      return '스캔 없음 · npm run build:coast 필요'
+    const label = this.renderer.backend === 'WebGPU'
+      ? scanNames[this.scanMode] + '   ·   K 비교'
+      : 'WebGL 2 고정 상세도'
+    const setting = this.original?.render.virtualGeometry?.scans?.multiscale
+    return setting === 'predictive'
+      ? label + ' · 예측 자동 재질'
+      : setting === 'auto'
+        ? label + ' · 자동 재질'
+        : setting
+          ? label + ' · 다중 스케일'
+          : label
+  }
+  // A single frame at the mountain fly-through speed crosses the entire
+  // outcrop. Remember a separate speed for inspecting the road cut.
+  private coastSpeed = 3.5
+  private scanSpeed = 1
+  override get speed() {
+    if (this.engine.world?.terrain.profile === 'coast' && !this.following) return this.coastSpeed
+    return this.scanMode && !this.following ? this.scanSpeed : super.speed
+  }
+  override set speed(value: number) {
+    if (this.engine.world?.terrain.profile === 'coast' && !this.following) this.coastSpeed = value
+    else if (this.scanMode && !this.following) this.scanSpeed = value
+    else super.speed = value
   }
   private gameUI?: ReturnType<typeof import('../game-ui/game-hud').attachUI>
   private files = new Map(Object.entries(catalog))
@@ -152,6 +199,21 @@ class Player extends Viewport {
       const raster = launch.get('virtual')
       const valley = id === '08-romsdalen.json'
       const flow = valley && launch.has('river-flow')
+      if (!text && id === '09-matterhorn.json' && launch.has('geology')) {
+        const mode = launch.has('indexed-scans')
+          ? 'indexed'
+          : launch.has('full-scans')
+            ? 'full'
+            : 'virtual'
+        const material = launch.has('original-material')
+          ? false
+          : launch.has('multiscale')
+            ? true
+            : launch.has('reactive-material')
+              ? 'auto'
+              : 'predictive'
+        source = matterhornPass(source, mode, launch.has('clusters'), material)
+      }
       if (!text && (flow || (raster && (valley || id === '07-jungfrau.json')))) {
         const demo = JSON.parse(source)
         if (flow) demo.render.passes.riverFlow = true
@@ -182,11 +244,18 @@ class Player extends Viewport {
         if (startup) {
           if (view?.bookmark !== undefined)
             this.mark = this.engine.world!.bookmarks!.findIndex((m) => m.id === view.bookmark)
-          else if (!view && !launch.has('paused')) this.togglePlayback()
+          else if (!view && !launch.has('paused')) {
+            // In the coastal player the clock runs the sea while the
+            // observer starts on foot. F rejoins the authored rail.
+            if (world.terrain.profile === 'coast') this.engine.setTerrainFollow(true)
+            this.togglePlayback()
+          }
         }
         this.toast(
           world.name +
+            (this.scanLabel ? '   ·   ' + this.scanLabel + '   ·   B 시점' : '') +
             (this.original ? '   ·   V 식생 비교   ·   M 환경음' : '') +
+            (world.terrain.profile === 'coast' ? '   ·   WASD 이동   ·   드래그 시선   ·   T 걷기 전환   ·   F 경로' : '') +
             '   ·   N 다음 월드   ·   ' +
             shortcut +
             'O 열기   ·   I 진단   ·   J 프레임',
@@ -203,28 +272,16 @@ class Player extends Viewport {
   }
   // Runtime.load(..., true) commits the new drawing only after a successful
   // trial. Preserve the free camera, ground following and exact transport time.
-  private async compareVegetation(cycle: boolean) {
-    if (this.loading || this.capturing) return
-    const source = this.original
-    if (!source) return this.toast('이 월드에는 이끼층이 없습니다.')
-    const next = cycle ? nextLayer(this.layer) : this.layer ? undefined : this.lastLayer
+  private async compare(world: World, commit: () => void) {
     const version = ++this.pending
     const start = performance.now()
     this.loading = true
     this.error = this.notice = ''
     this.refresh()
     try {
-      const world = next ? layerWorld(source, next) : source
       if (!(await this.engine.load(JSON.stringify(world), true)) || version !== this.pending) return
       this.entered(start)
-      this.layer = next
-      if (next) this.lastLayer = next
-      this.toast(
-        this.vegetationLabel +
-          '   ·   V ' +
-          (next ? '원본' : this.lastLayer.label) +
-          '   ·   Shift+V 다음 단계',
-      )
+      commit()
     } catch (e) {
       if (version === this.pending) this.error = (e as Error).message
     } finally {
@@ -233,6 +290,46 @@ class Player extends Viewport {
         this.refresh()
       }
     }
+  }
+  private compareScans(reverse: boolean) {
+    if (this.loading || this.capturing || !this.scanMode) return
+    if(this.renderer.coastStats?.scans.some(s=>s.mode==='proxy'))return this.toast(this.scanLabel)
+    if (this.renderer.backend !== 'WebGPU') return this.toast('암반 비교에는 WebGPU가 필요합니다.')
+    const next = scanModes[(scanModes.indexOf(this.scanMode) + (reverse ? 3 : 1)) % scanModes.length]
+    const current=this.engine.world
+    if(current?.terrain.profile==='coast'){
+      const copy=structuredClone(current)
+      copy.render.coast={...copy.render.coast,geometry:next==='full'?'full':next==='indexed'?'fixed':'stream'}
+      copy.render.virtualGeometry!.debug=next==='clusters'
+      this.engine.clock.playing=false
+      return this.compare(copy,()=>this.toast(this.scanLabel))
+    }
+    if(!this.original)return
+    const base = structuredClone(this.original)
+    const vg = base.render.virtualGeometry!
+    vg.scans = matterhornScans(next === 'clusters' ? 'virtual' : next, vg.scans?.multiscale)
+    vg.debug = next === 'clusters'
+    this.engine.clock.playing = false
+    return this.compare(this.layer ? layerWorld(base, this.layer) : base, () => {
+      this.original = base
+      this.toast(this.scanLabel)
+    })
+  }
+  private compareVegetation(cycle: boolean) {
+    if (this.loading || this.capturing) return
+    const source = this.original
+    if (!source) return this.toast('이 월드에는 이끼층이 없습니다.')
+    const next = cycle ? nextLayer(this.layer) : this.layer ? undefined : this.lastLayer
+    return this.compare(next ? layerWorld(source, next) : source, () => {
+      this.layer = next
+      if (next) this.lastLayer = next
+      this.toast(
+        this.vegetationLabel +
+          '   ·   V ' +
+          (next ? '원본' : this.lastLayer.label) +
+          '   ·   Shift+V 다음 단계',
+      )
+    })
   }
   protected override onKey(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey) {
@@ -256,6 +353,10 @@ class Player extends Viewport {
         break
       case 'KeyV':
         void this.compareVegetation(e.shiftKey)
+        break
+      case 'KeyK':
+        if (!this.scanMode) return false
+        void this.compareScans(e.shiftKey)
         break
       case 'KeyI':
         this.perf = !this.perf
@@ -285,7 +386,7 @@ class Player extends Viewport {
         break
       }
       default: {
-        const i = Number(e.code.slice(5)) - 1
+        const i = e.code === 'Digit0' ? 9 : Number(e.code.slice(5)) - 1
         if (!e.code.startsWith('Digit') || !ids[i]) return false
         void this.open(ids[i])
       }
@@ -304,6 +405,7 @@ function refresh() {
     hud.textContent = [
       w?.name + '   ' + timecode(p.engine.clock.time) + '   #' + p.frameNumber,
       ...(p.vegetationLabel ? ['식생 · ' + p.vegetationLabel] : []),
+      ...(p.scanLabel ? ['암반 · ' + p.scanLabel] : []),
       ...(p.soundLabel ? [p.soundLabel] : []),
       ...metrics(p),
     ].join('\n')

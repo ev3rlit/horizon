@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import { bvh } from '../src/reference/bvh'
 import { empty } from '../src/reference/fixtures'
 import { trace, counters, type Mode } from '../src/reference/integrator'
-import { solidAnglePdf } from '../src/reference/lights'
+import { emitterPdf, solidAnglePdf } from '../src/reference/lights'
 import { black, type Ray, type Vec } from '../src/reference/math'
 import { sampleKey } from '../src/reference/sampler'
 import { defineScene, type Scene, type SceneInput } from '../src/reference/scene'
+import { chooseLight, spatialLights } from '../src/reference/spatial'
 
 const floor: SceneInput = {
   ...empty().data,
@@ -122,4 +123,55 @@ test('Splitting a rectangle does not change its radiance or the combined light-s
   })
   const observed = measure(pair, 'direct', 32768, 43)
   assert.ok(Math.abs(observed[0] / (2 * quadrature(512)) - 1) < 0.01)
+})
+
+test('Unequal emitters use the spatial selection probability in both MIS directions', () => {
+  const left = [12, 3, 0.5] as const,
+    right = [0.12, 1.1, 2.5] as const
+  const scene = defineScene({
+    ...floor,
+    lights: [
+      { ...rectangle, u: [1, 0, 0], radiance: left },
+      { ...rectangle, corner: [0, 1, -1], u: [1, 0, 0], radiance: right },
+    ],
+  })
+  const tree = bvh(scene.faces),
+    stats = counters(),
+    table = spatialLights(scene)
+  const row = table([0, 0, 0])
+  assert.ok(row[1] > 0.55 && row[1] < 0.98)
+  assert.equal(chooseLight(row, 0), 0)
+  assert.equal(chooseLight(row, row[1]), 1)
+  assert.ok(Math.abs(emitterPdf(scene, 0, 2, 1, row) + emitterPdf(scene, 1, 2, 1, row) - 1) < 1e-12)
+  const spp = 65536,
+    sum = [0, 0, 0]
+  for (let i = 0; i < spp; i++) {
+    const p = trace(scene, tree, ray, sampleKey(71, 0, i), 'path', stats, table)
+    for (let k = 0; k < 3; k++) sum[k] += p.direct[k]
+  }
+  // Each half covers exactly half of the independent integral by symmetry.
+  const factor = quadrature(512) / 2
+  for (let k = 0; k < 3; k++)
+    assert.ok(Math.abs(sum[k] / spp / ((left[k] + right[k]) * factor) - 1) < 0.01)
+})
+
+test('The light cache retains positive probabilities across cells and falls back to uniform in darkness', () => {
+  const pair = (radiance: Vec) =>
+    defineScene({
+      ...floor,
+      lights: [
+        { ...rectangle, radiance },
+        { ...rectangle, corner: [18, 1, -1], radiance },
+      ],
+    })
+  const table = spatialLights(pair([1, 1, 1]))
+  const row = table([0, 0, 0]),
+    copy = row.slice()
+  assert.ok(row[1] > 0.9 && row[1] < 1)
+  assert.ok(table([19, 0, 0])[1] < 0.1)
+  for (let i = 0; i < 10000; i++) table([i % 96, Math.floor(i / 96), 2])
+  assert.deepEqual(row, copy)
+  assert.deepEqual(table([0, 0, 0]), copy)
+  assert.deepEqual([...spatialLights(pair(black))([0, 0, 0])], [0, 0.5, 1])
+  assert.throws(() => spatialLights(empty()), /No lights/)
 })

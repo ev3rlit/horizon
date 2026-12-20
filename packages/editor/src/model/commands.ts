@@ -11,7 +11,7 @@ import {
   addInSheet,
   type Desk,
 } from './package'
-import { registered } from './registry'
+import { registryFor } from './registry'
 import { tabCommand, changeTabs, allSheets, deckOf, tabInfo } from './canvases'
 import { workspaceEditSchema } from './workspace'
 
@@ -192,7 +192,7 @@ export function prepare(
             desk = { ...desk, notes: annotate(desk, action.note) }
             break
           case 'tool.add': {
-            const kind = registered(action.tool, ['steps', index, 'tool'])
+            const kind = registryFor(desk.notes).get(action.tool, undefined, ['steps', index, 'tool']).id
             desk = addInSheet(desk, target(index, action.canvas), kind, action.as, action.position)
             break
           }

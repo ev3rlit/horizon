@@ -5,8 +5,23 @@ export function metrics(s: Viewport) {
     view = s.display
   const { debugView, debugLevel, frameGraph, targetBudget, memory } = s.renderer
   const vg = s.renderer.virtualGeometry
+  const materialTiers = { original: '고해상도', multiscale: '다중 스케일', far: '원거리', off: '대기' }
+  const scanMaterials = vg?.scans.flatMap(({ texture }) => {
+    if (!texture) return []
+    const label = materialTiers[texture.tier]
+    if (texture.blending)
+      return [
+        label + ' → ' + materialTiers[texture.blending] + ' ' + Math.round(texture.weight! * 100) + '%',
+      ]
+    if (texture.prefetch) return [label + ' (' + materialTiers[texture.prefetch] + ' 미리 읽기)']
+    if (texture.failed) return [label + ' (오류)']
+    return [texture.pending ? label + ' → ' + materialTiers[texture.target] : label]
+  })
+  const coast=s.renderer.coastStats
   const flow = s.renderer.riverFlow
   const mib = (bytes: number) => (bytes / 1048576).toFixed(1)
+  const materials = s.renderer.materialStats
+  const budget = coast?.textureBudget ?? vg?.textureBudget
   return [
     d.api +
       (d.software ? ' · 소프트웨어' : d.fallback ? ' · 대체 장치' : '') +
@@ -34,6 +49,21 @@ export function metrics(s: Viewport) {
     ...(frameGraph
       ? ['그래프 ' + frameGraph.passes.length + ' 패스 · ' + frameGraph.slots + ' 타깃']
       : []),
+    ...(materials ? [
+      '재질 자동 관리 ' + mib(materials.reserved + (budget?.reserved ?? 0)) + ' / ' +
+      mib(materials.limit + (budget?.limit ?? 0)) + ' MiB · 공통 맵 ' + materials.fields +
+      ' · 축소 ' + materials.reduced + ' · 대기 ' + materials.pending,
+    ] : []),
+    ...(budget ? [
+      '스캔 텍스처 예약 ' + mib(budget.reserved) + ' / ' + mib(budget.limit) +
+        ' MiB · 최대 ' + mib(budget.peak) + ' · 예산으로 축소 ' + budget.denied,
+    ] : []),
+    ...(coast?[
+      '해안 암반 '+coast.visible+' / '+coast.instances+'개 · 자갈 '+coast.shingle.toLocaleString()+'개',
+      (coast.scans.some(row=>row.mode==='proxy')?'대체 암석 ':'실사 스캔 ')+coast.triangles.toLocaleString()+' / '+coast.faces.toLocaleString()+'면',
+      '스캔 페이지 '+coast.resident+' · 대기 '+coast.pending+' · 오류 '+coast.failed+' · '+mib(coast.bytes)+' MiB',
+      (coast.clusters?'GPU 집계 '+coast.clusters.toLocaleString()+' 클러스터 · ':'')+'쇄파선 '+coast.breakers.toLocaleString()+'셀',
+    ]:[]),
     ...(vg
       ? [
           '가상화 · ' +
@@ -62,15 +92,17 @@ export function metrics(s: Viewport) {
       : []),
     ...(vg?.scans?.length
       ? [
+          ...(scanMaterials?.length ? ['암반 재질 ' + scanMaterials.join(' / ')] : []),
           '실사 스캔 ' +
             vg.scans.reduce((sum, v) => sum + v.triangles, 0).toLocaleString() +
             ' / ' +
             vg.scans.reduce((sum, v) => sum + v.faces, 0).toLocaleString() +
             '면',
-          '스캔 페이지 ' +
-            vg.scans.reduce((sum, v) => sum + v.resident, 0) +
-            ' · 압축 버퍼 ' +
-            mib(vg.scans.reduce((sum, v) => sum + v.bytes, 0)) +
+          (s.engine.world?.render.virtualGeometry?.scans?.indexed && d.api === 'WebGPU'
+            ? '일반 메시'
+            : '스캔 페이지 ' + vg.scans.reduce((sum, v) => sum + v.resident, 0)) +
+            ' · 형상 버퍼 ' +
+            mib(vg.scans.reduce((sum, v) => sum + v.allocated, 0)) +
             ' MiB',
         ]
       : []),

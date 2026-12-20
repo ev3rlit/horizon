@@ -3,20 +3,30 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { join } from 'node:path'
-import { encodePfm, layers, preview, type Image } from '../../src/reference/film'
+import { encodePfm, layers, preview, sharedFilm, type Image } from '../../src/reference/film'
 import { renderer, type RenderOptions } from '../../src/reference/render'
 import type { Scene } from '../../src/reference/scene'
+import { stationIndex } from '../../src/reference/polar/index'
+import { instanceData, type Station } from '../../src/reference/polar/instances'
+import { runTiles, workerHeap } from './polar/workers'
 
 export function sha256(input: string | Buffer) {
   return createHash('sha256').update(input).digest('hex')
 }
 
-export function sourceHash() {
-  const root = 'src/reference'
+export function sourceHash(root = 'src/reference') {
   const files = readdirSync(root)
     .filter((f) => f.endsWith('.ts'))
     .sort()
   return sha256(files.map((f) => f + ' ' + sha256(readFileSync(join(root, f)))).join('\n'))
+}
+
+export function workerHash() {
+  return sha256(
+    ['worker.mjs', 'workers.ts']
+      .map((name) => sha256(readFileSync(new URL('./polar/' + name, import.meta.url))))
+      .join('\n'),
+  )
 }
 
 function revision() {
@@ -41,25 +51,43 @@ function revision() {
   }
 }
 
-function diagnosticPreview(name: string, image: Image) {
-  const rgb = image.rgb.map((v, k) => {
-    if (name === 'depth') return v > 0 ? 1 / (1 + v * 0.15) : 0
-    if (name === 'normal') return (v + 1) / 2
-    return v < 0 ? 0 : (((v + 1) * [73, 149, 211][k % 3]) % 256) / 255
-  })
+function diagnosticPreview(name: string, image: Image, rgb: Float64Array) {
+  for (let k = 0; k < rgb.length; k++) {
+    const v = image.rgb[k]
+    if (name === 'depth') rgb[k] = v > 0 ? 1 / (1 + v * 0.15) : 0
+    else if (name === 'normal') rgb[k] = (v + 1) / 2
+    else rgb[k] = v < 0 ? 0 : (((v + 1) * [73, 149, 211][k % 3]) % 256) / 255
+  }
   return preview({ ...image, rgb })
 }
 
-export function record(
+export async function record(
   scene: Scene,
   options: RenderOptions,
   levels: number[],
   exposure: number,
   out: string,
+  station?: Station,
+  jobs = 1,
 ) {
   const start = performance.now()
-  const code = { ...revision(), source: sourceHash() }
-  const { film, stats, buildMs, accumulate, diagnostics } = renderer(scene, options)
+  if (station && station.scene !== scene) throw new Error('Placement and scene mismatch')
+  if (!Number.isInteger(jobs) || jobs < 1 || jobs > 8) throw new RangeError('Expected 1 to 8 workers')
+  if (jobs > 1 && (!station || levels.length !== 1))
+    throw new Error('Tile workers require a single Polar Relay render')
+  const storage = jobs > 1 ? sharedFilm(options.width, options.height) : undefined
+  const code = {
+    ...revision(),
+    source: sourceHash(),
+    ...(station && { polar: sourceHash('src/reference/polar') }),
+    ...(jobs > 1 && { worker: workerHash() }),
+  }
+  const { film, stats, buildMs, accumulate, diagnostics } = renderer(
+    scene,
+    options,
+    station ? () => stationIndex(station) : undefined,
+    storage,
+  )
   const spp = levels[levels.length - 1]
   const files: Record<string, string> = {}
   const times: Record<string, number> = {}
@@ -71,47 +99,42 @@ export function record(
   let renderMs = 0
   for (const level of levels) {
     const t = performance.now()
-    accumulate(level)
+    if (storage && station) {
+      Object.assign(stats, await runTiles(station, options, level, jobs, storage))
+      if (
+        stats.camera !== options.width * options.height * level ||
+        film.counts.some((n) => n !== level)
+      )
+        throw new Error('Incomplete tile render')
+    } else accumulate(level)
     renderMs += performance.now() - t
     times[level] = renderMs
     if (level !== spp) write('spp-' + level + '.pfm', encodePfm(film.image()))
     console.log(out, level + ' spp', Math.round(renderMs) + ' ms')
   }
-  const images = layers.map((layer) => film.image(layer))
-  let nonFinite = 0,
-    maxPassError = 0
-  const [total, direct, indirect, emission] = images
-  for (let k = 0; k < total.rgb.length; k++) {
-    const combined = direct.rgb[k] + indirect.rgb[k] + emission.rgb[k]
-    if (!Number.isFinite(total.rgb[k]) || !Number.isFinite(combined)) nonFinite++
-    maxPassError = Math.max(maxPassError, Math.abs(total.rgb[k] - combined))
-  }
-  if (
-    nonFinite ||
-    maxPassError >
-      1e-10 *
-        Math.max(
-          1,
-          total.rgb.reduce((a, b) => Math.max(a, b), 0),
-        )
-  ) {
+  const { nonFinite, maxPassError, peak } = film.audit()
+  if (nonFinite || maxPassError > 1e-10 * Math.max(1, peak))
     throw new Error('Invalid radiance or pass sum')
+  // Export synchronously using one RGB scratch buffer, even at full resolution.
+  const rgb = new Float64Array(options.width * options.height * 3)
+  for (const name of layers) {
+    const image = film.image(name, rgb)
+    write(name + '.pfm', encodePfm(image))
+    write((name === 'radiance' ? 'preview' : name) + '.png', preview(image, exposure))
   }
-  layers.forEach((name, i) => {
-    write(name + '.pfm', encodePfm(images[i]))
-    write((i === 0 ? 'preview' : name) + '.png', preview(images[i], exposure))
-  })
   for (const [name, image] of Object.entries(diagnostics())) {
     write(name + '.pfm', encodePfm(image))
-    write(name + '.png', diagnosticPreview(name, image))
+    write(name + '.png', diagnosticPreview(name, image, rgb))
   }
-  const source = JSON.stringify(scene.data)
+  const source = JSON.stringify(station ? { ...scene.data, ...instanceData(station) } : scene.data)
   write('scene.json', Buffer.from(source + '\n'))
   const report = {
     code,
     sceneHash: sha256(source),
     camera: scene.data.camera,
-    triangles: scene.faces.length,
+    triangles: station?.triangles ?? scene.faces.length,
+    ...(station && { jobs }),
+    ...(jobs > 1 && { workerHeap }),
     ...options,
     spp,
     exposure,
@@ -135,3 +158,5 @@ export function record(
   writeFileSync(join(out, 'stats.json'), JSON.stringify(report, null, 2) + '\n')
   return report
 }
+
+export type RenderRecord = Awaited<ReturnType<typeof record>>

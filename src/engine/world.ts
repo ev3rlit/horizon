@@ -90,7 +90,7 @@ export const worldSchema = z
     seed: bounded(limits.seed),
     simulation: simulationSchema.optional(),
     terrain: z.strictObject({
-      profile: z.enum(['alpine', 'mesa', 'tundra', 'desert']),
+      profile: z.enum(['alpine', 'mesa', 'tundra', 'desert', 'coast']),
       elevation: z
         .strictObject({
           id,
@@ -111,6 +111,31 @@ export const worldSchema = z
           alpine: z
             .strictObject({
               fracture: bounded(limits.fracture),
+              moraines: z
+                .array(
+                  z.strictObject({
+                    from: vector,
+                    to: vector,
+                    width: n.min(8).max(1000),
+                  }),
+                )
+                .max(12)
+                .optional(),
+              trail: z
+                .strictObject({
+                  width: n.min(0.45).max(6),
+                  points: z.array(vector).min(2).max(48),
+                })
+                .optional(),
+              woodland: z
+                .strictObject({
+                  timberline: meters,
+                  glades: z
+                    .array(z.strictObject({ center: location, radius: positive }))
+                    .max(12)
+                    .optional(),
+                })
+                .optional(),
               grassHeight: bounded(limits.grassHeight).optional(),
               turfDepth: bounded(limits.turfDepth).optional(),
               bench: z
@@ -135,6 +160,16 @@ export const worldSchema = z
         })
         .optional(),
       cover: bounded(limits.cover).optional(),
+      materialLayers: z
+        .strictObject({
+          rock: bounded(limits.layerStrength).optional(),
+          gravel: bounded(limits.layerStrength).optional(),
+          sand: bounded(limits.layerStrength).optional(),
+          lichen: bounded(limits.layerStrength).optional(),
+          detail: bounded(limits.layerStrength).optional(),
+          height: bounded(limits.gravelHeight).optional(),
+        })
+        .optional(),
       wetness: bounded(limits.wetness).optional(),
       weathering: bounded(limits.weathering).optional(),
       relief: positive,
@@ -160,6 +195,7 @@ export const worldSchema = z
         level: meters,
         color: color,
         ripples: bounded(limits.ripples).optional(),
+        windFetch: positive.optional(),
         shoreDepth: bounded(limits.shoreDepth).optional(),
         extinction: z.tuple([extinction, extinction, extinction]).optional(),
         current: z.strictObject({ heading: angle, speed: bounded(limits.currentSpeed) }).optional(),
@@ -234,6 +270,14 @@ export const worldSchema = z
       .max(64)
       .optional(),
     render: z.strictObject({
+      coast: z.strictObject({
+        outcrops: z.boolean().optional(),
+        shingle: z.boolean().optional(),
+        surf: z.boolean().optional(),
+        sunlight: z.boolean().optional(),
+        surfaces: z.enum(['scan', 'low', 'clay']).optional(),
+        geometry: z.enum(['stream', 'fixed', 'full']).optional(),
+      }).optional(),
       passes: z
         .strictObject({
           grassCache: z.boolean().optional(),
@@ -242,6 +286,11 @@ export const worldSchema = z
           mirrorSkyFit: z.boolean().optional(),
           grassBlades: z.boolean().optional(),
           grassStands: z.boolean().optional(),
+          grassColonies: z.boolean().optional(),
+          grassFolds: z.boolean().optional(),
+          grassTransmission: z.boolean().optional(),
+          grassDry: z.boolean().optional(),
+          grassLitter: z.boolean().optional(),
           grassCurves: z.boolean().optional(),
           grassClumps: z.boolean().optional(),
           grassSubstrate: z.boolean().optional(),
@@ -255,6 +304,12 @@ export const worldSchema = z
           turfTiling: z.boolean().optional(),
           turfCompute: z.boolean().optional(),
           mistCulling: z.boolean().optional(),
+          weatherCache: z.boolean().optional(),
+          cloudOcclusion: z.boolean().optional(),
+          cloudDetail: z.boolean().optional(),
+          rockFissures: z.boolean().optional(),
+          compactAlpine: z.boolean().optional(),
+          alpineClay: z.boolean().optional(),
           terrainCulling: z.boolean().optional(),
           volume: z.boolean().optional(),
           atmosphere: z.boolean().optional(),
@@ -264,6 +319,8 @@ export const worldSchema = z
           waterRefraction: z.boolean().optional(),
           riverFlow: z.boolean().optional(),
           rockBRDF: z.boolean().optional(),
+          layeredMaterials: z.boolean().optional(),
+          gravelRelief: z.boolean().optional(),
         })
         .optional(),
       bloom: bounded(limits.bloom).default(0),
@@ -271,8 +328,13 @@ export const worldSchema = z
       exposure: bounded(limits.exposure),
       resolution: bounded(limits.resolution),
       rockPixelError: bounded(limits.rockPixelError).optional(),
+      materialStreaming: z.union([
+        z.literal(false),
+        z.strictObject({ budgetMiB: z.int().min(1).max(16384).optional() }),
+      ]).optional(),
       virtualGeometry: z
         .strictObject({
+          textureBudgetMiB: z.int().min(6).max(16384).optional(),
           pages: z.int().min(0).max(512).default(256),
           reads: z.int().min(1).max(32).default(12),
           raster: z.enum(['standard', 'hardware', 'hybrid', 'direct']).default('hardware'),
@@ -294,6 +356,11 @@ export const worldSchema = z
           scans: z
             .strictObject({
               pages: z.int().min(0).max(4096).default(1024),
+              pixelError: n.min(0).max(16).optional(),
+              culling: z.boolean().optional(),
+              indexed: z.boolean().optional(),
+              multiscale: z.union([z.boolean(), z.literal('auto'), z.literal('predictive')]).optional(),
+              fallbackLevel: z.int().min(0).max(64).optional(),
               coastal_cliff_04: scanPlacement.optional(),
               coast_land_rocks_02: scanPlacement.optional(),
             })
@@ -320,6 +387,7 @@ export const worldSchema = z
             message: '카메라 경로의 종료 시각을 초과했습니다.',
           })
     }
+    const coast = w.terrain.profile === 'coast'
     const desert = w.terrain.profile === 'desert'
     const surveyed = desert || w.terrain.profile === 'tundra'
     if (surveyed && !w.terrain.elevation)
@@ -330,7 +398,28 @@ export const worldSchema = z
       })
     const terrain = w.terrain.elevation
     const alpine = terrain?.alpine
-    if (w.render.rockPixelError !== undefined && !alpine)
+    if (w.render.passes?.grassColonies && alpine?.turfDepth === undefined)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'passes', 'grassColonies'],
+        message: '잔디 군락은 이끼층이 있는 산악 지형에서 지원합니다.',
+      })
+    if (coast && (w.rocks?.length || w.meadows?.length))
+      ctx.addIssue({code:'custom',path:['terrain','profile'],message:'해식 협곡은 전용 암반과 자갈 퇴적 분포를 사용합니다.'})
+    if (coast && !w.water)
+      ctx.addIssue({code:'custom',path:['water'],message:'해식 협곡에는 해수면이 필요합니다.'})
+    if (!coast && w.render.coast)
+      ctx.addIssue({code:'custom',path:['render','coast'],message:'해안 렌더링 설정은 해식 협곡에서 지원합니다.'})
+    const virtual = w.render.virtualGeometry
+    if (w.render.materialStreaming && w.render.materialStreaming.budgetMiB !== undefined &&
+        w.render.materialStreaming.budgetMiB <= (virtual?.textureBudgetMiB ?? 0))
+      ctx.addIssue({code:'custom',path:['render','materialStreaming','budgetMiB'],message:'전체 재질 예산은 스캔 전용 예산보다 커야 합니다.'})
+    if (virtual?.textureBudgetMiB !== undefined && !coast &&
+        (virtual.scans?.multiscale !== 'predictive' || virtual.textureBudgetMiB < (w.render.passes?.compactAlpine ? 30 : 46)))
+      ctx.addIssue({code:'custom',path:['render','virtualGeometry','textureBudgetMiB'],message:'산악 스캔은 예측 재질과 기본 맵 예산(소형 30MiB, 일반 46MiB 이상)이 필요합니다.'})
+    if (coast && virtual && (virtual.raster !== 'direct' || virtual.terrain || virtual.scans || virtual.micro || virtual.occlusion))
+      ctx.addIssue({code:'custom',path:['render','virtualGeometry'],message:'해안 암반은 direct 렌더링과 주 시점 및 반사 시점의 절두체 컬링을 사용합니다. occlusion은 꺼 주세요.'})
+    if (w.render.rockPixelError !== undefined && !alpine && !coast)
       ctx.addIssue({
         code: 'custom',
         path: ['render', 'rockPixelError'],
@@ -338,18 +427,51 @@ export const worldSchema = z
       })
     if (
       w.render.virtualGeometry &&
-      (!alpine || !w.rocks?.length || w.render.rockPixelError === undefined)
+      ((!coast && (!alpine || !w.rocks?.length)) || w.render.rockPixelError === undefined)
     )
       ctx.addIssue({
         code: 'custom',
         path: ['render', 'virtualGeometry'],
         message: '가상화 지오메트리에는 산악 지형, 바위와 rockPixelError가 필요합니다.',
       })
-    if (w.water?.extinction && !alpine)
+    for (const pass of [
+      'cloudOcclusion',
+      'cloudDetail',
+      'rockFissures',
+      'compactAlpine',
+      'alpineClay',
+    ] as const)
+      if (w.render.passes?.[pass] && !alpine)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['render', 'passes', pass],
+          message: '이 렌더링 옵션은 산악 지형에서 지원합니다.',
+        })
+    if (w.water?.windFetch && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['water', 'windFetch'],
+        message: '호수의 바람 파도는 산악 지형에서 지원합니다.',
+      })
+    if (w.water?.extinction && !alpine && !coast)
       ctx.addIssue({
         code: 'custom',
         path: ['water', 'extinction'],
         message: '수중 RGB 감쇠 계수는 산악 하천에서 지원합니다.',
+      })
+    if ((w.render.passes?.gravelRelief || w.terrain.materialLayers) && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: w.terrain.materialLayers
+          ? ['terrain', 'materialLayers']
+          : ['render', 'passes', 'gravelRelief'],
+        message: '지표 레이어와 입체 자갈에는 산악 지형이 필요합니다.',
+      })
+    if (w.render.passes?.layeredMaterials && !alpine)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['render', 'passes', 'layeredMaterials'],
+        message: '다층 지표 재질에는 산악 지형이 필요합니다.',
       })
     if (w.render.passes?.rockBRDF && !alpine)
       ctx.addIssue({
@@ -363,7 +485,7 @@ export const worldSchema = z
         path: ['render', 'passes', 'riverFlow'],
         message: '하천 흐름에는 산악 지형의 물길과 물가 깊이 설정이 필요합니다.',
       })
-    if (w.render.passes?.waterRefraction && !alpine)
+    if (w.render.passes?.waterRefraction && !alpine && !coast)
       ctx.addIssue({
         code: 'custom',
         path: ['render', 'passes', 'waterRefraction'],
@@ -461,8 +583,7 @@ export const worldSchema = z
         w.terrain.strata ||
         w.terrain.snowDrift != null ||
         w.terrain.wetness != null ||
-        w.water?.ripples != null ||
-        w.water?.shoreDepth != null ||
+        (!coast && (w.water?.ripples != null || w.water?.shoreDepth != null)) ||
         w.water?.current ||
         w.water?.sediment)
     )

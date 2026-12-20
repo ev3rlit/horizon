@@ -1,0 +1,24 @@
+[
+  { "kind": "duplicate", "id": "following", "as": "west" },
+  { "kind": "target", "id": "west", "target": { "kind": "feature", "id": "west-guard" } },
+  {
+    "kind": "layout",
+    "layout": {
+      "kind": "split",
+      "axis": "horizontal",
+      "ratio": 0.7,
+      "children": [
+        { "ref": "view" },
+        {
+          "kind": "split",
+          "axis": "vertical",
+          "ratio": 0.5,
+          "children": [
+            { "ref": "pinned" },
+            { "kind": "tabs", "active": 0, "children": [{ "ref": "west" }, { "ref": "following" }] }
+          ]
+        }
+      ]
+    }
+  }
+]

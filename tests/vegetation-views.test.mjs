@@ -4,7 +4,7 @@ import test from 'node:test'
 import { layerWorld, nextLayer, strata } from '../src/player/vegetation.ts'
 import { alpineCase, layers, sites } from './alpine-cases.mjs'
 
-for (const id of sites) {
+for (const id of [...sites, '09-matterhorn']) {
   test('Player vegetation comparisons reproduce the measured controls · ' + id, () => {
     const source = JSON.parse(readFileSync('worlds/' + id + '.json', 'utf8'))
     const baseline = structuredClone(source)

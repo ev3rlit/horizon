@@ -1,5 +1,12 @@
+import { updateLibrary, withPublished, type Inventory, type LibraryChange } from '../panels/library'
+import { recipeSchema } from '../panels/recipes'
+import { resolveSettings, type SettingDraft } from '../panels/settings'
+import { Playback } from '../panels/playback'
+import { draftFor, resolveForm, type GameForm, type FormDraft } from '../panels/forms'
+import { chooseEntity } from '../panels/game-tools'
+import { sameInput, type Wire } from '../panels/bindings'
 import type { TextView } from './reading'
-import { sameData } from '../../../../src/engine/declarations'
+import { checkTree, sameData } from '../../../../src/engine/declarations'
 import { baseOf, checkBase, prepare, type Plan, type Permissions, type Review } from './commands'
 import type { Pose } from '../../../../src/engine/world'
 import type { Parameter } from './parameters'
@@ -9,7 +16,8 @@ import { WidgetFile } from './widgets'
 import { bindSignals } from './signals'
 import { declarationSource } from '../../../../src/engine/authoring'
 import { changeTabs, deckOf, pageFor, scopeOf, visibleSheets, type TabCommand } from './canvases'
-import { newId, registered, type Kind } from './registry'
+import { newId, registryFor, type Kind } from './registry'
+import { Instances, featurePort, panelSchema, type Values } from '../panels/definition'
 import {
   asIssue,
   attempt,
@@ -81,6 +89,9 @@ export class Editor {
   notes: Desk['notes']
   layoutRevision = 0
   private focusedTab = 'canvas-1'
+  canvasOf(tool: string) {
+    return pageFor(this, tool).id
+  }
   get activeTab() {
     const sheets = visibleSheets(deckOf(this))
     return sheets.find((s) => s.id === this.focusedTab) ?? sheets[0]
@@ -133,12 +144,34 @@ export class Editor {
   private past: Desk[] = []
   private future: Desk[] = []
   readonly history = new History()
+  readonly instances = new Instances()
+  readonly playback = new Playback(() => this.notify())
   readonly selections: Record<string, string> = Object.create(null)
   private widgets = new Map<string, WidgetFile>()
+  readonly forms = new Map<string, FormDraft>()
+  readonly entities = new Map<string, string>()
+  form(id: string, form: GameForm) {
+    if (this.atomic) return this.locked()
+    this.forms.set(id, draftFor(this.forms.get(id) ?? this.game, form))
+    this.notify()
+  }
+  async commitForm(id: string) {
+    const draft = this.forms.get(id)
+    if (!draft) return ok(undefined)
+    const command = resolveForm(draft)
+    if (!command.ok) return this.log<void>('game', 'game.form', command)
+    const result = await this.edit([command.value])
+    if (result.ok && this.forms.get(id) === draft) {
+      this.discard(id)
+      if (draft.form.kind === 'entity') chooseEntity(this, id, draft.form.name)
+    }
+    return result
+  }
   readonly copies = new Map<string, CopyDraft>()
   readonly motions = new Map<string, Motion>()
   readonly drafts = new Map<string, Draft>()
   readonly sources = new Map<string, SourceDraft>()
+  readonly settings = new Map<string, SettingDraft>()
   readonly properties = new Map<string, ParameterDraft>()
   readonly signalSources = new Map<string, string>()
   readonly textViews = new Map<string, TextView>()
@@ -149,14 +182,24 @@ export class Editor {
       this.motions.has(id) ||
       this.drafts.has(id) ||
       this.sources.has(id) ||
+      this.settings.has(id) ||
       this.properties.has(id) ||
+      this.forms.has(id) ||
       this.copies.has(id) ||
       !!this.widgets.get(id)?.dirty
     )
   }
+  composing = false
   get pendingCount() {
     return (
-      this.drafts.size + this.sources.size + this.properties.size + this.copies.size + this.motions.size
+      Number(this.composing) +
+      this.forms.size +
+      this.drafts.size +
+      this.sources.size +
+      this.settings.size +
+      this.properties.size +
+      this.copies.size +
+      this.motions.size
     )
   }
   get unsavedWidgets() {
@@ -213,6 +256,10 @@ export class Editor {
     this.properties.set(id, { ...draft, values: { ...draft.values, [path]: value } })
     this.notify()
   }
+  previewParameters(id: string) {
+    const draft = this.properties.get(id)
+    return draft ? planWorld(this.game, parameterChanges(draft)) : ok(this.game)
+  }
   async commitParameters(id: string) {
     const draft = this.properties.get(id)
     if (!draft) return ok(undefined)
@@ -237,9 +284,110 @@ export class Editor {
     }
     return result
   }
+  definition(id: string) {
+    const instance = this.notes.tools.find((t) => t.id === id)
+    return registryFor(this.notes).get(this.kind(id), instance?.version)
+  }
+  propertiesOf(id: string): Values {
+    return this.notes.tools.find((t) => t.id === id)?.properties ?? {}
+  }
+  setSetting(id: string, name: string, raw: string | boolean) {
+    if (this.atomic) return this.locked()
+    const draft = this.settings.get(id) ?? { original: this.propertiesOf(id), inputs: {} }
+    this.settings.set(id, { ...draft, inputs: { ...draft.inputs, [name]: raw } })
+    this.notify()
+  }
+  previewSettings(id: string) {
+    const draft = this.settings.get(id)
+    if (draft)
+      return attempt(
+        () => resolveSettings(this.definition(id), this.propertiesOf(id), draft),
+        'validation',
+        'settings.invalid',
+      )
+  }
+  commitSettings(id: string): Result<void> {
+    const plan = this.previewSettings(id)
+    if (!plan) return ok(undefined)
+    if (!plan.ok) return this.log<void>('workspace', 'panel.configure', plan)
+    const result = this.configurePanel(id, plan.value)
+    if (result.ok) {
+      this.settings.delete(id)
+      this.notify()
+    }
+    return result
+  }
+  configurePanel(id: string, properties: Values) {
+    return this.replaceLayout(() => {
+      const def = this.definition(id)
+      const tools = this.notes.tools.filter((t) => t.id !== id)
+      tools.push({ id, kind: def.id, version: def.version, properties })
+      return { workspace: this.workspace, notes: { ...this.notes, tools } }
+    }, 'panel.configure')
+  }
+  installPanels(entries: unknown[]) {
+    return this.installLibrary(entries, [])
+  }
+  // Resolve each history snapshot before publishing. The disk write is
+  // the single fallible effect. Registration itself cannot fail afterwards.
+  published?: Inventory
+  libraryNotice?: string
+  writeLibrary?: (notes: Desk['notes']) => Promise<void>
+  private prepareLibrary(change: LibraryChange) {
+    checkTree(change)
+    const update = (desk: Desk) => validateNotes(desk.workspace, updateLibrary(desk.notes, change))
+    const notes = update(this)
+    const history = [...this.past, ...this.future].map((d) => [d, update(d)] as const)
+    return {
+      notes,
+      commit: () => {
+        this.notes = notes
+        for (const [desk, next] of history) desk.notes = next
+        this.layoutRevision++
+      },
+    }
+  }
+  installLibrary(entries: unknown[], recipes: unknown[]) {
+    if (this.atomic) return this.locked()
+    const result = attempt(
+      () => {
+        checkTree(entries)
+        checkTree(recipes)
+        this.prepareLibrary({
+          panels: entries.map((e) => panelSchema.parse(e)),
+          recipes: recipes.map((e) => recipeSchema.parse(e)),
+        }).commit()
+      },
+      'validation',
+      'panel.invalid',
+    )
+    return this.log('workspace', 'panel.register', result)
+  }
+  async publishLibrary(change: LibraryChange): Promise<Result<void>> {
+    if (this.busy) return this.locked()
+    const plan = attempt(() => this.prepareLibrary(change), 'validation', 'library.invalid')
+    if (!plan.ok) return this.log<void>('workspace', 'library.publish', plan)
+    this.atomic = 'publish'
+    const run = async () => {
+      try {
+        await this.writeLibrary?.(plan.value.notes)
+        plan.value.commit()
+        return ok(undefined)
+      } catch (error) {
+        return err(asIssue(error, 'effect', 'library.publish'))
+      }
+    }
+    this.pending = run().then((result) => {
+      this.atomic = undefined
+      this.pending = undefined
+      return this.log('workspace', 'library.publish', result)
+    })
+    this.notify()
+    return this.pending
+  }
   kind(id: string): Kind {
     const custom = this.notes.tools.find((t) => t.id === id)
-    if (custom) return registered(custom.kind)
+    if (custom) return custom.kind
     const tool = this.workspace.objects.find((t) => t.id === id)
     if (!tool) reject('workspace.tool', ['objects', id], '도구를 찾을 수 없습니다.')
     return tool.kind
@@ -256,33 +404,33 @@ export class Editor {
       )
     }
   }
-  openToolTab(name: Kind): Result<string> {
+  openToolTab(name: Kind, version?: number): Result<string> {
     const page = this.activeTab.id
     const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
     const id = newId(this.workspace, name)
     const current = view
       ? this.selections[view.document + '/' + view.selectionScope]
       : this.target(scopeOf(this, page).objects[0].id)
-    const pin =
-      name === 'inspector' || name === 'hierarchy'
-        ? (current ?? this.game.world.architecture.features[0]?.id)
-        : undefined
+    const pin = featurePort(registryFor(this.notes).get(name, version))
+      ? (current ?? this.game.world.architecture.features[0]?.id)
+      : undefined
     const result = this.tab({
       kind: 'open',
       at: page,
       tool: name,
+      version,
       as: id,
       pin,
       title: name === 'inspector' ? pin?.slice(0, 64) : undefined,
     })
     return result.ok ? ok(id) : result
   }
-  addTool(name: string, position?: [number, number], as?: string): Result<string> {
+  addTool(name: string, position?: [number, number], as?: string, version?: number): Result<string> {
     let id = ''
     const result = this.replaceLayout(() => {
-      const kind = registered(name)
+      const kind = registryFor(this.notes).get(name, version).id
       id = as ?? newId(this.workspace, kind)
-      return addInSheet(this, this.activeTab.id, kind, id, position)
+      return addInSheet(this, this.activeTab.id, kind, id, position, version)
     }, 'add.' + name)
     return result.ok ? ok(id) : result
   }
@@ -367,7 +515,33 @@ export class Editor {
   report(error: unknown) {
     this.log('session', 'report', err(asIssue(error, 'effect', 'editor.failure')))
   }
-  target(id: string) {
+  wire(edge: Wire) {
+    return this.replaceLayout(
+      () => ({
+        workspace: this.workspace,
+        notes: { ...this.notes, bindings: [...(this.notes.bindings ?? []), edge] },
+      }),
+      'panel.wire',
+    )
+  }
+  unwire(input: Wire['to']) {
+    return this.replaceLayout(() => {
+      const notes = { ...this.notes }
+      notes.bindings = notes.bindings?.filter((w) => !sameInput(w.to, input))
+      if (!notes.bindings?.length) delete notes.bindings
+      return { workspace: this.workspace, notes }
+    }, 'panel.unwire')
+  }
+  target(id: string): string | undefined {
+    const source = this.notes.bindings?.find(
+      (w) => w.to.tool === id && w.to.port === featurePort(this.definition(id)),
+    )?.from
+    if (source) {
+      const provider = this.workspace.objects.find((t) => t.id === source.tool)
+      if (provider?.kind === 'viewport')
+        return this.selections[provider.document + '/' + provider.selectionScope]
+      if (provider) return this.target(provider.id)
+    }
     const tool = this.workspace.objects.find((t) => t.id === id)
     return tool && resolveTarget(tool, this.selections)
   }
@@ -448,7 +622,9 @@ export class Editor {
   discard(tool: string) {
     if (this.atomic) return this.locked()
     this.motions.delete(tool)
+    this.forms.delete(tool)
     this.copies.delete(tool)
+    this.settings.delete(tool)
     this.properties.delete(tool)
     this.drafts.delete(tool)
     this.sources.delete(tool)
@@ -488,9 +664,11 @@ export class Editor {
   }
   private clearDrafts() {
     this.drafts.clear()
+    this.forms.clear()
     this.copies.clear()
     this.motions.clear()
     this.sources.clear()
+    this.settings.clear()
     this.properties.clear()
   }
   async saveInputs(write: (state: DocumentState) => Promise<void>) {
@@ -608,7 +786,7 @@ export class Editor {
     return this.replaceLayout(() => stack.at(-1)!, direction, direction)
   }
   private checkedDesk({ workspace: next, notes }: Desk): Desk {
-    const metadata = validateNotes(next, notes)
+    const metadata = validateNotes(next, withPublished(notes, this.published))
     if (!sameData(next.documents, this.workspace.documents))
       reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')
     for (const [id, file] of this.widgets) {
@@ -623,12 +801,17 @@ export class Editor {
       ...this.motions.keys(),
       ...this.drafts.keys(),
       ...this.sources.keys(),
+      ...this.settings.keys(),
       ...this.properties.keys(),
+      ...this.forms.keys(),
       ...this.copies.keys(),
     ]) {
       const incoming =
         metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
-      if (incoming !== this.kind(id))
+      if (
+        incoming !== this.kind(id) ||
+        this.definition(id).version !== (metadata.tools.find((t) => t.id === id)?.version ?? 1)
+      )
         reject('draft.pending', ['objects', id], '먼저 입력을 적용하거나 취소하세요.')
     }
     return { workspace: next, notes: metadata }
@@ -651,7 +834,12 @@ export class Editor {
     for (const { id } of current.objects) {
       const incoming =
         metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
-      if (incoming !== this.kind(id)) {
+      if (
+        incoming !== this.kind(id) ||
+        this.definition(id).version !== (metadata.tools.find((t) => t.id === id)?.version ?? 1)
+      ) {
+        this.instances.release(id)
+        this.entities.delete('tool/' + id)
         this.widgets.delete(id)
         this.signalSources.delete(id)
         this.scroll.delete(id)
@@ -661,6 +849,14 @@ export class Editor {
     this.syncSelections(next)
     this.workspace = next
     this.notes = metadata
+    if (
+      this.playback.baseline &&
+      !next.objects.some((t) => {
+        const panel = this.definition(t.id)
+        return panel.capabilities.includes('run') && panel.id !== 'play' && panel.id !== 'viewport'
+      })
+    )
+      this.playback.dispose()
     // Selection is serialized, so an earlier approval must be reviewed
     // again. It has no undo entry and cannot supersede an applied group.
     if (

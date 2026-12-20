@@ -141,6 +141,37 @@ export function adaptive(world: World, cells: number, grid: ElevationGrid, sampl
   return { positions: vertices.slice(0, points * 3), indices, branches }
 }
 
+// The two RTIN legs are orthogonal and have equal length. A disk crossing
+// a split needs both children. At each intersected leaf bound the complete
+// sphere against the triangle's plane, not just its height at the centre.
+export function belowTerrain(mesh: Ground, x: number, y: number, z: number, radius: number) {
+  const { branches, indices, positions } = mesh
+  if (!branches || !indices || Math.max(Math.abs(x), Math.abs(z)) + radius > 16000) return false
+  const u = (z + 16000) / 32000
+  const v = (x + 16000) / 32000
+  const r = radius / 32000
+  function below(k: number, a: number, b: number, reach: number): boolean {
+    const child = branches![k]
+    const c = 1 - a - b
+    if (child >= 0) {
+      const next = reach * Math.SQRT2
+      return (
+        (b - a > next || below(k + 1, c, a - b, next)) && (a - b > next || below(child, b - a, c, next))
+      )
+    }
+    const face = ~child
+    const h = positions[indices![face] * 3 + 1]
+    const da = positions[indices![face + 1] * 3 + 1] - h
+    const db = positions[indices![face + 2] * 3 + 1] - h
+    const gap = h + a * da + b * db - y
+    return gap > radius && gap * gap > radius * radius + reach * reach * (da * da + db * db)
+  }
+  return (
+    (u + v - 1 > r * Math.SQRT2 || below(1, u, v, r)) &&
+    (1 - u - v > r * Math.SQRT2 || below(branches[0], 1 - u, 1 - v, r))
+  )
+}
+
 // Descend with barycentric weights in the local triangle. This takes O(depth)
 // regardless of the number of faces and agrees with rasterized positions.
 export function adaptiveHeight(mesh: Ground, x: number, z: number, faceIds?: [number, number, number]) {

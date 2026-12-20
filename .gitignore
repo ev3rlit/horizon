@@ -3,3 +3,6 @@ dist/
 artifacts/
 *.log
 .DS_Store
+
+# Locally transformed, licensed Quixel sources (npm run build:coast).
+/assets/coast/generated/

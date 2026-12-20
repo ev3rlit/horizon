@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
 import { z } from 'zod'
+import { model, mirrorX, translate, cone } from '../src/engine/modeling/index.ts'
 import {
   defineFeature,
   library,
@@ -712,6 +713,14 @@ reject('inspector', panel, 'nested unsupported operation', (doc) => {
 })
 reject('inspector', panel, 'unknown input to a replacement', (doc) => {
   doc.parts[2].source = 'outside'
+})
+const pair = model(mirrorX(translate(0.4, 0, 0, cone({ segments: 7 }))))
+accept('model', pair, 'reflected pair with nested placement')
+reject('model', pair, 'singular scale', (doc) => {
+  doc.parts[0].scale[0] = 0
+})
+reject('model', pair, 'unknown primitive', (doc) => {
+  doc.parts[1].parts[0].kind = 'unknown'
 })
 accept('field', wind)
 const hillProfile = terrainSurface(height, quantity('m', 0.25))

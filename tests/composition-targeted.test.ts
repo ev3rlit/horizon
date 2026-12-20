@@ -115,7 +115,12 @@ test('A missing receiver cannot spend the first arrow or fire a second rule, eve
     assert.deepEqual(error.path, ['entity'])
     assert.equal(error.phase, 'runtime')
     assert.equal(error.context.committed, false)
-    problem(run.trySend('strike', arrows, 'Bow'), 'input.event')
+    const mismatch = problem(
+      run.trySend('strike', arrows, 'Bow'),
+      source.systems.length ? 'input.component' : 'input.event',
+    )
+    if (source.systems.length) assert.deepEqual(mismatch.context.missing, ['hp'])
+    problem(run.trySend('strike', arrows, 'Absent'), 'input.event')
     problem(run.trySend('strike', { hit: 8 }, 'Far'), 'input.field')
     assert.deepEqual(run.snapshot(), before)
     assert.deepEqual(emitted, [])

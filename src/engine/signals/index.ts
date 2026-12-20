@@ -1,11 +1,12 @@
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
 import { compileGame } from '../composition/simulation.js'
+import { fieldAt, isNumeric, keyOf, placementOf, templatesOf } from '../composition/model.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import type { Component, Effect, PortContract, PortUse } from '../composition/schema.js'
 import { allowsPort, fits, invalid, matchPort, portClocks } from '../composition/ports.js'
 import { EngineFault, asIssue, attempt, type SourcePath } from '../result.js'
-import type { Range } from '../units/range.js'
+import { checkUnit, type Range } from '../units/range.js'
 import { signalsSchema, type Address, type Binding, type Cadence } from './schema.js'
 import { lower } from './transform.js'
 import { usingPorts } from './ports.js'
@@ -34,10 +35,11 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
   checkTree(input)
   const ir = freeze(signalsSchema.parse(input))
   const columns = new Map<string, Component>()
+  const templates = templatesOf(ir.game)
   const register = portClocks()
   for (const [i, row] of ir.game.entities.entries()) {
     if (row.id === ir.id) invalid('signal.duplicate', ['id'], { entity: row.id })
-    for (const [j, part] of row.components.entries()) {
+    for (const [j, part] of placementOf(templates, row, i).components.entries()) {
       if (part.port) register(part.port.clock, ['game', 'entities', i, 'components', j, 'port', 'clock'])
       columns.set(row.id + '.' + part.id, part)
     }
@@ -52,9 +54,27 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     path: SourcePath,
   ) {
     const ref: Address = endpoint.ref
-    const name = ref.entity + '.' + ref.component
-    const part = columns.get(name)
-    if (!part) invalid('signal.reference', [...path, 'ref'], { ref })
+    const name = keyOf(ref)
+    const part = columns.get(ref.entity + '.' + ref.component)
+    if (!part || (part.kind !== 'data' && ref.path))
+      invalid('signal.reference', [...path, 'ref'], { ref })
+    if (part.kind === 'data') {
+      const { type } = fieldAt(part.schema ?? ir.game.types?.[part.id], ref.path)
+      if (!type || !isNumeric(type)) invalid('signal.reference', [...path, 'ref'], { ref })
+      if (type.unit) checkUnit(endpoint.range.unit, type.unit, [...path, 'range', 'unit'])
+      if (type.space && type.space !== endpoint.space)
+        invalid('signal.space', [...path, 'space'], { actual: endpoint.space, expected: type.space })
+      if (direction === 'input') {
+        if (type.immutable || type.computed !== undefined)
+          invalid('signal.readOnly', [...path, 'ref'], { component: name })
+        if (
+          endpoint.range.min < (type.min ?? -Infinity) ||
+          endpoint.range.min <= (type.exclusiveMin ?? -Infinity) ||
+          endpoint.range.max > (type.max ?? Infinity)
+        )
+          invalid('signal.bounds', [...path, 'range'], { component: name })
+      }
+    }
     if (part.port) {
       const published = part.port.direction
       if (!allowsPort(part.port, direction))
@@ -83,10 +103,11 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     const primary = resolve(binding.signal.source, 'output', ['bindings', index, 'signal', 'source'])
     const to = resolve(target, 'input', destination)
     if (writers.has(to.name)) invalid('signal.writer', [...destination, 'ref'], { component: to.name })
-    if (to.part.kind !== 'component')
+    if (to.part.kind === 'derive')
       invalid('signal.readOnly', [...destination, 'ref'], { component: to.name })
     const { value, output, reads } = lower(binding, index)
-    if (to.part.bounds) fits(target.range, to.part.bounds, [...destination, 'range'], 'signal.bounds')
+    if (to.part.kind === 'component' && to.part.bounds)
+      fits(target.range, to.part.bounds, [...destination, 'range'], 'signal.bounds')
     writers.add(to.name)
     const { clock } = target
     let group = groups.get(clock.id)

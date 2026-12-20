@@ -22,6 +22,7 @@ const data = [
   ['04-stokksnes', '387cce4200372f97054c767713cc39a69244b6a49331b3acf5147e4056c43436'],
   ['07-jungfrau', 'a8e9dbda8b5bca74d25999e1db0bf8b4b053295ac03731147aea7dc098d00434'],
   ['08-romsdalen', '7e0b6334d8076f603d02cbb3705fb15a4db9ab688839919badcb06e431bed873'],
+  ['09-matterhorn', 'c8d7b5b0b0c5482d57826e9b6f843de834284731ea27287f8092aaa50795602c'],
   ['05-landmannalaugar', '9fcc400e00b25494d83b540a72a23c9964e86d3b5069d7df3313e33bb3965271'],
 ]
 function connected({ positions, indices }: TerrainSurface) {

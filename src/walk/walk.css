@@ -1,0 +1,54 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #11252d;
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+  color: white;
+}
+#surface {
+  height: 100dvh;
+}
+canvas {
+  outline: 0;
+  cursor: grab;
+  touch-action: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+details,
+output:not(:empty) {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  padding: 0.6rem 1rem;
+  background: rgb(8 21 28 / 78%);
+  border-radius: 0.6rem;
+  max-width: calc(100vw - 4.5rem);
+  overflow-wrap: anywhere;
+}
+details {
+  font-size: 0.925rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+p {
+  margin: 0.3rem 0;
+}
+a,
+b {
+  color: #c2e9f2;
+}
+output:not(:empty) {
+  bottom: auto;
+  top: 1.25rem;
+  pointer-events: none;
+}
+#info {
+  left: auto;
+  right: 1.25rem;
+}

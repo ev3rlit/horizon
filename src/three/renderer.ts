@@ -1,3 +1,6 @@
+import { sceneMaterials } from './material-streaming'
+import { collectMaterialMaps } from './material-sources'
+import { materialWorld } from '../engine/material-policy'
 import { clusterRaster } from './virtual/raster'
 import { debugViews, supportedView, type DebugView } from './debug-pipeline'
 import { bladeLayer } from './vegetation-view'
@@ -95,6 +98,9 @@ export class ThreeRenderer implements Renderer {
   private activePipeline?: ReturnType<typeof framePipeline>
   private readonly stages = new WeakMap<Stage, ReturnType<typeof geometry>>()
   private activeGeometry?: ReturnType<typeof geometry>
+  private activeMaterials?: ReturnType<typeof sceneMaterials>
+  private readonly materialStages = new WeakMap<Stage, NonNullable<ReturnType<typeof sceneMaterials>>>()
+  get materialStats(){return this.activeMaterials?.stats}
   private activeRaster?: ReturnType<typeof clusterRaster>
   readonly geometryUpdates = new EventTarget()
   prepareStill() {
@@ -102,6 +108,10 @@ export class ThreeRenderer implements Renderer {
     if (group && this.view === 'color' && !this.activeGeometry?.pages?.stats.pending)
       return this.activeRaster?.prepareStill(group)
   }
+  get treeCount() {
+    return this.activeGeometry?.treeCount ?? 0
+  }
+  get coastStats(){return this.activeGeometry?.coast?.stats}
   get virtualGeometry() {
     const parts = this.activeGeometry
     if (!parts) return
@@ -121,7 +131,9 @@ export class ThreeRenderer implements Renderer {
     if (terrain) current.pending += terrain.pending
     const micro = parts.micro?.stats
     if (micro) current.pending += micro.pending
-    return { ...current, scans, terrain: terrain ? { ...terrain } : undefined, micro }
+    const textureBudget=parts.scans?.budget
+    current.pending+=textureBudget?.waiting??0
+    return { ...current, scans, textureBudget, terrain: terrain ? { ...terrain } : undefined, micro }
   }
   get riverFlow() {
     return this.activeGeometry?.flowStats
@@ -223,6 +235,7 @@ export class ThreeRenderer implements Renderer {
   async capture(stage: Stage, frame: Frame, restore: Frame, size?: { width: number; height: number }) {
     this.requireDevice()
     const parts = this.stages.get(stage)
+    const streams = this.materialStages.get(stage)
     const full = parts?.pages ? await parts.pages.snapshot() : undefined
     this.requireDevice()
     const { width, height, scale } = this
@@ -242,16 +255,19 @@ export class ThreeRenderer implements Renderer {
       if (parts) parts.full = full
       this.exporting = true
       stage.draw(frame)
-      if (parts?.direct || parts?.scans || parts?.micro) {
+      if (parts && (parts.direct || parts.scans || parts.micro || parts.coast || streams?.stats.pending)) {
         // A completed micro mesh can return a lower-priority stone to
         // the DAG. Submit its new demand and drain that feedback before
         // encoding the still. Streaming previews never wait on this loop.
         while (
+          streams?.stats.pending ||
+          parts.coast?.stats.pending ||
           parts.micro?.stats.pending ||
           parts.direct?.stats?.pending ||
+          parts.scans?.budget?.waiting ||
           parts.scans?.stats.some((site) => site.pending)
         ) {
-          await Promise.all([parts.direct?.idle(), parts.scans?.idle(), parts.micro?.idle()])
+          await Promise.all([streams?.idle(),parts.coast?.idle(),parts.direct?.idle(), parts.scans?.idle(), parts.micro?.idle()])
           this.requireDevice()
           stage.draw(frame)
         }
@@ -285,6 +301,9 @@ export class ThreeRenderer implements Renderer {
   }
   prepare(world: World, data: Geometry): Stage {
     this.requireDevice()
+    const effective = materialWorld(world)
+    const fields = new Set<T.Texture>()
+    let streams: ReturnType<typeof sceneMaterials>
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
     const origin = new T.Vector3(),
@@ -300,8 +319,9 @@ export class ThreeRenderer implements Renderer {
     // Cover the opposite side of a surveyed valley. Doubling both the
     // span and resolution preserves the original shadow texel footprint.
     const mountain = !!world.terrain.elevation?.alpine
-    const halfSpan = mountain ? 8400 : 4200
-    light.shadow.mapSize.setScalar(mountain ? 4096 : 2048)
+    const coast=world.terrain.profile==='coast'
+    const halfSpan = coast?845:mountain ? 8400 : 4200
+    light.shadow.mapSize.setScalar(coast||mountain ? 4096 : 2048)
     Object.assign(light.shadow.camera, {
       left: -halfSpan,
       right: halfSpan,
@@ -311,8 +331,10 @@ export class ThreeRenderer implements Renderer {
       far: 32000,
     })
     light.shadow.camera.updateProjectionMatrix()
-    light.shadow.bias = mountain ? -0.000085 : -0.00015
-    light.shadow.normalBias = 3
+    light.shadow.bias = coast ? -.000012 : mountain ? -0.000085 : -0.00015
+    // Project the coast receiver beyond the PCF footprint at shallow
+    // angles. Contact detail uses its own tighter metre-scale maps.
+    light.shadow.normalBias = coast ? .54 : 3
     light.shadow.autoUpdate = false
     if (world.render.passes?.terrainCulling === true || world.render.virtualGeometry?.terrain)
       light.shadow.camera.layers.enable(terrainShadowLayer)
@@ -332,7 +354,7 @@ export class ThreeRenderer implements Renderer {
     const factory = this.candidate ?? this.lastGood
     this.candidate = undefined
     const contact =
-      world.rocks?.length && light.castShadow && world.render.passes?.contactShadows !== false
+      (coast||world.rocks?.length) && light.castShadow && world.render.passes?.contactShadows !== false
         ? contactMap()
         : undefined
     if (contact) scene.add(contact.light, contact.light.target)
@@ -343,26 +365,28 @@ export class ThreeRenderer implements Renderer {
         ? riverSource(this.gpu)
         : undefined
     const casters = passes?.grassBlades !== false || passes?.turfRelief !== false
+    const gravelShadows = passes?.gravelRelief && passes.layeredMaterials && world.water
     const tuft =
-      world.terrain.elevation?.alpine?.turfDepth !== undefined &&
-      casters &&
       light.castShadow &&
-      passes?.turfShadows !== false
+      ((coast&&passes?.contactShadows!==false) || gravelShadows ||
+        (world.terrain.elevation?.alpine?.turfDepth !== undefined &&
+          casters &&
+          passes?.turfShadows !== false))
         ? contactMap(true)
         : undefined
     if (tuft) scene.add(tuft.light, tuft.light.target)
     let materials: ReturnType<typeof factory>
     let parts: ReturnType<typeof geometry>
     try {
-      materials = factory(
-        world,
+      materials = collectMaterialMaps(fields, () => factory(
+        effective,
         noise,
         light,
         contact?.light,
         tuft?.light,
         this.device.compute ? this.gpu : undefined,
         river,
-      )
+      ))
       materials.setContacts?.(data)
       const drain = this.drainSoftwareQueue
       const beforeTerrain: T.Mesh['onBeforeRender'] | undefined = drain
@@ -370,18 +394,18 @@ export class ThreeRenderer implements Renderer {
             if (this.referenceCapture && view === camera) drain()
           }
         : undefined
-      parts = geometry(
+      parts = collectMaterialMaps(fields, () => geometry(
         scene,
-        world,
+        effective,
         materials,
         origin,
-        data.terrain,
+        data,
         beforeTerrain,
         () => {
           if (this.activeGeometry === parts) this.geometryUpdates.dispatchEvent(new Event('update'))
         },
         this.device.compute ? this.gpu : undefined,
-      )
+      ))
       parts.install(data).commit()
     } catch (e) {
       river?.target.dispose()
@@ -395,10 +419,10 @@ export class ThreeRenderer implements Renderer {
     dome.renderOrder = 10
     scene.add(dome)
     let water: T.Mesh | undefined
-    const surveyed = !!world.terrain.elevation
+    const surveyed = coast || !!world.terrain.elevation
     if (world.water) {
       const surface = surveyed
-        ? waterGrid(data.terrain, world.water.level)
+        ? waterGrid(data.terrain, world.water.level+(coast?1.55:0))
         : new T.PlaneGeometry(32000, 32000)
       water = new T.Mesh(surface, materials.water())
       if (river) water.layers.set(riverLayer)
@@ -424,7 +448,7 @@ export class ThreeRenderer implements Renderer {
       this.gpu,
       scene,
       camera,
-      mountain,
+      mountain || coast,
       origin,
       this.device,
       (frame) => {
@@ -435,18 +459,27 @@ export class ThreeRenderer implements Renderer {
         }
       },
       river,
+      coast,
+      passes?.contactShadows!==false,
     )
     const direction = new T.Vector3()
     const raster = clusterRaster(this.gpu, camera, world.render.virtualGeometry)
     let ready = Promise.all([
       materials.ready,
+      parts.coast?.ready,
       parts.pages?.ready,
       parts.direct?.ready,
       parts.scans?.ready,
       parts.terrainPages?.ready,
       parts.prepareFlow(data),
       raster.ready,
-    ]).then(() => {})
+    ]).then(() => {
+      const scanLimit = parts.coast?.stats.textureBudget?.limit ?? parts.scans?.budget?.limit ?? 0
+      streams = sceneMaterials(scene,world.render.materialStreaming,fields,scanLimit/2**20,()=>{
+        if(this.activeGeometry===parts)this.geometryUpdates.dispatchEvent(new Event('update'))
+      })
+      if(streams)this.materialStages.set(stage,streams)
+    })
     if (import.meta.hot && this.lastGood !== factory) {
       ready = Promise.resolve(ready).then(() => checkPrograms(this.gpu, scene, camera))
     }
@@ -459,12 +492,17 @@ export class ThreeRenderer implements Renderer {
         if (this.candidate || materialIdentity !== materialKey(next)) return
         // A rebuilt page tree must be ready before an edit can replace
         // the active terrain. Use the transactional asynchronous stage.
+        if (coast && (data.terrain!==updated.terrain || data.rocks!==updated.rocks))return
         if ((parts.terrainPages || parts.scans || materials.flow) && data.terrain !== updated.terrain)
           return
         if (materials.flow && data.rocks !== updated.rocks) return
         const edit = parts.install(updated)
         drawingTerrain = updated.terrain
-        const contactChange = data.rocks !== updated.rocks || data.plants !== updated.plants
+        const contactChange =
+          data.rocks !== updated.rocks ||
+          data.plants !== updated.plants ||
+          ((world.render.passes?.layeredMaterials || world.water?.windFetch) &&
+            data.terrain !== updated.terrain)
         if (contactChange) materials.setContacts?.(updated)
         const oldSurface =
           water && next.water && surveyed && data.terrain !== updated.terrain
@@ -522,11 +560,19 @@ export class ThreeRenderer implements Renderer {
         if (surveyed && Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
           const floor = Math.max(surfaceAt(drawingTerrain, x, z), world.water?.level ?? -Infinity)
           camera.near = groundNear(y - floor, camera.fov, camera.aspect)
+          if(coast)camera.near=Math.min(camera.near, Math.max(.015,(y-floor)*.125))
           if (mountain) {
             // Low photographic positions may be just above a raised
             // cushion. Leave room for blades that lean towards the lens.
             const top = frame.turfDepth * 1.28 + frame.grassHeight * 1.36
             camera.near = Math.min(camera.near, Math.max(0.034, (y - floor - top) * 0.184))
+            // A 34 mm clip can cut a curled blade twice, leaving a
+            // detached tip in extreme close-ups. Keep conventional depth
+            // precision over the mountain range on fallback devices.
+            if (world.render.passes?.grassColonies && this.gpu.reversedDepthBuffer) {
+              const gap = y - floor - frame.turfDepth * 1.44
+              camera.near = Math.min(camera.near, Math.max(0.006, gap * 0.32))
+            }
           }
         }
         camera.updateProjectionMatrix()
@@ -541,7 +587,8 @@ export class ThreeRenderer implements Renderer {
         }
         camera.position.copy(eye).sub(origin)
         camera.lookAt(targetPoint.set(...pose.target).sub(origin))
-        materials.update(frame, origin)
+        materials.update(frame, origin, camera)
+        streams?.update(camera,this.gpu.domElement.height,performance.now(),this.exporting,origin)
         dome.position.copy(camera.position)
         const changed =
           direction.x !== frame.sun[0] || direction.y !== frame.sun[1] || direction.z !== frame.sun[2]
@@ -559,6 +606,7 @@ export class ThreeRenderer implements Renderer {
           parts.pull = pull
           pipeline.draw(frame, view, this.level)
         })
+        this.activeMaterials = streams
         this.activeGeometry = parts
         this.activeRaster = raster
         this.activePipeline = pipeline
@@ -568,9 +616,12 @@ export class ThreeRenderer implements Renderer {
       dispose: () => {
         if (this.activePipeline === pipeline) this.activePipeline = undefined
         if (this.activeGeometry === parts) {
+          this.activeMaterials = undefined
           this.activeGeometry = undefined
           this.activeRaster = undefined
         }
+        this.materialStages.delete(stage)
+        streams?.dispose()
         this.stages.delete(stage)
         raster.dispose()
         pipeline.dispose()

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polar Relay · 3D 구조 검수</title>
+<style>
+  :root {color-scheme:dark;--line:#29404c;--muted:#a8bece}
+  * {box-sizing:border-box}
+  body {font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;background:#091117;color:#eef7fb;word-break:keep-all}
+  main {width:min(94%,1220px);margin:22px auto 48px}
+  a {color:#addef9;text-decoration:none}
+  a:hover {text-decoration:underline}
+  header,.row,nav {display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap}
+  header,.row {justify-content:space-between}
+  header {padding:0 0 14px;border-bottom:1px solid var(--line);font-size:13px}
+  .brand {font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.15em;color:#addef9}
+  h1 {font-size:clamp(28px,4vw,44px);font-weight:630;line-height:1.1;margin:0;letter-spacing:-.045em}
+  h1 span {font-size:.48em;font-weight:450;color:var(--muted);letter-spacing:-.025em;margin-left:12px;white-space:nowrap}
+  .row {margin:19px 0 14px}
+  nav {gap:4px}
+  button {font:inherit;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:6px;padding:7px 12px;color:#c4deee;font-size:14px}
+  button:hover {background:#203340}
+  button[aria-pressed=true] {background:#c3e4f6;color:#0c2532;font-weight:650}
+  button#home {border-color:#35505e}
+  canvas {display:block;width:100%;aspect-ratio:1620/929;background:#132834;touch-action:none;cursor:grab}
+  canvas:active {cursor:grabbing}
+  [hidden] {display:none!important}
+  :focus-visible {outline:2px solid #ffcf8d;outline-offset:3px}
+  p,.row small {color:var(--muted);font-size:13px}
+  output {color:#b0efdc;font-variant-numeric:tabular-nums}
+  table {font-size:14px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}
+  td,th {padding:7px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child {text-align:left}
+  summary {cursor:pointer;padding:8px 0;border-top:1px solid var(--line)}
+  @media(max-width:600px) {
+    main {margin-top:13px}
+    .brand,header {font-size:11px}
+    button {padding:5px 7px;font-size:13px}
+    .row {margin:12px 0;gap:10px}
+    table {font-size:11px}
+    th,td {padding:6px 2px}
+  }
+</style>
+<main>
+  <header><span class="brand">EVERLIGHT ENGINE</span><a href="index.html">← 원본과 구도 비교</a></header>
+  <div class="row">
+    <h1>Polar Relay<span>3D 구조 검수</span></h1>
+    <nav aria-label="표시 방법">
+      <button data-mode="4" aria-pressed="true">겨울 조명</button>
+      <button data-mode="0" aria-pressed="false">재질</button>
+      <button data-mode="1" aria-pressed="false">단색</button>
+      <button data-mode="2" aria-pressed="false">구조별 색상</button>
+    </nav>
+  </div>
+  <canvas id="view" tabindex="0" aria-label="통신 기지 3D 장면. 방향키로 시점을 바꾸고 Home으로 복귀합니다."></canvas>
+  <p id="error" hidden>이 브라우저에서 WebGL 2를 시작하지 못했습니다. 원본과 비교 화면은 그래픽 가속 없이도 볼 수 있습니다.</p>
+  <div class="row">
+    <nav aria-label="시점">
+      <button id="home" data-view="main" aria-pressed="true">원래 구도</button>
+      <button data-view="stairs" aria-pressed="false">출입구</button>
+      <button data-view="plant" aria-pressed="false">실외기</button>
+      <button data-view="relay" aria-pressed="false">연결교</button>
+    </nav>
+    <small>드래그 또는 방향키로 시점 이동 · 휠로 확대 · Home으로 복귀</small>
+  </div>
+  <div class="row">
+    <output id="info"></output>
+    <small>WebGL 2 · 입력이 있을 때만 다시 그립니다.</small>
+  </div>
+  <p>겨울 조명은 표면 마모와 서리, 작업등과 안개를 간략하게 표현합니다. 패스 트레이싱 결과는 원본과 구도 비교에서 확인하세요.</p>
+  <details open><summary>메시별 삼각형과 버퍼 크기</summary>
+    <table><thead><tr><th>메시</th><th>정점</th><th>삼각형</th><th>배치</th><th>버퍼 (KiB)</th></tr></thead><tbody id="rows"></tbody></table>
+    <p>모든 메시가 공유하는 정점 좌표와 변환 축 · <output id="vectors"></output></p>
+    <p>실외기 14대의 공용 도장 텍스처 · <output id="coating"></output></p>
+    <p>상단의 형상 전송량은 메시별 버퍼와 공용 벡터의 합입니다. 도장 텍스처는 별도로 집계합니다. 셰이더, 렌더 타깃과 드라이버 메모리는 제외합니다.</p>
+  </details>
+</main>
+<script type="module">
+const model={{DATA}}
+{{SCRIPT}}
+</script>
+</html>

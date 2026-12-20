@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
+  PencilLine,
+  Terminal,
+  Bug,
+  ListChecks,
   Blend,
   Activity,
   Clapperboard,
@@ -14,7 +18,12 @@ import {
   Plus,
   type LucideIcon,
 } from 'lucide-react'
-import { catalog, newId, type Kind } from '../model/registry'
+import { PanelComposer } from './PanelComposer'
+import type { PanelDefinition } from '../panels/definition'
+import { nameOf } from '../panels/recipes'
+import { replaceMember } from '../panels/sheets'
+import { savePackage } from '../model/package'
+import { registryFor, newId, type Kind } from '../model/registry'
 import { Hierarchy, Properties } from './Properties'
 import { IndependentPlay, GameUI } from './Play'
 import type { Sessions } from '../host/sessions'
@@ -43,10 +52,20 @@ import { describeTransfer } from './transfer'
 import { allSheets, deckOf, pageFor, scopeOf } from '../model/canvases'
 import { dockNames, floating } from '../model/docking'
 import { Button, Modal } from './controls'
+import { GameHierarchy, ComponentPanel, RuleEditor } from './GamePanels'
+import { RuntimeInspector, GameConsole, Problems } from './DebugPanels'
+import { ControlPanel } from './ControlPanel'
 import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
 const icons: Record<Kind, LucideIcon> = {
+  'runtime-inspector': Bug,
+  console: Terminal,
+  problems: ListChecks,
+  'game-hierarchy': ListTree,
+  'entity-inspector': SlidersHorizontal,
+  'component-editor': Box,
+  'rule-editor': GitBranch,
   viewport: Box,
   inspector: SlidersHorizontal,
   hierarchy: ListTree,
@@ -61,7 +80,23 @@ const icons: Record<Kind, LucideIcon> = {
   ui: PanelsTopLeft,
   profiler: Activity,
 }
-const panels = {
+type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
+const panels: Record<string, React.ComponentType<RenderProps>> = {
+  inspector: ({ editor, id, scene }) => (
+    <Inspector {...{ editor, id }} focus={(feature) => focusFeature(editor, scene, id, feature)} />
+  ),
+  viewport: ({ editor, scene, tool }) =>
+    tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null,
+  play: IndependentPlay,
+  ui: GameUI,
+  controls: ControlPanel,
+  'runtime-inspector': RuntimeInspector,
+  console: GameConsole,
+  problems: Problems,
+  'game-hierarchy': GameHierarchy,
+  'entity-inspector': ComponentPanel,
+  'component-editor': ComponentPanel,
+  'rule-editor': RuleEditor,
   profiler: Profiler,
   timeline: Timeline,
   rules: Rules,
@@ -72,20 +107,43 @@ const panels = {
   declaration: Declaration,
   signals: Signals,
 }
-export function AddTool({ add, close }: { add: (kind: Kind, tab: boolean) => void; close: () => void }) {
+export function AddTool({
+  editor,
+  add,
+  close,
+}: {
+  editor: Editor
+  add: (kind: Kind, tab: boolean, version: number) => void
+  close: () => void
+}) {
   const [search, find] = useState('')
+  const [source, compose] = useState<PanelDefinition | null>()
+  const [saved, mark] = useState<PanelDefinition>()
   const [tab, openTab] = useState(false)
-  const keys = Object.keys(catalog) as Kind[]
-  const filtered = keys.filter((kind) =>
-    (catalog[kind].title + ' ' + kind).toLowerCase().includes(search.trim().toLowerCase()),
-  )
+  const filtered = registryFor(editor.notes)
+    .all()
+    .filter(({ id, title }) => (title + ' ' + id).toLowerCase().includes(search.trim().toLowerCase()))
+  if (source !== undefined)
+    return (
+      <PanelComposer
+        editor={editor}
+        base={source ?? undefined}
+        close={(result) => {
+          compose(undefined)
+          if (result) {
+            mark(result)
+            find(result.id)
+          }
+        }}
+      />
+    )
   return (
     <Modal title="도구 추가" close={close}>
       <form
         className="tool-picker"
         onSubmit={(e) => {
           e.preventDefault()
-          if (filtered.length) add(filtered[0], tab)
+          if (filtered.length) add(filtered[0].id, tab, filtered[0].version)
         }}
       >
         <input
@@ -105,22 +163,45 @@ export function AddTool({ add, close }: { add: (kind: Kind, tab: boolean) => voi
             새 탭에서 열기
           </button>
         </nav>
+        <Button
+          label="새 패널 만들기"
+          className="new-panel"
+          icon={PencilLine}
+          text="새 패널 만들기"
+          onClick={() => compose(null)}
+        />
+        {saved && (
+          <small role="status">
+            {saved.title} v{saved.version} 저장됨 · 아래에서 추가하세요.
+          </small>
+        )}
         <div>
-          {filtered.map((kind) => {
-            const Icon = icons[kind]
-            const { title } = catalog[kind]
+          {filtered.map((def) => {
+            const { id: kind, title, renderer, version } = def
+            const Icon = icons[renderer] ?? PanelsTopLeft
             return (
-              <button
-                key={kind}
-                className="row"
-                type="button"
-                aria-label={title + ' 추가'}
-                onClick={() => add(kind, tab)}
-              >
-                <Icon />
-                {title}
-                <Plus />
-              </button>
+              <section className="tool-choice" key={kind + '@' + version}>
+                <button
+                  className="row"
+                  type="button"
+                  aria-label={title + (renderer === 'controls' ? ' v' + version : '') + ' 추가'}
+                  onClick={() => add(kind, tab, version)}
+                >
+                  <Icon />
+                  <span>
+                    {title}
+                    {renderer === 'controls' ? ' · v' + version : ''}
+                  </span>
+                  <Plus />
+                </button>
+                {renderer === 'controls' && (
+                  <Button
+                    label={title + ' v' + version + ' 제작 열기'}
+                    icon={PencilLine}
+                    onClick={() => compose(def)}
+                  />
+                )}
+              </section>
             )
           })}
         </div>
@@ -132,7 +213,7 @@ export function AddTool({ add, close }: { add: (kind: Kind, tab: boolean) => voi
 
 export function toolTitle(tool: Tool, editor: Editor) {
   const kind = editor.kind(tool.id)
-  if (kind !== 'inspector') return catalog[kind].title
+  if (kind !== 'inspector') return editor.definition(tool.id).title
   return tool.kind === 'viewport'
     ? '월드 뷰포트'
     : tool.target.kind === 'feature'
@@ -145,14 +226,16 @@ type Props = {
   sessions: Sessions
   tool: Tool
   full: boolean
+  reveal: (id: string) => void
   maximize: () => void
   options: () => void
 }
-export function ToolPanel({ editor, scene, sessions, tool, full, maximize, options }: Props) {
+export function ToolPanel({ editor, scene, sessions, tool, full, maximize, options, reveal }: Props) {
   const id = tool.id
   const kind = editor.kind(id)
-  const Head = icons[kind]
-  const Panel = panels[kind as keyof typeof panels]
+  const definition = editor.definition(id)
+  const Head = icons[definition.renderer] ?? PanelsTopLeft
+  const Panel = panels[definition.renderer]
   const root = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const container = root.current!
@@ -200,6 +283,11 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
     <section
       ref={root}
       data-kind={kind}
+      data-version={definition.version}
+      onFocusCapture={(event) => {
+        const field = event.target.getAttribute('aria-label')
+        if (field) editor.instances.focus.set(id, field)
+      }}
       className={'tool ' + (view ? 'viewport' : pinned ? 'pinned' : 'following')}
       data-tool={id}
       aria-label={toolTitle(tool, editor) + ' · ' + id}
@@ -213,7 +301,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
         >
           <GripVertical />
           <Head />
-          <strong>{catalog[kind].title}</strong>
+          <strong>{definition.title}</strong>
         </div>
         {kind === 'inspector' && (
           <Button
@@ -232,17 +320,10 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
         />
         <Button icon={MoreHorizontal} label="도구 메뉴" onClick={options} />
       </div>
-      {kind === 'play' ? (
-        <IndependentPlay {...{ editor, tool, sessions }} />
-      ) : kind === 'ui' ? (
-        <GameUI {...{ editor, tool, sessions }} />
-      ) : Panel ? (
-        <Panel {...{ editor, id, scene }} />
-      ) : view ? (
-        <Viewport {...{ editor, scene, tool }} />
-      ) : (
-        <Inspector {...{ editor, id }} focus={(feature) => focusFeature(editor, scene, id, feature)} />
-      )}
+      <Panel
+        key={definition.id + '@' + definition.version}
+        {...{ editor, scene, sessions, tool, id, reveal }}
+      />
     </section>
   )
 }
@@ -265,6 +346,10 @@ export function ToolMenu({
   const others = local.objects.filter((t) => t.id !== id)
   const [to, setTo] = useState(others[0]?.id ?? '')
   const [confirm, setConfirm] = useState(false)
+  const [replacement, replace] = useState('')
+  const choicesForSlot = registryFor(editor.notes)
+    .all()
+    .filter((p) => nameOf(p) !== nameOf(editor.definition(id)))
   const choices = allSheets(deckOf(editor)).filter((t) => t.id !== page.id)
   const [destination, setDestination] = useState(choices[0]?.id ?? '')
   const detach = describeTransfer(editor, id)
@@ -281,7 +366,7 @@ export function ToolMenu({
     close()
   }
   const kind = editor.kind(id)
-  const size = catalog[kind].size
+  const size = editor.definition(id).size
   return (
     <Modal title={toolTitle(tool, editor) + ' · ' + id} close={close}>
       <div className="modal-content">
@@ -370,6 +455,33 @@ export function ToolMenu({
             close()
           }}
         />
+        <details className="replace-panel">
+          <summary>패널 교체</summary>
+          <select aria-label="교체할 패널" value={replacement} onChange={(e) => replace(e.target.value)}>
+            <option value="">패널을 선택하세요</option>
+            {choicesForSlot.map((panel) => (
+              <option key={nameOf(panel)} value={nameOf(panel)}>
+                {panel.title} · v{panel.version}
+              </option>
+            ))}
+          </select>
+          <small>같은 자리에 새 패널을 엽니다. 이 패널의 설정과 선택 연결은 초기화됩니다.</small>
+          <Button
+            icon={PanelsTopLeft}
+            label="패널 교체 적용"
+            text="교체"
+            disabled={!replacement}
+            onClick={() => {
+              try {
+                const next = choicesForSlot.find((p) => nameOf(p) === replacement)!
+                if (editor.openLayout(savePackage(replaceMember(editor, id, next))).ok) reframe(id)
+              } catch (error) {
+                editor.report(error)
+              }
+              close()
+            }}
+          />
+        </details>
         <Button
           label="도구 닫기"
           text="도구 닫기"

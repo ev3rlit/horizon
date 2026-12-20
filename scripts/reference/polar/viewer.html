@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polar Relay · Everlight Engine</title>
+<style>
+  :root {color-scheme:dark;--ice:#addef9;--muted:#a2b4c0;--line:#29404c;--amber:#ffcf8d}
+  * {box-sizing:border-box}
+  body {margin:0;background:#091117;color:#eef7fb;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+  main {width:min(94%,1220px);margin:auto;padding:22px 0 52px}
+  header,nav,.bar,.tools,.buttonset,.foot {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header,nav,.bar,.foot {justify-content:space-between}
+  header {border-bottom:1px solid var(--line);padding-bottom:14px}
+  .brand {letter-spacing:.17em;font:600 12px/1.5 ui-monospace,monospace;color:var(--ice);display:flex;align-items:center;gap:11px}
+  .brand svg {width:23px;color:var(--amber)}
+  .small {font-size:13px;color:var(--muted)}
+  h1 {font-size:clamp(29px,4vw,46px);letter-spacing:-.045em;margin:14px 0 9px;font-weight:630;line-height:1.2}
+  h1 span {font-size:.48em;font-weight:450;letter-spacing:-.03em;margin-left:10px;color:var(--muted);white-space:nowrap}
+  .numbers {display:flex;flex-wrap:wrap;gap:8px 22px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+  strong {color:#eefaff;font-weight:600}
+  #pass {color:#a6efd2}
+  a {color:var(--ice);text-underline-offset:3px}
+  nav {margin:9px 0 13px}
+  .buttonset {gap:4px}
+  button,select {border:1px solid transparent;color:#b5cbd8;background:transparent;border-radius:6px;padding:8px 13px;cursor:pointer;font:inherit;font-size:14px}
+  button:hover,select:hover {background:#203340;color:#fff}
+  button[aria-pressed=true] {background:#c3e4f6;color:#0c2532;font-weight:650}
+  label {cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+  select {background:#162832;border-color:#35505e;color:white;padding:7px}
+  input,button {accent-color:var(--ice)}
+  input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--amber);outline-offset:3px}
+  #stage {position:relative;isolation:isolate;aspect-ratio:1620/929;background:#132834;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none}
+  #pair,#stage img,#points {width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+  #pair.diff {isolation:isolate;filter:brightness(3)}
+  #pair.diff #top {mix-blend-mode:difference}
+  #line {position:absolute;top:0;bottom:0;width:2px;transform:translateX(-1px);background:#fff;box-shadow:0 0 7px #061823a8}
+  #line b {display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border:1px solid #fff;border-radius:50%;background:#0e2639e0;font-size:20px}
+  #stage.light #line b {top:19%}
+  .caption {position:absolute;top:14px;left:15px;padding:4px 11px;background:#071825cc;border-radius:4px;font-size:12px;pointer-events:none}
+  #right {left:auto;right:15px}
+  #highlight {position:absolute;outline:2px solid var(--amber);outline-offset:4px;pointer-events:none}
+  #areas {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 20px}
+  #areas button {font-size:13px;border:1px solid var(--line);padding:6px 10px;font-variant-numeric:tabular-nums}
+  #areas strong {font-size:13px;margin-right:6px}
+  #inspection {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,14px)}
+  #inspection figure {margin:0}
+  #inspection figcaption {font-size:clamp(11px,1.3vw,14px);margin-bottom:6px}
+  #inspection figure:last-child figcaption {color:var(--amber)}
+  .crop {position:relative;aspect-ratio:1.8;overflow:hidden;background:#132834}
+  .crop img,.crop span {position:absolute}
+  .crop span {outline:1px solid #ffcf8dae;outline-offset:1px}
+  #compare {text-decoration:none;padding:7px 12px;border-radius:6px;background:#183443;font-size:13px}
+  .tools select {max-width:min(55vw,280px)}
+  [hidden] {display:none!important}
+  .bar {margin:12px 0}
+  #balance {flex:1;min-width:80px;height:24px;cursor:ew-resize;margin:0}
+  #amount {font:14px ui-monospace,monospace;color:var(--ice);min-width:44px}
+  .bar button {padding:6px 9px;border-color:var(--line)}
+  #legend {color:var(--muted);font-size:13px}
+  .target {color:var(--amber)}
+  .found {color:#a4ffe9}
+  .foot {border-top:1px solid var(--line);margin-top:16px;padding:14px 0;color:var(--muted);font-size:13px}
+  summary {cursor:pointer;padding:8px 0;font-size:16px}
+  table {width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td {text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child {text-align:left}
+  td:nth-child(2) {color:var(--amber)}
+  td:nth-child(3) {color:#a4ffe9}
+  @media(max-width:680px){
+    main {padding:12px 0 27px}
+    .brand {font-size:10px;letter-spacing:.09em}
+    header {gap:4px}
+    h1 span {font-size:16px}
+    .bar {gap:5px;margin:7px 0}
+    .bar button,button,select {font-size:12px;padding:6px 8px}
+    #amount {min-width:34px;font-size:12px}
+    #line b {width:24px;height:24px;font-size:14px}
+    .numbers {gap:3px 12px}
+    .caption {top:7px;left:7px;padding:2px 6px;font-size:10px}
+    #right {right:7px}
+    .small,.foot,.numbers,#legend {font-size:12px}
+    th,td {font-size:11px;padding:5px 2px}
+    .tools {gap:7px}
+  }
+</style>
+<main>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M0 20h32M4 14h24M9 8h14M16 0v4M2 3l4 4m24-4-4 4" /></svg>EVERLIGHT ENGINE</div>
+    <div class="tools"><a id="compare" href="#light" hidden>간접광 비교</a><a href="level.html#walk">눈길 걷기 ↗</a><span class="small">R4 · 1620 × 929</span></div>
+  </header>
+  <div class="bar"><h1>Polar Relay<span id="subtitle">구도 비교</span></h1><div class="numbers" id="numbers"></div></div>
+  <nav aria-label="비교 화면 조작">
+    <div class="buttonset">
+      <button data-mode="wipe" aria-pressed="true">경계 이동</button>
+      <button data-mode="mix" aria-pressed="false">반투명 겹치기</button>
+      <button data-mode="diff" aria-pressed="false">차이 ×3</button>
+    </div>
+    <div class="tools" id="options">
+      <label for="candidate">비교할 영상</label><select id="candidate"></select>
+      <label><input type="checkbox" id="marks">측정점</label>
+    </div>
+  </nav>
+  <div id="stage">
+    <div id="pair">
+      <img id="base" alt="사용자 제공 원본">
+      <img id="top" alt="동일 구도의 렌더">
+    </div>
+    <div id="line"><b>↔</b></div>
+    <div id="highlight" hidden></div>
+    <svg viewBox="0 0 1620 929" id="points" hidden aria-hidden="true"></svg>
+    <span id="left" class="caption">원본</span><span id="right" class="caption"></span>
+  </div>
+  <div class="bar" id="slider">
+    <button id="onlyBase">원본</button>
+    <input id="balance" type="range" min="0" max="100" value="50" aria-label="비교 영상 비중">
+    <output id="amount" for="balance">50%</output>
+    <button id="onlyRender">렌더</button><button id="reset">중앙</button>
+  </div>
+  <div id="areas" hidden><strong>구역별 간접광 비율</strong></div>
+  <section id="inspection" aria-label="구역별 빛 비교" hidden>
+    <figure><figcaption>간접광 끔</figcaption><div class="crop"><img data-pass="without" alt=""><span></span></div></figure>
+    <figure><figcaption>간접광 켬</figcaption><div class="crop"><img data-pass="winterPath" alt=""><span></span></div></figure>
+    <figure><figcaption>간접광만</figcaption><div class="crop"><img data-pass="indirect" alt=""><span></span></div></figure>
+  </section>
+  <div id="legend" hidden><span class="target">○ 원본</span> · <span class="found">＋ 기준 장면</span> · 측정점은 구도 검사용 장면에서 계산했습니다.</div>
+  <p id="note" class="small"></p>
+  <div class="foot"><span id="meshes"></span><a href="geometry.html">3D 구조 검수 열기 →</a></div>
+  <details>
+    <summary>기준 장면의 측정점별 좌표와 편차</summary>
+    <p class="small">좌표는 왼쪽 위에서 시작하며 각 축의 허용 오차는 3%입니다. 외곽선은 원본에서 정한 가로선이나 세로선을 따라 한 축만 측정합니다. 소실점은 양쪽 난간에서 따로 구한 직선의 교점입니다.</p>
+    <table>
+      <thead><tr><th>위치</th><th>원본 (px)</th><th>렌더 (px)</th><th>편차 (px)</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </details>
+</main>
+<script>
+const {reference,plates,result,geometry,light}={{DATA}}
+const el=id=>document.getElementById(id)
+const names={
+'roof-west':'옥상 서쪽 접시','roof-east':'옥상 동쪽 접시','port-marker':'외벽 표시등','control-window':'상층 창문','lower-window':'하층 창문',hatch:'출입문','stair-lamp':'계단 등','work-lamp':'작업등','gate-lamp':'하단 등','far-lamp':'원경 작업등',
+'centre-beacon':'중앙 탑 항공등','dish-high':'상단 접시','dish-west':'서쪽 접시','dish-east':'동쪽 접시','centre-repeater':'중앙 중계기','centre-door':'중앙 기지 등','east-beacon':'오른쪽 항공등','east-repeater':'오른쪽 중계기','east-window':'오른쪽 기지 창','bridge-window':'연결교 창','bridge-marker':'연결교 등',drum:'통로 드럼통',
+quarters:'왼쪽 외벽','centre-module':'중앙 기지','east-module':'오른쪽 기지',bridge:'연결교','port-rail':'왼쪽 난간','starboard-rail':'오른쪽 난간','east-foundation':'기지 받침','vanishing-point':'통로 소실점'}
+const suffix={centre:'',topEdges:' 상단',rightEdges:' 우측',bottomEdges:' 하단',crossing:''}
+let mode='wipe',lighting=false
+const slider=el('balance'),select=el('candidate'),stage=el('stage')
+const percent=n=>(100*n).toFixed(2)+'%'
+el('numbers').innerHTML='<span>기준 장면</span><strong id="pass">'+result.points.filter(p=>p.pass).length+' / '+result.points.length+' 지점</strong><span>최대 편차 <strong>'+result.maxPixels.join(' × ')+' px</strong></span><span>통로 겹침 <strong>'+percent(result.deckIoU)+'</strong></span>'
+el('meshes').textContent='구도 검사용 장면 · 고유 메시 '+geometry.uniqueMeshes+'개 · 배치 '+geometry.placements.toLocaleString('ko-KR')+'곳 · 저장 삼각형 '+geometry.storedTriangles.toLocaleString('ko-KR')+'개'
+const plate=id=>plates.find(p=>p.id===id)
+// Keep identical framing and exposure for all three crops. Context outside
+// the measured rectangle makes the narrow strip of lit snow easier to find.
+function inspect(label,[x0,y0,x1,y1]){
+  const w=Math.max(144,(x1-x0)*1.22,(y1-y0)*2.25), h=w/1.8
+  const x=Math.max(0,Math.min(1620-w,(x0+x1-w)/2))
+  const y=Math.max(0,Math.min(929-h,(y0+y1-h)/2))
+  for(const img of el('inspection').querySelectorAll('img')){
+    if(!img.hasAttribute('src'))img.src=plate(img.dataset.pass).src
+    img.alt=label+' · '+img.closest('figure').querySelector('figcaption').textContent
+    Object.assign(img.style,{width:percent(1620/w),height:percent(929/h),left:percent(-x/w),top:percent(-y/h)})
+    Object.assign(img.nextElementSibling.style,{width:percent((x1-x0)/w),height:percent((y1-y0)/h),left:percent((x0-x)/w),top:percent((y0-y)/h)})
+  }
+}
+plates.forEach(p=>select.add(new Option(p.name,p.id)))
+select.value=['winter','winterPath','developed','study'].find(plate)
+if(light){
+  el('compare').hidden=false
+  for(const [k,label] of Object.entries({facade:'작업등 옆 외벽',stairBase:'계단 하부',litSnow:'작업등 아래 눈',snow:'전경의 눈'})){
+    const {indirect,rect:[x0,y0,x1,y1]}=light.regions[k]
+    const btn=document.createElement('button')
+    btn.textContent=label+' '+(indirect*100).toFixed(1)+'%'
+    btn.setAttribute('aria-pressed','false')
+    btn.onclick=()=>{
+      const active=btn.getAttribute('aria-pressed')!=='true'
+      for(const b of el('areas').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn&&active))
+      el('inspection').hidden=el('highlight').hidden=!active
+      if(!active)return
+      inspect(label,light.regions[k].rect)
+      Object.assign(el('highlight').style,{left:percent(x0/1620),top:percent(y0/929),width:percent((x1-x0)/1620),height:percent((y1-y0)/929)})
+      mode='wipe'
+      value(Math.round(100*(1-(x0+x1)/3240)))
+    }
+    el('areas').append(btn)
+  }
+}
+function choosePair(){
+  lighting=!!light&&location.hash==='#light'
+  stage.classList.toggle('light',lighting)
+  mode='wipe'
+  el('options').hidden=el('numbers').hidden=el('meshes').hidden=document.querySelector('details').hidden=lighting
+  el('areas').hidden=!lighting
+  el('inspection').hidden=el('highlight').hidden=true
+  for(const b of el('areas').querySelectorAll('button'))b.setAttribute('aria-pressed','false')
+  el('compare').href=lighting?'#reference':'#light'
+  el('compare').textContent=lighting?'원본 비교':'간접광 비교'
+  el('subtitle').textContent=lighting?'Everlight 간접광':'구도 비교'
+  el('left').textContent=el('onlyBase').textContent=lighting?'간접광 끔':'원본'
+  el('onlyRender').textContent=lighting?'간접광 켬':'렌더'
+  el('base').alt=lighting?'직접광과 카메라에 보이는 광원 및 하늘':'사용자 제공 원본'
+  el('base').src=lighting?plate('without').src:reference
+  value(lighting?66:50)
+}
+function pair(v){return v.map(n=>Number(n.toFixed(2))).join(', ')}
+for(const p of result.points){
+  const row=el('rows').insertRow()
+  for(const txt of [names[p.name]+suffix[p.kind],pair(p.target),pair(p.actual),pair(p.delta)]) row.insertCell().textContent=txt
+  const [x,y]=p.actual,[a,b]=p.target
+  el('points').insertAdjacentHTML('beforeend','<g fill="none" stroke-width="2.2" style="filter:drop-shadow(0 1px 1px black)"><circle cx="'+a+'" cy="'+b+'" r="9" stroke="#ffcf8d"/><path d="M'+x+' '+y+'m-6 0h12m-6 -6v12" stroke="#a4ffe9"/></g>')
+}
+function update(){
+  const p=lighting?plate('winterPath'):plates[select.selectedIndex],v=Number(slider.value)
+  const diff=mode==='diff',wipe=mode==='wipe'
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+  const top=el('top')
+  if(top.dataset.id!==p.id){top.src=p.src;top.dataset.id=p.id}
+  el('pair').classList.toggle('diff',diff)
+  top.style.opacity=mode==='mix'?String(v/100):'1'
+  top.style.clipPath=wipe?'inset(0 0 0 '+(100-v)+'%)':'none'
+  el('line').hidden=!wipe||v===0||v===100
+  el('line').style.left=100-v+'%'
+  el('left').hidden=!wipe||v>86
+  el('right').hidden=wipe&&v<16
+  el('right').textContent=(lighting?'간접광 켬':p.name)+(diff?' · 차이 ×3':'')
+  el('slider').hidden=diff
+  el('amount').textContent=v+'%'
+  el('points').toggleAttribute('hidden',lighting||!el('marks').checked)
+  el('legend').hidden=lighting||!el('marks').checked
+  el('note').textContent=lighting?
+    'Everlight CPU · '+light.spp+' spp · 안개와 후처리 없음. 간접광을 끄면 직접광과 카메라에 보이는 광원·하늘만 남습니다. 켜면 두 번 이상 반사된 빛을 더합니다. 구역을 선택하면 같은 노출의 세 화면을 나란히 볼 수 있습니다. 비율은 표시된 테두리 안의 선형 휘도 합을 기준으로 계산했습니다.'+(diff?' 큰 화면의 차이는 표시 색상에서 3배로 강조했습니다.':''):
+    diff?'원본과 선택한 화면의 RGB 차이를 표시 배율에서 세 배로 강조합니다. 밝은 곳일수록 차이가 큽니다.':p.note
+  stage.style.cursor=diff?'default':'ew-resize'
+}
+function value(v){slider.value=String(v);update()}
+for(const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>{mode=b.dataset.mode;update()}
+el('onlyBase').onclick=()=>value(0)
+el('onlyRender').onclick=()=>value(100)
+el('reset').onclick=()=>value(50)
+el('marks').onchange=slider.oninput=update
+select.onchange=update
+function drag(e){
+  if(mode==='diff')return
+  const r=stage.getBoundingClientRect(),v=Math.round(100*(e.clientX-r.left)/r.width)
+  value(mode==='wipe'?100-v:v)
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)}
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)}
+window.addEventListener('hashchange',choosePair)
+choosePair()
+</script>
+</html>

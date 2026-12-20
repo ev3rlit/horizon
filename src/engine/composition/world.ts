@@ -108,7 +108,13 @@ export function world(name: string, ...parts: Part<WorldPart>[]): World {
     } else if ('version' in part) nodes.add(index, part)
     else if (!('kind' in part)) (inputs ??= []).push(part)
     else if (part.kind === 'bind') bindings.push(part)
-    else if (part.kind === 'entity' || part.kind === 'system') nodes.add(index, part)
+    else if (
+      part.kind === 'entity' ||
+      part.kind === 'system' ||
+      part.kind === 'query' ||
+      part.kind === 'relationType'
+    )
+      nodes.add(index, part)
     else if (part.kind === 'section') put(part.id, part.value, index)
     else if (part.item.kind === 'section') put(part.item.id, part.item.value, index, true)
     else nodes.add(index, { kind: 'override', item: part.item })

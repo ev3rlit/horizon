@@ -1,4 +1,4 @@
-import { catalog } from '../model/registry'
+import { featurePort } from '../panels/definition'
 import { scopeOf, type TabCommand } from '../model/canvases'
 import type { Editor } from '../model/editor'
 import type { Side } from '../model/workspace'
@@ -21,7 +21,8 @@ export function describeTransfer(
     ...(copy && { copy }),
   }
   const selected = editor.target(id)
-  const name = kind === 'inspector' && selected ? selected : catalog[kind].title
+  const structure = featurePort(editor.definition(id))
+  const name = kind === 'inspector' && selected ? selected : editor.definition(id).title
   if (!to) command.title = name.slice(0, 64)
   let binding = ''
   if (slot.kind === 'inspector' && slot.target.kind === 'selection') {
@@ -33,9 +34,9 @@ export function describeTransfer(
     if (viewer?.kind === 'viewport') {
       command.follow = viewer.selectionScope
       binding = '선택 추적 · ' + viewer.selectionScope
-    } else if (selected || !['inspector', 'hierarchy'].includes(kind)) {
+    } else if (selected || !structure) {
       command.pin = selected ?? 'unselected'
-      if (kind === 'inspector' || kind === 'hierarchy') binding = selected + ' 고정'
+      if (structure) binding = selected + ' 고정'
     }
   }
   return { command, binding }

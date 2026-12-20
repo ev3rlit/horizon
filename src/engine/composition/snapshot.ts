@@ -4,7 +4,7 @@ import { invalidValue } from './fields.js'
 import { occurrences } from './frequency.js'
 import { checkTree, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
-import { gameSchema, replaySchema, scalar } from './schema.js'
+import { gameSchema, replaySchema, scalar, storedChangeSchema } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
 import { modifierSchema, constrain, type Modifier } from './modifiers.js'
 import { ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
@@ -23,6 +23,7 @@ export const snapshotSchema = z.strictObject({
   generations: z.array(generation).max(8192),
   births: z.array(generation).max(250000),
   base: z.array(scalar).max(250000),
+  data: z.array(storedChangeSchema).min(1).max(250000).optional(),
   causes: z.array(z.string()).max(250000),
   modifiers: z
     .array(z.strictObject({ slot: integer, layers: z.array(modifierSchema).min(1).max(16384) }))
@@ -110,7 +111,15 @@ export function unpack(layout: Layout, s: Snapshot) {
   for (const key of ['base', 'causes', 'births'] as const)
     if (s[key].length !== layout.names.length) invalid([key])
   const derived = new Set(layout.steps.flatMap((step) => (step.kind === 'derive' ? [step.slot] : [])))
+  const fixed = new Set<number>()
   for (const [i, value] of s.base.entries()) {
+    const field = layout.sources.get(layout.names[i])!
+    if (field.schema.immutable) {
+      fixed.add(i)
+      // A creation expression may depend on another field that changed
+      // after creation. Never run the initializer during restoration.
+      if (field.initial !== undefined && value !== field.initial) invalid(['base', i])
+    }
     if (constrain(layout, i, value) !== value || (derived.has(i) && value !== layout.initial[i]))
       invalid(['base', i])
     const entity = layout.names[i].split('.')[0]
@@ -125,7 +134,7 @@ export function unpack(layout: Layout, s: Snapshot) {
   const modifiers = new Map<number, Modifier[]>()
   let count = 0
   for (const [i, { slot, layers }] of s.modifiers.entries()) {
-    if (derived.has(slot) || slot >= layout.names.length || modifiers.has(slot))
+    if (derived.has(slot) || fixed.has(slot) || slot >= layout.names.length || modifiers.has(slot))
       invalid(['modifiers', i, 'slot'])
     count += layers.length
     if (count > 16384) invalid(['modifiers'])

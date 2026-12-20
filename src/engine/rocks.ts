@@ -1,3 +1,5 @@
+import { coastDeposits } from './coast.js'
+import { trailAt } from './trail.js'
 import { adaptiveHeight, type Ground } from './adaptive.js'
 import type { World, Vec3 } from './world.js'
 import { hash, noise } from './terrain.js'
@@ -111,6 +113,7 @@ export function talusSuitability(mesh: Ground, face: Vec3, x: number, z: number)
   )
 }
 export function scatter(world: World, terrain: Ground) {
+  if(world.terrain.profile==='coast')return coastDeposits(world,(x,z)=>surfaceAt(terrain,x,z))
   const stones: Boulder[] = []
   const surveyed = !!world.terrain.elevation
   for (const field of world.rocks ?? []) {
@@ -133,15 +136,22 @@ export function scatter(world: World, terrain: Ground) {
         r(9) < field.talusBias * (1 - talusSuitability(terrain, face, x, z))
       )
         continue
-      if(field.shoreBias) {
+      if (field.shoreBias) {
         // Trap coarse shingle along the waterline. Keep the field's RNG
         // lanes stable when the shelf moves or water levels are edited.
-        const bank=y-world.water!.level
-        const width=Math.min(.72,.21+.51*field.size[1])
-        const hold=smooth(-.49,-.09,bank)*(1-smooth(width*.45,width,bank))
-        if(r(10)<field.shoreBias*(1-hold))continue
+        const bank = y - world.water!.level
+        const width = Math.min(0.72, 0.21 + 0.51 * field.size[1])
+        const hold = smooth(-0.49, -0.09, bank) * (1 - smooth(width * 0.45, width, bank))
+        if (r(10) < field.shoreBias * (1 - hold)) continue
       }
       const width = mix(field.size[0], field.size[1], r(2) ** 3.7)
+      const trail = world.terrain.elevation?.alpine?.trail
+      if (trail) {
+        const path = trailAt(trail, x, z)
+        if (path && width > 0.18 && path.wear > 0.08) continue
+        // Loose stones roll off the cut bank rather than clinging to it.
+        if (path && face && faceFields(terrain, face, x, z).grade() > 0.84) continue
+      }
       if (surveyed) {
         const scale = 5 * field.size[1]
         const grouping =
@@ -149,11 +159,31 @@ export function scatter(world: World, terrain: Ground) {
           noise((3 * x) / scale, (3 * z) / scale, salt + 9) * 0.36
         if (grouping < 0.2 + 0.39 * r(7)) continue
       }
-      const alpine=world.terrain.elevation?.alpine
-      const height = width * (alpine ? .394+.552*r(3) : surveyed ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
+      const alpine = world.terrain.elevation?.alpine
+      const height =
+        width * (alpine ? 0.394 + 0.552 * r(3) : surveyed ? 0.33 + 0.51 * r(3) : 0.35 + 0.63 * r(3))
+      // A wide tilted slab touching a convex crest only at the centre
+      // looks suspended downhill. In glacial till the loose material holds
+      // its lower edge. Sample the actual footing, not the DEM normal.
+      let burial = 0
+      if (alpine?.moraines?.length && face && width > 0.6) {
+        const [dx, dz] = faceFields(terrain, face, x, z).gradient()
+        const grade = Math.hypot(dx, dz)
+        if (grade > 0.85) continue
+        if (grade > 0.05) {
+          const radius = (0.34 * width) / grade
+          const toe = surfaceAt(
+            terrain,
+            clamp(x - dx * radius, -16000, 16000),
+            clamp(z - dz * radius, -16000, 16000),
+          )
+          burial = Math.min(0.39 * height, Math.max(0, y - toe) * 0.88)
+        }
+      }
+      const lift = alpine ? 0.239 * r(8) - 0.149 : surveyed ? 0.2 * r(8) - 0.17 : 0.08
       stones.push({
         id: field.id + '/' + i,
-        center: [x, y + height * (alpine ? .239*r(8)-.149 : surveyed ? 0.2 * r(8) - 0.17 : 0.08), z],
+        center: [x, y + height * lift - burial, z],
         scale: [width, height, width * (0.5 + 0.55 * r(4))],
         yaw: r(5) * 2 * Math.PI,
         tilt: r(6) * 0.81 - 0.405,

@@ -24,6 +24,7 @@ export function layerWorld(source: World, layer: Layer): World {
   const passes = (world.render.passes ??= {})
   if (layer.id === 'instanced') {
     delete alpine.turfDepth
+    delete passes.grassColonies
   } else if (layer.id === 'mineral') {
     world.terrain.cover = 0
   } else {

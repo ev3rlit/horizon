@@ -1,9 +1,10 @@
 import type { SourcePath } from '../result.js'
-import type { Effect, Expression, Location, Rule, Trigger } from './schema.js'
+import type { Count, Effect, Expression, Location, Rule, Trigger } from './schema.js'
 
 type Access = {
   read(node: Location, path: SourcePath): void
   write(node: Location, path: SourcePath, readsPrevious: boolean): void
+  relation?(node: Count, path: SourcePath): void
   emit?(name: string, path: SourcePath): void
   raise?(code: string, path: SourcePath): void
   unbound?(node: Extract<Expression, { kind: 'local' | 'reported' }>, path: SourcePath): void
@@ -11,7 +12,7 @@ type Access = {
 
 /** Visit authored operands, including conditions, failure details and lazy
  * branches. Never bind operations or traverse user-defined option records. */
-export function accessWalker({ read, write, emit, raise, unbound }: Access) {
+export function accessWalker({ read, write, relation, emit, raise, unbound }: Access) {
   const locals: string[] | undefined = unbound && []
   let handlers = 0
   function inspect(node: Expression | Trigger | Effect, path: SourcePath): void {
@@ -38,6 +39,8 @@ export function accessWalker({ read, write, emit, raise, unbound }: Access) {
         return inspect(node.tick, [...path, 'tick'])
       case 'changed':
         return inspect(node.source, [...path, 'source'])
+      case 'count':
+        return relation?.(node, path)
       case 'ref':
       case 'related':
         return read(node, path)

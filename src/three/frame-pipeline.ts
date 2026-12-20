@@ -1,3 +1,4 @@
+import { beachOcclusion } from './coast/occlusion'
 import { debugPipeline, type DebugSupport, type DebugView } from './debug-pipeline'
 import * as T from 'three/webgpu'
 import { mix, texture, vec4 } from 'three/tsl'
@@ -16,6 +17,8 @@ export function framePipeline(
   support: DebugSupport,
   visibility: (frame: Frame) => void,
   river?: RiverSource,
+  coast=false,
+  contact=true,
 ) {
   const pool = new TargetPool<T.RenderTarget>()
   let bloomReady = false
@@ -81,13 +84,19 @@ export function framePipeline(
     : undefined
   const base = texture(target.texture)
   const water = layer && texture(layer.texture)
-  const hdr = water ? vec4(mix(base.rgb, water.rgb, water.a), 1) : base
+  // Coast spray blends into the ocean target in premultiplied form,
+  // including pixels over an exposed rock with no water behind them.
+  const merge=(under:T.Node<'vec3'>)=>water?(coast?
+    under.mul(water.a.oneMinus()).add(water.rgb):mix(under,water.rgb,water.a)):under
+  const hdr = water ? vec4(merge(base.rgb), 1) : base
+  const beach=coast && river && contact?beachOcclusion(river):undefined
+  const color=beach?merge(base.rgb.mul(beach.visibility)):hdr.rgb
   const glow = bloom(hdr, 0.2, 0.5, 0.96)
   // Multiple indexed draws can happen within a single animation frame.
   glow.updateBeforeType = 'render'
   // MSAA consumed the alpha-to-coverage mask. Never export that mask as PNG alpha.
-  const composite = new T.RenderPipeline(gpu, opaque ? vec4(hdr.rgb.add(glow.rgb), 1) : hdr.add(glow))
-  const resolve = opaque ? new T.RenderPipeline(gpu, vec4(hdr.rgb, 1)) : undefined
+  const composite = new T.RenderPipeline(gpu, opaque ? vec4(color.add(glow.rgb), 1) : hdr.add(glow))
+  const resolve = opaque ? new T.RenderPipeline(gpu, vec4(color, 1)) : undefined
   if (resolve)
     passes.push({
       name: 'resolve',
@@ -118,6 +127,7 @@ export function framePipeline(
       // Three's fifth blur is floor(size/32). A collapsed viewport must
       // not submit zero-sized textures or divide by zero in the blur.
       const plan = frame.render.bloom > 0 && Math.min(width, height) >= 32 ? lit : plain
+      beach?.update(camera.near,camera.far,camera.fov)
       plan.run(frame)
       current = plan
     },

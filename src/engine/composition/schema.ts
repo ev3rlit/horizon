@@ -1,17 +1,19 @@
+import { bundleSchema } from '../game-data/schema.js'
 import { z } from 'zod'
 import { maxDurationSeconds } from '../chrono/ticks.js'
 import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, errorDetailLimit, type ErrorSelector } from '../result.js'
+import { unitSchema } from '../units/catalog.js'
 import { rangeSchema } from '../units/range.js'
-import { id } from '../identifier.js'
+import { id, qualifiedId } from '../identifier.js'
 import { canonical } from '../interval.js'
 
 export { id }
 // Ordinary JSON transport and numeric comparison identify both zeros.
 // Apply that rule only to game numbers, preserving generic source documents.
 export const scalar = z.number().overwrite(canonical)
-type Options = z.infer<ReturnType<typeof z.json>>
-function normalizeOptions(value: Options): Options {
+export type DataValue = z.infer<ReturnType<typeof z.json>>
+function normalizeOptions(value: DataValue): DataValue {
   // z.json has detached these containers from the author's input.
   if (typeof value === 'number') return canonical(value)
   if (Array.isArray(value)) {
@@ -32,14 +34,34 @@ export type EventField = z.infer<typeof fieldSchema>
 export const eventValueSchema = z.union([scalar, z.record(id, scalar)])
 export type EventValue = z.infer<typeof eventValueSchema>
 
+const fieldPath = z.array(id).min(1).max(32).optional()
+export const signalKeySchema = qualifiedId(1)
 export const referenceSchema = z.strictObject({
   kind: z.literal('ref'),
   entity: id.optional(),
   component: id,
+  path: fieldPath,
 })
 export type Ref = z.infer<typeof referenceSchema>
-export const relationship = z.strictObject({ kind: z.literal('relation'), id, to: id })
-const relative = z.strictObject({ kind: z.literal('related'), relation: id, component: id })
+export const storedChangeSchema = z.strictObject({
+  target: referenceSchema.required({ entity: true }),
+  value: operationOptions,
+})
+export type StoredChange = z.infer<typeof storedChangeSchema>
+export const initialChangeSchema = storedChangeSchema.extend({ template: id.optional() })
+export type InitialChange = z.infer<typeof initialChangeSchema>
+export const relationship = z.strictObject({
+  kind: z.literal('relation'),
+  id,
+  to: id,
+  fields: z.record(id, operationOptions).optional(),
+})
+const relative = z.strictObject({
+  kind: z.literal('related'),
+  relation: id,
+  component: id,
+  path: fieldPath,
+})
 const location = z.discriminatedUnion('kind', [referenceSchema, relative])
 export type Relation = z.infer<typeof relationship>
 export type Location = z.infer<typeof location>
@@ -52,12 +74,20 @@ export type Call = {
   kind: 'call'
   id: string
   version: number
-  options: Options
+  options: DataValue
   args: Expression[]
 }
+const countSchema = z.strictObject({
+  kind: z.literal('count'),
+  relation: id,
+  entity: id.optional(),
+  where: z.record(id, operationOptions).optional(),
+})
+export type Count = z.infer<typeof countSchema>
 export type Expression =
   | number
   | Call
+  | Count
   | Location
   | Local
   | { kind: 'gameTime' }
@@ -72,6 +102,7 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
     z.discriminatedUnion('kind', [
       referenceSchema,
       relative,
+      countSchema,
       localValue,
       z.strictObject({ kind: z.literal('gameTime') }),
       z.strictObject({ kind: z.literal('gameTick') }),
@@ -220,7 +251,7 @@ export const portSchema = z.strictObject({
 })
 export type PortContract = z.infer<typeof portSchema>
 export const portUseSchema = portSchema.extend({
-  ref: referenceSchema.required(),
+  ref: referenceSchema.required({ entity: true }),
   direction: z.enum(['input', 'output']),
 })
 export type PortUse = z.infer<typeof portUseSchema>
@@ -245,12 +276,124 @@ export const ruleSchema = z.strictObject({
   kind: z.literal('when'),
   id: id.optional(),
   trigger,
+  access: z
+    .strictObject({
+      reads: z.array(location),
+      writes: z.array(location),
+      emits: z.array(id),
+      relations: z.array(id).optional(),
+    })
+    .optional(),
   effects: effects(),
   ports: z.array(portUseSchema).min(1).max(64).optional(),
 })
 const boundsSchema = z.strictObject({ min: scalar, max: scalar })
 export type Bounds = z.infer<typeof boundsSchema>
 const port = portSchema.optional()
+const numberType = z.strictObject({
+  type: z.enum(['number', 'integer']),
+  unit: unitSchema.optional(),
+  space: id.optional(),
+  min: scalar.optional(),
+  max: scalar.optional(),
+  exclusiveMin: scalar.optional(),
+  default: scalar.optional(),
+  initialize: expression.optional(),
+  computed: expression.optional(),
+  immutable: z.boolean().optional(),
+})
+export type NumericType = z.infer<typeof numberType>
+const flags = {
+  immutable: z.boolean().optional(),
+  optional: z.boolean().optional(),
+  nullable: z.boolean().optional(),
+}
+const primitiveType = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('boolean'), default: z.boolean().optional(), ...flags }),
+  z.strictObject({
+    type: z.literal('string'),
+    default: z.string().optional(),
+    minLength: z.int().nonnegative().optional(),
+    ...flags,
+  }),
+  z.strictObject({
+    type: z.literal('enum'),
+    choices: z.array(id).min(1),
+    default: id.optional(),
+    ...flags,
+  }),
+  z.strictObject({ type: z.literal('entity'), requires: z.array(id), ...flags }),
+  z.strictObject({ type: z.literal('asset'), collection: id, version: z.int().positive(), ...flags }),
+])
+export type KeyType = { type: 'string' } | { type: 'integer' } | { type: 'enum'; choices: string[] }
+const keyType: z.ZodType<KeyType> = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('string') }),
+  z.strictObject({ type: z.literal('integer') }),
+  z.strictObject({ type: z.literal('enum'), choices: z.array(id).min(1) }),
+])
+type CollectionOptions = {
+  default?: DataValue[]
+  maxLength?: number
+  immutable?: boolean
+  optional?: boolean
+  nullable?: boolean
+}
+export type StoredType =
+  | z.infer<typeof primitiveType>
+  | (CollectionOptions & { type: 'array'; element: ValueType; uniqueBy?: string })
+  | (CollectionOptions & { type: 'map'; key: KeyType; value: ValueType; uniqueValues?: boolean })
+export type ValueType =
+  | NumericType
+  | StoredType
+  | {
+      type: 'struct'
+      fields: Record<string, ValueType>
+      constraints?: Condition[]
+    }
+  | { type: 'tag' }
+export const valueTypeSchema: z.ZodType<ValueType> = z.lazy(() =>
+  z.discriminatedUnion('type', [
+    numberType,
+    primitiveType,
+    z.strictObject({
+      type: z.literal('array'),
+      element: valueTypeSchema,
+      uniqueBy: id.optional(),
+      ...flags,
+      default: z.array(operationOptions).optional(),
+      maxLength: z.int().nonnegative().optional(),
+    }),
+    z.strictObject({
+      type: z.literal('map'),
+      key: keyType,
+      value: valueTypeSchema,
+      uniqueValues: z.boolean().optional(),
+      ...flags,
+      default: z.array(operationOptions).optional(),
+      maxLength: z.int().nonnegative().optional(),
+    }),
+    z.strictObject({ type: z.literal('tag') }),
+    z.strictObject({
+      type: z.literal('struct'),
+      fields: z.record(id, valueTypeSchema),
+      constraints: z.array(condition).optional(),
+    }),
+  ]),
+)
+const inputs = z.record(id, operationOptions)
+export const valuesSchema = z.strictObject({
+  kind: z.literal('values'),
+  component: id,
+  value: operationOptions,
+})
+export type Values = z.infer<typeof valuesSchema>
+const layer = z.strictObject({
+  bases: z.array(id).optional(),
+  values: inputs.optional(),
+  components: z.array(id),
+})
+export type Layer = z.infer<typeof layer>
+const templates = z.record(id, layer)
 export const component = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('component'),
@@ -260,6 +403,7 @@ export const component = z.discriminatedUnion('kind', [
     port,
   }),
   z.strictObject({ kind: z.literal('derive'), id, value: expression, port }),
+  z.strictObject({ kind: z.literal('data'), id, schema: valueTypeSchema.optional(), port }),
 ])
 export const maxEntityComponents = 128
 export const maxEntityRules = 128
@@ -267,6 +411,10 @@ export const entitySchema = z.strictObject({
   kind: z.literal('entity'),
   id,
   components: z.array(component).max(maxEntityComponents),
+  bases: z.array(id).optional(),
+  templates: templates.optional(),
+  omit: z.array(id).optional(),
+  values: inputs.optional(),
   relations: z.array(relationship).max(128).optional(),
   rules: z.array(ruleSchema).max(maxEntityRules),
 })
@@ -277,10 +425,67 @@ const system = z.strictObject({
   query: z.array(id).min(1).max(128),
   rules: z.array(ruleSchema).min(1).max(128),
 })
+const deletion = z.enum(['detach', 'restrict', 'cascade'])
+const multiplicity = z.strictObject({
+  min: z.int().nonnegative().optional(),
+  max: z.int().nonnegative().optional(),
+})
+const linkRule = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('requires'), relation: id }),
+  z.strictObject({ kind: z.literal('allows'), key: id, asset: referenceSchema, property: id }),
+  z.strictObject({
+    kind: z.literal('excludes'),
+    asset: referenceSchema,
+    property: id,
+    equals: operationOptions,
+    where: inputs,
+  }),
+])
+export const relationTypeSchema = z.strictObject({
+  kind: z.literal('relationType'),
+  id,
+  from: z.array(id),
+  to: z.array(id),
+  inverse: id.optional(),
+  outgoing: multiplicity.optional(),
+  incoming: multiplicity.optional(),
+  owned: z.boolean().optional(),
+  fields: z.record(id, valueTypeSchema).optional(),
+  unique: z.array(z.array(id).min(1)).optional(),
+  onSourceDelete: deletion.optional(),
+  onTargetDelete: deletion.optional(),
+  constraints: z.array(linkRule).optional(),
+})
+export type RelationType = z.infer<typeof relationTypeSchema>
+export const querySchema = z.strictObject({
+  kind: z.literal('query'),
+  id,
+  requires: z.array(id).min(1).max(128),
+  where: condition.optional(),
+  include: z.array(id).optional(),
+  traverse: z.strictObject({ start: id, relation: id }).optional(),
+  within: z
+    .strictObject({
+      coordinates: z.array(referenceSchema).min(1).max(16),
+      center: z.array(scalar).min(1).max(16),
+      radius: scalar.nonnegative(),
+      unit: unitSchema,
+      space: id,
+    })
+    .optional(),
+  orderBy: z.array(z.strictObject({ value: expression, direction: z.enum(['asc', 'desc']) })).optional(),
+  limit: z.int().nonnegative().optional(),
+})
+export type Query = z.infer<typeof querySchema>
 export const gameSchema = z.strictObject({
   version: z.literal(1),
+  types: z.record(id, valueTypeSchema).optional(),
+  templates: templates.optional(),
   entities: z.array(entitySchema).max(8192),
   systems: z.array(system).max(256),
+  queries: z.array(querySchema).max(256).optional(),
+  relationTypes: z.array(relationTypeSchema).max(256).optional(),
+  catalog: bundleSchema.optional(),
 })
 export type Trigger = z.infer<typeof trigger>
 export type Rule = z.infer<typeof ruleSchema>

@@ -9,6 +9,7 @@ import {
   type Simulation,
 } from './core.js'
 import { inspectSubject } from './checkpoints.js'
+import { fieldRef } from './field-address.js'
 import { sessionRef } from './journal.js'
 import { declaredColumn } from './linked-entity.js'
 import { locationSchema } from './locations.js'
@@ -17,12 +18,14 @@ import { reject } from './protocol.js'
 import { operation } from './registry.js'
 
 const path = locationSchema.shape.path
-const field = z.strictObject({
+export const fieldSource = z.strictObject({
   ref: initialChangeSchema.shape.target,
   definition: path,
   placement: path,
   bases: z.array(entityId),
   inputs: z.array(path),
+})
+const field = fieldSource.extend({
   schema: valueTypeSchema,
   initial: z.json().optional(),
   value: z.json().optional(),
@@ -57,7 +60,7 @@ export const inspectComponent = operation({
   }),
   run(call, args) {
     const id = call.command.resource.id!
-    const [entity, component, ...tokens] = id.split('.')
+    const { entity, component, path: tokens = [] } = fieldRef(id)
     return inspectSubject(call, args, entity, (model) => {
       const placement = requireEntity(model.ir, entity)
       const column = componentsOf(model.ir, placement).find((item) => item.id === component)

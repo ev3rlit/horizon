@@ -2,11 +2,15 @@ import { z } from 'zod'
 import type { World } from '../../../../src/engine/world'
 import initial from '../../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import type { Editor } from './editor'
-import { openPackage, emptyNotes, type Desk } from './package'
+import { forDocument, withPublished, type Collection } from '../panels/library'
+import { sameData } from '../../../../src/engine/declarations'
+import { openPackage, emptyNotes, validateNotes, type Desk } from './package'
 import { projectDesk } from './imports'
 import type { ExplorerState } from './explorer'
 import { deckOf, visibleSheets } from './canvases'
 import type { FileEntry } from '../host/project-host'
+import { registryFor } from './registry'
+import { featurePort } from '../panels/definition'
 import { reject } from './edit'
 
 const token = z.string().min(1).max(256)
@@ -28,18 +32,48 @@ export type Restored = {
   selections: Record<string, string>
   explorer: ExplorerState
 }
-export function capture(editor: Editor, path: string, explorer: ExplorerState): Personal {
+export function capture(
+  editor: Editor,
+  path: string,
+  explorer: ExplorerState,
+  library?: Collection,
+): Personal {
+  const layout = structuredClone(editor.exportLayout())
+  if (library && 'notes' in layout) {
+    const source = forDocument(library, path)
+    for (const section of ['definitions', 'recipes', 'mappings', 'assignments'] as const) {
+      if (sameData(layout.notes[section] ?? [], source[section] ?? [])) delete layout.notes[section]
+    }
+  }
   return state.parse({
     path,
     explorer,
     activeTab: editor.activeTab.id,
-    layout: editor.exportLayout(),
+    layout,
     selections: { ...editor.selections },
   })
 }
-export function resumeDesk(input: unknown, path: string, entries: FileEntry[]): Restored {
+export function resumeDesk(
+  input: unknown,
+  path: string,
+  entries: FileEntry[],
+  library?: Collection,
+): Restored {
   const data = state.parse(input)
-  const desk = openPackage(data.layout)
+  const layout = data.layout
+  const inventory = library && forDocument(library, path)
+  const desk =
+    inventory &&
+    layout &&
+    typeof layout === 'object' &&
+    'version' in layout &&
+    layout.version === 2 &&
+    'notes' in layout &&
+    layout.notes &&
+    typeof layout.notes === 'object'
+      ? openPackage({ ...layout, notes: { ...inventory, ...layout.notes } })
+      : openPackage(layout)
+  if (inventory) desk.notes = validateNotes(desk.workspace, withPublished(desk.notes, inventory))
   const { documents, objects } = desk.workspace
   if (data.path !== path || documents.world !== path || Object.keys(documents).length !== 1)
     reject('profile.document', ['layout', 'documents'], '개인 배치의 문서가 다릅니다.')
@@ -55,13 +89,14 @@ export function resumeDesk(input: unknown, path: string, entries: FileEntry[]): 
 }
 export function missingPins({ workspace, notes }: Desk, world: World) {
   const features = new Set(world.architecture.features.map((f) => f.id))
-  const kinds = new Map(notes.tools.map((t) => [t.id, t.kind]))
+  const kinds = new Map(notes.tools.map((t) => [t.id, t]))
+  const registry = registryFor(notes)
   return [
     ...new Set(
       workspace.objects.flatMap((o) => {
-        const kind = kinds.get(o.id) ?? o.kind
+        const t = kinds.get(o.id)
         if (
-          (kind !== 'inspector' && kind !== 'hierarchy') ||
+          !featurePort(registry.get(t?.kind ?? o.kind, t?.version)) ||
           o.kind !== 'inspector' ||
           o.target.kind !== 'feature'
         )

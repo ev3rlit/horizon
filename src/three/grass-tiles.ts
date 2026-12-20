@@ -9,12 +9,14 @@ import {
   floweringRoots,
   grassBands,
   grassBuffers,
+  grassCapacity,
   grassReach,
   type GrassSite,
 } from '../engine/sward'
 import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
 import { alpineHerbs, alpineStand, leafCurveDistance } from './alpine-herbs'
+import { fallenBlades } from './grass-litter'
 import { alpineTuft } from './foliage'
 import type { grassMaterial } from './grass-material'
 
@@ -60,22 +62,29 @@ function ring(
   view: VegetationView,
   options: {
     kernel?: RootKernel
+    folds: boolean
+    drying: boolean
+    colonies: boolean
     plants: boolean
     curved?: T.Material
+    litter?: T.Material
     stands: boolean
     shadow: boolean
+    primaryOnly: boolean
     cache: boolean
   },
 ) {
   const { kernel, plants, stands, cache } = options
   const herbs = plants && band === 0
   const shadow = options.shadow && herbs
-  const { size, columns, radius } = grassBands[band]
+  const trim = shadow && options.primaryOnly
+  const colonies = herbs && options.colonies
+  const { size, radius } = grassBands[band]
   const tiles = tileWindow(
     size,
     radius,
     () => ({
-      data: grassBuffers(band),
+      data: grassBuffers(band, colonies),
       count: 0,
       low: 0,
       high: 0,
@@ -107,13 +116,13 @@ function ring(
   function batch(curves: boolean) {
     // A square around the curve limit bounds every tile that can touch it.
     const side = curves ? 2 * Math.ceil(leafCurveDistance / size) + 1 : Math.sqrt(tiles.capacity)
-    const capacity = (side * columns) ** 2
+    const capacity = side ** 2 * grassCapacity(band, colonies)
     const source = band
       ? stands
         ? alpineStand(band === 2)
         : clump(band === 2)
       : herbs
-        ? alpineHerbs(false, curves)
+        ? alpineHerbs(false, curves, colonies, options.folds, options.drying)
         : alpineTuft(2)
     const g = new T.InstancedBufferGeometry()
     g.setIndex(source.index)
@@ -128,7 +137,7 @@ function ring(
     const storage = kernel ? new T.StorageInstancedBufferAttribute(capacity, 4) : undefined
     const stems = storage ?? stream('stemRoot', 4),
       traits = stream('stemTraits', 4),
-      slope = stream('stemGrade', 2)
+      slope = stream('stemGrade', colonies ? 4 : 2)
     if (storage) g.setAttribute('stemRoot', storage)
     const table = storage && kernel ? rootTable(kernel, g, storage, herbs) : undefined
     function draw(geometry: T.InstancedBufferGeometry, shader = material) {
@@ -156,9 +165,40 @@ function ring(
       return draw(geometry)
     }
     const blossoms = herbs ? flowers() : undefined
-    const visible: Cell[] = []
+    // Use the short-range batch only. Reuse the exact instance order and
+    // culling of the sward, including the shadow-only suffix.
+    function fallen(shader: T.Material) {
+      const geometry = fallenBlades()
+      for (const key of ['stemRoot', 'stemTraits', 'stemGrade'])
+        geometry.setAttribute(key, g.getAttribute(key))
+      return draw(geometry, shader)
+    }
+    const litter = curves && options.litter ? fallen(options.litter) : undefined
+    // With no grass in the water reflection, the primary camera is the
+    // only colour view. Append off-camera casters after visible roots. The
+    // shadow pass draws both ranges using the very same growth buffers.
+    const visible: Cell[] = [],
+      casters: Cell[] = []
+    let allRoots = 0,
+      allFlowers = 0
+    function shadowCount(obj: typeof mesh, total: () => number) {
+      let primary = 0
+      obj.onBeforeShadow = () => {
+        primary = obj.geometry.instanceCount
+        obj.geometry.instanceCount = total()
+      }
+      obj.onAfterShadow = () => {
+        obj.geometry.instanceCount = primary
+      }
+    }
+    if (trim) {
+      shadowCount(mesh, () => allRoots)
+      if (litter) shadowCount(litter, () => allRoots)
+      if (blossoms) shadowCount(blossoms, () => allFlowers)
+    }
     return {
       visible,
+      casters,
       submit(frame: Frame) {
         let count = 0,
           first = Infinity,
@@ -169,32 +209,45 @@ function ring(
             const data = tile.data
             stems.array.set(data.roots.subarray(from * 4, (from + n) * 4), count * 4)
             traits.array.set(data.traits.subarray(from * 4, (from + n) * 4), count * 4)
-            slope.array.set(data.slopes.subarray(from * 2, (from + n) * 2), count * 2)
+            const stride = data.gradeSize
+            slope.array.set(data.slopes.subarray(from * stride, (from + n) * stride), count * stride)
             first = Math.min(first, count)
             end = count + n
             tile[key] = count
           }
           count += n
         }
-        if (blossoms) for (const tile of visible) append(tile, 'flowers', 0, tile.numberInBloom)
         if (blossoms) {
+          for (const tile of visible) append(tile, 'flowers', 0, tile.numberInBloom)
           blossoms.geometry.instanceCount = count
+          for (const tile of casters) append(tile, 'flowers', 0, tile.numberInBloom)
+          allFlowers = count
           blossoms.visible = count > 0
         }
+        // Flowering roots occupy the shared prefix of both meshes. Keep
+        // this small prefix intact when shortening the blade colour draw.
         for (const tile of visible)
           append(tile, 'destination', tile.numberInBloom, tile.count - tile.numberInBloom)
+        g.instanceCount = count
+        for (const tile of casters)
+          append(tile, 'destination', tile.numberInBloom, tile.count - tile.numberInBloom)
+        allRoots = count
         if (end > first)
           for (const a of [stems, traits, slope]) {
             a.addUpdateRange(first * a.itemSize, (end - first) * a.itemSize)
             a.needsUpdate = true
           }
         table?.update(frame, count)
-        g.instanceCount = count
         mesh.visible = count > 0
+        if (litter) {
+          litter.geometry.instanceCount = g.instanceCount
+          litter.visible = mesh.visible
+        }
       },
       dispose() {
-        visible.length = 0
+        visible.length = casters.length = 0
         table?.dispose()
+        litter?.geometry.dispose()
         blossoms?.geometry.dispose()
         g.dispose()
         source.dispose()
@@ -210,8 +263,8 @@ function ring(
       // horizontal spread, maximum grade, swept tips and the basal uplift.
       const pad =
         (band === 0 ? 7 : band === 1 ? 12 : 23) * frame.grassHeight + frame.turfDepth * 1.5 + 0.02
-      full.visible.length = 0
-      if (close) close.visible.length = 0
+      full.visible.length = full.casters.length = 0
+      if (close) close.visible.length = close.casters.length = 0
       for (const tile of tiles.gather(x, z, outer)) {
         const { x: bx, z: bz, low, high } = tile
         if (
@@ -236,16 +289,28 @@ function ring(
         // The tile can switch batches only after every root has morphed
         // back onto the original surface, including wind and slope.
         const y = frame.pose.eye[1]
+        // A spherical bound keeps the diagonal corners of the close
+        // window out of the high-detail blade and litter draws.
+        const dx = Math.max(bx - x, x - bx - size, 0)
+        const dz = Math.max(bz - z, z - bz - size, 0)
+        const dy = Math.max(low - y, y - high, 0)
         const highDetail =
           close &&
-          Math.max(bx - x, x - bx - size, bz - z, z - bz - size, low - y, y - high) <=
-            leafCurveDistance + 0.001
+          (colonies
+            ? dx * dx + dy * dy + dz * dz <= (leafCurveDistance + 0.001) ** 2
+            : Math.max(dx, dy, dz) <= leafCurveDistance + 0.001)
         const selected = highDetail ? close : full
         if (tile.curves !== !!highDetail) {
           tile.curves = !!highDetail
           tile.destination = tile.flowers = -1
         }
-        selected.visible.push(tile)
+        if (
+          trim &&
+          cull &&
+          !view.visible(frame.pose.eye, bx, bz, size, low, high, 0, outer + 0.001, pad)
+        )
+          selected.casters.push(tile)
+        else selected.visible.push(tile)
       }
       full.submit(frame)
       close?.submit(frame)
@@ -275,8 +340,13 @@ export function grassTiles(
   const options = {
     kernel: material.kernel,
     curved: material.curved,
+    litter: material.litter,
     plants: !!material.turf,
+    colonies: !!passes?.grassColonies,
+    folds: passes?.grassFolds !== false,
+    drying: passes?.grassDry !== false,
     stands: material.stands,
+    primaryOnly: passes?.grassReflection === false,
     shadow: passes?.turfShadows !== false && passes?.shadows !== false,
     cache,
   }

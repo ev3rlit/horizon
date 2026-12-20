@@ -3,6 +3,7 @@ import { isDuration, ticks, lastSimulationTick } from '../chrono/ticks.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { durationTicks } from '../composition/algebra.js'
+import { columnOf } from '../composition/model.js'
 import {
   add,
   bounds,
@@ -102,12 +103,12 @@ function clockKey(trigger: Trigger, path: SourcePath, id: string): [string, stri
     case 'changed': {
       const ref = trigger.source
       const owner = ref.kind === 'ref' ? (ref.entity ?? id) : '@' + ref.relation
-      return ['changed:' + trigger.direction + ':' + owner + '.' + ref.component, 'source']
+      return ['changed:' + trigger.direction + ':' + owner + '.' + columnOf(ref), 'source']
     }
     case 'deadline': {
       const ref = trigger.tick
       const owner = ref.kind === 'ref' ? (ref.entity ?? id) : '@' + ref.relation
-      return ['deadline:' + owner + '.' + ref.component, 'tick']
+      return ['deadline:' + owner + '.' + columnOf(ref), 'tick']
     }
     case 'event':
       return ['event:' + trigger.name, 'name']

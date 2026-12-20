@@ -1,0 +1,11 @@
+# Everlight 개발 피처
+
+| 피처 | 문서의 범위 |
+| --- | --- |
+| [Entity Modeling Language](entity-modeling-language/README.md) | **엔진 핵심 피처 설계안**. 스키마와 인스턴스를 분리하고 상태·관계·연산을 합성한다. [리팩토링 계획](entity-modeling-language/refactoring.ko.md) · [선언 예제와 완료 기준](entity-modeling-language/development.ko.md) · [Persistent 리팩토링 프롬프트](../entity-modeling-refactoring-prompt.ko.md) |
+| [Verb-First CLI](verb-first-cli/README.md) | **핵심 개발 피처**. 공통 엔진 연산을 CLI로 먼저 검증하고 Studio와 SDK에서 재사용한다. [첫 개발 과제](verb-first-cli/development.ko.md)는 GUI 없이 Scout의 실행 상태를 조회하는 것이다. |
+| [공간형 게임 에디터](spatial-editor/README.md) | **핵심 개발 피처**. 무한 캔버스, 탭과 분할 화면에서 같은 도구를 합성한다. [첫 개발 과제](spatial-editor/development.ko.md)는 두 인스펙터로 한 월드를 편집하고 작업 공간을 복원하는 것이다. |
+| [데스크톱 통합과 Project Explorer](project-explorer/README.md) | **공간형 에디터 후속 피처**. [M1](project-explorer/development.ko.md)은 로컬 프로젝트 열기부터 YAML 원본 저장과 재시작 복원까지다. [Persistent 실행 프롬프트](../project-explorer-development-prompt.ko.md) |
+| [선언형 캔버스 합성](composable-canvas/README.md) | **에디터 후속 피처**. 엔진 기본 캔버스를 사용자가 데이터로 편집하고 함수로 다시 합성한다. [설계](composable-canvas/design.ko.md) · [첫 개발 과제와 검증](composable-canvas/development.ko.md) · [패널 시스템부터 사용자 정의 패널 제작까지 · Persistent 프롬프트](../game-authoring-panels-prompt.ko.md) |
+| [자연환경 TA](ta/README.md) | 지형, 표면, 식생, 대기, 렌더링의 구현 근거와 실험·검증 가이드 |
+| [Progressive JSON](progressive-json/README.md) | **독립 검토안**. AI의 선언 생성과 실행 중 편집을 중첩하는 기법과 비교 실험 |

@@ -1,7 +1,7 @@
 import './viewport.css'
 import { launch } from './platform'
 import { Runtime } from '../engine/runtime'
-import { clamp, evaluate } from '../engine/time'
+import { clamp, cameraAt } from '../engine/time'
 import { frameIndex, frameTime } from '../engine/shot'
 import type { ThreeRenderer } from '../three/renderer'
 import { debugViews, supportsMRT, type DebugView } from '../three/debug-pipeline'
@@ -190,7 +190,7 @@ export class Viewport {
   }
   get pose() {
     const { world, clock, manual } = this.engine
-    return world ? evaluate(world, clock.time, manual?.pose()).pose : undefined
+    return world ? manual?.pose() ?? cameraAt(world.camera, clock.time) : undefined
   }
   private keydown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) {

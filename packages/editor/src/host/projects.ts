@@ -10,13 +10,25 @@ import { inspectDisk, invalid, locate, missing, type Conflict, type External } f
 import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
 import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
-import { request, type FileEntry, type ProjectHost, type Snapshot } from './project-host'
+import { projectText, parseProject, forDocument, type Collection } from '../panels/library'
+import { validateNotes } from '../model/package'
+import {
+  request,
+  type FileEntry,
+  type ProjectHost,
+  type Snapshot,
+  type LibraryStamp,
+} from './project-host'
 
 export type Folder = {
   session: string
   manifest: Manifest
   entries: FileEntry[]
   explorer: ExplorerState
+  library?: Collection
+  stamp?: LibraryStamp
+  libraryIssue?: EngineIssue
+  libraryReadOnly?: boolean
 }
 export type Staged = { editor: Editor; publish: () => void; dispose: () => void }
 type Stage = (input: ReturnType<typeof openWorld>, path?: string, restored?: Restored) => Promise<Staged>
@@ -260,7 +272,7 @@ export class Projects {
         const version = editor.game
         const pending = this.drafts
         try {
-          const state = capture(editor, file.path, folder.explorer)
+          const state = capture(editor, file.path, folder.explorer, folder.library)
           await request(host, {
             kind: 'remember',
             session: folder.session,
@@ -510,11 +522,22 @@ export class Projects {
       })
       if (!checked.ok) throw new EngineFault(checked.error)
       const entries = await request(host, { kind: 'list', session })
-      const folder = {
+      const folder: Folder = {
         session,
         manifest: checked.value,
         entries,
         explorer: initialExplorer(checked.value.entrypoints.world),
+      }
+      if (selected.library) {
+        try {
+          if ('error' in selected.library) throw new EngineFault(selected.library.error)
+          const { hash, identity, text } = selected.library
+          folder.library = parseProject(text, checked.value.id)
+          folder.stamp = { hash, identity }
+          folder.libraryReadOnly = selected.library.readOnly
+        } catch (error) {
+          folder.libraryIssue = asIssue(error, 'validation', 'library.open')
+        }
       }
       const path = state?.path ?? checked.value.entrypoints.world
       const file = snapshots.get(path) ?? (await request(host, { kind: 'read', session, path }))
@@ -522,7 +545,7 @@ export class Projects {
       let restored: Restored | undefined
       if (state) {
         try {
-          restored = resumeDesk(state, path, entries)
+          restored = resumeDesk(state, path, entries, folder.library)
           folder.explorer = restored.explorer
         } catch {
           folder.explorer = initialExplorer(path)
@@ -596,6 +619,11 @@ export class Projects {
     let published = false
     let resume: (() => void) | undefined
     try {
+      if (folder?.library && !restored)
+        next.editor.notes = validateNotes(next.editor.workspace, {
+          ...next.editor.notes,
+          ...forDocument(folder.library, file.path),
+        })
       if (generation !== this.generation || !(await this.leave(file.path))) return false
       if (generation !== this.generation) return false
       if (folder !== previous && this.host) {
@@ -610,6 +638,50 @@ export class Projects {
       this.external = undefined
       this.editor = next.editor
       this.recovery = undefined
+      if (folder && this.host) {
+        const editor = this.editor,
+          host = this.host
+        if (folder.library) editor.published = forDocument(folder.library, file.path)
+        if (folder.libraryIssue)
+          this.recovery = {
+            code: folder.libraryIssue.code,
+            message:
+              '패널 파일을 확인할 수 없습니다. 월드만 열었습니다. ' +
+              (folder.libraryIssue.message ?? ''),
+          }
+        // This is an observation at open time. The host checks permissions again on every save.
+        if (folder.libraryIssue)
+          editor.libraryNotice = '프로젝트의 패널 파일을 읽을 수 없습니다. 제작본을 따로 내보내세요.'
+        else if (folder.libraryReadOnly)
+          editor.libraryNotice =
+            '프로젝트를 열 때 패널 파일이 읽기 전용이었습니다. 저장 시 권한을 다시 확인합니다.'
+        editor.writeLibrary = async (notes) => {
+          if (folder.libraryIssue) throw new EngineFault(folder.libraryIssue)
+          const current = this.file
+          if (
+            !current ||
+            this.editor !== editor ||
+            this.folder !== folder ||
+            this.closing ||
+            this.opening
+          )
+            reject('library.expired', [], '패널을 저장할 프로젝트를 다시 확인하세요.')
+          const text = projectText(folder.manifest.id, current.path, notes, folder.library)
+          const collection = parseProject(text, folder.manifest.id)
+          const stamp = await request(host, {
+            kind: 'publish-library',
+            session: folder.session,
+            documentId: current.documentId,
+            text,
+            expected: folder.stamp ?? null,
+          })
+          folder.stamp = stamp
+          folder.libraryReadOnly = false
+          editor.libraryNotice = undefined
+          folder.library = collection
+          editor.published = forDocument(collection, current.path)
+        }
+      }
       this.saved = this.editor.game.world
       this.savedRevision = 0
       this.failedSave = false

@@ -201,6 +201,15 @@
                           "component": {
                             "type": "string",
                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "path": {
+                            "minItems": 1,
+                            "maxItems": 32,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                            }
                           }
                         },
                         "required": [
@@ -390,6 +399,15 @@
                           "component": {
                             "type": "string",
                             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "path": {
+                            "minItems": 1,
+                            "maxItems": 32,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                            }
                           }
                         },
                         "required": [
@@ -455,6 +473,15 @@
                 "component": {
                   "type": "string",
                   "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "path": {
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  }
                 }
               },
               "required": [

@@ -36,6 +36,10 @@
       "arm": {
         "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_arm_1k.jpg",
         "sha256": "2e1d9e433ced812c6a8331a0b1a26ff0d05edd96d492337759911a9d2a0f7338"
+      },
+      "disp": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_04/rock_face_04_disp_1k.jpg",
+        "sha256": "9647b69598ab9f73a1bc2824298ce6c3e2d535dbf94a6b6b316ff4472cc52250"
       }
     }
   },
@@ -56,6 +60,10 @@
       "arm": {
         "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_arm_1k.jpg",
         "sha256": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3"
+      },
+      "disp": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_disp_1k.jpg",
+        "sha256": "593ed7b5d842d1306e8d6094ac9f509af7616bed69af5ad26a5d46c651230149"
       }
     }
   },
@@ -76,6 +84,10 @@
       "arm": {
         "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_stones/gravel_stones_arm_1k.jpg",
         "sha256": "fbaf068cf2841b3f257489b8a7f3a730b23e37fecb81678661b160d96c95718e"
+      },
+      "disp": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_stones/gravel_stones_disp_1k.jpg",
+        "sha256": "28c1d8b91f0e9d538a8a11f2118037cbcc3ce8c911ff9f02d99140dacf63ac46"
       }
     }
   },
@@ -96,6 +108,10 @@
       "arm": {
         "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_beach_sand_02/damp_beach_sand_02_arm_1k.jpg",
         "sha256": "024d99d10bd21f6f874c35bf5cf2dd03ec93f39fdfd64505d9452fbee67fb787"
+      },
+      "disp": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_beach_sand_02/damp_beach_sand_02_disp_1k.jpg",
+        "sha256": "48c484bd20ffe4f7ba22c47eec830069410390c5643bc04a25ae9f1d21d72dd9"
       }
     }
   }

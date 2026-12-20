@@ -23,7 +23,13 @@ const member = z.discriminatedUnion('kind', [
   gameSchema.shape.entities.element,
   gameSchema.shape.systems.element,
 ])
-const part = z.union([member, gameSchema, z.strictObject({ kind: z.literal('override'), item: member })])
+const part = z.union([
+  member,
+  gameSchema.shape.relationTypes.unwrap().element,
+  gameSchema.shape.queries.unwrap().element,
+  gameSchema,
+  z.strictObject({ kind: z.literal('override'), item: member }),
+])
 export const fragmentSchema = z.union([part, z.array(part).max(8192)])
 const componentList = z.array(id).max(1024)
 const contract = z.strictObject({

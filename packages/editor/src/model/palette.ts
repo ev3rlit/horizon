@@ -1,6 +1,6 @@
 import { allGroups, allSheets, deckOf, type GroupView, type TabCommand } from './canvases'
 import type { Desk } from './package'
-import { catalog, type Kind } from './registry'
+import { catalog, registryFor, type Kind } from './registry'
 import { refs } from './workspace'
 
 const commands = [
@@ -20,7 +20,7 @@ type Task = (typeof commands)[number][0]
 export type Jump =
   | { kind: 'tab'; id: string }
   | { kind: 'tool'; id: string }
-  | { kind: 'open'; tool: Kind }
+  | { kind: 'open'; tool: Kind; version?: number }
   | { kind: 'command'; task: Task }
 type Choice = {
   title: string
@@ -79,12 +79,12 @@ export function quickChoices(
       }
       rows.push({ title: name, detail: '작업 공간', keywords, hint, action: { kind: 'command', task } })
     }
-    for (const tool of Object.keys(catalog) as Kind[])
+    for (const { id: tool, title, version } of registryFor(desk.notes).all())
       rows.push({
-        title: catalog[tool].title,
+        title: Object.hasOwn(catalog, tool) ? title : title + ' · v' + version,
         keywords: tool,
         detail: '새 탭에서 열기',
-        action: { kind: 'open', tool },
+        action: { kind: 'open', tool, ...(!Object.hasOwn(catalog, tool) && { version }) },
       })
   } else {
     const groups = allGroups(tree)

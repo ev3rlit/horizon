@@ -6,11 +6,28 @@
   "bin": {
     "everlight-data": "./scripts/game-data.mjs"
   },
+  "imports": {
+    "#deformation": "./packages/terrain-deformation/src/index.ts",
+    "#deformation/webgpu": "./packages/terrain-deformation/src/webgpu.ts"
+  },
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs",
+    "build:deformation": "tsc -p packages/terrain-deformation",
+    "package:deformation": "node -e \"require('node:fs').mkdirSync('artifacts', {recursive:true})\" && npm pack ./packages/terrain-deformation --pack-destination ./artifacts",
+    "test:deformation": "node --import tsx --test tests/deformation.test.ts && npm run package:deformation && node tests/deformation-package.mjs",
+    "test:deformation:gpu": "npm run build:deformation && node tests/deformation-gpu.mjs",
+    "demo:deformation": "node scripts/build-deformation.mjs",
+    "test:deformation:demo": "npm run demo:deformation && node tests/deformation-demo.mjs",
+    "test:deformation:meridian": "node scripts/build-meridian.mjs artifacts/meridian-deformation.html && node tests/deformation-meridian.mjs",
+    "bench:deformation": "node --import tsx tests/deformation-bench.mjs",
     "reference": "node --import tsx scripts/reference.ts",
     "reference:sample": "node --import tsx scripts/reference/sweep.ts",
     "reference:compare": "node --import tsx scripts/reference/compare.ts",
+    "reference:polar": "node --import tsx scripts/reference/polar.ts",
+    "reference:polar:level": "node --import tsx scripts/reference/polar/level.ts",
+    "reference:polar:winter": "node --import tsx scripts/reference/polar/level/winter.ts",
+    "test:polar-level": "node tests/reference-polar-level.mjs",
+    "test:polar-report": "node --import tsx tests/reference-polar-report.mjs",
     "test:reference-report": "node tests/reference-report.mjs",
     "test:reference": "node --import tsx --test tests/reference-*.test.ts",
     "dev": "node desktop/dev.mjs",
@@ -48,6 +65,7 @@
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:buffer": "npm run build:core && node --import tsx --test tests/composition-buffer.test.ts tests/composition-fields.test.ts && node tests/event-buffer-mix.mjs && node --expose-gc tests/event-buffer-lifetime.mjs",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
+    "test:entities": "npm run build:core && node --test docs/features/entity-modeling-language/examples/verify.test.ts",
     "test:domains:audio": "node --import tsx tests/audio-motion.mjs",
     "test:audio:mix": "node --import tsx tests/music-recordings.mjs",
     "test:audio:ambience": "node tests/ambience-reference.mjs",
@@ -65,6 +83,9 @@
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
     "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
     "test:studio:source": "node --import tsx tests/studio-source.mjs",
+    "test:composition:studio": "node tests/composition-studio.mjs",
+    "test:composition:worlds": "node tests/composition-worlds.mjs && npm run composition:gallery && node tests/composition-gallery.mjs",
+    "composition:gallery": "node --import tsx scripts/composition-gallery.ts",
     "test:iteration": "node tests/iteration.mjs",
     "test:hmr": "node tests/hmr.mjs",
     "package": "npm run build && node scripts/package.mjs",
@@ -94,6 +115,10 @@
     "verify:mac": "node scripts/verify.mjs --native --mac",
     "profile:summary": "node scripts/profile-summary.mjs",
     "bench:order": "node tests/order.mjs",
+    "test:gravel": "node tests/gravel.mjs",
+    "bake:gravel": "node scripts/gravel.mjs",
+    "test:materials": "node tests/materials.mjs",
+    "bake:materials": "node scripts/bake-materials.mjs",
     "test:depth": "node tests/depth.mjs",
     "test:frame-pipeline": "node tests/frame-pipeline.mjs",
     "test:shaders": "node tests/shader-uniformity.mjs",
@@ -129,6 +154,26 @@
     "test:terrain-pages": "node tests/terrain-pages.mjs",
     "test:micro": "node tests/micro-geometry.mjs",
     "research:virtual": "node scripts/virtual-research.mjs",
+    "build:coast": "node --import tsx scripts/coast/build.mjs",
+    "play:coast": "electron . --player --world=10-brimvik.json",
+    "test:coast": "node tests/coast.mjs",
+    "test:coast:player": "node tests/coast-player.mjs",
+    "play:matterhorn": "electron . --player --world=09-matterhorn.json",
+    "play:matterhorn-rocks": "electron . --player --world=09-matterhorn.json --geology",
+    "bake:scan-materials": "node scripts/multiscale-scans.mjs",
+    "test:pbr-gallery": "node tests/pbr-gallery.mjs",
+    "test:texture-budget": "node tests/texture-budget.mjs",
+    "test:scan-motion": "node tests/scan-motion.mjs",
+    "test:adaptive-materials": "node tests/matterhorn-rocks.mjs --adaptive-materials",
+    "test:scan-materials": "node tests/matterhorn-rocks.mjs --materials",
+    "test:matterhorn-rocks": "node tests/matterhorn-rocks.mjs",
+    "test:matterhorn-rocks:player": "node tests/geology-player.mjs --matterhorn",
+    "plates:matterhorn-rocks": "node scripts/matterhorn-rock-plates.mjs",
+    "build:matterhorn-web": "node scripts/build-matterhorn.mjs",
+    "preview:matterhorn-web": "vite preview --outDir artifacts/matterhorn/web/dist --host 127.0.0.1 --port 4189 --strictPort",
+    "test:matterhorn-web": "node tests/matterhorn-web.mjs",
+    "stills:matterhorn": "node tests/matterhorn.mjs",
+    "test:matterhorn-media": "node tests/matterhorn-media.mjs",
     "play:romsdalen": "electron . --player --world=08-romsdalen.json",
     "bench:partition": "node tests/partition.mjs",
     "bench:sampling": "npm run build:core && node tests/sampling.mjs",
@@ -161,6 +206,8 @@
     "bake:masks": "npm run build:core && node scripts/bake-masks.mjs",
     "test:loss": "node tests/loss.mjs",
     "test:mist": "node tests/mist.mjs",
+    "test:weather-cache": "node tests/weather-cache.mjs",
+    "bench:weather": "node tests/weather-bench.mjs",
     "bench:horizon": "node tests/horizon.mjs",
     "study": "node tests/study.mjs && node scripts/study.mjs",
     "test:study": "npm run build:core && node tests/study-page.mjs",
@@ -250,6 +297,10 @@
       "types": "./dist/core/language/index.d.ts",
       "import": "./dist/core/language/index.js"
     },
+    "./collections": {
+      "types": "./dist/core/collections.d.ts",
+      "import": "./dist/core/collections.js"
+    },
     "./composition": {
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"
@@ -321,6 +372,10 @@
     "./animation": {
       "types": "./dist/core/animation/index.d.ts",
       "import": "./dist/core/animation/index.js"
+    },
+    "./modeling": {
+      "types": "./dist/core/modeling/index.d.ts",
+      "import": "./dist/core/modeling/index.js"
     },
     "./physics": {
       "types": "./dist/core/physics/index.d.ts",

@@ -54,7 +54,7 @@ export function geometryKeys(world: World, cells = world.render.terrainCells) {
   return {
     terrain,
     sections: features.length ? JSON.stringify([seed, features]) : '',
-    rocks: rocks?.length ? JSON.stringify([terrain, rocks,rocks.some(r=>r.shoreBias)?world.water?.level:null]) : '',
+    rocks: profile==='coast'?JSON.stringify([terrain,world.render.coast?.outcrops]): rocks?.length ? JSON.stringify([terrain, rocks,rocks.some(r=>r.shoreBias)?world.water?.level:null]) : '',
     plants: meadows?.length ? JSON.stringify([terrain, world.water?.level, meadows]) : '',
     noise: seed,
   }
@@ -103,7 +103,7 @@ export function generateParts(
     rocks() {
       const grid =
         output.terrain ?? (positions ? { positions, indices, branches, shelter, runoff } : undefined)
-      if (world.rocks?.length && !grid)
+      if ((world.terrain.profile === 'coast' || world.rocks?.length) && !grid)
         throw new Error('바위 배치에 필요한 지형이 없습니다.')
       output.rocks = grid ? scatter(world, grid) : []
     },

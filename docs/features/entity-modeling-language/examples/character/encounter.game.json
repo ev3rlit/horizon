@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "templates": {
+    "Elite": { "components": [], "values": { "Health": { "maximum": 150, "current": 150 } }, "bases": ["Character"] },
+    "Character": { "components": ["Health"] },
+    "Rock": { "components": ["Mass"] },
+    "Bridge": { "components": ["Health"] }
+  },
+  "types": {
+    "Health": {
+      "type": "struct",
+      "fields": {
+        "current": { "default": 100, "min": 0, "type": "number" },
+        "maximum": { "exclusiveMin": 0, "type": "number", "default": 100 },
+        "regeneration": { "min": 0, "default": 0, "type": "number" },
+        "ratio": {
+          "computed": {
+            "kind": "divide",
+            "left": { "kind": "ref", "component": "Health", "path": ["current"] },
+            "right": { "kind": "ref", "component": "Health", "path": ["maximum"] }
+          },
+          "type": "number"
+        }
+      },
+      "constraints": [{
+        "kind": "not",
+        "condition": {
+          "kind": "above",
+          "left": { "kind": "ref", "component": "Health", "path": ["current"] },
+          "right": { "kind": "ref", "component": "Health", "path": ["maximum"] }
+        }
+      }]
+    },
+    "Mass": { "type": "number", "unit": "kg", "exclusiveMin": 0 }
+  },
+  "entities": [
+    { "kind": "entity", "id": "Rowan", "bases": ["Elite"], "values": { "Health": { "current": 120 } }, "components": [], "rules": [] },
+    { "kind": "entity", "id": "Mira", "bases": ["Elite"], "components": [], "rules": [] },
+    { "kind": "entity", "id": "Gate", "bases": ["Bridge"], "components": [], "rules": [] },
+    { "kind": "entity", "id": "Stone", "bases": ["Rock"], "values": { "Mass": 10 }, "components": [], "rules": [] }
+  ],
+  "systems": [{
+    "kind": "system", "id": "Damage", "query": ["Health"],
+    "rules": [{
+      "kind": "when", "id": "OnHit",
+      "access": {
+        "reads": [{ "kind": "ref", "component": "Health", "path": ["current"] }],
+        "writes": [{ "kind": "ref", "component": "Health", "path": ["current"] }],
+        "emits": ["Damaged"]
+      },
+      "trigger": {
+        "kind": "event", "name": "hit", "target": "required",
+        "fields": [{ "kind": "field", "id": "amount", "input": { "kind": "number", "min": 5e-324, "max": 1.7976931348623157e308 } }]
+      },
+      "effects": [{ "kind": "atomic", "effects": [{ "kind": "sequence", "effects": [
+        { "kind": "sequence", "effects": [
+          {
+            "kind": "ensure", "code": "target.depleted",
+            "condition": { "kind": "above", "left": { "kind": "ref", "component": "Health", "path": ["current"] }, "right": 0 },
+            "details": [{ "id": "health", "value": { "kind": "ref", "component": "Health", "path": ["current"] } }]
+          },
+          { "kind": "withValue", "id": "damage", "value": { "kind": "payload", "field": "amount" }, "effects": [
+            { "kind": "sequence", "effects": [
+              {
+                "kind": "ensure", "code": "ability.damage",
+                "condition": { "kind": "above", "left": { "kind": "local", "id": "damage" }, "right": 0 },
+                "details": [{ "id": "damage", "value": { "kind": "local", "id": "damage" } }]
+              },
+              {
+                "kind": "increment", "target": { "kind": "ref", "component": "Health", "path": ["current"] },
+                "value": {
+                  "kind": "multiply", "left": -1,
+                  "right": { "kind": "min", "left": { "kind": "ref", "component": "Health", "path": ["current"] }, "right": { "kind": "local", "id": "damage" } }
+                }
+              }
+            ] }
+          ] }
+        ] },
+        { "kind": "emit", "name": "Damaged", "value": { "kind": "ref", "component": "Health", "path": ["current"] } }
+      ] }] }]
+    }]
+  }],
+  "queries": [{
+    "kind": "query", "id": "Living", "requires": ["Health"],
+    "where": { "kind": "above", "left": { "kind": "ref", "component": "Health", "path": ["current"] }, "right": 0 }
+  }]
+}

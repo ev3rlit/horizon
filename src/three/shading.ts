@@ -1,3 +1,13 @@
+import {coastAtlas,type Block} from './coast/atlas'
+import {daylight} from './coast/light'
+import {minerals} from './coast/minerals'
+import {spindrift} from './coast/spindrift'
+import {breakerMap} from './coast/breakers'
+import {waveField} from './coast/swell'
+import {ocean} from './coast/ocean'
+import { lakeWaves } from './lake'
+import { needleSpray } from './spruce'
+import { gravelMaterial } from './gravel-material'
 import { SurfaceMaterial } from './surface-buffer'
 import { currentSlopes, riverFlow } from './river-flow'
 import {
@@ -19,6 +29,7 @@ import { pigmentNodes } from './pigments'
 import * as T from 'three/webgpu'
 import {
   attribute,
+  Fn,
   cameraPosition,
   color,
   dot,
@@ -100,14 +111,35 @@ export function shading(
   const field = (uv: T.Node<'vec2'>) => texture(noise, uv)
   const weather =
     world.terrain.elevation && passes?.volume !== false
-      ? highlandWeather(world, noise, absoluteEye, p, ray, distance, sun, mu, wind, clouds, haze, origin)
+      ? highlandWeather(
+          world,
+          noise,
+          absoluteEye,
+          p,
+          ray,
+          distance,
+          sun,
+          mu,
+          wind,
+          clouds,
+          haze,
+          origin,
+          compute,
+        )
       : undefined
   const localSun = turfSun ? new SubmissionShadow(turfSun) : undefined
   const attenuation = localSun
     ? mix(localSun as unknown as Scalar, float(1), smoothstep(3.65, 6.75, distance))
     : float(1)
   const allShadows = localSun ? visibility.min(attenuation) : visibility
-  const illumination = weather ? allShadows.mul(weather.sunlight(p)) : allShadows
+  const sunlight = weather?.sunlight(p)
+  const illumination = sunlight ? allShadows.mul(sunlight) : allShadows
+  // Only the near vegetation map can filter light into the sward.
+  // Rock, terrain and cloud shadows must still extinguish that light.
+  const throughGrass = visibility
+    .sub(allShadows)
+    .max(0)
+    .mul(sunlight ?? 1)
   const grass = world.terrain.elevation?.alpine
     ? grassMaterial(
         world,
@@ -117,6 +149,7 @@ export function shading(
         distance,
         sun,
         illumination,
+        throughGrass,
         allShadows,
         wind,
         haze,
@@ -170,7 +203,37 @@ export function shading(
     mat.fragmentNode = vec4(node.mul(falloff), opacity)
     return mat
   }
+  const coast=world.terrain.profile==='coast'?marine():undefined
+  function marine(){
+    const atlas=coastAtlas(world,compute)
+    const input={world,noise,palette,p,ray,sun,shadow:illumination,distance,time,drift,haze,clouds,chop:flowSetting.w,shore:shoreDepth,extinction}
+    const day=daylight(input)
+    const sea=world.render.coast?.surf===false?undefined:waveField(world.seed)
+    const breakers=sea?breakerMap(world.water!.level):undefined
+    const ground=minerals(input,atlas,day)
+    return {
+      spray:()=>breakers&&riverSource?spindrift(input,day,breakers,riverSource):undefined,
+      breakers,details:atlas.details,ready:atlas.ready,
+      update:(t:number)=>sea?.update(t),
+      dispose(){breakers?.dispose();sea?.dispose();atlas.dispose()},
+      sky:day.sky,land:ground.land,
+      ocean:()=>ocean(input,day,mirror,riverSource,falloff,sea,breakers),
+      stone:(id?:Block)=>{
+        const m=material('stone',ground.stone(id))
+        m.side=T.DoubleSide
+        return m
+      },
+      pebble:()=>material('stone',ground.pebble()),
+      columns:()=>material('stone',ground.columns()),
+    }
+  }
   function dome() {
+    if(coast){
+      const sky=material('sky',coast.sky())
+      sky.side=T.BackSide
+      sky.depthWrite=false
+      return sky
+    }
     const elevation = ray.y.max(0.005)
     const gradient = mix(horizon, sky, float(1).sub(exp(elevation.mul(-4))))
     const uv = ray.xz.div(elevation.add(0.041)).mul(0.105).add(wind.mul(0.000035))
@@ -209,7 +272,22 @@ export function shading(
     const direct = solar.mul(visibility).mul(3.15)
     return atmospheric(albedo.mul(ambient.add(direct.mul(diffuse))).add(direct.mul(spec)))
   }
+  const gravel =
+    passes?.layeredMaterials && passes.gravelRelief && mountain && world.water
+      ? gravelMaterial(
+          world.water.level,
+          p,
+          ray,
+          sun,
+          illumination,
+          solar.rgb,
+          sky.rgb,
+          horizon.rgb,
+          passes.compactAlpine,
+        )
+      : undefined
   function land() {
+    if(coast)return material('land',coast.land())
     if (surfaceLayer) return material('land', atmospheric(surfaceLayer.ground(false)))
     const t = world.terrain
     const altitude = p.y.add(breakup.sub(0.46).mul(970)).sub(t.snowLine)
@@ -251,6 +329,38 @@ export function shading(
       .add(0.25)
     const surface = normalize(n.add(vec3(chips.sub(0.5), grit.g.sub(0.5), grit.r.sub(0.5)).mul(0.63)))
     return material('stone', lighting(rock.mul(tint), surface, 0.045))
+  }
+  const spray = world.terrain.elevation?.alpine?.woodland ? needleSpray() : undefined
+  function spruce() {
+    const texel = texture(spray!, uv()).bias(float(-1.31))
+    const alpha = smoothstep(0.105, 0.64, texel.a)
+
+    const access = attribute('skyAccess', 'float')
+    const tone = attribute('needleTone', 'float')
+    const pigment = mix(color('#1d3530'), color('#5e713b'), tone)
+    const branch = mix(color('#47332a'), pigment, smoothstep(-0.1, 0.12, access))
+    const needles = branch.mul(access.max(0.37).pow2()).mul(texel.r.mul(1.63).add(0.46))
+    const wrap = dot(normalWorld, sun).mul(0.64).add(0.43).max(0.065)
+    const direct = solar.mul(illumination).mul(wrap.mul(1.57))
+    const ambient = sky.mul(0.52).add(horizon.mul(0.43))
+    // Subpixel boughs share light with the shaded interior of the
+    // stand. Individual backlit facets should not read as glints on rock.
+    const closure = smoothstep(630, 2450, distance)
+    const crown = pigment
+      .mul(access.max(0.46))
+      .mul(0.61)
+      .mul(ambient.add(solar.mul(illumination).mul(0.42)))
+    const tint = atmospheric(mix(needles.mul(direct.add(ambient)), crown, closure)).mul(falloff)
+    const m = new SurfaceMaterial('plant', allShadows)
+    m.alphaToCoverage = true
+    m.maskShadowNode = texel.a.greaterThan(0.265)
+    m.fragmentNode = Fn(() => {
+      const output = vec4(tint, alpha).toVar()
+      alpha.lessThan(0.15).discard()
+      return output
+    })()
+    m.side = m.shadowSide = T.DoubleSide
+    return m
   }
   function leaves() {
     const blade = uv()
@@ -341,11 +451,12 @@ export function shading(
   const flow = riverFlow(world)
   const mirror =
     world.water && passes?.reflections !== false
-      ? reflector({ resolutionScale: 0.5, bounces: false })
+      ? reflector({ resolutionScale: 0.5, bounces: false, generateMipmaps: !!world.water.windFetch || !!coast })
       : undefined
   function water() {
     if (!world.water) return
     if (mirror) mirror.reflector.updateBeforeType = 'render'
+    if(coast)return coast.ocean()
     if (surfaceLayer) {
       const bed = attribute('bedHeight', 'float')
       const bedDepth = float(world.water.level).sub(bed).max(0)
@@ -391,7 +502,10 @@ export function shading(
                 )
             : rough
       ).mul(chop)
-      const ripple = along.mul(wave.x.mul(0.153)).add(across.mul(wave.y.mul(0.096)))
+      const lake = world.water.windFetch
+        ? lakeWaves(noise, p.xz, time, windSpeed, chop, world.water.windFetch, bedDepth)
+        : undefined
+      const ripple = lake?.slope ?? along.mul(wave.x.mul(0.153)).add(across.mul(wave.y.mul(0.096)))
       const normal = normalize(vec3(ripple.x, 1, ripple.y))
       const optics = riverSource ? riverOptics(riverSource, ray, normal, bedDepth) : undefined
       const depth = optics?.depth ?? bedDepth
@@ -421,9 +535,12 @@ export function shading(
         smoothstep(0.03, 0.68, depth).oneMinus(),
       )
       const bedColor = mix(wet, horizon.mul(0.79), foam).mul(illumination.mul(0.88).add(0.54))
-      const distortion = wave.mul(vec2(0.023, 0.079)).add(drift.mul(chop.mul(0.017)))
+      const distortion = lake
+        ? vec2(dot(ripple, vec2(ray.z, ray.x.negate())).mul(0.22), dot(ripple, ray.xz).mul(0.83))
+        : wave.mul(vec2(0.023, 0.079)).add(drift.mul(chop.mul(0.017)))
       if (mirror) {
-        const bend = river ? vec2(0.61, 0.54).mul(wake.mul(-0.55).add(1)) : vec2(1)
+        if (lake) mirror.levelNode = lake.blur
+        const bend = river && !lake ? vec2(0.61, 0.54).mul(wake.mul(-0.55).add(1)) : vec2(1)
         mirror.uvNode = screenUV.flipX().add(distortion.mul(bend).mul(smoothstep(0, 0.31, depth)))
       }
       const reflected = mirror ? mirror.rgb : horizon
@@ -456,11 +573,14 @@ export function shading(
           // Opaque color already includes the aerial perspective and lens
           // falloff. Apply both only to light contributed by the interface.
           const scatter = atmospheric(
-            mix(tint, wet, float(0.32)).mul(illumination.mul(0.68).add(0.47)),
+            lake
+              ? tint.mul(lake.colour).mul(illumination.mul(0.91).add(0.36))
+              : mix(tint, wet, float(0.32)).mul(illumination.mul(0.68).add(0.47)),
           ).mul(falloff)
           const through = mix(scatter, optics.transmitted, waterTransmittance(optics.path, extinction))
           const reflected = atmospheric(reflection).mul(falloff)
-          const surface = mix(through, reflected, waterFresnel(facing)).add(
+          const resolved = lake ? facing.pow2().add(lake.variance.pow2()).sqrt().min(1) : facing
+          const surface = mix(through, reflected, waterFresnel(resolved)).add(
             solar.mul(illumination).mul(sparkle).mul(falloff),
           )
           const foamLight = horizon.mul(illumination.mul(0.52).add(0.51)).mul(falloff)
@@ -545,19 +665,33 @@ export function shading(
   }
   return {
     dome,
+    coast,
     flow,
     land,
     metal,
     stone,
     leaves,
+    spruce,
     water,
     mirror,
     grass,
     coats: mountain?.coats,
     signal: () => material('signal', atmospheric(color(world.architecture.signal).mul(3.2))),
-    ready: surfaceLayer?.ready,
+    gravel: gravel && {
+      heights: gravel.heights,
+      create() {
+        const mat = material('land', atmospheric(gravel.radiance))
+        mat.positionNode = mat.castShadowPositionNode = gravel.position
+        return mat
+      },
+    },
+    ready: coast?coast.ready.then(()=>{}): gravel
+      ? Promise.all([surfaceLayer?.ready, gravel.ready]).then(() => {})
+      : surfaceLayer?.ready,
     setContacts: surfaceLayer?.setContacts,
-    update(frame: Frame, offset: T.Vector3) {
+    update(frame: Frame, offset: T.Vector3, camera: T.PerspectiveCamera) {
+      coast?.update(frame.t)
+      gravel?.update(frame)
       palette.update(frame.pigments)
       surfaceLayer?.update(frame)
       grass?.update(frame)
@@ -568,7 +702,7 @@ export function shading(
       drift.value = frame.drift
       haze.value = frame.environment.haze
       clouds.value = frame.environment.clouds
-      weather?.update(frame.mist, frame.cloudBase)
+      weather?.update(frame, camera)
       const heading = (frame.current.heading * Math.PI) / 180
       flowSetting.value.set(-Math.sin(heading), Math.cos(heading), frame.current.speed, frame.ripples)
       turbidity.value = frame.sediment
@@ -576,6 +710,9 @@ export function shading(
       extinction.value.fromArray(frame.extinction)
     },
     dispose() {
+      coast?.dispose()
+      spray?.dispose()
+      gravel?.dispose()
       flow?.dispose()
       weather?.dispose()
       surfaceLayer?.dispose()

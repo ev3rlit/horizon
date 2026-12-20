@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>마터호른 고갯길 · 암반 비교</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #edf1ed;
+        --quiet: #acc1c1;
+        --accent: #ade5c9;
+        --line: #304346;
+      }
+      body {
+        margin: 0;
+        background: #0c1519;
+        color: var(--ink);
+        font:
+          15px/1.55 system-ui,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        word-break: keep-all;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1220px, 94%);
+        margin: 0 auto;
+        padding: 29px 0 52px;
+      }
+      header,
+      .row,
+      .legend,
+      nav,
+      .links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header,
+      .row,
+      .legend {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+        margin-bottom: 17px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 34px);
+        letter-spacing: -0.045em;
+        font-weight: 650;
+      }
+      h1 svg {
+        width: 53px;
+        margin-right: 14px;
+        vertical-align: middle;
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.02em;
+        margin: 29px 0 9px;
+      }
+      button,
+      select,
+      a {
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+      }
+      button,
+      select {
+        background: #132328;
+        border: 1px solid #31474b;
+        border-radius: 5px;
+        padding: 7px 14px;
+        min-height: 39px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #0b201e;
+        border-color: var(--accent);
+        font-weight: 650;
+      }
+      nav {
+        gap: 5px;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      figure:focus-within {
+        outline: 2px solid #f1cb8a;
+        outline-offset: 3px;
+      }
+      .quiet,
+      small,
+      p {
+        color: var(--quiet);
+      }
+      small {
+        display: block;
+        font-size: 13px;
+      }
+      .legend {
+        font-size: 14px;
+        margin: 14px 0 7px;
+      }
+      .legend span:last-child,
+      strong,
+      a {
+        color: var(--accent);
+      }
+      figure {
+        margin: 0;
+        overflow: hidden;
+        isolation: isolate;
+        position: relative;
+        aspect-ratio: 16/9;
+        background: #19282c;
+        --split: 50%;
+      }
+      figure img,
+      .fill {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        user-select: none;
+        pointer-events: none;
+      }
+      figure img {
+        transform-origin: var(--x, 50%) var(--y, 50%);
+        transform: scale(var(--z, 1));
+      }
+      #left {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      figure input {
+        appearance: none;
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        cursor: ew-resize;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        touch-action: pan-y;
+      }
+      figure input::-webkit-slider-thumb {
+        appearance: none;
+        width: 1px;
+        height: 100%;
+      }
+      figure::after {
+        position: absolute;
+        content: '';
+        height: 100%;
+        width: 2px;
+        left: var(--split);
+        top: 0;
+        background: #fff;
+        box-shadow: 0 0 5px #0008;
+        pointer-events: none;
+      }
+      #handle {
+        position: absolute;
+        left: var(--split);
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        border: 2px solid white;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        z-index: 1;
+        background: #0c1519ce;
+        color: white;
+        font-weight: bold;
+        pointer-events: none;
+      }
+      .hint {
+        margin: 9px 0 10px;
+        font-size: 13px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-block: 1px solid var(--line);
+        padding: 14px 0;
+        gap: 16px;
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(19px, 2.2vw, 26px);
+        font-weight: 570;
+      }
+      .metrics b em {
+        font-size: 15px;
+        color: var(--accent);
+        font-weight: 500;
+        font-style: normal;
+        white-space: nowrap;
+      }
+      .actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 10px 9px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        font-weight: 450;
+      }
+      thead {
+        color: var(--quiet);
+        font-size: 14px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tbody tr:last-child {
+        color: var(--accent);
+      }
+      td i {
+        display: inline-block;
+        background: #70898e;
+        height: 7px;
+        vertical-align: middle;
+        width: var(--length);
+        margin: 0 18px 1px 0;
+      }
+      tr:last-child i {
+        background: var(--accent);
+      }
+      .links {
+        margin-top: 24px;
+        gap: 24px;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1920/684;
+        background: #0d181d;
+        margin-top: 15px;
+      }
+      a {
+        text-underline-offset: 5px;
+        text-decoration-color: #558c7e;
+      }
+      @media (max-width: 790px) {
+        main {
+          padding: 17px 0 30px;
+          width: 94%;
+        }
+        header {
+          gap: 5px;
+        }
+        button,
+        select {
+          font-size: 14px;
+          padding: 6px 9px;
+          min-height: 36px;
+        }
+        .legend {
+          font-size: 13px;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px 8px;
+        }
+        table,
+        thead {
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 8px 3px;
+        }
+        td i,
+        .desktop {
+          display: none;
+        }
+        #handle {
+          width: 33px;
+          height: 33px;
+        }
+        .links {
+          gap: 14px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>
+          <svg viewBox="0 0 66 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path
+              d="M1 35 17 14 23 21 35 3 48 23 53 17 65 35ZM26 17 35 12 40 19 42 15M35 12 28 31"
+            /></svg
+          >마터호른 고갯길
+        </h1>
+        <p id="device"></p>
+      </header>
+      <div class="row">
+        <nav id="cameras" aria-label="촬영 위치"></nav>
+        <div class="actions">
+          <select id="comparison" aria-label="비교 대상">
+            <option value="full">최상세 고정과 비교</option>
+            <option value="indexed">일반 메시와 비교</option>
+            <option value="empty">배치 전과 비교</option>
+            <option value="diff">차이 8배 표시</option>
+            <option value="low">512px 재질과 비교</option>
+            <option value="clusters">클러스터 표시</option>
+            <option value="clay">무광 지형과 암반</option>
+            <option value="balanced">1.4px 가상화와 비교</option>
+            <option value="root">기본 형상과 비교</option>
+            <option value="webgl">WebGL 2와 비교</option>
+          </select>
+          <button id="zoom" type="button" aria-pressed="false">암반 확대</button>
+        </div>
+      </div>
+      <div class="legend"><span id="leftName"></span><span>가상화 0.6px</span></div>
+      <figure id="stage">
+        <img id="after" alt="거리별로 필요한 클러스터를 선택한 화면" />
+        <div class="fill" id="left"><img id="before" alt="비교 기준 화면" /></div>
+        <div id="handle" aria-hidden="true">‹　›</div>
+        <input
+          id="split"
+          type="range"
+          value="50"
+          min="0"
+          max="100"
+          step=".25"
+          aria-label="두 화면의 경계"
+        />
+      </figure>
+      <div class="row hint">
+        <span class="quiet" id="hint"></span
+        ><a id="png" target="_blank" rel="noopener">가상화 PNG 열기 ↗</a>
+      </div>
+      <div class="metrics" aria-live="polite" id="numbers"></div>
+      <p id="alternate" class="hint" aria-live="polite"></p>
+      <h2>같은 위치의 렌더링 비용</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>방식</th>
+            <th>암반 삼각형</th>
+            <th>형상 버퍼</th>
+            <th>중앙값</th>
+            <th>p95</th>
+            <th class="desktop">GPU 중앙값</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <small class="hint"
+        >장면 전체의 제출 시작부터 GPU 완료까지 72회 측정했습니다. GPU 중앙값은 별도 타임스탬프 표본이며,
+        유효한 값이 없으면 대시로 표시합니다. 형상 버퍼에는 두 암반의 렌더링 데이터만 포함됩니다.</small
+      >
+      <p id="quality"></p>
+      <div id="detail" class="hint" hidden>
+        <span id="detailText"></span>
+        <a id="detailFull" target="_blank" rel="noopener">최상세 JPG ↗</a>
+        　<a id="detailVirtual" target="_blank" rel="noopener">가상화 JPG ↗</a>
+      </div>
+      <h2>30초 이동 경로</h2>
+      <p id="playback"></p>
+      <small class="hint"
+        >브라우저에서 같은 경로를 두 번씩 재생했습니다. 초당 그리기 횟수는 GPU가 마지막 프레임까지 처리한
+        시간으로 계산했습니다. 아래 영상은 비교를 위해 초당 24장으로 따로 저장했습니다.</small
+      >
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="movie/poster.jpg"
+        src="movie/compare.mp4"
+        aria-label="왼쪽 최상세 고정, 오른쪽 가상화. 암반까지의 거리와 삼각형 수 변화"
+      ></video>
+      <small class="hint"
+        >왼쪽은 최상세 고정, 오른쪽은 가상화입니다. 그래프는 영상 촬영 중 수집한 가상화 삼각형 수입니다.
+        새 페이지를 기다리는 동안 상위 단계의 형상이 보입니다.</small
+      >
+      <div class="links">
+        <a href="movie/compare.mp4">동시 비교 영상 ↗</a>
+        <a href="movie/virtual.mp4">가상화 영상 ↗</a>
+        <a href="movie/full.mp4">최상세 영상 ↗</a>
+        <a href="webgpu/report.json">측정 데이터 ↗</a>
+      </div>
+    </main>
+    <script>
+      const bench = /*BENCHMARK*/ null
+      const { report, config, positions, imageCounts, levels, detail } = bench
+      const el = (id) => document.getElementById(id)
+      const names = {
+        indexed: '일반 메시',
+        full: '최상세 고정',
+        virtual: '가상화',
+        empty: '배치 전',
+        diff: '최상세와 가상화의 최대 채널 차이 ×8',
+        low: '스캔 재질 512px',
+        clusters: '클러스터',
+        clay: '무광 지형과 암반',
+        balanced: '가상화 1.4px',
+        root: '기본 형상',
+        webgl: 'WebGL 2 고정 메시',
+      }
+      const labels = Object.fromEntries(positions.map(([id, txt]) => [id, txt]))
+      let current = 'wall',
+        zoomed = false
+      const fmt = (v) => v.toLocaleString('ko-KR')
+      const ms = (v) => v.toFixed(2) + ' ms'
+      el('device').textContent = config.cpu + '　·　WebGPU　·　' + config.width + ' × ' + config.height
+      el('playback').textContent = ['indexed', 'full', 'virtual']
+        .map((m) => names[m] + ' ' + report[m].playback.fps.toFixed(2) + 'fps')
+        .join('　 /　 ')
+      for (const [id, txt] of positions) {
+        const b = document.createElement('button')
+        b.dataset.id = id
+        b.textContent = txt
+        b.onclick = () => {
+          current = id
+          render()
+        }
+        el('cameras').append(b)
+      }
+      el('split').oninput = (e) => el('stage').style.setProperty('--split', e.target.value + '%')
+      el('comparison').onchange = render
+      el('zoom').onclick = () => {
+        zoomed = !zoomed
+        render()
+      }
+      function render() {
+        const extra = ['low', 'clusters', 'clay']
+        const study = ['grain', 'wall', 'pass'].includes(current)
+        const sel = el('comparison')
+        if (!study && extra.includes(sel.value)) sel.value = 'full'
+        for (const opt of sel.options) opt.disabled = !study && extra.includes(opt.value)
+        const key = sel.value
+        for (const b of el('cameras').children)
+          b.setAttribute('aria-pressed', String(b.dataset.id === current))
+        const alt = key === 'balanced' || key === 'root'
+        const prefix = extra.includes(key) ? 'study/' : alt ? 'levels/' : 'webgpu/'
+        const base = key === 'webgl' ? 'webgl/virtual' : prefix + key
+        el('before').src = base + '-' + current + '.png'
+        el('detail').hidden = !study
+        if (study) {
+          el('detailFull').href = 'detail/full-' + current + '.jpg'
+          el('detailVirtual').href = 'detail/virtual-' + current + '.jpg'
+          el('detailText').textContent =
+            '2560 × 1440에서 따로 촬영한 가상화 장면은 ' +
+            fmt(detail.virtual[current].triangles) +
+            '면을 그렸습니다.　'
+        }
+        el('alternate').hidden = !alt && key !== 'webgl'
+        if (alt) {
+          const l = levels[key][current]
+          el('alternate').textContent =
+            '왼쪽의 ' +
+            names[key] +
+            '에서는 ' +
+            fmt(l.triangles) +
+            '면을 그렸습니다. 별도로 측정한 장면 전체 중앙값은 ' +
+            ms(l.elapsed.median) +
+            '이고, 같은 실험에서 0.6px는 ' +
+            ms(levels.virtual[current].elapsed.median) +
+            '였습니다. 아래 표는 WebGPU 기본 실험 결과입니다.'
+        } else if (key === 'webgl') {
+          el('alternate').textContent =
+            '왼쪽은 WebGL 2에서 452,656면으로 고정했습니다. 두 화면은 렌더링 API도 다릅니다. 아래 표는 WebGPU 결과입니다.'
+        }
+        el('after').src = 'webgpu/virtual-' + current + '.png'
+        el('png').href = el('after').src
+        el('leftName').textContent = names[key]
+        el('before').alt = names[key] + ' · ' + labels[current]
+        const [, , x = 340, y = 548] = positions.find((p) => p[0] === current)
+        const z = { ridge: 6, aerial: 14, wall: 1.8, pass: 2.5 }[current] ?? 2
+        const style = el('stage').style
+        style.setProperty('--x', (x / 1280) * 100 + '%')
+        style.setProperty('--y', (y / 720) * 100 + '%')
+        style.setProperty('--z', zoomed ? z : 1)
+        for (const im of document.images)
+          im.style.imageRendering = zoomed && z > 3 ? 'pixelated' : 'auto'
+        el('zoom').setAttribute('aria-pressed', String(zoomed))
+        el('zoom').textContent = zoomed ? '전체 화면' : '암반 확대'
+        el('hint').textContent =
+          '경계선을 드래그하거나 방향키로 옮기세요. ' +
+          (key === 'diff'
+            ? '밝을수록 차이가 큽니다.'
+            : study
+              ? ''
+              : '재질과 클러스터는 30cm, 암반 아래, 고갯길에서 볼 수 있습니다.')
+        const r = report.virtual[current]
+        const f = report.full[current]
+        const percent = (100 - (r.triangles * 100) / f.triangles).toFixed(1)
+        const blocks = [
+          ['가상화 삼각형', fmt(r.triangles), '−' + percent + '%'],
+          ['선택한 클러스터', fmt(r.clusters), '개'],
+          ['장면 전체 중앙값', r.elapsed.median.toFixed(2), 'ms'],
+          [
+            '암반 영역 평균 차이',
+            r.affected.mean < 0.001 ? '&lt;0.001' : r.affected.mean.toFixed(3),
+            '/ 255',
+          ],
+        ]
+        el('numbers').innerHTML = blocks
+          .map(
+            ([label, num, unit]) =>
+              '<div><small>' + label + '</small><b>' + num + ' <em>' + unit + '</em></b></div>',
+          )
+          .join('')
+        el('rows').innerHTML = ['indexed', 'full', 'virtual']
+          .map((mode) => {
+            const v = report[mode][current]
+            return (
+              '<tr><th scope="row">' +
+              names[mode] +
+              '</th><td><i style="--length:' +
+              (v.triangles / f.triangles) * 96 +
+              'px"></i>' +
+              fmt(v.triangles) +
+              '</td><td>' +
+              (v.allocated / 1048576).toFixed(1) +
+              ' MiB</td><td>' +
+              ms(v.elapsed.median) +
+              '</td><td>' +
+              ms(v.elapsed.p95) +
+              '</td><td class="desktop">' +
+              (v.gpu ? ms(v.gpu.median) : '—') +
+              '</td></tr>'
+            )
+          })
+          .join('')
+        el('quality').textContent =
+          '화질 수치는 최상세 고정과 가상화를 비교합니다. 암반을 뺐을 때 색이 바뀐 ' +
+          fmt(r.affected.pixels) +
+          '픽셀 중 ' +
+          fmt(r.affected.over12) +
+          '픽셀에서 하나 이상의 색 채널 차이가 12/255를 넘었습니다. 전체 화면에서는 ' +
+          fmt(imageCounts[current]) +
+          '픽셀의 색이 달라졌습니다.'
+      }
+      render()
+    </script>
+  </body>
+</html>

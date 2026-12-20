@@ -1,3 +1,4 @@
+import { playClock } from './host/play-clock'
 import type { Root } from 'react-dom/client'
 import { asIssue, ok, err, type Result } from '../../../src/engine/result'
 import type { SourceFile } from '../../../src/host/platform'
@@ -61,6 +62,7 @@ function session({ workspace, notes, world, original }: Project) {
   })
   const editor: Editor = new Editor(workspace, world, (world) => scene.install(world), original, notes)
   const sessions = new Sessions(editor, scene)
+  const stopPlayClock = playClock(editor)
   const room = new Room(editor)
 
   return {
@@ -85,6 +87,8 @@ function session({ workspace, notes, world, original }: Project) {
     }),
     dispose: () => {
       room.close()
+      stopPlayClock()
+      editor.instances.dispose()
       void sessions.dispose()
       void scene.dispose()
     },
@@ -157,6 +161,8 @@ export function mount(root: Root, initialProject: Project) {
         explorer: projects.folder?.explorer,
         selections: { ...current.editor.selections },
         notes: current.editor.notes,
+        subscriptions: current.editor.instances.size,
+        playback: current.editor.playback.metrics(),
         diskHash: projects.file?.hash,
       }),
     })

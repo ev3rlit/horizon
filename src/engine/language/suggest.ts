@@ -1,4 +1,4 @@
-import type { SourcePath } from '../result.js'
+import { member } from '../declarations.js'
 import type { Cursor } from './cursor.js'
 
 export type Suggestion = {
@@ -30,14 +30,6 @@ type Schema = {
   description?: string
   minimum?: number
   maximum?: number
-}
-function member(input: unknown, key: string | number) {
-  if (input && typeof input === 'object' && Object.hasOwn(input, key))
-    return Reflect.get(input, key) as unknown
-}
-export function descend(input: unknown, path: SourcePath) {
-  for (const part of path) input = member(input, part)
-  return input
 }
 function literals(rule?: Schema) {
   return rule?.enum ?? (rule && Object.hasOwn(rule, 'const') ? [rule.const] : [])

@@ -44,13 +44,23 @@ export function checkedTick(target: number, currentTick: number, rewind = false,
 }
 
 export function unknownEvent(
-  routes: Pick<EventRoutes, 'requiresTarget'>,
+  routes: Pick<EventRoutes, 'requiresTarget' | 'missingComponents'>,
   event: string,
   entity?: string,
   source?: SourcePath,
 ): never {
   const error = missingTarget(routes, event, entity, source)
   if (error) throw new EngineFault(error)
+  const missing = entity && routes.missingComponents?.(event, entity)
+  if (missing?.length)
+    throw new EngineFault(
+      issue('input.component', {
+        kind: 'rejection',
+        phase: source ? 'compile' : 'runtime',
+        path: source ?? ['entity'],
+        context: { event, entity: entity!, missing, committed: false },
+      }),
+    )
   // A replay binds the event and target together. Point at the entire
   // command because either field may be responsible for a missing route.
   const path: SourcePath = source ?? ['event']

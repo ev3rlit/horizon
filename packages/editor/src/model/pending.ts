@@ -77,10 +77,35 @@ function target(change: WorldCommand) {
   }
 }
 
+// A world save may only apply inputs with a complete world command.
+export function localDraft(editor: Editor) {
+  if (editor.composing)
+    return {
+      code: 'composer.pending',
+      path: ['composer'],
+      message: '패널 제작 화면에서 먼저 패널을 저장하거나 제작을 취소하세요.',
+    }
+  if (editor.unsavedWidgets)
+    return { code: 'ui.unsaved', path: [], message: '게임 UI 선언을 해당 도구에서 별도로 저장하세요.' }
+  if (editor.settings.size)
+    return {
+      code: 'settings.pending',
+      path: ['objects', editor.settings.keys().next().value!],
+      message: '패널 속성 변경을 먼저 적용하거나 취소하세요. 변경한 설정은 배치에 저장됩니다.',
+    }
+  if (editor.forms.size)
+    return {
+      code: 'draft.pending',
+      path: ['objects', editor.forms.keys().next().value!],
+      message: '게임 편집 폼에서 미리보기를 확인하고 적용하거나 취소하세요.',
+    }
+}
+
 // All tools name the same input revision. Never let their iteration order
 // decide which value wins when two drafts address the same property.
 export function pendingPlan(editor: Editor) {
-  if (editor.unsavedWidgets) reject('ui.unsaved', [], '게임 UI 선언을 해당 도구에서 별도로 저장하세요.')
+  const blocked = localDraft(editor)
+  if (blocked) reject(blocked.code, blocked.path, blocked.message)
   if (!editor.pendingCount) return editor.game
   const commands = [
     ...Array.from(editor.drafts.values(), fieldChange),

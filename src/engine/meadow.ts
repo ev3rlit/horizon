@@ -1,3 +1,4 @@
+import { trailAt } from './trail.js'
 import type { Ground } from './adaptive.js'
 import type { World, Vec3 } from './world.js'
 import { hash, noise } from './terrain.js'
@@ -21,7 +22,8 @@ export function plant(world: World, terrain: Ground) {
   const tufts: Tuft[] = []
   const level = world.water?.level ?? -Infinity
   const dunes = world.terrain.elevation?.dunes
-  const alpine=!!world.terrain.elevation?.alpine
+  const trail = world.terrain.elevation?.alpine?.trail
+  const alpine = !!world.terrain.elevation?.alpine
   for (const patch of world.meadows ?? []) {
     const face: Vec3 | undefined = terrain.windShadow && patch.windwardThinning ? [0, 0, 0] : undefined
     let salt = world.seed
@@ -47,9 +49,11 @@ export function plant(world: World, terrain: Ground) {
       if (alpine) {
         // Interlace short turf and taller colonies. Keep a continuous mat in
         // the hollows, with a gradual withdrawal from the shingle and scree.
-        density = (.44 + .56*smooth(.18,.59,shelter)) *
-          (1-smooth(.26,.58,Math.hypot(dx,dz))) * (1-smooth(.68,1,radius)) *
-          smooth(.22,.79,y-level)
+        density =
+          (0.44 + 0.56 * smooth(0.18, 0.59, shelter)) *
+          (1 - smooth(0.26, 0.58, Math.hypot(dx, dz))) *
+          (1 - smooth(0.68, 1, radius)) *
+          smooth(0.22, 0.79, y - level)
       }
       // A few sheltered islands persist on dry alluvial ground. Restrict
       // existing candidates instead of regenerating positions per camera.
@@ -58,6 +62,7 @@ export function plant(world: World, terrain: Ground) {
           0.68 * noise(x * 0.113, z * 0.113, salt + 108) + 0.32 * noise(x * 0.45, z * 0.45, salt + 109)
         density *= smooth(0.494, 0.732, islands)
       }
+      if (trail) density *= 1 - (trailAt(trail, x, z)?.wear ?? 0)
       if (random(2) >= density) continue
       // Use the actual 70 cm baseline from the four existing queries.
       // The Studio map extent and instantaneous gusts never affect roots.
@@ -69,15 +74,15 @@ export function plant(world: World, terrain: Ground) {
         if (random(6) < patch.windwardThinning * smooth(0.02, 0.32, exposure) * (1 - 0.8 * sheltered))
           continue
       }
-      const height = alpine ?
-        patch.height * (.63+.53*random(3)) * (.54+.91*shelter) :
-        patch.height * (0.34 + 0.72 * random(3)) * (0.59 + 0.76 * shelter)
+      const height = alpine
+        ? patch.height * (0.63 + 0.53 * random(3)) * (0.54 + 0.91 * shelter)
+        : patch.height * (0.34 + 0.72 * random(3)) * (0.59 + 0.76 * shelter)
       tufts.push({
         id: patch.id + '/' + i,
         family: patch.family,
         center: [x, y, z],
         height,
-        width: height * (alpine ? 1.05 + random(4)*.69 : 0.75 + random(4) * 0.81),
+        width: height * (alpine ? 1.05 + random(4) * 0.69 : 0.75 + random(4) * 0.81),
         yaw: random(5) * 2 * Math.PI,
       })
     }

@@ -15,6 +15,7 @@ import {
   type SourcePath,
   openCatalogs,
   querySchema,
+  referenceSchema,
   domainSchema,
   sweepSphere,
   type Body,
@@ -26,7 +27,6 @@ import { readOperand, located, readSource, source, type Diagnose } from './input
 import { overlaidSource, remapSource } from './locations.js'
 import { entityId } from './program.js'
 import { edge, relatedFields, relations } from './related.js'
-import { storedColumns } from './linked-entity.js'
 import { parse, reject, inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -38,8 +38,8 @@ const comparisons = {
   '<=': (a: Expression, b: Expression) => not(above(a, b)),
   '>=': atLeast,
 }
-const address = z.strictObject({ component: entityId, path: z.array(entityId).min(1).max(32) })
-type Field = { component: string; path?: string[] }
+const address = referenceSchema.pick({ component: true, path: true })
+type Field = z.infer<typeof address>
 function field(value: string): Field {
   const [component, ...path] = value.split('.')
   return path.length ? { component, path } : { component }
@@ -47,9 +47,7 @@ function field(value: string): Field {
 function display(value: string | Field) {
   return typeof value === 'string' ? value : [value.component, ...(value.path ?? [])].join('.')
 }
-const predicate = z.strictObject({
-  component: entityId,
-  path: address.shape.path.optional(),
+const predicate = address.extend({
   op: z.enum(['<', '>', '==', '!=', '<=', '>=']),
   value: z.number(),
 })
@@ -69,15 +67,9 @@ export const entityQuerySchema = z.strictObject({
   predicate: conditionSchema.optional(),
   where: z.array(predicate).min(1).max(64).optional(),
   ...relatedFields,
-  sort: z
-    .strictObject({
-      component: entityId,
-      path: address.shape.path.optional(),
-      order: z.enum(['asc', 'desc']),
-    })
-    .optional(),
+  sort: address.extend({ order: z.enum(['asc', 'desc']) }).optional(),
   select: z
-    .array(z.union([entityId, address]))
+    .array(z.union([entityId, address.required({ path: true })]))
     .min(1)
     .max(128)
     .optional(),
@@ -258,7 +250,7 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
   // numeric columns and a tag none. Never use the storage layout as membership.
   const members = new Set(run.graph.archetypes.flatMap((shape) => shape.components))
   const numeric = new Map(run.graph.columns.map((c) => [c.component, c.entities]))
-  const columns = [...run.graph.columns, ...storedColumns(run, numeric)]
+  const columns = [...run.graph.columns, ...(run.graph.stored ?? [])]
   const readable = new Map(columns.map((c) => [c.component, c.entities]))
   const required = new Set<string>()
   const owners = new Set<readonly string[]>()

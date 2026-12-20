@@ -1,8 +1,7 @@
-import { checkTree } from '../declarations.js'
+import { checkTree, descend } from '../declarations.js'
 import { id } from '../identifier.js'
 import { handlerIndex } from '../composition/reason.js'
 import { errorCode, errorKind, type ErrorSelector, type SourcePath } from '../result.js'
-import { descend } from './suggest.js'
 
 type Origin = { name: string; path: SourcePath }
 const selectorKind = errorKind.optional()

@@ -1,4 +1,5 @@
 import type { Frame } from '../time.js'
+import { keyOf } from '../composition/model.js'
 import type { GamePlan } from '../composition/simulation.js'
 import { asIssue, attempt, EngineFault, issue, type EngineIssue } from '../result.js'
 import { readUI, type UI, type ValueBinding } from './schema.js'
@@ -91,7 +92,7 @@ export class Screen {
   }
   private value(source: ValueBinding) {
     if (source.kind === 'frame') return this.picture.channels[source.path]
-    return this.picture.values[source.entity + '.' + source.component]
+    return this.picture.values[keyOf(source)]
   }
   private resolve() {
     let dirty = false

@@ -1,0 +1,1506 @@
+{
+  "reference": "0be7e5cf30ffdac6c5b63f769fbed710af4f486f7fdffef63dc059649efedf98",
+  "annotations": "437aafb6a65ae9ce842f69d4d24251e752b7b2c8330ffbec4ef2dc07506384c1",
+  "hashes": {
+    "scene": "ddf4b8805a09fac3d71d1bd0afdb41e03c0299ae28fa085d6e8ca3066d1134fe",
+    "tracer": "c14c7d535619aa6c42177aaf81835c5755649791c73ad0f5b3068b9f909422aa",
+    "geometry": "26e1973e4f5624ab2398b4ca09a963955c4eee985e60db9099ac33100440c810",
+    "study": "3061c8582c7f9ce5fd93e1cb163d12ff562e135569578e68ffe996e7a0232c7a",
+    "labels": "8e943abce0551dc02f7c387656e7ce1224f40ad1704174ce63ec43a7b00688b3"
+  },
+  "development": "136d5f860bec9eb19b23cba7361b9044d740ead8db769a8916cef80e25e2dc16",
+  "camera": {
+    "eye": [
+      0,
+      2.16,
+      0
+    ],
+    "target": [
+      0.0748850776421542,
+      2.2603528586099566,
+      -0.9921297943894936
+    ],
+    "fovY": 77.37983
+  },
+  "composition": {
+    "pass": true,
+    "width": 1620,
+    "height": 929,
+    "tolerance": 0.03,
+    "maxPixels": [
+      4.5,
+      3.5
+    ],
+    "maxFraction": [
+      0.002777777777777778,
+      0.003767491926803014
+    ],
+    "deckIoU": 0.9807388898534751,
+    "brief": [
+      [
+        0.0012345679012346067,
+        -0.0003659849300323148
+      ],
+      [
+        0.002662059528794225,
+        -0.02696020199883009
+      ]
+    ],
+    "briefPass": true,
+    "points": [
+      {
+        "name": "roof-west",
+        "kind": "centre",
+        "target": [
+          201,
+          124
+        ],
+        "actual": [
+          200.5,
+          123.5
+        ],
+        "delta": [
+          -0.5,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "roof-east",
+        "kind": "centre",
+        "target": [
+          290,
+          110
+        ],
+        "actual": [
+          290,
+          109.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "port-marker",
+        "kind": "centre",
+        "target": [
+          119,
+          194
+        ],
+        "actual": [
+          117.5,
+          193.5
+        ],
+        "delta": [
+          -1.5,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "control-window",
+        "kind": "centre",
+        "target": [
+          188,
+          210
+        ],
+        "actual": [
+          186,
+          210
+        ],
+        "delta": [
+          -2,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "lower-window",
+        "kind": "centre",
+        "target": [
+          57,
+          597
+        ],
+        "actual": [
+          55.5,
+          596
+        ],
+        "delta": [
+          -1.5,
+          -1
+        ],
+        "pass": true
+      },
+      {
+        "name": "hatch",
+        "kind": "centre",
+        "target": [
+          369,
+          472
+        ],
+        "actual": [
+          368.5,
+          470.5
+        ],
+        "delta": [
+          -0.5,
+          -1.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "stair-lamp",
+        "kind": "centre",
+        "target": [
+          265,
+          489
+        ],
+        "actual": [
+          265.5,
+          489
+        ],
+        "delta": [
+          0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "work-lamp",
+        "kind": "centre",
+        "target": [
+          569,
+          427
+        ],
+        "actual": [
+          569,
+          427
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "gate-lamp",
+        "kind": "centre",
+        "target": [
+          573,
+          549
+        ],
+        "actual": [
+          574,
+          549
+        ],
+        "delta": [
+          1,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "far-lamp",
+        "kind": "centre",
+        "target": [
+          678,
+          478
+        ],
+        "actual": [
+          678,
+          478
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-beacon",
+        "kind": "centre",
+        "target": [
+          821,
+          58
+        ],
+        "actual": [
+          822,
+          58.5
+        ],
+        "delta": [
+          1,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "dish-high",
+        "kind": "centre",
+        "target": [
+          850,
+          137
+        ],
+        "actual": [
+          849.5,
+          136.5
+        ],
+        "delta": [
+          -0.5,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "dish-west",
+        "kind": "centre",
+        "target": [
+          799,
+          212
+        ],
+        "actual": [
+          799,
+          211.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "dish-east",
+        "kind": "centre",
+        "target": [
+          870,
+          245
+        ],
+        "actual": [
+          869.5,
+          245
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-repeater",
+        "kind": "centre",
+        "target": [
+          879,
+          403
+        ],
+        "actual": [
+          879.5,
+          403.5
+        ],
+        "delta": [
+          0.5,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-door",
+        "kind": "centre",
+        "target": [
+          812,
+          518
+        ],
+        "actual": [
+          812.5,
+          517.5
+        ],
+        "delta": [
+          0.5,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-beacon",
+        "kind": "centre",
+        "target": [
+          1184,
+          206
+        ],
+        "actual": [
+          1183.5,
+          206
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-repeater",
+        "kind": "centre",
+        "target": [
+          1217,
+          380
+        ],
+        "actual": [
+          1216.5,
+          379.5
+        ],
+        "delta": [
+          -0.5,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-window",
+        "kind": "centre",
+        "target": [
+          1313,
+          545
+        ],
+        "actual": [
+          1313,
+          545
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge-window",
+        "kind": "centre",
+        "target": [
+          1134,
+          560
+        ],
+        "actual": [
+          1134,
+          560
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge-marker",
+        "kind": "centre",
+        "target": [
+          1206,
+          547
+        ],
+        "actual": [
+          1206,
+          547
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "drum",
+        "kind": "centre",
+        "target": [
+          795,
+          603
+        ],
+        "actual": [
+          795,
+          603.5
+        ],
+        "delta": [
+          0,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "quarters",
+        "kind": "topEdges",
+        "target": [
+          48,
+          172
+        ],
+        "actual": [
+          48,
+          170.5
+        ],
+        "delta": [
+          0,
+          -1.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "quarters",
+        "kind": "topEdges",
+        "target": [
+          364,
+          161
+        ],
+        "actual": [
+          364,
+          160.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "quarters",
+        "kind": "topEdges",
+        "target": [
+          545,
+          231
+        ],
+        "actual": [
+          545,
+          229.5
+        ],
+        "delta": [
+          0,
+          -1.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "quarters",
+        "kind": "topEdges",
+        "target": [
+          615,
+          319
+        ],
+        "actual": [
+          615,
+          319.5
+        ],
+        "delta": [
+          0,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "quarters",
+        "kind": "topEdges",
+        "target": [
+          683,
+          407
+        ],
+        "actual": [
+          683,
+          409.5
+        ],
+        "delta": [
+          0,
+          2.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-module",
+        "kind": "topEdges",
+        "target": [
+          815,
+          452
+        ],
+        "actual": [
+          815,
+          452.5
+        ],
+        "delta": [
+          0,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-module",
+        "kind": "topEdges",
+        "target": [
+          899,
+          454
+        ],
+        "actual": [
+          899,
+          453.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "topEdges",
+        "target": [
+          1146,
+          461
+        ],
+        "actual": [
+          1146,
+          458.5
+        ],
+        "delta": [
+          0,
+          -2.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "topEdges",
+        "target": [
+          1252,
+          452
+        ],
+        "actual": [
+          1252,
+          453.5
+        ],
+        "delta": [
+          0,
+          1.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "topEdges",
+        "target": [
+          1344,
+          457
+        ],
+        "actual": [
+          1344,
+          456.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "topEdges",
+        "target": [
+          966,
+          523
+        ],
+        "actual": [
+          966,
+          522.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "topEdges",
+        "target": [
+          1050,
+          523
+        ],
+        "actual": [
+          1050,
+          522.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "topEdges",
+        "target": [
+          1116,
+          523
+        ],
+        "actual": [
+          1116,
+          522.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "port-rail",
+        "kind": "topEdges",
+        "target": [
+          60,
+          682
+        ],
+        "actual": [
+          60,
+          679.5
+        ],
+        "delta": [
+          0,
+          -2.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "port-rail",
+        "kind": "topEdges",
+        "target": [
+          276,
+          628
+        ],
+        "actual": [
+          276,
+          631.5
+        ],
+        "delta": [
+          0,
+          3.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "port-rail",
+        "kind": "topEdges",
+        "target": [
+          452,
+          591
+        ],
+        "actual": [
+          452,
+          592.5
+        ],
+        "delta": [
+          0,
+          1.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "bottomEdges",
+        "target": [
+          984,
+          576
+        ],
+        "actual": [
+          984,
+          575.5
+        ],
+        "delta": [
+          0,
+          -0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "bottomEdges",
+        "target": [
+          1060,
+          579
+        ],
+        "actual": [
+          1060,
+          579.5
+        ],
+        "delta": [
+          0,
+          0.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "bridge",
+        "kind": "bottomEdges",
+        "target": [
+          1140,
+          585
+        ],
+        "actual": [
+          1140,
+          582.5
+        ],
+        "delta": [
+          0,
+          -2.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "bottomEdges",
+        "target": [
+          1336,
+          583
+        ],
+        "actual": [
+          1336,
+          585.5
+        ],
+        "delta": [
+          0,
+          2.5
+        ],
+        "pass": true
+      },
+      {
+        "name": "starboard-rail",
+        "kind": "rightEdges",
+        "target": [
+          883,
+          620
+        ],
+        "actual": [
+          879.5,
+          620
+        ],
+        "delta": [
+          -3.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "starboard-rail",
+        "kind": "rightEdges",
+        "target": [
+          924,
+          660
+        ],
+        "actual": [
+          926.5,
+          660
+        ],
+        "delta": [
+          2.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "starboard-rail",
+        "kind": "rightEdges",
+        "target": [
+          978,
+          700
+        ],
+        "actual": [
+          973.5,
+          700
+        ],
+        "delta": [
+          -4.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "starboard-rail",
+        "kind": "rightEdges",
+        "target": [
+          1090,
+          800
+        ],
+        "actual": [
+          1089.5,
+          800
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "starboard-rail",
+        "kind": "rightEdges",
+        "target": [
+          1204,
+          900
+        ],
+        "actual": [
+          1206.5,
+          900
+        ],
+        "delta": [
+          2.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-module",
+        "kind": "rightEdges",
+        "target": [
+          947,
+          486
+        ],
+        "actual": [
+          946.5,
+          486
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "centre-module",
+        "kind": "rightEdges",
+        "target": [
+          948,
+          510
+        ],
+        "actual": [
+          947.5,
+          510
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "rightEdges",
+        "target": [
+          1360,
+          471
+        ],
+        "actual": [
+          1356.5,
+          471
+        ],
+        "delta": [
+          -3.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-module",
+        "kind": "rightEdges",
+        "target": [
+          1365,
+          557
+        ],
+        "actual": [
+          1364.5,
+          557
+        ],
+        "delta": [
+          -0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-foundation",
+        "kind": "rightEdges",
+        "target": [
+          1300,
+          606
+        ],
+        "actual": [
+          1300.5,
+          606
+        ],
+        "delta": [
+          0.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "east-foundation",
+        "kind": "rightEdges",
+        "target": [
+          1317,
+          753
+        ],
+        "actual": [
+          1315.5,
+          753
+        ],
+        "delta": [
+          -1.5,
+          0
+        ],
+        "pass": true
+      },
+      {
+        "name": "vanishing-point",
+        "kind": "crossing",
+        "target": [
+          766,
+          523
+        ],
+        "actual": [
+          765.7125364366466,
+          523.0639723430868
+        ],
+        "delta": [
+          -0.2874635633534126,
+          0.0639723430867889
+        ],
+        "pass": true
+      }
+    ]
+  },
+  "geometry": {
+    "uniqueMeshes": 8,
+    "placements": 2594,
+    "instancesByModel": {
+      "Block": 2483,
+      "Cylinder": 72,
+      "Hatch": 9,
+      "Exchanger": 14,
+      "Winch": 3,
+      "Shelter": 2,
+      "Receiver": 11
+    },
+    "lights": 64,
+    "storedTriangles": 4090,
+    "expandedTriangles": 61254,
+    "triangleSaving": 0.9332288503607927,
+    "flatBytes": 4577399,
+    "sharedBytes": 768073,
+    "byteSaving": 0.8322031791416916
+  },
+  "pixels": {
+    "pixels": 1504980,
+    "visibility": 0,
+    "material": 0,
+    "normal": 0,
+    "group": 0,
+    "distance": 0,
+    "maxDepthError": 1.4690471061840071e-12,
+    "examples": [],
+    "pass": true
+  },
+  "rays": {
+    "rays": 200000,
+    "mismatches": 0,
+    "shadows": 55506,
+    "shadowMismatches": 0,
+    "pass": true
+  },
+  "pass": true,
+  "timing": {
+    "cpu": "Apple M1 Max",
+    "arch": "arm64",
+    "node": "v24.18.0",
+    "rays": 50000,
+    "shared": {
+      "buildMs": 76.81541599999997,
+      "frameMs": 2650.410291,
+      "runsMs": [
+        174.62795800000004,
+        181.5726669999999,
+        120.25008300000036,
+        167.10150000000021,
+        102.15212500000052
+      ],
+      "medianMs": 167.10150000000021
+    },
+    "flat": {
+      "buildMs": 628.235625,
+      "frameMs": 18045.130833,
+      "runsMs": [
+        654.6748750000002,
+        628.24325,
+        591.4013340000001,
+        567.7823749999998,
+        559.3811669999996
+      ],
+      "medianMs": 591.4013340000001
+    },
+    "medianSpeedup": 3.5391742982558467
+  },
+  "winter": {
+    "scene": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "light": {
+      "spp": 64,
+      "source": "fc50085f4d3ecbdafaabbe069f0a852c0d344cfa8b6fd6a1ce8e04695030d76c",
+      "peak": 1.0311854976839175e-7,
+      "regions": {
+        "stairBase": {
+          "rect": [
+            168,
+            566,
+            278,
+            637
+          ],
+          "direct": 0.8286038429537972,
+          "indirect": 0.1713961562410369,
+          "emission": 0
+        },
+        "facade": {
+          "rect": [
+            516,
+            446,
+            564,
+            510
+          ],
+          "direct": 0.6949724038619749,
+          "indirect": 0.3050275958399612,
+          "emission": 0
+        },
+        "litSnow": {
+          "rect": [
+            594,
+            576,
+            667,
+            590
+          ],
+          "direct": 0.9103160275104104,
+          "indirect": 0.08968397136101577,
+          "emission": 0
+        },
+        "snow": {
+          "rect": [
+            222,
+            755,
+            734,
+            899
+          ],
+          "direct": 0.946998140913481,
+          "indirect": 0.05300185890336839,
+          "emission": 0
+        },
+        "underBridge": {
+          "rect": [
+            1014,
+            591,
+            1132,
+            664
+          ],
+          "direct": 0.30100434538472737,
+          "indirect": 0.0012647715714638132,
+          "emission": 0.6977308830090667
+        }
+      },
+      "stats": "65f2f6c6bf1c61866a74c511099997000519a2455d374bbe69c8673e6826d2c8"
+    }
+  },
+  "display": {
+    "encoding": "sRGB",
+    "monitor": {
+      "name": "LG HDR WQHD",
+      "profile": "763e57cbdb04cd4d7f6906136ee21b768f9786881aff75ae44b2f1dcd1edd91f",
+      "gamma": 1.96099853515625,
+      "toLinearSRGB": [
+        [
+          1.01106929788,
+          -0.01335525729,
+          0.00208732439
+        ],
+        [
+          -0.00467181869,
+          1.00630258219,
+          -0.00150373349
+        ],
+        [
+          -0.0087902111,
+          -0.05145231807,
+          1.0599727155
+        ]
+      ]
+    },
+    "regions": {
+      "frame": [
+        0,
+        0,
+        1620,
+        929
+      ],
+      "stairs": [
+        1,
+        466,
+        387,
+        701
+      ],
+      "workLamp": [
+        503,
+        370,
+        626,
+        481
+      ],
+      "litSnow": [
+        542,
+        545,
+        757,
+        614
+      ],
+      "lowerFog": [
+        1430,
+        470,
+        1620,
+        901
+      ]
+    },
+    "meanAbsoluteRGB": {
+      "study": {
+        "frame": [
+          11.977563821446132,
+          13.031520684660261,
+          14.872101954843254
+        ],
+        "stairs": [
+          31.441583066916547,
+          33.451008709072866,
+          36.3538419137912
+        ],
+        "workLamp": [
+          33.47718450157475,
+          23.002856515051636,
+          21.386801435581923
+        ],
+        "litSnow": [
+          53.31129086619481,
+          28.993798449612402,
+          20.047253117627232
+        ],
+        "lowerFog": [
+          9.743192086945903,
+          8.438673830748565,
+          10.842080840151423
+        ]
+      },
+      "winter": {
+        "frame": [
+          11.048641177955853,
+          12.951873779053543,
+          13.805287777910669
+        ],
+        "stairs": [
+          25.927769815896813,
+          33.21396758901995,
+          38.74872671149818
+        ],
+        "workLamp": [
+          51.27151541785688,
+          36.64762323298908,
+          25.690324470812275
+        ],
+        "litSnow": [
+          58.20694304010785,
+          36.19966295921807,
+          24.31560498820357
+        ],
+        "lowerFog": [
+          2.7458419831481256,
+          3.927927707900843,
+          5.5167541824398585
+        ]
+      },
+      "walk": {
+        "frame": [
+          13.232571861420086,
+          15.515612832064214,
+          17.72174580393095
+        ],
+        "stairs": [
+          29.35367655164811,
+          38.28738838055341,
+          44.61251240216073
+        ],
+        "workLamp": [
+          62.60499523914158,
+          44.13535486706218,
+          31.3046216948656
+        ],
+        "litSnow": [
+          72.11365015166835,
+          36.19871924502865,
+          28.356252106504886
+        ],
+        "lowerFog": [
+          4.753693979728904,
+          6.707864208084015,
+          7.815166687019172
+        ]
+      },
+      "winterPath": {
+        "frame": [
+          16.819495275684726,
+          23.385930710042658,
+          25.989229757206076
+        ],
+        "stairs": [
+          27.4895491125565,
+          38.378591114540846,
+          44.72127659574468
+        ],
+        "workLamp": [
+          68.50662857979931,
+          51.529846920090826,
+          36.59891598915989
+        ],
+        "litSnow": [
+          70.39400067408157,
+          45.30266262217728,
+          31.681631277384565
+        ],
+        "lowerFog": [
+          11.073867383074857,
+          14.953303211625352,
+          17.628501648552938
+        ]
+      },
+      "without": {
+        "frame": [
+          18.355313691876304,
+          26.792215178939255,
+          29.734666905872505
+        ],
+        "stairs": [
+          28.36915444824165,
+          42.384566199977954,
+          49.19167677213097
+        ],
+        "workLamp": [
+          82.31868453819673,
+          68.33933933933933,
+          54.67838570277595
+        ],
+        "litSnow": [
+          76.75348837209302,
+          52.99211324570273,
+          35.096056622851364
+        ],
+        "lowerFog": [
+          11.200952497252413,
+          15.144767370863354,
+          17.38897301257785
+        ]
+      },
+      "direct": {
+        "frame": [
+          59.71356828662175,
+          96.9748794003907,
+          117.59030618347087
+        ],
+        "stairs": [
+          29.069793848528278,
+          42.91856465659795,
+          49.44898026678426
+        ],
+        "workLamp": [
+          83.29238995092653,
+          69.38658170365487,
+          55.812934886105616
+        ],
+        "litSnow": [
+          77.36872261543647,
+          53.573171553758,
+          35.50273003033367
+        ],
+        "lowerFog": [
+          49.81037977775064,
+          89.23454634265478,
+          114.5881426303578
+        ]
+      },
+      "indirect": {
+        "frame": [
+          84.3757053249877,
+          143.75134486837035,
+          175.99676407659902
+        ],
+        "stairs": [
+          38.40256862528938,
+          69.87085216624408,
+          82.09626281556609
+        ],
+        "workLamp": [
+          93.28587123709075,
+          101.83124588002637,
+          98.4511096462316
+        ],
+        "litSnow": [
+          130.03478260869565,
+          125.50124705089316,
+          120.41894169194472
+        ],
+        "lowerFog": [
+          94.75870069605568,
+          170.48085236292587,
+          214.96436683355722
+        ]
+      },
+      "emission": {
+        "frame": [
+          50.624103310342996,
+          95.6752076439554,
+          119.89680195085649
+        ],
+        "stairs": [
+          48.46030206151472,
+          107.10338441186198,
+          136.58520560026457
+        ],
+        "workLamp": [
+          123.44913205888815,
+          159.51409946531896,
+          175.75258185014283
+        ],
+        "litSnow": [
+          173.94681496461072,
+          182.58038422649142,
+          187.19400067408156
+        ],
+        "lowerFog": [
+          57.32947856881182,
+          102.01879350348028,
+          126.69682500915863
+        ]
+      },
+      "path": {
+        "frame": [
+          15.334940663663305,
+          19.498073728554534,
+          20.097312256641285
+        ],
+        "stairs": [
+          25.07876750082681,
+          30.89839047514056,
+          34.53270863190387
+        ],
+        "workLamp": [
+          54.98366659342269,
+          43.36446202299861,
+          30.18508752655094
+        ],
+        "litSnow": [
+          61.71209976407145,
+          40.19561846983485,
+          26.264914054600606
+        ],
+        "lowerFog": [
+          4.811637562583954,
+          4.812248137745756,
+          4.334228843570644
+        ]
+      },
+      "developed": {
+        "frame": [
+          10.97444683650281,
+          12.47424151815971,
+          14.316858695796622
+        ],
+        "stairs": [
+          25.005401830007717,
+          29.454161613934517,
+          33.52516811817881
+        ],
+        "workLamp": [
+          23.386361971727826,
+          21.221050318611294,
+          21.416611733684903
+        ],
+        "litSnow": [
+          46.89410178631614,
+          27.362655881361643,
+          18.325446579036065
+        ],
+        "lowerFog": [
+          5.464110391989254,
+          3.96610086701673,
+          4.883954084747833
+        ]
+      },
+      "uniform": {
+        "frame": [
+          15.580113356988132,
+          19.56668062034047,
+          20.112303817990938
+        ],
+        "stairs": [
+          25.244405247492008,
+          30.983011795832873,
+          34.54630140006614
+        ],
+        "workLamp": [
+          58.50391855269904,
+          44.159085915183475,
+          30.359994140481945
+        ],
+        "litSnow": [
+          66.04941017863162,
+          41.81691944725312,
+          26.89989888776542
+        ],
+        "lowerFog": [
+          4.812138234216632,
+          4.814104286237636,
+          4.334729515203321
+        ]
+      },
+      "cycles": {
+        "frame": [
+          13.64444311552313,
+          11.73038777923959,
+          12.259352283751278
+        ],
+        "stairs": [
+          23.548847977069784,
+          25.97780840039687,
+          28.80705545143865
+        ],
+        "workLamp": [
+          42.87870797626895,
+          32.8720427744818,
+          21.574086281403353
+        ],
+        "litSnow": [
+          51.7314459049545,
+          30.113784967981125,
+          20.854061341422312
+        ],
+        "lowerFog": [
+          2.3400170961045306,
+          5.387568689705703,
+          6.718561484918793
+        ]
+      }
+    }
+  },
+  "plates": {
+    "study": "e4cdf087fbe35b48a67c35a1a497d04cb1c4552629e8f56a440bdbefb660f062",
+    "winter": "18c28b06d0fddd3b665f43d0c47f7e3612107c239e74365d00f414b73d0c2f0b",
+    "walk": "d72237b75f3d9d4b8dd7b061e618a6bbb96a0e99570b78da15f9b3e8d1841f85",
+    "winterPath": "04cfc1e412fe2ddd9cb66ca426274c075775a6d15ac33c7bdd2e95757b1f5139",
+    "without": "617cb453320909d8b15d333c196266bfee9d7deb6cc6969998a39271e44fbe49",
+    "direct": "f2e6470312d39d0d1a61bd0bc47500b71b5af4c046e53dae5b25f1871ed8970b",
+    "indirect": "dea20c96193f25ba63c1e99f44d55c90b03a2f1cebb31b4771e553fde18e7939",
+    "emission": "21f66521491cacfb7928bfecba0d11843205a8a100398da3628f1224bbecb2f1",
+    "path": "dd1c52ee5af5dc15469e3627d89807cbcb051eec7a6548f8470ac5ab03f720a2",
+    "developed": "05d82276770155eb53689fa3b7d9259ce0c50c64c249462ae0a955a041f72bec",
+    "uniform": "dd20b63ec9a25422343735d71803155dea06a89e545a5d6fd68e6893464d48ec",
+    "cycles": "f9cf820f7f19b6eb021e7204c8e2005cd2c17f12a041614e51a3b97cec1b0e08",
+    "depth": "6e167f479088be343284f83ef2931ffad9e84ebdc6f2ff969721fa3df3a3058c"
+  },
+  "overlay": "4ecf4b2703f86f72571dab2120e12cc4da54f191e0f40d5b926e66290069b83b"
+}

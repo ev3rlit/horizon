@@ -1,3 +1,4 @@
+import { materialMap } from './material-sources'
 import * as T from 'three/webgpu'
 import { hash } from '../engine/terrain'
 import { clamp } from '../engine/time'
@@ -140,7 +141,7 @@ export function grassAtlas() {
     if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping
     t.anisotropy = 4
     t.needsUpdate = true
-    return t
+    return materialMap(t)
   }
   const mat = map(top, true)
   const fin = map(cluster, false)

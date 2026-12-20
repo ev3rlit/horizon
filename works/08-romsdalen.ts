@@ -163,6 +163,8 @@ export default world(
       terrainCulling: true,
       grassReflection: false,
       waterRefraction: true,
+      layeredMaterials: true,
+      gravelRelief: true,
       rockBRDF: true,
     },
   }),

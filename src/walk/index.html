@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11252d" />
+    <link rel="icon" href="data:," />
+    <title>마터호른 산책 · Everlight</title>
+  </head>
+  <body>
+    <main id="surface">
+      <canvas tabindex="0" aria-label="마터호른 자유 탐색"></canvas>
+    </main>
+    <output id="status" role="status">마터호른 지형을 불러오는 중…</output>
+    <output id="info" hidden></output>
+    <details open>
+      <summary>조작법</summary>
+      <p><b>W A S D</b> 이동　<b>Shift</b> 빠르게　<b>드래그</b> 둘러보기　<b>휠</b> 확대</p>
+      <p><b>T</b> 걷기 / 비행　<b>Q E</b> 높이　<b>B</b> 다음 풍경　<b>Home</b> 고갯길</p>
+      <p>
+        <b>Space</b> 시간 정지 / 재개　<b>I</b> 성능　<b>P</b> 사진　<a
+          href="./credits.txt"
+          target="_blank"
+          rel="noopener"
+          >출처</a
+        >
+      </p>
+    </details>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

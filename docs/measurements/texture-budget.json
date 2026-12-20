@@ -1,0 +1,598 @@
+{
+  "browser": "159.0.8154.108",
+  "floor": 366.14059,
+  "summary": [
+    {
+      "limit": 0,
+      "ms": 10.2,
+      "p95": 12.65,
+      "fps": 96.97709,
+      "scene": 542.09776,
+      "dedicated": 175.95718,
+      "peak": 542.09776,
+      "maxReserved": null,
+      "replacement": null,
+      "jump": 0,
+      "worstJump": 0,
+      "completed": 0,
+      "upgrade": null
+    },
+    {
+      "limit": 192,
+      "ms": 10.25,
+      "p95": 12.6,
+      "fps": 96.22838,
+      "scene": 518.97029,
+      "dedicated": 152.8297,
+      "peak": 531.10059,
+      "maxReserved": 165.00002,
+      "replacement": null,
+      "jump": 200.15,
+      "worstJump": 237.2,
+      "completed": 2,
+      "upgrade": 44.7
+    },
+    {
+      "limit": 136,
+      "ms": 10,
+      "p95": 12.55,
+      "fps": 97.90729,
+      "scene": 470.1973,
+      "dedicated": 104.05671,
+      "peak": 483.11259,
+      "maxReserved": 117.00003,
+      "replacement": 470.25,
+      "jump": 446.25,
+      "worstJump": 562.5,
+      "completed": 8,
+      "upgrade": 153.55
+    }
+  ],
+  "quality": [
+    {
+      "mark": "strand",
+      "limit": 136,
+      "visible": 481,
+      "triangles": 835737,
+      "mae": 0.01746,
+      "p99": 1,
+      "over12": 24,
+      "mask": 13171,
+      "maskedMAE": 0.13449,
+      "sceneMiB": 483.11259,
+      "sets": [
+        "crag",
+        "basalt",
+        "cinder"
+      ]
+    },
+    {
+      "mark": "strand",
+      "limit": 192,
+      "visible": 481,
+      "triangles": 835737,
+      "mae": 0.00271,
+      "p99": 0,
+      "over12": 11,
+      "mask": 13171,
+      "maskedMAE": 0.04171,
+      "sceneMiB": 531.10059,
+      "sets": [
+        "crag",
+        "ledge",
+        "basalt",
+        "cinder"
+      ]
+    },
+    {
+      "mark": "gate",
+      "limit": 136,
+      "visible": 170,
+      "triangles": 551949,
+      "mae": 0.0097,
+      "p99": 0,
+      "over12": 133,
+      "mask": 13781,
+      "maskedMAE": 0.43112,
+      "sceneMiB": 467.11659,
+      "sets": [
+        "ledge",
+        "basalt"
+      ]
+    },
+    {
+      "mark": "gate",
+      "limit": 192,
+      "visible": 170,
+      "triangles": 551949,
+      "mae": 0.00402,
+      "p99": 0,
+      "over12": 34,
+      "mask": 13781,
+      "maskedMAE": 0.10662,
+      "sceneMiB": 515.10459,
+      "sets": [
+        "crag",
+        "ledge",
+        "basalt"
+      ]
+    },
+    {
+      "mark": "grains",
+      "limit": 136,
+      "visible": 201,
+      "triangles": 676856,
+      "mae": 0.00252,
+      "p99": 0,
+      "over12": 14,
+      "mask": 14566,
+      "maskedMAE": 0.04497,
+      "sceneMiB": 483.11259,
+      "sets": [
+        "ledge",
+        "basalt",
+        "cinder"
+      ]
+    },
+    {
+      "mark": "grains",
+      "limit": 192,
+      "visible": 201,
+      "triangles": 676856,
+      "mae": 0.00233,
+      "p99": 0,
+      "over12": 14,
+      "mask": 14566,
+      "maskedMAE": 0.04497,
+      "sceneMiB": 531.10059,
+      "sets": [
+        "crag",
+        "ledge",
+        "basalt",
+        "cinder"
+      ]
+    },
+    {
+      "mark": "pool",
+      "limit": 136,
+      "visible": 87,
+      "triangles": 459109,
+      "mae": 0.00594,
+      "p99": 0,
+      "over12": 11,
+      "mask": 1579,
+      "maskedMAE": 0.59025,
+      "sceneMiB": 467.11659,
+      "sets": [
+        "ledge",
+        "basalt"
+      ]
+    },
+    {
+      "mark": "pool",
+      "limit": 192,
+      "visible": 87,
+      "triangles": 459109,
+      "mae": 0.00118,
+      "p99": 0,
+      "over12": 11,
+      "mask": 1579,
+      "maskedMAE": 0.09162,
+      "sceneMiB": 515.10459,
+      "sets": [
+        "crag",
+        "ledge",
+        "basalt"
+      ]
+    },
+    {
+      "mark": "flight",
+      "limit": 136,
+      "visible": 258,
+      "triangles": 646597,
+      "mae": 0.01167,
+      "p99": 1,
+      "over12": 6,
+      "mask": 14814,
+      "maskedMAE": 0.03328,
+      "sceneMiB": 467.11659,
+      "sets": [
+        "crag",
+        "ledge"
+      ]
+    },
+    {
+      "mark": "flight",
+      "limit": 192,
+      "visible": 258,
+      "triangles": 646597,
+      "mae": 0.01167,
+      "p99": 1,
+      "over12": 6,
+      "mask": 14814,
+      "maskedMAE": 0.03328,
+      "sceneMiB": 467.11659,
+      "sets": [
+        "crag",
+        "ledge"
+      ]
+    },
+    {
+      "mark": "return",
+      "limit": 136,
+      "visible": 740,
+      "triangles": 804926,
+      "mae": 0.06582,
+      "p99": 2,
+      "over12": 379,
+      "mask": 17355,
+      "maskedMAE": 1.39956,
+      "sceneMiB": 467.11659,
+      "sets": [
+        "crag",
+        "basalt"
+      ]
+    },
+    {
+      "mark": "return",
+      "limit": 192,
+      "visible": 740,
+      "triangles": 804926,
+      "mae": 0.00001,
+      "p99": 0,
+      "over12": 0,
+      "mask": 17355,
+      "maskedMAE": 0,
+      "sceneMiB": 515.10459,
+      "sets": [
+        "crag",
+        "ledge",
+        "basalt"
+      ]
+    }
+  ],
+  "motion": [
+    {
+      "limit": 0,
+      "frames": 720,
+      "ms": 10.1,
+      "p95": 12.6,
+      "max": 21.2,
+      "fps": 97.60991,
+      "avg": 542.09776,
+      "peak": 542.09776,
+      "maxReserved": 0,
+      "denied": 0,
+      "waiting": 0,
+      "replacements": [],
+      "maxVisible": 470,
+      "upgrades": [],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 37.9,
+          "delay": 0
+        },
+        {
+          "mark": "grains",
+          "complete": 40.3,
+          "delay": 0
+        },
+        {
+          "mark": "pool",
+          "complete": 14.4,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 21,
+          "delay": 0
+        },
+        {
+          "mark": "return",
+          "complete": 19.2,
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "limit": 192,
+      "frames": 720,
+      "ms": 10.3,
+      "p95": 12.6,
+      "max": 20.5,
+      "fps": 95.9808,
+      "avg": 518.9925,
+      "peak": 531.10059,
+      "maxReserved": 165.00002,
+      "denied": 0,
+      "waiting": 0,
+      "replacements": [],
+      "maxVisible": 470,
+      "upgrades": [
+        {
+          "key": "cinder",
+          "frame": 171,
+          "ready": true,
+          "ms": 44.4
+        }
+      ],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 240.4,
+          "delay": 205.7
+        },
+        {
+          "mark": "grains",
+          "complete": 244.5,
+          "delay": 200.5
+        },
+        {
+          "mark": "pool",
+          "complete": 18.4,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 216.5,
+          "delay": 199.8
+        },
+        {
+          "mark": "return",
+          "complete": 240.2,
+          "delay": 221.9
+        }
+      ]
+    },
+    {
+      "limit": 136,
+      "frames": 720,
+      "ms": 10,
+      "p95": 12.5,
+      "max": 20.6,
+      "fps": 97.83007,
+      "avg": 470.1973,
+      "peak": 483.11259,
+      "maxReserved": 117.00003,
+      "denied": 720,
+      "waiting": 45,
+      "replacements": [
+        487.8,
+        474,
+        113.2
+      ],
+      "maxVisible": 470,
+      "upgrades": [
+        {
+          "key": "crag",
+          "frame": 297,
+          "ready": false,
+          "ms": 267.4
+        },
+        {
+          "key": "ledge",
+          "frame": 184,
+          "ready": false,
+          "ms": 280.8
+        },
+        {
+          "key": "basalt",
+          "frame": 412,
+          "ready": true,
+          "ms": 48
+        },
+        {
+          "key": "cinder",
+          "frame": 171,
+          "ready": true,
+          "ms": 45
+        }
+      ],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 605.3,
+          "delay": 562.5
+        },
+        {
+          "mark": "grains",
+          "complete": 244.2,
+          "delay": 199.3
+        },
+        {
+          "mark": "pool",
+          "complete": 18.9,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 493.8,
+          "delay": 474.4
+        },
+        {
+          "mark": "return",
+          "complete": 462.4,
+          "delay": 448
+        }
+      ]
+    },
+    {
+      "limit": 136,
+      "frames": 720,
+      "ms": 10,
+      "p95": 12.6,
+      "max": 25.2,
+      "fps": 97.98451,
+      "avg": 470.1973,
+      "peak": 483.11259,
+      "maxReserved": 117.00003,
+      "denied": 720,
+      "waiting": 46,
+      "replacements": [
+        488.3,
+        466.5,
+        116.3
+      ],
+      "maxVisible": 470,
+      "upgrades": [
+        {
+          "key": "crag",
+          "frame": 298,
+          "ready": false,
+          "ms": 257.3
+        },
+        {
+          "key": "ledge",
+          "frame": 184,
+          "ready": false,
+          "ms": 278.3
+        },
+        {
+          "key": "basalt",
+          "frame": 412,
+          "ready": true,
+          "ms": 49.8
+        },
+        {
+          "key": "cinder",
+          "frame": 171,
+          "ready": true,
+          "ms": 32.3
+        }
+      ],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 570.8,
+          "delay": 538.1
+        },
+        {
+          "mark": "grains",
+          "complete": 238.6,
+          "delay": 201.5
+        },
+        {
+          "mark": "pool",
+          "complete": 12.4,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 473.8,
+          "delay": 462.7
+        },
+        {
+          "mark": "return",
+          "complete": 456.1,
+          "delay": 444.5
+        }
+      ]
+    },
+    {
+      "limit": 192,
+      "frames": 720,
+      "ms": 10.2,
+      "p95": 12.6,
+      "max": 16.2,
+      "fps": 96.47595,
+      "avg": 518.94807,
+      "peak": 531.10059,
+      "maxReserved": 165.00002,
+      "denied": 0,
+      "waiting": 0,
+      "replacements": [],
+      "maxVisible": 470,
+      "upgrades": [
+        {
+          "key": "cinder",
+          "frame": 171,
+          "ready": true,
+          "ms": 45
+        }
+      ],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 235,
+          "delay": 199.3
+        },
+        {
+          "mark": "grains",
+          "complete": 231.3,
+          "delay": 197.9
+        },
+        {
+          "mark": "pool",
+          "complete": 12.7,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 212.1,
+          "delay": 201
+        },
+        {
+          "mark": "return",
+          "complete": 250.1,
+          "delay": 237.2
+        }
+      ]
+    },
+    {
+      "limit": 0,
+      "frames": 720,
+      "ms": 10.3,
+      "p95": 12.7,
+      "max": 22.9,
+      "fps": 96.34427,
+      "avg": 542.09776,
+      "peak": 542.09776,
+      "maxReserved": 0,
+      "denied": 0,
+      "waiting": 0,
+      "replacements": [],
+      "maxVisible": 470,
+      "upgrades": [],
+      "jumps": [
+        {
+          "mark": "gate",
+          "complete": 34.8,
+          "delay": 0
+        },
+        {
+          "mark": "grains",
+          "complete": 34.1,
+          "delay": 0
+        },
+        {
+          "mark": "pool",
+          "complete": 12.5,
+          "delay": 0
+        },
+        {
+          "mark": "flight",
+          "complete": 11,
+          "delay": 0
+        },
+        {
+          "mark": "return",
+          "complete": 12.2,
+          "delay": 0
+        }
+      ]
+    }
+  ],
+  "pressure": {
+    "distinct": 512,
+    "uploads": 1120,
+    "allBytes": 178956288,
+    "trackedPeak": 33546048,
+    "after": 0,
+    "limit": 33554432,
+    "pinned": 0,
+    "reserved": 0,
+    "peak": 33554304,
+    "sets": 0
+  }
+}

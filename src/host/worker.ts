@@ -22,7 +22,7 @@ export const generate: Compiler = async (world, signal, previous) => {
   }
   if (
     !changes.terrain &&
-    ((changes.rocks && world.rocks?.length) || (changes.plants && world.meadows?.length))
+    ((changes.rocks && (world.rocks?.length||world.terrain.profile==='coast')) || (changes.plants && world.meadows?.length))
   ) {
     const ground = previous?.data.terrain
     job.positions = ground?.positions

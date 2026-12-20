@@ -46,10 +46,16 @@ test('Error metrics use all linear RGB components and patch coordinates are top-
   assert.ok(Math.abs(integrateFloor(32) / integrateFloor(64) - 1) < 0.0001)
 })
 
-test('Empty-scene record is readable and every file matches its digest', () => {
+test('Empty-scene record is readable and every file matches its digest', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'everlight-reference-'))
   try {
-    const report = record(empty(), { width: 11, height: 9, seed: 0, mode: 'path' }, [2, 4], -2, dir)
+    const report = await record(
+      empty(),
+      { width: 11, height: 9, seed: 0, mode: 'path' },
+      [2, 4],
+      -2,
+      dir,
+    )
     assert.equal(report.rays.camera, 396)
     assert.equal(report.rays.shadow, 0)
     assert.equal(report.rays.bounce, 0)

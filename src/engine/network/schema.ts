@@ -1,7 +1,14 @@
 import { z } from 'zod'
 import { withParts, type ResultPart } from '../composition/parts.js'
 import { checkTree, freeze } from '../declarations.js'
-import { gameSchema, id, referenceSchema, eventValueSchema, type Ref } from '../composition/schema.js'
+import {
+  gameSchema,
+  id,
+  referenceSchema,
+  eventValueSchema,
+  signalKeySchema as key,
+  type Ref,
+} from '../composition/schema.js'
 import type { GamePart, Part } from '../composition/dsl.js'
 import { gameFragments } from '../composition/assembly.js'
 import { errorCode, resultSchema } from '../result.js'
@@ -142,7 +149,6 @@ export function network(...parts: Part<NetworkPart>[]): Network {
   return networkSchema.parse(doc)
 }
 
-const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}\.[A-Za-z][A-Za-z0-9_-]{0,63}$/)
 const counter = z.int().nonnegative()
 const header = { version: z.literal(1), session: id, epoch: counter.positive() }
 const destination = { ...header, peer: id }

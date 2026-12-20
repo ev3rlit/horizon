@@ -1,3 +1,6 @@
+import { collectDefinitions } from './assembly.js'
+import { storedValues } from './data.js'
+import { editInputs, type FieldSource, type FieldDescription } from './model.js'
 import { nextStream, sampleStream, startStream } from '../random.js'
 import {
   EngineFault,
@@ -41,7 +44,17 @@ import {
   type Branch,
 } from './continuation.js'
 import { checkTree, freeze } from '../declarations.js'
-import { gameSchema, type GameInput, type Game, type Ref, type EventValue } from './schema.js'
+import {
+  gameSchema,
+  initialChangeSchema,
+  type StoredChange,
+  type InitialChange,
+  type GameInput,
+  type Game,
+  type DataValue,
+  type Ref,
+  type EventValue,
+} from './schema.js'
 import { captureValue, invalidValue, matchesChange, type EventRoutes } from './fields.js'
 import { eventBuffer, type BufferOwner, type EventBuffer, type Sent } from './buffer.js'
 import {
@@ -169,6 +182,9 @@ export interface GamePlan
   readonly graph: GameGraph
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
+  sourceOf(ref: Ref): FieldSource | undefined
+  fields(entity: string): readonly FieldDescription[]
+  withInitial(...changes: Part<InitialChange>[]): GamePlan
   checkDuration(seconds: number): void
   restore(snapshot: unknown, observers?: Observers): Simulation
   tryRestore(snapshot: unknown, observers?: Observers): ReturnType<typeof restoreGameResult>
@@ -192,7 +208,7 @@ export const compileGameResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileGame(source, options), 'compile', 'composition.invalid')
 export function compileGame(source: unknown, options: CompileOptions = {}): GamePlan {
   checkTree(source)
-  const ir = freeze(gameSchema.parse(source))
+  const ir = freeze(collectDefinitions(gameSchema.parse(source)))
   const layout = linkGame(
     ir,
     options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra,
@@ -201,6 +217,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     accepts: (event, entity) => layout.actionsFor(event, entity) !== undefined,
     fieldsFor: layout.fieldsFor,
     requiresTarget: layout.requiresTarget,
+    missingComponents: layout.missingComponents,
   }
   function prepare(options: SimulationOptions = {}) {
     return new Simulation(layout, options, prepareInputs(options.inputs, routes))
@@ -224,6 +241,20 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     ...observations(layout),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
+    sourceOf: (ref: Ref) => {
+      const field = layout.sources.get(keyOf(ref))
+      if (!field) return
+      const { schema, initial, ...source } = field
+      return freeze(source)
+    },
+    fields(entity: string) {
+      return freeze(layout.fieldTable.get(entity) ?? [])
+    },
+    withInitial(...parts: Part<InitialChange>[]) {
+      checkTree(parts)
+      const updates = initialChangeSchema.array().min(1).parse(parts.flat())
+      return compileGame(editInputs(ir, layout.sources, updates), options)
+    },
     ...routes,
     checkDuration,
     ...recordings(routes, checkDuration, (seed, inputs) =>
@@ -294,7 +325,9 @@ class Simulation {
   private modifierCount = 0
   private cursor = 0
   private seed: number
+  private atomicDepth = 0
   private revision = 1
+  private data = new Map<string, StoredChange>()
   private generations: Map<string, number>
   private births: Uint32Array
 
@@ -316,6 +349,7 @@ class Simulation {
     this.births = new Uint32Array(layout.names.length).fill(this.revision)
     this.generations = new Map(layout.ir.entities.map((e) => [e.id, this.revision]))
     if (restoring) return
+    this.initializeFields()
     this.initialize()
   }
   static from(layout: Layout, s: Snapshot, observers: Observers) {
@@ -323,6 +357,7 @@ class Simulation {
     const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true)
     run.ctx.tick = canonical(s.tick)
     run.revision = s.revision
+    if (s.data) run.data = storedValues(layout, s.data)
     run.generations = parts.generations
     run.births.set(s.births)
     run.base.set(s.base)
@@ -359,6 +394,7 @@ class Simulation {
         generations: this.ir.entities.map((e) => this.generations.get(e.id)!),
         births: [...this.births],
         base: [...this.base],
+        ...(this.data.size && { data: [...this.data.values()] }),
         causes: [...this.causes],
         modifiers: Array.from(this.modifiers, ([slot, layers]) => ({
           slot,
@@ -408,6 +444,7 @@ class Simulation {
     this.disposed = true
     this.detachListeners()
     this.options = {}
+    this.data.clear()
     this.inputs = []
     this.schedule = new Scheduler<Resume>([])
     this.modifiers.clear()
@@ -420,11 +457,18 @@ class Simulation {
         issue('runtime.disposed', { kind: 'cancelled', context: { committed: false } }),
       )
   }
+  private initializeFields(retained?: (key: string) => boolean) {
+    for (const { name, slot, compute } of this.layout.initializers) {
+      if (retained?.(name)) continue
+      this.base[slot] = this.ctx.values[slot] = finite(compute(this.ctx), name)
+    }
+  }
   private initialize(verify?: (values: Float64Array) => void) {
     this.dirty.fill(1)
     this.earliest = 0
     this.latest = this.dirty.length - 1
     this.settle(true)
+    if (!this.atomicDepth) this.layout.validate(this.ctx)
     verify?.(this.ctx.values)
     if (this.layout.observedChanges.size) this.waveStart = new Map()
     if (this.layout.deadlines.size) {
@@ -458,6 +502,9 @@ class Simulation {
       if (value !== before) this.schedule.arm(slot, value, this.tick)
     }
     changes.clear()
+  }
+  get generation() {
+    return this.revision
   }
   get ir() {
     return this.layout.ir
@@ -530,6 +577,28 @@ class Simulation {
   read(ref: Ref) {
     return this.ctx.values[this.slot(ref)]
   }
+  /** Read a typed leaf. Numeric expressions and subscriptions keep their
+   * narrower read()/reader() contract. A missing optional field is undefined. */
+  value(ref: Ref): DataValue | undefined {
+    this.usable()
+    const key = keyOf(ref)
+    const changed = this.data.get(key)
+    if (changed) return changed.value
+    const field = this.layout.stored.get(key)
+    return field ? field.value : this.read(ref)
+  }
+  fields(entity: string): readonly FieldDescription[] {
+    this.usable()
+    return freeze(this.layout.fieldTable.get(entity) ?? [])
+  }
+  relations(entity: string, role: string, reverse = false) {
+    this.usable()
+    return [...this.layout.relationships.adjacent(entity, role, reverse)]
+  }
+  traverse(entity: string, role: string) {
+    this.usable()
+    return this.layout.relationships.traverse(entity, role)
+  }
   related(entity: string, relation: string) {
     return this.layout.links.get(entity + '.' + relation)
   }
@@ -553,10 +622,23 @@ class Simulation {
   }
   query(...required: string[]) {
     return (
-      this.layout.description.columns
-        .find((c) => c.component === required[0])
-        ?.entities.filter((id) => required.every((k) => this.layout.slots.has(id + '.' + k))) ?? []
+      this.layout.columns
+        .get(required[0])
+        ?.filter((id) => required.every((k) => this.layout.members.has(id + '.' + k))) ?? []
     )
+  }
+  select(id: string) {
+    this.usable()
+    const run = this.layout.queries.get(id)
+    if (!run) throw new EngineFault(issue('query.missing', { kind: 'rejection', context: { id } }))
+    return run(this.ctx)
+  }
+  rows(id: string) {
+    const include = this.ir.queries?.find((query) => query.id === id)?.include ?? []
+    return this.select(id).map((entity) => ({
+      id: entity,
+      relations: Object.fromEntries(include.map((role) => [role, this.relations(entity, role)])),
+    }))
   }
   subscribe(ref: Ref, listener: Listener) {
     const slot = this.slot(ref)
@@ -605,10 +687,13 @@ class Simulation {
     return attempt<EditReport>(
       () => {
         this.begin()
+        let committed = false
         try {
-          const { layout, spawned, despawned, retained, rules } = restructure(
+          const batch = changes(...parts)
+          const { layout, spawned, despawned, retained, rules, events } = restructure(
             this.layout,
-            changes(...parts),
+            batch,
+            this.revision,
           )
           for (let i = this.cursor; i < this.inputs.length; i++) {
             const { event, entity, value } = this.inputs[i]
@@ -638,6 +723,7 @@ class Simulation {
             this.inputs,
             true,
           )
+          next.data = storedValues(layout, batch, this.data, retained)
           next.ctx.tick = this.tick
           next.cursor = this.cursor
           next.revision = this.revision + 1
@@ -683,9 +769,16 @@ class Simulation {
           const cancelledWaits = this.schedule.waiting - flow.waits.length
           for (const entry of restoreFlow(layout, flow, this.tick))
             next.schedule.defer(entry.due, entry.resume)
+          // The candidate owns its scheduler, tentative events and state.
+          // Check combined invariants only after applying its ordinary game inputs.
+          next.atomicDepth++
+          next.initializeFields(retained)
           next.initialize()
           next.findNext()
           next.advanceToTick(this.tick)
+          for (const input of events) next.send(input.event, input.value, input.entity)
+          next.atomicDepth--
+          layout.validate(next.ctx)
           for (const [key, slot] of layout.slots) {
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
@@ -713,6 +806,7 @@ class Simulation {
           for (const [slot, group] of this.listeners)
             if (!retained(this.layout.names[slot])) for (const stop of group.values()) stop()
           this.adopt(next)
+          committed = true
           this.outputs = outputs
           this.decisions.push(...decisions)
           this.diagnostics.push(...errors)
@@ -723,6 +817,13 @@ class Simulation {
             despawned: [...despawned],
             cancelledWaits,
           })
+        } catch (error) {
+          if (!committed && error instanceof EngineFault)
+            throw new EngineFault({
+              ...error.data,
+              context: { ...error.data.context, committed: false },
+            })
+          throw error
         } finally {
           this.end()
         }
@@ -734,6 +835,7 @@ class Simulation {
 
   private adopt(next: Simulation) {
     this.layout = next.layout
+    this.data = next.data
     this.generations = next.generations
     this.revision = next.revision
     this.births = next.births
@@ -1150,6 +1252,7 @@ class Simulation {
         }
       }
       this.settle()
+      if (!this.atomicDepth) this.layout.validate(this.ctx)
       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
         this.committed = true
       for (const { time, resume } of this.deferrals) this.schedule.defer(time, resume)
@@ -1230,8 +1333,10 @@ class Simulation {
     this.ready = []
     this.failures = new ParallelFailures()
     try {
+      this.atomicDepth++
       this.stage(task.action, block.body)
       this.drain()
+      if (this.atomicDepth === 1) this.layout.validate(this.ctx)
     } catch (error) {
       for (const entry of undo) {
         this.base[entry.slot] = entry.base
@@ -1249,6 +1354,7 @@ class Simulation {
       this.latest = -1
       throw error
     } finally {
+      this.atomicDepth--
       this.ready = outer
       this.failures = failures
       this.ctx.payload = task.payload

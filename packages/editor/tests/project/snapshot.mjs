@@ -5,7 +5,11 @@ import { join, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const parent = join(root, 'artifacts/editor/project-explorer')
+const parent = join(
+  root,
+  'artifacts/editor',
+  process.env.PANELS_EVIDENCE === '1' ? 'game-authoring-panels' : 'project-explorer',
+)
 await mkdir(parent, { recursive: true })
 const dir = await mkdtemp(join(parent, 'build-'))
 const cwd = join(dir, 'source')

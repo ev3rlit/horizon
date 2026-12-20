@@ -110,14 +110,19 @@ export function sourceText(text: string, format: Format) {
     const path = getNodePath(node)
     return { key, path: key ? path.slice(0, -1) : path, label: node.value }
   }
-  function range(path: SourcePath): Span | undefined {
+  function range(path: SourcePath, key = false): Span | undefined {
     if (format === 'yaml') {
-      const node = yaml?.getIn(path, true)
+      const parent = key && yaml?.getIn(path.slice(0, -1), true)
+      const node =
+        key && isMap(parent)
+          ? parent.items.find((pair) => isScalar(pair.key) && pair.key.value === path.at(-1))?.key
+          : yaml?.getIn(path, true)
       if (isNode(node) && node.range) return [node.range[0], node.range[1]]
       return
     }
     const root = jsonTree()
-    const node = root && findNodeAtLocation(root, path)
+    const value = root && findNodeAtLocation(root, path)
+    const node = key && value?.parent?.type === 'property' ? value.parent.children?.[0] : value
     if (node) return [node.offset + bom, node.offset + bom + node.length]
   }
   function invalid(): Span {

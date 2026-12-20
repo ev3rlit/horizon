@@ -24,6 +24,53 @@ export type SourceGeometry = {
   uv: Float32Array
 }
 export type Corners = Uint16Array | Uint32Array
+
+// Compute tight bounds from the exact integer positions pulled by the
+// shader. The directory sphere encloses a whole subtree and can be orders
+// of magnitude larger than an individual cluster. No unpacked mesh cache.
+export type Occluded = (x: number, y: number, z: number, r: number) => boolean
+export function clusterBounds(
+  page: PackedPage,
+  words: Uint32Array,
+  out: Float32Array,
+  occluded?: Occluded,
+) {
+  for (let i = 0; i < page.children.length; i++) {
+    let x0 = 65535,
+      y0 = 65535,
+      z0 = 65535,
+      x1 = 0,
+      y1 = 0,
+      z1 = 0
+    const header = words[i + 1]
+    const end = (header >>> 8) + (header & 255)
+    for (let j = header >>> 8; j < end; j++) {
+      const t = words[j]
+      for (let shift = 0; shift < 30; shift += 10) {
+        const at = words[0] + ((t >>> shift) & 1023) * 4
+        const x = words[at] & 65535,
+          y = words[at] >>> 16,
+          z = words[at + 1] & 65535
+        x0 = Math.min(x0, x)
+        x1 = Math.max(x1, x)
+        y0 = Math.min(y0, y)
+        y1 = Math.max(y1, y)
+        z0 = Math.min(z0, z)
+        z1 = Math.max(z1, z)
+      }
+    }
+    const k = (page.start + i) * 4
+    const x = (x0 + x1) / 131070 - 0.5
+    const y = (y0 + y1) / 131070 - 0.5
+    const z = (z0 + z1) / 131070 - 0.5
+    const r = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 131070
+    out[k] = x
+    out[k + 1] = y
+    out[k + 2] = z
+    out[k + 3] = occluded?.(x, y, z, r) ? -1 : r
+  }
+}
+
 function q(x: number) {
   if (!Number.isFinite(x) || x < -0.00001 || x > 1.00001)
     throw Error('Attribute outside the packing domain ' + x)

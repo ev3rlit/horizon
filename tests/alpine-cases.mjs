@@ -27,6 +27,7 @@ export function alpineCase(world, name) {
       break
     case 'instanced':
       delete a.turfDepth
+      delete p.grassColonies
       break
     case 'surface':
       set({ ...withoutStems, turfRelief: false, turfFibres: false })

@@ -26,10 +26,19 @@ export type Write = {
   text: string
 }
 type Receipt = Omit<Write, 'session' | 'text'> & { identity: string }
+export type LibraryStamp = Pick<Snapshot, 'hash' | 'identity'>
 type Scope = { session: string }
+type Selected = Scope & {
+  manifest?: string
+  library?: (LibraryStamp & { text: string; readOnly: boolean }) | { error: EngineIssue }
+}
 type Commands = {
-  choose: [object, Scope & { manifest?: string; state?: never }]
-  resume: [object, (Scope & { manifest?: string; state: Personal }) | null]
+  choose: [object, Selected & { state?: never }]
+  resume: [object, (Selected & { state: Personal }) | null]
+  'publish-library': [
+    Scope & { documentId: string; expected: LibraryStamp | null; text: string },
+    LibraryStamp,
+  ]
   remember: [Scope & { documentId: string; state: Personal }, void]
   forget: [object, void]
   list: [Scope, FileEntry[]]

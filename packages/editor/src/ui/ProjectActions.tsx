@@ -10,6 +10,7 @@ import {
   Check,
   PanelsTopLeft,
 } from 'lucide-react'
+import { localDraft } from '../model/pending'
 import { useRef } from 'react'
 import type { Projects } from '../host/projects'
 import { Button, Modal } from './controls'
@@ -95,6 +96,7 @@ export function ProjectActions({ projects, close }: { projects: Projects; close?
 }
 export function ProjectFeedback({ projects }: { projects: Projects }) {
   const { error, prompt, recovery, profileFailure } = projects
+  const blocked = prompt && localDraft(projects.editor)
   if (profileFailure)
     return (
       <Modal title="개인 설정 저장 실패" close={() => profileFailure.resolve(false)}>
@@ -134,6 +136,7 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {blocked && <p>{blocked.message}</p>}
           <p>
             {projects.layoutChanged && !(prompt.closing && projects.file)
               ? '월드 저장에는 배치가 포함되지 않습니다. 배치를 보관하려면 취소 후 배치 저장을 선택하세요.'
@@ -154,7 +157,7 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
               text="변경 버리기"
               onClick={() => projects.answer(true)}
             />
-            {projects.file && !!(projects.drafts || projects.dirty) && (
+            {!blocked && projects.file && !!(projects.drafts || projects.dirty) && (
               <Button
                 className="primary"
                 disabled={projects.saving}

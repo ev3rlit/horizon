@@ -24,7 +24,11 @@ export const save = (dir, name, data) =>
 export async function scenario(label, test, { userLaunch = false } = {}) {
   if (userLaunch) assert.equal(mode, 'standalone')
   assert.ok(['dev', 'asar', 'standalone'].includes(mode))
-  const base = join(root, 'artifacts/editor/project-explorer')
+  const base = join(
+    root,
+    'artifacts/editor',
+    process.env.PANELS_EVIDENCE === '1' ? 'game-authoring-panels' : 'project-explorer',
+  )
   await mkdir(base, { recursive: true })
   const dir = await mkdtemp(join(base, label + '-' + mode + '-'))
   const tmp = await mkdtemp(join(tmpdir(), 'everlight-editor-'))

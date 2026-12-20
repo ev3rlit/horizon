@@ -424,6 +424,36 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       })
     assert.deepEqual((await change(refsUri, 2, { text: JSON.stringify(sites) })).diagnostics, [])
     await close(refsUri)
+    const fieldUri = 'file:///work/encounter.game.json'
+    const nested = JSON.stringify({
+      version: 1,
+      types: { Health: { type: 'struct', fields: { current: { type: 'number', default: 120 } } } },
+      templates: { Character: { components: ['Health'] } },
+      entities: [{ kind: 'entity', id: 'Rowan', bases: ['Character'], components: [], rules: [] }],
+      systems: [],
+      queries: [
+        {
+          kind: 'query',
+          id: 'Living',
+          requires: ['Health'],
+          where: {
+            kind: 'above',
+            left: { kind: 'ref', component: 'Health', path: ['current'] },
+            right: 0,
+          },
+        },
+      ],
+    })
+    const declared = nested.indexOf('"current"'),
+      used = nested.lastIndexOf('"current"')
+    assert.deepEqual((await open(fieldUri, 'json', nested)).diagnostics, [])
+    assert.deepEqual(await definitions(fieldUri, column(used + 2)), [
+      { uri: fieldUri, range: range(declared, declared + 9) },
+    ])
+    const fieldTypo = await change(fieldUri, 2, { range: range(used, used + 9), text: '"curent"' })
+    assert.deepEqual(fieldTypo.diagnostics[0].range, range(used, used + 8))
+    assert.equal(fieldTypo.diagnostics[0].data.reference.examples[0].subject, 'Rowan.Health.curent')
+    await close(fieldUri)
     const deniedUri = 'file:///work/거부.game.json'
     const deniedText = JSON.stringify({
       version: 1,
@@ -507,7 +537,9 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       (await change(priceUri, 2, { range: fix.range, text: fix.newText })).diagnostics,
       [],
     )
-    const [outerRate, innerRate, initializerUse, bodyUse] = [...repaired.matchAll(/"quote"/g)].map((x) => x.index)
+    const [outerRate, innerRate, initializerUse, bodyUse] = [...repaired.matchAll(/"quote"/g)].map(
+      (x) => x.index,
+    )
     for (const [usage, definition] of [
       [initializerUse, outerRate],
       [bodyUse, innerRate],

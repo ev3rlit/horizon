@@ -1,0 +1,2162 @@
+[
+  {
+    "id": "Shelf_01",
+    "mesh": "bf2ff8bef60025c079565fd1926b8476",
+    "maps": [
+      "965ce260ce114308026fe98260cd482a",
+      "3ccf77ba277b06f29e3e68233a83bae7",
+      "b0044e2cc568cd2a7f906ca56f473542"
+    ],
+    "source": "https://polyhaven.com/a/Shelf_01"
+  },
+  {
+    "id": "wooden_table_02",
+    "mesh": "a17c24e5366a0f7ad5522b88a4a9ea85",
+    "maps": [
+      "07075a87918208594260c86c727e4396",
+      "63ac7819b624149e77ae9459472ded6d",
+      "8ee06c71a226e7f53b2ba53da79a55be"
+    ],
+    "source": "https://polyhaven.com/a/wooden_table_02"
+  },
+  {
+    "id": "WetFloorSign_01",
+    "mesh": "2a027a15ce3f42cbc2e9392361fd180b",
+    "maps": [
+      "831604f9f4bacc1308c4cbe4e05e575d",
+      "ee729a65845b94147710d554ffa46b5f",
+      "a77d2ff7c1ecf95da1830d8ec94efebb"
+    ],
+    "source": "https://polyhaven.com/a/WetFloorSign_01"
+  },
+  {
+    "id": "painted_wooden_nightstand",
+    "mesh": "7643d3fb660b2416d38c2e7964ba816d",
+    "maps": [
+      "7ca7bf109ce5eea128b8c2b478795858",
+      "4598a8c32374362f3a3e18fac2b0decc",
+      "d4ef49fba68617442d8366c635167aaf"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_nightstand"
+  },
+  {
+    "id": "painted_wooden_shelves",
+    "mesh": "964b327c4effc165624d160cdf2ee96c",
+    "maps": [
+      "42dc5354c0626a2e13619f8df6fc260f",
+      "2a1f2f0dd9fd556ca8809fd7a133bf3d",
+      "e97521e691aa2c5c15fa5634e7bdef8a"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_shelves"
+  },
+  {
+    "id": "painted_wooden_table",
+    "mesh": "c16d1a074ea0c6c3261b0deceef852f7",
+    "maps": [
+      "3a253099ecc035aa80f3ae633e55e561",
+      "d1474ded60a288e50e884eaa2356046f",
+      "37ccff67b9d7a02199124d784995e89b"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_table"
+  },
+  {
+    "id": "painted_wooden_bench",
+    "mesh": "ed331b50f955852f007313c1a75c2e2d",
+    "maps": [
+      "60c7d0f34f52b1003345d318e35f468d",
+      "08b74bebcff262c14beae35a4f7b3405",
+      "754ecc7f47b1e5d032e45e22334954f1"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_bench"
+  },
+  {
+    "id": "office_notepads",
+    "mesh": "d749a23361b8d854fad7a03a80b4cc6d",
+    "maps": [
+      "8e0b41ecab0c337761582b50499b465c",
+      "ab84db9081b5fa234edd539d8ac8d8bf",
+      "9232150728af44604f8ec2dc6c409084"
+    ],
+    "source": "https://polyhaven.com/a/office_notepads"
+  },
+  {
+    "id": "painted_wooden_stool",
+    "mesh": "cf312e0df28055cbbf174584a01943c5",
+    "maps": [
+      "3118c86c770a6907d0347276deebd96c",
+      "4518ff0d1d7dbf0c5cc2d06777e92a97",
+      "9ffee9bb29a95f4ef24efb415b14f0b6"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_stool"
+  },
+  {
+    "id": "chinese_sofa",
+    "mesh": "6d5166585d031df7e90cb264780ec5b8",
+    "maps": [
+      "6c7f09885790b40d7b21df59ec2e9952",
+      "83753c91cce4ee813ef24a8863053d24",
+      "dcd64dc00367f4dbfabd0d94eb18b5b0"
+    ],
+    "source": "https://polyhaven.com/a/chinese_sofa"
+  },
+  {
+    "id": "painted_wooden_chair_01",
+    "mesh": "7fd011acaef4730770108a7932191768",
+    "maps": [
+      "94c34f4a211eec5bd30017564e09be4c",
+      "5150e3034d2f69b0d7f0576955e51e3e",
+      "2ee02ed8f2dda4303428eaf6443f928a"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_chair_01"
+  },
+  {
+    "id": "chinese_screen_panels",
+    "mesh": "f3ec2d7d0c14165e764e930112a31616",
+    "maps": [
+      "5aa7494de265d99a25e0c86daa2137a5",
+      "5aefa3e752c297f545890b23f1d3397d",
+      "2280069ab77f92ddab27cd93098d5253"
+    ],
+    "source": "https://polyhaven.com/a/chinese_screen_panels"
+  },
+  {
+    "id": "cement_bag",
+    "mesh": "aede43649a3d7b116eb2bdb427e8e593",
+    "maps": [
+      "68ce7268114b04a53547350c4356e6fa",
+      "41aadb053e937f40139d17e8f87cc7a7",
+      "48a87e3e4cc3e0f2af378c94000219e3"
+    ],
+    "source": "https://polyhaven.com/a/cement_bag"
+  },
+  {
+    "id": "CheeseBox_01",
+    "mesh": "283aff7d88c087c7c991df9a62f6803f",
+    "maps": [
+      "4ab5e5ba0370e690924400c1d6cefd6c",
+      "8ad6b04303e8a6f4c1df7e7fdf8f40fc",
+      "4dd96acb3fca36eaa356c9c180a22dcf"
+    ],
+    "source": "https://polyhaven.com/a/CheeseBox_01"
+  },
+  {
+    "id": "WoodenTable_01",
+    "mesh": "b764ee635684db5cc2c06288d51a3c14",
+    "maps": [
+      "be2bf3134566e1280412d191bd6657f8",
+      "ac08715658eaf47e6df70a6026231fd2",
+      "266842045283ef1ea475386172e8aa2f"
+    ],
+    "source": "https://polyhaven.com/a/WoodenTable_01"
+  },
+  {
+    "id": "painted_wooden_cabinet_02",
+    "mesh": "00b400f46d4a95cc51abfb1361b30184",
+    "maps": [
+      "2f41fe301044d30f852ca526334b77a4",
+      "0af50294d21a0686a4bdfd4ef82da5c1",
+      "e4e6a5138eb5b78e591cec0dc39f3e6d"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_cabinet_02"
+  },
+  {
+    "id": "dining_table",
+    "mesh": "13227e80b4c213bd7fee570e0b23fe8c",
+    "maps": [
+      "a309bb6839c628305059775d7480c8b7",
+      "f9e982c15242ff9e544d4968c377abb2",
+      "0be0f4618ef26ce517ebf049e90bcc7c"
+    ],
+    "source": "https://polyhaven.com/a/dining_table"
+  },
+  {
+    "id": "chinese_stool",
+    "mesh": "a2951579ea0f4421b754331fb748d6f2",
+    "maps": [
+      "10519c09d42b36c461540f3e727df211",
+      "8b15a90085107867de316844cf03b3d7",
+      "d73e325e36b12467d98283648bf98c10"
+    ],
+    "source": "https://polyhaven.com/a/chinese_stool"
+  },
+  {
+    "id": "painted_wooden_chair_02",
+    "mesh": "4902f84dc60b9515a0cfde6a0b860a0e",
+    "maps": [
+      "79fd20a344e8f5ddfa9142e9dfb0fd8a",
+      "0e5264fe0c722d667222fca3c5f54fb9",
+      "f3f2482f1674556ba1541cc478d5d30b"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_chair_02"
+  },
+  {
+    "id": "russian_food_cans_01",
+    "mesh": "0abf139e24697f4ae88224df21a4015c",
+    "maps": [
+      "bc1110c0388b5451ce825d53134a33ef",
+      "db6a5bae2597e8970e2ddf7171d4613c",
+      "3e11cb0857bf09ea7cee78f338b7e4c4"
+    ],
+    "source": "https://polyhaven.com/a/russian_food_cans_01"
+  },
+  {
+    "id": "medical_tape",
+    "mesh": "aa7db00177e14fdae5cb7b0b5d24db4c",
+    "maps": [
+      "3f95a4cb1e421c8f21b927b81c6f8c56",
+      "bd8072f032708114a45b1c4a90697c34",
+      "a2803603e7881f3a8296e805386e8948"
+    ],
+    "source": "https://polyhaven.com/a/medical_tape"
+  },
+  {
+    "id": "barrel_03",
+    "mesh": "6993587e3ef8e0603334e615ab292288",
+    "maps": [
+      "6e77dc1af60c48787fd80dbbcf125040",
+      "fd181365eb7397d55773987d145f0420",
+      "3520338e30b4d257745db34848098688"
+    ],
+    "source": "https://polyhaven.com/a/barrel_03"
+  },
+  {
+    "id": "WoodenTable_02",
+    "mesh": "e36320501a385c756b842bcb73139292",
+    "maps": [
+      "fc9095965ee8302713e8a6792028c6af",
+      "46082ace0e2b44d6eabe554c88542e2b",
+      "dd4c7c83484ae80e9e8a7651275376cf"
+    ],
+    "source": "https://polyhaven.com/a/WoodenTable_02"
+  },
+  {
+    "id": "bronze_ray_statue",
+    "mesh": "d08f1f1432e217201b3bc0e4347f0e88",
+    "maps": [
+      "5b88e7be29a2e1da76328b5d07cf9eee",
+      "c3fe41d3c746e5ea91f225b01950c23a",
+      "220d89f36611d8923262f9d3192532df"
+    ],
+    "source": "https://polyhaven.com/a/bronze_ray_statue"
+  },
+  {
+    "id": "Television_01",
+    "mesh": "d28775c3746a6e7b0afa5fd217acbc44",
+    "maps": [
+      "bf1b3d0563c279557acfed2402c421b1",
+      "3adb4f6549cc69edf82ccd8daa8e13cd",
+      "b83392294cc663520e448f698b86da56"
+    ],
+    "source": "https://polyhaven.com/a/Television_01"
+  },
+  {
+    "id": "combination_wrench",
+    "mesh": "3091a90fc9d13c3faf92abfa6a815070",
+    "maps": [
+      "6566783fa1e6904fce6862988a1a8db3",
+      "9c193ca77a5c5228c2f932d35357cbd4",
+      "c628f3cfd49e98cdff1ffd3024221ff1"
+    ],
+    "source": "https://polyhaven.com/a/combination_wrench"
+  },
+  {
+    "id": "croissant",
+    "mesh": "8d343f5c5ea635334c05bd74a7f13fab",
+    "maps": [
+      "4c60b005947f78e0b8049b017a5ce87d",
+      "adc1a59a97372d92926e40b06e35f39e",
+      "816e24b4ef3357893348ec279720786d"
+    ],
+    "source": "https://polyhaven.com/a/croissant"
+  },
+  {
+    "id": "ClassicNightstand_01",
+    "mesh": "a97360812af4796a6abf592b4f893b51",
+    "maps": [
+      "5c4482658007e18e9c73666e44b955b7",
+      "2238bf1c92152c6650cc3e45263e8b3d",
+      "c935951f5c188a202957753dd42b2e70"
+    ],
+    "source": "https://polyhaven.com/a/ClassicNightstand_01"
+  },
+  {
+    "id": "sweet_potato",
+    "mesh": "99cf4fdf834236f7bac73f432b42fb6e",
+    "maps": [
+      "eaa396dc2a730e603024b55bc18dee02",
+      "9432aeb9bf8cc3b1677419e4839657ea",
+      "bd400b4593c4c58a213a03ae1f20d94b"
+    ],
+    "source": "https://polyhaven.com/a/sweet_potato"
+  },
+  {
+    "id": "carved_wooden_plate",
+    "mesh": "70499c8019359d859577d9f7eef46091",
+    "maps": [
+      "f4c0f569c128db22906a209905cf3e90",
+      "b492a0465ff80fc5aff3433991fdc554",
+      "e9a523f6b0a9851b7b9e9855fa83f896"
+    ],
+    "source": "https://polyhaven.com/a/carved_wooden_plate"
+  },
+  {
+    "id": "cross_pein_hammer",
+    "mesh": "0eac8ed75a04d4e522ec8364152ba212",
+    "maps": [
+      "33ad385e7a34e15afdb79fd663e70305",
+      "1e14a6855fca3de58e666a1500cb4ade",
+      "e23646279fb6c6da1d27e12f55b4d6e4"
+    ],
+    "source": "https://polyhaven.com/a/cross_pein_hammer"
+  },
+  {
+    "id": "wooden_axe_02",
+    "mesh": "b4a0979c424f7abc64767fc6a4f96b6e",
+    "maps": [
+      "67596c95bb31ab05d9392e9cb127fc58",
+      "502fbd0b210a34c6c4ae38c449130e3e",
+      "95c1daa059dc0f55c4f803df7d9da458"
+    ],
+    "source": "https://polyhaven.com/a/wooden_axe_02"
+  },
+  {
+    "id": "ceramic_vase_04",
+    "mesh": "1abf7cc9d6a6b5db009320dda7738235",
+    "maps": [
+      "12dffd624e864a81e1172cf81fdc0c9f",
+      "c13afa45f2658f08621c2e2f5c453700",
+      "fe9707c1f135a8edff329de7b4b4b94b"
+    ],
+    "source": "https://polyhaven.com/a/ceramic_vase_04"
+  },
+  {
+    "id": "painted_wooden_cabinet",
+    "mesh": "c86f9e483a0da1d5a9f68b08099a4166",
+    "maps": [
+      "cab7d6088249cb2687e0c79b2cdf62c5",
+      "e39fdc39e2fce036fd7a904ea3862671",
+      "616ce8f1c545087c463b79e7bea952a6"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_cabinet"
+  },
+  {
+    "id": "leather_cleaner_can",
+    "mesh": "ab693e849efd9f7c635d01c4cde5ec13",
+    "maps": [
+      "d20af477202c7000908743d6dd93c9e7",
+      "233a81e4c1dbd4fcaaae0273afff4b32",
+      "31028b196617ac385f10c4889005873c"
+    ],
+    "source": "https://polyhaven.com/a/leather_cleaner_can"
+  },
+  {
+    "id": "WoodenTable_03",
+    "mesh": "6178a4601d760a85a4e9dcc62909704c",
+    "maps": [
+      "ecae62b62687a36123e7bbd839cb60cb",
+      "e1f3bc98701e2023e04693a161a1f19e",
+      "8660444d93aa788ec5358fe9a7a10476"
+    ],
+    "source": "https://polyhaven.com/a/WoodenTable_03"
+  },
+  {
+    "id": "crowbar_01",
+    "mesh": "5fe50025f7bdc916bc704db503a8ca79",
+    "maps": [
+      "969ba5b2defceabc84bd4ed843e5b326",
+      "edd20b07d164710326340f8badd0cefd",
+      "9e4c3ac1e4b66d54bbc61cc4f6440d9f"
+    ],
+    "source": "https://polyhaven.com/a/crowbar_01"
+  },
+  {
+    "id": "flathead_screwdriver",
+    "mesh": "69b4ed86011a6b42627a3ee947dd55e1",
+    "maps": [
+      "b03ae253194e804f3f974e6fe1fbf65c",
+      "55f9df0e8082c1a59183f3c51e64d767",
+      "11017a7efe43289c8657b5d8cb8dc0a4"
+    ],
+    "source": "https://polyhaven.com/a/flathead_screwdriver"
+  },
+  {
+    "id": "television_02",
+    "mesh": "2d486ed0c0d589cdb4b2acaf65242773",
+    "maps": [
+      "a80b482e7aa0b57c93978c11cc0d0a1b",
+      "f7f3e0ea914c0fa01e3be02fc4146b3e",
+      "607a19871471d04b32924fe0138b5423"
+    ],
+    "source": "https://polyhaven.com/a/television_02"
+  },
+  {
+    "id": "chinese_tea_table",
+    "mesh": "8dcb405bff1e509e3c846278ce2f3ad9",
+    "maps": [
+      "eec9f6e3d2c3f7335abd4760e3a30ba2",
+      "f3398ab803461ee8247b05ad9b9992ba",
+      "c87805fa83058c7d08056446b0589f7e"
+    ],
+    "source": "https://polyhaven.com/a/chinese_tea_table"
+  },
+  {
+    "id": "ceramic_vase_01",
+    "mesh": "73f8a0f911f2d377e3b925b0ae9c7d4c",
+    "maps": [
+      "52337c4fedc46490476d46a8950e1d6b",
+      "46081f52a4e9bb58d706477318627a22",
+      "14e56f6d0f810525ddcf9305fa09f495"
+    ],
+    "source": "https://polyhaven.com/a/ceramic_vase_01"
+  },
+  {
+    "id": "handsaw_wood",
+    "mesh": "a6c9236ed8f9201bbd13f1ef984b21ca",
+    "maps": [
+      "87f284a7b1b1ef73a72acbd67082accb",
+      "3d4b36392ce0517862f9c45fce6ca5eb",
+      "d17f9336d40d0dffd54bece4918cf435"
+    ],
+    "source": "https://polyhaven.com/a/handsaw_wood"
+  },
+  {
+    "id": "sledgehammer_01",
+    "mesh": "2194707d7c8362e9b212684204241e8f",
+    "maps": [
+      "4ad307a3d4b4207a26a2cb95850bb755",
+      "346fed1051aa194d6d11f64ba5066943",
+      "e23c3430ba00ef62607d8aed59ea5c38"
+    ],
+    "source": "https://polyhaven.com/a/sledgehammer_01"
+  },
+  {
+    "id": "brass_vase_03",
+    "mesh": "be8d72f282ef5de9fdc735e45edf8a00",
+    "maps": [
+      "1a1ce2f882a08973d8b21d84ce6f4693",
+      "f79953ac3da8a7de9756057ff67882c5",
+      "a8a5c16376688c4e0133a88a340fbd6c"
+    ],
+    "source": "https://polyhaven.com/a/brass_vase_03"
+  },
+  {
+    "id": "baseball_bat",
+    "mesh": "fc392542820c15b72cd8c594848669e9",
+    "maps": [
+      "7ecb115c430aaac127701b2b7e154746",
+      "62b51a3923a54d9f08028cf8a16aacc8",
+      "1dd3a4b4d6bb0e16d7b0e4622df45048"
+    ],
+    "source": "https://polyhaven.com/a/baseball_bat"
+  },
+  {
+    "id": "chinese_armchair",
+    "mesh": "7575b1f0e7de094e7c1cbebf610e5da0",
+    "maps": [
+      "5ae99f09fe8a767d4ecd49c86539d46d",
+      "ba905cf32062cf2869ec39f7adbb95b8",
+      "ed3bece412754abf3aa2c5f6bc6aa9de"
+    ],
+    "source": "https://polyhaven.com/a/chinese_armchair"
+  },
+  {
+    "id": "Barrel_01",
+    "mesh": "e9f1036a183a1747aea6d40c556d7410",
+    "maps": [
+      "a36cd738a17cab52dc4c264a03b2848b",
+      "f49be8d1ab465c944380b9d565c6ab47",
+      "ccfe5da162b909fe98f4780e41cc1233"
+    ],
+    "source": "https://polyhaven.com/a/Barrel_01"
+  },
+  {
+    "id": "Barrel_02",
+    "mesh": "7340fa43610b7a983a1b352574427b64",
+    "maps": [
+      "7d879597fa5cae9ef9095b259ccaf9fb",
+      "fa1022a8d9206af8c1997db0a9597170",
+      "2c4ab82215e0bc4d0b173c79bc18f15a"
+    ],
+    "source": "https://polyhaven.com/a/Barrel_02"
+  },
+  {
+    "id": "tongue_groove_pliers",
+    "mesh": "c4b9947dd250ea36f21a6ee20db1a2c3",
+    "maps": [
+      "4029f1bb1af691898f12c92fcf8917f3",
+      "dc2cfc5bc863666648ae215f889725d5",
+      "3f963c7dae10f77d9d7df608221884f0"
+    ],
+    "source": "https://polyhaven.com/a/tongue_groove_pliers"
+  },
+  {
+    "id": "fire_alarm",
+    "mesh": "517104e2e304785ae0425efb479bca80",
+    "maps": [
+      "43ddc895bc8eadfc583f0ded6ed4567f",
+      "45faa21f22b249704acf2ca86d17461d",
+      "d1f8f0db345f229194be811413ca4c5f"
+    ],
+    "source": "https://polyhaven.com/a/fire_alarm"
+  },
+  {
+    "id": "baseball_01",
+    "mesh": "cef635f66cb787d13c6d55cf5d1fb701",
+    "maps": [
+      "516deec9f6790472953f58b83f914266",
+      "73b602ac7dcbd8c739cf5c6499e714ca",
+      "3afe9705ebbab77aba56016c04e9c141"
+    ],
+    "source": "https://polyhaven.com/a/baseball_01"
+  },
+  {
+    "id": "vintage_day_bed",
+    "mesh": "845d084810f5361db23508b3903a0d45",
+    "maps": [
+      "240104a7390e20898a234297b9030fac",
+      "273b3d446777942c7df2154465789777",
+      "d7278e9bb05a5e612a71ef7b493e0be9"
+    ],
+    "source": "https://polyhaven.com/a/vintage_day_bed"
+  },
+  {
+    "id": "postcard_set_01",
+    "mesh": "07fdeedc2eebb6fa9d65b7ba10b3857e",
+    "maps": [
+      "82e0e8ab1f624da23b279942f8958e4d",
+      "3da7451326f0bbed50a548f0c1934f31",
+      "0ffd581657d1912127e1beda9cfbce2c"
+    ],
+    "source": "https://polyhaven.com/a/postcard_set_01"
+  },
+  {
+    "id": "sofa_02",
+    "mesh": "024d6f57a7c2ee7915430cd6e1c2651e",
+    "maps": [
+      "0452c7d8dd3ef414d5ed3055085028a1",
+      "968528a369bced172d34275dba5aebf1",
+      "78799d978a1117ba83dbffed9af0fa33"
+    ],
+    "source": "https://polyhaven.com/a/sofa_02"
+  },
+  {
+    "id": "fish_knife",
+    "mesh": "edac44fb7f70ffa37e77fe4c033d9e2b",
+    "maps": [
+      "1da666c48f4d829d39c7704f59e42606",
+      "09816358d5463890798a4300ce22c29d",
+      "406270d76b375bd88a137edb1c8a76ad"
+    ],
+    "source": "https://polyhaven.com/a/fish_knife"
+  },
+  {
+    "id": "carved_wooden_elephant",
+    "mesh": "5cd91fb8045cc4bbfa0248b8d2f96b5d",
+    "maps": [
+      "40a5db4e497b0bd9df48800c5ff89376",
+      "5e512920c44490d06f5f0116b9dcaa6d",
+      "711a67787c1e0a1bd6fde82ac8c71aa6"
+    ],
+    "source": "https://polyhaven.com/a/carved_wooden_elephant"
+  },
+  {
+    "id": "ceramic_vase_02",
+    "mesh": "39b375411e2dd303ac86c17cb1ded216",
+    "maps": [
+      "767b3412c76a91ddc807d69b5b34df96",
+      "05e671a686f54f3add772305cf531045",
+      "cc2ad94640549ada75e9363d4ce8da5c"
+    ],
+    "source": "https://polyhaven.com/a/ceramic_vase_02"
+  },
+  {
+    "id": "side_table_01",
+    "mesh": "344e55dbf8dc39b1bca0ca66b956a8dc",
+    "maps": [
+      "858d3b2c5f7f4c733a5c6a32183b11de",
+      "9252911489f1024faad8bb1443d31d9e",
+      "79435258a51369b735349763689f1cba"
+    ],
+    "source": "https://polyhaven.com/a/side_table_01"
+  },
+  {
+    "id": "brass_vase_04",
+    "mesh": "870b9b1d2a6cb2f236afc98fb80c9215",
+    "maps": [
+      "f135c82f57e53190fff483f7f1158493",
+      "90cb52fe367970d71569afe531178776",
+      "37759b20380810b13f1dfbe100fabcf3"
+    ],
+    "source": "https://polyhaven.com/a/brass_vase_04"
+  },
+  {
+    "id": "ceramic_vase_03",
+    "mesh": "4ad56bfebd58d98eb20f13a5e4fb6476",
+    "maps": [
+      "f5688bd3b1835b5dd94f701704d5dc5d",
+      "e8ea6ff7afcb3b2dd57bc5a9b7d61d6d",
+      "f7b93888bf3bb21f280f38635f2fb401"
+    ],
+    "source": "https://polyhaven.com/a/ceramic_vase_03"
+  },
+  {
+    "id": "oil_tin",
+    "mesh": "e6abbd8cfadd0df8292c1f7b8300baa6",
+    "maps": [
+      "0945b7a7285d258335d6a9cd65d6c08b",
+      "62c09587ae0f325c41fc2c3dfc4285aa",
+      "9bf8319573e325e03af8945b0b19d776"
+    ],
+    "source": "https://polyhaven.com/a/oil_tin"
+  },
+  {
+    "id": "bench_vice_01",
+    "mesh": "0f8ba7b2c41f23b4e7461c68c5aca898",
+    "maps": [
+      "3165de5dc903b01d870f0ab0a9933d0a",
+      "45262442f2b1e26559407ff89212b625",
+      "3609f55fe2315d08136b3610ba319cc9"
+    ],
+    "source": "https://polyhaven.com/a/bench_vice_01"
+  },
+  {
+    "id": "measuring_tape_01",
+    "mesh": "b1e09002fb178a078489b2964c853c4e",
+    "maps": [
+      "51485fa43d7c92abd6c7e2d1ee8361f5",
+      "38492745403a54c41475ed128e791da3",
+      "6bf2fc9cd5ebe5dad19c654e79c5988d"
+    ],
+    "source": "https://polyhaven.com/a/measuring_tape_01"
+  },
+  {
+    "id": "old_tyre",
+    "mesh": "e29bd9703ad64da8883d8389b0cfb797",
+    "maps": [
+      "f52b712b8373b1d1a7c46702613f76cb",
+      "e5eb6dd2cf7a8e80813bbc1bc21a6d3d",
+      "c9256d0d7cac005512cba4744ab29ab4"
+    ],
+    "source": "https://polyhaven.com/a/old_tyre"
+  },
+  {
+    "id": "Drill_01",
+    "mesh": "ddba74e02f045bcfaacb687bccf5a855",
+    "maps": [
+      "08f24c9927e80f24144ef76b3e9ba74a",
+      "c64dba66f21d777010c6a079655f84c7",
+      "7344bc2b99a75b084017f941626a25b6"
+    ],
+    "source": "https://polyhaven.com/a/Drill_01"
+  },
+  {
+    "id": "propane_torch_02",
+    "mesh": "ad0f761b24083fdf7e75f719b0f84457",
+    "maps": [
+      "5cf3063ccc4a76900b48c94ad0a39f28",
+      "eecb07a4d26cfe0921128cbf6f68c938",
+      "22abb8f291fa759e69e6339af31834c8"
+    ],
+    "source": "https://polyhaven.com/a/propane_torch_02"
+  },
+  {
+    "id": "machete",
+    "mesh": "e99f50b307fc2fce13409445a38b282e",
+    "maps": [
+      "fd61e44d808059acfd354f9167ad4e65",
+      "44296250fa2540af75c2e351659adeb4",
+      "7e6e936108601a0956526f33aeac50ce"
+    ],
+    "source": "https://polyhaven.com/a/machete"
+  },
+  {
+    "id": "planter_pot_clay",
+    "mesh": "93aa55f6378a47c3e2d03eb5b98da8b0",
+    "maps": [
+      "6823eb18ca73c8cdcb3cbc04704c443b",
+      "269b48d6a5038e97acf9d670b7381b3a",
+      "ec397ae29f1f52292cbc9482037c11c4"
+    ],
+    "source": "https://polyhaven.com/a/planter_pot_clay"
+  },
+  {
+    "id": "wooden_display_shelves_01",
+    "mesh": "d26e27c0c3a7c6b247b220a49379298f",
+    "maps": [
+      "b3f7519052957a3f0199e5fcd742a0b6",
+      "696f1c48d08ffcc4bfc90e4aabc91286",
+      "526dc6c49a7ce366b61f04ab794107ee"
+    ],
+    "source": "https://polyhaven.com/a/wooden_display_shelves_01"
+  },
+  {
+    "id": "plunger",
+    "mesh": "1caf35f345a6facc29c6b8d1ef3f5811",
+    "maps": [
+      "41c5cf266ef3dfdfed7c57e60a1eeb3a",
+      "c0a4315de4239ba9aa70c8ad47346fd8",
+      "32be6dc09ffadc255df736a968d49d6e"
+    ],
+    "source": "https://polyhaven.com/a/plunger"
+  },
+  {
+    "id": "wooden_candlestick",
+    "mesh": "7558341c1d272937b6ca9e18ccee8ce2",
+    "maps": [
+      "8255433d6733f67ccb22261a762387b7",
+      "a38b0c3b142db55c9bc827f22d890b6a",
+      "5415bd35901d9f9fd088501c6dfcdfc6"
+    ],
+    "source": "https://polyhaven.com/a/wooden_candlestick"
+  },
+  {
+    "id": "brass_pot_02",
+    "mesh": "7f36616ebfc02742c0796badfefa0672",
+    "maps": [
+      "ddf578f47ad5cd0eb158159c8df458f7",
+      "c7b5cde30878f665e7abe4bd52c63349",
+      "08c640b747223b63d7a50fb24acb7f3c"
+    ],
+    "source": "https://polyhaven.com/a/brass_pot_02"
+  },
+  {
+    "id": "wooden_axe",
+    "mesh": "f494613f678048988f376a7bf62b8dc4",
+    "maps": [
+      "6982d117169f6fc77aec67fb01325b97",
+      "e7cef558dd4c905f4ce6e487ad551f6a",
+      "010c40b8352719162b6698450a0424ce"
+    ],
+    "source": "https://polyhaven.com/a/wooden_axe"
+  },
+  {
+    "id": "plastic_monobloc_chair_01",
+    "mesh": "cff97136a9c4bb57c62937cbb7d33a79",
+    "maps": [
+      "c36dfe0f38d6ca1632ba426c598e6764",
+      "387f81f09c0754416298398277fb2a6d",
+      "ce9271797fd8893a6c84f639f952d0b9"
+    ],
+    "source": "https://polyhaven.com/a/plastic_monobloc_chair_01"
+  },
+  {
+    "id": "small_wooden_table_01",
+    "mesh": "d4384b662a532853084edd70adb16ed5",
+    "maps": [
+      "cc2a3aad1992a1cb09dd407def42d102",
+      "f0165b5497307f371746815d7bd5d526",
+      "a208088048520cc6d774316c3b49cd53"
+    ],
+    "source": "https://polyhaven.com/a/small_wooden_table_01"
+  },
+  {
+    "id": "screwdriver",
+    "mesh": "ba3d5de3c16eab528409ded264fa52e8",
+    "maps": [
+      "5ba63c3f1cf732191a513cc59465fbe6",
+      "82f0921fd579b798c04f01371bdb2a67",
+      "da90a2d5611bcbdb20dfd2240fb34753"
+    ],
+    "source": "https://polyhaven.com/a/screwdriver"
+  },
+  {
+    "id": "can_rusted",
+    "mesh": "a94d22d809af22247da3db093645a1d7",
+    "maps": [
+      "24b33db877edaec5188dce65173c0b21",
+      "ed5ad746cce6b3c445a38027ff362c15",
+      "c0244295d1e9d94070676a1bcd72c482"
+    ],
+    "source": "https://polyhaven.com/a/can_rusted"
+  },
+  {
+    "id": "wooden_cutting_board",
+    "mesh": "ce582ea49488bb7def153bdf37082016",
+    "maps": [
+      "11be431e04b3a108eb74d3dd0559a9a4",
+      "c57c50618d604c9a742847f4333f3058",
+      "b391b4029d163e0bde43096d7b39013d"
+    ],
+    "source": "https://polyhaven.com/a/wooden_cutting_board"
+  },
+  {
+    "id": "screwdrivers_02",
+    "mesh": "933a66ae1ae77bd47d03dd1000dff33e",
+    "maps": [
+      "5c372914e0abccd1cb96f2c8e4774474",
+      "4b224d7db9b38783e0c7852f00ee8462",
+      "1baf85c1455267bddd0198f4c081774c"
+    ],
+    "source": "https://polyhaven.com/a/screwdrivers_02"
+  },
+  {
+    "id": "cleaner_tin_01",
+    "mesh": "ba56546f91b4dbd31928cc7a13eebec6",
+    "maps": [
+      "1b76e7d312989d592fbdbd6774efe268",
+      "c12d425140d5bd260e1bf071357d859b",
+      "3ccb6677c533be0af6b9267e57f37428"
+    ],
+    "source": "https://polyhaven.com/a/cleaner_tin_01"
+  },
+  {
+    "id": "ceramic_pot",
+    "mesh": "dab3afea04454ad1fbb1108afe764489",
+    "maps": [
+      "85746a999ed333628143b3ad2c0b7f42",
+      "a40c80e5e4f9fa107d2c2dc8983d2867",
+      "e45cd9ad939172ae7b94fd455bc44c08"
+    ],
+    "source": "https://polyhaven.com/a/ceramic_pot"
+  },
+  {
+    "id": "wooden_hammer_01",
+    "mesh": "1c6495d23cf3d120897a1655f93750e5",
+    "maps": [
+      "f0647f60301b547bf717eab1147c1d30",
+      "a1e06da5b306f9b053353009d1f172ed",
+      "7398afa41fa7dc36fc7d08621a9ee0e3"
+    ],
+    "source": "https://polyhaven.com/a/wooden_hammer_01"
+  },
+  {
+    "id": "medical_box",
+    "mesh": "22d04371779d87a0e65ee97c4ad7389c",
+    "maps": [
+      "671ae67229ffd836b6a5dc259cdae74f",
+      "494d022a087d7b97be59b7d5c7138195",
+      "2eda0debe31e7bfc8dfd1066be399154"
+    ],
+    "source": "https://polyhaven.com/a/medical_box"
+  },
+  {
+    "id": "brass_pot_01",
+    "mesh": "3b3a13f078933ec94b4cbf55c95f12a0",
+    "maps": [
+      "dd37598e39de2c9415329868e6d5c8dd",
+      "77c56abc2eec2e40aa45eaad12ff76c5",
+      "6416768f2c7012fb1ad15513d6f345c3"
+    ],
+    "source": "https://polyhaven.com/a/brass_pot_01"
+  },
+  {
+    "id": "katana_stand_01",
+    "mesh": "36f6a863e368799c86bb28d6874a0b37",
+    "maps": [
+      "b372de0ea536ffa9ce554012d4e99678",
+      "d973a530f16df00631dab68b9e2216af",
+      "e90b3ebc305a8059c308d7c467e2f70f"
+    ],
+    "source": "https://polyhaven.com/a/katana_stand_01"
+  },
+  {
+    "id": "bronze_whale_statue",
+    "mesh": "4e6f9f30384039bb60dc244b5eeeb9d6",
+    "maps": [
+      "ef35aceb26f077240f71cb4b96b7c746",
+      "e950963915a736ee0ecf8bd76b29d9b0",
+      "386a7521c889b8a7403646c5d4fb2481"
+    ],
+    "source": "https://polyhaven.com/a/bronze_whale_statue"
+  },
+  {
+    "id": "wooden_axe_03",
+    "mesh": "148d86f05e1a05d76475fcd8d97d33a9",
+    "maps": [
+      "a7a31bce231d7f8b07b600a6a5592653",
+      "1607b5c77debe53428f7a006c09f2728",
+      "6d9565968427d7e179bb91c40758ed55"
+    ],
+    "source": "https://polyhaven.com/a/wooden_axe_03"
+  },
+  {
+    "id": "stone_fire_pit",
+    "mesh": "1652ba5fb374b6c15cddb64445a0bb5b",
+    "maps": [
+      "a7ec1828062280c20e265d2c99497d1d",
+      "75923471613207e5c9f309a1df752753",
+      "506392ebeef9bb696f907a972fc185c6"
+    ],
+    "source": "https://polyhaven.com/a/stone_fire_pit"
+  },
+  {
+    "id": "GothicCommode_01",
+    "mesh": "4f691c34556ea46dd5bc59833e2d5ae9",
+    "maps": [
+      "f4a5fb099986a9627f675efe1b77ae10",
+      "98f49cd397fc5ee4e95e7c33eef140f9",
+      "b4eacccbd3add26eb3c714ea8585a90d"
+    ],
+    "source": "https://polyhaven.com/a/GothicCommode_01"
+  },
+  {
+    "id": "lemon",
+    "mesh": "357973be23fd9b4bcf2a212ef30ecc31",
+    "maps": [
+      "86c47e7daf0f9ba4aa0563be6cb7297c",
+      "967ac253c8a1bc3623f1ebac3c7e543a",
+      "53c105e1a00b864cd0d41fa488f48a1a"
+    ],
+    "source": "https://polyhaven.com/a/lemon"
+  },
+  {
+    "id": "wooden_handle_saber",
+    "mesh": "82e86aeac0953c427db1afb46a85d422",
+    "maps": [
+      "f9747dc9dce8749e107b7180701e9ad4",
+      "de3f88798f0b3f2c438f69b7171c6621",
+      "5f74c37f353d7ce66a1f6f1e6bb44ecc"
+    ],
+    "source": "https://polyhaven.com/a/wooden_handle_saber"
+  },
+  {
+    "id": "coffee_table_round_01",
+    "mesh": "a664b067fa0ae9b6e0a8fa5878986816",
+    "maps": [
+      "601977ab1b864988194728e1dda076a8",
+      "81a9885a83ff0b259514e8bce38b6b69",
+      "b44425836ab0c932fe4ff136ce6f2fe8"
+    ],
+    "source": "https://polyhaven.com/a/coffee_table_round_01"
+  },
+  {
+    "id": "bleach_bottle",
+    "mesh": "7bd04de253508368caf8b94398b4866b",
+    "maps": [
+      "60e7803b48d42b7d15b1ff6542f9bdd0",
+      "4682b3d1ba972b32992f23aea2db9b4b",
+      "7cff1041765fc4594bfbb511b248c111"
+    ],
+    "source": "https://polyhaven.com/a/bleach_bottle"
+  },
+  {
+    "id": "plastic_container",
+    "mesh": "3c33225cc3459cc66552cd6570eb72fe",
+    "maps": [
+      "52ceb155a0cdef49f1ac612b1e9127b8",
+      "5adb2775a16bbd9b41a8b0d3d296d2ba",
+      "b35d26ececce802c76f92d4253f4070f"
+    ],
+    "source": "https://polyhaven.com/a/plastic_container"
+  },
+  {
+    "id": "Sofa_01",
+    "mesh": "77b6d42bd17eed825d5d65c769c71f0c",
+    "maps": [
+      "a4d07c6c0fd696cb6fa4bd5bad1debc3",
+      "7e4aca2b86e09375d25182c7bd4580db",
+      "c7b757edd1f5fb506341be0063b9a3eb"
+    ],
+    "source": "https://polyhaven.com/a/Sofa_01"
+  },
+  {
+    "id": "SchoolDesk_01",
+    "mesh": "af08b1337236d6b951ea9805032abd32",
+    "maps": [
+      "f6be3e2428c88c86c1a328798b592e5e",
+      "b79a0c557ecea2c7d79433ac70547a43",
+      "34b3a4444d2a2b0266e3bf3a6dfc9b2c"
+    ],
+    "source": "https://polyhaven.com/a/SchoolDesk_01"
+  },
+  {
+    "id": "GreenChair_01",
+    "mesh": "9c84856d32c4d61b87fb5eba1f8339a3",
+    "maps": [
+      "7304f991bdcd2c534243bc7e86c62c43",
+      "19a8e67d3bf9153e9f68a28f1507aaee",
+      "b986c428c4db443ed08f7925a08531f1"
+    ],
+    "source": "https://polyhaven.com/a/GreenChair_01"
+  },
+  {
+    "id": "Ottoman_01",
+    "mesh": "7acac7b0744e80e7988c531677d6d57b",
+    "maps": [
+      "20121319f4f9346481bce2abfcb1d2b0",
+      "1e9fd1ac43f716b9e6e97a656517a275",
+      "79da86b6af7c611f753821fc35bafa54"
+    ],
+    "source": "https://polyhaven.com/a/Ottoman_01"
+  },
+  {
+    "id": "round_wooden_table_02",
+    "mesh": "026ad1fd824b6eb38a4a260565471243",
+    "maps": [
+      "2f16277bfd0ff661de3245c11d0b556e",
+      "0f04a60c2f59f09808b26eb594732eed",
+      "bd5ba146734d7aa0acdfcae0c66b727f"
+    ],
+    "source": "https://polyhaven.com/a/round_wooden_table_02"
+  },
+  {
+    "id": "BarberShopChair_01",
+    "mesh": "af6ef39c13bdca2c84a7fe3e38dc63a2",
+    "maps": [
+      "f7a50dddefc646972504f25169d72284",
+      "3f630d5d22f693e5f92a855f0a445c1e",
+      "d2d50022d5ba6d857d31526bcee81f93"
+    ],
+    "source": "https://polyhaven.com/a/BarberShopChair_01"
+  },
+  {
+    "id": "rubber_duck_toy",
+    "mesh": "2ab5ea380067b76e3ba7e8db8ad0844a",
+    "maps": [
+      "49b9676f8d253baf6c054771fd023608",
+      "fb224351ee15cb9c0607d3a28a49ce1d",
+      "6128a89af1c8e20e432b54abf30c9371"
+    ],
+    "source": "https://polyhaven.com/a/rubber_duck_toy"
+  },
+  {
+    "id": "football",
+    "mesh": "20f38f11c0051a66b151f90d679ec53e",
+    "maps": [
+      "22d15d332c83c73b2b68581a5d8148b1",
+      "c5c9378d732920c8cc85379baced244d",
+      "0c9658d79b805698fc2a3e0a8068906e"
+    ],
+    "source": "https://polyhaven.com/a/football"
+  },
+  {
+    "id": "dustpan",
+    "mesh": "c2aa7bac8e36c6dddfb5ccb292f1dcba",
+    "maps": [
+      "6acc557516cfd6f890e4d710b17f0bd5",
+      "39112c5cff53555f6cdc9c27efd01a72",
+      "a3975d024dd74bd134ef6acd78082ac3"
+    ],
+    "source": "https://polyhaven.com/a/dustpan"
+  },
+  {
+    "id": "multi_cleaner_5_litre",
+    "mesh": "8feef729541069546d59c3de08f4b6fb",
+    "maps": [
+      "13b0a9d6926c0735a71ed84964648d23",
+      "cc3f9aabe2940ce110e0482bf0090620",
+      "3c3d0772e48198abc9a7a19374a5e3d1"
+    ],
+    "source": "https://polyhaven.com/a/multi_cleaner_5_litre"
+  },
+  {
+    "id": "drain_cleaner",
+    "mesh": "c9725920c8e16ff1c896ed6f5c3f2b8d",
+    "maps": [
+      "afe6ff714d1a3fe7eb1b0ea1008c680b",
+      "fb9aad5e162cbe1fa3ce6cdae9510a72",
+      "b9982a4268ab8c640e40388e744f8d63"
+    ],
+    "source": "https://polyhaven.com/a/drain_cleaner"
+  },
+  {
+    "id": "brass_pan_01",
+    "mesh": "3099c59ef46a50380487ad9b92d4dfbd",
+    "maps": [
+      "50d7fe9790c6ad162674e7b536ff3e49",
+      "a17f5ad48de5a433b793de3868580dc1",
+      "3a01028fb8d35b065a02ed4f0e3a2414"
+    ],
+    "source": "https://polyhaven.com/a/brass_pan_01"
+  },
+  {
+    "id": "steel_frame_shelves_01",
+    "mesh": "5728ceb7ff0d9b0b5ba5e7ef970aced9",
+    "maps": [
+      "65520a03f0caf855bcb74a7842a0f937",
+      "a87fd3930fc88524d1f43c23e2725fc0",
+      "2adddc4cd4dc2be76c171791bb5338cd"
+    ],
+    "source": "https://polyhaven.com/a/steel_frame_shelves_01"
+  },
+  {
+    "id": "steel_frame_shelves_02",
+    "mesh": "24dc26b5dd182ba25736a3c13170b080",
+    "maps": [
+      "03a852fa7c2e62512ba74a6b4bf8ef67",
+      "bee70b9082accaa614259d96faa8e1da",
+      "1d5b59cc3d07b56bfb32e2f9615855d0"
+    ],
+    "source": "https://polyhaven.com/a/steel_frame_shelves_02"
+  },
+  {
+    "id": "vintage_stapler",
+    "mesh": "fc3a928755e317c199bb6639e773eb29",
+    "maps": [
+      "e7a5f1f3fb9937024a54e18ab837372a",
+      "28a86842c933457a1a308862c4d313a3",
+      "c4c6c079a64732dba504525e4b0d74e3"
+    ],
+    "source": "https://polyhaven.com/a/vintage_stapler"
+  },
+  {
+    "id": "ammo_box",
+    "mesh": "f2a5108dc8a9ddd8b60283d6a9d30c9a",
+    "maps": [
+      "03828f30d8fec4ea795eee903ec77dc3",
+      "47a800052937c685face988cf1e9e858",
+      "48fc41a94043246e9bc9a01a7d25528e"
+    ],
+    "source": "https://polyhaven.com/a/ammo_box"
+  },
+  {
+    "id": "utility_box_01",
+    "mesh": "5fa84789b367c3f04786e3ba92333c50",
+    "maps": [
+      "3e76f9da5032c98ed48e1b3e4cad2511",
+      "688a6e1925ad7bbcd562cb714165330e",
+      "f2b9e218e14b40108b5b84344c3d26ec"
+    ],
+    "source": "https://polyhaven.com/a/utility_box_01"
+  },
+  {
+    "id": "stationery_supplies",
+    "mesh": "79c27c50437311205051da6de178053c",
+    "maps": [
+      "6137e4177fe5b002254d57eb5c7003eb",
+      "b4041a9882047b1b138417ffd8984cd3",
+      "7d4c4c9f4f7e880b09b37e2b13a044cf"
+    ],
+    "source": "https://polyhaven.com/a/stationery_supplies"
+  },
+  {
+    "id": "american_football",
+    "mesh": "c7ddf25fe8b26f86b8cf239ec258416c",
+    "maps": [
+      "b4346ba2f947cb089fc5fc715db1f969",
+      "fdeca2e1e2b19e817088f97f30dc2cd0",
+      "9ef5beb8d8832c97cf94507cdf167360"
+    ],
+    "source": "https://polyhaven.com/a/american_football"
+  },
+  {
+    "id": "trashbag",
+    "mesh": "ad6ebbf5b9aa0179feeea87a4bd289a3",
+    "maps": [
+      "255360a490bf3838f55e7f21c7ab57ab",
+      "e576356779a07ac478126012544ab7b7",
+      "1efc021580dd12ef73a27b5d974056aa"
+    ],
+    "source": "https://polyhaven.com/a/trashbag"
+  },
+  {
+    "id": "modern_coffee_table_01",
+    "mesh": "6e8f65bff935af308eab9eff062f6daa",
+    "maps": [
+      "356014e027b59c21b3c99ac112e645f9",
+      "d263e6131abc518760d6771390bc5066",
+      "6ccbc448fa0e2bed32eac52511e84e2c"
+    ],
+    "source": "https://polyhaven.com/a/modern_coffee_table_01"
+  },
+  {
+    "id": "pliers",
+    "mesh": "4e7ed7bcaa7b0444ab15ce25742adeb3",
+    "maps": [
+      "554ebf0ee29a92b8e17e0ab1b1013424",
+      "71640ca861416cf5a94337b6b1bc8070",
+      "1241ca682bb58e3e1395f0818f4331f6"
+    ],
+    "source": "https://polyhaven.com/a/pliers"
+  },
+  {
+    "id": "all_purpose_cleaner",
+    "mesh": "2a246d2def6557c4b97a1acddec7909d",
+    "maps": [
+      "12f1d13a4dbbb0ddddd190cc7c3ed95d",
+      "6ab9c098fa44bc8c7228a3eec7ca21ba",
+      "1565e255630205029322614f8e661407"
+    ],
+    "source": "https://polyhaven.com/a/all_purpose_cleaner"
+  },
+  {
+    "id": "wooden_bowl_02",
+    "mesh": "92850bb8ba7e6dfd53f4b157276a8536",
+    "maps": [
+      "69dfe9fa89f7458fbeb03300267a279d",
+      "76dedcb76919daaed23a3d7510c43257",
+      "a416eec6afe81cfc5b2a94cabe241f69"
+    ],
+    "source": "https://polyhaven.com/a/wooden_bowl_02"
+  },
+  {
+    "id": "long_life_food",
+    "mesh": "c2920566fe14cea54121ba23450af26b",
+    "maps": [
+      "572a480d7cf1b01e99c7b98dd21969dd",
+      "230043dc547be2c3be0d7895f317d36e",
+      "417d9dc995b0aa98d18d8ff742a3ee6f"
+    ],
+    "source": "https://polyhaven.com/a/long_life_food"
+  },
+  {
+    "id": "propane_torch",
+    "mesh": "42d4c4780a500916c7a23a8f9ea5b6f8",
+    "maps": [
+      "f18234e07a7a23f2d8ccc443fe701f24",
+      "4adf5daa54b9720f852b834d2e3cf30d",
+      "468da94c892b0aba6ff2bed064fe8ee3"
+    ],
+    "source": "https://polyhaven.com/a/propane_torch"
+  },
+  {
+    "id": "SchoolChair_01",
+    "mesh": "d1f13f71f9f9979cde18c798e25dd9d3",
+    "maps": [
+      "2d5c9c77d97ba2edd5084a9d72b5dd63",
+      "223a0e5d115fb86cf1ae675fe73dc04a",
+      "559daea007902aae5b5d5623a34b3a13"
+    ],
+    "source": "https://polyhaven.com/a/SchoolChair_01"
+  },
+  {
+    "id": "wooden_bucket_01",
+    "mesh": "a93114e5fadd149de908464de7b42550",
+    "maps": [
+      "d6296adf55e03bb1acc5de3e5fc8b10f",
+      "68ad3de3f685798a8d46c070da840e5a",
+      "9f42842024b3117b557348ec265cfeee"
+    ],
+    "source": "https://polyhaven.com/a/wooden_bucket_01"
+  },
+  {
+    "id": "mousetrap",
+    "mesh": "485c8a284eba3b40b3b7e3a54ab70d08",
+    "maps": [
+      "72a877eb88e10361633cd9d6f5ad24b1",
+      "ab774245e5691530c59577aa7fdd753d",
+      "3180a0941e4139d7b6657b733fbcac52"
+    ],
+    "source": "https://polyhaven.com/a/mousetrap"
+  },
+  {
+    "id": "wooden_crate_02",
+    "mesh": "08d98507231cdeda1070d1a2d0646254",
+    "maps": [
+      "45bca8f49da9d541e06bc926ab001c81",
+      "314226b31765168cd8070898f8a7e18e",
+      "a7537612dbfb7fd25e756074eec5624e"
+    ],
+    "source": "https://polyhaven.com/a/wooden_crate_02"
+  },
+  {
+    "id": "vintage_wooden_drawer_01",
+    "mesh": "61ea9192d2199cd76f54623942b5bde4",
+    "maps": [
+      "983becd2ca5b299d5ff79b25cafbd78e",
+      "7210d2ca1ee093feb03758e21589c04f",
+      "c51e23395d1dac759b4e433a54e8f934"
+    ],
+    "source": "https://polyhaven.com/a/vintage_wooden_drawer_01"
+  },
+  {
+    "id": "ornate_war_hammer",
+    "mesh": "3ec3e6ad950e7e6c39b47ffc6aa11697",
+    "maps": [
+      "9f7c0dc6a84c09c96ac1d44a182d71c0",
+      "38370d43919061c6dbae4a8cd645b904",
+      "7478b0bb549c14ee671855b1c5b59d7c"
+    ],
+    "source": "https://polyhaven.com/a/ornate_war_hammer"
+  },
+  {
+    "id": "propane_tank",
+    "mesh": "bb8e4a72c3f655bfa3dec7456a343451",
+    "maps": [
+      "935d42c466adae18710e1f0fc79b306b",
+      "d6f11926f096f3373f091bb35f83ddd3",
+      "23773169952447a34c90944eb17563a0"
+    ],
+    "source": "https://polyhaven.com/a/propane_tank"
+  },
+  {
+    "id": "trowel_01",
+    "mesh": "51a7d1d10f08d8b184b49069e3aac207",
+    "maps": [
+      "a4a53c47399f5e3496fe7731eb59de7c",
+      "75fdf1f597e6ef08123dcf2a415d031a",
+      "993042cb8333b3dde6e5ce5a3cbc9ca2"
+    ],
+    "source": "https://polyhaven.com/a/trowel_01"
+  },
+  {
+    "id": "hatchet",
+    "mesh": "8bd5390cfa607c765015987b4ca08560",
+    "maps": [
+      "348d694ebb19250cbfb2645d0eeaa27c",
+      "aca9618cbd4bb3b16a7f06696e72d6cc",
+      "f32397f946c5afd043c273291e5f74ec"
+    ],
+    "source": "https://polyhaven.com/a/hatchet"
+  },
+  {
+    "id": "adjustable_wrench",
+    "mesh": "b1d05a421b7e7194fd80187075923a67",
+    "maps": [
+      "1118cb148986000a9cf87609cd75fcd0",
+      "d4f2a70aed711a41200a0f14af8e40da",
+      "b5fb4066c620db229f596195243e00a3"
+    ],
+    "source": "https://polyhaven.com/a/adjustable_wrench"
+  },
+  {
+    "id": "yellow_onion",
+    "mesh": "d85feec8c46d2aa13479cabbaf6a27cc",
+    "maps": [
+      "65504103b6b8af63ba39e2b7d8f6805a",
+      "649caf0e1fa5a79a9aa1319012def387",
+      "b3cf49965fa2ee909b819a19ba321c6f"
+    ],
+    "source": "https://polyhaven.com/a/yellow_onion"
+  },
+  {
+    "id": "lubricant_spray",
+    "mesh": "e44064240ce499758724566ff1b5bb12",
+    "maps": [
+      "dcd7151b00972c721aa61e49b7225fc6",
+      "dd49d43511b68ad2544c37b0a935f589",
+      "0d6862bc13bcdf5ed4441e0c1f9a3b11"
+    ],
+    "source": "https://polyhaven.com/a/lubricant_spray"
+  },
+  {
+    "id": "gate_latch_01",
+    "mesh": "44351d7254f3941b4b32c5d4fe085d37",
+    "maps": [
+      "dadd57b4894f23716034de2c21c0defb",
+      "d6e3d888a037883401ad64e31930ab52",
+      "b2c032bd203155a7f41a04abd21feb69"
+    ],
+    "source": "https://polyhaven.com/a/gate_latch_01"
+  },
+  {
+    "id": "plastic_thermos",
+    "mesh": "e029b48bce8d29621776fb9c7aa13459",
+    "maps": [
+      "a7609b0cb49b723b9c395fbc8c421b72",
+      "1f60440a80168aa1a53067024207db96",
+      "5783b060d6640955982a0e47f31774bf"
+    ],
+    "source": "https://polyhaven.com/a/plastic_thermos"
+  },
+  {
+    "id": "gallinera_table",
+    "mesh": "a9819f97fb9124dd2b0745bdab88bbff",
+    "maps": [
+      "27b6f5cbc368e95208d20abb00e6765c",
+      "b9a47910678cff4dcb9ad45c9e6a252c",
+      "a6602d77630739efa5873959f5f18e19"
+    ],
+    "source": "https://polyhaven.com/a/gallinera_table"
+  },
+  {
+    "id": "ArmChair_01",
+    "mesh": "fbd842795fdec75d94f1335c28acfc0e",
+    "maps": [
+      "9166f2c24f2114a5fa5513950ed9b9ae",
+      "8541821edd6dcb319b7f9841d849fbbe",
+      "2ea528244dd6fc0deb2af1a555c0a312"
+    ],
+    "source": "https://polyhaven.com/a/ArmChair_01"
+  },
+  {
+    "id": "jug_01",
+    "mesh": "f4818dd15e25681e1fcf718c9c488998",
+    "maps": [
+      "ffe6e4999d473e6969c1432fa1ea5e21",
+      "51321fce3679b61a41c9267f18d5ef12",
+      "ca8d04eb674fb6c77582383cde180319"
+    ],
+    "source": "https://polyhaven.com/a/jug_01"
+  },
+  {
+    "id": "painted_wooden_sofa",
+    "mesh": "2f100a29d9fad10d59edf90e5ce0ef03",
+    "maps": [
+      "cfd6c30bb84de70eac4762a2cce0b85e",
+      "d63b547e22137b1cb1bdd2d02ebc1a24",
+      "039a05b49390d6851a8eac18a30a8fca"
+    ],
+    "source": "https://polyhaven.com/a/painted_wooden_sofa"
+  },
+  {
+    "id": "metal_jug",
+    "mesh": "fccbed97bb8188ff50eb4dd0500edd00",
+    "maps": [
+      "8e93d0db75b71cd5f7de304975a9be94",
+      "8c7751a944a19d5bf0589704cde6f11b",
+      "2aa88591990cff448fc45d9793459484"
+    ],
+    "source": "https://polyhaven.com/a/metal_jug"
+  },
+  {
+    "id": "potted_plant_04",
+    "mesh": "03774ca8e28e2aa30fb26cb68d5e0093",
+    "maps": [
+      "4a72fb3667fd3686ca4014f6676f59c4",
+      "1c0b87906fd92c7b7ce5508110976474",
+      "ed0030c6085bba45b6f63f3043b0b237"
+    ],
+    "source": "https://polyhaven.com/a/potted_plant_04"
+  },
+  {
+    "id": "wooden_ladder_02",
+    "mesh": "735a43bc397ebbc9e245c64313f7bf15",
+    "maps": [
+      "de80fb92a09963214a336657e632afc6",
+      "f49bbb01e92846e97058b4da2badd5eb",
+      "0d11d250474a472f7b5a9ba41ed821a8"
+    ],
+    "source": "https://polyhaven.com/a/wooden_ladder_02"
+  },
+  {
+    "id": "mid_century_lounge_chair",
+    "mesh": "bded2f717792aefe222dca07633b94ce",
+    "maps": [
+      "7ab2bc1b5ac85a7664a82eedf6c85dde",
+      "2caa258ba4e50a6be6533ac9ff96587e",
+      "a0a839c4ae18eb06a5ececc72c0e066f"
+    ],
+    "source": "https://polyhaven.com/a/mid_century_lounge_chair"
+  },
+  {
+    "id": "clipboard",
+    "mesh": "49e106c37117ba65e72816d3d09f9ea5",
+    "maps": [
+      "bfcf21f8bd08f8180293fccfefe3428a",
+      "073ac31d4b1b916ed1d10040f0c1987f",
+      "0c5d2b64984d32e13fc484aa4df5b98f"
+    ],
+    "source": "https://polyhaven.com/a/clipboard"
+  },
+  {
+    "id": "moon_rock_02",
+    "mesh": "42490de969f582a69518a40e17fe3f53",
+    "maps": [
+      "48a8ec745b864870d38bd69bcf498b8f",
+      "3adf62ed6ca7cd2431f27649dbcb7ad6",
+      "a99f416adc4a059b2db7c3aa72e8fe92"
+    ],
+    "source": "https://polyhaven.com/a/moon_rock_02"
+  },
+  {
+    "id": "picke_dirty_01",
+    "mesh": "050f8871cefdd018c458a9e3a1287a09",
+    "maps": [
+      "cd7f7a6df9ea3b28c2fcb3d1532a686e",
+      "93c49dfd0a2249ce56f23ad9a1aef1fa",
+      "2f49b57a89eedfbe09c1c9661afdb019"
+    ],
+    "source": "https://polyhaven.com/a/picke_dirty_01"
+  },
+  {
+    "id": "stick_grenade",
+    "mesh": "d71aaa253ceb50d29e029952ea274a3b",
+    "maps": [
+      "5c4d117340ba335eb96dc554c73e933b",
+      "9ce79970f80b409eb5f22cd37dc8a01d",
+      "a43e5f049c8e32a8e23c496ea480e975"
+    ],
+    "source": "https://polyhaven.com/a/stick_grenade"
+  },
+  {
+    "id": "utility_box_02",
+    "mesh": "bff3e7d9375d8c5ea5723ad007e45258",
+    "maps": [
+      "119987b82e0faac169e2109ff5961743",
+      "6704e7af3075eaf58ff7b7fb791f6610",
+      "062e9ea1df88d177e332b1595bb27a12"
+    ],
+    "source": "https://polyhaven.com/a/utility_box_02"
+  },
+  {
+    "id": "ornate_medieval_dagger",
+    "mesh": "4ffffbd25903095006fa9aa55c4052d4",
+    "maps": [
+      "90dee73e24401618b9a9585007a5704a",
+      "60d0ba0013cd8f9b83efd7a632ebb303",
+      "330abdf117aaef6e16cda8fdcfee6564"
+    ],
+    "source": "https://polyhaven.com/a/ornate_medieval_dagger"
+  },
+  {
+    "id": "water_manhole_cover",
+    "mesh": "5262562d69ba05d21228aec9f5b0306d",
+    "maps": [
+      "bec6433403d16d5f7c20887d87075890",
+      "9cf9265a949ae4affd6f2542277e3902",
+      "e94e96f6f560b6f0a5d95f99a4b98e82"
+    ],
+    "source": "https://polyhaven.com/a/water_manhole_cover"
+  },
+  {
+    "id": "folding_wooden_stool",
+    "mesh": "d80f2c158986ebd3f343e19156d691fb",
+    "maps": [
+      "d3810ba0c43af48a0fb0039a52f28ca8",
+      "599b7f28e1f37de954e103deb03bca88",
+      "2251302db3afb4b81293e593f1feb4ae"
+    ],
+    "source": "https://polyhaven.com/a/folding_wooden_stool"
+  },
+  {
+    "id": "throw_pillows_01",
+    "mesh": "dd26dd164ecfa138e0bb51d94a4197ed",
+    "maps": [
+      "8e140f48bf4a9c48ccca4ecc941bba19",
+      "0a57d294ef66db004709f76a961a5f7b",
+      "47b3576090f2b98a9d18bd9bbd5265ab"
+    ],
+    "source": "https://polyhaven.com/a/throw_pillows_01"
+  },
+  {
+    "id": "worn_metal_rack",
+    "mesh": "d7e62674d4846c5899323efd9c549f55",
+    "maps": [
+      "3f69d57964eb7e67899611de63ba6588",
+      "6e9c6ca272eff7828cc0afd88960adb1",
+      "32a956dcffe9745b1d95970b0bf58e5a"
+    ],
+    "source": "https://polyhaven.com/a/worn_metal_rack"
+  },
+  {
+    "id": "side_table_tall_01",
+    "mesh": "b115af1aab6ce6d3f639c37447d9d2b4",
+    "maps": [
+      "284b8474573e3f2896c7a44cc3421a3f",
+      "dedcdfecc3281d13e7772bb922c69df5",
+      "391b484069c6c25de1a3fb4ff5904052"
+    ],
+    "source": "https://polyhaven.com/a/side_table_tall_01"
+  },
+  {
+    "id": "lightbulb_led",
+    "mesh": "27e0229c65b00bd0671311eb6b3c2be1",
+    "maps": [
+      "2f48facb3bcb5d2a6e8682d95444c48a",
+      "4cf0877961888d2ba2f710b639884132",
+      "ebbffb4d212d655eb50e33565d72d6e2"
+    ],
+    "source": "https://polyhaven.com/a/lightbulb_led"
+  },
+  {
+    "id": "metal_stool_02",
+    "mesh": "e2e2cc4b51e8311ac936430e5f51afc2",
+    "maps": [
+      "b470e8320de149ba7e6561c173efbeae",
+      "7871114c94f3b795bc08346e3a57c9f6",
+      "dc4ddb00b46b843a8236f7488d5117e0"
+    ],
+    "source": "https://polyhaven.com/a/metal_stool_02"
+  },
+  {
+    "id": "rusted_hacksaw",
+    "mesh": "8ea09ab792ac4cda5d72c064d10b4b02",
+    "maps": [
+      "967c85988a6c0a7da0713bfc19561c04",
+      "e89f0f560316030110d8866becd4cca1",
+      "5f71ee1002a44816690d5f290e679679"
+    ],
+    "source": "https://polyhaven.com/a/rusted_hacksaw"
+  },
+  {
+    "id": "tire_pump",
+    "mesh": "cba7becc59603a3eea1eceafe6db8718",
+    "maps": [
+      "8ae7aa6d3a944df392c143489e687e80",
+      "c32ed52dff5d84feaaf9d5b9f484afef",
+      "2abfded0197ac1a387597a225bca2365"
+    ],
+    "source": "https://polyhaven.com/a/tire_pump"
+  },
+  {
+    "id": "metal_stool_03",
+    "mesh": "4bd497c67ec4922051177bf055fcac3c",
+    "maps": [
+      "033c1aa50ec983c3669f568f479d2705",
+      "e03c3edcdccd21aca85a33d6c3a31199",
+      "9cc4ef774fff1fd20a3318bd0face703"
+    ],
+    "source": "https://polyhaven.com/a/metal_stool_03"
+  },
+  {
+    "id": "spray_paint_bottles_02",
+    "mesh": "2fd60aeaaef520039fcd28e680e18c6d",
+    "maps": [
+      "ebf9dd8115170b183ce2af23633b2519",
+      "45939f31664ec16c9205f14368feadb0",
+      "e69a56342943260b9023769875ac6e8a"
+    ],
+    "source": "https://polyhaven.com/a/spray_paint_bottles_02"
+  },
+  {
+    "id": "wooden_crate_01",
+    "mesh": "8318f76b0c24b5538ce23051dbcb79a0",
+    "maps": [
+      "266e0462d06e77c5745f66e89820544f",
+      "e31626a1fcf6f7062c2ffd9fc982b942",
+      "67c4aeb1154af98f95516b21ef62291c"
+    ],
+    "source": "https://polyhaven.com/a/wooden_crate_01"
+  },
+  {
+    "id": "wooden_spoon",
+    "mesh": "defca1acf4e04ea5587fd4e5a2bf5bad",
+    "maps": [
+      "1ba18740c602184511f4e0816ac3828b",
+      "58102c37108c8220bc1c6346e8eebeba",
+      "bb1e09d3e3b9bb49b4297acd1c095cdd"
+    ],
+    "source": "https://polyhaven.com/a/wooden_spoon"
+  },
+  {
+    "id": "antique_katana_01",
+    "mesh": "84be308e20afc9d68d95257dc798e232",
+    "maps": [
+      "376b3d6c78e79d9b45df612478010bdf",
+      "cc8ac7611bc3f7eac734788015d83468",
+      "c2115003bfb806aaeb8f0a6e745dabc6"
+    ],
+    "source": "https://polyhaven.com/a/antique_katana_01"
+  },
+  {
+    "id": "bolt_cutters_01",
+    "mesh": "49f0bcf68de79fb119f272473177d9a0",
+    "maps": [
+      "51c1c0abca82ff12a6b6e5597eaf9371",
+      "17de4acbd00129aaf6373c713992b3de",
+      "76dfdd3a5de336ec2a725e3209976b81"
+    ],
+    "source": "https://polyhaven.com/a/bolt_cutters_01"
+  },
+  {
+    "id": "chinese_commode",
+    "mesh": "f304e851e0c3e35a0e6fc135633c16a2",
+    "maps": [
+      "13526585e5c769a0c3cf9c00e0365e87",
+      "380ae0bf8b540dfe910da2d74092bf36",
+      "3463df32a9d739765775b0b1a75f99e0"
+    ],
+    "source": "https://polyhaven.com/a/chinese_commode"
+  },
+  {
+    "id": "food_lychee_01",
+    "mesh": "fe40b08873f89b0d70bfef95cd0ec029",
+    "maps": [
+      "f9b780088cb265df0114ff0565bb0156",
+      "d4d975c6bfd6a8eec0495d7a1684bf29",
+      "2d972a68ff1126b44919b5a5f912223e"
+    ],
+    "source": "https://polyhaven.com/a/food_lychee_01"
+  },
+  {
+    "id": "multi_cleaner_bottle",
+    "mesh": "6b1f06fdd8a785cc2df490836b1fe4b0",
+    "maps": [
+      "67ebca3e44b07a6b8532f84a06345fe8",
+      "d6f0cffc0f834947ebf3b990d6b811d1",
+      "eeb08388d78c175394c8e0bfa0705fda"
+    ],
+    "source": "https://polyhaven.com/a/multi_cleaner_bottle"
+  },
+  {
+    "id": "dartboard",
+    "mesh": "6c69d54532a741fce4d90a55297c19dc",
+    "maps": [
+      "60981fb0cf22a01475b995281a4dfb00",
+      "4fc550e60950fed964b49de1096bb37f",
+      "4e5cec6f6ea854314c556821588b910c"
+    ],
+    "source": "https://polyhaven.com/a/dartboard"
+  },
+  {
+    "id": "garden_gloves_01",
+    "mesh": "1aed230a16b1b27887d9771bd51ee6ab",
+    "maps": [
+      "23ae081e2e1375d7f73a7925bdacc92e",
+      "396d3c1fb391e00dbd222e55d1257c9e",
+      "18f0ea0ab0f29af115581d7ad377b756"
+    ],
+    "source": "https://polyhaven.com/a/garden_gloves_01"
+  },
+  {
+    "id": "brass_vase_02",
+    "mesh": "081d4638f8ee5538d790afa92a2c0a4f",
+    "maps": [
+      "e4cbd0185398372ff6c555fa181899b4",
+      "8aa568f1245cdb3eb68e9d4a42a5afde",
+      "3b07ad2b1b6ab0fb474020e7f39d4b81"
+    ],
+    "source": "https://polyhaven.com/a/brass_vase_02"
+  },
+  {
+    "id": "metal_office_desk",
+    "mesh": "96f258b9a64d36ca011f44de23da7c65",
+    "maps": [
+      "6a27263c95811fa902ddea6476d610e9",
+      "bcf6793df61d9b5f097f2b9518866c45",
+      "fb76b1e17f07592608d3f144fce4bfce"
+    ],
+    "source": "https://polyhaven.com/a/metal_office_desk"
+  },
+  {
+    "id": "food_apple_01",
+    "mesh": "26b23e40de43097b0185a0d93cd72d3b",
+    "maps": [
+      "3ddf2b8313f20c95f3e04fb057b32d7b",
+      "e456cb63d6a4c298c826b63be0adfaf7",
+      "e46e242f52a3c2138a1e8c6ce0d82438"
+    ],
+    "source": "https://polyhaven.com/a/food_apple_01"
+  },
+  {
+    "id": "industrial_pastic_container",
+    "mesh": "eee904657e41bf1373801f56775ede28",
+    "maps": [
+      "4e43de54f8d4c1cdd8d3606bd8a33a2b",
+      "0704784279c977d8d4b645e2f9bda94a",
+      "74c4ca9b23d48b709d571c20d11ee689"
+    ],
+    "source": "https://polyhaven.com/a/industrial_pastic_container"
+  },
+  {
+    "id": "food_ginger_01",
+    "mesh": "527a57b696cb4d40c8b3f286b587006a",
+    "maps": [
+      "a52194196f9ed0e196ad81edcbccfe24",
+      "2bd05ffea56c8e0d140e7af7ccaf9e57",
+      "9a794479505c0c5745271476e16921b9"
+    ],
+    "source": "https://polyhaven.com/a/food_ginger_01"
+  },
+  {
+    "id": "wooden_bucket_02",
+    "mesh": "1795ede198f19fe6b81c92690a90fd79",
+    "maps": [
+      "767e56a66acea53b9f6600f8895fcdb4",
+      "2c85542496f2ca81528b2bf217774d39",
+      "5c84ac7cecbf56c17d173ec77689516f"
+    ],
+    "source": "https://polyhaven.com/a/wooden_bucket_02"
+  },
+  {
+    "id": "sungka_board",
+    "mesh": "87cdec28a53585ecfacda899a07ead33",
+    "maps": [
+      "064233c5d943895a38f6a950c94c082b",
+      "cfdce8c378ee50f5872f4c3e6e8353ad",
+      "7c9cc19f291ce239cf027d988aef1db1"
+    ],
+    "source": "https://polyhaven.com/a/sungka_board"
+  },
+  {
+    "id": "bronze_shark_statue",
+    "mesh": "0aa53f8bc10a58a4cef4724344c2dc63",
+    "maps": [
+      "ee4163469e0628c3aa75ce574dc6d966",
+      "8801611c9c9ffc7b6fbcee34c66ec7bb",
+      "f0286140c7bd71943d751ba041e73374"
+    ],
+    "source": "https://polyhaven.com/a/bronze_shark_statue"
+  },
+  {
+    "id": "plastic_jerrycan",
+    "mesh": "5e8a26d5a657f056809789e98c350ceb",
+    "maps": [
+      "edd12389d0631b3b39eb20d251a3dd6a",
+      "8567a4c41457abc21101ccfcd995c079",
+      "a79d99de70e4e3a9f6040a8edd05cc18"
+    ],
+    "source": "https://polyhaven.com/a/plastic_jerrycan"
+  },
+  {
+    "id": "ClassicConsole_01",
+    "mesh": "e42b6689e5036e1f2aa0008461094297",
+    "maps": [
+      "48662180e8a827a6124a259c14a94495",
+      "7c8db7cbf3f4626b2db3f9621c0a5856",
+      "6484a53aed790a1f96a880cb24ce3575"
+    ],
+    "source": "https://polyhaven.com/a/ClassicConsole_01"
+  },
+  {
+    "id": "cigarette_pack",
+    "mesh": "056de33ca0cc5de18e44ec62030bf12a",
+    "maps": [
+      "82d8b2fc5fd9359ac4da10d6041f6465",
+      "869def112c98764b71577cbda706c6a2",
+      "138e8cb6034943fde4a292e3c5a64a35"
+    ],
+    "source": "https://polyhaven.com/a/cigarette_pack"
+  },
+  {
+    "id": "food_avocado_01",
+    "mesh": "d0f8e04587f9befd36f7e74af8adc136",
+    "maps": [
+      "7a1efff7e58bdf40b784f0e1734ae950",
+      "ea3b6376ea9e7573ad91b67b2c970491",
+      "c482520f5a75512d347ea20dbfe52beb"
+    ],
+    "source": "https://polyhaven.com/a/food_avocado_01"
+  },
+  {
+    "id": "food_kiwi_01",
+    "mesh": "ee331eb144cf08cef2453cffe71c63f4",
+    "maps": [
+      "5ed3276a4a0ae6a49d6cb5c722b649f0",
+      "0742c2fbc90fff7b9516d942d4e7b1c6",
+      "8ac49e82b1879ddc4474f4cf52b40e36"
+    ],
+    "source": "https://polyhaven.com/a/food_kiwi_01"
+  },
+  {
+    "id": "chinese_chandelier",
+    "mesh": "bcc8236d67568f8c8a320bf986503df3",
+    "maps": [
+      "266a8032eda876ee3e6e2ea5132b47e0",
+      "92945c99d1079cdece6d39c4184c1de3",
+      "95b8a35eade01967c372d110e07e5be1"
+    ],
+    "source": "https://polyhaven.com/a/chinese_chandelier"
+  },
+  {
+    "id": "planter_box_01",
+    "mesh": "644c9dedd7c8b090a10fa2be597d36bb",
+    "maps": [
+      "f30b51ecd4af4d14cfa94794d6b47787",
+      "a1b6f6fd3d45f05c9554e6a59fe0cab2",
+      "201a4279feacf18a18e15af184fb4e52"
+    ],
+    "source": "https://polyhaven.com/a/planter_box_01"
+  },
+  {
+    "id": "food_lime_01",
+    "mesh": "6f5d8d5d07cc03d1a59b29bf3d85e977",
+    "maps": [
+      "c7499db31a1fec41e0378956dc2d65a2",
+      "6faf3f2d419827472cb384d17c6a69aa",
+      "35a46c889d58183885c945da9950d757"
+    ],
+    "source": "https://polyhaven.com/a/food_lime_01"
+  },
+  {
+    "id": "food_pomegranate_01",
+    "mesh": "9cada4f5f04b70cb224de5f027ce1c6b",
+    "maps": [
+      "a1775d44f6e38487fbe0c0ad89c6f766",
+      "55f2e1762133bafd5fc4f68db20d7e83",
+      "24b9aba6a3d4b8b262a4612937450529"
+    ],
+    "source": "https://polyhaven.com/a/food_pomegranate_01"
+  },
+  {
+    "id": "garden_sprinkler_01",
+    "mesh": "8e42e466e2c0dc00146c2e066477e130",
+    "maps": [
+      "d039be3d1dc799ea5ddbd120fce6cf11",
+      "884bef8a6e7f0a20a3bafa491a7bf0a1",
+      "35f5ab0d0fde5efe21aca417f850ceed"
+    ],
+    "source": "https://polyhaven.com/a/garden_sprinkler_01"
+  },
+  {
+    "id": "hand_plane_no4",
+    "mesh": "100169419da665726938e1a5bcc24121",
+    "maps": [
+      "fb9fa732a71e8fd39daedb78e0d551a1",
+      "1125b3d2e2541b1bb80296dfa0563a38",
+      "cc5885ccbbc6bd3b1a3799946426d2e7"
+    ],
+    "source": "https://polyhaven.com/a/hand_plane_no4"
+  },
+  {
+    "id": "antique_estoc",
+    "mesh": "3b6fe4da7cb5b8dc322729c1980ae158",
+    "maps": [
+      "6ad2700bf2642214d888659ecd3ad8ab",
+      "e730863ddea4077defb5e007ac9d2db4",
+      "caa6a1981a7ca3d450858f714bb3f1ab"
+    ],
+    "source": "https://polyhaven.com/a/antique_estoc"
+  },
+  {
+    "id": "metal_stool_01",
+    "mesh": "5e6178cf61b8f10a733a28d8f57bbb99",
+    "maps": [
+      "aac1762c55431dc1352bd6f5cb0f0bee",
+      "dc2e7a5284195b3ea4d2a793b03142c5",
+      "4b990b2caddcd4bb958fd3e91b2fc786"
+    ],
+    "source": "https://polyhaven.com/a/metal_stool_01"
+  },
+  {
+    "id": "seeding_tray_01",
+    "mesh": "178027e1360ddc7f186c615a7a65ac55",
+    "maps": [
+      "e680fda46bd29f12922ce75834533afc",
+      "914e3e884d23448fe960322eb371a15e",
+      "b6d996f3efb5f497dc623b5cead63c14"
+    ],
+    "source": "https://polyhaven.com/a/seeding_tray_01"
+  },
+  {
+    "id": "vintage_hand_drill",
+    "mesh": "ae95ebc6946b2692521ca676aedbf750",
+    "maps": [
+      "90cc52b95b8a75da512c88fcf1949f7b",
+      "3e5b4a93813217af7abdbd77a14d44a1",
+      "7a8a58b38c95d1e21fb68a6844a7a466"
+    ],
+    "source": "https://polyhaven.com/a/vintage_hand_drill"
+  },
+  {
+    "id": "bunsen_burner",
+    "mesh": "b0c62ffca9e4c995429d8b76111c0c46",
+    "maps": [
+      "9c99a5d0a8824dbb67a4d6cb5eb36531",
+      "2c6e727f64d64a5b87cf34638252f450",
+      "0698b549645a5683d18bac35b449fe82"
+    ],
+    "source": "https://polyhaven.com/a/bunsen_burner"
+  },
+  {
+    "id": "wooden_ladder",
+    "mesh": "058aa183bf6ea324a181d003dabe84c9",
+    "maps": [
+      "b028aa74e7fe0880625a57bf05f9d604",
+      "42c32b4f30e33c4c1e815cbb50bfc5d1",
+      "dd4edfea207edfc0c46bad8951171468"
+    ],
+    "source": "https://polyhaven.com/a/wooden_ladder"
+  },
+  {
+    "id": "round_wooden_table_01",
+    "mesh": "b907851fab9d7552cef8a12858acc869",
+    "maps": [
+      "4be9c5bc6b73f42541fb461c19169c56",
+      "3d0f124a495db5eeca16db53c188729d",
+      "2dc3f86e564b407141c6c216760d8bb6"
+    ],
+    "source": "https://polyhaven.com/a/round_wooden_table_01"
+  },
+  {
+    "id": "ratchet_wrench",
+    "mesh": "021dc261c222c50e5e07963d0cb7fa7a",
+    "maps": [
+      "92bda4c684ff4ceb5a15f8a5200d17dd",
+      "9e5b7767e4f286b76b9ba0d6c8f8e692",
+      "647ec2fe71b5f0d2749cf22b83e9e09b"
+    ],
+    "source": "https://polyhaven.com/a/ratchet_wrench"
+  },
+  {
+    "id": "Ukulele_01",
+    "mesh": "93539b3ad50951be233526a9c1ba9e67",
+    "maps": [
+      "7b14e3adeec554691b9315d85f784c16",
+      "892e1790aa8b39fed53fa5a808f65ef9",
+      "3acd839c8eae4b5124ff3ec052338d1d"
+    ],
+    "source": "https://polyhaven.com/a/Ukulele_01"
+  },
+  {
+    "id": "life_jacket",
+    "mesh": "f66dcdea0b005218d1b7e9595a95ff26",
+    "maps": [
+      "d400d0e11b8bd1e7b361517dbe7231b8",
+      "4615baf1dd3b7856500dd53a6fc7e3a1",
+      "599f23c71c77496d5daabe4629e56866"
+    ],
+    "source": "https://polyhaven.com/a/life_jacket"
+  },
+  {
+    "id": "scandinavian_masonry_heater",
+    "mesh": "e6f9c4f58ccf736e794ae0cde6cdf531",
+    "maps": [
+      "71076427e565b5d0a5e95ac5b70afabb",
+      "240af26d7fef992b427afdd06f7b38f3",
+      "25d9c0d87442d71f71a491f8408c7a53"
+    ],
+    "source": "https://polyhaven.com/a/scandinavian_masonry_heater"
+  },
+  {
+    "id": "antique_ceramic_vase_01",
+    "mesh": "0758bc04ce9826b1ae61c931aed19715",
+    "maps": [
+      "a3de8212967f9e230364c5948e1581a5",
+      "07fef9d384b8e73d1b03604103ed0b65",
+      "ca1d7269913774a351bdf10058d7f06f"
+    ],
+    "source": "https://polyhaven.com/a/antique_ceramic_vase_01"
+  },
+  {
+    "id": "gamepad",
+    "mesh": "06f345d9e959c3d265ff6f599b1640db",
+    "maps": [
+      "481e2ef26e548cec00140a32dce30ddd",
+      "0ee54f5549614917728ed1293cc63f64",
+      "67c3c5c000441d0d79a9e14df40d93a3"
+    ],
+    "source": "https://polyhaven.com/a/gamepad"
+  },
+  {
+    "id": "metal_jerrycan_green",
+    "mesh": "d413746af56ec6ed4b2b532eda0c4800",
+    "maps": [
+      "c0e675b4fac7dbe66d301ca34626a4c9",
+      "2771ff769c5265dd1e9e97ce052c1a72",
+      "dc7cbd1b48df78d62afd7c2a1c33e048"
+    ],
+    "source": "https://polyhaven.com/a/metal_jerrycan_green"
+  },
+  {
+    "id": "wooden_bookshelf_worn",
+    "mesh": "3842de1943f58cdafb3a25d384b2400f",
+    "maps": [
+      "8f92c92e6473010e7df9b11f32d1234a",
+      "0e6f33c00eec432dd17178a4e5feb4f2",
+      "7252efe4bd18f6dfdc014a9f4ccdf065"
+    ],
+    "source": "https://polyhaven.com/a/wooden_bookshelf_worn"
+  },
+  {
+    "id": "fishermans_hat",
+    "mesh": "71b6c9679454ac8be1ed5e6b79be44d1",
+    "maps": [
+      "648031d0b7ff236c84311bc6864673a2",
+      "a2c065f029b934a6d67b8f1935f2d881",
+      "939a42576fd40aa90b6946571a9b08e6"
+    ],
+    "source": "https://polyhaven.com/a/fishermans_hat"
+  },
+  {
+    "id": "CoffeeTable_01",
+    "mesh": "a8815aecc367e1efd401cd644d679899",
+    "maps": [
+      "9c52acf206cb7912f9c7fd74edcd5b48",
+      "40c14c4e129b068fa1b4987a7dbbbf9d",
+      "78551ee723828bb20937897745c58ff5"
+    ],
+    "source": "https://polyhaven.com/a/CoffeeTable_01"
+  },
+  {
+    "id": "old_military_crate",
+    "mesh": "4aa204ebcc401c38206677a808aebea6",
+    "maps": [
+      "a679925cb14dbb3ffc39a5d152d23114",
+      "4403c6773bcc7c0182fac32e750c7231",
+      "5e877bd1644fe490e9450794aadc3dd7"
+    ],
+    "source": "https://polyhaven.com/a/old_military_crate"
+  },
+  {
+    "id": "moon_rock_03",
+    "mesh": "6d0b79c8e72e2340c0e8be38e78267e2",
+    "maps": [
+      "c8c1e94c7004977fe2b8cde7ebf472d5",
+      "4d5d635dfcaab32267d845e3c6140fa2",
+      "96d560db01b47fa5b3572b5f5a2515fd"
+    ],
+    "source": "https://polyhaven.com/a/moon_rock_03"
+  },
+  {
+    "id": "vintage_crutches_01",
+    "mesh": "ddcb1b5dd18ff92fcf4eefc1ca058d5f",
+    "maps": [
+      "533618d9ce3788ee7dcc8859da8da983",
+      "ea6a3c624d8a3a87557da4dc43cc0c93",
+      "3d6f09a2475e2a04c72f2868dc49c7e9"
+    ],
+    "source": "https://polyhaven.com/a/vintage_crutches_01"
+  },
+  {
+    "id": "lifebuoy",
+    "mesh": "4e38cfbae96b6bdfd4ca4ddad06888dd",
+    "maps": [
+      "c956bce9e530911e95771507547e8a6f",
+      "f8a80ee65e4776d228114f37104fbd37",
+      "a00a461982827a2faaa0c6d940740d51"
+    ],
+    "source": "https://polyhaven.com/a/lifebuoy"
+  },
+  {
+    "id": "pipe_wrench",
+    "mesh": "1c6c1974d94fc2656055d3d7830dd9fb",
+    "maps": [
+      "8ba0690b6ead89564c63810c2fcfe957",
+      "02e9be9fee27d6faa6fea4d63d5b2a7c",
+      "60d631b218bccdc289330840adcb1e07"
+    ],
+    "source": "https://polyhaven.com/a/pipe_wrench"
+  },
+  {
+    "id": "wine_barrel_01",
+    "mesh": "84f578460020912056a1e3fbe3ec1b97",
+    "maps": [
+      "fdea9538acf01a04a61626919a84b3fb",
+      "6b3ce558fa74d3760fa0192dfc4564a3",
+      "2f0cc81ac07fdbe8c22927feac722927"
+    ],
+    "source": "https://polyhaven.com/a/wine_barrel_01"
+  },
+  {
+    "id": "pull_chain_light_socket",
+    "mesh": "2386405ddd9115f0e6b91c1966f93247",
+    "maps": [
+      "5f06d967f5c2b2544d9aafedb2365ead",
+      "3a3808406e6153229cfe57701846fdbc",
+      "ff67fb67d6e7b402a5298b5194e76e1b"
+    ],
+    "source": "https://polyhaven.com/a/pull_chain_light_socket"
+  },
+  {
+    "id": "planter_box_02",
+    "mesh": "436a7737e128fa0736c4318834bf675a",
+    "maps": [
+      "96fa881a3ac88e033669a2ad8ca20b6c",
+      "9348a31f18fd4136a74ae7e7d5e7ac11",
+      "1a35f166fda4a2b2846b9d2b3bc4181d"
+    ],
+    "source": "https://polyhaven.com/a/planter_box_02"
+  },
+  {
+    "id": "wooden_stool_01",
+    "mesh": "883e9617a69e90be7e19447dca83041c",
+    "maps": [
+      "11e0ab4da421bf248e8d9de2c34a95fb",
+      "99541327d77d7f8a740aad45ff86760f",
+      "339c0ab3c8c1618a0ebcd281004ea5ba"
+    ],
+    "source": "https://polyhaven.com/a/wooden_stool_01"
+  },
+  {
+    "id": "wooden_stool_02",
+    "mesh": "ea27eb52e71c40319d9ca108843b19a0",
+    "maps": [
+      "5a4c15920d70db2a54f98160bf65b32b",
+      "0ca081d4d50b73f0e4e02b8586c7638d",
+      "09abba658e10d55597bde0b7a1cd6912"
+    ],
+    "source": "https://polyhaven.com/a/wooden_stool_02"
+  },
+  {
+    "id": "barrel_stove",
+    "mesh": "6f152ba1f02c40efc326247416d18a51",
+    "maps": [
+      "3f20af89cf63352537c3c875dbc61f1e",
+      "500cf0890066f4223d324131d5672d1c",
+      "17ee54647d1f2e9b4e43fe700c17fad0"
+    ],
+    "source": "https://polyhaven.com/a/barrel_stove"
+  },
+  {
+    "id": "pot_enamel_01",
+    "mesh": "d8845287663697c274192b8ba35cb7a1",
+    "maps": [
+      "e530e70fc13aef9c595162b293b049a0",
+      "8fc58dc6caa2036f83fed505acd66534",
+      "be7b3e6c51ac6cbead2496bd0db41d00"
+    ],
+    "source": "https://polyhaven.com/a/pot_enamel_01"
+  }
+]

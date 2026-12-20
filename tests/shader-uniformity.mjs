@@ -19,6 +19,7 @@ await browserTest(async (browser, url) => {
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/src/host/catalog.ts')
     const { romsdalenScans, surveyViews } = await import('/src/host/geology.ts')
+    const { matterhornPass } = await import('/src/host/matterhorn-rocks.ts')
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas)
     const engine = new Runtime(renderer, generate)
@@ -33,14 +34,32 @@ await browserTest(async (browser, url) => {
     }
     const worlds = Object.keys(catalog).sort()
     const failures = []
-    let shadows = 0,
+    let maxSampled = 0,
+      shadows = 0,
       relief = 0,
       streamed = 0
     try {
-      for (scene of [...worlds, 'cinematic']) {
+      // Exercise the extra cloud atlas alongside the array layers, the
+      // contact height field and both full survey and compact surfaces.
+      const layered = { 'layered-survey': '08-romsdalen.json', 'layered-lake': '09-matterhorn.json' }
+      for (scene of [...worlds, 'cinematic', ...Object.keys(layered), 'pass', 'indexed']) {
         const cinema = scene === 'cinematic'
-        const world = JSON.parse(catalog[cinema ? '08-romsdalen.json' : scene])
+        const pass = scene === 'pass' || scene === 'indexed'
+        const world = JSON.parse(
+          pass
+            ? matterhornPass(catalog['09-matterhorn.json'], scene === 'indexed' ? 'indexed' : 'virtual')
+            : catalog[cinema ? '08-romsdalen.json' : (layered[scene] ?? scene)],
+        )
         world.render.terrainCells = cinema ? 192 : 128
+        if (layered[scene]) {
+          Object.assign(world.render.passes, {
+            layeredMaterials: true,
+            gravelRelief: true,
+            cloudOcclusion: true,
+            cloudDetail: true,
+            rockFissures: true,
+          })
+        }
         if (cinema) {
           world.render.virtualGeometry = {
             raster: 'direct',
@@ -51,10 +70,11 @@ await browserTest(async (browser, url) => {
           world.render.passes.riverFlow = true
           world.bookmarks.push(...surveyViews)
         }
-        if (!(await engine.load(JSON.stringify(world), cinema ? { bookmark: 'outcrop' } : false)))
+        const bookmark = pass ? 'wall' : cinema ? 'outcrop' : undefined
+        if (!(await engine.load(JSON.stringify(world), bookmark ? { bookmark } : false)))
           throw Error('Cannot load ' + scene)
-        if (cinema) {
-          const frame = surveyViews.find((v) => v.id === 'outcrop').frame
+        if (bookmark) {
+          const frame = world.bookmarks.find((v) => v.id === bookmark).frame
           await engine.capture({ frame, manual: true })
         } else {
           engine.seekFrame(72)
@@ -63,6 +83,9 @@ await browserTest(async (browser, url) => {
         await renderer.submitted()
       }
       for (const [code, { scene, device }] of shaders) {
+        const sampled = code.match(/\bvar\s+\w+\s*:\s*texture_(?!storage)/g)?.length ?? 0
+        maxSampled = Math.max(maxSampled, sampled)
+        if (sampled > 16) failures.push([scene, 'sampled textures', sampled])
         const strict = code.replace(/diagnostic\(\s*off\s*,\s*derivative_uniformity\s*\);/g, '')
         if (code.includes('textureSampleCompare')) shadows++
         if (code.includes('textureSampleGrad') && code.includes('break;')) relief++
@@ -89,6 +112,7 @@ await browserTest(async (browser, url) => {
         device: renderer.device,
         worlds: worlds.length,
         shaders: shaders.size,
+        maxSampled,
         shadows,
         relief,
         streamed,
@@ -103,12 +127,18 @@ await browserTest(async (browser, url) => {
     report.shaders,
     'unique fragment shaders across',
     report.worlds,
-    'worlds and cinematic mode',
-    { shadows: report.shadows, relief: report.relief, cinematic: report.streamed },
+    'worlds, cinematic, layered and pass variants',
+    {
+      shadows: report.shadows,
+      relief: report.relief,
+      cinematic: report.streamed,
+      maxSampled: report.maxSampled,
+    },
   )
   assert.equal(report.device.api, 'WebGPU')
   if (process.env.NATIVE_GPU === '1') assert.ok(!report.device.software)
   assert.ok(report.shadows > 0 && report.relief > 0 && report.streamed > 0)
+  assert.ok(report.maxSampled > 0 && report.maxSampled <= 16)
   assert.deepEqual(report.failures, [])
   assert.deepEqual(errors, [])
 })

@@ -1,3 +1,5 @@
+import { trailAt } from './trail.js'
+import { moraineHeight } from './moraine.js'
 import type { World } from './world.js'
 import { mix, rad, smooth } from './time.js'
 
@@ -33,7 +35,7 @@ function alluvium(site: Site, shelf: Shelf, x: number, z: number, f: Noise) {
 // Keep the surveyed skyline. Cut an irregular system of two intersecting
 // joints into higher ground, scaled to the supported spatial frequencies.
 // A bench is an optional local intervention, never moved with the camera.
-export function alpineHeight(
+function alpineBed(
   world: World,
   x: number,
   z: number,
@@ -45,7 +47,7 @@ export function alpineHeight(
 ) {
   const { seed, terrain } = world
   const site = terrain.elevation!
-  const { fracture, bench } = site.alpine!
+  const { fracture, bench, moraines } = site.alpine!
   const f = (u: number, v: number, k: number) => noise(u, v, seed + k) - 0.5
   const warp = f(x / 183, z / 201, 696)
   const reach = Math.max(20, terrain.frequency)
@@ -72,7 +74,8 @@ export function alpineHeight(
   }
   const cant = (site.ridgeDetail ?? 1) * (0.056 + 0.39 * mountain)
   const shelves = ledge * (1 - smooth(3, 41, spacing)) * 3.6 * fracture
-  const rock = base + edge * (crags * cant + shelves * mountain - gullies - cut)
+  const bed = base + edge * (crags * cant + shelves * mountain - gullies - cut)
+  const rock = moraines ? mix(bed, moraineHeight(moraines, x, z, spacing, bed, f), edge) : bed
   if (!bench) return rock
   const dx = x - site.focus![0],
     dz = z - site.focus![1]
@@ -100,4 +103,29 @@ export function alpineHeight(
     local += apron * (0.49 * lobes + 0.24 * gravel)
   }
   return mix(local, rock, smooth(0.28, 1, d))
+}
+
+export function alpineHeight(
+  world: World,
+  x: number,
+  z: number,
+  spacing: number,
+  base: number,
+  cut: number,
+  gullies: number,
+  noise: Noise,
+) {
+  const bed = alpineBed(world, x, z, spacing, base, cut, gullies, noise)
+  const trail = world.terrain.elevation!.alpine!.trail
+  if (!trail) return bed
+  const sample = trailAt(trail, x, z)
+  if (!sample) return bed
+  const ruts = (noise(x * 1.86, z * 1.86, world.seed + 376) - 0.5) * 0.097
+  const tread = sample.level + ruts - 0.091 * sample.wear
+  const boundary = 1 - smooth(15600, 16000, Math.max(Math.abs(x), Math.abs(z)))
+  return mix(
+    bed,
+    tread,
+    sample.shoulder * boundary * (1 - smooth(trail.width, trail.width * 3.4, spacing)),
+  )
 }

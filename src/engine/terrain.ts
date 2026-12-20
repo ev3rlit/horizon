@@ -6,26 +6,12 @@ import { readElevation, type ElevationGrid } from './elevation.js'
 import { mix, smooth } from './time.js'
 import type { World } from './world.js'
 
-export function hash(x: number, z: number, seed: number) {
-  let v = Math.imul(x, 0x1f1f1f1f) ^ Math.imul(z, 0x6c8e9cf5) ^ seed
-  v = Math.imul(v ^ (v >>> 16), 0x7feb352d)
-  v = Math.imul(v ^ (v >>> 15), 0x846ca68b)
-  return ((v ^ (v >>> 16)) >>> 0) / 4294967296
-}
-
-export function noise(x: number, z: number, seed: number, mask = -1) {
-  const i = Math.floor(x),
-    j = Math.floor(z)
-  const u = smooth(0, 1, x - i),
-    v = smooth(0, 1, z - j)
-  const a = hash(i & mask, j & mask, seed),
-    b = hash((i + 1) & mask, j & mask, seed)
-  const c = hash(i & mask, (j + 1) & mask, seed),
-    d = hash((i + 1) & mask, (j + 1) & mask, seed)
-  return mix(mix(a, b, u), mix(c, d, u), v)
-}
+import { hash, noise } from './field-noise.js'
+import { coastHeight } from './coast.js'
+export { hash, noise }
 
 export function heightAt(world: World, x: number, z: number, spacing = 1, elevation?: ElevationGrid) {
+  if (world.terrain.profile === 'coast') return coastHeight(world, x, z, spacing)
   if (world.terrain.elevation) {
     if (!elevation || elevation.id !== world.terrain.elevation.id)
       throw new Error('월드와 일치하는 표고 자료가 필요합니다.')
@@ -101,6 +87,9 @@ function buildMesh(world: World, cells: number, elevation?: ElevationGrid): Terr
       const near = 94
       return center + near * a + (16000 - Math.sign(a) * center - near) * a * Math.abs(a) ** 3.18
     }
+    // Spend most of the grid on beach and headlands. Only the outer
+    // 12% need to stretch from the mouth to the ocean horizon.
+    if (world.terrain.profile === 'coast') return 60*a+619*a**3+891*a**7+14430*a**39
     return 3200 * a + 12800 * a ** 5
   }
   let p = 0,
@@ -130,8 +119,40 @@ function buildMesh(world: World, cells: number, elevation?: ElevationGrid): Terr
   return { positions, indices }
 }
 
-// Periodic, linear data. R stores a fractal field, GB two independent noise bands.
+// One feature per cell on a torus. Only wrap the site lookup, not its
+// displacement from the query. The extra ring covers second-nearest sites
+// beyond a 3×3 neighbourhood when several jittered points are far away.
+export function cellularNoise(seed: number) {
+  const jitter = new Float32Array(32 * 32 * 2)
+  for (let z = 0; z < 32; z++)
+    for (let x = 0; x < 32; x++) {
+      const i = 2 * (x + z * 32)
+      jitter[i] = 0.12 + 0.76 * hash(x, z, seed + 10)
+      jitter[i + 1] = 0.12 + 0.76 * hash(x, z, seed + 11)
+    }
+  return (x: number, z: number) => {
+    const u = Math.floor(x),
+      v = Math.floor(z)
+    let first = Infinity,
+      second = Infinity
+    for (let j = v - 2; j <= v + 2; j++)
+      for (let i = u - 2; i <= u + 2; i++) {
+        const k = 2 * ((i & 31) + (j & 31) * 32)
+        const dx = i - x + jitter[k],
+          dz = j - z + jitter[k + 1]
+        const distance = dx * dx + dz * dz
+        if (distance < first) {
+          second = first
+          first = distance
+        } else if (distance < second) second = distance
+      }
+    return Math.sqrt(second) - Math.sqrt(first)
+  }
+}
+
+// Periodic linear data. R stores fBm, GB independent value bands, A Worley F2 − F1.
 export function noiseTile(seed: number, size = 512) {
+  const cellular = cellularNoise(seed)
   const texels = new Uint8Array(size * size * 4)
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -146,7 +167,7 @@ export function noiseTile(seed: number, size = 512) {
       texels[i] = Math.round(255 * sum)
       texels[i + 1] = 255 * noise((x * 128) / size, (y * 128) / size, seed + 8, 127)
       texels[i + 2] = 255 * noise((x * 128) / size, (y * 128) / size, seed + 9, 127)
-      texels[i + 3] = 255
+      texels[i + 3] = Math.round(255 * Math.min(1, cellular((x * 32) / size, (y * 32) / size)))
     }
   return texels
 }

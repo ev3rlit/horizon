@@ -28,7 +28,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 기본 예제의 9초 위치는 `[-361, 265, 1160]`이며 지형 삼각형은 294,912개, 구조물 단면은 3,351개입니다. `compile`은 형상과 노이즈 데이터를 만듭니다. 매 프레임에는 `evaluate`를 호출하면 됩니다.
 
-여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에 일곱 월드를 교체합니다.
+여러 월드를 교체하려면 `Renderer` 계약을 구현하고 `new Runtime(renderer, compileExample)`을 생성합니다. 번들의 `examples/compile.mjs`에서 표고가 있는 월드와 없는 월드를 모두 처리하는 함수를 볼 수 있습니다. `await runtime.load(jsonText)`로 월드를 올리고 `runtime.clock.seek(9)`, `runtime.draw()`를 차례로 호출합니다. 사용이 끝나면 `await runtime.dispose()`로 정리합니다. `examples/headless.mjs`는 단일 호스트에서 11개 월드를 교체합니다.
 
 [사막과 산맥의 배치 예제](features/ta/landscape-guide.ko.md)는 `terrainProbe(geometry.terrain, x, z)`의 `shelter`, `runoff`, `windShadow`를 사용합니다. 제공되지 않은 속성은 생략합니다. 직접 `generateParts`를 호출할 때 식생만 바꾸면 `windShadow`, 너덜만 바꾸면 `shelter`와 `runoff`를 기존 지형의 위치·위상과 함께 넘깁니다. 편집기의 `terrain.probe`도 같은 보간 결과를 사용합니다.
 
@@ -156,6 +156,32 @@ async function still(renderer: Renderer, source: string) {
 `Stage.edit`을 구현한 경우 세 번째 생성 인자로 마지막 확정 자료와 키가 전달됩니다. `changedParts`와 `generateParts`로 필요한 결과만 교체합니다. 첫 제출까지 이전 자료를 보존하고 제출 결과에 따라 `commit` 또는 `rollback`합니다. 코어는 특정 GPU 자원의 수명이나 복사 비용을 추측하지 않습니다.
 
 새 `Stage`를 게시하기 전에 비동기 검사가 필요하면 `ready?: Promise<void>`를 제공합니다. 코어는 검사를 기다리는 동안 이전 장면을 그릴 수 있습니다. 검사가 거부되거나 더 최근의 요청이 들어오면 새 장면을 폐기합니다. 종료 시 대기 중인 검사를 정리한 뒤 렌더러를 닫습니다. 기존 장면을 직접 수정하는 `Stage.edit`는 동기 작업입니다.
+
+## 재질 자동 관리
+
+`materialWorld(world)`는 원본 문서를 바꾸지 않고 렌더링에 적용할 설정을 반환합니다. `materialBudget(world.render.materialStreaming, scanMiB)`는 전체 한도와 스캔 및 일반 재질에 배정할 바이트를 반환합니다. 기본값은 자동이고 `false`로 끌 수 있습니다. 직접 구현한 렌더러는 수요 평가와 GPU 할당을 연결해야 합니다. 기본 ThreeRenderer에는 이 연결이 포함됩니다.
+
+[기본 설정과 PBR 모델 216개 측정](material-streaming.ko.md)
+
+## 스캔 텍스처 예산
+
+`TextureBudget`은 GPU 없이도 사용할 수 있습니다. 장면마다 한 개를 두고 같은 맵을 사용하는 인스턴스와 반사 패스에는 같은 키를 부여합니다. 예산, 고정 비용과 요청 크기는 바이트 단위입니다. `mipBytes`는 기본값으로 RGBA8의 전체 밉 체인을 계산합니다.
+
+```js
+import { TextureBudget, mipBytes } from 'everlight-engine/core'
+
+const pool = new TextureBudget(136 * 2 ** 20, 15 * (mipBytes(256) + 4))
+const plan = pool.plan([{
+  key: 'basalt',
+  bytes: 2 * mipBytes(2048) + mipBytes(1024),
+  visible: 450,
+  predicted: 510,
+}])
+```
+
+매 프레임 전체 수요를 전달합니다. `visible`과 `predicted`는 현재와 예측 중요도이며 0은 수요가 없다는 뜻입니다. `admitted`에는 기존 예약을 포함해 사용 가능한 키가 들어갑니다. 로더는 새로 필요한 키만 읽고 `retire`에 든 키는 마지막 혼합과 바인딩 해제, 자원 폐기를 마친 뒤 `pool.release(key)`로 반환합니다. `waiting`은 반환을 기다리는 수, `denied`는 예산 밖으로 밀린 수입니다. 다음 프레임에서 다시 평가합니다.
+
+[월드 설정과 측정 결과](texture-budget.ko.md) · [Three.js 연결부](../src/three/virtual/scan-budget.ts)
 
 ## 좌표와 시간
 

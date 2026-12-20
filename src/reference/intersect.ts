@@ -1,7 +1,9 @@
 import { add, scale, type Ray, type Vec } from './math'
 import type { Triangle } from './scene'
 
-export type Hit = { face: Triangle; t: number }
+// A textured triangle may supply a linear diffuse reflectance at the hit.
+// Keep the original material ID for diagnostics and the geometric normal for transport.
+export type Hit = { face: Triangle; t: number; albedo?: Vec }
 export interface Intersector {
   closest(ray: Ray, tMax?: number, tMin?: number): Hit | null
   occluded(ray: Ray, tMax: number, tMin?: number): boolean

@@ -153,7 +153,14 @@ test('Do not offer completions in prose or duplicate a property, and reject inva
     assert.equal(failure.ok, false)
     if (!failure.ok) assert.equal(failure.error.code, 'language.offset')
   }
-  assert.deepEqual(complete('{"version":1,"entities":[], |}', 'json').labels, ['systems'])
+  assert.deepEqual(complete('{"version":1,"entities":[], |}', 'json').labels, [
+    'types',
+    'templates',
+    'systems',
+    'queries',
+    'relationTypes',
+    'catalog',
+  ])
   assert.deepEqual(complete('{"version":1,"message":"use: tr|"}', 'json').labels, [])
   assert.deepEqual(complete('compose: [] # tra|').labels, [])
 })

@@ -13,3 +13,6 @@ glTF 메시를 단순화·클러스터화해서 .avg 파일로 압축했습니�
 색상, OpenGL 법선, AO·거칠기·금속성(ARM) 텍스처를 크기 조정하고 JPEG로 변환했습니다.
 원본 경로 및 SHA-256은 assets/virtual/sources.json에 기록했습니다.
 crags.avg에 사용된 기존 스캔 15종의 고지는 assets/alpine/NOTICE.txt에 있습니다.
+
+multiscale/ · 위 두 Poly Haven 암반의 실사 맵을 scripts/multiscale-scans.mjs로 재가공했습니다.
+선형광 평균 색상, 단일 채널 밝기 차이, 법선 XY·가림·거칠기를 별도로 저장합니다.

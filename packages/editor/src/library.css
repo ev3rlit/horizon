@@ -1,0 +1,421 @@
+dialog:has(.recipe-library) {
+  width: min(780px, 96vw);
+  max-height: 94dvh;
+}
+.recipe-library {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 20px 20px;
+  overflow: auto;
+  max-height: calc(94dvh - 60px);
+}
+.recipe-library > nav,
+.recipe-footer,
+.wire-row,
+.wire-columns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recipe-library > nav {
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.recipe-library > nav [aria-pressed='true'],
+.recipe-main aside [aria-pressed='true'],
+.wire-columns button[aria-pressed='true'] {
+  background: #233b37;
+  color: var(--accent);
+}
+.recipe-library small,
+.recipe-library p,
+.replace-panel small,
+.wire-hint {
+  font-size: 12px;
+  line-height: 1.58;
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.recipe-library code,
+.recipe-library pre {
+  font: 11.5px/1.6 var(--mono);
+  user-select: text;
+  color: var(--muted);
+}
+.recipe-library pre {
+  max-width: 100%;
+  max-height: 210px;
+  background: #14171b;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--line);
+}
+.recipe-main {
+  display: grid;
+  grid-template-columns: minmax(174px, 0.98fr) minmax(0, 2.04fr);
+  gap: 22px;
+  min-height: 0;
+  overflow: auto;
+}
+.recipe-main aside {
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.recipe-main aside > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.recipe-main aside > div > small,
+.recipe-main aside p {
+  padding: 1px 8px 6px;
+}
+.recipe-main aside > div > button {
+  display: flex;
+  align-items: center;
+  padding: 10px 9px;
+  gap: 9px;
+  text-align: left;
+  min-width: 0;
+}
+.recipe-main aside span {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+}
+.recipe-main aside > .button {
+  width: fit-content;
+}
+.recipe-inspect,
+.recipe-copy,
+.link-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: stretch;
+  min-width: 0;
+}
+.recipe-inspect strong,
+.recipe-copy strong {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.recipe-inspect summary,
+.replace-panel summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.recipe-inspect .author-field,
+.recipe-copy .author-field {
+  display: grid;
+  grid-template-columns: minmax(105px, 1fr) minmax(120px, 1.6fr);
+  gap: 8px;
+}
+.recipe-library .author-field > span {
+  overflow-wrap: anywhere;
+}
+.recipe-library .author-field :is(select, input) {
+  width: 100%;
+}
+.recipe-copy {
+  width: min(100%, 500px);
+  margin: 10px auto;
+}
+.recipe-copy .primary {
+  align-self: flex-end;
+}
+.recipe-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.recipe-footer .primary {
+  margin-left: auto;
+}
+.recipe-preview {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  background: #121519;
+  border: 1px solid var(--edge);
+  padding: 10px;
+  border-radius: 8px;
+}
+.recipe-preview rect {
+  stroke: #434c58;
+  fill: #242a32;
+}
+.recipe-preview rect.scene-area {
+  fill: #1c3231;
+  stroke: #456a62;
+}
+.recipe-preview text {
+  fill: #c4cbd1;
+  font-size: 11.5px;
+}
+.recipe-preview .preview-active {
+  fill: var(--accent);
+  stroke: none;
+}
+.link-editor {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 6px;
+}
+.wire-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20% minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+.wire-columns > strong {
+  color: var(--muted);
+  font-size: 12px;
+}
+.wire-columns > svg {
+  justify-self: center;
+  color: var(--muted);
+}
+.wire-columns.circuit svg {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+.circuit path {
+  fill: none;
+  stroke: #5ebaa1;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.circuit path.active {
+  stroke: var(--warm);
+  stroke-width: 3;
+}
+.circuit button {
+  height: 52px;
+  width: 100%;
+  display: grid;
+  align-content: center;
+  text-align: left;
+  padding: 1px 10px;
+  gap: 1px;
+  margin-bottom: 8px;
+  border: 1px solid var(--edge);
+  background: #15191e;
+}
+.circuit button:disabled {
+  opacity: 0.8;
+}
+.circuit button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+.circuit button > * {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wire-row {
+  gap: 10px;
+}
+.wire-row > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.wire-row code {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.wire-hint {
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+.wire-hint b {
+  margin-right: 8px;
+  color: #d4d9e1;
+}
+.replace-panel {
+  padding: 8px;
+}
+.replace-panel[open] {
+  display: grid;
+  gap: 10px;
+}
+.replace-panel select {
+  max-width: 100%;
+  width: 100%;
+}
+@media (max-width: 1160px) {
+  .top-right .canvas-library-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .recipe-main {
+    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .recipe-main aside {
+    flex-shrink: 0;
+    max-height: 140px;
+    padding-right: 0;
+    border: 0;
+    gap: 8px;
+  }
+  .recipe-main aside > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .recipe-main aside > div > button {
+    padding: 7px;
+  }
+  .recipe-main aside > div > small,
+  .recipe-main aside p {
+    padding: 1px 5px;
+  }
+  .recipe-library {
+    padding: 12px;
+    gap: 12px;
+  }
+  .recipe-library > nav .button {
+    font-size: 12px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .wire-columns {
+    grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr);
+  }
+  .recipe-library > nav svg {
+    display: none;
+  }
+}
+
+.exchange {
+  width: min(100%, 620px);
+  margin: 4px auto;
+}
+.exchange .recipe-footer {
+  margin-top: 6px;
+  padding-top: 16px;
+}
+.exchange .caption-row,
+.exchange-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.exchange .caption-row,
+.exchange > .recipe-footer {
+  justify-content: space-between;
+}
+.exchange-actions .button:last-child {
+  margin-left: auto;
+}
+.exchange .recipe-footer > small {
+  margin-right: auto;
+}
+.exchange .recipe-footer .primary {
+  margin-left: 0;
+}
+.exchange-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.exchange-review .author-field {
+  grid-template-columns: minmax(140px, 1.6fr) minmax(100px, 1fr);
+}
+.exchange-review ul {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.exchange-review li {
+  overflow-wrap: anywhere;
+}
+.exchange-review li code {
+  margin-left: 6px;
+}
+.exchange-review .caption-row:not(:first-child) {
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+.exchange-review > details > p {
+  margin-top: 10px;
+}
+.exchange-review .author-field + p {
+  color: var(--warm);
+}
+@media (max-width: 530px) {
+  .exchange .author-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exchange .recipe-footer > small {
+    width: 100%;
+  }
+  .exchange .button:last-child {
+    margin-left: 0;
+  }
+}
+
+/* Keep every project and save action reachable with full-size touch targets. */
+@media (max-width: 370px) {
+  .app > header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding-block: 4px;
+  }
+  .app > header > .top-left,
+  .app > header > .top-right {
+    flex-basis: 100%;
+  }
+  .app > header .brand span,
+  .app > header .top-right .primary span {
+    display: inline;
+  }
+  .app > header .brand {
+    margin-right: auto;
+  }
+  .app > header .top-right {
+    justify-content: space-between;
+  }
+  .app > header .primary {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 530px) {
+  .recipe-library > nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .recipe-library > nav .button {
+    justify-content: center;
+    white-space: normal;
+  }
+  .recipe-library .exchange {
+    margin-top: 0;
+  }
+  .recipe-library .exchange .author-field :is(input, select) {
+    min-height: 42px;
+  }
+}

@@ -18,7 +18,9 @@ export default defineConfig({
     },
   ],
   build: {
-    rolldownOptions: { input: { studio: 'index.html', player: 'player.html' } },
+    rolldownOptions: {
+      input: { studio: 'index.html', player: 'player.html', meridian: 'meridian.html' },
+    },
     target: 'esnext',
     chunkSizeWarningLimit: 2300,
   },

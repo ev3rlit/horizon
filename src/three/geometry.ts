@@ -1,3 +1,8 @@
+import {coastScene} from './coast/scene'
+import { screeCover } from '../engine/scree'
+import { trailWear } from '../engine/trail'
+import { conifers, treeHabitat } from '../engine/woodland'
+import { spruceBatches } from './spruce'
 import directData from '../../assets/virtual/crags.avg?url&no-inline'
 import { directBatch } from './virtual/direct'
 import { surveyScans } from './virtual/scans'
@@ -8,6 +13,7 @@ import type { Cluster } from './virtual/archive'
 import { rockLayer, turfShadowLayer } from './contact'
 import { bedSampler } from '../engine/turf'
 import { grassHabitat, type GrassSite } from '../engine/sward'
+import { gravelPatch } from './gravel'
 import { grassTiles } from './grass-tiles'
 import type { Frame } from '../engine/time'
 import cragData from '../../assets/alpine/crags.bin?url&inline'
@@ -27,7 +33,9 @@ import { basaltGeometry, rockBatch, rockGeometry, rockMatrix } from './rocks'
 type Surfaces = ReturnType<typeof shading>
 type Parts = {
   land: T.Mesh
+  forest?: ReturnType<typeof spruceBatches>
   grass?: ReturnType<typeof grassTiles>
+  gravel?: ReturnType<typeof gravelPatch>
   plants: LeafBatch[]
   rocks: T.InstancedMesh[]
   virtual?: ReturnType<typeof virtualCrags>
@@ -42,7 +50,7 @@ export function geometry(
   world: World,
   materials: Surfaces,
   origin: T.Vector3,
-  terrain: Geometry['terrain'],
+  initial: Geometry,
   beforeTerrain?: T.Mesh['onBeforeRender'],
   invalidate: () => void = () => {},
   gpu?: T.WebGPURenderer,
@@ -71,9 +79,11 @@ export function geometry(
   }
   function position(parts: Parts) {
     parts.land.position.copy(origin).negate()
+    parts.forest?.group.position.copy(origin).negate()
     for (const mesh of [...parts.rocks, ...parts.structures, ...parts.plants])
       locate(mesh, centers.get(mesh)!)
   }
+  const terrain=initial.terrain
   const cube = new T.BoxGeometry()
   const stoneLimit = world.terrain.elevation ? 384 : 32000
   const grassLimit = 1536
@@ -84,6 +94,7 @@ export function geometry(
   const crags = packed ? readCrags(packed.buffer) : undefined
   const options = world.render.virtualGeometry
   const directGpu = options?.raster === 'direct' ? gpu : undefined
+  const coast= materials.coast?coastScene(world,initial,scene,origin,materials.coast,directGpu,invalidate):undefined
   const pages =
     !directGpu && packed && world.render.virtualGeometry
       ? openPages(world.render.virtualGeometry, packed, invalidate)
@@ -104,8 +115,10 @@ export function geometry(
       ? Array.from({ length: 6 }, (_, i) => alpineTuft(i))
       : undefined
   const finishes = {
+    spruce: world.terrain.elevation?.alpine?.woodland ? materials.spruce() : undefined,
     leaves: flora ? materials.leaves() : undefined,
     land: materials.land(),
+    gravel: materials.gravel?.create(),
     alloy: materials.metal(world.architecture.alloy),
     trim: materials.metal(world.architecture.trim),
     signal: materials.signal(),
@@ -131,6 +144,7 @@ export function geometry(
         world.render.passes?.reflections === false ? undefined : world.water?.level,
         materials.stone,
         invalidate,
+        world.render.passes?.compactAlpine ? 512 : 1024,
       )
     : undefined
   // The GPU drawing pipelines evaluate colorNode on pulled vertices.
@@ -149,12 +163,26 @@ export function geometry(
     if (windShadow) g.setAttribute('windShadow', new T.BufferAttribute(windShadow, 1))
     g.setIndex(new T.BufferAttribute(indices, 1))
     g.computeVertexNormals()
+    const trail = world.terrain.elevation?.alpine?.trail
+    const wear = trail && trailWear(trail, positions)
+    if (wear) g.setAttribute('trailWear', new T.BufferAttribute(wear, 1))
+    const fans = world.render.passes?.rockFissures
+      ? screeCover(terrain, world.terrain.elevation?.focus ?? [0, 0], world.water?.level ?? 0)
+      : undefined
+    if (fans) g.setAttribute('scree', new T.BufferAttribute(fans, 1))
+    if (finishes.spruce) {
+      const cover = treeHabitat(world, terrain.surround ?? terrain, g.getAttribute('normal').array, fans)
+      if (wear) for (let i = 0; i < wear.length; i++) cover[i] *= Math.max(0, 1 - 2 * wear[i])
+      g.setAttribute('treeHabitat', new T.BufferAttribute(cover, 1))
+    }
     if (materials.grass) {
       const habitat = grassHabitat(
         terrain.surround ?? terrain,
         g.getAttribute('normal').array,
         world.seed,
       )
+      if (fans) for (let i = 0; i < fans.length; i++) habitat[i] *= 1 - fans[i]
+      if (wear) for (let i = 0; i < wear.length; i++) habitat[i] *= Math.max(0, 1 - 1.59 * wear[i])
       g.setAttribute('grassHabitat', new T.BufferAttribute(habitat, 1))
     }
     const land = new T.Mesh(g, finishes.land)
@@ -278,6 +306,8 @@ export function geometry(
   function meshes(parts: Parts) {
     return [
       parts.land,
+      ...(parts.forest ? [parts.forest.group] : []),
+      ...(parts.gravel ? [parts.gravel.mesh] : []),
       ...parts.rocks,
       ...(parts.projected?.meshes ?? []),
       ...(parts.virtual ? [parts.virtual.group] : []),
@@ -288,6 +318,8 @@ export function geometry(
   }
   function release(parts: Parts, keep?: Parts) {
     if (parts.land !== keep?.land) terrainPages.get(parts.land)?.dispose()
+    if (parts.gravel !== keep?.gravel) parts.gravel?.dispose()
+    if (parts.forest !== keep?.forest) parts.forest?.dispose()
     if (parts.grass !== keep?.grass) parts.grass?.dispose()
     if (parts.land !== keep?.land)
       parts.land.traverse((object) => {
@@ -315,6 +347,28 @@ export function geometry(
       : undefined
     const candidate = {
       land,
+      forest:
+        before && before.land === land
+          ? before.forest
+          : finishes.spruce && site
+            ? spruceBatches(
+                conifers(
+                  {
+                    ...site,
+                    potential: land.geometry.getAttribute('treeHabitat').array as Float32Array,
+                  },
+                  world.terrain.elevation?.focus ?? [0, 0],
+                ),
+                finishes.spruce,
+                origin,
+              )
+            : undefined,
+      gravel:
+        before && before.land === land
+          ? before.gravel
+          : materials.gravel && finishes.gravel && site
+            ? gravelPatch(site, materials.gravel.heights, finishes.gravel)
+            : undefined,
       grass:
         before && before.land === land
           ? before.grass
@@ -369,6 +423,7 @@ export function geometry(
   }
   return {
     install,
+    coast,
     pages,
     direct,
     scans,
@@ -380,6 +435,9 @@ export function geometry(
       const rocks = riverObstacles(flow.channel, data.rocks, crags)
       if (scans) rocks.push(...scans.sections())
       return flow.prepare(data.terrain, rocks)
+    },
+    get treeCount() {
+      return current?.forest?.count ?? 0
     },
     get flowStats() {
       return materials.flow?.stats
@@ -399,8 +457,9 @@ export function geometry(
       if (current) position(current)
     },
     visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame, eager = false) {
+      coast?.update(camera,rasterHeight,frame,eager)
       this.terrainPages?.update(camera, rasterHeight, origin, eager)
-      scans?.update(camera, rasterHeight, origin, frame.render.rockPixelError!)
+      scans?.update(camera, rasterHeight, origin, frame.render.rockPixelError!, eager)
       current?.virtual?.update(
         camera,
         rasterHeight,
@@ -418,6 +477,7 @@ export function geometry(
           frame.render.rockPixelError,
           origin,
         )
+      current?.gravel?.update(frame, origin)
       current?.grass?.update(frame, rasterHeight, origin, camera)
       if (current) clips.get(current.land)?.(camera, origin)
       if (!current?.plants.length) return
@@ -447,6 +507,7 @@ export function geometry(
       pages?.dispose()
       direct?.dispose()
       scans?.dispose()
+      coast?.dispose()
       micro?.dispose()
       pulled?.dispose()
       for (const mat of Object.values(finishes)) mat?.dispose()

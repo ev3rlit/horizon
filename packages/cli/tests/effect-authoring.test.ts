@@ -130,7 +130,8 @@ test('reject contradictory input before reads, require expression permission and
   assert.deepEqual(invalid.locations[0].source, [1, 'duration'])
   assert.equal(cli([...create, 'wait', '1kg'], 1).error.code, 'time.invalid')
   assert.equal(cli([...create, 'wait', '0.5ms'], 1).error.code, 'schema.invalid')
-  assert.deepEqual(cli([...create, 'set', 'A.B.C', '--value', '0'], 1).error.path, [
+  assert.deepEqual(cli([...create, 'set', 'A.B.C', '--value', '0']).value, set(ref('A', 'B', 'C'), 0))
+  assert.deepEqual(cli([...create, 'set', 'A.B.', '--value', '0'], 1).error.path, [
     'arguments',
     'operand',
   ])

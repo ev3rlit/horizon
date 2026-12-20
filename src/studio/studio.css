@@ -846,3 +846,142 @@ section .line {
 .guide-toggle strong {
   font: inherit;
 }
+
+.composition .pass {
+  margin: 0;
+}
+.signal-row,
+.signal-path li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.signal-row button {
+  font-size: 11px;
+  height: 27px;
+  color: var(--accent);
+  padding: 0 4px;
+}
+.signal-plot {
+  position: relative;
+  margin: 9px 0 2px;
+  background: #121519;
+  color: var(--accent);
+  border-radius: 5px;
+}
+.signal-plot svg {
+  display: block;
+  width: 100%;
+  height: 68px;
+  overflow: visible;
+}
+.signal-plot input[type='range'] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.signal-plot:focus-within {
+  outline: 1px solid var(--accent);
+}
+.signal-list > * {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 60px 60px;
+  align-items: center;
+  text-align: right;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 12px;
+}
+.signal-list > div {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.signal-list > * :first-child {
+  text-align: left;
+}
+.signal-list button[aria-pressed='true'] {
+  background: #35302c;
+}
+.signal-list small,
+.signal-row small {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.signal-graph {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+}
+.signal-path {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font: 11px var(--mono);
+  color: #c0c8d0;
+}
+.signal-path li {
+  height: 26px;
+}
+.signal-path li span, .signal-path output {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cue-editor {
+  display: grid;
+  gap: 5px;
+  max-height: 180px;
+  overflow: auto;
+}
+.cue-editor button {
+  justify-content: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cue-editor .signal-row button {
+  color: #c0c8d0;
+}
+.cue-editor .signal-row .icon {
+  flex-shrink: 0;
+  justify-content: center;
+}
+.rule-editor details {
+  border-top: 1px solid #35383e;
+  min-width: 0;
+}
+.rule-editor summary {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 11px 4px;
+  overflow-wrap: anywhere;
+}
+.rule-editor summary:hover, .rule-editor details[open] summary {
+  color: var(--accent);
+}
+.rule-editor small {
+  font: 11px var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rule-editor summary small {
+  float: right;
+}
+.rule-branch {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.rule-editor details > .rule-branch {
+  padding: 0 6px 13px 13px;
+}
+.rule-editor .numeric input {
+  width: 84px;
+}
+.rule-editor .numeric {
+  margin: 0;
+}

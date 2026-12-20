@@ -67,9 +67,9 @@ for (const w of worlds) {
     close(Math.hypot(...a.sun), 1)
     assert.equal(evaluate(w, -5).t, 0)
     assert.equal(evaluate(w, 5000).t, w.camera.at(-1)!.at)
-    // Retain the 3 m aerial floor. The two on-foot tracks have a separate
-    // mesh, water and boulder sweep in alpine.test.ts at full resolution.
-    const foot = id === 'jungfrau' || id === 'romsdalen'
+    // Retain the 3 m aerial floor. The on-foot tracks have a separate
+    // mesh, water and boulder sweep in alpine.test.ts and coast.test.ts.
+    const foot = id === 'jungfrau' || id === 'romsdalen' || id === 'matterhorn' || w.terrain.profile === 'coast'
     const margin = foot ? 1.5 : 3
     for (let t = 0; t <= w.camera.at(-1)!.at; t += 1 / 24) {
       const {

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550">
+<rect width="960" height="550" fill="#fafaf7"/><g font-family="system-ui,sans-serif" fill="#182c31">
+<text x="34" y="40" font-size="21" font-weight="bold">고해상도 진입 · 2 m/s 첫 접근</text>
+<text x="34" y="67" font-size="14">암반 1의 재질 전환 기준을 처음 통과한 프레임이 0 ms입니다.</text>
+<text x="640" y="41" font-size="16" fill="#c45b25">━ 기존 자동</text>
+<text x="780" y="41" font-size="16" fill="#00756d">━ 예측 자동</text>
+<text x="32" y="96" font-size="15" font-weight="600">장면 텍스처 (MiB)</text>
+<path d="M100 202H900" stroke="#d7dfde"/><text x="85" y="207" font-size="13" text-anchor="end">250</text>
+<path d="M100 156H900" stroke="#d7dfde"/><text x="85" y="161" font-size="13" text-anchor="end">375</text>
+<path d="M100 110H900" stroke="#d7dfde"/><text x="85" y="115" font-size="13" text-anchor="end">500</text>
+<path d="M633.3333333333333 105v100" stroke="#50666a" stroke-dasharray="4 4"/>
+<path d="M118.1 192.1H137.1V192.1H155.3V192.1H174.7V192.1H195.7V192.1H216.0V192.1H236.7V192.1H256.7V192.1H277.5V192.1H297.7V192.1H316.5V192.1H338.0V192.1H359.7V192.1H379.6V192.1H399.4V192.1H418.6V192.1H438.1V192.1H458.0V192.1H477.9V192.1H497.7V192.1H516.5V192.1H534.8V192.1H554.9V192.1H574.4V192.1H594.8V192.1H613.9V192.1H633.3V192.1H653.2V192.1H671.8V192.1H693.7V155.3H777.2V155.3H783.1V155.3H792.5V155.3H803.9V155.3H815.0V155.3H825.8V155.3H842.5V155.3H861.9V155.3H880.9V155.3" stroke="#c45b25" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<path d="M105.9 190.2H126.6V190.2H146.7V190.2H165.3V190.2H186.7V190.2H205.1V190.2H223.8V190.2H243.3V188.2H262.6V180.4H282.5V180.4H301.9V149.0H323.2V149.0H342.1V149.0H361.3V149.0H391.6V149.0H412.4V149.0H431.7V149.0H453.1V149.0H474.1V149.0H495.3V149.0H515.2V149.0H534.7V147.0H552.7V147.0H572.4V139.2H593.5V107.8H614.5V107.8H633.3V107.8H652.7V112.2H675.3V112.2H695.4V112.2H714.6V112.2H734.8V112.2H753.1V112.2H772.9V112.2H792.4V112.2H812.3V112.2H830.8V112.2H850.7V112.2H870.4V112.2H891.5V112.2" stroke="#00756d" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<text x="32" y="236" font-size="15" font-weight="600">암반 1의 고해상도 혼합 비율 (%)</text>
+<path d="M100 342H900" stroke="#d7dfde"/><text x="85" y="347" font-size="13" text-anchor="end">0</text>
+<path d="M100 296H900" stroke="#d7dfde"/><text x="85" y="301" font-size="13" text-anchor="end">50</text>
+<path d="M100 250H900" stroke="#d7dfde"/><text x="85" y="255" font-size="13" text-anchor="end">100</text>
+<path d="M633.3333333333333 245v100" stroke="#50666a" stroke-dasharray="4 4"/>
+<path d="M118.1 342.0H137.1V342.0H155.3V342.0H174.7V342.0H195.7V342.0H216.0V342.0H236.7V342.0H256.7V342.0H277.5V342.0H297.7V342.0H316.5V342.0H338.0V342.0H359.7V342.0H379.6V342.0H399.4V342.0H418.6V342.0H438.1V342.0H458.0V342.0H477.9V342.0H497.7V342.0H516.5V342.0H534.8V342.0H554.9V342.0H574.4V342.0H594.8V342.0H613.9V342.0H633.3V342.0H653.2V342.0H671.8V342.0H693.7V250.0H777.2V250.0H783.1V250.0H792.5V250.0H803.9V250.0H815.0V250.0H825.8V250.0H842.5V250.0H861.9V250.0H880.9V250.0" stroke="#c45b25" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<path d="M105.9 342.0H126.6V342.0H146.7V342.0H165.3V342.0H186.7V342.0H205.1V342.0H223.8V342.0H243.3V342.0H262.6V342.0H282.5V342.0H301.9V342.0H323.2V342.0H342.1V342.0H361.3V342.0H391.6V342.0H412.4V342.0H431.7V342.0H453.1V342.0H474.1V342.0H495.3V342.0H515.2V342.0H534.7V335.6H552.7V320.7H572.4V299.2H593.5V275.6H614.5V257.3H633.3V250.1H652.7V250.0H675.3V250.0H695.4V250.0H714.6V250.0H734.8V250.0H753.1V250.0H772.9V250.0H792.4V250.0H812.3V250.0H830.8V250.0H850.7V250.0H870.4V250.0H891.5V250.0" stroke="#00756d" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<text x="32" y="376" font-size="15" font-weight="600">다음 프레임까지 (ms)</text>
+<path d="M100 482H900" stroke="#d7dfde"/><text x="85" y="487" font-size="13" text-anchor="end">0</text>
+<path d="M100 436H900" stroke="#d7dfde"/><text x="85" y="441" font-size="13" text-anchor="end">80</text>
+<path d="M100 390H900" stroke="#d7dfde"/><text x="85" y="395" font-size="13" text-anchor="end">160</text>
+<path d="M633.3333333333333 385v100" stroke="#50666a" stroke-dasharray="4 4"/>
+<path d="M118.1 465.6L137.1 466.3L155.3 465.2L174.7 463.9L195.7 464.5L216.0 464.1L236.7 464.8L256.7 464.1L277.5 464.6L297.7 465.8L316.5 463.4L338.0 463.3L359.7 464.8L379.6 464.9L399.4 465.4L418.6 465.2L438.1 464.8L458.0 464.9L477.9 464.9L497.7 465.8L516.5 466.2L534.8 464.6L554.9 465.2L574.4 464.4L594.8 465.6L613.9 465.2L633.3 464.9L653.2 466.0L671.8 463.1L693.7 410.0L777.2 476.9L783.1 473.9L792.5 472.2L803.9 472.4L815.0 472.7L825.8 467.6L842.5 465.3L861.9 465.7L880.9 462.1" stroke="#c45b25" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<path d="M105.9 464.1L126.6 464.6L146.7 466.0L165.3 463.6L186.7 466.1L205.1 465.8L223.8 465.2L243.3 465.4L262.6 464.9L282.5 465.3L301.9 463.6L323.2 465.7L342.1 465.5L361.3 455.8L391.6 464.1L412.4 465.4L431.7 463.5L453.1 463.9L474.1 463.7L495.3 464.8L515.2 465.2L534.7 466.5L552.7 465.0L572.4 463.8L593.5 463.9L614.5 465.8L633.3 465.3L652.7 462.6L675.3 464.6L695.4 465.4L714.6 464.6L734.8 466.2L753.1 465.0L772.9 465.2L792.4 464.8L812.3 466.1L830.8 464.8L850.7 465.0L870.4 463.8L891.5 465.3" stroke="#00756d" stroke-width="2.8" stroke-linejoin="round" fill="none"/>
+<text x="100" y="512" font-size="13" text-anchor="middle">-800</text>
+<text x="233.33333333333331" y="512" font-size="13" text-anchor="middle">-600</text>
+<text x="366.66666666666663" y="512" font-size="13" text-anchor="middle">-400</text>
+<text x="500" y="512" font-size="13" text-anchor="middle">-200</text>
+<text x="633.3333333333333" y="512" font-size="13" text-anchor="middle">0</text>
+<text x="766.6666666666667" y="512" font-size="13" text-anchor="middle">200</text>
+<text x="900" y="512" font-size="13" text-anchor="middle">400</text>
+<text x="500" y="537" text-anchor="middle" font-size="14">전환 기준 통과 전후 시간 (ms)</text></g></svg>

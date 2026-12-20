@@ -1,0 +1,100 @@
+# Encounter · 공개 game 스키마. entities에 선택한 네 개체만 생성한다.
+version: 1
+types:
+  Mass: { type: number, exclusiveMin: 0, unit: kg }
+  Health:
+    type: struct
+    fields:
+      maximum: { type: number, default: 100, exclusiveMin: 0 }
+      current: { type: number, default: 100, min: 0 }
+      regeneration: { type: number, min: 0, default: 0 }
+      ratio:
+        type: number
+        computed:
+          kind: divide
+          left: { kind: ref, component: Health, path: [current] }
+          right: { kind: ref, component: Health, path: [maximum] }
+    constraints:
+      - kind: not
+        condition:
+          kind: above
+          left: { kind: ref, component: Health, path: [current] }
+          right: { kind: ref, component: Health, path: [maximum] }
+templates:
+  Character: { components: [Health] }
+  Bridge: { components: [Health] }
+  Rock: { components: [Mass] }
+  Elite:
+    bases: [Character]
+    components: []
+    values: { Health: { current: 150, maximum: 150 } }
+entities:
+  - kind: entity
+    id: Rowan
+    bases: [Elite]
+    values: { Health: { current: 120 } }
+    components: []
+    rules: []
+  - { kind: entity, id: Mira, bases: [Elite], components: [], rules: [] }
+  - { kind: entity, id: Gate, bases: [Bridge], components: [], rules: [] }
+  - { kind: entity, id: Stone, bases: [Rock], values: { Mass: 10 }, components: [], rules: [] }
+queries:
+  - kind: query
+    id: Living
+    requires: [Health]
+    where: { kind: above, left: { kind: ref, component: Health, path: [current] }, right: 0 }
+systems:
+  - kind: system
+    id: Damage
+    query: [Health]
+    rules:
+      - kind: when
+        id: OnHit
+        trigger:
+          kind: event
+          name: hit
+          target: required
+          fields:
+            - kind: field
+              id: amount
+              input: { kind: number, min: 5e-324, max: 1.7976931348623157e+308 }
+        access:
+          reads: [{ kind: ref, component: Health, path: [current] }]
+          writes: [{ kind: ref, component: Health, path: [current] }]
+          emits: [Damaged]
+        effects:
+          - kind: atomic
+            effects:
+              - kind: sequence
+                effects:
+                  - kind: sequence
+                    effects:
+                      - kind: ensure
+                        condition:
+                          kind: above
+                          left: { kind: ref, component: Health, path: [current] }
+                          right: 0
+                        code: target.depleted
+                        details: [{ id: health, value: { kind: ref, component: Health, path: [current] } }]
+                      - kind: withValue
+                        id: damage
+                        value: { kind: payload, field: amount }
+                        effects:
+                          - kind: sequence
+                            effects:
+                              - kind: ensure
+                                condition: { kind: above, left: { kind: local, id: damage }, right: 0 }
+                                code: ability.damage
+                                details: [{ id: damage, value: { kind: local, id: damage } }]
+                              - kind: increment
+                                target: { kind: ref, component: Health, path: [current] }
+                                value:
+                                  kind: multiply
+                                  left: -1
+                                  right:
+                                    kind: min
+                                    left: { kind: ref, component: Health, path: [current] }
+                                    right: { kind: local, id: damage }
+                  - kind: emit
+                    name: Damaged
+                    value: { kind: ref, component: Health, path: [current] }

@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import { remapWires } from '../panels/bindings'
 import { EngineFault } from '../../../../src/engine/result'
 import type { Desk, Notes } from './package'
 import { reject } from './edit'
-import { catalog, newId, registered } from './registry'
+import { newId, registryFor } from './registry'
 import {
   changeWorkspace,
   defineWorkspace,
@@ -32,6 +33,7 @@ export const tabCommand = z.discriminatedUnion('kind', [
     kind: z.literal('open'),
     at: id,
     tool: id,
+    version: z.int().positive().optional(),
     as: id,
     title: title.optional(),
     pin: z.string().min(1).optional(),
@@ -179,6 +181,15 @@ export function composeDesk(base: Workspace, tree: Deck, objects: Tool[], notes:
       : { ...node, children: [encode(node.children[0]), encode(node.children[1])] }
   const layout = single ? sheets[0].layout : encode(tree)
   const meta = { ...notes }
+  if (meta.origins) {
+    meta.origins = meta.origins.flatMap((origin) => {
+      const sheet = sheets.find((s) => s.id === origin.sheet)
+      if (!sheet) return []
+      const local = new Set(refs(sheet.layout))
+      return [{ ...origin, tools: origin.tools.filter((t) => local.has(t.id)) }]
+    })
+    if (!meta.origins.length) delete meta.origins
+  }
   if (single) delete meta.tabs
   else meta.tabs = sheets.map(({ id, title }) => ({ id, title }))
   return { workspace: changeWorkspace(base, [{ kind: 'replace', objects, layout }]), notes: meta }
@@ -221,7 +232,7 @@ function remove(root: Deck, from: ReturnType<typeof leaf>): Deck {
   }
   return prune(root) ?? invalid('마지막 캔버스는 닫을 수 없습니다.')
 }
-function placeTab(root: Deck, sheet: Sheet, to: string, side: TabPlacement): Deck {
+export function placeTab(root: Deck, sheet: Sheet, to: string, side: TabPlacement): Deck {
   const { tabs, index } = leaf(root, to)
   if (side === 'before' || side === 'after') {
     tabs.active = index + Number(side === 'after')
@@ -236,18 +247,18 @@ function placeTab(root: Deck, sheet: Sheet, to: string, side: TabPlacement): Dec
     children: side === 'left' || side === 'top' ? [next, tabs] : [tabs, next],
   })
 }
-function remap(node: Layout, ids: Map<string, string>) {
+export function remap(node: Layout, ids: Map<string, string>) {
   if ('ref' in node) node.ref = ids.get(node.ref)!
   else if (node.kind === 'canvas') node.children.forEach((t) => remap(t.content, ids))
   else node.children.forEach((n) => remap(n, ids))
 }
-function nextInfo(desk: Desk) {
+export function nextInfo(desk: Desk) {
   const pages = allSheets(deckOf(desk))
   let number = 1
   while (pages.some((t) => t.id === label(number).id || t.title === label(number).title)) number++
   return label(number)
 }
-function freshScope(items: Tool[], n = 1, reserved: string[] = []) {
+export function freshScope(items: Tool[], n = 1, reserved: string[] = []) {
   while (
     reserved.includes('scene-' + n) ||
     items.some((o) => o.kind === 'viewport' && o.selectionScope === 'scene-' + n)
@@ -289,6 +300,14 @@ function createSheet(desk: Desk, source: Sheet, items: Tool[], notes: Notes, cop
     items.push(t)
   }
   remap(page.layout, ids)
+  const origin = desk.notes.origins?.find((o) => o.sheet === source.id)
+  if (origin)
+    notes.origins?.push({
+      ...origin,
+      sheet: info.id,
+      tools: origin.tools.map((t) => ({ ...t, id: ids.get(t.id)! })),
+    })
+  if (desk.notes.bindings) notes.bindings?.push(...remapWires(desk.notes.bindings, ids))
   for (const spot of desk.notes.bookmarks) {
     if ((spot.canvas ?? label(1).id) === source.id) notes.bookmarks.push({ ...spot, canvas: info.id })
   }
@@ -318,7 +337,8 @@ function transfer(source: Desk, cmd: Transfer) {
   const index = objects.findIndex((t) => t.id === cmd.tool)
   const tool = structuredClone(objects[index])
   const extension = notes.tools.find((t) => t.id === cmd.tool)
-  const role = extension ? registered(extension.kind) : tool.kind
+  const spec = registryFor(source.notes).get(extension?.kind ?? tool.kind, extension?.version)
+  const role = spec.id
   if (tool.kind === 'viewport') {
     if (cmd.pin || cmd.follow) return invalid('뷰포트의 고정 대상은 지정할 수 없습니다.')
     if (
@@ -376,9 +396,7 @@ function transfer(source: Desk, cmd: Transfer) {
     let added: Workspace
     if ('kind' in layout && layout.kind === 'canvas') {
       const x = Math.max(...layout.children.map((t) => t.position[0] + t.size[0])) + 24
-      added = changeWorkspace(destination, [
-        { kind: 'add', tool, position: [x, 0], size: catalog[role].size },
-      ])
+      added = changeWorkspace(destination, [{ kind: 'add', tool, position: [x, 0], size: spec.size }])
     } else {
       added = changeWorkspace(destination, [
         {
@@ -399,7 +417,7 @@ function transfer(source: Desk, cmd: Transfer) {
     focus = dest.sheet.id
   } else {
     const info = nextInfo(source)
-    const page = { ...info, title: cmd.title ?? catalog[role].title, layout: { ref: tool.id } }
+    const page = { ...info, title: cmd.title ?? spec.title, layout: { ref: tool.id } }
     tree = placeTab(tree, page, from.sheet.id, 'after')
     focus = page.id
   }
@@ -416,8 +434,8 @@ export function changeTabs(source: Desk, input: TabCommand) {
   const notes = structuredClone(source.notes)
   switch (cmd.kind) {
     case 'open': {
-      const role = registered(cmd.tool)
-      const spec = catalog[role]
+      const spec = registryFor(source.notes).get(cmd.tool, cmd.version)
+      const role = spec.id
       const id = cmd.as
       if (spec.base === 'viewport' && cmd.pin) return invalid('뷰포트에는 고정 대상이 없습니다.')
       if ((role === 'inspector' || role === 'hierarchy') && !cmd.pin)
@@ -432,7 +450,7 @@ export function changeTabs(source: Desk, input: TabCommand) {
               target: { kind: 'feature', id: cmd.pin ?? 'unselected' },
             },
       )
-      if (role !== spec.base) notes.tools.push({ id, kind: role, version: 1 })
+      if (role !== spec.base) notes.tools.push({ id, kind: role, version: spec.version })
       const page = { ...nextInfo(source), title: cmd.title ?? spec.title, layout: { ref: id } }
       tree = placeTab(tree, page, cmd.at, cmd.side ?? 'after')
       focus = page.id
@@ -458,6 +476,10 @@ export function changeTabs(source: Desk, input: TabCommand) {
       tree = remove(tree, from)
       const removed = new Set(refs(from.sheet.layout))
       objects = objects.filter((t) => !removed.has(t.id))
+      if (notes.bindings)
+        notes.bindings = notes.bindings.filter(
+          (w) => !removed.has(w.from.tool) && !removed.has(w.to.tool),
+        )
       notes.tools = notes.tools.filter((t) => !removed.has(t.id))
       notes.links = notes.links.filter((l) => !removed.has(l.from) && !removed.has(l.to))
       notes.bookmarks = notes.bookmarks.filter((b) => (b.canvas ?? label(1).id) !== cmd.id)

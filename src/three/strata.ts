@@ -1,14 +1,18 @@
 import type * as T from 'three/webgpu'
-import {dot,texture,vec2,vec3} from 'three/tsl'
+import {dot,int,texture,vec2,vec3} from 'three/tsl'
 
 type V3=T.Node<'vec3'>
 
 // Each packed sample has a linear tangent-plane slope in RG and the
 // square root of relative luminance in B. Accumulate gradients, not normals.
-export function strata(map: T.Texture, p: V3, weights: V3) {
-  const side = texture(map, p.zy)
-  const cap = texture(map, vec2(p.x, p.z.negate()))
-  const face = texture(map, p.xy)
+export function strata(map: T.Texture, p: V3, weights: V3, layer?: number) {
+  const sample = (coord: T.Node<'vec2'>) => {
+    const field = texture(map, coord)
+    return layer === undefined ? field : field.depth(int(layer))
+  }
+  const side = sample(p.zy)
+  const cap = sample(vec2(p.x, p.z.negate()))
+  const face = sample(p.xy)
   const gradient = vec3(0, side.g.sub(0.5), side.r.sub(0.5))
     .mul(weights.x)
     .add(vec3(cap.r.sub(0.5), 0, cap.g.oneMinus().sub(0.5)).mul(weights.y))

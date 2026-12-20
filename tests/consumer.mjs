@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
@@ -16,6 +16,65 @@ try {
     execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd: root, encoding: 'utf8' })
   npm('install', '--ignore-scripts', '--no-audit', '--no-fund', tarball)
   const tree = JSON.parse(npm('ls', '--json', '--all'))
+  await cp('docs/features/entity-modeling-language/examples', join(root, 'examples'), {
+    recursive: true,
+  })
+  const snippets = []
+  for (const guideName of [
+    'composition-algebra',
+    'type-system',
+    'fields-and-components',
+    'entities-and-templates',
+    'relations',
+    'expressions-and-operations',
+    'queries',
+    'functions-and-packages',
+  ]) {
+    const guide = await readFile(`docs/features/entity-modeling-language/${guideName}.ko.md`, 'utf8')
+    const blocks = [...guide.matchAll(/```ts\n([\s\S]*?)```/g)]
+    assert.ok(blocks.length > 0, guideName)
+    for (const [index, [, code]] of blocks.entries()) {
+      const file = `examples/${guideName}-${index}.ts`
+      await writeFile(join(root, file), code)
+      snippets.push(file)
+    }
+  }
+  execFileSync(
+    process.execPath,
+    [
+      resolve('node_modules/typescript/bin/tsc'),
+      '--noEmit',
+      '--strict',
+      '--module',
+      'NodeNext',
+      '--target',
+      'es2023',
+      '--types',
+      'node',
+      '--typeRoots',
+      resolve('node_modules/@types'),
+      '--allowImportingTsExtensions',
+      'examples/verify.test.ts',
+      'examples/measure.ts',
+      ...snippets,
+    ],
+    { cwd: root, stdio: 'inherit' },
+  )
+  for (const file of snippets) execFileSync(process.execPath, [file], { cwd: root, stdio: 'inherit' })
+  console.log('Verified', snippets.length, 'public TypeScript guide examples')
+  execFileSync(process.execPath, ['--test', 'examples/verify.test.ts'], { cwd: root, stdio: 'inherit' })
+  const examples = join(root, 'examples')
+  for (const folder of ['character', 'inventory', 'equipment', 'guild', 'spaceship', 'factory']) {
+    const guide = await readFile(join(examples, folder, 'README.md'), 'utf8')
+    const blocks = [...guide.matchAll(/```js\n([\s\S]*?)```/g)]
+    assert.equal(blocks.length, 1, folder)
+    execFileSync(process.execPath, ['--input-type=module'], {
+      cwd: examples,
+      input: blocks[0][1],
+      stdio: ['pipe', 'inherit', 'inherit'],
+    })
+    console.log('Verified public example', folder)
+  }
   const session=await exerciseLanguageServer(join(root, 'node_modules', '.bin', 'everlight-lsp'),['--stdio'],root)
   assert.deepEqual(session.suggested,['traveller','shelterSeconds'])
   const customTypes = await exerciseLanguageServer(join(root,'node_modules','.bin','everlight-lsp'),['--stdio'],root,undefined,{
@@ -1469,6 +1528,8 @@ root:
   assert.match(both, /Namib Sand Sea/)
   assert.match(both, /Jungfrau/)
   assert.match(both, /Romsdalen/)
+  assert.match(both, /Matterhorn/)
+  assert.match(both, /Brimvík/)
   const sky = run('node_modules/everlight-engine/examples/cloud-light.mjs')
   assert.match(sky, /Krossá Highlands/)
   assert.match(sky, /0\.815.*0\.993.*0\.703/)

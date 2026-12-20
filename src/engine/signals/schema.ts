@@ -43,7 +43,7 @@ export const cadence = <const Id extends string>(id: Id, trigger: FrequencyTrigg
   trigger,
 })
 
-const address = referenceSchema.required()
+const address = referenceSchema.required({ entity: true })
 export type Address = z.infer<typeof address>
 const port = { ref: address, range: rangeSchema, space: id }
 const sourceSchema = z.strictObject({ ...port, clock: z.union([id, cadenceSchema]) })

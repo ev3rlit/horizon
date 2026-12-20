@@ -1,6 +1,8 @@
+import { compact } from './compact-alpine'
 import { SurfaceMaterial } from './surface-buffer'
 import { leafCurveDistance } from './alpine-herbs'
 import { flowerThreshold } from '../engine/sward'
+import { litterMaterial } from './grass-litter'
 import { turfMaterial } from './turf-material'
 import * as T from 'three/webgpu'
 import {
@@ -44,6 +46,7 @@ export function grassMaterial(
   distance: Scalar,
   sun: V3,
   irradiance: Scalar,
+  throughGrass: Scalar,
   visibility: Scalar,
   wind: V2,
   haze: Scalar,
@@ -64,7 +67,7 @@ export function grassMaterial(
     world.terrain.elevation?.alpine?.turfDepth !== undefined &&
     world.render.passes?.grassStands !== false
   const atlas = stands ? undefined : grassAtlas()
-  const rock = surfaceMaps({ slabs })
+  const rock = surfaceMaps({ slabs: world.render.passes?.compactAlpine ? compact.slabs : slabs })
   const exposure = uniform(1)
   const field = (q: V2) => texture(noise, q).level(float(0)).r
   // Same logic for the vertex scatter, the projected clump and the
@@ -82,9 +85,15 @@ export function grassMaterial(
       .add(0.24)
     const t = (u: V2, l: number) => {
       const map = texture(rock.maps.slabs, u)
-      if (!surface) return map.level(float(l)).rgb
-      const footprint = u.dFdx().length().max(u.dFdy().length()).mul(1024)
-      return map.level(footprint.max(1).log2().max(l)).rgb
+      const small = world.render.passes?.compactAlpine
+      const mip = small ? l - 1 : l
+      if (!surface) return map.level(float(mip)).rgb
+      const footprint = u
+        .dFdx()
+        .length()
+        .max(u.dFdy().length())
+        .mul(small ? 512 : 1024)
+      return map.level(footprint.max(1).log2().max(mip)).rgb
     }
     const left = t(a, 2),
       right = t(b, 1)
@@ -168,7 +177,20 @@ export function grassMaterial(
   }
   const turf =
     world.terrain.elevation?.alpine?.turfDepth !== undefined
-      ? turfMaterial({ world, noise, p, ray, eye, sun, irradiance, visibility, palette, cover, line, gust })
+      ? turfMaterial({
+          world,
+          noise,
+          p,
+          ray,
+          eye,
+          sun,
+          irradiance,
+          visibility,
+          palette,
+          cover,
+          line,
+          gust,
+        })
       : undefined
   const kernel =
     turf && compute && world.render.passes?.turfCompute !== false
@@ -222,17 +244,26 @@ export function grassMaterial(
     m.side = T.DoubleSide
     const root = attribute('stemRoot', 'vec4'),
       traits = attribute('stemTraits', 'vec4')
-    const grade = attribute('stemGrade', 'vec2')
+    const family =
+      !mid && turf && world.render.passes?.grassColonies ? attribute('stemGrade', 'vec4') : undefined
+    const grade = family ? family.xy : attribute('stemGrade', 'vec2')
     const lineOfSight = root.xyz.sub(eye).length()
     const curve = curves ? attribute('leafCurve', 'vec4') : null
     const detail = smoothstep(0.85, leafCurveDistance, lineOfSight).oneMinus()
-    const loc = curve ? positionGeometry.add(curve.xyz.mul(detail)) : positionGeometry
-    const windWeight = loc.y.max(0).pow2()
+    let loc = curve ? positionGeometry.add(curve.xyz.mul(detail)) : positionGeometry
+
     const growth = kernel
       ? { grass: attribute('stemStand', 'vec4'), herb: attribute('stemHerb', 'vec4') }
       : turf?.growth(root.xyz, root.w)
     const site = growth ? undefined : habitat(root.xyz, root.w)
-    const density = growth ? growth.grass.y : site!.density
+    // Short live cover survives in sheltered seams where taller fescue
+    // thins. Both terms still vanish over bare rock, snow and open water.
+    const density =
+      family && growth
+        ? growth.grass.y.mul(0.53).add(growth.herb.x.mul(0.54)).saturate()
+        : growth
+          ? growth.grass.y
+          : site!.density
     const lift = growth ? growth.grass.w.mul(turf!.swellAt(lineOfSight)) : float(0)
     const start = wide ? reach.y : reach.x
     const limit = wide ? reach.z : mid ? reach.y : reach.x
@@ -251,6 +282,28 @@ export function grassMaterial(
     const kind = uv().x
     const herb = smoothstep(1.78, 2, kind)
     const inflorescence = smoothstep(2.9, 3, kind)
+    let dead: Scalar = float(0)
+    if (family && growth && curve && world.render.passes?.grassDry !== false) {
+      // Advance a dry front from the exposed tips. A blade's age stays
+      // constant across both sides of its keel, even while the wind turns.
+      const age = attribute('leafAge', 'float').add(traits.z.mul(1.79)).add(traits.w).fract()
+      const season = age
+        .add(family.w.sub(0.5).mul(0.19))
+        .sub(growth.herb.w.sub(0.4).mul(0.38))
+        .sub(turf!.moisture.sub(0.4).mul(0.29))
+      const mature = smoothstep(0.76, 1.03, season).mul(herb.oneMinus()).mul(detail)
+      const t = uv().y
+      dead = smoothstep(0.83, 1.045, season.add(t.mul(0.13)))
+        .mul(detail)
+        .mul(herb.oneMinus())
+      const droop = mature.mul(t.pow2())
+      loc = vec3(
+        loc.x.mul(droop.mul(0.28).add(1)),
+        loc.y.mul(droop.mul(-0.7).add(1)),
+        loc.z.mul(droop.mul(0.28).add(1)),
+      )
+    }
+    const windWeight = loc.y.max(0).pow2()
     if (canopy) {
       const shape = growth.herb
       const fringe = shape.x
@@ -258,25 +311,31 @@ export function grassMaterial(
         .mul(smoothstep(traits.z.mul(0.76), traits.z.mul(0.76).add(0.238), shape.y))
       const buds = smoothstep(flowerThreshold, 0.989, traits.w).mul(shape.z)
       const seed = mix(float(0.906), buds, inflorescence)
-      size = scale.mul(mix(weight.mul(1.09), fringe.mul(seed), herb))
+      const blades = family
+        ? mass.mul(fade).mul(growth.grass.z.mul(0.26).add(0.78)).mul(family.z).min(1.09)
+        : weight.mul(1.09)
+      size = scale.mul(mix(blades, fringe.mul(seed), herb))
     }
     const bend = gust(root.xz)
       .mul(1.12)
       .add(0.153)
       .mul(curve ? mix(curve.w, windWeight, detail) : windWeight)
       .mul(size)
+    // Low runners spread laterally across the moss. Keep full terrain
+    // conformance for their roots where the ground falls away sharply.
+    const runner = family ? smoothstep(0.42, 0.74, family.z).oneMinus().mul(herb.oneMinus()) : float(0)
     const horizontal = vec2(
       loc.x.mul(traits.x).sub(loc.z.mul(traits.y)),
       loc.z.mul(traits.x).add(loc.x.mul(traits.y)),
     )
       .mul(size)
-      .mul(wide ? 2.64 : mid ? 1.08 : 1.49)
+      .mul(family ? runner.mul(0.55).add(1.46) : wide ? 2.64 : mid ? 1.08 : 1.49)
     // Conform the ribbon to its own ground triangle before adding wind.
     const rise = loc.y
       .mul(size)
       .add(
         dot(horizontal, grade).mul(
-          mid ? float(1) : canopy ? inflorescence.oneMinus().mul(0.62) : float(0.43),
+          mid ? float(1) : canopy ? inflorescence.oneMinus().mul(family ? 0.87 : 0.62) : float(0.43),
         ),
       )
     const relief = vec3(
@@ -304,7 +363,8 @@ export function grassMaterial(
         .mul(0.5)
         .add(0.5)
     const slopeNormal = normalize(vec3(grade.x.negate(), 1, grade.y.negate()))
-    const base = leaf(p, tip, tone, leaning, dot(slopeNormal, sun).saturate())
+    const tint = family ? mix(tone, varying(family.w), 0.31) : tone
+    const base = leaf(p, tip, tint, leaning, dot(slopeNormal, sun).saturate())
     let lit = mid
       ? base
       : mix(base, color('#957638').mul(irradiance.add(0.13)), smoothstep(3, 3.85, kind))
@@ -357,7 +417,44 @@ export function grassMaterial(
       ).mul(0.037)
       const gloss = light.mul(irradiance).mul(sheen).mul(tip)
       const straw = base.mul(face.mul(0.42).add(0.701)).mul(age.mul(0.27).add(0.816))
-      lit = mix(straw, petal, herb).mul(grain).add(gloss)
+      let fescue = straw
+      if (family) {
+        const dry = smoothstep(0.62, 0.82, tint).mul(smoothstep(0.23, 0.93, tip))
+        const pigment = mix(vec3(0.86, 1, 0.96), vec3(1.44, 1.03, 0.84), dry)
+        fescue = straw.mul(tip.mul(0.65).add(0.58)).mul(pigment)
+        const cured = varying(dead).saturate()
+        if (curve && world.render.passes?.grassDry !== false) {
+          const fibre = mix(color('#553621'), color('#bd995a'), tip.mul(0.52).add(tint.mul(0.43)))
+          const lamp = skyFill.mul(0.66).add(light.mul(irradiance).mul(face.mul(1.09).add(0.37)))
+          fescue = mix(fescue, fibre.mul(lamp).mul(tip.mul(0.71).add(0.36)), cured)
+        }
+        if (curve && world.render.passes?.grassFolds !== false) {
+          // Width contracts at the apex. Stretch the fine ribs along the
+          // tapered section and filter them before they become subpixel.
+          const section = edge.div(tip.oneMinus().mul(3.4).clamp(0.16, 1))
+          const phase = section.mul(27).add(tip.mul(12).sin().mul(0.49))
+          const resolved = smoothstep(0.75, 3, dFdx(phase).abs().add(dFdy(phase).abs())).oneMinus()
+          const vein = phase.cos().mul(0.072).add(phase.mul(1.71).sin().mul(0.038))
+          const wax = smoothstep(0.68, 0.99, section.abs()).mul(0.13)
+          const micro = vein.add(wax).mul(resolved).mul(varying(detail))
+          fescue = fescue.mul(micro.add(1))
+        }
+        if (world.render.passes?.grassTransmission !== false) {
+          // The winding of a two-sided ribbon reverses in the wind.
+          // Orient its actual deformed face towards the observer.
+          const back = dot(n, ray).sign().mul(dot(n, sun)).saturate()
+          const forward = dot(ray, sun).saturate().pow(3)
+          const canopyDepth = varying(density.mul(family.z)).mul(tip.oneMinus())
+          const escape = exp(canopyDepth.mul(-1.04).div(sun.y.max(0.22)))
+          const thin = tip.mul(0.57).add(0.36).mul(line.mul(close).mul(-0.39).add(1))
+          const scattered = mix(vec3(0.157, 0.284, 0.041), vec3(0.31, 0.182, 0.049), cured)
+          const direct = irradiance.mul(back).mul(forward.mul(1.82).add(0.68))
+          const filtered = throughGrass.mul(back.mul(0.51).add(0.32)).mul(forward.mul(0.73).add(0.68))
+          const transmitted = light.mul(direct.add(filtered)).mul(scattered).mul(thin).mul(escape)
+          fescue = fescue.mul(escape.mul(0.26).add(0.74)).add(transmitted)
+        }
+      }
+      lit = mix(fescue, petal, herb).mul(grain).add(gloss)
     }
     const air = horizon.mul(0.65).add(sky.mul(0.23))
     const tr = exp(distance.mul(haze).mul(-0.000163))
@@ -379,7 +476,21 @@ export function grassMaterial(
     mid = blades(1),
     fringe = blades(2)
   const curved = turf && world.render.passes?.grassCurves !== false ? blades(0, true) : undefined
+  const litter =
+    turf && curved && world.render.passes?.grassColonies && world.render.passes.grassLitter !== false
+      ? litterMaterial(
+          turf,
+          eye,
+          height,
+          sun,
+          light.mul(1),
+          horizon.mul(0.55).add(sky.mul(0.57)),
+          irradiance,
+          visibility,
+        )
+      : undefined
   return {
+    litter,
     reach,
     turf,
     kernel,
@@ -402,6 +513,7 @@ export function grassMaterial(
     },
     dispose() {
       turf?.dispose()
+      litter?.dispose()
       curved?.dispose()
       near.dispose()
       mid.dispose()

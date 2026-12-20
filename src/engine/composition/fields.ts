@@ -22,6 +22,7 @@ export function matchesChange(direction: ChangeTrigger['direction'], before: num
 }
 export type EventRoutes = {
   accepts(event: string, entity?: string): boolean
+  missingComponents?(event: string, target: string): string[]
   fieldsFor(event: string): Fields
   requiresTarget(event: string): boolean
 }

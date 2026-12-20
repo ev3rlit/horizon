@@ -1,10 +1,39 @@
 # Everlight Engine · 월드와 촬영 가이드
 
+[함수 합성과 게임 규칙](docs/composition.ko.md)에서 TypeScript로 월드를 만들고 Studio의 **합성** 탭에서 날씨와 조명, 입력 시각을 편집하는 방법을 설명합니다.
+
+[시간과 게임 데이터](docs/time-and-data.ko.md)에서 작품별 날씨를 편집하고, 여러 스키마와 데이터를 검증하고, 게임 시계로 리플레이 시각을 지정할 수 있습니다.
+
 저지대의 바위에서 수십 km 너머의 능선과 거대 구조물까지, 한 공간에서 탐색하고 촬영하는 데스크톱 그래픽스 엔진입니다. **한 실행 파일에서 월드 JSON을 교체**합니다. Studio와 Player, PNG 캡처가 같은 시간 평가기와 카메라, 생성기, 렌더러를 사용합니다.
 
 [최초 명세](Astra-Engine-Kickoff.ko.md) · [실행](#실행) · [지형 실습](docs/fieldkit.ko.md) · [지형 생성](docs/terrain.ko.md) · [참고 사진](docs/references/README.md) · [월드 제작](docs/worlds.ko.md) · [렌더링 수학과 구조](docs/architecture.ko.md) · [50km 정밀도 실험](docs/precision.ko.md) · [독립 코어](docs/core.ko.md) · [기존 배포판의 검증과 성능](docs/release.ko.md) · [실험 기록](docs/terrain-verification.ko.md) · [의존성](docs/dependencies.ko.md)
 
 [시네마틱 런타임 TODO와 연구 자료](REALTIME.md) · [자연환경 TA 피처 29개](docs/features/ta/README.md) · [TA 아키텍처](docs/features/ta/29-architecture.ko.md) · [Studio 지형 분석 실습](docs/features/ta/analysis-guide.ko.md) · [사막과 산맥 실기 검증](docs/features/ta/landscape-guide.ko.md)
+
+모든 월드에서 **재질 텍스처 자동 관리**가 기본으로 켜집니다. 끄려면 월드의 `render`에 `"materialStreaming": false`를 지정합니다. [예산 설정과 PBR 모델 216개 비교](docs/material-streaming.ko.md)
+
+### [Brimvík · 해식 협곡](worlds/10-brimvik.json)
+
+![자갈 해변에서 본 주상절리와 해식 아치](docs/stills/10-brimvik.jpg)
+
+[로컬 Megascans 준비 및 렌더 비교](docs/brimvik.ko.md)를 따라 `npm run build:coast`와 `npm run build`를 실행한 뒤 `npm run play:coast`로 엽니다. 해변에서 **WASD**로 걷고 왼쪽 드래그로 시선을 돌립니다. **B**는 12개 시점 순환, **K**는 암반 상세도 비교, **R** 다음 **Space**는 30초 경로 재생입니다.
+
+스캔 2,927개의 텍스처 예산은 기본 136MiB입니다. **I**로 사용량을 확인하고 [화질과 전환 시간 비교](docs/texture-budget.ko.md)를 참고해 월드별로 조정할 수 있습니다.
+
+### [Matterhorn · 빙하호의 아침](worlds/09-matterhorn.json) · 198프레임
+
+![호수 위 고갯길에서 바라본 마터호른과 빙퇴석 능선](docs/stills/09-matterhorn.jpg)
+
+`npm run build` 후 `npm run play:matterhorn -- --bookmark=pass --paused`로 사진 속 고갯길을 엽니다. `bank`는 호숫가, `bay`는 자갈밭, `crown`은 설벽을 가까이 보는 시점입니다. 북마크 없이 실행하면 물가를 따라 걷는 30초 경로가 재생됩니다. Player에서 **0**으로 이 월드를 열고 **B**로 다음 시점에 갈 수 있습니다. [실제 표고와 창작한 호수, 512px 재질 및 전후 비교](docs/matterhorn.ko.md)를 확인할 수 있습니다.
+
+`npm run play:matterhorn-rocks`는 고갯길의 실사 암반에서 30cm부터 200m까지 물러납니다. **B**로 거리를 고르고 **K**로 가상화, 최상세 고정, 일반 메시, 클러스터 표시를 비교하세요. [거리별 화질과 성능 측정](docs/matterhorn-rocks.ko.md)
+
+고갯길의 두 암반은 기본으로 [이동 예측과 재질 블렌딩](docs/matterhorn-prediction.ko.md)을 사용합니다. **I**를 누르면 암반별로 현재 재질, 미리 읽는 재질과 전환 진행률을 볼 수 있습니다. **K**로 형상을 바꿔도 재질 설정은 유지됩니다. 클러스터 표시 중에는 실사 맵을 해제합니다.
+
+- 자동 전환은 `npm run play:matterhorn-rocks -- --bookmark=grain --paused`로 확인합니다.
+- [기존 거리별 자동 전환](docs/matterhorn-adaptive.ko.md)은 `--reactive-material`을 추가합니다.
+- 기존 고해상도로 고정하려면 `--original-material`을 추가합니다.
+- [다중 스케일](docs/matterhorn-materials.ko.md)로 고정하려면 `--multiscale`을 추가합니다.
 
 ### [Jungfrau · 아이거 아래 여름 목초지](worlds/07-jungfrau.json) · 0프레임
 
@@ -17,6 +46,8 @@
 ![노르웨이의 강과 양옆의 긴 암벽](docs/stills/08-romsdalen.jpg)
 
 `npm run play:romsdalen -- --bookmark=riverside --gate`에서 강을 따라가며 자갈과 초지의 경계, 낮은 햇빛과 반사를 확인하세요. [스위스와 노르웨이의 식생 렌더링, 실제 속도와 제작법](docs/features/ta/alpine-guide.ko.md)을 함께 볼 수 있습니다.
+
+롬스달렌의 [다층 PBR 지표](REALTIME.md#잔디-없이-검증하는-다층-지표)를 잔디 없이 보려면 `npm run build`와 `npm run test:materials`를 실행한 뒤 `npm run player -- --open=artifacts/materials/webgpu/layered.json --bookmark=soil --paused --gate`로 엽니다. 같은 구도의 기존 재질은 `original.json`입니다. `shoal`은 물가, `grains`는 낮은 강둑, `stones`는 전경입니다. 원본 월드에서는 `render.passes.layeredMaterials`로 전환하며 잔디 설정은 유지됩니다. 웹용 테스트의 WebGL 2 결과는 `npm run test:materials -- --gl`로 생성합니다.
 
 `npm run build` 후 `npm run play:virtual -- --gate`로 롬스달렌의 [가상화 지오메트리 실험](REALTIME.md#가상화-지오메트리-실행과-검증)을 실행합니다. `--clusters`를 추가하면 GPU 메시릿을 색으로 구분합니다. **I**로 페이지 수와 GPU 측정값을 확인하세요.
 
@@ -276,7 +307,7 @@ npm run player -- --open=./edited.json --frame=240 --gate
 | ⌘O / Ctrl+O | 데스크톱에서 JSON 열기 |
 | Studio I · B | 속성 패널, 북마크 추가 |
 | Studio ⌘S · ⌘Z · ⌘Shift+Z | 다른 이름으로 저장, 실행 취소, 다시 실행. Windows·Linux는 Ctrl |
-| Player 1~9 · N / Shift+N | 목록에서 직접 선택, 다음·이전 월드 |
+| Player 1~9, 0 · N / Shift+N | 목록에서 직접 선택(0은 열 번째), 다음·이전 월드 |
 | Player I · B | 진단, 다음 북마크로 이동 |
 | Player V · Shift+V | 고산 초지 원본과 선택한 식생 단계 비교, 다음 단계 선택 |
 | Player M | 고산 초지에서 바람과 물소리 켜기·끄기 |
@@ -306,6 +337,8 @@ npm run atlas
 - `npm run bench:sampling`은 지형의 분할 방법에 따른 거리별 표면 높이 오차를 비교합니다. `npm run bench:horizon`은 구름의 적분 간격을 바꾸고 산 능선 주위의 색 오차를 잽니다.
 - `npm run bench:sites`는 18개 지점에서 지표 높이와 가까운 능선의 투영 오차를 잽니다. `npm run bench:msaa`는 렌더 타깃을 읽어 픽셀 안의 [MSAA 표본 위치](docs/measurements/v0.2.0/pilot/observations.ko.md)를 구합니다.
 - `npm run test:sky-views`는 물가의 합성 순서와 반사 유무에 따라 하늘이 변하지 않는지 검사합니다. [구름이 사라진 원인과 해결 과정](docs/sky-views.ko.md)에서 `npm run compare:captures`로 두 렌더링 경로의 차이가 가장 큰 영역을 찾는 방법도 설명합니다.
+- `npm run test:weather-cache`는 롬스달렌에서 계곡 안개를 픽셀당 256회 적분한 화면과 비교합니다. 바람·화각·원점·해상도 변경과 같은 화면 재렌더링도 검사합니다. `GL=1`을 붙이면 WebGL 2에서 캐시를 켜고 끈 화면을 비교합니다.
+- `NATIVE_GPU=1 npm run bench:weather -- --playback`은 1728×720에서 대기 캐시를 끄고, 켜고, 다시 켜고, 끄는 순서로 측정합니다. `--cinematic`을 추가하면 지형 페이지·바위 스캔·미세 변위·강 흐름을 함께 켭니다. [측정 범위](REALTIME.md#계곡-안개와-하늘-캐시)와 원자료 `artifacts/weather-cache/{base,cinematic}.json`을 함께 확인하세요.
 - `npm run report`는 이전 [v0.1.1의 검증 기록](docs/verification.ko.md)으로 오프라인 문서 `artifacts/everlight-engine-0.1.1-lab.ko.html`을 만듭니다.
 - `npm run bench:terrain`은 GPU 없이 721개 시점에서 지형 분할 수에 따른 바위의 화면 이동을 잽니다. 일반 미리보기 설정은 바위의 위치를 유지합니다. 격자를 직접 바꾸려면 **생성 → 지형 분할**을 사용하세요.
 - `npm run bench:landscape`는 나미브와 란드만날라우가르의 카메라 경로, 이동, 편집 대조 화면을 기록합니다. `npm run report:landscape`는 해시와 분위수를 검사하고 `artifacts/landscape/compare.ko.html`을 만듭니다. [실기 설정과 측정 기준](docs/features/ta/landscape-guide.ko.md)을 참고하세요.

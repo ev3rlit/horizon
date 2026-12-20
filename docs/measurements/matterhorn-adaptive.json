@@ -1,0 +1,1315 @@
+{
+  "width": 1280,
+  "height": 720,
+  "samples": 36,
+  "gl": false,
+  "quick": false,
+  "film": false,
+  "study": false,
+  "cost": false,
+  "levels": false,
+  "gallery": false,
+  "materials": true,
+  "adaptive": true,
+  "order": [
+    "empty",
+    "virtual",
+    "multiscale",
+    "auto",
+    "auto",
+    "multiscale",
+    "virtual"
+  ],
+  "views": [
+    "grain",
+    "ledge",
+    "turn",
+    "ridge",
+    "aerial"
+  ],
+  "cpu": "Apple M1 Max",
+  "browser": "159.0.8154.108",
+  "device": {
+    "api": "WebGPU",
+    "reversedDepth": true,
+    "name": "apple metal-3",
+    "software": false,
+    "fallback": false,
+    "timestamp": true,
+    "maxTexture": 8192,
+    "maxAttachments": 8,
+    "maxAttachmentBytes": 32,
+    "floatTarget": true,
+    "features": [
+      "bgra8unorm-storage",
+      "clip-distances",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "dual-source-blending",
+      "float32-blendable",
+      "float32-filterable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "subgroups",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "texture-formats-tier2",
+      "timestamp-query"
+    ],
+    "samples": 4,
+    "webgpu": "사용 중",
+    "compute": true,
+    "dpr": 1
+  },
+  "assetsBytes": {
+    "virtual": 12749320,
+    "multiscale": 10474490
+  },
+  "cold": [
+    {
+      "id": "aerial",
+      "tiers": [
+        "far",
+        "far"
+      ],
+      "bytes": 279056528,
+      "peak": 279056528,
+      "arrivalMs": 147,
+      "requests": [
+        "coastal_cliff_04-surface.rgba.bin",
+        "coast_land_rocks_02-surface.rgba.bin",
+        "coastal_cliff_04-base.png",
+        "coast_land_rocks_02-base.png"
+      ]
+    },
+    {
+      "id": "turn",
+      "tiers": [
+        "multiscale",
+        "multiscale"
+      ],
+      "bytes": 290238542,
+      "peak": 290238542,
+      "arrivalMs": 310,
+      "requests": [
+        "coastal_cliff_04-detail.r8.bin",
+        "coast_land_rocks_02-detail.r8.bin"
+      ]
+    },
+    {
+      "id": "ledge",
+      "tiers": [
+        "original",
+        "original"
+      ],
+      "bytes": 499901314,
+      "peak": 499901314,
+      "arrivalMs": 426,
+      "requests": [
+        "coastal_cliff_04-color.jpg",
+        "coastal_cliff_04-normal.jpg",
+        "coastal_cliff_04-arm.jpg",
+        "coast_land_rocks_02-color.jpg",
+        "coast_land_rocks_02-normal.jpg",
+        "coast_land_rocks_02-arm.jpg"
+      ]
+    },
+    {
+      "id": "aerial",
+      "tiers": [
+        "far",
+        "far"
+      ],
+      "bytes": 279056528,
+      "peak": 499901314,
+      "arrivalMs": 81.19999980926514,
+      "requests": [
+        "coastal_cliff_04-surface.rgba.bin",
+        "coast_land_rocks_02-surface.rgba.bin"
+      ]
+    },
+    {
+      "id": "grain",
+      "tiers": [
+        "original",
+        "original"
+      ],
+      "bytes": 499901314,
+      "peak": 499901314,
+      "arrivalMs": 300.90000009536743,
+      "requests": []
+    },
+    {
+      "id": "aerial",
+      "tiers": [
+        "far",
+        "far"
+      ],
+      "bytes": 279056528,
+      "peak": 499901314,
+      "arrivalMs": 67.2000002861023,
+      "requests": [
+        "coastal_cliff_04-surface.rgba.bin",
+        "coast_land_rocks_02-surface.rgba.bin"
+      ]
+    },
+    {
+      "id": "grain",
+      "tiers": [
+        "original",
+        "original"
+      ],
+      "bytes": 499901314,
+      "peak": 499901314,
+      "arrivalMs": 288.59999990463257,
+      "requests": []
+    },
+    {
+      "id": "away",
+      "tiers": [
+        "off",
+        "off"
+      ],
+      "bytes": 265079010,
+      "peak": 265079010,
+      "arrivalMs": 27.199999809265137,
+      "requests": []
+    }
+  ],
+  "report": {
+    "empty": {
+      "grain": {
+        "triangles": 0,
+        "clusters": 0,
+        "elapsed": null,
+        "submit": null,
+        "gpu": null,
+        "allocated": 0,
+        "totalMiB": [
+          413.996
+        ],
+        "texturesMiB": [
+          252.799
+        ]
+      },
+      "ledge": {
+        "triangles": 0,
+        "clusters": 0,
+        "elapsed": null,
+        "submit": null,
+        "gpu": null,
+        "allocated": 0,
+        "totalMiB": [
+          413.999
+        ],
+        "texturesMiB": [
+          252.799
+        ]
+      },
+      "turn": {
+        "triangles": 0,
+        "clusters": 0,
+        "elapsed": null,
+        "submit": null,
+        "gpu": null,
+        "allocated": 0,
+        "totalMiB": [
+          414.026
+        ],
+        "texturesMiB": [
+          252.799
+        ]
+      },
+      "ridge": {
+        "triangles": 0,
+        "clusters": 0,
+        "elapsed": null,
+        "submit": null,
+        "gpu": null,
+        "allocated": 0,
+        "totalMiB": [
+          414.088
+        ],
+        "texturesMiB": [
+          252.799
+        ]
+      },
+      "aerial": {
+        "triangles": 0,
+        "clusters": 0,
+        "elapsed": null,
+        "submit": null,
+        "gpu": null,
+        "allocated": 0,
+        "totalMiB": [
+          414.104
+        ],
+        "texturesMiB": [
+          252.799
+        ]
+      }
+    },
+    "virtual": {
+      "grain": {
+        "triangles": 179662,
+        "clusters": 2809,
+        "elapsed": {
+          "n": 72,
+          "median": 20.75,
+          "p95": 22.6
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.8,
+          "p95": 3.2
+        },
+        "gpu": {
+          "n": 20,
+          "median": 18.153,
+          "p95": 20.12
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.575,
+          681.575
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ]
+      },
+      "ledge": {
+        "triangles": 216103,
+        "clusters": 3417,
+        "elapsed": {
+          "n": 72,
+          "median": 22.4,
+          "p95": 24.9
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.8,
+          "p95": 3.5
+        },
+        "gpu": {
+          "n": 20,
+          "median": 20.12,
+          "p95": 21.627
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.576,
+          681.576
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ]
+      },
+      "turn": {
+        "triangles": 419359,
+        "clusters": 6930,
+        "elapsed": {
+          "n": 72,
+          "median": 23.8,
+          "p95": 25.7
+        },
+        "submit": {
+          "n": 72,
+          "median": 3.05,
+          "p95": 3.7
+        },
+        "gpu": {
+          "n": 20,
+          "median": 21.561,
+          "p95": 23.003
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.603,
+          681.603
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ]
+      },
+      "ridge": {
+        "triangles": 173614,
+        "clusters": 3032,
+        "elapsed": {
+          "n": 72,
+          "median": 21,
+          "p95": 23.2
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.8,
+          "p95": 3.5
+        },
+        "gpu": {
+          "n": 20,
+          "median": 18.874,
+          "p95": 20.251
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.66,
+          681.66
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ]
+      },
+      "aerial": {
+        "triangles": 84910,
+        "clusters": 1542,
+        "elapsed": {
+          "n": 72,
+          "median": 21.1,
+          "p95": 22.7
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.9,
+          "p95": 3.5
+        },
+        "gpu": null,
+        "allocated": 45488136,
+        "totalMiB": [
+          681.676,
+          681.676
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ]
+      },
+      "motion": {
+        "elapsed": {
+          "n": 242,
+          "median": 35,
+          "p95": 40.4
+        },
+        "submit": {
+          "n": 242,
+          "median": 5.7,
+          "p95": 8.4
+        },
+        "pendingFrames": 119
+      },
+      "playback": {
+        "fps": 30.107,
+        "runs": [
+          30.075,
+          30.138
+        ],
+        "intervals": {
+          "n": 1813,
+          "median": 33.4,
+          "p95": 38.3
+        },
+        "over50": 0,
+        "missingFrames": 55
+      }
+    },
+    "multiscale": {
+      "grain": {
+        "triangles": 179662,
+        "clusters": 2809,
+        "elapsed": {
+          "n": 72,
+          "median": 20.75,
+          "p95": 23
+        },
+        "submit": {
+          "n": 72,
+          "median": 3,
+          "p95": 3.4
+        },
+        "gpu": {
+          "n": 20,
+          "median": 18.088,
+          "p95": 20.316
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          481.625,
+          481.625
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 2.1956882957175927,
+          "p99": 16,
+          "max": 77,
+          "sigma": 39.9767028600163
+        },
+        "affected": {
+          "pixels": 456331,
+          "mean": 4.433,
+          "p99": 19,
+          "over12": 37189
+        }
+      },
+      "ledge": {
+        "triangles": 216103,
+        "clusters": 3417,
+        "elapsed": {
+          "n": 72,
+          "median": 22.75,
+          "p95": 25.1
+        },
+        "submit": {
+          "n": 72,
+          "median": 3.1,
+          "p95": 3.7
+        },
+        "gpu": {
+          "n": 20,
+          "median": 20.546,
+          "p95": 22.02
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          481.626,
+          481.626
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.6320370370370371,
+          "p99": 10,
+          "max": 79,
+          "sigma": 43.26042104458982
+        },
+        "affected": {
+          "pixels": 368633,
+          "mean": 1.579,
+          "p99": 13,
+          "over12": 7930
+        }
+      },
+      "turn": {
+        "triangles": 419359,
+        "clusters": 6930,
+        "elapsed": {
+          "n": 72,
+          "median": 24,
+          "p95": 26.1
+        },
+        "submit": {
+          "n": 72,
+          "median": 3.25,
+          "p95": 4.1
+        },
+        "gpu": {
+          "n": 20,
+          "median": 21.529,
+          "p95": 22.872
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          481.653,
+          481.653
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.26711082175925926,
+          "p99": 6,
+          "max": 61,
+          "sigma": 41.769314622146354
+        },
+        "affected": {
+          "pixels": 138015,
+          "mean": 1.761,
+          "p99": 12,
+          "over12": 2246
+        }
+      },
+      "ridge": {
+        "triangles": 173614,
+        "clusters": 3032,
+        "elapsed": {
+          "n": 72,
+          "median": 21.9,
+          "p95": 24
+        },
+        "submit": {
+          "n": 72,
+          "median": 3.1,
+          "p95": 4
+        },
+        "gpu": {
+          "n": 20,
+          "median": 19.104,
+          "p95": 21.823
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          481.71,
+          481.71
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.0005277054398148148,
+          "p99": 0,
+          "max": 2,
+          "sigma": 35.442921965902144
+        },
+        "affected": {
+          "pixels": 3140,
+          "mean": 0.154,
+          "p99": 1,
+          "over12": 0
+        }
+      },
+      "aerial": {
+        "triangles": 84910,
+        "clusters": 1542,
+        "elapsed": {
+          "n": 72,
+          "median": 21.7,
+          "p95": 24.5
+        },
+        "submit": {
+          "n": 72,
+          "median": 3.1,
+          "p95": 3.7
+        },
+        "gpu": null,
+        "allocated": 45488136,
+        "totalMiB": [
+          481.726,
+          481.726
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.000025679976851851852,
+          "p99": 0,
+          "max": 1,
+          "sigma": 35.849550746216885
+        },
+        "affected": {
+          "pixels": 158,
+          "mean": 0.15,
+          "p99": 1,
+          "over12": 0
+        }
+      },
+      "motion": {
+        "elapsed": {
+          "n": 242,
+          "median": 35.9,
+          "p95": 42.7
+        },
+        "submit": {
+          "n": 242,
+          "median": 6.3,
+          "p95": 9.5
+        },
+        "pendingFrames": 120
+      },
+      "playback": {
+        "fps": 29.63,
+        "runs": [
+          30.034,
+          29.226
+        ],
+        "intervals": {
+          "n": 1784,
+          "median": 33.9,
+          "p95": 39.1
+        },
+        "over50": 0,
+        "missingFrames": 64
+      }
+    },
+    "auto": {
+      "grain": {
+        "triangles": 179662,
+        "clusters": 2809,
+        "elapsed": {
+          "n": 72,
+          "median": 20.35,
+          "p95": 22.3
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.6,
+          "p95": 3.1
+        },
+        "gpu": {
+          "n": 20,
+          "median": 17.498,
+          "p95": 19.53
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.575,
+          681.575
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ],
+        "tiers": [
+          "original",
+          "original"
+        ],
+        "tierDiff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 3.616898148148148e-7,
+          "p99": 0,
+          "max": 1,
+          "sigma": 39.9767028600163
+        },
+        "mapsMiB": 223.944,
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 3.616898148148148e-7,
+          "p99": 0,
+          "max": 1,
+          "sigma": 39.9767028600163
+        },
+        "affected": {
+          "pixels": 456331,
+          "mean": 0,
+          "p99": 0,
+          "over12": 0
+        }
+      },
+      "ledge": {
+        "triangles": 216103,
+        "clusters": 3417,
+        "elapsed": {
+          "n": 72,
+          "median": 21.85,
+          "p95": 23.9
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.6,
+          "p95": 3
+        },
+        "gpu": {
+          "n": 20,
+          "median": 19.431,
+          "p95": 20.709
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          681.577,
+          681.577
+        ],
+        "texturesMiB": [
+          476.743,
+          476.743
+        ],
+        "tiers": [
+          "original",
+          "original"
+        ],
+        "tierDiff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.003712745949074074,
+          "p99": 0,
+          "max": 31,
+          "sigma": 43.26042104458982
+        },
+        "mapsMiB": 223.944,
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.003712745949074074,
+          "p99": 0,
+          "max": 31,
+          "sigma": 43.26042104458982
+        },
+        "affected": {
+          "pixels": 368633,
+          "mean": 0.003,
+          "p99": 0,
+          "over12": 3
+        }
+      },
+      "turn": {
+        "triangles": 419359,
+        "clusters": 6930,
+        "elapsed": {
+          "n": 72,
+          "median": 23.5,
+          "p95": 25.8
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.6,
+          "p95": 3.2
+        },
+        "gpu": {
+          "n": 20,
+          "median": 21.07,
+          "p95": 22.741
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          481.654,
+          481.654
+        ],
+        "texturesMiB": [
+          276.793,
+          276.793
+        ],
+        "tiers": [
+          "multiscale",
+          "multiscale"
+        ],
+        "tierDiff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.003011791087962963,
+          "p99": 0,
+          "max": 19,
+          "sigma": 41.767503634018915
+        },
+        "mapsMiB": 23.994,
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.2641720920138889,
+          "p99": 6,
+          "max": 61,
+          "sigma": 41.769314622146354
+        },
+        "affected": {
+          "pixels": 138015,
+          "mean": 1.759,
+          "p99": 12,
+          "over12": 2245
+        }
+      },
+      "ridge": {
+        "triangles": 173614,
+        "clusters": 3032,
+        "elapsed": {
+          "n": 72,
+          "median": 20.8,
+          "p95": 22.4
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.5,
+          "p95": 2.8
+        },
+        "gpu": {
+          "n": 20,
+          "median": 18.481,
+          "p95": 19.726
+        },
+        "allocated": 45488136,
+        "totalMiB": [
+          471.046,
+          471.046
+        ],
+        "texturesMiB": [
+          266.129,
+          266.129
+        ],
+        "tiers": [
+          "far",
+          "far"
+        ],
+        "tierDiff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.00001121238425925926,
+          "p99": 0,
+          "max": 6,
+          "sigma": 35.44297542072917
+        },
+        "mapsMiB": 13.33,
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.000538917824074074,
+          "p99": 0,
+          "max": 6,
+          "sigma": 35.442921965902144
+        },
+        "affected": {
+          "pixels": 3140,
+          "mean": 0.155,
+          "p99": 1,
+          "over12": 0
+        }
+      },
+      "aerial": {
+        "triangles": 84910,
+        "clusters": 1542,
+        "elapsed": {
+          "n": 72,
+          "median": 20.95,
+          "p95": 22.7
+        },
+        "submit": {
+          "n": 72,
+          "median": 2.5,
+          "p95": 2.8
+        },
+        "gpu": null,
+        "allocated": 45488136,
+        "totalMiB": [
+          471.062,
+          471.062
+        ],
+        "texturesMiB": [
+          266.129,
+          266.129
+        ],
+        "tiers": [
+          "far",
+          "far"
+        ],
+        "tierDiff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.000007957175925925925,
+          "p99": 0,
+          "max": 4,
+          "sigma": 35.84955460666849
+        },
+        "mapsMiB": 13.33,
+        "diff": {
+          "width": 1280,
+          "height": 720,
+          "mean": 0.00003363715277777778,
+          "p99": 0,
+          "max": 4,
+          "sigma": 35.849550746216885
+        },
+        "affected": {
+          "pixels": 158,
+          "mean": 0.169,
+          "p99": 1,
+          "over12": 0
+        }
+      },
+      "motion": {
+        "elapsed": {
+          "n": 242,
+          "median": 35.05,
+          "p95": 41.2
+        },
+        "submit": {
+          "n": 242,
+          "median": 5.4,
+          "p95": 7.3
+        },
+        "pendingFrames": 122
+      },
+      "playback": {
+        "fps": 30.188,
+        "runs": [
+          30.428,
+          29.949
+        ],
+        "intervals": {
+          "n": 1818,
+          "median": 33.4,
+          "p95": 38.2
+        },
+        "over50": 0,
+        "missingFrames": 20
+      }
+    }
+  },
+  "trials": [
+    {
+      "mode": "empty",
+      "firstMs": 4899.300000190735,
+      "readyMs": 4980.200000286102,
+      "maxRepeatError": 0,
+      "returnError": 0,
+      "medians": {
+        "grain": null,
+        "ledge": null,
+        "turn": null,
+        "ridge": null,
+        "aerial": null
+      }
+    },
+    {
+      "mode": "virtual",
+      "playback": {
+        "meanMiB": 476.74,
+        "peakMiB": 476.74,
+        "maxIntervalMs": 43.7,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              null,
+              null
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 6.3
+          }
+        ]
+      },
+      "firstMs": 4906.700000286102,
+      "readyMs": 5073.599999904633,
+      "maxRepeatError": 0,
+      "returnError": 0,
+      "medians": {
+        "grain": 20.65,
+        "ledge": 21.95,
+        "turn": 23.55,
+        "ridge": 20.95,
+        "aerial": 21.05
+      }
+    },
+    {
+      "mode": "multiscale",
+      "playback": {
+        "meanMiB": 276.79,
+        "peakMiB": 276.79,
+        "maxIntervalMs": 45.1,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              null,
+              null
+            ],
+            "textureMiB": 276.79,
+            "nextIntervalMs": 6.2
+          }
+        ]
+      },
+      "firstMs": 5219.200000286102,
+      "readyMs": 5314.200000286102,
+      "maxRepeatError": 0,
+      "returnError": 24,
+      "medians": {
+        "grain": 20.7,
+        "ledge": 22.25,
+        "turn": 23.6,
+        "ridge": 22.25,
+        "aerial": 21.35
+      }
+    },
+    {
+      "mode": "auto",
+      "playback": {
+        "meanMiB": 348.86,
+        "peakMiB": 476.74,
+        "maxIntervalMs": 44.6,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              "original>original",
+              "original>original"
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 4.9
+          },
+          {
+            "ms": 11228.8,
+            "tiers": [
+              "original>original",
+              "original>multiscale"
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 37.9
+          },
+          {
+            "ms": 11303.4,
+            "tiers": [
+              "original>original",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 376.77,
+            "nextIntervalMs": 38.1
+          },
+          {
+            "ms": 11634.6,
+            "tiers": [
+              "original>multiscale",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 376.77,
+            "nextIntervalMs": 37
+          },
+          {
+            "ms": 11671.6,
+            "tiers": [
+              "multiscale>multiscale",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 276.79,
+            "nextIntervalMs": 37.2
+          },
+          {
+            "ms": 17906.8,
+            "tiers": [
+              "multiscale>multiscale",
+              "far>far"
+            ],
+            "textureMiB": 271.46,
+            "nextIntervalMs": 37
+          },
+          {
+            "ms": 18913.7,
+            "tiers": [
+              "far>far",
+              "far>far"
+            ],
+            "textureMiB": 266.13,
+            "nextIntervalMs": 31.2
+          }
+        ]
+      },
+      "arrivals": {
+        "toMiddle": {
+          "ms": 136.2,
+          "tiers": [
+            "multiscale",
+            "multiscale"
+          ],
+          "textureMiB": 276.79
+        },
+        "toFar": {
+          "ms": 59.5,
+          "tiers": [
+            "far",
+            "far"
+          ],
+          "textureMiB": 266.13
+        },
+        "returnNear": {
+          "ms": 301.4,
+          "tiers": [
+            "original",
+            "original"
+          ],
+          "textureMiB": 476.74
+        }
+      },
+      "firstMs": 4757.699999809265,
+      "readyMs": 5252.599999904633,
+      "maxRepeatError": 0,
+      "returnError": 0,
+      "medians": {
+        "grain": 20.75,
+        "ledge": 21.7,
+        "turn": 23.8,
+        "ridge": 21.1,
+        "aerial": 21.1
+      }
+    },
+    {
+      "mode": "auto",
+      "playback": {
+        "meanMiB": 348.91,
+        "peakMiB": 476.74,
+        "maxIntervalMs": 44.2,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              "original>original",
+              "original>original"
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 5.6
+          },
+          {
+            "ms": 11225.6,
+            "tiers": [
+              "original>original",
+              "original>multiscale"
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 39.8
+          },
+          {
+            "ms": 11298.5,
+            "tiers": [
+              "original>original",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 376.77,
+            "nextIntervalMs": 39.3
+          },
+          {
+            "ms": 11632.9,
+            "tiers": [
+              "original>multiscale",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 376.77,
+            "nextIntervalMs": 38.1
+          },
+          {
+            "ms": 11704.8,
+            "tiers": [
+              "multiscale>multiscale",
+              "multiscale>multiscale"
+            ],
+            "textureMiB": 276.79,
+            "nextIntervalMs": 37.4
+          },
+          {
+            "ms": 17886.9,
+            "tiers": [
+              "multiscale>multiscale",
+              "far>far"
+            ],
+            "textureMiB": 271.46,
+            "nextIntervalMs": 33.3
+          },
+          {
+            "ms": 18899.7,
+            "tiers": [
+              "far>far",
+              "far>far"
+            ],
+            "textureMiB": 266.13,
+            "nextIntervalMs": 33.5
+          }
+        ]
+      },
+      "arrivals": {
+        "toMiddle": {
+          "ms": 129.5,
+          "tiers": [
+            "multiscale",
+            "multiscale"
+          ],
+          "textureMiB": 276.79
+        },
+        "toFar": {
+          "ms": 59.9,
+          "tiers": [
+            "far",
+            "far"
+          ],
+          "textureMiB": 266.13
+        },
+        "returnNear": {
+          "ms": 289.5,
+          "tiers": [
+            "original",
+            "original"
+          ],
+          "textureMiB": 476.74
+        }
+      },
+      "firstMs": 4675.300000190735,
+      "readyMs": 5096.400000095367,
+      "maxRepeatError": 31,
+      "returnError": 0,
+      "medians": {
+        "grain": 20.2,
+        "ledge": 22,
+        "turn": 23.2,
+        "ridge": 20.45,
+        "aerial": 20.65
+      }
+    },
+    {
+      "mode": "multiscale",
+      "playback": {
+        "meanMiB": 276.79,
+        "peakMiB": 276.79,
+        "maxIntervalMs": 44.4,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              null,
+              null
+            ],
+            "textureMiB": 276.79,
+            "nextIntervalMs": 5.4
+          }
+        ]
+      },
+      "firstMs": 5814,
+      "readyMs": 6479.199999809265,
+      "maxRepeatError": 19,
+      "returnError": 0,
+      "medians": {
+        "grain": 20.85,
+        "ledge": 23.15,
+        "turn": 24.7,
+        "ridge": 21.65,
+        "aerial": 21.9
+      }
+    },
+    {
+      "mode": "virtual",
+      "playback": {
+        "meanMiB": 476.74,
+        "peakMiB": 476.74,
+        "maxIntervalMs": 45,
+        "transitions": [
+          {
+            "ms": 0,
+            "tiers": [
+              null,
+              null
+            ],
+            "textureMiB": 476.74,
+            "nextIntervalMs": 6.1
+          }
+        ]
+      },
+      "firstMs": 6025.599999904633,
+      "readyMs": 6938.400000095367,
+      "maxRepeatError": 6,
+      "returnError": 0,
+      "medians": {
+        "grain": 20.85,
+        "ledge": 22.8,
+        "turn": 23.9,
+        "ridge": 21,
+        "aerial": 21.1
+      }
+    }
+  ]
+}

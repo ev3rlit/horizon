@@ -88,6 +88,12 @@ console.log(quick.name)
 
 ## 3. 상태와 관계, 시스템
 
+[두 기사와 다리](features/entity-modeling-language/examples/character/README.md)에서는 `entity('Rowan', Elite, values(Health, { current: 120 }))`으로 공유 체력의 일부만 바꿉니다. `game`에 직접 넣은 엔티티만 배치합니다. 같은 선언을 `run.edit(spawn(Rowan))`으로 생성할 수도 있습니다. 같은 ID가 이미 있으면 거부합니다.
+
+- `ref('Health', ['current'])`는 규칙이 적용되는 행의 필드이고 `ref('Rowan', 'Health', 'current')`는 특정 개체의 필드입니다. `plan.sourceOf`로 정의와 입력 위치를 확인하고 `plan.withInitial`로 새 계획을 만듭니다. 실행 중인 값은 바뀌지 않습니다.
+- `run.read`는 수치를 읽습니다. `run.value`는 문자열·불리언·컬렉션 등 저장 필드도 읽습니다. `run.select('Living')`은 조건에 맞는 개체 ID를 정렬해 반환하고, `run.rows`는 선언한 관계까지 포함합니다.
+- [아이템 이전](features/entity-modeling-language/examples/inventory/README.md)은 소유 관계와 입력을 같은 변경으로 확정합니다. 선언한 수치 타입의 범위나 구조체 제약을 어기면 변경을 거부합니다. 아래의 `bounds`는 쓰기 값을 범위 안으로 보정합니다.
+
 [Game Algebra와 오류 처리](algebra.ko.md)에서 순수한 기본 연산 등록, 순차 실행의 확정 범위, 오류 코드에 따른 복구와 원자적 실행을 다룹니다.
 
 ```ts

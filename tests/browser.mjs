@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-export async function browserTest(callback, plugins = [], root = process.cwd()) {
+export async function browserTest(callback, plugins = [], root = process.cwd(), extraArgs = []) {
   const server = await createServer({
     root,
     plugins,
@@ -25,7 +25,7 @@ export async function browserTest(callback, plugins = [], root = process.cwd()) 
       headless: process.env.NATIVE_GPU !== '1',
       chromiumSandbox: true,
       ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
-      args,
+      args: [...args, ...extraArgs],
     })
     await callback(browser, 'http://127.0.0.1:5199', server)
   } finally {

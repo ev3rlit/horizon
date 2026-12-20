@@ -1,6 +1,8 @@
-Everlight Engine · Krossá · Stokksnes · Landmannalaugar · Namib · Jungfrau · Romsdalen 표고 자료
+Everlight Engine · Krossá · Stokksnes · Landmannalaugar · Namib · Jungfrau · Romsdalen · Matterhorn 표고 자료
 
 가공 출처
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E008_00_DEM/Copernicus_DSM_COG_10_N45_00_E008_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E006_00_DEM/Copernicus_DSM_COG_10_N62_00_E006_00_DEM.tif
@@ -47,3 +49,10 @@ https://creativecommons.org/licenses/by/4.0/
 NHM_DTM_25832에서 2 m 간격으로 추출한 16구역을 합치고 월드 좌표계에 재투영했습니다.
 
 두 지역 모두 13.6 km 범위의 높이와 기울기를 계산해 중앙 격자 및 렌더링용 표면 자료를 만들고 외곽을 Copernicus 자료와 혼합했습니다. 엔진에서 국부 경사, 풍화, 하천, 산책 가능한 지표와 식생을 창작했습니다. 원자료 기관은 본 결과를 보증하지 않습니다. 권리는 각 자료 제공 기관에 있습니다. 원본 목록과 해시는 소스의 assets/alpine/swiss.json 및 assets/alpine/nhm.json에 있습니다.
+
+Matterhorn 정상부 · swissALTI3D 2024 · ©swisstopo
+Federal Office of Topography swisstopo (Switzerland)
+https://www.swisstopo.admin.ch/en/height-model-swissalti3d
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+스위스 LV95 좌표계의 2 m 자료 네 장을 합쳐 북위 46°, 동경 7.7° 중심의 방위정거도법으로 재투영했습니다. 정상 주변 2 km × 2 km 구역의 가장자리 200 m에 걸쳐 Copernicus GLO-30 자료와 혼합하고 중앙 32 km를 15.625 m 간격으로 저장했습니다. 80 km 원경은 Copernicus에서 125 m 간격으로 재표본화했습니다. 타일 ID와 SHA-256은 assets/alpine/matterhorn.json과 scripts/matterhorn.py에 있습니다.
+월드 09에서는 기준 고도 2032 m 위아래의 높이 차를 1.1375배로 표현했습니다. 호수, 퇴적지, 길과 식생은 창작한 지형과 연출입니다. 자료 제공 기관은 이 결과를 보증하지 않습니다.

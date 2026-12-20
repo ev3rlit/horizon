@@ -58,7 +58,8 @@ test('declare deadline locations using the live engine and enumerate bound rule 
   assert.deepEqual(cli([...build, 'due', '--via', 'bell']).value, deadline(related('bell', 'due')))
   assert.equal(cli([...build, 'due', '--fields', '-'], 1).error.code, 'input.conflict')
   assert.equal(cli([...build, 'Bell.due', '--via', 'bell'], 1).error.code, 'input.conflict')
-  assert.deepEqual(cli([...build, 'due.value.bad'], 1).error.path, ['arguments', 'value'])
+  assert.deepEqual(cli([...build, 'Bell.Clock.due']).value, deadline(ref('Bell', 'Clock', 'due')))
+  assert.deepEqual(cli([...build, 'due..bad'], 1).error.path, ['arguments', 'value'])
   const registry = createRegistry()
   const args = [...get, '--stdin', '--request-id', 'bell']
   const page = cli(args, 0, json(bell))

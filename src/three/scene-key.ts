@@ -9,10 +9,11 @@ function waterKey(water: World['water']) {
 // A parsed World uses the schema's stable key order. Omit only settings read
 // on each draw (or by the editor). Any new field requires a rebuild by default.
 export function sceneKey(world: World) {
-  const { name, camera, bookmarks, environment, render, terrain, water, ...staticWorld } = world
+  const { name, camera, bookmarks, simulation, environment, render, terrain, water, ...staticWorld } = world
   const {
     cover,
     wetness,
+    materialLayers,
     weathering,
     snowLine,
     snowDrift,
@@ -54,6 +55,8 @@ export function materialKey(world: World) {
     world.terrain.elevation?.focus,
     world.terrain.elevation?.alpine ? [world.terrain.elevation.id, world.seed] : null,
     world.terrain.elevation?.alpine?.turfDepth !== undefined,
+    world.terrain.elevation?.alpine?.woodland,
+    world.terrain.elevation?.alpine?.trail,
     !!world.terrain.elevation?.dunes,
     world.terrain.elevation?.dunes?.heading,
     world.terrain.elevation?.dunes?.playaLevel,
@@ -74,7 +77,13 @@ export function materialKey(world: World) {
     profile === 'tundra' && (world.terrain.weathering !== undefined || world.terrain.elevation?.alpine)
       ? world.rocks?.[0]?.center
       : null,
+    world.render.materialStreaming,
+    world.render.coast,
+    profile === 'coast' ? [world.seed,world.terrain.relief,world.terrain.valley,world.terrain.frequency,world.render.terrainCells] : null,
     world.render.passes,
+    world.render.passes?.layeredMaterials
+      ? world.terrain.elevation?.alpine?.bench?.course?.heading
+      : null,
     world.render.virtualGeometry,
     world.render.rockPixelError !== undefined,
   ])

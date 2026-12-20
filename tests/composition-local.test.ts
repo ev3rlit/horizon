@@ -92,7 +92,9 @@ test('Moving half of current inventory captures once per order, ordinary express
       [['half', 2]],
     )
     assert.deepEqual(row.bindings?.[0].path.slice(-2), ['effects', 0])
-    assert.deepEqual(row.reads, ['Store.stock'])
+    // Both increments read the previous balance. Only the binding samples "half".
+    assert.deepEqual(row.reads, ['Store.stock', 'Store.sent'])
+    assert.deepEqual(row.writes, ['Store.stock', 'Store.sent'])
     const run = plan.create()
     for (const balance of [50, 25, 12.5]) {
       run.send('send')

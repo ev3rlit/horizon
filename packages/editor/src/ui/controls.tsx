@@ -31,7 +31,10 @@ export function Modal({
     <dialog
       ref={element}
       aria-labelledby={id}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
       onPointerDown={(e) => {
         if (e.target !== e.currentTarget) return
         const b = e.currentTarget.getBoundingClientRect()

@@ -7,7 +7,7 @@ import { walkway } from '../../src/reference/fixtures'
 import { readCycles } from './exr'
 import { averageImage, comparePatch, integrateFloor, mean, region, rmse } from './metrics'
 import { levels, regions, seeds, size, validation } from './protocol'
-import { type record, sha256, sourceHash } from './record'
+import { type RenderRecord, sha256, sourceHash } from './record'
 import { viewer } from './viewer'
 
 function verified(path: string, expected: string) {
@@ -47,7 +47,7 @@ const source = sourceHash()
 const sceneHash = sha256(JSON.stringify(walkway().data))
 const runs = seeds.map((seed) => {
   const dir = join(validation, 'everlight', String(seed))
-  const stats = JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8')) as ReturnType<typeof record>
+  const stats = JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8')) as RenderRecord
   assert.equal(stats.seed, seed)
   assert.equal(stats.sceneHash, sceneHash)
   assert.equal(stats.code.source, source, 'Stale reference implementation')

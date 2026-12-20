@@ -4,10 +4,9 @@ import { inspectorForms } from '../inspection/forms.js'
 import { schemaForms } from '../schemas/forms.js'
 import { obstacleForms } from '../physics/schema.js'
 import { draftParts, type PartForms } from '../composition/overrides.js'
-import { checkTree } from '../declarations.js'
+import { checkTree, descend } from '../declarations.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
-import { descend } from './suggest.js'
 
 const formsByKind = new Map<string, PartForms>([
   ['controller', obstacleForms],

@@ -244,11 +244,11 @@ export class Runtime {
         (compiled.data.terrain !== this.committed?.data.terrain ||
           next.water?.level !== this.world?.water?.level ||
           !!next.terrain.elevation?.alpine !== !!this.world?.terrain.elevation?.alpine ||
-          (!!next.terrain.elevation?.alpine && compiled.data.rocks !== this.committed?.data.rocks))
+          ((!!next.terrain.elevation?.alpine || next.terrain.profile==='coast') && compiled.data.rocks !== this.committed?.data.rocks))
           ? inspect(
               compiled.data.terrain,
               next.water?.level,
-              next.terrain.elevation?.alpine ? compiled.data.rocks : undefined,
+              next.terrain.elevation?.alpine || next.terrain.profile==='coast' ? compiled.data.rocks : undefined,
             )
           : this.currentSurface
       if (manual?.clearance !== undefined && surface && surface !== this.currentSurface) {

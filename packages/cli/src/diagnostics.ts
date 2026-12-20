@@ -5,11 +5,13 @@ import {
   errorPhase,
   errorSchema,
   parallelReport,
+  referenceReport,
+  referenceReportSchema,
+  referenceSiteSchema,
   readIssue,
   type EngineIssue,
 } from './core.js'
 import { readFile, passThrough } from './contracts.js'
-import { references } from './core-references.js'
 import { readDocument, source } from './input.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { identifier } from './protocol.js'
@@ -44,7 +46,7 @@ const entry = z.strictObject({
   message: z.string().optional(),
   context: z.record(z.string(), z.json()),
   branches: z.array(z.string()).optional(),
-  references: (references?.report ?? z.never()).optional(),
+  references: referenceReportSchema.optional(),
 })
 type Origin = Pick<z.output<typeof entry>, 'origin' | 'branch' | 'parent'>
 
@@ -63,7 +65,7 @@ export function diagnostics(issue: EngineIssue, limit = 4096) {
     const parallel = parallelReport(error)
     const context = { ...error.context }
     if (parallel) delete context.parallel
-    const sites = code === 'composition.invalid' ? references?.read(error) : undefined
+    const sites = code === 'composition.invalid' ? referenceReport(error) : undefined
     if (sites) {
       delete context.references
       if (!sites.complete || sites.omitted) truncated = true
@@ -95,7 +97,8 @@ export const errors: Resource = {
   summary: 'Engine issues and failed command responses',
   schemas: {
     'source-location': locationSchema,
-    ...(references && { 'reference-site': references.site, 'reference-report': references.report }),
+    'reference-site': referenceSiteSchema,
+    'reference-report': referenceReportSchema,
   },
   operations: [
     operation({

@@ -1,3 +1,5 @@
+import { resultUnit, type Unit } from '../units/catalog.js'
+import { checkUnit } from '../units/range.js'
 import {
   EngineFault,
   issue,
@@ -7,7 +9,7 @@ import {
 } from '../result.js'
 import { bindCall, type Algebra, type OperationSite } from './algebra.js'
 import { canonical } from '../interval.js'
-import type { Location, Condition, Expression, EventValue, EventField } from './schema.js'
+import type { Count, Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
 export class CompositionError extends EngineFault {
@@ -69,6 +71,7 @@ type Bindings<T> = {
   operations: OperationSite[]
   failures: { code: string; path: Path }[]
   charge?(path: Path): void
+  count?(node: Count, path: Path): (context: T) => number
   read(node: Location, path: Path): (context: T) => number
   local?(id: string, path: Path): ((context: T) => number) | undefined
   reported?(id: string, path: Path, optional: boolean): ((context: T) => number | undefined) | undefined
@@ -85,6 +88,7 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
   failures,
   charge,
   read,
+  count,
   local,
   reported,
 }: Bindings<T>) {
@@ -115,6 +119,9 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
           return op.run(values)
         }
       }
+      case 'count':
+        if (!count) throw new CompositionError(path, '관계 인덱스가 없는 범위입니다.', 'relation.scope')
+        return count(node, path)
       case 'related':
       case 'ref':
         return read(node, path)
@@ -250,4 +257,34 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
     }
   }
   return { expression, condition }
+}
+
+/** Infer dimensions from typed operands using the engine unit algebra. Plain
+ * numeric literals use the context's unit for sums and denote scale factors
+ * for products. A reference never converts cm to m implicitly. */
+export function dimensions(resolve: (ref: Location, path: Path) => Unit | undefined) {
+  function infer(node: Expression, path: Path): Unit | undefined {
+    if (typeof node === 'number') return
+    if (node.kind === 'ref' || node.kind === 'related') return resolve(node, path)
+    if (node.kind === 'call') node.args.forEach((arg, i) => infer(arg, [...path, 'args', i]))
+    if (!('left' in node)) return
+    const left = infer(node.left, [...path, 'left']),
+      right = infer(node.right, [...path, 'right'])
+    if (!left || !right) return left ?? right
+    if (node.kind === 'add') return resultUnit('sum', left, right, path)
+    if (node.kind === 'multiply') return resultUnit('times', left, right, path)
+    if (node.kind === 'divide') return resultUnit('per', left, right, path)
+    checkUnit(right, left, path)
+    return left
+  }
+  function predicate(node: Condition, path: Path) {
+    if ('conditions' in node) node.conditions.forEach((c, i) => predicate(c, [...path, 'conditions', i]))
+    else if (node.kind === 'not') predicate(node.condition, [...path, 'condition'])
+    else {
+      const left = infer(node.left, [...path, 'left']),
+        right = infer(node.right, [...path, 'right'])
+      if (left && right) checkUnit(right, left, path)
+    }
+  }
+  return { infer, predicate }
 }

@@ -5,6 +5,7 @@ export {
   changeWorkspace,
   defineWorkspace,
   workspaceEditSchema,
+  workspaceSchema,
   type Workspace,
   type WorkspaceChange,
   type Layout,

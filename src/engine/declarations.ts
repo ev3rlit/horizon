@@ -146,3 +146,12 @@ export function sameData(a: unknown, b: unknown): boolean {
     keys.every((k) => Object.hasOwn(b, k) && sameData(Reflect.get(a, k), Reflect.get(b, k)))
   )
 }
+
+export function member(input: unknown, key: string | number) {
+  if (input && typeof input === 'object' && Object.hasOwn(input, key))
+    return Reflect.get(input, key) as unknown
+}
+export function descend(input: unknown, path: Path) {
+  for (const part of path) input = member(input, part)
+  return input
+}

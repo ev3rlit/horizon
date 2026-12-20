@@ -18,6 +18,14 @@ export function dimensions(width: number, height: number) {
   return width * height
 }
 
+// Every tile has a single writer. All layers and sample counts can therefore
+// live in one buffer, with no cross-thread reduction or extra frame copies.
+const sumStride = layers.length * 3 * Float64Array.BYTES_PER_ELEMENT
+const pixelBytes = sumStride + Uint32Array.BYTES_PER_ELEMENT
+export function sharedFilm(width: number, height: number) {
+  return new SharedArrayBuffer(dimensions(width, height) * pixelBytes)
+}
+
 export class Film {
   readonly counts: Uint32Array
   private readonly sums: Record<Layer, Float64Array>
@@ -25,11 +33,15 @@ export class Film {
   constructor(
     readonly width: number,
     readonly height: number,
+    storage?: SharedArrayBuffer,
   ) {
     const size = dimensions(width, height)
-    this.counts = new Uint32Array(size)
-    const buffer = () => new Float64Array(size * 3)
-    this.sums = { radiance: buffer(), direct: buffer(), indirect: buffer(), emission: buffer() }
+    const bytes = storage ?? new ArrayBuffer(size * pixelBytes)
+    if (bytes.byteLength !== size * pixelBytes) throw new RangeError('Film storage size mismatch')
+    this.counts = new Uint32Array(bytes, size * sumStride, size)
+    const buffer = (i: number) =>
+      new Float64Array(bytes, i * size * 3 * Float64Array.BYTES_PER_ELEMENT, size * 3)
+    this.sums = { radiance: buffer(0), direct: buffer(1), indirect: buffer(2), emission: buffer(3) }
   }
   add(pixel: number, { direct, indirect, emission }: Contributions) {
     if (!Number.isInteger(pixel) || pixel < 0 || pixel >= this.counts.length)
@@ -46,12 +58,32 @@ export class Film {
     }
     this.counts[pixel]++
   }
-  image(layer: Layer = 'radiance'): Image {
-    const rgb = this.sums[layer].slice()
+  // Validate all four linear layers in place, before allocating export images.
+  audit() {
+    const { radiance, direct, indirect, emission } = this.sums
+    let nonFinite = 0,
+      maxPassError = 0,
+      peak = 0
+    for (let i = 0; i < this.counts.length; i++) {
+      const n = this.counts[i]
+      if (!n) throw new Error('Unsampled pixel ' + i)
+      for (let k = i * 3; k < i * 3 + 3; k++) {
+        const total = radiance[k] / n
+        const combined = direct[k] / n + indirect[k] / n + emission[k] / n
+        if (!Number.isFinite(total) || !Number.isFinite(combined)) nonFinite++
+        maxPassError = Math.max(maxPassError, Math.abs(total - combined))
+        peak = Math.max(peak, total)
+      }
+    }
+    return { nonFinite, maxPassError, peak }
+  }
+  image(layer: Layer = 'radiance', rgb = new Float64Array(this.counts.length * 3)): Image {
+    if (rgb.length !== this.counts.length * 3) throw new RangeError('RGB size mismatch')
+    const sums = this.sums[layer]
     for (let pixel = 0; pixel < this.counts.length; pixel++) {
       const n = this.counts[pixel]
       if (!n) throw new Error('Unsampled pixel ' + pixel)
-      for (let i = 0; i < 3; i++) rgb[pixel * 3 + i] /= n
+      for (let i = 0; i < 3; i++) rgb[pixel * 3 + i] = sums[pixel * 3 + i] / n
     }
     return { width: this.width, height: this.height, rgb }
   }

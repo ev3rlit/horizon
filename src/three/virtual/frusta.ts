@@ -12,8 +12,10 @@ export function pageFrusta(waterLevel?: number) {
       ? undefined
       : new T.Matrix4().makeScale(1, -1, 1).setPosition(0, 2 * waterLevel, 0)
   const eye = new T.Vector3()
+  const planes = reflected ? [...view.planes, ...reflection.planes] : view.planes
   return {
     eye,
+    planes,
     update(camera: T.PerspectiveCamera, origin: T.Vector3) {
       camera.updateMatrixWorld()
       eye.copy(camera.position).add(origin)

@@ -45,6 +45,7 @@ const world = (file = '07-jungfrau') => parseWorld(readFileSync('worlds/' + file
 for (const [name, sha] of [
   ['07-jungfrau', '59a6086e19efdc770601f773ec97d15015b2104cf1b4c42ee1460bf789562271'],
   ['08-romsdalen', '1a016cc99653b831b1006066681a85606d6d9f4f4cb4f395c93e7e396fba414b'],
+  ['09-matterhorn', '496e8dd4cee10f3eae73e7cca76120af32775e37ce1e61e6a1705b7dd59f683f'],
 ])
   test('Original survey and full 24 Hz walking rail · ' + name, async () => {
     const w = world(name),
@@ -116,6 +117,11 @@ test('Turf edits update live uniforms. Layer changes rebuild only the material g
     'grassBlades',
     'grassClumps',
     'grassStands',
+    'grassColonies',
+    'grassFolds',
+    'grassTransmission',
+    'grassDry',
+    'grassLitter',
     'grassCurves',
     'grassFringe',
     'turfCompute',
@@ -488,4 +494,101 @@ test('Tile keys round-trip at the survey corners, including half-metre tiles', (
       }
     tiles.clear()
   }
+})
+
+test('Fescue families cross tile edges, retain their grade and thicken patches at fixed seed', () => {
+  const { size } = grassBands[0]
+  const site = { ...fixture, seed: 6284 }
+  const sample = bedSampler(site)
+  const families = new Map<number, Set<string>>()
+  function survey(colonies: boolean) {
+    const data = grassBuffers(0, colonies)
+    const seen = new Set<string>()
+    let clustered = 0
+    for (let i = -5; i < 5; i++)
+      for (let j = -5; j < 5; j++) {
+        const { count } = fillGrassTile(site, 0, i, j, data)
+        assert.ok(count * 4 <= data.roots.length)
+        const { roots, slopes, gradeSize } = data
+        const records = new Map<string, number[]>()
+        for (let k = 0; k < count; k++) {
+          const x = roots[4 * k],
+            z = roots[4 * k + 2]
+          assert.equal(Math.floor(x / size), i)
+          assert.equal(Math.floor(z / size), j)
+          const key = x + ',' + z
+          assert.ok(!seen.has(key))
+          seen.add(key)
+          const s = sample(x, z)
+          assert.equal(roots[4 * k + 1], Math.fround(s.height))
+          assert.equal(roots[4 * k + 3], Math.fround(s.habitat))
+          const g = k * gradeSize
+          assert.equal(slopes[g], Math.fround(s.dx))
+          assert.equal(slopes[g + 1], Math.fround(s.dz))
+          records.set(key, Array.from(slopes.subarray(g, g + gradeSize)))
+          if (colonies) {
+            const tint = slopes[g + 3]
+            if (!families.has(tint)) families.set(tint, new Set())
+            families.get(tint)!.add(i + ',' + j)
+          }
+          // Count two neighbours within 13 cm, conservatively ignoring
+          // other tiles in both layouts.
+          let near = 0
+          for (let l = 0; l < count; l++) {
+            if (l !== k && (x - roots[l * 4]) ** 2 + (z - roots[l * 4 + 2]) ** 2 < 0.13 ** 2) near++
+            if (near === 2) {
+              clustered++
+              break
+            }
+          }
+        }
+        floweringRoots(data, count)
+        for (let k = 0; k < count; k++) {
+          const key = roots[4 * k] + ',' + roots[4 * k + 2]
+          assert.deepEqual(
+            Array.from(slopes.subarray(k * gradeSize, (k + 1) * gradeSize)),
+            records.get(key),
+          )
+        }
+      }
+    return { count: seen.size, fraction: clustered / seen.size }
+  }
+  const even = survey(false),
+    familiesOn = survey(true)
+  assert.ok(familiesOn.count > even.count * 1.2)
+  assert.ok(familiesOn.fraction > even.fraction * 3)
+  assert.ok(Array.from(families.values()).some((tiles) => tiles.size > 1))
+  const a = grassBuffers(0, true),
+    b = grassBuffers(0, true)
+  const { count } = fillGrassTile(site, 0, -1, 1, a)
+  fillGrassTile(site, 0, 2, -2, b)
+  assert.equal(fillGrassTile(site, 0, -1, 1, b).count, count)
+  for (const attr of ['roots', 'traits', 'slopes'] as const)
+    assert.deepEqual(a[attr].slice(0, 4 * count), b[attr].slice(0, 4 * count))
+  assert.equal(fillGrassTile({ ...site, level: 1000 }, 0, 0, 0, b).count, 0)
+  assert.equal(fillGrassTile({ ...site, potential: new Float32Array(4) }, 0, 0, 0, b).count, 0)
+  for (const band of [1, 2]) assert.deepEqual(grassBuffers(band, true), grassBuffers(band))
+})
+
+test('Extra basal leaves close below the surface at the curve transition', () => {
+  const full = alpineHerbs(false, false, true)
+  const near = alpineHerbs(false, true, true)
+  const base = near.getAttribute('position')
+  const delta = near.getAttribute('leafCurve')
+  const indices = near.index!.array
+  const start = full.index!.count * 4
+  assert.ok(indices.length > start)
+  for (let k = start; k < indices.length; k += 3) {
+    const triangle = new T.Triangle()
+    for (const [offset, point] of [triangle.a, triangle.b, triangle.c].entries()) {
+      const index = indices[k + offset]
+      point.fromBufferAttribute(base, index)
+      assert.deepEqual(point.toArray(), [0, Math.fround(-0.12), 0])
+      assert.equal(delta.getW(index), 0)
+      point.add(new T.Vector3().fromBufferAttribute(delta, index))
+    }
+    assert.ok(triangle.getArea() > 1e-8)
+  }
+  full.dispose()
+  near.dispose()
 })

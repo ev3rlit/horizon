@@ -67,9 +67,22 @@ export function journal(generation: number, previous?: History, domain?: DomainP
      * or representing intermediate states as independently visible snapshots. */
     edited(batch: readonly StructuralChange[], time: number) {
       for (const [index, change] of batch.entries()) {
-        const entity = change.kind === 'spawn' ? change.entity.id : change.id
+        // Guards leave no entity operation, and the batch's actual effects
+        // are already observed by the simulation above.
+        if (change.kind === 'atRevision' || change.kind === 'requireLink' || change.kind === 'batch')
+          continue
+        const entity =
+          change.kind === 'spawn'
+            ? change.entity.id
+            : change.kind === 'store'
+              ? change.target.entity
+              : change.id
         const data: Entry['data'] = { entity, time, index, count: batch.length }
         switch (change.kind) {
+          case 'store':
+            data.component = change.target.component
+            if (change.target.path) data.path = change.target.path
+            break
           case 'attach':
             data.component = change.component.id
             break
@@ -81,7 +94,9 @@ export function journal(generation: number, previous?: History, domain?: DomainP
             data.to = change.relation.to
             break
           case 'disconnect':
+          case 'updateLink':
             data.relation = change.relation
+            if (change.to !== undefined) data.to = change.to
             break
         }
         append('entity.' + change.kind, data)

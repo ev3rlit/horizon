@@ -257,6 +257,10 @@ export function timeline(score: Score, seed: number) {
       seek(t)
       return state.run.read(ref)
     },
+    value(t: number, ref: Ref) {
+      seek(t)
+      return state.run.value(ref)
+    },
     recording(): GameInput[] {
       // Authored cues precede live commands at the same microsecond.
       return [...authored.ir.inputs, ...live]

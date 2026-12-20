@@ -1,3 +1,4 @@
+import { compact } from './compact-alpine'
 import { SurfaceMaterial } from './surface-buffer'
 import * as T from 'three/webgpu'
 import { patchMeasurements } from './turf-patches'
@@ -73,10 +74,17 @@ export function turfMaterial({
   line,
   gust,
 }: Input) {
-  const { maps, ready, dispose } = surfaceMaps({ hummocks, heath, moss, shoots })
+  const { maps, ready, dispose } = surfaceMaps(
+    world.render.passes?.compactAlpine ? compact.turf : { hummocks, heath, moss, shoots },
+  )
   const depth = uniform(0.143),
     moisture = uniform(0.49)
   const cfg = world.render.passes
+  // Keep footprints in metres when the 2K habitat and 1K shoots are
+  // prefiltered. Sample the same root spacing and slice through the same
+  // canopy in the trace, shell and compute paths.
+  const rootBias = cfg?.compactAlpine ? 2 : 0
+  const shootsSize = cfg?.compactAlpine ? 512 : 1024
   const relief = cfg?.turfRelief !== false
   const trace = cfg?.turfTrace !== false
   const detail = trace && cfg?.turfFibres !== false && cfg?.turfShoots !== false
@@ -111,8 +119,8 @@ export function turfMaterial({
       cfg?.turfTiling === false
         ? { health: read(maps.heath, at, mip), grade: read(maps.hummocks, at, mip) }
         : patchMeasurements(noise, maps.heath, maps.hummocks, at, surface, mip)
-    const { health: bank, grade: pad } = sample(q, 3)
-    const { health: seam, grade: ridge } = sample(q2, 2)
+    const { health: bank, grade: pad } = sample(q, 3 - rootBias)
+    const { health: seam, grade: ridge } = sample(q2, 2 - rootBias)
     const depthMap = pad.b.mul(0.63).add(ridge.b.mul(0.37))
     const tuft = bank.r.mul(0.49).add(seam.r.mul(0.51))
     const precipitation = area.sub(0.5).mul(0.34).add(broad.sub(0.5).mul(0.47)).add(drift.r.mul(0.235))
@@ -197,7 +205,7 @@ export function turfMaterial({
     const slope = ray.xz.mul(vec2(1, -1)).mul(n.y).div(dot(n, ray).abs().max(0.183))
     const span = slope.mul(extent).mul(2)
     const anchor = uv.sub(span.mul(0.32))
-    const lod = dx.length().min(dy.length()).max(span.length().mul(0.042)).mul(1024).max(1).log2()
+    const lod = dx.length().min(dy.length()).max(span.length().mul(0.042)).mul(shootsSize).max(1).log2()
     const lookup = (q: V2) => texture(maps.shoots, q).level(lod).rgb
     const height = (x: V3) => x.b.mul(0.68).add(x.r.mul(0.32))
     const at = Fn(() => {
@@ -348,6 +356,22 @@ export function turfMaterial({
     const underside = soil.mul(mass.mul(-0.4).add(1))
     return mix(underside, light.mul(contact.mul(-0.22).add(1)), amount)
   }
+  function mossTip(source: V3, base: ReturnType<typeof coverField>) {
+    const uv = source.xz.mul(vec2(2, -2)).add(base.drift.mul(0.083)).add(base.broad.mul(0.127))
+    const tip = texture(maps.shoots, uv).level(float(cfg?.compactAlpine ? 2.5 : 3.5))
+    return tip.b.mul(0.68).add(tip.r.mul(0.32))
+  }
+  function litterBed(source: V3, fit: Scalar) {
+    const f = coverField(source, fit)
+    const inside = smoothstep(0.07, 0.56, f.mass)
+    const close = smoothstep(turfGrid.shoots * 0.62, turfGrid.shoots, f.distance).oneMinus()
+    const extension = depth.mul(f.h.mul(0.126).add(0.017)).mul(inside)
+    const pile = extension.mul(trace ? 0.68 : 1)
+    const tip = extension.mul(mossTip(source, f).mul(0.82).add(0.29)).add(0.007)
+    const canopy = detail ? mix(pile, tip, close) : pile
+    const lift = (relief ? f.lift : float(0)).add(cfg?.turfFibres === false ? 0 : canopy)
+    return { lift, mass: f.mass, dry: curing(source, f.area, f.broad) }
+  }
   function coats(occlusion: Scalar) {
     function layerMaterial(shell: boolean, fine = false) {
       const m = new SurfaceMaterial('turf', visibility, fine ? 1 : shell ? 2 : 3)
@@ -362,9 +386,7 @@ export function turfMaterial({
       const amount = shell ? level.mul(collapse) : float(0)
       const extension = amount.mul(depth).mul(base.h.mul(0.126).add(0.017)).mul(inside)
       const close = smoothstep(turfGrid.shoots * 0.62, turfGrid.shoots, d).oneMinus()
-      const uv = source.xz.mul(vec2(2, -2)).add(base.drift.mul(0.083)).add(base.broad.mul(0.127))
-      const tip = texture(maps.shoots, uv).level(float(3.5))
-      const cap = tip.b.mul(0.68).add(tip.r.mul(0.32))
+      const cap = mossTip(source, base)
       const crown = extension.mul(cap.mul(0.82).add(0.29)).add(close.mul(0.059).sub(0.052))
       const sink = detail && !fine ? close.mul(lift.mul(0.44).min(0.037)) : float(0)
       const raised = lift.sub(sink).add(fine ? crown : extension.mul(trace ? 0.68 : 1))
@@ -435,8 +457,11 @@ export function turfMaterial({
     ready,
     dispose,
     ground,
+    moss: maps.moss,
     coats,
     coverField,
+    litterBed,
+    moisture,
     curing,
     caps,
     growth,

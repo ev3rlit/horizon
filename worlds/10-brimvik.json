@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "name": "Brimvík · 해식 협곡",
+  "seed": 19031,
+  "terrain": {
+    "profile": "coast",
+    "relief": 248,
+    "frequency": 180,
+    "valley": 114,
+    "rock": "#403b36",
+    "high": "#7b7060",
+    "snowLine": 50000
+  },
+  "water": {
+    "level": 0,
+    "color": "#065166",
+    "ripples": 1,
+    "extinction": [0.62, 0.215, 0.156],
+    "shoreDepth": 0.14
+  },
+  "environment": {
+    "zenith": "#134992",
+    "horizon": "#acd4ed",
+    "sun": "#ffd099",
+    "azimuth": 6.8,
+    "elevation": 12.6,
+    "haze": 0.61,
+    "clouds": 0.44,
+    "wind": 7.2
+  },
+  "architecture": {
+    "alloy": "#353230",
+    "trim": "#595145",
+    "signal": "#f1af63",
+    "features": []
+  },
+  "camera": [
+    { "at": 0, "eye": [4.5, 3.78, 11], "target": [4, 4.6, -69], "fov": 54 },
+    { "at": 4, "eye": [2.5, 3.13, 7.4], "target": [-7, 4.4, -68], "fov": 53 },
+    { "at": 8, "eye": [-2.5, 2.86, 4.7], "target": [-20, 7, -70], "fov": 51 },
+    { "at": 12, "eye": [-6.7, 2.78, -1.7], "target": [-22, 7, -82], "fov": 50 },
+    { "at": 16, "eye": [-10, 5.5, -14], "target": [-9, 6.2, -100], "fov": 50 },
+    { "at": 20, "eye": [-7, 12.5, -34], "target": [12, 3.4, -123], "fov": 51 },
+    { "at": 25, "eye": [5, 32, -68], "target": [11, 17, -171], "fov": 55 },
+    { "at": 30, "eye": [15, 58, -97], "target": [-16, 31, -260], "fov": 59 }
+  ],
+  "bookmarks": [
+    {
+      "id": "strand",
+      "label": "검은 해변 · 첫 빛",
+      "frame": 0,
+      "eye": [4.5, 3.1, 11],
+      "target": [4, 4.6, -69],
+      "fov": 54
+    },
+    {
+      "id": "gate",
+      "label": "파도가 뚫은 문",
+      "frame": 149,
+      "eye": [-15, 2.85, 10.4],
+      "target": [-44, 12, -81],
+      "fov": 43
+    },
+    {
+      "id": "swash",
+      "label": "파도의 끝",
+      "frame": 204,
+      "eye": [-1, 0.9, 2.35],
+      "target": [2.2, 0.3, -8.4],
+      "fov": 53
+    },
+    {
+      "id": "shingle",
+      "label": "물에 닳은 자갈",
+      "frame": 99,
+      "eye": [2.4, 1.61, 7.1],
+      "target": [2.7, 1.01, 5.4],
+      "fov": 50
+    },
+    {
+      "id": "grains",
+      "label": "자갈 위 30cm",
+      "frame": 140,
+      "eye": [3, 1.11, 5.5],
+      "target": [2.87, 0.76, 4.84],
+      "fov": 51
+    },
+    {
+      "id": "basalt",
+      "label": "주상절리 수로",
+      "frame": 240,
+      "eye": [15, 3.1, -49],
+      "target": [53, 13, -56],
+      "fov": 58
+    },
+    {
+      "id": "pool",
+      "label": "아치 속의 해",
+      "frame": 323,
+      "eye": [-72, 3, -85],
+      "target": [-45, 12, -190],
+      "fov": 63
+    },
+    {
+      "id": "reef",
+      "label": "곶 아래의 여울",
+      "frame": 362,
+      "eye": [19.4, 3.2, -43],
+      "target": [-67, 9, -123],
+      "fov": 57
+    },
+    {
+      "id": "needles",
+      "label": "외해의 바늘바위",
+      "frame": 419,
+      "eye": [-4, 2.8, -130],
+      "target": [65, 27, -357],
+      "fov": 39
+    },
+    {
+      "id": "inlet",
+      "label": "해식 협곡 전경",
+      "frame": 545,
+      "eye": [27, 67, 122],
+      "target": [-15, 7, -219],
+      "fov": 54
+    },
+    {
+      "id": "flight",
+      "label": "협곡 위로",
+      "frame": 197,
+      "eye": [-18, 108, 39],
+      "target": [0, 22, -227],
+      "fov": 72
+    },
+    {
+      "id": "return",
+      "label": "바다에서 본 협곡",
+      "frame": 640,
+      "eye": [14, 53, -228],
+      "target": [-8, 21, 34],
+      "fov": 63
+    }
+  ],
+  "render": {
+    "terrainCells": 852,
+    "bloom": 0.078,
+    "exposure": 0.94,
+    "resolution": 1,
+    "rockPixelError": 1.25,
+    "virtualGeometry": {
+      "raster": "direct",
+      "textureBudgetMiB": 136,
+      "pages": 96,
+      "reads": 10,
+      "occlusion": false,
+      "debug": false
+    },
+    "passes": { "contactShadows": true, "waterRefraction": true }
+  },
+  "simulation": {
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "SeaSpray",
+          "components": [
+            { "kind": "component", "id": "strength", "initial": 0 },
+            { "kind": "component", "id": "opening", "initial": 0 },
+            { "kind": "component", "id": "sunlight", "initial": 0 },
+            {
+              "kind": "derive",
+              "id": "cover",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.19
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.19
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "veil",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": 0.31
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "opening" },
+                  "right": -0.31
+                }
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "light",
+              "value": {
+                "kind": "add",
+                "left": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "strength" },
+                  "right": -0.045
+                },
+                "right": {
+                  "kind": "multiply",
+                  "left": { "kind": "ref", "component": "sunlight" },
+                  "right": 0.045
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "id": "front",
+              "trigger": { "kind": "at", "time": 1 },
+              "effects": [
+                {
+                  "kind": "boost",
+                  "target": { "kind": "ref", "component": "strength" },
+                  "value": 1,
+                  "duration": 15,
+                  "curve": "pulse"
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "followUp",
+              "trigger": { "kind": "every", "period": 16 },
+              "effects": [
+                {
+                  "kind": "chance",
+                  "probability": 0.65,
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "strength" },
+                      "value": 0.52,
+                      "duration": 8,
+                      "curve": "pulse"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "id": "sunbreak",
+              "trigger": { "kind": "event", "name": "sunbreak", "label": "구름 걷기" },
+              "effects": [
+                {
+                  "kind": "parallel",
+                  "effects": [
+                    {
+                      "kind": "boost",
+                      "target": { "kind": "ref", "component": "opening" },
+                      "value": 0.8,
+                      "duration": 6,
+                      "curve": "pulse"
+                    },
+                    {
+                      "kind": "sequence",
+                      "effects": [
+                        { "kind": "wait", "duration": 1.5 },
+                        {
+                          "kind": "parallel",
+                          "effects": [
+                            {
+                              "kind": "boost",
+                              "target": { "kind": "ref", "component": "sunlight" },
+                              "value": 0.8,
+                              "duration": 4.5,
+                              "curve": "pulse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [
+      {
+        "kind": "bind",
+        "channel": "environment.clouds",
+        "source": { "kind": "ref", "entity": "SeaSpray", "component": "cover" }
+      },
+      {
+        "kind": "bind",
+        "channel": "environment.haze",
+        "source": { "kind": "ref", "entity": "SeaSpray", "component": "veil" }
+      },
+      {
+        "kind": "bind",
+        "channel": "render.exposure",
+        "source": { "kind": "ref", "entity": "SeaSpray", "component": "light" }
+      }
+    ]
+  }
+}

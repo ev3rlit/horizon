@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { id as slotSchema } from '../composition/schema.js'
+import { keyOf } from '../composition/model.js'
 import { readSnapshot, type Snapshot } from '../composition/snapshot.js'
 import type { GamePlan, Observers, Simulation } from '../composition/simulation.js'
 import { asIssue, attempt, EngineFault, err, issue, ok, resultSchema, type Result } from '../result.js'
@@ -39,7 +40,7 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
   for (const [index, step] of ir.policies.entries()) {
     if (step.kind === 'saveOnChange') {
       for (const [offset, ref] of step.refs.entries()) {
-        const name = ref.entity + '.' + ref.component
+        const name = keyOf(ref)
         const path = ['policies', index, 'refs', offset]
         if (bindings.has(name)) fail('save.duplicateReference', path, { name })
         bindings.set(name, { ref, path })

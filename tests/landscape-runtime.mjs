@@ -28,7 +28,7 @@ export async function landscape(gl) {
   function motion(name, count) {
     const dry = runtime.world.terrain.profile === 'desert'
     const site = runtime.world.terrain.elevation?.id
-    const alpine = site === 'jungfrau' ? 'field' : site === 'romsdalen' ? 'riverside' : undefined
+    const alpine = { jungfrau: 'field', romsdalen: 'riverside', matterhorn: 'bank' }[site]
     const start = sample(
       alpine ?? (name === 'walk' && dry ? 'clay' : name === 'idle' && !dry ? 'shelter' : 'crest'),
     ).pose
@@ -94,6 +94,7 @@ export async function landscape(gl) {
         first: renderer.stats,
         rocks: rocks.length,
         plants: plants.length,
+        trees: renderer.treeCount,
         terrainAndNoiseBytes: [...buffers].reduce((s, b) => s + b.byteLength, 0),
       }
     },
@@ -170,7 +171,9 @@ export async function landscape(gl) {
           elapsed,
           wall: performance.now() - started,
           spans: renderer.timer.window?.spans,
-          labels: renderer.timer.window ? renderer.timer.labels : undefined,
+          // Submitted passes are observable even when the timestamp itself
+          // fails the timer's validity check. Only 'spans' carries timings.
+          labels: renderer.timer.labels,
           computePasses: renderer.timer.computePasses,
         })
       }

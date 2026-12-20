@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import type { Layout } from './packed'
 import type { World } from '../../engine/world'
-import type { Ground } from '../../engine/adaptive'
+import { belowTerrain, type Ground } from '../../engine/adaptive'
 import { surfaceAt } from '../../engine/rocks'
 
 type Scans = NonNullable<NonNullable<World['render']['virtualGeometry']>['scans']>
@@ -31,6 +31,18 @@ export function scanTransform(
   center.y -= drop
   matrix.setPosition(center)
   return { matrix, diameter, center, drop }
+}
+
+// Page spheres enclose all finer replacements. A fully buried refinement
+// can keep its parent indefinitely. Roots still supply shadows and picking.
+export function burialTest(matrix: T.Matrix4, ground: Ground) {
+  const center = new T.Vector3()
+  const scale = matrix.getMaxScaleOnAxis()
+  return (x: number, y: number, z: number, r: number) => {
+    center.set(x, y, z).applyMatrix4(matrix)
+    const radius = (r + 2 / 65535) * scale + 0.01
+    return belowTerrain(ground, center.x, center.y, center.z, radius)
+  }
 }
 
 // Border vertices are locked through simplification. Fit the open cuts

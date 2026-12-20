@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everlight · 날씨와 빛</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f0f2f3;
+        --muted: #a4adb8;
+        --line: #30363b;
+        --accent: #f8ba76;
+        --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #101315;
+        margin: 0;
+        color: var(--ink);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        word-break: keep-all;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button,
+      a {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      header,
+      main {
+        width: min(1490px, 94%);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        padding: 19px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        letter-spacing: 0.16em;
+        font-size: 13px;
+      }
+      header span {
+        font-size: 13px;
+        border-left: 1px solid var(--line);
+        margin-left: 9px;
+        padding-left: 21px;
+        color: var(--muted);
+      }
+      header output {
+        margin-left: auto;
+        font: 12px var(--mono);
+        color: var(--accent);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 244px;
+        gap: 36px;
+        align-items: start;
+        padding: 24px 0 46px;
+      }
+      article {
+        min-width: 0;
+      }
+      .heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        min-height: 43px;
+        margin-bottom: 15px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(22px, 2vw, 34px);
+        letter-spacing: -0.035em;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      #subtitle {
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .meta {
+        margin-left: auto;
+        font: 12px var(--mono);
+        color: var(--muted);
+      }
+      #viewer {
+        position: relative;
+        margin: 0 auto;
+        width: 100%;
+        aspect-ratio: var(--aspect, 1148/778);
+        background: #1b2023;
+        --split: 44%;
+        border-radius: 5px;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      #viewer img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #original {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #bar {
+        pointer-events: none;
+        position: absolute;
+        inset: 0 auto 0 var(--split);
+        background: #fff;
+        box-shadow: 0 0 6px #0007;
+        width: 1px;
+      }
+      #bar svg {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        filter: drop-shadow(0 1px 6px #0008);
+      }
+      input[type='range'] {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      #viewer:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .tag {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: #101416cf;
+        color: white;
+        box-shadow: 0 1px 4px #0002;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 10px;
+        pointer-events: none;
+      }
+      #on {
+        left: auto;
+        right: 16px;
+        color: var(--accent);
+      }
+      .tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .modes {
+        display: flex;
+        gap: 3px;
+        background: #1d2226;
+        border-radius: 6px;
+        padding: 3px;
+      }
+      .modes button {
+        border-radius: 4px;
+        min-height: 30px;
+        padding: 3px 15px;
+        color: #b4bbc2;
+        font-size: 12px;
+      }
+      .modes button[aria-pressed='true'] {
+        background: #3b332c;
+        color: var(--accent);
+      }
+      .links {
+        display: flex;
+        gap: 20px;
+        font-size: 13px;
+      }
+      .links a:hover {
+        color: var(--accent);
+      }
+      .links a::after {
+        content: ' ↗';
+        color: var(--muted);
+      }
+      #values {
+        display: flex;
+        gap: clamp(24px, 5vw, 76px);
+        flex-wrap: wrap;
+        margin: 4px 0 18px;
+        padding: 19px 0;
+        border-block: 1px solid var(--line);
+      }
+      #values div {
+        display: grid;
+        gap: 5px;
+      }
+      #values dt {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #values dd {
+        margin: 0;
+        font: 15px var(--mono);
+      }
+      #values b {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font: 12px var(--mono);
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+      h2 {
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        font-weight: 600;
+        color: #b0bac3;
+      }
+      .aside-head {
+        min-height: 43px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .arrows {
+        display: flex;
+        gap: 6px;
+      }
+      .arrows button {
+        font-size: 17px;
+        width: 34px;
+        height: 30px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+      }
+      .arrows button:hover {
+        background: #262c30;
+      }
+      nav {
+        display: grid;
+        gap: 4px;
+      }
+      nav button {
+        display: grid;
+        grid-template-columns: 66px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 7px;
+        border-radius: 5px;
+        text-align: left;
+      }
+      nav img {
+        display: block;
+        object-fit: cover;
+        width: 66px;
+        height: 45px;
+        border-radius: 3px;
+      }
+      nav button:hover {
+        background: #1c2226;
+      }
+      nav button[aria-current='true'] {
+        background: #2f2924;
+        color: var(--accent);
+      }
+      nav button[aria-current='true'] img {
+        box-shadow: 0 0 0 1.5px var(--accent);
+      }
+      nav button span {
+        font-size: 13px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      nav small {
+        font: 11px var(--mono);
+        opacity: 0.65;
+      }
+      details {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        color: #dce2e5;
+      }
+      details p {
+        margin-top: 9px;
+        line-height: 1.7;
+      }
+      @media (min-width: 1100px) {
+        #viewer {
+          max-width: calc((100vh - 300px) * 1.476);
+          min-width: min(100%, 610px);
+        }
+        article {
+          width: clamp(610px, (100vh - 300px) * 1.476, 100%);
+          justify-self: center;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr) 252px;
+          max-width: clamp(935px, calc((100vh - 300px) * 1.476 + 288px), 1490px);
+        }
+        header {
+          max-width: clamp(935px, calc((100vh - 300px) * 1.476 + 288px), 1490px);
+        }
+      }
+      @media (max-width: 970px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+          padding-top: 18px;
+        }
+        .aside-head {
+          margin: 0 0 6px;
+        }
+        nav {
+          display: flex;
+          overflow-x: auto;
+          padding-bottom: 6px;
+        }
+        nav button {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          flex-shrink: 0;
+        }
+        nav img {
+          width: 114px;
+          height: 72px;
+        }
+        nav small {
+          display: none;
+        }
+        .meta {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 570px) {
+        header,
+        main {
+          width: 92%;
+        }
+        header {
+          gap: 8px;
+          padding: 15px 0;
+        }
+        header b {
+          font-size: 11px;
+        }
+        header span {
+          font-size: 11px;
+          padding-left: 9px;
+          margin-left: 2px;
+        }
+        .heading {
+          gap: 7px;
+          margin-bottom: 10px;
+        }
+        #subtitle {
+          font-size: 13px;
+        }
+        .meta {
+          width: 100%;
+          margin: 0;
+        }
+        .tag {
+          top: 9px;
+          left: 9px;
+          font-size: 11px;
+          padding: 4px 7px;
+        }
+        #on {
+          right: 9px;
+        }
+        .modes button {
+          padding: 4px 11px;
+        }
+        .tools {
+          gap: 10px;
+        }
+        .links {
+          gap: 12px;
+          font-size: 12px;
+        }
+        #values {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 15px 10px;
+          margin: 0;
+        }
+        #values dd {
+          font-size: 14px;
+        }
+        footer {
+          margin-top: 12px;
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg width="24" height="26" viewBox="0 0 28 30" aria-hidden="true">
+        <path fill="#eff2f4" d="M14 0 28 27 18 21 14 10 10 21 0 27Z" />
+        <path fill="#f8ba76" d="M14 16 16 23 14 29 12 23Z" />
+      </svg>
+      <b>EVERLIGHT</b><span>날씨와 빛</span><output id="count"></output>
+    </header>
+    <main>
+      <article>
+        <div class="heading">
+          <h1 id="title" aria-live="polite"></h1>
+          <span id="subtitle"></span><span class="meta" id="time"></span>
+        </div>
+        <figure id="viewer">
+          <img id="applied" alt="날씨 규칙을 적용한 화면" />
+          <img id="original" alt="원래 조명으로 촬영한 같은 구도" />
+          <span class="tag" id="off">기본 조명</span><span class="tag" id="on">규칙 적용</span>
+          <div id="bar">
+            <svg width="38" height="38" viewBox="0 0 38 38">
+              <circle cx="19" cy="19" r="18" fill="#15191dca" stroke="#fff" />
+              <path
+                d="M15 14l-5 5 5 5m8-10 5 5-5 5"
+                stroke="#fff"
+                stroke-width="1.65"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <input
+            id="split"
+            type="range"
+            min="0"
+            max="100"
+            value="44"
+            aria-label="왼쪽 기본 조명 화면의 비율"
+          />
+        </figure>
+        <div class="tools">
+          <div class="modes" aria-label="비교 모드">
+            <button data-mode="100">기본</button><button data-mode="44">비교</button
+            ><button data-mode="0">적용</button>
+          </div>
+          <div class="links">
+            <a id="studio" target="_blank" rel="noopener">합성 탭</a
+            ><a id="rules" target="_blank" rel="noopener">규칙 편집</a
+            ><a id="full" target="_blank" rel="noopener">PNG</a>
+          </div>
+        </div>
+        <dl id="values"></dl>
+        <footer><span id="device"></span><span id="residual"></span></footer>
+      </article>
+      <aside>
+        <div class="aside-head">
+          <h2>월드 목록</h2>
+          <div class="arrows">
+            <button id="prev" aria-label="이전 작품">←</button
+            ><button id="next" aria-label="다음 작품">→</button>
+          </div>
+        </div>
+        <nav aria-label="작품 선택"></nav>
+        <details>
+          <summary>비교 방법</summary>
+          <p>
+            가운데 선을 움직여 같은 프레임의 두 조명을 비교하세요. 작품마다 구름량이 기본값에서 가장
+            멀어진 시점에 촬영했습니다.
+          </p>
+          <p>
+            채널 값은 Studio에서 저장한 수치와 별도 실행 결과를 대조했습니다. 복원 오차는 실행 취소 전후
+            PNG에서 색상 채널별 절대 차이의 평균입니다. 범위는 0부터 255까지입니다.
+          </p>
+        </details>
+      </aside>
+    </main>
+    <script type="application/json" id="data">
+      /*REPORT*/
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id)
+      const list = JSON.parse(el('data').textContent)
+      const nav = document.querySelector('nav')
+      const pad = (n) => String(n).padStart(2, '0')
+      const text = (id, s) => (el(id).textContent = s)
+      const split = el('split')
+      const modes = document.querySelectorAll('[data-mode]')
+      const setRatio = (value) => {
+        split.value = value
+        el('viewer').style.setProperty('--split', value + '%')
+        el('off').hidden = value < 21
+        el('on').hidden = value > 79
+        el('bar').hidden = value === 0 || value === 100
+        split.setAttribute('aria-valuetext', '기본 ' + value + '%, 적용 ' + (100 - value) + '%')
+        for (const mode of modes)
+          mode.setAttribute(
+            'aria-pressed',
+            Number(mode.dataset.mode) === (value === 0 || value === 100 ? value : 44),
+          )
+      }
+      split.oninput = () => setRatio(split.valueAsNumber)
+      for (const mode of modes) mode.onclick = () => setRatio(Number(mode.dataset.mode))
+      const name = (work) => work.title.split(' · ')[0]
+      let current = 0
+      function show(i) {
+        current = (i + list.length) % list.length
+        const a = list[current]
+        text('title', name(a))
+        text('subtitle', a.title.split(' · ').slice(1).join(' · '))
+        text('count', pad(current + 1) + ' / ' + pad(list.length))
+        text('time', a.time + '  ·  ' + a.frame + ' f')
+        text('device', a.device + '  ·  ' + a.width + ' × ' + a.height + '  ·  seed ' + a.seed)
+        text('residual', '복원 오차 ' + a.rollback.toFixed(5) + ' / 255')
+        el('applied').src = a.id + '-frame-active.png'
+        el('original').src = a.id + '-frame-base.png'
+        el('viewer').style.setProperty('--aspect', a.width + '/' + a.height)
+        el('studio').href = a.id + '-active.png'
+        el('rules').href = a.id + '-rules.png'
+        el('full').href = a.id + '-frame-active.png'
+        const pairs = a.channels.map((ch) => {
+          const row = document.createElement('div'),
+            label = document.createElement('dt'),
+            result = document.createElement('dd'),
+            after = document.createElement('b')
+          label.textContent = ch.label
+          after.textContent = ch.current.toFixed(3)
+          result.append(ch.base.toFixed(3) + ' → ', after)
+          row.append(label, result)
+          return row
+        })
+        el('values').replaceChildren(...pairs)
+        Array.from(nav.children).forEach((b, j) => b.setAttribute('aria-current', j === current))
+        if (nav.scrollWidth > nav.clientWidth)
+          nav.scrollTo({ left: nav.children[current].offsetLeft - nav.clientWidth / 2 + 65 })
+        location.hash = a.id
+      }
+      list.forEach((work, i) => {
+        const b = document.createElement('button'),
+          img = document.createElement('img'),
+          label = document.createElement('span'),
+          index = document.createElement('small')
+        img.src = work.id + '-frame-active.png'
+        img.alt = ''
+        label.textContent = name(work)
+        index.textContent = work.id.slice(0, 2)
+        b.append(img, label, index)
+        b.onclick = () => show(i)
+        nav.append(b)
+      })
+      el('prev').onclick = () => show(current - 1)
+      el('next').onclick = () => show(current + 1)
+      function fromHash() {
+        const i = list.findIndex((a) => a.id === location.hash.slice(1))
+        show(
+          i < 0
+            ? Math.max(
+                0,
+                list.findIndex((a) => a.id === '08-romsdalen'),
+              )
+            : i,
+        )
+      }
+      window.onhashchange = fromHash
+      window.onkeydown = (e) => {
+        if (e.target === split || e.ctrlKey || e.metaKey || e.altKey) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          show(current + (e.key === 'ArrowLeft' ? -1 : 1))
+        }
+      }
+      fromHash()
+      setRatio(44)
+    </script>
+  </body>
+</html>

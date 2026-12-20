@@ -101,10 +101,11 @@ try {
   await page.keyboard.press('n')
   await ready('Namib Sand Sea')
   await page.screenshot({ path: output + '/namib.png' })
-  for(const [id,name] of [['jungfrau','Jungfrau · 바람이 머무는 초원'],['romsdalen','Romsdalen · 강이 열리는 골짜기']]){
+  for (const id of ['07-jungfrau', '08-romsdalen', '09-matterhorn', '10-brimvik']) {
+    const { name } = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
     await page.keyboard.press('n')
     await ready(name)
-    await page.screenshot({path:output+'/'+id+'.png'})
+    await page.screenshot({ path: output + '/' + id.slice(3) + '.png' })
   }
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.equal(
@@ -142,7 +143,7 @@ try {
   assert.ok(await page.evaluate(() => window.initial === document.querySelector('canvas')))
   assert.deepEqual(errors, [])
   console.log(
-    'PASS packaged Player, sandbox, no Studio entry, nine worlds, exact seek, native open, bad data recovery',
+    'PASS packaged Player, sandbox, no Studio entry, eleven worlds, exact seek, native open, bad data recovery',
   )
 } finally {
   await app.close()

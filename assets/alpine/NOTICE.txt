@@ -25,3 +25,7 @@ https://polyhaven.com/a/aerial_grass_rock · Rob Tuytel
 https://polyhaven.com/a/coast_land_rocks_01 · Rob Tuytel, Rico Cilliers
 https://ambientcg.com/view?id=Moss001 · ambientCG
 https://ambientcg.com/view?id=Ground037 · ambientCG
+
+compact/ · 월드 09의 512 × 512 표면 자료 · CC0 1.0
+assets/tundra의 lava, stone, lichen, shingle과 이 폴더의 crag-relief, crag-patina, heath, hummocks, moss, shoots를 scripts/compact-alpine.mjs로 면적 평균하여 별도로 저장했습니다. 원 스캔과 처리 내역은 이 고지 및 assets/tundra/NOTICE.txt에 있습니다. Matterhorn 표고 출처는 worlds/relief/NOTICE.txt에 있습니다.
+선택 재질 bank-*은 bank/의 색상, 법선, 속성 이미지에서 네 재질을 각각 분리한 뒤 축소했습니다. gravel-*은 gravel/의 색상, 법선 및 속성 맵을 축소했습니다. 원본과 저작자 정보는 각각 bank/NOTICE.txt, gravel/NOTICE.txt를 참조하세요.

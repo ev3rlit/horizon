@@ -9,7 +9,10 @@ const generation = z.uint32().positive()
 const migration = z.strictObject({ kind: z.literal('migrate'), from: generation, operation: errorCode })
 const trigger = z.strictObject({
   kind: z.literal('saveOnChange'),
-  refs: z.array(referenceSchema.required()).min(1).max(128),
+  refs: z
+    .array(referenceSchema.required({ entity: true }))
+    .min(1)
+    .max(128),
 })
 export const persistenceSchema = z.strictObject({
   kind: z.literal('persistence'),

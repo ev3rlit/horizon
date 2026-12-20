@@ -9,7 +9,11 @@ export async function run(test) {
   const base = resolve(
     root,
     'artifacts/editor',
-    process.env.PROJECT_EVIDENCE === '1' ? 'project-explorer' : '',
+    process.env.PANELS_EVIDENCE === '1'
+      ? 'game-authoring-panels'
+      : process.env.PROJECT_EVIDENCE === '1'
+        ? 'project-explorer'
+        : '',
   )
   await mkdir(base, { recursive: true })
   const dir = await mkdtemp(join(base, 'browser-'))

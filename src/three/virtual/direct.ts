@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import { gpuPages, type Placement } from './gpu'
 import { rangeSource } from './residency'
 import { openDirectory } from './stream'
+import type { Occluded } from './packed'
 
 export type Batch = ReturnType<typeof directBatch>
 export function directBatch(
@@ -11,11 +12,13 @@ export function directBatch(
   options: { pages: number; reads: number; debug: boolean },
   material: T.NodeMaterial,
   invalidate: () => void,
+  planes?: T.Plane[],
 ) {
   const group = new T.Group(),
     life = new AbortController(),
     read = rangeSource(url)
   let gpu: ReturnType<typeof gpuPages> | undefined
+  const clip = planes?.map(() => new T.Vector4())
   const ready = openDirectory(read, life.signal).then(async (layout) => {
     life.signal.throwIfAborted()
     gpu = gpuPages(
@@ -28,6 +31,7 @@ export function directBatch(
       material,
       options.debug,
       invalidate,
+      clip,
     )
     await gpu.stream.ready
     life.signal.throwIfAborted()
@@ -36,6 +40,8 @@ export function directBatch(
   })
   const previous: T.Matrix4[] = []
   const lastEye = new T.Vector3(NaN, NaN, NaN)
+  const lastOrigin = new T.Vector3(NaN, NaN, NaN)
+  const coefficients = new T.Vector4()
   let lastScale = 0,
     revision = -1,
     queued = false,
@@ -76,6 +82,7 @@ export function directBatch(
     ready,
     capacity,
     roots: () => gpu!.roots(),
+    exclude: (hidden: Occluded) => gpu!.exclude(hidden),
     get stats() {
       if (!gpu) return
       const { stream, stats } = gpu
@@ -92,12 +99,31 @@ export function directBatch(
     update(rows: Placement[], eye: T.Vector3, origin: T.Vector3, focal: number) {
       if (failure) throw failure
       if (!gpu || closed) return
+      // These are survey-space planes. Express them in the same rebased
+      // coordinates as the instance matrices, including the mirror view.
+      let turned = false
+      if (planes && clip) {
+        for (let i = 0; i < planes.length; i++) {
+          const plane = planes[i]
+          const { x, y, z } = plane.normal
+          coefficients.set(x, y, z, plane.distanceToPoint(origin))
+          if (!clip[i].equals(coefficients)) {
+            clip[i].copy(coefficients)
+            turned = true
+          }
+        }
+      }
       const changed =
+        turned ||
         revision !== gpu.stream.revision ||
         lastScale !== focal ||
-        !lastEye.equals(eye) ||
+        (focal !== 0 && !lastEye.equals(eye)) ||
         previous.length !== rows.length ||
         rows.some((r, i) => !previous[i].equals(r.matrix))
+      // The indirect arguments and compact list remain valid until the
+      // cut changes. A rebase alone still has to upload new matrices.
+      if (!changed && lastOrigin.equals(origin)) return
+      lastOrigin.copy(origin)
       gpu.submit(rows, eye, origin, focal)
       if (changed) {
         lastScale = focal

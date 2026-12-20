@@ -1,10 +1,11 @@
 import { cosineHemisphere, cosinePdf, powerWeight } from './bsdf'
 import type { Contributions } from './film'
 import { offset, type Intersector } from './intersect'
-import { sampleLight, solidAnglePdf } from './lights'
+import { emitterPdf, sampleLight } from './lights'
 import { add, at, black, dot, mul, scale, sub, type Ray, type Vec } from './math'
 import { uniform } from './sampler'
 import type { Scene } from './scene'
+import type { LightCdf, LightTable } from './spatial'
 
 export const modes = ['direct', 'once', 'path'] as const
 export type Mode = (typeof modes)[number]
@@ -20,9 +21,11 @@ export function trace(
   key: number,
   mode: Mode,
   stats: Counters,
+  table?: LightTable,
 ): Contributions {
   const result: Contributions = { direct: black, indirect: black, emission: black }
   let beta: Vec = [1, 1, 1]
+  let cdf: LightCdf | undefined
   let previousPdf = 0,
     previousPoint = ray.origin
   const limit = mode === 'direct' ? 1 : mode === 'once' ? 2 : Infinity
@@ -40,7 +43,7 @@ export function trace(
         le = light.radiance
         if (depth > 0) {
           const delta = sub(at(ray, hit.t), previousPoint)
-          const pdf = solidAnglePdf(light, scene.lights.length, dot(delta, delta), cosLight)
+          const pdf = emitterPdf(scene, hit.face.light, dot(delta, delta), cosLight, cdf)
           le = scale(le, powerWeight(previousPdf, pdf))
         }
       }
@@ -50,12 +53,13 @@ export function trace(
     }
     // Even the final allowed scattering event must be able to hit an emitter.
     if (depth >= limit) return result
-    const albedo = scene.data.materials[hit.face.material]
+    const albedo = hit.albedo ?? scene.data.materials[hit.face.material]
     if (albedo[0] === 0 && albedo[1] === 0 && albedo[2] === 0) return result
     const p = at(ray, hit.t)
     const normal = hit.face.normal
     const n = dot(normal, ray.direction) > 0 ? scale(normal, -1) : normal
     const dim = 2 + depth * 6
+    cdf = table?.(p)
     const light = sampleLight(
       scene,
       index,
@@ -66,6 +70,7 @@ export function trace(
       uniform(key, dim + 1),
       uniform(key, dim + 2),
       stats,
+      cdf,
     )
     const pass = depth === 0 ? 'direct' : 'indirect'
     result[pass] = add(result[pass], mul(beta, light))

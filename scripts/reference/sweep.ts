@@ -9,7 +9,7 @@ import { record } from './record'
 const seed = Number(process.argv[2])
 if (process.argv.length > 2) {
   if (!seeds.includes(seed)) throw new Error('Unknown validation seed')
-  record(
+  await record(
     walkway(),
     { ...size, mode: 'path', seed },
     levels,

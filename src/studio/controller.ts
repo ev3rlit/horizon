@@ -222,7 +222,7 @@ export class Studio extends Viewport {
     return true
   }
   readonly history = new History()
-  panel: 'environment' | 'generation' | 'camera' = 'environment'
+  panel: 'environment' | 'generation' | 'camera' | 'composition' = 'environment'
   selection = ''
   private draftEdit?: { document: World; group: string }
   private delay?: number

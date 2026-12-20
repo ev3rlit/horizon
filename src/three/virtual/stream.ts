@@ -1,5 +1,6 @@
 import { absent, checkPayload, headerBytes, readHeader, readDirectory, type Layout } from './packed'
 import type { ReadRange } from './residency'
+import type { PageSlots } from './slots'
 
 export async function openDirectory(read: ReadRange, signal: AbortSignal) {
   const first = await read(0, headerBytes, signal)
@@ -12,7 +13,7 @@ export async function openDirectory(read: ReadRange, signal: AbortSignal) {
   return readDirectory(bytes)
 }
 
-export type PageWrite = (slot: number, words: Uint32Array) => void
+export type PageWrite = (slot: number, words: Uint32Array, id: number) => void
 type Block = { ids: number[]; abort: AbortController; done: Promise<void> }
 
 // GPU feedback supplies desired detail, never draw arguments. Propagating
@@ -42,7 +43,7 @@ export function rankRequests(
   return ids.sort((a, b) => scores[b] - scores[a] || a - b).slice(0, budget)
 }
 
-// Fixed-size GPU slots. No decoded vertex/index cache on the host. The
+// GPU slots. No decoded vertex/index cache on the host. The
 // caller uploads the validated bytes at this exact word offset. During a
 // replacement the old page remains usable until the new one is installed.
 export class PackedStream {
@@ -52,6 +53,7 @@ export class PackedStream {
     uploaded: 0,
     requests: 0,
     evictions: 0,
+    moves: 0,
     cancelled: 0,
     failed: 0,
     resident: 0,
@@ -62,7 +64,7 @@ export class PackedStream {
   readonly ready: Promise<void>
   private readonly controllers = new Set<Block>()
   private readonly resident = new Map<number, number>()
-  private readonly failed = new Set<number>()
+  private readonly unavailable = new Set<number>()
   private readonly life = new AbortController()
   private desired = new Set<number>()
   private readonly pinned: Set<number>
@@ -75,6 +77,7 @@ export class PackedStream {
     private concurrency: number,
     private write: PageWrite,
     private invalidate: () => void,
+    private compact?: { slots: PageSlots; move: (from: number, to: number, words: number) => void },
   ) {
     if (
       !Number.isSafeInteger(budget) ||
@@ -86,7 +89,7 @@ export class PackedStream {
     const { pages, roots, slotWords } = layout
     this.pinned = new Set(roots)
     this.budget = Math.min(budget, pages.length - roots.length)
-    this.maxWords = (this.budget + roots.length) * slotWords
+    this.maxWords = compact?.slots.words ?? (this.budget + roots.length) * slotWords
     this.addresses = new Uint32Array(pages.length).fill(absent)
     const first = pages[roots[0]].offset
     const size = roots.reduce((n, i) => n + pages[i].size, 0)
@@ -107,27 +110,39 @@ export class PackedStream {
     const rel = page.offset - start
     const words = checkPayload(page, bytes.subarray(rel, rel + page.size))
     let slot = this.resident.size
+    let victim: number | undefined
     if (slot === this.pinned.size + this.budget) {
-      const victim = Array.from(this.resident.keys()).find(
-        (i) => !this.pinned.has(i) && !this.desired.has(i),
-      )
+      victim = Array.from(this.resident.keys()).find((i) => !this.pinned.has(i) && !this.desired.has(i))
       if (victim === undefined) throw Error('Page slot budget exhausted')
       slot = this.resident.get(victim)!
       this.resident.delete(victim)
       this.addresses[victim] = absent
       this.stats.evictions++
     }
-    const address = slot * this.layout.slotWords
-    this.write(address, words)
+    const address = this.compact
+      ? this.compact.slots.claim(id, victim, (other, from, to, size) => {
+          this.compact!.move(from, to, size)
+          this.addresses[other] = to
+          this.stats.moves++
+          this.stats.uploaded += size * 4
+        })
+      : slot * this.layout.slotWords
+    this.write(address, words, id)
     this.stats.uploaded += words.byteLength
     this.resident.set(id, slot)
     this.addresses[id] = address
     this.stats.resident = this.resident.size - this.pinned.size
     this.revision++
   }
+  // Static exclusions are installed once, before the first frame. Like
+  // failed reads they block dependent pages, but are not stream failures.
+  exclude(ids: number[]) {
+    if (this.desired.size || this.stats.resident) throw Error('Cannot exclude active pages')
+    for (const id of ids) this.unavailable.add(id)
+  }
   request(scores: Uint32Array) {
     if (this.life.signal.aborted) return
-    this.desired = new Set(rankRequests(this.layout, scores, this.budget, this.failed))
+    this.desired = new Set(rankRequests(this.layout, scores, this.budget, this.unavailable))
     for (const b of this.controllers)
       if (!b.ids.some((id) => this.desired.has(id))) {
         this.controllers.delete(b)
@@ -142,7 +157,7 @@ export class PackedStream {
     const schedule = new Set<number>()
     let missing = 0
     for (const id of this.desired)
-      if (!this.resident.has(id) && !this.failed.has(id)) {
+      if (!this.resident.has(id) && !this.unavailable.has(id)) {
         if (!pending.has(id)) schedule.add(id)
         missing++
       }
@@ -179,8 +194,8 @@ export class PackedStream {
   private start(ids: number[], offset: number, size: number) {
     const abort = new AbortController()
     const damaged = (id: number) => {
-      if (!this.failed.has(id)) {
-        this.failed.add(id)
+      if (!this.unavailable.has(id)) {
+        this.unavailable.add(id)
         this.stats.failed++
         this.revision++
       }

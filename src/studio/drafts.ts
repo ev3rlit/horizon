@@ -69,6 +69,11 @@ export function rebaseDraft({ source, document }: Draft, incoming: string) {
   if (base.water && document.water && next.water) merge('water', base.water, document.water, next.water)
   else next.water = mergeValue('water', base.water, document.water, next.water)
   next.seed = mergeValue('seed', base.seed, document.seed, next.seed)
+  if (document.simulation || base.simulation) {
+    const score = mergeValue('simulation', base.simulation, document.simulation, next.simulation)
+    if (score) next.simulation = score
+    else delete next.simulation
+  }
   generators(
     'architecture.features',
     base.architecture.features,

@@ -4,7 +4,6 @@ import { describeTransfer } from './transfer'
 import { scopeOf, type TabCommand } from '../model/canvases'
 import type { Editor } from '../model/editor'
 import type { Navigation } from '../model/spatial'
-import { catalog } from '../model/registry'
 import type { Workspace, WorkspaceChange } from '../model/workspace'
 
 type Drag = {
@@ -82,7 +81,7 @@ function destination(
     !hit?.matches('.page-layout > .board, .page-layout > .board > .plane')
   )
     return
-  const size = catalog[editor.kind(id)].size
+  const size = editor.definition(id).size
   const { position: point, rect } = floatAt(nav, size, x - frame.x, y - frame.y, snap && !e.altKey)
   return { rect: position(rect), label: '캔버스로 분리', changes: floating(local, id, size, point) }
 }

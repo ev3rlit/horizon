@@ -1,6 +1,14 @@
 import type { World, Vec3, Pose } from './world.js'
 import { pigments } from './pigments.js'
 import { timeline, type Timeline } from './composition/frame.js'
+export const defaultLayers = Object.freeze({
+  rock: 1,
+  gravel: 1,
+  sand: 1,
+  lichen: 1,
+  detail: 1,
+  height: 51,
+})
 export const defaultMist = Object.freeze({ height: 216, radius: 180, density: 0.85 })
 export const defaultCloudBase = 880
 export const defaultCurrent = Object.freeze({ heading: 270, speed: 1.24 })
@@ -64,6 +72,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose, playback?
     cover: world.terrain.cover ?? 0.7,
     grassHeight: world.terrain.elevation?.alpine?.grassHeight ?? 0.195,
     turfDepth: world.terrain.elevation?.alpine?.turfDepth ?? 0,
+    materialLayers: { ...defaultLayers, ...world.terrain.materialLayers },
     wetness: world.terrain.wetness ?? 0.5,
     weathering: world.terrain.weathering ?? 0,
     pigments: pigments(world),

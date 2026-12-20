@@ -37,6 +37,8 @@ export const limits = {
   period: range(5, 2000),
   mineral: range(0, 1, 0.01),
   cover: range(0, 1, 0.01),
+  layerStrength: range(0, 2, 0.01),
+  gravelHeight: range(0, 100, 1),
   wetness: range(0, 1, 0.01),
   weathering: range(0, 1, 0.01),
   wind: range(-100, 100),

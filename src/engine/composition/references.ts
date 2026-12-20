@@ -1,3 +1,4 @@
+import { columnOf, fieldAt } from './model.js'
 import { sameData } from '../declarations.js'
 import { diagnosticLimit } from '../diagnostic-page.js'
 import type { SourcePath } from '../result.js'
@@ -8,16 +9,19 @@ import type { Game, Location } from './schema.js'
 
 type Bindings = {
   entities: Set<string>
+  members: Set<string>
+  definitions: Game['types']
   links: Map<string, string>
   writable: Set<string>
   slots: Map<string, number>
   columns: Map<string, string[]>
 }
 export function matchesRow(env: Bindings, row: string, query: string[]) {
-  return query.every((name) => env.slots.has(row + '.' + name))
+  return query.every((name) => env.members.has(row + '.' + name))
 }
 type Missing = {
   member: 'entity' | 'relation' | 'component' | 'to'
+  token?: number
   subject: string
   readOnly?: boolean
 }
@@ -37,13 +41,17 @@ export function resolveSlot(
     if (to === undefined) return { member: 'relation', subject: relation }
     owner = to
   }
-  const name = owner + '.' + node.component
+  const name = owner + '.' + columnOf(node)
   const slot = env.slots.get(name)
-  if (slot === undefined)
-    return env.entities.has(owner)
-      ? { member: 'component', subject: name }
-      : { member: 'entity', subject: owner }
-  if (write && !env.writable.has(name)) return { member: 'component', subject: name, readOnly: true }
+  if (slot === undefined || (write && !env.writable.has(name))) {
+    if (!env.entities.has(owner)) return { member: 'entity', subject: owner }
+    const failure: Missing = { member: 'component', subject: name, readOnly: slot !== undefined }
+    // Point to the first invalid token, or the leaf when the target is read-only.
+    if (node.path && env.members.has(owner + '.' + node.component)) {
+      failure.token = fieldAt(env.definitions?.[node.component], node.path).token
+    }
+    return failure
+  }
   return slot
 }
 
@@ -54,7 +62,7 @@ function site(
   problem: Missing,
 ): ReferenceSite {
   return {
-    path: [...path, problem.member],
+    path: problem.token === undefined ? [...path, problem.member] : [...path, 'path', problem.token],
     access,
     affected: 1,
     examples: [
@@ -99,9 +107,10 @@ export function referenceError(
       // A dangling relation already has a diagnostic on its "to" token.
       if (node.kind === 'related' && resolved.member === 'entity') continue
       failures ??= new Map()
-      const current = failures.get(resolved.member)
+      const key = resolved.token === undefined ? resolved.member : 'path.' + resolved.token
+      const current = failures.get(key)
       if (!current) {
-        failures.set(resolved.member, site(at, write ? 'write' : 'read', row, resolved))
+        failures.set(key, site(at, write ? 'write' : 'read', row, resolved))
         continue
       }
       current.affected++

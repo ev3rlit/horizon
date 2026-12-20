@@ -1,0 +1,997 @@
+{
+  "plan": {
+    "sources": {
+      "models": 15,
+      "surfaces": 10,
+      "files": 164,
+      "bytes": 322041201,
+      "manifests": {
+        "level-sources.json": "85d81044dd92cddc5dcec45eb3654c1e7f9b30d3263f66236a3917dd32a2b3d9",
+        "aircon-source.json": "c7b1a269f31214cab85da393277480a182826da9c98e14c62121e1be547a718d"
+      }
+    },
+    "assets": {
+      "materials.json": "5fd0c414ceda68af728312b46e9a250d7a7e9e2f56396bc43258487342f5a99c",
+      "hardware.json": "5735f1c21fce5ac7dc7a91abbade6c255ed08b9b7ce49980cb59bea2ece2148f",
+      "hardware.bin.gz": "4622626097f2623542841cb8205be4f8753b420b71773ae8f29055a1eed5d14e",
+      "fields.bin.gz": "2bc241f57b980884d28f64a0773c02993d33bc83fd9f2a41b2fc7110cca65d7e",
+      "finishes.bin.gz": "abb0fbb2d02bf8b1342f687d1f8c02dbf6897d8505ddfeccb11e4dc65bce217c"
+    },
+    "level": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "lamps": 64,
+    "replaced": 342,
+    "assemblies": 25,
+    "fixtures": 265,
+    "meshlets": 5797,
+    "vertices": 188977,
+    "deck": {
+      "x": -6.9,
+      "d": 0.5,
+      "width": 8.18,
+      "length": 51.5,
+      "columns": 768,
+      "rows": 4096
+    },
+    "prints": 109,
+    "cover": 722,
+    "coverTriangles": 3084,
+    "maps": {
+      "snow": "6be9ffcac8cc0aa93894e3a619a603de5e8e3d3120d8d3ff867755c24d0121a8",
+      "exposure": "ee8198540bb59e3568622cc9f8fdf486b639830a03f5354b5b462148b19e015f"
+    }
+  },
+  "cpu": {
+    "scene": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "source": "fc50085f4d3ecbdafaabbe069f0a852c0d344cfa8b6fd6a1ce8e04695030d76c",
+    "view": "main",
+    "width": 1620,
+    "height": 929,
+    "mode": "path",
+    "sampling": "spatial",
+    "seed": 7,
+    "spp": 64,
+    "jobs": 5,
+    "ms": 850602.410958,
+    "geometry": {
+      "models": 30,
+      "placements": 2750,
+      "collapsed": 0,
+      "stored": 172777,
+      "expanded": 920991,
+      "depthBytes": 6291456
+    },
+    "rays": {
+      "camera": 96318720,
+      "shadow": 45833486,
+      "bounce": 75206698,
+      "maxScatter": 36,
+      "rouletteTerminations": 8944490
+    },
+    "nonFinite": 0,
+    "maxPassError": 4.263256414560601e-14,
+    "peak": 215.37999999999974,
+    "files": {
+      "radiance.pfm": "d965987014292b952b619d83e31157afe2e72a9deb834645e4d007ef7f8b1194",
+      "preview.png": "04cfc1e412fe2ddd9cb66ca426274c075775a6d15ac33c7bdd2e95757b1f5139",
+      "direct.pfm": "c99dbf7895a6de9d9c42654990af9d212ee1ad2d595bd04156a07a9633e656bf",
+      "direct.png": "f2e6470312d39d0d1a61bd0bc47500b71b5af4c046e53dae5b25f1871ed8970b",
+      "indirect.pfm": "b03db89156def12567160e8d65401faa4bca5d72eacc48c0cd8500e13ab02c0b",
+      "indirect.png": "dea20c96193f25ba63c1e99f44d55c90b03a2f1cebb31b4771e553fde18e7939",
+      "emission.pfm": "dab64194a84ec6b8f5c258a4f85c161c17f937545c94781c71a763425951ca02",
+      "emission.png": "21f66521491cacfb7928bfecba0d11843205a8a100398da3628f1224bbecb2f1"
+    }
+  },
+  "light": {
+    "spp": 64,
+    "source": "fc50085f4d3ecbdafaabbe069f0a852c0d344cfa8b6fd6a1ce8e04695030d76c",
+    "peak": 1.0311854976839175e-07,
+    "regions": {
+      "stairBase": {
+        "rect": [
+          168,
+          566,
+          278,
+          637
+        ],
+        "direct": 0.8286038429537972,
+        "indirect": 0.1713961562410369,
+        "emission": 0
+      },
+      "facade": {
+        "rect": [
+          516,
+          446,
+          564,
+          510
+        ],
+        "direct": 0.6949724038619749,
+        "indirect": 0.3050275958399612,
+        "emission": 0
+      },
+      "litSnow": {
+        "rect": [
+          594,
+          576,
+          667,
+          590
+        ],
+        "direct": 0.9103160275104104,
+        "indirect": 0.08968397136101577,
+        "emission": 0
+      },
+      "snow": {
+        "rect": [
+          222,
+          755,
+          734,
+          899
+        ],
+        "direct": 0.946998140913481,
+        "indirect": 0.05300185890336839,
+        "emission": 0
+      },
+      "underBridge": {
+        "rect": [
+          1014,
+          591,
+          1132,
+          664
+        ],
+        "direct": 0.30100434538472737,
+        "indirect": 0.0012647715714638132,
+        "emission": 0.6977308830090667
+      }
+    },
+    "stats": "65f2f6c6bf1c61866a74c511099997000519a2455d374bbe69c8673e6826d2c8"
+  },
+  "independent": {
+    "stats": "65f2f6c6bf1c61866a74c511099997000519a2455d374bbe69c8673e6826d2c8",
+    "pixels": 1504980,
+    "maxScaledError": 1.0311854976839175e-07,
+    "fractions": {
+      "stairBase": {
+        "direct": 0.8286038429537981,
+        "indirect": 0.1713961562410371,
+        "emission": 0.0
+      },
+      "facade": {
+        "direct": 0.6949724038619767,
+        "indirect": 0.3050275958399615,
+        "emission": 0.0
+      },
+      "litSnow": {
+        "direct": 0.9103160275104089,
+        "indirect": 0.0896839713610155,
+        "emission": 0.0
+      },
+      "snow": {
+        "direct": 0.9469981409135012,
+        "indirect": 0.05300185890336993,
+        "emission": 0.0
+      },
+      "underBridge": {
+        "direct": 0.3010043453847164,
+        "indirect": 0.0012647715714637672,
+        "emission": 0.6977308830090793
+      }
+    }
+  },
+  "serialParallel": {
+    "width": 360,
+    "height": 206,
+    "spp": 4,
+    "jobs": [
+      1,
+      4
+    ],
+    "files": {
+      "radiance.pfm": "f8f5762c33ccb7441f202071d96a394ddd508ab10127b3d3a4a5488745862ea5",
+      "preview.png": "7472946b4ff4b3cadf2dfdd7fb9ec52361d30fa8b51d3e33b12be1539f21e402",
+      "direct.pfm": "05e511518dca2db349314f1bbbea2f5020d4e13765f5cb9e378d8944aae9c476",
+      "direct.png": "f1fc0610fc8b6744ca3213cc2313ca809554f6869bb4bf12b839f3869eaff3de",
+      "indirect.pfm": "0d3c2f16c63b84ad97dd0da3d799c3913a37c0f7d451cd317571f79c1a8d0fe3",
+      "indirect.png": "f491b8872de5b8e08b123f1f5786f88164c3c2b860a7179c048bd27240fe01f6",
+      "emission.pfm": "4e1790c2b4b6af5ffcce75020b88625a66a32f946a8816c737ec64451f18bd9c",
+      "emission.png": "a2d6e8fce4a515dfc3c609afc368ed403bc88d10e8053a9c77a90ba05bf6b494"
+    },
+    "rays": {
+      "camera": 296640,
+      "shadow": 140835,
+      "bounce": 231576,
+      "maxScatter": 16,
+      "rouletteTerminations": 27529
+    }
+  },
+  "web": {
+    "browser": "159.0.8154.108",
+    "plan": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "file": "833064c91dc67bae33231e6970edceb4f31a15503b48c352bbf39ef59fef6040",
+    "views": {
+      "main": {
+        "auto": {
+          "triangles": 213309,
+          "original": 920291,
+          "modules": 169839,
+          "fullModules": 876821,
+          "histogram": [
+            22,
+            110,
+            42,
+            43,
+            48
+          ],
+          "visible": 2706,
+          "groups": 52,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 74372,
+            "indices": 231585,
+            "pages": 122,
+            "uploads": 88,
+            "allocated": 6113572,
+            "written": 1967548
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 176128,
+          "geometryBytes": 1852046,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 920291,
+          "original": 920291,
+          "modules": 876821,
+          "fullModules": 876821,
+          "histogram": [
+            265,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 2706,
+          "groups": 31,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 681951,
+            "pages": 319,
+            "uploads": 126,
+            "allocated": 6113572,
+            "written": 5433808
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 176128,
+          "geometryBytes": 3466260,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.768216,
+        "errors": {
+          "mae": 0.095917,
+          "ssim": 0.996227,
+          "changed": 23153,
+          "above8": 5982,
+          "above32": 1595,
+          "fractionAbove8": 0.003975,
+          "p99": 2,
+          "p999": 34,
+          "worst": 206,
+          "boxAbove8": [
+            0,
+            134,
+            1345,
+            654
+          ]
+        },
+        "images": {
+          "auto": "d72237b75f3d9d4b8dd7b061e618a6bbb96a0e99570b78da15f9b3e8d1841f85",
+          "original": "8106318727557a65ea866eb86c7d3eb1cab0cde010fa7b5c3ebabeb6327c9b1b"
+        }
+      },
+      "snow": {
+        "auto": {
+          "triangles": 76779,
+          "original": 387498,
+          "modules": 66493,
+          "fullModules": 377212,
+          "histogram": [
+            18,
+            28,
+            18,
+            25,
+            3
+          ],
+          "visible": 635,
+          "groups": 32,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 711699,
+            "pages": 333,
+            "uploads": 131,
+            "allocated": 6113572,
+            "written": 5552800
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 40960,
+          "geometryBytes": 118992,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 387498,
+          "original": 387498,
+          "modules": 377212,
+          "fullModules": 377212,
+          "histogram": [
+            92,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 635,
+          "groups": 21,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 711699,
+            "pages": 333,
+            "uploads": 131,
+            "allocated": 6113572,
+            "written": 5552800
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 40960,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.80186,
+        "errors": {
+          "mae": 0.083087,
+          "ssim": 0.997748,
+          "changed": 17009,
+          "above8": 5633,
+          "above32": 1552,
+          "fractionAbove8": 0.003743,
+          "p99": 1,
+          "p999": 33,
+          "worst": 219,
+          "boxAbove8": [
+            199,
+            0,
+            1480,
+            161
+          ]
+        },
+        "images": {
+          "auto": "e3025960a56df1a572116ccc4cc005d23409ce768952436228fd87f2ea69f85a",
+          "original": "01fe5d10e74c2b7521ea6dc2b3ad2dde1478392229504cd978ee06da5f2b4e0e"
+        }
+      },
+      "stairs": {
+        "auto": {
+          "triangles": 275205,
+          "original": 506653,
+          "modules": 263955,
+          "fullModules": 495403,
+          "histogram": [
+            77,
+            38,
+            23,
+            14,
+            1
+          ],
+          "visible": 812,
+          "groups": 46,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 53248,
+          "geometryBytes": 206028,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 506653,
+          "original": 506653,
+          "modules": 495403,
+          "fullModules": 495403,
+          "histogram": [
+            153,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 812,
+          "groups": 25,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 53248,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.456818,
+        "errors": {
+          "mae": 0.030861,
+          "ssim": 0.99861,
+          "changed": 10361,
+          "above8": 1980,
+          "above32": 401,
+          "fractionAbove8": 0.001316,
+          "p99": 0,
+          "p999": 14,
+          "worst": 107,
+          "boxAbove8": [
+            120,
+            241,
+            1619,
+            781
+          ]
+        },
+        "images": {
+          "auto": "c905909b884edf4b0a0a8c183d7c1c5a3c4723a16bb8b51de79b34098bab6bc0",
+          "original": "2340e5513a803791f365e57508e33c580962400ef789dc059384e232445e18b9"
+        }
+      },
+      "service": {
+        "auto": {
+          "triangles": 211629,
+          "original": 392856,
+          "modules": 202827,
+          "fullModules": 384054,
+          "histogram": [
+            63,
+            35,
+            19,
+            13,
+            1
+          ],
+          "visible": 586,
+          "groups": 37,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 40960,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 392856,
+          "original": 392856,
+          "modules": 384054,
+          "fullModules": 384054,
+          "histogram": [
+            131,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 586,
+          "groups": 19,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 40960,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.461306,
+        "errors": {
+          "mae": 0.088619,
+          "ssim": 0.997708,
+          "changed": 21872,
+          "above8": 6249,
+          "above32": 1589,
+          "fractionAbove8": 0.004152,
+          "p99": 2,
+          "p999": 34,
+          "worst": 204,
+          "boxAbove8": [
+            163,
+            118,
+            1403,
+            728
+          ]
+        },
+        "images": {
+          "auto": "0b978bf259c9437d1d3ae237f1d0269d371353bb0c1436f8eafed64c0e5c275d",
+          "original": "ecddf1a45f48fe68cf4aec2da9dbc720a22836095a4177c3aaa9b5d683b6815d"
+        }
+      },
+      "plant": {
+        "auto": {
+          "triangles": 89729,
+          "original": 166526,
+          "modules": 83247,
+          "fullModules": 160044,
+          "histogram": [
+            29,
+            18,
+            12,
+            8,
+            0
+          ],
+          "visible": 326,
+          "groups": 27,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 24576,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 166526,
+          "original": 166526,
+          "modules": 160044,
+          "fullModules": 160044,
+          "histogram": [
+            67,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 326,
+          "groups": 17,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 24576,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.461171,
+        "errors": {
+          "mae": 0,
+          "ssim": 1,
+          "changed": 0,
+          "above8": 0,
+          "above32": 0,
+          "fractionAbove8": 0,
+          "p99": 0,
+          "p999": 0,
+          "worst": 0,
+          "boxAbove8": null
+        },
+        "images": {
+          "auto": "bb5341ba8a545136347d910f31f482935229fb9c61d17bcf2dd56abd6ea87c85",
+          "original": "bb5341ba8a545136347d910f31f482935229fb9c61d17bcf2dd56abd6ea87c85"
+        }
+      },
+      "relay": {
+        "auto": {
+          "triangles": 61688,
+          "original": 135176,
+          "modules": 52598,
+          "fullModules": 126086,
+          "histogram": [
+            20,
+            11,
+            9,
+            8,
+            0
+          ],
+          "visible": 461,
+          "groups": 21,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 32768,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 135176,
+          "original": 135176,
+          "modules": 126086,
+          "fullModules": 126086,
+          "histogram": [
+            48,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 461,
+          "groups": 17,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 763206,
+            "pages": 359,
+            "uploads": 137,
+            "allocated": 6113572,
+            "written": 5758828
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 32768,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.543647,
+        "errors": {
+          "mae": 0.00527,
+          "ssim": 0.999732,
+          "changed": 4231,
+          "above8": 264,
+          "above32": 26,
+          "fractionAbove8": 0.000175,
+          "p99": 0,
+          "p999": 2,
+          "worst": 72,
+          "boxAbove8": [
+            0,
+            261,
+            1271,
+            808
+          ]
+        },
+        "images": {
+          "auto": "220d2084f70855297cd195e057723dba35d814bf3b76e60f895281dcb304ab7a",
+          "original": "53bb6b08c24959037aad4f70ae2198a156c187f7b3aa448e2a77920027ff3418"
+        }
+      },
+      "outpost": {
+        "auto": {
+          "triangles": 67636,
+          "original": 98008,
+          "modules": 62010,
+          "fullModules": 92382,
+          "histogram": [
+            25,
+            7,
+            2,
+            0,
+            0
+          ],
+          "visible": 194,
+          "groups": 18,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 769203,
+            "pages": 362,
+            "uploads": 138,
+            "allocated": 6113572,
+            "written": 5782816
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 16384,
+          "geometryBytes": 23988,
+          "width": 1620,
+          "height": 929
+        },
+        "original": {
+          "triangles": 98008,
+          "original": 98008,
+          "modules": 92382,
+          "fullModules": 92382,
+          "histogram": [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible": 194,
+          "groups": 16,
+          "multi": true,
+          "calls": 2,
+          "cache": {
+            "vertices": 193286,
+            "indices": 769203,
+            "pages": 362,
+            "uploads": 138,
+            "allocated": 6113572,
+            "written": 5782816
+          },
+          "mappedBytes": 37923424,
+          "stepBytes": 0,
+          "transformBytes": 16384,
+          "geometryBytes": 0,
+          "width": 1620,
+          "height": 929
+        },
+        "reduced": 0.309893,
+        "errors": {
+          "mae": 0.011905,
+          "ssim": 0.999384,
+          "changed": 5552,
+          "above8": 658,
+          "above32": 90,
+          "fractionAbove8": 0.000437,
+          "p99": 0,
+          "p999": 4,
+          "worst": 92,
+          "boxAbove8": [
+            157,
+            248,
+            1352,
+            751
+          ]
+        },
+        "images": {
+          "auto": "2b2da03e34ebda0ce914cac8742bb6a93486e83a5ab5d943dc909430ebe5a4ae",
+          "original": "2ea6c034b7785aaea01c50230ca777c1428508f41595f7a8b8b6ff413705d436"
+        }
+      }
+    },
+    "walk": {
+      "from": [
+        -1.75,
+        1.68,
+        -7.85
+      ],
+      "to": [
+        -1.9401580230911748,
+        1.6750043026846322,
+        -11.019300384852968
+      ],
+      "arrow": [
+        -1.8023452631825725,
+        1.683870904423761,
+        -8.722421053042854
+      ]
+    },
+    "snow": {
+      "stepBytes": 3588,
+      "impact": {
+        "mae": 0.086965,
+        "ssim": 0.998562,
+        "changed": 7329,
+        "above8": 4036,
+        "above32": 2091,
+        "fractionAbove8": 0.002682,
+        "p99": 0,
+        "p999": 49,
+        "worst": 116,
+        "boxAbove8": [
+          863,
+          565,
+          958,
+          645
+        ],
+        "remote": 0
+      },
+      "dragCount": 10,
+      "walkedCount": 3,
+      "frameBytes": 3588
+    }
+  },
+  "cycles": {
+    "blender": "5.2.4 LTS",
+    "view": "main",
+    "samples": 192,
+    "percent": 100,
+    "scene": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "png": "18c28b06d0fddd3b665f43d0c47f7e3612107c239e74365d00f414b73d0c2f0b",
+    "meshes": {
+      "Shell": 1,
+      "Pressed snow": 1,
+      "Snow / exposed sills": 1,
+      "Snow / airborne": 1,
+      "Block": 2424,
+      "Cylinder": 48,
+      "Receiver": 11,
+      "Shelter": 2,
+      "Drum": 6,
+      "Tools": 4,
+      "Generator": 2,
+      "Window": 26,
+      "Condenser": 14,
+      "Hoist": 2,
+      "Door": 10,
+      "Switch": 10,
+      "Steps": 1,
+      "Ladder": 3,
+      "Landing": 7,
+      "Balustrade": 2,
+      "Vent": 14,
+      "Diffuser": 1,
+      "Junction": 31,
+      "Offset": 2,
+      "Riser": 64,
+      "Cabinet": 15,
+      "Camera": 5,
+      "Breakers": 2,
+      "Sconce": 12,
+      "Valve": 14,
+      "Elbow": 1,
+      "Duct": 11,
+      "Insulators": 6
+    },
+    "triangles": {
+      "Balustrade": 712,
+      "Breakers": 21272,
+      "Cabinet": 4404,
+      "Camera": 12477,
+      "Condenser": 8811,
+      "Diffuser": 538,
+      "Door": 668,
+      "Drum": 2682,
+      "Duct": 3200,
+      "Elbow": 840,
+      "Generator": 26419,
+      "Hoist": 40284,
+      "Insulators": 6348,
+      "Junction": 1780,
+      "Ladder": 632,
+      "Landing": 1244,
+      "Offset": 984,
+      "Riser": 600,
+      "Sconce": 4446,
+      "Steps": 5786,
+      "Switch": 3330,
+      "Tools": 14228,
+      "Valve": 5788,
+      "Vent": 390,
+      "Window": 316
+    },
+    "snow": {
+      "deck": 57344,
+      "sills": 3084,
+      "air": 3396
+    },
+    "scripts": {
+      "cycles.py": "31d94448ca63acaf5f64c6d00d85f9bfe9f777caec08a3a86a5ff866b2b9f160",
+      "materials.py": "e5240953aeaf5a9d0f37978ae09f29aa24aef9544e83d44620eabc26c9e0ec02",
+      "harvest.py": "3dcc3bc51aab5b9c0664e984221108469547c8a128aaa98e085adc35908bf423"
+    }
+  },
+  "readback": {
+    "blender": "5.2.4 LTS",
+    "scene": "1cf4498b0907d11c365db047057b63482e4b1cb21d4ee0e723f387d7dd4d70d3",
+    "packed": "c29167781e5169d833d0fec67e4864755b5538dd86d879fccca2838053a5b045",
+    "samples": 192,
+    "instances": 2754,
+    "meshes": 33,
+    "maps": {
+      "unique": 103,
+      "colorSpaces": {
+        "Non-Color": 68,
+        "sRGB": 35
+      }
+    },
+    "fixtures": {
+      "count": 265,
+      "meshes": 25,
+      "maxErrorMetres": 1.4253034742071362e-06,
+      "triangles": 168179
+    },
+    "frames": {
+      "Reference": 1,
+      "stairs": 11,
+      "plant": 21,
+      "snow": 31,
+      "service": 41,
+      "outpost": 51,
+      "relay": 61
+    }
+  },
+  "closeups": {
+    "snow": {
+      "packed": "c29167781e5169d833d0fec67e4864755b5538dd86d879fccca2838053a5b045",
+      "view": "snow",
+      "frame": 31,
+      "samples": 32,
+      "percent": 75,
+      "png": "7484755ffa5d205239fb317a67bc3036d996064895be025ee5eabffe5d458eb8"
+    },
+    "service": {
+      "packed": "c29167781e5169d833d0fec67e4864755b5538dd86d879fccca2838053a5b045",
+      "view": "service",
+      "frame": 41,
+      "samples": 32,
+      "percent": 75,
+      "png": "b4829473efc35078bf8f11aeaede9f374c219c42b17660dad754e06f9e1c8a9c"
+    },
+    "stairs": {
+      "packed": "c29167781e5169d833d0fec67e4864755b5538dd86d879fccca2838053a5b045",
+      "view": "stairs",
+      "frame": 11,
+      "samples": 32,
+      "percent": 75,
+      "png": "962db1c5937087f08069fd3c2156fab90942f1bef0c06ae57b0ef99611af9500"
+    }
+  },
+  "stills": {
+    "winter.png": "18c28b06d0fddd3b665f43d0c47f7e3612107c239e74365d00f414b73d0c2f0b",
+    "walk.png": "59967b42957bed6ad43505280362b4871b7001fad257444b0a5b76beb6e809cf",
+    "winter-path.png": "04cfc1e412fe2ddd9cb66ca426274c075775a6d15ac33c7bdd2e95757b1f5139",
+    "winter-indirect.png": "dea20c96193f25ba63c1e99f44d55c90b03a2f1cebb31b4771e553fde18e7939",
+    "winter-snow.png": "7484755ffa5d205239fb317a67bc3036d996064895be025ee5eabffe5d458eb8",
+    "winter-service.png": "b4829473efc35078bf8f11aeaede9f374c219c42b17660dad754e06f9e1c8a9c",
+    "winter-stairs.png": "962db1c5937087f08069fd3c2156fab90942f1bef0c06ae57b0ef99611af9500",
+    "light-comparison.png": "3fe3d1896f7f076ee8006861454efcf640fff28d4afc1f71c8fe416c0f771f80"
+  },
+  "viewer": "081d417c8f148ee1a0b994403ff8d2f6b838794f655b640f7cdb90384b72fde2"
+}

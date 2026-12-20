@@ -3,9 +3,9 @@ import { attempt, EngineFault } from '../../../../src/engine/result'
 import { sameData, checkTree } from '../../../../src/engine/declarations'
 import { defineWorld } from '../../../../src/engine/world'
 import { refs } from './workspace'
-import { catalog, registered } from './registry'
+import { catalog } from './registry'
 import { allSheets, deckOf, composeDesk, type Deck, type Sheet } from './canvases'
-import { openPackage, savePackage, validateNotes, type Desk } from './package'
+import { openPackage, savePackage, validateNotes, additions, type Desk } from './package'
 import { reject } from './edit'
 import { baseOf, type State, type Commands, type Permissions } from './commands'
 
@@ -192,7 +192,7 @@ function describeTools(base: Inventory, current: Inventory) {
     new Map(
       objects.map((o) => {
         const kind = tools.find((t) => t.id === o.id)?.kind ?? o.kind
-        return [o.id, catalog[registered(kind)].title + ' (' + o.id + ')']
+        return [o.id, (catalog[kind]?.title ?? kind) + ' (' + o.id + ')']
       }),
     )
   const old = names(base),
@@ -229,6 +229,7 @@ function mergeDesk(
       local: describeDesk(local),
       incoming: describeDesk(incoming),
     })) as Desk
+  if ([before, local, incoming].some((d) => additions(d.notes).length)) return whole()
   const [a, b, c] = [before, local, incoming].map(project)
   if (!sameData(a.ids, b.ids) || !sameData(a.ids, c.ids)) return whole()
   const start = conflicts.length
@@ -335,12 +336,7 @@ export function mergeExchange(state: State, input: unknown, include: Permissions
         return { conflicts }
       const steps: Commands['steps'] = []
       if (desk) {
-        const verified = openPackage({
-          kind: 'everlight.editor',
-          version: 1,
-          workspace: desk.workspace,
-          notes: desk.notes,
-        })
+        const verified = openPackage(savePackage(desk))
         steps.push({ kind: 'workspace.open', id: 'shared-layout', package: savePackage(verified) })
       }
       if (game)

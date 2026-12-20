@@ -44,7 +44,13 @@ export function checkPort(part: Component, source: SourcePath, register: ReturnT
   const at = [...source, 'port']
   checkRange(port.range, [...at, 'range'])
   if (port.direction !== 'output') {
-    if (part.kind === 'derive') invalid('signal.readOnly', [...at, 'direction'], { component: part.id })
+    if (
+      part.kind === 'derive' ||
+      (part.kind === 'data' &&
+        part.schema &&
+        ('computed' in part.schema || ('immutable' in part.schema && part.schema.immutable)))
+    )
+      invalid('signal.readOnly', [...at, 'direction'], { component: part.id })
     if (typeof port.clock === 'string') invalid('signal.clock', [...at, 'clock'], { actual: port.clock })
   }
   register(port.clock, [...at, 'clock'])

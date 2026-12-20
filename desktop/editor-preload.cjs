@@ -13,6 +13,7 @@ const allowed = new Set([
   'relink',
   'read',
   'write',
+  'publish-library',
   'copy',
   'watch',
   'unwatch',

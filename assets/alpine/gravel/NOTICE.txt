@@ -1,0 +1,9 @@
+Poly Haven · Gravel Stones · Amal Kumar · CC0 1.0
+https://polyhaven.com/a/gravel_stones
+https://polyhaven.com/license
+2 m · 4096² diffuse and normal · 1024² AO, roughness, displacement
+Source SHA-256
+2f876d021171bbcaf8e2667c9a72fd1541dc9068e29b1a33a73a97d1d3d945e3 https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_stones/gravel_stones_diff_4k.jpg
+7d3f9cf1987507e8e198c67d3a94e010633b842c861af01a8ba218984e6accec https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_stones/gravel_stones_nor_gl_4k.jpg
+6d6ac9048bd1fce66180395d8eb2df3456c8a429571f596ef72383a3ee766e56 https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_stones/gravel_stones_arm_4k.jpg
+6ce053e9bffaea9af5b141c3e32d50ee5381cc01a4377bd07237af951d19a60b https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/gravel_stones/gravel_stones_disp_4k.jpg

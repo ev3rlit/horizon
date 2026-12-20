@@ -1,7 +1,7 @@
-import { assembleGame, conflict, replaceById } from './assembly.js'
+import { assembleGame, conflict, mergeDefinitions, placementInputs, replaceById } from './assembly.js'
 import { withParts, type ResultPart } from './parts.js'
 import { seconds } from '../chrono/units.js'
-import { checkTree } from '../declarations.js'
+import { checkTree, sameData } from '../declarations.js'
 import type { CommandInput } from './argument.js'
 import type { ErrorSelector, SourcePath } from '../result.js'
 import type { z } from 'zod'
@@ -10,6 +10,11 @@ import {
   gameSchema,
   probability,
   type Component,
+  type Count,
+  type NumericType,
+  type ValueType,
+  type Values,
+  type Layer,
   type Condition,
   type Effect,
   type ErrorDetail,
@@ -27,6 +32,7 @@ import {
   type Rule,
   type Seconds,
   type System,
+  type Query,
   type Trigger,
   type ChangeTrigger,
   type FrequencyTrigger,
@@ -35,6 +41,7 @@ import {
   type EventValue,
   type Bounds,
   type Relation,
+  type RelationType,
   type Location,
 } from './schema.js'
 
@@ -72,18 +79,48 @@ export function defineFeature<S extends z.ZodType, Output>(
 export { seconds, minutes, hours, milliseconds, microseconds, duration } from '../chrono/units.js'
 export const P = (fraction: number) => probability.parse(fraction)
 export const percent = (value: number) => P(value / 100)
-export function ref(id: string, component: string): Ref & { entity: string }
-export function ref(id: string, component?: string): Ref
-export function ref(id: string, component?: string): Ref {
-  return component === undefined
-    ? { kind: 'ref', component: id }
-    : { kind: 'ref', entity: id, component }
+export function ref(id: string, component: string, ...path: string[]): Ref & { entity: string }
+export function ref(id: string, component?: string | readonly string[]): Ref
+export function ref(id: string, component?: string | readonly string[], ...path: string[]): Ref {
+  return typeof component === 'string'
+    ? { kind: 'ref', entity: id, component, ...(path.length && { path }) }
+    : { kind: 'ref', component: id, ...(component?.length && { path: [...component] }) }
 }
-export const relation = (id: string, to: string): Relation => ({ kind: 'relation', id, to })
-export const related = (relation: string, component: string): Location => ({
+export const relation = (
+  id: string | RelationType,
+  to: string,
+  fields?: Relation['fields'],
+): Relation => ({
+  kind: 'relation',
+  id: typeof id === 'string' ? id : id.id,
+  to,
+  ...(fields && { fields }),
+})
+export const relationType = (
+  id: string,
+  from: string[],
+  to: string[],
+  options: Omit<RelationType, 'kind' | 'id' | 'from' | 'to'> = {},
+): RelationType => ({ kind: 'relationType', id, from, to, ...options })
+export const catalog = (data: NonNullable<Game['catalog']>): Game => ({
+  version: 1,
+  entities: [],
+  systems: [],
+  catalog: data,
+})
+export const count = (
+  relation: string | RelationType,
+  options: Omit<Count, 'kind' | 'relation'> = {},
+): Count => ({
+  kind: 'count',
+  relation: typeof relation === 'string' ? relation : relation.id,
+  ...options,
+})
+export const related = (relation: string, component: string, ...path: string[]): Location => ({
   kind: 'related',
   relation,
   component,
+  ...(path.length && { path }),
 })
 const target = (value: Location | string) => (typeof value === 'string' ? ref(value) : value)
 export const payload = (field?: string | EventField): Expression =>
@@ -303,26 +340,46 @@ export const dispel = (slot: string | Location, id: string): Effect => ({
 export const emit = (name: string, value: Expression = 1): Effect => ({ kind: 'emit', name, value })
 
 export const bounds = (min: number, max: number): Bounds => ({ min, max })
-export const component = (id: string, initial: number, bounds?: Bounds): Component => ({
-  kind: 'component',
-  id,
-  initial,
-  ...(bounds && { bounds }),
+export function component(
+  id: string,
+  initial: number,
+  bounds?: Bounds,
+): Extract<Component, { kind: 'component' }>
+export function component(id: string, schema: ValueType): Extract<Component, { kind: 'data' }>
+export function component(id: string, initial: number | ValueType, bounds?: Bounds): Component {
+  if (typeof initial === 'number') return { kind: 'component', id, initial, ...(bounds && { bounds }) }
+  return { kind: 'data', id, schema: initial }
+}
+export const values = (component: Component | string, value: Values['value']): Values => ({
+  kind: 'values',
+  component: typeof component === 'string' ? component : component.id,
+  value,
 })
 export const derive = (id: string, value: Expression): Component => ({ kind: 'derive', id, value })
-export const override = <T extends { id: string }>(item: T) => ({ kind: 'override' as const, item })
+export const override = <T extends { id: string } | Partial<NumericType> | Values>(item: T) => ({
+  kind: 'override' as const,
+  item,
+})
 /** A stable name lets a variant replace a rule without reordering effects or
  * changing its random stream when another rule is inserted ahead of it. */
-export const rule = (id: string, body: Rule) => ({ ...body, id })
+export const rule = (id: string, body: Rule, access?: Rule['access']) => ({
+  ...body,
+  id,
+  ...(access && { access }),
+})
 type NamedRule = ReturnType<typeof rule>
 type EntityMember =
-  Component | Relation | Rule | ReturnType<typeof override<Component | Relation | NamedRule>>
-export type EntityPart = Entity | EntityMember
+  Component | Relation | Rule | ReturnType<typeof override<Component | Relation | NamedRule | Values>>
+export type EntityPart = Entity | EntityMember | Values
 
 export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
   const components = new Map<string, Component>()
-  const relations = new Map<string, Relation>()
+  const relations: Relation[] = []
   const rules: Rule[] = []
+  const inherited = new Set<string>()
+  const bases: string[] = []
+  const templates: Record<string, Layer> = {}
+  const inputs = placementInputs()
   function add(part: EntityMember, index: number, nested?: (string | number)[]) {
     if (part.kind === 'when') {
       if (part.id && rules.some((rule) => rule.id === part.id))
@@ -331,27 +388,63 @@ export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
     } else {
       const replace = part.kind === 'override'
       const item = replace ? part.item : part
+      if (item.kind === 'values') return inputs.add(item, ['parts', index, 'item', 'value'], true)
       if (item.kind === 'when') return replaceById(rules, item, 'rules', index, id)
-      const items = item.kind === 'relation' ? relations : components
-      if (replace !== items.has(item.id))
-        conflict(
-          replace ? 'missing' : 'duplicate',
-          item.kind === 'relation' ? 'relations' : 'components',
-          item.id,
-          index,
-          id,
-          nested,
-        )
-      if (item.kind === 'relation') relations.set(item.id, item)
-      else components.set(item.id, item)
+      if (item.kind === 'relation') {
+        if (replace) replaceById(relations, item, 'relations', index, id)
+        else {
+          if (relations.some((link) => link.id === item.id && link.to === item.to))
+            conflict('duplicate', 'relations', item.id, index, id, nested)
+          relations.push(item)
+        }
+        return
+      }
+      if (replace !== components.has(item.id))
+        conflict(replace ? 'missing' : 'duplicate', 'components', item.id, index, id, nested)
+      components.set(item.id, item)
     }
   }
   for (const [index, part] of parts.flat().entries()) {
-    if (part.kind !== 'entity') add(part, index)
+    if (part.kind === 'values') inputs.add(part, ['parts', index, 'value'])
+    else if (part.kind !== 'entity') add(part, index)
     else {
       checkTree(part)
       const template = entitySchema.parse(part)
-      template.components.forEach((item, i) => add(item, index, ['components', i]))
+      if (template.templates)
+        mergeDefinitions(templates, template.templates, ['parts', index, 'templates'])
+      if (id === template.id) {
+        bases.push(...(template.bases ?? []))
+        for (const [component, value] of Object.entries(template.values ?? {}))
+          inputs.add(values(component, value), ['parts', index, 'values', component])
+      } else {
+        bases.push(template.id)
+        mergeDefinitions(
+          templates,
+          {
+            [template.id]: {
+              components: template.components
+                .filter(
+                  (item) =>
+                    item.kind === 'data' &&
+                    !Object.values(template.templates ?? {}).some((layer) =>
+                      layer.components.includes(item.id),
+                    ),
+                )
+                .map((item) => item.id),
+              ...(template.bases && { bases: template.bases }),
+              ...(template.values && { values: template.values }),
+            },
+          },
+          ['parts', index],
+        )
+      }
+      template.components.forEach((item, i) => {
+        if (item.kind === 'data') {
+          if (inherited.has(item.id) && sameData(components.get(item.id), item)) return
+          inherited.add(item.id)
+        }
+        add(item, index, ['components', i])
+      })
       template.relations?.forEach((item, i) => add(item, index, ['relations', i]))
       template.rules.forEach((item, i) => add(item, index, ['rules', i]))
     }
@@ -360,8 +453,10 @@ export function entity(id: string, ...parts: Part<EntityPart>[]): Entity {
     kind: 'entity',
     id,
     components: [...components.values()],
+    ...(bases.length && { bases, templates }),
+    ...inputs.resolve(),
     rules,
-    ...(relations.size && { relations: [...relations.values()] }),
+    ...(relations.length && { relations }),
   }
 }
 export const matching = (...components: string[]) => components
@@ -372,7 +467,25 @@ export const system = (id: string, query: string[], ...rules: Part<Rule>[]): Sys
   rules: rules.flat(),
 })
 
-export type GamePart = Entity | System | Game | ReturnType<typeof override<Entity | System>>
+export const query = (
+  id: string,
+  requires: string[],
+  options: Omit<Query, 'kind' | 'id' | 'requires'> = {},
+): Query => ({ kind: 'query', id, requires, ...options })
+export function refine(
+  source: Query,
+  id: string,
+  requires: string[],
+  options: Omit<Query, 'kind' | 'id' | 'requires'> = {},
+): Query {
+  const result = { ...source, ...options, id, requires: [...new Set([...source.requires, ...requires])] }
+  if (source.where && options.where) result.where = and(source.where, options.where)
+  if (source.include && options.include)
+    result.include = [...new Set([...source.include, ...options.include])]
+  return result
+}
+export type GamePart =
+  Entity | System | Query | RelationType | Game | ReturnType<typeof override<Entity | System>>
 export function game(...parts: Part<GamePart>[]): Game {
   return assembleGame(parts.flat())
 }
