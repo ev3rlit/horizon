@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 지면을 읽어 두 마디 자세와 발바닥 방향 맞추기
+
+- `78d2b57` 뒤 `src/engine/animation/{projection,constraints,joint,rig,skeleton,index}.ts`, `scripts/inspect-game.ts`와 `docs/rig.schema.json`을 갱신했다. [보행 예제](../animation.ko.md#경사진-지면에서-발바닥-맞추기)의 `footIK`는 공개 `alignToNormal(projectOn(...), axis)`의 합성이다. 같은 공간의 지면을 표본으로 읽고 발목 간격을 클립 또는 블렌드 트리의 길이 채널로 구동한다. `trace.contacts`에 표본·법선·목표를 기록하고 자세·버퍼는 후속 제약 실패에도 부분 노출하지 않는다. 단일 접점 보정이며 마찰·균형과 발바닥 전체 충돌은 포함하지 않는다.
+- `artifacts/engine/placement-red.log`의 미구현 이후 `placement-one.log`에서 프레임 ID를 바꾸는 테스트가 공유 객체를 통해 골격과 지면을 동시에 바꿨다. 저장한 데이터의 한 경로만 수정하도록 고쳤다. `placement-edges.log`에서 분석식과 Three.js로 속도 3종·불연속 탐색 303회, 누락·음수·범위·기준축·제약 충돌과 재시도, 타입·합성 714건·11월드를 확인했다.
+- `tests/{field-footing,field-survey}.mjs`는 `src/meridian/main.ts`의 이동폭 0.34 m·들림 0.162 m를 참고한다. `OUT=artifacts/engine/placement-reference npm run test:field:survey`에서 원본 R16 여섯 곳과 24구역 양발 12,048건(지지 6,096·들림 5,952, 모두 도달)을 비교했다. 최대 위치 오차 2.73×10⁻¹² m, 길이 1.73×10⁻¹² m, 위쪽 축 6.42×10⁻¹⁶ 미만. `placement-reference/{report.json,portable.mjs}` 및 `placement-remote-points.log`에서 6개 보행 파일을 CLI로 125 ms에 재생해 추적 유무의 결과를 대조했다. 과도한 거리에 대한 제한과 거부는 별도 합성 테스트로 확인했다.
+- `placement-schema.log`에서 `npm run schema && npm run test:schemas` 43개·정상 46·거부 70, `placement-guide.log` 예제 17개, `placement-isolated.log` 별도 트리 타입·28건·9월드, `placement-consumer.log`의 임시 설치 CLI·시간·타입·원문 검사 통과. 다른 월드와 CLI 작업은 보존했다.
+- 다음은 `placement-review-data.log`의 접점 요약·채널 완성을 구현한다. Studio에서 기준 관절과 실제 보정 목표를 구분하고 접점에서 간격 선언으로 이동할 수 있어야 한다.
+
 ## 2026-12-20 KST · Studio에서 검사 도구를 독립적으로 편집하고 공유
 
 - `16c61c2` 뒤 `src/studio/{ReadoutPanel,SourceInspector,inspect-rows,declaration-file,review-task,review.worker}`와 스타일, [검사 도구 사용법](../inspection.ko.md#studio에서-검사-결과-바꾸기), [필드 가이드](../field.ko.md)를 갱신했다. JSON·YAML 도구를 복제해 행 출처와 직전 정의를 선택하고 다시 적용할 수 있다. 창 안에서 필드·지면별 마지막 성공 도구를 구분하고 읽기 실패 시 기존 표시와 월드 원문을 보존한다.

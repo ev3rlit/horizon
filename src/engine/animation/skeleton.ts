@@ -191,7 +191,7 @@ export function prepareSkeleton(data: Data, path: SourcePath = []) {
       'animation.pose',
     )
   }
-  return { order, inputs, rows, parents, solve, materialize, sample, read, rest, buffer }
+  return { order, inputs, rows, parents, register, solve, materialize, sample, read, rest, buffer }
 }
 export function compileSkeleton<R extends Skeleton>(source: R): SkeletonPlan<R>
 export function compileSkeleton(source: unknown): SkeletonPlan

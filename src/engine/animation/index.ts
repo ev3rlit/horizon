@@ -121,3 +121,13 @@ export {
   type ConstraintStep,
   type ConstraintResult,
 } from './constraints.js'
+
+export {
+  projectOn,
+  alignToNormal,
+  footIK,
+  projectionSchema,
+  type Projection,
+  type Projected,
+  type ContactSample,
+} from './projection.js'

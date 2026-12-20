@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { verifyFooting } from './field-footing.mjs'
 import { decodeElevation, readElevation } from '../src/engine/elevation.ts'
 import {
   point,
@@ -250,6 +251,7 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
       samples.values,
       0.1,
     )
+    const walker = verifyFooting(report, patch, field.lattice, decoded)
     report.vertices += count
     report.samples += n
     report.patches++
@@ -279,6 +281,7 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
         floorAt(sample(patch, here), range('m', field.bounds.min - 1, field.bounds.max + 1), 'impact'),
       )
       await writeFile(join(out, id + '.surface.json'), take(write(constrained)))
+      await writeFile(join(out, id + '.walker.rig.json'), take(write(walker)))
       await writeFile(join(out, id + '.terrain.surface.json'), take(write(support)))
       await writeFile(join(out, id + '.field.json'), text)
       await writeFile(join(out, id + '.motion.json'), take(write(body)))
@@ -288,6 +291,8 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
     sim.dispose()
     replay.dispose()
   }
+  assert.equal(report.feet.reached + report.feet.clamped, report.patches * 502)
+  assert.ok(report.feet.support > 0 && report.feet.swing > 0)
   console.log(JSON.stringify(report))
   reports.push(report)
 }

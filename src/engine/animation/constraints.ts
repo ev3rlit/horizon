@@ -2,6 +2,14 @@ import { z } from 'zod'
 import { executionOrder, DependencyCycle } from '../composition/graph.js'
 import { id } from '../identifier.js'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
+import type { Space } from '../space.js'
+import {
+  projectionSchema,
+  prepareProjection,
+  type Projection,
+  type ProjectionContext,
+  type ContactSample,
+} from './projection.js'
 import { axis, type Direction } from './joint.js'
 import { unitAxis, type Transforms } from './rigid.js'
 import { position, solveChain, type ChainRows, type ReachState } from './two-bone.js'
@@ -19,6 +27,7 @@ export const constraintSchema = z.strictObject({
   chain: twoBoneSchema,
   target: id,
   outside: policy,
+  projection: projectionSchema.optional(),
 })
 export type TwoBone<N extends string = string> = {
   kind: 'twoBone'
@@ -34,7 +43,11 @@ export type Reach<N extends string = string> = {
   target: N
   outside: OutsideReach
 }
-export type Constraint<N extends string = string> = Reach<N>
+export type Constraint<
+  N extends string = string,
+  S extends Space = Space,
+  C extends string = string,
+> = Reach<N> & { projection?: Projection<S, C> }
 export const twoBone = <const N extends string>(
   root: N,
   hinge: N,
@@ -77,12 +90,13 @@ export function prepareConstraints(
   rows: Map<string, number>,
   parents: Int32Array,
   order: readonly string[],
+  context: ProjectionContext,
 ) {
   function lookup(id: string, path: SourcePath) {
     const row = rows.get(id)
     return row === undefined ? fault('animation.joint', path, { id }) : row
   }
-  const operators = declarations.map(({ chain, target, outside }, index) => {
+  const operators = declarations.map(({ chain, target, outside, projection }, index) => {
     const path = ['constraints', index],
       data = [...path, 'chain']
     const root = lookup(chain.root, [...data, 'root'])
@@ -122,6 +136,7 @@ export function prepareConstraints(
     }
     return {
       index,
+      surface: projection && prepareProjection(projection, index, linked, context),
       name: chain.root,
       mask,
       goal,
@@ -142,7 +157,9 @@ export function prepareConstraints(
         other.index < op.index &&
         (other.linked.root === op.linked.root ||
           other.linked.hinge === op.linked.root ||
-          op.linked.hinge === other.linked.root)
+          op.linked.hinge === other.linked.root ||
+          (declarations[other.index].projection?.alignment && other.linked.tip === op.linked.root) ||
+          (declarations[op.index].projection?.alignment && op.linked.tip === other.linked.root))
       ) {
         fault('animation.constraintConflict', [...op.linked.path, 'chain', 'root'], {
           first: other.index,
@@ -165,7 +182,7 @@ export function prepareConstraints(
   }
   const steps: ConstraintStep[] = []
   const run = ids.map((name) => {
-    const { index, goal, linked, outside, reads, writes } = byRoot.get(name)!
+    const { index, goal, linked, outside, reads, writes, surface } = byRoot.get(name)!
     steps.push({
       index,
       kind: 'reach',
@@ -173,12 +190,23 @@ export function prepareConstraints(
       writes,
       after: after.get(name)!.map((prior) => byRoot.get(prior)!.index),
     })
-    return { index, goal, linked, outside }
+    return { index, goal, linked, outside, surface }
   })
-  function apply(frame: Transforms, trace?: ConstraintResult[]) {
+  function apply(
+    frame: Transforms,
+    values: Float64Array,
+    trace?: ConstraintResult[],
+    contacts?: ContactSample[],
+  ) {
     for (let i = 0; i < run.length; i++) {
-      const { goal, index, linked, outside } = run[i]
-      const result = solveChain(linked, frame, position(frame, goal), outside, !!trace)
+      const { goal, index, linked, outside, surface } = run[i]
+      const guide = position(frame, goal)
+      const contact = surface?.project(guide, values)
+      const result = solveChain(linked, frame, contact?.goal ?? guide, outside, !!trace)
+      if (contact) {
+        surface!.align(frame, contact.normal)
+        contacts?.push(contact)
+      }
       if (trace && result) trace.push({ index, kind: 'reach', ...result })
     }
   }

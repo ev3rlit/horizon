@@ -502,3 +502,55 @@ console.log(text)
 Studio에서 `grab.rig.json`을 열어 0.25초를 검사하면 손목과 목표가 겹쳐 `도달`이 보인다. 0.75초로 옮기면 두 점이 갈라지고 주황색 점선이 남은 거리를 표시한다. `Wrist → Handle` 행을 누르면 손목 좌표가 나타나며 왼쪽 편집기에서 제약의 목표 이름 `Handle`이 선택된다. 손잡이의 관절 선언을 찾아가려면 [정의로 이동](language-server.ko.md#제약에-쓸-관절-찾기)을 사용한다.
 
 `reviewer().preview`에 `traceConstraints: true`를 전달하면 제약이 있는 자세의 `posture.constraints`에서 계산 순서대로 결과를 얻는다. `result.index`와 `after`는 원래 선언 순서의 번호이며 `source`는 목표가 작성된 위치다. 옵션을 생략하면 자세와 관절 위치만 반환한다. 범위를 벗어난 목표를 거부하도록 선언한 경우 `validate`로 구조를 먼저 확인하고 `preview`에 실제 시각을 전달해 도달 여부를 확인할 수 있다.
+
+## 경사진 지면에서 발바닥 맞추기
+
+`projectOn`은 목표 관절의 X와 Z에 해당하는 [지면](field.ko.md#지면-높이와-기울기를-함께-읽기)을 읽는다. 발목이 발바닥보다 9 cm 위에 있다면 표본 위치에서 법선 방향으로 9 cm 이동한 곳이 발목의 목표다. `alignToNormal`은 선택한 로컬 축이 지면 법선과 일치하도록 발목과 발끝을 함께 돌린다. 이동 채널에 발을 드는 높이를 더할 수도 있다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  clip, channel, track, keyframe, skeleton, joint, offset, slide, drive, rig, constrain,
+  reach, twoBone, projectOn, alignToNormal, footIK, compileRig,
+} from 'everlight-engine/animation'
+import { space, lattice, axis, scalarField, surface } from 'everlight-engine/field'
+import { quantity } from 'everlight-engine/units'
+import { seconds } from 'everlight-engine/composition'
+
+const m = value => quantity('m', value)
+const stage = space('Dock', 'm')
+const samples = lattice(stage, axis(-1, 1, 2), axis(-1, 1, 2))
+const ramp = surface(scalarField(samples, 'm', [0, 0.5, 0, 0.5]), m(0.1))
+const leg = skeleton(stage,
+  joint('Hip', null, offset('m', 0, 1.45, 0)),
+  joint('Knee', 'Hip', offset('m', 0, -0.8, 0)),
+  joint('Ankle', 'Knee', offset('m', 0, -0.8, 0)),
+  joint('Sole', 'Ankle', offset('m', 0, -0.09, 0)),
+  joint('Guide', null, slide('x', drive('stride', 'm'))),
+)
+const step = clip(
+  channel('stride', track('m', keyframe(seconds(0), m(-0.34)), keyframe(seconds(1), m(0.34)))),
+  channel('lift', track('m', keyframe(seconds(0), m(0.09)),
+    keyframe(seconds(0.5), m(0.252)), keyframe(seconds(1), m(0.09)))),
+)
+const aim = reach(twoBone('Hip', 'Knee', 'Ankle', 'z'), 'Guide')
+const goal = projectOn(aim, ramp, drive('lift', 'm'))
+const foot = alignToNormal(goal, 'y')
+assert.deepEqual(foot, footIK(aim, ramp, drive('lift', 'm')))
+const walker = constrain(rig(leg, step), foot)
+const plan = compileRig(walker)
+const landing = plan.trace(1)
+assert.ok(landing.ok)
+assert.equal(landing.value.constraints[0].status, 'reached')
+const point = landing.value.contacts[0].position
+const sole = landing.value.pose.joints.Sole.position
+assert.ok(Math.hypot(...point.map((x, i) => x - sole[i])) < 1e-12)
+console.log(JSON.stringify(walker, null, 2))
+```
+
+표준 출력을 `step.rig.json`으로 저장한다. `everlight-inspect step.rig.json --at=500ms --trace`로 한 걸음의 중간을 확인한다. `contacts`의 항목은 `index`로 원래 제약과 연결된다. `position`은 지면 표본 위치, `normal`은 그 지점의 단위 법선, `clearance`는 발목을 띄울 거리, `goal`은 요청한 발목 위치다. 실제 발목 위치는 `pose.joints.Ankle.position`에 있다.
+
+- `projectOn`까지만 적용하면 기존 두 마디 회전을 따른다. `footIK`의 네 번째 인수로 `'y'` 외의 로컬 축도 지정할 수 있다. 각도·공간·거리 단위가 다르면 먼저 명시적으로 변환한다.
+- 위치는 유효한 격자에서 표본으로 구한다. 영역 밖 정책은 지면의 `edge`가 결정한다. 표본을 얻지 못하면 `animation.surface`가 목표 관절을 가리키며 `cause`에 필드의 실패가 남는다. 음수 간격은 `animation.clearance`로 거부한다.
+- `reach`의 `'clamp'`는 다리가 닿는 거리만 제한한다. 지면을 실제로 밟았는지는 `status`와 `residual`로 구분한다. 법선에 맞춘 발목을 다른 두 마디 연산의 회전축으로 동시에 쓸 경우 `animation.constraintConflict`가 발생한다.
+- 이 연산은 지정한 한 점과 법선을 기준으로 자세를 보정한다. 바위처럼 굴곡이 큰 지형의 발바닥 전체 충돌, 마찰에 의한 미끄러짐 방지, 골반의 동적 균형 조정은 계산하지 않는다.

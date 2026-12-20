@@ -518,6 +518,7 @@ async function inspect() {
           ...summary,
           pose: trace.value.pose,
           constraints: { steps: plan.constraints, results: trace.value.constraints },
+          ...(trace.value.contacts && { contacts: trace.value.contacts }),
         }
       }
       const pose = plan.read(time, driver)

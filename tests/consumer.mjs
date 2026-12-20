@@ -307,6 +307,22 @@ try {
     const footGoal=reach(twoBone('Ankle','Toe','Sole','z'),'Target','clamp')
     const jointTrace:Result<RigTrace<typeof connected>>=compileRig(constrain(linkedBody,footGoal)).trace(.25,quantity('normalized',.5))
     const contact=constrainResult(ok(linkedBody),ok([footGoal]))
+    import {projectOn,alignToNormal,footIK,type ContactSample} from 'everlight-engine/animation'
+    const underfoot=surface(scalarField(lattice(walker.space,axis(-1,1,2),axis(-1,1,2)),'m',[0,.2,0,.2]),quantity('m',.1))
+    const groundGoal=projectOn(footGoal,underfoot,drive('height','m'))
+    const planted=constrain(linkedBody,alignToNormal(groundGoal,'y'))
+    const stance=compileRig(planted).trace(.25,quantity('normalized',.5))
+    if(stance.ok){const support:ContactSample|undefined=stance.value.contacts?.[0]}
+    constrainResult(ok(linkedBody),ok(footIK(footGoal,underfoot,quantity('m',0))))
+    // @ts-expect-error An offset in cm needs an explicit conversion.
+    footIK(footGoal,underfoot,quantity('cm',3))
+    // @ts-expect-error Tilt is an angle channel and cannot supply lift.
+    constrain(linkedBody,footIK(footGoal,underfoot,drive('tilt','m')))
+    // @ts-expect-error Unknown lift channels are detected at the call site.
+    constrainResult(linkedBody,footIK(footGoal,underfoot,drive('missing','m')))
+    const wrongFrame=surface(scalarField(sites,'m',[1,1,1,0,0,0]),quantity('m',.2))
+    // @ts-expect-error The foot and surface frames must match even with the same unit.
+    constrain(linkedBody,footIK(footGoal,wrongFrame,quantity('m',.1)))
     // @ts-expect-error The original skeleton does not declare Sole or Target.
     constrain(strideRig,footGoal)
     // @ts-expect-error Missing targets are caught for literal skeletons.
@@ -632,6 +648,7 @@ try {
     if (i===7)await writeFile(join(root,'walker.skeleton.json'),text)
     if (i===8)await writeFile(join(root,'walker.rig.json'),text)
     if (i===9)await writeFile(join(root,'grab.rig.json'),text)
+    if (i===10)await writeFile(join(root,'step.rig.json'),text)
   }
   const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/inspection.ko.md'), 'utf8')
   for (const [i, block] of toolGuide.split('```js\n').slice(1).entries()) {
@@ -700,7 +717,14 @@ try {
   assert.equal(jointPreview.rig.bindings[0].channels.length,3)
   assert.ok(Math.abs(jointPreview.pose.joints.Ankle.position[1]-.3)<1e-14)
   assert.equal(inspect('walker.rig.json').driver.value,0)
+  const stepping=inspect('step.rig.json','--at=500ms','--trace')
+  assert.equal(stepping.contacts[0].clearance,.252)
+  assert.deepEqual(stepping.contacts[0].position,[0,.25,0])
+  assert.deepEqual(stepping.contacts[0].goal,stepping.pose.joints.Ankle.position)
+  assert.equal(stepping.constraints.results[0].status,'reached')
+  assert.ok(!('contacts' in inspect('step.rig.json','--at=500ms')))
   const held=inspect('grab.rig.json','--at=750ms','--trace')
+  assert.ok(!('contacts' in held))
   assert.deepEqual(held.pose.joints.Wrist.position,[2,0,0])
   assert.deepEqual(held.constraints.steps[0].writes,['Shoulder','Elbow','Wrist'])
   assert.equal(held.constraints.results[0].status,'clamped')

@@ -42,6 +42,7 @@ import {
   rig,
   constrain,
   reach,
+  footIK,
   twoBone,
   track,
   keyframe,
@@ -215,6 +216,27 @@ const reachRig = constrain(
   rig(skeleton(actor, joint('Sign', null, offset('m', 1, 1, 0))), performanceRig.motion),
   reach(twoBone('Chest', 'Arm', 'Hand', [1, 0, 1]), 'Sign', 'clamp'),
 )
+const ramp = terrainSurface(
+  scalarField(lattice(actor.space, axis(-2, 2, 2), axis(-2, 2, 2)), 'm', [0, 1, 0, 1]),
+  quantity('m', 0.1),
+)
+const placing = constrain(
+  rig(reachRig.skeleton, reachRig.motion),
+  footIK(reachRig.constraints[0], ramp, drive('forward', 'm')),
+)
+accept('rig', placing, 'surface projection and alignment with a driven clearance')
+reject('rig', placing, 'unknown alignment mode', (doc) => {
+  doc.constraints[0].projection.alignment.kind = 'alignToScreen'
+})
+reject('rig', placing, 'absent surface radius', (doc) => {
+  delete doc.constraints[0].projection.surface.radius
+})
+reject('rig', placing, 'invalid clearance drive unit', (doc) => {
+  doc.constraints[0].projection.clearance.unit = 'deg'
+})
+reject('rig', placing, 'no implicit offset', (doc) => {
+  delete doc.constraints[0].projection.clearance
+})
 accept('rig', reachRig, 'linked chain with an explicit bend direction and outside policy')
 reject('rig', reachRig, 'missing bend direction', (doc) => {
   delete doc.constraints[0].chain.pole

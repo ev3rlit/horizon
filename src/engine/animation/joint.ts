@@ -11,9 +11,10 @@ export const axis = z.union([z.enum(['x', 'y', 'z']), triple])
 const angleUnit = z.enum(['deg', 'rad'])
 const value = (unit: typeof lengthUnit | typeof angleUnit) =>
   z.union([z.strictObject({ kind: z.literal('drive'), id, unit }), measureSchema])
+export const distanceSchema = value(lengthUnit)
 const step = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('offset'), unit: lengthUnit, xyz: triple }),
-  z.strictObject({ kind: z.literal('slide'), axis, value: value(lengthUnit) }),
+  z.strictObject({ kind: z.literal('slide'), axis, value: distanceSchema }),
   z.strictObject({ kind: z.literal('turn'), axis, value: value(angleUnit) }),
 ])
 const jointSchema = z.strictObject({

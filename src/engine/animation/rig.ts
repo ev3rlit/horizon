@@ -12,7 +12,8 @@ import {
   type ConstraintResult,
 } from './constraints.js'
 import type { Seconds } from '../composition/schema.js'
-import type { Measure, Unit } from '../units/index.js'
+import type { ContactSample } from './projection.js'
+import type { Measure, Unit, Quantity } from '../units/index.js'
 import { checkUnit } from '../units/range.js'
 import { atStop } from './blend.js'
 import { clipSchema, prepareClip, type Clip, type Pose } from './clip.js'
@@ -37,7 +38,7 @@ export type Rig<R extends Skeleton = Skeleton, M extends Motion = Motion> = {
   version: 1
   skeleton: R
   motion: M
-  constraints?: Constraint<R['joints'][number]['id']>[]
+  constraints?: Constraint<R['joints'][number]['id'], R['space']>[]
 }
 
 type Channels<M extends Motion> = M extends Clip
@@ -72,10 +73,20 @@ export function rigResult(skeleton: Skeleton | Result<Skeleton>, motion: Motion 
   )
 }
 
-type Condition<R extends Skeleton> = Constraint<NoInfer<R['joints'][number]['id']>>
+type DistanceChannels<R extends Skeleton, M extends Motion> = string extends keyof Channels<M>
+  ? string
+  : {
+      [K in keyof Channels<M>]: Channels<M>[K] extends Quantity<R['space']['unit']> ? K : never
+    }[keyof Channels<M>] &
+      string
+type Condition<R extends Skeleton, M extends Motion> = Constraint<
+  NoInfer<R['joints'][number]['id']>,
+  NoInfer<R['space']>,
+  NoInfer<DistanceChannels<R, M>>
+>
 export function constrain<R extends Skeleton, M extends Motion>(
   base: Rig<R, M>,
-  ...parts: Part<Condition<R>>[]
+  ...parts: Part<Condition<R, M>>[]
 ): Rig<R, M> {
   const additional = parts.flat()
   return additional.length
@@ -84,7 +95,7 @@ export function constrain<R extends Skeleton, M extends Motion>(
 }
 export function constrainResult<R extends Skeleton, M extends Motion>(
   base: Rig<R, M> | Result<Rig<R, M>>,
-  ...parts: ResultPart<Condition<R>>[]
+  ...parts: ResultPart<Condition<R, M>>[]
 ): Result<Rig<R, M>>
 export function constrainResult(base: Rig | Result<Rig>, ...parts: ResultPart<Constraint>[]) {
   return withParts<Rig | Constraint, Rig>(
@@ -97,6 +108,7 @@ export function constrainResult(base: Rig | Result<Rig>, ...parts: ResultPart<Co
 export type RigTrace<R extends Skeleton = Skeleton> = Readonly<{
   pose: JointPose<R>
   constraints: readonly ConstraintResult[]
+  contacts?: readonly ContactSample[]
 }>
 
 export type JointBuffer<R extends Skeleton = Skeleton> = Readonly<{
@@ -148,11 +160,18 @@ export function compileRig(source: unknown): RigPlan
 export function compileRig(source: unknown): RigPlan {
   checkTree(source)
   const ir = freeze(rigSchema.parse(source))
-  const { inputs, rows, parents, order, rest, buffer, solve, materialize } = prepareSkeleton(
+  const { inputs, rows, parents, order, rest, buffer, solve, materialize, register } = prepareSkeleton(
     ir.skeleton,
     ['skeleton'],
   )
   const { duration, driver, columns } = prepareMotion(ir.motion)
+  const { steps: constraints, apply } = prepareConstraints(
+    (ir as Rig).constraints ?? [],
+    rows,
+    parents,
+    order,
+    { space: ir.skeleton.space, register },
+  )
   const index = new Map(columns.map((column) => [column.id, column]))
   const sources = inputs.map(({ id, unit, uses }) => {
     const found = index.get(id)
@@ -169,11 +188,15 @@ export function compileRig(source: unknown): RigPlan {
   })
   const bindings = inputs.map((input, i) => ({ ...input, channels: sources[i].map((row) => row.path) }))
   const values = new Float64Array(inputs.length)
-  const { steps: constraints, apply } = prepareConstraints(ir.constraints ?? [], rows, parents, order)
 
   // The typed channel table is resolved at link time. Each sample searches
   // the driver axis once, then reads only columns used by this skeleton.
-  function evaluate(time: number, control?: Measure, report?: ConstraintResult[]) {
+  function evaluate(
+    time: number,
+    control?: Measure,
+    report?: ConstraintResult[],
+    contacts?: ContactSample[],
+  ) {
     const tick = readTick(time)
     if (typeof tick !== 'number') throw new EngineFault(tick.error)
     let lower = 0,
@@ -194,7 +217,7 @@ export function compileRig(source: unknown): RigPlan {
     }
     for (let i = 0; i < sources.length; i++) values[i] = atStop(sources[i], lower, weight, tick)
     solve(values, buffer)
-    if (constraints.length) apply(buffer, report)
+    if (constraints.length) apply(buffer, values, report, contacts)
   }
 
   const initial = buffer.packed.slice()
@@ -220,8 +243,13 @@ export function compileRig(source: unknown): RigPlan {
     return attempt(
       () => {
         const report: ConstraintResult[] = []
-        evaluate(time, control, report)
-        return freeze({ pose: materialize(buffer), constraints: report })
+        const contacts: ContactSample[] = []
+        evaluate(time, control, report, contacts)
+        return freeze({
+          pose: materialize(buffer),
+          constraints: report,
+          ...(contacts.length ? { contacts } : {}),
+        })
       },
       'runtime',
       'animation.pose',
