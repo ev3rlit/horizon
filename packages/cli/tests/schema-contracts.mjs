@@ -564,6 +564,19 @@ try {
     { ...rule, value: { ...rule.value, watches: [true] } },
     false,
   )
+  for (const [field, bad] of [
+    ['detailReads', [false]],
+    ['bindings', [{ id: 'batch', path: ['effects', 0], uses: [true] }]],
+    ['reported', [{ id: 'size', path: [], handler: [], optional: 1 }]],
+    ['failures', [{ code: 'desk.closed' }]],
+    ['handlers', [{ code: 'desk.closed', path: [], kind: 'other' }]],
+  ])
+    sample(
+      key('explain', 'rule', 'response'),
+      'invalid ' + field,
+      { ...rule, value: { ...rule.value, [field]: bad } },
+      false,
+    )
   assert.equal(status.value.status.values.speed, 3.2)
   sample(
     key('inspect', 'entity', 'response'),

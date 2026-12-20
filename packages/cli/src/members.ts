@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { gameSchema, type GamePlan } from './core.js'
+import { errorCode, errorKind, gameSchema, type GamePlan } from './core.js'
 import { portUseSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
 import { assertSessionSource } from './checkpoints.js'
@@ -26,11 +26,15 @@ const component = entity.shape.components.element
 const system = gameSchema.shape.systems.element
 const rule = entity.shape.rules.element
 const ids = z.array(z.string())
+const path = locationSchema.shape.path
+const failure = z.strictObject({ code: errorCode, path })
+const binding = z.strictObject({ id: entityId, path, uses: z.array(path) })
+const report = z.strictObject({ id: entityId, path, handler: path, optional: z.boolean() })
 const bound = z.strictObject({
   id: z.string(),
   entity: entityId,
   system: entityId.optional(),
-  path: locationSchema.shape.path,
+  path,
   trigger: rule.shape.trigger,
   watches: ids
     .describe('Dependencies of an edge or value change, excluding action-only reads')
@@ -175,14 +179,17 @@ const ruleResource: Resource = {
       ...view,
       verb: 'explain',
       id: 'required',
-      summary: 'Show trigger dependencies, reads, writes, outputs and possible errors of one bound rule',
+      summary: 'Show dependencies, scoped values, outputs and possible errors of one bound rule',
       args: z.strictObject(author),
       result: bound.extend({
         reads: ids,
         writes: ids,
         emits: ids,
-        failures: z.array(z.json()),
-        handlers: z.array(z.json()),
+        failures: z.array(failure),
+        handlers: z.array(failure.extend({ kind: errorKind.optional() })),
+        detailReads: ids.optional(),
+        reported: z.array(report).optional(),
+        bindings: z.array(binding).optional(),
         ports: z.array(portUseSchema).optional(),
         ...context,
       }),

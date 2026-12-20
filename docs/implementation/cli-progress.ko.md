@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H134a · 규칙 설명에 오류 처리기와 지역 이름 연결 보존
+
+- `explain rule`에서 코어가 반환한 `detailReads`, `reported`, `bindings` 때문에 응답 검증이 `command.result`로 실패하는 사례를 3건 재현했다. `src/members.ts`에 이름, 처리기, 선언 위치와 각 사용 위치의 타입을 추가하고 실패·처리기 항목도 공개 코드와 경로 타입으로 검증한다. `tests/{rule-bindings.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`를 갱신했다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test --test-concurrency=2 packages/cli/tests/{rule-bindings,rule-watches,members,ports,recovery-authoring,reason-authoring}.test.ts` 23/23 통과. `npm --prefix packages/cli run test:schemas` 1,037개 컴파일, 1,607개 수락, 1,602개 거부. 링크 142개와 `everlight explain rule 'Mill#bake' -f mill.game.json --json` 셸 예제 통과.
+- 코어 `compileGame`이 연결한 바깥 이름의 사용 2곳과 안쪽 이름의 사용 1곳이 SDK와 저장 세션에서 일치했다. 복구에 쓰는 필수값·대체값의 위치도 일치했고 세션은 불변이다. 설치본 검증과 전체 회귀는 별도 진행 중이다. 다음은 두 주문에서 같은 이름으로 각각 50과 25를 보관하고 대기 후 재개하는 명령을 연결하는 일이다.
+
 ## 2026-12-20 KST · H133b · 발사 조건과 남은 틱 조회
 
 - `src/{core-gameplay,expression-authoring}.ts`에서 코어의 `remainingTicks`, `ready`, `affords`를 식과 조건으로 합성한다. 왼쪽은 컴포넌트 또는 관계 참조여야 한다. 상수 비용과 파일 비용은 상호 배타적이다. `tests/{ability-query.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README에 발사 직전과 기한 당일의 예제를 추가했다.

@@ -684,6 +684,16 @@ node -e "const a=require('node:assert/strict'),r=require('./mill.done.json').val
 
 `compose handler -f first.json --with next.json`으로 여러 처리기를 묶을 수 있다. 같은 코드에 대해 `--kind rejection`처럼 구체적인 처리기를 앞에 둔다. 먼저 일치하는 처리기가 뒤의 처리기를 가리면 컴파일러가 `recovery.shadowed`로 진단한다. `explain failures -f mill.game.json --locations`로 가능한 경로를 실행 전에 확인한다.
 
+```sh
+everlight explain rule 'Mill#bake' -f mill.game.json --json > mill.linked.json
+node -e "const a=require('node:assert/strict'),r=require('./mill.linked.json').value
+  a.deepEqual(r.detailReads,['Mill.grain'])
+  a.deepEqual(r.reported.map(x=>[x.id,x.optional]),[['ordered',false],['available',false]])
+  for(const x of r.reported) a.deepEqual(x.handler,r.handlers[0].path)"
+```
+
+`detailReads`는 이유를 기록할 때 읽는 컴포넌트 목록이다. `reported`의 각 항목에는 값 이름과 사용 위치(`path`), 읽을 오류를 결정하는 처리기의 위치(`handler`), 대체값 존재 여부(`optional`)가 있다. 경로는 컴파일러가 연결한 선언을 기준으로 한다. 시뮬레이션을 실행하거나 저장 세션을 갱신하지 않고 확인할 수 있다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.
