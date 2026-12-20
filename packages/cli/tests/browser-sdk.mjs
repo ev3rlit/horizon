@@ -391,13 +391,20 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const bakery = builtins + 'bakery.game.yaml'
   const loaves = builtins + 'bakery.replay.json'
   files.push([bakery, await get(join(dir, bakery))], [loaves, await get(join(dir, loaves))])
-  const bow = {}
-  for (const name of ['game', 'first', 'due', 'left', 'can-fire', 'cooldown', 'cost']) {
-    const file = 'bow.' + name + '.json'
-    const data = await get(join(dir, file))
-    files.push([file, data])
-    bow[name] = JSON.parse(data)
+  async function guideData(prefix, names) {
+    const documents = {}
+    for (const name of names) {
+      const file = prefix + '.' + name + '.json'
+      const data = await get(join(dir, file))
+      files.push([file, data])
+      documents[name] = JSON.parse(data)
+    }
+    return documents
   }
+  const bow = await guideData('bow', ['game', 'first', 'due', 'left', 'can-fire', 'cooldown', 'cost'])
+  const depot = await guideData('depot', ['game', 'qty', 'wait', 'half', 'reserve'])
+  const linked = JSON.parse(await get(join(dir, 'depot.linked.json'))).value
+  const [batch] = linked.bindings
   const inventory = 'outdated-bakery.game.yaml'
   const outdated = (await get(join(dir, bakery)))
     .replace('id: flour', 'id: meal')
@@ -1948,6 +1955,46 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     })),
     {
       ...request,
+      requestId: 'batch-name',
+      verb: 'create',
+      resource: { kind: 'formula' },
+      arguments: { mode: 'local', operand: 'batch' },
+    },
+    {
+      ...request,
+      requestId: 'batch-bind',
+      verb: 'compose',
+      resource: { kind: 'effect' },
+      arguments: {
+        mode: 'with-value',
+        operand: 'batch',
+        file: 'depot.reserve.json',
+        expression: 'depot.half.json',
+      },
+    },
+    {
+      ...request,
+      requestId: 'batch-rule',
+      verb: 'explain',
+      resource: { kind: 'rule', id: 'Depot#dispatch' },
+      arguments: { file: 'depot.game.json' },
+    },
+    ...batch.uses.map((path, i) => ({
+      ...request,
+      requestId: 'batch-declaration-' + i,
+      verb: 'resolve',
+      resource: { kind: 'source' },
+      arguments: { file: 'depot.game.json', path: [...path, 'id'] },
+    })),
+    {
+      ...request,
+      requestId: 'batch-resume',
+      verb: 'inspect',
+      resource: { kind: 'snapshot' },
+      arguments: { file: 'depot.wait.json', tick: 125000 },
+    },
+    {
+      ...request,
       requestId: 'bread-references',
       verb: 'diagnose',
       resource: { kind: 'source' },
@@ -2640,6 +2687,26 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.deepEqual(byId.get('bow-left').value, bow.left)
     assert.equal(byId.get('bow-allowed-249999').value, false)
     assert.equal(byId.get('bow-allowed-250000').value, true)
+    assert.deepEqual(byId.get('batch-name').value, depot.qty)
+    assert.deepEqual(byId.get('batch-bind').value, {
+      kind: 'withValue',
+      id: 'batch',
+      value: depot.half,
+      effects: [depot.reserve],
+    })
+    assert.deepEqual(byId.get('batch-rule').value, linked)
+    assert.equal(batch.uses.length, 2)
+    for (const i of batch.uses.keys()) {
+      const targets = byId.get('batch-declaration-' + i).value
+      assert.deepEqual(
+        targets.map((x) => x.path),
+        [[...batch.path, 'id']],
+      )
+    }
+    assert.deepEqual(
+      byId.get('batch-resume').value.outputs.map((e) => e.value),
+      [50, 25],
+    )
     const brokenStock = byId.get('bread-references').value.diagnostics
     assert.deepEqual(
       brokenStock.map((x) => x.reference.access),

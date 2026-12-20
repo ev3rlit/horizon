@@ -18,6 +18,7 @@ import {
   or,
   payload,
   reported,
+  scoped,
   sine,
   squareRoot,
 } from './core-rules.js'
@@ -31,23 +32,34 @@ import { inputFile, parse, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
 const operand = ['arguments', 'operand']
+const localModes = scoped ? (['local'] as const) : ([] as const)
 const recoveryModes = reported ? (['reported'] as const) : ([] as const)
 const create = operation({
   verb: 'create',
   effect: 'read',
   permissions: ['read'],
   argumentPermissions: reported ? { fallback: ['filesystem'] } : undefined,
-  summary: reported
-    ? 'Declare a reference, literal, payload, clock, sine wave or caught value'
-    : 'Declare a component reference, literal, payload, simulation clock or sine wave',
+  summary:
+    'Declare a reference, literal, payload, clock or sine wave' +
+    (reported ? ', caught value' : '') +
+    (scoped ? ', local value' : ''),
   positional: ['mode', 'operand'],
   args: z.strictObject({
-    mode: z.enum(['ref', 'literal', 'payload', 'game-time', 'game-tick', 'sine', ...recoveryModes]),
+    mode: z.enum([
+      'ref',
+      'literal',
+      'payload',
+      'game-time',
+      'game-tick',
+      'sine',
+      ...recoveryModes,
+      ...localModes,
+    ]),
     operand: text
       .describe(
-        reported
-          ? 'Component, Entity.component, payload field, detail name or sine period'
-          : 'Component, Entity.component, optional payload field or sine period',
+        'Component, Entity.component, payload field or sine period' +
+          (reported ? ', detail name' : '') +
+          (scoped ? ', local name' : ''),
       )
       .optional(),
     via: entityId.describe('Relation to the referenced entity').optional(),
@@ -63,6 +75,7 @@ const create = operation({
   }),
   conditions: [
     { when: 'mode', is: 'ref', then: { require: ['operand'] }, otherwise: { exclude: ['via'] } },
+    ...localModes.map((is) => ({ when: 'mode', is, then: { require: ['operand'] } })),
     { when: 'mode', is: 'sine', then: { require: ['operand'] }, otherwise: { exclude: ['phase'] } },
     {
       when: 'mode',
@@ -92,6 +105,8 @@ const create = operation({
         return args.value!
       case 'payload':
         return payload(args.operand === undefined ? undefined : parse(entityId, args.operand, operand))
+      case 'local':
+        return scoped!.local(parse(entityId, args.operand, operand))
       case 'reported': {
         const id = parse(reported!.id, args.operand, operand)
         const fallback =

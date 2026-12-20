@@ -15,6 +15,12 @@ export const captured =
       }
     : undefined
 
+// Local references cannot be linked without a matching effect scope.
+export const scoped =
+  typeof composition.local === 'function' && typeof composition.withValue === 'function'
+    ? { local: composition.local, bind: composition.withValue }
+    : undefined
+
 export const reported =
   typeof composition.reported === 'function' && composition.errorDetailSchema
     ? { build: composition.reported, id: composition.errorDetailSchema.shape.id }

@@ -15,7 +15,15 @@ import {
   mix,
   speaker,
 } from '../../../src/engine/audio/index.ts'
-import { compileGame, targeted } from '../../../src/engine/composition/index.ts'
+import {
+  compileGame,
+  entity,
+  event,
+  game,
+  rule as namedRule,
+  targeted,
+  when,
+} from '../../../src/engine/composition/index.ts'
 import { normalized } from '../../../src/engine/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
@@ -1013,6 +1021,47 @@ try {
       assert.equal((await execute(cmd, env, registry)).ok, false)
       sample(key(cmd.verb, cmd.resource.kind, 'command'), argv.join(' '), cmd, false)
     }
+  }
+  {
+    const input = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+    const local = ['create', 'formula', 'local']
+    const capture = ['compose', 'effect', 'with-value']
+    const qty = await success([...local, 'batch'])
+    const output = await success(
+      ['create', 'effect', 'emit', 'shipped', '--expression', '-'],
+      input(qty.value),
+    )
+    const constant = await success([...capture, 'batch', '--value', '0', '--stdin'], input(output.value))
+    const nested = await success([...capture, 'batch', '--expression', 'qty.json', '--stdin'], {
+      ...input(output.value),
+      read: async () => JSON.stringify(qty.value),
+    })
+    const outer = await success(
+      [...capture, 'batch', '--value', '3', '--stdin'],
+      input([nested.value, constant.value]),
+    )
+    const depot = game(entity('Depot', namedRule('dispatch', when(event('ship'), outer.value))))
+    const bound = await success(['explain', 'rule', 'Depot#dispatch', '--stdin'], input(depot))
+    assert.deepEqual(
+      bound.value.bindings.map((x) => x.uses.length),
+      [1, 1, 1],
+    )
+    for (const argv of [
+      local,
+      [...local, 'batch', '--value', '0'],
+      [...capture, 'batch', '--stdin'],
+      [...capture, '--value', '0', '--stdin'],
+      [...capture, 'batch', '--stdin', '--expression', 'q.json', '--value', '0'],
+      ['compose', 'effect', 'sequence', '--stdin', '--value', '2'],
+      ['compose', 'effect', 'parallel', 'batch', '--stdin'],
+    ]) {
+      const cmd = request(argv)
+      assert.equal((await execute(cmd, input(output.value), registry)).ok, false)
+      sample(key(cmd.verb, cmd.resource.kind, 'command'), argv.join(' '), cmd, false)
+    }
+    const broken = structuredClone(outer)
+    broken.value.id = 'bad.name'
+    sample(key('compose', 'effect', 'response'), 'invalid local declaration id', broken, false)
   }
   {
     const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }

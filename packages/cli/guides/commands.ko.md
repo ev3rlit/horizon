@@ -694,6 +694,43 @@ node -e "const a=require('node:assert/strict'),r=require('./mill.linked.json').v
 
 `detailReads`는 이유를 기록할 때 읽는 컴포넌트 목록이다. `reported`의 각 항목에는 값 이름과 사용 위치(`path`), 읽을 오류를 결정하는 처리기의 위치(`handler`), 대체값 존재 여부(`optional`)가 있다. 경로는 컴파일러가 연결한 선언을 기준으로 한다. 시뮬레이션을 실행하거나 저장 세션을 갱신하지 않고 확인할 수 있다.
 
+### 대기한 주문마다 처음 계산한 수량 유지하기
+
+배송을 시작할 때 남은 재고의 절반을 예약하고 100ms 후에 발송한다. 25ms 간격으로 두 주문을 보내면 초기 재고 100개 중 첫 주문에 50개, 둘째 주문에 25개가 배정된다. 예약 후에 재고를 다시 나누면 다른 수량이 나온다.
+
+```sh
+everlight create formula ref stock --pass-through |
+  everlight compose formula divide --stdin --value 2 --pass-through > depot.half.json
+everlight create formula local batch --pass-through > depot.qty.json
+everlight compose formula multiply -f depot.qty.json --value -1 --pass-through |
+  everlight create effect increment stock --expression - --pass-through > depot.debit.json
+everlight create effect wait 100ms --pass-through |
+  everlight compose effect sequence -f depot.debit.json --with - --pass-through > depot.reserve.json
+everlight create effect emit shipped --expression depot.qty.json --pass-through |
+  everlight compose effect sequence -f depot.reserve.json --with - --pass-through |
+  everlight compose effect with-value batch --stdin --expression depot.half.json --pass-through > depot.ship.json
+everlight create trigger event ship --pass-through |
+  everlight create rule dispatch --stdin --effects depot.ship.json --pass-through > depot.rule.json
+everlight create entity Depot --pass-through > depot.entity.json
+everlight create component stock --initial 100 --pass-through |
+  everlight compose entity Depot -f depot.entity.json --with - --pass-through |
+  everlight compose entity Depot --stdin --with depot.rule.json --pass-through |
+  everlight create game --stdin --pass-through > depot.game.json
+everlight explain rule 'Depot#dispatch' -f depot.game.json --json > depot.linked.json
+everlight create replay --game depot.game.json --event ship --at 0s --value 0 --pass-through |
+  everlight compose replay --game depot.game.json --stdin --event ship --at 25ms --value 0 --pass-through |
+  everlight create snapshot -f depot.game.json --replay - --at 50ms --pass-through > depot.wait.json
+everlight inspect snapshot -f depot.wait.json --at 125ms --json > depot.done.json
+node -e "const a=require('node:assert/strict'),r=require('./depot.done.json').value
+  a.deepEqual(require('./depot.linked.json').value.bindings.map(x=>[x.id,x.uses.length]),[['batch',2]])
+  a.equal(r.state.values['Depot.stock'],25)
+  a.deepEqual(r.outputs.map(e=>[e.time,e.name,e.value]),[[0.1,'shipped',50],[0.125,'shipped',25]])"
+```
+
+`compose effect with-value batch`는 진입할 때 `--expression`의 식 또는 `--value`의 상수를 한 번 평가한다. 효과 묶음에 `--with`로 다른 효과를 덧붙일 수 있다. 실행 순서가 중요하면 예제처럼 `sequence`를 먼저 만든다. `local batch`는 가장 가까운 같은 이름의 선언을 읽는다. 같은 이름을 중첩해도 안쪽 초기식에서는 바깥 값을 쓴다. 선언 범위 밖에서 읽으면 게임을 컴파일할 때 `binding.scope`가 해당 `id`를 가리킨다.
+
+`explain rule`의 `bindings`는 각 선언의 위치와 사용 위치를 연결한다. 저장한 수량은 재개 시점의 재고로 재계산할 수 없으므로 신뢰하는 스냅샷을 사용한다. 코어가 `local`과 `withValue`를 함께 제공할 때 두 작성 모드가 등록된다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

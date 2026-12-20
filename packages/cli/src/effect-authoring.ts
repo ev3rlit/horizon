@@ -6,6 +6,7 @@ import {
   increment,
   parallel,
   reasons,
+  scoped,
   sequence,
   set,
   wait,
@@ -28,6 +29,7 @@ export const effectParts = orderedParts(item, list)
 const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
 const changes = { set, increment, spend, damage }
+const captureModes = scoped ? (['with-value'] as const) : ([] as const)
 const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
 
 // The public engine exports Handler as a type. Use the same selectors and
@@ -139,13 +141,29 @@ export const effects: Resource = {
     operation({
       ...readFile,
       verb: 'compose',
-      positional: ['mode'],
-      summary: reasons
-        ? 'Group actions into an ability or control flow, attach handlers, or check a reason'
-        : 'Group actions or attach recovery handlers',
+      positional: scoped ? ['mode', 'operand'] : ['mode'],
+      summary:
+        'Group actions, attach recovery handlers' +
+        (reasons ? ', check a reason' : '') +
+        (scoped ? ', or bind a local value' : ''),
       args: z.strictObject({
         ...source,
-        mode: z.enum(['sequence', 'parallel', 'atomic', 'recover', 'ability', ...refusalModes]),
+        mode: z.enum([
+          'sequence',
+          'parallel',
+          'atomic',
+          'recover',
+          'ability',
+          ...refusalModes,
+          ...captureModes,
+        ]),
+        ...(scoped && {
+          operand: entityId.describe('Local name introduced by with-value').optional(),
+          value: z.number().describe('Number bound on entry to the effect').optional(),
+          expression: inputFile(
+            'Formula evaluated once on entry to the effect (- for stdin)',
+          ).optional(),
+        }),
         with: inputFile(
           reasons
             ? 'Predicate for ensure, handlers for recover, or more actions (- for stdin)'
@@ -154,6 +172,12 @@ export const effects: Resource = {
         passThrough,
       }),
       conditions: [
+        ...captureModes.map((is) => ({
+          when: 'mode',
+          is,
+          then: { require: ['operand'], oneOf: ['expression', 'value'] },
+          otherwise: { exclude: ['operand', 'expression', 'value'] },
+        })),
         { when: 'mode', is: 'recover', then: { require: ['with'] } },
         ...(reasons
           ? [
@@ -176,11 +200,18 @@ export const effects: Resource = {
         const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
         if (args.mode === 'recover') return recover(actions, handlerParts.read(extra!))
         const rest = extra ? effectParts.read(extra) : []
-        if (args.mode === 'ability') {
-          // The builder wraps the ordered list in sequence and atomic. Check
-          // the inner list before wrapping so an overflow points at --with.
+        if (args.mode === 'ability' || args.mode === 'with-value') {
+          // Validate the combined list before wrapping so an overflow points at --with.
           const steps = extra ? extra.interpret(() => list.parse([...actions, ...rest])) : actions
-          return ability(steps)
+          if (args.mode === 'ability') return ability(steps)
+          const name = parse(entityId, args.operand, operand)
+          const value =
+            typeof args.expression === 'string'
+              ? (await readOperand(files, args.expression, 'expression')).interpret(
+                  expressionSchema.parse,
+                )
+              : parse(z.number(), args.value, ['arguments', 'value'])
+          return scoped!.bind(name, value, steps)
         }
         const diagnose = orderedOrigins('effects', base, actions.length, true, extra)
         const group = groups[args.mode]

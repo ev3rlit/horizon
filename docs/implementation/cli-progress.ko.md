@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H134b · 주문마다 한 번 계산하고 대기 뒤 같은 수량 사용
+
+- `src/{core-rules,expression-authoring,effect-authoring}.ts`에 코어가 두 빌더를 모두 제공할 때만 `create formula local 이름`과 `compose effect with-value 이름`을 등록한다. 초기식은 `--expression` 또는 `--value`로 지정하고 `--with`는 추가 효과를 받는다. `tests/{local-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README를 갱신했다.
+- 등록 전 3건 실패. 첫 구현에서 테스트 20/20과 별개로 선택 인수의 타입 추론 오류 2건을 확인해 고쳤다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{local-authoring,ability-authoring,ability-query,completion-conditions,rule-bindings}.test.ts` 18/18 통과. 명령 113개·부분 할당 10,770개 일치. `npm --prefix packages/cli run test:schemas` 1,037개 컴파일, 1,619개 수락, 1,610개 거부. 링크 143개와 배송 셸 예제가 통과했다.
+- 0ms와 25ms에 접수한 주문을 50ms에 저장했다. 중단 없이 실행한 코어와 복원한 CLI가 99,999·100,000·125,000틱에서 일치했고 각각 50개·25개를 발송했다. 경로 손상은 `runtime.continuation`, 범위 밖 이름은 `binding.scope`로 거부했다. `resolve source`로 발송량에서 선언 원문까지 확인했다. 설치본과 Worker는 코어 `675d88a`의 관련 소스와 대조한 `artifacts/cli/phase-h134-ability.0.2.0.tgz`로 검사할 예정이다. 다음은 `isSafeInteger`로 분할 수량과 안전한 정수의 양쪽 경계를 구별하는 일이다.
+
 ## 2026-12-20 KST · H134a · 규칙 설명에 오류 처리기와 지역 이름 연결 보존
 
 - `explain rule`에서 코어가 반환한 `detailReads`, `reported`, `bindings` 때문에 응답 검증이 `command.result`로 실패하는 사례를 3건 재현했다. `src/members.ts`에 이름, 처리기, 선언 위치와 각 사용 위치의 타입을 추가하고 실패·처리기 항목도 공개 코드와 경로 타입으로 검증한다. `tests/{rule-bindings.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`를 갱신했다.
