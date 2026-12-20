@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { quantitySchema, rangeSchema } from './core.js'
 import {
   clipSchema,
+  blendTreeSchema,
+  type inspectBlendTree,
   trackSchema,
   type TrackPreview,
   type inspectTrack,
@@ -22,6 +24,13 @@ export const clipSummary = z.strictObject({
   duration: trackSummary.shape.duration,
   channels: z.array(trackSummary.omit({ unit: true }).extend({ id })).nonempty(),
 }) satisfies z.ZodType<ReturnType<typeof inspectClip>>
+
+export const blendSummary = z.strictObject({
+  unit: blendTreeSchema.shape.unit,
+  stops: z.array(z.number()).min(2),
+  duration: trackSummary.shape.duration,
+  bounds: z.record(id, rangeSchema),
+}) satisfies z.ZodType<ReturnType<typeof inspectBlendTree>>
 
 export const pose = z.record(id, quantitySchema) satisfies z.ZodType<Pose>
 

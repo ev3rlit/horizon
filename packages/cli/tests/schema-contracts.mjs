@@ -179,6 +179,22 @@ try {
     ['unqualified lookup', ['export', 'component', 'speed', '-f', scoutDoc.arguments.file]],
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
+  const gaitTree = examples + 'gait.blendTree.yaml'
+  for (const verb of ['validate', 'compile', 'inspect'])
+    await success([verb, 'blend-tree', '-f', gaitTree])
+  const samplePose = ['query', 'blend-tree', '-f', gaitTree, '--at', '500ms']
+  const mid = await success([...samplePose, '--driver', '5'])
+  assert.equal(mid.value.heel.value, 0.25)
+  await success([...samplePose, '--channel', 'angle', '--measure', '-'], {
+    ...env,
+    stdin: async () => JSON.stringify({ kind: 'quantity', unit: 'm/s', value: 3 }),
+  })
+  sample(
+    key('query', 'blend-tree', 'command'),
+    'two simultaneous axis inputs',
+    request([...samplePose, '--measure', '-', '--driver', '3']),
+    false,
+  )
   const stride = examples + 'stride.clip.yaml'
   for (const verb of ['validate', 'compile', 'inspect']) await success([verb, 'clip', '-f', stride])
   const pose = await success(['query', 'clip', '-f', stride, '--at', '750ms'])

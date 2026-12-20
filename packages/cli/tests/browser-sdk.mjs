@@ -492,6 +492,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
+  const gaitTree = builtins + 'gait.blendTree.yaml'
+  files.push([gaitTree, await get(join(dir, gaitTree))])
   const rippleTime = builtins + 'ripple.elapsed.yaml'
   files.push([rippleTime, await get(join(dir, rippleTime))])
   const stride = builtins + 'stride.clip.yaml'
@@ -530,6 +532,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'tree-pose',
+      verb: 'inspect',
+      resource: { kind: 'blend-tree' },
+      arguments: { file: gaitTree, at: '500ms', driver: 5 },
+    },
+    {
+      ...request,
+      requestId: 'tree-heel',
+      verb: 'query',
+      resource: { kind: 'blend-tree' },
+      arguments: { file: gaitTree, at: '500ms', driver: 3, channel: 'heel' },
+    },
     {
       ...request,
       requestId: 'initial-component',
@@ -1223,6 +1239,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
     assert.deepEqual(curve.values, [0, 4])
+    assert.deepEqual(byId.get('tree-pose').value.blendTree.stops, [0, 3, 7])
+    assert.equal(byId.get('tree-pose').value.pose.angle.value, 40)
+    assert.equal(byId.get('tree-heel').value.value, 0.125)
     assert.deepEqual(byId.get('initial-component').value, {
       kind: 'component',
       id: 'started',

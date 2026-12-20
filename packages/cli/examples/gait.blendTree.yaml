@@ -1,0 +1,82 @@
+kind: blendTree
+version: 1
+unit: m/s
+stops:
+  - kind: blendAt
+    at: {kind: quantity, unit: m/s, value: 0}
+    clip:
+      kind: clip
+      version: 1
+      channels:
+        - kind: channel
+          id: heel
+          track:
+            kind: track
+            version: 1
+            unit: m
+            mode: pingPong
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+              - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+        - kind: channel
+          id: angle
+          track:
+            kind: track
+            version: 1
+            unit: deg
+            mode: once
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: deg, value: -10}, ease: {kind: linear}}
+              - {kind: keyframe, at: 1, value: {kind: quantity, unit: deg, value: -10}, ease: {kind: linear}}
+  - kind: blendAt
+    at: {kind: convert, source: {kind: quantity, unit: km/h, value: 10.8}, to: m/s}
+    clip:
+      kind: clip
+      version: 1
+      channels:
+        - kind: channel
+          id: angle
+          track:
+            kind: track
+            version: 1
+            unit: deg
+            mode: once
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: deg, value: 20}, ease: {kind: linear}}
+              - {kind: keyframe, at: 1, value: {kind: quantity, unit: deg, value: 20}, ease: {kind: linear}}
+        - kind: channel
+          id: heel
+          track:
+            kind: track
+            version: 1
+            unit: m
+            mode: pingPong
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+              - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: m, value: 0.125}, ease: {kind: linear}}
+  - kind: blendAt
+    at: {kind: quantity, unit: m/s, value: 7}
+    clip:
+      kind: clip
+      version: 1
+      channels:
+        - kind: channel
+          id: heel
+          track:
+            kind: track
+            version: 1
+            unit: m
+            mode: pingPong
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+              - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: m, value: 0.375}, ease: {kind: linear}}
+        - kind: channel
+          id: angle
+          track:
+            kind: track
+            version: 1
+            unit: deg
+            mode: once
+            keys:
+              - {kind: keyframe, at: 0, value: {kind: quantity, unit: deg, value: 60}, ease: {kind: linear}}
+              - {kind: keyframe, at: 1, value: {kind: quantity, unit: deg, value: 60}, ease: {kind: linear}}

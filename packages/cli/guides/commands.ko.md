@@ -482,6 +482,28 @@ node -e "const a=require('node:assert/strict')
 
 `create clip`은 채널 한 개, 클립 한 개 또는 두 종류가 섞인 배열을 읽는다. `--with`가 있으면 순서대로 덧붙인다. `compose clip`의 첫 입력은 기존 클립이며 `--with`가 필요하다. 채널은 1~128개이고 이름은 고유해야 한다. 같은 이름이 있으면 `error.context.first`에 처음 등장한 번호가 0부터 표시된다. `error.path`는 조립한 클립의 경로이고 `locations[].source`는 입력 파일의 경로다.
 
+### 속도별 자세와 기준점 읽기
+
+`gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.
+
+```sh
+everlight validate blend-tree -f examples/gait.blendTree.yaml --pass-through |
+  everlight compile blend-tree --stdin --pass-through > gait.tree.json
+everlight inspect blend-tree -f gait.tree.json --at 500ms --driver 5 --json > gait.info.json
+everlight create measure --unit km/h --value 10.8 --pass-through |
+  everlight compose measure convert --stdin --to m/s --pass-through |
+  everlight query blend-tree -f gait.tree.json --measure - --at 500ms --channel heel \
+    --pass-through > heel.json
+node -e "const a=require('node:assert/strict'), v=require('./gait.info.json').value
+  a.deepEqual(v.blendTree.stops,[0,3,7])
+  a.deepEqual(v.pose.heel,{kind:'quantity',unit:'m',value:0.25})
+  a.deepEqual(v.pose.angle,{kind:'quantity',unit:'deg',value:40})
+  a.equal(require('./heel.json').value,0.125)
+  a.equal(require('./gait.tree.json').stops[1].at.kind,'convert')"
+```
+
+`--driver`는 트리에 선언된 단위로 읽는 숫자다. `--measure`는 그 단위로 계산되는 식이다. 둘 중 하나를 지정하거나 생략해 첫 기준점을 선택한다. 축의 범위를 벗어나면 가장 가까운 끝의 클립을 사용한다. `query blend-tree`는 `--at`이 필요하며 `--channel`을 생략하면 전체 자세를 돌려준다. `get schema blend-tree`로 엔진의 `blendTree` 선언 형식을 확인할 수 있다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

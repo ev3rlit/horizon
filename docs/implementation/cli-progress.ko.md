@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H95 · 정지·걷기·달리기 기준점의 자세 대조
+
+- `packages/cli/src/{core-animation,track-contracts,blend-trees,index}.ts`, `examples/gait.blendTree.yaml`, `tests/{blend-trees.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `validate/compile/inspect/query blend-tree`가 코어 `c1b9672`의 `compileBlendTreeResult`, `inspectBlendTree`와 `read`를 사용한다. 숫자 `--driver`와 측정식 `--measure`는 상호 배타적이다. `--channel`로 수량 한 개를 추출할 수 있다. 예제는 두 번째 클립의 채널 순서를 바꾸고 축에 10.8 km/h의 변환식을 보존한다.
+- 추가 전 4건 실패. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{blend-trees,clips,tracks,measures}.test.ts` 17건, 가이드 실행과 `npm --prefix packages/cli run test:schemas` 604개·수락 445건·거부 647건 통과. 검사기 IR·스키마·자세 및 45개 조합의 독립 계산 일치. 0.5초·5 m/s에서 0.25 m와 40°다. 잘못된 단위·누락 및 추가 채널·중복 기준점의 원문 위치도 확인했다.
+- H94 설치본 `npm --prefix packages/cli run test:browser`에서 가이드 99개·링크 68개·Chrome Worker 응답 100개 통과. 트리 설치본은 추후 검사한다. 다음은 새 Studio 검토 함수가 보내는 시각별 모든 기준점의 값을 대조하고 원문 오류를 확인한다.
+
 ## 2026-12-20 KST · H94 · 저장 컴포넌트와 파생 수식으로 착지 후 파문 재생
 
 - `packages/cli/src/{component-authoring,core,members,registry,service,command-schema,argv,cli}.ts`, `examples/{ripple.elapsed,ripple.track,touchdown.rule}.yaml`, `tests/{component-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 두 가이드. `create component`는 `--initial`과 선택적 상하한 또는 `--expression`을 받는다. 후자에만 파일 권한이 필요하다. 생성 시 지역 이름, 조회 시 정규 이름을 받는 식별자 계약을 연산별로 등록해 서비스·도움말·기계용 스키마에 반영했다. 수식 참조와 초기값 범위 검사는 게임을 연결할 때 실행한다.
