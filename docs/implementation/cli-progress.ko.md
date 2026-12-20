@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H75 · 입출력 선언과 엔티티·규칙 연결
+
+- `packages/cli/src/{core-signals,ports,port-authoring,cadence,physical-authoring}.ts`, `tests/{port-authoring.test.ts,browser-sdk.mjs}`, 명령 가이드. `create port`는 공개 `signal`·`inlet`과 음량계·운동이 공유하는 시계를 사용한다. `attach port`는 엔티티에 `exposeResult`를 적용하고 규칙에 `requiresPortsResult`를 적용한다. 두 방향을 공개할 수 있고, 기존 포트와 같은 요구 조건은 한 번만 남는다.
+- 구현 전 신규 3건 실패. 테스트에서 동사 앞에 둔 프로젝트 플래그와 선택 필드 타입 오류를 수정했다. `node --import tsx --test packages/cli/tests/{port-authoring,pcm,ports}.test.ts` 12건 통과. 입력 묶음·변환된 신호·원래 초기값·기존 요구 조건과의 충돌을 각각 원문에서 찾는다. `Walker.stride` 작성부터 `Walker#move` 사용처 확인까지 별도 임시 프로젝트에서 실행했다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/*.test.ts` 전부 통과(388/388, `artifacts/cli/phase-h75.log`). 앞서 편집과 겹친 세 파일도 통과했다. 포트 연결은 새 선언만 반환하고 바깥 참조는 전체 게임에서 검사한다. 다음은 변환·연결·배선 조립을 CLI로 완결해 SDK와 대조하고 새 브라우저 시험도 함께 실행한다.
+
 ## 2026-12-20 KST · H74a · 공간 필드의 설치 경로와 온도차
 
 - `packages/cli/build.mjs`의 공개 경로 표, `examples/ridge.{air,point}.json`, `tests/{consumer.mjs,temperature.test.ts}`, 명령 가이드. `npm --prefix packages/cli run build`가 `Missing public engine export for .../field/index.js`로 실패한 뒤 `everlight-engine/field` 매핑을 추가해 성공했다. 공간 필드 원문 검토용 `src/{core,review}.ts`·`tests/spatial-review.test.ts`는 코어 세션의 `f64c8cc`다.

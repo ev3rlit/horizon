@@ -1,35 +1,19 @@
-import { z } from 'zod'
 import {
   audioMeter,
-  cadence,
   compileMeterResult,
   compileMotionResult,
-  frequency,
   meterSchema,
   motionOptions,
   motionSchema,
   peak,
   rms,
 } from './core.js'
-import { passThrough, readFile } from './contracts.js'
+import { readFile } from './contracts.js'
+import { samplingClock, timing } from './cadence.js'
 import { comparisonInputs, located, readOperand, type SourceDocument } from './input.js'
 import { mapSources } from './locations.js'
-import { elapsed } from './program.js'
-import { inputFile, text, unwrap } from './protocol.js'
+import { inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
-
-const timing = z.strictObject({
-  cadence: meterSchema.shape.clock.shape.id.describe('Name of this sampling clock'),
-  frequency: meterSchema.shape.clock.shape.trigger.shape.count.describe('Number of ticks per window'),
-  window: text.describe('Elapsed duration of one window (default 1s)').optional(),
-  passThrough,
-})
-
-function clock(args: z.output<typeof timing>) {
-  const window =
-    args.window === undefined ? undefined : elapsed(args.window, undefined, ['arguments', 'window'])
-  return cadence(args.cadence, frequency(args.frequency, window))
-}
 
 export const createMeter = operation({
   effect: 'read',
@@ -40,7 +24,11 @@ export const createMeter = operation({
   args: timing.extend({ analysis: meterSchema.shape.analysis.shape.kind.optional() }),
   result: meterSchema,
   run({ command }, args) {
-    const doc = audioMeter(command.resource.id!, clock(args), args.analysis === 'peak' ? peak() : rms())
+    const doc = audioMeter(
+      command.resource.id!,
+      samplingClock(args),
+      args.analysis === 'peak' ? peak() : rms(),
+    )
     return unwrap(compileMeterResult(doc)).ir
   },
 })
@@ -61,7 +49,7 @@ export const createMotion = operation({
   result: motionSchema,
   async run({ env, command }, args) {
     const shared = comparisonInputs(env)
-    const tick = clock(args)
+    const tick = samplingClock(args)
     const docs = new Map<Operand, SourceDocument>()
     for (const key of Object.keys(operands) as Operand[]) {
       const file = args[key]

@@ -434,6 +434,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const [name, value] of Object.entries({
     'stage.json': wiringDoc.game,
     'sound.json': sound,
+    'body.entity.json': wiringDoc.game.entities.find((e) => e.id === sound.target.ref.entity),
+    'body.input.json': sound.target,
+    'body.range.json': sound.target.range,
     'gauge.json': gauge,
     'partial.signals.json': { ...wiringDoc, bindings: [sound] },
   })) {
@@ -508,6 +511,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'create-inlet',
+      verb: 'create',
+      resource: { kind: 'port', id: 'Body.gravity' },
+      arguments: { file: 'body.range.json', direction: 'input', cadence: 'physics', frequency: 60 },
+    },
+    {
+      ...request,
+      requestId: 'publish-inlet',
+      verb: 'attach',
+      resource: { kind: 'port' },
+      arguments: { file: 'body.entity.json', with: 'body.input.json' },
     },
     {
       ...request,
@@ -943,6 +960,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.deepEqual(byId.get('create-inlet').value, sound.target)
+    assert.equal(byId.get('publish-inlet').value.components[0].port.direction, 'input')
     assert.equal(byId.get('gravity-requirements').value.uses[0].rule, 'Link#physics')
     assert.equal(byId.get('linked-fall').value.links[0].target, 'Stone.gravity')
     assert.equal(byId.get('linked-fall').value.state.values['Stone.height'], 97.875)

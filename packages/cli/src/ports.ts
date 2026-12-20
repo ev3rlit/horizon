@@ -5,6 +5,7 @@ import { passThrough } from './contracts.js'
 import { locationSchema } from './locations.js'
 import { context, identifiers, inspect, list, page, ruleAt, slice, view } from './members.js'
 import { author, entityId } from './program.js'
+import { createPort, attachPort, terminalSchemas } from './port-authoring.js'
 import { reject } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -58,9 +59,11 @@ export const portResource: Resource = {
   kind: 'port',
   aliases: ['ports'],
   summary: 'Published component ports and the rules that require them',
-  schemas: { port: portSchema, 'port-use': portUseSchema },
+  schemas: { port: portSchema, 'port-use': portUseSchema, ...terminalSchemas },
   identifiers: identifiers((plan) => Array.from(ports(plan), (row) => row.id)),
   operations: [
+    createPort,
+    attachPort,
     operation({
       ...view,
       verb: 'get',

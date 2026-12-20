@@ -477,6 +477,29 @@ node -e "const a=require('node:assert/strict')
 - `inspect port`의 `uses`는 해당 포트를 명시적으로 요구하는 규칙이다. `matched`는 전체 개수다. `--offset`과 `--limit`으로 사용처나 포트 목록을 나눠 읽는다. `path`는 연결된 게임 IR 안의 경로다.
 - `export port`의 기본 결과는 방향·범위·좌표계·시계를 담은 `get schema port` 형식이다. `--emit signal`은 출력, `--emit inlet`은 입력 방향이 있어야 한다. 저장한 세션을 읽으려면 파일 대신 `--session <이름>`을 지정한다.
 
+### 엔티티에 포트 공개하기
+
+앞에서 만든 `walker.json`은 한 걸음에 2m를 이동한다. 보폭 `Walker.stride`를 0~10m 출력으로 공개하고 `move` 규칙이 그 포트를 요구하도록 선언한다. 마지막에 다시 게임으로 연결하면 엔진이 두 선언의 호환성을 확인한다.
+
+```sh
+printf '%s\n' '{"unit":"m","min":0,"max":10}' |
+  everlight create port Walker.stride --direction output --cadence walk --frequency 1 \
+    --stdin --pass-through > stride.signal.json
+everlight create game -f walker.json --pass-through |
+  everlight export rule 'Walker#move' --stdin --pass-through |
+  everlight attach port --stdin --with stride.signal.json --pass-through > step.rule.json
+everlight attach port -f walker.json --with stride.signal.json --pass-through |
+  everlight override entity Walker --stdin --with step.rule.json --pass-through |
+  everlight create game --stdin --pass-through > walk.game.json
+everlight inspect port Walker.stride -f walk.game.json --json > stride.use.json
+node -e "const v=require('./stride.use.json').value
+  require('node:assert/strict').equal(v.uses[0].rule, 'Walker#move')"
+```
+
+- `create port`의 입력은 `get schema range` 형식이다. `--direction output`은 변환 전 신호를, `--direction input`은 입력 포트를 만든다. 좌표계는 기본 `scalar`이며 `--space`로 지정할 수 있다. 입력에는 `--frequency`가 필요하다. 출력에는 시계 이름만 지정할 수 있다.
+- `attach port`의 `--with`는 단일 선언이나 배열이다. 엔티티에 같은 칸의 두 방향을 공개하면 `both`가 된다. 파생 값은 출력만 허용한다. 규칙에서는 같은 요구 조건을 한 번만 기록한다.
+- `create port`는 선언 구조를 검사한다. 엔티티에 붙일 때 범위·초기값·시계를 확인하고 게임에 연결할 때 규칙이 요구한 포트가 실제로 공개됐는지 확인한다. `attach port`의 결과를 다시 합성할 수 있다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.
