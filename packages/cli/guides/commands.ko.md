@@ -1017,6 +1017,32 @@ node -e "require('node:assert/strict').deepEqual(require('./route.temperatures.j
 
 `--point`와 `--columns` 중 하나만 쓴다. `--emit`은 단일 지점에서만 지원한다. `get schema field-columns`와 `get schema field-readings`로 입력과 결과를 확인한다. 한 번에 최대 65,536개 지점까지 받는다. 길이가 다르면 `field.length`를 반환한다. 한 좌표라도 범위를 벗어나 `field.outside`가 발생하면 부분 결과 없이 해당 축과 인덱스를 반환한다.
 
+### 경사로의 높이와 법선 읽기
+
+[경사로](../examples/ramp.surface.json)는 X 방향으로 4 m를 갈 때 1 m 높아진다. 반경은 10 cm를 m로 변환하는 식으로 선언했다. [한 지점](../examples/dock.point.json)과 [이동 경로](../examples/dock.route.yaml)의 가운데 표본을 비교할 수 있다.
+
+```sh
+ramp=examples/ramp.surface.json
+everlight validate surface -f "$ramp" --json
+everlight inspect surface -f "$ramp" --json > ramp-summary.json
+everlight query surface -f "$ramp" --point examples/dock.point.json --pass-through > dock-hit.json
+everlight query surface -f "$ramp" --columns examples/dock.route.yaml --pass-through > dock-path.json
+everlight export surface -f "$ramp" --emit radius --pass-through |
+  everlight query measure --stdin --pass-through > dock-radius.json
+node -e "const a=require('node:assert/strict')
+  const p=require('./dock-hit.json'), route=require('./dock-path.json')
+  a.deepEqual(p.position,[2,0.5,1])
+  a.deepEqual(route.heights,[0,0.5,1])
+  a.deepEqual(route.normals.slice(3,6),p.normal)
+  a.ok(Math.abs(p.normal[0]/p.normal[1]+0.25)<1e-12)
+  a.equal(require('./ramp-summary.json').value.surface.radius.value,0.1)
+  a.deepEqual(require('./dock-radius.json'),{kind:'quantity',unit:'m',value:0.1})"
+```
+
+- `compile surface`는 원래 반경 식을 보존하고 `inspect surface`는 평가한 반경과 격자·높이 범위를 보여 준다. `export surface --emit field`로 높이 필드를 분리할 수 있다.
+- `--point`는 위치와 위쪽 단위 법선을 각각 `[x,y,z]` 순서로 반환한다. `--columns`는 `heights[i]`와 `normals`의 `3*i`부터 세 값을 한 쌍으로 사용한다. 한 번에 32,768개 지점까지 받는다. `get schema surface-point`, `get schema surface-columns`와 `get schema surface-readings`로 입출력 구조를 확인한다.
+- 두 축의 길이나 좌표계가 다르거나, `reject`인 경사로를 벗어나면 결과 전체가 실패한다. `field.outside`의 경로가 `["x",1]`이면 두 번째 지점의 X 좌표를 확인한다. `field.resolution`은 지정한 반경으로 주변 두 좌표나 기울기를 수치로 구별할 수 없다는 뜻이다.
+
 ### 표고 파일에서 지면 높이 읽기
 
 `inspect elevation`은 원본 표고 격자의 한 변에 있는 표본 수와 전체 개수를 반환한다. `export elevation`은 0부터 세는 열·행과 표본 수로 구역을 잘라 별도의 공간 필드로 내보낸다. 아래 구역은 Stokksnes 중심에서 북쪽으로 4 km 떨어진 경사면을 포함한다.

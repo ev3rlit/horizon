@@ -1270,6 +1270,32 @@ try {
       read: async (file) => positions.get(file) ?? env.read(file),
     },
   )
+  {
+    const args = ['surface', '-f', examples + 'ramp.surface.json']
+    const pointFile = examples + 'dock.point.json'
+    const columns = examples + 'dock.route.yaml'
+    const ok = await success(['validate', ...args])
+    await success(['validate', ...args, '--pass-through'])
+    const surface = await success(['compile', ...args])
+    const info = await success(['inspect', ...args])
+    assert.deepEqual(ok.value.radius, info.value.surface.radius)
+    for (const key of ['field', 'radius']) {
+      const data = await success(['export', ...args, '--emit', key])
+      assert.deepEqual(data.value, surface.value[key])
+    }
+    const point = await success(['query', ...args, '--point', pointFile])
+    const path = await success(['query', ...args, '--columns', columns])
+    assert.deepEqual(path.value.normals.slice(3, 6), point.value.normal)
+    const tooShort = structuredClone(point)
+    tooShort.value.normal.pop()
+    sample(key('query', 'surface', 'response'), 'missing normal component', tooShort, false)
+    const invalidRadius = structuredClone(info)
+    invalidRadius.value.surface.radius.value = 0
+    sample(key('inspect', 'surface', 'response'), 'zero sampling radius', invalidRadius, false)
+    const mixed = request(['query', ...args, '--point', pointFile])
+    mixed.arguments.columns = columns
+    sample(key('query', 'surface', 'command'), 'point and columns', mixed, false)
+  }
   const missingZ = structuredClone(lookup)
   delete missingZ.value.steps[0].z
   sample(key('connect', 'field', 'response'), 'missing second signal', missingZ, false)

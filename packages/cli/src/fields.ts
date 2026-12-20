@@ -4,13 +4,12 @@ import {
   compileFieldResult,
   fieldSchema,
   inspectField,
-  pointSchema,
   sample,
   sampleSchema,
-  spaceSchema,
   windowSchema,
 } from './core-field.js'
 import { createField } from './field-authoring.js'
+import { columnReader, readPoint, spatialInputs } from './spatial-query.js'
 import { extendSignal } from './connection.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source, type Source } from './input.js'
@@ -21,8 +20,7 @@ const subject = z.strictObject({ ...source, passThrough })
 const kind = fieldSchema.shape.kind
 // Two coordinate columns and their result remain below the declaration
 // tree budget. Typed arrays never cross the portable command boundary.
-const column = z.array(z.number()).max(65_536)
-const columns = z.strictObject({ space: spaceSchema, x: column, z: column })
+const { column, columns, sample: readColumns } = columnReader(65_536)
 const readings = z.strictObject({ unit: unitSchema, values: column })
 async function prepare(env: Environment, args: Source) {
   const doc = await readSource(env, args)
@@ -113,8 +111,7 @@ export const field: Resource = {
       verb: 'query',
       summary: 'Read one point or an ordered pair of coordinate columns',
       args: subject.extend({
-        point: inputFile('Point in the grid coordinate system (- for stdin)').optional(),
-        columns: inputFile('Coordinate system and equal-length x and z arrays (- for stdin)').optional(),
+        ...spatialInputs,
         emit: z.enum(['quantity', 'measure']).optional(),
       }),
       conditions: [
@@ -129,20 +126,12 @@ export const field: Resource = {
         const files = comparisonInputs(env)
         const plan = await prepare(files, args)
         if (args.columns !== undefined) {
-          const doc = await readOperand(files, args.columns, 'columns')
-          return doc.interpret((raw) => {
-            const { space, x, z } = columns.parse(raw)
-            const result = unwrap(plan.readMany(space, Float64Array.from(x), Float64Array.from(z)))
-            return { unit: result.unit, values: Array.from(result.values) }
-          })
+          const result = await readColumns(files, args.columns, plan.readMany)
+          return { unit: result.unit, values: Array.from(result.values) }
         }
-        const location = await readOperand(files, args.point!, 'point')
-        return location.interpret((raw) => {
-          const at = pointSchema.parse(raw)
-          // Reject invalid coordinates even when forwarding a deferred measurement.
-          const value = unwrap(plan.read(at))
-          return args.emit === 'measure' ? sample(plan.ir, at) : value
-        })
+        // Reject invalid coordinates even when forwarding a deferred measurement.
+        const { at, value } = await readPoint(files, args.point!, plan.read)
+        return args.emit === 'measure' ? sample(plan.ir, at) : value
       },
     }),
   ],

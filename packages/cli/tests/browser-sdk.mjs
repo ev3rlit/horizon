@@ -459,7 +459,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const air = builtins + 'ridge.air.json'
   const summitPoint = builtins + 'ridge.point.json'
   const ridgeColumns = builtins + 'ridge.route.yaml'
-  for (const key of [air, summitPoint, ridgeColumns]) files.push([key, await get(join(dir, key))])
+  const rampFile = builtins + 'ramp.surface.json'
+  const dockPoint = builtins + 'dock.point.json'
+  const dockRoute = builtins + 'dock.route.yaml'
+  for (const key of [air, summitPoint, ridgeColumns, rampFile, dockPoint, dockRoute])
+    files.push([key, await get(join(dir, key))])
   for (const [name, content] of await ridgeInputs(builtins, cli)) {
     await writeFile(join(dir, name), content)
     files.push([name, content])
@@ -1121,6 +1125,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'dock-surface',
+      verb: 'inspect',
+      resource: { kind: 'surface' },
+      arguments: { file: rampFile },
+    },
+    {
+      ...request,
+      requestId: 'dock-at',
+      verb: 'query',
+      resource: { kind: 'surface' },
+      arguments: { file: rampFile, point: dockPoint },
+    },
+    {
+      ...request,
+      requestId: 'dock-path',
+      verb: 'query',
+      resource: { kind: 'surface' },
+      arguments: { file: rampFile, columns: dockRoute },
+    },
+    {
+      ...request,
       requestId: 'ridge-lookup',
       verb: 'connect',
       resource: { kind: 'field' },
@@ -1700,6 +1725,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.equal(byId.get('dock-surface').value.surface.radius.value, 0.1)
+    assert.deepEqual(byId.get('dock-at').value.position, [2, 0.5, 1])
+    assert.deepEqual(byId.get('dock-path').value.heights, [0, 0.5, 1])
+    assert.deepEqual(byId.get('dock-path').value.normals.slice(3, 6), byId.get('dock-at').value.normal)
     assert.deepEqual(byId.get('readout-new').value.content, [
       '북풍 ',
       { kind: 'valueAt', path: ['data', 1], labels: { 0: '고요' } },

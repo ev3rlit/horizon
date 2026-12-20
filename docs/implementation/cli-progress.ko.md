@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H119a · 지면의 높이와 단위 법선 조회
+
+- `packages/cli/src/{core-field,fields,spatial-query,surfaces,index}.ts`, `tests/{surfaces.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/{ramp.surface.json,dock.point.json,dock.route.yaml}`, `README.md`와 `guides/commands.ko.md`. `validate|compile|inspect|query|export surface`가 공개 `compileSurfaceResult`, `inspectSurface`, `read`와 `readMany`를 사용한다. 점·좌표 열 입력은 `field`와 공유한다. 첫 두 예제는 코어 `docs/field.ko.md`의 실제 선언을 출력해 만들었다.
+- 구현 전 4건 실패. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{surfaces,fields,field-columns,field-authoring,surface-review,completion-conditions}.test.ts` 23건, 한도 확인을 추가한 `{surfaces,field-columns,field-signals,command-schema}` 20건 통과. 32,768점의 높이와 XYZ 법선을 전달하고 32,769점은 거부한다. `[2,0.5,1]`에서 기울기 0.25와 경계 표본을 검사기·직접 API와 대조했고 잘못된 좌표와 반경은 원문을 가리킨다.
+- `npm --prefix packages/cli run test:schemas` 784개 컴파일, 933건 승인·968건 거부. 예제와 문서 링크 89개 통과. 이번 Worker 3건은 설치 검증 전이다. 다음은 `inspect field|surface --inspector`로 동일한 공간 요약을 읽어 기존 검사기와 직접 대조한다.
+
 ## 2026-12-20 KST · H118c · 패키지 폴더와 저장소 루트에서 같은 작품으로 SDK 대조
 
 - `packages/cli/tests/{repository.ts,pipeline.test.ts,requests.test.ts}`. 프로세스와 같은 저장소 루트를 실제 파일 호스트로 지정하고 원본 요청의 프로젝트 토큰 `.`을 유지한다. 실행 서비스, 명령 예제, 루트 설정은 그대로다.

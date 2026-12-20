@@ -8,6 +8,7 @@ import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { measure } from './measures.js'
 import { field } from './fields.js'
+import { surfaces } from './surfaces.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
 import { track } from './tracks.js'
@@ -69,6 +70,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...observations,
     measure,
     field,
+    surfaces,
     inspection,
     readouts,
     track,
