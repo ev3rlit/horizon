@@ -8,6 +8,7 @@ import {
   pluginLockSchema,
   quantitySchema,
   reviewer,
+  type ConstraintInspection,
   type Definition,
   type ReviewFailure,
   type StreamSummary,
@@ -15,7 +16,7 @@ import {
 } from './core.js'
 import { playheadSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { rigSummary, skeletonSummary, jointPose } from './joint-contracts.js'
+import { rigSummary, skeletonSummary, jointPose, jointId, constraintResult } from './joint-contracts.js'
 import {
   comparisonInputs,
   readOperand,
@@ -69,6 +70,14 @@ const streaming = z.strictObject({
   bodies: z.int().nonnegative(),
   deferred: z.array(z.strictObject({ chunk: text, asset: text })),
 }) satisfies z.ZodType<StreamSummary>
+const sourceSpan = locationSchema.pick({ source: true, start: true, end: true, file: true })
+const inspection = z.strictObject({
+  tip: jointId,
+  target: jointId,
+  result: constraintResult,
+  after: z.array(constraintResult.shape.index),
+  source: sourceSpan,
+}) satisfies z.ZodType<ConstraintInspection>
 const linked = z.strictObject({
   kind: z.enum([
     'world',
@@ -110,9 +119,8 @@ const linked = z.strictObject({
   posture: z
     .strictObject({
       pose: jointPose,
-      sources: z
-        .array(locationSchema.pick({ source: true, start: true, end: true, file: true }))
-        .nonempty(),
+      sources: z.array(sourceSpan).nonempty(),
+      constraints: z.array(inspection).nonempty().optional(),
       driver: quantitySchema.optional(),
     })
     .optional(),
@@ -274,7 +282,13 @@ export const sourceReview: Resource = {
         const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined
         const driver = doc?.interpret((raw) => unwrap(measureResult(raw)))
         checkCancelled(env.signal)
-        const answer = tools.preview({ ...input, through, ...(driver && { driver }) })
+        // As in Studio, request links from solved constraints to their original goals.
+        const answer = tools.preview({
+          ...input,
+          through,
+          traceConstraints: true,
+          ...(driver && { driver }),
+        })
         if (doc && !answer.ok && answer.error.path[0] === 'driver') {
           const diagnose = doc.diagnoseWith((path) => (path[0] === 'driver' ? path.slice(1) : path))
           throw new LocatedFailure(answer.error, diagnose(answer.error))

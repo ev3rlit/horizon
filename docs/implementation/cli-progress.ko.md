@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H116c · Studio와 같은 목표 관절 원문 위치
+
+- `packages/cli/src/{core,review}.ts`, `tests/{constraint-review.test.ts,schema-contracts.mjs}`, `README.md`, `guides/commands.ko.md`. `674d81f`의 Studio 어댑터와 같이 `reviewer().preview`에 `traceConstraints: true`를 요청한다. `posture.constraints`에는 손목과 목표 이름, 실행 결과, 의존 관계, 목표의 원문 구간이 포함된다. 동작 작성과 검토의 가이드 링크를 보강했다.
+- 변경 전 JSON·YAML 미리보기 2건에서 제약 결과가 없었다. 정의 탐색과 순환을 피하는 자동완성 2건은 이미 동작했다. 전용 tsc, `node --import tsx --test packages/cli/tests/{constraint-review,rig-review,rig-constraints,blend-review,command-schema}.test.ts` 20건 통과. `npm --prefix packages/cli run test:schemas` 724개 컴파일, 823건 승인·884건 거부. BOM과 CRLF의 한국어 YAML 및 JSON 양쪽에서 Studio 보고서 일치. `tests/guide-links.mjs`로 링크 78개 확인.
+- 현재 코어 tarball에는 `constrainResult`와 자세가 있고 `traceConstraints`는 아직 없다. `preview source -f packages/cli/examples/grab.rig.yaml --at 750ms --json`에서 소스는 `posture.constraints[0].target`이 `Handle`이다. 이 선택 항목의 설치본 확인에는 새 검토 API가 포함된 배포본이 필요하다. 다음은 공개 카메라·프레임 API와 Studio 캡처 경계를 확인하고 지원되는 관측을 실제 월드에서 대조하기다.
+
 ## 2026-12-20 KST · H116b · 제약 조각 작성과 의존 순서 보존
 
 - `packages/cli/src/{core-animation,index,constraint-authoring,rig-authoring}.ts`, `tests/{constraint-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create two-bone`과 `create reach`는 공용 생성자로 축과 목표를 선언한다. `get constraints`와 `export constraint`는 참조가 끊긴 초안도 읽는다. `compose rig --with`는 입력 리그부터 확인한 다음 `constrainResult`로 조각을 추가하고 전체를 컴파일한다. 빈 목록은 원본을 유지한다.

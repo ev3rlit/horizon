@@ -763,6 +763,10 @@ try {
     const bent = structuredClone(chain)
     bent.value.pole = [0, 1]
     sample(key('create', 'two-bone', 'response'), 'missing third axis component', bent, false)
+    const goal = await success(['preview', 'source', '-f', armFile, '--at', '750ms'], previewHost)
+    const invalidTarget = structuredClone(goal)
+    delete invalidTarget.value.posture.constraints[0].source
+    sample(key('preview', 'source', 'response'), 'reach with no source span', invalidTarget, false)
     const grip = await success(['inspect', ...arm, '--at', '750ms', '--trace'])
     await success(['compile', ...arm, '--emit', 'constraints'])
     const order = await success(['compile', ...arm, '--emit', 'steps'])

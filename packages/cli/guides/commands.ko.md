@@ -784,6 +784,8 @@ node -e "const a=require('node:assert/strict'),near=require('./arm.near.json').v
 - `compile rig --emit constraints`는 선언한 순서를, `--emit steps`는 읽고 바꾸는 관절과 의존 관계를 실행 순서로 보여 준다. `after`는 먼저 계산해야 하는 제약의 선언 번호다. 번호는 0부터 시작한다.
 - `inspect rig --trace`는 한 자세의 제약 계산을 설명한다. `distance`와 `residual`은 좌표계의 길이 단위다. `trace rig --joint Wrist --timeline`은 여러 자세에서 손목의 경로를 읽는다. `outside: reject`로 도달하지 못하면 `animation.unreachable`, 목표 참조 위치, 실패한 `observed.sample` 번호와 `observed.time`을 반환한다. 성공한 앞 표본은 보내지 않는다.
 
+`everlight preview source -f examples/grab.rig.yaml --at 750ms --json`의 `value.posture.constraints`는 Studio와 같은 실행 순서로 손목, 목표, 선행 제약, 도달 결과와 목표 이름의 원문 범위를 제공한다. 이 필드는 제약 원문 추적을 제공하는 코어에서 제약이 있는 리그를 읽을 때 나온다. `resolve source`로 목표 관절이 선언된 위치를 찾고 `complete source`로 순환을 만들지 않는 후보를 확인한다.
+
 ### 두 마디 팔에 목표를 지정하기
 
 기존 팔의 계층과 동작을 분리해 제약이 없는 리그를 만든다. 손잡이를 향하는 제약을 더하고 원래 예제와 같은지 확인한다.

@@ -121,7 +121,12 @@ export {
   type Trials,
 } from '../../../src/engine/trials/index.js'
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
-export { partSummarySchema, reviewer, type ReviewFailure } from '../../../src/engine/review.js'
+export {
+  partSummarySchema,
+  reviewer,
+  type ReviewFailure,
+  type ConstraintInspection,
+} from '../../../src/engine/review.js'
 export { fieldSummarySchema } from '../../../src/engine/field/index.js'
 export {
   declarationReader,
