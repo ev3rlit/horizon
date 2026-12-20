@@ -122,6 +122,12 @@ try {
     import {music,stem,onOutput,crossfade,soundtrack,compileSoundtrack,type MusicFrame} from 'everlight-engine/audio'
     const themeMusic=music('Theme',stem('calm'),stem('alarm'),onOutput('ring',crossfade('alarm',seconds(2))))
     const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
+    import {pcm,type MixReport} from 'everlight-engine/audio'
+    const stemInput = pcm(48000,new Float32Array(128))
+    const renderedAudio:Result<MixReport> = compileSoundtrack(soundtrack(themeMusic)).mixInto(
+      0,{calm:stemInput,alarm:stemInput},pcm(48000,new Float32Array(128)),'clip')
+    // @ts-expect-error A mixer only accepts f32 channels.
+    pcm(44100,new Float64Array(16))
     // @ts-expect-error Crossfades require explicit durations.
     crossfade('alarm',2)
     // @ts-expect-error A device handle is not a game output.

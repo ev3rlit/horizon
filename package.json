@@ -49,6 +49,7 @@
     "test:buffer": "npm run build:core && node --import tsx --test tests/composition-buffer.test.ts tests/composition-fields.test.ts && node tests/event-buffer-mix.mjs && node --expose-gc tests/event-buffer-lifetime.mjs",
     "test:composition": "node --import tsx --test tests/composition*.test.ts",
     "test:domains:audio": "node --import tsx tests/audio-motion.mjs",
+    "test:audio:mix": "node --import tsx tests/music-recordings.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
     "test:field:survey": "node --import tsx tests/field-survey.mjs",
     "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",

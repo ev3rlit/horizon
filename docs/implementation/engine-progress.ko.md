@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 실제 두 녹음의 PCM 혼합, 실패 원자성과 외부 신호 비교
+
+- `5e8f0d6`의 [음악 기록](../audio.ko.md#재생-기록을-pcm으로-듣기)에 `mixInto`를 연결했다. `src/engine/audio/{pcm,envelope,soundtrack,index}.ts`에서 주파수별 첫 프레임과 남은 소수 시각을 분리해 전환을 읽는다. 입력은 ±1 이내의 채널별 f32, 출력 과부하는 거부·제한·그대로 보존 중 선택한다. 각 블록은 모든 샘플의 검사를 통과한 뒤 한 번만 게시한다. 장치와 파일 객체가 IR에 들어가지 않는다.
+- `tests/composition-music-pcm.test.ts`, `artifacts/engine/music-pcm-{red,first,check}.log`에서 미구현을 거쳐 8~384 kHz, 마이크로초 전환, 마지막 틱, 같은 샘플 안의 두 신호, 분할·탐색, 과부하·분리·겹침·재진입을 검사했다. BigInt 기준 163,536개 프레임과 최대 차이는 2.981×10⁻⁸ 미만이다. `npm run check`, 음악 16건, 합성 752건, 11월드와 `music-pcm-guide.log` 예제 4건이 통과했다.
+- `tests/music-recordings.mjs`와 `npm run test:audio:mix`에서 기존 `assets/field-audio/{wind,water}.ogg`를 9초씩 사용했다. `music-field-first/comparison.json`에 44.1/48 kHz 스테레오 1,657,800개 샘플과 FFmpeg 8.0.1의 독립 혼합 결과가 있다. 최대 차이는 약 2.98×10⁻⁸, 100 ms 단위 ECS 계측 180회의 최대 차이는 5.0×10⁻⁷ dB 이하였다. 같은 경로에 WAV와 입력 JSON을 남겼다. 기기 재생 지연은 측정하지 않았다. `music-pcm-isolated.log`에서 분리된 검사와 9개 월드, `music-pcm-installed.log`에서 설치된 소비자 검사 통과. 공유 `package.json`과 `tests/consumer.mjs`에는 해당 검사만 추가했다.
+- 다음은 음악과 입자 선언이 언어 서버에서 게임 문서로 분류되는 문제를 재현한다. 스키마 생성·설치·CLI·편집 도구가 같은 등록 선언을 공유하고, 사용자 스키마를 추가·제거·교체하는 경로를 검증한다.
+
 ## 2026-12-20 KST · 게임의 확정 출력에서 적응형 음악 전환을 재생
 
 - `f328917` 뒤 [오디오 가이드](../audio.ko.md)와 `src/engine/audio/{schema,music,soundtrack,envelope,index}.ts`에 첫 음원·발신자·경로 편집과 재생 기록을 구현했다. `when`, `emit`, `onEmit`은 그대로 사용한다. `src/engine/composition/overrides.ts`가 음원과 신호 이름을 구분하고 `chrono/ticks.ts`의 같은 시각 검색을 `vfx/sequence.ts`와 공유한다. 도중에 전환하면 현재의 모든 게인에서 출발한다. `seconds(0)`은 즉시 전환하며 같은 신호를 다시 받아도 도착을 미루지 않는다. 음원 최대 32개·출력 최대 4,096개 범위다.

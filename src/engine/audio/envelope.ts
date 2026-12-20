@@ -18,13 +18,18 @@ export function angleTo(from: readonly number[], target: number) {
 }
 
 export function gainsAt(part: Transition | undefined, tick: number, gains: Float64Array) {
+  return gainsAfter(part, part ? tick - part.tick : 0, gains)
+}
+
+/** Audio can address fractional ticks. Subtract the start while the sample
+ * index is still integer so that a late seek never rounds a short fade. */
+export function gainsAfter(part: Transition | undefined, elapsed: number, gains: Float64Array) {
   const target = part?.target ?? 0
-  if (!part || tick >= part.tick + part.length || !part.angle) {
+  if (!part || elapsed >= part.length || !part.angle) {
     gains.fill(0)
     gains[target] = 1
     return 1
   }
-  const elapsed = tick - part.tick
   if (!elapsed) {
     gains.set(part.from)
     return 0

@@ -113,3 +113,45 @@ node --import tsx --test tests/composition-music*.test.ts
 npm run test:schemas
 npm run test:consumer
 ```
+
+## 재생 기록을 PCM으로 듣기
+
+`pcm(sampleRate, ...channels)`에는 채널마다 한 개의 `Float32Array`를 전달한다. 소스와 결과 버퍼의 샘플링 주파수, 채널 수, 길이가 같아야 한다. `mixInto`의 첫 인자는 블록 첫 프레임의 절대 번호다. 초를 지정하는 `read`와 단위가 다르다. 각 소스에도 같은 위치에서 시작하는 구간을 준다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { music, stem, onOutput, crossfade, soundtrack, compileSoundtrack, pcm } from 'everlight-engine/audio'
+
+const ridge = music('Ridge',
+  stem('air'), stem('river'),
+  onOutput('approach', crossfade('river', seconds(2))),
+)
+const walk = compileSoundtrack(soundtrack(ridge, {
+  time: 1, rule: 'Bridge.near', entity: 'Bridge', name: 'approach', value: 1,
+}))
+const block = v => pcm(48000, new Float32Array(128).fill(v))
+const output = block(0)
+const mixed = walk.mixInto(96000, { air: block(0.4), river: block(0.2) }, output)
+assert.ok(mixed.ok)
+assert.equal(mixed.value.frames, 128)
+assert.ok(Math.abs(output.channels[0][0] - 0.6 * Math.SQRT1_2) < 1e-7)
+```
+
+엔진은 프레임 번호를 기준으로 전환 시점을 계산한다. 44.1 kHz처럼 샘플 간격이 정수 마이크로초로 표현되지 않을 때도 게임 틱 사이의 위치를 유지한다. 블록 크기나 호출 순서를 바꿔도 같은 위치에 같은 입력을 주면 출력이 같다.
+
+입력은 −1부터 1까지의 유한한 값이다. `sampleRate`는 1~1,000,000 Hz 정수, 채널은 1~32개, 블록은 1~65,536프레임이다. 공유 메모리, 분리된 버퍼, 겹치는 출력 채널, 입력과 출력의 메모리 중첩을 거부한다. 여러 음원이 같은 입력 버퍼를 읽을 수는 있다. 음소거 상태의 입력도 검사한다. 검사나 혼합 도중 실패하면 결과 버퍼를 갱신하지 않는다.
+
+| 네 번째 인자 | 혼합 결과가 ±1을 넘을 때 |
+| --- | --- |
+| `'reject'` (기본) | `audio.overload`에 채널, 블록 내 위치, 절대 프레임과 값을 남긴다. |
+| `'clip'` | ±1로 자른다. `clipped`에서 실제로 잘린 샘플 수를 읽는다. |
+| `'float'` | 범위를 넘긴 값을 유지한다. [레벨 계측기](domains.ko.md)로 넘기기 전에 범위를 확인한다. |
+
+`peak`는 자르기 전 절댓값의 최댓값이며 `overloads`는 범위를 넘긴 샘플 수다. 음원 디코딩과 반복 구간은 호스트가 결정한다. 아래 검사는 기존 바람과 물소리 녹음을 각각 9초씩 사용한다. [FFmpeg afade](https://ffmpeg.org/ffmpeg-filters.html#afade)의 `qsin` 곡선과 [amix](https://ffmpeg.org/ffmpeg-filters.html#amix)로 별도의 기준 신호를 만들고 두 채널의 샘플과 100 ms 단위 ECS 계측값을 비교한다.
+
+```sh
+npm run test:audio:mix
+```
+
+FFmpeg가 필요하다. `artifacts/music` 아래에 `foothills.soundtrack.json`, 44.1 kHz 및 48 kHz WAV 파일과 `comparison.json`을 남긴다. `OUT`으로 경로를 바꿀 수 있다.

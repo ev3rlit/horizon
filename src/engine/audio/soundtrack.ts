@@ -5,6 +5,7 @@ import { checkTree, freeze, walkData } from '../declarations.js'
 import { EngineFault, attempt, issue, schemaIssue, type Result } from '../result.js'
 import { soundtrackSchema, soundtrack, type Soundtrack, maxOutputs } from './schema.js'
 import { compileMusicResult, type MusicPlan, type Routing } from './music.js'
+import { mixer, type MixInto } from './pcm.js'
 import { gainsAt, angleTo, type Transition } from './envelope.js'
 
 export type MusicFrame = Readonly<{
@@ -19,6 +20,7 @@ export type SoundtrackPlan = Readonly<{
   music: MusicPlan
   transitions: readonly Transition[]
   duration: number
+  mixInto: MixInto
   read(time: number): Result<MusicFrame>
   branch(time: number, ...parts: ResultPart<Output>[]): Result<SoundtrackPlan>
 }>
@@ -140,6 +142,7 @@ function schedule(
     ir,
     music,
     transitions: Object.freeze(transitions),
+    mixInto: mixer(music.stems, transitions),
     duration,
     read,
     branch,
