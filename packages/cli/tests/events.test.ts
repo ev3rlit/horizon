@@ -133,9 +133,79 @@ test('SIGINT and a bounded idle timeout unsubscribe and keep NDJSON output parse
   assert.deepEqual(await done, [1, null])
   assert.equal(lines(output).length, 1)
   assert.equal(JSON.parse(error).error.code, 'task.cancelled')
-  const timed = call([...watch, '--follow', '--timeout', '120', '--filter', 'output.*'], 1)
+  const cursor = lines(output)[0].sequence
+  const timed = call(
+    [...watch, '--follow', '--after', String(cursor), '--timeout', '120', '--filter', 'output.*'],
+    1,
+  )
   assert.equal(timed.error.code, 'task.timeout')
-  assert.equal(timed.observed.cursor, lines(output)[0].sequence)
+  assert.equal(timed.observed.cursor, cursor)
+  assert.deepEqual(timed.observed.events, [])
+})
+test('a deadline preserves the requested cursor during the first read and advances it after filtering', async (t) => {
+  const { dir, flags, call, create } = await project(t)
+  const { latest } = call(create).value
+  assert.ok(latest > 1)
+  const host = localEnvironment(dir)
+  // Move the real task deadline at two specific I/O boundaries. Whether
+  // parsing this session takes 1 ms or 500 ms must not select the case.
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const [phase, after] of [
+    ['reading', 0],
+    ['reading', 2],
+    ['idle', 0],
+    ['idle', 2],
+  ] as const) {
+    const { command } = parseArgv(
+      [
+        ...watch,
+        ...flags,
+        '--follow',
+        '--filter',
+        'output.*',
+        ...(after ? ['--after', String(after)] : []),
+      ],
+      registry,
+      'deadline',
+    )
+    const calls: string[] = []
+    const result = await execute(
+      command,
+      {
+        ...host,
+        timeoutMs: 120,
+        async read(file) {
+          calls.push('read')
+          const bytes = await host.read(file)
+          if (phase === 'reading') t.mock.timers.tick(120)
+          return bytes
+        },
+        subscribeFile() {
+          return {
+            async next() {
+              calls.push('wait')
+              t.mock.timers.tick(120)
+            },
+            close() {
+              calls.push('close')
+            },
+          }
+        },
+      },
+      registry,
+    )
+    assert.ok(!result.ok)
+    assert.equal(result.error.code, 'task.timeout')
+    const idle = phase === 'idle'
+    assert.deepEqual(calls, idle ? ['read', 'wait', 'close'] : ['read', 'close'])
+    assert.deepEqual(result.observed, {
+      session: 'summit',
+      cursor: idle ? latest : after,
+      latest: idle ? latest : 0,
+      earliest: idle ? 1 : 0,
+      events: [],
+    })
+  }
 })
 test('the service awaits each observer, releases once on cancellation or failure, and never acknowledges a failed write', async (t) => {
   const { dir, call, create, flags } = await project(t)

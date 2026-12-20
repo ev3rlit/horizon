@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128d 후속 · 관측을 시작하기 전의 만료와 유휴 상태의 만료
+
+- `e11929f` 고정 사본에서 `npm --offline --prefix packages/cli run check` 통과, `npm --offline --prefix packages/cli test`는 744,847ms에 748/749. `events.test.ts:138`이 `task.timeout`의 커서를 8로 예상했으나 0이었다. SIGINT 검사는 통과했다. 변경 전 같은 사본에서 `node --import tsx --test --test-name-pattern='SIGINT and a bounded' packages/cli/tests/events.test.ts`는 1/1이었다.
+- `tests/events.test.ts`와 명령 가이드를 수정했다. 첫 읽기까지 제한 시간에 포함되므로 읽기가 끝나기 전에는 지정한 커서가 남는다. 실제 프로세스는 NDJSON 수신 후 SIGINT와 120ms 재개 만료를 검증한다. SDK에서는 실제 세션을 열고 타이머를 첫 읽기 도중과 필터 처리 후에 각각 만료시켜 초기 커서 생략·2 지정, 최신·최초 순번, 빈 이벤트와 단 한 번의 해제를 검증했다. 두 상태 모두 재현했다. 런타임 동작과 제한 시간은 그대로다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/events.test.ts` 6/6 및 타입 검사 통과. 최신 사본 전체 재검사가 남았다. 설치본 검사를 진행하며 Polar Relay 경로 검증을 이어간다.
+
 ## 2026-12-20 KST · H128d · 미끄러짐과 정지 이후에도 이어지는 연속 이동
 
 - `src/{core-physics,controllers,controller-route}.ts`, `examples/deck.path.yaml`, `tests/{controller-route.test.ts,deck-inputs.mjs,schema-contracts.mjs}`와 README·명령 가이드에 `simulate controller`를 추가했다. `waypoints`의 첫 점에서 시작해 동일한 계획의 `move`를 반복한다. 각 목표의 실제 도착점에서 다음 요청을 시작하며 상태·위치·거리·접촉을 따로 추출할 수 있다. `--emit positions`는 다시 입력할 수 있다.

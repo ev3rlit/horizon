@@ -2903,6 +2903,7 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `send event shelter --entity Scout --session summit`과 `apply changes --session summit -f examples/party.changes.yaml`도 현재 버전이 필요하다. `--dry-run`은 게시하지 않는다.
 - `.everlight.session.summit.json`은 체크포인트와 세대, 최근 512건의 이벤트를 함께 보관한다. `import session`은 게임 스냅샷을 새 이름으로 복원한다. 원래 세션의 달력, 도메인 부가 선언과 이력은 옮기지 않는다.
 - `watch events --json`에서 받은 `value.cursor`를 다음 `--after`에 넣는다. NDJSON은 마지막으로 처리한 행의 `sequence`를 쓴다. 순번은 게임 시간을 되돌려도 증가한다. `cursor.expired`가 나오면 현재 상태를 다시 읽고 보존된 범위에서 시작한다.
+- `--follow`의 제한 시간에는 첫 파일 읽기도 포함된다. `task.timeout`이 발생하면 `observed.cursor`는 확인을 마친 마지막 순번이다. 필터에 맞는 이벤트가 없어도 커서가 진행할 수 있다. 첫 읽기를 끝내지 못했다면 지정한 `--after` 값이 남고, 생략했다면 0이다.
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
