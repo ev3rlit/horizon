@@ -518,6 +518,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, rigFile), linkedRig)
   files.push([rigFile, linkedRig])
+  const timesFile = 'steps.yaml'
+  const times = '- at: 250ms\n- at: 0\n- at: 250ms\n'
+  await writeFile(join(dir, timesFile), times)
+  files.push([timesFile, times])
   const channelsFile = 'walk.pose.json'
   const walking = JSON.stringify(cli(['query', 'clip', '-f', stride, '--at', '250ms']).value)
   await writeFile(join(dir, channelsFile), walking)
@@ -692,6 +696,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'create',
       resource: { kind: 'rig' },
       arguments: { file: walkerSkeleton, motion: stride },
+    },
+    {
+      ...request,
+      requestId: 'step-trace',
+      verb: 'trace',
+      resource: { kind: 'rig' },
+      arguments: { file: rigFile, joint: 'Toe', timeline: timesFile },
     },
     {
       ...request,
@@ -1554,6 +1565,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     )
     assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))
     assert.deepEqual(byId.get('step-toe').value, byId.get('walker-toe').value)
+    const steps = byId.get('step-trace').value.frames
+    assert.deepEqual(steps[0].rotation, byId.get('walker-toe').value.rotation)
+    assert.deepEqual(steps[2], steps[0])
+    assert.notDeepEqual(steps[1], steps[0])
     assert.deepEqual(byId.get('walker-rest').value.rest.joints.Toe.position, [0, 0, 0.2])
     assert.ok(Math.abs(byId.get('walker-toe').value.position[1] - 0.1428732756031287) < 1e-12)
     assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])

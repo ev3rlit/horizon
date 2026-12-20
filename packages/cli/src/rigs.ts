@@ -14,9 +14,10 @@ import {
 import { overlaidSource } from './locations.js'
 import { driverFields, driverConditions, driverInput } from './motion-driver.js'
 import { elapsed } from './program.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { rigRecipes } from './rig-authoring.js'
+import { jointTrace, timeline, traceJoint } from './rig-trace.js'
 
 const { kind, skeleton, motion } = rigSchema.shape
 const input = z.strictObject({ ...source, passThrough })
@@ -53,7 +54,13 @@ export const rigs: Resource = {
   kind: 'rig',
   aliases: ['rigs'],
   summary: 'A linked skeleton driven by a clip or blend tree',
-  schemas: { rig: rigSchema, 'rig-summary': rigSummary, 'rig-motion': motion },
+  schemas: {
+    rig: rigSchema,
+    'rig-summary': rigSummary,
+    'rig-motion': motion,
+    'rig-timeline': timeline,
+    'joint-trace': jointTrace,
+  },
   suggestions: {
     async joint({ env, file }) {
       if (!file || file === '-') return []
@@ -62,6 +69,20 @@ export const rigs: Resource = {
   },
   operations: [
     ...rigRecipes,
+    operation({
+      ...readFile,
+      verb: 'trace',
+      summary: 'Read one joint over a complete ordered list of times and optional driver measures',
+      args: input.extend({
+        joint: jointId,
+        timeline: inputFile('1–4096 samples in rig-timeline format (- for stdin)'),
+      }),
+      result: jointTrace,
+      async run({ env }, args) {
+        const files = comparisonInputs(env)
+        return traceJoint(files, await prepare(files, args), args)
+      },
+    }),
     operation({
       ...readFile,
       verb: 'validate',

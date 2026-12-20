@@ -727,6 +727,14 @@ try {
     const frame = await success(['inspect', ...rig, '--at', '750ms'], reading)
     const picked = await success(['query', ...rig, '--joint', 'Toe', '--at', '750ms'], reading)
     assert.deepEqual(picked.value.position, frame.value.pose.joints.Toe.position)
+    const trail = await success(['trace', ...rig, '--joint', 'Toe', '--timeline', 'times.yaml'], {
+      ...reading,
+      read: async () => '- at: 750ms\n- at: 0\n',
+    })
+    assert.deepEqual(trail.value.frames[0].position, picked.value.position)
+    const incomplete = structuredClone(trail)
+    incomplete.value.frames[0].position.pop()
+    sample(key('trace', 'rig', 'response'), 'two coordinates', incomplete, false)
     const broken = structuredClone(frame)
     broken.value.rig.bindings[0].channels = []
     sample(key('inspect', 'rig', 'response'), 'unbound motion channel', broken, false)

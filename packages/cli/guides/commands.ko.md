@@ -726,6 +726,23 @@ node -e "const a=require('node:assert/strict'),f=require('./step.frame.json').va
 - 단일 클립에는 구동값이 없다. 블렌드 트리를 연결하면 `inspect rig`와 `query rig`에서 `--driver`로 축 단위의 수치를, `--measure`로 단위가 있는 식을 지정할 수 있다. 생략하면 첫 기준점이 선택된다. 원문 위치가 필요한 `preview source`는 `--measure`를 받는다.
 - 입력 이름을 찾지 못하면 `animation.missingInput`이 계층의 구동 입력을, 단위가 다르면 `unit.mismatch`가 동작의 트랙 단위를 가리킨다. `error.path`는 조립한 리그 기준이고 `locations[].source`는 원래 파일 기준이다.
 
+### 발끝의 경로를 한 번에 읽기
+
+`trace rig`는 지정한 관절 하나를 여러 시각에서 읽는다. 시간 간격이 일정할 필요가 없고, 같은 시각이 여러 번 나와도 각 행이 보존된다.
+
+```sh
+everlight create rig -f examples/walker.skeleton.yaml --motion examples/stride.clip.yaml --pass-through > trace.rig.json
+printf '%s\n' '- at: 250ms' '- at: 0' '- at: 250ms' '- at: 0.75' |
+  everlight trace rig -f trace.rig.json --joint Toe --timeline - --pass-through > toe.path.json
+node -e "const a=require('node:assert/strict'),p=require('./toe.path.json')
+  a.deepEqual(p.frames.map(f=>f.time),[0.25,0,0.25,0.75])
+  a.deepEqual(p.frames[0],p.frames[2])
+  a.notDeepEqual(p.frames[0].rotation,p.frames[1].rotation)"
+```
+
+- `get schema rig-timeline`은 1~4096개 표본으로 이루어진 배열의 규격이다. `at`은 초 단위 수나 기간 문자열이다. 블렌드 트리는 각 표본에 `driver: {kind: quantity, unit: m/s, value: 5}` 같은 수량이나 단위 변환식을 더할 수 있다. 생략한 행은 매번 첫 기준점을 사용한다.
+- 결과는 `get schema joint-trace`로 확인한다. 위치와 회전은 `query rig --joint`와 순서가 같다. 잘못된 행이 있으면 전체 요청이 실패한다. `locations[].source`의 첫 번호가 입력에서 문제가 생긴 행이다. 관절 변환 자체의 실패는 리그 원문을 가리킨다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

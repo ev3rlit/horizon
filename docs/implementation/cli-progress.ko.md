@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H114c · 관절 하나의 시각별 경로와 취소
+
+- `packages/cli/src/{rigs,rig-trace}.ts`, `tests/{rig-trace.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `trace rig --joint Toe --timeline -`는 전체 입력을 읽고 요청마다 `createBuffer` 하나에 `readInto`로 계산한다. 위치 3개와 회전 4개만 행별로 복사한다. 순서·중복을 유지하고 각 행의 생략한 구동값은 첫 기준점으로 돌아간다. CLI의 단일 응답 한도는 1~4096개로 정했다.
+- 추가 전 지원하지 않는 명령 조합으로 실패했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{rig-trace,rig-replace,command-schema}.test.ts` 12건, `npm --prefix packages/cli run test:schemas` 714개 컴파일, 794건 승인·867건 거부. 가이드에서 0.25→0→0.25→0.75초 확인. 중간 단위 오류·중단·접근 거부에 부분 결과가 없다. `2fb3c57`의 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 Chrome 응답 133개, 가이드 118+3개, 링크 73개, 모의실험 Worker 5개 종료까지 통과했다. 이 설치본에는 이번 경로 조회와 `d7bb982`가 없다.
+- 다음은 등록소의 조건이 단위 후보를 직접 제한할 수 있게 하는 것이다. 입력 순서를 바꿔도 도움말·완성·SDK·스키마가 동일한 조합을 허용해야 한다.
+
 ## 2026-12-20 KST · H114b-1 · 동작이나 계층을 바꿔도 관절 제약 보존
 
 - `packages/cli/src/rig-authoring.ts`, `tests/rig-replace.test.ts`. 코어에서 `rigSchema.constraints`와 `constrain`을 추가했다. 이전 조립기가 두 부분으로 새 리그를 만들면 `compose rig -f arm.rig.json --motion -`의 결과에서 `constraints`가 소실됐다. 선택한 필드만 교체하고 `compileRigResult`로 전체 문서를 다시 연결한다. 변경하지 않은 참조의 실패 위치는 원래 리그 파일을 유지한다.
