@@ -40,6 +40,7 @@ export const graph = z.strictObject({
   archetypes: entries,
   operations: entries,
   columns: entries,
+  stored: z.array(z.strictObject({ component: z.string(), entities: z.array(z.string()) })).optional(),
   relations: entries,
   order: z.array(z.string()),
   nodes: entries,

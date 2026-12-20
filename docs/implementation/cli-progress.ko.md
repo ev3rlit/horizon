@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E7b · 새 필드 인덱스를 그래프 응답에 보존 (EML-7·8)
+
+- 코어가 `Simulation.fields`와 `graph.stored`를 추가했다. 코어 세션에서 `linked-entity.ts`와 `query.ts`도 그 계약에 맞게 갱신 중이다. 해당 작업은 포함하지 않고 `src/contracts.ts`의 게임 그래프 결과 계약을 맞췄다. `tests/stored-fields.test.ts`에서 먼저 `explain game`이 `stored`를 알 수 없는 키로 거부한 것을 확인했다(`artifacts/cli/phase-e7b-graph-before.log`).
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{entity-fields,stored-fields,declarations,field-query,field-inspection}.test.ts` 18/18 통과. 선택적인 색인 단언 두 곳의 타입 오류를 수정하고 `npm --prefix packages/cli run check` 및 `{stored-fields,entity-fields,field-query}` 9/9 통과(`phase-e7b-updated*.log`). 실제 `explain game`·`simulate game`의 그래프가 컴파일 결과와 같고 맵과 수량이 서로 다른 색인에 들어갔다.
+- 별도 설치의 첫 EML tar는 `fields`와 `withInitial` 도입 전 패키지다. 같은 시점의 CLI로 확인한 배포용 선언 오류를 다음에 검증한다.
+
 ## 2026-12-20 KST · E7 · 저장 필드와 복합 값 조회 (EML-2·4·5·8, 사례 B·D)
 
 - `src/{linked-entity,program,query}.ts`에서 구성의 공개 타입으로 필드 주소를 구하고 `Simulation.value`로 현재 값을 읽는다. `inspect entity`와 `get entities`가 자산·개체 키, 문자열, 불리언, 열거형, 배열, 맵을 보존한다. `guides/commands.ko.md`에 누락과 빈 값, 태그 및 정렬 범위를 명시했다. 게임 전체 `state`는 엔진 `inspect()`가 반환하는 수치 관측 범위를 유지한다.

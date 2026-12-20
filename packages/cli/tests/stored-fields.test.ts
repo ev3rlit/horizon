@@ -146,3 +146,31 @@ test('a field projection requires that field on the placement when component nam
   assert.deepEqual(get('--sort', 'Stock.quantity'), [nested])
   assert.deepEqual(get('--where', 'Stock > 2'), [plain])
 })
+
+test('graph responses include the engine storage index without exposing it as numeric slots', () => {
+  const plan = compileGame(store)
+  const input = JSON.stringify(store)
+  const shown = cli(['explain', 'game', '--stdin'], 0, input).value
+  assert.deepEqual(shown, plan.graph)
+  assert.deepEqual(shown.stored?.find((c) => c.component === 'Stock.labels')?.entities, ['Axe', 'Ore'])
+  assert.deepEqual(
+    shown.columns.map((c) => c.component),
+    ['Stock.quantity'],
+  )
+  const executed = cli(['simulate', 'game', '--stdin', '--at', '1s'], 0, input).value
+  assert.deepEqual(executed.graph, shown)
+  const run = plan.create()
+  try {
+    run.advanceTo(1)
+    assert.deepEqual(executed.state, run.inspect())
+    assert.deepEqual(
+      run
+        .fields('Axe')
+        .filter((f) => f.schema.type === 'map')
+        .map((f) => f.ref),
+      [ref('Axe', 'Stock', 'labels')],
+    )
+  } finally {
+    run.dispose()
+  }
+})
