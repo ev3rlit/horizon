@@ -7,7 +7,7 @@ import { withParts, type ResultPart } from '../composition/parts.js'
 import { measureSchema, type Measure, type Quantity } from '../units/index.js'
 
 const triple = z.tuple([z.number(), z.number(), z.number()])
-const axis = z.union([z.enum(['x', 'y', 'z']), triple])
+export const axis = z.union([z.enum(['x', 'y', 'z']), triple])
 const angleUnit = z.enum(['deg', 'rad'])
 const value = (unit: typeof lengthUnit | typeof angleUnit) =>
   z.union([z.strictObject({ kind: z.literal('drive'), id, unit }), measureSchema])

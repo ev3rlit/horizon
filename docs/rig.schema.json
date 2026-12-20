@@ -645,6 +645,96 @@
           "additionalProperties": false
         }
       ]
+    },
+    "constraints": {
+      "minItems": 1,
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "reach"
+          },
+          "chain": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "twoBone"
+              },
+              "root": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "hinge": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "tip": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "pole": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "root",
+              "hinge",
+              "tip",
+              "pole"
+            ],
+            "additionalProperties": false
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "outside": {
+            "type": "string",
+            "enum": [
+              "reject",
+              "clamp"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "chain",
+          "target",
+          "outside"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

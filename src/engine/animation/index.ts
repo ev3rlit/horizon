@@ -96,6 +96,8 @@ export { space, type Space } from '../space.js'
 export {
   rig,
   rigResult,
+  constrain,
+  constrainResult,
   rigSchema,
   compileRig,
   compileRigResult,
@@ -103,5 +105,19 @@ export {
   type Rig,
   type RigPlan,
   type RigBinding,
+  type RigTrace,
   type JointBuffer,
 } from './rig.js'
+
+export {
+  twoBone,
+  twoBoneSchema,
+  reach,
+  constraintSchema,
+  type TwoBone,
+  type OutsideReach,
+  type Reach,
+  type Constraint,
+  type ConstraintStep,
+  type ConstraintResult,
+} from './constraints.js'

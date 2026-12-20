@@ -444,3 +444,47 @@ everlight-inspect --schema=rig
 정면·옆면·윗면은 한 자세를 같은 배율로 투영한다. 점을 누르면 해당 관절의 선언을 선택한다. 여러 점이 겹치면 목록에서 관절을 고른 뒤 `원문`을 누른다. 선택한 관절의 위치는 표시된 좌표계의 길이 단위로 확인한다. 회전을 펼치면 쿼터니언의 네 성분이 보인다.
 
 헤드리스 도구에서는 `reviewer().validate(file)`로 연결을 확인하고 `reviewer().preview({ ...file, through: 0.25, driver: quantity('m/s', 5) })`로 자세와 [원문 위치](language-server.ko.md#관절에서-선언-위치로-이동하기)를 읽을 수 있다. `posture.sources`는 관절을 선언한 순서이고, `plan.order`는 계산 순서다.
+
+## 두 마디 팔로 움직이는 손잡이 잡기
+
+어깨와 팔꿈치를 돌려 손목을 손잡이에 맞춘다. 손잡이도 한 관절이므로 같은 클립으로 움직일 수 있다. 다음 팔은 위팔과 아래팔 길이가 각각 1 m다. 0.25초에는 손잡이가 1 m 앞에 있고 0.75초에는 3 m 앞에 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { quantity } from 'everlight-engine/units'
+import {
+  space, skeleton, joint, offset, slide, drive, clip, channel, track, keyframe,
+  rig, constrain, twoBone, reach, compileRigResult,
+} from 'everlight-engine/animation'
+
+const body = skeleton(space('Deck', 'm'),
+  joint('Shoulder', null),
+  joint('Elbow', 'Shoulder', offset('m', 1, 0, 0)),
+  joint('Wrist', 'Elbow', offset('m', 1, 0, 0)),
+  joint('Handle', null, slide('x', drive('travel', 'm'))))
+const motion = clip(channel('travel', track('m',
+  keyframe(seconds(0), quantity('m', 0)),
+  keyframe(seconds(1), quantity('m', 4)))))
+const arm = twoBone('Shoulder', 'Elbow', 'Wrist', 'y')
+const grab = constrain(rig(body, motion), reach(arm, 'Handle', 'clamp'))
+const compiled = compileRigResult(grab)
+if (!compiled.ok) assert.fail(JSON.stringify(compiled.error))
+const near = compiled.value.trace(0.25)
+if (!near.ok) assert.fail(JSON.stringify(near.error))
+assert.deepEqual(near.value.pose.joints.Wrist.position, [1, 0, 0])
+assert.equal(near.value.constraints[0].status, 'reached')
+const far = compiled.value.trace(0.75)
+if (!far.ok) assert.fail(JSON.stringify(far.error))
+assert.deepEqual(far.value.pose.joints.Wrist.position, [2, 0, 0])
+assert.equal(far.value.constraints[0].residual, 1)
+console.log(JSON.stringify(grab))
+```
+
+출력을 `grab.rig.json`으로 저장하고 `everlight-inspect grab.rig.json --at=750ms --trace`로 실행하면 `constraints.steps`에 제약별 읽기·쓰기와 선행 제약 번호가, `constraints.results`에 실제 목표 거리와 남은 거리가 나타난다. 번호는 선언 배열의 0부터 시작하는 인덱스다.
+
+- `twoBone(root, hinge, tip, pole)`은 부모와 자식으로 직접 연결된 세 관절을 지정한다. 마지막 인수는 같은 좌표계에서 팔꿈치를 굽힐 방향이다. 목표 축과 평행하면 그 시각의 원래 팔꿈치 방향을 참고한다. 그래도 평면이 정해지지 않으면 축에 가장 덜 나란한 좌표축을 골라 수직 방향을 구한다. 이전 프레임의 자세는 읽지 않는다.
+- 길이가 `a`와 `b`일 때 도달 범위는 `|a − b|`부터 `a + b`까지다. 완전히 폈거나 접었을 때 생기는 반올림 오차는 전체 길이의 `8 × Number.EPSILON`까지 허용한다. 한 마디의 길이가 0이면 `animation.zeroLength`로 거부한다.
+- `reach(arm, 'Handle')`은 범위를 벗어나면 `animation.unreachable`과 목표 참조의 위치, 거리와 한계를 반환한다. `'clamp'`를 쓰면 가장 가까운 지점까지 팔을 옮기고 `clamped`와 남은 거리 `residual`을 기록한다. 각 관절에 딸린 물체도 회전한다. 손목 각도는 아래팔 회전을 따른다.
+- `constrain`으로 결과를 다시 합성할 수 있다. 앞선 조각의 오류를 전달하려면 `constrainResult`를 쓴다. 한 손에 붙은 물건을 다른 손이 잡을 때는 물건을 먼저 움직인다. 서로의 결과에 의존하면 `animation.constraintCycle`, 같은 관절을 두 제약이 상충하게 돌리면 `animation.constraintConflict`가 된다.
+- `plan.rest`와 새 버퍼는 모든 입력이 0인 기준 자세다. `read`, `readInto`, `trace`는 해당 시각의 동작을 계산한 뒤 제약을 적용한다. 뒤쪽 제약이 실패해도 `readInto`에 전달한 기존 자세를 유지한다.

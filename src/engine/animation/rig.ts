@@ -2,7 +2,15 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { canonical } from '../interval.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
-import { withParts } from '../composition/parts.js'
+import { withParts, type ResultPart } from '../composition/parts.js'
+import type { Part } from '../composition/dsl.js'
+import {
+  constraintSchema,
+  prepareConstraints,
+  type Constraint,
+  type ConstraintStep,
+  type ConstraintResult,
+} from './constraints.js'
 import type { Seconds } from '../composition/schema.js'
 import type { Measure, Unit } from '../units/index.js'
 import { checkUnit } from '../units/range.js'
@@ -21,6 +29,7 @@ export const rigSchema = z.strictObject({
   version: z.literal(1),
   skeleton: skeletonSchema,
   motion: motionSchema,
+  constraints: z.array(constraintSchema).min(1).max(128).optional(),
 })
 type Motion = Clip | BlendTree
 export type Rig<R extends Skeleton = Skeleton, M extends Motion = Motion> = {
@@ -28,6 +37,7 @@ export type Rig<R extends Skeleton = Skeleton, M extends Motion = Motion> = {
   version: 1
   skeleton: R
   motion: M
+  constraints?: Constraint<R['joints'][number]['id']>[]
 }
 
 type Channels<M extends Motion> = M extends Clip
@@ -62,6 +72,33 @@ export function rigResult(skeleton: Skeleton | Result<Skeleton>, motion: Motion 
   )
 }
 
+type Condition<R extends Skeleton> = Constraint<NoInfer<R['joints'][number]['id']>>
+export function constrain<R extends Skeleton, M extends Motion>(
+  base: Rig<R, M>,
+  ...parts: Part<Condition<R>>[]
+): Rig<R, M> {
+  const additional = parts.flat()
+  return additional.length
+    ? { ...base, constraints: [...(base.constraints ?? []), ...additional] }
+    : base
+}
+export function constrainResult<R extends Skeleton, M extends Motion>(
+  base: Rig<R, M> | Result<Rig<R, M>>,
+  ...parts: ResultPart<Condition<R>>[]
+): Result<Rig<R, M>>
+export function constrainResult(base: Rig | Result<Rig>, ...parts: ResultPart<Constraint>[]) {
+  return withParts<Rig | Constraint, Rig>(
+    [base, ...parts],
+    ([source, ...constraints]) =>
+      rigSchema.parse(constrain(source as Rig, constraints as Constraint[])) as Rig,
+  )
+}
+
+export type RigTrace<R extends Skeleton = Skeleton> = Readonly<{
+  pose: JointPose<R>
+  constraints: readonly ConstraintResult[]
+}>
+
 export type JointBuffer<R extends Skeleton = Skeleton> = Readonly<{
   space: R['space']
   order: readonly R['joints'][number]['id'][]
@@ -86,7 +123,9 @@ export type RigPlan<R extends Skeleton = Skeleton, M extends Motion = Motion> = 
   duration: Seconds
   order: JointBuffer<R>['order']
   rest: JointPose<R>
+  constraints: readonly ConstraintStep[]
   read(time: number, ...args: Driver<M>): Result<JointPose<R>>
+  trace(time: number, ...args: Driver<M>): Result<RigTrace<R>>
   createBuffer(): JointBuffer<R>
   readInto(buffer: JointBuffer<R>, time: number, ...args: Driver<M>): Result<JointBuffer<R>>
 }>
@@ -109,7 +148,10 @@ export function compileRig(source: unknown): RigPlan
 export function compileRig(source: unknown): RigPlan {
   checkTree(source)
   const ir = freeze(rigSchema.parse(source))
-  const { inputs, order, rest, buffer, solve, materialize } = prepareSkeleton(ir.skeleton, ['skeleton'])
+  const { inputs, rows, parents, order, rest, buffer, solve, materialize } = prepareSkeleton(
+    ir.skeleton,
+    ['skeleton'],
+  )
   const { duration, driver, columns } = prepareMotion(ir.motion)
   const index = new Map(columns.map((column) => [column.id, column]))
   const sources = inputs.map(({ id, unit, uses }) => {
@@ -127,10 +169,11 @@ export function compileRig(source: unknown): RigPlan {
   })
   const bindings = inputs.map((input, i) => ({ ...input, channels: sources[i].map((row) => row.path) }))
   const values = new Float64Array(inputs.length)
+  const { steps: constraints, apply } = prepareConstraints(ir.constraints ?? [], rows, parents, order)
 
   // The typed channel table is resolved at link time. Each sample searches
   // the driver axis once, then reads only columns used by this skeleton.
-  function evaluate(time: number, control?: Measure) {
+  function evaluate(time: number, control?: Measure, report?: ConstraintResult[]) {
     const tick = readTick(time)
     if (typeof tick !== 'number') throw new EngineFault(tick.error)
     let lower = 0,
@@ -151,6 +194,7 @@ export function compileRig(source: unknown): RigPlan {
     }
     for (let i = 0; i < sources.length; i++) values[i] = atStop(sources[i], lower, weight, tick)
     solve(values, buffer)
+    if (constraints.length) apply(buffer, report)
   }
 
   const initial = buffer.packed.slice()
@@ -172,6 +216,17 @@ export function compileRig(source: unknown): RigPlan {
       'animation.pose',
     )
   }
+  function trace(time: number, control?: Measure) {
+    return attempt(
+      () => {
+        const report: ConstraintResult[] = []
+        evaluate(time, control, report)
+        return freeze({ pose: materialize(buffer), constraints: report })
+      },
+      'runtime',
+      'animation.pose',
+    )
+  }
   function readInto(target: JointBuffer, time: number, control?: Measure) {
     return attempt(
       () => {
@@ -188,7 +243,19 @@ export function compileRig(source: unknown): RigPlan {
       'animation.pose',
     )
   }
-  return freeze({ ir: ir as Rig, bindings, driver, duration, order, rest, read, createBuffer, readInto })
+  return freeze({
+    ir: ir as Rig,
+    bindings,
+    driver,
+    duration,
+    order,
+    rest,
+    constraints,
+    read,
+    trace,
+    createBuffer,
+    readInto,
+  })
 }
 
 export function compileRigResult<R extends Skeleton, M extends Motion>(

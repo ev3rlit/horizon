@@ -282,6 +282,16 @@ try {
     const movedJoints:Result<JointPose<typeof walker>>=linkedRig.read(.25,quantity('normalized',.4))
     linkedRig.readInto(frameBuffer,.25,quantity('normalized',.4))
     compileRig(joinMotion(walker,rig)).read(.25)
+    import {constrain, constrainResult, twoBone, reach, type RigTrace} from 'everlight-engine/animation'
+    const connected=skeleton(walker,joint('Sole','Toe',offset('m',0,0,.04)),joint('Target',null))
+    const linkedBody=joinMotion(connected,walkCycle)
+    const footGoal=reach(twoBone('Ankle','Toe','Sole','z'),'Target','clamp')
+    const jointTrace:Result<RigTrace<typeof connected>>=compileRig(constrain(linkedBody,footGoal)).trace(.25,quantity('normalized',.5))
+    const contact=constrainResult(ok(linkedBody),ok([footGoal]))
+    // @ts-expect-error The original skeleton does not declare Sole or Target.
+    constrain(strideRig,footGoal)
+    // @ts-expect-error Missing targets are caught for literal skeletons.
+    constrainResult(linkedBody,reach(twoBone('Ankle','Toe','Sole','z'),'Guide'))
     const assembledRig=rigResult(ok(walker), ok(walkCycle))
     if(assembledRig.ok)compileRig(assembledRig.value).read(0,quantity('normalized',0))
     // @ts-expect-error The clip is missing the angular channel.
@@ -601,6 +611,7 @@ try {
     if (i===6)await writeFile(join(root,'arrival.playhead.json'),text)
     if (i===7)await writeFile(join(root,'walker.skeleton.json'),text)
     if (i===8)await writeFile(join(root,'walker.rig.json'),text)
+    if (i===9)await writeFile(join(root,'grab.rig.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -662,6 +673,17 @@ try {
   assert.equal(jointPreview.rig.bindings[0].channels.length,3)
   assert.ok(Math.abs(jointPreview.pose.joints.Ankle.position[1]-.3)<1e-14)
   assert.equal(inspect('walker.rig.json').driver.value,0)
+  const held=inspect('grab.rig.json','--at=750ms','--trace')
+  assert.deepEqual(held.pose.joints.Wrist.position,[2,0,0])
+  assert.deepEqual(held.constraints.steps[0].writes,['Shoulder','Elbow','Wrist'])
+  assert.equal(held.constraints.results[0].status,'clamped')
+  assert.equal(held.constraints.results[0].residual,1)
+  assert.deepEqual(inspect('grab.rig.json','--at=750ms').pose,held.pose)
+  assert.deepEqual(inspect('walker.rig.json','--driver=4','--trace').constraints,{steps:[],results:[]})
+  const strict=inspect('grab.rig.json','--ir')
+  strict.constraints[0].outside='reject'
+  await writeFile(join(root,'strict.rig.json'),JSON.stringify(strict))
+
   assert.deepEqual(inspect('walker.rig.json','--ir'),JSON.parse(await readFile(join(root,'walker.rig.json'),'utf8')))
   assert.deepEqual(inspect('--schema=rig'),JSON.parse(await readFile('docs/rig.schema.json','utf8')))
   const fixedRig={kind:'rig',version:1,skeleton:inspect('walker.skeleton.json','--ir'),motion:inspect('stride.clip.json','--ir')}
@@ -714,6 +736,8 @@ try {
   assert.equal(inspect('gait.blendTree.json','--ir').stops[1].clip.kind,'clip')
   assert.deepEqual(inspect('--schema=blendTree'),JSON.parse(await readFile('docs/blendTree.schema.json','utf8')))
   for(const [file,flag,code] of [
+    ['strict.rig.json','--at=750ms','animation.unreachable'],
+    ['gait.blendTree.json','--trace','animation.option'],
     ['walker.rig.json','--driver=0x10','animation.driver'],
     ['fixed.rig.json','--driver=5','animation.option'],
     ['gait.blendTree.json','--driver=0x10','animation.driver'],

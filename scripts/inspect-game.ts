@@ -200,7 +200,8 @@ async function inspect() {
         'everlight-inspect <measure|field> [--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
-        'everlight-inspect <blendTree|rig> [--at=<duration> --driver=<number in declared unit>|--ir]',
+        'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
+        'everlight-inspect <rig> [--at=<duration> --driver=<number in declared unit> --trace|--ir]',
         'everlight-inspect <meter|motion|playhead> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
@@ -229,7 +230,10 @@ async function inspect() {
     throw new EngineFault(
       issue('animation.option', { phase: 'validation', context: { option: 'pose' } }),
     )
-  if (values.driver !== undefined && Object.keys(values).some((key) => !['at', 'driver'].includes(key)))
+  if (
+    values.driver !== undefined &&
+    Object.keys(values).some((key) => !['at', 'driver', 'trace'].includes(key))
+  )
     throw new EngineFault(
       issue('animation.option', { phase: 'validation', context: { option: 'driver' } }),
     )
@@ -399,8 +403,9 @@ async function inspect() {
     'kind' in document &&
     (document.kind === 'blendTree' || document.kind === 'rig')
   ) {
+    const allowed = document.kind === 'rig' ? ['at', 'driver', 'trace'] : ['at', 'driver']
     const option = Object.keys(values).find(
-      (key) => key !== 'ir' && (values.ir || !['at', 'driver'].includes(key)),
+      (key) => key !== 'ir' && (values.ir || !allowed.includes(key)),
     )
     if (option)
       throw new EngineFault(issue('animation.option', { phase: 'validation', context: { option } }))
@@ -423,9 +428,19 @@ async function inspect() {
       )
     if ('driver' in plan) {
       const driver = axis ? quantity(axis.unit, number) : undefined
+      const summary = { ok: true, kind: 'rig', rig: inspectRig(plan), time, driver }
+      if (values.trace) {
+        const trace = plan.trace(time, driver)
+        if (!trace.ok) throw new EngineFault(trace.error)
+        return {
+          ...summary,
+          pose: trace.value.pose,
+          constraints: { steps: plan.constraints, results: trace.value.constraints },
+        }
+      }
       const pose = plan.read(time, driver)
       if (!pose.ok) throw new EngineFault(pose.error)
-      return { ok: true, kind: 'rig', rig: inspectRig(plan), time, driver, pose: pose.value }
+      return { ...summary, pose: pose.value }
     }
     const driver = quantity(plan.ir.unit, number)
     const pose = plan.read(time, driver)

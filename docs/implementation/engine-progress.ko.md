@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 두 마디 역운동학과 도달 정책
+
+- `4f9fb35` 이후 `src/engine/animation/{rig,rigid,constraints,two-bone}.ts`에 `constrain(rig, reach(twoBone(...), target))`을 추가했다. 굽힘 방향은 선언 좌표계의 방향 벡터다. 길이와 부착물을 보존하고 의존 순서대로 해결한다. `reject`와 `clamp`의 차이, 기준 자세와 출력 버퍼의 확정 시점, `--trace` 사용법은 [애니메이션 가이드](../animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)에 있다. `scripts/inspect-game.ts`와 `docs/rig.schema.json`을 갱신했다. 기존 요약과 자세 형식, 별도 CLI와 편집기 변경, 기존 월드 변경을 보존했다.
+- `artifacts/engine/two-bone-red.log`에서 미구현을, `ik-matrix-red.log`에서 회전 후 완전 접힘·펼침 1,800건 중 281건 거부와 최대 상대 오차 6.05×10⁻⁸을 재현했다. 길이에 비례한 허용 오차 적용 후 거부 0건, 최대 1.72×10⁻¹⁵. `ik-atomic.log`의 `node --import tsx --test tests/composition-ik*.test.ts` 9건과 타입 검사를 통과했다. Three.js로 3,600프레임을 대조해 최대 위치 차이 2.14×10⁻¹⁴ m, 회전 기저 차이 2.79×10⁻¹³, 길이 오차 4.45×10⁻¹⁶ m 미만을 확인했다. 뒤쪽 제약이 실패할 때도 외부 버퍼가 유지된다.
+- `ik-schema.log`의 스키마 41개·유효 43·거부 59·코어 빌드, `ik-doc.log`의 예제 10개, `ik-composition.log`의 합성 677건과 11월드, `ik-isolated.log`의 별도 트리 21건·타입·스키마·9월드, `ik-consumer.log`의 설치한 SDK·CLI·타입 검사가 통과했다. 마지막 버퍼 회귀 테스트는 합성 모음 뒤에 추가했다. `ik-bench.log`는 제약 없는 17관절 3,600프레임의 전후 네 차례 검사합이 같다. 부하에 따라 시간이 흔들려 속도 개선을 주장하지 않는다.
+- 다음은 `tests/composition-constraint-review.test.ts`와 `constraint-review-red.log`의 실패 4건부터 처리한다. Studio와 언어 서버에서 목표 원문을 선택하고 제약의 남은 거리를 표시하되 기본 검사 응답은 유지한다. 이어 지면의 높이와 경사를 구해 발목을 보정한다.
+
 ## 2026-12-20 KST · Studio에서 자세와 관절 원문 확인
 
 - `39fa678` 뒤 `src/engine/{diagnostics,authoring,review}.ts`에서 정확한 위치 `span`, 선언 순서의 관절 원문과 실행 자세를 연결했다. `language/{index,links}.ts`는 부모 순환과 채널 단위를 고려한다. `JointPlot.tsx`와 `SourceInspector.tsx`는 선택과 방향을 유지하며 이동·회전과 원문을 표시한다. [사용법](../animation.ko.md#studio에서-보행-자세-확인하기)과 [언어 서버](../language-server.ko.md#관절에서-선언-위치로-이동하기)를 갱신했다.

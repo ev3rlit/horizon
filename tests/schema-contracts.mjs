@@ -40,6 +40,9 @@ import {
   drive,
   skeleton,
   rig,
+  constrain,
+  reach,
+  twoBone,
   track,
   keyframe,
   pingPong,
@@ -192,6 +195,29 @@ const performanceRig = rig(
   actor,
   blendTree('m/s', blendAt(quantity('m/s', 0), gesture), blendAt(quantity('m/s', 3), gesture)),
 )
+const reachRig = constrain(
+  rig(skeleton(actor, joint('Sign', null, offset('m', 1, 1, 0))), performanceRig.motion),
+  reach(twoBone('Chest', 'Arm', 'Hand', [1, 0, 1]), 'Sign', 'clamp'),
+)
+accept('rig', reachRig, 'linked chain with an explicit bend direction and outside policy')
+reject('rig', reachRig, 'missing bend direction', (doc) => {
+  delete doc.constraints[0].chain.pole
+})
+reject('rig', reachRig, 'invalid bend direction', (doc) => {
+  doc.constraints[0].chain.pole = 'spin'
+})
+reject('rig', reachRig, 'invalid reach policy', (doc) => {
+  doc.constraints[0].outside = 'stretch'
+})
+reject('rig', reachRig, 'target is a reference', (doc) => {
+  doc.constraints[0].target = 42
+})
+reject('rig', reachRig, 'unexpected constraint kind', (doc) => {
+  doc.constraints[0].kind = 'slide'
+})
+reject('rig', reachRig, 'empty constraint sequence', (doc) => {
+  doc.constraints = []
+})
 accept('rig', rig(actor, gesture), 'skeleton animated by a clip')
 accept('rig', performanceRig, 'skeleton animated by a blend tree')
 reject('rig', performanceRig, 'missing motion source', (doc) => {
