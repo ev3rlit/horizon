@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124f · 음악 선언과 범위별 편집
+
+- `src/{core-audio,index,music,music-plan,music-authoring,ordered-parts}.ts`, `tests/{music-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, README와 명령 가이드에 `create music-stem`, `create music-route`, `create/compose music`을 추가했다. 코어의 재귀 스키마에서 실제 음원·경로·전환 형식을 가져온다. 단독 경로의 시간도 대상 음원을 포함한 최소 선언으로 컴파일하며, 최종 악보에서 참조를 다시 연결한다.
+- `node --import tsx --test packages/cli/tests/music-authoring.test.ts` 구현 전 4건 실패, 구현 후 4/4 통과. 타입 검사, 가이드의 항구 악보 전체 조립과 링크 111개, `npm --prefix packages/cli run test:schemas` 906개 컴파일, 허용 1,234/거부 1,142건 통과. 동명의 음원과 경로를 개별 삭제하고 잘못된 참조, 시간 정밀도, 33번째 음원, 중첩과 교체 경로, 파일 권한 및 원본 보존을 검사했다. 신규 Worker 요청은 후속 설치 검사에서 확인한다.
+- 다음은 활성 음원과 경로를 원본 위치에서 재사용 가능한 선언으로 추출하고, 다시 조립한 악보의 재생 결과를 대조한다. `4cf4e2f`의 전체 검사도 분리 사본에서 진행 중이다.
+
 ## 2026-12-20 KST · H124e · 행동 한 건과 도메인 전체의 출력 분리
 
 - `src/{domains,program,outputs}.ts`에서 `simulate action --emit outputs`는 코어 영수증을, `simulate domain` 및 `replay domain --emit outputs`는 관찰기를 사용한다. 전체 시뮬레이션에서 기록이 누락되면 배열 전달을 차단한다. `--trace`는 보고서와 함께 쓸 때만 받는다. `tests/{domain-outputs.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드를 갱신했다.

@@ -1454,6 +1454,37 @@ node -e "const a=require('node:assert/strict'), r=require('./port-summary.json')
 
 `compile music --emit stems|routes|steps`에서 `target`은 0부터 시작하는 음원 인덱스이고 `duration`은 초다. 첫 음원이 게인 1로 시작한다. 음원과 출력 이름은 겹칠 수 있어 `steps[].scope`가 `stem`인지 `route`인지도 확인한다. `explain music`은 중첩한 원본과 교체·삭제 직전 정의의 원문 범위를 함께 표시한다.
 
+### 음악에 음원과 전환 규칙 추가하기
+
+다음은 항구 예제와 같은 악보를 만드는 과정이다. `Combat`에서 정의한 `clear` 규칙은 `Port`에서 한 번 교체한다. 중첩한 악보와 편집 이력이 모두 남는다.
+
+```sh
+everlight create music-stem ambient --pass-through |
+  everlight create music Combat --with - --pass-through > opening.music.json
+everlight create music-stem battle --pass-through |
+  everlight compose music -f opening.music.json --with - --pass-through > pair.music.json
+everlight create music-route engage --target battle --entity Watch --duration 2s --pass-through |
+  everlight compose music -f pair.music.json --with - --pass-through > encounter.music.json
+everlight create music-route clear --target ambient --duration 5s --pass-through |
+  everlight compose music -f encounter.music.json --with - --pass-through > combat.music.json
+everlight create music Port --with combat.music.json --pass-through > bay.music.json
+everlight create music-stem siren --pass-through |
+  everlight compose music -f bay.music.json --with - --pass-through > dock.music.json
+everlight create music-route alarm --target siren --duration 1s --pass-through |
+  everlight compose music -f dock.music.json --with - --pass-through > alarm.music.json
+everlight create music-route clear --target ambient --duration 3000ms --pass-through |
+  everlight compose music -f alarm.music.json --replace - --pass-through > built.music.json
+everlight compile music -f examples/port.music.yaml --pass-through > expected.music.json
+everlight compose music -f built.music.json --remove alarm --scope route --pass-through |
+  everlight compose music --stdin --remove siren --scope stem --pass-through |
+  everlight compile music --stdin --emit stems --pass-through > quiet-stems.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./built.music.json'),require('./expected.music.json'))
+  a.deepEqual(require('./quiet-stems.json').map(s=>s.id),['ambient','battle'])"
+```
+
+`--with`는 음원, 전환 규칙, 악보, 편집 선언 하나 또는 순서 있는 배열을 받는다. 규칙에서 참조하는 대상은 합친 결과에서 찾는다. `--replace`는 이미 있는 출력 이름에 적용한다. 이름이 같아도 음원과 출력은 서로 다른 항목이라 `--remove`에는 항상 `--scope`를 지정한다. 시간은 정수 마이크로초로 표현할 수 있어야 하며 0초면 즉시 전환한다. 적어도 한 음원은 남아야 한다.
+
 ### 재생에서 확정된 출력만 추출하기
 
 `get outputs`는 게임의 `onEmit`으로 관찰한 출력을 시간과 전달 순서대로 돌려준다. 망루를 1.5초까지 재생해서 같은 음악과 결합하면 예제에 저장된 기록을 복원할 수 있다.

@@ -5,6 +5,7 @@ import { locateEdits } from './declaration-edits.js'
 import { comparisonInputs, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { musicLocations, musicSummary, prepareMusic } from './music-plan.js'
+import { scoreParts, scoreRecipes } from './music-authoring.js'
 import { operation, type Resource } from './registry.js'
 
 const { kind, id } = musicSchema.shape
@@ -13,9 +14,10 @@ const subject = z.strictObject({ ...source, passThrough })
 export const musicResource: Resource = {
   kind: 'music',
   summary: 'Adaptive music stems and output routes with crossfades and optional sender filters',
-  schemas: { music: musicSchema, 'music-plan': musicSummary },
+  schemas: { music: musicSchema, 'music-plan': musicSummary, 'music-part': scoreParts.schema },
   identifier: id,
   operations: [
+    ...scoreRecipes,
     operation({
       ...readFile,
       verb: 'validate',

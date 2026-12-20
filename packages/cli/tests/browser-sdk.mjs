@@ -1344,6 +1344,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       ['watch-plan', ['inspect', 'soundtrack', '-f', watchFile, '--at', '1s500ms']],
       ['watch-transitions', ['compile', 'soundtrack', '-f', watchFile, '--emit', 'transitions']],
       ['watch-frame', ['query', 'soundtrack', '-f', watchFile, '--at', '1500ms']],
+      ['score-stem', ['create', 'music-stem', 'harbor']],
+      ['score-alarm', ['create', 'music-route', 'alarm', '--target', 'siren', '--duration', '1s']],
+      ['score-wrap', ['create', 'music', 'Wrapped', '--with', portScore]],
+      ['score-quiet', ['compose', 'music', '-f', portScore, '--remove', 'alarm', '--scope', 'route']],
       ['score-static', ['inspect', 'music', '-f', portScore]],
       ['score-steps', ['explain', 'music', '-f', portScore]],
       ['score-routes', ['compile', 'music', '-f', portScore, '--emit', 'routes']],
@@ -2089,6 +2093,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('watch-plan').value.soundtrack.transitions,
       byId.get('watch-transitions').value,
     )
+    assert.deepEqual(byId.get('score-wrap').value.parts[0].parts[2], byId.get('score-alarm').value)
+    assert.deepEqual(byId.get('score-quiet').value.parts.at(-1), { kind: 'removeRoute', id: 'alarm' })
     assert.deepEqual(byId.get('score-routes').value, byId.get('score-static').value.music.routes)
     assert.deepEqual(byId.get('score-steps').value.steps.at(-1).previous.source, [
       'parts',

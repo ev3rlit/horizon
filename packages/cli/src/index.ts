@@ -14,6 +14,7 @@ import { surfaces } from './surfaces.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
 import { musicResource } from './music.js'
+import { musicStems, musicRoutes } from './music-authoring.js'
 import { soundtracks } from './soundtracks.js'
 import { emissions } from './emissions.js'
 import { particleParts } from './vfx-particles.js'
@@ -86,6 +87,8 @@ export function createRegistry(...extensions: Resource[]) {
     inspection,
     readouts,
     musicResource,
+    musicStems,
+    musicRoutes,
     soundtracks,
     effectsVfx,
     vfxSequences,

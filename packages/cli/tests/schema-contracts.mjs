@@ -1458,6 +1458,26 @@ try {
   }
   {
     const args = ['music', '-f', examples + 'port.music.yaml']
+    await success(['create', 'music-stem', 'harbor'])
+    const route = await success([
+      'create',
+      'music-route',
+      'alarm',
+      '--target',
+      'siren',
+      '--duration',
+      '1s',
+    ])
+    const nested = await success(['create', 'music', 'Wrapped', '--with', args[2]])
+    assert.deepEqual(nested.value.parts[0].parts[2], route.value)
+    const remove = ['compose', ...args, '--remove', 'alarm', '--scope', 'route']
+    await success(remove)
+    const unscoped = request(remove)
+    delete unscoped.arguments.scope
+    sample(key('compose', 'music', 'command'), 'removal without a scope', unscoped, false)
+    const mixed = request(remove)
+    mixed.arguments.replace = 'change.json'
+    sample(key('compose', 'music', 'command'), 'replace and remove together', mixed, false)
     await success(['validate', ...args])
     const ir = await success(['validate', ...args, '--pass-through'])
     assert.deepEqual((await success(['compile', ...args])).value, ir.value)

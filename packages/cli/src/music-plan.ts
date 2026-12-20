@@ -5,7 +5,7 @@ import {
   inspectMusic,
   musicSchema,
   maxStems,
-  soundtrackSchema,
+  fadeSchema,
 } from './core-audio.js'
 import { editSchemas, sourceSpan } from './declaration-edits.js'
 import { readSource, type Source } from './input.js'
@@ -20,7 +20,7 @@ const stem = z.strictObject({ id, source: path })
 const route = stem.extend({
   entity: id.optional(),
   target: z.int().nonnegative().lt(maxStems),
-  duration: soundtrackSchema.shape.outputs.element.shape.time,
+  duration: fadeSchema.shape.duration,
 })
 export const musicSummary = z.strictObject({
   id,
