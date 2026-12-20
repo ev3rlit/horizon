@@ -1,5 +1,6 @@
 import type { Projects } from './host/projects'
 import { ProjectActions, ProjectFeedback } from './ui/ProjectActions'
+import { Explorer, ExplorerToggle } from './ui/Explorer'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -269,6 +270,11 @@ export function App({
         return
       }
       if (!input && !document.querySelector('.fullscreen')) {
+        if ((event.metaKey || event.ctrlKey) && event.code === 'KeyB' && projects.folder) {
+          event.preventDefault()
+          projects.updateExplorer({ hidden: !projects.folder.explorer.hidden })
+          return
+        }
         const active = editor.activeTab
         if (
           event.altKey &&
@@ -519,6 +525,7 @@ export function App({
                 <span>Everlight</span>
                 {room.inbox.length > 0 ? <i aria-label="새 변경 제안" /> : <ChevronDown />}
               </button>
+              <ExplorerToggle projects={projects} />
               <ProjectActions projects={projects} />
               <ChevronRight className="crumb" />
               <div className="world-name" title={game.world.name}>
@@ -590,69 +597,72 @@ export function App({
           </header>
         </>
       )}
-      <main
-        ref={frame}
-        {...docking.handlers}
-        onPointerDownCapture={(e) => {
-          focusPanel(e.target)
-          docking.handlers.onPointerDownCapture(e)
-        }}
-        onFocusCapture={(e) => focusPanel(e.target)}
-      >
-        {current ? (
-          renderPage(sheet)
-        ) : (
-          <CanvasGroups
-            editor={editor}
-            search={() => setQuick('')}
-            mode={groupView}
-            toggleGroup={toggleGroup}
-            fit={(id) => at(id)}
-            reset={freshPage}
-            resize={resize}
-          >
-            {renderPage}
-          </CanvasGroups>
-        )}
-        {docking.overlay}
-        {objects
-          .filter((tool) => slots.placed(tool.id))
-          .map((tool) =>
-            createPortal(
-              <ToolPanel
-                sessions={sessions}
-                editor={editor}
-                scene={scene}
-                tool={tool}
-                full={current === tool}
-                options={() => setMenu(tool.id)}
-                maximize={() => setFull(current ? undefined : tool.id)}
-              />,
-              slots.hosts.get(tool.id)!,
-              tool.id,
-            ),
+      <div className="work-area">
+        {projects.folder && !current && <Explorer projects={projects} folder={projects.folder} />}
+        <main
+          ref={frame}
+          {...docking.handlers}
+          onPointerDownCapture={(e) => {
+            focusPanel(e.target)
+            docking.handlers.onPointerDownCapture(e)
+          }}
+          onFocusCapture={(e) => focusPanel(e.target)}
+        >
+          {current ? (
+            renderPage(sheet)
+          ) : (
+            <CanvasGroups
+              editor={editor}
+              search={() => setQuick('')}
+              mode={groupView}
+              toggleGroup={toggleGroup}
+              fit={(id) => at(id)}
+              reset={freshPage}
+              resize={resize}
+            >
+              {renderPage}
+            </CanvasGroups>
           )}
-        <ProjectFeedback projects={projects} />
-        {editor.error && !projects.error && (
-          <div className="alert" role="alert">
-            <AlertTriangle />
-            <div>
-              <strong>{editor.error.message ?? editor.error.code}</strong>
-              <code>
-                {editor.error.code} · {editor.error.path.join('.')}
-              </code>
+          {docking.overlay}
+          {objects
+            .filter((tool) => slots.placed(tool.id))
+            .map((tool) =>
+              createPortal(
+                <ToolPanel
+                  sessions={sessions}
+                  editor={editor}
+                  scene={scene}
+                  tool={tool}
+                  full={current === tool}
+                  options={() => setMenu(tool.id)}
+                  maximize={() => setFull(current ? undefined : tool.id)}
+                />,
+                slots.hosts.get(tool.id)!,
+                tool.id,
+              ),
+            )}
+          <ProjectFeedback projects={projects} />
+          {editor.error && !projects.error && (
+            <div className="alert" role="alert">
+              <AlertTriangle />
+              <div>
+                <strong>{editor.error.message ?? editor.error.code}</strong>
+                <code>
+                  {editor.error.code} · {editor.error.path.join('.')}
+                </code>
+              </div>
+              <Button
+                icon={X}
+                label="오류 닫기"
+                onClick={() => {
+                  editor.error = undefined
+                  editor.notify()
+                }}
+              />
             </div>
-            <Button
-              icon={X}
-              label="오류 닫기"
-              onClick={() => {
-                editor.error = undefined
-                editor.notify()
-              }}
-            />
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
       {!current && (
         <footer>
           <div className="dock">

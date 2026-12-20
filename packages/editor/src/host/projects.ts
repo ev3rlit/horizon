@@ -4,9 +4,15 @@ import type { World } from '../../../../src/engine/world'
 import type { Editor } from '../model/editor'
 import { checkpoint } from '../model/changes'
 import { checkProject, openWorld, type Manifest } from '../model/project'
+import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
 import { request, type FileEntry, type ProjectHost, type Snapshot } from './project-host'
 
-export type Folder = { session: string; manifest: Manifest; entries: FileEntry[] }
+export type Folder = {
+  session: string
+  manifest: Manifest
+  entries: FileEntry[]
+  explorer: ExplorerState
+}
 export type Staged = { editor: Editor; publish: () => void; dispose: () => void }
 type Stage = (input: ReturnType<typeof openWorld>, path?: string) => Promise<Staged>
 type Prompt = { target: string; resolve: (discard: boolean) => void }
@@ -15,6 +21,8 @@ export class Projects {
   folder?: Folder
   file?: Snapshot
   error?: EngineIssue
+  retryPath?: string
+  focusPath?: string
   opening = false
   prompt?: Prompt
   private saved: World
@@ -55,8 +63,37 @@ export class Projects {
     this.editor.notify()
   }
   report(error?: unknown) {
+    this.retryPath = undefined
     this.error = error ? asIssue(error, 'effect', 'project.failure') : undefined
     this.editor.notify()
+  }
+  updateExplorer(change: Partial<ExplorerState>) {
+    if (!this.folder) return
+    this.folder.explorer = { ...this.folder.explorer, ...change }
+    this.editor.notify()
+  }
+  async open(path: string) {
+    const folder = this.folder
+    if (!this.host || !folder || this.opening) return
+    this.report()
+    if (this.file?.path === path) return
+    const generation = ++this.generation
+    this.opening = true
+    this.editor.notify()
+    try {
+      const file = await request(this.host, { kind: 'read', session: folder.session, path })
+      if (generation !== this.generation || folder !== this.folder) return
+      if (await this.replace(file, folder, generation)) {
+        this.updateExplorer({ expanded: [...new Set([...folder.explorer.expanded, ...parents(path)])] })
+      }
+    } catch (error) {
+      if (generation !== this.generation || folder !== this.folder) return
+      this.report(error)
+      this.retryPath = path
+    } finally {
+      this.opening = false
+      this.editor.notify()
+    }
   }
   private async leave(target: string) {
     if (!(await this.editor.settled()).ok) return false
@@ -101,7 +138,12 @@ export class Projects {
       })
       if (!checked.ok) throw new EngineFault(checked.error)
       const entries = await request(host, { kind: 'list', session })
-      const folder = { session, manifest: checked.value, entries }
+      const folder = {
+        session,
+        manifest: checked.value,
+        entries,
+        explorer: initialExplorer(checked.value.entrypoints.world),
+      }
       const file = snapshots.get(checked.value.entrypoints.world)!
       if (generation !== this.generation) return
       const opened = await this.replace(file, folder, generation)
@@ -151,6 +193,7 @@ export class Projects {
       }
       if (generation !== this.generation) return false
       this.folder = folder
+      this.focusPath = folder && folder === previous ? file.path : undefined
       this.file = 'documentId' in file ? file : undefined
       this.editor = next.editor
       this.saved = this.editor.game.world

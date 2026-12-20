@@ -1,5 +1,13 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 13:43 KST · M1.3 · 통과
+
+- 에디터 내부의 `src/model/explorer.ts`가 경로 트리와 이동 명령을 계산한다. `ui/Explorer.tsx`, `explorer.css`, `App.tsx`, `ProjectActions.tsx`, `host/projects.ts`가 메뉴·키보드와 기존 세션 교체를 연결한다. 같은 파일을 누르면 기존 문서를 사용한다. 서로 다른 파일에 별도 문서 ID를 부여하며 한 번에 하나만 편집한다. 엔진과 CLI는 수정하지 않았다.
+- [최초 실패](../../artifacts/editor/project-explorer/03-explorer/red.log) 이후 `npm --prefix packages/editor run check`, `test:project` 15/15, `test` 75/75, `run build` [성공](../../artifacts/editor/project-explorer/03-explorer/editor.log). Chrome 프로덕션의 `test:responsive`, `test:canvases`와 Electron `test:project-switch` [회귀 성공](../../artifacts/editor/project-explorer/03-explorer/responsive.log).
+- `npm --prefix packages/editor run test:explorer` [개발 WebGPU](../../artifacts/editor/project-explorer/explorer-dev-Sj0g0b/electron.json)와 `EDITOR_BUILD_ROOT="$build" EDITOR_MODE=standalone GL=1 npm --prefix packages/editor run test:explorer` [독립 앱 WebGL 2](../../artifacts/editor/project-explorer/explorer-standalone-SkwfjB/electron.json) 모두 실제 Apple GPU, 코드 0. [새 빌드](../../artifacts/editor/project-explorer/03-explorer/build.cmd)는 M1.1 격리 절차로 만든다. [선택 전](../../artifacts/editor/project-explorer/explorer-standalone-SkwfjB/start.png) → [동명 검색](../../artifacts/editor/project-explorer/explorer-standalone-SkwfjB/duplicates.png) → [North Pass](../../artifacts/editor/project-explorer/explorer-standalone-SkwfjB/north.png)의 [경로·문서 ID](../../artifacts/editor/project-explorer/explorer-standalone-SkwfjB/explorer.json)를 대조했다.
+- 빈 폴더, 결과 없음, 방향키와 Enter, Escape 포커스 복귀, [970×650에서 접기와 폭 조절](../../artifacts/editor/project-explorer/explorer-dev-Sj0g0b/compact.png), [비월드 JSON·오류 YAML](../../artifacts/editor/project-explorer/explorer-dev-Sj0g0b/invalid.png), 재시도 후 취소, 원래 DOM·카메라·선택·510 m 이력·506 m 초안 보존, 실행 취소 뒤 470/470까지 확인했다. 아직 프로젝트 원본 저장 UI는 연결 전이다.
+- 다음 명령은 `node --import tsx --test packages/editor/tests/project/save.test.mjs`다. YAML과 JSON 저장, 지연된 510 m 응답, 520 m 재편집과 실패 보존을 확인한다.
+
 ## 2026-12-20 13:35 KST · M1.2 · 통과
 
 - Manifest/샘플은 a2f72c8이다. `desktop/{entry,files,project,project-io,editor-window,editor-preload,main}.cjs`, 에디터의 `host/{project-host,projects}`, 세션과 메뉴를 연결했다. 선택한 후보는 검증 중에 읽기만 가능하다. 기존 초안을 버리기로 한 경우 새 월드 준비와 활성화까지 끝나야 뷰를 교체한다. 창·프레임·URL·세션·상대 경로·실제 디렉터리 식별값을 확인한다. 링크는 탐색 대상에서 제외한다. 검증된 파일에 대한 저장 명령의 호스트 부분도 연결했으며 원본 저장 UI는 M1.4에서 진행한다.

@@ -1,4 +1,4 @@
-import { FolderOpen, FileInput, AlertTriangle, X, Trash2 } from 'lucide-react'
+import { FolderOpen, FileInput, AlertTriangle, X, Trash2, RotateCw } from 'lucide-react'
 import { useRef } from 'react'
 import type { Projects } from '../host/projects'
 import { Button, Modal } from './controls'
@@ -37,6 +37,7 @@ export function ProjectActions({ projects, close }: { projects: Projects; close?
     <>
       <Button
         icon={FolderOpen}
+        className={close ? '' : 'open-project'}
         label="프로젝트 폴더 열기"
         disabled={projects.opening}
         text={close ? '프로젝트 폴더 열기' : (projects.folder?.manifest.name ?? '폴더 열기')}
@@ -82,12 +83,23 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
     <div className="alert" role="alert">
       <AlertTriangle />
       <div>
-        <strong>{error.message ?? error.code}</strong>
+        <strong>
+          {projects.retryPath && projects.retryPath + ' · '}
+          {error.message ?? error.code}
+        </strong>
         <code>
           {error.code} · {error.path.join('.')}
         </code>
       </div>
       {error.code === 'manifest.missing' && <SingleWorld projects={projects} />}
+      {projects.retryPath && (
+        <Button
+          icon={RotateCw}
+          label="다시 시도"
+          text="다시 시도"
+          onClick={() => void projects.open(projects.retryPath!)}
+        />
+      )}
       <Button icon={X} label="오류 닫기" onClick={() => projects.report()} />
     </div>
   ) : null
