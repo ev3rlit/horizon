@@ -38,7 +38,9 @@ import {
 import { overlaidSource } from './locations.js'
 import { elapsed, observe, play } from './program.js'
 import { inputFile, identifier, LocatedFailure, reject, text } from './protocol.js'
-import { runWorld } from './headless.js'
+import { runWorld, suggestBookmarks } from './headless.js'
+import { cameraConditions, cameraFields, selectedFrame } from './camera-frame.js'
+import { FlyCamera } from './core-camera.js'
 import { testWorld } from './world-test.js'
 import { worldRecipes } from './recipes.js'
 import { operation, type Resource, type Call } from './registry.js'
@@ -336,6 +338,7 @@ const world: Resource = {
   kind: 'world',
   aliases: ['worlds'],
   summary: 'A headless Everlight world',
+  suggestions: { bookmark: suggestBookmarks() },
   operations: [
     ...worldRecipes,
     runWorld(),
@@ -387,15 +390,18 @@ const world: Resource = {
       summary: 'Evaluate a camera frame and simulation without rendering',
       args: z.strictObject({
         ...source,
+        ...cameraFields,
         at: play.at,
         clock: play.clock,
         replay: play.replay,
         trace: play.trace,
       }),
+      conditions: cameraConditions,
       result: z.record(z.string(), z.json()),
       async run({ env }, args) {
         const input = await readSource(env, args)
         let world = input.interpret(defineWorld)
+        const selection = selectedFrame(world, args)
         const clock = args.clock
           ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
           : undefined
@@ -411,12 +417,15 @@ const world: Resource = {
             defineWorld({ ...world, simulation: { ...world.simulation, inputs } }),
           )
         }
-        const at = args.at === undefined ? seconds(inputs?.at(-1)?.at ?? 0) : elapsed(args.at, clock)
+        const at =
+          selection?.time ??
+          (args.at === undefined ? seconds(inputs?.at(-1)?.at ?? 0) : elapsed(args.at, clock))
+        const manual = selection?.bookmark && new FlyCamera(selection.bookmark).pose()
         const { simulation: score, seed, name } = world
         const playback = score && located(diagnose, () => timeline(score, seed))
         try {
           const { t, pose, environment, render } = located(diagnose, () =>
-            evaluate(world, at, undefined, playback),
+            evaluate(world, at, manual, playback),
           )
           const simulation = playback && located(diagnose, () => playback.inspect(t))
           const history = simulation?.diagnostics

@@ -15,17 +15,24 @@ import { loadRelief, relief } from './elevation.js'
 import { runFile } from './contracts.js'
 import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
 import { decode, readSource, source, type SourceDocument, type Diagnose } from './input.js'
-import { eventFields, observe, play } from './program.js'
-import { worldTime } from './camera-frame.js'
-export { worldTime } from './camera-frame.js'
+import { eventFields, observe } from './program.js'
+import { cameraConditions, cameraFields, selectedFrame, worldTime } from './camera-frame.js'
 import { checkCancelled, identifier, reject, text, type Environment } from './protocol.js'
-import { operation } from './registry.js'
+import { operation, type IdentifierQuery } from './registry.js'
 
 export type WorldSource = (input: SourceDocument) => { world: World; diagnose: Diagnose }
 export const worldDocument: WorldSource = (input) => ({
   world: input.interpret(defineWorld),
   diagnose: input.diagnose,
 })
+export function suggestBookmarks(resolve: WorldSource = worldDocument) {
+  return async ({ file, env }: IdentifierQuery) => {
+    if (!file || file === '-') return []
+    const { world } = resolve(await readSource(env, { file }))
+    return world.bookmarks?.map(({ id }) => id) ?? []
+  }
+}
+
 const geometry = z.strictObject({
   triangles: z.int(),
   sections: z.int(),
@@ -94,11 +101,13 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
     verb: 'run',
     defaultResource,
     summary: 'Compile geometry and draw a headless runtime frame',
-    args: z.strictObject({ ...source, at: play.at, relief }),
+    args: z.strictObject({ ...source, ...cameraFields, relief }),
+    conditions: cameraConditions,
     result: frameReport,
     async run({ env }, args) {
       const { world, diagnose } = resolve(await readSource(env, args))
-      const at = worldTime(world, args.at)
+      const selection = selectedFrame(world, args)
+      const at = selection?.time ?? worldTime(world, args.at)
       const events = observe()
       let stats: z.output<typeof geometry> | undefined, drawn: Frame | undefined
       const runtime = new Runtime(
@@ -128,8 +137,14 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
           reject('world.cancelled', ['arguments', 'file'], '월드 준비가 취소되었습니다.')
         if (world.simulation && world.simulation.enabled !== false)
           detach = runtime.subscribeOutput(events.observers.onEmit!)
+        if (selection?.bookmark) {
+          if (!runtime.recall(selection.bookmark.id))
+            throw new EngineFault(issue('world.recall', { kind: 'invariant' }))
+        } else if (selection) runtime.seekFrame(selection.index)
+        else runtime.clock.seek(at)
+        // Both seekFrame and recall pause playback. Draw the selected frame
+        // as a live advance so subscribers still receive game outputs once.
         runtime.clock.playing = true
-        runtime.clock.seek(at)
         runtime.draw()
         const presented = runtime.displayed
         if (!presented || presented.frame !== drawn)

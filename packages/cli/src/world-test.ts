@@ -8,10 +8,11 @@ import {
   verifyReplay,
 } from './core.js'
 import { runFile, verification } from './contracts.js'
-import { worldDocument, worldTime, type WorldSource } from './headless.js'
+import { worldDocument, type WorldSource } from './headless.js'
+import { cameraConditions, cameraFields, selectedFrame, worldTime } from './camera-frame.js'
 import { readOperand, readSource, source, located } from './input.js'
 import { intentInput, intentReport, tested } from './intents.js'
-import { author, play, scenarioSources } from './program.js'
+import { author, scenarioSources } from './program.js'
 import { ObservedFailure, reject, inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -23,11 +24,15 @@ export function testWorld(resolve: WorldSource = worldDocument) {
     summary: 'Check replay determinism or compare every frame with a passing intent',
     args: z.strictObject({
       ...source,
-      at: play.at,
+      ...cameraFields,
       against: inputFile('Intent with the expected scenario and goals (- for stdin)').optional(),
       data: author.data,
       plugins: author.plugins,
     }),
+    conditions: [
+      ...cameraConditions,
+      { when: 'against', then: { exclude: ['at', 'frame', 'bookmark'] } },
+    ],
     result: report,
     async run({ env }, args) {
       const input = await readSource(env, args)
@@ -39,7 +44,7 @@ export function testWorld(resolve: WorldSource = worldDocument) {
       if (!args.against) {
         if (args.plugins) reject('input.conflict', ['arguments', 'plugins'], '비교할 의도를 지정하세요.')
         if (args.data) reject('input.conflict', ['arguments', 'data'], '비교할 의도를 지정하세요.')
-        const through = worldTime(world, args.at)
+        const through = selectedFrame(world, args)?.time ?? worldTime(world, args.at)
         const recording = { ...actual, through }
         const verification = located(diagnose, () => unwrap(verifyReplay(score.game, recording)))
         if (verification.interruptions || verification.errors) {
@@ -51,7 +56,6 @@ export function testWorld(resolve: WorldSource = worldDocument) {
         }
         return { through, verification }
       }
-      if (args.at) reject('input.conflict', ['arguments', 'at'], '비교 시각은 의도의 목표에서 읽습니다.')
       const doc = intentInput(await readOperand(env, args.against, 'against'))
       const intent = doc.interpret(intentSchema.parse)
       const sources = { ...(await scenarioSources(env, args)), traceSource: doc.traceSource }

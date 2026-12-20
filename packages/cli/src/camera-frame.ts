@@ -57,7 +57,15 @@ export function savedView(world: World, id: string, byId = false) {
   return value
 }
 
-export function cameraSample(world: World, args: Selector, mark?: Bookmark) {
+function seek(world: World, seconds: number) {
+  const clock = new Transport(world.camera.at(-1)!.at)
+  clock.seek(seconds)
+  return clock.time
+}
+
+// Validate discrete selectors before loading relief, replay or clock files.
+// Continuous time has different defaults for each caller.
+export function selectedFrame(world: World, args: Selector, mark?: Bookmark) {
   const duration = world.camera.at(-1)!.at
   const lastFrame = frameIndex(duration)
   if (args.frame !== undefined && args.frame > lastFrame)
@@ -67,9 +75,14 @@ export function cameraSample(world: World, args: Selector, mark?: Bookmark) {
     })
   const selected = mark ?? (args.bookmark ? savedView(world, args.bookmark) : undefined)
   const index = selected?.frame ?? args.frame
-  const clock = new Transport(duration)
-  clock.seek(index === undefined ? worldTime(world, args.at ?? '0') : frameTime(index))
-  const time = clock.time
+  if (index === undefined) return
+  return { index, time: seek(world, frameTime(index)), bookmark: selected }
+}
+
+export function cameraSample(world: World, args: Selector, mark?: Bookmark) {
+  const selection = selectedFrame(world, args, mark)
+  const selected = selection?.bookmark
+  const time = selection?.time ?? seek(world, worldTime(world, args.at ?? '0'))
   const pose = selected ? new FlyCamera(selected).pose() : cameraAt(world.camera, time)
   return {
     time,

@@ -12,7 +12,7 @@ import {
 } from './documents.js'
 import { decode, inputPath, readSource, readText, source, type SourceDocument } from './input.js'
 import type { RecipeFiles } from './recipe-locations.js'
-import { runWorld, buildProject } from './headless.js'
+import { runWorld, buildProject, suggestBookmarks } from './headless.js'
 import { testWorld } from './world-test.js'
 import { entityId } from './program.js'
 import {
@@ -89,6 +89,7 @@ export const project: Resource = {
   identifier: name,
   summary: 'An ordered set of world and game declarations with portable inputs',
   schemas: { project: projectSchema, 'project-manifest': manifestSchema },
+  suggestions: { bookmark: suggestBookmarks(projectWorld) },
   operations: [
     buildProject(projectWorld),
     runWorld(projectWorld, true),

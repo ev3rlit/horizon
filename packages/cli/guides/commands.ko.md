@@ -1903,6 +1903,20 @@ node -e "const a=require('node:assert/strict'),view=require('./pass.frame.json')
 - 저장소에서 `everlight get bookmarks --world 04-stokksnes --json`으로 목록을 보고 `everlight inspect bookmark still --world 04-stokksnes --json`으로 복원한다. 카메라 경로의 같은 번호와 다른 시점일 수 있다. 원래 선언을 추출하려면 `export bookmark still`을 쓴다.
 - `--world 01-boreal`은 프로젝트의 `worlds/01-boreal.json`을 가리킨다. 다른 경로는 `--file`로, 전체 월드 JSON이나 YAML은 `--stdin`으로 읽을 수 있다.
 
+`run world`, `run project`, `simulate world`와 `test world|project`에도 같은 선택자를 쓸 수 있다. `run`은 실제 런타임에서 저장한 시점을 복원하고, `simulate`는 그 시각의 게임과 카메라를 계산한다. `test`는 그 시각까지 재생을 검증한다. `--against`를 쓸 때는 목표에서 시각을 읽으므로 시점을 따로 지정할 수 없다.
+
+```sh
+pass=examples/starter.world.json
+everlight run world -f "$pass" --frame 360 --json > pass.run.json
+everlight simulate world -f "$pass" --at 15s --json > pass.sim.json
+node -e "const a=require('node:assert/strict'), live=require('./pass.run.json').value,
+  sample=require('./pass.sim.json').value
+  a.equal(live.frame.t,15)
+  a.deepEqual(live.frame.pose,sample.frame.pose)"
+```
+
+선택자를 생략한 `run`과 `test`는 월드의 마지막 시각을 쓴다. `simulate`는 별도 재생 입력의 마지막 시각 또는 0초를 쓴다. 예를 들어 24fps의 132번 프레임은 5.5초다.
+
 ## Boreal 변경안 확정하기
 
 ```sh

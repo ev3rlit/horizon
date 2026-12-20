@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117b · 헤드리스 실행과 검증의 시점 선택
+
+- `packages/cli/src/{camera-frame,headless,world,world-test,project,ui}.ts`, `tests/{camera-playback.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `run world|project`는 실제 `Runtime.seekFrame`·`Runtime.recall`로 시점을 선택한 뒤 재생을 활성화한다. `simulate world`는 저장한 자세와 시간을 `evaluate`에 넘긴다. `test world|project`의 검증 종료 시각도 선택할 수 있다. 시간·프레임·북마크 충돌은 I/O 전에 거부하며 `--against`는 목표의 시간만 쓴다.
+- 구현 전 3건 실패. 격리 사본에 문서 경로가 빠졌던 첫 검사와 합성 시 프로젝트 이름이 달라지는 예상을 수정했다. 현재 체크아웃 전용 tsc와 `node --import tsx --test packages/cli/tests/{camera-playback,camera,world-playback,headless,completion-conditions,command-schema,project,world}.test.ts` 39건 통과. `npm --prefix packages/cli run test:schemas` 736개 컴파일, 845건 승인·902건 거부. 명령 예제, 6,128개 부분 입력도 확인했다. 프레임 24와 1초, 북마크에서 재고 2와 `loaded` 한 건이 같고 1.03초의 마지막 프레임은 시간 범위 안에 있다.
+- 설치본의 새 재생 예제는 다음 패키지 검사에 포함한다. 다음은 실제 `bookmark`와 `bookmarks`로 파일을 건드리지 않고 시점을 생성·합성하고 추가 문서의 실패 위치까지 확인하는 일이다.
+
 ## 2026-12-20 KST · H117a-1 · 설치본과 브라우저의 회전 비교
 
 - `packages/cli/tests/browser-sdk.mjs`. `grip-preview`에서 팔꿈치와 손목의 회전 4성분에만 절댓값 오차 `2 × Number.EPSILON`을 허용한다. 비교 후 본래 응답을 보존한다. 위치, 다른 관절, 시점, 진단, 목표, 오차량과 모든 다른 응답은 계속 정확히 일치해야 한다.

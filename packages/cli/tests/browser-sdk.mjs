@@ -573,7 +573,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   const background = JSON.parse(await get(join(dir, builtins + 'starter.world.json')))
   const dialGame = cli(['compile', 'playhead', '-f', arrival, '--emit', 'game']).value
-  const sceneData = JSON.stringify({ ...background, simulation: { game: dialGame, bindings: [] } })
+  const lookout = { id: 'look', label: '전망대', frame: 24, eye: [3, 5, 7], target: [3, 5, 4], fov: 43 }
+  const sceneData = JSON.stringify({
+    ...background,
+    bookmarks: [lookout],
+    simulation: { game: dialGame, bindings: [] },
+  })
   files.push([liftUi, await get(join(dir, liftUi))])
   for (const [name, contents] of [
     [pitchFile, pitchAngle],
@@ -719,6 +724,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'camera' },
       arguments: { file: sceneFile, frame: 360 },
+    },
+    {
+      ...request,
+      requestId: 'view-recall',
+      verb: 'simulate',
+      resource: { kind: 'world' },
+      arguments: { file: sceneFile, bookmark: 'look' },
     },
     {
       ...request,
@@ -1631,6 +1643,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
     assert.deepEqual(byId.get('view-frame').value.pose.eye, [-42.5, 370, 1160])
     assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
+    assert.equal(byId.get('view-recall').value.frame.t, 1)
+    assert.deepEqual(byId.get('view-recall').value.frame.pose.eye, lookout.eye)
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
     assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
     assert.equal(byId.get('grip-preview').value.posture.constraints[0].target, 'Handle')

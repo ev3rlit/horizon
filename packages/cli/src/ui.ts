@@ -12,7 +12,7 @@ import {
 } from './core.js'
 import { inspectSession, reference } from './checkpoints.js'
 import { passThrough, readFile, runFile } from './contracts.js'
-import { worldTime } from './headless.js'
+import { worldTime } from './camera-frame.js'
 import { readSource, readOperand, source, located, comparisonInputs } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { sessionRef } from './journal.js'

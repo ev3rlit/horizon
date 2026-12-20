@@ -716,6 +716,22 @@ try {
     const mixed = request(['query', 'camera', ...world, '--bookmark', 'braids'])
     mixed.arguments.at = '20s'
     sample(key('query', 'camera', 'command'), 'bookmark and explicit time', mixed, false)
+    const pass = JSON.parse(await env.read(examples + 'starter.world.json'))
+    const saved = { ...pass.camera[0], id: 'look', label: 'Lookout', frame: 120 }
+    delete saved.at
+    const host = { ...env, stdin: async () => JSON.stringify({ ...pass, bookmarks: [saved] }) }
+    const live = await success(['run', 'world', '--stdin', '--bookmark', 'look'], host)
+    const sampled = await success(['simulate', 'world', '--stdin', '--bookmark', 'look'], host)
+    assert.deepEqual(live.value.frame.pose, sampled.value.frame.pose)
+    assert.equal(live.value.frame.t, 5)
+    for (const kind of ['world', 'project']) {
+      const copy = request(['run', kind, '--stdin', '--frame', '0'])
+      copy.arguments.bookmark = 'look'
+      sample(key('run', kind, 'command'), 'frame and bookmark', copy, false)
+      const compare = request(['test', kind, '--stdin', '--frame', '0'])
+      compare.arguments.against = 'intent.yaml'
+      sample(key('test', kind, 'command'), 'frame and intent', compare, false)
+    }
   }
   const stride = examples + 'stride.clip.yaml'
   for (const verb of ['validate', 'compile', 'inspect']) await success([verb, 'clip', '-f', stride])
