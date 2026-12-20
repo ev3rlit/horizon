@@ -7,6 +7,7 @@ import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
 import { optionLinks, type FeatureLookup } from './feature-links.js'
+import { recoveryLinks } from './recovery-links.js'
 import { partLinks } from './part-links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 
@@ -330,10 +331,14 @@ export function links(focus: Focus, lookup?: FeatureLookup) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
-  const options = lookup && optionLinks(focus, lookup)
-  if (options) {
+  const origins =
+    (lookup && optionLinks(focus, lookup)) ??
+    (!key && (field === 'id' || field === 'code')
+      ? recoveryLinks(root, path, sourcePath(root, path))
+      : undefined)
+  if (origins) {
     const refs = references()
-    for (const { name, path } of options) refs.add(name, path)
+    for (const { name, path } of origins) refs.add(name, path)
     return refs.names
   }
   const parts = partLinks(focus)

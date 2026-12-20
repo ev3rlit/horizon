@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { parse } from 'yaml'
+import { parse, stringify } from 'yaml'
+import * as expr from '../src/engine/composition'
 import {
   component,
   compose,
@@ -236,3 +237,122 @@ for (const format of ['json', 'yaml'] as const)
       assert.equal(calls, 0)
     },
   )
+
+const denied = (key: string) => expr.reason('sale.short', expr.detail(key, 2))
+const refusal = expr.recover(
+  expr.sequence(
+    expr.guard(expr.equals(expr.payload(), 1), expr.reject(denied('available'))),
+    expr.guard(
+      expr.equals(expr.payload(), 2),
+      expr.ensure(
+        expr.equals(1, 0),
+        expr.reason('sale.short', expr.detail('available', 3), expr.detail('required', 6)),
+      ),
+    ),
+    expr.guard(expr.equals(expr.payload(), 3), expr.fail(denied('lost'))),
+    expr.guard(
+      expr.equals(expr.payload(), 4),
+      expr.reject(expr.reason('sale.closed', expr.detail('hour', 22))),
+    ),
+    expr.recover(
+      expr.reject(denied('hidden')),
+      expr.onError(
+        'sale.short',
+        expr.fail(expr.reason('sale.short', expr.detail('forwarded', expr.reported('hidden')))),
+      ),
+    ),
+  ),
+  expr.onError(
+    { code: 'sale.short', kind: 'rejection' },
+    expr.emit('restock', expr.reported('available', expr.reported('required', 0))),
+  ),
+  expr.onError('sale.short', expr.emit('alert', expr.reported('forwarded', 0))),
+)
+const cart = expr.game(expr.entity('Cart', expr.when(expr.event('buy'), refusal)))
+for (const format of ['json', 'yaml'] as const) {
+  const serialize = (v: unknown) =>
+    format === 'json' ? JSON.stringify(v) : stringify(v, { aliasDuplicateObjects: false })
+  const locate = (text: string, word: string, occurrence: number) => {
+    const offsets = Array.from(
+      text.matchAll(new RegExp(word.replaceAll('.', '\\.'), 'g')),
+      (hit) => hit.index,
+    )
+    const offset = offsets.at(occurrence)
+    assert.notEqual(offset, undefined, word)
+    return offset!
+  }
+  const ask = (text: string, word: string, n: number, prefix = 0) => {
+    const offset = locate(text, word, n) + prefix
+    return complete(text.slice(0, offset) + '|' + text.slice(offset), format)
+  }
+  const places = (text: string, word: string, n: number) => {
+    const at = service.definitions({ name: 'cart.' + format, format, text }, locate(text, word, n) + 1)
+    if (!at.ok) assert.fail(JSON.stringify(at.error))
+    return at.value.map((item) => item.start)
+  }
+  test(format + ' · the nearest matching error handler sees only its own named observations', () => {
+    for (const wrapped of [
+      cart,
+      { kind: 'network', game: cart },
+      { simulation: { game: cart } },
+      { kind: 'everlight.save', snapshot: { game: cart } },
+    ]) {
+      const text = serialize(wrapped)
+      assert.deepEqual(ask(text, 'available', -1).labels.sort(), ['available', 'required'])
+      assert.deepEqual(ask(text, 'required', -1).labels.sort(), ['available', 'required'])
+      assert.deepEqual(ask(text, 'forwarded', -1).labels.sort(), ['forwarded', 'lost'])
+      assert.deepEqual(ask(text, 'hidden', -1).labels, ['hidden'])
+      const quote = format === 'json' ? 1 : 0
+      assert.deepEqual(
+        places(text, 'available', -1),
+        [0, 1].map((i) => locate(text, 'available', i) - quote),
+      )
+      assert.deepEqual(places(text, 'hidden', -1), [locate(text, 'hidden', 0) - quote])
+      assert.deepEqual(places(text, 'forwarded', -1), [locate(text, 'forwarded', 0) - quote])
+      const edit = ask(text, 'required', -1, 2)
+      assert.deepEqual(edit.labels, ['required'])
+      assert.equal(edit.apply('required'), text)
+    }
+  })
+  test(format + ' · recovery codes jump to each local source and honor earlier typed selectors', () => {
+    const text = serialize(cart)
+    const start = (n: number) => locate(text, 'sale.short', n) - (format === 'json' ? 1 : 0)
+    assert.deepEqual(places(text, 'sale.short', -2), [start(0), start(1)])
+    assert.deepEqual(places(text, 'sale.short', -1), [start(2), start(5)])
+    assert.deepEqual(places(text, 'sale.short', 4), [start(3)])
+    assert.deepEqual(ask(text, 'sale.short', -2, 5).labels.sort(), ['sale.closed', 'sale.short'])
+    assert.deepEqual(ask(text, 'sale.short', -1, 5).labels.sort(), ['sale.closed', 'sale.short'])
+    const filtered = expr.game(
+      expr.entity(
+        'Door',
+        expr.when(
+          expr.event('unlock'),
+          expr.recover(
+            expr.sequence(expr.reject('key.wrong'), expr.fail('key.lost')),
+            expr.onError({ code: 'key.wrong', kind: 'rejection' }, expr.emit('error')),
+            expr.onError('key.lost', expr.emit('missing')),
+          ),
+        ),
+      ),
+    )
+    const sample = serialize(filtered)
+    assert.deepEqual(ask(sample, 'key.wrong', -1).labels, ['key.wrong'])
+    assert.deepEqual(ask(sample, 'key.lost', -1).labels, ['key.lost'])
+  })
+}
+
+test('Unfinished handler IDs resolve in an open rule without binding primitives or interpreting opaque options', () => {
+  const text = JSON.stringify(cart)
+  const cut = text.lastIndexOf('"available"')
+  assert.deepEqual(complete(text.slice(0, cut) + '"ava|', 'json').labels, ['available'])
+  const options = { kind: 'call', id: 'audit.read', version: 1, options: { ...refusal }, args: [] }
+  const sealed = JSON.stringify(
+    expr.game(expr.entity('Cart', expr.when(expr.event('buy'), expr.emit('x', 1)))),
+  ).replace('"value":1', '"value":' + JSON.stringify(options))
+  const pos = sealed.lastIndexOf('"available"') + 2
+  assert.deepEqual(complete(sealed.slice(0, pos) + '|' + sealed.slice(pos), 'json').labels, [])
+  assert.deepEqual(service.definitions({ name: 'audit.json', format: 'json', text: sealed }, pos), {
+    ok: true,
+    value: [],
+  })
+})

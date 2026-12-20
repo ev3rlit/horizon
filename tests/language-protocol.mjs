@@ -396,6 +396,56 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       'west',
     )
     assert.deepEqual((await change(uri, 8, replace(chunks, '"x":0', '"x":1'))).diagnostics, [])
+    const deniedUri = 'file:///work/거부.game.json'
+    const deniedText = JSON.stringify({
+      version: 1,
+      entities: [
+        {
+          kind: 'entity',
+          id: 'Shop',
+          components: [],
+          rules: [
+            {
+              kind: 'when',
+              trigger: { kind: 'event', name: 'order' },
+              effects: [
+                {
+                  kind: 'recover',
+                  effects: [{ kind: 'reject', code: 'shop.low', details: [{ id: 'stock', value: 2 }] }],
+                  handlers: [
+                    {
+                      code: 'shop.low',
+                      effects: [{ kind: 'emit', name: 'held', value: { kind: 'reported', id: 'st' } }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      systems: [],
+    })
+    const seen = await open(deniedUri, 'json', deniedText)
+    assert.deepEqual(seen.diagnostics, [])
+    const names = await complete(deniedUri, column(deniedText.lastIndexOf('"st"') + 3))
+    assert.deepEqual(
+      names.items.map((i) => i.label),
+      ['stock'],
+    )
+    const editName = names.items[0].textEdit
+    const filled = deniedText.replace('"st"', '"stock"')
+    assert.deepEqual(
+      (await change(deniedUri, 2, { range: editName.range, text: editName.newText })).diagnostics,
+      [],
+    )
+    for (const literal of ['"stock"', '"shop.low"']) {
+      const p = filled.indexOf(literal)
+      assert.deepEqual(await definitions(deniedUri, column(filled.lastIndexOf(literal) + 2)), [
+        { uri: deniedUri, range: range(p, p + literal.length) },
+      ])
+    }
+    await close(deniedUri)
     // Only the current buffer has this definition. It is never read from disk.
     const warehouse = [
       '# 실시간 창고 📦',

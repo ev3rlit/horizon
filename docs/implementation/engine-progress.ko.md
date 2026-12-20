@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 오류 코드와 관측값의 작성 위치로 이동
+
+- `82f5a69`의 `flow-installed.log` 격리 설치가 통과했다. 편집 중인 JSON·YAML의 `reported.id`와 `handlers[i].code`에서 자동완성과 정의 찾기가 비어 있던 다섯 사례를 `artifacts/engine/reported-links-red.log`에 남겼다.
+- `src/engine/language/{links,recovery-links}.ts`는 가장 가까운 처리기의 보호 본문에서 직접 적은 오류와 수치의 원문을 찾는다. `handlerIndex`로 이전 처리기와 안쪽 처리기가 받은 오류를 걸러 내고, 안쪽에서 다시 발생시킨 오류는 바깥에 전달한다. 같은 이름의 모든 원문을 반환한다. 불완전한 버퍼에서 플러그인의 옵션 내부를 해석하지 않는다. 계산이나 연쇄 반응의 가상 실행도 하지 않는다.
+- `tests/composition-language.test.ts`와 `tests/language-protocol.mjs`에서 격리된 버퍼, 중간 편집과 실제 표준 입출력의 `st` → `stock` 완성 및 `shop.low` 정의 위치를 대조했다. `docs/language-server.ko.md`에 범위를 기록했다. `npm run check`, `test:language`, `test:composition`, `build:core`, `worlds:check`는 `reported-links-live.log`에서 165건·908건·11개, `reported-links-iso.log`에서 165건·888건·9개를 통과했다. 격리 설치는 진행 중이다.
+- 다음은 잘못된 여러 참조를 하나씩만 알려 주는 컴파일러 개선이다. 기존의 첫 오류와 단일 오류 형식을 지키면서 독립적인 위치, 여러 ECS 행의 영향 범위와 항목 수 한도를 검사한다.
+
 ## 2026-12-20 KST · 처리기 경로를 확인하고 대기 복원
 
 - `07e8b0a`의 격리 설치 `reported-installed.log`가 통과했다. `tests/composition-recovery-flow.test.ts`에서 오류 코드·종류와 분기 경로를 바꾸거나 복구 연결을 제거했을 때 잘못된 경로를 재개하는 문제를 재현했다. `artifacts/engine/flow-scope-red.log`에서 11건이 실패했다.
