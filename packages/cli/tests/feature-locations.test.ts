@@ -10,6 +10,7 @@ import {
   at,
   seconds,
   event,
+  emit,
   numberInput,
   field,
   payload,
@@ -20,7 +21,7 @@ import {
   defineFeature,
   override,
 } from '../../../src/engine/composition/index.js'
-import { playWhen, seekWhen } from '../../../src/engine/animation/index.js'
+import { marker, playWhen, seekWhen } from '../../../src/engine/animation/index.js'
 import {
   plugin,
   registry as pluginRegistry,
@@ -197,6 +198,42 @@ test('a selected catalog row keeps its logical field in origin and highlights th
   assert.deepEqual(seen, ['id'])
 })
 
+test('composing a clock with two markers preserves the original control and marker source paths', async (t) => {
+  const { dir, call } = await project(t)
+  await writeFile(join(dir, 'dock.json'), JSON.stringify(entity('Dock')))
+  for (const fault of ['control', 'marker']) {
+    const broken = ref('Absent', 'weight')
+    const clock = gameFeatures.use('playhead', {
+      id: 'Lift',
+      controls: [playWhen(at(seconds(0))), seekWhen(event('align'), fault === 'control' ? broken : 0)],
+      markers: [
+        marker(seconds(0.25), emit('arrival', 1)),
+        marker(seconds(0.5), emit('unload', fault === 'marker' ? broken : 2)),
+      ],
+    })
+    const source = stringify({ version: 1, compose: [clock] })
+    const expected = cli(['validate', 'game', '--stdin'], 1, source)
+    assert.equal(expected.error.code, 'composition.invalid')
+    const leaf =
+      fault === 'control'
+        ? ['controls', 1, 'seconds', 'entity']
+        : ['markers', 1, 'effects', 0, 'value', 'entity']
+    assert.deepEqual(expected.locations[0].source, ['compose', 0, 'options', ...leaf])
+    for (const args of [
+      ['create', 'game', '--stdin'],
+      ['compose', 'game', '-f', 'dock.json', '--with', '-'],
+      ['compose', 'game', '--stdin', '--with', 'dock.json'],
+    ]) {
+      const failed = call(args, 1, source)
+      const [location] = failed.locations
+      assert.equal(failed.error.code, expected.error.code)
+      assert.equal(location.file, '-')
+      assert.deepEqual(location.source, expected.locations[0].source)
+      assert.equal(source.slice(location.start.offset, location.end.offset), 'Absent')
+    }
+  }
+})
+
 test('plugin offsets survive a cross-document override and a faulty source mapper stays secondary', async () => {
   for (const faulty of [false, true]) {
     const registry = createRegistry()
@@ -209,8 +246,8 @@ test('plugin offsets survive a cross-document override and a faulty source mappe
         return [entity('Leaf'), override(entity(owners[1], derive('total', ref('absent'))))]
       },
       {
-        sourcePath(path, part) {
-          seen.push([path.slice(0, 2), part])
+        sourcePath(path, part, options) {
+          seen.push([path.slice(0, 2), part, options, Object.isFrozen(options)])
           if (faulty) throw Error('private detail')
           return ['owners', part]
         },
@@ -246,7 +283,7 @@ test('plugin offsets survive a cross-document override and a faulty source mappe
     assert.equal(result.error.code, 'composition.invalid')
     assert.equal(expansions, 1)
     const row = result.locations![0]
-    assert.deepEqual(seen, [[['entities', 0], 1]])
+    assert.deepEqual(seen, [[['entities', 0], 1, source.compose[0].options, true]])
     assert.equal(row.file, 'places.yaml')
     assert.deepEqual(row.source, ['compose', 0, 'options', ...(faulty ? [] : ['owners', 1])])
     assert.equal(row.projectionError?.code, faulty ? 'source.invalidProjection' : undefined)

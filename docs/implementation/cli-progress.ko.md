@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H131c · 생성된 규칙을 원래 마커와 제어 문장으로 역추적
+
+- `src/game-authoring.ts`의 재조립 과정이 `library.expand`가 준 옵션을 버리고 있었다. 마커 2개가 있는 재생 시계를 `create game`으로 만들면 `Absent` 참조가 들어간 `controls[1].seconds.entity` 대신 `controls` 전체가 선택됐다. 조각마다 원본 옵션과 순번을 전달하고 한 호출에서 나온 조각은 코어가 동일한 옵션 사본을 쓰게 했다.
+- `tests/feature-locations.test.ts`에서 원래 `validate game` 결과와 `create game`, 양쪽 `compose game`의 실제 마커·제어 위치를 원문 문자열까지 비교했다. 사용자 등록 기능의 여러 조각과 교체된 엔티티도 한 번만 펼치고 원본 옵션은 동결되어 있다. 수정 전 제어 위치 불일치, 수정 후 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{feature-locations,game-authoring,playhead-review}.test.ts` 13/13 통과. 다음은 거부 당시 수치가 있는 오류의 저장·설명·재검증이다.
+
 ## 2026-12-20 KST · H131b · 호출을 조립해 게임과 시나리오에 재사용
 
 - `src/feature-calls.ts`, `src/declarations.ts`와 `src/completion.ts`에 `create call <기능>`, `compose calls`, `compile calls [--emit fragments]`, `export call [번호]`를 등록했다. 형식은 `sourceSchema`와 `fragmentSchema`, 옵션 검사는 선택된 기능의 `expand`를 사용한다. 조립 시 원래 옵션과 순서를 유지하고 참조 연결은 최종 게임·시나리오에 맡긴다. `export`는 기능을 실행하지 않는다. `src/locations.ts`와 `src/scenario-authoring.ts`에 호출별 원문 경로 처리를 공유했다.

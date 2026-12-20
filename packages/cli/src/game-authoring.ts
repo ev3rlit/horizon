@@ -48,7 +48,7 @@ type Fragment = {
   input: SourceDocument
   value: GamePart
   path: SourcePath
-  feature?: { call: number; project: Expansion[2]; offset: Expansion[3] }
+  feature?: { call: number; project: Expansion[2]; offset: Expansion[3]; options: Expansion[4] }
   wrapped?: boolean
 }
 const composition = (input: SourceDocument) =>
@@ -74,8 +74,8 @@ function fragments(
   if (composition(input)) {
     const calls: Fragment['feature'][] = []
     const list = input.interpret((value) =>
-      features.expand(value, (call, part, project, offset) => {
-        calls[part] = { call, project, offset }
+      features.expand(value, (call, part, project, offset, options) => {
+        calls[part] = { call, project, offset, options }
       }),
     )
     return list.map((value, i) => ({
@@ -133,7 +133,10 @@ function linkingOrigin(parts: Fragment[], values: GamePart[]) {
       expand(_source, record) {
         for (let i = 0; i < values.length; i++) {
           const feature = parts[i].feature
-          record?.(i, i, feature?.project, feature?.offset)
+          // All fragments produced by one invocation share its options. The
+          // engine snapshots them once per call and retains each local offset.
+          const first = i - (feature?.offset ?? 0)
+          record?.(first, i, feature?.project, feature?.offset, feature?.options)
         }
         return values
       },
