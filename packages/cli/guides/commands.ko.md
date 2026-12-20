@@ -206,7 +206,7 @@ everlight explain rule 'Scout#1' -f works/expedition.compose.yaml --json > cold-
 node -e "const {watches,reads}=require('./cold-rule.json').value
   require('node:assert/strict').deepEqual(watches,['Scout.warmth'])
   require('node:assert/strict').ok(reads.includes('Scout.speed'))"
-printf '%s\n' '{"kind":"gameTime"}' |
+everlight create formula game-time --pass-through |
   everlight query formula Scout -f works/expedition.compose.yaml \
     --at 5.5s --expression - --json > elapsed.json
 node -e "require('node:assert/strict').equal(require('./elapsed.json').value.value,5.5)"
@@ -323,6 +323,38 @@ everlight query formula Scout --stdin --expression examples/scout.formula.yaml \
 
 스냅샷에는 지난 출력 이력이 없다. `--trace`도 복원 뒤의 관찰만 보여 준다. 이전 시각은 `runtime.time`으로 거절한다. 스냅샷을 읽을 때는 `--replay`, `--seed`, `--clock`, `--data`, `--plugins`를 추가할 수 없다. 공간 질의에는 물체 선언까지 보존한 도메인 세션이나 원본 도메인이 필요하다.
 
+### 수식과 조건을 만들어 다시 조회하기
+
+Scout의 온기를 현재 속도로 나누고, 평소보다 느리면서 단열 값이 0인지 검사한다. `--with`는 다른 수식, `--value`는 숫자 한 개를 받는다.
+
+```sh
+everlight create formula ref speed --pass-through > speed.expr.json
+everlight create formula ref warmth --pass-through |
+  everlight compose formula divide --stdin --with speed.expr.json --pass-through |
+  everlight validate formula --stdin --pass-through > pace.expr.json
+everlight create formula ref pace --pass-through |
+  everlight create predicate below -f speed.expr.json --with - --pass-through > slower.json
+everlight create formula ref insulation --pass-through |
+  everlight create predicate equals --stdin --value 0 --pass-through |
+  everlight compose predicate and -f slower.json --with - --pass-through |
+  everlight validate predicate --stdin --pass-through > exposed.json
+everlight query formula Scout -f works/expedition.compose.yaml --replay works/expedition.replay.json \
+  --tick 5500000 --expression pace.expr.json --emit value --pass-through > warmth-per-speed.json
+everlight query predicate Scout -f works/expedition.compose.yaml --replay works/expedition.replay.json \
+  --tick 5000000 --expression exposed.json --emit value --pass-through > before-cold.json
+everlight query predicate Scout -f works/expedition.compose.yaml --replay works/expedition.replay.json \
+  --tick 5500000 --expression exposed.json --emit value --pass-through > after-cold.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./warmth-per-speed.json'),12.5)
+  a.equal(require('./before-cold.json'),false)
+  a.equal(require('./after-cold.json'),true)"
+```
+
+- `create formula ref speed`는 현재 엔티티에서, `ref Scout.speed`는 지정한 엔티티에서 읽는다. `ref speed --via guide`는 `guide` 관계를 따라간다. `literal --value 0`은 숫자, `payload`와 `payload after`는 규칙으로 들어온 값과 그 필드를 참조한다.
+- `game-time`은 초, `game-tick`은 정수 마이크로초다. `sine 2s --phase 0.5`에서 주기는 2초이고 초기 위상은 0.5라디안이다.
+- `compose formula`의 `add`, `multiply`, `divide`, `min`, `max`, `magnitude`는 두 수식을 받고 `square-root`는 하나를 받는다. `create predicate`에서 `above`, `below`, `equals`, `at-least`로 비교한다. `compose predicate and`와 `or`는 조건이나 배열을 입력 순서대로 묶는다. `not`은 조건 한 개를 뒤집는다.
+- `validate`는 독립 선언의 구조를 검사한다. `explain`은 연결된 게임에서 읽는 열과 연산을 표시한다. 이벤트를 처리할 때만 있는 `payload`를 관찰식에 쓰거나 상수를 0으로 나누면 게임에 연결하는 단계에서 거부된다.
+
 ### 같은 초로 보이는 두 틱 구분하기
 
 `simulate`·`replay`의 게임, 시나리오, 재생 시계, 신호, 음량계, 수직 운동과 `create snapshot`·`inspect snapshot`에서 `--tick`으로 절대 시각을 지정할 수 있다. 단위는 정수 마이크로초다. `--at`과 동시에 지정할 수 없다.
@@ -376,7 +408,7 @@ everlight create effect set fuel --value 4 --pass-through > fill.effect.json
 everlight create effect wait 125ms --pass-through |
   everlight compose effect sequence -f fill.effect.json --with - --pass-through > fill-and-wait.json
 everlight create effect increment fuel --value -1 --pass-through > consume.effect.json
-printf '%s\n' '{"kind":"ref","component":"fuel"}' |
+everlight create formula ref fuel --pass-through |
   everlight create effect emit remaining --expression - --pass-through |
   everlight compose effect sequence -f consume.effect.json --with - --pass-through > report-fuel.json
 everlight compose effect sequence -f fill-and-wait.json --with report-fuel.json --pass-through |
@@ -1194,7 +1226,7 @@ everlight create event-field position --type number --min 0 --max 60 --pass-thro
   everlight create trigger event jump --label '장면 이동' --fields - --pass-through > scene.trigger.json
 everlight create event-field take --type integer --min 1 --max 20 --pass-through |
   everlight compose trigger -f scene.trigger.json --with - --pass-through > cut.trigger.json
-printf '%s\n' '{"kind":"payload","field":"position"}' > dest.expression.json
+everlight create formula payload position --pass-through > dest.expression.json
 everlight create trigger at 0s --pass-through |
   everlight create control play --stdin --pass-through > open.control.json
 everlight create control seek -f cut.trigger.json --expression dest.expression.json --pass-through |

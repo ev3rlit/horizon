@@ -489,7 +489,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     '5s',
   ]).value
   await writeFile(join(dir, summit), JSON.stringify(snapshot))
-  for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
+  const coldFilter = builtins + 'cold.predicate.yaml'
+  for (const input of [summit, formula, coldFilter]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
   const gaitTree = builtins + 'gait.blendTree.yaml'
@@ -1018,6 +1019,34 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ...request,
       requestId: 'checkpoint-scout',
       arguments: { file: summit, at: '5.5s', trace: true },
+    },
+    {
+      ...request,
+      requestId: 'formula-related',
+      verb: 'create',
+      resource: { kind: 'formula' },
+      arguments: { mode: 'ref', operand: 'warmth', via: 'guide' },
+    },
+    {
+      ...request,
+      requestId: 'formula-scale',
+      verb: 'compose',
+      resource: { kind: 'formula' },
+      arguments: { file: formula, mode: 'multiply', value: 2 },
+    },
+    {
+      ...request,
+      requestId: 'predicate-negate',
+      verb: 'compose',
+      resource: { kind: 'predicate' },
+      arguments: { file: coldFilter, mode: 'not' },
+    },
+    {
+      ...request,
+      requestId: 'predicate-false',
+      verb: 'query',
+      resource: { kind: 'predicate', id: 'Scout' },
+      arguments: { file: summit, expression: coldFilter, emit: 'value' },
     },
     {
       ...request,
@@ -1570,6 +1599,14 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(byId.get('linked-fall').value.state.values['Stone.height'], 97.875)
     assert.ok(Math.abs(byId.get('free-fall').value.state.values['Stone.height'] - 98) < 1e-10)
     assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')
+    assert.deepEqual(byId.get('formula-related').value, {
+      kind: 'related',
+      relation: 'guide',
+      component: 'warmth',
+    })
+    assert.equal(byId.get('formula-scale').value.left.kind, 'divide')
+    assert.equal(byId.get('predicate-negate').value.condition.kind, 'and')
+    assert.equal(byId.get('predicate-false').value, false)
     assert.equal(byId.get('checkpoint-formula').value.value, 12.5)
     assert.equal(byId.get('camera-systems').value.items[0].matches, 1)
     assert.deepEqual(byId.get('scout-watches').value.watches, ['Scout.warmth'])

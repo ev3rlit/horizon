@@ -1,0 +1,177 @@
+import { z } from 'zod'
+import { conditionSchema, expressionSchema } from './core.js'
+import {
+  above,
+  add,
+  and,
+  atLeast,
+  below,
+  divide,
+  equals,
+  gameTick,
+  gameTime,
+  magnitude,
+  maximum,
+  minimum,
+  multiply,
+  not,
+  or,
+  payload,
+  sine,
+  squareRoot,
+} from './core-rules.js'
+import { componentLocation } from './component-authoring.js'
+import { passThrough, readFile } from './contracts.js'
+import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
+import { orderedOrigins, orderedParts } from './ordered-parts.js'
+import { elapsed, entityId } from './program.js'
+import { inputFile, parse, text, type Environment } from './protocol.js'
+import { operation } from './registry.js'
+
+const operand = ['arguments', 'operand']
+const create = operation({
+  verb: 'create',
+  effect: 'read',
+  permissions: ['read'],
+  summary: 'Declare a component reference, literal, payload, simulation clock or sine wave',
+  positional: ['mode', 'operand'],
+  args: z.strictObject({
+    mode: z.enum(['ref', 'literal', 'payload', 'game-time', 'game-tick', 'sine']),
+    operand: text
+      .describe('Component, Entity.component, optional payload field or sine period')
+      .optional(),
+    via: entityId.describe('Relation to the referenced entity').optional(),
+    value: z.number().describe('Numeric literal').optional(),
+    phase: z.number().describe('Sine phase in radians (default 0)').optional(),
+    passThrough,
+  }),
+  conditions: [
+    { when: 'mode', is: 'ref', then: { require: ['operand'] }, otherwise: { exclude: ['via'] } },
+    { when: 'mode', is: 'sine', then: { require: ['operand'] }, otherwise: { exclude: ['phase'] } },
+    {
+      when: 'mode',
+      is: 'literal',
+      then: { require: ['value'], exclude: ['operand'] },
+      otherwise: { exclude: ['value'] },
+    },
+    ...['game-time', 'game-tick'].map((is) => ({ when: 'mode', is, then: { exclude: ['operand'] } })),
+  ],
+  result: expressionSchema,
+  run(_, args) {
+    switch (args.mode) {
+      case 'ref':
+        return componentLocation(args.operand!, args.via)
+      case 'literal':
+        return args.value!
+      case 'payload':
+        return payload(args.operand === undefined ? undefined : parse(entityId, args.operand, operand))
+      case 'game-time':
+        return gameTime()
+      case 'game-tick':
+        return gameTick()
+      case 'sine':
+        return parse(
+          expressionSchema,
+          sine(elapsed(args.operand!, undefined, operand), args.phase),
+          operand,
+        )
+    }
+  },
+})
+const arithmetic = { add, multiply, divide, min: minimum, max: maximum, magnitude }
+const comparison = { above, below, equals, 'at-least': atLeast }
+const right = {
+  with: inputFile('Right-hand formula (- for stdin)').optional(),
+  value: z.number().describe('Right-hand numeric literal').optional(),
+}
+const binary = { oneOf: ['with', 'value'] }
+async function operands(env: Environment, args: Source & { with?: string; value?: number }) {
+  const files = comparisonInputs(env)
+  const left = (await readSource(files, args)).interpret(expressionSchema.parse)
+  // Reading the same file twice in a single expression uses the same bytes.
+  const right = args.with
+    ? (await readOperand(files, args.with, 'with')).interpret(expressionSchema.parse)
+    : args.value
+  return { left, right }
+}
+const calculate = operation({
+  ...readFile,
+  verb: 'compose',
+  positional: ['mode'],
+  summary: 'Build a calculation from a formula and an optional second operand',
+  args: z.strictObject({
+    ...source,
+    mode: z.enum(['add', 'multiply', 'divide', 'min', 'max', 'magnitude', 'square-root']),
+    ...right,
+    passThrough,
+  }),
+  conditions: [
+    { when: 'mode', is: 'square-root', then: { exclude: ['with', 'value'] }, otherwise: binary },
+  ],
+  result: expressionSchema,
+  async run({ env }, args) {
+    const { left, right } = await operands(env, args)
+    return args.mode === 'square-root' ? squareRoot(left) : arithmetic[args.mode](left, right!)
+  },
+})
+const compare = operation({
+  ...readFile,
+  verb: 'create',
+  positional: ['mode'],
+  summary: 'Compare a formula with another formula or number',
+  args: z.strictObject({
+    ...source,
+    mode: z.enum(['above', 'below', 'equals', 'at-least']),
+    ...right,
+    passThrough,
+  }),
+  conditions: [{ when: 'with', then: { exclude: ['value'] }, otherwise: { require: ['value'] } }],
+  result: conditionSchema,
+  async run({ env }, args) {
+    const { left, right } = await operands(env, args)
+    return comparison[args.mode](left, right!)
+  },
+})
+const predicates = orderedParts(conditionSchema)
+const combine = operation({
+  ...readFile,
+  verb: 'compose',
+  positional: ['mode'],
+  summary: 'Negate a predicate or combine predicates in declaration order',
+  args: z.strictObject({
+    ...source,
+    mode: z.enum(['and', 'or', 'not']),
+    with: inputFile('Additional predicate or list (- for stdin)').optional(),
+    passThrough,
+  }),
+  conditions: [{ when: 'mode', is: 'not', then: { exclude: ['with'] } }],
+  result: conditionSchema,
+  async run({ env }, args) {
+    const files = comparisonInputs(env)
+    const input = await readSource(files, args)
+    if (args.mode === 'not') return not(input.interpret(conditionSchema.parse))
+    const left = predicates.read(input)
+    const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
+    const right = extra ? predicates.read(extra) : []
+    const group = args.mode === 'and' ? and : or
+    const diagnose = orderedOrigins('conditions', input, left.length, true, extra)
+    return located(diagnose, () => conditionSchema.parse(group(left, right)))
+  },
+})
+
+export function authorObservations(kind: 'formula' | 'predicate') {
+  const schema = kind === 'formula' ? expressionSchema : conditionSchema
+  const validate = operation({
+    ...readFile,
+    verb: 'validate',
+    summary: 'Check the structure of a ' + kind + ' before linking it to a game',
+    args: z.strictObject({ ...source, passThrough }),
+    result: z.union([schema, z.strictObject({ valid: z.literal(true), kind: z.literal(kind) })]),
+    async run({ env }, args) {
+      const input = await readSource(env, args)
+      const ir = input.interpret((value) => schema.parse(value))
+      return args.passThrough ? ir : { valid: true, kind }
+    },
+  })
+  return kind === 'formula' ? [create, calculate, validate] : [compare, combine, validate]
+}

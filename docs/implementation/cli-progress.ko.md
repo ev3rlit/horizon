@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H112a · 수식·조건의 작성과 재사용
+
+- `packages/cli/src/{core-rules,expression-authoring,observations}.ts`, `tests/{expression-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `create|compose|validate formula`와 `predicate`는 참조·이벤트 필드·시계·사인파·수치 연산·비교·논리식을 코어 생성자로 조립한다. `query … --emit value --pass-through`는 0과 false도 그대로 전달한다. 게임 연결 전에는 선언을 검사하고, 수치 계산과 오류 판정은 실제 계획에 맡긴다.
+- 추가 전 네 테스트가 미지원 조합으로 실패했다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{expression-authoring,observations,observation-locations,completion-conditions,command-schema,query-ticks,conditions,transitions}.test.ts` 42건 통과. 조건이 있는 명령 49개, 부분 입력 2,496가지 대조. `npm --prefix packages/cli run test:schemas` 680개 컴파일, 723건 승인·823건 거부. 65번째 조건 파일, 같은 파일 1회 읽기, 세션 유지, 0으로 나누기 오류 확인. 변경한 안내서 4블록과 링크 72개 통과. Scout 예제와 같은 선언으로 12.5와 false → true를 얻었다.
+- 다음은 수식과 신호의 계획 조회·평가 경로를 정리한다. 설명에는 실행 권한이 필요 없어야 하고 평가 중 거부와 원문 위치가 보존돼야 한다. 이어서 새 코어 `813fe92`의 관절 계층을 기존 클립과 연결하고 설치본 UI·수식 대조도 다시 실행한다.
+
 ## 2026-12-20 KST · H111 · 표시 바늘과 상태를 같은 프레임에 연결
 
 - H110 `4ffe47b`에서 전용 tsc, `node --import tsx --test packages/cli/tests/*.test.ts` 544건 통과. `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 설치본과 Chrome 159 Worker 응답 122건 일치, 작업자 5개 종료. 명령 예제 113개, SDK 예제 3개, 안내서 링크 68개 통과. 추가 UI 변경은 이 실행에 포함되지 않는다.

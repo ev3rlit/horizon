@@ -165,6 +165,55 @@ try {
       assert.equal(obs.value.tick, 5500000)
       assert.equal(obs.value.value, expected)
     }
+    {
+      const pipe = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+      const create = ['create', 'formula']
+      for (const args of [
+        ['game-time'],
+        ['game-tick'],
+        ['ref', 'health', '--via', 'guard'],
+        ['payload', 'after'],
+        ['sine', '1s', '--phase', '-0.25'],
+        ['literal', '--value', '0'],
+      ])
+        await success([...create, ...args])
+      const speed = (await success([...create, 'ref', 'speed'])).value
+      const scaled = await success(
+        ['compose', 'formula', 'multiply', '--stdin', '--value', '2'],
+        pipe(speed),
+      )
+      await success(['compose', 'formula', 'square-root', '--stdin'], pipe(scaled.value))
+      await success(['validate', 'formula', '--stdin', '--pass-through'], pipe(scaled.value))
+      const cold = await success(
+        ['create', 'predicate', 'below', '--stdin', '--value', '4'],
+        pipe(speed),
+      )
+      const ready = await success(['compose', 'predicate', 'not', '--stdin'], pipe(cold.value))
+      await success(['compose', 'predicate', 'or', '--stdin'], pipe([cold.value, ready.value]))
+      await success(['validate', 'predicate', '--stdin', '--pass-through'], pipe(ready.value))
+      const plain = await success(
+        ['query', 'predicate', 'Scout', ...fromGame, '--expression', '-', '--emit', 'value'],
+        pipe(ready.value),
+      )
+      assert.equal(plain.value, false)
+      await success(
+        ['query', 'formula', 'Scout', ...fromGame, '--expression', '-', '--emit', 'value'],
+        pipe(scaled.value),
+      )
+      for (const [argv, label] of [
+        [[...create, 'game-time', '--phase', '0'], 'phase without sine'],
+        [[...create, 'ref'], 'missing reference'],
+        [['compose', 'formula', 'divide', '--stdin'], 'missing denominator'],
+        [
+          ['create', 'predicate', 'equals', '--stdin', '--with', 'speed.json', '--value', '0'],
+          'two operands on right',
+        ],
+        [['compose', 'predicate', 'not', '--stdin', '--with', 'cold.json'], 'extra predicate to negate'],
+      ]) {
+        const bad = request(argv)
+        sample(key(bad.verb, bad.resource.kind, 'command'), label, bad, false)
+      }
+    }
     const route = await success([
       'query',
       'route',
