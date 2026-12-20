@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   commandInputSchema,
+  eventBatchSchema,
   eventValueSchema,
   fieldSchema,
   replaySchema,
@@ -62,15 +63,27 @@ function range(input: EventField['input']) {
 
 export function actionValueSchema(input?: z.output<typeof commandInputSchema>) {
   if (!input) return jsonSchema(z.never())
-  return input.kind === 'record' ? valueSchema(input.fields) : jsonSchema(range(input))
+  return jsonSchema(input.kind === 'record' ? valueType(input.fields) : range(input))
 }
 
 // Project the actual game-specific contract for callers creating inputs.
 // Acceptance still belongs to the engine, including live dispatch.
-function valueSchema(fields?: readonly EventField[]) {
-  if (!fields) return jsonSchema(eventValueSchema.options[0])
+function valueType(fields?: readonly EventField[]) {
+  if (!fields) return eventValueSchema.options[0]
+  return z.strictObject(Object.fromEntries(fields.map(({ id, input }) => [id, range(input)])))
+}
+
+const message = eventBatchSchema.shape.items.element
+function messageSchema(event: z.output<typeof input>, selected?: string) {
+  const recipients = z.enum([...new Set(event.handlers.map((handler) => handler.entity))])
+  const value = valueType(event.fields)
+  // A caller requesting one entity must not generate an accidental broadcast.
   return jsonSchema(
-    z.strictObject(Object.fromEntries(fields.map(({ id, input }) => [id, range(input)]))),
+    message.extend({
+      event: z.literal(event.id),
+      entity: selected || event.target === 'required' ? recipients : recipients.optional(),
+      value: event.fields ? value : value.optional(),
+    }),
   )
 }
 
@@ -84,7 +97,11 @@ export async function eventIdentifiers({ env, file, data, plugins, session }: Id
   const { plan } = await inspectPlan(env, { file, data, plugins }, session)
   return [...routes(plan).keys()]
 }
-export const eventSchemas = { 'event-field': fieldSchema, 'event-value': eventValueSchema }
+export const eventSchemas = {
+  'event-field': fieldSchema,
+  'event-value': eventValueSchema,
+  'event-message': message,
+}
 export const eventDiscovery = [
   operation({
     ...readFile,
@@ -102,10 +119,13 @@ export const eventDiscovery = [
     verb: 'describe',
     session: 'optional',
     id: 'required',
-    summary: 'Inspect event recipients and the JSON Schema of the value to send',
+    summary: 'Inspect recipients or export a value or message schema',
     args: z.strictObject({
       ...options,
-      emit: z.literal('schema').describe('Return only the input value schema').optional(),
+      emit: z
+        .enum(['schema', 'message-schema'])
+        .describe('JSON Schema for just the value or for one untimed batch item')
+        .optional(),
       passThrough,
     }),
     result: z.union([input.extend({ valueRequired: z.boolean(), valueSchema: schema }), schema]),
@@ -113,7 +133,8 @@ export const eventDiscovery = [
       const id = call.command.resource.id!
       const event = (await list(call, args)).get(id)
       if (!event) reject('event.missing', ['resource', 'id'], '이 입력을 받는 규칙이 없습니다.', { id })
-      const value = valueSchema(event.fields)
+      if (args.emit === 'message-schema') return messageSchema(event, args.entity)
+      const value = jsonSchema(valueType(event.fields))
       return args.emit === 'schema'
         ? value
         : { ...event, valueRequired: !!event.fields, valueSchema: value }

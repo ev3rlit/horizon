@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H130b · 전송할 메시지 한 건의 JSON Schema
+
+- `src/event-fields.ts`의 `describe event <id> --emit message-schema`는 컴파일된 이벤트의 이름과 중복 없는 수신자 목록, 필수값과 수치 범위를 `eventBatchSchema.shape.items.element`에 반영한다. `--entity`를 붙이면 그 수신자로 제한하고 전체 전송을 허용하지 않는다. `--emit schema`는 기존의 값 전용 규격이다. 공통 모양은 `get schema event-message`로도 노출한다. 현재 상태에 따른 실행 승인까지 예측하지 않는다.
+- `tests/event-message.test.ts`의 두 검사는 변경 전 `arguments.emit`에서 실패했다. 변경 후 `node --import tsx --test packages/cli/tests/{event-message,event-fields,targeted}.test.ts` 9/9 통과. 형식이 잘못된 입력은 코어의 메시지 검사부터 거치게 테스트를 수정하고 `tsc --noEmit -p packages/cli/tsconfig.json`과 새 테스트 2/2를 재확인했다. 게임·저장 세션, 중복 수신 규칙, 전체 전송, 필수 수신자, 시각 혼입을 포함한다.
+- `tests/schema-contracts.mjs`에 네 가지 게임별 스키마를 추가했다. 160건의 실제 `trySend` 결과와 다른 이벤트·시각 8건을 Go 검사기와 대조했다. `npm --prefix packages/cli run test:schemas`는 1,009개 규격, 허용 1,491건·거부 1,458건 통과. `README.md`, `guides/commands.ko.md`의 예제와 링크 132개 통과. `tests/browser-sdk.mjs`의 West 전용 규격은 다음 설치본에서 검증한다. `66e4fe8` 전체 회귀는 진행 중이다. 다음에는 메시지 파일을 묶음으로 합친 뒤 잘못된 개별 필드 위치까지 원본으로 역추적한다.
+
 ## 2026-12-20 KST · H130a · 입력 이벤트의 필수 수신자 선언과 조회
 
 - `db91c3f`의 `targeted`와 `GamePlan.requiresTarget`를 `src/core-rules.ts`, `src/triggers.ts`, `src/event-fields.ts`에 연결했다. `create trigger event receive --target required`와 `compose trigger --target required`, `get events`, `describe event`가 같은 계약을 쓴다. 필드를 합칠 때 기존 트리거의 수신 조건을 보존한다. 빌더와 스키마가 없는 코어에는 새 옵션을 등록하지 않는다.

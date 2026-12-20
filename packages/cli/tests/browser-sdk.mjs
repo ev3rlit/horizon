@@ -1861,6 +1861,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'west-message',
+      verb: 'describe',
+      resource: { kind: 'event', id: 'receive' },
+      arguments: { file: cargo, entity: 'West', emit: 'message-schema' },
+    },
+    {
+      ...request,
       requestId: 'event-contract',
       verb: 'describe',
       resource: { kind: 'event', id: 'receive' },
@@ -2467,6 +2474,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       target: 'required',
     })
     assert.deepEqual(byId.get('event-contract').value.valueSchema.required, ['crates', 'kg'])
+    const westMessage = byId.get('west-message').value
+    assert.deepEqual(westMessage.properties.entity.enum, ['West'])
+    assert.deepEqual(westMessage.required, ['event', 'entity', 'value'])
+    assert.deepEqual(westMessage.properties.value.required, ['crates', 'kg'])
     assert.equal(byId.get('unload').value.state.values['West.loaded'], 7.5)
     assert.equal(byId.get('unload').value.state.values['East.loaded'], 0)
     assert.deepEqual(byId.get('schedule-load').value, JSON.parse(shipment))

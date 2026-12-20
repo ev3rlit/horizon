@@ -15,6 +15,7 @@ import {
   mix,
   speaker,
 } from '../../../src/engine/audio/index.ts'
+import { compileGame, targeted } from '../../../src/engine/composition/index.ts'
 import { normalized } from '../../../src/engine/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
@@ -629,6 +630,52 @@ try {
     ['unqualified lookup', ['export', 'component', 'speed', '-f', scoutDoc.arguments.file]],
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
+  {
+    const game = parseYaml(await env.read(examples + 'cargo.game.yaml'))
+    const host = { ...env, stdin: async () => JSON.stringify(game) }
+    for (const mode of ['broadcast', 'targeted']) {
+      if (mode === 'targeted')
+        for (const rule of game.systems[0].rules) rule.trigger = targeted(rule.trigger)
+      const plan = compileGame(game)
+      for (const event of ['receive', 'adjust']) {
+        const id = ['message', mode, event].join('_')
+        const schema = await success(
+          ['describe', 'event', event, '--stdin', '--emit', 'message-schema'],
+          host,
+        )
+        await saveSchema(id, schema.value)
+        const load = { crates: 3, kg: 2.5 }
+        const run = plan.prepare()
+        try {
+          for (const entity of [undefined, 'East', 'West', 'Lost'])
+            for (const value of [
+              undefined,
+              0,
+              1,
+              -1,
+              load,
+              { crates: 24, kg: 40 },
+              { kg: 2 },
+              { ...load, crates: 1.5 },
+              { ...load, kg: 0.125 },
+              { ...load, extra: 0 },
+            ]) {
+              const item = {
+                event,
+                ...(entity !== undefined && { entity }),
+                ...(value !== undefined && { value }),
+              }
+              sample(id, JSON.stringify(item), item, run.trySend(event, value, entity).ok)
+            }
+        } finally {
+          run.dispose()
+        }
+        const valid = { event, entity: 'East', value: event === 'receive' ? load : 1 }
+        sample(id, 'wrong event', { ...valid, event: 'other' }, false)
+        sample(id, 'scheduled message', { ...valid, at: 0 }, false)
+      }
+    }
+  }
   {
     const fieldArgs = ['create', 'event-field', 'take', '--type', 'integer', '--min', '1', '--max', '9']
     const takeField = (await success(fieldArgs)).value

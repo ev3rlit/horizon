@@ -2983,6 +2983,26 @@ node -e "const a=require('node:assert/strict'), v=require('./depots.frame.json')
 
 새로 선언할 때는 `create trigger event receive --target required`를 쓴다. `compose trigger --with`로 필드를 추가해도 수신 조건은 유지된다. `get events`와 `describe event`에 `target`이 `required`로 표시되면 `send event`와 `create replay`에 `--entity East`처럼 실제 수신자를 지정한다. 생략하면 코어가 `input.targetRequired`로 거부한다. `describe event --entity East`는 조회 범위만 좁히므로 전송할 때도 수신자를 적어야 한다.
 
+### 전송 메시지 하나의 스키마 받기
+
+`get schema event-message`는 어떤 게임에도 쓸 수 있는 묶음 항목의 기본 형식이다. `describe event receive --emit message-schema`는 현재 게임이나 세션에서 허용되는 이벤트 이름, 수신자 목록과 값의 범위를 한 번에 내보낸다. `--entity West`로 조회한 규격은 West만 허용한다. 이때 `entity`를 빠뜨린 전체 전송도 거부한다.
+
+```sh
+freightGame=examples/cargo.game.yaml
+everlight describe event receive -f "$freightGame" --entity West --emit message-schema \
+  --pass-through > west.receive.schema.json
+everlight create batch --game "$freightGame" --event receive --entity West \
+  --value '{"crates":3,"kg":2.5}' --pass-through > west.batch.json
+node -e "const a=require('node:assert/strict'), s=require('./west.receive.schema.json'),
+  item=require('./west.batch.json').items[0], p=s.properties
+  a.equal(item.event,p.event.const)
+  a.deepEqual(p.entity.enum,[item.entity])
+  a.ok(s.required.includes('entity'))
+  a.deepEqual(p.value.required,['crates','kg'])"
+```
+
+`--emit schema`는 예전과 같이 `value`만 설명한다. `--emit message-schema`의 대상은 `batch.items`의 한 항목이므로 시각 `at`은 넣지 않는다. 패키지나 게임이 바뀌면 스키마를 다시 받아야 한다. 메시지 형식이 맞아도 전송 시점의 잔액이나 재사용 대기 시간에 따라 실행이 거부될 수 있다.
+
 ### 세션에 묶음을 한 번에 반영하기
 
 앞에서 만든 `cargo.batch.json`의 두 입력을 새 세션에 보낸다. 먼저 미리보기에서 내용을 확인한 뒤 처음 읽은 버전으로 저장한다.
