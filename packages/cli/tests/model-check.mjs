@@ -1,0 +1,306 @@
+import assert from 'node:assert/strict'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { verifyEncounter } from './encounter-check.mjs'
+
+// Every operation opens the committed session again. The input model is only
+// used at creation. A rejected command must leave the complete file unchanged.
+async function start(dir, cli, id, game) {
+  const name = id + '.game.json'
+  const input = JSON.stringify(game)
+  const path = join(dir, name)
+  const saved = join(dir, '.everlight.session.' + id + '.json')
+  const scope = ['--session', id]
+  await writeFile(path, input, { flag: 'wx' })
+  const first = await cli(['create', 'session', id, '-f', name])
+  let status = first.value
+  async function change(args, body, reason) {
+    const before = await readFile(saved)
+    const old = status
+    const reply = await cli([...args, '--expected-revision', old.revision], reason ? 1 : 0, body)
+    if (reason) {
+      assert.equal(reply.error.code, reason)
+      assert.equal(reply.observed.applied, false)
+      assert.deepEqual(await readFile(saved), before)
+      return reply.error.code
+    }
+    assert.equal(reply.value.applied, true)
+    assert.equal(reply.value.baseRevision, old.revision)
+    assert.equal(reply.value.generation, old.generation + 1)
+    status = reply.value
+  }
+  const rows = async (...args) => (await cli(['get', 'entities', ...scope, ...args])).value.items
+  async function edges(owner, role) {
+    const all = await rows('--include', role)
+    const actual = all.find((row) => row.id === owner).relations[role]
+    const adjacent = await rows('--related-to', owner, '--relation', role)
+    assert.deepEqual(
+      adjacent.map((row) => row.id),
+      actual.map((e) => (e.from === owner ? e.to : e.from)),
+    )
+    return actual
+  }
+  return {
+    get state() {
+      return status.state
+    },
+    get revision() {
+      return status.structureRevision
+    },
+    edit: (ops, reason) =>
+      change(['apply', 'changes', ...scope, '--stdin'], JSON.stringify([ops].flat()), reason),
+    hit: (target, amount, reason) =>
+      change(
+        ['send', 'event', 'hit', ...scope, '--entity', target, '--value', JSON.stringify({ amount })],
+        '',
+        reason,
+      ),
+    step: (at) => change(['step', 'session', id, '--at', at]),
+    rows,
+    edges,
+    outputs: async () =>
+      (await cli(['watch', 'events', ...scope, '--filter', 'output.*'])).value.events.map(({ data }) => [
+        data.entity,
+        data.name,
+        data.value,
+      ]),
+    async check() {
+      assert.equal(await readFile(path, 'utf8'), input)
+      const reopened = (await cli(['inspect', 'session', id])).value
+      for (const key of ['state', 'generation', 'structureRevision', 'revision', 'latest'])
+        assert.deepEqual(reopened[key], status[key])
+    },
+  }
+}
+
+async function encounter(dir, cli, { engine, character }) {
+  const a = await verifyEncounter(dir, cli, character.encounter)
+  const { Health, Elite, Damage, Living } = character
+  const sol = engine.game(
+    engine.entity('Sol', Elite, engine.values(Health, { current: 83 })),
+    Damage,
+    Living,
+  )
+  const other = await start(dir, cli, 'sol', sol)
+  await other.hit('Sol', 18)
+  assert.deepEqual(await other.outputs(), [['Sol', 'Damaged', 65]])
+  assert.deepEqual(await other.rows('--named', 'Living', '--select', 'Health.current'), [
+    { id: 'Sol', values: { 'Health.current': 65 } },
+  ])
+  await other.check()
+  for (const key of ['reads', 'writes', 'emits']) {
+    const wrong = structuredClone(character.encounter)
+    wrong.systems[0].rules[0].access[key] = []
+    const failed = await cli(['validate', 'game', '--stdin'], 1, JSON.stringify(wrong))
+    assert.equal(failed.error.code, 'rule.access')
+  }
+  return { ...a, second: other.state.values['Sol.Health.current'] }
+}
+
+async function inventory(dir, cli, { engine, inventory: m }) {
+  const pack = await start(dir, cli, 'inventory', m.inventory)
+  const send = (to) => m.transfer(pack.revision, 'A', to, 'S')
+  await pack.edit(send('B'), 'component.constraint')
+  await pack.edit(engine.connect('C', m.owns('S')), 'relation.owned')
+  assert.deepEqual(await pack.outputs(), [])
+  assert.deepEqual(
+    (await pack.edges('S', 'inventory')).map((e) => e.from),
+    ['A'],
+  )
+  assert.deepEqual(
+    (await pack.edges('A', 'Equipped')).map((e) => [e.to, e.fields.slot]),
+    [['S', 'mainHand']],
+  )
+  assert.deepEqual(
+    (await pack.edges('B', 'Contains')).map((e) => e.to),
+    ['T'],
+  )
+  const amounts = () => pack.rows('--with', 'Stock', '--select', 'Stock.definition,Stock.quantity')
+  const original = [
+    { id: 'S', values: { 'Stock.definition': 'sword', 'Stock.quantity': 1 } },
+    { id: 'T', values: { 'Stock.definition': 'ore', 'Stock.quantity': 9 } },
+  ]
+  assert.deepEqual(await amounts(), original)
+  await pack.edit(engine.disconnect('B', 'Contains', 'T'))
+  const toB = send('B'),
+    toC = send('C')
+  await pack.edit(toB)
+  await pack.edit(toC, 'ecs.staleRevision')
+  await pack.edit(toB, 'ecs.staleRevision')
+  await pack.edit(send('C'), 'relation.required')
+  const owner = (await pack.edges('S', 'inventory')).map((e) => e.from)
+  assert.deepEqual(owner, ['B'])
+  assert.deepEqual(await pack.edges('T', 'inventory'), [])
+  assert.deepEqual(await pack.edges('S', 'wearer'), [])
+  assert.deepEqual(await pack.edges('A', 'Equipped'), [])
+  assert.deepEqual(await pack.outputs(), [['S', 'Transferred', 1]])
+  assert.deepEqual(await amounts(), original)
+  assert.deepEqual(
+    ['A', 'B'].map((id) => pack.state.values[id + '.Storage.remaining']),
+    [1, 0],
+  )
+  await pack.check()
+
+  const bins = await start(dir, cli, 'stockroom', m.stockroom)
+  const move = (n) => m.moveUnits(bins.revision, 'A', 'B', n)
+  await bins.edit(move(4), 'field.range')
+  assert.equal(bins.state.waiting, 0)
+  assert.deepEqual(bins.state.values, { 'A.Units': 6, 'B.Units': 9 })
+  await bins.step('1s')
+  assert.deepEqual(await bins.outputs(), [])
+  const one = move(1)
+  await bins.edit(one)
+  await bins.edit(one, 'ecs.staleRevision')
+  assert.deepEqual(bins.state.values, { 'A.Units': 5, 'B.Units': 10 })
+  assert.deepEqual(await bins.outputs(), [['A', 'Debited', 1]])
+  await bins.step('2s')
+  assert.deepEqual(await bins.outputs(), [
+    ['A', 'Debited', 1],
+    ['A', 'Received', 1],
+  ])
+  await bins.check()
+  return { owner, balances: bins.state.values, events: await pack.outputs() }
+}
+
+async function equipment(dir, cli, { engine, equipment: m }) {
+  const pack = await start(dir, cli, 'equipment', m.equipment)
+  const slots = async () => (await pack.edges('A', 'Equipped')).map((e) => [e.fields.slot, e.to])
+  for (const [item, slot] of [
+    ['Axe', 'mainHand'],
+    ['S', 'head'],
+    ['Other', 'mainHand'],
+  ])
+    await pack.edit(m.equip('A', item, slot), 'relation.constraint')
+  assert.deepEqual(await slots(), [['offHand', 'Shield']])
+  await pack.edit(m.exchange)
+  assert.deepEqual(await slots(), [['mainHand', 'Axe']])
+  assert.deepEqual(
+    (await pack.edges('Axe', 'wearer')).map((e) => e.from),
+    ['A'],
+  )
+  assert.equal(pack.state.values['A.Storage.usedSlots'], 3)
+  await pack.edit(m.equip('A', 'S', 'mainHand'), 'relation.unique')
+  await pack.edit(engine.despawn('Axe'))
+  assert.deepEqual(await slots(), [])
+  assert.equal(pack.state.values['A.Storage.usedSlots'], 2)
+  await pack.edit(m.equip('A', 'S', 'mainHand'))
+  await pack.edit(m.equip('A', 'S', 'offHand'), 'ecs.duplicate')
+  const remaining = await slots()
+  assert.deepEqual(remaining, [['mainHand', 'S']])
+  await pack.check()
+  return { remaining }
+}
+
+async function guild(dir, cli, { engine, guild: m }) {
+  const company = await start(dir, cli, 'guild', m.guild)
+  await company.edit([m.train, m.advance])
+  const status = async () =>
+    (await company.rows('--with', 'Health', '--include', 'Learned,Progress,Membership')).map(
+      ({ id, relations: r }) => [
+        id,
+        r.Learned[0].fields.proficiency,
+        r.Progress[0].fields.stage,
+        r.Membership[0]?.fields.rank,
+      ],
+    )
+  assert.deepEqual(await status(), [
+    ['Rowan', 0.7, 2, 'member'],
+    ['Mira', 0, 0, 'member'],
+  ])
+  assert.deepEqual(
+    (await company.edges('Sun', 'members')).map((e) => e.from),
+    ['Mira', 'Rowan'],
+  )
+  const near = await company.rows('--named', 'Nearby')
+  assert.deepEqual(
+    near.map((e) => e.id),
+    ['Rowan'],
+  )
+  assert.deepEqual(
+    near[0].relations.Contains.map((e) => e.to),
+    ['Blade'],
+  )
+  assert.equal(near[0].relations.Equipped[0].fields.slot, 'mainHand')
+  await company.edit(
+    engine.connect('Rowan', engine.relation('Membership', 'Moon')),
+    'relation.cardinality',
+  )
+  await company.edit(engine.connect('Rowan', engine.relation('Learned', 'Archery')), 'ecs.duplicate')
+  await company.edit(engine.despawn('Archery'), 'relation.restrict')
+  await company.edit(engine.despawn('Sun'))
+  assert.deepEqual(await company.rows('--named', 'Nearby'), [])
+  const after = await status()
+  assert.deepEqual(after, [
+    ['Rowan', 0.7, 2, undefined],
+    ['Mira', 0, 0, undefined],
+  ])
+  await company.check()
+  return { near: near.map((row) => row.id), progress: after.map((row) => row.slice(0, 3)) }
+}
+
+async function spaceship(dir, cli, { engine, spaceship: m }) {
+  const fleet = await start(dir, cli, 'fleet', m.fleet)
+  await fleet.edit(m.board('Bea', 'One', 0), 'relation.unique')
+  await fleet.edit(m.board('Bea', 'Two', 4), 'field.invalid')
+  await fleet.edit(m.board('Bea', 'Two', 0))
+  await fleet.hit('One', 110)
+  await fleet.hit('One', 1, 'target.depleted')
+  const damage = await fleet.outputs()
+  assert.deepEqual(damage, [['One', 'Damaged', 0]])
+  assert.equal(fleet.state.values['Two.Health.current'], 100)
+  assert.deepEqual(
+    (await fleet.edges('One', 'crew')).map((e) => e.from),
+    ['Ana'],
+  )
+  await fleet.edit(engine.despawn('One'))
+  assert.deepEqual(await fleet.edges('Ana', 'Piloting'), [])
+  assert.deepEqual(
+    (await fleet.edges('Bea', 'Piloting')).map((e) => e.to),
+    ['Two'],
+  )
+  const crew = (await fleet.rows('--with', 'CrewMember')).map((r) => r.id)
+  assert.deepEqual(crew, ['Ana', 'Bea'])
+  await fleet.check()
+  return { damage, crew }
+}
+
+async function factory(dir, cli, { engine, factory: m }) {
+  const grid = await start(dir, cli, 'grid', m.factory)
+  const network = async () => (await grid.rows('--named', 'Network')).map((row) => row.id)
+  const before = await network()
+  assert.deepEqual(before, ['A', 'B', 'C'])
+  await grid.edit(engine.despawn('B'))
+  const after = await network()
+  assert.deepEqual(after, ['A'])
+  const incoming = await grid.edges('A', 'suppliedBy')
+  assert.deepEqual(
+    incoming.map((e) => [e.from, e.to, e.fields.capacity]),
+    [['C', 'A', 10]],
+  )
+  const refused = await cli(['compile', 'game', '--stdin'], 1, JSON.stringify(m.instantCycle))
+  assert.match(refused.error.message, /A\.output.*B\.output|B\.output.*A\.output/)
+  await grid.check()
+  return { before, after, cycle: refused.error.code }
+}
+
+export async function verifyModels(dir, cli, examples) {
+  const report = {}
+  const failures = []
+  for (const [key, verify] of Object.entries({
+    A: encounter,
+    B: inventory,
+    C: equipment,
+    D: guild,
+    E: spaceship,
+    F: factory,
+  })) {
+    try {
+      report[key] = { ok: true, ...(await verify(dir, cli, examples)) }
+    } catch (error) {
+      report[key] = { ok: false, error: error.message }
+      failures.push(new Error(key + ' ' + verify.name, { cause: error }))
+    }
+  }
+  if (failures.length) throw new AggregateError(failures, JSON.stringify(report))
+  return report
+}

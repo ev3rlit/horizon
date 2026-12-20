@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E9 · 여섯 사례의 CLI 실행 검증 (EML-1~8·10, 사례 A~F)
+
+- `package.json`, `README.md`와 `tests/{models,model-inputs,model-check,consumer,encounter-check}.mjs` 및 `tests/tsconfig.models.json`. Node 24의 `npm --prefix packages/cli run test:models` 한 번으로 현재 소스의 공개 진입점과 CLI를 사용한다. 설치 검사에서는 고정한 여섯 예제만 임시 소비자에 복사한다. 사용자 입력은 실행하지 않는다.
+- `phase-e9-formatted.log`는 6/6. A의 세 형식과 Sol의 83→65, B 소유자 B와 5/10, C mainHand의 S, D 해산 뒤 0.7/2와 0/0, E 피해 0과 승무원 Ana·Bea, F의 A·B·C→A와 산술 순환 거절을 확인했다. 거절마다 파일 전체를 대조했다. 검증기 음성 대조에서 D 시작만 강제로 실패시키자 E·F까지 실행하고 종료 코드 1을 반환했다(`phase-e9-negative.log`).
+- 코어 세션의 `dist/core`와 패키지 선언을 격리 복사해 원본과 대조하고 CLI만 `npm --prefix packages/cli run build`했다. `phase-e9-linked.log`는 CLI tar 실행 파일로 매번 새 프로세스를 띄웠으며 `tail -1 artifacts/cli/phase-e9-formatted.log | cmp - artifacts/cli/phase-e9-linked.log` 통과. 공개 패키지를 직접 설치하는 검사와 구별한다. 새 엔진 패키지 발행 시 `test:browser`에서 재확인한다. 문서 링크 147개 통과. 다음은 EML-10의 원래 실행 사본 재시작과 최신 선언·저장본의 독립성이다.
+
 ## 2026-12-20 KST · E8 · 다중 관계와 이름 질의의 연결 정보 (EML-4·5·8, 사례 B~F)
 
 - `src/{entities,query,related}.ts`에서 `get entities --related-to Sun --relation members`, `--reverse`, `--include Learned,Progress`를 연결했다. 공개 `Simulation.relations`에서 방향과 순서를, `rows`에서 이름 질의의 정렬·제한·부가 연결을 받는다. 선언된 빈 관계, 알 수 없는 역할, 연결 속성과 원본 방향을 구별한다. `guides/commands.ko.md`에 질의 파일 예를 추가했다.

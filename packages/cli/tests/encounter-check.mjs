@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 const source = resolve(
   import.meta.dirname,
@@ -9,14 +8,6 @@ const source = resolve(
 )
 const read = (name) => readFile(join(source, name), 'utf8')
 
-// Execute the repository's fixed TypeScript example only inside an isolated public
-// consumer. User-supplied declarations, command arguments and stdin stay data.
-export async function publicEncounter(dir) {
-  const path = join(dir, 'encounter.ts')
-  await writeFile(path, await read('encounter.ts'), { flag: 'wx' })
-  const { encounter } = await import(pathToFileURL(path).href)
-  return encounter
-}
 function reason({ code, context, path }) {
   if (code === 'target.depleted') return 'depleted'
   if (code === 'input.component') return 'missing ' + context.missing.join(',')
