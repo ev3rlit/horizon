@@ -3230,6 +3230,19 @@
               "properties": {
                 "kind": {
                   "type": "string",
+                  "const": "gameTime"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
                   "const": "call"
                 },
                 "id": {

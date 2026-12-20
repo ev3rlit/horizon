@@ -42,6 +42,7 @@ export function enforce(
     if (typeof node === 'number') return
     switch (node.kind) {
       case 'payload':
+      case 'gameTime':
       case 'sine':
       case 'at':
       case 'every':

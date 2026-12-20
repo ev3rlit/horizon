@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 반응을 깨우는 입력과 순간에 읽는 값의 구분
+
+- `a4f716c` 뒤 `src/engine/composition/plan.ts`는 조건 진입에 필요한 `watches`와 전체 `reads`를 구분한다. 실행 순서는 모든 읽기·쓰기로 계산하면서 조건 갱신과 원자적 복원·간접 실패는 조건의 실제 의존성으로 분석한다. `gameTime()`은 `$time`에서 마이크로초 정밀도의 경과 초를 읽는다. `{calculation,dsl,schema}.ts`, `plugins/access.ts`와 생성 스키마 13개, [대수](../algebra.ko.md)에 반영했다. `world.schema.json`은 독립 실행에서 생성한 13행만 커밋한다.
+- `artifacts/engine/watch-red.log`에는 순간의 파형을 읽는 효과가 거부되고, 무관한 입력이 난수·대기의 원자성 제약이나 나눗셈 실패 경로를 물려받는 실패 3건이 있다. `watch-focused.log`에서 40건 통과. `clock-source-red.log` 뒤 `tests/composition-game-time.test.ts`와 `tests/composition-watch.test.ts`에서 전진 간격·대기와 재개·복원·역할을 확인했다. `watch-proof.log`의 타입과 합성 515건, `watch-install.log`의 설치본과 문서 예제, `clock-checked.log`의 월드 11개·Go 스키마 35개 검증(24개 수락·17개 거부)이 통과했다. `clock-isolated.log`는 독립 복사본에서 스키마 12개 일치·타입·월드 9개·집중 검사 17건을 확인했다.
+- `npm run bench:composition`의 4,096개 행 측정은 `pre-watch-bench.log`와 `clock-source.log`에서 중앙값 3.58와 2.31 ms다. 이 벤치는 조건 규칙이 없어 효과 크기를 추정하지 않는다. 별도 `node artifacts/engine/watch-counts.mjs`는 처음 256개 선언이 행당 128개 상한으로 거부돼 120개로 측정했다. 1,024회 효과 입력만 바꾼 ABBA 순서, 준비 2회 제외 각 10회 중앙값 8.27와 0.25 ms, 조건 평가 122,880회와 0회. 실제 진입 시 양쪽 모두 최신 값 1,024로 120개 출력이 일치했다. 호출 수는 테스트로 고정했다.
+- 다음은 `tests/composition-animation.test.ts`의 실패를 시작으로 키프레임의 시각·단위·구간·왕복 재생을 선언하고 착지 순간에 연결한다.
+
 ## 2026-12-20 KST · 수직 운동의 지면 제약과 접촉 신호
 
 - `3199b4b` 뒤 `src/engine/domains/motion.ts`의 `withFloor(body, floorAt(height, accepts, impact))`가 기존 ECS 규칙으로 정지·재낙하·선택한 속력 출력을 만든다. 도메인 기능과 독립 문서에 같은 옵션이 적용된다. `src/engine/review.ts`와 [가이드](../domains.ko.md), `motion.schema.json`을 갱신했다. 기존 자유 낙하는 그대로다. 지면은 스텝 단위로 고정한다. 하강 시 끝에서 0.5 µs 미만의 잔여 시간까지 해당 스텝으로 본다. 발판의 수평 이동과 반발은 범위 밖이다.

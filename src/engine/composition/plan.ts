@@ -84,7 +84,8 @@ export type Action = {
   fields?: readonly EventField[]
 }
 export type Reaction =
-  { kind: 'derive'; slot: number; compute: Compute } | { kind: 'edge'; test: Predicate; action: Action }
+  | { kind: 'derive'; slot: number; compute: Compute }
+  | { kind: 'edge'; test: Predicate; action: Action; watches: string[] }
 export type Schedule = {
   first: number
   period: number
@@ -98,6 +99,8 @@ type RuleInfo = {
   path: Path
   trigger: Trigger
   reads: string[]
+  /** Only the trigger's dependencies wake a rising edge. */
+  watches?: string[]
   writes: string[]
   emits: string[]
   failures: { code: string; path: Path }[]
@@ -221,22 +224,25 @@ export function linkGame(game: Game, registry: Algebra) {
       if (!target) throw new CompositionError(source, '알 수 없는 관계 ' + entity + '.' + node.relation)
       return target + '.' + node.component
     }
-    const { expression, condition } = calculation<Context>({
-      folded,
-      registry,
-      input,
-      source,
-      reads,
-      operations,
-      failures,
-      charge,
-      read(node) {
-        const name = locate(node)
-        const slot = resolve(name, source)
-        reads.add(name)
-        return (ctx) => ctx.values[slot]
-      },
-    })
+    function calculate(reads: Set<string>) {
+      return calculation<Context>({
+        folded,
+        registry,
+        input,
+        source,
+        reads,
+        operations,
+        failures,
+        charge,
+        read(node) {
+          const name = locate(node)
+          const slot = resolve(name, source)
+          reads.add(name)
+          return (ctx) => ctx.values[slot]
+        },
+      })
+    }
+    const { expression, condition } = calculate(reads)
     function instructions(nodes: Effect[], parent: Path = source): Instruction[] {
       return nodes.map((node, i) => instruction(node, [...parent, 'effects', i]))
     }
@@ -374,7 +380,7 @@ export function linkGame(game: Game, registry: Algebra) {
         }
       }
     }
-    return { reads, writes, emits, failures, handlers, expression, condition, instructions }
+    return { reads, writes, emits, failures, handlers, expression, calculate, instructions }
   }
 
   const namedRules = new Set<string>()
@@ -394,6 +400,7 @@ export function linkGame(game: Game, registry: Algebra) {
     const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
     const action = { id, entity, path, fields, instructions: compiler.instructions(rule.effects) }
     actions.set(id, action)
+    let watches: string[] | undefined
     switch (trigger.kind) {
       case 'event': {
         // Broadcast and targeted delivery keep identical declaration order.
@@ -430,11 +437,16 @@ export function linkGame(game: Game, registry: Algebra) {
         break
       }
       default: {
-        const test = compiler.condition(trigger)
+        // Keep sampled values in the topological order. A change to one of
+        // them alone cannot wake this predicate or cause its effects to run.
+        const observed = new Set<string>()
+        const test = compiler.calculate(observed).condition(trigger)
+        watches = [...observed]
+        for (const name of observed) compiler.reads.add(name)
         paths.set(id, path)
         graph.set(id, [...compiler.reads])
         for (const name of compiler.writes) graph.get(name)!.push(id)
-        reactions.set(id, { kind: 'edge', test, action })
+        reactions.set(id, { kind: 'edge', test, action, watches })
       }
     }
     if (rule.ports) {
@@ -458,6 +470,7 @@ export function linkGame(game: Game, registry: Algebra) {
       path,
       trigger,
       reads: [...compiler.reads],
+      ...(watches && { watches }),
       writes: [...compiler.writes],
       emits: [...compiler.emits],
       failures: compiler.failures,
@@ -516,8 +529,8 @@ export function linkGame(game: Game, registry: Algebra) {
   const temporal: number[] = []
   const steps: Reaction[] = []
   for (const id of order) {
-    const inputs = graph.get(id)!
     const reaction = reactions.get(id)
+    const inputs = reaction?.kind === 'edge' ? reaction.watches : graph.get(id)!
     if (inputs.some((name) => continuous.has(name))) continuous.add(id)
     if (!reaction) continue
     // An edge must be independent of how often a renderer samples the clock.

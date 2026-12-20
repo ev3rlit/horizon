@@ -99,6 +99,9 @@ export function calculation<T extends { time: number; payload: EventValue }>({
           'input.unknownField',
         )
       }
+      case 'gameTime':
+        reads.add(clock)
+        return (ctx) => ctx.time
       case 'sine': {
         reads.add(clock)
         const rate = (2 * Math.PI) / node.period

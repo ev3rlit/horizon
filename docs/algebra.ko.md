@@ -735,3 +735,37 @@ assert.equal(run.send('fill', 8)[0].value, 0.4)
 assert.equal(run.send('fill', 21)[0].name, 'stop')
 run.dispose()
 ```
+
+## 조건이 바뀐 순간의 게임 시각
+
+`gameTime()`은 시뮬레이션이 시작한 뒤 지난 초를 마이크로초 단위로 읽는다. 같은 틱의 여러 규칙은 같은 시각을 받는다. `wait` 뒤에는 재개 시각을 읽고, 저장한 시점으로 돌아가면 해당 게임의 시계를 따른다. 벽시계와 장치 속도는 개입하지 않는다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  above, add, compileGame, component, derive, entity, event, game, gameTime,
+  multiply, ref, rule, set, when,
+} from 'everlight-engine/composition'
+
+const pad = entity('Pad',
+  component('touch', 0),
+  component('since', 0),
+  derive('elapsed', add(gameTime(), multiply(-1, ref('since')))),
+  when(event('land'), set('touch', 1)),
+  rule('start', when(above(ref('touch'), 0), set('since', gameTime()))),
+)
+const plan = compileGame(game(pad))
+const start = plan.graph.rules.find(r => r.id === 'Pad#start')
+assert.deepEqual(start.watches, ['Pad.touch'])
+assert.ok(start.reads.includes('$time'))
+const run = plan.create()
+run.advanceTo(1.25)
+run.send('land')
+run.advanceTo(1.75)
+run.send('land')
+assert.equal(run.read(ref('Pad', 'since')), 1.25)
+assert.equal(run.read(ref('Pad', 'elapsed')), 0.5)
+run.dispose()
+```
+
+반응 규칙의 `reads`는 조건과 효과의 전체 읽기 집합이다. `watches`는 조건을 다시 평가할 입력이다. `Pad.touch`가 바뀌어 조건이 거짓에서 참이 될 때만 `since`를 덮어쓴다. 시간이나 진폭을 효과에서만 읽으면 그 순간까지 계산된 값을 얻는다. 관련 없는 쓰기는 이 규칙의 실패 경로나 `atomic`의 복원 대상에 포함되지 않는다. 시간 자체에 대한 판정은 `when(frequency(60), guard(above(gameTime(), 1), …))`처럼 표본 시각을 정해야 한다.

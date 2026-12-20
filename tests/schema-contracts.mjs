@@ -8,6 +8,8 @@ import {
   entity,
   component,
   game,
+  gameTime,
+  derive,
   ref,
   frequency,
   seconds,
@@ -48,6 +50,11 @@ const hill = space('Hill', 'm')
 const map = lattice(hill, axis(0, 4, 2), axis(0, 4, 2))
 const height = scalarField(map, 'm', [0, 2, 2, 4])
 const wind = scalarField(map, 'm/s', [10, 10, 14, 14])
+const timer = game(entity('Meter', derive('seconds', gameTime())))
+accept('game', timer, 'simulation clock')
+reject('game', timer, 'clock payload', (data) => {
+  data.entities[0].components[0].value.time = 5
+})
 const gauge = ref('Gauge', 'speed')
 const body = entity('Gauge', component('east', 3), component('south', 1), component('speed', 0))
 const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')
