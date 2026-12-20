@@ -137,7 +137,9 @@ async function snapshot(io, project, file) {
 }
 async function read(io, project, file) {
   const { value } = await snapshot(io, project, file)
-  const documentId = project.documents.get(file)?.documentId ?? 'doc-' + randomUUID()
+  const recent = project.recent?.path === file ? project.recent.documentId : undefined
+  const documentId = project.documents.get(file)?.documentId ?? recent ?? 'doc-' + randomUUID()
+  if (recent) project.recent = undefined
   project.documents.set(file, { documentId, identity: value.identity })
   return { ...value, documentId }
 }
@@ -264,6 +266,7 @@ async function saveCopy(io, project, command, select, active) {
   return path.basename(target)
 }
 module.exports = {
+  checkPath,
   relink,
   manifest,
   ProjectFault,

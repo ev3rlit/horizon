@@ -4,6 +4,9 @@ const { contextBridge, ipcRenderer } = require('electron')
 // event and its sender never cross the isolated world boundary.
 const allowed = new Set([
   'choose',
+  'resume',
+  'remember',
+  'forget',
   'activate',
   'release',
   'list',

@@ -1,5 +1,19 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 14:11 KST · M1.5 · 진행 중
+
+- `RECOVERY_CASE=denied npm --prefix packages/editor run test:project-recovery`의 [재검증](../../artifacts/editor/project-explorer/recovery-dev-aiwNfp/electron.json)에서 준비 PID 71736의 창은 171 ms 후 닫혔고 프로세스 종료까지 9,228 ms가 걸렸다. 권한을 제거하고 PID 72086에서 [재선택 안내](../../artifacts/editor/project-explorer/recovery-dev-aiwNfp/denied.png)를 확인한 뒤 접근 복구 및 폴더 선택을 거쳐 정상 종료했다. 두 프로세스 모두 코드 0, 시그널 없음이다. 이전 강제 종료의 정확한 원인은 확정하지 않았다.
+- 프로필 파일 처리와 ASAR 포함 경로를 별도 커밋한다. `npm run package:desktop`은 [격리 사본](../../artifacts/editor/project-explorer/05-resume/snapshot.txt)에서 성공했다. 기존 main 렌더 옵션은 건드리지 않았다.
+- 다음 명령은 `EDITOR_MODE=standalone EDITOR_BUILD_ROOT="$build" NATIVE_GPU=1 npm --prefix packages/editor run test:project-recovery`다. 여섯 가지 복구 원인과 PID별 정상 종료를 모두 확인한다.
+
+## 2026-12-20 14:10 KST · M1.5 · 진행 중
+
+- `desktop/project-profile.cjs`가 main 전용 userData에 마지막 루트와 디렉터리 식별값, Manifest ID, 문서 ID, 개인 배치만 보관한다. 새 프로세스는 임의의 렌더러 경로를 받지 않고 루트를 재검증해 새 세션을 발급한다. `src/model/personal.ts`가 상대 경로, 탭, 배치, 탐색기 및 선택 범위를 확인하고 누락된 고정 대상을 알린다. `src/host/projects.ts`, `session.tsx`, `ProjectActions`가 복원과 재선택·기본 배치 복구를 제공한다.
+- [최소 실패](../../artifacts/editor/project-explorer/05-resume/red.log) 후 `node --import tsx --test packages/editor/tests/project/{profile,personal}.test.mjs` [7/7](../../artifacts/editor/project-explorer/05-resume/state.log). 시작과 선택의 응답을 합친 뒤 state 타입을 명시해 [타입 오류](../../artifacts/editor/project-explorer/05-resume/wire.log)를 해결했다. [검사와 기존 75건, 프로젝트 49건](../../artifacts/editor/project-explorer/05-resume/wire-fixed.log) 통과 후 개인 배치 시험 3건을 추가했다.
+- `npm --prefix packages/editor run test:project-resume` [실제 WebGPU 개발 실행 67617 → 67933](../../artifacts/editor/project-explorer/resume-dev-KTy3TV/electron.json). [정상 종료 전](../../artifacts/editor/project-explorer/resume-dev-KTy3TV/before.png) 활성 두 번째 탭·분할·별도 선택·270 px 탐색기 및 접힌 worlds를 [재실행](../../artifacts/editor/project-explorer/resume-dev-KTy3TV/resumed.png)에서 비교했다. 프로세스 사이에 JSON 원본을 584 m로 바꿔 최신 584/470을 확인했다.
+- `npm --prefix packages/editor run test:project-recovery`에서 [이동한 루트 재선택](../../artifacts/editor/project-explorer/recovery-dev-5D9ICU/moved.png) 성공 후 권한 변경 전 준비용 PID 69741이 20초 종료 제한에 걸렸다. [SIGKILL로 실패한 기록](../../artifacts/editor/project-explorer/recovery-dev-5D9ICU/electron.json)을 보존했다. 창이 닫힌 시간과 Playwright 디버거 연결 해제 후 PID 종료를 구분해 측정한다.
+- 다음 명령은 `RECOVERY_CASE=denied npm --prefix packages/editor run test:project-recovery`다. 두 PID 모두 0으로 종료하고 권한 복구 후 같은 루트를 선택할 수 있어야 한다.
+
 ## 2026-12-20 14:02 KST · M1.4 · 통과
 
 - 원본·초안 저장은 a5047f7, 756c5e2다. `desktop/{project-io,project,editor-preload}.cjs`와 `src/{host/projects,model/reconcile,model/editor,ui/ExternalChange}`에서 감시 이벤트 묶기, 목록과 원본 재대조, 검증 후 장면 갱신, 취소와 비교·명시적 교체·사본 저장을 연결했다. 원래 경로 부재, 유일한 파일 식별값과 호환되는 확장자를 확인한 이동만 다시 연결한다. 편집기가 파일이나 Manifest를 이동·수정하는 기능은 없다. 월드 쓰기는 명시적인 원본 저장 또는 사본 저장만 수행한다.

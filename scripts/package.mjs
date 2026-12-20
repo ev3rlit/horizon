@@ -37,6 +37,7 @@ try {
       'desktop/editor-window.cjs',
       'desktop/project.cjs',
       'desktop/project-io.cjs',
+      'desktop/project-profile.cjs',
       'node_modules/yaml/package.json',
       'node_modules/yaml/dist',
     ])

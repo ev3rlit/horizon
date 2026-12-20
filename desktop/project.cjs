@@ -37,7 +37,7 @@ function observe(root, notify) {
 }
 // Each instance belongs to exactly one trusted main frame. Frame reload,
 // window disposal and session changes all revoke previous capabilities.
-function createProjectHost({ select, copy, notify, io = fs.promises, watch = observe }) {
+function createProjectHost({ select, copy, notify, profile, io = fs.promises, watch = observe }) {
   let active,
     candidate,
     closed = false,
@@ -56,20 +56,33 @@ function createProjectHost({ select, copy, notify, io = fs.promises, watch = obs
     }
     fail('expired', '프로젝트 연결이 만료되었습니다. 다시 선택하세요.')
   }
-  async function choose() {
+  async function choose(restore = false) {
     if (choosing) fail('busy', '폴더 선택이 진행 중입니다.')
     choosing = true
     try {
-      const folder = await select()
+      const saved = restore ? await profile?.load() : undefined
+      if (restore && !saved) return null
+      const folder = saved ? saved.root : await select()
       if (!folder) fail('cancelled', '폴더 선택을 취소했습니다.')
       const next = await inspectRoot(io, folder)
+      if (saved && (next.root !== saved.root || next.key !== saved.key))
+        fail('moved', '이전 프로젝트의 폴더가 바뀌었습니다. 폴더를 다시 선택하세요.')
       const file = await read(io, next, manifest).catch((error) => {
         if (error.code !== 'ENOENT') throw error
       })
       if (closed) fail('expired', '닫힌 창입니다.')
+      if (saved) {
+        let id
+        try {
+          id = JSON.parse(file.text.replace(/^\uFEFF/, ''))?.id
+        } catch {}
+        if (!id || id !== saved.projectId)
+          fail('manifest', '이전 프로젝트 설정을 확인할 수 없습니다. 폴더를 다시 선택하세요.')
+        next.recent = { path: saved.state.path, documentId: saved.documentId }
+      }
       next.manifest = file
       candidate = next
-      return { session: next.session, manifest: file?.text }
+      return { session: next.session, manifest: file?.text, ...(saved && { state: saved.state }) }
     } finally {
       choosing = false
     }
@@ -80,7 +93,9 @@ function createProjectHost({ select, copy, notify, io = fs.promises, watch = obs
     await writes
     const file = await read(io, next, manifest)
     if (file.hash !== next.manifest.hash) fail('changed', '프로젝트 설정이 바뀌었습니다. 다시 여세요.')
-    const world = JSON.parse(file.text.replace(/^\uFEFF/, ''))?.entrypoints?.world
+    const data = JSON.parse(file.text.replace(/^\uFEFF/, ''))
+    const world = data?.entrypoints?.world
+    next.projectId = data?.id
     if (!world || world === manifest || !next.documents.has(world))
       fail('document', '먼저 월드 진입점을 확인하세요.')
     requireSession(id, true)
@@ -105,6 +120,8 @@ function createProjectHost({ select, copy, notify, io = fs.promises, watch = obs
   async function execute(command) {
     if (closed) fail('expired', '닫힌 창입니다.')
     if (command?.kind === 'choose') return choose()
+    if (command?.kind === 'resume' && !active && !candidate) return choose(true)
+    if (command?.kind === 'forget' && !active && !candidate && profile) return profile.clear()
     const id = command?.session
     if (command?.kind === 'activate') return activate(id)
     const canPreview = ['read', 'list', 'release'].includes(command?.kind)
@@ -119,6 +136,9 @@ function createProjectHost({ select, copy, notify, io = fs.promises, watch = obs
         return
       case 'list':
         return list(io, project)
+      case 'remember':
+        await writes
+        return profile.remember(requireSession(id), command)
       case 'read':
         return read(io, project, command.path)
       case 'copy':

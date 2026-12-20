@@ -1,4 +1,5 @@
 const { createProjectHost } = require('./project.cjs')
+const { createProfile } = require('./project-profile.cjs')
 const { randomUUID } = require('node:crypto')
 const { app } = require('electron')
 
@@ -46,6 +47,7 @@ function editorWindows({ ipcMain, dialog, trusted }) {
     web.on('did-navigate', () => {
       reset()
       const project = createProjectHost({
+        profile: createProfile(app.getPath('userData')),
         copy: async (name, ext) => {
           const result = await dialog.showSaveDialog(win, {
             title: '월드 사본 저장',
