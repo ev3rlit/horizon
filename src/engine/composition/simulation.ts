@@ -68,6 +68,7 @@ export type { ScheduledTimer } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
 import { recordings } from './recording.js'
+import { explain } from './reason.js'
 import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
@@ -963,10 +964,7 @@ class Simulation {
       this.ready.push({ action, body: op.body, payload, done: complete, recovery: boundary })
     } else if ('code' in op) {
       if (op.kind === 'ensure' && op.test(this.ctx)) this.complete(complete)
-      else
-        throw new EngineFault(
-          issue(op.code, { path: op.path, kind: op.kind === 'fail' ? 'failure' : 'rejection' }),
-        )
+      else throw new EngineFault(explain(op, this.ctx))
     } else if (op.kind === 'guard') {
       const accepted = op.test(this.ctx)
       if (this.options.onDecision)

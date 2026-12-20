@@ -10,6 +10,14 @@ import {
   game,
   gameTime,
   gameTick,
+  reason,
+  detail,
+  ensure,
+  atLeast,
+  add,
+  reject as refuse,
+  fail,
+  compileGame,
   when,
   deadline,
   decreased,
@@ -185,6 +193,45 @@ const addressed = game(entity('Bell', when(targeted(event('press')), emit('ring'
 accept('game', addressed, 'an input must bind one recipient')
 reject('game', addressed, 'unknown event target policy', (doc) => {
   doc.entities[0].rules[0].trigger.target = 'random'
+})
+const cost = reason(
+  'grain.low',
+  detail('available', ref('grain')),
+  detail('required', add(payload(), 1)),
+)
+const bakery = game(
+  entity(
+    'Bakery',
+    component('grain', 2),
+    when(event('bake'), ensure(atLeast(ref('grain'), add(payload(), 1)), cost)),
+    when(event('close'), refuse(cost)),
+    when(event('burn'), fail(cost)),
+  ),
+)
+accept('game', bakery, 'failure data uses ordinary field expressions')
+const kitchen = compileGame(bakery).create()
+const shortage = kitchen.trySend('bake', 3)
+assert.equal(shortage.ok, false)
+assert.deepEqual(shortage.error.context.details, { available: 2, required: 4 })
+accept('error', shortage.error, 'a rejection with snapshot values')
+accept('snapshot', kitchen.snapshot(), 'explanations survive serialization')
+kitchen.dispose()
+const detailsAt = (doc, i = 0) => doc.entities[0].rules[i].effects[0].details
+reject('game', bakery, 'empty detail list', (doc) => {
+  detailsAt(doc).length = 0
+})
+reject('game', bakery, 'the observation count exceeds the detail budget', (doc) => {
+  const details = detailsAt(doc, 2)
+  while (details.length < 33) details.push({ id: 'sample' + details.length, value: 0 })
+})
+reject('game', bakery, 'empty detail key', (doc) => {
+  detailsAt(doc, 1)[0].id = ''
+})
+reject('game', bakery, 'a side effect is not an observation', (doc) => {
+  detailsAt(doc)[1].value = emit('leak')
+})
+reject('game', bakery, 'wrong nested operand', (doc) => {
+  detailsAt(doc, 2)[1].value.right = 'one'
 })
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
 const bell = game(entity('Bell', component('ringAt', 15), when(deadline(ref('ringAt')), emit('ring'))))

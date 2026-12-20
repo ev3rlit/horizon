@@ -12,6 +12,8 @@ import {
   type Component,
   type Condition,
   type Effect,
+  type ErrorDetail,
+  type Reason,
   type Boost,
   type EffectPolicy,
   policySchema,
@@ -185,19 +187,31 @@ export const guard = (condition: Condition, ...effects: Part<Effect>[]): Effect 
   effects: effects.flat(),
 })
 export const wait = (duration: Seconds): Effect => ({ kind: 'wait', duration })
-export const ensure = (condition: Condition, code: string): Effect => ({
+/** Values are ordinary expressions, read only on the error path. */
+export const detail = (id: string, value: Expression): ErrorDetail => ({ id, value })
+export const reason = (code: string, ...parts: Part<ErrorDetail>[]): Reason => {
+  const details = parts.flat()
+  return details.length ? { code, details } : { code }
+}
+const explanation = (why: string | Reason): Reason =>
+  typeof why === 'string'
+    ? { code: why }
+    : { code: why.code, ...(why.details !== undefined && { details: why.details }) }
+export const ensure = (condition: Condition, why: string | Reason): Effect => ({
   kind: 'ensure',
   condition,
-  code,
+  ...explanation(why),
 })
-export const reject = (code: string): Effect => ({ kind: 'reject', code })
-export const fail = (code: string): Effect => ({ kind: 'fail', code })
+export const reject = (why: string | Reason): Effect => ({ kind: 'reject', ...explanation(why) })
+export const fail = (why: string | Reason): Effect => ({ kind: 'fail', ...explanation(why) })
 export const atomic = (...effects: Part<Effect>[]): Effect => ({
   kind: 'atomic',
   effects: effects.flat(),
 })
 export const onError = (match: string | ErrorSelector, ...effects: Part<Effect>[]): Handler => ({
-  ...(typeof match === 'string' ? { code: match } : match),
+  ...(typeof match === 'string'
+    ? { code: match }
+    : { code: match.code, ...(match.kind !== undefined && { kind: match.kind }) }),
   effects: effects.flat(),
 })
 export const recover = (body: Part<Effect>, ...handlers: Part<Handler>[]): Effect => ({

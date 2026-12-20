@@ -102,9 +102,17 @@ export type Boost = {
   curve: 'hold' | 'pulse'
   policy?: EffectPolicy
 }
+export const errorDetailSchema = z.strictObject({ id, value: expression })
+export type ErrorDetail = z.infer<typeof errorDetailSchema>
+const explanation = {
+  code: errorCode,
+  details: z.array(errorDetailSchema).min(1).max(32).optional(),
+}
+export const reasonSchema = z.strictObject(explanation)
+export type Reason = z.infer<typeof reasonSchema>
 export type Effect =
-  | { kind: 'ensure'; condition: Condition; code: string }
-  | { kind: 'reject' | 'fail'; code: string }
+  | ({ kind: 'ensure'; condition: Condition } & Reason)
+  | ({ kind: 'reject' | 'fail' } & Reason)
   | { kind: 'atomic'; effects: Effect[] }
   | { kind: 'recover'; effects: Effect[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; target: Location; value: Expression }
@@ -118,8 +126,8 @@ export type Effect =
   | { kind: 'guard'; condition: Condition; effects: Effect[] }
 const effect: z.ZodType<Effect> = z.lazy(() =>
   z.discriminatedUnion('kind', [
-    z.strictObject({ kind: z.literal('ensure'), condition, code: errorCode }),
-    z.strictObject({ kind: z.enum(['reject', 'fail']), code: errorCode }),
+    z.strictObject({ kind: z.literal('ensure'), condition, ...explanation }),
+    z.strictObject({ kind: z.enum(['reject', 'fail']), ...explanation }),
     z.strictObject({ kind: z.literal('atomic'), effects: effects() }),
     z.strictObject({
       kind: z.literal('recover'),

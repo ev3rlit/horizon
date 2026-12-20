@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 실패 시점의 수치와 원인을 오류 데이터에 기록
+
+- `d5cfcaf`의 설치 검사와 Player 11개 월드 검사가 종료 코드 0으로 끝났다. `src/engine/composition/{dsl,schema,index,plan,reason,simulation,failure-paths}.ts`의 `reason(code, ...detail)`을 `ensure`·`reject`·`fail`에 사용할 수 있다. 성공 경로는 수치를 평가하지 않는다. 실패 경로에서는 그 시점의 수치를 `context.details`에 담고, 원자적 취소나 후속 대기·복구 실패 뒤에도 보존한다. 읽는 열을 권한과 구조 변경에 반영하며, 반응을 일으키거나 정렬을 바꾸지 않는다.
+- `plugins/access.ts`, `tests/composition-{reason,language}.test.ts`, `tests/schema-contracts.mjs`, `tests/consumer.mjs`, `docs/algebra.ko.md`와 관련 스키마 13개를 갱신했다. `reason-red.log`의 연산 부재, `reason-first.log`의 원인 중첩·던지는 조립 API에 대한 검사 가정, `reason-zero-red.log`의 음수 0을 확인했다. 원래 연산의 원인 사슬도 보존하고 검사에서는 `gameResult`로 조립한다. 수치는 JSON에서 같은 0을 쓴다. `reason-third.log`에서 9건 통과.
+- `artifacts/engine/reason-live.log`의 타입·합성 882건·전체 1,304건이 통과했다. `reason-final.log`의 격리 빌드·타입·합성 862건·언어 160건과 9개 월드도 통과했다. `npm run schema`와 `npm run test:schemas`에서 Go 스키마 51종, 격리 허용 56건·거부 110건, 작업 트리 허용 58건·거부 110건과 11개 월드가 일치했다. `world.schema.json`은 격리 재생성 결과만 반영했다. 신규 설치 검사는 `reason-installed.log`에서 진행 중이다.
+- 다음은 `ability-detail-red.log`에서 실패한 비용·대기 등 5건을 연결하고 Studio에서 원문과 함께 관측값을 확인하는 일이다. 네트워크 재전송에는 값이 포함되지 않아야 한다.
+
 ## 2026-12-20 KST · 플러그인 옵션 간 참조와 시나리오 수정 경로
 
 - `d15abc9`의 격리 설치와 CLI 가이드 167개가 `role-installed.log`에서 통과했다. 잘못된 사수 이름을 편집하면 올바른 원문에 밑줄은 생겼지만 자동 완성 후보가 비었다(`combat-lsp-red.log`). `src/engine/composition/symbols.ts`의 `symbols(declares(...))`와 `symbols(refersTo(...))`, `language/{feature-links,index,links}.ts`를 통해 플러그인의 이름과 기능을 모르는 편집기도 같은 목록의 후보와 원문 정의를 찾는다. `gameplay/combat.ts`가 이 방식을 사용한다.

@@ -79,7 +79,9 @@ test('Follow recursive game effects and filter kind-specific fields, including n
   assert.ok(actions.labels.includes('reject'))
   assert.ok(!actions.labels.includes('relation'))
   const reject = complete(game + 'reject",|}]}]}]}]}', 'json')
-  assert.deepEqual(reject.labels, ['code'])
+  assert.deepEqual(reject.labels, ['code', 'details'])
+  const model = game + 'ensure","details":[{"id":"stock","value":{"kind":"re|"}}]}]}]}]}]}'
+  assert.deepEqual(complete(model, 'json').labels.sort(), ['ref', 'related'])
 })
 test('A host-supplied library changes completions without a name table', () => {
   const features = library({

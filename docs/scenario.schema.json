@@ -4232,6 +4232,28 @@
             "code": {
               "type": "string",
               "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+            },
+            "details": {
+              "minItems": 1,
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/__schema3"
+                  }
+                },
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [
@@ -4254,6 +4276,28 @@
             "code": {
               "type": "string",
               "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$"
+            },
+            "details": {
+              "minItems": 1,
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/__schema3"
+                  }
+                },
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [

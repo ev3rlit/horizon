@@ -45,6 +45,40 @@ assert.deepEqual(run.send('cast', 2).map(x => x.name), ['hint'])
 
 `kind`는 `rejection`, `failure`, `cancelled`, `invariant`입니다. `phase`는 `validation`, `compile`, `runtime`, `effect`입니다. `code`와 `kind`로 분기하고 `message`는 표시용으로 사용합니다. 엔진 불변식 위반은 복구할 수 없으며 해당 실행을 중단합니다. `path`는 선언 경로, `context`는 틱·엔티티·규칙 등의 직렬화 가능한 정보입니다. `everlight-engine/result`의 `issue`, `ok`, `err`와 `pipe(input, map(f), flatMap(g))`는 그래픽 장치 없이 사용할 수 있습니다.
 
+### 거부한 순간의 값을 남기기
+
+반죽을 시작할 때 곡물 2를 따로 둡니다. 주문 수량과 수수료를 합쳐 5가 더 필요하지만, 그 시점에는 4만 남았습니다. 거래가 취소되면 재고는 6으로 돌아갑니다. 호출자는 거부 직후의 재고에서 원인을 추측할 필요 없이 `context.details`를 읽을 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, compileGame, when, event, ref, payload, add,
+  compose, detail, reason, atLeast, ensure, atomic, sequence, increment,
+} from 'everlight-engine/composition'
+
+const stock = ref('Mill', 'grain')
+const price = add(payload(), 1)
+const amounts = compose(detail('available', stock), detail('required', price))
+const shortage = reason('mill.short', amounts, detail('ordered', payload()))
+const sale = atomic(sequence(
+  increment(stock, -2),
+  ensure(atLeast(stock, price), shortage),
+))
+const plan = compileGame(game(entity('Mill', component('grain', 6), when(event('bake'), sale))))
+const run = plan.create()
+const result = run.trySend('bake', 4)
+assert.equal(result.error.code, 'mill.short')
+assert.deepEqual(result.error.context.details, {available: 4, required: 5, ordered: 4})
+assert.equal(result.error.context.committed, false)
+assert.equal(run.read(stock), 6)
+run.dispose()
+```
+
+- `reason(code, ...details)`을 `ensure`, `reject`, `fail`에 전달합니다. `onError(shortage, ...)`로 같은 코드를 고를 수 있습니다. 정보를 주지 않으면 기존 문자열 선언과 같은 형태로 저장합니다.
+- `detail(id, expression)`은 거부나 실패가 발생할 때만 수치식을 읽습니다. 32개까지 선언할 수 있으며 중복 이름은 두 번째 이름에서 `error.duplicateDetail`로 보고합니다. 플러그인은 이 수치식에 쓰는 열도 `reads`로 공개해야 합니다. `plan.graph.rules`의 `detailReads`는 `reads`에도 포함되며, 해당 관측 때문에 반응 순서나 깨우는 조건이 달라지지 않습니다.
+- 정보를 계산하다가 실패하면 그 앞의 값까지만 보존합니다. `context.failedDetail`은 계산하지 못한 항목이고 `cause`는 그 원인입니다. 복구 규칙은 원래 코드로 선택합니다. 취소 또는 엔진 불변식 위반이 발생하면 그 오류가 우선하며 원래 사유는 원인 사슬 끝에 남습니다.
+- 원문에 표현식을 넣으면 검증기와 컴파일러가 다른 식과 같은 방식으로 검사합니다. 저장한 실행을 다시 열거나 기록을 재생해도 당시 값이 유지됩니다. 네트워크 명령 응답은 허용한 코드와 확정 여부만 공개하며 관측한 수치를 보내지 않습니다.
+
 ### 조립하는 동안 생기는 오류
 
 `entityResult`와 `systemResult`는 선언을 조립하고 각 스키마로 검사합니다. 성공과 실패를 담은 결과를 그대로 `gameResult`에 넘기세요. 게임 안의 참조 관계와 실행 순서는 조립 후 `flatMap(compileGameResult)`에서 검사합니다.

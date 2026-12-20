@@ -1,4 +1,5 @@
 import type { ErrorSelector } from '../result.js'
+import { bindReason, type BoundReason } from './reason.js'
 import { calculation, clock, CompositionError, type FoldCounts } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
@@ -7,6 +8,7 @@ import type {
   Bounds,
   Effect,
   EffectPolicy,
+  Reason,
   Game,
   Location,
   PortContract,
@@ -31,8 +33,8 @@ type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }
 export type Savepoint = { slots: number[]; edges: number[] }
 export type Instruction = { path: Path } & (
-  | { kind: 'ensure'; test: Predicate; code: string }
-  | { kind: 'reject' | 'fail'; code: string }
+  | ({ kind: 'ensure'; test: Predicate } & BoundReason<Context>)
+  | ({ kind: 'reject' | 'fail' } & BoundReason<Context>)
   | { kind: 'atomic'; body: Instruction[]; save: Savepoint }
   | { kind: 'recover'; body: Instruction[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; slot: number; value: Compute }
@@ -104,6 +106,8 @@ type RuleInfo = {
   path: Path
   trigger: Trigger
   reads: string[]
+  /** Observed at the point of failure, without scheduling new work. */
+  detailReads?: string[]
   /** Only the trigger's dependencies wake a rising edge. */
   watches?: string[]
   writes: string[]
@@ -296,6 +300,15 @@ export function linkGame(game: Game, registry: Algebra) {
       })
     }
     const { expression, condition } = calculate(reads)
+    let observations: { reads: Set<string>; expression: typeof expression } | undefined
+    function explain({ code, details }: Reason, path: Path) {
+      if (!details) return { code }
+      if (!observations) {
+        const reads = new Set<string>()
+        observations = { reads, expression: calculate(reads).expression }
+      }
+      return bindReason({ code, details }, path, observations.expression)
+    }
     function instructions(nodes: Effect[], parent: Path = source): Instruction[] {
       return nodes.map((node, i) => instruction(node, [...parent, 'effects', i]))
     }
@@ -304,16 +317,14 @@ export function linkGame(game: Game, registry: Algebra) {
       switch (node.kind) {
         case 'reject':
         case 'fail':
+        case 'ensure': {
           failures.push({ code: node.code, path })
-          return { kind: node.kind, code: node.code, path }
-        case 'ensure':
-          failures.push({ code: node.code, path })
-          return {
-            kind: 'ensure',
-            code: node.code,
-            test: condition(node.condition, [...path, 'condition']),
-            path,
+          if (node.kind === 'ensure') {
+            const test = condition(node.condition, [...path, 'condition'])
+            return { kind: node.kind, test, ...explain(node, path), path }
           }
+          return { kind: node.kind, ...explain(node, path), path }
+        }
         case 'atomic': {
           const block: Extract<Instruction, { kind: 'atomic' }> = {
             kind: 'atomic',
@@ -427,7 +438,20 @@ export function linkGame(game: Game, registry: Algebra) {
         }
       }
     }
-    return { reads, writes, emits, failures, handlers, expression, calculate, instructions, locate }
+    return {
+      reads,
+      get detailReads() {
+        return observations?.reads
+      },
+      writes,
+      emits,
+      failures,
+      handlers,
+      expression,
+      calculate,
+      instructions,
+      locate,
+    }
   }
 
   const namedRules = new Set<string>()
@@ -524,6 +548,10 @@ export function linkGame(game: Game, registry: Algebra) {
         for (const name of compiler.writes) graph.get(name)!.push(id)
       }
     }
+    // Diagnostic observability must not change topological ordering. Include
+    // these reads in port checks, structural edits and inspection only.
+    const detailReads = compiler.detailReads
+    if (detailReads) for (const name of detailReads) compiler.reads.add(name)
     if (rule.ports) {
       for (const [i, use] of rule.ports.entries()) {
         charge(path)
@@ -545,6 +573,7 @@ export function linkGame(game: Game, registry: Algebra) {
       path,
       trigger,
       reads: [...compiler.reads],
+      ...(detailReads?.size && { detailReads: [...detailReads] }),
       ...(watches && { watches }),
       writes: [...compiler.writes],
       emits: [...compiler.emits],

@@ -48,6 +48,9 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
   const sources = new Map<string, FailureRoute[]>()
   function insert({ code, path }: Site, kind: ErrorKind) {
     charge(path)
+    // A failed observation is attached as a cause, not a separate recovery
+    // target. Cancellation and invariant failures still escape the detail.
+    if (kind !== 'invariant' && kind !== 'cancelled' && path.includes('details')) return
     const edge = path.lastIndexOf('effects')
     const owner = key(path.slice(0, edge < 0 ? 5 : edge + 2))
     const items = sources.get(owner) ?? []

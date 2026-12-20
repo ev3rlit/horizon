@@ -80,10 +80,11 @@ export function enforce(
         return inspect(node.condition, [...path, 'condition'])
       case 'reject':
       case 'fail':
-        return check('raises', node.code, path)
       case 'ensure':
-        inspect(node.condition, [...path, 'condition'])
-        return check('raises', node.code, path)
+        if (node.kind === 'ensure') inspect(node.condition, [...path, 'condition'])
+        check('raises', node.code, path)
+        node.details?.forEach((detail, i) => inspect(detail.value, [...path, 'details', i, 'value']))
+        return
       case 'dispel':
       case 'cancel':
         return check('writes', node.target.component, [...path, 'target'])
