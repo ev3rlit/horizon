@@ -368,6 +368,42 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(gait)
+    const playback = 'untitled:lift.playhead.json'
+    const playText = JSON.stringify({
+      kind: 'playhead',
+      version: 1,
+      id: 'Lift',
+      controls: [
+        {
+          kind: 'seek',
+          trigger: {
+            kind: 'event',
+            name: 'scrub',
+            fields: [{ kind: 'field', id: 'targetTime', input: { kind: 'number', min: 0, max: 60 } }],
+          },
+          seconds: { kind: 'payload', field: 'badTarget' },
+        },
+      ],
+    })
+    const [badSeek] = (await open(playback, 'json', playText)).diagnostics
+    assert.equal(badSeek.code, 'input.unknownField')
+    assert.deepEqual(badSeek.data.source, ['controls', 0, 'seconds', 'field'])
+    const seekStart = playText.indexOf('"badTarget"')
+    assert.deepEqual(badSeek.range, range(seekStart, seekStart + 11))
+    const seekChoices = (await complete(playback, column(seekStart + 1))).items
+    assert.deepEqual(
+      seekChoices.map((x) => x.label),
+      ['targetTime'],
+    )
+    assert.deepEqual(
+      (await change(playback, 2, { range: badSeek.range, text: '"targetTime"' })).diagnostics,
+      [],
+    )
+    const targetTimeAt = playText.indexOf('"targetTime"')
+    assert.deepEqual(await definitions(playback, column(seekStart + 2)), [
+      { uri: playback, range: range(targetTimeAt, targetTimeAt + 12) },
+    ])
+    await close(playback)
     const spatial = 'untitled:ridge.field.json'
     const ridge = { id: 'Ridge', unit: 'm' }
     const weather = {

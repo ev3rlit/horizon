@@ -47,18 +47,28 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
 /** Resolve the enclosing event directly. The effect being edited is incomplete,
  * so it must not be sent to a compiler or a registered operation. */
 function localFields({ path, root }: Focus) {
-  const prefix = sourcePath(root, path)
-  const inside = path.slice(prefix.length)
-  if (
-    !prefix.every((v, i) => v === path[i]) ||
-    !['entities', 'systems'].includes(String(inside[0])) ||
-    inside[2] !== 'rules' ||
-    inside[4] !== 'effects' ||
-    inside.includes('options') ||
-    descend(root, [...path.slice(0, -1), 'kind']) !== 'payload'
-  )
-    return
-  const trigger = [...path.slice(0, prefix.length + 4), 'trigger']
+  if (path.includes('options') || descend(root, [...path.slice(0, -1), 'kind']) !== 'payload') return
+  let trigger: SourcePath
+  if (descend(root, ['kind']) === 'playhead') {
+    if (
+      path[0] !== 'controls' ||
+      path[2] !== 'seconds' ||
+      descend(root, ['controls', path[1], 'kind']) !== 'seek'
+    )
+      return
+    trigger = ['controls', path[1], 'trigger']
+  } else {
+    const prefix = sourcePath(root, path)
+    const inside = path.slice(prefix.length)
+    if (
+      !prefix.every((v, i) => v === path[i]) ||
+      !['entities', 'systems'].includes(String(inside[0])) ||
+      inside[2] !== 'rules' ||
+      inside[4] !== 'effects'
+    )
+      return
+    trigger = [...path.slice(0, prefix.length + 4), 'trigger']
+  }
   if (descend(root, [...trigger, 'kind']) !== 'event') return
   const fields = fieldSchema
     .array()

@@ -33,6 +33,11 @@ import {
   clip,
   blendAt,
   blendTree,
+  playhead,
+  playWhen,
+  pauseWhen,
+  resumeWhen,
+  seekWhen,
   track,
   keyframe,
   pingPong,
@@ -64,6 +69,9 @@ import {
   rule,
   cue,
   event,
+  field,
+  numberInput,
+  payload,
   emit,
   when,
   at,
@@ -225,6 +233,16 @@ const sprint = blendAt(
 const gaitText = stringify(blendTree('m/s', stand, jog, sprint))
 const gaitFile = join(output, 'run.blendTree.yaml')
 await writeFile(gaitFile, gaitText)
+const playback = playhead(
+  'Lift',
+  playWhen(at(seconds(0))),
+  pauseWhen(at(seconds(0.25))),
+  resumeWhen(at(seconds(0.75))),
+)
+const playbackText = JSON.stringify(playback, null, 2)
+const playbackFile = join(output, 'lift.playhead.json')
+await writeFile(playbackFile, playbackText)
+const badSeek = seekWhen(event('scrub', field('targetTime', numberInput(0, 5))), payload('otherTime'))
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
@@ -293,6 +311,7 @@ const samples = [
   ['wrong.scenario.json', JSON.stringify(wrong, null, 2)],
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
+  ['unknown.playhead.yaml', stringify(playhead(playback, badSeek))],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
   [
@@ -360,6 +379,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'edge.measure.json') {
     assert.equal(result.error.code, 'field.outside')
     assert.deepEqual(result.locations[0].source, ['at', 'x'])
+  }
+  if (name === 'unknown.playhead.yaml') {
+    assert.equal(result.error.code, 'input.unknownField')
+    assert.deepEqual(result.locations[0].source, ['controls', 3, 'seconds', 'field'])
   }
   if (name === 'order.track.yaml') {
     assert.equal(result.error.code, 'animation.order')
@@ -516,6 +539,9 @@ async function check(page, app) {
   const calculated = await summary(measureFile, measureText)
   assert.deepEqual(calculated, ['단위 계산', '20 m/s'])
   await page.screenshot({ path: join(output, 'speed.png') })
+  const headView = await summary(playbackFile, playbackText)
+  assert.deepEqual(headView, ['재생 시계', 'Lift', '멈춤', '0.25초', '0.5초', '1', '3', '0', '0'])
+  await page.screenshot({ path: join(output, 'playhead.png') })
   const trackPreview = await summary(liftFile, liftText)
   assert.deepEqual(trackPreview.slice(0, -1), ['키프레임 트랙', '왕복', '4개', '0.5초', '4 m'])
   const slider = panel.getByRole('slider', { name: '구간 탐색' })

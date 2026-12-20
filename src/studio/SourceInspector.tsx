@@ -49,6 +49,7 @@ const labels = {
   track: '키프레임 트랙',
   clip: '애니메이션 클립',
   blendTree: '블렌드 트리',
+  playhead: '재생 시계',
   signals: '신호 연결',
   meter: '음량계',
   verticalBody: '수직 운동',
@@ -442,6 +443,16 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.playhead?.state && (
+                <>
+                  <dt>시계</dt>
+                  <dd>{result.playhead.id}</dd>
+                  <dt>재생 상태</dt>
+                  <dd>{result.playhead.state.playing ? '재생 중' : '멈춤'}</dd>
+                  <dt>재생 위치</dt>
+                  <dd>{result.playhead.state.position / 1e6}초</dd>
+                </>
+              )}
               {result.part && (
                 <>
                   <dt>시계</dt>

@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 재생 시계의 선언 검사와 미리보기
+
+- `bbe0e54`의 재생 시계를 `src/engine/review.ts`, `language/{index,links}.ts`와 `src/studio/SourceInspector.tsx`에 연결했다. 정적으로는 시간 진행 없이 시계 ID와 명령 수를 반환한다. 실행한 뒤에만 `state.position`(정수 µs)과 `state.playing`을 읽는다. 탐색 식에서 같은 이벤트의 필드를 완성하고 그 원문으로 이동한다. [Studio](../animation.ko.md#studio에서-구간-탐색하기)와 [언어 서버](../language-server.ko.md)에 사용법을 적었다.
+- `tests/composition-playhead-review.test.ts`의 JSON·YAML 6건 실패는 `artifacts/engine/head-review-red.log`에 있다. 새 통신 검사의 중복 지역 변수도 수정했다. `head-language-fixed.log`에 `tests/language-protocol.mjs`를 포함한 언어 66건과 타입 검사 통과를 기록했다. `tests/studio-source.mjs`가 게임 0.5초와 재생 위치 0.25초를 구별하고 잘못된 탐색 필드를 CLI와 대조한다.
+- `npm run test:studio:source`와 `npm run package` 뒤 ASAR 검사 통과. `head-studio`·`head-asar` 각각 `playhead.png`와 `result.json`에서 48개 워커 중 0개 남음, 화면 오류 없음. ASAR Studio를 닫는 데 약 90초 걸렸고 강제 종료 없이 끝났다. `head-asar.log`에 Player의 11개 월드·탐색·파일 열기·오류 복구 통과. 다른 CLI·데스크톱·월드 변경은 보존했다.
+- 다음은 `compose` 안에서 생성한 엔티티가 신호 제어기 추가로 밀려도 탐색 위치 식의 하위 필드까지 추적하는 것이다. 단독 선언, 시나리오와 플러그인에서 같은 오류 위치를 대조한다.
+
 ## 2026-12-20 KST · 게임 전체를 멈추지 않고 동작별로 시간을 제어하는 재생 시계
 
 - `44e3123` 뒤 `src/engine/animation/playhead.ts`에서 선언 합성과 `Result`를 지원한다. `playWhen`·`pauseWhen`·`resumeWhen`·`stopWhen`·`seekWhen`이 일반 ECS 규칙으로 변환된다. `gameTick` 기준 시작 시각과 누적 위치, 재생 여부만 기록한다. `durationTicks`는 잘못된 탐색을 `time.duration`으로 거부한다. `domains/features.ts`·[사용 예](../animation.ko.md#동작-하나만-멈추고-이어서-재생하기)·`scripts/{schema,core-package,inspect-game}`과 코어에 포함했다.

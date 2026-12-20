@@ -26,6 +26,7 @@ import {
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
 import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
 import {
+  compilePlayhead,
   compileTrack,
   inspectTrack,
   compileClip,
@@ -74,6 +75,7 @@ type Linked = {
     | 'track'
     | 'clip'
     | 'blendTree'
+    | 'playhead'
     | 'signals'
     | 'meter'
     | 'verticalBody'
@@ -89,6 +91,11 @@ type Linked = {
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
   blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
+  playhead?: {
+    id: string
+    controls: number
+    state?: { position: number; playing: boolean }
+  }
   part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
@@ -134,6 +141,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     }
     const source = 'read' in input ? input : read(input)
     let wiring: SignalPlan | undefined
+    let playhead: Linked['playhead']
     let part: Linked['part']
     let withSurface = false
     let links: SignalPlan['links'] | undefined
@@ -180,6 +188,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           rules: run.graph.rules.length,
           ...(lock && { plugins: lock }),
           ...(part && { part }),
+          ...(playhead && { playhead }),
           ...(links && {
             signals: {
               bindings: links.length,
@@ -198,6 +207,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!execute) return linked
         const step = run.tryAdvanceTo(time)
         if (!step.ok) return failure(step.error)
+        if (playhead) {
+          playhead.state = {
+            position: run.read(ref(playhead.id, 'position')),
+            playing: run.read(ref(playhead.id, 'playing')) === 1,
+          }
+        }
         if (part) {
           const { id } = part
           const read = (key: string, unit: Quantity['unit']) => ({
@@ -366,6 +381,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         }
         plan = compileGame(score.game)
         inputs = score.inputs ?? []
+      } else if (tag === 'playhead') {
+        const compiled = compilePlayhead(doc)
+        kind = 'playhead'
+        playhead = { id: compiled.ir.id, controls: compiled.ir.controls.length }
+        source.trace('entities', 0, ['id'], compiled.sourcePath)
+        plan = compileGame(game(compiled.entity))
       } else if (tag === 'meter' || tag === 'verticalBody') {
         const compiled = tag === 'meter' ? compileMeter(doc) : compileMotion(doc)
         const { ir } = compiled
