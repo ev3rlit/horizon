@@ -83,6 +83,15 @@ try {
     false,
   )
   const status = await success(scout)
+  const rule = await success(['explain', 'rule', 'Scout#1', '-f', scoutDoc.arguments.file])
+  assert.deepEqual(rule.value.watches, ['Scout.warmth'])
+  await success(['get', 'rules', '-f', scoutDoc.arguments.file])
+  sample(
+    key('explain', 'rule', 'response'),
+    'non-address in watches',
+    { ...rule, value: { ...rule.value, watches: [true] } },
+    false,
+  )
   assert.equal(status.value.status.values.speed, 3.2)
   sample(
     key('inspect', 'entity', 'response'),

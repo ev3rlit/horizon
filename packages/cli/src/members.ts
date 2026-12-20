@@ -23,14 +23,15 @@ const entity = gameSchema.shape.entities.element
 const component = entity.shape.components.element
 const system = gameSchema.shape.systems.element
 const rule = entity.shape.rules.element
+const ids = z.array(z.string())
 const bound = z.strictObject({
   id: z.string(),
   entity: entityId,
   system: entityId.optional(),
   path: locationSchema.shape.path,
   trigger: rule.shape.trigger,
+  watches: ids.describe('Trigger dependencies of a rising edge, excluding action-only reads').optional(),
 })
-const ids = z.array(z.string())
 export const page = <S extends z.ZodType>(item: S) =>
   z.strictObject({ matched: z.int().nonnegative(), items: z.array(item), ...context })
 export function slice<T>(rows: Iterable<T>, { offset = 0, limit = 100 }: z.output<typeof list>) {
@@ -96,6 +97,7 @@ function* ruleRows(plan: GamePlan, entity?: string, system?: string) {
       entity: row.entity,
       path: row.path,
       trigger: row.trigger,
+      ...(row.watches && { watches: row.watches }),
       ...(name && { system: name }),
     }
   }
@@ -143,7 +145,7 @@ const ruleResource: Resource = {
       ...view,
       verb: 'explain',
       id: 'required',
-      summary: 'Show reads, writes, outputs and possible errors of one bound rule',
+      summary: 'Show trigger dependencies, reads, writes, outputs and possible errors of one bound rule',
       args: z.strictObject(author),
       result: bound.extend({
         reads: ids,

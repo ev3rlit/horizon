@@ -640,6 +640,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'scout-watches',
+      verb: 'explain',
+      resource: { kind: 'rule', id: 'Scout#1' },
+      arguments: { file },
+    },
+    {
+      ...request,
       requestId: 'camera-rule',
       verb: 'export',
       resource: { kind: 'rule', id: 'Shutter/West#shoot' },
@@ -1049,6 +1056,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')
     assert.equal(byId.get('checkpoint-formula').value.value, 12.5)
     assert.equal(byId.get('camera-systems').value.items[0].matches, 1)
+    assert.deepEqual(byId.get('scout-watches').value.watches, ['Scout.warmth'])
     assert.equal(byId.get('camera-rule').value.trigger.count, 60)
     assert.deepEqual(byId.get('signal-create').value.bindings, [sound])
     assert.deepEqual(byId.get('signal-compose').value, wiringDoc)

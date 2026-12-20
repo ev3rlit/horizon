@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H84 · 규칙의 조건 입력과 효과 읽기, 게임 시각 구분
+
+- `packages/cli/src/members.ts`, `tests/{rule-watches.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `52a7cba` 적용 뒤 `explain rule 'Scout#1' -f works/expedition.compose.yaml --json`과 세션에서 `command.result`가 재현됐다. `get rules`와 `explain rule`은 선택적인 `watches`를 컴파일러 순서로 보존한다. `Scout.warmth`만 조건을 깨우고 출력은 `Scout.speed`도 읽는다. `export rule`은 재사용할 선언만 유지한다.
+- 전용 tsc와 `node --import tsx --test packages/cli/tests/{rule-watches,members,headless,field-signals,observations}.test.ts` 17건 통과. `gameTime` 수식은 세션에서 5초, 스냅샷의 `>5` 조건은 5초와 5초+1µs에서 각각 거짓과 참이다. 파일 보존과 가이드 예제도 확인했다. `npm --prefix packages/cli run test:schemas` 550개 컴파일, 수락 316건·거부 579건 통과. 새 Worker 요청은 다음 묶음에서 설치본으로 대조한다.
+- 다음은 두 위치 신호를 같은 격자의 조회 단계로 합성해 `lookup` SDK의 선언과 비교하고, 계기판까지 연결해 재생한다.
+
 ## 2026-12-20 KST · H83a · 중앙 표고 원본 7개의 모서리와 이음부 대조
 
 - `packages/cli/tests/elevation-survey.mjs`, `package.json`과 README. `npm --prefix packages/cli run test:survey`로 실파일을 읽어 명령 서비스가 내보낸 17×17 구역 28개를 JSON으로 전달했다. 격자점 8,092개는 `gunzipSync`와 원시 16비트 표본, 고정 시드 보간 지점 7,168개는 전체 격자의 `readElevation`과 각각 동일하다. 인접 구역 공통 좌표 455곳은 양쪽 응답도 일치한다. 단일·일괄 조회와 극값, 원본 바이트 보존, 마지막 항목 범위 초과 28건의 경로와 부분 결과 부재까지 통과했다.

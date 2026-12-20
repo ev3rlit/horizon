@@ -174,6 +174,23 @@ node -e "const a=require('node:assert/strict'), v=require('./relay.json').value.
 
 `validate system`은 선언 자체를 검사한다. 어떤 엔티티가 일치하는지, 규칙이 무엇을 읽고 쓰는지는 게임으로 연결할 때 결정한다. 일치하는 엔티티가 나중에 합류할 수 있다면 만들 때 `--allow-empty`를 지정한다. 합류한 엔티티의 주기 타이머는 그 시각에 시작한다.
 
+### 조건을 다시 평가하는 값 찾기
+
+```sh
+everlight explain rule 'Scout#1' -f works/expedition.compose.yaml --json > cold-rule.json
+node -e "const {watches,reads}=require('./cold-rule.json').value
+  require('node:assert/strict').deepEqual(watches,['Scout.warmth'])
+  require('node:assert/strict').ok(reads.includes('Scout.speed'))"
+printf '%s\n' '{"kind":"gameTime"}' |
+  everlight query formula Scout -f works/expedition.compose.yaml \
+    --at 5.5s --expression - --json > elapsed.json
+node -e "require('node:assert/strict').equal(require('./elapsed.json').value.value,5.5)"
+```
+
+`get rules`와 `explain rule`의 `watches`는 조건을 다시 평가하게 하는 입력이다. `reads`에는 효과가 읽는 값도 포함된다. Scout의 온기가 45 아래로 내려가면 그때의 속도로 `cold`를 출력한다. 속도만 바뀌어도 같은 출력을 반복하지 않는다. 이벤트나 주기로 동작하는 규칙은 `watches`가 없다.
+
+관찰식 `gameTime`은 선택한 시뮬레이션의 시작부터 지난 초를 읽으며 의존성에 `$time`이 표시된다. 시각이 들어간 조건으로 동작을 예약할 때는 주기 등 평가할 시점을 명시한다.
+
 ### 연결된 규칙을 다른 게임에 사용하기
 
 서쪽 카메라에 연결된 촬영 규칙을 꺼내 동쪽 카메라에 적용한다. 먼저 어떤 시스템이 어느 엔티티에 연결되었는지 확인한다.
