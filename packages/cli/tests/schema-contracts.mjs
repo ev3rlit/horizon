@@ -814,6 +814,23 @@ try {
       mutate(invalid.value.fields[0])
       sample(key('inspect', 'component', 'response'), label, invalid, false)
     }
+    const selections = ['create', 'trials', 'raid', '--game', 'rowan.json', '--stdin', '--signals']
+    const trial = await success(
+      [...selections, '["Rowan.Health.current","Rowan.Health.nested.order"]'],
+      {
+        ...input({ through: 0 }),
+        read: async () => JSON.stringify(village),
+      },
+    )
+    assert.deepEqual(trial.value.signals[1].path, ['nested', 'order'])
+    for (const address of ['Rowan', 'Rowan.Health..order', 'Rowan.Health.nested.1']) {
+      sample(
+        key('create', 'trials', 'command'),
+        'invalid trial field ' + address,
+        request([...selections, JSON.stringify([address])]),
+        false,
+      )
+    }
     const malformed = structuredClone(page)
     malformed.value.query.select[0].path = ['bad.name']
     sample(key('get', 'entity', 'response'), 'invalid path token', malformed, false)

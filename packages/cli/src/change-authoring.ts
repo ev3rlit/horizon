@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { changeSchema, initialChangeSchema, ref, signalKeySchema } from './core.js'
+import { changeSchema, initialChangeSchema, signalKeySchema } from './core.js'
 import { atRevision, changes, store } from './core-changes.js'
+import { fieldRef } from './field-address.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source } from './input.js'
 import { orderedParts } from './ordered-parts.js'
@@ -38,10 +39,8 @@ export const changeRecipes = [
     result: changeSchema,
     async run({ env }, args) {
       const guard = args.atRevision === undefined ? [] : [atRevision(args.atRevision)]
-      if (args.store && args.value !== undefined) {
-        const [entity, component, ...path] = args.store.split('.')
-        return changes(guard, store(ref(entity, component, ...path), args.value))
-      }
+      if (args.store && args.value !== undefined)
+        return changes(guard, store(fieldRef(args.store), args.value))
       return changes(guard, parts.read(await readSource(env, args)))
     },
   }),

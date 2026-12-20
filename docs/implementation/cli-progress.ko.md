@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E15 · 중첩 필드 실험과 Node 작업자 (EML-2·7·8·10, 사례 A·B)
+
+- `src/{field-address,trials,local-replica,network,room-delivery,change-authoring}.ts`. `create trials`와 `compose trials`가 코어의 `signalKeySchema`로 각 주소를 검사한다. 복제·저장과 같은 함수로 공개 `ref`를 조립한다. `tests/{nested-trials.test.ts,schema-contracts.mjs,model-check.mjs,models.mjs}`, `package.json`, `guides/commands.ko.md`.
+- `artifacts/cli/phase-e15-trials-before.log`의 하위 필드 거절을 수정했다. `phase-e15-scoped.log` 8개 동작은 통과했지만 성공 행을 좁히지 않은 테스트 타입 오류가 있었다. 수정 후 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{nested-trials,trials}.test.ts` 7/7. `test:schemas`는 1,057개 컴파일, 1,691개 수락, 1,861개 거절.
+- **코어 세션 재검사**. `node tests/models.mjs`로 만든 사본은 작업자가 `trials/index.js`를 찾지 못한다(`phase-e15-models.log`). 현재 `npm --prefix packages/cli run test:models`는 `node --import tsx tests/models.mjs`를 사용한다. `phase-e15-script.log` 6/6. 시드 7과 3에서 Rowan 현재값과 비율, Mira 현재값을 관측한 결과가 작업자 2개와 순차 실행에서 동일했다.
+- E9 격리 사본 전체는 851/856이었다. 당시 CLI 전용 경로 변환에 의한 차이 4건과 병행 실행 중 예제 제한 시간 90초 초과 1건을 최신 계약으로 각각 재검사했다. `phase-e13-wire.log` 21/21, `phase-e14-host.log` 14/14, `phase-e14-schema-walk.log` 2/2(예제 12.55초). 다음은 중첩 신호를 연결하는 명령과 최신 소스 전체 회귀다.
+
 ## 2026-12-20 KST · E14 · 복제 필드별 관찰과 쓰기 권한 (EML-6·8·10, 사례 A·B)
 
 - `src/local-replica.ts`에서 복제 키를 둘째 토큰에서 자르던 부분을 수정했다. `tests/{nested-replication.test.ts,model-check.mjs}`, `README.md`와 `guides/commands.ko.md`. `artifacts/cli/phase-e14-peer-before.log`에서 소유자 보고서의 `command.result`와 권한이 있는 쓰기 두 건의 `network.authority`를 먼저 확인했다.

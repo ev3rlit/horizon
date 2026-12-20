@@ -117,6 +117,42 @@ async function encounter(dir, cli, { engine, character }) {
   for (const key of ['definition', 'placement', 'bases', 'inputs'])
     assert.deepEqual(read.fields[0][key], origin[key])
 
+  const selected = ['Rowan.Health.current', 'Rowan.Health.ratio', 'Mira.Health.current']
+  const trials = (
+    await cli(
+      [
+        'create',
+        'trials',
+        'encounter',
+        '--game',
+        'encounter.game.json',
+        '--signals',
+        JSON.stringify(selected),
+        '--seeds',
+        '[7,3]',
+        '--stdin',
+      ],
+      0,
+      JSON.stringify({ through: 1, samples: [0.5], inputs: replay }),
+    )
+  ).value
+  const run = async (...options) =>
+    (await cli(['run', 'trials', '--stdin', ...options], 0, JSON.stringify(trials))).value
+  const samples = await run()
+  assert.deepEqual(await run('--workers', '2'), samples)
+  assert.deepEqual(
+    samples.map((row) => row.id),
+    ['encounter-7', 'encounter-3'],
+  )
+  for (const row of samples) {
+    assert.ok(row.result.ok)
+    assert.deepEqual(row.result.value.ticks, [0, 500000, 1000000])
+    assert.deepEqual(row.result.value.values, {
+      'Rowan.Health.current': [120, 120, 100],
+      'Rowan.Health.ratio': [0.8, 0.8, 100 / 150],
+      'Mira.Health.current': [150, 150, 150],
+    })
+  }
   const fields = [
     {
       kind: 'replicate',
@@ -156,6 +192,7 @@ async function encounter(dir, cli, { engine, character }) {
     second: other.state.values['Sol.Health.current'],
     owner: owner.values,
     viewer: viewer.values,
+    trials: samples.map((row) => row.id),
   }
 }
 

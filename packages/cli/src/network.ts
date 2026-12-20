@@ -15,7 +15,8 @@ import {
 } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { located, readOperand, readSource, source } from './input.js'
-import { localReplica, lostReplies, signal } from './local-replica.js'
+import { fieldRef } from './field-address.js'
+import { localReplica, lostReplies } from './local-replica.js'
 import { overlaidSource } from './locations.js'
 import { composeNetwork, readNetwork, replicationResources } from './replication.js'
 import { elapsed, entityId, play } from './program.js'
@@ -245,13 +246,13 @@ async function replayPeer(
             break
           }
           case 'sample': {
-            const value = client.sample(signal(action.field), action.time)
+            const value = client.sample(fieldRef(action.field), action.time)
             if (value === undefined) reject('network.hidden', ['field'], '복제본에 이 필드가 없습니다.')
             steps.push({ kind: action.kind, value })
             break
           }
           case 'send': {
-            const target = signal(action.field)
+            const target = fieldRef(action.field)
             const request = unwrap(client.command(target, action.value, action.prediction))
             const predicted = client.read(target)!
             const delivery = await send(request, action)

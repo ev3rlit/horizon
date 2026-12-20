@@ -8,7 +8,8 @@ import {
 } from './core.js'
 import { runFile } from './contracts.js'
 import { readSource, source } from './input.js'
-import { localReplica, lostReplies, signal } from './local-replica.js'
+import { fieldRef } from './field-address.js'
+import { localReplica, lostReplies } from './local-replica.js'
 import { entityId } from './program.js'
 import { ObservedFailure, parse, reject, unwrap } from './protocol.js'
 import { operation } from './registry.js'
@@ -61,7 +62,7 @@ export const runDelivery = operation({
       unwrap(await link.join(task))
       const request = action
         ? unwrap(client.act(action, value))
-        : unwrap(client.command(signal(field!), fieldValue!))
+        : unwrap(client.command(fieldRef(field!), fieldValue!))
       local.begin(args.lostReplies)
       const reply = await link.send(request, task)
       const { deliveries } = local

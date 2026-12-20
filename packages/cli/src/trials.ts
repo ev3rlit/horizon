@@ -14,11 +14,12 @@ import {
   trialsSchema,
   trialReportSchema,
   recordingSchema,
-  ref,
+  signalKeySchema,
   issue,
   type TrialReport,
   type Trials,
 } from './core.js'
+import { fieldRef } from './field-address.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { remapSource } from './locations.js'
@@ -28,7 +29,11 @@ import { inputFile, ObservedFailure, reject, text, unwrap, type Environment } fr
 import { operation, type Resource } from './registry.js'
 
 const identifier = trialsSchema.shape.runs.element.shape.id
-const signals = z.array(text).min(1).max(128).describe('JSON array of entity.component names')
+const signals = z
+  .array(signalKeySchema)
+  .min(1)
+  .max(128)
+  .describe('JSON array of numeric entity.component or field paths')
 const series = {
   seeds: z.array(z.uint32()).min(1).max(2048).describe('Seed overrides in declaration order').optional(),
   passThrough,
@@ -54,14 +59,6 @@ function rows(id: string, spec: Recording, values?: number[]) {
     ...row,
     recording: { ...row.recording, inputs, samples },
   }))
-}
-function references(keys: string[]) {
-  return keys.map((key, index) => {
-    const [entity, component, ...other] = key.split('.')
-    if (!entity || !component || other.length)
-      reject('trial.signal', ['arguments', 'signals', index], 'entity.component를 지정하세요.', { key })
-    return ref(entity, component)
-  })
 }
 
 function extend(
@@ -90,7 +87,7 @@ function extend(
   )
   return located(
     diagnose,
-    () => compileTrials(trials(base, references(keys), rows(id, spec, values))).ir,
+    () => compileTrials(trials(base, keys.map(fieldRef), rows(id, spec, values))).ir,
   )
 }
 

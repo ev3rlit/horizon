@@ -49,7 +49,7 @@
     "check": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:encounter": "node --import tsx tests/encounter.mjs",
-    "test:models": "node tests/models.mjs",
+    "test:models": "node --import tsx tests/models.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
     "test:consumer": "node build.mjs && node tests/consumer.mjs",
     "test:browser": "node build.mjs && node tests/consumer.mjs --browser",

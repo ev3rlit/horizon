@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { err, issue, ref, remote, replica, type NetworkEndpoint } from './core.js'
+import { err, issue, remote, replica, type NetworkEndpoint } from './core.js'
+import { fieldRef } from './field-address.js'
 import { checkCancelled } from './protocol.js'
 
 export const lostReplies = z
@@ -8,11 +9,6 @@ export const lostReplies = z
   .max(3)
   .describe('Drop the first N receipts on this in-process link')
   .optional()
-
-export function signal(key: string) {
-  const [entity, component, ...path] = key.split('.')
-  return ref(entity, component, ...path)
-}
 
 /** Replies can be lost only after a real host has issued a receipt.
  * The engine owns retry policy, sequence reuse and authorization. */
@@ -45,7 +41,7 @@ export function localReplica(host: NetworkEndpoint, peer: string) {
       return deliveries
     },
     values() {
-      return Object.fromEntries(names.map((name) => [name, client.authoritative(signal(name))]))
+      return Object.fromEntries(names.map((name) => [name, client.authoritative(fieldRef(name))]))
     },
   }
 }

@@ -6,8 +6,9 @@ import { register } from 'tsx/esm/api'
 import { models } from './model-inputs.mjs'
 import { verifyModels } from './model-check.mjs'
 
-// Use the same public module entry points as the source CLI, even when the
-// root package has a stale dist/core. No root build or package mutation.
+// The test script preloads tsx so trial workers can resolve source imports.
+// The main thread also maps the examples' public package imports to these
+// same sources, even when the root package has a stale dist/core.
 const unregister = register({ tsconfig: join(import.meta.dirname, 'tsconfig.models.json') })
 const project = await mkdtemp(join(tmpdir(), 'everlight-models-'))
 try {
