@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H135d · 설치본의 활성 효과와 Scout 원본 대조
+
+- `8a41e20` 사본에서 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h135-zero.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser`를 실행했다. `abe76ef`와 대조했던 같은 패키지로 설치·타입·CLI·브라우저 검증이 통과했다. Chrome 159 Worker 290응답에 정수 판정·조건부 효과·감속 조회를 포함한다. 설치된 가이드의 링크 147개와 실행 블록 185개(명령 182, SDK 3)를 확인했다. 로그는 `artifacts/cli/phase-h135c-install-browser.log`에 있다.
+- 같은 체크아웃에서 `npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expedition.replay.json --at=5.5s --trace`를 직접 선언·합성 선언, 5초·5.5초로 각각 실행해 CLI trace와 대조했다. 현재 코어의 상태와 그래프가 네 경우 모두 일치했다. 초기 기준 대비 `graph.rules.1.watches`와 `graph.folded`만 바뀌었다. 열·단열·온기·속도는 5초에 40·20·60·4(출력 없음), 5.5초에 40·0·40·3.2(`output.cold` 1회)다. argv와 원본 요청 JSON, `--schema=unknown`의 종료 1·`schemas.unknown`, stderr 0바이트도 확인했다. `artifacts/cli/phase-h135c-baseline/comparison.json` 참조.
+- 변경은 이 기록뿐이다. 새 연동 요청은 없다. 다음은 녹화와 공유할 출력 처리 분리 후 `test:capture-live`에서 실제 PNG·자원 해제가 유지되는지 검증하는 일이다.
+
 ## 2026-12-20 KST · H135c · 활성 효과의 만료 시각·출처·소유자 조회
 
 - `src/{boosts,checkpoints,contracts,program,timers}.ts`에 `get boosts`와 `active-boost` 스키마를 추가했다. 상태·엔티티·목록은 같은 레이어 형식을 쓴다. 시간은 초, `tick`은 정수 마이크로초다. 필터는 실제 코어 순서를 유지하며 적용되고 그 뒤에 페이징한다. `tests/{boost-query.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README를 갱신했다.
