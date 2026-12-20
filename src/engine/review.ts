@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { declarationSource, type Diagnostic, type SourceSpan } from './authoring.js'
+import { declarationSource, sourceSpanSchema, type Diagnostic, type SourceSpan } from './authoring.js'
 import { asIssue, causedBy, EngineFault, issue, type EngineIssue, type SourcePath } from './result.js'
 import {
   compileGame,
@@ -58,6 +58,22 @@ import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
 import { ticks, maxDurationSeconds } from './chrono/ticks.js'
+import { compileController } from './physics/index.js'
+import {
+  reviewMovement,
+  traceController,
+  type ControllerReview,
+  type MoveQuery,
+} from './review-controller.js'
+export {
+  controllerReviewSchema,
+  controllerSummarySchema,
+  movementSchema,
+  collisionSchema,
+  traceController,
+  type ControllerReview,
+  type MoveQuery,
+} from './review-controller.js'
 import { reviewAudioGraph, type AudioGraphReview } from './review-audio.js'
 export { audioGraphReviewSchema, type AudioGraphReview } from './review-audio.js'
 import { reviewMusic, reviewVfx, type MusicReview, type VfxReview } from './review-media.js'
@@ -75,6 +91,7 @@ export type ReviewRequest = ReviewInput & {
   through?: number
   driver?: Measure
   controls?: Readonly<Record<string, number>>
+  move?: MoveQuery
   traceConstraints?: boolean
 }
 export type ConstraintInspection = {
@@ -115,6 +132,7 @@ type Linked = {
     | 'surface'
     | 'vfx'
     | 'vfxSequence'
+    | 'controller'
     | 'audioGraph'
     | 'music'
     | 'soundtrack'
@@ -138,6 +156,7 @@ type Linked = {
   field?: ReturnType<typeof inspectField>
   surface?: ReturnType<typeof inspectSurface>
   vfx?: VfxReview
+  controller?: ControllerReview
   audioGraph?: AudioGraphReview
   music?: MusicReview
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
@@ -357,6 +376,13 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!entry.ok) throw new EngineFault(entry.error)
         return entry.value
       }
+      const move = execute && 'move' in input ? input.move : undefined
+      if (move !== undefined && tag !== 'controller')
+        return {
+          ok: false,
+          locations: [],
+          error: issue('review.move', { kind: 'rejection', phase: 'validation', path: ['move'] }),
+        }
       const levels = execute && 'controls' in input ? input.controls : undefined
       if (tag === 'audioGraph') {
         const graph = reviewAudioGraph(doc, span, levels)
@@ -374,6 +400,23 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
             path: ['controls'],
           }),
         }
+      if (tag === 'controller') {
+        const plan = compileController(doc)
+        const movement = move === undefined ? undefined : reviewMovement(plan, move)
+        if (movement && !movement.ok) {
+          const { error } = movement
+          const origin = sourceSpanSchema.shape.source.safeParse(error.context.source)
+          const locations =
+            origin.success &&
+            (error.code === 'controller.overlap' || error.code === 'controller.precision')
+              ? source.diagnoseWith(() => origin.data)(error)
+              : []
+          return { ok: false, error, locations }
+        }
+        const controller = traceController(plan, span, movement?.value)
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, controller }
+        return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
+      }
       if (tag === 'music' || tag === 'soundtrack' || tag === 'vfx' || tag === 'vfxSequence') {
         const time = ticks(through ?? 0) / 1e6
         const sample = execute ? time : undefined

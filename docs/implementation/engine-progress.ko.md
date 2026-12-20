@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 검사기와 CLI가 이동의 접촉·편집 위치를 공유
+
+- `src/engine/{review,review-controller}.ts`가 이동 기록의 원문 범위와 형상·구간 스키마를 제공한다. `packages/cli/src/{controller-plan,core,review}.ts`에서 기존 도구의 중복 조립을 없앴다. `preview source --move`와 `explain controller --input`이 같은 결과를 낸다. `controller.overlap`은 입력 파일의 출발점과 장애물의 원문을 모두 표시한다. 입력에만 있는 오류는 장면 파일로 전가하지 않는다.
+- `tests/composition-controller-review.test.ts`와 `packages/cli/tests/controller-review.test.ts`, `tests/consumer.mjs`에 결과 동등성, 이모지·CRLF, 입력 재시도와 설치 계약을 넣었다. `docs/physics.ko.md`에 사용법을 더했다. 이번 커밋에는 `src/studio/SourceInspector.tsx`의 선언 이름만 포함한다. 같은 시각 진행한 CLI 장애물 명령 및 브라우저 SDK 변경은 분리했다.
+- `artifacts/engine/controller-review-parity.log`에서 CLI 10건, `controller-review-iso.log`에서 격리한 코어·CLI 타입, 월드 9개, 언어 157건, 합성 827건과 `controller-review-installed.log`에서 코어 독립 설치가 통과했다. 별도 CLI 설치본의 전체 가이드 검사는 진행 중이다. `controller-ui-first.log`의 WebGL 2 원문 검사에서 평면도와 거부 후 재시도도 확인했다.
+- 다음은 `src/studio/Controller{Map,Plot}.tsx`에서 평면도와 좌표 입력을 완성하고 새 UI가 포함된 WebGPU와 패키징한 Studio/Player를 검증하는 일이다.
+
 ## 2026-12-20 KST · Polar Relay의 보행을 연속 이동으로 대조
 
 - `d3c4e21`을 `src/level/clearance.ts`에서 사용한다. 실제 갑판의 난간 여유, 보행 높이와 반전한 깊이 축을 투영한다. 기존 작업 트리의 미추적 `src/level/{walk,browser}.ts`에는 접촉 경로 연결과 발자국 처리만 반영했다. 기존 사용자의 파일을 새로 추적하지 않았다. 두 파일의 변경 전 사본은 `artifacts/engine/relay-before/`, 차이는 `relay-integration.patch`에 남겼다. 기존 공식 페이지와 장면 자산은 덮어쓰지 않았다.

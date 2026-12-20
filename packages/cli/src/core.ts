@@ -123,6 +123,12 @@ export {
 } from '../../../src/engine/trials/index.js'
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
 export {
+  controllerSummarySchema,
+  controllerReviewSchema,
+  movementSchema,
+  collisionSchema,
+  traceController,
+  type MoveQuery,
   audioGraphReviewSchema,
   musicReviewSchema,
   vfxReviewSchema,

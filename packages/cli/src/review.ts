@@ -5,6 +5,8 @@ import {
   surfaceSummarySchema,
   languageTools,
   measureResult,
+  controllerReviewSchema,
+  type MoveQuery,
   audioGraphReviewSchema,
   musicReviewSchema,
   vfxReviewSchema,
@@ -111,6 +113,7 @@ const linked = z.strictObject({
     'surface',
     'vfx',
     'vfxSequence',
+    'controller',
     'audioGraph',
     'music',
     'soundtrack',
@@ -133,6 +136,7 @@ const linked = z.strictObject({
   measure: quantitySchema.optional(),
   field: fieldSummarySchema.optional(),
   surface: surfaceSummarySchema.optional(),
+  controller: controllerReviewSchema.optional(),
   audioGraph: audioGraphReviewSchema.optional(),
   music: musicReviewSchema.optional(),
   vfx: vfxReviewSchema.optional(),
@@ -309,12 +313,16 @@ export const sourceReview: Resource = {
       args: z.strictObject({
         ...author,
         at: text.describe('Through elapsed seconds or a duration').optional(),
+        move: inputFile('Planar move with from and to points (- for stdin)').optional(),
         controls: inputFile('Audio graph control values in JSON or YAML (- for stdin)').optional(),
         measure: inputFile(
           'Driver quantity or expression for a blend-tree rig (- for stdin)',
         ).optional(),
       }),
-      conditions: [{ when: 'controls', then: { exclude: ['measure'] } }],
+      conditions: [
+        { when: 'controls', then: { exclude: ['measure', 'move'] } },
+        { when: 'move', then: { exclude: ['measure'] } },
+      ],
       result: linked.extend({
         time: z.number(),
         outputs: z.int().nonnegative(),
@@ -326,6 +334,7 @@ export const sourceReview: Resource = {
         const { tools, input } = await review(files, args)
         const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined
         const driver = doc?.interpret((raw) => unwrap(measureResult(raw)))
+        const move = args.move ? await readOperand(files, args.move, 'move') : undefined
         const controls = args.controls ? await readOperand(files, args.controls, 'controls') : undefined
         checkCancelled(env.signal)
         // As in Studio, request links from solved constraints to their original goals.
@@ -334,9 +343,19 @@ export const sourceReview: Resource = {
           through,
           traceConstraints: true,
           ...(driver && { driver }),
+          ...(move && { move: move.value as MoveQuery }),
           // The compiled graph owns the vocabulary and checks every value.
           ...(controls && { controls: controls.value as Record<string, number> }),
         })
+        if (
+          move &&
+          !answer.ok &&
+          answer.error.path[0] === 'move' &&
+          answer.error.code !== 'review.move'
+        ) {
+          const diagnose = move.diagnoseWith((path) => (path[0] === 'move' ? path.slice(1) : path))
+          throw new LocatedFailure(answer.error, [...diagnose(answer.error), ...answer.locations])
+        }
         if (
           controls &&
           !answer.ok &&

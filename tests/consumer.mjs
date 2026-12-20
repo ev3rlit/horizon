@@ -178,6 +178,16 @@ try {
     const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
     import {reviewer,musicReviewSchema,type MusicReview} from 'everlight-engine/review'
     import {sourceSpanSchema} from 'everlight-engine/authoring'
+    import {controllerReviewSchema, controllerSummarySchema, movementSchema, type ControllerReview, type MoveQuery} from 'everlight-engine/review'
+    const routeQuery:MoveQuery={from:point(summit,1,1),to:point(summit,2,4)}
+    const walkReport=reviewer().preview({name:'deck.json',format:'json',text:JSON.stringify(hiking.ir),move:routeQuery})
+    if(walkReport.ok){
+      const selected:ControllerReview=controllerReviewSchema.parse(walkReport.controller)
+      selected.movement?.legs[0]?.hit?.contacts[0].source.start.offset
+    }
+    if(stride.ok)movementSchema.parse(stride.value)
+    // @ts-expect-error Plane coordinates must carry their frame.
+    reviewer().preview({name:'deck.json',format:'json',text:'{}',move:{from:{x:1,z:1},to:trailEnd}})
     import { audioGraphReviewSchema, type AudioGraphReview } from 'everlight-engine/review'
     const audioRequest = {name:'pier.json',format:'json' as const,text:JSON.stringify(audioPatch.ir)}
     const audioReview = reviewer().preview({...audioRequest,controls:{wind:.3}})
@@ -603,7 +613,13 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
-    import {controllerSchema} from 'everlight-engine/physics'
+    import {controllerSchema, compileController, inspectController} from 'everlight-engine/physics'
+    import {controllerReviewSchema, controllerSummarySchema, reviewer as movementReviewer} from 'everlight-engine/review'
+    const pier = compileController({kind:'controller',version:1,id:'Pier',space:{id:'Dock',unit:'m'},radius:{kind:'quantity',unit:'m',value:.26},response:{kind:'stop'},parts:[]})
+    assert.deepEqual(controllerSummarySchema.parse(inspectController(pier)), inspectController(pier))
+    const onDeck = (x,z) => ({space:pier.ir.space,x,z})
+    const pierRun = movementReviewer().preview({name:'pier.json',format:'json',text:JSON.stringify(pier.ir),move:{from:onDeck(1,2),to:onDeck(4,6)}})
+    assert.equal(controllerReviewSchema.parse(pierRun.controller).movement.distance,5)
     import {musicSchema,soundtrackSchema,audioGraphSchema} from 'everlight-engine/audio'
     import {schemaSetSchema,standardSchemas} from 'everlight-engine/schemas'
     import {vfxSchema,vfxSequenceSchema,emissionSchema} from 'everlight-engine/vfx'

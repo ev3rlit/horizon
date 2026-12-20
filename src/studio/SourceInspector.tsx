@@ -49,6 +49,7 @@ const labels = {
   surface: '지면',
   vfx: '입자 효과',
   vfxSequence: '방출 기록',
+  controller: '이동 경로',
   audioGraph: '오디오 경로',
   music: '음악 구성',
   soundtrack: '음악 재생 기록',

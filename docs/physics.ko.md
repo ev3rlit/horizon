@@ -79,3 +79,9 @@ everlight-inspect deck.controller.json --input=cross.yaml
 ```
 
 입력 없이 검사하면 `controller.obstacles`에 남은 두 장애물이 나타난다. `--input`을 주면 `movement`에 두 구간과 마지막 위치가 나온다. `--ir`은 편집 전·후 부품을 모두 담은 직렬화 가능한 선언을 반환한다. `--inspector`로 [표시할 값](inspection.ko.md)을 고를 수 있다. 3차원 구와 구의 첫 접촉에는 [공간 질의](domains.ko.md)를 사용한다.
+
+## 이동 기록에서 장애물 찾기
+
+`everlight-engine/review`의 `reviewer().validate(doc)`는 마지막에 남은 형상과 편집 순서를 반환한다. `reviewer().preview({ ...doc, move })`에 `{ from, to }`를 주면 `controller.movement`에서 이동 결과와 각 접촉의 원문 범위를 읽을 수 있다. `doc`에는 파일 이름 `name`과 형식 `format`, 원문 `text`를 넣는다. `contact.source.start.offset`부터 `end.offset` 직전까지가 최종 장애물 선언이다. 어느 편집에서 교체했는지는 `steps`의 `source`와 `previous`로 확인한다.
+
+프로젝트 CLI에서도 `everlight preview source -f deck.controller.json --move cross.yaml --json`으로 같은 결과를 읽는다. `everlight explain controller -f deck.controller.json --input cross.yaml --json`이 돌려주는 설명과 `controller` 값이 같다. 막힌 곳에서 출발하면 `controller.overlap`의 첫 진단은 `cross.yaml`의 `from`, 다음 진단은 장애물의 원문을 가리킨다. 요청 좌표에만 문제가 있는 경우에는 그 입력 파일만 표시한다.
