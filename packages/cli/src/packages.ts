@@ -10,6 +10,10 @@ const pin = pluginSchema.shape.requires.element
 const object = z.record(z.string(), z.json())
 const manifest = pin.extend({ requires: z.array(pin), provides: z.array(object) })
 const read = { effect: 'read', permissions: ['read'] } as const
+export const optionalCompositionInput = {
+  ...read,
+  argumentPermissions: { file: ['filesystem'], stdin: ['filesystem'], plugins: ['filesystem'] },
+} as const
 
 // A host chooses installed code. Files supply only IDs and exact versions.
 export function installed(env: Environment) {

@@ -3,7 +3,7 @@ import { assembleEntity, gameSchema, override, valuesSchema } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { remapSource, mapSources } from './locations.js'
-import { pluginFile, selectedFeatures } from './packages.js'
+import { optionalCompositionInput, pluginFile, selectedFeatures } from './packages.js'
 import { inputFile, reject, text, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -52,7 +52,7 @@ function origins(base: SourceDocument, extra: SourceDocument, replace: boolean) 
 
 export const entityRecipes = [
   operation({
-    ...readFile,
+    ...optionalCompositionInput,
     verb: 'create',
     id: 'required',
     summary: 'Declare an empty entity or expand a registered feature from its options',

@@ -15,7 +15,7 @@ import { passThrough, readFile } from './contracts.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { mapSources } from './locations.js'
 import { linkingOrigin, type Fragment } from './game-origins.js'
-import { pluginFile, selectedFeatures } from './packages.js'
+import { optionalCompositionInput, pluginFile, selectedFeatures } from './packages.js'
 import { inputFile, reject, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -118,7 +118,7 @@ function build(parts: Fragment[]) {
 const primary = { ...source, plugins: pluginFile, passThrough }
 export const gameRecipes = [
   operation({
-    ...readFile,
+    ...optionalCompositionInput,
     verb: 'create',
     summary: 'Create an empty game or link one fragment, a list, or a feature composition',
     args: z.strictObject(primary),

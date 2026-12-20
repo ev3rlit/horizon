@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E25a · 빈 게임과 엔티티의 최소 읽기 권한
+
+- A를 빈 Character부터 만들면서 `create entity`와 `create game`의 입력 없는 요청도 `filesystem` 권한을 요구하는 문제를 재현했다. `packages/cli/src/{packages,entity-authoring,game-authoring}.ts`에서 기본 권한을 `read`로 두고 파일·표준 입력·선택 파일에 `filesystem`을 선언했다. 플러그인 코드 선택과 실행은 기존 호스트 권한을 따른다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{composition-permissions,game-authoring,entity-authoring}.test.ts` 10/10 및 전용 타입 검사 통과. 권한 없는 입력 여섯 가지에서 읽기 호출 0회. `artifacts/cli/phase-e25a-{permissions-before,optional,optional-types}.log`. 코어 세션의 같은 파일 편집은 분리했다. 다음은 실제 A 조립을 명령 서비스와 설치 바이너리로 대조한다.
+
 ## 2026-12-21 KST · E24c · B의 관계 집계와 복원한 실행 계획
 
 - `packages/cli/src/{core-queries,expression-authoring}.ts`에 공개 `count`를 쓰는 `create formula count Contains [--entity A] [--where '{"slot":1}']`를 추가했다. `tests/relational-formulas.test.ts`에서 소유권 이전 전후 A·B의 사용량, 역방향 소유자 수와 필터 결과가 `[1,0,1,1] → [0,1,1,0]`이며 직접 실행과 일치했다. 잘못된 필드와 출발점도 엔진 진단과 대조했다.
