@@ -30,6 +30,9 @@ type Commands = {
   list: [Scope, FileEntry[]]
   read: [Scope & { path: string }, Snapshot]
   write: [Write, Receipt]
+  copy: [Pick<Write, 'session' | 'documentId' | 'path' | 'text'>, string]
+  ready: [object, void]
+  leave: [{ id: string; allow: boolean }, void]
   watch: [Scope, void]
   unwatch: [Scope, void]
   activate: [Scope, void]
@@ -37,7 +40,9 @@ type Commands = {
 }
 type Key = keyof Commands
 export type HostCommand<K extends Key = Key> = { [P in K]: { kind: P } & Commands[P][0] }[K]
-type Change = Scope & ({ kind: 'changed' } | { kind: 'error'; error: EngineIssue })
+type Change =
+  | (Scope & ({ kind: 'changed' } | { kind: 'error'; error: EngineIssue }))
+  | { kind: 'close'; id: string; reason: 'quit' | 'window' }
 export interface ProjectHost {
   run<K extends Key>(command: HostCommand<K>): Promise<Result<Commands[K][1]>>
   subscribe(listener: (change: Change) => void): () => void

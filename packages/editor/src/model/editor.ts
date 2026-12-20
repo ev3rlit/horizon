@@ -2,7 +2,8 @@ import type { TextView } from './reading'
 import { sameData } from '../../../../src/engine/declarations'
 import { baseOf, checkBase, prepare, type Plan, type Permissions, type Review } from './commands'
 import type { Pose } from '../../../../src/engine/world'
-import { parameters, type Parameter } from './parameters'
+import type { Parameter } from './parameters'
+import { copyChanges, fieldChange, parameterChanges, pendingPlan } from './pending'
 import { beginPosition, positionChange, type Motion, type Axis } from './position'
 import { WidgetFile } from './widgets'
 import { bindSignals } from './signals'
@@ -43,7 +44,7 @@ import {
   type Desk,
 } from './package'
 
-type CopyDraft = {
+export type CopyDraft = {
   id: string
   as: string
   offset: string
@@ -52,7 +53,11 @@ type CopyDraft = {
   scope?: string
 }
 export type Draft = { field: ReturnType<typeof beginField>; text: string }
-type ParameterDraft = { document: string; revision: number; values: Partial<Record<Parameter, string>> }
+export type ParameterDraft = {
+  document: string
+  revision: number
+  values: Partial<Record<Parameter, string>>
+}
 export type Context =
   | { kind: 'rule'; owner: string; rule: string }
   | { kind: 'lens'; at: number; pose: Pose }
@@ -177,19 +182,9 @@ export class Editor {
   async commitCopy(tool: string) {
     const draft = this.copies.get(tool)
     if (!draft) return ok(undefined)
-    const { id, document, revision, offset, scope } = draft
+    const { scope } = draft
     const as = draft.as.trim()
-    const result = await this.edit([
-      { kind: 'copyFeature', document, revision, id, as },
-      {
-        kind: 'translate',
-        document,
-        revision,
-        id: as,
-        by: [offset.trim() ? Number(offset) : NaN, 0, 0],
-        unit: 'm',
-      },
-    ])
+    const result = await this.edit(copyChanges(draft))
     if (result.ok && this.copies.get(tool) === draft) {
       this.discard(tool)
       if (scope) this.select(scope, as)
@@ -206,20 +201,7 @@ export class Editor {
   async commitParameters(id: string) {
     const draft = this.properties.get(id)
     if (!draft) return ok(undefined)
-    const { document, revision, values } = draft
-    const edits = (Object.keys(values) as Parameter[]).map((path) => {
-      const { unit, type } = parameters[path]
-      const raw = values[path]!.trim()
-      return {
-        kind: 'parameter' as const,
-        document,
-        revision,
-        path,
-        unit,
-        value: type === 'color' ? raw : raw ? Number(raw) : NaN,
-      }
-    })
-    const result = await this.edit(edits)
+    const result = await this.edit(parameterChanges(draft))
     if (result.ok && this.properties.get(id) === draft) this.discard(id)
     return result
   }
@@ -325,7 +307,7 @@ export class Editor {
     workspace: Workspace,
     world: World,
     private install: (world: World) => Promise<void>,
-    readonly original?: { name: string; text: string },
+    public original?: { name: string; text: string },
     notes = emptyNotes(),
   ) {
     this.workspace = defineWorkspace(workspace)
@@ -448,6 +430,7 @@ export class Editor {
     this.notify()
   }
   discard(tool: string) {
+    if (this.atomic) return this.locked()
     this.motions.delete(tool)
     this.copies.delete(tool)
     this.properties.delete(tool)
@@ -459,29 +442,69 @@ export class Editor {
   async commit(tool: string) {
     const draft = this.drafts.get(tool)
     if (!draft) return ok(undefined)
-    const result = await this.edit([
-      { ...draft.field, value: draft.text.trim() ? Number(draft.text) : NaN },
-    ])
+    const result = await this.edit([fieldChange(draft)])
     if (result.ok && this.drafts.get(tool) === draft) this.discard(tool)
     return result
   }
   async settled() {
     return this.pending ?? ok(undefined)
   }
-  private publish(next: DocumentState, action: string, direction?: Direction, complete?: () => void) {
+  private clearDrafts() {
+    this.drafts.clear()
+    this.copies.clear()
+    this.motions.clear()
+    this.sources.clear()
+    this.properties.clear()
+  }
+  async saveInputs(write: (state: DocumentState) => Promise<void>) {
+    if (this.busy) return this.locked()
+    const plan = attempt(() => pendingPlan(this), 'validation', 'draft.invalid')
+    if (!plan.ok) return this.log<void>('game', 'save', plan)
+    return this.publish(
+      plan.value,
+      'save',
+      undefined,
+      () => {
+        for (const [id, source] of this.sources)
+          if (this.kind(id) === 'signals') this.signalSources.set(id, source.text)
+        this.clearDrafts()
+      },
+      write,
+    )
+  }
+  private publish(
+    next: DocumentState,
+    action: string,
+    direction?: Direction,
+    complete?: () => void,
+    persist?: (next: DocumentState) => Promise<void>,
+  ) {
     const before = this.game.world
     const area = complete ? 'commands' : 'game'
-    if (sameData(next.world, before)) {
+    const changed = !sameData(next.world, before)
+    if (!changed && !persist) {
       complete?.()
       return Promise.resolve(this.log(area, action, ok(undefined)))
     }
     this.atomic = !!complete
     const run = async (): Promise<Result<void>> => {
       try {
-        await this.install(next.world)
-        if (direction) this.history.commit(direction, before)
-        else this.history.remember(before)
-        this.game = next
+        if (changed) await this.install(next.world)
+        if (persist) {
+          try {
+            await persist(next)
+          } catch (error) {
+            // Leave the inputs and history at their original revision if
+            // durable publication fails after the visual preview.
+            if (changed) await this.install(before)
+            throw error
+          }
+        }
+        if (changed) {
+          if (direction) this.history.commit(direction, before)
+          else this.history.remember(before)
+          this.game = next
+        }
         complete?.()
         return ok(undefined)
       } catch (error) {

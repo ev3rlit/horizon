@@ -1,4 +1,14 @@
-import { FolderOpen, FileInput, AlertTriangle, X, Trash2, RotateCw } from 'lucide-react'
+import {
+  FolderOpen,
+  FileInput,
+  AlertTriangle,
+  X,
+  Trash2,
+  RotateCw,
+  Save,
+  Copy,
+  Check,
+} from 'lucide-react'
 import { useRef } from 'react'
 import type { Projects } from '../host/projects'
 import { Button, Modal } from './controls'
@@ -47,6 +57,28 @@ export function ProjectActions({ projects, close }: { projects: Projects; close?
         }}
       />
       {close && <SingleWorld projects={projects} close={close} />}
+      {close && projects.file && (
+        <>
+          <Button
+            icon={Save}
+            label="원본 저장"
+            text="원본 저장"
+            onClick={() => {
+              close()
+              void projects.save()
+            }}
+          />
+          <Button
+            icon={Copy}
+            label="사본 저장"
+            text="사본 저장"
+            onClick={() => {
+              close()
+              void projects.copy()
+            }}
+          />
+        </>
+      )}
     </>
   )
 }
@@ -56,7 +88,10 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
     return (
       <Modal title="변경 내용 확인" close={() => projects.answer(false)}>
         <div className="modal-content">
-          <strong>{prompt.target} 열기</strong>
+          <strong>
+            {prompt.target}
+            {prompt.closing ? '' : ' 열기'}
+          </strong>
           <p>
             {[
               projects.drafts ? '미확정 입력 ' + projects.drafts + '개' : '',
@@ -66,15 +101,36 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
               .filter(Boolean)
               .join(' · ')}
           </p>
-          <p>변경 사항을 버리면 되돌릴 수 없습니다.</p>
-          <div className="row">
-            <Button icon={X} label="취소" text="취소" onClick={() => projects.answer(false)} />
+          <p>
+            {projects.layoutChanged
+              ? '월드 저장에는 배치가 포함되지 않습니다. 배치를 보관하려면 취소 후 배치 저장을 선택하세요.'
+              : '변경 사항을 버리면 되돌릴 수 없습니다.'}
+          </p>
+          <div className="row project-choices">
+            <Button
+              disabled={projects.saving}
+              icon={X}
+              label="취소"
+              text="취소"
+              onClick={() => projects.answer(false)}
+            />
             <Button
               icon={Trash2}
+              disabled={projects.saving}
               label="변경 버리기"
               text="변경 버리기"
               onClick={() => projects.answer(true)}
             />
+            {projects.file && !!(projects.drafts || projects.dirty) && (
+              <Button
+                className="primary"
+                disabled={projects.saving}
+                icon={Save}
+                label="적용 후 저장"
+                text={projects.saving ? '저장 중…' : '적용 후 저장'}
+                onClick={() => void projects.answer('save')}
+              />
+            )}
           </div>
         </div>
       </Modal>
@@ -88,10 +144,25 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
           {error.message ?? error.code}
         </strong>
         <code>
-          {error.code} · {error.path.join('.')}
+          {error.code}
+          {error.path.length ? ' · ' + error.path.join('.') : ''}
         </code>
       </div>
       {error.code === 'manifest.missing' && <SingleWorld projects={projects} />}
+      {projects.failedSave && projects.file && !projects.retryPath && (
+        <>
+          {!error.code.endsWith('.lossy') && (
+            <Button
+              icon={RotateCw}
+              label="저장 재시도"
+              text="저장 재시도"
+              onClick={() => void projects.save()}
+            />
+          )}
+          <Button icon={Copy} label="사본 저장" text="사본 저장" onClick={() => void projects.copy()} />
+        </>
+      )}
+      {projects.copyName && <span role="status">{projects.copyName} 저장됨</span>}
       {projects.retryPath && (
         <Button
           icon={RotateCw}
@@ -101,6 +172,15 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
         />
       )}
       <Button icon={X} label="오류 닫기" onClick={() => projects.report()} />
+    </div>
+  ) : projects.copyName ? (
+    <div className="alert copy-success" role="status">
+      <Check />
+      <div>
+        <strong>{projects.copyName} 사본 저장됨</strong>
+        <small>원본 파일은 유지했습니다.</small>
+      </div>
+      <Button icon={X} label="닫기" onClick={() => projects.report()} />
     </div>
   ) : null
 }

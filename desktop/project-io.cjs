@@ -208,4 +208,42 @@ async function write(io, project, request, active) {
   const stored = await replaceFile(target, text, { mode: Number(stat.mode) }, check, io)
   return { documentId, revision, path: file, hash: hash(text), identity: identity(stored) }
 }
-module.exports = { manifest, ProjectFault, fail, inspectRoot, resolveInside, list, read, write }
+async function saveCopy(io, project, command, select, active) {
+  const { path: file, documentId, text } = command
+  if (!documentId || project.documents.get(file) !== documentId || file === manifest)
+    fail('document', '현재 월드의 사본만 저장할 수 있습니다.')
+  world(text, file)
+  const ext = path.extname(file)
+  const name = path.basename(file, ext) + '.copy' + ext
+  const target = await select(name, ext.slice(1))
+  if (!target) fail('cancelled', '사본 저장을 취소했습니다.')
+  if (path.extname(target).toLowerCase() !== ext.toLowerCase())
+    fail('format', ext + ' 확장자를 사용하세요.')
+  active()
+  // Only the system dialog can choose a destination. Never replace an
+  // existing file, including an alias of the conflicted original.
+  const handle = await io.open(target, 'wx', 0o600)
+  try {
+    try {
+      await handle.writeFile(text, 'utf8')
+      await handle.sync()
+    } finally {
+      await handle.close()
+    }
+  } catch (error) {
+    await io.rm(target, { force: true }).catch(() => {})
+    throw error
+  }
+  return path.basename(target)
+}
+module.exports = {
+  manifest,
+  ProjectFault,
+  fail,
+  inspectRoot,
+  resolveInside,
+  list,
+  read,
+  write,
+  saveCopy,
+}

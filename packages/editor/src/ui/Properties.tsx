@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, Copy, Focus, RotateCcw, Search, X } from 'lucide-react'
 import type { Editor } from '../model/editor'
 import type { Scene } from '../host/scene'
@@ -127,6 +127,9 @@ export function Properties({ editor, id }: ToolProps) {
   const kind = editor.kind(id)
   const draft = editor.properties.get(id)
   const basis = useRef(editor.game)
+  useLayoutEffect(() => {
+    if (!draft) basis.current = editor.game
+  }, [draft, editor])
   const filtered =
     kind === 'shader'
       ? shaderPaths(editor.game.world)

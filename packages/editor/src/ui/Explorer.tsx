@@ -119,13 +119,15 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
   const current = projects.file
   const point = rows.some((r) => r.path === cursor) ? cursor : rows[0]?.path
   const filtering = !!query.trim()
-  const status = projects.dirty
-    ? '수정됨'
-    : projects.drafts
-      ? '입력 중'
-      : current?.readOnly
-        ? '읽기 전용'
-        : '저장됨'
+  const status = projects.saving
+    ? '저장 중…'
+    : projects.dirty
+      ? '수정됨'
+      : projects.drafts
+        ? '입력 중'
+        : current?.readOnly
+          ? '읽기 전용'
+          : '저장됨'
   useLayoutEffect(() => {
     const dest = focus.current
     projects.focusPath = undefined

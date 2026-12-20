@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { harness, change } from './harness.mjs'
+import { forest } from './fixture.mjs'
+import io from 'node:fs/promises'
+import { parse } from 'yaml'
+test('a copy is an exclusive new path and includes valid drafts without accepting them', async (t) => {
+  let target
+  const { editor, projects, f } = await harness(t, { copy: async () => target })
+  editor.input('pinned', 'height', '512')
+  assert.equal(await projects.copy(), false)
+  assert.equal(projects.error, undefined)
+  target = f.path(forest)
+  assert.equal(await projects.copy(), false)
+  assert.equal(projects.error.code, 'project.exists')
+  target = f.path('outside-format.txt')
+  assert.equal(await projects.copy(), false)
+  assert.equal(projects.error.code, 'project.format')
+  target = f.path('new.yaml')
+  assert.equal(await projects.copy(), true)
+  assert.deepEqual(await f.read(forest), f.bytes[forest])
+  assert.deepEqual(parse((await f.read('new.yaml')).toString()), change(f.world, 512))
+  assert.equal(projects.drafts, 1)
+  assert.equal(editor.game.revision, 0)
+})
+test('a declaration replacement cannot silently overwrite a field in the same save', async (t) => {
+  const { editor, projects, f } = await harness(t)
+  const source = editor.addTool('declaration')
+  assert.ok(source.ok)
+  editor.input('pinned', 'height', '510')
+  editor.text(source.value, 'json', JSON.stringify(change(f.world, 533)))
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'draft.overlap')
+  assert.equal(projects.drafts, 2)
+  editor.discard('pinned')
+  assert.equal(await projects.save(), true)
+  assert.equal(projects.drafts, 0)
+  assert.deepEqual(editor.game.world, change(f.world, 533))
+})
+test('pending fields from separate tools produce one revision and undo entry', async (t) => {
+  const { editor, projects, f, disk } = await harness(t)
+  editor.input('pinned', 'height', '510')
+  editor.input('following', 'height', '480')
+  assert.equal(projects.drafts, 2)
+  assert.equal(await projects.save(), true, JSON.stringify(projects.error))
+  const expected = change(f.world, 510)
+  expected.architecture.features.find((f) => f.id === 'west-guard').height = 480
+  assert.deepEqual(await disk(), expected)
+  assert.equal(editor.game.revision, 1)
+  assert.equal(projects.savedRevision, 1)
+  assert.equal(projects.dirty, false)
+  assert.equal(projects.drafts, 0)
+  await editor.travelGame('undo')
+  assert.deepEqual(editor.game.world, f.world)
+  assert.equal(projects.dirty, true)
+})
+test('invalid input blocks the entire write even when other fields have already been confirmed', async (t) => {
+  const { editor, projects, f, edit, disk } = await harness(t)
+  await edit(510)
+  editor.input('following', 'height', '-1')
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'field.range')
+  assert.equal(editor.drafts.get('following').text, '-1')
+  assert.equal(projects.dirty, true)
+  assert.equal(projects.savedRevision, 0)
+  assert.deepEqual(await f.read(forest), f.bytes[forest])
+  editor.input('following', 'height', '470')
+  assert.equal(await projects.save(), true)
+  assert.equal(projects.savedRevision, 1)
+  assert.deepEqual(await disk(), change(f.world, 510))
+})
+test('duplicate targets and stale fields must be reviewed and never applied in arbitrary order', async (t) => {
+  const { editor, projects, f } = await harness(t)
+  const scope = editor.workspace.objects.find((o) => o.id === 'view').selectionScope
+  editor.select(scope, 'east-guard')
+  editor.input('pinned', 'height', '510')
+  editor.input('following', 'height', '511')
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'draft.overlap')
+  assert.equal(projects.drafts, 2)
+  assert.ok((await editor.commit('pinned')).ok)
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'revision.conflict')
+  assert.deepEqual(await f.read(forest), f.bytes[forest])
+  assert.equal(projects.drafts, 1)
+})
+test('an unsaved draft survives compile failure and filesystem failure and is retryable', async (t) => {
+  const installs = []
+  let compiling = false
+  const { editor, projects, f, disk } = await harness(t, {
+    install: async (w) => {
+      if (!compiling) throw new Error('compile failure')
+      installs.push(w)
+    },
+  })
+  editor.input('pinned', 'height', '510')
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'world.install')
+  compiling = true
+  await io.chmod(f.path(forest), 0o444)
+  assert.equal(await projects.save(), false)
+  assert.equal(projects.error.code, 'project.readonly')
+  assert.equal(editor.drafts.get('pinned').text, '510')
+  assert.deepEqual(await f.read(forest), f.bytes[forest])
+  assert.deepEqual(editor.game.world, f.world)
+  assert.deepEqual(installs.at(-1), f.world)
+  assert.equal(editor.game.revision, 0)
+  await io.chmod(f.path(forest), 0o644)
+  assert.equal(await projects.save(), true)
+  assert.deepEqual(await disk(), change(f.world, 510))
+  assert.equal(editor.game.revision, 1)
+  assert.equal(projects.drafts, 0)
+})

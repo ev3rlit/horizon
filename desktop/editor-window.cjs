@@ -1,4 +1,6 @@
 const { createProjectHost } = require('./project.cjs')
+const { randomUUID } = require('node:crypto')
+const { app } = require('electron')
 
 function editorWindows({ ipcMain, dialog, trusted }) {
   const windows = new WeakMap()
@@ -10,7 +12,26 @@ function editorWindows({ ipcMain, dialog, trusted }) {
   })
   return (win) => {
     const web = win.webContents
+    let ready = false,
+      permitted = false,
+      pending
+    function guard(event, reason) {
+      if (permitted || !ready || web.isDestroyed() || web.isCrashed()) return
+      event.preventDefault()
+      if (pending) return
+      pending = { id: randomUUID(), reason }
+      web.send('editor:change', { kind: 'close', ...pending })
+    }
+    const quit = (event) => guard(event, 'quit')
+    app.on('before-quit', quit)
+    win.on('close', (event) => guard(event, 'window'))
+    web.on('will-prevent-unload', (event) => {
+      if (permitted) event.preventDefault()
+    })
     function reset() {
+      ready = false
+      permitted = false
+      pending = undefined
       windows.get(win)?.dispose()
       windows.delete(win)
     }
@@ -18,10 +39,21 @@ function editorWindows({ ipcMain, dialog, trusted }) {
       if (details.isMainFrame && !details.isSameDocument) reset()
     })
     web.on('render-process-gone', reset)
-    win.once('closed', reset)
+    win.once('closed', () => {
+      app.off('before-quit', quit)
+      reset()
+    })
     web.on('did-navigate', () => {
       reset()
-      const host = createProjectHost({
+      const project = createProjectHost({
+        copy: async (name, ext) => {
+          const result = await dialog.showSaveDialog(win, {
+            title: '월드 사본 저장',
+            defaultPath: name,
+            filters: [{ name: '월드 사본', extensions: [ext] }],
+          })
+          return result.canceled ? undefined : result.filePath
+        },
         select: async () => {
           const result = await dialog.showOpenDialog(win, {
             title: 'Everlight 프로젝트 폴더 열기',
@@ -33,6 +65,30 @@ function editorWindows({ ipcMain, dialog, trusted }) {
           if (windows.get(win) === host && !web.isDestroyed()) web.send('editor:change', change)
         },
       })
+      const host = {
+        dispose: project.dispose,
+        run(command) {
+          if (command?.kind === 'ready') {
+            ready = true
+            return { ok: true }
+          }
+          if (command?.kind === 'leave') {
+            if (!pending || pending.id !== command.id) throw new Error('만료된 종료 요청입니다.')
+            const { reason } = pending
+            pending = undefined
+            if (command.allow === true) {
+              permitted = true
+              setImmediate(() => {
+                if (windows.get(win) !== host) return
+                if (reason === 'quit') app.quit()
+                else win.close()
+              })
+            }
+            return { ok: true }
+          }
+          return project.run(command)
+        },
+      }
       windows.set(win, host)
     })
   }

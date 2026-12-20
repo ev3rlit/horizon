@@ -8,6 +8,7 @@ const {
   list,
   read,
   write,
+  saveCopy,
 } = require('./project-io.cjs')
 
 function problem(error) {
@@ -17,6 +18,7 @@ function problem(error) {
     EACCES: ['permission', '파일 또는 폴더에 접근할 권한이 없습니다.'],
     EPERM: ['permission', '파일 또는 폴더에 접근할 권한이 없습니다.'],
     EROFS: ['readonly', '파일 시스템이 읽기 전용입니다.'],
+    EEXIST: ['exists', '이미 존재하는 파일입니다. 다른 이름으로 사본을 저장하세요.'],
     ENOSPC: ['space', '디스크에 여유 공간이 없습니다.'],
     ELOOP: ['scope', '링크 경로는 열 수 없습니다.'],
   }[error?.code] ??
@@ -34,7 +36,7 @@ function observe(root, notify) {
 }
 // Each instance belongs to exactly one trusted main frame. Frame reload,
 // window disposal and session changes all revoke previous capabilities.
-function createProjectHost({ select, notify, io = fs.promises, watch = observe }) {
+function createProjectHost({ select, copy, notify, io = fs.promises, watch = observe }) {
   let active,
     candidate,
     closed = false,
@@ -118,6 +120,8 @@ function createProjectHost({ select, notify, io = fs.promises, watch = observe }
         return list(io, project)
       case 'read':
         return read(io, project, command.path)
+      case 'copy':
+        return saveCopy(io, project, command, copy, () => requireSession(id))
       case 'write': {
         const job = writes.then(() => write(io, requireSession(id), command, () => requireSession(id)))
         writes = job.catch(() => {})

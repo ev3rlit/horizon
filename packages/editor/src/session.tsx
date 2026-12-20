@@ -134,6 +134,7 @@ export function mount(root: Root, initialProject: Project) {
     },
   )
   show()
+  if (projects.host) void projects.host.run({ kind: 'ready' }).catch((error) => projects.report(error))
   if (new URLSearchParams(location.search).has('measure')) {
     Object.assign(window, {
       editorMetrics: () => ({
@@ -143,6 +144,10 @@ export function mount(root: Root, initialProject: Project) {
         path: projects.file?.path,
         activeTab: current.editor.activeTab.id,
         dirty: projects.dirty,
+        saving: projects.saving,
+        savedRevision: projects.savedRevision,
+        layoutChanged: projects.layoutChanged,
+        pending: projects.drafts,
       }),
     })
   }

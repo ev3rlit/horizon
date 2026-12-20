@@ -3,7 +3,8 @@ import { sameData } from '../../../../src/engine/declarations'
 import type { World } from '../../../../src/engine/world'
 import type { Editor } from '../model/editor'
 import { checkpoint } from '../model/changes'
-import { planSave } from '../model/storage'
+import { encodeWorld, planSave } from '../model/storage'
+import { pendingPlan } from '../model/pending'
 import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
 import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
@@ -17,7 +18,7 @@ export type Folder = {
 }
 export type Staged = { editor: Editor; publish: () => void; dispose: () => void }
 type Stage = (input: ReturnType<typeof openWorld>, path?: string) => Promise<Staged>
-type Prompt = { target: string; resolve: (discard: boolean) => void }
+type Prompt = { target: string; resolve: (allow: boolean) => void; closing: boolean }
 
 export class Projects {
   folder?: Folder
@@ -32,6 +33,8 @@ export class Projects {
     return !!this.writes
   }
   failedSave = false
+  copyName?: string
+  closing = false
   prompt?: Prompt
   private saved: World
   private layout: ReturnType<typeof checkpoint>
@@ -45,6 +48,10 @@ export class Projects {
     this.saved = editor.game.world
     this.layout = checkpoint(editor)
     this.stop = host?.subscribe((event) => {
+      if (event.kind === 'close') {
+        void this.close(event)
+        return
+      }
       if (event.session !== this.folder?.session) return
       if (event.kind === 'error') this.report(new EngineFault(event.error))
       else void this.refresh()
@@ -61,6 +68,22 @@ export class Projects {
   }
   get unsaved() {
     return this.saving || this.dirty || this.layoutChanged || this.drafts > 0 || this.editor.busy
+  }
+  async copy() {
+    const { editor, host, file, folder } = this
+    if (!host || !file || !folder || !(await editor.settled()).ok) return false
+    try {
+      const { path, documentId } = file
+      const text = encodeWorld(path, pendingPlan(editor).world)
+      const name = await request(host, { kind: 'copy', session: folder.session, path, documentId, text })
+      if (editor !== this.editor) return false
+      this.copyName = name
+      this.editor.notify()
+      return true
+    } catch (error) {
+      if (editor === this.editor && asIssue(error).kind !== 'cancelled') this.report(error)
+      return false
+    }
   }
   async save(): Promise<boolean> {
     const { editor, host, folder, file } = this
@@ -100,12 +123,15 @@ export class Projects {
         readOnly: false,
       }
       this.saved = game.world
+      editor.original = { name: plan.path, text: plan.text }
       this.savedRevision = plan.revision
     }
     const work = async () => {
       try {
-        if (this.drafts) reject('draft.pending', [], '입력을 먼저 적용하거나 취소하세요.')
-        await write(state)
+        if (this.drafts) {
+          const result = await editor.saveInputs(write)
+          if (!result.ok) throw new EngineFault(result.error)
+        } else await write(state)
         return true
       } catch (error) {
         if (current()) {
@@ -138,7 +164,9 @@ export class Projects {
   }
   report(error?: unknown) {
     this.retryPath = undefined
+    this.copyName = undefined
     if (!error) this.failedSave = false
+    if (!error && this.error?.code === this.editor.error?.code) this.editor.error = undefined
     this.error = error ? asIssue(error, 'effect', 'project.failure') : undefined
     this.editor.notify()
   }
@@ -170,17 +198,34 @@ export class Projects {
       this.editor.notify()
     }
   }
-  private async leave(target: string) {
+  private async close({ id, reason }: { id: string; reason: string }) {
+    const host = this.host!
+    let allow = false
+    try {
+      if (this.opening || this.prompt || this.closing) return
+      this.closing = true
+      allow = await this.leave(reason === 'quit' ? '앱 종료' : '창 닫기', true)
+    } catch (error) {
+      this.report(error)
+    } finally {
+      this.closing = false
+      await host.run({ kind: 'leave', id, allow }).catch((error) => this.report(error))
+    }
+  }
+  private async leave(target: string, closing = false) {
     if (this.writes && !(await this.writes)) return false
     if (!(await this.editor.settled()).ok) return false
     if (!this.unsaved) return true
     return new Promise<boolean>((resolve) => {
-      this.prompt = { target, resolve }
+      this.prompt = { target, resolve, closing }
       this.editor.notify()
     })
   }
-  answer(discard: boolean) {
-    this.prompt?.resolve(discard)
+  async answer(allow: boolean | 'save') {
+    const prompt = this.prompt
+    if (!prompt || this.saving) return
+    const proceed = allow === 'save' ? (await this.save()) && !this.dirty && !this.drafts : allow
+    prompt.resolve(proceed)
     this.prompt = undefined
     this.editor.notify()
   }
@@ -275,6 +320,7 @@ export class Projects {
       this.saved = this.editor.game.world
       this.savedRevision = 0
       this.failedSave = false
+      this.copyName = undefined
       this.layout = checkpoint(this.editor)
       this.error = undefined
       next.publish()

@@ -228,6 +228,10 @@ export function App({
     projects.exportedLayout()
   }
   const saveWorld = async () => {
+    if (projects.file) {
+      await projects.save()
+      return
+    }
     if (!(await editor.settled()).ok) return
     download(
       new Blob([serializeWorld(editor.game.world)], { type: 'application/json' }),
@@ -587,10 +591,16 @@ export function App({
                 className="primary"
                 label="월드 저장"
                 data-dirty={worldChanged || undefined}
-                aria-description={worldChanged ? '내보내지 않은 월드 변경이 있습니다' : undefined}
-                title={worldChanged ? '월드 저장 · 변경 있음' : '월드 저장'}
+                aria-description={worldChanged ? '저장하지 않은 월드 변경이 있습니다' : undefined}
+                title={
+                  projects.file
+                    ? '원본 저장 · ' + projects.file.path
+                    : worldChanged
+                      ? '월드 저장 · 변경 있음'
+                      : '월드 저장'
+                }
                 icon={Save}
-                text="월드 저장"
+                text={projects.saving ? '저장 중…' : '월드 저장'}
                 onClick={() => void saveWorld()}
               />
             </div>

@@ -190,6 +190,29 @@
   background: var(--accent);
   opacity: 0.75;
 }
+.project-choices {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.alert.copy-success {
+  background: #18342d;
+  border-color: #3f866f;
+}
+.alert.copy-success svg {
+  color: var(--accent);
+}
+.alert.copy-success small {
+  display: block;
+}
+.alert[role='alert'] code {
+  overflow-wrap: anywhere;
+}
+.alert [role='status'] {
+  min-width: 65px;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
 @media (max-width: 1240px) {
   .top-left:has(.open-project) .crumb {
     margin-inline: 0;

@@ -2,7 +2,19 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 // A closed vocabulary, no renderer-selected channel or root. The Electron
 // event and its sender never cross the isolated world boundary.
-const allowed = new Set(['choose', 'activate', 'release', 'list', 'read', 'write', 'watch', 'unwatch'])
+const allowed = new Set([
+  'choose',
+  'activate',
+  'release',
+  'list',
+  'read',
+  'write',
+  'copy',
+  'watch',
+  'unwatch',
+  'ready',
+  'leave',
+])
 if (process.isMainFrame)
   contextBridge.exposeInMainWorld('everlightProject', {
     run(command) {

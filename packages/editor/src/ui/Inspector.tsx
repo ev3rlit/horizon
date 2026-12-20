@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Check, X, Focus, RotateCcw, PencilLine, Move3D } from 'lucide-react'
 import { beginField, fields, type Property } from '../model/edit'
 import type { Editor } from '../model/editor'
@@ -56,6 +56,11 @@ function FieldInput({
   const draft = editor.drafts.get(id)
   const here = draft?.field.property === property && draft.field.id === feature.id
   const binding = useRef<ReturnType<typeof beginField>>(undefined)
+  // A shortcut may finish the draft while the field keeps keyboard focus.
+  // A live draft still owns its original id and revision.
+  useLayoutEffect(() => {
+    if (!draft) binding.current = undefined
+  }, [draft])
   const value = Object.getOwnPropertyDescriptor(feature, property)!.value as number
   return (
     <label className={'field' + (here ? ' dirty' : '')}>

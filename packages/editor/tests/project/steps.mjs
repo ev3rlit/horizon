@@ -1,6 +1,39 @@
 import assert from 'node:assert/strict'
 import { button, click, tool, field } from '../actions.mjs'
 import { ready, stats, settle } from '../launch.mjs'
+import { once } from 'node:events'
+
+export async function setCopy({ app, report }, filePath) {
+  await app.evaluate(({ dialog }, filePath) => {
+    const original = dialog.showSaveDialog
+    dialog.showSaveDialog = async (_win, options) => {
+      dialog.showSaveDialog = original
+      globalThis.copyOptions = options
+      return { canceled: !filePath, filePath }
+    }
+  }, filePath ?? null)
+  ;(report.copies ??= []).push({ substituted: true, canceled: !filePath })
+}
+export async function quit({ app, child, report }) {
+  const exit =
+    child.exitCode === null && child.signalCode === null ? once(child, 'exit') : Promise.resolve()
+  const timer = setTimeout(() => child.kill('SIGKILL'), 20000)
+  try {
+    if (child.exitCode === null) await Promise.all([app.close(), exit])
+    assert.equal(child.exitCode, 0)
+    assert.equal(child.signalCode, null)
+    report.normalExit = { pid: child.pid, code: child.exitCode, signal: child.signalCode }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+export async function saved(page, value) {
+  await page.waitForFunction((value) => {
+    const m = window.editorMetrics()
+    return !m.saving && !m.pending && !m.dirty && m.savedRevision === value
+  }, value)
+  await settle(page)
+}
 
 export async function choose({ app, page, report }, folder) {
   // Replace just the OS response. The real button, preload, trusted frame,

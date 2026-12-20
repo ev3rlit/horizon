@@ -1,5 +1,13 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 13:54 KST · M1.4 · 진행 중
+
+- `src/model/{pending,editor}.ts`에서 도구가 만든 초안을 기존 명령으로 합성해 한 번에 검증한다. 원본 교체 실패 시 시각화와 이력을 이전 리비전으로 유지하며 초안도 보존한다. `App`, `ProjectActions`, `Explorer`, `host/projects`, `desktop/editor-{window,preload}.cjs`에서 저장 경로, 새 파일 전용 사본 저장, 정상 닫기·종료 승인을 연결했다. 확인되지 않은 게임 UI 선언은 별도 저장이 필요하다.
+- [첫 실패](../../artifacts/editor/project-explorer/04-save/drafts-red.log) 후 `node --import tsx --test packages/editor/tests/project/drafts.test.mjs` 6/6, 타입·기존 단위 75/75·[빌드 성공](../../artifacts/editor/project-explorer/04-save/early-regress.log). 실제 단축키 저장 뒤 같은 높이 칸에서 다음 수정을 시도하니 [이전 포커스의 리비전](../../artifacts/editor/project-explorer/04-save/save-dev.log)이 남았다. 초안이 사라질 때 Inspector와 속성 입력 기준을 갱신했다.
+- `npm --prefix packages/editor run test:project-save` [재실행](../../artifacts/editor/project-explorer/save-dev-3ZV3ht/electron.json). 510→520→530, 잘못된 숫자, 권한 복구 후 재시도, [주석 보존](../../artifacts/editor/project-explorer/save-dev-3ZV3ht/comments.png), 사본 취소·기존 경로 거부·새 사본 성공 뒤에도 원본 미저장을 확인했다. OS 파일 대화상자 응답만 대체했다.
+- `npm --prefix packages/editor run test:project-leave` [6개 프로세스](../../artifacts/editor/project-explorer/leave-dev-AVAYFg/outcomes.json) 모두 WebGPU 하드웨어, 정상 종료 코드 0. 파일 전환·창 닫기·[앱 종료](../../artifacts/editor/project-explorer/leave-dev-AVAYFg/quit-save.png)마다 취소, 권한 거부 후 514 m 초안 유지, 적용 후 저장 또는 폐기로 원래 경로 514/470을 구분했다. macOS의 마지막 창 닫기 뒤에는 앱 종료까지 별도 확인했다.
+- 다음 명령은 `node --import tsx --test packages/editor/tests/project/external.test.mjs`다. [기준 실패 5건](../../artifacts/editor/project-explorer/04-watch/red.log)에서 감시가 목록까지만 반영된다. 실제 파일 내용과 변경 상태를 대조하고 충돌 비교·다시 읽기를 추가한다.
+
 ## 2026-12-20 13:47 KST · M1.4 · 진행 중
 
 - 원본 저장 트랜잭션을 `src/model/storage.ts`, `src/host/{projects,project-host}.ts`와 `desktop/{files,project,project-io}.cjs`에 연결했다. [최소 실패](../../artifacts/editor/project-explorer/04-save/red.log) 후 저장한 리비전과 현재 리비전을 분리했다. 직렬화·재해석으로 선언 전체를 대조하고 YAML 주석·태그·지시문·앵커가 있으면 중단한다. 디스크 SHA-256과 파일 식별값을 임시 파일 생성 전과 교체 직전에 검사한다. 마지막 검사와 rename 사이에는 외부 쓰기를 막을 원자적 조건부 교체가 없어 경쟁 가능성이 남는다.
