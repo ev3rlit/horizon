@@ -84,6 +84,7 @@ npm run package:desktop
 - 외부에서 바뀐 깨끗한 월드는 확인 후 갱신한다. 충돌이 생기면 **비교**로 검토한다. 편집본을 남기려면 **사본 저장**으로 새 파일을 만든다. **디스크 내용으로 교체**를 선택하면 현재 편집과 이력이 사라진다. 원본이 삭제됐거나 읽을 수 없으면 복구 후 **다시 읽기**를 누른다.
 - 권한 문제는 원인을 해결한 후 **저장 재시도**를 누른다. YAML 주석·앵커 등 보존할 수 없는 정보가 있으면 원본을 그대로 두고 **사본 저장**을 안내한다. 파일 교체 직전에 내용과 파일 식별값을 확인한다. 마지막 검사와 교체 사이의 동시 쓰기를 완전히 막을 수는 없다.
 - 폴더를 옮겼거나 권한을 잃었다면 **프로젝트 다시 선택**으로 연결한다. 깨진 배치는 **기본 배치로 복구**한다. 사라진 고정 대상에는 **대상 없음**이 표시된다. Manifest가 없으면 **단일 월드 열기**로 JSON·YAML을 가져와 사본을 내보낼 수 있다. 프로젝트 파일을 임의로 생성하지 않는다.
+- 하위 폴더에 **권한 없음**이 표시되면 해당 폴더의 접근 권한을 복구한 뒤 폴더를 클릭하거나 Enter로 다시 시도한다. 다른 폴더를 계속 탐색할 수 있고 이미 열어 둔 월드와 초안은 유지된다.
 
 ### 브라우저에서 열기
 
@@ -189,11 +190,14 @@ npm --prefix packages/editor run test:project
   done
 )
 npm --prefix packages/editor run test:project-acceptance
+npm --prefix packages/editor run test:project-launcher
 ```
 
 일반 Electron 시험은 `EDITOR_MODE=dev`(기본), `asar`, `standalone`을 지원한다. `EDITOR_BUILD_ROOT`에 별도 빌드 루트를 지정할 수 있다. `NATIVE_GPU=1`은 실제 GPU 사용을 검사하고 `GL=1`은 WebGL 2를 요청한다. 소프트웨어 비교는 `SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:production`으로 로컬 Chrome에서 실행할 수 있다. 이 테스트는 격리한 브라우저 프로필에서만 SwiftShader를 허용한다. Electron에서는 같은 두 환경 변수를 사용해 `test:electron`을 실행할 수 있으나 macOS에서 WebGL 2 장치가 제공되지 않을 수 있다. 실제 결과는 `electron.json`의 `device`나 브라우저 `report.json`에서 확인한다.
 
 `test:project-acceptance`는 독립 실행 파일과 실제 로드한 ASAR를 확인하고 YAML과 JSON을 각각 저장 후 재실행한다. 자동 시험은 OS 선택 응답만 대체한다. `NATIVE_PICKER=1 npm --prefix packages/editor run test:project-acceptance`에서는 YAML의 첫 폴더 선택을 취소한 뒤 두 번째 창에서 터미널에 출력된 임시 **Forest Lab YAML**을 선택한다. 고유 표식을 확인한 뒤 편집을 시작한다. 실행별 `artifacts/editor/project-explorer/acceptance-standalone-*/`의 `electron.json`, `yaml/`, `json/`에 실행 정보, 화면, 원본과 저장본, 별도 프로세스의 전체 선언 비교 결과가 남는다. [단계별 검증 기록](../../docs/implementation/project-explorer-progress.ko.md)에 실제 실행 환경과 실패·재시험을 기록했다.
+
+`test:project-launcher`는 macOS에서 사용자가 여는 `Editor.command`를 직접 실행한다. 다른 플랫폼에서는 패키지의 실행 파일에 `--editor`를 전달한다. OS 폴더 응답만 대체하고 앱 계측을 끈 상태에서 숫자 입력 중 ⌘/Ctrl+S 한 번으로 저장한다. 탭 이름과 분할을 바꾼 후 정상 종료하고 재실행해 두 높이와 파일을 대조한다. 이 시험에서는 상태 표시줄의 그래픽 API를 읽는다. 어댑터와 소프트웨어 여부는 위의 `test:project-acceptance`에서 검사한다.
 
 나머지 시나리오와 격리 빌드도 개별 실행할 수 있다.
 

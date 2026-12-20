@@ -21,7 +21,8 @@ const digest = async (file) => {
 }
 export const save = (dir, name, data) =>
   writeFile(join(dir, name + '.json'), JSON.stringify(data, null, 2) + '\n')
-export async function scenario(label, test) {
+export async function scenario(label, test, { userLaunch = false } = {}) {
+  if (userLaunch) assert.equal(mode, 'standalone')
   assert.ok(['dev', 'asar', 'standalone'].includes(mode))
   const base = join(root, 'artifacts/editor/project-explorer')
   await mkdir(base, { recursive: true })
@@ -31,8 +32,12 @@ export async function scenario(label, test) {
   const profile = join(tmp, 'profile')
   const reports = []
   let server
-  const args = ['--editor', '--measure', ...(gl ? ['--webgl'] : [])]
-  let executable, archive
+  const command = userLaunch && process.platform === 'darwin'
+  const args = []
+  if (!command) args.push('--editor')
+  if (!userLaunch) args.push('--measure')
+  if (gl) args.push('--webgl')
+  let executable, archive, launcher
   try {
     if (mode === 'dev') {
       const { configFile } = entry(args, false)
@@ -50,12 +55,19 @@ export async function scenario(label, test) {
       if (mode === 'standalone') {
         const meta = JSON.parse(await readFile(join(build, 'artifacts/desktop.json')))
         executable = resolve(build, meta.binary)
+        if (command)
+          launcher = join(
+            build,
+            'artifacts',
+            [name, version, meta.platform, meta.arch].join('-'),
+            'Editor.command',
+          )
       } else args.unshift(archive)
     }
     const start = async (run, userData = profile) => {
       await mkdir(userData, { recursive: true })
       const flags = [...args, '--user-data-dir=' + userData]
-      const app = await launch(flags, executable)
+      const app = await launch(flags, launcher ?? executable)
       const child = app.process()
       const lifecycle = join(tmp, 'events-' + child.pid)
       const startTime = Date.now()
@@ -68,8 +80,13 @@ export async function scenario(label, test) {
         workers = []
       const report = {
         mode,
+        launcher: launcher ?? executable,
         flags,
-        requested: { gl, software: process.env.SOFTWARE_GPU === '1' },
+        requested: {
+          gl,
+          software: process.env.SOFTWARE_GPU === '1',
+          native: process.env.NATIVE_GPU === '1',
+        },
         errors,
         log,
         workers,
@@ -115,6 +132,13 @@ export async function scenario(label, test) {
             appPath: app.getAppPath(),
             executable: process.execPath,
             packaged: app.isPackaged,
+            switches: Object.fromEntries(
+              ['editor', 'measure', 'software', 'webgl'].map((key) => [
+                key,
+                app.commandLine.hasSwitch(key),
+              ]),
+            ),
+            angle: app.commandLine.getSwitchValue('use-angle'),
             versions: {
               electron: process.versions.electron,
               chrome: process.versions.chrome,
@@ -125,6 +149,12 @@ export async function scenario(label, test) {
           }
         })
         const runtime = report.runtime
+        assert.deepEqual(runtime.switches, {
+          editor: true,
+          measure: !userLaunch,
+          software: report.requested.software,
+          webgl: gl,
+        })
         assert.equal(await realpath(runtime.userData), await realpath(userData))
         assert.deepEqual(runtime.security, {
           contextIsolation: true,
@@ -152,24 +182,40 @@ export async function scenario(label, test) {
           await page.evaluate(() => typeof window.require + ' ' + typeof window.everlight),
           'undefined undefined',
         )
-        await ready(page)
-        report.device = (await stats(page)).views[0].device
-        console.log(
-          mode,
-          runtime.pid,
-          report.device.api,
-          report.device.name,
-          'software',
-          report.device.software,
-        )
+        if (userLaunch) {
+          const backend = page.locator('.backend').filter({ hasText: /^(WebGPU|WebGL 2)$/ })
+          await backend.waitFor({ timeout: 90000 })
+          report.device = { api: (await backend.innerText()).trim(), source: 'footer' }
+          console.log(mode, runtime.pid, report.device.api, 'from status bar')
+        } else {
+          await ready(page)
+          report.device = (await stats(page)).views[0].device
+          console.log(
+            mode,
+            runtime.pid,
+            report.device.api,
+            report.device.name,
+            'software',
+            report.device.software,
+          )
+        }
         if (gl) assert.equal(report.device.api, 'WebGL 2')
-        if (process.env.NATIVE_GPU === '1') assert.equal(report.device.software, false)
-        if (gl && report.requested.software) assert.equal(report.device.software, true)
+        if (report.requested.native || (gl && report.requested.software))
+          assert.equal(
+            report.device.software,
+            report.requested.software,
+            userLaunch
+              ? 'Use test:project-acceptance to verify the adapter with measurement enabled.'
+              : undefined,
+          )
         await run({ app, page, report, dir, child })
         assert.deepEqual(errors, [])
       } catch (e) {
         report.failure = String(e.stack ?? e)
         if (page && !page.isClosed()) {
+          report.graphics = await app
+            .evaluate(({ app }) => app.getGPUFeatureStatus())
+            .catch(() => undefined)
           console.error(
             (
               await page

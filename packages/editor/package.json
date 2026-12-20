@@ -21,6 +21,7 @@
     "test:project-resume": "node tests/project/resume.mjs",
     "test:project-recovery": "node tests/project/recovery.mjs",
     "test:project-acceptance": "node tests/project/acceptance.mjs",
+    "test:project-launcher": "node tests/project/launcher.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "test:spatial": "node tests/spatial.mjs",
