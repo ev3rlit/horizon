@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128e 후속 · 배포 사본과 작업 트리의 카메라 기준
+
+- `179c5a0` 설치본과 코어 세션의 엔진 0.2.0 SHA-256 `d5fbb62dfa0946653a9a417bf2bd5c831cd2a6ee7f2b57ad77e832e970755a8f`에서 `npm --offline --prefix packages/cli run test:browser` 통과. Chrome 159 응답 259건, 가이드 167개(257,196ms), 링크 127개. 컨트롤러 작성·조회·경로 선택이 포함됐다. 감쇠 전 575개 표본 차이는 그대로다.
+- `b1fed7d`의 `git archive` 사본에서 `tests/camera.test.ts`가 월드 10개 이상을 요구해 실패했다. 커밋에는 9개, 작업 트리에는 11개가 있었다. 기준 월드 9개를 이름으로 보장하면서 추가 파일 전체를 순회하도록 바꿨다. `node --import tsx --test --test-name-pattern='the SDK observes every world' packages/cli/tests/camera.test.ts`로 수정 파일만 적용한 사본에서 9개·27프레임·37북마크, 실제 트리에서 11개·33프레임·61북마크 통과. 전체 사본 실행은 결과 집계 중이다. 다음은 캡처에 쓸 바이너리 저장 경계와 동시 쓰기 검증이다.
+
 ## 2026-12-20 KST · H128e · Polar Relay 오프라인 배치에서 연속 이동과 접촉 검증
 
 - `package.json`·README와 `tests/{polar-passage,passage-geometry}.mjs`에 `npm --prefix packages/cli run test:passage`를 추가했다. `artifacts/engine/relay-page` 원본과 절대 경로 인수로 모두 통과했다. `level.html`의 JSON과 `level.json`으로 코어의 `polarPassage`를 호출했다. 레벨 모듈은 테스트에서만 참조한다. 실제 배치 2,751건에서 벽체 128개와 난간의 순서·원문을 모두 대조했다. 기본 테스트는 오프라인 페이지 없이도 실행할 수 있다.

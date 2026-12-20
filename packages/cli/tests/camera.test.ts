@@ -84,7 +84,19 @@ test('the SDK observes every world without loading height fields, running simula
   let frames = 0,
     marks = 0
   const files = readdirSync(root + 'worlds').filter((name) => /^\d+-.*\.json$/.test(name))
-  assert.ok(files.length >= 10)
+  // Require the published set and exercise every additional local world.
+  for (const name of [
+    '00-rime',
+    '01-boreal',
+    '02-solace',
+    '03-krossa',
+    '04-stokksnes',
+    '05-landmannalaugar',
+    '06-namib',
+    '07-jungfrau',
+    '08-romsdalen',
+  ])
+    assert.ok(files.includes(name + '.json'), name)
   for (const file of files) {
     const path = 'worlds/' + file,
       text = load(path)
