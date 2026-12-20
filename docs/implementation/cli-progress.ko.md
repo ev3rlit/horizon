@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E1 · 엔티티 합성 출처와 선택적 포트 소비자 정리 (EML-2·3·8)
+
+- `docs/entity-modeling-refactoring-prompt.ko.md` 전문과 연계 설계·판정표·사례 A를 읽고 CLI에 한정해 반영한다. 새 명령군이나 이전 형식 변환기를 두지 않는다. 코어 진행 기록·판정표는 해당 세션이 관리한다. `artifacts/cli/entity-baseline-{status,stat}`에 `c11d49c` 기준 공유 상태를 분리했다. Node 24.18.0과 npm 11.16.0이다.
+- 초기 `node --import tsx --test tests/composition-entity-fields.test.ts packages/cli/tests/{entity-authoring,component-authoring}.test.ts`는 6/8이었다. Cart의 Display 출처를 빠뜨린 CLI 기대값과 코어 링커의 미구현 필드 때문이었다. `tests/entity-authoring.test.ts`는 공개 `entity()`의 결과와 수동 지정한 출처 양쪽을 검증하고 게임까지 같은 결과물을 넘긴다. 코어의 `data`도 숫자형에 포트를 제공하게 되어 별도 분기 없이 `tests/ports.test.ts`에서 구조체·태그 거부 위치와 숫자형 포트의 인덱스·계약을 확인한다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{entity-authoring,component-authoring,ports,port-authoring,wiring}.test.ts` 21/21 통과. `tests/composition-entity-fields.test.ts`의 공유 체력은 최신 작업본에서 통과했고 당시 초기화·제약 사례 두 건은 코어에서 진행 중이었다. 다음은 EML-2·3·8의 Health 조각·생성값을 CLI에서 만들고 Rowan 120, Mira 150을 실행해 확인하는 일이다.
+
 ## 2026-12-20 KST · H136b · 선택형 녹화 요청과 프레임 순서
 
 - `src/{capture,recording}.ts`는 `withCapture(registry, openRenderer, openEncoder)`일 때만 `record viewport main --duration 10s --output preview.mp4`를 추가한다. `--frames`와 `--duration` 중 하나를 지정한다. 길이는 24fps에서 올림하고 `--frame`부터 마지막 카메라 프레임까지 검사한다. 첫 PNG 크기로 인코더를 열고 각 쓰기 완료 후 다음 프레임을 읽는다. 결과는 MP4 최상위 상자·길이·크기를 검사하고, 정리와 버전 확인 후 확정한다. `build.mjs`에서 기본 경로의 의존성도 검사한다.

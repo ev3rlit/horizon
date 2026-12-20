@@ -46,7 +46,13 @@ test('unlinked entity templates are composable, validate locally and re-enter a 
   const fresh = call(['create', 'entity', 'Cart']).value
   const args = ['compose', 'entity', 'Cart', '--stdin', '--with', 'parts.yaml']
   const response = call([...args, '--read-only', '--request-id', 'merge'], 0, asJson(fresh))
-  assert.deepEqual(response.value, base)
+  const assembled = entity('Cart', fresh, ...parts)
+  assert.deepEqual(response.value, assembled)
+  assert.deepEqual(assembled, {
+    ...base,
+    bases: ['Display'],
+    templates: { Display: { components: ['sold'] } },
+  })
   const registry = createRegistry()
   const direct = await execute(
     parseArgv([...args, ...flags], registry, 'merge').command,
@@ -54,14 +60,16 @@ test('unlinked entity templates are composable, validate locally and re-enter a 
     registry,
   )
   assert.deepEqual(direct, response)
-  const report = call(describe, 0, saveBase).value
+  const report = call(describe, 0, asJson(assembled)).value
   assert.deepEqual(report, { valid: true, id: 'Cart', components: 2, relations: 1, rules: 2 })
-  const pass = processRun([...describe, '--pass-through', ...flags], saveBase)
+  const pass = processRun([...describe, '--pass-through', ...flags], asJson(assembled))
   assert.equal(pass.status, 0, pass.stderr)
-  assert.deepEqual(JSON.parse(pass.stdout), base)
+  assert.deepEqual(JSON.parse(pass.stdout), assembled)
   await writeFile(join(dir, 'home.json'), asJson(entity('Home')))
   const joined = call(['compose', 'game', '--stdin', '--with', 'home.json'], 0, pass.stdout)
-  assert.deepEqual(joined.value, game(base, entity('Home')))
+  assert.deepEqual(joined.value, game(assembled, entity('Home')))
+  assert.deepEqual(joined.value.templates, assembled.templates)
+  assert.deepEqual(joined.value.entities[0].bases, ['Display'])
   await writeFile(join(dir, 'orders.json'), asJson([{ at: 0, event: 'sale', value: 1 }]))
   const state = call(['simulate', 'game', '--stdin', '--replay', 'orders.json'], 0, asJson(joined.value))
     .value.state

@@ -26,6 +26,7 @@ import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
+import { fragment, invokeFragment } from './fragments.js'
 
 const examples = 'packages/cli/examples/'
 const file = examples + 'fall.scenario.yaml'
@@ -172,4 +173,46 @@ test('snapshot and selected session provide the same ports without advancing or 
   assert.deepEqual(call(['export', 'port', input, ...session, '--emit', 'inlet']).value, stone.gravity)
   assert.equal(call(['get', 'ports', ...session, '-f', 'game.yaml'], 1).error.code, 'context.session')
   assert.equal(await content(), before)
+})
+
+test('typed scalar ports keep their source index alongside structured fields and tags', async () => {
+  const probe = entity(
+    'Probe',
+    component('Health', { type: 'struct', fields: { current: { type: 'number', default: 5 } } }),
+    component('Ready', { type: 'tag' }),
+    component('ratio', { type: 'number', default: 0.5, min: 0, max: 1 }),
+  )
+  const clock = cadence('loop', frequency(4))
+  const port = signal(ref('Probe', 'ratio'), normalized(), clock)
+  const attach = ['attach', 'port', '-f', 'probe.json', '--with', '-']
+  const exposed = expose(probe, port)
+  const input = { 'probe.json': probe, '-': port }
+  assert.deepEqual(await fragment(attach, input), exposed)
+  const doc = game(exposed)
+  const rows = await fragment(['get', 'ports', '--stdin'], { '-': doc })
+  assert.deepEqual(rows, {
+    matched: 1,
+    items: [
+      {
+        id: 'Probe.ratio',
+        entity: 'Probe',
+        component: 'ratio',
+        contract: exposed.components[2].port,
+        path: ['entities', 0, 'components', 2, 'port'],
+      },
+    ],
+  })
+  assert.deepEqual(
+    await fragment(['export', 'port', 'Probe.ratio', '--emit', 'signal', '--stdin'], { '-': doc }),
+    port,
+  )
+  for (const name of ['Health', 'Ready']) {
+    const invalid = await invokeFragment(attach, {
+      ...input,
+      '-': signal(ref('Probe', name), normalized(), clock),
+    })
+    assert.ok(!invalid.ok)
+    assert.equal(invalid.error.code, 'signal.reference')
+    assert.deepEqual(invalid.locations?.[0].source, ['source', 'ref'])
+  }
 })
