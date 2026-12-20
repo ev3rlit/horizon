@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H130a · 입력 이벤트의 필수 수신자 선언과 조회
+
+- `db91c3f`의 `targeted`와 `GamePlan.requiresTarget`를 `src/core-rules.ts`, `src/triggers.ts`, `src/event-fields.ts`에 연결했다. `create trigger event receive --target required`와 `compose trigger --target required`, `get events`, `describe event`가 같은 계약을 쓴다. 필드를 합칠 때 기존 트리거의 수신 조건을 보존한다. 빌더와 스키마가 없는 코어에는 새 옵션을 등록하지 않는다.
+- `tests/targeted.test.ts`의 세 검사가 수정 전 모두 실패했다. 합성이 수신 조건을 버렸고 게임과 세션 조회에 조건이 빠졌다. 직접 `trySend`와 비교하니 누락 시 미리보기와 저장이 모두 `input.targetRequired`이고 파일이 바뀌지 않았다. East에 보낸 3상자는 1초 뒤 East만 7.5kg이다. `tests/completion-conditions.test.ts`로 드러난 리터럴 선택지 누락은 코어 스키마에서 열거값을 꺼내 해결했다.
+- `tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{targeted,event-fields,triggers,completion-conditions}.test.ts` 16/16, 자동완성 109개 명령 10,214개 부분 입력, `npm --prefix packages/cli run test:schemas`의 `tests/schema-contracts.mjs` 1,005개 규격과 허용 1,453건·거부 1,320건 통과. `README.md`와 `guides/commands.ko.md`의 새 파이프라인과 링크 131개를 확인했다. `tests/browser-sdk.mjs`의 새 요청은 다음 설치본에서 검사한다.
+- H129b `736e7e1` 설치본과 `6c60b61` 엔진 묶음(`8bd86d73…`)을 `npm --prefix packages/cli run test:browser`로 검사했다. Chrome 159의 Worker 응답 259건과 설치된 안내서 167블록·링크 130개가 통과했다. 다음은 전체 회귀 검사와 이벤트 이름, 수신자, 값을 함께 검사할 전송 메시지 규격이다.
+
 ## 2026-12-20 KST · H129b · 렌더러가 있는 호스트에서 뷰포트와 북마크 PNG 캡처
 
 - `@everlight/cli/capture`의 `withCapture`가 호스트의 기본 명령과 작업 공간을 복사한 등록소에 `capture viewport main`과 `capture camera <북마크>`를 추가한다. `src/{capture,png-readback,core-camera,core,headless,protocol,service,registry,completion}.ts`와 빌드·패키지, `examples/capture.mjs`, README·SDK 가이드 및 관련 테스트를 갱신했다. 실제 코어 `Runtime.load/capture/dispose`와 동일한 지형 컴파일을 사용한다. 출력 대상 검사, 시간 제한, 읽은 바이트의 PNG 경계·CRC 검사, 장치 해제와 비동기 버전 확인 뒤에만 쓴다.

@@ -1854,6 +1854,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'targeted-receipt',
+      verb: 'create',
+      resource: { kind: 'trigger' },
+      arguments: { mode: 'event', value: 'receive', target: 'required' },
+    },
+    {
+      ...request,
       requestId: 'event-contract',
       verb: 'describe',
       resource: { kind: 'event', id: 'receive' },
@@ -2454,6 +2461,11 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     const [requestRange] = byId.get('command-location').locations
     assert.deepEqual(requestRange.source, ['arguments', 'at'])
     assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')
+    assert.deepEqual(byId.get('targeted-receipt').value, {
+      kind: 'event',
+      name: 'receive',
+      target: 'required',
+    })
     assert.deepEqual(byId.get('event-contract').value.valueSchema.required, ['crates', 'kg'])
     assert.equal(byId.get('unload').value.state.values['West.loaded'], 7.5)
     assert.equal(byId.get('unload').value.state.values['East.loaded'], 0)

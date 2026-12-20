@@ -639,6 +639,25 @@ try {
       false,
     )
     const mark = (await success(['create', 'trigger', 'event', 'jump'])).value
+    const target = ['--target', 'required']
+    const direct = await success(['create', 'trigger', 'event', 'jump', ...target])
+    const composed = await success(['compose', 'trigger', '--stdin', ...target], {
+      ...env,
+      stdin: async () => JSON.stringify(mark),
+    })
+    assert.deepEqual(composed.value, direct.value)
+    sample(
+      key('create', 'trigger', 'command'),
+      'timers cannot have recipients',
+      request(['create', 'trigger', 'at', '1s', ...target]),
+      false,
+    )
+    sample(
+      key('compose', 'trigger', 'command'),
+      'no fields or target',
+      request(['compose', 'trigger', '--stdin']),
+      false,
+    )
     const typedEvent = await success(['compose', 'trigger', '-f', 'jump.json', '--with', '-'], {
       ...env,
       read: async () => JSON.stringify(mark),

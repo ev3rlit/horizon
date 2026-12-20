@@ -7,6 +7,7 @@ import {
   type EventField,
   type GamePlan,
 } from './core.js'
+import { targeted } from './core-rules.js'
 import { assertSessionSource } from './checkpoints.js'
 import { passThrough, readFile } from './contracts.js'
 import { inspectPlan } from './plan-source.js'
@@ -17,6 +18,7 @@ import { jsonSchema, operation, type Call, type IdentifierQuery } from './regist
 const options = { ...author, entity: replaySchema.element.shape.entity }
 const input = z.strictObject({
   id: replaySchema.element.shape.event,
+  ...targeted?.shape,
   fields: z.array(fieldSchema).optional(),
   handlers: z.array(
     z.strictObject({
@@ -41,7 +43,12 @@ function routes(plan: GamePlan, entity?: string) {
     let entry = events.get(id)
     if (!entry) {
       const fields = plan.fieldsFor(id)
-      entry = { id, ...(fields && { fields: [...fields] }), handlers: [] }
+      entry = {
+        id,
+        ...(plan.requiresTarget?.(id) && { target: 'required' as const }),
+        ...(fields && { fields: [...fields] }),
+        handlers: [],
+      }
       events.set(id, entry)
     }
     entry.handlers.push({ rule, entity: target, path, ...(label !== undefined && { label }) })

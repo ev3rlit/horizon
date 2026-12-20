@@ -4,6 +4,7 @@ import {
   at,
   every,
   event,
+  targeted,
   field,
   integerInput,
   numberInput,
@@ -101,7 +102,9 @@ function eventTrigger(current: z.output<typeof named>, extra: SourceDocument, ba
   const diagnose = base
     ? orderedOrigins('fields', base, previous.length, false, extra)
     : orderedOrigins('fields', extra, next.length, true)
-  return located(diagnose, () => named.parse(event(current.name, current.label, previous, next)))
+  return located(diagnose, () =>
+    named.parse({ ...current, ...event(current.name, current.label, previous, next) }),
+  )
 }
 
 const timerArguments = z.strictObject({
@@ -117,6 +120,7 @@ const timerArguments = z.strictObject({
   window: timing.shape.window,
   label: named.shape.label,
   fields: elements.optional(),
+  ...targeted?.shape,
   passThrough,
 })
 const triggerResource: Resource = {
@@ -140,7 +144,11 @@ const triggerResource: Resource = {
           then: { require: ['count'], exclude: ['value'] },
           otherwise: { require: ['value'], exclude: ['count', 'window'] },
         },
-        { when: 'mode', is: 'event', otherwise: { exclude: ['label', 'fields'] } },
+        {
+          when: 'mode',
+          is: 'event',
+          otherwise: { exclude: ['label', 'fields', ...Object.keys(targeted?.shape ?? {})] },
+        },
         ...modes.options
           .filter((mode) => (deadline || change) && mode !== 'deadline' && mode !== 'changed')
           .map((is) => ({ when: 'mode', is, then: { exclude: ['via'] } })),
@@ -152,8 +160,10 @@ const triggerResource: Resource = {
         const path = ['arguments', 'value']
         if (args.mode === 'event') {
           const name = parse(named.shape.name, args.value, path)
-          if (!args.fields) return event(name, args.label)
-          return eventTrigger(event(name, args.label), await readOperand(env, args.fields, 'fields'))
+          const base = event(name, args.label)
+          const current = targeted && args.target ? targeted.build(base) : base
+          if (!args.fields) return current
+          return eventTrigger(current, await readOperand(env, args.fields, 'fields'))
         }
         const via = typeof args.via === 'string' ? args.via : undefined
         if (args.mode === 'deadline' && deadline)
@@ -171,14 +181,25 @@ const triggerResource: Resource = {
     operation({
       ...readFile,
       verb: 'compose',
-      summary: 'Append fields to a named event in declaration order',
-      args: z.strictObject({ ...source, with: elements, passThrough }),
+      summary: targeted
+        ? 'Require a recipient or append fields to a named event'
+        : 'Append fields to a named event in declaration order',
+      args: z.strictObject({
+        ...source,
+        with: targeted ? elements.optional() : elements,
+        ...targeted?.shape,
+        passThrough,
+      }),
+      conditions: targeted ? [{ when: 'with', otherwise: { require: ['target'] } }] : [],
       result: named,
       async run({ env }, args) {
         const files = comparisonInputs(env)
         const base = await readSource(files, args)
-        const current = base.interpret(named.parse)
-        return eventTrigger(current, await readOperand(files, args.with, 'with'), base)
+        const original = base.interpret(named.parse)
+        const current = targeted && args.target ? targeted.build(original) : original
+        return args.with
+          ? eventTrigger(current, await readOperand(files, args.with, 'with'), base)
+          : current
       },
     }),
   ],

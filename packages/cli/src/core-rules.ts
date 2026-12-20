@@ -1,10 +1,19 @@
 // Public composition builders for authoring rule fragments without a running game.
+import { z } from 'zod'
 import * as composition from '../../../src/engine/composition/index.js'
 
 // A consumer may still link the preceding core package. Never register a
 // trigger that its engine cannot construct and execute.
 const triggers =
   composition.gameSchema.shape.entities.element.shape.rules.element.shape.trigger.options[0].options
+const named = triggers.find((schema) => schema.shape.kind.value === 'event')
+export const targeted =
+  named && 'target' in named.shape && typeof composition.targeted === 'function'
+    ? {
+        build: composition.targeted,
+        shape: { target: z.enum([named.shape.target.unwrap().value]).optional() },
+      }
+    : undefined
 export const deadline =
   typeof composition.deadline === 'function' &&
   triggers.some((schema) => schema.shape.kind.value === 'deadline')

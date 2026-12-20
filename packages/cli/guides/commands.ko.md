@@ -2957,6 +2957,32 @@ node -e "const a=require('node:assert/strict'), s=require('./receive.schema.json
 
 상자 수는 즉시 증가한다. 별도 프로세스가 1초로 진행할 때 같은 입력에서 상자당 무게를 읽어 7.5kg을 더한다. `input.field`가 발생하면 `error.path`로 필드를 찾는다. 거부된 입력은 파일에 반영되지 않는다. `replay streaming`의 `send` 단계도 같은 값 형식을 사용한다.
 
+### 한 창고에만 화물 접수하기
+
+두 창고가 같은 규칙을 쓰더라도 `--target required`로 수신자를 필수로 지정할 수 있다. 아래 명령은 기존 규칙에서 화물 필드와 효과를 가져와 두 창고에 새 규칙을 연결한다.
+
+```sh
+depots=examples/cargo.game.yaml
+everlight export rule 'Loading/West#0' -f "$depots" --emit effects --pass-through > load.effects.json
+everlight export rule 'Loading/West#0' -f "$depots" --emit trigger --pass-through |
+  everlight compose trigger --stdin --target required --pass-through |
+  everlight create rule accept --stdin --effects load.effects.json --pass-through |
+  everlight create system Dispatch --stdin --query '["stock","loaded"]' --pass-through > dispatch.system.json
+everlight export entity East -f "$depots" --pass-through > east.depot.json
+everlight export entity West -f "$depots" --pass-through |
+  everlight compose game --stdin --with east.depot.json --pass-through |
+  everlight compose game --stdin --with dispatch.system.json --pass-through > depots.game.json
+everlight describe event receive -f depots.game.json --json > depots.receive.json
+everlight create replay --game depots.game.json --event receive --entity East --at 0s \
+  --value '{"crates":3,"kg":2.5}' --pass-through |
+  everlight simulate game -f depots.game.json --replay - --at 1s --json > depots.frame.json
+node -e "const a=require('node:assert/strict'), v=require('./depots.frame.json').value.state.values
+  a.equal(require('./depots.receive.json').value.target,'required')
+  a.deepEqual([v['West.loaded'],v['East.loaded']],[0,7.5])"
+```
+
+새로 선언할 때는 `create trigger event receive --target required`를 쓴다. `compose trigger --with`로 필드를 추가해도 수신 조건은 유지된다. `get events`와 `describe event`에 `target`이 `required`로 표시되면 `send event`와 `create replay`에 `--entity East`처럼 실제 수신자를 지정한다. 생략하면 코어가 `input.targetRequired`로 거부한다. `describe event --entity East`는 조회 범위만 좁히므로 전송할 때도 수신자를 적어야 한다.
+
 ### 세션에 묶음을 한 번에 반영하기
 
 앞에서 만든 `cargo.batch.json`의 두 입력을 새 세션에 보낸다. 먼저 미리보기에서 내용을 확인한 뒤 처음 읽은 버전으로 저장한다.
