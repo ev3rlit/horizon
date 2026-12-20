@@ -124,14 +124,15 @@ test('a named clock may drive an output but cannot replace an inlet cadence', ()
     [['--direction', 'both'], 'schema.invalid'],
   ] as const)
     assert.equal(cli([...args, ...extra], 1, json(normalized())).error.code, code)
-  assert.equal(
-    cli(
-      [...terminal.map((v) => (v === 'Pilot.tension' ? 'Pilot' : v)), '--direction', 'output'],
+  for (const id of ['Pilot', 'Pilot..level', 'Pilot.tension.']) {
+    const { error } = cli(
+      [...terminal.map((v) => (v === 'Pilot.tension' ? id : v)), '--direction', 'output'],
       1,
       json(normalized()),
-    ).error.code,
-    'port.address',
-  )
+    )
+    assert.equal(error.code, 'schema.invalid')
+    assert.deepEqual(error.path, ['resource', 'id'])
+  }
   assert.equal(cli(['attach', 'port', '--stdin', '--with', '-'], 1).error.code, 'input.conflict')
 })
 test('compiler port issues keep their paths and point to the correct source across grouped and single declarations', async (t) => {

@@ -2428,6 +2428,35 @@ node -e "const v=require('./stride.use.json').value
 - `attach port`의 `--with`는 단일 선언이나 배열이다. 엔티티에 같은 칸의 두 방향을 공개하면 `both`가 된다. 파생 값은 출력만 허용한다. 규칙에서는 같은 요구 조건을 한 번만 기록한다.
 - `create port`는 선언 구조를 검사한다. 엔티티에 붙일 때 범위·초기값·시계를 확인하고 게임에 연결할 때 규칙이 요구한 포트가 실제로 공개됐는지 확인한다. `attach port`의 결과를 다시 합성할 수 있다.
 
+### 상속한 두 필드를 신호로 연결하기
+
+`Level.current`와 `Level.base`는 서로 다른 필드다. 초당 두 번 A의 현재 값을 B의 기준값으로 전달한다. 1초 뒤 B의 현재 값은 그대로다. `create port`는 주소 형식을 확인하고 `create signals`는 해당 필드의 존재, 타입, 범위와 쓰기 가능 여부를 확인한다.
+
+```sh
+printf '%s\n' '{"type":"struct","fields":{"base":{"type":"number","default":0.8,"min":0,"max":1},"current":{"type":"number","default":0.5,"min":0,"max":1}}}' |
+  everlight create component Level --type - --pass-through > level.column.json
+everlight create entity Meter --pass-through |
+  everlight compose entity Meter --stdin --with level.column.json --pass-through > meter.base.json
+for id in A B; do
+  everlight create entity "$id" --pass-through |
+    everlight compose entity "$id" --stdin --with meter.base.json --pass-through > "$id.meter.json"
+done
+everlight create game -f A.meter.json --pass-through |
+  everlight compose game --stdin --with B.meter.json --pass-through > meters.game.json
+printf '%s\n' '{"unit":"normalized","min":0,"max":1}' > meter.range.json
+everlight create port B.Level.base --direction input --cadence tick --frequency 2 \
+  -f meter.range.json --pass-through > meter.in.json
+everlight create port A.Level.current --direction output --cadence tick --frequency 2 \
+  -f meter.range.json --pass-through |
+  everlight connect port --stdin --target meter.in.json --pass-through |
+  everlight create signals Bridge --stdin --game meters.game.json --pass-through |
+  everlight simulate signals --stdin --at 1s --json > meters.run.json
+node -e "const v=require('./meters.run.json').value.state.values
+  require('node:assert/strict').deepEqual([v['A.Level.base'],v['B.Level.base'],v['B.Level.current']],[0.8,0.5,0.5])"
+```
+
+`attach port`로 엔티티에 공개하는 계약은 현재 컴포넌트 단위다. 구조체 속 필드에 연결한 위 신호는 `get ports`에 공개 계약으로 등록되지 않는다.
+
 ### 음량에서 중력까지 연결하기
 
 앞에서 만든 `music.out.json`과 `stone.in.json`은 서로 다른 시계와 단위를 쓴다. `--sample`로 물리 시계에 맞춰 읽고 `--remap`으로 진폭 0~1을 중력 2~20m/s²로 바꾼다.

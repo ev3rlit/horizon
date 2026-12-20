@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { gameSchema, rangeSchema, ref, signalSchema, type SourcePath } from './core.js'
+import { gameSchema, rangeSchema, signalKeySchema, signalSchema, type SourcePath } from './core.js'
 import {
   exposeResult,
   inlet,
@@ -19,8 +19,9 @@ import {
   source,
   type SourceDocument,
 } from './input.js'
+import { fieldRef } from './field-address.js'
 import { mapSources } from './locations.js'
-import { inputFile, reject, unwrap } from './protocol.js'
+import { inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
 const entity = gameSchema.shape.entities.element
@@ -35,6 +36,7 @@ export const createPort = operation({
   ...readFile,
   verb: 'create',
   id: 'required',
+  identifier: signalKeySchema,
   summary: 'Declare an addressed signal or inlet from a range document',
   args: timing.partial({ frequency: true }).extend({
     ...source,
@@ -47,16 +49,12 @@ export const createPort = operation({
   ],
   result: terminal,
   async run({ env, command }, args) {
-    const [owner, key, ...rest] = command.resource.id!.split('.')
-    const address = portUseSchema.shape.ref.safeParse(ref(owner, key))
-    if (!address.success || rest.length)
-      reject('port.address', ['resource', 'id'], 'entity.component 형식으로 주소를 지정하세요.')
+    const address = fieldRef(command.resource.id!)
     const { frequency, direction, space = 'scalar' } = args
     const clock = frequency === undefined ? args.cadence : samplingClock({ ...args, frequency })
     const range = (await readSource(env, args)).interpret(rangeSchema.parse)
-    if (typeof clock !== 'string' && direction === 'input')
-      return inlet(address.data, range, clock, space)
-    return signal(address.data, range, clock, space)
+    if (typeof clock !== 'string' && direction === 'input') return inlet(address, range, clock, space)
+    return signal(address, range, clock, space)
   },
 })
 

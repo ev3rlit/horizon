@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E16 · EML-3·8·9 상속한 데이터 필드 사이의 신호
+
+- `src/port-authoring.ts`의 두 토큰 제한을 엔진 `signalKeySchema`와 기존 `fieldRef`로 교체했다. `create port`에서 깨진 주소는 실행 전 `schema.invalid`, `resource.id`로 거절한다. `tests/{nested-signals,port-authoring}.test.ts`, `guides/commands.ko.md`에 교차 연결과 독립 실행 예를 추가했다.
+- Node 24에서 `node --import tsx --test packages/cli/tests/{port-authoring,nested-signals}.test.ts` 4/4, CLI `tsc --noEmit` 통과. 변경 전 `B.Level.base`는 `port.address`. 변경 후 1초에 B의 base 0.5, current 0.8, ratio 0.8, locked 0.1. 쓰기 금지 두 건과 미선언 경로는 `compileSignalsResult`의 코드·경로와 같다. 셸 예제와 안내서 링크 147개 통과. 근거 `artifacts/cli/phase-e16-{port-before,endpoints}.log`.
+- 코어 연동 요청은 구조체 내부 필드의 공개 계약이다. 예제의 `create port Meter.Level.current --direction output --cadence tick --frequency 2 -f meter.range.json --pass-through | everlight attach port -f meter.base.json --with - --json`은 `exposeResult`에서 `signal.reference`, `ports[0].ref`로 거절됐다(`phase-e16-publication.json`). 필드별 공개와 조회에는 경로를 포함하는 게시·요구 계약이 필요하다. 직접 연결과 구분하고 임의 등록하지 않았다.
+- E11 설치본 전체 안내서 검증은 부하가 겹쳐 184개 중 152번째에서 전체 920초 제한에 걸렸다. 동일 세션 블록만 다시 실행하면 생성·내보내기·진행·복원·롤백 통과. 다음은 `override entity`에서 같은 이름의 선언에 공급한 값만 교체하고 충돌 두 위치를 확인한 뒤 최신 패키지로 설치 검사를 다시 한다.
+
 ## 2026-12-20 KST · E15 · 중첩 필드 실험과 Node 작업자 (EML-2·7·8·10, 사례 A·B)
 
 - `src/{field-address,trials,local-replica,network,room-delivery,change-authoring}.ts`. `create trials`와 `compose trials`가 코어의 `signalKeySchema`로 각 주소를 검사한다. 복제·저장과 같은 함수로 공개 `ref`를 조립한다. `tests/{nested-trials.test.ts,schema-contracts.mjs,model-check.mjs,models.mjs}`, `package.json`, `guides/commands.ko.md`.
