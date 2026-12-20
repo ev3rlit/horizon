@@ -13,6 +13,7 @@ import { comparisonInputs, readSource, readOperand, source, type Source } from '
 import { elapsed } from './program.js'
 import { inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { trackRecipes } from './track-authoring.js'
 
 const kind = trackSchema.shape.kind
 const input = z.strictObject({ ...source, passThrough })
@@ -28,6 +29,7 @@ export const track: Resource = {
   summary: 'Keyframes in one physical unit, sampled on the simulation clock',
   schemas: { track: trackSchema, 'track-summary': summary, 'track-preview': trackPreview },
   operations: [
+    ...trackRecipes,
     operation({
       ...readFile,
       verb: 'validate',

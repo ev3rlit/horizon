@@ -516,6 +516,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'platform-key',
+      verb: 'export',
+      resource: { kind: 'keyframe', id: '1' },
+      arguments: { file: lift },
+    },
+    {
+      ...request,
+      requestId: 'platform-loop',
+      verb: 'compose',
+      resource: { kind: 'track' },
+      arguments: { file: lift, mode: 'loop' },
+    },
+    {
+      ...request,
       requestId: 'platform-curve',
       verb: 'preview',
       resource: { kind: 'source' },
@@ -1085,6 +1099,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       unit: 'm',
       value: 0.625,
     })
+    assert.equal(byId.get('platform-key').value.value.kind, 'convert')
+    assert.equal(byId.get('platform-loop').value.mode, 'loop')
     const curve = byId.get('platform-curve').value.track.preview
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])

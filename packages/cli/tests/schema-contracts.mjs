@@ -158,6 +158,23 @@ try {
     ])
     if (verb === 'query') assert.deepEqual(output.value, { kind: 'quantity', unit: 'm', value: 0.625 })
   }
+  const upper = await success(['export', 'keyframe', '1', '-f', lift])
+  const lower = await success(['create', 'keyframe', '--stdin', '--at', '0', '--ease', 'smoothStep'], {
+    ...env,
+    stdin: async () => JSON.stringify({ kind: 'quantity', unit: 'm', value: 0 }),
+  })
+  const made = await success(['create', 'track', '--unit', 'm', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify([lower.value, upper.value]),
+  })
+  assert.equal(made.value.mode, 'once')
+  await success(['compose', 'track', '--mode', 'loop', '-f', lift])
+  sample(
+    key('compose', 'track', 'command'),
+    'missing key and mode',
+    request(['compose', 'track', '-f', lift]),
+    false,
+  )
   const scene = await success(['preview', 'source', '-f', lift, '--at', '1.75s'], {
     ...env,
     permissions: [...env.permissions, 'preview'],

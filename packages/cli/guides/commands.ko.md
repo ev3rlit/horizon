@@ -397,6 +397,33 @@ node -e "const a=require('node:assert/strict'), up=require('./lift.up.json').val
 - `connect track`은 시뮬레이션 시각을 읽는 게임 수식을 만든다. `--expression`으로 경과 초를 계산하는 다른 식을 줄 수 있다. 예를 들어 `{"kind":"add","left":{"kind":"gameTime"},"right":-1}`을 주면 1초 뒤부터 재생한다. 게임 수식의 결과는 트랙 단위의 숫자다.
 - `once`는 끝에서 정지하고 `loop`는 끝에 도착할 때 처음으로 돌아간다. `pingPong`은 끝에서 반대로 재생한다. 키 시각은 0부터 시작해 마이크로초 단위로 증가한다. 키마다 다음 구간을 `hold`, `linear` 또는 `smoothStep`으로 지정한다. 원본 키 식은 `compile track` 후에도 남는다.
 
+### 키프레임 만들고 이어 붙이기
+
+첫 키는 0 m, 다음 키는 400 cm를 m로 바꾼 식이다. 두 키로 앞에서 사용한 승강대 트랙을 만들고 2초에 멈추는 별도 트랙을 만든다.
+
+```sh
+everlight create measure --unit m --value 0 --pass-through |
+  everlight create keyframe --stdin --at 0s --ease smoothStep --pass-through > base.key.json
+everlight create measure --unit cm --value 400 --pass-through |
+  everlight compose measure convert --stdin --to m --pass-through |
+  everlight create keyframe --stdin --at 1s --pass-through |
+  everlight create track -f base.key.json --with - --unit m --mode pingPong \
+    --pass-through > climb.json
+everlight export keyframe 1 -f climb.json --pass-through > summit.key.json
+everlight create measure --unit m --value 0 --pass-through |
+  everlight create keyframe --stdin --at 2s --pass-through |
+  everlight compose track -f climb.json --with - --mode once --pass-through > up-and-down.json
+everlight query track -f up-and-down.json --at 1.75s --pass-through > descent.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./climb.json'),require('./lift.track.json'))
+  a.equal(require('./summit.key.json').value.kind,'convert')
+  a.deepEqual(require('./descent.json'),{kind:'quantity',unit:'m',value:1})"
+```
+
+- `create keyframe`은 측정식을 그대로 저장한다. `--ease`의 기본값은 `linear`다. `export keyframe`은 0부터 세는 번호로 키 하나를 반환한다.
+- `create track`은 키 한 개 또는 배열을 읽고 `--with`가 있으면 그 뒤에 덧붙인다. 트랙 하나에 2~4,096개의 키가 필요하다. 기본 재생 방식은 `once`다.
+- `compose track`에는 키 추가(`--with`), 재생 방식 변경(`--mode`) 중 하나 이상을 지정한다. 기존 트랙 파일은 수정하지 않는다. 키 시각의 순서나 단위가 잘못되면 `error.path`에는 조립한 트랙의 키 번호, `locations[].source`에는 해당 입력의 위치가 표시된다.
+
 ### Studio와 같은 구간 미리보기
 
 ```sh

@@ -1,6 +1,10 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
   compileTrackResult,
+  hold,
+  linear,
+  smoothStep,
+  track,
   inspectTrack,
   sampleTrack,
   trackSchema,

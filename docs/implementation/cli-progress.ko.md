@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H88 · 키프레임으로 트랙을 만들고 다시 합성
+
+- `packages/cli/src/{core-animation,index,tracks,track-authoring}.ts`, `tests/{track-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `create keyframe`은 측정식을 검사해 그대로 저장한다. `create track`은 키 한 개나 배열과 선택적 추가 입력을 받고 `compose track`은 키 추가와 재생 방식 변경을 지원한다. `export keyframe 1`은 두 번째 키를 재사용 가능한 선언으로 반환한다. 합친 키의 시각·단위 판정은 `compileTrackResult`에서 처리한다.
+- 구현 전 3건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{track-authoring,tracks,track-review,conditions,measures}.test.ts` 20건 통과. 가이드에서 재조립한 승강대가 원본과 같고 변환식 보존, 4,096개 상한, 원문별 오류 인덱스와 권한 거부를 확인했다. `npm --prefix packages/cli run test:schemas` 574개 컴파일, 수락 364건·거부 606건 통과. `npm --prefix packages/cli run test:worlds` 11개 월드의 8초 프레임과 지형 정보가 코어 예제와 일치했다.
+- 새 키 추출·재생 방식 변경의 설치본 검사는 다음 묶음에서 진행한다. 다음은 코어 `ed1957e`의 `animate`에 초 단위 신호를 연결하고, 승강대와 탑승 물체가 분리되는 시각을 검증한다.
+
 ## 2026-12-20 KST · H87a · Studio와 같은 키프레임 열과 원문 위치
 
 - `packages/cli/src/{core-animation,track-contracts,review,tracks}.ts`, `tests/{track-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `preview source`가 `track`의 요약과 시간·값·보간 열을 보존한다. `validate source`에서는 요약만 조회한다. `get schema track-preview`는 수치 열의 타입을 공유한다.
