@@ -122,6 +122,7 @@ export {
 } from '../../../src/engine/trials/index.js'
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
 export {
+  audioGraphReviewSchema,
   musicReviewSchema,
   vfxReviewSchema,
   partSummarySchema,

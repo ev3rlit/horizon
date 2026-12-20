@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 오디오 경로와 목표값을 원문에서 확인하기
+
+- `326973f`의 녹음이나 장치 없이 `reviewer.validate/preview`에서 합성한 오디오 그래프의 연결, 단계별 입력 원문, 교체된 최종 출력과 미사용 선언을 읽는다. `src/engine/review-audio.ts`의 `audioGraphReviewSchema`를 `packages/cli/src/{core,review}.ts`와 공유한다. `preview source --controls`가 목표값을 검증한다. 별도 작업의 CLI 오디오 명령과 예제 파일은 건드리지 않았다.
+- `src/studio/{AudioPlot,SourceInspector}.tsx`와 `source-inspector.css`에서 제어값을 입력해 확인하고 같은 키를 공유하는 각 경로의 원문을 개별 선택할 수 있다. 범위 중앙값은 편집 초깃값으로만 표시한다. 검사한 뒤 파일을 바꾸면 이전 입력을 지운다. `docs/audio.ko.md`와 `tests/{studio-source,studio-audio}.mjs`에 사용 예와 좁은 화면 회귀 검사를 더했다.
+- `artifacts/engine/bus-review-verify.log`의 언어 150개, 스키마 50종·승인 53·거절 100, `bus-ui-check.log`의 타입·합성 818개·11개 월드, `bus-review-iso.log`의 기준 9개 월드·CLI와 코어 타입·관련 20개가 통과했다. `npm run schema`의 기존 월드 차이 331줄 추가·1줄 삭제는 유지했다. `bus-ui-final.log`에서 Chrome WebGPU·WebGL 2의 원문 선택과 입력, `bus-review-lab.log`에서 Studio와 프레임 파이프라인, `bus-verified-asar.log`에서 패키징한 Studio와 11개 월드 Player가 통과했다. `bus-ui-final/audio-{controls,routes,narrow}.png`에 화면을 남겼다. `bus-review-consumer.log`의 독립 설치에서는 타입 계약과 문서 코드를 실행했다.
+- 다음은 `src/level/walk.ts`에서 축별 이동을 나누는 방식의 한계를 실제 장면과 연속 기하 계산으로 확인하고, 좌표계·반경·미끄러짐을 조립할 수 있는 이동 선언을 구현하는 일이다. 작업 트리에만 있는 기존 장면 코드는 별도로 보존한다.
+
 ## 2026-12-20 KST · 선언을 Web Audio와 Player로 실행하고 장치 실패를 데이터로 보고
 
 - `7babbb4`의 계획을 `src/engine/audio/{device,playback}.ts`의 `connectAudio`로 실행한다. 시간·제어값·표본율·음원 사전 검증을 통과한 뒤에만 해당 장치 작업을 진행한다. 부분 실행 실패 시에도 소유한 모든 노드를 해제할 기회를 주고 원인·실패한 작업·시작한 음원 수·정리 실패 수를 남긴다. `src/player/ambience.ts`에서 초지에 물소리를 합성하고 디코딩 완료 전에 닫힌 세션은 연결하지 않는다. `src/player/main.ts`, `tests/consumer.mjs`, `package.json`은 이번 수정만 분리했다.

@@ -282,3 +282,41 @@ export async function previewWind(wind: AudioBuffer) {
 제어값이나 시각을 거절하면 방금 요청한 변경은 하나도 예약되지 않는다. 같은 세션에서 잘못된 값을 수정할 수 있다. 장치 자체가 실패하면 `audio.device`에 `cause`, 작업 이름, 이미 시작한 음원 수와 정리 실패 수를 남기고 연결을 닫는다. 명시적 종료 중의 실패는 `audio.cleanup`이다. 두 경우 모두 모든 음원과 노드에 대해 정리를 시도한다. 장치가 이미 낸 소리를 되돌릴 수 없으므로 자동으로 재생을 재시도하지 않는다.
 
 [Player의 초지와 계곡](../src/player/ambience.ts)은 이 API로 같은 바람 경로를 공유한다. `npm run test:audio:device`는 재생과 취소, `npm run test:audio:ambience`는 기존 경로와 모든 표본을 비교한다. `npm run package:desktop` 후 `npm run test:alpine-sound`로 두 월드에서 음원을 지연 로드하고 닫는 동작을 검사할 수 있다.
+
+## 장치 없이 연결과 목표값 확인하기
+
+Studio에서 **선언 검사**로 `valley.audioGraph.json`을 연다. 제어값에는 처음에 각 범위의 중앙값이 표시된다. 슬라이더와 숫자 칸에서 조정한 다음 **제어값 검사**를 누르면 각 처리 단계에 목표값이 표시된다. 원문은 바뀌지 않는다. 같은 제어값을 사용하는 단계는 목표값을 공유하고 각자 선언한 시간 상수로 반응한다. 제어 이름은 첫 선언으로, 각 단계의 값은 그 위치의 표현식이나 제어 이름으로, 최종 출력과 입력은 마지막 교체까지 반영한 원문으로 이동한다.
+
+```sh
+everlight validate source -f valley.audioGraph.json --json
+everlight preview source -f valley.audioGraph.json --controls levels.yaml --json
+```
+
+`levels.yaml`에는 앞 예제의 `wind`, `high`, `water`, `cutoff`, `side`를 최상위 키로 쓴다. 잘못된 목표값의 진단에는 제어 파일 이름과 해당 값의 위치가 붙는다. 그래프 자체의 오류는 그래프 원문에서 찾는다. `--controls`와 리그의 `--measure`는 함께 사용할 수 없다.
+
+```js
+import assert from 'node:assert/strict'
+import { audioGraph, bus, control, gain, looping, mix, speaker } from 'everlight-engine/audio'
+import { normalized } from 'everlight-engine/units'
+import { reviewer, audioGraphReviewSchema } from 'everlight-engine/review'
+
+const graph = audioGraph('Beach',
+  bus('air', looping('wind'), gain(control('level', normalized()))),
+  speaker('out', mix('air')),
+)
+const text = JSON.stringify(graph)
+const file = { name: 'beach.audioGraph.json', format: 'json', text }
+const inspect = reviewer()
+const checked = inspect.validate(file)
+assert.ok(checked.ok)
+assert.equal(checked.audioGraph.controls[0].value, undefined)
+const preview = inspect.preview({ ...file, controls: { level: 0.4 } })
+assert.ok(preview.ok)
+const route = audioGraphReviewSchema.parse(preview.audioGraph)
+const stage = route.buses[0].stages[0]
+assert.equal(route.controls[stage.value.slot].value, 0.4)
+const { start, end } = route.output.inputs[0].source
+assert.equal(text.slice(start.offset, end.offset), '"air"')
+```
+
+`reviewer`는 녹음을 불러오지 않는다. 이 미리보기에 시간 진행은 없으며 `time`과 `outputs`는 0이다. `controls`를 생략하면 목표값은 비어 있다. `controls`를 전달하면 모든 활성 제어 이름과 범위를 검증한다. 음향 장치에서 시간이 지나면서 도달할 실제 값은 재생하거나 오프라인으로 렌더링해 확인한다.

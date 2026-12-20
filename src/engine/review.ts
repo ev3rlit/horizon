@@ -58,6 +58,8 @@ import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
 import { ticks, maxDurationSeconds } from './chrono/ticks.js'
+import { reviewAudioGraph, type AudioGraphReview } from './review-audio.js'
+export { audioGraphReviewSchema, type AudioGraphReview } from './review-audio.js'
 import { reviewMusic, reviewVfx, type MusicReview, type VfxReview } from './review-media.js'
 export {
   musicReviewSchema,
@@ -72,6 +74,7 @@ export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
 export type ReviewRequest = ReviewInput & {
   through?: number
   driver?: Measure
+  controls?: Readonly<Record<string, number>>
   traceConstraints?: boolean
 }
 export type ConstraintInspection = {
@@ -112,6 +115,7 @@ type Linked = {
     | 'surface'
     | 'vfx'
     | 'vfxSequence'
+    | 'audioGraph'
     | 'music'
     | 'soundtrack'
     | 'track'
@@ -134,6 +138,7 @@ type Linked = {
   field?: ReturnType<typeof inspectField>
   surface?: ReturnType<typeof inspectSurface>
   vfx?: VfxReview
+  audioGraph?: AudioGraphReview
   music?: MusicReview
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
@@ -352,6 +357,23 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!entry.ok) throw new EngineFault(entry.error)
         return entry.value
       }
+      const levels = execute && 'controls' in input ? input.controls : undefined
+      if (tag === 'audioGraph') {
+        const graph = reviewAudioGraph(doc, span, levels)
+        if (!graph.ok) return { ok: false, error: graph.error, locations: [] }
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, audioGraph: graph.value }
+        return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
+      }
+      if (levels !== undefined)
+        return {
+          ok: false,
+          locations: [],
+          error: issue('review.controls', {
+            kind: 'rejection',
+            phase: 'validation',
+            path: ['controls'],
+          }),
+        }
       if (tag === 'music' || tag === 'soundtrack' || tag === 'vfx' || tag === 'vfxSequence') {
         const time = ticks(through ?? 0) / 1e6
         const sample = execute ? time : undefined

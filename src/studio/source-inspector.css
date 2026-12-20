@@ -1018,3 +1018,144 @@
 .media-rows .vfx-layer:focus-visible {
   background-color: #292f37;
 }
+
+.source-report .bus-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 37%);
+  align-items: center;
+  gap: 0 12px;
+  padding-bottom: 8px;
+}
+.source-report .bus-control button,
+.source-report .bus-route button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 2px 4px;
+  text-align: left;
+  background: transparent;
+}
+.source-report .bus-control button {
+  justify-self: start;
+  color: #b0edd9;
+}
+.bus-control small,
+.bus-route small,
+.bus-test small {
+  font: 12px/1.4 var(--mono);
+  color: #adbaca;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.bus-control svg,
+.bus-route svg {
+  height: 14px;
+  width: 14px;
+  flex-shrink: 0;
+}
+.bus-control input {
+  width: 100%;
+  min-width: 0;
+  font: 13px var(--mono);
+  box-sizing: border-box;
+  accent-color: #78d8c3;
+  margin: 0;
+}
+.bus-control input[type='range'] {
+  grid-column: 1;
+  cursor: pointer;
+  padding: 0;
+  height: 24px;
+}
+.bus-control input[type='number'] {
+  background: #12171d;
+  border: 1px solid #44515f;
+  border-radius: 5px;
+  height: 30px;
+  text-align: right;
+  padding-inline: 6px;
+  color: #e2f1fd;
+}
+.bus-control input[aria-invalid='true'] {
+  border-color: #ffbf80;
+}
+.bus-test,
+.bus-route header,
+.bus-stage,
+.bus-envelope,
+.bus-inputs {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.bus-test [role='alert'] {
+  color: #ffbf80;
+}
+.bus-test button {
+  color: #b9fff3;
+  font-size: 12px;
+  padding: 0 12px;
+  height: 30px;
+  border: 1px solid #396860;
+  background: #23443f;
+}
+.bus-test button:disabled {
+  opacity: 0.6;
+}
+.bus-route {
+  display: block;
+  border: 1px solid #36424e;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #151a1f;
+  padding: 3px 6px;
+}
+.bus-route + .bus-route {
+  margin-top: 4px;
+}
+.bus-route header {
+  border-bottom: none;
+  padding: 2px 0;
+  color: #adbaca;
+}
+.source-report .bus-route header > button:first-child {
+  color: #93e4ce;
+  font-weight: 650;
+}
+.bus-route .bus-inputs {
+  gap: 0;
+  justify-content: flex-end;
+}
+.bus-route .bus-stage,
+.bus-envelope {
+  border-top: 1px solid #303940;
+  padding: 2px 0;
+}
+.bus-stage button:last-child {
+  max-width: 66%;
+  margin-left: auto;
+}
+.bus-route strong {
+  color: #ffca87;
+}
+.bus-envelope {
+  padding: 8px 4px;
+}
+.bus-envelope strong {
+  white-space: normal;
+}
+.source-report :is(.bus-control, .bus-route) button:is(:hover, :focus-visible) {
+  background: #2b3843;
+}
+@media (max-width: 685px) {
+  .source-body:has(.bus-route) {
+    grid-template-rows: minmax(0, 1fr) min(440px, 66%);
+  }
+  .source-report dl:has(.bus-route) dt {
+    padding-left: 0;
+  }
+}

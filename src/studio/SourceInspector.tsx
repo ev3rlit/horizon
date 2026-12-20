@@ -25,6 +25,7 @@ import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
+import { AudioPlot } from './AudioPlot'
 import { MusicPlot } from './MusicPlot'
 import { VfxPlot } from './VfxPlot'
 import type { Review } from './source-review'
@@ -48,6 +49,7 @@ const labels = {
   surface: '지면',
   vfx: '입자 효과',
   vfxSequence: '방출 기록',
+  audioGraph: '오디오 경로',
   music: '음악 구성',
   soundtrack: '음악 재생 기록',
   track: '키프레임 트랙',
@@ -106,6 +108,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const [through, seek] = useState('')
   const [executionOrder, orderLayers] = useState(false)
   const [jointView, poseAt] = useState<JointSelection>({})
+  const levels = useRef<Readonly<Record<string, number>> | undefined>(undefined)
   const count = useMemo(() => 1 + (doc.text.match(/\r\n?|\n/g)?.length ?? 0), [doc.text])
   const first = Math.floor(scroll / leading)
   const busy = state === 'busy'
@@ -158,6 +161,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   function change(next: Draft) {
     reset()
     poseAt({})
+    levels.current = undefined
     if (tab === 'plugins') choose(next)
     else edit(next)
   }
@@ -181,6 +185,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
       if (declaration) {
         edit(declaration)
         poseAt({})
+        levels.current = undefined
       }
       if (choice) choose(choice)
       show(declaration ? 'main' : 'plugins')
@@ -193,7 +198,11 @@ export default function SourceInspector({ world, close }: { world: World; close:
       if (request === revision.current) set({ message: (error as Error).message })
     }
   }
-  async function run(atTick?: number, driver: Quantity | undefined = jointView.driver) {
+  async function run(
+    atTick?: number,
+    driver: Quantity | undefined = jointView.driver,
+    controls = levels.current,
+  ) {
     if (!main.text.trim() || !clock.current?.reportValidity()) return
     const target = atTick === undefined ? through : String(atTick / 1e6)
     if (atTick !== undefined) seek(target)
@@ -202,12 +211,15 @@ export default function SourceInspector({ world, close }: { world: World; close:
       return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
     const current = (active.current = new AbortController())
     const checked = await review(
-      { ...main, plugins, driver, through: target === '' ? undefined : Number(target) },
+      { ...main, plugins, driver, controls, through: target === '' ? undefined : Number(target) },
       current.signal,
     )
     if (active.current !== current || current.signal.aborted) return
     active.current = null
-    if (checked.ok && checked.value.ok) poseAt({ ...jointView, driver: checked.value.posture?.driver })
+    if (checked.ok && checked.value.ok) {
+      poseAt({ ...jointView, driver: checked.value.posture?.driver })
+      levels.current = checked.value.audioGraph ? controls : undefined
+    }
     set(
       checked.ok
         ? checked.value
@@ -485,6 +497,13 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   seek={(tick) => void run(tick)}
                 />
               )}
+              {result.audioGraph && (
+                <AudioPlot
+                  graph={result.audioGraph}
+                  go={go}
+                  apply={(values) => void run(undefined, undefined, values)}
+                />
+              )}
               {result.music && (
                 <MusicPlot music={result.music} go={go} seek={(tick) => void run(tick)} />
               )}
@@ -694,6 +713,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
               )}
               {!result.measure &&
                 !result.vfx &&
+                !result.audioGraph &&
                 !result.music &&
                 !result.track &&
                 !result.clip &&

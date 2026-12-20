@@ -7,13 +7,13 @@ import { measureSchema, quantity, rangeSchema, type Range, type Measure } from '
 
 const parameterUnits = z.enum(['Hz', 'ratio', 'normalized'])
 type AudioUnit = z.infer<typeof parameterUnits>
-const controlSchema = z.strictObject({
+export const audioControlSchema = z.strictObject({
   kind: z.literal('control'),
   id,
   range: rangeSchema.extend({ unit: parameterUnits }),
   tau: timeUnit,
 })
-const parameter = z.union([controlSchema, measureSchema])
+const parameter = z.union([audioControlSchema, measureSchema])
 const stage = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('lowpass'), value: parameter, resonanceDb: z.number() }),
   z.strictObject({ kind: z.literal('pan'), value: parameter }),

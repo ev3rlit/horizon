@@ -5,6 +5,7 @@ import {
   surfaceSummarySchema,
   languageTools,
   measureResult,
+  audioGraphReviewSchema,
   musicReviewSchema,
   vfxReviewSchema,
   partSummarySchema,
@@ -110,6 +111,7 @@ const linked = z.strictObject({
     'surface',
     'vfx',
     'vfxSequence',
+    'audioGraph',
     'music',
     'soundtrack',
     'track',
@@ -131,6 +133,7 @@ const linked = z.strictObject({
   measure: quantitySchema.optional(),
   field: fieldSummarySchema.optional(),
   surface: surfaceSummarySchema.optional(),
+  audioGraph: audioGraphReviewSchema.optional(),
   music: musicReviewSchema.optional(),
   vfx: vfxReviewSchema.optional(),
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
@@ -228,7 +231,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, audio graphs, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     operation({
       ...readFile,
@@ -306,10 +309,12 @@ export const sourceReview: Resource = {
       args: z.strictObject({
         ...author,
         at: text.describe('Through elapsed seconds or a duration').optional(),
+        controls: inputFile('Audio graph control values in JSON or YAML (- for stdin)').optional(),
         measure: inputFile(
           'Driver quantity or expression for a blend-tree rig (- for stdin)',
         ).optional(),
       }),
+      conditions: [{ when: 'controls', then: { exclude: ['measure'] } }],
       result: linked.extend({
         time: z.number(),
         outputs: z.int().nonnegative(),
@@ -321,6 +326,7 @@ export const sourceReview: Resource = {
         const { tools, input } = await review(files, args)
         const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined
         const driver = doc?.interpret((raw) => unwrap(measureResult(raw)))
+        const controls = args.controls ? await readOperand(files, args.controls, 'controls') : undefined
         checkCancelled(env.signal)
         // As in Studio, request links from solved constraints to their original goals.
         const answer = tools.preview({
@@ -328,7 +334,20 @@ export const sourceReview: Resource = {
           through,
           traceConstraints: true,
           ...(driver && { driver }),
+          // The compiled graph owns the vocabulary and checks every value.
+          ...(controls && { controls: controls.value as Record<string, number> }),
         })
+        if (
+          controls &&
+          !answer.ok &&
+          answer.error.path[0] === 'controls' &&
+          answer.error.code !== 'review.controls'
+        ) {
+          const diagnose = controls.diagnoseWith((path) =>
+            path[0] === 'controls' ? path.slice(1) : path,
+          )
+          throw new LocatedFailure(answer.error, diagnose(answer.error))
+        }
         if (doc && !answer.ok && answer.error.path[0] === 'driver') {
           const diagnose = doc.diagnoseWith((path) => (path[0] === 'driver' ? path.slice(1) : path))
           throw new LocatedFailure(answer.error, diagnose(answer.error))

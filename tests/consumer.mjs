@@ -164,6 +164,15 @@ try {
     const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
     import {reviewer,musicReviewSchema,type MusicReview} from 'everlight-engine/review'
     import {sourceSpanSchema} from 'everlight-engine/authoring'
+    import { audioGraphReviewSchema, type AudioGraphReview } from 'everlight-engine/review'
+    const audioRequest = {name:'pier.json',format:'json' as const,text:JSON.stringify(audioPatch.ir)}
+    const audioReview = reviewer().preview({...audioRequest,controls:{wind:.3}})
+    if(audioReview.ok){
+      const report:AudioGraphReview=audioGraphReviewSchema.parse(audioReview.audioGraph)
+      sourceSpanSchema.parse(report.output.inputs[0].source)
+    }
+    // @ts-expect-error Control targets are numbers in the declared ranges.
+    reviewer().preview({...audioRequest,controls:{wind:'loud'}})
     const trackReport=reviewer().preview({name:'port.json',format:'json',text:JSON.stringify(themeMusic)})
     if(trackReport.ok){
       const mix:MusicReview=musicReviewSchema.parse(trackReport.music)
