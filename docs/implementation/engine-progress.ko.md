@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 환경음의 기존 신호 경로와 반복 경계를 비교 기준으로 보존
+
+- `712240f`까지 확인한 충격 효과·음악·선언 편집의 근거와 한계를 `docs/roadmap/verified-engine.ko.md`에 정리했다. `tests/ambience-reference.mjs`와 `package.json`의 `npm run test:audio:ambience`는 `src/player/ambience.ts`를 독립적으로 연결한 오프라인 Web Audio 노드와 비교한다. 원본 `assets/field-audio`와 `sound-field.ts`의 이음매 처리만 공유한다.
+- `artifacts/engine/air-reference-{before,run}/comparison.json`에서 44.1·48 kHz, 바람과 바람+물 각각 52.5초의 두 채널 19,341,000개 값과 처음·끝 무음을 대조했다. 매 경우 510번 제어값을 갱신했다. 실행마다 직접 연결과의 차이가 0이었고 두 번 생성한 보고서가 바이트 단위로 일치했다. 스피커나 오디오 장치 지연을 시험한 수치는 아니다.
+- 다음은 시간 상수·게인·좌우 배치·차단 주파수와 명시적 소스를 합성하는 음향 그래프다. 기존 회귀 기준을 유지하고 단위가 다른 제어 입력, 잘못된 의존성과 장치 자원 해제를 확인한다.
+
 ## 2026-12-20 KST · 방출 기록의 활성 구간과 실제 입자 수 대조
 
 - `477786a` 뒤 `src/engine/vfx/{frame,compile,index,schema}.ts`에 방출 없이 층의 나이, 크기, 불투명도, 입자 수만 샘플링하는 `sample`을 추가했다. `src/engine/{review-media,review,language/index}.ts`와 `packages/cli/src/{core,review}.ts`에서 방출·시각·편집 후 남은 층의 원문을 연결한다. 음악과 입자에 같은 `window`를 사용한다. 방출마다 모든 시점을 만들지 않고 층의 경계별로 이웃하는 방출을 찾는다. `scripts/inspect-game.ts`의 `--profile`은 원래의 `--emission`과 구분한다. `docs/{vfx,audio}.ko.md`에 예제와 단위를 기록했다.

@@ -1,5 +1,19 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 충격 효과, 음악 전환과 원문 검사
+
+한 번 확정한 출력에서 시각 효과와 음악 전환을 각각 계산한다. [기록을 편집한 뒤 재생하는 검사](../../tests/impact-vfx.mjs)와 [음악의 출력 순서 검사](../../tests/composition-music.test.ts)는 각각의 경계를 다룬다.
+
+| 범위 | 확인한 동작 | 검증 경계 |
+| --- | --- | --- |
+| 3 · 입자 | `a9d4eb5`, `e921062`의 [입자](../vfx.ko.md)를 [독립 수식](../../tests/composition-vfx-cone.test.ts)과 비교했다. 35,840개 입자와 215,040개 시각 표본에서 최대 위치 차이는 4.45×10⁻¹⁶ m 미만이었다. | 선언 시점과 발생 시드를 고정했다. 입자는 충돌 판정을 바꾸지 않는다. |
+| 3 · Player | `f328917`의 [실제 플레이](../../tests/impact-player.mjs)에서 WebGPU, WebGL, 효과 끔과 패키징한 Electron을 비교했다. 경로마다 소리 7회와 체력 변화가 일치했다. 128방향 반경의 최대 차이는 Chrome 0.44 px, Electron 0.91 px였다. | 조준점에 투영한 충격파이며 전체 3D 장면의 깊이 가림을 검증한 수치가 아니다. |
+| 3 · 음악 | `5e8f0d6`과 `9f9a86c`의 [게인과 PCM 혼합](../audio.ko.md)을 [두 녹음](../../tests/music-recordings.mjs)으로 검증했다. FFmpeg의 독립 혼합과 스테레오 샘플 1,657,800개를 대조한 최대 차이는 2.99×10⁻⁸ 미만이었다. | 44.1 및 48 kHz의 9초 구간을 비교했다. 장치 지연은 측정하지 않았다. |
+| 5 · 선언 편집 | `6dca407`과 `101240b`에서 [스키마 모음](../schemas.ko.md)과 편집 순서를 공유한다. [고정 순서의 4층 그래프 64개](../../tests/composition-parts-language.test.ts)에서 제안한 후보 353개를 각각 다시 컴파일했다. | 신뢰한 검증기를 등록하고 선언에서 이름으로 선택한다. |
+| 5 · 시점 검사 | `477786a`와 `712240f`의 [Studio](../../tests/studio-media.mjs), [음악](../../packages/cli/tests/music-review.test.ts) 및 [입자 CLI](../../packages/cli/tests/vfx-review.test.ts)가 실제 계산값과 원문을 공유한다. 방출 없이 얻은 [2,622개 표본](../../tests/composition-vfx-profile.test.ts)도 실제 실행과 일치했다. | 이전·다음 변화는 정수 마이크로초다. 한 시점에 동시에 발생한 출력과 방출은 별도 원문으로 연결한다. |
+
+`npm run test:ui:impact`, `npm run test:audio:mix`, `npm run test:language`, `npm run test:studio:source`로 재실행한다. `artifacts/engine`의 `vfx-verified`, `music-field-first`, `vfx-ui-ordered`에 당시 관측값을 남겼다. 마지막 통합 검사에서 `npm test` 1,218건, `npm run test:composition` 798건, `npm run test:schemas` 49종과 분리 설치 검사가 통과했다.
+
 ## 2026-12-20 KST · 경사면 보행과 도구 합성
 
 `e8d592e`와 `158f2af`의 [지면](../field.ko.md)을 `453a487`의 [발목 보정](../animation.ko.md#경사진-지면에서-발바닥-맞추기)에 사용했다. `45d3f0e`에서는 접점을 선택하면 원래 간격 선언으로 이동한다.
