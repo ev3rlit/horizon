@@ -35,6 +35,27 @@ export async function bundleWorker(dir) {
   return built.outputFiles[0]
 }
 
+// V8's trigonometric implementations in Node and Chrome can differ by a few
+// representable values. Keep the rest of the wire response exact, including
+// all other angles, positions, the solver result and source ranges.
+export function assertWorkerResponse(actual, expected) {
+  if (expected.requestId !== 'grip-preview') return assert.deepEqual(actual, expected)
+  const checked = structuredClone(actual)
+  for (const name of ['Elbow', 'Wrist']) {
+    const joint = checked.value.posture.pose.joints[name]
+    const reference = expected.value.posture.pose.joints[name].rotation
+    assert.equal(joint.rotation.length, reference.length)
+    for (const [index, value] of joint.rotation.entries()) {
+      assert.ok(
+        Number.isFinite(value) && Math.abs(value - reference[index]) <= 2 * Number.EPSILON,
+        name + '.rotation[' + index + '] differs from the Node pose',
+      )
+    }
+    joint.rotation = reference
+  }
+  assert.deepEqual(checked, expected)
+}
+
 export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const { chromium } = await import('playwright')
   const get = (path) => readFile(path, 'utf8')
@@ -1467,7 +1488,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     )
     const actual = JSON.parse(received)
     assert.equal(actual.length, expected.length)
-    for (const [i, response] of actual.entries()) assert.deepEqual(response, expected[i])
+    for (const [i, response] of actual.entries()) assertWorkerResponse(response, expected[i])
     assert.deepEqual(
       actual.slice(0, 2).map((x) => x.value.status.values.speed),
       [3.2, 4],
@@ -1612,6 +1633,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
     assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
+    assert.equal(byId.get('grip-preview').value.posture.constraints[0].target, 'Handle')
     assert.equal(byId.get('grip-clamp').value.constraints.results[0].residual, 1)
     assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))
     assert.deepEqual(byId.get('step-toe').value, byId.get('walker-toe').value)

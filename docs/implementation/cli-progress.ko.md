@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117a-1 · 설치본과 브라우저의 회전 비교
+
+- `packages/cli/tests/browser-sdk.mjs`. `grip-preview`에서 팔꿈치와 손목의 회전 4성분에만 절댓값 오차 `2 × Number.EPSILON`을 허용한다. 비교 후 본래 응답을 보존한다. 위치, 다른 관절, 시점, 진단, 목표, 오차량과 모든 다른 응답은 계속 정확히 일치해야 한다.
+- 이전 설치본의 차이 `-0.5000000000000002` 대 `-0.49999999999999994`를 재현해 허용하고, 위치·회전 크기·성분 누락·경로·목표 오차 등 변형 10건을 거부했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/*.test.ts` 594건 통과. 이 검사는 코어 세션의 `158f2af` 표면 검토를 포함한다. `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 `f166eb8`과 이 테스트만 있는 별도 사본에서 기존 0.2.0 tarball로 통과했다. Chrome 159 응답 140건, 브라우저 작업자 5개 모두 종료, 안내서 123+3개와 링크 79개. 새 관절 목표 `Handle`과 `inspect camera`도 설치본에서 확인했다.
+- 현재 배포본은 `surfaceSummarySchema`가 아직 없어 `158f2af`가 포함된 설치 조합은 재검사가 필요하다. 다음은 선택한 프레임의 헤드리스 재생, 검증과 이벤트를 대조하고 명령 계약에 반영하는 일이다.
+
 ## 2026-12-20 KST · H117a · 카메라 경로와 저장한 시점의 독립 조회
 
 - `packages/cli/src/{core-camera,camera-frame,cameras,headless,index}.ts`, `build.mjs`, `tests/{camera.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `get|query|inspect camera`, `get|export|inspect bookmark`가 `defineWorld`와 공개 `cameraAt`·`FlyCamera`·`Transport`·`shot`을 사용한다. 지형과 게임을 로드하지 않고 시간·프레임·저장한 시점 중 하나를 선택한다. 경로 끝이 정수 프레임이 아닌 경우에도 실제 길이를 넘지 않는다.
