@@ -317,6 +317,36 @@ node -e "const a=require('node:assert/strict'), fields=require('./medic.result.j
 
 다른 이름으로 파생할 때는 `compose entity Healer -f medic.json --with medic.initial.json`처럼 새 계층에 값을 공급한다. 해당 계층에 없는 값을 교체하면 `field.missing`, 같은 필드를 두 번 공급하거나 두 번 교체하면 `field.duplicate`다. `--json`에서 `error.path`는 충돌한 두 번째 입력, `error.context.previous`는 첫 번째 입력이다. 두 위치가 원문에 있으면 `locations`에서 파일과 범위를 함께 얻는다.
 
+### 공유 초기값을 바꾸기 전에 배치별 영향 확인하기
+
+앞의 `Medic`에서 두 치료사를 만든다. Ada는 직접 지정한 체력 43을 쓰고 Sol은 기반의 45를 받는다. `--template Medic`을 지정하면 공유 입력을 바꾸고, 생략하면 선택한 배치만 바꾼다.
+
+```sh
+printf '%s\n' '{"current":43}' |
+  everlight create values Health --stdin --pass-through |
+  everlight compose entity Ada -f medic.json --with - --pass-through > medic.ada.json
+printf '%s\n' '[]' |
+  everlight compose entity Sol -f medic.json --with - --pass-through > medic.sol.json
+everlight create game -f medic.ada.json --pass-through |
+  everlight compose game --stdin --with medic.sol.json --pass-through > healers.game.json
+everlight create initial-change Ada.Health.current --template Medic --value 48 --pass-through > shared.change.json
+everlight plan initial-changes -f healers.game.json --with shared.change.json --read-only --json > healers.plan.json
+everlight create initial-change Ada.Health.current --value 44 --pass-through |
+  everlight compose initial-changes -f shared.change.json --with - --pass-through > both.changes.json
+everlight edit game -f healers.game.json --with both.changes.json --pass-through > revised.healers.json
+everlight get entities -f revised.healers.json --select Health.current --json > healers.after.json
+node -e "const a=require('node:assert/strict')
+  const rows=require('./healers.plan.json').value.items
+  a.deepEqual(rows.map(r=>[r.source.ref.entity,r.before.initial,r.after.initial,r.effective]),[
+    ['Ada',43,43,undefined],['Sol',45,48,0]])
+  a.deepEqual(require('./healers.after.json').value.items.map(r=>r.values['Health.current']),[44,48])
+  a.equal(require('./healers.game.json').templates.Medic.values.Health.current,45)"
+```
+
+`plan initial-changes`는 실행하지 않고 두 계획의 필드 입력을 대조한다. `matched`에는 개인값이 공유값을 가리는 배치도 센다. `edits`는 해당 필드에 공급한 변경 번호를 상속 순서대로 나열하고, `effective`는 최종 입력을 제공한 변경 번호다. 번호는 0부터 시작한다. 기존 입력이 우선하면 `effective`는 없다. `--offset`과 `--limit`으로 결과를 나눌 수 있다.
+
+`edit game`은 새 선언을 출력한다. 기존 세션에는 영향을 주지 않는다. 계산 필드 편집은 `field.readOnly`로 거부한다. 잘못된 값이나 제약 충돌은 미리보기의 `locations`에서 게임과 변경 문서의 위치를 확인한다.
+
 ### 여러 선언으로 게임 조립하기
 
 앞에서 만든 `walker.json`과 `runner.json`으로 팀을 구성한다. 두 선수의 순서는 유지하면서 Walker의 이동 방식만 바꾼다.

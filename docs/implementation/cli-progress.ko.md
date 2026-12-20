@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E26 · A에서 공유 초기값 편집의 영향 확인
+
+- `packages/cli/src/{initial-changes,declarations}.ts`. `create initial-change Rowan.Health.current --template Elite --value 130`은 공개 `initialChangeSchema` 규격을 따르고 `compose initial-changes`로 다시 합친다. `plan initial-changes -f encounter.game.json --with edits.json --read-only`는 `GamePlan.withInitial` 전후의 `fields`와 `sourceOf`를 대조한다. 적용된 번호와 다른 값에 가려진 번호, 변경 전후 입력과 최초 값, 제약과 변경 목록의 원문 위치를 확인할 수 있다. 코어 세션이 제공한 `edit game`과 같은 목록을 사용한다. 실행·저장은 하지 않는다.
+- `tests/initial-changes.test.ts`에서 추가 전 `resource.unknown`과 첫 등록의 누락된 미리보기 권한을 재현했다. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{initial-changes,entity-fields,component-inspection,composition-permissions}.test.ts` 14/14. 전용 타입 검사와 `test:schemas` 1,101개 컴파일·1,715개 승인·1,909개 거부 통과. `guides/commands.ko.md` 셸에서 공유값을 수정하면 Ada 43 유지, Sol 45→48, 개인값까지 바꾸면 Ada 44와 Sol 48, 원본 45 유지. `artifacts/cli/phase-e26-{missing-before,plan,final,wire}.log`, `phase-e26-sample.path`.
+- `phase-e24c-all.log`의 격리 사본 전체 906/906 통과. E25·E26은 이 사본 이후 추가했다. 설치·브라우저 검사 `phase-e26-public-browser.log` 진행 중. 다음은 같은 엔티티 조각을 직접 배치하거나 구조 변경으로 생성해 실행 후 상태를 대조하는 것이다.
+
 ## 2026-12-21 KST · E25 · Encounter를 처음부터 명령으로 조립하고 설치본 대조
 
 - `packages/cli/examples/encounter.mjs`는 완성된 모델을 읽지 않고 수치 타입·필드·제약·수식·입력·피해·발행·접근·시스템·질의·템플릿을 만든다. `package.json`·`README.md`와 `tests/{encounter,encounter-check,consumer}.mjs`에 소스와 설치본 실행을 연결했다. `npm --prefix packages/cli run -s example:encounter`의 JSON 전체가 A 원본과 같았다. `get entities --stdin --named Living --select Health.current`에서 처음 Gate 100, Mira 150, Rowan 120이다.
