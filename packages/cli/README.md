@@ -109,7 +109,7 @@ Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를
 
 ## 쓰기와 권한
 
-- `--project` 또는 `--context`로 기존 로컬 디렉터리를 선택한다. 기본값은 현재 디렉터리 `.`다. 파일과 세션은 그 범위를 사용한다. UTF-8 문서는 4 MiB, 표고 바이너리는 16 MiB까지 읽는다.
+- `--project` 또는 `--context`로 기존 로컬 디렉터리를 선택한다. 기본값은 현재 디렉터리 `.`다. 파일과 세션은 그 범위를 사용한다. Node 호스트는 UTF-8 문서에 4 MiB, 바이너리 파일에 16 MiB의 읽기·쓰기 한도를 적용한다.
 - [로컬 방에 주문](guides/commands.ko.md#원래-주문을-재실행하지-않고-확인하기)한 뒤 응답을 잃거나 서버가 주문을 거부하면 종료 코드 1이어도 처리 기록이 저장될 수 있다. `observed.applied`를 확인하고 같은 주문을 다시 보내기 전에 `confirm room`으로 원래 처리 결과를 조회한다.
 - `--read-only`는 조회, 비공개 실행, 계획과 지원되는 `--dry-run`만 허용한다. 저장한 명령은 호스트의 프로젝트와 권한을 변경할 수 없다. `validate command --locations`와 `--request 파일 --locations`로 오류가 발생한 요청 필드를 찾는다. `--request`에 제공한 명령은 현재 권한으로 실행되므로 출처를 확인한다.
 - 수정 시 `--expected-revision`에 원본을 읽을 때 받은 버전을 넣는다. 생성은 새 파일 전용이다. 변경안에 이미 버전이 있으면 명령에 반복하지 않아도 된다. 보통 `baseRevision`은 현재 파일, `nextRevision`은 저장 후보를 가리킨다. 세션에서는 `revision`이 결과의 버전이다. [저장 슬롯](guides/commands.ko.md#저장-슬롯-갱신하기)은 정수 저장 번호로 갱신하며 원본 세션을 고정할 때는 `--session-revision`을 함께 준다.

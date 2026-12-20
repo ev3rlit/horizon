@@ -7,6 +7,7 @@ import {
   checkCancelled,
   type Environment,
   type Response,
+  type VersionedFiles,
 } from './protocol.js'
 import { parseArguments } from './conditions.js'
 import { stdinArgument } from './options.js'
@@ -41,17 +42,24 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
       listFiles: undefined,
       subscribeFile: undefined,
       documents: undefined,
+      binaryFiles: undefined,
     }
   }
-  if (!host.documents || (!preview && ['edit', 'control', 'workspace'].includes(op.effect))) return env
-  const storage = host.documents
+  function readOnly<T>(storage?: VersionedFiles<T>): VersionedFiles<T> | undefined {
+    return (
+      storage && {
+        revision: storage.revision.bind(storage),
+        check: storage.check.bind(storage),
+        commit: async () => denied('edit'),
+      }
+    )
+  }
+  const edit = !preview && op.effect === 'edit'
+  const canSave = edit || (!preview && ['control', 'workspace'].includes(op.effect))
   return {
     ...env,
-    documents: {
-      revision: storage.revision.bind(storage),
-      check: storage.check.bind(storage),
-      commit: async () => denied('edit'),
-    },
+    documents: canSave ? host.documents : readOnly(host.documents),
+    binaryFiles: edit ? host.binaryFiles : readOnly(host.binaryFiles),
   }
 }
 

@@ -154,6 +154,7 @@ const { report, pcm } = response.value
 | `read`, `readBinary`, `stdin` | 파일·바이너리·단일 문서 입력 경로를 연결한다. 저장소 범위와 용량, 취소·기한을 호스트에서 검사한다. |
 | `readChunks(file, limit, signal)`, `stdinBytes(signal)` | 선택적인 바이너리 입력이다. `AsyncIterable<Uint8Array>`로 순서대로 전달하고 취소 또는 조기 반환 시 자원을 회수한다. `readChunks`가 없으면 파일은 `readBinary`로 한 번 읽는다. `stdinBytes`와 `stdin`은 한 요청에 함께 사용할 수 없다. |
 | `documents.revision`, `check`, `commit` | 동일한 바이트에는 동일한 버전을 반환한다. `check`는 파일을 만들지 않는다. `commit`은 기준 버전이 현재 버전과 맞을 때만 교체한다. `null`은 신규 생성이다. |
+| `binaryFiles.revision`, `check`, `commit` | 바이너리 저장에는 같은 버전 규칙을 적용한다. `Uint8Array`가 가리키는 바이트 범위만 읽고, 비동기 쓰기 전에 사본을 보관한다. 파일 권한이 없으면 이 저장소를 제공하지 않는다. `edit` 명령만 실제로 쓰고 미리보기는 검사만 수행한다. |
 | `listFiles`, `subscribeFile`, `onEvent` | 목록과 파일 변경 알림, 성공적으로 전달한 이벤트를 처리한다. 알림을 합쳐도 이력의 순번을 기준으로 읽는다. `close`는 구독을 해제한다. |
 | `plugins` | `everlight-engine/plugins`의 `registry(...)`로 만든 신뢰하는 구현 목록이다. 지정하면 예제 패키지 목록을 대체한다. 빈 등록소도 허용한다. 선택 파일에서 코드 경로나 설치 URL을 읽지 않는다. |
 | `migrations` | 호스트가 신뢰하는 게임 데이터 변환 함수를 이름으로 제공한다. 저장 정책에는 이름과 시작 버전만 둔다. |

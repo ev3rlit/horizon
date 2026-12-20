@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H129a · 버전과 권한을 확인하는 바이너리 저장
+
+- `src/{protocol,node,service}.ts`에서 `VersionedFiles<T>`와 선택형 `Environment.binaryFiles`를 추가했다. Node 호스트는 전달받은 바이트 범위를 비동기 쓰기 전에 복사하고 원본 바이트로 SHA-256을 비교한다. 미리보기와 쓰기는 기존 파일 범위, 링크, 잠금, 기준 버전 검사를 공유한다. 텍스트 4 MiB·바이너리 16 MiB 한도를 구분한다. 실행·조회·미리보기에서는 바이너리를 게시할 수 없고 파일 권한이 없을 때는 저장소도 보이지 않는다.
+- README와 SDK 가이드 및 `tests/binary-files.test.ts` 갱신. 구현 전 3건 실패. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{binary-files,preview,service,writer,world}.test.ts` 24/24, 경쟁 검사를 더한 `{binary-files,camera}.test.ts` 8/8과 타입 검사 통과. UTF-8로 해석할 수 없는 데이터, 부분 버퍼, 쓰기 직후 변경, 링크·잠금·경로·취소와 4 MiB 초과 원본의 동시 교체를 확인했다.
+- 이 단계는 출력 데이터의 저장 계약만 제공한다. `Runtime.capture`와 `Renderer`는 공개됐고 저장소 `ThreeRenderer`는 패키지로 공개되지 않았다. 다음은 렌더러를 제공한 호스트에서만 캡처 명령을 등록하고 실제 PNG와 프레임을 검증하는 것이다.
+
 ## 2026-12-20 KST · H128e 후속 · 배포 사본과 작업 트리의 카메라 기준
 
 - `179c5a0` 설치본과 코어 세션의 엔진 0.2.0 SHA-256 `d5fbb62dfa0946653a9a417bf2bd5c831cd2a6ee7f2b57ad77e832e970755a8f`에서 `npm --offline --prefix packages/cli run test:browser` 통과. Chrome 159 응답 259건, 가이드 167개(257,196ms), 링크 127개. 컨트롤러 작성·조회·경로 선택이 포함됐다. 감쇠 전 575개 표본 차이는 그대로다.

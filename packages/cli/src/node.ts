@@ -7,6 +7,8 @@ import { nodeWorkers } from './core-node.js'
 import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
 
 const size = 4 * 1024 * 1024
+const binarySize = 16 * 1024 * 1024
+type Content = string | Uint8Array<ArrayBuffer>
 const permissions: readonly Permission[] = [
   'read',
   'filesystem',
@@ -24,7 +26,7 @@ function within(root: string, file: string) {
   if (isAbsolute(path) || path === '..' || path.startsWith('..' + sep))
     reject('file.scope', ['arguments', 'file'], '프로젝트 밖의 경로입니다.', { file })
 }
-const revision = (value: string) => 'sha256:' + createHash('sha256').update(value, 'utf8').digest('hex')
+const revision = (value: Content) => 'sha256:' + createHash('sha256').update(value).digest('hex')
 function hasCode(error: unknown, code: string) {
   return error instanceof Error && 'code' in error && error.code === code
 }
@@ -96,12 +98,15 @@ async function save(
   base: string,
   file: string,
   expected: string | null,
-  next: string,
+  next: Content,
   apply: boolean,
   signal?: AbortSignal,
 ) {
   checkCancelled(signal)
-  checkSize(Buffer.byteLength(next))
+  checkSize(Buffer.byteLength(next), typeof next === 'string' ? size : binarySize)
+  // A caller may recycle the backing buffer as soon as commit returns a
+  // promise. Copy the visible bytes before yielding to the filesystem.
+  if (apply && typeof next !== 'string') next = Uint8Array.from(next)
   const absolute = resolve(base, file)
   within(base, absolute)
   const root = await realpath(base)
@@ -128,7 +133,11 @@ async function save(
   }
   async function validateRevision() {
     if (expected !== null) {
-      const current = revision(await readFile(root, path, signal))
+      const current = revision(
+        typeof next === 'string'
+          ? await readFile(root, path, signal)
+          : await readBytes(root, path, binarySize, signal),
+      )
       if (current !== expected)
         reject('revision.conflict', ['context', 'expectedRevision'], '파일이 변경되었습니다.', {
           file,
@@ -232,22 +241,26 @@ export function localEnvironment(
   > = {},
 ): Environment {
   const base = resolve(project)
-  const writer = (apply: boolean) => async (file: string, expected: string | null, next: string) => {
-    try {
-      await save(base, file, expected, next, apply, options.signal)
-    } catch (error) {
-      if (error instanceof EngineFault) throw error
-      checkCancelled(options.signal)
-      throw new EngineFault(
-        issue('file.write', {
-          phase: 'effect',
-          path: ['arguments', 'file'],
-          context: { file },
-          cause: asIssue(error, 'effect', 'file.io'),
-        }),
-      )
+  const writer =
+    (apply: boolean, binary = false) =>
+    async (file: string, expected: string | null, next: Content) => {
+      try {
+        if (binary ? !(next instanceof Uint8Array) : typeof next !== 'string')
+          reject('file.content', ['arguments', 'file'], '저장할 데이터 형식을 확인하세요.', { file })
+        await save(base, file, expected, next, apply, options.signal)
+      } catch (error) {
+        if (error instanceof EngineFault) throw error
+        checkCancelled(options.signal)
+        throw new EngineFault(
+          issue('file.write', {
+            phase: 'effect',
+            path: ['arguments', 'file'],
+            context: { file },
+            cause: asIssue(error, 'effect', 'file.io'),
+          }),
+        )
+      }
     }
-  }
   return {
     project,
     permissions,
@@ -272,12 +285,17 @@ export function localEnvironment(
         reject('context.project', ['context', 'project'], '프로젝트 디렉터리를 지정하세요.', { project })
     },
     read: (file) => readFile(base, file, options.signal),
-    readBinary: (file) => readBytes(base, file, 16 * 1024 * 1024, options.signal),
+    readBinary: (file) => readBytes(base, file, binarySize, options.signal),
     readChunks: (file, limit, signal) => readChunks(base, file, limit, signal),
     documents: {
       revision,
       check: writer(false),
       commit: writer(true),
+    },
+    binaryFiles: {
+      revision,
+      check: writer(false, true),
+      commit: writer(true, true),
     },
   }
 }

@@ -74,13 +74,15 @@ export class ObservedFailure extends LocatedFailure {
   }
 }
 export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
-/** Hosts implement a single-document compare-and-swap, never a blind overwrite. */
-export type Documents = {
-  revision(content: string): string
+/** Hosts compare a single file's revision before publishing its replacement. */
+export type VersionedFiles<T> = {
+  revision(content: T): string
   /** Verify the same path, size and version constraints without creating files. */
-  check(file: string, expected: string | null, next: string): Promise<void>
-  commit(file: string, expected: string | null, next: string): Promise<void>
+  check(file: string, expected: string | null, next: T): Promise<void>
+  commit(file: string, expected: string | null, next: T): Promise<void>
 }
+export type Documents = VersionedFiles<string>
+export type BinaryFiles = VersionedFiles<Uint8Array<ArrayBuffer>>
 export const errorHandling = z.enum(['handled', 'unhandled'])
 export const streamedEvent = z.strictObject({
   session: name,
@@ -109,6 +111,7 @@ export type Environment = {
   readonly onEvent?: (event: SessionEvent, signal: AbortSignal) => void | Promise<void>
   readonly subscribeFile?: (file: string) => Subscription | Promise<Subscription>
   readonly documents?: Documents
+  readonly binaryFiles?: BinaryFiles
   /** Explicit trusted converters. A declaration only contains names. */
   readonly migrations?: Migrations
   /** Explicit host implementations replace the sample plugin registry. */
@@ -134,6 +137,7 @@ export function bindEnvironment(host: Environment): Environment {
     onEvent: host.onEvent?.bind(host),
     subscribeFile: host.subscribeFile?.bind(host),
     documents: host.documents,
+    binaryFiles: host.binaryFiles,
     migrations: host.migrations,
     plugins: host.plugins,
     listFiles: host.listFiles?.bind(host),
