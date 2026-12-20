@@ -1,4 +1,5 @@
 import type { SourcePath } from '../result.js'
+import { exactTicks } from '../chrono/ticks.js'
 import { CompositionError } from './calculation.js'
 import type { FrequencyTrigger } from './schema.js'
 
@@ -13,9 +14,8 @@ export type Frequency = {
 }
 export function frequencyOf(trigger: FrequencyTrigger, path: SourcePath): Frequency {
   const count = trigger.count
-  const micros = trigger.window * 1e6
-  const window = Math.round(micros)
-  if (Math.abs(micros - window) > Number.EPSILON * micros)
+  const window = exactTicks(trigger.window)
+  if (window === undefined)
     throw new CompositionError(
       [...path, 'window'],
       '반복 구간은 정수 마이크로초로 표현할 수 있어야 합니다.',

@@ -263,6 +263,46 @@ console.log(JSON.stringify(manual))
 - 같은 이벤트 이름, 마이크로초로 환산한 동일 시각, 주기가 같은 반복, 동일 조건의 중복은 `animation.controlConflict`다. 서로 다른 주기가 특정 시각에 만날 때는 선언 순서로 처리한다. 일반 규칙처럼 같은 시각의 타이머들이 실행된 뒤 예약 입력을 소비한다.
 - 시나리오에서는 `library(domainFeatures).use('playhead', { id: manual.id, controls: manual.controls })`로 이 시계를 추가할 수 있다. 다른 엔티티의 접촉 조건 등을 참조했다면 그 엔티티를 함께 조립할 때 참조를 검사한다. 입력 시계와 물리 시계의 주기를 명시적으로 맞추려면 위 승강대 예제처럼 `atTick`을 사용한다.
 
+## 재생 위치에 효과 놓기
+
+승강대가 출발해 0.5초 움직이면 도착음을 내고 0.75초에 문을 연다. 도중에 0.5초간 멈추므로 게임에서 관측한 시각은 각각 1초와 1.25초다.
+
+```js
+import assert from 'node:assert/strict'
+import { at, compileGame, emit, event, game, gameTick, payload, restoreGame, seconds }
+  from 'everlight-engine/composition'
+import { compilePlayhead, marker, pauseWhen, playhead, playWhen, resumeWhen, seekWhen }
+  from 'everlight-engine/animation'
+
+const ride = playhead('Lift',
+  playWhen(at(seconds(0))),
+  pauseWhen(at(seconds(0.25))),
+  resumeWhen(at(seconds(0.75))),
+  seekWhen(event('scrub'), payload()))
+const arrival = playhead(ride,
+  marker(seconds(0.5), emit('bell', gameTick())),
+  marker(seconds(0.75), emit('open', gameTick())))
+const lift = compilePlayhead(arrival)
+const plan = compileGame(game(lift.entity))
+const observed = []
+const host = { onEmit: ({ name, value }) => observed.push([name, value]) }
+const run = plan.create(host)
+run.advanceTo(1)
+const resumed = restoreGame(run.snapshot(), host)
+resumed.advanceTo(2)
+assert.deepEqual(observed, [['bell', 1000000], ['open', 1250000]])
+run.dispose()
+resumed.dispose()
+console.log(JSON.stringify(arrival))
+```
+
+각 `marker`는 [예약 규칙](time-and-data.ko.md#ecs-값으로-예약-시각-바꾸기) 하나와 시각을 계산하는 ECS 열 하나로 컴파일된다. 화면을 그리지 않고 2초까지 바로 진행해도 효과는 도착한 시각에 실행된다.
+
+- 재생 위치가 이전 위치보다 크고 현재 위치 이하인 마커를 통과하면 한 번 실행한다. 같은 지점의 효과는 마커 선언 순서로 실행하며 같은 시각에 이 시계에 예약된 정지·탐색보다 앞선다.
+- 탐색으로 건너뛴 지점과 탐색 도착점의 효과는 실행하지 않는다. 이전 지점으로 이동한 뒤 다시 통과하면 다시 실행한다. `stopWhen`은 미래의 예약을 해제한다. 이미 실행한 효과가 `after`로 남긴 일은 원래 약속한 시각에 진행한다.
+- 마커는 재생 시계의 절대 위치를 쓴다. 연결된 개별 트랙이 반복되거나 왕복해도 자동으로 반복되지 않는다. 0초에 실행할 일은 시작 규칙에 둔다. 위치는 1µs부터 86,400초까지의 정수 마이크로초다. 한 시계의 마커는 최대 123개, 제어 명령과 합쳐 128개까지다.
+- `marker(at, ...effects)`는 `chance`, `sequence`, `recover` 같은 효과를 받는다. 다른 엔티티를 변경할 때는 `increment(ref('Door', 'opens'), 1)`처럼 대상을 명시한다. 마커가 자기 시계의 시작 시각이나 재생 상태를 직접 변경하면 `animation.clockWrite`로 거부한다. 실패가 발생한 효과의 경로는 `markers[i].effects[j]`로 추적할 수 있다.
+
 ## 재생 규칙
 
 - `keyframe(at, value, ease)`의 `at`은 경과 초다. 첫 키는 0초, 다음 키는 앞선 키보다 늦어야 한다. 최소 간격은 1 µs다. 한 트랙에는 키 2~4,096개를 담는다. `track(base, ...keys)`로 뒤에 키를 더한다. `trackResult`는 조립 중 받은 실패를 보존한다.

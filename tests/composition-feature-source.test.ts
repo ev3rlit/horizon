@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
 import { declarationWriter, declarationSource } from '../src/engine/authoring'
-import { playWhen, seekWhen } from '../src/engine/animation'
+import { marker, playWhen, seekWhen } from '../src/engine/animation'
 import { clock, instant } from '../src/engine/chrono'
 import {
   add,
@@ -81,6 +81,33 @@ for (const format of ['json', 'yaml'] as const) {
     format,
     text: take(declarationWriter(format)(doc)),
   })
+  test(
+    format +
+      ' · markers retain their effect paths and shift generated control slots through feature and scenario assembly',
+    () => {
+      const options = {
+        id: 'Cabin',
+        controls: [begin],
+        markers: [marker(seconds(0.25), emit('open')), marker(seconds(0.5), reject('cabin.locked'))],
+      }
+      const call = all.use('playhead', options)
+      const root = ['compose', 2, 'options']
+      for (const [doc, prefix] of [
+        [{ kind: 'playhead', version: 1, ...options }, []],
+        [{ version: 1, compose: [...group, call] }, root],
+        [scenario(base, group, call, connect), root],
+      ] as const) {
+        const result = reviewer({ features: all }).preview({ ...file(doc), through: 1 })
+        if (result.ok) assert.fail('bad marker')
+        assert.equal(result.error.code, 'cabin.locked')
+        assert.deepEqual(result.locations[0].source, [...prefix, 'markers', 1, 'effects', 0])
+      }
+      const ask = all.use('playhead', { ...invalid.options, markers: options.markers })
+      const report = reviewer({ features: all }).validate(file(scenario(base, group, ask, connect)))
+      if (report.ok) assert.fail('bad seek')
+      assert.deepEqual(report.locations[0].source, [...root, 'controls', 1, 'seconds', 'right', 'field'])
+    },
+  )
   test(
     format +
       ' · a bad seek field locates the leaf in raw composition and in a scenario before and after adding a controller',
@@ -340,4 +367,35 @@ test('A mapped runtime error originating in a table preserves the row and field 
   assert.deepEqual(location.origin, ['compose', 0, 'from', 1, 'id'])
   assert.deepEqual(location.source, ['compose', 0, 'from'])
   run.dispose()
+})
+
+test('A projector receives frozen authored data once per invocation without freezing or rereading caller-owned objects', () => {
+  const seen: unknown[] = []
+  const price = defineFeature(
+    z.strictObject({ prices: z.array(z.coerce.number()) }),
+    ({ prices }) => prices.map((_, i) => entity('Item' + i, when(event('buy'), reject('shop.empty')))),
+    {
+      sourcePath(_path, part, options) {
+        seen.push(options)
+        return ['prices', part]
+      },
+    },
+  )
+  const features = library({ price })
+  const prices = ['3', '7']
+  const doc = { version: 1, compose: [features.use('price', { prices })] }
+  const source = declarationSource(JSON.stringify(doc), 'json')
+  const plan = compileGame(expandGame(features, doc, source.trace))
+  assert.equal(seen.length, 0)
+  prices[0] = 'changed'
+  const run = plan.create()
+  for (let i = 0; i < 2; i++) {
+    const result = run.trySend('buy', 1, 'Item' + i)
+    if (result.ok) assert.fail('expected rejection')
+    assert.deepEqual(source.diagnose(result.error)[0].source, ['compose', 0, 'options', 'prices', i])
+  }
+  assert.ok(Object.isFrozen(seen[0]) && Object.isFrozen((seen[0] as { prices: unknown }).prices))
+  assert.equal(seen[0], seen[1])
+  assert.deepEqual(seen[0], { prices: ['3', '7'] })
+  assert.equal(Object.isFrozen(prices), false)
 })

@@ -25,6 +25,8 @@ import { withParts, type ResultPart } from '../composition/parts.js'
 import {
   expressionSchema,
   id,
+  maxEntityComponents,
+  maxEntityRules,
   ruleSchema,
   type Expression,
   type Trigger,
@@ -35,13 +37,22 @@ import { eventContracts } from '../composition/fields.js'
 import { expose } from '../signals/ports.js'
 import { signal } from '../signals/schema.js'
 import { normalized, range } from '../units/range.js'
+import { clockColumns, compileMarker, markerSchema, type Marker } from './marker.js'
 
 const trigger = ruleSchema.shape.trigger
 export const controlSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['play', 'pause', 'resume', 'stop']), trigger }),
   z.strictObject({ kind: z.literal('seek'), trigger, seconds: expressionSchema }),
 ])
-export const playheadOptions = z.strictObject({ id, controls: z.array(controlSchema).min(1).max(128) })
+export const playheadOptions = z.strictObject({
+  id,
+  controls: z.array(controlSchema).min(1).max(maxEntityRules),
+  markers: z
+    .array(markerSchema)
+    .min(1)
+    .max(maxEntityComponents - clockColumns)
+    .optional(),
+})
 export const playheadSchema = playheadOptions.extend({
   kind: z.literal('playhead'),
   version: z.literal(1),
@@ -59,18 +70,28 @@ export const seekWhen = (trigger: Trigger, seconds: Expression) => ({
   seconds,
 })
 
-export function playhead(base: string | Playhead, ...parts: Part<Control>[]): Playhead {
-  const controls = parts.flat()
-  return typeof base === 'string'
-    ? { kind: 'playhead', version: 1, id: base, controls }
-    : { ...base, controls: [...base.controls, ...controls] }
+type PlayheadPart = Control | Marker
+export function playhead(base: string | Playhead, ...parts: Part<PlayheadPart>[]): Playhead {
+  const result: Playhead =
+    typeof base === 'string'
+      ? { kind: 'playhead', version: 1, id: base, controls: [] }
+      : {
+          ...base,
+          controls: base.controls.slice(),
+          ...(base.markers && { markers: base.markers.slice() }),
+        }
+  for (const part of parts.flat()) {
+    if (part.kind === 'marker') (result.markers ??= []).push(part)
+    else result.controls.push(part)
+  }
+  return result
 }
 export function playheadResult(
   base: string | Playhead | Result<Playhead>,
-  ...parts: ResultPart<Control>[]
+  ...parts: ResultPart<PlayheadPart>[]
 ) {
-  return withParts<string | Playhead | Control, Playhead>([base, ...parts], ([first, ...rest]) =>
-    playheadSchema.parse(playhead(first as string | Playhead, rest as Control[])),
+  return withParts<string | Playhead | PlayheadPart, Playhead>([base, ...parts], ([first, ...rest]) =>
+    playheadSchema.parse(playhead(first as string | Playhead, rest as PlayheadPart[])),
   )
 }
 
@@ -150,11 +171,19 @@ function effects(control: Control): Effect[] {
       return [set('offset', durationTicks(control.seconds)), anchor]
   }
 }
-export function playheadSource(path: SourcePath, index = 0): SourcePath {
+export function playheadSource(path: SourcePath, index = 0, count = 0): SourcePath {
   if (path[0] !== 'entities' || path[1] !== index) return path
   if (path[2] === 'id') return ['id']
+  if (
+    path[2] === 'components' &&
+    typeof path[3] === 'number' &&
+    path[3] >= clockColumns &&
+    path[3] < clockColumns + count
+  )
+    return ['markers', path[3] - clockColumns, 'at']
   if (path[2] !== 'rules' || typeof path[3] !== 'number') return []
-  const i = path[3],
+  if (path[3] < count) return ['markers', path[3], ...(path[4] === 'effects' ? path.slice(4) : ['at'])]
+  const i = path[3] - count,
     base = ['controls', i]
   if (path[4] === 'trigger') return [...base, ...path.slice(4)]
   // Only seek evaluates an authored value in its first assignment.
@@ -168,7 +197,15 @@ export function playheadSource(path: SourcePath, index = 0): SourcePath {
 export function compilePlayhead(input: unknown) {
   checkTree(input)
   const ir = freeze(playheadSchema.parse(input))
-  const { id, controls } = ir
+  const { id, controls, markers = [] } = ir
+  if (markers.length + controls.length > maxEntityRules)
+    throw new EngineFault(
+      issue('animation.ruleLimit', {
+        phase: 'compile',
+        path: ['markers', maxEntityRules - controls.length],
+        context: { controls: controls.length, markers: markers.length, limit: maxEntityRules },
+      }),
+    )
   checkControls(controls, id)
   // At the last safe integer the nearest double in seconds rounds up to
   // an unsafe microsecond. Keep the exact position; bound its seconds port.
@@ -183,6 +220,9 @@ export function compilePlayhead(input: unknown) {
     component('offset', 0, bounds(0, Number.MAX_SAFE_INTEGER)),
     derive('position', add(ref('offset'), multiply(ref('playing'), delta))),
     derive('elapsed', minimum(cap, divide(ref('position'), 1e6))),
+    // At a natural arrival, deliver markers before a pause or restart
+    // scheduled for that same instant. Each group retains authored order.
+    markers.flatMap((item, i) => compileMarker(id, item, i)),
     controls.map((c, i) => rule(c.kind + '_' + i, when(c.trigger, effects(c)))),
   )
   return freeze({
@@ -191,7 +231,7 @@ export function compilePlayhead(input: unknown) {
     time,
     playing,
     position: ref(id, 'position'),
-    sourcePath: playheadSource,
+    sourcePath: (path: SourcePath, index = 0) => playheadSource(path, index, markers.length),
   })
 }
 export type PlayheadPlan = ReturnType<typeof compilePlayhead>

@@ -204,12 +204,14 @@ export const component = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('derive'), id, value: expression, port }),
 ])
+export const maxEntityComponents = 128
+export const maxEntityRules = 128
 export const entitySchema = z.strictObject({
   kind: z.literal('entity'),
   id,
-  components: z.array(component).max(128),
+  components: z.array(component).max(maxEntityComponents),
   relations: z.array(relationship).max(128).optional(),
-  rules: z.array(ruleSchema).max(128),
+  rules: z.array(ruleSchema).max(maxEntityRules),
 })
 const system = z.strictObject({
   kind: z.literal('system'),

@@ -172,7 +172,13 @@ try {
     const buzzer=when(deadline(ref('due')),emit('ring',gameTick()))
     // @ts-expect-error A continuously sampled expression cannot be an absolute deadline.
     deadline(gameTick())
-    import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead} from 'everlight-engine/animation'
+    import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead,marker,type Marker} from 'everlight-engine/animation'
+    const ring:Marker=marker(seconds(.5),emit('bell',gameTick()))
+    playhead('Elevator',playWhen(event('rise')),ring)
+    // @ts-expect-error Markers require a duration in seconds.
+    marker(.5,emit('bell'))
+    // @ts-expect-error A game trigger is not an effect.
+    marker(seconds(.5),event('ring'))
     const cursorPlan=compilePlayhead(playhead('Rise',playWhen(event('start')),pauseWhen(event('hold')),seekWhen(event('scrub'),payload())))
     import {defineFeature, type FeatureSource} from 'everlight-engine/composition'
     const locateClosing:FeatureSource={sourcePath:(path,part)=>path[2]==='rules'?['closes',part]:undefined}
@@ -531,6 +537,7 @@ try {
     if (i===3)await writeFile(join(root,'stride.clip.json'),text)
     if (i===4)await writeFile(join(root,'gait.blendTree.json'),text)
     if (i===5)await writeFile(join(root,'lift.playhead.json'),text)
+    if (i===6)await writeFile(join(root,'arrival.playhead.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -581,6 +588,12 @@ try {
   assert.equal(clockPreview.kind,'playhead')
   assert.equal(clockPreview.state.values['Lift.elapsed'],0.5)
   assert.equal(clockPreview.state.values['Lift.playing'],1)
+  const arrival=inspect('arrival.playhead.json','--at=1500ms')
+  assert.deepEqual(arrival.outputs.map(o=>[o.name,o.value]),[['bell',1000000],['open',1250000]])
+  const atBell=inspect('arrival.playhead.json','--at=1s','--snapshot')
+  assert.deepEqual(atBell.timers.map(t=>t.due),[1250000])
+  const atOpen=inspect('arrival.playhead.json','--at=1250ms','--ir')
+  assert.equal(atOpen.entities[0].rules[0].trigger.kind,'deadline')
   assert.equal(inspect('lift.playhead.json','--ir').entities[0].id,'Lift')
   await writeFile(join(root,'scrub.json'),JSON.stringify([{event:'scrub',at:1,value:3}]))
   const scrubbed=inspect('lift.playhead.json','--at=1250ms','--replay=scrub.json')

@@ -17,7 +17,13 @@ export const domainFeatures = Object.freeze({
         compilePlayheadResult({ kind: 'playhead', version: 1, ...options }),
         map((plan) => plan.entity),
       ),
-    { sourcePath: (path) => playheadSource(path) },
+    {
+      sourcePath(path, _part, options) {
+        const markers =
+          options && typeof options === 'object' && 'markers' in options ? options.markers : undefined
+        return playheadSource(path, 0, Array.isArray(markers) ? markers.length : 0)
+      },
+    },
   ),
   audioMeter: defineFeatureResult(
     meterSchema

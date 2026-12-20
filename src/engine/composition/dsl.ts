@@ -45,9 +45,10 @@ export const empty = () => compose()
 
 /** Source paths are local to one output fragment, before query expansion,
  * replacements and controllers alter the final entity or system index.
- * The returned path is relative to the feature's authored options. */
+ * The returned path is relative to the authored options. The standard
+ * library supplies a detached, frozen copy for variable-length expansions. */
 export type FeatureSource = {
-  readonly sourcePath?: (path: SourcePath, part: number) => SourcePath | undefined
+  readonly sourcePath?: (path: SourcePath, part: number, options?: unknown) => SourcePath | undefined
 }
 
 /** Extensions expand to the same data as built-ins. The factory stays in the authoring process. */

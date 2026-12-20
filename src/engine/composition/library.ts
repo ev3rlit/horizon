@@ -12,6 +12,7 @@ type ExpandedPart = (
   part: number,
   sourcePath?: FeatureSource['sourcePath'],
   offset?: number,
+  options?: unknown,
 ) => void
 export type GameLibrary = { expand(document: unknown, record?: ExpandedPart): readonly GamePart[] }
 export type TraceSource = (
@@ -25,13 +26,16 @@ export type TraceSource = (
 /** An optional observer keeps source locations in the authoring process only. */
 export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {
   const calls: number[] = []
-  const maps: FeatureSource['sourcePath'][] = []
-  const offsets: number[] = []
-  const parts = features.expand(document, (call, part, project, offset = 0) => {
+  const maps: Array<(path: SourcePath) => SourcePath | undefined> = []
+  const authored = new Map<number, unknown>()
+  const parts = features.expand(document, (call, part, project, offset = 0, options) => {
     calls[part] = call
     if (trace && project) {
-      maps[part] = project
-      offsets[part] = offset
+      // Capture once per invocation, never on the execution path. A later
+      // edit by the caller must not move a previously compiled diagnostic.
+      if (!authored.has(call)) authored.set(call, freeze(structuredClone(options)))
+      const input = authored.get(call)
+      maps[part] = (path) => project(path, offset, input)
     }
   })
   try {
@@ -43,14 +47,13 @@ export function expandGame(features: GameLibrary, document: unknown, trace?: Tra
           if (call === undefined) return
           const origin = ['compose', call, 'options']
           const project = maps[part]
-          const offset = offsets[part]
           trace(
             group,
             index,
             origin,
             project &&
               ((path) => {
-                const suffix = project([group, local, ...path.slice(2)], offset)
+                const suffix = project([group, local, ...path.slice(2)])
                 return suffix === undefined ? origin : [...origin, ...checkedPath(suffix)]
               }),
           )
@@ -142,7 +145,9 @@ export function library<const Features extends Record<string, Feature>>(features
         else values.push(parts as Output)
         if (record) {
           const project = sources.get(parsed.data.use)
-          for (let part = start; part < values.length; part++) record(index, part, project, part - start)
+          const options = (input as { options?: unknown }).options
+          for (let part = start; part < values.length; part++)
+            record(index, part, project, part - start, options)
         }
       } catch (error) {
         const cause = asIssue(error, 'compile', 'feature.failed')

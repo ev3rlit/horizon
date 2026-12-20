@@ -702,6 +702,8 @@ run.dispose()
 
 반환한 경로는 `options`를 기준으로 해석합니다. `undefined`면 호출 위치를 선택합니다. 데이터 조회로 만든 행은 `origin`에 행 번호와 필드를 기록하고 `source`에는 실제 파일의 조회문을 남깁니다. 기능을 다시 펼치거나 실행 계획에 위치 계산 함수를 저장하지 않습니다.
 
+출력 순서가 설정에 따라 달라진다면 `sourcePath(path, part, options)`의 세 번째 인수를 사용합니다. 표준 `library`는 원문을 추적할 때 호출마다 입력 설정을 한 번 복사하고 동결합니다. [재생 마커](animation.ko.md#재생-위치에-효과-놓기)는 앞에 생성한 마커 규칙 수를 읽어 그 뒤의 제어 명령을 원래 순번에 연결합니다.
+
 위치 계산기가 예외를 던지거나 잘못된 경로를 반환하면 원래 오류를 유지합니다. 원문 진단에는 `projectionError.code`로 `source.invalidProjection`이 남습니다. 시나리오에서 신호 연결 중 이미 위치가 필요한 경우에는 `error.context.projectionError`에 기록합니다.
 
 ## 편집 중 검사와 실행 미리보기

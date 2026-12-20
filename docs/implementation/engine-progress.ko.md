@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 재생 시계에 효과 선언하기
+
+- `6471c4f`의 예약으로 [재생 마커](../animation.ko.md#재생-위치에-효과-놓기)를 구현했다. `animation/{marker,playhead,track,index}.ts`와 `chrono/ticks.ts`, `composition/{dsl,frequency,library,schema}.ts`를 갱신했다. 마커는 같은 위치의 제어 명령보다 먼저 실행한다. 정지·탐색은 미래 예약을 다시 계산하고, 탐색으로 건너뛴 지점은 실행하지 않는다. 마커에 `wait`를 이미 걸었다면 시계를 멈춰도 이어진다. 직접 자기 시계를 고치는 효과와 소수 마이크로초는 원본에서 거부한다.
+- `artifacts/engine/markers-red.log`에서 API 부재, `markers-origin-red.log`에서 기능 확장 뒤 JSON·YAML 오류가 `controls`를 가리키는 문제를 확인했다. 원문을 추적할 때 `library`가 입력 설정을 호출당 한 번 복사·동결해 `sourcePath`에 넘긴다. `domains/features.ts`와 `tests/composition-feature-source.test.ts`에서 시스템 앞에 신호 연결이 추가되는 경우와 작성자 데이터가 바뀌는 경우를 확인했다.
+- `tests/composition-markers.test.ts`의 독립 BigInt 모델은 재생·탐색·정지 4,096단계, 위치 8개, 매 59번째 단계 저장과 복원을 대조한다. `markers-integration.log`에서 집중 54건·타입·합성 627건·월드 11개, `markers-schema.log`에서 스키마 39종에 정상 37건·거부 37건을 확인했다. `markers-guide.log` 애니메이션 문서 7개 예제와 `markers-installed.log` 설치 SDK의 `everlight-inspect` 마커 IR·출력·저장 검사 통과. 기존 월드 스키마와 소비자 검사의 추가 월드 둘은 보존했다.
+- 다음은 타이머 목록을 읽기 전용 데이터로 공개하고 Studio에서 다음 마커 위치·예약 시각·실제 출력을 구별해 검사한다. 마커는 시계의 절대 위치에 한 번씩 배치한다. 개별 트랙의 반복과 왕복에는 자동 적용하지 않는다.
+
 ## 2026-12-20 KST · ECS의 예약 시각 교체와 취소
 
 - `370825d` 이후 [예약 예제](../time-and-data.ko.md#ecs-값으로-예약-시각-바꾸기)처럼 `when(deadline(ref('due')), …)`를 추가했다. `composition/{schema,dsl,plan,schedule,simulation,snapshot,failure-paths}.ts`와 플러그인 권한, 재생 제어 충돌, 스키마 13종을 갱신했다. 미래의 절대 마이크로초를 한 번 예약하고 원자적 쓰기가 실패하면 예약을 보존한다. 같은 틱의 아직 처리하지 않은 형제만 복원한다. `schedule.deadline`은 쓰기 실패 경로에 나타나며, `schedule.continuous`는 연속 시각 의존성을 컴파일 단계에서 막는다.

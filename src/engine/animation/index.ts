@@ -21,6 +21,7 @@ export { sampleTrack } from '../composition/algebra.js'
 export type { TrackPreview } from './curve.js'
 export type { BlendPreview } from './profile.js'
 export type { BlendChannel } from './blend.js'
+export { marker, markerSchema, type Marker } from './marker.js'
 
 export {
   channel,

@@ -28,6 +28,7 @@ import {
   blendTree,
   compileBlendTree,
   playhead as makePlayhead,
+  marker,
   playWhen,
   seekWhen,
   compilePlayhead,
@@ -99,6 +100,15 @@ reject('playhead', cursor, 'event name is a string', (doc) => {
   doc.controls[0].trigger.name = 2
 })
 accept('game', game(compilePlayhead(cursor).entity), 'lowered clock with output ports')
+const strike = makePlayhead(cursor, marker(seconds(0.25), emit('note', gameTick())))
+accept('playhead', strike, 'a timed marker with a clock read')
+accept('game', game(compilePlayhead(strike).entity), 'marker lowered to a discrete deadline')
+reject('playhead', strike, 'a marker cannot be empty', (doc) => {
+  doc.markers[0].effects = []
+})
+reject('playhead', strike, 'a marker effect is a command', (doc) => {
+  doc.markers[0].effects[0] = gameTick()
+})
 const gauge = ref('Gauge', 'speed')
 const body = entity('Gauge', component('east', 3), component('south', 1), component('speed', 0))
 const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')

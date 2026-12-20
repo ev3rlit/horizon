@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { exactTicks } from '../chrono/ticks.js'
 import { checkTree, freeze } from '../declarations.js'
 import { readCurve, easingCode, type TrackPreview } from './curve.js'
 import {
@@ -83,10 +84,9 @@ export const pingPong = <U extends Unit>(source: Track<U>): Track<U> => ({ ...so
 export const once = <U extends Unit>(source: Track<U>): Track<U> => ({ ...source, mode: 'once' })
 
 function frameTick(time: number, index: number, previous: number, path: SourcePath) {
-  const raw = time * 1e6,
-    tick = Math.round(raw)
+  const tick = exactTicks(time)
   let code: string | undefined
-  if (Math.abs(raw - tick) > Number.EPSILON * raw) code = 'animation.precision'
+  if (tick === undefined) code = 'animation.precision'
   else if (index === 0 && tick !== 0) code = 'animation.origin'
   else if (index > 0 && tick <= previous) code = 'animation.order'
   if (code)
@@ -97,7 +97,7 @@ function frameTick(time: number, index: number, previous: number, path: SourcePa
         context: { time, previous: previous / 1e6 },
       }),
     )
-  return tick
+  return tick!
 }
 
 export function animationTick(time: number) {
