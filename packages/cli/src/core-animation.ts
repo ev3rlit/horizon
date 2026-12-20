@@ -1,5 +1,10 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
+  skeletonSchema,
+  compileSkeletonResult,
+  inspectSkeleton,
+  type JointPose,
+  type JointTransform,
   compilePlayheadResult,
   playheadSchema,
   playheadResult,

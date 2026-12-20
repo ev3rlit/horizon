@@ -655,6 +655,29 @@ node -e "const a=require('node:assert/strict')
 
 `create clip`은 채널 한 개, 클립 한 개 또는 두 종류가 섞인 배열을 읽는다. `--with`가 있으면 순서대로 덧붙인다. `compose clip`의 첫 입력은 기존 클립이며 `--with`가 필요하다. 채널은 1~128개이고 이름은 고유해야 한다. 같은 이름이 있으면 `error.context.first`에 처음 등장한 번호가 0부터 표시된다. `error.path`는 조립한 클립의 경로이고 `locations[].source`는 입력 파일의 경로다.
 
+### 보행 클립으로 발끝 위치 읽기
+
+`Walker`의 발목에서 발끝까지는 아래로 8cm, 앞으로 20cm다. 250ms에 클립의 `clearance`는 16cm, `pitch`는 5°다. 발목을 올린 뒤 회전하고 그 좌표계에서 발끝으로 이동한다.
+
+```sh
+walker=examples/walker.skeleton.yaml
+everlight validate skeleton -f "$walker" --pass-through |
+  everlight inspect skeleton --stdin --json > walker.rest.json
+everlight compile skeleton -f "$walker" --emit inputs --pass-through > walker.inputs.json
+everlight query clip -f examples/stride.clip.yaml --at 250ms --pass-through |
+  everlight query skeleton -f "$walker" --pose - --joint Toe --pass-through > toe.json
+node -e "const a=require('node:assert/strict'),v=require('./walker.rest.json').value
+  a.deepEqual(v.skeleton.order,['Ankle','Toe'])
+  a.deepEqual(v.rest.joints.Toe.position,[0,0,0.2])
+  a.deepEqual(require('./walker.inputs.json').map(x=>x.id),['clearance','pitch'])
+  const toe=require('./toe.json'),angle=Math.PI/36
+  a.equal(toe.space.unit,'m')
+  a.ok(Math.abs(toe.position[1]-(0.24-0.08*Math.cos(angle)-0.2*Math.sin(angle)))<1e-12)"
+```
+
+- `--pose`가 없으면 각 입력을 0으로 둔 기준 자세를 읽는다. `inspect skeleton`은 선언 순서와 계산 순서, 채널별 단위와 사용 위치를 포함한다. `query skeleton`에서 `--joint`를 생략하면 모든 관절이 나온다. 위치는 `space.unit`, 회전은 `[x,y,z,w]` 순서의 단위 쿼터니언이다.
+- `--pose`는 채널 이름별 수량을 받는다. `get schema pose`로 입력 모양을, `get schema joint-pose`로 계산 결과를 확인한다. 필요한 채널과 단위는 `compile skeleton --emit inputs`에 나온다. 추가 채널은 허용한다. 선언한 각도가 `deg`일 때 `rad`를 보내면 `unit.mismatch`와 해당 입력 위치가 돌아온다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

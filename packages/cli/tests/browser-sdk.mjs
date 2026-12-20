@@ -511,6 +511,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([stride, await get(join(dir, stride))])
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
+  const walkerSkeleton = builtins + 'walker.skeleton.yaml'
+  const channelsFile = 'walk.pose.json'
+  const walking = JSON.stringify(cli(['query', 'clip', '-f', stride, '--at', '250ms']).value)
+  await writeFile(join(dir, channelsFile), walking)
+  files.push([walkerSkeleton, await get(join(dir, walkerSkeleton))], [channelsFile, walking])
   const liftSignal = 'height.signal.json'
   const liftTime = cli(['compile', 'playhead', '-f', arrival, '--emit', 'time']).value
   const heightSignal = JSON.stringify(
@@ -674,6 +679,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'ui' },
       arguments: { file: dialFile, world: sceneFile, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'walker-rest',
+      verb: 'inspect',
+      resource: { kind: 'skeleton' },
+      arguments: { file: walkerSkeleton },
+    },
+    {
+      ...request,
+      requestId: 'walker-toe',
+      verb: 'query',
+      resource: { kind: 'skeleton' },
+      arguments: { file: walkerSkeleton, pose: channelsFile, joint: 'Toe' },
     },
     {
       ...request,
@@ -1502,6 +1521,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     const dialItems = byId.get('lift-dial').value.items
     assert.equal(dialItems.find((row) => row.id === 'needle').radians, Math.PI / 6)
     assert.equal(dialItems.find((row) => row.id === 'position').text, '0.5')
+    assert.deepEqual(byId.get('walker-rest').value.rest.joints.Toe.position, [0, 0, 0.2])
+    assert.ok(Math.abs(byId.get('walker-toe').value.position[1] - 0.1428732756031287) < 1e-12)
     assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])
     assert.deepEqual(byId.get('lift-height').value, { kind: 'quantity', unit: 'm', value: 2 })
     assert.equal(byId.get('lift-marker').value.due, 1625000)

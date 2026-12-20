@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H113a · 관절 계층과 채널별 자세 읽기
+
+- H112b `86fe508`에서 전용 tsc와 `node --import tsx --test packages/cli/tests/*.test.ts` 555건 통과. `npm --offline --no-update-notifier --prefix packages/cli run test:browser`로 UI·수식을 포함한 설치본 Chrome 159 응답 128건 일치, 작업자 5개 종료, 명령 안내서 115블록·SDK 3블록·링크 72개 확인. 관절 명령은 이 실행에 포함되지 않는다.
+- `packages/cli/src/{core-animation,index,skeletons}.ts`, `examples/walker.skeleton.yaml`, `tests/{skeleton.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `813fe92`의 `compileSkeletonResult`와 `inspectSkeleton`으로 계층, 기준 자세, 수량 입력, 이름으로 선택한 위치와 회전을 읽는다. 외부 채널의 `pose` 경로만 입력 파일에 연결하며 변환 중 넘침은 관절 단계에 남긴다.
+- 미지원 조합 3건과 Worker 테스트 변수 중복을 수정했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{skeleton,clips,clip-authoring,blend-trees,command-schema,completion-conditions}.test.ts` 28건 통과. `npm --prefix packages/cli run test:schemas` 688개 컴파일·743건 승인·834건 거부. 링크 73개. 안내서의 250ms 자세는 발끝 높이 0.1428732756031287m로 코어 검사기, SDK, 독립 삼각함수 계산과 일치했다.
+- 공통 검사 인계 경과. `node --import tsx packages/cli/src/main.ts validate source -f packages/cli/examples/walker.skeleton.yaml --json`은 처음에 `entities`에서 `schema.invalid`를 냈다. 작업 중인 `reviewer`가 형식을 인식한 뒤 성공했다. 같은 입력의 `preview source`는 새 `posture`가 CLI 응답에 없어 `command.result`다. 관절 조각의 조립과 출처를 먼저 검증하고 `39fa678`의 리그와 함께 미리보기 계약을 맞춘다.
+
 ## 2026-12-20 KST · H112b · 읽기 계획과 실행 권한 분리
 
 - `packages/cli/src/{observation-source,observations,signal-observation}.ts`, `tests/observation-source.test.ts`, `guides/sdk.ko.md`. 설명과 값 조회는 입력 충돌, 파일별 한 번 읽기, 세션 선택과 관찰 오류 처리를 공유한다. `explain formula|predicate`는 `describe signal`과 같이 계획만 연결한다. `query`를 실행할 때만 실제 시뮬레이션을 준비한다.

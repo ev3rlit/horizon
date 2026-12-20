@@ -706,6 +706,30 @@ try {
   const pose = await success(['query', 'clip', '-f', stride, '--at', '750ms'])
   const angle = await success(['query', 'clip', '-f', stride, '--at', '750ms', '--channel', 'pitch'])
   assert.deepEqual(pose.value.pitch, angle.value)
+  {
+    const walker = examples + 'walker.skeleton.yaml'
+    const body = ['skeleton', '-f', walker]
+    const host = { ...env, stdin: async () => JSON.stringify(pose.value) }
+    const info = await success(['validate', ...body])
+    assert.deepEqual(info.value.order, ['Ankle', 'Toe'])
+    for (const emit of ['skeleton', 'inputs', 'rest'])
+      await success(['compile', ...body, '--emit', emit])
+    await success(['inspect', ...body])
+    const posed = await success(['inspect', ...body, '--pose', '-'], host)
+    const full = await success(['query', ...body, '--pose', '-'], host)
+    assert.deepEqual(posed.value.pose, full.value)
+    const toe = await success(['query', ...body, '--pose', '-', '--joint', 'Toe'], host)
+    assert.deepEqual(toe.value.rotation, full.value.joints.Toe.rotation)
+    const invalid = structuredClone(toe)
+    invalid.value.rotation.pop()
+    sample(key('query', 'skeleton', 'response'), 'three-element quaternion', invalid, false)
+    const badFrame = structuredClone(full)
+    badFrame.value.space.unit = 'deg'
+    sample(key('query', 'skeleton', 'response'), 'angular length unit', badFrame, false)
+    const missing = structuredClone(posed)
+    delete missing.value.pose
+    sample(key('inspect', 'skeleton', 'response'), 'missing rest and sampled pose', missing, false)
+  }
   const damagedPose = structuredClone(pose)
   damagedPose.value.pitch.value = '30deg'
   sample(key('query', 'clip', 'response'), 'unnormalized angle', damagedPose, false)

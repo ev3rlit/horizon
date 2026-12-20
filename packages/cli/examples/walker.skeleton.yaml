@@ -1,0 +1,16 @@
+kind: skeleton
+version: 1
+space: {id: Walker, unit: m}
+joints:
+  - kind: joint
+    id: Toe
+    parent: Ankle
+    steps:
+      - {kind: offset, unit: m, xyz: [0, -0.08, 0.2]}
+  - kind: joint
+    id: Ankle
+    parent: null
+    steps:
+      - {kind: offset, unit: m, xyz: [0, 0.08, 0]}
+      - {kind: slide, axis: y, value: {kind: drive, id: clearance, unit: m}}
+      - {kind: turn, axis: x, value: {kind: drive, id: pitch, unit: deg}}
