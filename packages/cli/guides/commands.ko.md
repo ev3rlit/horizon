@@ -1001,6 +1001,12 @@ everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expressi
 
 `--where`는 컴포넌트와 숫자의 단일 비교다. 지원 기호는 `<`, `<=`, `==`, `!=`, `>=`, `>`다. 복합 조건은 `--predicate` 또는 질의 파일의 `predicate`에 엔진 조건식을 넣는다. `--query`와 개별 질의 옵션은 동시에 지정하지 않는다. `matched`는 개수 제한 전 결과다. 관계를 따라가려면 `--related-to entity/Scout --relation follows`처럼 출발점과 관계를 함께 지정한다. 수식과 조건식은 명시적인 참조와 등록 연산으로 작성한다. `query formula`의 예제 결과는 `warmth / speed`의 값 12.5다.
 
+게임에서 선언한 질의를 실행하려면 `get entities -f guild.json --named Nearby`처럼 이름을 준다. 엔진이 먼저 선언의 정렬, 제한과 관계 포함을 적용한다. 추가 조건과 `--limit`은 이 결과 안에서만 처리한다.
+
+- `--related-to Sun --relation members`는 역방향 역할로 길드원을 조회한다. `--related-to Sun --relation Membership --reverse`도 같은 방향이다. 연결이 없는 역할은 빈 목록을 반환한다. 선언과 연결 어디에도 없는 이름은 `query.relation`으로 거절한다.
+- `--include Learned,Progress`는 각 결과의 `relations`에 해당 연결을 담는다. 이름 질의에 이미 있는 관계도 유지한다. 역방향을 따라가도 연결의 `from`과 `to`는 선언한 방향이다. 관계의 숙련도나 단계는 `fields`에서 읽는다.
+- `--query` 문서에서는 `{"related":{"entity":"Sun","relation":"Membership","reverse":true},"include":["Learned","Progress"]}`처럼 쓴다. 세션에서도 같은 조건을 쓸 수 있다.
+
 ## 같은 검사 도구로 여러 응답 읽기
 
 [scout.inspector.yaml](../examples/scout.inspector.yaml)은 Scout 조회의 JSON 응답을 받아 열과 보온의 합, 이동 속도를 두 줄로 표시한다. 한 번 만든 도구를 서로 다른 시각에 재사용해 보자.

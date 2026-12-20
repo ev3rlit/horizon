@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E8 · 다중 관계와 이름 질의의 연결 정보 (EML-4·5·8, 사례 B~F)
+
+- `src/{entities,query,related}.ts`에서 `get entities --related-to Sun --relation members`, `--reverse`, `--include Learned,Progress`를 연결했다. 공개 `Simulation.relations`에서 방향과 순서를, `rows`에서 이름 질의의 정렬·제한·부가 연결을 받는다. 선언된 빈 관계, 알 수 없는 역할, 연결 속성과 원본 방향을 구별한다. `guides/commands.ko.md`에 질의 파일 예를 추가했다.
+- `tests/entity-relations.test.ts`. 최초에는 다중 관계 거절, 포함 관계 누락과 잘못된 역할의 위치 누락으로 3건 실패(`artifacts/cli/phase-e8-roles-before.log`). `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{entity-relations,query,field-query,observation-locations,stored-fields}.test.ts`는 격리 사본과 작업본 모두 19/19 통과(`phase-e8-{tests,live}*.log`). 숙련도 0.7은 Rowan의 Archery 연결에만 반영됐고 다시 연 세션에서 변경 이벤트도 한 건이었다.
+- `query.ts`에서 코어 세션이 별도로 바꾼 `graph.stored` 사용과 관련 import 두 부분은 이 커밋에서 제외한다. 다음은 실행 가능한 공식 B~F 예제와 동일한 선언·거절·확정 결과를 검증한다.
+
 ## 2026-12-20 KST · E7c · 보정과 마감 시각의 중첩 필드 경로 (EML-5·7·8)
 
 - `src/{boosts,contracts}.ts`에서 보정의 생성 대상·조회 필터·활성 결과에 엔진 `signalKeySchema`를 연결했다. `tests/field-timers.test.ts`의 `Bell.Sound.radius`가 생성에서 `schema.invalid`, 엔티티 조회에서 `command.result`를 냈던 것을 고쳤다(`phase-e7c-field-before.log`). `guides/commands.ko.md`에 경로 사용법을 추가했다.

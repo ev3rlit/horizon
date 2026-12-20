@@ -16,6 +16,7 @@ import { watchEntities } from './watch.js'
 import { entityRecipes, entitySchemas } from './entity-authoring.js'
 import { operation, type Resource } from './registry.js'
 import { entityQuery, queryOptions, page } from './query.js'
+import { relationNames } from './related.js'
 
 export const entity: Resource = {
   kind: 'entity',
@@ -23,7 +24,12 @@ export const entity: Resource = {
   identifier: entityId,
   schemas: entitySchemas,
   identifiers: identifiers((plan) => plan.ir.entities.map((row) => row.id)),
-  suggestions: { named: identifiers((plan) => plan.ir.queries?.map((query) => query.id) ?? []) },
+  suggestions: {
+    named: identifiers((plan) => plan.ir.queries?.map((query) => query.id) ?? []),
+    relation: identifiers(relationNames),
+    include: identifiers(relationNames),
+    relatedTo: identifiers((plan) => plan.ir.entities.map((row) => row.id)),
+  },
   summary: 'An entity in a private game simulation',
   operations: [
     ...entityRecipes,

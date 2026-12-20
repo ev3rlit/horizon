@@ -24,6 +24,7 @@ import { passThrough, readFile } from './contracts.js'
 import { readOperand, located, readSource, source, type Diagnose } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { entityId } from './program.js'
+import { edge, relatedFields, relations } from './related.js'
 import { storedColumns } from './linked-entity.js'
 import { parse, reject, inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -66,7 +67,7 @@ export const entityQuerySchema = z.strictObject({
     .optional(),
   predicate: conditionSchema.optional(),
   where: z.array(predicate).min(1).max(64).optional(),
-  related: z.strictObject({ entity: entityId, relation: entityId }).optional(),
+  ...relatedFields,
   sort: z
     .strictObject({
       component: entityId,
@@ -97,7 +98,9 @@ export const queryOptions = {
   select: text.describe('Components or fields to include, e.g. Health.current,Mass').optional(),
   sort: text.describe('Numeric field, optionally followed by :desc or :asc').optional(),
   relatedTo: text.describe('Follow a link from entity/<id>').optional(),
-  relation: entityId.describe('Outgoing relation name').optional(),
+  relation: entityId.describe('Forward or inverse relation name').optional(),
+  reverse: z.boolean().describe('Follow the role in the opposite direction').optional(),
+  include: text.describe('Include edges and attributes for these comma-separated roles').optional(),
   limit: limit.optional(),
 }
 type Options = z.infer<z.ZodObject<typeof queryOptions>>
@@ -196,7 +199,7 @@ export async function entityQuery(env: Environment, args: Options) {
   }
   if (args.layer && !args.within)
     reject('query.sphere', ['arguments', 'layer'], '레이어에는 공간 조건이 필요합니다.')
-  if (!!args.relatedTo !== !!args.relation)
+  if (!!args.relatedTo !== !!args.relation || (args.reverse !== undefined && !args.relatedTo))
     reject('query.relation', ['arguments', 'relation'], '관계와 출발 엔티티를 모두 지정하세요.')
   const [component, ...order] = args.sort?.split(':') ?? []
   const input = args.predicate ? await readOperand(env, args.predicate, 'predicate') : undefined
@@ -221,8 +224,13 @@ export async function entityQuery(env: Environment, args: Options) {
         sort: { ...field(component!), order: order.length ? order.join(':') : 'asc' },
       }),
       ...(args.relatedTo && {
-        related: { entity: args.relatedTo.replace(/^entity\//, ''), relation: args.relation },
+        related: {
+          entity: args.relatedTo.replace(/^entity\//, ''),
+          relation: args.relation,
+          ...(args.reverse !== undefined && { reverse: args.reverse }),
+        },
       }),
+      ...(args.include && { include: components(args.include) }),
       ...(args.limit !== undefined && { limit: args.limit }),
     },
     ['arguments'],
@@ -233,12 +241,18 @@ export const page = z.strictObject({
   time: z.number(),
   query: entityQuerySchema,
   matched: z.int().nonnegative(),
-  items: z.array(z.strictObject({ id: entityId, values: z.record(z.string(), z.json()) })),
+  items: z.array(
+    z.strictObject({
+      id: entityId,
+      values: z.record(z.string(), z.json()),
+      relations: z.record(entityId, z.array(edge)).optional(),
+    }),
+  ),
 })
 /** Membership and relationship traversal use the actual ECS layout. Sorting,
  * filtering and projection apply only to observations, never to game state. */
 function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[], plan?: GamePlan) {
-  const { where = [], sort, related, select } = query
+  const { where = [], sort, select } = query
   // Archetypes describe membership (including tags). A struct may yield many
   // numeric columns and a tag none. Never use the storage layout as membership.
   const members = new Set(run.graph.archetypes.flatMap((shape) => shape.components))
@@ -265,27 +279,14 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
   select?.forEach((item) => requireField(item, readable))
   if (sort) requireField(sort, numeric)
   const entities = new Set(run.ir.entities.map((e) => e.id))
-  const named = query.named && run.select(query.named)
+  const links = relations(run, query, entities)
   let ids = required.size ? run.query(...required) : [...entities]
   // Component membership alone does not imply a particular field exists.
   for (const scope of owners) {
     const present = new Set(scope)
     ids = ids.filter((id) => present.has(id))
   }
-  if (named) {
-    const candidates = new Set(ids)
-    ids = named.filter((id) => candidates.has(id))
-  }
-  if (related) {
-    if (!entities.has(related.entity))
-      reject('entity.missing', ['arguments', 'relatedTo'], '출발 엔티티가 없습니다.', {
-        id: related.entity,
-      })
-    const target = run.related(related.entity, related.relation)
-    if (!target)
-      reject('query.relation', ['arguments', 'relation'], '출발 엔티티에 이 관계가 없습니다.', related)
-    ids = ids.filter((id) => id === target)
-  }
+  ids = links.match(ids)
   const within = query.within
   if (within) {
     if (!bodies)
@@ -347,7 +348,11 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
     time: run.time,
     query,
     matched: matches.length,
-    items: Array.from(page, ([id, values]) => ({ id, values: Object.fromEntries(values) })),
+    items: Array.from(page, ([id, values]) => ({
+      id,
+      values: Object.fromEntries(values),
+      ...links.project(id),
+    })),
   }
 }
 
