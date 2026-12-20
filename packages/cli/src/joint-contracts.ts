@@ -2,6 +2,9 @@ import { z } from 'zod'
 import { unitSchema } from './core.js'
 import {
   skeletonSchema,
+  constraintSchema,
+  type ConstraintResult,
+  type ConstraintStep,
   type JointPose,
   type JointTransform,
   type inspectSkeleton,
@@ -43,6 +46,25 @@ export const skeletonSummary = z.strictObject({
     z.strictObject({ id, unit: unitSchema, uses: z.array(locationSchema.shape.path).nonempty() }),
   ),
 }) satisfies z.ZodType<ReturnType<typeof inspectSkeleton>>
+
+const constraintIndex = z.int().nonnegative()
+const constraintKey = z.strictObject({ index: constraintIndex, kind: constraintSchema.shape.kind })
+const constraintStep = constraintKey.extend({
+  after: z.array(constraintIndex),
+  reads: z.array(id),
+  writes: z.array(id),
+}) satisfies z.ZodType<ConstraintStep>
+export const constraintResult = constraintKey.extend({
+  status: z.enum(['reached', 'clamped']),
+  minimum: z.number().nonnegative(),
+  maximum: z.number().nonnegative(),
+  distance: z.number().nonnegative(),
+  residual: z.number().nonnegative(),
+}) satisfies z.ZodType<ConstraintResult>
+export const constraintTrace = z.strictObject({
+  steps: z.array(constraintStep),
+  results: z.array(constraintResult),
+})
 
 export const rigSummary = skeletonSummary.omit({ inputs: true }).extend({
   bindings: z.array(

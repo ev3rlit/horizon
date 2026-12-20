@@ -735,6 +735,17 @@ try {
     const incomplete = structuredClone(trail)
     incomplete.value.frames[0].position.pop()
     sample(key('trace', 'rig', 'response'), 'two coordinates', incomplete, false)
+    const arm = ['rig', '-f', examples + 'grab.rig.yaml']
+    const grip = await success(['inspect', ...arm, '--at', '750ms', '--trace'])
+    await success(['compile', ...arm, '--emit', 'constraints'])
+    const order = await success(['compile', ...arm, '--emit', 'steps'])
+    assert.deepEqual(order.value, grip.value.constraints.steps)
+    const negative = structuredClone(grip)
+    negative.value.constraints.results[0].residual = -1
+    sample(key('inspect', 'rig', 'response'), 'negative residual', negative, false)
+    const invalidOrder = structuredClone(order)
+    invalidOrder.value[0].after = [1.5]
+    sample(key('compile', 'rig', 'response'), 'fractional solver index', invalidOrder, false)
     const broken = structuredClone(frame)
     broken.value.rig.bindings[0].channels = []
     sample(key('inspect', 'rig', 'response'), 'unbound motion channel', broken, false)

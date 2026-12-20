@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H116a · 관절 제약의 실행 순서와 도달 거리
+
+- `packages/cli/src/{core-animation,joint-contracts,rigs,rig-trace}.ts`, `examples/grab.rig.yaml`, `tests/{rig-constraints.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `docs/animation.ko.md`의 팔을 재현했다. `compile rig --emit constraints|steps`는 선언 또는 실행 순서를 보여 준다. `inspect rig --trace`는 `RigPlan.trace`를 사용하고 경로 표본 계산이 실패하면 `observed.sample`과 `observed.time`을 원문 위치와 함께 남긴다.
+- 추가 전 3건 모두 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{rig-constraints,rig-trace,rig-replace,rig,command-schema}.test.ts` 19건, `npm --prefix packages/cli run test:schemas` 716개 컴파일, 809건 승인·873건 거부. 검사기와 가이드 모두 250ms에 손목 1m, 750ms에 손목 2m와 잔여 1m 확인. 도달 불가, 순환·중복 제약의 위치와 원문 보존 확인. 제약이 없는 경우에도 명시한 `--trace`는 빈 순서와 결과를 준다.
+- 다음은 `twoBone`·`reach` 생성자와 `constrainResult`로 제약 조각을 만들고 합치는 작업이다. 합성 전후 순서와 별도 제약 파일의 원문 위치를 검증한다. `reviewer`의 새 `traceConstraints`는 작업 트리에서 확인했지만 현 코어 배포본에 아직 없으므로 따로 검증한다.
+
 ## 2026-12-20 KST · H115b · 관절 변환 작성과 재사용
 
 - `packages/cli/src/{index,core-animation,joint-steps}.ts`, `tests/{joint-step.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create joint-step offset|slide|turn`을 기존 `create|compose joint`에 직접 연결한다. `--axis`와 `--vector`, 상수와 구동 채널, 수량 파일의 조건을 선언했다. `--measure`만 파일 권한을 추가로 요구한다. 단위는 평가 결과에서 확인하고 식 원문은 IR에 남긴다. 영벡터와 전체 좌표계의 일치는 계층 컴파일에서 검사한다.

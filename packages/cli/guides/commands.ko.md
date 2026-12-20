@@ -762,6 +762,28 @@ node -e "const a=require('node:assert/strict'),p=require('./toe.path.json')
 - `get schema rig-timeline`은 1~4096개 표본으로 이루어진 배열의 규격이다. `at`은 초 단위 수나 기간 문자열이다. 블렌드 트리는 각 표본에 `driver: {kind: quantity, unit: m/s, value: 5}` 같은 수량이나 단위 변환식을 더할 수 있다. 생략한 행은 매번 첫 기준점을 사용한다.
 - 결과는 `get schema joint-trace`로 확인한다. 위치와 회전은 `query rig --joint`와 순서가 같다. 잘못된 행이 있으면 전체 요청이 실패한다. `locations[].source`의 첫 번호가 입력에서 문제가 생긴 행이다. 관절 변환 자체의 실패는 리그 원문을 가리킨다.
 
+### 팔이 손잡이에 닿는지 확인하기
+
+`grab.rig.yaml`은 길이가 각각 1m인 위팔과 아래팔로 움직이는 손잡이를 잡는 예제다. `Wrist`가 닿지 않으면 `outside: clamp`에 따라 닿을 수 있는 가장 가까운 지점까지 팔을 편다.
+
+```sh
+arm=examples/grab.rig.yaml
+everlight compile rig -f "$arm" --emit steps --pass-through > arm.steps.json
+everlight inspect rig -f "$arm" --at 250ms --trace --json > arm.near.json
+everlight inspect rig -f "$arm" --at 750ms --trace --json > arm.far.json
+node -e "const a=require('node:assert/strict'),near=require('./arm.near.json').value
+  const far=require('./arm.far.json').value
+  a.deepEqual(far.constraints.steps,require('./arm.steps.json'))
+  a.equal(near.constraints.results[0].status,'reached')
+  a.deepEqual(near.pose.joints.Wrist.position,[1,0,0])
+  a.equal(far.constraints.results[0].status,'clamped')
+  a.equal(far.constraints.results[0].residual,1)
+  a.deepEqual(far.pose.joints.Wrist.position,[2,0,0])"
+```
+
+- `compile rig --emit constraints`는 선언한 순서를, `--emit steps`는 읽고 바꾸는 관절과 의존 관계를 실행 순서로 보여 준다. `after`는 먼저 계산해야 하는 제약의 선언 번호다. 번호는 0부터 시작한다.
+- `inspect rig --trace`는 한 자세의 제약 계산을 설명한다. `distance`와 `residual`은 좌표계의 길이 단위다. `trace rig --joint Wrist --timeline`은 여러 자세에서 손목의 경로를 읽는다. `outside: reject`로 도달하지 못하면 `animation.unreachable`, 목표 참조 위치, 실패한 `observed.sample` 번호와 `observed.time`을 반환한다. 성공한 앞 표본은 보내지 않는다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

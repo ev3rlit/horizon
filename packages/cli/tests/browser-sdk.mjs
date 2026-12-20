@@ -512,6 +512,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
   const walkerSkeleton = builtins + 'walker.skeleton.yaml'
+  const grip = builtins + 'grab.rig.yaml'
+  files.push([grip, await get(join(dir, grip))])
   const rigFile = 'walker.rig.json'
   const linkedRig = JSON.stringify(
     cli(['create', 'rig', '-f', walkerSkeleton, '--motion', stride]).value,
@@ -689,6 +691,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'ui' },
       arguments: { file: dialFile, world: sceneFile, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'grip-preview',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: grip, at: '250ms' },
+    },
+    {
+      ...request,
+      requestId: 'grip-clamp',
+      verb: 'inspect',
+      resource: { kind: 'rig' },
+      arguments: { file: grip, at: '750ms', trace: true },
     },
     {
       ...request,
@@ -1571,6 +1587,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
+    assert.equal(byId.get('grip-clamp').value.constraints.results[0].residual, 1)
     assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))
     assert.deepEqual(byId.get('step-toe').value, byId.get('walker-toe').value)
     const steps = byId.get('step-trace').value.frames

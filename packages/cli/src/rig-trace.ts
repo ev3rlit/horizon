@@ -4,7 +4,7 @@ import { skeletonSchema, type RigPlan } from './core-animation.js'
 import { located, readOperand, type SourceDocument } from './input.js'
 import { jointId, jointTransform, requireJoint } from './joint-contracts.js'
 import { elapsed } from './program.js'
-import { checkCancelled, text, unwrap, type Environment } from './protocol.js'
+import { checkCancelled, ObservedFailure, text, unwrap, type Environment } from './protocol.js'
 
 const limit = 4096
 export const timeline = z
@@ -55,7 +55,12 @@ export async function traceJoint(
         if (error.path[0] === 'time') return input.diagnoseWith(() => [i, 'at'])(error)
         return doc.diagnose(error)
       },
-      () => unwrap(plan.readInto(buffer, time, driver)),
+      () => {
+        const result = plan.readInto(buffer, time, driver)
+        if (!result.ok)
+          throw new ObservedFailure(result.error, { sample: i, time, ...(driver && { driver }) })
+        return result.value
+      },
     )
     const p = slot * 3,
       q = slot * 4

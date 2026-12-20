@@ -1,0 +1,42 @@
+kind: rig
+version: 1
+skeleton:
+  kind: skeleton
+  version: 1
+  space: {id: Deck, unit: m}
+  joints:
+    - {kind: joint, id: Shoulder, parent: null, steps: []}
+    - kind: joint
+      id: Elbow
+      parent: Shoulder
+      steps:
+        - {kind: offset, unit: m, xyz: [1, 0, 0]}
+    - kind: joint
+      id: Wrist
+      parent: Elbow
+      steps:
+        - {kind: offset, unit: m, xyz: [1, 0, 0]}
+    - kind: joint
+      id: Handle
+      parent: null
+      steps:
+        - {kind: slide, axis: x, value: {kind: drive, id: travel, unit: m}}
+motion:
+  kind: clip
+  version: 1
+  channels:
+    - kind: channel
+      id: travel
+      track:
+        kind: track
+        version: 1
+        unit: m
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+          - {kind: keyframe, at: 1, value: {kind: quantity, unit: m, value: 4}, ease: {kind: linear}}
+constraints:
+  - kind: reach
+    chain: {kind: twoBone, root: Shoulder, hinge: Elbow, tip: Wrist, pole: y}
+    target: Handle
+    outside: clamp

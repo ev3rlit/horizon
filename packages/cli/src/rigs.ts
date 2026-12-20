@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { quantitySchema } from './core.js'
-import { compileRigResult, inspectRig, rigSchema } from './core-animation.js'
+import { compileRigResult, constraintSchema, inspectRig, rigSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readSource, source, type Source } from './input.js'
 import {
+  constraintTrace,
   jointId,
   jointPose,
   jointReading,
@@ -32,7 +33,11 @@ async function prepare(env: Environment, args: Source) {
   return { doc, plan }
 }
 
-async function read(env: Environment, args: z.output<typeof sample>, joint?: string) {
+async function read(
+  env: Environment,
+  args: z.output<typeof sample> & { trace?: boolean },
+  joint?: string,
+) {
   const time = elapsed(args.at ?? '0')
   const files = comparisonInputs(env)
   const { doc, plan } = await prepare(files, args)
@@ -44,10 +49,13 @@ async function read(env: Environment, args: z.output<typeof sample>, joint?: str
     })
   }
   const control = plan.driver ? await driverInput(files, plan.driver, args) : undefined
-  const pose = located(overlaidSource(doc.diagnose, ['driver'], control?.doc?.diagnose), () =>
-    unwrap(plan.read(time, control?.driver)),
-  )
-  return { plan, time, pose, ...(control && { driver: control.driver }) }
+  const driver = control?.driver
+  const frame = located(overlaidSource(doc.diagnose, ['driver'], control?.doc?.diagnose), () => {
+    if (!args.trace) return { pose: unwrap(plan.read(time, driver)) }
+    const { pose, constraints } = unwrap(plan.trace(time, driver))
+    return { pose, constraints: { steps: plan.constraints, results: constraints } }
+  })
+  return { plan, time, ...frame, ...(driver && { driver }) }
 }
 
 export const rigs: Resource = {
@@ -57,6 +65,8 @@ export const rigs: Resource = {
   schemas: {
     rig: rigSchema,
     'rig-summary': rigSummary,
+    'rig-constraint': constraintSchema,
+    'constraint-trace': constraintTrace,
     'rig-motion': motion,
     'rig-timeline': timeline,
     'joint-trace': jointTrace,
@@ -97,15 +107,32 @@ export const rigs: Resource = {
     operation({
       ...readFile,
       verb: 'compile',
-      summary: 'Return a linked declaration, component, binding table or rest pose',
-      args: input.extend({ emit: z.enum(['rig', 'skeleton', 'motion', 'bindings', 'rest']).optional() }),
-      result: z.union([rigSchema, skeleton, motion, rigSummary.shape.bindings, jointPose]),
+      summary:
+        'Return the rig, one part, bindings, rest pose, declared constraints or ordered solver steps',
+      args: input.extend({
+        emit: z
+          .enum(['rig', 'skeleton', 'motion', 'bindings', 'rest', 'constraints', 'steps'])
+          .optional(),
+      }),
+      result: z.union([
+        rigSchema,
+        skeleton,
+        motion,
+        rigSummary.shape.bindings,
+        jointPose,
+        z.array(constraintSchema),
+        constraintTrace.shape.steps,
+      ]),
       async run({ env }, args) {
         const { plan } = await prepare(env, args)
         switch (args.emit) {
           case 'motion':
           case 'skeleton':
             return plan.ir[args.emit]
+          case 'steps':
+            return plan.constraints
+          case 'constraints':
+            return plan.ir.constraints ?? []
           case 'bindings':
           case 'rest':
             return plan[args.emit]
@@ -118,7 +145,9 @@ export const rigs: Resource = {
       ...readFile,
       verb: 'inspect',
       summary: 'Inspect channel bindings, driver and joint pose at a time',
-      args: sample,
+      args: sample.extend({
+        trace: z.boolean().describe('Include constraint execution order and reach distances').optional(),
+      }),
       conditions: driverConditions,
       result: z.strictObject({
         kind,
@@ -126,6 +155,7 @@ export const rigs: Resource = {
         time: z.number(),
         driver: quantitySchema.optional(),
         pose: jointPose,
+        constraints: constraintTrace.optional(),
       }),
       async run({ env }, args) {
         const { plan, ...sample } = await read(env, args)
