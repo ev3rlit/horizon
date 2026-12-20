@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 두 좌표 열로 공간 필드 일괄 조회
+
+- `f64c8cc`에서 이어진 `artifacts/engine/field-install.log`의 설치 소비자와 언어 서버가 통과했다. `src/engine/field/{index,scalar,grid,buffer}.ts`에 `readMany(space, x, z)`를 구현했다. 입력 배열과 반환 배열의 수명을 분리했다. 전송으로 분리된 버퍼와 공유 메모리, 길이와 좌표 오류는 데이터로 보고한다. `['z', 2]`의 한 지점이 실패하면 부분 결과를 공개하지 않는다.
+- `tests/composition-field-batch.test.ts`·[필드 예제](../field.ko.md)를 추가했다. `scalar-batch-red.log`의 누락을 수정하고, `batch-validated.log`에서 직사각 격자 64개·65,536개 정수 가중합과 비교했다. 접근자를 실행하지 않는지도 검사했다. 집중 11건, 타입, 빌드, 전체 합성 477건과 월드 11개 통과.
+- `node artifacts/engine/field-batch.mjs`로 128×128 격자를 준비하고 8,192개 지점을 비교했다. 최초 대조군끼리도 편차가 컸다. `scalar-batch-abba.log`에서 같은 입력으로 각 방식을 번갈아 20회씩 측정한 4회차 중앙값은 기존 단건 반복 7.895~8.214 ms, 일괄 1.132~1.371 ms였다. 매번 전체 결과 배열을 대조했다. 기준점은 한 장비와 입력 한 종류다. 다음은 실제 압축 고도 자료의 일부를 이웃 한 칸과 함께 꺼내 이 API와 `readElevation`으로 경계 양쪽을 검증하는 것이다. 설치 검사는 두 기능을 묶어 수행한다.
+
 ## 2026-12-20 KST · 공간 필드 검사와 좌표 진단을 Studio·CLI·언어 서버에서 통일
 
 - `9608d8e` 뒤 `src/engine/{language/index,review}.ts`·`src/studio/SourceInspector.tsx`·`packages/cli/src/{core,review}.ts`에 필드 요약을 연결했다. `tests/composition-spatial-review.test.ts`, `packages/cli/tests/spatial-review.test.ts`, `tests/{language-protocol,studio-source}.mjs`와 [언어 도구 문서](../language-server.ko.md)를 갱신했다. CLI의 공통 내보내기는 한 줄만 분리했다.

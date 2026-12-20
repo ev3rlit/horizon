@@ -116,8 +116,10 @@ export function prepare<S extends Space, U extends Unit>(field: Field<S, U>, pat
   let min = Infinity,
     max = -Infinity,
     single = true
+  const cell = [...path, 'values', 0]
   for (let i = 0; i < values.length; i++) {
-    const value = checkedValue(unit, values[i], [...path, 'values', i])
+    cell[cell.length - 1] = i
+    const value = checkedValue(unit, values[i], cell)
     if (Math.fround(value) !== value) single = false
     min = Math.min(min, value)
     max = Math.max(max, value)
@@ -132,7 +134,7 @@ export function prepare<S extends Space, U extends Unit>(field: Field<S, U>, pat
           ? monotoneFloatGrid
           : monotoneGrid
   const bounds = Object.freeze({ unit, min, max })
-  function read(xValue: number, zValue: number, path: SourcePath, phase: ErrorPhase) {
+  function read(xValue: number, zValue: number, path: SourcePath, phase: ErrorPhase, index?: number) {
     if (edge === 'reject') {
       const axis =
         xValue < lattice.x.min || xValue > lattice.x.max
@@ -146,7 +148,7 @@ export function prepare<S extends Space, U extends Unit>(field: Field<S, U>, pat
           issue('field.outside', {
             phase,
             kind: 'rejection',
-            path: [...path, axis],
+            path: index === undefined ? [...path, axis] : [...path, axis, index],
             context: {
               space: lattice.space.id,
               unit: lattice.space.unit,

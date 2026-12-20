@@ -72,3 +72,26 @@ at:
 ```
 
 [필드 스키마](field.schema.json)와 [계산식 스키마](measure.schema.json)는 각각 `everlight-inspect --schema=field`와 `--schema=measure`로 읽을 수 있다. 배열 길이가 격자 크기와 다르면 `field.shape`, 축이 뒤집히면 `field.axis`, 인접한 점을 수치로 구별할 수 없으면 `field.resolution`이다. 위치의 이름이 다르면 `field.space`, 길이 단위가 다르면 `unit.mismatch`가 발생한다. 위의 네 번째 기온을 −300으로 바꾸면 `unit.absoluteZero`가 `field.values[3]`을 가리킨다.
+
+## 많은 위치를 한 번에 읽기
+
+`readMany`는 한 좌표계의 X와 Z를 별도 배열로 받는다. 두 배열은 같은 길이의 `Float32Array` 또는 `Float64Array`여야 한다. 반환하는 `values`는 호출자가 소유하는 새 `Float64Array`다. 원래 열을 순서대로 읽으므로 결과의 인덱스가 입력의 인덱스와 일치한다.
+
+```js
+import assert from 'node:assert/strict'
+import { axis, compileField, lattice, scalarField, space } from 'everlight-engine/field'
+
+const ridge = space('Ridge', 'm')
+const sites = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))
+const air = compileField(scalarField(sites, 'degC', [-10, -5, 0, -2, 3, 8]))
+const x = Float64Array.of(-10, 5, 10)
+const z = Float32Array.of(0, 2, 4)
+const readings = air.readMany(ridge, x, z)
+assert.ok(readings.ok)
+assert.equal(readings.value.unit, 'degC')
+assert.deepEqual([...readings.value.values], [-10, 1.5, 8])
+z[2] = 5
+assert.deepEqual(air.readMany(ridge, x, z).error.path, ['z', 2])
+```
+
+잘못된 위치가 있으면 부분 결과를 폐기한다. 앞에서부터 첫 오류의 축과 인덱스를 보고하고 입력 배열을 그대로 보존한다. 두 열 길이가 다르면 `field.length`, 공유 메모리나 이미 이전한 버퍼를 넘기면 `field.buffer`, 유한수가 아닌 좌표는 `math.nonFinite`다. 검사 도중에 다른 작업자가 값을 바꿀 수 있는 공유 메모리는 로컬 배열로 복사한 후 넘긴다.

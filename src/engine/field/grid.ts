@@ -1,6 +1,7 @@
+import type { Samples } from './buffer.js'
+
 /** Row-major samples. Callers map their own space, units and edge policy
  * to fractional indices in [0, columns - 1] × [0, rows - 1]. */
-type Samples = Float32Array | Float64Array
 export type GridReader = (values: Samples, columns: number, rows: number, x: number, z: number) => number
 
 export const nearestGrid: GridReader = (values, columns, _rows, x, z) =>
