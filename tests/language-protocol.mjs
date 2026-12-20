@@ -297,6 +297,45 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(measure)
+    const spatial = 'untitled:ridge.field.json'
+    const ridge = { id: 'Ridge', unit: 'm' }
+    const weather = {
+      kind: 'scalarField',
+      version: 1,
+      lattice: { space: ridge, x: { min: -10, max: 10, count: 3 }, z: { min: 0, max: 4, count: 2 } },
+      filter: 'mon',
+      edge: 'reject',
+      unit: 'degC',
+      values: [-10, -5, 0, -2, 3, 8],
+    }
+    const mapDoc = JSON.stringify(weather)
+    const badFilter = (await open(spatial, 'json', mapDoc)).diagnostics[0]
+    assert.deepEqual(badFilter.data.source, ['filter'])
+    const interpolation = (await complete(spatial, column(mapDoc.indexOf('"mon"') + 4))).items.find(
+      (choice) => choice.label === 'monotone',
+    )
+    assert.ok(interpolation)
+    assert.deepEqual(
+      (
+        await change(spatial, 2, {
+          range: interpolation.textEdit.range,
+          text: interpolation.textEdit.newText,
+        })
+      ).diagnostics,
+      [],
+    )
+    await close(spatial)
+    const reading = 'untitled:station.measure.json'
+    const position = JSON.stringify({
+      kind: 'sample',
+      field: { ...weather, filter: 'linear' },
+      at: { space: ridge, x: 12, z: 2 },
+    })
+    const beyond = (await open(reading, 'json', position)).diagnostics[0]
+    assert.equal(beyond.code, 'field.outside')
+    assert.deepEqual(beyond.data.source, ['at', 'x'])
+    assert.deepEqual((await change(reading, 2, replace(position, '"x":12', '"x":5'))).diagnostics, [])
+    await close(reading)
     const wireUri = 'untitled:gravity.signals.json'
     const tick = { kind: 'cadence', id: 'physics', trigger: { kind: 'frequency', count: 60, window: 1 } }
     const microphone = 'untitled:music.meter.yaml'

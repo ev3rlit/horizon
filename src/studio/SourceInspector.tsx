@@ -17,11 +17,19 @@ import { diagnosticPage } from '../engine/diagnostic-page'
 import { download } from '../host/download'
 import type { Diagnostic } from '../engine/authoring'
 import type { World } from '../engine/world'
+import type { Unit } from '../engine/units'
 import { review } from './review-task'
 import type { Review, ReviewRequest } from './source-review'
 import './source-inspector.css'
 
 const limit = 4 * 1024 * 1024
+const unitLabels: Partial<Record<Unit, string>> = {
+  'm/s2': 'm/s²',
+  degC: '°C',
+  deltaK: 'K 차이',
+  normalized: '(정규화)',
+}
+const unitLabel = (unit: Unit) => unitLabels[unit] ?? unit
 const labels = {
   game: '게임',
   features: '기능 합성',
@@ -34,6 +42,7 @@ const labels = {
   room: '서버 저장 파일',
   trials: '반복 실험',
   measure: '단위 계산',
+  scalarField: '공간 필드',
   signals: '신호 연결',
   meter: '음량계',
   verticalBody: '수직 운동',
@@ -443,11 +452,44 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
+              {result.field && (
+                <>
+                  <dt>좌표계</dt>
+                  <dd>
+                    {result.field.lattice.space.id} · {result.field.lattice.space.unit}
+                  </dd>
+                  <dt>격자</dt>
+                  <dd>
+                    {result.field.lattice.x.count} × {result.field.lattice.z.count}
+                  </dd>
+                  <dt>X 범위</dt>
+                  <dd>
+                    {result.field.lattice.x.min} ~ {result.field.lattice.x.max}{' '}
+                    {result.field.lattice.space.unit}
+                  </dd>
+                  <dt>Z 범위</dt>
+                  <dd>
+                    {result.field.lattice.z.min} ~ {result.field.lattice.z.max}{' '}
+                    {result.field.lattice.space.unit}
+                  </dd>
+                  <dt>표본 범위</dt>
+                  <dd>
+                    {result.field.bounds.min} ~ {result.field.bounds.max}{' '}
+                    {unitLabel(result.field.bounds.unit)}
+                  </dd>
+                  <dt>보간</dt>
+                  <dd>
+                    {{ linear: '쌍선형', nearest: '최근접', monotone: '단조 3차' }[result.field.filter]}
+                  </dd>
+                  <dt>영역 밖</dt>
+                  <dd>{result.field.edge === 'reject' ? '거부' : '가장자리 값 사용'}</dd>
+                </>
+              )}
               {result.measure && (
                 <>
                   <dt>계산 결과</dt>
                   <dd>
-                    {result.measure.value} {result.measure.unit}
+                    {result.measure.value} {unitLabel(result.measure.unit)}
                   </dd>
                 </>
               )}
@@ -511,7 +553,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
-              {!result.measure && (
+              {!result.measure && !result.field && (
                 <>
                   <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
                   <dd>{result.time}초</dd>
@@ -533,8 +575,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <dd className="source-packages">
                     {readings.map(({ target, value, unit }) => (
                       <span key={target} data-signal>
-                        {target} · {Number(value.toPrecision(12))}{' '}
-                        {unit === 'm/s2' ? 'm/s²' : unit === 'normalized' ? '(정규화)' : unit}
+                        {target} · {Number(value.toPrecision(12))} {unitLabel(unit)}
                       </span>
                     ))}
                     {result.signals && result.signals.bindings > readings.length && (

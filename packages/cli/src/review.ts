@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   declarationSource,
+  fieldSummarySchema,
   languageTools,
   partSummarySchema,
   pluginLockSchema,
@@ -56,6 +57,7 @@ const linked = z.strictObject({
     'streaming',
     'trials',
     'measure',
+    'scalarField',
     'signals',
     'meter',
     'verticalBody',
@@ -67,6 +69,7 @@ const linked = z.strictObject({
   streaming: streaming.optional(),
   trials: z.strictObject({ runs: z.int().positive(), signals: z.int().positive() }).optional(),
   measure: quantitySchema.optional(),
+  field: fieldSummarySchema.optional(),
   part: partSummarySchema.optional(),
   signals: z
     .strictObject({

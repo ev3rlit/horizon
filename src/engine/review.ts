@@ -25,6 +25,7 @@ import {
 } from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
 import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
+import { compileField, inspectField } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
@@ -58,6 +59,7 @@ type Linked = {
     | 'streaming'
     | 'trials'
     | 'measure'
+    | 'scalarField'
     | 'signals'
     | 'meter'
     | 'verticalBody'
@@ -69,6 +71,7 @@ type Linked = {
   streaming?: StreamSummary
   trials?: { runs: number; signals: number }
   measure?: Quantity
+  field?: ReturnType<typeof inspectField>
   part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
@@ -203,6 +206,11 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'scalarField') {
+        const field = inspectField(compileField(doc))
+        const linked: Linked = { ok: true, kind: 'scalarField', entities: 0, rules: 0, field }
+        return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
+      }
       if (measureKindSchema.safeParse(tag).success) {
         const result = measureResult(doc)
         if (!result.ok) return failure(result.error)

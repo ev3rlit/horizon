@@ -25,6 +25,7 @@ import {
 import { scenario, cueAt } from '../src/engine/scenario.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange } from '../src/engine/units/index.ts'
+import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
 import { streaming, meters, grid, asset, chunk } from '../src/engine/streaming/index.ts'
@@ -149,6 +150,15 @@ await writeFile(wiringFile, wiringText)
 const measureText = stringify(per(quantity('m', 100), quantity('s', 5)))
 const measureFile = join(output, 'speed.measure.yaml')
 await writeFile(measureFile, measureText)
+const ridge = space('Ridge', 'm')
+const stations = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))
+const breeze = scalarField(stations, 'degC', [-10, -5, 0, -2, 3, 8])
+const fieldText = stringify(breeze)
+const fieldFile = join(output, 'wind.field.yaml')
+const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
+const stationFile = join(output, 'station.measure.json')
+await writeFile(fieldFile, fieldText)
+await writeFile(stationFile, stationText)
 const sound = cadence('recording', frequency(2))
 const music = audioMeter('Music', sound)
 const shape = {
@@ -208,6 +218,8 @@ const samples = [
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
+  ['cold.field.yaml', stringify({ ...breeze, values: [-10, -5, 0, -301, 3, 8] })],
+  ['edge.measure.json', JSON.stringify(sample(breeze, point(ridge, 12, 2)), null, 2)],
 ]
 const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
 const tooMany = orchard.replace('trees: 2,', 'trees: 20,')
@@ -246,13 +258,21 @@ for (const [name, text, ...args] of samples) {
       'tsx',
       'scripts/inspect-game.ts',
       file,
-      ...(name.endsWith('.measure.yaml') ? [] : ['--at=1s']),
+      ...(/\.(?:measure|field)\.(?:json|yaml)$/.test(name) ? [] : ['--at=1s']),
       ...args,
     ],
     { encoding: 'utf8' },
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'cold.field.yaml') {
+    assert.equal(result.error.code, 'unit.absoluteZero')
+    assert.deepEqual(result.locations[0].source, ['values', 3])
+  }
+  if (name === 'edge.measure.json') {
+    assert.equal(result.error.code, 'field.outside')
+    assert.deepEqual(result.locations[0].source, ['at', 'x'])
+  }
   if (name === 'overflow.motion.json') {
     assert.equal(result.error.code, 'math.nonFinite')
     assert.deepEqual(result.locations[0].source, ['height'])
@@ -392,6 +412,21 @@ async function check(page, app) {
   const calculated = await summary(measureFile, measureText)
   assert.deepEqual(calculated, ['단위 계산', '20 m/s'])
   await page.screenshot({ path: join(output, 'speed.png') })
+  const mapPreview = await summary(fieldFile, fieldText)
+  assert.deepEqual(mapPreview, [
+    '공간 필드',
+    'Ridge · m',
+    '3 × 2',
+    '-10 ~ 10 m',
+    '0 ~ 4 m',
+    '-10 ~ 8 °C',
+    '쌍선형',
+    '거부',
+  ])
+  await page.screenshot({ path: join(output, 'field.png') })
+  const stationPreview = await summary(stationFile, stationText)
+  assert.deepEqual(stationPreview, ['단위 계산', '1.5 °C'])
+  await page.screenshot({ path: join(output, 'station.png') })
   const signalPreview = await summary(wiringFile, wiringText)
   assert.deepEqual(signalPreview, [
     '신호 연결',
@@ -538,6 +573,7 @@ async function check(page, app) {
   const fixed = duplicate.replace('Scout, heat: 65', 'Porter, heat: 65')
   await editor.fill(fixed)
   assert.equal(await panel.locator('[data-diagnostic]').count(), 0)
+  await panel.getByRole('combobox', { name: '선언 형식' }).selectOption('yaml')
   await editor.press('Control+Enter')
   await report.filter({ hasText: '검사 통과' }).waitFor()
   assert.match(await panel.innerText(), /엔티티\s*2/)
@@ -694,6 +730,8 @@ async function check(page, app) {
         studyPreview,
         selected,
         calculated,
+        mapPreview,
+        stationPreview,
         signalPreview,
         meterPreview,
         motionPreview,

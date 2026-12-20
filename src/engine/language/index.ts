@@ -33,6 +33,7 @@ import { taskSchema } from '../tasks.js'
 import { streamingSchema } from '../streaming/schema.js'
 import { signalsSchema } from '../signals/schema.js'
 import { measureSchema, measureKindSchema } from '../units/index.js'
+import { fieldSchema } from '../field/scalar.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
@@ -56,6 +57,7 @@ const linked = new Set<z.ZodType>([
   trialsSchema,
   signalsSchema,
   measureSchema,
+  fieldSchema,
 ])
 
 const tagged = new Map<string, z.ZodType>([
@@ -79,6 +81,7 @@ const tagged = new Map<string, z.ZodType>([
   ['streaming', streamingSchema],
   ['trials', trialsSchema],
   ['signals', signalsSchema],
+  ['scalarField', fieldSchema],
   ...measureKindSchema.options.map((id): [string, z.ZodType] => [id, measureSchema]),
 ])
 function schemaOf(doc: unknown, name: string) {
@@ -97,6 +100,7 @@ function schemaOf(doc: unknown, name: string) {
     if (/\.meter\./.test(name)) return meterSchema
     if (/\.motion\./.test(name)) return motionSchema
     if (/\.measure\./.test(name)) return measureSchema
+    if (/\.field\./.test(name)) return fieldSchema
     if ('terrain' in doc) return worldSchema
     if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
     if ('origin' in doc) return clockSchema

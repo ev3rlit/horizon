@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 공간 필드 검사와 좌표 진단을 Studio·CLI·언어 서버에서 통일
+
+- `9608d8e` 뒤 `src/engine/{language/index,review}.ts`·`src/studio/SourceInspector.tsx`·`packages/cli/src/{core,review}.ts`에 필드 요약을 연결했다. `tests/composition-spatial-review.test.ts`, `packages/cli/tests/spatial-review.test.ts`, `tests/{language-protocol,studio-source}.mjs`와 [언어 도구 문서](../language-server.ko.md)를 갱신했다. CLI의 공통 내보내기는 한 줄만 분리했다.
+- `artifacts/engine/field-{editor-red,cli-red}.log`에서 문서 종류 미인식과 응답 스키마 거부를 재현했다. CLI 테스트의 파일명 누락을 고쳤다. `field-studio.log`의 수정 검사 실패는 마지막으로 연 파일이 JSON이고 수정 본문은 YAML이기 때문이었다. 형식 선택을 명시하고 기존 검사를 유지했다. `field-{both,lsp,edit-iso}.log`에서 두 타입 검사, CLI 16건, 언어 43건, 합성 473건 통과. 분리본에서도 타입, CLI 1건, 필드 7건, 월드 9개 통과.
+- `field-studio2`·`field-gl`·`field-studio-asar`의 `field.png`·`station.png`·`result.json`에서 3×2 격자, −10~8 °C, 관측점 1.5 °C를 확인했다. 렌더러마다 CLI와 원문 선택 20건이 일치하고 작업자 36개 모두 종료. `test:composition:studio`와 `test:frame-pipeline`, `npm run package` 및 Player 11개 월드 통과. `field-integrated.log`의 `npm test` 881건 통과. `field-install.log`에서 표준 입출력 서버 수정 검사를 추가한 설치본을 재검사 중이다. 다음은 고도 격자의 일부를 꺼내 실제 좌표를 일괄 조회하고 보간 결과를 기존 지형과 비교하는 것이다.
+
 ## 2026-12-20 KST · 공간 필드의 표본을 단위가 있는 계산식에 합성
 
 - `c5f3d36` 뒤 `src/engine/field/{scalar,index}.ts`·`units/index.ts`를 연결하고 좌표계와 ECS 식별자의 공통 규격을 `identifier.ts`에 두었다. `axis`·`lattice`·`scalarField`·`point`·`sample`로 같은 (5, 2) m에서 높이 150 m와 기온 1.5 °C를 읽는다. 결과는 `difference`나 `convert`로 이어 갈 수 있다. `compileFieldResult`는 여러 번 읽는 수치 배열을 한 번만 준비한다. 표본이 전부 32비트에 정확히 들어갈 때만 그 정밀도를 사용한다.
