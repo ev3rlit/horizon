@@ -1,0 +1,79 @@
+kind: controller
+version: 1
+id: Visitor
+space:
+  id: Deck
+  unit: m
+radius:
+  kind: convert
+  source:
+    kind: quantity
+    unit: cm
+    value: 25
+  to: m
+response:
+  kind: slide
+  limit: 4
+parts:
+  - kind: obstacles
+    parts:
+      - kind: enclosure
+        id: rail
+        min:
+          space:
+            id: Deck
+            unit: m
+          x: 0
+          z: 0
+        max:
+          space:
+            id: Deck
+            unit: m
+          x: 8
+          z: 6
+      - kind: obstacles
+        parts:
+          - kind: block
+            id: screen
+            min:
+              space:
+                id: Deck
+                unit: m
+              x: 2
+              z: 1
+            max:
+              space:
+                id: Deck
+                unit: m
+              x: 2
+              z: 4
+          - kind: post
+            id: drum
+            center:
+              space:
+                id: Deck
+                unit: m
+              x: 1
+              z: 3
+            radius:
+              kind: quantity
+              unit: m
+              value: 0.45
+      - kind: removeObstacle
+        id: drum
+      - kind: replaceObstacle
+        obstacle:
+          kind: block
+          id: screen
+          min:
+            space:
+              id: Deck
+              unit: m
+            x: 3
+            z: 1
+          max:
+            space:
+              id: Deck
+              unit: m
+            x: 3
+            z: 5

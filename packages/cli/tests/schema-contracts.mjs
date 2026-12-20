@@ -1457,6 +1457,55 @@ try {
     },
   )
   {
+    const file = examples + 'deck.controller.yaml'
+    const cross = examples + 'cross.move.yaml'
+    const args = ['controller', '-f', file]
+    await success(['validate', ...args])
+    const original = await success(['validate', ...args, '--pass-through'])
+    const ir = await success(['compile', ...args])
+    assert.deepEqual(ir.value, original.value)
+    const view = await success(['inspect', ...args, '--input', cross])
+    const motion = await success(['query', ...args, '--input', cross])
+    assert.deepEqual(view.value.movement, motion.value)
+    const first = await success(['query', 'controller', 'cast', '-f', file, '--input', cross])
+    assert.deepEqual(first.value, motion.value.legs[0].hit)
+    for (const key of ['position', 'distance', 'state', 'legs']) {
+      const selected = await success(['query', ...args, '--input', cross, '--emit', key])
+      assert.deepEqual(selected.value, motion.value[key])
+    }
+    for (const key of ['obstacles', 'steps', 'radius', 'response'])
+      assert.deepEqual(
+        (await success(['compile', ...args, '--emit', key])).value,
+        view.value.controller[key],
+      )
+    const located = await success(['explain', ...args, '--input', cross])
+    assert.deepEqual(
+      located.value.movement.legs[0].hit.contacts[0].source,
+      located.value.obstacles[1].source,
+    )
+    const host = {
+      ...env,
+      read: async (file) =>
+        file === 'end.json' ? JSON.stringify(motion.value.position) : env.read(file),
+    }
+    assert.equal(
+      (await success(['query', 'controller', 'open', '-f', file, '--input', 'end.json'], host)).value,
+      true,
+    )
+    const impossible = structuredClone(first)
+    impossible.value.fraction = 1.5
+    sample(key('query', 'controller', 'response'), 'late contact after the segment', impossible, false)
+    const badMotion = structuredClone(motion)
+    badMotion.value.legs[0].hit.contacts[0].normal = [1, 0, 0]
+    sample(key('query', 'controller', 'response'), '3D normal in plane', badMotion, false)
+    sample(
+      key('query', 'controller', 'command'),
+      'open has no path to project',
+      request(['query', 'controller', 'open', '-f', file, '--input', cross, '--emit', 'legs']),
+      false,
+    )
+  }
+  {
     const args = ['audio-graph', '-f', examples + 'valley.audioGraph.yaml']
     const create = ['create', 'audio-bus', 'air', '--asset', 'wind', '--loop']
     const extra = await success(create)

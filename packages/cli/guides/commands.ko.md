@@ -1724,6 +1724,36 @@ node -e "const a=require('node:assert/strict'), s=require('./valley-controls.sch
 
 입력은 제어 이름으로 값을 찾으므로 키의 순서는 자유롭다. 경곗값을 포함하며 이름이 같은 슬롯은 한 번만 입력한다. 고정값만 있는 그래프에는 빈 객체 `{}`를 넣는다. 그래프 편집으로 출력에 연결된 제어가 달라지면 스키마를 다시 받는다. 최종 값 판정은 `query audio-graph --input`에서 엔진이 수행한다.
 
+## 갑판에서 첫 접촉과 미끄러짐 확인하기
+
+`controller`는 같은 좌표계에서 원판을 이동한다. 예제에서 반지름 25cm인 방문자는 `(1, 2)`에서 `(5, 4)`로 이동을 요청한다. `cast`는 교체된 칸막이와의 첫 접촉을 찾는다. `move`는 칸막이를 따라 움직인 결과까지 계산한다. 위치와 거리는 좌표계의 길이 단위를 따른다.
+
+```sh
+deckPlan=examples/deck.controller.yaml
+crossing=examples/cross.move.yaml
+everlight validate controller -f "$deckPlan" --pass-through |
+  everlight compile controller --stdin --emit obstacles --pass-through > deck-walls.json
+everlight query controller cast -f "$deckPlan" --input "$crossing" --pass-through > deck-first.json
+everlight query controller move -f "$deckPlan" --input "$crossing" --pass-through > deck-path.json
+everlight query controller -f "$deckPlan" --input "$crossing" --emit position --pass-through |
+  everlight query controller open -f "$deckPlan" --input - --pass-through > deck-open.json
+everlight explain controller -f "$deckPlan" --input "$crossing" --pass-through > deck-trace.json
+node -e "const a=require('node:assert/strict'), m=require('./deck-path.json'), hit=require('./deck-first.json')
+  a.equal(require('./deck-open.json'),true)
+  a.equal(m.state,'slid')
+  a.deepEqual(m.legs[0].hit,hit)
+  a.equal(hit.fraction,0.4375)
+  a.equal(hit.position.x,2.75)
+  a.equal(hit.contacts[0].point.x,3)
+  a.deepEqual([m.position.x,m.position.z],[2.75,4])
+  a.deepEqual(require('./deck-walls.json').map(o=>o.id),['rail','screen'])
+  a.deepEqual(require('./deck-trace.json').movement.legs[0].hit.contacts[0].source.source,['parts',0,'parts',3,'obstacle'])"
+```
+
+- `query controller open`은 점 하나를 받아 놓을 수 있는지 검사한다. `cast`와 `move`는 `from`과 `to`가 있는 이동 요청을 받는다. 첫 접촉이 없으면 `cast`는 `null`을 반환한다. 처음부터 겹쳤다면 오류의 위치 목록에서 시작점과 장애물 선언을 함께 확인할 수 있다.
+- `query controller`의 기본 연산은 `move`다. `--emit position|distance|state|legs`로 일부만 꺼낸다. `arrived`는 목표 도달, `slid`는 방향을 바꾼 뒤의 이동 완료, `blocked`는 정지, `limit`은 방향 전환 한도 도달을 뜻한다. `fraction`은 해당 구간에서 요청한 변위에 대한 비율이다.
+- `inspect controller`는 `--input`으로 이동 경로를, `--inspector`로 사용자 지정 읽기 항목을 더한다. `compile controller --emit radius|response|obstacles|steps`로 반지름·응답·장애물·편집 이력을 조회한다. 이 명령은 게임 시간과 엔티티 상태를 변경하지 않는다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128a · 이동 컨트롤러 배치·첫 접촉·미끄러짐과 원문
+
+- 공개 `everlight-engine/physics`(`d3c4e21`)를 `build.mjs`와 `src/{index,core-physics,controller-plan,controllers}.ts`에 연결했다. `validate/compile/inspect/explain controller`와 `query controller open|cast|move`는 코어의 배치, 최초 충돌과 전체 경로를 호출한다. 문서의 DSL을 `examples/{deck.controller,cross.move}.yaml`로 생성하고 README, 명령 가이드와 `tests/{controller.test.ts,browser-sdk.mjs,schema-contracts.mjs}`에 검사를 추가했다.
+- 구현 전 4건 실패. 첫 접촉의 존재 단언을 보완한 뒤 `node --import tsx --test packages/cli/tests/{controller,completion-conditions,command-schema,inspection}.test.ts` 19/19 및 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 981개와 허용 1,403/거부 1,285건 통과. 가이드와 링크 124개 확인. `scripts/inspect-game.ts`와 스키마·IR·검사 표·이동이 일치했다. 접촉 비율 0.4375와 칸막이 x=3, 최종 중심 (2.75, 4), 두 구간의 길이를 독립 대조했다. 겹침은 요청과 교체된 장애물 원문 둘 다 표시한다.
+- 정적 평면 이동만 다룬다. `7ecc7f1` 설치본 확인이 진행 중이며 이번 물리 확장은 다음 설치본에 포함한다. 다음은 좌표와 측정식을 재사용해 장애물 묶음, 이동 요청과 컨트롤러를 작성하고 편집 전후 결과를 검증한다.
+
 ## 2026-12-20 KST · H127a · 선택형 오프라인 음향 호스트와 감쇠 시작 시각 인계
 
 - `src/{audio,audio-timeline,core-audio-graph,core}.ts`, `build.mjs`와 `package.json`에 선택형 `@everlight/cli/audio`와 `render soundscape`를 추가했다. 등록한 호스트만 새 오프라인 컨텍스트와 허용한 녹음을 제공한다. `connectAudio`, `runTask`와 `using`으로 시작, 즉시·시간 상수 변경, 감쇠, 최대 65,536프레임의 보고서·PCM, 취소 및 연결 후 호스트 해제를 처리한다. `examples/soundscape.mjs`, SDK 가이드와 README, `tests/{offline-audio.test.ts,browser-audio.mjs,audio-live.mjs,consumer.mjs,schema-contracts.mjs}`를 추가·갱신했다.

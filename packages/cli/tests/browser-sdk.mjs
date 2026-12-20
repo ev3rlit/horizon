@@ -493,9 +493,12 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   })
   await writeFile(join(dir, extraBus), audition)
   files.push([extraBus, audition])
+  const deckController = builtins + 'deck.controller.yaml'
+  const deckCross = builtins + 'cross.move.yaml'
   const valleyGraph = builtins + 'valley.audioGraph.yaml'
   const valleyLevels = builtins + 'valley.levels.yaml'
-  for (const file of [valleyGraph, valleyLevels]) files.push([file, await get(join(dir, file))])
+  for (const file of [valleyGraph, valleyLevels, deckController, deckCross])
+    files.push([file, await get(join(dir, file))])
   const watchGame = builtins + 'watch.game.json'
   const watchReplay = builtins + 'watch.replay.json'
   for (const file of [watchGame, watchReplay]) files.push([file, await get(join(dir, file))])
@@ -1390,6 +1393,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
           '250ms',
         ],
       ],
+      ['visitor-path', ['query', 'controller', 'move', '-f', deckController, '--input', deckCross]],
+      ['visitor-first', ['query', 'controller', 'cast', '-f', deckController, '--input', deckCross]],
+      ['visitor-where', ['explain', 'controller', '-f', deckController, '--input', deckCross]],
+      ['visitor-check', ['inspect', 'controller', '-f', deckController, '--input', deckCross]],
       ['valley-input-schema', ['describe', 'audio-graph', '-f', valleyGraph, '--emit', 'schema']],
       ['valley-chain', ['export', 'audio-bus', 'river', '-f', valleyGraph, '--emit', 'stages']],
       ['valley-out-source', ['resolve', 'audio-speaker', 'main', '-f', valleyGraph]],
@@ -2193,6 +2200,17 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       'stages',
       0,
       'value',
+    ])
+    const movement = byId.get('visitor-path').value
+    assert.deepEqual(movement, byId.get('visitor-check').value.movement)
+    assert.deepEqual(movement.position, { space: { id: 'Deck', unit: 'm' }, x: 2.75, z: 4 })
+    assert.deepEqual(movement.legs[0].hit, byId.get('visitor-first').value)
+    assert.deepEqual(byId.get('visitor-where').value.movement.legs[0].hit.contacts[0].source.source, [
+      'parts',
+      0,
+      'parts',
+      3,
+      'obstacle',
     ])
     const inputs = byId.get('valley-input-schema').value
     assert.deepEqual(inputs.required, ['high', 'wind', 'cutoff', 'side', 'water'])
