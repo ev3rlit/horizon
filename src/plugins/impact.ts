@@ -2,7 +2,6 @@ import {
   add,
   above,
   atLeast,
-  atomic,
   bind,
   bounds,
   component,
@@ -19,10 +18,11 @@ import {
   multiply,
   ref,
   seconds,
-  sequence,
+  targeted,
   set,
   when,
 } from '../engine/composition'
+import { ability } from '../engine/gameplay'
 import { compilePlayhead, playhead, playWhen } from '../engine/animation'
 import { command, compileDomain, domain, flash, sphere, sweep, tone } from '../engine/domains'
 
@@ -43,17 +43,15 @@ const beacon = entity(
   component('heat', 0, bounds(0, 2)),
   derive('shade', multiply(add(100, multiply(-1, health)), -0.002)),
   when(
-    event('impact'),
-    atomic(
-      sequence(
-        ensure(above(health, 0), 'target.depleted'),
-        ensure(equals(shield, 0), 'target.shielded'),
-        increment('health', -25),
-        // An emitter fault must also roll back the staged change to the target.
-        guard(atLeast(heat, 2), fail('emitter.fault')),
-        increment('heat', 1),
-        emit('contact', health),
-      ),
+    targeted(event('impact')),
+    ability(
+      ensure(above(health, 0), 'target.depleted'),
+      ensure(equals(shield, 0), 'target.shielded'),
+      increment('health', -25),
+      // An emitter fault must also roll back the staged change to the target.
+      guard(atLeast(heat, 2), fail('emitter.fault')),
+      increment('heat', 1),
+      emit('contact', health),
     ),
   ),
   when(event('toggle'), set('shield', add(1, multiply(-1, shield)))),

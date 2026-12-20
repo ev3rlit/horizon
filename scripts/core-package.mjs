@@ -110,6 +110,7 @@ try {
     'persistence.ko.md',
     'language-server.ko.md',
     'plugins.ko.md',
+    'gameplay.ko.md',
     'streaming.ko.md',
     'trials.ko.md',
     'units.ko.md',

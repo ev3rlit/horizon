@@ -103,7 +103,13 @@ try {
     import { primitive, algebra, magnitude, derive } from 'everlight-engine/composition'
     import {z} from 'zod'
     import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
-    import {batch,message,cues,type EventBuffer} from 'everlight-engine/composition'
+    import {batch,message,cues,targeted,type EventBuffer} from 'everlight-engine/composition'
+    import {ability,spend,damage,cooldown,ready} from 'everlight-engine/gameplay'
+    const useFuel = ability(spend(ref('fuel'),1),cooldown(ref('until'),seconds(2)),damage(ref('hull'),3))
+    const land = when(targeted(event('land')),useFuel)
+    const available = ready(ref('until'))
+    // @ts-expect-error A cooldown needs an explicit duration.
+    cooldown(ref('until'), 2)
     import { entityResult, systemResult, gameResult, composeResult, matching, frequency, increment, ok,
       type Game, type Result } from 'everlight-engine/composition'
     import {domainResult} from 'everlight-engine/domains'
@@ -730,6 +736,12 @@ try {
   }
   for (const [i, block] of persistenceGuide.split('```js\n').slice(1).entries()) {
     const script = 'persistence-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
+  const gameplayGuide = await readFile(join(root,'node_modules',name,'docs/gameplay.ko.md'),'utf8')
+  for (const [i, block] of gameplayGuide.split('```js\n').slice(1).entries()) {
+    const script = 'gameplay-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }

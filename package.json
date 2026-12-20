@@ -290,6 +290,10 @@
       "types": "./dist/core/plugins/index.d.ts",
       "import": "./dist/core/plugins/index.js"
     },
+    "./gameplay": {
+      "types": "./dist/core/gameplay/index.d.ts",
+      "import": "./dist/core/gameplay/index.js"
+    },
     "./streaming": {
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"

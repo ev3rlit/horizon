@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 선택형 게임플레이 효과와 기존 피격 경로
+
+- `src/engine/gameplay/{ability,index}.ts`와 `docs/gameplay.ko.md`에서 `ability`를 `atomic(sequence(...))`로, `spend`·`cooldown`·`damage`를 일반 조건과 쓰기로 구성했다. 재사용 시각은 사용자에게 속한 정수 마이크로초 열이다. `ready`, `affords`, `remainingTicks`는 AI와 표시가 읽는 식이다. 잔액과 체력에는 일시 효과를 씌우지 않고 비용·피해 수식으로 합성하는 계약이다. `src/plugins/impact.ts`에 적용하면서 기존 판정 순서를 보존했다.
+- `tests/composition-ability.test.ts`에서 출입 게이트와 관련 계좌, 표적 교체, 1µs 경계, 대기 중 복원, 연쇄 반응·예약을 만든 뒤의 실패와 동일 입력 재생을 비교했다. `artifacts/engine/ability-live.log`의 합성 859건과 월드 11개, `ability-iso.log`의 독립 타입·빌드·월드 9개·UI 44건·능력 4건, `ability-installed.log`의 `npm run test:consumer`가 통과했다. `scripts/core-package.mjs`와 `package.json` 수출 경로, `tests/consumer.mjs`의 설치 검사만 반영한다.
+- `ability-impact-gpu.log`의 WebGPU·WebGL 2와 `ability-asar.log`의 설치형 `npm run test:ui:impact`에서 실제 12단계 입력 각각을 헤드리스와 대조했다. 조준점 최대 차이는 브라우저 0.276도, Electron 0.233도 이내였다. `npm run package` 후 `test:player`도 11개 월드에서 통과했다.
+- 다음은 `src/engine/gameplay/combat.ts`, `tests/composition-combat.test.ts`에서 준비 중인 선택형 등록이다. 비용과 대기 오류에서 원문으로 돌아가고 플러그인 없이 전개된 결과를 다시 실행하는 것까지 검증한다.
+
 ## 2026-12-20 KST · 한 개체를 지정해야 하는 입력 계약
 
 - 기존 전체 전송에서 대상이 두 개이고 화살이 하나면 첫 체력이 줄고 두 번째에서 `bow.empty`가 났다. 두 발이면 양쪽이 맞았다. `artifacts/engine/target-before.log`에 기록했다. `targeted(event(...))`는 발신 시 `entity`가 없으면 첫 규칙 전에 `input.targetRequired`를 반환한다. 일반 이벤트는 계속 전체 전송할 수 있다. 같은 개체의 여러 규칙은 별도 실행하며 원자성은 `atomic`으로 선언한다.
