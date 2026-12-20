@@ -100,3 +100,58 @@ console.log(JSON.stringify(inspector('Budget',
   readout('count', '입자 슬롯', valueAt('id'), ' · ', valueAt('capacity'), '개'),
 )))
 ```
+
+## 여러 충격을 같은 기록에서 탐색하기
+
+`vfxSequence`는 하나의 조립된 효과와 시각순 발생 기록을 묶는다. `burstAt`의 시각은 게임 시작부터의 시간이다. 기록의 마지막에 도착한 뒤에도 입자가 사라질 때까지 살펴볼 수 있다. 아래 출력을 `ricochet.vfxSequence.json`으로 저장한다.
+
+```js
+import { seconds } from 'everlight-engine/composition'
+import { vfx, sparks, emission, space, burstAt, vfxSequence } from 'everlight-engine/vfx'
+
+const brass = vfx('Brass', sparks('hot', 12))
+const wall = space('Wall', 'm')
+const first = burstAt(seconds(0.25), emission(wall, [0, 2, 7], [0, 0, -1], 41))
+const next = burstAt(seconds(0.4), emission(wall, [1, 2, 6], [-1, 0, 0], 42))
+console.log(JSON.stringify(vfxSequence(vfxSequence(brass, first), next), null, 2))
+```
+
+```sh
+everlight-inspect ricochet.vfxSequence.json
+everlight-inspect ricochet.vfxSequence.json --at=500ms
+```
+
+500 ms에 `frames`는 두 건이다. 첫 입자들은 250 ms, 다음 입자들은 100 ms 움직였다. `index`는 선언 순서이고 `at`은 발생 시각이다. `sequence.peak`는 동시에 필요한 최대 슬롯 수 24를 나타낸다. 시각이 같으면 기록 순서대로 그린다. 전체 발생 횟수는 4,096건, 동시에 유지할 슬롯은 16,384개까지다. 지연 중에도 해당 발생의 자리를 예약하며 같은 틱에 앞선 효과가 끝나면 그 자리를 즉시 쓸 수 있다.
+
+## 충돌 판정과 연결하기
+
+[도메인 명령](domains.ko.md)의 성공 결과에서 접촉 대상과 일치하는 출력만 고른다. `onContact`는 입력 순서대로 첫 시드부터 하나씩 증가시키고 32비트 경계에서 0으로 돌아간다. 명령 사이의 시드는 호출자가 정한다.
+
+```js
+import assert from 'node:assert/strict'
+import { entity, when, event, emit } from 'everlight-engine/composition'
+import { compileDomain, domain, sphere, sweep } from 'everlight-engine/domains'
+import {
+  impactVfx, space, onContact, vfxSequence, compileVfxSequence,
+} from 'everlight-engine/vfx'
+
+const target = entity('Plate', when(event('hit'), emit('spark', 1)))
+const range = compileDomain(domain(target, sphere('Plate', [0, 0, 8], 1),
+  sweep('fire', 'hit', { from: [0, 0, 0], to: [0, 0, 12], radius: 0.2, layer: 'default' }),
+))
+const { run, act } = range.create()
+const view = compileVfxSequence(vfxSequence(impactVfx()))
+const record = onContact('spark', space('Range', 'm'), 41)
+run.advanceTo(0.3)
+const hit = act('fire')
+assert.ok(hit.ok)
+const cut = view.branch(run.time, record(hit.value))
+assert.ok(cut.ok)
+assert.deepEqual(cut.value.ir.bursts[0].input.position, [0, 0, 7])
+assert.equal(cut.value.ir.bursts[0].at, 0.3)
+const restored = compileVfxSequence(JSON.parse(JSON.stringify(cut.value.ir)))
+assert.deepEqual(restored.read(0.45), cut.value.read(0.45))
+run.dispose()
+```
+
+`read(t)`는 기록을 편집하지 않고 해당 시각에 보이는 층만 반환한다. `branch(t, ...추가분)`는 t까지의 발생을 모두 유지하고 이후 기록을 추가분으로 교체한 새 계획을 반환한다. 추가분을 비우면 t 뒤의 기록을 지운다. 현재 시각보다 이른 추가분, 시간 순서가 뒤집힌 기록, 동시 슬롯 초과는 각각 `vfx.past`, `vfx.order`, `vfx.overlap`으로 구별한다. 실패해도 원래 계획을 그대로 쓸 수 있다. `npm run bench:vfx`로 편집 비용과 입자 좌표를 객체·버퍼로 읽는 비용을 따로 측정할 수 있다.

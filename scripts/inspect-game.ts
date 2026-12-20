@@ -37,7 +37,7 @@ import { polarWalk } from '../src/level/composition'
 import { gamePlugins } from '../works/plugins'
 import { pluginSchema, pluginLockSchema } from '../src/engine/plugins'
 import { featuresFor, gameFeatures } from '../works/library'
-import { clockSchema, compileClock, duration, instant, seconds } from '../src/engine/chrono'
+import { clockSchema, compileClock, duration, instant, seconds, span } from '../src/engine/chrono'
 import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
 import {
   compileDomain,
@@ -104,7 +104,16 @@ import {
   inspectSurface,
   type Point,
 } from '../src/engine/field'
-import { compileVfx, inspectVfx, vfxSchema, emissionSchema, type Emission } from '../src/engine/vfx'
+import {
+  compileVfx,
+  compileVfxSequence,
+  inspectVfx,
+  inspectVfxSequence,
+  vfxSchema,
+  vfxSequenceSchema,
+  emissionSchema,
+  type Emission,
+} from '../src/engine/vfx'
 import { compileInspector, inspectorSchema, type InspectorPlan } from '../src/engine/inspection'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
@@ -167,6 +176,17 @@ function elapsed(value: string) {
   return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
 }
 
+// A final burst at the last playable tick can continue beyond one day.
+function visualTime(value: string) {
+  const number = Number(value)
+  const time = value.trim() && Number.isFinite(number) ? number : span(value).Seconds()
+  if (!Number.isSafeInteger(Math.round(time * 1e6)) || time < 0)
+    throw new EngineFault(
+      issue('vfx.time', { kind: 'rejection', phase: 'validation', context: { option: 'at' } }),
+    )
+  return time
+}
+
 // Only registered features are executable. No dynamic import of user input.
 async function inspect() {
   const { positionals, values } = parseArgs({
@@ -213,6 +233,7 @@ async function inspect() {
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
         'everlight-inspect <field|surface> [--point=<file>|--inspector=<file>|--ir]',
+        'everlight-inspect <vfxSequence> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfx> [--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
         'everlight-inspect <inspector> [--input=<file>|--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
@@ -237,7 +258,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|vfx|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|vfx|vfxSequence|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -346,6 +367,7 @@ async function inspect() {
         'field',
         'surface',
         'vfx',
+        'vfxSequence',
         'emission',
         'inspector',
         'track',
@@ -394,6 +416,7 @@ async function inspect() {
       field: fieldSchema,
       surface: surfaceSchema,
       vfx: vfxSchema,
+      vfxSequence: vfxSequenceSchema,
       emission: emissionSchema,
       inspector: inspectorSchema,
       track: trackSchema,
@@ -421,6 +444,37 @@ async function inspect() {
     if (!result.ok) throw new EngineFault(result.error)
     return { id: ir.id, rows, steps, values: result.value }
   }
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    document.kind === 'vfxSequence'
+  ) {
+    const option = Object.keys(values).find((key) => !['at', 'ir', 'inspector'].includes(key))
+    if (option || (values.ir && values.at !== undefined))
+      throw new EngineFault(
+        issue('vfx.option', { phase: 'validation', context: { option: option ?? 'at' } }),
+      )
+    const plan = compileVfxSequence(document)
+    if (values.ir) return plan.ir
+    const info = {
+      ok: true,
+      kind: 'vfxSequence',
+      sequence: inspectVfxSequence(plan),
+      vfx: inspectVfx(plan.effect),
+    }
+    if (values.inspector !== undefined) {
+      const inspection = await read(values.inspector, (raw) =>
+        inspectRows(compileInspector(raw), info.sequence),
+      )
+      return { ...info, inspection }
+    }
+    if (values.at === undefined) return info
+    const time = visualTime(values.at)
+    const result = plan.read(time)
+    if (!result.ok) throw new EngineFault(result.error)
+    return { ...info, time, frames: result.value }
+  }
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'vfx') {
     const option = Object.keys(values).find(
       (key) => !['at', 'ir', 'emission', 'inspector'].includes(key),
@@ -439,7 +493,7 @@ async function inspect() {
       return { ...info, inspection }
     }
     if (values.emission === undefined) return info
-    const time = values.at === undefined ? 0 : elapsed(values.at)
+    const time = values.at === undefined ? 0 : visualTime(values.at)
     const run = await read(values.emission, (raw) => {
       const start = plan.spawn(raw as Emission)
       if (!start.ok) throw new EngineFault(start.error)

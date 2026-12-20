@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 연속 명중 기록의 합성·탐색과 부분 편집
+
+- `a9d4eb5` 뒤 `src/engine/vfx/{sequence,contact,compile,index}.ts`에 [충돌 출력과 방출 기록](../vfx.ko.md#충돌-판정과-연결하기)을 연결했다. `onContact`가 충돌 대상의 출력 시각, 충돌점과 법선을 결합한다. `branch`는 현재 시각까지의 불변 발생 기록을 재사용하고 미래만 교체한다. 한 번에 16,384개 슬롯 이내로 제한하고 활성 구간의 초속만 보관한다. 전체 기록은 4,096회까지 받는다.
+- `artifacts/engine/vfx-sequence-red.log`의 미구현과 `vfx-edit-red.log`의 이력 재복사 실패를 재현했다. `vfx-edit-review.log`에서 효과 18건과 기존 기록을 재컴파일한 결과를 확인했다. 무작위 200회 편집·800개 시각을 단순 목록과 대조했다. 사격 입력 9개에 전체 효과·두 층 제거·소리만 적용한 경우 충돌·체력·오류·반동 시각이 일치했고 성공 4회에 효과음이 4회 나갔다.
+- `npm run bench:vfx`와 `tests/vfx-bench.mjs`에서 매번 전체 선언을 재검사한 버전과 이미 확인한 구간의 정수 시계·최대 슬롯·남은 노드 수를 재사용한 버전을 비교했다. `vfx-edit-abba.log` 및 `vfx-edit-abba/*.json`의 6쌍·각 30회 중앙값은 64개 순차 편집 9.680→0.982 ms, 256개 107.701→3.596 ms였다. 같은 출력 확인을 거친 로컬 Node 24 결과이며 화면 렌더링 비용은 별도다.
+- `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`와 `docs/vfxSequence.schema.json`을 갱신했다. `vfx-sequence-schema.log` 46종·49허용·83거부, `vfx-sequence-guide.log` 6건, `vfx-sequence-types.log` 타입·합성 736건·11월드, `vfx-sequence-isolated.log` 분리된 타입·스키마·18건·9월드, `vfx-sequence-installed.log` 임시 설치와 CLI 24시간 이후 조회가 통과했다. 공유 패키지·설치 테스트의 다른 변경은 보존했다.
+- 다음은 Player의 시각 효과를 실제 명령 결과에 연결하고 `tests/impact-player.mjs`로 충격파 반경·되감기 픽셀·비활성 시 음향·수명 정리를 확인한다.
+
 ## 2026-12-20 KST · 충격 효과를 합성하고 발생 기록에서 직접 탐색하기
 
 - `1ca6a8e` 뒤 `src/engine/vfx/`에 [충격 효과 선언](../vfx.ko.md)과 `everlight-engine/vfx`를 추가했다. 스키마·공개 합성·편집 출처·의존 순서·배치·위치 계산을 분리했다. `impactVfx()`는 사용자가 조립하는 것과 같은 다섯 층이며 `after`는 모든 선행 층의 종료를 기다린다. `direction.ts`에 기존 관절 축 정규화를 옮겨 방출 법선에도 사용한다. 렌더러나 시뮬레이션을 실행하지 않아도 위치·속도·불투명도와 반경을 구할 수 있다.

@@ -57,6 +57,7 @@
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "bench:animation": "npm run build:core && node tests/animation-blend-bench.mjs",
     "bench:rig": "npm run build:core && node tests/animation-rig-bench.mjs",
+    "bench:vfx": "npm run build:core && node tests/vfx-bench.mjs",
     "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
     "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
     "test:studio:source": "node --import tsx tests/studio-source.mjs",

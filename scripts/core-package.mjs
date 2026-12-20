@@ -143,6 +143,7 @@ try {
     'signals.ko.md',
     'vfx.ko.md',
     'vfx.schema.json',
+    'vfxSequence.schema.json',
     'emission.schema.json',
     'inspection.ko.md',
     'inspector.schema.json',

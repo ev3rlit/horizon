@@ -86,7 +86,16 @@ import {
   replaceReadout,
   valueAt,
 } from '../src/engine/inspection/index.ts'
-import { impactVfx, vfx, sparks, removeLayer, replaceLayer, emission } from '../src/engine/vfx/index.ts'
+import {
+  impactVfx,
+  vfx,
+  vfxSequence,
+  burstAt,
+  sparks,
+  removeLayer,
+  replaceLayer,
+  emission,
+} from '../src/engine/vfx/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
 
 const cases = []
@@ -416,6 +425,20 @@ reject('vfx', burst, 'unknown edit kind', (doc) => {
   doc.parts[1].kind = 'execute'
 })
 const hit = emission(space('Deck', 'm'), [1, 2, 3], [0, 1, 0], 0xffffffff)
+const shots = vfxSequence(burst, burstAt(seconds(0.25), hit), burstAt(seconds(0.5), hit))
+accept('vfxSequence', shots, 'timed bursts')
+reject('vfxSequence', shots, 'invalid burst start', (doc) => {
+  doc.bursts[0].at = -1
+})
+reject('vfxSequence', shots, 'missing clock', (doc) => {
+  delete doc.bursts[1].at
+})
+reject('vfxSequence', shots, 'unexpected device handle', (doc) => {
+  doc.bursts[1].input.handle = 8
+})
+reject('vfxSequence', shots, 'bad effect replacement', (doc) => {
+  doc.effect.parts[2].layer.appearance.color = 'orange'
+})
 accept('emission', hit, 'spatial burst origin and private seed')
 reject('emission', hit, 'implicit space conversion', (doc) => {
   doc.space.unit = 'cm'

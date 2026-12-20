@@ -509,7 +509,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
-    import {vfxSchema,emissionSchema} from 'everlight-engine/vfx'
+    import {vfxSchema,vfxSequenceSchema,emissionSchema} from 'everlight-engine/vfx'
     import {inspectorSchema} from 'everlight-engine/inspection'
     import {fieldSchema,surfaceSchema} from 'everlight-engine/field'
     import {trackSchema,clipSchema,blendTreeSchema,playheadSchema,skeletonSchema,rigSchema} from 'everlight-engine/animation'
@@ -523,7 +523,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,vfx:vfxSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -671,7 +671,7 @@ try {
     const script = 'vfx-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     const text = run(script)
-    const target = ['metal.vfx.json', 'hit.emission.json', null, 'parts.inspector.json'][i]
+    const target = ['metal.vfx.json', 'hit.emission.json', null, 'parts.inspector.json', 'ricochet.vfxSequence.json'][i]
     if (target) await writeFile(join(root, target), text)
   }
   const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/inspection.ko.md'), 'utf8')
@@ -740,7 +740,17 @@ try {
   assert.deepEqual(metal.vfx.steps.at(-1).previous, ['parts',0,'parts',0,'parts',0])
   assert.equal(inspect('metal.vfx.json','--ir').parts[0].id,'Impact')
   assert.equal(inspect('metal.vfx.json','--inspector=parts.inspector.json').inspection.values[0].value,'Metal · 8개')
-  for(const kind of ['vfx','emission'])
+  const chain = inspect('ricochet.vfxSequence.json', '--at=500ms')
+  assert.deepEqual(chain.sequence, {effect:'Brass',bursts:2,duration:.75,peak:24})
+  assert.deepEqual(chain.frames.map(r=>[r.index,r.at,r.frame.time]),[[0,.25,.25],[1,.4,.1]])
+  const lateBurst = inspect('ricochet.vfxSequence.json','--ir')
+  lateBurst.bursts[1].at = 86400
+  await writeFile(join(root,'last.vfxSequence.json'),JSON.stringify(lateBurst))
+  assert.equal(inspect('last.vfxSequence.json','--at=24h250ms').frames[0].frame.time,.25)
+  const badSequence = structuredClone(lateBurst)
+  badSequence.bursts[1].at=0
+  await writeFile(join(root,'reverse.vfxSequence.json'),JSON.stringify(badSequence,null,2))
+  for(const kind of ['vfx','vfxSequence','emission'])
     assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/'+kind+'.schema.json','utf8')))
   await writeFile(join(root,'wall.hit.yaml'),'space: {id: Wall, unit: m}\nposition: [1, 2, 3]\nnormal: [0, 0, 0]\nseed: 1\n')
   const invalidBurst = JSON.parse(await readFile(join(root,'metal.vfx.json'),'utf8'))
@@ -748,6 +758,8 @@ try {
   await writeFile(join(root,'broken.vfx.json'),JSON.stringify(invalidBurst,null,2))
   for(const [file, option, code, source] of [
     ['metal.vfx.json','--emission=wall.hit.yaml','vfx.normal','wall.hit.yaml'],
+    ['reverse.vfxSequence.json','--at=0','vfx.order','reverse.vfxSequence.json'],
+    ['ricochet.vfxSequence.json','--emission=hit.emission.json','vfx.option'],
     ['broken.vfx.json','--emission=hit.emission.json','vfx.dependency','broken.vfx.json'],
     ['metal.vfx.json','--at=200ms','vfx.option'],
     ['walker.rig.json','--emission=hit.emission.json','vfx.option'],
