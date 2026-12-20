@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { expressionSchema, gameSchema, signalKeySchema } from './core.js'
 import { boost, effect, ownedBy, refresh, replace, stack } from './core-rules.js'
-import { componentLocation } from './component-authoring.js'
+import { fieldOperand, fieldOptions } from './field-operand.js'
 import { activeBoost, passThrough, readFile } from './contracts.js'
 import { inspectPlayback } from './checkpoints.js'
 import { list, page, slice } from './members.js'
@@ -81,7 +81,7 @@ export const boosts: Resource = {
       argumentPermissions: { expression: ['filesystem'] },
       summary: 'Declare a temporary additive effect with a hold or pulse curve',
       args: z.strictObject({
-        via: entityId.describe('Relation to the target entity').optional(),
+        ...fieldOptions,
         duration: text.describe('Positive duration of at least 1ms'),
         curve: z
           .enum(['hold', 'pulse'])
@@ -96,7 +96,7 @@ export const boosts: Resource = {
       ],
       result: boostEffect,
       async run({ command, env }, args) {
-        const target = componentLocation(command.resource.id!, args.via, ['resource', 'id'])
+        const target = fieldOperand(command.resource.id!, args, ['resource', 'id'])
         const duration = elapsed(args.duration, undefined, durationPath)
         const value = args.expression
           ? (await readOperand(env, args.expression, 'expression')).interpret(expressionSchema.parse)

@@ -585,6 +585,27 @@ node -e "const a=require('node:assert/strict')
 - `compose formula`의 `add`, `multiply`, `divide`, `min`, `max`, `magnitude`는 두 수식을 받고 `square-root`는 하나를 받는다. `create predicate`에서 `above`, `below`, `equals`, `at-least`로 비교한다. `compose predicate and`와 `or`는 조건이나 배열을 입력 순서대로 묶는다. `not`은 조건 한 개를 뒤집는다.
 - `validate`는 독립 선언의 구조를 검사한다. `explain`은 연결된 게임에서 읽는 열과 연산을 표시한다. 이벤트를 처리할 때만 있는 `payload`를 관찰식에 쓰거나 상수를 0으로 나누면 게임에 연결하는 단계에서 거부된다.
 
+### 현재 엔티티와 관계 대상의 수치 필드 지정하기
+
+앞에서 만든 `medic.json`의 `Health.current`를 읽고 변경한다. 규칙에서 `--path`는 컴포넌트 아래의 필드 이름을 순서대로 나열한 JSON 배열이다.
+
+```sh
+everlight create formula ref Health --path '["current"]' --pass-through > medic.current.json
+everlight create effect increment Health --path '["current"]' --value -7 --pass-through > medic.loss.json
+everlight create trigger event injury --pass-through |
+  everlight create rule treat --stdin --effects medic.loss.json --pass-through |
+  everlight compose entity Medic -f medic.json --with - --pass-through |
+  everlight create game --stdin --pass-through > medic.game.json
+printf '%s\n' '[{"at":0.5,"event":"injury","entity":"Medic","value":0}]' > medic.replay.json
+everlight query formula Medic -f medic.game.json --replay medic.replay.json --at 1s \
+  --expression medic.current.json --emit value --pass-through > medic.after.json
+node -e "require('node:assert/strict').equal(require('./medic.after.json'),38)"
+```
+
+- `create formula ref Health --via ally --path '["pool","current"]'`은 `ally` 관계를 따라간 뒤 `Health.pool.current`를 읽는다.
+- 소유자를 지정하면 `create formula ref Medic.Health.current`처럼 전체 주소를 쓸 수 있다. 주소 안의 필드와 `--path`를 동시에 지정할 수 없다.
+- `create trigger changed`와 `deadline`, `create boost`, 컴포넌트를 대상으로 하는 `create effect`에도 같은 경로를 쓴다. 깊이는 1~32이며 각 원소는 엔진 식별자 하나다.
+
 ### 같은 초로 보이는 두 틱 구분하기
 
 `simulate`·`replay`의 게임, 시나리오, 재생 시계, 신호, 음량계, 수직 운동과 `create snapshot`·`inspect snapshot`에서 `--tick`으로 절대 시각을 지정할 수 있다. 단위는 정수 마이크로초다. `--at`과 동시에 지정할 수 없다.

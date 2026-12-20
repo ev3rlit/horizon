@@ -23,7 +23,7 @@ import {
   sine,
   squareRoot,
 } from './core-rules.js'
-import { componentLocation } from './component-authoring.js'
+import { fieldOperand, fieldOptions } from './field-operand.js'
 import { affords, ready, remainingTicks, gameplayColumn } from './core-gameplay.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
@@ -63,7 +63,7 @@ const create = operation({
           (scoped ? ', local name' : ''),
       )
       .optional(),
-    via: entityId.describe('Relation to the referenced entity').optional(),
+    ...fieldOptions,
     value: z
       .number()
       .describe(reported ? 'Numeric literal or fallback for a missing detail' : 'Numeric literal')
@@ -75,7 +75,7 @@ const create = operation({
     passThrough,
   }),
   conditions: [
-    { when: 'mode', is: 'ref', then: { require: ['operand'] }, otherwise: { exclude: ['via'] } },
+    { when: 'mode', is: 'ref', then: { require: ['operand'] }, otherwise: { exclude: ['via', 'path'] } },
     ...localModes.map((is) => ({ when: 'mode', is, then: { require: ['operand'] } })),
     { when: 'mode', is: 'sine', then: { require: ['operand'] }, otherwise: { exclude: ['phase'] } },
     {
@@ -101,7 +101,7 @@ const create = operation({
   async run({ env }, args) {
     switch (args.mode) {
       case 'ref':
-        return componentLocation(args.operand!, args.via)
+        return fieldOperand(args.operand!, args)
       case 'literal':
         return args.value!
       case 'payload':

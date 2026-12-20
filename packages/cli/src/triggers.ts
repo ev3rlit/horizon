@@ -13,7 +13,7 @@ import {
   change,
   changeModes,
 } from './core-rules.js'
-import { componentLocation } from './component-authoring.js'
+import { fieldOperand, fieldOptions } from './field-operand.js'
 import { samplingFrequency, timing } from './cadence.js'
 import { passThrough, readFile } from './contracts.js'
 import {
@@ -107,12 +107,11 @@ function eventTrigger(current: z.output<typeof named>, extra: SourceDocument, ba
   )
 }
 
+const observation = z.object(fieldOptions)
 const timerArguments = z.strictObject({
   mode: modes,
   value: text.describe('Event name, elapsed time, interval or component to observe').optional(),
-  ...(deadline || change
-    ? { via: named.shape.name.describe('Relation to the observed component').optional() }
-    : {}),
+  ...(deadline || change ? observation.shape : {}),
   ...(change
     ? { direction: change.directions.describe('Effective change to observe (default any)').optional() }
     : {}),
@@ -151,7 +150,7 @@ const triggerResource: Resource = {
         },
         ...modes.options
           .filter((mode) => (deadline || change) && mode !== 'deadline' && mode !== 'changed')
-          .map((is) => ({ when: 'mode', is, then: { exclude: ['via'] } })),
+          .map((is) => ({ when: 'mode', is, then: { exclude: ['via', 'path'] } })),
         ...changeModes.map((is) => ({ when: 'mode', is, otherwise: { exclude: ['direction'] } })),
       ],
       result: trigger,
@@ -165,12 +164,11 @@ const triggerResource: Resource = {
           if (!args.fields) return current
           return eventTrigger(current, await readOperand(env, args.fields, 'fields'))
         }
-        const via = typeof args.via === 'string' ? args.via : undefined
-        if (args.mode === 'deadline' && deadline)
-          return deadline(componentLocation(args.value!, via, path))
+        const address = () => fieldOperand(args.value!, observation.parse(args), path)
+        if (args.mode === 'deadline' && deadline) return deadline(address())
         if (args.mode === 'changed' && change) {
           const build = change.builders[change.directions.parse(args.direction ?? 'any')]
-          return build(componentLocation(args.value!, via, path))
+          return build(address())
         }
         const duration = elapsed(args.value!, undefined, path)
         return args.mode === 'at'

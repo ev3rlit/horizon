@@ -21,7 +21,7 @@ import {
   type Handler,
 } from './core-rules.js'
 import { ability, cooldown, damage, spend } from './core-gameplay.js'
-import { componentLocation } from './component-authoring.js'
+import { fieldOperand, fieldOptions } from './field-operand.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
@@ -117,7 +117,7 @@ export const effects: Resource = {
           'dispel',
         ]),
         operand: text.describe('Component, Entity.component, event output name or wait duration'),
-        via: entityId.describe('Relation to a component on another entity').optional(),
+        ...fieldOptions,
         duration: text.describe('Cooldown interval, e.g. 250ms').optional(),
         group: entityId.describe('Named boost group for cancel or dispel').optional(),
         value: z.number().describe('Constant for a write, output, cost or damage').optional(),
@@ -128,7 +128,7 @@ export const effects: Resource = {
         {
           when: 'mode',
           is: 'wait',
-          then: { exclude: ['value', 'expression', 'via', 'group'] },
+          then: { exclude: ['value', 'expression', 'via', 'path', 'group'] },
           otherwise: { oneOf: ['value', 'expression', 'duration', 'group'] },
         },
         {
@@ -139,23 +139,23 @@ export const effects: Resource = {
         },
         { when: 'group', then: { choices: { mode: Object.keys(removals) } } },
         ...Object.keys(removals).map((is) => ({ when: 'mode', is, then: { require: ['group'] } })),
-        { when: 'mode', is: 'emit', then: { exclude: ['via'] } },
+        { when: 'mode', is: 'emit', then: { exclude: ['via', 'path'] } },
       ],
       result: item,
       async run({ env }, args) {
         if (args.mode === 'wait')
           return parse(item, wait(elapsed(args.operand, undefined, operand)), operand)
         if (args.mode === 'cancel' || args.mode === 'dispel')
-          return removals[args.mode](componentLocation(args.operand, args.via), args.group!)
+          return removals[args.mode](fieldOperand(args.operand, args), args.group!)
         if (args.mode === 'cooldown')
           return cooldown(
-            componentLocation(args.operand, args.via),
+            fieldOperand(args.operand, args),
             elapsed(args.duration!, undefined, ['arguments', 'duration']),
           )
         const action =
           args.mode === 'emit'
             ? emit.bind(null, parse(entityId, args.operand, operand))
-            : changes[args.mode].bind(null, componentLocation(args.operand, args.via))
+            : changes[args.mode].bind(null, fieldOperand(args.operand, args))
         if (!args.expression) return action(args.value!)
         const doc = await readOperand(env, args.expression, 'expression')
         return action(doc.interpret(expressionSchema.parse))

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E20 · EML-3·4·5·8 현재 개체와 관계 대상의 중첩 수치 필드
+
+- `src/{field-operand,boosts,triggers,expression-authoring,effect-authoring}.ts`에서 `--path '["pool","current"]'`를 공개 참조 스키마와 `ref`·`related`에 연결했다. `via`와 함께 사용할 수 있다. 명시한 주소의 경로와 별도 배열을 이중 공급하거나 대기·출력·이벤트에 쓰면 거절한다. 코어 세션의 `component-authoring.ts`는 그대로 두었다.
+- `tests/field-operands.test.ts`에서 도입 전 `option.unknown`, 도입 중 선택 트리거의 인자 타입 오류를 재현했다. 동적으로 등록하는 관측 옵션 스키마를 재사용했다. `node --import tsx --test packages/cli/tests/{field-operands,deadlines,transitions,effect-authoring,expression-authoring,boost-authoring,triggers}.test.ts` 26/26과 CLI 타입 검사 통과. 재생 시 Mage 80→60, Pilot 80→83, 최대값 100 유지, 출력 순서와 관찰 대상도 직접 실행과 일치했다. `guides/commands.ko.md`에서 Medic 45→38과 링크 147개 확인. 근거 `artifacts/cli/phase-e20-{paths-before,probe,consumers}.log`.
+- 코어 세션의 새 배포본을 읽기 전용으로 비교해 `structure.js` 일치를 확인했다(`phase-e20-0.2.0.tgz`, SHA-256 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`). 다음은 사례 B의 역방향 `requireLink`를 설치본에서도 검증하는 것이다.
+
 ## 2026-12-20 KST · E19 · EML-1·2·4·9 필드와 제약을 가진 구조체 재사용
 
 - `src/{core-properties,struct-authoring,declarations}.ts`가 공개 `property`·`constraint`·`struct`에 연결된다. `create property`, `create/compose struct`에서 필드·제약·기존 구조체를 함께 합성한다. 필드로 감싸면 중첩하고 구조체 자체를 주면 멤버를 합친다. 제약 실행 순서는 유지한다.
