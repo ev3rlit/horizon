@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 함께 움직이는 좌표와 연산별 오류 종류
+
+- `f30d40c` 이후 `composition/{algebra,index,failure-paths}.ts`에 `coordinates`, `sampleAt`, 기본 연산 `field.sample`을 연결했다. `primitive`의 `bind`가 함수·`ok`·`err`을 모두 받는다. 설정 오류는 호출 원본과 옵션 경로를 이어 붙인다. 코드에 `kind`를 함께 선언하면 분석과 실행 모두 그 종류를 지킨다. 잘못된 종류는 `operation.contract`이다. 기존 문자열 선언은 네 종류로 분석한다.
+- `tests/composition-{sample,algebra}.test.ts`와 `docs/{algebra,field}.ko.md`, `tests/consumer.mjs`의 관련 예제만 변경했다. `artifacts/engine/operation-sample-red.log`는 연산 부재, `operation-kind-red.log`는 `field.outside`의 가짜 미처리 경로를 포함한 실패 세 건이다. 외부 JSON·YAML 오류가 기온 −304 °C를 가리키며, 동적 영역 이탈은 복구·원자 취소·저장·복원을 거친다.
+- `operation-kind.log` 32건과 타입, `operation-kind-core.log`의 합성 488건, 월드 11개와 `bench:composition`, `operation-source-clean.log`의 분리본 빌드·9개 월드, `operation-sample-install.log`의 설치본 통과. `op-binding-guard.log`에서 고도 6개와 대조했다. 8,192개 이벤트의 4,096행 중앙값은 준비 1회에서 3.063→3.252 ms, 재측정 2.444→2.790 ms였다. 연산을 호출하지 않는 경로라 같은 상대 경로·준비 8회·측정 20회×4로 대조했다. `bench-field-op-steady.log`에서 64/1,024/4,096행은 각각 1.123→1.129, 1.779→1.717, 2.644→2.671 ms였다. 초기 편차 원인은 특정하지 않았다.
+- 다음은 `tests/composition-lookup.test.ts`의 두 좌표 신호를 단위·주기·공간 검사와 함께 내리고 두 번째 입력의 오류도 원문에 표시하는 것이다. `lookup-red.log`에서 공개 함수 부재를 확인했다.
+
 ## 2026-12-20 KST · 실제 지형과 같은 높이를 돌려주는 독립 구역
 
 - `a39bf20` 뒤 `src/engine/elevation{,-frame}.ts`와 `field/{grid,scalar,index,elevation}.ts`에서 원본 격자와 `window`를 분리했다. `elevationPatch`는 원본의 한 겹 이웃을 포함하고 실제 조회 영역의 범위만 게시한다. 보간 뒤 물길까지 계산하는 부작용은 없다. [필드 문서](../field.ko.md)와 스키마 3개, `tests/composition-elevation.test.ts`·`tests/field-survey.mjs`·패키지 검사 예제를 추가했다.

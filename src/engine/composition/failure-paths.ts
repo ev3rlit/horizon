@@ -10,6 +10,7 @@ import {
   type ErrorKind,
   type SourcePath as Path,
 } from '../result.js'
+import { failureKind } from './algebra.js'
 import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))
@@ -57,11 +58,14 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
     const node = site.path.reduce<unknown>(
       (value, field) => (value as Record<string, unknown>)[field],
       layout.ir,
-    ) as { kind: string }
+    ) as { kind: string; id: string }
     if (node.kind === 'parallel') return // computed from the remaining branch failures
     if (node.kind === 'call') {
-      // A primitive declares codes. Its actual error kind is a run-time choice.
-      for (const kind of errorKind.options) insert(site, kind)
+      // A code-only contract keeps every kind possible. A promise is
+      // enforced by bindCall before any handler can observe the failure.
+      const promised = failureKind(layout.registry.resolve(node.id), site.code)
+      if (promised) insert(site, promised)
+      else for (const kind of errorKind.options) insert(site, kind)
     } else insert(site, node.kind === 'ensure' || node.kind === 'reject' ? 'rejection' : 'failure')
   }
   // Share the source index of all ECS rows. Expand the possible kinds

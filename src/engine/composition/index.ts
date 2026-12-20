@@ -47,6 +47,8 @@ export {
   magnitude,
   interpolate,
   mapRange,
+  coordinates,
+  sampleAt,
   type Algebra,
   type Primitive,
   type CompileOptions,

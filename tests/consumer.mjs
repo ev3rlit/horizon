@@ -113,6 +113,11 @@ try {
     const weather: Field<typeof summit, 'degC'> = scalarField(sites,'degC',[-10,-5,0,-2,3,8])
     const spot = point(summit,5,2)
     const temperature: Result<Quantity<'degC'>> = compileField(weather).read(spot)
+    import {coordinates,sampleAt} from 'everlight-engine/composition'
+    const localAir=sampleAt(weather,coordinates(summit,ref('x'),ref('z')))
+    compileGame(game(entity('Probe',component('x',5),component('z',2),derive('air',localAir))))
+    // @ts-expect-error A dynamic reading also requires the frame used by the lattice.
+    sampleAt(weather,coordinates(space('Coast','m'),ref('x'),ref('z')))
     const air: Result<Quantity<'K'>> = measureResult(convert(sample(weather,spot),'K'))
     import {elevationPatch, type Readings} from 'everlight-engine/field'
     const survey = {id:'Summit' as const,side:3,heights:new Float32Array(9)}

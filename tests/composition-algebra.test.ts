@@ -145,3 +145,68 @@ test('Declared primitive failures are recoverable, but an invalid host implement
   assert.equal(broken.read(ref('Meter', 'value')), 1)
   assert.deepEqual(broken.tryAdvanceTo(1), o)
 })
+
+test('A registered failure kind narrows static paths and is enforced at execution, including names on Object.prototype', () => {
+  const choose = primitive({
+    id: 'path.trail',
+    version: 1,
+    parameters: ['distance'],
+    options: z.null(),
+    failures: [{ code: 'trail.closed', kind: 'rejection' }, 'constructor'],
+    bind: () => (distance) =>
+      distance > 0
+        ? err(issue('trail.closed', { kind: distance === 1 ? 'rejection' : 'failure' }))
+        : err(issue('constructor', { kind: 'cancelled' })),
+  })
+  const registry = algebra(choose)
+  const spec = registry.catalog()[0]
+  assert.deepEqual(spec.failures, ['trail.closed', 'constructor'])
+  assert.deepEqual(spec.failureKinds, { 'trail.closed': 'rejection' })
+  assert.equal(Object.isFrozen(spec.failureKinds), true)
+  const p = compileGame(
+    game(
+      entity(
+        'Gate',
+        when(
+          event('enter'),
+          recover(
+            emit('steps', choose(null, payload())),
+            onError({ code: 'trail.closed', kind: 'rejection' }, emit('turn')),
+            onError('constructor', emit('rest')),
+          ),
+        ),
+      ),
+    ),
+    { algebra: registry },
+  )
+  const routes = p.failurePaths()
+  if (!routes.ok) assert.fail()
+  const row = routes.value.rules[0]
+  assert.deepEqual(
+    row.handled.filter((x) => x.code === 'trail.closed').map((x) => x.kind),
+    ['rejection'],
+  )
+  assert.deepEqual(
+    row.unhandled.map((x) => x.code),
+    ['constructor', 'operation.contract'],
+  )
+  const run = p.create()
+  assert.equal(run.send('enter', 1)[0].name, 'turn')
+  assert.equal(run.send('enter', 0)[0].name, 'rest')
+  const fault = run.trySend('enter', 2)
+  if (fault.ok) assert.fail()
+  assert.equal(fault.error.kind, 'invariant')
+  assert.equal(fault.error.code, 'operation.contract')
+  assert.equal(fault.error.cause?.code, 'trail.closed')
+  assert.equal(fault.error.cause?.kind, 'failure')
+  assert.throws(() =>
+    primitive({
+      id: 'bad.duplicate',
+      version: 1,
+      parameters: [],
+      options: z.null(),
+      failures: ['trail.closed', { code: 'trail.closed', kind: 'failure' }],
+      bind: () => () => 1,
+    }),
+  )
+})

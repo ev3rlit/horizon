@@ -2,26 +2,45 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import {
   EngineFault,
+  attempt,
+  ok,
   err,
   issue,
   errorCode,
+  errorKind,
+  type ErrorKind,
+  type ErrorSelector,
   asIssue,
   readIssue,
   type Result,
   type SourcePath,
 } from '../result.js'
+import {
+  checkSpace,
+  fieldSchema,
+  prepare,
+  spaceSchema,
+  type Field,
+  type Space,
+} from '../field/scalar.js'
 import { finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
 type Evaluation = number | Result<number>
+type Evaluator<Names extends readonly string[] = string[]> = (
+  ...args: Tuple<Names, number>
+) => Evaluation
+type FailureKinds = Readonly<Partial<Record<string, ErrorKind>>>
 type Operation = {
   id: string
   version: number
   parameters: readonly string[]
   failures: readonly string[]
+  failureKinds?: FailureKinds
   schema: z.ZodType
-  bind: (options: unknown) => (...args: number[]) => Evaluation
+  bind: (options: unknown) => Evaluator
+  tryBind?: (options: unknown) => Result<Evaluator>
 }
 export type Primitive = { readonly operation: Operation }
 export type Algebra = {
@@ -33,15 +52,34 @@ export type Algebra = {
     parameters: readonly string[]
     pure: true
     failures: readonly string[]
+    failureKinds?: FailureKinds
     options: ReturnType<z.ZodType['toJSONSchema']>
   }[]
+}
+
+function guardBinding(prepare: () => Result<Evaluator>): Result<Evaluator> {
+  try {
+    return prepare()
+  } catch (error) {
+    return err(
+      issue('operation.bind', {
+        kind: 'invariant',
+        phase: 'compile',
+        cause: asIssue(error, 'compile'),
+      }),
+    )
+  }
+}
+export function failureKind(op: Operation | undefined, code: string) {
+  const kinds = op?.failureKinds
+  return kinds && Object.hasOwn(kinds, code) ? kinds[code] : undefined
 }
 
 const signature = z.strictObject({
   id: errorCode,
   version: z.int().positive(),
   parameters: z.array(errorCode).max(32),
-  failures: z.array(errorCode).max(64),
+  failures: z.array(z.union([errorCode, z.strictObject({ code: errorCode, kind: errorKind })])).max(64),
 })
 /** The host binds a versioned pure numeric operation once per call site.
  * Neither executable code nor a handle to simulation state crosses the IR. */
@@ -50,28 +88,55 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
   version: number
   parameters: Names
   options: S
-  failures?: readonly string[]
-  bind: (options: z.output<S>) => (...args: Tuple<Names, number>) => Evaluation
+  failures?: readonly (string | Required<ErrorSelector>)[]
+  bind: (options: z.output<S>) => Evaluator<Names> | Result<Evaluator<Names>>
 }) {
   const { options, bind } = config
-  const spec = freeze(
-    signature.parse({
-      id: config.id,
-      version: config.version,
-      parameters: config.parameters,
-      failures: config.failures ?? [],
+  const { failures, ...identity } = signature.parse({
+    id: config.id,
+    version: config.version,
+    parameters: config.parameters,
+    failures: config.failures ?? [],
+  })
+  const typed = failures.filter((item) => typeof item !== 'string')
+  const spec = freeze({
+    ...identity,
+    failures: failures.map((item) => (typeof item === 'string' ? item : item.code)),
+    ...(typed.length > 0 && {
+      failureKinds: Object.fromEntries(typed.map((item) => [item.code, item.kind])),
     }),
-  )
+  })
   for (const values of [spec.parameters, spec.failures])
     if (new Set(values).size !== values.length)
       throw new TypeError('중복된 연산 매개변수 또는 오류 코드 · ' + spec.id)
-  const operation: Operation = Object.freeze({
+  const tryBind = (input: unknown) =>
+    guardBinding(() => {
+      const parsed = options.safeParse(input)
+      if (!parsed.success) {
+        const first = parsed.error.issues[0]
+        return err(
+          issue('operation.options', {
+            phase: 'compile',
+            path: first.path.map((k) => (typeof k === 'number' ? k : String(k))),
+            message: first.message,
+          }),
+        )
+      }
+      const prepared = bind(parsed.data)
+      if (typeof prepared !== 'function' && prepared?.ok === false) return err(prepared.error)
+      const evaluate =
+        typeof prepared === 'function' ? prepared : prepared?.ok === true && prepared.value
+      if (typeof evaluate !== 'function') throw new TypeError('연산 구현이 필요합니다. ' + spec.id)
+      return ok(evaluate as Evaluator)
+    })
+  const operation = Object.freeze({
     ...spec,
     schema: options,
+    tryBind,
     bind: (input: unknown) => {
-      const evaluate = bind(options.parse(input))
-      if (typeof evaluate !== 'function') throw new TypeError('연산 구현이 필요합니다. ' + spec.id)
-      return evaluate as (...args: number[]) => Evaluation
+      const prepared = tryBind(input)
+      if (!prepared.ok) throw new EngineFault(prepared.error)
+      return prepared.value
     },
   })
   const declare = (options: z.input<S>, ...args: Tuple<Names, Expression>): Call => {
@@ -97,11 +162,12 @@ export function algebra(...members: (Primitive | Algebra)[]): Algebra {
     resolve: (id: string) => index.get(id),
     catalog: () =>
       freeze(
-        operations.map(({ id, version, parameters, failures, schema }) => ({
+        operations.map(({ id, version, parameters, failures, failureKinds, schema }) => ({
           id,
           version,
           parameters,
           failures,
+          ...(failureKinds && { failureKinds }),
           pure: true as const,
           options: schema.toJSONSchema({ io: 'input' }),
         })),
@@ -132,7 +198,7 @@ const transfer = primitive({
   version: 1,
   parameters: ['value'],
   options: z.strictObject({ from: interval, to: interval }),
-  failures: ['math.outOfRange'],
+  failures: [{ code: 'math.outOfRange', kind: 'failure' }],
   bind:
     ({ from, to }) =>
     (value) =>
@@ -143,7 +209,36 @@ const transfer = primitive({
 const endpoints = ({ min, max }: Bounds) => ({ min, max })
 export const mapRange = (value: Expression, from: Bounds, to: Bounds) =>
   transfer({ from: endpoints(from), to: endpoints(to) }, value)
-export const standardAlgebra = algebra(length2, mix, transfer)
+const readField = primitive({
+  id: 'field.sample',
+  version: 1,
+  parameters: ['x', 'z'],
+  options: z.strictObject({ field: fieldSchema, space: spaceSchema }),
+  failures: [{ code: 'field.outside', kind: 'rejection' }],
+  bind: ({ field, space }) =>
+    attempt(
+      () => {
+        const grid = prepare(field, ['field'])
+        checkSpace(space, field.lattice.space, ['space'], 'compile')
+        const path: SourcePath = []
+        return (x: number, z: number) => {
+          try {
+            return grid.read(x, z, path, 'runtime')
+          } catch (error) {
+            return err(asIssue(error, 'runtime', 'field.invalid'))
+          }
+        }
+      },
+      'compile',
+      'field.invalid',
+    ),
+})
+export const coordinates = <S extends Space>(space: S, x: Expression, z: Expression) => ({ space, x, z })
+export const sampleAt = <S extends Space>(
+  field: Field<S>,
+  at: { space: NoInfer<S>; x: Expression; z: Expression },
+) => readField({ field, space: at.space }, at.x, at.z)
+export const standardAlgebra = algebra(length2, mix, transfer, readField)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string
@@ -161,30 +256,21 @@ export function bindCall(registry: Algebra, call: Call, path: SourcePath) {
   if (!op) return invalid('operation.missing')
   if (op.version !== call.version) return invalid('operation.version', [...path, 'version'])
   if (op.parameters.length !== call.args.length) return invalid('operation.arity', [...path, 'args'])
-  let evaluate: ReturnType<Operation['bind']>
-  try {
-    evaluate = op.bind(call.options)
-  } catch (error) {
-    if (error instanceof z.ZodError)
-      return invalid(
-        'operation.options',
-        [
-          ...path,
-          'options',
-          ...error.issues[0].path.map((k) => (typeof k === 'number' ? k : String(k))),
-        ],
-        error.issues[0].message,
-      )
+  const prepared = op.tryBind ? op.tryBind(call.options) : guardBinding(() => ok(op.bind(call.options)))
+  if (!prepared.ok) {
+    const problem = prepared.error
     throw new EngineFault(
-      issue('operation.bind', {
-        kind: 'invariant',
+      issue(problem.code, {
         phase: 'compile',
-        path,
+        kind: problem.kind,
+        path: problem.kind === 'invariant' ? path : [...path, 'options', ...problem.path],
         context,
-        cause: asIssue(error, 'compile'),
+        ...(problem.message !== undefined && { message: problem.message }),
+        cause: problem,
       }),
     )
   }
+  const evaluate = prepared.value
   return {
     parameters: op.parameters,
     failures: op.failures,
@@ -204,7 +290,8 @@ export function bindCall(registry: Algebra, call: Call, path: SourcePath) {
         } catch {
           throw new EngineFault(issue('operation.contract', { kind: 'invariant', context, path }))
         }
-        if (!op.failures.includes(problem.code))
+        const promised = failureKind(op, problem.code)
+        if (!op.failures.includes(problem.code) || (promised !== undefined && promised !== problem.kind))
           throw new EngineFault(
             issue('operation.contract', { kind: 'invariant', context, path, cause: problem }),
           )

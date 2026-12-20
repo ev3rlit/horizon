@@ -183,7 +183,7 @@ run.dispose()
 
 복구 중 발생한 오류는 같은 처리기 목록을 건너뛰고 바깥으로 전달됩니다. 쓰기가 파생값 계산이나 조건 진입을 통해 일으킨 오류에는 `via`로 최초 쓰기 위치와 대상이 붙습니다. 다른 규칙의 후속 단계는 독립적으로 실행되며, `atomic`의 확정 전에 처리하는 후속 단계는 원자적 범위의 책임입니다.
 
-이 보고서는 각 오류가 발생했을 때 지나갈 수 있는 경로를 보여 줍니다. 실제 입력에서 어느 분기가 실행되는지, 여러 분기가 같은 시각에 실패하는지까지 예측하지 않습니다. 따라서 병행 분기의 개별 경로와 동시 실패 경로가 함께 표시될 수 있습니다. 등록한 연산은 코드를 선언하고 실행 시 종류를 결정하므로 종류별 경로가 모두 남습니다. 불변식 위반은 처리기가 가로채지 않습니다. 장치 전달 실패, 호스트 입출력, 별도의 시계 진행 중 효과 만료 등은 규칙 내부의 정적 분석 범위 밖입니다. 동작을 재현할 때는 `--trace`와 `--verify`를 사용하세요.
+이 보고서는 각 오류가 발생했을 때 지나갈 수 있는 경로를 보여 줍니다. 실제 입력에서 어느 분기가 실행되는지, 여러 분기가 같은 시각에 실패하는지까지 예측하지 않습니다. 따라서 병행 분기의 개별 경로와 동시 실패 경로가 함께 표시될 수 있습니다. 등록한 연산이 코드만 선언하면 네 가지 종류의 경로가 모두 남습니다. 코드와 종류를 함께 선언하면 그 종류의 경로만 남습니다. 불변식 위반은 처리기가 가로채지 않습니다. 장치 전달 실패, 호스트 입출력, 별도의 시계 진행 중 효과 만료 등은 규칙 내부의 정적 분석 범위 밖입니다. 동작을 재현할 때는 `--trace`와 `--verify`를 사용하세요.
 
 ```sh
 everlight-inspect works/orchard.scenario.yaml --plugins=works/orchard.plugins.yaml --failures --rule='Harvest/Pear#0'
@@ -336,6 +336,8 @@ run.dispose()
 ## 경계가 있는 수치 변환
 
 `mapRange(input, bounds(0, 1), bounds(2, 20))`은 입력값을 선형 변환하는 순수 연산 `math.remap`이다. 두 구간은 양의 유한한 폭을 가져야 한다. 구간 밖의 값은 `math.outOfRange` 오류를 반환하며 원인에 값과 구간을 담는다. 물리량과 좌표계, 서로 다른 갱신 주기를 함께 검사하려면 [신호 연결](signals.ko.md)을 쓴다.
+
+[공간 필드](field.ko.md)에서 읽은 기온이나 고도도 수치 식으로 쓸 수 있습니다. `sampleAt(air, coordinates(ridge, ref('x'), ref('z')))`는 두 좌표를 읽는 기본 연산 `field.sample`입니다. 해당 좌표가 영역 밖이면 `rejection` 종류의 `field.outside`를 돌려줍니다. 경계로 제한하는 필드는 가장자리 값을 돌려줍니다.
 
 ## 기본 연산을 등록하기
 
@@ -670,4 +672,41 @@ npm run test:studio:source
 GL=1 npm run test:studio:source
 npm run package
 ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:studio:source
+```
+
+### 설정과 실행 단계에서 서로 다른 오류 다루기
+
+`bind`는 계산 함수나 그 함수를 담은 `ok`, 설정 문제를 담은 `err`을 반환할 수 있습니다. `operation.tryBind(options)`로 설정만 검사할 때는 경로가 옵션에서 시작합니다. 게임을 컴파일하면 오류 경로 앞에 호출 위치와 `options`를 붙이고, 원래 오류는 `cause`에 보존합니다. 스키마 위반은 `operation.options`, 구현이 던진 예외나 잘못된 오류 데이터는 `operation.bind`입니다.
+
+`failures`에는 실행 도중 생길 수 있는 오류를 씁니다. `{code, kind}`로 선언하면 `catalog()`의 `failureKinds`와 `plan.failurePaths()`에 반영됩니다. 구현이 약속한 종류를 어기면 `operation.contract` 불변식 위반이 됩니다. 기존 문자열 코드는 실행 때 종류를 결정합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import {
+  compileGame, compileGameResult, game, entity, primitive, algebra, when, event,
+  emit, recover, onError, payload, ok, err, issue,
+} from 'everlight-engine/composition'
+
+const fraction = primitive({
+  id: 'pump.fraction', version: 1, parameters: ['litres'],
+  options: z.strictObject({ capacity: z.number() }),
+  failures: [{ code: 'pump.overflow', kind: 'rejection' }],
+  bind: ({capacity}) => capacity <= 0
+    ? err(issue('pump.capacity', {path:['capacity'], context:{capacity}}))
+    : ok(litres => litres > capacity
+      ? err(issue('pump.overflow', {kind:'rejection', context:{litres, capacity}}))
+      : litres / capacity),
+})
+const options = { algebra: algebra(fraction) }
+const tank = capacity => game(entity('Tank', when(event('fill'),
+  recover(emit('level', fraction({capacity}, payload())), onError('pump.overflow', emit('stop'))),
+)))
+const invalid = compileGameResult(tank(0), options)
+assert.equal(invalid.error.code, 'pump.capacity')
+assert.deepEqual(invalid.error.path.slice(-2), ['options','capacity'])
+const run = compileGame(tank(20), options).create()
+assert.equal(run.send('fill', 8)[0].value, 0.4)
+assert.equal(run.send('fill', 21)[0].name, 'stop')
+run.dispose()
 ```

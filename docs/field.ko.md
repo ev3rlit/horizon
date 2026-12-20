@@ -126,3 +126,36 @@ assert.equal(field.read(point(center.space, -8100, 0)).error.code, 'field.outsid
 - `window`와 `padding`은 `scalarField`의 마지막 인자로도 지정할 수 있다. 이때 `values`는 선택한 영역과 여백만 담고 X가 먼저 증가한다. `window`가 없으면 전체 격자, `padding`이 없으면 여백 0칸이다. 구역이 범위를 벗어나면 `field.window`가 문제 항목을 가리킨다.
 
 저장소의 `npm run test:field:survey`는 고도 자료 6개를 열어 원본 16비트 정수에서 계산한 꼭짓점과 기존 `readElevation`의 보간값을 따로 검증한다. 이어 지면보다 2 m 위에서 수직 운동을 시작하고 중간 저장·복원 결과를 대조한다. 이 검사는 물체가 1초 뒤 예상 높이에 있는지 확인한다. 접촉이나 착지 판정은 따로 실행해야 한다.
+
+## 움직이는 위치에서 읽기
+
+게임의 `sampleAt`은 `coordinates` 안의 두 식을 평가한 뒤 필드 단위로 표현한 수치를 반환한다. `point`를 넘기면 위치를 고정할 수 있다. 컴파일할 때 격자와 좌표계, 배열을 검사한다. 파생 값으로 선언하면 참조한 좌표가 바뀔 때 계산한다. 스냅샷에는 원본 필드와 두 좌표 식이 남는다.
+
+```js
+import assert from 'node:assert/strict'
+import { axis, lattice, scalarField, space } from 'everlight-engine/field'
+import {
+  coordinates, sampleAt, component, derive, game, entity, when, event, set, payload,
+  ref, compileGame, restoreGame,
+} from 'everlight-engine/composition'
+
+const ridge = space('Ridge', 'm')
+const air = scalarField(lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2)),
+  'degC', [-10, -5, 0, -2, 3, 8])
+const position = coordinates(ridge, ref('x'), ref('z'))
+const probe = entity('Probe', component('x', 5), component('z', 2),
+  derive('air', sampleAt(air, position)), when(event('move'), set('x', payload())))
+const run = compileGame(game(probe)).create()
+assert.equal(run.read(ref('Probe','air')), 1.5)
+const outside = run.trySend('move', 11)
+assert.equal(outside.error.code, 'field.outside')
+assert.equal(outside.error.context.committed, false)
+assert.equal(run.read(ref('Probe','x')), 5)
+const resumed = restoreGame(JSON.parse(JSON.stringify(run.snapshot())))
+resumed.send('move', -10)
+assert.equal(resumed.read(ref('Probe','air')), -6)
+run.dispose()
+resumed.dispose()
+```
+
+실행 중 실패한 호출 위치는 `path`, 문제가 된 축과 좌표는 `cause.path`와 `cause.context`에서 읽는다. 한 행동에서 여러 값을 함께 바꿀 때는 [`atomic`과 `recover`](algebra.ko.md)를 조합해 영역 밖에서 전부 취소하고 다른 행동을 실행할 수 있다. 수치 식에 직접 좌표를 넣을 때는 선언자가 좌표의 단위를 맞춘다. 단위가 붙은 고정 위치 계산은 `sample`을 사용한다.
