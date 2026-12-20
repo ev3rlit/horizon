@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H100 · 동작별 재생 시계와 승강대 연결
+
+- `packages/cli/src/{core-animation,declarations,program,review}.ts`, `examples/lift.{playhead.yaml,controls.json}`, `tests/{playhead.test.ts,playhead-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `bbe0e54`의 `playhead`를 게임 입력으로 받으며 `validate/compile/explain/simulate/replay`와 엔티티·세션·스냅샷 조회에 연결했다. 자기완결 게임, 부분 엔티티, 시나리오 호출, 정수 위치 참조, 초·상태 신호를 내보낸다. `0d62df4`의 Studio 검토 결과와 탐색 필드 위치도 지원한다.
+- 사본에서 구현 전 3건 실패. 원문 전달을 JSON 응답으로 읽던 검사와 알 수 없는 이벤트의 원문 범위를 실제 입력 행으로 수정했다. 미리보기 성공 표본에만 preview 권한을 부여했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{playhead,playhead-review,audio-motion,blend-signals,clip-signals,review,completion-conditions}.test.ts` 26건, `npm --prefix packages/cli run test:schemas` 624개·수락 502건·거부 677건, 승강대 예제가 통과했다. 9개 시점에서 직접 실행 및 검사기와 대조했다. 500 ms 저장본을 1초까지 진행하면 물리는 1초, 재생 위치는 0.5초, 바닥은 2 m다. 잘못된 탐색은 원문의 `controls[3].seconds`를 가리킨다.
+- H99a에서 수정한 설치 검사 `npm_config_offline=true node packages/cli/tests/consumer.mjs --browser` 통과. Chrome Worker 105응답·예제 104개·링크 68개, 시작/종료 워커 5/5, 취소와 제한 시간 확인. `artifacts/cli/phase-h99-browser.log`는 H99 빌드다. 현재 엔진 tarball은 재생 시계 실행 API를 제공하나 `dist/core/review.js`에 `playhead` 분기가 아직 없다. 코어 재패키징 뒤 설치본에서 `preview source -f examples/lift.playhead.yaml --at 500ms`가 250000 µs·정지를 반환하는지 대조한다. 다음은 제어 선언 추출·합성, 중복 트리거의 두 번째 파일 위치 및 128개 상한이다.
+
 ## 2026-12-20 KST · H99a · 전체 회귀 재검사와 설치 예제 분리
 
 - `packages/cli/tests/consumer.mjs`에서 예제 결과 변수 `guide`와 충돌한 함수 이름을 `verifiedGuide`로 고쳤다. `node --check`로 CLI의 빌드·테스트·예제 mjs를 모두 확인했다. `npm --prefix packages/cli run test:browser`의 첫 시도는 함수명 중복으로 실패했고 고친 검사기로 같은 설치본을 재실행 중이다.

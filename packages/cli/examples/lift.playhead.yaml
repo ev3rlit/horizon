@@ -1,0 +1,11 @@
+kind: playhead
+version: 1
+id: Lift
+controls:
+  - {kind: play, trigger: {kind: at, time: 0}}
+  - {kind: pause, trigger: {kind: at, time: 0.25}}
+  - {kind: resume, trigger: {kind: at, time: 0.75}}
+  - kind: seek
+    trigger: {kind: event, name: scrub}
+    seconds: {kind: payload}
+  - {kind: stop, trigger: {kind: event, name: reset}}

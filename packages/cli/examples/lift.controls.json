@@ -1,0 +1,4 @@
+[
+  { "at": 1.25, "event": "scrub", "value": 0.125 },
+  { "at": 1.75, "event": "reset", "value": 0 }
+]

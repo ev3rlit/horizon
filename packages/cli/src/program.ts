@@ -29,6 +29,7 @@ import {
   type Simulation,
   type SimulationOptions,
 } from './core.js'
+import { compilePlayheadResult } from './core-animation.js'
 import { readSource, readOperand, source, located, type Diagnose } from './input.js'
 import { linkedPlugins, pluginFile } from './packages.js'
 import { locationSchema } from './locations.js'
@@ -84,7 +85,7 @@ export async function scenarioSources(env: Environment, args: Pick<Playback, 'da
   const linked = args.plugins ? await linkedPlugins(env, args.plugins) : undefined
   return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
 }
-type ProgramKind = 'game' | 'scenario' | 'domain' | 'signals' | 'meter' | 'motion'
+type ProgramKind = 'game' | 'scenario' | 'domain' | 'signals' | 'meter' | 'motion' | 'playhead'
 export async function program(env: Environment, args: Playback, kind?: ProgramKind) {
   return programSource(env, args, await readSource(env, args), kind)
 }
@@ -100,7 +101,11 @@ export async function programSource(
   const actual =
     tag === 'verticalBody'
       ? 'motion'
-      : tag === 'scenario' || tag === 'domain' || tag === 'signals' || tag === 'meter'
+      : tag === 'scenario' ||
+          tag === 'domain' ||
+          tag === 'signals' ||
+          tag === 'meter' ||
+          tag === 'playhead'
         ? tag
         : 'game'
   if (kind && kind !== actual)
@@ -140,8 +145,13 @@ export async function programSource(
   const clock = args.clock
     ? (await readOperand(env, args.clock, 'clock')).interpret(compileClock)
     : undefined
-  const diagnose: Diagnose = (error) =>
-    (error.path[0] === 'inputs' && replay ? replay : main).diagnose(error)
+  // Every lowered game shares this boundary. The replay owns input errors,
+  // while each compiler projects its own generated entity and rule paths.
+  const projectSource =
+    (original: Diagnose): Diagnose =>
+    (error) =>
+      error.path[0] === 'inputs' && replay ? replay.diagnose(error) : original(error)
+  const diagnose = projectSource(main.diagnose)
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
   if (actual === 'meter' || actual === 'motion') {
     const part = main.interpret((raw) =>
@@ -150,12 +160,7 @@ export async function programSource(
     // The reviewer uses the same trace to project integration failures
     // back to height or velocity. Replay cues live in another source.
     if (actual === 'motion') main.trace('entities', 0, ['id'], motionSource)
-    const project: Diagnose = (error) =>
-      error.path[0] === 'inputs' && replay
-        ? replay.diagnose(error)
-        : actual === 'motion'
-          ? main.diagnose(error)
-          : []
+    const project = actual === 'motion' ? diagnose : projectSource(() => [])
     const plan = located(project, () => compileGame(game(part.entity)))
     return {
       kind: actual,
@@ -170,13 +175,27 @@ export async function programSource(
       diagnose: project,
     } as const
   }
+  if (actual === 'playhead') {
+    const part = main.interpret((raw) => unwrap(compilePlayheadResult(raw)))
+    const project = projectSource(main.diagnoseWith(part.sourcePath))
+    const plan = located(project, () => compileGame(game(part.entity)))
+    return {
+      kind: actual,
+      doc,
+      ir: part.ir,
+      plan,
+      inputs,
+      clock,
+      seed: args.seed ?? 0,
+      at,
+      diagnose: project,
+    } as const
+  }
   if (actual === 'signals') {
     const wiring = main.interpret((value) => unwrap(compileSignalsResult(value)))
     // The lowering adds a controller and shifts ordinary entity paths. A
     // replay input remains in its own document, not in the generated game.
-    const translated = main.diagnoseWith(wiring.sourcePath)
-    const project: Diagnose = (error) =>
-      error.path[0] === 'inputs' && replay ? replay.diagnose(error) : translated(error)
+    const project = projectSource(main.diagnoseWith(wiring.sourcePath))
     return {
       kind: 'signals' as const,
       doc,

@@ -1,5 +1,7 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
+  compilePlayheadResult,
+  playheadSchema,
   blendTreeSchema,
   type BlendPreview,
   type BlendPlan,

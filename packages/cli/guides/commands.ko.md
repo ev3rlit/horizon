@@ -942,6 +942,36 @@ node -e "const a=require('node:assert/strict'), v=require('./airborne.json').val
 
 `connect track --signal`은 원래 시계를 유지하며 신호에 `animate` 단계를 추가한다. `--expression`과 동시에 사용할 수 없다. 시간 신호는 초 단위이고 좌표계는 `scalar`여야 한다. 다른 단위의 입력은 값의 의미에 맞게 명시적으로 바꾼다. 예를 들어 정규화된 진폭을 0~1초 범위로 옮기려면 먼저 `compose port`로 `remap`을 붙인다. 실제 포트와 범위는 `create signals`로 연결할 때 확인한다.
 
+### 게임을 진행하면서 승강대만 멈추기
+
+`playhead`는 재생 위치와 재생 여부를 가진 엔티티다. 이 예의 `Lift`는 게임 시작과 함께 움직이고 250 ms에서 멈춘 뒤 750 ms부터 이어 간다. 물리 시계는 계속 진행한다.
+
+```sh
+liftClock=examples/lift.playhead.yaml
+everlight validate playhead -f "$liftClock" --pass-through |
+  everlight compile playhead --stdin --emit entity --pass-through > lift.entity.json
+everlight compile motion -f examples/rider.motion.yaml --emit entity --pass-through |
+  everlight compose game -f lift.entity.json --with - --pass-through > lift.game.json
+everlight compile motion -f examples/rider.motion.yaml --emit floor --pass-through > floor.in.json
+everlight compile playhead -f "$liftClock" --emit time --pass-through |
+  everlight connect track -f examples/lift.track.yaml --signal - --pass-through |
+  everlight connect port --stdin --target floor.in.json --sample --pass-through |
+  everlight create signals Ride --game lift.game.json --stdin --pass-through > lift.signals.json
+everlight preview source -f "$liftClock" --at 500ms --json > lift.preview.json
+everlight create snapshot -f lift.signals.json --at 500ms --pass-through |
+  everlight inspect snapshot --stdin --at 1s --json > lift.resume.json
+everlight replay playhead -f "$liftClock" --replay examples/lift.controls.json \
+  --at 1.5s --trace --json > lift.seek.json
+node -e "const a=require('node:assert/strict'), v=require('./lift.resume.json').value.state
+  a.deepEqual(require('./lift.preview.json').value.playhead.state,{position:250000,playing:false})
+  a.deepEqual([v.time,v.values['Lift.elapsed'],v.values['Stone.floor']],[1,0.5,2])
+  a.equal(require('./lift.seek.json').value.state.values['Lift.position'],375000)"
+```
+
+- `validate`·`explain`·`simulate`·`replay playhead`와 기본 `compile playhead`는 시계 단독으로 게임을 연결한다. `compile playhead --emit entity`로 꺼낸 부품에 외부 참조가 있으면 해당 엔티티를 함께 조립해야 한다. `--emit feature`는 시나리오 편집용 기능 호출을 만든다.
+- `--emit time`은 초 단위 신호로 트랙·클립·블렌드 트리의 `--signal`에 연결한다. `--emit playing`은 0 또는 1의 정규화 신호다. `--emit position`은 정수 마이크로초 위치를 읽는 참조식이다.
+- 예제 입력은 1.25초에 `scrub`으로 0.125초 위치를 지정한다. 1.5초에는 375,000 µs가 되고 1.75초에 `reset`으로 0에서 정지한다. `validate source`는 재생하지 않으며 `preview source`는 지정 시점까지 재생한 상태를 보여 준다.
+
 ### 보행 자세를 시계에 연결하기
 
 `Stage.elapsed`의 시각을 두 채널이 함께 읽는다. `ankle.inlets.yaml`은 `clearance`를 `Ankle.height`에, `pitch`를 `Ankle.pitch`에 보낸다. 각 포트는 1초에 네 번 갱신된다.

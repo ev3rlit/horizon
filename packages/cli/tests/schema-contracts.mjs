@@ -196,13 +196,31 @@ try {
     ['unqualified lookup', ['export', 'component', 'speed', '-f', scoutDoc.arguments.file]],
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
+  const liftClock = examples + 'lift.playhead.yaml'
+  for (const verb of ['validate', 'explain', 'simulate'])
+    await success([verb, 'playhead', '-f', liftClock])
+  for (const emit of ['game', 'entity', 'position', 'time', 'playing', 'feature'])
+    await success(['compile', 'playhead', '-f', liftClock, '--emit', emit])
+  const restoredLift = await success([
+    'replay',
+    'playhead',
+    '-f',
+    liftClock,
+    '--replay',
+    examples + 'lift.controls.json',
+    '--at',
+    '1500ms',
+  ])
+  assert.equal(restoredLift.value.state.values['Lift.position'], 375000)
+  const previewHost = { ...env, permissions: [...env.permissions, 'preview'] }
+  const head = await success(['preview', 'source', '-f', liftClock, '--at', '750ms'], previewHost)
+  const badState = structuredClone(head)
+  badState.value.playhead.state.position = 0.5
+  sample(key('preview', 'source', 'response'), 'fractional tick in a playhead', badState, false)
   const gaitTree = examples + 'gait.blendTree.yaml'
   for (const verb of ['validate', 'compile', 'inspect'])
     await success([verb, 'blend-tree', '-f', gaitTree])
-  const slice = await success(['preview', 'source', '-f', gaitTree, '--at', '500ms'], {
-    ...env,
-    permissions: [...env.permissions, 'preview'],
-  })
+  const slice = await success(['preview', 'source', '-f', gaitTree, '--at', '500ms'], previewHost)
   const badColumn = structuredClone(slice)
   badColumn.value.blendTree.preview.channels[0].values[0] = '0m'
   sample(key('preview', 'source', 'response'), 'typed value in a numeric column', badColumn, false)

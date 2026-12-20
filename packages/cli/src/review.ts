@@ -12,6 +12,7 @@ import {
   type StreamSummary,
   type Suggestion,
 } from './core.js'
+import { playheadSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
 import { readOperandText, readDeclarationText, documentSource, source } from './input.js'
 import { installed } from './packages.js'
@@ -69,6 +70,7 @@ const linked = z.strictObject({
     'track',
     'clip',
     'blendTree',
+    'playhead',
     'signals',
     'meter',
     'verticalBody',
@@ -84,6 +86,13 @@ const linked = z.strictObject({
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
   blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
+  playhead: z
+    .strictObject({
+      id: playheadSchema.shape.id,
+      controls: z.int().positive(),
+      state: z.strictObject({ position: z.int().nonnegative(), playing: z.boolean() }).optional(),
+    })
+    .optional(),
   part: partSummarySchema.optional(),
   signals: z
     .strictObject({

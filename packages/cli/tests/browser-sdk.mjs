@@ -494,7 +494,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const stone = builtins + 'stone.motion.yaml'
   const gaitTree = builtins + 'gait.blendTree.yaml'
   const gaitTargets = builtins + 'gait.inlets.yaml'
-  for (const file of [gaitTree, gaitTargets]) files.push([file, await get(join(dir, file))])
+  const liftClock = builtins + 'lift.playhead.yaml',
+    liftInputs = builtins + 'lift.controls.json'
+  for (const file of [gaitTree, gaitTargets, liftClock, liftInputs])
+    files.push([file, await get(join(dir, file))])
   const rippleTime = builtins + 'ripple.elapsed.yaml'
   files.push([rippleTime, await get(join(dir, rippleTime))])
   const stride = builtins + 'stride.clip.yaml'
@@ -546,6 +549,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'preview',
       resource: { kind: 'source' },
       arguments: { file: gaitTree, at: '500ms' },
+    },
+    {
+      ...request,
+      requestId: 'lift-control',
+      verb: 'replay',
+      resource: { kind: 'playhead' },
+      arguments: { file: liftClock, replay: liftInputs, at: '1500ms' },
+    },
+    {
+      ...request,
+      requestId: 'lift-clock',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: liftClock, at: '500ms' },
     },
     {
       ...request,
@@ -1270,6 +1287,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('tree-pose').value.blendTree.stops, [0, 3, 7])
     assert.equal(byId.get('tree-pose').value.pose.angle.value, 40)
     assert.equal(byId.get('tree-heel').value.value, 0.125)
+    assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
+    assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
     const gaitLinks = byId.get('tree-rig').value
     assert.deepEqual(
       gaitLinks.map((link) => link.target.ref.component),

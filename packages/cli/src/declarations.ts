@@ -19,6 +19,8 @@ import {
   taskSchema,
   verifyReplay,
 } from './core.js'
+import { compilePlayheadResult, playheadSchema } from './core-animation.js'
+import { portUseSchema } from './core-signals.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { comparisonInputs, readSource, readOperand, source } from './input.js'
 import {
@@ -111,6 +113,13 @@ const executables = {
     },
     recipes: [createMotion, composeMotion],
   },
+  playhead: {
+    aliases: ['playheads'],
+    summary: 'Independent animation clock controlled by game triggers',
+    input: source,
+    schemas: { playhead: playheadSchema },
+    recipes: [],
+  },
   signals: {
     aliases: ['signal'],
     summary: 'Typed links between components on explicit clocks',
@@ -139,6 +148,20 @@ function compilation(kind: keyof typeof executables) {
           featureCall.extend({
             use: z.literal('audioMeter'),
             options: meterSchema.omit({ kind: true, version: true }),
+          }),
+        ]),
+      }
+    case 'playhead':
+      return {
+        emit: z.enum(['game', 'entity', 'time', 'playing', 'position', 'feature']),
+        result: z.union([
+          gameSchema,
+          entity,
+          signalSchema,
+          portUseSchema.shape.ref,
+          featureCall.extend({
+            use: z.literal('playhead'),
+            options: playheadSchema.omit({ kind: true, version: true }),
           }),
         ]),
       }
@@ -222,6 +245,22 @@ function executable(kind: keyof typeof executables): Resource {
         }),
         result: output.result,
         async run({ env }, args) {
+          // Controls may refer to peers supplied by the enclosing game.
+          // Export the checked part without requiring that host to exist yet.
+          if (kind === 'playhead' && args.emit && args.emit !== 'game') {
+            const head = (await readSource(env, args)).interpret((value) =>
+              unwrap(compilePlayheadResult(value)),
+            )
+            if (args.emit === 'feature')
+              return gameFeatures.use('playhead', { id: head.ir.id, controls: head.ir.controls })
+            if (
+              args.emit === 'time' ||
+              args.emit === 'playing' ||
+              args.emit === 'position' ||
+              args.emit === 'entity'
+            )
+              return head[args.emit]
+          }
           const data = await program(env, args, kind)
           if (data.kind === 'meter' || data.kind === 'motion') {
             if (args.emit === 'entity') return data.part.entity
@@ -469,6 +508,7 @@ export const declarations = [
   executable('signals'),
   executable('meter'),
   executable('motion'),
+  executable('playhead'),
   floor,
   ...memberResources,
   portResource,
