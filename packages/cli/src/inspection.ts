@@ -26,6 +26,7 @@ const report = z.strictObject({
   steps: z.array(step),
   values: values.optional(),
 })
+export { report as inspectionReport }
 const locatedReport = report.omit({ rows: true }).extend({
   steps: z.array(step.extend({ source: span, previous: span.optional() })),
 })

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H119b · 필드와 지면에 공유 검사 도구 적용
+
+- `packages/cli/src/{spatial-inspection,fields,surfaces,inspection}.ts`, `tests/{spatial-inspections.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `inspect field|surface`에 `--inspector` 또는 `--point`를 선택해 요약과 함께 표시 행·이력 또는 위치 값을 얻는다. 두 인자를 동시에 지정한 요청과 두 결과가 섞인 응답을 모두 거부한다. 사용자가 만든 Landing 도구의 마지막 행은 `접촉 반경`, `0.1 미터`다.
+- 추가 전 3건 실패. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{spatial-inspections,inspection,surfaces,fields,completion-conditions}.test.ts` 21건 통과. `1ca6a8e` 코어가 중첩 편집 처리를 공유하게 되어 `{spatial-inspections,inspection,inspection-authoring,requests,pipeline}` 21건을 다시 대조했다. `npm --prefix packages/cli run test:schemas` 784개 컴파일·945건 승인·974건 거부. 명령 예제와 링크 89개 통과.
+- `3d9e33d` 시점의 고정 사본에서 `npm --offline --no-update-notifier --prefix packages/cli run check`와 `npm --offline --no-update-notifier --prefix packages/cli test` 618/618건 통과. `9b85eb4`와 `placement-isolated` 코어의 `test:browser`는 Chrome 159 응답 148건, 안내서 129+3개·링크 85개 통과. 공간 조회와 검사 도구를 함께 쓰는 새 Worker 요청은 다음 설치 검사에서 확인한다. 다음은 필드와 측정식에서 지면을 만들고 바꾼 뒤 원래 선언과 각 조각의 오류 위치를 대조한다.
+
 ## 2026-12-20 KST · H119a · 지면의 높이와 단위 법선 조회
 
 - `packages/cli/src/{core-field,fields,spatial-query,surfaces,index}.ts`, `tests/{surfaces.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/{ramp.surface.json,dock.point.json,dock.route.yaml}`, `README.md`와 `guides/commands.ko.md`. `validate|compile|inspect|query|export surface`가 공개 `compileSurfaceResult`, `inspectSurface`, `read`와 `readMany`를 사용한다. 점·좌표 열 입력은 `field`와 공유한다. 첫 두 예제는 코어 `docs/field.ko.md`의 실제 선언을 출력해 만들었다.

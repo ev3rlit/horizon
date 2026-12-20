@@ -1286,6 +1286,25 @@ try {
     const point = await success(['query', ...args, '--point', pointFile])
     const path = await success(['query', ...args, '--columns', columns])
     assert.deepEqual(path.value.normals.slice(3, 6), point.value.normal)
+    for (const [type, file, at] of [
+      ['surface', args[2], pointFile],
+      ['field', examples + 'ridge.air.json', examples + 'ridge.point.json'],
+    ]) {
+      const tool = await success(['create', 'inspection', 'Sites', '--base', type])
+      const inspect = ['inspect', type, '-f', file]
+      const host = { ...env, stdin: async () => JSON.stringify(tool.value) }
+      const panel = await success([...inspect, '--inspector', '-'], host)
+      const single = await success([...inspect, '--point', at])
+      const wrong = structuredClone(panel)
+      delete wrong.value.inspection.values
+      sample(key('inspect', type, 'response'), 'inspector values required', wrong, false)
+      const conflict = request([...inspect, '--inspector', '-'])
+      conflict.arguments.point = at
+      sample(key('inspect', type, 'command'), 'point and inspector', conflict, false)
+      const tooMany = structuredClone(single)
+      tooMany.value.inspection = panel.value.inspection
+      sample(key('inspect', type, 'response'), 'cannot report values and a point', tooMany, false)
+    }
     const tooShort = structuredClone(point)
     tooShort.value.normal.pop()
     sample(key('query', 'surface', 'response'), 'missing normal component', tooShort, false)

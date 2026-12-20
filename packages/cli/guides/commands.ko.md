@@ -1043,6 +1043,34 @@ node -e "const a=require('node:assert/strict')
 - `--point`는 위치와 위쪽 단위 법선을 각각 `[x,y,z]` 순서로 반환한다. `--columns`는 `heights[i]`와 `normals`의 `3*i`부터 세 값을 한 쌍으로 사용한다. 한 번에 32,768개 지점까지 받는다. `get schema surface-point`, `get schema surface-columns`와 `get schema surface-readings`로 입출력 구조를 확인한다.
 - 두 축의 길이나 좌표계가 다르거나, `reject`인 경사로를 벗어나면 결과 전체가 실패한다. `field.outside`의 경로가 `["x",1]`이면 두 번째 지점의 X 좌표를 확인한다. `field.resolution`은 지정한 반경으로 주변 두 좌표나 기울기를 수치로 구별할 수 없다는 뜻이다.
 
+### 지면 검사 도구의 표시 항목 바꾸기
+
+`inspect field`와 `inspect surface`에서 `--inspector`는 각 선언의 요약을 입력으로 받는다. 검사 행은 요약의 최상위 키인 `lattice`, `bounds`, `filter`, `edge` 등에 접근한다. 지면의 `radius`는 계산을 마친 반경이다.
+
+```sh
+everlight create inspection Landing --base surface --pass-through |
+  everlight compose inspection --stdin --remove grid --pass-through > landing-base.json
+everlight create readout radius --label '접촉 반경' \
+  --content '[{"kind":"valueAt","path":["radius","value"]}," ",{"kind":"valueAt","path":["radius","unit"],"labels":{"m":"미터","cm":"센티미터"}}]' \
+  --pass-through |
+  everlight compose inspection -f landing-base.json --replace - --pass-through > landing.inspector.json
+everlight inspect surface -f examples/ramp.surface.json \
+  --inspector landing.inspector.json --pass-through > landing-report.json
+everlight create inspection Weather --base field --pass-through |
+  everlight inspect field -f examples/ridge.air.json --inspector - --pass-through > weather-report.json
+everlight inspect surface -f examples/ramp.surface.json \
+  --point examples/dock.point.json --pass-through > dock-report.json
+node -e "const a=require('node:assert/strict')
+  const panel=require('./landing-report.json').inspection
+  a.equal(panel.values.length,7)
+  a.deepEqual(panel.values.at(-1),{id:'radius',label:'접촉 반경',value:'0.1 미터'})
+  a.deepEqual(panel.steps.at(-1).previous,['parts',0,'parts',1])
+  a.equal(require('./weather-report.json').inspection.values[0].value,'Ridge · m')
+  a.deepEqual(require('./dock-report.json').value.position,[2,0.5,1])"
+```
+
+`--point`를 쓰면 요약과 해당 위치의 `value`를 함께 받는다. `--inspector`와 동시에 지정할 수 없다. 선언 전체를 다음 명령으로 넘길 때는 `compile surface --pass-through`를 쓴다. `landing.inspector.json`을 Studio의 선언 검사에서 열어 같은 행을 재사용할 수 있다.
+
 ### 표고 파일에서 지면 높이 읽기
 
 `inspect elevation`은 원본 표고 격자의 한 변에 있는 표본 수와 전체 개수를 반환한다. `export elevation`은 0부터 세는 열·행과 표본 수로 구역을 잘라 별도의 공간 필드로 내보낸다. 아래 구역은 Stokksnes 중심에서 북쪽으로 4 km 떨어진 경사면을 포함한다.

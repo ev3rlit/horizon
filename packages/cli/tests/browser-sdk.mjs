@@ -459,6 +459,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const air = builtins + 'ridge.air.json'
   const summitPoint = builtins + 'ridge.point.json'
   const ridgeColumns = builtins + 'ridge.route.yaml'
+  const landingFile = 'landing.inspector.json'
+  const landingPanel = cli(['create', 'inspection', 'Landing', '--base', 'surface']).value
+  const landingSource = JSON.stringify(landingPanel)
+  await writeFile(join(dir, landingFile), landingSource)
+  files.push([landingFile, landingSource])
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
@@ -1125,6 +1130,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'dock-rows',
+      verb: 'inspect',
+      resource: { kind: 'surface' },
+      arguments: { file: rampFile, inspector: landingFile },
+    },
+    {
+      ...request,
+      requestId: 'ridge-value',
+      verb: 'inspect',
+      resource: { kind: 'field' },
+      arguments: { file: air, point: summitPoint },
+    },
+    {
+      ...request,
       requestId: 'dock-surface',
       verb: 'inspect',
       resource: { kind: 'surface' },
@@ -1725,6 +1744,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.equal(byId.get('dock-rows').value.inspection.values.at(-1).value, '0.1 m')
+    assert.deepEqual(byId.get('ridge-value').value.value, byId.get('ridge-temperature').value)
     assert.equal(byId.get('dock-surface').value.surface.radius.value, 0.1)
     assert.deepEqual(byId.get('dock-at').value.position, [2, 0.5, 1])
     assert.deepEqual(byId.get('dock-path').value.heights, [0, 0.5, 1])

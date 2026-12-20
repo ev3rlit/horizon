@@ -6,6 +6,7 @@ import { comparisonInputs, readSource, source, type Source } from './input.js'
 import { unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { columnReader, readPoint, spatialInputs } from './spatial-query.js'
+import { spatialDetails, spatialInspection, spatialReport } from './spatial-inspection.js'
 
 const input = z.strictObject({ ...source, passThrough })
 const { kind, field, radius } = surfaceSchema.shape
@@ -90,11 +91,17 @@ export const surfaces: Resource = {
       ...readFile,
       verb: 'inspect',
       summary: 'Describe the readable lattice, elevation bounds and evaluated sampling radius',
-      args: input,
-      result: z.strictObject({ kind, surface: surfaceSummarySchema }),
+      ...spatialInspection,
+      result: spatialReport({ kind, surface: surfaceSummarySchema }, hit),
       async run({ env }, args) {
-        const plan = await prepare(env, args)
-        return { kind: plan.ir.kind, surface: inspectSurface(plan) }
+        const files = comparisonInputs(env)
+        const plan = await prepare(files, args)
+        const surface = inspectSurface(plan)
+        return {
+          kind: plan.ir.kind,
+          surface,
+          ...(await spatialDetails(files, args, surface, plan.read)),
+        }
       },
     }),
     operation({

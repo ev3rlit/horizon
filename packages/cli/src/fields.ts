@@ -10,6 +10,7 @@ import {
 } from './core-field.js'
 import { createField } from './field-authoring.js'
 import { columnReader, readPoint, spatialInputs } from './spatial-query.js'
+import { spatialDetails, spatialInspection, spatialReport } from './spatial-inspection.js'
 import { extendSignal } from './connection.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source, type Source } from './input.js'
@@ -99,11 +100,13 @@ export const field: Resource = {
       ...readFile,
       verb: 'inspect',
       summary: 'Describe the readable lattice and value bounds without the sample array',
-      args: subject,
-      result: z.strictObject({ kind, field: fieldSummarySchema }),
+      ...spatialInspection,
+      result: spatialReport({ kind, field: fieldSummarySchema }, quantitySchema),
       async run({ env }, args) {
-        const plan = await prepare(env, args)
-        return { kind: plan.ir.kind, field: inspectField(plan) }
+        const files = comparisonInputs(env)
+        const plan = await prepare(files, args)
+        const field = inspectField(plan)
+        return { kind: plan.ir.kind, field, ...(await spatialDetails(files, args, field, plan.read)) }
       },
     }),
     operation({
