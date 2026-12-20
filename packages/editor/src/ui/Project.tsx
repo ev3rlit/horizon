@@ -1,3 +1,5 @@
+import type { Projects } from '../host/projects'
+import { ProjectActions } from './ProjectActions'
 import { useMemo, useRef, useState } from 'react'
 import {
   PackagePlus,
@@ -234,8 +236,9 @@ type Props = ReviewProps & {
   preferences: Preferences
   setPreferences: (value: Preferences) => void
   room: Room
+  projects: Projects
 }
-export function Project({ editor, close, refit, preferences, setPreferences, room }: Props) {
+export function Project({ editor, close, refit, preferences, setPreferences, room, projects }: Props) {
   const file = useRef<HTMLInputElement>(null)
   const [error, fail] = useState<EngineIssue>()
   const restore = async (source: File) => {
@@ -276,10 +279,20 @@ export function Project({ editor, close, refit, preferences, setPreferences, roo
           </small>
         </div>
         <code>{editor.workspace.documents.world}</code>
-        <a className="button" target="_blank" rel="noopener" href={other.href}>
-          <ExternalLink />
-          다른 월드 열기
-        </a>
+        {projects.host ? (
+          <ProjectActions projects={projects} close={close} />
+        ) : (
+          <>
+            <a className="button" target="_blank" rel="noopener" href={other.href}>
+              <ExternalLink />
+              다른 월드 열기
+            </a>
+            <small>
+              웹에서는 월드를 가져와 사본으로 저장합니다. 폴더 열기와 원본 저장은 데스크톱 앱에서
+              지원합니다.
+            </small>
+          </>
+        )}
         <Button
           label="패키지 가져오기"
           text="패키지 가져오기"

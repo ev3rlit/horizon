@@ -1,7 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain, session } = require('electron')
 const path = require('node:path')
 const { readWorld, checkExport, saveWorld } = require('./files.cjs')
-const { entry } = require('./entry.cjs')
+const { entry, trustedWindow } = require('./entry.cjs')
 
 const args = process.argv.slice(1)
 const flag = (name) => args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3)
@@ -10,6 +10,9 @@ if (args.includes('--software')) app.commandLine.appendSwitch('use-angle', 'swif
 const { mode, location } = entry(args, app.isPackaged)
 const player = mode === 'player'
 const editor = mode === 'editor'
+const bindEditor = editor
+  ? require('./editor-window.cjs').editorWindows({ ipcMain, dialog, trusted })
+  : undefined
 if (editor && args.includes('--measure')) location.searchParams.set('measure', '1')
 for (const name of ['world', 'frame', 'bookmark', 'virtual'])
   if (flag(name)) location.searchParams.set(name, flag(name))
@@ -28,10 +31,7 @@ if (args.includes('--webgl')) location.searchParams.set('gl', '1')
 if (args.includes('--standard-depth')) location.searchParams.set('standardDepth', '1')
 const filters = [{ name: 'Everlight 월드', extensions: ['json'] }]
 function trusted(event) {
-  const win = BrowserWindow.fromWebContents(event.sender)
-  if (!win || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== location.href)
-    throw new Error('승인되지 않은 창입니다.')
-  return win
+  return trustedWindow(BrowserWindow.fromWebContents(event.sender), event, location.href)
 }
 function registerFiles() {
   ipcMain.handle('world:startup', async (event) => {
@@ -68,7 +68,7 @@ function openWindow() {
     backgroundColor: '#101214',
     autoHideMenuBar: true,
     webPreferences: {
-      preload: editor ? undefined : path.join(__dirname, 'preload.cjs'),
+      preload: path.join(__dirname, editor ? 'editor-preload.cjs' : 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -76,6 +76,7 @@ function openWindow() {
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event) => event.preventDefault())
+  bindEditor?.(win)
   win.loadURL(location.href)
 }
 app.whenReady().then(() => {

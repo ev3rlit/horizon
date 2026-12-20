@@ -6,7 +6,11 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 export const root = fileURLToPath(new URL('../../../', import.meta.url))
 export async function run(test) {
-  const base = resolve(root, 'artifacts/editor')
+  const base = resolve(
+    root,
+    'artifacts/editor',
+    process.env.PROJECT_EVIDENCE === '1' ? 'project-explorer' : '',
+  )
   await mkdir(base, { recursive: true })
   const dir = await mkdtemp(join(base, 'browser-'))
   console.log('Artifacts', dir)

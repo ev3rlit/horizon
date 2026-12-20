@@ -1,13 +1,6 @@
-import { checkpoint } from './model/changes'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import type { Projects } from './host/projects'
+import { ProjectActions, ProjectFeedback } from './ui/ProjectActions'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import {
   Search,
@@ -34,7 +27,6 @@ import {
   Layers3,
 } from 'lucide-react'
 import { Project } from './ui/Project'
-import { sameData } from '../../../src/engine/declarations'
 import { PackageImport, type Candidate } from './ui/Import'
 import { worldFilename } from './model/imports'
 import { openPackage } from './model/package'
@@ -109,7 +101,11 @@ export function App({
   editor,
   sessions,
   room,
+  projects,
+  prepared,
 }: {
+  projects: Projects
+  prepared: boolean
   scene: Scene
   editor: Editor
   sessions: Sessions
@@ -177,15 +173,7 @@ export function App({
   const [showSpatial, spatial] = useState(false)
   const [menu, setMenu] = useState<string>()
   const [help, setHelp] = useState(false)
-  const [saved, setSaved] = useState(game.world)
-  const [exported, setExported] = useState(() => checkpoint(editor))
-  const worldChanged = useMemo(() => !sameData(saved, game.world), [saved, game.world])
-  const layoutChanged = useMemo(
-    () => !sameData(exported, checkpoint(editor)),
-    [editor, exported, workspace, editor.notes],
-  )
-  const unsaved =
-    worldChanged || layoutChanged || editor.busy || !!editor.pendingCount || !!editor.unsavedWidgets
+  const { dirty: worldChanged, layoutChanged, unsaved } = projects
   useLayoutEffect(() => {
     if (!unsaved) return
     const protect = (event: BeforeUnloadEvent) => {
@@ -236,7 +224,7 @@ export function App({
   const saveBoard = () => {
     const data = editor.exportLayout()
     download(asJSON(data), editor.workspace.id + ('kind' in data ? '.editor.json' : '.workspace.json'))
-    setExported(checkpoint(editor))
+    projects.exportedLayout()
   }
   const saveWorld = async () => {
     if (!(await editor.settled()).ok) return
@@ -244,7 +232,7 @@ export function App({
       new Blob([serializeWorld(editor.game.world)], { type: 'application/json' }),
       worldFilename(editor.workspace.documents.world),
     )
-    setSaved(editor.game.world)
+    projects.exportedWorld()
   }
   const openLayout = async (f: File) => {
     try {
@@ -256,7 +244,7 @@ export function App({
       }
       const result = editor.openLayout(data)
       if (result.ok) {
-        setExported(checkpoint(editor))
+        projects.exportedLayout()
         setFull(undefined)
         setPositions({})
         previous.current.clear()
@@ -267,8 +255,8 @@ export function App({
     }
   }
   useEffect(() => {
-    void scene.install(editor.game.world, true).catch((e) => editor.report(e))
-  }, [scene, editor])
+    if (!prepared) void scene.install(editor.game.world, true).catch((e) => editor.report(e))
+  }, [scene, editor, prepared])
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return
@@ -531,6 +519,7 @@ export function App({
                 <span>Everlight</span>
                 {room.inbox.length > 0 ? <i aria-label="새 변경 제안" /> : <ChevronDown />}
               </button>
+              <ProjectActions projects={projects} />
               <ChevronRight className="crumb" />
               <div className="world-name" title={game.world.name}>
                 {game.world.name}
@@ -643,7 +632,8 @@ export function App({
               tool.id,
             ),
           )}
-        {editor.error && (
+        <ProjectFeedback projects={projects} />
+        {editor.error && !projects.error && (
           <div className="alert" role="alert">
             <AlertTriangle />
             <div>
@@ -795,7 +785,7 @@ export function App({
       )}
       {project && (
         <Project
-          {...{ editor, room, preferences, setPreferences }}
+          {...{ editor, room, preferences, setPreferences, projects }}
           close={() => setProject(false)}
           refit={() => {
             setPositions({})

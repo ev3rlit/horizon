@@ -2,8 +2,25 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { entry } from '../../../../desktop/entry.cjs'
+import { entry, trustedWindow } from '../../../../desktop/entry.cjs'
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
+
+test('the exact WebContents, main frame and URL must agree, even for same-origin frames', () => {
+  const url = entry(['--editor', '--everlight-dev'], false).location.href
+  const senderFrame = { url },
+    sender = { mainFrame: senderFrame },
+    win = { webContents: sender }
+  const event = { sender, senderFrame }
+  assert.equal(trustedWindow(win, event, url), win)
+  for (const e of [
+    { sender: { ...sender }, senderFrame },
+    { sender, senderFrame: { url } },
+    { sender, senderFrame: null },
+  ])
+    assert.throws(() => trustedWindow(win, e, url))
+  assert.throws(() => trustedWindow(undefined, event, url))
+  assert.throws(() => trustedWindow(win, event, url + '?other'))
+})
 
 for (const [mode, option, page, port] of [
   ['studio', [], 'dist/index.html', 5173],

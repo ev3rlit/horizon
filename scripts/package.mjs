@@ -32,6 +32,15 @@ try {
     assert.doesNotMatch(page, /ws:\/\/|@vite\/client/)
   }
   if (editor) {
+    for (const file of [
+      'desktop/editor-preload.cjs',
+      'desktop/editor-window.cjs',
+      'desktop/project.cjs',
+      'desktop/project-io.cjs',
+      'node_modules/yaml/package.json',
+      'node_modules/yaml/dist',
+    ])
+      await cp(file, join(root, file), { recursive: true })
     // Build into the package staging area. Neither of the two local dist
     // trees can clear the other, nor can a stale web build enter the app.
     const outDir = join(root, 'packages/editor/dist')

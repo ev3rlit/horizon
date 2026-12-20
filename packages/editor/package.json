@@ -13,6 +13,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "test:project": "node --import tsx --test tests/project/*.test.mjs",
     "test:electron": "node tests/project/render.mjs",
+    "test:project-switch": "node tests/project/switch.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "test:spatial": "node tests/spatial.mjs",

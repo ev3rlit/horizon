@@ -20,4 +20,15 @@ function entry(args, packaged) {
     : pathToFileURL(path.join(root, 'dist', page))
   return { mode, port: Number(port), configFile: path.join(root, 'vite.config.ts'), location }
 }
-module.exports = { entry }
+function trustedWindow(win, event, url) {
+  if (
+    !win ||
+    event.sender !== win.webContents ||
+    !event.senderFrame ||
+    event.senderFrame !== win.webContents.mainFrame ||
+    event.senderFrame.url !== url
+  )
+    throw new Error('승인되지 않은 창입니다.')
+  return win
+}
+module.exports = { entry, trustedWindow }

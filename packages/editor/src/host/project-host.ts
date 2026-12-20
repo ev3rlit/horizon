@@ -1,0 +1,60 @@
+import { EngineFault, issue, type EngineIssue, type Result } from '../../../../src/engine/result'
+
+export interface FileEntry {
+  kind: 'file' | 'folder'
+  path: string
+  identity?: string
+  readOnly?: boolean
+}
+export type Snapshot = {
+  documentId: string
+  path: string
+  identity: string
+  hash: string
+  text: string
+  readOnly: boolean
+}
+export type Write = {
+  session: string
+  documentId: string
+  revision: number
+  path: string
+  hash: string
+  text: string
+}
+type Receipt = Omit<Write, 'session' | 'text'> & { identity: string }
+type Scope = { session: string }
+type Commands = {
+  choose: [object, Scope & { manifest?: string }]
+  list: [Scope, FileEntry[]]
+  read: [Scope & { path: string }, Snapshot]
+  write: [Write, Receipt]
+  watch: [Scope, void]
+  unwatch: [Scope, void]
+  activate: [Scope, void]
+  release: [Scope, void]
+}
+type Key = keyof Commands
+export type HostCommand<K extends Key = Key> = { [P in K]: { kind: P } & Commands[P][0] }[K]
+type Change = Scope & ({ kind: 'changed' } | { kind: 'error'; error: EngineIssue })
+export interface ProjectHost {
+  run<K extends Key>(command: HostCommand<K>): Promise<Result<Commands[K][1]>>
+  subscribe(listener: (change: Change) => void): () => void
+}
+declare global {
+  interface Window {
+    everlightProject?: ProjectHost
+  }
+}
+export async function request<K extends Key>(
+  host: ProjectHost,
+  command: HostCommand<K>,
+): Promise<Commands[K][1]> {
+  const response = await host.run<K>(command).catch(() => {
+    throw new EngineFault(
+      issue('project.connection', { phase: 'effect', message: '앱 연결을 확인하고 다시 시도하세요.' }),
+    )
+  })
+  if (!response.ok) throw new EngineFault(response.error)
+  return response.value
+}

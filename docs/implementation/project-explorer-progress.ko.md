@@ -1,5 +1,13 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 13:35 KST · M1.2 · 통과
+
+- Manifest/샘플은 a2f72c8이다. `desktop/{entry,files,project,project-io,editor-window,editor-preload,main}.cjs`, 에디터의 `host/{project-host,projects}`, 세션과 메뉴를 연결했다. 선택한 후보는 검증 중에 읽기만 가능하다. 기존 초안을 버리기로 한 경우 새 월드 준비와 활성화까지 끝나야 뷰를 교체한다. 창·프레임·URL·세션·상대 경로·실제 디렉터리 식별값을 확인한다. 링크는 탐색 대상에서 제외한다. 검증된 파일에 대한 저장 명령의 호스트 부분도 연결했으며 원본 저장 UI는 M1.4에서 진행한다.
+- `npm --prefix packages/editor run test:project-switch` [실제 dev](../../artifacts/editor/project-explorer/switch-dev-EiBxSU/electron.json), `EDITOR_BUILD_ROOT="$build" EDITOR_MODE=standalone npm --prefix packages/editor run test:project-switch` [독립 앱](../../artifacts/editor/project-explorer/switch-standalone-HTMRI5/electron.json) 모두 WebGPU, 코드 0. OS 응답만 대체했다. 취소·진입점/Manifest 누락·[519 m 초안 보호](../../artifacts/editor/project-explorer/switch-standalone-HTMRI5/keep.png) 후 기존 DOM·선택·문서 ID 유지, 명시적 폐기 뒤 새 ID를 확인했다. [빌드](../../artifacts/editor/project-explorer/02-contract/build.log)는 M1.1과 동일하게 사본을 만들고 `npm run package:desktop`으로 재생성한다.
+- 지연 시험에서 macOS 임시 루트의 /var 별칭을 비교해 대기했다. 해당 테스트 워커 2개만 종료하고 생성한 폴더를 증거에 옮겼다. 실제 경로 비교와 지연 진입 검증을 추가했다. `npm --prefix packages/editor run test:project` [재실행 12/12](../../artifacts/editor/project-explorer/02-contract/regress-fixed.log). 외부 파일 바이트, 늦은 읽기·감시, 만료된 참조와 창 위조를 확인했다. 에디터 check·75건 및 `node --test tests/files.test.mjs` 2/2는 [앞선 실행](../../artifacts/editor/project-explorer/02-contract/regress.log)에서 통과했다.
+- 웹·워커 그래프에서 Electron 및 Node 모듈 유입을 거부하는 [빌드 검사](../../artifacts/editor/project-explorer/02-contract/browser-build.log)를 추가했다. `export PROJECT_EVIDENCE=1 PRODUCTION=1` 후 `npm --prefix packages/editor run test:imports`, `test:roundtrip`, `test:leave`의 [Chrome 검증](../../artifacts/editor/project-explorer/02-contract/browser.log) 통과.
+- 다음 명령은 `npm --prefix packages/editor run test:explorer`다. Explorer로 같은 이름의 다른 월드를 구분하고 잘못된 문서에서 현재 작업이 보존되는지 확인한다.
+
 ## 2026-12-20 13:25 KST · M1.2 · 진행 중
 
 - 기존 `validate project`가 정상 Manifest를 `everlight.cli-project`의 kind 오류로 거부하는 [실패](../../artifacts/editor/project-explorer/02-contract/red.log)를 재현했다. CLI의 `src/{manifest,project}.ts`와 에디터 `src/model/project.ts`가 구조·실제 참조 검사를 공유한다. 기존 합성 recipe의 실행과 컴파일 연산을 유지하고 루트의 `everlight.project.json` 검증 경로를 추가했다.

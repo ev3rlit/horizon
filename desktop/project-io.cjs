@@ -1,0 +1,190 @@
+const path = require('node:path')
+const { createHash, randomUUID } = require('node:crypto')
+const { constants } = require('node:fs')
+const { parseDocument } = require('yaml')
+const { replaceFile } = require('./files.cjs')
+
+const manifest = 'everlight.project.json'
+const limit = 4 * 1024 * 1024
+const hash = (bytes) => 'sha256:' + createHash('sha256').update(bytes).digest('hex')
+const identity = (stat) => [stat.dev, stat.ino, stat.birthtimeNs].join(':')
+const excluded = (name) =>
+  ['.git', '.everlight', 'node_modules'].includes(name) || /^\.everlight-.*\.tmp$/.test(name)
+const declaration = (file) => /\.(json|ya?ml)$/i.test(file)
+class ProjectFault extends Error {
+  constructor(code, message, location = []) {
+    super(message)
+    this.issue = {
+      kind: code === 'cancelled' ? 'cancelled' : 'failure',
+      phase: 'effect',
+      code: 'project.' + code,
+      message,
+      path: location,
+      context: {},
+    }
+  }
+}
+function fail(...args) {
+  throw new ProjectFault(...args)
+}
+function refuseScope() {
+  fail('scope', '프로젝트 내부의 일반 경로만 열 수 있습니다.', ['path'])
+}
+function checkPath(file) {
+  if (
+    typeof file !== 'string' ||
+    file.length > 4096 ||
+    /[\\:\x00-\x1f\x7f]/.test(file) ||
+    file.split('/').some((p) => !p || p === '..' || p === '.' || excluded(p)) ||
+    path.isAbsolute(file) ||
+    path.win32.isAbsolute(file)
+  )
+    refuseScope()
+}
+async function inspectRoot(io, selected) {
+  const root = await io.realpath(selected)
+  const stat = await io.lstat(root, { bigint: true })
+  if (!stat.isDirectory()) refuseScope()
+  await io.access(root, constants.R_OK | constants.X_OK)
+  return { root, key: identity(stat), session: randomUUID(), documents: new Map() }
+}
+// Reject links in every component, not just at the leaf. Also pin the
+// selected directory identity in case a different tree replaces it.
+async function resolveInside(io, project, file) {
+  const { root, key } = project
+  if (file !== undefined) checkPath(file)
+  const base = await io.lstat(root, { bigint: true })
+  if (!base.isDirectory() || identity(base) !== key || (await io.realpath(root)) !== root) refuseScope()
+  let target = root
+  for (const name of file?.split('/') ?? []) {
+    target = path.join(target, name)
+    if ((await io.lstat(target)).isSymbolicLink()) refuseScope()
+  }
+  if (file !== undefined && (await io.realpath(target)) !== target) refuseScope()
+  return target
+}
+
+async function list(io, project) {
+  const entries = []
+  const folders = [undefined]
+  while (folders.length) {
+    const parent = folders.pop()
+    const folder = await resolveInside(io, project, parent)
+    for (const item of await io.readdir(folder, { withFileTypes: true })) {
+      if (excluded(item.name) || item.isSymbolicLink() || /[\\:\x00-\x1f\x7f]/.test(item.name)) continue
+      const relative = parent ? parent + '/' + item.name : item.name
+      if (item.isDirectory()) {
+        entries.push({ kind: 'folder', path: relative })
+        folders.push(relative)
+      } else if (item.isFile()) {
+        const entry = { kind: 'file', path: relative }
+        if (declaration(item.name)) {
+          const stat = await io.lstat(path.join(folder, item.name), { bigint: true })
+          if (!stat.isFile()) continue
+          if (stat.nlink === 1n) entry.identity = identity(stat)
+          entry.readOnly = (stat.mode & 0o222n) === 0n || stat.nlink !== 1n
+        }
+        entries.push(entry)
+      }
+    }
+  }
+  return entries
+}
+
+async function snapshot(io, project, file) {
+  const target = await resolveInside(io, project, file)
+  if (!declaration(file)) fail('format', 'JSON 또는 YAML 파일을 선택하세요.', ['path'])
+  const handle = await io.open(target, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW)
+  try {
+    const stat = await handle.stat({ bigint: true })
+    if (!stat.isFile()) refuseScope()
+    if (stat.size > limit) fail('limit', '4 MiB 이하의 선언을 선택하세요.')
+    const buffer = Buffer.alloc(Number(stat.size) + 1)
+    let size = 0
+    while (size < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, size, buffer.length - size)
+      if (!bytesRead) break
+      size += bytesRead
+    }
+    const current = await io.lstat(await resolveInside(io, project, file), { bigint: true })
+    if (
+      identity(current) !== identity(stat) ||
+      BigInt(size) !== stat.size ||
+      current.mtimeNs !== stat.mtimeNs
+    )
+      fail('changed', '읽는 동안 파일이 변경되었습니다. 다시 시도하세요.')
+    let text
+    const bytes = buffer.subarray(0, size)
+    try {
+      text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+    } catch {
+      fail('encoding', 'UTF-8로 저장한 선언이 필요합니다.')
+    }
+    return {
+      target,
+      stat,
+      value: {
+        path: file,
+        text,
+        hash: hash(bytes),
+        identity: identity(stat),
+        readOnly: (stat.mode & 0o222n) === 0n || stat.nlink !== 1n,
+      },
+    }
+  } finally {
+    await handle.close()
+  }
+}
+async function read(io, project, file) {
+  const { value } = await snapshot(io, project, file)
+  let documentId = project.documents.get(file)
+  if (!documentId) {
+    documentId = 'doc-' + randomUUID()
+    project.documents.set(file, documentId)
+  }
+  return { ...value, documentId }
+}
+function world(text, file) {
+  if (typeof text !== 'string' || Buffer.byteLength(text) > limit)
+    fail('limit', '4 MiB 이하의 월드만 저장할 수 있습니다.')
+  let data
+  try {
+    if (/\.json$/i.test(file)) data = JSON.parse(text.replace(/^\uFEFF/, ''))
+    else {
+      const doc = parseDocument(text, { schema: 'core', uniqueKeys: true, stringKeys: true })
+      if (!doc.errors.length && !doc.warnings.length) data = doc.toJS({ maxAliasCount: 0 })
+    }
+  } catch {}
+  if (
+    data?.version !== 1 ||
+    typeof data.name !== 'string' ||
+    !Array.isArray(data.architecture?.features)
+  )
+    fail('format', '월드 선언만 원래 형식으로 저장할 수 있습니다.')
+}
+async function write(io, project, request, active) {
+  const { path: file, documentId, revision, text } = request
+  await resolveInside(io, project, file)
+  if (
+    file === manifest ||
+    typeof documentId !== 'string' ||
+    project.documents.get(file) !== documentId ||
+    !Number.isSafeInteger(revision) ||
+    revision < 0
+  )
+    fail('document', '열어 둔 문서의 저장 요청만 허용합니다.')
+  world(text, file)
+  const check = async () => {
+    const current = await snapshot(io, project, file)
+    if (current.value.hash !== request.hash) fail('conflict', '디스크에서 파일이 변경되었습니다.')
+    if (current.value.readOnly) fail('readonly', '파일이 읽기 전용입니다.')
+    await io.access(current.target, constants.W_OK)
+    active()
+    return current
+  }
+  const { target, stat, value } = await check()
+  world(value.text, file)
+  const stored = await replaceFile(target, text, { mode: Number(stat.mode) }, check, io)
+  return { documentId, revision, path: file, hash: hash(text), identity: identity(stored) }
+}
+module.exports = { manifest, ProjectFault, fail, inspectRoot, resolveInside, list, read, write }

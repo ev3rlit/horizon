@@ -48,22 +48,29 @@ async function saveWorld(file, source) {
     if (!existing.isFile()) throw new Error('일반 파일에만 저장할 수 있습니다.')
     await fs.access(file, constants.W_OK)
   }
+  await replaceFile(file, source, existing)
+}
+async function replaceFile(file, source, existing, beforePublish, io = fs) {
   // A sibling temporary file keeps rename on the target volume. Only
   // publish a complete, flushed document. Keep the old copy on failure.
   const temp = path.join(path.dirname(file), '.everlight-' + randomUUID() + '.tmp')
-  const handle = await fs.open(temp, 'wx', 0o600)
+  const handle = await io.open(temp, 'wx', 0o600)
+  let identity
   try {
     try {
       await handle.writeFile(source, 'utf8')
       if (existing && process.platform !== 'win32') await handle.chmod(existing.mode & 0o777)
       await handle.sync()
+      if (beforePublish) identity = await handle.stat({ bigint: true })
     } finally {
       await handle.close()
     }
-    await fs.rename(temp, file)
+    if (beforePublish) await beforePublish()
+    await io.rename(temp, file)
+    return identity
   } catch (error) {
-    await fs.rm(temp, { force: true }).catch(() => {})
+    await io.rm(temp, { force: true }).catch(() => {})
     throw error
   }
 }
-module.exports = { readWorld, checkExport, saveWorld }
+module.exports = { readWorld, checkExport, saveWorld, replaceFile }

@@ -15,6 +15,7 @@ import { Scene } from './host/scene'
 import { App } from './App'
 import { Room } from './host/room'
 import { Sessions } from './host/sessions'
+import { Projects } from './host/projects'
 
 type Project = Desk & { world: World; original?: SourceFile }
 export async function prepare(file?: File): Promise<Result<Project>> {
@@ -48,7 +49,7 @@ export async function prepare(file?: File): Promise<Result<Project>> {
   }
 }
 
-export function mount(root: Root, { workspace, notes, world, original }: Project) {
+function session({ workspace, notes, world, original }: Project) {
   const scene: Scene = new Scene({
     update: () => editor.notify(),
     error: (error) => editor.report(error),
@@ -61,29 +62,92 @@ export function mount(root: Root, { workspace, notes, world, original }: Project
   const sessions = new Sessions(editor, scene)
   const room = new Room(editor)
 
-  root.render(<App room={room} editor={editor} scene={scene} sessions={sessions} />)
+  return {
+    editor,
+    room,
+    scene,
+    sessions,
+    metrics: () => ({
+      ...scene.metrics(),
+      plays: sessions.metrics(),
+      share: room.metrics(),
+      targets: Object.fromEntries(
+        editor.workspace.objects
+          .filter((t) => t.kind === 'inspector')
+          .map((t) => [t.id, editor.target(t.id)]),
+      ),
+      workspace: editor.workspace,
+      layoutRevision: editor.layoutRevision,
+      revision: editor.game.revision,
+      drafts: Object.fromEntries(editor.drafts),
+      events: editor.events,
+    }),
+    dispose: () => {
+      room.close()
+      void sessions.dispose()
+      void scene.dispose()
+    },
+  }
+}
+
+export function mount(root: Root, initialProject: Project) {
+  let current = session(initialProject)
+  let serial = 0
+  const show = () =>
+    root.render(<App key={serial} {...current} projects={projects} prepared={serial > 0} />)
+  const projects: Projects = new Projects(
+    current.editor,
+    window.everlightProject,
+    async ({ world, original }, path) => {
+      const name = original.name.split('/').at(-1)!
+      const workspace = projectDesk(initial, world, name)
+      if (path) workspace.documents.world = path
+      // Preserve a valid binding of the starter desk. Unknown worlds start
+      // with their own features; restoration validates pins independently.
+      for (const slot of workspace.objects) {
+        const source = initial.objects.find((o) => o.id === slot.id)?.target
+        if (
+          slot.kind === 'inspector' &&
+          source?.id &&
+          world.architecture.features.some((f) => f.id === source.id)
+        )
+          slot.target = { kind: 'feature', id: source.id }
+      }
+      const next = session({ workspace, notes: emptyNotes(), world, original })
+      try {
+        await next.scene.install(world, true)
+      } catch (error) {
+        next.dispose()
+        throw error
+      }
+      return {
+        editor: next.editor,
+        dispose: next.dispose,
+        publish() {
+          const previous = current
+          current = next
+          serial++
+          show()
+          previous.dispose()
+        },
+      }
+    },
+  )
+  show()
   if (new URLSearchParams(location.search).has('measure')) {
     Object.assign(window, {
       editorMetrics: () => ({
-        ...scene.metrics(),
-        plays: sessions.metrics(),
-        share: room.metrics(),
-        targets: Object.fromEntries(
-          editor.workspace.objects
-            .filter((t) => t.kind === 'inspector')
-            .map((t) => [t.id, editor.target(t.id)]),
-        ),
-        workspace: editor.workspace,
-        layoutRevision: editor.layoutRevision,
-        revision: editor.game.revision,
-        drafts: Object.fromEntries(editor.drafts),
-        events: editor.events,
+        ...current.metrics(),
+        project: projects.folder?.manifest.id,
+        documentId: projects.file?.documentId,
+        path: projects.file?.path,
+        activeTab: current.editor.activeTab.id,
+        dirty: projects.dirty,
       }),
     })
   }
   return () => {
-    room.close()
-    void sessions.dispose()
-    void scene.dispose()
+    projects.dispose()
+    current.dispose()
   }
 }
