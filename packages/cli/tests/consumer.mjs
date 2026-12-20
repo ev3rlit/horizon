@@ -139,6 +139,7 @@ async function verifyInstallation() {
     ['encounter', 'encounter.cli.json'],
     ['inventory', 'inventory.game.json'],
     ['equipment', 'equipment.game.json'],
+    ['stockroom', 'stockroom.game.json'],
   ]) {
     const example = JSON.parse(execute(process.execPath, [join(installed, 'examples', name + '.mjs')]))
     assert.deepEqual(example, JSON.parse(await readFile(join(dir, input), 'utf8')))

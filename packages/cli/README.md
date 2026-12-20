@@ -90,6 +90,8 @@ npm --prefix packages/cli run -s example:equipment |
 
 설치한 패키지에서는 `node node_modules/@everlight/cli/examples/inventory.mjs`와 `node node_modules/@everlight/cli/examples/equipment.mjs`로 각 게임의 JSON을 출력한다. 먼저 `create game --fragment`로 카탈로그와 두 관계 타입을 묶는다. 마지막 `compose game`에서 실제 보관함과 아이템을 배치하고 타입과 제약을 모두 연결한다.
 
+`npm --prefix packages/cli run -s example:stockroom`으로 [재고 이동 게임](examples/stockroom.mjs)을 출력할 수 있다. [두 창고의 적용 예제](guides/commands.ko.md#두-창고-사이에서-재고를-한-번에-옮기기)는 받는 쪽이 가득 차서 거부되는 경우와 수량을 줄여 다시 시도하는 방법을 보여 준다. [변경 목록 예제](examples/transactions.mjs)는 양도, 재고 이동, 장비 교체를 조립한다. 변경을 확정할 때는 대상 세션의 저장 버전을 지정한다.
+
 설치본의 모델만 검사하려면 코어에서 만든 패키지 경로를 지정한다. 같은 버전으로 다시 빌드된 파일은 출력의 `engineSha256`으로 구별한다.
 
 ```sh

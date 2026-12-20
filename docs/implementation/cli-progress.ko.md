@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E31 · B의 이동과 C의 장비 교체를 CLI 명령으로 조립
+
+- `packages/cli/examples/{stockroom,transactions}.mjs`는 `create message`와 `create batch`, 구조 버전·소유 조건, 관계 편집을 합친다. `tests/{model-check,consumer,emit-example}.mjs`, `package.json`, README와 명령 가이드에 연결했다. `npm --prefix packages/cli run -s example:stockroom`으로 두 창고의 게임을 출력할 수 있다.
+- `npm --prefix packages/cli run test:models` A~F와 안내서 창고 예제, 링크 153개 통과. `artifacts/cli/phase-e31-{transaction,models}.log`. 구조 버전 1·2·5에서 양도 및 이동 목록이 공개 예제 함수와 같다. 뒤쪽 credit 실패 시 6/9, 대기 0, 알림 없음, 전체 저장 파일 보존을 확인했다. 하나를 옮기면 5/10, Debited와 1초 뒤 Received 각 한 번이다. 같은 구조 버전은 재사용할 수 없다. 장비 교체 후 주 장비는 S다.
+- 앞선 E29 전수 검사는 전용 tsc와 `npm --offline --prefix packages/cli test` 925/925(704,321 ms). E30의 `test:consumer -- --models-only`는 엔진 SHA-256 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`로 A~F의 전체 결과가 소스와 같다. 설치 SDK와 실행 파일의 세 게임도 일치했다. E31 설치본 `test:browser`는 진행 중이다. 다음은 D~F에서 질의·관계·피해의 재사용과 계산 순환 거부를 실제 조립본으로 확인한다.
+
 ## 2026-12-21 KST · E30 · B와 C의 CLI 조립본을 실제 실행 입력으로 사용
 
 - `packages/cli/examples/{authoring,encounter,inventory,equipment}.mjs`에서 A의 Character와 B·C의 Stock, Storage, 카탈로그, 관계 정의를 재사용한다. `tests/{example-commands,emit-example,encounter,encounter-check,model-check,consumer}.mjs`, `package.json`, README에 명령 예제와 별도 소비자 검사를 연결했다. CLI 명령 외에 준비된 게임이나 엔진 빌더를 예제의 입력으로 주지 않는다.

@@ -5,6 +5,7 @@
 ```sh
 set -o pipefail
 export PATH="$PWD/node_modules/.bin:$PATH"
+cliExamples="$PWD/node_modules/@everlight/cli/examples"
 demo=$(mktemp -d)
 cp -R node_modules/everlight-engine/works "$demo/works"
 cp -R node_modules/@everlight/cli/examples "$demo/examples"
@@ -3691,6 +3692,51 @@ node -e "const a=require('node:assert/strict')
 ```
 
 `create component usedSlots --expression occupied.formula.json`처럼 계산 컴포넌트로 만들 수도 있다. 게임에 등록하지 않은 관계 이름이나 출발점은 연결할 때 `query.reference`로, 알려지지 않은 관계 필드는 `query.field`로 거절된다.
+
+### 두 창고 사이에서 재고를 한 번에 옮기기
+
+A의 재고는 6개, B의 재고는 9개다. 두 창고의 상한은 각 10개다. `debit`과 `credit`을 같은 묶음으로 보낸다. A에서 4개를 뺄 수 있어도 B가 4개를 받을 수 없으면 두 값과 예약 알림이 모두 그대로여야 한다.
+
+```sh
+node "$cliExamples/stockroom.mjs" > stockroom.game.json
+everlight create session warehouse -f stockroom.game.json --json > stockroom.start.json
+revision=$(node -p "require('./stockroom.start.json').value.revision")
+layout=$(node -p "require('./stockroom.start.json').value.structureRevision")
+stock_move() {
+  local body
+  body=$(printf '{"amount":%s}' "$1")
+  everlight create message --event credit --entity B --value "$body" --pass-through > stock.credit.json
+  everlight create batch --event debit --entity A --value "$body" --pass-through |
+    everlight compose batch --stdin --with stock.credit.json --pass-through |
+    everlight create change --at-revision "$layout" --stdin --pass-through
+}
+stock_move 4 > too-many.json
+if everlight apply changes --session warehouse -f too-many.json \
+    --expected-revision "$revision" --json > denied-move.json; then
+  exit 1
+fi
+everlight inspect session warehouse --json > stockroom.unchanged.json
+stock_move 1 > move-one.json
+everlight apply changes --session warehouse -f move-one.json \
+  --expected-revision "$revision" --json > stockroom.moved.json
+next=$(node -p "require('./stockroom.moved.json').value.revision")
+everlight step session warehouse --at 1s --expected-revision "$next" --json > stockroom.later.json
+everlight watch events --session warehouse --filter 'output.*' --json > stockroom.events.json
+node -e "const a=require('node:assert/strict')
+  const start=require('./stockroom.start.json').value, same=require('./stockroom.unchanged.json').value
+  a.equal(require('./denied-move.json').error.code,'field.range')
+  a.equal(same.revision,start.revision)
+  a.equal(same.state.waiting,0)
+  a.deepEqual(same.state.values,{'A.Units':6,'B.Units':9})
+  const moved=require('./stockroom.moved.json').value
+  a.deepEqual(moved.state.values,{'A.Units':5,'B.Units':10})
+  a.equal(moved.state.waiting,1)
+  a.equal(require('./stockroom.later.json').value.state.waiting,0)
+  a.deepEqual(require('./stockroom.events.json').value.events.map(e=>[e.data.name,e.data.value]),
+    [['Debited',1],['Received',1]])"
+```
+
+`--at-revision`은 변경 목록 안에 구조 버전 조건을 넣는다. `--expected-revision`은 저장할 세션의 버전을 검사한다. 거절된 요청 뒤에는 같은 두 버전으로 수량을 고쳐 다시 보낼 수 있다.
 
 ### 아이템의 저장 필드를 한 번에 변경하기
 

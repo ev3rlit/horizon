@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { verifyEncounter } from './encounter-check.mjs'
 import { exampleCommands } from './example-commands.mjs'
 import { itemGames } from '../examples/inventory.mjs'
+import { authorStockroom } from '../examples/stockroom.mjs'
+import { transfer, moveUnits, equip, exchange } from '../examples/transactions.mjs'
 
 // Every operation opens the committed session again. The input model is only
 // used at creation. A rejected command must leave the complete file unchanged.
@@ -255,9 +257,16 @@ async function inventory(dir, cli, { engine, inventory: m, items }) {
     (await cli(['compile', 'catalog', '--stdin'], 0, JSON.stringify(exported))).value,
     engine.catalog(m.definitions),
   )
-  const send = (to) => m.transfer(pack.revision, 'A', to, 'S')
-  await pack.edit(send('B'), 'component.constraint')
-  await pack.edit(engine.connect('C', m.owns('S')), 'relation.owned')
+  const run = exampleCommands(dir, cli, 'inventory')
+  const send = async (to, from = 'A') => {
+    const ops = await transfer(run, pack.revision, from, to, 'S')
+    assert.deepEqual(ops, m.transfer(pack.revision, from, to, 'S'))
+    return ops
+  }
+  await pack.edit(await send('B'), 'component.constraint')
+  const stolen = await run(['connect', 'relation', 'Contains', '--from', 'C', '--to', 'S'])
+  assert.deepEqual(stolen, [engine.connect('C', m.owns('S'))])
+  await pack.edit(stolen, 'relation.owned')
   assert.deepEqual(await pack.outputs(), [])
   assert.deepEqual(
     (await pack.edges('S', 'inventory')).map((e) => e.from),
@@ -299,16 +308,18 @@ async function inventory(dir, cli, { engine, inventory: m, items }) {
     currentRun.dispose()
     originalRun.dispose()
   }
-  await pack.edit(engine.disconnect('B', 'Contains', 'T'))
-  const toB = send('B'),
-    toC = send('C')
+  const drop = await run(['disconnect', 'relation', 'Contains', '--from', 'B', '--to', 'T'])
+  assert.deepEqual(drop, [engine.disconnect('B', 'Contains', 'T')])
+  await pack.edit(drop)
+  const toB = await send('B'),
+    toC = await send('C')
   await pack.edit(toB)
   await pack.edit(toC, 'ecs.staleRevision')
   await pack.edit(toB, 'ecs.staleRevision')
-  await pack.edit(send('C'), 'relation.required')
+  await pack.edit(await send('C'), 'relation.required')
   // The inverse endpoint of S is the current owner. An old owner or S
   // itself must not authorize a second transfer, even with a fresh revision.
-  const next = m.transfer(pack.revision, 'B', 'C', 'S')
+  const next = await send('C', 'B')
   for (const id of ['A', 'S', 'B']) {
     const guard = (
       await cli(['create', 'change', '--require-link', 'inventory', '--from', 'S', '--to', id])
@@ -345,14 +356,20 @@ async function inventory(dir, cli, { engine, inventory: m, items }) {
   assert.deepEqual(moved['Stock.modifiers'], enchant)
   await pack.check()
 
-  const bins = await start(dir, cli, 'stockroom', m.stockroom)
-  const move = (n) => m.moveUnits(bins.revision, 'A', 'B', n)
-  await bins.edit(move(4), 'field.range')
+  const warehouse = await authorStockroom(run)
+  assert.deepEqual(warehouse, engine.compileGame(m.stockroom).ir)
+  const bins = await start(dir, cli, 'stockroom', warehouse)
+  const move = async (n) => {
+    const ops = await moveUnits(run, bins.revision, 'A', 'B', n)
+    assert.deepEqual(ops, m.moveUnits(bins.revision, 'A', 'B', n))
+    return ops
+  }
+  await bins.edit(await move(4), 'field.range')
   assert.equal(bins.state.waiting, 0)
   assert.deepEqual(bins.state.values, { 'A.Units': 6, 'B.Units': 9 })
   await bins.step('1s')
   assert.deepEqual(await bins.outputs(), [])
-  const one = move(1)
+  const one = await move(1)
   await bins.edit(one)
   await bins.edit(one, 'ecs.staleRevision')
   assert.deepEqual(bins.state.values, { 'A.Units': 5, 'B.Units': 10 })
@@ -363,34 +380,47 @@ async function inventory(dir, cli, { engine, inventory: m, items }) {
     ['A', 'Received', 1],
   ])
   await bins.check()
-  return { owner, balances: bins.state.values, events: await pack.outputs() }
+  return {
+    owner,
+    balances: bins.state.values,
+    events: await pack.outputs(),
+    receipts: await bins.outputs(),
+  }
 }
 
 async function equipment(dir, cli, { engine, equipment: m, items }) {
   const game = await (await items()).equipment()
   assert.deepEqual(game, engine.compileGame(m.equipment).ir)
   const pack = await start(dir, cli, 'equipment', game)
+  const run = exampleCommands(dir, cli, 'equipment')
+  const wear = async (item, slot, reason) => {
+    const ops = await equip(run, 'A', item, slot)
+    assert.deepEqual(ops, [m.equip('A', item, slot)])
+    return pack.edit(ops, reason)
+  }
   const slots = async () => (await pack.edges('A', 'Equipped')).map((e) => [e.fields.slot, e.to])
   for (const [item, slot] of [
     ['Axe', 'mainHand'],
     ['S', 'head'],
     ['Other', 'mainHand'],
   ])
-    await pack.edit(m.equip('A', item, slot), 'relation.constraint')
+    await wear(item, slot, 'relation.constraint')
   assert.deepEqual(await slots(), [['offHand', 'Shield']])
-  await pack.edit(m.exchange)
+  const swap = await exchange(run, 'A', 'Shield', 'Axe', 'mainHand')
+  assert.deepEqual(swap, m.exchange)
+  await pack.edit(swap)
   assert.deepEqual(await slots(), [['mainHand', 'Axe']])
   assert.deepEqual(
     (await pack.edges('Axe', 'wearer')).map((e) => e.from),
     ['A'],
   )
   assert.equal(pack.state.values['A.Storage.usedSlots'], 3)
-  await pack.edit(m.equip('A', 'S', 'mainHand'), 'relation.unique')
+  await wear('S', 'mainHand', 'relation.unique')
   await pack.despawn('Axe')
   assert.deepEqual(await slots(), [])
   assert.equal(pack.state.values['A.Storage.usedSlots'], 2)
-  await pack.edit(m.equip('A', 'S', 'mainHand'))
-  await pack.edit(m.equip('A', 'S', 'offHand'), 'ecs.duplicate')
+  await wear('S', 'mainHand')
+  await wear('S', 'offHand', 'ecs.duplicate')
   const remaining = await slots()
   assert.deepEqual(remaining, [['mainHand', 'S']])
   await pack.check()

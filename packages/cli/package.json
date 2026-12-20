@@ -51,6 +51,7 @@
     "example:encounter": "node --import tsx tests/emit-example.mjs encounter",
     "example:inventory": "node --import tsx tests/emit-example.mjs inventory",
     "example:equipment": "node --import tsx tests/emit-example.mjs equipment",
+    "example:stockroom": "node --import tsx tests/emit-example.mjs stockroom",
     "test:encounter": "node --import tsx tests/encounter.mjs",
     "test:models": "node --import tsx tests/models.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
