@@ -3796,6 +3796,8 @@ everlight simulate ui -f examples/summit.ui.yaml --actions - < examples/summit.u
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+복제 권한은 각 필드의 전체 경로에 적용된다. `Rowan.Health.current`를 소유자에게만 보이고 `Rowan.Health.maximum`을 모두에게 공개할 수 있다. 소유자도 `server` 권한이 지정된 현재 체력을 직접 쓸 수 없다. `replay network`에서 `sample`은 마지막으로 수신한 상태를 읽는다. 같은 시각에 서버가 처리한 피해까지 반영하려면 먼저 `sync`를 넣는다. `run room --field`에도 같은 경로를 쓴다.
+
 ### 한 행동의 출력과 전체 재생 구분하기
 
 표적에 예약한 명중과 지금 실행하는 발사가 모두 300밀리초에 일어난다. `simulate action --emit outputs`는 선택한 명령의 처리 결과에서 출력만 꺼낸다. `simulate domain --emit outputs`는 같은 시각까지 타이머와 다른 입력이 발생시킨 출력도 포함한다.

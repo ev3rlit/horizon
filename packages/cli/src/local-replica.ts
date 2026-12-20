@@ -10,8 +10,8 @@ export const lostReplies = z
   .optional()
 
 export function signal(key: string) {
-  const [entity, component] = key.split('.')
-  return ref(entity, component)
+  const [entity, component, ...path] = key.split('.')
+  return ref(entity, component, ...path)
 }
 
 /** Replies can be lost only after a real host has issued a receipt.

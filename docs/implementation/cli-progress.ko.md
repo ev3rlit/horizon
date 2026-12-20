@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E14 · 복제 필드별 관찰과 쓰기 권한 (EML-6·8·10, 사례 A·B)
+
+- `src/local-replica.ts`에서 복제 키를 둘째 토큰에서 자르던 부분을 수정했다. `tests/{nested-replication.test.ts,model-check.mjs}`, `README.md`와 `guides/commands.ko.md`. `artifacts/cli/phase-e14-peer-before.log`에서 소유자 보고서의 `command.result`와 권한이 있는 쓰기 두 건의 `network.authority`를 먼저 확인했다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/nested-replication.test.ts` 3/3. 서버가 피해를 처리한 뒤 클라이언트는 동기화 전 120, 이후 100을 읽었다. 관전자에게는 maximum 150만 보였다. 별도의 쓰기 가능한 재고 필드는 응답 유실 후 두 번 전달해도 9→8 한 번만 반영됐고 인접 필드는 4를 유지했다. 예측 7의 교정, 재접속, 파일 방의 권한과 리비전도 확인했다.
+- `npm --prefix packages/cli run test:models` 6/6(`phase-e14-models.log`), A에 초기값·현재값과 출처, 소유자·관전자 복제 대조를 추가했다. E12와 동일한 검사 묶음은 변경 시점을 고정한 사본에서 30/30(`phase-e12-stable.log`). `phase-e14-host.log`로 기존 네트워크 회귀를 확인하고 반복 실험의 하위 필드 선택을 연결한다.
+
 ## 2026-12-20 KST · E13 · 엔진이 허용하는 전체 필드 경로 전달 (EML-2·7·8, 사례 A)
 
 - `src/{protocol,command-schema,completion}.ts`, `tests/{long-fields.test.ts,schema-contracts.mjs}`와 `guides/commands.ko.md`. 엔진에서 42를 읽은 324자 필드를 요청 문서의 `resource.id`가 256자로 제한했다(`artifacts/cli/phase-e13-long-before.log`). 필드 주소에는 코어의 `signalKeySchema`를 허용하고 각 명령의 식별자 제약과 교차한다. 요청 ID와 예상 리비전의 길이 제한은 유지한다.

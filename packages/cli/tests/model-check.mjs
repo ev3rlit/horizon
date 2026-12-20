@@ -94,7 +94,69 @@ async function encounter(dir, cli, { engine, character }) {
     const failed = await cli(['validate', 'game', '--stdin'], 1, JSON.stringify(wrong))
     assert.equal(failed.error.code, 'rule.access')
   }
-  return { ...a, second: other.state.values['Sol.Health.current'] }
+  const current = engine.ref('Rowan', 'Health', 'current')
+  const replay = [{ at: 1, event: 'hit', entity: 'Rowan', value: { amount: 20 } }]
+  const log = 'rowan-hit.json'
+  await writeFile(join(dir, log), JSON.stringify(replay), { flag: 'wx' })
+  const read = (
+    await cli([
+      'inspect',
+      'component',
+      'Rowan.Health.current',
+      '-f',
+      'encounter.game.json',
+      '--replay',
+      log,
+      '--at',
+      '1s',
+    ])
+  ).value
+  assert.deepEqual(read.fields[0].ref, current)
+  assert.deepEqual([read.fields[0].initial, read.fields[0].value], [120, 100])
+  const origin = engine.compileGame(character.encounter).sourceOf(current)
+  for (const key of ['definition', 'placement', 'bases', 'inputs'])
+    assert.deepEqual(read.fields[0][key], origin[key])
+
+  const fields = [
+    {
+      kind: 'replicate',
+      signal: current,
+      authority: { kind: 'server' },
+      policies: [{ kind: 'visible', peers: ['Owner'] }],
+    },
+    {
+      kind: 'replicate',
+      signal: engine.ref('Rowan', 'Health', 'maximum'),
+      authority: { kind: 'server' },
+      policies: [],
+    },
+  ]
+  const network = (
+    await cli(
+      ['compose', 'network', '-f', 'encounter.game.json', '--with', '-'],
+      0,
+      JSON.stringify(fields),
+    )
+  ).value
+  const peer = async (id) =>
+    (
+      await cli(
+        ['replay', 'network', '--stdin', '--replay', log, '--peer', id],
+        0,
+        JSON.stringify(network),
+      )
+    ).value
+  const owner = await peer('Owner')
+  const viewer = await peer('Viewer')
+  assert.deepEqual(owner.values, { 'Rowan.Health.current': 100, 'Rowan.Health.maximum': 150 })
+  assert.deepEqual(viewer.values, { 'Rowan.Health.maximum': 150 })
+  assert.doesNotMatch(JSON.stringify(viewer), /Health\.current|Health\.ratio|Damaged/)
+  return {
+    ...a,
+    second: other.state.values['Sol.Health.current'],
+    owner: owner.values,
+    viewer: viewer.values,
+  }
 }
 
 async function inventory(dir, cli, { engine, inventory: m }) {
