@@ -12,6 +12,7 @@ import { surfaces } from './surfaces.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
 import { emissions } from './emissions.js'
+import { vfxLayers } from './vfx-layers.js'
 import { effectsVfx } from './vfx.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
@@ -76,6 +77,7 @@ export function createRegistry(...extensions: Resource[]) {
     inspection,
     readouts,
     effectsVfx,
+    vfxLayers,
     emissions,
     track,
     keyframes,

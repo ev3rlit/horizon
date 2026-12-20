@@ -1021,6 +1021,23 @@ node -e "const a=require('node:assert/strict'), d=require('./direction.json')
 
 `compose emission --point`은 좌표계와 위치, 법선을 함께 바꾼다. `--seed`만 바꾸면 위치와 법선은 유지된다. 법선이 영벡터이거나 지면의 길이 단위가 m 이외이면 오류가 난다.
 
+### 레이어의 출처와 곡선 읽기
+
+`get vfx-layers`는 버퍼에 남은 순서대로 레이어 선언을 반환한다. `explain vfx`의 `steps`에서는 교체·삭제 명령과 직전 정의를, `layers`에서는 현재 유효한 정의의 파일과 범위를 확인한다. 아래 예제는 물방울의 반경 곡선을 별도 트랙으로 읽는다.
+
+```sh
+everlight get vfx-layers -f examples/spray.vfx.yaml --pass-through > splash-layers.json
+everlight explain vfx -f examples/spray.vfx.yaml --pass-through > splash-origins.json
+everlight export vfx-layer water -f examples/spray.vfx.yaml --emit radius --pass-through |
+  everlight query track --stdin --at 250ms --pass-through > splash-radius.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./splash-layers.json').map(x=>x.id),['ripple','water'])
+  a.deepEqual(require('./splash-origins.json').layers[1].source.source,['parts',1])
+  a.deepEqual(require('./splash-radius.json'),{kind:'quantity',unit:'m',value:0.08})"
+```
+
+`export vfx-layer`는 기본으로 레이어 전체를 내보낸다. `--emit`으로 `motion`, `appearance`, `radius`, `opacity`를 선택할 수 있다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

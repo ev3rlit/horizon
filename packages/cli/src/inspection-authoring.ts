@@ -17,6 +17,7 @@ import {
   type InspectorPart,
   type InspectorPlan,
 } from './core-inspection.js'
+import { activeMember } from './declaration-edits.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, source } from './input.js'
 import { openInspection, readoutNames, rowIndex } from './inspection-plan.js'
@@ -99,12 +100,8 @@ export const inspectionRecipes = [
   }),
 ]
 
-// Follow the compiler's source path, including nested inspectors and replaced
-// rows. The compiler alone determines which definitions survive and in what order.
 function activeRow(plan: InspectorPlan, index: number) {
-  let cursor: unknown = plan.ir
-  for (const key of plan.rows[index].source) cursor = Reflect.get(cursor as object, key)
-  return readoutSchema.parse(cursor)
+  return activeMember(readoutSchema, plan.ir, plan.rows[index].source)
 }
 
 export const readouts: Resource = {

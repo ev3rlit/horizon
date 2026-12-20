@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import { inspectVfx, vfxSchema } from './core-vfx.js'
 import { passThrough, readFile } from './contracts.js'
+import { locateEdits } from './declaration-edits.js'
 import { comparisonInputs, located, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { inputFile, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
-import { effectColumns, effectFrame, effectSummary } from './vfx-contracts.js'
+import { effectColumns, effectFrame, effectSummary, locatedEffect } from './vfx-contracts.js'
 import { frameTime, launch, prepareEffect, visualTime } from './vfx-plan.js'
 
 const subject = z.strictObject({ ...source, passThrough })
@@ -90,6 +91,21 @@ export const effectsVfx: Resource = {
       result: z.union([vfxSchema, layers, steps, order]),
       async run({ env }, args) {
         return (await prepareEffect(env, args)).plan[args.emit ?? 'ir']
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'explain',
+      summary: 'Trace active layers and edit history back to exact ranges in the effect declaration',
+      args: subject,
+      result: locatedEffect,
+      async run({ env }, args) {
+        const { doc, plan } = await prepareEffect(env, args)
+        return {
+          ...inspectVfx(plan),
+          steps: locateEdits(doc, plan.steps),
+          layers: locateEdits(doc, plan.layers),
+        }
       },
     }),
     operation({

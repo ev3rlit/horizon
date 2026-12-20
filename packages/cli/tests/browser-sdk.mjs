@@ -1278,6 +1278,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'spray-source',
+      verb: 'explain',
+      resource: { kind: 'vfx' },
+      arguments: { file: sprayFile },
+    },
+    {
+      ...request,
+      requestId: 'spray-opacity',
+      verb: 'export',
+      resource: { kind: 'vfx-layer', id: 'water' },
+      arguments: { file: sprayFile, emit: 'opacity' },
+    },
+    {
+      ...request,
       requestId: 'spray-delay',
       verb: 'inspect',
       resource: { kind: 'vfx' },
@@ -1916,6 +1930,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('deck-explicit').value, JSON.parse(await get(join(dir, deckHit))))
     assert.deepEqual(byId.get('deck-sampled').value, { ...dockSurface, seed: 0 })
     assert.deepEqual(byId.get('deck-shift').value, byId.get('deck-sampled').value)
+    assert.deepEqual(byId.get('spray-source').value.layers[1].source.source, ['parts', 1])
+    assert.equal(byId.get('spray-opacity').value.unit, 'normalized')
     assert.deepEqual(byId.get('spray-delay').value.vfx.order, ['water', 'ripple'])
     assert.deepEqual(byId.get('spray-delay').value.frame.layers, [])
     assert.deepEqual(byId.get('spray-columns').value.ages, [-1, 0.25])

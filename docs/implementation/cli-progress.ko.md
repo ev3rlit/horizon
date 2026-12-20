@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H121c · 활성 레이어·교체 이력·애니메이션 곡선 내보내기
+
+- `packages/cli/src/{declaration-edits,index,inspection,inspection-authoring,vfx,vfx-contracts,vfx-layers}.ts`, `tests/{vfx-layers.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `get vfx-layers`·`export vfx-layer`는 컴파일러가 결정한 활성 경로를 읽는다. `explain vfx`는 편집 연산, 직전 정의와 최종 레이어 각각의 범위를 반환한다. 검사 도구와 선언 경로 탐색 및 원문 위치 계산을 공유한다.
+- 사전 3건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{inspection,inspection-authoring,vfx-layers,vfx,command-schema}.test.ts` 21건 통과. 삭제 뒤 재추가, 중첩 교체, JSON과 BOM·CRLF가 있는 YAML의 위치, 활성 ID 자동 완성과 `export vfx-layer water --emit radius` → `query track`의 250ms 값 0.08m를 확인했다. `npm --prefix packages/cli run test:schemas` 814개 컴파일·1,042건 승인·1,020건 거부. 예제와 링크 96개 통과.
+- `3927caa` 사본의 `test:browser`가 `vfx-ui-isolated` 패키지(SHA-256 `b11fc2254e2f4c2fcdbc229794c829fb02cf99fd1df8ec1aec6cad753ad8c600`)로 통과했다. Chrome 159 응답 162건, 명령 135개·SDK 3개, 링크 94개. 이후 두 단위의 Worker 검사는 대기 중이다. 다음은 엔진 충격 효과를 합성하고 메탈 예제의 활성 입자 수와 원문 진단을 직접 대조한다.
+
 ## 2026-12-20 KST · H121b · 지면 질의를 입자 발생 지점으로 연결
 
 - `packages/cli/src/{core-vfx,emissions,vfx,vfx-plan,index}.ts`, `tests/{emissions.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `create emission`은 좌표 벡터 또는 `query surface --pass-through` 결과를 받아 코어 `emission`에 전달한다. `compose`는 지점·시드를 독립 교체하고 `validate`·`inspect`는 빈 효과의 실제 `spawn`으로 영벡터를 검증한다. 입력 법선과 정규화한 방향을 구별한다. 지점 파일이 있을 때만 생성에 파일 권한을 요구한다.

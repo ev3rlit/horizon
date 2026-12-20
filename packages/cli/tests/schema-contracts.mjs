@@ -1377,6 +1377,19 @@ try {
   {
     const args = ['vfx', '-f', examples + 'spray.vfx.yaml']
     const impact = [...args, '--emission', examples + 'deck.emission.json']
+    const layers = await success(['get', 'vfx-layer', ...args.slice(1)])
+    const explained = await success(['explain', ...args])
+    assert.deepEqual(explained.value.layers[1].source.source, ['parts', 1])
+    for (const emit of ['motion', 'appearance', 'radius', 'opacity', 'layer']) {
+      const part = await success(['export', 'vfx-layer', 'water', ...args.slice(1), '--emit', emit])
+      if (emit === 'layer') assert.deepEqual(part.value, layers.value[1])
+    }
+    const missingRange = structuredClone(explained)
+    delete missingRange.value.steps[0].source.end
+    sample(key('explain', 'vfx', 'response'), 'range needs an exclusive end', missingRange, false)
+    const badMotion = structuredClone(layers)
+    badMotion.value[1].motion.count = 0
+    sample(key('get', 'vfx-layer', 'response'), 'empty spray', badMotion, false)
     await success(['validate', ...args])
     await success(['validate', ...args, '--pass-through'])
     for (const emit of ['ir', 'order', 'layers', 'steps'])

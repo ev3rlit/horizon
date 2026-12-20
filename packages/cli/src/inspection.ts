@@ -4,26 +4,21 @@ import { openInspection, prepareInspection, readoutNames, rowIndex } from './ins
 import { inspectionRecipes } from './inspection-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, source, type Source, type SourceDocument } from './input.js'
+import { editSchemas, locateEdits } from './declaration-edits.js'
 import { locationSchema } from './locations.js'
 import { inputFile, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const id = inspectorSchema.shape.id
 const path = locationSchema.shape.source
-const span = locationSchema.pick({ source: true, start: true, end: true, file: true })
+const { steps, locatedSteps } = editSchemas(id)
 const row = z.strictObject({ id, label: z.string(), source: path, reads: z.array(path) })
-const step = z.strictObject({
-  id,
-  kind: z.enum(['add', 'replace', 'remove']),
-  source: path,
-  previous: path.optional(),
-})
 const reading = z.strictObject({ id, label: z.string(), value: z.string() })
 const values = z.array(reading)
 const report = z.strictObject({
   id,
   rows: z.array(row),
-  steps: z.array(step),
+  steps,
   values: values.optional(),
 })
 export const evaluatedInspection = report.required({ values: true })
@@ -35,7 +30,7 @@ export async function inspectSummary(env: Environment, file: string, value: unkn
   return inspectRows(doc, prepareInspection(doc), { value })
 }
 const locatedReport = report.omit({ rows: true }).extend({
-  steps: z.array(step.extend({ source: span, previous: span.optional() })),
+  steps: locatedSteps,
 })
 const input = inputFile('Input data to read with the compiled inspection (- for stdin)')
 const subject = z.strictObject({ ...source, passThrough })
@@ -128,12 +123,7 @@ export const inspection: Resource = {
       result: locatedReport,
       async run({ env }, args) {
         const { doc, report } = await inspect(env, args)
-        const steps = report.steps.map(({ kind, id, source, previous }) => ({
-          kind,
-          id,
-          source: unwrap(doc.span(source)),
-          ...(previous && { previous: unwrap(doc.span(previous)) }),
-        }))
+        const steps = locateEdits(doc, report.steps)
         return { id: report.id, steps, ...(report.values && { values: report.values }) }
       },
     }),

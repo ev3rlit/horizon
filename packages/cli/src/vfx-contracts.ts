@@ -9,11 +9,12 @@ import {
   type VisibleLayer,
   type inspectVfx,
 } from './core-vfx.js'
-import { evaluatedInspection } from './inspection.js'
+import { editSchemas, sourceSpan } from './declaration-edits.js'
 import { locationSchema } from './locations.js'
 import { trackSummary } from './track-contracts.js'
 
 const { id } = vfxSchema.shape
+const { steps, locatedSteps } = editSchemas(id)
 const { shape, color } = paintSchema.shape
 const { space, normal, position } = emissionSchema.shape
 const capacity = z.int().nonnegative().max(maxParticles)
@@ -31,12 +32,17 @@ const layout = z.strictObject({
 }) satisfies z.ZodType<LayerLayout>
 export const effectSummary = z.strictObject({
   id,
-  steps: evaluatedInspection.shape.steps,
+  steps,
   layers: z.array(layout).max(maxParticles),
   order: z.array(id).max(maxParticles),
   duration: trackSummary.shape.duration,
   capacity,
 }) satisfies z.ZodType<ReturnType<typeof inspectVfx>>
+
+export const locatedEffect = effectSummary.extend({
+  steps: locatedSteps,
+  layers: z.array(layout.extend({ source: sourceSpan })).max(maxParticles),
+})
 
 const particle = z.strictObject({ position, velocity: position })
 export const visibleLayer = z.strictObject({
