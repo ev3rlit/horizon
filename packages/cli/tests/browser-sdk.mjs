@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 import { ridgeInputs } from './ridge-inputs.mjs'
-import { sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
+import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 export async function bundleWorker(dir) {
@@ -2219,7 +2219,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.equal(byId.get('forms-check').value.key, 'game')
     assert.equal(byId.get('forms-select').value.key, 'music')
     assert.equal(byId.get('forms-export').value.properties.kind.const, 'music')
-    for (const [id, , expected] of effectExamples) assert.deepEqual(byId.get(id).value, expected)
+    for (const [id, , expected] of effectExamples) assertEffect(id, byId.get(id).value, expected)
     assert.deepEqual(byId.get('metal-water').value, streaks)
     assert.deepEqual(
       byId.get('metal-mix').value.parts.map((x) => x.id),

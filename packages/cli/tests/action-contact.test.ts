@@ -38,6 +38,45 @@ function hit() {
     run.dispose()
   }
 }
+test('a long sweep past the edge of a sphere preserves a glancing normal through the action and burst wire formats', () => {
+  const extent = 1e10
+  const shot = (gap: number) =>
+    domain(
+      target,
+      sphere('Plate', [0, gap, 0], 0.25),
+      sweep('fire', 'hit', {
+        from: [-extent, 0, 0],
+        to: [extent, 0, 0],
+        radius: 0.25,
+        layer: 'default',
+      }),
+    )
+  const args = ['simulate', 'action', 'fire', '--stdin', '--at', '300ms']
+  const gap = 0.5 - 1e-7
+  const source = shot(gap)
+  const receipt = forward(args, JSON.stringify(source))
+  const parsed = JSON.parse(receipt)
+  const direct = compileDomain(source).create()
+  try {
+    direct.run.advanceTo(0.3)
+    assert.deepEqual(parsed, unwrap(direct.act('fire')))
+  } finally {
+    direct.run.dispose()
+  }
+  assert.ok(parsed.contact)
+  const { normal, point } = parsed.contact
+  const chord = Math.sqrt((0.5 - gap) * (0.5 + gap))
+  assert.ok(Math.abs(normal[0] + 2 * chord) < 1e-11)
+  assert.ok(Math.abs(normal[1] + 2 * gap) < 1e-11)
+  assert.equal(normal[2], 0)
+  assert.ok(Math.abs(Math.hypot(point[0], point[1] - gap, point[2]) - 0.25) < 1e-12)
+  const burst = cli(query, 0, receipt).value
+  assert.deepEqual(burst, unwrap(onContact('spark', space('Range', 'm'), 41)(parsed)))
+  assert.equal(burst.length, 1)
+  const missed = cli(args, 1, JSON.stringify(shot(0.5 + 1e-7)))
+  assert.equal(missed.error.code, 'physics.miss')
+})
+
 function forward(args: string[], input?: string) {
   const result = processRun([...args, '--read-only', '--pass-through'], input)
   assert.equal(result.status, 0, result.stderr)

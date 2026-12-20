@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126f · 긴 선분과 구의 접촉 정밀도 변경 대조
+
+- 코어 `0619090`의 교점 계산 변경 직후 `test:schemas`가 `plate.domain.json`의 접촉 비율에서 실패했다. 기준은 `17/30`, 코어는 `0.5666666666666668`이었다. `tests/{vfx-inputs,schema-contracts,browser-sdk}.mjs`의 공통 비교에서 이 비율만 해당 구간의 이진 부동소수점 한 칸 이내로 확인한다. 종전 기준 데이터, 법선과 점, 출력과 표시의 정확한 비교를 보존했다.
+- `tests/action-contact.test.ts`에서 긴 선분이 반지름 합 0.5m의 안팎을 0.0000001m 차이로 지나는 경우를 추가했다. 실제 코어의 명령 영수증과 CLI 결과, 독립적으로 계산한 법선과 구 표면, `query bursts`의 전달을 대조했다. `node --import tsx --test packages/cli/tests/{action-contact,domain-outputs,domain}.test.ts` 13/13. 선택형 접촉 필드가 존재함을 단언한 뒤 타입 검사와 단독 5/5, `npm --prefix packages/cli run test:schemas` 스키마 969개와 허용 1,364/거부 1,266건 통과.
+- `613513e` 설치본은 엔진 0.2.0 SHA-256 `7f6765ab454ae6013a27ffae1366d8d7eb37aa855c94c6339c15edc94bb61a69`로 `npm --offline --prefix packages/cli run test:browser` 통과. Chrome 159 응답 237개, 예제 161개(236,865ms), 링크 116개를 확인했다. 갱신된 물리와 선택형 오디오의 설치본 검사는 다음 단위에서 수행한다.
+
 ## 2026-12-20 KST · H126e · 실행할 그래프마다 제어 입력 스키마 제공
 
 - `src/audio-graphs.ts`의 `describe audio-graph [--emit schema]`가 현재 계획의 녹음 ID, 슬롯과 이름·단위·경곗값을 반영한 JSON Schema를 반환한다. `tests/{audio-input-schema.test.ts,browser-sdk.mjs,schema-contracts.mjs}`에 명령, 동적 스키마와 Worker 검사를 추가하고 README와 가이드에 사용 예를 실었다.

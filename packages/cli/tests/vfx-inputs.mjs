@@ -1,3 +1,18 @@
+import assert from 'node:assert/strict'
+
+// The plate starts 8 m away. The two radii remove 1.2 m from a 12 m
+// sweep. The algebraically equivalent engine paths can round this ratio
+// one binary64 step apart. All other fields stay exact.
+export function assertEffect(id, actual, expected) {
+  if (id !== 'plate-hit') return assert.deepEqual(actual, expected)
+  const { fraction, ...contact } = actual.contact
+  const { fraction: reference, ...expectedContact } = expected.contact
+  assert.equal(reference, 17 / 30)
+  assert.equal(typeof fraction, 'number')
+  assert.ok(Math.abs(fraction - 17 / 30) <= Number.EPSILON / 2, String(fraction))
+  assert.deepEqual({ ...actual, contact }, { ...expected, contact: expectedContact })
+}
+
 // Rebuild the checked-in Spray parts using the same fragments in the
 // published Worker and the independent JSON Schema consumer.
 export function sprayInputs({ parts: [ripple, water] }) {
