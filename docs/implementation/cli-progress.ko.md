@@ -1,5 +1,16 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E33 검증 · 코어 리팩터링과 CLI 통합
+
+- `npm --offline --prefix packages/cli run check`와 `npm --offline --prefix packages/cli test`를 고정 사본에서 실행했다. 931/931 통과, 실패·취소·건너뜀 0건(937,684 ms). `artifacts/cli/phase-e33-all.log` 참조. `npm --offline --prefix packages/cli run build`로 만든 CLI 패키지는 설치 검사에 사용한 사본과 바이트가 같다. 실행 파일, SDK와 5개 모듈을 빌드했다.
+- 검증 기준은 CLI `1b8da87`과 코어 세션의 작업 파일을 함께 복사한 시점이다. CLI 변경분 16개 경로(삭제·미추적 포함)는 코어 세션이 진행 기록에 남긴 공개 참조·초기값·필드 연동이다. `artifacts/cli/phase-e33-remaining-status.txt`로 구분하고 커밋에서 제외했다. 엔진 소스·루트 설정·코어 빌드 결과는 변경하지 않았다. 이 검증을 재현하려면 코어 세션의 변경도 필요하다.
+- Node.js 24.18.0에서 `npm --prefix packages/cli run test:models`와 `test:encounter` 통과. `npm --prefix packages/cli run -s example:encounter | node --import tsx packages/cli/src/main.ts get entities --stdin --named Living --select Health.current --json`으로 Gate 100, Mira 150, Rowan 120을 조회했다. A의 입력 다섯 번 뒤에는 Mira 150, Rowan 100, Damaged 두 번이다. `test:schemas`로 스키마 1,117개 컴파일, 정상 입력 1,723건 수락·오류 입력 1,925건 거부. CLI 소스·검사·예제·빌드 스크립트의 Prettier 검사와 `git diff --check` 통과.
+- `npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expedition.replay.json --at=5.5s --trace`와 단일 파일, 5초, CLI의 `inspect entity Scout`·`--request`를 대조했다. 5초에는 보온 20, 온기 60, 속도 4, 출력 없음. 5.5초에는 보온 0, 온기 40, 속도 3.2, cold 한 번이다. 최초 코어와의 차이는 `graph.rules.1.watches`·`graph.rules.2.reads.0`·`graph.folded`다. 현재 코어와 CLI의 상태·원인·추적 결과가 같다. `artifacts/cli/phase-e33-baseline/comparison.json` 참조.
+- `test:worlds` 11개, `test:survey` 7개, `test:passage`, `test:audio`, `test:mix`, `test:audio-live`, `test:studio`, `test:studio-live`, `test:capture-live` 통과. Studio와 CLI의 저장 파일 및 오류 위치 224개가 일치했다. Chrome 159의 WebGL 2에서 동쪽만 470 → 510 → 470 → 510 m로 갱신했고 편집 충돌을 확인했다. 216번째 프레임의 직접 캡처 대비 픽셀 차이는 0, 시점 변경 시 129,581개였다.
+- `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e20-0.2.0.tgz npm --offline --prefix packages/cli run test:browser`를 코어 세션의 공개 빌드 사본에서 실행했다. 빈 프로젝트에 설치한 CLI와 소스에서 A~F의 결과 전체가 같고 SDK 예제 7개도 일치했다. 명령 197개, SDK 3개, 링크 156개, Chrome 159 응답 290건, 프레임 9개 통과. CLI SHA-256 `7e79927aa5cbf30784274c8ee9ef4ad5e38d97a0d3637e10b454be7761afba16`, 엔진 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`. 루트의 예전 엔진 tarball과 구분한다. `artifacts/cli/phase-e33-verification.json`과 `phase-e33-public-browser.log`에 기록했다.
+- **미통과와 코어 연동** `npm --prefix packages/cli run test:audio-live -- --strict-fade`는 종료 1이다. 15 ms에 감쇠를 예약한 실행과 예약하지 않은 실행을 비교하면 15 ms 이전 표본 575개가 달랐다(최대 차이 0.319454208). CLI·코어 직접 호출·Chrome 기본 `cancelAndHoldAtTime`의 결과가 같아 전용 검사를 유지했다. `artifacts/cli/phase-e33-fade.log` 참조. E33의 관계 필드 오류에는 여전히 변경 목록의 요청 경로가 필요하다.
+- 최종 대조에서 고정 사본 이후 코어에 `src/engine/modeling/`이 추가됐다. `tsc --noEmit --listFiles -p packages/cli/tsconfig.json`에서 해당 디렉터리는 CLI 의존성에 없고, 최신 `test:models` 결과를 설치본과 다시 대조해 A~F가 모두 같았다. 새 모듈 자체는 검증 범위 밖이다. 다음 연동 시 코어가 제공하는 새 패키지로 위 설치 검사를 재실행하고, 관계 변경의 원본 위치와 감쇠 전 표본 보존을 확인한다. 원격 푸시와 배포는 수행하지 않았다.
+
 ## 2026-12-21 KST · E33 · 변경 실패의 타입 선언과 생성 요청 위치
 
 - `packages/cli/src/{checkpoints,sessions,change-origins}.ts`에서 같은 읽기의 세션 원본과 변경 문서를 사용한다. `plan changes`, `apply changes`와 `--dry-run`은 코어의 오류와 원인 순서를 유지하고, 이미 저장한 타입은 체크포인트로, 처음 한 번 공급한 타입은 생성·부착의 스키마로 연결한다. 필수 입력을 누락하면 코어의 `context.request`도 가리킨다. 같은 타입을 여럿이 공급하면 명시된 요청 위치만 사용한다.
