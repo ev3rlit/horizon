@@ -20,6 +20,8 @@ export function deckInputs(file, visitor, cross) {
     }).map(([name, doc]) => [name, JSON.stringify(doc)]),
   )
   const examples = [
+    ['visitor-active', ['get', 'obstacles', '-f', file], [rail, shift.parts[3].obstacle]],
+    ['visitor-wall', ['export', 'obstacle', 'screen', '-f', file], shift.parts[3].obstacle],
     [
       'visitor-pair',
       ['create', 'move-query', '--from', 'visit-from.json', '--to', 'visit-to.json'],

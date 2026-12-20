@@ -1404,6 +1404,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
         ],
       ],
       ...visitorCommands.examples.map(([id, argv]) => [id, argv]),
+      ['visitor-wall-origin', ['resolve', 'obstacle', 'screen', '-f', deckController]],
       ['visitor-path', ['query', 'controller', 'move', '-f', deckController, '--input', deckCross]],
       ['visitor-first', ['query', 'controller', 'cast', '-f', deckController, '--input', deckCross]],
       ['visitor-where', ['explain', 'controller', '-f', deckController, '--input', deckCross]],
@@ -2214,6 +2215,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     ])
     for (const [id, , expected] of visitorCommands.examples)
       assert.deepEqual(byId.get(id).value, expected)
+    assert.deepEqual(byId.get('visitor-wall-origin').value.source, ['parts', 0, 'parts', 3, 'obstacle'])
     const movement = byId.get('visitor-path').value
     assert.deepEqual(movement, byId.get('visitor-check').value.movement)
     assert.deepEqual(movement.position, { space: { id: 'Deck', unit: 'm' }, x: 2.75, z: 4 })

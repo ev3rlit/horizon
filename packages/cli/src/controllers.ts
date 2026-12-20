@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { controllerSchema, inspectController } from './core-physics.js'
+import { obstacleAccess } from './obstacles.js'
 import { controllerRecipes } from './controller-authoring.js'
 import {
   controllerSummary,
@@ -25,6 +26,7 @@ export const controllers: Resource = {
   kind: 'controller',
   aliases: ['controllers'],
   identifier: id,
+  suggestions: { remove: obstacleAccess.identifiers },
   summary: 'Planar movement of a disc through static obstacles',
   schemas: {
     controller: controllerSchema,

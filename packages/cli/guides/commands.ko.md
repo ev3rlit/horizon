@@ -1797,6 +1797,24 @@ node -e "const a=require('node:assert/strict'), m=require('./visitor-stop.json')
 - `create obstacle`에서 `block`과 `enclosure`는 두 점, `post`는 중심과 반지름 측정식을 받는다. `obstacle-group`의 `--with`에는 부품 한 개, 배열 또는 다른 묶음을 쓴다. 그룹 안의 참조는 컨트롤러를 만들 때 최종 순서로 해석한다.
 - `create controller`의 기본값은 `--response slide --limit 6`이다. `compose controller`로 `--with`, `--replace`, `--remove`, `--radius` 또는 `--response` 중 한 가지를 수정한다. `--response slide`에 한해 `--limit`을 1~32로 지정할 수 있다. 엔진은 반지름과 좌표계, 교체 대상, 울타리 사이의 여유를 재검사한다. 원래 선언은 보존된다.
 
+### 교체한 장애물의 원문과 현재 배치 꺼내기
+
+`get obstacles`는 코어가 편집을 반영한 순서로 유효한 선언만 반환한다. `export obstacle`과 `resolve obstacle`은 가장 최근에 적용한 선언과 해당 선언의 위치를 각각 반환한다. 아래에서 삭제한 `drum`은 보이지 않고 `screen`은 교체된 x=3 위치에 있다.
+
+```sh
+visitorPlan=examples/deck.controller.yaml
+everlight get obstacles -f "$visitorPlan" --pass-through > deck-active.json
+everlight export obstacle screen -f "$visitorPlan" --pass-through > deck-screen.json
+everlight resolve obstacle screen -f "$visitorPlan" --pass-through > deck-origin.json
+node -e "const a=require('node:assert/strict'), objects=require('./deck-active.json')
+  a.deepEqual(objects.map(o=>o.id),['rail','screen'])
+  a.deepEqual(objects[1],require('./deck-screen.json'))
+  a.equal(objects[1].min.x,3)
+  a.deepEqual(require('./deck-origin.json').source,['parts',0,'parts',3,'obstacle'])"
+```
+
+`create controller --with deck-active.json`으로 현재 배치를 다른 컨트롤러에 재사용할 수 있다. 원래 교체·제거 과정도 필요하면 `compile controller`의 전체 선언을 보관한다. `compose controller --remove`에 제공되는 이름도 최신 배치를 따른다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

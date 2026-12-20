@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128c · 유효 장애물 추출과 원문 위치, 삭제 후보
+
+- `src/{member-access,obstacles,controllers}.ts`에서 `get obstacles`와 `export/resolve obstacle`, 삭제 후보 자동완성을 연결했다. 교체 이력은 `compile controller`에 남고 현재 배치는 `create controller --with`로 다시 사용할 수 있다. `tests/{obstacles.test.ts,browser-sdk.mjs,deck-inputs.mjs,schema-contracts.mjs}`와 README·명령 가이드에 예제를 추가했다.
+- 구현 전 2건 실패. 들여쓰기가 있는 YAML 조각을 따로 읽던 검사를 전체 원문에서 선택한 노드 값과 범위 대조로 수정했다. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{obstacles,music-members,audio-members,controller}.test.ts` 11/11, 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 999개와 허용 1,432/거부 1,304건, 가이드 실행과 링크 126개 통과. `screen` 교체 위치 1181–1440과 재조립 후 모든 유효 도형, 다시 삭제한 뒤 후보 갱신을 확인했다.
+- 코어 세션의 컨트롤러 검토 API 변경은 별도다. 다음 검사는 하나의 배치에서 목표를 차례로 주고 실제 도달 위치를 다음 이동의 시작점으로 전달한다.
+
 ## 2026-12-20 KST · H128b · 점과 측정식으로 장애물과 이동 컨트롤러 조립
 
 - `src/{index,core-physics,controllers,controller-authoring,obstacles}.ts`에서 `create move-query`, `create obstacle`, `create/compose obstacle-group` 및 `create/compose controller`를 추가했다. 원판 반지름과 정지·미끄러짐 응답을 교체할 수 있다. `tests/{controller-authoring.test.ts,deck-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 갱신했다.

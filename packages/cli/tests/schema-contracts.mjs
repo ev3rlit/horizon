@@ -1467,6 +1467,8 @@ try {
     const ir = await success(['compile', ...args])
     assert.deepEqual(ir.value, original.value)
     const fixtures = deckInputs(file, ir.value, parseYaml(await env.read(cross)))
+    const resolved = await success(['resolve', 'obstacle', 'screen', '-f', file])
+    assert.deepEqual(resolved.value.source, ['parts', 0, 'parts', 3, 'obstacle'])
     for (const [, argv, expected] of fixtures.examples) {
       const actual = await success(argv, {
         ...env,

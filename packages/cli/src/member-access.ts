@@ -44,7 +44,7 @@ export function memberAccess<P extends { ir: object }, T extends z.ZodType>(bind
       operation({
         ...readFile,
         verb: 'get',
-        summary: 'List the effective ' + scope + ' declarations in playback order',
+        summary: 'List the effective ' + scope + ' declarations in plan order',
         args: subject,
         result: z.array(schema),
         async run({ env }, args) {

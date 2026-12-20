@@ -16,6 +16,8 @@ import {
 } from './core-physics.js'
 import { readFile, passThrough } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source, type SourceDocument } from './input.js'
+import { memberAccess } from './member-access.js'
+import { prepareController } from './controller-plan.js'
 import { orderedParts, editChoice } from './ordered-parts.js'
 import { inputFile, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -36,13 +38,23 @@ async function readPoint(env: Environment, file: string, key: string) {
 export function replacement(doc: SourceDocument) {
   return replaceObstacle(doc.interpret(obstacle.parse))
 }
+export const obstacleAccess = memberAccess({
+  domain: 'controller',
+  document: 'controller',
+  scope: 'obstacle',
+  schema: obstacle,
+  prepare: prepareController,
+  active: (plan) => plan.obstacles,
+})
 export const obstacleResource: Resource = {
   kind: 'obstacle',
   aliases: ['obstacles'],
   identifier: id,
   summary: 'A solid post or rectangle, or an enclosing rectangle',
   schemas: { obstacle, 'obstacle-part': members.schema },
+  identifiers: obstacleAccess.identifiers,
   operations: [
+    ...obstacleAccess.operations,
     operation({
       ...readFile,
       verb: 'create',
