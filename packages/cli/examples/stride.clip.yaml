@@ -1,0 +1,23 @@
+kind: clip
+version: 1
+channels:
+  - kind: channel
+    id: clearance
+    track:
+      kind: track
+      version: 1
+      unit: m
+      mode: pingPong
+      keys:
+        - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+        - {kind: keyframe, at: 0.25, value: {kind: quantity, unit: m, value: 0.16}, ease: {kind: linear}}
+  - kind: channel
+    id: pitch
+    track:
+      kind: track
+      version: 1
+      unit: deg
+      mode: once
+      keys:
+        - {kind: keyframe, at: 0, value: {kind: quantity, unit: deg, value: -20}, ease: {kind: linear}}
+        - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: deg, value: 30}, ease: {kind: linear}}

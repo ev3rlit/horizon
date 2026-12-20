@@ -147,6 +147,18 @@ try {
     '--emit',
     'measure',
   ])
+  const stride = examples + 'stride.clip.yaml'
+  for (const verb of ['validate', 'compile', 'inspect']) await success([verb, 'clip', '-f', stride])
+  const pose = await success(['query', 'clip', '-f', stride, '--at', '750ms'])
+  const angle = await success(['query', 'clip', '-f', stride, '--at', '750ms', '--channel', 'pitch'])
+  assert.deepEqual(pose.value.pitch, angle.value)
+  const damagedPose = structuredClone(pose)
+  damagedPose.value.pitch.value = '30deg'
+  sample(key('query', 'clip', 'response'), 'unnormalized angle', damagedPose, false)
+  await success(['preview', 'source', '-f', stride, '--at', '250ms'], {
+    ...env,
+    permissions: [...env.permissions, 'preview'],
+  })
   const lift = examples + 'lift.track.yaml'
   for (const verb of ['validate', 'compile', 'connect', 'inspect', 'query']) {
     const output = await success([

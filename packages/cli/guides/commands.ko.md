@@ -438,6 +438,32 @@ node -e "const a=require('node:assert/strict'), v=require('./curve.json').value
 
 `validate source`는 키 개수와 값 범위를 확인한다. `preview source`에서만 `track.preview`가 추가된다. `position`은 지정한 시각을 반복·왕복 방식에 맞춰 트랙 안으로 옮긴 위치(초)다. 각 키에 해당하는 `ticks`는 정수 마이크로초, `values`는 트랙 단위로 계산한 값, `easing`은 엔진이 사용하는 보간 코드다. 선언을 편집하려면 `compile track`으로 원래 식과 보간 이름을 받아 사용한다.
 
+## 클립에서 보행 자세 읽기
+
+발 높이(`clearance`)는 0.25초마다 방향을 바꾼다. 발목 각도(`pitch`)는 0.5초 동안 −20°에서 30°로 바뀐 뒤 멈춘다. 같은 시각에 두 채널을 함께 읽고, 각도 하나만 꺼내 라디안으로 변환할 수도 있다.
+
+```sh
+everlight validate clip -f examples/stride.clip.yaml --pass-through |
+  everlight compile clip --stdin --pass-through > stride.clip.json
+everlight inspect clip -f stride.clip.json --at 250ms --json > stride.info.json
+everlight query clip -f stride.clip.json --at 750ms --pass-through > pose.json
+everlight preview source -f stride.clip.json --at 750ms --json > stride.preview.json
+everlight query clip -f stride.clip.json --at 750ms --channel pitch --pass-through |
+  everlight compose measure convert --stdin --to rad --pass-through |
+  everlight query measure --stdin --pass-through > pitch.rad.json
+node -e "const a=require('node:assert/strict'), first=require('./stride.info.json').value
+  const later=require('./pose.json')
+  a.equal(first.clip.duration,0.5)
+  a.equal(first.pose.pitch.value,5)
+  a.deepEqual(first.pose.clearance,{kind:'quantity',unit:'m',value:0.16})
+  a.deepEqual(first.pose.clearance,later.clearance)
+  a.equal(later.pitch.value,30)
+  a.deepEqual(later,require('./stride.preview.json').value.clip.pose)
+  a.equal(require('./pitch.rad.json').value,Math.PI/6)"
+```
+
+`clip.duration`은 마지막 키의 시각이다. 트랙마다 원래 길이와 반복 방식이 유지된다. `inspect clip`의 기본 시각은 0초다. `query clip`은 `--at`이 필요하며 `--channel`을 생략하면 채널 이름을 키로 하는 객체가 나온다. `get schema pose`로 그 형식을 확인할 수 있다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H90 · 보행 클립의 자세·단위 조회와 Studio 검사
+
+- `packages/cli/src/{core-animation,track-contracts,clips,index,review}.ts`, `examples/stride.clip.yaml`, `tests/{clips.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. 코어 `b63221b`와 `a3bbf85`에 맞춰 `validate/compile/inspect/query clip`, `get schema pose`와 `preview source`를 추가했다. 자세의 시각·단위·반복 판정은 `compileClipResult`의 계획으로 위임한다.
+- 추가 전 4건 실패. 첫 검사에서 누락된 Pose 타입 내보내기와 테스트 YAML의 자동 별칭을 발견했다. 별칭 거부를 따로 검증하고 중복 채널은 별도 객체로 만들었다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{clips,tracks,track-review,review}.test.ts` 15건 통과. 250 ms에 0.16 m·5°, 750 ms에 0.16 m·30°로 SDK·검사기·Studio 검토 함수와 일치했다. 가이드의 라디안 변환, 잘못된 단위·중복 이름·BOM/CRLF 원문 위치도 확인했다.
+- `npm --prefix packages/cli run test:schemas` 582개 컴파일, 수락 386건·거부 616건 통과. 전체 검사 진행 중이며 설치본은 채널 조립과 함께 확인한다. 다음은 이름 붙인 트랙과 기존 클립을 합쳐 원본 순서를 유지하고 오류를 두 번째 파일의 해당 키까지 추적한다.
+
 ## 2026-12-20 KST · H89a · 실녹음의 진폭으로 트랙을 재생하고 낙하 위치 대조
 
 - `packages/cli/tests/audio-field.mjs`와 README. 물과 바람의 실효값을 0~1초로 대응시켜 중력이 2에서 20 m/s²로 변하는 smoothStep 트랙에 연결했다. CLI로 만든 키·트랙·신호·연결을 공개 SDK와 비교한다. 비교식은 원본 스테레오 PCM의 제곱평균과 마이크로초 반올림, 100 ms 구간의 등가속도 공식을 사용한다.

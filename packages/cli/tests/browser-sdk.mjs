@@ -484,6 +484,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
+  const stride = builtins + 'stride.clip.yaml'
+  files.push([stride, await get(join(dir, stride))])
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
   const stageGame = 'platform-source.json'
@@ -516,6 +518,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'stride-pose',
+      verb: 'query',
+      resource: { kind: 'clip' },
+      arguments: { file: stride, at: '750ms' },
+    },
+    {
+      ...request,
+      requestId: 'stride-pitch',
+      verb: 'query',
+      resource: { kind: 'clip' },
+      arguments: { file: stride, at: '250ms', channel: 'pitch' },
+    },
+    {
+      ...request,
+      requestId: 'stride-preview',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: stride, at: '250ms' },
+    },
     {
       ...request,
       requestId: 'rising-platform',
@@ -1117,6 +1140,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     })
     assert.equal(byId.get('platform-key').value.value.kind, 'convert')
     assert.equal(byId.get('platform-loop').value.mode, 'loop')
+    assert.deepEqual(byId.get('stride-pose').value, {
+      clearance: { kind: 'quantity', unit: 'm', value: 0.16 },
+      pitch: { kind: 'quantity', unit: 'deg', value: 30 },
+    })
+    assert.deepEqual(byId.get('stride-pitch').value, byId.get('stride-preview').value.clip.pose.pitch)
+    assert.equal(byId.get('stride-pitch').value.value, 5)
     const curve = byId.get('platform-curve').value.track.preview
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
