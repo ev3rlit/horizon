@@ -12,11 +12,14 @@ export const timing = z.strictObject({
   passThrough,
 })
 
-export function samplingClock(args: z.output<typeof timing>) {
+export function samplingFrequency(count: number, window?: string) {
   const path = ['arguments', 'window']
   const duration =
-    args.window === undefined
+    window === undefined
       ? undefined
-      : parse(cadenceSchema.shape.trigger.shape.window, elapsed(args.window, undefined, path), path)
-  return cadence(args.cadence, frequency(args.frequency, duration))
+      : parse(cadenceSchema.shape.trigger.shape.window, elapsed(window, undefined, path), path)
+  return frequency(count, duration)
+}
+export function samplingClock(args: z.output<typeof timing>) {
+  return cadence(args.cadence, samplingFrequency(args.frequency, args.window))
 }

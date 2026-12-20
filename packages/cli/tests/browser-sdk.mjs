@@ -566,6 +566,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'cue-trigger',
+      verb: 'create',
+      resource: { kind: 'trigger' },
+      arguments: { mode: 'frequency', count: 3, window: '2s' },
+    },
+    {
+      ...request,
       requestId: 'lift-control',
       verb: 'replay',
       resource: { kind: 'playhead' },
@@ -1307,6 +1314,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['play', 'pause', 'resume', 'seek', 'stop'],
     )
     assert.deepEqual(byId.get('lift-extract').value, liftOps[3].seconds)
+    assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
     const gaitLinks = byId.get('tree-rig').value

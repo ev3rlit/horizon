@@ -972,6 +972,30 @@ node -e "const a=require('node:assert/strict'), v=require('./lift.resume.json').
 - `--emit time`은 초 단위 신호로 트랙·클립·블렌드 트리의 `--signal`에 연결한다. `--emit playing`은 0 또는 1의 정규화 신호다. `--emit position`은 정수 마이크로초 위치를 읽는 참조식이다.
 - 예제 입력은 1.25초에 `scrub`으로 0.125초 위치를 지정한다. 1.5초에는 375,000 µs가 되고 1.75초에 `reset`으로 0에서 정지한다. `validate source`는 재생하지 않으며 `preview source`는 지정 시점까지 재생한 상태를 보여 준다.
 
+### 이벤트 필드와 시간 트리거 만들기
+
+가변 길이의 장면을 편집한다고 하자. `jump`의 `position`은 실수 초, `take`는 정수 촬영 번호다. 두 필드를 순서대로 연결하고, 위치를 읽는 식을 재생 제어에 넘긴다.
+
+```sh
+everlight create event-field position --type number --min 0 --max 60 --pass-through |
+  everlight create trigger event jump --label '장면 이동' --fields - --pass-through > scene.trigger.json
+everlight create event-field take --type integer --min 1 --max 20 --pass-through |
+  everlight compose trigger -f scene.trigger.json --with - --pass-through > cut.trigger.json
+printf '%s\n' '{"kind":"payload","field":"position"}' > dest.expression.json
+everlight create trigger at 0s --pass-through |
+  everlight create control play --stdin --pass-through > open.control.json
+everlight create control seek -f cut.trigger.json --expression dest.expression.json --pass-through |
+  everlight create playhead Film -f open.control.json --with - --pass-through > film.playhead.json
+everlight create replay --game film.playhead.json --event jump --at 1s \
+  --value '{"position":2.25,"take":3}' --pass-through |
+  everlight replay playhead -f film.playhead.json --replay - --at 1250ms --json > cut.frame.json
+node -e "require('node:assert/strict').equal(require('./cut.frame.json').value.state.values['Film.position'], 2500000)"
+```
+
+- `create trigger every 250ms`는 주기를, `create trigger frequency --count 3 --window 2s`는 2초에 세 번 실행할 일정을 선언한다. `--window`의 기본값은 1초다.
+- `--fields`와 `compose trigger --with`는 필드 한 개 또는 비어 있지 않은 배열을 받는다. 이벤트 하나에 최대 32개를 선언할 수 있다. 파일이나 표준 입력을 받는 경우에만 파일시스템 권한이 필요하다.
+- 트리거를 만드는 단계에서는 선언 형식을 검사한다. 재생 시계나 게임에 연결하면 코어가 중복 필드와 시간 해상도까지 검사한다. 예를 들어 1초에 1,001번 실행하는 일정은 연결할 때 `schedule.frequency`로 거부된다.
+
 ### 재생 제어 조립하기
 
 `get controls`로 선언 순서대로 제어를 꺼내 다른 이름의 시계를 만들 수 있다. 아래 예제는 시작 조건만 남긴 뒤 기존 탐색 식과 트리거를 다시 결합한다.

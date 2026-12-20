@@ -25,6 +25,7 @@ import { discovery } from './discovery.js'
 import { declarations } from './declarations.js'
 import { recording } from './recordings.js'
 import { batchResources } from './batches.js'
+import { triggerResources } from './triggers.js'
 import { timers } from './timers.js'
 import { trialResources } from './trials.js'
 import { entity } from './entities.js'
@@ -54,6 +55,7 @@ export function createRegistry(...extensions: Resource[]) {
     failures,
     entity,
     timers,
+    ...triggerResources,
     ...observations,
     measure,
     field,

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H102 · 시간 트리거와 범위가 있는 이벤트 필드
+
+- `packages/cli/src/{core-rules,cadence,triggers,index}.ts`, `tests/{triggers.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 공개 `at/every/frequency/event`와 `field/numberInput/integerInput`으로 독립 선언을 만든다. `compose trigger`는 구조화된 필드를 추가하며 표준 입력·파일 출처를 유지한다. 정수 경계의 소수는 실행·`--emit-command`·공개 JSON Schema에서 함께 거부한다.
+- 구현 전 3건 실패. 타입 수정 뒤 전용 tsc, `node --import tsx --test packages/cli/tests/{triggers,playhead-authoring,completion-conditions,event-fields,port-authoring}.test.ts` 19건, `npm --prefix packages/cli run test:schemas` 640개·수락 530건·거부 698건과 가이드 실행 통과. 32개 필드는 허용하고 33개는 원본 목록을 가리킨다. 게임에 연결할 때 중복 이름은 두 번째 `id`, 초당 1,001회는 `count`를 지목한다. 촬영 번호 3으로 1초에 2.25초로 이동하면 1.25초의 위치는 2,500,000 µs다. 설치본·브라우저 검사 중.
+- 다음은 이벤트 트리거와 효과를 규칙으로 만든 뒤 게임에서 다시 꺼내 재합성하는 작업이다. 바인딩된 ID와 지역 이름을 구분하고 규칙 순서·출력·오류 위치가 SDK와 같아야 한다.
+
 ## 2026-12-20 KST · H101 · 재생 제어 추출과 순서 보존 합성
 
 - `packages/cli/src/{playhead-authoring,core-animation,declarations,ordered-parts}.ts`, `tests/{playhead-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 명령 가이드. `get controls`, `export control 3 --emit trigger|seconds`, `create control seek --expression …`, `create/compose playhead`를 추가했다. 재생 제어 하나와 배열을 모두 받고 원래 제어 순서를 보존한다. 초 단위 식은 탐색에만 지정한다.
