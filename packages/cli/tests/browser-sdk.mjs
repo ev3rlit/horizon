@@ -484,7 +484,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
-  for (const input of [music, stone, drop]) files.push([input, await get(join(dir, input))])
+  const ledge = builtins + 'ledge.floor.yaml'
+  const landing = 'landing.motion.json'
+  const supported = JSON.stringify(cli(['compose', 'motion', '-f', stone, '--floor', ledge]).value)
+  await writeFile(join(dir, landing), supported)
+  for (const input of [music, stone, drop, ledge, landing])
+    files.push([input, await get(join(dir, input))])
   const chorus = builtins + 'chorus.pcm.yaml'
   files.push([chorus, await get(join(dir, chorus))])
   const choir = 'chorus.f32le'
@@ -500,6 +505,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'support-stone',
+      verb: 'compose',
+      resource: { kind: 'motion' },
+      arguments: { file: stone, floor: ledge },
+    },
+    {
+      ...request,
+      requestId: 'touchdown',
+      verb: 'simulate',
+      resource: { kind: 'motion' },
+      arguments: { file: landing, at: '3s' },
+    },
     {
       ...request,
       requestId: 'motion-overflow',
@@ -1037,6 +1056,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(
       byId.get('survey-timers').value.items.map(({ due }) => due),
       [1000020, 1016667],
+    )
+    assert.deepEqual(byId.get('support-stone').value, JSON.parse(supported))
+    const impact = byId.get('touchdown').value
+    assert.equal(impact.state.values['Stone.grounded'], 1)
+    assert.deepEqual(
+      impact.outputs.map(({ time, name }) => [time, name]),
+      [[1, 'land']],
     )
     assert.equal(byId.get('motion-overflow').error.code, 'math.nonFinite')
     assert.deepEqual(byId.get('motion-overflow').locations[0].source, ['height'])

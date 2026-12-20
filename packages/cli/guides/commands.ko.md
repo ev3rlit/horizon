@@ -510,8 +510,47 @@ node -e "const a=require('node:assert/strict'), v=require('./fall.result.json').
 
 - `get schema meter`와 `get schema motion`으로 입력 스키마를 읽는다. `motion`의 원문과 실행 결과에는 코어의 `kind: verticalBody`가 들어 있다. `validate`의 `kind`는 요청한 리소스 이름이다.
 - 기본 `compile` 결과는 독립 실행할 게임이다. `--emit entity`는 엔티티, `--emit amplitude`는 음량계의 출력 신호, `--emit gravity`는 물체의 입력 포트를 반환한다. 각 포트에는 단위, 허용 구간과 갱신 주기가 있다.
-- `replay meter`와 `replay motion`에는 `--replay`를 지정한다. `inspect entity`, `get timers`, `create snapshot`, `create session`에서도 두 원문을 사용할 수 있다. 물체는 초당 60번 높이와 속도를 갱신한다. 이 모델에는 지면 충돌과 공기 저항이 없다.
-- 계산 결과가 유한수 범위를 넘으면 실행이 멈춘다. `error.path`에는 생성된 적분 규칙의 경로가 남고 `locations[].source`는 원문의 `height` 또는 `velocity`를 가리킨다. 별도 재생 파일의 잘못된 이벤트는 그 파일의 해당 입력에서 확인할 수 있다.
+- `replay meter`와 `replay motion`에는 `--replay`를 지정한다. `inspect entity`, `get timers`, `create snapshot`, `create session`에서도 두 원문을 사용할 수 있다. 물체는 초당 60번 높이와 속도를 갱신한다. 이 예제는 지면을 지정하지 않아 계속 낙하한다. 수직 운동은 공기 저항을 계산하지 않는다.
+- 계산 결과가 유한수 범위를 넘으면 실행이 멈춘다. `error.path`에는 생성된 적분 규칙의 경로가 남고 `locations[].source`는 원문의 높이, 속도 또는 지면 선언을 가리킨다. 별도 재생 파일의 잘못된 이벤트는 그 파일의 해당 입력에서 확인할 수 있다.
+
+### 경사면 위에서 낙하하고 착지하기
+
+[표고 예제](#표고-파일에서-지면-높이-읽기)의 `stokksnes.field.json`을 사용한다. 물체의 초기 높이는 지면 높이에 2 m를 더한 식이다. 중력의 크기가 4 m/s²이고 처음 속도가 0이므로 1초 뒤 4 m/s로 닿는다.
+
+```sh
+everlight create point stokksnes --unit m --x 0 --z -4000 --pass-through |
+  everlight query field -f stokksnes.field.json --point - --emit measure --pass-through > ground-height.json
+printf '%s\n' '{"unit":"m","min":0,"max":1200}' > ground-range.json
+printf '%s\n' '{"unit":"m/s2","min":0,"max":20}' > pull-range.json
+everlight create floor -f ground-height.json --accepts ground-range.json --impact land \
+  --pass-through > slope.floor.json
+everlight create measure --unit m --value 2 --pass-through |
+  everlight compose measure sum -f ground-height.json --with - --pass-through > release-height.json
+everlight create measure --unit m/s2 --value 4 --pass-through |
+  everlight create motion Rock --cadence physics --frequency 60 --height release-height.json \
+    --gravity - --accepts pull-range.json --pass-through |
+  everlight compose motion --stdin --floor slope.floor.json --pass-through > landing.motion.json
+everlight compile motion -f landing.motion.json --emit floor --pass-through > rock.in.json
+everlight compile motion -f landing.motion.json --emit grounded --pass-through > rock.out.json
+everlight simulate motion -f landing.motion.json --at 3s --json > touchdown.json
+everlight create snapshot -f landing.motion.json --at 999999us --pass-through |
+  everlight inspect snapshot --stdin --at 3s --json > resumed-landing.json
+node -e "const a=require('node:assert/strict'), v=require('./touchdown.json').value
+  const after=require('./resumed-landing.json').value
+  a.deepEqual(v.state,after.state)
+  a.deepEqual(v.outputs,after.outputs)
+  a.deepEqual(v.outputs.map(o=>[o.time,o.name]),[[1,'land']])
+  a.ok(Math.abs(v.outputs[0].value-4)<1e-9)
+  a.equal(v.state.values['Rock.height'],423.5)
+  a.equal(v.state.values['Rock.velocity'],0)
+  a.equal(v.state.values['Rock.grounded'],1)"
+```
+
+- `create floor`는 높이 식을 검사하고 허용 구간과 출력 이름으로 지면 선언을 만든다. `--impact`를 생략하면 착지해도 이벤트를 보내지 않는다. `get schema floor`로 구조를 확인한다.
+- `create motion --floor`로 처음부터 지면을 지정하거나 `compose motion --floor`로 추가·교체할 수 있다. 이때 엔진이 지면의 단위·범위와 물체의 초기 높이를 함께 확인한다. 물체가 지면보다 낮게 시작하면 `motion.penetration`이다.
+- `--emit floor`는 물리 스텝별 지면 높이 입력(m), `--emit grounded`는 정지 접촉 여부를 나타내는 신호(0 또는 1)를 반환한다. 지면을 생략한 물체에서 요청하면 `port.missing`이다.
+
+`examples/stone.motion.yaml`과 `examples/ledge.floor.yaml`도 함께 사용할 수 있다. 이 경우 시작 높이는 100 m, 착지 높이는 98 m다.
 
 ### PCM을 측정해 입력 기록 만들기
 

@@ -1,0 +1,4 @@
+kind: floor
+height: {kind: quantity, unit: m, value: 98}
+accepts: {unit: m, min: 0, max: 120}
+impact: land

@@ -42,7 +42,7 @@ import { memberResources } from './members.js'
 import { portResource } from './ports.js'
 import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
-import { createMeter, createMotion } from './physical-authoring.js'
+import { composeMotion, createMeter, createMotion, floor } from './physical-authoring.js'
 import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
@@ -102,14 +102,14 @@ const executables = {
   },
   motion: {
     aliases: ['motions', 'vertical-body'],
-    summary: 'A fixed-step vertical body with height, velocity and gravity',
+    summary: 'A fixed-step vertical body with gravity and an optional floor',
     input: source,
     schemas: {
       motion: motionSchema,
       inlet: signalsSchema.shape.bindings.element.shape.target,
       range: rangeSchema,
     },
-    recipes: [createMotion],
+    recipes: [createMotion, composeMotion],
   },
   signals: {
     aliases: ['signal'],
@@ -144,10 +144,11 @@ function compilation(kind: keyof typeof executables) {
       }
     case 'motion':
       return {
-        emit: z.enum(['game', 'entity', 'gravity', 'feature']),
+        emit: z.enum(['game', 'entity', 'gravity', 'floor', 'grounded', 'feature']),
         result: z.union([
           gameSchema,
           entity,
+          signalSchema,
           signalsSchema.shape.bindings.element.shape.target,
           featureCall.extend({
             use: z.literal('verticalBody'),
@@ -233,7 +234,20 @@ function executable(kind: keyof typeof executables): Resource {
               return gameFeatures.use('verticalBody', options)
             }
             if (args.emit === 'amplitude' && 'amplitude' in data.part) return data.part.amplitude
-            if (args.emit === 'gravity' && 'gravity' in data.part) return data.part.gravity
+            if ('gravity' in data.part) {
+              if (args.emit === 'gravity') return data.part.gravity
+              if (args.emit === 'floor' || args.emit === 'grounded') {
+                const port = data.part[args.emit]
+                if (!port)
+                  reject(
+                    'port.missing',
+                    ['arguments', 'emit'],
+                    '지면이 있는 수직 운동에서 사용할 수 있는 포트입니다.',
+                    { id: data.part.ir.id, port: args.emit },
+                  )
+                return port
+              }
+            }
           }
           return data.kind === 'scenario' && args.emit !== 'game' ? data.ir : data.plan.ir
         },
@@ -455,6 +469,7 @@ export const declarations = [
   executable('signals'),
   executable('meter'),
   executable('motion'),
+  floor,
   ...memberResources,
   portResource,
   wiringResource,

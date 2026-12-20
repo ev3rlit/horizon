@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H86 · 지면 제약을 합성하고 착지 시각과 속력을 검증
+
+- `packages/cli/src/{physical-authoring,declarations}.ts`, `examples/ledge.floor.yaml`, `tests/{landing.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `create floor`가 높이 식과 허용 구간·선택적 출력 이름을 받아 지면 선언을 만든다. `create motion --floor`와 `compose motion --floor`에서 `compileMotionResult`가 단위, 범위와 초기 위치를 검증한다. `compile motion --emit floor|grounded`는 높이 입력과 접촉 신호를 반환하며, 없는 포트는 `port.missing`으로 보고한다.
+- 기존 코어로 작성한 선언의 재생은 처음부터 통과했고 추가 작성·포트 검사 3건은 구현 전 실패했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{landing,motion-locations,audio-motion,ports,scenario-authoring}.test.ts` 22건 통과. 오류별 원문 위치, 기능 호출로 재합성, 기존 검사기의 상태·이벤트·변경, 접촉 전후 양쪽의 복원 결과가 일치한다. 실제 423.5 m 경사면의 가이드도 성공했다. 2 m 낙하 후 1초에 4 m/s로 한 번 닿는다.
+- `npm --prefix packages/cli run test:schemas`는 556개 컴파일, 수락 335건·거부 586건 통과. 설치본과 전체 회귀는 후속 확인 중이다. 다음은 실측 고도를 위치 신호로 계속 갱신하고 떨어지는 지면으로 두 번째 착지가 생기는지 검증한다.
+
 ## 2026-12-20 KST · H85 · 좌표 신호 두 개로 이동하는 기온계 조립
 
 - `packages/cli/src/fields.ts`, `examples/ridge.sensors.game.yaml`, `tests/{field-signals.test.ts,ridge-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `connect field -f <격자> --x <신호> --z <신호>`는 원본 필드를 컴파일하고 공개 `signalSchema`로 `lookup`을 붙인다. 실제 게임과 함께 `create signals`가 단위·시계·범위·좌표계를 확인한다. 형식에 없는 타입 정보를 가정하지 않는다.

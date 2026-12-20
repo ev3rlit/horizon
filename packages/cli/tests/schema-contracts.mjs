@@ -147,6 +147,29 @@ try {
     '--emit',
     'measure',
   ])
+  const ledge = await success(
+    ['create', 'floor', '--stdin', '--accepts', 'limits.json', '--impact', 'land'],
+    {
+      ...env,
+      stdin: async () => JSON.stringify({ kind: 'quantity', unit: 'm', value: 98 }),
+      read: async () => JSON.stringify({ unit: 'm', min: 0, max: 120 }),
+    },
+  )
+  const landing = await success([
+    'compose',
+    'motion',
+    '-f',
+    examples + 'stone.motion.yaml',
+    '--floor',
+    examples + 'ledge.floor.yaml',
+  ])
+  assert.deepEqual(landing.value.floor, ledge.value)
+  for (const emit of ['floor', 'grounded', 'feature']) {
+    await success(['compile', 'motion', '--stdin', '--emit', emit], {
+      ...env,
+      stdin: async () => JSON.stringify(landing.value),
+    })
+  }
   const positions = await ridgeInputs(examples, success)
   const lookup = await success(
     [
