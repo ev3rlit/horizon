@@ -1,5 +1,17 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 관절 계층과 동작 연결
+
+`813fe92`와 `39fa678`의 [동작 연결](../animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기)을 Studio와 언어 서버까지 대조했다.
+
+| 범위 | 확인한 동작 | 검증 경계 |
+| --- | --- | --- |
+| 3 · 순방향 운동학 | [기준 행렬 비교](../../tests/composition-skeleton-matrix.test.ts)에서 보행 2,400프레임과 512개 관절의 역순 계층을 계산했다. Three.js와 비교한 29,088개 관절의 위치 차이는 최대 1.71e-13 m 이내였다. | 고정 길이·이동·회전의 합성이다. 스키닝, 동적 충돌과 지면 보정은 포함하지 않았다. |
+| 1–3 · 동작 실행 | [연결 검사](../../tests/composition-rig.test.ts)에서 클립·속도별 혼합·관절 결과가 직접 연결과 일치했다. 중간 계산 실패 시 출력 버퍼도 유지됐다. | [벤치마크](../../tests/animation-rig-bench.mjs)는 17관절, 14채널, 3,600프레임에서 위치와 회전 전체를 대조한다. 실제 장면 렌더링 비용은 재지 않는다. |
+| 5 · 편집과 진단 | [언어 서버](../../tests/language-protocol.mjs)가 순환할 부모 후보를 빼고 같은 채널을 공급하는 모든 클립으로 이동했다. [Studio](../../tests/studio-source.mjs)에서 5 m/s·0.5초의 오른쪽 무릎 위치를 삼각함수 계산과 대조하고 YAML 원문의 해당 이름을 선택했다. | Chrome WebGPU·WebGL 2와 Electron ASAR에서 각각 진단 선택 32건, 워커 60개 실행 후 잔존 0개를 확인했다. 390×790 창 크기 변경은 Chrome에서 확인했다. |
+
+`npm run test:language` 80건, `npm run test:composition` 669건, `npm test` 1,086건이 통과했다. `npm run bench:rig`와 `npm run test:studio:source`로 재현한다. Studio 그림과 입력·결과는 `artifacts/engine/rig-ui-resize`, `rig-review-gl`, `rig-review-asar`에 기록했다.
+
 ## 2026-12-20 KST · 명중, 피해, 재생과 소리
 
 `dd411ca`의 [값 변경](../algebra.ko.md)과 `80b2330`의 [신호 관찰](../signals.ko.md)을 [선택형 피격 규칙](../../src/plugins/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.

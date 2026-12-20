@@ -37,6 +37,8 @@ import { trackSchema } from '../animation/track.js'
 import { clipSchema } from '../animation/clip.js'
 import { blendTreeSchema } from '../animation/tree.js'
 import { playheadSchema } from '../animation/playhead.js'
+import { skeletonSchema } from '../animation/joint.js'
+import { rigSchema } from '../animation/rig.js'
 import { fieldSchema } from '../field/scalar.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
@@ -66,6 +68,8 @@ const linked = new Set<z.ZodType>([
   clipSchema,
   blendTreeSchema,
   playheadSchema,
+  rigSchema,
+  skeletonSchema,
 ])
 
 const tagged = new Map<string, z.ZodType>([
@@ -93,6 +97,8 @@ const tagged = new Map<string, z.ZodType>([
   ['track', trackSchema],
   ['clip', clipSchema],
   ['blendTree', blendTreeSchema],
+  ['skeleton', skeletonSchema],
+  ['rig', rigSchema],
   ['playhead', playheadSchema],
   ...measureKindSchema.options.map((id): [string, z.ZodType] => [id, measureSchema]),
 ])
@@ -117,6 +123,8 @@ function schemaOf(doc: unknown, name: string) {
     if (/\.clip\./.test(name)) return clipSchema
     if (/\.blendTree\./.test(name)) return blendTreeSchema
     if (/\.playhead\./.test(name)) return playheadSchema
+    if (/\.rig\./.test(name)) return rigSchema
+    if (/\.skeleton\./.test(name)) return skeletonSchema
     if ('terrain' in doc) return worldSchema
     if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
     if ('origin' in doc) return clockSchema

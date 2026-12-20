@@ -152,7 +152,8 @@ function signalOutlet(path: SourcePath) {
 
 // The first clip declares the channel contract. Never compile an incomplete
 // sibling just to complete a name or jump back to its declaration.
-function blendChannels({ key, path, root }: Focus) {
+function blendChannels({ key, path: absolute, root }: Focus, prefix: SourcePath = []) {
+  const path = absolute.slice(prefix.length)
   if (
     key ||
     path.length !== 6 ||
@@ -165,9 +166,9 @@ function blendChannels({ key, path, root }: Focus) {
     path[5] !== 'id'
   )
     return
-  const source: SourcePath = ['stops', 0, 'clip', 'channels']
+  const source: SourcePath = [...prefix, 'stops', 0, 'clip', 'channels']
   const first = descend(root, source)
-  const here = descend(root, path.slice(0, 4))
+  const here = descend(root, [...prefix, ...path.slice(0, 4)])
   if (!Array.isArray(first) || !Array.isArray(here) || first.length > 128 || here.length > 128) return
   const used = new Set(here.map((row, i) => (i === path[4] ? undefined : descend(row, ['id']))))
   const refs = references()
@@ -175,6 +176,85 @@ function blendChannels({ key, path, root }: Focus) {
     const name = descend(row, ['id'])
     if (typeof name === 'string' && !used.has(name) && id.safeParse(name).success)
       refs.add(name, [...source, i, 'id'])
+  }
+  return refs.names
+}
+
+function jointReferences(focus: Focus, rig: boolean) {
+  const { key, path, root } = focus
+  if (key) return
+  if (rig && path[0] === 'motion' && descend(root, ['motion', 'kind']) === 'blendTree')
+    return blendChannels(focus, ['motion'])
+  const prefix: SourcePath = rig ? ['skeleton'] : []
+  if (rig && path[0] !== 'skeleton') return
+  const local = path.slice(prefix.length)
+  const [group, index, slot] = local
+  if (group !== 'joints' || typeof index !== 'number') return
+  if (slot === 'parent' && local.length === 3) {
+    const joints = descend(root, [...prefix, 'joints'])
+    if (!Array.isArray(joints) || joints.length > 512) return
+    const children = new Map<unknown, number[]>()
+    for (const [i, row] of joints.entries()) {
+      const parent = descend(row, ['parent'])
+      if (typeof parent !== 'string') continue
+      const ids = children.get(parent) ?? []
+      ids.push(i)
+      children.set(parent, ids)
+    }
+    // The current parent field is unfinished. Reject a proposed link only
+    // if following children from this joint already reaches the candidate.
+    const blocked = new Set([index])
+    for (const i of blocked) {
+      const name = descend(joints[i], ['id'])
+      for (const child of children.get(name) ?? []) blocked.add(child)
+    }
+    const refs = references()
+    for (const [i, row] of joints.entries()) {
+      const name = descend(row, ['id'])
+      if (!blocked.has(i) && typeof name === 'string' && id.safeParse(name).success)
+        refs.add(name, [...prefix, 'joints', i, 'id'])
+    }
+    return refs.names
+  }
+  if (
+    !rig ||
+    slot !== 'steps' ||
+    typeof local[3] !== 'number' ||
+    local[4] !== 'value' ||
+    local[5] !== 'id' ||
+    local.length !== 6
+  )
+    return
+  const base = path.slice(0, -1)
+  if (descend(root, [...base, 'kind']) !== 'drive') return
+  const expected = descend(root, [...base, 'unit'])
+  const op = descend(root, [...base.slice(0, -1), 'kind'])
+  const length = descend(root, ['skeleton', 'space', 'unit'])
+  const refs = references()
+  const label = descend(root, ['motion', 'kind'])
+  const stops = descend(root, ['motion', 'stops'])
+  const groups: SourcePath[] =
+    label === 'clip'
+      ? [['motion', 'channels']]
+      : label === 'blendTree' && Array.isArray(stops) && stops.length <= 128
+        ? stops.map((_, i) => ['motion', 'stops', i, 'clip', 'channels'])
+        : []
+  for (const [i, source] of groups.entries()) {
+    const channels = descend(root, source)
+    if (!Array.isArray(channels) || channels.length > 128) continue
+    for (const [j, c] of channels.entries()) {
+      const name = descend(c, ['id'])
+      if (typeof name !== 'string' || !id.safeParse(name).success || (i > 0 && !refs.names.has(name)))
+        continue
+      const unit = descend(c, ['track', 'unit'])
+      if (
+        (expected && unit !== expected) ||
+        (op === 'turn' && unit !== 'deg' && unit !== 'rad') ||
+        (op === 'slide' && unit !== length)
+      )
+        continue
+      refs.add(name, [...source, j, 'id'])
+    }
   }
   return refs.names
 }
@@ -187,6 +267,7 @@ export function links(focus: Focus, featureKind?: FeatureKind) {
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
   if (kind === 'blendTree') return blendChannels(focus)
+  if (kind === 'skeleton' || kind === 'rig') return jointReferences(focus, kind === 'rig')
   if (!key && field === 'field') return localFields(focus, featureKind)
   const host = kind === 'domain' || kind === 'network'
   if (!key && kind === 'network' && path[0] === 'grants' && path.length === 3 && field === 'action')

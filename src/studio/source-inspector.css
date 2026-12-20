@@ -535,3 +535,140 @@
 .source-marker-events span:last-child {
   text-align: right;
 }
+
+.source-report dl:has(.joint-plot) {
+  gap: 10px 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.source-report .joint-plot {
+  margin: 0;
+  border: 1px solid #363f4b;
+  border-radius: 8px;
+  background: #151920;
+  padding: 9px;
+  font: 12px var(--mono);
+}
+.joint-views,
+.joint-picker,
+.joint-driver,
+.joint-coordinates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.joint-plot button,
+.joint-picker select,
+.joint-driver input {
+  height: 30px;
+  min-width: 0;
+  font-size: 12px;
+  padding: 0 9px;
+}
+.joint-views button {
+  flex: 1;
+  border: 1px solid transparent;
+  background: #20252c;
+}
+.joint-views button[aria-pressed='true'] {
+  border-color: #507f78;
+  color: #9de8dc;
+  background: #1c3031;
+}
+.joint-plot > svg {
+  width: 100%;
+  display: block;
+  height: clamp(155px, 23vh, 221px);
+  margin-block: 4px;
+}
+.joint-plot text {
+  font: 11px var(--mono);
+  fill: #8897a9;
+}
+.joint-plot g {
+  cursor: pointer;
+}
+.joint-plot g:hover .joint-dot,
+.joint-plot g:focus-visible .joint-dot {
+  stroke: white;
+  stroke-width: 2;
+}
+.joint-picker select,
+.joint-driver input {
+  border: 1px solid #424a56;
+  background: #20252c;
+  color: #f1f4f8;
+  border-radius: 5px;
+}
+.joint-picker select {
+  flex: 1;
+  font: 13px var(--mono);
+}
+.joint-picker button svg {
+  width: 15px;
+  height: 15px;
+}
+.joint-coordinates {
+  margin: 10px 0 7px;
+  color: #ffca87;
+}
+.joint-coordinates div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.joint-coordinates b {
+  font-weight: 500;
+  margin-right: 5px;
+  color: #aab4c2;
+}
+.joint-plot summary {
+  font-size: 12px;
+  cursor: pointer;
+  color: #aab4c2;
+}
+.joint-plot details div {
+  line-height: 1.7;
+  padding-top: 5px;
+  overflow-wrap: anywhere;
+}
+.joint-driver {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 10px;
+}
+.joint-driver label {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  color: #ccd5e1;
+}
+.joint-driver input {
+  width: 0;
+  flex: 1;
+  min-width: 40px;
+  font: 13px var(--mono);
+}
+@media (max-width: 685px) {
+  .source-body:has(.joint-plot) {
+    grid-template-rows: minmax(0, 1fr) min(444px, 72%);
+  }
+  .source-report dl:has(.joint-plot) {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 7px 10px;
+  }
+  .source-report dl:has(.joint-plot) dt.source-packages {
+    padding-top: 6px;
+  }
+  .joint-plot > svg {
+    height: clamp(112px, 18dvh, 160px);
+  }
+  .joint-coordinates {
+    margin-block: 6px;
+  }
+  .joint-driver {
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+}

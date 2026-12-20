@@ -1,0 +1,204 @@
+import { useMemo } from 'react'
+import { LocateFixed } from 'lucide-react'
+import type { JointPose } from '../engine/animation'
+import type { SourceSpan } from '../engine/authoring'
+import type { Quantity, Unit } from '../engine/units'
+
+const planes = [
+  { label: '정면', u: 0, v: 1 },
+  { label: '옆면', u: 2, v: 1 },
+  { label: '윗면', u: 0, v: 2 },
+] as const
+const axes = ['x', 'y', 'z']
+export type JointSelection = { joint?: string; plane?: number; driver?: Quantity }
+type Bone = { id: string; parent: string | null }
+type Props = {
+  joints: readonly Bone[]
+  posture: { pose: JointPose; sources: readonly SourceSpan[]; driver?: Quantity }
+  view: JointSelection
+  change: (next: JointSelection) => void
+  reveal: (target: SourceSpan) => void
+  apply: (next: Quantity) => void
+  unitLabel: (unit: Unit) => string
+}
+
+// Use a single scale for both axes. Halve very wide ranges before
+// subtraction and center a fully collapsed view without dividing by zero.
+function project(joints: readonly Bone[], pose: JointPose, view: number) {
+  const { u, v } = planes[view]
+  const positions = joints.map(({ id }) => pose.joints[id].position)
+  const x = positions.map((p) => p[u]),
+    y = positions.map((p) => p[v])
+  const left = Math.min(...x),
+    bottom = Math.min(...y),
+    right = Math.max(...x),
+    top = Math.max(...y)
+  const unit = Number.isFinite(Math.max(right - left, top - bottom)) ? 1 : 2
+  const width = right / unit - left / unit,
+    height = top / unit - bottom / unit
+  const span = Math.max(width / 224, height / 172)
+  // Subnormal extents can vanish in a pixels-per-unit expression.
+  const scale = span || Math.max(width, height) || 1
+  const at = new Map(
+    joints.map(({ id }, i) => [
+      id,
+      {
+        x: 132 + (x[i] / unit - left / unit - width * 0.5) / scale,
+        y: 106 - (y[i] / unit - bottom / unit - height * 0.5) / scale,
+      },
+    ]),
+  )
+  return at
+}
+
+export function JointPlot({ joints, posture, view, change, apply, reveal, unitLabel }: Props) {
+  const { pose, sources, driver } = posture
+  const plane = view.plane ?? 0
+  const points = useMemo(() => project(joints, pose, plane), [joints, pose, plane])
+  const current = Math.max(
+    0,
+    joints.findIndex(({ id }) => id === view.joint),
+  )
+  const selected = joints[current]
+  const { position, rotation } = pose.joints[selected.id]
+  const focus = (i: number) => {
+    change({ ...view, joint: joints[i].id })
+    reveal(sources[i])
+  }
+  return (
+    <figure className="joint-plot" data-joint-plot data-joint-driver={driver?.value}>
+      <div className="joint-views" role="group" aria-label="관절 보기 방향">
+        {planes.map(({ label }, i) => (
+          <button key={label} aria-pressed={plane === i} onClick={() => change({ ...view, plane: i })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <svg role="group" aria-label={planes[plane].label + ' 관절도'} viewBox="0 0 264 212">
+        <path
+          d="M12 53H252 M12 106H252 M12 159H252 M72 10V202 M132 10V202 M192 10V202"
+          fill="none"
+          stroke="#343d48"
+          strokeDasharray="3 5"
+        />
+        <text x="10" y="19">
+          {axes[planes[plane].v].toUpperCase()} ↑
+        </text>
+        <text x="232" y="201">
+          {axes[planes[plane].u].toUpperCase()} →
+        </text>
+        {joints.map(({ id, parent }) => {
+          if (parent === null) return null
+          const child = points.get(id)!,
+            from = points.get(parent)!
+          return (
+            <line
+              key={id}
+              data-bone={id}
+              x1={from.x}
+              y1={from.y}
+              x2={child.x}
+              y2={child.y}
+              strokeWidth={selected.id === id ? 4 : 3}
+              strokeLinecap="round"
+              stroke={selected.id === id ? '#ffca87' : '#68baae'}
+            />
+          )
+        })}
+        {joints.map(({ id }, i) => {
+          const p = points.get(id)!
+          const active = i === current
+          return (
+            <g
+              key={id}
+              role="button"
+              aria-label={id + ' 관절'}
+              aria-pressed={active}
+              data-joint-node={id}
+              tabIndex={active ? 0 : -1}
+              transform={'translate(' + p.x + ' ' + p.y + ')'}
+              onClick={() => focus(i)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  focus(i)
+                }
+              }}
+            >
+              <title>{id}</title>
+              <circle r="8" fill="transparent" />
+              <circle
+                className="joint-dot"
+                r={active ? 5.5 : 3.6}
+                stroke="#151920"
+                strokeWidth="1.5"
+                fill={active ? '#ffca87' : '#acecde'}
+              />
+            </g>
+          )
+        })}
+      </svg>
+      <figcaption>
+        <div className="joint-picker">
+          <select
+            aria-label="관절 선택"
+            value={selected.id}
+            onChange={(event) => change({ ...view, joint: event.target.value })}
+          >
+            {joints.map(({ id }) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+          <button
+            aria-label="관절 원문으로 이동"
+            title="관절 원문으로 이동"
+            onClick={() => focus(current)}
+          >
+            <LocateFixed /> 원문
+          </button>
+        </div>
+        <div className="joint-coordinates" aria-label={'관절 위치 (' + pose.space.unit + ')'}>
+          {axes.map((axis, i) => (
+            <div
+              key={axis}
+              data-axis={axis}
+              data-value={position[i]}
+              title={String(position[i]) + ' ' + pose.space.unit}
+            >
+              <b>{axis.toUpperCase()}</b>
+              {Number(position[i].toPrecision(6))}
+            </div>
+          ))}
+        </div>
+        <details>
+          <summary>회전 · 쿼터니언</summary>
+          <div>
+            {rotation
+              .map((n, i) => ['x', 'y', 'z', 'w'][i] + ' ' + Number(n.toPrecision(7)))
+              .join(' · ')}
+          </div>
+        </details>
+        {driver && (
+          <form
+            className="joint-driver"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const input = e.currentTarget.elements.namedItem('driver') as HTMLInputElement
+              if (input.reportValidity()) apply({ ...driver, value: input.valueAsNumber })
+            }}
+          >
+            <label>
+              혼합 입력 ({unitLabel(driver.unit)})
+              <input name="driver" required type="number" step="any" defaultValue={driver.value} />
+            </label>
+            <button type="submit" aria-label="혼합값 적용">
+              적용
+            </button>
+          </form>
+        )}
+      </figcaption>
+    </figure>
+  )
+}

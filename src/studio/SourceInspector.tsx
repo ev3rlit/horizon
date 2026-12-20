@@ -16,11 +16,12 @@ import {
 } from 'lucide-react'
 import { diagnosticPage } from '../engine/diagnostic-page'
 import { download } from '../host/download'
-import type { Diagnostic } from '../engine/authoring'
+import type { Diagnostic, SourceSpan } from '../engine/authoring'
 import type { World } from '../engine/world'
-import type { Unit } from '../engine/units'
+import type { Unit, Quantity } from '../engine/units'
 import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
+import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
 import type { Review, ReviewRequest } from './source-review'
 import './source-inspector.css'
@@ -50,6 +51,8 @@ const labels = {
   track: '키프레임 트랙',
   clip: '애니메이션 클립',
   blendTree: '블렌드 트리',
+  skeleton: '관절 계층',
+  rig: '관절 애니메이션',
   playhead: '재생 시계',
   signals: '신호 연결',
   meter: '음량계',
@@ -58,7 +61,7 @@ const labels = {
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
-type Draft = Omit<ReviewRequest, 'through' | 'plugins'>
+type Draft = Omit<ReviewRequest, 'through' | 'plugins' | 'driver'>
 type Tab = 'main' | 'plugins'
 const isSelection = (item: File) => /\.plugins\.(json|ya?ml)$/i.test(item.name)
 async function draft(input: File): Promise<Draft> {
@@ -94,7 +97,8 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const editor = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const pluginFile = useRef<HTMLInputElement>(null)
-  const focus = useRef<Diagnostic | null>(null)
+  const focus = useRef<SourceSpan | null>(null)
+  const highlight = useRef<{ start: number; end: number; position: SourceSpan['start'] } | null>(null)
   const clock = useRef<HTMLInputElement>(null)
   const active = useRef<AbortController | null>(null)
   const revision = useRef(0)
@@ -110,6 +114,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const [selected, select] = useState<number>()
   const [scroll, move] = useState(0)
   const [through, seek] = useState('')
+  const [jointView, poseAt] = useState<JointSelection>({})
   const count = useMemo(() => 1 + (doc.text.match(/\r\n?|\n/g)?.length ?? 0), [doc.text])
   const first = Math.floor(scroll / leading)
   const busy = state === 'busy'
@@ -124,7 +129,21 @@ export default function SourceInspector({ world, close }: { world: World; close:
   useEffect(() => {
     const dialog = panel.current!
     dialog.showModal()
+    const input = editor.current!
+    const resize = new ResizeObserver(() => {
+      const selection = highlight.current
+      if (
+        !selection ||
+        input.selectionStart !== selection.start ||
+        input.selectionEnd !== selection.end ||
+        document.activeElement !== input
+      )
+        return
+      scrollToSource(input, selection.position)
+    })
+    resize.observe(input)
     return () => {
+      resize.disconnect()
       revision.current++
       active.current?.abort()
       dialog.close()
@@ -137,6 +156,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   }, [tab])
   function reset(next: State = 'idle') {
     focus.current = null
+    highlight.current = null
     revision.current++
     active.current?.abort()
     active.current = null
@@ -145,11 +165,13 @@ export default function SourceInspector({ world, close }: { world: World; close:
   }
   function change(next: Draft) {
     reset()
+    poseAt({})
     if (tab === 'plugins') choose(next)
     else edit(next)
   }
   function view(next: Tab) {
     if (tab === next) return
+    highlight.current = null
     select(undefined)
     show(next)
     move(0)
@@ -164,7 +186,10 @@ export default function SourceInspector({ world, close }: { world: World; close:
         selection && draft(selection),
       ])
       if (request !== revision.current) return
-      if (declaration) edit(declaration)
+      if (declaration) {
+        edit(declaration)
+        poseAt({})
+      }
       if (choice) choose(choice)
       show(declaration ? 'main' : 'plugins')
       if (editor.current) {
@@ -176,7 +201,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
       if (request === revision.current) set({ message: (error as Error).message })
     }
   }
-  async function run(atTick?: number) {
+  async function run(atTick?: number, driver: Quantity | undefined = jointView.driver) {
     if (!main.text.trim() || !clock.current?.reportValidity()) return
     const target = atTick === undefined ? through : String(atTick / 1e6)
     if (atTick !== undefined) seek(target)
@@ -185,11 +210,12 @@ export default function SourceInspector({ world, close }: { world: World; close:
       return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
     const current = (active.current = new AbortController())
     const checked = await review(
-      { ...main, plugins, through: target === '' ? undefined : Number(target) },
+      { ...main, plugins, driver, through: target === '' ? undefined : Number(target) },
       current.signal,
     )
     if (active.current !== current || current.signal.aborted) return
     active.current = null
+    if (checked.ok && checked.value.ok) poseAt({ ...jointView, driver: checked.value.posture?.driver })
     set(
       checked.ok
         ? checked.value
@@ -201,7 +227,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
           },
     )
   }
-  function go(item: Diagnostic, index: number) {
+  function go(item: SourceSpan, index?: number) {
     const target = result && !result.ok && result.document === 'plugins' ? 'plugins' : 'main'
     if (tab === target) reveal(item)
     else {
@@ -210,14 +236,20 @@ export default function SourceInspector({ world, close }: { world: World; close:
     }
     select(index)
   }
-  function reveal(item: Diagnostic) {
+  function reveal(item: SourceSpan) {
     const input = editor.current!
     // Textareas normalize CRLF, source positions retain the original file.
     const offset = (n: number) => doc.text.slice(0, n).replace(/\r\n/g, '\n').length
     input.focus({ preventScroll: true })
-    input.setSelectionRange(offset(item.start.offset), offset(item.end.offset))
-    input.scrollTop = Math.max(0, (item.start.line - 1) * leading - input.clientHeight * 0.32)
-    input.scrollLeft = Math.max(0, (item.start.column - 1) * 8 - input.clientWidth * 0.25)
+    const start = offset(item.start.offset),
+      end = offset(item.end.offset)
+    input.setSelectionRange(start, end)
+    highlight.current = { start, end, position: item.start }
+    scrollToSource(input, item.start)
+  }
+  function scrollToSource(input: HTMLTextAreaElement, position: SourceSpan['start']) {
+    input.scrollTop = Math.max(0, (position.line - 1) * leading - input.clientHeight * 0.32)
+    input.scrollLeft = Math.max(0, (position.column - 1) * 8 - input.clientWidth * 0.25)
     move(input.scrollTop)
   }
   function save() {
@@ -501,6 +533,34 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
+              {result.posture && (
+                <>
+                  <dt>좌표계</dt>
+                  <dd>
+                    {result.posture.pose.space.id} · {result.posture.pose.space.unit}
+                  </dd>
+                  <dt>관절</dt>
+                  <dd>{result.posture.sources.length}개</dd>
+                  {result.rig && (
+                    <>
+                      <dt>검사 시각</dt>
+                      <dd>{result.time}초</dd>
+                    </>
+                  )}
+                  <dt className="source-packages">{result.rig ? '동작 자세' : '기준 자세'}</dt>
+                  <dd className="source-packages">
+                    <JointPlot
+                      joints={(result.rig ?? result.skeleton)!.joints}
+                      posture={result.posture}
+                      view={jointView}
+                      change={poseAt}
+                      unitLabel={unitLabel}
+                      reveal={go}
+                      apply={(driver) => void run(undefined, driver)}
+                    />
+                  </dd>
+                </>
+              )}
               {result.blendTree?.preview && (
                 <>
                   <dt>기준점</dt>
@@ -661,6 +721,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 !result.field &&
                 !result.track &&
                 !result.clip &&
+                !result.posture &&
                 !result.blendTree && (
                   <>
                     <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
@@ -722,6 +783,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
           )}
           {result && !result.ok && (
             <div className="source-issues">
+              {!diagnostics.entries.length && <p>{result.error.message ?? result.error.code}</p>}
               {diagnostics.omitted > 0 && (
                 <p data-omitted={diagnostics.omitted}>
                   처음 {diagnostics.entries.length}건을 표시합니다. {diagnostics.omitted}건은

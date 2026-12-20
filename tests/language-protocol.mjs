@@ -368,6 +368,54 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(gait)
+    const rigUri = 'untitled:walk.rig.json'
+    const ankle = {
+      kind: 'joint',
+      id: 'Ankle',
+      parent: 'Wrong',
+      steps: [{ kind: 'slide', axis: 'y', value: { kind: 'drive', id: 'height', unit: 'm' } }],
+    }
+    const skeleton = {
+      kind: 'skeleton',
+      version: 1,
+      space: { id: 'Field', unit: 'm' },
+      joints: [
+        ankle,
+        { kind: 'joint', id: 'Toe', parent: 'Ankle', steps: [] },
+        { kind: 'joint', id: 'Hip', parent: null, steps: [] },
+      ],
+    }
+    const walk = JSON.stringify({
+      kind: 'rig',
+      version: 1,
+      skeleton,
+      motion: { ...JSON.parse(motion), stops: [stop(0), stop(3)] },
+    })
+    const [unknownJoint] = (await open(rigUri, 'json', walk)).diagnostics
+    assert.equal(unknownJoint.code, 'animation.parent')
+    assert.deepEqual(unknownJoint.data.source, ['skeleton', 'joints', 0, 'parent'])
+    const parents = (await complete(rigUri, column(walk.indexOf('Wrong')))).items
+    assert.deepEqual(
+      parents.map((x) => x.label),
+      ['Hip'],
+    )
+    const editParent = parents[0].textEdit
+    assert.deepEqual(
+      (await change(rigUri, 2, { range: editParent.range, text: editParent.newText })).diagnostics,
+      [],
+    )
+    const corrected = walk.replace('"Wrong"', '"Hip"')
+    const hipAt = corrected.lastIndexOf('"Hip"')
+    assert.deepEqual(await definitions(rigUri, column(corrected.indexOf('Hip') + 1)), [
+      { uri: rigUri, range: range(hipAt, hipAt + 5) },
+    ])
+    const destinations = [...corrected.matchAll(/"height"/g)].map((hit) => hit.index)
+    assert.equal(destinations.length, 3)
+    assert.deepEqual(
+      await definitions(rigUri, column(destinations[0] + 2)),
+      destinations.slice(1).map((start) => ({ uri: rigUri, range: range(start, start + 8) })),
+    )
+    await close(rigUri)
     const changedDoc = 'untitled:changed.game.json'
     const watchText = JSON.stringify({
       version: 1,

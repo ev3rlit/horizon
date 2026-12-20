@@ -1,27 +1,38 @@
 import { z } from 'zod'
 import { sourceText, lineIndex } from './source-text.js'
-import { attempt, readIssue, type EngineIssue, type SourcePath } from './result.js'
+import {
+  attempt,
+  EngineFault,
+  issue,
+  readIssue,
+  type EngineIssue,
+  type Result,
+  type SourcePath,
+} from './result.js'
 import type { TraceSource } from './composition/library.js'
 import { parallelReport } from './composition/parallel.js'
 import { freeze } from './declarations.js'
-import { resolveOrigin } from './origin.js'
+import { checkedPath, resolveOrigin } from './origin.js'
 
 export type SourcePosition = { line: number; column: number; offset: number }
-export type Diagnostic = Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
-  /** Path actually present in the source, plus an expanded row if applicable. */
+export type SourceSpan = Readonly<{
+  /** Path actually present in the source. Offsets use UTF-16 and the end is exclusive. */
   source: SourcePath
-  origin?: SourcePath
-  projectionError?: EngineIssue
-  match: 'exact' | 'ancestor' | 'generated' | 'syntax'
   start: SourcePosition
   end: SourcePosition
-  parent?: number
-  branch?: number
-  validator?: string
-  /** Further schema issues beyond the detail limit, on the first entry only. */
-  omitted?: number
   file?: string
-}
+}>
+export type Diagnostic = SourceSpan &
+  Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
+    origin?: SourcePath
+    projectionError?: EngineIssue
+    match: 'exact' | 'ancestor' | 'generated' | 'syntax'
+    parent?: number
+    branch?: number
+    validator?: string
+    /** Further schema issues beyond the detail limit, on the first entry only. */
+    omitted?: number
+  }
 
 const details = z.array(
   z.object({
@@ -71,6 +82,31 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     calls[group][index] = { origin: [...origin], project }
   }
   let position: ReturnType<typeof lineIndex> | undefined
+
+  /** Successful declarations can link back to exact authoring locations too.
+   * A missing value never silently selects an ancestor. */
+  function span(path: SourcePath): Result<SourceSpan> {
+    if (!document.ok) return document
+    return attempt(
+      () => {
+        const source = checkedPath(path)
+        const range = parser.range(source)
+        if (!range)
+          throw new EngineFault(
+            issue('source.missing', { kind: 'rejection', phase: 'validation', path: source }),
+          )
+        position ??= lineIndex(text)
+        return freeze({
+          source,
+          start: position(range[0]),
+          end: position(range[1]),
+          ...(file !== undefined && { file }),
+        })
+      },
+      'validation',
+      'source.invalidPath',
+    )
+  }
 
   function locate(path: SourcePath, base: SourcePath, project?: (path: SourcePath) => SourcePath) {
     position ??= lineIndex(text)
@@ -215,5 +251,5 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
   const diagnose = (error: EngineIssue) => collect(error)
   const diagnoseWith = (project: (path: SourcePath) => SourcePath) => (error: EngineIssue) =>
     collect(error, project)
-  return Object.freeze({ read: () => document, trace, diagnose, diagnoseWith })
+  return Object.freeze({ read: () => document, trace, span, diagnose, diagnoseWith })
 }

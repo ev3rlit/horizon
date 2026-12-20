@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio에서 자세와 관절 원문 확인
+
+- `39fa678` 뒤 `src/engine/{diagnostics,authoring,review}.ts`에서 정확한 위치 `span`, 선언 순서의 관절 원문과 실행 자세를 연결했다. `language/{index,links}.ts`는 부모 순환과 채널 단위를 고려한다. `JointPlot.tsx`와 `SourceInspector.tsx`는 선택과 방향을 유지하며 이동·회전과 원문을 표시한다. [사용법](../animation.ko.md#studio에서-보행-자세-확인하기)과 [언어 서버](../language-server.ko.md#관절에서-선언-위치로-이동하기)를 갱신했다.
+- `artifacts/engine/rig-review-red.log`의 실패 7건, `rig-ui-red.log`의 관절 0개와 `rig-ui-first/rig-narrow.png`의 선택 행 이탈을 재현하고 수정했다. `rig-review-types.log`의 타입·언어 80건·빌드, `rig-review-composition.log`의 합성 669건·월드 11개, `rig-review-all.log`의 전체 1,086건이 통과했다. `rig-review-isolated.log`에서 별도 트리의 타입·언어·월드 9개와 `rig-review-consumer.log`에서 설치한 패키지의 언어 서버·타입·가이드·CLI를 확인했다.
+- [검증 기록](../roadmap/verified-engine.ko.md)과 `rig-ui-resize`, `rig-review-gl`, `rig-review-asar`의 결과에 세 환경의 원문 선택 32건과 검사 워커 60개씩 종료를 기록했다. `rig-review-gl.log`에서 Studio 합성·Rime과 Romsdalen 프레임 복원 차이 0, `rig-review-package.log`와 `rig-review-asar.log`에서 ASAR·Player 11월드 통과. 다른 작업의 편집기, CLI와 월드 추가는 그대로 유지했다.
+- 다음은 `src/meridian/main.ts`의 보폭 0.84 m·상하 이동 0.162 m와 `walker.ts` 치수를 참고해 두 마디 역운동학을 구현한다. 목표·관절 길이·굽힘 방향·부착물·도달 불가 정책을 수식 및 다른 수학 라이브러리로 대조하고, 실패 때 버퍼가 보존되어야 한다.
+
 ## 2026-12-20 KST · 클립·속도 혼합에서 관절 버퍼까지 직접 연결
 
 - `813fe92`의 독립 소비자 재검사도 `artifacts/engine/skeleton-verified-consumer.log`에서 통과했다. 이어서 `src/engine/animation/{rig,clip,tree,skeleton,rigid}.ts`, [관절과 동작 예제](../animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기), 스키마·검사기·SDK를 연결했다. `rig`는 재생 전에 각 기준점에서 실제 채널 위치·단위와 관절 사용처를 대조한다. `readInto`는 계획별로 소유한 두 배열에 최종 위치와 회전을 한 번에 쓴다. 이전 출력은 실패 후에도 유효하다.

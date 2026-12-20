@@ -1,7 +1,12 @@
 import { sourceText } from './source-text.js'
 export { diagnosticLimit, diagnosticPage } from './diagnostic-page.js'
 export { declarationWriter } from './writing.js'
-export { declarationSource, type Diagnostic, type SourcePosition } from './diagnostics.js'
+export {
+  declarationSource,
+  type Diagnostic,
+  type SourcePosition,
+  type SourceSpan,
+} from './diagnostics.js'
 import { err, issue, attempt, ok, type Result } from './result.js'
 import { runTask, using, type TaskOptions, type TaskSpec } from './tasks.js'
 

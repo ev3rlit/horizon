@@ -30,6 +30,12 @@ import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange, range } from '../src/engine/units/index.ts'
 import {
   channel,
+  skeleton,
+  rig,
+  joint,
+  turn,
+  offset,
+  drive,
   clip,
   blendAt,
   blendTree,
@@ -235,6 +241,58 @@ const sprint = blendAt(
 const gaitText = stringify(blendTree('m/s', stand, jog, sprint))
 const gaitFile = join(output, 'run.blendTree.yaml')
 await writeFile(gaitFile, gaitText)
+const explorer = skeleton(
+  space('Explorer', 'm'),
+  joint('Pelvis', null, offset('m', 0, 0.933, -0.013)),
+  joint('Chest', 'Pelvis', offset('m', 0, 0.337, 0.013)),
+  joint('Neck', 'Chest', offset('m', 0, 0.21, 0)),
+  joint('Head', 'Neck', offset('m', 0, 0.193, 0)),
+  [-1, 1].flatMap((s) => {
+    const side = s < 0 ? 'Left' : 'Right'
+    return [
+      joint(
+        side + 'Hip',
+        'Pelvis',
+        offset('m', s * 0.111, 0, 0),
+        turn([s, 0, 0], drive('stride', 'deg')),
+      ),
+      joint(
+        side + 'Knee',
+        side + 'Hip',
+        offset('m', s * 0.015, -0.42, 0.049),
+        turn('x', drive('bend', 'deg')),
+      ),
+      joint(side + 'Ankle', side + 'Knee', offset('m', s * 0.009, -0.348, -0.032)),
+      joint(side + 'Toe', side + 'Ankle', offset('m', 0, -0.155, 0.19)),
+      joint(
+        side + 'Shoulder',
+        'Chest',
+        offset('m', s * 0.213, 0.088, 0.004),
+        turn([-s, 0, 0], drive('stride', 'deg')),
+      ),
+      joint(side + 'Elbow', side + 'Shoulder', offset('m', s * 0.097, -0.292, -0.05)),
+      joint(side + 'Hand', side + 'Elbow', offset('m', s * -0.015, -0.232, 0.137)),
+    ]
+  }),
+)
+function strideAt(speed, amplitude) {
+  const stride = track(
+    'deg',
+    keyframe(seconds(0), quantity('deg', -amplitude)),
+    keyframe(seconds(0.5), quantity('deg', amplitude)),
+  )
+  return blendAt(
+    quantity('m/s', speed),
+    clip(channel('stride', stride), channel('bend', fixed('deg', amplitude / 2))),
+  )
+}
+const walker = rig(explorer, blendTree('m/s', strideAt(0, 0), strideAt(3, 20), strideAt(7, 40)))
+const walkerFile = join(output, 'explorer.rig.yaml')
+const walkerText = stringify(walker)
+const bodyFile = join(output, 'explorer.skeleton.json')
+const bodyText = JSON.stringify(explorer, null, 2)
+await writeFile(walkerFile, walkerText.replaceAll('\n', '\r\n'))
+await writeFile(bodyFile, bodyText)
 const playback = playhead(
   'Lift',
   playWhen(at(seconds(0))),
@@ -337,6 +395,8 @@ const samples = [
   ['misplaced.scenario.json', JSON.stringify(misplaced, null, 2)],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
+  ['unbound.rig.yaml', walkerText.replace('id: stride', 'id: missingStride')],
+  ['orphan.skeleton.json', bodyText.replace('"parent": "Pelvis"', '"parent": "Unknown"')],
   [
     'order.blendTree.yaml',
     stringify(blendTree('m/s', stand, jog, blendAt(quantity('m/s', 2), sprint.clip))),
@@ -384,7 +444,7 @@ for (const [name, text, ...args] of samples) {
       'tsx',
       'scripts/inspect-game.ts',
       file,
-      ...(/\.(?:measure|field)\.(?:json|yaml)$/.test(name) ? [] : ['--at=1s']),
+      ...(/\.(?:measure|field|skeleton)\.(?:json|yaml)$/.test(name) ? [] : ['--at=1s']),
       ...args,
     ],
     { encoding: 'utf8' },
@@ -436,6 +496,14 @@ for (const [name, text, ...args] of samples) {
   if (name === 'duplicate.clip.json') {
     assert.equal(result.error.code, 'animation.duplicate')
     assert.deepEqual(result.locations[0].source, ['channels', 2, 'id'])
+  }
+  if (name === 'unbound.rig.yaml') {
+    assert.equal(result.error.code, 'animation.missingInput')
+    assert.deepEqual(result.locations[0].source, ['skeleton', 'joints', 4, 'steps', 1, 'value', 'id'])
+  }
+  if (name === 'orphan.skeleton.json') {
+    assert.equal(result.error.code, 'animation.parent')
+    assert.deepEqual(result.locations[0].source, ['joints', 1, 'parent'])
   }
   if (name === 'order.blendTree.yaml') {
     assert.equal(result.error.code, 'animation.stopOrder')
@@ -698,6 +766,79 @@ async function check(page, app) {
     await page.screenshot({ path: join(output, 'blend-narrow.png') })
     await page.setViewportSize(previous)
   }
+  const restJoints = await summary(bodyFile, bodyText)
+  assert.equal(restJoints[0], '관절 계층')
+  const diagram = panel.locator('[data-joint-plot]')
+  const coordinate = (axis) => numberFrom(diagram.locator('[data-axis="' + axis + '"]'), 'data-value')
+  async function numberFrom(handle, key) {
+    const raw = await handle.getAttribute(key)
+    assert.notEqual(raw, null)
+    return Number(raw)
+  }
+  assert.equal(await diagram.locator('[data-joint-node]').count(), 18)
+  assert.equal(await diagram.locator('[data-bone]').count(), 17)
+  const chosen = panel.getByRole('combobox', { name: '관절 선택' })
+  await chosen.selectOption('RightKnee')
+  assert.ok(Math.abs((await coordinate('y')) - 0.513) < 1e-12)
+  await panel.getByRole('button', { name: '관절 원문으로 이동' }).click()
+  const selectedText = () => editor.evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd))
+  assert.equal(await selectedText(), '"RightKnee"')
+  await page.screenshot({ path: join(output, 'skeleton.png') })
+  const rigView = await summary(walkerFile, walkerText)
+  assert.equal(rigView[0], '관절 애니메이션')
+  const speed = panel.getByRole('spinbutton', { name: '혼합 입력 (m/s)' })
+  assert.equal(await speed.inputValue(), '0')
+  await panel.getByRole('button', { name: '옆면' }).click()
+  await speed.fill('5')
+  await panel.getByRole('button', { name: '혼합값 적용' }).click()
+  await panel.locator('[data-joint-driver="5"]').waitFor()
+  assert.equal(await panel.getByRole('button', { name: '옆면' }).getAttribute('aria-pressed'), 'true')
+  const workersBeforeSelect = started
+  await diagram.locator('[data-joint-node="RightKnee"]').click()
+  assert.equal(await selectedText(), 'RightKnee')
+  assert.equal(await chosen.inputValue(), 'RightKnee')
+  const y = 0.933 - 0.42 * Math.cos(Math.PI / 6) - 0.049 * Math.sin(Math.PI / 6)
+  const z = -0.013 - 0.42 * Math.sin(Math.PI / 6) + 0.049 * Math.cos(Math.PI / 6)
+  assert.ok(Math.abs((await coordinate('y')) - y) < 1e-12)
+  assert.ok(Math.abs((await coordinate('z')) - z) < 1e-12)
+  assert.ok(Math.abs((await coordinate('x')) - 0.126) < 1e-12)
+  assert.equal(await editor.inputValue(), walkerText)
+  await page.screenshot({ path: join(output, 'rig.png') })
+  if (!app) {
+    const previous = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 790 })
+    await diagram.scrollIntoViewIfNeeded()
+    assert.ok(
+      await panel.locator('.source-report dl').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    )
+    await page.waitForFunction(
+      () => {
+        const input = document.querySelector('dialog textarea')
+        if (!input || input.selectionStart === input.selectionEnd) return false
+        const css = getComputedStyle(input)
+        const lines = input.value.slice(0, input.selectionStart).split('\n').length - 1
+        const height = parseFloat(css.lineHeight)
+        const start = parseFloat(css.paddingTop) + lines * height - input.scrollTop
+        return start >= 0 && start + height <= input.clientHeight
+      },
+      undefined,
+      { timeout: 2500 },
+    )
+    assert.equal(await selectedText(), 'RightKnee')
+    await page.screenshot({ path: join(output, 'rig-narrow.png') })
+    await page.setViewportSize(previous)
+  }
+  for (const plane of ['윗면', '정면', '옆면']) {
+    await panel.getByRole('button', { name: plane }).click()
+    assert.equal(await chosen.inputValue(), 'RightKnee')
+  }
+  assert.equal(started, workersBeforeSelect)
+  await time.fill('0.25')
+  await start.click()
+  await panel.locator('[data-joint-driver="5"]').waitFor()
+  assert.equal(await chosen.inputValue(), 'RightKnee')
+  assert.ok(Math.abs((await coordinate('y')) - 0.513) < 1e-12)
+  await time.fill('0.5')
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
     '공간 필드',
@@ -1051,6 +1192,8 @@ async function check(page, app) {
         calculated,
         trackPreview,
         clipPreview,
+        restJoints,
+        rigView,
         mapPreview,
         stationPreview,
         positionPreview,

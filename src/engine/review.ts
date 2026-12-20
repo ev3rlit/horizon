@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { declarationSource, type Diagnostic } from './authoring.js'
-import { asIssue, causedBy, issue, type EngineIssue } from './result.js'
+import { declarationSource, type Diagnostic, type SourceSpan } from './authoring.js'
+import { asIssue, causedBy, EngineFault, issue, type EngineIssue } from './result.js'
 import {
   compileGame,
   expandGame,
@@ -25,7 +25,14 @@ import {
   motionSource,
 } from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
-import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
+import {
+  measureKindSchema,
+  measureResult,
+  quantity,
+  quantitySchema,
+  type Measure,
+  type Quantity,
+} from './units/index.js'
 import {
   compilePlayhead,
   type PlayheadPlan,
@@ -35,6 +42,11 @@ import {
   compileBlendTree,
   inspectBlendTree,
   type BlendPreview,
+  type JointPose,
+  compileSkeleton,
+  inspectSkeleton,
+  compileRig,
+  inspectRig,
   inspectClip,
   type Pose,
   type TrackPreview,
@@ -47,7 +59,7 @@ import { ticks } from './chrono/ticks.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
-export type ReviewRequest = ReviewInput & { through?: number }
+export type ReviewRequest = ReviewInput & { through?: number; driver?: Measure }
 const reading = quantitySchema.omit({ kind: true }).extend({ target: z.string().min(1) })
 export const partSummarySchema = meterSchema.pick({ id: true, clock: true }).extend({
   analysis: meterSchema.shape.analysis.optional(),
@@ -78,6 +90,8 @@ type Linked = {
     | 'track'
     | 'clip'
     | 'blendTree'
+    | 'skeleton'
+    | 'rig'
     | 'playhead'
     | 'signals'
     | 'meter'
@@ -94,6 +108,9 @@ type Linked = {
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
   blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
+  skeleton?: ReturnType<typeof inspectSkeleton>
+  rig?: ReturnType<typeof inspectRig>
+  posture?: { pose: JointPose; sources: readonly SourceSpan[]; driver?: Quantity }
   playhead?: {
     id: string
     controls: number
@@ -126,7 +143,11 @@ const read = ({ name, text, format }: DeclarationText) => declarationSource(text
 export function reviewer({ features: defaults, data, registry }: Sources = {}) {
   function check(input: ReviewInput | Source, execute: false): Validation
   function check(input: ReviewRequest, execute: true, through?: number): Review
-  function check(input: ReviewInput | Source, execute: boolean, through?: number): Validation | Review {
+  function check(
+    input: ReviewRequest | Source,
+    execute: boolean,
+    through?: number,
+  ): Validation | Review {
     let features = defaults
     let lock: PluginLock | undefined
     if ('plugins' in input && input.plugins) {
@@ -278,6 +299,62 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      const control = execute && 'driver' in input ? input.driver : undefined
+      const invalidDriver = (): ReviewFailure => ({
+        ok: false,
+        locations: [],
+        error: issue('review.driver', { kind: 'rejection', phase: 'validation', path: ['driver'] }),
+      })
+      if (control !== undefined && tag !== 'rig') return invalidDriver()
+      if (tag === 'skeleton' || tag === 'rig') {
+        const plan = tag === 'rig' ? compileRig(doc) : compileSkeleton(doc)
+        const linked: Linked = {
+          ok: true,
+          kind: tag,
+          entities: 0,
+          rules: 0,
+          ...('bindings' in plan ? { rig: inspectRig(plan) } : { skeleton: inspectSkeleton(plan) }),
+        }
+        if (!execute) return linked
+        const prefix = tag === 'rig' ? ['skeleton'] : []
+        const time = tag === 'rig' ? Math.round((through ?? 0) * 1e6) / 1e6 : 0
+        let pose = plan.rest
+        let driver: Quantity | undefined
+        if ('bindings' in plan) {
+          if (!plan.driver && control !== undefined) return invalidDriver()
+          if (plan.driver) {
+            const selected = measureResult(
+              control === undefined ? quantity(plan.driver.unit, plan.driver.stops[0]) : control,
+            )
+            if (!selected.ok)
+              return {
+                ok: false,
+                locations: [],
+                error: { ...selected.error, path: ['driver', ...selected.error.path] },
+              }
+            driver = selected.value
+          }
+          const frame = plan.read(time, driver)
+          if (!frame.ok)
+            return frame.error.path[0] === 'driver'
+              ? { ok: false, locations: [], error: frame.error }
+              : failure(frame.error)
+          pose = frame.value
+        }
+        const joints = 'bindings' in plan ? plan.ir.skeleton.joints : plan.ir.joints
+        const sources = joints.map((_, i) => {
+          const entry = source.span([...prefix, 'joints', i, 'id'])
+          if (!entry.ok) throw new EngineFault(entry.error)
+          return entry.value
+        })
+        return {
+          ...linked,
+          time,
+          outputs: 0,
+          recovered: 0,
+          posture: { pose, sources, ...(driver && { driver }) },
+        }
+      }
       if (tag === 'blendTree') {
         const plan = compileBlendTree(doc)
         const blendTree = inspectBlendTree(plan)

@@ -117,3 +117,35 @@ assert.deepEqual(tools.diagnostics({ ...file, text }), [])
 ### 값 변경 규칙의 전후 값
 
 [열의 변경에 반응하는 규칙](algebra.ko.md#값이-달라진-순간에-반응하기) 안에서 `payload`의 `field`에 커서를 두면 `before`와 `after`를 제안합니다. 두 이름에서 정의로 이동하면 해당 `changed` 트리거의 `source.component`를 선택합니다. 예를 들어 `decreased(ref('Beacon', 'health'))`에서 두 필드는 모두 `health`를 가리킵니다.
+
+### 관절에서 선언 위치로 이동하기
+
+[관절 계층과 동작](animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기)은 `.skeleton.json`·`.rig.json`과 대응하는 YAML 파일을 지원합니다. `parent`에는 같은 계층에서 자기 자신과 그 아래 자손을 제외한 관절을 제안합니다. `drive`의 `id`에서는 관절이 요구하는 단위와 맞는 채널을 제안합니다. 혼합 트리에서 같은 채널을 여러 클립이 공급하면 정의로 이동할 때 각 클립의 실제 위치를 받습니다.
+
+`declarationSource(text, format, file).span(path)`은 성공한 선언에서도 원문의 정확한 범위를 찾습니다. 없는 경로에는 `source.missing`을 반환합니다. 아래 예제에서 부모 이름으로 이동한 범위와 파일에서 해당 관절을 직접 찾은 범위가 같습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { declarationSource } from 'everlight-engine/authoring'
+import { languageTools } from 'everlight-engine/language'
+import { reviewer } from 'everlight-engine/review'
+import { skeleton, space, joint, offset } from 'everlight-engine/animation'
+
+const leg = skeleton(space('Walker', 'm'),
+  joint('Toe', 'Ankle', offset('m', 0, 0, 0.2)),
+  joint('Ankle', null, offset('m', 0, 0.1, 0)))
+const text = JSON.stringify(leg, null, 2)
+const doc = { text, format: 'json', name: '발.skeleton.json' }
+const from = languageTools().definitions(doc, text.indexOf('Ankle'))
+if (!from.ok) assert.fail(JSON.stringify(from.error))
+const [target] = from.value
+assert.deepEqual(target.path, ['joints', 1, 'id'])
+const exact = declarationSource(text, 'json', doc.name).span(target.path)
+if (!exact.ok) assert.fail(JSON.stringify(exact.error))
+assert.equal(target.start, exact.value.start.offset)
+assert.equal(target.end, exact.value.end.offset)
+const review = reviewer().preview(doc)
+if (!review.ok) assert.fail(JSON.stringify(review.error))
+assert.deepEqual(review.posture.sources[1], exact.value)
+assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
+```
