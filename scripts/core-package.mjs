@@ -140,6 +140,7 @@ try {
     'signals.schema.json',
     'signals.ko.md',
     'field.schema.json',
+    'surface.schema.json',
     'field.ko.md',
     'track.schema.json',
     'clip.schema.json',

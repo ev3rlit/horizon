@@ -119,10 +119,19 @@ try {
     // @ts-expect-error A dynamic reading also requires the frame used by the lattice.
     sampleAt(weather,coordinates(space('Coast','m'),ref('x'),ref('z')))
     const air: Result<Quantity<'K'>> = measureResult(convert(sample(weather,spot),'K'))
-    import {elevationPatch, type Readings} from 'everlight-engine/field'
+    import {elevationPatch, type Readings, surface, surfaceResult, compileSurface, type Surface, type SurfacePoint} from 'everlight-engine/field'
+    // @ts-expect-error Height must have the length unit of the coordinate frame.
+    surface(weather,distance(meters(1)))
     const survey = {id:'Summit' as const,side:3,heights:new Float32Array(9)}
     const patch=elevationPatch(survey,{column:0,row:0,columns:3,rows:3})
     if(patch.ok){
+      const alpine:Surface<typeof summit>=surface(patch.value,distance(meters(1)))
+      const grounded:Result<SurfacePoint<typeof summit>>=compileSurface(alpine).read(spot)
+      const loaded:Result<Surface<typeof summit>>=surfaceResult(patch,ok(distance(meters(1))))
+      // @ts-expect-error A footprint in another unit needs a conversion.
+      surface(patch.value,elapsed(duration('1s')))
+      // @ts-expect-error Surface coordinates belong to this patch.
+      compileSurface(alpine).read(point(space('Coast','m'),0,0))
       const samples: Result<Readings<'m'>>=compileField(patch.value).readMany(summit,Float32Array.of(0),Float32Array.of(0))
       // @ts-expect-error The coordinates belong to another survey.
       sample(patch.value,point(space('Coast','m'),0,0))
@@ -459,7 +468,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
-    import {fieldSchema} from 'everlight-engine/field'
+    import {fieldSchema,surfaceSchema} from 'everlight-engine/field'
     import {trackSchema,clipSchema,blendTreeSchema,playheadSchema,skeletonSchema,rigSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
@@ -471,7 +480,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -617,7 +626,8 @@ try {
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
     const script = 'field-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
-    run(script)
+    const text=run(script)
+    if (i===5)await writeFile(join(root,'ramp.surface.json'),text)
   }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
@@ -772,6 +782,24 @@ try {
   await writeFile(join(root,'wind.field.json'),JSON.stringify(breeze))
   assert.deepEqual(inspect('wind.field.json').field,{lattice,filter:'linear',edge:'reject',bounds:{unit:'degC',min:-10,max:8}})
   assert.deepEqual(inspect('wind.field.json','--ir'),breeze)
+  await writeFile(join(root,'ridge.point.json'),JSON.stringify({space:ridge,x:5,z:2}))
+  assert.deepEqual(inspect('wind.field.json','--point=ridge.point.json').value,{kind:'quantity',unit:'degC',value:1.5})
+  assert.deepEqual(inspect('--schema=surface'),JSON.parse(await readFile('docs/surface.schema.json','utf8')))
+  const dock='space: {id: Dock, unit: m}\nx: 2\nz: 1\n'
+  await writeFile(join(root,'dock.point.yaml'),dock)
+  const contact=inspect('ramp.surface.json','--point=dock.point.yaml')
+  assert.equal(contact.kind,'surface')
+  assert.deepEqual(contact.surface.radius,{kind:'quantity',unit:'m',value:.1})
+  assert.deepEqual(contact.value.position,[2,.5,1])
+  assert.ok(Math.abs(contact.value.normal[0]/contact.value.normal[1]+.25)<1e-12)
+  assert.equal(inspect('ramp.surface.json','--ir').radius.kind,'convert')
+  await writeFile(join(root,'far.point.yaml'),dock.replace('x: 2','x: 5'))
+  const outside=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','ramp.surface.json','--point=far.point.yaml'],{cwd:root,encoding:'utf8'})
+  assert.equal(outside.status,1,outside.stderr)
+  const outsideHit=JSON.parse(outside.stdout)
+  assert.equal(outsideHit.error.code,'field.outside')
+  assert.equal(outsideHit.locations[0].file,'far.point.yaml')
+  assert.equal(outsideHit.locations[0].start.line,2)
   await writeFile(join(root,'ridge.measure.json'),JSON.stringify({kind:'sample',field:breeze,at:{space:ridge,x:5,z:2}}))
   assert.deepEqual(inspect('ridge.measure.json').value,{kind:'quantity',unit:'degC',value:1.5})
   assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/measure.schema.json','utf8')))

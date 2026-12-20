@@ -95,7 +95,15 @@ import {
   inspectRig,
   rigSchema,
 } from '../src/engine/animation'
-import { compileField, fieldSchema, inspectField } from '../src/engine/field'
+import {
+  compileField,
+  fieldSchema,
+  inspectField,
+  compileSurface,
+  surfaceSchema,
+  inspectSurface,
+  type Point,
+} from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -166,6 +174,7 @@ async function inspect() {
       at: { type: 'string' },
       driver: { type: 'string' },
       pose: { type: 'string' },
+      point: { type: 'string' },
       clock: { type: 'string' },
       data: { type: 'string' },
       query: { type: 'string' },
@@ -197,7 +206,8 @@ async function inspect() {
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
-        'everlight-inspect <measure|field> [--ir]',
+        'everlight-inspect <measure> [--ir]',
+        'everlight-inspect <field|surface> [--point=<file>|--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
         'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
@@ -220,12 +230,14 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.point !== undefined && Object.keys(values).some((key) => key !== 'point'))
+    throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (values.pose !== undefined && Object.keys(values).some((key) => key !== 'pose'))
     throw new EngineFault(
       issue('animation.option', { phase: 'validation', context: { option: 'pose' } }),
@@ -316,6 +328,7 @@ async function inspect() {
         'measure',
         'signals',
         'field',
+        'surface',
         'track',
         'clip',
         'blendTree',
@@ -360,6 +373,7 @@ async function inspect() {
       measure: measureSchema,
       signals: signalsSchema,
       field: fieldSchema,
+      surface: surfaceSchema,
       track: trackSchema,
       clip: clipSchema,
       blendTree: blendTreeSchema,
@@ -380,6 +394,31 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    (document.kind === 'scalarField' || document.kind === 'surface')
+  ) {
+    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'point')
+    if (option)
+      throw new EngineFault(issue('field.option', { phase: 'validation', context: { option } }))
+    const plan = document.kind === 'surface' ? compileSurface(document) : compileField(document)
+    if (values.ir) return plan.ir
+    const info =
+      'radius' in plan
+        ? { kind: 'surface', surface: inspectSurface(plan) }
+        : { kind: 'scalarField', field: inspectField(plan) }
+    if (values.point === undefined) return { ok: true, ...info }
+    const value = await read(values.point, (at) => {
+      const answer = plan.read(at as Point)
+      if (!answer.ok) throw new EngineFault(answer.error)
+      return answer.value
+    })
+    return { ok: true, ...info, value }
+  }
+  if (values.point !== undefined)
+    throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'skeleton') {
     const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'pose')
     if (option)
@@ -480,18 +519,6 @@ async function inspect() {
     const v = plan.read(time)
     if (!v.ok) throw new EngineFault(v.error)
     return { ok: true, kind: 'track', track: inspectTrack(plan), time, value: v.value }
-  }
-  if (
-    document &&
-    typeof document === 'object' &&
-    'kind' in document &&
-    document.kind === 'scalarField'
-  ) {
-    const option = Object.keys(values).find((key) => key !== 'ir')
-    if (option)
-      throw new EngineFault(issue('field.option', { phase: 'validation', context: { option } }))
-    const plan = compileField(document)
-    return values.ir ? plan.ir : { ok: true, kind: 'scalarField', field: inspectField(plan) }
   }
   if (
     document &&

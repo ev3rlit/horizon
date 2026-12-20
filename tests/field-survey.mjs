@@ -3,7 +3,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { decodeElevation, readElevation } from '../src/engine/elevation.ts'
-import { point, compileField, elevationPatch, sample } from '../src/engine/field/index.ts'
+import {
+  point,
+  compileField,
+  elevationPatch,
+  sample,
+  surface,
+  compileSurface,
+} from '../src/engine/field/index.ts'
 import { quantity, accelerationRange, range, sum } from '../src/engine/units/index.ts'
 import { compileMotion, verticalBody, floorAt, withFloor } from '../src/engine/domains/index.ts'
 import {
@@ -144,6 +151,36 @@ function checkSurface(field, terrain) {
   }
   return { cases, worstSpeed }
 }
+// Independent terrain reference. Cross the south and east chords through
+// the original R16 elevation sampler. At edges one chord can be shorter.
+function verifyNormals(report, patch, terrain, u, v, expected, radius) {
+  const support = compileSurface(surface(patch, quantity('m', radius)))
+  const { space, x, z } = support.lattice
+  const block = take(support.readMany(space, u, v))
+  const normals = block.normals
+  for (let i = 0; i < u.length; i++) {
+    const left = Math.max(x.min, u[i] - radius),
+      right = Math.min(x.max, u[i] + radius)
+    const near = Math.max(z.min, v[i] - radius),
+      far = Math.min(z.max, v[i] + radius)
+    const up = readElevation(terrain, u[i], far) - readElevation(terrain, u[i], near)
+    const across = readElevation(terrain, right, v[i]) - readElevation(terrain, left, v[i])
+    const nx = -across * (far - near),
+      ny = (far - near) * (right - left),
+      nz = -(right - left) * up
+    const len = Math.hypot(nx, ny, nz)
+    assert.equal(block.heights[i], expected[i])
+    const diff = Math.hypot(
+      nx / len - normals[3 * i],
+      ny / len - normals[3 * i + 1],
+      nz / len - normals[3 * i + 2],
+    )
+    assert.ok(diff < 1e-13)
+    report.normalError = Math.max(diff, report.normalError)
+    report.normals++
+  }
+  return support.ir
+}
 const reports = []
 for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen', 'stokksnes']) {
   const bytes = await readFile(join('worlds', 'relief', id + '.r16.gz'))
@@ -160,6 +197,8 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
     moving: 0,
     landings: 0,
     maxDifference: 0,
+    normals: 0,
+    normalError: 0,
   }
   // The two central patches share a boundary. The outer ones include
   // globally clamped neighbours along opposite map edges.
@@ -201,6 +240,16 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
       const expected = readElevation(decoded, east[i], south[i])
       assert.equal(samples.values[i], expected, id + ' at ' + east[i] + ',' + south[i])
     }
+    const support = verifyNormals(report, patch, decoded, east, south, samples.values, 36)
+    verifyNormals(
+      report,
+      patch,
+      decoded,
+      east.subarray(0, 2048),
+      south.subarray(0, 2048),
+      samples.values,
+      0.1,
+    )
     report.vertices += count
     report.samples += n
     report.patches++
@@ -230,6 +279,7 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
         floorAt(sample(patch, here), range('m', field.bounds.min - 1, field.bounds.max + 1), 'impact'),
       )
       await writeFile(join(out, id + '.surface.json'), take(write(constrained)))
+      await writeFile(join(out, id + '.terrain.surface.json'), take(write(support)))
       await writeFile(join(out, id + '.field.json'), text)
       await writeFile(join(out, id + '.motion.json'), take(write(body)))
       await writeFile(join(out, id + '.signals.json'), take(write(track.doc)))

@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 높이 필드에서 위치와 지면 법선 구하기
+
+- `674d81f` 뒤 `src/engine/field/{surface,points,index}.ts`와 [필드 가이드](../field.ko.md#지면-높이와-기울기를-함께-읽기), 스키마·배포·검사 스크립트를 갱신했다. `surface(field,radius)`는 기존 필드를 수평 축과 같은 단위의 높이로 사용한다. `src/engine/terrain.ts`의 양방향 차분에서 격자 끝의 표본 간 실제 거리를 반영했다. `readMany`는 높이와 XYZ 법선을 연속 배열로 반환한다. 형식이 잘못된 경우와 길이 단위·격자 관계가 잘못된 경우를 구분한다.
+- `artifacts/engine/surface-field-red.log`의 미구현, `surface-field-one.log`에서 최소 표본 수 오류와 형상 오류를 구분하지 못한 테스트, `surface-schema.log`의 검증 파일 이름 충돌을 각각 수정했다. `surface-diff.log`에서 필드 26건과 `OUT=artifacts/engine/slope-reference npm run test:field:survey` 통과. R16 지형 6개, 구역 24개, 반경 36 m·0.1 m에서 835,584개 법선을 지형 원본으로 만든 두 벡터의 외적과 대조해 최대 차이 4.01×10⁻¹⁶ 미만. `slope-field-cli.log`에서 `node artifacts/engine/slope-reference/cli.mjs`로 6개 실측 지점도 Three.js와 비교했다.
+- `surface-schema2.log`의 Go 검사 42개 스키마·유효 44·거부 63, 타입·합성 688·11월드 통과. `surface-guide.log`의 예제 6개, `slope-isolated.log`의 별도 트리 타입·스키마·26건·9월드와 `slope-consumer.log`의 임시 설치, `--point` JSON·YAML 및 잘못된 좌표 파일 위치 검사를 확인했다. 기존 월드 스키마와 소비자 테스트의 다른 변경은 유지했다.
+- 다음은 `slope-review-red.log`와 `slope-cli-envelope-red.log`의 지면 검사 실패를 해결한다. 일반 필드와 지면의 요약을 같은 규격으로 화면에 배치하고, 실제 CLI·언어 서버·Studio에서 반경과 단위 오류 원문을 검증한다.
+
 ## 2026-12-20 KST · Studio에서 제약 원문과 도달 거리 확인
 
 - `4e2be58`에 이어 `src/engine/review.ts`의 선택적 `traceConstraints`와 `language/links.ts`, `src/studio/{source-review,JointPlot,source-inspector.css}`, [가이드](../animation.ko.md#손목과-목표-사이의-거리-확인하기)를 갱신했다. 기준 자세·기본 검사 응답은 보존했다. 작업 중 변경된 `rule/constitution.md` 779행 전문을 다시 확인했다. 신규 3.9–3.12는 기본 제공 기능과 도구를 같은 공개 규격으로 합성하고 탐색·편집하도록 요구한다. 진행 중인 별도 CLI·Editor 작업을 건드리지 않았다.

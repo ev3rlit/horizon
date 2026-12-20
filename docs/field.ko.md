@@ -166,3 +166,49 @@ resumed.dispose()
 npm run test:field:survey
 npm run game:inspect -- artifacts/field-survey/jungfrau.signals.json --replay=artifacts/field-survey/jungfrau.replay.json --at=4s --verify
 ```
+
+## 지면 높이와 기울기를 함께 읽기
+
+높이 필드에 주변을 얼마나 넓게 살필지 지정하면 한 지점의 위치와 단위 법선을 함께 얻는다. 다음 경사로는 X 방향으로 4 m 이동할 때 1 m 높아진다. 출력 좌표는 `[x, y, z]` 순서이며 위쪽은 +Y다.
+
+```js
+import assert from 'node:assert/strict'
+import { space, point, lattice, axis, scalarField, surface, compileSurfaceResult } from 'everlight-engine/field'
+import { convert, quantity } from 'everlight-engine/units'
+
+const dock = space('Dock', 'm')
+const map = lattice(dock, axis(0, 4, 2), axis(0, 2, 2))
+const deck = scalarField(map, 'm', [0, 1, 0, 1])
+const ramp = surface(deck, convert(quantity('cm', 10), 'm'))
+const plan = compileSurfaceResult(ramp)
+if (!plan.ok) assert.fail(JSON.stringify(plan.error))
+const hit = plan.value.read(point(dock, 2, 1))
+if (!hit.ok) assert.fail(JSON.stringify(hit.error))
+assert.deepEqual(hit.value.position, [2, 0.5, 1])
+const [x, y, z] = hit.value.normal
+assert.ok(Math.abs(x / y + 0.25) < 1e-12 && z === 0)
+const path = plan.value.readMany(dock, Float32Array.of(0, 2, 4), Float32Array.of(1, 1, 1))
+if (!path.ok) assert.fail(JSON.stringify(path.error))
+assert.deepEqual([...path.value.heights], [0, 0.5, 1])
+assert.deepEqual([...path.value.normals.slice(3, 6)], hit.value.normal)
+console.log(JSON.stringify(ramp))
+```
+
+- `surface(field, radius)`는 순수 선언이다. 높이와 반경은 격자 좌표와 같은 길이 단위로 선언한다. 반경은 양수다. `surfaceResult`는 앞선 `elevationPatch` 등에서 발생한 실패를 전파한다. `compileSurfaceResult`는 좌표와 단위를 검증하고 반경 식을 한 번 계산한다.
+- 각 축에서 현재 위치 양쪽의 높이 차이를 실제 표본 간 거리로 나눈다. 주변 표본이 영역을 벗어나면 격자 경계까지만 사용한다. 모서리에서도 평면의 기울기를 보존한다. `nearest` 필터에서 양쪽 표본이 같은 칸에 들어오면 그 축의 기울기는 0이다. 반경은 물체의 접촉 범위와 데이터 해상도에 맞춰 정한다.
+- 중심점이 영역 밖이면 `reject`는 `field.outside`를 반환한다. `clamp`는 수평 위치를 유지하고 경계의 높이를 연장한다. 바깥으로 향하는 축의 기울기는 0이다. 표본이 너무 가까워 위치를 구별할 수 없거나 기울기가 표현 범위를 벗어나면 `field.resolution`이 해당 축을 가리킨다.
+- `readMany`의 `heights[i]`는 i번째 높이다. `normals`의 `3*i`부터 세 값이 같은 지점의 법선이다. 실패 위치에는 축과 0부터 시작하는 행 번호가 함께 담긴다.
+
+위 코드를 실행해 얻은 파일을 `ramp.surface.json`으로 저장한다. `dock.point.yaml`에 아래 좌표를 쓰면 동일한 지점을 CLI로 조회할 수 있다. `--point`는 일반 필드에도 쓸 수 있다.
+
+```yaml
+space: {id: Dock, unit: m}
+x: 2
+z: 1
+```
+
+```sh
+everlight-inspect ramp.surface.json --point=dock.point.yaml
+everlight-inspect ramp.surface.json --ir
+everlight-inspect --schema=surface
+```

@@ -1,20 +1,23 @@
-import { z } from 'zod'
 import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { quantity, rangeSchema, type Quantity, type Unit } from '../units/index.js'
-import { invalid, sampleCount, type Samples } from './buffer.js'
-import {
-  checkSpace,
-  fieldSchema,
-  pointSchema,
-  spaceSchema,
-  prepare,
-  type Field,
-  type Point,
-  type Space,
-} from './scalar.js'
+import type { Samples } from './buffer.js'
+import { readPoint, rowCount, checkPair } from './points.js'
+import { fieldSchema, prepare, type Field, type Point, type Space } from './scalar.js'
 
 export { sample } from '../units/index.js'
+export {
+  surfaceSchema,
+  surface,
+  surfaceResult,
+  compileSurface,
+  compileSurfaceResult,
+  inspectSurface,
+  type Surface,
+  type SurfacePoint,
+  type SurfaceReadings,
+  type SurfacePlan,
+} from './surface.js'
 export { elevationPatch, type ElevationWindow } from './elevation.js'
 export {
   axis,
@@ -50,8 +53,6 @@ export function inspectField({ ir, bounds, lattice }: FieldPlan) {
   return { lattice, filter, edge, bounds, ...(padding === undefined ? {} : { padding }) }
 }
 
-const frameSchema = z.strictObject({ space: spaceSchema })
-
 export function compileField<S extends Space, U extends Unit>(field: Field<S, U>): FieldPlan<S, U>
 export function compileField(input: unknown): FieldPlan
 export function compileField(input: unknown): FieldPlan {
@@ -61,9 +62,7 @@ export function compileField(input: unknown): FieldPlan {
   const read = (input: Point) =>
     attempt(
       () => {
-        walkData(input, { numbers: 'schema' })
-        const { space, x, z } = pointSchema.parse(input)
-        checkSpace(space, ir.lattice.space, ['space'], 'runtime')
+        const { x, z } = readPoint(ir.lattice.space, input)
         return Object.freeze(quantity(ir.unit, grid.read(x, z, [], 'runtime')))
       },
       'runtime',
@@ -72,20 +71,13 @@ export function compileField(input: unknown): FieldPlan {
   const readMany = (input: Space, x: Samples, z: Samples) =>
     attempt(
       () => {
-        const request = { space: input }
-        walkData(request)
-        const { space: frame } = frameSchema.parse(request)
-        checkSpace(frame, ir.lattice.space, ['space'], 'runtime')
-        const count = sampleCount(x, ['x']),
-          rows = sampleCount(z, ['z'])
-        if (count !== rows) invalid('field.length', ['z'], { expected: count, actual: rows })
+        const count = rowCount(ir.lattice.space, input, x, z)
         const values = new Float64Array(count)
         const root: (string | number)[] = []
         for (let i = 0; i < count; i++) {
           const a = x[i],
             b = z[i]
-          if (!Number.isFinite(a)) invalid('math.nonFinite', ['x', i])
-          if (!Number.isFinite(b)) invalid('math.nonFinite', ['z', i])
+          checkPair(a, b, i)
           values[i] = grid.read(a, b, root, 'runtime', i)
         }
         return Object.freeze({ unit: ir.unit, values })

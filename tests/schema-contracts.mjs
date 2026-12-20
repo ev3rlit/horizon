@@ -51,7 +51,15 @@ import {
 } from '../src/engine/animation/index.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains/index.ts'
-import { axis, lattice, scalarField, space, point, sample } from '../src/engine/field/index.ts'
+import {
+  axis,
+  lattice,
+  scalarField,
+  space,
+  point,
+  sample,
+  surface as terrainSurface,
+} from '../src/engine/field/index.ts'
 import { expectValue, intent, evaluateIntent } from '../src/engine/intent/index.ts'
 import { compileScenario, scenario } from '../src/engine/scenario.ts'
 import {
@@ -357,6 +365,20 @@ run.advanceTo(1)
 assert.equal(run.read(gauge), 12)
 accept('clock', config)
 accept('field', wind)
+const hillProfile = terrainSurface(height, quantity('m', 0.25))
+accept('surface', hillProfile, 'surface normal with a physical footprint')
+reject('surface', hillProfile, 'missing radius', (doc) => {
+  delete doc.radius
+})
+reject('surface', hillProfile, 'unrelated vertical dimension', (doc) => {
+  doc.field = wind
+})
+reject('surface', hillProfile, 'implicit radius unit', (doc) => {
+  doc.radius = 1
+})
+reject('surface', hillProfile, 'malformed field edge', (doc) => {
+  doc.field.edge = 'reflect'
+})
 accept('game', compiled.game.ir)
 accept('scenario', program.ir, 'linked')
 accept('snapshot', run.snapshot())

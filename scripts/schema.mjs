@@ -22,7 +22,7 @@ import { streamingSchema } from 'everlight-engine/streaming'
 import { trialsSchema, trialReportSchema } from 'everlight-engine/trials'
 import { measureSchema } from 'everlight-engine/units'
 import { signalsSchema } from 'everlight-engine/signals'
-import { fieldSchema } from 'everlight-engine/field'
+import { fieldSchema, surfaceSchema } from 'everlight-engine/field'
 import {
   blendTreeSchema,
   clipSchema,
@@ -72,6 +72,7 @@ for (const [name, schema] of Object.entries({
   measure: measureSchema,
   signals: signalsSchema,
   field: fieldSchema,
+  surface: surfaceSchema,
   track: trackSchema,
   clip: clipSchema,
   blendTree: blendTreeSchema,
