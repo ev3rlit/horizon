@@ -136,6 +136,24 @@ export function languageTools({ features, data, registry }: Sources = {}) {
   const tools = reviewer({ features, data })
   const schemas = new Map<z.ZodType, object>()
   let library: object | undefined
+  let kinds: Map<string, string> | undefined
+  // The authoring catalog follows registrations, including aliases. Do not
+  // run arbitrary feature expansions on a partially edited payload.
+  function featureKind(name: unknown) {
+    if (!features || typeof name !== 'string') return
+    if (!kinds) {
+      library ??= features.catalog()
+      const calls = descend(library, ['properties', 'compose', 'items', 'oneOf'])
+      kinds = new Map()
+      if (Array.isArray(calls))
+        for (const call of calls) {
+          const use = descend(call, ['properties', 'use', 'const'])
+          const kind = descend(call, ['properties', 'options', 'x-everlight-kind'])
+          if (typeof use === 'string' && typeof kind === 'string') kinds.set(use, kind)
+        }
+    }
+    return kinds.get(name)
+  }
   function diagnostics(doc: DeclarationText): readonly Diagnostic[] {
     const source = declarationSource(doc.text, doc.format, doc.name)
     const result = source.read()
@@ -167,7 +185,7 @@ export function languageTools({ features, data, registry }: Sources = {}) {
         checkTree(root)
         const point = source.token(offset)
         if (!point) return []
-        const references = links({ ...point, root })?.get(point.label)
+        const references = links({ ...point, root }, featureKind)?.get(point.label)
         if (!references) return []
         const targets: Definition[] = []
         for (const path of references.paths.values()) {
@@ -186,6 +204,8 @@ export function languageTools({ features, data, registry }: Sources = {}) {
     try {
       const point = cursor(doc, offset)
       if (!point) return ok([])
+      const named = linkedSuggestions(point, doc.format === 'json', featureKind)
+      if (named) return ok(named)
       const where = point.path.lastIndexOf('compose')
       if (
         features &&
@@ -207,8 +227,6 @@ export function languageTools({ features, data, registry }: Sources = {}) {
         )
       }
       const rule = schemaOf(point.root, doc.name)
-      const named = linkedSuggestions(point, doc.format === 'json')
-      if (named) return ok(named)
       if (
         registry &&
         rule === pluginSchema &&

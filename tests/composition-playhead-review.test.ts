@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { z } from 'zod'
+import { domainFeatures } from '../src/engine/domains'
 import { pauseWhen, playhead, playWhen, resumeWhen, seekWhen } from '../src/engine/animation'
 import { declarationWriter } from '../src/engine/authoring'
 import {
@@ -9,6 +11,9 @@ import {
   field,
   numberInput,
   payload,
+  library,
+  entity,
+  defineFeature,
   seconds,
   type Result,
 } from '../src/engine/composition'
@@ -112,6 +117,54 @@ for (const format of ['json', 'yaml'] as const) {
       assert.equal(refusal.error.phase, 'runtime')
       assert.deepEqual(refusal.error.path.slice(0, 4), ['entities', 0, 'rules', 3])
       assert.deepEqual(refusal.locations[0].source, ['controls', 3, 'seconds'])
+    },
+  )
+}
+
+for (const format of ['json', 'yaml'] as const) {
+  test(
+    format +
+      ' · a renamed playback feature offers only its own event fields without executing any sibling feature',
+    () => {
+      let expanded = 0
+      const opaque = defineFeature(z.unknown(), () => {
+        expanded++
+        return entity('Spare')
+      })
+      const features = library({ lift: domainFeatures.playhead, playhead: opaque })
+      const linked = languageTools({ features })
+      const { controls } = playhead(
+        'Lift',
+        seekWhen(event('move', field('target', numberInput(0, 30))), add(1, payload('target'))),
+      )
+      const spec = {
+        version: 1,
+        compose: [
+          features.use('playhead', { id: 'Other', controls }),
+          features.use('lift', { id: 'Lift', controls }),
+        ],
+      }
+      const doc = {
+        name: 'lift.compose.' + format,
+        format,
+        text: value(declarationWriter(format)(spec)),
+      }
+      const named = doc.text.lastIndexOf('target')
+      assert.deepEqual(
+        value(linked.complete(doc, named)).map((s) => s.label),
+        ['target'],
+      )
+      assert.deepEqual(
+        value(linked.definitions(doc, named + 2)).map((d) => d.path),
+        [['compose', 1, 'options', 'controls', 0, 'trigger', 'fields', 0, 'id']],
+      )
+      const hidden = doc.text.indexOf('target', doc.text.indexOf('target') + 1)
+      assert.deepEqual(value(linked.definitions(doc, hidden + 2)), [])
+      assert.deepEqual(
+        value(linked.complete(doc, hidden)).map((s) => s.label),
+        [],
+      )
+      assert.equal(expanded, 0)
     },
   )
 }

@@ -8,6 +8,7 @@ import type { Cursor } from './cursor.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 
 type Focus = Pick<Cursor, 'key' | 'path' | 'root'>
+type FeatureKind = (name: unknown) => string | undefined
 type Reference = {
   paths: Map<string, SourcePath>
   input?: EventField['input']
@@ -46,18 +47,26 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
 
 /** Resolve the enclosing event directly. The effect being edited is incomplete,
  * so it must not be sent to a compiler or a registered operation. */
-function localFields({ path, root }: Focus) {
-  if (path.includes('options') || descend(root, [...path.slice(0, -1), 'kind']) !== 'payload') return
+function localFields({ path, root }: Focus, featureKind?: FeatureKind) {
+  if (descend(root, [...path.slice(0, -1), 'kind']) !== 'payload') return
+  const composed = path[0] === 'compose' && typeof path[1] === 'number' && path[2] === 'options'
+  const start = composed ? 3 : 0
+  if (path.includes('options', start)) return
+  const kind = composed
+    ? featureKind?.(descend(root, ['compose', path[1], 'use']))
+    : descend(root, ['kind'])
   let trigger: SourcePath
-  if (descend(root, ['kind']) === 'playhead') {
+  if (kind === 'playhead') {
+    const control = path.slice(0, start + 2)
     if (
-      path[0] !== 'controls' ||
-      path[2] !== 'seconds' ||
-      descend(root, ['controls', path[1], 'kind']) !== 'seek'
+      path[start] !== 'controls' ||
+      path[start + 2] !== 'seconds' ||
+      descend(root, [...control, 'kind']) !== 'seek'
     )
       return
-    trigger = ['controls', path[1], 'trigger']
+    trigger = [...control, 'trigger']
   } else {
+    if (composed) return
     const prefix = sourcePath(root, path)
     const inside = path.slice(prefix.length)
     if (
@@ -166,12 +175,12 @@ function blendChannels({ key, path, root }: Focus) {
 /** A single binding table serves completion and navigation. Outside an
  * effect, link only the independent game subtree, never the unfinished
  * event, command, recording, body or deferred asset. */
-export function links(focus: Focus) {
+export function links(focus: Focus, featureKind?: FeatureKind) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
   if (kind === 'blendTree') return blendChannels(focus)
-  if (!key && field === 'field') return localFields(focus)
+  if (!key && field === 'field') return localFields(focus, featureKind)
   const host = kind === 'domain' || kind === 'network'
   if (!key && kind === 'network' && path[0] === 'grants' && path.length === 3 && field === 'action')
     return grantTargets(focus)
@@ -262,8 +271,12 @@ export function links(focus: Focus) {
   return refs.names
 }
 
-export function linkedSuggestions(point: Cursor, json: boolean): Suggestion[] | undefined {
-  const names = links(point)
+export function linkedSuggestions(
+  point: Cursor,
+  json: boolean,
+  featureKind?: FeatureKind,
+): Suggestion[] | undefined {
+  const names = links(point, featureKind)
   if (!names) return
   const local = { ...point, path: [], root: descend(point.root, point.path) }
   if (point.key) {

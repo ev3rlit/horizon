@@ -279,6 +279,13 @@ const drop = scenario(
   wire('Link', bind(compileMotion(falling).gravity, adjusted)),
   cueAt('250ms', 'amplitudeSample', { level: 0.5 }, 'Music'),
 )
+const misplaced = scenario(
+  drop,
+  tools.use('playhead', {
+    id: 'Lift',
+    controls: [...playback.controls, badSeek],
+  }),
+)
 const wrong = structuredClone(drop)
 wrong.wiring.bindings[0].target.range.unit = 'm'
 const meterText = stringify(music)
@@ -312,6 +319,7 @@ const samples = [
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['unknown.playhead.yaml', stringify(playhead(playback, badSeek))],
+  ['misplaced.scenario.json', JSON.stringify(misplaced, null, 2)],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
   [
@@ -379,6 +387,12 @@ for (const [name, text, ...args] of samples) {
   if (name === 'edge.measure.json') {
     assert.equal(result.error.code, 'field.outside')
     assert.deepEqual(result.locations[0].source, ['at', 'x'])
+  }
+  if (name === 'misplaced.scenario.json') {
+    assert.equal(result.error.code, 'input.unknownField')
+    const [field] = result.locations
+    assert.deepEqual(field.source, ['compose', 2, 'options', 'controls', 3, 'seconds', 'field'])
+    assert.equal(text.slice(field.start.offset, field.end.offset), '"otherTime"')
   }
   if (name === 'unknown.playhead.yaml') {
     assert.equal(result.error.code, 'input.unknownField')

@@ -404,6 +404,42 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       { uri: playback, range: range(targetTimeAt, targetTimeAt + 12) },
     ])
     await close(playback)
+    const lifted = 'untitled:stage.compose.json'
+    const liftCall = JSON.stringify({
+      version: 1,
+      compose: [
+        {
+          use: 'playhead',
+          options: { id: 'Lift', controls: JSON.parse(playText).controls },
+        },
+      ],
+    })
+    const [badPosition] = (await open(lifted, 'json', liftCall)).diagnostics
+    assert.equal(badPosition.code, 'input.unknownField')
+    assert.deepEqual(badPosition.data.source, [
+      'compose',
+      0,
+      'options',
+      'controls',
+      0,
+      'seconds',
+      'field',
+    ])
+    const typoAt = liftCall.indexOf('"badTarget"')
+    assert.deepEqual(badPosition.range, range(typoAt, typoAt + 11))
+    assert.deepEqual(
+      (await complete(lifted, column(typoAt + 1))).items.map((x) => x.label),
+      ['targetTime'],
+    )
+    assert.deepEqual(
+      (await change(lifted, 2, { range: badPosition.range, text: '"targetTime"' })).diagnostics,
+      [],
+    )
+    const liftedAt = liftCall.indexOf('"targetTime"')
+    assert.deepEqual(await definitions(lifted, column(typoAt + 2)), [
+      { uri: lifted, range: range(liftedAt, liftedAt + 12) },
+    ])
+    await close(lifted)
     const spatial = 'untitled:ridge.field.json'
     const ridge = { id: 'Ridge', unit: 'm' }
     const weather = {

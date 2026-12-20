@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 등록 이름이 바뀐 재생 시계의 필드 완성과 원문 이동
+
+- `399f258` 뒤 `src/engine/domains/features.ts`에서 재생 시계 옵션 스키마에 `x-everlight-kind`를 담았다. `src/engine/language/{index,links}.ts`가 카탈로그에서 등록 이름과 선언 종류를 매핑해 `compose`의 탐색 필드를 완성한다. 같은 이름을 가진 임의 기능이나 연산의 비공개 옵션으로 범위를 넓히지 않는다. [언어 서버](../language-server.ko.md)에 반영했다.
+- `tests/composition-playhead-review.test.ts`의 별칭과 동명 기능 실험은 `artifacts/engine/feature-playhead-names-red.log`에서 두 형식 모두 후보가 비어 있었다. 수정 후 등록 함수를 실행하지 않고 해당 이벤트의 필드만 찾았다. `feature-link-language.log`에서 `tests/language-protocol.mjs` 포함 언어 검사 68건, 타입 검사 통과. `npm run test:studio:source`의 `feature-source-studio/misplaced.scenario.json.png`에서 제어기를 삽입한 시나리오의 199행 24열 `otherTime`을 CLI와 같이 선택했다. 49개 워커가 모두 종료했다. 이 변경 뒤 ASAR 및 설치 검사는 다음 통합 때 실행한다.
+- 다음은 등록한 산술 연산의 오류 원인에 저장된 상대 경로를 검사하는 것이다. 바깥쪽 연산과 하위 인수 위치를 분리하고 JSON과 YAML에서 실제 선택 범위를 검증한다.
+
 ## 2026-12-20 KST · 배포용 실행 경로를 유지하면서 기능 옵션까지 오류 위치 추적
 
 - `0d62df4`에서 `defineFeature`와 `defineFeatureResult`에 선택적인 `sourcePath(path, part)`를 추가했다. `src/engine/composition/{assembly,dsl,library}.ts`에서 조각 내부의 번호와 소속을 기록하고 `scenario.ts`에서 조회로 늘어난 행과 신호 제어기 삽입을 반영한다. `plugins/{schema,access}`의 권한 검사도 이 함수를 유지한다. `animation/playhead`와 `domains/{features,motion}`, `diagnostics.ts`·`origin.ts`, Studio·LSP에 연결했다. [점포 두 곳의 예제](../algebra.ko.md#합성한-기능의-옵션으로-이동하기)를 실행했다.

@@ -8,7 +8,10 @@ import { compileMotionResult, motionOptions, motionSource } from './motion.js'
  * ordinary ECS fragments and never open a device or run the simulation. */
 export const domainFeatures = Object.freeze({
   playhead: defineFeatureResult(
-    playheadOptions.describe('Control a local animation clock with explicit game triggers.'),
+    playheadOptions.meta({
+      description: 'Control a local animation clock with explicit game triggers.',
+      'x-everlight-kind': 'playhead',
+    }),
     (options) =>
       pipe(
         compilePlayheadResult({ kind: 'playhead', version: 1, ...options }),
