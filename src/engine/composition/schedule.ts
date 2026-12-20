@@ -2,14 +2,14 @@ import type { Schedule } from './plan.js'
 import { advanceFrequency, occurrences, phaseAt } from './frequency.js'
 import { EngineFault, issue } from '../result.js'
 
-const maxTimers = 100000
+export const maxTimers = 100000
 export const maxWaits = 16384
-function tooManyTimers(through: number, phase: 'compile' | 'runtime'): never {
+export function tooManyTimers(through: number, phase: 'compile' | 'runtime', committed = false): never {
   throw new EngineFault(
     issue('schedule.limit', {
       kind: 'rejection',
       phase,
-      context: { limit: maxTimers, through, committed: false },
+      context: { limit: maxTimers, through, committed },
       message: '한 번에 처리할 수 있는 타이머 한도를 초과했습니다.',
     }),
   )
@@ -37,7 +37,9 @@ export function checkSchedule(timers: Schedule[], through: number, after = -1) {
   }
 }
 
-type Entry<T> = { due: number; rank: number } & ({ timer: Schedule; phase: number } | { resume: T })
+type Entry<T> = { due: number; rank: number; index: number } & (
+  { timer: Schedule; phase: number } | { resume: T }
+)
 type TimerPosition = { due: number; origin?: number }
 function precedes(a: Entry<unknown>, b: Entry<unknown>) {
   return a.due < b.due || (a.due === b.due && a.rank < b.rank)
@@ -47,16 +49,31 @@ function precedes(a: Entry<unknown>, b: Entry<unknown>) {
  * rank and reuse their entry. A wait resumes after all timers at that tick. */
 export class Scheduler<T> {
   private readonly heap: Entry<T>[]
+  private readonly alarms = new Map<number, Entry<T>[]>()
+  private readonly preflight: boolean
   private rank: number
   private pending = 0
 
   constructor(timers: Schedule[]) {
-    this.heap = timers.map((timer, rank) => ({
-      timer,
-      due: timer.first,
-      rank,
-      phase: timer.frequency ? phaseAt(timer.frequency, timer.first - timer.origin!) : 0,
-    }))
+    // One-shot declarations below the budget can never overflow on
+    // their own. Re-checking every idle alarm on each clock step would
+    // make sparse updates depend on the total number of ECS rows.
+    this.preflight = timers.length > maxTimers || timers.some((timer) => timer.period > 0)
+    this.heap = timers.map((timer, rank) => {
+      const entry = {
+        timer,
+        due: timer.first,
+        rank,
+        index: rank,
+        phase: timer.frequency ? phaseAt(timer.frequency, timer.first - timer.origin!) : 0,
+      }
+      if (timer.deadline !== undefined) {
+        const group = this.alarms.get(timer.deadline)
+        if (group) group.push(entry)
+        else this.alarms.set(timer.deadline, [entry])
+      }
+      return entry
+    })
     this.rank = timers.length
     for (let i = (timers.length >> 1) - 1; i >= 0; i--) this.sift(i)
   }
@@ -67,10 +84,26 @@ export class Scheduler<T> {
   get waiting() {
     return this.pending
   }
+  get timerDue() {
+    return this.heap.length > 0 && 'timer' in this.heap[0]
+  }
+  /** Keep even idle entries in the heap, out of the serialised state. A
+   * replacement neither grows the queue nor changes its declaration rank. */
+  arm(slot: number, value: number, now: number, retain = false) {
+    for (const entry of this.alarms.get(slot)!) {
+      if (retain && value === now && entry.due === now) continue
+      const due = value > now ? value : Infinity
+      const before = entry.due
+      if (before === due) continue
+      entry.due = due
+      if (due < before) this.rise(entry)
+      else this.sift(entry.index)
+    }
+  }
   timers() {
     const due = new Map<string, TimerPosition>()
     for (const entry of this.heap)
-      if ('timer' in entry)
+      if ('timer' in entry && entry.due !== Infinity)
         due.set(entry.timer.action.id, {
           due: entry.due,
           ...(entry.timer.frequency && { origin: entry.timer.origin }),
@@ -84,9 +117,16 @@ export class Scheduler<T> {
       .map(({ due, resume }) => ({ due, resume }))
   }
   check(through: number) {
-    let limit = maxTimers
-    for (const entry of this.heap) {
-      if (!('timer' in entry) || entry.due > through) continue
+    if (this.preflight) this.budget(0, through, maxTimers)
+  }
+
+  private budget(index: number, through: number, limit: number): number {
+    // Children are never earlier than their parent. Skip a whole idle
+    // subtree, including when fixed and replaceable timers share a heap.
+    const entry = this.heap[index]
+    if (!entry || entry.due > through) return limit
+    // A dynamic alarm can be cancelled before its nominal deadline.
+    if ('timer' in entry && entry.timer.deadline === undefined) {
       const { frequency, origin, period } = entry.timer
       if (frequency)
         limit -=
@@ -94,6 +134,10 @@ export class Scheduler<T> {
       else limit -= 1 + (period ? Math.floor((through - entry.due) / period) : 0)
       if (limit < 0) tooManyTimers(through, 'runtime')
     }
+    const left = index * 2 + 1
+    if (left >= this.heap.length) return limit
+    limit = this.budget(left, through, limit)
+    return this.budget(left + 1, through, limit)
   }
 
   private sift(index: number) {
@@ -104,23 +148,30 @@ export class Scheduler<T> {
       if (child + 1 < heap.length && precedes(heap[child + 1], heap[child])) child++
       if (precedes(entry, heap[child])) break
       heap[index] = heap[child]
+      heap[index].index = index
       index = child
     }
     heap[index] = entry
+    entry.index = index
   }
 
   defer(due: number, resume: T) {
     if (this.pending >= maxWaits) tooManyWaits()
     this.pending++
-    const entry = { due, rank: this.rank++, resume }
-    let index = this.heap.length
+    this.rise({ due, rank: this.rank++, resume, index: this.heap.length })
+  }
+
+  private rise(entry: Entry<T>) {
+    let index = entry.index
     while (index > 0) {
       const parent = (index - 1) >> 1
       if (precedes(this.heap[parent], entry)) break
       this.heap[index] = this.heap[parent]
+      this.heap[index].index = index
       index = parent
     }
     this.heap[index] = entry
+    entry.index = index
   }
 
   /** Only the failing group's siblings are resumed here. Unrelated work at
@@ -143,7 +194,10 @@ export class Scheduler<T> {
     let size = 0
     for (const entry of this.heap) {
       if ('resume' in entry && matches(entry.resume)) this.pending--
-      else this.heap[size++] = entry
+      else {
+        entry.index = size
+        this.heap[size++] = entry
+      }
     }
     if (size === this.heap.length) return
     this.heap.length = size
@@ -152,7 +206,10 @@ export class Scheduler<T> {
 
   take() {
     const first = this.heap[0]
-    if ('timer' in first && first.timer.period) {
+    if ('timer' in first && first.timer.deadline !== undefined) {
+      first.due = Infinity
+      this.sift(0)
+    } else if ('timer' in first && first.timer.period) {
       const rate = first.timer.frequency
       if (rate) advanceFrequency(first, rate)
       else first.due += first.timer.period

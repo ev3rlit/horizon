@@ -76,8 +76,13 @@ export function playheadResult(
 
 // A periodic trigger is identified by its reduced integer microseconds per
 // occurrence. 2/second, 4/two seconds and every 500 ms share an edge.
-function clockKey(trigger: Trigger, path: SourcePath): [string, string] | undefined {
+function clockKey(trigger: Trigger, path: SourcePath, id: string): [string, string] | undefined {
   switch (trigger.kind) {
+    case 'deadline': {
+      const ref = trigger.tick
+      const owner = ref.kind === 'ref' ? (ref.entity ?? id) : '@' + ref.relation
+      return ['deadline:' + owner + '.' + ref.component, 'tick']
+    }
     case 'event':
       return ['event:' + trigger.name, 'name']
     case 'at':
@@ -93,13 +98,13 @@ function clockKey(trigger: Trigger, path: SourcePath): [string, string] | undefi
     }
   }
 }
-function checkControls(controls: Control[]) {
+function checkControls(controls: Control[], id: string) {
   const declareEvent = eventContracts()
   const clocks = new Map<string, number>()
   const conditions: number[] = []
   for (const [i, current] of controls.entries()) {
     const where = ['controls', i]
-    const key = clockKey(current.trigger, [...where, 'trigger'])
+    const key = clockKey(current.trigger, [...where, 'trigger'], id)
     const first = key
       ? clocks.get(key[0])
       : conditions.find((j) => sameData(controls[j].trigger, current.trigger))
@@ -164,7 +169,7 @@ export function compilePlayhead(input: unknown) {
   checkTree(input)
   const ir = freeze(playheadSchema.parse(input))
   const { id, controls } = ir
-  checkControls(controls)
+  checkControls(controls, id)
   // At the last safe integer the nearest double in seconds rounds up to
   // an unsafe microsecond. Keep the exact position; bound its seconds port.
   const cap = (Number.MAX_SAFE_INTEGER - 1) / 1e6

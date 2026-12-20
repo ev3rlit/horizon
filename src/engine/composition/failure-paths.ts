@@ -153,6 +153,8 @@ export function failurePaths(layout: Layout, rule?: string) {
           const reached: FailureRoute[] = []
           const wave = { pending, via }
           for (const current of pending) {
+            const deadline = layout.deadlines.get(current)
+            if (deadline) reached.push({ code: 'schedule.deadline', kind: 'rejection', path: deadline })
             for (const index of layout.dependents[current]) {
               charge(write)
               if (visited.has(index)) continue

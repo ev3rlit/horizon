@@ -91,6 +91,7 @@ export type Schedule = {
   first: number
   period: number
   action: Action
+  deadline?: number
   frequency?: Frequency
   origin?: number
 }
@@ -138,6 +139,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const graph = new Map<string, string[]>([[clock, []]])
   const events = new Map<string, { all: Action[]; targets: Map<string, Action[]> }>()
   const timers: Schedule[] = []
+  const deadlines = new Map<number, Path>()
   const reactions = new Map<string, Reaction>()
   const derivedFailures = new Map<number, RuleInfo['failures']>()
   const rules: RuleInfo[] = []
@@ -219,10 +221,10 @@ export function linkGame(game: Game, registry: Algebra) {
     const emits = new Set<string>()
     const failures: RuleInfo['failures'] = []
     const handlers: RuleInfo['handlers'] = []
-    function locate(node: Location) {
+    function locate(node: Location, path = source) {
       if (node.kind === 'ref') return keyOf(node, entity)
       const target = links.get(entity + '.' + node.relation)
-      if (!target) throw new CompositionError(source, '알 수 없는 관계 ' + entity + '.' + node.relation)
+      if (!target) throw new CompositionError(path, '알 수 없는 관계 ' + entity + '.' + node.relation)
       return target + '.' + node.component
     }
     function calculate(reads: Set<string>) {
@@ -381,7 +383,7 @@ export function linkGame(game: Game, registry: Algebra) {
         }
       }
     }
-    return { reads, writes, emits, failures, handlers, expression, calculate, instructions }
+    return { reads, writes, emits, failures, handlers, expression, calculate, instructions, locate }
   }
 
   const namedRules = new Set<string>()
@@ -420,6 +422,17 @@ export function linkGame(game: Game, registry: Algebra) {
       case 'at':
         timers.push({ first: ticks(trigger.time), period: 0, action })
         break
+      case 'deadline': {
+        const origin = [...path, 'trigger', 'tick']
+        const name = compiler.locate(trigger.tick, origin)
+        const slot = resolve(name, origin)
+        compiler.reads.add(name)
+        if (!deadlines.has(slot)) deadlines.set(slot, origin)
+        // Only strictly future instants can run. This is a temporal
+        // dependency, so a rule can safely rearm its own column.
+        timers.push({ first: Infinity, period: 0, action, deadline: slot })
+        break
+      }
       case 'every': {
         const period = ticks(trigger.period)
         timers.push({ first: period, period, action })
@@ -544,6 +557,10 @@ export function linkGame(game: Game, registry: Algebra) {
       else dependents[slots.get(input)!].push(index)
     }
   }
+  for (const [slot, path] of deadlines) {
+    if (continuous.has(names[slot]))
+      throw new CompositionError(path, '예약 시각은 이산 값으로 선언하세요.', 'schedule.continuous')
+  }
   // Compile a sparse undo set per atomic region. A write can trigger further
   // writes through derived values and rising-edge systems in other entities.
   for (const transaction of transactions) {
@@ -618,6 +635,7 @@ export function linkGame(game: Game, registry: Algebra) {
     dependents,
     temporal,
     timers,
+    deadlines,
     actionsFor(event: string, entity?: string) {
       const routes = events.get(event)
       return entity === undefined ? routes?.all : routes?.targets.get(entity)

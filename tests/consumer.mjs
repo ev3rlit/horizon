@@ -168,7 +168,10 @@ try {
     sum(distance(meters(1)), elapsed(seconds(1)))
     import {audioMeter,compileMeter,compileMotion,verticalBody,rms,withFloor,floorAt} from 'everlight-engine/domains'
     import {track,keyframe,compileTrack,sampleTrack} from 'everlight-engine/animation'
-    import {gameTime,gameTick,durationTicks} from 'everlight-engine/composition'
+    import {gameTime,gameTick,durationTicks,deadline} from 'everlight-engine/composition'
+    const buzzer=when(deadline(ref('due')),emit('ring',gameTick()))
+    // @ts-expect-error A continuously sampled expression cannot be an absolute deadline.
+    deadline(gameTick())
     import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead} from 'everlight-engine/animation'
     const cursorPlan=compilePlayhead(playhead('Rise',playWhen(event('start')),pauseWhen(event('hold')),seekWhen(event('scrub'),payload())))
     import {defineFeature, type FeatureSource} from 'everlight-engine/composition'

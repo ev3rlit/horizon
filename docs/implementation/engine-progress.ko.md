@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · ECS의 예약 시각 교체와 취소
+
+- `370825d` 이후 [예약 예제](../time-and-data.ko.md#ecs-값으로-예약-시각-바꾸기)처럼 `when(deadline(ref('due')), …)`를 추가했다. `composition/{schema,dsl,plan,schedule,simulation,snapshot,failure-paths}.ts`와 플러그인 권한, 재생 제어 충돌, 스키마 13종을 갱신했다. 미래의 절대 마이크로초를 한 번 예약하고 원자적 쓰기가 실패하면 예약을 보존한다. 같은 틱의 아직 처리하지 않은 형제만 복원한다. `schedule.deadline`은 쓰기 실패 경로에 나타나며, `schedule.continuous`는 연속 시각 의존성을 컴파일 단계에서 막는다.
+- `artifacts/engine/deadline-red.log`에서 API 부재, `deadline-focus-1.log`에서 구조 변경 뒤 다른 계획에 덮어쓰려는 테스트를 확인했다. `snapshot.plan` 거부를 검사하고 저장된 계획에서 복원하도록 수정했다. `tests/composition-deadline.test.ts`는 97개 행의 변경 4,096회와 독립 정렬 목록을 대조하고, 10만 건 실행 한도에서 재개, 같은 틱 실패·연속 열·효과 만료·대기·중첩 트랜잭션을 검사한다.
+- `deadline-final.log`에서 타입·합성 617건·월드 11개·독립 스키마 39종, `deadline-all.log`의 `npm test` 1,025건, `deadline-installed.log`의 `npm run test:consumer`와 시간·데이터 문서 6개 예제가 통과했다. `deadline-isolated.log`에서 원래 인덱스와 엔진 변경으로 만든 9개 월드도 통과했다. 이 격리본의 월드 스키마로 기존 지형·추가 월드 변경을 분리했다. `primitive-pack-asar.log`는 이전 연산 오류 변경의 ASAR Studio와 Player 검사 통과 기록이다.
+- Apple M1 Max·Node 24.18.0. `node tests/deadline-bench.mjs`에서 4,096개 행 중 하나의 예약을 2회 교체하고 바로 실행하는 과정을 8,192번 반복했다. 1 kHz 타이머를 함께 실행하고 전체 카운터와 남은 시각을 확인했다. 실행 순서를 교대해 각각 40개 표본을 얻었다. 매 단계 힙 전체를 검사할 때 중앙값 85.856 ms, 시각이 늦은 하위 트리를 건너뛸 때 9.940 ms(`deadline-mixed-abba.log`). `--alarms-only`는 113.867 ms와 21.650 ms(`deadline-abba.log`). 장치 부하가 달랐으므로 각 실험 내 비교로 한정한다. `deadline-composition.log`에 기존 명령 벤치마크도 남겼다.
+- 다음은 재생 시계에 효과를 놓고 일시정지·재개·탐색·저장 직후의 경계에서 중복이나 누락이 없는지 검증한다.
+
 ## 2026-12-20 KST · 연산의 설정·인수 오류 위치와 외부 입력 검증
 
 - `4ee9c6c` 뒤 `src/engine/composition/algebra.ts`에서 매개변수 한 개를 가리키는 실행 실패의 인수 번호를 `context.argument`로 공개한다. `diagnostics.ts`에서 원래 호출 경로와 상대 원인 경로를 유지하면서 실제 인수·설정값을 선택한다. `operation.options`의 설정 오류도 처음 200건과 남은 수를 보존한다. `tryBind`는 접근자·비공개 속성을 실행하기 전에 거부한다. [펌프 예제](../algebra.ko.md#설정과-실행-단계에서-서로-다른-오류-다루기)와 `tests/composition-{feature-source,sample}.test.ts`, `tests/studio-source.mjs`를 갱신했다.

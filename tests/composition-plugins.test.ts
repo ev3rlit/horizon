@@ -9,6 +9,7 @@ import {
   compileGame,
   expandGame,
   when,
+  deadline,
   event,
   increment,
   ref,
@@ -162,6 +163,21 @@ test('Duplicate releases and ambiguous exports are rejected, while unrelated pro
   assert.deepEqual(collision.path, ['requires', 1])
   assert.deepEqual(collision.cause?.path, ['requires', 0])
   assert.equal(error(host.resolve(plugins(needs('private', 2)))).code, 'plugin.version')
+})
+
+test('A deadline must declare its read even when there are no matching ECS rows', () => {
+  const plan = defineFeature(z.strictObject({}), () =>
+    dynamic(system('Bells', matching('present'), when(deadline(related('clock', 'due')), emit('ring')))),
+  )
+  const host = registry(plugin('bells', 1, provides('chime', plan, reads('present'), emits('ring'))))
+  const selected = host.link(plugins(needs('bells', 1)))
+  const problem = error(
+    selected.features.expandResult({ version: 1, compose: [{ use: 'chime', options: {} }] }),
+  )
+  assert.equal(problem.cause?.code, 'plugin.access')
+  assert.equal(problem.cause.context.access, 'reads')
+  assert.equal(problem.cause.context.name, 'due')
+  assert.deepEqual((problem.cause.context.fragmentPath as string[]).slice(-2), ['trigger', 'tick'])
 })
 
 test('A feature cannot hide an undeclared effect in a handler or a currently empty ECS query', () => {

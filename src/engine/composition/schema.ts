@@ -179,6 +179,7 @@ const trigger = z.discriminatedUnion('kind', [
     }),
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),
     z.strictObject({ kind: z.literal('every'), period: interval }),
+    z.strictObject({ kind: z.literal('deadline'), tick: location }),
     frequencySchema,
   ]),
   conditions,

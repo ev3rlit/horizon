@@ -71,6 +71,41 @@ resumed.dispose()
 - `frequency`의 구간은 정수 마이크로초로 표현할 수 있어야 합니다. 더 작은 단위가 남으면 `schedule.window`, 평균 간격이 1ms보다 짧으면 `schedule.frequency`를 반환합니다. 한 번의 `advanceTo`에서 10만 건을 초과하면 `schedule.limit`으로 거부하므로 여러 번으로 나누어 진행하세요.
 - 타이머는 대상이 규칙에 참여하기 시작한 시각을 기준으로 셉니다. 다른 엔티티를 편집하거나 저장을 복원해도 기준은 유지됩니다. 조건을 벗어났다가 다시 참여하면 새로 시작합니다. 같은 시각에는 선언 순서대로 타이머가 실행되고, 대기한 규칙 재개와 예약한 입력이 뒤따릅니다. 중간에 실패한 타이머의 실행은 이미 소비된 것으로 기록됩니다.
 
+### ECS 값으로 예약 시각 바꾸기
+
+`deadline(ref('closeAt'))`은 게임이 시작된 뒤 경과한 **정수 마이크로초**를 읽습니다. 새 시각을 쓰면 이전 예약을 교체합니다. 0, 현재 시각, 지난 시각은 예약을 해제합니다. 아래 문은 처음 3초 뒤에 닫힐 예정이었지만, 2초에 사람이 지나가서 5초에 닫힙니다.
+
+```js
+import assert from 'node:assert/strict'
+import { add, compileGame, component, deadline, durationTicks, emit, entity, event,
+  game, gameTick, ref, restoreGame, set, when } from 'everlight-engine/composition'
+
+const door = entity('Door', component('closeAt', 0),
+  when(event('pass'), set('closeAt', add(gameTick(), durationTicks(3)))),
+  when(event('hold'), set('closeAt', 0)),
+  when(deadline(ref('closeAt')), emit('close', gameTick())))
+const run = compileGame(game(door)).create()
+run.send('pass')
+run.advanceTo(2)
+run.send('pass')
+assert.equal(run.nextTick, 5000000)
+const hits = []
+const resumed = restoreGame(run.snapshot(), { onEmit: output => hits.push(output.value) })
+resumed.advanceTo(6)
+assert.deepEqual(hits, [5000000])
+resumed.send('pass')
+resumed.send('hold')
+assert.equal(resumed.nextTick, null)
+run.dispose()
+resumed.dispose()
+```
+
+`ref('Door','closeAt')`처럼 다른 엔티티를 지정하거나 `related('door','closeAt')`으로 관계를 따라가도 됩니다. 이산 열을 조합한 파생값도 허용합니다. `gameTick()`이나 `pulse`를 직접 따라가는 열은 `schedule.continuous`로 거부합니다. 위 예처럼 입력 시점에 시계를 읽어 열에 저장하면 됩니다.
+
+같은 시각의 타이머는 선언 순서대로 실행됩니다. 앞선 규칙이 예약 시각을 변경하면 그 열에 남아 있던 예약도 바뀝니다. 실패한 `atomic` 쓰기는 원래 예약을 유지합니다. 음수·소수·안전한 정수 범위 밖의 값은 `schedule.deadline`으로 거부되며, `plan.failurePaths()`가 쓰기에서 `trigger.tick`까지의 경로를 보여 줍니다. 이미 실행한 예약은 같은 시각에 복원해도 다시 실행되지 않습니다.
+
+고정 타이머의 실행 횟수만으로 10만 건을 넘으면 실행 전에 `schedule.limit`을 반환합니다. 실행 중 새로 잡은 예약 때문에 한도를 초과하면 다음 타이머를 소비하기 전에 멈춥니다. 이때 오류의 `context.committed`는 `true`, `context.consumed`는 `false`입니다. `run.tick`과 `run.nextTick`을 확인한 후 같은 실행을 이어갈 수 있습니다.
+
 ## 2. 데이터 조회도 합성하기
 
 `compileClock`의 원본 선언과 `openCatalogs`의 표, 조회 요청에도 [일반 데이터 검사](algebra.ko.md#원본-선언에서-오류-위치-찾기)를 적용합니다. 카탈로그에서는 각 행이 250,000개 값, 깊이 64의 한도를 별도로 가집니다. 예를 들어 두 번째 행의 `list`가 너무 길면 `attempt(() => openCatalogs(data))`의 오류는 `declaration.limit`이며 `path`는 `['rows', 1, 'list']`입니다. `attempt`는 `everlight-engine/result`에서 가져옵니다.

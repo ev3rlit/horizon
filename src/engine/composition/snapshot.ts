@@ -162,6 +162,11 @@ export function unpack(layout: Layout, s: Snapshot) {
   const timers = layout.timers.flatMap((timer) => {
     const key = timer.action.id,
       entry = due.get(key)
+    if (timer.deadline !== undefined) {
+      if (entry?.origin !== undefined) invalid(['timers'])
+      due.delete(key)
+      return [{ ...timer, first: entry?.due ?? Infinity }]
+    }
     if (!entry) {
       if (timer.period || timer.first > now) invalid(['timers'])
       return []
@@ -194,5 +199,18 @@ export function unpack(layout: Layout, s: Snapshot) {
   if (due.size) invalid(['timers'])
   const pending = restoreFlow(layout, s.flow, now)
   if (!sameData(saveFlow(pending), s.flow)) invalid(['flow'], 'runtime.continuation')
-  return { generations, streams, modifiers, count, pending, timers }
+  // Held modifiers and derived columns are evaluated by the candidate
+  // simulation. Never trust the checkpoint's heap as the source of truth.
+  function checkDeadlines(values: Float64Array) {
+    if (!layout.deadlines.size) return
+    for (const { deadline, first } of timers) {
+      if (deadline === undefined) continue
+      const tick = values[deadline]
+      if (!Number.isSafeInteger(tick) || tick < 0) invalid(['timers'])
+      // One sibling can already have run at this very instant.
+      if (tick === now && now > 0 && first === now) continue
+      if (first !== (tick > now ? tick : Infinity)) invalid(['timers'])
+    }
+  }
+  return { generations, streams, modifiers, count, pending, timers, checkDeadlines }
 }

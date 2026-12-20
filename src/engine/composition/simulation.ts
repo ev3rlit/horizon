@@ -54,7 +54,14 @@ import {
 } from './input.js'
 export type { ErrorHandling, TriggerSource } from './input.js'
 import { keyOf, linkGame, ticks, type GameGraph, type Instruction, type Layout } from './plan.js'
-import { checkSchedule, Scheduler, maxWaits, tooManyWaits } from './schedule.js'
+import {
+  checkSchedule,
+  Scheduler,
+  maxTimers,
+  tooManyTimers,
+  maxWaits,
+  tooManyWaits,
+} from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
 import { recordings } from './recording.js'
@@ -268,7 +275,13 @@ class Simulation {
   private readonly diagnostics: EngineIssue[] = []
   private earliest = Infinity
   private latest = -1
-  private due = Infinity
+  // The heap may move in either direction. Cache only replay and expiry
+  // times so replacing the earliest alarm cannot leave a stale wake-up.
+  private wake = Infinity
+  private pendingDeadlines?: Map<number, number>
+  private get due() {
+    return Math.min(this.wake, this.schedule.due)
+  }
   private active = false
   private branch = 0
   private disposed = false
@@ -291,8 +304,7 @@ class Simulation {
     this.base = layout.initial.slice()
     this.ctx = { values: layout.initial.slice(), tick: 0, payload: 0 }
     this.schedule = new Scheduler(layout.timers)
-    this.due = this.schedule.due
-    if (inputs.length) this.due = Math.min(this.due, ticks(inputs[0].at))
+    if (inputs.length) this.wake = ticks(inputs[0].at)
     this.dirty = new Uint8Array(layout.steps.length)
     this.edges = new Uint8Array(layout.steps.length)
     this.causes = layout.names.slice()
@@ -317,7 +329,7 @@ class Simulation {
     run.schedule = new Scheduler<Resume>(parts.timers)
     for (const { due, resume } of parts.pending) run.schedule.defer(due, resume)
     for (const slot of run.modifiers.keys()) run.refresh(slot, '$restore')
-    run.initialize()
+    run.initialize(parts.checkDeadlines)
     run.causes = s.causes
     run.findNext()
     return run
@@ -395,7 +407,7 @@ class Simulation {
     this.schedule = new Scheduler<Resume>([])
     this.modifiers.clear()
     this.streams.clear()
-    this.due = Infinity
+    this.wake = Infinity
   }
   private usable() {
     if (this.disposed)
@@ -403,12 +415,43 @@ class Simulation {
         issue('runtime.disposed', { kind: 'cancelled', context: { committed: false } }),
       )
   }
-  private initialize() {
+  private initialize(verify?: (values: Float64Array) => void) {
     this.dirty.fill(1)
     this.earliest = 0
     this.latest = this.dirty.length - 1
     this.settle(true)
+    verify?.(this.ctx.values)
+    if (this.layout.deadlines.size) {
+      this.pendingDeadlines = new Map()
+      for (const slot of this.layout.deadlines.keys()) {
+        const value = this.ctx.values[slot]
+        this.validateDeadline(slot, value)
+        this.schedule.arm(slot, value, this.tick, true)
+      }
+    }
     this.traces.length = 0
+  }
+  private validateDeadline(slot: number, value: number) {
+    if (!Number.isSafeInteger(value) || value < 0)
+      throw new EngineFault(
+        issue('schedule.deadline', {
+          kind: 'rejection',
+          path: this.layout.deadlines.get(slot)!,
+          context: { target: this.layout.names[slot], value },
+          message: '예약 시각은 음수가 아닌 안전한 정수 마이크로초여야 합니다.',
+        }),
+      )
+  }
+  /** Reconcile only after the whole action, including nested transactions
+   * and recovery. A rolled-back write cannot cancel a due sibling. */
+  private commitDeadlines() {
+    const changes = this.pendingDeadlines
+    if (!changes?.size) return
+    for (const [slot, before] of changes) {
+      const value = this.ctx.values[slot]
+      if (value !== before) this.schedule.arm(slot, value, this.tick)
+    }
+    changes.clear()
   }
   get ir() {
     return this.layout.ir
@@ -609,6 +652,10 @@ class Simulation {
           next.schedule = new Scheduler<Resume>(
             layout.timers.flatMap((timer) => {
               const id = timer.action.id
+              if (timer.deadline !== undefined) {
+                const due = rules.has(id) ? timers.get(id)?.due : undefined
+                return [{ ...timer, first: due ?? Infinity }]
+              }
               const position = rules.has(id)
                 ? timers.get(id)
                 : { due: this.tick + timer.first, origin: this.tick }
@@ -681,7 +728,8 @@ class Simulation {
     this.ctx.tick = next.tick
     this.ctx.payload = 0
     this.schedule = next.schedule
-    this.due = next.due
+    this.wake = next.wake
+    this.pendingDeadlines = next.pendingDeadlines
     this.dirty = next.dirty
     this.earliest = Infinity
     this.latest = -1
@@ -707,6 +755,10 @@ class Simulation {
     const before = this.ctx.values[slot]
     if (before === after) return
     const target = this.layout.names[slot]
+    if (this.pendingDeadlines && this.layout.deadlines.has(slot)) {
+      this.validateDeadline(slot, after)
+      if (!this.pendingDeadlines.has(slot)) this.pendingDeadlines.set(slot, before)
+    }
     this.ctx.values[slot] = finite(after, target)
     this.causes[slot] = rule
     if (this.listeners.has(slot) && !this.previous.has(slot)) this.previous.set(slot, before)
@@ -756,7 +808,7 @@ class Simulation {
         }
         list[size++] = modifier
         value += contribution(modifier, this.tick)
-        this.due = Math.min(this.due, modifier.end)
+        this.wake = Math.min(this.wake, modifier.end)
         if (modifier.pulse) rule = modifier.rule
       }
       list.length = size
@@ -1060,10 +1112,7 @@ class Simulation {
       this.settle()
       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
         this.committed = true
-      for (const { time, resume } of this.deferrals) {
-        this.schedule.defer(time, resume)
-        this.due = Math.min(this.due, time)
-      }
+      for (const { time, resume } of this.deferrals) this.schedule.defer(time, resume)
     } catch (error) {
       for (let i = this.touched - 1; i >= 0; i--) {
         const entry = this.journal[i],
@@ -1291,6 +1340,7 @@ class Simulation {
     return noOutputs
   }
   private interrupted(error: unknown, source: TriggerSource, capture?: Sent): never {
+    this.commitDeadlines()
     this.findNext()
     if (error instanceof EngineFault && error.data.phase === 'effect') throw error
     const failure = asIssue(error)
@@ -1316,11 +1366,10 @@ class Simulation {
   private findNext() {
     // A failed input was consumed. Rebuild the wake-up point so a second
     // input at the very same tick (or the next timer) is still reachable.
-    this.due = this.schedule.due
-    if (this.cursor < this.inputs.length)
-      this.due = Math.min(this.due, ticks(this.inputs[this.cursor].at))
+    this.wake = Infinity
+    if (this.cursor < this.inputs.length) this.wake = ticks(this.inputs[this.cursor].at)
     for (const list of this.modifiers.values())
-      for (const modifier of list) this.due = Math.min(this.due, modifier.end)
+      for (const modifier of list) this.wake = Math.min(this.wake, modifier.end)
   }
   private checkIdle() {
     this.usable()
@@ -1359,6 +1408,7 @@ class Simulation {
       this.ctx.payload = value
       this.stage(action)
       if (this.ready.length) this.drain()
+      this.commitDeadlines()
     }
   }
   trySend(name: string, value: EventValue = 1, entity?: string | EntityHandle) {
@@ -1426,6 +1476,7 @@ class Simulation {
     }
     this.stage(undefined, undefined, undefined, undefined, t)
     this.drain()
+    this.commitDeadlines()
   }
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
   advanceTo(seconds: number) {
@@ -1444,28 +1495,34 @@ class Simulation {
     this.committed = false
     try {
       if (this.schedule.due <= target) this.schedule.check(target)
+      let remaining = maxTimers
       while (this.due <= target) {
         const t = this.due
-        this.due = Infinity
+        this.wake = Infinity
         source = 'clock'
         this.committed = false
         this.sample(t)
         while (this.schedule.due === t) {
+          if (remaining === 0 && this.schedule.timerDue) {
+            source = 'clock'
+            tooManyTimers(target, 'runtime', true)
+          }
           const next = this.schedule.take()
           source = 'done' in next ? 'continuation' : 'timer'
           this.committed = false
           if ('done' in next) this.complete(next.done)
           else {
+            remaining--
             this.ctx.payload = 0
             this.stage(next)
           }
           this.drain()
+          this.commitDeadlines()
         }
-        this.due = Math.min(this.due, this.schedule.due)
         while (this.cursor < this.inputs.length) {
           const input = this.inputs[this.cursor]
           if (ticks(input.at) > t) {
-            this.due = Math.min(this.due, ticks(input.at))
+            this.wake = Math.min(this.wake, ticks(input.at))
             break
           }
           this.cursor++
