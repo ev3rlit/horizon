@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { assembleEntity, gameSchema, override, valuesSchema } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
+import { entityLifecycle, spawnInput } from './lifecycle.js'
 import { remapSource, mapSources } from './locations.js'
 import { optionalCompositionInput, pluginFile, selectedFeatures } from './packages.js'
 import { inputFile, reject, text, unwrap } from './protocol.js'
@@ -19,6 +20,7 @@ const replacement = z.discriminatedUnion('kind', [
 ])
 export const entitySchemas = {
   entity,
+  'spawn-input': spawnInput,
   'entity-part': z.union([part, z.array(part)]),
   'entity-replacement': z.union([replacement, z.array(replacement)]),
 }
@@ -51,6 +53,7 @@ function origins(base: SourceDocument, extra: SourceDocument, replace: boolean) 
 }
 
 export const entityRecipes = [
+  ...entityLifecycle,
   operation({
     ...optionalCompositionInput,
     verb: 'create',

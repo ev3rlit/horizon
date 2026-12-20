@@ -347,6 +347,33 @@ node -e "const a=require('node:assert/strict')
 
 `edit game`은 새 선언을 출력한다. 기존 세션에는 영향을 주지 않는다. 계산 필드 편집은 `field.readOnly`로 거부한다. 잘못된 값이나 제약 충돌은 미리보기의 `locations`에서 게임과 변경 문서의 위치를 확인한다.
 
+### 실행 중 개체를 다시 생성하고 구성을 바꾸기
+
+앞에서 수정한 두 치료사를 세션에 배치한다. Ada를 같은 ID로 다시 만들고 Sol이 상속한 체력을 분리한 뒤 배지를 붙인다. 네 명령 모두 적용할 변경 목록을 출력한다. `compose changes`로 순서를 정한 뒤 한 번에 적용한다.
+
+```sh
+everlight create session field-team -f revised.healers.json --json > field-team.json
+everlight despawn entity Ada --pass-through > leave.json
+everlight export entity Ada -f revised.healers.json --pass-through |
+  everlight spawn entity --stdin --pass-through |
+  everlight compose changes -f leave.json --with - --pass-through > return.json
+everlight detach component Sol.Health --pass-through |
+  everlight compose changes -f return.json --with - --pass-through > remove-health.json
+printf '%s\n' '{"type":"boolean","default":true}' |
+  everlight create component Badge --type - --pass-through |
+  everlight attach component Badge --to entity/Sol --stdin --pass-through |
+  everlight compose changes -f remove-health.json --with - --pass-through > roster.json
+everlight plan changes --session field-team -f roster.json --read-only --json > roster.plan.json
+base=$(node -p "require('./field-team.json').value.revision")
+everlight apply changes --session field-team -f roster.json --expected-revision "$base" --json > roster.done.json
+everlight inspect entity Sol --session field-team --json > sol.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./roster.done.json').value,{...require('./roster.plan.json').value,applied:true})
+  a.deepEqual(require('./sol.json').value.status.values,{Badge:true})"
+```
+
+`spawn entity`에는 `create game`에 배치할 때와 같은 개체 선언이나 순서가 있는 배열을 준다. 생성에 필요한 필드와 중복 ID는 현재 세계에서 검사한다. 같은 ID로 다시 생성하면 이전 핸들은 무효가 된다. `attach component Badge --to Sol`처럼 선언을 생략하면 게임에 등록된 데이터 타입을 사용한다. 상속받은 컴포넌트를 분리하고 같은 타입을 다시 붙이면 스키마의 기본값에서 시작한다. 누락된 필수값이나 이름 충돌로 한 단계가 실패하면 목록 전체가 거부된다.
+
 ### 여러 선언으로 게임 조립하기
 
 앞에서 만든 `walker.json`과 `runner.json`으로 팀을 구성한다. 두 선수의 순서는 유지하면서 Walker의 이동 방식만 바꾼다.

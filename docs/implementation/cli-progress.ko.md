@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E27 · 같은 선언으로 배치와 생성, 같은 ID로 재생성
+
+- EML-1~3, 8과 A의 실사용 경로다. `packages/cli/src/{core-changes,lifecycle,entity-authoring,members}.ts`에 `spawn entity`, `despawn entity`, `attach component`, `detach component`를 연결했다. 다섯 시험에서 먼저 `command.unsupported`를 재현했다. 생성은 개체 또는 배열, 부착은 단독 컴포넌트 선언 또는 게임에 등록된 데이터 타입 이름을 받는다. 네 동작은 읽기 전용으로 코어 변경 목록을 작성한다. `plan changes`와 `apply changes`가 같은 코어 편집을 수행한다. `-f`로 부착할 때 자동완성도 그 파일에서 로컬 이름을 읽는다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{lifecycle,entity-authoring,relation-edits,component-authoring,entity-watch,completion-conditions}.test.ts` 23/23, 전용 tsc, `npm --prefix packages/cli run test:schemas` 1,109개 컴파일·1,719개 수락·1,917개 거부, `guides/commands.ko.md` 치료사 예제 실행, 링크 148개 통과. `artifacts/cli/phase-e27-*`에 실패와 결과가 있다.
+- 피해 후 100인 Rowan을 내보낸 선언으로 다시 생성하면 120이 되고, 저장 후 복원한 엔진도 이전 핸들을 거부한다. Ana의 상속 값을 분리하고 다시 부착하면 10과 rookie, Bea는 25를 유지한다. 중복 ID와 필수 필드 누락은 직접 호출과 같은 오류로 거절되고 세션 전체가 바이트 단위로 같다. 공유 `members.ts`는 등록과 자동완성만 별도 반영했다. 다음은 A~F의 실제 설치본에서 생성과 관계 삭제 정책을 대조한다.
+
 ## 2026-12-21 KST · E26 · A에서 공유 초기값 편집의 영향 확인
 
 - `packages/cli/src/{initial-changes,declarations}.ts`. `create initial-change Rowan.Health.current --template Elite --value 130`은 공개 `initialChangeSchema` 규격을 따르고 `compose initial-changes`로 다시 합친다. `plan initial-changes -f encounter.game.json --with edits.json --read-only`는 `GamePlan.withInitial` 전후의 `fields`와 `sourceOf`를 대조한다. 적용된 번호와 다른 값에 가려진 번호, 변경 전후 입력과 최초 값, 제약과 변경 목록의 원문 위치를 확인할 수 있다. 코어 세션이 제공한 `edit game`과 같은 목록을 사용한다. 실행·저장은 하지 않는다.

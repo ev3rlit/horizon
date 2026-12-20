@@ -11,6 +11,7 @@ import { inspectPlan } from './plan-source.js'
 import { author, entityId, type Playback } from './program.js'
 import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
+import { attachmentNames, componentLifecycle } from './lifecycle.js'
 import { ruleRecipes } from './rule-authoring.js'
 import { systemRecipes } from './system-authoring.js'
 import { createComponent, qualifiedComponent, valueResource } from './component-authoring.js'
@@ -329,19 +330,21 @@ const systemResource: Resource = {
   ],
 }
 
+const componentNames = identifiers((plan, verb) => {
+  if (verb === 'explain') return fieldNames(plan)
+  const names = Array.from(componentRows(plan), (row) => row.id)
+  return verb === 'inspect' ? names.concat(fieldNames(plan)) : names
+})
 const componentResource: Resource = {
   kind: 'component',
-  identifiers: identifiers((plan, verb) => {
-    if (verb === 'explain') return fieldNames(plan)
-    const names = Array.from(componentRows(plan), (row) => row.id)
-    return verb === 'inspect' ? names.concat(fieldNames(plan)) : names
-  }),
+  identifiers: (query) => (query.verb === 'attach' ? attachmentNames(query) : componentNames(query)),
   schemas: { component },
   aliases: ['components'],
   identifier: qualifiedComponent,
   summary: 'Components and tags, addressed as entity.component after linking',
   operations: [
     createComponent,
+    ...componentLifecycle,
     inspectComponent,
     exportOne('component', component, member),
     operation({
