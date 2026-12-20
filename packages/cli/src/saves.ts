@@ -14,7 +14,7 @@ import { inspectSession, resume } from './checkpoints.js'
 import { passThrough, readFile, runFile, state } from './contracts.js'
 import { readSource, source, type Diagnose, type Source } from './input.js'
 import { captureNetwork, networkCapture } from './network.js'
-import { eventFields, play } from './program.js'
+import { eventFields, play, atOrTick, timeline, type PlaybackTime } from './program.js'
 import { reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -52,10 +52,15 @@ const policies: Resource = {
 }
 
 export const saveInfo = saveSchema.pick({ id: true, gameVersion: true, revision: true, slot: true })
-export const inspection = saveInfo.extend({ kind: z.literal('save'), state, ...eventFields })
+export const inspection = saveInfo.extend({
+  kind: z.literal('save'),
+  state,
+  tick: timeline.tick,
+  ...eventFields,
+})
 export function inspectSave(
   { snapshot, id, slot, gameVersion, revision }: Save,
-  args: { at?: string; trace?: boolean },
+  args: PlaybackTime,
   diagnose?: Diagnose,
 ) {
   return { kind: 'save', id, slot, gameVersion, revision, ...resume(snapshot, args, diagnose) }
@@ -123,7 +128,8 @@ const saves: Resource = {
       ...runFile,
       verb: 'inspect',
       summary: 'Replay a detached save without modifying its slot',
-      args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
+      args: z.strictObject({ ...source, ...timeline, trace: play.trace }),
+      conditions: [atOrTick],
       result: inspection,
       async run({ env }, args) {
         const input = await readSource(env, args)

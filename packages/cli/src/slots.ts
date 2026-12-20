@@ -14,7 +14,7 @@ import { passThrough, readFile, runFile } from './contracts.js'
 import { documents, publishDocument } from './documents.js'
 import { documentSource, readText, source } from './input.js'
 import { sessionRef } from './journal.js'
-import { play } from './program.js'
+import { play, atOrTick, timeline } from './program.js'
 import { checkCancelled, identifier, reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { inspection, inspectSave, policyFrom, saveInfo } from './saves.js'
@@ -117,7 +117,8 @@ export const slots: Resource = {
       verb: 'inspect',
       id: 'required',
       summary: 'Load a slot under its policy and advance a detached game',
-      args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
+      args: z.strictObject({ ...source, ...timeline, trace: play.trace }),
+      conditions: [atOrTick],
       result: inspection,
       async run({ command, env }, args) {
         const policy = await policyFrom(env, args, slotStore(env))

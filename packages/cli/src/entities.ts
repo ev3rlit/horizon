@@ -1,5 +1,14 @@
 import { z } from 'zod'
-import { entityId, entityResult, inspectEntity, play, requireEntity } from './program.js'
+import {
+  entityId,
+  entityResult,
+  inspectEntity,
+  exactPlay,
+  atOrTick,
+  timeline,
+  withTick,
+  requireEntity,
+} from './program.js'
 import { assertSessionSource, inspectSession, projectSource, reference } from './checkpoints.js'
 import { exportEntity, identifiers } from './members.js'
 import { lastObservations, sessionRef } from './journal.js'
@@ -22,9 +31,10 @@ export const entity: Resource = {
     operation({
       verb: 'get',
       summary: 'Query a game by component, predicate or relation',
-      args: z.strictObject({ ...play, ...queryOptions }).omit({ trace: true }),
+      args: z.strictObject({ ...exactPlay, ...queryOptions }).omit({ trace: true }),
       session: 'optional',
-      result: page.extend({ session: sessionRef.optional() }),
+      conditions: [atOrTick],
+      result: page.extend({ tick: timeline.tick, session: sessionRef.optional() }),
       permissions: ['read', 'filesystem', 'execute'],
       effect: 'read',
       async run({ env, command }, args) {
@@ -35,20 +45,20 @@ export const entity: Resource = {
             ...select(run, doc.domain?.bodies),
             session: reference(doc, revision),
           }))
-        return (
-          await projectSource(env, args, (_ir, data) => (run) => ({
-            page: select(run, data?.kind === 'domain' ? data.ir.bodies : undefined, data?.plan),
-          }))
-        ).page
+        const { page, tick } = await projectSource(env, args, (_ir, data) => (run) => ({
+          page: select(run, data?.kind === 'domain' ? data.ir.bodies : undefined, data?.plan),
+        }))
+        return withTick(page, tick)
       },
     }),
     operation({
       verb: 'inspect',
       summary: 'Replay and inspect one entity and its outputs',
       id: 'required',
-      args: z.strictObject(play),
+      args: z.strictObject(exactPlay),
+      conditions: [atOrTick],
       session: 'optional',
-      result: entityResult.extend({ session: sessionRef.optional() }),
+      result: entityResult.extend({ tick: timeline.tick, session: sessionRef.optional() }),
       permissions: ['read', 'filesystem', 'execute'],
       effect: 'read',
       async run({ command, env }, args) {

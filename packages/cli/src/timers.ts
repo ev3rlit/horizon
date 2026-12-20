@@ -13,7 +13,7 @@ import { readSource } from './input.js'
 import { sessionRef } from './journal.js'
 import { deadlineModes } from './core-rules.js'
 import { locationSchema } from './locations.js'
-import { entityId, play, programSource, type Playback } from './program.js'
+import { entityId, exactPlay, atOrTick, programSource, type Playback } from './program.js'
 import { reject, unwrap } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
@@ -27,7 +27,7 @@ const timer = position.extend({
   trigger: z.intersection(trigger, z.looseObject({ kind: types })),
 })
 const reading = { tick: snapshotSchema.shape.tick, session: sessionRef.optional() }
-const args = z.strictObject(play).omit({ trace: true })
+const args = z.strictObject(exactPlay).omit({ trace: true })
 
 function timed(graph: GamePlan['graph']) {
   return graph.rules.filter(({ trigger }) => kinds.has(trigger.kind))
@@ -87,6 +87,7 @@ export const timers: Resource = {
       effect: 'read',
       permissions: ['read', 'filesystem', 'execute'],
       summary: 'List pending timers by deadline in microseconds, retaining declaration order for ties',
+      conditions: [atOrTick],
       args: args.extend({
         entity: entityId.optional(),
         offset: z.int().nonnegative().describe('Skip this many pending timers').optional(),
@@ -120,6 +121,7 @@ export const timers: Resource = {
       permissions: ['read', 'filesystem', 'execute'],
       summary: 'Inspect one timer by rule ID, including an elapsed one-shot with no next deadline',
       args,
+      conditions: [atOrTick],
       result: timer.extend({ ...reading, due: position.shape.due.nullable() }),
       async run(call, options) {
         return sample(call, options, ({ tick, rows }) => {

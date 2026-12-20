@@ -302,12 +302,17 @@ everlight query formula Scout --stdin --expression examples/scout.formula.yaml \
 
 `simulate`·`replay`의 게임, 시나리오, 재생 시계, 신호, 음량계, 수직 운동과 `create snapshot`·`inspect snapshot`에서 `--tick`으로 절대 시각을 지정할 수 있다. 단위는 정수 마이크로초다. `--at`과 동시에 지정할 수 없다.
 
+`get entities`·`inspect entity`, `get timers`·`inspect timer`, `query formula`·`query predicate`·`query route`, `inspect save`·`inspect slot`에서도 같은 틱을 지정할 수 있다. `--session`은 저장된 시각에서 읽는다. 저장 내용을 유지한 채 다른 시각을 보려면 `export snapshot`으로 꺼낸 뒤 조회한다.
+
 ```sh
 lateBell=examples/bell.game.yaml
 everlight create replay --game "$lateBell" --event move --at 250ms --value 9007112854740990 --pass-through |
   everlight create snapshot -f "$lateBell" --replay - --tick 9007112854740989 --pass-through > late.snapshot.json
 everlight inspect snapshot -f late.snapshot.json --tick 9007112854740989 --json > before.frame.json
 everlight inspect snapshot -f late.snapshot.json --tick 9007112854740990 --json > after.frame.json
+everlight get timers -f late.snapshot.json --tick 9007112854740989 --json > ringing.next.json
+everlight inspect entity Bell -f late.snapshot.json --tick 9007112854740990 --json > ringing.now.json
+node -e "const pending=require('./ringing.next.json').value,ring=require('./ringing.now.json').value,check=require('node:assert/strict');check.equal(pending.items[0].due,ring.tick);check.equal(ring.outputs[0].value,ring.tick)"
 node -e "const a=require('./before.frame.json').value,b=require('./after.frame.json').value,check=require('node:assert/strict');check.equal(a.state.time,b.state.time);check.equal(a.tick+1,b.tick);check.deepEqual(a.outputs,[]);check.deepEqual(b.outputs.map(e=>e.value),[b.tick])"
 ```
 

@@ -13,7 +13,7 @@ import { entity } from './entities.js'
 import { inputPath, located, readOperand, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
 import { inspectPlan } from './plan-source.js'
-import { author, entityId, play } from './program.js'
+import { author, entityId, exactPlay, atOrTick, timeline, withTick } from './program.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -29,7 +29,7 @@ const metadata = z.strictObject({
   session: sessionRef.optional(),
 })
 const expression = inputFile('Engine expression or condition file (- for stdin)')
-const inspect = z.strictObject({ ...play, expression }).omit({ trace: true })
+const inspect = z.strictObject({ ...exactPlay, expression }).omit({ trace: true })
 const explain = z.strictObject({ ...author, expression })
 type Kind = 'formula' | 'predicate'
 function compile(kind: Kind, plan: GamePlan, id: string, raw: unknown) {
@@ -52,6 +52,7 @@ function resource(kind: Kind): Resource {
   const description = metadata.extend({ kind: z.literal(kind), ir: schema })
   const result = description.extend({
     time: z.number(),
+    tick: timeline.tick,
     value: kind === 'formula' ? z.number() : z.boolean(),
   })
   return {
@@ -72,6 +73,7 @@ function resource(kind: Kind): Resource {
             ? 'Evaluate the ' + kind + ' at the selected simulation time'
             : 'Compile the ' + kind + ' and list reads, operations and potential failures',
         args: verb === 'query' ? inspect : explain,
+        conditions: verb === 'query' ? [atOrTick] : undefined,
         result: verb === 'query' ? result : description,
         async run({ command, env }, args) {
           assertSessionSource(command)
@@ -92,12 +94,11 @@ function resource(kind: Kind): Resource {
               session: reference(doc, revision),
             }))
           if (verb === 'explain') return project((await inspectPlan(env, args)).plan)()
-          return (
-            await projectSource(env, args, (ir, data) => {
-              const observe = project(data?.plan ?? compileGame(ir))
-              return (run) => ({ observation: observe(run) })
-            })
-          ).observation
+          const { observation, tick } = await projectSource(env, args, (ir, data) => {
+            const observe = project(data?.plan ?? compileGame(ir))
+            return (run) => ({ observation: observe(run) })
+          })
+          return withTick(observation, tick)
         },
       }),
     ),

@@ -16,7 +16,7 @@ import { argument } from './domains.js'
 import { entity } from './entities.js'
 import { inputPath, located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
-import { entityId, play, program, simulate } from './program.js'
+import { entityId, exactPlay, atOrTick, timeline, withTick, program, simulate } from './program.js'
 import { reject, inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -34,7 +34,9 @@ const info = z.strictObject({
   session: sessionRef.optional(),
 })
 const navigation = inputFile('Navigation declaration with a map, origin and destination (- for stdin)')
-const query = z.strictObject({ ...play, navigation }).omit({ trace: true, data: true, plugins: true })
+const query = z
+  .strictObject({ ...exactPlay, navigation })
+  .omit({ trace: true, data: true, plugins: true })
 const explain = z.strictObject({ ...source, navigation })
 
 // The entity ID belongs to the command. A navigation file contains only
@@ -67,7 +69,8 @@ export const routes: Resource = {
           ? 'Find a route without moving the entity'
           : 'List route dependencies, available commands and topology',
       args: verb === 'query' ? query : explain,
-      result: verb === 'query' ? info.extend({ time: z.number(), route }) : info,
+      conditions: verb === 'query' ? [atOrTick] : undefined,
+      result: verb === 'query' ? info.extend({ time: z.number(), tick: timeline.tick, route }) : info,
       async run({ command, env }, args) {
         assertSessionSource(command)
         if (!command.context.session) inputPath(args)
@@ -92,9 +95,10 @@ export const routes: Resource = {
         if (data.kind !== 'domain') reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
         const plan = located(diagnose, () => compileNavigation(navigation.value, data.domain, id))
         if (verb === 'explain') return report(id, plan)
-        return simulate(data, {}, (run) => ({
+        const { result, tick } = simulate(data, args, (run) => ({
           result: located(diagnose, () => report(id, plan, run)),
-        })).result
+        }))
+        return withTick(result, tick)
       },
     }),
   ),

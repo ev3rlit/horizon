@@ -15,7 +15,7 @@ import { located, readSource, type Diagnose } from './input.js'
 import { capacity, entry, position } from './journal.js'
 import { name, reject, type Command, type Environment } from './protocol.js'
 import {
-  play,
+  exactPlay,
   elapsed,
   observe,
   projectRun,
@@ -111,7 +111,7 @@ export async function sessionIds(env: Environment) {
 export function assertSessionSource(command: Command) {
   if (
     command.context.session &&
-    Object.keys(play).some((key) => key !== 'trace' && command.arguments[key] !== undefined)
+    Object.keys(exactPlay).some((key) => key !== 'trace' && command.arguments[key] !== undefined)
   )
     reject(
       'context.session',

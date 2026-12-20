@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H107b · 같은 틱에서 상태·예약·경로·저장 데이터 읽기
+
+- `packages/cli/src/{checkpoints,entities,observations,program,routes,saves,slots,timers}.ts`, `tests/{query-ticks.test.ts,schema-contracts.mjs}`와 명령 가이드. `--tick`으로 단일 엔티티와 목록, 타이머 두 조회, 수식·조건·경로, 저장본·슬롯을 조회한다. 시간 옵션은 상호 배타적이며 세션과 함께 새 시각을 지정하면 읽기 전에 거부한다. 기존 초 단위 응답 형태를 보존한다.
+- 구현 전 4건 실패. `node --import tsx --test packages/cli/tests/{query-ticks,completion-conditions,timers,observations,routes,saves,slots,checkpoint}.test.ts` 32건 통과 중 타입 검사에서 경로 설명 인자와 실행 인자를 구분하는 문제가 드러났다. 실행의 인자를 공통 `Playback`으로 통일한 뒤 전용 tsc와 `node --import tsx --test packages/cli/tests/{query-ticks,query,inspect,routes,observation-locations,completion-conditions}.test.ts` 26건 통과. `npm --prefix packages/cli run test:schemas` 652개·수락 621건·거부 754건, 가이드 통과. 249,999µs와 250,000µs의 경유지가 [0,1,3]과 [0,1,2,3]으로 달랐다. 5.5초를 읽은 뒤 슬롯과 세션 원문은 변하지 않았다. 새 설치본 검증은 남았다.
+- 다음은 코어 `e6af825`와 `ff354b9`의 마커와 `timerQueue()`를 연결한다. 기능 선언으로 내보내고 다시 조립해도 마커가 보존되며 Studio와 같은 다음 위치·예약 시각·최근 출력을 보여야 한다.
+
 ## 2026-12-20 KST · H107a · 게임과 스냅샷에서 정수 틱으로 실행하고 복원하기
 
 - `packages/cli/src/{program,checkpoints,declarations,sessions,routes}.ts`, `tests/{absolute-time.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `simulate`·`replay`와 스냅샷이 코어의 `tryAdvanceToTick`을 사용한다. `--at`과 `--tick`은 함께 받을 수 없다. 성공과 실행 중단 모두 실제 도달한 틱을 돌려준다. 기존 초 입력에는 필드를 추가하지 않는다.

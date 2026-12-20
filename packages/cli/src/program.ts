@@ -330,13 +330,18 @@ export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
   }
 }
 
+/** Preserve the legacy response shape for requests made in seconds. */
+export function withTick<T extends object>(value: T, tick?: number) {
+  return tick === undefined ? value : { ...value, tick }
+}
+
 export function advance(run: Simulation, at: number, tick?: number) {
   return tick === undefined ? run.tryAdvanceTo(at) : run.tryAdvanceToTick(tick)
 }
 
 export function simulate<T>(
   data: Program,
-  { trace, tick }: PlaybackTime,
+  { trace, tick }: Playback,
   project: (sim: Simulation) => T,
   id?: string,
 ) {

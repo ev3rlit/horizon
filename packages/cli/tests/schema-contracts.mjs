@@ -82,6 +82,47 @@ try {
       ...env,
       stdin: async () => JSON.stringify(snapshot.value),
     })
+    const restore = { ...env, stdin: async () => JSON.stringify(snapshot.value) }
+    const sampleTime = async (command) => {
+      const response = await success([...command, '--stdin', ...seek], restore)
+      assert.equal(response.value.tick, finalTick - 1)
+      const rejected = request([...command, '--stdin', ...seek, '--at', '1s'])
+      sample(
+        key(rejected.verb, rejected.resource.kind, 'command'),
+        'mutually exclusive times',
+        rejected,
+        false,
+      )
+      return response.value
+    }
+    const bell = await sampleTime(['inspect', 'entity', 'Bell'])
+    assert.equal(bell.outputs[0].value, finalTick - 1)
+    await sampleTime(['get', 'entity'])
+    const timers = await sampleTime(['get', 'timer'])
+    assert.equal(timers.matched, 0)
+    const timer = await sampleTime(['inspect', 'timer', 'Bell#notify'])
+    assert.equal(timer.due, null)
+    const fromGame = ['-f', scout[4], '--replay', scout[6], '--tick', '5500000']
+    for (const [kind, file, expected] of [
+      ['formula', 'scout.formula.yaml', 12.5],
+      ['predicate', 'cold.predicate.yaml', true],
+    ]) {
+      const obs = await success(['query', kind, 'Scout', '--expression', examples + file, ...fromGame])
+      assert.equal(obs.value.tick, 5500000)
+      assert.equal(obs.value.value, expected)
+    }
+    const route = await success([
+      'query',
+      'route',
+      'Drone',
+      '-f',
+      examples + 'depot.domain.yaml',
+      '--navigation',
+      examples + 'home.navigate.yaml',
+      '--tick',
+      '0',
+    ])
+    assert.equal(route.value.tick, 0)
     for (const verb of ['simulate', 'replay']) {
       const result = await success([verb, 'game', ...source, ...seek], host)
       assert.deepEqual(reopened.value.outputs, result.value.outputs)
