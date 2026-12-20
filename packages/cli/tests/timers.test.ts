@@ -90,15 +90,16 @@ test('actual trigger types, graph tie order and pending microsecond positions ag
     ] as const) {
       run.advanceTo(time)
       const state = cli([...get, '-f', path, ...advance(elapsed)]).value
-      const snapshot = run.snapshot()
-      assert.equal(state.tick, snapshot.tick)
+      const queue = run.timerQueue()
+      assert.ok(queue.ok)
+      assert.equal(state.tick, run.tick)
       assert.deepEqual(
         state.items.map(({ rule, due, origin }: { rule: string; due: number; origin?: number }) => ({
           rule,
           due,
           ...(origin !== undefined && { origin }),
         })),
-        [...snapshot.timers].sort((a, b) => a.due - b.due),
+        queue.value,
       )
     }
     assert.deepEqual(cli(['simulate', 'game', '-f', path, ...advance('1s')]).value.state, run.inspect())

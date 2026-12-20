@@ -1065,6 +1065,25 @@ node -e "const a=require('node:assert/strict'), v=require('./lift.resume.json').
 - `--emit time`은 초 단위 신호로 트랙·클립·블렌드 트리의 `--signal`에 연결한다. `--emit playing`은 0 또는 1의 정규화 신호다. `--emit position`은 정수 마이크로초 위치를 읽는 참조식이다.
 - 예제 입력은 1.25초에 `scrub`으로 0.125초 위치를 지정한다. 1.5초에는 375,000 µs가 되고 1.75초에 `reset`으로 0에서 정지한다. `validate source`는 재생하지 않으며 `preview source`는 지정 시점까지 재생한 상태를 보여 준다.
 
+### 다음 마커까지 진행하기
+
+승강대는 0.5초 동안 멈춘다. 게임 시각 875ms에서 승강대의 재생 위치는 375ms다. 도착음은 재생 위치 500ms를 통과할 때 울린다.
+
+```sh
+arrival=examples/arrival.playhead.yaml
+everlight preview source -f "$arrival" --at 875ms --json > arrival.preview.json
+ringTick=$(node -p "require('./arrival.preview.json').value.playhead.state.nextMarker.tick")
+everlight simulate playhead -f "$arrival" --tick "$ringTick" --json > arrival.bell.json
+everlight get timers -f "$arrival" --tick "$ringTick" --json > arrival.pending.json
+node -e "const a=require('node:assert/strict'),p=require('./arrival.preview.json').value.playhead.state
+  a.equal(p.position,375000)
+  a.deepEqual(p.nextMarker,{index:0,position:500000,tick:1000000})
+  a.deepEqual(require('./arrival.bell.json').value.outputs.map(o=>[o.name,o.value]),[['bell',1000000]])
+  a.equal(require('./arrival.pending.json').value.items[0].due,1250000)"
+```
+
+`nextMarker`의 `index`는 원문 순번, `position`은 재생 위치, `tick`은 현재 예약된 게임 시각이다. 두 시각의 단위는 마이크로초다. 그 전에 정지하거나 탐색하면 예약이 바뀔 수 있다. 마커가 있는 시계의 `preview source`는 실제 출력 중 마지막 8건을 `playhead.state.recent`로 보여 준다. `get timers`는 현재 예약된 규칙을 엔진의 실행 순서대로 반환한다. `compile playhead --emit feature`로 시나리오에 넣어도 마커가 유지된다.
+
 ### 이벤트 필드와 시간 트리거 만들기
 
 가변 길이의 장면을 편집한다고 하자. `jump`의 `position`은 실수 초, `take`는 정수 촬영 번호다. 두 필드를 순서대로 연결하고, 위치를 읽는 식을 재생 제어에 넘긴다.

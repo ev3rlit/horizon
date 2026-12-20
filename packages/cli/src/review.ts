@@ -17,7 +17,7 @@ import { passThrough, readFile } from './contracts.js'
 import { readOperandText, readDeclarationText, documentSource, source } from './input.js'
 import { installed } from './packages.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
-import { author, elapsed, scenarioSources, type Playback } from './program.js'
+import { author, elapsed, eventFields, scenarioSources, type Playback } from './program.js'
 import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
@@ -90,7 +90,21 @@ const linked = z.strictObject({
     .strictObject({
       id: playheadSchema.shape.id,
       controls: z.int().positive(),
-      state: z.strictObject({ position: z.int().nonnegative(), playing: z.boolean() }).optional(),
+      markers: z.int().positive().optional(),
+      state: z
+        .strictObject({
+          position: z.int().nonnegative(),
+          playing: z.boolean(),
+          nextMarker: z
+            .strictObject({
+              index: z.int().nonnegative(),
+              position: z.int().positive(),
+              tick: z.int().nonnegative(),
+            })
+            .optional(),
+          recent: eventFields.outputs.max(8).optional(),
+        })
+        .optional(),
     })
     .optional(),
   part: partSummarySchema.optional(),

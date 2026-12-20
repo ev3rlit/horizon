@@ -161,6 +161,43 @@ export async function sourceParity({ page, button }, dir, boreal) {
   assert.equal(checked.at(-1).selection, '199')
   assert.equal(await panel.locator('[data-omitted]').getAttribute('data-omitted'), '43')
   await page.screenshot({ path: join(dir, 'limits.png') })
+  // Follow the scheduled game ticks in the real inspector. The local
+  // playhead was paused and its position differs from the simulation time.
+  const arrival = 'arrival.playhead.yaml'
+  const arrivalText = await fixture(arrival)
+  await open(field, arrival, arrivalText)
+  const clock = panel.getByRole('spinbutton', { name: '검사 시각 (초)' })
+  await clock.fill('0.875')
+  await button('검사 실행').click()
+  const delivered = panel.locator('[data-marker-event]')
+  const readings = []
+  for (const at of [0.875, 1, 1.25]) {
+    const frame = cli(['preview', 'source', '--project', dir, '-f', arrival, '--at', String(at)]).value
+    const { position, recent, nextMarker } = frame.playhead.state
+    const scheduled = nextMarker && button('예약 시각 ' + nextMarker.tick / 1e6 + '초 검사')
+    if (scheduled) await scheduled.waitFor()
+    if (recent.length) await delivered.nth(recent.length - 1).waitFor()
+    assert.equal(await clock.inputValue(), String(at))
+    for (const [label, expected] of [
+      ['재생 위치', position / 1e6 + '초'],
+      ['다음 위치', nextMarker ? nextMarker.position / 1e6 + '초' : '예약 없음'],
+    ]) {
+      const value = await panel
+        .getByText(label, { exact: true })
+        .evaluate((el) => el.nextElementSibling.textContent)
+      assert.equal(value, expected)
+    }
+    assert.deepEqual(
+      await delivered.allTextContents(),
+      recent.map((o) => o.time + '초' + o.name + o.value),
+    )
+    readings.push({ at, position, recent, nextMarker })
+    if (scheduled) await scheduled.click()
+  }
+  assert.equal(await panel.getByRole('button', { name: /예약 시각/ }).count(), 0)
+  assert.equal(await readFile(join(dir, arrival), 'utf8'), arrivalText)
+  await writeFile(join(dir, 'arrivals.json'), JSON.stringify(readings, null, 2) + '\n')
+  await page.screenshot({ path: join(dir, 'arrivals.png') })
   const file = 'orchard.scenario.yaml',
     plugins = 'orchard.plugins.yaml'
   const main = await readFile(join(root, 'works', file), 'utf8')

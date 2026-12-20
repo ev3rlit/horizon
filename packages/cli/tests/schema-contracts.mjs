@@ -456,6 +456,23 @@ try {
   const badState = structuredClone(head)
   badState.value.playhead.state.position = 0.5
   sample(key('preview', 'source', 'response'), 'fractional tick in a playhead', badState, false)
+  const arrivalFile = examples + 'arrival.playhead.yaml'
+  const marked = await success(['preview', 'source', '-f', arrivalFile, '--at', '1s'], previewHost)
+  assert.equal(marked.value.playhead.state.recent[0].name, 'bell')
+  const withMarkers = await success(['compile', 'playhead', '-f', arrivalFile, '--emit', 'feature'])
+  assert.equal(withMarkers.value.options.markers.length, 2)
+  for (const [reason, field, value] of [
+    ['fractional marker tick', 'tick', 0.1],
+    ['negative marker index', 'index', -1],
+    ['zero marker position', 'position', 0],
+  ]) {
+    const bad = structuredClone(marked)
+    bad.value.playhead.state.nextMarker[field] = value
+    sample(key('preview', 'source', 'response'), reason, bad, false)
+  }
+  const overflow = structuredClone(marked)
+  overflow.value.playhead.state.recent = Array(9).fill(marked.value.playhead.state.recent[0])
+  sample(key('preview', 'source', 'response'), 'too many recent deliveries', overflow, false)
   const gaitTree = examples + 'gait.blendTree.yaml'
   for (const verb of ['validate', 'compile', 'inspect'])
     await success([verb, 'blend-tree', '-f', gaitTree])

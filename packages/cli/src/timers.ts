@@ -33,20 +33,17 @@ function timed(graph: GamePlan['graph']) {
   return graph.rules.filter(({ trigger }) => kinds.has(trigger.kind))
 }
 
-// Positions, including a late activation's origin, are owned by the scheduler.
-// Snapshot rows are sorted by key. Iterate the graph first so equal deadlines
-// retain declaration order. Wait resumptions and replay cues are not timers.
+// The scheduler owns both due times and tie order. Retain the graph
+// separately so an inactive timer can still be inspected by rule ID.
 function current(run: Simulation) {
-  const { tick, timers } = unwrap(run.trySnapshot())
-  const active = new Map(timers.map((row) => [row.rule, row]))
-  const rows = timed(run.graph).map(({ id: rule, entity, path, trigger }) => ({
-    rule,
-    entity,
-    path,
-    trigger,
-    ...(active.get(rule) ?? { due: null }),
-  }))
-  return { tick, rows, entities: run.ir.entities }
+  const queue = unwrap(run.timerQueue())
+  const rules = new Map(
+    timed(run.graph).map(({ id: rule, entity, path, trigger }) => [
+      rule,
+      { rule, entity, path, trigger },
+    ]),
+  )
+  return { tick: run.tick, queue, rules, entities: run.ir.entities }
 }
 
 async function sample<T extends object>(
@@ -95,20 +92,21 @@ export const timers: Resource = {
       }),
       result: z.strictObject({ ...reading, matched: z.int().nonnegative(), items: z.array(timer) }),
       async run(call, options) {
-        return sample(call, options, ({ tick, rows, entities }) => {
+        return sample(call, options, ({ tick, queue, rules, entities }) => {
           if (options.entity && !entities.some((row) => row.id === options.entity))
             reject('entity.missing', ['arguments', 'entity'], '게임에 이 엔티티가 없습니다.', {
               id: options.entity,
             })
-          const pending = rows
-            .filter((row) => row.due !== null)
-            .filter((row) => !options.entity || options.entity === row.entity)
-            .sort((a, b) => a.due - b.due)
+          const pending = options.entity
+            ? queue.filter((row) => rules.get(row.rule)?.entity === options.entity)
+            : queue
           const start = options.offset ?? 0
           return {
             tick,
             matched: pending.length,
-            items: pending.slice(start, start + (options.limit ?? 100)),
+            items: pending
+              .slice(start, start + (options.limit ?? 100))
+              .map((row) => ({ ...rules.get(row.rule), ...row })),
           }
         })
       },
@@ -124,12 +122,12 @@ export const timers: Resource = {
       conditions: [atOrTick],
       result: timer.extend({ ...reading, due: position.shape.due.nullable() }),
       async run(call, options) {
-        return sample(call, options, ({ tick, rows }) => {
+        return sample(call, options, ({ tick, queue, rules }) => {
           const id = call.command.resource.id!
-          const row = rows.find((row) => row.rule === id)
+          const row = rules.get(id)
           if (!row)
             reject('timer.missing', ['resource', 'id'], '시간으로 실행하는 규칙이 없습니다.', { id })
-          return { tick, ...row }
+          return { tick, ...row, ...(queue.find((entry) => entry.rule === id) ?? { due: null }) }
         })
       },
     }),

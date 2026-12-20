@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H108a · 재생 마커와 실제 예약 순서, Studio 버튼 대조
+
+- `packages/cli/src/{declarations,review,timers}.ts`, `examples/arrival.playhead.yaml`, `tests/{marker-review.test.ts,timers.test.ts,schema-contracts.mjs,browser-sdk.mjs,studio-locations.mjs}`, 명령 가이드. `e6af825`·`ff354b9`의 재생 옵션과 예약 목록을 사용한다. `compile playhead --emit feature`는 마커를 유지하며 `get timers`는 `timerQueue()` 순서를 따른다. 소스 미리보기에서 재생 위치·다음 예약·실제 최근 출력 8건을 구별한다.
+- 구현 전 기능 옵션 누락과 `command.result` 두 건을 재현했다. 테스트 타입을 좁힌 뒤 전용 tsc, `node --import tsx --test packages/cli/tests/{marker-review,playhead-review,playhead,timers,deadlines,query-ticks}.test.ts` 22건, `npm --prefix packages/cli run test:schemas` 652개·수락 625건·거부 758건과 가이드 통과. 현재 엔진 아카이브에 `timerQueue`와 마커가 있고 새 설치본 응답 대조는 남았다.
+- `npm --prefix packages/cli run test:studio` 통과. Chrome 159 WebGL 2 소프트웨어 환경에서 Studio의 예약 버튼을 두 번 눌렀다. `artifacts/cli/studio-uPGN2y/arrivals.json`의 0.875·1·1.25초 위치와 다음 예약, `bell`·`open` 출력은 CLI와 일치했다. Boreal 동쪽 510m·서쪽 470m의 7,950바이트와 진단 위치 224건도 대조했다. 병행 세션의 `project.ts`·`manifest.ts`는 작업에서 제외했다.
+- 다음은 효과를 마커로 만들고 제어와 함께 시계에 추가한 뒤 원래 효과를 다시 꺼내는 작업이다. 서로 다른 파일에서 결합한 잘못된 효과도 입력 파일과 원문 위치를 찾아야 한다.
+
 ## 2026-12-20 KST · H107b · 같은 틱에서 상태·예약·경로·저장 데이터 읽기
 
 - `packages/cli/src/{checkpoints,entities,observations,program,routes,saves,slots,timers}.ts`, `tests/{query-ticks.test.ts,schema-contracts.mjs}`와 명령 가이드. `--tick`으로 단일 엔티티와 목록, 타이머 두 조회, 수식·조건·경로, 저장본·슬롯을 조회한다. 시간 옵션은 상호 배타적이며 세션과 함께 새 시각을 지정하면 읽기 전에 거부한다. 기존 초 단위 응답 형태를 보존한다.

@@ -263,8 +263,10 @@ function executable(kind: keyof typeof executables): Resource {
           // Export the checked part without requiring that host to exist yet.
           if (kind === 'playhead' && args.emit && args.emit !== 'game') {
             const head = await prepareHead(env, args)
-            if (args.emit === 'feature')
-              return gameFeatures.use('playhead', { id: head.ir.id, controls: head.ir.controls })
+            if (args.emit === 'feature') {
+              const { kind: _kind, version: _version, ...options } = head.ir
+              return gameFeatures.use('playhead', options)
+            }
             if (
               args.emit === 'time' ||
               args.emit === 'playing' ||

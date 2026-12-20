@@ -494,11 +494,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const stone = builtins + 'stone.motion.yaml'
   const gaitTree = builtins + 'gait.blendTree.yaml'
   const gaitTargets = builtins + 'gait.inlets.yaml'
+  const arrival = builtins + 'arrival.playhead.yaml'
   const liftClock = builtins + 'lift.playhead.yaml',
     liftInputs = builtins + 'lift.controls.json'
   const bellGame = builtins + 'bell.game.yaml',
     bellReplay = builtins + 'bell.replay.json'
-  for (const file of [gaitTree, gaitTargets, liftClock, liftInputs, bellGame, bellReplay])
+  for (const file of [gaitTree, gaitTargets, liftClock, liftInputs, bellGame, bellReplay, arrival])
     files.push([file, await get(join(dir, file))])
   const rippleTime = builtins + 'ripple.elapsed.yaml'
   files.push([rippleTime, await get(join(dir, rippleTime))])
@@ -600,6 +601,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'replay',
       resource: { kind: 'playhead' },
       arguments: { file: liftClock, replay: liftInputs, at: '1500ms' },
+    },
+    {
+      ...request,
+      requestId: 'lift-preview',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: arrival, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'lift-alarms',
+      verb: 'get',
+      resource: { kind: 'timer' },
+      arguments: { file: arrival, tick: 1000000 },
     },
     {
       ...request,
@@ -1349,6 +1364,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
+    const clock = byId.get('lift-preview').value.playhead.state
+    assert.equal(clock.recent[0].name, 'bell')
+    assert.deepEqual(clock.nextMarker, { index: 1, position: 750000, tick: 1250000 })
+    assert.equal(byId.get('lift-alarms').value.items[0].due, clock.nextMarker.tick)
     const gaitLinks = byId.get('tree-rig').value
     assert.deepEqual(
       gaitLinks.map((link) => link.target.ref.component),

@@ -1,0 +1,20 @@
+kind: playhead
+version: 1
+id: Lift
+controls:
+  - {kind: play, trigger: {kind: at, time: 0}}
+  - {kind: pause, trigger: {kind: at, time: 0.25}}
+  - {kind: resume, trigger: {kind: at, time: 0.75}}
+  - kind: seek
+    trigger: {kind: event, name: scrub}
+    seconds: {kind: payload}
+  - {kind: stop, trigger: {kind: event, name: reset}}
+markers:
+  - kind: marker
+    at: 0.5
+    effects:
+      - {kind: emit, name: bell, value: {kind: gameTick}}
+  - kind: marker
+    at: 0.75
+    effects:
+      - {kind: emit, name: open, value: {kind: gameTick}}
