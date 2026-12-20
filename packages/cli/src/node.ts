@@ -28,7 +28,7 @@ const revision = (value: string) => 'sha256:' + createHash('sha256').update(valu
 function hasCode(error: unknown, code: string) {
   return error instanceof Error && 'code' in error && error.code === code
 }
-async function readBytes(base: string, file: string, limit: number, signal?: AbortSignal) {
+async function openInput(base: string, file: string, limit: number) {
   const path = resolve(base, file)
   within(base, path)
   const resolved = await realpath(path)
@@ -38,6 +38,34 @@ async function readBytes(base: string, file: string, limit: number, signal?: Abo
     const stat = await handle.stat()
     if (!stat.isFile()) reject('input.file', ['arguments', 'file'], '일반 파일을 지정하세요.', { file })
     checkSize(stat.size, limit)
+    return handle
+  } catch (error) {
+    await handle.close()
+    throw error
+  }
+}
+
+async function* readChunks(base: string, file: string, limit: number, signal: AbortSignal) {
+  checkCancelled(signal)
+  const handle = await openInput(base, file, limit)
+  try {
+    let total = 0
+    while (true) {
+      checkCancelled(signal)
+      const block = Buffer.alloc(64 * 1024)
+      const { bytesRead } = await handle.read(block)
+      if (!bytesRead) break
+      checkSize((total += bytesRead), limit)
+      yield block.subarray(0, bytesRead)
+    }
+  } finally {
+    await handle.close()
+  }
+}
+
+async function readBytes(base: string, file: string, limit: number, signal?: AbortSignal) {
+  const handle = await openInput(base, file, limit)
+  try {
     const data = await handle.readFile({ signal })
     checkSize(data.length, limit)
     return data
@@ -192,7 +220,14 @@ export function localEnvironment(
   options: Partial<
     Pick<
       Environment,
-      'permissions' | 'stdin' | 'signal' | 'timeoutMs' | 'onEvent' | 'migrations' | 'trialPool'
+      | 'permissions'
+      | 'stdin'
+      | 'stdinBytes'
+      | 'signal'
+      | 'timeoutMs'
+      | 'onEvent'
+      | 'migrations'
+      | 'trialPool'
     >
   > = {},
 ): Environment {
@@ -238,11 +273,28 @@ export function localEnvironment(
     },
     read: (file) => readFile(base, file, options.signal),
     readBinary: (file) => readBytes(base, file, 16 * 1024 * 1024, options.signal),
+    readChunks: (file, limit, signal) => readChunks(base, file, limit, signal),
     documents: {
       revision,
       check: writer(false),
       commit: writer(true),
     },
+  }
+}
+
+// The process adapter has a single stdin consumer. Close the pipe on
+// cancellation so a producer that never sends EOF cannot hold it open.
+export async function* readStdinBytes(signal: AbortSignal): AsyncIterable<Uint8Array> {
+  checkCancelled(signal)
+  const stream = process.stdin
+  if (stream.isTTY)
+    reject('input.stdin', ['arguments', 'stdin'], '파이프 또는 리다이렉션으로 입력하세요.')
+  const stop = () => stream.destroy()
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    for await (const chunk of stream) yield chunk
+  } finally {
+    signal.removeEventListener('abort', stop)
   }
 }
 

@@ -36,6 +36,7 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
       ...env,
       read: async () => denied('filesystem'),
       readBinary: undefined,
+      readChunks: undefined,
       listFiles: undefined,
       subscribeFile: undefined,
       documents: undefined,

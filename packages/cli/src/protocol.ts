@@ -19,7 +19,12 @@ export const text = z
   .regex(/^[^\x00-\x1f\x7f]+$/)
 /** A dash means one complete stdin document only for an explicitly
  * marked argument. Descriptions may be translated without changing parsing. */
-export const inputFile = (description: string) => text.meta({ description, 'x-everlight-stdin': true })
+export const inputFile = (description: string, binaryWhen?: Readonly<Record<string, string>>) =>
+  text.meta({
+    description,
+    'x-everlight-stdin': true,
+    ...(binaryWhen && { 'x-everlight-binary-when': binaryWhen }),
+  })
 export const name = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
 export const identifier = text.max(256)
 export const contextSchema = z.strictObject({
@@ -92,7 +97,11 @@ export type Environment = {
   readonly permissions: readonly Permission[]
   readonly read: (file: string) => Promise<string>
   readonly readBinary?: (file: string) => Promise<Uint8Array<ArrayBuffer>>
+  /** Ordered immutable views, up to limit bytes in total. Close on return or abort. */
+  readonly readChunks?: (file: string, limit: number, signal: AbortSignal) => AsyncIterable<Uint8Array>
   readonly stdin?: () => Promise<string>
+  /** Host-provided raw stdin. It shares ownership with the text channel. */
+  readonly stdinBytes?: (signal: AbortSignal) => AsyncIterable<Uint8Array>
   readonly signal?: AbortSignal
   readonly timeoutMs?: number
   /** Only a trusted host selects worker code. Each dispatch owns its workers. */
@@ -116,7 +125,9 @@ export function bindEnvironment(host: Environment): Environment {
     permissions: host.permissions,
     read: host.read.bind(host),
     readBinary: host.readBinary?.bind(host),
+    readChunks: host.readChunks?.bind(host),
     stdin: host.stdin?.bind(host),
+    stdinBytes: host.stdinBytes?.bind(host),
     signal: host.signal,
     timeoutMs: host.timeoutMs,
     trialPool: host.trialPool?.bind(host),

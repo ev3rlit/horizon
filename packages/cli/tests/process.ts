@@ -18,7 +18,7 @@ export const scout = [
   '5.5s',
 ]
 
-export function processRun(args: string[], input?: string, command = entry) {
+export function processRun(args: string[], input?: string | Uint8Array, command = entry) {
   const result = spawnSync(process.execPath, [...command, ...args], {
     cwd: root,
     input: input ?? '',
@@ -30,7 +30,7 @@ export function processRun(args: string[], input?: string, command = entry) {
   assert.equal(result.signal, null)
   return result
 }
-export function cli(args: string[], status = 0, input?: string) {
+export function cli(args: string[], status = 0, input?: string | Uint8Array) {
   const result = processRun([...args, '--json'], input)
   assert.equal(result.status, status, result.stderr || result.stdout)
   assert.equal(result.stderr, '')

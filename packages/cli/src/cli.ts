@@ -202,6 +202,7 @@ export async function runCli(
           transportUsesStdin
             ? {
                 ...env,
+                stdinBytes: undefined,
                 stdin: async () =>
                   reject(
                     'input.conflict',

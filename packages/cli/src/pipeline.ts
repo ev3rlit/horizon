@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { stdinArgument } from './options.js'
+import { binaryStdin, stdinArgument } from './options.js'
 import { asIssue } from './core.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { inputPath, readOperand, readSource, source, type Diagnose } from './input.js'
@@ -68,6 +68,12 @@ async function link({ env, registry }: Call, steps: Step[], forward = false) {
       ids.add(command.requestId)
       const args = command.arguments
       const channel = stdinArgument(op, args)
+      if (index > 0 && channel && binaryStdin(op, args, channel))
+        reject(
+          'pipeline.input',
+          ['arguments', channel],
+          '이전 단계는 JSON을 보냅니다. 바이너리 입력은 별도 파일이나 첫 단계의 표준 입력으로 지정하세요.',
+        )
       channels.push(channel !== undefined)
       if (index > 0 && !channel)
         reject(
@@ -111,6 +117,11 @@ async function runPipeline(call: Call, input: Input, fromStdin: boolean, forward
     const trace = { index, requestId: command.requestId, completed }
     let consumed = false
     const expects = channels[index]
+    function claimInput() {
+      if (!expects || consumed)
+        reject('input.conflict', ['arguments', 'stdin'], '선언한 입력은 한 번만 사용할 수 있습니다.')
+      consumed = true
+    }
     try {
       if (registry.resolve(command.verb, command.resource.kind).op !== operations[index])
         reject('pipeline.changed', ['steps', index], '실행 중에 단계의 등록 정보가 바뀌었습니다.')
@@ -118,14 +129,15 @@ async function runPipeline(call: Call, input: Input, fromStdin: boolean, forward
         command,
         {
           ...host,
+          stdinBytes:
+            index === 0 && host.stdinBytes
+              ? (signal) => {
+                  claimInput()
+                  return host.stdinBytes!(signal)
+                }
+              : undefined,
           async stdin() {
-            if (!expects || consumed)
-              reject(
-                'input.conflict',
-                ['arguments', 'stdin'],
-                '선언한 입력은 한 번만 사용할 수 있습니다.',
-              )
-            consumed = true
+            claimInput()
             if (index > 0) return wire
             return (
               host.stdin?.() ??

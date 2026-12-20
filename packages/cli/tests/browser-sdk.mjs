@@ -460,7 +460,19 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [music, stone]) files.push([input, await get(join(dir, input))])
   const chorus = builtins + 'chorus.pcm.yaml'
   files.push([chorus, await get(join(dir, chorus))])
+  const choir = 'chorus.f32le'
+  const bytes = Buffer.alloc(8 * 4)
+  ;[0.5, -0.5, -0.5, 0.5, 0, 0, 0, 0].forEach((sample, i) => bytes.writeFloatLE(sample, i * 4))
+  await writeFile(join(dir, choir), bytes)
+  files.push([choir, [...bytes]])
   const freight = [
+    {
+      ...request,
+      requestId: 'binary-chorus',
+      verb: 'query',
+      resource: { kind: 'meter' },
+      arguments: { file: music, pcm: choir, encoding: 'f32le', sampleRate: 4, channels: 2 },
+    },
     {
       ...request,
       requestId: 'new-music',
@@ -769,6 +781,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     await page.context().setOffline(true)
     const received = await page.evaluate(
       async ({ code, files, commands }) => {
+        for (const file of files) if (Array.isArray(file[1])) file[1] = Uint8Array.from(file[1])
         const url = URL.createObjectURL(
           new Blob(
             [
@@ -890,6 +903,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
     assert.equal(byId.get('new-music').value.analysis.kind, 'rms')
+    assert.deepEqual(byId.get('binary-chorus').value, byId.get('measure-chorus').value)
     assert.deepEqual(
       byId.get('measure-chorus').value.inputs.map(({ at, value }) => [at, value.level]),
       [

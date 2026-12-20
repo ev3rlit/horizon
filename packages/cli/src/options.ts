@@ -60,6 +60,19 @@ export function stdinArgument(op: Operation, args: Record<string, unknown>) {
   return target
 }
 
+/** A binary operand may consume host stdin, never a JSON value produced
+ * by a prior step. The schema also exposes this condition to SDK clients. */
+export function binaryStdin(op: Operation, args: Record<string, unknown>, channel?: string) {
+  if (!channel) return false
+  const schema: z.ZodType = op.args.shape[channel]
+  const when = schema.meta()?.['x-everlight-binary-when']
+  return (
+    !!when &&
+    typeof when === 'object' &&
+    Object.entries(when).every(([key, value]) => args[key] === value)
+  )
+}
+
 export function fields(op?: Operation) {
   const all = new Map<string, { key: string; type: unknown; schema: z.ZodType }>()
   for (const [key, schema] of Object.entries<z.ZodType>({ ...options, ...op?.args.shape })) {

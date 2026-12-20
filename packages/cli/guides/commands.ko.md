@@ -379,6 +379,27 @@ node -e "const a=require('node:assert/strict'), page=require('./chorus.reading.j
 
 `frames`는 읽은 전체 프레임 수, `pending`은 아직 측정 구간을 채우지 못한 프레임 수다. 엔진은 마지막 구간에 무음을 덧붙이지 않는다. `--emit replay`로는 완성된 구간의 입력만 최대 4,096건 내보낸다. 다음 명령이 미완성 구간까지 이어서 측정하지는 않는다.
 
+### 인터리브 PCM 파일과 파이프 읽기
+
+같은 표본을 왼쪽·오른쪽 순으로 번갈아 저장한다. `--encoding f32le`는 헤더가 없는 리틀 엔디언 32비트 부동소수점 입력이다. `--sample-rate`는 초당 프레임 수, `--channels`는 한 프레임의 채널 수다.
+
+```sh
+node -e "const b=Buffer.alloc(32)
+  ;[0.5,-0.5,-0.5,0.5,0,0,0,0].forEach((x,i)=>b.writeFloatLE(x,4*i))
+  process.stdout.write(b)" > chorus.f32le
+everlight query meter -f music.meter.json --pcm chorus.f32le \
+  --encoding f32le --sample-rate 4 --channels 2 --json > binary.reading.json
+node -e "require('node:assert/strict').deepEqual(
+  require('./binary.reading.json').value,require('./chorus.reading.json').value)"
+everlight query meter -f music.meter.json --pcm - --encoding f32le --sample-rate 4 --channels 2 \
+  --emit replay --pass-through < chorus.f32le |
+  everlight replay meter -f music.meter.json --replay - --at 500ms --json
+```
+
+- 입력은 256 MiB까지, 채널은 1~32개다. 긴 파일도 Node 호스트는 블록 단위로 읽는다. 압축 음원은 먼저 디코딩하고 채널 순서와 샘플링 레이트를 확인한다.
+- 프레임이 중간에서 잘리면 `pcm.truncated`가 발생한다. 유한하지 않거나 범위 밖인 샘플은 `audio.sample`의 `context.frame`과 `context.byteOffset`으로 찾는다. 프레임과 바이트 위치는 0부터 시작한다. 오류가 발생하면 이전 블록의 결과도 발행하지 않는다.
+- `--pcm -`는 표준 입력을 단독으로 사용한다. `--timeout`은 표준 입력을 읽는 전체 시간의 한도다. `run pipeline` 안에서 바이너리 표준 입력은 첫 단계에만 지정한다. 단계 사이에는 JSON을 전달한다. 바이너리 파일은 후속 단계에서도 지정할 수 있다.
+
 ### 단위가 있는 값으로 물체 만들기
 
 ```sh

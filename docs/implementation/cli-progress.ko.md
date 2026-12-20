@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H71 · 인터리브 Float32 파일과 바이너리 파이프
+
+- `packages/cli/src/{pcm,pcm-stream,node,main,protocol,service,cli,options,pipeline}.ts`, `tests/{process.ts,pcm-stream.test.ts,browser-sdk.mjs}`, `examples/worker.mjs`와 두 가이드. `query meter --pcm - --encoding f32le --sample-rate 48000 --channels 2`는 인터리브 표본을 채널로 나눠 `MeterPlan.stream`으로 누적한다. `readChunks`와 `stdinBytes`는 호스트가 명시적으로 제공한다. Node 파일은 경로·크기·종류를 검사한 뒤 64 KiB 단위로 읽는다. 브라우저 예제는 제공받은 `Uint8Array`만 사용한다.
+- `node --import tsx --test packages/cli/tests/pcm-stream.test.ts` 구현 전 실패한 6건 통과. 1바이트부터 불규칙한 크기의 입력과 배열 오프셋, 파일·파이프 일치, 잘린 프레임, 잘못된 표본의 바이트 위치, 4,096건 경계, 권한·취소·시간 초과·경로 이탈·첫 단계의 표준 입력 소유권을 대조했다. 오류가 발생하면 앞의 구간도 반환하지 않는다. 제한은 256 MiB, 1~32채널이다. 외부 디코더는 호출하지 않는다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/*.test.ts` 369건, `npm --prefix packages/cli run test:browser` 설치 예제 74블록·링크 55개·Chrome 67응답 통과. `artifacts/cli/phase-h71{,-focus,-before}.log`, `phase-h71-browser.json` 참조. 코어 세션이 별도로 작성한 `996e79c`의 `src/{core,review}.ts`와 `tests/part-review.test.ts`는 이 작업에서 제외했다. 해당 공개 API를 담은 코어 배포본으로 검증했다. 다음은 저장소의 두 녹음을 FFmpeg와 대조하고 신호로 구동한 자유 낙하의 최종 상태를 수치로 확인하는 일이다.
+
 ## 2026-12-20 KST · H70a · 설치 안내와 패키지 문서 링크 검증
 
 - 공유 브랜치에서 기존 커밋의 식별자가 바뀌었다. `git diff --exit-code a6d2085 442433d -- packages/cli docs/implementation/cli-progress.ko.md` 차이 없음. 변경 시점까지 CLI 커밋 94건. H67–69의 새 식별자는 차례로 `32009a1`, `861943d`, `442433d`였다. 이전 기록의 해시는 작업 당시 기준이다. 현재 이력은 `git log --oneline -- packages/cli docs/implementation/cli-progress.ko.md`로 확인한다.

@@ -51,7 +51,7 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 
 ## Web Worker에서 호출하기
 
-[Worker 예제](../examples/worker.mjs)를 소비 프로젝트의 브라우저 번들러가 처리하는 모듈로 추가한다. Worker에 보낼 메시지는 `{command, files}`다. `command`는 `--emit-command`로 내보낸 요청이다. `files`에는 `[[이름, UTF-8로 해석한 문자열], …]`을 전달한다. 예를 들어 Scout를 검사할 때는 명령의 `file`과 `replay`에 대응하는 두 항목을 전달한다.
+[Worker 예제](../examples/worker.mjs)를 소비 프로젝트의 브라우저 번들러가 처리하는 모듈로 추가한다. Worker에 보낼 메시지는 `{command, files}`다. `command`는 `--emit-command`로 내보낸 요청이다. `files`에는 `[[이름, UTF-8로 해석한 문자열], …]`을 전달한다. 예를 들어 Scout를 검사할 때는 명령의 `file`과 `replay`에 대응하는 두 항목을 전달한다. 바이너리 PCM은 `[이름, Uint8Array]`로 보내고 `arguments`에는 `pcm` 파일 이름과 `encoding`, `sampleRate`, `channels`를 지정한다. 명령 JSON에 표본 배열을 넣지 않는다.
 
 이 호스트의 프로젝트는 `.`이고 전달받은 문서만 읽는다. 읽기와 실행, `preview source` 같은 미리보기를 허용한다. 누락된 파일을 네트워크나 로컬 디스크에서 찾지 않는다. 편집, 세션 제어와 작업 공간 권한은 없다. 응답은 `worker.onmessage`에서 `event.data.requestId`로 원래 요청과 연결한다. 요청마다 고유한 ID를 사용하고 작업이 끝나면 `worker.terminate()`로 정리한다.
 
@@ -69,6 +69,7 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 | --- | --- |
 | `project`, `permissions`, `checkProject` | 요청을 실행하기 전에 선택한 대상과 허용 범위를 확인한다. 명령에서 권한을 부여하지 않는다. |
 | `read`, `readBinary`, `stdin` | 파일·바이너리·단일 문서 입력 경로를 연결한다. 저장소 범위와 용량, 취소·기한을 호스트에서 검사한다. |
+| `readChunks(file, limit, signal)`, `stdinBytes(signal)` | 선택적인 바이너리 입력이다. `AsyncIterable<Uint8Array>`로 순서대로 전달하고 취소 또는 조기 반환 시 자원을 회수한다. `readChunks`가 없으면 파일은 `readBinary`로 한 번 읽는다. `stdinBytes`와 `stdin`은 한 요청에 함께 사용할 수 없다. |
 | `documents.revision`, `check`, `commit` | 동일한 바이트에는 동일한 버전을 반환한다. `check`는 파일을 만들지 않는다. `commit`은 기준 버전이 현재 버전과 맞을 때만 교체한다. `null`은 신규 생성이다. |
 | `listFiles`, `subscribeFile`, `onEvent` | 목록과 파일 변경 알림, 성공적으로 전달한 이벤트를 처리한다. 알림을 합쳐도 이력의 순번을 기준으로 읽는다. `close`는 구독을 해제한다. |
 | `plugins` | `everlight-engine/plugins`의 `registry(...)`로 만든 신뢰하는 구현 목록이다. 지정하면 예제 패키지 목록을 대체한다. 빈 등록소도 허용한다. 선택 파일에서 코드 경로나 설치 URL을 읽지 않는다. |

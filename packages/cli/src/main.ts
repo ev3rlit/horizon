@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { runCli } from './cli.js'
 import { createRegistry } from './index.js'
-import { localEnvironment, readStdin } from './node.js'
+import { localEnvironment, readStdin, readStdinBytes } from './node.js'
 
 const controller = new AbortController()
 function cancel() {
@@ -32,6 +32,7 @@ try {
       const host = localEnvironment(command.context.project, {
         signal: controller.signal,
         stdin: () => readStdin(timeout, controller.signal),
+        stdinBytes: readStdinBytes,
       })
       return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
     },
