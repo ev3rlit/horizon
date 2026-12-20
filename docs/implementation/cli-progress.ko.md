@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E23b · 필드 경로 자동완성의 유효한 예시
+
+- EML-4·6의 A 경로 `Health.current`. 고정한 통합 사본의 전수 검사에서 `create effect path`가 실패했다. `referenceSchema.shape.path`는 필드 배열을 요구하는데 예시가 없어 검사기가 문자열을 사용했다. `packages/cli/src/field-operand.ts`에 JSON Schema 예시 `["current"]`를 선언했다. 엔진 검증 규칙과 검사 범위는 그대로다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{completion-conditions,field-operands}.test.ts` 7/7, 조건이 있는 119개 명령의 부분 입력 15,850개 및 CLI 전용 타입 검사 통과. `artifacts/cli/phase-e24-{options-before,examples,examples-types}.log`. 이전 고정본의 나머지 실패와 새 고정본 전체 검사는 별도 확인한다. 다음은 관계 선언·조회 예제의 문서 실행 결과를 대조하는 것이다.
+
 ## 2026-12-20 KST · E23 · 조립된 질의·관계·타입·템플릿의 선언 위치
 
 - A·B와 EML-4·6·8. `packages/cli/src/{game-authoring,game-origins}.ts`에서 실패한 조립의 공개 `expandGame` 관찰자와 입력 문서를 연결했다. 엔진 경로와 오류는 보존하고 실제 수정할 문서, 조각 번호, 선언 주소를 돌려준다. 교체된 엔티티, 공용 타입으로 빠진 의존성 다음의 컴포넌트, 두 상속 값의 충돌, 여러 조각을 낸 기능도 검사했다. `guides/commands.ko.md`에 읽는 법을 적었다.

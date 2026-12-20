@@ -6,9 +6,9 @@ import { reject } from './protocol.js'
 
 export const fieldOptions = {
   via: entityId.describe('Relation to a component on another entity').optional(),
-  path: referenceSchema.shape.path.describe(
-    'JSON array of field names below the component, e.g. ["current"]',
-  ),
+  path: referenceSchema.shape.path
+    .describe('JSON array of field names below the component, e.g. ["current"]')
+    .meta({ examples: [['current']] }),
 }
 
 // A dotted operand begins with an entity. Local refs and relation targets
