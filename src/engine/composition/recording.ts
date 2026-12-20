@@ -164,9 +164,9 @@ export function* advanceReplay(sim: Simulation, schedule: ReplayPlan['schedule']
   let sample = nextSample()
   for (let n = 0; n < 200000; n++) {
     const target = Math.min(sample, end, sim.nextTick ?? Infinity)
-    const result = sim.tryAdvanceTo(target / 1e6)
+    const result = sim.tryAdvanceToTick(target)
     if (target === sample) sample = nextSample()
-    const tick = ticks(sim.time)
+    const tick = sim.tick
     yield { tick, ...(!result.ok && { error: result.error }) }
     // A failed clock sample rolls back time. With no new input a retry
     // would hit the same expiry forever, so return after reporting it.

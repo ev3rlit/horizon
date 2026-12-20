@@ -771,3 +771,32 @@ run.dispose()
 ```
 
 반응 규칙의 `reads`는 조건과 효과의 전체 읽기 집합이다. `watches`는 조건을 다시 평가할 입력이다. `Pad.touch`가 바뀌어 조건이 거짓에서 참이 될 때만 `since`를 덮어쓴다. 시간이나 진폭을 효과에서만 읽으면 그 순간까지 계산된 값을 얻는다. 관련 없는 쓰기는 이 규칙의 실패 경로나 `atomic`의 복원 대상에 포함되지 않는다. 시간 자체에 대한 판정은 `when(frequency(60), guard(above(gameTime(), 1), …))`처럼 표본 시각을 정해야 한다.
+
+## 정수 시각으로 두 사건의 간격 재기
+
+`gameTick()`과 `gameTime()`은 같은 시뮬레이션 시계를 읽는다. 전자는 정수 마이크로초, 후자는 초다. 둘 다 그래프의 `$time`을 읽고 타이머나 입력이 발생한 시점에서 평가된다. 시간 자체는 반응 조건의 깨우기 신호로 사용할 수 없다.
+
+```js
+import assert from 'node:assert/strict'
+import { game, entity, component, derive, compileGame, event, gameTick,
+  when, ref, set, add, multiply, restoreGame } from 'everlight-engine/composition'
+
+const watch = entity('Relay',
+  component('start', 0),
+  when(event('start'), set('start', gameTick())),
+  derive('elapsed', add(gameTick(), multiply(-1, ref('start')))),
+)
+const run = compileGame(game(watch)).create()
+run.advanceToTick(1_000_001)
+run.send('start')
+const copy = restoreGame(JSON.parse(JSON.stringify(run.snapshot())))
+assert.deepEqual(copy.tryAdvanceToTick(1_000_004), { ok: true, value: 1_000_004 })
+assert.equal(copy.read(ref('Relay', 'elapsed')), 3)
+assert.equal(run.tick, 1_000_001)
+run.dispose()
+copy.dispose()
+```
+
+`advanceToTick`과 `tryAdvanceToTick`의 인자는 절대 시각이다. 현재 틱부터 `Number.MAX_SAFE_INTEGER - 86_400_000_000`까지 정수만 받는다. 상한은 24시간 뒤 예약을 안전하게 표현할 여유를 남긴다. 거부하면 `runtime.time`과 `committed: false`를 받는다. 같은 틱에 남은 예약은 재시도할 수 있다.
+
+긴 실행에서는 정수 틱 둘이 초로 환산했을 때 같은 값일 수 있다. `run.advanceTo(run.time)`은 현재 틱을 유지한다. 정확한 시각을 옮길 때는 `run.tick`과 `advanceToTick`을 사용한다. 읽기 전용 수식에 시각을 직접 지정하지 않으면 `ObservationPort.tick`을 먼저 읽고, 없으면 `time`을 마이크로초로 반올림한다. 한 번의 평가에서 시계는 한 번만 읽는다.

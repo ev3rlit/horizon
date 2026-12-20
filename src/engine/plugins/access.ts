@@ -43,6 +43,7 @@ export function enforce(
     switch (node.kind) {
       case 'payload':
       case 'gameTime':
+      case 'gameTick':
       case 'sine':
       case 'at':
       case 'every':

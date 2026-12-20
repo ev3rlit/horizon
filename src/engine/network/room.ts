@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
 import {
   asIssue,
   attempt,
@@ -44,6 +44,7 @@ export interface Room {
   outbox(): readonly QueuedOutput[]
   acknowledge(through: number): Promise<Result<number>>
   advanceTo(time: number): Promise<Result<number>>
+  advanceToTick(tick: number): Promise<Result<number>>
   send(event: string, value?: EventValue, entity?: string): Promise<Result<readonly Output[]>>
   close(): Promise<void>
 }
@@ -184,7 +185,14 @@ export function rooms(plan: RoomPlan, store: SaveStore) {
       const candidate = stage(session, peers, state.snapshot)
       try {
         const result = execute(candidate.host)
-        if (peer !== undefined && !result.ok) return result
+        if (!result.ok) {
+          if (peer !== undefined) return result
+          // A rejection may still consume a scheduled input, advance the
+          // clock or follow an earlier commit. Preserve that progress. A
+          // remote rule rejection is a successful message with a receipt.
+          if (!candidate.emitted.length && sameData(candidate.host.snapshot(), state.snapshot))
+            return result
+        }
         const saved = await publish(candidate, state.outbox)
         return saved.ok ? result : saved
       } finally {
@@ -236,6 +244,7 @@ export function rooms(plan: RoomPlan, store: SaveStore) {
         })
       },
       advanceTo: (time: number) => enqueue(() => change((host) => host.advanceTo(time))),
+      advanceToTick: (tick: number) => enqueue(() => change((host) => host.advanceToTick(tick))),
       send(event: string, value: EventValue = 1, entity?: string) {
         // Freeze the message before waiting behind any asynchronous store write.
         if (!accepting) return Promise.resolve(closed())

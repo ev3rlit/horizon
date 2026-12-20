@@ -2,7 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   after,
+  at,
+  reject,
+  sequence,
   component,
+  derive,
+  gameTick,
   emit,
   entity,
   event,
@@ -343,4 +348,98 @@ test('The outbox limit rolls back a whole candidate, including its delivery numb
   assert.equal(next.outbox()[4095].index, 4095)
   assert.equal(next.outbox()[4095].revision, 4)
   await next.close()
+})
+
+test('Room archives, receipts and independent peers distinguish adjacent integer ticks sharing the same second value', async () => {
+  const current = ref('Stage', 'elapsed')
+  const program = compileNetwork(
+    network(
+      entity('Stage', derive('elapsed', gameTick()), when(event('mark'), emit('stamp', gameTick()))),
+      command('mark', 'mark', 'Stage'),
+      grant('Ada', 'mark'),
+      replicate(current, serverOnly()),
+    ),
+  )
+  const rooms = program.rooms(memoryStore())
+  const first = value(await rooms.create('clock'))
+  const left = Number.MAX_SAFE_INTEGER - 86400e6 - 2
+  assert.equal(left / 1e6, (left + 1) / 1e6)
+  assert.equal(value(await first.advanceToTick(left)), left)
+  const { player, link } = await connect(first)
+  assert.equal(player.tick, left)
+  assert.equal(player.read(current), left)
+  const receipt = value(await link.send(value(player.act('mark'))))
+  assert.equal(receipt.tick, left)
+  assert.equal(first.outbox()[0].output.value, left)
+  const revision = first.revision
+  code(await first.advanceToTick(left + 3), 'runtime.time')
+  assert.equal(first.revision, revision)
+  await first.close()
+  const loaded = value(await rooms.resume('clock'))
+  assert.equal(loaded.tick, left)
+  assert.equal(loaded.read(current), left)
+  assert.equal(value(await loaded.advanceToTick(left + 1)), left + 1)
+  const { player: late } = await connect(loaded, 'Bo')
+  assert.equal(late.tick, left + 1)
+  assert.equal(late.read(current), left + 1)
+  assert.equal(loaded.archive().snapshot.tick, left + 1)
+  await loaded.close()
+})
+
+test('Failed host operations persist only the consumed part of a step, including scheduled failures and earlier output', async () => {
+  const n = ref('Gate', 'count')
+  const plan = compileNetwork(
+    network(
+      entity(
+        'Gate',
+        component('count', 0),
+        when(event('refuse'), reject('gate.closed')),
+        when(event('use'), sequence(increment('count', 1), emit('moved'), reject('gate.stuck'))),
+        when(at(seconds(1)), reject('gate.busy')),
+      ),
+      replicate(n, serverOnly()),
+    ),
+  )
+  const store = memoryStore()
+  let writes = 0
+  const rooms = plan.rooms({
+    read: (...args) => store.read(...args),
+    write: (...args) => {
+      writes++
+      return store.write(...args)
+    },
+  })
+  const first = value(await rooms.create('checkpoint', { inputs: [{ event: 'refuse', at: 1 }] }))
+  const initial = first.archive()
+  code(await first.advanceTo(-1), 'runtime.time')
+  code(await first.send('refuse'), 'gate.closed')
+  code(await first.send('other'), 'input.event')
+  assert.equal(first.revision, initial.revision)
+  assert.equal(writes, 1)
+  assert.deepEqual(first.archive(), initial)
+  code(await first.advanceToTick(1000000), 'gate.busy')
+  assert.equal(first.revision, 2)
+  assert.equal(first.tick, 1000000)
+  assert.equal(first.snapshot().cursor, 0)
+  await first.close()
+  const second = value(await rooms.resume('checkpoint'))
+  code(await second.advanceTo(1), 'gate.closed')
+  assert.equal(second.revision, 4)
+  assert.equal(second.snapshot().cursor, 1)
+  code(await second.send('use'), 'gate.stuck')
+  assert.equal(second.revision, 5)
+  assert.equal(second.read(n), 1)
+  assert.deepEqual(
+    second.outbox().map((x) => x.output.name),
+    ['moved'],
+  )
+  await second.close()
+  const final = value(await rooms.resume('checkpoint'))
+  assert.equal(value(await final.advanceToTick(1000001)), 1000001)
+  assert.equal(final.read(n), 1)
+  assert.deepEqual(
+    final.outbox().map((x) => x.output.name),
+    ['moved'],
+  )
+  await final.close()
 })

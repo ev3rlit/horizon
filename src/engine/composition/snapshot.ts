@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lastSimulationTick } from '../chrono/ticks.js'
 import { invalidValue } from './fields.js'
 import { occurrences } from './frequency.js'
 import { checkTree, sameData } from '../declarations.js'
@@ -14,7 +15,7 @@ export const snapshotSchema = z.strictObject({
   kind: z.literal('everlight.snapshot'),
   version: z.literal(1),
   game: gameSchema,
-  tick: integer.max(Number.MAX_SAFE_INTEGER - 86400e6),
+  tick: integer.max(lastSimulationTick),
   seed: z.uint32(),
   inputs: replaySchema,
   cursor: integer,

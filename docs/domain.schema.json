@@ -2044,6 +2044,19 @@
               "properties": {
                 "kind": {
                   "type": "string",
+                  "const": "gameTick"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
                   "const": "call"
                 },
                 "id": {

@@ -9,6 +9,7 @@ import {
   component,
   game,
   gameTime,
+  gameTick,
   derive,
   ref,
   frequency,
@@ -67,6 +68,11 @@ const height = scalarField(map, 'm', [0, 2, 2, 4])
 const wind = scalarField(map, 'm/s', [10, 10, 14, 14])
 const timer = game(entity('Meter', derive('seconds', gameTime())))
 accept('game', timer, 'simulation clock')
+const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
+accept('game', integerClock, 'integer simulation clock')
+reject('game', integerClock, 'tick cannot carry a second clock', (data) => {
+  data.entities[0].components[0].value.tick = 1
+})
 reject('game', timer, 'clock payload', (data) => {
   data.entities[0].components[0].value.time = 5
 })

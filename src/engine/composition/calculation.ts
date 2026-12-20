@@ -48,7 +48,7 @@ type Bindings<T> = {
 }
 /** Game instructions read prelinked slots. Read-only observations bind the
  * same algebra and predicates to a host-supplied port instead. */
-export function calculation<T extends { time: number; payload: EventValue }>({
+export function calculation<T extends { tick: number; payload: EventValue }>({
   registry,
   folded,
   source,
@@ -99,14 +99,17 @@ export function calculation<T extends { time: number; payload: EventValue }>({
           'input.unknownField',
         )
       }
+      case 'gameTick':
+        reads.add(clock)
+        return (ctx) => ctx.tick
       case 'gameTime':
         reads.add(clock)
-        return (ctx) => ctx.time
+        return (ctx) => ctx.tick / 1e6
       case 'sine': {
         reads.add(clock)
         const rate = (2 * Math.PI) / node.period
         failures.push({ code: 'math.nonFinite', path })
-        return (ctx) => checked(Math.sin(ctx.time * rate + node.phase), path)
+        return (ctx) => checked(Math.sin((ctx.tick / 1e6) * rate + node.phase), path)
       }
       default: {
         const a = operand(node.left, [...path, 'left'])

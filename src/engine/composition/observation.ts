@@ -14,9 +14,10 @@ import type { OperationSite } from './algebra.js'
 export interface ObservationPort {
   read(ref: Ref): number
   readonly time?: number
+  readonly tick?: number
   readonly graph?: GameGraph
 }
-type Context = { port: ObservationPort; time: number; payload: number }
+type Context = { port: ObservationPort; tick: number; payload: number }
 export type Observation<T extends boolean | number> = Readonly<{
   ir: T extends boolean ? Condition : Expression
   reads: readonly string[]
@@ -25,6 +26,16 @@ export type Observation<T extends boolean | number> = Readonly<{
   failures: readonly { code: string; path: SourcePath }[]
   evaluate(port: ObservationPort, at?: number): Result<T>
 }>
+function observationTick(port: ObservationPort, at?: number) {
+  let tick = at === undefined ? port.tick : undefined
+  if (tick === undefined) {
+    const time = at === undefined ? port.time : at
+    if (typeof time === 'number' && time >= 0) tick = ticks(time)
+  }
+  if (tick === undefined || !Number.isSafeInteger(tick) || tick < 0)
+    throw new EngineFault(issue('observation.clock', { context: { source: clock } }))
+  return tick === 0 ? 0 : tick
+}
 function missing(path: SourcePath, subject: string): never {
   throw new EngineFault(issue('observation.reference', { phase: 'compile', path, context: { subject } }))
 }
@@ -81,16 +92,14 @@ export function observations(layout: Layout) {
         operations,
         failures,
         evaluate(port: ObservationPort, at?: number) {
+          let sample: number | undefined
           return attempt(
             () =>
               compute({
                 port,
                 payload: 0,
-                get time() {
-                  const time = at ?? port.time
-                  if (time === undefined || time < 0 || !Number.isSafeInteger(ticks(time)))
-                    throw new EngineFault(issue('observation.clock', { context: { source: clock } }))
-                  return ticks(time) / 1e6
+                get tick() {
+                  return (sample ??= observationTick(port, at))
                 },
               }),
             'runtime',

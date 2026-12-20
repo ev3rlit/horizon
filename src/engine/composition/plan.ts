@@ -18,12 +18,13 @@ import type {
 } from './schema.js'
 import { eventContracts } from './fields.js'
 import { checkPort, checkPortUse, portClocks } from './ports.js'
+import { ticks } from '../chrono/ticks.js'
 import { frequencyOf, type Frequency } from './frequency.js'
 
 type Path = (string | number)[]
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
-export const ticks = (seconds: number) => Math.round(seconds * 1e6)
-type Context = { values: Float64Array; time: number; payload: EventValue }
+export { ticks }
+type Context = { values: Float64Array; tick: number; payload: EventValue }
 type Compute = (context: Context) => number
 type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }

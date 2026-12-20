@@ -47,6 +47,7 @@ import {
   invalidSeed,
   prepareInputs,
   requestedTick,
+  checkedTick,
   unknownEvent,
   type TriggerSource,
   type ErrorHandling,
@@ -234,7 +235,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
   private base: Float64Array
-  private readonly ctx: { values: Float64Array; time: number; payload: EventValue }
+  private readonly ctx: { values: Float64Array; tick: number; payload: EventValue }
   private schedule: Scheduler<Resume>
   private dirty: Uint8Array
   private edges: Uint8Array
@@ -267,7 +268,6 @@ class Simulation {
   private readonly diagnostics: EngineIssue[] = []
   private earliest = Infinity
   private latest = -1
-  private now = 0
   private due = Infinity
   private active = false
   private branch = 0
@@ -289,7 +289,7 @@ class Simulation {
     this.seed = options.seed ?? 0
     if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff) invalidSeed()
     this.base = layout.initial.slice()
-    this.ctx = { values: layout.initial.slice(), time: 0, payload: 0 }
+    this.ctx = { values: layout.initial.slice(), tick: 0, payload: 0 }
     this.schedule = new Scheduler(layout.timers)
     this.due = this.schedule.due
     if (inputs.length) this.due = Math.min(this.due, ticks(inputs[0].at))
@@ -304,8 +304,7 @@ class Simulation {
   static from(layout: Layout, s: Snapshot, observers: Observers) {
     const parts = unpack(layout, s)
     const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true)
-    run.now = s.tick
-    run.ctx.time = s.tick / 1e6
+    run.ctx.tick = s.tick
     run.revision = s.revision
     run.generations = parts.generations
     run.births.set(s.births)
@@ -335,7 +334,7 @@ class Simulation {
         kind: 'everlight.snapshot',
         version: 1,
         game: this.ir,
-        tick: this.now,
+        tick: this.tick,
         seed: this.seed,
         inputs: this.inputs.map((input) => ({ ...input })),
         cursor: this.cursor,
@@ -449,7 +448,10 @@ class Simulation {
     return Number.isFinite(this.due) ? this.due : null
   }
   get time() {
-    return this.ctx.time
+    return this.ctx.tick / 1e6
+  }
+  get tick() {
+    return this.ctx.tick
   }
   private slot(ref: Ref) {
     this.usable()
@@ -579,8 +581,7 @@ class Simulation {
             this.inputs,
             true,
           )
-          next.now = this.now
-          next.ctx.time = this.time
+          next.ctx.tick = this.tick
           next.cursor = this.cursor
           next.revision = this.revision + 1
           if (next.revision > 0xffffffff)
@@ -610,7 +611,7 @@ class Simulation {
               const id = timer.action.id
               const position = rules.has(id)
                 ? timers.get(id)
-                : { due: this.now + timer.first, origin: this.now }
+                : { due: this.tick + timer.first, origin: this.tick }
               if (!position) return []
               return [
                 { ...timer, first: position.due, ...(timer.frequency && { origin: position.origin }) },
@@ -619,11 +620,11 @@ class Simulation {
           )
           const flow = saveFlow(this.schedule.waits(), (id) => rules.has(id))
           const cancelledWaits = this.schedule.waiting - flow.waits.length
-          for (const entry of restoreFlow(layout, flow, this.now))
+          for (const entry of restoreFlow(layout, flow, this.tick))
             next.schedule.defer(entry.due, entry.resume)
           next.initialize()
           next.findNext()
-          next.advanceTo(this.time)
+          next.advanceToTick(this.tick)
           for (const [key, slot] of layout.slots) {
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
@@ -677,9 +678,8 @@ class Simulation {
     this.births = next.births
     this.base = next.base
     this.ctx.values = next.ctx.values
-    this.ctx.time = next.ctx.time
+    this.ctx.tick = next.tick
     this.ctx.payload = 0
-    this.now = next.now
     this.schedule = next.schedule
     this.due = next.due
     this.dirty = next.dirty
@@ -747,7 +747,7 @@ class Simulation {
     if (list) {
       let size = 0
       for (const modifier of list) {
-        if (modifier.end <= this.now) {
+        if (modifier.end <= this.tick) {
           if (this.options.onEffect)
             notify(this.lifecycle, 'expire', this.time, this.layout.names[slot], modifier)
           this.modifierCount--
@@ -755,7 +755,7 @@ class Simulation {
           continue
         }
         list[size++] = modifier
-        value += contribution(modifier, this.now)
+        value += contribution(modifier, this.tick)
         this.due = Math.min(this.due, modifier.end)
         if (modifier.pulse) rule = modifier.rule
       }
@@ -856,7 +856,7 @@ class Simulation {
     if (op.kind === 'wait') {
       if (complete)
         this.deferrals.push({
-          time: this.now + op.duration,
+          time: this.tick + op.duration,
           resume: { owner: action.id, done: complete, recovery },
         })
     } else if (op.kind === 'sequence') {
@@ -969,7 +969,7 @@ class Simulation {
       action,
       this.writes,
       this.layout,
-      this.now,
+      this.tick,
       this.generations.get(action.entity)!,
       this.base,
       this.modifiers,
@@ -1022,7 +1022,7 @@ class Simulation {
       throw new EngineFault({
         ...problem,
         path: problem.path.length ? problem.path : action.path,
-        context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.now },
+        context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.tick },
       })
     } finally {
       if (this.writes.length) this.writes.length = 0
@@ -1031,8 +1031,14 @@ class Simulation {
   /** A stage is visible only when its derived values and rising edges have
    * settled. Earlier sequence stages stay committed. Waits enter the heap
    * after that boundary, so a failed wave cannot leave an orphaned resume. */
-  private stage(action?: Action, body?: Instruction[], done?: Done, recovery?: Recovery, at = this.now) {
-    const now = this.now,
+  private stage(
+    action?: Action,
+    body?: Instruction[],
+    done?: Done,
+    recovery?: Recovery,
+    at = this.tick,
+  ) {
+    const now = this.tick,
       count = this.modifierCount,
       output = this.outputs.length,
       ready = this.ready.length,
@@ -1042,8 +1048,7 @@ class Simulation {
     try {
       if (action) this.run(action, body, done, recovery)
       else {
-        this.now = at
-        this.ctx.time = at / 1e6
+        this.ctx.tick = at
         this.mark(this.layout.temporal)
         for (const [slot, list] of this.modifiers) {
           this.remember(slot, true)
@@ -1085,8 +1090,7 @@ class Simulation {
       this.dirty.fill(0)
       this.earliest = Infinity
       this.latest = -1
-      this.now = now
-      this.ctx.time = now / 1e6
+      this.ctx.tick = now
       this.findNext()
       const problem = asIssue(error)
       if (problem.context.tick !== undefined) throw error
@@ -1213,11 +1217,11 @@ class Simulation {
       this.ready.length = 0
       if (!this.failures.size) return
       const group = this.failures.innermost()
-      const related = this.schedule.collect(this.now, (r) => belongsTo(group, r.recovery))
+      const related = this.schedule.collect(this.tick, (r) => belongsTo(group, r.recovery))
       if (related.length) {
         for (const resume of related) this.complete(resume.done)
         this.findNext()
-      } else this.recoverStage(this.failures.finish(group, this.now), group.recovery)
+      } else this.recoverStage(this.failures.finish(group, this.tick), group.recovery)
     }
   }
   private flush(interruption?: EngineIssue, capture?: Sent) {
@@ -1273,7 +1277,7 @@ class Simulation {
         issue('delivery.failed', {
           phase: 'effect',
           message: '확정된 변경을 전달하지 못했습니다.',
-          context: { committed: true, tick: this.now, count: failures.length },
+          context: { committed: true, tick: this.tick, count: failures.length },
           cause: asIssue(failures[0], 'effect', 'delivery.receiver'),
         }),
       )
@@ -1383,6 +1387,12 @@ class Simulation {
       return eventBuffer(this.buffers, capacity)
     })
   }
+  tryAdvanceToTick(tick: number) {
+    return attempt(() => {
+      this.advanceToTick(tick)
+      return this.tick
+    })
+  }
   tryAdvanceTo(time: number) {
     return attempt(() => {
       this.advanceTo(time)
@@ -1409,10 +1419,9 @@ class Simulation {
     }
   }
   private sample(t: number) {
-    if (t === this.now) return
+    if (t === this.tick) return
     if (!this.layout.temporal.length && !this.modifiers.size) {
-      this.now = t
-      this.ctx.time = t / 1e6
+      this.ctx.tick = t
       return
     }
     this.stage(undefined, undefined, undefined, undefined, t)
@@ -1421,8 +1430,15 @@ class Simulation {
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
   advanceTo(seconds: number) {
     this.checkIdle()
-    const target = requestedTick(seconds, this.now)
-    if (target === this.now && this.due > target) return
+    this.advance(requestedTick(seconds, this.tick))
+  }
+  /** Absolute integer microseconds. Avoid a lossy detour through seconds. */
+  advanceToTick(tick: number) {
+    this.checkIdle()
+    this.advance(checkedTick(tick, this.tick))
+  }
+  private advance(target: number) {
+    if (target === this.tick && this.due > target) return
     this.active = true
     let source: TriggerSource = 'clock'
     this.committed = false

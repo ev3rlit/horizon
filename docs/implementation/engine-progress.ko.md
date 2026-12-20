@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 초 단위에서 겹치는 실행 시각과 실패한 방 저장 수정
+
+- `51865e6` 뒤 `src/engine/chrono/ticks.ts`와 `composition/{schema,dsl,calculation,plan,input,simulation,snapshot,observation,recording,frame}.ts`, `plugins/access.ts`에서 `gameTick()`과 `run.tick`으로 정수 마이크로초를 읽는다. `advanceToTick`과 `tryAdvanceToTick`, [수식과 재생](../algebra.ko.md#정수-시각으로-두-사건의-간격-재기), [서버와 저장 방](../network.ko.md)에 연결했다. `network/{server,room}.ts`에서 호스트 거부가 상태나 출력에 영향을 주지 않을 때 저장하지 않는다. 원격 거부의 수신증과 실제로 소비한 예약은 저장한다.
+- `artifacts/engine/clock-roundtrip-red.log`에서 9007112854740989와 9007112854740990이 같은 초로 변환됐다. `tick-precision-first.log`에서 `wait`의 기존 1 ms 하한을 확인하고 1,001 µs 예약의 마지막 1 µs에 복원했다. `tick-revisions-red.log`에서 변경 없는 거부 3건에 쓰기 3건이 더 생겼고 `tick-invalid-port-red.log`에서는 문자열 시각을 허용했다. `tests/composition-{game-time,network-room}.test.ts`가 상한 직전 연속 4,096틱, 타이머·입력·부분 확정·수신증·저장 복구를 검증한다.
+- `tick-hardening.log` 타입·코어·합성 567건, `tick-all.log` 전체 975건, `tick-network.log` 44건, `tick-network-browser.log` WebSocket·WebRTC·IndexedDB, `tick-results.log` 11개 월드 검증을 통과했다. `tick-consumer.log`는 설치 SDK와 문서 예제 통과이며 마지막 외부 관측 포트 타입 보강 전의 패키지다. `clock-micros-isolated.log`에서 별도 체크아웃의 스키마 38개·정상/오류 각 32건과 월드를 확인했다. `tick-isolated-final.log`에 최신 포트 보강 포함 17건과 타입을 남겼다. `docs/world.schema.json`에는 별도 생성한 13줄만 담고 기존 변경을 보존했다.
+- `tick-baseline.log`와 `tick-results.log`에서 이벤트 벤치마크의 편차가 컸다. `tick-abba.log`는 이전 커밋과 현재를 교차로 50회씩 측정했다. 4,096개체의 8,192회 이벤트 처리 시간은 각각 2.44~182.03 ms와 2.79~166.01 ms였다. 두 집단의 분산이 커 속도 변화는 판단하지 않는다.
+- 다음은 `tests/composition-playhead.test.ts`의 `playhead-red.log`로 시작한 독립 재생 시계다. 4,096번의 명령과 복원, 접촉 에지의 신호 출력을 대조한다.
+
 ## 2026-12-20 KST · 고정 시각에서 속도별 자세 비교
 
 - `c1b9672` 뒤 `src/engine/animation/{profile,tree,blend,index}.ts`의 `preview`로 해석한 단위와 채널별 값만 복사한다. `review.ts`·`language/{links,index}.ts`에서 첫 클립의 채널을 제안하고 정의로 이동한다. `src/studio/{SourceInspector,SourceCurve,BlendPlot,TrackPlot}.tsx`와 `source-inspector.css`에서 탐색 중 새 작업자를 만들지 않는다. [애니메이션](../animation.ko.md)과 [언어 도구](../language-server.ko.md), [검증 기록](../roadmap/verified-engine.ko.md)을 갱신했다.

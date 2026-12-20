@@ -151,7 +151,7 @@ export function timeline(score: Score, seed: number) {
     const run = authored.prepare({
       onEmit: emit,
       onError(error, handling) {
-        history.record(ticks(run.time), error, handling)
+        history.record(run.tick, error, handling)
         if (active) errors.deliver(error, handling)
       },
     })
@@ -185,7 +185,7 @@ export function timeline(score: Score, seed: number) {
   }
   function seek(t: number, play = false) {
     idle()
-    const now = ticks(state.run.time)
+    const now = state.run.tick
     const target = requestedTick(t, now, true)
     if (target < now) {
       reset()
@@ -265,7 +265,7 @@ export function timeline(score: Score, seed: number) {
       return attempt(() => {
         idle()
         const input = inputSchema.parse({
-          at: requestedTick(t, ticks(state.run.time), true) / 1e6,
+          at: requestedTick(t, state.run.tick, true) / 1e6,
           event,
           value: captureValue(plan.fieldsFor(event), value, event, entity),
           ...(entity !== undefined && { entity }),

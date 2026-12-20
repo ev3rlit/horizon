@@ -1,5 +1,4 @@
 import { checkTree, freeze } from '../declarations.js'
-import { ticks } from '../composition/plan.js'
 import type { GamePlan, SimulationOptions } from '../composition/simulation.js'
 import { id, type Ref, type EventValue } from '../composition/schema.js'
 import { EngineFault, attempt, issue, type Result } from '../result.js'
@@ -79,7 +78,7 @@ export function createHost(
   }
   function publish(peer: string, p: Peer, after?: number): Packet {
     const cursor = p.cursor + 1,
-      tick = ticks(run.time)
+      tick = run.tick
     const header = {
       version: 1 as const,
       peer,
@@ -179,7 +178,7 @@ export function createHost(
         epoch: p.epoch,
         session,
         sequence,
-        tick: ticks(run.time),
+        tick: run.tick,
         result,
       })
       p.processed = sequence
@@ -228,7 +227,13 @@ export function createHost(
       return run.snapshot()
     },
     get tick() {
-      return ticks(run.time)
+      return run.tick
+    },
+    advanceToTick(tick: number) {
+      return mutate(() => {
+        run.advanceToTick(tick)
+        return run.tick
+      })
     },
     advanceTo(t: number) {
       return mutate(() => {

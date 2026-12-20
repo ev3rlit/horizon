@@ -39,6 +39,7 @@ export type Expression =
   | Call
   | Location
   | { kind: 'gameTime' }
+  | { kind: 'gameTick' }
   | { kind: 'payload'; field?: string }
   | { kind: 'sine'; period: Seconds; phase: number }
   | { kind: 'add' | 'multiply' | 'divide' | 'min' | 'max'; left: Expression; right: Expression }
@@ -49,6 +50,7 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
       referenceSchema,
       relative,
       z.strictObject({ kind: z.literal('gameTime') }),
+      z.strictObject({ kind: z.literal('gameTick') }),
       z.strictObject({
         kind: z.literal('call'),
         id: errorCode,

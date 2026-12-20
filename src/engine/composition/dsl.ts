@@ -75,6 +75,8 @@ export const payload = (field?: string | EventField): Expression =>
     : { kind: 'payload', field: typeof field === 'string' ? field : field.id }
 /** Elapsed seconds on the simulation clock, sampled by the enclosing rule. */
 export const gameTime = (): Expression => ({ kind: 'gameTime' })
+/** Integer microseconds, including instants with the same floating-point seconds. */
+export const gameTick = (): Expression => ({ kind: 'gameTick' })
 export const sine = (period: Seconds, phase = 0): Expression => ({ kind: 'sine', period, phase })
 function binary(kind: 'add' | 'multiply' | 'divide' | 'min' | 'max') {
   return (left: Expression, right: Expression): Expression => ({ kind, left, right })
