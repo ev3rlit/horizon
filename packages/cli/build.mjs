@@ -175,7 +175,7 @@ try {
   // types. Resolve its package spelling before walking the public graph.
   await writeFile(
     join(generated, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer, World } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
   const roots = Object.values(manifest.exports).map(({ types: entry }) =>
     join(generated, relative(types, join(pkg, entry))),

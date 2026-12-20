@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E7c · 설치한 소비자의 렌더러 타입과 브라우저 회귀 (EML-9·10)
+
+- `build.mjs`의 공개 타입 연결에 `everlight-engine/core`의 `World`를 포함했다. 설치된 `viewport-output.d.ts`의 TS2724를 재현한 뒤 같은 엔진 tar로 다시 실행했다. CLI가 소비하는 공개 타입만 바꿨다.
+- `artifacts/cli/phase-e7-public{,2}-browser.log`. E7의 `fde741c`에 이 수정과 당시의 코어 세션 저널 변경이 들어간 격리 사본에서 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e7-0.2.0.tgz npm --offline --prefix packages/cli run test:browser` 통과. 엔진 SHA-256 `233708ec8ecc15d21a94866add5941d8ae05684fce800173647f78bc30511365`. 문서 182개 명령 블록과 SDK 3개, 링크 147개, 검증 프레임 9개, Scout 5.5초 40/0/40/3.2를 확인했다. 이 엔진은 `Simulation.fields`와 `withInitial`이 추가되기 전이다. 다음 배포본으로 A~F를 다시 검사한다.
+
 ## 2026-12-20 KST · E9 · 여섯 사례의 CLI 실행 검증 (EML-1~8·10, 사례 A~F)
 
 - `package.json`, `README.md`와 `tests/{models,model-inputs,model-check,consumer,encounter-check}.mjs` 및 `tests/tsconfig.models.json`. Node 24의 `npm --prefix packages/cli run test:models` 한 번으로 현재 소스의 공개 진입점과 CLI를 사용한다. 설치 검사에서는 고정한 여섯 예제만 임시 소비자에 복사한다. 사용자 입력은 실행하지 않는다.
