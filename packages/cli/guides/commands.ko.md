@@ -3364,6 +3364,27 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 같은 실행을 처음부터 다시 시작하기
+
+`restart session`은 세션을 만들 때 연결한 게임, 시드와 예약 입력을 사용해 0틱에서 다시 시작한다. 시나리오의 달력과 도메인의 행동 연결도 유지한다. 시작 뒤에 보낸 입력과 구조 변경은 재적용하지 않는다. 이벤트 이력의 순번은 계속 증가하므로 이전 커서에서 `session.restarted`를 볼 수 있다.
+
+```sh
+everlight create session ascent -f "$game" --replay "$inputs" --at 5s --json > ascent.json
+revision=$(node -p "require('./ascent.json').value.revision")
+everlight restart session ascent --read-only --dry-run --json > from-start.json
+everlight restart session ascent --expected-revision "$revision" --json > restarted.json
+node -e "const a=require('node:assert/strict'), before=require('./ascent.json').value,
+  preview=require('./from-start.json').value, now=require('./restarted.json').value
+a.equal(before.tick,5000000)
+a.equal(preview.applied,false)
+a.deepEqual(now,{...preview,applied:true})
+a.equal(now.tick,0)
+a.equal(now.generation,before.generation+1)
+a.ok(now.latest>before.latest)"
+```
+
+원본 파일을 편집해도 기존 세션과 재시작 결과는 달라지지 않는다. 편집한 선언으로 시작하려면 `create session`에 새 이름과 파일을 준다. 저장해 둔 특정 시점은 `import session`으로 새 세션에 복원하거나 호환되는 체크포인트를 `rollback session`으로 되돌린다. 가져온 세션의 시작 기준은 가져온 게임, 시드와 예약 입력이다.
+
 ### 마지막 1 µs까지 보존하기
 
 `create session`과 `step session`에서 `--tick`은 시작점부터 센 정수 마이크로초다. `--at`과 함께 쓸 수 없다. 생성 시 둘 다 생략하면 0이고, 진행 시 하나를 지정해야 한다. 세션 결과의 `tick`과 새 `session.*` 이벤트의 `data.tick`은 체크포인트와 같은 정수다. 예전 이벤트에 없는 틱은 초에서 추정하지 않는다.

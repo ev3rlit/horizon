@@ -16,6 +16,7 @@ export type Entry = z.output<typeof entry>
 export type History = { latest: number; history: Entry[] }
 export type Action =
   | 'created'
+  | 'restarted'
   | 'imported'
   | 'stepped'
   | 'sent'

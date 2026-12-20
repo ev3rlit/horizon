@@ -7,6 +7,7 @@ import {
   compileBehavior,
   type BehaviorDecision,
   compileClock,
+  compileGame,
   domainSchema,
   type DomainPlan,
   type Receipt,
@@ -106,6 +107,7 @@ type Candidate = {
   log: ReturnType<typeof journal>
   generation: number
   clock?: Session['clock']
+  previous?: Session
   action: Action
   baseRevision: string | null
   dryRun?: boolean
@@ -124,6 +126,8 @@ async function publish(env: Environment, candidate: Candidate) {
   checkCancelled(env.signal)
   if (candidate.decision) log.selected(candidate.decision)
   if (candidate.changes) log.edited(candidate.changes, run.time)
+  const checkpoint = run.snapshot()
+  const start = restartInputs(candidate.previous, action, checkpoint)
   const doc = validateHistory(
     sessionDocument.parse({
       kind: 'everlight.cli-session',
@@ -131,7 +135,8 @@ async function publish(env: Environment, candidate: Candidate) {
       id,
       generation,
       ...(clock && { clock }),
-      checkpoint: run.snapshot(),
+      checkpoint,
+      ...(start && { start }),
       ...(candidate.domain && { domain: candidate.domain }),
       ...log.finish(action, run, {
         command: candidate.receipt?.command,
@@ -165,6 +170,22 @@ type Transform = (draft: {
   domain?: DomainPlan
   log: ReturnType<typeof journal>
 }) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument' | 'delivery'> | void
+// Runtime events and elapsed time never change launch inputs. An edit can
+// change the linked game, and a compatible rollback can replace the replay
+// or seed. Preserve the original only for branches that need it.
+function restartInputs(previous: Session | undefined, action: Action, next: Session['checkpoint']) {
+  if (!previous || action === 'restarted') return
+  if (action !== 'edited' && action !== 'rolled-back') return previous.start
+  const { game, seed, inputs } = previous.start ?? previous.checkpoint
+  if (
+    seed === next.seed &&
+    serializeJSON(game) === serializeJSON(next.game) &&
+    serializeJSON(inputs) === serializeJSON(next.inputs)
+  )
+    return
+  return { game, seed, inputs }
+}
+
 async function transition(
   { env, command }: Call,
   action: Action,
@@ -176,12 +197,19 @@ async function transition(
   expectRevision(command.context.expectedRevision, revision, !dryRun)
   const change = await prepare()
   checkCancelled(env.signal)
-  const domain = sessionDomain(value)
+  const restart = action === 'restarted' ? (value.start ?? value.checkpoint) : undefined
+  const domain = sessionDomain(value, restart?.game)
   const generation = value.generation + 1,
     log = journal(generation, value, domain)
-  const run = domain
-    ? domain.game.restore(value.checkpoint, log.observers)
-    : restoreGame(value.checkpoint, log.observers)
+  const run = restart
+    ? (domain?.game ?? compileGame(restart.game)).prepare({
+        ...log.observers,
+        seed: restart.seed,
+        inputs: restart.inputs,
+      })
+    : domain
+      ? domain.game.restore(value.checkpoint, log.observers)
+      : restoreGame(value.checkpoint, log.observers)
   try {
     const report = change({ run, accept: acceptance(run, log), doc: value, domain, log })
     // An empty group is the identity. Do not mint a generation or event.
@@ -198,6 +226,7 @@ async function transition(
       generation,
       log,
       clock: value.clock,
+      previous: value,
       action,
       baseRevision: revision,
       dryRun,
@@ -321,6 +350,18 @@ const session: Resource = {
         transition(call, 'stepped', args.dryRun, async () => ({ run, accept, doc }) => {
           if (args.tick !== undefined) accept(run.tryAdvanceToTick(args.tick))
           else accept(run.tryAdvanceTo(elapsed(args.at!, doc.clock && compileClock(doc.clock))))
+        }),
+    }),
+    operation({
+      ...control,
+      verb: 'restart',
+      id: 'required',
+      summary: 'Start the original session model, seed and scheduled inputs again at tick zero',
+      args: z.strictObject({ dryRun }),
+      result: publication,
+      run: (call, args) =>
+        transition(call, 'restarted', args.dryRun, async () => ({ run, accept }) => {
+          accept(run.tryAdvanceToTick(0))
         }),
     }),
     operation({

@@ -97,6 +97,9 @@ export const sessionDocument = z.strictObject({
   generation: z.int().positive(),
   clock: clockSchema.optional(),
   checkpoint: snapshotSchema,
+  // A restart needs only the original inputs, and only while they differ
+  // from the checkpoint. No initial mutable state is kept here.
+  start: snapshotSchema.pick({ game: true, seed: true, inputs: true }).optional(),
   domain: domainSchema.omit({ game: true }).optional(),
   latest: position,
   history: z.array(entry).min(1).max(capacity),
@@ -160,8 +163,8 @@ export async function readSession(env: Environment, id: string) {
 export function reference({ id, generation, latest }: Session, revision: string) {
   return { id, generation, latest, revision }
 }
-export function sessionDomain(doc: Session) {
-  if (doc.domain) return compileDomain({ ...doc.domain, game: doc.checkpoint.game })
+export function sessionDomain(doc: Session, game = doc.checkpoint.game) {
+  if (doc.domain) return compileDomain({ ...doc.domain, game })
 }
 export function attached<T>(doc: Session, project: (run: Simulation, domain?: DomainPlan) => T) {
   if (doc.clock) compileClock(doc.clock)

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E10 · 실행 시작점과 저장 상태 분리 (EML-10, 사례 A)
+
+- `src/{sessions,checkpoints,journal}.ts`, `tests/model-restart.test.ts`, `guides/commands.ko.md`. `restart session <id>`는 원본 파일을 읽지 않고 처음 연결한 게임과 시드, 예약 입력으로 0틱까지 실행한다. 편집·롤백으로 이 세 값이 달라진 동안에만 시작 입력을 체크포인트와 따로 보관한다. 미리보기와 실제 적용은 같은 복원 검사를 거치며 게시할 때 파일 리비전을 요구한다. 기존 이벤트 순번은 유지한다.
+- `artifacts/cli/phase-e10-restart-before.log`에서 지원하지 않던 세 경우를 확인했다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test --test-concurrency=2 packages/cli/tests/model-restart.test.ts` 통과 5/5(`phase-e10-restart-all.log`). Rowan의 시작, 명중, 문서 편집 직후, 재시작, 새 세션, 저장본 복원이 차례로 120/100/100/120/110/100이었다. 추가·삭제, 다른 시드 롤백, 도메인 행동과 표시 효과, 달력과 예약 입력도 확인했다. 예제 3개 명령 실행과 링크 147개 통과.
+- E9 격리 회귀에서 발견한 레지스트리와 JSON Schema 차이는 코어 세션이 경로 반복식을 엔진에서 분할하고 CLI 변환을 제거한 작업본으로 재검사했다. `adapter.test.ts`의 `registry help, input` 통과, `npm --prefix packages/cli run test:schemas` 1,051개 컴파일, 1,676개 수락, 1,838개 거절(`phase-e10-{adapter,schemas}.log`). 다음은 저장 필드 변경과 관찰을 실제 시뮬레이션에 연결하는 작업이다.
+
 ## 2026-12-20 KST · E7c · 설치한 소비자의 렌더러 타입과 브라우저 회귀 (EML-9·10)
 
 - `build.mjs`의 공개 타입 연결에 `everlight-engine/core`의 `World`를 포함했다. 설치된 `viewport-output.d.ts`의 TS2724를 재현한 뒤 같은 엔진 tar로 다시 실행했다. CLI가 소비하는 공개 타입만 바꿨다.
