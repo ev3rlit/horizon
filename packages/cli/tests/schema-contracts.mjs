@@ -1417,6 +1417,15 @@ try {
     const input = await success(['validate', ...args, '--pass-through'])
     for (const emit of ['music', 'outputs', 'transitions'])
       await success(['compile', ...args, '--emit', emit])
+    const game = ['-f', examples + 'watch.game.json', '--replay', examples + 'watch.replay.json']
+    const log = await success(['get', 'outputs', 'Watch', ...game, '--tick', '1500000'])
+    assert.deepEqual(log.value, input.value.outputs)
+    const badValue = structuredClone(log)
+    badValue.value[0].value = '1'
+    sample(key('get', 'output', 'response'), 'text instead of numeric payload', badValue, false)
+    const conflict = request(['get', 'outputs', ...game, '--at', '2s'])
+    conflict.arguments.tick = 2000000
+    sample(key('get', 'output', 'command'), 'tick and elapsed time together', conflict, false)
     const cut = await success(['branch', ...args, '--at', '1s'])
     assert.deepEqual(cut.value.outputs, input.value.outputs.slice(0, 2))
     const port = examples + 'port.music.yaml'

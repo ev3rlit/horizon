@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124d · 게임과 스냅샷에서 확정 출력 수집
+
+- `src/{outputs,program,index}.ts`에 `get outputs [entity]`를 등록했다. 공개 재생과 복원 경로의 `onEmit`을 그대로 읽는다. 관찰 중 한 건이라도 생략하면 `output.incomplete`와 중단 보고를 돌려준다. `examples/watch.{game,replay}.json`, `tests/{outputs.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 가이드에 실제 망루 게임과 음악 연결 예제를 추가했다.
+- 새 검사 4건 모두 구현 전 실패했다. Scout 단독 선언에 없는 Guide를 검사한 예제를 두 발신자가 있는 실제 게임으로 고쳤다. `node --import tsx --test packages/cli/tests/{outputs,checkpoint,service,command-schema,soundtrack-authoring,completion-conditions}.test.ts` 29/29, 타입 검사, 예제 실행과 링크 109개 통과. `npm --prefix packages/cli run test:schemas` 898개, 허용 1,216건/거부 1,131건 통과. 설치판의 신규 명령은 후속 검사 대상이다.
+- 같은 시각 순서, 취소된 경보와 이전 확정 출력 분리, 4,096건 경계, 실행 권한, 스냅샷 이후 구간과 필터를 대조했다. `get outputs Watch -f examples/watch.game.json --replay examples/watch.replay.json --at 1.5s --pass-through`를 `create soundtrack`으로 넘기면 `watch.soundtrack.json`과 같다. 다음은 도메인 행동 한 건의 확정 출력만 독립적으로 전달해 같은 시각의 타이머와 구분하는 검사다.
+
 ## 2026-12-20 KST · H123d · 편집 요청별 프로젝트 스키마
 
 - `src/review.ts`에서 `complete source`와 `diagnose source`의 `--schemas`를 코어 `languageTools({schemas})`에 연결했다. 요청마다 스키마와 텍스트를 한 번씩 읽고 캐시를 폐기한다. `resolve source`의 정의 탐색은 문서 자체에 대한 연산으로 유지했다. `tests/{schema-language.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 갱신했다.

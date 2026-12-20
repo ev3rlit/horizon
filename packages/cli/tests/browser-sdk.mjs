@@ -484,6 +484,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
+  const watchGame = builtins + 'watch.game.json'
+  const watchReplay = builtins + 'watch.replay.json'
+  for (const file of [watchGame, watchReplay]) files.push([file, await get(join(dir, file))])
   const watchFile = builtins + 'watch.soundtrack.json'
   const watchText = await get(join(dir, watchFile))
   files.push([watchFile, watchText])
@@ -1316,6 +1319,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       arguments: { file: doubleSpray, at: '750ms' },
     },
     ...[
+      [
+        'watch-log',
+        ['get', 'outputs', 'Watch', '-f', watchGame, '--replay', watchReplay, '--tick', '1500000'],
+      ],
       ['watch-new', ['create', 'soundtrack', '-f', portScore, '--with', watchReports]],
       ['watch-swap', ['compose', 'soundtrack', '-f', watchFile, '--music', portScore]],
       ['watch-cut', ['branch', 'soundtrack', '-f', watchFile, '--at', '1s']],

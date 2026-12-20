@@ -1454,6 +1454,26 @@ node -e "const a=require('node:assert/strict'), r=require('./port-summary.json')
 
 `compile music --emit stems|routes|steps`에서 `target`은 0부터 시작하는 음원 인덱스이고 `duration`은 초다. 첫 음원이 게인 1로 시작한다. 음원과 출력 이름은 겹칠 수 있어 `steps[].scope`가 `stem`인지 `route`인지도 확인한다. `explain music`은 중첩한 원본과 교체·삭제 직전 정의의 원문 범위를 함께 표시한다.
 
+### 재생에서 확정된 출력만 추출하기
+
+`get outputs`는 게임의 `onEmit`으로 관찰한 출력을 시간과 전달 순서대로 돌려준다. 망루를 1.5초까지 재생해서 같은 음악과 결합하면 예제에 저장된 기록을 복원할 수 있다.
+
+```sh
+everlight compile soundtrack -f examples/watch.soundtrack.json --emit music --pass-through > watch.music.json
+everlight get outputs Watch -f examples/watch.game.json --replay examples/watch.replay.json \
+  --at 1.5s --pass-through |
+  everlight create soundtrack -f watch.music.json --with - --pass-through > replayed.soundtrack.json
+everlight get outputs -f examples/watch.game.json --replay examples/watch.replay.json \
+  --tick 1000000 --pass-through > before-return.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./replayed.soundtrack.json'),require('./examples/watch.soundtrack.json'))
+  a.deepEqual(require('./before-return.json').map(o=>o.name),['engage','alarm'])"
+```
+
+엔티티 이름을 생략하면 모든 발신자를 포함한다. 게임의 기본 시각은 마지막 입력 시각이다. `--tick`은 절대 마이크로초이며 `--at`과 함께 쓸 수 없다. 스냅샷에서는 저장한 시점 이후에 새로 발생한 출력만 받을 수 있다. 원자적 동작을 취소하면서 되돌린 출력은 제외한다. 실행이 중단되면 `--json` 오류 응답의 `observed.outputs`에서 그때까지 확정된 출력을 확인할 수 있다.
+
+출력과 진단은 각각 최대 4,096건까지 관찰한다. 어느 쪽이든 한도를 넘으면 `output.incomplete`로 실패한다. `--pass-through`로 완전한 배열을 얻으려면 엔티티를 고르거나 스냅샷에서 시작해 시간 구간을 줄인다.
+
 ### 경보가 전환을 가로챈 시각 읽기
 
 `examples/watch.soundtrack.json`에는 망루의 출력 세 건이 있다. 전투 음악으로 넘어가던 중 1초에 경보가 울리고 1.5초에 복귀가 시작된다. 마지막 전환은 앞서 섞이던 세 음원의 게인에서 출발한다. 재생 장치나 오디오 파일은 필요 없다.

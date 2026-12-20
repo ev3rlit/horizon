@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "kind": "entity",
+      "id": "Watch",
+      "components": [],
+      "rules": [
+        {
+          "kind": "when",
+          "trigger": {
+            "kind": "event",
+            "name": "mistake"
+          },
+          "effects": [
+            {
+              "kind": "atomic",
+              "effects": [
+                {
+                  "kind": "emit",
+                  "name": "alarm",
+                  "value": 1
+                },
+                {
+                  "kind": "fail",
+                  "code": "watch.empty"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "when",
+          "trigger": {
+            "kind": "event",
+            "name": "spot"
+          },
+          "effects": [
+            {
+              "kind": "emit",
+              "name": "engage",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "kind": "when",
+          "trigger": {
+            "kind": "event",
+            "name": "ring"
+          },
+          "effects": [
+            {
+              "kind": "emit",
+              "name": "alarm",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "kind": "when",
+          "trigger": {
+            "kind": "event",
+            "name": "leave"
+          },
+          "effects": [
+            {
+              "kind": "emit",
+              "name": "clear",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "systems": []
+}

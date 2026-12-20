@@ -7,6 +7,7 @@ import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
 import { observations } from './observations.js'
+import { outputs } from './outputs.js'
 import { measure } from './measures.js'
 import { field } from './fields.js'
 import { surfaces } from './surfaces.js'
@@ -78,6 +79,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...triggerResources,
     effects,
     ...observations,
+    outputs,
     measure,
     field,
     surfaces,

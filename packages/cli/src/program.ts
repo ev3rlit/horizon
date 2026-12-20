@@ -282,6 +282,8 @@ export function prepare({ plan, inputs, seed, diagnose }: Program, observers?: S
   return located(diagnose, () => unwrap(plan.tryPrepare({ seed, inputs, ...observers })))
 }
 
+export const observationLimit = 4096
+
 export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
   const outputs: Output[] = [],
     diagnostics: EngineIssue[] = [],
@@ -291,7 +293,7 @@ export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
     decisions: Decision[] = []
   let omitted = 0
   function add<T>(list: T[], value: T) {
-    if (list.length < 4096) {
+    if (list.length < observationLimit) {
       list.push(value)
       return true
     }
