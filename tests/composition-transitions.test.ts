@@ -356,7 +356,7 @@ test('A change trigger rejects self-cycles, sampled time, hidden waits in atomic
     compileGameResult(row(when(changed(ref('unknown')), emit('note')))),
     'composition.invalid',
   )
-  assert.deepEqual(missing.path.slice(-2), ['trigger', 'source'])
+  assert.deepEqual(missing.path.slice(-3), ['trigger', 'source', 'component'])
   const fields = problem(
     compileGameResult(row(when(change, emit('note', payload('from'))))),
     'input.unknownField',

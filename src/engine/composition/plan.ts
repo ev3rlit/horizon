@@ -225,23 +225,58 @@ export function linkGame(game: Game, registry: Algebra) {
   }
   const initial = new Float64Array(slots.size)
   const bounds = names.map((name) => constraints.get(name))
-  function resolve(name: string, path: Path) {
-    const slot = slots.get(name)
-    if (slot === undefined) throw new CompositionError(path, '알 수 없는 컴포넌트 ' + name)
-    return slot
-  }
-
   function scope(entity: string, source: Path, input: boolean | readonly EventField[] = false) {
     const reads = new Set<string>()
     const writes = new Set<string>()
     const emits = new Set<string>()
     const failures: RuleInfo['failures'] = []
     const handlers: RuleInfo['handlers'] = []
-    function locate(node: Location, path = source) {
-      if (node.kind === 'ref') return keyOf(node, entity)
-      const target = links.get(entity + '.' + node.relation)
-      if (!target) throw new CompositionError(path, '알 수 없는 관계 ' + entity + '.' + node.relation)
-      return target + '.' + node.component
+    // Retain the expression or effect path until the actual reference is
+    // known. In a system the same source can bind differently on every row.
+    function invalid(
+      path: Path,
+      write: boolean,
+      member: 'relation' | 'entity' | 'component',
+      subject: string,
+      readOnly = false,
+    ): never {
+      const message = readOnly
+        ? '파생 값은 쓸 수 없습니다. '
+        : member === 'entity'
+          ? '알 수 없는 엔티티 '
+          : member === 'relation'
+            ? '알 수 없는 관계 '
+            : '알 수 없는 컴포넌트 '
+      throw new CompositionError(
+        [...path, ...(write ? ['target'] : []), member],
+        message + subject,
+        'composition.invalid',
+        'compile',
+        {
+          entity,
+          subject,
+          access: write ? 'write' : 'read',
+          reason: readOnly ? 'readOnly' : 'missing',
+        },
+      )
+    }
+    function locate(node: Location, path: Path, write = false) {
+      const owner =
+        node.kind === 'ref'
+          ? (node.entity ?? entity)
+          : (links.get(entity + '.' + node.relation) ??
+            invalid(path, write, 'relation', entity + '.' + node.relation))
+      const name = owner + '.' + node.component
+      const slot = slots.get(name)
+      if (slot === undefined) {
+        if (!entities.has(owner)) invalid(path, write, 'entity', owner)
+        invalid(path, write, 'component', name)
+      }
+      if (write) {
+        if (!writable.has(name)) invalid(path, true, 'component', name, true)
+        writes.add(name)
+      }
+      return slot
     }
     function calculate(reads: Set<string>) {
       return calculation<Context>({
@@ -253,10 +288,9 @@ export function linkGame(game: Game, registry: Algebra) {
         operations,
         failures,
         charge,
-        read(node) {
-          const name = locate(node)
-          const slot = resolve(name, source)
-          reads.add(name)
+        read(node, path) {
+          const slot = locate(node, path)
+          reads.add(names[slot])
           return (ctx) => ctx.values[slot]
         },
       })
@@ -358,19 +392,13 @@ export function linkGame(game: Game, registry: Algebra) {
           }
         case 'dispel':
         case 'cancel': {
-          const name = locate(node.target)
-          const slot = resolve(name, path)
-          if (!writable.has(name)) throw new CompositionError(path, '파생 값은 쓸 수 없습니다. ' + name)
-          writes.add(name)
+          const slot = locate(node.target, path, true)
           return { kind: node.kind, id: node.id, slot, path }
         }
         default: {
           const value = expression(node.value, [...path, 'value'])
-          const name = locate(node.target)
-          const slot = resolve(name, source)
-          if (!writable.has(name))
-            throw new CompositionError(source, '파생 값은 쓸 수 없습니다. ' + name)
-          writes.add(name)
+          const slot = locate(node.target, path, true)
+          const name = names[slot]
           if (node.kind === 'boost') {
             const pulse = node.curve === 'pulse'
             if (pulse) graph.get(name)!.push(clock)
@@ -448,9 +476,8 @@ export function linkGame(game: Game, registry: Algebra) {
         break
       case 'deadline': {
         const origin = [...path, 'trigger', 'tick']
-        const name = compiler.locate(trigger.tick, origin)
-        const slot = resolve(name, origin)
-        compiler.reads.add(name)
+        const slot = compiler.locate(trigger.tick, origin)
+        compiler.reads.add(names[slot])
         if (!deadlines.has(slot)) deadlines.set(slot, origin)
         // Only strictly future instants can run. This is a temporal
         // dependency, so a rule can safely rearm its own column.
@@ -479,8 +506,8 @@ export function linkGame(game: Game, registry: Algebra) {
         // them alone cannot wake this predicate or cause its effects to run.
         if (trigger.kind === 'changed') {
           const origin = [...path, 'trigger', 'source']
-          const name = compiler.locate(trigger.source, origin)
-          const slot = resolve(name, origin)
+          const slot = compiler.locate(trigger.source, origin)
+          const name = names[slot]
           observedChanges.add(slot)
           watches = [name]
           action.change = { slot, direction: trigger.direction }

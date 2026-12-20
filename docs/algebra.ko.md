@@ -79,6 +79,12 @@ assert.deepEqual(rejected.error.path, ['parts', 1, 'id'])
 
 함수의 인수는 호출 전에 평가됩니다. 예외를 던지는 기존 생성자나 외부 코드를 함께 쓸 때는 `attempt(() => buildPart(), 'validation')`으로 감싼 결과를 넘기세요.
 
+### 참조 오류의 위치 읽기
+
+게임을 컴파일할 때 참조를 연결할 수 없으면 `composition.invalid`의 `path`가 잘못된 `entity`, `relation` 또는 `component`에서 끝납니다. 예를 들어 `increment(ref('Store', 'fuel'), -1)`에서 창고가 없으면 마지막 두 항목이 `target`과 `entity`가 됩니다. 창고는 있지만 연료 열이 없으면 `target`과 `component`입니다.
+
+여러 개체를 조회하는 시스템에는 같은 규칙을 사용해도 특정 개체에서만 실패하는 경우가 있습니다. 이때 `context.entity`는 규칙을 적용하던 개체, `context.subject`는 연결에 실패한 이름입니다. `access`는 `read` 또는 `write`이며 `reason`은 이름이 없으면 `missing`, 파생 값을 변경하려 하면 `readOnly`입니다. 경로는 중첩된 식과 복구 분기 안에서도 유지됩니다.
+
 ### 원인을 연결할 때의 한도
 
 `causedBy(outer, cause)`는 첫 오류의 기존 원인 뒤에 두 번째 원인 체인을 붙입니다. JSON에서 읽은 입력도 검사한 뒤 분리된 데이터를 돌려주므로 호출자가 보유한 객체는 편집할 수 있습니다. 순환 참조나 잘못된 오류는 `engine.invalidCause`의 `context.side`로 어느 쪽에서 왔는지 알려 줍니다. 연결 후 56개를 넘으면 `engine.causeDepth`에 실제 개수를, 전체 데이터 한도를 넘으면 `engine.causeLimit`에 두 코드만 남깁니다. 모두 `invariant`로 분류합니다.

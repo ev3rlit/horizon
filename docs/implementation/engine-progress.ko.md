@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 규칙 안의 잘못된 참조를 원문 토큰과 연결
+
+- 공격자를 `Absent`로 잘못 입력하면 공격 이름 `arrow`가 선택되었다. `artifacts/engine/combat-first.log`와 `ref-red.log`에 JSON·YAML 편집과 중첩 읽기·쓰기 실패를 재현했다. `src/engine/composition/{calculation,plan}.ts`는 규칙 전체로 뭉치던 참조 경로를 `entity`·`component`·`relation`에서 끝내고, 컴파일 오류의 기존 코드와 새 `context.entity`·`subject`·`access`·`reason`을 돌려준다. 한 시스템을 여러 개체에 연결할 때 실패한 행도 구분된다.
+- `docs/algebra.ko.md`와 `tests/composition-reference-source.test.ts`를 추가·갱신하고 `composition-{signals,transitions,replay}.test.ts`의 경로 기대값을 잘못 입력한 단어까지 좁혔다. `ref-check.log`의 유일한 실패는 CLI가 이전 상위 경로를 기대한 경우였다. `ref-cli.log`에서 해당 JSON 문자열을 원문에서 다시 읽는 검사도 통과했다.
+- `ref-final.log`의 격리 타입·합성 843건·언어 157건, `ref-installed.log`의 독립 설치, `ref-live.log`의 작업 트리 타입·합성 869건·월드 11개가 통과했다. `ref-first.log`에서는 공격자·비용·간격의 원문 연결을 포함해 63건을 대조했다. 별도 관찰식의 `observation.reference` 경로는 유지했다.
+- 다음은 `gameplay.abilities`의 선택 파일로 작성한 동일한 시나리오를 설치형 도구와 확장 코드가 빠진 코어에서 실행하고 온라인 재시도까지 확인하는 것이다.
+
 ## 2026-12-20 KST · 선택형 게임플레이 효과와 기존 피격 경로
 
 - `src/engine/gameplay/{ability,index}.ts`와 `docs/gameplay.ko.md`에서 `ability`를 `atomic(sequence(...))`로, `spend`·`cooldown`·`damage`를 일반 조건과 쓰기로 구성했다. 재사용 시각은 사용자에게 속한 정수 마이크로초 열이다. `ready`, `affords`, `remainingTicks`는 AI와 표시가 읽는 식이다. 잔액과 체력에는 일시 효과를 씌우지 않고 비용·피해 수식으로 합성하는 계약이다. `src/plugins/impact.ts`에 적용하면서 기존 판정 순서를 보존했다.

@@ -285,7 +285,18 @@ test('Machine interface round trips YAML and JSON, reproduces replay and emits s
     assert.equal(a.changes.find((c: { target: string }) => c.target === 'Scout.insulation').time, 2.5)
     ir.entities[0].components[2].value.left.component = 'unknown'
     writeFileSync(json, JSON.stringify(ir))
-    assert.deepEqual(cli(json).issues[0].path, ['entities', 0, 'components', 2])
+    const failure = cli(json)
+    assert.deepEqual(failure.issues[0].path, [
+      'entities',
+      0,
+      'components',
+      2,
+      'value',
+      'left',
+      'component',
+    ])
+    const { start, end } = failure.locations[0]
+    assert.equal(JSON.parse(readFileSync(json, 'utf8').slice(start.offset, end.offset)), 'unknown')
     const yaml = join(temp, 'bad.yaml')
     writeFileSync(yaml, 'version: 1\ncompose:\n  - {use: shell, options: {}}')
     assert.deepEqual(cli(yaml).issues[0].path, ['compose', 0, 'use'])

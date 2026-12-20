@@ -1,11 +1,23 @@
-import { EngineFault, issue, type ErrorPhase, type SourcePath as Path } from '../result.js'
+import {
+  EngineFault,
+  issue,
+  type ErrorContext,
+  type ErrorPhase,
+  type SourcePath as Path,
+} from '../result.js'
 import { bindCall, type Algebra, type OperationSite } from './algebra.js'
 import type { Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
 export class CompositionError extends EngineFault {
-  constructor(path: Path, message: string, code = 'composition.invalid', phase: ErrorPhase = 'compile') {
-    super(issue(code, { phase, path, message }))
+  constructor(
+    path: Path,
+    message: string,
+    code = 'composition.invalid',
+    phase: ErrorPhase = 'compile',
+    context: ErrorContext = {},
+  ) {
+    super(issue(code, { phase, path, message, context }))
   }
 }
 export function checked(value: number, path: Path) {

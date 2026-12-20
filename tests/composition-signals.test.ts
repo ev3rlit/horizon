@@ -298,6 +298,10 @@ test('The compiler diagnoses external files at the original binding, step, targe
     0,
     'rules',
     0,
+    'effects',
+    0,
+    'target',
+    'component',
   )
   invalid((x) => (x.id = 'Band'), 'signal.duplicate', 'id')
   const getter = Object.defineProperty({ ...score }, 'bindings', {
