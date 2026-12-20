@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E27b · A와 C~F의 실제 설치본에서 생성과 삭제
+
+- `packages/cli/tests/model-check.mjs`와 `packages/cli/README.md`에 생성·부착·삭제 검사를 반영했다. A에서 피해를 받은 Sol의 세션으로 Rowan 선언을 내보내 생성한다. 중복 요청은 저장 파일을 보존한다. 체력과 상한은 배치 120/150 → 기본값 재부착 100/100 → 같은 ID 재생성 120/150이다. 설치한 코어가 체크포인트를 직접 열어 이전 핸들 무효화와 Sol 65를 확인한다. C~F에서는 `despawn entity`로 장비, 길드, 함선, 순환 공급망을 바꿔 연결 정리와 삭제 거부를 확인한다.
+- `npm --prefix packages/cli run test:models`와 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e20-0.2.0.tgz npm --offline --prefix packages/cli run test:consumer -- --models-only`의 A~F 여섯 결과 전체가 같다. 검증 경로는 `artifacts/cli/phase-e27b-{final-models,installed}.log`, 코어 SHA-256 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`다. 코어는 다시 패키징하지 않았다.
+- 앞선 E26 고정본의 `npm --offline --prefix packages/cli run test:browser`도 종료 코드 0, 9프레임·안내서 명령 194개·SDK 3개·링크 148개 통과다. E27의 새 사용 예제는 로컬에서만 실행했으므로 이후 전체 설치 검증에 포함한다. 다음은 B·C의 정적 아이템 정의와 변경 가능한 개체를 CLI로 결합·분리한다.
+
 ## 2026-12-21 KST · E27 · 같은 선언으로 배치와 생성, 같은 ID로 재생성
 
 - EML-1~3, 8과 A의 실사용 경로다. `packages/cli/src/{core-changes,lifecycle,entity-authoring,members}.ts`에 `spawn entity`, `despawn entity`, `attach component`, `detach component`를 연결했다. 다섯 시험에서 먼저 `command.unsupported`를 재현했다. 생성은 개체 또는 배열, 부착은 단독 컴포넌트 선언 또는 게임에 등록된 데이터 타입 이름을 받는다. 네 동작은 읽기 전용으로 코어 변경 목록을 작성한다. `plan changes`와 `apply changes`가 같은 코어 편집을 수행한다. `-f`로 부착할 때 자동완성도 그 파일에서 로컬 이름을 읽는다.

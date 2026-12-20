@@ -47,6 +47,10 @@ async function start(dir, cli, id, game) {
     get revision() {
       return status.structureRevision
     },
+    async despawn(name, reason) {
+      const remove = (await cli(['despawn', 'entity', name])).value
+      return change(['apply', 'changes', ...scope, '--stdin'], JSON.stringify(remove), reason)
+    },
     edit: (ops, reason) =>
       change(['apply', 'changes', ...scope, '--stdin'], JSON.stringify([ops].flat()), reason),
     hit: (target, amount, reason) =>
@@ -64,6 +68,7 @@ async function start(dir, cli, id, game) {
         data.name,
         data.value,
       ]),
+    checkpoint: async () => JSON.parse(await readFile(saved, 'utf8')).checkpoint,
     async check() {
       assert.equal(await readFile(path, 'utf8'), input)
       const reopened = (await cli(['inspect', 'session', id])).value
@@ -71,6 +76,46 @@ async function start(dir, cli, id, game) {
         assert.deepEqual(reopened[key], status[key])
     },
   }
+}
+
+// The same exported placement can enter a running game. Stateful handles
+// come from the installed engine and stay scoped to this session's history.
+async function respawn(cli, other, engine) {
+  const rowan = (await cli(['export', 'entity', 'Rowan', '-f', 'encounter.game.json'])).value
+  const birth = (await cli(['spawn', 'entity', '--stdin'], 0, JSON.stringify(rowan))).value
+  assert.deepEqual(birth, engine.changes(engine.spawn(rowan)))
+  await other.edit(birth)
+  await other.edit(birth, 'ecs.duplicate')
+  const current = 'Rowan.Health.current'
+  const maximum = 'Rowan.Health.maximum'
+  const values = () => [other.state.values[current], other.state.values[maximum]]
+  const placed = values()
+  assert.deepEqual(placed, [120, 150])
+  const detach = (await cli(['detach', 'component', 'Rowan.Health'])).value
+  const attach = (await cli(['attach', 'component', 'Health', '--to', 'entity/Rowan'])).value
+  await other.edit([...detach, ...attach])
+  const defaults = values()
+  assert.deepEqual(defaults, [100, 100])
+
+  const previous = engine.restoreGame(await other.checkpoint())
+  let handle
+  try {
+    handle = previous.handle('Rowan')
+  } finally {
+    previous.dispose()
+  }
+  const death = (await cli(['despawn', 'entity', 'Rowan'])).value
+  await other.edit([...death, ...birth])
+  const revived = engine.restoreGame(await other.checkpoint())
+  try {
+    assert.equal(revived.alive(handle), false)
+    assert.equal(revived.alive(revived.handle('Rowan')), true)
+    assert.deepEqual(values(), placed)
+    assert.equal(revived.value(engine.ref('Sol', 'Health', 'current')), 65)
+  } finally {
+    revived.dispose()
+  }
+  return { placed, defaults, recreated: values() }
 }
 
 async function encounter(dir, cli, { engine, character }) {
@@ -87,6 +132,7 @@ async function encounter(dir, cli, { engine, character }) {
   assert.deepEqual(await other.rows('--named', 'Living', '--select', 'Health.current'), [
     { id: 'Sol', values: { 'Health.current': 65 } },
   ])
+  const lifecycle = await respawn(cli, other, engine)
   await other.check()
   for (const key of ['reads', 'writes', 'emits']) {
     const wrong = structuredClone(character.encounter)
@@ -190,6 +236,7 @@ async function encounter(dir, cli, { engine, character }) {
   return {
     ...a,
     second: other.state.values['Sol.Health.current'],
+    lifecycle,
     owner: owner.values,
     viewer: viewer.values,
     trials: samples.map((row) => row.id),
@@ -284,7 +331,7 @@ async function inventory(dir, cli, { engine, inventory: m }) {
   return { owner, balances: bins.state.values, events: await pack.outputs() }
 }
 
-async function equipment(dir, cli, { engine, equipment: m }) {
+async function equipment(dir, cli, { equipment: m }) {
   const pack = await start(dir, cli, 'equipment', m.equipment)
   const slots = async () => (await pack.edges('A', 'Equipped')).map((e) => [e.fields.slot, e.to])
   for (const [item, slot] of [
@@ -302,7 +349,7 @@ async function equipment(dir, cli, { engine, equipment: m }) {
   )
   assert.equal(pack.state.values['A.Storage.usedSlots'], 3)
   await pack.edit(m.equip('A', 'S', 'mainHand'), 'relation.unique')
-  await pack.edit(engine.despawn('Axe'))
+  await pack.despawn('Axe')
   assert.deepEqual(await slots(), [])
   assert.equal(pack.state.values['A.Storage.usedSlots'], 2)
   await pack.edit(m.equip('A', 'S', 'mainHand'))
@@ -348,8 +395,8 @@ async function guild(dir, cli, { engine, guild: m }) {
     'relation.cardinality',
   )
   await company.edit(engine.connect('Rowan', engine.relation('Learned', 'Archery')), 'ecs.duplicate')
-  await company.edit(engine.despawn('Archery'), 'relation.restrict')
-  await company.edit(engine.despawn('Sun'))
+  await company.despawn('Archery', 'relation.restrict')
+  await company.despawn('Sun')
   assert.deepEqual(await company.rows('--named', 'Nearby'), [])
   const after = await status()
   assert.deepEqual(after, [
@@ -360,7 +407,7 @@ async function guild(dir, cli, { engine, guild: m }) {
   return { near: near.map((row) => row.id), progress: after.map((row) => row.slice(0, 3)) }
 }
 
-async function spaceship(dir, cli, { engine, spaceship: m }) {
+async function spaceship(dir, cli, { spaceship: m }) {
   const fleet = await start(dir, cli, 'fleet', m.fleet)
   await fleet.edit(m.board('Bea', 'One', 0), 'relation.unique')
   await fleet.edit(m.board('Bea', 'Two', 4), 'field.invalid')
@@ -374,7 +421,7 @@ async function spaceship(dir, cli, { engine, spaceship: m }) {
     (await fleet.edges('One', 'crew')).map((e) => e.from),
     ['Ana'],
   )
-  await fleet.edit(engine.despawn('One'))
+  await fleet.despawn('One')
   assert.deepEqual(await fleet.edges('Ana', 'Piloting'), [])
   assert.deepEqual(
     (await fleet.edges('Bea', 'Piloting')).map((e) => e.to),
@@ -386,12 +433,12 @@ async function spaceship(dir, cli, { engine, spaceship: m }) {
   return { damage, crew }
 }
 
-async function factory(dir, cli, { engine, factory: m }) {
+async function factory(dir, cli, { factory: m }) {
   const grid = await start(dir, cli, 'grid', m.factory)
   const network = async () => (await grid.rows('--named', 'Network')).map((row) => row.id)
   const before = await network()
   assert.deepEqual(before, ['A', 'B', 'C'])
-  await grid.edit(engine.despawn('B'))
+  await grid.despawn('B')
   const after = await network()
   assert.deepEqual(after, ['A'])
   const incoming = await grid.edges('A', 'suppliedBy')
