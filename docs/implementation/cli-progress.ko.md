@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H130b 후속 · 수신자 빌더가 없는 코어의 트리거 등록
+
+- `a04f134`의 깨끗한 Git 사본에 `src/{triggers,core-rules,event-fields}.ts`만 덮어써 `node --import tsx packages/cli/src/main.ts create trigger event receive --pass-through`를 실행했다. `targeted`가 없는 경우 조건 목록이 비어 있어 레지스트리 초기화에서 `too_small`이 재현됐다. `src/triggers.ts`가 이 경우 조건 자체를 생략하도록 수정했다.
+- 같은 사본 내부에 선언을 저장해 `help compose trigger`가 `--with` 필수·`--target` 미제공이고 `create event-field kg --type integer --min 1 --max 100 --pass-through`와 `compose trigger -f receive.json --with - --pass-through`를 잇는 파이프가 성공하는 것을 확인했다. 최신 CLI 전체와 이전 엔진 묶음의 설치 호환성을 뜻하지 않는다. 현 코어에서 `tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{targeted,completion-conditions}.test.ts` 8/8 통과.
+- `66e4fe8` 회귀에서 연결하지 않은 제어 참조의 위치 단언이 실패했다. 코어의 새 원본 경로와 대조한 뒤 메시지 합성을 이어간다.
+
 ## 2026-12-20 KST · H130b · 전송할 메시지 한 건의 JSON Schema
 
 - `src/event-fields.ts`의 `describe event <id> --emit message-schema`는 컴파일된 이벤트의 이름과 중복 없는 수신자 목록, 필수값과 수치 범위를 `eventBatchSchema.shape.items.element`에 반영한다. `--entity`를 붙이면 그 수신자로 제한하고 전체 전송을 허용하지 않는다. `--emit schema`는 기존의 값 전용 규격이다. 공통 모양은 `get schema event-message`로도 노출한다. 현재 상태에 따른 실행 승인까지 예측하지 않는다.

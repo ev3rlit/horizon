@@ -190,7 +190,7 @@ const triggerResource: Resource = {
         ...targeted?.shape,
         passThrough,
       }),
-      conditions: targeted ? [{ when: 'with', otherwise: { require: ['target'] } }] : [],
+      conditions: targeted ? [{ when: 'with', otherwise: { require: ['target'] } }] : undefined,
       result: named,
       async run({ env }, args) {
         const files = comparisonInputs(env)
