@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E23 · 조립된 질의·관계·타입·템플릿의 선언 위치
+
+- A·B와 EML-4·6·8. `packages/cli/src/{game-authoring,game-origins}.ts`에서 실패한 조립의 공개 `expandGame` 관찰자와 입력 문서를 연결했다. 엔진 경로와 오류는 보존하고 실제 수정할 문서, 조각 번호, 선언 주소를 돌려준다. 교체된 엔티티, 공용 타입으로 빠진 의존성 다음의 컴포넌트, 두 상속 값의 충돌, 여러 조각을 낸 기능도 검사했다. `guides/commands.ko.md`에 읽는 법을 적었다.
+- `tests/model-origins.test.ts` 추가 전 3건 모두 위치가 없었고, 여러 조각을 반환하는 기능의 두 번째 조각도 누락됐다. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{model-origins,game-authoring,named-queries,entity-fields}.test.ts` 16/16, `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 통과. 근거 `artifacts/cli/phase-e23-{before,expansion-before,assembly,assembly-types}.log`. 기능은 호출마다 한 번만 확장한다. 질의·관계의 기능별 세부 경로는 공개 추적기가 제공하지 않아 호출 옵션을 표시한다.
+- 같은 파일에 있던 코어 세션의 `edit game`은 통합 검사에 포함하고 이 커밋에서 제외했다. 전체 검사 `phase-e23-all.log` 진행 중. 다음은 B·C의 관계 타입과 연결을 공개 `relationType`·`relation`으로 생성하고 조립 결과를 대조하는 것이다.
+
 ## 2026-12-20 KST · E22 · EML-3·5·9 이름 있는 질의와 공간 조건
 
 - `src/{core-queries,query-authoring,declarations}.ts`의 `create query`와 `compose query`가 코어 `query`·`refine`을 호출한다. `get queries`와 `export query`는 게임·세션에서 연결한 선언을 다시 읽는다. `named-query`와 `query-terms` 스키마를 등록했고 `src/field-operand.ts`도 새 공개 `referenceSchema`에서 경로를 얻는다.

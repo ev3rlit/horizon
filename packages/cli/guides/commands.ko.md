@@ -331,9 +331,10 @@ node -e "const a=require('node:assert/strict'), v=require('./fast.json').value.s
   a.deepEqual([v['Walker.distance'],v['Runner.distance']],[12,12])"
 ```
 
-- `create game`은 입력을 생략하면 빈 게임을 만든다. `-f`와 `--stdin`으로 엔티티, 시스템, 게임 전체, 명시적인 `{kind: override, item: …}` 조각 또는 그 배열을 읽는다. `compose game`은 첫 문서에 `--with` 문서를 순서대로 합친 뒤 연결을 검증한다. 조각의 입력 규격은 `get schema game-fragment`로 조회한다.
+- `create game`은 입력을 생략하면 빈 게임을 만든다. `-f` 또는 `--stdin`으로 엔티티, 시스템, 질의, 관계 타입, 게임 전체, 명시적인 `{kind: override, item: …}` 조각 또는 그 배열을 읽는다. `compose game`은 첫 문서에 `--with` 문서를 순서대로 합친 뒤 연결을 검증한다. 조각의 입력 규격은 `get schema game-fragment`로 조회한다.
 - 기능을 호출하는 `compose` 문서도 한 파일로 사용할 수 있다. `--plugins`는 이러한 문서에 적용한다. 기능이 여러 조각을 생성해도 각 호출은 한 번만 평가한다. 실패한 조각의 `locations`는 해당 호출의 `options`를 가리킨다.
 - `override game`의 `--with`는 기존 ID의 엔티티나 시스템 하나 또는 배열이다. `get schema game-replacement`로 규격을 확인한다. ID가 없거나 여러 후보를 가리키면 교체할 수 없다. `create`·`compose`·`override`는 모두 게임 선언을 반환한다.
+- 조립이나 연결이 실패하면 `--json`의 `error.path`에 엔진의 경로가 남는다. `locations[].file`과 `source`는 실제로 수정할 문서와 그 안의 경로다. 예를 들어 표준 입력으로 보낸 엔티티의 첫 컴포넌트에 `Health` 타입을 정의하면 `types.Health.fields.current.default` 오류는 `-`의 `components[0].schema.fields.current.default`를 가리킨다. 상속한 필드 값이 충돌하면 서로 다른 두 선언의 위치도 확인한다.
 
 ### 같은 규칙을 여러 엔티티에 적용하기
 

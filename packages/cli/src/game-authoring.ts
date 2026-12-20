@@ -5,25 +5,16 @@ import {
   replaySchema,
   scenarioSchema,
   simulationSchema,
-  expandGame,
   fragmentSchema,
   gameResult,
   gameSchema,
   override,
-  type GamePart,
   type GameLibrary,
-  type SourcePath,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  located,
-  readOperand,
-  readSource,
-  relocateProjection,
-  source,
-  type SourceDocument,
-} from './input.js'
+import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { mapSources } from './locations.js'
+import { linkingOrigin, type Fragment } from './game-origins.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { inputFile, reject, unwrap } from './protocol.js'
 import { operation } from './registry.js'
@@ -42,14 +33,6 @@ const worldOnly = z.union([
 export const gamePartSchemas = {
   'game-fragment': fragmentSchema,
   'game-replacement': z.union([named, replacements]),
-}
-type Expansion = Parameters<NonNullable<Parameters<GameLibrary['expand']>[1]>>
-type Fragment = {
-  input: SourceDocument
-  value: GamePart
-  path: SourcePath
-  feature?: { call: number; project: Expansion[2]; offset: Expansion[3]; options: Expansion[4] }
-  wrapped?: boolean
 }
 const composition = (input: SourceDocument) =>
   !!input.value && typeof input.value === 'object' && 'compose' in input.value
@@ -121,65 +104,16 @@ function assemblyOrigin(parts: Fragment[]) {
   return diagnose
 }
 
-// Revisit already checked plain data only when linking failed. Let the public
-// assembly tracer resolve slots, including overrides across documents. No
-// user feature, source read, or game computation is repeated here.
-function linkingOrigin(parts: Fragment[], values: GamePart[]) {
-  type Site = { input: SourceDocument; path: SourcePath }
-  const slots: Record<'entities' | 'systems', Site[]> = { entities: [], systems: [] }
-  const counts = parts.map(() => ({ entities: 0, systems: 0 }))
-  expandGame(
-    {
-      expand(_source, record) {
-        for (let i = 0; i < values.length; i++) {
-          const feature = parts[i].feature
-          // All fragments produced by one invocation share its options. The
-          // engine snapshots them once per call and retains each local offset.
-          const first = i - (feature?.offset ?? 0)
-          record?.(first, i, feature?.project, feature?.offset, feature?.options)
-        }
-        return values
-      },
-    },
-    values,
-    (group, index, origin, project) => {
-      const item = origin[1]
-      if (typeof item !== 'number') return
-      const { input, value, path, feature, wrapped } = parts[item]
-      if (feature) {
-        input.trace(group, index, path, relocateProjection(project, origin, path))
-        slots[group][index] = { input, path: [group, index] }
-      } else if ('version' in value) {
-        slots[group][index] = { input, path: [...path, group, counts[item][group]++] }
-      } else {
-        slots[group][index] = {
-          input,
-          path: value.kind === 'override' && !wrapped ? [...path, 'item'] : path,
-        }
-      }
-    },
-  )
-  return mapSources(parts[0].input.diagnose, ([group, index, ...rest]) => {
-    if ((group !== 'entities' && group !== 'systems') || typeof index !== 'number') return
-    const site = slots[group][index]
-    if (site) return { diagnose: site.input.diagnose, path: [...site.path, ...rest] }
-  })
-}
-
 function build(parts: Fragment[]) {
   const values = parts.map((part) => part.value)
   const assembled = gameResult(values)
-  if (!assembled.ok) {
-    if (parts.length && assembled.error.path[0] === 'parts')
-      return located(assemblyOrigin(parts), () => unwrap<never>(assembled))
-    return unwrap<never>(assembled)
-  }
-  const result = compileGameResult(assembled.value)
+  if (!assembled.ok && assembled.error.path[0] === 'parts' && parts.length)
+    return located(assemblyOrigin(parts), () => unwrap<never>(assembled))
+  const result = assembled.ok ? compileGameResult(assembled.value) : assembled
   if (result.ok) return result.value.ir
-  const [group, index] = result.error.path
-  if (!parts.length || (group !== 'entities' && group !== 'systems') || typeof index !== 'number')
-    return unwrap<never>(result)
-  return located(linkingOrigin(parts, values), () => unwrap<never>(result))
+  const diagnose = parts.length && linkingOrigin(parts, values, assembled, result.error.path)
+  if (!diagnose) return unwrap<never>(result)
+  return located(diagnose, () => unwrap<never>(result))
 }
 const primary = { ...source, plugins: pluginFile, passThrough }
 export const gameRecipes = [
