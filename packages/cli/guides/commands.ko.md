@@ -336,6 +336,25 @@ node -e "const a=require('node:assert/strict')
 - `sum`과 `difference`는 두 단위가 같아야 한다. `times`와 `per`는 엔진에 정의된 곱셈·나눗셈 관계를 사용한다. `--with`로 오른쪽 피연산자를 지정하고 같은 물리량의 단위는 `convert --to`로 명시적으로 변환한다.
 - `remap`의 `--with`에는 `from`과 `to` 두 구간을 지정한다. 위 예제는 0~1을 가속도 2~20m/s²로 선형 변환한다. `m/s2`가 가속도의 단위 이름이다. 구간을 벗어난 입력이나 분모가 0인 식은 실패한다. 오류 경로는 합친 식의 경로이고 `locations`는 해당 피연산자를 읽은 파일의 위치다.
 
+### 기온과 온도차 계산하기
+
+새벽 −12°C에서 낮 8°C까지 기온은 20K 올랐다. 두 측정값을 빼면 변화량인 `deltaK`를 얻는다. 변화량은 음수일 수 있다. 반면 측정값은 절대 영도 아래로 내려갈 수 없다.
+
+```sh
+everlight create measure --unit degC --value -12 --pass-through > dawn.json
+everlight create measure --unit degC --value 8 --pass-through |
+  everlight compose measure difference --stdin --with dawn.json --pass-through > rise.json
+everlight query measure -f rise.json --json
+everlight create measure --unit degC --value -5 --pass-through |
+  everlight compose measure sum --stdin --with rise.json --pass-through |
+  everlight compose measure convert --stdin --to K --pass-through |
+  everlight query measure --stdin --json > forecast.json
+node -e "require('node:assert/strict').deepEqual(require('./forecast.json').value,
+  {kind:'quantity',unit:'K',value:288.15})"
+```
+
+온도 측정값끼리 더하면 `unit.operation`, 절대 영도 미만이면 `unit.absoluteZero`가 발생한다. 서로 다른 눈금으로 측정한 값은 `convert`로 단위를 맞추고 뺀다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

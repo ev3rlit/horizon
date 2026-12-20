@@ -1,0 +1,13 @@
+{
+  "kind": "scalarField",
+  "version": 1,
+  "lattice": {
+    "space": { "id": "Ridge", "unit": "m" },
+    "x": { "min": -10, "max": 10, "count": 3 },
+    "z": { "min": 0, "max": 4, "count": 2 }
+  },
+  "unit": "degC",
+  "values": [-10, -5, 0, -2, 3, 8],
+  "filter": "linear",
+  "edge": "reject"
+}

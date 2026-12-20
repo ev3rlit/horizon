@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H74a · 공간 필드의 설치 경로와 온도차
+
+- `packages/cli/build.mjs`의 공개 경로 표, `examples/ridge.{air,point}.json`, `tests/{consumer.mjs,temperature.test.ts}`, 명령 가이드. `npm --prefix packages/cli run build`가 `Missing public engine export for .../field/index.js`로 실패한 뒤 `everlight-engine/field` 매핑을 추가해 성공했다. 공간 필드 원문 검토용 `src/{core,review}.ts`·`tests/spatial-review.test.ts`는 코어 세션의 `f64c8cc`다.
+- 이전 엔진 압축 파일에서 `everlight preview source -f node_modules/@everlight/cli/examples/ridge.air.json --json`에 해당하는 표준 입력 검사가 `schema.invalid`·`entities`를 반환했다. 다시 만든 코어 0.2.0(32,795,307바이트)을 독립 설치한 후 같은 필드에서 `scalarField`·−10~8°C, `query measure`에서 1.5°C, `inspect port`에서 `Link#physics`를 확인했다(`phase-h74-field-smoke{,-old}.json`). 이 연동 대기는 해소됐다.
+- 전용 tsc, `node --import tsx --test packages/cli/tests/temperature.test.ts` 2건, `npm --prefix packages/cli run test:browser` 설치 가이드 77개·Chrome 응답 70건 통과. `consumer.mjs`에 추가한 미리보기 재검사는 다음 설치 시험에도 포함한다. 다음은 포트를 작성해 엔티티와 규칙에 연결하고 각 파일의 오류 위치를 분리한다.
+
 ## 2026-12-20 KST · H74 · 공개 포트와 연결된 규칙의 양방향 조회
 
 - `packages/cli/src/{core-signals,ports,members,declarations}.ts`, `tests/{ports.test.ts,browser-sdk.mjs}`, README·명령 가이드. `get ports`의 단위·소유자·방향 필터와 페이지, `inspect port`의 규칙별 사용처, `explain rule`의 요구 조건, `export port --emit contract|signal|inlet`을 같은 IR에서 읽는다. 공개 조건이 없는 칸은 추정하지 않는다. 세션 내용을 바꾸지 않는다.

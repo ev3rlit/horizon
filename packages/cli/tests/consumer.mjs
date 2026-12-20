@@ -273,6 +273,25 @@ try {
     cli(['inspect', 'entity', 'Scout', ...params, '--request-id', 'saved']),
   )
   const examples = 'node_modules/@everlight/cli/examples/'
+  const air = JSON.parse(await readFile(join(dir, examples, 'ridge.air.json'), 'utf8'))
+  const here = JSON.parse(await readFile(join(dir, examples, 'ridge.point.json'), 'utf8'))
+  const fieldReport = cli(['preview', 'source', '-f', examples + 'ridge.air.json']).value
+  assert.equal(fieldReport.kind, 'scalarField')
+  assert.deepEqual(fieldReport.field.bounds, { unit: 'degC', min: -10, max: 8 })
+  const outside = JSON.stringify({ kind: 'sample', field: air, at: here })
+  assert.deepEqual(cli(['query', 'measure', '--stdin'], 0, outside).value, {
+    kind: 'quantity',
+    unit: 'degC',
+    value: 1.5,
+  })
+  const gravityPort = cli([
+    'inspect',
+    'port',
+    'Stone.gravity',
+    '-f',
+    examples + 'fall.scenario.yaml',
+  ]).value
+  assert.equal(gravityPort.uses[0].rule, 'Link#physics')
   const measured = cli([
     'query',
     'formula',
