@@ -367,6 +367,31 @@ node -e "const a=require('node:assert/strict'), text=require('node:fs').readFile
 
 결과 배열의 `path`는 선언 경로다. `start`와 `end`는 `complete source`와 같은 UTF-16 단위다. 한 입력에 여러 수신 규칙이 있으면 여러 위치가 반환된다. 주석·숫자와 다른 문서를 읽어야 하는 참조에는 빈 배열을 받는다. 구문이 끊긴 입력은 오류다. 커서 주변의 임시 보정은 자동 완성에서만 수행한다.
 
+### 훈련장 시나리오에서 사수의 정의와 재사용 시각 확인하기
+
+`examples/archery.plugins.yaml`은 `gameplay.abilities` 1판을 선택한다. 사수 Ranger가 쓰는 두 기술은 같은 에너지 8과 재사용 시각을 공유한다. East의 방패를 내린 뒤 East, West, East 순서로 조준한다.
+
+```sh
+rangeStory=examples/archery.scenario.yaml
+rangeFeatures=examples/archery.plugins.yaml
+offset=$(node -e "const s=require('node:fs').readFileSync(process.argv[1],'utf8')
+  console.log(s.indexOf('actor: Ranger')+'actor: '.length)" "$rangeStory")
+everlight complete source -f "$rangeStory" --plugins "$rangeFeatures" --offset "$offset" \
+  --json > archer.names.json
+everlight resolve source -f "$rangeStory" --plugins "$rangeFeatures" --offset "$offset" \
+  --pass-through > archer.location.json
+everlight compile scenario -f "$rangeStory" --plugins "$rangeFeatures" --pass-through > archery.ir.json
+everlight simulate scenario -f archery.ir.json --at 625ms --json > archery.report.json
+node -e "const a=require('node:assert/strict'), v=require('./archery.report.json').value
+  a.deepEqual(require('./archer.names.json').value.map(o=>o.label),['Ranger'])
+  a.deepEqual(require('./archer.location.json')[0].path,['compose',0,'options','id'])
+  a.deepEqual(v.outputs.filter(o=>o.name==='ready').map(o=>o.value),[250000,375000,625000])
+  a.deepEqual(v.outputs.filter(o=>o.name==='contact').map(o=>[o.entity,o.value]),[['East',4],['West',0],['East',0]])
+  a.equal(v.state.values['Ranger.energy'],0)"
+```
+
+`complete source`와 `resolve source`에는 같은 선택 파일을 지정한다. 이 예제에서 `energy`를 갖는 사수만 `actor` 후보에 포함된다. 컴파일한 시나리오는 선택 파일 없이 재생할 수 있다. `spark`를 250ms보다 1µs 이르게 보내면 `ability.cooldown`이 발생한다. 진단은 실패한 기술의 `cooldown`을 가리킨다. 실제로 기다려야 하는 시각은 사수의 `readyAt`에서 읽는다.
+
 ## 게임 검증부터 재생까지
 
 ```sh

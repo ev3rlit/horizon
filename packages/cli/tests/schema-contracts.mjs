@@ -631,6 +631,29 @@ try {
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
   {
+    const file = examples + 'archery.scenario.yaml'
+    const source = await env.read(file)
+    const args = [
+      'source',
+      '-f',
+      file,
+      '--plugins',
+      examples + 'archery.plugins.yaml',
+      '--offset',
+      String(source.indexOf('actor: Ranger') + 'actor: '.length),
+    ]
+    const names = await success(['complete', ...args])
+    const definition = await success(['resolve', ...args])
+    assert.deepEqual(
+      names.value.map((item) => item.label),
+      ['Ranger'],
+    )
+    assert.deepEqual(definition.value[0].path, ['compose', 0, 'options', 'id'])
+    const invalid = structuredClone(definition)
+    invalid.value[0].start = -1
+    sample(key('resolve', 'source', 'response'), 'negative definition offset', invalid, false)
+  }
+  {
     const against = ['--game', examples + 'cargo.game.yaml']
     const inbound = ['--event', 'receive', '--entity', 'West', '--value', '{"crates":3,"kg":2.5}']
     const note = (await success(['create', 'message', ...inbound, ...against])).value

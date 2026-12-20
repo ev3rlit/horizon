@@ -382,6 +382,12 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     resource: { kind: 'source' },
     arguments: { file: survey, at: '1s' },
   }
+  const archery = {
+    file: builtins + 'archery.scenario.yaml',
+    plugins: builtins + 'archery.plugins.yaml',
+  }
+  const rangeStory = await get(join(dir, archery.file))
+  files.push([archery.file, rangeStory], [archery.plugins, await get(join(dir, archery.plugins))])
   const cargo = builtins + 'cargo.game.yaml'
   files.push([cargo, await get(join(dir, cargo))])
   const inbound = 'cargo-inputs.json'
@@ -1854,6 +1860,20 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'ranger-definition',
+      verb: 'resolve',
+      resource: { kind: 'source' },
+      arguments: { ...archery, offset: rangeStory.indexOf('actor: Ranger') + 'actor: R'.length },
+    },
+    {
+      ...request,
+      requestId: 'archery',
+      verb: 'simulate',
+      resource: { kind: 'scenario' },
+      arguments: { ...archery, at: '625ms' },
+    },
+    {
+      ...request,
       requestId: 'targeted-receipt',
       verb: 'create',
       resource: { kind: 'trigger' },
@@ -2482,6 +2502,15 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     const [requestRange] = byId.get('command-location').locations
     assert.deepEqual(requestRange.source, ['arguments', 'at'])
     assert.equal(malformedText.slice(requestRange.start.offset, requestRange.end.offset), '5')
+    const [archer] = byId.get('ranger-definition').value
+    assert.deepEqual(archer.path, ['compose', 0, 'options', 'id'])
+    assert.equal(rangeStory.slice(archer.start, archer.end), 'Ranger')
+    const shots = byId.get('archery').value
+    assert.equal(shots.state.values['Ranger.energy'], 0)
+    assert.deepEqual(
+      shots.outputs.map((o) => o.value),
+      [4, 250000, 0, 375000, 0, 625000],
+    )
     assert.deepEqual(byId.get('targeted-receipt').value, {
       kind: 'event',
       name: 'receive',

@@ -55,6 +55,38 @@ test('the service, process and public definition ranges select an event field th
 })
 
 test('an actual stdio language server and CLI navigate to the same range on both declaration formats', async () => {
+  const signals = readFileSync(root + 'packages/cli/examples/gravity.signals.yaml', 'utf8')
+  const signalPort = {
+    text: signals,
+    name: 'gravity.signals.yaml',
+    format: 'yaml',
+    offset: signals.lastIndexOf('component: gravity') + 'component: g'.length,
+  }
+  await compareDefinitions([...docs, signalPort])
+})
+
+test('the selection used for plugin completions also drives CLI and language-server definitions', async () => {
+  const source = readFileSync(root + 'packages/cli/examples/archery.scenario.yaml', 'utf8')
+  const yaml = '\uFEFF# 🏹 사수\r\n' + source.replaceAll('\n', '\r\n')
+  const json = JSON.stringify(parse(source)).replace('"actor":"Ranger"', '"actor":"Rang\\u0065r"')
+  await compareDefinitions(
+    [
+      {
+        text: yaml,
+        format: 'yaml',
+        name: 'archery.scenario.yaml',
+        offset: yaml.indexOf('actor: Ranger') + 'actor: R'.length,
+      },
+      { text: json, format: 'json', name: 'archery.scenario.json', offset: json.indexOf('Rang\\u') + 3 },
+    ],
+    'packages/cli/examples/archery.plugins.yaml',
+  )
+})
+
+async function compareDefinitions(
+  documents: { text: string; name: string; format: string; offset: number }[],
+  plugins?: string,
+) {
   const server = spawn(process.execPath, ['--import', 'tsx', 'scripts/language-server.ts'], {
     cwd: root,
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -73,17 +105,13 @@ test('an actual stdio language server and CLI navigate to the same range on both
     await connection.sendRequest('initialize', {
       processId: null,
       rootUri: null,
+      ...(plugins && {
+        initializationOptions: { plugins: parse(readFileSync(root + plugins, 'utf8')) },
+      }),
       capabilities: { general: { positionEncodings: ['utf-16'] } },
     })
     await connection.sendNotification('initialized', {})
-    const signals = readFileSync(root + 'packages/cli/examples/gravity.signals.yaml', 'utf8')
-    const signalPort = {
-      text: signals,
-      name: 'gravity.signals.yaml',
-      format: 'yaml',
-      offset: signals.lastIndexOf('component: gravity') + 'component: g'.length,
-    }
-    for (const { name, format, text, offset } of [...docs, signalPort]) {
+    for (const { name, format, text, offset } of documents) {
       const uri = 'untitled:' + name
       const document = TextDocument.create(uri, format, 1, text)
       await connection.sendNotification('textDocument/didOpen', {
@@ -91,9 +119,15 @@ test('an actual stdio language server and CLI navigate to the same range on both
       })
       const request = { textDocument: { uri }, position: document.positionAt(offset) }
       const selected = await connection.sendRequest('textDocument/definition', request)
-      const result = cli([...command(offset), '--stdin', '--input-format', format], 0, text).value
+      const args = [...command(offset), '--stdin', '--input-format', format]
+      const result = cli(plugins ? [...args, '--plugins', plugins] : args, 0, text).value
       assert.equal(result.length, 1)
-      if (name === signalPort.name)
+      if (plugins) {
+        assert.deepEqual(result[0].path, ['compose', 0, 'options', 'id'])
+        assert.equal(parse(text.slice(result[0].start, result[0].end)), 'Ranger')
+        assert.deepEqual(cli(args, 0, text).value, [])
+      }
+      if (name === 'gravity.signals.yaml')
         assert.deepEqual(result[0].path, ['game', 'entities', 2, 'components', 0, 'id'])
       assert.deepEqual(
         selected,
@@ -114,7 +148,7 @@ test('an actual stdio language server and CLI navigate to the same range on both
     await closed
     clearTimeout(timer)
   }
-})
+}
 
 test('one source reference resolves all matching declarations, and a field completion can be applied locally before resolving', () => {
   const game = parse(raw)

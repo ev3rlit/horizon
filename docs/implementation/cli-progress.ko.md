@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H131a · 플러그인이 선언한 사수를 자동완성하고 정의로 이동
+
+- 코어 `d15abc9`의 `gameplay.abilities`, `d5cfcaf`의 선택 기능 심벌로 `examples/archery.{plugins,scenario}.yaml`을 작성했다. `complete source`가 Ranger를 제안하는 동안 `resolve source --plugins`만 `option.unknown`이었다. `src/review.ts`에서 같은 언어 도구와 요청별 선택을 쓰게 연결했다. 정의 탐색은 계속 완전한 선언을 요구한다.
+- `tests/source-definitions.test.ts`가 실제 표준 입출력 언어 서버의 `initializationOptions.plugins`와 CLI를 BOM·CRLF·이모지가 있는 YAML, 이름을 이스케이프한 JSON으로 대조한다. `tests/archery.test.ts`는 선택 없는 다음 요청의 빈 결과, 권한 거부 시 읽기 0회, 이름·비용·기간·1µs 이른 발사의 원문 범위를 검사한다. 625ms까지 코어 직접 실행, 검사기, CLI 시뮬레이션과 선택 없이 재생한 IR의 상태 및 출력 여섯 개가 같았다.
+- 처음 SDK 비교에서 명령과 환경의 프로젝트가 달라 `context.project`로 거부됐다. 같은 프로젝트로 맞추고 `tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/{archery,source-definitions,plugin-play}.test.ts` 14/14 통과. `tests/schema-contracts.mjs`의 `npm --prefix packages/cli run test:schemas` 1,015개, 허용 1,508건·거부 1,470건과 `guides/commands.ko.md` 예제·`README.md` 등 링크 134개가 통과했다. `tests/browser-sdk.mjs`의 훈련장 검사는 다음 설치본에서 실행한다.
+- `66e4fe8`의 `npm --prefix packages/cli run check` 통과, `npm --prefix packages/cli test` 770/771. 단독 참조의 세분화된 원문 경로가 유일한 실패였다. `9775094`에 반영했다. 다음은 코어의 기능 선택 및 `library.expand`를 써서 단일 호출·여러 호출을 엔티티와 시스템 양쪽에 재사용하고, 묶은 상태에서만 연결 가능한 선언을 처리하는 것이다.
+
 ## 2026-12-20 KST · H130c · 메시지 한 건부터 묶음으로 합성하고 다시 꺼내기
 
 - `src/batches.ts`에 `create·validate·export message`와 `create·compose batch`의 메시지·배열·묶음 입력, `get schema batch-fragment`를 연결했다. 기본값과 순서는 코어 `message`, `batch`를 따르고 `withInputs`로 대상 게임에 연결한다. 전송하지 않는다. 새 메시지의 기본값 1과 검증·추출할 때 생략값 보존을 구별한다. `src/completion.ts`에서 게임의 이벤트와 엔티티, 묶음의 원래 순번을 제안한다.

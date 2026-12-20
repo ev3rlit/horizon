@@ -1,0 +1,4 @@
+kind: plugins
+version: 1
+requires:
+  - { id: gameplay.abilities, version: 1 }

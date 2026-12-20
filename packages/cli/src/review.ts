@@ -37,12 +37,11 @@ import {
   readOperandText,
   readDeclarationText,
   documentSource,
-  source,
 } from './input.js'
 import { installed } from './packages.js'
 import { presentationSeconds } from './presentation-time.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
-import { author, elapsed, eventFields, scenarioSources, type Playback } from './program.js'
+import { author, elapsed, eventFields, gameInput, scenarioSources, type Playback } from './program.js'
 import {
   checkCancelled,
   inputFile,
@@ -194,9 +193,9 @@ const editing = {
   ...author,
   schemas: inputFile('Project schema set for this editor request (- for stdin)').optional(),
 }
-async function language(env: Environment, args: Playback & { schemas?: string }) {
+async function language(env: Environment, args: Playback & { schemas?: string }, editing = true) {
   const files = comparisonInputs(env)
-  const input = await readDeclarationText(files, args, { editing: true })
+  const input = await readDeclarationText(files, args, { editing })
   const schemas = args.schemas
     ? linkSchemas(await readOperand(files, args.schemas, 'schemas'))
     : undefined
@@ -260,14 +259,14 @@ export const sourceReview: Resource = {
       verb: 'resolve',
       summary: 'Find declarations referenced at a UTF-16 offset in this source',
       args: z.strictObject({
-        ...source,
+        ...gameInput,
         passThrough,
         offset: z.int().describe('Zero-based UTF-16 offset of a reference'),
       }),
       result: z.array(definition),
       async run({ env }, args) {
-        const input = await readDeclarationText(env, args)
-        const found = languageTools().definitions(input, args.offset)
+        const { input, tools } = await language(env, args, false)
+        const found = tools.definitions(input, args.offset)
         // Only parse again on failure to attach the original syntax range.
         // Completion may repair partial tokens, but resolution never does.
         if (!found.ok && found.error.code !== 'language.offset')

@@ -1,0 +1,22 @@
+kind: scenario
+version: 1
+clock:
+  version: 1
+  origin: { at: '2026-12-20T09:00:00Z', steps: [] }
+  rate: { game: 1s, elapsed: 1s }
+compose:
+  - use: combatant
+    options: { id: Ranger, health: 7, energy: 8 }
+  - use: combatant
+    options: { id: East, health: 10, shielded: true }
+  - use: combatant
+    options: { id: West, health: 4 }
+  - use: strike
+    options: { id: arrow, actor: Ranger, cost: 3, damage: 6, cooldown: 250ms }
+  - use: strike
+    options: { id: spark, actor: Ranger, cost: 2, damage: 4, cooldown: 125ms }
+inputs:
+  - { at: 0s, event: shield, entity: East, value: { up: 0 } }
+  - { at: 0s, event: arrow, entity: East }
+  - { at: 250ms, event: spark, entity: West }
+  - { at: 375ms, event: arrow, entity: East }
