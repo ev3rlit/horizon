@@ -517,6 +517,33 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, liftSignal), heightSignal)
   files.push([liftSignal, heightSignal])
+  const liftUi = builtins + 'lift.ui.yaml',
+    pitchFile = 'pitch.signal.json',
+    dialFile = 'dial.ui.json',
+    sceneFile = 'dial.world.json'
+  const pitchAngle = JSON.stringify(
+    cli(
+      ['connect', 'clip', '-f', stride, '--channel', 'pitch', '--signal', '-'],
+      0,
+      JSON.stringify(liftTime),
+    ).value,
+  )
+  const dial = JSON.stringify(
+    cli(['connect', 'ui', 'needle', '-f', liftUi, '--game', arrival, '--rotation', '-'], 0, pitchAngle)
+      .value,
+  )
+  const background = JSON.parse(await get(join(dir, builtins + 'starter.world.json')))
+  const dialGame = cli(['compile', 'playhead', '-f', arrival, '--emit', 'game']).value
+  const sceneData = JSON.stringify({ ...background, simulation: { game: dialGame, bindings: [] } })
+  files.push([liftUi, await get(join(dir, liftUi))])
+  for (const [name, contents] of [
+    [pitchFile, pitchAngle],
+    [dialFile, dial],
+    [sceneFile, sceneData],
+  ]) {
+    await writeFile(join(dir, name), contents)
+    files.push([name, contents])
+  }
   const stageGame = 'platform-source.json'
   const stageDoc = cli(['create', 'game', '-f', builtins + 'stage.entity.yaml']).value
   await writeFile(join(dir, stageGame), JSON.stringify(stageDoc))
@@ -632,6 +659,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'replay',
       resource: { kind: 'playhead' },
       arguments: { file: liftClock, replay: liftInputs, at: '1500ms' },
+    },
+    {
+      ...request,
+      requestId: 'lift-ui',
+      verb: 'connect',
+      resource: { kind: 'ui', id: 'needle' },
+      arguments: { file: liftUi, game: arrival, rotation: pitchFile },
+    },
+    {
+      ...request,
+      requestId: 'lift-dial',
+      verb: 'inspect',
+      resource: { kind: 'ui' },
+      arguments: { file: dialFile, world: sceneFile, at: '1s' },
     },
     {
       ...request,
@@ -1428,6 +1469,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
+    assert.deepEqual(byId.get('lift-ui').value, JSON.parse(dial))
+    const dialItems = byId.get('lift-dial').value.items
+    assert.equal(dialItems.find((row) => row.id === 'needle').radians, Math.PI / 6)
+    assert.equal(dialItems.find((row) => row.id === 'position').text, '0.5')
     assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])
     assert.deepEqual(byId.get('lift-height').value, { kind: 'quantity', unit: 'm', value: 2 })
     assert.equal(byId.get('lift-marker').value.due, 1625000)

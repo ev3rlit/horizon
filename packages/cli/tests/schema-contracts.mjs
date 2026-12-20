@@ -698,6 +698,38 @@ try {
     const pipe = (data) => ({ ...env, stdin: async () => JSON.stringify(data.value) })
     const time = await success(['compile', 'playhead', '-f', arrivalFile, '--emit', 'time'])
     const height = await success(['connect', 'track', '-f', lift, '--signal', '-'], pipe(time))
+    const pitch = await success(
+      ['connect', 'clip', '-f', stride, '--channel', 'pitch', '--signal', '-'],
+      pipe(time),
+    )
+    const connect = [
+      'connect',
+      'ui',
+      'needle',
+      '-f',
+      examples + 'lift.ui.yaml',
+      '--game',
+      arrivalFile,
+      '--rotation',
+      '-',
+    ]
+    const screen = await success([...connect, '--motion', 'essential'], pipe(pitch))
+    const linked = await success(['validate', 'ui', '--stdin', '--game', arrivalFile], pipe(screen))
+    assert.equal(linked.value.linked, true)
+    const sky = JSON.parse(await env.read(examples + 'starter.world.json'))
+    const wiring = await success(['compile', 'playhead', '-f', arrivalFile, '--emit', 'game'])
+    const frame = await success(['inspect', 'ui', '--stdin', '--world', 'lift.json', '--at', '1s'], {
+      ...pipe(screen),
+      read: async () => JSON.stringify({ ...sky, simulation: { game: wiring.value, bindings: [] } }),
+    })
+    const needle = frame.value.items.find((item) => item.id === 'needle')
+    assert.equal(needle.radians, Math.PI / 6)
+    const badAngle = structuredClone(frame)
+    badAngle.value.items.find((item) => item.id === 'needle').radians = '30deg'
+    sample(key('inspect', 'ui', 'response'), 'non-numeric layout angle', badAngle, false)
+    const badMotion = request(connect)
+    badMotion.arguments.motion = 'any'
+    sample(key('connect', 'ui', 'command'), 'unknown motion policy', badMotion, false)
     const input = ['signal', '-f', arrivalFile, '--signal', '-']
     const info = await success(['describe', ...input], pipe(height))
     const range = await success(['describe', ...input, '--emit', 'range'], pipe(height))

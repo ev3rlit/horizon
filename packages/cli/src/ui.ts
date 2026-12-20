@@ -1,14 +1,25 @@
 import { z } from 'zod'
-import { defineWorld, evaluate, readUI, Screen, timeline, uiSchema } from './core.js'
+import {
+  compileGame,
+  defineWorld,
+  evaluate,
+  readUI,
+  Screen,
+  timeline,
+  uiSchema,
+  type Frame,
+  type GamePlan,
+} from './core.js'
 import { inspectSession, reference } from './checkpoints.js'
 import { passThrough, readFile, runFile } from './contracts.js'
 import { worldTime } from './headless.js'
-import { readSource, readOperand, source, located } from './input.js'
+import { readSource, readOperand, source, located, comparisonInputs } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { sessionRef } from './journal.js'
 import { entityId, play } from './program.js'
-import { inputFile, parse, reject, text, type Environment } from './protocol.js'
+import { inputFile, parse, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { connectIcon, iconIds, validateUI } from './ui-authoring.js'
 
 const flag = z.boolean().optional()
 const inputs = z
@@ -54,6 +65,7 @@ const item = z.strictObject({
   rect: z.strictObject({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
   text: z.string().optional(),
   ratio: z.number().optional(),
+  radians: z.number().optional(),
   focused: flag,
   pressed: flag,
   hovered: flag,
@@ -68,11 +80,19 @@ const view = z.strictObject({
   session: sessionRef.optional(),
 })
 
-async function present(
-  screen: Screen,
+type Picture = {
+  frame: Frame
+  values?: Readonly<Record<string, number>>
+  session?: ReturnType<typeof reference>
+}
+
+// Bind the tree before starting the timeline. Capture state and frame at one
+// position and dispose the private player even if evaluation fails.
+async function withPicture<T>(
   env: Environment,
   args: z.output<typeof options>,
-  session?: string,
+  session: string | undefined,
+  show: (game?: GamePlan, sample?: () => Picture) => T,
 ) {
   if (session && (!args.world || args.at))
     reject(
@@ -82,30 +102,36 @@ async function present(
     )
   if (!args.world) {
     if (args.at) reject('input.required', ['arguments', 'world'], '시각을 적용할 월드를 지정하세요.')
-    return {}
+    return show()
   }
-  const world = (await readOperand(env, args.world, 'world')).interpret(defineWorld)
+  const doc = await readOperand(env, args.world, 'world')
+  const world = doc.interpret(defineWorld)
   if (session) {
     if (world.simulation)
       reject('context.session', ['arguments', 'world'], '게임이 없는 배경 월드를 지정하세요.')
-    return inspectSession(env, session, (run, doc, revision) => {
+    return inspectSession(env, session, (run, saved, revision) => {
       const at = worldTime(world, String(run.time))
-      const values = run.inspect().values
-      screen.present(evaluate(world, at), values)
-      return { at, values, session: reference(doc, revision) }
+      return show(compileGame(run.ir), () => ({
+        frame: evaluate(world, at),
+        values: run.inspect().values,
+        session: reference(saved, revision),
+      }))
     })
   }
   const at = worldTime(world, args.at)
-  const score = world.simulation
-  const playback = score && score.enabled !== false ? timeline(score, world.seed) : undefined
-  try {
-    const frame = evaluate(world, at, undefined, playback)
-    const values = playback?.inspect(frame.t).values
-    screen.present(frame, values)
-    return { at: frame.t, values }
-  } finally {
-    playback?.dispose()
-  }
+  const score = world.simulation?.enabled === false ? undefined : world.simulation
+  const plan = score && compileGame(score.game)
+  return show(plan, () =>
+    located(doc.diagnose, () => {
+      const playback = score && timeline(score, world.seed)
+      try {
+        const frame = evaluate(world, at, undefined, playback)
+        return { frame, values: playback?.inspect(frame.t).values }
+      } finally {
+        playback?.dispose()
+      }
+    }),
+  )
 }
 /** Commands are observations. Neither local handlers nor engine inputs are
  * installed on this private screen. */
@@ -115,71 +141,70 @@ async function inspect(
   args: z.output<typeof options>,
   actions?: string,
 ) {
-  const tree = (await readSource(env, args)).interpret(readUI)
-  const input = actions ? await readOperand(env, actions, 'actions') : undefined
+  const files = comparisonInputs(env)
+  const doc = await readSource(files, args)
+  const tree = doc.interpret(readUI)
+  const input = actions ? await readOperand(files, actions, 'actions') : undefined
   const sequence = input
     ? located(overlaidSource(input.diagnose, ['actions'], input.diagnose), () =>
         parse(inputs, input.value, ['actions']),
       )
     : []
-  const commands: string[] = []
-  const screen = new Screen({ command: (id) => commands.push(id) })
-  try {
-    screen.resize(args.width ?? 1280, args.height ?? 720, args.scale)
-    screen.commit(tree)
-    const { values, ...context } = await present(screen, env, args, session)
-    const handled = sequence.map((input) => {
-      switch (input.kind) {
-        case 'key':
-          return screen.key(input.code, input.reverse)
-        case 'pointer':
-          return screen.pointer(input.action, input.x, input.y, input.pointer)
-        case 'pad':
-          return screen.pad(input)
-      }
-    })
-    const missing = new Set<string>()
-    const items = screen.items.map(({ node, ...layout }) => {
-      if ((node.kind === 'text' || node.kind === 'progress') && typeof node.value === 'object') {
-        const binding = node.value
-        if (binding.kind === 'frame') {
-          if (context.at === undefined) missing.add(binding.path)
-        } else {
-          const key = binding.entity + '.' + binding.component
-          if (!Object.hasOwn(values ?? {}, key)) missing.add(key)
+  return withPicture(files, args, session, (game, sample) => {
+    const commands: string[] = []
+    const screen = new Screen({ game, command: (id) => commands.push(id) })
+    try {
+      screen.resize(args.width ?? 1280, args.height ?? 720, args.scale)
+      located(doc.diagnose, () => unwrap(screen.tryCommit(tree)))
+      const picture = sample?.()
+      if (picture) located(doc.diagnose, () => unwrap(screen.tryPresent(picture.frame, picture.values)))
+      const handled = sequence.map((input) => {
+        switch (input.kind) {
+          case 'key':
+            return screen.key(input.code, input.reverse)
+          case 'pointer':
+            return screen.pointer(input.action, input.x, input.y, input.pointer)
+          case 'pad':
+            return screen.pad(input)
         }
+      })
+      const missing = new Set<string>()
+      const items = screen.items.map(({ node, ...layout }) => {
+        if ((node.kind === 'text' || node.kind === 'progress') && typeof node.value === 'object') {
+          const binding = node.value
+          if (binding.kind === 'frame') {
+            if (!picture) missing.add(binding.path)
+          } else {
+            const key = binding.entity + '.' + binding.component
+            if (!Object.hasOwn(picture?.values ?? {}, key)) missing.add(key)
+          }
+        }
+        return { kind: node.kind, ...(node.id && { id: node.id }), ...layout }
+      })
+      return {
+        ...(picture && { at: picture.frame.t }),
+        ...(picture?.session && { session: picture.session }),
+        items,
+        unbound: [...missing],
+        commands,
+        handled,
+        focused: screen.focused ?? null,
       }
-      return { kind: node.kind, ...(node.id && { id: node.id }), ...layout }
-    })
-    return {
-      ...context,
-      items,
-      unbound: [...missing],
-      commands,
-      handled,
-      focused: screen.focused ?? null,
+    } finally {
+      screen.clear()
     }
-  } finally {
-    screen.clear()
-  }
+  })
 }
 
 export const ui: Resource = {
   kind: 'ui',
+  identifier: entityId,
+  identifiers: iconIds,
   summary: 'Engine screen trees and logical input, without a graphics adapter',
   schemas: { ui: uiSchema, 'ui-actions': inputs },
   operations: [
-    operation({
-      ...readFile,
-      verb: 'validate',
-      summary: 'Check screen structure, controls and unique IDs',
-      args: z.strictObject({ ...source, passThrough }),
-      result: z.union([uiSchema, z.strictObject({ valid: z.literal(true), panels: z.int() })]),
-      async run({ env }, args) {
-        const tree = (await readSource(env, args)).interpret(readUI)
-        return args.passThrough ? tree : { valid: true, panels: tree.length }
-      },
-    }),
+    validateUI,
+    connectIcon,
     operation({
       ...readFile,
       verb: 'compose',

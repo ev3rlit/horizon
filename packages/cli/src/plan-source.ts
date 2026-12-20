@@ -1,6 +1,6 @@
 import { compileGame, compileNetworkResult, defineWorld, snapshotSchema, type GamePlan } from './core.js'
 import { readSession, reference } from './checkpoints.js'
-import { readSource, type Diagnose } from './input.js'
+import { readSource, type Diagnose, type SourceDocument } from './input.js'
 import { programSource, type Playback } from './program.js'
 import { reject, unwrap, type Environment } from './protocol.js'
 
@@ -18,7 +18,14 @@ export async function inspectPlan(
       session: reference(saved.value, saved.revision),
     }
   }
-  const input = await readSource(env, args)
+  return inspectPlanSource(env, args, await readSource(env, args))
+}
+
+export async function inspectPlanSource(
+  env: Environment,
+  args: Playback,
+  input: SourceDocument,
+): Promise<{ plan: GamePlan; diagnose?: Diagnose }> {
   const doc = input.value
   if (doc && typeof doc === 'object') {
     const kind = 'kind' in doc ? doc.kind : undefined

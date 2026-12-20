@@ -2056,6 +2056,32 @@ everlight simulate ui -f examples/summit.ui.yaml --actions - < examples/summit.u
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 승강대의 표시 바늘과 경과 시간 읽기
+
+재생 시계에 `pitch` 채널을 연결하고 각도 신호로 `needle` 아이콘을 돌린다. 게임 시각 1초에 경과 시간은 0.5초, 바늘은 30°를 가리킨다.
+
+```sh
+panel=examples/lift.ui.yaml
+panelClock=examples/arrival.playhead.yaml
+everlight compile playhead -f "$panelClock" --emit time --pass-through |
+  everlight connect clip -f examples/stride.clip.yaml --channel pitch --signal - --pass-through |
+  everlight connect ui needle -f "$panel" --game "$panelClock" --rotation - --motion essential --pass-through |
+  everlight validate ui --game "$panelClock" --stdin --pass-through > lift.hud.json
+everlight create session dial -f "$panelClock" --tick 1000000 --json > dial.created.json
+everlight inspect ui -f lift.hud.json --world examples/starter.world.json \
+  --session dial --read-only --json > dial.frame.json
+node -e "const a=require('node:assert/strict'),v=require('./dial.frame.json').value
+  const item=id=>v.items.find(x=>x.id===id)
+  a.equal(v.session.revision,require('./dial.created.json').value.revision)
+  a.equal(v.at,1)
+  a.equal(item('position').text,'0.5')
+  a.ok(Math.abs(item('needle').radians-Math.PI/6)<1e-12)"
+```
+
+- `connect ui`는 원본을 유지하고 선택한 아이콘의 회전을 담은 화면을 반환한다. 고정 회전은 `deg` 또는 `rad` 수량을 쓴다. 신호로 회전할 때는 `--game`으로 공개 출력을 가진 게임·재생 시계·월드·스냅샷을 지정한다. `validate ui`도 `--game`을 주면 구조 검사 뒤 실제 신호를 연결해 본다.
+- `inspect ui`와 `simulate ui`는 월드에 포함한 게임을 사용한다. 세션을 사용할 때는 게임이 없는 배경 월드를 준다. 버튼 입력의 결과는 `commands`로만 돌려준다. 각도는 각 아이콘의 중앙을 기준으로 하며 시계 방향이 양수다.
+- `--motion essential`은 방향처럼 필요한 정보, `--motion decorative`는 장식에 사용한다. CLI는 화면에 전달된 라디안 값을 보여 준다. 동작 줄이기는 그리기 장치에서 적용한다.
+
 ### 공개 API와 저장된 명령으로 같은 행동 만들기
 
 ```sh

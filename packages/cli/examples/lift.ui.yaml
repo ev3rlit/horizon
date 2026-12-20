@@ -1,0 +1,20 @@
+- kind: panel
+  id: lift
+  anchor: bottom-left
+  width: 180
+  children:
+    - kind: stack
+      direction: horizontal
+      children:
+        - kind: icon
+          id: needle
+          path: M12 2V22 M6 8L12 2L18 8
+          tone: accent
+        - kind: text
+          id: position
+          value: {kind: state, entity: Lift, component: elapsed}
+    - kind: button
+      id: reset
+      label: Reset
+      command: lift.reset
+      children: []

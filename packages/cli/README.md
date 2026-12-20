@@ -47,6 +47,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 | 상태 조사 | [시계](guides/commands.ko.md#달력-시각과-실행-시간-변환하기) · [엔티티와 관찰식](guides/commands.ko.md#엔티티-질의와-관찰식) · [스냅샷 읽기](guides/commands.ko.md#스냅샷에서-엔티티와-수식-조회하기) · [타이머](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기) · [선언 위치](guides/commands.ko.md#입력을-선언한-위치-찾기) |
 | 시간과 공간 | [키프레임 트랙](guides/commands.ko.md#키프레임-트랙에서-값-읽기) · [보행 자세](guides/commands.ko.md#클립에서-보행-자세-읽기) · [격자 만들기](guides/commands.ko.md#관측-위치와-격자-만들기) · [공간 필드](guides/commands.ko.md#위치에서-기온-읽기) · [표고](guides/commands.ko.md#표고-파일에서-지면-높이-읽기) · [단위 계산](guides/commands.ko.md#단위가-있는-식-계산하기) |
 | 소리와 물리 | [음량계와 수직 운동](guides/commands.ko.md#음량계와-수직-운동-실행하기) · [착지](guides/commands.ko.md#경사면-위에서-낙하하고-착지하기) · [움직이는 바닥](guides/commands.ko.md#승강대-신호로-바닥-움직이기) · [PCM 측정](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기) · [포트 조회](guides/commands.ko.md#공개-포트와-사용-규칙-찾기) · [음량으로 중력 조절](guides/commands.ko.md#음량에서-중력까지-연결하기) · [위치 신호](guides/commands.ko.md#위치-신호로-기온계-연결하기) · [신호 연결](guides/commands.ko.md#같은-틱에-여러-신호-연결하기) |
+| 애니메이션과 화면 | [연결한 신호 읽기](guides/commands.ko.md#수신기-없이-승강대-높이-읽기) · [마커 예약](guides/commands.ko.md#마커를-조립하고-재예약-확인하기) · [상태에 따른 아이콘 회전](guides/commands.ko.md#승강대의-표시-바늘과-경과-시간-읽기) |
 | 입력과 세션 | [필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기) · [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기) · [묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기) · [부분 전송과 재개](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기) · [세션과 구독](guides/commands.ko.md#세션과-이벤트) |
 | 반복 실험 | [재생 명세](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기) · [관찰 주기](guides/commands.ko.md#촬영-시각에-맞춰-관찰하기) · [여러 시드](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기) · [관찰 시각 제한](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기) · [Node 작업자](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기) |
 | 월드와 작업 공간 | [변경안 확정](guides/commands.ko.md#boreal-변경안-확정하기) · [구역 전환](guides/commands.ko.md#구역을-떠났다가-돌아오기) · [다른 프로세스에서 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기) · [작업 공간 편집](guides/commands.ko.md#작업-공간을-별도로-편집하기) |
@@ -65,7 +66,7 @@ npm --prefix packages/cli run test:consumer
 
 `test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI 실행 파일과 SDK, 공개 TypeScript 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. Node.js 24, Bash, 전이 의존성이 들어 있는 로컬 npm 캐시가 필요하다.
 
-코어 개발본은 공개 API가 바뀌어도 버전이 `0.2.0`으로 같을 수 있다. 두 패키지의 호환성은 실제 설치 검사로 확인한다. 예를 들어 `everlight-engine/domains`에서 `domainFeatures`, `compileMeterResult`, `motionOptions`를 내보내고 `everlight-engine/signals`에서 `compileSignalsResult`를 제공해야 한다. 가져오기 오류가 나면 사용한 엔진 파일의 공개 API와 작업 중인 소스를 비교한다. CLI 빌드는 코어 tarball을 갱신하지 않는다.
+코어 개발본은 공개 API가 바뀌어도 버전이 `0.2.0`으로 같을 수 있다. 두 패키지의 호환성은 실제 설치 검사로 확인한다. 예를 들어 `everlight-engine/domains`에서 `domainFeatures`, `compileMeterResult`, `motionOptions`를 내보내고 `everlight-engine/signals`에서 `compileSignalsResult`와 `observeSignal`을 제공해야 한다. 화면을 읽으려면 `everlight-engine/ui`의 `Screen.tryCommit`과 `Screen.tryPresent`도 필요하다. 가져오기 오류가 나면 사용한 엔진 파일의 공개 API와 작업 중인 소스를 비교한다. CLI 빌드는 코어 tarball을 갱신하지 않는다.
 
 직접 설치하려면 두 tarball을 **별도 소비 프로젝트**에 복사하고 그 디렉터리에서 실행한다. 레지스트리에 배포한 패키지를 전제하지 않는다.
 

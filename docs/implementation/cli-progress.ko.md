@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H111 · 표시 바늘과 상태를 같은 프레임에 연결
+
+- H110 `4ffe47b`에서 전용 tsc, `node --import tsx --test packages/cli/tests/*.test.ts` 544건 통과. `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 설치본과 Chrome 159 Worker 응답 122건 일치, 작업자 5개 종료. 명령 예제 113개, SDK 예제 3개, 안내서 링크 68개 통과. 추가 UI 변경은 이 실행에 포함되지 않는다.
+- `packages/cli/src/{ui,ui-authoring,plan-source}.ts`, `examples/lift.ui.yaml`, `tests/{ui-rotation.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `cace734`의 `Screen.tryCommit`과 `tryPresent`를 사용한다. `connect ui needle --rotation …`은 중첩된 아이콘에 회전을 연결한다. `validate ui --game …`은 게임을 실행하지 않고 포트와 단위까지 확인한다. `inspect ui`와 `simulate ui`는 월드 또는 배경 월드와 저장 세션에서 같은 시점의 라디안과 텍스트를 읽는다.
+- 변경 전 고정 각도 `command.result`, 신호 `ui.gameRequired`, 미지원 명령을 재현했다. 테스트용 트랙 단위 타입을 고친 뒤 전용 tsc, `node --import tsx --test packages/cli/tests/{ui,ui-rotation,signal-observation,observations,command-schema}.test.ts` 23건, `npm --prefix packages/cli run test:schemas` 668개 컴파일, 685건 승인·806건 거부. 가이드 파이프에서 1초에 표시 0.5, 회전 π/6 확인. 링크 71개 확인. 버튼 명령은 관찰만 하며 세션 바이트는 보존한다. 화면 장치의 실제 픽셀과 동작 줄이기는 검사 대상에 포함하지 않았다.
+- 다음은 수식·조건을 별도 JSON 편집 없이 작성하고 재사용하기다. 서비스와 프로세스로 작성한 수식을 코어 생성자와 대조하고, 새 UI 예제와 함께 설치본을 다시 검사한다.
+
 ## 2026-12-20 KST · H110 · 공개 신호의 읽기 계획과 단위가 있는 결과
 
 - `packages/cli/src/{core-signals,declarations,signal-observation}.ts`, `tests/{signal-observation.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `80b2330`의 `observeSignal`로 `describe signal`은 실행 없이 포트·범위·시계·원점을, `query signal`은 실제 상태에서 읽은 값과 시각을 반환한다. `--emit range|quantity|value`로 다른 명령에 전달한다. 표본 저장이 필요한 신호를 정적 계산으로 대체하지 않는다.
