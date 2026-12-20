@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { gameSchema, type GamePlan } from './core.js'
+import { changeSchema, gameSchema, type GamePlan } from './core.js'
+import { changes, connect, disconnect, updateLink } from './core-changes.js'
 import { relation, relationType, relationTypeSchema as declaration } from './core-queries.js'
 import { passThrough } from './contracts.js'
 import { identifiers, inspect, list, page, slice, view } from './members.js'
@@ -35,7 +36,9 @@ const endpoints = {
   from: entityId.describe('Source entity ID'),
   to: link.shape.to.describe('Target entity ID'),
 }
-const create = { verb: 'create', id: 'required', effect: 'read', permissions: ['read'] } as const
+const recipe = { id: 'required', effect: 'read', permissions: ['read'] } as const
+const create = { ...recipe, verb: 'create' } as const
+const linkFields = link.shape.fields.describe('JSON object of link field values')
 
 export const relationResources: Resource[] = [
   {
@@ -111,12 +114,53 @@ export const relationResources: Resource[] = [
         summary: 'Declare a forward link to place on a source entity',
         args: z.strictObject({
           to: endpoints.to,
-          fields: link.shape.fields.describe('JSON object of link field values'),
+          fields: linkFields,
           passThrough,
         }),
         result: link,
         run({ command }, { to, fields }) {
           return relation(command.resource.id!, to, fields)
+        },
+      }),
+      // These operations build a batch. Only apply changes can publish it.
+      operation({
+        ...recipe,
+        verb: 'connect',
+        summary: 'Prepare a change that adds a directed link',
+        args: z.strictObject({ ...endpoints, fields: linkFields, passThrough }),
+        result: changeSchema,
+        run({ command }, { from, to, fields }) {
+          return changes(connect(from, relation(command.resource.id!, to, fields)))
+        },
+      }),
+      operation({
+        ...recipe,
+        verb: 'disconnect',
+        summary:
+          'Prepare a change that removes one link, omitting the target only for an unambiguous role',
+        args: z.strictObject({
+          from: endpoints.from,
+          to: endpoints.to.optional(),
+          ifPresent: z.boolean().describe('Allow a missing link').optional(),
+          passThrough,
+        }),
+        result: changeSchema,
+        run({ command }, { from, to, ifPresent }) {
+          return changes(disconnect(from, command.resource.id!, to, ifPresent))
+        },
+      }),
+      operation({
+        ...recipe,
+        verb: 'patch',
+        summary: 'Prepare a change that updates only the supplied link fields',
+        args: z.strictObject({
+          ...endpoints,
+          fields: linkFields.unwrap().describe('JSON object of changed link fields'),
+          passThrough,
+        }),
+        result: changeSchema,
+        run({ command }, { from, to, fields }) {
+          return changes(updateLink(from, command.resource.id!, to, fields))
         },
       }),
       operation({

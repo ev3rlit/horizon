@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E24b · B·C 소유권 이전과 관계 필드 변경
+
+- `packages/cli/src/{core-changes,relation-authoring}.ts`에서 `connect relation`·`disconnect relation`·`patch relation`을 공개 `connect`·`disconnect`·`updateLink`와 `changes`에 연결했다. 반환한 변경 목록은 읽기 권한으로 작성하고 기존 `plan/apply changes`를 통해서만 세션을 바꾼다. `--if-present`에서도 대상이 둘이면 모호성을 거부한다.
+- `tests/relation-edits.test.ts` 추가 전 `command.unsupported`. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{relation-edits,relation-authoring}.test.ts` 7/7, 전용 타입 검사와 `test:schemas` 1,095개 컴파일·1,712개 승인·1,903개 거부 통과. 소유권 중복·해제 모호성·불변 필드 변경 시 `Simulation.edit` 오류와 같고 세션은 바이트 단위로 보존됐다. 이전 리비전 재사용도 거부했다.
+- `guides/commands.ko.md`의 검 이전을 셸에서 실행해 예상과 확정 결과, B 소유와 슬롯 3을 확인했다. 근거 `artifacts/cli/phase-e24b-{before,connect,wire}.log`와 `phase-e24b-sample.path`. 다음은 B의 `count`를 수식에 연결해 소유권 이전과 필터에 따른 슬롯 집계를 확인한다.
+
 ## 2026-12-20 KST · E24 · B·C 관계와 관계 타입의 선언·조회·재사용
 
 - `packages/cli/src/{core-queries,relation-authoring,declarations}.ts`. `create relation-type`·`create relation`은 공개 `relationType`·`relation`을 쓴다. `get relation-types`와 `get relations`는 파일이나 세션의 연결 결과에서 순서와 경로, 적용한 필드 기본값을 보존한다. `export relation-type`과 `export relation`은 다시 조립할 수 있는 선언을 반환한다. 정방향 역할과 역방향 이웃 질의를 구분했다.

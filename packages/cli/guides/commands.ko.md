@@ -3541,7 +3541,8 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 `get relation-types`는 타입 목록을 보여 준다. `get relations`는 정방향 이름과 양 끝점, 기본값을 반영한 필드, 선언 경로를 보여 준다. `--from`·`--to`·`--relation`으로 좁힐 수 있다. `export relation`은 선언에서 생략한 필드를 그대로 생략한다. 역방향 이름으로 이웃을 찾으려면 아래의 `get entities`를 사용한다.
 
 ```sh
-everlight create relation-type Owns --from '[]' --to '[]' --inverse owner --owned --pass-through > owns.type.json
+everlight create relation-type Owns --from '[]' --to '[]' --inverse owner --owned \
+  --fields '{"slot":{"type":"integer","min":1,"max":4,"default":1}}' --pass-through > owns.type.json
 everlight create relation Owns --to Sword --pass-through > holds.sword.json
 everlight create entity A --pass-through |
   everlight compose entity A --stdin --with holds.sword.json --pass-through > bag-a.json
@@ -3561,18 +3562,23 @@ version=$(node -p "require('./custody.start.json').value.structureRevision")
 revision=$(node -p "require('./custody.start.json').value.revision")
 everlight create change --require-link owner --from Sword --to A \
   --at-revision "$version" --pass-through > owner.guard.json
-cat > move-sword.yaml <<'YAML'
-- { kind: disconnect, id: A, relation: Owns, to: Sword }
-- { kind: connect, id: B, relation: { kind: relation, id: Owns, to: Sword } }
-YAML
-everlight compose changes -f owner.guard.json --with move-sword.yaml --pass-through |
-  everlight apply changes --session custody --stdin --expected-revision "$revision" --json > custody.move.json
+everlight disconnect relation Owns --from A --to Sword --pass-through > release.json
+everlight connect relation Owns --from B --to Sword --pass-through > acquire.json
+everlight patch relation Owns --from B --to Sword --fields '{"slot":3}' --pass-through > slot.json
+everlight compose changes -f owner.guard.json --with release.json --pass-through |
+  everlight compose changes --stdin --with acquire.json --pass-through |
+  everlight compose changes --stdin --with slot.json --pass-through > move-sword.json
+everlight plan changes --session custody -f move-sword.json --read-only --json > custody.plan.json
+everlight apply changes --session custody -f move-sword.json --expected-revision "$revision" --json > custody.move.json
 everlight get relations --session custody --to Sword --json > custody.links.json
 everlight get entities --session custody --related-to Sword --relation owner --json > custody.owner.json
 node -e "const a=require('node:assert/strict')
   a.deepEqual(require('./custody.owner.json').value.items.map(x=>x.id),['B'])
-  a.deepEqual(require('./custody.links.json').value.items.map(x=>[x.from,x.relation,x.to]),[['B','Owns','Sword']])"
+  a.deepEqual(require('./custody.move.json').value,{...require('./custody.plan.json').value,applied:true})
+  a.deepEqual(require('./custody.links.json').value.items.map(x=>[x.from,x.relation,x.to,x.fields.slot]),[['B','Owns','Sword',3]])"
 ```
+
+`connect relation`, `disconnect relation`, `patch relation`은 세션에 적용할 변경 목록을 만든다. `patch`에는 수정할 필드만 넣는다. `disconnect`에서 대상이 하나라면 `--to`를 생략할 수 있다. `--if-present`는 연결이 없어도 통과하지만 후보가 여럿이면 `ecs.ambiguous`로 거절된다. `plan changes`로 적용 결과를 미리 확인하고 `apply changes`로 확정한다.
 
 `--require-link Owns --from A --to Sword`로 같은 조건을 정방향으로 표현할 수 있다. 이전이 끝난 뒤 두 조건 모두 `relation.required`로 거절된다. `--at-revision`은 엔진의 구조 버전, `--expected-revision`은 세션 파일 버전이다.
 
