@@ -484,6 +484,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
+  const lift = builtins + 'lift.track.yaml'
+  files.push([lift, await get(join(dir, lift))])
   const ledge = builtins + 'ledge.floor.yaml'
   const landing = 'landing.motion.json'
   const supported = JSON.stringify(cli(['compose', 'motion', '-f', stone, '--floor', ledge]).value)
@@ -505,6 +507,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'rising-platform',
+      verb: 'inspect',
+      resource: { kind: 'track' },
+      arguments: { file: lift, at: '1.75s' },
+    },
+    {
+      ...request,
+      requestId: 'platform-formula',
+      verb: 'connect',
+      resource: { kind: 'track' },
+      arguments: { file: lift },
+    },
     {
       ...request,
       requestId: 'support-stone',
@@ -1057,6 +1073,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('survey-timers').value.items.map(({ due }) => due),
       [1000020, 1016667],
     )
+    assert.deepEqual(byId.get('rising-platform').value.value, {
+      kind: 'quantity',
+      unit: 'm',
+      value: 0.625,
+    })
+    assert.equal(byId.get('platform-formula').value.id, 'animation.sample')
     assert.deepEqual(byId.get('support-stone').value, JSON.parse(supported))
     const impact = byId.get('touchdown').value
     assert.equal(impact.state.values['Stone.grounded'], 1)

@@ -147,6 +147,17 @@ try {
     '--emit',
     'measure',
   ])
+  const lift = examples + 'lift.track.yaml'
+  for (const verb of ['validate', 'compile', 'connect', 'inspect', 'query']) {
+    const output = await success([
+      verb,
+      'track',
+      '-f',
+      lift,
+      ...(verb === 'query' ? ['--at', '250ms'] : []),
+    ])
+    if (verb === 'query') assert.deepEqual(output.value, { kind: 'quantity', unit: 'm', value: 0.625 })
+  }
   const ledge = await success(
     ['create', 'floor', '--stdin', '--accepts', 'limits.json', '--impact', 'land'],
     {

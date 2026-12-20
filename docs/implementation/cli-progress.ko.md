@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H87 · 키프레임 트랙 조사와 시뮬레이션 시각 수식
+
+- `packages/cli/src/{core-animation,tracks,index}.ts`와 `build.mjs`, `examples/lift.track.yaml`, `tests/{tracks.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `validate|compile|inspect|query track`은 `compileTrackResult`·`inspectTrack`·`plan.read`를 사용한다. `connect track`은 기본 `gameTime()` 또는 별도 시간 식을 사용하는 `sampleTrack` 수식을 반환한다. 설치 시 공개 `everlight-engine/animation`에 연결한다.
+- H86까지 전용 tsc와 `node --import tsx --test packages/cli/tests/*.test.ts` 438건 통과(`phase-h86-full.log`). 트랙 검사 4건은 구현 전 실패했다. 최초 타입 검사에서 요약의 기간이 코어의 `Seconds`와 달라 키의 시간 스키마를 재사용했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{tracks,observations,rule-watches,landing,fields}.test.ts` 20건, 가이드의 수식·단일 값 비교, `npm --prefix packages/cli run test:schemas` 566개 컴파일과 수락 350건·거부 596건 통과. 기존 검사기의 스키마, IR, 조회 결과가 같고 승강대의 250 ms와 1.75 s는 모두 0.625 m다.
+- 설치본 검사는 진행 중이다. 코어 `1778d48`가 새로 제공한 `preview source`의 트랙 결과를 현 CLI가 `command.result`로 거부했다. 다음은 이 응답을 Studio와 직접 대조하고 잘못된 키의 원문 위치와 추천을 검증한다.
+
 ## 2026-12-20 KST · H86a · 위치 신호로 실측 지면을 갱신한 뒤 다시 착지
 
 - `packages/cli/tests/{elevation-survey,terrain-motion}.mjs`와 README. `npm --prefix packages/cli run test:survey`에 7개 실제 지형의 낙하 실험을 추가했다. 코어의 위치 이벤트 선언을 입력하고 CLI로 포트, 필드 조회, 지면, 물체, 신호, 재생과 스냅샷을 조립했다. 각 격자 최고점에서 2 m 위에 물체를 놓고 1.25초에 X와 Z를 동시에 바꾼다. 입력과 겹친 75번째 물리 틱에는 원래 높이, 다음 틱에는 새 지면이 적용된다.

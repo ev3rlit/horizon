@@ -1,0 +1,16 @@
+kind: track
+version: 1
+unit: m
+mode: pingPong
+keys:
+  - kind: keyframe
+    at: 0
+    value: {kind: quantity, unit: m, value: 0}
+    ease: {kind: smoothStep}
+  - kind: keyframe
+    at: 1
+    value:
+      kind: convert
+      source: {kind: quantity, unit: cm, value: 400}
+      to: m
+    ease: {kind: linear}

@@ -8,6 +8,7 @@ import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { measure } from './measures.js'
 import { field } from './fields.js'
+import { track } from './tracks.js'
 import { elevation } from './elevation.js'
 import { coordinates } from './field-authoring.js'
 import { commands } from './requests.js'
@@ -51,6 +52,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...observations,
     measure,
     field,
+    track,
     elevation,
     ...coordinates,
     routes,

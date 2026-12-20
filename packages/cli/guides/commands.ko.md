@@ -373,6 +373,30 @@ everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expressi
 
 `--where`는 컴포넌트와 숫자의 단일 비교다. 지원 기호는 `<`, `<=`, `==`, `!=`, `>=`, `>`다. 복합 조건은 `--predicate` 또는 질의 파일의 `predicate`에 엔진 조건식을 넣는다. `--query`와 개별 질의 옵션은 동시에 지정하지 않는다. `matched`는 개수 제한 전 결과다. 관계를 따라가려면 `--related-to entity/Scout --relation follows`처럼 출발점과 관계를 함께 지정한다. 수식과 조건식은 명시적인 참조와 등록 연산으로 작성한다. `query formula`의 예제 결과는 `warmth / speed`의 값 12.5다.
 
+## 키프레임 트랙에서 값 읽기
+
+승강대가 한 번에 1초씩 4 m를 오르내린다. 첫 키의 `smoothStep`은 구간의 시작과 끝에서 속도가 0이 되는 방식으로 두 값을 잇는다. 마지막 키의 400 cm는 계산식에서 m로 바꾼다.
+
+```sh
+everlight get schema track --json
+everlight validate track -f examples/lift.track.yaml --pass-through |
+  everlight compile track --stdin --pass-through > lift.track.json
+everlight inspect track -f lift.track.json --at 250ms --json > lift.up.json
+everlight query track -f lift.track.json --at 1.75s --pass-through > lift.down.json
+everlight connect track -f lift.track.json --pass-through |
+  everlight query formula Scout -f works/expedition.compose.yaml --at 1.75s \
+    --expression - --json > lift.clock.json
+node -e "const a=require('node:assert/strict'), up=require('./lift.up.json').value
+  a.equal(up.track.duration,1)
+  a.deepEqual(up.value,{kind:'quantity',unit:'m',value:0.625})
+  a.deepEqual(up.value,require('./lift.down.json'))
+  a.equal(up.value.value,require('./lift.clock.json').value.value)"
+```
+
+- `inspect track`은 한 방향의 길이(초), 키 개수, 값 범위, 재생 방식과 지정 시각의 값을 보여 준다. 기본 시각은 0초다. `query track --at`은 계산된 수량만 반환한다.
+- `connect track`은 시뮬레이션 시각을 읽는 게임 수식을 만든다. `--expression`으로 경과 초를 계산하는 다른 식을 줄 수 있다. 예를 들어 `{"kind":"add","left":{"kind":"gameTime"},"right":-1}`을 주면 1초 뒤부터 재생한다. 게임 수식의 결과는 트랙 단위의 숫자다.
+- `once`는 끝에서 정지하고 `loop`는 끝에 도착할 때 처음으로 돌아간다. `pingPong`은 끝에서 반대로 재생한다. 키 시각은 0부터 시작해 마이크로초 단위로 증가한다. 키마다 다음 구간을 `hold`, `linear` 또는 `smoothStep`으로 지정한다. 원본 키 식은 `compile track` 후에도 남는다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.
