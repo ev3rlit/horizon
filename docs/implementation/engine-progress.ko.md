@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 지면 선언을 CLI와 언어 서버, Studio에서 검사
+
+- `e8d592e` 뒤 `src/engine/{review,field/index,language/index}.ts`, `packages/cli/src/{core,review}.ts`, `src/studio/SourceInspector.tsx`에 `surface` 분류와 `surfaceSummarySchema`를 연결했다. 표본값 전체를 복제하지 않고 공간·범위·단위와 반경을 표시한다. [필드](../field.ko.md)와 [언어 서버](../language-server.ko.md) 문서에 예시를 남겼다.
+- `artifacts/engine/{slope-review-red,slope-cli-envelope-red}.log`의 분류 누락과 CLI 응답 거부를 재현했다. `slope-review-types.log`에서 타입, 언어 프로토콜 89건, 합성 692건, 11월드 통과. `slope-cli-ready.log`의 CLI 타입과 신규 계약 검사, `slope-review-isolated.log`의 별도 트리 9월드·언어·CLI, `slope-review-consumer.log`의 별도 설치 통과.
+- `slope-studio.log`에서 정적 지면에 재생 시각을 보낸 검사 입력을 교정했다. `npm run test:studio:source`의 Chrome WebGPU·GL과 `npm run package` 이후 Studio 세 환경에서 반경 0.125 m 표시, 원문 선택 33회, 워커 64개 생성 후 잔여 0, 오류 0을 확인했다. `artifacts/engine/{slope-studio-static,slope-studio-gl,slope-release-asar}/result.json` 및 `slope-release-asar.log`의 패키지 Player도 확인했다.
+- 다음은 헌법 3.9~3.12에 맞춰 필드·지면 검사 행을 공개 연산으로 구성하고 변경 출처와 실패한 선택 경로를 보존한다. `inspector-red.log`에 첫 재현을 기록했다.
+
 ## 2026-12-20 KST · 높이 필드에서 위치와 지면 법선 구하기
 
 - `674d81f` 뒤 `src/engine/field/{surface,points,index}.ts`와 [필드 가이드](../field.ko.md#지면-높이와-기울기를-함께-읽기), 스키마·배포·검사 스크립트를 갱신했다. `surface(field,radius)`는 기존 필드를 수평 축과 같은 단위의 높이로 사용한다. `src/engine/terrain.ts`의 양방향 차분에서 격자 끝의 표본 간 실제 거리를 반영했다. `readMany`는 높이와 XYZ 법선을 연속 배열로 반환한다. 형식이 잘못된 경우와 길이 단위·격자 관계가 잘못된 경우를 구분한다.

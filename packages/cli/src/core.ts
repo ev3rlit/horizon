@@ -127,7 +127,7 @@ export {
   type ReviewFailure,
   type ConstraintInspection,
 } from '../../../src/engine/review.js'
-export { fieldSummarySchema } from '../../../src/engine/field/index.js'
+export { fieldSummarySchema, surfaceSummarySchema } from '../../../src/engine/field/index.js'
 export {
   declarationReader,
   declarationSource,

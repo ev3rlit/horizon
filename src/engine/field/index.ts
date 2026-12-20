@@ -1,6 +1,7 @@
 import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
-import { quantity, rangeSchema, type Quantity, type Unit } from '../units/index.js'
+import { lengthUnit } from '../space.js'
+import { quantity, quantitySchema, rangeSchema, type Quantity, type Unit } from '../units/index.js'
 import type { Samples } from './buffer.js'
 import { readPoint, rowCount, checkPair } from './points.js'
 import { fieldSchema, prepare, type Field, type Point, type Space } from './scalar.js'
@@ -48,6 +49,10 @@ export type FieldPlan<S extends Space = Space, U extends Unit = Unit> = Readonly
 export const fieldSummarySchema = fieldSchema
   .pick({ lattice: true, filter: true, edge: true, padding: true })
   .extend({ bounds: rangeSchema })
+export const surfaceSummarySchema = fieldSummarySchema.extend({
+  bounds: rangeSchema.extend({ unit: lengthUnit }),
+  radius: quantitySchema.extend({ unit: lengthUnit, value: quantitySchema.shape.value.positive() }),
+})
 export function inspectField({ ir, bounds, lattice }: FieldPlan) {
   const { filter, edge, padding } = ir
   return { lattice, filter, edge, bounds, ...(padding === undefined ? {} : { padding }) }

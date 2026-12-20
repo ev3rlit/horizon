@@ -55,7 +55,15 @@ import {
   smoothStep,
   hold,
 } from '../src/engine/animation/index.ts'
-import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field/index.ts'
+import {
+  axis,
+  lattice,
+  point,
+  sample,
+  scalarField,
+  space,
+  surface as groundSurface,
+} from '../src/engine/field/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
 import { streaming, meters, grid, asset, chunk } from '../src/engine/streaming/index.ts'
@@ -339,6 +347,10 @@ await writeFile(markedFile, markedText)
 const badSeek = seekWhen(event('scrub', field('targetTime', numberInput(0, 5))), payload('otherTime'))
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
+const incline = groundSurface(scalarField(stations, 'm', [0, 1, 2, 0, 1, 2]), quantity('m', 0.125))
+const inclineText = stringify(incline)
+const inclineFile = join(output, 'deck.surface.yaml')
+await writeFile(inclineFile, inclineText)
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
 const stationFile = join(output, 'station.measure.json')
 await writeFile(fieldFile, fieldText)
@@ -430,6 +442,7 @@ const samples = [
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
+  ['zero.surface.yaml', stringify({ ...incline, radius: quantity('m', 0) })],
   ['cold.field.yaml', stringify({ ...breeze, values: [-10, -5, 0, -301, 3, 8] })],
   ['edge.measure.json', JSON.stringify(sample(breeze, point(ridge, 12, 2)), null, 2)],
 ]
@@ -470,7 +483,7 @@ for (const [name, text, ...args] of samples) {
       'tsx',
       'scripts/inspect-game.ts',
       file,
-      ...(/\.(?:measure|field|skeleton)\.(?:json|yaml)$/.test(name) ? [] : ['--at=1s']),
+      ...(/\.(?:measure|field|surface|skeleton)\.(?:json|yaml)$/.test(name) ? [] : ['--at=1s']),
       ...args,
     ],
     { encoding: 'utf8' },
@@ -480,6 +493,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'missed.signals.json') {
     assert.equal(result.error.code, 'signal.outOfRange')
     assert.deepEqual(result.locations[0].source, ['bindings', 0, 'signal', 'steps', 0, 'z', 'source'])
+  }
+  if (name === 'zero.surface.yaml') {
+    assert.equal(result.error.code, 'field.radius')
+    assert.deepEqual(result.locations[0].source, ['radius', 'value'])
   }
   if (name === 'cold.field.yaml') {
     assert.equal(result.error.code, 'unit.absoluteZero')
@@ -897,6 +914,19 @@ async function check(page, app) {
     '거부',
   ])
   await page.screenshot({ path: join(output, 'field.png') })
+  const surfaceView = await summary(inclineFile, inclineText)
+  assert.deepEqual(surfaceView, [
+    '지면',
+    'Ridge · m',
+    '3 × 2',
+    '-10 ~ 10 m',
+    '0 ~ 4 m',
+    '0 ~ 2 m',
+    '쌍선형',
+    '거부',
+    '0.125 m',
+  ])
+  await page.screenshot({ path: join(output, 'surface.png') })
   const stationPreview = await summary(stationFile, stationText)
   assert.deepEqual(stationPreview, ['단위 계산', '1.5 °C'])
   await page.screenshot({ path: join(output, 'station.png') })
@@ -1242,6 +1272,7 @@ async function check(page, app) {
         rigView,
         reachView,
         mapPreview,
+        surfaceView,
         stationPreview,
         positionPreview,
         signalPreview,

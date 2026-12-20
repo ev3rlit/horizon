@@ -48,6 +48,7 @@ const labels = {
   trials: '반복 실험',
   measure: '단위 계산',
   scalarField: '공간 필드',
+  surface: '지면',
   track: '키프레임 트랙',
   clip: '애니메이션 클립',
   blendTree: '블렌드 트리',
@@ -120,6 +121,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const busy = state === 'busy'
   const result = typeof state === 'object' && 'ok' in state ? state : undefined
   const readings = result?.ok ? (result.signals?.values ?? result.part?.values) : undefined
+  const spatial = result?.ok ? (result.surface ?? result.field) : undefined
   const nextMarker = result?.ok ? result.playhead?.state?.nextMarker : undefined
   const recent = result?.ok ? result.playhead?.state?.recent : undefined
   const diagnostics = useMemo(
@@ -616,37 +618,42 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   </dd>
                 </>
               )}
-              {result.field && (
+              {spatial && (
                 <>
                   <dt>좌표계</dt>
                   <dd>
-                    {result.field.lattice.space.id} · {result.field.lattice.space.unit}
+                    {spatial.lattice.space.id} · {spatial.lattice.space.unit}
                   </dd>
                   <dt>격자</dt>
                   <dd>
-                    {result.field.lattice.x.count} × {result.field.lattice.z.count}
+                    {spatial.lattice.x.count} × {spatial.lattice.z.count}
                   </dd>
                   <dt>X 범위</dt>
                   <dd>
-                    {result.field.lattice.x.min} ~ {result.field.lattice.x.max}{' '}
-                    {result.field.lattice.space.unit}
+                    {spatial.lattice.x.min} ~ {spatial.lattice.x.max} {spatial.lattice.space.unit}
                   </dd>
                   <dt>Z 범위</dt>
                   <dd>
-                    {result.field.lattice.z.min} ~ {result.field.lattice.z.max}{' '}
-                    {result.field.lattice.space.unit}
+                    {spatial.lattice.z.min} ~ {spatial.lattice.z.max} {spatial.lattice.space.unit}
                   </dd>
                   <dt>표본 범위</dt>
                   <dd>
-                    {result.field.bounds.min} ~ {result.field.bounds.max}{' '}
-                    {unitLabel(result.field.bounds.unit)}
+                    {spatial.bounds.min} ~ {spatial.bounds.max} {unitLabel(spatial.bounds.unit)}
                   </dd>
                   <dt>보간</dt>
                   <dd>
-                    {{ linear: '쌍선형', nearest: '최근접', monotone: '단조 3차' }[result.field.filter]}
+                    {{ linear: '쌍선형', nearest: '최근접', monotone: '단조 3차' }[spatial.filter]}
                   </dd>
                   <dt>영역 밖</dt>
-                  <dd>{result.field.edge === 'reject' ? '거부' : '가장자리 값 사용'}</dd>
+                  <dd>{spatial.edge === 'reject' ? '거부' : '가장자리 값 사용'}</dd>
+                  {result.surface && (
+                    <>
+                      <dt>표본 반경</dt>
+                      <dd>
+                        {result.surface.radius.value} {result.surface.radius.unit}
+                      </dd>
+                    </>
+                  )}
                 </>
               )}
               {result.measure && (
@@ -718,7 +725,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 </>
               )}
               {!result.measure &&
-                !result.field &&
+                !spatial &&
                 !result.track &&
                 !result.clip &&
                 !result.posture &&

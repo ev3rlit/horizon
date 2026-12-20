@@ -52,7 +52,7 @@ import {
   type Pose,
   type TrackPreview,
 } from './animation/index.js'
-import { compileField, inspectField } from './field/index.js'
+import { compileField, inspectField, compileSurface, inspectSurface } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
@@ -99,6 +99,7 @@ type Linked = {
     | 'trials'
     | 'measure'
     | 'scalarField'
+    | 'surface'
     | 'track'
     | 'clip'
     | 'blendTree'
@@ -117,6 +118,7 @@ type Linked = {
   trials?: { runs: number; signals: number }
   measure?: Quantity
   field?: ReturnType<typeof inspectField>
+  surface?: ReturnType<typeof inspectSurface>
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
   blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
@@ -425,9 +427,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!preview.ok) return failure(preview.error)
         return { ...linked, time, outputs: 0, recovered: 0, track: { ...track, preview: preview.value } }
       }
-      if (tag === 'scalarField') {
-        const field = inspectField(compileField(doc))
-        const linked: Linked = { ok: true, kind: 'scalarField', entities: 0, rules: 0, field }
+      if (tag === 'scalarField' || tag === 'surface') {
+        const report =
+          tag === 'surface'
+            ? { surface: inspectSurface(compileSurface(doc)) }
+            : { field: inspectField(compileField(doc)) }
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, ...report }
         return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
       }
       if (measureKindSchema.safeParse(tag).success) {

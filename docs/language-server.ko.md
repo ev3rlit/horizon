@@ -155,3 +155,7 @@ assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
 [손잡이 예제](animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)의 `chain.root`에서 두 마디가 이어지는 시작점을 고릅니다. `hinge`에는 다시 자식이 있는 바로 아래 관절, `tip`에는 해당 중간 관절의 자식을 제안합니다. `target`에는 시작점과 그 자식들을 제외한 관절을 제안합니다. 한쪽 팔을 움직이며 다른 쪽 팔이 쥔 물건을 잡을 수도 있습니다. 제약 여러 개를 연결해 순환이 생기면 컴파일러가 `animation.constraintCycle`을 반환합니다.
 
 이름 위에서 정의로 이동하면 실제 관절의 `id`가 선택됩니다. `drive`를 작성할 때는 모든 기준점에 같은 단위로 한 번씩 등장하는 채널만 제안합니다. 한 클립의 단위나 이름이 달라지면 후보에서 사라집니다.
+
+## 지면의 표본 반경 검사
+
+`.surface.yaml` 또는 `.surface.json`의 `field`와 `radius`를 함께 검사합니다. [경사로 예제](field.ko.md#지면-높이와-기울기를-함께-읽기)에서 반경 0은 `radius.value`에 `field.radius` 진단을 만듭니다. 같은 문서에서 양수로 바꾸면 해당 진단을 지웁니다. 보간 방식은 `field.filter`에서 선택합니다. 단위 변환식도 [일반 단위 계산](units.ko.md) 규칙을 따릅니다.

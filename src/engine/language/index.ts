@@ -40,6 +40,7 @@ import { playheadSchema } from '../animation/playhead.js'
 import { skeletonSchema } from '../animation/joint.js'
 import { rigSchema } from '../animation/rig.js'
 import { fieldSchema } from '../field/scalar.js'
+import { surfaceSchema } from '../field/surface.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
@@ -64,6 +65,7 @@ const linked = new Set<z.ZodType>([
   signalsSchema,
   measureSchema,
   fieldSchema,
+  surfaceSchema,
   trackSchema,
   clipSchema,
   blendTreeSchema,
@@ -94,6 +96,7 @@ const tagged = new Map<string, z.ZodType>([
   ['trials', trialsSchema],
   ['signals', signalsSchema],
   ['scalarField', fieldSchema],
+  ['surface', surfaceSchema],
   ['track', trackSchema],
   ['clip', clipSchema],
   ['blendTree', blendTreeSchema],
@@ -118,6 +121,7 @@ function schemaOf(doc: unknown, name: string) {
     if (/\.meter\./.test(name)) return meterSchema
     if (/\.motion\./.test(name)) return motionSchema
     if (/\.measure\./.test(name)) return measureSchema
+    if (/\.surface\./.test(name)) return surfaceSchema
     if (/\.field\./.test(name)) return fieldSchema
     if (/\.track\./.test(name)) return trackSchema
     if (/\.clip\./.test(name)) return clipSchema

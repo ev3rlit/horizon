@@ -590,6 +590,21 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(spatial)
+    const rampUri = 'untitled:ramp.surface.json'
+    const rampText = JSON.stringify({
+      kind: 'surface',
+      version: 1,
+      field: { ...weather, filter: 'linear', unit: 'm' },
+      radius: { kind: 'quantity', unit: 'm', value: 0 },
+    })
+    const [flat] = (await open(rampUri, 'json', rampText)).diagnostics
+    assert.equal(flat.code, 'field.radius')
+    assert.deepEqual(flat.data.source, ['radius', 'value'])
+    assert.deepEqual(
+      (await change(rampUri, 2, replace(rampText, '"value":0', '"value":0.1'))).diagnostics,
+      [],
+    )
+    await close(rampUri)
     const reading = 'untitled:station.measure.json'
     const position = JSON.stringify({
       kind: 'sample',

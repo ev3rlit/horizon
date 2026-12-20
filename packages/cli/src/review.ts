@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   declarationSource,
   fieldSummarySchema,
+  surfaceSummarySchema,
   languageTools,
   measureResult,
   partSummarySchema,
@@ -93,6 +94,7 @@ const linked = z.strictObject({
     'trials',
     'measure',
     'scalarField',
+    'surface',
     'track',
     'clip',
     'blendTree',
@@ -111,6 +113,7 @@ const linked = z.strictObject({
   trials: z.strictObject({ runs: z.int().positive(), signals: z.int().positive() }).optional(),
   measure: quantitySchema.optional(),
   field: fieldSummarySchema.optional(),
+  surface: surfaceSummarySchema.optional(),
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
   blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
@@ -184,7 +187,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     operation({
       ...readFile,
