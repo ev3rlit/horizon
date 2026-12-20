@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { compileRigResult, rigResult, rigSchema, type Rig } from './core-animation.js'
+import { appendConstraints } from './constraint-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source, type Diagnose } from './input.js'
 import { mapSources, overlaidSource } from './locations.js'
@@ -43,18 +44,24 @@ export const rigRecipes = [
   operation({
     ...readFile,
     verb: 'compose',
-    summary: 'Replace one part of a rig and check the new channel bindings',
+    summary: 'Replace one rig part or append reach constraints, then check the linked result',
     args: input.extend({
+      with: inputFile('Constraint or ordered list of constraints to append (- for stdin)').optional(),
       motion: movement.optional(),
       skeleton: inputFile('Replacement skeleton (- for stdin)').optional(),
     }),
     conditions: [
-      { when: 'motion', then: { exclude: ['skeleton'] }, otherwise: { require: ['skeleton'] } },
+      {
+        when: 'motion',
+        then: { exclude: ['skeleton', 'with'] },
+        otherwise: { oneOf: ['skeleton', 'with'] },
+      },
     ],
     result: rigSchema,
     async run({ env }, args) {
       const files = comparisonInputs(env)
       const main = await readSource(files, args)
+      if (args.with) return appendConstraints(main, files, args.with)
       const parts = main.interpret(rigSchema.parse)
       // Replace just the selected part. Rebuilding from the original pair
       // would silently discard existing constraints or future sibling fields.

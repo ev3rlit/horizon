@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H116b · 제약 조각 작성과 의존 순서 보존
+
+- `packages/cli/src/{core-animation,index,constraint-authoring,rig-authoring}.ts`, `tests/{constraint-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create two-bone`과 `create reach`는 공용 생성자로 축과 목표를 선언한다. `get constraints`와 `export constraint`는 참조가 끊긴 초안도 읽는다. `compose rig --with`는 입력 리그부터 확인한 다음 `constrainResult`로 조각을 추가하고 전체를 컴파일한다. 빈 목록은 원본을 유지한다.
+- 추가 전 3건 모두 실패. 기본 리그가 잘못됐는데도 보조 파일부터 요구하던 순서를 수정했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{constraint-authoring,rig,rig-constraints,rig-replace,completion-conditions,command-schema}.test.ts` 23건, `npm --prefix packages/cli run test:schemas` 724개 컴파일, 821건 승인·883건 거부. 두 팔의 참조 순서 [1,0], 한 번과 두 번에 나눈 합성 결과의 일치, 중복 제약의 파일·줄, 미완성 목표 추출, 가이드의 원본 제약 재조립을 확인했다.
+- 다음은 `674d81f`를 사용해 Studio의 손목·목표·잔여 거리·선택 범위를 `preview source`와 대조한다. 새 원문 검토 기능은 코어 배포본에서 제공되는 시점도 확인한다.
+
 ## 2026-12-20 KST · H116a · 관절 제약의 실행 순서와 도달 거리
 
 - `packages/cli/src/{core-animation,joint-contracts,rigs,rig-trace}.ts`, `examples/grab.rig.yaml`, `tests/{rig-constraints.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `docs/animation.ko.md`의 팔을 재현했다. `compile rig --emit constraints|steps`는 선언 또는 실행 순서를 보여 준다. `inspect rig --trace`는 `RigPlan.trace`를 사용하고 경로 표본 계산이 실패하면 `observed.sample`과 `observed.time`을 원문 위치와 함께 남긴다.

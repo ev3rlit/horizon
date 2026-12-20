@@ -12,6 +12,7 @@ import { track } from './tracks.js'
 import { clip } from './clips.js'
 import { skeleton } from './skeletons.js'
 import { rigs } from './rigs.js'
+import { constraintResources } from './constraint-authoring.js'
 import { jointResource } from './skeleton-authoring.js'
 import { jointStep } from './joint-steps.js'
 import { blendTree } from './blend-trees.js'
@@ -73,6 +74,7 @@ export function createRegistry(...extensions: Resource[]) {
     blendStops,
     skeleton,
     rigs,
+    ...constraintResources,
     jointResource,
     jointStep,
     elevation,

@@ -736,6 +736,33 @@ try {
     incomplete.value.frames[0].position.pop()
     sample(key('trace', 'rig', 'response'), 'two coordinates', incomplete, false)
     const arm = ['rig', '-f', examples + 'grab.rig.yaml']
+    const armFile = arm[2]
+    const chain = await success([
+      'create',
+      'two-bone',
+      '--root',
+      'Shoulder',
+      '--hinge',
+      'Elbow',
+      '--tip',
+      'Wrist',
+      '--pole',
+      'y',
+    ])
+    const armChain = await success(['export', 'constraint', '0', '-f', armFile, '--emit', 'chain'])
+    assert.deepEqual(chain.value, armChain.value)
+    const aim = await success(
+      ['create', 'constraint', '--target', 'Handle', '--outside', 'clamp', '--stdin'],
+      operand(chain.value),
+    )
+    const declared = await success(['get', 'constraints', '-f', armFile])
+    assert.deepEqual(declared.value, [aim.value])
+    const both = request(['compose', 'rig', '-f', armFile, '--with', 'more.json'])
+    both.arguments.motion = stride
+    sample(key('compose', 'rig', 'command'), 'two operations on a rig', both, false)
+    const bent = structuredClone(chain)
+    bent.value.pole = [0, 1]
+    sample(key('create', 'two-bone', 'response'), 'missing third axis component', bent, false)
     const grip = await success(['inspect', ...arm, '--at', '750ms', '--trace'])
     await success(['compile', ...arm, '--emit', 'constraints'])
     const order = await success(['compile', ...arm, '--emit', 'steps'])

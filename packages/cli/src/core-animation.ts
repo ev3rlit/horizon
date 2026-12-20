@@ -1,7 +1,11 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
   compileRigResult,
+  constrainResult,
   constraintSchema,
+  twoBone,
+  twoBoneSchema,
+  reach,
   type ConstraintResult,
   type ConstraintStep,
   inspectRig,

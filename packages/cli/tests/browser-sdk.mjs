@@ -694,6 +694,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'grip-chain',
+      verb: 'export',
+      resource: { kind: 'constraint', id: '0' },
+      arguments: { file: grip, emit: 'chain' },
+    },
+    {
+      ...request,
+      requestId: 'grip-two',
+      verb: 'create',
+      resource: { kind: 'two-bone' },
+      arguments: { root: 'Shoulder', hinge: 'Elbow', tip: 'Wrist', pole: 'y' },
+    },
+    {
+      ...request,
       requestId: 'grip-preview',
       verb: 'preview',
       resource: { kind: 'source' },
@@ -1587,6 +1601,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
     assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
     assert.equal(byId.get('grip-clamp').value.constraints.results[0].residual, 1)
     assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))

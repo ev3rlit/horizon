@@ -741,7 +741,7 @@ node -e "const a=require('node:assert/strict'),f=require('./step.frame.json').va
   a.equal(f.rig.driver,null)"
 ```
 
-- `compose rig`는 `--skeleton`이나 `--motion` 중 하나를 바꾼 뒤 다시 연결한다. `compile rig --emit skeleton|motion|rest`로 계층, 동작, 기준 자세를 각각 추출할 수 있다. 기준 자세와 첫 키의 자세는 다를 수 있다.
+- `compose rig --skeleton`이나 `compose rig --motion`은 지정한 부분만 교체한 뒤 기존 제약까지 다시 연결한다. `compile rig --emit skeleton|motion|rest`로 계층, 동작, 기준 자세를 각각 추출할 수 있다. 기준 자세와 첫 키의 자세는 다를 수 있다.
 - 단일 클립에는 구동값이 없다. 블렌드 트리를 연결하면 `inspect rig`와 `query rig`에서 `--driver`로 축 단위의 수치를, `--measure`로 단위가 있는 식을 지정할 수 있다. 생략하면 첫 기준점이 선택된다. 원문 위치가 필요한 `preview source`는 `--measure`를 받는다.
 - 입력 이름을 찾지 못하면 `animation.missingInput`이 계층의 구동 입력을, 단위가 다르면 `unit.mismatch`가 동작의 트랙 단위를 가리킨다. `error.path`는 조립한 리그 기준이고 `locations[].source`는 원래 파일 기준이다.
 
@@ -783,6 +783,27 @@ node -e "const a=require('node:assert/strict'),near=require('./arm.near.json').v
 
 - `compile rig --emit constraints`는 선언한 순서를, `--emit steps`는 읽고 바꾸는 관절과 의존 관계를 실행 순서로 보여 준다. `after`는 먼저 계산해야 하는 제약의 선언 번호다. 번호는 0부터 시작한다.
 - `inspect rig --trace`는 한 자세의 제약 계산을 설명한다. `distance`와 `residual`은 좌표계의 길이 단위다. `trace rig --joint Wrist --timeline`은 여러 자세에서 손목의 경로를 읽는다. `outside: reject`로 도달하지 못하면 `animation.unreachable`, 목표 참조 위치, 실패한 `observed.sample` 번호와 `observed.time`을 반환한다. 성공한 앞 표본은 보내지 않는다.
+
+### 두 마디 팔에 목표를 지정하기
+
+기존 팔의 계층과 동작을 분리해 제약이 없는 리그를 만든다. 손잡이를 향하는 제약을 더하고 원래 예제와 같은지 확인한다.
+
+```sh
+everlight compile rig -f examples/grab.rig.yaml --emit motion --pass-through > handle.clip.json
+everlight compile rig -f examples/grab.rig.yaml --emit skeleton --pass-through |
+  everlight create rig --stdin --motion handle.clip.json --pass-through > free.arm.json
+everlight create two-bone --root Shoulder --hinge Elbow --tip Wrist --pole y --pass-through |
+  everlight create reach --stdin --target Handle --outside clamp --pass-through |
+  everlight compose rig -f free.arm.json --with - --pass-through > linked.arm.json
+everlight export constraint 0 -f linked.arm.json --emit chain --pass-through > arm.chain.json
+everlight get constraints -f examples/grab.rig.yaml --pass-through > grab.constraints.json
+node -e "const a=require('node:assert/strict'),arm=require('./linked.arm.json')
+  a.deepEqual(arm.constraints,require('./grab.constraints.json'))
+  a.deepEqual(arm.constraints[0].chain,require('./arm.chain.json'))"
+```
+
+- `--pole`은 굽힘 방향의 기준 축이다. `--vector '[0,-2,0]'`처럼 직접 지정할 수도 있다. `create reach`는 `create constraint`의 별칭이다. `--outside`의 기본값은 `reject`다.
+- `get constraints`와 `export constraint`는 참조를 고치기 전에도 선언 순서로 읽는다. `compose rig --with`는 제약 하나 또는 목록을 덧붙인 뒤 전체를 다시 연결한다. 빈 목록은 입력 리그를 그대로 돌려준다. `--with`, `--skeleton`, `--motion`은 한 번에 하나만 쓴다.
 
 ### 속도별 자세와 기준점 읽기
 
