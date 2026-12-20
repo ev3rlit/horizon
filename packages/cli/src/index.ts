@@ -13,6 +13,7 @@ import { clip } from './clips.js'
 import { skeleton } from './skeletons.js'
 import { rigs } from './rigs.js'
 import { jointResource } from './skeleton-authoring.js'
+import { jointStep } from './joint-steps.js'
 import { blendTree } from './blend-trees.js'
 import { blendStops } from './blend-authoring.js'
 import { channels } from './clip-authoring.js'
@@ -73,6 +74,7 @@ export function createRegistry(...extensions: Resource[]) {
     skeleton,
     rigs,
     jointResource,
+    jointStep,
     elevation,
     ...coordinates,
     routes,

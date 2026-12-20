@@ -713,6 +713,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'ankle-rotation',
+      verb: 'create',
+      resource: { kind: 'joint-step' },
+      arguments: { mode: 'turn', axis: 'x', unit: 'deg', drive: 'pitch' },
+    },
+    {
+      ...request,
       requestId: 'walker-ankle',
       verb: 'export',
       resource: { kind: 'joint', id: 'Ankle' },
@@ -1563,6 +1570,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('walker-ankle').value.map((move) => move.kind),
       ['offset', 'slide', 'turn'],
     )
+    assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
     assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))
     assert.deepEqual(byId.get('step-toe').value, byId.get('walker-toe').value)
     const steps = byId.get('step-trace').value.frames

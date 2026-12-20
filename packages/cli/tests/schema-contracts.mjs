@@ -744,6 +744,21 @@ try {
     const neither = request(['compose', ...rig, '--motion', stride])
     delete neither.arguments.motion
     sample(key('compose', 'rig', 'command'), 'no replacement', neither, false)
+    const step = ['create', 'joint-step']
+    await success([...step, 'offset', '--unit', 'm', '--xyz', '[0,0,0]'])
+    await success([...step, 'slide', '--axis', 'x', '--unit', 'cm', '--value', '0'])
+    await success(
+      [...step, 'turn', '--vector', '[0,1,0]', '--measure', '-'],
+      operand({ kind: 'quantity', unit: 'deg', value: 45 }),
+    )
+    const twist = [...step, 'turn', '--axis', 'x', '--unit', 'deg', '--drive', 'pitch']
+    await success(twist)
+    const wrongUnit = request(twist)
+    wrongUnit.arguments.unit = 'm'
+    sample(key('create', 'joint-step', 'command'), 'length used as angle', wrongUnit, false)
+    const wrongAxis = request(twist)
+    wrongAxis.arguments.vector = [1, 0, 0]
+    sample(key('create', 'joint-step', 'command'), 'ambiguous axis', wrongAxis, false)
     const rows = await success(['get', 'joints', '-f', walker])
     const toeSteps = await success(['export', 'joint', 'Toe', '-f', walker, '--emit', 'steps'])
     const joint = await success(

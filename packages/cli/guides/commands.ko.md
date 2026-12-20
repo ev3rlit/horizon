@@ -679,6 +679,25 @@ node -e "const a=require('node:assert/strict'),v=require('./walker.rest.json').v
 - `--pose`는 채널 이름별 수량을 받는다. `get schema pose`로 입력 모양을, `get schema joint-pose`로 계산 결과를 확인한다. 필요한 채널과 단위는 `compile skeleton --emit inputs`에 나온다. 추가 채널은 허용한다. 선언한 각도가 `deg`일 때 `rad`를 보내면 `unit.mismatch`와 해당 입력 위치가 돌아온다.
 - 원문에 관절 위치를 표시하려면 `everlight preview source -f examples/walker.skeleton.yaml --json`을 쓴다. `value.posture.sources`에는 선언 순서로 `Toe`와 `Ankle` 이름의 UTF-16 시작 위치와 끝 다음 위치가 담긴다. 정적 계층은 `--at`을 주어도 시각 0의 기준 자세를 반환한다. `validate source`는 계층만 연결한다.
 
+### 이동과 회전을 순서대로 작성하기
+
+발목의 고정 높이를 정하고 위로 미끄러지는 단계와 돌리는 단계를 차례로 더한다. 마지막 명령은 완성된 발목을 예제에서 꺼내 대조한다.
+
+```sh
+everlight create joint-step offset --unit m --xyz '[0,0.08,0]' --pass-through |
+  everlight create joint Ankle --stdin --pass-through > fixed.ankle.json
+everlight create joint-step slide --axis y --unit m --drive clearance --pass-through |
+  everlight compose joint -f fixed.ankle.json --with - --pass-through > sliding.ankle.json
+everlight create joint-step turn --axis x --unit deg --drive pitch --pass-through |
+  everlight compose joint -f sliding.ankle.json --with - --pass-through > ankle.joint.json
+everlight export joint Ankle -f examples/walker.skeleton.yaml --pass-through > example.ankle.json
+node -e "require('node:assert/strict').deepEqual(require('./ankle.joint.json'),require('./example.ankle.json'))"
+```
+
+- `offset`은 길이 단위와 `--xyz`를 받는다. `slide`와 `turn`은 `--axis x|y|z`나 `--vector '[0,2,0]'`로 방향을 지정한다. 축 정규화와 영벡터 검사는 전체 계층을 컴파일할 때 수행한다.
+- `--drive`는 채널 이름, `--value`는 상수다. 둘 다 `--unit`이 필요하다. 이동은 `m`·`cm`·`km`, 회전은 `deg`·`rad`를 쓴다. 길이는 계층의 단위와 같아야 한다.
+- `--measure`는 수량이나 변환식에서 단위를 얻어 원래 식을 보존한다. 예를 들어 `everlight create measure --unit deg --value 90 --pass-through | everlight create joint-step turn --axis y --measure - --json`으로 회전을 만들 수 있다.
+
 ### 뒤에 오는 부모 관절 연결하기
 
 발끝만 먼저 저장했다가 같은 좌표계를 사용하는 발목을 나중에 합친다. 각각의 변환 순서와 단위는 그대로 유지된다.

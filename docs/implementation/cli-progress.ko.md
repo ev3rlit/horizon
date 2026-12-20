@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H115b · 관절 변환 작성과 재사용
+
+- `packages/cli/src/{index,core-animation,joint-steps}.ts`, `tests/{joint-step.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create joint-step offset|slide|turn`을 기존 `create|compose joint`에 직접 연결한다. `--axis`와 `--vector`, 상수와 구동 채널, 수량 파일의 조건을 선언했다. `--measure`만 파일 권한을 추가로 요구한다. 단위는 평가 결과에서 확인하고 식 원문은 IR에 남긴다. 영벡터와 전체 좌표계의 일치는 계층 컴파일에서 검사한다.
+- 등록 전 3건 모두 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{joint-step,argument-choices,completion-conditions,skeleton-authoring,command-schema}.test.ts` 20건과 조건부 명령 53개의 부분 입력 5,580가지 통과. `npm --prefix packages/cli run test:schemas` 716개 컴파일, 803건 승인·871건 거부. 새로 만든 계층이 `walker.skeleton.yaml`과 일치했고 가이드에서 발목의 세 단계도 대조했다. 90°를 라디안으로 바꾼 식과 축 [0,2,0]의 보존, 1m 이동 결과와 오류 위치를 검사했다.
+- 다음은 `4e2be58`의 `RigPlan.trace`로 손목이 목표에 닿았는지, 범위를 벗어났을 때 어떻게 처리됐는지 검사기로 대조한다. 브라우저에서는 표본 경로와 새 생성자도 확인한다.
+
 ## 2026-12-20 KST · H115a · 선택한 열거값에 따라 인자 후보 제한
 
 - `packages/cli/src/conditions.ts`, `tests/{argument-choices,completion-conditions}.test.ts`, `guides/sdk.ko.md`. `conditions`의 분기에서 `choices`로 다른 인자의 허용 문자열 열거값을 좁힐 수 있다. 생략 가능 여부는 `require`와 별개다. 등록 시 누락된 필드, 열거값이 아닌 필드, 빈 목록, 중복, 자기 참조와 제외 조건 충돌을 검사한다. SDK, JSON Schema, 도움말, 완성이 같은 선언을 읽는다.
