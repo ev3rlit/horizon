@@ -476,3 +476,35 @@ test('A mixed heap preflights every fixed occurrence even below alarms and resum
   assert.equal(issue.context.consumed, false)
   assert.deepEqual(run.snapshot(), before)
 })
+
+test('The timer queue exposes detached next occurrences in execution order without consuming them or serializing waits', () => {
+  const plan = compileGame(
+    game(
+      entity(
+        'Bell',
+        component('due', 1000000),
+        rule('z', fired),
+        rule('beat', when(frequency(1), emit('second'))),
+        rule('a', when(at(seconds(1)), emit('last'))),
+        rule('sleep', when(at(seconds(0)), after(seconds(0.5), emit('waited')))),
+        change,
+      ),
+    ),
+  )
+  const run = plan.create()
+  const before = run.snapshot()
+  const entries = value(run.timerQueue())
+  assert.deepEqual(entries, [
+    { rule: 'Bell#z', due: 1000000 },
+    { rule: 'Bell#beat', due: 1000000, origin: 0 },
+    { rule: 'Bell#a', due: 1000000 },
+  ])
+  assert.ok(Object.isFrozen(entries) && entries.every(Object.isFrozen))
+  assert.deepEqual(run.snapshot(), before)
+  run.send('move', 0)
+  run.advanceTo(1)
+  assert.deepEqual(value(run.timerQueue()), [{ rule: 'Bell#beat', due: 2000000, origin: 0 }])
+  assert.equal(entries.length, 3)
+  run.dispose()
+  error(run.timerQueue(), 'runtime.disposed')
+})

@@ -187,6 +187,10 @@ try {
     const cursorSignal:Signal<'s','simulation'>=cursorPlan.time
     const cursorRun=compileGame(game(cursorPlan.entity,entity('Metered',derive('timestamp',gameTick()),derive('ticks',durationTicks(.25))))).create()
     const moved:Result<number>=cursorRun.tryAdvanceToTick(1234)
+    import type { ScheduledTimer } from 'everlight-engine/composition'
+    const nextTimers:Result<readonly ScheduledTimer[]>=cursorRun.timerQueue()
+    // @ts-expect-error A scheduler observation is immutable.
+    if (nextTimers.ok) nextTimers.value[0].due=0
     const exactInstant:number=cursorRun.tick
     cursorRun.dispose()
     // @ts-expect-error Controls require explicit game triggers.

@@ -59,9 +59,11 @@ import {
   Scheduler,
   maxTimers,
   tooManyTimers,
+  type ScheduledTimer,
   maxWaits,
   tooManyWaits,
 } from './schedule.js'
+export type { ScheduledTimer } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
 import { recordings } from './recording.js'
@@ -489,6 +491,14 @@ class Simulation {
   }
   get nextTick() {
     return Number.isFinite(this.due) ? this.due : null
+  }
+  /** Next armed occurrence of each timer, including unconsumed siblings.
+   * Replay inputs, modifier expiry and wait continuations are separate. */
+  timerQueue(): Result<readonly ScheduledTimer[]> {
+    return attempt(() => {
+      this.usable()
+      return freeze(this.schedule.queue())
+    })
   }
   get time() {
     return this.ctx.tick / 1e6

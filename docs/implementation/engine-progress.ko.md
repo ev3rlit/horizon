@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 다음 타이머와 실제 출력 검사
+
+- `e6af825` 뒤 `composition/schedule.ts`·`simulation.ts`에 [timerQueue](../time-and-data.ko.md#ecs-값으로-예약-시각-바꾸기)를 추가했다. 규칙마다 다음 예약 한 건을 실행 순서대로 반환한다. 대기 작업·입력·효과 만료는 `nextTick`으로 확인한다. `review.ts`와 `SourceInspector.tsx`에서 다음 마커 위치와 게임 시각을 구별하고 예약 시각 버튼으로 다시 실행한다. 최근 출력은 8개까지 보존한다.
+- `artifacts/engine/timer-queue-red.log`의 5건이 `marker-review-first.log`에서 해결됐다. `marker-ui-types.log`의 타입 및 언어 도구 72건, `marker-queue-suite.log`의 합성 632건·월드 11개, `marker-queue-all.log`의 전체 1,040건, `marker-queue-installed.log`의 SDK 격리 설치 검사가 통과했다.
+- `marker-ui`·`marker-ui-gl`·`marker-packed-asar`의 `arrival.png`·`result.json`에서 같은 예약을 선택하고 각각 워커 54개 실행 후 잔류 0개를 확인했다. `marker-studio-regression.log` 합성·프레임 검사와 `marker-package.log`·`marker-packed-asar.log`의 패키지 생성·Player 월드 11개 검사가 통과했다. [검증 기록](../roadmap/verified-engine.ko.md)을 갱신했다.
+- 다음은 `tests/composition-transitions.test.ts`의 `changed` 미구현(`transitions-red.log`)부터 진행한다. 유효 값의 전후를 전달하고, 취소된 피해가 재생·출력·예약을 남기지 않도록 피격 플러그인까지 연결한다. 다른 작업의 CLI·편집기·월드 변경은 보존했다.
+
 ## 2026-12-20 KST · 재생 시계에 효과 선언하기
 
 - `6471c4f`의 예약으로 [재생 마커](../animation.ko.md#재생-위치에-효과-놓기)를 구현했다. `animation/{marker,playhead,track,index}.ts`와 `chrono/ticks.ts`, `composition/{dsl,frequency,library,schema}.ts`를 갱신했다. 마커는 같은 위치의 제어 명령보다 먼저 실행한다. 정지·탐색은 미래 예약을 다시 계산하고, 탐색으로 건너뛴 지점은 실행하지 않는다. 마커에 `wait`를 이미 걸었다면 시계를 멈춰도 이어진다. 직접 자기 시계를 고치는 효과와 소수 마이크로초는 원본에서 거부한다.

@@ -9,6 +9,7 @@ import {
   restoreGame,
   type GamePlan,
   type GameInput,
+  type Output,
   type Simulation,
 } from './composition/index.js'
 import { readSave, type Save } from './persistence/index.js'
@@ -27,6 +28,7 @@ import { compileStreaming, type StreamSummary } from './streaming/index.js'
 import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
 import {
   compilePlayhead,
+  type PlayheadPlan,
   compileTrack,
   inspectTrack,
   compileClip,
@@ -41,6 +43,7 @@ import { compileField, inspectField } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
+import { ticks } from './chrono/ticks.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
@@ -94,7 +97,13 @@ type Linked = {
   playhead?: {
     id: string
     controls: number
-    state?: { position: number; playing: boolean }
+    markers?: number
+    state?: {
+      position: number
+      playing: boolean
+      nextMarker?: { index: number; position: number; tick: number }
+      recent?: readonly Output[]
+    }
   }
   part?: z.infer<typeof partSummarySchema>
   signals?: {
@@ -142,6 +151,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     const source = 'read' in input ? input : read(input)
     let wiring: SignalPlan | undefined
     let playhead: Linked['playhead']
+    let playback: PlayheadPlan | undefined
     let part: Linked['part']
     let withSurface = false
     let links: SignalPlan['links'] | undefined
@@ -173,7 +183,17 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
       )
     let outputs = 0,
       recovered = 0
-    const observers = { onEmit: () => outputs++, onError: () => recovered++ }
+    const recent: Output[] = []
+    const observers = {
+      onEmit: (output: Output) => {
+        outputs++
+        if (playhead?.markers) {
+          if (recent.length === 8) recent.shift()
+          recent.push(output)
+        }
+      },
+      onError: () => recovered++,
+    }
     function inspect(
       run: Simulation,
       kind: Linked['kind'],
@@ -211,6 +231,24 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           playhead.state = {
             position: run.read(ref(playhead.id, 'position')),
             playing: run.read(ref(playhead.id, 'playing')) === 1,
+          }
+          if (playback?.ir.markers) {
+            playhead.state.recent = recent
+            const queue = run.timerQueue()
+            if (!queue.ok) return failure(queue.error)
+            // The queue includes future controls. Resolve only the first
+            // actual marker, even after a silent seek past other marks.
+            const origins = new Map(run.graph.rules.map((row) => [row.id, row.path]))
+            for (const timer of queue.value) {
+              const [kind, index] = playback.sourcePath(origins.get(timer.rule)!)
+              if (kind !== 'markers' || typeof index !== 'number') continue
+              playhead.state.nextMarker = {
+                index,
+                position: ticks(playback.ir.markers[index].at),
+                tick: timer.due,
+              }
+              break
+            }
           }
         }
         if (part) {
@@ -383,8 +421,13 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         inputs = score.inputs ?? []
       } else if (tag === 'playhead') {
         const compiled = compilePlayhead(doc)
+        playback = compiled
         kind = 'playhead'
-        playhead = { id: compiled.ir.id, controls: compiled.ir.controls.length }
+        playhead = {
+          id: compiled.ir.id,
+          controls: compiled.ir.controls.length,
+          ...(compiled.ir.markers && { markers: compiled.ir.markers.length }),
+        }
         source.trace('entities', 0, ['id'], compiled.sourcePath)
         plan = compileGame(game(compiled.entity))
       } else if (tag === 'meter' || tag === 'verticalBody') {

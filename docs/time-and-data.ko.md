@@ -89,6 +89,9 @@ run.send('pass')
 run.advanceTo(2)
 run.send('pass')
 assert.equal(run.nextTick, 5000000)
+const queue = run.timerQueue()
+assert.ok(queue.ok)
+assert.deepEqual(queue.value, [{ rule: 'Door#2', due: 5000000 }])
 const hits = []
 const resumed = restoreGame(run.snapshot(), { onEmit: output => hits.push(output.value) })
 resumed.advanceTo(6)
@@ -101,6 +104,8 @@ resumed.dispose()
 ```
 
 `ref('Door','closeAt')`처럼 다른 엔티티를 지정하거나 `related('door','closeAt')`으로 관계를 따라가도 됩니다. 이산 열을 조합한 파생값도 허용합니다. `gameTick()`이나 `pulse`를 직접 따라가는 열은 `schedule.continuous`로 거부합니다. 위 예처럼 입력 시점에 시계를 읽어 열에 저장하면 됩니다.
+
+`run.timerQueue()`는 예약된 각 규칙의 다음 한 번을 실행 순서대로 나열합니다. 결과의 `due`와 `frequency`의 기점인 `origin`은 정수 마이크로초입니다. 대기 중인 `wait`, 효과 만료, 재생 입력도 포함한 가장 이른 시각은 `run.nextTick`으로 읽습니다. 목록은 읽기 전용이며 시간이 지나도 처음 읽은 값을 유지합니다. 실행을 해제한 뒤 조회하면 `runtime.disposed`를 반환합니다.
 
 같은 시각의 타이머는 선언 순서대로 실행됩니다. 앞선 규칙이 예약 시각을 변경하면 그 열에 남아 있던 예약도 바뀝니다. 실패한 `atomic` 쓰기는 원래 예약을 유지합니다. 음수·소수·안전한 정수 범위 밖의 값은 `schedule.deadline`으로 거부되며, `plan.failurePaths()`가 쓰기에서 `trigger.tick`까지의 경로를 보여 줍니다. 이미 실행한 예약은 같은 시각에 복원해도 다시 실행되지 않습니다.
 

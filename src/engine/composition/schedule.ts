@@ -41,6 +41,11 @@ type Entry<T> = { due: number; rank: number; index: number } & (
   { timer: Schedule; phase: number } | { resume: T }
 )
 type TimerPosition = { due: number; origin?: number }
+type ActiveTimer = Extract<Entry<never>, { timer: Schedule }>
+export type ScheduledTimer = Readonly<TimerPosition & { rule: string }>
+function position({ timer, due }: ActiveTimer): TimerPosition {
+  return timer.frequency ? { due, origin: timer.origin } : { due }
+}
 function precedes(a: Entry<unknown>, b: Entry<unknown>) {
   return a.due < b.due || (a.due === b.due && a.rank < b.rank)
 }
@@ -103,12 +108,14 @@ export class Scheduler<T> {
   timers() {
     const due = new Map<string, TimerPosition>()
     for (const entry of this.heap)
-      if ('timer' in entry && entry.due !== Infinity)
-        due.set(entry.timer.action.id, {
-          due: entry.due,
-          ...(entry.timer.frequency && { origin: entry.timer.origin }),
-        })
+      if ('timer' in entry && entry.due !== Infinity) due.set(entry.timer.action.id, position(entry))
     return due
+  }
+  queue(): ScheduledTimer[] {
+    return this.heap
+      .filter((entry): entry is ActiveTimer => 'timer' in entry && entry.due !== Infinity)
+      .sort((a, b) => a.due - b.due || a.rank - b.rank)
+      .map((entry) => ({ rule: entry.timer.action.id, ...position(entry) }))
   }
   waits() {
     return this.heap

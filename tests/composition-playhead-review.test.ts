@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
 import { domainFeatures } from '../src/engine/domains'
-import { pauseWhen, playhead, playWhen, resumeWhen, seekWhen } from '../src/engine/animation'
+import { marker, pauseWhen, playhead, playWhen, resumeWhen, seekWhen } from '../src/engine/animation'
 import { declarationWriter } from '../src/engine/authoring'
 import {
   add,
   at,
+  emit,
   event,
   field,
   numberInput,
@@ -40,6 +41,45 @@ for (const format of ['json', 'yaml'] as const) {
     pauseWhen(at(seconds(0.25))),
     resumeWhen(at(seconds(0.75))),
   )
+  test(format + ' · queued markers are distinct from emitted output and elapsed position', () => {
+    const input = file(
+      playhead(
+        lift,
+        marker(seconds(0.75), emit('open')),
+        marker(seconds(0.5), emit('ring', 3)),
+        marker(seconds(0.5), emit('light', 2)),
+      ),
+    )
+    const valid = engine.validate(input)
+    if (!valid.ok) assert.fail(JSON.stringify(valid.error))
+    assert.deepEqual(valid.playhead, { id: 'Lift', controls: 3, markers: 3 })
+    for (const [through, next, events] of [
+      [0.5, undefined, []],
+      [0.875, { index: 1, position: 500000, tick: 1000000 }, []],
+      [1, { index: 0, position: 750000, tick: 1250000 }, ['ring', 'light']],
+      [1.25, undefined, ['ring', 'light', 'open']],
+    ] as const) {
+      const preview = reviewSource({ ...input, through })
+      if (!preview.ok) assert.fail(JSON.stringify(preview.error))
+      assert.deepEqual(preview.playhead?.state?.nextMarker, next)
+      assert.deepEqual(
+        preview.playhead?.state?.recent?.map((o) => o.name),
+        events,
+      )
+      assert.equal(preview.outputs, events.length)
+      assert.deepEqual(JSON.parse(JSON.stringify(preview)), preview)
+    }
+  })
+  test(format + ' · inspection bounds the event window independently of the total', () => {
+    const output = Array.from({ length: 20 }, (_, i) => emit('light', i))
+    const preview = engine.preview({ ...file(playhead(lift, marker(seconds(0.5), output))), through: 1 })
+    if (!preview.ok) assert.fail(JSON.stringify(preview.error))
+    assert.equal(preview.outputs, 20)
+    assert.deepEqual(
+      preview.playhead?.state?.recent?.map((o) => o.value),
+      [12, 13, 14, 15, 16, 17, 18, 19],
+    )
+  })
   test(
     format +
       ' · static playback inspection has no state. Preview returns exact local time and play state',

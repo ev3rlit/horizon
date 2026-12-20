@@ -503,3 +503,35 @@
     margin-top: 8px;
   }
 }
+
+.source-report .source-marker-seek {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin-block: -5px;
+  padding: 2px 7px;
+  border: 1px solid #73563a;
+  border-radius: 5px;
+  color: #ffca87;
+  background: #30271f;
+  font: inherit;
+}
+.source-report .source-marker-seek:hover {
+  border-color: #ffca87;
+}
+.source-marker-seek svg {
+  width: 14px;
+  height: 14px;
+}
+.source-marker-events > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.source-marker-events span:first-child {
+  color: #aab4c2;
+}
+.source-marker-events span:last-child {
+  text-align: right;
+}

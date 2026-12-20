@@ -10,6 +10,7 @@ import {
   FileUp,
   LocateFixed,
   Play,
+  StepForward,
   Square,
   X,
 } from 'lucide-react'
@@ -114,6 +115,8 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const busy = state === 'busy'
   const result = typeof state === 'object' && 'ok' in state ? state : undefined
   const readings = result?.ok ? (result.signals?.values ?? result.part?.values) : undefined
+  const nextMarker = result?.ok ? result.playhead?.state?.nextMarker : undefined
+  const recent = result?.ok ? result.playhead?.state?.recent : undefined
   const diagnostics = useMemo(
     () => diagnosticPage(result && !result.ok ? result.locations : []),
     [result],
@@ -173,14 +176,16 @@ export default function SourceInspector({ world, close }: { world: World; close:
       if (request === revision.current) set({ message: (error as Error).message })
     }
   }
-  async function run() {
+  async function run(atTick?: number) {
     if (!main.text.trim() || !clock.current?.reportValidity()) return
+    const target = atTick === undefined ? through : String(atTick / 1e6)
+    if (atTick !== undefined) seek(target)
     reset('busy')
     if ([main, plugins].some((entry) => entry && new Blob([entry.text]).size > limit))
       return set({ message: '원문 크기는 4 MiB 이하여야 합니다.' })
     const current = (active.current = new AbortController())
     const checked = await review(
-      { ...main, plugins, through: through === '' ? undefined : Number(through) },
+      { ...main, plugins, through: target === '' ? undefined : Number(target) },
       current.signal,
     )
     if (active.current !== current || current.signal.aborted) return
@@ -451,6 +456,33 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <dd>{result.playhead.state.playing ? '재생 중' : '멈춤'}</dd>
                   <dt>재생 위치</dt>
                   <dd>{result.playhead.state.position / 1e6}초</dd>
+                  {result.playhead.markers && (
+                    <>
+                      <dt>마커</dt>
+                      <dd>{result.playhead.markers}개</dd>
+                      <dt>다음 위치</dt>
+                      <dd>{nextMarker ? nextMarker.position / 1e6 + '초' : '예약 없음'}</dd>
+                      {nextMarker && (
+                        <>
+                          <dt>예약 시각</dt>
+                          <dd>
+                            {nextMarker.tick <= 86400e6 ? (
+                              <button
+                                className="source-marker-seek"
+                                aria-label={'예약 시각 ' + nextMarker.tick / 1e6 + '초 검사'}
+                                title="예약된 게임 시각까지 다시 실행"
+                                onClick={() => void run(nextMarker.tick)}
+                              >
+                                {nextMarker.tick / 1e6}초 <StepForward />
+                              </button>
+                            ) : (
+                              nextMarker.tick / 1e6 + '초'
+                            )}
+                          </dd>
+                        </>
+                      )}
+                    </>
+                  )}
                 </>
               )}
               {result.part && (
@@ -643,6 +675,20 @@ export default function SourceInspector({ world, close }: { world: World; close:
                     <dd>{result.recovered}</dd>
                   </>
                 )}
+              {recent && recent.length > 0 && (
+                <>
+                  <dt className="source-packages">최근 출력 · {recent.length}건</dt>
+                  <dd className="source-packages source-marker-events">
+                    {recent.map((o, i) => (
+                      <div key={i} data-marker-event>
+                        <span>{o.time}초</span>
+                        <span>{o.name}</span>
+                        <span>{o.value}</span>
+                      </div>
+                    ))}
+                  </dd>
+                </>
+              )}
               {readings && (
                 <>
                   <dt className="source-packages">

@@ -33,6 +33,7 @@ import {
   clip,
   blendAt,
   blendTree,
+  marker,
   playhead,
   playWhen,
   pauseWhen,
@@ -243,6 +244,14 @@ const playback = playhead(
 const playbackText = JSON.stringify(playback, null, 2)
 const playbackFile = join(output, 'lift.playhead.json')
 await writeFile(playbackFile, playbackText)
+const marked = playhead(
+  playback,
+  marker(seconds(0.75), emit('open')),
+  marker(seconds(0.5), emit('bell', 3)),
+)
+const markedText = stringify(marked)
+const markedFile = join(output, 'arrive.playhead.yaml')
+await writeFile(markedFile, markedText)
 const badSeek = seekWhen(event('scrub', field('targetTime', numberInput(0, 5))), payload('otherTime'))
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
@@ -320,6 +329,7 @@ const samples = [
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['unknown.playhead.yaml', stringify(playhead(playback, badSeek))],
+  ['denied.playhead.yaml', stringify(playhead(marked, marker(seconds(0.5), reject('bell.muted'))))],
   [
     'weight.playhead.json',
     JSON.stringify(playhead(playback, seekWhen(at(seconds(0.9)), blend(0, 1, 2))), null, 2),
@@ -410,6 +420,14 @@ for (const [name, text, ...args] of samples) {
   if (name === 'unknown.playhead.yaml') {
     assert.equal(result.error.code, 'input.unknownField')
     assert.deepEqual(result.locations[0].source, ['controls', 3, 'seconds', 'field'])
+  }
+  if (name === 'denied.playhead.yaml') {
+    assert.equal(result.error.code, 'bell.muted')
+    assert.deepEqual(result.locations[0].source, ['markers', 2, 'effects', 0])
+    assert.match(
+      text.slice(result.locations[0].start.offset, result.locations[0].end.offset),
+      /bell.muted/,
+    )
   }
   if (name === 'order.track.yaml') {
     assert.equal(result.error.code, 'animation.order')
@@ -569,6 +587,23 @@ async function check(page, app) {
   const headView = await summary(playbackFile, playbackText)
   assert.deepEqual(headView, ['재생 시계', 'Lift', '멈춤', '0.25초', '0.5초', '1', '3', '0', '0'])
   await page.screenshot({ path: join(output, 'playhead.png') })
+  await time.fill('0.875')
+  const markedView = await summary(markedFile, markedText)
+  assert.ok(markedView.includes('0.375초'))
+  assert.ok(markedView.includes('0.5초'))
+  const scheduled = (t) => panel.getByRole('button', { name: '예약 시각 ' + t + '초 검사' })
+  await scheduled(1).click()
+  await scheduled(1.25).waitFor()
+  assert.equal(await time.inputValue(), '1')
+  const pulses = panel.locator('[data-marker-event]')
+  assert.deepEqual(await pulses.allTextContents(), ['1초bell3'])
+  await page.screenshot({ path: join(output, 'arrival.png') })
+  await scheduled(1.25).click()
+  await pulses.nth(1).waitFor()
+  assert.deepEqual(await pulses.allTextContents(), ['1초bell3', '1.25초open1'])
+  assert.equal(await panel.getByRole('button', { name: /예약 시각/ }).count(), 0)
+  assert.equal(await time.inputValue(), '1.25')
+  await time.fill('0.5')
   const trackPreview = await summary(liftFile, liftText)
   assert.deepEqual(trackPreview.slice(0, -1), ['키프레임 트랙', '왕복', '4개', '0.5초', '4 m'])
   const slider = panel.getByRole('slider', { name: '구간 탐색' })
