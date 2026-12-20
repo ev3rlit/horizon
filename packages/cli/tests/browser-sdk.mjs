@@ -488,6 +488,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const watchReplay = builtins + 'watch.replay.json'
   for (const file of [watchGame, watchReplay]) files.push([file, await get(join(dir, file))])
   const watchFile = builtins + 'watch.soundtrack.json'
+  const watchSamples = builtins + 'watch.sources.yaml'
+  files.push([watchSamples, await get(join(dir, watchSamples))])
   const watchText = await get(join(dir, watchFile))
   files.push([watchFile, watchText])
   const recorded = JSON.parse(watchText)
@@ -1338,6 +1340,22 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
         'beacon-log',
         ['replay', 'domain', '-f', beaconDomain, '--actions', beaconActions, '--emit', 'outputs'],
       ],
+      ['watch-mix', ['mix', 'soundtrack', '-f', watchFile, '--sources', watchSamples, '--start', '6']],
+      [
+        'watch-pcm',
+        [
+          'mix',
+          'soundtrack',
+          '-f',
+          watchFile,
+          '--sources',
+          watchSamples,
+          '--start',
+          '6',
+          '--emit',
+          'pcm',
+        ],
+      ],
       ['watch-new', ['create', 'soundtrack', '-f', portScore, '--with', watchReports]],
       ['watch-swap', ['compose', 'soundtrack', '-f', watchFile, '--music', portScore]],
       ['watch-cut', ['branch', 'soundtrack', '-f', watchFile, '--at', '1s']],
@@ -2085,6 +2103,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
     )
+    assert.deepEqual(byId.get('watch-mix').value.pcm, byId.get('watch-pcm').value)
+    assert.equal(byId.get('watch-mix').value.report.frames, 4)
     assert.deepEqual(byId.get('watch-log').value, recorded.outputs)
     assert.deepEqual(byId.get('plate-action-log').value, byId.get('plate-hit').value.outputs)
     assert.deepEqual(byId.get('plate-domain-log').value, byId.get('plate-action-log').value)

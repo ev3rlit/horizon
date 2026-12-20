@@ -12,6 +12,9 @@ import { objectSchema, variant } from './schema-variants.js'
 
 export { musicSchema, stem, onOutput, crossfade, type MusicPart }
 export {
+  pcm,
+  type PCM,
+  type MixReport,
   compileMusicResult,
   compileSoundtrackResult,
   inspectSoundtrack,

@@ -1,0 +1,15 @@
+ambient:
+  sampleRate: 4
+  channels:
+    - [0.3, 0.3, 0.3, 0.3]
+    - [-0.3, -0.3, -0.3, -0.3]
+battle:
+  sampleRate: 4
+  channels:
+    - [0.2, 0.2, 0.2, 0.2]
+    - [-0.2, -0.2, -0.2, -0.2]
+siren:
+  sampleRate: 4
+  channels:
+    - [0.1, -0.1, 0.1, -0.1]
+    - [0.1, -0.1, 0.1, -0.1]

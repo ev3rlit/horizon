@@ -1413,6 +1413,21 @@ try {
   )
   {
     const args = ['soundtrack', '-f', examples + 'watch.soundtrack.json']
+    const block = ['mix', ...args, '--sources', examples + 'watch.sources.yaml', '--start', '6']
+    const mix = await success(block)
+    const pcm = await success([...block, '--emit', 'pcm', '--pass-through'])
+    const summary = await success([...block, '--emit', 'report'])
+    assert.deepEqual(mix.value, { report: summary.value, pcm: pcm.value })
+    await success(['get', 'schema', 'soundtrack-sources'])
+    const fractional = request(block)
+    fractional.arguments.start = 1.1
+    sample(key('mix', 'soundtrack', 'command'), 'fractional sample address', fractional, false)
+    const noSamples = structuredClone(pcm)
+    noSamples.value.channels[0] = []
+    sample(key('mix', 'soundtrack', 'response'), 'empty output channel', noSamples, false)
+    const negativeClip = structuredClone(mix)
+    negativeClip.value.report.clipped = -1
+    sample(key('mix', 'soundtrack', 'response'), 'negative overload count', negativeClip, false)
     await success(['validate', ...args])
     const input = await success(['validate', ...args, '--pass-through'])
     for (const emit of ['music', 'outputs', 'transitions'])

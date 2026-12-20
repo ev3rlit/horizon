@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H125a · 사운드트랙의 절대 프레임 PCM 혼합
+
+- `src/{music-mix,core-audio,soundtracks}.ts`와 `examples/watch.sources.yaml`을 추가·변경했다. `mix soundtrack -f examples/watch.soundtrack.json --sources examples/watch.sources.yaml --start 6 --emit pcm --pass-through`는 같은 구간의 입력 블록을 `mixInto`에 넘긴다. 음소거된 원본도 Float32 변환 전에 검사한다. 누락은 악보의 정의, 형식 충돌은 음원 파일, 과부하는 출력 채널·프레임으로 보고한다. README와 가이드, `tests/{music-mix.test.ts,browser-sdk.mjs,schema-contracts.mjs}`를 갱신했다.
+- 새 4건이 구현 전 실패했다. 계측 입력의 공용체를 잘못 좁힌 테스트의 타입 오류를 고친 뒤 `node --import tsx --test packages/cli/tests/{music-mix,pcm,soundtrack,soundtrack-authoring,command-schema,completion-conditions}.test.ts` 28/28, 65,536/65,537프레임과 `constructor` 음원을 추가해 `music-mix.test.ts` 5/5 및 전용 타입 검사 통과. 44.1kHz 비순차 구간, 세 과부하 정책과 RMS 재생도 대조했다. `npm --prefix packages/cli run test:schemas` 920개 컴파일, 허용 1,261/거부 1,161건, 예제 실행과 링크 113개 통과.
+- `4cf4e2f` 시점 파일을 분리 복사해 `npm --prefix packages/cli run check`, `npm --prefix packages/cli test` 705/705 통과(814.47초, 월드 11개·경로 33개·북마크 61개). 그 이후 변경의 전체 회귀는 다음 사본에서 확인한다. 다음은 CLI로 혼합한 실제 녹음을 FFmpeg와 샘플별로 대조하고 새 명령을 설치판의 Worker와 비교하는 작업이다.
+
 ## 2026-12-20 KST · H124h · 순서가 있는 편집의 진단 경로 공유
 
 - `src/ordered-parts.ts`의 `orderedEditor`에 생성, 추가, 교체, 삭제와 입력별 진단 매핑을 모았다. `src/{music-authoring,vfx-authoring,inspection-authoring,schema-authoring}.ts`는 각 도메인의 공개 생성자·컴파일러와 교체 필드를 제공한다. 명령에서 지시한 삭제에 실제 파일 범위를 만들어 붙이지 않는다. 파일을 읽는 시점과 도메인별 원본 검증 순서를 유지했다.

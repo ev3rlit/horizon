@@ -13,6 +13,7 @@ import {
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
+import { mixSchemas, mixSoundtrack } from './music-mix.js'
 import { musicSummary, prepareSoundtrack } from './music-plan.js'
 import { frameTime, presentationSeconds, presentationTime } from './presentation-time.js'
 import { unwrap } from './protocol.js'
@@ -50,6 +51,7 @@ export const soundtracks: Resource = {
   aliases: ['soundtracks'],
   summary: 'An adaptive score with a timeline of committed game outputs',
   schemas: {
+    ...mixSchemas,
     soundtrack: soundtrackSchema,
     'soundtrack-summary': summary,
     'music-frame': sampled,
@@ -58,6 +60,7 @@ export const soundtracks: Resource = {
   },
   operations: [
     ...soundtrackRecipes,
+    mixSoundtrack,
     operation({
       ...readFile,
       verb: 'validate',

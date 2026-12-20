@@ -1570,6 +1570,36 @@ node -e "const a=require('node:assert/strict')
 
 `--with`에는 한 출력 또는 시간 순서대로 정렬한 배열을 전달한다. `compose soundtrack`은 기존 출력 뒤에 덧붙인다. `branch soundtrack`은 기준 틱까지 온 출력을 전부 남긴다. 같은 시각의 추가 출력은 그 뒤에 들어간다. `--with`를 생략하면 그 시각 뒤의 기록이 사라진다. 최대 4,096건 제한은 남긴 출력과 추가 출력의 합계에 적용된다.
 
+### 음악을 PCM으로 섞어 음량 측정하기
+
+`mix soundtrack`은 활성 음원마다 같은 구간을 담은 PCM 블록을 받아 코어의 `mixInto`로 섞는다. `--start`는 첫 프레임의 절대 번호다. 디코딩과 구간 자르기는 호스트가 맡는다. 예제에서는 계산 과정을 따라가기 쉽도록 초당 4프레임, 채널 2개, 길이 4프레임인 입력을 쓴다. 6번 프레임은 복귀가 시작되는 1.5초에 해당한다.
+
+```sh
+everlight get schema soundtrack-sources --pass-through > stems.schema.json
+everlight mix soundtrack -f examples/watch.soundtrack.json --start 6 \
+  --sources examples/watch.sources.yaml --pass-through > watch-block.json
+everlight mix soundtrack -f examples/watch.soundtrack.json --start 6 \
+  --sources examples/watch.sources.yaml --emit pcm --pass-through |
+  everlight query meter -f examples/music.meter.yaml --pcm - --emit replay --pass-through |
+  everlight replay meter -f examples/music.meter.yaml --replay - --json > watch-level.json
+node -e "const a=require('node:assert/strict'), b=require('./watch-block.json')
+  a.equal(b.report.frames,4)
+  a.equal(b.report.overloads,0)
+  a.equal(b.pcm.channels.length,2)
+  a.ok(Math.abs(b.pcm.channels[0][0]-(0.25+0.1*Math.SQRT1_2))<1e-7)
+  a.ok(require('./watch-level.json').value.state.values['Music.amplitude']>0)"
+```
+
+`--sources`는 음원 ID에서 `{sampleRate, channels}`로 이어지는 JSON 또는 YAML 문서다. `channels`의 각 배열은 한 채널의 샘플이다. 모든 활성 음원에 대해 같은 주파수와 채널 수, 길이를 사용한다. 음소거된 음원도 −1부터 1까지의 유한한 값을 제공해야 한다. 코어 범위는 1~1,000,000Hz, 1~32채널, 1~65,536프레임이다. CLI의 문서당 4MiB 및 250,000개 노드 한도에 맞춰 큰 입력은 블록으로 나눠 읽는다.
+
+| 옵션 | 결과 |
+| --- | --- |
+| `--emit mix` | 기본값이다. `pcm`과 `report`를 함께 반환한다. |
+| `--emit report` | 시작 프레임, 길이, 잘라내기 전 최대 절댓값, 범위 초과 및 잘라낸 샘플 수를 읽는다. |
+| `--policy reject` | 기본값이다. 한 샘플이라도 범위를 벗어나면 `audio.overload`와 절대 프레임을 보고한다. |
+| `--policy clip` | ±1로 제한한다. 잘라낸 샘플 수는 `clipped`에 남는다. |
+| `--policy float` | 범위 밖 샘플도 유지한다. 이 경우 계측기에 전달하기 전에 진폭 범위를 확인한다. |
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
