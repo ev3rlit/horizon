@@ -405,7 +405,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     return documents
   }
   const bow = await guideData('bow', ['game', 'first', 'due', 'left', 'can-fire', 'cooldown', 'cost'])
-  const depot = await guideData('depot', ['game', 'qty', 'wait', 'half', 'reserve'])
+  const depot = await guideData('depot', ['game', 'qty', 'wait', 'half', 'reserve', 'whole', 'pairs'])
+  const cart = await guideData('cart', ['mud', 'saved', 'right'])
+  await guideData('gate', ['game'])
   const linked = JSON.parse(await get(join(guideProject, 'depot.linked.json'))).value
   const [batch] = linked.bindings
   const inventory = 'outdated-bakery.game.yaml'
@@ -1998,6 +2000,41 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'batch-check',
+      verb: 'create',
+      resource: { kind: 'predicate' },
+      arguments: { mode: 'safe-integer', file: 'depot.half.json' },
+    },
+    {
+      ...request,
+      requestId: 'batch-pairs',
+      verb: 'query',
+      resource: { kind: 'predicate', id: 'Depot' },
+      arguments: { file: 'depot.wait.json', expression: 'depot.pairs.json', at: '50ms', emit: 'value' },
+    },
+    {
+      ...request,
+      requestId: 'gate-flash',
+      verb: 'simulate',
+      resource: { kind: 'game' },
+      arguments: { file: 'gate.game.json', at: '750ms', seed: 42, trace: true },
+    },
+    {
+      ...request,
+      requestId: 'cart-stack',
+      verb: 'compose',
+      resource: { kind: 'boost', id: 'mud' },
+      arguments: { file: 'cart.mud.json', mode: 'stack', owner: 'source', limit: 2 },
+    },
+    {
+      ...request,
+      requestId: 'cart-right',
+      verb: 'get',
+      resource: { kind: 'boost' },
+      arguments: { file: 'cart.saved.json', at: '300ms', source: 'Right', owner: 'Right' },
+    },
+    {
+      ...request,
       requestId: 'bread-references',
       verb: 'diagnose',
       resource: { kind: 'source' },
@@ -2710,6 +2747,14 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('batch-resume').value.outputs.map((e) => e.value),
       [50, 25],
     )
+    assert.deepEqual(byId.get('batch-check').value, depot.whole)
+    assert.equal(byId.get('batch-pairs').value, false)
+    const flash = byId.get('gate-flash').value
+    const rolls = flash.decisions.filter((x) => x.kind === 'chance')
+    assert.equal(rolls.length, 63)
+    assert.equal(flash.outputs.length, rolls.filter((x) => x.sample < 0.4).length)
+    assert.deepEqual(byId.get('cart-stack').value, cart.mud)
+    assert.deepEqual(byId.get('cart-right').value, cart.right.value)
     const brokenStock = byId.get('bread-references').value.diagnostics
     assert.deepEqual(
       brokenStock.map((x) => x.reference.access),

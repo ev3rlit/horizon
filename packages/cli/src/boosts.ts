@@ -2,10 +2,12 @@ import { z } from 'zod'
 import { expressionSchema, gameSchema } from './core.js'
 import { boost, effect, ownedBy, refresh, replace, stack } from './core-rules.js'
 import { componentLocation, qualifiedComponent } from './component-authoring.js'
-import { passThrough, readFile } from './contracts.js'
+import { activeBoost, passThrough, readFile } from './contracts.js'
+import { inspectPlayback } from './checkpoints.js'
+import { list, page, slice } from './members.js'
 import { readOperand, readSource, source } from './input.js'
-import { elapsed, entityId } from './program.js'
-import { inputFile, parse, text } from './protocol.js'
+import { elapsed, entityId, exactPlay, tick, atOrTick } from './program.js'
+import { inputFile, parse, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 // Narrow the public effect union without duplicating its duration, expression,
@@ -18,8 +20,51 @@ export const boosts: Resource = {
   kind: 'boost',
   aliases: ['boosts'],
   summary: 'A temporary change to a numeric component',
-  schemas: { boost: boostEffect },
+  schemas: { boost: boostEffect, 'active-boost': activeBoost },
   operations: [
+    operation({
+      verb: 'get',
+      session: 'optional',
+      effect: 'read',
+      permissions: ['read', 'filesystem', 'execute'],
+      summary: 'List active boosts with target, source, owner and expiry at a simulation tick',
+      args: list
+        .extend({
+          ...exactPlay,
+          target: qualifiedComponent.meta({ examples: ['Cart.speed'] }).optional(),
+          group: entityId.describe('Named boost policy').optional(),
+          owner: entityId.describe('Entity whose lifetime controls the layer').optional(),
+          source: entityId
+            .describe('Entity that applied the layer, including a former source')
+            .optional(),
+        })
+        .omit({ trace: true }),
+      conditions: [atOrTick, { when: 'target', then: { exclude: ['entity'] } }],
+      result: page(activeBoost).extend({ time: z.number(), tick }),
+      async run(call, args) {
+        return inspectPlayback(call, args, 'boosts', (run) => {
+          if (args.entity && !run.ir.entities.some((x) => x.id === args.entity))
+            reject('entity.missing', ['arguments', 'entity'], '게임에 이 엔티티가 없습니다.', {
+              id: args.entity,
+            })
+          const state = run.inspect()
+          if (args.target && !Object.hasOwn(state.values, args.target))
+            reject('component.missing', ['arguments', 'target'], 'entity.component를 확인하세요.', {
+              id: args.target,
+            })
+          // A target-owned layer can outlive the entity that applied it.
+          const matches = state.boosts.filter(
+            (row) =>
+              (!args.entity || row.target.startsWith(args.entity + '.')) &&
+              (!args.target || row.target === args.target) &&
+              (!args.group || row.id === args.group) &&
+              (!args.source || row.source === args.source) &&
+              (!args.owner || row.owner === args.owner),
+          )
+          return { tick: run.tick, time: state.time, ...slice(matches, args) }
+        })
+      },
+    }),
     operation({
       verb: 'create',
       id: 'required',

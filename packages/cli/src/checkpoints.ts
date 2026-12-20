@@ -11,6 +11,7 @@ import {
   type DomainPlan,
 } from './core.js'
 import { document } from './documents.js'
+import type { Call } from './registry.js'
 import { located, readSource, type Diagnose } from './input.js'
 import { capacity, entry, position } from './journal.js'
 import { name, reject, type Command, type Environment } from './protocol.js'
@@ -66,6 +67,24 @@ export async function projectSource<T>(
   }
   const data = await programSource(env, args, input)
   return simulate(data, args, bind(data.plan.ir, data), id)
+}
+
+/** Read a private projection at a requested time, or an unchanged saved
+ * session at its current tick. Only the latter includes a revision. */
+export async function inspectPlayback<T extends object>(
+  { env, command }: Call,
+  options: Playback,
+  key: 'timers' | 'boosts',
+  read: (run: Simulation) => T,
+) {
+  assertSessionSource(command)
+  if (command.context.session)
+    return inspectSession(env, command.context.session, (run, doc, revision) => ({
+      ...read(run),
+      session: reference(doc, revision),
+    }))
+  // Failed playback publishes the same named projection under observed.
+  return (await projectSource(env, options, () => (run) => ({ [key]: read(run) })))[key]
 }
 
 const prefix = '.everlight.session.',

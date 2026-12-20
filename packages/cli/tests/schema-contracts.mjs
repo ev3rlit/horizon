@@ -494,6 +494,30 @@ try {
   )
   const status = await success(scout)
   {
+    const list = ['get', 'boosts', '-f', scout[4], '--replay', scout[6], '--tick', '5499999']
+    const layers = await success([...list, '--target', 'Scout.insulation'])
+    const active = layers.value.items[0]
+    assert.equal(active.amount, 20)
+    assert.equal(active.end, 5.5)
+    for (const [field, bad] of [
+      ['pulse', 1],
+      ['target', 'insulation'],
+      ['owner', null],
+      ['amount', '20'],
+    ]) {
+      const row = { ...active, [field]: bad }
+      const invalid = structuredClone(layers)
+      invalid.value.items = [row]
+      sample(key('get', 'boost', 'response'), 'invalid layer ' + field, invalid, false)
+      const entity = structuredClone(status)
+      entity.value.status.boosts = [row]
+      sample(key('inspect', 'entity', 'response'), 'invalid entity layer ' + field, entity, false)
+    }
+    const invalid = request([...list, '--entity', 'Scout', '--target', 'Scout.insulation'])
+    assert.equal((await execute(invalid, env, registry)).ok, false)
+    sample(key('get', 'boost', 'command'), 'two target selectors', invalid, false)
+  }
+  {
     const args = ['inspection', '-f', examples + 'scout.inspector.yaml']
     const response = [...args, '--input', '-']
     const host = { ...env, stdin: async () => JSON.stringify(status) }

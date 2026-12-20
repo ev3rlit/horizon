@@ -825,6 +825,31 @@ node -e "const a=require('node:assert/strict')
 
 `compose boost`는 기존 효과를 받아 이름과 정책을 정한다. 같은 대상과 이름에 서로 다른 정책을 지정하면 게임을 컴파일할 때 `effect.conflict`가 발생한다. `--mode stack --limit 2`는 세 번째 효과를 적용할 때 가장 오래된 효과를 밀어낸다. `refresh`는 기존 강도와 소유자를 유지하고 시간을 다시 세며, `replace`는 새 강도와 소유자를 사용한다. 처음 이름을 붙일 때의 기본값은 `replace`와 `--owner source`다. 기존에 이름 붙인 효과를 다시 합성할 때 생략한 정책은 유지된다. `--owner target`은 효과의 수명을 대상에 연결한다. `cancel`은 효과를 발생시킨 개체와 세대가 일치할 때만 적용된다.
 
+### 활성 효과의 출처와 만료 시각 찾기
+
+`get boosts`는 선언 또는 스냅샷을 해당 시각까지 재생해 활성 효과를 나열한다. 바로 앞의 `cart.saved.json`을 사용한다.
+
+```sh
+everlight get boosts -f cart.saved.json --target Cart.speed --group mud --limit 1 --json > cart.page.json
+everlight get boosts -f cart.saved.json --source Right --owner Right --at 300ms --json > cart.right.json
+everlight get boosts -f cart.saved.json --entity Cart --at 400ms --json > cart.clean.json
+for tick in 5499999 5500000; do
+  everlight get boosts -f works/expedition.compose.yaml --replay works/expedition.replay.json \
+    --tick "$tick" --target Scout.insulation --json > "shelter.$tick.json"
+done
+node -e "const a=require('node:assert/strict'),p=require('./cart.page.json').value
+  a.deepEqual([p.matched,p.items.length],[2,1])
+  a.deepEqual(require('./cart.right.json').value.items.map(x=>[x.source,x.amount]),[['Right',-3]])
+  a.equal(require('./cart.clean.json').value.matched,0)
+  const shelter=require('./shelter.5499999.json').value.items[0]
+  a.deepEqual([shelter.start,shelter.end,shelter.amount],[2.5,5.5,20])
+  a.equal(require('./shelter.5500000.json').value.matched,0)"
+```
+
+`tick`은 정수 마이크로초, `time`·`start`·`end`는 초 단위다. 종료 시각은 포함하지 않는다. `amount`는 선언이 적용될 때의 강도이고, `pulse`가 참이면 시간에 따라 실제 기여량이 달라진다. 최종 속도는 `inspect entity Cart`로 확인한다.
+
+`--target`은 컴포넌트 하나, `--entity`는 그 개체에 걸린 효과 전부를 선택한다. `--source`는 효과를 적용한 개체, `--owner`는 수명을 결정하는 개체를 뜻한다. 대상이 소유한 효과는 출처가 사라진 뒤에도 출처 이름으로 조회할 수 있다. `--offset`과 `--limit`은 필터를 적용한 뒤에 동작한다. `--session`은 저장된 시점과 리비전을 읽는다. 재생이 실패하면 가능한 경우 중단된 시점의 요청 페이지가 `observed.boosts`에 남는다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

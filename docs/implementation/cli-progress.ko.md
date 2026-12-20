@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H135c · 활성 효과의 만료 시각·출처·소유자 조회
+
+- `src/{boosts,checkpoints,contracts,program,timers}.ts`에 `get boosts`와 `active-boost` 스키마를 추가했다. 상태·엔티티·목록은 같은 레이어 형식을 쓴다. 시간은 초, `tick`은 정수 마이크로초다. 필터는 실제 코어 순서를 유지하며 적용되고 그 뒤에 페이징한다. `tests/{boost-query.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README를 갱신했다.
+- 등록 전 3건 실패. 첫 구현의 테스트가 잘못된 주소 예제와 실패 시 `observed.timers`가 사라지는 회귀를 잡았다. `Cart.speed` 예제와 각 리소스의 관측 키를 명시했다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{boost-query,boost-authoring,inspect,timers,deadlines,completion-conditions}.test.ts` 26/26 통과. 명령 116개·부분 할당 11,250개 일치. `npm --prefix packages/cli run test:schemas` 1,043개 컴파일, 1,656개 수락, 1,814개 거부. 링크 147개와 새 셸 예제 통과.
+- `get boosts --target Scout.insulation`은 5,499,999틱의 보온 +20, 5,500,000틱의 만료를 구별했다. 출처 제거 후 대상 소유 레이어, 중단된 100ms의 `observed.boosts` 한 페이지, 세션 파일 불변과 스냅샷 일치를 확인했다. 설치본의 정수·확률·감속 조회 비교는 추가했으나 실행 전이다. 다음은 이 커밋의 설치본과 Worker를 검증하고 원래 Scout 비교를 최신 코어로 갱신하는 일이다.
+
 ## 2026-12-20 KST · H134b 후속 · 독립 설치 가이드와 Worker가 같은 산출물 사용
 
 - `9d3c281`의 `test:browser`에서 셸 가이드를 다 실행한 후 `verifyWorker`가 설치 디렉터리에서 `bow.game.json`을 찾아 `ENOENT`로 실패했다. 셸은 자체 작업 폴더를 만들어 실행한다. `tests/consumer.mjs`가 그 경로를 기록하고 `tests/browser-sdk.mjs`가 필요한 파일만 읽어 설치 CLI와 Worker에 같은 바이트를 준다.

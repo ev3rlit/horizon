@@ -1,21 +1,13 @@
 import { z } from 'zod'
 import { compileGame, gameSchema, snapshotSchema, type GamePlan, type Simulation } from './core.js'
-import {
-  assertSessionSource,
-  inspectSession,
-  projectSnapshot,
-  projectSource,
-  isSnapshot,
-  readSession,
-  reference,
-} from './checkpoints.js'
+import { inspectPlayback, projectSnapshot, isSnapshot, readSession } from './checkpoints.js'
 import { readSource } from './input.js'
 import { sessionRef } from './journal.js'
 import { deadlineModes } from './core-rules.js'
 import { locationSchema } from './locations.js'
-import { entityId, exactPlay, atOrTick, programSource, type Playback } from './program.js'
+import { entityId, exactPlay, atOrTick, programSource } from './program.js'
 import { reject, unwrap } from './protocol.js'
-import { operation, type Call, type Resource } from './registry.js'
+import { operation, type Resource } from './registry.js'
 
 const types = z.enum(['at', 'every', 'frequency', ...deadlineModes])
 const kinds: ReadonlySet<string> = new Set(types.options)
@@ -44,20 +36,6 @@ function current(run: Simulation) {
     ]),
   )
   return { tick: run.tick, queue, rules, entities: run.ir.entities }
-}
-
-async function sample<T extends object>(
-  { env, command }: Call,
-  options: Playback,
-  read: (state: ReturnType<typeof current>) => T,
-) {
-  assertSessionSource(command)
-  if (command.context.session)
-    return inspectSession(env, command.context.session, (run, doc, revision) => ({
-      ...read(current(run)),
-      session: reference(doc, revision),
-    }))
-  return (await projectSource(env, options, () => (run) => ({ timers: read(current(run)) }))).timers
 }
 
 export const timers: Resource = {
@@ -92,7 +70,8 @@ export const timers: Resource = {
       }),
       result: z.strictObject({ ...reading, matched: z.int().nonnegative(), items: z.array(timer) }),
       async run(call, options) {
-        return sample(call, options, ({ tick, queue, rules, entities }) => {
+        return inspectPlayback(call, options, 'timers', (run) => {
+          const { tick, queue, rules, entities } = current(run)
           if (options.entity && !entities.some((row) => row.id === options.entity))
             reject('entity.missing', ['arguments', 'entity'], '게임에 이 엔티티가 없습니다.', {
               id: options.entity,
@@ -122,7 +101,8 @@ export const timers: Resource = {
       conditions: [atOrTick],
       result: timer.extend({ ...reading, due: position.shape.due.nullable() }),
       async run(call, options) {
-        return sample(call, options, ({ tick, queue, rules }) => {
+        return inspectPlayback(call, options, 'timers', (run) => {
+          const { tick, queue, rules } = current(run)
           const id = call.command.resource.id!
           const row = rules.get(id)
           if (!row)

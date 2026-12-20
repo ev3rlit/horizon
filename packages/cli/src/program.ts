@@ -31,6 +31,7 @@ import {
   type Simulation,
   type SimulationOptions,
 } from './core.js'
+import { activeBoost } from './contracts.js'
 import { compilePlayheadResult } from './core-animation.js'
 import { readSource, readOperand, source, located, type Diagnose } from './input.js'
 import { linkedPlugins, pluginFile } from './packages.js'
@@ -439,7 +440,7 @@ export const entityResult = z.strictObject({
     time: z.number(),
     values: z.record(z.string(), z.number()),
     causes: z.record(z.string(), z.string()),
-    boosts: z.array(z.json()),
+    boosts: z.array(activeBoost),
   }),
   ...eventFields,
 })
