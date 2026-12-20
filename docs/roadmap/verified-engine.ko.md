@@ -1,5 +1,17 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 보행과 접촉
+
+`0619090`의 구 충돌 계산과 `d3c4e21`의 [평면 이동](../physics.ko.md)을 [갑판 투영](../../src/level/clearance.ts)에 연결했다. 벽과 기둥의 근사 방식은 장면이 정하고, 원판이 실제로 움직일 수 있는 구간은 엔진이 구한다.
+
+| 범위 | 검증 결과 | 한계 |
+| --- | --- | --- |
+| 1·3 · 연속 충돌 | [독립적인 거리 최소화](../../tests/composition-controller-oracle.test.ts)로 2,048개 이동 중 첫 접촉 904건과 3,082개 구간을 대조했다. | 한 평면 위의 정적 직사각형과 원을 대상으로 한다. |
+| 3 · 보행 | [Polar Relay 검사](../../tests/polar-clearance.mjs)에서 배치물 2,751개의 꼭짓점을 변환해 장애물 128개를 대조했다. 40,035개 위치 중 통과 32,993개와 차단 7,042개가 일치했다. | 모델마다 세 축을 감싸는 상자를 보행 높이로 자른다. 사선 벽의 실제 삼각형까지 검사하지 않는다. |
+| 2·3 · 화면 | 오프라인 페이지에서 오른쪽으로 여덟 번 이동했다. 다섯 번째부터 `x = 0.9495 m`에 머무르며 두 장애물 표면과의 거리 0.26 m를 유지했고 반대 키로 벗어났다. | 같은 배치의 R4 파일이 필요하다. 보행 중인 다른 인물은 없다. |
+
+`npm run test:physics:relay -- <폴더>`는 폴더 안의 `level.html`과 `level.json`을 사용한다. 기존 장면 제작 파일이 있는 작업 트리에서는 `npm run reference:polar:level`로 생성한 `artifacts/reference/polar-relay`를 지정할 수 있다. 새로 만든 검사 페이지를 보관한 기본 폴더는 `artifacts/engine/relay-page`다. 장면 자료가 없는 경우에도 `npm run test:composition`에서 [작은 통로와 회전시킨 장애물](../../tests/composition-polar-clearance.test.ts)을 검사한다.
+
 ## 2026-12-20 KST · 충격 효과, 음악 전환과 원문 검사
 
 한 번 확정한 출력에서 시각 효과와 음악 전환을 각각 계산한다. [기록을 편집한 뒤 재생하는 검사](../../tests/impact-vfx.mjs)와 [음악의 출력 순서 검사](../../tests/composition-music.test.ts)는 각각의 경계를 다룬다.

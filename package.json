@@ -54,6 +54,7 @@
     "test:audio:device": "node tests/ambience-device.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
     "test:field:survey": "node --import tsx tests/field-survey.mjs",
+    "test:physics:relay": "node --import tsx tests/polar-clearance.mjs",
     "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",
     "bench:trials": "npm run build:core && node tests/trials-bench.mjs",
     "bench:buffer": "npm run build:core && node tests/event-buffer-bench.mjs",

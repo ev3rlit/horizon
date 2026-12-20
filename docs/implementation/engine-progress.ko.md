@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Polar Relay의 보행을 연속 이동으로 대조
+
+- `d3c4e21`을 `src/level/clearance.ts`에서 사용한다. 실제 갑판의 난간 여유, 보행 높이와 반전한 깊이 축을 투영한다. 기존 작업 트리의 미추적 `src/level/{walk,browser}.ts`에는 접촉 경로 연결과 발자국 처리만 반영했다. 기존 사용자의 파일을 새로 추적하지 않았다. 두 파일의 변경 전 사본은 `artifacts/engine/relay-before/`, 차이는 `relay-integration.patch`에 남겼다. 기존 공식 페이지와 장면 자산은 덮어쓰지 않았다.
+- `tests/composition-polar-clearance.test.ts`와 `tests/polar-clearance.mjs`, `package.json`의 `test:physics:relay`와 `docs/roadmap/verified-engine.ko.md`를 추가·갱신했다. `artifacts/engine/relay-compare.mjs`로 40,035개 위치의 기존 판정과 대조했다. `relay-viewer-build.log`에서 `scripts/reference/polar/level.ts`로 24,899,255바이트 오프라인 페이지를 별도 생성했다. `relay-viewer-check.log`의 관련 10건·타입·합성 842건, `relay-isolated.log`의 관련 20건·타입·월드 9개와 `relay-viewer-play.log`의 `npm run test:polar-level -- artifacts/engine/relay-page`가 통과했다.
+- 원래 페이지에서는 오른쪽 다섯 번째 입력의 X가 0.912212로 0.9495에 못 미쳤다(`relay-legacy-viewer.log`). 새 페이지의 8회 이동과 이탈은 `relay-contact.log`, `relay-isolated-ui.log`와 `relay-verified.log`에서 모두 통과했다. `relay-verified/relay-{check.json,slide.png}`에서 확인할 수 있다. 격리 검사는 별도 생성한 장면 파일을 입력으로 사용했다.
+- 다음은 `reviewer.preview`에서 시작·목표를 주어 Studio와 CLI가 동일한 장애물 원문과 구간을 가리키는지 검증하는 일이다. 별도 작업에서 `8ba52c9`로 도입한 CLI의 전용 이동 질의도 확인했다.
+
 ## 2026-12-20 KST · 원판의 이동·정지·미끄러짐 선언과 원문 검사
 
 - `0619090`의 선분 연산을 `src/engine/physics/{schema,geometry,index}.ts`의 `controller`에 연결했다. `block`, `post`, `enclosure`와 중첩 묶음의 제거·교체를 편집한 순서대로 해석하고, 공간과 반경·울타리 교집합을 확인한 뒤 정적 인덱스를 만든다. `open/cast/move`의 성공·거부·실패가 데이터로 남는다. 속도, 시간, 높이와 게임 규칙은 소유하지 않는다. `docs/physics.ko.md`에 계약과 한계를 적었다.
