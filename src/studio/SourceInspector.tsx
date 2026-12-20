@@ -26,6 +26,7 @@ import './source-inspector.css'
 const limit = 4 * 1024 * 1024
 const unitLabels: Partial<Record<Unit, string>> = {
   'm/s2': 'm/s²',
+  deg: '°',
   degC: '°C',
   deltaK: 'K 차이',
   normalized: '(정규화)',
@@ -45,6 +46,7 @@ const labels = {
   measure: '단위 계산',
   scalarField: '공간 필드',
   track: '키프레임 트랙',
+  clip: '애니메이션 클립',
   signals: '신호 연결',
   meter: '음량계',
   verticalBody: '수직 운동',
@@ -454,6 +456,24 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
+              {result.clip && result.clip.pose && (
+                <>
+                  <dt>채널</dt>
+                  <dd>{result.clip.channels.length}개</dd>
+                  <dt>마지막 키</dt>
+                  <dd>{result.clip.duration}초</dd>
+                  <dt>검사 시각</dt>
+                  <dd>{result.time}초</dd>
+                  <dt className="source-packages">채널별 값</dt>
+                  <dd className="source-packages">
+                    {Object.entries(result.clip.pose).map(([id, { value, unit }]) => (
+                      <span key={id} data-channel={id}>
+                        {id} · {Number(value.toPrecision(12))} {unitLabel(unit)}
+                      </span>
+                    ))}
+                  </dd>
+                </>
+              )}
               {result.track && result.track.preview && (
                 <>
                   <dt>재생 방식</dt>
@@ -578,7 +598,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
-              {!result.measure && !result.field && !result.track && (
+              {!result.measure && !result.field && !result.track && !result.clip && (
                 <>
                   <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
                   <dd>{result.time}초</dd>

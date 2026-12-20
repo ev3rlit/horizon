@@ -325,6 +325,19 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.deepEqual(curves.map((v) => v.label).sort(), ['hold', 'linear', 'smoothStep'])
     assert.deepEqual((await change(lift, 2, { range: sameTick.range, text: '1' })).diagnostics, [])
     await close(lift)
+    const stage = 'untitled:stage.clip.json'
+    const collection = JSON.stringify({
+      kind: 'clip',
+      version: 1,
+      channels: [{ kind: 'channel', id: 'height', track: JSON.parse(ride) }],
+    })
+    const [badKey] = (await open(stage, 'json', collection)).diagnostics
+    assert.equal(badKey.code, 'animation.order')
+    assert.deepEqual(badKey.data.source, ['channels', 0, 'track', 'keys', 1, 'at'])
+    const modes = (await complete(stage, column(collection.indexOf('pingPong')))).items
+    assert.deepEqual(modes.map((x) => x.label).sort(), ['loop', 'once', 'pingPong'])
+    assert.deepEqual((await change(stage, 2, { range: badKey.range, text: '1' })).diagnostics, [])
+    await close(stage)
     const spatial = 'untitled:ridge.field.json'
     const ridge = { id: 'Ridge', unit: 'm' }
     const weather = {

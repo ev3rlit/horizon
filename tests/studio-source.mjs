@@ -28,7 +28,15 @@ import {
 import { scenario, cueAt } from '../src/engine/scenario.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange, range } from '../src/engine/units/index.ts'
-import { track, keyframe, pingPong, smoothStep, hold } from '../src/engine/animation/index.ts'
+import {
+  channel,
+  clip,
+  track,
+  keyframe,
+  pingPong,
+  smoothStep,
+  hold,
+} from '../src/engine/animation/index.ts'
 import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
@@ -191,6 +199,16 @@ const lift = pingPong(
 const liftText = stringify(lift)
 const liftFile = join(output, 'lift.track.yaml')
 await writeFile(liftFile, liftText)
+const ride = clip(
+  channel('height', lift),
+  channel(
+    'pitch',
+    track('deg', keyframe(seconds(0), quantity('deg', -20)), keyframe(seconds(2), quantity('deg', 40))),
+  ),
+)
+const rideFile = join(output, 'ride.clip.json')
+const rideText = JSON.stringify(ride, null, 2)
+await writeFile(rideFile, rideText)
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
@@ -260,6 +278,7 @@ const samples = [
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
+  ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
@@ -325,6 +344,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'order.track.yaml') {
     assert.equal(result.error.code, 'animation.order')
     assert.deepEqual(result.locations[0].source, ['keys', 4, 'at'])
+  }
+  if (name === 'duplicate.clip.json') {
+    assert.equal(result.error.code, 'animation.duplicate')
+    assert.deepEqual(result.locations[0].source, ['channels', 2, 'id'])
   }
   if (name === 'below.motion.yaml') {
     assert.equal(result.error.code, 'motion.penetration')
@@ -504,6 +527,13 @@ async function check(page, app) {
     await page.screenshot({ path: join(output, 'track-narrow.png') })
     await page.setViewportSize(previous)
   }
+  const clipPreview = await summary(rideFile, rideText)
+  assert.deepEqual(clipPreview.slice(0, -1), ['애니메이션 클립', '2개', '2초', '0.5초'])
+  assert.deepEqual(await panel.locator('[data-channel]').allTextContents(), [
+    'height · 4 m',
+    'pitch · -5 °',
+  ])
+  await page.screenshot({ path: join(output, 'clip.png') })
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
     '공간 필드',
@@ -856,6 +886,7 @@ async function check(page, app) {
         selected,
         calculated,
         trackPreview,
+        clipPreview,
         mapPreview,
         stationPreview,
         positionPreview,

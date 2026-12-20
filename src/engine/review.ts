@@ -25,7 +25,14 @@ import {
 } from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
 import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
-import { compileTrack, inspectTrack, type TrackPreview } from './animation/index.js'
+import {
+  compileTrack,
+  inspectTrack,
+  compileClip,
+  inspectClip,
+  type Pose,
+  type TrackPreview,
+} from './animation/index.js'
 import { compileField, inspectField } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
@@ -62,6 +69,7 @@ type Linked = {
     | 'measure'
     | 'scalarField'
     | 'track'
+    | 'clip'
     | 'signals'
     | 'meter'
     | 'verticalBody'
@@ -75,6 +83,7 @@ type Linked = {
   measure?: Quantity
   field?: ReturnType<typeof inspectField>
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
+  clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
   part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
@@ -211,6 +220,16 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'clip') {
+        const plan = compileClip(doc)
+        const clip = inspectClip(plan)
+        const linked: Linked = { ok: true, kind: 'clip', entities: 0, rules: 0, clip }
+        if (!execute) return linked
+        const time = Math.round((through ?? 0) * 1e6) / 1e6
+        const pose = plan.read(time)
+        if (!pose.ok) return failure(pose.error)
+        return { ...linked, time, outputs: 0, recovered: 0, clip: { ...clip, pose: pose.value } }
+      }
       if (tag === 'track') {
         const plan = compileTrack(doc)
         const track = inspectTrack(plan)

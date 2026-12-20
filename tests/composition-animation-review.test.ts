@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { declarationWriter } from '../src/engine/authoring'
-import { compileTrack, keyframe, track, loop, pingPong, smoothStep, hold } from '../src/engine/animation'
+import {
+  channel,
+  clip,
+  compileTrack,
+  keyframe,
+  track,
+  loop,
+  pingPong,
+  smoothStep,
+  hold,
+} from '../src/engine/animation'
 import { seconds, type Result } from '../src/engine/composition'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
@@ -101,3 +111,64 @@ test('Preview retains the terminal key even at a looping boundary. Mutating a tr
   assert.deepEqual(take(plan.preview(1)), data)
   assert.equal(plan.preview(Infinity).ok, false)
 })
+
+for (const format of ['json', 'yaml'] as const) {
+  const layer = channel('lift', moving)
+  const tilt = channel(
+    'tilt',
+    track('deg', keyframe(seconds(0), quantity('deg', 5)), keyframe(seconds(2), quantity('deg', 25))),
+  )
+  const file = (value: unknown) => ({
+    format,
+    name: 'Lift.clip.' + format,
+    text: take(declarationWriter(format)(value)),
+  })
+  test(
+    format +
+      ' · a clip links without posing. Preview evaluates all named channels at the same game time',
+    () => {
+      const source = file(clip(layer, tilt))
+      const linked = engine.validate(source)
+      if (!linked.ok) assert.fail(JSON.stringify(linked.error))
+      assert.equal(linked.kind, 'clip')
+      assert.equal(linked.clip?.duration, 2)
+      assert.ok(!linked.clip?.pose)
+      assert.deepEqual(
+        linked.clip?.channels.map((c) => c.id),
+        ['lift', 'tilt'],
+      )
+      const result = reviewSource({ ...source, through: 1.875 })
+      if (!result.ok) assert.fail(JSON.stringify(result.error))
+      assert.deepEqual(result.clip?.pose, { lift: quantity('m', 0.625), tilt: quantity('deg', 23.75) })
+      assert.equal(result.outputs, 0)
+      assert.deepEqual(JSON.parse(JSON.stringify(result)), result)
+      assert.deepEqual(
+        take(tools.complete(source, source.text.indexOf('pingPong')))
+          .map((o) => o.label)
+          .sort(),
+        ['loop', 'once', 'pingPong'],
+      )
+      assert.deepEqual(tools.diagnostics(source), [])
+    },
+  )
+  test(
+    format + ' · duplicate channels select the later id and nested key errors select the exact time',
+    () => {
+      const repeated = file(clip(layer, tilt, layer))
+      const invalid = file(
+        clip(tilt, channel('lift', track(moving, keyframe(seconds(0.1), quantity('m', 3))))),
+      )
+      for (const [doc, code, path] of [
+        [repeated, 'animation.duplicate', ['channels', 2, 'id']],
+        [invalid, 'animation.order', ['channels', 1, 'track', 'keys', 3, 'at']],
+      ] as const) {
+        const result = reviewSource(doc)
+        if (result.ok) assert.fail(code)
+        assert.equal(result.error.code, code)
+        assert.deepEqual(result.locations, tools.diagnostics(doc))
+        assert.equal(result.locations[0].match, 'exact')
+        assert.deepEqual(result.locations[0].source, path)
+      }
+    },
+  )
+}

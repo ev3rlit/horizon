@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 클립의 시각·단위와 채널 오류를 도구에서 확인
+
+- `b63221b` 뒤 `src/engine/{review,language/index}.ts`, `src/studio/SourceInspector.tsx`에서 클립 정적 진단과 시각별 자세 조회를 연결했다. [애니메이션](../animation.ko.md)과 [언어 서버](../language-server.ko.md)에 사용법을 추가했다. `tests/{composition-animation-review.test.ts,language-protocol.mjs,studio-source.mjs}`에서 중복 이름·키 시각 선택과 수정 후 진단 제거를 검사한다.
+- `artifacts/engine/clip-review-red.log`의 일반 스키마 오진 4건에서 `clip-review.log`의 9건 통과로 바뀌었다. `clip-language.log` 타입과 28건, `clip-compilation.log` 언어 서버 54건·전체 947건, `clip-server-install.log` 설치본 통과. `clip-studio/clip.png`에서 0.5초 높이 4 m와 각도 −5°를 확인했다. `clip-studio.log`에서 24개 오류의 CLI 원문 일치, 44개 작업자 종료, 합성 편집기와 두 백엔드의 프레임 복구 검사 통과. `clip-release.log` 패키징, `clip-asar.log` Electron Studio와 Player 11개 월드·잘못된 파일 복구 통과.
+- 다음은 속도로 걷기와 달리기의 발 높이와 각도를 섞는 공통 신호 연산이다. `1e16`에서 `−1`까지 가중치 `1−2⁻⁵³`을 적용하는 입력에서 기존 `math.interpolate`는 2를 반환한다. 이전 게임을 재생할 때 계산 결과를 유지하면서 새 연산을 정수 산술 기준과 대조한다.
+
 ## 2026-12-20 KST · 여러 트랙으로 구성한 자세와 채널별 신호
 
 - `ed1957e` 뒤 `src/engine/animation/{clip,index,track}.ts`에 `clip`·`channel`·`clipResult`·`compileClipResult`를 추가했다. 채널별 길이, 단위, 순서와 재생 조건을 유지한 채 시각을 한 번만 반올림한다. `signals`로 선택한 출력을 기존 포트에 연결한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`에서 [스키마](../clip.schema.json)와 [발 높이·관절 회전 예제](../animation.ko.md#발-높이와-관절-각도를-함께-읽기)를 배포한다.

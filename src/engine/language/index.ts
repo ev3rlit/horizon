@@ -34,6 +34,7 @@ import { streamingSchema } from '../streaming/schema.js'
 import { signalsSchema } from '../signals/schema.js'
 import { measureSchema, measureKindSchema } from '../units/index.js'
 import { trackSchema } from '../animation/track.js'
+import { clipSchema } from '../animation/clip.js'
 import { fieldSchema } from '../field/scalar.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
@@ -60,6 +61,7 @@ const linked = new Set<z.ZodType>([
   measureSchema,
   fieldSchema,
   trackSchema,
+  clipSchema,
 ])
 
 const tagged = new Map<string, z.ZodType>([
@@ -85,6 +87,7 @@ const tagged = new Map<string, z.ZodType>([
   ['signals', signalsSchema],
   ['scalarField', fieldSchema],
   ['track', trackSchema],
+  ['clip', clipSchema],
   ...measureKindSchema.options.map((id): [string, z.ZodType] => [id, measureSchema]),
 ])
 function schemaOf(doc: unknown, name: string) {
@@ -105,6 +108,7 @@ function schemaOf(doc: unknown, name: string) {
     if (/\.measure\./.test(name)) return measureSchema
     if (/\.field\./.test(name)) return fieldSchema
     if (/\.track\./.test(name)) return trackSchema
+    if (/\.clip\./.test(name)) return clipSchema
     if ('terrain' in doc) return worldSchema
     if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
     if ('origin' in doc) return clockSchema
