@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H130b 후속 · 재생 시계의 연결 실패 원문 위치
+
+- `66e4fe8` 사본의 전체 검사에서 `tests/playhead-review.test.ts`의 이전 `controls[0]` 기대가 실패했다. 코어 `b7958d2`가 연결되지 않은 읽기와 쓰기를 해당 참조까지 내려가 보고한다. `compilePlayhead`로 만든 Cart를 단독으로 `compileGameResult`에 연결하면 `composition.invalid`의 누락 대상은 Stage이고, `sourcePath`는 `controls[0].seconds.entity`다.
+- 테스트에 코어 오류 일치, 원본 경로, 실제로 선택된 JSON 문자열 `"Stage"` 검사를 추가했다. Stage를 함께 조립하면 성공하는 검사도 유지했다. `tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/playhead-review.test.ts` 3/3 통과했다. 전체 재검증은 메시지 합성까지 포함한다.
+
 ## 2026-12-20 KST · H130b 후속 · 수신자 빌더가 없는 코어의 트리거 등록
 
 - `a04f134`의 깨끗한 Git 사본에 `src/{triggers,core-rules,event-fields}.ts`만 덮어써 `node --import tsx packages/cli/src/main.ts create trigger event receive --pass-through`를 실행했다. `targeted`가 없는 경우 조건 목록이 비어 있어 레지스트리 초기화에서 `too_small`이 재현됐다. `src/triggers.ts`가 이 경우 조건 자체를 생략하도록 수정했다.

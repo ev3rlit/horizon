@@ -3,8 +3,16 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
-import { playhead, seekWhen } from '../../../src/engine/animation/index.js'
-import { event, field, numberInput, payload, ref } from '../../../src/engine/composition/index.js'
+import { compilePlayhead, playhead, seekWhen } from '../../../src/engine/animation/index.js'
+import {
+  compileGameResult,
+  event,
+  field,
+  game as assemble,
+  numberInput,
+  payload,
+  ref,
+} from '../../../src/engine/composition/index.js'
 import { reviewSource } from '../../../src/studio/source-review.js'
 import { cli, root } from './process.js'
 const raw = readFileSync(root + 'packages/cli/examples/lift.playhead.yaml', 'utf8')
@@ -61,7 +69,14 @@ test('exported peers can be linked later, while local validation points to the u
   const wire = JSON.stringify(external)
   const error = cli(['validate', 'playhead', '--stdin'], 1, wire)
   assert.equal(error.error.code, 'composition.invalid')
-  assert.deepEqual(error.locations[0].source, ['controls', 0])
+  const lowered = compilePlayhead(external)
+  const linked = compileGameResult(assemble(lowered.entity))
+  assert.ok(!linked.ok)
+  assert.deepEqual(error.error, linked.error)
+  const [location] = error.locations
+  assert.deepEqual(location.source, lowered.sourcePath(linked.error.path))
+  assert.deepEqual(location.source, ['controls', 0, 'seconds', 'entity'])
+  assert.equal(JSON.parse(wire.slice(location.start.offset, location.end.offset)), 'Stage')
   const cart = cli(['compile', 'playhead', '--stdin', '--emit', 'entity'], 0, wire).value
   const stage = parse(readFileSync(root + 'packages/cli/examples/stage.entity.yaml', 'utf8'))
   const game = cli(
