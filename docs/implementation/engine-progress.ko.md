@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 시각 효과와 공유할 편집 연산과 난수 순서
+
+- `45d3f0e` 다음으로 `src/engine/composition/overrides.ts`에 중첩 목록과 추가·교체·제거의 순서, 이전 선언 위치를 모았다. `inspection/index.ts`는 검사 행 해석만 공급한다. `random.ts`의 순수 정수 연산을 `composition/simulation.ts`가 가져오며 난수 상태는 개별 실행에 남는다. 지면부터 발목 검사까지 [로드맵 근거](../roadmap/verified-engine.ko.md)를 갱신했다.
+- 변경 전 `tests/composition-replay.test.ts`에 Chest#0·시드 1234의 첫 7개 표본을 32비트 정수로 기록했다. `artifacts/engine/vfx-stream-{oracle,after}.log`에서 변경 전후 재생·행 편집 16건이 같다. 작업 트리 타입·합성 718건·11월드, `vfx-merge-{isolated,suite,consumer}.log`에서 별도 트리의 타입·코어·9월드·`npm test` 994건과 임시 설치 검사가 통과했다.
+- `npm run bench:composition`의 변경 전후 4,096개 중앙값 2.970/6.019 ms에 실행 부하가 달라 별도 빌드에서 8쌍을 교대로 실행했다. `vfx-stream-abba.log`에서 각 40회씩 64·1,024·4,096개 중앙값 2.729/2.777, 2.612/2.740, 5.598/5.696 ms. 입력 8,192개와 최종 상태를 확인했다. 이 벤치는 난수를 쓰지 않으며 속도 개선을 주장하지 않는다.
+- 다음은 `vfx-graph-red.log`에 기록한 충격 효과 선언을 정수 시계와 애니메이션 곡선으로 컴파일하고, 독립 수식·실제 설치·CLI에서 재생 결과와 실패 후 출력 보존을 검증한다.
+
 ## 2026-12-20 KST · 발목 접점에서 선언 원문으로 이동
 
 - `453a487` 뒤 `src/engine/{review,language/links}.ts`, `src/studio/{JointPlot.tsx,source-inspector.css}`, `packages/cli/src/review.ts`를 연결했다. 발목의 목표와 실제 지면 표본, 법선과 간격을 같은 자세 그림에서 비교하고 접점으로 해당 간격 선언을 선택한다. 블렌드 모든 구간에 길이 단위로 존재하는 채널만 완성 후보로 쓴다. [사용 예](../animation.ko.md)와 [언어 지원](../language-server.ko.md)을 갱신했다.

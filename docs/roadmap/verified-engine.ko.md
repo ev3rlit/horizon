@@ -1,5 +1,18 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 경사면 보행과 도구 합성
+
+`e8d592e`와 `158f2af`의 [지면](../field.ko.md)을 `453a487`의 [발목 보정](../animation.ko.md#경사진-지면에서-발바닥-맞추기)에 사용했다. `45d3f0e`에서는 접점을 선택하면 원래 간격 선언으로 이동한다.
+
+| 범위 | 확인한 동작 | 검증 경계 |
+| --- | --- | --- |
+| 3 · 지면 | [R16 조사](../../tests/field-survey.mjs)에서 6개 지형의 24구역과 835,584개 표본으로 높이·법선을 대조했다. | 격자 간격과 지정 반경에 따라 측정하는 기울기가 달라진다. |
+| 3 · 자세 | [두 발 검사](../../tests/field-footing.mjs)에서 발목 목표 12,048개의 최대 오차가 2.73×10⁻¹² m였다. [분석식 검사](../../tests/composition-placement.test.ts)에서 시간 역행과 실패 후 재시도도 확인했다. | 한 발의 접점 하나를 맞춘다. 마찰이나 몸 전체의 균형은 계산하지 않는다. |
+| 5 · 편집 | [Studio](../../tests/studio-source.mjs)에서 목표·법선·간격과 원문을 WebGPU·WebGL·ASAR 세 환경에서 대조했다. [언어 서버](../../tests/language-protocol.mjs)는 모든 속도에서 길이 단위로 제공되는 채널만 추천한다. | 표본은 컴파일된 지면의 좌표계를 따른다. |
+| 5 · 도구 | `16c61c2`와 `78d2b57`에서 기본 [검사 도구](../inspection.ko.md)의 행을 빼거나 교체했다. [편집 조합 검사](../../tests/composition-inspector.test.ts)에서 1,296개 순서와 중간 원문 위치를 대조했다. | 텍스트와 스칼라 경로만 평가하며 장치 함수는 실행하지 않는다. |
+
+`npm run test:field:survey`, `npm run test:language` 99건, `npm run test:composition` 718건, `npm run test:studio:source`와 독립 설치 검사가 통과했다. 측정 자료는 `artifacts/engine/placement-reference/report.json`과 `artifacts/engine/placement-web/footing.png`에 남겼다.
+
 ## 2026-12-20 KST · 두 마디 제약과 목표 확인
 
 `4e2be58`에서 [역운동학](../animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)을 추가했다. 어깨·팔꿈치·손목과 목표를 지정하면 컴파일러가 그 아래에 붙은 물체까지 계산 순서를 정한다.

@@ -1,3 +1,4 @@
+import { nextStream, sampleStream, startStream } from '../random.js'
 import {
   EngineFault,
   asIssue,
@@ -120,16 +121,6 @@ function finite(value: number, name: string) {
       issue('math.nonFinite', { context: { name }, message: '유한한 숫자가 필요합니다. ' + name }),
     )
   return value
-}
-function startStream(seed: number, id: string) {
-  let x = seed
-  for (let i = 0; i < id.length; i++) x = Math.imul(x ^ id.charCodeAt(i), 16777619)
-  return x
-}
-function sampleStream(x: number) {
-  let y = Math.imul(x ^ (x >>> 15), x | 1)
-  y ^= y + Math.imul(y ^ (y >>> 7), y | 61)
-  return ((y ^ (y >>> 14)) >>> 0) / 4294967296
 }
 
 export interface SimulationFactory<Options> {
@@ -982,7 +973,7 @@ class Simulation {
       if (accepted) this.prepare(action, op.body, complete, recovery)
       else this.complete(complete)
     } else if (op.kind === 'chance') {
-      const state = ((this.streams.get(action.id) ?? startStream(this.seed, action.id)) + 0x6d2b79f5) | 0
+      const state = nextStream(this.streams.get(action.id) ?? startStream(this.seed, action.id))
       this.streams.set(action.id, state)
       this.committed = true
       const roll = sampleStream(state)

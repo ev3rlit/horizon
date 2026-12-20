@@ -236,6 +236,12 @@ test('Trace explains skipped decisions without consuming additional random sampl
   assert.equal(decisions[0].accepted, false)
   const rolls = decisions.filter((d) => d.kind === 'chance')
   assert.ok(rolls.every((d) => d.sample >= 0 && d.sample < 1 && d.accepted === d.sample < d.probability))
+  // First seven words recorded before sharing the integer generator with
+  // particle emission. The same rules and seed must still replay exactly.
+  assert.deepEqual(
+    rolls.slice(0, 7).map((d) => d.sample * 2 ** 32),
+    [2162824271, 2374030112, 4236329847, 1924471677, 4130786555, 104163241, 1287698135],
+  )
   assert.equal(a.read(ref('Chest', 'coin')), rolls.filter((d) => d.accepted).length)
 })
 
