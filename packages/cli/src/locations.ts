@@ -4,6 +4,7 @@ import {
   errorCode,
   errorKind,
   errorPhase,
+  errorSchema,
   issue,
   type Diagnostic,
   type SourcePath,
@@ -25,6 +26,7 @@ export const locationSchema = z.strictObject({
   path,
   source: path,
   origin: path.optional(),
+  projectionError: errorSchema.optional(),
   match: z.enum(['exact', 'ancestor', 'generated', 'syntax']),
   start: position,
   end: position,
@@ -76,14 +78,31 @@ export function mapSources(
       const target = locate(item.path)
       if (!target) return item
       const { path, diagnose } = target
+      // Reuse the complete diagnostic when no address changed. A second
+      // pass would run a feature projector twice and drop the cause context.
+      if (
+        diagnose === main &&
+        path.length === item.path.length &&
+        path.every((key, i) => key === item.path[i])
+      )
+        return target.ancestor && item.match === 'exact' ? { ...item, match: 'ancestor' as const } : item
       const relative = issue(item.code, {
         kind: item.kind,
         phase: item.phase,
         path,
       })
-      const { file, source, match: found, start, end, origin } = diagnose(relative)[0]
+      const { file, source, match: found, start, end, origin, projectionError } = diagnose(relative)[0]
       const match = target.ancestor && found === 'exact' ? ('ancestor' as const) : found
-      const { origin: _, ...original } = item
-      return { ...original, file, source, match, start, end, ...(origin && { origin }) }
+      const { origin: _, projectionError: _previous, ...original } = item
+      return {
+        ...original,
+        file,
+        source,
+        match,
+        start,
+        end,
+        ...(origin && { origin }),
+        ...(projectionError && { projectionError }),
+      }
     })
 }

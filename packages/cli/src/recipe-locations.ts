@@ -1,5 +1,5 @@
 import type { SourcePath, World } from './core.js'
-import { located, type Diagnose, type SourceDocument } from './input.js'
+import { located, relocateProjection, type Diagnose, type SourceDocument } from './input.js'
 import { mapSources, remapSource } from './locations.js'
 
 export type RecipeFiles = {
@@ -46,9 +46,13 @@ export function recipeLocations(count: number, files: RecipeFiles) {
   }
   function trace(site: Site): SourceDocument['trace'] {
     const start = { entities: roots.entities.length, systems: roots.systems.length }
-    return (section, index, path) => {
+    return (section, index, path, project) => {
       const position = start[section] + index
-      site?.input.trace(section, position, [...site.path, ...path])
+      if (site) {
+        const target = [...site.path, ...path]
+        const local = project && ((p: SourcePath) => project([section, index, ...p.slice(2)]))
+        site.input.trace(section, position, target, relocateProjection(local, path, target))
+      }
       roots[section][position] = at(site?.input, section, position)
     }
   }

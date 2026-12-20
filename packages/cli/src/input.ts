@@ -5,6 +5,7 @@ import {
   EngineFault,
   issue,
   type EngineIssue,
+  type SourcePath,
   type Diagnostic,
 } from './core.js'
 import {
@@ -128,6 +129,18 @@ export function documentSource(
 }
 
 export type SourceDocument = ReturnType<typeof documentSource>
+
+// A generated member can move as its enclosing declarations are assembled.
+// Keep the engine's lazy projection and change only the outer call address.
+// declarationSource catches invalid host projections and preserves the issue.
+type ProjectPath = Parameters<SourceDocument['trace']>[3]
+export function relocateProjection(
+  project: ProjectPath,
+  origin: SourcePath,
+  target: SourcePath,
+): ProjectPath {
+  return project && ((path) => [...target, ...project(path).slice(origin.length)])
+}
 
 export function decode(content: string, file: string, format?: Source['inputFormat']) {
   return documentSource(content, file, format).value

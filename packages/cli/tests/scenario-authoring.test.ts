@@ -199,10 +199,13 @@ test('resolve relative feature causes at their own source, preserve the engine p
       [2, 'use'],
     ],
   )
-  const duplicate = call(create, 1, json([music, music]))
+  const repeated = json([music, music])
+  const duplicate = call(create, 1, repeated)
   assert.deepEqual(duplicate.error.path, ['entities', 1, 'id'])
   assert.equal(duplicate.locations[0].match, 'generated')
-  assert.deepEqual(duplicate.locations[0].source, [1, 'options'])
+  const selected = duplicate.locations[0]
+  assert.deepEqual(selected.source, [1, 'options', 'id'])
+  assert.equal(JSON.parse(repeated.slice(selected.start.offset, selected.end.offset)), music.options.id)
   const overflow = call(add, 1, JSON.stringify(Array(1024).fill(music)))
   assert.equal(overflow.error.code, 'schema.invalid')
   assert.deepEqual(overflow.error.path, ['compose'])

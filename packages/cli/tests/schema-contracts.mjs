@@ -619,6 +619,25 @@ try {
   assert.equal(outside.error.code, 'field.outside')
   const [location] = outside.locations
   sample(key('query', 'field', 'response'), 'coordinate error', outside, true)
+  {
+    const issue = {
+      kind: 'invariant',
+      phase: 'compile',
+      code: 'source.invalidProjection',
+      path: ['compose', 0, 'options'],
+      context: {},
+    }
+    for (const valid of [true, false])
+      sample(
+        key('create', 'game', 'response'),
+        'optional projection error',
+        {
+          ...outside,
+          locations: [{ ...location, projectionError: valid ? issue : { ...issue, path: [-1] } }],
+        },
+        valid,
+      )
+  }
   sample(
     key('query', 'field', 'response'),
     'invalid source range',

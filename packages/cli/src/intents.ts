@@ -21,7 +21,15 @@ import {
   expectRevision,
   preview,
 } from './documents.js'
-import { decode, located, readOperand, readSource, source, type Diagnose } from './input.js'
+import {
+  decode,
+  located,
+  readOperand,
+  readSource,
+  relocateProjection,
+  source,
+  type Diagnose,
+} from './input.js'
 import { remapSource } from './locations.js'
 import { serializeJSON } from './json.js'
 import { author, eventFields, scenarioSources } from './program.js'
@@ -34,8 +42,10 @@ type SourceDocument = Awaited<ReturnType<typeof readSource>>
  * schema details still belong to the scenario, and expansion traces point
  * back through the same prefix. Keep the engine error itself unchanged. */
 export function intentInput(input: SourceDocument) {
-  const traceSource: SourceDocument['trace'] = (kind, index, path) =>
-    input.trace(kind, index, ['source', ...path])
+  const traceSource: SourceDocument['trace'] = (kind, index, path, project) => {
+    const target = ['source', ...path]
+    input.trace(kind, index, target, relocateProjection(project, path, target))
+  }
   const diagnose: Diagnose = (error) => {
     const entries = input.diagnose(error)
     const nested =

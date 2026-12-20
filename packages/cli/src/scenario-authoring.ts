@@ -17,6 +17,7 @@ import {
   located,
   readOperand,
   readSource,
+  relocateProjection,
   type SourceDocument,
   type Diagnose,
 } from './input.js'
@@ -134,8 +135,16 @@ function locations(
   const traceSource: SourceDocument['trace'] = (key, i, origin, project) => {
     const site = original(origin)
     if (!site) return
-    site.doc.trace(key, i, site.path)
-    generated.set(key + '.' + i, (path) => (project ? original(project(path)) : { doc: site.doc, path }))
+    // A feature's projected suffix belongs to its original call. Wiring
+    // can span both documents and chooses its own binding on each lookup.
+    const binding = origin[0] === 'wiring' && project
+    site.doc.trace(
+      key,
+      i,
+      site.path,
+      binding ? undefined : relocateProjection(project, origin, site.path),
+    )
+    generated.set(key + '.' + i, (path) => (binding ? original(binding(path)) : { doc: site.doc, path }))
   }
   const entries = mapSources(base.diagnose, (path) => {
     const site = original(path)

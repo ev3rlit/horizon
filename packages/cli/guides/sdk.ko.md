@@ -37,6 +37,12 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 입력의 기본값은 생략할 수 있다. 결과 스키마는 기본값 적용 후의 객체를 기술한다. 스키마의 범위는 구조 검사다. 프로젝트와 권한, 인자 간 제약, 저장 버전, 실제 대상의 존재 여부는 해당 명령을 실행할 때 확인한다. `--pass-through`로 꺼낸 값에는 응답 전체를 위한 스키마를 적용하지 않는다.
 
+### 생성된 게임의 오류를 원문에 표시하기
+
+`error.path`와 `locations[].path`는 코어가 보고한 경로다. 파일을 열 때는 `file`과 `source`, 원문을 선택할 때는 `start.offset`부터 `end.offset` 직전까지를 사용한다. 오프셋은 UTF-16 기준이다. `match`가 `generated`라면 `origin`에 기능 호출이나 카탈로그의 원래 행과 필드가 남는다.
+
+예를 들어 두 번째 조회 결과에서 `id`가 문제라면 `origin`은 `["from",1,"id"]`일 수 있다. 입력 파일에 행이 직접 적혀 있지 않으면 `source`는 선택할 수 있는 `["from"]`에 머문다. 호스트가 등록한 `sourcePath`가 실패하면 원래 오류를 유지하고 `projectionError`로 위치 계산 오류를 보고한다. `explain error --stdin`도 이 정보를 보존한다.
+
 ### 옵션 사이에 조건 붙이기
 
 `operation`의 `conditions`에 인자 이름을 쓴다. `when`만 쓰면 해당 인자가 명시됐는지 확인한다. `is`를 붙이면 열거형 또는 불리언 값과 비교한다. 생략한 인자는 `otherwise`를 따른다. `require`는 모두 필요하고 `exclude`는 어느 것도 함께 지정할 수 없다. `oneOf`는 후보 중 정확히 하나를 지정한다. 예를 들어 `otherwise: { oneOf: ['value', 'expression'] }`은 숫자 0도 명시한 값으로 취급하며 식 파일과 함께 쓰면 거부한다. 여러 조건은 모두 만족해야 한다.

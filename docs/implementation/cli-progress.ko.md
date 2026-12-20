@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H105b · 생성된 게임과 실제 작성한 기능 옵션의 경로 연결
+
+- `packages/cli/src/{game-authoring,input,intents,locations,recipe-locations,scenario-authoring}.ts`, `tests/{feature-locations.test.ts,scenario-authoring.test.ts,schema-contracts.mjs}`와 SDK 가이드. 코어 `399f258`과 `370825d`의 원본 경로 함수를 조립 경계에서 보존한다. 카탈로그의 `origin`은 행과 필드, `source`는 선택 가능한 조회문을 나타낸다. 플러그인 실패는 `projectionError`에 남기며 실행 오류와 상대 경로는 유지한다. 같은 파일과 주소로 다시 계산하지 않는다.
+- 처음에는 회귀 4건 실패. 주소 계산을 두 번 호출하는 경우도 재현해 한 번으로 줄였다. 중복 음량계의 기존 기대 범위가 옵션 전체여서 새 코어와 원문을 대조한 뒤 `options.id`의 값까지 확인했다. 전용 tsc, `node --import tsx --test packages/cli/tests/{feature-locations,scenario-authoring,game-authoring,project-locations,intent-locations,diagnostics,triggers,completion-conditions,timers}.test.ts` 40건, `npm --prefix packages/cli run test:schemas` 652개·수락 583건·거부 733건 통과. 이 단계는 저장소 소스에서 검증했다.
+- 다음은 `deadline`이 가리키는 컴포넌트의 다음 예약을 게임·스냅샷·세션에서 확인한다. 이전 시각을 지정하면 취소되고, 다시 예약한 뒤 복원하면 새 시각에 한 번만 실행돼야 한다. 기존 코어 아카이브에는 아직 이 빌더가 없어 설치본 지원은 별도로 확인한다.
+
 ## 2026-12-20 KST · H105a · 트리거 분기 순서 변경 대응
 
 - `packages/cli/src/triggers.ts`. 코어에서 `every`와 `frequency` 사이에 `deadline`을 추가한 뒤 네 번째 분기를 빈도라고 읽던 코드가 `TS2367` 및 `Expected an enum or boolean choice for mode`로 CLI 전체 시작을 막았다. 각 빌더가 지원하는 `kind` 이름으로 공개 스키마를 찾도록 바꿨다.

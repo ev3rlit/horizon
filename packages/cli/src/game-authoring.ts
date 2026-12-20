@@ -15,7 +15,14 @@ import {
   type SourcePath,
 } from './core.js'
 import { passThrough, readFile } from './contracts.js'
-import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
+import {
+  located,
+  readOperand,
+  readSource,
+  relocateProjection,
+  source,
+  type SourceDocument,
+} from './input.js'
 import { mapSources } from './locations.js'
 import { pluginFile, selectedFeatures } from './packages.js'
 import { inputFile, reject, unwrap } from './protocol.js'
@@ -36,11 +43,12 @@ export const gamePartSchemas = {
   'game-fragment': fragmentSchema,
   'game-replacement': z.union([named, replacements]),
 }
+type Expansion = Parameters<NonNullable<Parameters<GameLibrary['expand']>[1]>>
 type Fragment = {
   input: SourceDocument
   value: GamePart
   path: SourcePath
-  call?: number
+  feature?: { call: number; project: Expansion[2]; offset: Expansion[3] }
   wrapped?: boolean
 }
 const composition = (input: SourceDocument) =>
@@ -64,17 +72,17 @@ function fragments(
     }))
   }
   if (composition(input)) {
-    const calls: number[] = []
+    const calls: Fragment['feature'][] = []
     const list = input.interpret((value) =>
-      features.expand(value, (call, part) => {
-        calls[part] = call
+      features.expand(value, (call, part, project, offset) => {
+        calls[part] = { call, project, offset }
       }),
     )
     return list.map((value, i) => ({
       input,
       value,
-      path: ['compose', calls[i], 'options'],
-      call: calls[i],
+      path: ['compose', calls[i]!.call, 'options'],
+      feature: calls[i],
     }))
   }
   const parsed = input.interpret((value) => {
@@ -98,8 +106,8 @@ function fragments(
 function assemblyOrigin(parts: Fragment[]) {
   const diagnose = mapSources(parts[0].input.diagnose, ([key, index, ...rest]) => {
     if (key !== 'parts' || typeof index !== 'number' || !parts[index]) return
-    const { value, input, path, call, wrapped } = parts[index]
-    if (call !== undefined) {
+    const { value, input, path, feature, wrapped } = parts[index]
+    if (feature) {
       const group =
         'kind' in value && value.kind === 'override' && value.item.kind === 'system'
           ? 'systems'
@@ -123,17 +131,20 @@ function linkingOrigin(parts: Fragment[], values: GamePart[]) {
   expandGame(
     {
       expand(_source, record) {
-        for (let i = 0; i < values.length; i++) record?.(i, i)
+        for (let i = 0; i < values.length; i++) {
+          const feature = parts[i].feature
+          record?.(i, i, feature?.project, feature?.offset)
+        }
         return values
       },
     },
     values,
-    (group, index, origin) => {
+    (group, index, origin, project) => {
       const item = origin[1]
       if (typeof item !== 'number') return
-      const { input, value, path, call, wrapped } = parts[item]
-      if (call !== undefined) {
-        input.trace(group, index, path)
+      const { input, value, path, feature, wrapped } = parts[item]
+      if (feature) {
+        input.trace(group, index, path, relocateProjection(project, origin, path))
         slots[group][index] = { input, path: [group, index] }
       } else if ('version' in value) {
         slots[group][index] = { input, path: [...path, group, counts[item][group]++] }
