@@ -42,10 +42,11 @@ export function portBinding(
 export const composePort = operation({
   ...readFile,
   verb: 'compose',
-  summary: 'Append sampling, conversion, remapping, field or track steps to a signal',
+  summary: 'Append signal steps or blend with a second signal using a normalized weight',
   args: z.strictObject({
     ...source,
-    with: inputFile('Signal step or ordered list of steps (- for stdin)'),
+    with: inputFile('Step, ordered step list, or second signal when using --weight (- for stdin)'),
+    weight: inputFile('Normalized signal controlling the blend (- for stdin)').optional(),
     passThrough,
   }),
   result: signalSchema,
@@ -53,6 +54,11 @@ export const composePort = operation({
     const files = comparisonInputs(env)
     const extend = extendSignal(await readSource(files, args))
     const doc = await readOperand(files, args.with, 'with')
+    if (args.weight) {
+      const other = doc.interpret(signalSchema.parse)
+      const weight = (await readOperand(files, args.weight, 'weight')).interpret(signalSchema.parse)
+      return extend([{ kind: 'blend', other, weight }])
+    }
     const additions = doc.interpret((value) =>
       Array.isArray(value) ? steps.parse(value) : [step.parse(value)],
     )

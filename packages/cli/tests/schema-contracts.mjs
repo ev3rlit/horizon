@@ -11,6 +11,7 @@ import { localEnvironment } from '../src/node.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { ridgeInputs } from './ridge-inputs.mjs'
+import { gaitInputs } from './gait-inputs.mjs'
 
 const registry = createRegistry(...workspaceResources)
 const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
@@ -285,6 +286,31 @@ try {
       stdin: async () => JSON.stringify(landing.value),
     })
   }
+  const gait = await gaitInputs(
+    examples,
+    async (argv, data) =>
+      (await success(argv, { ...env, stdin: async () => JSON.stringify(data) })).value,
+  )
+  const mixed = await success(
+    [
+      'compose',
+      'port',
+      '-f',
+      'gait.walk.json',
+      '--with',
+      'gait.sprint.json',
+      '--weight',
+      'gait.weight.json',
+    ],
+    {
+      ...env,
+      read: async (file) => gait.get(file) ?? env.read(file),
+    },
+  )
+  assert.equal(mixed.value.steps[1].kind, 'blend')
+  const wrongWeight = structuredClone(mixed)
+  wrongWeight.value.steps[1].weight.steps[1].limits.max = '6'
+  sample(key('compose', 'port', 'response'), 'non-numeric clamp in a blend', wrongWeight, false)
   const positions = await ridgeInputs(examples, success)
   const lookup = await success(
     [

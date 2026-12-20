@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H93 · 속도 신호로 걷기와 달리기 섞기
+
+- `packages/cli/src/connection.ts`, `examples/{runner.entity,sprint.track,pace.steps}.yaml`, `tests/{port-blend.test.ts,gait-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `compose port --with <두 번째 신호> --weight <가중치 신호>`가 코어 `a6c5953`의 `blend` 단계를 만들고 변환 단계 배열도 계속 받는다. `bb8ff93`의 km/h→m/s 경계 환산을 실제 시뮬레이션에서 확인했다.
+- 추가 전 2건 옵션 미지원, 1건 공유 객체를 변형한 테스트에서 잘못된 경로를 예상했다. 각 신호를 독립적으로 읽고 범위 폭이 0인 잘못된 입력은 두 키의 값이 모두 0인 유효한 트랙으로 대체했다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{port-blend,clip-signals,signals,wiring,field-signals,measures}.test.ts` 26건, 가이드 및 `npm --prefix packages/cli run test:schemas` 594개·수락 424건·거부 632건 통과. 10.8 km/h가 3 m/s로 바뀌어 0.25초에 0.195 m다. 60 km/h 입력은 다음 틱의 쓰기를 거부하고 이전 자세를 유지한다. 28.8 km/h로 회복하면 0.75초에 0.3 m다. 가중치 0에서도 시계 불일치를 거부한다.
+- H92 `npm --prefix packages/cli run test:browser` 설치본 통과. 가이드 예제 97개·링크 68개, Chrome Worker 응답 97개를 확인했다. 새 혼합 옵션의 설치본 검증은 다음 묶음에 포함한다. 다음은 시간 트랙의 결과식을 파생 컴포넌트로 조립하고 새 게임에 연결해 재생과 복원을 대조한다.
+
 ## 2026-12-20 KST · H92 · 한 재생 위치에서 여러 채널 구동과 포트 연결
 
 - `packages/cli/src/{clip-signals,clips,connection}.ts`, `examples/ankle.{entity,inlets}.yaml`, `tests/{clip-signals.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `connect clip --signal`은 초 단위 직접 신호에 `ClipPlan.signals`를 사용한다. 변환된 신호는 기존 변환 뒤에 채널별 `animate`를 추가해 게임 링커가 검사하도록 한다. `--channel`은 신호 하나를, `--targets`는 명시한 입력들에 대한 연결 배열을 클립 순서대로 돌려준다. `--sample`은 수신 포트의 시계에 맞춘다.

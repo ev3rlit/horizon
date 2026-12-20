@@ -797,7 +797,7 @@ node -e "const v=require('./fall.chorus.json').value
   require('node:assert/strict').equal(v.state.values['Stone.height'],97.875)"
 ```
 
-- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`, `lookup`, `animate`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
+- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `clamp`, `remap`, `reframe`, `lookup`, `animate`, `blend`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
 - `connect port`는 한 연결을 만든다. `create wiring`은 연결 한 개나 배열에 이름을 붙이고 `compose wiring --with`는 기존 묶음 뒤에 연결을 추가한다. 이 단계에서는 선언 구조를 검사한다.
 - `validate wiring --game`은 실제 게임의 포트, 변환 결과, 시계, 중복 쓰기를 검사한다. `compile wiring --game`의 기본 결과는 독립 실행할 게임 IR이다. `--emit signals`를 붙이면 원래 게임과 연결 선언이 함께 남는다.
 
@@ -881,6 +881,37 @@ node -e "const a=require('node:assert/strict')
 - `connect clip --signal`의 기본 결과는 채널별 신호 모음이다. `--channel pitch`는 한 신호만 반환해 `connect port`에 넘길 수 있다.
 - `--targets`는 `get schema clip-targets` 형식의 입력 포트를 받아 채널 순서대로 연결 배열을 만든다. 필요한 채널만 지정할 수 있다. `--channel`과 함께 쓰지 않는다. `--sample`은 포트마다 해당 시계에 맞춘 표본 추출을 추가한다.
 - 원래 신호의 변환은 유지된다. 여러 채널이 같은 신호를 복제하면 전체 선언이 엔진의 크기 제한을 넘을 수 있다. 이때는 필요한 채널만 골라 연결한다. `create signals`가 게임을 기준으로 단위·범위·시계를 확인한다.
+
+### 속도로 걷기와 달리기 섞기
+
+`Runner.speed`는 km/h 단위다. `pace.steps.yaml`은 이 값을 m/s로 환산하고 2~6 m/s 안으로 제한한 뒤 0~1로 바꾼다. 첫 예시의 10.8 km/h는 3 m/s이므로 걷기 신호와 달리기 신호를 3 대 1로 섞는다.
+
+```sh
+everlight compose game -f examples/stage.entity.yaml --with examples/runner.entity.yaml --pass-through |
+  everlight compose game --stdin --with examples/ankle.entity.yaml --pass-through > run.game.json
+everlight export port Stage.elapsed -f run.game.json --emit signal --pass-through > run.time.json
+everlight connect clip -f examples/stride.clip.yaml --channel clearance --signal run.time.json \
+  --pass-through > walk.signal.json
+everlight connect track -f examples/sprint.track.yaml --signal run.time.json \
+  --pass-through > sprint.signal.json
+printf '%s\n' '{"unit":"m","min":0,"max":0.3}' |
+  everlight create port Ankle.height --direction input --cadence rig --frequency 4 \
+    --stdin --pass-through > ankle.height.json
+everlight export port Runner.speed -f run.game.json --emit signal --pass-through |
+  everlight compose port --stdin --with examples/pace.steps.yaml --pass-through |
+  everlight compose port -f walk.signal.json --with sprint.signal.json --weight - --pass-through |
+  everlight connect port --stdin --target ankle.height.json --sample --pass-through |
+  everlight create signals Stride --game run.game.json --stdin --pass-through > run.signals.json
+everlight simulate signals -f run.signals.json --at 250ms --json > walking.json
+everlight create replay --game run.game.json --at 600ms --event drive --value 28.8 --pass-through |
+  everlight replay signals -f run.signals.json --replay - --at 750ms --json > sprinting.json
+node -e "const a=require('node:assert/strict'), walk=require('./walking.json').value
+  a.deepEqual(walk.links[0].sources,['Stage.elapsed','Stage.elapsed','Runner.speed'])
+  a.equal(walk.state.values['Ankle.height'],0.195)
+  a.equal(require('./sprinting.json').value.state.values['Ankle.height'],0.3)"
+```
+
+`compose port --with`는 기본적으로 변환 단계나 배열을 받는다. `--weight`를 지정하면 `--with`에는 두 번째 신호, `--weight`에는 혼합 비율을 내는 신호가 필요하다. 두 출력의 단위·좌표계와 세 신호의 시계가 맞아야 한다. 비율이 0이나 1이어도 두 신호의 계약을 모두 검사한다. 이 예에서 28.8 km/h는 달리기로 제한되지만 54 km/h를 넘기면 입력 자체가 범위를 벗어나 그 틱의 쓰기가 거부된다.
 
 ### 시계와 입력을 넣어 시나리오 만들기
 

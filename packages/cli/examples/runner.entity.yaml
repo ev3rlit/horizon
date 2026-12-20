@@ -1,0 +1,18 @@
+kind: entity
+id: Runner
+components:
+  - kind: component
+    id: speed
+    initial: 10.8
+    port:
+      direction: output
+      range: {unit: km/h, min: 0, max: 54}
+      space: scalar
+      clock: simulation
+rules:
+  - kind: when
+    trigger: {kind: event, name: drive}
+    effects:
+      - kind: set
+        target: {kind: ref, component: speed}
+        value: {kind: payload}

@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 import { ridgeInputs } from './ridge-inputs.mjs'
+import { gaitInputs } from './gait-inputs.mjs'
 
 export async function bundleWorker(dir) {
   const built = await build({
@@ -442,6 +443,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     await writeFile(join(dir, name), content)
     files.push([name, content])
   }
+  for (const [name, content] of await gaitInputs(
+    builtins,
+    (argv, data) => cli(argv, 0, JSON.stringify(data)).value,
+  )) {
+    await writeFile(join(dir, name), content)
+    files.push([name, content])
+  }
   const calendarFile = 'works/expedition.clock.yaml'
   files.push([calendarFile, await get(join(dir, calendarFile))])
   const wiringFile = builtins + 'gravity.signals.yaml'
@@ -520,6 +528,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'drive-blend',
+      verb: 'compose',
+      resource: { kind: 'port' },
+      arguments: { file: 'gait.walk.json', with: 'gait.sprint.json', weight: 'gait.weight.json' },
+    },
     {
       ...request,
       requestId: 'stride-drive',
@@ -1192,6 +1207,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
     assert.deepEqual(curve.values, [0, 4])
+    const transition = byId.get('drive-blend').value.steps[1]
+    assert.equal(transition.kind, 'blend')
+    assert.equal(transition.other.steps[0].track.unit, 'm')
+    assert.deepEqual(
+      transition.weight.steps.map((step) => step.kind),
+      ['convert', 'clamp', 'remap'],
+    )
     const linkedPose = byId.get('stride-links').value
     assert.deepEqual(
       linkedPose.map((row) => row.target.ref.component),

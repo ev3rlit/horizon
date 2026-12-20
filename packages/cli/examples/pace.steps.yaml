@@ -1,0 +1,6 @@
+- {kind: convert, to: m/s}
+- kind: clamp
+  limits: {unit: m/s, min: 2, max: 6}
+- kind: remap
+  from: {unit: m/s, min: 2, max: 6}
+  to: {unit: normalized, min: 0, max: 1}

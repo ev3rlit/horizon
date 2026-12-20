@@ -1,0 +1,13 @@
+kind: track
+version: 1
+unit: m
+mode: pingPong
+keys:
+  - kind: keyframe
+    at: 0
+    value: {kind: quantity, unit: m, value: 0}
+    ease: {kind: linear}
+  - kind: keyframe
+    at: 0.25
+    value: {kind: quantity, unit: m, value: 0.3}
+    ease: {kind: linear}
