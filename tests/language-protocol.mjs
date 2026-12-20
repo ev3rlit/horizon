@@ -474,6 +474,53 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       ])
     }
     await close(deniedUri)
+    const priceUri = 'file:///work/견적.game.json'
+    const offer = JSON.parse(deniedText)
+    const held = offer.entities[0].rules[0].effects[0]
+    held.effects = [{ kind: 'withValue', id: 'quantity', value: 2, effects: held.effects }]
+    const quote = { kind: 'local', id: 'quo' }
+    const inner = {
+      kind: 'withValue',
+      id: 'quote',
+      value: { kind: 'local', id: 'quote' },
+      effects: [{ kind: 'emit', name: 'unit', value: quote }, held],
+    }
+    offer.entities[0].rules[0].effects = [{ kind: 'withValue', id: 'quote', value: 9, effects: [inner] }]
+    const draftQuote = JSON.stringify(offer)
+    const beforeQuote = await open(priceUri, 'json', draftQuote)
+    assert.deepEqual(
+      beforeQuote.diagnostics.map((x) => x.code),
+      ['binding.scope'],
+    )
+    const loc = draftQuote.indexOf('"quo"')
+    assert.deepEqual(beforeQuote.diagnostics[0].range, range(loc, loc + 5))
+    const suggestions = await complete(priceUri, column(loc + 4))
+    assert.deepEqual(
+      suggestions.items.map((x) => x.label),
+      ['quote'],
+    )
+    const fix = suggestions.items[0].textEdit
+    assert.deepEqual(fix.range, range(loc, loc + 5))
+    assert.equal(fix.newText, '"quote"')
+    const repaired = draftQuote.replace('"quo"', '"quote"')
+    assert.deepEqual(
+      (await change(priceUri, 2, { range: fix.range, text: fix.newText })).diagnostics,
+      [],
+    )
+    const [outerRate, innerRate, initializerUse, bodyUse] = [...repaired.matchAll(/"quote"/g)].map((x) => x.index)
+    for (const [usage, definition] of [
+      [initializerUse, outerRate],
+      [bodyUse, innerRate],
+    ])
+      assert.deepEqual(await definitions(priceUri, column(usage + 2)), [
+        { uri: priceUri, range: range(definition, definition + 7) },
+      ])
+    const projected = await complete(priceUri, column(repaired.indexOf('"st"') + 3))
+    assert.deepEqual(
+      projected.items.map((x) => x.label),
+      ['stock'],
+    )
+    await close(priceUri)
     // Only the current buffer has this definition. It is never read from disk.
     const warehouse = [
       '# 실시간 창고 📦',

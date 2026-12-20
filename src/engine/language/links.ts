@@ -48,6 +48,37 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
   return []
 }
 
+function inRule(path: SourcePath, game: SourcePath) {
+  const start = game.length
+  return (
+    game.every((key, i) => path[i] === key) &&
+    (path[start] === 'entities' || path[start] === 'systems') &&
+    typeof path[start + 1] === 'number' &&
+    path[start + 2] === 'rules' &&
+    typeof path[start + 3] === 'number' &&
+    path[start + 4] === 'effects'
+  )
+}
+
+/** Walk outward only through containing effect lists. An initializer runs
+ * before its own binding exists. A sibling block never appears on this path. */
+function effectOrigins(root: unknown, path: SourcePath) {
+  const game = sourcePath(root, path)
+  if (!inRule(path, game) || path.includes('options')) return
+  if (path.at(-1) !== 'id' || descend(root, [...path.slice(0, -1), 'kind']) !== 'local')
+    return recoveryLinks(root, path)
+  const names = new Map<string, SourcePath>()
+  for (let i = path.length - 2; i > game.length + 4; i--) {
+    if (path[i] !== 'effects' || typeof path[i + 1] !== 'number') continue
+    const owner = path.slice(0, i)
+    const block = descend(root, owner)
+    if (descend(block, ['kind']) !== 'withValue') continue
+    const key = id.safeParse(descend(block, ['id']))
+    if (key.success && !names.has(key.data)) names.set(key.data, [...owner, 'id'])
+  }
+  return Array.from(names, ([name, path]) => ({ name, path }))
+}
+
 /** Resolve the enclosing event directly. The effect being edited is incomplete,
  * so it must not be sent to a compiler or a registered operation. */
 function localFields({ path, root }: Focus, lookup?: FeatureLookup) {
@@ -71,14 +102,7 @@ function localFields({ path, root }: Focus, lookup?: FeatureLookup) {
   } else {
     if (composed) return
     const prefix = sourcePath(root, path)
-    const inside = path.slice(prefix.length)
-    if (
-      !prefix.every((v, i) => v === path[i]) ||
-      !['entities', 'systems'].includes(String(inside[0])) ||
-      inside[2] !== 'rules' ||
-      inside[4] !== 'effects'
-    )
-      return
+    if (!inRule(path, prefix)) return
     trigger = [...path.slice(0, prefix.length + 4), 'trigger']
   }
   const type = descend(root, [...trigger, 'kind'])
@@ -333,9 +357,7 @@ export function links(focus: Focus, lookup?: FeatureLookup) {
   const field = path.at(-1)
   const origins =
     (lookup && optionLinks(focus, lookup)) ??
-    (!key && (field === 'id' || field === 'code')
-      ? recoveryLinks(root, path, sourcePath(root, path))
-      : undefined)
+    (!key && (field === 'id' || field === 'code') ? effectOrigins(root, path) : undefined)
   if (origins) {
     const refs = references()
     for (const { name, path } of origins) refs.add(name, path)

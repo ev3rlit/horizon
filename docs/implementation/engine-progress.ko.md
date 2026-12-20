@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 지역 이름이 가리키는 원문과 오류 위치 연결
+
+- `e6348db`의 독립 설치 `artifacts/engine/locals-installed.log`가 통과했다. `locals-lsp-red.log`에서 JSON과 YAML의 가장 가까운 선언으로 이동하지 못하던 경우를 확인했다.
+- `src/engine/language/{links,recovery-links}.ts`에서 규칙의 본문·초기값을 구분해 `local.id` 제안과 정의 이동을 연결했다. 입력 필드와 복구 처리기도 같은 본문 판정을 쓴다. `tests/composition-language.test.ts`에서 중첩된 같은 이름, 형제 분기, 빈 질의, 월드와 저장 파일 등의 원문을 대조했다. `tests/language-protocol.mjs`에서 잘못된 `quo` 한 토큰을 자동 완성으로 교정하고, 진단 해제와 두 선언의 주소·처리기 후보를 검사했다. `docs/language-server.ko.md`에 사용 방법을 추가했다.
+- `locals-lsp-protocol.log` 언어 169건과 타입, `local-language-iso.log` 격리 코어 빌드·월드 9개·타입·언어 169건과 합성 911건을 통과했다. 다른 작업과 CPU 경합을 줄이기 위해 이 격리본은 `node --import tsx --test --test-concurrency=3 tests/composition*.test.ts`로 실행했다. 공개 API, 설치된 언어 서버와 문서 예제는 다음 전투 변경과 함께 한 번 더 설치해서 확인한다.
+- 다음은 `ability-cost-before.log`에서 비용을 세 번, 피해를 두 번 평가하던 동작이다. `ability-quote-red.log`에서 재현하고 `ability-quote.log`에서 각각 한 번과 거부 시 미실행을 확인했다. `src/engine/gameplay/ability.ts`, `tests/composition-ability.test.ts`, `docs/gameplay.ko.md`를 따로 검증하고 커밋한다.
+
 ## 2026-12-20 KST · 한 번 계산한 값을 대기와 복구를 넘어 공유
 
 - `ea340ab` 이후 `src/engine/composition/{dsl,schema,index,calculation,plan,access,failure-paths}.ts`에 `withValue`와 `local`을 구현했다. `quote-before.log`의 50·25와 같은 식의 동작은 그대로 두고 명시적으로 공유한 경우 50·50을 확인했다. 이름은 컴파일하면서 선언의 깊이로 바꾼다. `graph.rules[].bindings`에서 이름·선언·사용 경로를 읽는다. 이름이 없으면 `binding.scope`와 위치를 반환한다. `locals-dormant-before.log`와 `locals-dormant-red.log`로 확인한 빈 ECS 시스템의 오류도 개체 생성 전에 보고한다. `reported`에도 같은 기준을 적용했다.

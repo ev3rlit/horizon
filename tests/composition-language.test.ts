@@ -87,6 +87,12 @@ test('Follow recursive game effects and filter kind-specific fields, including n
   assert.deepEqual(complete(catchArm, 'json').labels.sort(), ['ref', 'related', 'reported'])
   const protectedArm = game + 'recover","effects":[{"kind":"emit","value":{"kind":"re|'
   assert.deepEqual(complete(protectedArm, 'json').labels.sort(), ['ref', 'related'])
+  assert.deepEqual(complete(game + 'withV|', 'json').labels, ['withValue'])
+  const bind = game + 'withValue","id":"rate","'
+  assert.deepEqual(complete(bind + 'value":{"kind":"loc|', 'json').labels, [])
+  assert.deepEqual(complete(bind + 'effects":[{"kind":"emit","value":{"kind":"loc|', 'json').labels, [
+    'local',
+  ])
 })
 test('A host-supplied library changes completions without a name table', () => {
   const features = library({
@@ -290,6 +296,106 @@ for (const format of ['json', 'yaml'] as const) {
     if (!at.ok) assert.fail(JSON.stringify(at.error))
     return at.value.map((item) => item.start)
   }
+  test(
+    format +
+      ' · a local name resolves to the nearest visible declaration, including inside a shadow initializer',
+    () => {
+      const price = expr.local('quotedRate')
+      const quantity = expr.local('packSize')
+      const total = expr.local('subTotal')
+      const offer = expr.withValue(
+        price,
+        6,
+        expr.sequence(
+          expr.withValue(
+            quantity,
+            price,
+            expr.withValue(
+              price,
+              expr.add(price, 1),
+              expr.withValue(
+                total,
+                expr.multiply(price, quantity),
+                expr.recover(
+                  expr.reject(expr.reason('offer.full', expr.detail('original', price))),
+                  expr.onError('offer.full', expr.emit('change', expr.reported('original', total))),
+                ),
+              ),
+            ),
+          ),
+          expr.emit('end', price),
+        ),
+      )
+      const rule = expr.when(expr.event('checkout'), offer)
+      const game = expr.game(expr.entity('Desk', rule))
+      const dormant = expr.game(
+        expr.entity('Empty'),
+        expr.dynamic(expr.system('Orders', expr.matching('open'), rule)),
+      )
+      for (const root of [
+        game,
+        dormant,
+        { kind: 'network', game },
+        { simulation: { game } },
+        { kind: 'everlight.save', snapshot: { game } },
+        { kind: 'streaming', chunks: [{ source: game }] },
+      ]) {
+        const text = serialize(root)
+        const quote = format === 'json' ? 1 : 0
+        const at = (i: number) => locate(text, 'quotedRate', i) - quote
+        assert.deepEqual(places(text, 'quotedRate', 1), [at(0)])
+        assert.deepEqual(places(text, 'quotedRate', 3), [at(0)])
+        assert.deepEqual(places(text, 'quotedRate', 4), [at(2)])
+        assert.deepEqual(places(text, 'quotedRate', 5), [at(2)])
+        assert.deepEqual(places(text, 'quotedRate', -1), [at(0)])
+        assert.deepEqual(places(text, 'subTotal', -1), [locate(text, 'subTotal', 0) - quote])
+        assert.deepEqual(ask(text, 'quotedRate', 3).labels.sort(), ['packSize', 'quotedRate'])
+        assert.deepEqual(ask(text, 'quotedRate', -1).labels, ['quotedRate'])
+        assert.deepEqual(ask(text, 'subTotal', -1).labels.sort(), ['packSize', 'quotedRate', 'subTotal'])
+        const edit = ask(text, 'quotedRate', 4, 4)
+        assert.deepEqual(edit.labels, ['quotedRate'])
+        assert.equal(edit.apply('quotedRate'), text)
+      }
+    },
+  )
+  test(format + ' · hidden values and opaque options cannot supply a binding', () => {
+    const absent = expr.local('notDeclared')
+    const spare = expr.withValue(absent, absent, expr.emit('point', absent))
+    const use = expr.when(
+      expr.event('write'),
+      expr.parallel(spare, expr.emit('other', absent)),
+      expr.emit('wrong', absent),
+    )
+    const doc = serialize(expr.game(expr.entity('Dock', use)))
+    for (const index of [1, 3, 4]) {
+      assert.deepEqual(places(doc, 'notDeclared', index), [])
+      assert.deepEqual(ask(doc, 'notDeclared', index).labels, [])
+    }
+    const opaque = serialize({
+      entities: [
+        {
+          rules: [
+            {
+              effects: [
+                {
+                  kind: 'withValue',
+                  id: 'secret',
+                  effects: [
+                    {
+                      kind: 'emit',
+                      value: { kind: 'call', options: { kind: 'local', id: 'secret' }, args: [] },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    assert.deepEqual(places(opaque, 'secret', 1), [])
+    assert.deepEqual(ask(opaque, 'secret', 1).labels, [])
+  })
   test(format + ' · the nearest matching error handler sees only its own named observations', () => {
     for (const wrapped of [
       cart,

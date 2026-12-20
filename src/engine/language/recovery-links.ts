@@ -19,10 +19,10 @@ function selectors(items: unknown[]): ErrorSelector[] {
 /** Find authored origins even in a half-written buffer. No feature, algebra
  * primitive, predicate or reactive rule is evaluated. A handler may also run
  * after a computed fault, so its own authored failures can escape outward. */
-export function recoveryLinks(root: unknown, path: SourcePath, game: SourcePath) {
+export function recoveryLinks(root: unknown, path: SourcePath) {
   const armAt = path.lastIndexOf('handlers')
   const arm = path[armAt + 1]
-  if (armAt < 0 || typeof arm !== 'number' || path.includes('options')) return
+  if (armAt < 0 || typeof arm !== 'number') return
   const field = path.at(-1)
   const editingCode = field === 'code' && path.length === armAt + 3
   const editingValue =
@@ -30,14 +30,6 @@ export function recoveryLinks(root: unknown, path: SourcePath, game: SourcePath)
     path[armAt + 2] === 'effects' &&
     descend(root, [...path.slice(0, -1), 'kind']) === 'reported'
   if (!editingCode && !editingValue) return
-  const inside = path.slice(game.length)
-  if (
-    !game.every((part, i) => path[i] === part) ||
-    !['entities', 'systems'].includes(String(inside[0])) ||
-    inside[2] !== 'rules' ||
-    inside[4] !== 'effects'
-  )
-    return
   const base = path.slice(0, armAt)
   const target = descend(root, base)
   if (descend(target, ['kind']) !== 'recover') return
