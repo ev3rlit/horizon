@@ -147,6 +147,7 @@ try {
     'playhead.schema.json',
     'animation.ko.md',
     'ui.schema.json',
+    'game-ui.ko.md',
     'composition.ko.md',
     'algebra.ko.md',
     'time-and-data.ko.md',

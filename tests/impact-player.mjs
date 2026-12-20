@@ -80,7 +80,63 @@ function luminance(image) {
   return sum / n
 }
 const report = [],
+  angles = [],
   errors = []
+
+// Locate the reticle relative to the physical health bar. The phase of
+// its fourth angular harmonic measures the four arms modulo a quarter
+// turn; the circular rim contributes no preferred angle.
+async function direction(bar) {
+  return bar.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const canvas = document.querySelector('canvas.game-ui')
+    const bounds = canvas.getBoundingClientRect()
+    const sx = canvas.width / bounds.width,
+      sy = canvas.height / bounds.height
+    const scale = box.height / 9
+    const cx = (box.left + 11 * scale - bounds.left) * sx
+    const cy = (box.top - 21 * scale - bounds.top) * sy
+    const x0 = Math.floor(cx - 12 * scale * sx),
+      y0 = Math.floor(cy - 12 * scale * sy)
+    const pixels = canvas
+      .getContext('2d')
+      .getImageData(x0, y0, Math.ceil(24 * scale * sx), Math.ceil(24 * scale * sy))
+    let x = 0,
+      y = 0,
+      sum = 0
+    for (let j = 0; j < pixels.height; ++j)
+      for (let i = 0; i < pixels.width; ++i) {
+        const u = (x0 + i + 0.5 - cx) / sx / scale,
+          v = (y0 + j + 0.5 - cy) / sy / scale
+        const r = Math.hypot(u, v)
+        if (r < 4 || r > 11) continue
+        const weight = Math.max(0, pixels.data[(j * pixels.width + i) * 4 + 1] - 65)
+        const angle = 4 * Math.atan2(v, u)
+        x += weight * Math.cos(angle)
+        y += weight * Math.sin(angle)
+        sum += weight
+      }
+    return {
+      degrees: (Math.atan2(y, x) * 45) / Math.PI,
+      strength: Math.hypot(x, y) / sum,
+      scale,
+      dpr: sx,
+    }
+  })
+}
+async function settle(page) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  )
+}
+async function seek(page, index) {
+  await page.keyboard.press('j')
+  const input = page.locator('form input')
+  await input.fill(String(index))
+  await input.press('Enter')
+  await page.locator('form').waitFor({ state: 'hidden' })
+  await settle(page)
+}
 async function probe(page, visit) {
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (msg) => {
@@ -89,6 +145,20 @@ async function probe(page, visit) {
   })
   const item = (id) => page.locator('[data-widget="' + id + '"]')
   const states = replay()
+  async function checkAim(step, tag, angle, frame) {
+    const hits = states[step].hits.length
+    if (frame !== undefined) await seek(page, frame)
+    const measured = await direction(item('health'))
+    const delta = Math.abs(((measured.degrees - angle + 135) % 90) - 45)
+    const reading = { step, tag, frame, angle, ...measured, delta }
+    angles.push(reading)
+    await page.screenshot({ path: dir + '/aim-' + tag + '.png' })
+    assert.ok(measured.strength > 0.05 && delta < 4, JSON.stringify(reading))
+    const signals = await page.evaluate(() => window.signals())
+    assert.equal(signals.flashes, hits)
+    assert.equal(signals.pitches.length, hits)
+    assert.equal(Number(await item('health').getAttribute('aria-valuenow')), states[step].hp / 100)
+  }
   try {
     await visit()
     await item('fire').waitFor({ state: 'attached', timeout: 90000 })
@@ -175,6 +245,33 @@ async function probe(page, visit) {
         hits.map(() => 220),
       )
       assert.equal(signals.peaks.length, hits.length)
+      if (i === 0) {
+        await checkAim(i, 'blocked', 0, 2)
+        await seek(page, 0)
+      }
+      if (i === 2) {
+        await checkAim(i, 'hit', 42, 2)
+        await checkAim(i, 'return', -15, 4)
+        await checkAim(i, 'rest', 0, 6)
+        await checkAim(i, 'replay', 42, 2)
+        await seek(page, 0)
+      }
+      if (i === 3) await checkAim(i, 'second', 42, 2)
+      if (i === 4) {
+        await checkAim(i, 'fault', 42)
+        await checkAim(i, 'fault-return', -15, 4)
+        await seek(page, 0)
+      }
+      if (i === 9) await checkAim(i, 'restart', 0)
+      if (i === 11) {
+        await checkAim(i, 'active', 42, 2)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await settle(page)
+        await checkAim(i, 'reduced', 0)
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await settle(page)
+        await checkAim(i, 'restored', 42)
+      }
       if (i === 7) assert.ok(luma < initial - 1, JSON.stringify({ luma, initial }))
       if (i === 9) {
         assert.ok(Math.abs(luma - initial) < 0.5, JSON.stringify({ luma, initial }))
@@ -194,6 +291,7 @@ async function probe(page, visit) {
     await page.screenshot({ path: dir + '/failure.png' })
     throw error
   } finally {
+    await writeFile(dir + '/angles.json', JSON.stringify(angles, null, 2))
     await writeFile(dir + '/play.json', JSON.stringify(report, null, 2))
   }
 }
@@ -227,4 +325,8 @@ console.log(
   'PASS',
   report.length,
   'real inputs checked against headless state, pixels, flash and Web Audio signals',
+  angles.length,
+  'reticle directions measured, maximum error',
+  Math.max(...angles.map((a) => a.delta)),
+  'degrees',
 )

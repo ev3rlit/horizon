@@ -1,12 +1,15 @@
 import type { Frame } from '../time.js'
-import { channelValue } from '../composition/frame.js'
-import { asIssue, type EngineIssue } from '../result.js'
+import type { GamePlan } from '../composition/simulation.js'
+import { asIssue, attempt, EngineFault, issue, type EngineIssue } from '../result.js'
 import { readUI, type UI, type ValueBinding } from './schema.js'
 import { arrange, contains, type DisplayItem } from './layout.js'
+import { bindings, empty, type ScreenSource } from './bindings.js'
 export * from './schema.js'
+export type { ScreenSource } from './bindings.js'
 export type { DisplayItem, Rect } from './layout.js'
 export type Pad = { next?: boolean; previous?: boolean; accept?: boolean; back?: boolean }
 export type ScreenOptions = {
+  game?: GamePlan
   command?: (command: string) => void
   onError?: (error: EngineIssue) => void
   paint?: (items: readonly DisplayItem[]) => void
@@ -26,7 +29,8 @@ export class Screen {
   private height = 720
   private scale = 1
   private frame?: Frame
-  private values: Readonly<Record<string, number>> = {}
+  private project = bindings([])
+  private picture = empty()
   private focusId?: string
   private hoverId?: string
   private capture?: { id: string; pointer: number }
@@ -51,7 +55,17 @@ export class Screen {
       item.hovered = id === this.hoverId
       item.pressed = id === this.capture?.id
     }
-    this.options.paint?.(this.commands)
+    try {
+      this.options.paint?.(this.commands)
+    } catch (error) {
+      throw new EngineFault(
+        issue('ui.paint', {
+          phase: 'effect',
+          context: { committed: true },
+          cause: asIssue(error, 'effect', 'ui.host'),
+        }),
+      )
+    }
   }
   private active(id: string) {
     const node = this.byId.get(id)?.node
@@ -66,7 +80,8 @@ export class Screen {
       const { node } = item
       if (node.id) this.byId.set(node.id, item)
       if (node.kind === 'button' && !node.disabled) this.buttons.push(item)
-      if (node.kind === 'text' || node.kind === 'progress') this.bindings.push(item)
+      if (node.kind === 'text' || node.kind === 'progress' || (node.kind === 'icon' && node.rotation))
+        this.bindings.push(item)
     }
     if (this.focusId && !this.active(this.focusId)) this.focusId = undefined
     if (this.hoverId && !this.active(this.hoverId)) this.hoverId = undefined
@@ -75,14 +90,20 @@ export class Screen {
     this.paint()
   }
   private value(source: ValueBinding) {
-    if (source.kind === 'frame') return this.frame && channelValue(this.frame, source.path)
-    return this.values[source.entity + '.' + source.component]
+    if (source.kind === 'frame') return this.picture.channels[source.path]
+    return this.picture.values[source.entity + '.' + source.component]
   }
   private resolve() {
     let dirty = false
     for (const item of this.bindings) {
       const { node } = item
-      if (node.kind === 'text') {
+      if (node.kind === 'icon') {
+        const next = this.picture.angles.get(node)
+        if (item.radians !== next) {
+          item.radians = next
+          dirty = true
+        }
+      } else if (node.kind === 'text') {
         const value = typeof node.value === 'string' ? node.value : this.value(node.value)
         const next =
           typeof value === 'string'
@@ -112,9 +133,17 @@ export class Screen {
   }
   commit(source: unknown, handlers: LocalInput = new Map()) {
     const data = readUI(source)
+    const project = bindings(data, this.options.game)
+    const picture = project(this.frame, this.picture.values, true)
+    const local = new Map(handlers)
     this.data = data
-    this.local = new Map(handlers)
+    this.picture = picture
+    this.project = project
+    this.local = local
     this.layout()
+  }
+  tryCommit(source: unknown, handlers?: LocalInput) {
+    return attempt(() => this.commit(source, handlers), 'compile', 'ui.commit')
   }
   resize(width: number, height: number, scale = Math.min(1.5, Math.max(1, height / 1000))) {
     if (![width, height, scale].every((n) => Number.isFinite(n) && n > 0))
@@ -125,10 +154,13 @@ export class Screen {
     this.scale = scale
     this.layout()
   }
-  present(frame: Frame, values: Readonly<Record<string, number>> = {}) {
+  present(frame: Frame, source: ScreenSource = {}) {
+    this.picture = this.project(frame, source)
     this.frame = frame
-    this.values = values
     if (this.resolve()) this.paint()
+  }
+  tryPresent(frame: Frame, source?: ScreenSource) {
+    return attempt(() => this.present(frame, source), 'runtime', 'ui.present')
   }
   invalidate() {
     this.paint()
@@ -216,7 +248,7 @@ export class Screen {
   }
   clear() {
     this.frame = undefined
-    this.values = {}
+    this.picture = empty()
     this.gamepad = {}
     this.focusId = this.hoverId = this.capture = undefined
     this.commit([])

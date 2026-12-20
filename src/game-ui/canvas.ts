@@ -15,8 +15,8 @@ function rounded(ctx: CanvasRenderingContext2D, r: Rect, radius: number, color: 
   ctx.fillStyle = color
   ctx.fill()
 }
-function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[]) {
-  for (const { node, rect, focused, hovered, pressed, text, ratio } of items) {
+function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[], reduceMotion: boolean) {
+  for (const { node, rect, focused, hovered, pressed, text, ratio, radians } of items) {
     const { x, y, width: w, height: h } = rect
     ctx.save()
     if (node.kind === 'panel') {
@@ -44,8 +44,11 @@ function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[]) {
       }
     } else if (node.kind === 'icon') {
       const unit = Math.min(w, h) / 24
-      ctx.translate(x + (w - 24 * unit) / 2, y + (h - 24 * unit) / 2)
+      ctx.translate(x + w / 2, y + h / 2)
+      if (radians && !(reduceMotion && node.motion === 'decorative' && node.rotation?.kind === 'signal'))
+        ctx.rotate(radians)
       ctx.scale(unit, unit)
+      ctx.translate(-12, -12)
       ctx.strokeStyle = palette[node.tone ?? 'primary']
       ctx.lineWidth = 2
       ctx.lineJoin = 'round'
@@ -94,6 +97,8 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   let bounds = surface.getBoundingClientRect()
   let dpr = window.devicePixelRatio || 1
   const ui = new Screen({ ...options, paint })
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  motion.addEventListener('change', () => ui.invalidate(), { signal })
   function paint(commands: readonly DisplayItem[]) {
     if (!ctx) return
     const panels = commands.filter((i) => i.node.kind === 'panel')
@@ -132,7 +137,7 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
     })
     ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr)
     ctx.clearRect(left, top, width, height)
-    draw(ctx, commands)
+    draw(ctx, commands, motion.matches)
     for (const item of commands) {
       const { node, rect } = item
       if (node.kind === 'text' && node.announce && node.id) {

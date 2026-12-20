@@ -4,6 +4,7 @@ export type Placement = { node: UINode; rect: Rect }
 export type DisplayItem = Placement & {
   text?: string
   ratio?: number
+  radians?: number
   focused?: boolean
   hovered?: boolean
   pressed?: boolean

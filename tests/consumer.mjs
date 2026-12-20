@@ -217,6 +217,13 @@ try {
     import {animate} from 'everlight-engine/signals'
     const headSignal=signal(ref('Cabin','time'),range('s',0,60),'film')
     const cabinHeight:Signal<'m','film'>=animate(liftTrack,headSignal)
+    import {Screen, type Rotation, readUIResult} from 'everlight-engine/ui'
+    const staticTurn:Rotation=quantity('deg',60)
+    const lens=new Screen({game:cursorGame})
+    const blank: Result<void> = lens.tryCommit([])
+    readUIResult([])
+    // @ts-expect-error A length signal cannot be assigned to an icon rotation.
+    const tilt:Rotation=cabinHeight
     import {observeSignal, type SignalObservation} from 'everlight-engine/signals'
     const projected:Result<SignalObservation<'m'>>=observeSignal(cursorGame, animate(liftTrack,cursorPlan.time))
     if(projected.ok) {
@@ -243,6 +250,7 @@ try {
     const rigPlan=compileClip(rig)
     const pose:Result<Pose<typeof rig>>=rigPlan.read(.5)
     const tiltSignal:Signal<'deg','film'>=rigPlan.signals(headSignal).tilt
+    const rotation:Rotation=tiltSignal
     import {blendAt,blendTree,blendTreeResult,compileBlendTree} from 'everlight-engine/animation'
     const restStop=blendAt(quantity('normalized',0),rig)
     const motionStop=blendAt(quantity('normalized',1),rig)
@@ -428,6 +436,9 @@ try {
   `,
   )
   run('schemas.mjs')
+  const uiGuide = await readFile(join(root, 'node_modules', name, 'docs/game-ui.ko.md'), 'utf8')
+  await writeFile(join(root, 'dial.mjs'), uiGuide.split('```js\n')[1].split('```')[0])
+  run('dial.mjs')
   await writeFile(
     join(root, 'errors.mjs'),
     `

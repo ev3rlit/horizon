@@ -6,6 +6,7 @@ import {
   bind,
   bounds,
   component,
+  decreased,
   derive,
   emit,
   ensure,
@@ -22,11 +23,16 @@ import {
   set,
   when,
 } from '../engine/composition'
+import { compilePlayhead, playhead, playWhen } from '../engine/animation'
 import { command, compileDomain, domain, flash, sphere, sweep, tone } from '../engine/domains'
 
 export const health = ref('Beacon', 'health')
 export const heat = ref('Beacon', 'heat')
 export const shield = ref('Beacon', 'shield')
+
+// The clock belongs to the gameplay replay. Each view chooses how to
+// portray its elapsed time, or can leave it entirely unobserved.
+export const recoil = compilePlayhead(playhead('Recoil', playWhen(decreased(health))))
 
 // This training target lives in a local range measured in metres. The host
 // need not know the rules for shields, damage or the emitter's thermal limit.
@@ -56,6 +62,7 @@ const beacon = entity(
 export const impact = compileDomain(
   domain(
     beacon,
+    recoil.entity,
     sphere('Beacon', [0, 0, 8], 1, 'targets'),
     sweep('fire', 'impact', { from: [0, 0, 0], to: [0, 0, 12], radius: 0.2, layer: 'targets' }),
     command('shield', 'toggle', 'Beacon'),

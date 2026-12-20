@@ -1,5 +1,9 @@
 import { stateValue } from '../engine/ui'
-import { health, heat } from '../plugins/impact'
+import { keyframe, smoothStep, track } from '../engine/animation'
+import { seconds } from '../engine/composition'
+import { animate } from '../engine/signals'
+import { quantity } from '../engine/units'
+import { health, heat, recoil } from '../plugins/impact'
 import { Panel, Button, Text, Stack, Icon, Progress } from './react'
 
 const messages = new Map([
@@ -11,6 +15,16 @@ export const impactMessage = (code: string) => messages.get(code)
 const crosshair =
   'M12 2V6M12 18V22M2 12H6M18 12H22M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12ZM13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z'
 const reset = 'M4 10A8 8 0 1 1 5 17M4 4V10H10'
+const kick = animate(
+  track(
+    'deg',
+    keyframe(seconds(0), quantity('deg', 0), smoothStep()),
+    keyframe(seconds(0.08), quantity('deg', 42), smoothStep()),
+    keyframe(seconds(0.16), quantity('deg', -15), smoothStep()),
+    keyframe(seconds(0.25), quantity('deg', 0)),
+  ),
+  recoil.time,
+)
 export function ImpactHud({
   message,
   shielded,
@@ -24,7 +38,7 @@ export function ImpactHud({
   return (
     <Panel id="range" anchor="top-right" width={278} padding={14} gap={10}>
       <Stack direction="horizontal">
-        <Icon path={crosshair} tone="accent" />
+        <Icon id="reticle" path={crosshair} rotation={kick} motion="decorative" tone="accent" />
         <Text value="표적 체력" weight="bold" />
         <Text id="points" value={stateValue(health)} weight="bold" align="end" />
       </Stack>

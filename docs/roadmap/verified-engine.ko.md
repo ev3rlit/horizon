@@ -1,5 +1,18 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 명중, 피해, 재생과 소리
+
+`dd411ca`의 [값 변경](../algebra.ko.md)과 `80b2330`의 [신호 관찰](../signals.ko.md)을 [선택형 피격 규칙](../../src/plugins/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.
+
+| 목표 | 재현한 동작 | 검증 경계 |
+| --- | --- | --- |
+| 0–1 · 반응과 오류 | [변경 전후](../../tests/composition-transitions.test.ts)를 한 전파 단계마다 기록했다. 실패한 원자적 피해가 바꾼 값·예약·출력·재생 위치가 함께 복구된다. | 변화 관찰은 이산 열에 적용한다. 연속 신호는 표본 시각을 명시한다. |
+| 2 · UI와 표시 실패 | [메모리 화면](../../tests/ui-signal.test.tsx)이 같은 열을 한 번만 읽고 화면을 갱신한다. 읽기 실패는 이전 표시를 유지하고 장치 실패는 확정된 화면의 버튼과 포커스를 유지한다. | 화면 아이콘의 중심 회전이다. 월드 공간 스켈레톤과 스키닝은 별도다. |
+| 3 · 입력과 연출 | [발사 12단계](../../tests/impact-player.mjs)에서 충돌·체력·노출·효과음·조준점 회전과 재시작을 비교했다. 명목상 목표 각도 12개와 실제 픽셀의 차이는 Chrome 두 경로에서 최대 0.28도 이내, Electron에서 0.24도 이내였다. | 로컬 구형 표적, Web Audio 출력 전 분석기, 화면 UI를 검사했다. 조준점의 네 방향 대칭을 고려해 90도 주기로 비교한다. |
+| 3 · 교체 가능성 | [게임과 표시 분리](../../tests/ui-impact.test.tsx) 검사에서 재생 시계·발광·노출을 빼고 음을 교체하거나 꺼도 충돌 시각·판정·오류와 체력이 같았다. | 게임 판정 비교는 헤드리스에서 실행했다. 장치별 음질을 판정하지 않는다. |
+
+`npm run test:ui` 43건과 `npm run test:composition` 648건이 통과했다. `npm run test:ui:impact`, `GL=1 npm run test:ui:impact`, 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 재현한다. 기본 Player도 선택형 HUD를 로드하지 않고 11개 월드를 열었다.
+
 ## 2026-12-20 KST · 정수 시계, 예약 교체와 재생 효과
 
 `51865e6` 이후 `e6af825`까지의 코어와 Studio의 예약 검사 결과를 추가한다.

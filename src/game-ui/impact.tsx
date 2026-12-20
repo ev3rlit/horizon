@@ -1,7 +1,7 @@
 import type { Runtime } from '../engine/runtime'
 import type { EngineIssue } from '../engine/result'
 import { parseWorld } from '../engine/world'
-import { impact, health, heat, shield } from '../plugins/impact'
+import { impact, health, shield } from '../plugins/impact'
 import { overlay } from './canvas'
 import { presentationHost } from './presentation'
 import { gameRoot, Panel, Text, UIBoundary } from './react'
@@ -17,7 +17,7 @@ export function attachUI(
 ) {
   if (launch.has('replay')) throw Error('이 입력 기록은 날씨 UI에서 사용할 수 있습니다.')
   const link = impact.connect(engine)
-  const view = overlay(surface, { command, onError })
+  const view = overlay(surface, { game: impact.game, command, onError })
   const root = gameRoot(view.ui, { onError })
   let devices = presentationHost(onError)
   let epoch = 0,
@@ -67,9 +67,7 @@ export function attachUI(
       warning = false
     }
     lastTime = frame.t
-    const hp = engine.read(health),
-      temperature = engine.read(heat),
-      shielded = engine.read(shield)
+    const shielded = engine.read(shield)
     const signature = [message, warning, shielded].join('/')
     if (signature !== committed) {
       committed = signature
@@ -86,11 +84,8 @@ export function attachUI(
         </UIBoundary>,
       )
     }
-    view.ui.present(frame, {
-      'Beacon.health': hp,
-      'Beacon.heat': temperature,
-      'Beacon.shield': shielded,
-    })
+    const shown = view.ui.tryPresent(frame, engine)
+    if (!shown.ok) onError(shown.error)
   }, onError)
   return {
     poll: view.poll,

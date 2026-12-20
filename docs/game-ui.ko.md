@@ -33,6 +33,54 @@ root.dispose()
 
 `react-reconciler`는 [React 공식 안내](https://github.com/facebook/react/blob/main/packages/react-reconciler/README.md)에서 실험적 API로 분류됩니다. 설치한 React와 React DOM은 19.3.1, 렌더러는 0.34.0, 타입은 0.34.1입니다. 변경할 때 `npm run test:ui`로 키 재배열·구독 해제·포커스·오류 경계와 메모리 프레임을 확인하세요. 이 경로는 화면 좌표의 패널과 스택, 버튼, 텍스트, 진행 막대와 벡터 아이콘을 지원합니다. 월드 공간과 DOM·CSS 호환, 포털 및 Suspense는 지원 범위 밖입니다.
 
+## 회전과 상태를 같은 프레임에서 읽기
+
+`Icon`의 `rotation`에 `quantity('deg', 45)`, `quantity('rad', Math.PI / 4)` 또는 각도를 내는 [신호](signals.ko.md#쓰기-없이-신호-읽기)를 넣습니다. 회전 중심은 아이콘의 중앙입니다. 화면에서는 시계 방향이 양수이며 배치와 버튼의 입력 범위는 유지됩니다. 신호가 길이·시간을 내거나 `scalar` 이외의 좌표계를 쓰면 연결할 때 해당 위치로 오류가 돌아옵니다.
+
+다음 코드는 설치한 SDK와 Node.js만 사용합니다. 체력이 실제로 줄어든 뒤 0.1초가 지나면 바늘이 30도 움직입니다.
+
+```js
+import assert from 'node:assert/strict'
+import source from 'everlight-engine/worlds/01-boreal.json' with { type: 'json' }
+import { evaluate, parseWorld } from 'everlight-engine/core'
+import { game, entity, compileGame, component, decreased, event, increment, ref, when, seconds } from 'everlight-engine/composition'
+import { compilePlayhead, playhead, playWhen, keyframe, track } from 'everlight-engine/animation'
+import { animate } from 'everlight-engine/signals'
+import { quantity } from 'everlight-engine/units'
+import { Screen, stateValue } from 'everlight-engine/ui'
+
+const hp = ref('Tower', 'health')
+const tower = entity('Tower', component('health', 100),
+  when(event('hit'), increment('health', -25)))
+const head = compilePlayhead(playhead('Kick', playWhen(decreased(hp))))
+const turn = track('deg',
+  keyframe(seconds(0), quantity('deg', 0)),
+  keyframe(seconds(0.1), quantity('deg', 30)),
+  keyframe(seconds(0.2), quantity('deg', 0)))
+const plan = compileGame(game(tower, head.entity))
+const screen = new Screen({ game: plan })
+const rotation = animate(turn, head.time)
+const tree = [{kind:'panel', id:'Status', children:[
+  {kind:'icon', id:'needle', path:'M12 2V22', rotation, motion:'decorative'},
+  {kind:'text', id:'hp', value:stateValue(hp)}
+]}]
+assert.ok(screen.tryCommit(JSON.parse(JSON.stringify(tree))).ok)
+const run = plan.create()
+run.advanceTo(1)
+run.send('hit')
+run.advanceTo(1.1)
+const frame = evaluate(parseWorld(JSON.stringify(source)), run.time)
+assert.ok(screen.tryPresent(frame, run).ok)
+assert.equal(screen.item('hp').text, '75')
+assert.ok(Math.abs(screen.item('needle').radians - Math.PI / 6) < 1e-12)
+run.dispose()
+screen.clear()
+```
+
+- TSX에서도 `<Icon id="needle" path="M12 2V22" rotation={rotation} motion="decorative" />`로 같은 선언을 사용합니다. Canvas는 동작 줄이기를 켜면 장식용 신호의 회전만 0으로 되돌립니다. 방향을 전달하는 나침반 등은 `motion="essential"`을 사용하거나 생략하세요. 고정 각도는 그대로 유지됩니다.
+- `screen.tryPresent(frame, run)`은 `read(ref)`가 있는 게임에서 필요한 열을 각각 한 번만 읽습니다. `screen.tryPresent(frame, values)`로 `{'Tower.health': 75, 'Kick.elapsed': 0.1}`처럼 이미 수집한 열을 전달해도 됩니다. 트리를 교체하거나 화면 크기를 조정할 때 게임을 따로 실행하지 않습니다.
+- `readUIResult`는 선언 구조를 검사합니다. `screen.tryCommit`은 각도와 공개 포트까지 확인한 뒤 트리를 교체합니다. 값을 읽다 실패하면 이전 프레임을 유지합니다. 그리기 장치가 실패하면 `ui.paint`의 `context.committed`가 `true`이고 새 표시값과 입력은 이미 유효합니다. 장치가 복구되면 `screen.invalidate()`로 화면만 다시 그리세요.
+
 ## 실제 Player에서 날씨 확인하기
 
 ```sh
@@ -57,4 +105,6 @@ npm start -- --player --paused --world=01-boreal.json --ui=impact
 
 체력은 `stateValue`로 표시하고 장면의 노출은 [도메인 합성](domains.ko.md)의 `bind`로 연결합니다. 확정된 피격만 `runtime.subscribeOutput`을 통해 소리와 짧은 화면 효과를 냅니다. 동작 줄이기가 켜져 있으면 순간 효과를 생략합니다. `Text`에 `id`와 `announce="polite"`를 함께 주면 상태 변경을 접근성 트리에도 표시합니다.
 
-`npm run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 Electron을 검사합니다.
+체력이 내려가면 `playWhen(decreased(health))`가 피격 시계를 시작합니다. 체력 왼쪽 조준점이 80ms에 42도, 160ms에 −15도를 지나 250ms에 돌아옵니다. 일시 정지 중 첫 명중 후 J로 2·4·6프레임을 차례로 확인하세요. 2프레임으로 되돌려도 소리가 반복되지 않습니다. 진행 중에 발사기가 고장 나면 이전 명중의 시계가 유지됩니다.
+
+`npm run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정하고, Canvas의 조준점 픽셀로 각도를 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 Electron을 검사합니다.

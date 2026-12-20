@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 화면 회전, 오류 복구와 실제 피격 재생
+
+- `80b2330` 뒤 [화면 바인딩](../game-ui.ko.md#회전과-상태를-같은-프레임에서-읽기)과 `src/plugins/impact.ts`를 연결했다. `ui/bindings.ts`가 프레임·열을 먼저 읽고 `ui/index.ts`가 모두 성공했을 때만 표시를 갱신한다. `game-ui/react.tsx`는 장치가 실패해도 확정된 화면의 핸들을 보존한다. `game-ui/canvas.ts`에서 장식용 회전에만 동작 줄이기를 적용한다. 체력이 실제로 감소하면 게임의 재생 시계가 0부터 시작하고 UI 쪽 트랙이 이 시간을 읽는다.
+- `artifacts/engine/ui-signal-red.log`의 미구현 4건과 `ui-host-red.log`의 첫 표시 누락·포커스 소실·부분 갱신 3건을 재현 후 수정했다. `ui-visual-free.log`에 UI 43건과 타입 검사, `ui-direction-schema.log`에 Go 39개 스키마, `ui-angular-engine.log`에 합성 648건·월드 11개, `ui-angular-all-final.log`에 전체 1,065건 통과를 기록했다. `ui-angular-installed.log`에서 설치한 SDK로 새 가이드도 실행했다.
+- [검증 기록](../roadmap/verified-engine.ko.md)에 실제 피격·되감기·실패·교체 결과를 추가했다. `ui-direction-pipeline.log`에서 Studio·프레임 복원·날씨 19건과 Chrome WebGPU·WebGL, `ui-angular-package.log` 및 `ui-angular-asar.log`에서 패키징·Electron 실제 피격·날씨 11건과 기본 Player 11개 월드를 확인했다. `ui-angular-isolated.log`에서 별도 트리의 UI 스키마 일치·타입·20건·월드 9개를 대조했다. 소비자 파일은 추가분만 선택하고 다른 작업의 월드·CLI·편집기 변경은 보존했다.
+- 다음은 `src/meridian/walker.ts`의 엉덩이·무릎·발목과 `docs/roadmap/motion.ko.md`의 보행 검증에 필요한 관절 계층을 구현한다. 속도에 따라 혼합한 각도와 길이를 조합해 전체 자세를 구하고 독립적인 행렬 계산 및 바닥 접촉과 대조한다. 기존 장면 파일 자체는 보존한다.
+
 ## 2026-12-20 KST · 표시기에서 같은 ECS 신호 읽기
 
 - `dd411ca` 뒤 `signals/{observe,transform,index}.ts`에 [observeSignal](../signals.ko.md#쓰기-없이-신호-읽기)을 추가했다. 출력 계약과 읽기 전용 수식을 연결하고 분기별로 중복되는 원본을 평가당 한 번만 읽는다. 표본을 유지할 상태가 필요한 `atTick`은 중첩 위치에서 거부한다. 복원된 게임이 연결 당시와 다른 단위를 공개하면 `observation.stale`에 원래 오류를 붙인다.

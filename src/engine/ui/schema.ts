@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { EngineFault, errorCode, issue } from '../result.js'
+import { attempt, EngineFault, errorCode, issue } from '../result.js'
+import { signalSchema, type Signal } from '../signals/schema.js'
+import { quantitySchema, type Quantity } from '../units/index.js'
 import { channel, type Channel } from '../composition/frame.js'
 import { id, type Ref } from '../composition/schema.js'
 
@@ -54,9 +56,16 @@ const text = z.strictObject({
   tone: tone.optional(),
   weight: z.enum(['regular', 'bold']).optional(),
 })
+export type Rotation = Quantity<'deg' | 'rad'> | Signal<'deg' | 'rad'>
+const rotation = z.discriminatedUnion('kind', [
+  quantitySchema.extend({ unit: z.enum(['deg', 'rad']) }),
+  signalSchema,
+])
 const icon = z.strictObject({
   kind: z.literal('icon'),
   ...base,
+  rotation: rotation.optional(),
+  motion: z.enum(['essential', 'decorative']).optional(),
   path: z
     .string()
     .min(1)
@@ -115,3 +124,5 @@ export function readUI(source: unknown): UI {
   checkTree(source)
   return freeze(uiSchema.parse(source))
 }
+export const readUIResult = (source: unknown) =>
+  attempt(() => readUI(source), 'validation', 'ui.invalid')

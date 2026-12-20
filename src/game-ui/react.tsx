@@ -8,7 +8,7 @@ import {
 } from 'react'
 import reconciler from 'react-reconciler'
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-reconciler/constants.js'
-import { Screen, widgetSchema, type Widget, type Group, type Rect } from '../engine/ui'
+import { Screen, widgetSchema, type Widget, type Group, type Rect, type Rotation } from '../engine/ui'
 import { asIssue, type EngineIssue } from '../engine/result'
 
 export type WidgetHandle = { readonly id?: string; readonly rect?: Rect; focus: () => boolean }
@@ -17,7 +17,8 @@ type Props<K extends Kind> = Attributes &
   Omit<Extract<Widget, { kind: K }>, 'kind'> & { ref?: Ref<WidgetHandle> } & (K extends Group['kind']
     ? { children?: ReactNode }
     : { children?: never }) &
-  (K extends 'button' ? { onPress?: () => void } : { onPress?: never })
+  (K extends 'button' ? { onPress?: () => void } : { onPress?: never }) &
+  (K extends 'icon' ? { rotation?: Rotation } : {})
 function element<K extends Kind>(kind: K) {
   return (props: Props<K>) => createElement('everlight-' + kind, props)
 }
@@ -233,9 +234,15 @@ export function gameRoot(screen: Screen, options: { onError?: (issue: EngineIssu
         live = new Set<Instance>()
       try {
         const data = collect(container, actions, live)
-        screen.commit(data, actions)
-        container.active = live
-        commits++
+        const outcome = screen.tryCommit(data, actions)
+        if (
+          outcome.ok ||
+          (outcome.error.code === 'ui.paint' && outcome.error.context.committed === true)
+        ) {
+          container.active = live
+          commits++
+        }
+        if (!outcome.ok) options.onError?.(outcome.error)
       } catch (error) {
         report(error)
       }

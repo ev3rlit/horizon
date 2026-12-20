@@ -147,6 +147,40 @@ reject('clip', animation, 'invalid keyframe kind in clip', (data) => {
   data.channels[0].track.keys[0].kind = 'time'
 })
 const playhead = signal(ref('Meter', 'seconds'), range('s', 0, 30), 'simulation')
+const turn = track(
+  'deg',
+  keyframe(seconds(0), quantity('deg', 0)),
+  keyframe(seconds(1), quantity('deg', 90)),
+)
+const dial = [
+  {
+    kind: 'panel',
+    id: 'HUD',
+    children: [
+      {
+        kind: 'icon',
+        id: 'needle',
+        path: 'M12 2V20',
+        rotation: animate(turn, playhead),
+        motion: 'essential',
+      },
+      { kind: 'icon', path: 'M12 2V20', rotation: quantity('rad', 1) },
+    ],
+  },
+]
+accept('ui', dial, 'typed animation track and fixed angle')
+reject('ui', dial, 'rotation needs units', (d) => {
+  d[0].children[1].rotation = 42
+})
+reject('ui', dial, 'screen angle is not a length', (d) => {
+  d[0].children[1].rotation.unit = 'm'
+})
+reject('ui', dial, 'untyped clock', (d) => {
+  delete d[0].children[0].rotation.source.range
+})
+reject('ui', dial, 'foreign animation ease', (d) => {
+  d[0].children[0].rotation.steps[0].track.keys[0].ease.kind = 'unknown'
+})
 const lift = signals(
   'Lift',
   game(timer.entities, entity('Cabin', component('height', 0))),
