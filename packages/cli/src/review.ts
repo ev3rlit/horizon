@@ -21,7 +21,14 @@ import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from '
 import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
 import { saveInfo } from './saves.js'
-import { clipSummary, pose, trackSummary, trackPreview } from './track-contracts.js'
+import {
+  blendPreview,
+  blendSummary,
+  clipSummary,
+  pose,
+  trackSummary,
+  trackPreview,
+} from './track-contracts.js'
 
 const definition = z.strictObject({
   path: locationSchema.shape.path,
@@ -61,6 +68,7 @@ const linked = z.strictObject({
     'scalarField',
     'track',
     'clip',
+    'blendTree',
     'signals',
     'meter',
     'verticalBody',
@@ -75,6 +83,7 @@ const linked = z.strictObject({
   field: fieldSummarySchema.optional(),
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
+  blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
   part: partSummarySchema.optional(),
   signals: z
     .strictObject({
@@ -114,7 +123,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, clips, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, clips, blend trees, meters or vertical motion',
   operations: [
     operation({
       ...readFile,

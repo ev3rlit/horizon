@@ -504,6 +504,23 @@ node -e "const a=require('node:assert/strict'), v=require('./gait.info.json').va
 
 `--driver`는 트리에 선언된 단위로 읽는 숫자다. `--measure`는 그 단위로 계산되는 식이다. 둘 중 하나를 지정하거나 생략해 첫 기준점을 선택한다. 축의 범위를 벗어나면 가장 가까운 끝의 클립을 사용한다. `query blend-tree`는 `--at`이 필요하며 `--channel`을 생략하면 전체 자세를 돌려준다. `get schema blend-tree`로 엔진의 `blendTree` 선언 형식을 확인할 수 있다.
 
+### 한 시각에서 기준점별 값 비교하기
+
+`preview source`는 시각을 고정하고 각 기준점의 값을 채널별 배열로 돌려준다. `get schema blend-preview`로 배열 형식을 확인한다. 마지막 클립의 `heel`이 어느 선언과 대응하는지 찾으려면 `resolve source`에 원문 안의 UTF-16 위치를 전달한다.
+
+```sh
+gait=examples/gait.blendTree.yaml
+everlight preview source -f "$gait" --at 500ms --json > gait.slice.json
+heel=$(node -e "const s=require('node:fs').readFileSync(process.argv[1],'utf8')
+  console.log(s.lastIndexOf('heel')+2)" "$gait")
+everlight resolve source -f "$gait" --offset "$heel" --pass-through > heel.origin.json
+node -e "const a=require('node:assert/strict'), p=require('./gait.slice.json').value.blendTree.preview
+  a.deepEqual(p.stops,[0,3,7])
+  a.deepEqual(p.channels[0],{id:'heel',unit:'m',values:[0,0.125,0.375]})
+  a.deepEqual(p.channels[1],{id:'angle',unit:'deg',values:[-10,20,60]})
+  a.deepEqual(require('./heel.origin.json')[0].path,['stops',0,'clip','channels',0,'id'])"
+```
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

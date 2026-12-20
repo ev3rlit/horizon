@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H95a · 고정 시각에서 보행 기준점별 채널 비교
+
+- `packages/cli/src/{blend-trees,track-contracts,core-animation,review}.ts`, `tests/{blend-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 현재 체크아웃의 `BlendPreview`로 `preview source`와 `get schema blend-preview`를 연결했다. 컴파일 결과의 원문 기준 위치와 검토 함수의 모든 기준점별 값을 전달한다.
+- 기존 `command.result` 거부 1건을 재현하고 전용 tsc와 `node --import tsx --test packages/cli/tests/{blend-review,blend-trees,review,track-review,clips}.test.ts` 17건 통과. `npm --prefix packages/cli run test:schemas` 604개·수락 447건·거부 648건 통과. 예제는 지원하지 않는 `preview source --pass-through`를 `--json`으로 고쳐 재실행했다. JSON·YAML에서 0.5초의 높이 0·0.125·0.375 m와 각도 −10·20·60°가 Studio와 같다. 한글·이모지·CRLF 커서, 정의 위치, 잘못된 기준점도 확인했다.
+- 코어의 해당 미리보기 변경은 현재 미커밋 상태로 설치본은 확인 전이다. 다음은 기준점 추가와 추출로 트리를 재조립하고 중복·순서·단위 문제를 각 원문으로 역추적한다.
+
 ## 2026-12-20 KST · H95 · 정지·걷기·달리기 기준점의 자세 대조
 
 - `packages/cli/src/{core-animation,track-contracts,blend-trees,index}.ts`, `examples/gait.blendTree.yaml`, `tests/{blend-trees.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `validate/compile/inspect/query blend-tree`가 코어 `c1b9672`의 `compileBlendTreeResult`, `inspectBlendTree`와 `read`를 사용한다. 숫자 `--driver`와 측정식 `--measure`는 상호 배타적이다. `--channel`로 수량 한 개를 추출할 수 있다. 예제는 두 번째 클립의 채널 순서를 바꾸고 축에 10.8 km/h의 변환식을 보존한다.

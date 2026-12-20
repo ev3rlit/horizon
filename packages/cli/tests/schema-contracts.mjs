@@ -182,6 +182,13 @@ try {
   const gaitTree = examples + 'gait.blendTree.yaml'
   for (const verb of ['validate', 'compile', 'inspect'])
     await success([verb, 'blend-tree', '-f', gaitTree])
+  const slice = await success(['preview', 'source', '-f', gaitTree, '--at', '500ms'], {
+    ...env,
+    permissions: [...env.permissions, 'preview'],
+  })
+  const badColumn = structuredClone(slice)
+  badColumn.value.blendTree.preview.channels[0].values[0] = '0m'
+  sample(key('preview', 'source', 'response'), 'typed value in a numeric column', badColumn, false)
   const samplePose = ['query', 'blend-tree', '-f', gaitTree, '--at', '500ms']
   const mid = await success([...samplePose, '--driver', '5'])
   assert.equal(mid.value.heel.value, 0.25)

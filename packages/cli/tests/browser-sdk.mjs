@@ -534,6 +534,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const freight = [
     {
       ...request,
+      requestId: 'tree-profile',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: gaitTree, at: '500ms' },
+    },
+    {
+      ...request,
       requestId: 'tree-pose',
       verb: 'inspect',
       resource: { kind: 'blend-tree' },
@@ -1242,6 +1249,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('tree-pose').value.blendTree.stops, [0, 3, 7])
     assert.equal(byId.get('tree-pose').value.pose.angle.value, 40)
     assert.equal(byId.get('tree-heel').value.value, 0.125)
+    assert.deepEqual(
+      byId.get('tree-profile').value.blendTree.preview.channels[0].values,
+      [0, 0.125, 0.375],
+    )
     assert.deepEqual(byId.get('initial-component').value, {
       kind: 'component',
       id: 'started',

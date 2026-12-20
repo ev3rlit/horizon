@@ -12,7 +12,7 @@ import { remapSource } from './locations.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
-import { blendSummary, pose } from './track-contracts.js'
+import { blendPreview, blendSummary, pose } from './track-contracts.js'
 
 const { kind } = blendTreeSchema.shape
 const input = z.strictObject({ ...source, passThrough })
@@ -53,7 +53,11 @@ export const blendTree: Resource = {
   kind: 'blend-tree',
   aliases: ['blend-trees'],
   summary: 'Clips on a typed driver axis with matching named channels',
-  schemas: { 'blend-tree': blendTreeSchema, 'blend-summary': blendSummary },
+  schemas: {
+    'blend-tree': blendTreeSchema,
+    'blend-summary': blendSummary,
+    'blend-preview': blendPreview,
+  },
   operations: [
     operation({
       ...readFile,

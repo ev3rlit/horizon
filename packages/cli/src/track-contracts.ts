@@ -4,6 +4,7 @@ import {
   clipSchema,
   blendTreeSchema,
   type inspectBlendTree,
+  type BlendPreview,
   trackSchema,
   type TrackPreview,
   type inspectTrack,
@@ -31,6 +32,20 @@ export const blendSummary = z.strictObject({
   duration: trackSummary.shape.duration,
   bounds: z.record(id, rangeSchema),
 }) satisfies z.ZodType<ReturnType<typeof inspectBlendTree>>
+
+export const blendPreview = z.strictObject({
+  unit: blendSummary.shape.unit,
+  stops: blendSummary.shape.stops,
+  channels: z
+    .array(
+      z.strictObject({
+        id,
+        unit: trackSummary.shape.unit,
+        values: z.array(z.number()).min(2),
+      }),
+    )
+    .nonempty(),
+}) satisfies z.ZodType<BlendPreview>
 
 export const pose = z.record(id, quantitySchema) satisfies z.ZodType<Pose>
 
