@@ -80,6 +80,8 @@ bash node_modules/@everlight/cli/examples/walkthrough.sh
 
 Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를 사용한다. Zsh에서는 `compinit` 실행 후 `source node_modules/@everlight/cli/completions/everlight.zsh`를 사용한다. 셸 설정은 자동 변경하지 않는다.
 
+자동완성은 명령을 실행하지 않고 등록된 옵션 조합과 명시한 파일의 식별자를 참고한다. 예를 들어 `everlight complete -- compose measure --to m ''`은 `convert`를, `everlight complete -- query meter --channels 1 --encoding ''`은 `f32le`를 제안한다. 마지막 빈 문자열은 다음 단어를 입력할 위치다.
+
 ## 실행 규약
 
 `everlight <verb> <resource> [id] [options]`가 기본 문법이다. `help`, `get resources`, `describe resource entity`와 `get schema command`로 현재 등록된 기능을 확인한다. `--workspace`를 지정하면 작업 공간 스키마와 명령이 추가된다.

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H98 · 앞뒤 입력 순서와 선언 조건에 맞춘 셸 완성
+
+- `packages/cli/src/{completion,conditions,options}.ts`, `tests/completion-conditions.test.ts`, `README.md`와 `guides/sdk.ko.md`. 등록된 조건에서 아직 가능한 선택지를 양방향으로 좁힌다. 위치 인자·명명 옵션·열거값이 같은 조건을 따르며, `--step` 뒤에 `--window`를 제안하지 않는다. 다른 입력에 표준 입력을 이미 지정했다면 `--stdin`과 원본용 `--input-format`을 숨긴다.
+- 구현 전 4건 실패. 검사에서 채널 예제로 쓸 수 없는 파일명을 일반 식별자로 바꿨다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{completion-conditions,completion,conditions}.test.ts` 16건 통과. 14개 명령에서 부분 입력 384개를 생성해 모든 조건 관련 플래그와 열거값을 실제 인자 파서의 허용 조합과 대조했다. 확장의 임의 사용자 정의 검증 함수까지 셸이 예측하지는 않는다.
+- H97 전체 검사 도중 세션·이벤트 6건 실패, `artifacts/cli/phase-h99-repro.log`에서 여섯 건 모두 단독 통과. 전체 로그와 설치 결과 확인 중. 새 코어 `44e3123`의 `tryAdvanceToTick`·`gameTick`을 확인했다. 다음은 세션의 절대 틱을 정수로 지정하고 초로 구별되지 않는 두 틱 사이에 복원한 예약이 한 번만 발동하는지 검증한다.
+
 ## 2026-12-20 KST · H97 · 시간과 속도 신호로 보행 자세 구동
 
 - `packages/cli/src/{blend-trees,core-animation,clip-authoring,clip-signals,clips,registry,completion}.ts`, `examples/gait.inlets.yaml`, `tests/{blend-signals.test.ts,completion.test.ts,browser-sdk.mjs,gait-inputs.mjs,schema-contracts.mjs}`와 명령 가이드. `connect blend-tree --signal time.json --driver speed.json`에서 전체 신호·채널 한 개·선택한 입력 포트 연결을 만든다. 클립과 공유하는 샘플링·출력 예산 검사와 등록소의 인자별 자동완성을 추가했다.

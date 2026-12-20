@@ -37,7 +37,7 @@ export function checkArguments(op: Operation) {
     throw new Error('A variadic argument must accept an array')
 }
 
-function acceptsStdin(schema: z.ZodType): boolean {
+export function acceptsStdin(schema: z.ZodType): boolean {
   return (
     schema.meta()?.['x-everlight-stdin'] === true ||
     (schema instanceof z.ZodOptional && acceptsStdin(schema.unwrap() as z.ZodType))

@@ -55,6 +55,77 @@ function alternatives(args: z.ZodObject, { when, is, then, otherwise }: Argument
   return { anyOf: [branch(true, then), branch(false, otherwise)] }
 }
 
+/** Project each argument onto the values still possible on an unfinished
+ * CLI line. Propagate implications in both directions, e.g. --window needs
+ * --frequency which excludes --step. No enumeration of whole commands. */
+export function completionChoices(
+  args: z.ZodObject,
+  rules: readonly ArgumentCondition[] | undefined,
+  supplied: ReadonlyMap<string, string>,
+) {
+  type Value = string | undefined
+  const domains = new Map<string, Set<Value>>()
+  function domain(key: string) {
+    let options = domains.get(key)
+    if (options) return options
+    const field: z.ZodType = args.shape[key]
+    const schema = z.toJSONSchema(field, { io: 'input' })
+    // Presence is sufficient for open-ended values. CLI boolean flags
+    // can only be set to true, even when the SDK accepts explicit false.
+    options = new Set<Value>(
+      supplied.has(key)
+        ? [supplied.get(key)]
+        : schema.type === 'boolean'
+          ? ['true']
+          : (schema.enum?.map(String) ?? ['']),
+    )
+    if (!supplied.has(key) && field.safeParse(undefined).success) options.add(undefined)
+    domains.set(key, options)
+    return options
+  }
+  const present = (set: Set<Value>) => set.size > Number(set.has(undefined))
+  const fits = (terms?: Terms) =>
+    !terms?.require?.some((key) => !present(domain(key))) &&
+    !terms?.exclude?.some((key) => !domain(key).has(undefined))
+  let changed
+  do {
+    changed = false
+    for (const rule of rules ?? []) {
+      const choices = domain(rule.when)
+      const yes = fits(rule.then),
+        no = fits(rule.otherwise)
+      const possible = new Set<Terms | undefined>()
+      for (const value of choices) {
+        const active = rule.is === undefined ? value !== undefined : value === String(rule.is)
+        if (active ? yes : no) possible.add(active ? rule.then : rule.otherwise)
+        else {
+          choices.delete(value)
+          changed = true
+        }
+      }
+      if (!possible.size) return () => false
+      // Only obligations common to every remaining branch are certain.
+      const paths = [...possible]
+      for (const key of paths[0]?.require ?? []) {
+        if (paths.every((path) => path?.require?.includes(key)) && domain(key).delete(undefined))
+          changed = true
+      }
+      for (const key of paths[0]?.exclude ?? []) {
+        const set = domain(key)
+        if (paths.every((path) => path?.exclude?.includes(key)) && present(set)) {
+          set.clear()
+          set.add(undefined)
+          changed = true
+        }
+      }
+    }
+  } while (changed)
+  return (key: string, value?: string) => {
+    const choices = domains.get(key)
+    return !choices || (value === undefined ? present(choices) : choices.has(value))
+  }
+}
+
 function label(rule: ArgumentCondition) {
   return flagName(rule.when) + (rule.is === undefined ? '' : ' ' + String(rule.is))
 }

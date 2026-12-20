@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { fields, flagName } from './options.js'
+import { completionChoices } from './conditions.js'
+import { acceptsStdin, fields, flagName } from './options.js'
 import { checkCancelled } from './protocol.js'
 import { jsonSchema, operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
 
@@ -54,11 +55,26 @@ async function suggest({ env, registry }: Call, words: string[]) {
     const split = token.indexOf('=')
     const name = split < 0 ? token : token.slice(0, split)
     const option = flags.get(name === '-f' ? '--file' : name)
-    if (!option) return []
+    if (!option || supplied.has(option.key)) return []
     if (split >= 0) supplied.set(option.key, token.slice(split + 1))
     else if (option.type === 'boolean') supplied.set(option.key, 'true')
     else waiting = option.key
   }
+  const assigned = positionals.slice(op.id ? 1 : 0)
+  for (const [index, value] of assigned.entries()) {
+    const key = op.positional?.[index]
+    if (!key || supplied.has(key)) return []
+    supplied.set(key, value)
+  }
+  const allowed = completionChoices(op.args, op.conditions, supplied)
+  const choices = (key: string, schema: z.ZodType) =>
+    filter(
+      values(schema).filter(
+        (v) =>
+          allowed(key, v) &&
+          (key !== 'format' || v !== 'ndjson' || (op.stream && !supplied.has('emitCommand'))),
+      ),
+    )
   const lookup = async (target?: Resource, path = 'file', identify = target?.identifiers) => {
     if (!target || !identify) return []
     const file = supplied.get(path),
@@ -101,6 +117,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
     }
   }
   if (waiting) {
+    if (!allowed(waiting)) return []
     if (resource.kind === 'schema' && (waiting === 'verb' || waiting === 'resource')) {
       if (positionals.length && !['command', 'response'].includes(positionals[0])) return []
       const selected = supplied.get('resource'),
@@ -140,7 +157,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
     if (waiting === 'with' && verb === 'create' && resource.kind === 'entity')
       return lookup(resources.find((r) => r.kind === 'capability'))
     const field = flags.get(flagName(waiting))!
-    return filter(values(field.schema).filter((v) => v !== 'ndjson' || op.stream))
+    return choices(waiting, field.schema)
   }
   if (prefix.startsWith('-')) {
     for (const [a, b] of [
@@ -151,12 +168,21 @@ async function suggest({ env, registry }: Call, words: string[]) {
       if (supplied.has(a)) flags.delete(flagName(b))
       if (supplied.has(b)) flags.delete(flagName(a))
     }
-    const candidates = [...flags].filter(([, f]) => !supplied.has(f.key)).map(([flag]) => flag)
+    if (supplied.get('format') === 'ndjson') flags.delete('--emit-command')
+    const file = supplied.get('file')
+    const redirected = [...flags.values()].some(
+      ({ key, schema }) => key !== 'file' && supplied.get(key) === '-' && acceptsStdin(schema),
+    )
+    if (redirected) flags.delete('--stdin')
+    if (redirected || (file !== undefined && file !== '-')) flags.delete('--input-format')
+    const candidates = [...flags]
+      .filter(([, f]) => !supplied.has(f.key) && allowed(f.key))
+      .map(([flag]) => flag)
     return filter([...candidates, '--help'])
   }
   if (op.id && !positionals.length && verb !== 'create') return lookup(resource)
-  const argument = op.positional?.[positionals.length - (op.id ? 1 : 0)]
-  if (argument) return filter(values(op.args.shape[argument]))
+  const argument = op.positional?.[assigned.length]
+  if (argument && !supplied.has(argument)) return choices(argument, op.args.shape[argument])
   return []
 }
 
