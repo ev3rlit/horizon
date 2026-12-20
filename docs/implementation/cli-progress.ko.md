@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H127a · 선택형 오프라인 음향 호스트와 감쇠 시작 시각 인계
+
+- `src/{audio,audio-timeline,core-audio-graph,core}.ts`, `build.mjs`와 `package.json`에 선택형 `@everlight/cli/audio`와 `render soundscape`를 추가했다. 등록한 호스트만 새 오프라인 컨텍스트와 허용한 녹음을 제공한다. `connectAudio`, `runTask`와 `using`으로 시작, 즉시·시간 상수 변경, 감쇠, 최대 65,536프레임의 보고서·PCM, 취소 및 연결 후 호스트 해제를 처리한다. `examples/soundscape.mjs`, SDK 가이드와 README, `tests/{offline-audio.test.ts,browser-audio.mjs,audio-live.mjs,consumer.mjs,schema-contracts.mjs}`를 추가·갱신했다.
+- 구현 전 모듈 없음, 구현 후 `node --import tsx --test packages/cli/tests/{offline-audio,audio-graph,audio-input-schema,command-schema,music-mix}.test.ts` 23/23과 타입 검사, CLI 빌드, 링크 123개, `npm --prefix packages/cli run test:schemas` 스키마 971개와 허용 1,366/거부 1,272건 통과. `npm --prefix packages/cli run test:audio-live`에서 내보낸 명령을 다시 읽는 시험과 PCM16의 실제 복호화값을 바로잡고 Chrome 159.0.8154.108에서 재검증했다. 계곡 Ogg 두 녹음의 48kHz 32,768프레임, 2채널 65,536개 표본이 독립 Web Audio 배선과 일치했다. 피크 0.103686191, 과부하 0, 감쇠 뒤 0이다. 녹음이 없거나 나이퀴스트 한계를 넘으면 원문 위치가 일치했다.
+- **코어 인계** `npm --prefix packages/cli run test:audio-live -- --strict-fade`가 종료 코드 1이다. `tests/browser-audio.mjs`의 반진폭 루프에서 `start(..., 0.002)`, attack 1ms, `fade(0.015)`, release 3ms를 예약했다. 15ms 이전은 미예약 실행과 같아야 한다. 4ms 표본은 0.1000030562에서 0.0933361799로 바뀌었고 이전 575개 표본 차이(허용 10⁻⁶), 최대 0.319454208이었다. CLI와 공개 엔진 직접 호출, `cancelAndHoldAtTime`을 사용한 독립 배선 간 차이는 0이다. 감쇠 시작점까지 목표 게인을 명시적으로 유지한 배선과의 최대 차이는 0.320009768이다. `AudioPlayback.fade`가 상승 종료 후와 상승 중 모두 예약 시각 전 표본을 보존하는 계약 및 장치 회귀 검사가 필요하다. CLI는 엔진 출력을 보정하지 않는다.
+- 패키지 설치본의 Web Audio 검사는 따로 진행한다. 다음은 공개 이동 컨트롤러의 최초 접촉과 미끄러짐을 갑판 예제와 독립 좌표 계산으로 대조한다.
+
 ## 2026-12-20 KST · H126f · 긴 선분과 구의 접촉 정밀도 변경 대조
 
 - 코어 `0619090`의 교점 계산 변경 직후 `test:schemas`가 `plate.domain.json`의 접촉 비율에서 실패했다. 기준은 `17/30`, 코어는 `0.5666666666666668`이었다. `tests/{vfx-inputs,schema-contracts,browser-sdk}.mjs`의 공통 비교에서 이 비율만 해당 구간의 이진 부동소수점 한 칸 이내로 확인한다. 종전 기준 데이터, 법선과 점, 출력과 표시의 정확한 비교를 보존했다.

@@ -30,6 +30,7 @@ export {
   replaceBus,
   removeBus,
   compileAudioGraphResult,
+  connectAudio,
   inspectAudioGraph,
 } from '../../../src/engine/audio/index.js'
 export const audioParts = audioGraphSchema.shape.parts as z.ZodArray<z.ZodType<AudioPart>>

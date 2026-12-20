@@ -112,6 +112,40 @@ CLI는 중첩 스키마 검사 전에 명령 전체의 깊이와 노드 수를 �
 
 명세는 작업자 코드나 경로를 지정할 수 없다. 위 예제에는 문서 파일이나 네트워크에 접근할 수 있는 읽기 함수가 없다. `npm --prefix packages/cli run test:browser`는 설치한 예제를 번들링하고 Chrome에서 순차 실행, 다른 작업자 수, 취소와 시간 초과, 이어서 새 요청을 처리한 결과를 검사한다.
 
+## 브라우저에서 음향을 오프라인으로 렌더링하기
+
+`@everlight/cli/audio`의 `offlineAudio(open)`을 `createRegistry`에 등록하면 `render soundscape`가 생긴다. 이 확장은 새 오프라인 컨텍스트를 만들 수 있는 호스트에서 사용한다. 기본 CLI에서 그래프를 작성하고 [제어 입력 스키마](commands.ko.md#그래프에-맞는-제어-입력-스키마-받기)를 검사하는 데는 오디오 호스트가 필요 없다.
+
+[브라우저 예제](../examples/soundscape.mjs)를 앱의 소스에 복사해 번들링한다. `documents`는 문서 이름을 UTF-8로 해석한 문자열에, `recordings`는 녹음 ID를 디코딩 전의 `ArrayBuffer`에 연결한 `Map`이다. 예제는 이 두 목록에 없는 이름을 경로나 URL로 해석하지 않는다. 녹음은 사본을 디코딩하므로 같은 입력으로 다시 실행할 수 있다.
+
+```mjs
+import { soundscapeCli } from './soundscape.mjs'
+
+const documents = new Map([
+  ['valley.yaml', graphText],
+  ['levels.yaml', levelsText],
+  ['changes.json', JSON.stringify([
+    { at: 0.2, controls: { wind: 0.7, high: 4000, water: 0.2, cutoff: 2150, side: 0 } },
+  ])],
+])
+const recordings = new Map([['wind', windOgg], ['water', waterOgg]])
+const run = soundscapeCli(documents, recordings)
+const result = await run([
+  'render', 'soundscape', '-f', 'valley.yaml', '--input', 'levels.yaml',
+  '--updates', 'changes.json', '--frames', '32768', '--emit', 'render', '--json',
+])
+const response = JSON.parse(result.stdout)
+if (!response.ok) throw Error(response.error.code)
+const { report, pcm } = response.value
+```
+
+- `graphText`와 `levelsText`는 [그래프](../examples/valley.audioGraph.yaml)와 [초기 제어값](../examples/valley.levels.yaml) 파일의 내용이다. `windOgg`와 `waterOgg`는 호스트가 선택한 녹음이다. 예제는 `OfflineAudioContext`를 사용해 스피커로 출력하지 않는다.
+- `--frames`는 1~65,536프레임이다. 기본 설정은 48,000Hz, 2채널이며 `--sample-rate`와 `--channels 1|2`로 바꾼다. `--emit report`는 기본 출력으로 피크와 절댓값이 1을 넘는 표본 수를 포함한다. `--emit pcm`은 채널별 부동소수점 배열과 표본율을, `--emit render`는 둘 다 반환한다. 범위를 벗어난 표본은 자르지 않는다.
+- `--at`은 시작 시각이며 기본값은 0초다. `--updates`는 절대 시각 `at`(초)과 전체 `controls`를 담은 배열이다. `immediate: true`를 붙이면 시간 상수와 무관하게 즉시 바뀐다. `--fade-at`으로 감쇠를 예약하고 `--fade-duration`으로 스피커의 기본 `release`를 바꿀 수 있다. **Chrome 159에서 이미 상승 구간이 끝난 뒤의 감쇠를 예약하면 시작 전 표본도 달라질 수 있다.** 아래의 독립 검사 결과를 확인하고 시간 경계가 중요한 작업에 적용한다.
+- 직접 호스트를 만들 때는 `OfflineAudioHost<AudioBuffer>`의 요청에 포함된 `assets`만 해석하고 `signal`을 관찰한다. `context`와 `recordings`를 반환하며 별도의 정리가 필요하면 `release`를 제공한다. 엔진 연결을 닫은 뒤 호스트를 반환한다. 취소 전에 열기 작업이 끝나지 않았으면 완료되는 즉시 반환한다. 실패한 재생을 자동으로 재시도하지 않는다.
+
+저장소에서 `npm --prefix packages/cli run test:audio-live`로 음원 디코딩, 장치 연결, 명령과 엔진 직접 실행의 일치 여부를 검사한다. `npm --prefix packages/cli run test:audio-live -- --strict-fade`는 감쇠 전 표본의 불변식도 검사한다. CLI와 직접 실행 결과가 일치해도 이 검사는 실패할 수 있다.
+
 ## 호스트가 보장할 조건
 
 | 주입 항목 | 계약 |

@@ -67,6 +67,12 @@ try {
     import { localEnvironment } from '@everlight/cli/node'
     import { parseArgv } from '@everlight/cli/cli'
     import { registry as pluginRegistry } from 'everlight-engine/plugins'
+    import {offlineAudio,type OfflineAudioHost} from '@everlight/cli/audio'
+    const openAudio: OfflineAudioHost<AudioBuffer> = ({channels,frames,sampleRate})=>({
+      context:new OfflineAudioContext(channels,frames,sampleRate),recordings:{}
+    })
+    const optionalAudio=createRegistry(offlineAudio(openAudio))
+    if(!optionalAudio.schemas().has('audio-updates'))throw Error('Offline audio API')
     import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
     const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
     if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
@@ -118,6 +124,9 @@ try {
   }
   const webTrials = process.argv.includes('--browser')
     ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
+    : undefined
+  const webAudio = process.argv.includes('--browser')
+    ? await (await import('./browser-audio.mjs')).verifyBrowserAudio(installed)
     : undefined
   const guide = JSON.parse(
     execFileSync('bash', ['node_modules/@everlight/cli/examples/walkthrough.sh'], {
@@ -795,6 +804,7 @@ try {
     : undefined
   const report = {
     webTrials,
+    webAudio,
     workerBytes: worker.contents.length,
     browser,
     packages: [...packages].sort(),

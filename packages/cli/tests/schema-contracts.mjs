@@ -19,13 +19,17 @@ import { normalized } from '../../../src/engine/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
 import { localEnvironment } from '../src/node.ts'
+import { offlineAudio } from '../src/audio.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { ridgeInputs } from './ridge-inputs.mjs'
 import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
-const registry = createRegistry(...workspaceResources)
+const registry = createRegistry(
+  ...workspaceResources,
+  offlineAudio(() => assert.fail('device on schema read')),
+)
 const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
 const reports = join(root, 'artifacts/cli')
 await mkdir(reports, { recursive: true })
@@ -82,6 +86,34 @@ try {
     }
   }
   const examples = 'packages/cli/examples/'
+  {
+    const name = key('render', 'soundscape', 'command')
+    const base = request([
+      'render',
+      'soundscape',
+      '-f',
+      examples + 'valley.audioGraph.yaml',
+      '--input',
+      examples + 'valley.levels.yaml',
+      '--frames',
+      '32768',
+      '--fade-at',
+      '580ms',
+      '--fade-duration',
+      '80ms',
+    ])
+    sample(name, 'offline audio request', base, true)
+    const invalid = structuredClone(base)
+    delete invalid.arguments.fadeAt
+    sample(name, 'duration has no fade start', invalid, false)
+    for (const other of [{ frames: 65537 }, { channels: 3 }, { sampleRate: 0 }])
+      sample(
+        name,
+        'unsupported offline format',
+        { ...base, arguments: { ...base.arguments, ...other } },
+        false,
+      )
+  }
   {
     const form = ['-f', examples + 'harbor.schemaSet.yaml']
     const source = 'dusk.arrangement.json'

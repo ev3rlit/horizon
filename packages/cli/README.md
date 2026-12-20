@@ -49,7 +49,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 | 시간과 공간 | [키프레임 트랙](guides/commands.ko.md#키프레임-트랙에서-값-읽기) · [보행 자세](guides/commands.ko.md#클립에서-보행-자세-읽기) · [발바닥 정렬](guides/commands.ko.md#발바닥을-경사로에-맞추기) · [격자 만들기](guides/commands.ko.md#관측-위치와-격자-만들기) · [공간 필드](guides/commands.ko.md#위치에서-기온-읽기) · [높이와 법선](guides/commands.ko.md#경사로의-높이와-법선-읽기) · [표고](guides/commands.ko.md#표고-파일에서-지면-높이-읽기) · [단위 계산](guides/commands.ko.md#단위가-있는-식-계산하기) |
 | 음악 | [음원과 전환 규칙](guides/commands.ko.md#게임-출력에-반응하는-음악-살펴보기) · [악보 만들기](guides/commands.ko.md#음악에-음원과-전환-규칙-추가하기) · [활성 선언 옮기기](guides/commands.ko.md#현재-쓰는-음원과-규칙만-옮기기) · [게임 출력 추출](guides/commands.ko.md#재생에서-확정된-출력만-추출하기) · [겹친 전환](guides/commands.ko.md#경보가-전환을-가로챈-시각-읽기) · [기록 분기와 음악 교체](guides/commands.ko.md#같은-신호로-다른-음악-재생하기) · [PCM 혼합과 계측](guides/commands.ko.md#음악을-pcm으로-섞어-음량-측정하기) |
 | 입자 효과 | [물방울과 파문](guides/commands.ko.md#물방울과-파문의-시각-읽기) · [발생 지점](guides/commands.ko.md#지면에서-발생-지점-가져오기) · [레이어와 곡선](guides/commands.ko.md#레이어의-출처와-곡선-읽기) · [금속 충격](guides/commands.ko.md#금속에-부딪히는-효과-만들기) · [분사 효과 조립](guides/commands.ko.md#물방울-효과를-처음부터-조립하기) · [겹친 충격](guides/commands.ko.md#겹친-충격을-같은-시각에서-읽기) · [기록 분기](guides/commands.ko.md#충격-기록-만들고-분기하기) · [명중과 불꽃](guides/commands.ko.md#명중한-지점에-불꽃-남기기) |
-| 소리와 물리 | [오디오 그래프](guides/commands.ko.md#오디오-그래프-배선과-제어값-확인하기) · [버스와 스피커](guides/commands.ko.md#음원을-버스와-스피커에-연결하기) · [제어와 처리 단계](guides/commands.ko.md#제어와-처리-단계로-계곡-소리-재구성하기) · [배선 원문](guides/commands.ko.md#출력에-연결된-버스와-제어의-원문-찾기) · [제어 입력 스키마](guides/commands.ko.md#그래프에-맞는-제어-입력-스키마-받기) · [음량계와 수직 운동](guides/commands.ko.md#음량계와-수직-운동-실행하기) · [착지](guides/commands.ko.md#경사면-위에서-낙하하고-착지하기) · [움직이는 바닥](guides/commands.ko.md#승강대-신호로-바닥-움직이기) · [PCM 측정](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기) · [포트 조회](guides/commands.ko.md#공개-포트와-사용-규칙-찾기) · [음량으로 중력 조절](guides/commands.ko.md#음량에서-중력까지-연결하기) · [위치 신호](guides/commands.ko.md#위치-신호로-기온계-연결하기) · [신호 연결](guides/commands.ko.md#같은-틱에-여러-신호-연결하기) |
+| 소리와 물리 | [오디오 그래프](guides/commands.ko.md#오디오-그래프-배선과-제어값-확인하기) · [버스와 스피커](guides/commands.ko.md#음원을-버스와-스피커에-연결하기) · [제어와 처리 단계](guides/commands.ko.md#제어와-처리-단계로-계곡-소리-재구성하기) · [배선 원문](guides/commands.ko.md#출력에-연결된-버스와-제어의-원문-찾기) · [제어 입력 스키마](guides/commands.ko.md#그래프에-맞는-제어-입력-스키마-받기) · [오프라인 렌더링](guides/sdk.ko.md#브라우저에서-음향을-오프라인으로-렌더링하기) · [음량계와 수직 운동](guides/commands.ko.md#음량계와-수직-운동-실행하기) · [착지](guides/commands.ko.md#경사면-위에서-낙하하고-착지하기) · [움직이는 바닥](guides/commands.ko.md#승강대-신호로-바닥-움직이기) · [PCM 측정](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기) · [포트 조회](guides/commands.ko.md#공개-포트와-사용-규칙-찾기) · [음량으로 중력 조절](guides/commands.ko.md#음량에서-중력까지-연결하기) · [위치 신호](guides/commands.ko.md#위치-신호로-기온계-연결하기) · [신호 연결](guides/commands.ko.md#같은-틱에-여러-신호-연결하기) |
 | 관절과 동작 | [관절 위치](guides/commands.ko.md#보행-클립으로-발끝-위치-읽기) · [변환 작성](guides/commands.ko.md#이동과-회전을-순서대로-작성하기) · [리그 조립](guides/commands.ko.md#관절과-클립을-한-리그로-묶기) · [관절 경로](guides/commands.ko.md#발끝의-경로를-한-번에-읽기) · [손목의 도달 범위](guides/commands.ko.md#팔이-손잡이에-닿는지-확인하기) · [목표 지정](guides/commands.ko.md#두-마디-팔에-목표를-지정하기) |
 | 신호와 화면 | [연결한 신호 읽기](guides/commands.ko.md#수신기-없이-승강대-높이-읽기) · [마커 예약](guides/commands.ko.md#마커를-조립하고-재예약-확인하기) · [상태에 따른 아이콘 회전](guides/commands.ko.md#승강대의-표시-바늘과-경과-시간-읽기) |
 | 입력과 세션 | [필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기) · [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기) · [묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기) · [부분 전송과 재개](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기) · [세션과 구독](guides/commands.ko.md#세션과-이벤트) |
@@ -129,6 +129,7 @@ npm --prefix packages/cli run test:browser
 npm --prefix packages/cli run test:worlds
 npm --prefix packages/cli run test:survey
 npm --prefix packages/cli run test:audio
+npm --prefix packages/cli run test:audio-live
 npm --prefix packages/cli run test:mix
 npm --prefix packages/cli run bench
 npm --prefix packages/cli run bench:authoring
@@ -137,6 +138,8 @@ npm --prefix packages/cli run bench:authoring
 `test:survey`는 `worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 이어서 각 지형의 위치 신호를 60 Hz 물체의 지면 입력에 연결한다. 처음 착지한 뒤 지면이 낮아져 다시 떨어질 때의 접촉 시각과 속력, 도중에 저장한 상태로 재개한 결과, 지면이 다시 오를 때 중복 출력이 없는지 확인한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
 
 `test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 같은 실효값으로 중력을 선형 조절한 경우와 1초짜리 트랙의 재생 위치를 움직인 경우를 비교한다. 원본 PCM으로 실효값과 smoothStep 보간을 따로 계산하여 각 물체의 최종 높이·속도와 중간에 저장해 다시 시작한 결과를 검증한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
+
+`test:audio-live`는 Chrome과 `OfflineAudioContext`로 게인 변경, 저역 통과 필터, 좌우 위치와 출력 감쇠를 비교한다. 선택형 `@everlight/cli/audio`가 필요하다. `-- --strict-fade`로 감쇠 시작 전 표본 보존까지 확인할 수 있다. Chrome 159에서 이미 상승이 끝난 뒤의 감쇠가 일찍 시작하는 코어 연동 문제를 재현한다.
 
 `test:mix`는 위 녹음의 2.5초 구간을 44.1kHz와 48kHz에서 각각 여섯 블록으로 섞는다. CLI로 만든 전환 규칙과 게임 출력을 사용해 `mix soundtrack`, `query meter`, `replay meter`를 연결한다. FFmpeg가 원본에서 독립적으로 만든 혼합 신호와 모든 샘플 및 100ms별 실효값을 대조하고, 저장한 스테레오 WAV를 다시 읽어 바이트 일치를 확인한다. `artifacts/cli/audio-mix.json`에 두 WAV의 경로와 오차가 기록된다.
 

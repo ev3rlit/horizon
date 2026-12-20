@@ -42,6 +42,7 @@ export {
   unitSchema,
 } from '../../../src/engine/units/index.js'
 export { Screen, readUI, uiSchema } from '../../../src/engine/ui/index.js'
+export type { AudioPort } from '../../../src/engine/audio/index.js'
 export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/tasks.js'
 export {
   compileDomain,
