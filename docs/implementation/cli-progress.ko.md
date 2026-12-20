@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117c · 저장할 시점 생성과 월드 간 이식
+
+- `packages/cli/src/{bookmark-authoring,camera-source,core-camera,cameras}.ts`, `tests/{bookmark-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 `guides/commands.ko.md`. `create bookmark`는 연속 시각의 자세, 북마크 또는 별도 `--pose`를 엔진 `frames`와 `bookmark`로 선언한다. `compose bookmark`는 `bookmarks`·`override`·`world`로 목록을 합친다. 입력을 덮어쓰지 않으며 빈 목록은 항등 동작이다. 저장 전 월드 전체의 객체 이름, 프레임과 초점 거리를 검사한다.
+- 구현 전 3건 실패. 중복 ID 테스트에서 같은 배열을 재사용해 YAML 별칭이 생기는 문제를 고쳤다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{bookmark-authoring,camera,camera-playback,completion-conditions,command-schema}.test.ts` 22건 통과. `npm --prefix packages/cli run test:schemas` 740개 컴파일, 851건 승인·908건 거부. 가이드의 15초 자세 → 3초 북마크 → 월드 → 시점 확인이 성공했다. 가져온 YAML의 두 번째 항목이 월드의 세 번째 위치를 가리키고, 생성한 ID에 가짜 파일 위치를 붙이지 않았다.
+- `158f2af` 이후 전체 설치본의 엔진 갱신은 대기 중이다. 다음은 코어 `setKey`를 써서 중간 키 추가, 기존 키 변경과 전체 경로 교체를 합성하고 입력 불변성과 길이 단축에 따른 북마크 오류를 검증한다.
+
 ## 2026-12-20 KST · H117b · 헤드리스 실행과 검증의 시점 선택
 
 - `packages/cli/src/{camera-frame,headless,world,world-test,project,ui}.ts`, `tests/{camera-playback.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `run world|project`는 실제 `Runtime.seekFrame`·`Runtime.recall`로 시점을 선택한 뒤 재생을 활성화한다. `simulate world`는 저장한 자세와 시간을 `evaluate`에 넘긴다. `test world|project`의 검증 종료 시각도 선택할 수 있다. 시간·프레임·북마크 충돌은 I/O 전에 거부하며 `--against`는 목표의 시간만 쓴다.

@@ -1917,6 +1917,26 @@ node -e "const a=require('node:assert/strict'), live=require('./pass.run.json').
 
 선택자를 생략한 `run`과 `test`는 월드의 마지막 시각을 쓴다. `simulate`는 별도 재생 입력의 마지막 시각 또는 0초를 쓴다. 예를 들어 24fps의 132번 프레임은 5.5초다.
 
+### 북마크 작성과 월드 합성
+
+`create bookmark`는 코어가 현재 월드에서 수용할 수 있는 북마크 선언을 한 개 만든다. `compose bookmark`는 `--with`로 받은 선언 하나나 배열을 순서대로 덧붙여 확인한 월드를 반환한다. 두 명령 모두 입력 파일을 그대로 둔다.
+
+```sh
+pass=examples/starter.world.json
+everlight query camera -f "$pass" --at 15s --pass-through |
+  everlight create bookmark ridge -f "$pass" --label '고갯마루' --frame 72 --pose - --pass-through |
+  everlight compose bookmark -f "$pass" --with - --pass-through > ridge.world.json
+everlight inspect bookmark ridge -f ridge.world.json --json > ridge.view.json
+node -e "const a=require('node:assert/strict'),r=require('./ridge.view.json').value
+  a.equal(r.time,3)
+  a.equal(r.bookmark.label,'고갯마루')
+  a.deepEqual(r.pose.eye,[-42.5,370,1160])"
+```
+
+- `--pose`를 생략하면 경로의 해당 시점을 쓴다. `--at`의 위치는 연속 시각에서 계산하고 저장 프레임은 가장 가까운 정수로 표시한다. `--bookmark`로 기존 시점을 복원해 새 이름을 붙일 수도 있다.
+- `--label`의 기본값은 ID다. `--reference`는 선언에 함께 보존할 참조 ID다. `--pose`에는 `query camera`가 내보낸 위치·주시점·시야각을 넣는다.
+- 구조물과 같은 ID, 중복된 북마크, 월드 끝을 넘는 프레임은 엔진이 거부한다. 가져올 배열이 비었으면 원래 월드를 반환한다. `get bookmarks --pass-through`와 함께 다른 월드의 시점을 옮길 수 있다.
+
 ## Boreal 변경안 확정하기
 
 ```sh

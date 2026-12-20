@@ -720,6 +720,24 @@ try {
     const saved = { ...pass.camera[0], id: 'look', label: 'Lookout', frame: 120 }
     delete saved.at
     const host = { ...env, stdin: async () => JSON.stringify({ ...pass, bookmarks: [saved] }) }
+    const made = await success(
+      ['create', 'bookmark', 'deck', '--stdin', '--label', '갑판', '--frame', '48'],
+      host,
+    )
+    const linked = await success(
+      ['compose', 'bookmark', '-f', examples + 'starter.world.json', '--with', '-'],
+      {
+        ...env,
+        stdin: async () => JSON.stringify(made.value),
+      },
+    )
+    assert.deepEqual(linked.value.bookmarks, [made.value])
+    const collision = request(['create', 'bookmark', 'deck', '--stdin', '--bookmark', 'look'])
+    collision.arguments.pose = 'pose.yaml'
+    sample(key('create', 'bookmark', 'command'), 'two pose sources', collision, false)
+    const badFrame = structuredClone(made)
+    badFrame.value.frame = 1.5
+    sample(key('create', 'bookmark', 'response'), 'fractional bookmark index', badFrame, false)
     const live = await success(['run', 'world', '--stdin', '--bookmark', 'look'], host)
     const sampled = await success(['simulate', 'world', '--stdin', '--bookmark', 'look'], host)
     assert.deepEqual(live.value.frame.pose, sampled.value.frame.pose)

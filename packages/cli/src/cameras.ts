@@ -1,40 +1,19 @@
 import { z } from 'zod'
-import { defineWorld } from './core.js'
 import { fps, frameIndex } from './core-camera.js'
 import {
   bookmark,
   bookmarkList,
-  cameraConditions,
-  cameraFields,
   cameraPose,
   cameraSample,
   cameraTrack,
   savedView,
 } from './camera-frame.js'
-import { passThrough, readFile } from './contracts.js'
-import { readSource, source, type Source } from './input.js'
-import { text, type Environment } from './protocol.js'
-import { operation, type IdentifierQuery, type Resource } from './registry.js'
-import { worldPath } from './world.js'
+import { readFile } from './contracts.js'
+import { text } from './protocol.js'
+import { operation, type Resource } from './registry.js'
+import { bookmarkNames, conditions, input, open, selection, selector } from './camera-source.js'
+import { bookmarkRecipes } from './bookmark-authoring.js'
 
-const input = z.strictObject({
-  ...source,
-  world: text.describe('World path or ID under worlds/').optional(),
-  passThrough,
-})
-const conditions = [{ when: 'world', then: { exclude: ['file', 'stdin', 'inputFormat'] } }]
-const selector = input.extend(cameraFields)
-const selection = [...conditions, ...cameraConditions]
-
-async function open(env: Environment, args: Source & { world?: string }) {
-  const doc = await readSource(env, args.world ? { file: worldPath(args) } : args)
-  return doc.interpret(defineWorld)
-}
-
-export async function bookmarkNames({ file, world, env }: IdentifierQuery) {
-  if ((!file && !world) || file === '-') return []
-  return (await open(env, { file, world })).bookmarks?.map(({ id }) => id) ?? []
-}
 const frame = z.strictObject({
   world: z.string(),
   time: z.number().nonnegative(),
@@ -107,9 +86,11 @@ export const cameraResources: Resource[] = [
     aliases: ['bookmarks'],
     identifier: bookmark.shape.id,
     identifiers: bookmarkNames,
+    suggestions: { bookmark: bookmarkNames },
     summary: 'A saved camera pose and its world frame',
     schemas: { bookmark, bookmarks: bookmarkList },
     operations: [
+      ...bookmarkRecipes,
       operation({
         ...readFile,
         verb: 'get',

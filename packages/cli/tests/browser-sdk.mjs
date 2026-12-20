@@ -727,6 +727,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'view-declare',
+      verb: 'create',
+      resource: { kind: 'bookmark', id: 'gate' },
+      arguments: { file: sceneFile, label: '표지', frame: 360 },
+    },
+    {
+      ...request,
       requestId: 'view-recall',
       verb: 'simulate',
       resource: { kind: 'world' },
@@ -1643,6 +1650,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
     assert.deepEqual(byId.get('view-frame').value.pose.eye, [-42.5, 370, 1160])
     assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
+    assert.deepEqual(byId.get('view-declare').value.eye, byId.get('view-frame').value.pose.eye)
+    assert.equal(byId.get('view-declare').value.label, '표지')
     assert.equal(byId.get('view-recall').value.frame.t, 1)
     assert.deepEqual(byId.get('view-recall').value.frame.pose.eye, lookout.eye)
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
