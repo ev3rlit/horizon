@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H99 · 정수 마이크로초로 세션 체크포인트 진행
+
+- `packages/cli/src/{sessions,journal}.ts`, `tests/{session-ticks.test.ts,action-values.test.ts,batch-session.test.ts,consumer.mjs,schema-contracts.mjs}`, `examples/stopwatch.game.yaml`과 명령 가이드. `create/step session --tick N`은 코어 스냅샷의 정수 범위와 `tryAdvanceToTick`을 쓴다. `--at`과 배타적이다. 세션 응답·실패 관측·새 세션 게시 이벤트에 실제 `tick`을 담고 기존 이력은 그대로 읽는다.
+- 구현 전 2건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{session-ticks,session,batch-session,action-values,completion-conditions,events}.test.ts` 24건, 가이드, `npm --prefix packages/cli run test:schemas` 614개·수락 475건·거부 666건 통과. 초 값이 같은 9007112854740989와 9007112854740990 사이에 복원해 1,001 µs를 기다린 출력 한 건을 관찰했다. 미리보기·역방향·버전 충돌에서 파일도 보존됐다.
+- H97 전체 482건 중 476건 성공. 검사 중 H98 편집과 겹쳐 5건에서 새 import와 이전 export가 섞였다. 나머지 한 건은 NDJSON 프로세스가 코드 1을 반환했다. 여섯 건 개별 재실행은 통과했다. 설치본도 가이드 실행 중 SDK 문서가 바뀌어 일치 검사에서 멈췄다. 두 가이드를 시작 시 함께 대조하고 검증된 설치본에서 모든 블록을 읽도록 고쳤다. 다음은 소스 변경을 멈춘 전체 검사와 브라우저 설치본 재검증이다. 그동안 신규 공개 `compilePlayheadResult`와 SDK 제어 예제를 대조한다.
+
 ## 2026-12-20 KST · H98 · 앞뒤 입력 순서와 선언 조건에 맞춘 셸 완성
 
 - `packages/cli/src/{completion,conditions,options}.ts`, `tests/completion-conditions.test.ts`, `README.md`와 `guides/sdk.ko.md`. 등록된 조건에서 아직 가능한 선택지를 양방향으로 좁힌다. 위치 인자·명명 옵션·열거값이 같은 조건을 따르며, `--step` 뒤에 `--window`를 제안하지 않는다. 다른 입력에 표준 입력을 이미 지정했다면 `--stdin`과 원본용 `--input-format`을 숨긴다.

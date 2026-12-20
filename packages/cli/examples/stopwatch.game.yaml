@@ -1,0 +1,24 @@
+version: 1
+entities:
+  - kind: entity
+    id: Stopwatch
+    components:
+      - {kind: derive, id: tick, value: {kind: gameTick}}
+      - {kind: component, id: start, initial: 0}
+    rules:
+      - kind: when
+        trigger: {kind: event, name: start}
+        effects:
+          - kind: sequence
+            effects:
+              - kind: set
+                target: {kind: ref, component: start}
+                value: {kind: gameTick}
+              - {kind: wait, duration: 0.001001}
+              - kind: emit
+                name: elapsed
+                value:
+                  kind: add
+                  left: {kind: gameTick}
+                  right: {kind: multiply, left: -1, right: {kind: ref, component: start}}
+systems: []

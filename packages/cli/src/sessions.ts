@@ -13,6 +13,7 @@ import {
   readSave,
   replaySchema,
   restoreGame,
+  snapshotSchema,
   seconds,
   type Simulation,
   type Result,
@@ -58,7 +59,10 @@ const editReport = z.strictObject({
   despawned: z.array(z.string()),
   cancelledWaits: z.int().nonnegative(),
 })
+const tick = snapshotSchema.shape.tick.describe('Absolute simulation tick in integer microseconds')
+const atOrTick = { when: 'tick', then: { exclude: ['at'] } }
 const statusSchema = sessionRef.extend({
+  tick,
   state,
   worldTime: z.string().optional(),
 })
@@ -73,6 +77,7 @@ const batched = publication.extend({ delivery: deliveryReportSchema })
 function status(run: Simulation, doc: Session, revision: string) {
   return {
     ...reference(doc, revision),
+    tick: run.tick,
     state: run.inspect(),
     ...(doc.clock && { worldTime: compileClock(doc.clock).timeAt(seconds(run.time)).toJSON() }),
   }
@@ -82,6 +87,7 @@ function acceptance(run: Simulation, log: ReturnType<typeof journal>) {
     if (!result.ok)
       throw new ObservedFailure(result.error, {
         applied: false,
+        tick: run.tick,
         state: run.inspect(),
         replayCursor: run.replayCursor,
         ...log.pending(),
@@ -123,7 +129,7 @@ async function publish(env: Environment, candidate: Candidate) {
       ...(clock && { clock }),
       checkpoint: run.snapshot(),
       ...(candidate.domain && { domain: candidate.domain }),
-      ...log.finish(action, run.time, {
+      ...log.finish(action, run, {
         command: candidate.receipt?.command,
         value: candidate.argument,
         count: candidate.delivery?.items.length,
@@ -260,23 +266,30 @@ const session: Resource = {
       revision: false,
       verb: 'create',
       id: 'required',
-      summary: 'Create a checkpoint from a game, scenario or domain at zero or --at',
+      summary: 'Create a checkpoint at zero, an explicit time or an exact tick',
       args: z
         .strictObject({
           ...play,
           dryRun,
+          tick: tick.optional(),
           at: text.describe('Initial elapsed or calendar time, default 0s').optional(),
         })
         .omit({ trace: true }),
+      conditions: [atOrTick],
       result: publication,
       async run({ env, command }, args) {
         const id = command.resource.id!
-        const data = await program(env, { ...args, at: args.at ?? '0s' })
+        const { tick, ...inputs } = args
+        const data = await program(env, { ...inputs, at: args.at ?? '0s' })
         const domain = data.kind === 'domain' ? data.domain : undefined
         const log = journal(1, undefined, domain)
         const run = prepare(data, log.observers)
         try {
-          located(data.diagnose, () => acceptance(run, log)(run.tryAdvanceTo(data.at)))
+          located(data.diagnose, () => {
+            const accept = acceptance(run, log)
+            if (tick === undefined) accept(run.tryAdvanceTo(data.at))
+            else accept(run.tryAdvanceToTick(tick))
+          })
           return await publish(env, {
             id,
             run,
@@ -297,13 +310,14 @@ const session: Resource = {
       ...control,
       verb: 'step',
       id: 'required',
-      summary: 'Advance to an absolute elapsed time or clock instant',
-      args: z.strictObject({ at: text, dryRun }),
+      summary: 'Advance to an absolute elapsed time, clock instant or exact tick',
+      args: z.strictObject({ at: text.optional(), tick: tick.optional(), dryRun }),
+      conditions: [{ ...atOrTick, otherwise: { require: ['at'] } }],
       result: publication,
       run: (call, args) =>
         transition(call, 'stepped', args.dryRun, async () => ({ run, accept, doc }) => {
-          const at = elapsed(args.at, doc.clock && compileClock(doc.clock))
-          accept(run.tryAdvanceTo(at))
+          if (args.tick !== undefined) accept(run.tryAdvanceToTick(args.tick))
+          else accept(run.tryAdvanceTo(elapsed(args.at!, doc.clock && compileClock(doc.clock))))
         }),
     }),
     operation({

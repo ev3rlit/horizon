@@ -1463,6 +1463,31 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 마지막 1 µs까지 보존하기
+
+`create session`과 `step session`에서 `--tick`은 시작점부터 센 정수 마이크로초다. `--at`과 함께 쓸 수 없다. 생성 시 둘 다 생략하면 0이고, 진행 시 하나를 지정해야 한다. 세션 결과의 `tick`과 새 `session.*` 이벤트의 `data.tick`은 체크포인트와 같은 정수다. 예전 이벤트에 없는 틱은 초에서 추정하지 않는다.
+
+`Stopwatch`는 `start`를 받은 뒤 1,001 µs를 기다렸다가 실제 틱 차이를 출력한다. 아래 두 목표 시점은 부동소수점 초로는 같지만 두 번째 틱에만 출력이 생긴다.
+
+```sh
+everlight create session stopwatch -f examples/stopwatch.game.yaml --tick 9007112854739989 \
+  --json > stopwatch.json
+revision=$(node -p "require('./stopwatch.json').value.revision")
+everlight send event start --session stopwatch --expected-revision "$revision" --json > started.json
+revision=$(node -p "require('./started.json').value.revision")
+everlight step session stopwatch --tick 9007112854740989 --expected-revision "$revision" \
+  --json > before.json
+revision=$(node -p "require('./before.json').value.revision")
+everlight step session stopwatch --tick 9007112854740990 --expected-revision "$revision" \
+  --json > due.json
+cursor=$(node -p "require('./before.json').value.latest")
+everlight watch events --session stopwatch --after "$cursor" --filter output.elapsed --json > elapsed.json
+node -e "const a=require('node:assert/strict'), before=require('./before.json').value, due=require('./due.json').value
+  a.equal(before.state.time,due.state.time)
+  a.equal(due.tick-before.tick,1)
+  a.deepEqual(require('./elapsed.json').value.events.map(e=>e.data.value),[1001])"
+```
+
 ### 입력 이벤트와 값의 범위 확인하기
 
 `get events`는 현재 게임에서 보낼 수 있는 입력 이벤트를 나열한다. `watch events`는 세션에서 이미 발생한 알림을 읽는다. 파일과 세션 중 하나를 선택한다. `--entity West`를 덧붙이면 서쪽 부두에 연결된 규칙만 표시한다. 조회는 이벤트를 보내거나 시간을 진행하지 않는다.

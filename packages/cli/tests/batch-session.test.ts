@@ -55,7 +55,7 @@ test('publish a whole batch at the saved time in one generation and agree with d
       generation: 2,
       sequence: done.latest,
       event: 'session.batched',
-      data: { time: 0.5, count: 2 },
+      data: { time: 0.5, tick: 500000, count: 2 },
     })
     assert.ok(saved.history.slice(1).every((e: { generation: number }) => e.generation === 2))
     const next = call(['step', 'session', 'summit', '--at', '1.5s', ...pin(done.revision)]).value

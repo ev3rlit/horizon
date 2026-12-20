@@ -100,11 +100,12 @@ export function journal(generation: number, previous?: History, domain?: DomainP
     },
     finish(
       action: Action,
-      time: number,
+      { time, tick }: { time: number; tick: number },
       { command, value, count }: { command?: string; value?: ActionValue; count?: number },
     ): History {
       append('session.' + action, {
         time,
+        tick,
         ...(command && { command }),
         ...(count !== undefined && { count }),
         ...(value !== undefined && { value }),

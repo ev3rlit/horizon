@@ -227,7 +227,7 @@ test('a manual session and an AI decision use identical command values and refus
   assert.equal(ai.decision.attempts[0].value, 3)
   const events = (filter: string) =>
     call(['watch', 'events', ...session, '--filter', filter]).value.events
-  assert.deepEqual(events('session.acted')[0].data, { time: 0, command: 'pack', value: 3 })
+  assert.deepEqual(events('session.acted')[0].data, { time: 0, tick: 0, command: 'pack', value: 3 })
   assert.deepEqual(events('behavior.selected')[0].data.arguments, [{ index: 0, value: 3 }])
   assert.equal(events('output.loaded').length, 2)
 })

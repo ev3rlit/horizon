@@ -68,6 +68,23 @@ try {
     }
   }
   const examples = 'packages/cli/examples/'
+  const finalTick = 9007112854740991
+  const timer = ['step', 'session', 'stopwatch']
+  for (const value of [0, finalTick - 1, finalTick, finalTick + 1, -1, 1.5])
+    sample(
+      key('step', 'session', 'command'),
+      'integer tick ' + value,
+      request([...timer, '--tick', String(value)]),
+      value >= 0 && value <= finalTick && Number.isInteger(value),
+    )
+  sample(key('step', 'session', 'command'), 'missing time', request(timer), false)
+  for (const verb of ['create', 'step'])
+    sample(
+      key(verb, 'session', 'command'),
+      'ambiguous time',
+      request([verb, 'session', 'stopwatch', '--tick', '0', '--at', '0s']),
+      false,
+    )
   const scoutDoc = JSON.parse(
     await readFile(join(root, 'docs/features/verb-first-cli/inspect-scout.command.json'), 'utf8'),
   )

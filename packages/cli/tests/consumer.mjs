@@ -126,14 +126,21 @@ try {
   })
   // Execute the checked-in examples in order. The docs rely on files and
   // revisions produced by earlier snippets, and only use disposable copies.
-  async function snippets(file, language) {
+  // Check both installed guides against the same checkout before the long
+  // shell walkthrough. All following checks execute that verified pair.
+  async function guide(file) {
     const source = await readFile(join(root, 'packages/cli/guides', file), 'utf8')
-    assert.equal(await readFile(join(dir, 'node_modules/@everlight/cli/guides', file), 'utf8'), source)
+    const installed = await readFile(join(dir, 'node_modules/@everlight/cli/guides', file), 'utf8')
+    assert.equal(installed, source, 'Guide changed since packaging: ' + file)
+    return installed
+  }
+  const [manual, sdkGuide] = await Promise.all(['commands.ko.md', 'sdk.ko.md'].map(guide))
+  function snippets(source, language) {
     return [...source.matchAll(/^```(\w+)\n([\s\S]*?)^```$/gm)]
       .filter(([, lang]) => lang === language)
       .map(([, , body]) => body)
   }
-  const commands = await snippets('commands.ko.md', 'sh')
+  const commands = snippets(manual, 'sh')
   assert.ok(commands.length > 0)
   // One shell preserves exported variables and the working directory.
   // Mark each block so a slow or broken command reports its source.
@@ -153,9 +160,7 @@ try {
     throw new Error('commands.ko.md shell block ' + block.trim() + ' (' + first + ')', { cause })
   }
   const guideMs = Math.round(performance.now() - started)
-  const extensions = (await snippets('sdk.ko.md', 'sh')).filter((code) =>
-    code.includes('examples/market.mjs'),
-  )
+  const extensions = snippets(sdkGuide, 'sh').filter((code) => code.includes('examples/market.mjs'))
   assert.equal(extensions.length, 1)
   await writeFile(join(dir, 'extension.sh'), extensions[0])
   const extension = execFileSync('bash', ['-euo', 'pipefail', 'extension.sh'], {
@@ -171,7 +176,7 @@ try {
     extension.map((value) => value.applied ?? value.status.values.stock),
     [false, true, 7],
   )
-  const sdk = await snippets('sdk.ko.md', 'js')
+  const sdk = snippets(sdkGuide, 'js')
   assert.equal(sdk.length, 2)
   await writeFile(
     join(dir, 'conditions.mjs'),
