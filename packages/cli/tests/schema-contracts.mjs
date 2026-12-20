@@ -98,6 +98,20 @@ try {
     false,
   )
   await success(['simulate', 'scenario', '-f', examples + 'fall.scenario.yaml', '--at', '1s'])
+  await success(['inspect', 'elevation', 'stokksnes'])
+  await success([
+    'export',
+    'elevation',
+    'stokksnes',
+    '--column',
+    '508',
+    '--row',
+    '380',
+    '--columns',
+    '9',
+    '--rows',
+    '9',
+  ])
   await success(['inspect', 'field', '-f', examples + 'ridge.air.json'])
   await success(['create', 'point', 'Ridge', '--unit', 'm', '--x', '5', '--z', '2'])
   const grid = await success(['export', 'field', '-f', examples + 'ridge.air.json', '--emit', 'lattice'])

@@ -7,6 +7,7 @@ export {
   scalarField,
   space,
   compileFieldResult,
+  elevationPatch,
   inspectField,
   fieldSchema,
   pointSchema,

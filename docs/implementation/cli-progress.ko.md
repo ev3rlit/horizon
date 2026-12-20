@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H83 · 원본 표고 격자에서 독립 필드 추출
+
+- `packages/cli/src/{core-field,elevation,headless,index}.ts`, `tests/{elevation.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. 월드와 `inspect|export elevation`이 프로젝트 범위를 검사하는 이진 리더와 `decodeElevation`을 공유한다. `elevationPatch`가 원래 좌표계와 보간에 필요한 이웃을 보존한다. 중앙 표고만 사용하며 월드의 침식과 주변 지형을 적용하지 않는다.
+- 구현 전 테스트 4건 실패. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{elevation,headless}.test.ts` 재실행 20건 통과. 최초 1건은 같은 실행 도중 코어 그래프에 `watches`가 추가되어 발생한 차이였다. 프로젝트 밖 링크, 결손과 잘못된 이진 파일, 창 크기, 중단·권한 거부를 확인했다. 실제 Stokksnes 격자에서 (0, −4000) 높이는 423.5 m였다.
+- `npm --prefix packages/cli run test:schemas` 550개 컴파일, 수락 312건과 거부 578건 통과. `npm --prefix packages/cli run test:browser` 설치 타입과 가이드 예제 87개·링크 62개, 합성 격자 내보내기를 포함한 오프라인 Chrome Worker 응답 79건 통과(`artifacts/cli/phase-h83-browser.json`). 다음은 모든 중앙 원본에서 경계 구역과 보간값을 검증하는 독립 측정이다.
+
 ## 2026-12-20 KST · H82 · 위치·격자를 선언하고 관측값으로 필드 구축
 
 - `packages/cli/src/{core-field,field-authoring,fields,index}.ts`, `tests/{field-authoring.test.ts,schema-contracts.mjs}`, README·가이드. `create point|lattice`는 `space`·`point`·`axis`·`lattice`로 선언한다. `create field --lattice`는 관측값과 조립해 `scalarField`·`compileFieldResult`로 검사한다. `export field --emit lattice|readings`는 원래 격자와 저장된 값을 출력한다. 창과 여백까지 유지할 때는 전체 IR을 쓴다.

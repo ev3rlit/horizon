@@ -8,7 +8,8 @@ export PATH="$PWD/node_modules/.bin:$PATH"
 demo=$(mktemp -d)
 cp -R node_modules/everlight-engine/works "$demo/works"
 cp -R node_modules/@everlight/cli/examples "$demo/examples"
-mkdir "$demo/worlds"
+mkdir -p "$demo/worlds/relief"
+cp node_modules/everlight-engine/worlds/relief/stokksnes.r16.gz "$demo/worlds/relief/"
 cp node_modules/everlight-engine/worlds/01-boreal.json "$demo/worlds/"
 cd "$demo"
 pwd
@@ -452,6 +453,24 @@ node -e "require('node:assert/strict').deepEqual(require('./route.temperatures.j
 ```
 
 `--point`와 `--columns` 중 하나만 쓴다. `--emit`은 단일 지점에서만 지원한다. `get schema field-columns`와 `get schema field-readings`로 입력과 결과를 확인한다. 한 번에 최대 65,536개 지점까지 받는다. 길이가 다르면 `field.length`를 반환한다. 한 좌표라도 범위를 벗어나 `field.outside`가 발생하면 부분 결과 없이 해당 축과 인덱스를 반환한다.
+
+### 표고 파일에서 지면 높이 읽기
+
+`inspect elevation`은 원본 표고 격자의 한 변에 있는 표본 수와 전체 개수를 반환한다. `export elevation`은 0부터 세는 열·행과 표본 수로 구역을 잘라 별도의 공간 필드로 내보낸다. 아래 구역은 Stokksnes 중심에서 북쪽으로 4 km 떨어진 경사면을 포함한다.
+
+```sh
+everlight inspect elevation stokksnes --json
+everlight export elevation stokksnes --column 508 --row 380 --columns 9 --rows 9 \
+  --pass-through > stokksnes.field.json
+everlight create point stokksnes --unit m --x 0 --z -4000 --pass-through |
+  everlight query field -f stokksnes.field.json --point - --json > slope.json
+node -e "require('node:assert/strict').deepEqual(require('./slope.json').value,
+  {kind:'quantity',unit:'m',value:423.5})"
+```
+
+- 기본 경로는 `worlds/relief/<id>.r16.gz`다. 다른 프로젝트 내부 디렉터리는 `--relief`로 지정한다. 자료 출처와 이용 조건은 원본의 `worlds/relief/NOTICE.txt`를 참고한다.
+- 중앙 격자의 X와 Z 좌표(미터)를 유지한다. 결과는 침식 등 월드 가공 전의 고도다. 주변 지형은 읽지 않는다.
+- 각 축에서 2개 이상의 표본을 고른다. 세제곱 보간에 필요한 한 칸 여백까지 포함해 `(columns + 2) × (rows + 2)`가 65,536 이하여야 한다. 이웃 구역을 이어 읽으려면 한쪽의 마지막 열이나 행을 다음 구역의 시작으로 삼는다. 여백은 조회 범위에서 제외된다.
 
 ## 음량계와 수직 운동 실행하기
 

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 
@@ -427,6 +428,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([pace, paceBody])
   const cruiseFile = builtins + 'cruise.measure.yaml'
   files.push([cruiseFile, await get(join(dir, cruiseFile))])
+  const surface = Buffer.alloc(2 * 25)
+  for (let index = 0; index < 25; index++) surface.writeUInt16LE((1024 + 300 + index) * 8, index * 2)
+  const relief = gzipSync(surface)
+  await writeFile(join(dir, 'Survey.r16.gz'), relief)
+  files.push(['./Survey.r16.gz', [...relief]])
   const air = builtins + 'ridge.air.json'
   const summitPoint = builtins + 'ridge.point.json'
   const ridgeColumns = builtins + 'ridge.route.yaml'
@@ -523,6 +529,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'survey-area',
+      verb: 'export',
+      resource: { kind: 'elevation', id: 'Survey' },
+      arguments: { relief: '.', column: 1, row: 1, columns: 3, rows: 3 },
     },
     {
       ...request,
@@ -1019,6 +1032,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.equal(byId.get('survey-area').value.values[12], 312)
     assert.deepEqual(byId.get('ridge-readings').value, { unit: 'degC', values: [-10, 1.5, 8] })
     assert.deepEqual(byId.get('ridge-temperature').value, { kind: 'quantity', unit: 'degC', value: 1.5 })
     assert.deepEqual(byId.get('create-fall').value, fall)

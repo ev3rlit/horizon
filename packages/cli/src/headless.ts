@@ -1,8 +1,6 @@
 import { z } from 'zod'
 import {
-  asIssue,
   compile,
-  decodeElevation,
   defineWorld,
   EngineFault,
   issue,
@@ -13,6 +11,7 @@ import {
   type Geometry,
   type World,
 } from './core.js'
+import { loadRelief, relief } from './elevation.js'
 import { runFile } from './contracts.js'
 import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
 import { decode, readSource, source, type SourceDocument, type Diagnose } from './input.js'
@@ -25,7 +24,6 @@ export const worldDocument: WorldSource = (input) => ({
   world: input.interpret(defineWorld),
   diagnose: input.diagnose,
 })
-const relief = text.describe('Elevation directory, defaults to worlds/relief').optional()
 const geometry = z.strictObject({
   triangles: z.int(),
   sections: z.int(),
@@ -42,7 +40,7 @@ function describe(data: Geometry, relief: string[]) {
     relief,
   }
 }
-async function prepare(world: World, env: Environment, root = 'worlds/relief', signal?: AbortSignal) {
+async function prepare(world: World, env: Environment, root?: string, signal?: AbortSignal) {
   const files: string[] = []
   const { elevation } = world.terrain
   const check = () => {
@@ -50,31 +48,14 @@ async function prepare(world: World, env: Environment, root = 'worlds/relief', s
     checkCancelled(signal)
   }
   async function load(id: string, surround = false) {
-    const path = root + (surround ? '/surround/' : '/') + id + '.r16.gz'
-    if (!env.readBinary)
-      reject(
-        'storage.unavailable',
-        ['terrain', 'elevation', 'id'],
-        '압축 표고 자료를 제공하는 호스트가 필요합니다.',
-        { file: path },
-      )
-    files.push(path)
-    try {
-      const bytes = await env.readBinary(path)
-      check()
-      return await decodeElevation(surround ? id + '-surround' : id, bytes)
-    } catch (error) {
-      check()
-      throw new EngineFault(
-        issue('world.elevation', {
-          phase: 'compile',
-          path: ['terrain', 'elevation', 'id'],
-          context: { file: path },
-          message: '월드의 표고 자료를 열 수 없습니다.',
-          cause: asIssue(error, 'compile', 'elevation.read'),
-        }),
-      )
-    }
+    const { file, grid } = await loadRelief(env, id, {
+      relief: root,
+      surround,
+      signal,
+      path: ['terrain', 'elevation', 'id'],
+    })
+    files.push(file)
+    return grid
   }
   check()
   const grid = elevation && (await load(elevation.id))
