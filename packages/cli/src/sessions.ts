@@ -37,8 +37,8 @@ import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
 import { receipt, argument, simulateAction, validateActions, type ActionValue } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
-import { located, readSource, source } from './input.js'
-import { overlaidSource } from './locations.js'
+import { located, readSource, source, type Diagnose } from './input.js'
+import { changeOrigins } from './change-origins.js'
 import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
 import { eventDiscovery, eventIdentifiers, eventSchemas } from './event-fields.js'
@@ -168,6 +168,7 @@ type Transform = (draft: {
   run: Simulation
   accept: ReturnType<typeof acceptance>
   doc: Session
+  sessionSource: Diagnose
   domain?: DomainPlan
   log: ReturnType<typeof journal>
 }) => Pick<Candidate, 'edit' | 'changes' | 'receipt' | 'decision' | 'argument' | 'delivery'> | void
@@ -194,7 +195,7 @@ async function transition(
   prepare: () => Promise<Transform>,
 ) {
   const id = command.context.session ?? command.resource.id!
-  const { value, revision } = await readSession(env, id)
+  const { value, revision, diagnose } = await readSession(env, id)
   expectRevision(command.context.expectedRevision, revision, !dryRun)
   const change = await prepare()
   checkCancelled(env.signal)
@@ -212,7 +213,14 @@ async function transition(
       ? domain.game.restore(value.checkpoint, log.observers)
       : restoreGame(value.checkpoint, log.observers)
   try {
-    const report = change({ run, accept: acceptance(run, log), doc: value, domain, log })
+    const report = change({
+      run,
+      accept: acceptance(run, log),
+      doc: value,
+      sessionSource: diagnose,
+      domain,
+      log,
+    })
     // An empty group is the identity. Do not mint a generation or event.
     if (report?.delivery?.items.length === 0)
       return batched.parse({
@@ -464,9 +472,11 @@ const changes: Resource = {
           transition(call, 'edited', verb === 'plan' || args.dryRun === true, async () => {
             const input = await readSource(call.env, args)
             const batch = input.interpret(changeSchema.parse)
-            const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
-            return ({ run, accept }) =>
-              located(diagnose, () => ({ edit: accept(run.edit(batch)), changes: batch }))
+            return ({ run, accept, doc, sessionSource }) =>
+              located(changeOrigins(input.diagnose, sessionSource, doc, batch), () => ({
+                edit: accept(run.edit(batch)),
+                changes: batch,
+              }))
           }),
       }),
     ),

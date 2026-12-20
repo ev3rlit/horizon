@@ -3724,7 +3724,9 @@ everlight step session warehouse --at 1s --expected-revision "$next" --json > st
 everlight watch events --session warehouse --filter 'output.*' --json > stockroom.events.json
 node -e "const a=require('node:assert/strict')
   const start=require('./stockroom.start.json').value, same=require('./stockroom.unchanged.json').value
-  a.equal(require('./denied-move.json').error.code,'field.range')
+  const denied=require('./denied-move.json')
+  a.equal(denied.error.code,'field.range')
+  a.deepEqual(denied.locations[0].source,['checkpoint','game','types','Units'])
   a.equal(same.revision,start.revision)
   a.equal(same.state.waiting,0)
   a.deepEqual(same.state.values,{'A.Units':6,'B.Units':9})
@@ -3737,6 +3739,8 @@ node -e "const a=require('node:assert/strict')
 ```
 
 `--at-revision`은 변경 목록 안에 구조 버전 조건을 넣는다. `--expected-revision`은 저장할 세션의 버전을 검사한다. 거절된 요청 뒤에는 같은 두 버전으로 수량을 고쳐 다시 보낼 수 있다.
+
+실패한 요청에서 `error.path`는 코어가 반환한 경로다. 이 예제의 `locations[0]`은 저장한 세션에서 `Units`의 상한을 정의한 위치를 가리킨다. 새 엔티티의 필수 입력이 빠졌다면 코어가 제공한 생성 요청 위치도 함께 표시한다. 여러 변경이 같은 타입을 선언하면 어느 선언이 원인인지 추측하지 않는다.
 
 ### 아이템의 저장 필드를 한 번에 변경하기
 

@@ -11,7 +11,7 @@ import {
   type Simulation,
   type DomainPlan,
 } from './core.js'
-import { document } from './documents.js'
+import { revisionedSource } from './documents.js'
 import type { Call } from './registry.js'
 import { located, readSource, type Diagnose } from './input.js'
 import { capacity, entry, lastObservations, position } from './journal.js'
@@ -169,10 +169,11 @@ export function assertSessionSource(command: Command) {
 export async function readSession(env: Environment, id: string) {
   const file = sessionFile(id)
   try {
-    const saved = await document(env, file, (raw) => validateHistory(sessionDocument.parse(raw)))
-    if (saved.value.id !== id)
+    const input = await revisionedSource(env, file)
+    const value = input.interpret((raw) => validateHistory(sessionDocument.parse(raw)))
+    if (value.id !== id)
       reject('session.identity', ['context', 'session'], '세션 문서의 ID가 일치하지 않습니다.', { id })
-    return saved
+    return { file, value, revision: input.revision, diagnose: input.diagnose }
   } catch (error) {
     if (error instanceof EngineFault && error.data.code === 'input.read')
       reject(

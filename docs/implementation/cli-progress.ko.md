@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E33 · 변경 실패의 타입 선언과 생성 요청 위치
+
+- `packages/cli/src/{checkpoints,sessions,change-origins}.ts`에서 같은 읽기의 세션 원본과 변경 문서를 사용한다. `plan changes`, `apply changes`와 `--dry-run`은 코어의 오류와 원인 순서를 유지하고, 이미 저장한 타입은 체크포인트로, 처음 한 번 공급한 타입은 생성·부착의 스키마로 연결한다. 필수 입력을 누락하면 코어의 `context.request`도 가리킨다. 같은 타입을 여럿이 공급하면 명시된 요청 위치만 사용한다.
+- `tests/change-origins.test.ts`와 `guides/commands.ko.md`의 두 창고 예제를 추가 검증했다. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{change-origins,game-fragments,lifecycle,relation-edits,model-origins,change-authoring}.test.ts` 22/22, 전용 tsc, 안내서의 거부·재시도와 링크 156개 통과. `artifacts/cli/phase-e33-{edit-before,ambiguous-before,final,requests}.log`에 변경 전 실패와 대조 결과를 남겼다. 전체 문서로 표시되던 재고 오류가 저장된 Units 정의를 가리키며 실패 후 파일은 바뀌지 않는다.
+- 코어 연동 요청. 안내서의 `custody.json`으로 `everlight create session custody -f custody.json` 직후 `everlight patch relation Owns --from A --to Sword --fields '{"slot":7}' --pass-through > bad-slot.json`, `everlight plan changes --session custody -f bad-slot.json --json`을 실행한다. 실제 `field.invalid`은 `entities[1].relations[0].fields.slot`과 `committed: false`를 준다. 후보 게임 안의 인덱스로는 여러 변경 중 원본을 식별할 수 없어 문서 수준으로 표시한다. 생성 요청처럼 `context.request = ["changes",0,"fields","slot"]`을 제공하면 정확히 표시할 수 있다. `artifacts/cli/phase-e33-relation-sample.path`의 `slot.failed.json` 참조.
+- E31 설치본에서 브라우저 9개 프레임, 명령 197개와 SDK 3개가 통과했다. 다음은 E32와 이 변경을 포함한 동일 사본의 전수·설치 검사와 Scout 재대조다.
+
 ## 2026-12-21 KST · E32 · A~F 전체를 CLI 명령으로 조립하고 조립본으로 실행
 
 - `packages/cli/examples/{guild,fleet,factory,encounter,inventory}.mjs`에서 D는 A의 Living과 B·C의 보관함·장비 정의를, E는 A의 Health·Damage를 재사용한다. F는 순환 관계와 즉시 계산 순환을 구별한다. `tests/{model-check,emit-example,consumer}.mjs`, `package.json`과 README에 세 예제를 연결했다. D·E의 관계 변경 목록과 F의 거부 사례까지 CLI로 만든다.
