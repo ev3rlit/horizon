@@ -39,7 +39,7 @@ export type Pose<C extends Clip = Clip> = {
 type Limits<C extends Clip> = {
   readonly [Row in C['channels'][number] as Row['id']]: Range<Row['track']['unit']>
 }
-type Outputs<C extends Clip, T extends Clock> = {
+export type ClipSignals<C extends Clip, T extends Clock> = {
   readonly [Row in C['channels'][number] as Row['id']]: Signal<Row['track']['unit'], T>
 }
 type Contribution<T> = T extends Channel
@@ -83,7 +83,7 @@ export type ClipPlan<C extends Clip = Clip> = Readonly<{
   duration: Seconds
   bounds: Limits<C>
   read(time: number): Result<Pose<C>>
-  signals<T extends Clock>(time: Signal<'s', T>): Outputs<C, T>
+  signals<T extends Clock>(time: Signal<'s', T>): ClipSignals<C, T>
 }>
 
 export function prepareClip(data: z.output<typeof clipSchema>, path: SourcePath = []) {
@@ -108,24 +108,27 @@ export function prepareClip(data: z.output<typeof clipSchema>, path: SourcePath 
     rows[0].duration,
   )
   const bounds = Object.freeze(Object.fromEntries(rows.map((row) => [row.id, row.bounds])))
-  function read(time: number): Result<Pose> {
-    const tick = readTick(time)
-    if (typeof tick !== 'number') return tick
+  function readPose(tick: number): Pose {
     const pose: Record<string, Quantity> = {}
     for (const row of rows) pose[row.id] = Object.freeze(quantity(row.ir.unit, row.sampleTick(tick)))
-    return ok(Object.freeze(pose))
+    return Object.freeze(pose)
+  }
+  function read(time: number): Result<Pose> {
+    const tick = readTick(time)
+    return typeof tick === 'number' ? ok(readPose(tick)) : tick
   }
   function signals<T extends Clock>(time: Signal<'s', T>) {
     return Object.freeze(Object.fromEntries(rows.map((row) => [row.id, animate(row.ir, time)])))
   }
-  return { ir: data as Clip, duration, bounds, read, signals }
+  return { ir: data as Clip, duration, bounds, read, rows, signals }
 }
 
 export function compileClip<C extends Clip>(input: C): ClipPlan<C>
 export function compileClip(input: unknown): ClipPlan
 export function compileClip(input: unknown): ClipPlan {
   checkTree(input)
-  return Object.freeze(prepareClip(freeze(clipSchema.parse(input))))
+  const { ir, duration, bounds, read, signals } = prepareClip(freeze(clipSchema.parse(input)))
+  return Object.freeze({ ir, duration, bounds, read, signals })
 }
 export function compileClipResult<C extends Clip>(input: C): Result<ClipPlan<C>>
 export function compileClipResult(input: unknown): Result<ClipPlan>

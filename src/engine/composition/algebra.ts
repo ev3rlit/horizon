@@ -24,6 +24,7 @@ import {
   type Space,
 } from '../field/scalar.js'
 import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
+import { prepareBlendChannel, blendChannelSchema } from '../animation/blend.js'
 import { blendWithin, canonical, finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
 
@@ -287,7 +288,24 @@ const animationSample = primitive({
   bind: (options) => attempt(() => prepareTrack(options).sample, 'compile', 'animation.invalid'),
 })
 export const sampleTrack = (source: Track, time: Expression) => animationSample(source, time)
-export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt, animationSample, convex)
+export const animationBlend = primitive({
+  id: 'animation.blend',
+  version: 1,
+  parameters: ['time', 'driver'],
+  options: blendChannelSchema,
+  failures: [{ code: 'animation.time', kind: 'rejection' }],
+  bind: (options) => attempt(() => prepareBlendChannel(options).sample, 'compile', 'animation.invalid'),
+})
+export const standardAlgebra = algebra(
+  length2,
+  mix,
+  transfer,
+  readField,
+  sqrt,
+  animationSample,
+  convex,
+  animationBlend,
+)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string

@@ -1,5 +1,13 @@
 import { add, divide, multiply, maximum, minimum } from '../composition/dsl.js'
-import { blend, mapRange, coordinates, sampleAt, sampleTrack } from '../composition/algebra.js'
+import {
+  animationBlend,
+  blend,
+  mapRange,
+  coordinates,
+  sampleAt,
+  sampleTrack,
+} from '../composition/algebra.js'
+import { prepareBlendChannel } from '../animation/blend.js'
 import { animationTick, prepareTrack } from '../animation/track.js'
 import { frequencyOf } from '../composition/frequency.js'
 import { invalid, fits } from '../composition/ports.js'
@@ -79,7 +87,8 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         trace.clock = [...at, 'clock']
         break
       }
-      case 'animate': {
+      case 'animate':
+      case 'blendTracks': {
         checkUnit(output.unit, 's', trace.unit)
         if (space !== 'scalar')
           invalid('signal.space', trace.space, { actual: space, expected: 'scalar' })
@@ -90,6 +99,20 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
           const field = trace.range.at(-1)
           const atTime = field === 'range' || field === 'to' ? [...trace.range, end] : trace.range
           invalid('animation.time', atTime, { time: output[end] })
+        }
+        if (step.kind === 'blendTracks') {
+          const driver = walk(step.driver, [...at, 'driver'], reads)
+          checkUnit(driver.output.unit, step.channel.driverUnit, driver.trace.unit)
+          if (driver.space !== 'scalar')
+            invalid('signal.space', driver.trace.space, { expected: 'scalar', actual: driver.space })
+          if (!sameData(clock, driver.clock))
+            invalid('signal.clock', driver.trace.clock, { expected: clock, actual: driver.clock })
+          sampled ||= driver.sampled
+          output = prepareBlendChannel(step.channel, [...at, 'channel']).bounds
+          value = animationBlend(step.channel, value, driver.value)
+          trace.range = [...at, 'channel', 'stops']
+          trace.unit = [...at, 'channel', 'unit']
+          break
         }
         const track = prepareTrack(step.track, [...at, 'track'])
         value = sampleTrack(track.ir, value)

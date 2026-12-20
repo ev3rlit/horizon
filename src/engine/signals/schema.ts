@@ -12,6 +12,7 @@ import type { Part } from '../composition/dsl.js'
 import type { Result } from '../result.js'
 import { fieldSchema, type Field, type Space } from '../field/scalar.js'
 import { trackSchema, type Track } from '../animation/track.js'
+import { blendChannelSchema, type BlendChannel } from '../animation/blend.js'
 import type { LinearUnit } from '../units/catalog.js'
 import {
   quantitySchema,
@@ -61,13 +62,14 @@ const unary = z.discriminatedUnion('kind', [
     direction: z.union([z.literal(1), z.literal(-1)]),
   }),
 ])
-type Pipeline<Source, Transform, Branch> = {
+type Pipeline<Source, Transform, Branch, Channel> = {
   kind: 'signal'
   source: Source
   steps: (
     | Transform
     | { kind: 'lookup'; field: z.infer<typeof fieldSchema>; z: Branch }
     | { kind: 'blend'; other: Branch; weight: Branch }
+    | { kind: 'blendTracks'; channel: Channel; driver: Branch }
   )[]
 }
 /** Named recursive interfaces keep every branch from expanding the full
@@ -75,12 +77,14 @@ type Pipeline<Source, Transform, Branch> = {
 export interface SignalPipeline extends Pipeline<
   z.output<typeof sourceSchema>,
   z.output<typeof unary>,
-  SignalPipeline
+  SignalPipeline,
+  z.output<typeof blendChannelSchema>
 > {}
 export interface SignalPipelineInput extends Pipeline<
   z.input<typeof sourceSchema>,
   z.input<typeof unary>,
-  SignalPipelineInput
+  SignalPipelineInput,
+  z.input<typeof blendChannelSchema>
 > {}
 type Data = SignalPipeline
 type Input = SignalPipelineInput
@@ -89,6 +93,7 @@ const branch = z.lazy((): z.ZodType<Data, Input> => signalSchema)
 const stepSchema = z.discriminatedUnion('kind', [
   ...unary.options,
   z.strictObject({ kind: z.literal('blend'), other: branch, weight: branch }),
+  z.strictObject({ kind: z.literal('blendTracks'), channel: blendChannelSchema, driver: branch }),
   z.strictObject({
     kind: z.literal('lookup'),
     field: fieldSchema,
@@ -187,6 +192,13 @@ export function atTick<C extends Cadence, U extends Unit, F extends string>(
 /** Map a playhead in seconds to a value without changing its clock. */
 export function animate<U extends Unit, C extends Clock>(track: Track<U>, time: Signal<'s', C>) {
   return transform<U, C, 'scalar'>(time, { kind: 'animate', track })
+}
+export function blendTracks<U extends Unit, D extends Unit, C extends Clock>(
+  channel: BlendChannel<U, D>,
+  time: Signal<'s', C>,
+  driver: Signal<NoInfer<D>, NoInfer<C>>,
+) {
+  return transform<U, C, 'scalar'>(time, { kind: 'blendTracks', channel, driver })
 }
 export function clamp<U extends Unit, C extends Clock, F extends string>(
   input: Signal<U, C, F>,

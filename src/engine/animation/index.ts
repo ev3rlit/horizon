@@ -19,6 +19,7 @@ export {
 export { sampleTrack } from '../composition/algebra.js'
 
 export type { TrackPreview } from './curve.js'
+export type { BlendChannel } from './blend.js'
 
 export {
   channel,
@@ -31,5 +32,18 @@ export {
   type Channel,
   type Clip,
   type ClipPlan,
+  type ClipSignals,
   type Pose,
 } from './clip.js'
+export {
+  blendTree,
+  blendTreeSchema,
+  blendAt,
+  blendTreeResult,
+  compileBlendTree,
+  compileBlendTreeResult,
+  inspectBlendTree,
+  type BlendPlan,
+  type BlendStop,
+  type BlendTree,
+} from './tree.js'

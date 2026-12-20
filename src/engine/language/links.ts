@@ -114,7 +114,10 @@ function signalOutlet(path: SourcePath) {
   while (
     path[i] === 'steps' &&
     typeof path[i + 1] === 'number' &&
-    (path[i + 2] === 'z' || path[i + 2] === 'other' || path[i + 2] === 'weight')
+    (path[i + 2] === 'z' ||
+      path[i + 2] === 'other' ||
+      path[i + 2] === 'weight' ||
+      path[i + 2] === 'driver')
   )
     i += 3
   return path[i] === 'source' && path[i + 1] === 'ref' && path.length === i + 3

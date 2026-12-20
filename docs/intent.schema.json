@@ -2013,6 +2013,200 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "blendTracks"
+                  },
+                  "channel": {
+                    "type": "object",
+                    "properties": {
+                      "driverUnit": {
+                        "type": "string",
+                        "enum": [
+                          "normalized",
+                          "ratio",
+                          "m",
+                          "cm",
+                          "km",
+                          "s",
+                          "ms",
+                          "kg",
+                          "g",
+                          "m/s",
+                          "km/h",
+                          "m/s2",
+                          "N",
+                          "Hz",
+                          "rad",
+                          "deg",
+                          "K",
+                          "degC",
+                          "deltaK"
+                        ]
+                      },
+                      "unit": {
+                        "type": "string",
+                        "enum": [
+                          "normalized",
+                          "ratio",
+                          "m",
+                          "cm",
+                          "km",
+                          "s",
+                          "ms",
+                          "kg",
+                          "g",
+                          "m/s",
+                          "km/h",
+                          "m/s2",
+                          "N",
+                          "Hz",
+                          "rad",
+                          "deg",
+                          "K",
+                          "degC",
+                          "deltaK"
+                        ]
+                      },
+                      "stops": {
+                        "minItems": 2,
+                        "maxItems": 128,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "number"
+                            },
+                            "track": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "track"
+                                },
+                                "version": {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": [
+                                    "normalized",
+                                    "ratio",
+                                    "m",
+                                    "cm",
+                                    "km",
+                                    "s",
+                                    "ms",
+                                    "kg",
+                                    "g",
+                                    "m/s",
+                                    "km/h",
+                                    "m/s2",
+                                    "N",
+                                    "Hz",
+                                    "rad",
+                                    "deg",
+                                    "K",
+                                    "degC",
+                                    "deltaK"
+                                  ]
+                                },
+                                "mode": {
+                                  "type": "string",
+                                  "enum": [
+                                    "once",
+                                    "loop",
+                                    "pingPong"
+                                  ]
+                                },
+                                "keys": {
+                                  "minItems": 2,
+                                  "maxItems": 4096,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "keyframe"
+                                      },
+                                      "at": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 86400
+                                      },
+                                      "value": {
+                                        "$ref": "#/$defs/__schema1"
+                                      },
+                                      "ease": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "linear",
+                                              "hold",
+                                              "smoothStep"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "at",
+                                      "value",
+                                      "ease"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "version",
+                                "unit",
+                                "mode",
+                                "keys"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "track"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "driverUnit",
+                      "unit",
+                      "stops"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "driver": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "channel",
+                  "driver"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "lookup"
                   },
                   "field": {

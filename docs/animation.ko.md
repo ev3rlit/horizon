@@ -1,6 +1,6 @@
 # 시간에 따른 값의 변화
 
-[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json)
+[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json) · [블렌드 트리 스키마](blendTree.schema.json)
 
 `everlight-engine/animation`의 `track`은 시간을 입력받아 한 단위의 값을 내는 선언이다. 같은 트랙을 임의의 시각에서 읽고, 게임의 파생 값으로 연결하고, JSON이나 YAML로 저장할 수 있다.
 
@@ -165,6 +165,49 @@ console.log(JSON.stringify(stride))
 - 클립은 채널 1~128개를 가진다. 같은 이름을 두 번 쓰면 컴파일할 때 `animation.duplicate`가 두 번째 위치와 첫 번째 채널 번호를 알려 준다. `clipResult`는 부품을 조립하는 중의 오류를 전파한다.
 - `read(t)`는 초를 한 번만 반올림한다. 각 트랙은 자기 길이와 재생 방식을 따른다. `duration`은 가장 늦은 키의 시각이다. 위 예제에서 0.75초의 높이는 0.16 m이고 각도는 30°다.
 - `plan.signals(time)`의 각 채널은 입력 시계와 트랙의 단위를 보존한다. `bind`로 필요한 채널만 선택할 수 있다. 예제 출력을 `stride.clip.json`에 저장하면 `everlight-inspect stride.clip.json --at=250ms`로 각 채널의 값과 단위를 확인할 수 있다.
+
+## 이동 속도에 맞춰 동작 섞기
+
+정지·걷기·달리기를 각각 0, 3, 7 m/s에 둔다. 속도가 5 m/s라면 같은 시각의 걷기와 달리기를 절반씩 섞는다. 걷기의 기준 속도는 원자료의 km/h를 유지하고, 비교할 때 m/s로 변환한다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { quantity, convert } from 'everlight-engine/units'
+import {
+  blendAt, blendTree, compileBlendTreeResult, clip, channel, track, keyframe, pingPong,
+} from 'everlight-engine/animation'
+
+const speed = value => quantity('m/s', value)
+const motion = (height, tilt) => clip(
+  channel('heel', pingPong(track('m',
+    keyframe(seconds(0), quantity('m', 0)),
+    keyframe(seconds(0.5), quantity('m', height)),
+  ))),
+  channel('angle', track('deg',
+    keyframe(seconds(0), quantity('deg', tilt)),
+    keyframe(seconds(1), quantity('deg', tilt)),
+  )),
+)
+const stroll = blendTree('m/s',
+  blendAt(speed(0), motion(0, -10)),
+  blendAt(convert(quantity('km/h', 10.8), 'm/s'), motion(0.125, 20)),
+)
+const gait = blendTree(stroll, blendAt(speed(7), motion(0.375, 60)))
+const result = compileBlendTreeResult(gait)
+if (!result.ok) assert.fail(JSON.stringify(result.error))
+const pose = result.value.read(0.5, speed(5))
+if (!pose.ok) assert.fail(JSON.stringify(pose.error))
+assert.equal(pose.value.heel.value, 0.25)
+assert.equal(pose.value.angle.value, 40)
+console.log(JSON.stringify(gait))
+```
+
+저장한 선언은 `everlight-inspect gait.blendTree.json --at=500ms --driver=5`로 읽는다. `--driver`는 축의 단위를 따르며 생략하면 첫 기준점을 선택한다. `--ir`은 원래 단위 변환식을 보존한다.
+
+- `blendTree`에 한 단위로 계산되는 기준점 2~128개를 오름차순으로 넣는다. 범위를 벗어나면 양끝 클립 중 가까운 쪽을 선택한다. 같은 위치가 두 번 나오거나 순서가 뒤집히면 `animation.stopOrder`에 해당 기준점의 경로를 담는다. `blendTreeResult`는 합성 중에 받은 실패도 보존한다.
+- 첫 클립의 채널 이름과 단위가 출력 계약이다. 다음 클립의 채널 순서는 달라도 된다. 빠진 이름은 `animation.channelMissing`, 추가된 이름은 `animation.channelUnknown`, 단위가 다르면 `unit.mismatch`다. 각 트랙의 반복과 재생 시간은 그대로 유지된다. 회전도 선언한 각도 값을 선형 보간한다.
+- `plan.signals(time, speed)`는 같은 시계의 초 신호와 축 신호를 받는다. 필요한 채널을 `bind`로 골라 연결한다. 각 채널에는 `animation.blend` 연산 하나와 두 입력이 남는다. 실행할 때는 기준점을 이진 탐색하고 이웃한 트랙을 최대 두 개 읽는다. `npm run bench:animation`은 8개 기준점과 4개 채널을 3,600틱 동안 직접 합성한 `blend` 연쇄와 대조한다.
 
 ## 재생 규칙
 

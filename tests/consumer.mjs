@@ -201,6 +201,27 @@ try {
     const rigPlan=compileClip(rig)
     const pose:Result<Pose<typeof rig>>=rigPlan.read(.5)
     const tiltSignal:Signal<'deg','film'>=rigPlan.signals(headSignal).tilt
+    import {blendAt,blendTree,blendTreeResult,compileBlendTree} from 'everlight-engine/animation'
+    const restStop=blendAt(quantity('normalized',0),rig)
+    const motionStop=blendAt(quantity('normalized',1),rig)
+    const walkCycle=blendTree('normalized',restStop,motionStop)
+    const cyclePlan=compileBlendTree(walkCycle)
+    const liftChannel:Signal<'m','film'>=cyclePlan.signals(headSignal,amountSignal).height
+    const cyclePose:Result<Pose<typeof rig>>=cyclePlan.read(.25,quantity('normalized',1))
+    const mounted=blendTreeResult('normalized',ok(restStop),ok(motionStop))
+    if(mounted.ok) {
+      const tilt:Signal<'deg','film'>=compileBlendTree(mounted.value).signals(headSignal,amountSignal).tilt
+    }
+    // @ts-expect-error The driver has to use the declared axis unit.
+    cyclePlan.read(0,quantity('deg',1))
+    // @ts-expect-error Driver and playhead clocks have to match.
+    cyclePlan.signals(headSignal,atTick(physics,amountSignal))
+    // @ts-expect-error A spatial coordinate cannot drive the scalar axis directly.
+    cyclePlan.signals(headSignal,signal(ref('Cabin','amount'),normalized(),'film','stage'))
+    // @ts-expect-error Stop units cannot change on extension.
+    blendTree(walkCycle,blendAt(quantity('s',1),rig))
+    // @ts-expect-error The axis cannot introduce a new channel.
+    blendTree(walkCycle,blendAt(quantity('normalized',1),clip(channel('roll',liftTrack))))
     const carried=clipResult(ok(liftPart),ok(pitch))
     if(carried.ok) {
       const typedHeight:Signal<'m','film'>=compileClip(carried.value).signals(headSignal).height
@@ -346,7 +367,7 @@ try {
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
     import {fieldSchema} from 'everlight-engine/field'
-    import {trackSchema,clipSchema} from 'everlight-engine/animation'
+    import {trackSchema,clipSchema,blendTreeSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -357,7 +378,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -489,6 +510,7 @@ try {
     if (i===0)await writeFile(join(root,'lift.track.json'),text)
     if (i===2)await writeFile(join(root,'ride.signals.json'),text)
     if (i===3)await writeFile(join(root,'stride.clip.json'),text)
+    if (i===4)await writeFile(join(root,'gait.blendTree.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -535,6 +557,23 @@ try {
   assert.deepEqual(stride.pose.clearance,{kind:'quantity',unit:'m',value:0.16})
   assert.deepEqual(stride.pose.pitch,{kind:'quantity',unit:'deg',value:5})
   assert.equal(inspect('stride.clip.json','--ir').channels[0].track.mode,'pingPong')
+  const treePreview=inspect('gait.blendTree.json','--at=500ms','--driver=5')
+  assert.deepEqual(treePreview.blendTree.stops,[0,3,7])
+  assert.deepEqual(treePreview.driver,{kind:'quantity',unit:'m/s',value:5})
+  assert.deepEqual(treePreview.pose.heel,{kind:'quantity',unit:'m',value:0.25})
+  assert.deepEqual(treePreview.pose.angle,{kind:'quantity',unit:'deg',value:40})
+  assert.equal(inspect('gait.blendTree.json','--ir').stops[1].clip.kind,'clip')
+  assert.deepEqual(inspect('--schema=blendTree'),JSON.parse(await readFile('docs/blendTree.schema.json','utf8')))
+  for(const [file,flag,code] of [
+    ['gait.blendTree.json','--driver=0x10','animation.driver'],
+    ['gait.blendTree.json','--driver=1e500','animation.driver'],
+    ['stride.clip.json','--driver=1','animation.option'],
+    ['--schema=clip','--driver=0','animation.option'],
+  ]) {
+    const result=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs',file,flag],{cwd:root,encoding:'utf8'})
+    assert.equal(result.status,1,result.stderr)
+    assert.equal(JSON.parse(result.stdout).error.code,code)
+  }
   await writeFile(join(root, 'harbor.mjs'), `
     import { game, entity, component, ref } from 'everlight-engine/composition'
     import { trial, trials } from 'everlight-engine/trials'

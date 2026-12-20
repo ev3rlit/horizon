@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 여러 클립을 속도 축 하나로 합성
+
+- `bb8ff93` 이후 `src/engine/animation/{tree,blend,clip,index}.ts`와 `signals/{schema,transform}.ts`, `composition/algebra.ts`, `language/links.ts`에 단위가 있는 `blendAt`·`blendTree`와 `animation.blend` 연산을 추가했다. 채널 이름·단위를 검사하고 최초 클립 순서로 출력한다. 비교에 쓰는 축과 트랙 시간은 독립적인 스칼라 입력이고 시계가 같아야 한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, [사용 예제](../animation.ko.md), 스키마 4개와 `tests/{consumer,schema-contracts}.mjs`를 갱신했다. 공유 파일의 다른 변경과 `docs/world.schema.json`은 제외한다.
+- `artifacts/engine/tree-size-red.log`에서 정확히 걷기 속도에 도달하면 채널 순서가 바뀌고 합성 단계 한도를 넘던 문제를 재현했다. `tests/composition-blend-tree.test.ts`는 JSON·YAML 각각 512틱의 독립 수식과 ECS 복구·오류 위치·배포된 IR 변조를 검사한다. 128개 기준점도 채널당 한 호출이다. `tree-contracts.log`에 스키마 38개와 정상·오류 각 31건, `tree-checked.log`에 11개 월드, `tree-closed.log`에 타입·합성 554건, `tree-guide.log`에 문서 예제 5개, `tree-portable.log`에 별도 설치 SDK·검사기 통과를 남겼다. 잘못된 NaN 입력은 스키마가 먼저 거부해 `schema.invalid`와 `driver.value`를 검사한다.
+- `npm run bench:animation`은 8개 기준점·4개 채널·3,600틱의 모든 결과를 기존 합성과 비교한다. `tree-linked-types.log`에서 M1 Max, Node 24.18, 예열 후 ABBA 순으로 각 8회 측정했다. 이 입력에서 한 틱의 효과 64→12개, 실행 중앙값 38.108→5.653 ms였다. `npm run bench:composition`의 별도 기준선·실행은 `tree-bench-before.log`와 `tree-linked-types.log`에 있다.
+- 다음은 Studio와 언어 서버의 블렌드 트리 지원이다. `tree-review-red.log`에서 현재 미지원인 원문 진단·채널 탐색·자세 미리보기 5개를 먼저 실패시켰다. 시각을 고정하고 축을 옮길 때 선언을 다시 컴파일하지 않고 같은 자세를 얻어야 한다.
+
 ## 2026-12-20 KST · 경계값에서 거부되던 속도 변환 수정
 
 - `a6c5953` 뒤 `src/engine/units/{catalog,index}.ts`와 `signals/transform.ts`에서 측정식·신호 구간·실행기가 같은 환산 비율과 연산 순서를 쓰게 했다. 기준 속도는 km/h이고 m/s와의 비율은 3.6이다. 더 큰 눈금으로 바꿀 때는 비율로 직접 나눈다. [단위 문서](../units.ko.md)에 기존 산술 명령과 다시 컴파일한 선언의 반올림 차이를 기록했다.

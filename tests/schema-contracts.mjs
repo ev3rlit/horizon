@@ -18,6 +18,9 @@ import {
 import {
   channel,
   clip,
+  blendAt,
+  blendTree,
+  compileBlendTree,
   track,
   keyframe,
   pingPong,
@@ -97,6 +100,31 @@ const lift = signals(
 )
 accept('signals', lift, 'clock-driven track')
 const level = signal(ref('Control', 'amount'), range(0, 1), 'simulation')
+const cycle = blendTree(
+  'normalized',
+  blendAt(quantity('normalized', 0), animation),
+  blendAt(quantity('normalized', 1), animation),
+)
+accept('blendTree', cycle, 'speed-dependent altitude')
+reject('blendTree', cycle, 'missing axis value', (data) => {
+  delete data.stops[1].at.value
+})
+reject('blendTree', cycle, 'nested clip with no track', (data) => {
+  delete data.stops[0].clip.channels[0].track
+})
+const driven = compileBlendTree(cycle).signals(playhead, level)
+const mounted = signals(
+  'Motion',
+  game(timer.entities, entity('Control', component('amount', 0.5), component('y', 0))),
+  bind(inlet(ref('Control', 'y'), range('m', 0, 5), tick), atTick(tick, driven.altitude)),
+)
+accept('signals', mounted, 'single projected blend channel')
+reject('signals', mounted, 'invalid nested key in projected channel', (data) => {
+  delete data.bindings[0].signal.steps[0].channel.stops[1].track.keys[0].value.at
+})
+reject('signals', mounted, 'driver requires a source', (data) => {
+  delete data.bindings[0].signal.steps[0].driver.source
+})
 const varied = blend(animate(curve, playhead), animate(curve, playhead), clamp(level, range(0.25, 0.75)))
 const modulated = signals(
   'Mixer',

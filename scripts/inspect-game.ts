@@ -74,7 +74,7 @@ import {
   until,
 } from '../src/engine/trials'
 import { nodeWorkers } from '../src/engine/trials/node'
-import { measureSchema, measureKindSchema, measureResult } from '../src/engine/units'
+import { measureSchema, measureKindSchema, measureResult, quantity } from '../src/engine/units'
 import { signalsSchema, compileSignals, type SignalPlan } from '../src/engine/signals'
 import {
   compileTrack,
@@ -83,6 +83,9 @@ import {
   compileClip,
   clipSchema,
   inspectClip,
+  compileBlendTree,
+  inspectBlendTree,
+  blendTreeSchema,
 } from '../src/engine/animation'
 import { compileField, fieldSchema, inspectField } from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
@@ -151,6 +154,7 @@ async function inspect() {
     options: {
       help: { type: 'boolean', short: 'h' },
       at: { type: 'string' },
+      driver: { type: 'string' },
       clock: { type: 'string' },
       data: { type: 'string' },
       query: { type: 'string' },
@@ -184,6 +188,7 @@ async function inspect() {
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure|field> [--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
+        'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
         'everlight-inspect <meter|motion> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
@@ -202,12 +207,16 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.driver !== undefined && Object.keys(values).some((key) => !['at', 'driver'].includes(key)))
+    throw new EngineFault(
+      issue('animation.option', { phase: 'validation', context: { option: 'driver' } }),
+    )
   if (values.workers !== undefined) {
     const option = Object.keys(values).find((key) => key !== 'workers' && key !== 'at')
     if (option)
@@ -289,6 +298,7 @@ async function inspect() {
         'field',
         'track',
         'clip',
+        'blendTree',
         'ui',
       ])
       .parse(values.schema)
@@ -329,6 +339,7 @@ async function inspect() {
       field: fieldSchema,
       track: trackSchema,
       clip: clipSchema,
+      blendTree: blendTreeSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -343,6 +354,40 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'blendTree') {
+    const option = Object.keys(values).find(
+      (key) => key !== 'ir' && (values.ir || !['at', 'driver'].includes(key)),
+    )
+    if (option)
+      throw new EngineFault(issue('animation.option', { phase: 'validation', context: { option } }))
+    const plan = compileBlendTree(document)
+    if (values.ir) return plan.ir
+    const time = values.at === undefined ? 0 : elapsed(values.at)
+    const input = values.driver
+    const number = input === undefined ? plan.stops[0] : Number(input)
+    if (
+      !Number.isFinite(number) ||
+      (input !== undefined && !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))
+    )
+      throw new EngineFault(
+        issue('animation.driver', { kind: 'rejection', phase: 'validation', path: ['driver'] }),
+      )
+    const driver = quantity(plan.ir.unit, number)
+    const pose = plan.read(time, driver)
+    if (!pose.ok) throw new EngineFault(pose.error)
+    return {
+      ok: true,
+      kind: 'blendTree',
+      blendTree: inspectBlendTree(plan),
+      time,
+      driver,
+      pose: pose.value,
+    }
+  }
+  if (values.driver !== undefined)
+    throw new EngineFault(
+      issue('animation.option', { phase: 'validation', context: { option: 'driver' } }),
+    )
   if (
     document &&
     typeof document === 'object' &&
