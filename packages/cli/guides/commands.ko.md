@@ -438,6 +438,26 @@ node -e "const a=require('node:assert/strict'), v=require('./fall.midnight.json'
 
 `validate scenario`는 배선이 있으면 `links`에 연결 수를 표시한다. `explain`, `simulate`, `replay`의 `links`에는 각 연결의 규칙, 출발점, 도착점, 출력 범위가 들어 있다. 원문을 보관하려면 `validate scenario --pass-through`를 쓴다. `compile scenario`가 만드는 IR에는 배선이 게임 규칙으로 들어가므로 원문의 연결 목록은 생략된다.
 
+### 공개 포트와 사용 규칙 찾기
+
+`get ports`는 게임에 공개된 입출력만 보여 준다. 예제에서 `Stone.gravity`는 입력 포트이고 `Stone.height`와 `Stone.velocity`는 내부 값이다. 연결 뒤의 게임 IR이나 저장한 세션에도 포트와 규칙의 요구 조건이 남는다.
+
+```sh
+everlight get ports -f fall.ir.json --direction input --unit m/s2 --json
+everlight inspect port Stone.gravity -f fall.ir.json --json > gravity.port.json
+everlight explain rule 'Link#physics' -f fall.ir.json --json
+everlight export port Music.amplitude -f fall.ir.json --emit signal --pass-through > music.out.json
+everlight export port Stone.gravity -f fall.ir.json --emit inlet --pass-through > stone.in.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./gravity.port.json').value.uses[0].rule,'Link#physics')
+  a.deepEqual(require('./music.out.json'), require('./amplitude.signal.json'))
+  a.deepEqual(require('./stone.in.json'), require('./gravity.inlet.json'))"
+```
+
+- `--entity Stone`으로 소유자를 고른다. `--direction input`과 `--direction output`에는 양방향 포트도 포함된다. 양방향만 고르려면 `--direction both`를 쓴다.
+- `inspect port`의 `uses`는 해당 포트를 명시적으로 요구하는 규칙이다. `matched`는 전체 개수다. `--offset`과 `--limit`으로 사용처나 포트 목록을 나눠 읽는다. `path`는 연결된 게임 IR 안의 경로다.
+- `export port`의 기본 결과는 방향·범위·좌표계·시계를 담은 `get schema port` 형식이다. `--emit signal`은 출력, `--emit inlet`은 입력 방향이 있어야 한다. 저장한 세션을 읽으려면 파일 대신 `--session <이름>`을 지정한다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.

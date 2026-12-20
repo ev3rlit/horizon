@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { gameSchema, type GamePlan } from './core.js'
+import { portUseSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
 import { assertSessionSource } from './checkpoints.js'
 import { sessionRef } from './journal.js'
@@ -10,9 +11,9 @@ import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
 import { systemRecipes } from './system-authoring.js'
 
-const view = { ...readFile, session: 'optional' } as const
-const context = { session: sessionRef.optional() }
-const list = z.strictObject({
+export const view = { ...readFile, session: 'optional' } as const
+export const context = { session: sessionRef.optional() }
+export const list = z.strictObject({
   ...author,
   entity: entityId.optional(),
   offset: z.int().nonnegative().optional(),
@@ -30,9 +31,9 @@ const bound = z.strictObject({
   trigger: rule.shape.trigger,
 })
 const ids = z.array(z.string())
-const page = <S extends z.ZodType>(item: S) =>
+export const page = <S extends z.ZodType>(item: S) =>
   z.strictObject({ matched: z.int().nonnegative(), items: z.array(item), ...context })
-function slice<T>(rows: Iterable<T>, { offset = 0, limit = 100 }: z.output<typeof list>) {
+export function slice<T>(rows: Iterable<T>, { offset = 0, limit = 100 }: z.output<typeof list>) {
   let matched = 0
   const items: T[] = []
   for (const row of rows) {
@@ -42,7 +43,7 @@ function slice<T>(rows: Iterable<T>, { offset = 0, limit = 100 }: z.output<typeo
   return { matched, items }
 }
 
-async function inspect({ env, command }: Call, args: Playback & { entity?: string }) {
+export async function inspect({ env, command }: Call, args: Playback & { entity?: string }) {
   assertSessionSource(command)
   const source = await inspectPlan(env, args, command.context.session)
   if (args.entity && !source.plan.ir.entities.some((row) => row.id === args.entity))
@@ -101,7 +102,9 @@ function* ruleRows(plan: GamePlan, entity?: string, system?: string) {
 }
 function ruleDeclaration(plan: GamePlan, id: string) {
   const path = plan.graph.rules.find((row) => row.id === id)?.path
-  if (!path) return
+  return path && ruleAt(plan, path)
+}
+export function ruleAt(plan: GamePlan, path: LinkedRule['path']) {
   const [group, index, section, ruleIndex] = path
   if (
     (group !== 'entities' && group !== 'systems') ||
@@ -148,6 +151,7 @@ const ruleResource: Resource = {
         emits: ids,
         failures: z.array(z.json()),
         handlers: z.array(z.json()),
+        ports: z.array(portUseSchema).optional(),
         ...context,
       }),
       async run(call, args) {
@@ -156,7 +160,8 @@ const ruleResource: Resource = {
         const row = plan.graph.rules.find((r) => r.id === id)
         if (!row) reject('rule.missing', ['resource', 'id'], '연결된 규칙을 찾을 수 없습니다.', { id })
         const system = owner(plan, row)
-        return { ...row, ...(system && { system }), ...ref }
+        const ports = ruleAt(plan, row.path)?.ports
+        return { ...row, ...(system && { system }), ...(ports && { ports }), ...ref }
       },
     }),
   ],

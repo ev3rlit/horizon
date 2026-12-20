@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H74 · 공개 포트와 연결된 규칙의 양방향 조회
+
+- `packages/cli/src/{core-signals,ports,members,declarations}.ts`, `tests/{ports.test.ts,browser-sdk.mjs}`, README·명령 가이드. `get ports`의 단위·소유자·방향 필터와 페이지, `inspect port`의 규칙별 사용처, `explain rule`의 요구 조건, `export port --emit contract|signal|inlet`을 같은 IR에서 읽는다. 공개 조건이 없는 칸은 추정하지 않는다. 세션 내용을 바꾸지 않는다.
+- 구현 전 5건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{ports,signal-authoring}.test.ts` 8건 통과. `npm --prefix packages/cli run test:browser`에서 설치본 문서 예제 76개, 링크 56개, Chrome Worker 응답 70건이 통과했다(`phase-h74-browser.json`). 이 빌드 후 다른 세션의 공간 필드 추가와 겹친 가져오기를 별도 포트 어댑터로 옮겼다.
+- `node --import tsx --test packages/cli/tests/*.test.ts`에서는 공간 필드 어댑터 편집 중 `fieldSummarySchema` 모듈 로딩이 한 파일에서 실패했다(`phase-h74.log`). 위 8건에 해당 파일 전체를 포함했다. 전체 재검사는 다음 단위에서 수행한다. 다음은 새 코어 공개 경로 `everlight-engine/field`를 빌드에 연결하고 설치본에서 포트·필드 양쪽을 확인한다.
+
 ## 2026-12-20 KST · H73 · 시나리오의 연결 정보와 시계 경계
 
 - `packages/cli/src/{core,program,declarations}.ts`, `examples/fall.scenario.yaml`, `tests/{scenario-wiring.test.ts,browser-sdk.mjs}`, `guides/commands.ko.md`. `compileScenario`의 `links`를 원문에서만 전달한다. `validate`는 연결 수, `explain`·`simulate`·`replay`는 규칙·주소·범위를 제공한다. 실행 결과 스키마도 리소스별로 구분하고 `get schema wiring`을 추가했다. IR에서 연결을 역추정하지 않는다.

@@ -38,6 +38,7 @@ import { operation, type Resource } from './registry.js'
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
+import { portResource } from './ports.js'
 import { signalRecipes } from './signal-authoring.js'
 import { createMeter, createMotion } from './physical-authoring.js'
 import { pcmSchema, queryMeter } from './pcm.js'
@@ -425,6 +426,7 @@ export const declarations = [
   executable('meter'),
   executable('motion'),
   ...memberResources,
+  portResource,
   replay,
   snapshot,
 ]

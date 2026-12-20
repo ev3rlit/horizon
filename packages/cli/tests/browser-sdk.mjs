@@ -511,6 +511,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'gravity-requirements',
+      verb: 'inspect',
+      resource: { kind: 'port', id: 'Stone.gravity' },
+      arguments: { file: drop },
+    },
+    {
+      ...request,
       requestId: 'linked-fall',
       verb: 'replay',
       resource: { kind: 'scenario' },
@@ -936,6 +943,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.equal(byId.get('gravity-requirements').value.uses[0].rule, 'Link#physics')
     assert.equal(byId.get('linked-fall').value.links[0].target, 'Stone.gravity')
     assert.equal(byId.get('linked-fall').value.state.values['Stone.height'], 97.875)
     assert.ok(Math.abs(byId.get('free-fall').value.state.values['Stone.height'] - 98) < 1e-10)
