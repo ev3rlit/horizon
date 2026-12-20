@@ -136,6 +136,11 @@ test('local vs qualified identifiers and argument conditions are checked in emit
   const expression = cmd([...column, 'speed', '--expression', 'speed.json'])
   assert.ok(create.safeParse(initial).success && create.safeParse(expression).success)
   assert.ok((await execute(initial, readOnly, registry)).ok)
+  const typed = cmd([...column, 'Health', '--type', 'health.yaml'])
+  assert.ok(create.safeParse(typed).success)
+  const blocked = await execute(typed, readOnly, registry)
+  assert.ok(!blocked.ok)
+  assert.equal(blocked.error.code, 'permission.denied')
   const denied = await execute(expression, readOnly, registry)
   assert.ok(!denied.ok)
   assert.equal(denied.error.code, 'permission.denied')
@@ -147,6 +152,9 @@ test('local vs qualified identifiers and argument conditions are checked in emit
     ['speed', '--initial', '0', '--min', '0'],
     ['speed', '--initial', '1', '--max', '2'],
     ['speed', '--expression', 'x', '--initial', '1'],
+    ['Health', '--type', 'type.json', '--initial', '0'],
+    ['Health', '--type', 'type.json', '--expression', 'x'],
+    ['Health', '--type', 'type.json', '--min', '0', '--max', '10'],
     ['speed', '--expression', 'x', '--min', '0', '--max', '1'],
   ]) {
     const invalid = cmd([...column, ...tail])

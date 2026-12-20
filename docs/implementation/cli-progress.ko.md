@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E2 · 타입과 개별 생성값의 선언 및 배치 (EML-2·3·8)
+
+- `src/{core,component-authoring,entity-authoring,members}.ts`에서 `create component Health --type health.yaml`, `create values Health --stdin`, `compose entity Rowan -f elite.json --with -`를 같은 선언 경로에 연결했다. 공개 `valueTypeSchema`·`valuesSchema`로 검사하고 `component()`·`values()`·`entityResult()`·`gameResult()`에 전달한다. `--initial`·`--expression`·`--type`은 상호 배타적이며 타입 파일을 열기 전에 권한을 확인한다. `values`는 합성 조각이며 이름 있는 멤버의 교체 대상으로 처리하지 않는다.
+- `tests/{typed-components.test.ts,component-authoring.test.ts,schema-contracts.mjs}`. 구현 전 `option.unknown` 2건을 확인했다. 권한이 없는 테스트에서 빈 Character는 공개 함수로 만들고, 파일을 소비하는 각 단계는 읽기 권한으로 실행했다. CLI와 직접 작성한 IR이 같고 실행값은 Rowan 120/150·0.8, Mira 150/150·1이다. 필수 Mass 누락은 조각 단계에서 통과하고 배치 시 `component.input`이며 Stone은 10이다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{typed-components,entity-authoring,component-authoring,completion-conditions}.test.ts` 14/14(116개 명령, 부분 입력 11,266개), `npm --prefix packages/cli run test:schemas` 1,047개 컴파일·1,666개 수락·1,829개 거절 통과. 신규 API는 아직 미커밋 코어에 있어 공개 tar 설치 검증은 대기다. 다음은 `inspect entity`와 `get components`에서 누락되는 수치 필드·태그를 복구하는 일이다.
+
 ## 2026-12-20 KST · E1 · 엔티티 합성 출처와 선택적 포트 소비자 정리 (EML-2·3·8)
 
 - `docs/entity-modeling-refactoring-prompt.ko.md` 전문과 연계 설계·판정표·사례 A를 읽고 CLI에 한정해 반영한다. 새 명령군이나 이전 형식 변환기를 두지 않는다. 코어 진행 기록·판정표는 해당 세션이 관리한다. `artifacts/cli/entity-baseline-{status,stat}`에 `c11d49c` 기준 공유 상태를 분리했다. Node 24.18.0과 npm 11.16.0이다.

@@ -709,9 +709,38 @@ try {
     examples + 'ripple.elapsed.yaml',
   ])
   assert.equal(radius.value.kind, 'derive')
+  {
+    const input = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+    const shape = {
+      type: 'struct',
+      fields: {
+        current: { type: 'number', default: 100, min: 0 },
+        nested: { type: 'struct', fields: { order: { type: 'integer', default: 1 } } },
+      },
+    }
+    const health = await success(['create', 'component', 'Health', '--type', '-'], input(shape))
+    assert.deepEqual(health.value, { kind: 'data', id: 'Health', schema: shape })
+    const layer = await success(['create', 'values', 'Health', '--stdin'], input({ current: 120 }))
+    assert.deepEqual(layer.value, { kind: 'values', component: 'Health', value: { current: 120 } })
+    const invalid = structuredClone(health)
+    invalid.value.schema.fields.nested.fields.order.min = 'zero'
+    sample(key('create', 'component', 'response'), 'typed nested field minimum', invalid, false)
+    const base = { kind: 'entity', id: 'Character', components: [health.value], rules: [] }
+    const added = await success(['compose', 'entity', 'Rowan', '-f', 'base.json', '--with', '-'], {
+      ...input(layer.value),
+      read: async (name) => {
+        assert.equal(name, 'base.json')
+        return JSON.stringify(base)
+      },
+    })
+    assert.deepEqual(added.value.values, { Health: { current: 120 } })
+  }
   await success(['export', 'component', 'Scout.speed', '-f', scoutDoc.arguments.file])
   for (const [label, argv] of [
     ['no initial state', ['create', 'component', 'radius']],
+    ['typed and stored', ['create', 'component', 'Health', '--type', '-', '--initial', '1']],
+    ['typed and derived', ['create', 'component', 'Health', '--type', '-', '--expression', 'x.json']],
+    ['bounds on type', ['create', 'component', 'Health', '--type', '-', '--min', '0', '--max', '1']],
     [
       'conflicting sources',
       ['create', 'component', 'radius', '--initial', '0', '--expression', 'x.json'],

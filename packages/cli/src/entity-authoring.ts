@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { assembleEntity, gameSchema, override } from './core.js'
+import { assembleEntity, gameSchema, override, valuesSchema } from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { remapSource, mapSources } from './locations.js'
@@ -10,7 +10,7 @@ import { operation } from './registry.js'
 const entity = gameSchema.shape.entities.element
 const { components, rules, relations, id } = entity.shape
 const members = [...components.element.options, relations.unwrap().element] as const
-const part = z.discriminatedUnion('kind', [entity, ...members, rules.element])
+const part = z.discriminatedUnion('kind', [entity, ...members, rules.element, valuesSchema])
 // An anonymous rule has no stable replacement identity.
 const replacement = z.discriminatedUnion('kind', [...members, rules.element.extend({ id })])
 export const entitySchemas = {
@@ -136,7 +136,7 @@ export const entityRecipes = [
       id: 'required',
       summary:
         verb === 'compose'
-          ? 'Combine an entity template with other templates, components, rules or relations'
+          ? 'Compose entities, components, creation values, rules or relations'
           : 'Replace named members while retaining their order in a new entity template',
       args: z.strictObject({
         ...source,

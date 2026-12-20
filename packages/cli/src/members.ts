@@ -11,7 +11,7 @@ import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
 import { ruleRecipes } from './rule-authoring.js'
 import { systemRecipes } from './system-authoring.js'
-import { createComponent, qualifiedComponent } from './component-authoring.js'
+import { createComponent, qualifiedComponent, valueResource } from './component-authoring.js'
 
 export const view = { ...readFile, session: 'optional' } as const
 export const context = { session: sessionRef.optional() }
@@ -366,4 +366,4 @@ const componentResource: Resource = {
   ],
 }
 
-export const memberResources = [systemResource, componentResource, ruleResource]
+export const memberResources = [systemResource, componentResource, valueResource, ruleResource]
