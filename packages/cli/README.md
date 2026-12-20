@@ -115,9 +115,12 @@ node --import tsx --test packages/cli/tests/*.test.ts
 npm --prefix packages/cli run test:consumer
 npm --prefix packages/cli run test:browser
 npm --prefix packages/cli run test:worlds
+npm --prefix packages/cli run test:audio
 npm --prefix packages/cli run bench
 npm --prefix packages/cli run bench:authoring
 ```
+
+`test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 물체의 마지막 높이·속도와 중간에 저장해 다시 시작한 결과도 확인한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
 
 `bench:authoring`은 같은 드론의 복귀 행동을 [공개 API 코드](examples/flight.mjs)와 [명령 JSON](examples/flight.command.json)으로 만든다. 각 2회 준비 후 순서를 바꾸며 새 프로세스를 20회씩 실행한다. 두 결과의 IR, 직행·우회·도착 상태의 경로와 착륙 출력 1회를 확인한다. 잘못된 도착 행동도 검사가 잡는지 먼저 확인한다. `artifacts/cli/authoring.json`에 두 입력의 바이트 수와 줄 수, 프로세스 시작부터 결과 수신·공통 검사기의 첫 판단·모든 시나리오 검증까지의 시간을 따로 기록한다. 지도와 도메인은 양쪽이 공유한다.
 
