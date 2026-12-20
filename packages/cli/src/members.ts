@@ -32,7 +32,9 @@ const bound = z.strictObject({
   system: entityId.optional(),
   path: locationSchema.shape.path,
   trigger: rule.shape.trigger,
-  watches: ids.describe('Trigger dependencies of a rising edge, excluding action-only reads').optional(),
+  watches: ids
+    .describe('Dependencies of an edge or value change, excluding action-only reads')
+    .optional(),
 })
 export const page = <S extends z.ZodType>(item: S) =>
   z.strictObject({ matched: z.int().nonnegative(), items: z.array(item), ...context })

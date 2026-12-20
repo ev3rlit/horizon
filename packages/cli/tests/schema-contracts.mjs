@@ -437,7 +437,7 @@ try {
     await success(['create', 'trigger', 'deadline', 'due', '--via', 'bell'])
     sample(
       key('create', 'trigger', 'command'),
-      'only a deadline follows a relation',
+      'an absolute timer cannot follow a relation',
       request(['create', 'trigger', 'at', '1s', '--via', 'bell']),
       false,
     )
@@ -452,6 +452,45 @@ try {
       const list = await success(['get', 'timers', ...args, '--at', at])
       assert.equal(list.value.matched, due === null ? 0 : 1)
     }
+  }
+  {
+    const trigger = ['create', 'trigger', 'changed', 'health']
+    for (const direction of ['any', 'increase', 'decrease']) {
+      const read = await success([...trigger, '--via', 'guard', '--direction', direction])
+      assert.equal(read.value.direction, direction)
+    }
+    for (const args of [
+      [...trigger, '--direction', 'less'],
+      [...trigger, '--count', '1'],
+      ['create', 'trigger', 'deadline', 'due', '--direction', 'any'],
+    ]) {
+      sample(
+        key('create', 'trigger', 'command'),
+        'invalid transition ' + args.join(' '),
+        request(args),
+        false,
+      )
+    }
+    const file = ['-f', examples + 'health.game.yaml']
+    const row = await success(['explain', 'rule', 'Panel#hit', ...file])
+    assert.deepEqual(row.value.watches, ['Beacon.health'])
+    const snapshot = await success([
+      'create',
+      'snapshot',
+      ...file,
+      '--replay',
+      examples + 'health.replay.json',
+      '--tick',
+      '500000',
+    ])
+    const resumed = await success(['inspect', 'snapshot', '--stdin', '--tick', '750000'], {
+      ...env,
+      stdin: async () => JSON.stringify(snapshot.value),
+    })
+    assert.deepEqual(
+      resumed.value.outputs.map((o) => o.value),
+      [5, 0],
+    )
   }
   const liftClock = examples + 'lift.playhead.yaml'
   for (const verb of ['validate', 'explain', 'simulate'])

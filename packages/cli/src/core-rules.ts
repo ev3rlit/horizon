@@ -3,14 +3,29 @@ import * as composition from '../../../src/engine/composition/index.js'
 
 // A consumer may still link the preceding core package. Never register a
 // trigger that its engine cannot construct and execute.
+const triggers =
+  composition.gameSchema.shape.entities.element.shape.rules.element.shape.trigger.options[0].options
 export const deadline =
   typeof composition.deadline === 'function' &&
-  composition.gameSchema.shape.entities.element.shape.rules.element.shape.trigger.options[0].options.some(
-    (schema) => schema.shape.kind.value === 'deadline',
-  )
+  triggers.some((schema) => schema.shape.kind.value === 'deadline')
     ? composition.deadline
     : undefined
 export const deadlineModes = deadline ? (['deadline'] as const) : ([] as const)
+
+const transition = triggers.find(
+  (item): item is Extract<(typeof triggers)[number], { shape: { direction: unknown } }> =>
+    item.shape.kind.value === 'changed',
+)
+const builders = {
+  any: composition.changed,
+  increase: composition.increased,
+  decrease: composition.decreased,
+}
+export const change =
+  transition && Object.values(builders).every((fn) => typeof fn === 'function')
+    ? { directions: transition.shape.direction, builders }
+    : undefined
+export const changeModes = change ? (['changed'] as const) : ([] as const)
 export {
   at,
   atomic,

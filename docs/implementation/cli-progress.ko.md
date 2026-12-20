@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H109 · 실제로 바뀐 열만 감지하는 규칙
+
+- `packages/cli/src/{core-rules,triggers,members}.ts`와 `examples/health.{game.yaml,replay.json}`, `tests/{transitions.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, 명령 가이드. `dd411ca`의 공개 `changed`·`increased`·`decreased`와 방향 스키마가 있으면 `create trigger changed Beacon.health --direction decrease`를 등록한다. 지역 참조, 다른 엔티티, 관계를 통한 열을 지원한다. `explain rule`의 `watches`는 행동이 읽은 열과 구별된다.
+- 구현 전 4건 실패. 0초 입력은 `create()` 호출 중에 이미 실행돼 거부된 프레임을 비교할 수 없었다. 공개 `prepare()` 뒤 0틱 진행으로 맞췄다. 전용 tsc, `node --import tsx --test packages/cli/tests/{transitions,triggers,completion-conditions,deadlines,members,event-fields,markers}.test.ts` 30건, `npm --prefix packages/cli run test:schemas` 662개·수락 658건·거부 795건과 가이드 통과. 실제 감소 25·5 이후 추가 피해와 상쇄·거부는 무출력, 10 회복 뒤 복원한 지연 효과는 5·0을 전달했다. 전후 값 방향을 바꾼 저장본은 `runtime.continuation`으로 거부됐다. Chrome 검증은 다음 설치본에 포함한다.
+- 다음은 소스와 아카이브에 확인한 `80b2330`의 `observeSignal`이다. 신호의 읽기 목록과 단위·좌표계·시계를 설명하고 스냅샷이나 세션 변경 없이 재생 위치를 읽어야 한다.
+
 ## 2026-12-20 KST · H108b · 효과로 마커를 만들고 개별 예약 검사하기
 
 - `packages/cli/src/{core-animation,declarations,markers,ordered-parts,playhead-authoring,program}.ts`, `tests/{markers.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드. `create`·`compose`·`get`·`export`·`inspect marker`, `create`·`compose playhead --markers`를 등록했다. 영향받은 제어와 마커는 각 입력 문서로 연결한다. 순번은 `sourcePath`로 생성 규칙에 연결하고 현재 시각·위치·예약은 실제 게임과 `timerQueue()`에서 읽는다.

@@ -494,6 +494,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const stone = builtins + 'stone.motion.yaml'
   const gaitTree = builtins + 'gait.blendTree.yaml'
   const gaitTargets = builtins + 'gait.inlets.yaml'
+  const healthGame = builtins + 'health.game.yaml',
+    healthReplay = builtins + 'health.replay.json'
+  for (const file of [healthGame, healthReplay]) files.push([file, await get(join(dir, file))])
   const arrival = builtins + 'arrival.playhead.yaml'
   const liftClock = builtins + 'lift.playhead.yaml',
     liftInputs = builtins + 'lift.controls.json'
@@ -573,6 +576,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'timer', id: 'Bell#notify' },
       arguments: { file: bellGame, replay: bellReplay, at: '625ms' },
+    },
+    {
+      ...request,
+      requestId: 'panel-trigger',
+      verb: 'create',
+      resource: { kind: 'trigger' },
+      arguments: { mode: 'changed', value: 'Beacon.health', direction: 'decrease' },
+    },
+    {
+      ...request,
+      requestId: 'panel-hit',
+      verb: 'explain',
+      resource: { kind: 'rule', id: 'Panel#hit' },
+      arguments: { file: healthGame },
+    },
+    {
+      ...request,
+      requestId: 'health-play',
+      verb: 'replay',
+      resource: { kind: 'game' },
+      arguments: { file: healthGame, replay: healthReplay, tick: 750000 },
     },
     {
       ...request,
@@ -1366,6 +1390,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['play', 'pause', 'resume', 'seek', 'stop'],
     )
     assert.deepEqual(byId.get('lift-extract').value, liftOps[3].seconds)
+    assert.deepEqual(byId.get('panel-hit').value.trigger, byId.get('panel-trigger').value)
+    assert.deepEqual(
+      byId.get('health-play').value.outputs.map((o) => o.value),
+      [25, 5, 10, 5, 0],
+    )
     const bell = byId.get('bell-due').value
     assert.equal(bell.due, 750000)
     const exact = byId.get('bell-exact').value

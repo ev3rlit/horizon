@@ -9,6 +9,8 @@ import {
   numberInput,
   deadline,
   deadlineModes,
+  change,
+  changeModes,
 } from './core-rules.js'
 import { componentLocation } from './component-authoring.js'
 import { samplingFrequency, timing } from './cadence.js'
@@ -49,6 +51,7 @@ const modes = z.enum([
   repeated.shape.kind.value,
   rate.shape.kind.value,
   ...deadlineModes,
+  ...changeModes,
 ])
 const fields = orderedParts(fieldSchema)
 const [whole, real] = fieldSchema.shape.input.options
@@ -103,7 +106,13 @@ function eventTrigger(current: z.output<typeof named>, extra: SourceDocument, ba
 
 const timerArguments = z.strictObject({
   mode: modes,
-  value: text.describe('Event name, elapsed time, interval or timer component').optional(),
+  value: text.describe('Event name, elapsed time, interval or component to observe').optional(),
+  ...(deadline || change
+    ? { via: named.shape.name.describe('Relation to the observed component').optional() }
+    : {}),
+  ...(change
+    ? { direction: change.directions.describe('Effective change to observe (default any)').optional() }
+    : {}),
   count: timing.shape.frequency.optional(),
   window: timing.shape.window,
   label: named.shape.label,
@@ -114,20 +123,16 @@ const triggerResource: Resource = {
   kind: 'trigger',
   aliases: ['triggers'],
   schemas: { trigger },
-  summary: 'A game event, timer or condition for a rule or playback control',
+  summary: 'A game event, timer, change or condition for a rule or playback control',
   operations: [
     operation({
       verb: 'create',
       effect: 'read',
       permissions: ['read'],
       argumentPermissions: { fields: ['filesystem'] },
-      summary: 'Declare a named event or a game timer',
+      summary: 'Declare an event, timer or component change',
       positional: ['mode', 'value'],
-      args: deadline
-        ? timerArguments.extend({
-            via: named.shape.name.describe('Relation to a deadline component').optional(),
-          })
-        : timerArguments,
+      args: timerArguments,
       conditions: [
         {
           when: 'mode',
@@ -136,7 +141,10 @@ const triggerResource: Resource = {
           otherwise: { require: ['value'], exclude: ['count', 'window'] },
         },
         { when: 'mode', is: 'event', otherwise: { exclude: ['label', 'fields'] } },
-        ...deadlineModes.map((is) => ({ when: 'mode', is, otherwise: { exclude: ['via'] } })),
+        ...modes.options
+          .filter((mode) => (deadline || change) && mode !== 'deadline' && mode !== 'changed')
+          .map((is) => ({ when: 'mode', is, then: { exclude: ['via'] } })),
+        ...changeModes.map((is) => ({ when: 'mode', is, otherwise: { exclude: ['direction'] } })),
       ],
       result: trigger,
       async run({ env }, args) {
@@ -147,14 +155,13 @@ const triggerResource: Resource = {
           if (!args.fields) return event(name, args.label)
           return eventTrigger(event(name, args.label), await readOperand(env, args.fields, 'fields'))
         }
+        const via = typeof args.via === 'string' ? args.via : undefined
         if (args.mode === 'deadline' && deadline)
-          return deadline(
-            componentLocation(
-              args.value!,
-              'via' in args && typeof args.via === 'string' ? args.via : undefined,
-              path,
-            ),
-          )
+          return deadline(componentLocation(args.value!, via, path))
+        if (args.mode === 'changed' && change) {
+          const build = change.builders[change.directions.parse(args.direction ?? 'any')]
+          return build(componentLocation(args.value!, via, path))
+        }
         const duration = elapsed(args.value!, undefined, path)
         return args.mode === 'at'
           ? at(parse(once.shape.time, duration, path))

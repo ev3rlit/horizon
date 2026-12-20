@@ -1,0 +1,6 @@
+[
+  { "at": 0.125, "event": "adjust", "value": -25, "entity": "Beacon" },
+  { "at": 0.25, "event": "adjust", "value": -25, "entity": "Beacon" },
+  { "at": 0.375, "event": "adjust", "value": -25, "entity": "Beacon" },
+  { "at": 0.5, "event": "adjust", "value": 10, "entity": "Beacon" }
+]

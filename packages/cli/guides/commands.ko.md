@@ -438,6 +438,29 @@ node -e "const r=require('./bell.frame.json').value; require('node:assert/strict
 
 다른 엔티티의 시각은 `create trigger deadline Bell.due`로 직접 참조하거나 `create trigger deadline due --via bell`로 관계를 따라간다. 연속적으로 변하는 식은 연결 시 `schedule.continuous`, 정수 마이크로초가 아닌 입력은 실행 시 `schedule.deadline`으로 거부된다. 연결된 코어에서 동적 예약을 지원할 때 `create trigger --help`의 `--mode` 선택지에 `deadline`이 나타난다.
 
+### 실제 체력 변화에만 반응하기
+
+`Beacon.health`의 범위는 0~30이다. `adjust` 입력으로 25씩 세 번 줄이고 10을 회복한다. 피격량은 규칙에서 `before`와 `after`의 차로 계산한다.
+
+```sh
+health=examples/health.game.yaml
+adjust=examples/health.replay.json
+everlight create trigger changed Beacon.health --direction decrease --pass-through > less.health.json
+everlight explain rule 'Panel#hit' -f "$health" --json > hit.detail.json
+everlight replay game -f "$health" --replay "$adjust" --tick 750000 --json > health.events.json
+everlight create snapshot -f "$health" --replay "$adjust" --tick 500000 --pass-through |
+  everlight inspect snapshot --stdin --tick 750000 --json > health.resumed.json
+node -e "const a=require('node:assert/strict'),rule=require('./hit.detail.json').value,log=require('./health.events.json').value
+  a.deepEqual(rule.watches,['Beacon.health'])
+  a.deepEqual(rule.trigger,require('./less.health.json'))
+  a.deepEqual(log.outputs.map(e=>[e.name,e.value]),[['hit',25],['hit',5],['recovered',10],['remaining',5],['remaining',0]])
+  a.deepEqual(require('./health.resumed.json').value.outputs,log.outputs.slice(3))"
+```
+
+`--direction`은 `any`, `increase`, `decrease` 중 하나다. 생략하면 증가와 감소를 모두 관찰한다. `changed health`는 현재 엔티티, `changed health --via guard`는 관계로 찾은 엔티티에 연결한다. 이 트리거에는 게임에 보낼 입력 이름이 없다.
+
+체력이 이미 0일 때는 피격음이 발생하지 않는다. 회복한 뒤에도 지연된 `remaining`은 피격 직후의 값 5와 0을 전달한다. 시계에 따라 계속 변하는 열을 바로 관찰하면 연결할 때 `reactive.continuous`가 된다.
+
 ### 보조 입력으로 연결하기
 
 ```sh

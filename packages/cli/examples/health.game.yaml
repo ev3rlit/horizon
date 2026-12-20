@@ -1,0 +1,46 @@
+version: 1
+entities:
+  - kind: entity
+    id: Beacon
+    components:
+      - {kind: component, id: health, initial: 30, bounds: {min: 0, max: 30}}
+    rules:
+      - kind: when
+        id: adjustHealth
+        trigger: {kind: event, name: adjust}
+        effects:
+          - kind: increment
+            target: {kind: ref, component: health}
+            value: {kind: payload}
+  - kind: entity
+    id: Panel
+    components: []
+    rules:
+      - kind: when
+        id: hit
+        trigger:
+          kind: changed
+          direction: decrease
+          source: {kind: ref, entity: Beacon, component: health}
+        effects:
+          - kind: emit
+            name: hit
+            value:
+              kind: add
+              left: {kind: payload, field: before}
+              right: {kind: multiply, left: -1, right: {kind: payload, field: after}}
+          - kind: sequence
+            effects:
+              - {kind: wait, duration: 0.5}
+              - kind: parallel
+                effects:
+                  - {kind: emit, name: remaining, value: {kind: payload, field: after}}
+      - kind: when
+        id: restore
+        trigger:
+          kind: changed
+          direction: increase
+          source: {kind: ref, entity: Beacon, component: health}
+        effects:
+          - {kind: emit, name: recovered, value: {kind: payload, field: after}}
+systems: []
