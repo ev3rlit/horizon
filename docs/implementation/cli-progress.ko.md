@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E24 · B·C 관계와 관계 타입의 선언·조회·재사용
+
+- `packages/cli/src/{core-queries,relation-authoring,declarations}.ts`. `create relation-type`·`create relation`은 공개 `relationType`·`relation`을 쓴다. `get relation-types`와 `get relations`는 파일이나 세션의 연결 결과에서 순서와 경로, 적용한 필드 기본값을 보존한다. `export relation-type`과 `export relation`은 다시 조립할 수 있는 선언을 반환한다. 정방향 역할과 역방향 이웃 질의를 구분했다.
+- `tests/relation-authoring.test.ts` 도입 전 `resource.unknown`. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{completion-conditions,relation-authoring,entity-relations,named-queries}.test.ts` 15/15 및 타입 검사 통과. B·C의 Contains·Equipped 선언, 중복 소유 `relation.owned`, 필드 기본값, 연결 부재와 빈 목록을 대조했다. `npm --prefix packages/cli run test:schemas` 1,089개 컴파일·1,709개 승인·1,897개 거부.
+- `guides/commands.ko.md`의 소유권 예제를 새 프로젝트에서 실행했다. 선언과 내보낸 파일이 같고 이전 후 정방향 `B → Sword`, 역방향 `owner → B`였다. 근거 `artifacts/cli/phase-e24-{roles-before,final,wire}.log`, `phase-e24-sample.path`. 새 명령의 설치본 대조는 남았다. 다음은 이전과 필드 수정을 공개 구조 변경 API로 작성하고 실패 시 세션 원본을 대조하는 것이다.
+
 ## 2026-12-20 KST · E23b · 필드 경로 자동완성의 유효한 예시
 
 - EML-4·6의 A 경로 `Health.current`. 고정한 통합 사본의 전수 검사에서 `create effect path`가 실패했다. `referenceSchema.shape.path`는 필드 배열을 요구하는데 예시가 없어 검사기가 문자열을 사용했다. `packages/cli/src/field-operand.ts`에 JSON Schema 예시 `["current"]`를 선언했다. 엔진 검증 규칙과 검사 범위는 그대로다.

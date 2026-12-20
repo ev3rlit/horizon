@@ -51,6 +51,7 @@ import { memberResources } from './members.js'
 import { numericResource } from './type-authoring.js'
 import { structResources } from './struct-authoring.js'
 import { queries } from './query-authoring.js'
+import { relationResources } from './relation-authoring.js'
 import { portResource } from './ports.js'
 import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
@@ -549,6 +550,7 @@ export const declarations = [
   numericResource,
   ...structResources,
   queries,
+  ...relationResources,
   portResource,
   wiringResource,
   calendarClock,

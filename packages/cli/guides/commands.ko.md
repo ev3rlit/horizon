@@ -3536,22 +3536,27 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 
 `Owns`의 역방향 이름은 `owner`다. `--from Sword --to A`는 이번 변경 직전에 검의 소유자가 A였는지 검사한다. 확인과 이전을 하나의 목록으로 적용하므로 소유자나 구조 버전이 바뀌면 목록 전체가 거절된다.
 
+`create relation-type`의 `--from`과 `--to`에는 양 끝에 필요한 컴포넌트 목록을 JSON으로 준다. 이 예제의 빈 목록은 필요한 컴포넌트가 없다는 뜻이다. `--incoming '{"max":1}'`, `--fields`, `--unique`, `--constraints`로 수량과 필드 규칙도 선언한다. `create relation`의 `--to`는 대상 엔티티 ID다.
+
+`get relation-types`는 타입 목록을 보여 준다. `get relations`는 정방향 이름과 양 끝점, 기본값을 반영한 필드, 선언 경로를 보여 준다. `--from`·`--to`·`--relation`으로 좁힐 수 있다. `export relation`은 선언에서 생략한 필드를 그대로 생략한다. 역방향 이름으로 이웃을 찾으려면 아래의 `get entities`를 사용한다.
+
 ```sh
-cat > custody.yaml <<'YAML'
-version: 1
-relationTypes:
-  - { kind: relationType, id: Owns, from: [], to: [], inverse: owner, owned: true }
-entities:
-  - kind: entity
-    id: A
-    components: []
-    rules: []
-    relations: [{ kind: relation, id: Owns, to: Sword }]
-  - { kind: entity, id: B, components: [], rules: [] }
-  - { kind: entity, id: Sword, components: [], rules: [] }
-systems: []
-YAML
-everlight create session custody -f custody.yaml --json > custody.start.json
+everlight create relation-type Owns --from '[]' --to '[]' --inverse owner --owned --pass-through > owns.type.json
+everlight create relation Owns --to Sword --pass-through > holds.sword.json
+everlight create entity A --pass-through |
+  everlight compose entity A --stdin --with holds.sword.json --pass-through > bag-a.json
+everlight create entity B --pass-through > bag-b.json
+everlight create entity Sword --pass-through > sword.json
+everlight create game -f owns.type.json --pass-through |
+  everlight compose game --stdin --with sword.json --pass-through |
+  everlight compose game --stdin --with bag-a.json --pass-through |
+  everlight compose game --stdin --with bag-b.json --pass-through > custody.json
+everlight export relation-type Owns -f custody.json --pass-through > declared.owns.json
+everlight export relation Owns --from A --to Sword -f custody.json --pass-through > placed.owns.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./declared.owns.json'),require('./owns.type.json'))
+  a.deepEqual(require('./placed.owns.json'),require('./holds.sword.json'))"
+everlight create session custody -f custody.json --json > custody.start.json
 version=$(node -p "require('./custody.start.json').value.structureRevision")
 revision=$(node -p "require('./custody.start.json').value.revision")
 everlight create change --require-link owner --from Sword --to A \
@@ -3562,8 +3567,11 @@ cat > move-sword.yaml <<'YAML'
 YAML
 everlight compose changes -f owner.guard.json --with move-sword.yaml --pass-through |
   everlight apply changes --session custody --stdin --expected-revision "$revision" --json > custody.move.json
+everlight get relations --session custody --to Sword --json > custody.links.json
 everlight get entities --session custody --related-to Sword --relation owner --json > custody.owner.json
-node -e "require('node:assert/strict').deepEqual(require('./custody.owner.json').value.items.map(x=>x.id),['B'])"
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./custody.owner.json').value.items.map(x=>x.id),['B'])
+  a.deepEqual(require('./custody.links.json').value.items.map(x=>[x.from,x.relation,x.to]),[['B','Owns','Sword']])"
 ```
 
 `--require-link Owns --from A --to Sword`로 같은 조건을 정방향으로 표현할 수 있다. 이전이 끝난 뒤 두 조건 모두 `relation.required`로 거절된다. `--at-revision`은 엔진의 구조 버전, `--expected-revision`은 세션 파일 버전이다.

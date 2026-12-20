@@ -3,4 +3,7 @@ export {
   query as namedQuery,
   querySchema as namedQuerySchema,
   refine,
+  relation,
+  relationType,
+  relationTypeSchema,
 } from '../../../src/engine/composition/index.js'
