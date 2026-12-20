@@ -3,6 +3,8 @@ import {
   compareReplays,
   EngineFault,
   gameSchema,
+  meterSchema,
+  motionSchema,
   replayFrames,
   signalsSchema,
   signalSchema,
@@ -40,7 +42,7 @@ import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
 const execution = z.strictObject({
-  kind: z.enum(['game', 'scenario']),
+  kind: z.enum(['game', 'scenario', 'meter', 'verticalBody']),
   seed: z.uint32(),
   time: z.string().optional(),
   inputs: replaySchema.optional(),
@@ -73,6 +75,20 @@ const executables = {
     schemas: {},
     recipes: scenarioEdits,
   },
+  meter: {
+    aliases: ['meters', 'audio-meter'],
+    summary: 'An audio envelope receiver driven by timestamped input',
+    input: source,
+    schemas: { meter: meterSchema },
+    recipes: [],
+  },
+  motion: {
+    aliases: ['motions', 'vertical-body'],
+    summary: 'A fixed-step vertical body with height, velocity and gravity',
+    input: source,
+    schemas: { motion: motionSchema, inlet: signalsSchema.shape.bindings.element.shape.target },
+    recipes: [],
+  },
   signals: {
     aliases: ['signal'],
     summary: 'Typed links between components on explicit clocks',
@@ -85,7 +101,27 @@ const executables = {
     recipes: signalRecipes,
   },
 }
+const entity = gameSchema.shape.entities.element
+function compilation(kind: keyof typeof executables) {
+  switch (kind) {
+    case 'scenario':
+      return { emit: z.enum(['scenario', 'game']), result: z.union([scenarioSchema, gameSchema]) }
+    case 'meter':
+      return {
+        emit: z.enum(['game', 'entity', 'amplitude']),
+        result: z.union([gameSchema, entity, signalSchema]),
+      }
+    case 'motion':
+      return {
+        emit: z.enum(['game', 'entity', 'gravity']),
+        result: z.union([gameSchema, entity, signalsSchema.shape.bindings.element.shape.target]),
+      }
+    default:
+      return { result: gameSchema }
+  }
+}
 function executable(kind: keyof typeof executables): Resource {
+  const output = compilation(kind)
   const { aliases, summary, schemas, recipes, input: inputs } = executables[kind]
   const playback =
     kind === 'scenario'
@@ -140,11 +176,16 @@ function executable(kind: keyof typeof executables): Resource {
         args: z.strictObject({
           ...inputs,
           passThrough,
-          ...(kind === 'scenario' && { emit: z.enum(['scenario', 'game']).optional() }),
+          ...(output.emit && { emit: output.emit.optional() }),
         }),
-        result: kind === 'scenario' ? z.union([scenarioSchema, gameSchema]) : gameSchema,
+        result: output.result,
         async run({ env }, args) {
           const data = await program(env, args, kind)
+          if (data.kind === 'meter' || data.kind === 'motion') {
+            if (args.emit === 'entity') return data.part.entity
+            if (args.emit === 'amplitude' && 'amplitude' in data.part) return data.part.amplitude
+            if (args.emit === 'gravity' && 'gravity' in data.part) return data.part.gravity
+          }
           return data.kind === 'scenario' && args.emit !== 'game' ? data.ir : data.plan.ir
         },
       }),
@@ -179,7 +220,7 @@ function executable(kind: keyof typeof executables): Resource {
           async run({ env }, args) {
             const data = await program(env, args, kind)
             return simulate(data, args.trace, (run) => ({
-              kind: data.kind,
+              kind: data.kind === 'motion' ? data.ir.kind : data.kind,
               seed: data.seed,
               graph: data.plan.graph,
               ...(data.kind === 'signals' && { links: data.links }),
@@ -358,6 +399,8 @@ export const declarations = [
   executable('game'),
   executable('scenario'),
   executable('signals'),
+  executable('meter'),
+  executable('motion'),
   ...memberResources,
   replay,
   snapshot,

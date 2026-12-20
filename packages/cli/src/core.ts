@@ -44,6 +44,10 @@ export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/t
 export {
   compileDomain,
   compileDomainResult,
+  compileMeterResult,
+  compileMotionResult,
+  meterSchema,
+  motionSchema,
   acceptsArgument,
   commandInputSchema,
   domainSchema,

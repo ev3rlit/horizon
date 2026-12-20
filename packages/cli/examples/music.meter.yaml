@@ -1,0 +1,8 @@
+kind: meter
+version: 1
+id: Music
+clock:
+  kind: cadence
+  id: audio
+  trigger: {kind: frequency, count: 2, window: 1}
+analysis: {kind: rms}

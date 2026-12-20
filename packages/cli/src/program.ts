@@ -4,6 +4,9 @@ import {
   compileClock,
   compileGame,
   compileDomain,
+  compileMeterResult,
+  compileMotionResult,
+  game,
   compileScenario,
   compileSignalsResult,
   duration,
@@ -80,7 +83,7 @@ export async function scenarioSources(env: Environment, args: Pick<Playback, 'da
   const linked = args.plugins ? await linkedPlugins(env, args.plugins) : undefined
   return { data, features: linked?.features ?? (data ? featuresFor(data) : gameFeatures) }
 }
-type ProgramKind = 'game' | 'scenario' | 'domain' | 'signals'
+type ProgramKind = 'game' | 'scenario' | 'domain' | 'signals' | 'meter' | 'motion'
 export async function program(env: Environment, args: Playback, kind?: ProgramKind) {
   return programSource(env, args, await readSource(env, args), kind)
 }
@@ -93,7 +96,12 @@ export async function programSource(
 ) {
   const doc = main.value
   const tag = doc && typeof doc === 'object' && 'kind' in doc ? doc.kind : undefined
-  const actual = tag === 'scenario' || tag === 'domain' || tag === 'signals' ? tag : 'game'
+  const actual =
+    tag === 'verticalBody'
+      ? 'motion'
+      : tag === 'scenario' || tag === 'domain' || tag === 'signals' || tag === 'meter'
+        ? tag
+        : 'game'
   if (kind && kind !== actual)
     reject('input.kind', ['kind'], '명령에 맞는 선언을 지정하세요.', { expected: kind })
   if (args.plugins && !(doc && typeof doc === 'object' && 'compose' in doc))
@@ -133,6 +141,28 @@ export async function programSource(
   const diagnose: Diagnose = (error) =>
     (error.path[0] === 'inputs' && replay ? replay : main).diagnose(error)
   const at = args.at === undefined ? seconds(inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
+  if (actual === 'meter' || actual === 'motion') {
+    const part = main.interpret((raw) =>
+      actual === 'meter' ? unwrap(compileMeterResult(raw)) : unwrap(compileMotionResult(raw)),
+    )
+    const plan = compileGame(game(part.entity))
+    // The standalone domain documents do not contain the generated ECS
+    // rules. Only external inputs have source coordinates during playback.
+    const project: Diagnose = (error) =>
+      error.path[0] === 'inputs' && replay ? replay.diagnose(error) : []
+    return {
+      kind: actual,
+      doc,
+      part,
+      ir: part.ir,
+      plan,
+      inputs,
+      clock,
+      seed: args.seed ?? 0,
+      at,
+      diagnose: project,
+    } as const
+  }
   if (actual === 'signals') {
     const wiring = main.interpret((value) => unwrap(compileSignalsResult(value)))
     // The lowering adds a controller and shifts ordinary entity paths. A

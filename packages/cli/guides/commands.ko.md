@@ -336,6 +336,29 @@ node -e "const a=require('node:assert/strict')
 - `sum`과 `difference`는 두 단위가 같아야 한다. `times`와 `per`는 엔진에 정의된 곱셈·나눗셈 관계를 사용한다. `--with`로 오른쪽 피연산자를 지정하고 같은 물리량의 단위는 `convert --to`로 명시적으로 변환한다.
 - `remap`의 `--with`에는 `from`과 `to` 두 구간을 지정한다. 위 예제는 0~1을 가속도 2~20m/s²로 선형 변환한다. `m/s2`가 가속도의 단위 이름이다. 구간을 벗어난 입력이나 분모가 0인 식은 실패한다. 오류 경로는 합친 식의 경로이고 `locations`는 해당 피연산자를 읽은 파일의 위치다.
 
+## 음량계와 수직 운동 실행하기
+
+음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
+
+```sh
+everlight validate meter -f examples/music.meter.yaml --json
+everlight compile meter -f examples/music.meter.yaml --emit amplitude --pass-through > amplitude.signal.json
+everlight compile motion -f examples/stone.motion.yaml --emit gravity --pass-through > gravity.inlet.json
+everlight compile meter -f examples/music.meter.yaml --pass-through > music.game.json
+everlight compile motion -f examples/stone.motion.yaml --emit entity --pass-through |
+  everlight compose game -f music.game.json --with - --pass-through > fall.game.json
+everlight explain motion -f examples/stone.motion.yaml --json
+everlight simulate motion -f examples/stone.motion.yaml --at 1s --trace --json > fall.result.json
+everlight get timers -f fall.game.json --at 1s --json
+node -e "const a=require('node:assert/strict'), v=require('./fall.result.json').value.state.values
+  a.ok(Math.abs(v['Stone.height']-98)<1e-10)
+  a.ok(Math.abs(v['Stone.velocity']+4)<1e-10)"
+```
+
+- `get schema meter`와 `get schema motion`으로 입력 스키마를 읽는다. `motion`의 원문과 실행 결과에는 코어의 `kind: verticalBody`가 들어 있다. `validate`의 `kind`는 요청한 리소스 이름이다.
+- 기본 `compile` 결과는 독립 실행할 게임이다. `--emit entity`는 엔티티, `--emit amplitude`는 음량계의 출력 신호, `--emit gravity`는 물체의 입력 포트를 반환한다. 각 포트에는 단위, 허용 구간과 갱신 주기가 있다.
+- `replay meter`와 `replay motion`에는 `--replay`를 지정한다. `inspect entity`, `get timers`, `create snapshot`, `create session`에서도 두 원문을 사용할 수 있다. 물체는 초당 60번 높이와 속도를 갱신한다. 이 모델에는 지면 충돌과 공기 저항이 없다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.

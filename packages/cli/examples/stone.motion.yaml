@@ -1,0 +1,14 @@
+kind: verticalBody
+version: 1
+id: Stone
+clock:
+  kind: cadence
+  id: physics
+  trigger: {kind: frequency, count: 60, window: 1}
+height: {kind: quantity, unit: m, value: 100}
+velocity: {kind: quantity, unit: m/s, value: 0}
+gravity:
+  kind: per
+  left: {kind: quantity, unit: N, value: 12}
+  right: {kind: quantity, unit: kg, value: 3}
+accepts: {unit: m/s2, min: 0, max: 20}

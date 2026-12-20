@@ -455,7 +455,24 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   ]).value
   await writeFile(join(dir, summit), JSON.stringify(snapshot))
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
+  const music = builtins + 'music.meter.yaml'
+  const stone = builtins + 'stone.motion.yaml'
+  for (const input of [music, stone]) files.push([input, await get(join(dir, input))])
   const freight = [
+    {
+      ...request,
+      requestId: 'music-port',
+      verb: 'compile',
+      resource: { kind: 'meter' },
+      arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'free-fall',
+      verb: 'simulate',
+      resource: { kind: 'motion' },
+      arguments: { file: stone, at: '1s' },
+    },
     {
       ...request,
       requestId: 'checkpoint-scout',
@@ -856,6 +873,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.ok(Math.abs(byId.get('free-fall').value.state.values['Stone.height'] - 98) < 1e-10)
     assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')
     assert.equal(byId.get('checkpoint-formula').value.value, 12.5)
     assert.equal(byId.get('camera-systems').value.items[0].matches, 1)

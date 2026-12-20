@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H69 · 음량계와 수직 운동의 독립 실행과 포트 추출
+
+- `packages/cli/src/{core,program,declarations}.ts`, `examples/{music.meter,stone.motion}.yaml`, `tests/{audio-motion.test.ts,pipeline.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `validate/compile/explain/simulate/replay meter|motion`은 `compileMeterResult`, `compileMotionResult`와 `compileGame(game(part.entity))`를 호출한다. `compile --emit entity|amplitude|gravity`로 도메인 선언의 엔티티 또는 포트를 재사용한다. 입력 기록의 위치를 유지하고 생성된 규칙에 원문 위치를 붙이지 않는다.
+- `node --import tsx --test packages/cli/tests/audio-motion.test.ts` 4건은 구현 전 실패했고, 이후 검사기 스키마·IR·그래프·변경에 일치했다. 100m에서 초당 60회 4m/s²로 떨어지는 물체는 1초 뒤 98m, −4m/s였다. 스냅샷과 세션 복원도 같았다. 직접 측정한 반대 위상 두 채널의 첫 진폭은 0.5였다. `npm --prefix packages/cli run test:browser` 설치 예제 71블록·Chrome 64응답 통과.
+- 처음에는 CLI 테스트 확장 두 개가 새 리소스 `meter`와 충돌했다. 확장을 `document-length`·`feature-count`로 명명하고 파이프라인 7건을 재검증했다. 코어의 공개 심볼 변경 도중 `fits`·`compileMeterResult`를 읽지 못한 실행과 작업 공간 검사 프로세스의 시간 초과가 있었다. 최신 상태에서 시간 제한과 기존 동작 단언을 그대로 두고 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/*.test.ts` 357건 통과. `artifacts/cli/phase-h69{,-focus,-focus2,-recheck}.log`와 `phase-h69-browser.json` 참조. 다음은 `MeterPlan.read`에 PCM을 전달해 `--emit replay`로 다시 실행하고 완성되지 않은 구간과 잘못된 표본을 구분하는 일이다.
+
 ## 2026-12-20 KST · H68 · 저장 시점과 이후의 엔티티·수식 직접 조회
 
 - `packages/cli/src/{program,checkpoints,entities,timers,observations}.ts`, `tests/{projections.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `inspect entity`, `get entities`, `query formula|predicate`와 타이머 조회는 파일이나 표준 입력을 한 번 읽고 `restoreGame` 또는 새 프로그램을 선택한다. 복원된 게임에서 조회할 엔티티와 수식의 유효성을 먼저 확인하고 절대 시각까지 진행한 뒤 항상 실행을 닫는다. `explain`은 현재 시각을 진행하지 않고 선언만 읽는다.

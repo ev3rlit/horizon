@@ -249,7 +249,7 @@ test('replacing a later operation, conditional write privileges, cancellation an
   for (const mode of ['replace', 'write', 'cancel', 'limit']) {
     const abort = new AbortController()
     const command = step('input', 'get', 'sample', { passThrough: true })
-    const target = step('out', 'get', 'meter', { stdin: true })
+    const target = step('out', 'get', 'document-length', { stdin: true })
     const input = JSON.stringify(flow(command, target))
     let writes = 0,
       reads = 0,
@@ -257,8 +257,8 @@ test('replacing a later operation, conditional write privileges, cancellation an
     const registry = createRegistry()
     const extra = () =>
       registry.register({
-        kind: 'meter',
-        summary: 'Meter',
+        kind: 'document-length',
+        summary: 'Document length',
         operations: [
           operation({
             verb: 'get',
@@ -337,8 +337,8 @@ test('replacing a later operation, conditional write privileges, cancellation an
 test('an extension participates in the same preflight, forwarding and single-consumer checks', async () => {
   let calls = 0
   const registry = createRegistry({
-    kind: 'meter',
-    summary: 'Measure input',
+    kind: 'feature-count',
+    summary: 'Count features',
     operations: [
       operation({
         verb: 'inspect',
@@ -354,7 +354,7 @@ test('an extension participates in the same preflight, forwarding and single-con
       }),
     ],
   })
-  const measure = step('measure', 'inspect', 'meter', { stdin: true })
+  const measure = step('measure', 'inspect', 'feature-count', { stdin: true })
   const invoke = (last: Command) =>
     execute(
       run,
