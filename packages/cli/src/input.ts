@@ -4,6 +4,7 @@ import {
   declarationSource,
   EngineFault,
   issue,
+  sourceSpanSchema,
   type EngineIssue,
   type SourcePath,
   type Diagnostic,
@@ -55,6 +56,26 @@ export function inputPath(args: Source) {
 
 export type Diagnose = (error: EngineIssue) => readonly Diagnostic[]
 
+// The linker reports the other conflicting field in context.previous.
+// Resolve it through the same document projection, including --with lists.
+// Keep both locations on the original issue and preserve its cause tree.
+function issueLocations(diagnose: Diagnose, problem: EngineIssue) {
+  const primary = diagnose(problem)
+  const { code, kind, phase, context } = problem
+  if (!primary.length || !code.startsWith('field.') || !Array.isArray(context.previous)) return primary
+  const previous = sourceSpanSchema.shape.source.safeParse(context.previous)
+  if (!previous.success || previous.data.length === 0) return primary
+  const path = previous.data
+  if (
+    primary.some(
+      (row) => row.path.length === path.length && path.every((part, i) => row.path[i] === part),
+    )
+  )
+    return primary
+  const [other] = diagnose(issue(code, { kind, phase, path }))
+  return other?.match === 'exact' ? [...primary, other] : primary
+}
+
 /** Restrict attribution to the synchronous interpreter of this document.
  * Commands may read more than one source and may run concurrently. */
 export function located<T>(diagnose: Diagnose, interpret: () => T): T {
@@ -63,7 +84,7 @@ export function located<T>(diagnose: Diagnose, interpret: () => T): T {
   } catch (error) {
     if (error instanceof LocatedFailure && error.locations) throw error
     const problem = asIssue(error, 'validation', 'command.invalid')
-    const locations = diagnose(problem)
+    const locations = issueLocations(diagnose, problem)
     if (!locations.length) throw error
     if (error instanceof ObservedFailure) throw new ObservedFailure(problem, error.observed, locations)
     throw new LocatedFailure(problem, locations)

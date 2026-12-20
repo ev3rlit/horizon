@@ -12,7 +12,11 @@ const { components, rules, relations, id } = entity.shape
 const members = [...components.element.options, relations.unwrap().element] as const
 const part = z.discriminatedUnion('kind', [entity, ...members, rules.element, valuesSchema])
 // An anonymous rule has no stable replacement identity.
-const replacement = z.discriminatedUnion('kind', [...members, rules.element.extend({ id })])
+const replacement = z.discriminatedUnion('kind', [
+  ...members,
+  rules.element.extend({ id }),
+  valuesSchema,
+])
 export const entitySchemas = {
   entity,
   'entity-part': z.union([part, z.array(part)]),
@@ -137,7 +141,7 @@ export const entityRecipes = [
       summary:
         verb === 'compose'
           ? 'Compose entities, components, creation values, rules or relations'
-          : 'Replace named members while retaining their order in a new entity template',
+          : 'Replace named members or locally supplied creation values in a new entity template',
       args: z.strictObject({
         ...source,
         with: inputFile(

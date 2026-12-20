@@ -247,6 +247,30 @@ node -e "const a=require('node:assert/strict'), values=require('./race.json').va
 - `override`는 기존 컴포넌트·관계·이름 있는 규칙을 제자리에서 교체한다. 대상이 없으면 `composition.missing`이다. 이름 없는 규칙은 교체할 수 없다.
 - 전체 템플릿과 두 명령의 부품 형식은 각각 `get schema entity`, `get schema entity-part`, `get schema entity-replacement`로 확인한다. `validate entity`는 템플릿 안의 형식과 이름 충돌을 확인한다. 다른 엔티티와의 연결이나 실행 가능 여부는 게임을 조립한 뒤 검사한다.
 
+### 같은 배치에서 지정한 초기값 교체하기
+
+`create values`는 컴포넌트 한 개에 공급할 값을 만든다. `compose entity`로 서로 다른 필드를 합칠 수 있다. 이미 공급한 필드를 바꿀 때는 같은 이름으로 `override entity`를 호출한다. 아래에서는 `maximum`을 유지하며 `current`만 45에서 47로 바꾼다.
+
+```sh
+printf '%s\n' '{"type":"struct","fields":{"current":{"type":"integer","min":0},"maximum":{"type":"integer","min":1}}}' |
+  everlight create component Health --type - --pass-through > medic.health.json
+printf '%s\n' '{"current":45,"maximum":50}' |
+  everlight create values Health --stdin --pass-through > medic.initial.json
+everlight create entity Medic --pass-through |
+  everlight compose entity Medic --stdin --with medic.health.json --pass-through |
+  everlight compose entity Medic --stdin --with medic.initial.json --pass-through > medic.json
+printf '%s\n' '{"current":47}' |
+  everlight create values Health --stdin --pass-through |
+  everlight override entity Medic -f medic.json --with - --pass-through |
+  everlight create game --stdin --pass-through |
+  everlight inspect component Medic.Health --stdin --json > medic.result.json
+node -e "const a=require('node:assert/strict'), fields=require('./medic.result.json').value.fields
+  a.deepEqual(Object.fromEntries(fields.map(f=>[f.ref.path[0],f.value])),{current:47,maximum:50})
+  a.equal(require('./medic.json').values.Health.current,45)"
+```
+
+다른 이름으로 파생할 때는 `compose entity Healer -f medic.json --with medic.initial.json`처럼 새 계층에 값을 공급한다. 해당 계층에 없는 값을 교체하면 `field.missing`, 같은 필드를 두 번 공급하거나 두 번 교체하면 `field.duplicate`다. `--json`에서 `error.path`는 충돌한 두 번째 입력, `error.context.previous`는 첫 번째 입력이다. 두 위치가 원문에 있으면 `locations`에서 파일과 범위를 함께 얻는다.
+
 ### 여러 선언으로 게임 조립하기
 
 앞에서 만든 `walker.json`과 `runner.json`으로 팀을 구성한다. 두 선수의 순서는 유지하면서 Walker의 이동 방식만 바꾼다.

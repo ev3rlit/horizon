@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E17 · EML-1·3·9 배치 입력 교체와 충돌한 두 원문
+
+- `src/entity-authoring.ts`에서 `entity-replacement`에 공개 `valuesSchema`를 추가했다. 같은 계층에 직접 공급한 필드만 `override`로 교체한다. `src/input.ts`가 필드 진단 `context.previous`도 동일한 파일·표준 입력 투영으로 찾는다. 정확히 찾은 위치만 덧붙이고 오류 객체와 원인 트리는 유지한다.
+- `tests/placement-inputs.test.ts` 두 건은 수정 전 종류 거부와 원문 한 곳 누락을 재현했다. `node --import tsx --test packages/cli/tests/{placement-inputs,typed-components,entity-fields}.test.ts` 7/7, 별도 `entity-authoring` 4/4, CLI 타입 검사 통과. 같은 필드의 공급과 교체를 각각 중복해 두 파일 또는 한 배열의 두 위치, 저장된 응답의 `explain error`를 확인했다. 로컬 값 전체가 없는 경우 `value`를, 일부만 없으면 그 필드를 가리키는 엔진 경로를 그대로 검사한다.
+- `guides/commands.ko.md` 절을 독립 실행해 Medic current 45→47, maximum 50, 원본 45와 링크 147개 확인. 근거 `artifacts/cli/phase-e17-{input-before,values,final}.log`. 최신 사본의 전체 회귀는 별도 진행한다. 다음은 `numeric`·`property`·`struct`를 통해 독립 속성 24개 순열과 중복 공급을 검증한다.
+
 ## 2026-12-20 KST · E16 · EML-3·8·9 상속한 데이터 필드 사이의 신호
 
 - `src/port-authoring.ts`의 두 토큰 제한을 엔진 `signalKeySchema`와 기존 `fieldRef`로 교체했다. `create port`에서 깨진 주소는 실행 전 `schema.invalid`, `resource.id`로 거절한다. `tests/{nested-signals,port-authoring}.test.ts`, `guides/commands.ko.md`에 교차 연결과 독립 실행 예를 추가했다.
