@@ -4,3 +4,7 @@ export * from './soundtrack.js'
 export type { Transition } from './envelope.js'
 
 export { pcm, type PCM, type MixInto, type MixReport, type OverloadPolicy } from './pcm.js'
+
+export * from './routing.js'
+export * from './graph.js'
+export type { ControlSlot, StagePlan } from './automation.js'

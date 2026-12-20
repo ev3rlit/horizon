@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 편집 가능한 오디오 그래프와 제어 입력
+
+- `555a631`의 오프라인 기준에 맞춰 `src/engine/audio/{routing,automation,graph,forms}.ts`에서 음원·버스·믹스·최종 출력을 합성한다. 교체와 제거를 적용한 뒤 전체 연결을 검사하고 최종 출력에 닿는 버스와 제어값만 실행 계획에 넣는다. `src/engine/language`, `scripts/inspect-game.ts`, `src/engine/schemas`와 `docs/{audio.ko.md,audioGraph.schema.json}`도 같은 형식과 순서를 읽는다.
+- `tests/composition-audio-graph*.test.ts`의 독립 행렬 대조에서 버스 4개의 자기 연결 없는 방향 그래프 4,096개 중 543개 실행, 3,553개 순환 판정이 일치했다. 깊이 4,096의 역순 연결, 단위·범위가 다른 제어 입력과 편집 시 생길 순환도 검사했다. `artifacts/engine/bus-core.log`에서 타입·언어 147·합성 809·월드 11개, `bus-schema-go.log`에서 스키마 50종·승인 53·거절 100, `bus-guide.log`에서 문서 6개가 통과했다.
+- 외부 설치 검사에서 문서 예제 순서와 제어 파일 위치의 잘못된 가정을 재현했다. `tests/consumer.mjs`가 출력의 `kind`로 그래프를 고르며 `controls.side`를 별도 YAML의 `side`로 투영한 위치가 5행 7열 한 글자 `2`까지 맞는지 확인한다. 기존 월드·공유 파일의 다른 작업을 제외한 `bus-v3.log`에서 타입·관련 21개·스키마·월드 9개가 통과했다. `bus-installed-v3.log`의 `npm run test:consumer`도 독립 설치에서 통과했다. `validate` 스크립트가 없어 실제 `worlds:check`로 확인했다.
+- 다음 단위는 Web Audio 연결과 Player 적용이다. 장치 효과는 코어의 선언과 분리한다. `test:audio:ambience`의 기존 대조 파일과 바이트 단위로 비교하고, 부분 재생 실패·디코딩 중 취소와 패키지에서의 월드 이동을 확인한다.
+
 ## 2026-12-20 KST · 환경음의 기존 신호 경로와 반복 경계를 비교 기준으로 보존
 
 - `712240f`까지 확인한 충격 효과·음악·선언 편집의 근거와 한계를 `docs/roadmap/verified-engine.ko.md`에 정리했다. `tests/ambience-reference.mjs`와 `package.json`의 `npm run test:audio:ambience`는 `src/player/ambience.ts`를 독립적으로 연결한 오프라인 Web Audio 노드와 비교한다. 원본 `assets/field-audio`와 `sound-field.ts`의 이음매 처리만 공유한다.

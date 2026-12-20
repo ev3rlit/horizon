@@ -133,6 +133,19 @@ try {
     // @ts-expect-error Serialized references are ids, not user callbacks.
     useSchema(()=>{})
     import {music,stem,onOutput,crossfade,soundtrack,compileSoundtrack,type MusicFrame} from 'everlight-engine/audio'
+    import {audioGraph,bus,control,lowpass,pan,gain,looping,mix,speaker,compileAudioGraph,type AudioGraphPlan} from 'everlight-engine/audio'
+    const audioPatch:AudioGraphPlan=compileAudioGraph(audioGraph('Pier',
+      bus('air',looping('wind'),lowpass(quantity('Hz',4600)),pan(0),gain(control('wind',normalized(),seconds(.2)))),
+      speaker('main',mix('air'))))
+    const audioInput:Result<readonly number[]>=audioPatch.sample({wind:.3})
+    // @ts-expect-error A gain is normalized. A cutoff is measured in Hz.
+    gain(control('high',range('Hz',300,5000)))
+    // @ts-expect-error Stereo position requires a unitless ratio.
+    pan(quantity('m',2))
+    // @ts-expect-error Response time must have an explicit duration.
+    control('wind',normalized(),.19)
+    // @ts-expect-error A gain stage cannot be a source.
+    bus('none',gain(.3))
     const themeMusic=music('Theme',stem('calm'),stem('alarm'),onOutput('ring',crossfade('alarm',seconds(2))))
     const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
     import {reviewer,musicReviewSchema,type MusicReview} from 'everlight-engine/review'
@@ -550,7 +563,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
-    import {musicSchema,soundtrackSchema} from 'everlight-engine/audio'
+    import {musicSchema,soundtrackSchema,audioGraphSchema} from 'everlight-engine/audio'
     import {schemaSetSchema,standardSchemas} from 'everlight-engine/schemas'
     import {vfxSchema,vfxSequenceSchema,emissionSchema} from 'everlight-engine/vfx'
     import {inspectorSchema} from 'everlight-engine/inspection'
@@ -566,7 +579,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,music:musicSchema,soundtrack:soundtrackSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema,schemaSet:schemaSetSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,music:musicSchema,soundtrack:soundtrackSchema,audioGraph:audioGraphSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema,schemaSet:schemaSetSchema})) {
       assert.equal(standardSchemas.validator(name),schema)
       assert.deepEqual(standardSchemas.json(name).value,schema.toJSONSchema({io:'input'}))
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
@@ -723,8 +736,13 @@ try {
     const script = 'music-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     const text = run(script)
-    const target = ['port.music.json','watch.soundtrack.json','listening.inspector.json'][i]
-    if (target) await writeFile(join(root,target),text)
+    if (!text.trim()) continue
+    const target = {
+      music: 'port.music.json', soundtrack: 'watch.soundtrack.json',
+      inspector: 'listening.inspector.json', audioGraph: 'valley.audioGraph.json',
+    }[JSON.parse(text).kind]
+    assert.ok(target, 'Unexpected audio example output in ' + script)
+    await writeFile(join(root, target), text)
   }
   const vfxGuide = await readFile(join(root, 'node_modules', name, 'docs/vfx.ko.md'), 'utf8')
   for (const [i, block] of vfxGuide.split('```js\n').slice(1).entries()) {
@@ -802,6 +820,15 @@ try {
   const unbound=inspect('deck.schemaSet.json','--ir')
   unbound.parts.at(-1).key='missing'
   await writeFile(join(root,'broken.schemaSet.json'),JSON.stringify(unbound,null,2))
+  const valley=inspect('valley.audioGraph.json').graph
+  assert.deepEqual(valley.assets,['wind','water'])
+  assert.deepEqual(valley.buses.map(n=>n.id),['air','river'])
+  assert.deepEqual(valley.output.inputs,[0,1])
+  const fieldControls='wind: 0.4\nhigh: 4000\nwater: 0.7\ncutoff: 2150\nside: -0.33\n'
+  await writeFile(join(root,'levels.yaml'),fieldControls)
+  await writeFile(join(root,'wrong.levels.yaml'),fieldControls.replace('-0.33','2'))
+  assert.deepEqual(inspect('valley.audioGraph.json','--input=levels.yaml').values,[4000,.4,2150,-.33,.7])
+  assert.equal(inspect('valley.audioGraph.json','--ir').kind,'audioGraph')
   const shore = inspect('port.music.json').music
   assert.deepEqual(shore.stems.map(s=>s.id),['ambient','battle','siren'])
   assert.equal(shore.routes[1].duration,3)
@@ -853,6 +880,8 @@ try {
     ['broken.schemaSet.json','--ir','schemas.binding','broken.schemaSet.json'],
     ['deck.schemaSet.json','--schema=emission','schemas.unknown'],
     ['deck.schemaSet.json','--at=0','schemas.option'],
+    ['valley.audioGraph.json','--input=wrong.levels.yaml','audio.range','wrong.levels.yaml'],
+    ['valley.audioGraph.json','--at=0','audio.option'],
     ['port.music.json','--at=0','music.option'],
     ['broken.music.json','--ir','music.target','broken.music.json'],
     ['reverse.soundtrack.json','--at=0','music.order','reverse.soundtrack.json'],
@@ -870,8 +899,17 @@ try {
     const answer = JSON.parse(failed.stdout)
     assert.equal(answer.error.code,code)
     if(source){
-      assert.equal(answer.locations[0].file,source)
-      assert.equal(answer.locations[0].match,'exact')
+      const [location] = answer.locations
+      assert.equal(location.file,source)
+      if (source === 'wrong.levels.yaml') {
+        assert.equal(location.match,'generated')
+        assert.deepEqual(location.path,['controls','side'])
+        assert.deepEqual(location.origin,['side'])
+        assert.deepEqual(location.source,location.origin)
+        assert.deepEqual(location.start,{offset:51,line:5,column:7})
+        assert.equal(location.end.offset,52)
+        assert.equal((await readFile(join(root,source),'utf8')).slice(location.start.offset,location.end.offset),'2')
+      } else assert.equal(location.match,'exact')
     }
   }
   const walking=inspect('walker.skeleton.json','--pose=stride.pose.json')

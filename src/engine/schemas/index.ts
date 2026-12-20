@@ -26,6 +26,7 @@ import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { measureSchema, measureKindSchema } from '../units/index.js'
 import { signalsSchema } from '../signals/schema.js'
 import { musicSchema, soundtrackSchema } from '../audio/schema.js'
+import { audioGraphSchema } from '../audio/routing.js'
 import { vfxSchema, emissionSchema } from '../vfx/schema.js'
 import { vfxSequenceSchema } from '../vfx/sequence.js'
 import { inspectorSchema } from '../inspection/schema.js'
@@ -80,6 +81,7 @@ const declarations = {
   trialReport: type(trialReportSchema),
   measure: type(measureSchema, ...measureKindSchema.options),
   signals: type(signalsSchema, 'signals'),
+  audioGraph: type(audioGraphSchema, 'audioGraph'),
   music: type(musicSchema, 'music'),
   soundtrack: type(soundtrackSchema, 'soundtrack'),
   vfx: type(vfxSchema, 'vfx'),

@@ -192,3 +192,51 @@ everlight preview source -f watch.soundtrack.json --at 1s500ms --json
 ```
 
 `preview`가 돌려주는 `music.window.previousTick`과 `nextTick`은 현재 시각을 제외하고 양쪽에서 가장 가까운 전환 경계다. 단위는 마이크로초다. 해당 방향에 이동할 시점이 없으면 키를 생략한다. `transitions[].length`는 원래 전환 길이이며, 중단된 전환에서 더는 들리지 않는 종료 시점은 탐색에서 빠진다.
+
+## 오디오 그래프를 조립하기
+
+[오디오 그래프 선언](audioGraph.schema.json)은 녹음 이름, 신호의 이동 경로, 필터와 제어 단위를 담는다. 같은 음원을 여러 곳에서 사용해도 각 재생 위치는 독립적이다. `looping`은 반복하고 `sampleSource`는 한 번 재생한다. 믹서에 사용하는 `mix`는 입력을 선언한 순서대로 더한다.
+
+다음 예제는 바람이 부는 초지에 물소리를 더한다. 초지 그래프에서 최종 출력을 교체하므로 바람 경로는 다시 작성할 필요가 없다. 표준 출력을 `valley.audioGraph.json`으로 저장한다.
+
+```js
+import assert from 'node:assert/strict'
+import { milliseconds } from 'everlight-engine/time'
+import { range, normalized } from 'everlight-engine/units'
+import {
+  audioGraph, bus, control, lowpass, pan, gain, looping, mix,
+  replaceBus, speaker, compileAudioGraph,
+} from 'everlight-engine/audio'
+
+const air = bus('air', looping('wind'),
+  lowpass(control('high', range('Hz', 100, 11300), milliseconds(210)), -3),
+  pan(0),
+  gain(control('wind', normalized(), milliseconds(190))),
+)
+const river = bus('river', looping('water'),
+  lowpass(control('cutoff', range('Hz', 100, 9500), milliseconds(250)), -3),
+  pan(control('side', range('ratio', -1, 1), milliseconds(120))),
+  gain(control('water', normalized(), milliseconds(210))),
+)
+const master = (...inputs) => speaker('main', mix(inputs), 0.84, milliseconds(600), milliseconds(110))
+const meadow = audioGraph('Meadow', air, master('air'))
+const valley = audioGraph('Valley', meadow, river, replaceBus(master('air', 'river')))
+const plan = compileAudioGraph(valley)
+assert.deepEqual(plan.assets, ['wind', 'water'])
+assert.deepEqual(plan.output.inputs, [0, 1])
+const levels = { wind: 0.4, high: 4000, water: 0.7, cutoff: 2150, side: -0.33 }
+assert.deepEqual(plan.sample(levels), { ok: true, value: [4000, 0.4, 2150, -0.33, 0.7] })
+console.log(JSON.stringify(valley, null, 2))
+```
+
+`speaker`에는 입력, 최종 게인, 시작과 종료에 걸리는 시간을 지정한다. 완성된 그래프에는 출력이 하나 있어야 한다. `bus`의 단계들은 순서대로 적용된다. `lowpass`의 차단 주파수는 Hz, 공진은 dB다. `pan`은 −1에서 1 사이의 비율, `gain`은 0에서 1 사이의 값이다. 한 제어값을 여러 단계에서 쓰면 이름·단위·범위가 같아야 한다. 반응 시간 상수 `tau`는 각 단계에서 따로 정하며 생략하면 0이다.
+
+`plan.controls`가 입력 순서를 정한다. `sample`은 새 목표값을 검증하고 그 순서의 배열을 반환한다. 실제 음량이나 필터의 경과 시간에 따른 반응은 장치에서 적용한다. `audio.range`, `audio.missing`, `audio.unknown`은 잘못됐거나 빠진 제어값의 경로를 포함한다. `compileAudioGraphResult`와 `audioGraphResult`는 실패도 다른 결과와 합성할 수 있다.
+
+`mix`에 자기 자신, 순환을 만드는 입력, 같은 버스 두 개나 다른 최종 출력을 넣을 수 없다. `replaceBus`와 `removeBus`가 모두 끝난 다음 연결을 검사한다. `inspectAudioGraph`에서 `steps`로 편집 순서를, `unused`로 출력에 도달하지 않는 버스를 확인할 수 있다. 미사용 버스의 녹음이나 입력은 실행에 필요 없다. `--input`에는 예제의 `levels`에 해당하는 JSON 또는 YAML을 넘긴다.
+
+```sh
+everlight-inspect valley.audioGraph.json
+everlight-inspect valley.audioGraph.json --input=levels.yaml
+everlight-inspect valley.audioGraph.json --ir
+```

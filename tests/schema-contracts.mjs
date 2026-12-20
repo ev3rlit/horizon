@@ -96,7 +96,24 @@ import {
   replaceLayer,
   emission,
 } from '../src/engine/vfx/index.ts'
-import { music, stem, onOutput, crossfade, replaceRoute, soundtrack } from '../src/engine/audio/index.ts'
+import {
+  audioGraph,
+  bus,
+  speaker,
+  mix,
+  looping,
+  control,
+  lowpass,
+  pan,
+  gain,
+  replaceBus,
+  music,
+  stem,
+  onOutput,
+  crossfade,
+  replaceRoute,
+  soundtrack,
+} from '../src/engine/audio/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
 import {
   standardSchemas,
@@ -432,6 +449,38 @@ reject('schemaSet', dialect, 'unknown replacement', (doc) => {
 })
 reject('schemaSet', dialect, 'computed selector', (doc) => {
   doc.parts[0].parts[0].script = 'run()'
+})
+const fieldMix = audioGraph(
+  'Valley',
+  audioGraph(
+    'Meadow',
+    bus(
+      'air',
+      looping('wind'),
+      lowpass(quantity('Hz', 4600), -3),
+      pan(0),
+      gain(control('wind', range(0, 1), seconds(0.19))),
+    ),
+    speaker('out', mix('air')),
+  ),
+  bus('river', looping('water'), gain(0.6)),
+  replaceBus(speaker('out', mix('air', 'river'), 0.84, seconds(0.6), seconds(0.11))),
+)
+accept('audioGraph', fieldMix, 'nested field graph and terminal replacement')
+reject('audioGraph', fieldMix, 'asset must be a local key', (doc) => {
+  doc.parts[1].input.asset = '../secret.ogg'
+})
+reject('audioGraph', fieldMix, 'missing input of an edited output', (doc) => {
+  doc.parts[2].bus.input.inputs = []
+})
+reject('audioGraph', fieldMix, 'controls require a time constant in seconds', (doc) => {
+  doc.parts[0].parts[0].stages[2].value.tau = -0.19
+})
+reject('audioGraph', fieldMix, 'unregistered worklet', (doc) => {
+  doc.parts[0].parts[0].stages[1].kind = 'script'
+})
+reject('audioGraph', fieldMix, 'invalid output level', (doc) => {
+  doc.parts[2].bus.gain = 2
 })
 const theme = music(
   'Pass',

@@ -5,6 +5,13 @@ import { declarationSource } from '../src/engine/authoring'
 import { languageTools } from '../src/engine/language'
 import { seconds, type Result, type SourcePath } from '../src/engine/composition'
 import {
+  audioGraph,
+  mix,
+  bus,
+  speaker,
+  looping,
+  replaceBus,
+  removeBus,
   music,
   stem,
   crossfade,
@@ -54,6 +61,62 @@ for (const format of ['json', 'yaml'] as const) {
     const filled = hole.slice(0, pick.start) + pick.text + hole.slice(pick.end)
     assert.deepEqual(format === 'json' ? JSON.parse(filled) : parse(filled), input)
   }
+
+  test(
+    format + ' · audio inputs skip terminals, duplicate links and feedback through another bus',
+    () => {
+      const original = audioGraph(
+        'Mix',
+        bus('air', looping('wind')),
+        bus('dry', looping('extra')),
+        bus('swell', mix('air')),
+        speaker('output', mix('swell')),
+      )
+      const edit = audioGraph(
+        'Wet',
+        original,
+        removeBus('dry'),
+        bus('water', looping('waves')),
+        bus('bank', mix('swell')),
+        replaceBus(bus('swell', mix('air', 'water'))),
+        bus('cave', looping('echo')),
+      )
+      check(edit, ['parts', 1, 'id'], ['parts', 0, 'parts', 1, 'id'], ['air', 'dry', 'swell', 'output'])
+      check(
+        edit,
+        ['parts', 4, 'bus', 'id'],
+        ['parts', 0, 'parts', 2, 'id'],
+        ['air', 'swell', 'output', 'water', 'bank'],
+      )
+      check(
+        edit,
+        ['parts', 4, 'bus', 'input', 'inputs', 0],
+        ['parts', 0, 'parts', 0, 'id'],
+        ['air', 'cave'],
+      )
+      check(
+        edit,
+        ['parts', 3, 'input', 'inputs', 0],
+        ['parts', 4, 'bus', 'id'],
+        ['air', 'swell', 'water', 'cave'],
+      )
+      check(
+        edit,
+        ['parts', 0, 'parts', 3, 'input', 'inputs', 0],
+        ['parts', 4, 'bus', 'id'],
+        ['air', 'swell', 'bank', 'water', 'cave'],
+      )
+      const broken = audioGraph('Cycle', edit, replaceBus(bus('air', mix('bank'))))
+      const text = encode(broken)
+      const report = editor.diagnostics({ name: 'field.' + format, format, text })
+      assert.equal(report[0].code, 'audio.cycle')
+      assert.ok(
+        ['air', 'bank', 'swell'].includes(
+          parse(text.slice(report[0].start.offset, report[0].end.offset)),
+        ),
+      )
+    },
+  )
 
   test(
     format + ' · music routes and recorded outputs bind after editing, with independent namespaces',

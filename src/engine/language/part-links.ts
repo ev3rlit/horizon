@@ -1,4 +1,4 @@
-import { musicForms } from '../audio/forms.js'
+import { audioForms, musicForms } from '../audio/forms.js'
 import { vfxForms } from '../vfx/forms.js'
 import { inspectorForms } from '../inspection/forms.js'
 import { schemaForms } from '../schemas/forms.js'
@@ -11,14 +11,14 @@ import { descend } from './suggest.js'
 type Entries = ReturnType<typeof draftParts>['entries']
 type Focus = Pick<Cursor, 'root' | 'key' | 'path'>
 
-/** A dependency is invalid if the proposed predecessor already depends on
- * the edited layer. Walk the reverse edges once, including damaged cycles. */
-function unavailable(entries: Entries, root: unknown, path: SourcePath) {
-  const layer = path.slice(0, -2)
-  const id = descend(root, [...layer, 'id'])
+/** Walk the reverse edges once, including incomplete or cyclic drafts.
+ * Recommending any descendant would close a feedback loop. */
+function unavailable(entries: Entries, root: unknown, path: SourcePath, dependencies: SourcePath) {
+  const part = path.slice(0, -1 - dependencies.length)
+  const id = descend(root, [...part, 'id'])
   const edges = new Map<string, string[]>()
   for (const entry of entries) {
-    const after = descend(entry.item, ['after'])
+    const after = descend(entry.item, dependencies)
     if (!Array.isArray(after)) continue
     for (const predecessor of after) {
       if (typeof predecessor !== 'string') continue
@@ -42,20 +42,28 @@ export function partLinks({ root, key, path }: Focus): Map<string, SourcePath> |
   const kind = descend(root, ['kind'])
   const music = kind === 'music' || kind === 'soundtrack'
   const vfx = kind === 'vfx' || kind === 'vfxSequence'
-  const forms = music
-    ? musicForms
-    : vfx
-      ? vfxForms
-      : kind === 'inspector'
-        ? inspectorForms
-        : kind === 'schemaSet'
-          ? schemaForms
-          : undefined
+  const forms =
+    kind === 'audioGraph'
+      ? audioForms
+      : music
+        ? musicForms
+        : vfx
+          ? vfxForms
+          : kind === 'inspector'
+            ? inspectorForms
+            : kind === 'schemaSet'
+              ? schemaForms
+              : undefined
   if (!forms) return
   const field = path.at(-1)
   const route = kind === 'soundtrack' && path.length === 3 && path[0] === 'outputs' && field === 'name'
   const stem = music && field === 'target' && path.at(-2) === 'fade'
-  const predecessor = vfx && path.at(-2) === 'after' && typeof field === 'number'
+  const input =
+    kind === 'audioGraph' &&
+    path.at(-3) === 'input' &&
+    path.at(-2) === 'inputs' &&
+    typeof field === 'number'
+  const predecessor = input || (vfx && path.at(-2) === 'after' && typeof field === 'number')
   if (!route && !stem && !predecessor && field !== 'id') return
   const prefix = kind === 'soundtrack' ? ['music'] : kind === 'vfxSequence' ? ['effect'] : []
   const parts = descend(root, [...prefix, 'parts'])
@@ -64,11 +72,14 @@ export function partLinks({ root, key, path }: Focus): Map<string, SourcePath> |
   const { entries, prior } = draftParts(parts, forms, prefix, path)
   if (field === 'id' && !prior) return
   const scope = route ? 'route' : stem ? 'stem' : prior?.scope
-  const skip = predecessor ? unavailable(entries, root, path) : undefined
+  const skip = predecessor
+    ? unavailable(entries, root, path, input ? ['input', 'inputs'] : ['after'])
+    : undefined
   const reporter = route ? descend(root, ['outputs', path[1], 'entity']) : undefined
   const refs = new Map<string, SourcePath>()
   for (const { item, scope: namespace, id, source } of entries) {
     if (namespace !== scope || skip?.has(id)) continue
+    if (input && descend(item, ['kind']) !== 'bus') continue
     if (route) {
       const entity = descend(item, ['entity'])
       if (typeof entity === 'string' && typeof reporter === 'string' && entity !== reporter) continue

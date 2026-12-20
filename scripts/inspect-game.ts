@@ -69,12 +69,19 @@ import {
   inspectVfxSequence,
   type Emission,
 } from '../src/engine/vfx'
-import { compileMusic, compileSoundtrack, inspectMusic, inspectSoundtrack } from '../src/engine/audio'
+import {
+  compileAudioGraph,
+  inspectAudioGraph,
+  compileMusic,
+  compileSoundtrack,
+  inspectMusic,
+  inspectSoundtrack,
+} from '../src/engine/audio'
 import { compileInspector, type InspectorPlan } from '../src/engine/inspection'
 import { compileScenario } from '../src/engine/scenario'
 
 type DocumentSource = ReturnType<typeof declarationSource>
-const sources: Partial<Record<'main' | 'replay' | 'behavior' | 'pose', DocumentSource>> = {}
+const sources: Partial<Record<'main' | 'replay' | 'behavior' | 'pose' | 'controls', DocumentSource>> = {}
 let reading: DocumentSource | undefined
 let project: SignalPlan['sourcePath'] | undefined
 
@@ -98,6 +105,10 @@ async function read<T>(
 
 function locations(error: EngineIssue) {
   const key = error.path[0]
+  if (!reading && key === 'controls' && sources.controls)
+    return sources.controls.diagnoseWith((path) => (path[0] === 'controls' ? path.slice(1) : path))(
+      error,
+    )
   if (!reading && key === 'pose' && sources.pose)
     return sources.pose.diagnoseWith((path) => (path[0] === 'pose' ? path.slice(1) : path))(error)
   const source =
@@ -190,6 +201,7 @@ async function inspect() {
         'everlight-inspect <measure> [--ir]',
         'everlight-inspect <field|surface> [--point=<file>|--inspector=<file>|--ir]',
         'everlight-inspect <music> [--inspector=<file>|--ir]',
+        'everlight-inspect <audioGraph> [--input=<controls>|--inspector=<file>|--ir]',
         'everlight-inspect <soundtrack> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfxSequence> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfx> [--profile [--at=<duration>]|--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
@@ -323,6 +335,24 @@ async function inspect() {
     const result = read(input)
     if (!result.ok) throw new EngineFault(result.error)
     return { id: ir.id, rows, steps, values: result.value }
+  }
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'audioGraph') {
+    const option = Object.keys(values).find((key) => !['input', 'ir', 'inspector'].includes(key))
+    if (option)
+      throw new EngineFault(issue('audio.option', { phase: 'validation', context: { option } }))
+    const plan = compileAudioGraph(document)
+    if (values.ir) return plan.ir
+    const graph = inspectAudioGraph(plan)
+    const info = { ok: true, kind: document.kind, graph }
+    if (values.inspector !== undefined) {
+      const inspection = await read(values.inspector, (raw) => inspectRows(compileInspector(raw), graph))
+      return { ...info, inspection }
+    }
+    if (values.input === undefined) return info
+    const frame = await read(values.input, (raw) => raw, 'controls')
+    const sample = plan.sample(frame as Record<string, number>)
+    if (!sample.ok) throw new EngineFault(sample.error)
+    return { ...info, values: sample.value }
   }
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'schemaSet') {
     const option = Object.keys(values).find((key) => !['ir', 'inspector'].includes(key))
