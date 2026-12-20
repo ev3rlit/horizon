@@ -14,6 +14,7 @@ import { surfaces } from './surfaces.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
 import { audioGraphs } from './audio-graphs.js'
+import { audioKnobs, audioEffects } from './audio-stage.js'
 import { audioBuses, audioSpeakers } from './audio-graph-authoring.js'
 import { musicResource } from './music.js'
 import { musicStems, musicRoutes } from './music-authoring.js'
@@ -91,6 +92,8 @@ export function createRegistry(...extensions: Resource[]) {
     audioGraphs,
     audioBuses,
     audioSpeakers,
+    audioKnobs,
+    audioEffects,
     musicResource,
     musicStems,
     musicRoutes,

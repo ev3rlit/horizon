@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126c · 단위가 있는 오디오 제어와 처리 단계
+
+- `src/{audio-stage,core-audio-graph,index}.ts`에서 공개 `audioControlSchema`와 `control`, `gain`, `pan`, `lowpass`, `compileAudioGraphResult`를 사용한다. `create audio-control`과 `create audio-stage`가 작은 단일 경로를 컴파일해 단위와 범위, 시간 정밀도를 검사한다. 별도 음원과 장치는 열지 않는다. `tests/{audio-stage.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 보강했다.
+- 구현 전 4건 실패. 미사용 테스트 import 두 개를 정리한 뒤 `node --import tsx --test packages/cli/tests/{audio-graph,audio-graph-authoring,audio-graph-review,audio-stage,completion-conditions,command-schema}.test.ts` 26/26과 타입 검사 통과. 조건 102개 명령의 8,212개 부분 입력, `npm --prefix packages/cli run test:schemas` 스키마 944개와 허용 1,313/거부 1,192건, 링크 116개 통과. 가이드에서 제어와 처리 단계를 만들어 중첩 그래프를 조립한 뒤 계곡 IR과 전체 구조가 일치했다.
+- 주파수의 장치별 상한은 장치 연결 단계에서 검사한다. 설치본 대조는 별도로 남았다. 다음은 최종 배선에서 버스·스피커·제어 원본을 꺼내고 교체와 다중 참조 뒤에도 올바른 파일 위치와 자동완성 목록을 돌려주는지 확인한다.
+
 ## 2026-12-20 KST · H126b · 오디오 버스와 스피커의 작성·교체·제거
 
 - `src/{audio-graph-authoring,core-audio-graph,audio-graphs,index}.ts`에 `create/compose audio-bus`, `create audio-speaker`와 `create/compose audio-graph`를 연결했다. 합성 후 코어가 검사한 IR을 다음 명령에 넘긴다. `tests/{audio-graph-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드에 작성과 편집 사례를 추가했다.

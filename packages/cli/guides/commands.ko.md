@@ -1649,6 +1649,44 @@ node -e "const a=require('node:assert/strict')
 - `create audio-graph --with`에는 버스, 스피커, 완성한 그래프 또는 순서가 있는 목록을 넣을 수 있다. `--speaker`는 맨 뒤에 붙는다. `compose audio-graph`는 `--with`로 추가하고 `--replace`로 같은 ID의 버스나 스피커를 교체하며 `--remove ID`로 제거한다. 편집 결과에는 스피커 한 개와 유효한 입력 연결이 있어야 한다.
 - 개별 부품을 선언할 때는 연결할 다른 부품이 없어도 된다. 그래프 생성과 편집 시 엔진이 합성 결과를 컴파일한다. 원본은 유지되고 성공한 결과를 `--pass-through`로 다음 명령에 전달할 수 있다.
 
+### 제어와 처리 단계로 계곡 소리 재구성하기
+
+저역 통과 필터, 좌우 위치, 게인 순서로 두 버스를 만든다. 같은 절차를 재사용하면서 녹음과 제어 이름, 응답 시간을 바꿀 수 있다. 마지막에 계곡 예제와 IR 전체를 비교한다.
+
+```sh
+valley_bus() {
+  local bus=$1 asset=$2 freq=$3 ceiling=$4 cutoffTime=$5 gainTime=$6
+  everlight create audio-control "$freq" --unit Hz --min 100 --max "$ceiling" --tau "$cutoffTime" --pass-through |
+    everlight create audio-stage --mode lowpass --resonance-db -3 --with - --pass-through |
+    everlight create audio-bus "$bus" --asset "$asset" --loop --with - --pass-through > "$bus.filter.json"
+  if [ "$bus" = river ]; then
+    everlight create audio-control side --unit ratio --tau 120ms --pass-through |
+      everlight create audio-stage --mode pan --with - --pass-through
+  else
+    everlight create audio-stage --mode pan --value 0 --pass-through
+  fi | everlight compose audio-bus -f "$bus.filter.json" --with - --pass-through > "$bus.pan.json"
+  everlight create audio-control "$asset" --unit normalized --tau "$gainTime" --pass-through |
+    everlight create audio-stage --mode gain --with - --pass-through |
+    everlight compose audio-bus -f "$bus.pan.json" --with - --pass-through > "$bus.ready.json"
+}
+valley_speaker() {
+  everlight create audio-speaker main --inputs "$1" --gain 0.84 --attack 600ms --release 110ms --pass-through
+}
+valley_bus air wind high 11300 210ms 190ms
+valley_bus river water cutoff 9500 250ms 210ms
+valley_speaker '["air"]' |
+  everlight create audio-graph Meadow --with air.ready.json --speaker - --pass-through |
+  everlight create audio-graph Valley --with - --pass-through |
+  everlight compose audio-graph --stdin --with river.ready.json --pass-through > valley-base.json
+valley_speaker '["air","river"]' |
+  everlight compose audio-graph -f valley-base.json --replace - --pass-through > valley-built.json
+everlight compile audio-graph -f examples/valley.audioGraph.yaml --pass-through > valley-original.json
+node -e "require('node:assert/strict').deepEqual(require('./valley-built.json'),require('./valley-original.json'))"
+```
+
+- `create audio-control`의 `--unit normalized`는 기본 범위가 0~1, `ratio`는 −1~1이다. `Hz`는 `--min`과 `--max`를 모두 지정한다. `--tau`는 목표값에 접근하는 시간 상수이며 생략하면 즉시 적용한다. 같은 제어를 여러 곳에 쓸 때 범위는 같아야 하고 시간 상수는 달라도 된다.
+- `create audio-stage`에서 `--value`는 게인, 좌우 위치 또는 Hz 단위 주파수다. `--with`에는 제어 선언이나 측정식을 전달한다. `--resonance-db`는 `lowpass`에서만 유효하다. 각 단계의 단위와 범위는 엔진이 검사하며 원래 식은 그대로 보존한다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

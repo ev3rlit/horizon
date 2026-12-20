@@ -1443,6 +1443,44 @@ try {
     )
     await success(['compose', 'audio-bus', '-f', 'air.json', '--with', 'level.json'], host)
     await success(['compose', ...args, '--replace', 'main.json'], host)
+    const hz = [
+      'create',
+      'audio-control',
+      'cutoff',
+      '--unit',
+      'Hz',
+      '--min',
+      '100',
+      '--max',
+      '9500',
+      '--tau',
+      '250ms',
+    ]
+    const cutoff = await success(hz)
+    virtual.set('cutoff.yaml', JSON.stringify(cutoff.value))
+    const filter = [
+      'create',
+      'audio-stage',
+      '--mode',
+      'lowpass',
+      '--with',
+      'cutoff.yaml',
+      '--resonance-db',
+      '-3',
+    ]
+    await success(filter, host)
+    await success(['create', 'audio-stage', '--mode', 'gain', '--value', '0'])
+    const badFilter = request(filter)
+    badFilter.arguments.mode = 'pan'
+    sample(key('create', 'audio-stage', 'command'), 'pan with resonance', badFilter, false)
+    const missingBound = request(hz)
+    delete missingBound.arguments.max
+    sample(
+      key('create', 'audio-control', 'command'),
+      'frequency with no upper bound',
+      missingBound,
+      false,
+    )
     const conflicting = request(create)
     conflicting.arguments.inputs = ['river']
     sample(key('create', 'audio-bus', 'command'), 'two simultaneous bus sources', conflicting, false)
