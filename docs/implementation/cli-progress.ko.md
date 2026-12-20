@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H67 · 게임 구성 요소와 연결된 규칙 찾아 다시 쓰기
+
+- `packages/cli/src/{members,entities,declarations,system-authoring,plan-source}.ts`, `tests/{members.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `get systems|components|rules`, `explain rule`, `export entity|component|system|rule`이 연결된 게임의 선언과 규칙 경로를 읽는다. 파일 하나당 한 번만 읽고, 엔진을 진행하거나 네트워크 권한을 열지 않는다. 저장된 세션의 버전과 구성 변화를 확인할 수 있다.
+- `node --import tsx --test packages/cli/tests/members.test.ts`. 첫 4건 실패를 확인한 뒤 통과시켰고, 다섯 번째 입력군의 시나리오 카탈로그 누락은 실제 `--data works/data/catalog.json`으로 수정했다. West에 연결된 규칙을 다른 시스템에 이식해 East에서 1초에 60장을 촬영했다. 세션에 새 엔티티가 들어오면 시스템 매치가 0→2로 늘고, 저장값이 5인 필드도 내보내는 선언의 초기값은 4다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/*.test.ts` 349건 및 `npm --prefix packages/cli run test:browser` 설치 예제 69블록·Chrome 60응답 통과. 첫 전체 실행은 코어 `0990724` 추가 전후의 기능 목록이 프로세스 간 달라 파이프라인 오류 대조 1건 실패했다. 소스·단언 변경 없이 해당 건과 전체를 다시 실행해 통과했다. `artifacts/cli/phase-h67{,-drift}.log`, `phase-h67-browser.json` 참고. 구조 조회가 읽는 스냅샷의 실제 진행 상태는 미지원. 다음에는 복원된 실제 상태에서 5.5초의 Scout와 수식을 원본 재생과 대조한다.
+
 ## 2026-12-20 KST · H65–66 · 단위·시계·좌표가 있는 신호의 조립, 실행, 원문 검사
 
 - `packages/cli/src/{core,program,input,declarations,review,signal-authoring}.ts`와 `build.mjs`, `examples/gravity.signals.yaml`, README·명령 가이드, `tests/{signals,signal-authoring,source-definitions}.test.ts`와 `tests/browser-sdk.mjs`. `effb3a9`의 `signalsResult`·`signals`·`compileSignalsResult`로 `create/compose/validate/compile/explain/simulate/replay signals`를 지원한다. `compile signals`는 독립 게임을 반환한다. `source.diagnoseWith(plan.sourcePath)`로 실행 경로와 제작 위치를 분리한다. `0c7a70e`의 단위·신호 미리보기, 자동 완성과 참조 위치를 공개 검사기로 대조했다.

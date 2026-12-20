@@ -1,5 +1,5 @@
-import { compileGame, compileNetworkResult, defineWorld, type GamePlan } from './core.js'
-import { readSession } from './checkpoints.js'
+import { compileGame, compileNetworkResult, defineWorld, snapshotSchema, type GamePlan } from './core.js'
+import { readSession, reference } from './checkpoints.js'
 import { readSource, type Diagnose } from './input.js'
 import { programSource, type Playback } from './program.js'
 import { reject, unwrap, type Environment } from './protocol.js'
@@ -10,16 +10,19 @@ export async function inspectPlan(
   env: Environment,
   args: Playback,
   session?: string,
-): Promise<{ plan: GamePlan; diagnose?: Diagnose }> {
+): Promise<{ plan: GamePlan; diagnose?: Diagnose; session?: ReturnType<typeof reference> }> {
   if (session) {
     const saved = await readSession(env, session)
-    return { plan: compileGame(saved.value.checkpoint.game) }
+    return {
+      plan: compileGame(saved.value.checkpoint.game),
+      session: reference(saved.value, saved.revision),
+    }
   }
   const input = await readSource(env, args)
   const doc = input.value
   if (doc && typeof doc === 'object') {
     const kind = 'kind' in doc ? doc.kind : undefined
-    if ('terrain' in doc || kind === 'network') {
+    if ('terrain' in doc || kind === 'network' || kind === 'everlight.snapshot') {
       if (args.data || args.plugins)
         reject(
           'input.conflict',
@@ -28,6 +31,7 @@ export async function inspectPlan(
         )
       const plan = input.interpret((raw) => {
         if (kind === 'network') return unwrap(compileNetworkResult(raw)).game
+        if (kind === 'everlight.snapshot') return compileGame(snapshotSchema.parse(raw).game)
         const score = defineWorld(raw).simulation
         if (!score) reject('world.simulation', ['simulation'], '분석할 게임이 없습니다.')
         return compileGame(score.game)

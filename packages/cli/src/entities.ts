@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { entityId, entityResult, inspectEntity, play, program, simulate } from './program.js'
-import { assertSessionSource, readSession, inspectSession, reference } from './checkpoints.js'
+import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
+import { exportEntity, identifiers } from './members.js'
 import { lastObservations, sessionRef } from './journal.js'
 import { reject } from './protocol.js'
 import { watchEntities } from './watch.js'
@@ -13,17 +14,11 @@ export const entity: Resource = {
   aliases: ['entities', 'ent'],
   identifier: entityId,
   schemas: entitySchemas,
-  async identifiers({ env, file, session, data, plugins }) {
-    const game = session
-      ? (await readSession(env, session)).value.checkpoint.game
-      : file
-        ? (await program(env, { file, data, plugins })).plan.ir
-        : undefined
-    return game?.entities.map((item) => item.id) ?? []
-  },
+  identifiers: identifiers((plan) => plan.ir.entities.map((row) => row.id)),
   summary: 'An entity in a private game simulation',
   operations: [
     ...entityRecipes,
+    exportEntity,
     watchEntities,
     operation({
       verb: 'get',

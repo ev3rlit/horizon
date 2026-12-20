@@ -9,6 +9,7 @@ Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하
 - [빈 엔티티로 시작해 움직임 만들기](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기)는 코어 `7332141`의 `entityResult`와 `override`로 부품을 추가·교체한다.
 - [여러 선언으로 게임 조립하기](guides/commands.ko.md#여러-선언으로-게임-조립하기)는 게임과 조각을 합치고 ID를 기준으로 기존 자리에 교체한다.
 - [같은 규칙을 여러 엔티티에 적용하기](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기)는 조건에 맞는 엔티티에만 시스템의 규칙을 연결한다.
+- [연결된 규칙을 다른 게임에 사용하기](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기)는 시스템·컴포넌트·규칙을 조회하고 필요한 선언을 내보낸다.
 - [촬영 시각에 맞춰 관찰하기](guides/commands.ko.md#촬영-시각에-맞춰-관찰하기)는 코어 `1061b75`의 관찰 주기를 적용해 타이머와 기록의 프레임을 맞춘다.
 - [타이머가 다시 실행될 시각 확인하기](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기)는 코어 `aa76cee`의 `frequency`와 스냅샷의 `timers`를 사용한다.
 - [이벤트 조회와 입력 필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기)는 코어 `da16a1c`의 `GamePlan.fieldsFor`와 `eventValueSchema`를 사용한다.

@@ -20,7 +20,6 @@ import { comparisonInputs, readSource, readOperand, source } from './input.js'
 import {
   author,
   elapsed,
-  entityId,
   eventFields,
   gameInput,
   observe,
@@ -35,7 +34,7 @@ import { operation, type Resource } from './registry.js'
 
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
-import { systemRecipes, systemSchemas } from './system-authoring.js'
+import { memberResources } from './members.js'
 import { signalRecipes } from './signal-authoring.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
@@ -193,89 +192,6 @@ function executable(kind: keyof typeof executables): Resource {
       ),
     ],
   }
-}
-
-const system: Resource = {
-  kind: 'system',
-  async identifiers({ env, file, data, plugins }) {
-    return file ? (await program(env, { file, data, plugins })).plan.ir.systems.map((s) => s.id) : []
-  },
-  aliases: ['systems'],
-  identifier: entityId,
-  summary: 'A game system bound by the compiler',
-  schemas: systemSchemas,
-  operations: [
-    ...systemRecipes,
-    operation({
-      ...readFile,
-      verb: 'explain',
-      id: 'required',
-      summary: 'Show the system rules, component reads and writes',
-      args: z.strictObject(author),
-      result: z.strictObject({
-        id: entityId,
-        query: z.array(entityId),
-        rules: z.array(z.json()),
-        reads: z.array(z.string()),
-        writes: z.array(z.string()),
-      }),
-      async run({ env, command }, args) {
-        const { plan } = await program(env, args)
-        const id = command.resource.id!
-        const index = plan.ir.systems.findIndex((system) => system.id === id)
-        if (index < 0) reject('system.missing', ['resource', 'id'], '시스템을 찾을 수 없습니다.', { id })
-        const rules = plan.graph.rules.filter(
-          (rule) => rule.path[0] === 'systems' && rule.path[1] === index,
-        )
-        const targets = (key: 'reads' | 'writes') => [...new Set(rules.flatMap((rule) => rule[key]))]
-        return {
-          id,
-          query: plan.ir.systems[index].query,
-          rules,
-          reads: targets('reads'),
-          writes: targets('writes'),
-        }
-      },
-    }),
-  ],
-}
-
-const component: Resource = {
-  kind: 'component',
-  async identifiers({ env, file, data, plugins }) {
-    if (!file) return []
-    const { plan } = await program(env, { file, data, plugins })
-    return plan.ir.entities.flatMap((entity) => entity.components.map((c) => entity.id + '.' + c.id))
-  },
-  aliases: ['components'],
-  summary: 'A qualified component (entity.component)',
-  operations: [
-    operation({
-      ...readFile,
-      verb: 'explain',
-      id: 'required',
-      summary: 'Follow transitive data dependencies in compiler order',
-      args: z.strictObject(author),
-      result: z.strictObject({
-        id: z.string(),
-        dependencies: z.array(z.json()),
-        writers: z.array(z.json()),
-      }),
-      async run({ env, command }, args) {
-        const { plan } = await program(env, args)
-        const id = command.resource.id!
-        const [entity, component, ...extra] = id.split('.')
-        if (!entity || !component || extra.length || !plan.has({ kind: 'ref', entity, component }))
-          reject('component.missing', ['resource', 'id'], 'entity.component를 확인하세요.', { id })
-        const nodes = new Map(plan.graph.nodes.map((n) => [n.id, n]))
-        const required = new Set([id])
-        for (const key of required) for (const input of nodes.get(key)?.inputs ?? []) required.add(input)
-        const dependencies = plan.graph.nodes.filter((node) => required.has(node.id))
-        const writers = plan.graph.rules.filter((rule) => rule.writes.some((key) => required.has(key)))
-        return { id, dependencies, writers }
-      },
-    }),
-  ],
 }
 
 const replay: Resource = {
@@ -442,8 +358,7 @@ export const declarations = [
   executable('game'),
   executable('scenario'),
   executable('signals'),
-  system,
-  component,
+  ...memberResources,
   replay,
   snapshot,
 ]

@@ -153,6 +153,29 @@ node -e "const a=require('node:assert/strict'), v=require('./relay.json').value.
 
 `validate system`은 선언 자체를 검사한다. 어떤 엔티티가 일치하는지, 규칙이 무엇을 읽고 쓰는지는 게임으로 연결할 때 결정한다. 일치하는 엔티티가 나중에 합류할 수 있다면 만들 때 `--allow-empty`를 지정한다. 합류한 엔티티의 주기 타이머는 그 시각에 시작한다.
 
+### 연결된 규칙을 다른 게임에 사용하기
+
+서쪽 카메라에 연결된 촬영 규칙을 꺼내 동쪽 카메라에 적용한다. 먼저 어떤 시스템이 어느 엔티티에 연결되었는지 확인한다.
+
+```sh
+survey=examples/survey.game.yaml
+everlight get systems -f "$survey" --entity West --json
+everlight get components -f "$survey" --entity East --json
+everlight get rules -f "$survey" --system Shutter --json
+everlight explain rule 'Shutter/West#shoot' -f "$survey" --json
+everlight export entity East -f "$survey" --pass-through > east.camera.json
+everlight export rule 'Shutter/West#shoot' -f "$survey" --pass-through |
+  everlight create system Backup --query '["frames"]' --stdin --pass-through |
+  everlight compose game -f east.camera.json --with - --pass-through |
+  everlight simulate game --stdin --at 1s --json > backup.json
+node -e "require('node:assert/strict').equal(require('./backup.json').value.state.values['East.frames'],60)"
+```
+
+- `get systems`에는 아직 연결된 엔티티가 없는 시스템도 나온다. `rules`는 선언한 규칙 수이고 `matches`는 해당 시스템과 일치하는 전체 엔티티 수다. `get rules`는 실제 연결된 규칙을 컴파일 순서로 보여 준다. `--system`과 `--entity`를 함께 지정할 수 있다.
+- `get components`는 엔티티 순서로 원래 선언의 ID와 종류, 게임 안의 경로를 보여 준다. 세 목록 모두 `matched`에 필터를 통과한 전체 개수가 들어간다. `--offset`은 0부터, `--limit`은 기본 100개, 최대 10,000개다.
+- `explain system`, `explain component`, `explain rule`은 시계를 진행하지 않는다. `export entity East`, `export component West.frames`, `export system Shutter`와 `export rule`의 결과는 게임에 다시 쓸 수 있는 선언이다. 값이 바뀐 후에도 컴포넌트 선언에는 초기값이 남아 있다.
+- 목록, 설명과 내보내기는 게임, 시나리오, 도메인, 신호, 네트워크, 게임이 있는 월드, 스냅샷의 게임 선언을 읽는다. `--session`을 대신 쓰면 저장된 체크포인트에서 읽는다. 목록과 설명에는 세션 버전이 함께 나온다. 선언을 내보낼 때는 세션 정보가 섞이지 않는다.
+
 ## 선언 종류를 모를 때
 
 ```sh

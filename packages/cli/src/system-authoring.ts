@@ -8,7 +8,6 @@ import { operation } from './registry.js'
 const system = gameSchema.shape.systems.element
 const { id, query, rules } = system.shape
 const rule = rules.element
-export const systemSchemas = { system, rule }
 
 function readRules(doc: SourceDocument, initial: boolean) {
   return doc.interpret((value) => {

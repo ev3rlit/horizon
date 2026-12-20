@@ -444,6 +444,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const freight = [
     {
       ...request,
+      requestId: 'camera-systems',
+      verb: 'get',
+      resource: { kind: 'system' },
+      arguments: { file: lens },
+    },
+    {
+      ...request,
+      requestId: 'camera-rule',
+      verb: 'export',
+      resource: { kind: 'rule', id: 'Shutter/West#shoot' },
+      arguments: { file: lens },
+    },
+    {
+      ...request,
       requestId: 'signal-create',
       verb: 'create',
       resource: { kind: 'signals', id: 'Link' },
@@ -816,6 +830,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.equal(byId.get('camera-systems').value.items[0].matches, 1)
+    assert.equal(byId.get('camera-rule').value.trigger.count, 60)
     assert.deepEqual(byId.get('signal-create').value.bindings, [sound])
     assert.deepEqual(byId.get('signal-compose').value, wiringDoc)
     assert.deepEqual(
