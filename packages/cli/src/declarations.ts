@@ -48,6 +48,7 @@ import { operation, type Resource } from './registry.js'
 import { graph, readFile, runFile, state, passThrough, verification } from './contracts.js'
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
+import { numericResource } from './type-authoring.js'
 import { portResource } from './ports.js'
 import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
@@ -543,6 +544,7 @@ export const declarations = [
   markers,
   floor,
   ...memberResources,
+  numericResource,
   portResource,
   wiringResource,
   calendarClock,

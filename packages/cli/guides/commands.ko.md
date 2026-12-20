@@ -247,6 +247,25 @@ node -e "const a=require('node:assert/strict'), values=require('./race.json').va
 - `override`는 기존 컴포넌트·관계·이름 있는 규칙을 제자리에서 교체한다. 대상이 없으면 `composition.missing`이다. 이름 없는 규칙은 교체할 수 없다.
 - 전체 템플릿과 두 명령의 부품 형식은 각각 `get schema entity`, `get schema entity-part`, `get schema entity-replacement`로 확인한다. `validate entity`는 템플릿 안의 형식과 이름 충돌을 확인한다. 다른 엔티티와의 연결이나 실행 가능 여부는 게임을 조립한 뒤 검사한다.
 
+### 수치 타입의 독립 속성 조합하기
+
+`create numeric`은 타입·범위·기본값을 한 객체나 배열로 받아 `create component --type`에 전달할 수 있는 수치 타입을 만든다. `compose numeric`으로 속성을 추가하고 `override numeric`으로 직접 지정한 속성을 교체한다.
+
+```sh
+printf '%s\n' '[{"max":1},{"type":"number"},{"default":0.4},{"min":0}]' |
+  everlight create numeric --stdin --pass-through > gauge.type.json
+printf '%s\n' '{"default":0.8}' |
+  everlight override numeric -f gauge.type.json --with - --pass-through > gauge.filled.json
+printf '%s\n' '{"immutable":true}' |
+  everlight compose numeric -f gauge.filled.json --with - --pass-through |
+  everlight create component Charge --type - --pass-through > gauge.column.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./gauge.column.json').schema,{type:'number',min:0,max:1,default:0.8,immutable:true})
+  a.equal(require('./gauge.type.json').default,0.4)"
+```
+
+`default`·`initialize`·`computed`는 한 필드에서 같은 자리를 쓴다. 두 개를 공급하면 `field.duplicate`, 공급한 적이 없는 속성을 교체하면 `field.missing`이다. 배열 안의 `{"kind":"override","item":{"default":0.8}}`은 원래 속성 앞에도 올 수 있다. `get schema numeric-part`에서 허용한 속성을 확인한다.
+
 ### 같은 배치에서 지정한 초기값 교체하기
 
 `create values`는 컴포넌트 한 개에 공급할 값을 만든다. `compose entity`로 서로 다른 필드를 합칠 수 있다. 이미 공급한 필드를 바꿀 때는 같은 이름으로 `override entity`를 호출한다. 아래에서는 `maximum`을 유지하며 `current`만 45에서 47로 바꾼다.

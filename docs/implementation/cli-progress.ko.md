@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E18 · EML-1·2·9 수치 타입의 속성 합성
+
+- `src/{core-properties,type-authoring,declarations}.ts`에서 `create/compose/override numeric`을 등록했다. CLI는 부분 입력과 파일 투영을 다루고 공개 `numeric`이 속성을 수집하고 공급자·교체·범위를 판정한다. 완성값은 `create component --type`이나 다음 합성에 다시 쓸 수 있다.
+- `tests/numeric-parts.test.ts`는 도입 전 `resource.kind`를 확인했다. 네 속성 24개 순열 및 직접 함수 결과, 빈 추가, 기본값→계산값 교체, 일반·교체 중복의 두 원문, 없는 속성·잘못된 기본값을 검사했다. `node --import tsx --test packages/cli/tests/{numeric-parts,registry,command-schema}.test.ts` 14/14, 타입 검사 통과. `npm --prefix packages/cli run test:schemas` Go 1,063개 컴파일, 1,694개 승인·1,867개 거부. `guides/commands.ko.md` 단독 실행에서 새 Charge 0.8, 원본 0.4 확인. 근거 `artifacts/cli/phase-e18-{numeric-before,parts,contracts,verify}.log`.
+- 최신 전체 설치 검증은 아직 진행 중이다. 다음은 `property`·`constraint`·`struct`로 재사용한 선언이 같은 필드 집합과 제약 순서를 보존하는지 검사한다.
+
 ## 2026-12-20 KST · E17 · EML-1·3·9 배치 입력 교체와 충돌한 두 원문
 
 - `src/entity-authoring.ts`에서 `entity-replacement`에 공개 `valuesSchema`를 추가했다. 같은 계층에 직접 공급한 필드만 `override`로 교체한다. `src/input.ts`가 필드 진단 `context.previous`도 동일한 파일·표준 입력 투영으로 찾는다. 정확히 찾은 위치만 덧붙이고 오류 객체와 원인 트리는 유지한다.
