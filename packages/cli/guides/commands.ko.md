@@ -3695,20 +3695,21 @@ node -e "const a=require('node:assert/strict')
 
 `create change --store`는 실행 중인 엔티티의 문자열, 참조, 불리언, 맵, 배열 같은 저장 필드에 쓸 값을 JSON으로 받는다. 문자열 값은 `--value '"fine"'`처럼 따옴표까지 전달한다. 수치는 게임 규칙의 효과로 변경한다. 선언의 초기값은 `edit game`에서 따로 편집한다.
 
-아래 예제의 검은 `Stock.labels` 맵과 선택적인 `Stock.note` 필드를 가진다. 두 변경을 합친 뒤 엔진이 두 필드와 구조 버전을 함께 검사한다. 미리보기에서는 파일을 쓰지 않는다.
+검에는 `Stock.labels` 맵, `Stock.modifiers` 배열과 선택적인 `Stock.note` 필드가 있다. `create map`에 키의 타입을 `--key`로 주고 값의 타입을 파일이나 표준 입력으로 준다. 키는 문자열·정수·열거형 중 하나다. `create array`는 원소 타입을 받는다. 여기서는 `--unique-by name`으로 같은 이름의 수식어가 두 번 들어가는 것을 막는다.
 
 ```sh
-cat > sword.type.yaml <<'YAML'
-type: struct
-fields:
-  labels:
-    type: map
-    key: { type: string }
-    value: { type: string }
-    default: []
-  note: { type: string, optional: true, nullable: true }
-YAML
-everlight create component Stock --type sword.type.yaml --pass-through > stock-column.json
+printf '%s\n' '{"type":"string"}' |
+  everlight create map --key '{"type":"string"}' --max-length 4 --default '[]' --stdin --pass-through |
+  everlight create property labels --stdin --pass-through |
+  everlight create struct --stdin --pass-through > stock.base.json
+printf '%s\n' '{"type":"struct","fields":{"name":{"type":"string","minLength":1},"amount":{"type":"number"}}}' |
+  everlight create array --unique-by name --max-length 8 --default '[]' --stdin --pass-through |
+  everlight create property modifiers --stdin --pass-through |
+  everlight compose struct -f stock.base.json --with - --pass-through > stock.bonuses.json
+printf '%s\n' '{"type":"string","optional":true,"nullable":true}' |
+  everlight create property note --stdin --pass-through |
+  everlight compose struct -f stock.bonuses.json --with - --pass-through |
+  everlight create component Stock --type - --pass-through > stock-column.json
 everlight create entity Sword --pass-through |
   everlight compose entity Sword --stdin --with stock-column.json --pass-through |
   everlight create game --stdin --pass-through > smithy.game.json
@@ -3717,8 +3718,11 @@ base=$(node -p "require('./smithy.json').value.revision")
 layout=$(node -p "require('./smithy.json').value.structureRevision")
 everlight create change --at-revision "$layout" --store Sword.Stock.labels \
   --value '[["rank","fine"],["hue","blue"]]' --pass-through > labels.changes.json
+everlight create change --store Sword.Stock.modifiers \
+  --value '[{"name":"wind","amount":5},{"name":"armor","amount":8}]' --pass-through |
+  everlight compose changes -f labels.changes.json --with - --pass-through > modifiers.changes.json
 everlight create change --store Sword.Stock.note --value null --pass-through |
-  everlight compose changes -f labels.changes.json --with - --pass-through > sword.changes.json
+  everlight compose changes -f modifiers.changes.json --with - --pass-through > sword.changes.json
 everlight plan changes --session smithy -f sword.changes.json --read-only --json > smithy-preview.json
 everlight apply changes --session smithy -f sword.changes.json \
   --expected-revision "$base" --json > smithy-applied.json
@@ -3726,8 +3730,11 @@ everlight inspect entity Sword --session smithy --json > sword.json
 node -e "const a=require('node:assert/strict'), v=require('./sword.json').value.status.values
 a.deepEqual(require('./smithy-applied.json').value,{...require('./smithy-preview.json').value,applied:true})
 a.deepEqual(v['Stock.labels'],[['hue','blue'],['rank','fine']])
+a.deepEqual(v['Stock.modifiers'].map(m=>m.name),['wind','armor'])
 a.equal(v['Stock.note'],null)"
 ```
+
+맵의 값은 키와 값을 짝지은 배열로 입력한다. 코어는 키 타입을 유지하고 키에 따라 맵을 정렬한다. 일반 배열의 수식어 순서는 입력과 같다. `--unique-values`를 맵에 지정하면 값의 중복도 거절한다.
 
 `create changes -f`에는 기존 변경 한 건 또는 목록을 넣어도 된다. `--at-revision`은 목록 맨 앞에 구조 버전 조건을 추가한다. `compose changes`는 두 입력의 순서를 보존한다. 관계, 저장 필드와 이벤트 묶음을 함께 적용할 때도 하나라도 실패하면 전체를 게시하지 않는다. `watch events --session smithy --filter entity.store`에서 바뀐 엔티티, 컴포넌트와 필드 경로를 볼 수 있다.
 

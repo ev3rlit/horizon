@@ -21,6 +21,7 @@ const api = new Map([
   ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],
+  ['collections', 'collections'],
   ['clock', 'time'],
   ['chrono', 'time'],
   ['scenario', 'scenario'],

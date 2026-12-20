@@ -50,6 +50,7 @@ import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
 import { numericResource } from './type-authoring.js'
 import { structResources } from './struct-authoring.js'
+import { collectionResources } from './collection-authoring.js'
 import { queries } from './query-authoring.js'
 import { relationResources } from './relation-authoring.js'
 import { initialChanges } from './initial-changes.js'
@@ -550,6 +551,7 @@ export const declarations = [
   ...memberResources,
   numericResource,
   ...structResources,
+  ...collectionResources,
   queries,
   ...relationResources,
   initialChanges,

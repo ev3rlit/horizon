@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E29 · 정수 키를 보존하는 맵과 순서가 있는 배열
+
+- B, EML-2·8의 Stock을 `packages/cli/src/{core-collections,collection-authoring,declarations}.ts`와 `build.mjs`에 연결했다. 기존 저장 검증은 통과했고 타입 조립이 필요한 세 시험에서 `resource.unknown`을 확인했다. `create map --key '{"type":"integer"}' --stdin`과 `create array --unique-by name --stdin`은 코어의 `everlight-engine/collections`에서 선언을 만든다. `create property`, `create struct`, `create component`로 다시 합성할 수 있다. `Result.map`은 별도 함수다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{collection-authoring,struct-parts,stored-fields,change-authoring,command-schema}.test.ts` 20/20과 전용 tsc 통과. 정수 키 정렬 [1,9], 수식어 순서 wind·armor, 다른 개체의 빈 목록, 잘못된 키 타입·중복 키·중복 값·길이 초과·중복 속성 다섯 거부와 저장 원본을 실제 복원·직접 편집으로 확인했다. `npm --prefix packages/cli run test:schemas` 1,117개 컴파일·1,723개 수락·1,925개 거부.
+- `guides/commands.ko.md`의 대장간 예제와 뒤따르는 필드 조회, E28 카탈로그 예제를 빌드한 CLI로 다시 실행하고 번들의 외부 공개 경로를 확인했다. `artifacts/cli/phase-e29-{build,target,schemas}.log`, 링크 148개. E29 고정본 전수 검사 진행 중이다. 다음은 B·C의 정적 자료, 소유와 장비, Stock을 CLI 명령으로 조립해 원본 공개 선언과 대조한다.
+
 ## 2026-12-21 KST · E28 · 정적 아이템 정의와 인스턴스 연결
 
 - B와 C에서 정의 두 개를 넣고 검 하나만 배치하는 사례를 재현했다. `packages/cli/src/{core-queries,catalog-authoring,query}.ts`의 `compile catalog`가 공개 `catalog`와 `compileGameResult`로 카탈로그를 빈 게임 조각으로 만든다. `export catalog`는 게임과 저장 세션의 정적 번들을 반환한다. `query catalog`에 다시 넣을 수 있다. 공유 파일은 두 줄만 등록했다.
