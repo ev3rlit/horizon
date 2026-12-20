@@ -527,6 +527,45 @@ try {
   const overflow = structuredClone(marked)
   overflow.value.playhead.state.recent = Array(9).fill(marked.value.playhead.state.recent[0])
   sample(key('preview', 'source', 'response'), 'too many recent deliveries', overflow, false)
+  {
+    const extraction = await success(['export', 'marker', '0', '-f', arrivalFile, '--emit', 'effects'])
+    const token = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+    const part = await success(['create', 'marker', '--at', '500ms', '--stdin'], token(extraction.value))
+    const items = await success(['get', 'markers', '-f', arrivalFile])
+    assert.deepEqual(part.value, items.value[0])
+    const combined = await success(['compose', 'marker', '--stdin', '--with', 'open.yaml'], {
+      ...token(part.value),
+      read: async () => JSON.stringify(items.value[1].effects),
+    })
+    assert.equal(combined.value.effects.length, 2)
+    const assembled = await success(
+      ['compose', 'playhead', '-f', liftClock, '--markers', '-'],
+      token(items.value),
+    )
+    assert.deepEqual(assembled.value.markers, items.value)
+    const inspect = ['inspect', 'marker', '1', '-f', arrivalFile]
+    const upcoming = await success([...inspect, '--tick', '1000000'])
+    assert.equal(upcoming.value.due, 1250000)
+    assert.equal((await success([...inspect, '--at', '500ms'])).value.due, null)
+    sample(
+      key('inspect', 'marker', 'command'),
+      'two time scales',
+      request([...inspect, '--tick', '0', '--at', '0']),
+      false,
+    )
+    sample(
+      key('compose', 'playhead', 'command'),
+      'missing additions',
+      request(['compose', 'playhead', '-f', liftClock]),
+      false,
+    )
+    sample(
+      key('inspect', 'marker', 'response'),
+      'fractional marker deadline',
+      { ...upcoming, value: { ...upcoming.value, due: 125.5 } },
+      false,
+    )
+  }
   const gaitTree = examples + 'gait.blendTree.yaml'
   for (const verb of ['validate', 'compile', 'inspect'])
     await success([verb, 'blend-tree', '-f', gaitTree])

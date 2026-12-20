@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   compilePlayheadResult,
   controlSchema,
+  markerSchema,
   playheadResult,
   playheadSchema,
   playWhen,
@@ -18,6 +19,7 @@ import { operation, type Resource } from './registry.js'
 
 const input = z.strictObject({ ...source, passThrough })
 const parts = orderedParts(controlSchema)
+export const markerParts = orderedParts(markerSchema, playheadSchema.shape.markers.unwrap())
 const [simple, seek] = controlSchema.options
 const { trigger } = simple.shape
 const mode = z.enum([...simple.shape.kind.options, seek.shape.kind.value])
@@ -100,8 +102,11 @@ export const controls: Resource = {
   ],
 }
 
-const extra = inputFile('One control or an ordered list to append (- for stdin)')
-async function assemble(env: Environment, args: Source & { with?: string }, id?: string) {
+const additions = input.extend({
+  with: inputFile('One control or an ordered list to append (- for stdin)').optional(),
+  markers: inputFile('One marker or an ordered list to append (- for stdin)').optional(),
+})
+async function assemble(env: Environment, args: z.infer<typeof additions>, id?: string) {
   const files = comparisonInputs(env)
   const base = await readSource(files, args)
   const starting = id === undefined ? base.interpret(playheadSchema.parse) : id
@@ -109,8 +114,15 @@ async function assemble(env: Environment, args: Source & { with?: string }, id?:
   const n = typeof starting === 'string' ? prefix.length : starting.controls.length
   const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
   const next = extra ? parts.read(extra) : []
-  return located(orderedOrigins('controls', base, n, id !== undefined, extra), () => {
-    const result = playheadResult(starting, prefix, next)
+  const supplied = args.markers ? await readOperand(files, args.markers, 'markers') : undefined
+  const marks = supplied ? markerParts.read(supplied) : []
+  const prior = typeof starting === 'string' ? 0 : (starting.markers?.length ?? 0)
+  const controls = orderedOrigins('controls', base, n, id !== undefined, extra)
+  const diagnose = supplied
+    ? orderedOrigins('markers', base, prior, false, supplied, controls)
+    : controls
+  return located(diagnose, () => {
+    const result = playheadResult(starting, prefix, next, marks)
     return unwrap(compilePlayheadResult(unwrap(result))).ir
   })
 }
@@ -120,16 +132,17 @@ export const playheadRecipes = [
     ...readFile,
     verb: 'create',
     id: 'required',
-    summary: 'Declare a local animation clock from its controls',
-    args: input.extend({ with: extra.optional() }),
+    summary: 'Declare a local animation clock from controls and optional markers',
+    args: additions,
     result: playheadSchema,
     run: ({ env, command }, args) => assemble(env, args, command.resource.id!),
   }),
   operation({
     ...readFile,
     verb: 'compose',
-    summary: 'Add controls to an existing local clock and recheck all triggers',
-    args: input.extend({ with: extra }),
+    summary: 'Append controls or markers and recheck the complete local clock',
+    args: additions,
+    conditions: [{ when: 'with', otherwise: { require: ['markers'] } }],
     result: playheadSchema,
     run: ({ env }, args) => assemble(env, args),
   }),

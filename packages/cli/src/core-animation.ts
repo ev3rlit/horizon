@@ -3,6 +3,8 @@ export {
   compilePlayheadResult,
   playheadSchema,
   playheadResult,
+  marker,
+  markerSchema,
   controlSchema,
   playWhen,
   pauseWhen,

@@ -1109,6 +1109,35 @@ node -e "const a=require('node:assert/strict'),p=require('./arrival.preview.json
 
 `nextMarker`의 `index`는 원문 순번, `position`은 재생 위치, `tick`은 현재 예약된 게임 시각이다. 두 시각의 단위는 마이크로초다. 그 전에 정지하거나 탐색하면 예약이 바뀔 수 있다. 마커가 있는 시계의 `preview source`는 실제 출력 중 마지막 8건을 `playhead.state.recent`로 보여 준다. `get timers`는 현재 예약된 규칙을 엔진의 실행 순서대로 반환한다. `compile playhead --emit feature`로 시나리오에 넣어도 마커가 유지된다.
 
+### 마커를 조립하고 재예약 확인하기
+
+하나의 효과나 효과 목록을 받아 `create marker`로 재생 위치에 놓는다. 같은 위치에 앞의 효과를 유지한 채 더하려면 `compose marker`를 쓴다.
+
+```sh
+arrival=examples/arrival.playhead.yaml
+everlight export marker 0 -f "$arrival" --emit effects --pass-through |
+  everlight create marker --at 500ms --stdin --pass-through > chime.json
+everlight create effect emit ramp --value 1 --pass-through |
+  everlight compose marker -f chime.json --with - --pass-through > ramp.marker.json
+everlight get controls -f examples/lift.playhead.yaml --pass-through |
+  everlight create playhead Lift --stdin --markers ramp.marker.json --pass-through > platform.json
+everlight export marker 1 -f "$arrival" --pass-through |
+  everlight compose playhead -f platform.json --markers - --pass-through > platform.ready.json
+everlight get markers -f platform.ready.json --json > platform.markers.json
+everlight inspect marker 0 -f platform.ready.json --at 500ms --json > platform.paused.json
+everlight inspect marker 0 -f platform.ready.json --at 1.5s --replay examples/lift.controls.json --json > platform.seek.json
+everlight simulate playhead -f platform.ready.json --tick 1250000 --json > platform.frame.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./platform.markers.json').value.length,2)
+  a.equal(require('./platform.paused.json').value.due,null)
+  a.equal(require('./platform.seek.json').value.due,1625000)
+  a.deepEqual(require('./platform.frame.json').value.outputs.map(o=>o.name),['bell','ramp','open'])"
+```
+
+- `get markers`는 선언 순서로 돌려준다. `inspect marker`와 `export marker`의 번호는 0부터 시작한다. `inspect marker`는 해당 시계의 재생 위치 `position`, 게임 시각 `tick`과 현재 예약 `due`를 정수 마이크로초로 표시한다. 멈춰 있거나 이미 지났다면 `due`는 `null`이다.
+- `create playhead`와 `compose playhead`에서 `--with`는 제어, `--markers`는 마커를 하나 또는 목록으로 추가한다. 두 옵션을 함께 쓸 수 있다. 마커를 시계에 연결할 때 코어가 시각의 마이크로초 정밀도, 0초 금지, 시계의 내부 열 변경과 개수 제한을 검사한다.
+- 탐색으로 건너뛴 마커는 울리지 않는다. 예제의 `scrub`은 1.25초에 125ms 위치로 돌아가므로 다음 500ms 통과는 게임 시각 1.625초에 예약된다.
+
 ### 이벤트 필드와 시간 트리거 만들기
 
 가변 길이의 장면을 편집한다고 하자. `jump`의 `position`은 실수 초, `take`는 정수 촬영 번호다. 두 필드를 순서대로 연결하고, 위치를 읽는 식을 재생 제어에 넘긴다.

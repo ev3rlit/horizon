@@ -21,6 +21,7 @@ import {
 } from './core.js'
 import { playheadSchema } from './core-animation.js'
 import { controls, playheadRecipes, prepareHead } from './playhead-authoring.js'
+import { markers } from './markers.js'
 import { portUseSchema } from './core-signals.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { comparisonInputs, readSource, readOperand, source } from './input.js'
@@ -537,6 +538,7 @@ export const declarations = [
   executable('motion'),
   executable('playhead'),
   controls,
+  markers,
   floor,
   ...memberResources,
   portResource,

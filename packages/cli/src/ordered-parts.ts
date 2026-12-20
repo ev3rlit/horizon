@@ -24,8 +24,9 @@ export function orderedOrigins(
   count: number,
   creating: boolean,
   extra?: SourceDocument,
+  diagnose = base.diagnose,
 ) {
-  return mapSources(base.diagnose, ([name, index, ...rest]) => {
+  return mapSources(diagnose, ([name, index, ...rest]) => {
     if (name !== field) return
     if (typeof index !== 'number')
       return { diagnose: (extra ?? base).diagnose, path: [], ancestor: true }

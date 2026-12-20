@@ -604,6 +604,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'lift-marker',
+      verb: 'inspect',
+      resource: { kind: 'marker', id: '0' },
+      arguments: { file: arrival, replay: liftInputs, tick: 1500000 },
+    },
+    {
+      ...request,
+      requestId: 'lift-open',
+      verb: 'export',
+      resource: { kind: 'marker', id: '1' },
+      arguments: { file: arrival, emit: 'effects' },
+    },
+    {
+      ...request,
       requestId: 'lift-preview',
       verb: 'preview',
       resource: { kind: 'source' },
@@ -1364,6 +1378,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
+    assert.equal(byId.get('lift-marker').value.due, 1625000)
+    assert.equal(byId.get('lift-open').value[0].name, 'open')
     const clock = byId.get('lift-preview').value.playhead.state
     assert.equal(clock.recent[0].name, 'bell')
     assert.deepEqual(clock.nextMarker, { index: 1, position: 750000, tick: 1250000 })

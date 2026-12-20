@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H108b · 효과로 마커를 만들고 개별 예약 검사하기
+
+- `packages/cli/src/{core-animation,declarations,markers,ordered-parts,playhead-authoring,program}.ts`, `tests/{markers.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드. `create`·`compose`·`get`·`export`·`inspect marker`, `create`·`compose playhead --markers`를 등록했다. 영향받은 제어와 마커는 각 입력 문서로 연결한다. 순번은 `sourcePath`로 생성 규칙에 연결하고 현재 시각·위치·예약은 실제 게임과 `timerQueue()`에서 읽는다.
+- 구현 전 4건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{markers,marker-review,playhead-authoring,completion-conditions,command-schema}.test.ts` 22건, `npm --prefix packages/cli run test:schemas` 662개·수락 646건·거부 792건과 마커 예제 통과. 일시정지 중 예약 없음, 탐색 뒤 1,625,000µs 예약, 잘못된 시계 변경의 원본 `effects[0].target` 및 서로 다른 세 입력을 확인했다. 마커 단독 단계는 조각을 만든다. 0초·소수 마이크로초·내부 열 쓰기 검사는 시계 조립 때 엔진이 수행한다. 새 Chrome 요청은 이후 패키지 검사에서 확인한다.
+- 다음은 `dd411ca`의 실제 값 변화 트리거다. 체력이 0에서 그대로일 때 출력이 추가되지 않고, 감소 전후와 복구 값이 저장·복원에서도 일치해야 한다.
+
 ## 2026-12-20 KST · H108a-2 · 편집기와 공유하는 폴더 매니페스트의 스키마 호환성
 
 - `packages/cli/src/manifest.ts`, `tests/{project-manifest.test.ts,schema-contracts.mjs}`와 명령 가이드. 다른 세션이 `a2f72c8`에 반영한 매니페스트를 기준으로 문자열·상대 경로 제약만 호환되게 변경했다. `project.ts`와 편집기는 그대로 유지했다.

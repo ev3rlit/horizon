@@ -213,6 +213,7 @@ export async function programSource(
     return {
       kind: actual,
       doc,
+      part,
       ir: part.ir,
       plan,
       inputs,
