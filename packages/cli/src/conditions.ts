@@ -3,7 +3,13 @@ import { flagName } from './options.js'
 import { parse, reject } from './protocol.js'
 
 const keys = z.array(z.string()).min(1).readonly().optional()
-const terms = z.strictObject({ require: keys, exclude: keys }).readonly()
+const terms = z
+  .strictObject({
+    require: keys,
+    exclude: keys,
+    oneOf: z.array(z.string()).min(2).readonly().optional(),
+  })
+  .readonly()
 const condition = z
   .strictObject({
     when: z.string(),
@@ -14,6 +20,17 @@ const condition = z
   .readonly()
 export type ArgumentCondition = z.output<typeof condition>
 type Terms = z.output<typeof terms>
+
+// Expand only the alternatives of a single branch, never the product of
+// independent conditions. Share these terms with schema and shell projection.
+function branches(terms?: Terms): (Terms | undefined)[] {
+  const choices = terms?.oneOf
+  if (!choices) return [terms]
+  return choices.map((key, index) => ({
+    require: [...(terms.require ?? []), key],
+    exclude: [...(terms.exclude ?? []), ...choices.filter((_, i) => i !== index)],
+  }))
+}
 
 function alternatives(args: z.ZodObject, { when, is, then, otherwise }: ArgumentCondition) {
   function field(key: string) {
@@ -52,7 +69,12 @@ function alternatives(args: z.ZodObject, { when, is, then, otherwise }: Argument
     if (active) required.push(when)
     return { type: 'object', properties, required, additionalProperties: true }
   }
-  return { anyOf: [branch(true, then), branch(false, otherwise)] }
+  return {
+    anyOf: [
+      ...branches(then).map((terms) => branch(true, terms)),
+      ...branches(otherwise).map((terms) => branch(false, terms)),
+    ],
+  }
 }
 
 /** Project each argument onto the values still possible on an unfinished
@@ -87,17 +109,23 @@ export function completionChoices(
   const fits = (terms?: Terms) =>
     !terms?.require?.some((key) => !present(domain(key))) &&
     !terms?.exclude?.some((key) => !domain(key).has(undefined))
+  const constraints = (rules ?? []).map((rule) => ({
+    rule,
+    yes: branches(rule.then),
+    no: branches(rule.otherwise),
+  }))
   let changed
   do {
     changed = false
-    for (const rule of rules ?? []) {
+    for (const { rule, yes, no } of constraints) {
       const choices = domain(rule.when)
-      const yes = fits(rule.then),
-        no = fits(rule.otherwise)
       const possible = new Set<Terms | undefined>()
+      const matched = yes.filter(fits),
+        unmatched = no.filter(fits)
       for (const value of choices) {
         const active = rule.is === undefined ? value !== undefined : value === String(rule.is)
-        if (active ? yes : no) possible.add(active ? rule.then : rule.otherwise)
+        const paths = active ? matched : unmatched
+        if (paths.length) for (const path of paths) possible.add(path)
         else {
           choices.delete(value)
           changed = true
@@ -134,6 +162,7 @@ export function describeCondition(rule: ArgumentCondition) {
   function words(terms: Terms) {
     return [
       ...(terms.require ? ['requires ' + terms.require.map(flagName).join(', ')] : []),
+      ...(terms.oneOf ? ['requires exactly one of ' + terms.oneOf.map(flagName).join(', ')] : []),
       ...(terms.exclude ? ['excludes ' + terms.exclude.map(flagName).join(', ')] : []),
     ].join(' and ')
   }
@@ -157,8 +186,12 @@ export function withConditions<A extends z.ZodObject>(
         rule.is === undefined ? Object.hasOwn(values, rule.when) : values[rule.when] === rule.is
       const branch = active ? rule.then : rule.otherwise
       if (!branch) continue
-      const conflict = branch.exclude?.find((key) => Object.hasOwn(values, key))
-      const key = conflict ?? branch.require?.find((key) => !Object.hasOwn(values, key))
+      const chosen = branch.oneOf?.filter((key) => Object.hasOwn(values, key))
+      const conflict = branch.exclude?.find((key) => Object.hasOwn(values, key)) ?? chosen?.[1]
+      const key =
+        conflict ??
+        branch.require?.find((key) => !Object.hasOwn(values, key)) ??
+        (chosen?.length === 0 ? branch.oneOf?.[0] : undefined)
       if (!key) continue
       ctx.addIssue({
         code: 'custom',

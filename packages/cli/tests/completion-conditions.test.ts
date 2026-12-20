@@ -131,6 +131,7 @@ test('project every built-in option condition against all partial flag and enum 
           ...[rule.then, rule.otherwise].flatMap((terms) => [
             ...(terms?.require ?? []),
             ...(terms?.exclude ?? []),
+            ...(terms?.oneOf ?? []),
           ]),
         ]),
       )

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H104a · 조건에 맞는 입력을 하나만 선택하기
+
+- `packages/cli/src/conditions.ts`, `tests/{argument-alternatives,completion-conditions}.test.ts`와 SDK 가이드. `then/otherwise.oneOf`로 여러 입력 중 정확히 하나를 요구한다. 한 분기에 속한 후보만 펼쳐 셸 완성과 JSON Schema에 쓰며 등록 시 중복, 미등록, 상충하는 이름을 막는다.
+- 구현 전 정상 등록 실패. 중복 키가 필터에서 사라지는 문제를 고쳐 전용 tsc 및 `node --import tsx --test packages/cli/tests/{argument-alternatives,conditions,completion-conditions,completion}.test.ts` 18건 통과. 가상 확장에 대해 32개 조합에서 직접 검사와 내보낸 스키마의 결과가 같고 0과 거짓도 명시한 값으로 처리한다. 실제 18개 명령의 부분 입력 564건도 대조했다.
+- 다음은 효과 명령의 상수와 식 파일을 같은 조건으로 연결한다. 시간 대기에는 값을 받지 않아야 하고, 쓰기·출력에는 둘 중 하나가 필요하다. 공개 스키마의 외부 검사와 게임 재생을 함께 검증한다.
+
 ## 2026-12-20 KST · H103 · 규칙을 나눠 보존하고 다시 조립하기
 
 - `packages/cli/src/{members,core-rules,rule-authoring,ordered-parts}.ts`, `tests/{rule-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드. `create rule [id]`와 `compose rule`이 공개 `when/rule`로 트리거와 효과를 합친다. `validate rule`은 연결 전 선언만 확인한다. `export rule --emit trigger|effects|ports`로 익명, 이름 있는 시스템, 포트 연결 규칙을 분해한 뒤 입력 순서와 계약을 보존해 재조립했다.
