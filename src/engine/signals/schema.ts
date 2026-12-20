@@ -20,7 +20,13 @@ import {
   type Unit,
 } from '../units/index.js'
 
-export { cadenceSchema, portSchema, type PortContract } from '../composition/schema.js'
+export {
+  cadenceSchema,
+  portSchema,
+  portUseSchema,
+  type PortContract,
+  type PortUse,
+} from '../composition/schema.js'
 export type Cadence<Id extends string = string> = Readonly<{
   kind: 'cadence'
   id: Id

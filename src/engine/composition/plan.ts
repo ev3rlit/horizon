@@ -9,6 +9,7 @@ import type {
   EffectPolicy,
   Game,
   Location,
+  PortContract,
   Ref,
   Rule,
   Trigger,
@@ -16,7 +17,7 @@ import type {
   EventField,
 } from './schema.js'
 import { eventContracts } from './fields.js'
-import { checkPort, portClocks } from './ports.js'
+import { checkPort, checkPortUse, portClocks } from './ports.js'
 import { frequencyOf, type Frequency } from './frequency.js'
 
 type Path = (string | number)[]
@@ -127,6 +128,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const links = new Map<string, string>()
   const constraints = new Map<string, Bounds>()
   const registerClock = portClocks()
+  const published = new Map<string, PortContract>()
   const paths = new Map<string, Path>()
   const writable = new Set<string>()
   const graph = new Map<string, string[]>([[clock, []]])
@@ -161,7 +163,10 @@ export function linkGame(game: Game, registry: Algebra) {
       const name = entity.id + '.' + c.id
       const source = [...path, 'components', j]
       if (paths.has(name)) throw new CompositionError([...source, 'id'], '중복 컴포넌트 ' + name)
-      if (c.port) checkPort(c, source, registerClock)
+      if (c.port) {
+        checkPort(c, source, registerClock)
+        published.set(name, c.port)
+      }
       paths.set(name, source)
       graph.set(name, [])
       const list = columns.get(c.id) ?? []
@@ -430,6 +435,21 @@ export function linkGame(game: Game, registry: Algebra) {
         graph.set(id, [...compiler.reads])
         for (const name of compiler.writes) graph.get(name)!.push(id)
         reactions.set(id, { kind: 'edge', test, action })
+      }
+    }
+    if (rule.ports) {
+      for (const [i, use] of rule.ports.entries()) {
+        charge(path)
+        const name = keyOf(use.ref)
+        const origin = [...path, 'ports', i]
+        const access = use.direction === 'output' ? compiler.reads : compiler.writes
+        if (!access.has(name))
+          throw new CompositionError(
+            [...origin, 'ref'],
+            '규칙이 사용하지 않는 포트 ' + name,
+            'signal.unused',
+          )
+        checkPortUse(name, use, published.get(name), [...paths.get(name)!, 'port'])
       }
     }
     rules.push({

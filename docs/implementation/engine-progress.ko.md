@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 배포 후에도 연결 조건을 지키는 ECS 구조 편집
+
+- `a3b4455` 뒤 `src/engine/composition/{plan,ports,schema,structure}.ts`와 `signals/{index,ports,schema}.ts`를 수정했다. `requiresPorts`와 `requiresPortsResult`가 규칙이 사용하는 공개 포트의 조건을 데이터로 남긴다. 신호 컴파일러는 사용 방향별로 중복을 제거해 규칙에 기록한다. 일반 게임 컴파일러가 실제 읽기·쓰기와 대조하므로 별도 연결 원문 없이 교체를 검사한다. 공급자가 별도로 공개하지 않은 칸의 동작은 그대로 유지했다.
+- `artifacts/engine/port-swap.mjs`에서 중력 11이 1로 잘리고 높이가 95.75 m가 됐다. 수정 후 `ports-relink-live.log`에서 `signal.unpublished`가 `changes[1].component.port`를 가리켰다. 원본 스냅샷을 유지하고 다음 시각의 중력과 높이는 11 m/s², 94.5 m다. `tests/composition-port-edits.test.ts`에서 교체와 재생성, 원본 요청 순번, 구독 유지, 호환되는 파생 값 교체, 연결 제거 및 복원을 검사한다. 잘못된 초깃값도 원래 명령으로 연결했다.
+- `docs/signals.ko.md`·생성 스키마 12개·`tests/consumer.mjs` 갱신. `swap-{tests,fix,cli,isolated,full,consumer}.log`에서 `check`·`schema`·`build:core`·월드 11개·합성 452건·CLI 22건·실제 녹음 2개·전체 860건·설치 소비 검사 통과. 초깃값 경로까지 수정한 후 회귀 44건, 분리본에서 48건·월드 9개와 공통 스키마 11개의 바이트 일치 확인. 월드 스키마와 소비 테스트의 별도 작업 및 동시 CLI 작업 보존.
+- `npm run bench:composition` 전후 및 `ports-runtime-abba.log`에서 4,096개 엔티티의 8,192회 전송 중앙값 5.568→5.197 ms를 관측했다. 변동이 커 속도 개선으로 단정하지 않는다. `ports-typed-abba.log`에서 32쌍의 [조립, 연결, 10초 실행] 중앙값(ms)은 조건 도입 전 [1.820, 5.310, 37.546], 직전 [5.108, 6.924, 33.054], 이번 [3.300, 7.026, 28.226]이다. 별도 스키마를 한 번 만들어 재사용했다. 초기 검사 비용은 남는다. 다음은 `meter`·`verticalBody` 원문을 Studio와 언어 서버에서 검사하고 CLI와 값을 대조하는 작업이다.
+
 ## 2026-12-20 KST · ECS 컴포넌트의 입출력 조건을 기능과 함께 직렬화
 
 - `1ea011e` 뒤 `src/engine/composition/{ports,schema,plan}.ts`, `signals/{ports,schema,index,transform}.ts`, `domains/{audio,motion}.ts`, `language/links.ts`에 조건 검사를 연결했다. `expose`·`exposeResult`로 칸의 입출력 방향, 범위, 단위, 좌표계, 시계를 공개한다. 음량계와 수직 운동이 같은 API를 쓰며 시계 이름이 타입 추론에도 남는다. 직접 작성한 규칙의 내부 대입을 제한하는 권한 정책과는 별개다.

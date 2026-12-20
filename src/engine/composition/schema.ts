@@ -158,6 +158,11 @@ export const portSchema = z.strictObject({
   clock: z.union([id, cadenceSchema]),
 })
 export type PortContract = z.infer<typeof portSchema>
+export const portUseSchema = portSchema.extend({
+  ref: referenceSchema.required(),
+  direction: z.enum(['input', 'output']),
+})
+export type PortUse = z.infer<typeof portUseSchema>
 const trigger = z.discriminatedUnion('kind', [
   z.discriminatedUnion('kind', [
     z.strictObject({
@@ -172,11 +177,12 @@ const trigger = z.discriminatedUnion('kind', [
   ]),
   conditions,
 ])
-const rule = z.strictObject({
+export const ruleSchema = z.strictObject({
   kind: z.literal('when'),
   id: id.optional(),
   trigger,
   effects: effects(),
+  ports: z.array(portUseSchema).min(1).max(64).optional(),
 })
 const boundsSchema = z.strictObject({ min: scalar, max: scalar })
 export type Bounds = z.infer<typeof boundsSchema>
@@ -196,14 +202,14 @@ export const entitySchema = z.strictObject({
   id,
   components: z.array(component).max(128),
   relations: z.array(relationship).max(128).optional(),
-  rules: z.array(rule).max(128),
+  rules: z.array(ruleSchema).max(128),
 })
 const system = z.strictObject({
   kind: z.literal('system'),
   id,
   allowEmpty: z.boolean().optional(),
   query: z.array(id).min(1).max(128),
-  rules: z.array(rule).min(1).max(128),
+  rules: z.array(ruleSchema).min(1).max(128),
 })
 export const gameSchema = z.strictObject({
   version: z.literal(1),
@@ -211,7 +217,7 @@ export const gameSchema = z.strictObject({
   systems: z.array(system).max(256),
 })
 export type Trigger = z.infer<typeof trigger>
-export type Rule = z.infer<typeof rule>
+export type Rule = z.infer<typeof ruleSchema>
 export type Component = z.infer<typeof component>
 export type Entity = z.infer<typeof entitySchema>
 export type System = z.infer<typeof system>

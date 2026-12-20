@@ -2,7 +2,7 @@ import { sameData } from '../declarations.js'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { checkRange, checkUnit, checkWithin } from '../units/range.js'
 import { frequencyOf } from './frequency.js'
-import type { Bounds, Component, PortContract } from './schema.js'
+import type { Bounds, Component, PortContract, PortUse } from './schema.js'
 
 type Cadence = Exclude<PortContract['clock'], string>
 export function allowsPort(port: PortContract | undefined, direction: 'input' | 'output') {
@@ -72,4 +72,20 @@ export function matchPort(
     invalid('signal.space', [...path, 'space'], { expected: expected.space, actual: actual.space })
   if (!sameData(expected.clock, actual.clock))
     invalid('signal.clock', [...path, 'clock'], { expected: expected.clock, actual: actual.clock })
+}
+
+export function checkPortUse(
+  component: string,
+  use: PortUse,
+  published: PortContract | undefined,
+  path: SourcePath,
+) {
+  if (!published) invalid('signal.unpublished', path, { component })
+  if (!allowsPort(published, use.direction))
+    invalid('signal.direction', [...path, 'direction'], {
+      component,
+      published: published.direction,
+      requested: use.direction,
+    })
+  matchPort(use, published, path)
 }

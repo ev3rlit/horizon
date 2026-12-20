@@ -52,9 +52,9 @@ TypeScript에서는 `Signal<Normalized>`로 서로 다른 출처를 받는 함�
 
 ```js
 import assert from 'node:assert/strict'
-import { component, entity, frequency, game, ref } from 'everlight-engine/composition'
+import { component, entity, frequency, game, ref, attach, detach, despawn, event, when, emit } from 'everlight-engine/composition'
 import { normalized, accelerationRange } from 'everlight-engine/units'
-import { signal, inlet, cadence, expose, exposeResult, remap, bind, signals, compileSignalsResult } from 'everlight-engine/signals'
+import { signal, inlet, cadence, expose, exposeResult, requiresPortsResult, remap, bind, signals, compileSignalsResult } from 'everlight-engine/signals'
 
 const physics = cadence('physics', frequency(60))
 const tension = signal(ref('Pilot', 'tension'), normalized(), physics)
@@ -71,7 +71,19 @@ assert.ok(correct.ok)
 const run = correct.value.game.create()
 run.advanceTo(1)
 assert.equal(run.read(ref('Suit', 'gravity')), 11)
+const replace = [detach('Suit', 'gravity'), attach('Suit', component('gravity', 1))]
+const before = run.snapshot()
+const changed = run.edit(replace)
+assert.equal(changed.ok, false)
+assert.equal(changed.error.code, 'signal.unpublished')
+assert.deepEqual(changed.error.path, ['changes', 1, 'component', 'port'])
+assert.deepEqual(run.snapshot(), before)
+assert.ok(run.edit(despawn('Link'), replace).ok)
 run.dispose()
+
+const reading = requiresPortsResult(when(event('inspect'), emit('stress', ref('Pilot', 'tension'))), tension)
+assert.ok(reading.ok)
+assert.equal(reading.value.ports[0].direction, 'output')
 
 const incorrect = connect(inlet(ref('Suit', 'gravity'), normalized(), physics), tension)
 assert.equal(incorrect.ok, false)
@@ -82,6 +94,12 @@ assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'
 입출력 조건에는 방향, 단위와 범위, 좌표계, 시계가 포함된다. `signal`은 출력, `inlet`은 입력을 공개한다. 같은 칸에 양쪽을 공개하면 중간값을 저장하고 다음 규칙에서 읽을 수 있다. 파생 값에는 출력만 허용한다. 변환한 신호를 다시 공개하려면 저장할 칸에 연결하고 그 칸의 출력을 공개한다. `exposeResult`는 잘못된 주소나 충돌을 오류 데이터로 돌려준다.
 
 이 조건은 신호 연결을 검사한다. 내부 게임 규칙에서 직접 값을 다루는 권한과 수치 제한은 그대로다. `bounds`가 있으면 포트 범위가 그 안에 들어가야 한다. 출력이 범위를 벗어난 상태에서 신호를 읽으면 해당 연결 묶음의 쓰기가 거부된다. 입출력 조건을 별도로 공개하지 않은 기존 칸은 처음 연결할 때 제시한 조건을 사용한다.
+
+### 연결 규칙과 부품을 교체할 때
+
+`compileSignals`는 사용한 공개 포트의 조건을 규칙의 `ports`에 기록한다. 배포한 게임과 저장 파일을 다시 열 때도 이 조건을 확인한다. 같은 이름의 부품을 갈아 끼우면 연결 규칙은 새 부품이 기존 조건을 지키는지 확인한 뒤 실행된다. 하나라도 맞지 않으면 구조 편집 전체가 실패하고 기존 타이머, 구독과 값이 유지된다. 연결을 없애고 부품을 바꾸려면 한 번의 `edit`에서 처리한다.
+
+직접 만든 규칙에도 `requiresPorts(rule, ...ports)` 또는 `requiresPortsResult`로 필요한 포트를 선언할 수 있다. 출력은 규칙이 읽는 칸, 입력은 규칙이 쓰는 칸이어야 한다. 읽거나 쓰지 않는 포트를 요구하면 `signal.unused`가 발생한다. 같은 방향과 주소의 요구 사항은 한 번만 기록한다. 한 규칙은 최대 64개를 사용한다. 단위 변환이나 시각 정렬이 필요한 경우 `bind`와 변환 함수를 사용한다.
 
 ## 값을 변환하는 방법
 

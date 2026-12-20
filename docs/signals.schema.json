@@ -550,6 +550,148 @@
                       "items": {
                         "$ref": "#/$defs/__schema3"
                       }
+                    },
+                    "ports": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "input",
+                              "output"
+                            ]
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "unit": {
+                                "type": "string",
+                                "enum": [
+                                  "normalized",
+                                  "ratio",
+                                  "m",
+                                  "cm",
+                                  "km",
+                                  "s",
+                                  "ms",
+                                  "kg",
+                                  "g",
+                                  "m/s",
+                                  "km/h",
+                                  "m/s2",
+                                  "N",
+                                  "Hz",
+                                  "rad",
+                                  "deg"
+                                ]
+                              },
+                              "min": {
+                                "type": "number"
+                              },
+                              "max": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "unit",
+                              "min",
+                              "max"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "space": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "clock": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cadence"
+                                  },
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                  },
+                                  "trigger": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "frequency"
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 86400000
+                                      },
+                                      "window": {
+                                        "type": "number",
+                                        "minimum": 0.001,
+                                        "maximum": 86400
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "count",
+                                      "window"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "id",
+                                  "trigger"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "ref": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "ref"
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              },
+                              "component": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "entity",
+                              "component"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "direction",
+                          "range",
+                          "space",
+                          "clock",
+                          "ref"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -788,6 +930,148 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/$defs/__schema3"
+                      }
+                    },
+                    "ports": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "input",
+                              "output"
+                            ]
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "unit": {
+                                "type": "string",
+                                "enum": [
+                                  "normalized",
+                                  "ratio",
+                                  "m",
+                                  "cm",
+                                  "km",
+                                  "s",
+                                  "ms",
+                                  "kg",
+                                  "g",
+                                  "m/s",
+                                  "km/h",
+                                  "m/s2",
+                                  "N",
+                                  "Hz",
+                                  "rad",
+                                  "deg"
+                                ]
+                              },
+                              "min": {
+                                "type": "number"
+                              },
+                              "max": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "unit",
+                              "min",
+                              "max"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "space": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          "clock": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cadence"
+                                  },
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                  },
+                                  "trigger": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "frequency"
+                                      },
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 86400000
+                                      },
+                                      "window": {
+                                        "type": "number",
+                                        "minimum": 0.001,
+                                        "maximum": 86400
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "count",
+                                      "window"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "id",
+                                  "trigger"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "ref": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "ref"
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              },
+                              "component": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "entity",
+                              "component"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "direction",
+                          "range",
+                          "space",
+                          "clock",
+                          "ref"
+                        ],
+                        "additionalProperties": false
                       }
                     }
                   },

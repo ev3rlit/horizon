@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { EngineFault, issue } from '../result.js'
+import { EngineFault, issue, type SourcePath } from '../result.js'
 import {
   id,
   component,
@@ -58,6 +58,28 @@ export function changes(...parts: Part<StructuralChange>[]): readonly Structural
   const batch = parts.flat()
   checkTree(batch)
   return freeze(changeSchema.parse(batch))
+}
+
+// Surviving columns still belong to the command that supplied them, even
+// after several same-ID replacements and changes in column order. Resolve
+// provenance only on error so a normal edit needs no separate index.
+function changedComponent(
+  path: SourcePath,
+  entities: readonly Entity[],
+  batch: readonly StructuralChange[],
+) {
+  const [group, row, key, col, ...tail] = path
+  if (group !== 'entities' || typeof row !== 'number' || key !== 'components' || typeof col !== 'number')
+    return
+  const item = entities[row]?.components[col]
+  if (!item) return
+  for (let i = batch.length - 1; i >= 0; i--) {
+    const op = batch[i]
+    if (op.kind === 'attach' && op.component === item) return ['changes', i, 'component', ...tail]
+    if (op.kind !== 'spawn' || op.entity.id !== entities[row].id) continue
+    const at = op.entity.components.indexOf(item)
+    if (at >= 0) return ['changes', i, 'entity', 'components', at, ...tail]
+  }
 }
 
 /** Assemble a candidate without editing any objects referenced by the live plan.
@@ -118,7 +140,16 @@ export function restructure(old: Layout, batch: readonly StructuralChange[]) {
     ir.entities.some((e) => e.components.length > 128 || (e.relations?.length ?? 0) > 128)
   )
     throw new EngineFault(issue('ecs.capacity', { phase: 'compile', path: ['changes'] }))
-  const layout = linkGame(freeze(ir), old.registry)
+  let layout: Layout
+  try {
+    layout = linkGame(freeze(ir), old.registry)
+  } catch (error) {
+    if (error instanceof EngineFault) {
+      const path = changedComponent(error.data.path, ir.entities, batch)
+      if (path) throw new EngineFault({ ...error.data, path })
+    }
+    throw error
+  }
   freeze(layout.description)
   const retained = (key: string) =>
     !reset.has(key) && !spawned.has(key.split('.')[0]) && old.slots.has(key) && layout.slots.has(key)

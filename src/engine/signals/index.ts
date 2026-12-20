@@ -2,16 +2,17 @@ import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
 import { compileGame } from '../composition/simulation.js'
 import type { CompileOptions } from '../composition/algebra.js'
-import type { Component, Effect, PortContract } from '../composition/schema.js'
+import type { Component, Effect, PortContract, PortUse } from '../composition/schema.js'
 import { allowsPort, fits, invalid, matchPort, portClocks } from '../composition/ports.js'
 import { EngineFault, asIssue, attempt, type SourcePath } from '../result.js'
 import type { Range } from '../units/range.js'
 import { signalsSchema, type Address, type Binding, type Cadence } from './schema.js'
 import { lower } from './transform.js'
+import { usingPorts } from './ports.js'
 export * from './schema.js'
-export { expose, exposeResult } from './ports.js'
+export { expose, exposeResult, requiresPorts, requiresPortsResult } from './ports.js'
 
-type Group = { clock: Cadence; effects: Effect[]; bindings: number[] }
+type Group = { clock: Cadence; effects: Effect[]; bindings: number[]; ports: PortUse[] }
 export type SignalLink = Readonly<{
   index: number
   rule: string
@@ -89,12 +90,14 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     const { clock } = target
     let group = groups.get(clock.id)
     if (!group) {
-      group = { clock, effects: [], bindings: [] }
+      group = { clock, effects: [], bindings: [], ports: [] }
       groups.set(clock.id, group)
     }
     if (group.bindings.length >= 32 || groups.size > 128)
       invalid('signal.capacity', destination, { clock: clock.id })
     group.bindings.push(index)
+    if (from.part.port) group.ports.push({ ...from.part.port, ref: source.ref, direction: 'output' })
+    if (to.part.port) group.ports.push({ ...to.part.port, ref: target.ref, direction: 'input' })
     group.effects.push(
       ensure(between(source.ref, source.range.min, source.range.max), 'signal.outOfRange'),
       set(target.ref, value),
@@ -105,7 +108,9 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
   const origins = ordered.map((group) => group.bindings)
   const controller = entity(
     ir.id,
-    ordered.map(({ clock, effects }) => rule(clock.id, when(clock.trigger, effects))),
+    ordered.map(({ clock, effects, ports }) =>
+      rule(clock.id, usingPorts(when(clock.trigger, effects), ports)),
+    ),
   )
   function sourcePath(path: SourcePath): SourcePath {
     if (path[0] !== 'entities' || typeof path[1] !== 'number') return ['game', ...path]
