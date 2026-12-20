@@ -457,7 +457,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
-  for (const input of [music, stone]) files.push([input, await get(join(dir, input))])
+  const drop = builtins + 'fall.scenario.yaml'
+  for (const input of [music, stone, drop]) files.push([input, await get(join(dir, input))])
   const chorus = builtins + 'chorus.pcm.yaml'
   files.push([chorus, await get(join(dir, chorus))])
   const choir = 'chorus.f32le'
@@ -507,6 +508,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'linked-fall',
+      verb: 'replay',
+      resource: { kind: 'scenario' },
+      arguments: { file: drop, at: '2026-12-20T00:00:00Z' },
     },
     {
       ...request,
@@ -928,6 +936,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.equal(byId.get('linked-fall').value.links[0].target, 'Stone.gravity')
+    assert.equal(byId.get('linked-fall').value.state.values['Stone.height'], 97.875)
     assert.ok(Math.abs(byId.get('free-fall').value.state.values['Stone.height'] - 98) < 1e-10)
     assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')
     assert.equal(byId.get('checkpoint-formula').value.value, 12.5)

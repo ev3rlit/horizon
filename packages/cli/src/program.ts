@@ -116,7 +116,7 @@ export async function programSource(
       if (args[key] !== undefined)
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
     const sources = await scenarioSources(env, args)
-    const { ir, plan, clock } = main.interpret((value) =>
+    const { ir, plan, clock, links } = main.interpret((value) =>
       compileScenario(value, { ...sources, traceSource: main.trace }),
     )
     const at = args.at === undefined ? seconds(ir.inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
@@ -126,6 +126,7 @@ export async function programSource(
       ir,
       plan,
       inputs: ir.inputs,
+      links,
       clock,
       seed: ir.seed,
       at,

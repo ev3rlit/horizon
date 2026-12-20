@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H73 · 시나리오의 연결 정보와 시계 경계
+
+- `packages/cli/src/{core,program,declarations}.ts`, `examples/fall.scenario.yaml`, `tests/{scenario-wiring.test.ts,browser-sdk.mjs}`, `guides/commands.ko.md`. `compileScenario`의 `links`를 원문에서만 전달한다. `validate`는 연결 수, `explain`·`simulate`·`replay`는 규칙·주소·범위를 제공한다. 실행 결과 스키마도 리소스별로 구분하고 `get schema wiring`을 추가했다. IR에서 연결을 역추정하지 않는다.
+- 구현 전 검증·재생에서 연결이 누락된 두 실패를 확인했다. `node --import tsx --test packages/cli/tests/scenario-wiring.test.ts` 5건과 전용 tsc 통과. 기존 검사기와 1초 전체 추적, 0.5초 시계 경계, 원문과 IR의 재생, 스냅샷·세션 재개, 잘못된 배선 네 종류의 경로와 파일 보존을 대조했다. `npm --prefix packages/cli run test:browser`에서 예제 셸 변수가 과수원 선언을 덮어쓴 문제를 고쳤다. 설치본 가이드 75개, 실제 Chrome Worker 응답 69건 통과(`artifacts/cli/phase-h73-browser.json`).
+- `node --import tsx --test packages/cli/tests/*.test.ts` 최초 375/377. 코어가 `src/engine/field/grid.ts:67`에서 작성 중이어서 두 프로세스가 `Unexpected end of file`로 종료했다. 코어 변경 없이 저장 후 `node --import tsx --test packages/cli/tests/{rooms,stream-contacts}.test.ts` 5/5(`phase-h73{,-retry}.log`). 다음은 공개 포트만 조회·추출하고 규칙별 사용처를 확인한 뒤 전용 전체 검사를 재실행한다.
+
 ## 2026-12-20 KST · H72 · 생성한 운동 규칙에서 원문의 높이·속도까지 추적
 
 - `packages/cli/src/{core,program}.ts`, `tests/{motion-locations.test.ts,browser-sdk.mjs}`, `guides/commands.ko.md`. 코어 `motionSource`를 등록해 실행과 엔티티 조회의 `math.nonFinite`가 실패한 대입식의 원문을 가리키게 했다. 중단 상태·코어 경로를 보존하고 잘못된 이벤트는 별도 재생 파일에서 찾는다.

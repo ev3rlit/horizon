@@ -7,6 +7,7 @@ import {
   motionSchema,
   replayFrames,
   signalsSchema,
+  wiringSchema,
   signalSchema,
   rangeSchema,
   replaySchema,
@@ -44,10 +45,8 @@ import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 
 const execution = z.strictObject({
-  kind: z.enum(['game', 'scenario', 'meter', 'verticalBody']),
   seed: z.uint32(),
   time: z.string().optional(),
-  inputs: replaySchema.optional(),
   state,
   graph,
   ...eventFields,
@@ -62,6 +61,17 @@ const links = z.array(
     output: rangeSchema,
   }),
 )
+function executionResult(kind: keyof typeof executables) {
+  if (kind === 'scenario')
+    return execution.extend({
+      kind: z.literal('scenario'),
+      time: z.string(),
+      inputs: replaySchema,
+      links: links.optional(),
+    })
+  if (kind === 'signals') return execution.extend({ kind: z.literal('signals'), links })
+  return execution.extend({ kind: z.literal(kind === 'motion' ? 'verticalBody' : kind) })
+}
 const executables = {
   game: {
     aliases: ['games'],
@@ -74,7 +84,7 @@ const executables = {
     aliases: ['scenarios'],
     summary: 'A game with clock, seed and scheduled inputs',
     input: author,
-    schemas: {},
+    schemas: { wiring: wiringSchema },
     recipes: scenarioEdits,
   },
   meter: {
@@ -160,6 +170,7 @@ function executable(kind: keyof typeof executables): Resource {
             entities: z.int(),
             systems: z.int(),
             ...(kind === 'signals' && { links: z.int() }),
+            ...(kind === 'scenario' && { links: z.int().optional() }),
           }),
           z.record(z.string(), z.json()),
         ]),
@@ -172,7 +183,7 @@ function executable(kind: keyof typeof executables): Resource {
             kind,
             entities: plan.ir.entities.length,
             systems: plan.ir.systems.length,
-            ...(data.kind === 'signals' && { links: data.links.length }),
+            ...('links' in data && data.links && { links: data.links.length }),
           }
         },
       }),
@@ -201,11 +212,17 @@ function executable(kind: keyof typeof executables): Resource {
         verb: 'explain',
         summary: 'Show the compiler dependency graph and execution order',
         args: z.strictObject(inputs),
-        result: kind === 'signals' ? z.strictObject({ links, graph }) : graph,
+        result:
+          kind === 'signals'
+            ? z.strictObject({ links, graph })
+            : kind === 'scenario'
+              ? graph.extend({ links: links.optional() })
+              : graph,
         async run({ env }, args) {
           const data = await program(env, args, kind)
-          return data.kind === 'signals'
-            ? { links: data.links, graph: data.plan.graph }
+          if (data.kind === 'signals') return { links: data.links, graph: data.plan.graph }
+          return data.kind === 'scenario' && data.links
+            ? { ...data.plan.graph, links: data.links }
             : data.plan.graph
         },
       }),
@@ -222,15 +239,14 @@ function executable(kind: keyof typeof executables): Resource {
               ? { ...playback, replay: play.replay.unwrap() }
               : playback,
           ),
-          result:
-            kind === 'signals' ? execution.extend({ kind: z.literal('signals'), links }) : execution,
+          result: executionResult(kind),
           async run({ env }, args) {
             const data = await program(env, args, kind)
             return simulate(data, args.trace, (run) => ({
               kind: data.kind === 'motion' ? data.ir.kind : data.kind,
               seed: data.seed,
               graph: data.plan.graph,
-              ...(data.kind === 'signals' && { links: data.links }),
+              ...('links' in data && data.links && { links: data.links }),
               state: run.inspect(),
               ...(data.kind === 'scenario' && { inputs: data.inputs }),
               ...(data.clock && { time: data.clock.timeAt(seconds(run.time)).toJSON() }),

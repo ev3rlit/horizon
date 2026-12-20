@@ -416,6 +416,28 @@ everlight simulate motion -f stone.motion.json --at 1s --json
 
 `--height`에는 m, `--gravity`에는 m/s², 선택 항목인 `--velocity`에는 m/s로 평가되는 단위 식을 지정한다. 초기 속도의 기본값은 0이다. `--accepts`는 `get schema range` 형식으로 허용할 중력 범위를 지정한다. 단위·범위 오류의 위치는 해당 식이나 구간을 제공한 입력에 표시된다.
 
+### 달력 시각에 음량을 바꿔 낙하 운동 재생하기
+
+`examples/fall.scenario.yaml`의 시계는 실행 1초에 한 시간씩 흐른다. 23시 30분에 음량을 0.5로 바꾸는 입력이 있다. 같은 시각에는 물리 타이머가 먼저 실행되므로 30번째 틱의 중력은 여전히 2m/s²다. 31번째 틱부터 중력이 11m/s²가 된다.
+
+```sh
+fallStory=examples/fall.scenario.yaml
+everlight get schema wiring --json
+everlight validate scenario -f "$fallStory" --json
+everlight explain scenario -f "$fallStory" --json > fall.graph.json
+everlight simulate scenario -f "$fallStory" --at 2026-12-19T23:30:00Z --json > fall.half.json
+everlight replay scenario -f "$fallStory" --at 1s --json > fall.midnight.json
+everlight compile scenario -f "$fallStory" --pass-through > fall.ir.json
+everlight verify replay -f "$fallStory" --against fall.ir.json --at 1s --json
+node -e "const a=require('node:assert/strict'), v=require('./fall.midnight.json').value
+  a.equal(require('./fall.graph.json').value.links[0].target,'Stone.gravity')
+  a.equal(require('./fall.half.json').value.state.values['Stone.gravity'],2)
+  a.equal(v.state.values['Stone.gravity'],11)
+  a.equal(v.state.values['Stone.height'],97.875)"
+```
+
+`validate scenario`는 배선이 있으면 `links`에 연결 수를 표시한다. `explain`, `simulate`, `replay`의 `links`에는 각 연결의 규칙, 출발점, 도착점, 출력 범위가 들어 있다. 원문을 보관하려면 `validate scenario --pass-through`를 쓴다. `compile scenario`가 만드는 IR에는 배선이 게임 규칙으로 들어가므로 원문의 연결 목록은 생략된다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.

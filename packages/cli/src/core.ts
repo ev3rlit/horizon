@@ -28,6 +28,7 @@ export {
   compileSignalsResult,
   cadence,
   signalsSchema,
+  wiringSchema,
   signalSchema,
   signals,
   signalsResult,

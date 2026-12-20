@@ -1,0 +1,53 @@
+kind: scenario
+version: 1
+clock:
+  version: 1
+  origin: { at: '2026-12-19T23:00:00Z', steps: [] }
+  rate: { game: 1h0m0s, elapsed: 1s }
+seed: 0
+compose:
+  - use: audioMeter
+    options:
+      id: Music
+      clock: { kind: cadence, id: audio, trigger: { kind: frequency, count: 2, window: 1 } }
+      analysis: { kind: rms }
+  - use: verticalBody
+    options:
+      id: Stone
+      clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } }
+      height: { kind: quantity, unit: m, value: 100 }
+      velocity: { kind: quantity, unit: m/s, value: 0 }
+      gravity:
+        kind: per
+        left: { kind: quantity, unit: N, value: 12 }
+        right: { kind: quantity, unit: kg, value: 3 }
+      accepts: { unit: m/s2, min: 0, max: 20 }
+wiring:
+  kind: wiring
+  id: Link
+  bindings:
+    - kind: bind
+      target:
+        kind: inlet
+        ref: { kind: ref, entity: Stone, component: gravity }
+        range: { unit: m/s2, min: 0, max: 20 }
+        space: scalar
+        clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } }
+      signal:
+        kind: signal
+        source:
+          ref: { kind: ref, entity: Music, component: amplitude }
+          range: { unit: normalized, min: 0, max: 1 }
+          space: scalar
+          clock: { kind: cadence, id: audio, trigger: { kind: frequency, count: 2, window: 1 } }
+        steps:
+          - kind: sample
+            clock: { kind: cadence, id: physics, trigger: { kind: frequency, count: 60, window: 1 } }
+          - kind: remap
+            from: { unit: normalized, min: 0, max: 1 }
+            to: { unit: m/s2, min: 2, max: 20 }
+inputs:
+  - at: '2026-12-19T23:30:00Z'
+    event: amplitudeSample
+    entity: Music
+    value: { level: 0.5 }
