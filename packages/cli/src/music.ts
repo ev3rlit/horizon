@@ -5,6 +5,7 @@ import { locateEdits } from './declaration-edits.js'
 import { comparisonInputs, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { musicLocations, musicSummary, prepareMusic } from './music-plan.js'
+import { scoreNames } from './music-members.js'
 import { scoreParts, scoreRecipes } from './music-authoring.js'
 import { operation, type Resource } from './registry.js'
 
@@ -16,6 +17,7 @@ export const musicResource: Resource = {
   summary: 'Adaptive music stems and output routes with crossfades and optional sender filters',
   schemas: { music: musicSchema, 'music-plan': musicSummary, 'music-part': scoreParts.schema },
   identifier: id,
+  suggestions: { remove: scoreNames },
   operations: [
     ...scoreRecipes,
     operation({

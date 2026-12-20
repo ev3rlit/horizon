@@ -17,6 +17,7 @@ import {
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
 import { editChoice, editParts, orderedOrigins, orderedParts } from './ordered-parts.js'
+import { stemAccess, routeAccess } from './music-members.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -90,7 +91,9 @@ export const musicStems: Resource = {
   summary: 'A named source playing on the shared music timeline',
   identifier: id,
   schemas: { 'music-stem': musicStemSchema },
+  identifiers: stemAccess.identifiers,
   operations: [
+    ...stemAccess.operations,
     operation({
       verb: 'create',
       id: 'required',
@@ -109,7 +112,9 @@ export const musicRoutes: Resource = {
   summary: 'An output name bound to a target stem, optionally limited to one sender',
   identifier: id,
   schemas: { 'music-route': musicRouteSchema },
+  identifiers: routeAccess.identifiers,
   operations: [
+    ...routeAccess.operations,
     operation({
       verb: 'create',
       id: 'required',

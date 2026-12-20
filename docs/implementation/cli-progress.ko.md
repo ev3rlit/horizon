@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124g · 활성 음악 선언 가져오기와 원문 찾기
+
+- `src/{music-members,music-authoring,music,completion,registry}.ts`, `tests/{music-members.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드를 갱신했다. `get/export/resolve music-stem`과 `music-route`는 코어 계획에 남은 원문 경로에서 실제 선언 또는 위치를 추출한다. `compose music --scope route --remove`는 활성 경로만 제안한다.
+- `node --import tsx --test packages/cli/tests/music-members.test.ts` 신규 2건 구현 전 실패, 구현 후 2/2와 타입 검사 통과. 삭제한 이름 제외, 교체 전후 위치 구분, 빈 목록, 추출한 음원과 규칙으로 조립한 악보의 전체 전환 목록과 비순차 시각 7개의 재생 결과를 원본과 대조했다. 가이드 예제와 링크 112개, `npm --prefix packages/cli run test:schemas` 918개 컴파일, 허용 1,252/거부 1,156건 통과. 설치판의 새 Worker 요청은 후속 검사 대상이다.
+- 다음은 음악·효과·검사 표·형식 모음의 순서 있는 추가와 명시적 교체/삭제에서 진단 위치 처리의 중복을 제거하고 네 영역의 기존 검사를 함께 실행한다.
+
 ## 2026-12-20 KST · H124f · 음악 선언과 범위별 편집
 
 - `src/{core-audio,index,music,music-plan,music-authoring,ordered-parts}.ts`, `tests/{music-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, README와 명령 가이드에 `create music-stem`, `create music-route`, `create/compose music`을 추가했다. 코어의 재귀 스키마에서 실제 음원·경로·전환 형식을 가져온다. 단독 경로의 시간도 대상 음원을 포함한 최소 선언으로 컴파일하며, 최종 악보에서 참조를 다시 연결한다.

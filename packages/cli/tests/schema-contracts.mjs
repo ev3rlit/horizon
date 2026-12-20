@@ -1470,6 +1470,18 @@ try {
     ])
     const nested = await success(['create', 'music', 'Wrapped', '--with', args[2]])
     assert.deepEqual(nested.value.parts[0].parts[2], route.value)
+    for (const [kind, id] of [
+      ['music-route', 'clear'],
+      ['music-stem', 'battle'],
+    ]) {
+      const listed = await success(['get', kind, '-f', args[2]])
+      const active = await success(['export', kind, id, '-f', args[2]])
+      assert.deepEqual(listed.value[1], active.value)
+      const span = await success(['resolve', kind, id, '-f', args[2]])
+      const broken = structuredClone(span)
+      broken.value.start.offset = -1
+      sample(key('resolve', kind, 'response'), 'negative score offset', broken, false)
+    }
     const remove = ['compose', ...args, '--remove', 'alarm', '--scope', 'route']
     await success(remove)
     const unscoped = request(remove)

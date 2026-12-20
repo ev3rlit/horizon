@@ -75,6 +75,7 @@ export type IdentifierQuery = {
   session?: string
   room?: string
   peer?: string
+  scope?: string
 }
 type IdentifierProvider = (query: IdentifierQuery) => readonly string[] | Promise<readonly string[]>
 export type Resource = {

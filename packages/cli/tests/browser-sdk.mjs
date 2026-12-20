@@ -1348,6 +1348,12 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       ['score-alarm', ['create', 'music-route', 'alarm', '--target', 'siren', '--duration', '1s']],
       ['score-wrap', ['create', 'music', 'Wrapped', '--with', portScore]],
       ['score-quiet', ['compose', 'music', '-f', portScore, '--remove', 'alarm', '--scope', 'route']],
+      ['score-sources', ['get', 'music-stems', '-f', portScore]],
+      ['score-active', ['get', 'music-routes', '-f', portScore]],
+      ['score-source', ['export', 'music-stem', 'battle', '-f', portScore]],
+      ['score-route', ['export', 'music-route', 'clear', '-f', portScore]],
+      ['score-stem-span', ['resolve', 'music-stem', 'battle', '-f', portScore]],
+      ['score-route-span', ['resolve', 'music-route', 'clear', '-f', portScore]],
       ['score-static', ['inspect', 'music', '-f', portScore]],
       ['score-steps', ['explain', 'music', '-f', portScore]],
       ['score-routes', ['compile', 'music', '-f', portScore, '--emit', 'routes']],
@@ -2095,6 +2101,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     )
     assert.deepEqual(byId.get('score-wrap').value.parts[0].parts[2], byId.get('score-alarm').value)
     assert.deepEqual(byId.get('score-quiet').value.parts.at(-1), { kind: 'removeRoute', id: 'alarm' })
+    assert.deepEqual(byId.get('score-sources').value[1], byId.get('score-source').value)
+    assert.deepEqual(byId.get('score-active').value[1], byId.get('score-route').value)
+    assert.deepEqual(byId.get('score-route-span').value.source, ['parts', 3, 'route'])
     assert.deepEqual(byId.get('score-routes').value, byId.get('score-static').value.music.routes)
     assert.deepEqual(byId.get('score-steps').value.steps.at(-1).previous.source, [
       'parts',

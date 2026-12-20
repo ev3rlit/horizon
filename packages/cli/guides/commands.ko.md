@@ -1485,6 +1485,28 @@ node -e "const a=require('node:assert/strict')
 
 `--with`는 음원, 전환 규칙, 악보, 편집 선언 하나 또는 순서 있는 배열을 받는다. 규칙에서 참조하는 대상은 합친 결과에서 찾는다. `--replace`는 이미 있는 출력 이름에 적용한다. 이름이 같아도 음원과 출력은 서로 다른 항목이라 `--remove`에는 항상 `--scope`를 지정한다. 시간은 정수 마이크로초로 표현할 수 있어야 하며 0초면 즉시 전환한다. 적어도 한 음원은 남아야 한다.
 
+### 현재 쓰는 음원과 규칙만 옮기기
+
+`compile music --emit routes`는 음원의 슬롯 번호를 보여준다. 다른 악보에 옮길 때는 `get music-routes`로 대상의 이름을 유지한 선언을 얻는다. 다음 예는 편집 기록을 제외한 음원과 규칙만 모아서 같은 순서로 연결한다.
+
+```sh
+portScore=examples/port.music.yaml
+everlight get music-stems -f "$portScore" --pass-through |
+  everlight create music Flat --with - --pass-through > flat-base.music.json
+everlight get music-routes -f "$portScore" --pass-through |
+  everlight compose music -f flat-base.music.json --with - --pass-through > flat.music.json
+everlight export music-route clear -f flat.music.json --pass-through > effective-clear.json
+everlight resolve music-route clear -f "$portScore" --pass-through > clear-origin.json
+everlight export music-stem battle -f "$portScore" --pass-through > battle-stem.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./flat.music.json').parts.length,6)
+  a.equal(require('./effective-clear.json').fade.duration,3)
+  a.deepEqual(require('./clear-origin.json').source,['parts',3,'route'])
+  a.deepEqual(require('./battle-stem.json'),{kind:'stem',id:'battle'})"
+```
+
+`resolve`는 교체된 규칙의 최종 정의를 찾는다. 교체 전 위치도 필요하면 `explain music`을 쓴다. `everlight complete -- compose music -f examples/port.music.yaml --scope route --remove ''`로 현재 삭제할 수 있는 규칙 이름을 확인할 수 있다.
+
 ### 재생에서 확정된 출력만 추출하기
 
 `get outputs`는 게임의 `onEmit`으로 관찰한 출력을 시간과 전달 순서대로 돌려준다. 망루를 1.5초까지 재생해서 같은 음악과 결합하면 예제에 저장된 기록을 복원할 수 있다.

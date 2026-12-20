@@ -107,7 +107,18 @@ async function suggest({ env, registry }: Call, words: string[]) {
       return []
     const project = supplied.get('project') ?? supplied.get('context')
     if (project && env.project !== project) return []
-    const query: IdentifierQuery = { registry, env, file, world, data, plugins, session, room, peer }
+    const query: IdentifierQuery = {
+      registry,
+      env,
+      file,
+      world,
+      data,
+      plugins,
+      session,
+      room,
+      peer,
+      scope: supplied.get('scope'),
+    }
     try {
       return filter(await identify(query))
     } catch {
