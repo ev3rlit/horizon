@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E6 · 구조 변경의 기준 버전과 원자적 재고 이동 (EML-4·6·8, 사례 B)
+
+- `src/sessions.ts`의 생성·조회·게시 결과에 `Simulation.generation`인 `structureRevision`을 공개했다. `guides/commands.ko.md`에 파일 버전과 이력 세대의 차이를 기록했다. `artifacts/cli/phase-e6-batch-before.log`에서 시간 진행 뒤 구조 버전이 비어 있던 실패를 재현했다. 코어 세션이 수정 중인 `src/journal.ts`의 조건과 묶음 분기는 유지하고 이 커밋에서 제외했다.
+- `tests/structural-transaction.test.ts`에서 6/9 재고에 4를 옮기면 `field.range`와 파일 불변, 1을 옮기면 계획과 적용이 동일한 5/10, 이전 구조 버전의 재사용은 `ecs.staleRevision`과 원문 위치를 확인했다. 다시 열고 1초 진행했을 때 확정된 발송과 도착만 한 번씩 보였다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{structural-transaction,entity-watch,session,batch-session}.test.ts` 12/12 통과(`phase-e6-edits*.log`). E3 시점의 A 코어 사본에서 `npm --prefix packages/cli run check`와 `npm --prefix packages/cli test` 841/841 통과(`phase-e3-a.log`). 다음은 자산 키·컬렉션과 양방향 관계를 CLI로 관찰하고 B~F를 검증한다.
+
 ## 2026-12-20 KST · E5 · 공개 예제 세 가지로 Encounter 세션 검증 (EML-3·5·6·8, 사례 A)
 
 - `package.json`과 `tests/{encounter,encounter-check,consumer}.mjs`. `npm --prefix packages/cli run test:encounter`는 사례 A의 원본 JSON과 YAML을 격리해서 검증·컴파일하고 각 파일에 새 세션을 연다. 설치 시험에서는 제작자가 작성한 `encounter.ts`도 공개 패키지로 실행해 세 IR과 같은 고정 기대값을 대조한다. CLI 입력은 데이터로만 읽는다.

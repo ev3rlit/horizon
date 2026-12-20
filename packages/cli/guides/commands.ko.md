@@ -3325,6 +3325,14 @@ everlight inspect feature east-guard -f boreal.json --json
 
 세션은 명시적으로 요청한 시점까지만 진행한다. 새 세션의 기본 시각은 0초다. `step`의 시각은 누적된 절대 시각이다. 결과의 `revision`을 다음 변경의 기준으로 쓴다.
 
+`inspect session summit --json`의 `value`에는 서로 다른 세 번호가 있다.
+
+- `revision`은 세션 파일 전체에 대한 값이다. 파일을 바꿀 때 `--expected-revision`에 넣는다.
+- `generation`은 세션의 게시 순서다. 시간만 진행해도 바뀔 수 있다.
+- `structureRevision`은 복원한 시뮬레이션의 구조 버전이다. 구조 변경 목록에 `{"kind":"atRevision","revision":1}`을 넣을 때 현재 숫자를 사용한다. 조건을 만족하지 않으면 `ecs.staleRevision`으로 거절한다. `plan changes`가 돌려주는 후보의 버전은 적용 전까지 사용할 수 없다.
+
+한 목록에서 `requireLink`로 기존 소유권을 확인하고 관계 변경과 `batch` 입력을 함께 제시할 수 있다. 마지막 입력이나 제약이 실패하면 세션 파일, 이벤트 이력, 대기 작업이 함께 보존된다. `watch events`에는 입력으로 발생한 출력과 효과가 기록된다. 조건 검사는 엔티티의 변경 이벤트를 만들지 않는다.
+
 ```sh
 everlight create session summit -f "$game" --replay "$inputs" --at 5s --json > first.json
 everlight get sessions

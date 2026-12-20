@@ -59,6 +59,10 @@ const editReport = z.strictObject({
   cancelledWaits: z.int().nonnegative(),
 })
 const statusSchema = sessionRef.extend({
+  structureRevision: z
+    .uint32()
+    .positive()
+    .describe('Engine generation expected by atRevision in structural changes'),
   tick,
   state,
   worldTime: z.string().optional(),
@@ -76,6 +80,7 @@ function status(run: Simulation, doc: Session, revision: string) {
   const calendar = doc.clock && calendarReading(compileClock(doc.clock), run)
   return {
     ...reference(doc, revision),
+    structureRevision: run.generation,
     tick: run.tick,
     state: run.inspect(),
     ...(calendar && (calendar.clockError ? calendar : { worldTime: calendar.time })),
