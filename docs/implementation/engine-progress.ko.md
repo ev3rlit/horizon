@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 개발 일시 정지 · 저장과 복원에서 0의 부호 일치
+
+- 사용자 요청에 따라 진행 중인 수치 수정과 검증을 마치고 개발을 멈췄다. [시나리오와 1~7번의 구현 범위, 엔티티·컴포넌트 검토 지점, 재개 순서](engine-checkpoint.ko.md)를 정리했다. 엔티티와 컴포넌트 개편 및 인벤토리 구현은 시작하지 않았다.
+- `artifacts/engine/signed-zero-before.log`와 `zero-red.log`에서 사용자 연산이 메모리 복원과 JSON 복원에서 다른 부호를 읽던 현상을 확인했다. 입력·상태·출력·연산 인자와 옵션·대기 중인 값에서 0의 표현을 통일했다. 기존 산술식 대조에서 발견한 차이를 바로잡아 단독 `plan.formula`의 산술 결과와 일반 원문 작성기의 `-0` 표기는 유지했다. [회귀 검사](../../tests/composition-zero.test.ts)와 기존 무작위 수식 검사를 함께 실행했다.
+- `zero-current.log`에서 `npm run check`, 코어 빌드와 스키마 생성, 스키마 51개와 유효 60건·무효 117건, 현재 월드 11개, 합성 939건 및 벤치마크 실행을 확인했다. `zero-full.log`에서 `npm test` 1,361건 통과, 실패·건너뜀 0건이다. 두 집계는 겹친다. 변경한 TypeScript 파일의 Prettier 검사도 통과했다. 성능 개선은 판정하지 않았다.
+- `ability-installed.log`에서 `55766b3`과 `675d88a`, `zero-installed.log`에서 `cf455c0`과 마지막 수치 변경을 포함한 격리 사본의 `npm run test:consumer`가 통과했다. 마지막 수치 변경 뒤 화면 검사는 다시 실행하지 않았다.
+- 기존 미추적 파일 `src/level/{walk,browser}.ts`와 `src/studio/RuleEditor.tsx`의 연동 부분은 원래 작업과 섞이지 않도록 커밋에서 제외했다. 변경분은 로컬 `artifacts/engine/relay-integration.patch`와 `artifacts/engine/locals-rule-editor.patch`에도 보관했다. 인벤토리의 수량 불일치는 `artifacts/engine/inventory-before.log`에 재현했다. 다음 논의는 엔티티 식별, 컴포넌트 정의와 값, v1 저장 호환 범위다.
+
 ## 2026-12-20 KST · 수량·위치·시각에 재사용할 정수 조건
 
 - `675d88a`의 독립 설치 검사는 `ability-installed.log`에서 진행 중이다. `src/engine/composition/{algebra,index}.ts`에 표준 등록 규격으로 `math.isSafeInteger@1`을 등록하고 `equals`와 합성한 공개 조건 `isSafeInteger`를 추가했다. 정수 여부만 판단하고 양수·개수 제약은 사용하는 쪽에서 합성한다.

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { EngineFault, issue } from '../result.js'
-import { id } from './schema.js'
+import { id, scalar } from './schema.js'
 import type { Action, Instruction, Layout } from './plan.js'
 
 export const modifierSchema = z.strictObject({
@@ -12,7 +12,7 @@ export const modifierSchema = z.strictObject({
   rule: z.string(),
   start: z.int().nonnegative(),
   end: z.int().positive(),
-  amount: z.number(),
+  amount: scalar,
   pulse: z.boolean(),
 })
 export type Modifier = z.infer<typeof modifierSchema>

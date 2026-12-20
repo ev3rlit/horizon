@@ -28,7 +28,7 @@ import {
 import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
 import { prepareBlendChannel, blendChannelSchema } from '../animation/blend.js'
 import { blendWithin, canonical, finiteSpan, interpolateRange } from '../interval.js'
-import type { Bounds, Call, Expression } from './schema.js'
+import { operationOptions, type Bounds, type Call, type Expression } from './schema.js'
 import { equals } from './dsl.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
@@ -141,10 +141,10 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
   const tryBind = (input: unknown): Result<Evaluator> => {
     try {
       checkTree(input)
+      return fromDeclaration(operationOptions.parse(input))
     } catch (error) {
       return err(asIssue(error, 'validation', 'declaration.value'))
     }
-    return fromDeclaration(input)
   }
   const operation = Object.freeze({
     ...spec,
@@ -159,7 +159,13 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
   bindDeclaration.set(operation, fromDeclaration)
   const declare = (options: z.input<S>, ...args: Tuple<Names, Expression>): Call => {
     checkTree(options)
-    return { kind: 'call', id: spec.id, version: spec.version, options: z.json().parse(options), args }
+    return {
+      kind: 'call',
+      id: spec.id,
+      version: spec.version,
+      options: operationOptions.parse(options),
+      args,
+    }
   }
   return Object.freeze(Object.assign(declare, { operation }))
 }
@@ -430,7 +436,7 @@ export function bindCall(registry: Algebra, call: Call, path: SourcePath) {
       const value = typeof result === 'number' ? result : result?.ok ? result.value : undefined
       if (typeof value !== 'number' || !Number.isFinite(value))
         throw new EngineFault(issue('operation.contract', { kind: 'invariant', context, path }))
-      return value
+      return canonical(value)
     },
   }
 }

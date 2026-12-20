@@ -4,9 +4,24 @@ import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, errorDetailLimit, type ErrorSelector } from '../result.js'
 import { rangeSchema } from '../units/range.js'
 import { id } from '../identifier.js'
+import { canonical } from '../interval.js'
 
 export { id }
-const scalar = z.number()
+// Ordinary JSON transport and numeric comparison identify both zeros.
+// Apply that rule only to game numbers, preserving generic source documents.
+export const scalar = z.number().overwrite(canonical)
+type Options = z.infer<ReturnType<typeof z.json>>
+function normalizeOptions(value: Options): Options {
+  // z.json has detached these containers from the author's input.
+  if (typeof value === 'number') return canonical(value)
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) value[i] = normalizeOptions(value[i])
+  } else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) value[key] = normalizeOptions(value[key])
+  }
+  return value
+}
+export const operationOptions = z.json().overwrite(normalizeOptions)
 export const timeUnit = scalar.min(0).max(maxDurationSeconds).brand<'Seconds'>()
 export const probability = scalar.min(0).max(1).brand<'Probability'>()
 const interval = scalar.min(0.001).max(maxDurationSeconds).brand<'Seconds'>()
@@ -37,7 +52,7 @@ export type Call = {
   kind: 'call'
   id: string
   version: number
-  options: z.infer<ReturnType<typeof z.json>>
+  options: Options
   args: Expression[]
 }
 export type Expression =
@@ -64,7 +79,7 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
         kind: z.literal('call'),
         id: errorCode,
         version: z.int().positive(),
-        options: z.json(),
+        options: operationOptions,
         args: z.array(expression).max(32),
       }),
       z.strictObject({ kind: z.literal('payload'), field: id.optional() }),

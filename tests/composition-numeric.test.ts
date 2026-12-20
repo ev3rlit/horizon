@@ -162,9 +162,8 @@ test('A safe integer predicate accepts exactly the portable whole-number interva
     assert.equal(result.ok, expected, String(x))
     if (!result.ok) assert.equal(result.error.code, 'quantity.invalid')
     assert.equal(value(check.evaluate({ read: () => x })), expected, String(x))
-    // A write from +0 to -0 is unchanged under the engine's numeric equality.
     const after = run.read(ref('Shelf', 'value'))
-    if (expected) assert.ok(after === x, String(x))
+    if (expected) assert.equal(after, x === 0 ? 0 : x)
     else assert.equal(after, before)
   }
   run.dispose()

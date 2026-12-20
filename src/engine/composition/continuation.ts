@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { sameData } from '../declarations.js'
 import { invalidValue, matchesChange } from './fields.js'
 import { constrain } from './modifiers.js'
-import { eventValueSchema, type EventValue } from './schema.js'
+import { eventValueSchema, scalar, type EventValue } from './schema.js'
 import {
   EngineFault,
   issue,
@@ -84,7 +84,7 @@ const saved = z.discriminatedUnion('kind', [
     kind: z.literal('binding'),
     ...link,
     path,
-    value: z.number(),
+    value: scalar,
     parent: index.optional(),
   }),
   z.strictObject({

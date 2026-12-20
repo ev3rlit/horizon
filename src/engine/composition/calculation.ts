@@ -6,6 +6,7 @@ import {
   type SourcePath as Path,
 } from '../result.js'
 import { bindCall, type Algebra, type OperationSite } from './algebra.js'
+import { canonical } from '../interval.js'
 import type { Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
@@ -108,7 +109,9 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
         const inputs = node.args.map((arg, i) => expression(arg, [...path, 'args', i]))
         const values = new Array<number>(inputs.length)
         return (ctx) => {
-          for (let i = 0; i < inputs.length; i++) values[i] = inputs[i](ctx)
+          // Expose portable values to host implementations. Standalone
+          // arithmetic observations still follow native signed-zero rules.
+          for (let i = 0; i < inputs.length; i++) values[i] = canonical(inputs[i](ctx))
           return op.run(values)
         }
       }
@@ -126,7 +129,7 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
         if (!fallback) failures.push({ code: 'recovery.missingDetail', path: at })
         return (ctx) => {
           const value = resolve(ctx)
-          if (value !== undefined) return value
+          if (value !== undefined) return canonical(value)
           if (fallback) return fallback(ctx)
           throw new CompositionError(
             at,

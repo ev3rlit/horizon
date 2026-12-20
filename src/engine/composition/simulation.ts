@@ -130,7 +130,7 @@ function finite(value: number, name: string) {
     throw new EngineFault(
       issue('math.nonFinite', { context: { name }, message: '유한한 숫자가 필요합니다. ' + name }),
     )
-  return value
+  return canonical(value)
 }
 
 export interface SimulationFactory<Options> {
@@ -304,7 +304,7 @@ class Simulation {
     private inputs: GameInput[],
     restoring = false,
   ) {
-    this.seed = options.seed ?? 0
+    this.seed = canonical(options.seed ?? 0)
     if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff) invalidSeed()
     this.base = layout.initial.slice()
     this.ctx = { values: layout.initial.slice(), tick: 0, payload: 0 }
@@ -321,7 +321,7 @@ class Simulation {
   static from(layout: Layout, s: Snapshot, observers: Observers) {
     const parts = unpack(layout, s)
     const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true)
-    run.ctx.tick = s.tick
+    run.ctx.tick = canonical(s.tick)
     run.revision = s.revision
     run.generations = parts.generations
     run.births.set(s.births)
@@ -776,7 +776,8 @@ class Simulation {
       this.validateDeadline(slot, after)
       if (!this.pendingDeadlines.has(slot)) this.pendingDeadlines.set(slot, before)
     }
-    this.ctx.values[slot] = finite(after, target)
+    after = finite(after, target)
+    this.ctx.values[slot] = after
     this.causes[slot] = rule
     if (this.listeners.has(slot) && !this.previous.has(slot)) this.previous.set(slot, before)
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
@@ -963,7 +964,7 @@ class Simulation {
       })
     } else if (op.kind === 'withValue') {
       const outer = this.ctx.locals
-      const binding = { op, value: canonical(finite(op.value(this.ctx), action.id)), outer }
+      const binding = { op, value: finite(op.value(this.ctx), action.id), outer }
       const frame: Recovery = {
         action,
         payload: this.ctx.payload,

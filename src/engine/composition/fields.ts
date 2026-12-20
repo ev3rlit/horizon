@@ -1,4 +1,5 @@
 import { freeze, walkData } from '../declarations.js'
+import { canonical } from '../interval.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { acceptsArgument } from './argument.js'
 import { CompositionError } from './calculation.js'
@@ -154,5 +155,8 @@ export function captureValue(
     }
   }
   checkValue(fields, value, event, entity)
-  return typeof value === 'number' ? value : Object.freeze({ ...value })
+  if (typeof value === 'number') return canonical(value)
+  const copy = { ...value }
+  for (const { id } of fields ?? []) copy[id] = canonical(copy[id])
+  return Object.freeze(copy)
 }

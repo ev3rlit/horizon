@@ -4,7 +4,7 @@ import { invalidValue } from './fields.js'
 import { occurrences } from './frequency.js'
 import { checkTree, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
-import { gameSchema, replaySchema } from './schema.js'
+import { gameSchema, replaySchema, scalar } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
 import { modifierSchema, constrain, type Modifier } from './modifiers.js'
 import { ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
@@ -22,7 +22,7 @@ export const snapshotSchema = z.strictObject({
   revision: generation,
   generations: z.array(generation).max(8192),
   births: z.array(generation).max(250000),
-  base: z.array(z.number()).max(250000),
+  base: z.array(scalar).max(250000),
   causes: z.array(z.string()).max(250000),
   modifiers: z
     .array(z.strictObject({ slot: integer, layers: z.array(modifierSchema).min(1).max(16384) }))

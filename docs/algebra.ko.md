@@ -470,6 +470,8 @@ assert.equal(plan.graph.rules[0].bindings[0].uses.length, 2)
 
 ## 상수 계산과 오류 시점
 
+입력과 연산 옵션, 등록 연산의 인수와 결과, 저장된 열과 대기 값에서는 `-0`을 `0`으로 통일합니다. 따라서 일반 JSON을 거쳐 복원해도 사용자 연산이 받는 0의 부호가 바뀌지 않습니다. 방향처럼 부호에 의미가 있으면 별도의 수치로 선언하세요. `plan.formula`로 산술식 자체를 관찰하면 `0 × -1`은 JavaScript의 `-0`입니다. 원문을 쓰는 `declarationWriter`도 입력의 `-0` 표기를 보존합니다.
+
 기본 사칙 연산, 최솟값·최댓값과 조건식에서 모든 피연산자가 고정되어 있으면 컴파일할 때 유한한 결과를 계산합니다. `plan.graph.folded`에서 전체 계획을, `plan.formula`와 `plan.predicate`의 성공 결과에서 각 식의 `folded`를 확인합니다. `expressions`와 `predicates`는 연결된 식과 조건 중 미리 계산한 연산 수입니다. 원문과 `plan.ir`, 복구 경로, 시드와 입력은 그대로 유지됩니다.
 
 ```js
