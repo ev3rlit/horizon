@@ -196,34 +196,70 @@ try {
     ['unqualified lookup', ['export', 'component', 'speed', '-f', scoutDoc.arguments.file]],
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
-  const fieldArgs = ['create', 'event-field', 'take', '--type', 'integer', '--min', '1', '--max', '9']
-  const takeField = (await success(fieldArgs)).value
-  sample(
-    key('create', 'event-field', 'command'),
-    'fractional integer bound',
-    request([...fieldArgs.slice(0, -1), '9.5']),
-    false,
-  )
-  const mark = (await success(['create', 'trigger', 'event', 'jump'])).value
-  const typedEvent = await success(['compose', 'trigger', '-f', 'jump.json', '--with', '-'], {
-    ...env,
-    read: async () => JSON.stringify(mark),
-    stdin: async () => JSON.stringify(takeField),
-  })
-  assert.deepEqual(typedEvent.value.fields, [takeField])
-  await success(['create', 'trigger', 'frequency', '--count', '3', '--window', '2s'])
-  sample(
-    key('create', 'trigger', 'command'),
-    'frequency needs a count',
-    request(['create', 'trigger', 'frequency']),
-    false,
-  )
-  sample(
-    key('create', 'trigger', 'command'),
-    'only named events have fields',
-    request(['create', 'trigger', 'every', '1s', '--fields', '-']),
-    false,
-  )
+  {
+    const fieldArgs = ['create', 'event-field', 'take', '--type', 'integer', '--min', '1', '--max', '9']
+    const takeField = (await success(fieldArgs)).value
+    sample(
+      key('create', 'event-field', 'command'),
+      'fractional integer bound',
+      request([...fieldArgs.slice(0, -1), '9.5']),
+      false,
+    )
+    const mark = (await success(['create', 'trigger', 'event', 'jump'])).value
+    const typedEvent = await success(['compose', 'trigger', '-f', 'jump.json', '--with', '-'], {
+      ...env,
+      read: async () => JSON.stringify(mark),
+      stdin: async () => JSON.stringify(takeField),
+    })
+    assert.deepEqual(typedEvent.value.fields, [takeField])
+    await success(['create', 'trigger', 'frequency', '--count', '3', '--window', '2s'])
+    sample(
+      key('create', 'trigger', 'command'),
+      'frequency needs a count',
+      request(['create', 'trigger', 'frequency']),
+      false,
+    )
+    sample(
+      key('create', 'trigger', 'command'),
+      'only named events have fields',
+      request(['create', 'trigger', 'every', '1s', '--fields', '-']),
+      false,
+    )
+  }
+  {
+    const fromRule = ['export', 'rule', 'Link#physics', '-f', examples + 'fall.scenario.yaml']
+    const sections = {}
+    for (const part of ['trigger', 'effects', 'ports'])
+      sections[part + '.json'] = (await success([...fromRule, '--emit', part])).value
+    const capture = [
+      'create',
+      'rule',
+      'physics',
+      '-f',
+      'trigger.json',
+      '--effects',
+      'effects.json',
+      '--ports',
+      'ports.json',
+    ]
+    const rebuilt = await success(capture, {
+      ...env,
+      read: async (file) => JSON.stringify(sections[file]),
+    })
+    assert.deepEqual(rebuilt.value, (await success(fromRule)).value)
+    sample(
+      key('create', 'rule', 'command'),
+      'local rule name',
+      request([...capture.slice(0, 2), 'Link#physics', ...capture.slice(3)]),
+      false,
+    )
+    const ruleFiles = {
+      ...env,
+      read: async (file) => JSON.stringify(file === 'rule.json' ? rebuilt.value : sections[file]),
+    }
+    await success(['validate', 'rule', '-f', 'rule.json'], ruleFiles)
+    await success(['compose', 'rule', '-f', 'rule.json', '--with', 'effects.json'], ruleFiles)
+  }
   const liftClock = examples + 'lift.playhead.yaml'
   for (const verb of ['validate', 'explain', 'simulate'])
     await success([verb, 'playhead', '-f', liftClock])

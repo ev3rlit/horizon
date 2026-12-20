@@ -9,6 +9,7 @@ import { inspectPlan } from './plan-source.js'
 import { author, entityId, type Playback } from './program.js'
 import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
+import { effectParts, ruleRecipes } from './rule-authoring.js'
 import { systemRecipes } from './system-authoring.js'
 import { createComponent, qualifiedComponent } from './component-authoring.js'
 
@@ -62,7 +63,7 @@ export function identifiers(select: (plan: GamePlan) => string[]) {
 }
 
 function exportOne<T extends z.ZodType>(
-  kind: 'entity' | 'system' | 'component' | 'rule',
+  kind: 'entity' | 'system' | 'component',
   schema: T,
   select: (plan: GamePlan, id: string) => z.output<T> | undefined,
 ) {
@@ -123,10 +124,38 @@ const ruleResource: Resource = {
   kind: 'rule',
   aliases: ['rules'],
   summary: 'An entity rule or a system rule bound to one entity',
-  schemas: { rule },
+  schemas: {
+    rule,
+    effect: rule.shape.effects.element,
+    effects: effectParts.schema,
+    'rule-ports': rule.shape.ports.unwrap(),
+  },
   identifiers: identifiers((plan) => plan.graph.rules.map((row) => row.id)),
   operations: [
-    exportOne('rule', rule, ruleDeclaration),
+    ...ruleRecipes,
+    operation({
+      ...view,
+      verb: 'export',
+      id: 'required',
+      summary: 'Return a bound rule declaration, its trigger, effects or port contracts',
+      args: z.strictObject({
+        ...author,
+        emit: z.enum(['rule', 'trigger', 'effects', 'ports']).optional(),
+        passThrough,
+      }),
+      result: z.union([rule, rule.shape.trigger, rule.shape.effects, rule.shape.ports.unwrap()]),
+      async run(call, args) {
+        const { plan } = await inspect(call, args)
+        const id = call.command.resource.id!
+        const item = ruleDeclaration(plan, id)
+        if (!item) reject('rule.missing', ['resource', 'id'], '일치하는 선언이 없습니다.', { id })
+        if (!args.emit || args.emit === 'rule') return item
+        const part = item[args.emit]
+        if (!part)
+          reject('rule.ports', ['arguments', 'emit'], '이 규칙에는 포트 계약이 없습니다.', { id })
+        return part
+      },
+    }),
     operation({
       ...view,
       verb: 'get',

@@ -298,6 +298,29 @@ everlight query formula Scout --stdin --expression examples/scout.formula.yaml \
 
 스냅샷에는 지난 출력 이력이 없다. `--trace`도 복원 뒤의 관찰만 보여 준다. 이전 시각은 `runtime.time`으로 거절한다. 스냅샷을 읽을 때는 `--replay`, `--seed`, `--clock`, `--data`, `--plugins`를 추가할 수 없다. 공간 질의에는 물체 선언까지 보존한 도메인 세션이나 원본 도메인이 필요하다.
 
+### 규칙을 분리해 다시 연결하기
+
+`get rules`로 조회한 `Shutter/West#shoot`는 서쪽 카메라에 할당된 규칙이다. 여기서 `shoot`가 원래 규칙의 이름이다. 같은 촬영 주기와 효과를 새 시스템에 연결한다.
+
+```sh
+surveyFile=examples/survey.game.yaml
+everlight export rule 'Shutter/West#shoot' -f "$surveyFile" --emit effects --pass-through > shutter.effects.json
+everlight export rule 'Shutter/West#shoot' -f "$surveyFile" --emit trigger --pass-through |
+  everlight create rule shoot --stdin --effects shutter.effects.json --pass-through |
+  everlight validate rule --stdin --pass-through > capture.rule.json
+everlight create system CameraRig -f capture.rule.json --query '["frames","ready"]' --pass-through > rig.system.json
+everlight export entity West -f "$surveyFile" --pass-through |
+  everlight compose game --stdin --with rig.system.json --pass-through |
+  everlight simulate game --stdin --at 1s --json > camera.frame.json
+node -e "require('node:assert/strict').equal(require('./camera.frame.json').value.state.values['West.frames'], 60)"
+everlight compose rule -f capture.rule.json --with shutter.effects.json --pass-through |
+  everlight validate rule --stdin --json
+```
+
+`create rule`에서 이름을 생략하면 익명 규칙이다. `--effects`와 `compose rule --with`는 효과 한 개 또는 배열을 받는다. 위의 마지막 명령은 기존 효과 뒤에 같은 효과를 추가해 두 개가 됐는지 보여 준다. `validate rule`은 선언 형식을 검사한다. 실제 컴포넌트, 입력 필드, 쓰기 권한은 게임과 함께 검증한다.
+
+포트 계약이 있는 규칙은 전체를 `export rule`로 꺼내 `compose rule`에 넘기면 계약을 유지한다. 나눠서 조립할 때는 `export rule --emit ports` 결과를 `create rule --ports`에 전달한다. 새 장치의 신호나 입력 포트로 계약을 추가하려면 `attach port`를 사용한다.
+
 ### 타이머가 다시 실행될 시각 확인하기
 
 서쪽 카메라는 1초에 60장을 촬영하고 매 1/60초마다 센서값을 따로 읽는다. `frequency`는 구간마다 횟수를 맞춘다. `every`는 1/60초를 마이크로초 단위로 반올림한 16,667µs 간격을 유지한다. 1초 시점에는 촬영 60회, 센서 읽기 59회다.

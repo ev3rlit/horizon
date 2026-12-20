@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H103 · 규칙을 나눠 보존하고 다시 조립하기
+
+- `packages/cli/src/{members,core-rules,rule-authoring,ordered-parts}.ts`, `tests/{rule-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드. `create rule [id]`와 `compose rule`이 공개 `when/rule`로 트리거와 효과를 합친다. `validate rule`은 연결 전 선언만 확인한다. `export rule --emit trigger|effects|ports`로 익명, 이름 있는 시스템, 포트 연결 규칙을 분해한 뒤 입력 순서와 계약을 보존해 재조립했다.
+- 구현 전 3건 실패. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{rule-authoring,members,ports,system-authoring,triggers,entity-authoring,operand-pipeline}.test.ts` 27건, 가이드의 1초 60장 촬영, `npm --prefix packages/cli run test:schemas` 646개·수락 547건·거부 705건 통과. 스키마 검사에서 변수명 중복과 확장자 없는 테스트 입력을 수정했다. 효과를 64개에서 65개로 늘리면 추가 파일을 지목한다. H102 설치본 `npm --prefix packages/cli run test:browser`도 Chrome 응답 110건, 가이드 107개, 링크 68개 통과.
+- 코어 연동 요청. `node --import tsx --test --test-name-pattern='distinguish declaration faults' packages/cli/tests/rule-authoring.test.ts`의 `compileGameResult(game(entity('Camera',dangling)))`는 없는 `Camera.last`에 쓰면 `composition.invalid`의 경로가 `entities[0].rules[0]`까지다. `effects[0].target.component`까지 내려가는 컴파일 경로가 제공되면 그 위치로 안내할 수 있다. 현재 CLI는 엔진 오류와 원본 규칙 위치를 대조하고 경로를 추측하지 않는다.
+- 다음은 효과 명령으로 쓰기·출력·시간 대기 선언을 조립한다. 스냅샷 전후에 순서와 예약, 상태 및 출력이 SDK 실행과 일치해야 한다.
+
 ## 2026-12-20 KST · H102 · 시간 트리거와 범위가 있는 이벤트 필드
 
 - `packages/cli/src/{core-rules,cadence,triggers,index}.ts`, `tests/{triggers.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 공개 `at/every/frequency/event`와 `field/numberInput/integerInput`으로 독립 선언을 만든다. `compose trigger`는 구조화된 필드를 추가하며 표준 입력·파일 출처를 유지한다. 정수 경계의 소수는 실행·`--emit-command`·공개 JSON Schema에서 함께 거부한다.

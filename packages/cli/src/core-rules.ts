@@ -6,4 +6,6 @@ export {
   field,
   integerInput,
   numberInput,
+  rule,
+  when,
 } from '../../../src/engine/composition/index.js'
