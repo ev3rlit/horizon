@@ -4,6 +4,7 @@ export {
   cadenceSchema,
   exposeResult,
   requiresPortsResult,
+  wireResult,
   inlet,
   inletSchema,
   signal,

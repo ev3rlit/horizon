@@ -1,0 +1,66 @@
+import { z } from 'zod'
+import { signalSchema, signalsSchema } from './core.js'
+import { inletSchema } from './core-signals.js'
+import { passThrough, readFile } from './contracts.js'
+import { comparisonInputs, readOperand, readSource, source } from './input.js'
+import { ranges } from './measures.js'
+import { inputFile } from './protocol.js'
+import { operation } from './registry.js'
+
+const step = signalSchema.shape.steps.element
+const steps = z.array(step)
+const binding = signalsSchema.shape.bindings.element
+export const transformSchemas = {
+  'signal-step': step,
+  'signal-steps': z.union([step, signalSchema.shape.steps]),
+}
+
+// JSON input cannot carry the type-level output of a transformed signal.
+// Construct data using the public schemas. The linker infers its actual unit,
+// space, range and clock when the game and all other writes are known.
+export const composePort = operation({
+  ...readFile,
+  verb: 'compose',
+  summary: 'Append sampling, conversion, remapping or coordinate steps to a signal',
+  args: z.strictObject({
+    ...source,
+    with: inputFile('Signal step or ordered list of steps (- for stdin)'),
+    passThrough,
+  }),
+  result: signalSchema,
+  async run({ env }, args) {
+    const files = comparisonInputs(env)
+    const signal = (await readSource(files, args)).interpret(signalSchema.parse)
+    const doc = await readOperand(files, args.with, 'with')
+    const additions = doc.interpret((value) =>
+      Array.isArray(value) ? steps.parse(value) : [step.parse(value)],
+    )
+    return signalSchema.parse({ ...signal, steps: [...signal.steps, ...additions] })
+  },
+})
+
+export const connectPort = operation({
+  ...readFile,
+  verb: 'connect',
+  summary: 'Bind a signal to an inlet, optionally sampling then mapping an explicit interval',
+  args: z.strictObject({
+    ...source,
+    target: inputFile('Destination inlet (- for stdin)'),
+    sample: z.boolean().describe('Append a sample step on the destination clock').optional(),
+    remap: inputFile('Input and output ranges to append after sampling (- for stdin)').optional(),
+    passThrough,
+  }),
+  result: binding,
+  async run({ env }, args) {
+    const files = comparisonInputs(env)
+    const signal = (await readSource(files, args)).interpret(signalSchema.parse)
+    const target = (await readOperand(files, args.target, 'target')).interpret(inletSchema.parse)
+    const steps = [...signal.steps]
+    if (args.sample) steps.push({ kind: 'sample', clock: target.clock })
+    if (args.remap) {
+      const map = (await readOperand(files, args.remap, 'remap')).interpret(ranges.parse)
+      steps.push({ kind: 'remap', ...map })
+    }
+    return binding.parse({ kind: 'bind', target, signal: { ...signal, steps } })
+  },
+})

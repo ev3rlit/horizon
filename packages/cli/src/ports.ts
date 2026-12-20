@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ref, signalSchema, unitSchema, type GamePlan } from './core.js'
 import { inlet, inletSchema, portSchema, portUseSchema, signal } from './core-signals.js'
 import { passThrough } from './contracts.js'
+import { composePort, connectPort, transformSchemas } from './connection.js'
 import { locationSchema } from './locations.js'
 import { context, identifiers, inspect, list, page, ruleAt, slice, view } from './members.js'
 import { author, entityId } from './program.js'
@@ -59,11 +60,13 @@ export const portResource: Resource = {
   kind: 'port',
   aliases: ['ports'],
   summary: 'Published component ports and the rules that require them',
-  schemas: { port: portSchema, 'port-use': portUseSchema, ...terminalSchemas },
+  schemas: { port: portSchema, 'port-use': portUseSchema, ...terminalSchemas, ...transformSchemas },
   identifiers: identifiers((plan) => Array.from(ports(plan), (row) => row.id)),
   operations: [
     createPort,
     attachPort,
+    composePort,
+    connectPort,
     operation({
       ...view,
       verb: 'get',

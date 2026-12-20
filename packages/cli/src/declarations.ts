@@ -7,7 +7,6 @@ import {
   motionSchema,
   replayFrames,
   signalsSchema,
-  wiringSchema,
   signalSchema,
   rangeSchema,
   replaySchema,
@@ -39,6 +38,7 @@ import { graph, readFile, runFile, state, passThrough, verification } from './co
 import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
 import { portResource } from './ports.js'
+import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
 import { createMeter, createMotion } from './physical-authoring.js'
 import { pcmSchema, queryMeter } from './pcm.js'
@@ -85,7 +85,7 @@ const executables = {
     aliases: ['scenarios'],
     summary: 'A game with clock, seed and scheduled inputs',
     input: author,
-    schemas: { wiring: wiringSchema },
+    schemas: {},
     recipes: scenarioEdits,
   },
   meter: {
@@ -427,6 +427,7 @@ export const declarations = [
   executable('motion'),
   ...memberResources,
   portResource,
+  wiringResource,
   replay,
   snapshot,
 ]

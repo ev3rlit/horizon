@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H76 · 신호 변환·연결·배선과 게임 연결 검사
+
+- `packages/cli/src/{connection,wiring,core-signals,declarations,measures,ports,signal-authoring}.ts`, `tests/{wiring.test.ts,audio-field.mjs,browser-sdk.mjs}`, `examples/gravity.remap.yaml`, README·가이드. `compose port`·`connect port`는 공개 스키마 순서대로 변환과 연결을 선언한다. `create/compose wiring`은 `wireResult`로 조립하고 `validate/compile wiring --game`은 `compileSignalsResult`로 전체 계약을 검사한다. 별도 게임과 배선의 오류 위치를 분리한다.
+- `node --import tsx --test packages/cli/tests/wiring.test.ts` 구현 전 5건 실패, 전용 tsc와 5건 통과. 단위와 시계가 동시에 다를 때 엔진은 단위를 먼저 검사한다. 각각을 분리해 확인했다. SDK와 대조한 좌표계 반전, 선언 순서, 중복 쓰기, 단계 초과, 읽기 횟수도 확인했다. `npm --prefix packages/cli run test:browser` 설치 가이드 79개·링크 57개·Chrome 응답 74건 및 공간 필드 미리보기 검사 통과.
+- `npm --prefix packages/cli run test:audio`는 보조 SDK로 만든 연결을 대조에만 쓴다. CLI로 직접 연결·배선·게임을 조립한 뒤 물소리와 바람 950구간에서 FFmpeg와 차이가 5×10⁻⁷dB 미만이며 중간 재개와 최종 상태가 일치했다(`phase-h76-{audio,browser}.json`). 게임 없는 연결은 구조만 검증한다. 다음은 달력 시각과 실행 초를 오가는 시계 선언을 작성해 실제 시나리오에서 재사용한다.
+
 ## 2026-12-20 KST · H75 · 입출력 선언과 엔티티·규칙 연결
 
 - `packages/cli/src/{core-signals,ports,port-authoring,cadence,physical-authoring}.ts`, `tests/{port-authoring.test.ts,browser-sdk.mjs}`, 명령 가이드. `create port`는 공개 `signal`·`inlet`과 음량계·운동이 공유하는 시계를 사용한다. `attach port`는 엔티티에 `exposeResult`를 적용하고 규칙에 `requiresPortsResult`를 적용한다. 두 방향을 공개할 수 있고, 기존 포트와 같은 요구 조건은 한 번만 남는다.

@@ -16,7 +16,7 @@ import { operation } from './registry.js'
 
 const bindings = signalsSchema.shape.bindings
 const binding = bindings.element
-function readBindings(doc: SourceDocument, initial: boolean) {
+export function readBindings(doc: SourceDocument, initial: boolean) {
   return doc.interpret((value) => {
     if (!Array.isArray(value)) return [binding.parse(value)]
     return (initial ? bindings : z.array(binding)).parse(value)

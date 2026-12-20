@@ -70,15 +70,33 @@ const music = ['meter', '-f', 'rms.meter.json']
 const stone = ['motion', '-f', 'fall.motion.json']
 const amplitude = call(['compile', ...music, '--emit', 'amplitude'])
 const gravity = call(['compile', ...stone, '--emit', 'gravity'])
+await save('gravity.inlet.json', gravity)
+await save('levels.json', {
+  from: { unit: 'normalized', min: 0, max: 1 },
+  to: { unit: 'm/s2', min: 2, max: 20 },
+})
+const binding = call(
+  ['connect', 'port', '--stdin', '--target', 'gravity.inlet.json', '--sample', '--remap', 'levels.json'],
+  JSON.stringify(amplitude),
+)
+// Construct an independent reference through the typed SDK. Only the
+// CLI declaration is forwarded to the rest of the recording experiment.
 const driver = remap(atTick(gravity.clock, amplitude), normalized(), accelerationRange(2, 20))
-await save('binding.json', bind(gravity, driver))
+assert.deepEqual(binding, bind(gravity, driver))
+await save('binding.json', binding)
+await save('field.wiring.json', call(['create', 'wiring', 'Link', '-f', 'binding.json']))
 await save('music.game.json', call(['compile', ...music]))
 const body = forward(['compile', ...stone, '--emit', 'entity'])
 const combined = forward(['compose', 'game', '-f', 'music.game.json', '--with', '-'], body)
-await save(
-  'fall.signals.json',
+const linked = call(
+  ['compile', 'wiring', '-f', 'field.wiring.json', '--game', '-', '--emit', 'signals'],
+  combined,
+)
+assert.deepEqual(
+  linked,
   call(['create', 'signals', 'Link', '-f', 'binding.json', '--game', '-'], combined),
 )
+await save('fall.signals.json', linked)
 const results = []
 for (const [name, seconds] of [
   ['water', 40],

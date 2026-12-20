@@ -20,7 +20,7 @@ import { mapSources } from './locations.js'
 import { inputFile, reject, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-const ranges = z.strictObject({ from: rangeSchema, to: rangeSchema })
+export const ranges = z.strictObject({ from: rangeSchema, to: rangeSchema })
 const operators = z.enum(['sum', 'difference', 'times', 'per', 'convert', 'remap'])
 type Operator = z.output<typeof operators>
 const subject = z.strictObject({ ...source, passThrough })

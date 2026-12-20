@@ -500,6 +500,25 @@ node -e "const v=require('./stride.use.json').value
 - `attach port`의 `--with`는 단일 선언이나 배열이다. 엔티티에 같은 칸의 두 방향을 공개하면 `both`가 된다. 파생 값은 출력만 허용한다. 규칙에서는 같은 요구 조건을 한 번만 기록한다.
 - `create port`는 선언 구조를 검사한다. 엔티티에 붙일 때 범위·초기값·시계를 확인하고 게임에 연결할 때 규칙이 요구한 포트가 실제로 공개됐는지 확인한다. `attach port`의 결과를 다시 합성할 수 있다.
 
+### 음량에서 중력까지 연결하기
+
+앞에서 만든 `music.out.json`과 `stone.in.json`은 서로 다른 시계와 단위를 쓴다. `--sample`로 물리 시계에 맞춰 읽고 `--remap`으로 진폭 0~1을 중력 2~20m/s²로 바꾼다.
+
+```sh
+everlight connect port -f music.out.json --target stone.in.json --sample \
+  --remap examples/gravity.remap.yaml --pass-through > fall.binding.json
+everlight create wiring Link -f fall.binding.json --pass-through > fall.wiring.json
+everlight validate wiring -f fall.wiring.json --game fall.game.json --json
+everlight compile wiring -f fall.wiring.json --game fall.game.json --emit signals --pass-through |
+  everlight replay signals --stdin --replay chorus.replay.json --at 1s --json > fall.chorus.json
+node -e "const v=require('./fall.chorus.json').value
+  require('node:assert/strict').equal(v.state.values['Stone.height'],97.875)"
+```
+
+- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
+- `connect port`는 한 연결을 만든다. `create wiring`은 연결 한 개나 배열에 이름을 붙이고 `compose wiring --with`는 기존 묶음 뒤에 연결을 추가한다. 이 단계에서는 선언 구조를 검사한다.
+- `validate wiring --game`은 실제 게임의 포트, 변환 결과, 시계, 중복 쓰기를 검사한다. `compile wiring --game`의 기본 결과는 독립 실행할 게임 IR이다. `--emit signals`를 붙이면 원래 게임과 연결 선언이 함께 남는다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.
