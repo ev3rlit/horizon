@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   compileGame,
+  errorDetails,
   gameResult,
   type Output,
   type GameInput,
@@ -45,7 +46,7 @@ test('Three actors, shared deadlines, rest and shields agree with integer combat
     const actors = roster.map((member) => ({ ...member, shield: 0, readyAt: 0 }))
     const outputs: Output[] = [],
       inputs: GameInput[] = [],
-      errors: string[] = []
+      errors: Array<{ code: string; details: Record<string, number> }> = []
     const observers = { onEmit: (o: Output) => outputs.push(o) }
     let run = plan.create(observers)
     let now = 0
@@ -73,16 +74,27 @@ test('Three actors, shared deadlines, rest and shields agree with integer combat
       const value = event === 'shield' ? { up: choose(2) } : 1
       inputs.push({ at: now / 1e6, event, value, entity: victim.id })
       let error: string | undefined
+      let details: Record<string, number> = {}
       if (typeof value === 'object') victim.shield = value.up
       else if (event === 'rest') victim.energy = roster[target].energy
       else {
         const actor = actors[attack.owner]
-        if (!actor.health) error = 'actor.depleted'
-        else if (now < actor.readyAt) error = 'ability.cooldown'
-        else if (actor.energy < attack.cost) error = 'ability.resource'
-        else if (victim.shield) error = 'target.shielded'
-        else if (!victim.health) error = 'target.depleted'
-        else {
+        if (!actor.health) {
+          error = 'actor.depleted'
+          details = { health: actor.health }
+        } else if (now < actor.readyAt) {
+          error = 'ability.cooldown'
+          details = { readyAt: actor.readyAt, remainingTicks: actor.readyAt - now }
+        } else if (actor.energy < attack.cost) {
+          error = 'ability.resource'
+          details = { available: actor.energy, required: attack.cost }
+        } else if (victim.shield) {
+          error = 'target.shielded'
+          details = { shield: victim.shield }
+        } else if (!victim.health) {
+          error = 'target.depleted'
+          details = { health: victim.health }
+        } else {
           actor.readyAt = now + attack.ticks
           actor.energy -= attack.cost
           victim.health = Math.max(0, victim.health - attack.damage)
@@ -94,7 +106,8 @@ test('Three actors, shared deadlines, rest and shields agree with integer combat
       assert.equal(result.ok ? undefined : result.error.code, error, 'Round ' + round + ' step ' + i)
       if (!result.ok) {
         assert.equal(result.error.context.committed, false)
-        errors.push(result.error.code)
+        assert.deepEqual(errorDetails(result.error), details)
+        errors.push({ code: result.error.code, details })
       }
       assert.deepEqual(
         outputs.slice(before).map((o) => [o.time, o.entity, o.name, o.value]),
@@ -119,7 +132,7 @@ test('Three actors, shared deadlines, rest and shields agree with integer combat
       outputs,
     )
     assert.deepEqual(
-      frames.flatMap((f) => f.diagnostics.map((d) => d.code)),
+      frames.flatMap((f) => f.diagnostics.map((d) => ({ code: d.code, details: errorDetails(d) }))),
       errors,
     )
     assert.deepEqual(frames.at(-1)?.state.values, run.inspect().values)

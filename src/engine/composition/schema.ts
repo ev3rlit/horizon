@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { maxDurationSeconds } from '../chrono/ticks.js'
 import { commandInputSchema } from './argument.js'
-import { errorCode, errorKind, type ErrorSelector } from '../result.js'
+import { errorCode, errorKind, errorDetailLimit, type ErrorSelector } from '../result.js'
 import { rangeSchema } from '../units/range.js'
 import { id } from '../identifier.js'
 
@@ -106,7 +106,7 @@ export const errorDetailSchema = z.strictObject({ id, value: expression })
 export type ErrorDetail = z.infer<typeof errorDetailSchema>
 const explanation = {
   code: errorCode,
-  details: z.array(errorDetailSchema).min(1).max(32).optional(),
+  details: z.array(errorDetailSchema).min(1).max(errorDetailLimit).optional(),
 }
 export const reasonSchema = z.strictObject(explanation)
 export type Reason = z.infer<typeof reasonSchema>

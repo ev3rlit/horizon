@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { id } from './identifier.js'
 import { diagnosticLimit } from './diagnostic-page.js'
 import { checkTree, freeze, treeViolation } from './declarations.js'
 
@@ -58,6 +59,22 @@ export function issue(code: string, details: Details = {}): EngineIssue {
   return readIssue(
     Object.defineProperties({ kind: 'failure', phase: 'runtime', path: [], context: {}, code }, fields),
   )
+}
+export const errorDetailLimit = 32
+export type ErrorDetails = Readonly<Record<string, number>>
+const values = z.record(id, z.number())
+/** Project only bounded numeric observations, never arbitrary context. */
+export function errorDetails(problem: EngineIssue): ErrorDetails | undefined {
+  const observed = readIssue(problem).context.details
+  if (
+    !observed ||
+    typeof observed !== 'object' ||
+    Array.isArray(observed) ||
+    Object.keys(observed).length > errorDetailLimit
+  )
+    return
+  const result = values.safeParse(observed)
+  if (result.success) return Object.freeze(result.data)
 }
 export const ok = <T>(value: T): Success<T> => Object.freeze({ ok: true, value })
 export const err = (error: EngineIssue): Failure => Object.freeze({ ok: false, error: readIssue(error) })

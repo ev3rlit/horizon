@@ -154,7 +154,8 @@ test('A lost hit response, a room restart and a second viewer share one damage a
   const error = rejection(tooEarly.result, 'ability.cooldown')
   assert.deepEqual(error.context, { committed: false })
   assert.deepEqual(error.path, [])
-  rejection(solo.act('fire'), 'ability.cooldown')
+  const local = rejection(solo.act('fire'), 'ability.cooldown')
+  assert.deepEqual(local.context.details, { readyAt: 250000, remainingTicks: 1 })
   await next.check()
   read(await room.advanceToTick(250000))
   solo.run.advanceToTick(250000)
@@ -176,5 +177,8 @@ test('A lost hit response, a room restart and a second viewer share one damage a
   )
   assert.doesNotMatch(traffic.Bo.join(''), /energy|fire|Ada/)
   for (const raw of Object.values(traffic))
-    assert.doesNotMatch(raw.join(''), /readyAt|target.shielded|Hidden|contact|arrow|shield|combatant/)
+    assert.doesNotMatch(
+      raw.join(''),
+      /details|remainingTicks|readyAt|target.shielded|Hidden|contact|arrow|shield|combatant/,
+    )
 })

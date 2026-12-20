@@ -5,6 +5,8 @@ import {
   EngineFault,
   issue,
   readIssue,
+  errorDetails,
+  type ErrorDetails,
   type EngineIssue,
   type Result,
   type SourcePath,
@@ -32,6 +34,7 @@ export type Diagnostic = SourceSpan &
   Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
     origin?: SourcePath
     projectionError?: EngineIssue
+    details?: ErrorDetails
     match: 'exact' | 'ancestor' | 'generated' | 'syntax'
     parent?: number
     branch?: number
@@ -199,6 +202,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     ) {
       const { code, kind, phase, path, message, cause } = problem
       const at = out.length
+      const observations = problem.context.details === undefined ? undefined : errorDetails(problem)
       const schema = code === 'schema.invalid' || code === 'operation.options'
       const add = (path: SourcePath, message?: string, validator?: string) => {
         const omitted = problem.context.omittedIssues
@@ -213,6 +217,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           phase,
           path,
           ...locate(address?.(path) ?? path, base, project),
+          ...(observations && { details: observations }),
           ...(message !== undefined && { message }),
           ...(validator && { validator }),
           ...(file !== undefined && { file }),

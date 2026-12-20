@@ -223,6 +223,26 @@
 .source-issues b {
   font: 600 14px/1.5 var(--mono);
 }
+.issue-values {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+  color: #bac6cf;
+  font-size: 12px;
+}
+.issue-values [data-error-detail] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: baseline;
+  gap: 12px;
+  font: 12px/1.6 var(--mono);
+}
+.issue-values strong {
+  color: #f4f6f7;
+  text-align: right;
+  font-weight: 600;
+}
 .source-issues code {
   font: 12px/1.6 var(--mono);
   color: #a7b5c4;

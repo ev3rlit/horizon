@@ -5,6 +5,8 @@ import {
   atLeast,
   atomic,
   durationTicks,
+  detail,
+  reason,
   ensure,
   gameTick,
   increment,
@@ -31,8 +33,11 @@ export const affords = (balance: Location, amount: Expression) =>
 
 export const spend = (balance: Location, amount: Expression) =>
   sequence(
-    ensure(above(amount, 0), 'ability.cost'),
-    ensure(atLeast(balance, amount), 'ability.resource'),
+    ensure(above(amount, 0), reason('ability.cost', detail('required', amount))),
+    ensure(
+      atLeast(balance, amount),
+      reason('ability.resource', detail('available', balance), detail('required', amount)),
+    ),
     increment(balance, multiply(-1, amount)),
   )
 
@@ -44,8 +49,15 @@ export const remainingTicks = (until: Location) => maximum(0, add(until, multipl
 export function cooldown(until: Location, delay: Seconds): Effect {
   const ticks = durationTicks(delay)
   return sequence(
-    ensure(ready(until), 'ability.cooldown'),
-    ensure(above(ticks, 0), 'ability.duration'),
+    ensure(
+      ready(until),
+      reason(
+        'ability.cooldown',
+        detail('readyAt', until),
+        detail('remainingTicks', remainingTicks(until)),
+      ),
+    ),
+    ensure(above(ticks, 0), reason('ability.duration', detail('seconds', delay))),
     set(until, add(gameTick(), ticks)),
   )
 }
@@ -53,7 +65,7 @@ export function cooldown(until: Location, delay: Seconds): Effect {
 /** Never turn negative damage into healing or let an overkill cross zero. */
 export const damage = (life: Location, amount: Expression) =>
   sequence(
-    ensure(above(life, 0), 'target.depleted'),
-    ensure(above(amount, 0), 'ability.damage'),
+    ensure(above(life, 0), reason('target.depleted', detail('health', life))),
+    ensure(above(amount, 0), reason('ability.damage', detail('damage', amount))),
     increment(life, multiply(-1, minimum(life, amount))),
   )

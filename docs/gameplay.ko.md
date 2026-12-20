@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import {
   compileGame, game, entity, component, ref, emit, event, targeted,
-  when, deadline, duration, gameTick, and, compose,
+  when, deadline, duration, gameTick, and, compose, errorDetails,
 } from 'everlight-engine/composition'
 import {
   ability, cooldown, damage, spend, affords, ready, remainingTicks,
@@ -39,6 +39,7 @@ run.advanceToTick(249999)
 assert.equal(remaining.evaluate(run).value, 1)
 const early = run.trySend('arrow', 1, 'South')
 assert.equal(early.error.code, 'ability.cooldown')
+assert.deepEqual(errorDetails(early.error), {readyAt: 250000, remainingTicks: 1})
 assert.equal(early.error.context.committed, false)
 assert.equal(run.read(energy), 3)
 run.advanceToTick(250000)
@@ -105,6 +106,20 @@ everlight-inspect range.json --at=500ms --verify
 `combatant`에는 양의 정수 체력과 방패가 있습니다. `shield` 입력의 `up`은 0이나 1입니다. 양의 정수 `energy`를 지정하면 에너지, 재사용 시각, 에너지를 가득 채우는 `rest` 명령과 대기가 끝날 때 보내는 `ready` 출력이 생깁니다. 휴식은 재사용 시각을 바꾸지 않습니다. `strike`의 `id`가 이벤트 이름입니다. `rest`와 `shield`는 이미 사용 중입니다. `cost`와 `damage`는 양의 정수이고 `cooldown`은 `1µs` 이상 `24h` 이하의 Go 시간 간격입니다.
 
 판정 순서는 사수 생존, 재사용 가능 시각, 비용, 방패, 대상 생존과 피해입니다. 각 사수의 여러 공격이 한 대기 시간을 공유합니다. `contact`에는 남은 체력이 담깁니다. 데이터를 편집할 때 비용을 8로 올리면 첫 발에서 `ability.resource`, 두 번째 발을 249 ms로 앞당기면 `ability.cooldown`이 발생합니다. 검사기는 각각 `cost`와 `cooldown`에 입력한 값을 가리킵니다. 등록하지 않은 사수는 `actor`에서 찾을 수 있습니다.
+
+### 거부한 이유를 확인하기
+
+`cost: 8`로 고친 뒤 실행하면 Studio는 `8`을 선택하고, `available` 7과 `required` 8을 보여 줍니다. 같은 값이 `everlight-inspect`의 `error.context.details`와 해당 `locations` 항목에 들어 있습니다. 상태를 다시 읽지 않아도 당시의 판정을 확인할 수 있습니다.
+
+| 코드 | 판정 당시의 수치 |
+| --- | --- |
+| `ability.resource` | 사수의 `available`과 해당 공격의 `required` |
+| `ability.cooldown` | 다시 쓸 수 있는 절대 시각 `readyAt`과 남은 시간 `remainingTicks`. 둘 다 마이크로초 단위입니다. |
+| `actor.depleted`, `target.depleted` | 생존을 검사한 개체의 `health` |
+| `target.shielded` | 수신자의 `shield` |
+| `ability.cost`, `ability.damage`, `ability.duration` | 비용·피해·대기 효과에서 거부한 `required`, `damage` 또는 `seconds` |
+
+이 값들은 [일반 오류 선언](algebra.ko.md#거부한-순간의-값을-남기기)으로 만듭니다. `errorDetails(error)`는 해당 오류에서 이름과 수치의 쌍을 읽습니다. 수치 묶음이 없거나 형식이 다르면 `undefined`를 돌려줍니다. 공개한 네트워크 명령에서 오류 코드 전송을 허용해도 내부 비용과 대기 정보는 전송하지 않습니다.
 
 ## 충돌로 대상 고르기
 

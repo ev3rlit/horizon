@@ -23,6 +23,13 @@ export async function gameplayCases(inspect) {
     const error = failure.locations.find((item) => item.code === code)
     assert.ok(error, JSON.stringify(failure))
     assert.equal(text.slice(error.start.offset, error.end.offset), token)
+    const expected =
+      code === 'ability.resource'
+        ? { available: 7, required: 8 }
+        : code === 'ability.cooldown'
+          ? { readyAt: 250000, remainingTicks: 1000 }
+          : undefined
+    assert.deepEqual(error.details, expected)
     cases.push({ text, failure })
   }
   const passed = await inspect(selection, scenario, 0, 'range', '500ms')
@@ -63,7 +70,18 @@ export async function checkGameplay({
     await show(text)
     assert.equal(await mainTab.getAttribute('aria-pressed'), 'true')
     const codes = failure.locations.map((entry) => entry.code)
-    checks.push({ codes, ranges })
+    const details = failure.locations.flatMap((entry) => Object.entries(entry.details ?? {}))
+    const visible = await panel
+      .locator('[data-error-detail]')
+      .evaluateAll((rows) =>
+        rows.map((el) => [el.dataset.errorDetail, Number(el.querySelector('strong').textContent)]),
+      )
+    assert.deepEqual(visible, details)
+    assert.equal(
+      await panel.locator('.source-report').evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+      true,
+    )
+    checks.push({ codes, ranges, details: visible })
     if (codes.includes('ability.resource'))
       await page.screenshot({ path: join(output, 'range-cost.png') })
   }
@@ -72,6 +90,7 @@ export async function checkGameplay({
   await report.filter({ hasText: '검사 통과' }).waitFor()
   assert.deepEqual(await panel.locator('[data-plugin]').allTextContents(), ['gameplay.abilities@1'])
   assert.match(await panel.innerText(), /출력\s*4/)
+  assert.equal(await panel.locator('[data-error-detail]').count(), 0)
   await page.screenshot({ path: join(output, 'range.png') })
   await panel.getByRole('button', { name: '플러그인 연결 해제' }).click()
   await show(files.scenario)

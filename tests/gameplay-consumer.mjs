@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 
 // Run the installed author's guide, then start a different Node process with
 // the entire optional entry point removed from this throwaway installation.
@@ -30,6 +31,20 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
       [0.5, 'ready', 500000],
     ],
   )
+  const changed = scenario.replace('cost: 3', 'cost: 8')
+  await writeFile(join(root, 'expensive.scenario.yaml'), changed)
+  const failed = spawnSync(
+    join(root, 'node_modules', '.bin', 'everlight-inspect'),
+    ['expensive.scenario.yaml', plugins, '--at=500ms'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  assert.ifError(failed.error)
+  assert.equal(failed.status, 1, failed.stderr)
+  const invalid = JSON.parse(failed.stdout)
+  assert.equal(invalid.error.code, 'ability.resource')
+  assert.deepEqual(invalid.error.context.details, { available: 7, required: 8 })
+  assert.deepEqual(invalid.locations[0].details, invalid.error.context.details)
+  assert.equal(changed.slice(invalid.locations[0].start.offset, invalid.locations[0].end.offset), '8')
   const ir = inspect(...request, '--ir')
   await writeFile(join(root, 'range.json'), JSON.stringify(ir))
   assert.equal(inspect('range.json', '--at=500ms', '--verify').ok, true)

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
+import { declarationSource } from '../src/engine/authoring'
 import { parse, stringify } from 'yaml'
 import {
   add,
@@ -21,6 +22,7 @@ import {
   entity,
   equals,
   err,
+  errorDetails,
   event,
   fail,
   field,
@@ -437,4 +439,51 @@ test('Numeric observations survive JSON even at a signed zero and cannot smuggle
   assert.equal(touches, 0)
   Object.defineProperty(item, 'value', { enumerable: true, value: example })
   failure(compileGameResult(example), 'declaration.cycle')
+})
+
+test('Only numeric fields on the actual branch are projected into a diagnostic', () => {
+  const program = game(
+    entity(
+      'Gate',
+      when(
+        event('request'),
+        parallel(
+          reject(reason('gate.denied', detail('credit', 3))),
+          fail(reason('gate.blocked', detail('objects', 2))),
+        ),
+      ),
+    ),
+  )
+  const doc = declarationSource(JSON.stringify(program), 'json')
+  const problem = failure(compileGame(program).create().trySend('request'), 'parallel.failed')
+  const list = doc.diagnose(problem)
+  assert.deepEqual(
+    list.map((d) => [d.code, d.details]),
+    [
+      ['parallel.failed', undefined],
+      ['gate.denied', { credit: 3 }],
+      ['gate.blocked', { objects: 2 }],
+    ],
+  )
+  assert.equal(Object.isFrozen(list[1].details), true)
+  const sample = issue('counter.low', {
+    context: { details: { constructor: 3, rule: 9 }, privateNote: 'local' },
+  })
+  const projection = errorDetails(JSON.parse(JSON.stringify(sample)))
+  assert.deepEqual(projection, { constructor: 3, rule: 9 })
+  assert.ok(Object.isFrozen(projection))
+  const [row] = doc.diagnose(sample)
+  assert.doesNotMatch(JSON.stringify(row), /privateNote|local/)
+  for (const details of [
+    true,
+    'not numeric',
+    [],
+    { max: '5' },
+    { 'not an id': 1 },
+    Object.fromEntries(Array.from({ length: 33 }, (_, n) => ['p' + n, n])),
+  ]) {
+    const irregular = issue('custom', { context: { details } })
+    assert.equal(errorDetails(irregular), undefined)
+    assert.equal(doc.diagnose(irregular)[0].details, undefined)
+  }
 })

@@ -113,6 +113,7 @@ test('A shared cooldown belongs to the user, including across a target change an
     assert.equal(read(remaining.evaluate(run)), 1)
     const error = issue(run.trySend('strike', 2, 'South'), 'ability.cooldown')
     assert.equal(error.kind, 'rejection')
+    assert.deepEqual(error.context.details, { readyAt: 250000, remainingTicks: 1 })
     assert.equal(error.context.committed, false)
     assert.deepEqual(run.snapshot(), checkpoint)
     const outputs: Output[] = []
@@ -129,10 +130,12 @@ test('A shared cooldown belongs to the user, including across a target change an
       branch.advanceToTick(500_000)
       assert.equal(read(canUse.evaluate(branch)), false)
       assert.equal(read(remaining.evaluate(branch)), 0)
-      issue(branch.trySend('strike', 1, 'North'), 'ability.resource')
+      const shortage = issue(branch.trySend('strike', 1, 'North'), 'ability.resource')
+      assert.deepEqual(shortage.context.details, { available: 0, required: 3 })
       assert.equal(branch.nextTick, null)
       read(branch.trySend('rest', 1, 'Ranger'))
-      issue(branch.trySend('strike', 1, 'South'), 'target.depleted')
+      const defeated = issue(branch.trySend('strike', 1, 'South'), 'target.depleted')
+      assert.deepEqual(defeated.context.details, { health: 0 })
       assert.equal(branch.read(energy), 6)
       assert.equal(branch.nextTick, null)
     }
@@ -232,7 +235,10 @@ test('A gate can spend a variable amount from a related account. A malformed cos
   )
   const run = plan.create()
   const credit = ref('Ada', 'credits')
-  for (const amount of [-1, 0]) issue(run.trySend('enter', amount, 'Gate'), 'ability.cost')
+  for (const amount of [-1, 0])
+    assert.deepEqual(issue(run.trySend('enter', amount, 'Gate'), 'ability.cost').context.details, {
+      required: amount,
+    })
   issue(run.trySend('broken'), 'ability.duration')
   assert.equal(run.read(credit), 0.75)
   run.advanceToTick(lastSimulationTick - 1)

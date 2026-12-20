@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 관측한 값으로 전투 거부 사유 설명
+
+- `3a87d53`의 설치 검사 `reason-installed.log`가 통과했다. `ability-detail-red.log`에서 보유량·필요량과 남은 시간이 사라지는 사례를 재현한 후 `src/engine/gameplay/{ability,combat}.ts`에 수치식을 선언했다. `result.ts`와 `composition/schema.ts`에서 관측 수 한도를 공유하며 `errorDetails`는 숫자와 식별자로 구성된 작은 기록만 읽는다. `diagnostics.ts`·`scripts/language-server.ts`·`src/studio/{SourceInspector.tsx,source-inspector.css}`는 각 진단에서 이 값만 표시한다.
+- `tests/composition-{ability,combat,combat-model,reason}.test.ts`와 `tests/network-gameplay.test.ts`에서 로컬 판정과 기록 재생의 거부 2,675건을 수치까지 대조했다. 방패·대기·잔액 정보를 원격 응답에 싣지 않는지 확인했다. `ability-detail-{first,oracle,net,cli}.log`에 전투 12건·정수 모델과 오류 11건·네트워크 45건·별도 CLI 사격 3건이 통과했다. `tests/gameplay-consumer.mjs`와 `docs/gameplay.ko.md`도 확장했다.
+- `tests/studio-gameplay.mjs`에서 CLI와 WebGPU·WebGL·ASAR의 결과를 대조했다. `artifacts/engine/reason-{ui,gl,asar}/result.json`은 모두 비용 8에 잔액 7, 249 ms 발사에 남은 1,000틱을 표시하고 원문 수정 뒤 수치를 지웠다. `reason-ui/range-cost.png`에서 해당 값과 선택 위치를 확인했다. `reason-ui.log`에서 프레임 복원과 Studio 실행 취소·반복 차이는 0이다. `npm run package`와 패키징된 Player 11개 월드가 통과했다.
+- `reason-ability-iso.log`는 격리 타입·언어 160건·합성 863건·월드 9개·Go 스키마 51종을 통과했다. 독립 설치는 진행 중이다. 다음은 `onError` 안에서 기록한 값을 수치식으로 읽는 연산이다. 중첩 복구·원자적 실행·대기 후 복원에서도 서로 다른 실패의 값이 섞이지 않아야 한다.
+
 ## 2026-12-20 KST · 실패 시점의 수치와 원인을 오류 데이터에 기록
 
 - `d5cfcaf`의 설치 검사와 Player 11개 월드 검사가 종료 코드 0으로 끝났다. `src/engine/composition/{dsl,schema,index,plan,reason,simulation,failure-paths}.ts`의 `reason(code, ...detail)`을 `ensure`·`reject`·`fail`에 사용할 수 있다. 성공 경로는 수치를 평가하지 않는다. 실패 경로에서는 그 시점의 수치를 `context.details`에 담고, 원자적 취소나 후속 대기·복구 실패 뒤에도 보존한다. 읽는 열을 권한과 구조 변경에 반영하며, 반응을 일으키거나 정렬을 바꾸지 않는다.

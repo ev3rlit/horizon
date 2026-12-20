@@ -814,6 +814,17 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                   <b>{entry.code}</b>
                   {entry.message && <span>{entry.message}</span>}
+                  {entry.details && Object.keys(entry.details).length > 0 && (
+                    <span className="issue-values">
+                      <span>실패 시점의 값</span>
+                      {Object.entries(entry.details).map(([key, value]) => (
+                        <span key={key} data-error-detail={key}>
+                          <span>{key}</span>
+                          <strong>{String(value)}</strong>
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <code>{pathOf(entry.origin ?? entry.source)}</code>
                   {entry.projectionError && (
                     <span>

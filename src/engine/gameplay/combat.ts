@@ -9,6 +9,8 @@ import {
   declares,
   defineFeatureResult,
   duration,
+  detail,
+  reason,
   emit,
   ensure,
   entity,
@@ -142,10 +144,16 @@ export const strike = defineFeatureResult(
           when(
             targeted(event(id)),
             ability(
-              ensure(above(ref(actor, 'health'), 0), 'actor.depleted'),
+              ensure(
+                above(ref(actor, 'health'), 0),
+                reason('actor.depleted', detail('health', ref(actor, 'health'))),
+              ),
               cooldown(ref(actor, 'readyAt'), delay.value),
               spend(ref(actor, 'energy'), cost),
-              ensure(equals(ref('shield'), 0), 'target.shielded'),
+              ensure(
+                equals(ref('shield'), 0),
+                reason('target.shielded', detail('shield', ref('shield'))),
+              ),
               damage(ref('health'), power),
               emit('contact', ref('health')),
             ),
