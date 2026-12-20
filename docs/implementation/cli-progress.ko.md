@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H104b · 상태 쓰기와 대기·출력 묶음
+
+- `packages/cli/src/{effect-authoring,core-rules,rule-authoring,index,members}.ts`, `tests/{effect-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드. `create effect`에서 `set/increment/emit/wait`를, `compose effect`에서 `sequence/parallel/atomic`을 만든다. 지역·다른 엔티티·관계를 통한 참조, 상수·식, 묶음 순서와 중첩을 코어 선언으로 유지한다. `validate effect`는 형태를 검사하고 연결·실행 제약은 게임에서 판단한다.
+- 구현 전 3건 실패. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{effect-authoring,completion-conditions,rule-authoring}.test.ts` 11건, `npm --prefix packages/cli run test:schemas` 652개·수락 582건·거부 732건과 가이드 통과. 32가지 효과 옵션을 외부 검사와 대조했다. 100ms의 대기 저장본은 SDK의 결과와 같았다. 125ms에 복원과 연속 실행 모두 연료 3을 한 번만 출력한다.
+- 다음은 코어의 새 원본 경로 API(`399f258`, `370825d`)를 조립 경로에 적용한다. 생성된 게임의 의미 오류가 조합 호출의 옵션과 카탈로그의 원래 행을 가리키고 경로 투영 실패도 응답에서 보존돼야 한다.
+
 ## 2026-12-20 KST · H104a · 조건에 맞는 입력을 하나만 선택하기
 
 - `packages/cli/src/conditions.ts`, `tests/{argument-alternatives,completion-conditions}.test.ts`와 SDK 가이드. `then/otherwise.oneOf`로 여러 입력 중 정확히 하나를 요구한다. 한 분기에 속한 후보만 펼쳐 셸 완성과 JSON Schema에 쓰며 등록 시 중복, 미등록, 상충하는 이름을 막는다.

@@ -9,7 +9,7 @@ import { inspectPlan } from './plan-source.js'
 import { author, entityId, type Playback } from './program.js'
 import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
-import { effectParts, ruleRecipes } from './rule-authoring.js'
+import { ruleRecipes } from './rule-authoring.js'
 import { systemRecipes } from './system-authoring.js'
 import { createComponent, qualifiedComponent } from './component-authoring.js'
 
@@ -126,8 +126,6 @@ const ruleResource: Resource = {
   summary: 'An entity rule or a system rule bound to one entity',
   schemas: {
     rule,
-    effect: rule.shape.effects.element,
-    effects: effectParts.schema,
     'rule-ports': rule.shape.ports.unwrap(),
   },
   identifiers: identifiers((plan) => plan.graph.rules.map((row) => row.id)),

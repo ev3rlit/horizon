@@ -3,13 +3,13 @@ import { gameSchema } from './core.js'
 import { rule, when } from './core-rules.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
-import { orderedOrigins, orderedParts } from './ordered-parts.js'
+import { orderedOrigins } from './ordered-parts.js'
+import { effectParts } from './effect-authoring.js'
 import { inputFile } from './protocol.js'
 import { operation } from './registry.js'
 
 const declaration = gameSchema.shape.entities.element.shape.rules.element
-const { id, trigger, effects, ports } = declaration.shape
-export const effectParts = orderedParts(effects.element, effects)
+const { id, trigger, ports } = declaration.shape
 const actions = inputFile('One effect or a nonempty ordered list (- for stdin)')
 
 export const ruleRecipes = [

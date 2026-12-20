@@ -321,6 +321,35 @@ everlight compose rule -f capture.rule.json --with shutter.effects.json --pass-t
 
 포트 계약이 있는 규칙은 전체를 `export rule`로 꺼내 `compose rule`에 넘기면 계약을 유지한다. 나눠서 조립할 때는 `export rule --emit ports` 결과를 `create rule --ports`에 전달한다. 새 장치의 신호나 입력 포트로 계약을 추가하려면 `attach port`를 사용한다.
 
+### 대기 중인 효과를 저장하고 이어서 실행하기
+
+연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.
+
+```sh
+everlight create effect set fuel --value 4 --pass-through > fill.effect.json
+everlight create effect wait 125ms --pass-through |
+  everlight compose effect sequence -f fill.effect.json --with - --pass-through > fill-and-wait.json
+everlight create effect increment fuel --value -1 --pass-through > consume.effect.json
+printf '%s\n' '{"kind":"ref","component":"fuel"}' |
+  everlight create effect emit remaining --expression - --pass-through |
+  everlight compose effect sequence -f consume.effect.json --with - --pass-through > report-fuel.json
+everlight compose effect sequence -f fill-and-wait.json --with report-fuel.json --pass-through |
+  everlight validate effect --stdin --pass-through > burn.sequence.json
+everlight create trigger at 0s --pass-through |
+  everlight create rule burn --stdin --effects burn.sequence.json --pass-through > burn.rule.json
+everlight create entity Tank --pass-through > tank.entity.json
+everlight create component fuel --initial 0 --pass-through |
+  everlight compose entity Tank -f tank.entity.json --with - --pass-through |
+  everlight compose entity Tank --stdin --with burn.rule.json --pass-through |
+  everlight create game --stdin --pass-through > fuel.game.json
+everlight create snapshot -f fuel.game.json --at 100ms --pass-through |
+  everlight inspect snapshot --stdin --at 125ms --json > fuel.frame.json
+node -e "const r=require('./fuel.frame.json').value; require('node:assert/strict').deepEqual(r.outputs.map(e=>[e.name,e.value]),[['remaining',3]])"
+```
+
+- `set`·`increment`·`emit`은 `--value` 또는 `--expression` 중 하나를 받는다. `increment Tank.fuel`은 엔티티를 직접 지정하고 `increment fuel --via supply`는 관계를 따라간다. `wait`에는 시간만 지정한다.
+- `compose effect`는 효과 한 개 또는 목록을 받아 `sequence`, `parallel`, `atomic`으로 묶는다. 기존 묶음은 한 효과로 보존한다. `validate effect`는 구조만 확인한다. 중첩과 대기·쓰기 조합의 실행 가능 여부는 게임 컴파일러가 판단한다.
+
 ### 타이머가 다시 실행될 시각 확인하기
 
 서쪽 카메라는 1초에 60장을 촬영하고 매 1/60초마다 센서값을 따로 읽는다. `frequency`는 구간마다 횟수를 맞춘다. `every`는 1/60초를 마이크로초 단위로 반올림한 16,667µs 간격을 유지한다. 1초 시점에는 촬영 60회, 센서 읽기 59회다.

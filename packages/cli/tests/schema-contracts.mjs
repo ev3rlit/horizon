@@ -260,6 +260,35 @@ try {
     await success(['validate', 'rule', '-f', 'rule.json'], ruleFiles)
     await success(['compose', 'rule', '-f', 'rule.json', '--with', 'effects.json'], ruleFiles)
   }
+  {
+    const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }
+    const actions = []
+    for (const mode of ['set', 'increment', 'emit', 'wait'])
+      for (let bits = 0; bits < 8; bits++) {
+        const argv = [
+          'create',
+          'effect',
+          mode,
+          mode === 'wait' ? '125ms' : 'fuel',
+          ...(bits & 1 ? ['--value', '0'] : []),
+          ...(bits & 2 ? ['--expression', '-'] : []),
+          ...(bits & 4 ? ['--via', 'supply'] : []),
+        ]
+        const valid =
+          mode === 'wait' ? bits === 0 : [1, 2].includes(bits & 3) && !(mode === 'emit' && bits & 4)
+        if (valid) actions.push((await success(argv, inputs)).value)
+        else {
+          const command = request(argv)
+          assert.equal((await execute(command, inputs, registry)).ok, false)
+          sample(key('create', 'effect', 'command'), mode + ' option set ' + bits, command, false)
+        }
+      }
+    const host = { ...env, stdin: async () => JSON.stringify(actions) }
+    for (const order of ['parallel', 'sequence', 'atomic'])
+      await success(['compose', 'effect', order, '--stdin'], host)
+    await success(['validate', 'effect', '--stdin'], host)
+    await success(['validate', 'effect', '--stdin', '--pass-through'], host)
+  }
   const liftClock = examples + 'lift.playhead.yaml'
   for (const verb of ['validate', 'explain', 'simulate'])
     await success([verb, 'playhead', '-f', liftClock])
