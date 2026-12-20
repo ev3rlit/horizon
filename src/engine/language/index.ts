@@ -38,6 +38,7 @@ import { fieldSchema } from '../field/scalar.js'
 import { surfaceSchema } from '../field/surface.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
+import { controllerSchema, compileController } from '../physics/index.js'
 import { audioGraphSchema, compileAudioGraph, musicSchema, soundtrackSchema } from '../audio/index.js'
 import { vfxSchema, vfxSequenceSchema } from '../vfx/index.js'
 import { compileInspector, inspectorSchema } from '../inspection/index.js'
@@ -51,6 +52,7 @@ export type Definition = { path: SourcePath; start: number; end: number }
 // Validate references, ordering and units without playing a single frame.
 const staticChecks = new Map<z.ZodType, (input: unknown) => unknown>([
   [clockSchema, compileClock],
+  [controllerSchema, compileController],
   [audioGraphSchema, compileAudioGraph],
   [bundleSchema, openCatalogs],
   [inspectorSchema, compileInspector],

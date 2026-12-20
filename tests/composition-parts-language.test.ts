@@ -33,6 +33,19 @@ import {
   removeLayer,
   replaceLayer,
 } from '../src/engine/vfx'
+import {
+  controller,
+  slide,
+  obstacles,
+  block,
+  post,
+  enclosure,
+  removeObstacle,
+  replaceObstacle,
+  point,
+  space,
+} from '../src/engine/physics'
+import { quantity } from '../src/engine/units'
 import { inspector, readout, replaceReadout, removeReadout } from '../src/engine/inspection'
 import { schemaSet, removeSchema, replaceSchema, schemaAlias, useSchema } from '../src/engine/schemas'
 const editor = languageTools()
@@ -42,7 +55,8 @@ function value<T>(r: Result<T>) {
 }
 
 for (const format of ['json', 'yaml'] as const) {
-  const encode = (input: unknown) => (format === 'json' ? JSON.stringify(input) : stringify(input))
+  const encode = (input: unknown) =>
+    format === 'json' ? JSON.stringify(input) : stringify(input, { aliasDuplicateObjects: false })
   function check(input: unknown, use: SourcePath, target: SourcePath, expected: string[]) {
     const text = encode(input)
     const doc = { name: '항구.' + format, format, text }
@@ -61,6 +75,38 @@ for (const format of ['json', 'yaml'] as const) {
     const filled = hole.slice(0, pick.start) + pick.text + hole.slice(pick.end)
     assert.deepEqual(format === 'json' ? JSON.parse(filled) : parse(filled), input)
   }
+
+  test(format + ' · edits resolve only the obstacle identities already present at that position', () => {
+    const floor = space('Pier', 'm')
+    const at = (x: number, z: number) => point(floor, x, z)
+    const roll = block('Barrier', at(2, 2), at(3, 3))
+    const layout = controller(
+      'Visitor',
+      floor,
+      quantity('m', 0.25),
+      slide(),
+      obstacles(roll, post('Lamp', at(1, 1), quantity('m', 0.1))),
+      removeObstacle('Lamp'),
+      replaceObstacle(block('Barrier', at(1, 2), at(2, 3))),
+      enclosure('Rail', at(0, 0), at(4, 4)),
+      removeObstacle('Barrier'),
+    )
+    check(layout, ['parts', 1, 'id'], ['parts', 0, 'parts', 1, 'id'], ['Lamp', 'Barrier'])
+    check(layout, ['parts', 2, 'obstacle', 'id'], ['parts', 0, 'parts', 0, 'id'], ['Barrier'])
+    check(layout, ['parts', 4, 'id'], ['parts', 2, 'obstacle', 'id'], ['Barrier', 'Rail'])
+    const broken = controller(
+      'Visitor',
+      floor,
+      quantity('m', 0.25),
+      slide(),
+      roll,
+      replaceObstacle(block('Barrier', at(1, 1), at(-3, 2))),
+    )
+    const text = encode(broken)
+    const report = editor.diagnostics({ name: 'bay.' + format, format, text })
+    assert.equal(report[0].code, 'controller.bounds')
+    assert.equal(text.slice(report[0].start.offset, report[0].end.offset), '-3')
+  })
 
   test(
     format + ' · audio inputs skip terminals, duplicate links and feedback through another bus',

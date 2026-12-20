@@ -317,6 +317,10 @@
       "types": "./dist/core/animation/index.d.ts",
       "import": "./dist/core/animation/index.js"
     },
+    "./physics": {
+      "types": "./dist/core/physics/index.d.ts",
+      "import": "./dist/core/physics/index.js"
+    },
     "./audio": {
       "types": "./dist/core/audio/index.d.ts",
       "import": "./dist/core/audio/index.js"

@@ -97,6 +97,16 @@ import {
   emission,
 } from '../src/engine/vfx/index.ts'
 import {
+  controller,
+  enclosure,
+  block,
+  post,
+  obstacles,
+  replaceObstacle,
+  removeObstacle,
+  slide as slideAlong,
+} from '../src/engine/physics/index.ts'
+import {
   audioGraph,
   bus,
   speaker,
@@ -449,6 +459,32 @@ reject('schemaSet', dialect, 'unknown replacement', (doc) => {
 })
 reject('schemaSet', dialect, 'computed selector', (doc) => {
   doc.parts[0].parts[0].script = 'run()'
+})
+const walkway = controller(
+  'Visitor',
+  hill,
+  quantity('m', 0.26),
+  slideAlong(3),
+  obstacles(
+    enclosure('Fence', point(hill, 0, 0), point(hill, 8, 5)),
+    obstacles(block('Crate', point(hill, 2, 2), point(hill, 3, 3))),
+    post('Rod', point(hill, 6, 2), quantity('m', 0.5)),
+  ),
+  removeObstacle('Crate'),
+  replaceObstacle(block('Rod', point(hill, 6, 2), point(hill, 6, 3))),
+)
+accept('controller', walkway, 'nested floor with two explicit edits')
+reject('controller', walkway, 'unbounded slide', (doc) => {
+  doc.response.limit = 33
+})
+reject('controller', walkway, 'local corner without a frame', (doc) => {
+  delete doc.parts[0].parts[1].parts[0].max.space
+})
+reject('controller', walkway, 'number without a radius unit', (doc) => {
+  doc.parts[0].parts[2].radius = 0.5
+})
+reject('controller', walkway, 'removal cannot be a replacement', (doc) => {
+  doc.parts[2].obstacle = removeObstacle('Rod')
 })
 const fieldMix = audioGraph(
   'Valley',

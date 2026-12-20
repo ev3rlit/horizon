@@ -2,11 +2,23 @@ import { audioForms, musicForms } from '../audio/forms.js'
 import { vfxForms } from '../vfx/forms.js'
 import { inspectorForms } from '../inspection/forms.js'
 import { schemaForms } from '../schemas/forms.js'
-import { draftParts } from '../composition/overrides.js'
+import { obstacleForms } from '../physics/schema.js'
+import { draftParts, type PartForms } from '../composition/overrides.js'
 import { checkTree } from '../declarations.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
 import { descend } from './suggest.js'
+
+const formsByKind = new Map<string, PartForms>([
+  ['controller', obstacleForms],
+  ['audioGraph', audioForms],
+  ['music', musicForms],
+  ['soundtrack', musicForms],
+  ['vfx', vfxForms],
+  ['vfxSequence', vfxForms],
+  ['inspector', inspectorForms],
+  ['schemaSet', schemaForms],
+])
 
 type Entries = ReturnType<typeof draftParts>['entries']
 type Focus = Pick<Cursor, 'root' | 'key' | 'path'>
@@ -42,18 +54,7 @@ export function partLinks({ root, key, path }: Focus): Map<string, SourcePath> |
   const kind = descend(root, ['kind'])
   const music = kind === 'music' || kind === 'soundtrack'
   const vfx = kind === 'vfx' || kind === 'vfxSequence'
-  const forms =
-    kind === 'audioGraph'
-      ? audioForms
-      : music
-        ? musicForms
-        : vfx
-          ? vfxForms
-          : kind === 'inspector'
-            ? inspectorForms
-            : kind === 'schemaSet'
-              ? schemaForms
-              : undefined
+  const forms = typeof kind === 'string' ? formsByKind.get(kind) : undefined
   if (!forms) return
   const field = path.at(-1)
   const route = kind === 'soundtrack' && path.length === 3 && path[0] === 'outputs' && field === 'name'

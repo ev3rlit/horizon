@@ -127,6 +127,20 @@ try {
     // @ts-expect-error The record does not declare this key.
     selectTick('frames',0,'time')
     const summit = space('Summit', 'm')
+    import {controller, obstacles, enclosure, post, block, compileController, slide as slideAlong, type Movement} from 'everlight-engine/physics'
+    const trailStart=point(summit,0,0)
+    const trailEnd=point(summit,3,6)
+    const hiking=compileController(controller('Hiker',summit,quantity('m',.26),slideAlong(),
+      obstacles(enclosure('Clearing',trailStart,trailEnd),post('Oak',point(summit,2,3),quantity('m',.4)))))
+    const stride:Result<Movement<typeof summit>>=hiking.move(point(summit,1,1),point(summit,2,4))
+    // @ts-expect-error A point on a different deck must be transformed before movement.
+    hiking.move(trailStart,point(space('Valley','m'),1,1))
+    // @ts-expect-error Corners must share a coordinate system.
+    block('beam',trailStart,point(space('Valley','m'),0,2))
+    // @ts-expect-error Explicitly convert a radius in cm to the deck unit.
+    controller('Hiker',summit,quantity('cm',26),slideAlong())
+    // @ts-expect-error A post has a length, not a duration.
+    post('Bad',trailStart,quantity('s',1))
     import {standardSchemas,compileSchemas,schemaSet,useSchema,schemaAlias, type SchemaPlan} from 'everlight-engine/schemas'
     const edition:SchemaPlan=compileSchemas(schemaSet('Desk',standardSchemas.ir,schemaAlias('tune',useSchema('music'))))
     edition.json('tune')
@@ -589,6 +603,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
+    import {controllerSchema} from 'everlight-engine/physics'
     import {musicSchema,soundtrackSchema,audioGraphSchema} from 'everlight-engine/audio'
     import {schemaSetSchema,standardSchemas} from 'everlight-engine/schemas'
     import {vfxSchema,vfxSequenceSchema,emissionSchema} from 'everlight-engine/vfx'
@@ -605,7 +620,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,music:musicSchema,soundtrack:soundtrackSchema,audioGraph:audioGraphSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema,schemaSet:schemaSetSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,music:musicSchema,soundtrack:soundtrackSchema,controller:controllerSchema,audioGraph:audioGraphSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema,schemaSet:schemaSetSchema})) {
       assert.equal(standardSchemas.validator(name),schema)
       assert.deepEqual(standardSchemas.json(name).value,schema.toJSONSchema({io:'input'}))
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
@@ -757,6 +772,13 @@ try {
     const text=run(script)
     if(i===0) await writeFile(join(root,'deck.schemaSet.json'),text)
   }
+  const travelGuide = await readFile(join(root,'node_modules',name,'docs/physics.ko.md'),'utf8')
+  await writeFile(join(root,'deck.mjs'),travelGuide.split('```js\n')[1].split('```')[0])
+  await writeFile(join(root,'deck.controller.json'),run('deck.mjs'))
+  const crossing=travelGuide.split('```yaml\n')[1].split('```')[0]
+  await writeFile(join(root,'cross.yaml'),crossing)
+  await writeFile(join(root,'wrong.cross.yaml'),crossing.replace('x: 1','x: 3'))
+  await writeFile(join(root,'other.cross.yaml'),crossing.replace('Deck','Trail'))
   const audioGuide = await readFile(join(root, 'node_modules', name, 'docs/audio.ko.md'), 'utf8')
   for (const [i, block] of audioGuide.split('```js\n').slice(1).entries()) {
     const script = 'music-' + i + '.mjs'
@@ -846,6 +868,14 @@ try {
   const unbound=inspect('deck.schemaSet.json','--ir')
   unbound.parts.at(-1).key='missing'
   await writeFile(join(root,'broken.schemaSet.json'),JSON.stringify(unbound,null,2))
+  const passage=inspect('deck.controller.json').controller
+  assert.deepEqual(passage.obstacles.map(item=>item.id),['rail','screen'])
+  assert.equal(inspect('deck.controller.json','--ir').parts[0].parts.length,4)
+  const pathAcross=inspect('deck.controller.json','--input=cross.yaml').movement
+  assert.equal(pathAcross.state,'slid')
+  assert.deepEqual(pathAcross.legs[0].hit.contacts[0].source,['parts',0,'parts',3,'obstacle'])
+  assert.equal(pathAcross.position.x,2.75)
+  assert.equal(pathAcross.position.z,4)
   const valley=inspect('valley.audioGraph.json').graph
   assert.deepEqual(valley.assets,['wind','water'])
   assert.deepEqual(valley.buses.map(n=>n.id),['air','river'])
@@ -896,7 +926,7 @@ try {
   const badSequence = structuredClone(lateBurst)
   badSequence.bursts[1].at=0
   await writeFile(join(root,'reverse.vfxSequence.json'),JSON.stringify(badSequence,null,2))
-  for(const kind of ['vfx','vfxSequence','emission','music','soundtrack'])
+  for(const kind of ['controller','vfx','vfxSequence','emission','music','soundtrack'])
     assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/'+kind+'.schema.json','utf8')))
   await writeFile(join(root,'wall.hit.yaml'),'space: {id: Wall, unit: m}\nposition: [1, 2, 3]\nnormal: [0, 0, 0]\nseed: 1\n')
   const invalidBurst = JSON.parse(await readFile(join(root,'metal.vfx.json'),'utf8'))
@@ -908,6 +938,9 @@ try {
     ['deck.schemaSet.json','--at=0','schemas.option'],
     ['valley.audioGraph.json','--input=wrong.levels.yaml','audio.range','wrong.levels.yaml'],
     ['valley.audioGraph.json','--at=0','audio.option'],
+    ['deck.controller.json','--at=0','controller.option'],
+    ['deck.controller.json','--input=wrong.cross.yaml','controller.overlap','wrong.cross.yaml'],
+    ['deck.controller.json','--input=other.cross.yaml','field.space','other.cross.yaml'],
     ['port.music.json','--at=0','music.option'],
     ['broken.music.json','--ir','music.target','broken.music.json'],
     ['reverse.soundtrack.json','--at=0','music.order','reverse.soundtrack.json'],

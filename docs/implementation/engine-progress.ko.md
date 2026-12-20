@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 원판의 이동·정지·미끄러짐 선언과 원문 검사
+
+- `0619090`의 선분 연산을 `src/engine/physics/{schema,geometry,index}.ts`의 `controller`에 연결했다. `block`, `post`, `enclosure`와 중첩 묶음의 제거·교체를 편집한 순서대로 해석하고, 공간과 반경·울타리 교집합을 확인한 뒤 정적 인덱스를 만든다. `open/cast/move`의 성공·거부·실패가 데이터로 남는다. 속도, 시간, 높이와 게임 규칙은 소유하지 않는다. `docs/physics.ko.md`에 계약과 한계를 적었다.
+- `src/engine/{schemas,language}`, `scripts/{inspect-game.ts,core-package.mjs}`, `package.json`, `docs/controller.schema.json`과 `tests/{consumer,schema-contracts}.mjs`를 연결했다. `tests/composition-{controller,controller-oracle,parts-language}.test.ts`에서 장거리와 극소 좌표, 접선, 복수 벽, YAML·JSON 자동완성과 정의 위치를 재현했다. 기존 월드 스키마 331줄 추가·1줄 삭제, 공유 패키지 스크립트와 설치 검사의 추가 월드 두 개는 스테이징에서 제외했다.
+- `artifacts/engine/controller-{scale-red,double-red,parallel-red,bound-red,edit-red}.log`가 실패 사례다. 수정 뒤 `controller-bounds.log`에서 독립적인 Three.js 거리 검사 2,048건, 접촉 904건, 경로 3,082구간과 축척별 64,000회 연속 이동을 확인했다. `npm run check`, 합성 839건, 스키마 51종·승인 54·거절 104, 언어 152건, 월드 11개, `npm test` 1,259건이 통과했다. `controller-final.log`에서 격리한 타입·관련 검사 31건과 월드 9개, `controller-final-installed.log`에서 `npm run test:consumer`를 검증했다.
+- 다음은 실제 Polar Relay의 갑판 투영을 독립 모듈로 연결하고 기존 통과 판정 40,035건에 이어 배포 형태의 오프라인 페이지에서 보행을 시험하는 일이다. `relay-compare.mjs`의 첫 비교에서 통과 판정 차이는 0건이었다.
+
 ## 2026-12-20 KST · 긴 선분의 접촉점과 법선 보존
 
 - Polar Relay의 기존 평면 이동을 조사하면서 공용 `sweepSphere`가 긴 선분의 충돌 비율을 먼저 반올림해 스치는 각도를 잃는 사례를 재현했다. `src/engine/domains/{physics,segment}.ts`에서 중심 기준 좌표를 보정하고 현과 법선을 구한다. `docs/domains.ko.md`와 `tests/composition-domain.test.ts`에 축 방향과 3:4 대각선 검사를 추가했다. 타 도메인과 공유하므로 이 수정부터 분리한다.
