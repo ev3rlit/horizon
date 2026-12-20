@@ -213,6 +213,7 @@ export {
   rate,
   resolveTime,
   duration,
+  span,
   instant,
   milliseconds,
   microseconds,

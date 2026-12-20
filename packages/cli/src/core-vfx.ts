@@ -1,0 +1,28 @@
+// The public everlight-engine/vfx entry and its nested wire schemas.
+import { z } from 'zod'
+import { vfxSchema, sparks, type VfxPlan, type Emission } from '../../../src/engine/vfx/index.js'
+import { objectSchema, variant } from './schema-variants.js'
+
+export { vfxSchema, sparks }
+export {
+  compileVfxResult,
+  inspectVfx,
+  emissionSchema,
+  maxParticles,
+  type VfxPlan,
+  type VfxFrame,
+  type LayerLayout,
+  type VisibleLayer,
+} from '../../../src/engine/vfx/index.js'
+
+// The public spawn call checks the input tree and parses emissionSchema.
+// Let the engine report the same phase and path as its file inspector.
+export function spawnEffect(plan: VfxPlan, raw: unknown) {
+  return plan.spawn(raw as Emission)
+}
+
+export type EffectPart = z.output<typeof vfxSchema.shape.parts>[number]
+type WireLayer = Extract<EffectPart, { kind: 'particles' }>
+export const effectParts = vfxSchema.shape.parts as z.ZodArray<z.ZodType<EffectPart>>
+export const layerSchema = variant<WireLayer>(effectParts.element, sparks())
+export const paintSchema = objectSchema(layerSchema.shape.appearance)

@@ -467,6 +467,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
+  const sprayFile = builtins + 'spray.vfx.yaml'
+  const deckHit = builtins + 'deck.emission.json'
+  const splash = { file: sprayFile, emission: deckHit }
   const ramp = JSON.parse(await get(join(dir, rampFile)))
   const deckFile = 'dock-field.json'
   const radiusFile = 'dock-radius.json'
@@ -478,7 +481,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     await writeFile(join(dir, name), bytes)
     files.push([name, bytes])
   }
-  for (const key of [air, summitPoint, ridgeColumns, rampFile, dockPoint, dockRoute])
+  for (const key of [air, summitPoint, ridgeColumns, rampFile, dockPoint, dockRoute, sprayFile, deckHit])
     files.push([key, await get(join(dir, key))])
   for (const [name, content] of await ridgeInputs(builtins, cli)) {
     await writeFile(join(dir, name), content)
@@ -1234,6 +1237,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'spray-delay',
+      verb: 'inspect',
+      resource: { kind: 'vfx' },
+      arguments: { ...splash, at: '500ms' },
+    },
+    {
+      ...request,
+      requestId: 'spray-columns',
+      verb: 'query',
+      resource: { kind: 'vfx' },
+      arguments: { ...splash, at: '250ms', emit: 'columns' },
+    },
+    {
+      ...request,
+      requestId: 'spray-values',
+      verb: 'query',
+      resource: { kind: 'vfx' },
+      arguments: { ...splash, at: '0.51' },
+    },
+    {
+      ...request,
       requestId: 'dock-rows',
       verb: 'inspect',
       resource: { kind: 'surface' },
@@ -1848,6 +1872,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('spray-delay').value.vfx.order, ['water', 'ripple'])
+    assert.deepEqual(byId.get('spray-delay').value.frame.layers, [])
+    assert.deepEqual(byId.get('spray-columns').value.ages, [-1, 0.25])
+    assert.equal(byId.get('spray-values').value.layers[0].id, 'ripple')
     assert.deepEqual(byId.get('dock-create').value, ramp)
     assert.deepEqual(byId.get('dock-edit').value, ramp)
     assert.equal(byId.get('dock-rows').value.inspection.values.at(-1).value, '0.1 m')

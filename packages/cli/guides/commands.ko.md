@@ -969,6 +969,33 @@ node -e "const a=require('node:assert/strict'), p=require('./gait.slice.json').v
   a.deepEqual(require('./heel.origin.json')[0].path,['stops',0,'clip','channels',0,'id'])"
 ```
 
+## 물방울과 파문의 시각 읽기
+
+`examples/spray.vfx.yaml`은 물방울 세 개가 사라진 뒤 10ms가 지나면 파문이 퍼지는 효과다. 발생 지점과 난수 시드는 `examples/deck.emission.json`에 따로 있다. `--at`은 발생 후 경과한 초 또는 기간이다. 기본값은 0이다.
+
+```sh
+everlight validate vfx -f examples/spray.vfx.yaml --pass-through |
+  everlight compile vfx --stdin --emit order --pass-through > splash-order.json
+everlight create readout slots --label '입자 슬롯' --path '["capacity"]' --pass-through |
+  everlight create inspection Budget --with - --pass-through |
+  everlight inspect vfx -f examples/spray.vfx.yaml --inspector - --pass-through > splash-plan.json
+everlight query vfx -f examples/spray.vfx.yaml --emission examples/deck.emission.json \
+  --at 250ms --emit columns --pass-through > splash-columns.json
+everlight inspect vfx -f examples/spray.vfx.yaml --emission examples/deck.emission.json \
+  --at 500ms --pass-through > splash-gap.json
+everlight query vfx -f examples/spray.vfx.yaml --emission examples/deck.emission.json \
+  --at 510ms --pass-through > splash-ring.json
+node -e "const a=require('node:assert/strict'), plan=require('./splash-plan.json')
+  a.deepEqual(require('./splash-order.json'),['water','ripple'])
+  a.deepEqual(plan.vfx.layers.map(x=>[x.id,x.offset]),[['ripple',0],['water',1]])
+  a.equal(plan.inspection.values[0].value,'4')
+  a.deepEqual(require('./splash-columns.json').ages,[-1,0.25])
+  a.deepEqual(require('./splash-gap.json').frame.layers,[])
+  a.equal(require('./splash-ring.json').layers[0].id,'ripple')"
+```
+
+`compile vfx --emit layers`의 `offset`과 `count`는 입자 슬롯의 시작과 개수다. 버퍼의 `positions`와 `velocities`는 슬롯당 XYZ 세 값이고 `ages`, `radii`, `opacities`는 선언된 레이어마다 한 값이다. 아직 시작하지 않았거나 끝난 레이어의 나이는 -1이다. 기본 `query vfx`는 그 시각에 보이는 레이어만 돌려준다. `inspect vfx`에서는 `--inspector`로 계획 요약을 읽거나 `--emission`으로 프레임을 함께 받을 수 있다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

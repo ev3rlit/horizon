@@ -1,0 +1,9 @@
+{
+  "space": {
+    "id": "Deck",
+    "unit": "m"
+  },
+  "position": [2, 0.03, -1],
+  "normal": [0, 1, 0],
+  "seed": 1234
+}

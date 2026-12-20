@@ -1,0 +1,37 @@
+import { asIssue, span } from './core.js'
+import { compileVfxResult, spawnEffect, type VfxPlan } from './core-vfx.js'
+import { readOperand, readSource, type Source } from './input.js'
+import { reject, text, unwrap, type Environment } from './protocol.js'
+
+export const frameTime = text.describe('Elapsed seconds or duration (default 0)').optional()
+
+// The final visible frame can follow the last scheduled instant. Let the
+// animation reader round to its own ticks, including sub-microsecond input.
+export function visualTime(at = '0') {
+  let time: number
+  try {
+    const value = Number(at)
+    time = at.trim() && Number.isFinite(value) ? value : span(at).Seconds()
+  } catch (error) {
+    reject(
+      'time.invalid',
+      ['arguments', 'at'],
+      '유효한 경과 시간을 지정하세요.',
+      { value: at },
+      asIssue(error, 'validation', 'duration.invalid'),
+    )
+  }
+  if (time < 0 || !Number.isFinite(time))
+    reject('vfx.time', ['arguments', 'at'], '발생 후 경과 시간은 0 이상이어야 합니다.', { option: 'at' })
+  return time
+}
+
+export async function prepareEffect(env: Environment, args: Source) {
+  const doc = await readSource(env, args)
+  const plan = doc.interpret((raw) => unwrap(compileVfxResult(raw)))
+  return { doc, plan }
+}
+export async function launch(env: Environment, plan: VfxPlan, file: string) {
+  const doc = await readOperand(env, file, 'emission')
+  return doc.interpret((raw) => unwrap(spawnEffect(plan, raw)))
+}

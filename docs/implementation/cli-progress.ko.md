@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H121a · 물방울과 파문의 계획·프레임·배열 읽기
+
+- `packages/cli/src/{core,core-vfx,vfx,vfx-contracts,vfx-plan,index,core-inspection,schema-variants,inspection,spatial-inspection}.ts`, `build.mjs`, `tests/{vfx.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/{spray.vfx.yaml,deck.emission.json}`, README와 명령 안내서. `validate|compile|inspect|query vfx`가 `everlight-engine/vfx`의 계획, `spawn`, `read`, `readInto`를 사용한다. 프레임 대신 요약을 읽는 검사기를 지면·필드와 공유한다. 발생 지점 입력 오류와 원문 위치를 보존한다.
+- 구현 전 4건 실패. 첫 타입 검사에서 레이어 시각이 코어의 `Seconds`보다 넓어 키프레임 시각 스키마를 재사용했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{vfx,inspection,inspection-authoring,spatial-inspections,completion-conditions,command-schema}.test.ts` 26건, `npm --prefix packages/cli run build` 및 `test:schemas` 800개 컴파일·1,005건 승인·1,000건 거부. 예제와 링크 94개 통과. 검사기·코어 객체·배열·SDK 대조, 500~510ms 공백과 끝점, 25시간, 같은 시드 재조회, 순환·용량·발생 법선·시각 오류를 확인했다.
+- 직전 `337dc2d` 사본의 `npm --offline --no-update-notifier --prefix packages/cli run check`와 `test` 639건 통과. 엔진 `e921062` 시점의 `vfx-sequence-isolated` 배포본으로 `test:browser` 실행 시 `leg-timeline` 회전 성분이 달랐다. 범위 확인용 사본에서 159건을 전부 비교해 `leg-timeline`·`leg-contact`의 쿼터니언 최대 차이는 각각 `0.375`·`0.5 × Number.EPSILON`, 기존 `grip-preview`는 `1.25 × Number.EPSILON`임을 확인했다. 다음은 해당 관절에만 허용 오차를 한정하고 새 효과를 포함한 전체 설치 검사를 재실행한다.
+
 ## 2026-12-20 KST · H120b · 선언 번호별 시간축에서 접촉과 실제 끝 관절 읽기
 
 - `packages/cli/src/{rig-source,rigs,rig-trace,constraint-authoring}.ts`, `tests/{constraint-timeline.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `trace constraint 0 -f walk.yaml --timeline times.yaml`과 `trace rig`가 시간·입력 식·취소·실패 위치 처리를 공유한다. 전자는 엔진 `plan.trace`의 도달 정보와 해당하는 접촉만 선언 번호로 연결한다. 후자는 기존 `readInto`와 단일 버퍼를 유지한다.

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { inspectorSchema, type InspectorPlan } from './core-inspection.js'
-import { openInspection, readoutNames, rowIndex } from './inspection-plan.js'
+import { openInspection, prepareInspection, readoutNames, rowIndex } from './inspection-plan.js'
 import { inspectionRecipes } from './inspection-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, source, type Source, type SourceDocument } from './input.js'
@@ -26,7 +26,14 @@ const report = z.strictObject({
   steps: z.array(step),
   values: values.optional(),
 })
-export { report as inspectionReport }
+export const evaluatedInspection = report.required({ values: true })
+export const inspectorInput = inputFile(
+  'Inspector declaration for this summary (- for stdin)',
+).optional()
+export async function inspectSummary(env: Environment, file: string, value: unknown) {
+  const doc = await readOperand(env, file, 'inspector')
+  return inspectRows(doc, prepareInspection(doc), { value })
+}
 const locatedReport = report.omit({ rows: true }).extend({
   steps: z.array(step.extend({ source: span, previous: span.optional() })),
 })

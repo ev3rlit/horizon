@@ -1330,6 +1330,29 @@ try {
     },
   )
   {
+    const args = ['vfx', '-f', examples + 'spray.vfx.yaml']
+    const impact = [...args, '--emission', examples + 'deck.emission.json']
+    await success(['validate', ...args])
+    await success(['validate', ...args, '--pass-through'])
+    for (const emit of ['ir', 'order', 'layers', 'steps'])
+      await success(['compile', ...args, '--emit', emit])
+    await success(['inspect', ...args])
+    const frame = await success(['inspect', ...impact, '--at', '250ms'])
+    const wave = await success(['query', ...impact, '--at', '510ms'])
+    const buf = await success(['query', ...impact, '--at', '250ms', '--emit', 'columns'])
+    assert.equal(wave.value.layers[0].id, 'ripple')
+    assert.deepEqual(buf.value.positions.slice(3, 6), frame.value.frame.layers[0].points[0].position)
+    const bad = structuredClone(buf)
+    bad.value.ages[0] = -0.25
+    sample(key('query', 'vfx', 'response'), 'inactive age is exactly -1', bad, false)
+    const invalid = request(['inspect', ...impact, '--at', '0.25'])
+    delete invalid.arguments.emission
+    sample(key('inspect', 'vfx', 'command'), 'no clock without an emission', invalid, false)
+    const both = request(['inspect', ...impact])
+    both.arguments.inspector = 'text.inspector.yaml'
+    sample(key('inspect', 'vfx', 'command'), 'choose a panel or a frame', both, false)
+  }
+  {
     const args = ['surface', '-f', examples + 'ramp.surface.json']
     const pointFile = examples + 'dock.point.json'
     const columns = examples + 'dock.route.yaml'

@@ -1,0 +1,59 @@
+kind: vfx
+version: 1
+id: Spray
+parts:
+  - kind: particles
+    id: ripple
+    motion: {kind: stationary}
+    appearance:
+      shape: ring
+      color: "#ffdb95"
+      radius:
+        kind: track
+        version: 1
+        unit: m
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0.04}, ease: {kind: linear}}
+          - {kind: keyframe, at: 0.32, value: {kind: quantity, unit: m, value: 1.16}, ease: {kind: linear}}
+      opacity:
+        kind: track
+        version: 1
+        unit: normalized
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: normalized, value: 0.9}, ease: {kind: smoothStep}}
+          - {kind: keyframe, at: 0.32, value: {kind: quantity, unit: normalized, value: 0}, ease: {kind: linear}}
+    after:
+      - water
+    delays:
+      - 0.01
+  - kind: particles
+    id: water
+    motion:
+      kind: spray
+      count: 3
+      speed: {kind: quantity, unit: m/s, value: 3}
+      spread: {kind: quantity, unit: deg, value: 0}
+      acceleration: {kind: quantity, unit: m/s2, value: -9.81}
+    appearance:
+      shape: disc
+      color: "#ddeeff"
+      radius:
+        kind: track
+        version: 1
+        unit: m
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0.03}, ease: {kind: linear}}
+          - {kind: keyframe, at: 0.25, value: {kind: quantity, unit: m, value: 0.08}, ease: {kind: linear}}
+      opacity:
+        kind: track
+        version: 1
+        unit: normalized
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: normalized, value: 1}, ease: {kind: linear}}
+          - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: normalized, value: 0}, ease: {kind: linear}}
+    after: []
+    delays: []

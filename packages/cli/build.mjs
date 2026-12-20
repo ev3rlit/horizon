@@ -39,6 +39,7 @@ const api = new Map([
   ['units', 'units'],
   ['field', 'field'],
   ['inspection', 'inspection'],
+  ['vfx', 'vfx'],
   ['animation', 'animation'],
   ['signals', 'signals'],
   ['trials', 'trials'],
