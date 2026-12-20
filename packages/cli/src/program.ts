@@ -189,7 +189,7 @@ export async function programSource(
   }
 }
 
-type Program = Awaited<ReturnType<typeof program>>
+export type Program = Awaited<ReturnType<typeof program>>
 export function prepare({ plan, inputs, seed, diagnose }: Program, observers?: SimulationOptions) {
   return located(diagnose, () => unwrap(plan.tryPrepare({ seed, inputs, ...observers })))
 }
@@ -251,7 +251,7 @@ export function simulate<T>(
 ) {
   const { at, diagnose } = data
   const events = observe(trace, id, diagnose)
-  return projectRun(prepare(data, events.observers), at, events, project, diagnose)
+  return projectRun(prepare(data, events.observers), at, events, () => project, diagnose)
 }
 
 /** Both new and restored simulations are private. Return a bounded projection
@@ -260,10 +260,13 @@ export function projectRun<T>(
   run: Simulation,
   at: Program['at'] | undefined,
   events: ReturnType<typeof observe>,
-  project: (sim: Simulation) => T,
+  bind: (ir: Simulation['ir']) => (sim: Simulation) => T,
   diagnose?: Diagnose,
 ) {
   try {
+    // Bind before advancing, including after restoration. Invalid readers
+    // must not dispatch inputs and must still release their private run.
+    const project = bind(run.ir)
     const result = at === undefined ? undefined : run.tryAdvanceTo(at)
     if (result && !result.ok) {
       // The inspection itself can fail (for example a user formula at the
@@ -323,12 +326,17 @@ export const entityResult = z.strictObject({
   ...eventFields,
 })
 
-export function inspectEntity(run: Simulation, id: string) {
-  const spec = run.ir.entities.find((entity) => entity.id === id)
+export function requireEntity(ir: Simulation['ir'], id: string) {
+  const spec = ir.entities.find((entity) => entity.id === id)
   if (!spec) reject('entity.missing', ['resource', 'id'], '게임에 이 엔티티가 없습니다.', { id })
+  return spec
+}
+
+export function inspectEntity(run: Simulation, id: string) {
+  const spec = requireEntity(run.ir, id)
   const state = run.inspect()
   function fields<T>(values: Record<string, T>) {
-    return Object.fromEntries(spec!.components.map((c) => [c.id, values[id + '.' + c.id]]))
+    return Object.fromEntries(spec.components.map((c) => [c.id, values[id + '.' + c.id]]))
   }
   return {
     kind: 'entity',

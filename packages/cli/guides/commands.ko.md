@@ -241,6 +241,25 @@ everlight query catalog --data works/data/catalog.json -f works/data/romsdalen.q
 everlight replay scenario -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
 ```
 
+### 스냅샷에서 엔티티와 수식 조회하기
+
+5초에 저장한 원정을 두 번 열어 본다. `--at`을 생략하면 저장 시점에서 멈춘다. `--at 5.5s`는 원정 시작부터 지난 절대 시간이다. 각 명령은 스냅샷을 복원한 뒤 메모리에서만 진행한다.
+
+```sh
+everlight create snapshot -f works/expedition.compose.yaml --replay works/expedition.replay.json \
+  --at 5s --pass-through > summit.snapshot.json
+everlight inspect entity Scout -f summit.snapshot.json --json
+everlight inspect entity Scout -f summit.snapshot.json --at 5.5s --trace --json
+everlight get entities -f summit.snapshot.json --at 5.5s --predicate examples/cold.predicate.yaml \
+  --select speed,warmth --json
+everlight query formula Scout --stdin --expression examples/scout.formula.yaml \
+  --at 5.5s --json < summit.snapshot.json
+```
+
+속도는 4에서 3.2로 바뀌고 `cold`가 한 번 발생한다. 조건에 맞는 Scout의 온기는 40이고 온기를 속도로 나눈 값은 12.5다. `query predicate`도 같은 방법으로 평가한다. `explain formula`와 `explain predicate`는 저장된 게임 선언으로 읽을 필드와 연산을 확인한다.
+
+스냅샷에는 지난 출력 이력이 없다. `--trace`도 복원 뒤의 관찰만 보여 준다. 이전 시각은 `runtime.time`으로 거절한다. 스냅샷을 읽을 때는 `--replay`, `--seed`, `--clock`, `--data`, `--plugins`를 추가할 수 없다. 공간 질의에는 물체 선언까지 보존한 도메인 세션이나 원본 도메인이 필요하다.
+
 ### 타이머가 다시 실행될 시각 확인하기
 
 서쪽 카메라는 1초에 60장을 촬영하고 매 1/60초마다 센서값을 따로 읽는다. `frequency`는 구간마다 횟수를 맞춘다. `every`는 1/60초를 마이크로초 단위로 반올림한 16,667µs 간격을 유지한다. 1초 시점에는 촬영 60회, 센서 읽기 59회다.

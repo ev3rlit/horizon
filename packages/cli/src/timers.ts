@@ -4,13 +4,15 @@ import {
   assertSessionSource,
   inspectSession,
   projectSnapshot,
+  projectSource,
+  isSnapshot,
   readSession,
   reference,
 } from './checkpoints.js'
 import { readSource } from './input.js'
 import { sessionRef } from './journal.js'
 import { locationSchema } from './locations.js'
-import { entityId, play, programSource, simulate, type Playback } from './program.js'
+import { entityId, play, programSource, type Playback } from './program.js'
 import { reject, unwrap } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
@@ -46,9 +48,6 @@ function current(run: Simulation) {
   return { tick, rows, entities: run.ir.entities }
 }
 
-function snapshot(raw: unknown) {
-  return !!raw && typeof raw === 'object' && 'kind' in raw && raw.kind === 'everlight.snapshot'
-}
 async function sample<T extends object>(
   { env, command }: Call,
   options: Playback,
@@ -60,16 +59,7 @@ async function sample<T extends object>(
       ...read(current(run)),
       session: reference(doc, revision),
     }))
-  const input = await readSource(env, options)
-  const project = (run: Simulation) => ({ timers: read(current(run)) })
-  if (snapshot(input.value)) {
-    for (const key of ['plugins', 'data', 'replay', 'seed', 'clock'] as const)
-      if (options[key] !== undefined)
-        reject('input.conflict', ['arguments', key], '스냅샷에 저장된 실행 정보를 사용하세요.')
-    return projectSnapshot(input.value, options, input.diagnose, project).timers
-  }
-  const data = await programSource(env, options, input)
-  return simulate(data, false, project).timers
+  return (await projectSource(env, options, () => (run) => ({ timers: read(current(run)) }))).timers
 }
 
 export const timers: Resource = {
@@ -83,8 +73,8 @@ export const timers: Resource = {
     }
     if (!file) return []
     const input = await readSource(env, { file })
-    if (snapshot(input.value))
-      return projectSnapshot(input.value, {}, input.diagnose, (run) => ({
+    if (isSnapshot(input.value))
+      return projectSnapshot(input.value, {}, input.diagnose, () => (run) => ({
         ids: timed(run.graph).map((r) => r.id),
       })).ids
     return timed((await programSource(env, { file, data, plugins }, input)).plan.graph).map((r) => r.id)

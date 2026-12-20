@@ -1,9 +1,8 @@
 import { z } from 'zod'
-import { entityId, entityResult, inspectEntity, play, program, simulate } from './program.js'
-import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
+import { entityId, entityResult, inspectEntity, play, requireEntity } from './program.js'
+import { assertSessionSource, inspectSession, projectSource, reference } from './checkpoints.js'
 import { exportEntity, identifiers } from './members.js'
 import { lastObservations, sessionRef } from './journal.js'
-import { reject } from './protocol.js'
 import { watchEntities } from './watch.js'
 import { entityRecipes, entitySchemas } from './entity-authoring.js'
 import { operation, type Resource } from './registry.js'
@@ -36,10 +35,11 @@ export const entity: Resource = {
             ...select(run, doc.domain?.bodies),
             session: reference(doc, revision),
           }))
-        const data = await program(env, args)
-        return simulate(data, false, (run) => ({
-          page: select(run, data.kind === 'domain' ? data.ir.bodies : undefined, data.plan),
-        })).page
+        return (
+          await projectSource(env, args, (_ir, data) => (run) => ({
+            page: select(run, data?.kind === 'domain' ? data.ir.bodies : undefined, data?.plan),
+          }))
+        ).page
       },
     }),
     operation({
@@ -60,10 +60,15 @@ export const entity: Resource = {
             ...lastObservations(doc, id, args.trace),
             session: reference(doc, revision),
           }))
-        const data = await program(env, args)
-        if (!data.plan.ir.entities.some((entity) => entity.id === id))
-          reject('entity.missing', ['resource', 'id'], '게임에 이 엔티티가 없습니다.', { id })
-        return simulate(data, args.trace, (run) => inspectEntity(run, id), id)
+        return projectSource(
+          env,
+          args,
+          (ir) => {
+            requireEntity(ir, id)
+            return (run) => inspectEntity(run, id)
+          },
+          id,
+        )
       },
     }),
   ],

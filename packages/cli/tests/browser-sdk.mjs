@@ -441,7 +441,33 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     await writeFile(join(dir, name), body)
     files.push([name, body])
   }
+  const summit = 'summit.snapshot.json'
+  const formula = builtins + 'scout.formula.yaml'
+  const snapshot = cli([
+    'create',
+    'snapshot',
+    '-f',
+    request.arguments.file,
+    '--replay',
+    request.arguments.replay,
+    '--at',
+    '5s',
+  ]).value
+  await writeFile(join(dir, summit), JSON.stringify(snapshot))
+  for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const freight = [
+    {
+      ...request,
+      requestId: 'checkpoint-scout',
+      arguments: { file: summit, at: '5.5s', trace: true },
+    },
+    {
+      ...request,
+      requestId: 'checkpoint-formula',
+      verb: 'query',
+      resource: { kind: 'formula', id: 'Scout' },
+      arguments: { file: summit, at: '5.5s', expression: formula },
+    },
     {
       ...request,
       requestId: 'camera-systems',
@@ -830,6 +856,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1000020, 1016667],
     )
     assert.equal(byId.get('first-shot').value.due, 33333)
+    assert.equal(byId.get('checkpoint-scout').value.outputs[0].name, 'cold')
+    assert.equal(byId.get('checkpoint-formula').value.value, 12.5)
     assert.equal(byId.get('camera-systems').value.items[0].matches, 1)
     assert.equal(byId.get('camera-rule').value.trigger.count, 60)
     assert.deepEqual(byId.get('signal-create').value.bindings, [sound])

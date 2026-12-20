@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H68 · 저장 시점과 이후의 엔티티·수식 직접 조회
+
+- `packages/cli/src/{program,checkpoints,entities,timers,observations}.ts`, `tests/{projections.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `inspect entity`, `get entities`, `query formula|predicate`와 타이머 조회는 파일이나 표준 입력을 한 번 읽고 `restoreGame` 또는 새 프로그램을 선택한다. 복원된 게임에서 조회할 엔티티와 수식의 유효성을 먼저 확인하고 절대 시각까지 진행한 뒤 항상 실행을 닫는다. `explain`은 현재 시각을 진행하지 않고 선언만 읽는다.
+- `node --import tsx --test packages/cli/tests/projections.test.ts` 4건이 구현 전 실패하고 이후 통과했다. 저장된 5초에서 5.5초로 진행해 속도 3.2·`cold` 1회·식 12.5, 이전 시각 거부, 잘못된 커서·식의 위치, `heat.offline` 중단 시 West 한 명의 변경과 출력, 파일 보존과 충돌 인자의 무열람을 검증했다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/*.test.ts` 353건 통과. `artifacts/cli/phase-h68{,-focus,-before}.log` 참조.
+- `npm --prefix packages/cli run test:browser` 첫 실행에서 새 `works/features.ts`가 가져오는 `domainFeatures`가 기존 `everlight-engine-0.2.0.tgz`에 없어 설치한 Worker 번들이 실패했다. 코어 세션의 `1ea011e`에 대응하는 공개 tarball을 확인한 뒤 재실행해 예제 70블록과 Chrome 62응답을 통과했다. `artifacts/cli/phase-h68-browser.json` 참조. 스냅샷 단독으로 과거 이력·공간 물체·달력은 복원하지 않는다. 다음은 `meter`와 `motion`을 엔진 검사기의 실행과 IR에 맞춰 독립적으로 컴파일하고 포트를 내보내는 일이다.
+
 ## 2026-12-20 KST · H67 · 게임 구성 요소와 연결된 규칙 찾아 다시 쓰기
 
 - `packages/cli/src/{members,entities,declarations,system-authoring,plan-source}.ts`, `tests/{members.test.ts,browser-sdk.mjs}`, README와 명령 가이드. `get systems|components|rules`, `explain rule`, `export entity|component|system|rule`이 연결된 게임의 선언과 규칙 경로를 읽는다. 파일 하나당 한 번만 읽고, 엔진을 진행하거나 네트워크 권한을 열지 않는다. 저장된 세션의 버전과 구성 변화를 확인할 수 있다.

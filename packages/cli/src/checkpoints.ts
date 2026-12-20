@@ -11,26 +11,60 @@ import {
   type DomainPlan,
 } from './core.js'
 import { document } from './documents.js'
-import { located, type Diagnose } from './input.js'
+import { located, readSource, type Diagnose } from './input.js'
 import { capacity, entry, position } from './journal.js'
 import { name, reject, type Command, type Environment } from './protocol.js'
-import { play, elapsed, observe, projectRun } from './program.js'
+import {
+  play,
+  elapsed,
+  observe,
+  projectRun,
+  programSource,
+  simulate,
+  type Playback,
+  type Program,
+} from './program.js'
 
 export function resume(snapshot: unknown, args: { at?: string; trace?: boolean }, diagnose?: Diagnose) {
-  return projectSnapshot(snapshot, args, diagnose, (run) => ({ state: run.inspect() }))
+  return projectSnapshot(snapshot, args, diagnose, () => (run) => ({ state: run.inspect() }))
 }
 
 export function projectSnapshot<T>(
   snapshot: unknown,
   args: { at?: string; trace?: boolean },
   diagnose: Diagnose | undefined,
-  project: (run: Simulation) => T,
+  bind: (ir: Simulation['ir']) => (run: Simulation) => T,
+  id?: string,
 ) {
   const at = args.at === undefined ? undefined : elapsed(args.at)
-  const events = observe(args.trace, undefined, diagnose)
+  const events = observe(args.trace, id, diagnose)
   const restore = () => restoreGame(snapshot, events.observers)
   const run = diagnose ? located(diagnose, restore) : restore()
-  return projectRun(run, at, events, project, diagnose)
+  return projectRun(run, at, events, bind, diagnose)
+}
+
+export function isSnapshot(raw: unknown) {
+  return !!raw && typeof raw === 'object' && 'kind' in raw && raw.kind === 'everlight.snapshot'
+}
+
+/** A checkpoint already owns the replay cursor, seed, linked game and clock
+ * position. Restore it once. Only a fresh declaration has an external plan
+ * and may supply domain metadata or authoring inputs. */
+export async function projectSource<T>(
+  env: Environment,
+  args: Playback,
+  bind: (ir: Simulation['ir'], program?: Program) => (run: Simulation) => T,
+  id?: string,
+) {
+  const input = await readSource(env, args)
+  if (isSnapshot(input.value)) {
+    for (const key of ['plugins', 'data', 'replay', 'seed', 'clock'] as const)
+      if (args[key] !== undefined)
+        reject('input.conflict', ['arguments', key], '스냅샷에 저장된 실행 정보를 사용하세요.')
+    return projectSnapshot(input.value, args, input.diagnose, bind, id)
+  }
+  const data = await programSource(env, args, input)
+  return simulate(data, args.trace, bind(data.plan.ir, data), id)
 }
 
 const prefix = '.everlight.session.',

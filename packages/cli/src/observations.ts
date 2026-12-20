@@ -8,11 +8,12 @@ import {
   type Simulation,
 } from './core.js'
 import { folded, runFile } from './contracts.js'
-import { assertSessionSource, inspectSession, reference } from './checkpoints.js'
+import { assertSessionSource, inspectSession, projectSource, reference } from './checkpoints.js'
 import { entity } from './entities.js'
 import { inputPath, located, readOperand, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
-import { author, entityId, play, program, simulate } from './program.js'
+import { inspectPlan } from './plan-source.js'
+import { author, entityId, play } from './program.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -90,10 +91,13 @@ function resource(kind: Kind): Resource {
               ...project(compileGame(run.ir))(verb === 'query' ? run : undefined),
               session: reference(doc, revision),
             }))
-          const data = await program(env, args)
-          const observe = project(data.plan)
-          if (verb === 'explain') return observe()
-          return simulate(data, false, (run) => ({ observation: observe(run) })).observation
+          if (verb === 'explain') return project((await inspectPlan(env, args)).plan)()
+          return (
+            await projectSource(env, args, (ir, data) => {
+              const observe = project(data?.plan ?? compileGame(ir))
+              return (run) => ({ observation: observe(run) })
+            })
+          ).observation
         },
       }),
     ),
