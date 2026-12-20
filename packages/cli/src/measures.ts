@@ -17,7 +17,7 @@ import {
   type SourceDocument,
 } from './input.js'
 import { mapSources } from './locations.js'
-import { inputFile, reject, unwrap } from './protocol.js'
+import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export const ranges = z.strictObject({ from: rangeSchema, to: rangeSchema })
@@ -82,23 +82,24 @@ export const measure: Resource = {
       positional: ['op'],
       summary: 'Compose and check an expression, preserving its operands for reuse',
       args: compose,
+      conditions: [
+        {
+          when: 'op',
+          is: 'convert',
+          then: { require: ['to'], exclude: ['with'] },
+          otherwise: { require: ['with'], exclude: ['to'] },
+        },
+      ],
       result: measureSchema,
       async run({ env }, args) {
         const { op, to } = args
         if (op === 'convert') {
-          if (args.with !== undefined)
-            reject('input.conflict', ['arguments', 'with'], 'convert에는 --to만 지정하세요.')
-          if (!to) reject('input.required', ['arguments', 'to'], '변환할 단위를 --to로 지정하세요.')
           const doc = await readSource(env, args)
           return validateComposition(op, { kind: op, source: doc.value, to }, doc)
         }
-        if (to !== undefined)
-          reject('input.conflict', ['arguments', 'to'], '--to는 convert에만 쓸 수 있습니다.')
-        if (!args.with)
-          reject('input.required', ['arguments', 'with'], '두 번째 문서를 --with로 지정하세요.')
         const shared = comparisonInputs(env)
         const first = await readSource(shared, args)
-        const other = await readOperand(shared, args.with, 'with')
+        const other = await readOperand(shared, args.with!, 'with')
         const expression =
           op === 'remap'
             ? { kind: op, source: first.value, ...other.interpret(ranges.parse) }

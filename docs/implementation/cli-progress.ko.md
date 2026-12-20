@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H80 · 옵션 조합을 저장·연결·실행 전에 검사
+
+- `packages/cli/src/{conditions,registry,index,service,argv,cli}.ts`의 `conditions`를 `src/{measures,pcm,pcm-stream,port-authoring,recordings}.ts`에 적용하고 `tests/conditions.test.ts`와 두 가이드를 추가·갱신했다. 등록 시 참조 이름과 선택지를 검증하고 규칙 배열을 복사·동결한다. 같은 조건에서 도움말, 실행용 Zod 검사와 이식 가능한 `allOf`·`anyOf`를 생성한다.
+- 이전에는 `compose measure convert --stdin --emit-command`가 `--to` 없이 성공했다. 구현 전 5건 실패, 확장 예제에서 전역 `--format` 이름 충돌을 확인해 `--encoding`으로 교정했다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/{conditions,command-schema,pipeline,operand-pipeline,measures,pcm-stream,port-authoring,recordings,registry,registry-batch,requests}.test.ts` 52건과 셸 가이드 통과(`phase-h80-retry.log`·`phase-h80-sample.path`).
+- `validate command`·`--emit-command`·직접 호출이 같은 코드와 경로를 반환한다. 잘못된 후속 명령에서 `validate/run pipeline` 모두 첫 파일 읽기 0회, 완료 단계 0개였다. 인자의 존재와 열거형·불리언 조건만 표현한다. 파일 내용·대상 유효성은 실행 단계에서 확인한다. 다음은 코어의 Go 검사기로 내보낸 요청·응답 스키마 전체와 실제 명령 사례를 독립 검증한다.
+
 ## 2026-12-20 KST · H79 · 위치별 공간 필드 조회와 단위 식 재사용
 
 - `packages/cli/src/{core-field,fields,index}.ts`, `tests/{fields.test.ts,browser-sdk.mjs}`, README·명령 가이드. `validate/compile/inspect/query field`와 `get schema field|point|space|lattice|sample|field-summary|field-window`를 등록했다. 공개 `compileFieldResult`·`inspectField`·`plan.read`·`sample`을 사용한다. 선언을 반환할 때도 좌표를 먼저 검사하고 격자와 위치의 진단 원문을 분리한다.

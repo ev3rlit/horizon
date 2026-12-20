@@ -1,15 +1,8 @@
 import { z } from 'zod'
+import { parseArguments, withConditions, type ArgumentCondition } from './conditions.js'
 import { checkArguments } from './options.js'
 import { asIssue, EngineFault, issue } from './core.js'
-import {
-  identifier,
-  name,
-  parse,
-  reject,
-  type Command,
-  type Environment,
-  type Permission,
-} from './protocol.js'
+import { identifier, name, reject, type Command, type Environment, type Permission } from './protocol.js'
 
 export type Call = {
   command: Command
@@ -23,6 +16,8 @@ type Policy = {
   id?: 'required' | 'optional'
   positional?: readonly string[]
   tail?: string
+  /** Argument sets required or excluded by a named option. */
+  conditions?: readonly ArgumentCondition[]
   permissions: readonly Permission[]
   previewPermissions?: readonly Permission[]
   /** Extra permissions for explicitly supplied arguments, in preview and normal execution. */
@@ -42,14 +37,15 @@ export type Operation = Policy & {
 export function operation<A extends z.ZodObject, R extends z.ZodType>(
   spec: Policy & { args: A; result: R; run: (call: Call, args: z.output<A>) => unknown },
 ): Operation {
-  const { run, args, result, ...policy } = spec
+  const { run, args: shape, conditions, result, ...policy } = spec
+  const linked = withConditions(shape, conditions)
   if (typeof run !== 'function') throw new Error('Missing handler for ' + policy.verb)
   return Object.freeze({
     ...policy,
-    args,
+    ...linked,
     result,
     async invoke(call: Call) {
-      const input = parse(args, call.command.arguments, ['arguments'])
+      const input = parseArguments(linked.args, call.command.arguments)
       const output = await run(call, input)
       const checked = result.safeParse(output)
       if (!checked.success)

@@ -37,6 +37,26 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 입력의 기본값은 생략할 수 있다. 결과 스키마는 기본값 적용 후의 객체를 기술한다. 스키마의 범위는 구조 검사다. 프로젝트와 권한, 인자 간 제약, 저장 버전, 실제 대상의 존재 여부는 해당 명령을 실행할 때 확인한다. `--pass-through`로 꺼낸 값에는 응답 전체를 위한 스키마를 적용하지 않는다.
 
+### 옵션 사이에 조건 붙이기
+
+`operation`의 `conditions`에 인자 이름을 쓴다. `when`만 쓰면 해당 인자가 명시됐는지 확인한다. `is`를 붙이면 열거형 또는 불리언 값과 비교한다. 생략한 인자는 `otherwise`를 따른다. `require`는 모두 필요하고 `exclude`는 어느 것도 함께 지정할 수 없다. 여러 조건은 모두 만족해야 한다.
+
+```js
+const options = {
+  args: z.strictObject({
+    encoding: z.enum(['json', 'csv']),
+    delimiter: z.string().min(1).optional(),
+  }),
+  conditions: [{
+    when: 'encoding', is: 'csv',
+    then: { require: ['delimiter'] },
+    otherwise: { exclude: ['delimiter'] },
+  }],
+}
+```
+
+`operation({ ...options, verb, summary, permissions, effect, result, run })`처럼 등록한다. 조건에 쓰는 필드에는 기본값을 두지 않는다. 조건은 등록 시 복사되며 `help`·`describe resource`에서 확인할 수 있다. `operationSchema`의 인자 스키마는 `allOf`와 `anyOf`로 두 경우를 기술한다. 저장된 요청의 조건 위반을 찾으려면 `validate command --locations`를 쓴다.
+
 ### 입력을 연결할 수 있는 인자
 
 `get schema command --verb compose --resource behavior`의 `properties.arguments.properties.domain`에 `x-everlight-stdin`이 참으로 표시된다. 이 문자열 인자에 `-`를 주면 전체 문서 하나를 표준 입력이나 앞선 단계에서 받는다. 명령당 한 곳만 지정할 수 있다. 등록과 실행, `validate command`와 `validate pipeline`은 같은 스키마를 사용한다.

@@ -1,3 +1,4 @@
+import { describeCondition } from './conditions.js'
 import { stdinArgument } from './options.js'
 import { readSource, inputPath, type SourceDocument } from './input.js'
 import { requestLocations } from './requests.js'
@@ -93,6 +94,7 @@ function textOutput(response: Response, options?: Invocation) {
               ...(c.revision
                 ? ['  --expected-revision <revision>  Use the base revision from the preview.']
                 : []),
+              ...(c.conditions ?? []).map((condition) => '  ' + describeCondition(condition)),
               ...c.options.map(
                 (o) =>
                   '  ' +

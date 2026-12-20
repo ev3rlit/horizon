@@ -10,24 +10,7 @@ export function readMeter(raw: unknown) {
   return unwrap(compileMeterResult(raw))
 }
 
-export function binaryLayout(args: { encoding?: string; sampleRate?: number; channels?: number }) {
-  if (args.encoding !== 'f32le') {
-    for (const key of ['sampleRate', 'channels'] as const)
-      if (args[key] !== undefined)
-        reject(
-          'input.conflict',
-          ['arguments', key],
-          '바이너리 표본의 형식을 --encoding f32le로 지정하세요.',
-        )
-    return
-  }
-  if (args.sampleRate === undefined)
-    reject('input.required', ['arguments', 'sampleRate'], '--sample-rate로 초당 프레임 수를 지정하세요.')
-  if (args.channels === undefined)
-    reject('input.required', ['arguments', 'channels'], '--channels로 채널 수를 지정하세요.')
-  return { sampleRate: args.sampleRate, channels: args.channels }
-}
-type Layout = NonNullable<ReturnType<typeof binaryLayout>>
+type Layout = { sampleRate: number; channels: number }
 
 async function* bytes(env: Environment, file: string, signal: AbortSignal) {
   try {

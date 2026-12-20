@@ -4,7 +4,7 @@ import { passThrough, runFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source } from './input.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
-import { binaryLayout, measureInterleaved, readMeter } from './pcm-stream.js'
+import { measureInterleaved, readMeter } from './pcm-stream.js'
 
 // Channel-major decoded samples. Check the original number before converting
 // to Float32, where e.g. 1 + Number.EPSILON would silently round back to 1.
@@ -34,18 +34,31 @@ export const queryMeter = operation({
     emit: z.enum(['reading', 'replay']).optional(),
     passThrough,
   }),
+  conditions: [
+    {
+      when: 'encoding',
+      is: 'f32le',
+      then: { require: ['sampleRate', 'channels'] },
+      otherwise: { exclude: ['sampleRate', 'channels'] },
+    },
+  ],
   result: z.union([reading, replaySchema]),
   async run({ env }, args) {
-    const layout = binaryLayout(args)
     const shared = comparisonInputs(env)
     const doc = await readSource(shared, args)
     const meter = doc.interpret(readMeter)
-    const page = layout
-      ? await measureInterleaved(shared, args.pcm, meter, layout)
-      : (await readOperand(shared, args.pcm, 'pcm')).interpret((raw) => {
-          const { sampleRate, channels } = pcmSchema.parse(raw)
-          return unwrap(meter.read(sampleRate, ...channels.map((samples) => Float32Array.from(samples))))
-        })
+    const page =
+      args.encoding === 'f32le'
+        ? await measureInterleaved(shared, args.pcm, meter, {
+            sampleRate: args.sampleRate!,
+            channels: args.channels!,
+          })
+        : (await readOperand(shared, args.pcm, 'pcm')).interpret((raw) => {
+            const { sampleRate, channels } = pcmSchema.parse(raw)
+            return unwrap(
+              meter.read(sampleRate, ...channels.map((samples) => Float32Array.from(samples))),
+            )
+          })
     return args.emit === 'replay' ? page.inputs : page
   },
 })

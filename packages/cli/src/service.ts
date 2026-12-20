@@ -8,6 +8,7 @@ import {
   type Environment,
   type Response,
 } from './protocol.js'
+import { parseArguments } from './conditions.js'
 import { stdinArgument } from './options.js'
 import { parseCommand, requestIdOf } from './wire.js'
 import type { Operation, Registry } from './registry.js'
@@ -95,7 +96,7 @@ async function resolve(raw: unknown, env: Environment, registry: Registry) {
 // subject document, test its revision or call the operation handler.
 export async function preflight(raw: unknown, env: Environment, registry: Registry) {
   const { command, op, permissions } = await resolve(raw, env, registry)
-  parse(op.args, command.arguments, ['arguments'])
+  parseArguments(op.args, command.arguments)
   return { valid: true, command, effect: op.effect, permissions }
 }
 

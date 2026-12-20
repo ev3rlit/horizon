@@ -35,14 +35,6 @@ const create = z
       .optional(),
   })
 function samplingStep({ step, frequency: count, window }: z.output<typeof create>) {
-  if (step !== undefined && count !== undefined)
-    reject('input.conflict', ['arguments', 'step'], '--step과 --frequency 중 하나만 지정하세요.')
-  if (window !== undefined && count === undefined)
-    reject(
-      'input.required',
-      ['arguments', 'frequency'],
-      '--window를 사용하려면 --frequency를 지정하세요.',
-    )
   if (count !== undefined)
     return frequency(
       count,
@@ -113,6 +105,10 @@ export const recording: Resource = {
       verb: 'create',
       summary: 'Bind the source inputs and sample times without running the game',
       args: create,
+      conditions: [
+        { when: 'frequency', then: { exclude: ['step'] } },
+        { when: 'window', then: { require: ['frequency'] } },
+      ],
       result: recordingSchema,
       async run({ env }, args) {
         const step = samplingStep(args)
@@ -129,6 +125,7 @@ export const recording: Resource = {
       verb: 'validate',
       summary: 'Check recording structure and optionally bind to a game',
       args: z.strictObject({ ...recordingInput, game: game.optional(), passThrough }),
+      conditions: [{ when: 'game', otherwise: { exclude: ['plugins'] } }],
       result: z.union([
         recordingSchema,
         z.strictObject({
@@ -139,8 +136,6 @@ export const recording: Resource = {
         }),
       ]),
       async run({ env }, args) {
-        if (args.plugins && !args.game)
-          reject('input.conflict', ['arguments', 'plugins'], '플러그인 선택을 적용할 게임을 지정하세요.')
         const doc = await readSource(env, args)
         const ir = args.game
           ? bind(doc, await recordingTarget(env, args.game, args.plugins)).ir
@@ -179,10 +174,9 @@ export const recording: Resource = {
         against: inputFile('Second game or domain (- for stdin)').optional(),
         againstPlugins: pluginFile,
       }),
+      conditions: [{ when: 'against', otherwise: { exclude: ['againstPlugins'] } }],
       result: verification,
       async run({ env }, args) {
-        if (args.againstPlugins && !args.against)
-          reject('input.conflict', ['arguments', 'againstPlugins'], '비교할 선언을 함께 지정하세요.')
         const shared = args.against ? comparisonInputs(env) : env
         const doc = await readSource(shared, args)
         const first = await recordingTarget(shared, args.game, args.plugins)

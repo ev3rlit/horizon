@@ -41,6 +41,10 @@ export const createPort = operation({
     direction: portUseSchema.shape.direction,
     space: portSchema.shape.space.optional(),
   }),
+  conditions: [
+    { when: 'frequency', otherwise: { exclude: ['window'] } },
+    { when: 'direction', is: 'input', then: { require: ['frequency'] } },
+  ],
   result: terminal,
   async run({ env, command }, args) {
     const [owner, key, ...rest] = command.resource.id!.split('.')
@@ -48,10 +52,6 @@ export const createPort = operation({
     if (!address.success || rest.length)
       reject('port.address', ['resource', 'id'], 'entity.component 형식으로 주소를 지정하세요.')
     const { frequency, direction, space = 'scalar' } = args
-    if (frequency === undefined && args.window !== undefined)
-      reject('input.conflict', ['arguments', 'window'], '측정 구간에는 --frequency가 필요합니다.')
-    if (frequency === undefined && direction === 'input')
-      reject('input.required', ['arguments', 'frequency'], '입력 포트에는 틱 주기가 필요합니다.')
     const clock = frequency === undefined ? args.cadence : samplingClock({ ...args, frequency })
     const range = (await readSource(env, args)).interpret(rangeSchema.parse)
     if (typeof clock !== 'string' && direction === 'input')

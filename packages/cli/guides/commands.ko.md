@@ -37,6 +37,26 @@ everlight help set feature
 
 요청을 생성하는 도구에는 `command` 스키마를, 일반 JSON 응답을 읽는 도구에는 `response` 스키마를 제공한다. 두 선택자를 생략하면 공통 형식만 받는다. `--verb`와 `--resource`를 함께 지정하면 해당 동작의 식별자·인자·세션 조건과 성공 결과가 반영된다. 실패 응답에는 코어 오류와 선택적인 원문 위치·관찰 결과가 들어간다. NDJSON으로 구독할 때는 줄마다 `session-event`를 사용한다.
 
+### 저장 전에 옵션 조합 검사하기
+
+입력 파일을 열지 않고 명령을 저장할 때도 옵션 사이의 조건을 검사한다. 예를 들어 `convert`에는 `--to`가 필요하고, 두 수치를 더하는 `sum`에는 `--with`가 필요하다. `f32le` 바이너리를 읽는 명령에는 `--sample-rate`와 `--channels`를 둘 다 지정한다.
+
+```sh
+everlight help query meter
+everlight get schema command --verb query --resource meter --pass-through > pcm.command.schema.json
+everlight query meter -f examples/music.meter.yaml --pcm music.f32 \
+  --encoding f32le --sample-rate 48000 --channels 2 --emit-command > pcm.command.json
+everlight validate command -f pcm.command.json --json
+code=0
+everlight compose measure convert --stdin --emit-command --json > incomplete.json || code=$?
+test "$code" -eq 1
+node -e "const a=require('node:assert/strict'), e=require('./incomplete.json').error
+  a.equal(e.code,'input.required')
+  a.deepEqual(e.path,['arguments','to'])"
+```
+
+이 단계에서는 `music.f32`가 없어도 된다. 파일 내용과 범위, 다른 문서와의 연결은 실제 실행 시 검사한다. 여러 명령을 연결하면 `run pipeline`이 첫 단계를 실행하기 전에 모든 단계의 옵션을 검사한다.
+
 ## 등록한 패키지를 골라 의존성 확인하기
 
 ```sh

@@ -1,0 +1,117 @@
+import { z } from 'zod'
+import { flagName } from './options.js'
+import { parse, reject } from './protocol.js'
+
+const keys = z.array(z.string()).min(1).readonly().optional()
+const terms = z.strictObject({ require: keys, exclude: keys }).readonly()
+const condition = z
+  .strictObject({
+    when: z.string(),
+    is: z.union([z.string(), z.boolean()]).optional(),
+    then: terms.optional(),
+    otherwise: terms.optional(),
+  })
+  .readonly()
+export type ArgumentCondition = z.output<typeof condition>
+type Terms = z.output<typeof terms>
+
+function alternatives(args: z.ZodObject, { when, is, then, otherwise }: ArgumentCondition) {
+  function field(key: string) {
+    if (!Object.hasOwn(args.shape, key)) throw Error('Unknown condition argument ' + key)
+    const shape: z.ZodType = args.shape[key]
+    const absent = shape.safeParse(undefined)
+    if (absent.success && absent.data !== undefined)
+      throw Error('Conditions use explicitly provided arguments only: ' + key)
+    return shape
+  }
+  const input = field(when)
+  if (!then && !otherwise) throw Error('Empty condition for ' + when)
+  // Missing values take the alternative branch. For a value comparison,
+  // enumerate the other choices so JSON Schema readers need no custom keywords.
+  let other: false | { enum: (string | boolean)[] } = false
+  if (is !== undefined) {
+    const schema = z.toJSONSchema(input, { io: 'input' })
+    const choices = schema.type === 'boolean' ? [true, false] : schema.enum
+    if (!choices?.includes(is)) throw Error('Expected an enum or boolean choice for ' + when)
+    const remaining = choices.filter(
+      (value): value is string | boolean =>
+        value !== is && (typeof value === 'string' || typeof value === 'boolean'),
+    )
+    if (remaining.length) other = { enum: remaining }
+  }
+  function branch(active: boolean, terms?: Terms) {
+    const required = [...(terms?.require ?? [])]
+    const excluded = terms?.exclude ?? []
+    const names = [...required, ...excluded]
+    if (terms && (!names.length || names.includes(when) || new Set(names).size !== names.length))
+      throw Error('Invalid condition targets for ' + when)
+    for (const key of names) field(key)
+    const properties: Record<string, unknown> = Object.fromEntries(required.map((key) => [key, {}]))
+    for (const key of excluded) properties[key] = false
+    properties[when] = active ? (is === undefined ? {} : { const: is }) : other
+    if (active) required.push(when)
+    return { type: 'object', properties, required, additionalProperties: true }
+  }
+  return { anyOf: [branch(true, then), branch(false, otherwise)] }
+}
+
+function label(rule: ArgumentCondition) {
+  return flagName(rule.when) + (rule.is === undefined ? '' : ' ' + String(rule.is))
+}
+
+export function describeCondition(rule: ArgumentCondition) {
+  function words(terms: Terms) {
+    return [
+      ...(terms.require ? ['requires ' + terms.require.map(flagName).join(', ')] : []),
+      ...(terms.exclude ? ['excludes ' + terms.exclude.map(flagName).join(', ')] : []),
+    ].join(' and ')
+  }
+  const yes = rule.then ? label(rule) + ' ' + words(rule.then) : ''
+  const no = rule.otherwise ? 'Without ' + label(rule) + ' the command ' + words(rule.otherwise) : ''
+  return [yes, no].filter(Boolean).join('. ')
+}
+
+/** Project the same registration into the public JSON Schema and the
+ * executable Zod parser. Rules never open documents or call the handler. */
+export function withConditions<A extends z.ZodObject>(
+  args: A,
+  definitions?: readonly ArgumentCondition[],
+) {
+  if (!definitions) return { args }
+  const conditions = z.array(condition).min(1).readonly().parse(definitions)
+  const clauses = conditions.map((rule) => alternatives(args, rule))
+  const checked = args.superRefine((values, ctx) => {
+    for (const rule of conditions) {
+      const active =
+        rule.is === undefined ? Object.hasOwn(values, rule.when) : values[rule.when] === rule.is
+      const branch = active ? rule.then : rule.otherwise
+      if (!branch) continue
+      const conflict = branch.exclude?.find((key) => Object.hasOwn(values, key))
+      const key = conflict ?? branch.require?.find((key) => !Object.hasOwn(values, key))
+      if (!key) continue
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: describeCondition(rule),
+        params: { optionCode: conflict ? 'input.conflict' : 'input.required' },
+      })
+    }
+  })
+  const meta = args.meta()
+  const allOf = [...(Array.isArray(meta?.allOf) ? meta.allOf : []), ...clauses]
+  return { args: checked.meta({ ...meta, allOf }), conditions }
+}
+
+export function parseArguments<A extends z.ZodObject>(args: A, raw: unknown) {
+  try {
+    return parse(args, raw, ['arguments'])
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const first = error.issues[0]
+      const code = first.code === 'custom' && first.params?.optionCode
+      if (code === 'input.conflict' || code === 'input.required')
+        reject(code, ['arguments', String(first.path[1])], first.message)
+    }
+    throw error
+  }
+}

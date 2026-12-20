@@ -42,6 +42,7 @@ export function help(registry: Registry, [verb, kind]: string[]) {
         usage: usage(r.kind, op),
         summary: op.summary,
         aliases: r.aliases ?? [],
+        ...(op.conditions && { conditions: op.conditions }),
         options: [...fields(op)]
           .filter(([, f]) => Object.hasOwn(op.args.shape, f.key))
           .map(([flag, f]) => ({
