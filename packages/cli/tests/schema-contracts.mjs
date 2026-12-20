@@ -694,6 +694,33 @@ try {
     false,
   )
   const lift = examples + 'lift.track.yaml'
+  {
+    const pipe = (data) => ({ ...env, stdin: async () => JSON.stringify(data.value) })
+    const time = await success(['compile', 'playhead', '-f', arrivalFile, '--emit', 'time'])
+    const height = await success(['connect', 'track', '-f', lift, '--signal', '-'], pipe(time))
+    const input = ['signal', '-f', arrivalFile, '--signal', '-']
+    const info = await success(['describe', ...input], pipe(height))
+    const range = await success(['describe', ...input, '--emit', 'range'], pipe(height))
+    assert.deepEqual(info.value.output, range.value)
+    const query = ['query', ...input, '--tick', '1000000']
+    const reading = await success(query, pipe(height))
+    const measure = await success([...query, '--emit', 'quantity'], pipe(height))
+    const scalar = await success([...query, '--emit', 'value'], pipe(height))
+    assert.equal(reading.value.value, 2)
+    assert.equal(measure.value.value, scalar.value)
+    const bad = structuredClone(reading)
+    bad.value.origin.unit[1] = -1
+    sample(key('query', 'signals', 'response'), 'negative signal path', bad, false)
+    sample(
+      key('query', 'signals', 'command'),
+      'simultaneous time and tick',
+      request([...query, '--at', '1s']),
+      false,
+    )
+    const incomplete = request(['describe', ...input])
+    delete incomplete.arguments.signal
+    sample(key('describe', 'signals', 'command'), 'missing signal pipeline', incomplete, false)
+  }
   for (const verb of ['validate', 'compile', 'connect', 'inspect', 'query']) {
     const output = await success([
       verb,

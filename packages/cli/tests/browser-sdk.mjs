@@ -510,6 +510,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([stride, await get(join(dir, stride))])
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
+  const liftSignal = 'height.signal.json'
+  const liftTime = cli(['compile', 'playhead', '-f', arrival, '--emit', 'time']).value
+  const heightSignal = JSON.stringify(
+    cli(['connect', 'track', '-f', lift, '--signal', '-'], 0, JSON.stringify(liftTime)).value,
+  )
+  await writeFile(join(dir, liftSignal), heightSignal)
+  files.push([liftSignal, heightSignal])
   const stageGame = 'platform-source.json'
   const stageDoc = cli(['create', 'game', '-f', builtins + 'stage.entity.yaml']).value
   await writeFile(join(dir, stageGame), JSON.stringify(stageDoc))
@@ -625,6 +632,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'replay',
       resource: { kind: 'playhead' },
       arguments: { file: liftClock, replay: liftInputs, at: '1500ms' },
+    },
+    {
+      ...request,
+      requestId: 'lift-range',
+      verb: 'describe',
+      resource: { kind: 'signals' },
+      arguments: { file: arrival, signal: liftSignal },
+    },
+    {
+      ...request,
+      requestId: 'lift-height',
+      verb: 'query',
+      resource: { kind: 'signals' },
+      arguments: { file: arrival, signal: liftSignal, tick: 1000000, emit: 'quantity' },
     },
     {
       ...request,
@@ -1407,6 +1428,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
+    assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])
+    assert.deepEqual(byId.get('lift-height').value, { kind: 'quantity', unit: 'm', value: 2 })
     assert.equal(byId.get('lift-marker').value.due, 1625000)
     assert.equal(byId.get('lift-open').value[0].name, 'open')
     const clock = byId.get('lift-preview').value.playhead.state

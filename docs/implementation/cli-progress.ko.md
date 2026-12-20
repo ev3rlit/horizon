@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H110 · 공개 신호의 읽기 계획과 단위가 있는 결과
+
+- `packages/cli/src/{core-signals,declarations,signal-observation}.ts`, `tests/{signal-observation.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `80b2330`의 `observeSignal`로 `describe signal`은 실행 없이 포트·범위·시계·원점을, `query signal`은 실제 상태에서 읽은 값과 시각을 반환한다. `--emit range|quantity|value`로 다른 명령에 전달한다. 표본 저장이 필요한 신호를 정적 계산으로 대체하지 않는다.
+- 추가 전 네 테스트 모두 실패. SDK 테스트의 프로젝트 기준 경로를 실제 디스크 루트로 맞춘 뒤 전용 tsc와 `node --import tsx --test packages/cli/tests/{signal-observation,signals,signal-authoring,animated-signal,observations,observation-locations,query-ticks,command-schema}.test.ts` 35건 통과. 정지 중 0.625m, 1초 2m, 스냅샷 복귀 뒤 1.5초 4m 확인. 세션과 스냅샷 바이트 보존, 권한 거부 전 입력 무소비, `signal.sampleRequiresState`와 `signal.outOfRange` 원문 범위 확인. 안내서 파이프 결과 200cm. `npm --prefix packages/cli run test:schemas` 666개 컴파일, 674건 승인·802건 거부.
+- 다음은 전체 회귀와 설치본 Worker 비교다. 새 UI 출력 연동 `cace734`에서 회전하는 패널을 CLI로 읽을 수 있는지 확인한다. 실행 전·후의 각도와 실패 위치가 코어 결과와 일치해야 한다.
+
 ## 2026-12-20 KST · H109 · 실제로 바뀐 열만 감지하는 규칙
 
 - `packages/cli/src/{core-rules,triggers,members}.ts`와 `examples/health.{game.yaml,replay.json}`, `tests/{transitions.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, 명령 가이드. `dd411ca`의 공개 `changed`·`increased`·`decreased`와 방향 스키마가 있으면 `create trigger changed Beacon.health --direction decrease`를 등록한다. 지역 참조, 다른 엔티티, 관계를 통한 열을 지원한다. `explain rule`의 `watches`는 행동이 읽은 열과 구별된다.

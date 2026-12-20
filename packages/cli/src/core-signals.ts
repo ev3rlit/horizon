@@ -8,6 +8,8 @@ export {
   inlet,
   inletSchema,
   signal,
+  observeSignal,
+  type SignalObservation,
   portSchema,
   portUseSchema,
 } from '../../../src/engine/signals/index.js'

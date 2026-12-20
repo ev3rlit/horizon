@@ -51,6 +51,7 @@ import { memberResources } from './members.js'
 import { portResource } from './ports.js'
 import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
+import { signalObservations } from './signal-observation.js'
 import { composeMotion, createMeter, createMotion, floor } from './physical-authoring.js'
 import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
@@ -142,7 +143,7 @@ const executables = {
       signal: signalSchema,
       'signal-binding': signalsSchema.shape.bindings.element,
     },
-    recipes: signalRecipes,
+    recipes: [...signalRecipes, ...signalObservations],
   },
 }
 const entity = gameSchema.shape.entities.element

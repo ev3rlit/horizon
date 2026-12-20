@@ -1113,6 +1113,30 @@ node -e "const a=require('node:assert/strict'), v=require('./lift.resume.json').
 - `--emit time`은 초 단위 신호로 트랙·클립·블렌드 트리의 `--signal`에 연결한다. `--emit playing`은 0 또는 1의 정규화 신호다. `--emit position`은 정수 마이크로초 위치를 읽는 참조식이다.
 - 예제 입력은 1.25초에 `scrub`으로 0.125초 위치를 지정한다. 1.5초에는 375,000 µs가 되고 1.75초에 `reset`으로 0에서 정지한다. `validate source`는 재생하지 않으며 `preview source`는 지정 시점까지 재생한 상태를 보여 준다.
 
+### 수신기 없이 승강대 높이 읽기
+
+재생 시계가 공개하는 경과 시간에 0~4m 트랙을 연결한다. 시계는 0.25초에서 0.75초까지 멈춘다. 게임 시각이 1초일 때 트랙 위치는 0.5초이고 높이는 2m다.
+
+```sh
+lift=examples/arrival.playhead.yaml
+everlight compile playhead -f "$lift" --emit time --pass-through |
+  everlight connect track -f examples/lift.track.yaml --signal - --pass-through > height.signal.json
+everlight describe signal -f "$lift" --signal height.signal.json --json > height.info.json
+everlight query signal -f "$lift" --signal height.signal.json --at 500ms --json > lift.paused.json
+everlight query signal -f "$lift" --signal height.signal.json --tick 1000000 --emit quantity --pass-through |
+  everlight compose measure convert --stdin --to cm --pass-through |
+  everlight query measure --stdin --pass-through > height.cm.json
+node -e "const a=require('node:assert/strict'),info=require('./height.info.json').value
+  a.deepEqual(info.reads,['Lift.elapsed'])
+  a.deepEqual(info.output,{unit:'m',min:0,max:4})
+  a.equal(require('./lift.paused.json').value.value,0.625)
+  a.deepEqual(require('./height.cm.json'),{kind:'quantity',unit:'cm',value:200})"
+```
+
+- `describe signal`은 게임을 실행하지 않고 공개 포트와 신호의 호환성을 검사한다. `origin`은 단위와 좌표계를 정한 신호 내부 경로다. `--emit range`로 결과 범위만 꺼낸다.
+- `query signal`은 지정한 시점의 `time`, `tick`과 `value`를 함께 준다. `--emit value`는 숫자만, `--emit quantity`는 단위를 담은 수량을 반환한다. `-f`에 스냅샷을 줄 수 있다. 저장된 시점을 읽을 때는 파일과 시각 대신 `--session 이름`을 쓴다.
+- 관찰할 수 있는 대상은 공개한 출력이다. 별도 표본을 저장해야 하는 `atTick` 단계는 `signal.sampleRequiresState`로 거부한다. 이때는 수신기를 연결한 `signals` 선언으로 재생한다.
+
 ### 다음 마커까지 진행하기
 
 승강대는 0.5초 동안 멈춘다. 게임 시각 875ms에서 승강대의 재생 위치는 375ms다. 도착음은 재생 위치 500ms를 통과할 때 울린다.
