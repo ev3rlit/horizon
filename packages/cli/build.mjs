@@ -40,6 +40,7 @@ const api = new Map([
   ['units', 'units'],
   ['field', 'field'],
   ['inspection', 'inspection'],
+  ['audio', 'audio'],
   ['vfx', 'vfx'],
   ['animation', 'animation'],
   ['signals', 'signals'],

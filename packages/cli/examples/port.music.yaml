@@ -1,0 +1,41 @@
+kind: music
+version: 1
+id: Port
+parts:
+  - kind: music
+    version: 1
+    id: Combat
+    parts:
+      - kind: stem
+        id: ambient
+      - kind: stem
+        id: battle
+      - kind: onOutput
+        id: engage
+        fade:
+          kind: crossfade
+          target: battle
+          duration: 2
+        entity: Watch
+      - kind: onOutput
+        id: clear
+        fade:
+          kind: crossfade
+          target: ambient
+          duration: 5
+  - kind: stem
+    id: siren
+  - kind: onOutput
+    id: alarm
+    fade:
+      kind: crossfade
+      target: siren
+      duration: 1
+  - kind: replaceRoute
+    route:
+      kind: onOutput
+      id: clear
+      fade:
+        kind: crossfade
+        target: ambient
+        duration: 3

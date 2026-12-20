@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124a · 적응형 음악의 음원 순서, 발신자와 전환 편집
+
+- `packages/cli/src/{core-audio,index,music,music-plan}.ts`와 `build.mjs`, `examples/port.music.yaml`, `tests/{music.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [항구 예제](../../packages/cli/guides/commands.ko.md#게임-출력에-반응하는-음악-살펴보기). 공개 `everlight-engine/audio`의 `compileMusicResult`와 `inspectMusic`으로 `validate|compile|inspect|explain music`을 연결했다. 중첩한 선언의 활성 음원 순서, 발신자·대상·기간과 편집 전후 주소를 반환한다.
+- 사전 3건 실패(예제 미생성 포함). 전용 tsc와 `node --import tsx --test packages/cli/tests/{music,inspection,completion-conditions,command-schema}.test.ts` 18건, `npm --prefix packages/cli run test:schemas` 882개 컴파일·1,182건 승인·1,108건 거부. 새 예제와 링크 105개 통과. `Watch` 발신자, 5초에서 3초로 교체한 `clear` 규칙과 같은 이름의 음원·규칙 분리, 정밀도와 용량 오류의 원문 위치 및 패널을 실제 코어·기준 검사기와 대조했다.
+- `77c2c3e` 설치본 검사는 진행 중이다. 코어 세션의 `477786a`가 `src/{core,locations,review}.ts`와 `tests/music-review.test.ts`를 따로 커밋했다. 이 변경을 유지한다. 다음은 모음별 원문 자동완성·진단과 중첩한 교체 직전의 정의 이동을 확인하고, 재생 기록에서 출력 전환이 겹치는 시각의 게인을 검증한다.
+
 ## 2026-12-20 KST · H123c 보완 · 클린 체크아웃과 설치 패키지에 Scout 명령 예제 포함
 
 - `b21fa54`의 `git archive` 사본에서 `test:browser`가 Worker 시작 직전 `ENOENT`로 실패했다. 같은 사본에서 `node --import tsx --test --test-name-pattern 'argv, JSON file' packages/cli/tests/requests.test.ts`로 재현했다. 이 체크아웃에만 있는 `docs/features/verb-first-cli/inspect-scout.command.json`을 테스트가 직접 읽기 때문이었다. 그 파일을 변경하거나 스테이징하지 않고 동일한 `packages/cli/examples/inspect-scout.command.json`을 배포한다.

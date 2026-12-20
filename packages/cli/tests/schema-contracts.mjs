@@ -1391,6 +1391,23 @@ try {
     },
   )
   {
+    const args = ['music', '-f', examples + 'port.music.yaml']
+    await success(['validate', ...args])
+    const ir = await success(['validate', ...args, '--pass-through'])
+    assert.deepEqual((await success(['compile', ...args])).value, ir.value)
+    const view = await success(['inspect', ...args])
+    const origins = await success(['explain', ...args])
+    for (const key of ['stems', 'routes', 'steps']) {
+      assert.deepEqual((await success(['compile', ...args, '--emit', key])).value, view.value.music[key])
+    }
+    const wrongSlot = structuredClone(view)
+    wrongSlot.value.music.routes[0].target = -1
+    sample(key('inspect', 'music', 'response'), 'negative stem index', wrongSlot, false)
+    const wrongEdit = structuredClone(origins)
+    wrongEdit.value.steps.at(-1).scope = 'command'
+    sample(key('explain', 'music', 'response'), 'unrecognized music edit scope', wrongEdit, false)
+  }
+  {
     const contact = contactInputs(examples + 'plate.domain.json')
     for (const [, argv, expected] of contact.examples) {
       const out = await success(argv, {

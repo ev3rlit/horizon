@@ -1413,6 +1413,29 @@ node -e "require('node:assert/strict').deepEqual(require('./slope.json').value,
 - 중앙 격자의 X와 Z 좌표(미터)를 유지한다. 결과는 침식 등 월드 가공 전의 고도다. 주변 지형은 읽지 않는다.
 - 각 축에서 2개 이상의 표본을 고른다. 세제곱 보간에 필요한 한 칸 여백까지 포함해 `(columns + 2) × (rows + 2)`가 65,536 이하여야 한다. 이웃 구역을 이어 읽으려면 한쪽의 마지막 열이나 행을 다음 구역의 시작으로 삼는다. 여백은 조회 범위에서 제외된다.
 
+## 게임 출력에 반응하는 음악 살펴보기
+
+`examples/port.music.yaml`에서는 `Watch`가 `engage`를 내면 2초 동안 전투 음악으로 전환한다. `Port`는 기본 `Combat`을 포함하고 경보음을 더한다. `clear` 신호를 받았을 때 일상 음악으로 돌아가는 시간은 5초에서 3초로 바꿨다.
+
+```sh
+everlight validate music -f examples/port.music.yaml --pass-through |
+  everlight compile music --stdin --pass-through > port.music.json
+everlight compile music -f port.music.json --emit routes --pass-through > port-routes.json
+everlight explain music -f examples/port.music.yaml --pass-through > port-origins.json
+everlight create readout watch --label '발신자' --path '["routes",0,"entity"]' --pass-through |
+  everlight create inspection Signals --with - --pass-through |
+  everlight inspect music -f port.music.json --inspector - --pass-through > port-summary.json
+node -e "const a=require('node:assert/strict'), r=require('./port-summary.json')
+  a.deepEqual(r.music.stems.map(s=>s.id),['ambient','battle','siren'])
+  a.deepEqual(require('./port-routes.json').map(s=>[s.id,s.target,s.duration]),
+    [['engage',1,2],['clear',0,3],['alarm',2,1]])
+  a.equal(r.inspection.values[0].value,'Watch')
+  const edit=require('./port-origins.json').steps.at(-1)
+  a.deepEqual(edit.previous.source,['parts',0,'parts',3])"
+```
+
+`compile music --emit stems|routes|steps`에서 `target`은 0부터 시작하는 음원 인덱스이고 `duration`은 초다. 첫 음원이 게인 1로 시작한다. 음원과 출력 이름은 겹칠 수 있어 `steps[].scope`가 `stem`인지 `route`인지도 확인한다. `explain music`은 중첩한 원본과 교체·삭제 직전 정의의 원문 범위를 함께 표시한다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
