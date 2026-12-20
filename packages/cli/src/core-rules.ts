@@ -15,6 +15,11 @@ export const captured =
       }
     : undefined
 
+export const reported =
+  typeof composition.reported === 'function' && composition.errorDetailSchema
+    ? { build: composition.reported, id: composition.errorDetailSchema.shape.id }
+    : undefined
+
 export const reasons =
   composition.reasonSchema &&
   composition.errorDetailSchema &&
@@ -85,6 +90,9 @@ export {
   multiply,
   not,
   or,
+  onError,
+  recover,
+  type Handler,
   payload,
   sine,
   squareRoot,

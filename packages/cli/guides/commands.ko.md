@@ -559,6 +559,39 @@ everlight validate effect -f mill.reserve.json --json
 
 `compose effect ensure`의 `--with`에는 조건식이 필요하다. 무조건 거부하려면 `compose effect reject -f mill.short.json`, 실패로 처리하려면 `compose effect fail -f mill.short.json`을 사용한다. 관측값 계산 자체가 실패하면 그 앞의 값과 `context.failedDetail`, 원인 오류를 확인한다.
 
+### 저장 후 복구 처리기에서 부족한 양 계산하기
+
+주문 7개에서 거부 직전 남은 4개를 뺀다. 처리기가 125ms를 기다리는 도중에 저장해도 부족분은 3개다. 앞 절의 `mill.reserve.json`을 사용한다.
+
+```sh
+everlight create formula reported ordered --pass-through > mill.ordered.json
+everlight create formula reported available --pass-through |
+  everlight compose formula multiply --stdin --value -1 --pass-through |
+  everlight compose formula add -f mill.ordered.json --with - --pass-through |
+  everlight create effect emit missing --expression - --pass-through > mill.missing.json
+everlight create effect wait 125ms --pass-through |
+  everlight compose effect sequence --stdin --with mill.missing.json --pass-through |
+  everlight create handler mill.short --kind rejection --stdin --pass-through |
+  everlight compose effect recover -f mill.reserve.json --with - --pass-through > mill.recover.json
+everlight create trigger event bake --pass-through |
+  everlight create rule bake --stdin --effects mill.recover.json --pass-through > mill.bake.json
+everlight create entity Mill --pass-through > mill.entity.json
+everlight create component grain --initial 6 --pass-through |
+  everlight compose entity Mill -f mill.entity.json --with - --pass-through |
+  everlight compose entity Mill --stdin --with mill.bake.json --pass-through |
+  everlight create game --stdin --pass-through > mill.game.json
+everlight create replay --game mill.game.json --event bake --at 0s --value 7 --pass-through |
+  everlight create snapshot -f mill.game.json --replay - --at 100ms --pass-through > mill.wait.json
+everlight inspect snapshot -f mill.wait.json --at 125ms --json > mill.done.json
+node -e "const a=require('node:assert/strict'),r=require('./mill.done.json').value
+  a.equal(r.state.values['Mill.grain'],6)
+  a.deepEqual(r.outputs.map(e=>[e.name,e.value]),[['missing',3]])"
+```
+
+`reported`는 가장 가까운 복구 처리기가 받은 오류의 수치만 읽는다. 이름이 없을 때 사용할 상수는 `--value 0`, 식은 `--fallback mill.grain.json`으로 지정한다. 이미 기록된 0은 그대로 읽는다. 대체값이 없으면 `recovery.missingDetail`과 원래 오류가 함께 남는다. 처리기 밖에서 사용하면 게임 컴파일 단계에서 `recovery.scope`가 발생한다.
+
+`compose handler -f first.json --with next.json`으로 여러 처리기를 묶을 수 있다. 같은 코드에 대해 `--kind rejection`처럼 구체적인 처리기를 앞에 둔다. 먼저 일치하는 처리기가 뒤의 처리기를 가리면 컴파일러가 `recovery.shadowed`로 진단한다. `explain failures -f mill.game.json --locations`로 가능한 경로를 실행 전에 확인한다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H132b · 저장한 복구 처리기의 수치와 분기 보존
+
+- `src/{core-rules,effect-authoring,expression-authoring,index}.ts`에서 `create formula reported`, `create handler`, `compose handler`와 `compose effect recover`를 연결했다. `--value`와 `--fallback`을 동시에 허용하지 않고 식 파일이 있을 때만 파일 권한을 요구한다. `reported`가 없는 배포본에는 이 옵션과 모드를 노출하지 않는다. `Handler`는 공개 타입과 기존 오류 코드·종류·효과 목록으로 구조를 검사하고, 처리기 순서·범위와 대기 재개는 실제 컴파일러와 복원 API가 판정한다.
+- `tests/{recovery-authoring.test.ts,schema-contracts.mjs}`, README, 명령 가이드를 갱신했다. 등록 전 3건 실패. 옵션 타입과 `recovery.scope`의 위치 기대치(`value.id`)를 고친 뒤 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{recovery-authoring,completion-conditions,expression-authoring,failures}.test.ts` 18/18 통과. 자동완성 112개 명령의 부분 입력 10,474개, `npm --prefix packages/cli run test:schemas` 1,033종 수락 1,564건·거절 1,506건, 가이드 실행과 링크 138개 통과.
+- 주문 7에서 재고 4를 읽고 6으로 롤백했다. 100ms 체크포인트는 직접 실행과 같고 125ms에 부족한 3만 한 번 알렸다. 잡은 오류 종류를 바꾼 사본은 `validate snapshot`과 `inspect snapshot` 모두 코어와 같은 `runtime.continuation`으로 거절했다. 관측값 0과 누락을 구분하고 `recovery.missingDetail`과 원인의 위치도 각각 보존한다. 다음은 코어 `0120276`에서 복구 규칙이 참조하는 원문의 위치를 CLI·언어 서버·설치 SDK로 대조하는 일이다.
+
 ## 2026-12-20 KST · H132a · 거부 판단을 설명하는 식과 사유 합성
 
 - `src/{core-rules,reason-authoring,effect-authoring,index}.ts`가 공개 `detail`·`reason`·`ensure`·`reject`·`fail`을 등록한다. `create detail`은 수치 또는 식을, `create reason`과 `compose reason`은 순서가 있는 관측값을 받는다. `compose effect ensure`에는 조건식을 요구한다. 이전 배포본에 빌더 또는 스키마가 없으면 이 조합을 등록하지 않는다. `tests/{fragments.ts,reason-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드, README에 검증 경로를 추가했다.

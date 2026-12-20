@@ -891,6 +891,45 @@ try {
     }
   }
   {
+    const input = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+    const reported = await success(['create', 'formula', 'reported', 'ordered'])
+    await success(['create', 'formula', 'reported', 'ordered', '--value', '0'])
+    await success(
+      ['create', 'formula', 'reported', 'ordered', '--fallback', '-'],
+      input({ kind: 'payload' }),
+    )
+    const report = await success(
+      ['create', 'effect', 'emit', 'missing', '--expression', '-'],
+      input(reported.value),
+    )
+    const handler = ['create', 'handler', 'mill.short', '--stdin']
+    const first = await success([...handler, '--kind', 'rejection'], input(report.value))
+    const second = await success(handler, input([report.value]))
+    const both = await success(['compose', 'handler', '-f', 'first.json', '--with', '-'], {
+      ...input(second.value),
+      read: async () => JSON.stringify(first.value),
+    })
+    const body = { kind: 'reject', code: 'mill.short', details: [{ id: 'ordered', value: 7 }] }
+    await success(['compose', 'effect', 'recover', '-f', 'body.json', '--with', '-'], {
+      ...input(both.value),
+      read: async () => JSON.stringify(body),
+    })
+    const invalid = structuredClone(first)
+    invalid.value.effects = []
+    sample(key('create', 'handler', 'response'), 'empty recovery body', invalid, false)
+    for (const argv of [
+      [...handler, '--kind', 'invariant'],
+      ['create', 'formula', 'reported'],
+      ['create', 'formula', 'reported', 'missing', '--value', '0', '--fallback', '-'],
+      ['create', 'formula', 'literal', '--value', '0', '--fallback', 'expr.json'],
+      ['compose', 'effect', 'recover', '--stdin'],
+    ]) {
+      const cmd = request(argv)
+      assert.equal((await execute(cmd, env, registry)).ok, false)
+      sample(key(cmd.verb, cmd.resource.kind, 'command'), argv.join(' '), cmd, false)
+    }
+  }
+  {
     const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }
     const actions = []
     for (const mode of ['set', 'increment', 'emit', 'wait'])

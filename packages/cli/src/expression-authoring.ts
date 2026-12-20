@@ -17,6 +17,7 @@ import {
   not,
   or,
   payload,
+  reported,
   sine,
   squareRoot,
 } from './core-rules.js'
@@ -29,19 +30,33 @@ import { inputFile, parse, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
 const operand = ['arguments', 'operand']
+const recoveryModes = reported ? (['reported'] as const) : ([] as const)
 const create = operation({
   verb: 'create',
   effect: 'read',
   permissions: ['read'],
-  summary: 'Declare a component reference, literal, payload, simulation clock or sine wave',
+  argumentPermissions: reported ? { fallback: ['filesystem'] } : undefined,
+  summary: reported
+    ? 'Declare a reference, literal, payload, clock, sine wave or caught value'
+    : 'Declare a component reference, literal, payload, simulation clock or sine wave',
   positional: ['mode', 'operand'],
   args: z.strictObject({
-    mode: z.enum(['ref', 'literal', 'payload', 'game-time', 'game-tick', 'sine']),
+    mode: z.enum(['ref', 'literal', 'payload', 'game-time', 'game-tick', 'sine', ...recoveryModes]),
     operand: text
-      .describe('Component, Entity.component, optional payload field or sine period')
+      .describe(
+        reported
+          ? 'Component, Entity.component, payload field, detail name or sine period'
+          : 'Component, Entity.component, optional payload field or sine period',
+      )
       .optional(),
     via: entityId.describe('Relation to the referenced entity').optional(),
-    value: z.number().describe('Numeric literal').optional(),
+    value: z
+      .number()
+      .describe(reported ? 'Numeric literal or fallback for a missing detail' : 'Numeric literal')
+      .optional(),
+    ...(reported && {
+      fallback: inputFile('Formula used only for a missing detail (- for stdin)').optional(),
+    }),
     phase: z.number().describe('Sine phase in radians (default 0)').optional(),
     passThrough,
   }),
@@ -52,12 +67,23 @@ const create = operation({
       when: 'mode',
       is: 'literal',
       then: { require: ['value'], exclude: ['operand'] },
-      otherwise: { exclude: ['value'] },
     },
+    { when: 'value', then: { choices: { mode: ['literal', ...recoveryModes] } } },
+    ...(reported
+      ? [
+          {
+            when: 'mode',
+            is: 'reported',
+            then: { require: ['operand'] },
+            otherwise: { exclude: ['fallback'] },
+          },
+          { when: 'fallback', then: { exclude: ['value'] } },
+        ]
+      : []),
     ...['game-time', 'game-tick'].map((is) => ({ when: 'mode', is, then: { exclude: ['operand'] } })),
   ],
   result: expressionSchema,
-  run(_, args) {
+  async run({ env }, args) {
     switch (args.mode) {
       case 'ref':
         return componentLocation(args.operand!, args.via)
@@ -65,6 +91,14 @@ const create = operation({
         return args.value!
       case 'payload':
         return payload(args.operand === undefined ? undefined : parse(entityId, args.operand, operand))
+      case 'reported': {
+        const id = parse(reported!.id, args.operand, operand)
+        const fallback =
+          typeof args.fallback === 'string'
+            ? (await readOperand(env, args.fallback, 'fallback')).interpret(expressionSchema.parse)
+            : args.value
+        return reported!.build(id, fallback)
+      }
       case 'game-time':
         return gameTime()
       case 'game-tick':

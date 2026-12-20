@@ -1,6 +1,18 @@
 import { z } from 'zod'
-import { expressionSchema, gameSchema, conditionSchema } from './core.js'
-import { atomic, emit, increment, parallel, reasons, sequence, set, wait } from './core-rules.js'
+import { expressionSchema, gameSchema, conditionSchema, errorCode, errorKind } from './core.js'
+import {
+  atomic,
+  emit,
+  increment,
+  parallel,
+  reasons,
+  sequence,
+  set,
+  wait,
+  onError,
+  recover,
+  type Handler,
+} from './core-rules.js'
 import { componentLocation } from './component-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
@@ -16,6 +28,57 @@ const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
 const changes = { set, increment }
 const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
+
+// The public engine exports Handler as a type. Use the same selectors and
+// rule effect list for detached fragments. Binding happens in compileGame.
+const handler = z.strictObject({
+  code: errorCode,
+  kind: errorKind.optional(),
+  effects: list.meta({ 'x-everlight-binds': 'error' }),
+}) satisfies z.ZodType<Handler>
+const handlerList = z.array(handler).min(1).max(64)
+const handlerParts = orderedParts(handler, handlerList)
+const alternatives = inputFile('One handler or a list in selection order (- for stdin)')
+
+export const handlers: Resource = {
+  kind: 'handler',
+  aliases: ['handlers'],
+  summary: 'Effects selected by an error code and optional kind',
+  schemas: { handler, handlers: handlerParts.schema },
+  operations: [
+    operation({
+      ...readFile,
+      verb: 'create',
+      id: 'required',
+      identifier: errorCode.describe('Code to handle'),
+      summary: 'Handle a matching error with one effect or an ordered list',
+      args: z.strictObject({
+        ...source,
+        kind: errorKind.exclude(['invariant']).describe('Match only this recoverable kind').optional(),
+        passThrough,
+      }),
+      result: handler,
+      async run({ env, command }, args) {
+        const actions = effectParts.read(await readSource(env, args))
+        return onError({ code: command.resource.id!, kind: args.kind }, actions)
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'compose',
+      summary: 'Append handlers without reordering the first match',
+      args: z.strictObject({ ...source, with: alternatives, passThrough }),
+      result: handlerList,
+      async run({ env }, args) {
+        const files = comparisonInputs(env)
+        const left = handlerParts.read(await readSource(files, args))
+        const extra = await readOperand(files, args.with, 'with')
+        const right = handlerParts.read(extra)
+        return extra.interpret(() => handlerList.parse([...left, ...right]))
+      },
+    }),
+  ],
+}
 
 export const effects: Resource = {
   kind: 'effect',
@@ -65,24 +128,27 @@ export const effects: Resource = {
       verb: 'compose',
       positional: ['mode'],
       summary: reasons
-        ? 'Group actions, or bind a reason to a refusal, failure or checked predicate'
-        : 'Group actions with explicit sequence, parallel or atomic semantics',
+        ? 'Group actions, attach handlers, or bind a reason to ensure, reject or fail'
+        : 'Group actions or attach recovery handlers',
       args: z.strictObject({
         ...source,
-        mode: z.enum(['sequence', 'parallel', 'atomic', ...refusalModes]),
+        mode: z.enum(['sequence', 'parallel', 'atomic', 'recover', ...refusalModes]),
         with: inputFile(
           reasons
-            ? 'Predicate for ensure, or more actions for a group (- for stdin)'
-            : 'Additional effect or ordered list (- for stdin)',
+            ? 'Predicate for ensure, handlers for recover, or more actions (- for stdin)'
+            : 'Handlers for recover, or more actions (- for stdin)',
         ).optional(),
         passThrough,
       }),
-      conditions: reasons
-        ? [
-            { when: 'mode', is: 'ensure', then: { require: ['with'] } },
-            ...['reject', 'fail'].map((is) => ({ when: 'mode', is, then: { exclude: ['with'] } })),
-          ]
-        : undefined,
+      conditions: [
+        { when: 'mode', is: 'recover', then: { require: ['with'] } },
+        ...(reasons
+          ? [
+              { when: 'mode', is: 'ensure', then: { require: ['with'] } },
+              ...['reject', 'fail'].map((is) => ({ when: 'mode', is, then: { exclude: ['with'] } })),
+            ]
+          : []),
+      ],
       result: item,
       async run({ env }, args) {
         const files = comparisonInputs(env)
@@ -95,6 +161,7 @@ export const effects: Resource = {
         }
         const actions = effectParts.read(base)
         const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
+        if (args.mode === 'recover') return recover(actions, handlerParts.read(extra!))
         const rest = extra ? effectParts.read(extra) : []
         const diagnose = orderedOrigins('effects', base, actions.length, true, extra)
         const group = groups[args.mode]
