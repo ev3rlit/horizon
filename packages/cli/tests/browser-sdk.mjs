@@ -516,6 +516,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'platform-curve',
+      verb: 'preview',
+      resource: { kind: 'source' },
+      arguments: { file: lift, at: '1.75s' },
+    },
+    {
+      ...request,
       requestId: 'platform-formula',
       verb: 'connect',
       resource: { kind: 'track' },
@@ -1078,6 +1085,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       unit: 'm',
       value: 0.625,
     })
+    const curve = byId.get('platform-curve').value.track.preview
+    assert.equal(curve.position, 0.25)
+    assert.deepEqual(curve.ticks, [0, 1000000])
+    assert.deepEqual(curve.values, [0, 4])
     assert.equal(byId.get('platform-formula').value.id, 'animation.sample')
     assert.deepEqual(byId.get('support-stone').value, JSON.parse(supported))
     const impact = byId.get('touchdown').value

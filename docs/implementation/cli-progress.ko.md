@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H87a · Studio와 같은 키프레임 열과 원문 위치
+
+- `packages/cli/src/{core-animation,track-contracts,review,tracks}.ts`, `tests/{track-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `preview source`가 `track`의 요약과 시간·값·보간 열을 보존한다. `validate source`에서는 요약만 조회한다. `get schema track-preview`는 수치 열의 타입을 공유한다.
+- 처음 두 비교에서 미등록 미리보기 응답과 접두어를 입력한 채 전체 추천을 기대한 테스트 실패를 확인했다. 스키마를 추가하고 전체 추천은 이름의 첫 위치에서 확인했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{track-review,tracks,part-review,spatial-review,review,preview}.test.ts` 16건 통과. Studio `reviewSource`와 JSON·YAML 결과가 같고 한글·이모지·BOM·CRLF 입력에서도 잘못된 시각을 정확히 가리킨다. `npm --prefix packages/cli run test:schemas`는 566개 컴파일, 수락 352건·거부 597건 통과.
+- H87 설치본 `npm --prefix packages/cli run test:browser`의 예제 91개·링크 66개, 착지와 트랙 수식을 포함한 Worker 요청 85건 통과(`phase-h87-browser.json`). 이번 곡선 미리보기 Worker 사례는 다음 설치 검사에 포함한다. 다음은 단위 계산식을 보존한 키프레임과 트랙 합성, 추가 키의 진단 위치를 검증한다.
+
 ## 2026-12-20 KST · H87 · 키프레임 트랙 조사와 시뮬레이션 시각 수식
 
 - `packages/cli/src/{core-animation,tracks,index}.ts`와 `build.mjs`, `examples/lift.track.yaml`, `tests/{tracks.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `validate|compile|inspect|query track`은 `compileTrackResult`·`inspectTrack`·`plan.read`를 사용한다. `connect track`은 기본 `gameTime()` 또는 별도 시간 식을 사용하는 `sampleTrack` 수식을 반환한다. 설치 시 공개 `everlight-engine/animation`에 연결한다.

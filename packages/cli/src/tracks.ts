@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { expressionSchema, quantitySchema, rangeSchema } from './core.js'
+import { expressionSchema, quantitySchema } from './core.js'
+import { trackSummary as summary, trackPreview } from './track-contracts.js'
 import {
   compileTrackResult,
   inspectTrack,
@@ -14,13 +15,6 @@ import { inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const kind = trackSchema.shape.kind
-const summary = z.strictObject({
-  unit: trackSchema.shape.unit,
-  mode: trackSchema.shape.mode,
-  duration: trackSchema.shape.keys.element.shape.at,
-  bounds: rangeSchema,
-  keys: z.int().positive(),
-}) satisfies z.ZodType<ReturnType<typeof inspectTrack>>
 const input = z.strictObject({ ...source, passThrough })
 const at = text.describe('Elapsed seconds or duration')
 async function prepare(env: Environment, args: Source) {
@@ -32,7 +26,7 @@ export const track: Resource = {
   kind: 'track',
   aliases: ['tracks'],
   summary: 'Keyframes in one physical unit, sampled on the simulation clock',
-  schemas: { track: trackSchema, 'track-summary': summary },
+  schemas: { track: trackSchema, 'track-summary': summary, 'track-preview': trackPreview },
   operations: [
     operation({
       ...readFile,

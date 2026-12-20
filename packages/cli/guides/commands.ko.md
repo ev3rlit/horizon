@@ -223,7 +223,7 @@ everlight validate source -f works/expedition.compose.yaml --pass-through |
   everlight preview source --stdin --at 5s --read-only
 ```
 
-`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷, 저장 파일, 방 기록, 구역 선언과 실험 묶음을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
+`source`의 별칭은 `declaration`이다. Studio와 같은 코어 검사기가 게임, 기능 조합, 시나리오, 월드, 도메인, 네트워크, 스냅샷, 저장 파일, 방 기록, 구역 선언, 실험 묶음, 측정식, 공간 필드, 트랙, 신호, 음량계와 수직 운동을 구분한다. 시나리오가 카탈로그를 참조하면 `--data`로 해당 번들을 제공한다.
 
 - `validate source`는 참조와 초기 상태를 확인한다. 0초에 실행 예정인 규칙도 진행하지 않는다. 성공하면 종류와 엔티티·규칙 수를 알려 준다. `--pass-through`는 검증된 원래 선언을 다음 단계에 전달한다.
 - `preview source`는 사본을 실행해 시각, 출력 횟수와 복구된 오류 수를 보여 준다. `--at`은 경과 초 또는 기간이다. 생략하면 저장 지점이나 선언의 마지막 입력 시점이 기본값이다. 원문 위치와 원인은 실패 응답의 `locations`와 `error`에 남는다.
@@ -396,6 +396,20 @@ node -e "const a=require('node:assert/strict'), up=require('./lift.up.json').val
 - `inspect track`은 한 방향의 길이(초), 키 개수, 값 범위, 재생 방식과 지정 시각의 값을 보여 준다. 기본 시각은 0초다. `query track --at`은 계산된 수량만 반환한다.
 - `connect track`은 시뮬레이션 시각을 읽는 게임 수식을 만든다. `--expression`으로 경과 초를 계산하는 다른 식을 줄 수 있다. 예를 들어 `{"kind":"add","left":{"kind":"gameTime"},"right":-1}`을 주면 1초 뒤부터 재생한다. 게임 수식의 결과는 트랙 단위의 숫자다.
 - `once`는 끝에서 정지하고 `loop`는 끝에 도착할 때 처음으로 돌아간다. `pingPong`은 끝에서 반대로 재생한다. 키 시각은 0부터 시작해 마이크로초 단위로 증가한다. 키마다 다음 구간을 `hold`, `linear` 또는 `smoothStep`으로 지정한다. 원본 키 식은 `compile track` 후에도 남는다.
+
+### Studio와 같은 구간 미리보기
+
+```sh
+everlight preview source -f examples/lift.track.yaml --at 1.75s --read-only --json > curve.json
+node -e "const a=require('node:assert/strict'), v=require('./curve.json').value
+  a.equal(v.time,1.75)
+  a.equal(v.track.preview.position,0.25)
+  a.equal(v.track.preview.value,0.625)
+  a.deepEqual(v.track.preview.ticks,[0,1000000])
+  a.deepEqual(v.track.preview.values,[0,4])"
+```
+
+`validate source`는 키 개수와 값 범위를 확인한다. `preview source`에서만 `track.preview`가 추가된다. `position`은 지정한 시각을 반복·왕복 방식에 맞춰 트랙 안으로 옮긴 위치(초)다. 각 키에 해당하는 `ticks`는 정수 마이크로초, `values`는 트랙 단위로 계산한 값, `easing`은 엔진이 사용하는 보간 코드다. 선언을 편집하려면 `compile track`으로 원래 식과 보간 이름을 받아 사용한다.
 
 ## 단위가 있는 식 계산하기
 

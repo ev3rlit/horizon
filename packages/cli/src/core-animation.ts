@@ -4,5 +4,6 @@ export {
   inspectTrack,
   sampleTrack,
   trackSchema,
+  type TrackPreview,
 } from '../../../src/engine/animation/index.js'
 export { gameTime } from '../../../src/engine/composition/index.js'

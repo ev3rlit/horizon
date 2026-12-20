@@ -158,6 +158,13 @@ try {
     ])
     if (verb === 'query') assert.deepEqual(output.value, { kind: 'quantity', unit: 'm', value: 0.625 })
   }
+  const scene = await success(['preview', 'source', '-f', lift, '--at', '1.75s'], {
+    ...env,
+    permissions: [...env.permissions, 'preview'],
+  })
+  const damaged = structuredClone(scene)
+  damaged.value.track.preview.easing[0] = 'smoothStep'
+  sample(key('preview', 'source', 'response'), 'non-numeric preview column', damaged, false)
   const ledge = await success(
     ['create', 'floor', '--stdin', '--accepts', 'limits.json', '--impact', 'land'],
     {

@@ -21,6 +21,7 @@ import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from '
 import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
 import { saveInfo } from './saves.js'
+import { trackSummary, trackPreview } from './track-contracts.js'
 
 const definition = z.strictObject({
   path: locationSchema.shape.path,
@@ -58,6 +59,7 @@ const linked = z.strictObject({
     'trials',
     'measure',
     'scalarField',
+    'track',
     'signals',
     'meter',
     'verticalBody',
@@ -70,6 +72,7 @@ const linked = z.strictObject({
   trials: z.strictObject({ runs: z.int().positive(), signals: z.int().positive() }).optional(),
   measure: quantitySchema.optional(),
   field: fieldSummarySchema.optional(),
+  track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   part: partSummarySchema.optional(),
   signals: z
     .strictObject({
@@ -109,7 +112,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures or signals',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, meters or vertical motion',
   operations: [
     operation({
       ...readFile,
