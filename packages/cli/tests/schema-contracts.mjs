@@ -309,6 +309,48 @@ try {
     const history = await success(['explain', ...response], host)
     assert.deepEqual(rows.value.inspection.values[1], selected.value)
     assert.deepEqual(rows.value.inspection.values, history.value.values)
+    const existing = (await success(['get', 'readouts', ...args.slice(1)])).value
+    assert.deepEqual((await success(['export', 'readout', 'heat', ...args.slice(1)])).value, existing[0])
+    const selector = [
+      'create',
+      'readout',
+      'speed',
+      '--label',
+      '속도',
+      '--path',
+      '["value","status","values","speed"]',
+      '--suffix',
+      ' m/s',
+    ]
+    const speed = await success(selector)
+    await success([
+      'create',
+      'readout',
+      'heat',
+      '--label',
+      '보온',
+      '--content',
+      JSON.stringify(existing[0].content),
+    ])
+    const fromSpeed = { ...env, stdin: async () => JSON.stringify(speed.value) }
+    const authored = await success(['create', 'inspection', 'Walk', '--with', '-'], fromSpeed)
+    assert.deepEqual(authored.value.parts, [speed.value])
+    await success(['create', 'inspection', 'Rock', '--base', 'surface'])
+    const replaced = await success(['compose', ...args, '--replace', '-'], fromSpeed)
+    assert.deepEqual(replaced.value.parts.at(-1).row, speed.value)
+    await success(['compose', ...args, '--remove', 'speed'])
+    const both = request(selector)
+    both.arguments.content = ['unrelated']
+    sample(key('create', 'readout', 'command'), 'ambiguous content', both, false)
+    const oversized = request(selector)
+    oversized.arguments.prefix = 'x'.repeat(4097)
+    sample(key('create', 'readout', 'command'), 'excessively long prefix', oversized, false)
+    const noSelection = request(['compose', ...args, '--remove', 'heat'])
+    delete noSelection.arguments.remove
+    sample(key('compose', 'inspection', 'command'), 'no operation', noSelection, false)
+    const illegal = structuredClone(speed)
+    illegal.value.content[0].path = []
+    sample(key('create', 'readout', 'response'), 'empty selector', illegal, false)
     const invalidPart = structuredClone(ir)
     invalidPart.value.parts[0].parts[0].content[0].path[0] = -1
     sample(

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H118b · 검사 행 작성, 교체와 재사용
+
+- `packages/cli/src/{core-inspection,inspection-plan,inspection,inspection-authoring,index}.ts`, `tests/{inspection-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `create readout`은 경로·이름표 또는 복합 내용을 받는다. `create|compose inspection`은 엔진의 필드·표면 기본 도구, 여러 선언과 교체·삭제를 합성한다. `get readouts`와 `export readout`은 컴파일러가 선택한 정의를 되돌린다. 생성한 삭제 명령의 진단에 원본 위치를 붙이지 않는다.
+- 구현 전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{inspection,inspection-authoring,conditions,completion-conditions}.test.ts` 19건 통과. 자동 완성의 옵션 위치·정렬 기대값을 수정하고 비문자열 인자의 예시를 등록했다. 74개 명령의 부분 입력 7,856건, `npm --prefix packages/cli run test:schemas` 774개 컴파일, 912건 승인·955건 거부. 안내서 예제와 링크 85개 통과.
+- `e75d9df`는 `placement-isolated` 코어 tarball과 별도 사본의 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`에서 Chrome 159 응답 144건·안내서 128+3개·링크 84개를 통과했다. 이 절에서 추가한 Worker 요청은 아직 설치 검증 전이다. 같은 시점의 사본에서 `npm --prefix packages/cli test` 610/613건, `pipeline` 2건·`requests` 1건은 SDK가 패키지 폴더에서 작품을 열며 ENOENT. 루트에서 두 파일 11건은 통과했다. 다음은 테스트의 SDK 프로젝트를 명시해 두 경로에서 같은 응답을 확인한다.
+
 ## 2026-12-20 KST · H118a · 공유 검사 도구 선언과 Studio 편집 이력
 
 - `packages/cli/src/{core-inspection,inspection,index}.ts`, `build.mjs`, `examples/scout.inspector.yaml`, `tests/{inspection.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, `README.md`와 `guides/commands.ko.md`. `16c61c2`와 `78d2b57`의 공개 `compileInspectorResult`·`plan.read`·`declarationSource.span`을 사용한다. `validate|compile|inspect|query|explain inspection`이 입력값, 선택 경로, 추가·삭제·교체 순서와 이전 정의를 제공한다. 작업 공간의 `inspector` 창과 함께 등록할 수 있다. `get schema inspector`는 엔진 원본 규격이다.

@@ -570,6 +570,34 @@ node -e "const a=require('node:assert/strict')
 - `query inspection --row speed`는 모든 행을 성공적으로 읽은 뒤 해당 행만 골라낸다. 입력에 필요한 필드가 없으면 선언의 첫 실패 위치를 알려 주고 일부 결과를 내보내지 않는다. `--input`의 경로는 JSON 또는 YAML의 최상위부터 시작한다. 예제의 `value`는 `--json` 응답에 들어 있는 값이다.
 - `explain inspection`은 Studio와 같은 원문 위치로 행을 추적한다. `steps[].source`는 해당 연산이고 `previous`는 교체하거나 지운 직전 정의다. `start.offset`과 `end.offset`은 UTF-16 기준으로 시작과 끝 다음을 가리킨다.
 
+### 검사 행 만들고 교체하기
+
+`--path`는 객체의 키와 배열의 0부터 시작하는 인덱스를 순서대로 적는 JSON 배열이다. 다음 예제는 Scout의 이동 속도만 표시하는 도구를 만들고, 같은 ID의 행을 교체한 뒤 다시 꺼낸다.
+
+```sh
+everlight create readout speed --label '이동 속도' \
+  --path '["value","status","values","speed"]' --pass-through |
+  everlight create inspection Walk --with - --pass-through > walk.inspector.json
+everlight create readout speed --label '이동 속도' --prefix 'Scout · ' \
+  --path '["value","status","values","speed"]' --pass-through |
+  everlight compose inspection -f walk.inspector.json --replace - --pass-through > walk-v2.json
+everlight inspect entity Scout -f works/expedition.compose.yaml \
+  --replay works/expedition.replay.json --at 5.5s --json |
+  everlight query inspection -f walk-v2.json --input - --pass-through > walk-values.json
+everlight export readout speed -f walk-v2.json --pass-through > speed-row.json
+everlight compose inspection -f walk-v2.json --remove speed --pass-through |
+  everlight get readouts --stdin --pass-through > empty-rows.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./walk-values.json')[0].value,'Scout · 3.2')
+  a.deepEqual(require('./speed-row.json'),require('./walk-v2.json').parts[1].row)
+  a.deepEqual(require('./empty-rows.json'),[])
+  a.equal(require('./walk.inspector.json').parts.length,1)"
+```
+
+- `create readout`에는 `--path`와 함께 `--labels '{"true":"열림","false":"닫힘"}'`, `--prefix`, `--suffix`를 쓸 수 있다. 한 행에서 여러 값을 읽을 때는 `--content '[{"kind":"valueAt","path":["inside"]}," / ",{"kind":"valueAt","path":["capacity"]}]'`를 사용한다.
+- `create inspection`은 빈 도구에서 시작한다. `--base field` 또는 `--base surface`를 지정하면 엔진의 기본 도구를 첫 부분에 넣는다. `--with`는 하나의 행, 중첩한 검사 도구, 교체·삭제 명령 또는 이들을 섞은 배열을 받는다.
+- `compose inspection`에는 `--with`, `--replace`, `--remove` 중 하나만 지정한다. 교체는 위치를 유지하고, 삭제한 뒤 다시 추가한 행은 맨 뒤에 놓인다. `get readouts`와 `export readout`은 현재 적용되는 선언을 돌려준다. 편집 이력까지 보관하려면 `compile inspection --pass-through`로 도구 전체를 저장한다.
+
 ## 키프레임 트랙에서 값 읽기
 
 승강대가 한 번에 1초씩 4 m를 오르내린다. 첫 키의 `smoothStep`은 구간의 시작과 끝에서 속도가 0이 되는 방식으로 두 값을 잇는다. 마지막 키의 400 cm는 계산식에서 m로 바꾼다.

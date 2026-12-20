@@ -724,6 +724,40 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'readout-new',
+      verb: 'create',
+      resource: { kind: 'readout', id: 'wind' },
+      arguments: {
+        label: '풍속',
+        path: ['data', 1],
+        prefix: '북풍 ',
+        suffix: ' m/s',
+        labels: { 0: '고요' },
+      },
+    },
+    {
+      ...request,
+      requestId: 'readout-base',
+      verb: 'create',
+      resource: { kind: 'inspection', id: 'Altitude' },
+      arguments: { base: 'surface' },
+    },
+    {
+      ...request,
+      requestId: 'readout-current',
+      verb: 'export',
+      resource: { kind: 'readout', id: 'heat' },
+      arguments: { file: panelFile },
+    },
+    {
+      ...request,
+      requestId: 'readout-remove',
+      verb: 'compose',
+      resource: { kind: 'inspection' },
+      arguments: { file: panelFile, remove: 'speed' },
+    },
+    {
+      ...request,
       requestId: 'readout-history',
       verb: 'explain',
       resource: { kind: 'inspection' },
@@ -1666,6 +1700,15 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('readout-new').value.content, [
+      '북풍 ',
+      { kind: 'valueAt', path: ['data', 1], labels: { 0: '고요' } },
+      ' m/s',
+    ])
+    assert.equal(byId.get('readout-base').value.parts[0].id, 'Surface')
+    const shortened = byId.get('readout-remove').value.parts
+    assert.deepEqual(shortened.at(-1), { kind: 'removeReadout', id: 'speed' })
+    assert.deepEqual(byId.get('readout-current').value, shortened[2].row)
     const panelHistory = byId.get('readout-history').value
     assert.equal(panelHistory.values[1].value, 'Scout · 3.2')
     assert.deepEqual(panelHistory.steps[3].previous.source, ['parts', 0, 'parts', 0])

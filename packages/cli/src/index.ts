@@ -9,6 +9,7 @@ import { observations } from './observations.js'
 import { measure } from './measures.js'
 import { field } from './fields.js'
 import { inspection } from './inspection.js'
+import { readouts } from './inspection-authoring.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
 import { skeleton } from './skeletons.js'
@@ -69,6 +70,7 @@ export function createRegistry(...extensions: Resource[]) {
     measure,
     field,
     inspection,
+    readouts,
     track,
     keyframes,
     clip,

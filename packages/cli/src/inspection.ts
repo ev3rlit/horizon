@@ -1,17 +1,12 @@
 import { z } from 'zod'
-import { compileInspectorResult, inspectorSchema, type InspectorPlan } from './core-inspection.js'
+import { inspectorSchema, type InspectorPlan } from './core-inspection.js'
+import { openInspection, readoutNames, rowIndex } from './inspection-plan.js'
+import { inspectionRecipes } from './inspection-authoring.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  comparisonInputs,
-  readSource,
-  readOperand,
-  source,
-  type Source,
-  type SourceDocument,
-} from './input.js'
+import { comparisonInputs, readOperand, source, type Source, type SourceDocument } from './input.js'
 import { locationSchema } from './locations.js'
-import { inputFile, reject, unwrap, type Environment } from './protocol.js'
-import { operation, type IdentifierQuery, type Resource } from './registry.js'
+import { inputFile, unwrap, type Environment } from './protocol.js'
+import { operation, type Resource } from './registry.js'
 
 const id = inspectorSchema.shape.id
 const path = locationSchema.shape.source
@@ -37,17 +32,6 @@ const locatedReport = report.omit({ rows: true }).extend({
 const input = inputFile('Input data to read with the compiled inspection (- for stdin)')
 const subject = z.strictObject({ ...source, passThrough })
 
-export function prepareInspection(doc: SourceDocument) {
-  return doc.interpret((raw) => unwrap(compileInspectorResult(raw)))
-}
-async function open(env: Environment, args: Source) {
-  const doc = await readSource(env, args)
-  return { doc, plan: prepareInspection(doc) }
-}
-export async function readoutNames({ env, file }: IdentifierQuery) {
-  if (!file || file === '-') return []
-  return (await open(env, { file })).plan.rows.map((row) => row.id)
-}
 export function inspectRows(doc: SourceDocument, plan: InspectorPlan, data?: { value: unknown }) {
   const { ir, rows, steps } = plan
   // A selector belongs to the inspection file. The operand was parsed independently.
@@ -56,7 +40,7 @@ export function inspectRows(doc: SourceDocument, plan: InspectorPlan, data?: { v
 }
 async function inspect(env: Environment, args: Source & { input?: string }) {
   const files = comparisonInputs(env)
-  const { doc, plan } = await open(files, args)
+  const { doc, plan } = await openInspection(files, args)
   const data = args.input ? await readOperand(files, args.input, 'input') : undefined
   return { doc, report: inspectRows(doc, plan, data) }
 }
@@ -68,8 +52,10 @@ export const inspection: Resource = {
   aliases: ['inspections', 'readout-panel'],
   summary: 'Reusable inspector declarations for reading values from structured data',
   schemas: { inspector: inspectorSchema, 'inspection-report': report },
-  suggestions: { row: readoutNames },
+  identifier: id,
+  suggestions: { row: readoutNames, remove: readoutNames },
   operations: [
+    ...inspectionRecipes,
     operation({
       ...readFile,
       verb: 'validate',
@@ -85,7 +71,7 @@ export const inspection: Resource = {
         }),
       ]),
       async run({ env }, args) {
-        const { plan } = await open(env, args)
+        const { plan } = await openInspection(env, args)
         return args.passThrough
           ? plan.ir
           : { valid: true, id: plan.ir.id, rows: plan.rows.length, steps: plan.steps.length }
@@ -98,7 +84,7 @@ export const inspection: Resource = {
       args: subject.extend({ emit: z.enum(['ir', 'rows', 'steps']).optional() }),
       result: z.union([inspectorSchema, report.shape.rows, report.shape.steps]),
       async run({ env }, args) {
-        return (await open(env, args)).plan[args.emit ?? 'ir']
+        return (await openInspection(env, args)).plan[args.emit ?? 'ir']
       },
     }),
     operation({
@@ -119,13 +105,8 @@ export const inspection: Resource = {
       result: z.union([reading, values]),
       async run({ env }, args) {
         const files = comparisonInputs(env)
-        const { doc, plan } = await open(files, args)
-        const index =
-          args.row === undefined ? undefined : plan.rows.findIndex((row) => row.id === args.row)
-        if (index === -1)
-          reject('readout.missing', ['arguments', 'row'], '현재 검사 도구에 이 행이 없습니다.', {
-            id: args.row!,
-          })
+        const { doc, plan } = await openInspection(files, args)
+        const index = args.row === undefined ? undefined : rowIndex(plan, args.row, ['arguments', 'row'])
         const data = await readOperand(files, args.input, 'input')
         const rows = doc.interpret(() => unwrap(plan.read(data.value)))
         return index === undefined ? rows : rows[index]
