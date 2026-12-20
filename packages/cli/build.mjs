@@ -17,6 +17,7 @@ const api = new Map([
   ['language', 'language'],
   ['schemas', 'schemas'],
   ['plugins', 'plugins'],
+  ['gameplay', 'gameplay'],
   ['persistence', 'persistence'],
   ['result', 'result'],
   ['composition', 'composition'],
@@ -30,6 +31,7 @@ const api = new Map([
   ['elevation', 'core'],
   ['time', 'core'],
   ['shot', 'core'],
+  ['policy', 'core'],
   ['tasks', 'tasks'],
   ['ui', 'ui'],
   ['domains', 'domains'],
@@ -78,6 +80,13 @@ function checkEntrypoints({ outputs }) {
         Object.keys(chunk.inputs).some((src) => /packages\/cli\/src\/audio\.ts$/.test(src))
       )
         throw Error('Offline audio reached from ' + name)
+      if (
+        name !== 'capture' &&
+        Object.keys(chunk.inputs).some((src) =>
+          /packages\/cli\/src\/(capture|png-readback)\.ts$/.test(src),
+        )
+      )
+        throw Error('Capture reached from ' + name)
       for (const dep of chunk.imports) {
         if (dep.external) {
           if (dep.path.startsWith('node:') || dep.path === engine.name + '/trials/node')
@@ -98,7 +107,7 @@ try {
   const response = await build({
     absWorkingDir: root,
     entryPoints: Object.fromEntries(
-      ['main', 'index', 'node', 'cli', 'workspace', 'audio'].map((id) => [
+      ['main', 'index', 'node', 'cli', 'workspace', 'audio', 'capture'].map((id) => [
         id === 'main' ? 'everlight' : id,
         join(here, 'src', id + '.ts'),
       ]),
@@ -166,7 +175,7 @@ try {
   // types. Resolve its package spelling before walking the public graph.
   await writeFile(
     join(generated, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
   const roots = Object.values(manifest.exports).map(({ types: entry }) =>
     join(generated, relative(types, join(pkg, entry))),

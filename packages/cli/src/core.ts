@@ -272,5 +272,5 @@ export {
   type Geometry,
 } from '../../../src/engine/compile.js'
 export { evaluate, type Frame } from '../../../src/engine/time.js'
-export { Runtime } from '../../../src/engine/runtime.js'
+export { Runtime, type Renderer } from '../../../src/engine/runtime.js'
 export { decodeElevation } from '../../../src/engine/elevation.js'

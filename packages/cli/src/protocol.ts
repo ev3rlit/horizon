@@ -75,14 +75,14 @@ export class ObservedFailure extends LocatedFailure {
 }
 export type Permission = 'read' | 'filesystem' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
 /** Hosts compare a single file's revision before publishing its replacement. */
-export type VersionedFiles<T> = {
-  revision(content: T): string
+export type VersionedFiles<T, Revision = string> = {
+  revision(content: T): Revision
   /** Verify the same path, size and version constraints without creating files. */
   check(file: string, expected: string | null, next: T): Promise<void>
   commit(file: string, expected: string | null, next: T): Promise<void>
 }
 export type Documents = VersionedFiles<string>
-export type BinaryFiles = VersionedFiles<Uint8Array<ArrayBuffer>>
+export type BinaryFiles = VersionedFiles<Uint8Array<ArrayBuffer>, string | Promise<string>>
 export const errorHandling = z.enum(['handled', 'unhandled'])
 export const streamedEvent = z.strictObject({
   session: name,

@@ -19,6 +19,7 @@ import { normalized } from '../../../src/engine/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
 import { localEnvironment } from '../src/node.ts'
+import { withCapture } from '../src/capture.ts'
 import { offlineAudio } from '../src/audio.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
@@ -28,9 +29,12 @@ import { ridgeInputs } from './ridge-inputs.mjs'
 import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
-const registry = createRegistry(
-  ...workspaceResources,
-  offlineAudio(() => assert.fail('device on schema read')),
+const registry = withCapture(
+  createRegistry(
+    ...workspaceResources,
+    offlineAudio(() => assert.fail('device on schema read')),
+  ),
+  () => assert.fail('renderer on schema read'),
 )
 const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
 const reports = join(root, 'artifacts/cli')
@@ -88,6 +92,42 @@ try {
     }
   }
   const examples = 'packages/cli/examples/'
+  {
+    const file = examples + 'starter.world.json'
+    const args = ['-f', file, '--output', 'frame.png', '--dry-run']
+    const shot = request([
+      'capture',
+      'viewport',
+      'main',
+      ...args,
+      '--frame',
+      '12',
+      '--width',
+      '320',
+      '--height',
+      '180',
+    ])
+    const stored = request(['capture', 'camera', 'ridge', ...args, '--quality', 'reference'])
+    const view = key('capture', 'viewport', 'command'),
+      camera = key('capture', 'camera', 'command')
+    sample(view, 'path frame', shot, true)
+    sample(camera, 'saved camera', stored, true)
+    for (const [id, base, values] of [
+      [view, shot, { height: undefined }],
+      [view, shot, { frame: 0, bookmark: 'ridge' }],
+      [view, shot, { output: 'missing-extension' }],
+      [view, shot, { quality: 'reference' }],
+      [camera, stored, { frame: 1 }],
+      [camera, stored, { height: 400, width: 300 }],
+    ])
+      sample(
+        id,
+        'conflicting capture options',
+        { ...base, arguments: { ...base.arguments, ...values } },
+        false,
+      )
+    sample(view, 'unavailable viewport', { ...shot, resource: { ...shot.resource, id: 'left' } }, false)
+  }
   {
     const name = key('render', 'soundscape', 'command')
     const base = request([

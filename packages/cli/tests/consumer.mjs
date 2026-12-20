@@ -67,6 +67,11 @@ try {
     import { localEnvironment } from '@everlight/cli/node'
     import { parseArgv } from '@everlight/cli/cli'
     import { registry as pluginRegistry } from 'everlight-engine/plugins'
+    import {withCapture,type CaptureHost} from '@everlight/cli/capture'
+    import type {Renderer} from 'everlight-engine/core'
+    const noDevice: CaptureHost = ({signal}):Renderer => { signal.throwIfAborted();throw Error('opened a renderer for metadata') }
+    const cameraHost = withCapture(createRegistry(),noDevice)
+    if (!cameraHost.schemas().has('capture-report') || !cameraHost.resolve('capture','camera')) throw Error('Capture API')
     import {offlineAudio,type OfflineAudioHost} from '@everlight/cli/audio'
     const openAudio: OfflineAudioHost<AudioBuffer> = ({channels,frames,sampleRate})=>({
       context:new OfflineAudioContext(channels,frames,sampleRate),recordings:{}

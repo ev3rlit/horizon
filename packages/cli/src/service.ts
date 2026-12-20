@@ -45,7 +45,7 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
       binaryFiles: undefined,
     }
   }
-  function readOnly<T>(storage?: VersionedFiles<T>): VersionedFiles<T> | undefined {
+  function readOnly<T, R>(storage?: VersionedFiles<T, R>): VersionedFiles<T, R> | undefined {
     return (
       storage && {
         revision: storage.revision.bind(storage),

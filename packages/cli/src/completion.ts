@@ -108,6 +108,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
     const project = supplied.get('project') ?? supplied.get('context')
     if (project && env.project !== project) return []
     const query: IdentifierQuery = {
+      ...(target === resource && { verb }),
       registry,
       env,
       file,

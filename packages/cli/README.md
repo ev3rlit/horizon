@@ -130,6 +130,7 @@ npm --prefix packages/cli run test:worlds
 npm --prefix packages/cli run test:survey
 npm --prefix packages/cli run test:audio
 npm --prefix packages/cli run test:audio-live
+npm --prefix packages/cli run test:capture-live
 npm --prefix packages/cli run test:mix
 npm --prefix packages/cli run bench
 npm --prefix packages/cli run bench:authoring
@@ -142,6 +143,8 @@ npm --prefix packages/cli run bench:authoring
 `test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 같은 실효값으로 중력을 선형 조절한 경우와 1초짜리 트랙의 재생 위치를 움직인 경우를 비교한다. 원본 PCM으로 실효값과 smoothStep 보간을 따로 계산하여 각 물체의 최종 높이·속도와 중간에 저장해 다시 시작한 결과를 검증한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
 
 `test:audio-live`는 Chrome과 `OfflineAudioContext`로 게인 변경, 저역 통과 필터, 좌우 위치와 출력 감쇠를 비교한다. 선택형 `@everlight/cli/audio`가 필요하다. `-- --strict-fade`로 감쇠 시작 전 표본 보존까지 확인할 수 있다. Chrome 159에서 이미 상승이 끝난 뒤의 감쇠가 일찍 시작하는 코어 연동 문제를 재현한다.
+
+`test:capture-live`는 [선택형 캡처 호스트](guides/sdk.ko.md#렌더러를-연결해-월드-프레임-캡처하기)를 사용한다. Chrome WebGL 2에서 Boreal의 경로 프레임과 북마크를 각각 캡처하고 엔진이 직접 내보낸 PNG와 모든 픽셀을 비교한다. 기준 해상도 출력과 이전 버전으로 덮어쓰기 거부도 검사한다.
 
 `test:mix`는 위 녹음의 2.5초 구간을 44.1kHz와 48kHz에서 각각 여섯 블록으로 섞는다. CLI로 만든 전환 규칙과 게임 출력을 사용해 `mix soundtrack`, `query meter`, `replay meter`를 연결한다. FFmpeg가 원본에서 독립적으로 만든 혼합 신호와 모든 샘플 및 100ms별 실효값을 대조하고, 저장한 스테레오 WAV를 다시 읽어 바이트 일치를 확인한다. `artifacts/cli/audio-mix.json`에 두 WAV의 경로와 오차가 기록된다.
 

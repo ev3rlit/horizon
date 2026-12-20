@@ -66,6 +66,8 @@ export function operation<A extends z.ZodObject, R extends z.ZodType>(
 
 export type DeclarationSchema = z.ZodType | (() => unknown)
 export type IdentifierQuery = {
+  /** Present when completing an operation on the resource itself. */
+  verb?: string
   registry: Registry
   env: Environment
   file?: string

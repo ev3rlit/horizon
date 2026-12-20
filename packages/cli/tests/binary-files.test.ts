@@ -20,7 +20,7 @@ test('binary storage hashes raw bytes and snapshots a subarray before the first 
     store = host.binaryFiles!
   const all = Buffer.from([0, ...bytes(), 128])
   const view = all.subarray(1, -1)
-  const revision = store.revision(view)
+  const revision = await store.revision(view)
   assert.equal(revision, 'sha256:' + createHash('sha256').update(bytes()).digest('hex'))
   const before = await readdir(dir)
   await store.check(file, null, view)
@@ -44,7 +44,7 @@ test('binary publication checks the path, version, byte budget and lock without 
   const store = localEnvironment(dir).binaryFiles!
   const old = bytes()
   await writeFile(join(dir, file), old)
-  const revision = store.revision(old)
+  const revision = await store.revision(old)
   await symlink(file, join(dir, 'linked.png'))
   await writeFile(join(dir, '.' + file + '.everlight.lock'), 'busy')
   const before = await readdir(dir)
@@ -71,7 +71,7 @@ test('only one contender can replace a large frame, even with the same starting 
     b = localEnvironment(dir).binaryFiles!
   const original = new Uint8Array(4 * 1024 * 1024 + 1).fill(0xc1)
   await a.commit(file, null, original)
-  const base = a.revision(original)
+  const base = await a.revision(original)
   const frames = [bytes(), new Uint8Array([128, 0, 255])]
   const race = await Promise.allSettled([
     a.commit(file, base, frames[0]),

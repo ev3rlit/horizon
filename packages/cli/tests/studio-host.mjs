@@ -5,10 +5,11 @@ import { createServer } from 'vite'
 import config from '../../../vite.config.ts'
 
 // This optional host is used only in integration tests. All requests must stay local.
-export async function studioHost(root, dir, live, verify) {
+export async function studioHost(root, dir, live, verify, entries) {
   const cacheDir = join(dir, 'vite')
   const server = await createServer({
     ...config,
+    ...(entries && { optimizeDeps: { ...config.optimizeDeps, entries } }),
     root,
     configFile: false,
     cacheDir,

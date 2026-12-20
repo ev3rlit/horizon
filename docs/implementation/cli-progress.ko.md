@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H129b · 렌더러가 있는 호스트에서 뷰포트와 북마크 PNG 캡처
+
+- `@everlight/cli/capture`의 `withCapture`가 호스트의 기본 명령과 작업 공간을 복사한 등록소에 `capture viewport main`과 `capture camera <북마크>`를 추가한다. `src/{capture,png-readback,core-camera,core,headless,protocol,service,registry,completion}.ts`와 빌드·패키지, `examples/capture.mjs`, README·SDK 가이드 및 관련 테스트를 갱신했다. 실제 코어 `Runtime.load/capture/dispose`와 동일한 지형 컴파일을 사용한다. 출력 대상 검사, 시간 제한, 읽은 바이트의 PNG 경계·CRC 검사, 장치 해제와 비동기 버전 확인 뒤에만 쓴다.
+- 최초 3건 실패. 요청 내보내기와 필수 옵션의 기대값 및 선택 인자의 타입을 수정했다. 작업 공간과 함께 등록할 때 자동완성에서 `main`이 누락된 것도 재현해 보완했다. `node --import tsx --test --test-concurrency=2 packages/cli/tests/{capture,binary-files,completion*,registry*,workspace}.test.ts` 34/34 및 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 1,005개와 허용 1,449/거부 1,318건, SDK 링크 130개 통과. 대역은 오류·취소·쓰기 경합·정리 경계 검사용이다.
+- `npm --prefix packages/cli run test:capture-live`에서 Chrome 159 WebGL 2와 실제 Three 렌더러로 Boreal 사본(지형 192, 해상도 0.5, 블룸 0)의 216프레임을 검사했다. Vite의 다른 페이지 탐색 경고는 입력을 이 검사 페이지로 한정해 해결했다. `artifacts/cli/capture-e6hSaU`에서 경로와 북마크 PNG 480×270은 각각 엔진 직접 캡처와 픽셀 차이 0, 두 시점 간 차이 129,581픽셀이다. 기준 해상도 2592×1080과 3,347,239바이트, 버전 충돌과 원본 불변도 확인했다.
+- H128e 사본 전체 757/758의 유일한 실패는 `0116298` 전의 월드 개수 가정이다. 새 사본 전체 검사와 캡처 설치본은 다음 검사에 포함한다. `everlight-engine/core`에는 `Renderer` 타입과 캡처를 호출하는 `Runtime`이 공개됐고 `ThreeRenderer` 생성기는 없다. 기본 실행 파일의 `everlight help capture`는 미등록 동사다. 터미널에서 기본 제공하려면 그래픽 장치 팩터리와 취소 및 자원 회수 계약이 필요하다. SDK에서는 앱이 직접 팩터리를 제공한다. 다음은 `db91c3f`의 수신자 필수 이벤트를 탐색·작성·실행에서 확인한다.
+
 ## 2026-12-20 KST · H129a · 버전과 권한을 확인하는 바이너리 저장
 
 - `src/{protocol,node,service}.ts`에서 `VersionedFiles<T>`와 선택형 `Environment.binaryFiles`를 추가했다. Node 호스트는 전달받은 바이트 범위를 비동기 쓰기 전에 복사하고 원본 바이트로 SHA-256을 비교한다. 미리보기와 쓰기는 기존 파일 범위, 링크, 잠금, 기준 버전 검사를 공유한다. 텍스트 4 MiB·바이너리 16 MiB 한도를 구분한다. 실행·조회·미리보기에서는 바이너리를 게시할 수 없고 파일 권한이 없을 때는 저장소도 보이지 않는다.

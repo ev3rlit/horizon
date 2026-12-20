@@ -49,7 +49,12 @@ function describe(data: Geometry, relief: string[]) {
     relief,
   }
 }
-async function prepare(world: World, env: Environment, root?: string, signal?: AbortSignal) {
+export async function prepareGeometry(
+  world: World,
+  env: Environment,
+  root?: string,
+  signal?: AbortSignal,
+) {
   const files: string[] = []
   const { elevation } = world.terrain
   const check = () => {
@@ -126,7 +131,7 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
           dispose() {},
         },
         async (world, signal) => {
-          const { data, summary } = await prepare(world, env, args.relief, signal)
+          const { data, summary } = await prepareGeometry(world, env, args.relief, signal)
           stats = summary
           return data
         },
@@ -207,7 +212,7 @@ export function buildProject(resolve: WorldSource) {
       const opened = defineWorld(decode(output, file))
       if (serializeWorld(opened) !== serializeWorld(world))
         reject('world.roundTrip', ['arguments', 'output'], '빌드한 월드가 원본 선언과 다릅니다.')
-      const { summary } = await prepare(opened, env, args.relief)
+      const { summary } = await prepareGeometry(opened, env, args.relief)
       const store = documents(env)
       const nextRevision = store.revision(output)
       const report = buildReport.parse({
