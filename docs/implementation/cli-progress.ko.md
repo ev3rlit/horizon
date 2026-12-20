@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E12 · 필드 정의와 현재값 함께 읽기 (EML-2·3·7·8·10, 사례 A·B)
+
+- `src/{component-inspection,members,entities,checkpoints,outputs,observation-source}.ts`의 `inspect component`가 게임, 스냅샷, 세션에서 `fields`로 주소를 확인한 뒤 `value`로 읽는다. 엔진이 준 초기값, 타입, 정의, 배치, 기반, 입력 경로를 보존한다. `inspect entity`와 시간 진행 및 세션 조회를 공유한다. `inspect`와 `explain`에서만 하위 필드 이름을 자동 완성한다.
+- `tests/{model-session,model-restart.test,component-inspection.test}.ts`, `tests/schema-contracts.mjs`, `guides/commands.ko.md`. `phase-e12-{component,bound}-before.log`의 미지원 오류를 확인하고 `node --import tsx --test packages/cli/tests/component-inspection.test.ts` 3/3과 타입 검사를 통과했다. 1초의 Rowan 현재값 100과 초기값 120, 값 없는 태그, 미입력과 null, 불리언과 저장본, 소진 오류보다 먼저 잘못된 경로를 보고하는 동작을 대조했다. `npm --prefix packages/cli run test:schemas` 1,057개 컴파일, 1,685개 수락, 1,854개 거절, 문서 예제와 링크 147개 통과.
+- `artifacts/cli/phase-e12-selection.log` 29/30. 선택 검사 도중 별도 작업에서 `command-schema.ts`와 `protocol.ts`가 순차 교체되어 하위 프로세스 하나가 `resourceId`를 로드하지 못했다. 해당 `outputs.test.ts`의 `aborted atomic` 단독 재검사는 통과했다(`phase-e12-abort.log`). 다음은 변경 시점을 고정한 동일 묶음 재검사와 긴 필드 경로다.
+
 ## 2026-12-20 KST · E11 · 저장 필드와 소유권 변경을 하나의 트랜잭션으로 합성 (EML-2·4·6·8, 사례 B·C)
 
 - `src/{core-changes,change-authoring,sessions}.ts`, `tests/{change-authoring.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. `create change --store Sword.Stock.labels --value '[]'`는 공개 `store`를 사용한다. `--at-revision`으로 구조 버전 조건을 앞에 붙인다. `compose changes`는 이벤트 묶음과 구조 변경을 순서대로 평탄화한다. 두 명령의 결과는 다시 합성하거나 `plan changes`와 `apply changes`에 보낼 수 있다. 저장 가능 여부, 맵 순서와 원자성은 기존 엔진에서 판정한다.

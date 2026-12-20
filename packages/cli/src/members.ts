@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { componentsOf, errorCode, errorKind, gameSchema, type GamePlan } from './core.js'
+import { inspectComponent, fieldNames } from './component-inspection.js'
 import { declaredEntity, declaredColumn } from './linked-entity.js'
 import { portUseSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
@@ -62,10 +63,10 @@ export async function inspect({ env, command }: Call, args: Playback & { entity?
     })
   return { plan: source.plan, ...(source.session && { session: source.session }) }
 }
-export function identifiers(select: (plan: GamePlan) => string[]) {
-  return async ({ env, file, data, plugins, session }: IdentifierQuery) => {
+export function identifiers(select: (plan: GamePlan, verb?: string) => string[]) {
+  return async ({ env, file, data, plugins, session, verb }: IdentifierQuery) => {
     if (!file && !session) return []
-    return select((await inspectPlan(env, { file, data, plugins }, session)).plan)
+    return select((await inspectPlan(env, { file, data, plugins }, session)).plan, verb)
   }
 }
 
@@ -312,13 +313,18 @@ const systemResource: Resource = {
 
 const componentResource: Resource = {
   kind: 'component',
-  identifiers: identifiers((plan) => Array.from(componentRows(plan), (row) => row.id)),
+  identifiers: identifiers((plan, verb) => {
+    if (verb === 'explain') return fieldNames(plan)
+    const names = Array.from(componentRows(plan), (row) => row.id)
+    return verb === 'inspect' ? names.concat(fieldNames(plan)) : names
+  }),
   schemas: { component },
   aliases: ['components'],
   identifier: qualifiedComponent,
   summary: 'Components and tags, addressed as entity.component after linking',
   operations: [
     createComponent,
+    inspectComponent,
     exportOne('component', component, member),
     operation({
       ...view,

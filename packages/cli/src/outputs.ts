@@ -33,7 +33,7 @@ export const outputs: Resource = {
         const report = await projectSource(
           env,
           args,
-          (ir) => {
+          ({ ir }) => {
             if (id !== undefined) requireEntity(ir, id)
             return (run) => ({ time: run.time })
           },

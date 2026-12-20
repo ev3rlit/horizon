@@ -9,9 +9,15 @@ import {
   withTick,
   requireEntity,
 } from './program.js'
-import { assertSessionSource, inspectSession, projectSource, reference } from './checkpoints.js'
+import {
+  assertSessionSource,
+  inspectSession,
+  inspectSubject,
+  projectSource,
+  reference,
+} from './checkpoints.js'
 import { exportEntity, identifiers } from './members.js'
-import { lastObservations, sessionRef } from './journal.js'
+import { sessionRef } from './journal.js'
 import { watchEntities } from './watch.js'
 import { entityRecipes, entitySchemas } from './entity-authoring.js'
 import { operation, type Resource } from './registry.js'
@@ -52,7 +58,7 @@ export const entity: Resource = {
             ...select(run, doc.domain?.bodies),
             session: reference(doc, revision),
           }))
-        const { page, tick } = await projectSource(env, args, (_ir, data) => (run) => ({
+        const { page, tick } = await projectSource(env, args, (_model, data) => (run) => ({
           page: select(run, data?.kind === 'domain' ? data.ir.bodies : undefined, data?.plan),
         }))
         return withTick(page, tick)
@@ -68,24 +74,12 @@ export const entity: Resource = {
       result: entityResult.extend({ tick: timeline.tick, session: sessionRef.optional() }),
       permissions: ['read', 'filesystem', 'execute'],
       effect: 'read',
-      async run({ command, env }, args) {
-        const id = command.resource.id!
-        assertSessionSource(command)
-        if (command.context.session)
-          return inspectSession(env, command.context.session, (run, doc, revision) => ({
-            ...inspectEntity(run, id),
-            ...lastObservations(doc, id, args.trace),
-            session: reference(doc, revision),
-          }))
-        return projectSource(
-          env,
-          args,
-          (ir) => {
-            requireEntity(ir, id)
-            return (run) => inspectEntity(run, id)
-          },
-          id,
-        )
+      run(call, args) {
+        const id = call.command.resource.id!
+        return inspectSubject(call, args, id, ({ ir }) => {
+          requireEntity(ir, id)
+          return (run) => inspectEntity(run, id)
+        })
       },
     }),
   ],

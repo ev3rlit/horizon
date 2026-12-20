@@ -3404,6 +3404,28 @@ a.equal(v['Stock.note'],null)"
 
 `create changes -f`에는 기존 변경 한 건 또는 목록을 넣어도 된다. `--at-revision`은 목록 맨 앞에 구조 버전 조건을 추가한다. `compose changes`는 두 입력의 순서를 보존한다. 관계, 저장 필드와 이벤트 묶음을 함께 적용할 때도 하나라도 실패하면 전체를 게시하지 않는다. `watch events --session smithy --filter entity.store`에서 바뀐 엔티티, 컴포넌트와 필드 경로를 볼 수 있다.
 
+### 저장된 값에서 선언 위치로 이동하기
+
+`inspect component`는 한 컴포넌트 또는 그 안의 한 필드를 조회한다. 바로 앞 예제에서 만든 `smithy` 세션으로 변경 전후의 라벨을 비교할 수 있다.
+
+```sh
+everlight inspect component Sword.Stock.labels --session smithy --json > labels-state.json
+everlight inspect component Sword.Stock --session smithy --json > stock-state.json
+node -e "const a=require('node:assert/strict'), f=require('./labels-state.json').value.fields[0]
+a.deepEqual(f.definition,['types','Stock','fields','labels'])
+a.deepEqual(f.initial,[])
+a.deepEqual(f.value,[['hue','blue'],['rank','fine']])
+const all=require('./stock-state.json').value.fields
+a.deepEqual(all.find(x=>x.ref.path[0]==='labels'),f)
+const note=all.find(x=>x.ref.path[0]==='note')
+a.equal(Object.hasOwn(note,'initial'),false)
+a.equal(note.value,null)"
+```
+
+- `definition`은 필드 정의, `placement`는 개체 배치, `inputs`는 초기값을 공급한 위치들이다. 경로는 연결된 게임 선언 기준이다. `bases`에는 해당 컴포넌트를 구성한 기반과 개체 이름이 들어 있다.
+- `schema`는 값의 타입과 제약이다. 엔진이 따로 보고한 초기값은 `initial`에, 현재 읽은 값은 `value`에 담긴다. 값이 없는 키는 생략한다. 태그는 `spec`에 선언이 남고 `fields`는 빈 목록이다.
+- 게임과 스냅샷은 `-f`로 열 수 있다. `--at` 또는 `--tick`을 지정하면 그 시점까지 재생한다. 열린 세션에서는 현재 시점과 파일 버전을 함께 돌려준다. `explain component`는 필드의 의존성과 쓰기 규칙을 따라간다.
+
 ### 같은 실행을 처음부터 다시 시작하기
 
 `restart session`은 세션을 만들 때 연결한 게임, 시드와 예약 입력을 사용해 0틱에서 다시 시작한다. 시나리오의 달력과 도메인의 행동 연결도 유지한다. 시작 뒤에 보낸 입력과 구조 변경은 재적용하지 않는다. 이벤트 이력의 순번은 계속 증가하므로 이전 커서에서 `session.restarted`를 볼 수 있다.

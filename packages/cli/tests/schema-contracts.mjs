@@ -787,6 +787,33 @@ try {
       input(village),
     )
     assert.deepEqual(page.value.items, [{ id: 'Rowan', values: { 'Health.current': 120 } }])
+    const field = await success(
+      ['inspect', 'component', 'Rowan.Health.nested.order', '--stdin'],
+      input(village),
+    )
+    assert.equal(field.value.fields[0].value, 1)
+    assert.equal(field.value.fields[0].initial, 1)
+    assert.deepEqual(field.value.fields[0].ref.path, ['nested', 'order'])
+    for (const [label, mutate] of [
+      ['field has no owner', (item) => delete item.ref.entity],
+      [
+        'bad field reference',
+        (item) => {
+          item.ref.path = ['nested.order']
+        },
+      ],
+      [
+        'invalid linked type',
+        (item) => {
+          item.schema.default = 'wrong'
+        },
+      ],
+      ['missing input origins', (item) => delete item.inputs],
+    ]) {
+      const invalid = structuredClone(field)
+      mutate(invalid.value.fields[0])
+      sample(key('inspect', 'component', 'response'), label, invalid, false)
+    }
     const malformed = structuredClone(page)
     malformed.value.query.select[0].path = ['bad.name']
     sample(key('get', 'entity', 'response'), 'invalid path token', malformed, false)

@@ -24,7 +24,7 @@ export async function observationSource(
         ...bind(compileGame(run.ir))(run),
         session: reference(doc, revision),
       }))
-    const { observation, tick } = await projectSource(files, args, (ir, program) => {
+    const { observation, tick } = await projectSource(files, args, ({ ir }, program) => {
       const view = bind(program?.plan ?? compileGame(ir))
       return (run) => ({ observation: view(run) })
     })

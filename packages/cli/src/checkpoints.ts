@@ -13,7 +13,7 @@ import {
 import { document } from './documents.js'
 import type { Call } from './registry.js'
 import { located, readSource, type Diagnose } from './input.js'
-import { capacity, entry, position } from './journal.js'
+import { capacity, entry, lastObservations, position } from './journal.js'
 import { name, reject, type Command, type Environment } from './protocol.js'
 import {
   exactPlay,
@@ -31,18 +31,23 @@ export function resume(snapshot: unknown, args: PlaybackTime, diagnose?: Diagnos
   return projectSnapshot(snapshot, args, diagnose, () => (run) => ({ state: run.inspect() }))
 }
 
+// Both a linked plan and a restored simulation expose the current layout.
+// Bind a projection to that layout once, before dispatching replay inputs.
+type Layout = Pick<Simulation, 'ir' | 'fields'>
+type Projection<T> = (layout: Layout, program?: Program) => (run: Simulation) => T
+
 export function projectSnapshot<T>(
   snapshot: unknown,
   args: PlaybackTime,
   diagnose: Diagnose | undefined,
-  bind: (ir: Simulation['ir']) => (run: Simulation) => T,
+  bind: Projection<T>,
   id?: string,
 ) {
   const at = args.at === undefined ? undefined : elapsed(args.at)
   const events = observe(args.trace, id, diagnose)
   const restore = () => restoreGame(snapshot, events.observers)
   const run = diagnose ? located(diagnose, restore) : restore()
-  return projectRun(run, { at, tick: args.tick }, events, bind, diagnose)
+  return projectRun(run, { at, tick: args.tick }, events, () => bind(run), diagnose)
 }
 
 export function isSnapshot(raw: unknown) {
@@ -55,7 +60,7 @@ export function isSnapshot(raw: unknown) {
 export async function projectSource<T>(
   env: Environment,
   args: Playback,
-  bind: (ir: Simulation['ir'], program?: Program) => (run: Simulation) => T,
+  bind: Projection<T>,
   id?: string,
 ) {
   const input = await readSource(env, args)
@@ -66,7 +71,23 @@ export async function projectSource<T>(
     return projectSnapshot(input.value, args, input.diagnose, bind, id)
   }
   const data = await programSource(env, args, input)
-  return simulate(data, args, bind(data.plan.ir, data), id)
+  return simulate(data, args, bind(data.plan, data), id)
+}
+
+export function inspectSubject<T extends object>(
+  { env, command }: Call,
+  options: Playback,
+  entity: string,
+  bind: Projection<T>,
+) {
+  assertSessionSource(command)
+  if (command.context.session)
+    return inspectSession(env, command.context.session, (run, doc, revision) => ({
+      ...bind(run)(run),
+      ...lastObservations(doc, entity, options.trace),
+      session: reference(doc, revision),
+    }))
+  return projectSource(env, options, bind, entity)
 }
 
 /** Read a private projection at a requested time, or an unchanged saved

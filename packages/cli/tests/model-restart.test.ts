@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
 import { copyFile, readFile, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -12,25 +12,10 @@ import {
   spawn,
 } from '../../../src/engine/composition/index.js'
 import { persistence } from '../../../src/engine/persistence/index.js'
-import { runCli } from '../src/cli.js'
-import { createRegistry } from '../src/index.js'
-import { localEnvironment } from '../src/node.js'
 import { root } from './process.js'
-import { pin, project } from './sessions.js'
+import { pin } from './sessions.js'
+import { opening } from './model-session.js'
 
-const registry = createRegistry()
-async function opening(t: TestContext) {
-  const p = await project(t)
-  async function run(args: string[], status = 0, body?: unknown) {
-    const r = await runCli([...args, ...p.flags, '--json'], registry, 'restart', () =>
-      localEnvironment(p.dir, { stdin: async () => JSON.stringify(body) }),
-    )
-    assert.equal(r.code, status, r.stdout || r.stderr)
-    assert.equal(r.stderr, '')
-    return JSON.parse(r.stdout)
-  }
-  return { ...p, run }
-}
 const restart = ['restart', 'session', 'summit']
 const inspect = ['inspect', 'session', 'summit']
 const create = ['create', 'session', 'summit', '-f', 'game.yaml']
