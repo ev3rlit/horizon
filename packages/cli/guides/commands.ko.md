@@ -400,6 +400,29 @@ node -e "require('node:assert/strict').deepEqual(require('./forecast.json').valu
 
 온도 측정값끼리 더하면 `unit.operation`, 절대 영도 미만이면 `unit.absoluteZero`가 발생한다. 서로 다른 눈금으로 측정한 값은 `convert`로 단위를 맞추고 뺀다.
 
+### 관측 위치와 격자 만들기
+
+격자 이름과 위치 이름은 같은 좌표계를 가리킨다. 축의 양 끝 좌표와 표본 수를 정한 뒤 가장 작은 Z에서 시작해 X가 증가하는 순서로 표본을 채운다. 같은 격자에 기온과 지면 높이를 따로 기록할 수 있다.
+
+```sh
+everlight create point Ridge --unit m --x 5 --z 2 --pass-through > location.json
+everlight create lattice Ridge --unit m \
+  --x '{"min":-10,"max":10,"count":3}' --z '{"min":0,"max":4,"count":2}' \
+  --pass-through > stations.json
+everlight export field -f examples/ridge.air.json --emit readings --pass-through |
+  everlight create field --stdin --lattice stations.json --pass-through > air.field.json
+printf '%s\n' '{"unit":"m","values":[100,120,140,140,160,180]}' |
+  everlight create field --stdin --lattice stations.json --pass-through > ground.field.json
+everlight query field -f ground.field.json --point location.json --json > elevation.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./air.field.json'),require('./examples/ridge.air.json'))
+  a.deepEqual(require('./elevation.json').value,{kind:'quantity',unit:'m',value:150})"
+```
+
+`create lattice`는 축 형식을 검사한다. `create field`에서 엔진이 축의 순서, 부동소수점 해상도, 표본 수, 물리적 범위를 확인한다. 기본 보간은 `linear`이고 경계 정책은 `reject`다. `--filter nearest|linear|monotone`과 `--edge reject|clamp`로 바꿀 수 있다.
+
+`export field --emit lattice`는 원래 격자를, `--emit readings`는 저장한 순서의 값과 단위를 돌려준다. 후자는 여백도 포함한다. 구역을 다시 조립할 때는 원래 `--window '{"column":1,"row":0,"columns":2,"rows":2}'`와 `--padding 1`, 보간 방식, 경계 정책도 지정한다. 전체 선언을 그대로 보관하려면 `compile field --pass-through`를 쓴다.
+
 ### 위치에서 기온 읽기
 
 능선의 격자는 X축에 표본 3개, Z축에 2개가 있다. 두 좌표는 미터, 표본은 섭씨 온도다. `inspect field`로 조회 가능한 축과 범위(−10~8°C)를 확인하고, X가 5m이고 Z가 2m인 위치를 읽는다.

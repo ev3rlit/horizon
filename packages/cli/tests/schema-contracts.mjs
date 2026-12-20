@@ -99,6 +99,20 @@ try {
   )
   await success(['simulate', 'scenario', '-f', examples + 'fall.scenario.yaml', '--at', '1s'])
   await success(['inspect', 'field', '-f', examples + 'ridge.air.json'])
+  await success(['create', 'point', 'Ridge', '--unit', 'm', '--x', '5', '--z', '2'])
+  const grid = await success(['export', 'field', '-f', examples + 'ridge.air.json', '--emit', 'lattice'])
+  const station = await success([
+    'create',
+    'lattice',
+    'Ridge',
+    '--unit',
+    'm',
+    '--x',
+    JSON.stringify(grid.value.x),
+    '--z',
+    JSON.stringify(grid.value.z),
+  ])
+  assert.deepEqual(station.value, grid.value)
   await success([
     'query',
     'field',

@@ -1,6 +1,11 @@
 // Public everlight-engine/field entry. Keep scalar fields separate from
 // component and event fields exported by the composition package.
 export {
+  axis,
+  lattice,
+  point,
+  scalarField,
+  space,
   compileFieldResult,
   inspectField,
   fieldSchema,

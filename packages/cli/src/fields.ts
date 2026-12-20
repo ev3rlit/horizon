@@ -10,6 +10,7 @@ import {
   spaceSchema,
   windowSchema,
 } from './core-field.js'
+import { createField } from './field-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source, type Source } from './input.js'
 import { inputFile, unwrap, type Environment } from './protocol.js'
@@ -37,12 +38,21 @@ export const field: Resource = {
     'field-columns': columns,
     'field-readings': readings,
     'field-window': windowSchema,
-    lattice: fieldSchema.shape.lattice,
-    point: pointSchema,
     sample: sampleSchema,
-    space: spaceSchema,
   },
   operations: [
+    createField,
+    operation({
+      ...readFile,
+      verb: 'export',
+      summary: 'Export the source lattice or all stored readings, including any padding',
+      args: subject.extend({ emit: z.enum(['lattice', 'readings']) }),
+      result: z.union([fieldSchema.shape.lattice, fieldSchema.pick({ unit: true, values: true })]),
+      async run({ env }, args) {
+        const { ir } = await prepare(env, args)
+        return args.emit === 'lattice' ? ir.lattice : { unit: ir.unit, values: ir.values }
+      },
+    }),
     operation({
       ...readFile,
       verb: 'validate',

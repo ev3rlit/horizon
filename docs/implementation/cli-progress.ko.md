@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H82 · 위치·격자를 선언하고 관측값으로 필드 구축
+
+- `packages/cli/src/{core-field,field-authoring,fields,index}.ts`, `tests/{field-authoring.test.ts,schema-contracts.mjs}`, README·가이드. `create point|lattice`는 `space`·`point`·`axis`·`lattice`로 선언한다. `create field --lattice`는 관측값과 조립해 `scalarField`·`compileFieldResult`로 검사한다. `export field --emit lattice|readings`는 원래 격자와 저장된 값을 출력한다. 창과 여백까지 유지할 때는 전체 IR을 쓴다.
+- 구현 전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{field-authoring,fields,field-columns,field-signals,scenario-wiring,signals}.test.ts` 25건 통과. `npm --prefix packages/cli run test:schemas` 546개 컴파일·수락 306건·거부 574건. 별도 셸에서도 능선 기온 선언이 같고 지면은 150m였다. 패딩과 조회 경계 분리, 잘못된 축·물리량의 파일 위치, stdin 충돌과 원본 보존을 확인했다.
+- 격자만으로는 축 형식까지 검사하고 축 순서·해상도와 배열 길이는 필드를 조립할 때 정한다. 다음은 원본 중앙 표고 자료에서 `elevationPatch`로 추출한 구역을 파일과 SDK로 읽고 `readElevation`과 높이를 대조한다.
+
 ## 2026-12-20 KST · H81b · 이동 좌표 신호의 양쪽 원본 보존
 
 - `packages/cli/src/declarations.ts`와 `tests/field-signals.test.ts`. 두 신호를 합치는 코어 `lookup`의 `links[i].sources`가 응답 스키마에서 빠져 `explain signals`가 `command.result`로 실패했다. 첫 주소 `source`와 두 개 이상일 때의 순서 있는 `sources`를 함께 보존한다. 단일 원본 응답에는 배열을 추가하지 않는다.
