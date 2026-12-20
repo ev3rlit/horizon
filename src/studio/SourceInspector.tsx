@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownToLine,
   Blocks,
@@ -79,9 +79,33 @@ function status(state: State, { total, causes }: ReturnType<typeof diagnosticPag
   return '문제 ' + (total - causes) + '건' + (causes ? ' · 원인 ' + causes + '건' : '')
 }
 function pathOf(path: Diagnostic['source']) {
+  if (!path.length) return '문서 전체'
+  return path.map((key, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {typeof key === 'number' ? '[' + key + ']' : (i ? '.' : '') + key}
+    </Fragment>
+  ))
+}
+
+const accessLabels = { read: '읽기', write: '쓰기', relation: '관계 연결' }
+function ReferenceGroup({ site }: { site: NonNullable<Diagnostic['reference']> }) {
   return (
-    path.map((key, i) => (typeof key === 'number' ? '[' + key + ']' : (i ? '.' : '') + key)).join('') ||
-    '문서 전체'
+    <span className="reference-group" data-reference-access={site.access}>
+      <span>
+        {accessLabels[site.access]} · 개체 {site.affected}개
+      </span>
+      {site.examples.map(({ reason, subject, entity, count }) => (
+        <span key={reason} data-reference-reason={reason}>
+          <span>{reason === 'readOnly' ? '읽기 전용' : '대상 없음'}</span>
+          <strong>{subject}</strong>
+          <span>
+            {entity}
+            {count > 1 ? ' 외 ' + (count - 1) + '개' : ''}
+          </span>
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -813,7 +837,16 @@ export default function SourceInspector({ world, close }: { world: World; close:
                     </span>
                   )}
                   <b>{entry.code}</b>
-                  {entry.message && <span>{entry.message}</span>}
+                  {entry.reference && entry.reference.affected > 1 ? (
+                    <>
+                      <ReferenceGroup site={entry.reference} />
+                      {entry.referenceIncomplete && (
+                        <span>검사 한도에 도달해 일부 참조만 확인했습니다.</span>
+                      )}
+                    </>
+                  ) : (
+                    entry.message && <span>{entry.message}</span>
+                  )}
                   {entry.details && Object.keys(entry.details).length > 0 && (
                     <span className="issue-values">
                       <span>실패 시점의 값</span>

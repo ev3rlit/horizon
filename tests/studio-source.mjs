@@ -92,6 +92,12 @@ import {
 } from '../src/engine/network/index.ts'
 import {
   game,
+  derive,
+  increment,
+  matching,
+  related,
+  relation,
+  system,
   blend,
   library,
   frequency,
@@ -459,7 +465,25 @@ const coast = streaming(
   chunk('west', -1, 0, JSON.parse(gameText)),
 )
 const coastText = stringify(coast)
+const customer = (name, account) =>
+  entity(name, component('customer', 1), ...(account ? [relation('wallet', account)] : []))
+const ledger = game(
+  customer('Rin', 'Purse'),
+  customer('Bea', 'Empty'),
+  customer('Cole', 'View'),
+  customer('Day', 'Empty'),
+  customer('Eli'),
+  entity('Purse', component('coins', 6)),
+  entity('Empty'),
+  entity('View', derive('coins', 5)),
+  system(
+    'Checkout',
+    matching('customer'),
+    when(event('buy'), increment(related('wallet', 'coins'), -2)),
+  ),
+)
 const samples = [
+  ['checkout.game.yaml', stringify(ledger)],
   ['coast.streaming.yaml', coastText],
   ['gate.json', gameText],
   ['camp.json', savedText],
@@ -539,6 +563,19 @@ for (const [name, text, ...args] of samples) {
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'checkout.game.yaml') {
+    assert.deepEqual(
+      result.locations.map((x) => [x.reference.access, x.reference.affected]),
+      [
+        ['write', 3],
+        ['write', 1],
+      ],
+    )
+    assert.deepEqual(
+      result.locations.map((x) => text.slice(x.start.offset, x.end.offset)),
+      ['coins', 'wallet'],
+    )
+  }
   if (name === 'missed.signals.json') {
     assert.equal(result.error.code, 'signal.outOfRange')
     assert.deepEqual(result.locations[0].source, ['bindings', 0, 'signal', 'steps', 0, 'z', 'source'])
@@ -1251,6 +1288,31 @@ async function check(page, app) {
       assert.equal(marker.line, expected.line)
       assert.ok(marker.difference < 1, JSON.stringify(marker))
       selected.push({ ...expected, selection: range })
+    }
+    if (name === 'checkout.game.yaml') {
+      const summary = panel.locator('[data-reference-access="write"]')
+      assert.equal(await summary.count(), 1)
+      assert.match(await summary.innerText(), /쓰기.*개체 3개/)
+      const missing = await summary.locator('[data-reference-reason="missing"]').innerText()
+      const locked = await summary.locator('[data-reference-reason="readOnly"]').innerText()
+      assert.match(missing, /Bea 외 1개/)
+      assert.match(missing, /Empty.coins/)
+      assert.match(locked, /Cole/)
+      assert.match(locked, /View.coins/)
+      assert.match(locked, /읽기 전용/)
+      assert.equal(await select(0), 'coins')
+      const address = panel.locator('[data-diagnostic]').first().locator('code')
+      assert.equal(await address.textContent(), 'systems[0].rules[0].effects[0].target.component')
+      if (!app) {
+        const previous = page.viewportSize()
+        await page.setViewportSize({ width: 390, height: 790 })
+        await summary.scrollIntoViewIfNeeded()
+        assert.ok(await summary.evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        assert.ok(await address.evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await page.screenshot({ path: join(output, 'checkout-narrow.png') })
+        await page.setViewportSize(previous)
+        await select(0)
+      }
     }
     await page.screenshot({ path: join(output, name + '.png') })
   }

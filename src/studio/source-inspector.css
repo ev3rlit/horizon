@@ -223,6 +223,29 @@
 .source-issues b {
   font: 600 14px/1.5 var(--mono);
 }
+.reference-group {
+  display: grid;
+  gap: 7px;
+  color: #cad4dc;
+  font-size: 12px;
+}
+.reference-group [data-reference-reason] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.reference-group strong {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: #f4f6f7;
+  font: 600 13px/1.5 var(--mono);
+}
+.reference-group [data-reference-reason] > span:last-child {
+  justify-self: end;
+  text-align: right;
+}
 .issue-values {
   display: grid;
   gap: 3px;

@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio에서 실패한 참조와 개체를 구분
+
+- `611c931`의 격리 설치 `artifacts/engine/references-installed.log`가 통과했다. `src/studio/{SourceInspector.tsx,source-inspector.css}`에서 같은 위치에 영향을 받는 개체 수와 사유별 대표 개체를 표시한다. `tests/studio-source.mjs`에서 없는 열 두 건과 읽기 전용 한 건을 함께 검사했다. `docs/{algebra.ko,roadmap/verified-engine.ko}.md`를 갱신했다.
+- `npm run test:studio:source`의 `refs-address-gpu`와 `references-gl`, `npm run package` 후 `references-asar`에서 CLI와 일치하는 `coins`·`wallet` 원문 선택, 복구 후 잔여 작업자 0명·오류 0건을 확인했다. `references-gl/checkout-narrow.png`에서 390px 화면의 줄바꿈을 검토했다. `references-asar.log`의 패키지 Player 11개 월드, `references-pipeline.log`의 `test:composition:studio`와 `test:frame-pipeline` 양쪽 장치 복원 차이 0, `refs-full.log`의 `npm test` 1,340건이 통과했다.
+- 다음은 언어 로드맵의 값 범위다. `quote-before.log`에서 재고 절반을 두 번 계산해 50개 차감 후 25개만 발송했다. 기존 수식은 사용 시점에 계속 계산한다. 명시적으로 한 번 계산해 공유하는 `withValue`·`local`로 50개씩 남고, 대기와 복원·중첩·오류 처리 뒤에도 값 범위가 보존되는지 검증한다.
+
 ## 2026-12-20 KST · 여러 참조 오류를 원문 위치별로 진단
 
 - `0120276`의 격리 설치 `reported-links-installed.log`가 통과했다. `artifacts/engine/references-before.log`에 없는 컴포넌트 두 개 중 첫 번째만 보이던 사례를 기록했다. `references-guard-red.log`에서는 일부만 검사한 경우와 잘못된 보고서의 처리가 실패했다.
