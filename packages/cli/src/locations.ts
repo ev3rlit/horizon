@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   diagnosticPage,
+  sourceSpanSchema,
   errorCode,
   errorKind,
   errorPhase,
@@ -11,30 +12,21 @@ import {
 } from './core.js'
 import type { Diagnose } from './input.js'
 
-const path = z.array(z.union([z.string(), z.int().nonnegative()]))
-const position = z.strictObject({
-  line: z.int().positive(),
-  column: z.int().positive(),
-  offset: z.int().nonnegative(),
-})
+const path = sourceSpanSchema.shape.source
 /** Portable shape for reading a saved response, checked against the public authoring API. */
-export const locationSchema = z.strictObject({
+export const locationSchema = sourceSpanSchema.extend({
   kind: errorKind,
   phase: errorPhase,
   code: errorCode,
   message: z.string().optional(),
   path,
-  source: path,
   origin: path.optional(),
   projectionError: errorSchema.optional(),
   match: z.enum(['exact', 'ancestor', 'generated', 'syntax']),
-  start: position,
-  end: position,
   parent: z.int().nonnegative().optional(),
   branch: z.int().nonnegative().optional(),
   validator: z.string().optional(),
   omitted: z.int().positive().optional(),
-  file: z.string().optional(),
 }) satisfies z.ZodType<Diagnostic>
 
 export const locationSummary = z.strictObject({

@@ -25,6 +25,7 @@ import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
+import { MusicPlot } from './MusicPlot'
 import type { Review } from './source-review'
 import type { DeclarationText as Draft } from '../engine/review'
 import './source-inspector.css'
@@ -44,6 +45,8 @@ const labels = {
   measure: '단위 계산',
   scalarField: '공간 필드',
   surface: '지면',
+  music: '음악 구성',
+  soundtrack: '음악 재생 기록',
   track: '키프레임 트랙',
   clip: '애니메이션 클립',
   blendTree: '블렌드 트리',
@@ -374,7 +377,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 ref={clock}
                 type="number"
                 min="0"
-                max="86400"
+                max="172800"
                 step="0.000001"
                 placeholder="자동"
                 value={through}
@@ -468,6 +471,9 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.music && (
+                <MusicPlot music={result.music} go={go} seek={(tick) => void run(tick)} />
+              )}
               {result.playhead?.state && (
                 <>
                   <dt>시계</dt>
@@ -673,6 +679,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 </>
               )}
               {!result.measure &&
+                !result.music &&
                 !result.track &&
                 !result.clip &&
                 !result.posture &&

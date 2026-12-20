@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 전환을 만든 출력에서 음악 정의까지 추적
+
+- `101240b` 뒤 `artifacts/engine/music-review-red.log`에서 JSON·YAML 음악이 게임으로 분류돼 `music.target`과 정확한 원문 위치를 잃는 등 8개 사례를 재현했다. `src/engine/{review,review-media,language/index,diagnostics,authoring}.ts`와 `audio/{envelope,soundtrack}.ts`에서 전환 규칙과 실제 출력을 구별하고 게인을 동일하게 읽는다. `musicReviewSchema`, `sourceSpanSchema`로 응답을 검사하며 `packages/cli/src/{core,locations,review}.ts`에서도 같은 범위를 사용한다. `docs/audio.ko.md`에 24시간 1초의 예제를 추가했다.
+- `tests/composition-music-review.test.ts`와 `packages/cli/tests/music-review.test.ts`로 전환 도중의 재전환과 교체된 대상, 같은 틱의 두 출력을 검증했다. `music-review-first.log`의 읽기 전용 배열 타입과 `music-review-cli-red.log`의 다음날 시각 오류, `music-review-cli-first.log`의 테스트 응답 범위 오류를 수정했다. `music-review-cli-shape.log`에서 타입과 실제 CLI 직렬화 검사를, `music-cli-all.log`에서 CLI 검사 35건을 통과했다. `music-review-shared.log`에서 언어 137건, 합성 788건, 11월드를 확인했다.
+- `src/studio/{SourceInspector,MediaTimeline,MusicPlot}.tsx`와 `source-inspector.css`, `tests/studio-{source,media}.mjs`에 원문 이동과 시점 탐색을 추가했다. `music-studio-red.log`로 계기 부재를 확인하고 `music-studio-first/music.png`에서 0.5, 0.5, 0.7071을 확인했다. `music-regression.log`에서 WebGL 선언 검사, Studio 합성, 프레임 파이프라인이 통과했다. `music-package.log`·`music-ui-asar.log`에서 패키지 Studio와 Player 11월드도 통과했다. `tests/consumer.mjs`의 이번 검사만 포함한 `music-iso.log`와 `music-installed.log`에서 분리 빌드, 25건, 9월드와 실제 설치가 통과했다. 검사기는 전환 계수를 보여 주며 스피커를 열지 않는다.
+- 다음은 같은 도구가 입자 효과의 수명과 실제 방출 시점들을 원문에 연결하게 한다. `vfx-profile-red.log`의 실패 후 `vfx-profile-first.log`에서 2,622개 비순차 표본이 실행값과 일치했다. `vfx-review-red.log`의 실패 사례부터 연결을 완성한다.
+
 ## 2026-12-20 KST · 부분 선언의 편집 순서를 언어 도구와 컴파일러가 공유
 
 - `6dca407` 뒤 `artifacts/engine/parts-language-red.log`에서 음악, 입자, 검사 도구, 문서 형식의 삭제·교체·최종 참조 등 6건을 재현했다. `src/engine/composition/overrides.ts`의 같은 편집 연산을 `audio`·`vfx`·`inspection`·`schemas`의 `forms.ts`와 컴파일러, `language/{index,links,part-links}.ts`가 사용한다. 삭제와 교체는 직전 정의로, 효과의 순서와 전환은 최종 정의로 연결한다. `docs/language-server.ko.md`에 사용법을 기록했다.

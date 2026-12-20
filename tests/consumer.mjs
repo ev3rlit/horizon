@@ -135,6 +135,13 @@ try {
     import {music,stem,onOutput,crossfade,soundtrack,compileSoundtrack,type MusicFrame} from 'everlight-engine/audio'
     const themeMusic=music('Theme',stem('calm'),stem('alarm'),onOutput('ring',crossfade('alarm',seconds(2))))
     const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
+    import {reviewer,musicReviewSchema,type MusicReview} from 'everlight-engine/review'
+    import {sourceSpanSchema} from 'everlight-engine/authoring'
+    const trackReport=reviewer().preview({name:'port.json',format:'json',text:JSON.stringify(themeMusic)})
+    if(trackReport.ok){
+      const mix:MusicReview=musicReviewSchema.parse(trackReport.music)
+      sourceSpanSchema.parse(mix.stems[0].source)
+    }
     import {pcm,type MixReport} from 'everlight-engine/audio'
     const stemInput = pcm(48000,new Float32Array(128))
     const renderedAudio:Result<MixReport> = compileSoundtrack(soundtrack(themeMusic)).mixInto(

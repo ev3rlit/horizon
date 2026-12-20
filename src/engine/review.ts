@@ -57,7 +57,9 @@ import { compileField, inspectField, compileSurface, inspectSurface } from './fi
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
-import { ticks } from './chrono/ticks.js'
+import { ticks, maxDurationSeconds } from './chrono/ticks.js'
+import { reviewMusic, type MusicReview } from './review-media.js'
+export { musicReviewSchema, type MusicReview } from './review-media.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
@@ -102,6 +104,8 @@ type Linked = {
     | 'measure'
     | 'scalarField'
     | 'surface'
+    | 'music'
+    | 'soundtrack'
     | 'track'
     | 'clip'
     | 'blendTree'
@@ -121,6 +125,7 @@ type Linked = {
   measure?: Quantity
   field?: ReturnType<typeof inspectField>
   surface?: ReturnType<typeof inspectSurface>
+  music?: MusicReview
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
   blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
@@ -212,15 +217,22 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           message: '선택한 플러그인을 사용하려면 compose가 있는 선언을 열어 주세요.',
         }),
       )
+    const object = doc && typeof doc === 'object' ? doc : undefined
+    const tag = object && 'kind' in object ? object.kind : undefined
+    // Media can finish a final fade or burst after the last scheduled event.
+    const limit = tag === 'soundtrack' ? 2 * maxDurationSeconds : maxDurationSeconds
     if (
       execute &&
       through !== undefined &&
-      (!Number.isFinite(through) || through < 0 || through > 86400)
+      (!Number.isFinite(through) || through < 0 || through > limit)
     )
       return failure(
         issue('review.time', {
           phase: 'validation',
-          message: '검사 시각은 0초에서 86,400초 사이로 지정하세요.',
+          message:
+            '검사 시각은 0초에서 ' +
+            (limit === maxDurationSeconds ? '86,400' : '172,800') +
+            '초 사이로 지정하세요.',
         }),
       )
     let outputs = 0,
@@ -318,8 +330,6 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
       }
     }
     try {
-      const object = doc && typeof doc === 'object' ? doc : undefined
-      const tag = object && 'kind' in object ? object.kind : undefined
       const control = execute && 'driver' in input ? input.driver : undefined
       const invalidDriver = (): ReviewFailure => ({
         ok: false,
@@ -327,6 +337,17 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         error: issue('review.driver', { kind: 'rejection', phase: 'validation', path: ['driver'] }),
       })
       if (control !== undefined && tag !== 'rig') return invalidDriver()
+      const span = (path: SourcePath) => {
+        const entry = source.span(path)
+        if (!entry.ok) throw new EngineFault(entry.error)
+        return entry.value
+      }
+      if (tag === 'music' || tag === 'soundtrack') {
+        const time = ticks(through ?? 0) / 1e6
+        const music = reviewMusic(tag, doc, span, execute ? time : undefined)
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, music }
+        return execute ? { ...linked, time, outputs: 0, recovered: 0 } : linked
+      }
       if (tag === 'skeleton' || tag === 'rig') {
         const plan = tag === 'rig' ? compileRig(doc) : compileSkeleton(doc)
         const linked: Linked = {
@@ -342,11 +363,6 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         let pose = plan.rest
         let constraints: ConstraintInspection[] | undefined
         let driver: Quantity | undefined
-        const span = (path: SourcePath) => {
-          const entry = source.span(path)
-          if (!entry.ok) throw new EngineFault(entry.error)
-          return entry.value
-        }
         if ('bindings' in plan) {
           if (!plan.driver && control !== undefined) return invalidDriver()
           if (plan.driver) {

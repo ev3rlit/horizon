@@ -5,7 +5,10 @@ import {
   surfaceSummarySchema,
   languageTools,
   measureResult,
+  musicReviewSchema,
   partSummarySchema,
+  sourceSpanSchema,
+  span,
   pluginLockSchema,
   quantitySchema,
   reviewer,
@@ -78,7 +81,7 @@ const streaming = z.strictObject({
   bodies: z.int().nonnegative(),
   deferred: z.array(z.strictObject({ chunk: text, asset: text })),
 }) satisfies z.ZodType<StreamSummary>
-const sourceSpan = locationSchema.pick({ source: true, start: true, end: true, file: true })
+const sourceSpan = sourceSpanSchema
 const inspection = z.strictObject({
   tip: jointId,
   target: jointId,
@@ -103,6 +106,8 @@ const linked = z.strictObject({
     'measure',
     'scalarField',
     'surface',
+    'music',
+    'soundtrack',
     'track',
     'clip',
     'blendTree',
@@ -122,6 +127,7 @@ const linked = z.strictObject({
   measure: quantitySchema.optional(),
   field: fieldSummarySchema.optional(),
   surface: surfaceSummarySchema.optional(),
+  music: musicReviewSchema.optional(),
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
   blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
@@ -176,6 +182,20 @@ async function language(env: Environment, args: Playback) {
   return languageTools({ ...(await scenarioSources(env, args)), registry: installed(env) })
 }
 
+// A recorded transition may outlast the final game tick. Keep the
+// regular argument diagnostics and duration precision for all other inputs.
+function previewTime(at: string) {
+  const value = Number(at)
+  if (Number.isFinite(value)) return value > 86400 ? value : elapsed(at)
+  try {
+    const time = span(at)
+    if (time.Nanoseconds() % 1000n === 0n && time.Seconds() > 86400) return time.Seconds()
+  } catch {
+    // Delegate malformed input to the common clock diagnostic below.
+  }
+  return elapsed(at)
+}
+
 async function review(env: Environment, args: Playback) {
   const input = await readDeclarationText(env, args)
   const plugins = args.plugins ? await readOperandText(env, args.plugins, 'plugins') : undefined
@@ -195,7 +215,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     operation({
       ...readFile,
@@ -287,7 +307,7 @@ export const sourceReview: Resource = {
         recovered: z.int().nonnegative(),
       }),
       async run({ env }, args) {
-        const through = args.at === undefined ? undefined : elapsed(args.at)
+        const through = args.at === undefined ? undefined : previewTime(args.at)
         const files = comparisonInputs(env)
         const { tools, input } = await review(files, args)
         const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined

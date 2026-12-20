@@ -6,7 +6,7 @@ import { EngineFault, attempt, issue, schemaIssue, type Result } from '../result
 import { soundtrackSchema, soundtrack, type Soundtrack, maxOutputs } from './schema.js'
 import { compileMusicResult, type MusicPlan, type Routing } from './music.js'
 import { mixer, type MixInto } from './pcm.js'
-import { gainsAt, angleTo, type Transition } from './envelope.js'
+import { frameAt, gainsAt, angleTo, type Transition } from './envelope.js'
 
 export type MusicFrame = Readonly<{
   time: number
@@ -102,14 +102,7 @@ function schedule(
       () => {
         const tick = clock(time)
         const active = transitions[through(starts, tick) - 1]
-        const progress = gainsAt(active, tick, gains)
-        return freeze({
-          time: tick / 1e6,
-          ...(active ? { output: active.output } : {}),
-          target: music.stems[active?.target ?? 0].id,
-          progress,
-          gains: Array.from(gains),
-        })
+        return frameAt(music, active, tick, gains)
       },
       'runtime',
       'music.frame',

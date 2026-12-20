@@ -122,6 +122,7 @@ export {
 } from '../../../src/engine/trials/index.js'
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
 export {
+  musicReviewSchema,
   partSummarySchema,
   reviewer,
   type ReviewFailure,
@@ -131,6 +132,7 @@ export { fieldSummarySchema, surfaceSummarySchema } from '../../../src/engine/fi
 export {
   declarationReader,
   declarationSource,
+  sourceSpanSchema,
   declarationWriter,
   diagnosticPage,
   type Diagnostic,

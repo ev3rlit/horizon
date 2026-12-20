@@ -6,6 +6,7 @@ export {
   type Diagnostic,
   type SourcePosition,
   type SourceSpan,
+  sourceSpanSchema,
 } from './diagnostics.js'
 import { err, issue, attempt, ok, type Result } from './result.js'
 import { runTask, using, type TaskOptions, type TaskSpec } from './tasks.js'

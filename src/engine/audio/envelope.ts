@@ -1,3 +1,6 @@
+import { freeze } from '../declarations.js'
+import type { MusicPlan } from './music.js'
+
 /** One arc of the unit sphere, heading to a single stem. The origin can
  * itself be any interrupted mix. Positive gains times a common factor
  * preserve the relative levels of all stems other than the destination. */
@@ -40,4 +43,21 @@ export function gainsAfter(part: Transition | undefined, elapsed: number, gains:
   for (let slot = 0; slot < gains.length; slot++) gains[slot] = part.from[slot] * scale
   gains[target] = Math.cos(remaining)
   return progress
+}
+
+/** The initial score and the first recorded frame use the same envelope. */
+export function frameAt(
+  music: MusicPlan,
+  active: Transition | undefined,
+  tick: number,
+  gains: Float64Array,
+) {
+  const progress = gainsAt(active, tick, gains)
+  return freeze({
+    time: tick / 1e6,
+    ...(active ? { output: active.output } : {}),
+    target: music.stems[active?.target ?? 0].id,
+    progress,
+    gains: Array.from(gains),
+  })
 }

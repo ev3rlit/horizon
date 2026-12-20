@@ -155,3 +155,38 @@ npm run test:audio:mix
 ```
 
 FFmpeg가 필요하다. `artifacts/music` 아래에 `foothills.soundtrack.json`, 44.1 kHz 및 48 kHz WAV 파일과 `comparison.json`을 남긴다. `OUT`으로 경로를 바꿀 수 있다.
+
+## 전환을 만든 원문 확인하기
+
+Studio의 **선언 검사**에서 위의 `watch.soundtrack.json`을 열고 검사 시각을 1.5초로 입력한다. `ambient`, `battle`, `siren`의 게인이 각각 0.5, 0.5, 약 0.7071로 보인다. 음원 버튼은 정의로, 전환 규칙은 마지막으로 교체한 대상 이름으로, 전환 시점 옆의 출력 이름은 실제 신호로 이동한다. 앞뒤 화살표는 전환 시작과 실제 종료 지점으로 이동한다. 중간에 다른 신호로 전환을 바꾸면 취소된 종료 시각은 건너뛴다.
+
+같은 원문을 `everlight-engine/review`로 읽을 수 있다. `validate`는 연결과 원문 위치를 돌려준다. `preview`는 지정한 시각의 게인을 추가한다. `music.outputs`는 입력한 출력 수다. 새 게임 출력을 실행하지 않으므로 최상위 `outputs`는 0이다. 게임 마지막 초에 시작한 전환은 다음 날까지 조회할 수 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { music, stem, onOutput, crossfade, soundtrack } from 'everlight-engine/audio'
+import { reviewer, musicReviewSchema } from 'everlight-engine/review'
+
+const score = music('Pier', stem('wind'), stem('water'),
+  onOutput('dock', crossfade('water', seconds(2))))
+const text = JSON.stringify(soundtrack(score, {
+  time: 86400, name: 'dock', entity: 'Skiff', rule: 'landing', value: 1,
+}))
+const file = { name: 'landing.soundtrack.json', format: 'json', text }
+const tools = reviewer()
+const checked = tools.validate(file)
+assert.ok(checked.ok)
+assert.equal(checked.music.frame, undefined)
+const heard = tools.preview({ ...file, through: 86401 })
+assert.ok(heard.ok)
+const { frame, transitions } = musicReviewSchema.parse(heard.music)
+assert.equal(frame.progress, 0.5)
+const { start, end } = transitions[0].source
+assert.equal(text.slice(start.offset, end.offset), '"dock"')
+```
+
+```sh
+everlight validate source -f watch.soundtrack.json --json
+everlight preview source -f watch.soundtrack.json --at 1s500ms --json
+```

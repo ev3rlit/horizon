@@ -14,14 +14,20 @@ import { parallelReport } from './composition/parallel.js'
 import { freeze } from './declarations.js'
 import { checkedPath, resolveOrigin } from './origin.js'
 
-export type SourcePosition = { line: number; column: number; offset: number }
-export type SourceSpan = Readonly<{
-  /** Path actually present in the source. Offsets use UTF-16 and the end is exclusive. */
-  source: SourcePath
-  start: SourcePosition
-  end: SourcePosition
-  file?: string
-}>
+const positionSchema = z.strictObject({
+  line: z.int().positive(),
+  column: z.int().positive(),
+  offset: z.int().nonnegative(),
+})
+/** Path actually present in the source. Offsets use UTF-16 and the end is exclusive. */
+export const sourceSpanSchema = z.strictObject({
+  source: z.array(z.union([z.string(), z.int().nonnegative()])),
+  start: positionSchema,
+  end: positionSchema,
+  file: z.string().optional(),
+})
+export type SourcePosition = z.infer<typeof positionSchema>
+export type SourceSpan = Readonly<z.infer<typeof sourceSpanSchema>>
 export type Diagnostic = SourceSpan &
   Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
     origin?: SourcePath
