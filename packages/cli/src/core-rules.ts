@@ -2,6 +2,19 @@
 import { z } from 'zod'
 import * as composition from '../../../src/engine/composition/index.js'
 
+// Only engine-approved numeric captures belong to a failure location or
+// the human-readable summary. Arbitrary context remains in the wire error.
+export const captured =
+  typeof composition.errorDetails === 'function' && composition.errorDetailSchema
+    ? {
+        read: composition.errorDetails,
+        schema: z
+          .record(composition.errorDetailSchema.shape.id, z.number())
+          .refine((values) => Object.keys(values).length <= composition.errorDetailLimit)
+          .meta({ maxProperties: composition.errorDetailLimit }),
+      }
+    : undefined
+
 // A consumer may still link the preceding core package. Never register a
 // trigger that its engine cannot construct and execute.
 const triggers =

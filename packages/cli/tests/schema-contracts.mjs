@@ -653,6 +653,27 @@ try {
     invalid.value[0].start = -1
     sample(key('resolve', 'source', 'response'), 'negative definition offset', invalid, false)
     const plugins = ['--plugins', examples + 'archery.plugins.yaml']
+    const early = source.replace('at: 250ms', 'at: 249.999ms')
+    const attempt = request(['simulate', 'scenario', ...plugins, '--at', '625ms', '--stdin'])
+    const denied = await execute(attempt, { ...env, stdin: async () => early }, registry)
+    assert.equal(denied.ok, false)
+    assert.deepEqual(denied.locations[0].details, { readyAt: 250000, remainingTicks: 1 })
+    const shotResponse = key('simulate', 'scenario', 'response')
+    sample(shotResponse, 'captured denial', denied, true)
+    const explained = await success(['explain', 'error', '--stdin'], {
+      ...env,
+      stdin: async () => JSON.stringify(denied),
+    })
+    assert.deepEqual(explained.value.locations, denied.locations)
+    for (const [label, details] of [
+      ['string value', { cost: 'secret' }],
+      ['invalid name', { 'not.a.field': 1 }],
+      ['too many details', Object.fromEntries(Array.from({ length: 33 }, (_, i) => ['field' + i, i]))],
+    ]) {
+      const mutation = structuredClone(denied)
+      mutation.locations[0].details = details
+      sample(shotResponse, label, mutation, false)
+    }
     const all = (await success(['export', 'calls', '-f', file])).value
     const arrow = (await success(['export', 'call', '3', '-f', file])).value
     const host = (raw) => ({ ...env, stdin: async () => JSON.stringify(raw) })

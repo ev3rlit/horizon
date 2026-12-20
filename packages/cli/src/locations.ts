@@ -10,6 +10,7 @@ import {
   type Diagnostic,
   type SourcePath,
 } from './core.js'
+import { captured } from './core-rules.js'
 import type { Diagnose, SourceDocument } from './input.js'
 
 export function featureOrigins(
@@ -42,6 +43,7 @@ export const locationSchema = sourceSpanSchema.extend({
   message: z.string().optional(),
   path,
   origin: path.optional(),
+  details: (captured?.schema ?? z.never()).optional(),
   projectionError: errorSchema.optional(),
   match: z.enum(['exact', 'ancestor', 'generated', 'syntax']),
   parent: z.int().nonnegative().optional(),

@@ -4,6 +4,7 @@ import { readSource, inputPath, type SourceDocument } from './input.js'
 import { requestLocations } from './requests.js'
 import { dispatch, preflight, readOnlyPermissions } from './service.js'
 import { diagnostics } from './diagnostics.js'
+import { captured } from './core-rules.js'
 import { declarationJSON, serializeJSON } from './json.js'
 import { declarationWriter, diagnosticPage } from './core.js'
 import { stringify } from 'yaml'
@@ -27,7 +28,7 @@ function textOutput(response: Response, options?: Invocation) {
   if (!response.ok) {
     const report = diagnostics(response.error, 32)
     const lines = report.diagnostics.map(
-      ({ origin, parent, branch, index, code, phase, path, message }) => {
+      ({ origin, parent, branch, index, kind, code, phase, path, context, message }) => {
         const relation =
           origin === 'root'
             ? ''
@@ -35,7 +36,16 @@ function textOutput(response: Response, options?: Invocation) {
               ? '  cause of #' + parent
               : '  branch ' + branch + ' of #' + parent
         const label = report.diagnostics.length > 1 ? '#' + index : ''
-        return [relation, label, code, phase, path.join('.'), message]
+        const values =
+          context.details === undefined
+            ? undefined
+            : captured?.read({ kind, code, phase, path, context })
+        const facts =
+          values &&
+          Object.entries(values)
+            .map(([name, value]) => name + '=' + value)
+            .join(' ')
+        return [relation, label, code, phase, path.join('.'), message, facts]
           .filter(Boolean)
           .join(' · ')
           .replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')

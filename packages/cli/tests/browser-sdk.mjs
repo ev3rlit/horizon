@@ -388,6 +388,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   }
   const rangeStory = await get(join(dir, archery.file))
   files.push([archery.file, rangeStory], [archery.plugins, await get(join(dir, archery.plugins))])
+  const earlyShot = 'early.scenario.yaml'
+  const refusedStory = rangeStory.replace('at: 250ms', 'at: 249.999ms')
+  await writeFile(join(dir, earlyShot), refusedStory)
+  files.push([earlyShot, refusedStory])
   const drill = 'archery.calls.json'
   const declared = parseYaml(rangeStory).compose
   await writeFile(join(dir, drill), JSON.stringify(declared))
@@ -1878,6 +1882,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'early-shot',
+      verb: 'simulate',
+      resource: { kind: 'scenario' },
+      arguments: { ...archery, file: earlyShot, at: '625ms' },
+    },
+    {
+      ...request,
       requestId: 'ranger-definition',
       verb: 'resolve',
       resource: { kind: 'source' },
@@ -2525,6 +2536,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('drill-fragments').value.map((part) => part.id),
       ['Ranger', 'East', 'West', 'arrow', 'spark'],
     )
+    const early = byId.get('early-shot')
+    assert.equal(early.error.code, 'ability.cooldown')
+    assert.deepEqual(early.error.context.details, { readyAt: 250000, remainingTicks: 1 })
+    assert.deepEqual(early.locations[0].details, early.error.context.details)
     const [archer] = byId.get('ranger-definition').value
     assert.deepEqual(archer.path, ['compose', 0, 'options', 'id'])
     assert.equal(rangeStory.slice(archer.start, archer.end), 'Ranger')

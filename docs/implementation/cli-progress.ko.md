@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H131d · 거부 직전의 수치 보존과 오류 응답 재사용
+
+- `src/{core-rules,locations,diagnostics,cli}.ts`에서 공개 `errorDetails`와 `errorDetailSchema`를 사용한다. 위치별 `details`의 이름과 수치·최대 개수를 검사하고 일반 텍스트에는 해당 수치만 추가한다. `tests/{error-details.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, `guides/commands.ko.md`와 README에 회귀와 예제를 추가했다.
+- `cad66c6` 코어에서 재사용 대기시간 1µs 부족 시 응답 자체의 위치 스키마가 `details`를 거부했고, 저장된 응답을 다시 설명하지 못했다. 수정 전 3건 실패를 재현했다. 수정 후 JSON과 YAML의 `validate error`·`explain error`, 저장된 재고 7과 거부 순간 5의 구분, 32개와 33개 경계를 포함해 `node --import tsx --test packages/cli/tests/{error-details,archery,diagnostics,diagnostic-limit,command-schema}.test.ts` 20/20 및 `tsc --noEmit -p packages/cli/tsconfig.json` 통과. `npm --prefix packages/cli run test:schemas` 외부 검사기 1,023종, 수락 1,527건·거절 1,483건. 훈련장 예제와 링크 136개 통과. 브라우저에서 새 위치를 다시 읽는 경로는 다음 설치 검사에서 확인한다.
+- 앞선 `2a6fcde` 별도 아카이브에서 `npm --offline --prefix packages/cli run check`와 `npm --offline --prefix packages/cli test` 780/780 통과(635.7초). 다음은 `detail`·`reason`으로 수치식을 합성하고 복구 처리기에서 `reported`를 재사용하는 경로다.
+
 ## 2026-12-20 KST · H131c · 생성된 규칙을 원래 마커와 제어 문장으로 역추적
 
 - `src/game-authoring.ts`의 재조립 과정이 `library.expand`가 준 옵션을 버리고 있었다. 마커 2개가 있는 재생 시계를 `create game`으로 만들면 `Absent` 참조가 들어간 `controls[1].seconds.entity` 대신 `controls` 전체가 선택됐다. 조각마다 원본 옵션과 순번을 전달하고 한 호출에서 나온 조각은 코어가 동일한 옵션 사본을 쓰게 했다.

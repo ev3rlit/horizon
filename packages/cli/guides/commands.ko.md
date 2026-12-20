@@ -2770,6 +2770,29 @@ node -e "const a=require('node:assert/strict'), p=require('./service-failure.jso
 
 `run trials`로는 미처리 오류 뒤에 실행이 이어진 경우도 보고서에서 확인할 수 있다. `preview source`는 Studio와 같이 첫 미처리 오류를 실패로 보고한다. 이 예제에서는 1초에 들어온 세 번째 입력과 이어진 두 규칙의 위치가 `locations`에 담긴다. 구역 선언은 내장 게임만 검사하고 외부 게임은 `streaming.deferred`에 목록으로 표시한다. 실제로 구역을 활성화하고 저장하려면 [구역 전환 예제](#구역을-떠났다가-돌아오기)를 따른다.
 
+### 거부 직전의 수치 확인하기
+
+훈련장에서 두 번째 기술을 1µs 앞당긴다. `simulate`가 실패할 때 나온 응답만 저장해 두면 게임을 다시 실행하지 않고 거부 조건과 원문 위치를 확인할 수 있다.
+
+```sh
+node -e "const fs=require('node:fs')
+  process.stdout.write(fs.readFileSync('examples/archery.scenario.yaml','utf8')
+    .replace('at: 250ms','at: 249.999ms'))" > early.scenario.yaml
+if everlight simulate scenario -f early.scenario.yaml --plugins examples/archery.plugins.yaml \
+    --at 625ms --json > early.failure.json; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+everlight explain error -f early.failure.json --json > early.reason.json
+node -e "const a=require('node:assert/strict'), r=require('./early.reason.json').value
+  a.equal(r.diagnostics[0].code,'ability.cooldown')
+  a.deepEqual(r.diagnostics[0].context.details,{readyAt:250000,remainingTicks:1})
+  a.deepEqual(r.locations[0].details,r.diagnostics[0].context.details)"
+```
+
+일반 텍스트 출력은 `readyAt=250000 remainingTicks=1`을 표시한다. `error.context.details`와 해당 `locations`의 `details`는 판정할 때 평가한 수치다. 원자적 효과가 취소되면 저장된 상태와 다를 수 있다. 오류에 임의로 들어 있는 문맥 전체를 터미널에 출력하지 않는다. 원문 위치에는 코어 식별자를 이름으로 쓰는 숫자가 최대 32개 들어갈 수 있다.
+
 ### 규칙의 오류와 원문 확인하기
 
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.

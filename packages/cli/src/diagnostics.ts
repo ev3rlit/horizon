@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { errorSchema, parallelReport, readIssue, type EngineIssue } from './core.js'
+import {
+  errorCode,
+  errorKind,
+  errorPhase,
+  errorSchema,
+  parallelReport,
+  readIssue,
+  type EngineIssue,
+} from './core.js'
 import { readFile, passThrough } from './contracts.js'
 import { readDocument, source } from './input.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
@@ -28,9 +36,9 @@ const entry = z.strictObject({
   parent: z.int().optional(),
   origin: z.enum(['root', 'cause', 'branch']),
   branch: z.int().optional(),
-  code: z.string(),
-  kind: z.string(),
-  phase: z.string(),
+  code: errorCode,
+  kind: errorKind,
+  phase: errorPhase,
   path: z.array(z.union([z.string(), z.number()])),
   message: z.string().optional(),
   context: z.record(z.string(), z.json()),
