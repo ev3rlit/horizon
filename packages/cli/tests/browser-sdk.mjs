@@ -1889,6 +1889,20 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'freight-message',
+      verb: 'create',
+      resource: { kind: 'message' },
+      arguments: { ...dispatch, game: cargo },
+    },
+    {
+      ...request,
+      requestId: 'first-message',
+      verb: 'export',
+      resource: { kind: 'message', id: '0' },
+      arguments: { file: freightFile },
+    },
+    {
+      ...request,
       requestId: 'load-order',
       verb: 'create',
       resource: { kind: 'batch' },
@@ -2481,6 +2495,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.equal(byId.get('unload').value.state.values['West.loaded'], 7.5)
     assert.equal(byId.get('unload').value.state.values['East.loaded'], 0)
     assert.deepEqual(byId.get('schedule-load').value, JSON.parse(shipment))
+    assert.deepEqual(byId.get('freight-message').value, dispatch)
+    assert.deepEqual(byId.get('first-message').value, dispatch)
     assert.deepEqual(byId.get('load-order').value.items, [dispatch])
     assert.deepEqual(byId.get('partial-load').value, JSON.parse(savedLoad))
     const adjusted = byId.get('adjust-load').value

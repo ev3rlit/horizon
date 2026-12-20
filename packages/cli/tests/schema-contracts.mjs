@@ -631,6 +631,31 @@ try {
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
   {
+    const against = ['--game', examples + 'cargo.game.yaml']
+    const inbound = ['--event', 'receive', '--entity', 'West', '--value', '{"crates":3,"kg":2.5}']
+    const note = (await success(['create', 'message', ...inbound, ...against])).value
+    const host = { ...env, stdin: async () => JSON.stringify(note) }
+    await success(['validate', 'message', '--stdin', ...against], host)
+    const packed = await success(['create', 'batch', '--stdin', ...against], host)
+    assert.deepEqual(packed.value, (await success(['create', 'batch', ...inbound, ...against])).value)
+    const replay = { ...env, stdin: async () => JSON.stringify(packed.value) }
+    assert.deepEqual((await success(['export', 'message', '0', '--stdin'], replay)).value, note)
+    for (const flags of [
+      [],
+      ['--stdin', '--event', 'adjust'],
+      ['--stdin', '--entity', 'East'],
+      ['--stdin', '-f', 'order.json'],
+      ['--event', 'adjust', '--input-format', 'json'],
+    ]) {
+      sample(
+        key('create', 'batch', 'command'),
+        'ambiguous or missing message ' + flags.join(' '),
+        request(['create', 'batch', ...flags]),
+        false,
+      )
+    }
+  }
+  {
     const game = parseYaml(await env.read(examples + 'cargo.game.yaml'))
     const host = { ...env, stdin: async () => JSON.stringify(game) }
     for (const mode of ['broadcast', 'targeted']) {

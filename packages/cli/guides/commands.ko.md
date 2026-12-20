@@ -2536,6 +2536,28 @@ node -e "const a=require('node:assert/strict'), r=require('./cargo.replay.json')
 - `create replay`와 `compose replay`에는 `--game`으로 게임이나 도메인을 지정한다. 기능 조합에는 `--plugins`도 쓸 수 있다. `validate replay`만 쓸 때는 게임을 생략해 구조와 순서만 검사할 수 있다. 게임을 연결하면 `linked`가 참이고 이벤트, 대상, 입력값 범위까지 검사한다. 이 세 명령은 게임을 진행하지 않는다.
 - 잘못된 기존 입력은 `locations`에서 찾는다. 추가하려던 입력이 거부되면 응답의 `error.path`는 합친 배열에서 그 입력이 차지할 자리다. 기존 입력 파일에는 해당 행이 없다.
 
+### 메시지를 꺼내 새 묶음 만들기
+
+같은 창고로 들어오는 두 입력을 각각 만들고, 첫 번째만 꺼내 다시 묶는다. 이 과정에서 게임에 이벤트를 보내거나 시각을 진행하지 않는다.
+
+```sh
+dock=examples/cargo.game.yaml
+everlight create message --event receive --entity West --value '{"crates":3,"kg":2.5}' \
+  --game "$dock" --pass-through |
+  everlight validate message --stdin --game "$dock" --pass-through > unload.message.json
+everlight create message --event adjust --entity West --value -1.5 --pass-through |
+  everlight compose batch -f unload.message.json --with - --game "$dock" --pass-through > dock.batch.json
+everlight export message 0 -f dock.batch.json --pass-through |
+  everlight create batch --stdin --game "$dock" --pass-through > first.batch.json
+node -e "const a=require('node:assert/strict'), both=require('./dock.batch.json').items
+  a.deepEqual(both.map(m=>m.event),['receive','adjust'])
+  a.deepEqual(require('./first.batch.json').items,[both[0]])"
+```
+
+- `create message`는 값이 없을 때 코어 기본값 1을 쓴다. `validate message --pass-through`와 `export message`는 생략된 값도 그대로 보존한다. 번호는 0부터 시작한다.
+- `create batch`의 `-f` 또는 `--stdin`과 `compose batch`의 양쪽 입력에는 메시지, 메시지 배열, 완성된 묶음을 쓸 수 있다. `get schema batch-fragment`로 확인한다. 빈 배열은 빈 묶음이다. `--event`로 직접 입력할 때는 파일 옵션과 함께 쓰지 않는다.
+- `--game`을 지정하면 `validate message`와 묶음 조립 단계에서도 수신자와 값의 범위를 검사한다. 오류의 `path`에는 전체 입력 순서가, `locations`에는 원본 파일과 필드 위치가 남는다.
+
 ### 여러 입력을 한 시각에 예약하기
 
 `batch`는 시각이 없는 입력들을 나열한다. `create batch`로 한 건을 만들고 `compose batch`로 두 묶음을 앞에서부터 이어 붙인다. 중첩된 묶음도 같은 방식으로 합칠 수 있다. `compile batch`는 모든 항목을 `--at` 한 시각에 예약해 재생 입력 배열을 반환한다.

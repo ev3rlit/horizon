@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H130c · 메시지 한 건부터 묶음으로 합성하고 다시 꺼내기
+
+- `src/batches.ts`에 `create·validate·export message`와 `create·compose batch`의 메시지·배열·묶음 입력, `get schema batch-fragment`를 연결했다. 기본값과 순서는 코어 `message`, `batch`를 따르고 `withInputs`로 대상 게임에 연결한다. 전송하지 않는다. 새 메시지의 기본값 1과 검증·추출할 때 생략값 보존을 구별한다. `src/completion.ts`에서 게임의 이벤트와 엔티티, 묶음의 원래 순번을 제안한다.
+- `tests/message-authoring.test.ts`의 3건 모두 변경 전 실패했다. `tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{message-authoring,completion-conditions,batch-authoring,event-message}.test.ts` 15/15, 110개 명령 10,310개 부분 입력 통과. 잘못된 무게 44를 전체 순번과 각 원본 메시지·목록·묶음의 정확한 숫자 범위로 역추적했다. 파일 권한 거부와 옵션 충돌 시 읽기는 0회다.
+- `npm --prefix packages/cli run test:schemas`의 `tests/schema-contracts.mjs`에서 1,015개 규격, 허용 1,504건·거부 1,469건과 `guides/commands.ko.md` 예제, `README.md` 등 링크 133개가 통과했다. `tests/browser-sdk.mjs`에 메시지 생성·추출을 추가했다. 설치 검증은 `d5cfcaf` 코어 묶음과 새 CLI를 연결해 진행한다. 다음은 `gameplay.abilities`가 선택된 시나리오의 명령·실행·원본 위치와 실제 소비자 확인이다.
+
 ## 2026-12-20 KST · H130b 후속 · 재생 시계의 연결 실패 원문 위치
 
 - `66e4fe8` 사본의 전체 검사에서 `tests/playhead-review.test.ts`의 이전 `controls[0]` 기대가 실패했다. 코어 `b7958d2`가 연결되지 않은 읽기와 쓰기를 해당 참조까지 내려가 보고한다. `compilePlayhead`로 만든 Cart를 단독으로 `compileGameResult`에 연결하면 `composition.invalid`의 누락 대상은 Stage이고, `sourcePath`는 `controls[0].seconds.entity`다.

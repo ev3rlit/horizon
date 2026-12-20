@@ -150,7 +150,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
     if (verb === 'run' && resource.kind === 'room' && waiting === 'action')
       return lookup(resources.find((r) => r.kind === 'action'))
     if (
-      (resource.kind === 'replay' || resource.kind === 'batch') &&
+      (resource.kind === 'replay' || resource.kind === 'batch' || resource.kind === 'message') &&
       (waiting === 'event' || waiting === 'entity')
     )
       return lookup(
