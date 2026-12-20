@@ -15,6 +15,27 @@ export const captured =
       }
     : undefined
 
+export const reasons =
+  composition.reasonSchema &&
+  composition.errorDetailSchema &&
+  [
+    composition.detail,
+    composition.reason,
+    composition.ensure,
+    composition.reject,
+    composition.fail,
+  ].every((fn) => typeof fn === 'function')
+    ? {
+        detailSchema: composition.errorDetailSchema,
+        reasonSchema: composition.reasonSchema,
+        detail: composition.detail,
+        reason: composition.reason,
+        ensure: composition.ensure,
+        reject: composition.reject,
+        fail: composition.fail,
+      }
+    : undefined
+
 // A consumer may still link the preceding core package. Never register a
 // trigger that its engine cannot construct and execute.
 const triggers =

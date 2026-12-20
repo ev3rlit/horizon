@@ -536,6 +536,29 @@ everlight compose rule -f capture.rule.json --with shutter.effects.json --pass-t
 
 포트 계약이 있는 규칙은 전체를 `export rule`로 꺼내 `compose rule`에 넘기면 계약을 유지한다. 나눠서 조립할 때는 `export rule --emit ports` 결과를 `create rule --ports`에 전달한다. 새 장치의 신호나 입력 포트로 계약을 추가하려면 `attach port`를 사용한다.
 
+### 거부할 때 읽을 값 선언하기
+
+제분소가 곡물 2개를 먼저 배정한 뒤 주문 수량을 확인한다. 바로 그때 남은 재고와 주문량을 `mill.short`에 기록한다. 다음 절에서도 이 파일들을 사용한다.
+
+```sh
+everlight create formula ref Mill.grain --pass-through > mill.grain.json
+everlight create formula payload --pass-through > mill.order.json
+everlight create detail available --expression mill.grain.json --pass-through |
+  everlight create reason mill.short --with - --pass-through > mill.reason.json
+everlight create detail ordered --expression mill.order.json --pass-through |
+  everlight compose reason -f mill.reason.json --with - --pass-through > mill.short.json
+everlight create predicate at-least -f mill.grain.json --with mill.order.json --pass-through |
+  everlight compose effect ensure -f mill.short.json --with - --pass-through > mill.check.json
+everlight create effect increment Mill.grain --value -2 --pass-through |
+  everlight compose effect sequence --stdin --with mill.check.json --pass-through |
+  everlight compose effect atomic --stdin --pass-through > mill.reserve.json
+everlight validate effect -f mill.reserve.json --json
+```
+
+`create detail`은 `--value 0` 같은 상수도 받는다. `create reason`의 `--with`를 생략하면 코드만 담는다. `compose reason`은 관측값 한 개나 배열을 순서대로 덧붙인다. 최대 32개이며, 중복 이름과 참조는 게임을 컴파일할 때 검사한다.
+
+`compose effect ensure`의 `--with`에는 조건식이 필요하다. 무조건 거부하려면 `compose effect reject -f mill.short.json`, 실패로 처리하려면 `compose effect fail -f mill.short.json`을 사용한다. 관측값 계산 자체가 실패하면 그 앞의 값과 `context.failedDetail`, 원인 오류를 확인한다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

@@ -853,6 +853,44 @@ try {
     await success(['compose', 'rule', '-f', 'rule.json', '--with', 'effects.json'], ruleFiles)
   }
   {
+    const input = (value) => ({ ...env, stdin: async () => JSON.stringify(value) })
+    const stock = { kind: 'ref', component: 'grain' }
+    const first = await success(['create', 'detail', 'available', '--expression', '-'], input(stock))
+    const amount = await success(['create', 'detail', 'required', '--value', '7'])
+    const initial = await success(['create', 'reason', 'mill.short', '--with', '-'], input(first.value))
+    const why = await success(['compose', 'reason', '-f', 'base.json', '--with', '-'], {
+      ...input(amount.value),
+      read: async () => JSON.stringify(initial.value),
+    })
+    const check = await success(
+      ['create', 'predicate', 'at-least', '--stdin', '--value', '7'],
+      input(stock),
+    )
+    const checked = await success(['compose', 'effect', 'ensure', '--stdin', '--with', 'check.json'], {
+      ...input(why.value),
+      read: async () => JSON.stringify(check.value),
+    })
+    for (const mode of ['reject', 'fail'])
+      await success(['compose', 'effect', mode, '--stdin'], input(why.value))
+    const bad = structuredClone(checked)
+    bad.value.details[0].id = 'invalid.id'
+    sample(key('compose', 'effect', 'response'), 'invalid capture name', bad, false)
+    const excess = structuredClone(why)
+    excess.value.details = Array(33).fill(amount.value)
+    sample(key('compose', 'reason', 'response'), 'too many details', excess, false)
+    for (const argv of [
+      ['create', 'detail', 'grain'],
+      ['create', 'detail', 'grain', '--value', '0', '--expression', '-'],
+      ['compose', 'effect', 'ensure', '--stdin'],
+      ['compose', 'effect', 'reject', '--stdin', '--with', 'check.json'],
+      ['compose', 'effect', 'fail', '--stdin', '--with', 'check.json'],
+    ]) {
+      const cmd = request(argv)
+      assert.equal((await execute(cmd, env, registry)).ok, false)
+      sample(key(cmd.verb, cmd.resource.kind, 'command'), argv.join(' '), cmd, false)
+    }
+  }
+  {
     const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }
     const actions = []
     for (const mode of ['set', 'increment', 'emit', 'wait'])

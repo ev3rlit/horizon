@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { expressionSchema, gameSchema } from './core.js'
-import { atomic, emit, increment, parallel, sequence, set, wait } from './core-rules.js'
+import { expressionSchema, gameSchema, conditionSchema } from './core.js'
+import { atomic, emit, increment, parallel, reasons, sequence, set, wait } from './core-rules.js'
 import { componentLocation } from './component-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
@@ -15,6 +15,7 @@ export const effectParts = orderedParts(item, list)
 const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
 const changes = { set, increment }
+const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
 
 export const effects: Resource = {
   kind: 'effect',
@@ -63,22 +64,41 @@ export const effects: Resource = {
       ...readFile,
       verb: 'compose',
       positional: ['mode'],
-      summary: 'Group actions with explicit sequence, parallel or atomic semantics',
+      summary: reasons
+        ? 'Group actions, or bind a reason to a refusal, failure or checked predicate'
+        : 'Group actions with explicit sequence, parallel or atomic semantics',
       args: z.strictObject({
         ...source,
-        mode: z.enum(['sequence', 'parallel', 'atomic']),
-        with: inputFile('Additional effect or ordered list (- for stdin)').optional(),
+        mode: z.enum(['sequence', 'parallel', 'atomic', ...refusalModes]),
+        with: inputFile(
+          reasons
+            ? 'Predicate for ensure, or more actions for a group (- for stdin)'
+            : 'Additional effect or ordered list (- for stdin)',
+        ).optional(),
         passThrough,
       }),
+      conditions: reasons
+        ? [
+            { when: 'mode', is: 'ensure', then: { require: ['with'] } },
+            ...['reject', 'fail'].map((is) => ({ when: 'mode', is, then: { exclude: ['with'] } })),
+          ]
+        : undefined,
       result: item,
       async run({ env }, args) {
         const files = comparisonInputs(env)
         const base = await readSource(files, args)
+        if (args.mode === 'ensure' || args.mode === 'reject' || args.mode === 'fail') {
+          const why = base.interpret(reasons!.reasonSchema.parse)
+          if (args.mode !== 'ensure') return reasons![args.mode](why)
+          const condition = await readOperand(files, args.with!, 'with')
+          return reasons!.ensure(condition.interpret(conditionSchema.parse), why)
+        }
         const actions = effectParts.read(base)
         const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
         const rest = extra ? effectParts.read(extra) : []
         const diagnose = orderedOrigins('effects', base, actions.length, true, extra)
-        return located(diagnose, () => item.parse(groups[args.mode](actions, rest)))
+        const group = groups[args.mode]
+        return located(diagnose, () => item.parse(group(actions, rest)))
       },
     }),
     operation({

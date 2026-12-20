@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H132a · 거부 판단을 설명하는 식과 사유 합성
+
+- `src/{core-rules,reason-authoring,effect-authoring,index}.ts`가 공개 `detail`·`reason`·`ensure`·`reject`·`fail`을 등록한다. `create detail`은 수치 또는 식을, `create reason`과 `compose reason`은 순서가 있는 관측값을 받는다. `compose effect ensure`에는 조건식을 요구한다. 이전 배포본에 빌더 또는 스키마가 없으면 이 조합을 등록하지 않는다. `tests/{fragments.ts,reason-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드, README에 검증 경로를 추가했다.
+- 등록 전 시나리오 3건 실패를 확인했다. 잘못 지정한 인자 조합과 누락의 기대 코드를 각각 `input.conflict`와 `input.required`로 고치고 콜백에서 사라지던 타입 좁히기를 수정했다. `tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/{reason-authoring,effect-authoring,command-schema,error-details}.test.ts` 16/16, `npm --prefix packages/cli run test:schemas` 외부 1,029종 수락 1,546건·거절 1,496건, 제분소 가이드와 링크 137개 통과. 주문 4에 수수료 1이면 거부 직전 4·필요량 5, 거부 후 재고 6이다. 수량 3은 성공하고 4가 남는다. 중복 이름은 실제 게임을 연결할 때 두 번째 이름을 가리킨다.
+- `7a6682b`의 별도 설치에서 코어 `0.2.0`(SHA-256 `247a83ee1b6e07811b325073ff281f6f9767a412efc32ce7223b158f4029cecf`)과 `npm --prefix packages/cli run test:browser` 통과. Chrome 159 응답 267건, 설치 가이드 172블록과 링크 135개다. 다음은 `82f5a69` 코어의 복구 처리기를 선언하고 대기 중 저장·복원을 검증하는 일이다.
+
 ## 2026-12-20 KST · H131d · 거부 직전의 수치 보존과 오류 응답 재사용
 
 - `src/{core-rules,locations,diagnostics,cli}.ts`에서 공개 `errorDetails`와 `errorDetailSchema`를 사용한다. 위치별 `details`의 이름과 수치·최대 개수를 검사하고 일반 텍스트에는 해당 수치만 추가한다. `tests/{error-details.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, `guides/commands.ko.md`와 README에 회귀와 예제를 추가했다.
