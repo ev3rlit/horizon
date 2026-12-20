@@ -602,6 +602,32 @@ node -e "const a=require('node:assert/strict'),r=require('./bow.result.json').va
 
 `compose effect ability`는 입력과 선택적 `--with`를 순서대로 묶는다. 이전 단계의 결과가 보이고, 뒤 단계가 거절되면 비용과 재사용 예약, 출력이 함께 취소된다. 이 범위에 `wait`를 넣으면 게임 컴파일 단계에서 `atomic.unsupported`가 발생한다. 완성한 게임은 별도 플러그인 없이 실행한다.
 
+### 발사 전에 잔액과 남은 시간 조회하기
+
+앞에서 만든 `bow.game.json`과 첫 발을 담은 `bow.first.json`을 사용한다. 이 예제에서 한 틱은 1µs다.
+
+```sh
+everlight create formula ref readyAt --pass-through > bow.due.json
+everlight compose formula remaining-ticks -f bow.due.json --pass-through > bow.left.json
+everlight create predicate ready -f bow.due.json --pass-through > bow.time.json
+everlight create formula ref energy --pass-through |
+  everlight create predicate affords --stdin --value 3 --pass-through |
+  everlight compose predicate and -f bow.time.json --with - --pass-through > bow.can-fire.json
+
+for tick in 249999 250000; do
+  everlight query formula Ranger -f bow.game.json --replay bow.first.json --tick "$tick" \
+    --expression bow.left.json --emit value --pass-through > "bow.left.$tick.json"
+  everlight query predicate Ranger -f bow.game.json --replay bow.first.json --tick "$tick" \
+    --expression bow.can-fire.json --emit value --pass-through > "bow.allowed.$tick.json"
+done
+node -e "const a=require('node:assert/strict')
+  a.deepEqual([249999,250000].map(t=>[
+    require('./bow.left.'+t+'.json'), require('./bow.allowed.'+t+'.json')
+  ]),[[1,false],[0,true]])"
+```
+
+`remaining-ticks`와 `ready`의 입력은 재사용할 수 있는 절대 시각을 보관하는 컴포넌트 참조다. `affords`는 잔액의 참조와 비용을 받는다. 비용식 파일은 `--with`로 지정한다. 연결된 지갑을 참조하려면 `create formula ref energy --via owner`처럼 만든 식을 전달한다. `ready`가 참이어도 에너지가 모자라면 두 조건의 `and`는 거짓이다. 이 조회는 상태를 바꾸지 않는다. 발사 시점에 비용과 재사용 조건을 다시 검사한다.
+
 ### 거부할 때 읽을 값 선언하기
 
 제분소가 곡물 2개를 먼저 배정한 뒤 주문 수량을 확인한다. 바로 그때 남은 재고와 주문량을 `mill.short`에 기록한다. 다음 절에서도 이 파일들을 사용한다.

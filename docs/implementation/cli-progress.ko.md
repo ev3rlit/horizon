@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H133b · 발사 조건과 남은 틱 조회
+
+- `src/{core-gameplay,expression-authoring}.ts`에서 코어의 `remainingTicks`, `ready`, `affords`를 식과 조건으로 합성한다. 왼쪽은 컴포넌트 또는 관계 참조여야 한다. 상수 비용과 파일 비용은 상호 배타적이다. `tests/{ability-query.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README에 발사 직전과 기한 당일의 예제를 추가했다.
+- 등록 전 3건 실패. 첫 구현에서 연산을 고르기 전에 `--value`와 `--with`를 동시에 제안하던 문제를 조건으로 고쳤다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{ability-query,ability-authoring,expression-authoring,completion-conditions}.test.ts` 18/18 통과. 명령 113개·부분 할당 10,596개가 일치한다. `npm --prefix packages/cli run test:schemas`에서 1,037개 컴파일, 1,607개 수락, 1,597개 거부. 문서 링크 142개와 새 셸 예제 통과.
+- 249,999틱과 250,000틱에서 각각 `[1,false]`와 `[0,true]`다. 잔액을 소진한 저장 세션에서 시간이 지나도 사용 불가이며 조회 전후 파일 바이트가 같았다. 코어 직접 평가와 일치한다. H133a 전체 검사 진행 중이며 새 설치본의 Worker 비교는 아직 실행 전이다. 다음은 코어 `e6348db`의 `withValue`·`local` 조합이다. 차감과 대기 뒤 복원한 주문이 같은 값을 쓰고 잘못된 범위는 컴파일이 거부해야 한다.
+
 ## 2026-12-20 KST · H133a · 비용·재사용 시간·피해를 조합한 원자적 기술
 
 - `src/core-gameplay.ts`에서 `everlight-engine/gameplay`의 공개 빌더에 대응한다. `src/effect-authoring.ts`에 `create effect spend|damage|cooldown`과 `compose effect ability`를 등록했다. 금액과 피해는 상수나 수식, 쿨다운은 기간을 받는다. 내부 순서 묶음의 개수 초과는 추가한 파일을 가리킨다. `tests/{ability-authoring.test.ts,schema-contracts.mjs}`, 명령 가이드와 README도 갱신했다.

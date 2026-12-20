@@ -348,6 +348,25 @@ try {
       ])
         await success([...create, ...args])
       const speed = (await success([...create, 'ref', 'speed'])).value
+      const remaining = ['compose', 'formula', 'remaining-ticks', '--stdin']
+      const due = ['create', 'predicate', 'ready', '--stdin']
+      const afford = ['create', 'predicate', 'affords', '--stdin']
+      const price = ['--with', examples + 'scout.formula.yaml']
+      const zero = ['--value', '0']
+      for (const argv of [remaining, due, [...afford, ...zero], [...afford, ...price]])
+        await success(argv, pipe(speed))
+      for (const argv of [
+        ...[remaining, due].flatMap((args) => [
+          [...args, ...zero],
+          [...args, ...price],
+        ]),
+        afford,
+        [...afford, ...price, ...zero],
+      ]) {
+        const bad = request(argv)
+        assert.equal((await execute(bad, pipe(speed), registry)).ok, false)
+        sample(key(bad.verb, bad.resource.kind, 'command'), argv.join(' '), bad, false)
+      }
       const scaled = await success(
         ['compose', 'formula', 'multiply', '--stdin', '--value', '2'],
         pipe(speed),

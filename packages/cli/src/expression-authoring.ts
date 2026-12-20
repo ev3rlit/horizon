@@ -22,6 +22,7 @@ import {
   squareRoot,
 } from './core-rules.js'
 import { componentLocation } from './component-authoring.js'
+import { affords, ready, remainingTicks, gameplayColumn } from './core-gameplay.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
@@ -119,9 +120,13 @@ const right = {
   value: z.number().describe('Right-hand numeric literal').optional(),
 }
 const binary = { oneOf: ['with', 'value'] }
-async function operands(env: Environment, args: Source & { with?: string; value?: number }) {
+async function operands<S extends z.ZodType>(
+  env: Environment,
+  args: Source & { with?: string; value?: number },
+  schema: S,
+) {
   const files = comparisonInputs(env)
-  const left = (await readSource(files, args)).interpret(expressionSchema.parse)
+  const left = (await readSource(files, args)).interpret((value) => schema.parse(value))
   // Reading the same file twice in a single expression uses the same bytes.
   const right = args.with
     ? (await readOperand(files, args.with, 'with')).interpret(expressionSchema.parse)
@@ -132,19 +137,39 @@ const calculate = operation({
   ...readFile,
   verb: 'compose',
   positional: ['mode'],
-  summary: 'Build a calculation from a formula and an optional second operand',
+  summary: 'Combine formulas or read remaining-ticks from a cooldown component reference',
   args: z.strictObject({
     ...source,
-    mode: z.enum(['add', 'multiply', 'divide', 'min', 'max', 'magnitude', 'square-root']),
+    mode: z.enum([
+      'add',
+      'multiply',
+      'divide',
+      'min',
+      'max',
+      'magnitude',
+      'square-root',
+      'remaining-ticks',
+    ]),
     ...right,
     passThrough,
   }),
   conditions: [
-    { when: 'mode', is: 'square-root', then: { exclude: ['with', 'value'] }, otherwise: binary },
+    // The right operand is exclusive even before a mode is selected.
+    { when: 'with', then: { exclude: ['value'] } },
+    ...Object.keys(arithmetic).map((is) => ({ when: 'mode', is, then: binary })),
+    ...['square-root', 'remaining-ticks'].map((is) => ({
+      when: 'mode',
+      is,
+      then: { exclude: ['with', 'value'] },
+    })),
   ],
   result: expressionSchema,
   async run({ env }, args) {
-    const { left, right } = await operands(env, args)
+    if (args.mode === 'remaining-ticks') {
+      const { left } = await operands(env, args, gameplayColumn)
+      return remainingTicks(left)
+    }
+    const { left, right } = await operands(env, args, expressionSchema)
     return args.mode === 'square-root' ? squareRoot(left) : arithmetic[args.mode](left, right!)
   },
 })
@@ -152,17 +177,21 @@ const compare = operation({
   ...readFile,
   verb: 'create',
   positional: ['mode'],
-  summary: 'Compare a formula with another formula or number',
+  summary: 'Compare formulas, check a balance with affords or check a deadline with ready',
   args: z.strictObject({
     ...source,
-    mode: z.enum(['above', 'below', 'equals', 'at-least']),
+    mode: z.enum(['above', 'below', 'equals', 'at-least', 'ready', 'affords']),
     ...right,
     passThrough,
   }),
-  conditions: [{ when: 'with', then: { exclude: ['value'] }, otherwise: { require: ['value'] } }],
+  conditions: [{ when: 'mode', is: 'ready', then: { exclude: ['with', 'value'] }, otherwise: binary }],
   result: conditionSchema,
   async run({ env }, args) {
-    const { left, right } = await operands(env, args)
+    if (args.mode === 'ready' || args.mode === 'affords') {
+      const { left, right } = await operands(env, args, gameplayColumn)
+      return args.mode === 'ready' ? ready(left) : affords(left, right!)
+    }
+    const { left, right } = await operands(env, args, expressionSchema)
     return comparison[args.mode](left, right!)
   },
 })

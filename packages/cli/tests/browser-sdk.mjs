@@ -391,6 +391,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const bakery = builtins + 'bakery.game.yaml'
   const loaves = builtins + 'bakery.replay.json'
   files.push([bakery, await get(join(dir, bakery))], [loaves, await get(join(dir, loaves))])
+  const bow = {}
+  for (const name of ['game', 'first', 'due', 'left', 'can-fire', 'cooldown', 'cost']) {
+    const file = 'bow.' + name + '.json'
+    const data = await get(join(dir, file))
+    files.push([file, data])
+    bow[name] = JSON.parse(data)
+  }
   const inventory = 'outdated-bakery.game.yaml'
   const outdated = (await get(join(dir, bakery)))
     .replace('id: flour', 'id: meal')
@@ -1907,6 +1914,40 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'bow-cost',
+      verb: 'create',
+      resource: { kind: 'effect' },
+      arguments: { mode: 'spend', operand: 'Ranger.energy', value: 3 },
+    },
+    {
+      ...request,
+      requestId: 'bow-fire',
+      verb: 'compose',
+      resource: { kind: 'effect' },
+      arguments: { mode: 'ability', file: 'bow.cooldown.json', with: 'bow.cost.json' },
+    },
+    {
+      ...request,
+      requestId: 'bow-left',
+      verb: 'compose',
+      resource: { kind: 'formula' },
+      arguments: { mode: 'remaining-ticks', file: 'bow.due.json' },
+    },
+    ...[249999, 250000].map((tick) => ({
+      ...request,
+      requestId: 'bow-allowed-' + tick,
+      verb: 'query',
+      resource: { kind: 'predicate', id: 'Ranger' },
+      arguments: {
+        file: 'bow.game.json',
+        replay: 'bow.first.json',
+        expression: 'bow.can-fire.json',
+        tick,
+        emit: 'value',
+      },
+    })),
+    {
+      ...request,
       requestId: 'bread-references',
       verb: 'diagnose',
       resource: { kind: 'source' },
@@ -2591,6 +2632,14 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('drill-fragments').value.map((part) => part.id),
       ['Ranger', 'East', 'West', 'arrow', 'spark'],
     )
+    assert.deepEqual(byId.get('bow-cost').value, bow.cost)
+    assert.deepEqual(byId.get('bow-fire').value, {
+      kind: 'atomic',
+      effects: [{ kind: 'sequence', effects: [bow.cooldown, bow.cost] }],
+    })
+    assert.deepEqual(byId.get('bow-left').value, bow.left)
+    assert.equal(byId.get('bow-allowed-249999').value, false)
+    assert.equal(byId.get('bow-allowed-250000').value, true)
     const brokenStock = byId.get('bread-references').value.diagnostics
     assert.deepEqual(
       brokenStock.map((x) => x.reference.access),
