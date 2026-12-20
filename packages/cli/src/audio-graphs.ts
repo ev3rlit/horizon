@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { audioGraphSchema, inspectAudioGraph } from './core-audio-graph.js'
+import { graphRecipes, graphParts } from './audio-graph-authoring.js'
 import { audioSummary, audioLocations, prepareGraph, sampleGraph } from './audio-plan.js'
 import { passThrough, readFile } from './contracts.js'
 import { locateEdits } from './declaration-edits.js'
@@ -22,9 +23,11 @@ export const audioGraphs: Resource = {
   schemas: {
     'audio-graph': audioGraphSchema,
     'audio-graph-plan': audioSummary,
+    'audio-part': graphParts.schema,
     'audio-controls': z.record(id, z.number()),
   },
   operations: [
+    ...graphRecipes,
     operation({
       ...readFile,
       verb: 'validate',

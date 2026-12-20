@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126b · 오디오 버스와 스피커의 작성·교체·제거
+
+- `src/{audio-graph-authoring,core-audio-graph,audio-graphs,index}.ts`에 `create/compose audio-bus`, `create audio-speaker`와 `create/compose audio-graph`를 연결했다. 합성 후 코어가 검사한 IR을 다음 명령에 넘긴다. `tests/{audio-graph-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드에 작성과 편집 사례를 추가했다.
+- 구현 전 4건 실패 후 단독 4/4. 전체 조건 검사에서 배열 인자의 유효한 예시가 없어 1건 실패했다. `--inputs` 스키마에 버스 목록 예시를 넣고 `node --import tsx --test packages/cli/tests/{audio-graph,audio-graph-authoring,completion-conditions,command-schema}.test.ts` 20/20, 조건 100개 명령 8,164개 부분 입력, 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 940개와 허용 1,305/거부 1,186건 통과. 가이드 파이프에서 미사용 `river`가 스피커 교체 뒤 `wind`, `water` 녹음으로 이어지고 링크 115개가 맞았다.
+- 별도 `5b8f7ac` 사본의 `npm --offline --prefix packages/cli run test:browser`는 엔진 0.2.0(SHA-256 `beba5789601884868f60c15ba9e84eeec98b3a05490d816dc213fed76d3595b0`)으로 Chrome 159 응답 227개, 예제 158개(268,474ms), 링크 113개 통과. 이번 그래프와 다른 세션의 `a64515c` 리뷰 통합은 차기 설치 검사에 포함한다. 다음은 범위가 있는 제어와 처리 단계를 만들어 계곡 예제를 재조립한다.
+
 ## 2026-12-20 KST · H126a · 오디오 그래프의 배선, 제어 슬롯과 원문
 
 - `src/{core-audio-graph,audio-plan,audio-graphs,index}.ts`에서 `validate/compile/inspect/query/explain audio-graph`를 공개 `compileAudioGraphResult`, `inspectAudioGraph`와 `plan.sample`에 연결했다. `examples/valley.{audioGraph,levels}.yaml`은 코어의 계곡 예제를 DSL로 만들어 저장했다. README와 명령 가이드, `tests/{audio-graph.test.ts,browser-sdk.mjs,schema-contracts.mjs}`도 갱신했다.

@@ -1626,6 +1626,29 @@ node -e "const a=require('node:assert/strict'), view=require('./valley-sample.js
 - `query audio-graph --input`은 제어값을 ID로 받아 `controls` 순서의 배열로 돌려준다. 제어값 누락·범위 초과·등록되지 않은 이름은 입력에서 진단한다. 주파수는 Hz, 좌우 위치는 비율, 게인은 0~1 사이의 값이다.
 - `inspect audio-graph`에는 현재 제어값을 담은 `--input` 또는 요약을 읽을 `--inspector`를 붙일 수 있다. `explain`의 `source`는 교체된 정의를 가리키고 `steps[].previous`는 바로 전 정의를 가리킨다.
 
+### 음원을 버스와 스피커에 연결하기
+
+바람을 반복 재생할 버스와 스피커로 시작한다. 강물 버스를 추가하고 `unused`로 확인한 뒤, 두 버스를 모두 받도록 스피커를 교체한다.
+
+```sh
+everlight create audio-bus air --asset wind --loop --pass-through > air.bus.json
+everlight create audio-speaker main --inputs '["air"]' --gain 0.84 --attack 600ms --release 110ms --pass-through |
+  everlight create audio-graph Meadow --with air.bus.json --speaker - --pass-through > meadow.audioGraph.json
+everlight create audio-bus river --asset water --pass-through |
+  everlight compose audio-graph -f meadow.audioGraph.json --with - --pass-through > with-river.json
+everlight compile audio-graph -f with-river.json --emit unused --pass-through > unused-buses.json
+everlight create audio-speaker main --inputs '["air","river"]' --gain 0.84 --attack 600ms --release 110ms --pass-through |
+  everlight compose audio-graph -f with-river.json --replace - --pass-through |
+  everlight compile audio-graph --stdin --emit assets --pass-through > connected-assets.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./unused-buses.json'),['river'])
+  a.deepEqual(require('./connected-assets.json'),['wind','water'])"
+```
+
+- `create audio-bus blend --inputs '["river","air"]'`는 순서대로 입력을 합친다. `--asset`을 쓰는 버스에만 `--loop`를 붙일 수 있다. `create audio-bus`와 `compose audio-bus`의 `--with`로 처리 단계 한 개 또는 배열을 순서대로 붙인다.
+- `create audio-graph --with`에는 버스, 스피커, 완성한 그래프 또는 순서가 있는 목록을 넣을 수 있다. `--speaker`는 맨 뒤에 붙는다. `compose audio-graph`는 `--with`로 추가하고 `--replace`로 같은 ID의 버스나 스피커를 교체하며 `--remove ID`로 제거한다. 편집 결과에는 스피커 한 개와 유효한 입력 연결이 있어야 한다.
+- 개별 부품을 선언할 때는 연결할 다른 부품이 없어도 된다. 그래프 생성과 편집 시 엔진이 합성 결과를 컴파일한다. 원본은 유지되고 성공한 결과를 `--pass-through`로 다음 명령에 전달할 수 있다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

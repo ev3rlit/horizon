@@ -484,6 +484,15 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
+  const extraBus = 'wind-preview.json'
+  const audition = JSON.stringify({
+    kind: 'bus',
+    id: 'preview',
+    input: { kind: 'sampleSource', asset: 'wind', loop: false },
+    stages: [],
+  })
+  await writeFile(join(dir, extraBus), audition)
+  files.push([extraBus, audition])
   const valleyGraph = builtins + 'valley.audioGraph.yaml'
   const valleyLevels = builtins + 'valley.levels.yaml'
   for (const file of [valleyGraph, valleyLevels]) files.push([file, await get(join(dir, file))])
@@ -1365,6 +1374,25 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       ['watch-plan', ['inspect', 'soundtrack', '-f', watchFile, '--at', '1s500ms']],
       ['watch-transitions', ['compile', 'soundtrack', '-f', watchFile, '--emit', 'transitions']],
       ['watch-frame', ['query', 'soundtrack', '-f', watchFile, '--at', '1500ms']],
+      ['preview-bus', ['create', 'audio-bus', 'preview', '--asset', 'wind']],
+      [
+        'valley-speaker',
+        [
+          'create',
+          'audio-speaker',
+          'main',
+          '--inputs',
+          '["air","river"]',
+          '--gain',
+          '0.84',
+          '--attack',
+          '600ms',
+          '--release',
+          '110ms',
+        ],
+      ],
+      ['valley-copy', ['create', 'audio-graph', 'Nested', '--with', valleyGraph]],
+      ['valley-extend', ['compose', 'audio-graph', '-f', valleyGraph, '--with', extraBus]],
       ['valley-audio', ['inspect', 'audio-graph', '-f', valleyGraph, '--input', valleyLevels]],
       ['valley-values', ['query', 'audio-graph', '-f', valleyGraph, '--input', valleyLevels]],
       ['valley-buses', ['compile', 'audio-graph', '-f', valleyGraph, '--emit', 'buses']],
@@ -2126,6 +2154,11 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('watch-plan').value.soundtrack.transitions,
       byId.get('watch-transitions').value,
     )
+    assert.deepEqual(
+      byId.get('valley-copy').value.parts[0].parts[2].bus,
+      byId.get('valley-speaker').value,
+    )
+    assert.deepEqual(byId.get('valley-extend').value.parts.at(-1), byId.get('preview-bus').value)
     const soundscape = byId.get('valley-audio').value
     assert.deepEqual(soundscape.values, [4000, 0.4, 2150, -0.33, 0.7])
     assert.deepEqual(byId.get('valley-values').value, soundscape.values)

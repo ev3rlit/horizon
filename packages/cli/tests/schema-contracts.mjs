@@ -1413,6 +1413,42 @@ try {
   )
   {
     const args = ['audio-graph', '-f', examples + 'valley.audioGraph.yaml']
+    const create = ['create', 'audio-bus', 'air', '--asset', 'wind', '--loop']
+    const extra = await success(create)
+    const output = await success([
+      'create',
+      'audio-speaker',
+      'main',
+      '--inputs',
+      '["air"]',
+      '--gain',
+      '0.75',
+      '--attack',
+      '10ms',
+      '--release',
+      '2s',
+    ])
+    const virtual = new Map([
+      ['air.json', JSON.stringify(extra.value)],
+      ['main.json', JSON.stringify(output.value)],
+      [
+        'level.json',
+        JSON.stringify({ kind: 'pan', value: { kind: 'quantity', unit: 'ratio', value: 0 } }),
+      ],
+    ])
+    const host = { ...env, read: async (file) => virtual.get(file) ?? env.read(file) }
+    await success(
+      ['create', 'audio-graph', 'Cloud', '--with', 'air.json', '--speaker', 'main.json'],
+      host,
+    )
+    await success(['compose', 'audio-bus', '-f', 'air.json', '--with', 'level.json'], host)
+    await success(['compose', ...args, '--replace', 'main.json'], host)
+    const conflicting = request(create)
+    conflicting.arguments.inputs = ['river']
+    sample(key('create', 'audio-bus', 'command'), 'two simultaneous bus sources', conflicting, false)
+    const loud = structuredClone(output)
+    loud.value.gain = 1.1
+    sample(key('create', 'audio-speaker', 'response'), 'speaker gain above unity', loud, false)
     const controls = ['--input', examples + 'valley.levels.yaml']
     await success(['validate', ...args])
     const ir = await success(['validate', ...args, '--pass-through'])
