@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio에서 검사 도구를 독립적으로 편집하고 공유
+
+- `16c61c2` 뒤 `src/studio/{ReadoutPanel,SourceInspector,inspect-rows,declaration-file,review-task,review.worker}`와 스타일, [검사 도구 사용법](../inspection.ko.md#studio에서-검사-결과-바꾸기), [필드 가이드](../field.ko.md)를 갱신했다. JSON·YAML 도구를 복제해 행 출처와 직전 정의를 선택하고 다시 적용할 수 있다. 창 안에서 필드·지면별 마지막 성공 도구를 구분하고 읽기 실패 시 기존 표시와 월드 원문을 보존한다.
+- `artifacts/engine/rows-{studio-red,red-web,missing-web,web,alias,crlf-red}.log`에서 미구현과 테스트 변수 충돌, 일반 YAML이 중복 선택자에 만든 별칭, CRLF 선택 위치를 확인했다. `src/engine/inspection/spatial.ts`는 선택자를 행마다 만든다. 표준 YAML 별칭 차단은 유지했다. `rows-gl/tool-narrow.png`에서 선택한 편집기가 좁은 화면 위로 사라진 문제를 고치고 `rows-visible/tool-narrow.png`에서 확인했다.
+- `rows-unit-all.log`의 `npm test` 1,123건 통과 후 CRLF 검사를 추가했다. `rows-crlf.log`의 타입·합성 707건·코어 빌드, `rows-all.log`의 11월드, `rows-isolated.log`의 별도 트리 타입·15건·9월드와 `rows-installed.log`의 별도 설치 통과. `rows-gl.log`에서 `test:composition:studio`, `test:frame-pipeline` WebGPU·GL 각각 두 월드 픽셀 차이 0. `rows-visible-package.log`에서 `npm run check && npm run package`, `rows-visible-asar.log`에서 Player 11월드 통과. `test:studio:source`의 `{rows-visible,rows-compact-gl,rows-visible-asar}/result.json`에서 각각 원문 선택 33건, 수정한 0.125 미터 표시, 워커 69개 생성·잔여 0과 오류 0을 확인했다.
+- 다음은 `tests/composition-placement.test.ts`의 `placement-red.log`를 해결한다. 지면 표본을 두 관절 도달 목표로 변환하고 발의 로컬 축을 법선에 맞춘다. 경사면에서 속도별 높이와 길이, 실패 시 직전 프레임 보존을 독립 검증한다.
+
 ## 2026-12-20 KST · 검사 도구를 공개 선언으로 파생·교체·추적
 
 - `158f2af` 뒤 `src/engine/inspection/{schema,index,spatial}.ts`, `scripts/{schema,core-package,inspect-game}`, `docs/inspector.schema.json`과 [검사 도구 가이드](../inspection.ko.md)를 추가했다. 헌법 3.9~3.12에 따라 기본 필드 도구도 `readout`과 `valueAt`으로 만들고, 지면은 같은 도구에 반경 한 행만 추가한다. `valuesOf<T>()`로 입력 타입에 맞는 선택자를 만들 수 있다. `plan.rows`의 입력 경로와 `plan.steps`의 원본·이전 경로로 편집 내역을 추적한다. 텍스트 읽기는 게임을 실행하지 않는다.

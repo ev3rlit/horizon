@@ -214,3 +214,5 @@ everlight-inspect --schema=surface
 ```
 
 Studio의 `선언 검사`에서 지면을 열면 격자 범위와 보간 방식에 더해 계산한 표본 반경을 확인할 수 있다. 위 예제의 표본 반경은 0.1 m다. `reviewer().validate(file)`과 `reviewer().preview(file)`는 모두 `surface`에 같은 요약을 담는다. 원래 격자의 수치 배열은 응답에 복사하지 않는다. 반경이 0이면 `field.radius`, 높이와 좌표의 길이 단위가 다르면 `unit.mismatch`가 해당 원문을 가리킨다.
+
+필드와 지면의 검사 결과에서 표시할 항목은 [공개 검사 도구](inspection.ko.md)로 편집할 수 있다. `fieldInspector()`의 좌표계와 격자 행을 `surfaceInspector()`도 사용한다. Studio에서 내보낸 도구를 `everlight-inspect ramp.surface.json --inspector=landing.inspector.json`으로 재사용할 수 있다.

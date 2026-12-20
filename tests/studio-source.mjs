@@ -25,6 +25,14 @@ import {
   compileMeter,
   compileMotion,
 } from '../src/engine/domains/index.ts'
+import {
+  inspector,
+  surfaceInspector,
+  removeReadout,
+  replaceReadout,
+  readout as makeRow,
+  valueAt,
+} from '../src/engine/inspection/index.ts'
 import { scenario, cueAt } from '../src/engine/scenario.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange, range } from '../src/engine/units/index.ts'
@@ -351,6 +359,16 @@ const incline = groundSurface(scalarField(stations, 'm', [0, 1, 2, 0, 1, 2]), qu
 const inclineText = stringify(incline)
 const inclineFile = join(output, 'deck.surface.yaml')
 await writeFile(inclineFile, inclineText)
+const landingTool = inspector(
+  'Landing',
+  surfaceInspector(),
+  removeReadout('grid'),
+  replaceReadout(makeRow('radius', '발판 간격', valueAt('radius', 'value'), ' 미터')),
+)
+const landingFile = join(output, 'landing.inspector.yaml')
+const landingText = stringify(landingTool)
+const landingWindows = landingText.replaceAll('\n', '\r\n')
+await writeFile(landingFile, landingWindows)
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
 const stationFile = join(output, 'station.measure.json')
 await writeFile(fieldFile, fieldText)
@@ -613,6 +631,27 @@ async function check(page, app) {
   })
   page.setDefaultTimeout(12000)
   const button = (name) => page.getByRole('button', { name, exact: true })
+  async function saveFile(title, target) {
+    if (app) {
+      await app.evaluate(
+        ({ session }, filename) => {
+          globalThis.copySaved = new Promise((resolve) => {
+            session.defaultSession.once('will-download', (_event, download) => {
+              download.setSavePath(filename)
+              download.once('done', (_e, state) => resolve(state))
+            })
+            setTimeout(() => resolve('timeout'), 15000).unref()
+          })
+        },
+        resolve(output, target),
+      )
+      await button(title).click()
+      assert.equal(await app.evaluate(() => globalThis.copySaved), 'completed')
+    } else {
+      const [asset] = await Promise.all([page.waitForEvent('download'), button(title).click()])
+      await asset.saveAs(join(output, target))
+    }
+  }
   const opener = button('선언 검사')
   await button('속성 (I)').waitFor({ timeout: 90000 })
   await page.waitForFunction(
@@ -927,6 +966,78 @@ async function check(page, app) {
     '0.125 m',
   ])
   await page.screenshot({ path: join(output, 'surface.png') })
+  const inspectorPanel = panel.locator('[data-inspector-tool]')
+  const toolbar = inspectorPanel.locator('summary')
+  await toolbar.click()
+  const originalTool = inspectorPanel.getByRole('textbox', { name: '검사 도구 원문' })
+  assert.deepEqual(JSON.parse(await originalTool.inputValue()), surfaceInspector())
+  await saveFile('도구 저장', 'built.inspector.json')
+  assert.deepEqual(
+    JSON.parse(await readFile(join(output, 'built.inspector.json'), 'utf8')),
+    surfaceInspector(),
+  )
+  await inspectorPanel.getByLabel('검사 도구 파일').setInputFiles(landingFile)
+  await toolbar.filter({ hasText: 'Landing' }).waitFor()
+  const editedSurface = await panel.locator('.source-report dd').allTextContents()
+  assert.deepEqual(editedSurface, [
+    surfaceView[0],
+    surfaceView[1],
+    ...surfaceView.slice(3, -1),
+    '0.125 미터',
+  ])
+  assert.equal(await originalTool.inputValue(), landingText)
+  await saveFile('도구 저장', 'unedited.inspector.yaml')
+  assert.equal(await readFile(join(output, 'unedited.inspector.yaml'), 'utf8'), landingWindows)
+  const selectedToolText = () =>
+    originalTool.evaluate((e) => e.value.slice(e.selectionStart, e.selectionEnd))
+  await button('radius 이전 정의').click()
+  assert.match(await selectedToolText(), /표본 반경/)
+  await button('radius 교체 위치').click()
+  assert.match(await selectedToolText(), /발판 간격/)
+  await page.screenshot({ path: join(output, 'tool.png') })
+  if (!app) {
+    const previous = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 790 })
+    await button('radius 이전 정의').click()
+    assert.match(await selectedToolText(), /표본 반경/)
+    assert.equal(await inspectorPanel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), true)
+    await page.waitForFunction(
+      () => {
+        const area = document.querySelector('[data-inspector-tool] textarea')
+        const box = area?.closest('.readout-report')?.getBoundingClientRect()
+        const bounds = area?.getBoundingClientRect()
+        return box && bounds && bounds.top >= box.top - 1 && bounds.bottom <= box.bottom + 1
+      },
+      undefined,
+      { timeout: 2000 },
+    )
+    await page.screenshot({ path: join(output, 'tool-narrow.png') })
+    await page.setViewportSize(previous)
+  }
+  await originalTool.fill(landingText.replaceAll('    - value', '    - wrong'))
+  assert.notEqual(await originalTool.inputValue(), landingText)
+  await originalTool.press('Control+Enter')
+  await inspectorPanel.getByRole('alert').filter({ hasText: 'inspector.missing' }).waitFor()
+  await button('오류 위치').click()
+  assert.equal(await selectedToolText(), 'wrong')
+  assert.deepEqual(await panel.locator('.source-report dd').allTextContents(), editedSurface)
+  assert.equal(await editor.inputValue(), inclineText)
+  await originalTool.fill(landingText.replace('미터', 'm'))
+  await button('도구 적용').click()
+  await panel.locator('.source-report dd').filter({ hasText: '0.125 m' }).waitFor()
+  await saveFile('도구 저장', 'applied.inspector.yaml')
+  assert.equal(
+    await readFile(join(output, 'applied.inspector.yaml'), 'utf8'),
+    landingText.replace('미터', 'm'),
+  )
+  await start.click()
+  await report.filter({ hasText: '검사 통과' }).waitFor()
+  await toolbar.filter({ hasText: 'Landing' }).waitFor()
+  assert.equal((await panel.locator('.source-report dd').allTextContents()).length, 8)
+  await toolbar.click()
+  await button('기본값 복원').click()
+  assert.deepEqual(await panel.locator('.source-report dd').allTextContents(), surfaceView)
+  await toolbar.click()
   const stationPreview = await summary(stationFile, stationText)
   assert.deepEqual(stationPreview, ['단위 계산', '1.5 °C'])
   await page.screenshot({ path: join(output, 'station.png') })
@@ -1113,25 +1224,7 @@ async function check(page, app) {
   await editor.press('Control+Enter')
   await report.filter({ hasText: '검사 통과' }).waitFor()
   assert.match(await panel.innerText(), /엔티티\s*2/)
-  if (app) {
-    await app.evaluate(
-      ({ session }, filename) => {
-        globalThis.copySaved = new Promise((resolve) => {
-          session.defaultSession.once('will-download', (_event, download) => {
-            download.setSavePath(filename)
-            download.once('done', (_e, state) => resolve(state))
-          })
-          setTimeout(() => resolve('timeout'), 15000).unref()
-        })
-      },
-      resolve(output, 'fixed.yaml'),
-    )
-    await button('사본 저장').click()
-    assert.equal(await app.evaluate(() => globalThis.copySaved), 'completed')
-  } else {
-    const [asset] = await Promise.all([page.waitForEvent('download'), button('사본 저장').click()])
-    await asset.saveAs(join(output, 'fixed.yaml'))
-  }
+  await saveFile('사본 저장', 'fixed.yaml')
   assert.equal(await readFile(join(output, 'fixed.yaml'), 'utf8'), fixed)
   await page.screenshot({ path: join(output, 'fixed.png') })
   await editor.press('End')
@@ -1273,6 +1366,7 @@ async function check(page, app) {
         reachView,
         mapPreview,
         surfaceView,
+        editedSurface,
         stationPreview,
         positionPreview,
         signalPreview,

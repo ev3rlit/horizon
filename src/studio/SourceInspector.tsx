@@ -15,26 +15,21 @@ import {
   X,
 } from 'lucide-react'
 import { diagnosticPage } from '../engine/diagnostic-page'
-import { download } from '../host/download'
+import { draft, limit, saveDraft, selectionOffsets } from './declaration-file'
+import { fieldInspector, surfaceInspector, unitLabel } from '../engine/inspection'
+import { ReadoutPanel } from './ReadoutPanel'
 import type { Diagnostic, SourceSpan } from '../engine/authoring'
 import type { World } from '../engine/world'
-import type { Unit, Quantity } from '../engine/units'
+import type { Quantity } from '../engine/units'
 import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
-import type { Review, ReviewRequest } from './source-review'
+import type { Review } from './source-review'
+import type { DeclarationText as Draft } from '../engine/review'
 import './source-inspector.css'
 
-const limit = 4 * 1024 * 1024
-const unitLabels: Partial<Record<Unit, string>> = {
-  'm/s2': 'm/s²',
-  deg: '°',
-  degC: '°C',
-  deltaK: 'K 차이',
-  normalized: '(정규화)',
-}
-const unitLabel = (unit: Unit) => unitLabels[unit] ?? unit
+const defaultTools = { field: fieldInspector(), surface: surfaceInspector() }
 const labels = {
   game: '게임',
   features: '기능 합성',
@@ -62,21 +57,8 @@ const labels = {
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
 const leading = 22
-type Draft = Omit<ReviewRequest, 'through' | 'plugins' | 'driver'>
 type Tab = 'main' | 'plugins'
 const isSelection = (item: File) => /\.plugins\.(json|ya?ml)$/i.test(item.name)
-async function draft(input: File): Promise<Draft> {
-  if (input.size > limit) throw Error('파일 하나의 크기는 4 MiB 이하여야 합니다.')
-  if (!/\.(json|ya?ml)$/i.test(input.name)) throw Error('JSON 또는 YAML 파일을 선택하세요.')
-  try {
-    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
-      await input.arrayBuffer(),
-    )
-    return { text, name: input.name, format: /\.json$/i.test(input.name) ? 'json' : 'yaml' }
-  } catch {
-    throw Error('UTF-8 원문을 읽지 못했습니다.')
-  }
-}
 type State = 'idle' | 'busy' | 'stopped' | Review | { message: string }
 function status(state: State, { total, causes }: ReturnType<typeof diagnosticPage<Diagnostic>>) {
   if (state === 'idle') return '검사 대기'
@@ -96,6 +78,7 @@ function pathOf(path: Diagnostic['source']) {
 export default function SourceInspector({ world, close }: { world: World; close: () => void }) {
   const panel = useRef<HTMLDialogElement>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
+  const tools = useRef(new Map<string, Draft>())
   const file = useRef<HTMLInputElement>(null)
   const pluginFile = useRef<HTMLInputElement>(null)
   const focus = useRef<SourceSpan | null>(null)
@@ -240,11 +223,8 @@ export default function SourceInspector({ world, close }: { world: World; close:
   }
   function reveal(item: SourceSpan) {
     const input = editor.current!
-    // Textareas normalize CRLF, source positions retain the original file.
-    const offset = (n: number) => doc.text.slice(0, n).replace(/\r\n/g, '\n').length
     input.focus({ preventScroll: true })
-    const start = offset(item.start.offset),
-      end = offset(item.end.offset)
+    const { start, end } = selectionOffsets(doc.text, item)
     input.setSelectionRange(start, end)
     highlight.current = { start, end, position: item.start }
     scrollToSource(input, item.start)
@@ -254,10 +234,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
     input.scrollLeft = Math.max(0, (position.column - 1) * 8 - input.clientWidth * 0.25)
     move(input.scrollTop)
   }
-  function save() {
-    const name = doc.name.replace(/\.(json|ya?ml)$/i, '') + '.' + doc.format
-    download(new Blob([doc.text], { type: 'text/plain;charset=utf-8' }), name)
-  }
+  const save = () => saveDraft(doc)
   return (
     <dialog
       ref={panel}
@@ -478,7 +455,16 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 : 'JSON 또는 YAML 선언과 저장 파일을 검사합니다. 저장 파일은 저장된 시각부터 이어서 실행합니다. 오류를 선택하면 해당 원문으로 이동합니다.'}
             </p>
           )}
-          {result?.ok && (
+          {result?.ok && spatial && (
+            <ReadoutPanel
+              key={result.kind}
+              label={labels[result.kind]}
+              input={spatial}
+              base={result.surface ? defaultTools.surface : defaultTools.field}
+              tools={tools.current}
+            />
+          )}
+          {result?.ok && !spatial && (
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
@@ -618,44 +604,6 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   </dd>
                 </>
               )}
-              {spatial && (
-                <>
-                  <dt>좌표계</dt>
-                  <dd>
-                    {spatial.lattice.space.id} · {spatial.lattice.space.unit}
-                  </dd>
-                  <dt>격자</dt>
-                  <dd>
-                    {spatial.lattice.x.count} × {spatial.lattice.z.count}
-                  </dd>
-                  <dt>X 범위</dt>
-                  <dd>
-                    {spatial.lattice.x.min} ~ {spatial.lattice.x.max} {spatial.lattice.space.unit}
-                  </dd>
-                  <dt>Z 범위</dt>
-                  <dd>
-                    {spatial.lattice.z.min} ~ {spatial.lattice.z.max} {spatial.lattice.space.unit}
-                  </dd>
-                  <dt>표본 범위</dt>
-                  <dd>
-                    {spatial.bounds.min} ~ {spatial.bounds.max} {unitLabel(spatial.bounds.unit)}
-                  </dd>
-                  <dt>보간</dt>
-                  <dd>
-                    {{ linear: '쌍선형', nearest: '최근접', monotone: '단조 3차' }[spatial.filter]}
-                  </dd>
-                  <dt>영역 밖</dt>
-                  <dd>{spatial.edge === 'reject' ? '거부' : '가장자리 값 사용'}</dd>
-                  {result.surface && (
-                    <>
-                      <dt>표본 반경</dt>
-                      <dd>
-                        {result.surface.radius.value} {result.surface.radius.unit}
-                      </dd>
-                    </>
-                  )}
-                </>
-              )}
               {result.measure && (
                 <>
                   <dt>계산 결과</dt>
@@ -725,7 +673,6 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 </>
               )}
               {!result.measure &&
-                !spatial &&
                 !result.track &&
                 !result.clip &&
                 !result.posture &&

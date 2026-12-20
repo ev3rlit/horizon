@@ -13,17 +13,17 @@ export const unitLabel = (unit: Unit) => (symbols as Partial<Record<Unit, string
 
 export function fieldInspector() {
   const at = valuesOf<ReturnType<typeof inspectField>>()
-  const length = at('lattice', 'space', 'unit')
+  const length = () => at('lattice', 'space', 'unit')
   const axis = (name: 'x' | 'z') => [
     at('lattice', name, 'min'),
     ' ~ ',
     at('lattice', name, 'max'),
     ' ',
-    length,
+    length(),
   ]
   return inspector(
     'Field',
-    readout('frame', '좌표계', at('lattice', 'space', 'id'), ' · ', length),
+    readout('frame', '좌표계', at('lattice', 'space', 'id'), ' · ', length()),
     readout('grid', '격자', at('lattice', 'x', 'count'), ' × ', at('lattice', 'z', 'count')),
     readout('east', 'X 범위', axis('x')),
     readout('south', 'Z 범위', axis('z')),

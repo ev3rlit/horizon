@@ -3,9 +3,17 @@ import { err, issue, ok, type Result } from '../engine/result'
 import { seconds } from '../engine/chrono/units'
 import type { Review, ReviewRequest } from './source-review'
 
+import type { RowRequest, RowReview } from './inspect-rows'
+
 const inspect = task('studio.review', timeout(seconds(12)))
 export function review(request: ReviewRequest, signal: AbortSignal) {
-  return runTask<Review>(
+  return runReview<Review>(request, signal)
+}
+export function reviewInspector(request: RowRequest, signal: AbortSignal) {
+  return runReview<RowReview>(request, signal)
+}
+function runReview<T>(request: ReviewRequest | RowRequest, signal: AbortSignal) {
+  return runTask<T>(
     inspect,
     {
       mode: 'read',
@@ -16,8 +24,8 @@ export function review(request: ReviewRequest, signal: AbortSignal) {
             name: 'declaration-review',
           }),
         (worker) =>
-          new Promise<Result<Review>>((resolve) => {
-            worker.onmessage = (event: MessageEvent<Review>) => resolve(ok(event.data))
+          new Promise<Result<T>>((resolve) => {
+            worker.onmessage = (event: MessageEvent<T>) => resolve(ok(event.data))
             worker.onerror = (event) => {
               event.preventDefault()
               resolve(err(issue('review.worker', { phase: 'effect', message: event.message })))
