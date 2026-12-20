@@ -17,7 +17,22 @@ import { inputFile, parse, reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const trigger = gameSchema.shape.entities.element.shape.rules.element.shape.trigger
-const [named, once, repeated, rate] = trigger.options[0].options
+const kinds = trigger.options[0].options
+type TimerOrEvent = (typeof kinds)[number]
+// Additional engine variants may appear between known members. Only
+// advertise forms for which this adapter has a corresponding builder.
+function variant<K extends z.output<TimerOrEvent>['kind']>(name: K) {
+  const branch = kinds.find(
+    (item): item is Extract<TimerOrEvent, { shape: { kind: z.ZodLiteral<K> } }> =>
+      item.shape.kind.value === name,
+  )
+  if (!branch) throw new Error('Missing engine trigger schema for ' + name)
+  return branch
+}
+const named = variant('event'),
+  once = variant('at'),
+  repeated = variant('every'),
+  rate = variant('frequency')
 const modes = z.enum([
   named.shape.kind.value,
   once.shape.kind.value,

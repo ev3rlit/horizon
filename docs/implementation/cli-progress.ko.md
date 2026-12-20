@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H105a · 트리거 분기 순서 변경 대응
+
+- `packages/cli/src/triggers.ts`. 코어에서 `every`와 `frequency` 사이에 `deadline`을 추가한 뒤 네 번째 분기를 빈도라고 읽던 코드가 `TS2367` 및 `Expected an enum or boolean choice for mode`로 CLI 전체 시작을 막았다. 각 빌더가 지원하는 `kind` 이름으로 공개 스키마를 찾도록 바꿨다.
+- 전용 tsc, `node --import tsx packages/cli/src/main.ts inspect entity Scout --file works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --json`에서 속도 3.2와 cold 1건 확인. `artifacts/cli/phase-h105-stable.log`의 타이머·트리거·완성 및 새 원본 위치 회귀 통과. 36건 중 중복 음량계 진단 1건은 코어가 `options.id`까지 가리켜 기존 테스트와 달랐다.
+- 다음은 더 정확해진 원본 위치의 원문과 경로를 검증한다. `deadline`은 코어가 구현 중이라 아직 생성 명령으로 공개하지 않는다. 예약 변경·취소와 저장 복원을 실제 런타임에서 확인한 다음 연결한다.
+
 ## 2026-12-20 KST · H104b · 상태 쓰기와 대기·출력 묶음
 
 - `packages/cli/src/{effect-authoring,core-rules,rule-authoring,index,members}.ts`, `tests/{effect-authoring.test.ts,schema-contracts.mjs}`와 명령 가이드. `create effect`에서 `set/increment/emit/wait`를, `compose effect`에서 `sequence/parallel/atomic`을 만든다. 지역·다른 엔티티·관계를 통한 참조, 상수·식, 묶음 순서와 중첩을 코어 선언으로 유지한다. `validate effect`는 형태를 검사하고 연결·실행 제약은 게임에서 판단한다.
