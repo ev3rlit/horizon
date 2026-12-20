@@ -13,6 +13,7 @@ import {
   recover,
   type Handler,
 } from './core-rules.js'
+import { ability, cooldown, damage, spend } from './core-gameplay.js'
 import { componentLocation } from './component-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
@@ -26,7 +27,7 @@ const item = list.element
 export const effectParts = orderedParts(item, list)
 const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
-const changes = { set, increment }
+const changes = { set, increment, spend, damage }
 const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
 
 // The public engine exports Handler as a type. Use the same selectors and
@@ -91,14 +92,15 @@ export const effects: Resource = {
       effect: 'read',
       permissions: ['read'],
       argumentPermissions: { expression: ['filesystem'] },
-      summary: 'Declare an assignment, increment, output or wait',
+      summary: 'Declare a write, output, wait, resource cost, cooldown or damage',
       positional: ['mode', 'operand'],
       args: z.strictObject({
-        mode: z.enum(['set', 'increment', 'emit', 'wait']),
+        mode: z.enum(['set', 'increment', 'emit', 'wait', 'spend', 'damage', 'cooldown']),
         operand: text.describe('Component, Entity.component, event output name or wait duration'),
         via: entityId.describe('Relation to a component on another entity').optional(),
-        value: z.number().describe('Constant for a write or output').optional(),
-        expression: inputFile('Expression for a write or output (- for stdin)').optional(),
+        duration: text.describe('Cooldown interval, e.g. 250ms').optional(),
+        value: z.number().describe('Constant for a write, output, cost or damage').optional(),
+        expression: inputFile('Formula for a write, output, cost or damage (- for stdin)').optional(),
         passThrough,
       }),
       conditions: [
@@ -106,7 +108,13 @@ export const effects: Resource = {
           when: 'mode',
           is: 'wait',
           then: { exclude: ['value', 'expression', 'via'] },
-          otherwise: { oneOf: ['value', 'expression'] },
+          otherwise: { oneOf: ['value', 'expression', 'duration'] },
+        },
+        {
+          when: 'mode',
+          is: 'cooldown',
+          then: { require: ['duration'] },
+          otherwise: { exclude: ['duration'] },
         },
         { when: 'mode', is: 'emit', then: { exclude: ['via'] } },
       ],
@@ -114,6 +122,11 @@ export const effects: Resource = {
       async run({ env }, args) {
         if (args.mode === 'wait')
           return parse(item, wait(elapsed(args.operand, undefined, operand)), operand)
+        if (args.mode === 'cooldown')
+          return cooldown(
+            componentLocation(args.operand, args.via),
+            elapsed(args.duration!, undefined, ['arguments', 'duration']),
+          )
         const action =
           args.mode === 'emit'
             ? emit.bind(null, parse(entityId, args.operand, operand))
@@ -128,11 +141,11 @@ export const effects: Resource = {
       verb: 'compose',
       positional: ['mode'],
       summary: reasons
-        ? 'Group actions, attach handlers, or bind a reason to ensure, reject or fail'
+        ? 'Group actions into an ability or control flow, attach handlers, or check a reason'
         : 'Group actions or attach recovery handlers',
       args: z.strictObject({
         ...source,
-        mode: z.enum(['sequence', 'parallel', 'atomic', 'recover', ...refusalModes]),
+        mode: z.enum(['sequence', 'parallel', 'atomic', 'recover', 'ability', ...refusalModes]),
         with: inputFile(
           reasons
             ? 'Predicate for ensure, handlers for recover, or more actions (- for stdin)'
@@ -163,6 +176,12 @@ export const effects: Resource = {
         const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
         if (args.mode === 'recover') return recover(actions, handlerParts.read(extra!))
         const rest = extra ? effectParts.read(extra) : []
+        if (args.mode === 'ability') {
+          // The builder wraps the ordered list in sequence and atomic. Check
+          // the inner list before wrapping so an overflow points at --with.
+          const steps = extra ? extra.interpret(() => list.parse([...actions, ...rest])) : actions
+          return ability(steps)
+        }
         const diagnose = orderedOrigins('effects', base, actions.length, true, extra)
         const group = groups[args.mode]
         return located(diagnose, () => item.parse(group(actions, rest)))

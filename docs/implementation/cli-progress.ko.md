@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H133a · 비용·재사용 시간·피해를 조합한 원자적 기술
+
+- `src/core-gameplay.ts`에서 `everlight-engine/gameplay`의 공개 빌더에 대응한다. `src/effect-authoring.ts`에 `create effect spend|damage|cooldown`과 `compose effect ability`를 등록했다. 금액과 피해는 상수나 수식, 쿨다운은 기간을 받는다. 내부 순서 묶음의 개수 초과는 추가한 파일을 가리킨다. `tests/{ability-authoring.test.ts,schema-contracts.mjs}`, 명령 가이드와 README도 갱신했다.
+- 등록 전 3건 실패. `ea340ab` 사본에서 20/20 및 타입 검사 통과. 코어의 `withValue` 분기가 구현된 이후 현재 작업본에서 `tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{ability-authoring,completion-conditions,source-path,targeted,effect-authoring,archery}.test.ts` 21/21 통과. 앞서 오기로 지정했던 `targeted-events` 대신 실제 `targeted` 파일을 넣어 다시 검사했다. 자동완성 113개 명령·부분 입력 10,568건, `npm --prefix packages/cli run test:schemas` 1,037종 수락 1,599건·거절 1,591건, 예제 실행과 링크 141개 통과.
+- 북쪽 표적에 남은 체력 4에 피해 6을 적용해 0이 됐다. 249,999틱에는 1틱 부족으로 거부됐고, 250,000틱에 소진된 북쪽 표적을 다시 공격해도 저장 파일과 에너지·대기시간이 그대로였다. 같은 틱 남쪽 표적에 성공했고 마지막 스냅샷은 직접 실행과 같았다. 음수 비용·0 피해·틱 미만 간격도 거부됐고 원자적 대기는 컴파일러가 막았다. 다음은 `affords`, `ready`와 `remainingTicks`로 동일한 게임과 저장 세션의 사용 가능 여부를 미리 조회하는 일이다.
+
 ## 2026-12-20 KST · H132c 후속 · 원문 선택 옵션의 기계 판독 예제
 
 - 전체 자동완성 조건 검사에서 `resolve source --path`의 예제가 없어 기본 문자열을 배열에 대입하는 실패를 찾았다. `src/source-path.ts`에 `examples: [["entities",0,"id"]]`를 선언했다. `get schema command --verb resolve --resource source --json`에서 배열 타입과 예제를 확인했다. `ea340ab`의 사본에 이 파일만 반영한 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{completion-conditions,source-path}.test.ts` 8/8, 113개 명령의 부분 인자 10,478건 통과.

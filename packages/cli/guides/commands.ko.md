@@ -559,6 +559,49 @@ everlight compose rule -f capture.rule.json --with shutter.effects.json --pass-t
 
 포트 계약이 있는 규칙은 전체를 `export rule`로 꺼내 `compose rule`에 넘기면 계약을 유지한다. 나눠서 조립할 때는 `export rule --emit ports` 결과를 `create rule --ports`에 전달한다. 새 장치의 신호나 입력 포트로 계약을 추가하려면 `attach port`를 사용한다.
 
+### 비용과 대기시간을 두 표적이 공유하는 기술 만들기
+
+`create effect`로 기술을 이루는 효과를 만든다. `Ranger.energy`와 `Ranger.readyAt`은 사수의 값이고 `health`는 입력을 받은 표적의 값이다.
+
+```sh
+everlight create effect cooldown Ranger.readyAt --duration 250ms --pass-through > bow.cooldown.json
+everlight create effect spend Ranger.energy --value 3 --pass-through > bow.cost.json
+everlight create effect damage health --value 6 --pass-through > bow.hit.json
+everlight create formula ref health --pass-through |
+  everlight create effect emit contact --expression - --pass-through |
+  everlight compose effect sequence -f bow.hit.json --with - --pass-through |
+  everlight compose effect sequence -f bow.cost.json --with - --pass-through |
+  everlight compose effect ability -f bow.cooldown.json --with - --pass-through > bow.shot.json
+everlight create trigger event arrow --target required --pass-through |
+  everlight create rule shoot --stdin --effects bow.shot.json --pass-through > bow.rule.json
+
+everlight create component energy --initial 9 --pass-through > bow.energy.json
+everlight create component readyAt --initial 0 --pass-through > bow.ready.json
+everlight create entity Ranger --pass-through |
+  everlight compose entity Ranger --stdin --with bow.energy.json --pass-through |
+  everlight compose entity Ranger --stdin --with bow.ready.json --pass-through |
+  everlight create game --stdin --pass-through > bow.actor.json
+everlight create component health --initial 10 --pass-through > bow.health.json
+for target in North South; do
+  everlight create entity "$target" --pass-through |
+    everlight compose entity "$target" --stdin --with bow.health.json --pass-through |
+    everlight compose entity "$target" --stdin --with bow.rule.json --pass-through > "$target.bow.json"
+done
+everlight compose game -f bow.actor.json --with North.bow.json --pass-through |
+  everlight compose game --stdin --with South.bow.json --pass-through > bow.game.json
+everlight create replay --game bow.game.json --at 0s --event arrow --entity North --pass-through > bow.first.json
+everlight compose replay --game bow.game.json -f bow.first.json --at 250ms --event arrow --entity South --pass-through |
+  everlight simulate game -f bow.game.json --replay - --at 250ms --json > bow.result.json
+node -e "const a=require('node:assert/strict'),r=require('./bow.result.json').value
+  a.deepEqual(r.outputs.map(e=>e.value),[4,4])
+  a.equal(r.state.values['Ranger.energy'],3)
+  a.equal(r.state.values['Ranger.readyAt'],500000)"
+```
+
+`spend`와 `damage`는 `--value` 대신 `--expression`으로 가격이나 피해량을 계산할 수 있다. 두 값은 양수여야 한다. 무료 기술은 비용 단계를 생략한다. `cooldown`에는 `--duration`을 지정한다. `--via`로 연결된 개체의 열을 선택할 때는 소유자 이름을 생략한다.
+
+`compose effect ability`는 입력과 선택적 `--with`를 순서대로 묶는다. 이전 단계의 결과가 보이고, 뒤 단계가 거절되면 비용과 재사용 예약, 출력이 함께 취소된다. 이 범위에 `wait`를 넣으면 게임 컴파일 단계에서 `atomic.unsupported`가 발생한다. 완성한 게임은 별도 플러그인 없이 실행한다.
+
 ### 거부할 때 읽을 값 선언하기
 
 제분소가 곡물 2개를 먼저 배정한 뒤 주문 수량을 확인한다. 바로 그때 남은 재고와 주문량을 `mill.short`에 기록한다. 다음 절에서도 이 파일들을 사용한다.

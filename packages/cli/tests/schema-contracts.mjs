@@ -985,8 +985,8 @@ try {
   {
     const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }
     const actions = []
-    for (const mode of ['set', 'increment', 'emit', 'wait'])
-      for (let bits = 0; bits < 8; bits++) {
+    for (const mode of ['set', 'increment', 'emit', 'wait', 'spend', 'damage', 'cooldown'])
+      for (let bits = 0; bits < 16; bits++) {
         const argv = [
           'create',
           'effect',
@@ -995,9 +995,16 @@ try {
           ...(bits & 1 ? ['--value', '0'] : []),
           ...(bits & 2 ? ['--expression', '-'] : []),
           ...(bits & 4 ? ['--via', 'supply'] : []),
+          ...(bits & 8 ? ['--duration', '125ms'] : []),
         ]
+        const amount = argv.includes('--value') !== argv.includes('--expression')
+        const delay = argv.includes('--duration')
         const valid =
-          mode === 'wait' ? bits === 0 : [1, 2].includes(bits & 3) && !(mode === 'emit' && bits & 4)
+          mode === 'wait'
+            ? bits === 0
+            : mode === 'cooldown'
+              ? delay && !argv.includes('--value') && !argv.includes('--expression')
+              : !delay && amount && !(mode === 'emit' && argv.includes('--via'))
         if (valid) actions.push((await success(argv, inputs)).value)
         else {
           const command = request(argv)
@@ -1006,7 +1013,7 @@ try {
         }
       }
     const host = { ...env, stdin: async () => JSON.stringify(actions) }
-    for (const order of ['parallel', 'sequence', 'atomic'])
+    for (const order of ['parallel', 'sequence', 'atomic', 'ability'])
       await success(['compose', 'effect', order, '--stdin'], host)
     await success(['validate', 'effect', '--stdin'], host)
     await success(['validate', 'effect', '--stdin', '--pass-through'], host)
