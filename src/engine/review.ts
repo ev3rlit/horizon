@@ -43,6 +43,7 @@ import {
   inspectBlendTree,
   type BlendPreview,
   type JointPose,
+  type ContactSample,
   type ConstraintResult,
   compileSkeleton,
   inspectSkeleton,
@@ -69,6 +70,7 @@ export type ConstraintInspection = {
   tip: string
   target: string
   result: ConstraintResult
+  contact?: ContactSample & { source: SourceSpan }
   after: readonly number[]
   source: SourceSpan
 }
@@ -369,7 +371,9 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
               : failure(frame.error)
           if ('constraints' in frame.value) {
             pose = frame.value.pose
+            const contacts = new Map(frame.value.contacts?.map((c) => [c.index, c]))
             constraints = frame.value.constraints.map((result, i) => {
+              const contact = contacts.get(result.index)
               const declaration = plan.ir.constraints![result.index]
               return {
                 tip: declaration.chain.tip,
@@ -377,6 +381,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
                 result,
                 after: plan.constraints[i].after,
                 source: span(['constraints', result.index, 'target']),
+                ...(contact && {
+                  contact: {
+                    ...contact,
+                    source: span(['constraints', result.index, 'projection', 'clearance']),
+                  },
+                }),
               }
             })
           } else pose = frame.value

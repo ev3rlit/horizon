@@ -554,3 +554,10 @@ console.log(JSON.stringify(walker, null, 2))
 - 위치는 유효한 격자에서 표본으로 구한다. 영역 밖 정책은 지면의 `edge`가 결정한다. 표본을 얻지 못하면 `animation.surface`가 목표 관절을 가리키며 `cause`에 필드의 실패가 남는다. 음수 간격은 `animation.clearance`로 거부한다.
 - `reach`의 `'clamp'`는 다리가 닿는 거리만 제한한다. 지면을 실제로 밟았는지는 `status`와 `residual`로 구분한다. 법선에 맞춘 발목을 다른 두 마디 연산의 회전축으로 동시에 쓸 경우 `animation.constraintConflict`가 발생한다.
 - 이 연산은 지정한 한 점과 법선을 기준으로 자세를 보정한다. 바위처럼 굴곡이 큰 지형의 발바닥 전체 충돌, 마찰에 의한 미끄러짐 방지, 골반의 동적 균형 조정은 계산하지 않는다.
+
+### 지면 간격에서 원문 찾기
+
+`step.rig.json`을 Studio의 **선언 검사**에서 열고 0.5초로 검사한다. 관절도의 연보라색 점은 지면 표본이다. 짧은 선은 법선과 해당 화면에 투영한 기울기를 나타낸다. 원형 표시는 간격을 더한 목표다. 다리가 닿지 않으면 실제 발목과 목표 사이에 주황색 점선이 나타난다. 기준 관절 `Guide`의 위치는 지면을 읽을 좌표를 정하는 데만 쓴다.
+
+- `Ankle → Guide 지면`을 누르면 원문의 `target`을 선택한다. 그 아래 `지면 0.25 m`, `간격 0.252 m`가 표시된 행을 누르면 `clearance`가 선택된다. 두 이동 모두 관절 자세를 다시 계산하지 않는다.
+- `reviewer().preview`에 `traceConstraints: true`를 넣어 같은 내용을 조회할 수 있다. `posture.constraints[i].contact`의 `source`는 간격 원문 위치다. 나머지 값은 `trace.contacts`에 있는 같은 `index`의 값과 같다. 지면을 읽지 않는 제약에서는 `contact`가 생략된다.

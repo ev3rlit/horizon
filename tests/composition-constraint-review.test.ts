@@ -17,8 +17,12 @@ import {
   twoBone,
   constrain,
   compileRig,
+  footIK,
+  blendAt,
+  blendTree,
 } from '../src/engine/animation'
 import { seconds, type Result } from '../src/engine/composition'
+import { axis, lattice, scalarField, surface } from '../src/engine/field'
 import { quantity } from '../src/engine/units'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
@@ -56,6 +60,67 @@ for (const format of ['json', 'yaml'] as const) {
     format,
     text: value(declarationWriter(format)(data)).replaceAll('\n', '\r\n'),
   })
+  const rise = channel(
+    'lift',
+    track('m', keyframe(seconds(0), quantity('m', 0.09)), keyframe(seconds(1), quantity('m', 0.15))),
+  )
+  const turn = channel(
+    'tilt',
+    track('deg', keyframe(seconds(0), quantity('deg', 0)), keyframe(seconds(1), quantity('deg', 30))),
+  )
+  const pace = blendTree(
+    'm/s',
+    blendAt(quantity('m/s', 0), clip(source.motion, rise, turn)),
+    blendAt(quantity('m/s', 1), clip(turn, rise, source.motion)),
+  )
+  const slope = surface(
+    scalarField(lattice(body.space, axis(0, 4, 2), axis(-1, 1, 2)), 'm', [0, 1, 0, 1]),
+    quantity('m', 0.1),
+  )
+  const onFloor = footIK(reach(chain, 'Handle', 'clamp'), slope, drive('lift', 'm'))
+  const aligned = constrain(rig(body, pace), onFloor)
+  test(
+    format +
+      ' · contact targets use the sample and link back to a selectable clearance instead of the guide height',
+    () => {
+      const doc = file(aligned)
+      const result = reviewSource({ ...doc, through: 0.25 })
+      if (!result.ok) assert.fail(JSON.stringify(result.error))
+      const contact = result.posture!.constraints![0].contact!
+      const { source: origin, ...sample } = contact
+      const trace = value(compileRig(aligned).trace(0.25, quantity('m/s', 0)))
+      assert.deepEqual(sample, trace.contacts![0])
+      assert.deepEqual(sample.position, [1, 0.25, 0])
+      assert.deepEqual(sample.goal, trace.pose.joints.Wrist.position)
+      assert.notDeepEqual(sample.goal, trace.pose.joints.Handle.position)
+      assert.deepEqual(origin.source, ['constraints', 0, 'projection', 'clearance'])
+      assert.match(doc.text.slice(origin.start.offset, origin.end.offset), /lift/)
+    },
+  )
+  test(
+    format + ' · all clip stops must provide compatible lift channels in the skeleton length unit',
+    () => {
+      const doc = file(aligned)
+      const at = doc.text.lastIndexOf('lift')
+      assert.deepEqual(
+        value(tools.complete(doc, at))
+          .map((row) => row.label)
+          .sort(),
+        ['lift', 'travel'],
+      )
+      assert.deepEqual(
+        value(tools.definitions(doc, at + 1)).map((x) => x.path),
+        [0, 1].map((i) => ['motion', 'stops', i, 'clip', 'channels', 1, 'id']),
+      )
+      const invalid = file({
+        ...aligned,
+        constraints: [
+          { ...onFloor, projection: { ...onFloor.projection, clearance: drive('tilt', 'deg') } },
+        ],
+      })
+      assert.deepEqual(value(tools.definitions(invalid, invalid.text.lastIndexOf('tilt') + 1)), [])
+    },
+  )
   test(
     format + ' · only a connected path and external targets are proposed while editing a constraint',
     () => {

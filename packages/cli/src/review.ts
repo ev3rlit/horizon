@@ -17,7 +17,14 @@ import {
 } from './core.js'
 import { playheadSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { rigSummary, skeletonSummary, jointPose, jointId, constraintResult } from './joint-contracts.js'
+import {
+  rigSummary,
+  skeletonSummary,
+  jointPose,
+  jointId,
+  constraintResult,
+  contactSample,
+} from './joint-contracts.js'
 import {
   comparisonInputs,
   readOperand,
@@ -76,6 +83,7 @@ const inspection = z.strictObject({
   tip: jointId,
   target: jointId,
   result: constraintResult,
+  contact: contactSample.extend({ source: sourceSpan }).optional(),
   after: z.array(constraintResult.shape.index),
   source: sourceSpan,
 }) satisfies z.ZodType<ConstraintInspection>

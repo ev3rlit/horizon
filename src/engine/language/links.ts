@@ -217,6 +217,14 @@ function constraintReferences({ root, path }: Focus) {
   const [, index, slot, key] = path
   if (typeof index !== 'number' || index >= 128) return
   const base = path.slice(0, 2)
+  if (
+    slot === 'projection' &&
+    key === 'clearance' &&
+    path.length === 5 &&
+    path[4] === 'id' &&
+    descend(root, [...base, slot, 'kind']) === 'projectOn'
+  )
+    return driveReferences(root, path, 'length')
   const table = jointTable(root, ['skeleton'])
   if (!table) return
   const start = descend(root, [...base, 'chain', 'root'])
@@ -261,10 +269,15 @@ function jointReferences(focus: Focus, rig: boolean) {
     local.length !== 6
   )
     return
+  const op = descend(root, [...path.slice(0, -2), 'kind'])
+  if (op === 'slide' || op === 'turn')
+    return driveReferences(root, path, op === 'turn' ? 'angle' : 'length')
+}
+
+function driveReferences(root: unknown, path: SourcePath, dimension: 'angle' | 'length') {
   const base = path.slice(0, -1)
   if (descend(root, [...base, 'kind']) !== 'drive') return
   const expected = descend(root, [...base, 'unit'])
-  const op = descend(root, [...base.slice(0, -1), 'kind'])
   const length = descend(root, ['skeleton', 'space', 'unit'])
   const refs = references()
   const label = descend(root, ['motion', 'kind'])
@@ -298,8 +311,7 @@ function jointReferences(focus: Focus, rig: boolean) {
       if (
         (i > 0 && units.get(name) !== unit) ||
         (expected && unit !== expected) ||
-        (op === 'turn' && unit !== 'deg' && unit !== 'rad') ||
-        (op === 'slide' && unit !== length)
+        (dimension === 'angle' ? unit !== 'deg' && unit !== 'rad' : unit !== length)
       )
         continue
       units.set(name, unit)

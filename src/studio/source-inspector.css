@@ -860,3 +860,15 @@
 .readout-tool li button + button {
   color: #95e3d2;
 }
+
+.joint-targets button[data-contact-info] {
+  margin: -3px 0 3px;
+  background: #1a202c;
+  border-left: 2px solid #b7bdff;
+}
+.joint-targets button[data-contact-info]:is(:hover, :focus-visible) {
+  background: #2c3243;
+}
+.joint-targets [data-contact-info] strong {
+  color: #c7cbff;
+}

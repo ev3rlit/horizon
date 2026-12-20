@@ -41,6 +41,7 @@ import {
   skeleton,
   rig,
   reach,
+  footIK,
   twoBone,
   constrain,
   slide,
@@ -309,6 +310,31 @@ function strideAt(speed, amplitude) {
 const walker = rig(explorer, blendTree('m/s', strideAt(0, 0), strideAt(3, 20), strideAt(7, 40)))
 const walkerFile = join(output, 'explorer.rig.yaml')
 const walkerText = stringify(walker)
+const slopeRig = rig(
+  skeleton(
+    explorer,
+    joint('LeftGuide', null, offset('m', -0.145, 0, 0)),
+    joint('RightGuide', null, offset('m', 0.145, 0, 0)),
+  ),
+  walker.motion,
+)
+const landingSlope = groundSurface(
+  scalarField(lattice(explorer.space, axis(-1, 1, 2), axis(-1, 1, 2)), 'm', [-0.13, 0.37, -0.13, 0.37]),
+  quantity('m', 0.125),
+)
+const slopeFeet = constrain(
+  slopeRig,
+  ['Left', 'Right'].map((side) =>
+    footIK(
+      reach(twoBone(side + 'Hip', side + 'Knee', side + 'Ankle', 'z'), side + 'Guide', 'clamp'),
+      landingSlope,
+      quantity('m', 0.155),
+    ),
+  ),
+)
+const slopeRigText = stringify(slopeFeet, { aliasDuplicateObjects: false })
+const slopeRigFile = join(output, 'planted.rig.yaml')
+await writeFile(slopeRigFile, slopeRigText.replaceAll('\n', '\r\n'))
 const grabBody = skeleton(
   space('Workshop', 'm'),
   joint('Shoulder', null),
@@ -940,6 +966,31 @@ async function check(page, app) {
   assert.equal(await editor.evaluate((e) => e.selectionStart), grabText.lastIndexOf('Handle'))
   assert.equal(started, beforeJump)
   await page.screenshot({ path: join(output, 'grip.png') })
+  const slopeView = await summary(slopeRigFile, slopeRigText)
+  assert.equal(slopeView[0], '관절 애니메이션')
+  const beforeContact = started
+  assert.equal(await diagram.locator('[data-contact-point]').count(), 2)
+  assert.equal(await diagram.locator('[data-contact-normal]').count(), 2)
+  for (const [index, side] of ['Left', 'Right'].entries()) {
+    const contact = diagram.locator('[data-contact-info="' + index + '"]')
+    assert.match(await contact.innerText(), /0\.155 m/)
+    await contact.click()
+    assert.match(await selectedText(), /value: 0\.155/)
+    assert.equal(await chosen.inputValue(), side + 'Ankle')
+    const marker = diagram.locator('[data-reach-target="' + index + '"]')
+    const slope = diagram.locator('[data-contact-point="' + index + '"]')
+    const du = (await numberFrom(marker, 'cx')) - (await numberFrom(slope, 'cx'))
+    const dv = (await numberFrom(slope, 'cy')) - (await numberFrom(marker, 'cy'))
+    assert.ok(dv > 0 && Math.abs(du / dv + 0.25) < 1e-8)
+    assert.ok(
+      Math.abs(
+        (await coordinate('x')) -
+          ((index === 0 ? -0.145 : 0.145) - (0.155 * 0.25) / Math.hypot(1, 0.25)),
+      ) < 1e-10,
+    )
+  }
+  assert.equal(started, beforeContact)
+  await page.screenshot({ path: join(output, 'footing.png') })
   await time.fill('0.5')
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
@@ -1364,6 +1415,7 @@ async function check(page, app) {
         restJoints,
         rigView,
         reachView,
+        slopeView,
         mapPreview,
         surfaceView,
         editedSurface,

@@ -159,3 +159,7 @@ assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
 ## 지면의 표본 반경 검사
 
 `.surface.yaml` 또는 `.surface.json`의 `field`와 `radius`를 함께 검사합니다. [경사로 예제](field.ko.md#지면-높이와-기울기를-함께-읽기)에서 반경 0은 `radius.value`에 `field.radius` 진단을 만듭니다. 같은 문서에서 양수로 바꾸면 해당 진단을 지웁니다. 보간 방식은 `field.filter`에서 선택합니다. 단위 변환식도 [일반 단위 계산](units.ko.md) 규칙을 따릅니다.
+
+### 지면에서 발을 띄울 거리 연결하기
+
+[발 보정](animation.ko.md#경사진-지면에서-발바닥-맞추기)의 `constraints[i].projection.clearance`가 `drive`이면 `id` 위치에서 골격과 단위가 같은 길이 채널을 제안한다. 블렌드 트리에서는 모든 정지점에 같은 이름과 단위의 채널이 하나씩 있어야 한다. **정의로 이동**은 해당 이름이 선언된 각 클립으로 연결된다. 회전용 각도 채널은 길이에 연결할 수 없다.

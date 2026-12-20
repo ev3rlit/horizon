@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { LocateFixed } from 'lucide-react'
 import type { ConstraintInspection } from '../engine/review'
 import type { JointPose } from '../engine/animation'
@@ -30,9 +30,16 @@ type Props = {
 
 // Use a single scale for both axes. Halve very wide ranges before
 // subtraction and center a fully collapsed view without dividing by zero.
-function project(joints: readonly Bone[], pose: JointPose, view: number) {
+type Point = readonly [number, number, number]
+function project(
+  joints: readonly Bone[],
+  pose: JointPose,
+  view: number,
+  constraints: ConstraintInspection[] = [],
+) {
   const { u, v } = planes[view]
   const positions = joints.map(({ id }) => pose.joints[id].position)
+  for (const { contact } of constraints) if (contact) positions.push(contact.position, contact.goal)
   const x = positions.map((p) => p[u]),
     y = positions.map((p) => p[v])
   const left = Math.min(...x),
@@ -45,22 +52,21 @@ function project(joints: readonly Bone[], pose: JointPose, view: number) {
   const span = Math.max(width / 224, height / 172)
   // Subnormal extents can vanish in a pixels-per-unit expression.
   const scale = span || Math.max(width, height) || 1
-  const at = new Map(
-    joints.map(({ id }, i) => [
-      id,
-      {
-        x: 132 + (x[i] / unit - left / unit - width * 0.5) / scale,
-        y: 106 - (y[i] / unit - bottom / unit - height * 0.5) / scale,
-      },
-    ]),
-  )
-  return at
+  const screen = (p: Point) => ({
+    x: 132 + (p[u] / unit - left / unit - width * 0.5) / scale,
+    y: 106 - (p[v] / unit - bottom / unit - height * 0.5) / scale,
+  })
+  const points = new Map(joints.map(({ id }) => [id, screen(pose.joints[id].position)]))
+  return { points, screen }
 }
 
 export function JointPlot({ joints, posture, view, change, apply, reveal, unitLabel }: Props) {
   const { pose, sources, driver, constraints } = posture
   const plane = view.plane ?? 0
-  const points = useMemo(() => project(joints, pose, plane), [joints, pose, plane])
+  const { points, screen } = useMemo(
+    () => project(joints, pose, plane, constraints),
+    [joints, pose, plane, constraints],
+  )
   const current = Math.max(
     0,
     joints.findIndex(({ id }) => id === view.joint),
@@ -111,9 +117,11 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
             />
           )
         })}
-        {constraints?.map(({ tip, target, result }) => {
+        {constraints?.map(({ tip, target, result, contact }) => {
           const from = points.get(tip)!,
-            goal = points.get(target)!
+            goal = contact ? screen(contact.goal) : points.get(target)!
+          const support = contact && screen(contact.position)
+          const { u, v } = planes[plane]
           const missed = result.status === 'clamped'
           return (
             <g
@@ -123,6 +131,44 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
               fill="none"
               stroke={missed ? '#ffba73' : '#8bdccd'}
             >
+              {support && contact && (
+                <>
+                  <line
+                    data-contact-normal={result.index}
+                    stroke="#b7bdff"
+                    strokeWidth={1.8}
+                    x1={support.x}
+                    y1={support.y}
+                    x2={support.x + 16 * contact.normal[u]}
+                    y2={support.y - 16 * contact.normal[v]}
+                  />
+                  <line
+                    x1={support.x}
+                    y1={support.y}
+                    x2={goal.x}
+                    y2={goal.y}
+                    stroke="#b7bdff"
+                    strokeDasharray="2 3"
+                  />
+                  <line
+                    x1={support.x - 12 * contact.normal[v]}
+                    y1={support.y - 12 * contact.normal[u]}
+                    x2={support.x + 12 * contact.normal[v]}
+                    y2={support.y + 12 * contact.normal[u]}
+                    stroke="#b7bdff"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    data-contact-point={result.index}
+                    cx={support.x}
+                    cy={support.y}
+                    r={3}
+                    fill="#b7bdff"
+                    stroke="#151920"
+                  />
+                </>
+              )}
               {missed && (
                 <line
                   data-reach-gap
@@ -135,7 +181,7 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
                   strokeWidth={1.8}
                 />
               )}
-              <circle cx={goal.x} cy={goal.y} r={8} strokeWidth={1.4} />
+              <circle data-reach-target={result.index} cx={goal.x} cy={goal.y} r={8} strokeWidth={1.4} />
             </g>
           )
         })}
@@ -216,30 +262,52 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
         </details>
         {constraints && (
           <div className="joint-targets" role="group" aria-label="도달 결과">
-            {constraints.map(({ tip, target, result, source }) => {
+            {constraints.map(({ tip, target, result, source, contact }) => {
               const state =
                 result.status === 'clamped'
                   ? Number(result.residual.toPrecision(5)) + ' ' + pose.space.unit + ' 남음'
                   : '도달'
               return (
-                <button
-                  key={result.index}
-                  type="button"
-                  data-constraint={result.index}
-                  data-result={result.status}
-                  aria-label={tip + '에서 ' + target + '까지 · ' + state + ' · 목표 원문으로 이동'}
-                  title={tip + ' → ' + target + ' · ' + state + ' · 목표 원문으로 이동'}
-                  onClick={() => {
-                    change({ ...view, joint: tip })
-                    reveal(source)
-                  }}
-                >
-                  <span>
-                    {tip} → {target}
-                  </span>
-                  <strong>{state}</strong>
-                  <LocateFixed aria-hidden="true" />
-                </button>
+                <Fragment key={result.index}>
+                  <button
+                    type="button"
+                    data-constraint={result.index}
+                    data-result={result.status}
+                    aria-label={tip + '에서 ' + target + '까지 · ' + state + ' · 목표 원문으로 이동'}
+                    title={tip + ' → ' + target + ' · ' + state + ' · 목표 원문으로 이동'}
+                    onClick={() => {
+                      change({ ...view, joint: tip })
+                      reveal(source)
+                    }}
+                  >
+                    <span>
+                      {tip} → {target}
+                      {contact ? ' 지면' : ''}
+                    </span>
+                    <strong>{state}</strong>
+                    <LocateFixed aria-hidden="true" />
+                  </button>
+                  {contact && (
+                    <button
+                      type="button"
+                      data-contact-info={result.index}
+                      aria-label={tip + ' 지면 간격 원문으로 이동'}
+                      title={tip + ' · 간격 선언으로 이동'}
+                      onClick={() => {
+                        change({ ...view, joint: tip })
+                        reveal(contact.source)
+                      }}
+                    >
+                      <span>
+                        지면 {Number(contact.position[1].toPrecision(6))} {pose.space.unit}
+                      </span>
+                      <strong>
+                        간격 {Number(contact.clearance.toPrecision(5))} {pose.space.unit}
+                      </strong>
+                      <LocateFixed aria-hidden="true" />
+                    </button>
+                  )}
+                </Fragment>
               )
             })}
           </div>

@@ -444,6 +444,50 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.deepEqual(await definitions(rigUri, column(solved.lastIndexOf('Landing') + 1)), [
       { uri: rigUri, range: range(landing, landing + 9) },
     ])
+    const climbing = JSON.parse(solved)
+    climbing.constraints[0].projection = {
+      kind: 'projectOn',
+      surface: {
+        kind: 'surface',
+        version: 1,
+        radius: { kind: 'quantity', unit: 'm', value: 0.1 },
+        field: {
+          kind: 'scalarField',
+          version: 1,
+          unit: 'm',
+          filter: 'linear',
+          edge: 'reject',
+          values: [0, 1, 0, 1],
+          lattice: {
+            space: skeleton.space,
+            x: { min: -1, max: 1, count: 2 },
+            z: { min: -1, max: 1, count: 2 },
+          },
+        },
+      },
+      clearance: { kind: 'drive', id: 'unknown', unit: 'm' },
+      alignment: { kind: 'alignToNormal', axis: 'y' },
+    }
+    const planted = JSON.stringify(climbing)
+    const [badLift] = (await change(rigUri, 5, { text: planted })).diagnostics
+    assert.equal(badLift.code, 'animation.missingInput')
+    assert.deepEqual(badLift.data.source, ['constraints', 0, 'projection', 'clearance', 'id'])
+    const lifts = (await complete(rigUri, column(planted.lastIndexOf('unknown')))).items
+    assert.deepEqual(
+      lifts.map((x) => x.label),
+      ['height'],
+    )
+    const accepted = lifts[0].textEdit
+    assert.deepEqual(
+      (await change(rigUri, 6, { range: accepted.range, text: accepted.newText })).diagnostics,
+      [],
+    )
+    const supportedDoc = planted.replace('"unknown"', '"height"')
+    const stopsAt = [...supportedDoc.matchAll(/"height"/g)].slice(1, 3).map((hit) => hit.index)
+    assert.deepEqual(
+      await definitions(rigUri, column(supportedDoc.lastIndexOf('height') + 1)),
+      stopsAt.map((start) => ({ uri: rigUri, range: range(start, start + 8) })),
+    )
     await close(rigUri)
     const changedDoc = 'untitled:changed.game.json'
     const watchText = JSON.stringify({

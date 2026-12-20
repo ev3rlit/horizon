@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 발목 접점에서 선언 원문으로 이동
+
+- `453a487` 뒤 `src/engine/{review,language/links}.ts`, `src/studio/{JointPlot.tsx,source-inspector.css}`, `packages/cli/src/review.ts`를 연결했다. 발목의 목표와 실제 지면 표본, 법선과 간격을 같은 자세 그림에서 비교하고 접점으로 해당 간격 선언을 선택한다. 블렌드 모든 구간에 길이 단위로 존재하는 채널만 완성 후보로 쓴다. [사용 예](../animation.ko.md)와 [언어 지원](../language-server.ko.md)을 갱신했다.
+- `artifacts/engine/placement-{review-data,cli-source-red,view-red}.log`에 표본·정의 누락, CLI 응답 거절, 접점 0개를 재현했다. `placement-cli-verified.log` CLI 타입과 10건, `placement-review-types.log` 타입·원문 99건·합성 718건·11월드 통과. `placement-view-isolated.log`와 `placement-view-consumer.log`에서 다른 변경을 분리한 임시 트리의 9월드와 설치 검사도 통과했다.
+- `npm run test:studio:source` WebGPU·WebGL·패키징된 Studio에서 모두 선택 33회·잔여 작업자 0명·오류 0건. 경사 0.25와 간격 0.155 m 확인. `artifacts/engine/placement-{web,gl,ui-asar}/{footing.png,result.json}`, `placement-view-package.log`, `placement-ui-asar.log`에 화면과 Player 11월드 결과를 남겼다. 다음은 충격 효과 그래프에서 레이어를 제거하거나 시각을 되돌려도 남은 입자가 같은 궤적을 따르는지 검증한다.
+
 ## 2026-12-20 KST · 지면을 읽어 두 마디 자세와 발바닥 방향 맞추기
 
 - `78d2b57` 뒤 `src/engine/animation/{projection,constraints,joint,rig,skeleton,index}.ts`, `scripts/inspect-game.ts`와 `docs/rig.schema.json`을 갱신했다. [보행 예제](../animation.ko.md#경사진-지면에서-발바닥-맞추기)의 `footIK`는 공개 `alignToNormal(projectOn(...), axis)`의 합성이다. 같은 공간의 지면을 표본으로 읽고 발목 간격을 클립 또는 블렌드 트리의 길이 채널로 구동한다. `trace.contacts`에 표본·법선·목표를 기록하고 자세·버퍼는 후속 제약 실패에도 부분 노출하지 않는다. 단일 접점 보정이며 마찰·균형과 발바닥 전체 충돌은 포함하지 않는다.
