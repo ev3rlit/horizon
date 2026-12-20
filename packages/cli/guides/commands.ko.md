@@ -379,7 +379,7 @@ node -e "const a=require('node:assert/strict')
 앞에서 만든 `walker.json`과 `runner.json`으로 팀을 구성한다. 두 선수의 순서는 유지하면서 Walker의 이동 방식만 바꾼다.
 
 ```sh
-everlight create game -f walker.json --pass-through > solo.game.json
+everlight create game -f walker.json --fragment --pass-through > solo.game.json
 everlight compose game -f solo.game.json --with runner.json --pass-through > team.game.json
 everlight override entity Walker -f walker.json --with examples/runner.replacements.yaml --pass-through |
   everlight override game -f team.game.json --with - --pass-through |
@@ -389,6 +389,7 @@ node -e "const a=require('node:assert/strict'), v=require('./fast.json').value.s
 ```
 
 - `create game`은 입력을 생략하면 빈 게임을 만든다. `-f` 또는 `--stdin`으로 엔티티, 시스템, 질의, 관계 타입, 게임 전체, 명시적인 `{kind: override, item: …}` 조각 또는 그 배열을 읽는다. `compose game`은 첫 문서에 `--with` 문서를 순서대로 합친 뒤 연결을 검증한다. 조각의 입력 규격은 `get schema game-fragment`로 조회한다.
+- `create game`, `compose game`, `override game`은 기본으로 게임 전체를 연결한다. 일부 선언을 먼저 묶을 때는 `--fragment`를 붙인다. 예를 들어 장착 관계와 카탈로그만 먼저 조립한 다음 `Stock` 개체를 추가할 수 있다. 문서 형식과 합성 충돌은 즉시 검사한다. 마지막 조립에서 `--fragment`를 빼거나 `validate game`을 실행해 실제 배치까지 확인한다. 연결에 실패한 조각으로 세션을 시작할 수 없다.
 - 기능을 호출하는 `compose` 문서도 한 파일로 사용할 수 있다. `--plugins`는 이러한 문서에 적용한다. 기능이 여러 조각을 생성해도 각 호출은 한 번만 평가한다. 실패한 조각의 `locations`는 해당 호출의 `options`를 가리킨다.
 - `override game`의 `--with`는 기존 ID의 엔티티나 시스템 하나 또는 배열이다. `get schema game-replacement`로 규격을 확인한다. ID가 없거나 여러 후보를 가리키면 교체할 수 없다. `create`·`compose`·`override`는 모두 게임 선언을 반환한다.
 - 조립이나 연결이 실패하면 `--json`의 `error.path`에 엔진의 경로가 남는다. `locations[].file`과 `source`는 실제로 수정할 문서와 그 안의 경로다. 예를 들어 표준 입력으로 보낸 엔티티의 첫 컴포넌트에 `Health` 타입을 정의하면 `types.Health.fields.current.default` 오류는 `-`의 `components[0].schema.fields.current.default`를 가리킨다. 상속한 필드 값이 충돌하면 서로 다른 두 선언의 위치도 확인한다.

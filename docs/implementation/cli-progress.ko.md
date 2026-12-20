@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E30a · 장비 관계를 첫 인스턴스보다 먼저 조립하기
+
+- B·C의 `game(catalog(definitions), Contains, Equipped)`는 재사용 가능한 게임 조각이다. 기존 CLI가 `Stock.definition`을 공급하기 전에 연결해 `relation.asset`으로 거부했다. `packages/cli/src/game-authoring.ts`에서 `create game`, `compose game`, `override game`에 `--fragment`를 추가했다. 이때만 `gameResult`의 성공 결과를 연결 전 반환한다. 입력·합성 검사와 기본 연결, 세션의 전체 컴파일은 그대로다. 공유 파일의 초기값 편집 부분은 별도 세션이 유지한다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{game-fragments,catalog-authoring,model-origins,composition-permissions}.test.ts` 12/12, 전용 tsc와 `npm --prefix packages/cli run test:schemas` 1,117개 컴파일·1,723개 수락·1,925개 거부. 연결 전 조각의 세션 생성은 저장 파일 없이 실패하고 잘못된 교체 ID는 원본을 가리켰다. `guides/commands.ko.md`에서 두 선수 예제의 전체 코드 블록을 실행해 [4,12] → [12,12]를 확인했다.
+- `artifacts/cli/phase-e30-{bc,bc2,bc3}.log`의 원본 대조에서 관계의 선행 연결과 광석 정의의 hands 오기(1 → 0)를 수정했다. CLI 89회로 만든 B·C 전체 IR이 코어와 같다. 다음은 이 비교를 설치본과 `test:models`에 상시 포함한다.
+
 ## 2026-12-21 KST · E29 · 정수 키를 보존하는 맵과 순서가 있는 배열
 
 - B, EML-2·8의 Stock을 `packages/cli/src/{core-collections,collection-authoring,declarations}.ts`와 `build.mjs`에 연결했다. 기존 저장 검증은 통과했고 타입 조립이 필요한 세 시험에서 `resource.unknown`을 확인했다. `create map --key '{"type":"integer"}' --stdin`과 `create array --unique-by name --stdin`은 코어의 `everlight-engine/collections`에서 선언을 만든다. `create property`, `create struct`, `create component`로 다시 합성할 수 있다. `Result.map`은 별도 함수다.

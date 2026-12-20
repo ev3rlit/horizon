@@ -104,18 +104,26 @@ function assemblyOrigin(parts: Fragment[]) {
   return diagnose
 }
 
-function build(parts: Fragment[]) {
+function build(parts: Fragment[], fragment = false) {
   const values = parts.map((part) => part.value)
   const assembled = gameResult(values)
   if (!assembled.ok && assembled.error.path[0] === 'parts' && parts.length)
     return located(assemblyOrigin(parts), () => unwrap<never>(assembled))
+  // A shared catalog and relation types can precede their first placement.
+  // The consumer still has to link the complete game before it can run.
+  if (fragment && assembled.ok) return assembled.value
   const result = assembled.ok ? compileGameResult(assembled.value) : assembled
   if (result.ok) return result.value.ir
   const diagnose = parts.length && linkingOrigin(parts, values, assembled, result.error.path)
   if (!diagnose) return unwrap<never>(result)
   return located(diagnose, () => unwrap<never>(result))
 }
-const primary = { ...source, plugins: pluginFile, passThrough }
+const primary = {
+  ...source,
+  plugins: pluginFile,
+  fragment: z.boolean().describe('Assemble a reusable fragment without linking the game').optional(),
+  passThrough,
+}
 export const gameRecipes = [
   operation({
     ...optionalCompositionInput,
@@ -132,7 +140,7 @@ export const gameRecipes = [
           '선택한 기능에 대한 compose 선언이 필요합니다.',
         )
       const features = await selectedFeatures(env, args.plugins)
-      return build(main ? fragments(main, features) : [])
+      return build(main ? fragments(main, features) : [], args.fragment)
     },
   }),
   ...(['compose', 'override'] as const).map((verb) =>
@@ -141,7 +149,7 @@ export const gameRecipes = [
       verb,
       summary:
         verb === 'compose'
-          ? 'Combine game fragments, lists and compositions, then link the whole game'
+          ? 'Combine game fragments, lists and compositions, linking the game by default'
           : 'Replace named entities or systems without changing their declaration slots',
       args: z.strictObject({
         ...primary,
@@ -159,7 +167,10 @@ export const gameRecipes = [
         if (args.plugins && !composition(left) && (replace || !composition(right)))
           reject('input.conflict', ['arguments', 'plugins'], '한 조각 이상에 compose가 필요합니다.')
         const selected = await selectedFeatures(env, args.plugins)
-        return build([...fragments(left, selected), ...fragments(right, selected, 'with', replace)])
+        return build(
+          [...fragments(left, selected), ...fragments(right, selected, 'with', replace)],
+          args.fragment,
+        )
       },
     }),
   ),
