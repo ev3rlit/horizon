@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 import { ridgeInputs } from './ridge-inputs.mjs'
-import { sprayInputs } from './vfx-inputs.mjs'
+import { sprayInputs, burstInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 export async function bundleWorker(dir) {
@@ -497,7 +497,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, doubleSpray), shower)
   files.push([doubleSpray, shower])
   const drops = sprayInputs(sprayDeclaration)
-  for (const [name, content] of drops.files) {
+  const brass = burstInputs(ricochetFile, JSON.parse(ricochetSource))
+  const effectExamples = [...drops.examples, ...brass.examples]
+  for (const [name, content] of [...drops.files, ...brass.files]) {
     files.push([name, content])
     await writeFile(join(dir, name), content)
   }
@@ -1295,7 +1297,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'vfx-sequence' },
       arguments: { file: doubleSpray, at: '750ms' },
     },
-    ...drops.examples.map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
+    ...effectExamples.map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
     {
       ...request,
       requestId: 'deck-explicit',
@@ -2004,7 +2006,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
     )
-    for (const [id, , expected] of drops.examples) assert.deepEqual(byId.get(id).value, expected)
+    for (const [id, , expected] of effectExamples) assert.deepEqual(byId.get(id).value, expected)
     assert.deepEqual(byId.get('metal-water').value, streaks)
     assert.deepEqual(
       byId.get('metal-mix').value.parts.map((x) => x.id),

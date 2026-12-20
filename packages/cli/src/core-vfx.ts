@@ -4,6 +4,9 @@ import {
   vfxSchema,
   sparks,
   vfxResult,
+  vfxSequence,
+  type Vfx,
+  type VfxSequence,
   type Spray,
   type VfxPart,
   type Layer,
@@ -12,10 +15,12 @@ import {
 } from '../../../src/engine/vfx/index.js'
 import { objectSchema, variant } from './schema-variants.js'
 
-export { vfxSchema, sparks }
+export { vfxSchema, sparks, vfxSequence, type Vfx, type VfxSequence }
 export {
   compileVfxResult,
   compileVfxSequenceResult,
+  burstAt,
+  vfxSequenceResult,
   inspectVfxSequence,
   vfxSequenceSchema,
   type BurstFrame,
@@ -44,6 +49,11 @@ export {
   type LayerLayout,
   type VisibleLayer,
 } from '../../../src/engine/vfx/index.js'
+
+// Physical units are checked once the replacement has been linked to the recording.
+export function replaceSequenceEffect(base: VfxSequence, raw: unknown) {
+  return vfxSequence(vfxSchema.parse(raw) as Vfx, base.bursts)
+}
 
 // The public spawn call checks the input tree and parses emissionSchema.
 // Let the engine report the same phase and path as its file inspector.

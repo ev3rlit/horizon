@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H122b · 발생 기록 생성·교체·분기와 원문 보존
+
+- `packages/cli/src/{core-vfx,index,vfx-plan,vfx-sequences,vfx-sequence-authoring}.ts`, `tests/{vfx-sequence-authoring.test.ts,vfx-inputs.mjs,schema-contracts.mjs,browser-sdk.mjs}`, README와 명령 안내서. `create burst`, `get bursts`, `export burst 0 --emit input`, `compile vfx-sequence --emit effect`, `create|compose|branch vfx-sequence`를 연결했다. `plan.branch`가 남긴 길이를 사용해 같은 틱을 포함한 분기와 입력 파일의 실제 위치를 보존한다. `--effect`와 `--with`를 함께 지정할 수 있다.
+- 사전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{vfx-sequence-authoring,vfx-sequence,completion-conditions,command-schema}.test.ts` 19건 통과. 추출·재조립, 분기 전후 동시 슬롯 36→24, 역전·과거 입력과 중첩된 오류 위치·원본 불변, `--read-only`, 입력 충돌을 확인했다. `npm --prefix packages/cli run test:schemas` 846개 컴파일·1,116건 승인·1,062건 거부. 예제와 링크 100개 통과.
+- `1b092d4`의 전체·설치 검사는 진행 중이다. 다음은 도메인의 원본 명령 결과를 그대로 넘겨 `onContact`가 성공한 표적의 출력만 선택하는지, 시드 순환과 헛맞힌 경우까지 직접 대조하는 것이다.
+
 ## 2026-12-20 KST · H122a · 겹친 입자 기록을 원하는 시각에서 읽기
 
 - `packages/cli/src/{core-vfx,index,vfx,vfx-plan,vfx-sequences}.ts`, `examples/ricochet.vfx-sequence.json`, `tests/{vfx-sequence.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 안내서. `validate|compile|inspect|query vfx-sequence`가 `compileVfxSequenceResult`와 `plan.read`를 사용한다. [코어 예제](../vfx.ko.md#여러-충격을-같은-기록에서-탐색하기)를 공개 API로 생성했다. `--inspector`는 기록 요약에 적용한다.

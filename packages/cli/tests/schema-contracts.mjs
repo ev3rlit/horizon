@@ -11,7 +11,7 @@ import { localEnvironment } from '../src/node.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { ridgeInputs } from './ridge-inputs.mjs'
-import { sprayInputs } from './vfx-inputs.mjs'
+import { sprayInputs, burstInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 const registry = createRegistry(...workspaceResources)
@@ -1336,6 +1336,23 @@ try {
     const raw = await success(['validate', ...args, '--pass-through'])
     const recording = await success(['compile', ...args])
     assert.deepEqual(raw.value, recording.value)
+    const brass = burstInputs(args[2], recording.value)
+    for (const [, argv, expected] of brass.examples) {
+      const result = await success(argv, {
+        ...env,
+        read: async (file) => brass.files.get(file) ?? env.read(file),
+      })
+      assert.deepEqual(result.value, expected)
+    }
+    const noCut = request(['branch', ...args, '--at', '250ms'])
+    delete noCut.arguments.at
+    sample(key('branch', 'vfx-sequence', 'command'), 'branch needs a cut time', noCut, false)
+    const noEdit = request(['compose', ...args, '--effect', 'brass.json'])
+    delete noEdit.arguments.effect
+    sample(key('compose', 'vfx-sequence', 'command'), 'empty composition', noEdit, false)
+    const invalidBurst = structuredClone(recording)
+    invalidBurst.value.bursts[0].at = -1
+    sample(key('compile', 'vfx-sequence', 'response'), 'negative burst time', invalidBurst, false)
     const report = await success(['inspect', ...args])
     assert.equal(report.value.sequence.peak, 24)
     const sampleAt = await success(['inspect', ...args, '--at', '500ms'])

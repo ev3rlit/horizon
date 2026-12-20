@@ -1,6 +1,19 @@
 import { asIssue, span } from './core.js'
-import { compileVfxResult, spawnEffect, vfx, type VfxPlan } from './core-vfx.js'
-import { readOperand, readSource, type Source, type SourceDocument, type Diagnose } from './input.js'
+import {
+  compileVfxResult,
+  compileVfxSequenceResult,
+  spawnEffect,
+  vfx,
+  type VfxPlan,
+} from './core-vfx.js'
+import {
+  located,
+  readOperand,
+  readSource,
+  type Source,
+  type SourceDocument,
+  type Diagnose,
+} from './input.js'
 import { reject, text, unwrap, type Environment } from './protocol.js'
 
 export const frameTime = text.describe('Elapsed seconds or duration (default 0)').optional()
@@ -30,6 +43,13 @@ export function visualTime(at = '0') {
 // failures carry the address of the declaration evaluated by the engine.
 export function frameSource(doc: SourceDocument): Diagnose {
   return (error) => (error.code === 'vfx.time' ? [] : doc.diagnose(error))
+}
+
+export async function prepareSequence(env: Environment, args: Source) {
+  const doc = await readSource(env, args)
+  const plan = doc.interpret((raw) => unwrap(compileVfxSequenceResult(raw)))
+  const read = (time: number) => located(frameSource(doc), () => unwrap(plan.read(time)))
+  return { doc, plan, read }
 }
 
 export async function prepareEffect(env: Environment, args: Source) {

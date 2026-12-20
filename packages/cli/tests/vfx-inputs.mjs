@@ -70,3 +70,44 @@ export function sprayInputs({ parts: [ripple, water] }) {
   ]
   return { files, examples }
 }
+
+export function burstInputs(file, recording) {
+  const {
+    effect,
+    bursts: [first, next],
+  } = recording
+  const fresh = { ...recording, bursts: [] }
+  const cut = { ...recording, bursts: [first] }
+  const later = { ...next, at: 0.48 }
+  const edited = { ...recording, bursts: [first, later] }
+  const files = new Map([
+    ['brass.json', JSON.stringify(effect)],
+    ['first-hit.json', JSON.stringify(cut)],
+    ['wall-input.json', JSON.stringify(next.input)],
+    ['wall-bursts.json', JSON.stringify(recording.bursts)],
+    ['wall-last.json', JSON.stringify(next)],
+    ['wall-later.json', JSON.stringify(later)],
+  ])
+  const args = ['vfx-sequence', '-f', file]
+  const examples = [
+    ['brass-source', ['compile', ...args, '--emit', 'effect'], effect],
+    ['brass-hits', ['get', 'bursts', '-f', file], recording.bursts],
+    ['brass-input', ['export', 'burst', '1', '-f', file, '--emit', 'input'], next.input],
+    ['brass-burst', ['create', 'burst', '-f', 'wall-input.json', '--at', '480ms'], later],
+    ['brass-empty', ['create', 'vfx-sequence', '-f', 'brass.json'], fresh],
+    [
+      'brass-rejoin',
+      ['create', 'vfx-sequence', '-f', 'brass.json', '--with', 'wall-bursts.json'],
+      recording,
+    ],
+    [
+      'brass-append',
+      ['compose', 'vfx-sequence', '-f', 'first-hit.json', '--with', 'wall-last.json'],
+      recording,
+    ],
+    ['brass-replace', ['compose', ...args, '--effect', 'brass.json'], recording],
+    ['brass-cut', ['branch', ...args, '--at', '250ms'], cut],
+    ['brass-later', ['branch', ...args, '--at', '250ms', '--with', 'wall-later.json'], edited],
+  ]
+  return { files, examples }
+}

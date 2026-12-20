@@ -1109,6 +1109,30 @@ node -e "const a=require('node:assert/strict'), hit=require('./ricochet-at.json'
 
 `inspect vfx-sequence`는 `--at`을 생략하면 계획 요약만 돌려준다. `--inspector`로 `effect`, `bursts`, `duration`, `peak`를 읽을 수 있다. `query vfx-sequence`의 기본 시각은 0초다. 지연 중인 효과도 슬롯을 예약하지만 그 시각에 보이는 입자가 없으면 결과에서 빠진다. 재생 시각을 앞뒤로 바꿔도 기록은 그대로다.
 
+### 충격 기록 만들고 분기하기
+
+첫 충격은 250ms에 남기고 다음 충격을 400ms에서 480ms로 옮긴다. 아래 명령은 앞 예제의 `ricochet.json`을 읽어 별도의 기록을 만든다.
+
+```sh
+everlight compile vfx-sequence -f ricochet.json --emit effect --pass-through > brass.json
+everlight export burst 0 -f ricochet.json --emit input --pass-through |
+  everlight create burst --stdin --at 250ms --pass-through |
+  everlight create vfx-sequence -f brass.json --with - --pass-through > first-hit.json
+everlight export burst 1 -f ricochet.json --pass-through |
+  everlight compose vfx-sequence -f first-hit.json --with - --pass-through > both-hits.json
+everlight export burst 1 -f ricochet.json --emit input --pass-through |
+  everlight create burst --stdin --at 480ms --pass-through |
+  everlight branch vfx-sequence -f both-hits.json --at 250ms --with - --pass-through > later-hit.json
+everlight get bursts -f later-hit.json --pass-through > hits.json
+everlight branch vfx-sequence -f later-hit.json --at 250ms --pass-through > cut-hit.json
+node -e "const a=require('node:assert/strict'), inputs=require('./hits.json')
+  a.deepEqual(require('./both-hits.json'),require('./ricochet.json'))
+  a.deepEqual(inputs.map(b=>[b.at,b.input.seed]),[[0.25,41],[0.48,42]])
+  a.deepEqual(require('./cut-hit.json'),require('./first-hit.json'))"
+```
+
+`branch vfx-sequence`는 기준 시각과 같은 틱의 기록을 전부 유지한다. `--with`를 생략하면 이후 기록만 빠진다. 추가분은 기준 시각 이상이어야 하며 중간에 더 이른 시각이 나오면 실패한다. `compose vfx-sequence --effect`는 발생 기록을 유지하면서 공통 효과를 바꾼다. 기록은 최대 4,096건이며 동시에 16,384개까지 입자 슬롯을 예약할 수 있다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.
