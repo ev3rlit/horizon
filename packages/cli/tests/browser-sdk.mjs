@@ -557,6 +557,57 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const statusFile = 'scout-state.json'
   await writeFile(join(dir, statusFile), JSON.stringify(scout))
   files.push([panelFile, await get(join(dir, panelFile))], [statusFile, JSON.stringify(scout)])
+  const freeStep = builtins + 'free-step.rig.yaml'
+  files.push([freeStep, await get(join(dir, freeStep))])
+  const legAimFile = 'leg.reach.json'
+  const legGoalFile = 'leg.projected.json'
+  const legRigFile = 'leg.rig.json'
+  const legChain = cli([
+    'create',
+    'two-bone',
+    '--root',
+    'Hip',
+    '--hinge',
+    'Knee',
+    '--tip',
+    'Ankle',
+    '--pole',
+    'z',
+  ]).value
+  const legAim = cli(
+    ['create', 'reach', '--stdin', '--target', 'Guide'],
+    0,
+    JSON.stringify(legChain),
+  ).value
+  const legGoal = cli(
+    [
+      'compose',
+      'constraint',
+      '--stdin',
+      '--surface',
+      rampFile,
+      '--drive',
+      'lift',
+      '--align-to-normal',
+      'y',
+    ],
+    0,
+    JSON.stringify(legAim),
+  ).value
+  const linkedStep = cli(
+    ['compose', 'rig', '-f', freeStep, '--with', '-'],
+    0,
+    JSON.stringify(legGoal),
+  ).value
+  for (const [name, body] of [
+    [legAimFile, legAim],
+    [legGoalFile, legGoal],
+    [legRigFile, linkedStep],
+  ]) {
+    const data = JSON.stringify(body)
+    await writeFile(join(dir, name), data)
+    files.push([name, data])
+  }
   const grip = builtins + 'grab.rig.yaml'
   files.push([grip, await get(join(dir, grip))])
   const rigFile = 'walker.rig.json'
@@ -810,6 +861,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'simulate',
       resource: { kind: 'world' },
       arguments: { file: sceneFile, bookmark: 'look' },
+    },
+    {
+      ...request,
+      requestId: 'leg-project',
+      verb: 'compose',
+      resource: { kind: 'constraint' },
+      arguments: { file: legAimFile, surface: rampFile, drive: 'lift', alignToNormal: 'y' },
+    },
+    {
+      ...request,
+      requestId: 'leg-attach',
+      verb: 'compose',
+      resource: { kind: 'rig' },
+      arguments: { file: freeStep, with: legGoalFile },
+    },
+    {
+      ...request,
+      requestId: 'leg-contact',
+      verb: 'inspect',
+      resource: { kind: 'rig' },
+      arguments: { file: legRigFile, at: '500ms', trace: true },
     },
     {
       ...request,
@@ -1800,6 +1872,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('view-key').value.camera[1].eye, lookout.eye)
     assert.equal(byId.get('view-recall').value.frame.t, 1)
     assert.deepEqual(byId.get('view-recall').value.frame.pose.eye, lookout.eye)
+    assert.deepEqual(byId.get('leg-project').value, legGoal)
+    assert.deepEqual(byId.get('leg-attach').value, linkedStep)
+    assert.deepEqual(byId.get('leg-contact').value.contacts[0].position, [2, 0.5, 1])
+    assert.equal(byId.get('leg-contact').value.contacts[0].clearance, 0.252)
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
     assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
     assert.equal(byId.get('grip-preview').value.posture.constraints[0].target, 'Handle')

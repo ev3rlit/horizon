@@ -861,6 +861,34 @@ node -e "const a=require('node:assert/strict'),arm=require('./linked.arm.json')
 - `--pole`은 굽힘 방향의 기준 축이다. `--vector '[0,-2,0]'`처럼 직접 지정할 수도 있다. `create reach`는 `create constraint`의 별칭이다. `--outside`의 기본값은 `reject`다.
 - `get constraints`와 `export constraint`는 참조를 고치기 전에도 선언 순서로 읽는다. `compose rig --with`는 제약 하나 또는 목록을 덧붙인 뒤 전체를 다시 연결한다. 빈 목록은 입력 리그를 그대로 돌려준다. `--with`, `--skeleton`, `--motion`은 한 번에 하나만 쓴다.
 
+### 발바닥을 경사로에 맞추기
+
+[한 걸음](../examples/free-step.rig.yaml)은 `Guide`의 X 위치를 움직이는 `stride`와 발목을 띄울 간격 `lift`를 담고 있다. `Hip → Knee → Ankle`을 두 마디로 연결하고 [경사로](../examples/ramp.surface.json)의 법선에 발목의 로컬 Y축을 맞춘다.
+
+```sh
+everlight create two-bone --root Hip --hinge Knee --tip Ankle --pole z --pass-through |
+  everlight create reach --stdin --target Guide --pass-through |
+  everlight compose constraint --stdin --surface examples/ramp.surface.json \
+    --drive lift --align-to-normal y --pass-through |
+  everlight compose rig -f examples/free-step.rig.yaml --with - --pass-through > dock-step.rig.json
+for at in 0s 500ms 1s; do
+  everlight inspect rig -f dock-step.rig.json --at "$at" --trace --pass-through > "foot-$at.json"
+done
+everlight export constraint 0 -f dock-step.rig.json --emit clearance --pass-through > lift-channel.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./lift-channel.json'),{kind:'drive',id:'lift',unit:'m'})
+  for(const [at,dist] of [['0s',0],['500ms',0.162],['1s',0]]){
+    const frame=require('./foot-'+at+'.json'), sole=frame.pose.joints.Sole.position
+    a.equal(frame.constraints.results[0].status,'reached')
+    const gap=Math.hypot(...frame.contacts[0].position.map((v,i)=>v-sole[i]))
+    a.ok(Math.abs(gap-dist)<1e-12)
+  }"
+```
+
+- `--surface`와 함께 `--drive lift` 또는 `--clearance distance.json`을 쓴다. `--drive`는 지면 길이 단위를 쓰는 채널이다. `--clearance`는 거리 식이나 내보낸 채널 선언을 받는다. 두 번째 지면을 지정할 때 기존 정렬 축은 유지된다.
+- 투영만 선언한 뒤 `compose constraint --stdin --align-to-normal y`로 정렬을 추가해도 된다. `--vector '[0,1,0]'`은 직접 지정한 로컬 축이다. `export constraint 0 --emit reach`는 투영 전 제약을, `--emit surface`와 `--emit clearance`는 그 조각을 추출한다.
+- `compose rig --with`에서 관절·채널·좌표계·축·고정 간격의 유효성을 확인한다. 채널의 음수 간격과 격자 밖의 목표는 해당 시각을 읽을 때 드러난다. `contacts[].position`은 지면 표본이고 `goal`은 간격을 반영한 목표다. 실제 발바닥 위치와의 차이는 위 예제처럼 따로 확인한다. 이 연산은 한 점을 기준으로 정렬하며 마찰이나 몸 전체의 균형을 계산하지 않는다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

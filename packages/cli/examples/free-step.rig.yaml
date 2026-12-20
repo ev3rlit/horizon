@@ -1,0 +1,58 @@
+kind: rig
+version: 1
+skeleton:
+  kind: skeleton
+  version: 1
+  space: {id: Dock, unit: m}
+  joints:
+    - kind: joint
+      id: Hip
+      parent: null
+      steps:
+        - {kind: offset, unit: m, xyz: [2, 1.7, 1]}
+    - kind: joint
+      id: Knee
+      parent: Hip
+      steps:
+        - {kind: offset, unit: m, xyz: [0, -0.8, 0]}
+    - kind: joint
+      id: Ankle
+      parent: Knee
+      steps:
+        - {kind: offset, unit: m, xyz: [0, -0.8, 0]}
+    - kind: joint
+      id: Sole
+      parent: Ankle
+      steps:
+        - {kind: offset, unit: m, xyz: [0, -0.09, 0]}
+    - kind: joint
+      id: Guide
+      parent: null
+      steps:
+        - {kind: offset, unit: m, xyz: [2, 0, 1]}
+        - {kind: slide, axis: x, value: {kind: drive, id: stride, unit: m}}
+motion:
+  kind: clip
+  version: 1
+  channels:
+    - kind: channel
+      id: stride
+      track:
+        kind: track
+        version: 1
+        unit: m
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: -0.34}, ease: {kind: linear}}
+          - {kind: keyframe, at: 1, value: {kind: quantity, unit: m, value: 0.34}, ease: {kind: linear}}
+    - kind: channel
+      id: lift
+      track:
+        kind: track
+        version: 1
+        unit: m
+        mode: once
+        keys:
+          - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0.09}, ease: {kind: linear}}
+          - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: m, value: 0.252}, ease: {kind: linear}}
+          - {kind: keyframe, at: 1, value: {kind: quantity, unit: m, value: 0.09}, ease: {kind: linear}}

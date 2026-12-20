@@ -884,6 +884,53 @@ try {
     const incomplete = structuredClone(trail)
     incomplete.value.frames[0].position.pop()
     sample(key('trace', 'rig', 'response'), 'two coordinates', incomplete, false)
+    {
+      const leg = await success([
+        'create',
+        'two-bone',
+        '--root',
+        'Hip',
+        '--hinge',
+        'Knee',
+        '--tip',
+        'Ankle',
+        '--pole',
+        'z',
+      ])
+      const bare = await success(['create', 'reach', '--stdin', '--target', 'Guide'], operand(leg.value))
+      const link = ['compose', 'constraint', '--stdin']
+      const onGround = [...link, '--surface', examples + 'ramp.surface.json', '--drive', 'lift']
+      const project = await success(onGround, operand(bare.value))
+      const foot = await success([...link, '--align-to-normal', 'y'], operand(project.value))
+      const combined = await success([...onGround, '--align-to-normal', 'y'], operand(bare.value))
+      assert.deepEqual(foot.value, combined.value)
+      await success([...onGround, '--vector', '[0,1,0]'], operand(bare.value))
+      const step = await success(
+        ['compose', 'rig', '-f', examples + 'free-step.rig.yaml', '--with', '-'],
+        operand(foot.value),
+      )
+      for (const what of ['surface', 'clearance', 'reach']) {
+        const fragment = await success(
+          ['export', 'constraint', '0', '--stdin', '--emit', what],
+          operand(step.value),
+        )
+        assert.deepEqual(fragment.value, what === 'reach' ? bare.value : foot.value.projection[what])
+      }
+      const trace = await success(
+        ['inspect', 'rig', '--stdin', '--at', '500ms', '--trace'],
+        operand(step.value),
+      )
+      assert.deepEqual(trace.value.contacts[0].position, [2, 0.5, 1])
+      const noTerrain = structuredClone(foot)
+      delete noTerrain.value.projection
+      sample(key('compose', 'constraint', 'response'), 'missing projection', noTerrain, false)
+      const wrong = request(onGround)
+      wrong.arguments.clearance = 'lift.json'
+      sample(key('compose', 'constraint', 'command'), 'two clearance values', wrong, false)
+      const both = request([...link, '--align-to-normal', 'y'])
+      both.arguments.vector = [0, 1, 0]
+      sample(key('compose', 'constraint', 'command'), 'two axes', both, false)
+    }
     const arm = ['rig', '-f', examples + 'grab.rig.yaml']
     const armFile = arm[2]
     const chain = await success([

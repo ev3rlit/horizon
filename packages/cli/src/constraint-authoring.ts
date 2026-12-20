@@ -3,6 +3,7 @@ import {
   compileRigResult,
   constrainResult,
   constraintSchema,
+  projectionSchema,
   reach,
   rigSchema,
   twoBone,
@@ -10,6 +11,7 @@ import {
   type Rig,
 } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
+import { projectConstraint } from './project-constraint.js'
 import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
 import { reject, unwrap, type Environment } from './protocol.js'
@@ -76,7 +78,11 @@ export const constraintResources: Resource[] = [
     kind: 'constraint',
     aliases: ['constraints', 'reach'],
     summary: 'A reach operation targeting another joint of the same rig',
-    schemas: { constraint: constraintSchema, 'constraint-part': z.union([parts.schema, empty]) },
+    schemas: {
+      constraint: constraintSchema,
+      projection: projectionSchema,
+      'constraint-part': z.union([parts.schema, empty]),
+    },
     identifier: z
       .string()
       .regex(/^(0|[1-9][0-9]*)$/)
@@ -100,6 +106,7 @@ export const constraintResources: Resource[] = [
           return reach(doc.interpret(twoBoneSchema.parse), args.target, args.outside)
         },
       }),
+      projectConstraint,
       operation({
         ...readFile,
         verb: 'get',
@@ -114,9 +121,16 @@ export const constraintResources: Resource[] = [
         ...readFile,
         verb: 'export',
         id: 'required',
-        summary: 'Extract one constraint or its chain from a rig in declaration order',
-        args: input.extend({ emit: z.enum(['constraint', 'chain']).optional() }),
-        result: z.union([twoBoneSchema, constraintSchema]),
+        summary: 'Extract one constraint, its chain, unprojected reach, surface or clearance',
+        args: input.extend({
+          emit: z.enum(['constraint', 'chain', 'reach', 'surface', 'clearance']).optional(),
+        }),
+        result: z.union([
+          twoBoneSchema,
+          constraintSchema,
+          projectionSchema.shape.surface,
+          projectionSchema.shape.clearance,
+        ]),
         async run({ env, command }, args) {
           const rows = declarations(await readSource(env, args))
           const id = command.resource.id!
@@ -126,7 +140,19 @@ export const constraintResources: Resource[] = [
               id,
               count: rows.length,
             })
-          return args.emit === 'chain' ? item.chain : item
+          if (args.emit === 'chain') return item.chain
+          if (args.emit === 'reach') return reach(item.chain, item.target, item.outside)
+          if (args.emit === 'surface' || args.emit === 'clearance') {
+            if (!item.projection)
+              reject(
+                'constraint.projection',
+                ['arguments', 'emit'],
+                '이 제약에는 지면 투영이 없습니다.',
+                { id },
+              )
+            return item.projection[args.emit]
+          }
+          return item
         },
       }),
     ],

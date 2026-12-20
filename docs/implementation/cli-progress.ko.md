@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H120a · 지면 투영과 발바닥의 법선 정렬
+
+- `packages/cli/src/{core-animation,project-constraint,constraint-authoring}.ts`, `tests/{project-constraint.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/free-step.rig.yaml`, `README.md`와 `guides/commands.ko.md`. `compose constraint --surface … --drive lift --align-to-normal y`는 공개 `projectOn`·`alignToNormal`·`footIK`를 사용한다. 반경과 다른 발목 간격은 거리 식이나 채널로 지정한다. `export constraint 0 --emit reach|surface|clearance`로 조각을 재사용한다. 채널·영벡터·음수 간격의 물리 검사는 리그에 연결하거나 해당 자세를 읽을 때 이뤄진다.
+- 처음 4건 실패. 구현 후 코어의 `vfx/index.ts`가 작성 중인 `sequence.js`를 참조해 실제 검사기 3건이 멈췄다. `git archive a9d4eb5` 코어 사본에서 `{project-constraint,rig-contact,rig-constraints,placement-review}` 10건 통과. 파일이 추가된 뒤 현재 작업본의 전용 tsc와 `node --import tsx --test packages/cli/tests/{project-constraint,constraint-authoring,rig-contact,rig-constraints,placement-review,completion-conditions}.test.ts` 18건 통과. 0초와 1초의 발바닥·표본 간 거리 1e-12 m 미만, 0.5초 0.162 m, 도달 상태와 자세는 검사기와 일치했다. `npm --prefix packages/cli run test:schemas` 790개 컴파일·978건 승인·985건 거부. 명령 예제와 링크 92개 통과.
+- `ff9c475` 설치 검증은 `placement-isolated` 코어와 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`에서 Chrome 159 응답 155건, 안내서 132+3개·링크 89개 통과. 코어 진행 기록의 `vfx-core-isolated.path`에서 투영·효과·검사 API가 있는 실제 패키지를 확인했다. 다음은 여러 시각에 같은 제약의 접촉과 도달 상태를 읽어 `plan.trace` 및 해당 패키지와 대조한다.
+
 ## 2026-12-20 KST · H119c · 높이 필드와 반경 식을 합성해 지면 만들기
 
 - `packages/cli/src/{core-field,surfaces,surface-authoring}.ts`, `tests/{surface-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `create surface -f deck.field.json --radius measurement.json`은 공개 `surfaceResult`와 `compileSurfaceResult`로 지면을 만든다. `compose surface`는 `--field`와 `--radius` 중 하나 또는 둘을 교체한다. 입력을 한 번씩 읽고 엔진의 최종 주소에 해당 조각의 원문 위치를 붙인다.
