@@ -86,6 +86,7 @@ export class Editor {
     return sheets.find((s) => s.id === this.focusedTab) ?? sheets[0]
   }
   focusTab(id: string) {
+    if (this.leaving) return
     if (id === this.focusedTab || !visibleSheets(deckOf(this)).some((t) => t.id === id)) return
     this.focusedTab = id
     this.notify()
@@ -107,7 +108,21 @@ export class Editor {
     )
   }
   private reviews = new WeakMap<Review, Plan>()
-  private atomic = false
+  private atomic?: 'publish' | 'leave'
+  get leaving() {
+    return this.atomic === 'leave'
+  }
+  // Hold the approved state only during the final host call. Failed
+  // activation or a canceled close gives the original editor back intact.
+  beginLeave() {
+    if (this.busy) reject('document.busy', [], '이전 변경 적용 중입니다.')
+    this.atomic = 'leave'
+    this.notify()
+    return () => {
+      this.atomic = undefined
+      this.notify()
+    }
+  }
   private group?: {
     id: string
     direction: Direction
@@ -300,7 +315,7 @@ export class Editor {
   private version = 0
   private pending?: Promise<Result<void>>
   get busy() {
-    return !!this.pending
+    return this.leaving || !!this.pending
   }
   error?: EngineIssue
   constructor(
@@ -357,6 +372,7 @@ export class Editor {
     return tool && resolveTarget(tool, this.selections)
   }
   select(scope: string, id: string) {
+    if (this.leaving) return
     if (!this.game.world.architecture.features.some((f) => f.id === id)) return
     this.selections[this.game.id + '/' + scope] = id
     this.notify()
@@ -507,7 +523,7 @@ export class Editor {
       complete?.()
       return Promise.resolve(this.log(area, action, ok(undefined)))
     }
-    this.atomic = !!complete
+    this.atomic = complete ? 'publish' : undefined
     const run = async (): Promise<Result<void>> => {
       try {
         if (changed) await this.install(next.world)
@@ -534,7 +550,7 @@ export class Editor {
     }
     this.pending = run().then((result) => {
       this.pending = undefined
-      this.atomic = false
+      this.atomic = undefined
       return this.log(area, action, result)
     })
     this.notify()

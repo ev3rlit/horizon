@@ -100,7 +100,15 @@ export class Projects {
   }
   async copy() {
     const { editor, host, file, folder } = this
-    if (!host || !file || !folder || !(await editor.settled()).ok) return false
+    if (
+      !host ||
+      !file ||
+      !folder ||
+      !(await editor.settled()).ok ||
+      editor.leaving ||
+      editor !== this.editor
+    )
+      return false
     try {
       const { path, documentId } = file
       const text = encodeWorld(path, pendingPlan(editor).world)
@@ -116,7 +124,7 @@ export class Projects {
   }
   async save(): Promise<boolean> {
     const { editor, host, folder, file } = this
-    if (!host || !folder || !file) return false
+    if (!host || !folder || !file || editor.leaving) return false
     if (editor.busy) {
       if (!(await editor.settled()).ok || editor !== this.editor) return false
       return this.save()
@@ -204,13 +212,13 @@ export class Projects {
     this.editor.notify()
   }
   updateExplorer(change: Partial<ExplorerState>) {
-    if (!this.folder) return
+    if (!this.folder || this.editor.leaving) return
     this.folder.explorer = { ...this.folder.explorer, ...change }
     this.editor.notify()
   }
   async open(path: string) {
     const folder = this.folder
-    if (!this.host || !folder || this.opening) return
+    if (!this.host || !folder || this.opening || this.closing || this.editor.leaving) return
     this.report()
     if (this.file?.path === path) {
       if (this.external) await this.refresh()
@@ -237,12 +245,17 @@ export class Projects {
   }
   private async close({ id, reason }: { id: string; reason: string }) {
     const host = this.host!
+    if (this.opening || this.prompt || this.closing || this.editor.leaving) {
+      await request(host, { kind: 'leave', id, allow: false }).catch((error) => this.report(error))
+      return
+    }
     let allow = false
+    let resume: (() => void) | undefined
     try {
-      if (this.opening || this.prompt || this.closing) return
       this.closing = true
       if (!(await this.leave(reason === 'quit' ? '앱 종료' : '창 닫기', true))) return
       const { folder, file, editor } = this
+      resume = editor.beginLeave()
       if (folder && file) {
         const version = editor.game
         const pending = this.drafts
@@ -268,7 +281,7 @@ export class Projects {
           version !== editor.game ||
           pending !== this.drafts ||
           this.saving ||
-          editor.busy
+          !editor.leaving
         )
           return
       }
@@ -276,9 +289,15 @@ export class Projects {
     } catch (error) {
       this.report(error)
     } finally {
+      try {
+        await request(host, { kind: 'leave', id, allow })
+      } catch (error) {
+        allow = false
+        this.report(error)
+      }
       this.closing = false
+      if (!allow) resume?.()
       if (this.refreshing && !allow) this.changed()
-      await host.run({ kind: 'leave', id, allow }).catch((error) => this.report(error))
     }
   }
   private async leave(target: string, closing = false) {
@@ -412,7 +431,16 @@ export class Projects {
   }
   async reload(review: Conflict) {
     const { folder, host, file } = this
-    if (!folder || !host || !file || !review || this.opening || this.saving || this.editor.busy)
+    if (
+      !folder ||
+      !host ||
+      !file ||
+      !review ||
+      this.opening ||
+      this.closing ||
+      this.saving ||
+      this.editor.busy
+    )
       return false
     this.opening = true
     this.editor.notify()
@@ -460,7 +488,7 @@ export class Projects {
     }
   }
   private async connect(restore: boolean) {
-    if (!this.host || this.opening || this.closing) return
+    if (!this.host || this.opening || this.closing || this.editor.leaving) return
     const host = this.host
     const generation = ++this.generation
     this.opening = true
@@ -537,7 +565,7 @@ export class Projects {
     }
   }
   async single(file: File) {
-    if (this.opening) return
+    if (this.opening || this.closing || this.editor.leaving) return
     this.opening = true
     this.report()
     const generation = ++this.generation
@@ -566,10 +594,12 @@ export class Projects {
     const next = await this.stage(source, folder ? file.path : undefined, restored)
     const previous = this.folder
     let published = false
+    let resume: (() => void) | undefined
     try {
       if (generation !== this.generation || !(await this.leave(file.path))) return false
       if (generation !== this.generation) return false
       if (folder !== previous && this.host) {
+        resume = this.editor.beginLeave()
         if (folder) await request(this.host, { kind: 'activate', session: folder.session })
         else if (previous) await request(this.host, { kind: 'release', session: previous.session })
       }
@@ -598,7 +628,10 @@ export class Projects {
       }
       return true
     } finally {
-      if (!published) next.dispose()
+      if (!published) {
+        resume?.()
+        next.dispose()
+      }
     }
   }
   dispose() {

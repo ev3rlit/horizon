@@ -264,7 +264,13 @@ export function App({
   }, [scene, editor, prepared])
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return
+      if (
+        editor.leaving ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        document.querySelector('dialog[open]')
+      )
+        return
       const input =
         event.target instanceof HTMLElement &&
         event.target.closest('textarea,input,select,[contenteditable]')
@@ -514,7 +520,10 @@ export function App({
     )
   }
   return (
-    <div className={'app' + (current ? ' fullscreen' : '') + (compact ? ' compact' : '')}>
+    <div
+      className={'app' + (current ? ' fullscreen' : '') + (compact ? ' compact' : '')}
+      inert={editor.leaving && !projects.profileFailure}
+    >
       {!current && (
         <>
           <header>
