@@ -76,6 +76,7 @@ import {
 import { nodeWorkers } from '../src/engine/trials/node'
 import { measureSchema, measureKindSchema, measureResult } from '../src/engine/units'
 import { signalsSchema, compileSignals, type SignalPlan } from '../src/engine/signals'
+import { compileField, fieldSchema, inspectField } from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -173,7 +174,7 @@ async function inspect() {
         'everlight-inspect <game|world|meridian|polar-relay> [--at=<seconds|duration|RFC3339>] [--clock=<file>] [--replay=<file>] [--seed=<uint32>] [--trace] [--ir]',
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
-        'everlight-inspect <measure> [--ir]',
+        'everlight-inspect <measure|field> [--ir]',
         'everlight-inspect <meter|motion> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
@@ -192,7 +193,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -276,6 +277,7 @@ async function inspect() {
         'trialReport',
         'measure',
         'signals',
+        'field',
         'ui',
       ])
       .parse(values.schema)
@@ -313,6 +315,7 @@ async function inspect() {
       trialReport: trialReportSchema,
       measure: measureSchema,
       signals: signalsSchema,
+      field: fieldSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -327,6 +330,18 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    document.kind === 'scalarField'
+  ) {
+    const option = Object.keys(values).find((key) => key !== 'ir')
+    if (option)
+      throw new EngineFault(issue('field.option', { phase: 'validation', context: { option } }))
+    const plan = compileField(document)
+    return values.ir ? plan.ir : { ok: true, kind: 'scalarField', field: inspectField(plan) }
+  }
   if (
     document &&
     typeof document === 'object' &&

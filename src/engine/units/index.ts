@@ -14,6 +14,14 @@ import {
 } from './catalog.js'
 import { checkRange, checkedValue, checkUnit, checkWithin, rangeSchema, type Range } from './range.js'
 import { interpolateRange } from '../interval.js'
+import {
+  readSample,
+  sampleSchema,
+  type Field,
+  type Point,
+  type Sample,
+  type Space,
+} from '../field/scalar.js'
 import type { Meters } from './meters.js'
 export { meters, type Meters } from './meters.js'
 export { unitSchema, type Unit, type Convertible } from './catalog.js'
@@ -26,6 +34,7 @@ export const quantitySchema = z.strictObject({
 })
 export type Quantity<U extends Unit = Unit> = Readonly<{ kind: 'quantity'; unit: U; value: number }>
 type Operation =
+  | Sample
   | { kind: 'sum' | 'difference' | 'times' | 'per'; left: MeasureNode; right: MeasureNode }
   | { kind: 'convert'; source: MeasureNode; to: Unit }
   | { kind: 'remap'; source: MeasureNode; from: Range; to: Range }
@@ -37,10 +46,17 @@ declare const evaluated: unique symbol
 export type Measure<U extends Unit = Unit> =
   Quantity<U> | (Readonly<Operation> & { readonly [evaluated]: U })
 const binaryKinds = z.enum(['sum', 'difference', 'times', 'per'])
-export const measureKindSchema = z.enum(['quantity', ...binaryKinds.options, 'convert', 'remap'])
+export const measureKindSchema = z.enum([
+  'quantity',
+  ...binaryKinds.options,
+  'convert',
+  'remap',
+  'sample',
+])
 export const measureSchema: z.ZodType<MeasureNode, MeasureNode> = z.lazy(() =>
   z.discriminatedUnion('kind', [
     quantitySchema,
+    sampleSchema,
     z.strictObject({
       kind: binaryKinds,
       left: measureSchema,
@@ -71,6 +87,9 @@ function operation<U extends Unit>(node: Operation): Measure<U> {
   return node as Readonly<Operation> & { readonly [evaluated]: U }
 }
 
+export const sample = <S extends Space, U extends Unit>(field: Field<S, U>, at: Point<NoInfer<S>>) =>
+  operation<U>({ kind: 'sample', field, at })
+
 export const sum = <L extends Unit, R extends Right<'sum', NoInfer<L>>>(
   left: Measure<L>,
   right: Measure<R>,
@@ -96,6 +115,7 @@ export const remap = <U extends Unit, V extends Unit>(
 ) => operation<V>({ kind: 'remap', source, from, to })
 
 function reduce(node: MeasureNode, path: SourcePath): Quantity {
+  if (node.kind === 'sample') return quantity(node.field.unit, readSample(node, path))
   if (node.kind === 'quantity') {
     return quantity(node.unit, checkedValue(node.unit, node.value, [...path, 'value']))
   }

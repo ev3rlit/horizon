@@ -301,6 +301,10 @@
       "types": "./dist/core/signals/index.d.ts",
       "import": "./dist/core/signals/index.js"
     },
+    "./field": {
+      "types": "./dist/core/field/index.d.ts",
+      "import": "./dist/core/field/index.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"

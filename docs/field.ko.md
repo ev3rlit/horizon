@@ -1,0 +1,74 @@
+# 위치에서 높이와 기온 읽기
+
+`everlight-engine/field`의 `sample`은 위치에서 값을 읽는 [단위 식](units.ko.md)을 만든다. 지면과 대기는 다른 값을 담지만 같은 방법으로 조회할 수 있다. 아래 예제는 가로 3개, 세로 2개의 관측값으로 직사각형을 채운다.
+
+```js
+import assert from 'node:assert/strict'
+import { axis, lattice, point, sample, scalarField, space } from 'everlight-engine/field'
+import { celsius, convert, difference, kelvin, measureResult, quantity } from 'everlight-engine/units'
+
+const ridge = space('Ridge', 'm')
+const stations = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))
+const ground = scalarField(stations, 'm', [100, 120, 140, 140, 160, 180])
+const air = scalarField(stations, 'degC', [-10, -5, 0, -2, 3, 8])
+const here = point(ridge, 5, 2)
+
+const above = difference(quantity('m', 152), sample(ground, here))
+const outside = sample(air, here)
+assert.deepEqual(measureResult(above).value, quantity('m', 2))
+assert.deepEqual(measureResult(outside).value, celsius(1.5))
+const copy = JSON.parse(JSON.stringify(convert(outside, 'K')))
+assert.deepEqual(measureResult(copy).value, kelvin(274.65))
+```
+
+`space`에는 좌표계 이름과 수평 길이 단위(`m`, `cm`, `km`)를 쓴다. `point`의 첫 수는 X이고 둘째 수는 Z다. 위치와 격자의 이름·단위는 모두 같아야 한다. TypeScript는 리터럴로 선언한 두 공간이 다르면 합성을 거부한다. JSON·YAML은 같은 관계를 컴파일 때 검사한다. 격자의 수평 단위는 필드 값의 단위와 독립이다.
+
+## 격자 배치와 경계
+
+`axis(min, max, count)`는 양 끝을 포함하고 일정한 간격을 가진다. 각 축은 2개 이상의 표본이 필요하다. 배열은 가장 작은 Z의 행부터 X가 증가하는 순으로 채운다. 첫 예의 좌표 (10, 0)에서 지면은 140 m이고 기온은 0 °C다. 인라인 선언 하나에 최대 65,536개를 담는다. 같은 큰 선언을 여러 번 포함하면 전체 문서의 크기 제한도 적용된다.
+
+| 선택 | 값과 동작 |
+| --- | --- |
+| `filter` | 기본값인 `linear`는 네 꼭짓점으로 쌍선형 보간한다. `nearest`는 같은 거리에서 큰 인덱스를 선택한다. `monotone`은 X와 Z 순으로 단조 3차 보간하며 끝에서 마지막 표본을 반복한다. |
+| `edge` | 기본값인 `reject`는 영역 바깥에서 `field.outside`를 돌려준다. `clamp`는 각 좌표를 해당 축의 가장 가까운 경계까지 제한한다. |
+
+여러 위치를 검사할 때는 `compileFieldResult`로 한 번 준비한다. 원본 선언의 사본과 수치 배열은 실행 계획에 속한다. 반환하는 `bounds`는 모든 표본의 최솟값과 최댓값이라서 일정한 필드에서는 두 값이 같을 수 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { axis, compileFieldResult, lattice, point, scalarField, space } from 'everlight-engine/field'
+
+const site = space('Site', 'm')
+const tiles = lattice(site, axis(0, 2, 2), axis(0, 4, 2))
+const plan = compileFieldResult(scalarField(tiles, 'm', [10, 15, 25, 35], { filter: 'nearest' }))
+assert.ok(plan.ok)
+assert.equal(plan.value.read(point(site, 1, 2)).value.value, 35)
+const outside = plan.value.read(point(site, 1, -1))
+assert.equal(outside.error.code, 'field.outside')
+assert.deepEqual(outside.error.path, ['z'])
+```
+
+## 제작 파일과 진단
+
+아래 문서를 `station.measure.yaml`로 저장해 `everlight-inspect station.measure.yaml`로 검사하면 기온 1.5 °C가 나온다. `--ir`은 원래 식을 돌려준다. `field` 안의 값만 별도 문서로 저장하면 검사기는 표본 배열 대신 좌표계, 축, 보간 방식, 경계 정책과 값의 범위를 보여 준다.
+
+```yaml
+kind: sample
+field:
+  kind: scalarField
+  version: 1
+  lattice:
+    space: {id: Ridge, unit: m}
+    x: {min: -10, max: 10, count: 3}
+    z: {min: 0, max: 4, count: 2}
+  unit: degC
+  values: [-10, -5, 0, -2, 3, 8]
+  filter: linear
+  edge: reject
+at:
+  space: {id: Ridge, unit: m}
+  x: 5
+  z: 2
+```
+
+[필드 스키마](field.schema.json)와 [계산식 스키마](measure.schema.json)는 각각 `everlight-inspect --schema=field`와 `--schema=measure`로 읽을 수 있다. 배열 길이가 격자 크기와 다르면 `field.shape`, 축이 뒤집히면 `field.axis`, 인접한 점을 수치로 구별할 수 없으면 `field.resolution`이다. 위치의 이름이 다르면 `field.space`, 길이 단위가 다르면 `unit.mismatch`가 발생한다. 위의 네 번째 기온을 −300으로 바꾸면 `unit.absoluteZero`가 `field.values[3]`을 가리킨다.

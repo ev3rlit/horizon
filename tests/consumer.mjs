@@ -107,6 +107,17 @@ try {
     import { celsius, kelvin, temperatureDelta, difference, convert, times } from 'everlight-engine/units'
     const rise: Result<Quantity<'deltaK'>> = measureResult(difference(celsius(15), celsius(-3)))
     const station: Result<Quantity<'K'>> = measureResult(convert(sum(celsius(-5), temperatureDelta(7)), 'K'))
+    import { axis, compileField, lattice, point, sample, scalarField, space, type Field } from 'everlight-engine/field'
+    const summit = space('Summit', 'm')
+    const sites = lattice(summit, axis(-10, 10, 3), axis(0,4,2))
+    const weather: Field<typeof summit, 'degC'> = scalarField(sites,'degC',[-10,-5,0,-2,3,8])
+    const spot = point(summit,5,2)
+    const temperature: Result<Quantity<'degC'>> = compileField(weather).read(spot)
+    const air: Result<Quantity<'K'>> = measureResult(convert(sample(weather,spot),'K'))
+    // @ts-expect-error Coordinate systems are distinct even when both use metres.
+    sample(weather,point(space('Coast','m'),5,2))
+    // @ts-expect-error A field of temperatures cannot provide lengths.
+    sum(distance(meters(10)),sample(weather,spot))
     // @ts-expect-error Add a change in temperature to a reading.
     sum(kelvin(10), kelvin(20))
     // @ts-expect-error A change is not an absolute temperature.
@@ -258,6 +269,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
+    import {fieldSchema} from 'everlight-engine/field'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -268,7 +280,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -391,6 +403,12 @@ try {
     const text = run(script)
     if (i === 0) await writeFile(join(root,'gravity.signals.yaml'),text)
   }
+  const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
+  for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
+    const script = 'field-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    run(script)
+  }
   const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
   const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
@@ -432,6 +450,14 @@ try {
   await writeFile(join(root, 'freezing.yaml'),
     'kind: convert\nsource: {kind: quantity, unit: degC, value: 0}\nto: K\n')
   assert.deepEqual(inspect('freezing.yaml'), {ok:true,kind:'measure',value:{kind:'quantity',unit:'K',value:273.15}})
+  const ridge = {id:'Ridge',unit:'m'}
+  const lattice = {space:ridge,x:{min:-10,max:10,count:3},z:{min:0,max:4,count:2}}
+  const breeze = {kind:'scalarField',version:1,lattice,unit:'degC',filter:'linear',edge:'reject',values:[-10,-5,0,-2,3,8]}
+  await writeFile(join(root,'wind.field.json'),JSON.stringify(breeze))
+  assert.deepEqual(inspect('wind.field.json').field,{lattice,filter:'linear',edge:'reject',bounds:{unit:'degC',min:-10,max:8}})
+  assert.deepEqual(inspect('wind.field.json','--ir'),breeze)
+  await writeFile(join(root,'ridge.measure.json'),JSON.stringify({kind:'sample',field:breeze,at:{space:ridge,x:5,z:2}}))
+  assert.deepEqual(inspect('ridge.measure.json').value,{kind:'quantity',unit:'degC',value:1.5})
   assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/measure.schema.json','utf8')))
   await writeFile(join(root,'stopped.yaml'), (await readFile(join(root,'cruise.yaml'),'utf8')).replace('value: 5','value: 0'))
   const stopped = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','stopped.yaml','--ir'],{cwd:root,encoding:'utf8'})

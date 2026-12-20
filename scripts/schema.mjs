@@ -18,6 +18,7 @@ import { streamingSchema } from 'everlight-engine/streaming'
 import { trialsSchema, trialReportSchema } from 'everlight-engine/trials'
 import { measureSchema } from 'everlight-engine/units'
 import { signalsSchema } from 'everlight-engine/signals'
+import { fieldSchema } from 'everlight-engine/field'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
@@ -58,6 +59,7 @@ for (const [name, schema] of Object.entries({
   trialReport: trialReportSchema,
   measure: measureSchema,
   signals: signalsSchema,
+  field: fieldSchema,
   ui: uiSchema,
 }))
   await writeFile(

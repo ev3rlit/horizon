@@ -67,6 +67,8 @@ assert.equal(tooCold.error.code, 'unit.absoluteZero')
 
 같은 눈금의 두 측정값을 빼면 부호가 있는 온도차를 얻는다. 여기에 비율을 곱하거나 측정값에 더할 수 있다. 두 측정값을 더하거나 측정값을 직접 배율로 조절하면 `unit.operation`으로 거부한다. `convert`로 두 눈금을 맞춘 뒤 빼야 한다. 측정값과 구간의 양 끝은 절대 영도(0 K, −273.15 °C) 이상이어야 한다. [신호 연결](signals.ko.md)도 같은 검사와 환산식을 사용한다.
 
+[공간 필드의 `sample`](field.ko.md)도 단위 식을 만든다. 예를 들어 `convert(sample(air, here), 'K')`는 해당 위치의 기온을 보간한 뒤 켈빈으로 읽는다.
+
 ## 제작 파일 검사
 
 다음을 `cruise.yaml`로 저장해 `everlight-inspect cruise.yaml`을 실행하면 `value`에 `{ "kind": "quantity", "unit": "m/s", "value": 20 }`이 들어간다. `--ir`은 검증한 원식을 출력한다.

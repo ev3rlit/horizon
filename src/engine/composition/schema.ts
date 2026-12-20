@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, type ErrorSelector } from '../result.js'
 import { rangeSchema } from '../units/range.js'
+import { id } from '../identifier.js'
 
-export const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
+export { id }
 const scalar = z.number()
 export const timeUnit = scalar.min(0).max(86400).brand<'Seconds'>()
 export const probability = scalar.min(0).max(1).brand<'Probability'>()

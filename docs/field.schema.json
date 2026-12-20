@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "scalarField"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "lattice": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "m",
+                "cm",
+                "km"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32768
+            }
+          },
+          "required": [
+            "min",
+            "max",
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        "z": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32768
+            }
+          },
+          "required": [
+            "min",
+            "max",
+            "count"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "space",
+        "x",
+        "z"
+      ],
+      "additionalProperties": false
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "normalized",
+        "ratio",
+        "m",
+        "cm",
+        "km",
+        "s",
+        "ms",
+        "kg",
+        "g",
+        "m/s",
+        "km/h",
+        "m/s2",
+        "N",
+        "Hz",
+        "rad",
+        "deg",
+        "K",
+        "degC",
+        "deltaK"
+      ]
+    },
+    "values": {
+      "minItems": 4,
+      "maxItems": 65536,
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "filter": {
+      "type": "string",
+      "enum": [
+        "nearest",
+        "linear",
+        "monotone"
+      ]
+    },
+    "edge": {
+      "type": "string",
+      "enum": [
+        "reject",
+        "clamp"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "lattice",
+    "unit",
+    "values",
+    "filter",
+    "edge"
+  ],
+  "additionalProperties": false
+}

@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 공간 필드의 표본을 단위가 있는 계산식에 합성
+
+- `c5f3d36` 뒤 `src/engine/field/{scalar,index}.ts`·`units/index.ts`를 연결하고 좌표계와 ECS 식별자의 공통 규격을 `identifier.ts`에 두었다. `axis`·`lattice`·`scalarField`·`point`·`sample`로 같은 (5, 2) m에서 높이 150 m와 기온 1.5 °C를 읽는다. 결과는 `difference`나 `convert`로 이어 갈 수 있다. `compileFieldResult`는 여러 번 읽는 수치 배열을 한 번만 준비한다. 표본이 전부 32비트에 정확히 들어갈 때만 그 정밀도를 사용한다.
+- `scripts/{schema,core-package}.mjs`·`scripts/inspect-game.ts`·`package.json`과 [필드 문서](../field.ko.md), 단위 문서, 필드·계산식·운동 스키마를 갱신했다. `tests/composition-spatial.test.ts`·`tests/consumer.mjs`의 해당 변경만 포함한다. `artifacts/engine/scalar-{red,initial,focus}.log`에서 모듈 누락, 스키마의 최소 길이와 격자 크기 불일치의 구별, 일반 YAML 작성기의 별칭을 확인했다. `declarationWriter`를 사용해 −300 °C 표본 위치까지 검사했다.
+- `scalar-{source,schema,isolated,consumer}.log`에서 타입, 코어, 월드 11개, 합성 469건, 언어 39건, 설치 패키지의 예제·타입·검사기가 통과했다. 분리본에서 9개 월드, 31건, 스키마 3개가 일치했다. `node artifacts/engine/scalar-oracle.mjs`의 직사각 격자 128개·위치 65,536개는 정수 가중합과 일치했다. 인라인 크기는 65,536개로 제한한다. 다음 작업은 `field-editor-red.log`에서 드러난 필드 단독 문서의 오진을 고치고 Studio와 별도 CLI에서 동일하게 검증하는 것이다.
+
 ## 2026-12-20 KST · 높이와 기온에 공통으로 쓰는 직사각 격자 보간
 
 - `60d6003` 다음 단계로 `src/engine/elevation.ts`의 단조 3차 보간을 `src/engine/field/grid.ts`로 옮겼다. 축 단위와 영역 정책은 호출자가 결정한다. 최근접과 쌍선형 보간, 가로·세로의 표본 수가 다른 격자와 두 정밀도를 지원한다. `tests/composition-grid.test.ts`의 평면, 절벽, 바깥 좌표, 별도 물길 표본, 극단적인 수치를 대조했다.
