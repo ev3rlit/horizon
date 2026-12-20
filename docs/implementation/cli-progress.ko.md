@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E3 · 상속한 구성, 수치 필드와 생성 출처를 다시 꺼내기 (EML-2·3·7·8)
+
+- `src/{core,linked-entity,members,program}.ts`. `inspect entity`가 빈 객체를, `get components`가 0행을 반환한 사례를 `artifacts/cli/phase-e3-inspect-before.log`에 남겼다. 최신 게임 IR에서 상속 구성은 배치 배열에 반복하지 않는다. 공개 `componentsOf()`로 조회하고, `export entity`와 `inspect entity`의 spec에는 해당 개체의 기반 선언과 타입 정의만 다시 붙인다. `export component`도 독립적인 선언을 돌려준다. 타입 항목의 경로는 실제 `types` 정의를 가리킨다. 필드값·원인은 `Simulation.inspect()`의 정규 키에서 개체 접두사만 제거한다.
+- `tests/{entity-authoring,field-inspection}.test.ts`. 새 타입만 템플릿에 모으므로 직접 펼쳐진 숫자 sold는 Display의 타입 목록이 아니라 Cart의 열에 남는다. `node --import tsx --test packages/cli/tests/{field-inspection,typed-components,entity-authoring,inspect,members}.test.ts` 18/18, 내보내기 검증 추가 후 `{field-inspection,ports,port-authoring,completion-conditions}` 17/17과 전용 tsc 통과. 내보낸 Rowan으로 새 게임을 구성하면 피격 후 100/150과 생성 시 120을 확인했다. 같은 접두사의 Rowanalt와 다른 기반은 섞이지 않았다.
+- 병행한 `8a41e20` 사본의 `npm --prefix packages/cli run check`와 `npm --prefix packages/cli test`는 829/829 통과(`artifacts/cli/phase-h135c-archive.log`). 리팩토링 전 결과다. 현재 사본의 전체 검사와 공개 패키지 검증은 별도다. 다음은 새 사례 A의 JSON·YAML을 그대로 읽고, 명명된 질의와 구조화 필드를 실제 세션에서 조회해 피해·거부·이벤트·Living 순서를 검증하는 일이다.
+
 ## 2026-12-20 KST · E2 · 타입과 개별 생성값의 선언 및 배치 (EML-2·3·8)
 
 - `src/{core,component-authoring,entity-authoring,members}.ts`에서 `create component Health --type health.yaml`, `create values Health --stdin`, `compose entity Rowan -f elite.json --with -`를 같은 선언 경로에 연결했다. 공개 `valueTypeSchema`·`valuesSchema`로 검사하고 `component()`·`values()`·`entityResult()`·`gameResult()`에 전달한다. `--initial`·`--expression`·`--type`은 상호 배타적이며 타입 파일을 열기 전에 권한을 확인한다. `values`는 합성 조각이며 이름 있는 멤버의 교체 대상으로 처리하지 않는다.

@@ -182,6 +182,7 @@ export {
   entityResult as assembleEntity,
   bounds,
   component,
+  componentsOf,
   valueTypeSchema,
   valuesSchema,
   values,

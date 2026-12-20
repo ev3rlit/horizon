@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { declaredEntity } from './linked-entity.js'
 import {
   asIssue,
   issue,
@@ -452,10 +453,17 @@ export function requireEntity(ir: Simulation['ir'], id: string) {
 }
 
 export function inspectEntity(run: Simulation, id: string) {
-  const spec = requireEntity(run.ir, id)
+  const spec = declaredEntity(run.ir, requireEntity(run.ir, id))
   const state = run.inspect()
+  // IDs cannot contain a dot. Keep the complete component-relative field path
+  // from the same committed inspection, without manufacturing values for tags.
+  const prefix = id + '.'
   function fields<T>(values: Record<string, T>) {
-    return Object.fromEntries(spec.components.map((c) => [c.id, values[id + '.' + c.id]]))
+    return Object.fromEntries(
+      Object.entries(values)
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, value]) => [key.slice(prefix.length), value]),
+    )
   }
   return {
     kind: 'entity',

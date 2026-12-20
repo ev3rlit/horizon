@@ -51,7 +51,7 @@ test('unlinked entity templates are composable, validate locally and re-enter a 
   assert.deepEqual(assembled, {
     ...base,
     bases: ['Display'],
-    templates: { Display: { components: ['sold'] } },
+    templates: { Display: { components: [] } },
   })
   const registry = createRegistry()
   const direct = await execute(

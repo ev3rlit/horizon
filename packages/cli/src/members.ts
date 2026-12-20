@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { errorCode, errorKind, gameSchema, type GamePlan } from './core.js'
+import { componentsOf, errorCode, errorKind, gameSchema, type GamePlan } from './core.js'
+import { declaredEntity, declaredColumn } from './linked-entity.js'
 import { portUseSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
 import { assertSessionSource } from './checkpoints.js'
@@ -89,9 +90,10 @@ function exportOne<T extends z.ZodType>(
     },
   })
 }
-export const exportEntity = exportOne('entity', entity, (plan, id) =>
-  plan.ir.entities.find((row) => row.id === id),
-)
+export const exportEntity = exportOne('entity', entity, ({ ir }, id) => {
+  const placement = ir.entities.find((row) => row.id === id)
+  return placement && declaredEntity(ir, placement)
+})
 type LinkedRule = GamePlan['graph']['rules'][number]
 function owner(plan: GamePlan, { path }: LinkedRule) {
   if (path[0] === 'systems' && typeof path[1] === 'number') return plan.ir.systems[path[1]].id
@@ -225,20 +227,22 @@ function* systemRows(plan: GamePlan, entity?: string) {
 function* componentRows(plan: GamePlan, entity?: string) {
   for (const [i, row] of plan.ir.entities.entries()) {
     if (entity && row.id !== entity) continue
-    for (const [j, item] of row.components.entries())
+    for (const [j, item] of componentsOf(plan.ir, row).entries())
       yield {
         id: row.id + '.' + item.id,
         entity: row.id,
         component: item.id,
         kind: item.kind,
-        path: ['entities', i, 'components', j],
+        path: item.kind === 'data' ? ['types', item.id] : ['entities', i, 'components', j],
       }
   }
 }
 function member(plan: GamePlan, id: string) {
   const [target, key, ...extra] = id.split('.')
   if (!target || !key || extra.length) return
-  return plan.ir.entities.find((row) => row.id === target)?.components.find((item) => item.id === key)
+  const row = plan.ir.entities.find((item) => item.id === target)
+  const found = row && componentsOf(plan.ir, row).find((item) => item.id === key)
+  return found && declaredColumn(plan.ir, found)
 }
 
 const systemResource: Resource = {
@@ -308,27 +312,25 @@ const systemResource: Resource = {
 
 const componentResource: Resource = {
   kind: 'component',
-  identifiers: identifiers((plan) =>
-    plan.ir.entities.flatMap((row) => row.components.map((c) => row.id + '.' + c.id)),
-  ),
+  identifiers: identifiers((plan) => Array.from(componentRows(plan), (row) => row.id)),
   schemas: { component },
   aliases: ['components'],
   identifier: qualifiedComponent,
-  summary: 'Stored and derived values, addressed as entity.component after linking',
+  summary: 'Components and tags, addressed as entity.component after linking',
   operations: [
     createComponent,
     exportOne('component', component, member),
     operation({
       ...view,
       verb: 'get',
-      summary: 'List component and derived declarations in entity order',
+      summary: 'List resolved components and tags in entity order',
       args: list,
       result: page(
         z.strictObject({
           id: z.string(),
           entity: entityId,
           component: entityId,
-          kind: z.enum(['component', 'derive']),
+          kind: z.union(component.options.map((item) => item.shape.kind)),
           path: locationSchema.shape.path,
         }),
       ),
