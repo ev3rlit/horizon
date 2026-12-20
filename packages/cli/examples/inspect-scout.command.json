@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "1",
+  "requestId": "inspect-scout-001",
+  "verb": "inspect",
+  "resource": { "kind": "entity", "id": "Scout" },
+  "arguments": {
+    "file": "works/expedition.compose.yaml",
+    "replay": "works/expedition.replay.json",
+    "at": "5.5s"
+  },
+  "context": { "project": ".", "mode": "headless" }
+}

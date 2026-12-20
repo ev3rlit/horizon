@@ -9,9 +9,7 @@ import { parseArgv } from '../src/cli.js'
 import { cli, root } from './process.js'
 import { project } from './sessions.js'
 
-const scout = JSON.parse(
-  readFileSync(root + 'docs/features/verb-first-cli/inspect-scout.command.json', 'utf8'),
-)
+const scout = JSON.parse(readFileSync(root + 'packages/cli/examples/inspect-scout.command.json', 'utf8'))
 const validate = ['validate', 'command', '--stdin', '--locations']
 const dispatch = ['--request', '-', '--locations']
 const invalid = { ...scout, arguments: { file: 'never-read.yaml', at: 5.5 } }

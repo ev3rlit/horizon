@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H123c 보완 · 클린 체크아웃과 설치 패키지에 Scout 명령 예제 포함
+
+- `b21fa54`의 `git archive` 사본에서 `test:browser`가 Worker 시작 직전 `ENOENT`로 실패했다. 같은 사본에서 `node --import tsx --test --test-name-pattern 'argv, JSON file' packages/cli/tests/requests.test.ts`로 재현했다. 이 체크아웃에만 있는 `docs/features/verb-first-cli/inspect-scout.command.json`을 테스트가 직접 읽기 때문이었다. 그 파일을 변경하거나 스테이징하지 않고 동일한 `packages/cli/examples/inspect-scout.command.json`을 배포한다.
+- `packages/cli/tests/{requests,request-locations,service,writer,command-schema}.test.ts`, `tests/{browser-sdk,consumer,schema-contracts}.mjs`와 [명령 예제](../../packages/cli/guides/commands.ko.md#명령-파일과-오류)를 고쳤다. 원본이 있는 체크아웃에서는 두 요청 데이터와 직접 실행 결과를 모두 비교한다. 브라우저 검사는 임시 npm 설치 경로에서 예제를 읽는다.
+- 원본과 `cmp` 일치. 현재 작업 트리와 `3c82f5d` 아카이브에 이 변경만 복사한 사본에서 전용 tsc와 `node --import tsx --test packages/cli/tests/{command-schema,request-locations,requests,service,writer}.test.ts` 각각 22건 통과. 제안서가 없는 사본에서 `npm --offline --prefix packages/cli run test:schemas` 874개 컴파일·1,162건 승인·1,098건 거부. 새 예제도 통과했다. 다음은 커밋 사본으로 설치·Worker 검사를 다시 실행하고 음악의 활성 경로와 대체 이전 위치를 대조하는 것이다.
+
 ## 2026-12-20 KST · H123c · 최종 문서 형식의 원문 위치와 독립 구조 검사
 
 - `packages/cli/src/schema-sets.ts`, `tests/{document-types.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [원문·구조 예제](../../packages/cli/guides/commands.ko.md#최종-정의를-찾아-파일-구조-확인하기). `resolve document-type`은 `SchemaPlan.entries`가 가리키는 최종 참조의 정확한 범위를 찾는다. `validate document-type [id] --input 문서 [-f 모음]`은 명시 ID 또는 `plan.match`로 선택한 `plan.validator`를 호출하고 `--pass-through`에서 입력 선언을 보존한다. 실제 링크 검사는 대상 리소스의 `validate`가 수행한다.

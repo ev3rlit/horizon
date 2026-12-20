@@ -2001,6 +2001,15 @@ node -e "require('node:assert/strict').deepEqual(require('./rebuilt.json'),requi
 
 ## 명령 파일과 오류
 
+패키지의 Scout 요청은 현재 프로젝트의 `works/expedition.compose.yaml`과 `works/expedition.replay.json`을 읽는다. 처음에 준비한 사본에서 그대로 실행할 수 있다.
+
+```sh
+everlight --request examples/inspect-scout.command.json --read-only --json > scout-saved.json
+node -e "const a=require('node:assert/strict'), r=require('./scout-saved.json')
+  a.equal(r.requestId,'inspect-scout-001')
+  a.equal(r.value.status.values.speed,3.2)"
+```
+
 ```sh
 everlight inspect ent Scout -f "$game" --replay "$inputs" --at 5.5s \
   --request-id scout-01 --emit-command > scout.command.json

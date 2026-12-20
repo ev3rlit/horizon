@@ -10,7 +10,7 @@ import { localEnvironment } from '../src/node.js'
 import { cli, processRun, root, scout } from './process.js'
 
 const fixture = JSON.parse(
-  readFileSync(root + 'docs/features/verb-first-cli/inspect-scout.command.json', 'utf8'),
+  readFileSync(root + 'packages/cli/examples/inspect-scout.command.json', 'utf8'),
 )
 // The sample command uses "." for the project containing works/, even under npm --prefix.
 const local = { ...localEnvironment(root), project: '.' }

@@ -791,7 +791,7 @@ try {
   assert.deepEqual(direct, scout)
   const worker = await bundleWorker(dir)
   const browser = process.argv.includes('--browser')
-    ? await verifyWorker(worker, { dir, root, cli, params, scout })
+    ? await verifyWorker(worker, { dir, cli, params, scout })
     : undefined
   const report = {
     webTrials,

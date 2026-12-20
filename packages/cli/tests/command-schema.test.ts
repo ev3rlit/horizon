@@ -9,7 +9,7 @@ import { cli, processRun, root, scout } from './process.js'
 import { project } from './sessions.js'
 
 const sample = JSON.parse(
-  readFileSync(root + 'docs/features/verb-first-cli/inspect-scout.command.json', 'utf8'),
+  readFileSync(root + 'packages/cli/examples/inspect-scout.command.json', 'utf8'),
 )
 const env = {
   project: '.',

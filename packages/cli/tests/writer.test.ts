@@ -137,7 +137,7 @@ test('CLI machine output can be consumed by the public reader and a later comman
   assert.equal(replay.status, 0)
   assert.equal(JSON.parse(replay.stdout).value.status.values.speed, 3.2)
   const request = JSON.parse(
-    await readFile(root + 'docs/features/verb-first-cli/inspect-scout.command.json', 'utf8'),
+    await readFile(root + 'packages/cli/examples/inspect-scout.command.json', 'utf8'),
   )
   const command = processRun([
     'inspect',

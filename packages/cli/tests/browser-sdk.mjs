@@ -73,12 +73,12 @@ export function assertWorkerResponse(actual, expected) {
   assert.deepEqual(checked, expected)
 }
 
-export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
+export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const { chromium } = await import('playwright')
   const get = (path) => readFile(path, 'utf8')
-  const request = JSON.parse(
-    await get(join(root, 'docs/features/verb-first-cli/inspect-scout.command.json')),
-  )
+  const example = 'node_modules/@everlight/cli/examples/inspect-scout.command.json'
+  const request = JSON.parse(await get(join(dir, example)))
+  assert.deepEqual(cli(['--request', example]), scout)
   const files = await Promise.all(
     [request.arguments.file, request.arguments.replay].map(async (name) => [
       name,

@@ -340,7 +340,7 @@ try {
       false,
     )
   const scoutDoc = JSON.parse(
-    await readFile(join(root, 'docs/features/verb-first-cli/inspect-scout.command.json'), 'utf8'),
+    await readFile(join(root, 'packages/cli/examples/inspect-scout.command.json'), 'utf8'),
   )
   sample(key('inspect', 'entity', 'command'), 'proposal example', scoutDoc, true)
   sample(

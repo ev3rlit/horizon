@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -8,10 +9,20 @@ import { repositoryEnvironment } from './repository.js'
 import { cli, processRun, root, scout } from './process.js'
 import { project } from './sessions.js'
 
-const path = 'docs/features/verb-first-cli/inspect-scout.command.json'
+const path = 'packages/cli/examples/inspect-scout.command.json'
 const fixture = JSON.parse(await readFile(join(root, path), 'utf8'))
 
 test('argv, JSON file, YAML stdin and SDK use one canonical command and one response', async () => {
+  // The proposal can be supplied outside a clean checkout. When available
+  // it remains the independent reference for the distributed request.
+  const proposal = join(root, 'docs/features/verb-first-cli/inspect-scout.command.json')
+  if (existsSync(proposal)) {
+    assert.deepEqual(fixture, JSON.parse(await readFile(proposal, 'utf8')))
+    assert.deepEqual(
+      cli(['--request', 'docs/features/verb-first-cli/inspect-scout.command.json']),
+      cli(['--request', path]),
+    )
+  }
   const args = [...scout, '--request-id', fixture.requestId, '--emit-command']
   for (const format of [[], ['--json'], ['--format', 'yaml']]) {
     const result = processRun([...args, ...format])
