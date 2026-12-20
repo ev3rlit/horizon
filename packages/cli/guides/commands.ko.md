@@ -297,6 +297,31 @@ everlight validate actions --domain examples/beacon.domain.yaml -f examples/beac
 
 `--replay`, `--clock`, `--data`, `--plugins`, `--actions`, `--predicate`와 `--query` 등 문서 입력은 명령 스키마에서 `x-everlight-stdin`이 참일 때 `-`를 받을 수 있다. `--stdin`과 합해 한 곳만 지정한다. 확인할 두 게임에서 재생 입력이나 시계를 공유하면 `verify replay`가 요청당 한 번 읽은 같은 원문으로 두 실행을 준비한다. 다음 요청은 원문을 다시 읽는다.
 
+## 달력 시각과 실행 시간 변환하기
+
+서울 오전 8시부터 실행 1초마다 게임 안에서 한 시간이 흐른다. 오전 10시 30분은 실행 2.5초다. `query clock`은 양쪽 방향으로 시각을 찾고 `--layout`을 주면 Go 시간 형식으로도 표시한다.
+
+```sh
+everlight create clock --origin 2026-12-19T08:00:00+09:00 --zone Asia/Seoul \
+  --rate 1h --elapsed 1s --pass-through > seoul.clock.json
+everlight validate clock -f works/expedition.clock.yaml --json
+everlight compile clock -f works/expedition.clock.yaml --pass-through > base.clock.json
+everlight query clock -f seoul.clock.json --at 2s500ms --layout 15:04:05 --json > seoul.time.json
+everlight query clock -f seoul.clock.json --at 2026-12-19T01:30:00Z --json > seoul.elapsed.json
+printf '%s\n' '{"kind":"shift","by":"2h30m"}' |
+  everlight compose clock -f base.clock.json --with - --pass-through > late.clock.json
+everlight query clock -f late.clock.json --at 0 --json > late.time.json
+node -e "const a=require('node:assert/strict'), t=require('./seoul.time.json').value
+  a.deepEqual(require('./base.clock.json'),require('./seoul.clock.json'))
+  a.equal(t.formatted,'10:30:00')
+  a.equal(require('./late.time.json').value.time,t.time)
+  a.equal(require('./seoul.elapsed.json').value.elapsed,2.5)"
+```
+
+- `--origin`에는 오프셋 또는 `Z`가 있는 RFC 3339 시각을 쓴다. `--zone`으로 UTC나 IANA 이름을 줄 수 있다. `--rate`와 `--elapsed`는 각각 게임 시간과 실행 시간의 양수 구간이며 기본값은 모두 1초다.
+- `compose clock --with`는 `get schema clock-adjustment` 형식 한 개나 배열을 시작 시각에 순서대로 적용한다. 일광절약시간이 바뀌는 곳에서는 달력으로 다음 날 같은 시각이 24시간 뒤와 다를 수 있다.
+- `validate clock --pass-through`는 입력 선언을 전달한다. `compile clock`은 구간 표기를 정규화한다. `query clock`에 달력 시각을 주면 그 시각에 도달한 첫 실행 틱과 해당 달력 시각을 반환한다. 게임이나 세션을 진행시키지 않는다.
+
 ## 엔티티 질의와 관찰식
 
 ```sh

@@ -427,6 +427,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([pace, paceBody])
   const cruiseFile = builtins + 'cruise.measure.yaml'
   files.push([cruiseFile, await get(join(dir, cruiseFile))])
+  const calendarFile = 'works/expedition.clock.yaml'
+  files.push([calendarFile, await get(join(dir, calendarFile))])
   const wiringFile = builtins + 'gravity.signals.yaml'
   files.push([wiringFile, await get(join(dir, wiringFile))])
   const wiringDoc = parseYaml(await get(join(dir, wiringFile)))
@@ -514,6 +516,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'seoul-time',
+      verb: 'query',
+      resource: { kind: 'clock' },
+      arguments: { file: calendarFile, at: '2026-12-19T01:30:00Z', layout: '15:04:05' },
     },
     {
       ...request,
@@ -982,6 +991,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.equal(byId.get('seoul-time').value.elapsed, 2.5)
+    assert.equal(byId.get('seoul-time').value.formatted, '10:30:00')
     assert.deepEqual(byId.get('wire-body').value, sound)
     assert.deepEqual(byId.get('wire-game').value, wiringDoc)
     assert.deepEqual(byId.get('create-inlet').value, sound.target)

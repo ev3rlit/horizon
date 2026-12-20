@@ -198,8 +198,12 @@ export {
   type SimulationOptions,
 } from '../../../src/engine/composition/index.js'
 export {
+  clock,
   clockSchema,
   compileClock,
+  inZone,
+  rate,
+  resolveTime,
   duration,
   instant,
   milliseconds,

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H77 · 달력 시계 만들기와 양방향 시각 조회
+
+- `packages/cli/src/{clock,core,declarations,discovery}.ts`, `tests/{clock.test.ts,browser-sdk.mjs}`, README·가이드. `create/compose/validate/compile/query clock`은 `instant`·`rate`·`compileClock`으로 조립한다. 검증 전달은 기존 표기를 유지하고 컴파일은 구간 표기를 정규화한다. `query clock`은 경과 초·해당 달력 시각과 선택한 Go 레이아웃을 반환한다. 유효하지 않은 시간대는 실패한 조정 입력에서 찾는다.
+- 구현 전 4건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{clock,completion,command-schema,wiring}.test.ts` 19/19. 서울 08시에서 10시 30분까지 2.5초, 3대 2 배율의 첫 도달 틱, 뉴욕 일광절약 시작일의 달력 하루와 24시간 차이, 파일·표준 입력 위치를 검증했다. 별도 임시 프로젝트에서 가이드 명령 통과(`phase-h77-sample.path`). 설치본·브라우저 확인은 시나리오 조립과 함께 진행한다.
+- 게임·시나리오가 제공한 시계를 자동 교체하지 않는다. 다음은 시계와 기능 호출, 배선, 예약 입력으로 시나리오를 만들어 연동한 결과가 원문 및 공개 SDK와 일치하는지 검증한다.
+
 ## 2026-12-20 KST · H76 · 신호 변환·연결·배선과 게임 연결 검사
 
 - `packages/cli/src/{connection,wiring,core-signals,declarations,measures,ports,signal-authoring}.ts`, `tests/{wiring.test.ts,audio-field.mjs,browser-sdk.mjs}`, `examples/gravity.remap.yaml`, README·가이드. `compose port`·`connect port`는 공개 스키마 순서대로 변환과 연결을 선언한다. `create/compose wiring`은 `wireResult`로 조립하고 `validate/compile wiring --game`은 `compileSignalsResult`로 전체 계약을 검사한다. 별도 게임과 배선의 오류 위치를 분리한다.

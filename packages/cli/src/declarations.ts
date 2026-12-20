@@ -44,6 +44,7 @@ import { createMeter, createMotion } from './physical-authoring.js'
 import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
+import { calendarClock } from './clock.js'
 
 const execution = z.strictObject({
   seed: z.uint32(),
@@ -428,6 +429,7 @@ export const declarations = [
   ...memberResources,
   portResource,
   wiringResource,
+  calendarClock,
   replay,
   snapshot,
 ]

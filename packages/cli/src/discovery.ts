@@ -3,7 +3,6 @@ import manifest from '../package.json' with { type: 'json' }
 import {
   bundleSchema,
   changeSchema,
-  clockSchema,
   errorSchema,
   gameFeatures,
   gameSchema,
@@ -39,7 +38,6 @@ const schemas: Record<string, z.ZodType> = {
   bundle: bundleSchema,
   query: querySchema,
   'entity-query': entityQuerySchema,
-  clock: clockSchema,
   error: errorSchema,
 }
 const selectedRead = { ...read, argumentPermissions: { plugins: ['filesystem'] } } as const
