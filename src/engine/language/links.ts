@@ -1,4 +1,5 @@
-import { fieldSchema, type EventField } from '../composition/schema.js'
+import { fieldSchema, type Component, type EventField } from '../composition/schema.js'
+import { allowsPort } from '../composition/ports.js'
 import { compileGameResult } from '../composition/simulation.js'
 import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'
@@ -160,7 +161,9 @@ export function links(focus: Focus) {
   const entity = sibling('entity')
   const component = sibling('component')
   const ids = new Map<string, SourcePath>()
-  const eligible = (column: { kind: string }) => !inlet || column.kind === 'component'
+  const eligible = (column: Component) =>
+    (!inlet || (column.kind === 'component' && allowsPort(column.port, 'input'))) &&
+    (!outlet || allowsPort(column.port, 'output'))
   for (const [i, item] of ir.entities.entries()) {
     const start = [...prefix, 'entities', i]
     if (route && field === 'entity') ids.set(item.id, [...start, 'id'])

@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · ECS 컴포넌트의 입출력 조건을 기능과 함께 직렬화
+
+- `1ea011e` 뒤 `src/engine/composition/{ports,schema,plan}.ts`, `signals/{ports,schema,index,transform}.ts`, `domains/{audio,motion}.ts`, `language/links.ts`에 조건 검사를 연결했다. `expose`·`exposeResult`로 칸의 입출력 방향, 범위, 단위, 좌표계, 시계를 공개한다. 음량계와 수직 운동이 같은 API를 쓰며 시계 이름이 타입 추론에도 남는다. 직접 작성한 규칙의 내부 대입을 제한하는 권한 정책과는 별개다.
+- `tests/composition-ports.test.ts`·`tests/consumer.mjs`·`docs/signals.ko.md`와 생성 스키마 12개를 갱신했다. `artifacts/engine/forged-port.mjs`에서 진폭을 중력에 그대로 대입하던 연결은 `unit.mismatch`로, 시계와 방향 변경은 `signal.clock`과 `signal.direction`으로 거부된다. `ports-{red,types,suggest-red}.log`에서 공개 함수 부재, 시계 이름 소실, 자동 완성 방향 오류를 확인한 뒤 고쳤다.
+- `ports-{focused,types2,complete,suite,audio,isolated,full,consumer}.log`에서 `check`·`build:core`·`schema`·월드 11개, `test:composition` 447건, 자동 완성 추가 후 포트 6건과 언어 도구 33건, 실제 음원 2개, `npm test` 857건, `test:consumer` 통과. 분리본은 타입·월드 9개·45건 통과. 공통 스키마 11개의 바이트가 일치한다. 월드 스키마는 분리본의 포트 항목만 반영해 다른 지형 변경과 CLI 작업을 보존했다.
+- 다음 재현은 `artifacts/engine/port-swap.mjs`다. `port-swap-red.log`에서 이미 연결된 중력 칸을 0~1인 칸으로 바꾸면 상태가 달라졌다. `tests/composition-port-edits.test.ts`에 실패 기대값을 먼저 썼다. 컴파일한 규칙에 필수 입출력을 기록하고 교체 거부 후 스냅샷·구독·다음 물리 틱이 대조군과 같은지 확인한다. `bench-ports.mjs`와 `ports-first-bench.log`에는 32쌍의 기능을 조립·연결·실행한 기초 관측이 있다.
+
 ## 2026-12-20 KST · 기능 확장 뒤 신호를 연결하는 시나리오와 단독 배포본
 
 - `0990724`에서 이어 `src/engine/{scenario,diagnostics,review,composition/library,signals/schema,units/index,domains/{features,index,motion}}.ts`, `works/features.ts`, `scripts/inspect-game.ts`, 시나리오·의도 스키마, `docs/time-and-data.ko.md`와 관련 테스트 3개를 갱신했다. CLI와 월드 파일, 소비 테스트의 다른 월드 두 줄은 보존했다. `wireResult`와 `scenarioResult`가 전달받은 실패를 보존한다. 기존 다섯 기능 순서를 유지하고 음량계와 수직 운동을 등록했다.

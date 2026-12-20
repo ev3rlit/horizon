@@ -46,6 +46,43 @@ console.log(file.value)
 
 TypeScript에서는 `Signal<Normalized>`로 서로 다른 출처를 받는 함수를 선언할 수 있다. `gravityFrom`의 반환 타입을 추론하게 두면 `Signal<'m/s2', typeof physics, 'scalar'>`에 단위, 주기 이름, 좌표계가 함께 남는다. 파일에는 입력과 변환만 기록한다. 컴파일러가 결과를 다시 계산한다.
 
+## 기능이 공개한 입출력 지키기
+
+`expose`는 신호를 내보내는 쪽과 받아들이는 쪽의 조건을 해당 ECS 컴포넌트에 기록한다. `audioMeter`와 `verticalBody`는 각각 진폭 출력과 중력 입력을 이미 공개한다. 직접 만든 기능도 같은 방식으로 사용할 수 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, frequency, game, ref } from 'everlight-engine/composition'
+import { normalized, accelerationRange } from 'everlight-engine/units'
+import { signal, inlet, cadence, expose, exposeResult, remap, bind, signals, compileSignalsResult } from 'everlight-engine/signals'
+
+const physics = cadence('physics', frequency(60))
+const tension = signal(ref('Pilot', 'tension'), normalized(), physics)
+const gravity = inlet(ref('Suit', 'gravity'), accelerationRange(0, 20), physics)
+const pilot = expose(entity('Pilot', component('tension', 0.5)), tension)
+const suit = exposeResult(entity('Suit', component('gravity', 2)), gravity)
+if (!suit.ok) assert.fail(JSON.stringify(suit.error))
+const scene = game(pilot, suit.value)
+const connect = (input, output) =>
+  compileSignalsResult(signals('Link', scene, bind(input, output)))
+
+const correct = connect(gravity, remap(tension, normalized(), accelerationRange(2, 20)))
+assert.ok(correct.ok)
+const run = correct.value.game.create()
+run.advanceTo(1)
+assert.equal(run.read(ref('Suit', 'gravity')), 11)
+run.dispose()
+
+const incorrect = connect(inlet(ref('Suit', 'gravity'), normalized(), physics), tension)
+assert.equal(incorrect.ok, false)
+assert.equal(incorrect.error.code, 'unit.mismatch')
+assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'])
+```
+
+입출력 조건에는 방향, 단위와 범위, 좌표계, 시계가 포함된다. `signal`은 출력, `inlet`은 입력을 공개한다. 같은 칸에 양쪽을 공개하면 중간값을 저장하고 다음 규칙에서 읽을 수 있다. 파생 값에는 출력만 허용한다. 변환한 신호를 다시 공개하려면 저장할 칸에 연결하고 그 칸의 출력을 공개한다. `exposeResult`는 잘못된 주소나 충돌을 오류 데이터로 돌려준다.
+
+이 조건은 신호 연결을 검사한다. 내부 게임 규칙에서 직접 값을 다루는 권한과 수치 제한은 그대로다. `bounds`가 있으면 포트 범위가 그 안에 들어가야 한다. 출력이 범위를 벗어난 상태에서 신호를 읽으면 해당 연결 묶음의 쓰기가 거부된다. 입출력 조건을 별도로 공개하지 않은 기존 칸은 처음 연결할 때 제시한 조건을 사용한다.
+
 ## 값을 변환하는 방법
 
 | 함수 | 의미 |

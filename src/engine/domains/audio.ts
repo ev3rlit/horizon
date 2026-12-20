@@ -26,6 +26,7 @@ import { advanceFrequency, frequencyOf, type Frequency } from '../composition/fr
 import { id, type Entity, type GameInput } from '../composition/schema.js'
 import { microseconds } from '../chrono/units.js'
 import { cadenceSchema, signal, type Cadence, type Signal } from '../signals/schema.js'
+import { expose } from '../signals/ports.js'
 import { normalized } from '../units/range.js'
 
 export const meterSchema = z.strictObject({
@@ -35,10 +36,14 @@ export const meterSchema = z.strictObject({
   clock: cadenceSchema,
   analysis: z.strictObject({ kind: z.enum(['rms', 'peak']) }),
 })
-export type Meter = z.infer<typeof meterSchema>
+export type Meter<C extends Cadence = Cadence> = z.infer<typeof meterSchema> & { clock: C }
 export const rms = () => ({ kind: 'rms' }) as const
 export const peak = () => ({ kind: 'peak' }) as const
-export const audioMeter = (id: string, clock: Cadence, analysis: Meter['analysis'] = rms()): Meter => ({
+export const audioMeter = <C extends Cadence>(
+  id: string,
+  clock: C,
+  analysis: Meter['analysis'] = rms(),
+): Meter<C> => ({
   kind: 'meter',
   version: 1,
   id,
@@ -48,32 +53,36 @@ export const audioMeter = (id: string, clock: Cadence, analysis: Meter['analysis
 
 export type MeterPage = Readonly<{ inputs: GameInput[]; frames: number; pending: number }>
 export type MeterStream = { push(...channels: Float32Array[]): Result<MeterPage> }
-export type MeterPlan = Readonly<{
-  ir: Meter
+export type MeterPlan<C extends Cadence = Cadence> = Readonly<{
+  ir: Meter<C>
   entity: Entity
-  amplitude: Signal<'normalized', Cadence>
+  amplitude: Signal<'normalized', C>
   stream(sampleRate: number, channels: number): Result<MeterStream>
   read(sampleRate: number, ...channels: Float32Array[]): Result<MeterPage>
 }>
 const sample = 'amplitudeSample'
+export function compileMeter<C extends Cadence>(source: Meter<C>): MeterPlan<C>
+export function compileMeter(source: unknown): MeterPlan
 export function compileMeter(source: unknown): MeterPlan {
   checkTree(source)
   const ir = freeze(meterSchema.parse(source))
   const rate = frequencyOf(ir.clock.trigger, ['clock', 'trigger'])
   const level = field('level', numberInput(0, 1))
+  const amplitude = freeze(signal(ref(ir.id, 'amplitude'), normalized(), ir.clock))
   function stream(sampleRate: number, count: number) {
     return attempt(() => open(ir, rate, sampleRate, count), 'validation', 'audio.format')
   }
   return Object.freeze({
     ir,
-    entity: freeze(
+    entity: expose(
       entity(
         ir.id,
         component('amplitude', 0, bounds(0, 1)),
         when(event(sample, level), set('amplitude', payload(level))),
       ),
+      amplitude,
     ),
-    amplitude: freeze(signal(ref(ir.id, 'amplitude'), normalized(), ir.clock)),
+    amplitude,
     stream,
     read(sampleRate: number, ...channels: Float32Array[]) {
       const prepared = stream(sampleRate, channels.length)
@@ -81,8 +90,11 @@ export function compileMeter(source: unknown): MeterPlan {
     },
   })
 }
-export const compileMeterResult = (source: unknown) =>
-  attempt(() => compileMeter(source), 'compile', 'audio.invalid')
+export function compileMeterResult<C extends Cadence>(source: Meter<C>): Result<MeterPlan<C>>
+export function compileMeterResult(source: unknown): Result<MeterPlan>
+export function compileMeterResult(source: unknown) {
+  return attempt(() => compileMeter(source), 'compile', 'audio.invalid')
+}
 
 function invalid(code: string, path: SourcePath, context: ErrorContext = {}): never {
   throw new EngineFault(issue(code, { kind: 'rejection', phase: 'validation', path, context }))

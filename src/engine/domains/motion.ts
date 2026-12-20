@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { attempt, EngineFault, issue } from '../result.js'
+import { attempt, EngineFault, issue, type Result } from '../result.js'
 import { id, type Entity } from '../composition/schema.js'
 import { add, bounds, component, entity, multiply, ref, rule, set, when } from '../composition/dsl.js'
 import { frequencyOf } from '../composition/frequency.js'
 import { cadenceSchema, inlet, type Inlet, type Cadence } from '../signals/schema.js'
+import { expose } from '../signals/ports.js'
 import {
   measureSchema,
   measureResult,
@@ -29,18 +30,18 @@ export const motionSchema = z.strictObject({
 export const motionOptions = motionSchema
   .omit({ kind: true, version: true })
   .extend({ velocity: measureSchema.default(quantity('m/s', 0)) })
-export type Motion = z.infer<typeof motionSchema>
+export type Motion<C extends Cadence = Cadence> = z.infer<typeof motionSchema> & { clock: C }
 export type VerticalOptions = {
   height: Measure<'m'>
   velocity?: Measure<'m/s'>
   gravity: Measure<'m/s2'>
   accepts: Range<'m/s2'>
 }
-export function verticalBody(
+export function verticalBody<C extends Cadence>(
   id: string,
-  clock: Cadence,
+  clock: C,
   { height, velocity = quantity('m/s', 0), gravity, accepts }: VerticalOptions,
-): Motion {
+): Motion<C> {
   return { kind: 'verticalBody', version: 1, id, clock, height, velocity, gravity, accepts }
 }
 function initial(body: Motion, name: 'height' | 'velocity' | 'gravity', unit: Unit) {
@@ -52,6 +53,8 @@ function initial(body: Motion, name: 'height' | 'velocity' | 'gravity', unit: Un
 
 /** One vertical, upward-positive axis. For each fixed step acceleration is
  * constant. Both assignments read the incoming velocity, including on restore. */
+export function compileMotion<C extends Cadence>(source: Motion<C>): MotionPlan<C>
+export function compileMotion(source: unknown): MotionPlan
 export function compileMotion(source: unknown): MotionPlan {
   checkTree(source)
   const ir = freeze(motionSchema.parse(source))
@@ -88,12 +91,16 @@ export function compileMotion(source: unknown): MotionPlan {
       ),
     ),
   )
-  return freeze({
-    ir,
-    entity: body,
-    gravity: inlet(ref(id, 'gravity'), { ...accepts, unit: 'm/s2' }, clock),
-  })
+  const input = inlet(ref(id, 'gravity'), { ...accepts, unit: 'm/s2' }, clock)
+  return freeze({ ir, entity: expose(body, input), gravity: input })
 }
-export const compileMotionResult = (source: unknown) =>
-  attempt(() => compileMotion(source), 'compile', 'motion.invalid')
-export type MotionPlan = Readonly<{ ir: Motion; entity: Entity; gravity: Inlet<'m/s2'> }>
+export function compileMotionResult<C extends Cadence>(source: Motion<C>): Result<MotionPlan<C>>
+export function compileMotionResult(source: unknown): Result<MotionPlan>
+export function compileMotionResult(source: unknown) {
+  return attempt(() => compileMotion(source), 'compile', 'motion.invalid')
+}
+export type MotionPlan<C extends Cadence = Cadence> = Readonly<{
+  ir: Motion<C>
+  entity: Entity
+  gravity: Inlet<'m/s2', C>
+}>

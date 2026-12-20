@@ -1,26 +1,14 @@
 import { add, multiply } from '../composition/dsl.js'
 import { mapRange } from '../composition/algebra.js'
 import { frequencyOf } from '../composition/frequency.js'
-import type { Bounds, Expression } from '../composition/schema.js'
+import { invalid, fits } from '../composition/ports.js'
+import type { Expression } from '../composition/schema.js'
 import { sameData } from '../declarations.js'
 import { interpolateRange } from '../interval.js'
-import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
+import type { SourcePath } from '../result.js'
 import { conversionFactor, type Unit } from '../units/catalog.js'
 import { checkRange, checkedValue, checkUnit, type Range } from '../units/range.js'
 import type { Binding } from './schema.js'
-
-export function invalid(code: string, path: SourcePath, context: ErrorContext = {}): never {
-  throw new EngineFault(issue(code, { phase: 'compile', path, context }))
-}
-export function fits(actual: Bounds, accepted: Bounds, path: SourcePath, code = 'signal.range') {
-  if (actual.min < accepted.min || actual.max > accepted.max)
-    invalid(code, path, {
-      min: actual.min,
-      max: actual.max,
-      acceptedMin: accepted.min,
-      acceptedMax: accepted.max,
-    })
-}
 
 /** Infer the image of a monotone function on the reachable interval.
  * The declared input of a remap can be wider than the source. */

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, type ErrorSelector } from '../result.js'
+import { rangeSchema } from '../units/range.js'
 
 export const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
 const scalar = z.number()
@@ -149,6 +150,14 @@ export const frequencySchema = z.strictObject({
   window: interval,
 })
 export type FrequencyTrigger = z.infer<typeof frequencySchema>
+export const cadenceSchema = z.strictObject({ kind: z.literal('cadence'), id, trigger: frequencySchema })
+export const portSchema = z.strictObject({
+  direction: z.enum(['input', 'output', 'both']),
+  range: rangeSchema,
+  space: id,
+  clock: z.union([id, cadenceSchema]),
+})
+export type PortContract = z.infer<typeof portSchema>
 const trigger = z.discriminatedUnion('kind', [
   z.discriminatedUnion('kind', [
     z.strictObject({
@@ -171,9 +180,16 @@ const rule = z.strictObject({
 })
 const boundsSchema = z.strictObject({ min: scalar, max: scalar })
 export type Bounds = z.infer<typeof boundsSchema>
+const port = portSchema.optional()
 export const component = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('component'), id, initial: scalar, bounds: boundsSchema.optional() }),
-  z.strictObject({ kind: z.literal('derive'), id, value: expression }),
+  z.strictObject({
+    kind: z.literal('component'),
+    id,
+    initial: scalar,
+    bounds: boundsSchema.optional(),
+    port,
+  }),
+  z.strictObject({ kind: z.literal('derive'), id, value: expression, port }),
 ])
 export const entitySchema = z.strictObject({
   kind: z.literal('entity'),

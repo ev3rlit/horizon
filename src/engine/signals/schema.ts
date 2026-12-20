@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  frequencySchema,
+  cadenceSchema,
   gameSchema,
   id,
   referenceSchema,
@@ -20,7 +20,7 @@ import {
   type Unit,
 } from '../units/index.js'
 
-export const cadenceSchema = z.strictObject({ kind: z.literal('cadence'), id, trigger: frequencySchema })
+export { cadenceSchema, portSchema, type PortContract } from '../composition/schema.js'
 export type Cadence<Id extends string = string> = Readonly<{
   kind: 'cadence'
   id: Id
@@ -37,7 +37,7 @@ const address = referenceSchema.required()
 export type Address = z.infer<typeof address>
 const port = { ref: address, range: rangeSchema, space: id }
 const sourceSchema = z.strictObject({ ...port, clock: z.union([id, cadenceSchema]) })
-const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, clock: cadenceSchema })
+export const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, clock: cadenceSchema })
 const stepSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sample'), clock: cadenceSchema }),
   z.strictObject({ kind: z.literal('convert'), to: unitSchema }),

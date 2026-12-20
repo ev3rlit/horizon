@@ -2,12 +2,14 @@ import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
 import { compileGame } from '../composition/simulation.js'
 import type { CompileOptions } from '../composition/algebra.js'
-import type { Component, Effect } from '../composition/schema.js'
+import type { Component, Effect, PortContract } from '../composition/schema.js'
+import { allowsPort, fits, invalid, matchPort, portClocks } from '../composition/ports.js'
 import { EngineFault, asIssue, attempt, type SourcePath } from '../result.js'
 import type { Range } from '../units/range.js'
 import { signalsSchema, type Address, type Binding, type Cadence } from './schema.js'
-import { fits, invalid, lower } from './transform.js'
+import { lower } from './transform.js'
 export * from './schema.js'
+export { expose, exposeResult } from './ports.js'
 
 type Group = { clock: Cadence; effects: Effect[]; bindings: number[] }
 export type SignalLink = Readonly<{
@@ -24,29 +26,41 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
   checkTree(input)
   const ir = freeze(signalsSchema.parse(input))
   const columns = new Map<string, Component>()
-  for (const row of ir.game.entities) {
+  const register = portClocks()
+  for (const [i, row] of ir.game.entities.entries()) {
     if (row.id === ir.id) invalid('signal.duplicate', ['id'], { entity: row.id })
-    for (const part of row.components) columns.set(row.id + '.' + part.id, part)
+    for (const [j, part] of row.components.entries()) {
+      if (part.port) register(part.port.clock, ['game', 'entities', i, 'components', j, 'port', 'clock'])
+      columns.set(row.id + '.' + part.id, part)
+    }
   }
   const references = new Map<string, Binding['signal']['source']>()
-  const cadences = new Map<string, Cadence>()
   const writers = new Set<string>()
   const groups = new Map<string, Group>()
   const links: SignalLink[] = []
-  function resolve(ref: Address, path: SourcePath) {
+  function resolve(
+    endpoint: Binding['signal']['source'],
+    direction: Exclude<PortContract['direction'], 'both'>,
+    path: SourcePath,
+  ) {
+    const ref: Address = endpoint.ref
     const name = ref.entity + '.' + ref.component
     const part = columns.get(name)
     if (!part) invalid('signal.reference', [...path, 'ref'], { ref })
+    if (part.port) {
+      const published = part.port.direction
+      if (!allowsPort(part.port, direction))
+        invalid('signal.direction', [...path, 'ref'], {
+          component: name,
+          published,
+          requested: direction,
+        })
+      matchPort(part.port, endpoint, path)
+    }
     return { name, part }
   }
   function declare(name: string, port: Binding['signal']['source'], path: SourcePath) {
-    const { clock } = port
-    if (typeof clock !== 'string') {
-      const expected = cadences.get(clock.id)
-      if (expected && !sameData(clock, expected))
-        invalid('signal.clock', [...path, 'clock'], { actual: clock, expected })
-      cadences.set(clock.id, clock)
-    }
+    register(port.clock, [...path, 'clock'])
     const previous = references.get(name)
     if (previous) {
       for (const field of ['range', 'space', 'clock'] as const)
@@ -62,8 +76,8 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     } = binding
     const origin = ['bindings', index, 'signal', 'source']
     const destination = ['bindings', index, 'target']
-    const from = resolve(source.ref, origin),
-      to = resolve(target.ref, destination)
+    const from = resolve(source, 'output', origin),
+      to = resolve(target, 'input', destination)
     if (writers.has(to.name)) invalid('signal.writer', [...destination, 'ref'], { component: to.name })
     if (to.part.kind !== 'component')
       invalid('signal.readOnly', [...destination, 'ref'], { component: to.name })

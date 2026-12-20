@@ -125,6 +125,13 @@ try {
     const body = compileMotion(verticalBody('Body',physics,{height:distance(meters(100)),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)}))
     const recording=monitor.read(48000,new Float32Array(48000))
     const entered=signals('Wire',game(monitor.entity,body.entity),bind(body.gravity,gravityFrom(monitor.amplitude)))
+    import {expose,exposeResult} from 'everlight-engine/signals'
+    expose(monitor.entity,monitor.amplitude)
+    exposeResult(ok(body.entity),ok(body.gravity))
+    const exactClock: 'physics' = body.gravity.clock.id
+    const sourceClock: 'analysis' = monitor.ir.clock.id
+    // @ts-expect-error Changing amplitude units does not move a reading onto a new clock.
+    bind(body.gravity,remap(monitor.amplitude,normalized(),accelerationRange(2,20)))
     if(recording.ok)compileSignals(entered).game.create({inputs:recording.value.inputs}).advanceTo(1)
     // @ts-expect-error Velocity must be a speed.
     verticalBody('Drop',physics,{height:distance(meters(100)),velocity:quantity('m',1),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)})
@@ -456,6 +463,8 @@ try {
   assert.ok(Math.abs(connected.state.values['Rock.height']-97.875)<1e-9)
   const dropProgram = inspect('drop.scenario.yaml','--ir')
   assert.ok(!('wiring' in dropProgram) && !('compose' in dropProgram))
+  assert.equal(dropProgram.game.entities[1].components[0].port.direction,'output')
+  assert.equal(dropProgram.game.entities[2].components[2].port.range.unit,'m/s2')
   await writeFile(join(root,'drop.json'),JSON.stringify(dropProgram))
   assert.deepEqual(inspect('drop.json','--at=1s').state,connected.state)
   assert.equal(inspect('drop.json','--verify').ok,true)
