@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128b · 점과 측정식으로 장애물과 이동 컨트롤러 조립
+
+- `src/{index,core-physics,controllers,controller-authoring,obstacles}.ts`에서 `create move-query`, `create obstacle`, `create/compose obstacle-group` 및 `create/compose controller`를 추가했다. 원판 반지름과 정지·미끄러짐 응답을 교체할 수 있다. `tests/{controller-authoring.test.ts,deck-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 갱신했다.
+- 구현 전 4건 실패 후 `node --import tsx --test packages/cli/tests/{controller,controller-authoring,completion-conditions,command-schema}.test.ts` 20/20, 타입 검사, 조건 108개 명령의 부분 입력 8,414개, `npm --prefix packages/cli run test:schemas` 스키마 993개와 허용 1,423/거부 1,298건 통과. 링크 125개와 작성 가이드를 검사했다. 완성한 중첩 IR이 갑판 예제와 일치했고 `stop` 정책으로 바꾸면 (2.75, 2.875)에서 정지했다. 잘못된 반지름, 통로 폭과 교체한 벽의 좌표는 각각 해당 문서로 진단했다.
+- `7ecc7f1` 사본에서 엔진 0.2.0 SHA-256 `89a0a9008e823d84179deb23ef467e7e8691e6fb150ef10017400256b92ae6c5`로 `npm --offline --prefix packages/cli run test:browser` 통과. Chrome 159 응답 242개, 가이드 163개(245,572ms), 링크 123개, Web Audio 표본 오차 0이다. 감쇠 전 575개 표본 차이는 별도 인계대로 유지됐다. 이번 이동 기능은 차기 설치본 검사에 포함한다. 다음은 교체와 삭제 이후의 장애물 추출, 원문과 완성을 실제 이동 경로로 검증한다.
+
 ## 2026-12-20 KST · H128a · 이동 컨트롤러 배치·첫 접촉·미끄러짐과 원문
 
 - 공개 `everlight-engine/physics`(`d3c4e21`)를 `build.mjs`와 `src/{index,core-physics,controller-plan,controllers}.ts`에 연결했다. `validate/compile/inspect/explain controller`와 `query controller open|cast|move`는 코어의 배치, 최초 충돌과 전체 경로를 호출한다. 문서의 DSL을 `examples/{deck.controller,cross.move}.yaml`로 생성하고 README, 명령 가이드와 `tests/{controller.test.ts,browser-sdk.mjs,schema-contracts.mjs}`에 검사를 추가했다.

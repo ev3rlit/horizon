@@ -22,6 +22,8 @@ import { localEnvironment } from '../src/node.ts'
 import { offlineAudio } from '../src/audio.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
+import { parse as parseYaml } from 'yaml'
+import { deckInputs } from './deck-inputs.mjs'
 import { ridgeInputs } from './ridge-inputs.mjs'
 import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
@@ -1464,6 +1466,30 @@ try {
     const original = await success(['validate', ...args, '--pass-through'])
     const ir = await success(['compile', ...args])
     assert.deepEqual(ir.value, original.value)
+    const fixtures = deckInputs(file, ir.value, parseYaml(await env.read(cross)))
+    for (const [, argv, expected] of fixtures.examples) {
+      const actual = await success(argv, {
+        ...env,
+        read: async (name) => fixtures.files.get(name) ?? env.read(name),
+      })
+      assert.deepEqual(actual.value, expected)
+    }
+    const forbidden = request([
+      'create',
+      'controller',
+      'Visitor',
+      '--space',
+      'Deck',
+      '--unit',
+      'm',
+      '--radius',
+      'r.json',
+      '--response',
+      'stop',
+      '--limit',
+      '2',
+    ])
+    sample(key('create', 'controller', 'command'), 'slide count with stop policy', forbidden, false)
     const view = await success(['inspect', ...args, '--input', cross])
     const motion = await success(['query', ...args, '--input', cross])
     assert.deepEqual(view.value.movement, motion.value)

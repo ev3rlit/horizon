@@ -12,6 +12,7 @@ import { measure } from './measures.js'
 import { field } from './fields.js'
 import { surfaces } from './surfaces.js'
 import { controllers } from './controllers.js'
+import { obstacleResource, obstacleGroups, moveQueries } from './obstacles.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
 import { audioGraphs } from './audio-graphs.js'
@@ -89,6 +90,9 @@ export function createRegistry(...extensions: Resource[]) {
     field,
     surfaces,
     controllers,
+    obstacleResource,
+    obstacleGroups,
+    moveQueries,
     inspection,
     readouts,
     audioGraphs,

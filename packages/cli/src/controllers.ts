@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { controllerSchema, inspectController, moveQuerySchema } from './core-physics.js'
+import { controllerSchema, inspectController } from './core-physics.js'
+import { controllerRecipes } from './controller-authoring.js'
 import {
   controllerSummary,
   locatedController,
@@ -27,12 +28,12 @@ export const controllers: Resource = {
   summary: 'Planar movement of a disc through static obstacles',
   schemas: {
     controller: controllerSchema,
-    'move-query': moveQuerySchema,
     'controller-plan': controllerSummary,
     movement,
     collision,
   },
   operations: [
+    ...controllerRecipes,
     operation({
       ...readFile,
       verb: 'validate',

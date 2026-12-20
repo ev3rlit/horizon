@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
+import { deckInputs } from './deck-inputs.mjs'
 import { ridgeInputs } from './ridge-inputs.mjs'
 import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
@@ -499,6 +500,15 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const valleyLevels = builtins + 'valley.levels.yaml'
   for (const file of [valleyGraph, valleyLevels, deckController, deckCross])
     files.push([file, await get(join(dir, file))])
+  const visitorCommands = deckInputs(
+    deckController,
+    parseYaml(await get(join(dir, deckController))),
+    parseYaml(await get(join(dir, deckCross))),
+  )
+  for (const [file, content] of visitorCommands.files) {
+    await writeFile(join(dir, file), content)
+    files.push([file, content])
+  }
   const watchGame = builtins + 'watch.game.json'
   const watchReplay = builtins + 'watch.replay.json'
   for (const file of [watchGame, watchReplay]) files.push([file, await get(join(dir, file))])
@@ -1393,6 +1403,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
           '250ms',
         ],
       ],
+      ...visitorCommands.examples.map(([id, argv]) => [id, argv]),
       ['visitor-path', ['query', 'controller', 'move', '-f', deckController, '--input', deckCross]],
       ['visitor-first', ['query', 'controller', 'cast', '-f', deckController, '--input', deckCross]],
       ['visitor-where', ['explain', 'controller', '-f', deckController, '--input', deckCross]],
@@ -2201,6 +2212,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       0,
       'value',
     ])
+    for (const [id, , expected] of visitorCommands.examples)
+      assert.deepEqual(byId.get(id).value, expected)
     const movement = byId.get('visitor-path').value
     assert.deepEqual(movement, byId.get('visitor-check').value.movement)
     assert.deepEqual(movement.position, { space: { id: 'Deck', unit: 'm' }, x: 2.75, z: 4 })

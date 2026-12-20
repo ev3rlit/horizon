@@ -1754,6 +1754,49 @@ node -e "const a=require('node:assert/strict'), m=require('./deck-path.json'), h
 - `query controller`의 기본 연산은 `move`다. `--emit position|distance|state|legs`로 일부만 꺼낸다. `arrived`는 목표 도달, `slid`는 방향을 바꾼 뒤의 이동 완료, `blocked`는 정지, `limit`은 방향 전환 한도 도달을 뜻한다. `fraction`은 해당 구간에서 요청한 변위에 대한 비율이다.
 - `inspect controller`는 `--input`으로 이동 경로를, `--inspector`로 사용자 지정 읽기 항목을 더한다. `compile controller --emit radius|response|obstacles|steps`로 반지름·응답·장애물·편집 이력을 조회한다. 이 명령은 게임 시간과 엔티티 상태를 변경하지 않는다.
 
+### 장애물과 이동 요청을 직접 만들기
+
+갑판의 난간과 비품을 따로 만든다. 비품 묶음에서 원통을 치우고 칸막이를 옮긴다. 이동 응답을 `stop`으로 바꾸면 첫 접촉 지점에서 멈춘다.
+
+```sh
+deck_point() {
+  everlight create point Deck --unit m --x "$1" --z "$2" --pass-through
+}
+deck_wall() {
+  deck_point "$3" "$4" > deck-min.json
+  deck_point "$5" "$6" |
+    everlight create obstacle "$1" --shape "$2" --min deck-min.json --max - --pass-through
+}
+deck_wall rail enclosure 0 0 8 6 |
+  everlight create obstacle-group --with - --pass-through > rail.group.json
+deck_wall screen block 2 1 2 4 |
+  everlight create obstacle-group --with - --pass-through > screen.group.json
+deck_point 1 3 > drum-center.json
+everlight create measure --unit m --value 0.45 --pass-through |
+  everlight create obstacle drum --shape post --center drum-center.json --radius - --pass-through |
+  everlight compose obstacle-group -f screen.group.json --with - --pass-through |
+  everlight compose obstacle-group -f rail.group.json --with - --pass-through |
+  everlight compose obstacle-group --stdin --remove drum --pass-through > clear.group.json
+deck_wall screen block 3 1 3 5 |
+  everlight compose obstacle-group -f clear.group.json --replace - --pass-through > shift.group.json
+everlight create measure --unit cm --value 25 --pass-through |
+  everlight compose measure convert --stdin --to m --pass-through |
+  everlight create controller Visitor --space Deck --unit m --radius - --limit 4 --with shift.group.json --pass-through > visitor.controller.json
+deck_point 1 2 > crossing-from.json
+deck_point 5 4 |
+  everlight create move-query --from crossing-from.json --to - --pass-through > crossing.json
+everlight compose controller -f visitor.controller.json --response stop --pass-through |
+  everlight query controller --stdin --input crossing.json --pass-through > visitor-stop.json
+everlight compile controller -f examples/deck.controller.yaml --pass-through > visitor-original.json
+node -e "const a=require('node:assert/strict'), m=require('./visitor-stop.json')
+  a.deepEqual(require('./visitor.controller.json'),require('./visitor-original.json'))
+  a.equal(m.state,'blocked')
+  a.deepEqual([m.position.x,m.position.z],[2.75,2.875])"
+```
+
+- `create obstacle`에서 `block`과 `enclosure`는 두 점, `post`는 중심과 반지름 측정식을 받는다. `obstacle-group`의 `--with`에는 부품 한 개, 배열 또는 다른 묶음을 쓴다. 그룹 안의 참조는 컨트롤러를 만들 때 최종 순서로 해석한다.
+- `create controller`의 기본값은 `--response slide --limit 6`이다. `compose controller`로 `--with`, `--replace`, `--remove`, `--radius` 또는 `--response` 중 한 가지를 수정한다. `--response slide`에 한해 `--limit`을 1~32로 지정할 수 있다. 엔진은 반지름과 좌표계, 교체 대상, 울타리 사이의 여유를 재검사한다. 원래 선언은 보존된다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
