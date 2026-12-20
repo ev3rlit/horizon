@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H118c · 패키지 폴더와 저장소 루트에서 같은 작품으로 SDK 대조
+
+- `packages/cli/tests/{repository.ts,pipeline.test.ts,requests.test.ts}`. 프로세스와 같은 저장소 루트를 실제 파일 호스트로 지정하고 원본 요청의 프로젝트 토큰 `.`을 유지한다. 실행 서비스, 명령 예제, 루트 설정은 그대로다.
+- 앞선 패키지 실행의 3건 실패를 수정했다. 전용 tsc 통과, 루트 `node --import tsx --test packages/cli/tests/{requests,pipeline}.test.ts`와 `packages/cli` 안의 `node --import tsx --test tests/{requests,pipeline}.test.ts` 각각 11/11건 합격. `npm --offline --no-update-notifier --prefix packages/cli test` 전체와 `9b85eb4` 설치본의 Chrome 검사는 격리한 두 사본에서 진행 중이다.
+- 다음은 `everlight-engine/field`의 `compileSurfaceResult`로 지면의 높이와 단위 법선을 한 점·좌표 열에서 대조하고 경계 및 실패한 축·행을 검증한다.
+
 ## 2026-12-20 KST · H118b · 검사 행 작성, 교체와 재사용
 
 - `packages/cli/src/{core-inspection,inspection-plan,inspection,inspection-authoring,index}.ts`, `tests/{inspection-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `create readout`은 경로·이름표 또는 복합 내용을 받는다. `create|compose inspection`은 엔진의 필드·표면 기본 도구, 여러 선언과 교체·삭제를 합성한다. `get readouts`와 `export readout`은 컴파일러가 선택한 정의를 되돌린다. 생성한 삭제 명령의 진단에 원본 위치를 붙이지 않는다.

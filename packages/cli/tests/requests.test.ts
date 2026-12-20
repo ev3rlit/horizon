@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { createRegistry, execute } from '../src/index.js'
-import { localEnvironment } from '../src/node.js'
+import { repositoryEnvironment } from './repository.js'
 import { cli, processRun, root, scout } from './process.js'
 import { project } from './sessions.js'
 
@@ -19,7 +19,7 @@ test('argv, JSON file, YAML stdin and SDK use one canonical command and one resp
     assert.equal(result.stderr, '')
     assert.deepEqual(parse(result.stdout), fixture)
   }
-  const expected = await execute(fixture, localEnvironment('.'), createRegistry())
+  const expected = await execute(fixture, repositoryEnvironment(), createRegistry())
   assert.equal(expected.ok, true)
   assert.deepEqual(cli(['--request', path]), expected)
   assert.deepEqual(cli(['--request=-', '--input-format', 'yaml'], 0, stringify(fixture)), expected)

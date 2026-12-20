@@ -15,7 +15,7 @@ import {
   seconds,
   when,
 } from '../../../src/engine/composition/index.js'
-import { localEnvironment } from '../src/node.js'
+import { repositoryEnvironment } from './repository.js'
 import { cli, expedition, root, processRun, replay, scout } from './process.js'
 import { project } from './sessions.js'
 
@@ -68,10 +68,7 @@ test('validated command steps run like a real shell pipe and the SDK', async () 
   assert.deepEqual(expected, cli(scout).value)
   const response = cli(['run', ...args], 0, input)
   assert.deepEqual(response.value, { completed: ['check', 'compile', 'read'], result: expected })
-  assert.deepEqual(
-    response,
-    await execute(run, localEnvironment('.', { stdin: async () => input }), createRegistry()),
-  )
+  assert.deepEqual(response, await execute(run, repositoryEnvironment(input), createRegistry()))
   const schema = cli(['get', 'schema', 'pipeline']).value
   assert.equal(schema.properties.steps.maxItems, 64)
 })
@@ -195,7 +192,7 @@ test('a failed step retains its own source, partial result and ID while downstre
   const result = await execute(
     run,
     {
-      ...localEnvironment('.'),
+      ...repositoryEnvironment(),
       read: async (name) => {
         reads.push(name)
         return source
@@ -356,11 +353,7 @@ test('an extension participates in the same preflight, forwarding and single-con
   })
   const measure = step('measure', 'inspect', 'feature-count', { stdin: true })
   const invoke = (last: Command) =>
-    execute(
-      run,
-      localEnvironment('.', { stdin: async () => JSON.stringify(flow(check, last)) }),
-      registry,
-    )
+    execute(run, repositoryEnvironment(JSON.stringify(flow(check, last))), registry)
   const answer = await invoke(measure)
   assert.ok(answer.ok)
   assert.deepEqual(answer.value, { completed: ['check', 'measure'], result: 2 })
