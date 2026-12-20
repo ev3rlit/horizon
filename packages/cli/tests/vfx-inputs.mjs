@@ -71,6 +71,47 @@ export function sprayInputs({ parts: [ripple, water] }) {
   return { files, examples }
 }
 
+export function contactInputs(plate) {
+  const receipt = {
+    command: 'fire',
+    contact: { fraction: 0.5666666666666667, normal: [0, 0, -1], point: [0, 0, 7], entity: 'Plate' },
+    outputs: [{ time: 0.3, rule: 'Plate#0', entity: 'Plate', name: 'spark', value: 1 }],
+    presentation: [],
+  }
+  const burst = {
+    kind: 'burst',
+    at: 0.3,
+    input: {
+      space: { id: 'Range', unit: 'm' },
+      position: receipt.contact.point,
+      normal: receipt.contact.normal,
+      seed: 41,
+    },
+  }
+  return {
+    files: new Map([['plate-hit.json', JSON.stringify(receipt)]]),
+    examples: [
+      ['plate-hit', ['simulate', 'action', 'fire', '-f', plate, '--at', '300ms'], receipt],
+      [
+        'plate-bursts',
+        [
+          'query',
+          'bursts',
+          '-f',
+          'plate-hit.json',
+          '--output',
+          'spark',
+          '--space',
+          'Range',
+          '--seed',
+          '41',
+        ],
+        [burst],
+      ],
+    ],
+  }
+}
+
 export function burstInputs(file, recording) {
   const {
     effect,

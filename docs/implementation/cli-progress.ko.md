@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H122c · 한 명령의 접촉과 확정 출력만 발생 기록에 연결
+
+- `packages/cli/src/{domains,sessions,core-vfx,vfx-sequence-authoring}.ts`, `examples/plate.domain.json`, `tests/{action-contact.test.ts,vfx-inputs.mjs,schema-contracts.mjs,browser-sdk.mjs}`, README와 [명중 예제](../../packages/cli/guides/commands.ko.md#명중한-지점에-불꽃-남기기). `simulate action`은 일회성 도메인에서 `act`의 성공 결과를 `action-receipt`로 반환한다. `query bursts`는 엔진 `onContact`로 대상과 이름이 맞는 출력만 기록한다. 이전과 같은 틱에 온 입력까지 포함한 `simulate domain`의 출력 3건 중 해당 명령의 1건만 전달했고 `physics.miss`일 때 표준 출력은 비었다.
+- 사전 4건 실패. JSON 파일 경로에 YAML을 주던 SDK 테스트와 중복 객체가 만든 YAML 별칭, 오류 위치와 종료 코드 기대값을 고쳤다. 전용 tsc, `node --import tsx --test packages/cli/tests/{action-contact,domain,vfx-sequence,vfx-sequence-authoring,completion-conditions,command-schema}.test.ts` 28건, `npm --prefix packages/cli run test:schemas` 850개 컴파일·1,122건 승인·1,068건 거부, 새 예제와 링크 101개 통과. 권한 거부, 32비트 시드 순환, 똑같은 시각의 재생, 접촉점 [0,0,7]과 450ms 프레임을 대조했다.
+- `1b092d4` 설치본의 `test:browser`는 Worker 175개 응답·안내서 142개 예제·98개 링크 통과. 당시 전체 검사는 661건 중 660건 통과, 1건이 자식 프로세스의 15초 제한을 넘어 `ETIMEDOUT`이었다. 같은 사본에서 해당 사례 단독 재실행은 통과했다. 시간 제한을 바꾸지 않고 이번 변경 이후 전체 재검사와 설치 검사를 나눠 실행한다.
+- 코어 `6dca407`의 공개 `everlight-engine/schemas`가 확인됐다. 다음은 표준 문서 선택표 및 별칭·교체·제거를 실제 패키지 검사기와 대조하고, 새 모음을 CLI의 원문 진단에 연결하는 것이다.
+
 ## 2026-12-20 KST · H122b · 발생 기록 생성·교체·분기와 원문 보존
 
 - `packages/cli/src/{core-vfx,index,vfx-plan,vfx-sequences,vfx-sequence-authoring}.ts`, `tests/{vfx-sequence-authoring.test.ts,vfx-inputs.mjs,schema-contracts.mjs,browser-sdk.mjs}`, README와 명령 안내서. `create burst`, `get bursts`, `export burst 0 --emit input`, `compile vfx-sequence --emit effect`, `create|compose|branch vfx-sequence`를 연결했다. `plan.branch`가 남긴 길이를 사용해 같은 틱을 포함한 분기와 입력 파일의 실제 위치를 보존한다. `--effect`와 `--with`를 함께 지정할 수 있다.

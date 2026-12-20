@@ -133,8 +133,9 @@ export const validateActions = operation({
 async function runDomain(
   env: Environment,
   args: Playback & { actions?: string; value?: ActionValue },
-  id?: string,
+  dispatch?: { id: string; response: 'report' | 'receipt' },
 ) {
+  const id = dispatch?.id
   if (args.value !== undefined && !id)
     reject('identifier.required', ['resource', 'id'], '값을 적용할 명령을 지정하세요.')
   const data = await program(env, args, 'domain')
@@ -192,6 +193,9 @@ async function runDomain(
           : data.diagnose(error)
         throw new ObservedFailure(error, { ...report(), replayCursor: run.replayCursor }, locations)
       }
+      // Only act knows which outputs were committed by this command. The
+      // observers also include replay and timer outputs at the same tick.
+      if (dispatch?.response === 'receipt') return result.value
       const { contact } = result.value
       completed.push({
         command,
@@ -206,6 +210,17 @@ async function runDomain(
     run.dispose()
   }
 }
+
+export const simulateAction = operation({
+  ...runFile,
+  verb: 'simulate',
+  id: 'required',
+  summary: 'Return just the receipt for one command after advancing a temporary domain',
+  args: options.omit({ trace: true }).extend({ value: argument, passThrough }),
+  result: receipt,
+  run: ({ env, command }, args) =>
+    runDomain(env, args, { id: command.resource.id!, response: 'receipt' }),
+})
 
 export async function actionIdentifiers({ env, session, file }: IdentifierQuery) {
   if (session) return (await readSession(env, session)).value.domain?.commands.map((c) => c.id) ?? []
@@ -272,7 +287,10 @@ const domain: Resource = {
       summary: 'Simulate to --at, then optionally dispatch one domain command',
       args: options.extend({ value: argument }),
       result: execution,
-      run: ({ env, command }, args) => runDomain(env, args, command.resource.id),
+      run: ({ env, command }, args) => {
+        const id = command.resource.id
+        return runDomain(env, args, id ? { id, response: 'report' } : undefined)
+      },
     }),
     operation({
       ...runFile,

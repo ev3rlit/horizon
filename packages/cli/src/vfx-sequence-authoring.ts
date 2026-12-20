@@ -3,6 +3,8 @@ import {
   burstAt,
   compileVfxSequenceResult,
   emissionSchema,
+  onContact,
+  space,
   replaceSequenceEffect,
   vfx,
   vfxSequence,
@@ -11,6 +13,7 @@ import {
   type Vfx,
   type VfxSequence,
 } from './core-vfx.js'
+import { receipt } from './domains.js'
 import { passThrough, readFile } from './contracts.js'
 import {
   comparisonInputs,
@@ -22,7 +25,7 @@ import {
 } from './input.js'
 import { overlaidSource } from './locations.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
-import { elapsed } from './program.js'
+import { elapsed, entityId } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { prepareEffect, prepareSequence, visualTime } from './vfx-plan.js'
@@ -137,6 +140,21 @@ export const burstResource: Resource = {
             return plan.ir.bursts[0]
           },
         )
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'query',
+      summary: 'Schedule matching outputs at the contact point of one successful domain command',
+      args: subject.extend({
+        output: entityId.describe('Output emitted by the contacted entity'),
+        space: emissionSchema.shape.space.shape.id,
+        seed: emissionSchema.shape.seed,
+      }),
+      result: z.array(burst),
+      async run({ env }, args) {
+        const project = onContact(args.output, space(args.space, 'm'), args.seed)
+        return (await readSource(env, args)).interpret((raw) => unwrap(project(receipt.parse(raw))))
       },
     }),
     operation({

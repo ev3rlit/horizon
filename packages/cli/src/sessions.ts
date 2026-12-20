@@ -33,7 +33,7 @@ import { actionDiscovery, visibleActions } from './action-discovery.js'
 import { deliver, onError } from './delivery.js'
 import { readFile, runFile, state } from './contracts.js'
 import { behaviorResource, behaviorDecision } from './behavior.js'
-import { receipt, argument, validateActions, type ActionValue } from './domains.js'
+import { receipt, argument, simulateAction, validateActions, type ActionValue } from './domains.js'
 import { documents, publishDocument, expectRevision } from './documents.js'
 import { located, readSource, source } from './input.js'
 import { overlaidSource } from './locations.js'
@@ -428,8 +428,10 @@ const action: Resource = {
   identifier: replaySchema.element.shape.event,
   summary: 'A command declared by a domain or published to a peer',
   identifiers: visibleActions,
+  schemas: { 'action-receipt': receipt },
   operations: [
     validateActions,
+    simulateAction,
     ...actionDiscovery,
     operation({
       ...control,

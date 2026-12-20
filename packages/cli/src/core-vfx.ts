@@ -20,6 +20,7 @@ export {
   compileVfxResult,
   compileVfxSequenceResult,
   burstAt,
+  onContact,
   vfxSequenceResult,
   inspectVfxSequence,
   vfxSequenceSchema,

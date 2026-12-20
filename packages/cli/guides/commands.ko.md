@@ -1133,6 +1133,23 @@ node -e "const a=require('node:assert/strict'), inputs=require('./hits.json')
 
 `branch vfx-sequence`는 기준 시각과 같은 틱의 기록을 전부 유지한다. `--with`를 생략하면 이후 기록만 빠진다. 추가분은 기준 시각 이상이어야 하며 중간에 더 이른 시각이 나오면 실패한다. `compose vfx-sequence --effect`는 발생 기록을 유지하면서 공통 효과를 바꾼다. 기록은 최대 4,096건이며 동시에 16,384개까지 입자 슬롯을 예약할 수 있다.
 
+### 명중한 지점에 불꽃 남기기
+
+300ms에 표적 `Plate`를 맞힌 명령이 낸 `spark`를 골라 발생 기록에 넣는다. 450ms에 다시 읽으면 첫 불꽃은 150ms 동안 움직였다.
+
+```sh
+everlight create vfx Strike --base impact --pass-through > strike.json
+everlight simulate action fire -f examples/plate.domain.json --at 300ms --pass-through |
+  everlight query bursts --stdin --output spark --space Range --seed 41 --pass-through |
+  everlight create vfx-sequence -f strike.json --with - --pass-through > strike-tape.json
+everlight inspect vfx-sequence -f strike-tape.json --at 450ms --pass-through > strike-frame.json
+node -e "const a=require('node:assert/strict'), [hit]=require('./strike-tape.json').bursts
+  a.deepEqual([hit.at,hit.input.position,hit.input.seed],[0.3,[0,0,7],41])
+  a.equal(require('./strike-frame.json').frames[0].frame.time,0.15)"
+```
+
+`simulate action`은 임시 도메인을 지정 시각까지 진행한 뒤 한 명령의 `action-receipt`만 돌려준다. 같은 시각에 재생된 이전 출력까지 확인하려면 `simulate domain`을 쓴다. `query bursts`에는 한 명령의 결과를 전달한다. 접촉점이나 대상과 이름이 맞는 출력이 없으면 빈 배열이다. 빗나가 명령 자체가 거부되면 `simulate action`은 실패하며 결과를 다음 단계로 넘기지 않는다. `--space`는 미터 좌표계의 이름이다. 한 번의 명중에 여러 출력이 있으면 코어가 출력 순서대로 시드를 증가시키고 32비트 최댓값 다음에는 0을 쓴다. 다음 명령의 첫 시드는 호출자가 정한다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

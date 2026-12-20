@@ -11,7 +11,7 @@ import { localEnvironment } from '../src/node.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { ridgeInputs } from './ridge-inputs.mjs'
-import { sprayInputs, burstInputs } from './vfx-inputs.mjs'
+import { sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 const registry = createRegistry(...workspaceResources)
@@ -1330,6 +1330,24 @@ try {
       read: async (file) => positions.get(file) ?? env.read(file),
     },
   )
+  {
+    const contact = contactInputs(examples + 'plate.domain.json')
+    for (const [, argv, expected] of contact.examples) {
+      const out = await success(argv, {
+        ...env,
+        read: async (file) => contact.files.get(file) ?? env.read(file),
+      })
+      assert.deepEqual(out.value, expected)
+      const broken = structuredClone(out)
+      if (argv[0] === 'simulate') {
+        delete broken.value.outputs
+        sample(key('simulate', 'action', 'response'), 'incomplete receipt', broken, false)
+      } else {
+        broken.value[0].input.seed = -1
+        sample(key('query', 'burst', 'response'), 'negative contact seed', broken, false)
+      }
+    }
+  }
   {
     const args = ['vfx-sequence', '-f', examples + 'ricochet.vfx-sequence.json']
     await success(['validate', ...args])

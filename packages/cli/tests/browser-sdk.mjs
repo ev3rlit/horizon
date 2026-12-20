@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 import { ridgeInputs } from './ridge-inputs.mjs'
-import { sprayInputs, burstInputs } from './vfx-inputs.mjs'
+import { sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 export async function bundleWorker(dir) {
@@ -498,8 +498,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([doubleSpray, shower])
   const drops = sprayInputs(sprayDeclaration)
   const brass = burstInputs(ricochetFile, JSON.parse(ricochetSource))
-  const effectExamples = [...drops.examples, ...brass.examples]
-  for (const [name, content] of [...drops.files, ...brass.files]) {
+  const plateFile = builtins + 'plate.domain.json'
+  files.push([plateFile, await get(join(dir, plateFile))])
+  const plate = contactInputs(plateFile)
+  const effectExamples = [...drops.examples, ...brass.examples, ...plate.examples]
+  for (const [name, content] of [...drops.files, ...brass.files, ...plate.files]) {
     files.push([name, content])
     await writeFile(join(dir, name), content)
   }
