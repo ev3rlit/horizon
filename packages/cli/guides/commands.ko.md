@@ -418,6 +418,18 @@ node -e "require('node:assert/strict').deepEqual(require('./ridge.kelvin.json').
 
 단일 조회의 기본 결과는 1.5°C다. `--emit measure`는 격자와 좌표를 포함하는 `sample` 식을 반환한다. 좌표계의 이름이나 길이 단위가 다르면 각각 `field.space`와 `unit.mismatch`가 발생한다. 격자 밖에서 `edge: reject`는 좌표를 가리키는 `field.outside`를, `edge: clamp`는 가장 가까운 경계에서 읽은 값을 돌려준다. `get schema field`와 `get schema point`로 두 문서의 형식을 확인할 수 있다.
 
+### 경로를 따라 여러 지점 읽기
+
+한 좌표계 안에서 `x[i]`와 `z[i]`가 한 지점이다. 같은 위치가 여러 번 등장해도 순서를 보존한다. 다음 예제는 능선의 두 끝과 앞에서 읽은 관측 지점을 한 번에 조회한다.
+
+```sh
+everlight query field -f ridge.field.json --columns examples/ridge.route.yaml --pass-through > route.temperatures.json
+node -e "require('node:assert/strict').deepEqual(require('./route.temperatures.json'),
+  {unit:'degC',values:[-10,1.5,8]})"
+```
+
+`--point`와 `--columns` 중 하나만 쓴다. `--emit`은 단일 지점에서만 지원한다. `get schema field-columns`와 `get schema field-readings`로 입력과 결과를 확인한다. 한 번에 최대 65,536개 지점까지 받는다. 길이가 다르면 `field.length`를 반환한다. 한 좌표라도 범위를 벗어나 `field.outside`가 발생하면 부분 결과 없이 해당 축과 인덱스를 반환한다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

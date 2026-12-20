@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H81 · 여러 좌표를 순서대로 한 번에 조회
+
+- `packages/cli/src/fields.ts`, `examples/ridge.route.yaml`, `tests/{field-columns.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `query field --columns`는 같은 좌표계의 X·Z 배열을 `Float64Array`로 옮겨 `plan.readMany`에 전달하고 단위와 값 배열만 내보낸다. 원소 0~65,536개를 지원한다. `--point`와 `--columns` 중 하나만 지정하고 `--emit`은 단일 지점에만 허용한다.
+- 구현 전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{fields,field-columns,conditions,spatial-review}.test.ts` 17건 통과. 보간 세 방식과 반복 좌표가 단일 조회와 같고, 잘못된 축·배열 길이·상한 초과에서 부분 결과가 없다. `npm --prefix packages/cli run test:schemas`는 538개 컴파일, 수락 296건·거부 566건 통과. H80b 수정 후 설치 가이드 85개·링크 60개·Chrome Worker 응답 78건이 통과했다. 능선 기온은 단일 1.5°C, 경로 [−10, 1.5, 8]°C였다.
+- 외부로 대량 스트림을 전송하지 않는다. 다음은 새 코어의 다중 원본 신호 정보를 `explain`과 재생이 누락하지 않고 계기판 값과 진단이 검사기·SDK와 같은지 확인한다.
+
 ## 2026-12-20 KST · H80b · 패키지에 SDK의 전이 타입 선언 포함
 
 - `packages/cli/build.mjs`, `tests/consumer.mjs`, `guides/sdk.ko.md`. 새 옵션 조건 예제를 완결된 SDK 프로그램으로 만들고 설치본에서 JS 예제 두 개를 모두 실행한다. 공개 타입 검사도 설치 직후 수행한다. SDK의 패키지 경계로 바꾼 어댑터를 기준으로 TypeScript의 `--listFilesOnly`가 공개 진입점에서 참조하는 모든 CLI 타입을 수집한다.

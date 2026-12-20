@@ -429,7 +429,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([cruiseFile, await get(join(dir, cruiseFile))])
   const air = builtins + 'ridge.air.json'
   const summitPoint = builtins + 'ridge.point.json'
-  for (const key of [air, summitPoint]) files.push([key, await get(join(dir, key))])
+  const ridgeColumns = builtins + 'ridge.route.yaml'
+  for (const key of [air, summitPoint, ridgeColumns]) files.push([key, await get(join(dir, key))])
   const calendarFile = 'works/expedition.clock.yaml'
   files.push([calendarFile, await get(join(dir, calendarFile))])
   const wiringFile = builtins + 'gravity.signals.yaml'
@@ -522,6 +523,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'ridge-readings',
+      verb: 'query',
+      resource: { kind: 'field' },
+      arguments: { file: air, columns: ridgeColumns },
     },
     {
       ...request,
@@ -1011,6 +1019,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.deepEqual(byId.get('ridge-readings').value, { unit: 'degC', values: [-10, 1.5, 8] })
     assert.deepEqual(byId.get('ridge-temperature').value, { kind: 'quantity', unit: 'degC', value: 1.5 })
     assert.deepEqual(byId.get('create-fall').value, fall)
     assert.equal(byId.get('seoul-time').value.elapsed, 2.5)

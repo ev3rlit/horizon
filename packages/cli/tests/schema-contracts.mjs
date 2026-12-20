@@ -109,6 +109,22 @@ try {
     '--emit',
     'measure',
   ])
+  const many = [
+    'query',
+    'field',
+    '-f',
+    examples + 'ridge.air.json',
+    '--columns',
+    examples + 'ridge.route.yaml',
+  ]
+  const observations = await success(many)
+  assert.deepEqual(observations.value, { unit: 'degC', values: [-10, 1.5, 8] })
+  for (const bad of [
+    ['--emit', 'measure'],
+    ['--point', examples + 'ridge.point.json'],
+  ]) {
+    sample(key('query', 'field', 'command'), 'mixed sampling modes', request([...many, ...bad]), false)
+  }
   const outside = await execute(
     request(['query', 'field', '-f', examples + 'ridge.air.json', '--point', '-']),
     {
