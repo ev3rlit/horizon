@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { bundleWorker, verifyWorker } from './browser-sdk.mjs'
 import { guideLinks } from './guide-links.mjs'
+import { publicEncounter, verifyEncounter } from './encounter-check.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const manifest = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'))
@@ -127,6 +128,7 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
+  const encounter = await verifyEncounter(dir, cli, await publicEncounter(dir))
   const webTrials = process.argv.includes('--browser')
     ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
     : undefined
@@ -813,6 +815,7 @@ try {
     webTrials,
     webAudio,
     workerBytes: worker.contents.length,
+    encounter,
     browser,
     packages: [...packages].sort(),
     tarball,

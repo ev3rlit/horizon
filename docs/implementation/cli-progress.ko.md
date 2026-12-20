@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E5 · 공개 예제 세 가지로 Encounter 세션 검증 (EML-3·5·6·8, 사례 A)
+
+- `package.json`과 `tests/{encounter,encounter-check,consumer}.mjs`. `npm --prefix packages/cli run test:encounter`는 사례 A의 원본 JSON과 YAML을 격리해서 검증·컴파일하고 각 파일에 새 세션을 연다. 설치 시험에서는 제작자가 작성한 `encounter.ts`도 공개 패키지로 실행해 세 IR과 같은 고정 기대값을 대조한다. CLI 입력은 데이터로만 읽는다.
+- `artifacts/cli/phase-e5-direct.log`에서 두 파일 통과. `phase-e5-stage.Jg5MKXt7`에서는 사례 A를 통과했던 코어의 기존 `dist/core`와 package.json을 복사해 원본과 대조하고, `npm --prefix packages/cli run build`로 만든 CLI tar를 풀어 독립 경로에서 매 명령을 새 Node 프로세스로 실행했다. `phase-e5-linked.log`에서 TypeScript·JSON·YAML 모두 8개 선언 중 4개 배치, Rowan 120→100과 Gate 100→0, `target.depleted`·`input.component`·`input.field`, 확정 이벤트 두 개, Living Mira·Rowan이 일치했다. 매 단계 모든 값과 입력 파일을 검사하고 거절 시 세션 파일의 동일성도 확인했다.
+- 이 비교는 새 코어 tar를 설치한 `test:consumer`와 구분한다. 해당 tar는 아직 없다. 새 관계 작업본을 확인한 `phase-e5-live-types.log`에서 `journal.ts`가 `batch`·`atRevision`에 개체 ID를 가정해 실패했다. 다음은 EML-4·6에서 원자적 구조 변경을 기록하고 거절 시 이전 이력과 예약을 보존하는 일이다.
+
 ## 2026-12-20 KST · E4 · 선언 질의와 중첩 필드 조건 (EML-3·5·8, 사례 A)
 
 - `src/{entities,query}.ts`에서 `get entities --named Living`을 코어의 `Simulation.select`에 연결했다. 등록한 순서와 제한을 보존하고 추가 조건은 결과에 적용한다. 구성 보유 여부는 아키타입과 `query()`에서, 수치 조건·정렬은 해당 필드에서 읽는다. `--where 'Health.current > 0' --select Health.current --sort Health.current:desc`의 표시용 경로는 질의 선언에서 컴포넌트와 토큰 배열로 분리한다. 잘못된 경로와 빈 결과를 구별한다.

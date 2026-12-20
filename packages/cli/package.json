@@ -48,6 +48,7 @@
     "bench:authoring": "node build.mjs && node tests/authoring-bench.mjs",
     "check": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
+    "test:encounter": "node --import tsx tests/encounter.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
     "test:consumer": "node build.mjs && node tests/consumer.mjs",
     "test:browser": "node build.mjs && node tests/consumer.mjs --browser",
