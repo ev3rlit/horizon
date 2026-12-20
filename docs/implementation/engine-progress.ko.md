@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 음량계와 수직 운동 선언을 검사기·언어 도구·Studio·CLI에서 공유
+
+- `f49dafd` 이후 `src/engine/{domains/motion,language/index,review}.ts`·`scripts/inspect-game.ts`·`src/studio/SourceInspector.tsx`에 `meter`와 `verticalBody` 원문 검사를 연결했다. 정적 검사에서는 시계와 분석 방식만 확인하고 재생한 뒤에만 단위가 있는 값을 읽는다. 소리 입력이 없으면 진폭은 초깃값 0이다. 운동 중 산술 한계가 발생하면 원문의 높이나 속도에 연결한다.
+- `artifacts/engine/part-review-red.log`에서 두 원문 타입이 누락됐고 `part-cli-red.log`에서 별도 CLI가 결과를 거부했다. `packages/cli/src/{core,review}.ts`에 엔진의 `partSummarySchema`를 연결했다. 공개 내보내기 한 줄만 별도 패치로 분리하고 다른 CLI 작업은 범위에서 제외했다. `tests/composition-part-review.test.ts`, `packages/cli/tests/part-review.test.ts`와 `docs/language-server.ko.md`를 갱신했다.
+- `part-{review-core,types,cli,compose,isolated}.log`에서 타입·코어 빌드, JSON·YAML 6건, 별도 CLI 15건, 합성 458건 통과. 분리본에서도 두 타입 검사, 콘솔과 엔진 8건, 월드 9개 통과. 다음 작업은 실제 `everlight-lsp`와 Studio 작업자를 열고 원문, 오류 위치, 수정 후 재실행과 작업자 해제를 검사하는 것이다. 설치 패키지와 전체 검사는 이 통합 뒤 실행한다.
+
 ## 2026-12-20 KST · 배포 후에도 연결 조건을 지키는 ECS 구조 편집
 
 - `a3b4455` 뒤 `src/engine/composition/{plan,ports,schema,structure}.ts`와 `signals/{index,ports,schema}.ts`를 수정했다. `requiresPorts`와 `requiresPortsResult`가 규칙이 사용하는 공개 포트의 조건을 데이터로 남긴다. 신호 컴파일러는 사용 방향별로 중복을 제거해 규칙에 기록한다. 일반 게임 컴파일러가 실제 읽기·쓰기와 대조하므로 별도 연결 원문 없이 교체를 검사한다. 공급자가 별도로 공개하지 않은 칸의 동작은 그대로 유지했다.

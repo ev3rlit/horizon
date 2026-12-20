@@ -1,8 +1,10 @@
+import { z } from 'zod'
 import { declarationSource, type Diagnostic } from './authoring.js'
 import { asIssue, causedBy, issue, type EngineIssue } from './result.js'
 import {
   compileGame,
   expandGame,
+  game,
   ref,
   restoreGame,
   type GamePlan,
@@ -14,9 +16,15 @@ import { compileScenario, type ScenarioSources } from './scenario.js'
 import { defineWorld } from './world.js'
 import { compileNetwork, inspectRoom, type RoomSummary } from './network/index.js'
 import type { registry as createRegistry, PluginLock } from './plugins/index.js'
-import { compileDomain } from './domains/index.js'
+import {
+  compileDomain,
+  compileMeter,
+  compileMotion,
+  meterSchema,
+  motionSource,
+} from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
-import { measureKindSchema, measureResult, type Quantity } from './units/index.js'
+import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
@@ -24,6 +32,11 @@ import { seconds } from './chrono/units.js'
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
 export type ReviewRequest = ReviewInput & { through?: number }
+const reading = quantitySchema.omit({ kind: true }).extend({ target: z.string().min(1) })
+export const partSummarySchema = meterSchema.pick({ id: true, clock: true }).extend({
+  analysis: meterSchema.shape.analysis.optional(),
+  values: z.array(reading).optional(),
+})
 export type ReviewFailure = {
   ok: false
   error: EngineIssue
@@ -46,6 +59,8 @@ type Linked = {
     | 'trials'
     | 'measure'
     | 'signals'
+    | 'meter'
+    | 'verticalBody'
   entities: number
   rules: number
   plugins?: PluginLock
@@ -54,10 +69,11 @@ type Linked = {
   streaming?: StreamSummary
   trials?: { runs: number; signals: number }
   measure?: Quantity
+  part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
     clocks: number
-    values?: (Pick<Quantity, 'unit' | 'value'> & { target: string })[]
+    values?: z.infer<typeof reading>[]
   }
 }
 export type Validation = ReviewFailure | Linked
@@ -98,6 +114,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     }
     const source = 'read' in input ? input : read(input)
     let wiring: SignalPlan | undefined
+    let part: Linked['part']
     let links: SignalPlan['links'] | undefined
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
@@ -141,6 +158,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           entities: run.ir.entities.length,
           rules: run.graph.rules.length,
           ...(lock && { plugins: lock }),
+          ...(part && { part }),
           ...(links && {
             signals: {
               bindings: links.length,
@@ -159,6 +177,17 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!execute) return linked
         const step = run.tryAdvanceTo(time)
         if (!step.ok) return failure(step.error)
+        if (part) {
+          const { id } = part
+          const read = (key: string, unit: Quantity['unit']) => ({
+            target: id + '.' + key,
+            value: run.read(ref(id, key)),
+            unit,
+          })
+          part.values = part.analysis
+            ? [read('amplitude', 'normalized')]
+            : [read('height', 'm'), read('velocity', 'm/s'), read('gravity', 'm/s2')]
+        }
         if (links && linked.signals) {
           linked.signals.values = links.slice(0, 8).map(({ target, output }) => {
             // Component and entity IDs exclude the address separator.
@@ -274,6 +303,13 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         }
         plan = compileGame(score.game)
         inputs = score.inputs ?? []
+      } else if (tag === 'meter' || tag === 'verticalBody') {
+        const compiled = tag === 'meter' ? compileMeter(doc) : compileMotion(doc)
+        const { ir } = compiled
+        kind = ir.kind
+        part = { id: ir.id, clock: ir.clock, ...(ir.kind === 'meter' && { analysis: ir.analysis }) }
+        if (kind === 'verticalBody') source.trace('entities', 0, ['id'], motionSource)
+        plan = compileGame(game(compiled.entity))
       } else if (tag === 'signals') {
         kind = 'signals'
         wiring = compileSignals(doc)

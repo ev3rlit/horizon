@@ -19,6 +19,8 @@ import { worldSchema } from '../world.js'
 import { networkSchema } from '../network/schema.js'
 import { roomSchema } from '../network/room-state.js'
 import { domainSchema } from '../domains/schema.js'
+import { meterSchema } from '../domains/audio.js'
+import { motionSchema } from '../domains/motion.js'
 import { scenarioSchema } from '../scenario.js'
 import { saveSchema, persistenceSchema } from '../persistence/schema.js'
 import { intentSchema, editSchema } from '../intent/schema.js'
@@ -45,6 +47,8 @@ const linked = new Set<z.ZodType>([
   networkSchema,
   roomSchema,
   domainSchema,
+  meterSchema,
+  motionSchema,
   scenarioSchema,
   saveSchema,
   snapshotSchema,
@@ -60,6 +64,8 @@ const tagged = new Map<string, z.ZodType>([
   ['network', networkSchema],
   ['everlight.room', roomSchema],
   ['domain', domainSchema],
+  ['meter', meterSchema],
+  ['verticalBody', motionSchema],
   ['scenario', scenarioSchema],
   ['everlight.save', saveSchema],
   ['everlight.snapshot', snapshotSchema],
@@ -88,6 +94,8 @@ function schemaOf(doc: unknown, name: string) {
     if ('kind' in doc && typeof doc.kind === 'string' && tagged.has(doc.kind))
       return tagged.get(doc.kind)!
     if (/\.signals\./.test(name)) return signalsSchema
+    if (/\.meter\./.test(name)) return meterSchema
+    if (/\.motion\./.test(name)) return motionSchema
     if (/\.measure\./.test(name)) return measureSchema
     if ('terrain' in doc) return worldSchema
     if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema

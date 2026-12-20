@@ -35,6 +35,8 @@ const labels = {
   trials: '반복 실험',
   measure: '단위 계산',
   signals: '신호 연결',
+  meter: '음량계',
+  verticalBody: '수직 운동',
   streaming: '구역 선언',
 }
 const matches = { generated: '생성한 호출', ancestor: '상위 선언', syntax: '문법', exact: '원문' }
@@ -95,6 +97,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const first = Math.floor(scroll / leading)
   const busy = state === 'busy'
   const result = typeof state === 'object' && 'ok' in state ? state : undefined
+  const readings = result?.ok ? (result.signals?.values ?? result.part?.values) : undefined
   const diagnostics = useMemo(
     () => diagnosticPage(result && !result.ok ? result.locations : []),
     [result],
@@ -424,6 +427,22 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.part && (
+                <>
+                  <dt>시계</dt>
+                  <dd>{result.part.clock.id}</dd>
+                  <dt>갱신 주기</dt>
+                  <dd>
+                    {result.part.clock.trigger.window}초에 {result.part.clock.trigger.count}회
+                  </dd>
+                  {result.part.analysis && (
+                    <>
+                      <dt>측정 방식</dt>
+                      <dd>{result.part.analysis.kind === 'rms' ? 'RMS' : '피크'}</dd>
+                    </>
+                  )}
+                </>
+              )}
               {result.measure && (
                 <>
                   <dt>계산 결과</dt>
@@ -506,17 +525,20 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <dd>{result.recovered}</dd>
                 </>
               )}
-              {result.signals?.values && (
+              {readings && (
                 <>
-                  <dt className="source-packages">검사 시각의 값</dt>
+                  <dt className="source-packages">
+                    {result.kind === 'meter' ? '초깃값 · 소리 입력 없음' : '검사 시각의 값'}
+                  </dt>
                   <dd className="source-packages">
-                    {result.signals.values.map(({ target, value, unit }) => (
+                    {readings.map(({ target, value, unit }) => (
                       <span key={target} data-signal>
-                        {target} · {value} {unit === 'm/s2' ? 'm/s²' : unit}
+                        {target} · {Number(value.toPrecision(12))}{' '}
+                        {unit === 'm/s2' ? 'm/s²' : unit === 'normalized' ? '(정규화)' : unit}
                       </span>
                     ))}
-                    {result.signals.bindings > result.signals.values.length && (
-                      <span>외 {result.signals.bindings - result.signals.values.length}개</span>
+                    {result.signals && result.signals.bindings > readings.length && (
+                      <span>외 {result.signals.bindings - readings.length}개</span>
                     )}
                   </dd>
                 </>

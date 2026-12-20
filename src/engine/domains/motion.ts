@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { attempt, EngineFault, issue, type Result } from '../result.js'
+import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { id, type Entity } from '../composition/schema.js'
 import { add, bounds, component, entity, multiply, ref, rule, set, when } from '../composition/dsl.js'
 import { frequencyOf } from '../composition/frequency.js'
@@ -31,6 +31,19 @@ export const motionOptions = motionSchema
   .omit({ kind: true, version: true })
   .extend({ velocity: measureSchema.default(quantity('m/s', 0)) })
 export type Motion<C extends Cadence = Cadence> = z.infer<typeof motionSchema> & { clock: C }
+
+/** Project only generated ECS paths. Arithmetic during integration belongs
+ * to the position or velocity being advanced, never to the other assignment. */
+export function motionSource(path: SourcePath): SourcePath {
+  if (path[0] !== 'entities' || path[1] !== 0) return path
+  if (path[2] === 'components' && typeof path[3] === 'number')
+    return [['height', 'velocity', 'gravity'][path[3]] ?? 'id']
+  if (path[2] === 'rules' && path[3] === 0) {
+    if (path[4] === 'effects') return [path[5] === 0 ? 'height' : 'velocity']
+    return ['clock']
+  }
+  return ['id']
+}
 export type VerticalOptions = {
   height: Measure<'m'>
   velocity?: Measure<'m/s'>

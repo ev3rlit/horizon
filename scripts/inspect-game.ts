@@ -43,6 +43,7 @@ import {
   compileDomain,
   compileMeter,
   compileMotion,
+  motionSource,
   domainSchema,
   meterSchema,
   motionSchema,
@@ -647,7 +648,7 @@ async function inspect() {
       : tag === 'verticalBody'
         ? compileMotion(document)
         : undefined
-  project = wiring?.sourcePath
+  project = tag === 'verticalBody' ? motionSource : wiring?.sourcePath
   const plan =
     wiring?.game ??
     (part && compileGame(game(part.entity))) ??
