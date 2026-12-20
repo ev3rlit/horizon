@@ -56,19 +56,13 @@ export const rigRecipes = [
       const files = comparisonInputs(env)
       const main = await readSource(files, args)
       const parts = main.interpret(rigSchema.parse)
-      if (args.motion) {
-        const extra = await readOperand(files, args.motion, 'motion')
-        return link(
-          overlaidSource(main.diagnose, ['motion'], extra.diagnose),
-          parts.skeleton,
-          extra.interpret(motion.parse),
-        )
-      }
-      const extra = await readOperand(files, args.skeleton!, 'skeleton')
-      return link(
-        overlaidSource(main.diagnose, ['skeleton'], extra.diagnose),
-        extra.interpret(skeleton.parse),
-        parts.motion,
+      // Replace just the selected part. Rebuilding from the original pair
+      // would silently discard existing constraints or future sibling fields.
+      const key = args.motion ? 'motion' : 'skeleton'
+      const extra = await readOperand(files, args[key]!, key)
+      return located(
+        overlaidSource(main.diagnose, [key], extra.diagnose),
+        () => unwrap(compileRigResult({ ...parts, [key]: extra.value })).ir,
       )
     },
   }),

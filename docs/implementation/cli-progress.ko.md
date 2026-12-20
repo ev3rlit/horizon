@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H114b-1 · 동작이나 계층을 바꿔도 관절 제약 보존
+
+- `packages/cli/src/rig-authoring.ts`, `tests/rig-replace.test.ts`. 코어에서 `rigSchema.constraints`와 `constrain`을 추가했다. 이전 조립기가 두 부분으로 새 리그를 만들면 `compose rig -f arm.rig.json --motion -`의 결과에서 `constraints`가 소실됐다. 선택한 필드만 교체하고 `compileRigResult`로 전체 문서를 다시 연결한다. 변경하지 않은 참조의 실패 위치는 원래 리그 파일을 유지한다.
+- 수정 전 회귀 테스트에서 `reach` 선언 누락을 재현했다. 수정 후 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{rig,rig-replace,rig-review}.test.ts` 9건 통과. 양쪽을 각각 바꿔도 손목 위치 0.9m 유지. 손잡이가 없는 새 계층은 `animation.joint`와 `constraints[0].target`으로 실패하며 원문 바이트 유지. 직전 `2fb3c57`에서 전체 `node --import tsx --test packages/cli/tests/*.test.ts` 569건 통과. 새 보존 테스트는 이 수에 포함되지 않는다.
+- 다음은 격리 사본에서 검증한 `trace rig`를 반영하고 표본 순서와 취소를 다시 확인하는 것이다. 새 코어의 `plan.trace`와 제약 작성·설치본 대조도 이어간다.
+
 ## 2026-12-20 KST · H114b · 채널 연결과 리그 조립, 시각별 관절 조회
 
 - `packages/cli/src/{index,core-animation,joint-contracts,skeletons,motion-driver,blend-trees,rig-authoring,rigs}.ts`, `tests/{rig.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create rig`는 관절과 동작을 연결한다. `compose rig`는 한쪽만 교체한다. 실제 `rigResult`와 `compileRigResult`로 검증·컴파일하고 `inspect`와 `query`는 같은 계획을 읽는다. 블렌드 트리와 구동값 규칙을 공유한다. 입력 문서 두 개에 걸친 오류의 리그 경로와 원문 범위를 따로 남긴다.
