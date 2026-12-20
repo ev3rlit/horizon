@@ -16,6 +16,7 @@ import { App } from './App'
 import { Room } from './host/room'
 import { Sessions } from './host/sessions'
 import { Projects } from './host/projects'
+import { starter } from './model/personal'
 
 type Project = Desk & { world: World; original?: SourceFile }
 export async function prepare(file?: File): Promise<Result<Project>> {
@@ -98,22 +99,13 @@ export function mount(root: Root, initialProject: Project) {
   const projects: Projects = new Projects(
     current.editor,
     window.everlightProject,
-    async ({ world, original }, path) => {
-      const name = original.name.split('/').at(-1)!
-      const workspace = projectDesk(initial, world, name)
-      if (path) workspace.documents.world = path
-      // Preserve a valid binding of the starter desk. Unknown worlds start
-      // with their own features; restoration validates pins independently.
-      for (const slot of workspace.objects) {
-        const source = initial.objects.find((o) => o.id === slot.id)?.target
-        if (
-          slot.kind === 'inspector' &&
-          source?.id &&
-          world.architecture.features.some((f) => f.id === source.id)
-        )
-          slot.target = { kind: 'feature', id: source.id }
+    async ({ world, original }, path, restored) => {
+      const desk = restored?.desk ?? starter(world, original.name, path)
+      const next = session({ ...desk, world, original })
+      if (restored) {
+        Object.assign(next.editor.selections, restored.selections)
+        next.editor.focusTab(restored.activeTab)
       }
-      const next = session({ workspace, notes: emptyNotes(), world, original })
       try {
         await next.scene.install(world, true)
       } catch (error) {
@@ -133,8 +125,20 @@ export function mount(root: Root, initialProject: Project) {
       }
     },
   )
-  show()
-  if (projects.host) void projects.host.run({ kind: 'ready' }).catch((error) => projects.report(error))
+  let disposed = false
+  if (projects.host) {
+    const host = projects.host
+    root.render(
+      <div className="project-open">
+        <span role="status">프로젝트 확인 중…</span>
+      </div>,
+    )
+    void projects.restore().finally(() => {
+      if (disposed) return
+      if (!serial) show()
+      void host.run({ kind: 'ready' }).catch((error) => projects.report(error))
+    })
+  } else show()
   if (new URLSearchParams(location.search).has('measure')) {
     Object.assign(window, {
       editorMetrics: () => ({
@@ -149,11 +153,16 @@ export function mount(root: Root, initialProject: Project) {
         layoutChanged: projects.layoutChanged,
         pending: projects.drafts,
         external: projects.external?.kind,
+        recovery: projects.recovery?.code,
+        explorer: projects.folder?.explorer,
+        selections: { ...current.editor.selections },
+        notes: current.editor.notes,
         diskHash: projects.file?.hash,
       }),
     })
   }
   return () => {
+    disposed = true
     projects.dispose()
     current.dispose()
   }

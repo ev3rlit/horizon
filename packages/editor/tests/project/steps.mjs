@@ -14,15 +14,34 @@ export async function setCopy({ app, report }, filePath) {
   }, filePath ?? null)
   ;(report.copies ??= []).push({ substituted: true, canceled: !filePath })
 }
-export async function quit({ app, child, report }) {
+export async function quit({ app, child, page, report }) {
+  // Playwright's ElectronApplication.close calls app.quit and detaches the
+  // Node inspector. Sending another quit during shutdown can strand the inspector.
+  const start = Date.now()
+  const closed = page.isClosed() ? Promise.resolve() : page.waitForEvent('close', { timeout: 45000 })
   const exit =
     child.exitCode === null && child.signalCode === null ? once(child, 'exit') : Promise.resolve()
-  const timer = setTimeout(() => child.kill('SIGKILL'), 20000)
+  const timer = setTimeout(() => {
+    report.timedOutMs = Date.now() - start
+    child.kill('SIGKILL')
+  }, 120000)
   try {
-    if (child.exitCode === null) await Promise.all([app.close(), exit])
+    const shutdown = child.exitCode === null && !child.signalCode ? app.close() : Promise.resolve()
+    await Promise.all([
+      closed.then(() => {
+        report.windowClosedMs = Date.now() - start
+      }),
+      shutdown,
+      exit,
+    ])
     assert.equal(child.exitCode, 0)
     assert.equal(child.signalCode, null)
-    report.normalExit = { pid: child.pid, code: child.exitCode, signal: child.signalCode }
+    report.normalExit = {
+      pid: child.pid,
+      code: child.exitCode,
+      signal: child.signalCode,
+      elapsedMs: Date.now() - start,
+    }
   } finally {
     clearTimeout(timer)
   }
@@ -34,8 +53,29 @@ export async function saved(page, value) {
   }, value)
   await settle(page)
 }
+export async function splitWorkspace(page) {
+  const tab = (name) => page.getByRole('tab', { name, exact: true })
+  await click(page, '새 캔버스')
+  await page.waitForFunction(() => window.editorMetrics().views[1]?.draws > 0)
+  await tab('캔버스 2').dblclick()
+  const title = page.getByRole('textbox', { name: '캔버스 이름' })
+  await title.fill('북쪽 능선')
+  await title.press('Enter')
+  await tab('북쪽 능선').waitFor()
+  await tab('캔버스 1').click()
+  await tab('북쪽 능선').click()
+  await click(page, '오른쪽으로 분할')
+  await page.waitForFunction(() => document.querySelectorAll('canvas.scene').length === 2)
+  await settle(page)
+  assert.equal(await page.locator('canvas.scene:visible').count(), 2)
+  assert.equal((await stats(page)).workspace.layout.kind, 'split')
+}
+export function resumeState(data) {
+  const { path, documentId, project, explorer, activeTab, workspace, notes, targets, selections } = data
+  return { path, documentId, project, explorer, activeTab, workspace, notes, targets, selections }
+}
 
-export async function choose({ app, page, report }, folder) {
+export async function choose({ app, page, report }, folder, trigger = '프로젝트 폴더 열기') {
   // Replace just the OS response. The real button, preload, trusted frame,
   // main process and filesystem stay in the path.
   await app.evaluate(({ dialog }, folder) => {
@@ -47,7 +87,7 @@ export async function choose({ app, page, report }, folder) {
       return { canceled: !folder, filePaths: folder ? [folder] : [] }
     }
   }, folder ?? null)
-  await click(page, '프로젝트 폴더 열기')
+  await click(page, trigger)
   const details = await app.evaluate(() => globalThis.selection)
   assert.deepEqual(details?.properties, ['openDirectory'])
   ;(report.dialogs ??= []).push({ ...details, substituted: true, canceled: !folder })

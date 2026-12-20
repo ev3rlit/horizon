@@ -1,4 +1,5 @@
 import { EngineFault, issue, type EngineIssue, type Result } from '../../../../src/engine/result'
+import type { Personal } from '../model/personal'
 
 export interface FileEntry {
   kind: 'file' | 'folder'
@@ -26,7 +27,10 @@ export type Write = {
 type Receipt = Omit<Write, 'session' | 'text'> & { identity: string }
 type Scope = { session: string }
 type Commands = {
-  choose: [object, Scope & { manifest?: string }]
+  choose: [object, Scope & { manifest?: string; state?: never }]
+  resume: [object, (Scope & { manifest?: string; state: Personal }) | null]
+  remember: [Scope & { documentId: string; state: Personal }, void]
+  forget: [object, void]
   list: [Scope, FileEntry[]]
   read: [Scope & { path: string }, Snapshot]
   relink: [Scope & Pick<Snapshot, 'documentId' | 'path' | 'identity'> & { from: string }, Snapshot]

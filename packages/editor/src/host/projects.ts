@@ -5,6 +5,7 @@ import type { Editor } from '../model/editor'
 import { checkpoint } from '../model/changes'
 import { encodeWorld, planSave } from '../model/storage'
 import { pendingPlan } from '../model/pending'
+import { capture, starter, resumeDesk, missingPins, type Restored } from '../model/personal'
 import { inspectDisk, invalid, locate, missing, type Conflict, type External } from '../model/reconcile'
 import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
@@ -18,13 +19,15 @@ export type Folder = {
   explorer: ExplorerState
 }
 export type Staged = { editor: Editor; publish: () => void; dispose: () => void }
-type Stage = (input: ReturnType<typeof openWorld>, path?: string) => Promise<Staged>
+type Stage = (input: ReturnType<typeof openWorld>, path?: string, restored?: Restored) => Promise<Staged>
 type Prompt = { target: string; resolve: (allow: boolean) => void; closing: boolean }
 
 export class Projects {
   folder?: Folder
   file?: Snapshot
   error?: EngineIssue
+  recovery?: { code: string; message: string }
+  profileFailure?: { error: EngineIssue; resolve: (skip: boolean) => void }
   retryPath?: string
   focusPath?: string
   opening = false
@@ -238,7 +241,38 @@ export class Projects {
     try {
       if (this.opening || this.prompt || this.closing) return
       this.closing = true
-      allow = await this.leave(reason === 'quit' ? '앱 종료' : '창 닫기', true)
+      if (!(await this.leave(reason === 'quit' ? '앱 종료' : '창 닫기', true))) return
+      const { folder, file, editor } = this
+      if (folder && file) {
+        const version = editor.game
+        const pending = this.drafts
+        try {
+          const state = capture(editor, file.path, folder.explorer)
+          await request(host, {
+            kind: 'remember',
+            session: folder.session,
+            documentId: file.documentId,
+            state,
+          })
+        } catch (error) {
+          const skip = await new Promise<boolean>((resolve) => {
+            this.profileFailure = { error: asIssue(error, 'effect', 'profile.save'), resolve }
+            editor.notify()
+          })
+          this.profileFailure = undefined
+          editor.notify()
+          if (!skip) return
+        }
+        if (
+          editor !== this.editor ||
+          version !== editor.game ||
+          pending !== this.drafts ||
+          this.saving ||
+          editor.busy
+        )
+          return
+      }
+      allow = true
     } catch (error) {
       this.report(error)
     } finally {
@@ -250,7 +284,7 @@ export class Projects {
   private async leave(target: string, closing = false) {
     if (this.writes && !(await this.writes)) return false
     if (!(await this.editor.settled()).ok) return false
-    if (!this.unsaved) return true
+    if (!this.unsaved || (closing && this.folder && !this.dirty && !this.drafts)) return true
     return new Promise<boolean>((resolve) => {
       this.prompt = { target, resolve, closing }
       this.editor.notify()
@@ -404,15 +438,41 @@ export class Projects {
       if (this.refreshing) this.changed()
     }
   }
-  async choose() {
-    if (!this.host || this.opening) return
+  restore() {
+    return this.connect(true)
+  }
+  choose() {
+    return this.connect(false)
+  }
+  async reset() {
+    const { host, file, folder, editor } = this
+    if (!host) return
+    try {
+      if (folder && file) {
+        const result = editor.openLayout(starter(editor.game.world, file.path, file.path).workspace)
+        if (!result.ok) throw new EngineFault(result.error)
+        folder.explorer = initialExplorer(file.path)
+      } else await request(host, { kind: 'forget' })
+      this.recovery = undefined
+      this.report()
+    } catch (error) {
+      this.report(error)
+    }
+  }
+  private async connect(restore: boolean) {
+    if (!this.host || this.opening || this.closing) return
     const host = this.host
     const generation = ++this.generation
     this.opening = true
     this.report()
     let candidate: string | undefined
     try {
-      const { session, manifest } = await request(host, { kind: 'choose' })
+      const selected = restore
+        ? await request(host, { kind: 'resume' })
+        : await request(host, { kind: 'choose' })
+      if (!selected) return
+      const { session, manifest } = selected
+      const state = 'state' in selected ? selected.state : undefined
       candidate = session
       const snapshots = new Map<string, Snapshot>()
       const checked = await checkProject(manifest, async (path) => {
@@ -428,12 +488,47 @@ export class Projects {
         entries,
         explorer: initialExplorer(checked.value.entrypoints.world),
       }
-      const file = snapshots.get(checked.value.entrypoints.world)!
+      const path = state?.path ?? checked.value.entrypoints.world
+      const file = snapshots.get(path) ?? (await request(host, { kind: 'read', session, path }))
       if (generation !== this.generation) return
-      const opened = await this.replace(file, folder, generation)
-      if (opened) candidate = undefined
+      let restored: Restored | undefined
+      if (state) {
+        try {
+          restored = resumeDesk(state, path, entries)
+          folder.explorer = restored.explorer
+        } catch {
+          folder.explorer = initialExplorer(path)
+        }
+      }
+      const opened = await this.replace(file, folder, generation, restored)
+      if (opened) {
+        candidate = undefined
+        if (state && !restored)
+          this.recovery = {
+            code: 'profile.layout',
+            message: '개인 배치가 유효하지 않아 기본 배치로 열었습니다.',
+          }
+        if (restored) {
+          const missing = missingPins(restored.desk, this.editor.game.world)
+          if (missing.length)
+            this.recovery = {
+              code: 'profile.pin',
+              message: '고정한 대상을 찾지 못했습니다. ' + missing.join(', '),
+            }
+        }
+      }
     } catch (error) {
-      if (generation === this.generation && asIssue(error).kind !== 'cancelled') this.report(error)
+      if (generation === this.generation) {
+        const problem = asIssue(error, 'effect', 'profile.open')
+        if (restore)
+          this.recovery = {
+            code: problem.code,
+            message:
+              '지난 프로젝트를 다시 열 수 없습니다. ' +
+              (problem.message ?? '파일과 접근 권한을 확인하세요.'),
+          }
+        else if (problem.kind !== 'cancelled') this.report(error)
+      }
     } finally {
       if (candidate) await host.run({ kind: 'release', session: candidate }).catch(() => {})
       this.opening = false
@@ -465,9 +560,10 @@ export class Projects {
     file: Pick<Snapshot, 'path' | 'text'> | Snapshot,
     folder: Folder | undefined,
     generation: number,
+    restored?: Restored,
   ) {
     const source = openWorld(file)
-    const next = await this.stage(source, folder ? file.path : undefined)
+    const next = await this.stage(source, folder ? file.path : undefined, restored)
     const previous = this.folder
     let published = false
     try {
@@ -483,6 +579,7 @@ export class Projects {
       this.file = 'documentId' in file ? file : undefined
       this.external = undefined
       this.editor = next.editor
+      this.recovery = undefined
       this.saved = this.editor.game.world
       this.savedRevision = 0
       this.failedSave = false
@@ -508,6 +605,7 @@ export class Projects {
     this.generation++
     if (this.timer) clearTimeout(this.timer)
     this.stop?.()
+    this.profileFailure?.resolve(false)
     this.answer(false)
     const folder = this.folder
     this.folder = undefined

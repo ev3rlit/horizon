@@ -1,5 +1,24 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 14:24 KST · M1.5 · 통과
+
+- `desktop/project-profile.cjs`, `src/model/personal.ts`, `src/host/{projects,project-host}.ts`, `src/session.tsx`, `ui/ProjectActions.tsx`와 좁은 인스펙터 스타일을 연결했다. 종료 때 공유 파일을 수정하지 않고 마지막 한 프로젝트의 개인 배치·문서·탭·선택·탐색기만 보관한다. 재시작은 별도 프로세스에서 Manifest·경로·디스크를 다시 읽고 새 권한을 받는다. 비정상 종료 초안 복구, 카메라·실행 이력의 영구 보관은 범위 밖이다.
+- Apple Silicon / Electron 45.7.0 / WebGPU apple metal-3. `build=$(cat artifacts/editor/project-explorer/05-resume/snapshot.txt)` 이후 [명령](../../artifacts/editor/project-explorer/05-resume/standalone-repeat.cmd)으로 재현. [두 프로세스의 배치, 개인 상태와 화면](../../artifacts/editor/project-explorer/resume-standalone-i5SfeN/)에서 JSON을 다시 읽어 584/470 복원. [여섯 복구 사례](../../artifacts/editor/project-explorer/recovery-standalone-TNQZLy/outcomes.json)는 루트 이동·권한 상실·설정 손상·고정 대상 삭제·배치 손상·마지막 문서 삭제에 대응했다. 파일 보존, 재선택, 기본 배치와 [사라진 고정 대상 명시](../../artifacts/editor/project-explorer/recovery-standalone-TNQZLy/missing.png) 확인. 14 PID 모두 종료 코드 0, 오류 없음.
+- 개발판의 이전 실패를 `RECOVERY_CASE=missing npm --prefix packages/editor run test:project-recovery`로 [재시험](../../artifacts/editor/project-explorer/recovery-dev-8898cJ/electron.json)했다. PID 91766은 앱 quit 이벤트 2409ms, 프로세스 종료 관측 33734ms, PID 92573은 2075ms와 5642ms였다. 둘 모두 종료 코드 0이다. 종료 이벤트 이후 대기 원인은 확정하지 않았다. 개발판 전체 재실행도 이어간다. [타입 및 단위 시험](../../artifacts/editor/project-explorer/05-resume/final-units.log) 75+52 통과. 기존 병렬 작업의 코어·CLI 및 main 플래그는 포함하지 않았다.
+- 다음 명령은 `EDITOR_BUILD_ROOT="$build" NATIVE_GPU=1 node packages/editor/tests/project/acceptance.mjs`다. 독립 앱에서 저장 전후의 전체 선언과 완전 종료 후 탭 및 510/470을 비교한다.
+
+## 2026-12-20 14:20 KST · M1.5 · 진행 중
+
+- [독립 앱 반복](../../artifacts/editor/project-explorer/05-resume/standalone-repeat.log)에서 정상 재개와 여섯 복구 시험 전체가 성공했다. [재개 2회](../../artifacts/editor/project-explorer/resume-standalone-i5SfeN/electron.json)와 [복구 12회](../../artifacts/editor/project-explorer/recovery-standalone-TNQZLy/electron.json) 모두 GPU 오류 없이 정상 종료했다. Node 24.18.0 에디터 타입 검사, 기본 75개·프로젝트 52개 [통과](../../artifacts/editor/project-explorer/05-resume/final-units.log).
+- 개발판을 다시 실행한 결과 폴더 이동, 권한, 손상 설정 복구는 통과했다. 사라진 고정 대상은 [복원과 초기화](../../artifacts/editor/project-explorer/recovery-dev-I7UP6k/missing-recovered.png) 이후 창은 닫혔지만 PID 88745가 60초 후에도 남아 [실패](../../artifacts/editor/project-explorer/recovery-dev-I7UP6k/electron.json)했다. 중복 종료를 제거해도 지연이 발생한다. 1초 동안 수집한 [스택](../../artifacts/editor/project-explorer/05-resume/missing-dev.sample)의 주 스레드는 mach_msg 대기 중이었다. 다른 시험 PID 89108은 창 닫힘 121ms, 종료 43242ms 후 코드 0이었다. 단일 원인 추정은 유보한다.
+- 시험에서만 Electron의 before-quit / closed / will-quit / quit 관찰값을 추가한다. 창 45초와 별도로 프로세스가 정상 종료하는지 120초까지 측정한다. 강제 종료는 언제나 실패다. 다음 명령은 `RECOVERY_CASE=missing npm --prefix packages/editor run test:project-recovery`다. 종료 이벤트와 프로세스 종료 간 대기 시간을 확인하고 개발판 전체 사례를 재실행한다.
+
+## 2026-12-20 14:15 KST · M1.5 · 진행 중
+
+- 이전 종료 경로에서 독립 앱 PID 72631도 창 닫힘(135 ms) 이후 45초 안에 프로세스가 끝나지 않아 강제 종료했다. [실패](../../artifacts/editor/project-explorer/resume-standalone-svRHsG/electron.json). 로컬 Playwright의 ElectronApplication.close 구현이 이미 app.quit을 호출하는 것을 확인했다. tests/project/steps.mjs에서 이중 요청을 없애고 한 번만 종료를 요청한다. 창 닫힘과 PID 종료를 둘 다 기다리며 타임아웃 강제 종료는 계속 실패로 처리한다. 당시 전체 시스템 부하도 높아 단일 원인으로 단정하지 않는다.
+- `EDITOR_MODE=standalone EDITOR_BUILD_ROOT="$build" NATIVE_GPU=1 DEBUG=pw:browser npm --prefix packages/editor run test:project-resume` [재시험](../../artifacts/editor/project-explorer/05-resume/single-quit.log)에서 디버거 분리 및 PID 80805 → 81039의 코드 0 종료(각 6782 / 4234 ms)를 확인했다. 앱이 꺼진 사이 JSON을 바꿨고 [복원 화면](../../artifacts/editor/project-explorer/resume-standalone-90UExc/resumed.png)에 584/470, 서로 다른 선택 범위, 활성 탭, 두 그룹, 270px 탐색기와 접은 worlds가 보인다. 폭이 좁은 Inspector에서 east-guard와 west-guard가 잘리지 않게 조정했다.
+- 다음 명령은 `EDITOR_MODE=standalone EDITOR_BUILD_ROOT="$build" NATIVE_GPU=1 npm --prefix packages/editor run test:project-recovery`다. 여섯 사례에 대해 사용자 선택 복구와 파일 보존을 확인한다.
+
 ## 2026-12-20 14:11 KST · M1.5 · 진행 중
 
 - `RECOVERY_CASE=denied npm --prefix packages/editor run test:project-recovery`의 [재검증](../../artifacts/editor/project-explorer/recovery-dev-aiwNfp/electron.json)에서 준비 PID 71736의 창은 171 ms 후 닫혔고 프로세스 종료까지 9,228 ms가 걸렸다. 권한을 제거하고 PID 72086에서 [재선택 안내](../../artifacts/editor/project-explorer/recovery-dev-aiwNfp/denied.png)를 확인한 뒤 접근 복구 및 폴더 선택을 거쳐 정상 종료했다. 두 프로세스 모두 코드 0, 시그널 없음이다. 이전 강제 종료의 정확한 원인은 확정하지 않았다.

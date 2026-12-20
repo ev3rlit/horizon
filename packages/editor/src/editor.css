@@ -927,6 +927,40 @@ h2 {
     margin-inline: -10px;
   }
 }
+@container (max-width:255px) {
+  .feature-heading {
+    gap: 4px;
+  }
+  .feature-heading .feature-icon {
+    display: none;
+  }
+  .feature-heading strong {
+    font-size: 14px;
+  }
+  .feature-heading .button {
+    min-width: 26px;
+    padding-inline: 4px;
+  }
+  .inspector-body {
+    padding-block: 10px;
+    gap: 10px;
+  }
+  .field-list {
+    padding-top: 8px;
+    gap: 5px;
+  }
+  .origin > div {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:157px) {
+  .feature-heading {
+    flex-wrap: wrap;
+  }
+  .feature-heading > div {
+    flex: 1 0 100%;
+  }
+}
 @media (max-width: 1150px) {
   .brand span {
     display: none;

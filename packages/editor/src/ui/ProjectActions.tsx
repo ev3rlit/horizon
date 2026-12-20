@@ -8,6 +8,7 @@ import {
   Save,
   Copy,
   Check,
+  PanelsTopLeft,
 } from 'lucide-react'
 import { useRef } from 'react'
 import type { Projects } from '../host/projects'
@@ -78,13 +79,40 @@ export function ProjectActions({ projects, close }: { projects: Projects; close?
               void projects.copy()
             }}
           />
+          <Button
+            icon={PanelsTopLeft}
+            label="기본 배치로 복구"
+            text="기본 배치로 복구"
+            onClick={() => {
+              close()
+              void projects.reset()
+            }}
+          />
         </>
       )}
     </>
   )
 }
 export function ProjectFeedback({ projects }: { projects: Projects }) {
-  const { error, prompt } = projects
+  const { error, prompt, recovery, profileFailure } = projects
+  if (profileFailure)
+    return (
+      <Modal title="개인 설정 저장 실패" close={() => profileFailure.resolve(false)}>
+        <div className="modal-content">
+          <strong>{profileFailure.error.message ?? profileFailure.error.code}</strong>
+          <p>계속 닫으면 이번 배치가 다음 실행에 반영되지 않습니다.</p>
+          <div className="row project-choices">
+            <Button icon={X} label="취소" text="취소" onClick={() => profileFailure.resolve(false)} />
+            <Button
+              icon={X}
+              label="설정 저장 없이 닫기"
+              text="설정 저장 없이 닫기"
+              onClick={() => profileFailure.resolve(true)}
+            />
+          </div>
+        </div>
+      </Modal>
+    )
   if (prompt)
     return (
       <Modal title="변경 내용 확인" close={() => projects.answer(false)}>
@@ -97,13 +125,17 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
             {[
               projects.drafts ? '미확정 입력 ' + projects.drafts + '개' : '',
               projects.dirty ? '저장하지 않은 월드' : '',
-              projects.layoutChanged ? '내보내지 않은 배치' : '',
+              projects.layoutChanged
+                ? prompt.closing && projects.file
+                  ? '개인 배치 자동 저장'
+                  : '내보내지 않은 배치'
+                : '',
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <p>
-            {projects.layoutChanged
+            {projects.layoutChanged && !(prompt.closing && projects.file)
               ? '월드 저장에는 배치가 포함되지 않습니다. 배치를 보관하려면 취소 후 배치 저장을 선택하세요.'
               : '변경 사항을 버리면 되돌릴 수 없습니다.'}
           </p>
@@ -141,6 +173,40 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
     (!error || ['project.conflict', 'project.missing', 'project.changed'].includes(error.code))
   )
     return <ExternalChange projects={projects} change={projects.external} />
+  if (!error && recovery)
+    return (
+      <div className="alert external" role="status" aria-label="작업 복원 안내">
+        <AlertTriangle />
+        <div>
+          <strong>{recovery.message}</strong>
+          <code>{recovery.code}</code>
+        </div>
+        <div className="row project-choices">
+          {!projects.folder && (
+            <Button
+              icon={FolderOpen}
+              label="프로젝트 다시 선택"
+              text="프로젝트 다시 선택"
+              onClick={() => void projects.choose()}
+            />
+          )}
+          <Button
+            icon={PanelsTopLeft}
+            label="기본 배치로 복구"
+            text="기본 배치로 복구"
+            onClick={() => void projects.reset()}
+          />
+          <Button
+            icon={X}
+            label="안내 닫기"
+            onClick={() => {
+              projects.recovery = undefined
+              projects.editor.notify()
+            }}
+          />
+        </div>
+      </div>
+    )
   return error ? (
     <div className="alert" role="alert">
       <AlertTriangle />

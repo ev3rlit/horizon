@@ -57,6 +57,8 @@ export async function scenario(label, test) {
       const flags = [...args, '--user-data-dir=' + userData]
       const app = await launch(flags, executable)
       const child = app.process()
+      const lifecycle = join(tmp, 'events-' + child.pid)
+      const startTime = Date.now()
       const errors = [],
         log = [],
         workers = []
@@ -72,6 +74,18 @@ export async function scenario(label, test) {
       let page
       try {
         page = await app.firstWindow()
+        // Observe native shutdown separately from the child process. The Node
+        // inspector is already detached when Electron emits its final events.
+        await app.evaluate(
+          ({ app, BrowserWindow }, { lifecycle, startTime }) => {
+            const { appendFileSync } = process.getBuiltinModule('node:fs')
+            const record = (event) =>
+              appendFileSync(lifecycle, JSON.stringify({ event, ms: Date.now() - startTime }) + '\n')
+            for (const event of ['before-quit', 'will-quit', 'quit']) app.on(event, () => record(event))
+            BrowserWindow.getAllWindows()[0].once('closed', () => record('closed'))
+          },
+          { lifecycle, startTime },
+        )
         page.setDefaultTimeout(15000)
         page.on('pageerror', (e) => errors.push(e.message))
         page.on('console', (m) => {
@@ -167,7 +181,7 @@ export async function scenario(label, test) {
         if (child.exitCode === null && child.signalCode === null) {
           // Test cleanup only. Restart cases must prove a regular exit before returning.
           const exited = once(child, 'exit')
-          const timer = setTimeout(() => child.kill('SIGKILL'), 20000)
+          const timer = setTimeout(() => child.kill('SIGKILL'), 120000)
           try {
             await app
               .evaluate(({ BrowserWindow }) => {
@@ -180,8 +194,17 @@ export async function scenario(label, test) {
           }
         }
         report.exit = { code: child.exitCode, signal: child.signalCode }
+        report.lifecycle = (await readFile(lifecycle, 'utf8').catch(() => ''))
+          .trim()
+          .split('\n')
+          .filter(Boolean)
+          .map((line) => JSON.parse(line))
+        report.lifecycle.push({ event: 'exit', ms: Date.now() - startTime })
         await save(dir, 'electron', reports)
-        if (!report.failure) assert.deepEqual(report.exit, { code: 0, signal: null })
+        if (!report.failure) {
+          assert.deepEqual(report.exit, { code: 0, signal: null })
+          if (report.normalExit) assert.ok(report.lifecycle.some((e) => e.event === 'quit'))
+        }
       }
     }
     await test({ start, dir, tmp, profile })
