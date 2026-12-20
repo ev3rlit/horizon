@@ -716,6 +716,26 @@ try {
     const host = { ...env, stdin: async () => JSON.stringify(pose.value) }
     const info = await success(['validate', ...body])
     const operand = (data) => ({ ...env, stdin: async () => JSON.stringify(data) })
+    const linkedRig = await success(['create', 'rig', '-f', walker, '--motion', stride])
+    const reading = operand(linkedRig.value)
+    const rig = ['rig', '--stdin']
+    const newMotion = await success(['compose', ...rig, '--motion', stride], reading)
+    assert.deepEqual(newMotion.value, linkedRig.value)
+    await success(['validate', ...rig], reading)
+    for (const emit of ['rig', 'skeleton', 'motion', 'bindings', 'rest'])
+      await success(['compile', ...rig, '--emit', emit], reading)
+    const frame = await success(['inspect', ...rig, '--at', '750ms'], reading)
+    const picked = await success(['query', ...rig, '--joint', 'Toe', '--at', '750ms'], reading)
+    assert.deepEqual(picked.value.position, frame.value.pose.joints.Toe.position)
+    const broken = structuredClone(frame)
+    broken.value.rig.bindings[0].channels = []
+    sample(key('inspect', 'rig', 'response'), 'unbound motion channel', broken, false)
+    const duplicate = request(['query', ...rig, '--driver', '0'])
+    duplicate.arguments.measure = 'speed.json'
+    sample(key('query', 'rig', 'command'), 'two driver inputs', duplicate, false)
+    const neither = request(['compose', ...rig, '--motion', stride])
+    delete neither.arguments.motion
+    sample(key('compose', 'rig', 'command'), 'no replacement', neither, false)
     const rows = await success(['get', 'joints', '-f', walker])
     const toeSteps = await success(['export', 'joint', 'Toe', '-f', walker, '--emit', 'steps'])
     const joint = await success(

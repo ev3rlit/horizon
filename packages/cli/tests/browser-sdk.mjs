@@ -512,6 +512,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
   const walkerSkeleton = builtins + 'walker.skeleton.yaml'
+  const rigFile = 'walker.rig.json'
+  const linkedRig = JSON.stringify(
+    cli(['create', 'rig', '-f', walkerSkeleton, '--motion', stride]).value,
+  )
+  await writeFile(join(dir, rigFile), linkedRig)
+  files.push([rigFile, linkedRig])
   const channelsFile = 'walk.pose.json'
   const walking = JSON.stringify(cli(['query', 'clip', '-f', stride, '--at', '250ms']).value)
   await writeFile(join(dir, channelsFile), walking)
@@ -679,6 +685,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'ui' },
       arguments: { file: dialFile, world: sceneFile, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'step-link',
+      verb: 'create',
+      resource: { kind: 'rig' },
+      arguments: { file: walkerSkeleton, motion: stride },
+    },
+    {
+      ...request,
+      requestId: 'step-toe',
+      verb: 'query',
+      resource: { kind: 'rig' },
+      arguments: { file: rigFile, at: '250ms', joint: 'Toe' },
     },
     {
       ...request,
@@ -1532,6 +1552,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('walker-ankle').value.map((move) => move.kind),
       ['offset', 'slide', 'turn'],
     )
+    assert.deepEqual(byId.get('step-link').value, JSON.parse(linkedRig))
+    assert.deepEqual(byId.get('step-toe').value, byId.get('walker-toe').value)
     assert.deepEqual(byId.get('walker-rest').value.rest.joints.Toe.position, [0, 0, 0.2])
     assert.ok(Math.abs(byId.get('walker-toe').value.position[1] - 0.1428732756031287) < 1e-12)
     assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])

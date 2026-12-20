@@ -677,7 +677,6 @@ node -e "const a=require('node:assert/strict'),v=require('./walker.rest.json').v
 
 - `--pose`가 없으면 각 입력을 0으로 둔 기준 자세를 읽는다. `inspect skeleton`은 선언 순서와 계산 순서, 채널별 단위와 사용 위치를 포함한다. `query skeleton`에서 `--joint`를 생략하면 모든 관절이 나온다. 위치는 `space.unit`, 회전은 `[x,y,z,w]` 순서의 단위 쿼터니언이다.
 - `--pose`는 채널 이름별 수량을 받는다. `get schema pose`로 입력 모양을, `get schema joint-pose`로 계산 결과를 확인한다. 필요한 채널과 단위는 `compile skeleton --emit inputs`에 나온다. 추가 채널은 허용한다. 선언한 각도가 `deg`일 때 `rad`를 보내면 `unit.mismatch`와 해당 입력 위치가 돌아온다.
-
 - 원문에 관절 위치를 표시하려면 `everlight preview source -f examples/walker.skeleton.yaml --json`을 쓴다. `value.posture.sources`에는 선언 순서로 `Toe`와 `Ankle` 이름의 UTF-16 시작 위치와 끝 다음 위치가 담긴다. 정적 계층은 `--at`을 주어도 시각 0의 기준 자세를 반환한다. `validate source`는 계층만 연결한다.
 
 ### 뒤에 오는 부모 관절 연결하기
@@ -702,6 +701,30 @@ node -e "const a=require('node:assert/strict')
 - `create joint`에서 `--parent`를 생략하면 뿌리 관절이다. 단계 한 개나 배열을 읽는다. 빈 관절도 만들 수 있다. `compose joint --with`는 이동과 회전 단계를 원래 순서 뒤에 더한다.
 - `create skeleton`과 `compose skeleton`은 관절, 계층 조각, 두 종류가 섞인 배열을 받는다. 전체 관절은 최대 512개, 관절별 변환은 32개다. 좌표계 이름과 길이 단위가 다른 조각은 조립할 수 없다. `toes.json`만 검사하면 아직 `Ankle`이 없어서 `animation.parent`가 된다.
 - `get joints`는 선언 순서를 유지한다. 계산 순서는 `inspect skeleton`의 `skeleton.order`를 확인한다. `export joint`는 요청한 이름이 중복되어 있으면 `joint.ambiguous`로 거부한다.
+
+### 관절과 클립을 한 리그로 묶기
+
+`create rig`는 계층의 각 구동 입력을 동작의 채널에 연결한다. `compile rig --emit bindings`로 입력을 사용한 경로와 값을 공급하는 트랙의 경로를 함께 볼 수 있다.
+
+```sh
+everlight create rig -f examples/walker.skeleton.yaml --motion examples/stride.clip.yaml --pass-through |
+  everlight validate rig --stdin --pass-through > stride.rig.json
+everlight compile rig -f stride.rig.json --emit bindings --pass-through > stride.bindings.json
+everlight inspect rig -f stride.rig.json --at 250ms --json > step.frame.json
+everlight compile rig -f stride.rig.json --emit motion --pass-through |
+  everlight compose rig -f stride.rig.json --motion - --pass-through |
+  everlight query rig --stdin --at 250ms --joint Toe --pass-through > step.toe.json
+node -e "const a=require('node:assert/strict'),f=require('./step.frame.json').value
+  const tip=require('./step.toe.json'),links=require('./stride.bindings.json')
+  a.deepEqual(links.map(x=>x.id),['clearance','pitch'])
+  a.deepEqual(tip.position,f.pose.joints.Toe.position)
+  a.ok(Math.abs(tip.position[1]-0.1428732756031287)<1e-12)
+  a.equal(f.rig.driver,null)"
+```
+
+- `compose rig`는 `--skeleton`이나 `--motion` 중 하나를 바꾼 뒤 다시 연결한다. `compile rig --emit skeleton|motion|rest`로 계층, 동작, 기준 자세를 각각 추출할 수 있다. 기준 자세와 첫 키의 자세는 다를 수 있다.
+- 단일 클립에는 구동값이 없다. 블렌드 트리를 연결하면 `inspect rig`와 `query rig`에서 `--driver`로 축 단위의 수치를, `--measure`로 단위가 있는 식을 지정할 수 있다. 생략하면 첫 기준점이 선택된다. 원문 위치가 필요한 `preview source`는 `--measure`를 받는다.
+- 입력 이름을 찾지 못하면 `animation.missingInput`이 계층의 구동 입력을, 단위가 다르면 `unit.mismatch`가 동작의 트랙 단위를 가리킨다. `error.path`는 조립한 리그 기준이고 `locations[].source`는 원래 파일 기준이다.
 
 ### 속도별 자세와 기준점 읽기
 

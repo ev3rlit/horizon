@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H114b · 채널 연결과 리그 조립, 시각별 관절 조회
+
+- `packages/cli/src/{index,core-animation,joint-contracts,skeletons,motion-driver,blend-trees,rig-authoring,rigs}.ts`, `tests/{rig.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create rig`는 관절과 동작을 연결한다. `compose rig`는 한쪽만 교체한다. 실제 `rigResult`와 `compileRigResult`로 검증·컴파일하고 `inspect`와 `query`는 같은 계획을 읽는다. 블렌드 트리와 구동값 규칙을 공유한다. 입력 문서 두 개에 걸친 오류의 리그 경로와 원문 범위를 따로 남긴다.
+- 등록 전 4건 모두 실패. 생성자의 동작 제네릭을 명시하고 자동완성 테스트가 임시 프로젝트에서 실행되게 수정했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{rig,rig-review,skeleton,blend-trees,completion-conditions,command-schema}.test.ts` 27건 통과. `npm --prefix packages/cli run test:schemas` 712개 컴파일, 791건 승인·864건 거부. `scripts/inspect-game.ts`의 스키마, IR, 250ms 클립, 500ms·5m/s 블렌드 결과와 일치. 가이드 파이프의 발끝 높이 0.1428732756031287m. 브라우저 대조는 다음 전체 회귀에 포함한다.
+- 다음은 한 관절의 시각별 경로를 읽는 `trace rig`다. 중복·역순 시간과 구동값 변경을 유지하고, 중간 표본 오류에 부분 결과를 내지 않으며, 각 행이 개별 조회와 일치해야 한다.
+
 ## 2026-12-20 KST · H114a · 원문 미리보기에 관절 자세와 구동값 연결
 
 - `packages/cli/src/{core-animation,joint-contracts,skeletons,review}.ts`, `tests/{rig-review.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. 작업 트리의 `reviewer`가 새로 반환하는 `skeleton`, `rig`, `posture`를 전용 조회와 같은 검증기로 검사한다. `preview source --measure`는 엔진이 평가한 수량을 넘기고 구동값 오류를 입력 파일에 투영한다. H113a에서 기록한 `validate source`의 계층 인식 문제는 현재 소스에서 해소됐다.

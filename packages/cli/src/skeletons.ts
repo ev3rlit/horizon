@@ -1,19 +1,20 @@
 import { z } from 'zod'
 import {
   jointPose as pose,
-  jointTransform as transform,
+  jointId,
+  jointReading,
+  requireJoint,
+  selectJoint,
   skeletonSummary as summary,
 } from './joint-contracts.js'
 import { skeletonRecipes } from './skeleton-authoring.js'
 import { compileSkeletonResult, inspectSkeleton, skeletonSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
-import { inputFile, reject, unwrap, type Environment } from './protocol.js'
+import { inputFile, unwrap, type Environment } from './protocol.js'
 import { operation, type IdentifierQuery, type Resource } from './registry.js'
 
-const { kind, space, joints } = skeletonSchema.shape
-const joint = joints.element
-const { id } = joint.shape
+const { kind } = skeletonSchema.shape
 const input = z.strictObject({ ...source, passThrough })
 const sample = input.extend({
   pose: inputFile('Channel quantities from a clip or blend tree (default rest, - for stdin)').optional(),
@@ -35,8 +36,7 @@ async function names({ env, file }: IdentifierQuery) {
 async function read(env: Environment, args: z.output<typeof sample>, selected?: string) {
   const files = comparisonInputs(env)
   const { doc, plan } = await prepare(files, args)
-  if (selected && !Object.hasOwn(plan.rest.joints, selected))
-    reject('joint.missing', ['arguments', 'joint'], '관절 이름을 확인하세요.', { id: selected })
+  requireJoint(plan.rest, selected)
   if (!args.pose) return { plan, value: plan.rest }
   const data = await readOperand(files, args.pose, 'pose')
   const poseSource = data.diagnoseWith((path) => (path[0] === 'pose' ? path.slice(1) : path))
@@ -99,12 +99,11 @@ export const skeleton: Resource = {
       ...readFile,
       verb: 'query',
       summary: 'Read all joint transforms or one position and quaternion in skeleton space',
-      args: sample.extend({ joint: id.optional() }),
-      result: z.union([pose, transform.extend({ space, id })]),
+      args: sample.extend({ joint: jointId.optional() }),
+      result: jointReading,
       async run({ env }, args) {
         const { value } = await read(env, args, args.joint)
-        if (!args.joint) return value
-        return { space: value.space, id: args.joint, ...value.joints[args.joint] }
+        return selectJoint(value, args.joint)
       },
     }),
   ],

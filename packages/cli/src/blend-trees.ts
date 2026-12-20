@@ -1,13 +1,14 @@
 import { z } from 'zod'
-import { measureResult, quantity, quantitySchema } from './core.js'
+import { quantitySchema } from './core.js'
+import { driverFields, driverConditions as conditions, driverInput } from './motion-driver.js'
 import { blendTreeSchema, clipSchema, inspectBlendTree } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, source } from './input.js'
+import { comparisonInputs, located, source } from './input.js'
 import { prepareTree, treeRecipes } from './blend-authoring.js'
 import { connectTree } from './clip-signals.js'
 import { remapSource } from './locations.js'
 import { elapsed } from './program.js'
-import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
+import { reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { blendPreview, blendSummary, pose } from './track-contracts.js'
 
@@ -16,19 +17,14 @@ const input = z.strictObject({ ...source, passThrough })
 const at = text.describe('Elapsed seconds or duration')
 const sample = input.extend({
   at: at.optional(),
-  driver: z.number().describe('Position in the declared axis unit (default first stop)').optional(),
-  measure: inputFile('Expression yielding the driver quantity (- for stdin)').optional(),
+  ...driverFields,
 })
-const conditions = [{ when: 'driver', then: { exclude: ['measure'] } }]
 
 async function readPose(env: Environment, args: z.output<typeof sample>) {
   const time = elapsed(args.at ?? '0')
   const files = comparisonInputs(env)
   const plan = await prepareTree(files, args)
-  const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined
-  const driver = doc
-    ? doc.interpret((value) => unwrap(measureResult(value)))
-    : quantity(plan.ir.unit, args.driver ?? plan.stops[0])
+  const { doc, driver } = await driverInput(files, { unit: plan.ir.unit, stops: plan.stops }, args)
   const read = () => unwrap(plan.read(time, driver))
   const pose = doc
     ? located(

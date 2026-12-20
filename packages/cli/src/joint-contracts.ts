@@ -9,10 +9,12 @@ import {
 } from './core-animation.js'
 import { locationSchema } from './locations.js'
 import { blendSummary } from './track-contracts.js'
+import { reject } from './protocol.js'
 
 const { space, joints } = skeletonSchema.shape
 const joint = joints.element
 const { id } = joint.shape
+export { id as jointId }
 export const jointTransform = z.strictObject({
   position: z.tuple([z.number(), z.number(), z.number()]),
   rotation: z.tuple([z.number(), z.number(), z.number(), z.number()]),
@@ -21,6 +23,18 @@ export const jointPose = z.strictObject({
   space,
   joints: z.record(id, jointTransform),
 }) satisfies z.ZodType<JointPose>
+export const jointReading = z.union([jointPose, jointTransform.extend({ space, id })])
+
+export function requireJoint(rest: JointPose, selected?: string) {
+  if (selected && !Object.hasOwn(rest.joints, selected))
+    reject('joint.missing', ['arguments', 'joint'], '관절 이름을 확인하세요.', { id: selected })
+}
+
+export function selectJoint(value: JointPose, selected?: string) {
+  if (!selected) return value
+  return { space: value.space, id: selected, ...value.joints[selected] }
+}
+
 export const skeletonSummary = z.strictObject({
   space,
   joints: z.array(joint.pick({ id: true, parent: true })).nonempty(),

@@ -4,6 +4,7 @@ export {
   inspectRig,
   rigResult,
   rigSchema,
+  type Rig,
   type RigPlan,
   joint,
   space,
