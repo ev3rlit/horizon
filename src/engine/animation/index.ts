@@ -92,3 +92,16 @@ export {
   type SkeletonPlan,
 } from './skeleton.js'
 export { space, type Space } from '../space.js'
+
+export {
+  rig,
+  rigResult,
+  rigSchema,
+  compileRig,
+  compileRigResult,
+  inspectRig,
+  type Rig,
+  type RigPlan,
+  type RigBinding,
+  type JointBuffer,
+} from './rig.js'

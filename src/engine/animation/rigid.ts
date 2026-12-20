@@ -20,8 +20,11 @@ export function unitAxis(source: Direction, path: SourcePath): Triple {
 }
 
 export type Transforms = { positions: Float64Array; rotations: Float64Array }
-export function transforms(size: number): Transforms {
-  return { positions: new Float64Array(3 * size), rotations: new Float64Array(4 * size) }
+export function transforms(size: number) {
+  // One contiguous write commits both views. Their lifetime is shared, so
+  // transferring one cannot leave only half of a frame accessible.
+  const packed = new Float64Array(7 * size)
+  return { packed, positions: packed.subarray(0, 3 * size), rotations: packed.subarray(3 * size) }
 }
 export function inherit({ positions: p, rotations: q }: Transforms, row: number, parent: number) {
   const a = 3 * row,

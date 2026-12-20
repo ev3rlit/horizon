@@ -101,7 +101,7 @@ export function prepareClip(data: z.output<typeof clipSchema>, path: SourcePath 
       )
     seen.set(id, index)
     const { ir, duration, bounds, sampleTick } = prepareTrack(track, [...at, 'track'])
-    return { id, ir, duration, bounds, sampleTick }
+    return { id, ir, duration, bounds, sampleTick, path: at }
   })
   const duration = rows.reduce(
     (latest, row) => (row.duration > latest ? row.duration : latest),

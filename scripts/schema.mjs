@@ -29,6 +29,7 @@ import {
   trackSchema,
   playheadSchema,
   skeletonSchema,
+  rigSchema,
 } from 'everlight-engine/animation'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
@@ -76,6 +77,7 @@ for (const [name, schema] of Object.entries({
   blendTree: blendTreeSchema,
   playhead: playheadSchema,
   skeleton: skeletonSchema,
+  rig: rigSchema,
   ui: uiSchema,
 }))
   await writeFile(

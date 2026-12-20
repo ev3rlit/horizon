@@ -104,11 +104,29 @@ export function compileBlendTree<U extends Unit, C extends Clip>(input: BlendTre
 export function compileBlendTree(input: unknown): BlendPlan
 export function compileBlendTree(input: unknown): BlendPlan {
   checkTree(input)
-  const ir = freeze(blendTreeSchema.parse(input))
+  return prepareBlendTree(freeze(blendTreeSchema.parse(input))).plan
+}
+
+export function readDriver(expected: Unit, driver: Measure) {
+  const checked = measureResult(driver)
+  if (!checked.ok) return err({ ...checked.error, path: ['driver', ...checked.error.path] })
+  const { unit, value } = checked.value
+  if (unit !== expected)
+    return err(
+      issue('unit.mismatch', {
+        kind: 'rejection',
+        path: ['driver', 'unit'],
+        context: { actual: unit, expected },
+      }),
+    )
+  return value
+}
+
+export function prepareBlendTree(ir: z.output<typeof blendTreeSchema>, root: SourcePath = []) {
   const points: number[] = []
   const limits = new Map<string, Range>()
   const stops = ir.stops.map(({ at, clip }, index) => {
-    const where = ['stops', index]
+    const where = [...root, 'stops', index]
     const location = [...where, 'at']
     const point = axis(at, ir.unit, location)
     checkStop(points, point, location)
@@ -147,17 +165,8 @@ export function compileBlendTree(input: unknown): BlendPlan {
   function read(time: number, driver: Measure): Result<Pose> {
     const tick = readTick(time)
     if (typeof tick !== 'number') return tick
-    const checked = measureResult(driver)
-    if (!checked.ok) return err({ ...checked.error, path: ['driver', ...checked.error.path] })
-    const { unit, value: x } = checked.value
-    if (unit !== ir.unit)
-      return err(
-        issue('unit.mismatch', {
-          kind: 'rejection',
-          path: ['driver', 'unit'],
-          context: { actual: unit, expected: ir.unit },
-        }),
-      )
+    const x = readDriver(ir.unit, driver)
+    if (typeof x !== 'number') return x
     const index = lowerStop(points, x)
     const weight = weightAt(points, index, x)
     const pose: Record<string, Quantity> = {}
@@ -197,7 +206,7 @@ export function compileBlendTree(input: unknown): BlendPlan {
     }
     return Object.freeze(values)
   }
-  return Object.freeze({
+  const plan = Object.freeze({
     ir: ir as BlendTree,
     stops: Object.freeze(points),
     duration,
@@ -206,6 +215,7 @@ export function compileBlendTree(input: unknown): BlendPlan {
     preview,
     signals,
   })
+  return { plan, columns }
 }
 export function compileBlendTreeResult<U extends Unit, C extends Clip>(
   source: BlendTree<U, C>,

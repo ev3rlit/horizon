@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 클립·속도 혼합에서 관절 버퍼까지 직접 연결
+
+- `813fe92`의 독립 소비자 재검사도 `artifacts/engine/skeleton-verified-consumer.log`에서 통과했다. 이어서 `src/engine/animation/{rig,clip,tree,skeleton,rigid}.ts`, [관절과 동작 예제](../animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기), 스키마·검사기·SDK를 연결했다. `rig`는 재생 전에 각 기준점에서 실제 채널 위치·단위와 관절 사용처를 대조한다. `readInto`는 계획별로 소유한 두 배열에 최종 위치와 회전을 한 번에 쓴다. 이전 출력은 실패 후에도 유효하다.
+- `rig-red.log`에서 미구현 API를 확인했다. `tests/composition-rig.test.ts`에서 역순·순간 이동·단위·잘못된 버퍼·산술 넘침을 검사하고 2,400프레임을 기존 두 단계와 대조했다. `rig-schema.log`의 타입 주석 위치는 `rig-check2.log`에서 수정 검증했다. 타입·합성 662건·월드 11개와 `rig-guide.log`의 문서 9개, `rig-consumer.log`의 설치·타입·CLI 및 `rig-isolated.log`의 별도 트리 스키마 41개·정상 42개·거부 53개·타입·관련 19건·월드 9개가 통과했다. `package.json`과 소비자 검사는 변경 부분만 포함했다.
+- `npm run bench:rig`로 Apple M1 Max, Node 24.18.0에서 17관절·14채널·3,600프레임 전체를 대조한 뒤 정순·역순 측정했다. `rig-bench1.log`와 `rig-in-order.log`의 4회 실행에서 각 8개 표본의 중앙값 범위는 별도 호출 196.88~283.87 ms, `read` 86.63~101.32 ms, `readInto` 18.34~46.91 ms다. 부하 편차가 크며 렌더링은 포함하지 않는다. 기존 혼합 비교도 `rig-blend-original.log`와 `rig-bench1.log`에서 일치했다.
+- 다음은 `rig-review-red.log`에서 실패한 정상 원문 탐색·검증·자세 미리보기 7건을 고치고, Studio에서 부모와 자식, 회전된 발끝을 확인한다. 언어 서버는 순환을 만들 부모를 제외하고 단위가 맞는 채널을 제안해야 한다.
+
 ## 2026-12-20 KST · 외부 자세 입력과 관절의 순방향 운동학
 
 - `cace734` 뒤 `src/engine/animation/{joint,skeleton,rigid}.ts`에 [관절 계층](../animation.ko.md)을 넣고 좌표계 이름과 길이는 공간 필드와 `space.ts`를 공유한다. 자식이 먼저 나와도 부모부터 실행하고, 클립이나 혼합 트리의 자세를 이름·단위로 받는다. 관절별 위치와 단위 쿼터니언은 이전 프레임을 바꾸지 않는다. 조각을 합칠 때 잘못된 버전이 소실된 사례와 외부 자세 파일이 루트로 표시된 사례를 `skeleton-parts-red.log`, `pose-source-red.log`에서 재현했다. 조립 전 검증과 `diagnostics.ts`의 입력 경로 변환으로 고쳤다.

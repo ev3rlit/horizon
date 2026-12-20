@@ -91,6 +91,9 @@ import {
   compileSkeleton,
   inspectSkeleton,
   skeletonSchema,
+  compileRig,
+  inspectRig,
+  rigSchema,
 } from '../src/engine/animation'
 import { compileField, fieldSchema, inspectField } from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
@@ -197,7 +200,7 @@ async function inspect() {
         'everlight-inspect <measure|field> [--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
-        'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
+        'everlight-inspect <blendTree|rig> [--at=<duration> --driver=<number in declared unit>|--ir]',
         'everlight-inspect <meter|motion|playhead> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
@@ -216,7 +219,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|skeleton|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -314,6 +317,7 @@ async function inspect() {
         'blendTree',
         'playhead',
         'skeleton',
+        'rig',
         'ui',
       ])
       .parse(values.schema)
@@ -357,6 +361,7 @@ async function inspect() {
       blendTree: blendTreeSchema,
       playhead: playheadSchema,
       skeleton: skeletonSchema,
+      rig: rigSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -388,17 +393,27 @@ async function inspect() {
     throw new EngineFault(
       issue('animation.option', { phase: 'validation', context: { option: 'pose' } }),
     )
-  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'blendTree') {
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
+    (document.kind === 'blendTree' || document.kind === 'rig')
+  ) {
     const option = Object.keys(values).find(
       (key) => key !== 'ir' && (values.ir || !['at', 'driver'].includes(key)),
     )
     if (option)
       throw new EngineFault(issue('animation.option', { phase: 'validation', context: { option } }))
-    const plan = compileBlendTree(document)
+    const plan = document.kind === 'rig' ? compileRig(document) : compileBlendTree(document)
     if (values.ir) return plan.ir
     const time = values.at === undefined ? 0 : elapsed(values.at)
     const input = values.driver
-    const number = input === undefined ? plan.stops[0] : Number(input)
+    const axis = 'driver' in plan ? plan.driver : { unit: plan.ir.unit, stops: plan.stops }
+    if (!axis && input !== undefined)
+      throw new EngineFault(
+        issue('animation.option', { phase: 'validation', context: { option: 'driver' } }),
+      )
+    const number = input === undefined ? (axis?.stops[0] ?? 0) : Number(input)
     if (
       !Number.isFinite(number) ||
       (input !== undefined && !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))
@@ -406,6 +421,12 @@ async function inspect() {
       throw new EngineFault(
         issue('animation.driver', { kind: 'rejection', phase: 'validation', path: ['driver'] }),
       )
+    if ('driver' in plan) {
+      const driver = axis ? quantity(axis.unit, number) : undefined
+      const pose = plan.read(time, driver)
+      if (!pose.ok) throw new EngineFault(pose.error)
+      return { ok: true, kind: 'rig', rig: inspectRig(plan), time, driver, pose: pose.value }
+    }
     const driver = quantity(plan.ir.unit, number)
     const pose = plan.read(time, driver)
     if (!pose.ok) throw new EngineFault(pose.error)

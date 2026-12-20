@@ -39,6 +39,7 @@ import {
   slide,
   drive,
   skeleton,
+  rig,
   track,
   keyframe,
   pingPong,
@@ -186,6 +187,22 @@ const dialTurn = track(
   keyframe(seconds(0), quantity('deg', 0)),
   keyframe(seconds(1), quantity('deg', 90)),
 )
+const gesture = clip(channel('swing', dialTurn), channel('forward', curve))
+const performanceRig = rig(
+  actor,
+  blendTree('m/s', blendAt(quantity('m/s', 0), gesture), blendAt(quantity('m/s', 3), gesture)),
+)
+accept('rig', rig(actor, gesture), 'skeleton animated by a clip')
+accept('rig', performanceRig, 'skeleton animated by a blend tree')
+reject('rig', performanceRig, 'missing motion source', (doc) => {
+  delete doc.motion
+})
+reject('rig', performanceRig, 'a whole rig cannot stand in for a clip', (doc) => {
+  doc.motion.stops[1].clip = rig(actor, gesture)
+})
+reject('rig', performanceRig, 'malformed joint inside a rig', (doc) => {
+  doc.skeleton.joints[0].steps[0].axis = 'w'
+})
 const dial = [
   {
     kind: 'panel',

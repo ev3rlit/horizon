@@ -1,6 +1,6 @@
 # 시간에 따른 값의 변화
 
-[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json) · [블렌드 트리 스키마](blendTree.schema.json) · [재생 시계 스키마](playhead.schema.json)
+[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json) · [블렌드 트리 스키마](blendTree.schema.json) · [재생 시계 스키마](playhead.schema.json) · [관절 계층](skeleton.schema.json) · [동작 연결](rig.schema.json)
 
 `everlight-engine/animation`의 `track`은 시간을 입력받아 한 단위의 값을 내는 선언이다. 같은 트랙을 임의의 시각에서 읽고, 게임의 파생 값으로 연결하고, JSON이나 YAML로 저장할 수 있다.
 
@@ -381,3 +381,58 @@ everlight-inspect --schema=skeleton
 clearance: { kind: quantity, unit: m, value: 0.16 }
 pitch: { kind: quantity, unit: deg, value: 5 }
 ```
+
+## 이동 속도에서 발끝까지 한 번에 계산하기
+
+`rig(관절, 동작)`은 `clip`이나 `blendTree`의 채널을 관절에 연결한다. 이동 속도가 5 m/s면 3 m/s와 7 m/s의 두 자세가 같은 비율로 섞인다. 250 ms에 발목 높이는 0.1 m에 발을 들어 올린 0.2 m를 더한 0.3 m다. 발끝의 높이에는 발목 회전도 반영된다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  space, skeleton, joint, drive, slide, offset, turn,
+  blendTree, blendAt, clip, channel, track, keyframe, pingPong, rig, compileRigResult,
+} from 'everlight-engine/animation'
+import { seconds } from 'everlight-engine/composition'
+import { quantity } from 'everlight-engine/units'
+
+const limb = skeleton(space('Walker', 'm'),
+  joint('Ankle', null, offset('m', 0, 0.1, 0),
+    slide('y', drive('heel', 'm')),
+    turn('x', drive('angle', 'deg'))),
+  joint('Toe', 'Ankle', offset('m', 0, -0.1, 0.2)))
+const arc = (unit, value) => pingPong(track(unit,
+  keyframe(seconds(0), quantity(unit, 0)),
+  keyframe(seconds(0.25), quantity(unit, value))))
+const step = (speed, height, tilt) => blendAt(quantity('m/s', speed), clip(
+  channel('heel', arc('m', height)),
+  channel('angle', arc('deg', tilt))))
+const gait = blendTree('m/s', step(0, 0, 0), step(3, 0.12, 10), step(7, 0.28, 30))
+const walker = rig(limb, gait)
+const result = compileRigResult(walker)
+if (!result.ok) assert.fail(JSON.stringify(result.error))
+const plan = result.value
+const frame = plan.createBuffer()
+const preview = plan.read(0.25, quantity('m/s', 5))
+if (!preview.ok) assert.fail(JSON.stringify(preview.error))
+const update = plan.readInto(frame, 0.25, quantity('m/s', 5))
+if (!update.ok) assert.fail(JSON.stringify(update.error))
+const toe = frame.order.indexOf('Toe')
+assert.equal(frame.positions[3 * toe + 1], preview.value.joints.Toe.position[1])
+const angle = 20 * Math.PI / 180
+assert.ok(Math.abs(frame.positions[3 * toe + 1] -
+  (0.3 - 0.1 * Math.cos(angle) - 0.2 * Math.sin(angle))) < 1e-12)
+console.log(JSON.stringify(walker))
+```
+
+- `rigResult`는 조각의 실패를 전파한다. `compileRigResult`는 필요한 채널이 없으면 `animation.missingInput`과 해당 `drive`의 위치를, 단위가 다르면 `unit.mismatch`와 해당 트랙의 위치를 돌려준다. `plan.bindings`에서 한 입력을 쓰는 모든 관절과 각 클립의 채널 위치를 찾을 수 있다.
+- `plan.read(t)`는 클립을, `plan.read(t, driver)`는 혼합 트리를 재생한다. 시각은 초 단위다. 입력 물리량은 혼합 축과 단위가 맞아야 한다. `convert`를 써서 축 단위로 바꿀 수 있다.
+- `createBuffer()`는 기준 자세로 시작한다. `readInto`는 모든 계산에 성공했을 때만 위치와 회전을 함께 쓴다. `order[i]`의 위치는 `positions`에서 `3*i`부터 세 숫자, 회전은 `rotations`에서 `4*i`부터 네 숫자다. 두 배열은 한 `ArrayBuffer`를 공유한다. 다른 계획에서 만든 버퍼나 전송 후 분리된 버퍼는 `animation.buffer`로 거부한다. 보관하거나 직렬화할 자세는 `read`로 얻는다.
+
+예제 출력을 `walker.rig.json`으로 저장하고 다음 명령으로 채널 연결과 자세를 확인한다. CLI에서 입력을 생략하면 첫 기준점을 쓴다. 클립을 연결한 경우 `--driver` 옵션은 받지 않는다.
+
+```sh
+everlight-inspect walker.rig.json --at=250ms --driver=5
+everlight-inspect --schema=rig
+```
+
+저장소에서 `npm run bench:rig`를 실행하면 17개 관절과 14개 채널을 3,600프레임에 걸쳐 대조한다. 매 프레임 클립 혼합 결과를 별도로 전달하는 경로, 직접 연결한 경로, 버퍼를 재사용하는 경로 순으로 측정하고 역순으로 반복한다. 일치 검사는 시간 측정 전에 수행하며 렌더링 시간은 포함하지 않는다.
