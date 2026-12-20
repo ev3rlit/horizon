@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E4 · 선언 질의와 중첩 필드 조건 (EML-3·5·8, 사례 A)
+
+- `src/{entities,query}.ts`에서 `get entities --named Living`을 코어의 `Simulation.select`에 연결했다. 등록한 순서와 제한을 보존하고 추가 조건은 결과에 적용한다. 구성 보유 여부는 아키타입과 `query()`에서, 수치 조건·정렬은 해당 필드에서 읽는다. `--where 'Health.current > 0' --select Health.current --sort Health.current:desc`의 표시용 경로는 질의 선언에서 컴포넌트와 토큰 배열로 분리한다. 잘못된 경로와 빈 결과를 구별한다.
+- `tests/{field-query.test.ts,schema-contracts.mjs}`. 변경 전 새로운 세 시험이 모두 실패했다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/{field-query,query,query-ticks}.test.ts` 11/11 및 `npm --prefix packages/cli run test:schemas` 1,047개 컴파일·1,668개 수락·1,830개 거절 통과. `artifacts/cli/phase-e4-{raw,project,steps}.log`에 두 선언의 전후와 실제 세션 실행을 남겼다. 입력 다섯 건에서 확정 2건·거절 3건, 최종 Living은 Mira와 Rowan이다.
+- E3 전체 검사 사본은 당시 확장 중인 코어 `schema.ts` 등에서 타입 검사만 실패했다. 다음은 공개 TypeScript와 JSON·YAML의 사례 A를 같은 CLI 검증기로 확인하고 세 거절 전후의 파일·이벤트 불변식을 자동 검사하는 일이다.
+
 ## 2026-12-20 KST · E3 · 상속한 구성, 수치 필드와 생성 출처를 다시 꺼내기 (EML-2·3·7·8)
 
 - `src/{core,linked-entity,members,program}.ts`. `inspect entity`가 빈 객체를, `get components`가 0행을 반환한 사례를 `artifacts/cli/phase-e3-inspect-before.log`에 남겼다. 최신 게임 IR에서 상속 구성은 배치 배열에 반복하지 않는다. 공개 `componentsOf()`로 조회하고, `export entity`와 `inspect entity`의 spec에는 해당 개체의 기반 선언과 타입 정의만 다시 붙인다. `export component`도 독립적인 선언을 돌려준다. 타입 항목의 경로는 실제 `types` 정의를 가리킨다. 필드값·원인은 `Simulation.inspect()`의 정규 키에서 개체 접두사만 제거한다.

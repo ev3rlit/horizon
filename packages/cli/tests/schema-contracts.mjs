@@ -734,6 +734,29 @@ try {
       },
     })
     assert.deepEqual(added.value.values, { Health: { current: 120 } })
+    const village = {
+      version: 1,
+      types: { Health: shape },
+      entities: [
+        {
+          kind: 'entity',
+          id: 'Rowan',
+          components: [{ kind: 'data', id: 'Health' }],
+          rules: [],
+          values: added.value.values,
+        },
+      ],
+      systems: [],
+      queries: [{ kind: 'query', id: 'Living', requires: ['Health'] }],
+    }
+    const page = await success(
+      ['get', 'entities', '--stdin', '--named', 'Living', '--select', 'Health.current'],
+      input(village),
+    )
+    assert.deepEqual(page.value.items, [{ id: 'Rowan', values: { 'Health.current': 120 } }])
+    const malformed = structuredClone(page)
+    malformed.value.query.select[0].path = ['bad.name']
+    sample(key('get', 'entity', 'response'), 'invalid path token', malformed, false)
   }
   await success(['export', 'component', 'Scout.speed', '-f', scoutDoc.arguments.file])
   for (const [label, argv] of [

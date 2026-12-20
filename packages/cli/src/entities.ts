@@ -23,6 +23,7 @@ export const entity: Resource = {
   identifier: entityId,
   schemas: entitySchemas,
   identifiers: identifiers((plan) => plan.ir.entities.map((row) => row.id)),
+  suggestions: { named: identifiers((plan) => plan.ir.queries?.map((query) => query.id) ?? []) },
   summary: 'An entity in a private game simulation',
   operations: [
     ...entityRecipes,

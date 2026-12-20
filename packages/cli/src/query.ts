@@ -35,14 +35,25 @@ const comparisons = {
   '<=': (a: Expression, b: Expression) => not(above(a, b)),
   '>=': atLeast,
 }
+const address = z.strictObject({ component: entityId, path: z.array(entityId).min(1).max(32) })
+type Field = { component: string; path?: string[] }
+function field(value: string): Field {
+  const [component, ...path] = value.split('.')
+  return path.length ? { component, path } : { component }
+}
+function display(value: string | Field) {
+  return typeof value === 'string' ? value : [value.component, ...(value.path ?? [])].join('.')
+}
 const predicate = z.strictObject({
   component: entityId,
+  path: address.shape.path.optional(),
   op: z.enum(['<', '>', '==', '!=', '<=', '>=']),
   value: z.number(),
 })
 const limit = z.int().min(1).max(10000)
 const fields = z.array(entityId).min(1).max(128)
 export const entityQuerySchema = z.strictObject({
+  named: entityId.optional(),
   with: fields.optional(),
   within: z
     .strictObject({
@@ -55,12 +66,23 @@ export const entityQuerySchema = z.strictObject({
   predicate: conditionSchema.optional(),
   where: z.array(predicate).min(1).max(64).optional(),
   related: z.strictObject({ entity: entityId, relation: entityId }).optional(),
-  sort: z.strictObject({ component: entityId, order: z.enum(['asc', 'desc']) }).optional(),
-  select: fields.optional(),
+  sort: z
+    .strictObject({
+      component: entityId,
+      path: address.shape.path.optional(),
+      order: z.enum(['asc', 'desc']),
+    })
+    .optional(),
+  select: z
+    .array(z.union([entityId, address]))
+    .min(1)
+    .max(128)
+    .optional(),
   limit: limit.optional(),
 })
 type Query = z.output<typeof entityQuerySchema>
 export const queryOptions = {
+  named: entityId.describe('Begin with a named game query in engine order').optional(),
   query: inputFile('Entity query in a JSON or YAML file (- for stdin)').optional(),
   predicate: inputFile(
     'Engine condition file evaluated relative to each matching entity (- for stdin)',
@@ -71,8 +93,8 @@ export const queryOptions = {
     .describe('Intersect domain bodies with sphere:x,y,z,r in the domain coordinate unit')
     .optional(),
   layer: entityId.describe('Body layer used by --within').optional(),
-  select: text.describe('Components to include, comma separated').optional(),
-  sort: text.describe('Component name, optionally followed by :desc or :asc').optional(),
+  select: text.describe('Components or fields to include, e.g. Health.current,Mass').optional(),
+  sort: text.describe('Numeric field, optionally followed by :desc or :asc').optional(),
   relatedTo: text.describe('Follow a link from entity/<id>').optional(),
   relation: entityId.describe('Outgoing relation name').optional(),
   limit: limit.optional(),
@@ -83,7 +105,7 @@ function comparison(raw: string) {
     /^\s*([^\s<>=!]+)\s*(<=|>=|==|!=|<|>)\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)\s*$/.exec(raw)
   if (!match || !Number.isFinite(Number(match[3])))
     reject('query.predicate', ['arguments', 'where'], '컴포넌트, 비교 연산자, 유한한 숫자를 지정하세요.')
-  return { component: match[1], op: match[2], value: Number(match[3]) }
+  return { ...field(match[1]), op: match[2], value: Number(match[3]) }
 }
 function sphere(raw: string, layer?: string) {
   const parts = raw.slice('sphere:'.length).split(',')
@@ -108,11 +130,11 @@ function components(value: string) {
 function fieldPath(query: Query, field: string): SourcePath {
   const required = query.with?.indexOf(field) ?? -1
   if (required >= 0) return ['with', required]
-  const comparison = query.where?.findIndex((p) => p.component === field) ?? -1
+  const comparison = query.where?.findIndex((p) => display(p) === field) ?? -1
   if (comparison >= 0) return ['where', comparison, 'component']
-  const column = query.select?.indexOf(field) ?? -1
+  const column = query.select?.findIndex((item) => display(item) === field) ?? -1
   if (column >= 0) return ['select', column]
-  return query.sort?.component === field ? ['sort', 'component'] : []
+  return query.sort && display(query.sort) === field ? ['sort', 'component'] : []
 }
 
 // Keep the engine path (including the implicit conjunction) in the issue.
@@ -121,6 +143,7 @@ function querySource(query: Query, input: Diagnose, embedded: boolean): Diagnose
   return (error) => {
     if (error.path[0] === 'arguments' && !embedded) return []
     return remapSource(input, input, (path) => {
+      if (embedded && error.code === 'query.missing') return ['named']
       if (path[0] === 'arguments') {
         switch (path[1]) {
           case 'query':
@@ -186,11 +209,16 @@ export async function entityQuery(env: Environment, args: Options) {
     entityQuerySchema,
     {
       ...(input && { predicate: condition }),
+      ...(args.named && { named: args.named }),
       ...(args.within && { within: sphere(args.within, args.layer) }),
       ...(args.with && { with: components(args.with) }),
-      ...(args.select && { select: components(args.select) }),
+      ...(args.select && {
+        select: components(args.select).map((name) => (name.includes('.') ? field(name) : name)),
+      }),
       ...(args.where && { where: [comparison(args.where)] }),
-      ...(args.sort && { sort: { component, order: order.length ? order.join(':') : 'asc' } }),
+      ...(args.sort && {
+        sort: { ...field(component!), order: order.length ? order.join(':') : 'asc' },
+      }),
       ...(args.relatedTo && {
         related: { entity: args.relatedTo.replace(/^entity\//, ''), relation: args.relation },
       }),
@@ -210,16 +238,30 @@ export const page = z.strictObject({
  * filtering and projection apply only to observations, never to game state. */
 function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[], plan?: GamePlan) {
   const { where = [], sort, related, select } = query
-  const required = new Set([...(query.with ?? []), ...where.map((p) => p.component), ...(select ?? [])])
-  if (sort) required.add(sort.component)
+  // Archetypes describe membership (including tags). A struct may yield many
+  // numeric columns and a tag none. Never use the storage layout as membership.
+  const members = new Set(run.graph.archetypes.flatMap((shape) => shape.components))
   const columns = new Set(run.graph.columns.map((c) => c.component))
-  for (const component of required)
-    if (!columns.has(component))
-      reject('query.component', ['arguments', 'query'], '게임에 해당 컴포넌트가 없습니다.', {
+  const required = new Set<string>()
+  function requireField(item: string | Field) {
+    const component = display(item)
+    if (!(typeof item === 'string' ? members : columns).has(component))
+      reject('query.component', ['arguments', 'query'], '게임의 구성과 수치 필드 경로를 확인하세요.', {
         component,
       })
-  const entities = new Map(run.ir.entities.map((e) => [e.id, e]))
-  let ids = required.size ? run.query(...required) : [...entities.keys()]
+    required.add(typeof item === 'string' ? item : item.component)
+  }
+  query.with?.forEach(requireField)
+  where.forEach(requireField)
+  select?.forEach(requireField)
+  if (sort) requireField(sort)
+  const entities = new Set(run.ir.entities.map((e) => e.id))
+  const named = query.named && run.select(query.named)
+  let ids = required.size ? run.query(...required) : [...entities]
+  if (named) {
+    const candidates = new Set(ids)
+    ids = named.filter((id) => candidates.has(id))
+  }
   if (related) {
     if (!entities.has(related.entity))
       reject('entity.missing', ['arguments', 'relatedTo'], '출발 엔티티가 없습니다.', {
@@ -255,8 +297,9 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
     }
     ids = ids.filter((id) => intersected.has(id))
   }
-  const read = (entity: string, component: string) => run.read({ kind: 'ref', entity, component })
-  const terms = where.map(({ component, op, value }) => comparisons[op](ref(component), value))
+  const terms = where.map(({ component, path, op, value }) =>
+    comparisons[op](ref(component, path), value),
+  )
   const simple = terms.length ? and(...terms) : undefined
   const condition =
     simple && query.predicate ? and(simple, query.predicate) : (simple ?? query.predicate)
@@ -267,19 +310,24 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
   }
   if (sort) {
     const direction = sort.order === 'desc' ? -1 : 1
-    matches.sort(
-      (a, b) =>
-        direction * (read(a, sort.component) - read(b, sort.component)) || (a < b ? -1 : a > b ? 1 : 0),
-    )
+    const read = (id: string) => run.read(ref(id, sort.component, ...(sort.path ?? [])))
+    matches.sort((a, b) => direction * (read(a) - read(b)) || (a < b ? -1 : a > b ? 1 : 0))
+  }
+  const page = new Map(matches.slice(0, query.limit).map((id) => [id, new Map<string, number>()]))
+  const selected = select && new Set(select.map(display))
+  for (const { component: key, entities: owners } of run.graph.columns) {
+    const { component, path } = field(key)
+    if (selected && !selected.has(key) && !selected.has(component)) continue
+    for (const id of owners) {
+      const row = page.get(id)
+      if (row) row.set(key, run.read(ref(id, component, ...(path ?? []))))
+    }
   }
   return {
     time: run.time,
     query,
     matched: matches.length,
-    items: matches.slice(0, query.limit).map((id) => {
-      const keys = select ?? entities.get(id)!.components.map((c) => c.id)
-      return { id, values: Object.fromEntries(keys.map((key) => [key, read(id, key)])) }
-    }),
+    items: Array.from(page, ([id, values]) => ({ id, values: Object.fromEntries(values) })),
   }
 }
 
