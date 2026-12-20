@@ -46,6 +46,7 @@
     "test:worlds": "node tests/worlds.mjs",
     "test:survey": "node --import tsx tests/elevation-survey.mjs",
     "test:audio": "node --import tsx tests/audio-field.mjs",
+    "test:mix": "node --import tsx tests/audio-mix.mjs",
     "test:studio": "node --import tsx tests/studio-parity.mjs",
     "test:studio-live": "node build.mjs && node --import tsx tests/studio-live.mjs"
   }

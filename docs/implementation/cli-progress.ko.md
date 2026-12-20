@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H125b · 두 표본율의 현장 녹음과 독립 기준 대조
+
+- `tests/audio-mix.mjs`, `package.json`, README에 `npm --prefix packages/cli run test:mix`를 추가했다. 저장소 바람·물 녹음에서 2.5초를 사용한다. CLI 프로세스로 음원, 경로, 악보, 실게임 출력과 사운드트랙을 만들고 서로 다른 크기의 블록을 `mix soundtrack`에 보낸다. 도중에 같은 신호를 반복한 출력 3건에서 전환은 2건이다. 디코딩과 기준 출력 계산, 측정은 테스트에서만 FFmpeg 8.0.1을 쓴다.
+- 두 차례 통과했다. 스테레오 44.1kHz 110,250프레임, 48kHz 120,000프레임을 각각 여섯 블록에 걸쳐 독립적인 `afade`와 `amix` 결과에 대조했다. 최대 샘플 오차는 2.981×10⁻⁸ 이하, 상대 RMS 오차는 3.333×10⁻⁸ 이하다. 100ms 창 50개의 `astats` 대비 최대 편차는 5×10⁻⁷dB 미만이다. 각 최종 음량을 ECS 재생과 비교했다. 두 번째 실행에서는 32비트 부동소수점 WAV를 다시 디코딩해 원본 혼합 데이터와 바이트 단위로 대조했다. `artifacts/cli/audio-mix.json`에서 파일 위치와 수치를 확인한다.
+- 이 검사는 실제 장치의 실시간 재생을 포함하지 않는다. `5b8f7ac` 설치 검사는 별도 진행 중이다. 다음은 공개 `compileAudioGraphResult`와 `inspectAudioGraph`를 연결하고 계곡 예제의 배선 순서, 제어값과 원문 오류를 기준 검사기와 대조한다.
+
 ## 2026-12-20 KST · H125a · 사운드트랙의 절대 프레임 PCM 혼합
 
 - `src/{music-mix,core-audio,soundtracks}.ts`와 `examples/watch.sources.yaml`을 추가·변경했다. `mix soundtrack -f examples/watch.soundtrack.json --sources examples/watch.sources.yaml --start 6 --emit pcm --pass-through`는 같은 구간의 입력 블록을 `mixInto`에 넘긴다. 음소거된 원본도 Float32 변환 전에 검사한다. 누락은 악보의 정의, 형식 충돌은 음원 파일, 과부하는 출력 채널·프레임으로 보고한다. README와 가이드, `tests/{music-mix.test.ts,browser-sdk.mjs,schema-contracts.mjs}`를 갱신했다.
