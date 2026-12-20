@@ -49,6 +49,7 @@
     "test:browser": "node build.mjs && node tests/consumer.mjs --browser",
     "test:worlds": "node tests/worlds.mjs",
     "test:survey": "node --import tsx tests/elevation-survey.mjs",
+    "test:passage": "node --import tsx tests/polar-passage.mjs",
     "test:audio": "node --import tsx tests/audio-field.mjs",
     "test:audio-live": "node tests/audio-live.mjs",
     "test:mix": "node --import tsx tests/audio-mix.mjs",

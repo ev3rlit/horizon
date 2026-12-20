@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128e · Polar Relay 오프라인 배치에서 연속 이동과 접촉 검증
+
+- `package.json`·README와 `tests/{polar-passage,passage-geometry}.mjs`에 `npm --prefix packages/cli run test:passage`를 추가했다. `artifacts/engine/relay-page` 원본과 절대 경로 인수로 모두 통과했다. `level.html`의 JSON과 `level.json`으로 코어의 `polarPassage`를 호출했다. 레벨 모듈은 테스트에서만 참조한다. 실제 배치 2,751건에서 벽체 128개와 난간의 순서·원문을 모두 대조했다. 기본 테스트는 오프라인 페이지 없이도 실행할 수 있다.
+- 시드 30326289로 요청한 512회가 뷰어의 직접 계산과 일치했다. 도착 218회·미끄러짐 222회·막힘 72회, 2,275.5488324553603m, 접촉 447건과 장애물 60개다. 출력 폴더에서 `everlight simulate controller -f visitor.controller.json --input deck.waypoints.json --emit contacts --json`과 같은 소스 실행으로 재확인했다. 독립 경로 4개까지 합하면 구간 850개와 경계 129개 조합 109,650건, 접촉 452건이다.
+- 배치된 모서리를 원자료로 사용해 각 구간과 사각형 사이의 최소 거리를 구했다. 축별로 사각형 변을 지나는 시점에서 구간을 나누고 제곱거리의 최솟값을 검사했다. 최솟값 0.259999999999998m는 반지름 0.26m와 오차 10⁻⁹m 이내다. 양 끝만 통과 가능한 드럼 관통 경로를 거부했고 중첩 시작의 양쪽 원문도 확인했다. 뷰어 자체의 렌더링은 이 검사에 포함하지 않았다. `179c5a0` 설치본을 확인하면서 제안서 31장의 프레임 캡처와 실행 권한 경계를 점검한다.
+
 ## 2026-12-20 KST · H128d 후속 · 관측을 시작하기 전의 만료와 유휴 상태의 만료
 
 - `e11929f` 고정 사본에서 `npm --offline --prefix packages/cli run check` 통과, `npm --offline --prefix packages/cli test`는 744,847ms에 748/749. `events.test.ts:138`이 `task.timeout`의 커서를 8로 예상했으나 0이었다. SIGINT 검사는 통과했다. 변경 전 같은 사본에서 `node --import tsx --test --test-name-pattern='SIGINT and a bounded' packages/cli/tests/events.test.ts`는 1/1이었다.
