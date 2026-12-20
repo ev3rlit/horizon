@@ -6,6 +6,7 @@ export interface FileEntry {
   path: string
   identity?: string
   readOnly?: boolean
+  denied?: true
 }
 export type Snapshot = {
   documentId: string

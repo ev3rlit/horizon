@@ -56,7 +56,7 @@ export function treeRows(
     const label = basename(entry.path) || name
     const row: TreeRow = { ...entry, label, level }
     rows.push(row)
-    if (entry.kind !== 'folder') return
+    if (entry.kind !== 'folder' || entry.denied) return
     row.expanded = open.has(entry.path)
     const items = children.get(entry.path) ?? []
     row.empty = !items.length
@@ -75,10 +75,11 @@ export function treeRows(
   } else visit({ path: '', kind: 'folder' }, 1)
   return rows
 }
-type Intent = { focus: number } | { toggle: string } | { open: string }
+type Intent = { focus: number } | { toggle: string } | { open: string } | { retry: string }
 export function navigation(rows: TreeRow[], i: number, key: string): Intent | undefined {
   const row = rows[i]
   if (!row) return
+  if (row.denied && ['ArrowRight', 'Enter', ' '].includes(key)) return { retry: row.path }
   switch (key) {
     case 'ArrowUp':
       return { focus: Math.max(0, i - 1) }

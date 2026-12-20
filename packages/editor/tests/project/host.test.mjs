@@ -7,6 +7,45 @@ import { fixture, forest, manifestName } from './fixture.mjs'
 import { createProjectHost } from '../../../../desktop/project.cjs'
 import io from 'node:fs/promises'
 
+test('denied subdirectories are distinct from empty folders, and retry never grants access to a denied root', async (t) => {
+  const { first } = await setup(t)
+  await first.extra()
+  let denied = await io.realpath(first.path('other'))
+  const host = createProjectHost({
+    select: async () => first.root,
+    notify: () => {},
+    io: {
+      ...io,
+      async readdir(folder, ...args) {
+        if (folder === denied) throw Object.assign(new Error('denied'), { code: 'EACCES' })
+        return io.readdir(folder, ...args)
+      },
+    },
+  })
+  t.after(() => host.dispose())
+  const { session } = await success(host.run({ kind: 'choose' }))
+  const list = () => host.run({ kind: 'list', session })
+  const entries = await success(list())
+  assert.deepEqual(
+    entries.find((e) => e.path === 'other'),
+    { kind: 'folder', path: 'other', denied: true },
+  )
+  assert.deepEqual(
+    entries.find((e) => e.path === 'empty'),
+    { kind: 'folder', path: 'empty' },
+  )
+  assert.ok(entries.some((e) => e.path === forest))
+  assert.ok(!entries.some((e) => e.path.startsWith('other/')))
+  await success(host.run({ kind: 'read', session, path: forest }))
+  await success(host.run({ kind: 'activate', session }))
+  denied = undefined
+  const retry = await success(list())
+  assert.ok(retry.some((e) => e.path === 'other/forest.world.yaml'))
+  assert.ok(!retry.some((e) => e.denied))
+  denied = await io.realpath(first.root)
+  await refuses(list(), 'project.permission')
+})
+
 test('a read in flight cannot deliver a previous project after an activation', async (t) => {
   const { first, second } = await setup(t)
   const target = await io.realpath(first.path(forest))

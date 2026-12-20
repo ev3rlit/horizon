@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { chmod, mkdir } from 'node:fs/promises'
 import { scenario, save, shortcut } from './electron.mjs'
 import { fixture, forest, control } from './fixture.mjs'
 import { choose, opened, idle, pinPair, pair } from './steps.mjs'
@@ -28,7 +29,31 @@ await scenario('explorer', async ({ start, tmp, dir }) => {
       marks.push({ path, name, id: data.documentId, revision: data.revision })
       return data
     }
-    await choose(ctx, sample.root)
+    if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+      const locked = sample.path('private')
+      await mkdir(locked)
+      await sample.write('private/notes.txt', 'example')
+      await chmod(locked, 0)
+      try {
+        await choose(ctx, sample.root)
+        await opened(page, forest)
+        await row('private').waitFor()
+        assert.match(await row('private').getAttribute('aria-description'), /접근 권한 없음.*다시 시도/)
+        assert.equal(await row('private').getAttribute('aria-expanded'), null)
+        await row('private').press('Enter')
+        await focus('private')
+        assert.equal(await row('private/notes.txt').count(), 0)
+        assert.equal(await page.getByText('빈 폴더', { exact: true }).count(), 0)
+        await shot(page, dir, 'folder-denied')
+      } finally {
+        await chmod(locked, 0o700)
+      }
+      await row('private').press('ArrowRight')
+      await row('private/notes.txt').waitFor()
+      assert.doesNotMatch(await row('private').getAttribute('aria-description'), /권한 없음/)
+      await shot(page, dir, 'folder-recovered')
+      await row('private').press('ArrowLeft')
+    } else await choose(ctx, sample.root)
     const first = await inspect(forest, sample.world.name)
     await shot(page, dir, 'start')
     await row('empty').click()

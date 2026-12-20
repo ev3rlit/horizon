@@ -32,7 +32,7 @@ import '../explorer.css'
 
 function Icon({ row, active }: { row: TreeRow; active: boolean }) {
   if (row.kind === 'folder') {
-    const Arrow = row.expanded ? ChevronDown : ChevronRight
+    const Arrow = row.denied ? LockKeyhole : row.expanded ? ChevronDown : ChevronRight
     const Glyph = !row.path ? Box : row.expanded ? FolderOpen : Folder
     return (
       <>
@@ -153,12 +153,13 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
     setCursor(path)
     items.current.get(path)?.focus()
   }
-  function expand(path: string) {
+  function expand(path: string, retry = false) {
     setCursor(path)
-    if (filtering) {
+    if (filtering || retry) {
       search('')
       focus.current = path
       projects.updateExplorer({ expanded: [...new Set([...expanded, ...parents(path), path])] })
+      if (retry) void projects.refresh()
     } else projects.updateExplorer({ expanded: toggle(expanded, path) })
   }
   function run(index: number, key: string) {
@@ -166,6 +167,7 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
     if (!action) return false
     if ('focus' in action) select(rows[action.focus].path)
     else if ('toggle' in action) expand(action.toggle)
+    else if ('retry' in action) expand(action.retry, true)
     else {
       setCursor(action.open)
       void projects.open(action.open)
@@ -225,6 +227,7 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
             row.kind === 'folder' ? '폴더' : active ? '월드 · ' + kind : kind,
             active ? '현재 문서 · ' + status : undefined,
             row.readOnly ? '읽기 전용' : undefined,
+            row.denied ? '접근 권한 없음 · Enter로 다시 시도' : undefined,
             failed ? '열기 실패' : undefined,
           ]
             .filter(Boolean)
@@ -258,8 +261,8 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
                   {row.context && <small>{row.context}</small>}
                 </span>
                 {row.readOnly && <LockKeyhole className="tree-lock" />}
-                {failed ? (
-                  <small className="tree-failed">오류</small>
+                {failed || row.denied ? (
+                  <small className="tree-failed">{row.denied ? '권한 없음' : '오류'}</small>
                 ) : (
                   active && (
                     <small

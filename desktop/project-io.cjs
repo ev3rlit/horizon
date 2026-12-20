@@ -64,28 +64,43 @@ async function resolveInside(io, project, file) {
   return target
 }
 
+async function listFolder(io, project, parent) {
+  const entries = []
+  const folder = await resolveInside(io, project, parent)
+  for (const item of await io.readdir(folder, { withFileTypes: true })) {
+    if (excluded(item.name) || item.isSymbolicLink() || /[\\:\x00-\x1f\x7f]/.test(item.name)) continue
+    const relative = parent ? parent + '/' + item.name : item.name
+    if (item.isDirectory()) {
+      entries.push({ kind: 'folder', path: relative })
+    } else if (item.isFile()) {
+      const entry = { kind: 'file', path: relative }
+      if (declaration(item.name)) {
+        const stat = await io.lstat(path.join(folder, item.name), { bigint: true })
+        if (!stat.isFile()) continue
+        if (stat.nlink === 1n) entry.identity = identity(stat)
+        entry.readOnly = (stat.mode & 0o222n) === 0n || stat.nlink !== 1n
+      }
+      entries.push(entry)
+    }
+  }
+  return entries
+}
 async function list(io, project) {
   const entries = []
   const folders = [undefined]
   while (folders.length) {
     const parent = folders.pop()
-    const folder = await resolveInside(io, project, parent)
-    for (const item of await io.readdir(folder, { withFileTypes: true })) {
-      if (excluded(item.name) || item.isSymbolicLink() || /[\\:\x00-\x1f\x7f]/.test(item.name)) continue
-      const relative = parent ? parent + '/' + item.name : item.name
-      if (item.isDirectory()) {
-        entries.push({ kind: 'folder', path: relative })
-        folders.push(relative)
-      } else if (item.isFile()) {
-        const entry = { kind: 'file', path: relative }
-        if (declaration(item.name)) {
-          const stat = await io.lstat(path.join(folder, item.name), { bigint: true })
-          if (!stat.isFile()) continue
-          if (stat.nlink === 1n) entry.identity = identity(stat)
-          entry.readOnly = (stat.mode & 0o222n) === 0n || stat.nlink !== 1n
-        }
-        entries.push(entry)
+    try {
+      const children = await listFolder(io, project, parent?.path)
+      for (const child of children) {
+        entries.push(child)
+        if (child.kind === 'folder') folders.push(child)
       }
+    } catch (error) {
+      // A partial listing cannot prove that a folder is empty or a file was removed.
+      // Refuse the whole operation for the root and for any scope or identity failure.
+      if (!parent || !['EACCES', 'EPERM'].includes(error.code)) throw error
+      parent.denied = true
     }
   }
   return entries

@@ -21,7 +21,14 @@ export type Problem = { kind: 'missing' | 'invalid'; error: EngineIssue }
 export type Conflict = { kind: 'conflict'; disk: Snapshot; world: World }
 export type External = Problem | Conflict
 export function locate(base: Snapshot, entries: FileEntry[]) {
-  if (entries.some((e) => e.kind === 'file' && e.path === base.path)) return base.path
+  // A directory listing can be denied while access to a known file is still
+  // allowed. Ask the host to check the original path before inferring a move.
+  if (
+    entries.some((e) =>
+      e.kind === 'file' ? e.path === base.path : e.denied && base.path.startsWith(e.path + '/'),
+    )
+  )
+    return base.path
   const matches = entries.filter((e) => e.kind === 'file' && e.identity === base.identity)
   if (matches.length === 1 && worldFormat(matches[0].path) === worldFormat(base.path))
     return matches[0].path

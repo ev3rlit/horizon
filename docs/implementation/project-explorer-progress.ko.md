@@ -1,5 +1,11 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 14:56 KST · M1.6 · 진행 중
+
+- [신규 실패 3건](../../artifacts/editor/project-explorer/06-folders/red.log)은 목록의 한 하위 폴더가 접근 거부되면 프로젝트 전체를 열지 못하는 문제였다. `desktop/project-io.cjs`는 그 폴더의 부분 목록을 버리고 권한 상태만 돌려준다. 루트 접근 거부와 경로·동일성 오류는 여전히 거부한다. `host/project-host`, `model/{explorer,reconcile}`, `ui/Explorer`는 빈 폴더와 구분해 키보드·포인터 재시도를 제공하고, 활성 파일은 원래 경로에서 읽어 실제 삭제와 구분한다.
+- [대상 검사 15개](../../artifacts/editor/project-explorer/06-folders/targeted.log)와 [타입·단위 75·프로젝트 61·빌드](../../artifacts/editor/project-explorer/06-folders/suite.log)가 통과했다. `NATIVE_GPU=1 npm --prefix packages/editor run test:explorer`의 개발 창 PID 61623은 임시 하위 폴더의 실제 권한을 내린 [거부 화면](../../artifacts/editor/project-explorer/explorer-dev-T1RPFO/folder-denied.png)에서 진입 월드를 표시했다. 권한 복구와 [키보드 재시도](../../artifacts/editor/project-explorer/explorer-dev-T1RPFO/folder-recovered.png), 동명 파일·잘못된 선언·초안·카메라·이력 검사를 통과하고 코드 0으로 종료했다. 실제 선택기 재시험 [XSbDci](../../artifacts/editor/project-explorer/acceptance-standalone-XSbDci/electron.json)는 240초 시간 제한으로 실패한 뒤 시험 앱을 닫았다.
+- 다음은 `EDITOR_BUILD_ROOT="$PWD/artifacts/editor/project-explorer/build-dUpOyy/source" EDITOR_MODE=standalone GL=1 NATIVE_GPU=1 npm --prefix packages/editor run test:explorer`. 새 패키지에서도 권한을 복구한 폴더 안의 notes.txt가 표시되어야 한다.
+
 ## 2026-12-20 14:52 KST · M1.6 · 진행 중
 
 - [독립 앱 재실행](../../artifacts/editor/project-explorer/06-current/acceptance-repeat.log)과 [4개 PID](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/electron.json)가 모두 성공했다. SHA-256 `4eaa5715822cd3c87b3c5ef7fbec809c9c5c2804cdf433f04db2460e87d6acbd`, WebGPU apple metal-3, 종료 433~1784ms, 콘솔 오류 0. OS 선택 응답만 대체했다. [YAML 복원](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/yaml/05-resumed.png)과 [JSON 검증](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/json/disk-reopened.json)에서 동쪽만 510, 서쪽 470, 나머지 선언·Manifest·대조군 보존. 실제 창의 저장과 종료·재실행은 두 형식 모두 수행했다.

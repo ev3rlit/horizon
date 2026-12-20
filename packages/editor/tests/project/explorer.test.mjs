@@ -11,6 +11,17 @@ const entries = [
   'everlight.project.json',
 ].map((path) => ({ kind: path.includes('.') ? 'file' : 'folder', path }))
 const root = 'Forest Lab'
+test('a folder without permission has a retry action, never an empty subtree', () => {
+  const locked = { kind: 'folder', path: 'other', denied: true }
+  for (const query of ['', 'oth']) {
+    const rows = treeRows(root, [locked], ['', 'other'], query)
+    const index = rows.findIndex((r) => r.path === 'other')
+    assert.equal(rows[index].empty, undefined)
+    assert.equal(rows[index].expanded, undefined)
+    for (const key of ['Enter', ' ', 'ArrowRight'])
+      assert.deepEqual(navigation(rows, index, key), { retry: 'other' })
+  }
+})
 test('directory expansion, empty folders and a deterministic order are independent of input scanning', () => {
   const rows = treeRows(root, entries, ['', 'empty', 'worlds'], '')
   assert.deepEqual(

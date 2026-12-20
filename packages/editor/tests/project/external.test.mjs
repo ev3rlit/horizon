@@ -29,6 +29,30 @@ test('reconcile clean edits once, retain camera bindings, suppress own changes, 
   await projects.refresh()
   assert.deepEqual(calls, [510, 530])
 })
+test(
+  'losing directory access is not a deletion and preserves drafts during recovery',
+  { skip: process.platform === 'win32' || process.getuid?.() === 0 },
+  async (t) => {
+    const { editor, projects, f, edit } = await harness(t)
+    await edit(510)
+    editor.input('following', 'height', '497')
+    const id = projects.file.documentId
+    try {
+      await io.chmod(f.path('worlds'), 0)
+      await projects.refresh()
+      assert.equal(projects.external?.kind, 'invalid')
+      assert.equal(projects.external.error.code, 'project.permission')
+      assert.ok(projects.folder.entries.find((e) => e.path === 'worlds')?.denied)
+    } finally {
+      await io.chmod(f.path('worlds'), 0o700)
+    }
+    await projects.refresh()
+    assert.equal(projects.external, undefined)
+    assert.equal(projects.file.documentId, id)
+    assert.equal(east(editor.game.world).height, 510)
+    assert.equal(editor.drafts.get('following').text, '497')
+  },
+)
 test('broken or missing source never clears the open scene. Recovery rereads current content', async (t) => {
   const { projects, editor, f } = await harness(t)
   await f.write(forest, '[broken')
