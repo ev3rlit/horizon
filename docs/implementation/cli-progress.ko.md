@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H83a · 중앙 표고 원본 7개의 모서리와 이음부 대조
+
+- `packages/cli/tests/elevation-survey.mjs`, `package.json`과 README. `npm --prefix packages/cli run test:survey`로 실파일을 읽어 명령 서비스가 내보낸 17×17 구역 28개를 JSON으로 전달했다. 격자점 8,092개는 `gunzipSync`와 원시 16비트 표본, 고정 시드 보간 지점 7,168개는 전체 격자의 `readElevation`과 각각 동일하다. 인접 구역 공통 좌표 455곳은 양쪽 응답도 일치한다. 단일·일괄 조회와 극값, 원본 바이트 보존, 마지막 항목 범위 초과 28건의 경로와 부분 결과 부재까지 통과했다.
+- 결과는 `artifacts/cli/elevation-survey.json`에 기록한다. 모든 좌표를 전수 조사하지는 않는다. 코어의 별도 지형 측정이나 재패키징은 실행하지 않았다. 다음은 코어 `52a7cba`가 추가한 `watches`를 규칙 조회에서 검사하고 효과 전용 읽기와 구별한다.
+
 ## 2026-12-20 KST · H83 · 원본 표고 격자에서 독립 필드 추출
 
 - `packages/cli/src/{core-field,elevation,headless,index}.ts`, `tests/{elevation.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. 월드와 `inspect|export elevation`이 프로젝트 범위를 검사하는 이진 리더와 `decodeElevation`을 공유한다. `elevationPatch`가 원래 좌표계와 보간에 필요한 이웃을 보존한다. 중앙 표고만 사용하며 월드의 침식과 주변 지형을 적용하지 않는다.
