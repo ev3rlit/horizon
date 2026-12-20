@@ -68,6 +68,60 @@ try {
     }
   }
   const examples = 'packages/cli/examples/'
+  {
+    const manifest = {
+      kind: 'everlight.project',
+      version: 1,
+      id: 'forest',
+      name: '숲',
+      entrypoints: { world: 'levels/.north/forest.YAML' },
+      dependencies: { '@forest/wind': '1.0.0' },
+      workspaces: ['scene.json'],
+    }
+    const report = await success(['validate', 'project', '-f', 'forest/everlight.project.json'], {
+      ...env,
+      read: async (file) =>
+        file.endsWith('everlight.project.json')
+          ? JSON.stringify(manifest)
+          : file.endsWith('scene.json')
+            ? '{}'
+            : env.read('worlds/01-boreal.json'),
+    })
+    const invalid = [
+      { name: '  ' },
+      ...[
+        '\u00a0',
+        '\u1680',
+        '\u2000',
+        '\u200a',
+        '\u2028',
+        '\u2029',
+        '\u202f',
+        '\u205f',
+        '　',
+        '\ufeff',
+      ].map((name) => ({ name })),
+      { dependencies: { ' ': '1' } },
+      { dependencies: { a: ' ' } },
+      { workspaces: ['..//a.yaml'] },
+      ...[
+        '../forest.json',
+        'worlds/../forest.yaml',
+        './forest.json',
+        'worlds//forest.YML',
+        '/absolute.json',
+        'C:\\forest.yaml',
+        'file.bin',
+      ].map((world) => ({ entrypoints: { world } })),
+    ]
+    for (const bad of invalid)
+      sample(
+        key('validate', 'project', 'response'),
+        'rejected manifest ' + JSON.stringify(bad),
+        { ...report, value: { valid: true, manifest: { ...manifest, ...bad } } },
+        false,
+      )
+  }
   const finalTick = 9007112854740991
   {
     const move = [{ at: 0.25, event: 'move', value: finalTick - 1 }]

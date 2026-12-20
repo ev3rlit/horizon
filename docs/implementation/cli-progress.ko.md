@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H108a-2 · 편집기와 공유하는 폴더 매니페스트의 스키마 호환성
+
+- `packages/cli/src/manifest.ts`, `tests/{project-manifest.test.ts,schema-contracts.mjs}`와 명령 가이드. 다른 세션이 `a2f72c8`에 반영한 매니페스트를 기준으로 문자열·상대 경로 제약만 호환되게 변경했다. `project.ts`와 편집기는 그대로 유지했다.
+- `npm --prefix packages/cli run test:schemas`에서 `validate_project_response`의 전방 탐색을 Go가 읽지 못했다. 경로의 확장자와 디렉터리 구성 검사를 각각 타입이 있는 문자열 교집합으로 표현했다. 격리 사본에서 구분자·마침표·역슬래시·콜론·공백·한글·개행과 확장자를 조합한 37,449개 경로의 기존 판정과 차이 0건. 전각 공백만 있는 이름을 Go가 허용한 문제도 공백 종류를 명시해 해결했다.
+- 전용 tsc, `node --import tsx --test packages/cli/tests/{project-manifest,project,project-locations,command-schema}.test.ts` 18건, `node --import tsx --test packages/editor/tests/project/manifest.test.mjs` 3건, Go 652개·수락 627건·거부 779건 및 새 폴더 가이드 통과. 참조 파일 문법과 월드 검증 뒤 게임은 별도 `validate game`으로 확인했다. 설치본 재검사는 남았다.
+- 다음은 분리한 효과와 제어를 마커에 연결한다. 잘못된 시계 쓰기는 원래 문서의 대상에 표시되고 일시정지·탐색 뒤 재예약은 실제 스케줄러와 일치해야 한다.
+
 ## 2026-12-20 KST · H108a-1 · 스키마를 다시 읽을 때 미등록 인자 거부
 
 - `packages/cli/src/conditions.ts`와 `tests/command-schema.test.ts`. Zod가 교집합의 한쪽에서 허용한 키는 유지하므로 닫힌 명령의 조건 분기도 같은 키 집합으로 제한했다. 개방형 확장은 추가 키를 계속 받을 수 있다.

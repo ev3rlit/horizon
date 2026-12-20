@@ -97,6 +97,31 @@ printf 'version: 1\ncompose:\n  - use: ha' |
 
 시나리오 편집과 의도 검사에 같은 파일을 지정할 수 있다. 별도의 합성 선언과 재생을 대조할 때는 `verify replay`에 비교 대상의 `--against-plugins`를 추가한다. 컴파일된 시나리오와 저장한 세션은 원본 선택 파일 없이 재생할 수 있다.
 
+### 편집기에서 여는 프로젝트 폴더 검사하기
+
+폴더의 `everlight.project.json`은 월드와 게임의 시작 파일, 의존성, 작업 공간을 가리킨다. 프로젝트 조립용 레시피는 `get schema project`, 폴더 설정은 `get schema project-manifest`로 구별한다.
+
+```sh
+mkdir -p basecamp/levels
+cp worlds/01-boreal.json basecamp/levels/boreal.json
+cp works/expedition.compose.yaml basecamp/walk.yaml
+cat > basecamp/everlight.project.json <<'JSON'
+{
+  "kind": "everlight.project", "version": 1, "id": "basecamp", "name": "설원 기지",
+  "entrypoints": {"world": "levels/boreal.json", "game": "walk.yaml"},
+  "dependencies": {}, "workspaces": []
+}
+JSON
+everlight get schema project-manifest --pass-through > folder.schema.json
+everlight validate project -f basecamp/everlight.project.json --read-only --json > basecamp.checked.json
+everlight validate game -f basecamp/walk.yaml --read-only --json > walk.checked.json
+node -e "const check=require('node:assert/strict'),r=require('./basecamp.checked.json').value
+  check.deepEqual(r.manifest,require('./basecamp/everlight.project.json'))
+  check.equal(require('./walk.checked.json').value.valid,true)"
+```
+
+경로는 설정 파일이 있는 폴더를 기준으로 쓴다. `validate project`는 참조한 문서의 JSON·YAML 문법과 월드 선언을 검사한다. 게임 연결은 위의 `validate game`으로 따로 점검한다. `dependencies`를 설치하거나 편집기를 실행하지 않는다.
+
 ### 선택한 기능으로 엔티티와 프로젝트 조립하기
 
 ```sh

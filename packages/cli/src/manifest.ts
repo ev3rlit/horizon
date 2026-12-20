@@ -12,19 +12,25 @@ import {
 } from './core.js'
 
 export const manifestName = 'everlight.project.json'
+// RE2's \s is ASCII-only. Spell out the other ECMAScript spaces for
+// the shared schema. Use the raw string in JSON Schema because RegExp.source
+// escapes the two line separators in a form that Go cannot compile.
+const nonBlank = '^[^\u2028\u2029]*[^ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
 const label = z
   .string()
   .min(1)
   .max(256)
-  .regex(/^(?=.*\S)[^\x00-\x1f\x7f]+$/)
+  .regex(/^[^\x00-\x1f\x7f]+$/)
+  .and(z.string().regex(new RegExp(nonBlank)).meta({ pattern: nonBlank }))
 // Slash-separated relative paths have identical meaning on the three desktop platforms.
 const reference = z
   .string()
   .min(1)
   .max(4096)
-  .regex(
-    /^(?!\/)(?!.*(?:^|\/)\.{1,2}\/)(?!.*\/\/)[^\\:\x00-\x1f\x7f]+\.([jJ][sS][oO][nN]|[yY][aA]?[mM][lL])$/,
-  )
+  .regex(/^[^\\:\x00-\x1f\x7f]+\.([jJ][sS][oO][nN]|[yY][aA]?[mM][lL])$/)
+  // Each directory starts with a non-dot, a dot followed by a non-dot,
+  // or two dots followed by another character. No lookahead in Go/RE2.
+  .and(z.string().regex(/^(([^./]|\.[^./]|\.\.[^/])[^/]*\/)*[^/]+$/))
 export const manifestSchema = z.strictObject({
   kind: z.literal('everlight.project'),
   version: z.literal(1),
