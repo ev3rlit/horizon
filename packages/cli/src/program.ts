@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { declaredEntity } from './linked-entity.js'
+import { declaredEntity, storedValues } from './linked-entity.js'
 import {
   asIssue,
   issue,
@@ -439,7 +439,7 @@ export const entityResult = z.strictObject({
   spec: gameSchema.shape.entities.element,
   status: z.strictObject({
     time: z.number(),
-    values: z.record(z.string(), z.number()),
+    values: z.record(z.string(), z.json()),
     causes: z.record(z.string(), z.string()),
     boosts: z.array(activeBoost),
   }),
@@ -471,7 +471,7 @@ export function inspectEntity(run: Simulation, id: string) {
     spec,
     status: {
       time: state.time,
-      values: fields(state.values),
+      values: { ...fields(state.values), ...storedValues(run, spec) },
       causes: fields(state.causes),
       boosts: state.boosts.filter((b) => b.target.startsWith(id + '.')),
     },

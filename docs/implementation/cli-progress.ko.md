@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E7 · 저장 필드와 복합 값 조회 (EML-2·4·5·8, 사례 B·D)
+
+- `src/{linked-entity,program,query}.ts`에서 구성의 공개 타입으로 필드 주소를 구하고 `Simulation.value`로 현재 값을 읽는다. `inspect entity`와 `get entities`가 자산·개체 키, 문자열, 불리언, 열거형, 배열, 맵을 보존한다. `guides/commands.ko.md`에 누락과 빈 값, 태그 및 정렬 범위를 명시했다. 게임 전체 `state`는 엔진 `inspect()`가 반환하는 수치 관측 범위를 유지한다.
+- `tests/stored-fields.test.ts`에서 처음에는 수량만 보였고 저장 필드 선택은 거부됐다(`artifacts/cli/phase-e7-stored-before.log`). 같은 이름의 단일 숫자와 구조체를 다른 개체에 배치했을 때 잘못된 빈 행도 재현했다(`phase-e7-mixed-before.log`). 구성의 존재와 개별 필드를 가진 대상을 별도로 검사한다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{stored-fields,field-inspection,field-query,query}.test.ts` 13/13 통과(`phase-e7-matrix*.log`). 다음은 이름 질의의 관계 포함, 다중 대상과 역방향 조회다.
+
 ## 2026-12-20 KST · E6 · 구조 변경의 기준 버전과 원자적 재고 이동 (EML-4·6·8, 사례 B)
 
 - `src/sessions.ts`의 생성·조회·게시 결과에 `Simulation.generation`인 `structureRevision`을 공개했다. `guides/commands.ko.md`에 파일 버전과 이력 세대의 차이를 기록했다. `artifacts/cli/phase-e6-batch-before.log`에서 시간 진행 뒤 구조 버전이 비어 있던 실패를 재현했다. 코어 세션이 수정 중인 `src/journal.ts`의 조건과 묶음 분기는 유지하고 이 커밋에서 제외했다.

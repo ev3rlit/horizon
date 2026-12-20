@@ -986,6 +986,8 @@ node -e "const a=require('node:assert/strict'), t=require('./seoul.time.json').v
 
 ## 엔티티 질의와 관찰식
 
+`inspect entity`의 `status.values`와 `get entities`의 각 `values`에는 엔티티 ID를 제외한 전체 필드 이름이 나온다. `--select Stock`은 해당 구성의 모든 값을, `--select Stock.quantity,Stock.info.owner`는 명시한 필드만 읽는다. 태그는 `--with`로 검사하며 값은 없다. 선택적 필드를 지정하지 않았으면 해당 키가 없다. `false`, `null`, 빈 배열은 그대로 표시한다. 맵과 배열은 각각 하나의 값이다. `--sort`와 `--where`는 수치 필드에만 쓴다.
+
 ```sh
 everlight get entities -f "$game" --replay "$inputs" --at 5.5s \
   --with component:heat --where 'speed < 4' --select speed,warmth --sort speed:asc --limit 10

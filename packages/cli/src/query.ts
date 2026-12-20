@@ -24,6 +24,7 @@ import { passThrough, readFile } from './contracts.js'
 import { readOperand, located, readSource, source, type Diagnose } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
 import { entityId } from './program.js'
+import { storedColumns } from './linked-entity.js'
 import { parse, reject, inputFile, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -232,7 +233,7 @@ export const page = z.strictObject({
   time: z.number(),
   query: entityQuerySchema,
   matched: z.int().nonnegative(),
-  items: z.array(z.strictObject({ id: entityId, values: z.record(z.string(), z.number()) })),
+  items: z.array(z.strictObject({ id: entityId, values: z.record(z.string(), z.json()) })),
 })
 /** Membership and relationship traversal use the actual ECS layout. Sorting,
  * filtering and projection apply only to observations, never to game state. */
@@ -241,23 +242,36 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
   // Archetypes describe membership (including tags). A struct may yield many
   // numeric columns and a tag none. Never use the storage layout as membership.
   const members = new Set(run.graph.archetypes.flatMap((shape) => shape.components))
-  const columns = new Set(run.graph.columns.map((c) => c.component))
+  const numeric = new Map(run.graph.columns.map((c) => [c.component, c.entities]))
+  const columns = [...run.graph.columns, ...storedColumns(run, numeric)]
+  const readable = new Map(columns.map((c) => [c.component, c.entities]))
   const required = new Set<string>()
-  function requireField(item: string | Field) {
+  const owners = new Set<readonly string[]>()
+  function requireField(item: string | Field, fields: ReadonlyMap<string, readonly string[]>) {
     const component = display(item)
-    if (!(typeof item === 'string' ? members : columns).has(component))
-      reject('query.component', ['arguments', 'query'], '게임의 구성과 수치 필드 경로를 확인하세요.', {
-        component,
-      })
+    const scope = fields.get(component)
+    if (typeof item === 'string' ? !members.has(item) : !scope)
+      reject(
+        'query.component',
+        ['arguments', 'query'],
+        '게임의 구성과 필드 경로를 확인하세요. 정렬과 수치 비교에는 숫자가 필요합니다.',
+        { component },
+      )
+    if (typeof item !== 'string' && scope) owners.add(scope)
     required.add(typeof item === 'string' ? item : item.component)
   }
-  query.with?.forEach(requireField)
-  where.forEach(requireField)
-  select?.forEach(requireField)
-  if (sort) requireField(sort)
+  query.with?.forEach((item) => requireField(item, readable))
+  where.forEach((item) => requireField(item, numeric))
+  select?.forEach((item) => requireField(item, readable))
+  if (sort) requireField(sort, numeric)
   const entities = new Set(run.ir.entities.map((e) => e.id))
   const named = query.named && run.select(query.named)
   let ids = required.size ? run.query(...required) : [...entities]
+  // Component membership alone does not imply a particular field exists.
+  for (const scope of owners) {
+    const present = new Set(scope)
+    ids = ids.filter((id) => present.has(id))
+  }
   if (named) {
     const candidates = new Set(ids)
     ids = named.filter((id) => candidates.has(id))
@@ -313,14 +327,20 @@ function selectEntities(run: Simulation, query: Query, bodies?: readonly Body[],
     const read = (id: string) => run.read(ref(id, sort.component, ...(sort.path ?? [])))
     matches.sort((a, b) => direction * (read(a) - read(b)) || (a < b ? -1 : a > b ? 1 : 0))
   }
-  const page = new Map(matches.slice(0, query.limit).map((id) => [id, new Map<string, number>()]))
+  const page = new Map(
+    matches
+      .slice(0, query.limit)
+      .map((id) => [id, new Map<string, Exclude<ReturnType<Simulation['value']>, undefined>>()]),
+  )
   const selected = select && new Set(select.map(display))
-  for (const { component: key, entities: owners } of run.graph.columns) {
+  for (const { component: key, entities: owners } of columns) {
     const { component, path } = field(key)
     if (selected && !selected.has(key) && !selected.has(component)) continue
     for (const id of owners) {
       const row = page.get(id)
-      if (row) row.set(key, run.read(ref(id, component, ...(path ?? []))))
+      if (!row) continue
+      const value = run.value(ref(id, component, ...(path ?? [])))
+      if (value !== undefined) row.set(key, value)
     }
   }
   return {
