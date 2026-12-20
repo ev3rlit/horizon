@@ -1,5 +1,12 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 13:25 KST · M1.2 · 진행 중
+
+- 기존 `validate project`가 정상 Manifest를 `everlight.cli-project`의 kind 오류로 거부하는 [실패](../../artifacts/editor/project-explorer/02-contract/red.log)를 재현했다. CLI의 `src/{manifest,project}.ts`와 에디터 `src/model/project.ts`가 구조·실제 참조 검사를 공유한다. 기존 합성 recipe의 실행과 컴파일 연산을 유지하고 루트의 `everlight.project.json` 검증 경로를 추가했다.
+- `npm --prefix packages/editor run sample:project -- "$PWD/Forest Lab"`은 새 폴더에만 생성한다. `node --import tsx packages/cli/src/main.ts validate project --project "$PWD/Forest Lab" -f everlight.project.json --json`으로 확인한다. [샘플](../../artifacts/editor/project-explorer/02-contract/Forest%20Lab/)과 [결과](../../artifacts/editor/project-explorer/02-contract/sample.log). 에디터·CLI 타입 검사와 기존 에디터 단위 75/75 성공.
+- `npm --prefix packages/editor run test:project` 7/7. 별도 CLI 프로세스와 에디터에서 정상·오류 23개 입력의 성공·코드·경로가 같았다. 외부 링크 거부와 원본 보존도 검사했다. `node --import tsx --test packages/cli/tests/project.test.ts packages/cli/tests/project-locations.test.ts` 9/9. [결과](../../artifacts/editor/project-explorer/02-contract/matrix.log).
+- 다음 명령은 `node --test packages/editor/tests/project/host.test.mjs`다. 창별 권한, 검증 전 전환 금지, 범위 밖 접근 거부를 확인한다. 아직 UI에는 폴더 열기가 없다.
+
 ## 2026-12-20 13:21 KST · M1.1 · 통과
 
 - 개발 `npm run dev -- --editor` (기본 5743, 사용 중이면 `--editor-port=5744` 추가), 제품 `npm run package:desktop` 뒤 macOS의 `Editor.command` 또는 실행 파일에 `--editor`를 준다. `desktop/{entry.cjs,dev.mjs,main.cjs}`와 `scripts/{package,standalone}.mjs`를 연결했다. Studio·Player 전용 경계 시험만 전용 패키징 옵션을 쓴다. 다른 세션의 main 렌더 옵션 5개와 루트 package.json을 커밋에서 제외한다.

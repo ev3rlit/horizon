@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { serializeWorld, worldSchema, type World } from './core.js'
+import { declarationSource, EngineFault, serializeWorld, worldSchema, type World } from './core.js'
+import { manifestName, manifestSchema, readManifest, verifyManifest } from './manifest.js'
 import { passThrough, readFile } from './contracts.js'
 import {
   revisionedSource,
@@ -9,12 +10,20 @@ import {
   encode,
   expectRevision,
 } from './documents.js'
-import { decode, readSource, source, type SourceDocument } from './input.js'
+import { decode, inputPath, readSource, readText, source, type SourceDocument } from './input.js'
 import type { RecipeFiles } from './recipe-locations.js'
 import { runWorld, buildProject } from './headless.js'
 import { testWorld } from './world-test.js'
 import { entityId } from './program.js'
-import { inputFile, identifier, name, reject, text, type Environment } from './protocol.js'
+import {
+  inputFile,
+  identifier,
+  LocatedFailure,
+  name,
+  reject,
+  text,
+  type Environment,
+} from './protocol.js'
 import { additions, assemble, parts, projectSchema, template, type Project } from './recipes.js'
 import { operation, type Resource } from './registry.js'
 
@@ -79,7 +88,7 @@ export const project: Resource = {
   aliases: ['projects'],
   identifier: name,
   summary: 'An ordered set of world and game declarations with portable inputs',
-  schemas: { project: projectSchema },
+  schemas: { project: projectSchema, 'project-manifest': manifestSchema },
   operations: [
     buildProject(projectWorld),
     runWorld(projectWorld, true),
@@ -141,10 +150,35 @@ export const project: Resource = {
     operation({
       ...readFile,
       verb: 'validate',
-      summary: 'Validate the recipe and link all world dependencies',
+      summary: 'Validate a recipe or a folder manifest and its relative declarations',
       args: z.strictObject({ ...source, passThrough }),
-      result: z.union([summary.extend({ valid: z.literal(true) }), projectSchema]),
+      result: z.union([
+        summary.extend({ valid: z.literal(true) }),
+        projectSchema,
+        z.strictObject({ valid: z.literal(true), manifest: manifestSchema }),
+        manifestSchema,
+      ]),
       async run({ env }, args) {
+        const path = inputPath(args)
+        if (path.split(/[\\/]/).at(-1) === manifestName) {
+          const content = await readText(env, path).catch((error) => {
+            if (error instanceof EngineFault && error.data.code === 'input.read') return undefined
+            throw error
+          })
+          const parsed = readManifest(content)
+          const base = path.slice(0, -manifestName.length)
+          const checked = parsed.ok
+            ? await verifyManifest(parsed.value, (file) => readText(env, base + file))
+            : parsed
+          if (!checked.ok)
+            throw new LocatedFailure(
+              checked.error,
+              content === undefined
+                ? []
+                : declarationSource(content, 'json', path).diagnose(checked.error),
+            )
+          return args.passThrough ? checked.value : { valid: true, manifest: checked.value }
+        }
         const data = projectWorld(await readSource(env, args))
         return args.passThrough ? data.project : { ...data.summary, valid: true }
       },
