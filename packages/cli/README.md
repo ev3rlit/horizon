@@ -43,7 +43,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 
 | 작업 | 바로가기 |
 | --- | --- |
-| 선언 만들기 | [빈 엔티티](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기) · [게임 조립](guides/commands.ko.md#여러-선언으로-게임-조립하기) · [여러 엔티티에 규칙 적용](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기) · [규칙 재사용](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기) |
+| 선언 만들기 | [시나리오 조립](guides/commands.ko.md#시계와-입력을-넣어-시나리오-만들기) · [빈 엔티티](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기) · [게임 조립](guides/commands.ko.md#여러-선언으로-게임-조립하기) · [여러 엔티티에 규칙 적용](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기) · [규칙 재사용](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기) |
 | 상태 조사 | [시계](guides/commands.ko.md#달력-시각과-실행-시간-변환하기) · [엔티티와 관찰식](guides/commands.ko.md#엔티티-질의와-관찰식) · [스냅샷 읽기](guides/commands.ko.md#스냅샷에서-엔티티와-수식-조회하기) · [타이머](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기) · [선언 위치](guides/commands.ko.md#입력을-선언한-위치-찾기) |
 | 소리와 물리 | [단위 계산](guides/commands.ko.md#단위가-있는-식-계산하기) · [음량계와 수직 운동](guides/commands.ko.md#음량계와-수직-운동-실행하기) · [PCM 측정](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기) · [포트 조회](guides/commands.ko.md#공개-포트와-사용-규칙-찾기) · [음량으로 중력 조절](guides/commands.ko.md#음량에서-중력까지-연결하기) · [신호 연결](guides/commands.ko.md#같은-틱에-여러-신호-연결하기) |
 | 입력과 세션 | [필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기) · [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기) · [묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기) · [부분 전송과 재개](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기) · [세션과 구독](guides/commands.ko.md#세션과-이벤트) |

@@ -544,6 +544,33 @@ node -e "const v=require('./fall.chorus.json').value
 - `connect port`는 한 연결을 만든다. `create wiring`은 연결 한 개나 배열에 이름을 붙이고 `compose wiring --with`는 기존 묶음 뒤에 연결을 추가한다. 이 단계에서는 선언 구조를 검사한다.
 - `validate wiring --game`은 실제 게임의 포트, 변환 결과, 시계, 중복 쓰기를 검사한다. `compile wiring --game`의 기본 결과는 독립 실행할 게임 IR이다. `--emit signals`를 붙이면 원래 게임과 연결 선언이 함께 남는다.
 
+### 시계와 입력을 넣어 시나리오 만들기
+
+지금까지 만든 부품을 하나의 원문으로 합친다. 먼저 두 기능 호출을 만들고, 23시 30분에 진폭을 바꾸는 입력과 `fall.wiring.json`을 연결한다.
+
+```sh
+everlight create clock --origin 2026-12-19T23:00:00Z --rate 1h --pass-through > fall.clock.json
+everlight compile meter -f music.meter.json --emit feature --pass-through > music.call.json
+everlight compile motion -f stone.motion.json --emit feature --pass-through > stone.call.json
+everlight create cue --at 2026-12-19T23:30:00Z --event amplitudeSample --entity Music \
+  --value '{"level":0.5}' --pass-through > volume.cue.json
+everlight create scenario --clock fall.clock.json -f music.call.json --pass-through |
+  everlight compose scenario --stdin --with stone.call.json --pass-through |
+  everlight compose scenario --stdin --with fall.wiring.json --pass-through |
+  everlight compose scenario --stdin --with volume.cue.json --pass-through > authored.scenario.json
+everlight verify replay -f authored.scenario.json --against examples/fall.scenario.yaml --at 1s --json
+everlight replay scenario -f authored.scenario.json --at 1s --json > authored.result.json
+node -e "const a=require('node:assert/strict'), v=require('./authored.result.json').value
+  a.equal(v.state.values['Stone.height'],97.875)
+  a.equal(v.inputs[0].at,0.5)
+  a.equal(v.links[0].source,'Music.amplitude')"
+```
+
+- `create scenario`에 시계와 첫 기능을 지정한다. `--seed`는 기본 0이다. `compose scenario`는 기존 시나리오 원문을 받아 `--with`에 있는 조각을 더한다. 두 명령 모두 게임을 실행하지 않고 전체 연결을 검사한다.
+- `get schema scenario-part`는 기능 호출, 배선, 예약 입력 또는 이들의 배열을 허용한다. 함께 있어야 유효한 부품은 한 배열로 전달한다. 예를 들어 `create scenario`에 두 기능과 배선을 한 번에 줄 수 있다. 같은 이름의 배선 묶음은 순서대로 합쳐진다.
+- `create cue --at`에는 초, Go 기간, RFC 3339 시각을 쓴다. 컴파일 전에는 기간과 달력 표기가 남는다. 같은 시각의 입력은 작성 순서대로 처리한다.
+- 카탈로그를 조회하는 시나리오에는 `--schema-version`과 `--data`를 지정한다. 기존 시나리오를 합성할 때는 원문에 기록한 버전을 사용한다. 별도 기능을 선택한 경우 각 단계에 `--plugins`도 지정한다. `compile scenario`가 만든 배포용 IR은 참조가 이미 풀려 있어 새 조각을 더하려면 원문을 사용한다.
+
 ## 같은 틱에 여러 신호 연결하기
 
 `examples/gravity.signals.yaml`에는 연결 두 개가 있다. `Audio.level`은 0~1을 중력 가속도 2~20m/s²로 변환하고, `Player.tension`은 표시판의 `Display.gauge`로 보낸다. 물리 시계의 한 틱에서는 두 입력을 먼저 읽고 두 출력을 함께 적용한다. 그 뒤 `Body`가 그 시점의 중력을 출력한다.

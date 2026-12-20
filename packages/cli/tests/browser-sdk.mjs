@@ -433,8 +433,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   files.push([wiringFile, await get(join(dir, wiringFile))])
   const wiringDoc = parseYaml(await get(join(dir, wiringFile)))
   const [sound, gauge] = wiringDoc.bindings
+  const drop = builtins + 'fall.scenario.yaml'
+  const fall = parseYaml(await get(join(dir, drop)))
   for (const [name, value] of Object.entries({
     'stage.json': wiringDoc.game,
+    'drop.clock.json': fall.clock,
+    'drop.parts.json': [...fall.compose, ...fall.inputs, fall.wiring],
     'sound.json': sound,
     'body.entity.json': wiringDoc.game.entities.find((e) => e.id === sound.target.ref.entity),
     'body.input.json': sound.target,
@@ -465,7 +469,6 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
-  const drop = builtins + 'fall.scenario.yaml'
   for (const input of [music, stone, drop]) files.push([input, await get(join(dir, input))])
   const chorus = builtins + 'chorus.pcm.yaml'
   files.push([chorus, await get(join(dir, chorus))])
@@ -516,6 +519,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'compile',
       resource: { kind: 'meter' },
       arguments: { file: music, emit: 'amplitude' },
+    },
+    {
+      ...request,
+      requestId: 'create-fall',
+      verb: 'create',
+      resource: { kind: 'scenario' },
+      arguments: { file: 'drop.parts.json', clock: 'drop.clock.json' },
     },
     {
       ...request,
@@ -991,6 +1001,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ],
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
+    assert.deepEqual(byId.get('create-fall').value, fall)
     assert.equal(byId.get('seoul-time').value.elapsed, 2.5)
     assert.equal(byId.get('seoul-time').value.formatted, '10:30:00')
     assert.deepEqual(byId.get('wire-body').value, sound)

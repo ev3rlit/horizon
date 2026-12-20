@@ -3,6 +3,8 @@ import {
   compareReplays,
   EngineFault,
   gameSchema,
+  gameFeatures,
+  sourceSchema,
   meterSchema,
   motionSchema,
   replayFrames,
@@ -45,6 +47,7 @@ import { pcmSchema, queryMeter } from './pcm.js'
 import { intent, scenarioEdits } from './intents.js'
 import { replayAuthoring } from './replay-authoring.js'
 import { calendarClock } from './clock.js'
+import { cueResource, storyRecipes, storySchemas } from './scenario-authoring.js'
 
 const execution = z.strictObject({
   seed: z.uint32(),
@@ -86,8 +89,8 @@ const executables = {
     aliases: ['scenarios'],
     summary: 'A game with clock, seed and scheduled inputs',
     input: author,
-    schemas: {},
-    recipes: scenarioEdits,
+    schemas: storySchemas,
+    recipes: [...storyRecipes, ...scenarioEdits],
   },
   meter: {
     aliases: ['meters', 'audio-meter'],
@@ -120,19 +123,36 @@ const executables = {
   },
 }
 const entity = gameSchema.shape.entities.element
+const featureCall = sourceSchema.shape.compose.element.options[0]
 function compilation(kind: keyof typeof executables) {
   switch (kind) {
     case 'scenario':
       return { emit: z.enum(['scenario', 'game']), result: z.union([scenarioSchema, gameSchema]) }
     case 'meter':
       return {
-        emit: z.enum(['game', 'entity', 'amplitude']),
-        result: z.union([gameSchema, entity, signalSchema]),
+        emit: z.enum(['game', 'entity', 'amplitude', 'feature']),
+        result: z.union([
+          gameSchema,
+          entity,
+          signalSchema,
+          featureCall.extend({
+            use: z.literal('audioMeter'),
+            options: meterSchema.omit({ kind: true, version: true }),
+          }),
+        ]),
       }
     case 'motion':
       return {
-        emit: z.enum(['game', 'entity', 'gravity']),
-        result: z.union([gameSchema, entity, signalsSchema.shape.bindings.element.shape.target]),
+        emit: z.enum(['game', 'entity', 'gravity', 'feature']),
+        result: z.union([
+          gameSchema,
+          entity,
+          signalsSchema.shape.bindings.element.shape.target,
+          featureCall.extend({
+            use: z.literal('verticalBody'),
+            options: motionSchema.omit({ kind: true, version: true }),
+          }),
+        ]),
       }
     default:
       return { result: gameSchema }
@@ -203,6 +223,14 @@ function executable(kind: keyof typeof executables): Resource {
           const data = await program(env, args, kind)
           if (data.kind === 'meter' || data.kind === 'motion') {
             if (args.emit === 'entity') return data.part.entity
+            if (args.emit === 'feature') {
+              if (data.ir.kind === 'meter') {
+                const { kind: _, version: __, ...options } = data.ir
+                return gameFeatures.use('audioMeter', options)
+              }
+              const { kind: _, version: __, ...options } = data.ir
+              return gameFeatures.use('verticalBody', options)
+            }
             if (args.emit === 'amplitude' && 'amplitude' in data.part) return data.part.amplitude
             if (args.emit === 'gravity' && 'gravity' in data.part) return data.part.gravity
           }
@@ -430,6 +458,7 @@ export const declarations = [
   portResource,
   wiringResource,
   calendarClock,
+  cueResource,
   replay,
   snapshot,
 ]

@@ -217,7 +217,13 @@ export {
   solveIntent,
   evaluateIntent,
 } from '../../../src/engine/intent/index.js'
-export { compileScenario, scenarioSchema, sourceSchema } from '../../../src/engine/scenario.js'
+export {
+  compileScenario,
+  scenarioSchema,
+  sourceSchema,
+  scenarioResult,
+  cueAt,
+} from '../../../src/engine/scenario.js'
 export { bundleSchema, openCatalogs, querySchema } from '../../../src/engine/game-data/index.js'
 export { featuresFor, gameFeatures } from '../../../works/library.js'
 export { gamePlugins } from '../../../works/plugins.js'

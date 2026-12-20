@@ -210,7 +210,12 @@ try {
   assert.deepEqual(stopped.observed.events[1].error, stopped.error)
   assert.deepEqual(stopped.locations[0].source, ['chunks', 0, 'source', ...stopped.error.path])
   await mkdir(join(dir, 'works'))
-  for (const file of ['expedition.compose.yaml', 'expedition.replay.json', 'expedition.yaml'])
+  for (const file of [
+    'expedition.clock.yaml',
+    'expedition.compose.yaml',
+    'expedition.replay.json',
+    'expedition.yaml',
+  ])
     await copyFile(join(dir, 'node_modules/everlight-engine/works', file), join(dir, 'works', file))
   assert.equal(cli(['version']).value.version, manifest.version)
   const crew =

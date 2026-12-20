@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H78 · 여러 파일과 시각별 입력으로 시나리오 조립
+
+- `packages/cli/src/{core,declarations,scenario-authoring}.ts`, `tests/{scenario-authoring.test.ts,browser-sdk.mjs,consumer.mjs}`, README·명령 가이드. `compile meter|motion --emit feature`, `create cue`, `create/compose scenario`가 `gameFeatures.use`·`cueAt`·`scenarioResult`·`compileScenario`로 호출, 배선, 카탈로그, 시각별 입력을 조립한다. 조립 결과는 원문이고 IR에서는 호출을 복원할 수 없다. 역할별 순서와 오류 원본을 보존한다.
+- 구현 전 5건 실패. 이어 상대 경로인 `height`의 원인이 시계 파일로 연결되는 현상을 재현해 기능 호출 전체를 원문 위치로 보냈다. 여러 문서에 걸친 총량 오류에는 임의의 위치를 지정하지 않는다. `node --import tsx --test packages/cli/tests/{scenario-authoring,scenario-wiring,clock}.test.ts` 15건 통과. 재구성한 낙하 원문·IR과 SDK, 1초 높이 97.875m, 같은 틱의 입력 순서, 원정대 카탈로그, 과수원 플러그인을 확인했다.
+- `npm --prefix packages/cli run test:browser`의 시계 예제 누락을 고치고 설치 가이드 81개·링크 59개·Chrome 응답 76건 통과(`phase-h78-browser.json`). `node --import tsx --test packages/cli/tests/*.test.ts`는 403건 중 402건 통과. 코어 신호의 재귀 스키마가 실행 도중 바뀌어 배선 비교 한 건에서 `$defs` 차이가 났다. 편집 중 `signals/{schema,transform}.ts` 타입 오류도 관찰했다. 최신 원문으로 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{scenario-wiring,signal-authoring,wiring,ports}.test.ts` 18건 통과. 다음은 공간 필드 단일 조회·측정식 변환을 검사기와 대조하고 전체 검사를 다시 실행한다.
+
 ## 2026-12-20 KST · H77 · 달력 시계 만들기와 양방향 시각 조회
 
 - `packages/cli/src/{clock,core,declarations,discovery}.ts`, `tests/{clock.test.ts,browser-sdk.mjs}`, README·가이드. `create/compose/validate/compile/query clock`은 `instant`·`rate`·`compileClock`으로 조립한다. 검증 전달은 기존 표기를 유지하고 컴파일은 구간 표기를 정규화한다. `query clock`은 경과 초·해당 달력 시각과 선택한 Go 레이아웃을 반환한다. 유효하지 않은 시간대는 실패한 조정 입력에서 찾는다.
