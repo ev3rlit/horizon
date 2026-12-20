@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 경계값에서 거부되던 속도 변환 수정
+
+- `a6c5953` 뒤 `src/engine/units/{catalog,index}.ts`와 `signals/transform.ts`에서 측정식·신호 구간·실행기가 같은 환산 비율과 연산 순서를 쓰게 했다. 기준 속도는 km/h이고 m/s와의 비율은 3.6이다. 더 큰 눈금으로 바꿀 때는 비율로 직접 나눈다. [단위 문서](../units.ko.md)에 기존 산술 명령과 다시 컴파일한 선언의 반올림 차이를 기록했다.
+- `tests/composition-{units,signals}.test.ts`와 `artifacts/engine/speed-red.log`에 1 m/s가 3.5999999999999996 km/h로 나오고, 10.8 km/h 상한이 3 m/s 포트에서 거부되며, 1.5 m/s 자세가 한 단계 달라지는 세 실패를 남겼다. `speed-common.log`에서 세 건을 포함한 63건, `speed-core.log` 타입·코어·11개 월드, `speed-parity.log` 26건과 타입 통과. 11종 변환×8개 입력에 대해 측정식·신호와 실행값을 대조했다. 10.800000000000002 km/h는 여전히 거부한다.
+- 다음은 구현 중인 `animation/tree.ts`의 3개 이상 클립을 속도 축에 연결하는 작업이다. 키와 키 사이·범위 밖에서 채널 순서가 달라도 같은 자세를 읽고, 구간 수가 늘어날 때 신호 연결 비용을 잰다.
+
 ## 2026-12-20 KST · 속도에 따라 두 자세를 혼합하는 신호
 
 - `a3bbf85` 뒤 `src/engine/interval.ts`·`animation/curve.ts`·`composition/{algebra,index}.ts`에 0~1 사이를 다루는 `math.blend`를 추가했다. 기존 `math.interpolate`와 `animation.sample` 계산 순서는 보존했다. `signals/{schema,transform}.ts`에 `clamp`·`blend`, `language/links.ts`에 두 추가 신호의 원본 이동, `signals`·`scenario`·`intent`에 재귀 선언 스키마를 추가했다. [사용법](../signals.ko.md#속도에-따라-걷기와-달리기-섞기)과 [산술 연산](../algebra.ko.md)을 갱신했다.

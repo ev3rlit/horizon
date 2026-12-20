@@ -1,4 +1,4 @@
-import { add, multiply, maximum, minimum } from '../composition/dsl.js'
+import { add, divide, multiply, maximum, minimum } from '../composition/dsl.js'
 import { blend, mapRange, coordinates, sampleAt, sampleTrack } from '../composition/algebra.js'
 import { animationTick, prepareTrack } from '../animation/track.js'
 import { frequencyOf } from '../composition/frequency.js'
@@ -135,12 +135,12 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         break
       }
       case 'convert': {
-        const { factor, offset } = conversion(output.unit, step.to, [...at, 'to'])
-        output = image(output, step.to, (x) => x * factor + offset, at)
+        const change = conversion(output.unit, step.to, [...at, 'to'])
+        output = image(output, step.to, change.apply, at)
         trace.range = at
         trace.unit = [...at, 'to']
-        if (factor !== 1) value = multiply(value, factor)
-        if (offset !== 0) value = add(value, offset)
+        if (change.scale !== 1) value = (change.divide ? divide : multiply)(value, change.scale)
+        if (change.offset !== 0) value = add(value, change.offset)
         break
       }
       case 'remap': {

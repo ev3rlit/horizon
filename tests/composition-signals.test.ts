@@ -26,7 +26,14 @@ import {
   type Result,
 } from '../src/engine/composition'
 import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { quantity, normalized, range, accelerationRange } from '../src/engine/units'
+import {
+  quantity,
+  normalized,
+  range,
+  accelerationRange,
+  measureResult,
+  convert as convertMeasure,
+} from '../src/engine/units'
 import {
   signal,
   inlet,
@@ -508,5 +515,68 @@ test('Temperature conversion applies the same offset to reachable bounds and rep
   if (false) {
     // @ts-expect-error Absolute temperature uses a unit conversion, not a coordinate translation.
     reframe(air, 'scalar', 'room', quantity('degC', 1))
+  }
+})
+
+test('A converted speed range exactly fits the receiving limit, including the edge itself', () => {
+  const a = ref('Speedometer', 'travel'),
+    b = ref('Animator', 'pace')
+  const doc = signals(
+    'Combine',
+    game(entity('Speedometer', component('travel', 10.8)), entity('Animator', component('pace', 0))),
+    bind(
+      inlet(b, range('m/s', 0, 3), physics),
+      convert(signal(a, range('km/h', 0, 10.8), physics), 'm/s'),
+    ),
+  )
+  const plan = value(compileSignalsResult(doc))
+  assert.deepEqual(plan.links[0].output, range('m/s', 0, 3))
+  const run = compileGame(JSON.parse(JSON.stringify(plan.game.ir))).create()
+  run.advanceTo(0.25)
+  assert.equal(run.read(b), 3)
+  run.dispose()
+  const past = structuredClone(doc)
+  past.bindings[0].signal.source.range.max = 10.800000000000002
+  problem(compileSignalsResult(past), 'signal.range', ['bindings', 0, 'target', 'range'])
+})
+
+test('Converted endpoint contracts use precisely the same operations as standalone quantities and live readings', () => {
+  const from = ref('Span', 'source'),
+    to = ref('Span', 'reading')
+  for (const [unit, target] of [
+    ['km/h', 'm/s'],
+    ['m/s', 'km/h'],
+    ['m', 'km'],
+    ['cm', 'm'],
+    ['cm', 'km'],
+    ['g', 'kg'],
+    ['ms', 's'],
+    ['deg', 'rad'],
+    ['rad', 'deg'],
+    ['degC', 'K'],
+    ['K', 'degC'],
+  ] as const) {
+    const raw = signal(from, range(unit, 0, 10.8), physics)
+    const at = (n: number) => value(measureResult(convertMeasure(quantity(unit, n), target))).value
+    const contract = range(target, at(0), at(10.8))
+    const source = game(
+      entity(
+        'Span',
+        component('source', 0),
+        component('reading', 0),
+        when(event('select'), set('source', payload())),
+      ),
+    )
+    const plan = compileSignals(
+      signals('Sample', source, bind(inlet(to, contract, physics), convert(raw, target))),
+    )
+    assert.deepEqual(plan.links[0].output, contract)
+    const run = compileGame(JSON.parse(JSON.stringify(plan.game.ir))).create()
+    for (const [i, n] of [0, Number.MIN_VALUE, 0.1, 0.71, 1, 3.6, Math.PI, 10.8].entries()) {
+      run.send('select', n)
+      run.advanceTo((i + 1) / 4)
+      assert.equal(run.read(to), at(n), unit + ' to ' + target)
+    }
+    run.dispose()
   }
 })

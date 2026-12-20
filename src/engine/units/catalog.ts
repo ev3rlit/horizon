@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 
-/** Base value = value × scale + origin. Temperature points have a
+/** Family reference = value × scale + origin. Temperature points have a
  * physical lower bound, while changes are signed linear quantities. */
 const scales = {
   normalized: ['normalized', 1],
@@ -13,8 +13,9 @@ const scales = {
   ms: ['time', 0.001],
   kg: ['mass', 1],
   g: ['mass', 0.001],
-  'm/s': ['speed', 1],
-  'km/h': ['speed', 1 / 3.6],
+  // Keep the decimal relation to km/h instead of rounding 1 / 3.6 first.
+  'm/s': ['speed', 3.6],
+  'km/h': ['speed', 1],
   'm/s2': ['acceleration', 1],
   N: ['force', 1],
   Hz: ['frequency', 1],
@@ -47,7 +48,11 @@ export function conversion(from: Unit, to: Unit, path: SourcePath) {
   const [family, a, origin = 0] = scales[from],
     [other, b, target = 0] = scales[to]
   if (other !== family) unitFault('unit.conversion', path, { from, to })
-  return { factor: a / b, offset: (origin - target) / b }
+  const divide = a < b
+  const scale = divide ? b / a : a / b
+  const offset = (origin - target) / b
+  const apply = (value: number) => (divide ? value / scale : value * scale) + offset
+  return { scale, divide, offset, apply }
 }
 
 // Each row is one identity a × b = c, with both divisions and both

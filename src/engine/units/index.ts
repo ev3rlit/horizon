@@ -121,8 +121,7 @@ function reduce(node: MeasureNode, path: SourcePath): Quantity {
   }
   if (node.kind === 'convert') {
     const input = reduce(node.source, [...path, 'source'])
-    const { factor, offset } = conversion(input.unit, node.to, [...path, 'to'])
-    const n = input.value * factor + offset
+    const n = conversion(input.unit, node.to, [...path, 'to']).apply(input.value)
     return quantity(node.to, checkedValue(node.to, n, path))
   }
   if (node.kind === 'remap') {

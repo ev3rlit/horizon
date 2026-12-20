@@ -250,3 +250,21 @@ test('Both directions agree with integer hundredths of a degree across freezing 
     assert.ok(Math.abs(back.value - c) < 2e-13)
   }
 })
+
+test('Speed thresholds preserve the decimal 3.6 conversion in each direction, including subnormal and large values', () => {
+  for (const [speed, kph] of [
+    [0, 0],
+    [1, 3.6],
+    [3, 10.8],
+    [6, 21.6],
+    [7, 25.2],
+    [-3, -10.8],
+    [20, 72],
+  ]) {
+    assert.equal(value(measureResult(convert(quantity('km/h', kph), 'm/s'))).value, speed)
+    assert.equal(value(measureResult(convert(quantity('m/s', speed), 'km/h'))).value, kph)
+  }
+  for (const n of [Number.MIN_VALUE, Number.MAX_VALUE, -Number.MAX_VALUE]) {
+    assert.equal(value(measureResult(convert(quantity('km/h', n), 'm/s'))).value, n / 3.6)
+  }
+})
