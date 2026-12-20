@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E13 · 엔진이 허용하는 전체 필드 경로 전달 (EML-2·7·8, 사례 A)
+
+- `src/{protocol,command-schema,completion}.ts`, `tests/{long-fields.test.ts,schema-contracts.mjs}`와 `guides/commands.ko.md`. 엔진에서 42를 읽은 324자 필드를 요청 문서의 `resource.id`가 256자로 제한했다(`artifacts/cli/phase-e13-long-before.log`). 필드 주소에는 코어의 `signalKeySchema`를 허용하고 각 명령의 식별자 제약과 교차한다. 요청 ID와 예상 리비전의 길이 제한은 유지한다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test --test-concurrency=2 packages/cli/tests/{long-fields,command-schema,requests,completion,adapter}.test.ts` 21/21, `npm --prefix packages/cli run test:schemas` 1,057개 컴파일, 1,689개 수락, 1,858개 거절(`phase-e13-{wire,schemas}.log`). argv·SDK·자동완성과 Go 검증기로 최대 34토큰, 초과 길이, 잘못된 토큰을 구분했다. E12의 이전 실패도 격리 사본에서 통과했다. 다음 검사는 네트워크의 하위 필드 권한 분리다.
+
 ## 2026-12-20 KST · E12 · 필드 정의와 현재값 함께 읽기 (EML-2·3·7·8·10, 사례 A·B)
 
 - `src/{component-inspection,members,entities,checkpoints,outputs,observation-source}.ts`의 `inspect component`가 게임, 스냅샷, 세션에서 `fields`로 주소를 확인한 뒤 `value`로 읽는다. 엔진이 준 초기값, 타입, 정의, 배치, 기반, 입력 경로를 보존한다. `inspect entity`와 시간 진행 및 세션 조회를 공유한다. `inspect`와 `explain`에서만 하위 필드 이름을 자동 완성한다.

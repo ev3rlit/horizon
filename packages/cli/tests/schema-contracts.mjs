@@ -864,6 +864,10 @@ try {
       const target = request(['get', 'boosts', '-f', scout[4], '--target', subject])
       assert.equal(signalKeySchema.safeParse(subject).success, valid)
       sample(key('get', 'boost', 'command'), 'target ' + subject.length, target, valid)
+      for (const verb of ['inspect', 'explain']) {
+        const scoped = request([verb, 'component', subject, '-f', scout[4]])
+        sample(key(verb, 'component', 'command'), 'resource id ' + subject.length, scoped, valid)
+      }
     }
     for (const [label, change] of [
       ['no rows', (v) => (v.reference.affected = 0)],

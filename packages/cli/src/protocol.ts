@@ -3,6 +3,7 @@ import {
   asIssue,
   EngineFault,
   issue,
+  signalKeySchema,
   type Diagnostic,
   type EngineIssue,
   type Migrations,
@@ -27,6 +28,9 @@ export const inputFile = (description: string, binaryWhen?: Readonly<Record<stri
   })
 export const name = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
 export const identifier = text.max(256)
+// A component address can have 32 field tokens in addition to its owner
+// and column. Request IDs and revisions never use this wider contract.
+export const resourceId = identifier.or(signalKeySchema)
 export const contextSchema = z.strictObject({
   project: text,
   mode: z.literal('headless'),
@@ -37,7 +41,7 @@ export const commandSchema = z.strictObject({
   protocolVersion: z.literal('1'),
   requestId: identifier,
   verb: name,
-  resource: z.strictObject({ kind: name, id: identifier.optional() }),
+  resource: z.strictObject({ kind: name, id: resourceId.optional() }),
   arguments: z.record(z.string(), z.json()),
   context: contextSchema,
 })

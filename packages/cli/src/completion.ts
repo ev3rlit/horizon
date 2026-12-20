@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { signalKeySchema } from './core.js'
 import { completionChoices } from './conditions.js'
 import { acceptsStdin, fields, flagName } from './options.js'
 import { checkCancelled } from './protocol.js'
@@ -9,6 +10,7 @@ const safe = z
   .string()
   .max(256)
   .regex(/^[A-Za-z0-9_./-]+(?:#[A-Za-z0-9_-]+)?$/)
+  .or(signalKeySchema)
 const names = (resource: Resource) => [resource.kind, ...(resource.aliases ?? [])]
 const values = (type: z.ZodType) => jsonSchema(type).enum?.map(String) ?? []
 
