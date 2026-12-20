@@ -1,5 +1,5 @@
-import { add, multiply } from '../composition/dsl.js'
-import { mapRange, coordinates, sampleAt, sampleTrack } from '../composition/algebra.js'
+import { add, multiply, maximum, minimum } from '../composition/dsl.js'
+import { blend, mapRange, coordinates, sampleAt, sampleTrack } from '../composition/algebra.js'
 import { animationTick, prepareTrack } from '../animation/track.js'
 import { frequencyOf } from '../composition/frequency.js'
 import { invalid, fits } from '../composition/ports.js'
@@ -96,6 +96,42 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         output = track.bounds
         trace.range = [...at, 'track', 'keys']
         trace.unit = [...at, 'track', 'unit']
+        break
+      }
+      case 'clamp': {
+        const { limits } = step
+        checkRange(limits, [...at, 'limits'])
+        checkUnit(limits.unit, output.unit, [...at, 'limits', 'unit'])
+        const limit = (n: number) => Math.max(limits.min, Math.min(limits.max, n))
+        value = maximum(limits.min, minimum(limits.max, value))
+        output = { unit: output.unit, min: limit(output.min), max: limit(output.max) }
+        trace.range = at
+        break
+      }
+      case 'blend': {
+        const other = walk(step.other, [...at, 'other'], reads)
+        const weight = walk(step.weight, [...at, 'weight'], reads)
+        checkUnit(other.output.unit, output.unit, other.trace.unit)
+        checkUnit(weight.output.unit, 'normalized', weight.trace.unit)
+        for (const [branch, expected] of [
+          [other, space],
+          [weight, 'scalar'],
+        ] as const) {
+          if (branch.space !== expected)
+            invalid('signal.space', branch.trace.space, { actual: branch.space, expected })
+          if (!sameData(clock, branch.clock))
+            invalid('signal.clock', branch.trace.clock, { actual: branch.clock, expected: clock })
+        }
+        sampled ||= other.sampled || weight.sampled
+        value = blend(value, other.value, weight.value)
+        // Conservatively include both endpoints, even when two signals are
+        // correlated. The compiler never infers an undocumented constraint.
+        output = {
+          unit: output.unit,
+          min: Math.min(output.min, other.output.min),
+          max: Math.max(output.max, other.output.max),
+        }
+        trace.range = at
         break
       }
       case 'convert': {

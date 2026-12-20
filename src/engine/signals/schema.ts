@@ -50,6 +50,7 @@ export const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, c
 const unary = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sample'), clock: cadenceSchema }),
   z.strictObject({ kind: z.literal('animate'), track: trackSchema }),
+  z.strictObject({ kind: z.literal('clamp'), limits: rangeSchema }),
   z.strictObject({ kind: z.literal('convert'), to: unitSchema }),
   z.strictObject({ kind: z.literal('remap'), from: rangeSchema, to: rangeSchema }),
   z.strictObject({
@@ -60,22 +61,38 @@ const unary = z.discriminatedUnion('kind', [
     direction: z.union([z.literal(1), z.literal(-1)]),
   }),
 ])
-type Pipeline<Source, Transform> = {
+type Pipeline<Source, Transform, Branch> = {
   kind: 'signal'
   source: Source
   steps: (
-    Transform | { kind: 'lookup'; field: z.infer<typeof fieldSchema>; z: Pipeline<Source, Transform> }
+    | Transform
+    | { kind: 'lookup'; field: z.infer<typeof fieldSchema>; z: Branch }
+    | { kind: 'blend'; other: Branch; weight: Branch }
   )[]
 }
-type Data = Pipeline<z.output<typeof sourceSchema>, z.output<typeof unary>>
-type Input = Pipeline<z.input<typeof sourceSchema>, z.input<typeof unary>>
+/** Named recursive interfaces keep every branch from expanding the full
+ * source and transform schemas in every consumer declaration. */
+export interface SignalPipeline extends Pipeline<
+  z.output<typeof sourceSchema>,
+  z.output<typeof unary>,
+  SignalPipeline
+> {}
+export interface SignalPipelineInput extends Pipeline<
+  z.input<typeof sourceSchema>,
+  z.input<typeof unary>,
+  SignalPipelineInput
+> {}
+type Data = SignalPipeline
+type Input = SignalPipelineInput
 type Step = Data['steps'][number]
+const branch = z.lazy((): z.ZodType<Data, Input> => signalSchema)
 const stepSchema = z.discriminatedUnion('kind', [
   ...unary.options,
+  z.strictObject({ kind: z.literal('blend'), other: branch, weight: branch }),
   z.strictObject({
     kind: z.literal('lookup'),
     field: fieldSchema,
-    z: z.lazy((): z.ZodType<Data, Input> => signalSchema),
+    z: branch,
   }),
 ])
 export const signalSchema = z.strictObject({
@@ -170,6 +187,21 @@ export function atTick<C extends Cadence, U extends Unit, F extends string>(
 /** Map a playhead in seconds to a value without changing its clock. */
 export function animate<U extends Unit, C extends Clock>(track: Track<U>, time: Signal<'s', C>) {
   return transform<U, C, 'scalar'>(time, { kind: 'animate', track })
+}
+export function clamp<U extends Unit, C extends Clock, F extends string>(
+  input: Signal<U, C, F>,
+  limits: Range<NoInfer<U>>,
+) {
+  return transform<U, C, F>(input, { kind: 'clamp', limits })
+}
+/** A weight of zero selects the first signal and one selects the second.
+ * All three branches are sampled on the same clock and checked together. */
+export function blend<U extends Unit, C extends Clock, F extends string>(
+  input: Signal<U, C, F>,
+  other: Signal<NoInfer<U>, NoInfer<C>, NoInfer<F>>,
+  weight: Signal<'normalized', NoInfer<C>>,
+) {
+  return transform<U, C, F>(input, { kind: 'blend', other, weight })
 }
 export function convert<
   U extends Unit,

@@ -32,8 +32,10 @@ import { compileScenario, scenario } from '../src/engine/scenario.ts'
 import {
   animate,
   atTick,
+  blend,
   bind,
   cadence,
+  clamp,
   inlet,
   lookup,
   reframe,
@@ -94,6 +96,23 @@ const lift = signals(
   bind(inlet(ref('Cabin', 'height'), range('m', 0, 5), tick), atTick(tick, animate(curve, playhead))),
 )
 accept('signals', lift, 'clock-driven track')
+const level = signal(ref('Control', 'amount'), range(0, 1), 'simulation')
+const varied = blend(animate(curve, playhead), animate(curve, playhead), clamp(level, range(0.25, 0.75)))
+const modulated = signals(
+  'Mixer',
+  game(timer.entities, entity('Control', component('amount', 0.5), component('y', 0))),
+  bind(inlet(ref('Control', 'y'), range('m', 0, 5), tick), atTick(tick, varied)),
+)
+accept('signals', modulated, 'parallel tracks and bounded mix')
+reject('signals', modulated, 'weight is not a signal', (data) => {
+  data.bindings[0].signal.steps[1].weight = 1
+})
+reject('signals', modulated, 'missing nested limits', (data) => {
+  delete data.bindings[0].signal.steps[1].weight.steps[0].limits
+})
+reject('signals', modulated, 'malformed nested track in second input', (data) => {
+  delete data.bindings[0].signal.steps[1].other.steps[0].track.unit
+})
 reject('signals', lift, 'bad keyframe inside signal', (data) => {
   data.bindings[0].signal.steps[0].track.keys[1].ease.kind = 'bouncy'
 })

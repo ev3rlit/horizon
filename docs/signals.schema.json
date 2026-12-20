@@ -2419,6 +2419,61 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "clamp"
+                  },
+                  "limits": {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "type": "string",
+                        "enum": [
+                          "normalized",
+                          "ratio",
+                          "m",
+                          "cm",
+                          "km",
+                          "s",
+                          "ms",
+                          "kg",
+                          "g",
+                          "m/s",
+                          "km/h",
+                          "m/s2",
+                          "N",
+                          "Hz",
+                          "rad",
+                          "deg",
+                          "K",
+                          "degC",
+                          "deltaK"
+                        ]
+                      },
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "unit",
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "limits"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "convert"
                   },
                   "to": {
@@ -2625,6 +2680,27 @@
                   "to",
                   "offset",
                   "direction"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "blend"
+                  },
+                  "other": {
+                    "$ref": "#/$defs/__schema4"
+                  },
+                  "weight": {
+                    "$ref": "#/$defs/__schema4"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "other",
+                  "weight"
                 ],
                 "additionalProperties": false
               },

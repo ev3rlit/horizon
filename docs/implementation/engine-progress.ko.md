@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 속도에 따라 두 자세를 혼합하는 신호
+
+- `a3bbf85` 뒤 `src/engine/interval.ts`·`animation/curve.ts`·`composition/{algebra,index}.ts`에 0~1 사이를 다루는 `math.blend`를 추가했다. 기존 `math.interpolate`와 `animation.sample` 계산 순서는 보존했다. `signals/{schema,transform}.ts`에 `clamp`·`blend`, `language/links.ts`에 두 추가 신호의 원본 이동, `signals`·`scenario`·`intent`에 재귀 선언 스키마를 추가했다. [사용법](../signals.ko.md#속도에-따라-걷기와-달리기-섞기)과 [산술 연산](../algebra.ko.md)을 갱신했다.
+- `tests/composition-blend.test.ts`와 `artifacts/engine/blend-red.log`에서 함수 누락을 재현했다. `blend-formula.log`에서 4,097개 정수 산술 비교, 이벤트 거부와 복구, 240틱×두 형식의 채널 두 개, 잘못된 입력에서 자세 유지와 다음 틱 복구를 확인했다. `blend-live.log` 합성 545건·언어 54건·11개 월드, `blend-build.log` Go 스키마 37개·수락 29건·거부 27건 통과. `blend-schema.log`의 타입 선언 내보내기 실패를 재귀 인터페이스로 해결했다. `blend-dts-{before,after}.log`에서 172개 공개 타입 선언의 합계 3,001,498→1,808,119바이트, `scenario.d.ts` 634,455→111,804바이트. 이 측정은 파일 크기다. `blend-export.log`에서 새 타입·스키마·언어 54건·연결 36건, `blend-portable.log` 설치본의 잘못된 단위와 시계 거부·CLI 0.5초에 발 높이 0.2 m 통과. `tests/consumer.mjs` 기존 월드 변경은 분리했다.
+- 다음은 대기·걷기·달리기 전환이다. `tree-first.log`에서 10.8 km/h를 3.0000000000000004 m/s로 변환해 1.5 m/s에서 발 높이가 0.06249999999999999 m가 된다. 측정식·신호에서 같은 변환이 사용되는지 확인하고 3 m/s에서 키가 정확히 선택되는지 재검사한다.
+
 ## 2026-12-20 KST · 클립의 시각·단위와 채널 오류를 도구에서 확인
 
 - `b63221b` 뒤 `src/engine/{review,language/index}.ts`, `src/studio/SourceInspector.tsx`에서 클립 정적 진단과 시각별 자세 조회를 연결했다. [애니메이션](../animation.ko.md)과 [언어 서버](../language-server.ko.md)에 사용법을 추가했다. `tests/{composition-animation-review.test.ts,language-protocol.mjs,studio-source.mjs}`에서 중복 이름·키 시각 선택과 수정 후 진단 제거를 검사한다.

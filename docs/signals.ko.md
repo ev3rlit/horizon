@@ -107,6 +107,8 @@ assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'
 | --- | --- |
 | `atTick(physics, input)` | 물리 틱에 가장 최근까지 저장된 값 읽기 |
 | `animate(lift, time)` | 초 단위의 신호를 [트랙의 재생 위치](animation.ko.md#움직이는-바닥과-물체-연결하기)로 사용하고 값의 단위와 범위를 얻기 |
+| `clamp(speed, range('m/s', 2, 6))` | 구간보다 낮거나 높은 속도를 가까운 끝값에 고정하기 |
+| `blend(walk, run, weight)` | 같은 시계·좌표계·단위인 두 신호를 정규화된 비율로 섞기 |
 | `convert(input, 'm')` | 길이를 미터로 환산하기 |
 | `convert(input, 'K')` | 섭씨 측정값과 도달 가능한 구간의 양 끝에 273.15를 더해 켈빈으로 환산하기 |
 | `reframe(input, 'up', 'down', quantity('m', 5), -1)` | 위쪽이 양인 축에서 아래쪽이 양인 축으로 `5 m − 입력` 적용 |
@@ -131,6 +133,44 @@ run.advanceTo(0.25)
 assert.equal(run.read(ref('Display', 'depth')), 3)
 run.dispose()
 ```
+
+## 속도에 따라 걷기와 달리기 섞기
+
+두 [클립](animation.ko.md#발-높이와-관절-각도를-함께-읽기)의 시각과 이동 속도를 같은 자세 갱신 주기에 맞춘다. 속도가 2 m/s 이하면 걷기, 6 m/s 이상이면 달리기다. 그 사이는 선형으로 섞는다. 두 트랙이 가장 높은 지점에 도달할 때 속도가 4 m/s이면 발 높이는 0.2 m다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, derive, entity, gameTime, game, frequency, ref, seconds } from 'everlight-engine/composition'
+import { channel, clip, compileClip, keyframe, pingPong, track } from 'everlight-engine/animation'
+import { signal, inlet, atTick, cadence, bind, signals, compileSignals, clamp, blend, remap } from 'everlight-engine/signals'
+import { range, normalized, quantity } from 'everlight-engine/units'
+
+const rig = cadence('pose', frequency(8))
+const time = atTick(rig, signal(ref('Actor', 'elapsed'), range('s', 0, 60), 'simulation'))
+const speed = atTick(rig, signal(ref('Actor', 'speed'), range('m/s', 0, 15), 'input'))
+const step = height => compileClip(clip(channel('lift', pingPong(track('m',
+  keyframe(seconds(0), quantity('m', 0)),
+  keyframe(seconds(0.5), quantity('m', height)),
+))))).signals(time)
+const walk = step(0.1)
+const run = step(0.3)
+const span = range('m/s', 2, 6)
+const weight = remap(clamp(speed, span), span, normalized())
+const ankle = ref('Foot', 'height')
+const foot = inlet(ankle, range('m', 0, 0.3), rig)
+const base = game(
+  entity('Actor', component('speed', 4), derive('elapsed', gameTime())),
+  entity('Foot', component('height', 0)),
+)
+const stride = signals('Stride', base, bind(foot, blend(walk.lift, run.lift, weight)))
+const scene = compileSignals(stride).game.create()
+scene.advanceTo(0.5)
+assert.equal(scene.read(ankle), 0.2)
+scene.dispose()
+console.log(JSON.stringify(stride))
+```
+
+`weight`의 단위는 `normalized`, 좌표계는 `scalar`다. 0은 첫 신호의 값, 1은 두 번째 신호의 값이다. 출력 범위는 두 입력의 전체 범위를 포함한다. 각 입력의 계약은 가중치가 0이거나 1이어도 검사한다. 예제에서 속도 8 m/s는 달리기로 처리하지만 16 m/s는 출처가 선언한 범위부터 벗어나므로 해당 틱을 거부한다.
 
 ## 실행과 오류
 

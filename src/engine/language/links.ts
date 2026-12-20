@@ -106,12 +106,17 @@ function sweepFilter(root: unknown, layer: unknown, graph: GameGraph) {
   return (id: string, name: string) => targets.has(id) && receivers.get(name)?.size === targets.size
 }
 
-// A lookup's Z input is a full signal pipeline, including further lookups.
+// Every additional input is a full signal pipeline, including further branches.
 // Stop at the exact reference so field declarations cannot introduce links.
 function signalOutlet(path: SourcePath) {
   if (path[2] !== 'signal') return false
   let i = 3
-  while (path[i] === 'steps' && typeof path[i + 1] === 'number' && path[i + 2] === 'z') i += 3
+  while (
+    path[i] === 'steps' &&
+    typeof path[i + 1] === 'number' &&
+    (path[i + 2] === 'z' || path[i + 2] === 'other' || path[i + 2] === 'weight')
+  )
+    i += 3
   return path[i] === 'source' && path[i + 1] === 'ref' && path.length === i + 3
 }
 

@@ -24,7 +24,7 @@ import {
   type Space,
 } from '../field/scalar.js'
 import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
-import { canonical, finiteSpan, interpolateRange } from '../interval.js'
+import { blendWithin, canonical, finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
@@ -206,6 +206,19 @@ const mix = primitive({
       : err(issue('math.nonFinite', { context: { from, to, amount } }))
   },
 })
+const convex = primitive({
+  id: 'math.blend',
+  version: 1,
+  parameters: ['from', 'to', 'weight'],
+  options: z.null(),
+  failures: [{ code: 'math.weight', kind: 'rejection' }],
+  bind: () => (from, to, weight) =>
+    weight >= 0 && weight <= 1
+      ? blendWithin(from, to, weight)
+      : err(issue('math.weight', { kind: 'rejection', context: { weight } })),
+})
+export const blend = (from: Expression, to: Expression, weight: Expression) =>
+  convex(null, from, to, weight)
 const sqrt = primitive({
   id: 'math.sqrt',
   version: 1,
@@ -274,7 +287,7 @@ const animationSample = primitive({
   bind: (options) => attempt(() => prepareTrack(options).sample, 'compile', 'animation.invalid'),
 })
 export const sampleTrack = (source: Track, time: Expression) => animationSample(source, time)
-export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt, animationSample)
+export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt, animationSample, convex)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string

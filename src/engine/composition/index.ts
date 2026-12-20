@@ -47,6 +47,7 @@ export {
   magnitude,
   squareRoot,
   interpolate,
+  blend,
   mapRange,
   coordinates,
   sampleAt,

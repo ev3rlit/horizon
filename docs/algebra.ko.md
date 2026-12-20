@@ -339,6 +339,8 @@ run.dispose()
 
 `magnitude`와 `interpolate`의 결과 자체를 유한한 수로 표현할 수 없으면 `math.nonFinite`입니다. 두 오류는 모두 `failure` 종류입니다. 원래 연산의 입력은 `cause.context`에 있습니다.
 
+`blend(from, to, weight)`는 두 값 사이만 사용합니다. 가중치가 0~1 밖이면 `math.weight` 거부로 전달합니다. `onError({ code: 'math.weight', kind: 'rejection' }, ...)`에서 처리할 수 있습니다. `math.blend`는 가까운 끝값 기준으로 계산해 크기 차이가 큰 값도 섞을 수 있습니다. 기존 `math.interpolate` 연산의 반올림과 외삽 방식은 유지됩니다. 단위와 시계가 있는 신호는 [속도에 따라 걷기와 달리기 섞기](signals.ko.md#속도에-따라-걷기와-달리기-섞기)를 참고하세요.
+
 ```js
 import assert from 'node:assert/strict'
 import {

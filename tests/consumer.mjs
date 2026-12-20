@@ -183,6 +183,17 @@ try {
     import {animate} from 'everlight-engine/signals'
     const headSignal=signal(ref('Cabin','time'),range('s',0,60),'film')
     const cabinHeight:Signal<'m','film'>=animate(liftTrack,headSignal)
+    import {blend,clamp} from 'everlight-engine/signals'
+    const amountSignal=signal(ref('Cabin','amount'),normalized(),'film')
+    const blended:Signal<'m','film'>=blend(cabinHeight,cabinHeight,clamp(amountSignal,normalized()))
+    // @ts-expect-error A blend weight has to be a normalized scalar.
+    blend(cabinHeight,cabinHeight,headSignal)
+    // @ts-expect-error Blend values must use the same clock.
+    blend(cabinHeight,atTick(physics,cabinHeight),amountSignal)
+    // @ts-expect-error Length and time cannot be mixed without a mapping.
+    blend(cabinHeight,headSignal,amountSignal)
+    // @ts-expect-error The clamp limits have the same unit as the input.
+    clamp(cabinHeight,range('cm',0,100))
     import {channel,clip,clipResult,compileClip,type Pose} from 'everlight-engine/animation'
     const liftPart=clip(channel('height',liftTrack))
     const pitch=channel('tilt',track('deg',keyframe(seconds(0),quantity('deg',0)),keyframe(seconds(1),quantity('deg',20))))
@@ -468,6 +479,7 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     const text = run(script)
     if (i === 0) await writeFile(join(root,'gravity.signals.yaml'),text)
+    if (i === 3) await writeFile(join(root,'stride.signals.json'),text)
   }
   const animationGuide = await readFile(join(root, 'node_modules', name, 'docs/animation.ko.md'), 'utf8')
   for (const [i, block] of animationGuide.split('```js\n').slice(1).entries()) {
@@ -560,6 +572,9 @@ try {
   assert.equal(gravityPreview.state.values['Body.gravity'],11)
   assert.equal(gravityPreview.links[0].output.unit,'m/s2')
   assert.ok(inspect('gravity.signals.yaml','--verify','--at=1s').ok)
+  const gait=inspect('stride.signals.json','--at=500ms')
+  assert.equal(gait.state.values['Foot.height'],0.2)
+  assert.deepEqual(gait.links[0].sources,['Actor.elapsed','Actor.elapsed','Actor.speed'])
   assert.ok(inspect('gravity.signals.yaml','--failures','--rule=Link#physics').rules[0].unhandled.some(item=>item.code==='signal.outOfRange'))
   await writeFile(join(root,'gravity.game.json'), JSON.stringify(inspect('gravity.signals.yaml','--ir')))
   assert.deepEqual(inspect('gravity.game.json','--at=1s').state,gravityPreview.state)
