@@ -1,8 +1,8 @@
-import { compilePlayheadResult, playheadOptions } from '../animation/playhead.js'
+import { compilePlayheadResult, playheadOptions, playheadSource } from '../animation/playhead.js'
 import { defineFeatureResult } from '../composition/library.js'
 import { map, pipe } from '../result.js'
 import { compileMeterResult, meterSchema, rms } from './audio.js'
-import { compileMotionResult, motionOptions } from './motion.js'
+import { compileMotionResult, motionOptions, motionSource } from './motion.js'
 
 /** Hosts may add any feature to their own library. Registrations create
  * ordinary ECS fragments and never open a device or run the simulation. */
@@ -14,6 +14,7 @@ export const domainFeatures = Object.freeze({
         compilePlayheadResult({ kind: 'playhead', version: 1, ...options }),
         map((plan) => plan.entity),
       ),
+    { sourcePath: (path) => playheadSource(path) },
   ),
   audioMeter: defineFeatureResult(
     meterSchema
@@ -25,6 +26,7 @@ export const domainFeatures = Object.freeze({
         compileMeterResult({ kind: 'meter', version: 1, ...options }),
         map((plan) => plan.entity),
       ),
+    { sourcePath: (path) => (path[2] === 'components' && path[4] === 'port' ? ['clock'] : ['id']) },
   ),
   verticalBody: defineFeatureResult(
     motionOptions.describe('Integrate height and velocity under a nonnegative gravity magnitude.'),
@@ -33,5 +35,6 @@ export const domainFeatures = Object.freeze({
         compileMotionResult({ kind: 'verticalBody', version: 1, ...options }),
         map((plan) => plan.entity),
       ),
+    { sourcePath: motionSource },
   ),
 })

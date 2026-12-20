@@ -145,14 +145,15 @@ function effects(control: Control): Effect[] {
       return [set('offset', durationTicks(control.seconds)), anchor]
   }
 }
-function original(ir: Playhead, path: SourcePath, index: number): SourcePath {
+export function playheadSource(path: SourcePath, index = 0): SourcePath {
   if (path[0] !== 'entities' || path[1] !== index) return path
   if (path[2] === 'id') return ['id']
   if (path[2] !== 'rules' || typeof path[3] !== 'number') return []
   const i = path[3],
     base = ['controls', i]
   if (path[4] === 'trigger') return [...base, ...path.slice(4)]
-  if (ir.controls[i]?.kind === 'seek' && path[4] === 'effects' && path[5] === 0 && path[6] === 'value') {
+  // Only seek evaluates an authored value in its first assignment.
+  if (path[4] === 'effects' && path[5] === 0 && path[6] === 'value') {
     const nested = path[7] === 'args' && path[8] === 0 ? path.slice(9) : []
     return [...base, 'seconds', ...nested]
   }
@@ -185,7 +186,7 @@ export function compilePlayhead(input: unknown) {
     time,
     playing,
     position: ref(id, 'position'),
-    sourcePath: (path: SourcePath, index = 0) => original(ir, path, index),
+    sourcePath: playheadSource,
   })
 }
 export type PlayheadPlan = ReturnType<typeof compilePlayhead>

@@ -4,12 +4,14 @@ import { attempt, readIssue, type EngineIssue, type SourcePath } from './result.
 import type { TraceSource } from './composition/library.js'
 import { parallelReport } from './composition/parallel.js'
 import { freeze } from './declarations.js'
+import { resolveOrigin } from './origin.js'
 
 export type SourcePosition = { line: number; column: number; offset: number }
 export type Diagnostic = Pick<EngineIssue, 'kind' | 'phase' | 'code' | 'message' | 'path'> & {
   /** Path actually present in the source, plus an expanded row if applicable. */
   source: SourcePath
   origin?: SourcePath
+  projectionError?: EngineIssue
   match: 'exact' | 'ancestor' | 'generated' | 'syntax'
   start: SourcePosition
   end: SourcePosition
@@ -51,6 +53,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     }
     const [group, index] = path
     let origin: SourcePath | undefined
+    let projectionError: EngineIssue | undefined
     let source = [...base, ...path]
     if (!base.length && group === 'inputs' && Array.isArray(document.value)) source = path.slice(1)
     // Snapshot consistency checks report paths relative to the snapshot.
@@ -69,7 +72,11 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     if (!base.length && (group === 'entities' || group === 'systems') && typeof index === 'number') {
       const site = calls[group][index]
       const map = project ?? site?.project
-      origin = map?.([...path]) ?? site?.origin
+      if (map || site) {
+        const located = resolveOrigin(path, site?.origin ?? path, map)
+        origin = located.origin
+        projectionError = located.projectionError
+      }
       if (origin) source = [...origin]
       else if (!parser.range([group])) {
         for (const prefix of [['game'], ['simulation', 'game'], ['snapshot', 'game']]) {
@@ -88,7 +95,14 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       range = parser.range(source)
     }
     const [start, end] = range ?? [0, 0]
-    return { match, source, ...(origin && { origin }), start: position(start), end: position(end) }
+    return {
+      match,
+      source,
+      ...(origin && { origin }),
+      ...(projectionError && { projectionError }),
+      start: position(start),
+      end: position(end),
+    }
   }
 
   /** Optionally project linked ECS paths to their authoring declarations.

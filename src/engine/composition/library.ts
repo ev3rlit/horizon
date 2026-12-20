@@ -1,12 +1,18 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
+import { checkedPath } from '../origin.js'
 import type { Query } from '../game-data/schema.js'
 import { asIssue, attempt, EngineFault, issue, resultSchema, type Result } from '../result.js'
-import { defineFeature, type GamePart } from './dsl.js'
+import { defineFeature, type FeatureSource, type GamePart } from './dsl.js'
 import { assembleGame } from './assembly.js'
 import type { SourcePath } from '../result.js'
 
-type ExpandedPart = (call: number, part: number) => void
+type ExpandedPart = (
+  call: number,
+  part: number,
+  sourcePath?: FeatureSource['sourcePath'],
+  offset?: number,
+) => void
 export type GameLibrary = { expand(document: unknown, record?: ExpandedPart): readonly GamePart[] }
 export type TraceSource = (
   group: 'entities' | 'systems',
@@ -19,16 +25,35 @@ export type TraceSource = (
 /** An optional observer keeps source locations in the authoring process only. */
 export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {
   const calls: number[] = []
-  const parts = features.expand(document, (call, part) => {
+  const maps: FeatureSource['sourcePath'][] = []
+  const offsets: number[] = []
+  const parts = features.expand(document, (call, part, project, offset = 0) => {
     calls[part] = call
+    if (trace && project) {
+      maps[part] = project
+      offsets[part] = offset
+    }
   })
   try {
     return assembleGame(
       parts,
       trace &&
-        ((group, index, part) => {
+        ((group, index, part, local) => {
           const call = calls[part]
-          if (call !== undefined) trace(group, index, ['compose', call, 'options'])
+          if (call === undefined) return
+          const origin = ['compose', call, 'options']
+          const project = maps[part]
+          const offset = offsets[part]
+          trace(
+            group,
+            index,
+            origin,
+            project &&
+              ((path) => {
+                const suffix = project([group, local, ...path.slice(2)], offset)
+                return suffix === undefined ? origin : [...origin, ...checkedPath(suffix)]
+              }),
+          )
         }),
     )
   } catch (error) {
@@ -47,7 +72,7 @@ export function expandGame(features: GameLibrary, document: unknown, trace?: Tra
   }
 }
 
-type Feature = { readonly declaration: z.ZodType }
+type Feature = FeatureSource & { readonly declaration: z.ZodType }
 type Member<T> = T extends readonly (infer U)[] ? U : T
 const response = resultSchema(z.unknown())
 
@@ -56,6 +81,7 @@ const response = resultSchema(z.unknown())
 export function defineFeatureResult<S extends z.ZodType, T>(
   schema: S,
   expand: (config: z.output<S>) => Result<T>,
+  { sourcePath }: FeatureSource = {},
 ) {
   const feature = defineFeature(schema, (options) => {
     const value = expand(options)
@@ -71,7 +97,7 @@ export function defineFeatureResult<S extends z.ZodType, T>(
   })
   return Object.assign(
     (input: z.input<S>) => attempt(() => feature(input), 'compile', 'feature.failed'),
-    { schema, declaration: feature.declaration },
+    { schema, declaration: feature.declaration, ...(sourcePath && { sourcePath }) },
   )
 }
 
@@ -80,6 +106,7 @@ export function defineFeatureResult<S extends z.ZodType, T>(
 export function library<const Features extends Record<string, Feature>>(features: Features) {
   type Output = Member<z.output<Features[keyof Features]['declaration']>>
   const entries = Object.entries(features)
+  const sources = new Map(entries.map(([name, feature]) => [name, feature.sourcePath]))
   if (!entries.length) throw new Error('기능을 하나 이상 등록하세요.')
   const [first, ...rest] = entries.map(([name, feature]) =>
     z.strictObject({
@@ -113,7 +140,10 @@ export function library<const Features extends Record<string, Feature>>(features
         const start = values.length
         if (Array.isArray(parts)) for (const part of parts) values.push(part)
         else values.push(parts as Output)
-        if (record) for (let part = start; part < values.length; part++) record(index, part)
+        if (record) {
+          const project = sources.get(parsed.data.use)
+          for (let part = start; part < values.length; part++) record(index, part, project, part - start)
+        }
       } catch (error) {
         const cause = asIssue(error, 'compile', 'feature.failed')
         const use =

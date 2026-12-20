@@ -707,6 +707,11 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   <b>{entry.code}</b>
                   {entry.message && <span>{entry.message}</span>}
                   <code>{pathOf(entry.origin ?? entry.source)}</code>
+                  {entry.projectionError && (
+                    <span>
+                      세부 위치를 찾지 못해 호출 위치를 표시합니다. ({entry.projectionError.code})
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

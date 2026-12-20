@@ -3,7 +3,7 @@ import { withParts, type ResultPart } from './parts.js'
 import { seconds } from '../chrono/units.js'
 import { checkTree } from '../declarations.js'
 import type { CommandInput } from './argument.js'
-import type { ErrorSelector } from '../result.js'
+import type { ErrorSelector, SourcePath } from '../result.js'
 import type { z } from 'zod'
 import {
   entitySchema,
@@ -43,13 +43,25 @@ export function compose<const T extends readonly unknown[]>(...parts: T): readon
 }
 export const empty = () => compose()
 
+/** Source paths are local to one output fragment, before query expansion,
+ * replacements and controllers alter the final entity or system index.
+ * The returned path is relative to the feature's authored options. */
+export type FeatureSource = {
+  readonly sourcePath?: (path: SourcePath, part: number) => SourcePath | undefined
+}
+
 /** Extensions expand to the same data as built-ins. The factory stays in the authoring process. */
 export function defineFeature<S extends z.ZodType, Output>(
   schema: S,
   expand: (config: z.output<S>) => Output,
+  { sourcePath }: FeatureSource = {},
 ) {
   const declaration = schema.transform(expand)
-  return Object.assign((options: z.input<S>) => declaration.parse(options), { schema, declaration })
+  return Object.assign((options: z.input<S>) => declaration.parse(options), {
+    schema,
+    declaration,
+    ...(sourcePath && { sourcePath }),
+  })
 }
 
 export { seconds, minutes, hours, milliseconds, microseconds, duration } from '../chrono/units.js'

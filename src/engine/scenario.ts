@@ -10,6 +10,7 @@ import {
   type InstantSpec,
 } from './chrono/index.js'
 import type { Part } from './composition/dsl.js'
+import { resolveOrigin } from './origin.js'
 import { withParts, type ResultPart } from './composition/parts.js'
 import { expandGame, type GameLibrary, type TraceSource } from './composition/library.js'
 import { CompositionError, ticks } from './composition/plan.js'
@@ -164,7 +165,8 @@ export function compileScenario(
       throw new CompositionError(path, '조회한 행이 없습니다. ' + query.select.collection)
     return rows
   }
-  const origins: { entities: Path[]; systems: Path[] } = { entities: [], systems: [] }
+  type Origin = { path: Path; project?: (path: Path) => Path }
+  const origins: { entities: Origin[]; systems: Origin[] } = { entities: [], systems: [] }
   function expand(source: Scenario) {
     if (!features) throw new CompositionError(['compose'], '기능 라이브러리가 필요합니다.')
     const calls: { use: string; options: unknown }[] = []
@@ -191,12 +193,21 @@ export function compileScenario(
         features,
         { version: 1, compose: calls },
         traceSource || source.wiring
-          ? (group, index, path) => {
+          ? (group, index, path, project) => {
               const call = path[1]
               if (typeof call !== 'number' || !paths[call]) return
               const origin = paths[call]
-              if (source.wiring) origins[group][index] = origin
-              traceSource?.(group, index + Number(!!source.wiring && group === 'entities'), origin)
+              // Expansion reports the flattened call. Preserve the selected
+              // row while keeping the feature's own relative projection.
+              const original =
+                project && ((generated: Path) => [...origin, ...project(generated).slice(path.length)])
+              if (source.wiring) origins[group][index] = { path: origin, project: original }
+              traceSource?.(
+                group,
+                index + Number(!!source.wiring && group === 'entities'),
+                origin,
+                original,
+              )
             }
           : undefined,
       )
@@ -240,7 +251,16 @@ export function compileScenario(
           (group === 'entities' || group === 'systems') && typeof index === 'number'
             ? origins[group][index]
             : undefined
-        throw new EngineFault({ ...error, path: origin ?? ['compose'] })
+        const { origin: path, projectionError } = resolveOrigin(
+          error.path.slice(1),
+          origin?.path ?? ['compose'],
+          origin?.project,
+        )
+        throw new EngineFault({
+          ...error,
+          path,
+          ...(projectionError && { context: { ...error.context, projectionError } }),
+        })
       }
       throw new EngineFault({ ...error, path: ['wiring', ...error.path] })
     }

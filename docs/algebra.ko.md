@@ -652,14 +652,57 @@ assert.equal(text.slice(diagnostic.start.offset, diagnostic.end.offset), '"?"')
 | --- | --- |
 | `path` | 엔진 또는 플러그인에서 보고한 원래 경로 |
 | `source` | 실제 원문에서 선택할 수 있는 경로. 키에 마침표가 있어도 분리하지 않습니다. |
-| `origin` | 기능이 생성한 엔티티나 시스템의 호출 위치. 쿼리 결과의 행 번호를 포함할 수 있습니다. |
+| `origin` | 기능이 생성한 엔티티나 시스템의 원래 옵션 경로입니다. 쿼리 결과의 행 번호와 필드 이름을 포함할 수 있습니다. |
+| `projectionError` | 위치를 계산하는 호스트 코드가 실패한 경우에만 추가하는 오류입니다. |
 | `match` | `exact`는 값, `ancestor`는 누락된 필드의 가장 가까운 상위 선언, `generated`는 생성한 호출, `syntax`는 잘못된 토큰입니다. |
 | `start`, `end` | 행과 열은 1부터, UTF-16 오프셋은 0부터 셉니다. 끝 위치는 선택 범위에서 제외합니다. |
 | `parent`, `branch` | 원인이 붙은 상위 진단의 배열 인덱스와 병행 분기의 선언 인덱스입니다. 둘 다 0부터 셉니다. |
 
 ```sh
-node --import tsx --test tests/composition-{locations,inspect,plugin}.test.ts
+node --import tsx --test tests/composition-{locations,inspect,plugin,feature-source}.test.ts
 ```
+
+### 합성한 기능의 옵션으로 이동하기
+
+점포마다 영업이 끝나는 시각을 선언합니다. 마감 이후의 주문이 거부되면 그 점포의 마감 시각을 원문에서 바로 찾도록 `sourcePath`를 등록합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import {
+  at, compileGame, component, defineFeature, entity, equals, event, expandGame,
+  guard, library, ref, reject, seconds, set, when,
+} from 'everlight-engine/composition'
+import { declarationSource } from 'everlight-engine/authoring'
+
+const market = defineFeature(
+  z.strictObject({ closes: z.array(z.number().nonnegative()).min(1) }),
+  ({ closes }) => closes.map((end, i) =>
+    entity('Shop' + i, component('open', 1),
+      when(at(seconds(end)), set('open', 0)),
+      when(event('order'), guard(equals(ref('open'), 0), reject('market.closed'))))),
+  { sourcePath: (path, part) => path[2] === 'rules' ? ['closes', part] : undefined },
+)
+const features = library({ market })
+const order = features.use('market', { closes: [8, 3] })
+const text = JSON.stringify({ version: 1, compose: [order] })
+const source = declarationSource(text, 'json', 'day.json')
+const day = expandGame(features, source.read().value, source.trace)
+const run = compileGame(day).create()
+run.advanceTo(4)
+assert.ok(run.trySend('order', 1, 'Shop0').ok)
+const result = run.trySend('order', 1, 'Shop1')
+assert.equal(result.error.code, 'market.closed')
+assert.deepEqual(result.error.path.slice(0, 2), ['entities', 1])
+assert.deepEqual(source.diagnose(result.error)[0].source, ['compose', 0, 'options', 'closes', 1])
+run.dispose()
+```
+
+`defineFeatureResult`도 같은 세 번째 인수를 받습니다. `part`는 한 번의 호출에서 나온 조각의 순번이고 `path`는 해당 조각 안의 경로입니다. 엔티티 하나를 반환했다면 조각 안의 엔티티 번호는 항상 0입니다. 게임 하나를 반환했다면 그 안에서의 엔티티 또는 시스템 번호입니다. `override`로 교체한 경우 새 조각을 따릅니다.
+
+반환한 경로는 `options`를 기준으로 해석합니다. `undefined`면 호출 위치를 선택합니다. 데이터 조회로 만든 행은 `origin`에 행 번호와 필드를 기록하고 `source`에는 실제 파일의 조회문을 남깁니다. 기능을 다시 펼치거나 실행 계획에 위치 계산 함수를 저장하지 않습니다.
+
+위치 계산기가 예외를 던지거나 잘못된 경로를 반환하면 원래 오류를 유지합니다. 원문 진단에는 `projectionError.code`로 `source.invalidProjection`이 남습니다. 시나리오에서 신호 연결 중 이미 위치가 필요한 경우에는 `error.context.projectionError`에 기록합니다.
 
 ## 편집 중 검사와 실행 미리보기
 

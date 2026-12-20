@@ -171,6 +171,10 @@ try {
     import {gameTime,gameTick,durationTicks} from 'everlight-engine/composition'
     import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead} from 'everlight-engine/animation'
     const cursorPlan=compilePlayhead(playhead('Rise',playWhen(event('start')),pauseWhen(event('hold')),seekWhen(event('scrub'),payload())))
+    import {defineFeature, type FeatureSource} from 'everlight-engine/composition'
+    const locateClosing:FeatureSource={sourcePath:(path,part)=>path[2]==='rules'?['closes',part]:undefined}
+    const market=defineFeature(z.strictObject({name:z.string()}), ({name})=>entity(name),locateClosing)
+    market({name:'Shop'})
     const cursorSignal:Signal<'s','simulation'>=cursorPlan.time
     const cursorRun=compileGame(game(cursorPlan.entity,entity('Metered',derive('timestamp',gameTick()),derive('ticks',durationTicks(.25))))).create()
     const moved:Result<number>=cursorRun.tryAdvanceToTick(1234)
@@ -579,6 +583,18 @@ try {
   const scrubbed=inspect('lift.playhead.json','--at=1250ms','--replay=scrub.json')
   assert.equal(scrubbed.state.values['Lift.position'],3250000)
   assert.deepEqual(inspect('--schema=playhead'),JSON.parse(await readFile('docs/playhead.schema.json','utf8')))
+  const {id:clockId,controls}=JSON.parse(await readFile(join(root,'lift.playhead.json'),'utf8'))
+  const seekIndex=controls.findIndex(x=>x.kind==='seek')
+  controls[seekIndex].trigger.fields=[{kind:'field',id:'targetTime',input:{kind:'number',min:0,max:8}}]
+  controls[seekIndex].seconds={kind:'payload',field:'wrongName'}
+  await writeFile(join(root,'missing.compose.json'),JSON.stringify({
+    version:1,compose:[{use:'playhead',options:{id:clockId,controls}}],
+  }))
+  const seekError=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','missing.compose.json','--ir'],{cwd:root,encoding:'utf8'})
+  assert.equal(seekError.status,1,seekError.stderr)
+  const badSeek=JSON.parse(seekError.stdout)
+  assert.equal(badSeek.error.code,'input.unknownField')
+  assert.deepEqual(badSeek.locations[0].source,['compose',0,'options','controls',seekIndex,'seconds','field'])
   const treePreview=inspect('gait.blendTree.json','--at=500ms','--driver=5')
   assert.deepEqual(treePreview.blendTree.stops,[0,3,7])
   assert.deepEqual(treePreview.driver,{kind:'quantity',unit:'m/s',value:5})

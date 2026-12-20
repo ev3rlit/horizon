@@ -65,7 +65,7 @@ export function gameFragments() {
  * replacement order. No source metadata enters the serialized game. */
 export function assembleGame(
   parts: readonly GamePart[],
-  record?: (group: 'entities' | 'systems', index: number, part: number) => void,
+  record?: (group: 'entities' | 'systems', index: number, part: number, local: number) => void,
   origins?: readonly number[],
 ): Game {
   const source: Game = { version: 1, entities: [], systems: [] }
@@ -75,22 +75,23 @@ export function assembleGame(
       const fragment = gameSchema.parse(node)
       if (record)
         for (const group of ['entities', 'systems'] as const)
-          for (let i = 0; i < fragment[group].length; i++) record(group, source[group].length + i, part)
+          for (let i = 0; i < fragment[group].length; i++)
+            record(group, source[group].length + i, part, i)
       source.entities.push(...fragment.entities)
       source.systems.push(...fragment.systems)
     } else if (node.kind === 'override') {
       if (node.item.kind === 'entity') {
         const index = replaceById(source.entities, node.item, 'entities', origins?.[part] ?? part)
-        record?.('entities', index, part)
+        record?.('entities', index, part, 0)
       } else if (node.item.kind === 'system') {
         const index = replaceById(source.systems, node.item, 'systems', origins?.[part] ?? part)
-        record?.('systems', index, part)
+        record?.('systems', index, part, 0)
       } else throw new TypeError('game에서는 엔티티나 시스템만 교체할 수 있습니다.')
     } else if (node.kind === 'entity') {
-      record?.('entities', source.entities.length, part)
+      record?.('entities', source.entities.length, part, 0)
       source.entities.push(node)
     } else if (node.kind === 'system') {
-      record?.('systems', source.systems.length, part)
+      record?.('systems', source.systems.length, part, 0)
       source.systems.push(node)
     } else throw new TypeError('game에는 엔티티, 시스템, 게임 선언을 합성할 수 있습니다.')
   }

@@ -84,6 +84,7 @@ export function withFloor<C extends Cadence>(body: Motion<C>, floor: Floor): Sup
 export function motionSource(path: SourcePath): SourcePath {
   if (path[0] !== 'entities' || path[1] !== 0) return path
   if (path[2] === 'components' && typeof path[3] === 'number') {
+    if (path[4] === 'port' && path[5] === 'clock') return ['clock', ...path.slice(6)]
     if (path[3] === 3) return ['floor', 'height']
     return [['height', 'velocity', 'gravity', 'floor', 'floor'][path[3]] ?? 'id']
   }

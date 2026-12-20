@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 배포용 실행 경로를 유지하면서 기능 옵션까지 오류 위치 추적
+
+- `0d62df4`에서 `defineFeature`와 `defineFeatureResult`에 선택적인 `sourcePath(path, part)`를 추가했다. `src/engine/composition/{assembly,dsl,library}.ts`에서 조각 내부의 번호와 소속을 기록하고 `scenario.ts`에서 조회로 늘어난 행과 신호 제어기 삽입을 반영한다. `plugins/{schema,access}`의 권한 검사도 이 함수를 유지한다. `animation/playhead`와 `domains/{features,motion}`, `diagnostics.ts`·`origin.ts`, Studio·LSP에 연결했다. [점포 두 곳의 예제](../algebra.ko.md#합성한-기능의-옵션으로-이동하기)를 실행했다.
+- `artifacts/engine/feature-source-red.log`의 8건은 모두 `options`에서 위치가 끊겼다. `feature-origin-fault-red.log`와 `feature-origin-link-red.log`에서는 위치 함수가 던진 예외가 원래 거부와 컴파일 실패를 가렸다. 이제 `source.invalidProjection`을 부가 정보로 남기고 원래 오류를 보존한다. `feature-clock-red.log`에서 주기 충돌을 중력으로 오인하던 진단을 수정했다. `tests/composition-feature-source.test.ts` 12건과 타입 검사 통과(`feature-source-clocks.log`). JSON·YAML, 플러그인, 쿼리 행, 교체와 복수 조각, 추적 전후 및 배포본 오류 동등성을 검증했다.
+- `feature-source-regression.log` 합성 592건·언어 66건·월드 11개·코어 빌드 통과(마지막 주기 검사 2건 추가 전). `feature-map-installed.log`의 `npm_config_offline=true npm run test:consumer`가 설치 패키지의 타입과 예제, 합성한 시계의 입력 필드 원문을 검증했다. `tests/consumer.mjs`의 이번 검사만 분리하고 다른 CLI와 월드 작업은 보존했다.
+- 다음은 `playhead`를 다른 이름으로 등록한 경우에도 편집기에서 이벤트 필드만 제안하고, 무관한 기능의 옵션을 실행하지 않는지 검사하는 일이다.
+
 ## 2026-12-20 KST · 재생 시계의 선언 검사와 미리보기
 
 - `bbe0e54`의 재생 시계를 `src/engine/review.ts`, `language/{index,links}.ts`와 `src/studio/SourceInspector.tsx`에 연결했다. 정적으로는 시간 진행 없이 시계 ID와 명령 수를 반환한다. 실행한 뒤에만 `state.position`(정수 µs)과 `state.playing`을 읽는다. 탐색 식에서 같은 이벤트의 필드를 완성하고 그 원문으로 이동한다. [Studio](../animation.ko.md#studio에서-구간-탐색하기)와 [언어 서버](../language-server.ko.md)에 사용법을 적었다.

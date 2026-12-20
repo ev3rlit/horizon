@@ -133,6 +133,7 @@ export function enforce(
     }
   }
   return {
+    ...(feature.sourcePath && { sourcePath: feature.sourcePath }),
     declaration: feature.declaration.transform((raw) => {
       const parsed = attempt(
         () => {

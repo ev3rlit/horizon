@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { freeze } from '../declarations.js'
 import { errorCode } from '../result.js'
 import { gameSchema, id } from '../composition/schema.js'
-import type { Part, GamePart } from '../composition/dsl.js'
+import type { Part, GamePart, FeatureSource } from '../composition/dsl.js'
 
 const version = z.uint32().positive()
 const requirement = z.strictObject({ id: errorCode, version })
@@ -52,7 +52,7 @@ export const reads = (...names: string[]): Permission => ({ kind: 'reads', names
 export const writes = (...names: string[]): Permission => ({ kind: 'writes', names })
 export const emits = (...names: string[]): Permission => ({ kind: 'emits', names })
 export const raises = (...names: string[]): Permission => ({ kind: 'raises', names })
-type Feature = { readonly declaration: z.ZodType<Part<GamePart>> }
+type Feature = FeatureSource & { readonly declaration: z.ZodType<Part<GamePart>> }
 type Registration = { contract: Contract; feature: Feature }
 export type Plugin = { manifest: Manifest; registrations: readonly Registration[] }
 
@@ -79,7 +79,10 @@ export function provides(
   })
   return Object.freeze({
     contract: freeze(spec),
-    feature: Object.freeze({ declaration: feature.declaration }),
+    feature: Object.freeze({
+      declaration: feature.declaration,
+      ...(feature.sourcePath && { sourcePath: feature.sourcePath }),
+    }),
   })
 }
 /** Only the manifest crosses a process boundary. Bindings are supplied by
