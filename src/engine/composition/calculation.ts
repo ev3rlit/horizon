@@ -57,6 +57,7 @@ type Bindings<T> = {
   failures: { code: string; path: Path }[]
   charge?(path: Path): void
   read(node: Location, path: Path): (context: T) => number
+  reported?(id: string, path: Path, optional: boolean): ((context: T) => number | undefined) | undefined
 }
 /** Game instructions read prelinked slots. Read-only observations bind the
  * same algebra and predicates to a host-supplied port instead. */
@@ -70,6 +71,7 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
   failures,
   charge,
   read,
+  reported,
 }: Bindings<T>) {
   type Compute = (context: T) => number
   type Predicate = (context: T) => boolean
@@ -99,6 +101,31 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
       case 'related':
       case 'ref':
         return read(node, path)
+      case 'reported': {
+        const at = [...path, 'id']
+        const resolve = reported?.(node.id, path, node.fallback !== undefined)
+        if (!resolve)
+          throw new CompositionError(
+            at,
+            'reported는 오류 처리기 안에서만 읽을 수 있습니다.',
+            'recovery.scope',
+          )
+        const fallback =
+          node.fallback === undefined ? undefined : expression(node.fallback, [...path, 'fallback'])
+        if (!fallback) failures.push({ code: 'recovery.missingDetail', path: at })
+        return (ctx) => {
+          const value = resolve(ctx)
+          if (value !== undefined) return value
+          if (fallback) return fallback(ctx)
+          throw new CompositionError(
+            at,
+            '오류 정보에 값이 없습니다. ' + node.id,
+            'recovery.missingDetail',
+            'runtime',
+            { id: node.id },
+          )
+        }
+      }
       case 'payload': {
         if (!input)
           throw new CompositionError(

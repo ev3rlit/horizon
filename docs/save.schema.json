@@ -2122,6 +2122,28 @@
               "properties": {
                 "kind": {
                   "type": "string",
+                  "const": "reported",
+                  "x-everlight-requires": "error"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "fallback": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
                   "const": "sine"
                 },
                 "period": {
@@ -2425,7 +2447,8 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/__schema3"
-                    }
+                    },
+                    "x-everlight-binds": "error"
                   }
                 },
                 "required": [

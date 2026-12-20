@@ -63,9 +63,15 @@ export function issue(code: string, details: Details = {}): EngineIssue {
 export const errorDetailLimit = 32
 export type ErrorDetails = Readonly<Record<string, number>>
 const values = z.record(id, z.number())
+const projections = new WeakMap<EngineIssue, ErrorDetails>()
 /** Project only bounded numeric observations, never arbitrary context. */
 export function errorDetails(problem: EngineIssue): ErrorDetails | undefined {
-  const observed = readIssue(problem).context.details
+  // Only detached, immutable issues can share a projection. A caller may
+  // edit an unvalidated record between two reads.
+  const checked = readIssue(problem)
+  const previous = projections.get(checked)
+  if (previous) return previous
+  const observed = checked.context.details
   if (
     !observed ||
     typeof observed !== 'object' ||
@@ -74,7 +80,10 @@ export function errorDetails(problem: EngineIssue): ErrorDetails | undefined {
   )
     return
   const result = values.safeParse(observed)
-  if (result.success) return Object.freeze(result.data)
+  if (!result.success) return
+  const data = Object.freeze(result.data)
+  projections.set(checked, data)
+  return data
 }
 export const ok = <T>(value: T): Success<T> => Object.freeze({ ok: true, value })
 export const err = (error: EngineIssue): Failure => Object.freeze({ ok: false, error: readIssue(error) })

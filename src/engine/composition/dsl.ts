@@ -89,6 +89,13 @@ export const payload = (field?: string | EventField): Expression =>
   field === undefined
     ? { kind: 'payload' }
     : { kind: 'payload', field: typeof field === 'string' ? field : field.id }
+/** Read a numeric detail of the error caught by the innermost onError.
+ * A fallback is evaluated only when this specific detail is absent. */
+export const reported = (id: string, fallback?: Expression): Expression => ({
+  kind: 'reported',
+  id,
+  ...(fallback !== undefined && { fallback }),
+})
 /** Elapsed seconds on the simulation clock, sampled by the enclosing rule. */
 export const gameTime = (): Expression => ({ kind: 'gameTime' })
 /** Integer microseconds, including instants with the same floating-point seconds. */

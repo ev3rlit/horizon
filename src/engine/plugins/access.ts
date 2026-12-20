@@ -41,6 +41,9 @@ export function enforce(
   function inspect(node: Expression | Trigger | Effect, path: SourcePath): void {
     if (typeof node === 'number') return
     switch (node.kind) {
+      case 'reported':
+        if (node.fallback !== undefined) inspect(node.fallback, [...path, 'fallback'])
+        return
       case 'payload':
       case 'gameTime':
       case 'gameTick':

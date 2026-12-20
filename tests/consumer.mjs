@@ -109,10 +109,13 @@ try {
     import {z} from 'zod'
     import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
     import {batch,message,cues,targeted,type EventBuffer} from 'everlight-engine/composition'
-    import {detail, reason, reject as refuse, reasonSchema, type Reason, type ErrorDetail} from 'everlight-engine/composition'
+    import {detail, reason, reported, recover, onError, reject as refuse, reasonSchema, type Reason, type ErrorDetail} from 'everlight-engine/composition'
     const stockDetail: ErrorDetail = detail('available',ref('grain'))
     const shortage: Reason = reason('mill.short',stockDetail,detail('ordered',payload()))
     const refused = refuse(reasonSchema.parse(shortage))
+    const recount = recover(refused,onError(shortage,emit('stock',reported('available',0))))
+    // @ts-expect-error Fallbacks can read numeric expressions only.
+    reported('available',refused)
     import {ability,spend,damage,cooldown,ready} from 'everlight-engine/gameplay'
     import {combatant, strike, abilities} from 'everlight-engine/gameplay'
     import {registry as pluginRegistry} from 'everlight-engine/plugins'

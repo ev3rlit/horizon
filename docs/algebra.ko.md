@@ -79,6 +79,39 @@ run.dispose()
 - 정보를 계산하다가 실패하면 그 앞의 값까지만 보존합니다. `context.failedDetail`은 계산하지 못한 항목이고 `cause`는 그 원인입니다. 복구 규칙은 원래 코드로 선택합니다. 취소 또는 엔진 불변식 위반이 발생하면 그 오류가 우선하며 원래 사유는 원인 사슬 끝에 남습니다.
 - 원문에 표현식을 넣으면 검증기와 컴파일러가 다른 식과 같은 방식으로 검사합니다. 저장한 실행을 다시 열거나 기록을 재생해도 당시 값이 유지됩니다. 네트워크 명령 응답은 허용한 코드와 확정 여부만 공개하며 관측한 수치를 보내지 않습니다.
 
+### 복구 규칙에서 부족한 양 계산하기
+
+`reported(id)`는 가장 가까운 `onError`가 잡은 오류의 `detail`을 읽습니다. 아래 제분소는 곡물 6개 중 2개를 먼저 배정하고 7개 주문을 검사합니다. 거절된 뒤 재고가 6으로 돌아가도 부족분은 3개입니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  game, entity, component, compileGame, when, event, ref, payload, add,
+  multiply, reason, detail, atLeast, ensure, atomic, sequence, increment,
+  recover, onError, reported, emit,
+} from 'everlight-engine/composition'
+
+const stock = ref('Mill', 'grain')
+const shortage = reason('mill.short',
+  detail('available', stock), detail('ordered', payload()))
+const reserve = atomic(sequence(
+  increment(stock, -2),
+  ensure(atLeast(stock, payload()), shortage),
+))
+const needed = add(reported('ordered'), multiply(-1, reported('available')))
+const bake = recover(reserve, onError(shortage, emit('missing', needed)))
+const run = compileGame(game(entity('Mill', component('grain', 6),
+  when(event('bake'), bake)))).create()
+
+assert.deepEqual(run.send('bake', 7).map(x => [x.name, x.value]), [['missing', 3]])
+assert.equal(run.read(stock), 6)
+run.dispose()
+```
+
+- `reported('available', 0)`은 관측값이 없을 때만 대체식 `0`을 사용합니다. 실제 값이 0이라면 그 값이 우선입니다. 대체식의 컴포넌트와 연산도 컴파일 단계에서 검사합니다. `payload()`는 계속 원래 입력을 읽습니다.
+- 대체식 없이 이름이 빠지면 `recovery.missingDetail`이 그 이름을 가리키고, 처리하던 오류는 `cause`로 남습니다. `cause`나 엔진의 `tick` 같은 내부 필드는 자동으로 검색하지 않습니다. 처리기 밖에서 읽으면 컴파일 단계에서 `recovery.scope`가 발생합니다.
+- `wait` 이후와 저장한 실행을 다시 연 뒤에도 같은 오류를 읽습니다. 중첩 복구가 끝나면 바깥 처리기의 값으로 돌아갑니다. `plan.graph.rules`의 `reported` 배열에는 각 참조의 이름, 경로, 처리기 경로와 대체식 여부가 들어갑니다. `failurePaths()`는 대체식이 없는 참조가 실패할 수 있는 경로를 보여 줍니다.
+
 ### 조립하는 동안 생기는 오류
 
 `entityResult`와 `systemResult`는 선언을 조립하고 각 스키마로 검사합니다. 성공과 실패를 담은 결과를 그대로 `gameResult`에 넘기세요. 게임 안의 참조 관계와 실행 순서는 조립 후 `flatMap(compileGameResult)`에서 검사합니다.

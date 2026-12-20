@@ -16,6 +16,8 @@ export type Suggestion = {
 // local references on demand, one path segment at a time, including recursion.
 type Schema = {
   type?: string
+  'x-everlight-binds'?: string
+  'x-everlight-requires'?: string
   $ref?: string
   $defs?: Record<string, Schema>
   items?: Schema
@@ -76,6 +78,7 @@ function quote(text: string, json: boolean) {
 export function suggest(schema: Schema, focus: Cursor, json: boolean) {
   const { marker, key, start, end, colon, prefix } = focus
   const choices = new Map<string, Suggestion>()
+  const bindings = new Set<string>()
   let layer = [schema],
     value = focus.root
   const path = key ? focus.path : focus.path.slice(0, -1)
@@ -83,6 +86,8 @@ export function suggest(schema: Schema, focus: Cursor, json: boolean) {
     const linked = new Set<Schema>()
     for (const item of layer) {
       for (const rule of branches(schema, item, value, marker)) {
+        const binding = rule['x-everlight-binds']
+        if (typeof binding === 'string') bindings.add(binding)
         const child =
           typeof part === 'number' ? rule.items : (member(rule.properties, part) as Schema | undefined)
         if (child) linked.add(child)
@@ -118,6 +123,8 @@ export function suggest(schema: Schema, focus: Cursor, json: boolean) {
             : rule
       if (!selected) continue
       for (const target of branches(schema, selected, marker, marker)) {
+        const required = target['x-everlight-requires']
+        if (required && !bindings.has(required)) continue
         for (const literal of literals(target)) {
           const label = String(literal)
           if (!label.startsWith(prefix)) continue

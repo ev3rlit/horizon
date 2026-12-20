@@ -54,7 +54,15 @@ import {
   type ErrorHandling,
 } from './input.js'
 export type { ErrorHandling, TriggerSource } from './input.js'
-import { keyOf, linkGame, ticks, type GameGraph, type Instruction, type Layout } from './plan.js'
+import {
+  keyOf,
+  linkGame,
+  ticks,
+  type Context,
+  type GameGraph,
+  type Instruction,
+  type Layout,
+} from './plan.js'
 import {
   checkSchedule,
   Scheduler,
@@ -237,7 +245,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
   private base: Float64Array
-  private readonly ctx: { values: Float64Array; tick: number; payload: EventValue }
+  private readonly ctx: Context
   private schedule: Scheduler<Resume>
   private dirty: Uint8Array
   private edges: Uint8Array
@@ -1271,11 +1279,22 @@ class Simulation {
         const { action, body, payload, done, recovery, transaction } = task
         if (this.abandoned(recovery)) continue
         this.ctx.payload = payload
+        // An atomic block starts a separate recovery stack, but still sees
+        // the surrounding handler's values until a nearer handler shadows it.
+        const enclosing = this.ctx.caught
+        for (let frame = recovery; frame; frame = frame.parent) {
+          if (!('kind' in frame) && frame.cause) {
+            this.ctx.caught = frame.cause
+            break
+          }
+        }
         try {
           if (transaction) this.transaction(task, transaction)
           else this.stage(action, body, done, recovery)
         } catch (error) {
           this.recoverStage(error, recovery)
+        } finally {
+          this.ctx.caught = enclosing
         }
       }
       this.ready.length = 0

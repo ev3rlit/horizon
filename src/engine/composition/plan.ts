@@ -1,4 +1,4 @@
-import type { ErrorSelector } from '../result.js'
+import { errorDetails, type EngineIssue, type ErrorSelector } from '../result.js'
 import { bindReason, type BoundReason } from './reason.js'
 import { calculation, clock, CompositionError, type FoldCounts } from './calculation.js'
 export { CompositionError } from './calculation.js'
@@ -27,7 +27,7 @@ import { frequencyOf, type Frequency } from './frequency.js'
 type Path = (string | number)[]
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
 export { ticks }
-type Context = { values: Float64Array; tick: number; payload: EventValue }
+export type Context = { values: Float64Array; tick: number; payload: EventValue; caught?: EngineIssue }
 type Compute = (context: Context) => number
 type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }
@@ -108,6 +108,8 @@ type RuleInfo = {
   reads: string[]
   /** Observed at the point of failure, without scheduling new work. */
   detailReads?: string[]
+  /** Lexical sources of numeric metadata. These do not watch any live ECS column. */
+  reported?: { id: string; path: Path; handler: Path; optional: boolean }[]
   /** Only the trigger's dependencies wake a rising edge. */
   watches?: string[]
   writes: string[]
@@ -235,6 +237,8 @@ export function linkGame(game: Game, registry: Algebra) {
     const emits = new Set<string>()
     const failures: RuleInfo['failures'] = []
     const handlers: RuleInfo['handlers'] = []
+    const reported: NonNullable<RuleInfo['reported']> = []
+    let activeHandler: Path | undefined
     // Retain the expression or effect path until the actual reference is
     // known. In a system the same source can bind differently on every row.
     function invalid(
@@ -292,6 +296,14 @@ export function linkGame(game: Game, registry: Algebra) {
         operations,
         failures,
         charge,
+        reported(id, path, optional) {
+          if (!activeHandler) return
+          reported.push({ id, path, optional, handler: activeHandler })
+          return (ctx) => {
+            const values = ctx.caught && errorDetails(ctx.caught)
+            return values && Object.hasOwn(values, id) ? values[id] : undefined
+          }
+        },
         read(node, path) {
           const slot = locate(node, path)
           reads.add(names[slot])
@@ -356,7 +368,13 @@ export function linkGame(game: Game, registry: Algebra) {
             )
               throw new CompositionError(at, '앞 처리기가 같은 오류를 처리합니다.', 'recovery.shadowed')
             handlers.push({ ...selector, path: at })
-            return { ...selector, body: instructions(effects, at) }
+            const parent = activeHandler
+            activeHandler = at
+            try {
+              return { ...selector, body: instructions(effects, at) }
+            } finally {
+              activeHandler = parent
+            }
           })
           return { kind: 'recover', body, handlers: branches, path }
         }
@@ -447,6 +465,7 @@ export function linkGame(game: Game, registry: Algebra) {
       emits,
       failures,
       handlers,
+      reported,
       expression,
       calculate,
       instructions,
@@ -579,6 +598,7 @@ export function linkGame(game: Game, registry: Algebra) {
       emits: [...compiler.emits],
       failures: compiler.failures,
       handlers: compiler.handlers,
+      ...(compiler.reported.length && { reported: compiler.reported }),
     })
   }
   for (const [i, entity] of game.entities.entries()) {

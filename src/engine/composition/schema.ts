@@ -42,6 +42,7 @@ export type Expression =
   | { kind: 'gameTime' }
   | { kind: 'gameTick' }
   | { kind: 'payload'; field?: string }
+  | { kind: 'reported'; id: string; fallback?: Expression }
   | { kind: 'sine'; period: Seconds; phase: number }
   | { kind: 'add' | 'multiply' | 'divide' | 'min' | 'max'; left: Expression; right: Expression }
 const expression: z.ZodType<Expression> = z.lazy(() =>
@@ -60,6 +61,11 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
         args: z.array(expression).max(32),
       }),
       z.strictObject({ kind: z.literal('payload'), field: id.optional() }),
+      z.strictObject({
+        kind: z.literal('reported').meta({ 'x-everlight-requires': 'error' }),
+        id,
+        fallback: expression.optional(),
+      }),
       z.strictObject({ kind: z.literal('sine'), period: interval, phase: scalar }),
       z.strictObject({
         kind: z.enum(['add', 'multiply', 'divide', 'min', 'max']),
@@ -133,7 +139,13 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
       kind: z.literal('recover'),
       effects: effects(),
       handlers: z
-        .array(z.strictObject({ code: errorCode, kind: errorKind.optional(), effects: effects() }))
+        .array(
+          z.strictObject({
+            code: errorCode,
+            kind: errorKind.optional(),
+            effects: effects().meta({ 'x-everlight-binds': 'error' }),
+          }),
+        )
         .min(1)
         .max(64),
     }),

@@ -82,6 +82,10 @@ test('Follow recursive game effects and filter kind-specific fields, including n
   assert.deepEqual(reject.labels, ['code', 'details'])
   const model = game + 'ensure","details":[{"id":"stock","value":{"kind":"re|"}}]}]}]}]}]}'
   assert.deepEqual(complete(model, 'json').labels.sort(), ['ref', 'related'])
+  const catchArm = game + 'recover","handlers":[{"effects":[{"kind":"emit","value":{"kind":"re|'
+  assert.deepEqual(complete(catchArm, 'json').labels.sort(), ['ref', 'related', 'reported'])
+  const protectedArm = game + 'recover","effects":[{"kind":"emit","value":{"kind":"re|'
+  assert.deepEqual(complete(protectedArm, 'json').labels.sort(), ['ref', 'related'])
 })
 test('A host-supplied library changes completions without a name table', () => {
   const features = library({

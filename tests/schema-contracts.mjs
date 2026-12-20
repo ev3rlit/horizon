@@ -12,6 +12,9 @@ import {
   gameTick,
   reason,
   detail,
+  recover,
+  onError,
+  reported,
   ensure,
   atLeast,
   add,
@@ -206,6 +209,10 @@ const bakery = game(
     when(event('bake'), ensure(atLeast(ref('grain'), add(payload(), 1)), cost)),
     when(event('close'), refuse(cost)),
     when(event('burn'), fail(cost)),
+    when(
+      event('check'),
+      recover(refuse(cost), onError(cost, emit('stock', reported('available', reported('prior', 0))))),
+    ),
   ),
 )
 accept('game', bakery, 'failure data uses ordinary field expressions')
@@ -215,6 +222,7 @@ assert.equal(shortage.ok, false)
 assert.deepEqual(shortage.error.context.details, { available: 2, required: 4 })
 accept('error', shortage.error, 'a rejection with snapshot values')
 accept('snapshot', kitchen.snapshot(), 'explanations survive serialization')
+assert.equal(kitchen.send('check')[0].value, 2)
 kitchen.dispose()
 const detailsAt = (doc, i = 0) => doc.entities[0].rules[i].effects[0].details
 reject('game', bakery, 'empty detail list', (doc) => {
@@ -232,6 +240,16 @@ reject('game', bakery, 'a side effect is not an observation', (doc) => {
 })
 reject('game', bakery, 'wrong nested operand', (doc) => {
   detailsAt(doc, 2)[1].value.right = 'one'
+})
+const observed = (doc) => doc.entities[0].rules[3].effects[0].handlers[0].effects[0].value
+reject('game', bakery, 'unknown reported key syntax', (doc) => {
+  observed(doc).id = 'context.tick'
+})
+reject('game', bakery, 'a fallback cannot run effects', (doc) => {
+  observed(doc).fallback = emit('leak')
+})
+reject('game', bakery, 'a reported value cannot traverse causes', (doc) => {
+  observed(doc).cause = true
 })
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
 const bell = game(entity('Bell', component('ringAt', 15), when(deadline(ref('ringAt')), emit('ring'))))

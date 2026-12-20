@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 복구 식에서 거부된 순간의 값 읽기
+
+- `cad66c6`의 독립 설치가 통과했다. `tests/composition-reported.test.ts`는 새 식을 내보내기 전 `artifacts/engine/reported-red.log`에서 실패했다. `src/engine/composition/{schema,dsl,plan,calculation,simulation}.ts`의 `reported(id, fallback?)`는 가장 가까운 처리기의 수치만 읽는다. `src/engine/result.ts`는 검증한 불변 오류에서만 수치 투영을 재사용한다. 처리기 밖은 `recovery.scope`, 필수 값 누락은 `recovery.missingDetail`이며 기존 오류를 원인으로 보존한다.
+- 거부된 두 주문의 처리기는 50 ms 차이로 250 ms 대기한다. 재고를 바꾸고 체크포인트로 복원하고 ECS 행을 옮긴 뒤에도 부족분 3·4와 원래 주문량 10·12, 현재 재고 30을 구분했다. 중첩 처리기, 원자적 되돌리기, 동시 병렬 대기, 부분 오류, 원문 위치, 빈 쿼리의 플러그인 권한도 검사했다. `reported-lang-red.log`에서 본문에 나온 잘못된 자동완성을 `src/engine/language/suggest.ts`와 스키마의 `x-everlight-binds`·`x-everlight-requires`로 고쳤다.
+- `npm run schema`, `test:schemas`, `worlds:check`, `check`, `test:language`, `test:composition` 순으로 실행했다. `reported-live.log`는 51종·58개 수락·113개 거부·월드 11개·언어 160건·합성 891건, `reported-schema.log`는 격리한 9개 월드·언어 160건·합성 871건을 통과했다. `docs/{algebra,language-server}.ko.md`, `tests/{consumer,schema-contracts}.mjs`와 생성 스키마 14종을 갱신했다. 작업 중인 다른 월드와 CLI는 제외했다. `reported-full.log`의 `npm test` 1,313건도 통과했다. 격리 설치는 진행 중이다.
+- 다음은 `flow.nodes`의 `catch.cause.code`를 다른 처리기의 코드로 바꿔도 복원이 허용되는 문제다. 저장한 처리기 경로와 실제 선택 경로가 다르면 기존 실행을 건드리지 않고 `runtime.continuation`을 반환해야 한다.
+
 ## 2026-12-20 KST · 관측한 값으로 전투 거부 사유 설명
 
 - `3a87d53`의 설치 검사 `reason-installed.log`가 통과했다. `ability-detail-red.log`에서 보유량·필요량과 남은 시간이 사라지는 사례를 재현한 후 `src/engine/gameplay/{ability,combat}.ts`에 수치식을 선언했다. `result.ts`와 `composition/schema.ts`에서 관측 수 한도를 공유하며 `errorDetails`는 숫자와 식별자로 구성된 작은 기록만 읽는다. `diagnostics.ts`·`scripts/language-server.ts`·`src/studio/{SourceInspector.tsx,source-inspector.css}`는 각 진단에서 이 값만 표시한다.
