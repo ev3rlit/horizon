@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E25 · Encounter를 처음부터 명령으로 조립하고 설치본 대조
+
+- `packages/cli/examples/encounter.mjs`는 완성된 모델을 읽지 않고 수치 타입·필드·제약·수식·입력·피해·발행·접근·시스템·질의·템플릿을 만든다. `package.json`·`README.md`와 `tests/{encounter,encounter-check,consumer}.mjs`에 소스와 설치본 실행을 연결했다. `npm --prefix packages/cli run -s example:encounter`의 JSON 전체가 A 원본과 같았다. `get entities --stdin --named Living --select Health.current`에서 처음 Gate 100, Mira 150, Rowan 120이다.
+- `test:encounter`의 세 입력 및 `test:models`의 YAML·JSON·TypeScript·CLI 네 입력은 같은 IR과 매 단계의 상태, 거절 3건과 Damaged 2회를 보였다. 끝에는 Mira 150, Rowan 100이다. A~F 6/6. `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e20-0.2.0.tgz npm --offline --prefix packages/cli run test:consumer -- --models-only`를 격리 사본에서 실행했다. 공개 SDK 예제와 실제 바이너리의 게임 JSON 및 소스·설치본 A~F 결과 전체가 일치했다. 코어 SHA-256 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`. 안내서 링크 148개 확인.
+- 근거 `artifacts/cli/phase-e25-{author-before,assembled,encounter,models,installed}.log`, `phase-e25.game.json`. 전체 안내서와 브라우저 검사는 갱신 전이다. 다음은 A에서 기반과 배치의 초기값 변경을 따로 만들어 적용 전 영향을 대조하는 것이다.
+
 ## 2026-12-21 KST · E25a · 빈 게임과 엔티티의 최소 읽기 권한
 
 - A를 빈 Character부터 만들면서 `create entity`와 `create game`의 입력 없는 요청도 `filesystem` 권한을 요구하는 문제를 재현했다. `packages/cli/src/{packages,entity-authoring,game-authoring}.ts`에서 기본 권한을 `read`로 두고 파일·표준 입력·선택 파일에 `filesystem`을 선언했다. 플러그인 코드 선택과 실행은 기존 호스트 권한을 따른다.

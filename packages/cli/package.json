@@ -48,6 +48,7 @@
     "bench:authoring": "node build.mjs && node tests/authoring-bench.mjs",
     "check": "tsc --noEmit -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
+    "example:encounter": "node --import tsx tests/encounter.mjs --emit-game",
     "test:encounter": "node --import tsx tests/encounter.mjs",
     "test:models": "node --import tsx tests/models.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",

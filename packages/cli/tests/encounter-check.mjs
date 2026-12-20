@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { authorEncounter } from '../examples/encounter.mjs'
 
 const source = resolve(
   import.meta.dirname,
@@ -15,13 +16,36 @@ function reason({ code, context, path }) {
   assert.fail(code)
 }
 
+// Exercise real file and stdin arguments. In the consumer, each step runs
+// the installed executable. No prepared game is an input to this recipe.
+export async function buildEncounter(dir, cli) {
+  let next = 0
+  return authorEncounter(async (argv, operands = {}) => {
+    const args = [...argv]
+    let body = ''
+    for (const [name, value] of Object.entries(operands)) {
+      if (name === '-') body = JSON.stringify(value)
+      else {
+        const index = args.indexOf(name)
+        assert.notEqual(index, -1, name)
+        const file = 'encounter-part-' + next++ + '.json'
+        await writeFile(join(dir, file), JSON.stringify(value), { flag: 'wx' })
+        args[index] = file
+      }
+    }
+    return (await cli(args, 0, body)).value
+  })
+}
+
 export async function verifyEncounter(dir, cli, typed) {
+  const authored = await buildEncounter(dir, cli)
   const expected = JSON.parse(await read('expected.json'))
   const files = [
     ['yaml', 'encounter.model.yaml', await read('encounter.model.yaml')],
     ['json', 'encounter.game.json', await read('encounter.game.json')],
   ]
   if (typed) files.push(['ts', 'encounter.ts.json', JSON.stringify(typed)])
+  files.push(['cli', 'encounter.cli.json', JSON.stringify(authored)])
   let ir
   const results = []
   for (const [format, name, bytes] of files) {
@@ -122,7 +146,7 @@ export async function verifyEncounter(dir, cli, typed) {
         .filter((id) => world[id].current > 0)
         .sort(),
     )
-    if (format !== 'ts') assert.equal(await read(name), bytes)
+    if (format === 'yaml' || format === 'json') assert.equal(await read(name), bytes)
     const result = { history, events, living }
     if (results.length) assert.deepEqual(result, results[0])
     results.push(result)

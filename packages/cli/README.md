@@ -67,7 +67,17 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 npm --prefix packages/cli run test:models
 ```
 
-각 사례에 `ok`와 관측값이 있는 JSON을 출력한다. 하나라도 어긋나면 나머지 사례도 검사한 뒤 실패로 종료한다. `test:encounter`는 A의 JSON·YAML만 빠르게 검사한다.
+각 사례는 `ok`와 관측값을 JSON으로 출력한다. 하나가 어긋나면 나머지 사례도 검사한 뒤 실패로 종료한다. `test:encounter`는 A의 YAML·JSON·CLI 조립본만 검사한다.
+
+[Encounter 조립 예제](examples/encounter.mjs)는 완성된 게임을 읽지 않는다. 체력 필드와 제약, 피격 규칙, 피해와 발행을 묶은 효과, `Living` 질의를 만든 뒤 템플릿 네 개에서 Rowan·Mira·Gate·Stone을 배치한다. 저장소에서 게임 JSON만 출력하려면 첫 줄을 실행한다. 초기 상태에서 살아 있는 대상은 Gate 100, Mira 150, Rowan 120이다.
+
+```sh
+npm --prefix packages/cli run -s example:encounter
+npm --prefix packages/cli run -s example:encounter |
+  node --import tsx packages/cli/src/main.ts get entities --stdin --named Living --select Health.current --json
+```
+
+설치된 프로젝트에서는 `node node_modules/@everlight/cli/examples/encounter.mjs`로 같은 게임을 출력한다. `test:models`는 CLI로 만든 게임의 컴파일 결과와 다섯 번의 입력 결과를 YAML·JSON·TypeScript와 대조한다. 피해가 확정된 뒤 생존자는 Mira 150과 Rowan 100이다.
 
 설치본의 모델만 검사하려면 코어에서 만든 패키지 경로를 지정한다. 같은 버전으로 다시 빌드된 파일은 출력의 `engineSha256`으로 구별한다.
 
@@ -80,7 +90,7 @@ EVERLIGHT_ENGINE_TARBALL=/absolute/path/everlight-engine-0.2.0.tgz \
 
 | 사례 | 확인하는 동작 |
 | --- | --- |
-| A | TypeScript·JSON·YAML로 같은 전투를 실행한다. 피해, 거절, 이벤트, 생존자와 이름을 바꾼 두 번째 게임을 대조한다. 필드 초기값과 현재값, 소유자와 관전자의 복제 범위도 확인한다. |
+| A | TypeScript·JSON·YAML·CLI 조립본으로 같은 전투를 실행한다. 피해, 거절, 이벤트, 생존자와 이름을 바꾼 두 번째 게임을 대조한다. 필드 초기값과 현재값, 소유자와 관전자의 복제 범위도 확인한다. |
 | B | 가득 찬 인벤토리와 중복 소유를 거절한다. 이전 후 역방향 소유권 조건은 새 소유자만 통과한다. 이전이 한 번만 확정되고 재고 이동과 지연 이벤트가 함께 처리된다. |
 | C | 소유권, 장비 슬롯, 양손 제약과 장비를 삭제한 뒤 남는 연결을 확인한다. |
 | D | 길드원 목록과 반경에 포함된 대상, 길드 해산 뒤의 숙련도와 퀘스트 단계를 확인한다. |
