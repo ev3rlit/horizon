@@ -39,7 +39,11 @@ class Player extends Viewport {
     if (!this.original) return this.toast('고산 초지 월드에서 환경음을 켤 수 있습니다.')
     let session: Ambience | undefined
     try {
-      session = new Ambience()
+      session = new Ambience((failure) => {
+        if (this.sound !== session) return
+        this.sound = undefined
+        this.toast('환경음을 재생할 수 없습니다. ' + failure.code)
+      })
       this.sound = session
       this.toast('환경음 준비 중…')
       const landscape = this.original

@@ -8,3 +8,5 @@ export { pcm, type PCM, type MixInto, type MixReport, type OverloadPolicy } from
 export * from './routing.js'
 export * from './graph.js'
 export type { ControlSlot, StagePlan } from './automation.js'
+
+export * from './playback.js'

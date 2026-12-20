@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 선언을 Web Audio와 Player로 실행하고 장치 실패를 데이터로 보고
+
+- `7babbb4`의 계획을 `src/engine/audio/{device,playback}.ts`의 `connectAudio`로 실행한다. 시간·제어값·표본율·음원 사전 검증을 통과한 뒤에만 해당 장치 작업을 진행한다. 부분 실행 실패 시에도 소유한 모든 노드를 해제할 기회를 주고 원인·실패한 작업·시작한 음원 수·정리 실패 수를 남긴다. `src/player/ambience.ts`에서 초지에 물소리를 합성하고 디코딩 완료 전에 닫힌 세션은 연결하지 않는다. `src/player/main.ts`, `tests/consumer.mjs`, `package.json`은 이번 수정만 분리했다.
+- `artifacts/engine/playback-{edge,contract}.log`에서 개별 효과 실패 주입, 잘못된 종료 시간의 JS 형변환 회귀, 브라우저의 4,096개 출력값과 도중 취소, 잘못된 좌우 제어를 확인했다. `test:audio:ambience`의 `air-reference-{before,after}/comparison.json` 두 파일이 일치했다. 바람과 바람+물 각각 44.1·48 kHz의 52.5초 전 구간 19,341,000개 표본에서 최대 오차 0이다.
+- `npm run package:desktop`, `test:alpine-sound`에서 로컬 서명 앱 2개 월드의 M 키, 음원 지연 로드, 51·37초 스테레오 루프, 음소거·재시작·월드 이동을 확인했다. `playback-alpine/sound.json`은 실제 스피커 전송을 차단하고 내부 신호를 계측했다. `test:player`는 ASAR 11개 월드, `test:composition:studio`, `test:frame-pipeline`은 WebGPU와 WebGL 2에서 통과했다.
+- `playback-full.log`에 타입, 합성 815개, 11개 월드, 전체 1,235개가 통과했다. 설치용 타입 예제의 변수 `clip`과 애니메이션 함수가 충돌해 `windBuffer`로 바꾸고 `playback-v2.log`에서 타입·관련 15개·9개 월드, `playback-consumer.log`에서 독립 소비자와 `docs/audio.ko.md`의 재생 예제를 타입 검사했다. 다음은 장치 없이 Studio와 CLI에서 실제 연결·매개변수·미사용 선언을 원문과 함께 검사하는 일이다.
+
 ## 2026-12-20 KST · 편집 가능한 오디오 그래프와 제어 입력
 
 - `555a631`의 오프라인 기준에 맞춰 `src/engine/audio/{routing,automation,graph,forms}.ts`에서 음원·버스·믹스·최종 출력을 합성한다. 교체와 제거를 적용한 뒤 전체 연결을 검사하고 최종 출력에 닿는 버스와 제어값만 실행 계획에 넣는다. `src/engine/language`, `scripts/inspect-game.ts`, `src/engine/schemas`와 `docs/{audio.ko.md,audioGraph.schema.json}`도 같은 형식과 순서를 읽는다.

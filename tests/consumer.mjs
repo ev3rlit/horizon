@@ -138,6 +138,20 @@ try {
       bus('air',looping('wind'),lowpass(quantity('Hz',4600)),pan(0),gain(control('wind',normalized(),seconds(.2)))),
       speaker('main',mix('air'))))
     const audioInput:Result<readonly number[]>=audioPatch.sample({wind:.3})
+    import { connectAudio, type AudioPlayback, type AudioPort } from 'everlight-engine/audio'
+    declare const context: BaseAudioContext
+    declare const windBuffer: AudioBuffer
+    const port:AudioPort<AudioBuffer>=context
+    const attached:Result<AudioPlayback>=connectAudio(audioPatch,port,{wind:windBuffer})
+    // @ts-expect-error A browser source needs a decoded AudioBuffer.
+    connectAudio(audioPatch,context,{wind:new Float32Array(64)})
+    if(attached.ok){
+      const started:Result<void>=attached.value.start({wind:.5})
+      if(started.ok) attached.value.update({wind:0},context.currentTime+1)
+      // @ts-expect-error Fade duration is a game interval.
+      attached.value.fade(2,.2)
+      attached.value.close()
+    }
     // @ts-expect-error A gain is normalized. A cutoff is measured in Hz.
     gain(control('high',range('Hz',300,5000)))
     // @ts-expect-error Stereo position requires a unitless ratio.
@@ -524,6 +538,8 @@ try {
     chance(seconds(1), boost('n', 1, seconds(1)))
   `,
   )
+  const playbackGuide = await readFile(join(root,'node_modules',name,'docs/audio.ko.md'),'utf8')
+  await writeFile(join(root,'playback.mts'),playbackGuide.split('```ts\n')[1].split('```')[0])
   const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/persistence.ko.md'), 'utf8')
   await writeFile(join(root, 'persistence.mts'), persistenceGuide.split('```ts\n')[1].split('```')[0])
   execFileSync(
@@ -539,6 +555,7 @@ try {
       '--skipLibCheck',
       'score.mts',
       'persistence.mts',
+      'playback.mts',
     ],
     { cwd: root, stdio: 'inherit' },
   )

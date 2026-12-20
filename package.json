@@ -51,6 +51,7 @@
     "test:domains:audio": "node --import tsx tests/audio-motion.mjs",
     "test:audio:mix": "node --import tsx tests/music-recordings.mjs",
     "test:audio:ambience": "node tests/ambience-reference.mjs",
+    "test:audio:device": "node tests/ambience-device.mjs",
     "test:schemas": "node --import tsx tests/schema-contracts.mjs",
     "test:field:survey": "node --import tsx tests/field-survey.mjs",
     "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",

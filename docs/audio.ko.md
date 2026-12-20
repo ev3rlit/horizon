@@ -240,3 +240,45 @@ everlight-inspect valley.audioGraph.json
 everlight-inspect valley.audioGraph.json --input=levels.yaml
 everlight-inspect valley.audioGraph.json --ir
 ```
+
+## 호스트에서 재생하기
+
+`connectAudio`는 컴파일한 그래프와 호스트가 제공한 `AudioPort`, 디코딩을 마친 녹음 묶음을 연결한다. 브라우저에서는 [Web Audio](https://www.w3.org/TR/webaudio-1.0/)의 `AudioContext`와 `OfflineAudioContext`를 그대로 넘긴다. 코어에는 DOM 의존성이 없다. 다음 예제는 두 채널을 2초간 [오프라인으로 렌더링](https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext/startRendering)한다.
+
+```ts
+import { milliseconds } from 'everlight-engine/time'
+import { normalized } from 'everlight-engine/units'
+import { audioGraph, bus, compileAudioGraph, connectAudio, control,
+  gain, looping, mix, speaker } from 'everlight-engine/audio'
+
+export async function previewWind(wind: AudioBuffer) {
+  const context = new OfflineAudioContext(2, 96000, 48000)
+  const plan = compileAudioGraph(audioGraph('Hillside',
+    bus('breeze', looping('wind'), gain(control('level', normalized(), milliseconds(80)))),
+    speaker('out', mix('breeze'), 0.8, milliseconds(50), milliseconds(150)),
+  ))
+  const attached = connectAudio(plan, context, { wind })
+  if (!attached.ok) return attached
+  const session = attached.value
+  try {
+    const start = session.start({ level: 0.3 }, 0)
+    if (!start.ok) return start
+    const gust = session.update({ level: 0.7 }, 1)
+    if (!gust.ok) return gust
+    const tail = session.fade(1.85)
+    if (!tail.ok) return tail
+    return { ok: true as const, value: await context.startRendering() }
+  } finally {
+    const closed = session.close()
+    if (!closed.ok) console.warn(closed.error)
+  }
+}
+```
+
+시간 인자 `at`은 장치 시계의 절대 초다. 생략하면 현재 시각을 읽는다. `start`에서 초기값을 적용한 뒤, `update`는 시각이 감소하지 않는 순서로 목표값을 설정한다. `tau`가 양수일 때 [`setTargetAtTime`](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setTargetAtTime)의 지수 반응을 사용한다. `tau`가 0이거나 `update(input, at, true)`를 호출하면 값이 즉시 바뀐다. [저역 통과 필터의 공진](https://developer.mozilla.org/en-US/docs/Web/API/BiquadFilterNode/Q)은 dB, [스테레오 패닝](https://developer.mozilla.org/en-US/docs/Web/API/StereoPannerNode)은 좌우 위치다. 선언한 차단 주파수의 최댓값이 장치 표본율의 절반을 넘으면 연결 전에 `audio.frequency`로 거절한다.
+
+`fade(at, duration)`은 출력의 감쇠를 예약한다. 제어값을 미리 예약한 녹음도 시작 시각 이후라면 앞당겨 끝낼 수 있다. `duration`을 생략하면 `speaker`의 `release`를 사용한다. `close()`는 즉시 정지하고 연결을 해제한다. 감쇠를 끝까지 들으려면 종료 시각까지 기다리거나 오프라인 렌더링이 끝난 뒤 닫는다. 일회 음원의 마지막 표본 뒤에도 연결은 남는다. `state`는 예약 상태(`ready`, `playing`, `fading`, `closed`)를 뜻한다. 장치 시계가 지나도 자동으로 닫히지 않는다. 컨텍스트와 녹음은 호스트가 소유한다.
+
+제어값이나 시각을 거절하면 방금 요청한 변경은 하나도 예약되지 않는다. 같은 세션에서 잘못된 값을 수정할 수 있다. 장치 자체가 실패하면 `audio.device`에 `cause`, 작업 이름, 이미 시작한 음원 수와 정리 실패 수를 남기고 연결을 닫는다. 명시적 종료 중의 실패는 `audio.cleanup`이다. 두 경우 모두 모든 음원과 노드에 대해 정리를 시도한다. 장치가 이미 낸 소리를 되돌릴 수 없으므로 자동으로 재생을 재시도하지 않는다.
+
+[Player의 초지와 계곡](../src/player/ambience.ts)은 이 API로 같은 바람 경로를 공유한다. `npm run test:audio:device`는 재생과 취소, `npm run test:audio:ambience`는 기존 경로와 모든 표본을 비교한다. `npm run package:desktop` 후 `npm run test:alpine-sound`로 두 월드에서 음원을 지연 로드하고 닫는 동작을 검사할 수 있다.
