@@ -3,8 +3,16 @@ import { sameData } from '../declarations.js'
 import { invalidValue, matchesChange } from './fields.js'
 import { constrain } from './modifiers.js'
 import { eventValueSchema, type EventValue } from './schema.js'
-import { EngineFault, issue, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
-import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
+import {
+  EngineFault,
+  issue,
+  errorSchema,
+  readIssue,
+  type EngineIssue,
+  type SourcePath,
+} from '../result.js'
+import type { Action, Instruction, Layout } from './plan.js'
+import { sourceOf, suspensionRoutes } from './suspension.js'
 
 const branchState = z.enum(['completed', 'pending', 'previousFailure'])
 export type Group = {
@@ -155,33 +163,18 @@ function invalid(path: SourcePath = []): never {
   throw new EngineFault(issue('runtime.continuation', { phase: 'validation', path: ['flow', ...path] }))
 }
 
-function sourceOf(done: Done) {
-  while (done.kind === 'join') done = done.next
-  if (done.kind === 'branch') {
-    const { action, payload, op } = done.group
-    return { action, payload, op: op.body[done.index], scope: done }
-  }
-  return {
-    action: done.action,
-    payload: done.payload,
-    op: done.sequence.stages[done.index - 1][0],
-    scope: done.recovery,
-  }
-}
 function under(path: SourcePath, ancestor: SourcePath) {
   return ancestor.every((part, i) => part === path[i])
 }
 export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] {
-  const positions = new Map<Action, Map<string, Instruction>>()
-  function at(action: Action, path: SourcePath) {
-    let locations = positions.get(action)
-    if (!locations) {
-      locations = new Map()
-      for (const op of instructionsIn(action.instructions))
-        locations.set(JSON.stringify(op.path.slice(action.path.length)), op)
-      positions.set(action, locations)
+  const positions = new Map<Action, ReturnType<typeof suspensionRoutes>>()
+  function routes(action: Action) {
+    let cached = positions.get(action)
+    if (!cached) {
+      cached = suspensionRoutes(action)
+      positions.set(action, cached)
     }
-    return locations.get(JSON.stringify(path)) ?? invalid()
+    return cached
   }
   const frames: Frame[] = []
   const depths: number[] = []
@@ -226,8 +219,11 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
           invalid(['nodes', frames.length, 'payload', 'after'])
         if (!matchesChange(direction, before, after)) invalid(['nodes', frames.length, 'payload'])
       }
+      const recovery = scope(node.kind === 'catch' ? node.parent : node.recovery)
+      const at = (path: SourcePath) =>
+        routes(action).at(path, done, recovery) ?? invalid(['nodes', frames.length, 'path'])
       if (node.kind === 'parallel') {
-        const op = at(action, node.path)
+        const op = at(node.path)
         if (op.kind !== 'parallel' || !op.staged || op.body.length !== node.states.length) invalid()
         const group: Group = {
           kind: 'parallel',
@@ -236,12 +232,12 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
           payload,
           done,
           states: node.states.slice(),
-          recovery: scope(node.recovery),
+          recovery,
         }
         unresolved.set(group, new Set(node.states.flatMap((s, i) => (s === 'pending' ? [i] : []))))
         frames.push(group)
       } else if (node.kind === 'next') {
-        const sequence = at(action, node.path)
+        const sequence = at(node.path)
         if (sequence.kind !== 'sequence' || node.index >= sequence.stages.length) invalid()
         frames.push({
           kind: 'next',
@@ -250,12 +246,19 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
           index: node.index,
           payload,
           done,
-          recovery: scope(node.recovery),
+          recovery,
         })
       } else {
-        const trap = node.path ? at(action, node.path) : undefined
+        const trap = node.path ? at(node.path) : undefined
         if ((trap && trap.kind !== 'recover') || Boolean(node.cause) === Boolean(trap)) invalid()
-        frames.push({ action, payload, trap, done, parent: scope(node.parent), cause: node.cause })
+        frames.push({
+          action,
+          payload,
+          trap,
+          done,
+          parent: recovery,
+          cause: node.cause && readIssue(node.cause),
+        })
       }
     }
     depths.push(depth)
@@ -297,7 +300,6 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
         invalid([...field, 'kind' in frame ? 'recovery' : 'parent'])
     }
   }
-  const durations = new Map<Instruction, Set<number>>()
   return flow.waits.map((row, i) => {
     const field = ['waits', i]
     const done = continuation(row.done),
@@ -308,15 +310,7 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
     let scopeRef = recovery
     while (scopeRef && scopeRef !== parent.scope) scopeRef = scopeRef.parent
     if (scopeRef !== parent.scope) invalid([...field, 'recovery'])
-    let allowed = durations.get(parent.op)
-    if (!allowed) {
-      allowed = new Set()
-      for (const op of instructionsIn([parent.op])) if (op.kind === 'wait') allowed.add(op.duration)
-      durations.set(parent.op, allowed)
-    }
-    // The wait began at a nonnegative tick no later than the checkpoint.
-    if (row.due < now || !Array.from(allowed).some((d) => d <= row.due && row.due - d <= now))
-      invalid([...field, 'due'])
+    if (!routes(parent.action).allows(parent.op, recovery, row.due, now)) invalid([...field, 'due'])
     return { due: row.due, resume: { owner: row.owner, done, recovery } }
   })
 }

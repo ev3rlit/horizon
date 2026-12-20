@@ -6,10 +6,10 @@ import {
   errorCode,
   errorKind,
   issue,
-  matchError,
   type ErrorKind,
   type SourcePath as Path,
 } from '../result.js'
+import { handlerIndex } from './reason.js'
 import { failureKind } from './algebra.js'
 import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
 
@@ -212,8 +212,7 @@ export function failurePaths(layout: Layout, rule?: string) {
               const used = new Set<number>()
               for (const site of op.body.flatMap(visit)) {
                 charge(op.path, op.handlers.length)
-                const i =
-                  site.kind === 'invariant' ? -1 : op.handlers.findIndex((h) => matchError(site, h))
+                const i = handlerIndex(site, op.handlers)
                 if (i < 0) residual.push(site)
                 else {
                   used.add(i)

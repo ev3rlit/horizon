@@ -1,7 +1,20 @@
 import { canonical } from '../interval.js'
-import { asIssue, causedBy, issue, type EngineIssue, type SourcePath } from '../result.js'
+import {
+  asIssue,
+  causedBy,
+  issue,
+  matchError,
+  type EngineIssue,
+  type SourcePath,
+  type ErrorSelector,
+} from '../result.js'
 import { CompositionError } from './calculation.js'
 import type { Expression, Reason } from './schema.js'
+
+/** Execution, static routes and checkpoint validation must select the same first arm. */
+export function handlerIndex(error: Required<ErrorSelector>, handlers: readonly ErrorSelector[]) {
+  return error.kind === 'invariant' ? -1 : handlers.findIndex((h) => matchError(error, h))
+}
 
 export type BoundReason<T> = {
   code: string

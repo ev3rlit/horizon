@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 처리기 경로를 확인하고 대기 복원
+
+- `07e8b0a`의 격리 설치 `reported-installed.log`가 통과했다. `tests/composition-recovery-flow.test.ts`에서 오류 코드·종류와 분기 경로를 바꾸거나 복구 연결을 제거했을 때 잘못된 경로를 재개하는 문제를 재현했다. `artifacts/engine/flow-scope-red.log`에서 11건이 실패했다.
+- `src/engine/composition/{reason,simulation,failure-paths}.ts`가 첫 일치 처리기를 고르는 규칙을 공유한다. `continuation.ts`와 `suspension.ts`는 대기 중인 규칙의 계획에서 이어받을 단계, 보호 본문, 처리기와 병렬 분기를 찾아 저장된 오류에 맞는 대기만 허용한다. 실행이나 저장 형식 변경 없이 검사한다. 전파된 오류의 원래 선언 위치는 다른 규칙이거나 ECS 행 이동 전일 수 있다. 이 검사는 저장 파일의 이력이나 수치의 진위를 보증하지 않는다. `docs/algebra.ko.md`에 범위를 기록했다.
+- `node --import tsx --test tests/composition-{recovery-flow,generative,reported,snapshot,integrity,reason}.test.ts` 55건이 통과했다. 1,200개 생성 선언, 처리기 연결 변조 거부, 실패한 롤백 뒤의 원본 실행, 같은 코드의 여러 정상 합류, 행 이동과 재복원을 포함한다. `npm run check`, `test:composition`, `build:core`, `worlds:check`는 `flow-check.log`에서 합성 903건·11개 월드, `flow-iso.log`에서 합성 883건·9개 월드를 통과했다. 격리 설치는 진행 중이다.
+- 다음은 `reported`의 `id`에서 일치하는 `detail` 선언을 자동 완성하고 정의로 이동하는 검사다. JSON·YAML의 편집 버퍼와 설치한 언어 서버에서 중첩 처리기가 가로챈 코드나 무관한 분기를 제안하지 않아야 한다.
+
 ## 2026-12-20 KST · 복구 식에서 거부된 순간의 값 읽기
 
 - `cad66c6`의 독립 설치가 통과했다. `tests/composition-reported.test.ts`는 새 식을 내보내기 전 `artifacts/engine/reported-red.log`에서 실패했다. `src/engine/composition/{schema,dsl,plan,calculation,simulation}.ts`의 `reported(id, fallback?)`는 가장 가까운 처리기의 수치만 읽는다. `src/engine/result.ts`는 검증한 불변 오류에서만 수치 투영을 재사용한다. 처리기 밖은 `recovery.scope`, 필수 값 누락은 `recovery.missingDetail`이며 기존 오류를 원인으로 보존한다.

@@ -5,7 +5,6 @@ import {
   attempt,
   causedBy,
   issue,
-  matchError,
   type EngineIssue,
   type Result,
 } from '../result.js'
@@ -76,7 +75,7 @@ export type { ScheduledTimer } from './schedule.js'
 import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from './parallel.js'
 import { observations } from './observation.js'
 import { recordings } from './recording.js'
-import { explain } from './reason.js'
+import { explain, handlerIndex } from './reason.js'
 import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
@@ -1257,9 +1256,11 @@ class Simulation {
         return
       }
       if (frame.cause) problem = causedBy(problem, frame.cause)
-      if (problem.kind === 'invariant') continue
-      const branch = frame.trap?.handlers.find((item) => matchError(problem, item))
-      if (!branch) continue
+      if (!frame.trap) continue
+      const { handlers } = frame.trap
+      const index = handlerIndex(problem, handlers)
+      if (index < 0) continue
+      const branch = handlers[index]
       this.abandon(frame)
       const { action, payload, done, parent } = frame
       if (this.options.onError) this.diagnostics.push(problem)
