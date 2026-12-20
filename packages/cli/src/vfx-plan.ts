@@ -1,5 +1,5 @@
 import { asIssue, span } from './core.js'
-import { compileVfxResult, spawnEffect, type VfxPlan } from './core-vfx.js'
+import { compileVfxResult, spawnEffect, vfx, type VfxPlan } from './core-vfx.js'
 import { readOperand, readSource, type Source } from './input.js'
 import { reject, text, unwrap, type Environment } from './protocol.js'
 
@@ -31,6 +31,12 @@ export async function prepareEffect(env: Environment, args: Source) {
   const plan = doc.interpret((raw) => unwrap(compileVfxResult(raw)))
   return { doc, plan }
 }
+// A composition with no layers uses the public spawn validator without
+// allocating any visual particles. Preserve the caller's unscaled normal.
+export function checkEmission(raw: unknown) {
+  return unwrap(spawnEffect(unwrap(compileVfxResult(vfx('Empty'))), raw))
+}
+
 export async function launch(env: Environment, plan: VfxPlan, file: string) {
   const doc = await readOperand(env, file, 'emission')
   return doc.interpret((raw) => unwrap(spawnEffect(plan, raw)))

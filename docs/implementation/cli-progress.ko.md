@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H121b · 지면 질의를 입자 발생 지점으로 연결
+
+- `packages/cli/src/{core-vfx,emissions,vfx,vfx-plan,index}.ts`, `tests/{emissions.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `create emission`은 좌표 벡터 또는 `query surface --pass-through` 결과를 받아 코어 `emission`에 전달한다. `compose`는 지점·시드를 독립 교체하고 `validate`·`inspect`는 빈 효과의 실제 `spawn`으로 영벡터를 검증한다. 입력 법선과 정규화한 방향을 구별한다. 지점 파일이 있을 때만 생성에 파일 권한을 요구한다.
+- 사전 4건 실패. 전달 모드를 일반 응답으로 읽던 테스트를 수정했다. 코어 수정 중 `src/engine/composition/overrides.ts:45`의 `scope`에서 TS2322가 발생해 `git archive f328917` 사본으로 타입·관련 테스트 17건을 먼저 확인했다. 코어 세션이 타입을 갱신한 뒤 현재 작업본의 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`도 통과했다. `node --import tsx --test packages/cli/tests/{vfx,emissions,spatial-inspections,surface-authoring,completion-conditions,command-schema}.test.ts` 27건 통과. `npm --prefix packages/cli run test:schemas` 808개 컴파일·1,025건 승인·1,012건 거부. 예제와 링크 95개 통과.
+- `3927caa`의 설치·브라우저 검사는 분리된 사본에서 계속 진행 중이다. 이 단위의 브라우저 사례는 이후에 검사한다. 다음은 중첩·교체·삭제된 효과에서 최종 레이어와 원문 위치를 조회하고 직접 작성한 합성 결과와 비교한다.
+
 ## 2026-12-20 KST · H120c · 설치한 코어 식별과 관절 회전 비교 범위
 
 - `packages/cli/tests/{browser-sdk.mjs,browser-comparison.test.ts,consumer.mjs}`와 README. `leg-contact`의 Knee·Ankle·Sole, `leg-timeline`의 발끝 쿼터니언만 허용 오차 `Number.EPSILON` 내에서 비교한다. 기존 그립 두 관절은 `2 × Number.EPSILON`을 유지한다. 나머지는 전체 구조·값 일치가 필요하다. 실행 결과는 변경하지 않는다.

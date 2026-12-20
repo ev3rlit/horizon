@@ -996,6 +996,31 @@ node -e "const a=require('node:assert/strict'), plan=require('./splash-plan.json
 
 `compile vfx --emit layers`의 `offset`과 `count`는 입자 슬롯의 시작과 개수다. 버퍼의 `positions`와 `velocities`는 슬롯당 XYZ 세 값이고 `ages`, `radii`, `opacities`는 선언된 레이어마다 한 값이다. 아직 시작하지 않았거나 끝난 레이어의 나이는 -1이다. 기본 `query vfx`는 그 시각에 보이는 레이어만 돌려준다. `inspect vfx`에서는 `--inspector`로 계획 요약을 읽거나 `--emission`으로 프레임을 함께 받을 수 있다.
 
+### 지면에서 발생 지점 가져오기
+
+`create emission`은 미터 단위의 위치와 법선, 0부터 4,294,967,295까지의 정수 시드를 받는다. `--point`에는 `query surface`에서 얻은 지면 표본을 넘긴다. 직접 지정할 때는 `--space`와 두 XYZ 벡터를 함께 쓴다.
+
+```sh
+everlight create emission --space Deck --position '[2,0.03,-1]' --normal '[0,3,0]' \
+  --seed 1234 --pass-through |
+  everlight validate emission --stdin --pass-through > launch.json
+everlight inspect emission -f launch.json --pass-through > direction.json
+everlight query surface -f examples/ramp.surface.json --point examples/dock.point.json --pass-through |
+  everlight create emission --point - --seed 41 --pass-through > dock-hit.json
+everlight compose emission -f dock-hit.json --seed 0 --pass-through |
+  everlight query vfx -f examples/spray.vfx.yaml --emission - --at 250ms --pass-through > dock-splash.json
+node -e "const a=require('node:assert/strict'), d=require('./direction.json')
+  a.deepEqual(d.input.normal,[0,3,0])
+  a.deepEqual(d.normal,[0,1,0])
+  const hit=require('./dock-hit.json'), frame=require('./dock-splash.json')
+  a.equal(hit.seed,41)
+  a.deepEqual(hit.position,[2,0.5,1])
+  a.equal(frame.space.id,'Dock')
+  a.ok(frame.layers[0].points[0].position[0]<hit.position[0])"
+```
+
+`compose emission --point`은 좌표계와 위치, 법선을 함께 바꾼다. `--seed`만 바꾸면 위치와 법선은 유지된다. 법선이 영벡터이거나 지면의 길이 단위가 m 이외이면 오류가 난다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

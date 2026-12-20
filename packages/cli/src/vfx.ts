@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { emissionSchema, inspectVfx, vfxSchema } from './core-vfx.js'
+import { inspectVfx, vfxSchema } from './core-vfx.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
@@ -47,7 +47,6 @@ export const effectsVfx: Resource = {
   summary: 'Seeded particle effects, dependency order and elapsed frames',
   schemas: {
     vfx: vfxSchema,
-    emission: emissionSchema,
     'vfx-frame': effectFrame,
     'vfx-columns': effectColumns,
     'vfx-plan': effectSummary,

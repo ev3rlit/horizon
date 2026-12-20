@@ -1330,6 +1330,51 @@ try {
     },
   )
   {
+    const args = ['emission', '-f', examples + 'deck.emission.json']
+    const raw = [
+      'create',
+      'emission',
+      '--space',
+      'Deck',
+      '--normal',
+      '[0,1,0]',
+      '--position',
+      '[2,0.03,-1]',
+      '--seed',
+      '1234',
+    ]
+    const declared = await success(raw)
+    await success(['validate', ...args])
+    await success(['validate', ...args, '--pass-through'])
+    const report = await success(['inspect', ...args])
+    assert.deepEqual(declared.value, report.value.input)
+    const sampled = await success([
+      'query',
+      'surface',
+      '-f',
+      examples + 'ramp.surface.json',
+      '--point',
+      examples + 'dock.point.json',
+    ])
+    const data = { ...env, stdin: async () => JSON.stringify(sampled.value) }
+    const fromPoint = await success(['create', 'emission', '--point', '-', '--seed', '0'], data)
+    const moved = await success(['compose', ...args, '--point', '-', '--seed', '0'], data)
+    assert.deepEqual(fromPoint.value, moved.value)
+    await success(['compose', ...args, '--seed', '0'])
+    const conflict = request(raw)
+    conflict.arguments.point = 'sample.json'
+    sample(key('create', 'emission', 'command'), 'two sources of the surface', conflict, false)
+    const truncated = request(raw)
+    truncated.arguments.position.pop()
+    sample(key('create', 'emission', 'command'), 'XYZ needs three numbers', truncated, false)
+    const empty = request(['compose', ...args, '--seed', '0'])
+    delete empty.arguments.seed
+    sample(key('compose', 'emission', 'command'), 'missing edit', empty, false)
+    const invalid = structuredClone(report)
+    invalid.value.input.seed = 2 ** 32
+    sample(key('inspect', 'emission', 'response'), 'seed outside uint32', invalid, false)
+  }
+  {
     const args = ['vfx', '-f', examples + 'spray.vfx.yaml']
     const impact = [...args, '--emission', examples + 'deck.emission.json']
     await success(['validate', ...args])

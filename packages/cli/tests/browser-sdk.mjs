@@ -486,6 +486,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const sprayFile = builtins + 'spray.vfx.yaml'
   const deckHit = builtins + 'deck.emission.json'
   const splash = { file: sprayFile, emission: deckHit }
+  const sampledDeck = 'sampled-deck.json'
+  const dockSurface = cli(['query', 'surface', '-f', rampFile, '--point', dockPoint]).value
+  files.push([sampledDeck, JSON.stringify(dockSurface)])
+  await writeFile(join(dir, sampledDeck), JSON.stringify(dockSurface))
   const ramp = JSON.parse(await get(join(dir, rampFile)))
   const deckFile = 'dock-field.json'
   const radiusFile = 'dock-radius.json'
@@ -1253,6 +1257,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'deck-explicit',
+      verb: 'create',
+      resource: { kind: 'emission' },
+      arguments: { space: 'Deck', position: [2, 0.03, -1], normal: [0, 1, 0], seed: 1234 },
+    },
+    {
+      ...request,
+      requestId: 'deck-sampled',
+      verb: 'create',
+      resource: { kind: 'emission' },
+      arguments: { point: sampledDeck, seed: 0 },
+    },
+    {
+      ...request,
+      requestId: 'deck-shift',
+      verb: 'compose',
+      resource: { kind: 'emission' },
+      arguments: { file: deckHit, point: sampledDeck, seed: 0 },
+    },
+    {
+      ...request,
       requestId: 'spray-delay',
       verb: 'inspect',
       resource: { kind: 'vfx' },
@@ -1888,6 +1913,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('deck-explicit').value, JSON.parse(await get(join(dir, deckHit))))
+    assert.deepEqual(byId.get('deck-sampled').value, { ...dockSurface, seed: 0 })
+    assert.deepEqual(byId.get('deck-shift').value, byId.get('deck-sampled').value)
     assert.deepEqual(byId.get('spray-delay').value.vfx.order, ['water', 'ripple'])
     assert.deepEqual(byId.get('spray-delay').value.frame.layers, [])
     assert.deepEqual(byId.get('spray-columns').value.ages, [-1, 0.25])
