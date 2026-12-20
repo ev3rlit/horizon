@@ -59,6 +59,10 @@ export async function scenario(label, test) {
       const child = app.process()
       const lifecycle = join(tmp, 'events-' + child.pid)
       const startTime = Date.now()
+      let exitMs
+      child.once('exit', () => {
+        exitMs = Date.now() - startTime
+      })
       const errors = [],
         log = [],
         workers = []
@@ -160,6 +164,7 @@ export async function scenario(label, test) {
         )
         if (gl) assert.equal(report.device.api, 'WebGL 2')
         if (process.env.NATIVE_GPU === '1') assert.equal(report.device.software, false)
+        if (gl && report.requested.software) assert.equal(report.device.software, true)
         await run({ app, page, report, dir, child })
         assert.deepEqual(errors, [])
       } catch (e) {
@@ -199,10 +204,12 @@ export async function scenario(label, test) {
           .split('\n')
           .filter(Boolean)
           .map((line) => JSON.parse(line))
-        report.lifecycle.push({ event: 'exit', ms: Date.now() - startTime })
+        report.lifecycle.push({ event: 'exit', ms: exitMs })
+        report.checksFinishedMs = Date.now() - startTime
         await save(dir, 'electron', reports)
         if (!report.failure) {
           assert.deepEqual(report.exit, { code: 0, signal: null })
+          assert.ok(Number.isFinite(exitMs) && exitMs <= report.checksFinishedMs)
           if (report.normalExit) assert.ok(report.lifecycle.some((e) => e.event === 'quit'))
         }
       }

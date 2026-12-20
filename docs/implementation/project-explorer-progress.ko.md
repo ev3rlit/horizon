@@ -1,5 +1,12 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 14:52 KST · M1.6 · 진행 중
+
+- [독립 앱 재실행](../../artifacts/editor/project-explorer/06-current/acceptance-repeat.log)과 [4개 PID](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/electron.json)가 모두 성공했다. SHA-256 `4eaa5715822cd3c87b3c5ef7fbec809c9c5c2804cdf433f04db2460e87d6acbd`, WebGPU apple metal-3, 종료 433~1784ms, 콘솔 오류 0. OS 선택 응답만 대체했다. [YAML 복원](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/yaml/05-resumed.png)과 [JSON 검증](../../artifacts/editor/project-explorer/acceptance-standalone-V1KFAS/json/disk-reopened.json)에서 동쪽만 510, 서쪽 470, 나머지 선언·Manifest·대조군 보존. 실제 창의 저장과 종료·재실행은 두 형식 모두 수행했다.
+- [같은 빌드에서 실제 선택기 재검사](../../artifacts/editor/project-explorer/acceptance-standalone-XSbDci/picker-1-window.txt) 중 화면이 잠겨 AX로 취소 버튼을 조작할 수 없었다. 이 재검사를 통과로 세지 않는다. 실제 네이티브 선택 완료 증거는 [이전 빌드의 시트](../../artifacts/editor/project-explorer/acceptance-standalone-QhPWUq/picker-9-selected.txt)와 같은 실행 ID에 있다.
+- [브라우저 제품](../../artifacts/editor/project-explorer/browser-AAr6kH/report.json)과 [개발 왕복](../../artifacts/editor/project-explorer/06-current/web-roundtrip.log) 통과. `packages/editor/README.md`에 새 폴더 생성·권한·저장·충돌·종료·복원·시험 방법을 추가했다. [사용자용 예제](../../artifacts/editor/project-explorer/06-ready/Forest%20Lab/) 생성 후 첫 CLI 호출은 병렬 작업 중인 `field/index.ts`가 참조하는 surface 모듈이 없어 실패했다. [격리 빌드](../../artifacts/editor/project-explorer/06-ready/sample-isolated.log) 및 해당 파일이 생긴 뒤 [현 체크아웃](../../artifacts/editor/project-explorer/06-ready/sample-recheck.log)에서 모두 valid=true. 공유 소스를 건드리지 않았다.
+- 다음은 `node --import tsx --test packages/editor/tests/project/host.test.mjs`로 프로젝트에 권한이 제한된 별도 하위 폴더가 있을 때 접근 가능한 월드와 재시도를 점검한다.
+
 ## 2026-12-20 14:48 KST · M1.6 · 진행 중
 
 - 전환을 승인한 뒤 새 입력이 이전 편집기에서 사라지던 [두 실패](../../artifacts/editor/project-explorer/06-transition/repro.log)를 재현했다. `src/model/editor.ts`와 `host/projects.ts`가 승인 후 활성화·개인 설정 게시·종료 응답까지 입력과 저장을 잠시 막고 실패하거나 취소하면 기존 초안과 이력을 그대로 돌려준다. `App.tsx`의 단축키와 포커스도 같은 상태를 따른다. `tests/project/transition.test.mjs`에 지연과 실패를 추가했다. [타입·단위 75·프로젝트 58·빌드](../../artifacts/editor/project-explorer/06-transition/all.log) 통과.

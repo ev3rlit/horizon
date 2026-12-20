@@ -47,7 +47,45 @@ Declarative programming and functional composition guide every design decision. 
 
 ## 시작하기
 
-저장소 루트에 설치된 개발 도구와 Node.js 24를 사용한다. 이 패키지는 React DOM과 실제 엔진, 월드 생성 워커, Three 렌더러를 연결한 독립 브라우저 앱이다. 기존 Studio의 실행 경로는 그대로 유지한다.
+로컬 폴더에서 작업을 이어가려면 **Electron 에디터**를 연다. 브라우저에서도 같은 캔버스와 편집 도구를 쓸 수 있다. 한 창에서 한 프로젝트의 월드 하나를 편집하고 여러 탭으로 동시에 본다.
+
+처음 설치할 때 Node.js 24와 npm을 준비하고 저장소 루트에서 `npm ci`를 실행한다. 실제 창을 표시할 수 있는 데스크톱과 WebGPU 또는 WebGL 2가 필요하다. 아래 명령은 모두 저장소 루트 기준이다.
+
+### 폴더에서 편집하고 다시 열기
+
+```sh
+npm --prefix packages/editor run sample:project -- "$PWD/Forest Lab"
+node --import tsx packages/cli/src/main.ts validate project \
+  --project "$PWD/Forest Lab" -f everlight.project.json --json
+npm run dev -- --editor
+```
+
+첫 명령은 **새 폴더**에만 예제를 만든다. 이미 프로젝트가 있다면 마지막 명령만 실행한다. 기본 포트 5743이 사용 중이면 `npm run dev -- --editor --editor-port=5744`로 연다. 일반 `npm run dev`는 Studio, `npm run dev -- --player`는 Player를 연다.
+
+1. 상단 **폴더 열기**에서 `everlight.project.json`이 있는 **Forest Lab** 폴더를 선택한다. 탐색기의 **worlds → forest.world.yaml**을 클릭하거나 방향키로 이동해 Enter를 누른다. 이름이 같을 때는 검색 결과의 상위 경로와 탐색기 아래 현재 경로를 확인한다. Esc로 검색을 지우고 ⌘/Ctrl+B로 탐색기를 접거나 펼친다.
+2. 뷰포트의 선택 목록에서 `east-guard`를 선택해 인스펙터에 고정한 뒤 `west-guard`를 선택한다. 예제에는 이 고정과 선택이 이미 적용돼 있다. 두 높이가 470 m인 상태에서 **고정** 인스펙터의 높이만 **510**으로 바꾸고 Enter를 누른다.
+3. **+**로 캔버스를 추가하고 탭 이름을 두 번 눌러 바꾼다. **오른쪽으로 분할**을 눌러 두 뷰를 함께 본다. 월드와 편집 이력을 공유하며 각 캔버스에서 선택과 시점을 따로 바꿀 수 있다.
+4. 탐색기의 **수정됨**을 확인하고 **⌘/Ctrl+S**를 한 번 누른다. **월드 저장**과 **Everlight → 원본 저장**도 같은 동작이다. 왼쪽 아래가 **저장됨**으로 바뀌면 원래 경로의 YAML에 동쪽 510 m, 서쪽 470 m가 기록된다. JSON은 JSON으로 저장한다. **배치 저장**(⌘/Ctrl+Shift+S)은 공유할 배치 파일을 따로 내보낸다.
+5. 앱을 정상 종료한다. macOS에서는 ⌘Q로 종료하고 같은 실행 명령으로 다시 연다. 마지막 문서를 디스크에서 읽고 활성 탭, 그룹·도구 배치, 고정 대상, 선택과 탐색기 상태를 복원한다. 앱 프로필의 `everlight-editor-v1.json`에 개인 경로와 복원 정보를 기록한다. 공유 배치에는 프로젝트 상대 경로를 사용한다. 임시 카메라, 실행 취소 이력과 비정상 종료 시 초안은 복원하지 않는다.
+
+### 실행 파일로 열기
+
+```sh
+npm run package:desktop
+# macOS Apple Silicon, 버전 0.2.0
+./artifacts/everlight-engine-0.2.0-darwin-arm64/Editor.command
+```
+
+빌드가 완료되면 서버 없이 실행할 수 있다. macOS에서는 앱 옆의 **Editor.command**를 열어도 된다. 다른 플랫폼이나 버전에서는 `artifacts/desktop.json`의 `binary` 실행 파일에 `--editor`를 붙인다. 같은 실행 방식과 프로필로 다시 연다. macOS 빌드는 로컬 개발용 서명을 사용한다.
+
+### 저장이 멈추거나 원본이 바뀌었을 때
+
+- 숫자를 입력하는 중에는 **입력 중**이 표시된다. 저장할 때 합칠 수 있는 초안을 한 번에 적용한다. 잘못된 값, 서로 겹치는 편집, 이전 버전의 입력은 해당 도구에서 해결한 후 저장한다. 게임 UI는 도구에서 별도로 저장한다. 창 닫기나 파일 전환 중 **취소**를 선택하면 초안이 남는다.
+- 외부에서 바뀐 깨끗한 월드는 확인 후 갱신한다. 충돌이 생기면 **비교**로 검토한다. 편집본을 남기려면 **사본 저장**으로 새 파일을 만든다. **디스크 내용으로 교체**를 선택하면 현재 편집과 이력이 사라진다. 원본이 삭제됐거나 읽을 수 없으면 복구 후 **다시 읽기**를 누른다.
+- 권한 문제는 원인을 해결한 후 **저장 재시도**를 누른다. YAML 주석·앵커 등 보존할 수 없는 정보가 있으면 원본을 그대로 두고 **사본 저장**을 안내한다. 파일 교체 직전에 내용과 파일 식별값을 확인한다. 마지막 검사와 교체 사이의 동시 쓰기를 완전히 막을 수는 없다.
+- 폴더를 옮겼거나 권한을 잃었다면 **프로젝트 다시 선택**으로 연결한다. 깨진 배치는 **기본 배치로 복구**한다. 사라진 고정 대상에는 **대상 없음**이 표시된다. Manifest가 없으면 **단일 월드 열기**로 JSON·YAML을 가져와 사본을 내보낼 수 있다. 프로젝트 파일을 임의로 생성하지 않는다.
+
+### 브라우저에서 열기
 
 ```sh
 nvm use 24
@@ -72,7 +110,7 @@ npm --prefix packages/editor run dev
 
 편집 뷰는 실행 시계와 생성 결과를 공유한다. 숨은 뷰 중 최근 두 개는 빠르게 돌아올 수 있도록 장면을 보관한다. 더 오래 숨은 뷰는 장면을 해제하고 다음에 열 때 같은 캔버스와 카메라로 복귀한다. WebGL 2에서 `WEBGL_lose_context`를 지원하지 않으면 장면만 해제하고 장치는 유지한다.
 
-## 두 첨탑 편집과 복원
+## 브라우저에서 두 첨탑 편집과 복원
 
 1. 기본 Boreal에서 호박색 고정 인스펙터는 `east-guard`, 민트색 선택 추적 인스펙터는 `west-guard`를 가리킨다. 둘 다 470 m다. 고정된 동쪽 높이에 510을 쓰고 Enter로 적용한다. **월드 저장**으로 내려받은 사본에서 동쪽 510 m, 서쪽 470 m를 확인한다.
 2. 서쪽 높이에 530을 입력하다가 장면에서 동쪽을 선택한다. 초안에는 원래 서쪽 ID와 530 m가 남는다. 체크 표시로 서쪽에 적용하거나 ×로 버린다. 대상이 삭제되거나 문서 버전이 바뀌면 쓰기가 차단되고 원인과 경로가 표시된다. 포커스를 옮겨도 자동으로 확정되지 않는다.
@@ -139,6 +177,23 @@ npm --prefix packages/editor run test:canvases
 npm --prefix packages/editor run test:roundtrip
 npm --prefix packages/editor run test:production
 ```
+
+프로젝트와 Electron 인수 시험은 임시 프로젝트와 격리된 프로필을 사용한다. 독립 앱 시험 전에 `npm run package:desktop`을 실행한다.
+
+```sh
+npm --prefix packages/editor run test:project
+(
+  set -e
+  for t in electron project-switch explorer project-save project-watch project-leave project-resume project-recovery; do
+    EDITOR_MODE=standalone npm --prefix packages/editor run "test:$t"
+  done
+)
+npm --prefix packages/editor run test:project-acceptance
+```
+
+일반 Electron 시험은 `EDITOR_MODE=dev`(기본), `asar`, `standalone`을 지원한다. `EDITOR_BUILD_ROOT`에 별도 빌드 루트를 지정할 수 있다. `NATIVE_GPU=1`은 실제 GPU 사용을 검사하고 `GL=1`은 WebGL 2를 요청한다. 소프트웨어 비교는 `SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:production`으로 로컬 Chrome에서 실행할 수 있다. 이 테스트는 격리한 브라우저 프로필에서만 SwiftShader를 허용한다. Electron에서는 같은 두 환경 변수를 사용해 `test:electron`을 실행할 수 있으나 macOS에서 WebGL 2 장치가 제공되지 않을 수 있다. 실제 결과는 `electron.json`의 `device`나 브라우저 `report.json`에서 확인한다.
+
+`test:project-acceptance`는 독립 실행 파일과 실제 로드한 ASAR를 확인하고 YAML과 JSON을 각각 저장 후 재실행한다. 자동 시험은 OS 선택 응답만 대체한다. `NATIVE_PICKER=1 npm --prefix packages/editor run test:project-acceptance`에서는 YAML의 첫 폴더 선택을 취소한 뒤 두 번째 창에서 터미널에 출력된 임시 **Forest Lab YAML**을 선택한다. 고유 표식을 확인한 뒤 편집을 시작한다. 실행별 `artifacts/editor/project-explorer/acceptance-standalone-*/`의 `electron.json`, `yaml/`, `json/`에 실행 정보, 화면, 원본과 저장본, 별도 프로세스의 전체 선언 비교 결과가 남는다. [단계별 검증 기록](../../docs/implementation/project-explorer-progress.ko.md)에 실제 실행 환경과 실패·재시험을 기록했다.
 
 나머지 시나리오와 격리 빌드도 개별 실행할 수 있다.
 
