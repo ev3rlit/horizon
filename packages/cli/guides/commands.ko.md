@@ -372,6 +372,26 @@ node -e "const a=require('node:assert/strict'), p=require('./pending.json').valu
 - `get timers`는 현재 예약된 규칙을 시각 순으로 표시한다. 같은 시각에는 선언 순서를 따른다. 대기 중인 효과와 리플레이 입력은 포함하지 않는다. `matched`는 전체 건수다. `--offset`으로 앞부분을 건너뛰고 `--limit`으로 최대 10,000건까지 지정할 수 있다. 기본값은 100건이다.
 - `inspect timer 'West#mark'`로 1회 규칙을 조회하면 실행 후 `due`가 `null`이다. 등록되지 않은 ID는 `timer.missing`이다. 게임·도메인·시나리오·스냅샷을 입력할 수 있다. `--session 이름`으로 조회하면 저장된 시점을 사용하고 변경하지 않는다. 실행이 중단되면 `observed.timers`에서 같은 시각에 남은 규칙을 확인할 수 있다.
 
+### 움직이는 예약 시각 확인하기
+
+`deadline`은 컴포넌트에 담긴 절대 시각을 정수 마이크로초로 읽는다. `Bell.due`가 바뀌면 기존 예약을 교체한다. 현재 시각 또는 그보다 작은 값을 쓰면 예약이 풀린다.
+
+```sh
+bell=examples/bell.game.yaml
+moves=examples/bell.replay.json
+everlight create trigger deadline due --json
+everlight inspect timer 'Bell#notify' -f "$bell" --replay "$moves" --at 400ms --json
+everlight get timers -f "$bell" --replay "$moves" --at 500ms --json
+everlight create snapshot -f "$bell" --replay "$moves" --at 625ms --pass-through > bell.snapshot.json
+everlight inspect timer 'Bell#notify' -f bell.snapshot.json --json
+everlight inspect snapshot -f bell.snapshot.json --at 2s --json > bell.frame.json
+node -e "const r=require('./bell.frame.json').value; require('node:assert/strict').deepEqual(r.outputs.map(e=>[e.name,e.value]),[['ring',750000]])"
+```
+
+400ms에는 `due`가 600,000이다. 500ms에는 남은 예약이 없고 625ms에 새로 예약해 750ms에 한 번 울린다. `inspect timer`는 해제되거나 소비된 규칙의 `due`를 `null`로 표시한다. `get timers`에는 실행할 예약만 나온다.
+
+다른 엔티티의 시각은 `create trigger deadline Bell.due`로 직접 참조하거나 `create trigger deadline due --via bell`로 관계를 따라간다. 연속적으로 변하는 식은 연결 시 `schedule.continuous`, 정수 마이크로초가 아닌 입력은 실행 시 `schedule.deadline`으로 거부된다. 연결된 코어에서 동적 예약을 지원할 때 `create trigger --help`의 `--mode` 선택지에 `deadline`이 나타난다.
+
 ### 보조 입력으로 연결하기
 
 ```sh

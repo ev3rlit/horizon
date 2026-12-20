@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { expressionSchema, gameSchema, ref } from './core.js'
-import { atomic, emit, increment, parallel, related, sequence, set, wait } from './core-rules.js'
-import { qualifiedComponent } from './component-authoring.js'
+import { expressionSchema, gameSchema } from './core.js'
+import { atomic, emit, increment, parallel, sequence, set, wait } from './core-rules.js'
+import { componentLocation } from './component-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
 import { elapsed, entityId } from './program.js'
-import { inputFile, parse, reject, text } from './protocol.js'
+import { inputFile, parse, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const list = gameSchema.shape.entities.element.shape.rules.element.shape.effects
@@ -15,21 +15,6 @@ export const effectParts = orderedParts(item, list)
 const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
 const changes = { set, increment }
-
-export function componentLocation(value: string, via?: string, path = operand) {
-  if (!value.includes('.')) {
-    const name = parse(entityId, value, path)
-    return via ? related(via, name) : ref(name)
-  }
-  const [owner, name] = parse(qualifiedComponent, value, path).split('.')
-  if (via)
-    reject(
-      'input.conflict',
-      ['arguments', 'via'],
-      '관계 이름과 엔티티 이름을 동시에 지정할 수 없습니다.',
-    )
-  return ref(owner, name)
-}
 
 export const effects: Resource = {
   kind: 'effect',

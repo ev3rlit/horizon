@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { bounds, component, derive, expressionSchema, gameSchema } from './core.js'
+import { bounds, component, derive, expressionSchema, gameSchema, ref } from './core.js'
+import { related } from './core-rules.js'
 import { passThrough } from './contracts.js'
 import { readOperand } from './input.js'
-import { inputFile } from './protocol.js'
+import { inputFile, parse, reject } from './protocol.js'
 import { operation } from './registry.js'
 
 const entity = gameSchema.shape.entities.element
@@ -13,6 +14,21 @@ const limit = stored.bounds.unwrap().shape
 export const qualifiedComponent = z
   .templateLiteral([entity.shape.id, '.', stored.id])
   .describe('Entity.component')
+
+export function componentLocation(value: string, via?: string, path = ['arguments', 'operand']) {
+  if (!value.includes('.')) {
+    const name = parse(stored.id, value, path)
+    return via ? related(via, name) : ref(name)
+  }
+  const [owner, name] = parse(qualifiedComponent, value, path).split('.')
+  if (via)
+    reject(
+      'input.conflict',
+      ['arguments', 'via'],
+      '관계 이름과 엔티티 이름을 동시에 지정할 수 없습니다.',
+    )
+  return ref(owner, name)
+}
 
 export const createComponent = operation({
   effect: 'read',

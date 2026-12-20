@@ -11,12 +11,13 @@ import {
 } from './checkpoints.js'
 import { readSource } from './input.js'
 import { sessionRef } from './journal.js'
+import { deadlineModes } from './core-rules.js'
 import { locationSchema } from './locations.js'
 import { entityId, play, programSource, type Playback } from './program.js'
 import { reject, unwrap } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
-const types = z.enum(['at', 'every', 'frequency'])
+const types = z.enum(['at', 'every', 'frequency', ...deadlineModes])
 const kinds: ReadonlySet<string> = new Set(types.options)
 const trigger = gameSchema.shape.entities.element.shape.rules.element.shape.trigger
 const position = snapshotSchema.shape.timers.element

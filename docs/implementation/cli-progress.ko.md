@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H106 · 컴포넌트 값으로 재예약하는 동적 타이머
+
+- `packages/cli/src/{component-authoring,core-rules,effect-authoring,timers,triggers}.ts`, `examples/bell.{game.yaml,replay.json}`, `tests/{deadlines.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `6471c4f`의 공개 `deadline`과 게임 스키마를 함께 확인해 트리거와 조회를 등록한다. 지역·다른 엔티티·관계의 시각 참조를 효과와 공유한다. 예약과 취소 규칙은 엔진이 결정한다.
+- 구현 전 4건 실패. 선택형 인자 타입을 좁히고 출력은 실제 `watch events`에서 확인하게 수정했다. 전용 tsc, `node --import tsx --test packages/cli/tests/{deadlines,session-ticks,timers,triggers,completion-conditions,effect-authoring,component-authoring}.test.ts` 26건, `npm --prefix packages/cli run test:schemas` 652개·수락 597건·거부 734건과 가이드 통과. 400ms의 예정 시각은 600,000µs, 500ms에는 해제, 625ms 저장본과 연속 실행에서 750,000µs에 한 번 출력했다. 잘못된 예약은 세션 파일을 보존하며 같은 틱의 앞선 실패 뒤에는 남은 예약만 나타난다.
+- 확인 도중 코어 아카이브가 갱신돼 `deadline`을 포함했다. 새 설치본·Chrome 검사 중이며 기존 아카이브와의 조합은 미검증이다. 다음은 세션에 한정된 `--tick`을 헤드리스 게임·스냅샷에도 연결한다. 초 단위로 구분할 수 없는 두 시각에서 예약 직전과 직후를 스냅샷 및 출력으로 구분해야 한다.
+
 ## 2026-12-20 KST · H105b · 생성된 게임과 실제 작성한 기능 옵션의 경로 연결
 
 - `packages/cli/src/{game-authoring,input,intents,locations,recipe-locations,scenario-authoring}.ts`, `tests/{feature-locations.test.ts,scenario-authoring.test.ts,schema-contracts.mjs}`와 SDK 가이드. 코어 `399f258`과 `370825d`의 원본 경로 함수를 조립 경계에서 보존한다. 카탈로그의 `origin`은 행과 필드, `source`는 선택 가능한 조회문을 나타낸다. 플러그인 실패는 `projectionError`에 남기며 실행 오류와 상대 경로는 유지한다. 같은 파일과 주소로 다시 계산하지 않는다.

@@ -289,6 +289,26 @@ try {
     await success(['validate', 'effect', '--stdin'], host)
     await success(['validate', 'effect', '--stdin', '--pass-through'], host)
   }
+  {
+    await success(['create', 'trigger', 'deadline', 'due', '--via', 'bell'])
+    sample(
+      key('create', 'trigger', 'command'),
+      'only a deadline follows a relation',
+      request(['create', 'trigger', 'at', '1s', '--via', 'bell']),
+      false,
+    )
+    const args = ['-f', examples + 'bell.game.yaml', '--replay', examples + 'bell.replay.json']
+    for (const [at, due] of [
+      ['400ms', 600000],
+      ['500ms', null],
+      ['625ms', 750000],
+    ]) {
+      const read = await success(['inspect', 'timer', 'Bell#notify', ...args, '--at', at])
+      assert.equal(read.value.due, due)
+      const list = await success(['get', 'timers', ...args, '--at', at])
+      assert.equal(list.value.matched, due === null ? 0 : 1)
+    }
+  }
   const liftClock = examples + 'lift.playhead.yaml'
   for (const verb of ['validate', 'explain', 'simulate'])
     await success([verb, 'playhead', '-f', liftClock])

@@ -1,6 +1,16 @@
 import { z } from 'zod'
 import { acceptsArgument, fieldSchema, gameSchema } from './core.js'
-import { at, every, event, field, integerInput, numberInput } from './core-rules.js'
+import {
+  at,
+  every,
+  event,
+  field,
+  integerInput,
+  numberInput,
+  deadline,
+  deadlineModes,
+} from './core-rules.js'
+import { componentLocation } from './component-authoring.js'
 import { samplingFrequency, timing } from './cadence.js'
 import { passThrough, readFile } from './contracts.js'
 import {
@@ -38,6 +48,7 @@ const modes = z.enum([
   once.shape.kind.value,
   repeated.shape.kind.value,
   rate.shape.kind.value,
+  ...deadlineModes,
 ])
 const fields = orderedParts(fieldSchema)
 const [whole, real] = fieldSchema.shape.input.options
@@ -90,6 +101,15 @@ function eventTrigger(current: z.output<typeof named>, extra: SourceDocument, ba
   return located(diagnose, () => named.parse(event(current.name, current.label, previous, next)))
 }
 
+const timerArguments = z.strictObject({
+  mode: modes,
+  value: text.describe('Event name, elapsed time, interval or timer component').optional(),
+  count: timing.shape.frequency.optional(),
+  window: timing.shape.window,
+  label: named.shape.label,
+  fields: elements.optional(),
+  passThrough,
+})
 const triggerResource: Resource = {
   kind: 'trigger',
   aliases: ['triggers'],
@@ -101,17 +121,13 @@ const triggerResource: Resource = {
       effect: 'read',
       permissions: ['read'],
       argumentPermissions: { fields: ['filesystem'] },
-      summary: 'Create a named event, one-shot time, fixed period or frequency',
+      summary: 'Declare a named event or a game timer',
       positional: ['mode', 'value'],
-      args: z.strictObject({
-        mode: modes,
-        value: text.describe('Event name, elapsed time for at or interval for every').optional(),
-        count: timing.shape.frequency.optional(),
-        window: timing.shape.window,
-        label: named.shape.label,
-        fields: elements.optional(),
-        passThrough,
-      }),
+      args: deadline
+        ? timerArguments.extend({
+            via: named.shape.name.describe('Relation to a deadline component').optional(),
+          })
+        : timerArguments,
       conditions: [
         {
           when: 'mode',
@@ -120,6 +136,7 @@ const triggerResource: Resource = {
           otherwise: { require: ['value'], exclude: ['count', 'window'] },
         },
         { when: 'mode', is: 'event', otherwise: { exclude: ['label', 'fields'] } },
+        ...deadlineModes.map((is) => ({ when: 'mode', is, otherwise: { exclude: ['via'] } })),
       ],
       result: trigger,
       async run({ env }, args) {
@@ -130,6 +147,14 @@ const triggerResource: Resource = {
           if (!args.fields) return event(name, args.label)
           return eventTrigger(event(name, args.label), await readOperand(env, args.fields, 'fields'))
         }
+        if (args.mode === 'deadline' && deadline)
+          return deadline(
+            componentLocation(
+              args.value!,
+              'via' in args && typeof args.via === 'string' ? args.via : undefined,
+              path,
+            ),
+          )
         const duration = elapsed(args.value!, undefined, path)
         return args.mode === 'at'
           ? at(parse(once.shape.time, duration, path))

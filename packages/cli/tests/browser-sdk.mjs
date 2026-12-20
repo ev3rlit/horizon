@@ -496,7 +496,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const gaitTargets = builtins + 'gait.inlets.yaml'
   const liftClock = builtins + 'lift.playhead.yaml',
     liftInputs = builtins + 'lift.controls.json'
-  for (const file of [gaitTree, gaitTargets, liftClock, liftInputs])
+  const bellGame = builtins + 'bell.game.yaml',
+    bellReplay = builtins + 'bell.replay.json'
+  for (const file of [gaitTree, gaitTargets, liftClock, liftInputs, bellGame, bellReplay])
     files.push([file, await get(join(dir, file))])
   const rippleTime = builtins + 'ripple.elapsed.yaml'
   files.push([rippleTime, await get(join(dir, rippleTime))])
@@ -563,6 +565,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'export',
       resource: { kind: 'control', id: '3' },
       arguments: { file: liftClock, emit: 'seconds' },
+    },
+    {
+      ...request,
+      requestId: 'bell-due',
+      verb: 'inspect',
+      resource: { kind: 'timer', id: 'Bell#notify' },
+      arguments: { file: bellGame, replay: bellReplay, at: '625ms' },
+    },
+    {
+      ...request,
+      requestId: 'build-deadline',
+      verb: 'create',
+      resource: { kind: 'trigger' },
+      arguments: { mode: 'deadline', value: 'due' },
     },
     {
       ...request,
@@ -1314,6 +1330,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['play', 'pause', 'resume', 'seek', 'stop'],
     )
     assert.deepEqual(byId.get('lift-extract').value, liftOps[3].seconds)
+    const bell = byId.get('bell-due').value
+    assert.equal(bell.due, 750000)
+    assert.deepEqual(bell.trigger, byId.get('build-deadline').value)
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })

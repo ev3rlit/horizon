@@ -1,0 +1,6 @@
+[
+  { "at": 0.25, "event": "move", "value": 500000 },
+  { "at": 0.4, "event": "move", "value": 600000 },
+  { "at": 0.5, "event": "move", "value": 500000 },
+  { "at": 0.625, "event": "move", "value": 750000 }
+]
