@@ -1277,6 +1277,28 @@ try {
     const ok = await success(['validate', ...args])
     await success(['validate', ...args, '--pass-through'])
     const surface = await success(['compile', ...args])
+    const fieldData = ['--field', 'dock-field.json']
+    const radiusData = ['--radius', 'distance.json']
+    const shape = {
+      ...env,
+      read: async (file) => {
+        if (file === fieldData[1]) return JSON.stringify(surface.value.field)
+        if (file === radiusData[1]) return JSON.stringify(surface.value.radius)
+        return env.read(file)
+      },
+    }
+    const built = await success(['create', 'surface', '-f', fieldData[1], ...radiusData], shape)
+    assert.deepEqual(built.value, surface.value)
+    for (const patch of [fieldData, radiusData, [...fieldData, ...radiusData]]) {
+      const composed = await success(['compose', ...args, ...patch], shape)
+      assert.deepEqual(composed.value, surface.value)
+    }
+    const emptyPatch = request(['compose', ...args, ...fieldData])
+    delete emptyPatch.arguments.field
+    sample(key('compose', 'surface', 'command'), 'missing replacement', emptyPatch, false)
+    const invalidGrid = structuredClone(built)
+    invalidGrid.value.field.unit = 'degC'
+    sample(key('create', 'surface', 'response'), 'height must have a length unit', invalidGrid, false)
     const info = await success(['inspect', ...args])
     assert.deepEqual(ok.value.radius, info.value.surface.radius)
     for (const key of ['field', 'radius']) {

@@ -1043,6 +1043,32 @@ node -e "const a=require('node:assert/strict')
 - `--point`는 위치와 위쪽 단위 법선을 각각 `[x,y,z]` 순서로 반환한다. `--columns`는 `heights[i]`와 `normals`의 `3*i`부터 세 값을 한 쌍으로 사용한다. 한 번에 32,768개 지점까지 받는다. `get schema surface-point`, `get schema surface-columns`와 `get schema surface-readings`로 입출력 구조를 확인한다.
 - 두 축의 길이나 좌표계가 다르거나, `reject`인 경사로를 벗어나면 결과 전체가 실패한다. `field.outside`의 경로가 `["x",1]`이면 두 번째 지점의 X 좌표를 확인한다. `field.resolution`은 지정한 반경으로 주변 두 좌표나 기울기를 수치로 구별할 수 없다는 뜻이다.
 
+### 높이 필드와 반경 식으로 지면 만들기
+
+격자의 좌표와 높이, 평가한 반경은 같은 길이 단위여야 한다. 10 cm를 m로 변환하는 식을 전달하면 평가값은 0.1 m이고 원래 식도 남는다.
+
+```sh
+everlight create lattice Dock --unit m \
+  --x '{"min":0,"max":4,"count":2}' --z '{"min":0,"max":2,"count":2}' \
+  --pass-through > dock-grid.json
+printf '%s\n' '{"unit":"m","values":[0,1,0,1]}' |
+  everlight create field --stdin --lattice dock-grid.json --pass-through > deck.field.json
+everlight create measure --unit cm --value 10 --pass-through |
+  everlight compose measure convert --stdin --to m --pass-through |
+  everlight create surface -f deck.field.json --radius - --pass-through > deck.surface.json
+everlight create measure --unit m --value 0.25 --pass-through |
+  everlight compose surface -f deck.surface.json --radius - --pass-through > broad.surface.json
+everlight export surface -f deck.surface.json --emit radius --pass-through |
+  everlight compose surface -f broad.surface.json --field deck.field.json --radius - \
+    --pass-through > restored.surface.json
+node -e "const a=require('node:assert/strict'), deck=require('./deck.surface.json')
+  a.deepEqual(deck,require('./examples/ramp.surface.json'))
+  a.equal(require('./broad.surface.json').radius.value,0.25)
+  a.deepEqual(require('./restored.surface.json'),deck)"
+```
+
+`create surface`는 `-f`에 높이 필드를, `--radius`에 반경 식 파일을 받는다. `compose surface`는 기존 지면에 `--field` 또는 `--radius`를 지정한다. 두 조각을 함께 교체하면 단위를 바꾼 결과 전체를 검증한다. 이 명령들은 원본을 그대로 두고 새 선언을 출력한다.
+
 ### 지면 검사 도구의 표시 항목 바꾸기
 
 `inspect field`와 `inspect surface`에서 `--inspector`는 각 선언의 요약을 입력으로 받는다. 검사 행은 요약의 최상위 키인 `lattice`, `bounds`, `filter`, `edge` 등에 접근한다. 지면의 `radius`는 계산을 마친 반경이다.

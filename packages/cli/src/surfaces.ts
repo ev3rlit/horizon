@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { surfaceSummarySchema } from './core.js'
 import { compileSurfaceResult, inspectSurface, spaceSchema, surfaceSchema } from './core-field.js'
+import { surfaceRecipes } from './surface-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readSource, source, type Source } from './input.js'
 import { unwrap, type Environment } from './protocol.js'
@@ -39,6 +40,7 @@ export const surfaces: Resource = {
     'surface-readings': readings,
   },
   operations: [
+    ...surfaceRecipes,
     operation({
       ...readFile,
       verb: 'validate',

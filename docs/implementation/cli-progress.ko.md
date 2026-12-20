@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H119c · 높이 필드와 반경 식을 합성해 지면 만들기
+
+- `packages/cli/src/{core-field,surfaces,surface-authoring}.ts`, `tests/{surface-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `create surface -f deck.field.json --radius measurement.json`은 공개 `surfaceResult`와 `compileSurfaceResult`로 지면을 만든다. `compose surface`는 `--field`와 `--radius` 중 하나 또는 둘을 교체한다. 입력을 한 번씩 읽고 엔진의 최종 주소에 해당 조각의 원문 위치를 붙인다.
+- 추가 전 4건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{surface-authoring,spatial-inspections,surfaces,field-authoring,completion-conditions}.test.ts` 21건 통과. 원본 보존과 중복 stdin, m에서 cm로 바꾸는 동시 교체 및 잘못된 조합 거부 확인. `npm --prefix packages/cli run test:schemas` 788개 컴파일·955건 승인·980건 거부. 명령만으로 `examples/ramp.surface.json`과 같은 선언을 만들고 반경을 바꾼 뒤 복구했다. 링크 89개 통과.
+- H119a~c의 Worker 요청과 패키지 예제는 다음 설치 검증 대상이다. 다음은 `projectOn`과 `alignToNormal`이 포함된 제약을 만든 뒤 `compose rig`로 연결하고 관절의 실제 접촉 위치를 공개 API와 검사기로 대조한다.
+
 ## 2026-12-20 KST · H119b · 필드와 지면에 공유 검사 도구 적용
 
 - `packages/cli/src/{spatial-inspection,fields,surfaces,inspection}.ts`, `tests/{spatial-inspections.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `inspect field|surface`에 `--inspector` 또는 `--point`를 선택해 요약과 함께 표시 행·이력 또는 위치 값을 얻는다. 두 인자를 동시에 지정한 요청과 두 결과가 섞인 응답을 모두 거부한다. 사용자가 만든 Landing 도구의 마지막 행은 `접촉 반경`, `0.1 미터`다.

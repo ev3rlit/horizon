@@ -10,6 +10,8 @@ export {
   compileSurfaceResult,
   inspectSurface,
   surfaceSchema,
+  surfaceResult,
+  type Surface,
   type Point,
   type Space,
   elevationPatch,
