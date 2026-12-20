@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { animationTick } from '../animation/track.js'
-import { exactTicks, maxDurationSeconds, ticks } from '../chrono/ticks.js'
+import { exactTicks, maxDurationSeconds, through, ticks } from '../chrono/ticks.js'
 import { withParts, type ResultPart } from '../composition/parts.js'
 import { timeUnit, type Seconds } from '../composition/schema.js'
 import type { Part } from '../composition/dsl.js'
@@ -55,17 +55,6 @@ function clock(time: number, editing = false) {
   if (tick === undefined || (editing && (time < 0 || time > maxDurationSeconds)))
     throw new EngineFault(issue('vfx.time', { kind: 'rejection', path: ['time'] }))
   return tick
-}
-// Index immediately after the last event at a tick. At the beginning of
-// an effect's lifetime its slot already belongs to it, at the end it is free.
-function through(starts: Float64Array, tick: number, hi = starts.length) {
-  let lo = 0
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (starts[mid] <= tick) lo = mid + 1
-    else hi = mid
-  }
-  return lo
 }
 type WindowIndex = { starts: Float64Array; peaks: Uint16Array; room: Int32Array }
 type Cut = WindowIndex & { from: number; tick: number }

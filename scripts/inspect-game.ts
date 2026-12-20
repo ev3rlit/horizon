@@ -114,6 +114,14 @@ import {
   emissionSchema,
   type Emission,
 } from '../src/engine/vfx'
+import {
+  compileMusic,
+  compileSoundtrack,
+  inspectMusic,
+  inspectSoundtrack,
+  musicSchema,
+  soundtrackSchema,
+} from '../src/engine/audio'
 import { compileInspector, inspectorSchema, type InspectorPlan } from '../src/engine/inspection'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
@@ -176,13 +184,13 @@ function elapsed(value: string) {
   return value.trim() && Number.isFinite(Number(value)) ? seconds(Number(value)) : duration(value)
 }
 
-// A final burst at the last playable tick can continue beyond one day.
-function visualTime(value: string) {
+// A final burst or fade at the last playable tick can continue beyond one day.
+function presentationTime(value: string, domain: 'vfx' | 'music') {
   const number = Number(value)
   const time = value.trim() && Number.isFinite(number) ? number : span(value).Seconds()
   if (!Number.isSafeInteger(Math.round(time * 1e6)) || time < 0)
     throw new EngineFault(
-      issue('vfx.time', { kind: 'rejection', phase: 'validation', context: { option: 'at' } }),
+      issue(domain + '.time', { kind: 'rejection', phase: 'validation', context: { option: 'at' } }),
     )
   return time
 }
@@ -233,6 +241,8 @@ async function inspect() {
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
         'everlight-inspect <field|surface> [--point=<file>|--inspector=<file>|--ir]',
+        'everlight-inspect <music> [--inspector=<file>|--ir]',
+        'everlight-inspect <soundtrack> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfxSequence> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfx> [--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
         'everlight-inspect <inspector> [--input=<file>|--ir]',
@@ -258,7 +268,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|vfx|vfxSequence|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|music|soundtrack|vfx|vfxSequence|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -366,6 +376,8 @@ async function inspect() {
         'signals',
         'field',
         'surface',
+        'music',
+        'soundtrack',
         'vfx',
         'vfxSequence',
         'emission',
@@ -415,6 +427,8 @@ async function inspect() {
       signals: signalsSchema,
       field: fieldSchema,
       surface: surfaceSchema,
+      music: musicSchema,
+      soundtrack: soundtrackSchema,
       vfx: vfxSchema,
       vfxSequence: vfxSequenceSchema,
       emission: emissionSchema,
@@ -448,6 +462,34 @@ async function inspect() {
     document &&
     typeof document === 'object' &&
     'kind' in document &&
+    (document.kind === 'music' || document.kind === 'soundtrack')
+  ) {
+    const option = Object.keys(values).find((key) => !['at', 'ir', 'inspector'].includes(key))
+    if (option || (values.at !== undefined && (document.kind === 'music' || values.ir)))
+      throw new EngineFault(
+        issue('music.option', { phase: 'validation', context: { option: option ?? 'at' } }),
+      )
+    const plan = document.kind === 'soundtrack' ? compileSoundtrack(document) : undefined
+    const score = plan?.music ?? compileMusic(document)
+    if (values.ir) return plan?.ir ?? score.ir
+    const music = inspectMusic(score)
+    const summary = plan ? inspectSoundtrack(plan) : undefined
+    const info = { ok: true, kind: document.kind, music, ...(summary && { soundtrack: summary }) }
+    if (values.inspector !== undefined) {
+      const inspection = await read(values.inspector, (raw) =>
+        inspectRows(compileInspector(raw), summary ?? music),
+      )
+      return { ...info, inspection }
+    }
+    if (!plan || values.at === undefined) return info
+    const frame = plan.read(presentationTime(values.at, 'music'))
+    if (!frame.ok) throw new EngineFault(frame.error)
+    return { ...info, frame: frame.value }
+  }
+  if (
+    document &&
+    typeof document === 'object' &&
+    'kind' in document &&
     document.kind === 'vfxSequence'
   ) {
     const option = Object.keys(values).find((key) => !['at', 'ir', 'inspector'].includes(key))
@@ -470,7 +512,7 @@ async function inspect() {
       return { ...info, inspection }
     }
     if (values.at === undefined) return info
-    const time = visualTime(values.at)
+    const time = presentationTime(values.at, 'vfx')
     const result = plan.read(time)
     if (!result.ok) throw new EngineFault(result.error)
     return { ...info, time, frames: result.value }
@@ -493,7 +535,7 @@ async function inspect() {
       return { ...info, inspection }
     }
     if (values.emission === undefined) return info
-    const time = values.at === undefined ? 0 : visualTime(values.at)
+    const time = values.at === undefined ? 0 : presentationTime(values.at, 'vfx')
     const run = await read(values.emission, (raw) => {
       const start = plan.spawn(raw as Emission)
       if (!start.ok) throw new EngineFault(start.error)

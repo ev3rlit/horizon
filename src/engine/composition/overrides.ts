@@ -3,14 +3,15 @@ import { EngineFault, issue, type SourcePath } from '../result.js'
 export type EditStep = Readonly<{
   kind: 'add' | 'replace' | 'remove'
   id: string
+  scope?: string
   source: SourcePath
   previous?: SourcePath
 }>
 type Edit<P, T> =
   | { kind: 'group'; parts: readonly P[] }
-  | { kind: 'add'; item: T }
-  | { kind: 'replace'; field: string; item: T }
-  | { kind: 'remove'; id: string }
+  | { kind: 'add'; item: T; scope?: string }
+  | { kind: 'replace'; field: string; item: T; scope?: string }
+  | { kind: 'remove'; id: string; scope?: string }
 
 /** Inline nested parts in declaration order. A replacement keeps its slot,
  * while removing and adding the same name moves it to the end. Diagnostics
@@ -32,18 +33,21 @@ export function expandParts<P, T extends { id: string }>(
       }
       const id = edit.kind === 'remove' ? edit.id : edit.item.id
       const location = edit.kind === 'replace' ? [...source, edit.field] : source
-      const previous = active.get(id)?.source
+      // Optional namespaces let different kinds of parts reuse an id.
+      const scope: Record<string, string> = edit.scope === undefined ? {} : { scope: edit.scope }
+      const key = edit.scope === undefined ? id : edit.scope + ':' + id
+      const previous = active.get(key)?.source
       if (edit.kind === 'add' ? !!previous : !previous)
         throw new EngineFault(
           issue(domain + (previous ? '.duplicate' : '.unknown'), {
             phase: 'compile',
             path: [...location, 'id'],
-            context: previous ? { id, previous } : { id },
+            context: previous ? { id, ...scope, previous } : { id, ...scope },
           }),
         )
-      steps.push({ kind: edit.kind, id, source, ...(previous ? { previous } : {}) })
-      if (edit.kind === 'remove') active.delete(id)
-      else active.set(id, { item: edit.item, source: location })
+      steps.push({ kind: edit.kind, id, ...scope, source, ...(previous ? { previous } : {}) })
+      if (edit.kind === 'remove') active.delete(key)
+      else active.set(key, { item: edit.item, source: location })
     }
   }
   expand(parts, [])

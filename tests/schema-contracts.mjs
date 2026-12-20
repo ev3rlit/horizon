@@ -96,6 +96,7 @@ import {
   replaceLayer,
   emission,
 } from '../src/engine/vfx/index.ts'
+import { music, stem, onOutput, crossfade, replaceRoute, soundtrack } from '../src/engine/audio/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
 
 const cases = []
@@ -404,6 +405,44 @@ const run = program.create()
 run.advanceTo(1)
 assert.equal(run.read(gauge), 12)
 accept('clock', config)
+const theme = music(
+  'Pass',
+  music('Ridge', stem('wind'), stem('water'), onOutput('cross', crossfade('water', seconds(5)))),
+  replaceRoute(onOutput('cross', crossfade('water', seconds(2)), 'Ferry')),
+)
+accept('music', theme, 'music with edited route and explicit source')
+reject('music', theme, 'unknown edit operation', (doc) => {
+  doc.parts[1].kind = 'play'
+})
+reject('music', theme, 'invalid nested fade', (doc) => {
+  doc.parts[0].parts[2].fade.duration = -1
+})
+reject('music', theme, 'unknown source field', (doc) => {
+  doc.parts[0].parts[0].src = '/tmp/sample.wav'
+})
+reject('music', theme, 'bad target id', (doc) => {
+  doc.parts[1].route.fade.target = 'a b'
+})
+const crossing = soundtrack(theme, {
+  time: 5,
+  entity: 'Ferry',
+  name: 'cross',
+  rule: 'Ferry.1',
+  value: 1,
+})
+accept('soundtrack', crossing, 'output routed to a new mix')
+reject('soundtrack', crossing, 'missing source', (doc) => {
+  delete doc.outputs[0].entity
+})
+reject('soundtrack', crossing, 'time outside transport', (doc) => {
+  doc.outputs[0].time = 86401
+})
+reject('soundtrack', crossing, 'non-numeric output', (doc) => {
+  doc.outputs[0].value = '1'
+})
+reject('soundtrack', crossing, 'undeclared binding', (doc) => {
+  doc.outputs[0].context = null
+})
 const burst = vfx('Metal', impactVfx(), removeLayer('dust'), replaceLayer(sparks('sparks', 6)))
 accept('vfx', burst, 'composed emitter with two explicit edits')
 reject('vfx', burst, 'duration outside the authored clock', (doc) => {

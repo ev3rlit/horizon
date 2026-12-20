@@ -22,6 +22,7 @@ import { streamingSchema } from 'everlight-engine/streaming'
 import { trialsSchema, trialReportSchema } from 'everlight-engine/trials'
 import { measureSchema } from 'everlight-engine/units'
 import { signalsSchema } from 'everlight-engine/signals'
+import { musicSchema, soundtrackSchema } from 'everlight-engine/audio'
 import { vfxSchema, vfxSequenceSchema, emissionSchema } from 'everlight-engine/vfx'
 import { inspectorSchema } from 'everlight-engine/inspection'
 import { fieldSchema, surfaceSchema } from 'everlight-engine/field'
@@ -73,6 +74,8 @@ for (const [name, schema] of Object.entries({
   trialReport: trialReportSchema,
   measure: measureSchema,
   signals: signalsSchema,
+  music: musicSchema,
+  soundtrack: soundtrackSchema,
   vfx: vfxSchema,
   vfxSequence: vfxSequenceSchema,
   emission: emissionSchema,

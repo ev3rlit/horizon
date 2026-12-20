@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 게임의 확정 출력에서 적응형 음악 전환을 재생
+
+- `f328917` 뒤 [오디오 가이드](../audio.ko.md)와 `src/engine/audio/{schema,music,soundtrack,envelope,index}.ts`에 첫 음원·발신자·경로 편집과 재생 기록을 구현했다. `when`, `emit`, `onEmit`은 그대로 사용한다. `src/engine/composition/overrides.ts`가 음원과 신호 이름을 구분하고 `chrono/ticks.ts`의 같은 시각 검색을 `vfx/sequence.ts`와 공유한다. 도중에 전환하면 현재의 모든 게인에서 출발한다. `seconds(0)`은 즉시 전환하며 같은 신호를 다시 받아도 도착을 미루지 않는다. 음원 최대 32개·출력 최대 4,096개 범위다.
+- `artifacts/engine/music-red.log`에서 미구현을 확인했다. `music-first.log`와 `music-types.log`에서 동작 6건과 타입 오류 2건을 분리하고 `music-correct.log`에서 수정했다. `tests/composition-music{,-oracle}.test.ts`와 `music-reference.log`에서 JSON·YAML의 일반/원자적 실패, 5,120개 신호와 무작위 조회 14,387건을 확인했다. 정규화한 두 벡터의 합으로 각을 이등분한 기준과 최대 게인 차이 및 게인 제곱합 오차가 각각 5.56×10⁻¹⁶ 미만이었다. 500번 편집 후 2,500개 시각은 전체 재컴파일과 같았다.
+- `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`와 `docs/{music,soundtrack}.schema.json`, `tests/{schema-contracts,consumer}.mjs`, `package.json`의 공개 경로를 갱신했다. `music-schema.log` 스키마 48종·51허용·91거부, `music-guide.log` 예제 3건, `music-check.log` 타입·합성 745건·11월드, `music-isolated.log` 분리 빌드·타입·스키마·44건·9월드, `music-installed.log` 설치된 패키지와 CLI의 시간·경로·편집 조회가 통과했다. 공용 파일의 다른 변경은 제외했다.
+- 다음은 게인에서 실제 PCM 출력으로 이어간다. 샘플 시계와 게임 시계 정합, 블록 분할·탐색, 실패 시 출력 불변, 바람·물 녹음과 FFmpeg 독립 비교를 완료 기준으로 둔다.
+
 ## 2026-12-20 KST · 표적의 명중·거부·되감기를 Player 화면에서 재현
 
 - `e921062`의 기록을 `src/game-ui/{impact.tsx,presentation.ts,vfx.ts}`의 선택형 화면에 연결했다. `src/engine/{composition/frame.ts,runtime.ts}`에서 새 명령이 기록되는 시점을 `recordingRevision`으로 알린다. 과거에서 같은 길이의 입력으로 덮어쓰거나 방어막에 거절돼도 미래 입자를 자른다. `desktop/main.cjs`는 Player의 `--vfx=off`를 전달한다. [사용법과 투영 한계](../game-ui.ko.md) 및 [도메인](../domains.ko.md)을 갱신했다. 기존 지형, 실행 인자와 작업 트리의 다른 변경은 그대로 뒀다.

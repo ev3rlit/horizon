@@ -13,3 +13,15 @@ export function exactTicks(seconds: number) {
     ? value
     : undefined
 }
+
+/** Index after the last start at or before a tick. Equal ticks retain
+ * declaration order. A prefix bound allows incremental timeline edits. */
+export function through(starts: Float64Array, tick: number, hi = starts.length) {
+  let lo = 0
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (starts[mid] <= tick) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}

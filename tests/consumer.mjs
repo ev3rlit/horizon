@@ -119,6 +119,13 @@ try {
     // @ts-expect-error The record does not declare this key.
     selectTick('frames',0,'time')
     const summit = space('Summit', 'm')
+    import {music,stem,onOutput,crossfade,soundtrack,compileSoundtrack,type MusicFrame} from 'everlight-engine/audio'
+    const themeMusic=music('Theme',stem('calm'),stem('alarm'),onOutput('ring',crossfade('alarm',seconds(2))))
+    const levels:Result<MusicFrame>=compileSoundtrack(soundtrack(themeMusic)).read(.5)
+    // @ts-expect-error Crossfades require explicit durations.
+    crossfade('alarm',2)
+    // @ts-expect-error A device handle is not a game output.
+    soundtrack(themeMusic,{source:'wind'})
     import {vfx,compileVfx,impactVfx,removeLayer,spray,emission,delay,sparks,type VfxFrame} from 'everlight-engine/vfx'
     const mutedFlash = compileVfx(vfx('Metal',impactVfx(),removeLayer('flash')))
     const metalHit = mutedFlash.spawn(emission(summit,[0,1,2],[0,1,0],111))
@@ -509,6 +516,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
+    import {musicSchema,soundtrackSchema} from 'everlight-engine/audio'
     import {vfxSchema,vfxSequenceSchema,emissionSchema} from 'everlight-engine/vfx'
     import {inspectorSchema} from 'everlight-engine/inspection'
     import {fieldSchema,surfaceSchema} from 'everlight-engine/field'
@@ -523,7 +531,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,music:musicSchema,soundtrack:soundtrackSchema,vfx:vfxSchema,vfxSequence:vfxSequenceSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -666,6 +674,14 @@ try {
     if (i===9)await writeFile(join(root,'grab.rig.json'),text)
     if (i===10)await writeFile(join(root,'step.rig.json'),text)
   }
+  const audioGuide = await readFile(join(root, 'node_modules', name, 'docs/audio.ko.md'), 'utf8')
+  for (const [i, block] of audioGuide.split('```js\n').slice(1).entries()) {
+    const script = 'music-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    const text = run(script)
+    const target = ['port.music.json','watch.soundtrack.json','listening.inspector.json'][i]
+    if (target) await writeFile(join(root,target),text)
+  }
   const vfxGuide = await readFile(join(root, 'node_modules', name, 'docs/vfx.ko.md'), 'utf8')
   for (const [i, block] of vfxGuide.split('```js\n').slice(1).entries()) {
     const script = 'vfx-' + i + '.mjs'
@@ -731,6 +747,25 @@ try {
   assert.deepEqual(restPose.rest.joints.Toe.position,[0,0,.2])
   assert.deepEqual(inspect('walker.skeleton.json','--ir'),JSON.parse(await readFile(join(root,'walker.skeleton.json'),'utf8')))
   await writeFile(join(root,'stride.pose.json'),JSON.stringify(stride.pose))
+  const shore = inspect('port.music.json').music
+  assert.deepEqual(shore.stems.map(s=>s.id),['ambient','battle','siren'])
+  assert.equal(shore.routes[1].duration,3)
+  assert.deepEqual(shore.steps.at(-1).previous,['parts',0,'parts',3])
+  const heard = inspect('watch.soundtrack.json','--at=1s500ms')
+  assert.equal(heard.frame.output,2)
+  assert.equal(heard.frame.target,'ambient')
+  assert.ok(Math.abs(heard.frame.gains[2]-Math.SQRT1_2)<1e-12)
+  const meterView = inspect('watch.soundtrack.json','--inspector=listening.inspector.json')
+  assert.deepEqual(meterView.inspection.values.map(v=>v.value),['3회','6.5초'])
+  const badTheme = inspect('port.music.json','--ir')
+  badTheme.parts[3].route.fade.target='missing'
+  await writeFile(join(root,'broken.music.json'),JSON.stringify(badTheme,null,2))
+  const lateTheme = inspect('watch.soundtrack.json','--ir')
+  lateTheme.outputs[2].time=86400
+  await writeFile(join(root,'late.soundtrack.json'),JSON.stringify(lateTheme,null,2))
+  assert.equal(inspect('late.soundtrack.json','--at=24h2s500ms').frame.progress,.5)
+  lateTheme.outputs[2].time=.25
+  await writeFile(join(root,'reverse.soundtrack.json'),JSON.stringify(lateTheme,null,2))
   const metal = inspect('metal.vfx.json', '--emission=hit.emission.json', '--at=100ms')
   assert.equal(metal.vfx.capacity, 8)
   assert.deepEqual(metal.vfx.order, ['sparks', 'shockwave', 'decal'])
@@ -750,13 +785,16 @@ try {
   const badSequence = structuredClone(lateBurst)
   badSequence.bursts[1].at=0
   await writeFile(join(root,'reverse.vfxSequence.json'),JSON.stringify(badSequence,null,2))
-  for(const kind of ['vfx','vfxSequence','emission'])
+  for(const kind of ['vfx','vfxSequence','emission','music','soundtrack'])
     assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/'+kind+'.schema.json','utf8')))
   await writeFile(join(root,'wall.hit.yaml'),'space: {id: Wall, unit: m}\nposition: [1, 2, 3]\nnormal: [0, 0, 0]\nseed: 1\n')
   const invalidBurst = JSON.parse(await readFile(join(root,'metal.vfx.json'),'utf8'))
   invalidBurst.parts.at(-1).layer.after = ['dust']
   await writeFile(join(root,'broken.vfx.json'),JSON.stringify(invalidBurst,null,2))
   for(const [file, option, code, source] of [
+    ['port.music.json','--at=0','music.option'],
+    ['broken.music.json','--ir','music.target','broken.music.json'],
+    ['reverse.soundtrack.json','--at=0','music.order','reverse.soundtrack.json'],
     ['metal.vfx.json','--emission=wall.hit.yaml','vfx.normal','wall.hit.yaml'],
     ['reverse.vfxSequence.json','--at=0','vfx.order','reverse.vfxSequence.json'],
     ['ricochet.vfxSequence.json','--emission=hit.emission.json','vfx.option'],
