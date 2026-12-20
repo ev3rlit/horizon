@@ -1,4 +1,5 @@
 import { fieldSchema, type Component, type EventField } from '../composition/schema.js'
+import { id } from '../identifier.js'
 import { allowsPort } from '../composition/ports.js'
 import { compileGameResult } from '../composition/simulation.js'
 import type { GameGraph } from '../composition/plan.js'
@@ -123,6 +124,35 @@ function signalOutlet(path: SourcePath) {
   return path[i] === 'source' && path[i + 1] === 'ref' && path.length === i + 3
 }
 
+// The first clip declares the channel contract. Never compile an incomplete
+// sibling just to complete a name or jump back to its declaration.
+function blendChannels({ key, path, root }: Focus) {
+  if (
+    key ||
+    path.length !== 6 ||
+    path[0] !== 'stops' ||
+    typeof path[1] !== 'number' ||
+    path[1] === 0 ||
+    path[2] !== 'clip' ||
+    path[3] !== 'channels' ||
+    typeof path[4] !== 'number' ||
+    path[5] !== 'id'
+  )
+    return
+  const source: SourcePath = ['stops', 0, 'clip', 'channels']
+  const first = descend(root, source)
+  const here = descend(root, path.slice(0, 4))
+  if (!Array.isArray(first) || !Array.isArray(here) || first.length > 128 || here.length > 128) return
+  const used = new Set(here.map((row, i) => (i === path[4] ? undefined : descend(row, ['id']))))
+  const refs = references()
+  for (const [i, row] of first.entries()) {
+    const name = descend(row, ['id'])
+    if (typeof name === 'string' && !used.has(name) && id.safeParse(name).success)
+      refs.add(name, [...source, i, 'id'])
+  }
+  return refs.names
+}
+
 /** A single binding table serves completion and navigation. Outside an
  * effect, link only the independent game subtree, never the unfinished
  * event, command, recording, body or deferred asset. */
@@ -130,6 +160,7 @@ export function links(focus: Focus) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
+  if (kind === 'blendTree') return blendChannels(focus)
   if (!key && field === 'field') return localFields(focus)
   const host = kind === 'domain' || kind === 'network'
   if (!key && kind === 'network' && path[0] === 'grants' && path.length === 3 && field === 'action')

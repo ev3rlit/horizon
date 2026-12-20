@@ -31,6 +31,8 @@ import { quantity, per, normalized, accelerationRange, range } from '../src/engi
 import {
   channel,
   clip,
+  blendAt,
+  blendTree,
   track,
   keyframe,
   pingPong,
@@ -209,6 +211,20 @@ const ride = clip(
 const rideFile = join(output, 'ride.clip.json')
 const rideText = JSON.stringify(ride, null, 2)
 await writeFile(rideFile, rideText)
+const fixed = (unit, value) =>
+  track(unit, keyframe(seconds(0), quantity(unit, value)), keyframe(seconds(1), quantity(unit, value)))
+const stand = blendAt(
+  quantity('m/s', 0),
+  clip(channel('height', fixed('m', 0)), channel('pitch', fixed('deg', -20))),
+)
+const jog = blendAt(quantity('m/s', 2), ride)
+const sprint = blendAt(
+  quantity('m/s', 6),
+  clip(channel('pitch', fixed('deg', 35)), channel('height', fixed('m', 6))),
+)
+const gaitText = stringify(blendTree('m/s', stand, jog, sprint))
+const gaitFile = join(output, 'run.blendTree.yaml')
+await writeFile(gaitFile, gaitText)
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
@@ -279,6 +295,10 @@ const samples = [
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
+  [
+    'order.blendTree.yaml',
+    stringify(blendTree('m/s', stand, jog, blendAt(quantity('m/s', 2), sprint.clip))),
+  ],
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
@@ -348,6 +368,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'duplicate.clip.json') {
     assert.equal(result.error.code, 'animation.duplicate')
     assert.deepEqual(result.locations[0].source, ['channels', 2, 'id'])
+  }
+  if (name === 'order.blendTree.yaml') {
+    assert.equal(result.error.code, 'animation.stopOrder')
+    assert.deepEqual(result.locations[0].source, ['stops', 2, 'at'])
   }
   if (name === 'below.motion.yaml') {
     assert.equal(result.error.code, 'motion.penetration')
@@ -534,6 +558,58 @@ async function check(page, app) {
     'pitch · -5 °',
   ])
   await page.screenshot({ path: join(output, 'clip.png') })
+  const blendView = await summary(gaitFile, gaitText)
+  assert.deepEqual(blendView.slice(0, 4), ['블렌드 트리', '3개', '2개', '0.5초'])
+  const workersBeforeScrub = started
+  const driver = panel.getByRole('slider', { name: '기준점 사이 탐색' })
+  const readPose = () => panel.locator('[data-blended]').allTextContents()
+  assert.deepEqual(await readPose(), ['height0 m', 'pitch-20 °'])
+  await panel.getByRole('button', { name: '다음 기준점' }).click()
+  assert.equal(await driver.getAttribute('aria-valuetext'), '2 m/s · height 4 m')
+  assert.deepEqual(await readPose(), ['height4 m', 'pitch-5 °'])
+  await driver.press('End')
+  assert.deepEqual(await readPose(), ['height6 m', 'pitch35 °'])
+  await panel.getByRole('button', { name: '이전 기준점' }).click()
+  assert.deepEqual(await readPose(), ['height4 m', 'pitch-5 °'])
+  await driver.press('Shift+ArrowRight')
+  assert.deepEqual(await readPose(), ['height6 m', 'pitch35 °'])
+  await driver.press('Shift+ArrowLeft')
+  assert.deepEqual(await readPose(), ['height4 m', 'pitch-5 °'])
+  await driver.press('Home')
+  await driver.press('ArrowRight')
+  assert.equal(await driver.getAttribute('aria-valuetext'), '0.06 m/s · height 0.12 m')
+  await panel.locator('[data-blended="pitch"]').click()
+  const driverRect = await driver.boundingBox()
+  await driver.click({ position: { x: driverRect.width / 2, y: driverRect.height / 2 } })
+  assert.ok(
+    Math.abs(Number(await panel.locator('[data-driver-value]').getAttribute('data-driver-value')) - 3) <
+      0.06,
+  )
+  assert.equal(await panel.locator('[data-blended="pitch"]').getAttribute('aria-pressed'), 'true')
+  assert.match(await driver.getAttribute('aria-valuetext'), /pitch/)
+  await panel.getByRole('button', { name: '이전 기준점' }).click()
+  assert.equal(await driver.getAttribute('aria-valuetext'), '2 m/s · pitch -5 °')
+  assert.equal(await time.inputValue(), '0.5')
+  assert.equal(await panel.getByLabel('선언 원문').inputValue(), gaitText)
+  assert.equal(started, workersBeforeScrub)
+  await page.screenshot({ path: join(output, 'blend.png') })
+  if (!app) {
+    const previous = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 790 })
+    await panel.locator('.source-curve').scrollIntoViewIfNeeded()
+    assert.ok(
+      await panel.locator('.source-report dl').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    )
+    const plot = await panel.locator('.source-curve').boundingBox()
+    const list = await panel.locator('.source-channel-list').boundingBox()
+    const reportBox = await panel.locator('.source-report dl').boundingBox()
+    assert.ok(
+      plot.y >= reportBox.y - 1 && list.y + list.height <= reportBox.y + reportBox.height + 1,
+      'graph and channel controls fit vertically',
+    )
+    await page.screenshot({ path: join(output, 'blend-narrow.png') })
+    await page.setViewportSize(previous)
+  }
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
     '공간 필드',

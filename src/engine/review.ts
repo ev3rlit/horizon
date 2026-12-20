@@ -29,6 +29,9 @@ import {
   compileTrack,
   inspectTrack,
   compileClip,
+  compileBlendTree,
+  inspectBlendTree,
+  type BlendPreview,
   inspectClip,
   type Pose,
   type TrackPreview,
@@ -70,6 +73,7 @@ type Linked = {
     | 'scalarField'
     | 'track'
     | 'clip'
+    | 'blendTree'
     | 'signals'
     | 'meter'
     | 'verticalBody'
@@ -84,6 +88,7 @@ type Linked = {
   field?: ReturnType<typeof inspectField>
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
+  blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
   part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
@@ -220,6 +225,22 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'blendTree') {
+        const plan = compileBlendTree(doc)
+        const blendTree = inspectBlendTree(plan)
+        const linked: Linked = { ok: true, kind: 'blendTree', entities: 0, rules: 0, blendTree }
+        if (!execute) return linked
+        const time = Math.round((through ?? 0) * 1e6) / 1e6
+        const preview = plan.preview(time)
+        if (!preview.ok) return failure(preview.error)
+        return {
+          ...linked,
+          time,
+          outputs: 0,
+          recovered: 0,
+          blendTree: { ...blendTree, preview: preview.value },
+        }
+      }
       if (tag === 'clip') {
         const plan = compileClip(doc)
         const clip = inspectClip(plan)

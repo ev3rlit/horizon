@@ -4,7 +4,8 @@ import { attempt, EngineFault, err, issue, ok, type Result, type SourcePath } fr
 import type { Part } from '../composition/dsl.js'
 import { withParts, type ResultPart } from '../composition/parts.js'
 import type { Seconds } from '../composition/schema.js'
-import { atStop, checkStop, lowerStop, weightAt } from './blend.js'
+import { atStop, checkStop } from './blend.js'
+import { lowerStop, weightAt, type BlendPreview } from './profile.js'
 import {
   measureResult,
   measureSchema,
@@ -85,6 +86,7 @@ export type BlendPlan<U extends Unit = Unit, C extends Clip = Clip> = Readonly<{
   duration: Seconds
   bounds: ClipPlan<C>['bounds']
   read(time: number, driver: Measure<U>): Result<Pose<C>>
+  preview(time: number): Result<BlendPreview>
   signals<T extends Clock>(time: Signal<'s', T>, driver: Signal<U, NoInfer<T>>): ClipSignals<C, T>
 }>
 
@@ -165,6 +167,21 @@ export function compileBlendTree(input: unknown): BlendPlan {
     }
     return ok(Object.freeze(pose))
   }
+  function preview(time: number): Result<BlendPreview> {
+    const tick = readTick(time)
+    if (typeof tick !== 'number') return tick
+    return ok(
+      freeze({
+        unit: ir.unit,
+        stops: points,
+        channels: columns.map(({ id, unit, rows }) => ({
+          id,
+          unit,
+          values: rows.map((row) => row.sampleTick(tick)),
+        })),
+      }),
+    )
+  }
   function signals<T extends Clock>(time: Signal<'s', T>, driver: Signal<Unit, T>) {
     const values: Record<string, Signal<Unit, T>> = {}
     for (const { id, unit, rows } of columns) {
@@ -186,6 +203,7 @@ export function compileBlendTree(input: unknown): BlendPlan {
     duration,
     bounds,
     read,
+    preview,
     signals,
   })
 }

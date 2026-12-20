@@ -20,6 +20,7 @@ import type { World } from '../engine/world'
 import type { Unit } from '../engine/units'
 import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
+import { BlendPlot } from './BlendPlot'
 import type { Review, ReviewRequest } from './source-review'
 import './source-inspector.css'
 
@@ -47,6 +48,7 @@ const labels = {
   scalarField: '공간 필드',
   track: '키프레임 트랙',
   clip: '애니메이션 클립',
+  blendTree: '블렌드 트리',
   signals: '신호 연결',
   meter: '음량계',
   verticalBody: '수직 운동',
@@ -456,6 +458,20 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
+              {result.blendTree?.preview && (
+                <>
+                  <dt>기준점</dt>
+                  <dd>{result.blendTree.stops.length}개</dd>
+                  <dt>채널</dt>
+                  <dd>{result.blendTree.preview.channels.length}개</dd>
+                  <dt>검사 시각</dt>
+                  <dd>{result.time}초</dd>
+                  <dt className="source-packages">채널별 변화</dt>
+                  <dd className="source-packages">
+                    <BlendPlot preview={result.blendTree.preview} unitLabel={unitLabel} />
+                  </dd>
+                </>
+              )}
               {result.clip && result.clip.pose && (
                 <>
                   <dt>채널</dt>
@@ -598,20 +614,24 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
-              {!result.measure && !result.field && !result.track && !result.clip && (
-                <>
-                  <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
-                  <dd>{result.time}초</dd>
-                  <dt>엔티티</dt>
-                  <dd>{result.entities}</dd>
-                  <dt>규칙</dt>
-                  <dd>{result.rules}</dd>
-                  <dt>{result.room ? '새 출력' : '출력'}</dt>
-                  <dd>{result.outputs}</dd>
-                  <dt>복구한 오류</dt>
-                  <dd>{result.recovered}</dd>
-                </>
-              )}
+              {!result.measure &&
+                !result.field &&
+                !result.track &&
+                !result.clip &&
+                !result.blendTree && (
+                  <>
+                    <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
+                    <dd>{result.time}초</dd>
+                    <dt>엔티티</dt>
+                    <dd>{result.entities}</dd>
+                    <dt>규칙</dt>
+                    <dd>{result.rules}</dd>
+                    <dt>{result.room ? '새 출력' : '출력'}</dt>
+                    <dd>{result.outputs}</dd>
+                    <dt>복구한 오류</dt>
+                    <dd>{result.recovered}</dd>
+                  </>
+                )}
               {readings && (
                 <>
                   <dt className="source-packages">

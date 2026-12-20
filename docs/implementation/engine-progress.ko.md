@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 고정 시각에서 속도별 자세 비교
+
+- `c1b9672` 뒤 `src/engine/animation/{profile,tree,blend,index}.ts`의 `preview`로 해석한 단위와 채널별 값만 복사한다. `review.ts`·`language/{links,index}.ts`에서 첫 클립의 채널을 제안하고 정의로 이동한다. `src/studio/{SourceInspector,SourceCurve,BlendPlot,TrackPlot}.tsx`와 `source-inspector.css`에서 탐색 중 새 작업자를 만들지 않는다. [애니메이션](../animation.ko.md)과 [언어 도구](../language-server.ko.md), [검증 기록](../roadmap/verified-engine.ko.md)을 갱신했다.
+- `tests/composition-animation-review.test.ts`·`tests/language-protocol.mjs`·`tests/studio-source.mjs`에 회귀 검사를 추가했다. `artifacts/engine/tree-review-first.log`의 언어 서버 진단 누락과 `tree-review-checked.log`의 테스트 변수명 충돌을 수정했다. `tree-studio.log`의 별칭 입력은 스키마 전에 차단돼 중복 속도를 가진 두 개의 독립 클립으로 검사한다. `tree-studio-axis/blend-narrow.png`에서 아래로 밀리던 채널 버튼을 `tree-studio-fit/blend-narrow.png`에 그래프와 함께 표시했다.
+- `tree-review-protocol.log` 언어 도구 60건, `tree-ui-type.log` 타입·코어·11개 월드, `tree-full.log` 전체 968건, `tree-release.log` 패키징·합성 560건, `tree-review-sdk.log` 설치 소비자 통과. `tree-studio-fit.log` Studio 원문과 합성 편집·WebGPU·WebGL 2, `tree-asar.log` 패키징한 Studio와 Player 통과. `tree-studio-fit/result.json`은 CLI 진단 25건과 일치, 작업자 46개 시작·잔류 0개다.
+- 다음은 애니메이션의 독립 시각이다. 재생·정지·재개·탐색을 선언하고 ECS 생성·스냅샷 복원과 독립 정수 시계의 결과가 같은지 검증한다. 외부 게임 코드는 수정하지 않는다.
+
 ## 2026-12-20 KST · 여러 클립을 속도 축 하나로 합성
 
 - `bb8ff93` 이후 `src/engine/animation/{tree,blend,clip,index}.ts`와 `signals/{schema,transform}.ts`, `composition/algebra.ts`, `language/links.ts`에 단위가 있는 `blendAt`·`blendTree`와 `animation.blend` 연산을 추가했다. 채널 이름·단위를 검사하고 최초 클립 순서로 출력한다. 비교에 쓰는 축과 트랙 시간은 독립적인 스칼라 입력이고 시계가 같아야 한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, [사용 예제](../animation.ko.md), 스키마 4개와 `tests/{consumer,schema-contracts}.mjs`를 갱신했다. 공유 파일의 다른 변경과 `docs/world.schema.json`은 제외한다.

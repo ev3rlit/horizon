@@ -1,5 +1,17 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 여러 채널의 자세와 속도별 혼합
+
+`7c16b85` 이후 `c1b9672`의 [블렌드 트리](../animation.ko.md)와 Studio의 축 탐색을 검증했다.
+
+| 목표 | 실행 근거 | 검증 경계 |
+| --- | --- | --- |
+| 0 · 단위와 합성 | [속도 환산](../../tests/composition-units.test.ts)으로 10.8 km/h를 3 m/s에 연결하고 [시계·단위 계약](../../tests/composition-blend-tree.test.ts)을 원문과 실행 계획에서 다시 검사했다. | 자동 단위 변환을 하지 않는다. |
+| 3 · 애니메이션 | 정지·걷기·달리기를 0·3·7 m/s에 놓고 JSON과 YAML 각각 512틱의 자세를 독립 수식과 대조했다. 128개 기준점도 채널당 한 연산으로 연결된다. | 한 축의 수치 채널이다. 여러 관절의 계층과 지면 경사 보정은 별도다. |
+| 5 · 원문 검사 | [언어 서버](../../tests/language-protocol.mjs)에서 첫 클립의 채널로 이동하고 [Studio](../../tests/studio-source.mjs)에서 속도와 선택 채널을 옮겼다. 미리보기와 재생을 88개 조합에서 비교했다. | 지정한 시각을 고정한다. 시각을 바꾸면 다시 검사한다. |
+
+작업 트리에서 `npm test` 968건, `npm run test:composition` 560건, `npm run test:language` 60건과 설치 SDK가 통과했다. 세 집계는 일부 겹친다. WebGPU와 WebGL 2의 Rime·Romsdalen 내보내기 및 복구, ASAR의 Studio 진단 25건과 Player의 월드 11개를 확인했다. [비교 측정](../../tests/animation-blend-bench.mjs)은 Node.js와 CPU에서 같은 값을 출력한 두 신호 그래프만 비교한다.
+
 ## 2026-12-20 KST · 지형 위의 접촉과 시간에 따른 값
 
 `996e79c` 이후 `7c16b85`까지의 코어와 트랙 검사 도구를 확인했다.

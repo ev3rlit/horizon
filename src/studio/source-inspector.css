@@ -450,3 +450,56 @@
     margin-block: 5px 3px;
   }
 }
+
+.source-report .source-channel-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+.source-channel-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  white-space: normal;
+  text-align: left;
+  border: 1px solid transparent;
+  background: #20242b;
+}
+.source-channel-list button[aria-pressed='true'] {
+  background: #1c3031;
+  border-color: #507f78;
+}
+.source-channel-list button[aria-pressed='true'] span:first-child {
+  color: #9de8dc;
+}
+.source-channel-list button span:last-child {
+  text-align: right;
+  color: #ffca87;
+}
+.source-channel-list button span {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 685px) {
+  /* Keep the selected curve and its channel controls together. */
+  .source-body:has(.source-channel-list) {
+    grid-template-rows: minmax(0, 1fr) min(410px, 69%);
+  }
+  .source-body:has(.source-channel-list) .source-packages {
+    grid-column: 1/-1;
+  }
+  .source-body:has(.source-channel-list) dt.source-packages {
+    padding-top: 8px;
+  }
+  .source-report .source-channel-list {
+    margin-top: 8px;
+  }
+}

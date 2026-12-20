@@ -5,6 +5,9 @@ import {
   channel,
   clip,
   compileTrack,
+  blendAt,
+  blendTree,
+  compileBlendTree,
   keyframe,
   track,
   loop,
@@ -13,6 +16,7 @@ import {
   hold,
 } from '../src/engine/animation'
 import { seconds, type Result } from '../src/engine/composition'
+import { readProfile } from '../src/engine/animation/profile'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
 import { convert, quantity } from '../src/engine/units'
@@ -172,3 +176,101 @@ for (const format of ['json', 'yaml'] as const) {
     },
   )
 }
+
+const speed = (v: number) => quantity('m/s', v)
+const rest = channel(
+  'lift',
+  track('m', keyframe(seconds(0), quantity('m', 0)), keyframe(seconds(1), quantity('m', 0))),
+)
+const arm = channel(
+  'arm',
+  track('deg', keyframe(seconds(0), quantity('deg', 10)), keyframe(seconds(1), quantity('deg', 30))),
+)
+const idle = blendAt(speed(-2), clip(rest, arm))
+const run = blendAt(speed(3), clip(arm, channel('lift', moving)))
+const stops = blendTree('m/s', idle, run)
+for (const format of ['json', 'yaml'] as const) {
+  const file = (value: unknown) => ({
+    name: 'Runner.blendTree.' + format,
+    format,
+    text: take(declarationWriter(format)(value)),
+  })
+  test(
+    format +
+      ' · a validation pass links clip contracts and the requested time produces a serializable driver profile',
+    () => {
+      const doc = file(stops)
+      const checked = engine.validate(doc)
+      if (!checked.ok) assert.fail(JSON.stringify(checked.error))
+      assert.equal(checked.kind, 'blendTree')
+      assert.deepEqual(checked.blendTree?.stops, [-2, 3])
+      assert.equal(checked.blendTree?.preview, undefined)
+      const inspected = reviewSource({ ...doc, through: 0.5000003 })
+      if (!inspected.ok) assert.fail(JSON.stringify(inspected.error))
+      assert.equal(inspected.time, 0.5)
+      assert.deepEqual(inspected.blendTree?.preview, {
+        unit: 'm/s',
+        stops: [-2, 3],
+        channels: [
+          { id: 'lift', unit: 'm', values: [0, 4] },
+          { id: 'arm', unit: 'deg', values: [20, 20] },
+        ],
+      })
+      assert.deepEqual(JSON.parse(JSON.stringify(inspected)), inspected)
+      assert.deepEqual(tools.diagnostics(doc), [])
+      const values = take(tools.complete(doc, doc.text.indexOf('pingPong')))
+        .map((s) => s.label)
+        .sort()
+      assert.deepEqual(values, ['loop', 'once', 'pingPong'])
+      const at = doc.text.lastIndexOf('lift')
+      assert.deepEqual(
+        take(tools.complete(doc, at)).map((s) => s.label),
+        ['lift'],
+      )
+      const targets = take(tools.definitions(doc, at + 2))
+      assert.deepEqual(
+        targets.map((t) => t.path),
+        [['stops', 0, 'clip', 'channels', 0, 'id']],
+      )
+      assert.equal(targets[0].start <= doc.text.indexOf('lift'), true)
+    },
+  )
+  test(format + ' · stop errors and omitted channel contracts retain their source paths', () => {
+    for (const [doc, code, path] of [
+      [file(blendTree('m/s', run, run)), 'animation.stopOrder', ['stops', 1, 'at']],
+      [
+        file(blendTree('m/s', idle, blendAt(speed(7), clip(rest)))),
+        'animation.channelMissing',
+        ['stops', 1, 'clip', 'channels'],
+      ],
+    ] as const) {
+      const review = reviewSource(doc)
+      if (review.ok) assert.fail(code)
+      assert.equal(review.error.code, code)
+      assert.deepEqual(review.locations, tools.diagnostics(doc))
+      assert.deepEqual(review.locations[0].source, path)
+      assert.equal(review.locations[0].match, 'exact')
+    }
+  })
+}
+test('A driver profile owns resolved values and can be transported without changing later evaluations', () => {
+  const compiled = compileBlendTree(stops)
+  const first = take(compiled.preview(0.123))
+  assert.ok(Object.isFrozen(first.channels[1].values))
+  const copy = JSON.parse(JSON.stringify(first))
+  copy.channels[0].values[1] = 900
+  assert.deepEqual(take(compiled.preview(0.123)), first)
+  assert.equal(compiled.preview(Infinity).ok, false)
+})
+
+test('Interactive profiles match each exact pose under a fixed playhead across disconnected, negative and fractional stops', () => {
+  const last = blendAt(speed(3.0001), clip(rest, arm))
+  const compiled = compileBlendTree(blendTree(stops, last))
+  for (const t of [-1, 0, 0.125, 0.5000004, 0.5000007, 1.25, 2, 200.125]) {
+    const data = take(compiled.preview(t))
+    for (const driver of [-3, -2, -0.75, 0, 0.25, 2.75, 3, 3.000003, 3.00005, 3.0001, 18]) {
+      const pose = take(compiled.read(t, speed(driver)))
+      assert.deepEqual(readProfile(data, driver), [pose.lift.value, pose.arm.value])
+    }
+  }
+})

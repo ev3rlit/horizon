@@ -107,3 +107,5 @@ assert.deepEqual(tools.diagnostics({ ...file, text }), [])
 [키프레임 트랙](animation.ko.md)은 `.track.json`·`.track.yaml` 파일과 `kind: track`으로 판별합니다. `mode`에 한 번·반복·왕복 재생을, `keys[i].ease.kind`에 구간 보간 방식을 제안합니다. 입력한 글자로 후보를 좁힐 수 있습니다. 시각 순서, 마이크로초 정밀도, 키 값의 단위와 산술 오류를 Studio 검사와 같은 위치에 표시합니다.
 
 [애니메이션 클립](animation.ko.md#발-높이와-관절-각도를-함께-읽기)은 `.clip.json`·`.clip.yaml` 파일과 `kind: clip`으로 판별합니다. `channels[i].track`에도 단일 트랙과 같은 후보를 제안합니다. 중복 채널의 두 번째 이름과 키프레임의 잘못된 시각을 해당 위치에 표시합니다. 정적 검사는 재생하지 않습니다. Studio에서 검사 시각을 주면 모든 채널을 그 시각에 읽습니다.
+
+[블렌드 트리](animation.ko.md#이동-속도에-맞춰-동작-섞기)는 `.blendTree.json`·`.blendTree.yaml` 파일과 `kind: blendTree`로 판별합니다. 두 번째 기준점부터 `clip.channels[i].id`에 첫 클립의 이름 중 아직 사용하지 않은 채널을 제안합니다. 정의로 이동하면 첫 클립에서 이름을 선언한 위치가 열립니다. 기준점 단위와 오름차순, 빠진 채널과 개별 키는 Studio와 같은 컴파일러로 검사합니다.

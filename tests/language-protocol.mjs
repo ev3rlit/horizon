@@ -338,6 +338,36 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.deepEqual(modes.map((x) => x.label).sort(), ['loop', 'once', 'pingPong'])
     assert.deepEqual((await change(stage, 2, { range: badKey.range, text: '1' })).diagnostics, [])
     await close(stage)
+    const gait = 'untitled:gait.blendTree.json'
+    const loop = JSON.parse(collection)
+    loop.channels[0].track.keys[1].at = 1
+    const speedPoint = (value) => ({ kind: 'quantity', unit: 'm/s', value })
+    const stop = (value) => ({ kind: 'blendAt', at: speedPoint(value), clip: loop })
+    const motion = JSON.stringify({
+      kind: 'blendTree',
+      version: 1,
+      unit: 'm/s',
+      stops: [stop(0), stop(0)],
+    })
+    const [sameSpeed] = (await open(gait, 'json', motion)).diagnostics
+    assert.equal(sameSpeed.code, 'animation.stopOrder')
+    assert.deepEqual(sameSpeed.data.source, ['stops', 1, 'at'])
+    const link = motion.lastIndexOf('"height"')
+    const origin = motion.indexOf('"height"')
+    assert.deepEqual(await definitions(gait, column(link + 2)), [
+      { uri: gait, range: range(origin, origin + 8) },
+    ])
+    const offered = (await complete(gait, column(link + 3))).items
+    assert.deepEqual(
+      offered.map((row) => row.label),
+      ['height'],
+    )
+    assert.deepEqual(
+      (await change(gait, 2, { range: sameSpeed.range, text: JSON.stringify(speedPoint(3)) }))
+        .diagnostics,
+      [],
+    )
+    await close(gait)
     const spatial = 'untitled:ridge.field.json'
     const ridge = { id: 'Ridge', unit: 'm' }
     const weather = {
