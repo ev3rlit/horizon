@@ -57,7 +57,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 | 카메라 | [경로 조회](guides/commands.ko.md#카메라-경로와-북마크-읽기) · [북마크 작성](guides/commands.ko.md#북마크-작성과-월드-합성) · [키 편집](guides/commands.ko.md#카메라-경로-바꾸기) · [적용과 취소](guides/commands.ko.md#경로-편집을-검토하고-적용하기) |
 | 월드와 작업 공간 | [변경안 확정](guides/commands.ko.md#boreal-변경안-확정하기) · [구역 전환](guides/commands.ko.md#구역을-떠났다가-돌아오기) · [다른 프로세스에서 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기) · [작업 공간 편집](guides/commands.ko.md#작업-공간을-별도로-편집하기) |
 | 도메인과 네트워크 | [경로, 입력과 네트워크](guides/commands.ko.md#도메인-경로-입력과-네트워크) · [행동과 재생의 출력](guides/commands.ko.md#한-행동의-출력과-전체-재생-구분하기) · [주문 항목](guides/commands.ko.md#고객이-지정할-수-있는-주문-항목-확인하기) · [로컬 방](guides/commands.ko.md#방을-저장하고-조회하기) |
-| 자동화와 확장 | [명령 파일](guides/commands.ko.md#명령-파일과-오류) · [거부 조건](guides/commands.ko.md#거부할-때-읽을-값-선언하기) · [복구 처리기](guides/commands.ko.md#저장-후-복구-처리기에서-부족한-양-계산하기) · [거부 수치](guides/commands.ko.md#거부-직전의-수치-확인하기) · [파이프라인](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기) · [매표소 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기) · [브라우저 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기) |
+| 자동화와 확장 | [명령 파일](guides/commands.ko.md#명령-파일과-오류) · [원문 경로](guides/commands.ko.md#오류에-쓰인-값의-출처-두-곳-확인하기) · [거부 조건](guides/commands.ko.md#거부할-때-읽을-값-선언하기) · [복구 처리기](guides/commands.ko.md#저장-후-복구-처리기에서-부족한-양-계산하기) · [거부 수치](guides/commands.ko.md#거부-직전의-수치-확인하기) · [파이프라인](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기) · [매표소 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기) · [브라우저 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기) |
 
 ## 실행 파일과 독립 설치
 

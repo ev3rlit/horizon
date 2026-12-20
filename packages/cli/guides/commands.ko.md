@@ -353,7 +353,7 @@ everlight diagnose source -f examples/expedition.autosave.yaml --json
 
 ### 입력을 선언한 위치 찾기
 
-`resolve source`는 선택한 필드나 이벤트를 정의한 같은 문서의 위치를 찾는다. `--offset`은 필수다. 예제는 `buy`가 허용하는 마지막 `quantity` 참조에서 원래 이벤트의 수량 선언으로 이동한다.
+`resolve source`는 선택한 필드나 이벤트를 정의한 같은 문서의 위치를 찾는다. `--offset`과 `--path` 중 하나를 지정한다. 예제는 `buy`가 허용하는 마지막 `quantity` 참조에서 원래 이벤트의 수량 선언으로 이동한다.
 
 ```sh
 document=examples/shop.domain.yaml
@@ -366,6 +366,29 @@ node -e "const a=require('node:assert/strict'), text=require('node:fs').readFile
 ```
 
 결과 배열의 `path`는 선언 경로다. `start`와 `end`는 `complete source`와 같은 UTF-16 단위다. 한 입력에 여러 수신 규칙이 있으면 여러 위치가 반환된다. 주석·숫자와 다른 문서를 읽어야 하는 참조에는 빈 배열을 받는다. 구문이 끊긴 입력은 오류다. 커서 주변의 임시 보정은 자동 완성에서만 수행한다.
+
+### 오류에 쓰인 값의 출처 두 곳 확인하기
+
+빵 한 개에 밀가루 2와 발효종 1이 든다. 두 재료를 확인하는 조건이 같은 `bakery.short` 코드를 쓰고, 각 조건은 `available`에 해당 재료의 재고를 기록한다. 처리기 안의 `reported`에서 두 조건으로 이동한다.
+
+```sh
+bakery=examples/bakery.game.yaml
+stockPath='["entities",0,"rules",0,"effects",0,"handlers",0,"effects",0,"value","right","left","id"]'
+everlight resolve source -f "$bakery" --path "$stockPath" --pass-through > bakery.origins.json
+firstPath=$(node -p "JSON.stringify(require('./bakery.origins.json')[0].path)")
+everlight inspect source -f "$bakery" --path "$firstPath" --json > bakery.token.json
+everlight export source -f "$bakery" --path '["entities",0,"rules",0,"effects",0]' --pass-through |
+  everlight validate effect --stdin --json
+everlight simulate game -f "$bakery" --replay examples/bakery.replay.json --at 500ms \
+  --json > bakery.orders.json
+node -e "const a=require('node:assert/strict'),t=require('./bakery.token.json').value
+  a.equal(require('./bakery.origins.json').length,2)
+  a.equal(t.text,'available')
+  a.deepEqual(require('./bakery.orders.json').value.outputs.map(e=>[e.name,e.value]),
+    [['missing',2],['missing',1],['baked',2]])"
+```
+
+`--path`는 JSON 배열이다. 오류 응답에서 `locations[i].source`를 복사할 때는 같은 원문 파일을 사용한다. 배열 번호는 정수, 객체 키는 문자열이다. `[]`는 원문 전체를 선택한다. 없는 경로는 `source.missing`으로 실패한다. `inspect source`는 UTF-16 위치와 따옴표·이스케이프를 포함한 원문을 보여 주고 `export source`는 해석한 값만 추출한다. `resolve source`는 문자열 참조의 정의를 찾는다. 어떤 조건이 실제로 실패했는지는 재생 결과를 함께 확인한다.
 
 ### 기능 호출을 조립해 게임과 시나리오에 쓰기
 

@@ -83,8 +83,40 @@ test('the selection used for plugin completions also drives CLI and language-ser
   )
 })
 
+test('the language server and CLI find both captures behind a recovery formula in authored order', async () => {
+  const source = readFileSync(root + 'packages/cli/examples/bakery.game.yaml', 'utf8')
+  const yaml = '\uFEFF# 🥖 발효종\r\n' + source.replaceAll('\n', '\r\n')
+  const json = JSON.stringify(parse(source)).replaceAll('"available"', '"avail\\u0061ble"')
+  const branch = ['entities', 0, 'rules', 0, 'effects', 0, 'handlers', 0]
+  await compareDefinitions([
+    {
+      text: yaml,
+      name: 'bakery.game.yaml',
+      format: 'yaml',
+      offset: yaml.lastIndexOf('available') + 1,
+      path: [...branch, 'effects', 0, 'value', 'right', 'left', 'id'],
+      count: 2,
+    },
+    {
+      text: json,
+      name: 'bakery.game.json',
+      format: 'json',
+      offset: json.lastIndexOf('bakery.short') + 1,
+      path: [...branch, 'code'],
+      count: 2,
+    },
+  ])
+})
+
 async function compareDefinitions(
-  documents: { text: string; name: string; format: string; offset: number }[],
+  documents: {
+    text: string
+    name: string
+    format: string
+    offset: number
+    path?: (string | number)[]
+    count?: number
+  }[],
   plugins?: string,
 ) {
   const server = spawn(process.execPath, ['--import', 'tsx', 'scripts/language-server.ts'], {
@@ -111,7 +143,7 @@ async function compareDefinitions(
       capabilities: { general: { positionEncodings: ['utf-16'] } },
     })
     await connection.sendNotification('initialized', {})
-    for (const { name, format, text, offset } of documents) {
+    for (const { name, format, text, offset, path, count = 1 } of documents) {
       const uri = 'untitled:' + name
       const document = TextDocument.create(uri, format, 1, text)
       await connection.sendNotification('textDocument/didOpen', {
@@ -119,9 +151,10 @@ async function compareDefinitions(
       })
       const request = { textDocument: { uri }, position: document.positionAt(offset) }
       const selected = await connection.sendRequest('textDocument/definition', request)
-      const args = [...command(offset), '--stdin', '--input-format', format]
+      const cursor = path ? ['resolve', 'source', '--path', JSON.stringify(path)] : command(offset)
+      const args = [...cursor, '--stdin', '--input-format', format]
       const result = cli(plugins ? [...args, '--plugins', plugins] : args, 0, text).value
-      assert.equal(result.length, 1)
+      assert.equal(result.length, count)
       if (plugins) {
         assert.deepEqual(result[0].path, ['compose', 0, 'options', 'id'])
         assert.equal(parse(text.slice(result[0].start, result[0].end)), 'Ranger')

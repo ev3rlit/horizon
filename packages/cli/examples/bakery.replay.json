@@ -1,0 +1,5 @@
+[
+  { "at": 0, "event": "bake", "value": { "loaves": 4 } },
+  { "at": 0.25, "event": "bake", "value": { "loaves": 3 } },
+  { "at": 0.5, "event": "bake", "value": { "loaves": 2 } }
+]

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H132c · 오류의 원문 경로로 값과 정의 선택
+
+- `src/{source-path,review}.ts`의 `inspect source --path`는 원래 표기와 범위를, `export source --path`는 해석한 값을 반환한다. `resolve source`에는 `--offset` 또는 `--path` 중 하나를 전달한다. `declarationSource.span`과 `languageTools.definitions`가 각각 원문 범위와 정의를 제공한다. 배열 번호와 문자열 키를 구분하고 부모나 상속된 값을 내보내지 않는다. `examples/bakery.{game.yaml,replay.json}`에 같은 관측값을 쓰는 두 거부 조건과 양의 정수 주문을 넣었다.
+- `tests/{source-path.test.ts,source-definitions.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 명령 가이드·README 갱신. 미지원 옵션 실패 3건을 확인하고 수정한 뒤 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{source-definitions,source-path,archery,language}.test.ts` 15/15 통과. 실제 stdio 언어 서버에서 JSON·YAML의 처리기 코드와 관측값이 각각 두 원문으로 연결됐다. 절대 위치, BOM·CRLF·이모지, 중복 키, 없거나 잘못된 경로와 빈 값, 조건식 전달, 빵 4·3·2개 주문 시 부족 2·1과 성공 2를 확인했다. `npm --prefix packages/cli run test:schemas` 1,037종 수락 1,572건·거절 1,515건. 예제와 링크 139개 통과.
+- `598cea7` 독립 사본에서 `npm --offline --prefix packages/cli run check`와 `npm --offline --prefix packages/cli test` 792/792 통과(826.4초). 설치 확인용 거부 사례 `early-shot`의 기대 종료 코드를 1로 고쳤다. 다음은 `0120276` 코어 설치본의 브라우저 대조와 `611c931`이 새로 보고하는 복수 참조 오류를 원문과 함께 보존하는 일이다.
+
 ## 2026-12-20 KST · H132b · 저장한 복구 처리기의 수치와 분기 보존
 
 - `src/{core-rules,effect-authoring,expression-authoring,index}.ts`에서 `create formula reported`, `create handler`, `compose handler`와 `compose effect recover`를 연결했다. `--value`와 `--fallback`을 동시에 허용하지 않고 식 파일이 있을 때만 파일 권한을 요구한다. `reported`가 없는 배포본에는 이 옵션과 모드를 노출하지 않는다. `Handler`는 공개 타입과 기존 오류 코드·종류·효과 목록으로 구조를 검사하고, 처리기 순서·범위와 대기 재개는 실제 컴파일러와 복원 API가 판정한다.

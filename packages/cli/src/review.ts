@@ -39,6 +39,7 @@ import {
   documentSource,
 } from './input.js'
 import { installed } from './packages.js'
+import { selection, sourcePath, sourceSelections } from './source-path.js'
 import { presentationSeconds } from './presentation-time.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, eventFields, gameInput, scenarioSources, type Playback } from './program.js'
@@ -236,6 +237,7 @@ export const sourceReview: Resource = {
   summary:
     'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, audio graphs, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
+    ...sourceSelections,
     operation({
       ...readFile,
       verb: 'complete',
@@ -257,16 +259,20 @@ export const sourceReview: Resource = {
     operation({
       ...readFile,
       verb: 'resolve',
-      summary: 'Find declarations referenced at a UTF-16 offset in this source',
+      summary: 'Find declarations referenced at a UTF-16 offset or an exact source path',
       args: z.strictObject({
         ...gameInput,
         passThrough,
-        offset: z.int().describe('Zero-based UTF-16 offset of a reference'),
+        offset: z.int().describe('Zero-based UTF-16 offset of a reference').optional(),
+        path: sourcePath.optional(),
       }),
+      conditions: [{ when: 'path', then: { exclude: ['offset'] }, otherwise: { require: ['offset'] } }],
       result: z.array(definition),
       async run({ env }, args) {
         const { input, tools } = await language(env, args, false)
-        const found = tools.definitions(input, args.offset)
+        const target = args.path ? selection(input, args.path) : undefined
+        if (target && typeof target.value !== 'string') return []
+        const found = tools.definitions(input, target?.span.start.offset ?? args.offset!)
         // Only parse again on failure to attach the original syntax range.
         // Completion may repair partial tokens, but resolution never does.
         if (!found.ok && found.error.code !== 'language.offset')

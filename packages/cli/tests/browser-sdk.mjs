@@ -388,6 +388,25 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   }
   const rangeStory = await get(join(dir, archery.file))
   files.push([archery.file, rangeStory], [archery.plugins, await get(join(dir, archery.plugins))])
+  const bakery = builtins + 'bakery.game.yaml'
+  const loaves = builtins + 'bakery.replay.json'
+  files.push([bakery, await get(join(dir, bakery))], [loaves, await get(join(dir, loaves))])
+  const stockId = [
+    'entities',
+    0,
+    'rules',
+    0,
+    'effects',
+    0,
+    'handlers',
+    0,
+    'effects',
+    0,
+    'value',
+    'right',
+    'left',
+    'id',
+  ]
   const earlyShot = 'early.scenario.yaml'
   const refusedStory = rangeStory.replace('at: 250ms', 'at: 249.999ms')
   await writeFile(join(dir, earlyShot), refusedStory)
@@ -1880,6 +1899,27 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       resource: { kind: 'call' },
       arguments: { file: drill, plugins: archery.plugins, emit: 'fragments' },
     },
+    ...['inspect', 'resolve', 'export'].map((verb) => ({
+      ...request,
+      requestId: 'bread-' + verb,
+      verb,
+      resource: { kind: 'source' },
+      arguments: { file: bakery, path: stockId },
+    })),
+    {
+      ...request,
+      requestId: 'bread-orders',
+      verb: 'simulate',
+      resource: { kind: 'game' },
+      arguments: { file: bakery, replay: loaves, at: '500ms' },
+    },
+    {
+      ...request,
+      requestId: 'bread-fallback',
+      verb: 'create',
+      resource: { kind: 'formula' },
+      arguments: { mode: 'reported', operand: 'available', value: 0 },
+    },
     {
       ...request,
       requestId: 'early-shot',
@@ -2037,7 +2077,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     ...freight.map((cmd) =>
       cli(
         ['--request', '-', '--read-only'],
-        ['command-location', 'cruise-mismatch', 'motion-overflow'].includes(cmd.requestId) ? 1 : 0,
+        ['command-location', 'cruise-mismatch', 'motion-overflow', 'early-shot'].includes(cmd.requestId)
+          ? 1
+          : 0,
         JSON.stringify(cmd),
       ),
     ),
@@ -2535,6 +2577,22 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.deepEqual(
       byId.get('drill-fragments').value.map((part) => part.id),
       ['Ranger', 'East', 'West', 'arrow', 'spark'],
+    )
+    assert.equal(byId.get('bread-inspect').value.text, 'available')
+    assert.equal(byId.get('bread-export').value, 'available')
+    assert.equal(byId.get('bread-resolve').value.length, 2)
+    assert.deepEqual(byId.get('bread-fallback').value, {
+      kind: 'reported',
+      id: 'available',
+      fallback: 0,
+    })
+    assert.deepEqual(
+      byId.get('bread-orders').value.outputs.map((o) => [o.name, o.value]),
+      [
+        ['missing', 2],
+        ['missing', 1],
+        ['baked', 2],
+      ],
     )
     const early = byId.get('early-shot')
     assert.equal(early.error.code, 'ability.cooldown')

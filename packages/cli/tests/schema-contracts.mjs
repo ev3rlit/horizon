@@ -649,6 +649,27 @@ try {
       ['Ranger'],
     )
     assert.deepEqual(definition.value[0].path, ['compose', 0, 'options', 'id'])
+    const byPath = await success([
+      'resolve',
+      ...args.slice(0, -2),
+      '--path',
+      '["compose",3,"options","actor"]',
+    ])
+    assert.deepEqual(byPath.value, definition.value)
+    const selector = ['source', '-f', file, '--path', JSON.stringify(byPath.value[0].path)]
+    const original = await success(['inspect', ...selector])
+    const token = await success(['export', ...selector, '--pass-through'])
+    assert.equal(original.value.text, token.value)
+    for (const badArgs of [
+      ['resolve', 'source', '-f', file],
+      ['resolve', ...args, '--path', '[]'],
+      ['resolve', 'source', '-f', file, '--path', '[false]'],
+      ['export', 'source', '-f', file, '--path', '[-1]'],
+      ['inspect', 'source', '-f', file, '--path', '[0.5]'],
+    ]) {
+      const bad = request(badArgs)
+      sample(key(bad.verb, 'source', 'command'), badArgs.join(' '), bad, false)
+    }
     const invalid = structuredClone(definition)
     invalid.value[0].start = -1
     sample(key('resolve', 'source', 'response'), 'negative definition offset', invalid, false)

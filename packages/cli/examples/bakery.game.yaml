@@ -1,0 +1,65 @@
+version: 1
+entities:
+  - kind: entity
+    id: Bakery
+    components:
+      - { kind: component, id: flour, initial: 6 }
+      - { kind: component, id: starter, initial: 2 }
+    rules:
+      - kind: when
+        id: order
+        trigger:
+          kind: event
+          name: bake
+          fields:
+            - { kind: field, id: loaves, input: { kind: integer, min: 1, max: 24 } }
+        effects:
+          - kind: recover
+            effects:
+              - kind: atomic
+                effects:
+                  - kind: sequence
+                    effects:
+                      - kind: ensure
+                        condition:
+                          kind: not
+                          condition:
+                            kind: below
+                            left: { kind: ref, component: flour }
+                            right: { kind: multiply, left: 2, right: { kind: payload, field: loaves } }
+                        code: bakery.short
+                        details:
+                          - { id: available, value: { kind: ref, component: flour } }
+                          - { id: needed, value: { kind: multiply, left: 2, right: { kind: payload, field: loaves } } }
+                      - kind: increment
+                        target: { kind: ref, component: flour }
+                        value: { kind: multiply, left: -2, right: { kind: payload, field: loaves } }
+                      - kind: ensure
+                        condition:
+                          kind: not
+                          condition:
+                            kind: below
+                            left: { kind: ref, component: starter }
+                            right: { kind: payload, field: loaves }
+                        code: bakery.short
+                        details:
+                          - { id: available, value: { kind: ref, component: starter } }
+                          - { id: needed, value: { kind: payload, field: loaves } }
+                      - kind: increment
+                        target: { kind: ref, component: starter }
+                        value: { kind: multiply, left: -1, right: { kind: payload, field: loaves } }
+                      - { kind: emit, name: baked, value: { kind: payload, field: loaves } }
+            handlers:
+              - code: bakery.short
+                kind: rejection
+                effects:
+                  - kind: emit
+                    name: missing
+                    value:
+                      kind: add
+                      left: { kind: reported, id: needed }
+                      right:
+                        kind: multiply
+                        left: { kind: reported, id: available }
+                        right: -1
+systems: []
