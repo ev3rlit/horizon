@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126d · 최종 배선에서 부품을 재사용하고 공유 제어 추적하기
+
+- `src/{member-access,music-members,audio-members,audio-graph-authoring,audio-stage,audio-graphs}.ts`에서 악보와 음향 그래프가 같은 `get/export/resolve` 연산으로 코어의 최종 주소를 읽는다. `audio-bus`, `audio-speaker`, `audio-control`과 `export audio-bus --emit stages`를 추가했다. 제어의 첫 선언은 `resolve`에서, 슬롯별 모든 사용처와 시간 상수는 `explain audio-control`에서 본다. `tests/{audio-members.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드 갱신.
+- 구현 전 3건 실패. 선택 옵션의 타입 축소를 수정하고 `node --import tsx --test packages/cli/tests/{audio-members,audio-stage,audio-graph,music-members,music-authoring,completion-conditions,command-schema}.test.ts` 29/29, 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 964개와 허용 1,345/거부 1,213건, 링크 117개 통과. 계곡 그래프를 펼쳐 다시 조립해 입력·처리 단계·출력·표본값을 대조했다. 미사용·삭제와 중첩 교체, 같은 슬롯을 서로 다른 시간 상수로 쓰는 두 위치를 검증했다.
+- 설치본 검사는 `613513e`로 별도 진행 중이다. 다음은 그래프별 제어값의 JSON Schema를 공개해 슬롯의 누락·초과·경계와 실제 `plan.sample` 판정이 독립 검사기에서 일치하는지 검증한다.
+
 ## 2026-12-20 KST · H126c · 단위가 있는 오디오 제어와 처리 단계
 
 - `src/{audio-stage,core-audio-graph,index}.ts`에서 공개 `audioControlSchema`와 `control`, `gain`, `pan`, `lowpass`, `compileAudioGraphResult`를 사용한다. `create audio-control`과 `create audio-stage`가 작은 단일 경로를 컴파일해 단위와 범위, 시간 정밀도를 검사한다. 별도 음원과 장치는 열지 않는다. `tests/{audio-stage.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 보강했다.

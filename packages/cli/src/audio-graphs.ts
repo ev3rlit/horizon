@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { audioGraphSchema, inspectAudioGraph } from './core-audio-graph.js'
+import { graphNames } from './audio-members.js'
 import { graphRecipes, graphParts } from './audio-graph-authoring.js'
 import { audioSummary, audioLocations, prepareGraph, sampleGraph } from './audio-plan.js'
 import { passThrough, readFile } from './contracts.js'
@@ -19,6 +20,7 @@ export const audioGraphs: Resource = {
   kind: 'audio-graph',
   aliases: ['audio-graphs'],
   identifier: id,
+  suggestions: { remove: graphNames },
   summary: 'Audio buses, parameter bindings and a terminal speaker',
   schemas: {
     'audio-graph': audioGraphSchema,

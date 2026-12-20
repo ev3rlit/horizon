@@ -17,6 +17,7 @@ import {
   speaker,
   type AudioStage,
 } from './core-audio-graph.js'
+import { controlAccess, controlUses } from './audio-members.js'
 import { EngineFault } from './core.js'
 import { passThrough } from './contracts.js'
 import { readOperand } from './input.js'
@@ -73,7 +74,10 @@ export const audioKnobs: Resource = {
   identifier: id,
   summary: 'A named audio parameter with a unit, bounds and response time',
   schemas: { 'audio-control': audioControl },
+  identifiers: controlAccess.identifiers,
   operations: [
+    ...controlAccess.operations,
+    controlUses,
     operation({
       verb: 'create',
       id: 'required',

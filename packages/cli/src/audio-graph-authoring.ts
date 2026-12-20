@@ -18,6 +18,7 @@ import {
   parseGraph,
   type AudioPart,
 } from './core-audio-graph.js'
+import { busAccess, speakerAccess } from './audio-members.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
 import { editChoice, orderedEditor, orderedOrigins, orderedParts } from './ordered-parts.js'
@@ -95,7 +96,9 @@ export const audioBuses: Resource = {
   identifier: id,
   summary: 'A recording or an ordered sum of buses feeding a sequence of audio stages',
   schemas: { 'audio-bus': audioBus, 'audio-stages': stages.schema },
+  identifiers: busAccess.identifiers,
   operations: [
+    ...busAccess.operations,
     operation({
       verb: 'create',
       id: 'required',
@@ -152,7 +155,9 @@ export const audioSpeakers: Resource = {
   identifier: id,
   summary: 'The terminal mix, volume and entrance and exit durations of an audio graph',
   schemas: { 'audio-speaker': audioSpeaker },
+  identifiers: speakerAccess.identifiers,
   operations: [
+    ...speakerAccess.operations,
     operation({
       verb: 'create',
       id: 'required',

@@ -1390,6 +1390,10 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
           '250ms',
         ],
       ],
+      ['valley-chain', ['export', 'audio-bus', 'river', '-f', valleyGraph, '--emit', 'stages']],
+      ['valley-out-source', ['resolve', 'audio-speaker', 'main', '-f', valleyGraph]],
+      ['valley-targets', ['get', 'audio-controls', '-f', valleyGraph]],
+      ['valley-uses', ['explain', 'audio-control', 'cutoff', '-f', valleyGraph]],
       ['valley-pan', ['create', 'audio-stage', '--mode', 'pan', '--value', '0']],
       ['preview-bus', ['create', 'audio-bus', 'preview', '--asset', 'wind']],
       [
@@ -2179,6 +2183,16 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     const valleyParts = byId.get('valley-copy').value.parts[0].parts
     assert.deepEqual(valleyParts[0].parts[0].stages[1], byId.get('valley-pan').value)
     assert.deepEqual(valleyParts[1].stages[0].value, byId.get('valley-control').value)
+    assert.deepEqual(byId.get('valley-chain').value, valleyParts[1].stages)
+    assert.deepEqual(byId.get('valley-out-source').value.source, ['parts', 2, 'bus'])
+    assert.deepEqual(byId.get('valley-targets').value[2], byId.get('valley-control').value)
+    assert.deepEqual(byId.get('valley-uses').value.uses[0].source.source, [
+      'parts',
+      1,
+      'stages',
+      0,
+      'value',
+    ])
     const soundscape = byId.get('valley-audio').value
     assert.deepEqual(soundscape.values, [4000, 0.4, 2150, -0.33, 0.7])
     assert.deepEqual(byId.get('valley-values').value, soundscape.values)

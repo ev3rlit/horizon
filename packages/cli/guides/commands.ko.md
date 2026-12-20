@@ -1687,6 +1687,29 @@ node -e "require('node:assert/strict').deepEqual(require('./valley-built.json'),
 - `create audio-control`의 `--unit normalized`는 기본 범위가 0~1, `ratio`는 −1~1이다. `Hz`는 `--min`과 `--max`를 모두 지정한다. `--tau`는 목표값에 접근하는 시간 상수이며 생략하면 즉시 적용한다. 같은 제어를 여러 곳에 쓸 때 범위는 같아야 하고 시간 상수는 달라도 된다.
 - `create audio-stage`에서 `--value`는 게인, 좌우 위치 또는 Hz 단위 주파수다. `--with`에는 제어 선언이나 측정식을 전달한다. `--resonance-db`는 `lowpass`에서만 유효하다. 각 단계의 단위와 범위는 엔진이 검사하며 원래 식은 그대로 보존한다.
 
+### 출력에 연결된 버스와 제어의 원문 찾기
+
+`get`은 현재 출력으로 이어지는 선언을 실행 순서대로 나열한다. `export`는 그중 하나를 다시 쓸 수 있게 꺼내고 `resolve`는 원문에서 해당 선언의 범위를 찾는다. 아래에서는 중첩과 교체가 끝난 그래프를 같은 소리를 내는 한 층으로 펼친다.
+
+```sh
+valleySource=examples/valley.audioGraph.yaml
+everlight get audio-buses -f "$valleySource" --pass-through > live-buses.json
+everlight export audio-speaker main -f "$valleySource" --pass-through |
+  everlight create audio-graph Flat --with live-buses.json --speaker - --pass-through > flat.audioGraph.json
+everlight query audio-graph -f flat.audioGraph.json --input examples/valley.levels.yaml --pass-through > flat-values.json
+everlight export audio-bus river -f "$valleySource" --emit stages --pass-through > river-stages.json
+everlight resolve audio-speaker main -f "$valleySource" --pass-through > main-origin.json
+everlight explain audio-control cutoff -f "$valleySource" --pass-through > cutoff-uses.json
+node -e "const a=require('node:assert/strict'), cutoff=require('./cutoff-uses.json')
+  a.deepEqual(require('./flat-values.json'),[4000,0.4,2150,-0.33,0.7])
+  a.deepEqual(require('./main-origin.json').source,['parts',2,'bus'])
+  a.equal(cutoff.slot,2)
+  a.deepEqual(cutoff.uses[0].control,require('./river-stages.json')[0].value)"
+```
+
+- `get audio-controls`, `export audio-control`, `resolve audio-control`은 슬롯마다 처음 연결된 제어를 사용한다. `explain audio-control`은 같은 슬롯을 쓰는 모든 처리 단계의 버스, 단계 번호, 시간 상수와 원문 범위를 보여준다.
+- `get audio-buses`에는 출력에 연결된 버스만 들어간다. `compile audio-graph --emit unused`로 나머지 버스 ID를 볼 수 있다. `compose audio-graph --remove`의 자동완성은 미사용 버스를 포함한다. 실제 제거 후 배선은 다시 검증한다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

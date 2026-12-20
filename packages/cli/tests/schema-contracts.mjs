@@ -1487,6 +1487,31 @@ try {
     const loud = structuredClone(output)
     loud.value.gain = 1.1
     sample(key('create', 'audio-speaker', 'response'), 'speaker gain above unity', loud, false)
+    const graphFile = args.slice(1)
+    for (const [kind, name] of [
+      ['audio-bus', 'river'],
+      ['audio-speaker', 'main'],
+      ['audio-control', 'cutoff'],
+    ]) {
+      const members = await success(['get', kind, ...graphFile])
+      const member = await success(['export', kind, name, ...graphFile])
+      assert.deepEqual(
+        members.value.find((v) => v.id === name),
+        member.value,
+      )
+      await success(['resolve', kind, name, ...graphFile])
+    }
+    const stages = await success(['export', 'audio-bus', 'river', ...graphFile, '--emit', 'stages'])
+    const uses = await success(['explain', 'audio-control', 'cutoff', ...graphFile])
+    assert.deepEqual(uses.value.uses[0].control, stages.value[0].value)
+    const invalidUse = structuredClone(uses)
+    invalidUse.value.uses = []
+    sample(
+      key('explain', 'audio-control', 'response'),
+      'a live slot without a binding',
+      invalidUse,
+      false,
+    )
     const controls = ['--input', examples + 'valley.levels.yaml']
     await success(['validate', ...args])
     const ir = await success(['validate', ...args, '--pass-through'])
