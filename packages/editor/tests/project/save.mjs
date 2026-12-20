@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { chmod } from 'node:fs/promises'
+import { chmod, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { parse } from 'yaml'
 import { scenario, shortcut, save } from './electron.mjs'
 import { fixture, forest, control, manifestName } from './fixture.mjs'
@@ -40,6 +41,28 @@ await scenario('save', async ({ start, tmp, dir }) => {
     await height.fill('520')
     await height.press('Enter')
     await loaded(page, 2)
+    const exported = join(dir, 'shared.workspace.json')
+    // Electron's DownloadItem owns this transfer. Select its destination in
+    // the test main process and wait for the actual filesystem completion.
+    await app.evaluate(({ session }, target) => {
+      globalThis.layoutExport = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve('no download'), 12000)
+        session.defaultSession.once('will-download', (_event, item) => {
+          item.setSavePath(target)
+          item.once('done', (_event, state) => {
+            clearTimeout(timer)
+            resolve(state)
+          })
+        })
+      })
+    }, exported)
+    await page.keyboard.press(shortcut + 'Shift+s')
+    assert.equal(await app.evaluate(() => globalThis.layoutExport), 'completed')
+    const text = await readFile(exported, 'utf8')
+    assert.ok(!text.includes(f.root) && !text.includes('session'))
+    assert.equal(JSON.parse(text).documents.world, forest)
+    assert.deepEqual(await read(forest), expected)
+    assert.ok((await stats(page)).dirty)
     await click(page, '프로젝트 메뉴')
     await click(page, '원본 저장')
     await saved(page, 2)

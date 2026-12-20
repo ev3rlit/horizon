@@ -148,6 +148,8 @@ export function mount(root: Root, initialProject: Project) {
         savedRevision: projects.savedRevision,
         layoutChanged: projects.layoutChanged,
         pending: projects.drafts,
+        external: projects.external?.kind,
+        diskHash: projects.file?.hash,
       }),
     })
   }

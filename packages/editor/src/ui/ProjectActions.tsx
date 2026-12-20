@@ -12,6 +12,7 @@ import {
 import { useRef } from 'react'
 import type { Projects } from '../host/projects'
 import { Button, Modal } from './controls'
+import { ExternalChange } from './ExternalChange'
 function SingleWorld({ projects, close }: { projects: Projects; close?: () => void }) {
   const input = useRef<HTMLInputElement>(null)
   return (
@@ -135,6 +136,11 @@ export function ProjectFeedback({ projects }: { projects: Projects }) {
         </div>
       </Modal>
     )
+  if (
+    projects.external &&
+    (!error || ['project.conflict', 'project.missing', 'project.changed'].includes(error.code))
+  )
+    return <ExternalChange projects={projects} change={projects.external} />
   return error ? (
     <div className="alert" role="alert">
       <AlertTriangle />

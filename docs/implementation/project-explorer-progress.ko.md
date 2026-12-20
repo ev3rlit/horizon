@@ -1,5 +1,13 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 14:02 KST · M1.4 · 통과
+
+- 원본·초안 저장은 a5047f7, 756c5e2다. `desktop/{project-io,project,editor-preload}.cjs`와 `src/{host/projects,model/reconcile,model/editor,ui/ExternalChange}`에서 감시 이벤트 묶기, 목록과 원본 재대조, 검증 후 장면 갱신, 취소와 비교·명시적 교체·사본 저장을 연결했다. 원래 경로 부재, 유일한 파일 식별값과 호환되는 확장자를 확인한 이동만 다시 연결한다. 편집기가 파일이나 Manifest를 이동·수정하는 기능은 없다. 월드 쓰기는 명시적인 원본 저장 또는 사본 저장만 수행한다.
+- [초기 감시 실패 5건](../../artifacts/editor/project-explorer/04-watch/red.log) 수정 후 `node --import tsx --test packages/editor/tests/project/external.test.mjs` [5/5](../../artifacts/editor/project-explorer/04-watch/reconcile.log). `npm --prefix packages/editor run test:project-watch` [개발](../../artifacts/editor/project-explorer/watch-dev-upLGBx/watch.json)·[독립 앱](../../artifacts/editor/project-explorer/watch-standalone-BwgoiT/watch.json)에서 별도 Node 프로세스로 파일 생성·수정·이동·삭제했다. 510 저장 직후 520 외부 변경은 한 번만 컴파일했다. [545와 535 비교](../../artifacts/editor/project-explorer/watch-standalone-BwgoiT/compare.png), 취소, 편집본 사본 저장, 검토 중 555로 다시 변경, 재검토 후 교체, [570 초안으로 이동](../../artifacts/editor/project-explorer/watch-standalone-BwgoiT/moved.png), 삭제 후 [장면 유지](../../artifacts/editor/project-explorer/watch-standalone-BwgoiT/deleted.png)까지 확인했다.
+- `EDITOR_BUILD_ROOT="$build" EDITOR_MODE=standalone NATIVE_GPU=1`을 export하고 [명령](../../artifacts/editor/project-explorer/04-watch/standalone-transfer.cmd)으로 재생성한다. [격리 빌드](../../artifacts/editor/project-explorer/04-watch/build.log) 후 첫 시험의 [브라우저 download 대기](../../artifacts/editor/project-explorer/04-watch/standalone.log)는 Electron에서 만료됐다. 제품 변경 없이 시험에서 Electron DownloadItem 대상 지정과 완료를 관찰했다. [재실행](../../artifacts/editor/project-explorer/04-watch/standalone-transfer.log) WebGPU 실기 성공. Cmd+Shift+S의 [공유 배치](../../artifacts/editor/project-explorer/save-standalone-MnKoqF/shared.workspace.json)에 상대 경로만 남고 원본 510과 미저장 520을 유지했다. [종료 6건](../../artifacts/editor/project-explorer/leave-standalone-tZtSFM/outcomes.json)도 통과했다.
+- [에디터 검사·75건·프로젝트 45건·빌드](../../artifacts/editor/project-explorer/04-watch/regression.log), `export PROJECT_EVIDENCE=1 PRODUCTION=1` 후 `npm --prefix packages/editor run test:leave`와 roundtrip, drafts, position, tools의 [Chrome 회귀 시험](../../artifacts/editor/project-explorer/04-watch/browser.log) 통과. 마지막 검사와 교체 사이의 경쟁 가능성은 남는다.
+- 다음 명령은 `node --import tsx --test packages/editor/tests/project/profile.test.mjs`다. 같은 프로필로 정상 종료 후 다시 열고 디스크 변경과 잘못된 복원 입력을 검증한다.
+
 ## 2026-12-20 13:54 KST · M1.4 · 진행 중
 
 - `src/model/{pending,editor}.ts`에서 도구가 만든 초안을 기존 명령으로 합성해 한 번에 검증한다. 원본 교체 실패 시 시각화와 이력을 이전 리비전으로 유지하며 초안도 보존한다. `App`, `ProjectActions`, `Explorer`, `host/projects`, `desktop/editor-{window,preload}.cjs`에서 저장 경로, 새 파일 전용 사본 저장, 정상 닫기·종료 승인을 연결했다. 확인되지 않은 게임 UI 선언은 별도 저장이 필요하다.

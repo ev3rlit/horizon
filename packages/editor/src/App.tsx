@@ -652,7 +652,7 @@ export function App({
               ),
             )}
           <ProjectFeedback projects={projects} />
-          {editor.error && !projects.error && (
+          {editor.error && !projects.error && !projects.external && (
             <div className="alert" role="alert">
               <AlertTriangle />
               <div>

@@ -137,11 +137,37 @@ async function snapshot(io, project, file) {
 }
 async function read(io, project, file) {
   const { value } = await snapshot(io, project, file)
-  let documentId = project.documents.get(file)
-  if (!documentId) {
-    documentId = 'doc-' + randomUUID()
-    project.documents.set(file, documentId)
+  const documentId = project.documents.get(file)?.documentId ?? 'doc-' + randomUUID()
+  project.documents.set(file, { documentId, identity: value.identity })
+  return { ...value, documentId }
+}
+// Relink a handle after an external move. There is no file move operation
+// exposed to the renderer. Equal contents and filenames are insufficient.
+async function relink(io, project, command, active) {
+  const { documentId, from, path: file } = command
+  const prior = project.documents.get(from)
+  const invalid = () => fail('identity', '이동한 파일의 동일성을 확인할 수 없습니다. 다시 열어 주세요.')
+  if (
+    !prior ||
+    prior.documentId !== documentId ||
+    prior.identity !== command.identity ||
+    from === manifest ||
+    file === manifest ||
+    /\.json$/i.test(from) !== /\.json$/i.test(file)
+  )
+    invalid()
+  const { value, stat } = await snapshot(io, project, file)
+  if (stat.nlink !== 1n || !stat.ino || value.identity !== prior.identity) invalid()
+  try {
+    await resolveInside(io, project, from)
+    invalid()
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
   }
+  active()
+  if (prior !== project.documents.get(from)) invalid()
+  project.documents.delete(from)
+  project.documents.set(file, prior)
   return { ...value, documentId }
 }
 function hasAnnotations(doc) {
@@ -188,7 +214,7 @@ async function write(io, project, request, active) {
   if (
     file === manifest ||
     typeof documentId !== 'string' ||
-    project.documents.get(file) !== documentId ||
+    project.documents.get(file)?.documentId !== documentId ||
     !Number.isSafeInteger(revision) ||
     revision < 0
   )
@@ -206,11 +232,12 @@ async function write(io, project, request, active) {
   const { target, stat, value } = await check()
   world(value.text, file, true)
   const stored = await replaceFile(target, text, { mode: Number(stat.mode) }, check, io)
+  project.documents.set(file, { documentId, identity: identity(stored) })
   return { documentId, revision, path: file, hash: hash(text), identity: identity(stored) }
 }
 async function saveCopy(io, project, command, select, active) {
   const { path: file, documentId, text } = command
-  if (!documentId || project.documents.get(file) !== documentId || file === manifest)
+  if (!documentId || project.documents.get(file)?.documentId !== documentId || file === manifest)
     fail('document', '현재 월드의 사본만 저장할 수 있습니다.')
   world(text, file)
   const ext = path.extname(file)
@@ -237,6 +264,7 @@ async function saveCopy(io, project, command, select, active) {
   return path.basename(target)
 }
 module.exports = {
+  relink,
   manifest,
   ProjectFault,
   fail,

@@ -5,6 +5,7 @@ import type { Editor } from '../model/editor'
 import { checkpoint } from '../model/changes'
 import { encodeWorld, planSave } from '../model/storage'
 import { pendingPlan } from '../model/pending'
+import { inspectDisk, invalid, locate, missing, type Conflict, type External } from '../model/reconcile'
 import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
 import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
@@ -28,6 +29,11 @@ export class Projects {
   focusPath?: string
   opening = false
   savedRevision = 0
+  external?: External
+  private timer?: ReturnType<typeof setTimeout>
+  private scanning?: Promise<void>
+  private rescan = false
+  private refreshing = false
   private writes?: Promise<boolean>
   get saving() {
     return !!this.writes
@@ -38,6 +44,13 @@ export class Projects {
   prompt?: Prompt
   private saved: World
   private layout: ReturnType<typeof checkpoint>
+  private lastGame?: { saved: World; world: World; dirty: boolean }
+  private lastDesk?: {
+    saved: ReturnType<typeof checkpoint>
+    workspace: Editor['workspace']
+    notes: Editor['notes']
+    dirty: boolean
+  }
   private generation = 0
   private stop?: () => void
   constructor(
@@ -54,14 +67,27 @@ export class Projects {
       }
       if (event.session !== this.folder?.session) return
       if (event.kind === 'error') this.report(new EngineFault(event.error))
-      else void this.refresh()
+      else this.changed()
     })
   }
   get dirty() {
-    return !sameData(this.saved, this.editor.game.world)
+    const { world } = this.editor.game
+    if (!this.lastGame || this.lastGame.saved !== this.saved || this.lastGame.world !== world)
+      this.lastGame = { saved: this.saved, world, dirty: !sameData(this.saved, world) }
+    return this.lastGame.dirty
   }
   get layoutChanged() {
-    return !sameData(this.layout, checkpoint(this.editor))
+    const { workspace, notes } = this.editor
+    const last = this.lastDesk
+    if (last && last.saved === this.layout && last.workspace === workspace && last.notes === notes)
+      return last.dirty
+    this.lastDesk = {
+      saved: this.layout,
+      workspace,
+      notes,
+      dirty: !sameData(this.layout, checkpoint(this.editor)),
+    }
+    return this.lastDesk.dirty
   }
   get drafts() {
     return this.editor.pendingCount + this.editor.unsavedWidgets
@@ -122,6 +148,7 @@ export class Projects {
         identity: receipt.identity,
         readOnly: false,
       }
+      this.external = undefined
       this.saved = game.world
       editor.original = { name: plan.path, text: plan.text }
       this.savedRevision = plan.revision
@@ -150,7 +177,10 @@ export class Projects {
     try {
       return await job
     } finally {
-      if (this.writes === job) this.writes = undefined
+      if (this.writes === job) {
+        this.writes = undefined
+        this.changed()
+      }
       editor.notify()
     }
   }
@@ -179,7 +209,10 @@ export class Projects {
     const folder = this.folder
     if (!this.host || !folder || this.opening) return
     this.report()
-    if (this.file?.path === path) return
+    if (this.file?.path === path) {
+      if (this.external) await this.refresh()
+      return
+    }
     const generation = ++this.generation
     this.opening = true
     this.editor.notify()
@@ -196,6 +229,7 @@ export class Projects {
     } finally {
       this.opening = false
       this.editor.notify()
+      if (this.refreshing) this.changed()
     }
   }
   private async close({ id, reason }: { id: string; reason: string }) {
@@ -209,6 +243,7 @@ export class Projects {
       this.report(error)
     } finally {
       this.closing = false
+      if (this.refreshing && !allow) this.changed()
       await host.run({ kind: 'leave', id, allow }).catch((error) => this.report(error))
     }
   }
@@ -229,16 +264,144 @@ export class Projects {
     this.prompt = undefined
     this.editor.notify()
   }
+  private changed() {
+    // Coalesce filesystem bursts, including our own temporary-file changes.
+    if (this.timer || !this.folder) return
+    this.timer = setTimeout(() => {
+      this.timer = undefined
+      void this.refresh()
+    }, 85)
+  }
   async refresh() {
-    const folder = this.folder
-    if (!folder || !this.host) return
+    this.rescan = true
+    if (this.scanning) return this.scanning
+    const reconcile = async () => {
+      while (this.rescan) {
+        this.rescan = false
+        await this.scan()
+      }
+    }
+    this.scanning = reconcile()
     try {
-      const entries = await request(this.host, { kind: 'list', session: folder.session })
-      if (folder !== this.folder) return
-      folder.entries = entries
-      this.editor.notify()
+      await this.scanning
+    } finally {
+      this.scanning = undefined
+    }
+  }
+  private async scan() {
+    const { folder, host, editor } = this
+    let base = this.file
+    if (!folder || !host || !base) return
+    const current = () => this.folder === folder && this.file === base && this.editor === editor
+    const blocked = () => {
+      if (!current()) return true
+      if (!this.saving && !this.opening && !this.closing && !editor.busy) return false
+      this.refreshing = true
+      if (editor.busy)
+        void editor.settled().then(() => {
+          if (current()) this.changed()
+        })
+      return true
+    }
+    if (blocked()) return
+    this.refreshing = false
+    try {
+      const { session } = folder
+      const entries = await request(host, { kind: 'list', session })
+      if (blocked()) return
+      if (!sameData(folder.entries, entries)) {
+        folder.entries = entries
+        editor.notify()
+      }
+      const path = locate(base, entries)
+      if (!path) {
+        this.external = missing(base.path)
+        return
+      }
+      let disk: Snapshot
+      if (path !== base.path) {
+        const { documentId, identity } = base
+        disk = await request(host, {
+          kind: 'relink',
+          session,
+          path,
+          from: base.path,
+          documentId,
+          identity,
+        })
+        if (!current()) return
+        this.file = base = { ...base, path }
+        editor.relink(path)
+        this.layout = {
+          ...this.layout,
+          workspace: {
+            ...this.layout.workspace,
+            documents: { ...this.layout.workspace.documents, world: path },
+          },
+        }
+        folder.explorer.expanded = [...new Set([...folder.explorer.expanded, ...parents(path)])]
+        if (blocked()) return
+      } else disk = await request(host, { kind: 'read', session, path })
+      if (blocked()) return
+      const change = inspectDisk(base, disk, this.dirty || this.drafts > 0)
+      switch (change.kind) {
+        case 'same':
+          this.file = disk
+          this.external = undefined
+          break
+        case 'update':
+          await this.installDisk(disk, change.world)
+          break
+        default:
+          this.external = change
+      }
     } catch (error) {
-      if (folder === this.folder) this.report(error)
+      if (current()) this.external = invalid(error)
+    } finally {
+      if (this.editor === editor) editor.notify()
+    }
+  }
+  private async installDisk(file: Snapshot, world: World) {
+    const { editor } = this
+    const result = await editor.reload(world, { name: file.path, text: file.text })
+    if (editor !== this.editor) return false
+    if (!result.ok) {
+      this.external = invalid(new EngineFault(result.error))
+      return false
+    }
+    this.file = file
+    this.saved = editor.game.world
+    this.savedRevision = editor.game.revision
+    this.external = undefined
+    this.report()
+    return true
+  }
+  async reload(review: Conflict) {
+    const { folder, host, file } = this
+    if (!folder || !host || !file || !review || this.opening || this.saving || this.editor.busy)
+      return false
+    this.opening = true
+    this.editor.notify()
+    try {
+      const disk = await request(host, { kind: 'read', session: folder.session, path: file.path })
+      if (file !== this.file || folder !== this.folder) return false
+      if (
+        review.disk.documentId !== disk.documentId ||
+        review.disk.hash !== disk.hash ||
+        review.disk.identity !== disk.identity
+      ) {
+        const current = inspectDisk(file, disk, true)
+        this.external = current.kind === 'same' || current.kind === 'update' ? undefined : current
+        return false
+      }
+      return await this.installDisk(disk, openWorld(disk).world)
+    } catch (error) {
+      if (this.file === file) this.external = invalid(error)
+      return false
+    } finally {
+      this.opening = false
+      this.editor.notify()
+      if (this.refreshing) this.changed()
     }
   }
   async choose() {
@@ -275,6 +438,7 @@ export class Projects {
       if (candidate) await host.run({ kind: 'release', session: candidate }).catch(() => {})
       this.opening = false
       this.editor.notify()
+      if (this.refreshing) this.changed()
     }
   }
   async single(file: File) {
@@ -294,6 +458,7 @@ export class Projects {
     } finally {
       this.opening = false
       this.editor.notify()
+      if (this.refreshing) this.changed()
     }
   }
   private async replace(
@@ -316,6 +481,7 @@ export class Projects {
       this.folder = folder
       this.focusPath = folder && folder === previous ? file.path : undefined
       this.file = 'documentId' in file ? file : undefined
+      this.external = undefined
       this.editor = next.editor
       this.saved = this.editor.game.world
       this.savedRevision = 0
@@ -328,6 +494,7 @@ export class Projects {
       if (folder && folder !== previous && this.host) {
         try {
           await request(this.host, { kind: 'watch', session: folder.session })
+          this.changed()
         } catch (error) {
           this.report(error)
         }
@@ -339,6 +506,7 @@ export class Projects {
   }
   dispose() {
     this.generation++
+    if (this.timer) clearTimeout(this.timer)
     this.stop?.()
     this.answer(false)
     const folder = this.folder

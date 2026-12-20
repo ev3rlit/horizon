@@ -449,6 +449,27 @@ export class Editor {
   async settled() {
     return this.pending ?? ok(undefined)
   }
+  relink(path: string) {
+    const update = (ws: Workspace) => ({ ...ws, documents: { ...ws.documents, world: path } })
+    this.workspace = defineWorkspace(update(this.workspace))
+    for (const snapshot of [...this.past, ...this.future])
+      snapshot.workspace = update(snapshot.workspace)
+    if (this.original) this.original = { ...this.original, name: path }
+    this.layoutRevision++
+    this.group = undefined
+    this.notify()
+  }
+  reload(world: World, original: { name: string; text: string }) {
+    if (this.busy) return this.locked()
+    const next = { ...this.game, world, revision: this.game.revision + 1 }
+    return this.publish(next, 'reload', undefined, () => {
+      this.clearDrafts()
+      this.history.clear()
+      this.signalSources.clear()
+      this.group = undefined
+      this.original = original
+    })
+  }
   private clearDrafts() {
     this.drafts.clear()
     this.copies.clear()

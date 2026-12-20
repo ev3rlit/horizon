@@ -9,6 +9,7 @@ const {
   read,
   write,
   saveCopy,
+  relink,
 } = require('./project-io.cjs')
 
 function problem(error) {
@@ -122,6 +123,9 @@ function createProjectHost({ select, copy, notify, io = fs.promises, watch = obs
         return read(io, project, command.path)
       case 'copy':
         return saveCopy(io, project, command, copy, () => requireSession(id))
+      case 'relink':
+        await writes
+        return relink(io, requireSession(id), command, () => requireSession(id))
       case 'write': {
         const job = writes.then(() => write(io, requireSession(id), command, () => requireSession(id)))
         writes = job.catch(() => {})

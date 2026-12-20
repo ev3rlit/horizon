@@ -7,6 +7,7 @@ const allowed = new Set([
   'activate',
   'release',
   'list',
+  'relink',
   'read',
   'write',
   'copy',

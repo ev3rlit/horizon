@@ -5,6 +5,46 @@
   display: flex;
   position: relative;
 }
+.alert.external {
+  background: #32291e;
+  border-color: #715332;
+  flex-wrap: wrap;
+}
+.alert.external .project-choices {
+  margin-left: auto;
+  gap: 2px;
+}
+.alert.external code,
+.alert.external svg {
+  color: var(--warm);
+}
+.alert.external small {
+  display: block;
+  max-width: 40em;
+}
+.alert.external.collapsed {
+  left: auto;
+  right: 14px;
+  transform: none;
+  padding: 8px 12px;
+}
+dialog:has(.external-review) {
+  width: min(600px, 94vw);
+}
+.external-review > code {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
+}
+.external-review .diff-list {
+  max-height: 40vh;
+  overflow: auto;
+  user-select: text;
+}
+.external-review p {
+  margin: 10px 0;
+  color: var(--warm);
+}
 .button.open-project {
   flex: 0 1 auto;
   min-width: 72px;

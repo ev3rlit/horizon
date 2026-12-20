@@ -121,13 +121,19 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
   const filtering = !!query.trim()
   const status = projects.saving
     ? '저장 중…'
-    : projects.dirty
-      ? '수정됨'
-      : projects.drafts
-        ? '입력 중'
-        : current?.readOnly
-          ? '읽기 전용'
-          : '저장됨'
+    : projects.external
+      ? projects.external.kind === 'missing'
+        ? '원본 없음'
+        : projects.external.kind === 'invalid'
+          ? '읽기 실패'
+          : '충돌'
+      : projects.dirty
+        ? '수정됨'
+        : projects.drafts
+          ? '입력 중'
+          : current?.readOnly
+            ? '읽기 전용'
+            : '저장됨'
   useLayoutEffect(() => {
     const dest = focus.current
     projects.focusPath = undefined
@@ -256,8 +262,12 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
                   <small className="tree-failed">오류</small>
                 ) : (
                   active && (
-                    <small className={projects.dirty || projects.drafts ? 'tree-modified' : ''}>
-                      {projects.dirty || projects.drafts ? status : '열림'}
+                    <small
+                      className={
+                        projects.dirty || projects.drafts || projects.external ? 'tree-modified' : ''
+                      }
+                    >
+                      {projects.dirty || projects.drafts || projects.external ? status : '열림'}
                     </small>
                   )
                 )}

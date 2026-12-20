@@ -29,6 +29,7 @@ type Commands = {
   choose: [object, Scope & { manifest?: string }]
   list: [Scope, FileEntry[]]
   read: [Scope & { path: string }, Snapshot]
+  relink: [Scope & Pick<Snapshot, 'documentId' | 'path' | 'identity'> & { from: string }, Snapshot]
   write: [Write, Receipt]
   copy: [Pick<Write, 'session' | 'documentId' | 'path' | 'text'>, string]
   ready: [object, void]

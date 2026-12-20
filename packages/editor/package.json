@@ -17,6 +17,7 @@
     "test:explorer": "node tests/project/explorer.mjs",
     "test:project-save": "node tests/project/save.mjs",
     "test:project-leave": "node tests/project/leave.mjs",
+    "test:project-watch": "node tests/project/watch.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "test:spatial": "node tests/spatial.mjs",
