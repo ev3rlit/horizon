@@ -878,6 +878,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'leg-timeline',
+      verb: 'trace',
+      resource: { kind: 'constraint', id: '0' },
+      arguments: { file: legRigFile, timeline: timesFile },
+    },
+    {
+      ...request,
       requestId: 'leg-contact',
       verb: 'inspect',
       resource: { kind: 'rig' },
@@ -1872,6 +1879,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('view-key').value.camera[1].eye, lookout.eye)
     assert.equal(byId.get('view-recall').value.frame.t, 1)
     assert.deepEqual(byId.get('view-recall').value.frame.pose.eye, lookout.eye)
+    const legFrames = byId.get('leg-timeline').value.frames
+    assert.deepEqual(legFrames[0], legFrames[2])
+    assert.equal(legFrames[1].contact.clearance, 0.09)
+    assert.equal(legFrames[1].result.status, 'reached')
     assert.deepEqual(byId.get('leg-project').value, legGoal)
     assert.deepEqual(byId.get('leg-attach').value, linkedStep)
     assert.deepEqual(byId.get('leg-contact').value.contacts[0].position, [2, 0.5, 1])

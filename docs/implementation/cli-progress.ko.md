@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H120b · 선언 번호별 시간축에서 접촉과 실제 끝 관절 읽기
+
+- `packages/cli/src/{rig-source,rigs,rig-trace,constraint-authoring}.ts`, `tests/{constraint-timeline.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `trace constraint 0 -f walk.yaml --timeline times.yaml`과 `trace rig`가 시간·입력 식·취소·실패 위치 처리를 공유한다. 전자는 엔진 `plan.trace`의 도달 정보와 해당하는 접촉만 선언 번호로 연결한다. 후자는 기존 `readInto`와 단일 버퍼를 유지한다.
+- 구현 전 4건 실패. 공유 지면을 별칭으로 출력한 YAML 입력 2건은 엔진의 `declarationWriter`로 작성하도록 바꿨다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{constraint-timeline,rig-trace,rig-constraints,project-constraint,rig,rig-replace}.test.ts` 20건, `{constraint-timeline,rig-trace,completion-conditions,command-schema}` 21건 통과. 의존 순서 1→0의 서로 다른 두 접촉, 반복·역순 시각, 4,096개 결과의 재사용 한도와 취소, 실패한 다른 제약의 위치를 확인했다. `npm --prefix packages/cli run test:schemas` 792개 컴파일·981건 승인·989건 거부. 안내서 예제와 링크 93개 통과.
+- `vfx-sequence-isolated.path`가 가리키는 엔진 세션의 패키지에서 `inspection`·`animation`·`vfx` 세 원본 트리와 현재 작업본의 일치를 확인했다. 다음은 해당 tarball로 H120의 설치본을 확인하고 `everlight-engine/vfx`의 구성·발생·시간별 읽기를 실제 검사기와 대조한다.
+
 ## 2026-12-20 KST · H120a · 지면 투영과 발바닥의 법선 정렬
 
 - `packages/cli/src/{core-animation,project-constraint,constraint-authoring}.ts`, `tests/{project-constraint.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/free-step.rig.yaml`, `README.md`와 `guides/commands.ko.md`. `compose constraint --surface … --drive lift --align-to-normal y`는 공개 `projectOn`·`alignToNormal`·`footIK`를 사용한다. 반경과 다른 발목 간격은 거리 식이나 채널로 지정한다. `export constraint 0 --emit reach|surface|clearance`로 조각을 재사용한다. 채널·영벡터·음수 간격의 물리 검사는 리그에 연결하거나 해당 자세를 읽을 때 이뤄진다.

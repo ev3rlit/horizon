@@ -889,6 +889,28 @@ node -e "const a=require('node:assert/strict')
 - 투영만 선언한 뒤 `compose constraint --stdin --align-to-normal y`로 정렬을 추가해도 된다. `--vector '[0,1,0]'`은 직접 지정한 로컬 축이다. `export constraint 0 --emit reach`는 투영 전 제약을, `--emit surface`와 `--emit clearance`는 그 조각을 추출한다.
 - `compose rig --with`에서 관절·채널·좌표계·축·고정 간격의 유효성을 확인한다. 채널의 음수 간격과 격자 밖의 목표는 해당 시각을 읽을 때 드러난다. `contacts[].position`은 지면 표본이고 `goal`은 간격을 반영한 목표다. 실제 발바닥 위치와의 차이는 위 예제처럼 따로 확인한다. 이 연산은 한 점을 기준으로 정렬하며 마찰이나 몸 전체의 균형을 계산하지 않는다.
 
+### 한 제약의 접촉과 도달 상태를 여러 시각에서 비교하기
+
+[앞에서 만든 보행 리그](#발바닥을-경사로에-맞추기)의 제약 0을 중간, 처음, 끝, 중간 순서로 읽는다. 시각은 입력 순서를 따르며 반복할 수 있다.
+
+```sh
+printf '%s\n' '[{"at":"500ms"},{"at":0},{"at":"1s"},{"at":0.5}]' |
+  everlight trace constraint 0 -f dock-step.rig.json --timeline - --pass-through > foot-path.json
+printf '%s\n' '[{"at":"250ms"},{"at":"750ms"}]' |
+  everlight trace constraint 0 -f examples/grab.rig.yaml --timeline - --pass-through > hand-path.json
+node -e "const a=require('node:assert/strict'), leg=require('./foot-path.json')
+  a.equal(leg.tip,'Ankle')
+  a.deepEqual(leg.frames.map(f=>f.contact.clearance),[0.252,0.09,0.09,0.252])
+  a.deepEqual(leg.frames[0],leg.frames[3])
+  const hand=require('./hand-path.json')
+  a.deepEqual(hand.frames.map(f=>f.result.status),['reached','clamped'])
+  a.equal(hand.frames[1].result.residual,1)
+  a.equal(hand.frames[1].contact,undefined)"
+```
+
+- 제약 번호는 원본 선언에서 0부터 센다. 각 항목의 `tip`은 계산된 끝 관절 자세, `result`는 해당 제약의 도달 상태다. 지면에 투영한 제약에서만 `contact`가 나온다. 여러 제약의 실행 순서가 달라져도 선언 번호를 기준으로 연결한다.
+- `trace rig`와 같은 `rig-timeline` 입력을 받는다. 최대 4,096개 시각과 각 시각의 선택적 `driver` 식을 지정할 수 있다. `get schema constraint-timeline`으로 응답 본문을 확인한다. 중간에 리그 계산이 실패하면 `observed.sample`과 `observed.time`으로 첫 실패 지점을 확인한다. 계산 도중 취소하거나 실패하면 앞선 자세도 출력하지 않는다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

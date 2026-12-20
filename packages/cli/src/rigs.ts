@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { quantitySchema } from './core.js'
-import { compileRigResult, constraintSchema, inspectRig, rigSchema } from './core-animation.js'
+import { constraintSchema, inspectRig, rigSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readSource, source, type Source } from './input.js'
+import { comparisonInputs, located, source } from './input.js'
 import {
   constraintTrace,
   contactSample,
@@ -16,10 +16,11 @@ import {
 import { overlaidSource } from './locations.js'
 import { driverFields, driverConditions, driverInput } from './motion-driver.js'
 import { elapsed } from './program.js'
-import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
+import { reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { rigRecipes } from './rig-authoring.js'
-import { jointTrace, timeline, traceJoint } from './rig-trace.js'
+import { jointTrace, timeline, timelineFile, traceJoint } from './rig-trace.js'
+import { prepareRig } from './rig-source.js'
 
 const { kind, skeleton, motion } = rigSchema.shape
 const input = z.strictObject({ ...source, passThrough })
@@ -28,12 +29,6 @@ const sample = input.extend({
   ...driverFields,
 })
 
-async function prepare(env: Environment, args: Source) {
-  const doc = await readSource(env, args)
-  const plan = doc.interpret((raw) => unwrap(compileRigResult(raw)))
-  return { doc, plan }
-}
-
 async function read(
   env: Environment,
   args: z.output<typeof sample> & { trace?: boolean },
@@ -41,7 +36,7 @@ async function read(
 ) {
   const time = elapsed(args.at ?? '0')
   const files = comparisonInputs(env)
-  const { doc, plan } = await prepare(files, args)
+  const { doc, plan } = await prepareRig(files, args)
   requireJoint(plan.rest, joint)
   if (!plan.driver && (args.driver !== undefined || args.measure)) {
     const option = args.measure ? 'measure' : 'driver'
@@ -80,7 +75,7 @@ export const rigs: Resource = {
   suggestions: {
     async joint({ env, file }) {
       if (!file || file === '-') return []
-      return (await prepare(env, { file })).plan.order
+      return (await prepareRig(env, { file })).plan.order
     },
   },
   operations: [
@@ -91,12 +86,12 @@ export const rigs: Resource = {
       summary: 'Read one joint over a complete ordered list of times and optional driver measures',
       args: input.extend({
         joint: jointId,
-        timeline: inputFile('1–4096 samples in rig-timeline format (- for stdin)'),
+        timeline: timelineFile,
       }),
       result: jointTrace,
       async run({ env }, args) {
         const files = comparisonInputs(env)
-        return traceJoint(files, await prepare(files, args), args)
+        return traceJoint(files, await prepareRig(files, args), args)
       },
     }),
     operation({
@@ -106,7 +101,7 @@ export const rigs: Resource = {
       args: input,
       result: z.union([rigSchema, rigSummary.extend({ valid: z.literal(true), kind })]),
       async run({ env }, args) {
-        const { plan } = await prepare(env, args)
+        const { plan } = await prepareRig(env, args)
         return args.passThrough ? plan.ir : { kind: plan.ir.kind, valid: true, ...inspectRig(plan) }
       },
     }),
@@ -130,7 +125,7 @@ export const rigs: Resource = {
         constraintTrace.shape.steps,
       ]),
       async run({ env }, args) {
-        const { plan } = await prepare(env, args)
+        const { plan } = await prepareRig(env, args)
         switch (args.emit) {
           case 'motion':
           case 'skeleton':

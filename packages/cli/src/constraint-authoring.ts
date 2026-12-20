@@ -12,7 +12,16 @@ import {
 } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
 import { projectConstraint } from './project-constraint.js'
-import { located, readOperand, readSource, source, type SourceDocument } from './input.js'
+import {
+  comparisonInputs,
+  located,
+  readOperand,
+  readSource,
+  source,
+  type SourceDocument,
+} from './input.js'
+import { prepareRig } from './rig-source.js'
+import { reachTimeline, timelineFile, traceReach } from './rig-trace.js'
 import { orderedOrigins, orderedParts } from './ordered-parts.js'
 import { reject, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -24,6 +33,13 @@ const { target, outside } = constraintSchema.shape
 const list = rigSchema.shape.constraints.unwrap()
 const parts = orderedParts(constraintSchema, list)
 const empty = z.tuple([])
+
+function indexOfConstraint(id: string, count: number) {
+  const index = Number(id)
+  if (index >= count)
+    reject('constraint.missing', ['resource', 'id'], '제약의 선언 번호를 확인하세요.', { id, count })
+  return index
+}
 
 function declarations(doc: SourceDocument) {
   return doc.interpret(rigSchema.parse).constraints ?? []
@@ -81,6 +97,7 @@ export const constraintResources: Resource[] = [
     schemas: {
       constraint: constraintSchema,
       projection: projectionSchema,
+      'constraint-timeline': reachTimeline,
       'constraint-part': z.union([parts.schema, empty]),
     },
     identifier: z
@@ -109,6 +126,21 @@ export const constraintResources: Resource[] = [
       projectConstraint,
       operation({
         ...readFile,
+        verb: 'trace',
+        id: 'required',
+        summary:
+          'Trace one declared constraint, actual tip and optional contact over an ordered timeline',
+        args: input.extend({ timeline: timelineFile }),
+        result: reachTimeline,
+        async run({ env, command }, args) {
+          const files = comparisonInputs(env)
+          const linked = await prepareRig(files, args)
+          const index = indexOfConstraint(command.resource.id!, linked.plan.ir.constraints?.length ?? 0)
+          return traceReach(files, linked, args.timeline, index)
+        },
+      }),
+      operation({
+        ...readFile,
         verb: 'get',
         summary: 'List declared constraints before resolving joint references',
         args: input,
@@ -134,12 +166,7 @@ export const constraintResources: Resource[] = [
         async run({ env, command }, args) {
           const rows = declarations(await readSource(env, args))
           const id = command.resource.id!
-          const item = rows[Number(id)]
-          if (!item)
-            reject('constraint.missing', ['resource', 'id'], '제약의 선언 번호를 확인하세요.', {
-              id,
-              count: rows.length,
-            })
+          const item = rows[indexOfConstraint(id, rows.length)]
           if (args.emit === 'chain') return item.chain
           if (args.emit === 'reach') return reach(item.chain, item.target, item.outside)
           if (args.emit === 'surface' || args.emit === 'clearance') {

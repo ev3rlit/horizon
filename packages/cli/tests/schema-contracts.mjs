@@ -921,6 +921,18 @@ try {
         operand(step.value),
       )
       assert.deepEqual(trace.value.contacts[0].position, [2, 0.5, 1])
+      const record = await success(['trace', 'constraint', '0', '--stdin', '--timeline', 'leg.yaml'], {
+        ...operand(step.value),
+        read: async () => '- at: 500ms\n- at: 0\n- at: 500ms\n',
+      })
+      assert.deepEqual(record.value.frames[0].contact, trace.value.contacts[0])
+      assert.deepEqual(record.value.frames[0].tip, trace.value.pose.joints.Ankle)
+      const badTip = structuredClone(record)
+      badTip.value.frames[1].tip.position.pop()
+      sample(key('trace', 'constraint', 'response'), 'missing tip coordinate', badTip, false)
+      const badContact = structuredClone(record)
+      badContact.value.frames[1].contact.clearance = -1
+      sample(key('trace', 'constraint', 'response'), 'negative clearance', badContact, false)
       const noTerrain = structuredClone(foot)
       delete noTerrain.value.projection
       sample(key('compose', 'constraint', 'response'), 'missing projection', noTerrain, false)
