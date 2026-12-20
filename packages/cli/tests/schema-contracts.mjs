@@ -1412,6 +1412,36 @@ try {
     },
   )
   {
+    const args = ['audio-graph', '-f', examples + 'valley.audioGraph.yaml']
+    const controls = ['--input', examples + 'valley.levels.yaml']
+    await success(['validate', ...args])
+    const ir = await success(['validate', ...args, '--pass-through'])
+    assert.deepEqual((await success(['compile', ...args])).value, ir.value)
+    const queried = await success(['query', ...args, ...controls])
+    const view = await success(['inspect', ...args, ...controls])
+    assert.deepEqual(view.value.values, queried.value)
+    for (const field of ['buses', 'controls', 'assets', 'unused', 'output', 'steps'])
+      assert.deepEqual(
+        (await success(['compile', ...args, '--emit', field])).value,
+        view.value.graph[field],
+      )
+    const locations = await success(['explain', ...args])
+    const badSource = structuredClone(locations)
+    badSource.value.controls[0].source.end.offset = -1
+    sample(key('explain', 'audio-graph', 'response'), 'negative graph source span', badSource, false)
+    const badSlot = structuredClone(view)
+    badSlot.value.graph.buses[0].stages[0].value.slot = -1
+    sample(key('inspect', 'audio-graph', 'response'), 'negative control slot', badSlot, false)
+    const conflict = request(['inspect', ...args, ...controls])
+    conflict.arguments.inspector = 'board.yaml'
+    sample(
+      key('inspect', 'audio-graph', 'command'),
+      'simultaneous inspection and control input',
+      conflict,
+      false,
+    )
+  }
+  {
     const args = ['soundtrack', '-f', examples + 'watch.soundtrack.json']
     const block = ['mix', ...args, '--sources', examples + 'watch.sources.yaml', '--start', '6']
     const mix = await success(block)

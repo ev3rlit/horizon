@@ -13,6 +13,7 @@ import { field } from './fields.js'
 import { surfaces } from './surfaces.js'
 import { inspection } from './inspection.js'
 import { readouts } from './inspection-authoring.js'
+import { audioGraphs } from './audio-graphs.js'
 import { musicResource } from './music.js'
 import { musicStems, musicRoutes } from './music-authoring.js'
 import { soundtracks } from './soundtracks.js'
@@ -86,6 +87,7 @@ export function createRegistry(...extensions: Resource[]) {
     surfaces,
     inspection,
     readouts,
+    audioGraphs,
     musicResource,
     musicStems,
     musicRoutes,

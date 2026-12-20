@@ -1600,6 +1600,32 @@ node -e "const a=require('node:assert/strict'), b=require('./watch-block.json')
 | `--policy clip` | ±1로 제한한다. 잘라낸 샘플 수는 `clipped`에 남는다. |
 | `--policy float` | 범위 밖 샘플도 유지한다. 이 경우 계측기에 전달하기 전에 진폭 범위를 확인한다. |
 
+## 오디오 그래프 배선과 제어값 확인하기
+
+`examples/valley.audioGraph.yaml`은 초지의 바람 경로를 재사용하고 계곡에서 물소리를 합친다. 최종 출력 `main`을 교체해 두 버스를 받는다. 이 예제에서 `wind`와 `water`는 그래프에 연결할 녹음의 ID다. 조회 과정에서는 음원 파일이나 재생 장치를 열지 않는다.
+
+```sh
+valleyGraph=examples/valley.audioGraph.yaml
+valleyLevels=examples/valley.levels.yaml
+everlight validate audio-graph -f "$valleyGraph" --pass-through |
+  everlight compile audio-graph --stdin --emit assets --pass-through > valley-assets.json
+everlight inspect audio-graph -f "$valleyGraph" --input "$valleyLevels" --pass-through > valley-sample.json
+everlight query audio-graph -f "$valleyGraph" --input - --pass-through < "$valleyLevels" > valley-slots.json
+everlight explain audio-graph -f "$valleyGraph" --pass-through > valley-origins.json
+node -e "const a=require('node:assert/strict'), view=require('./valley-sample.json')
+  a.deepEqual(require('./valley-assets.json'),['wind','water'])
+  a.deepEqual(view.graph.output.inputs,[0,1])
+  a.deepEqual(view.graph.controls.map(r=>r.id),['high','wind','cutoff','side','water'])
+  a.deepEqual(view.values,[4000,0.4,2150,-0.33,0.7])
+  a.deepEqual(view.values,require('./valley-slots.json'))
+  const edit=require('./valley-origins.json').steps.at(-1)
+  a.deepEqual(edit.previous.source,['parts',0,'parts',1])"
+```
+
+- `compile audio-graph --emit buses|output|controls|assets|unused|steps`로 실행 순서, 최종 출력, 입력 슬롯, 필요한 녹음, 사용하지 않는 버스, 편집 이력을 각각 읽는다. `output.inputs`와 각 `mix.inputs`는 `buses` 배열의 인덱스다.
+- `query audio-graph --input`은 제어값을 ID로 받아 `controls` 순서의 배열로 돌려준다. 제어값 누락·범위 초과·등록되지 않은 이름은 입력에서 진단한다. 주파수는 Hz, 좌우 위치는 비율, 게인은 0~1 사이의 값이다.
+- `inspect audio-graph`에는 현재 제어값을 담은 `--input` 또는 요약을 읽을 `--inspector`를 붙일 수 있다. `explain`의 `source`는 교체된 정의를 가리키고 `steps[].previous`는 바로 전 정의를 가리킨다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

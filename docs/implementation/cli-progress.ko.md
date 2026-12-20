@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126a · 오디오 그래프의 배선, 제어 슬롯과 원문
+
+- `src/{core-audio-graph,audio-plan,audio-graphs,index}.ts`에서 `validate/compile/inspect/query/explain audio-graph`를 공개 `compileAudioGraphResult`, `inspectAudioGraph`와 `plan.sample`에 연결했다. `examples/valley.{audioGraph,levels}.yaml`은 코어의 계곡 예제를 DSL로 만들어 저장했다. README와 명령 가이드, `tests/{audio-graph.test.ts,browser-sdk.mjs,schema-contracts.mjs}`도 갱신했다.
+- 구현 전 실패 4건, 구현 후 `node --import tsx --test packages/cli/tests/{audio-graph,inspection,command-schema,completion-conditions}.test.ts` 19/19 및 타입 검사, `npm --prefix packages/cli run test:schemas` 930개 컴파일, 허용 1,290/거부 1,174건 통과. 가이드 재현과 링크 114개도 확인했다. `scripts/inspect-game.ts`의 스키마·IR·요약·제어 슬롯·검사 표와 대조했다. 형식이 다른 값, 누락, 경계 초과는 입력 파일의 해당 위치로 전달하고 배선 자체의 오류는 보조 입력을 읽기 전에 처리한다.
+- 이 명령들은 오디오 장치를 열지 않는다. 다른 세션에서 개발 중인 `src/core.ts`·`src/review.ts`와 리뷰 검사는 별도 소유다. 새 그래프의 설치판 검사는 추후 실행한다. 다음은 음원·버스·스피커를 만들고 교체와 삭제 후 도달 가능한 입력만 남는지 검증한다.
+
 ## 2026-12-20 KST · H125b · 두 표본율의 현장 녹음과 독립 기준 대조
 
 - `tests/audio-mix.mjs`, `package.json`, README에 `npm --prefix packages/cli run test:mix`를 추가했다. 저장소 바람·물 녹음에서 2.5초를 사용한다. CLI 프로세스로 음원, 경로, 악보, 실게임 출력과 사운드트랙을 만들고 서로 다른 크기의 블록을 `mix soundtrack`에 보낸다. 도중에 같은 신호를 반복한 출력 3건에서 전환은 2건이다. 디코딩과 기준 출력 계산, 측정은 테스트에서만 FFmpeg 8.0.1을 쓴다.

@@ -1,0 +1,95 @@
+kind: audioGraph
+version: 1
+id: Valley
+parts:
+  - kind: audioGraph
+    version: 1
+    id: Meadow
+    parts:
+      - kind: bus
+        id: air
+        input:
+          kind: sampleSource
+          asset: wind
+          loop: true
+        stages:
+          - kind: lowpass
+            value:
+              kind: control
+              id: high
+              range:
+                unit: Hz
+                min: 100
+                max: 11300
+              tau: 0.21
+            resonanceDb: -3
+          - kind: pan
+            value:
+              kind: quantity
+              unit: ratio
+              value: 0
+          - kind: gain
+            value:
+              kind: control
+              id: wind
+              range:
+                unit: normalized
+                min: 0
+                max: 1
+              tau: 0.19
+      - kind: speaker
+        id: main
+        input:
+          kind: mix
+          inputs:
+            - air
+        gain: 0.84
+        attack: 0.6
+        release: 0.11
+  - kind: bus
+    id: river
+    input:
+      kind: sampleSource
+      asset: water
+      loop: true
+    stages:
+      - kind: lowpass
+        value:
+          kind: control
+          id: cutoff
+          range:
+            unit: Hz
+            min: 100
+            max: 9500
+          tau: 0.25
+        resonanceDb: -3
+      - kind: pan
+        value:
+          kind: control
+          id: side
+          range:
+            unit: ratio
+            min: -1
+            max: 1
+          tau: 0.12
+      - kind: gain
+        value:
+          kind: control
+          id: water
+          range:
+            unit: normalized
+            min: 0
+            max: 1
+          tau: 0.21
+  - kind: replaceBus
+    bus:
+      kind: speaker
+      id: main
+      input:
+        kind: mix
+        inputs:
+          - air
+          - river
+      gain: 0.84
+      attack: 0.6
+      release: 0.11
